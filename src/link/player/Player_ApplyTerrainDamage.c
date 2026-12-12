@@ -25,7 +25,7 @@ s32 Player_ApplyTerrainDamage(struct Player *player)
     } else {
         flashLife = 0;
         if (player->pendingDamage) {
-            s32 bit = SceneActorDamage_LocalPlayer();
+            s32 bit = LinkSession_GetLocalPlayer();
             if (((s16)player->lastContactFlags >> bit) & 1)
                 flashLife = 1;
         }

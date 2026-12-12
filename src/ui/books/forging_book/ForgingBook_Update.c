@@ -25,19 +25,19 @@ s32 ForgingBook_Update(struct ForgingBook *book)
     u32 moved = 0;
 
     if (book->exiting == 0) {
-        if (gPadState[1] & B_BUTTON) {
+        if (gPadState[0].pressed & B_BUTTON) {
             ScreenTransition_SendCommand(1, book->fadeShift, 4, 4, 4, 0xffff, 0);
             book->exiting = 1;
             Sound_PlaySong(0x119);
         } else {
-            if (gPadState[1] & L_BUTTON) {
+            if (gPadState[0].pressed & L_BUTTON) {
                 if (--book->category < 0)
                     book->category = 9;
                 book->column = 0;
                 book->row = 0;
                 Sound_PlaySong(0x10a);
                 categoryChanged = 1;
-            } else if (gPadState[1] & R_BUTTON) {
+            } else if (gPadState[0].pressed & R_BUTTON) {
                 if (++book->category > 9)
                     book->category = 0;
                 book->column = 0;
@@ -45,22 +45,22 @@ s32 ForgingBook_Update(struct ForgingBook *book)
                 Sound_PlaySong(0x10a);
                 categoryChanged = 1;
             }
-            if ((gPadState[1] & DPAD_UP) &&
+            if ((gPadState[0].pressed & DPAD_UP) &&
                 SceneGrid_IsCellBeforeLimit(book->column, book->row - 1, book->category)) {
                 book->row--;
                 moved = 1;
                 Sound_PlaySong(0xdc);
-            } else if ((gPadState[1] & DPAD_DOWN) &&
+            } else if ((gPadState[0].pressed & DPAD_DOWN) &&
                        SceneGrid_IsCellBeforeLimit(book->column, book->row + 1, book->category)) {
                 book->row++;
                 moved = 1;
                 Sound_PlaySong(0xdc);
-            } else if ((gPadState[1] & DPAD_LEFT) &&
+            } else if ((gPadState[0].pressed & DPAD_LEFT) &&
                        SceneGrid_IsCellBeforeLimit(book->column - 1, book->row, book->category)) {
                 book->column--;
                 moved = 1;
                 Sound_PlaySong(0xdc);
-            } else if ((gPadState[1] & DPAD_RIGHT) &&
+            } else if ((gPadState[0].pressed & DPAD_RIGHT) &&
                        SceneGrid_IsCellBeforeLimit(book->column + 1, book->row, book->category)) {
                 book->column++;
                 moved = 1;

@@ -154,7 +154,7 @@ void SaveMenu_UpdateSaveFailure(struct SaveMenu *menu)
     }
     if (menu->timer <= 0x3b) {
         menu->timer++;
-    } else if (gPadState[1] & 0x30F) {
+    } else if (gPadState[0].pressed & JOY_EXCL_DPAD) {
         System_ShutdownAndSoftReset();
     }
 }
@@ -185,7 +185,7 @@ void SaveMenu_UpdateScoreTransfer(struct SaveMenu *menu)
                 gGameState->clockDisplayValue = 9999;
             if (Mod(menu->timer, 2) == 0)
                 Sound_PlaySong(0x2a5);
-        } else if (gPadState[1] & 0x30f) {
+        } else if (gPadState[0].pressed & JOY_EXCL_DPAD) {
             Sound_PlaySong(0xdd);
             SetUpdate(menu, LinkScorePanel_OnWaitSessionReady, 3);
             return;
@@ -195,7 +195,7 @@ void SaveMenu_UpdateScoreTransfer(struct SaveMenu *menu)
             u32 *flagWord = &menu->flags;
             u32 bits = *flagWord & value;
             value = (u32)flagWord;
-            if (!FlagIsSet(bits) && (gPadState[1] & 0x30f)) {
+            if (!FlagIsSet(bits) && (gPadState[0].pressed & JOY_EXCL_DPAD)) {
                 menu->step <<= 3;
                 SetFlag((u32 *)value, 1);
             }
@@ -241,7 +241,7 @@ void SaveMenu_UpdateScoreReveal(struct SaveMenu *menu)
         if (!menu->skip) {
             SetUpdate(menu, SaveMenu_UpdateScoreTransfer, 1);
         } else {
-            if (gPadState[1] & 0x30b)
+            if (gPadState[0].pressed & (A_BUTTON | B_BUTTON | START_BUTTON | R_BUTTON | L_BUTTON))
                 menu->skip = 1;
             LinkScorePanel_UpdateRollingNumber(menu);
             LinkScorePanel_UpdateNumberReveal(menu);

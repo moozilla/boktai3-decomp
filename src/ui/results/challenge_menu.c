@@ -104,52 +104,41 @@ void ChallengeMenu_HideWidgets(struct ChallengeMenu *menu)
 
 void ChallengeMenu_HandleInput(struct ChallengeMenu *menu)
 {
-    u16 *keys = gPadState;
-    u8 *timer;
-    u32 repeatMask;
-    u32 pendingKeys;
-    if (keys[1] & 1) {
+    struct RuntimePadState *keys = gPadState;
+    if (keys->pressed & A_BUTTON) {
         if (((menu->enabledChoices >> (menu->selection - 1)) & 1) || menu->selection == 0) {
             ChallengeMenu_StartFadeOut(menu);
             Sound_PlaySong(0xDD);
             return;
         }
         Sound_PlaySong(0x192);
-    } else if (keys[1] & 2) {
+    } else if (keys->pressed & B_BUTTON) {
         menu->selection = 5;
         Sound_PlaySong(0xDE);
         ChallengeMenu_StartFadeOut(menu);
         return;
     }
-    if (keys[0] & 0x40) {
-        if (!(menu->previousKeys & 0x40))
+    if (keys->held & DPAD_UP) {
+        if (!(menu->previousKeys & DPAD_UP))
             menu->repeatTimer = 0;
-        timer = &menu->repeatTimer;
-        if (++*timer > 9) {
-            pendingKeys = keys[1];
-            repeatMask = 0x40;
-            goto repeat;
+        if (++menu->repeatTimer > 9) {
+            keys->pressed |= DPAD_UP;
+            menu->repeatTimer = 0;
         }
-    } else if (keys[0] & 0x80) {
-        if (!(menu->previousKeys & 0x80))
+    } else if (keys->held & DPAD_DOWN) {
+        if (!(menu->previousKeys & DPAD_DOWN))
             menu->repeatTimer = 0;
-        timer = &menu->repeatTimer;
-        if (++*timer > 9) {
-            pendingKeys = keys[1];
-            repeatMask = 0x80;
-        repeat:
-            pendingKeys = repeatMask | pendingKeys;
-            repeatMask = 0;
-            keys[1] = pendingKeys;
-            *timer = repeatMask;
+        if (++menu->repeatTimer > 9) {
+            keys->pressed |= DPAD_DOWN;
+            menu->repeatTimer = 0;
         }
     }
-    menu->previousKeys = keys[0];
-    if (keys[1] & 0x40) {
+    menu->previousKeys = keys->held;
+    if (keys->pressed & DPAD_UP) {
         Sound_PlaySong(0xDC);
         menu->selection = menu->selection > 0 ? menu->selection - 1 : 3;
         ChallengeMenu_UpdateDescription(menu);
-    } else if (keys[1] & 0x80) {
+    } else if (keys->pressed & DPAD_DOWN) {
         Sound_PlaySong(0xDC);
         menu->selection = menu->selection <= 2 ? menu->selection + 1 : 0;
         ChallengeMenu_UpdateDescription(menu);

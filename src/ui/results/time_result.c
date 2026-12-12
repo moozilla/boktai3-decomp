@@ -41,23 +41,23 @@ void TimeResult_BeginDigitReveal(struct ChallengeTimeResult *result)
 
 s32 TimeResult_HandleInput(struct ChallengeTimeResult *result)
 {
-    u16 *keys = gPadState;
-    if (keys[0] & 0x20)
+    struct RuntimePadState *keys = gPadState;
+    if (keys->held & DPAD_LEFT)
         result->horizontalOffset--;
-    else if (keys[0] & 0x10)
+    else if (keys->held & DPAD_RIGHT)
         result->horizontalOffset++;
-    if (keys[0] & 0x40)
+    if (keys->held & DPAD_UP)
         result->verticalOffset--;
-    else if (keys[0] & 0x80)
+    else if (keys->held & DPAD_DOWN)
         result->verticalOffset++;
-    if (keys[1] & 1)
+    if (keys->pressed & A_BUTTON)
         TimeResult_BeginFadeOut(result);
 }
 
 void TimeResult_UpdateResultHold(struct ChallengeTimeResult *result)
 {
     result->timer++;
-    if (result->timer > 0x3c || (gPadState[1] & 1) != 0) {
+    if (result->timer > 0x3c || (gPadState[0].pressed & A_BUTTON) != 0) {
         Sound_PlaySong(0x167);
         if ((u32)(result->rank - 1) <= 4)
             result->category.flags &= ~1;
@@ -67,7 +67,7 @@ void TimeResult_UpdateResultHold(struct ChallengeTimeResult *result)
 
 void TimeResult_UpdateDigitReveal(struct ChallengeTimeResult *result)
 {
-    if (++result->timer > 0x3c || (gPadState[1] & 1) != 0) {
+    if (++result->timer > 0x3c || (gPadState[0].pressed & A_BUTTON) != 0) {
         Sound_PlaySong(0x167);
         TimeResult_SetElapsedDigits(result);
         TimeResult_SetState(result, TimeResult_UpdateResultHold);

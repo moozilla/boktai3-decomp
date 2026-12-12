@@ -40,14 +40,14 @@ void Storage_UpdateCursorPosition(void *, void *);
 void Storage_RefreshSelectedItemDetails(void *);
 void Storage_UpdateCategoryBrowse(struct StorageBrowse *p)
 {
-    if (gPadState[0] & 4) {
+    if (gPadState[0].held & SELECT_BUTTON) {
         Anim_LoadKeyframe(&p->cursor, p->resource, 0x4D, 1);
-        if (gPadState[1] & 1) {
+        if (gPadState[0].pressed & A_BUTTON) {
             Sound_PlaySong(0xDC);
             if (++p->categoryKinds[6] > 2)
                 p->categoryKinds[6] = 0;
         }
-    } else if (gPadState[1] & 1) {
+    } else if (gPadState[0].pressed & A_BUTTON) {
         SceneInput_SaveSelection(&p->grid);
         if (p->mode == 1) {
             struct AnimSprite *saved = &p->savedCursor;
@@ -96,7 +96,7 @@ void Storage_UpdateCategoryBrowse(struct StorageBrowse *p)
                 Storage_BeginCategoryBrowse(p);
             }
         }
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0xDE);
         Storage_BeginModeSelection(p, p->mode);
     } else if (SceneInput_NavigateGrid(&p->grid)) {

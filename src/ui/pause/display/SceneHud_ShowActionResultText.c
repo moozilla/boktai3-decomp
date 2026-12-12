@@ -23,7 +23,7 @@ void SceneHud_ShowActionResultText(struct SceneHudState *s)
         MessageWindow_ShowMessage(0x77);
     }
     frame = ++s->actionTransferDelay;
-    if (frame > 89 || (frame > 15 && (gPadState[1] & 1))) {
+    if (frame > 89 || (frame > 15 && (gPadState[0].pressed & A_BUTTON))) {
         MessageWindow_SetBounds(0, 16, 30, 2);
         SceneHud_RefreshActionIcons(s);
         Hud_SetInteractionCallback(s, SceneHud_UpdateActionSelection, 1);

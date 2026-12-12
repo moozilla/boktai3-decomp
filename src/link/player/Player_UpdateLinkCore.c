@@ -31,7 +31,7 @@ s32 Player_UpdateLinkCore(struct Player *p)
     Callback_InvokeActor(p, p->updateCallback);
     LinkPlayer_UpdateEffects(p);
     gPlayerSlotStatus[p->slot] = p->kind;
-    if (p->slot == SceneActorDamage_LocalPlayer()) {
+    if (p->slot == LinkSession_GetLocalPlayer()) {
         Player_SavePositionAndFacing(p);
     }
     p->lastContactFlags = 0;

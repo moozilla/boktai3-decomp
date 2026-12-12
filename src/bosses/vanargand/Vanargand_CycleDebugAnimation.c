@@ -4,7 +4,7 @@
 
 void Vanargand_CycleDebugAnimation(struct VanargandPairAttack *p)
 {
-    if (gPadState[1] & 4) {
+    if (gPadState[0].pressed & SELECT_BUTTON) {
         s32 animation = (p->state + 1) % 32;
         if (animation == 0)
             animation = 1;

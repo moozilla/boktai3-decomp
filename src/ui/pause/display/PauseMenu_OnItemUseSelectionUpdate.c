@@ -22,7 +22,7 @@ void PauseMenu_OnItemUseSelectionUpdate(struct SceneHudState *p)
         SceneHud_ShowActionPreview(p);
     }
     MenuDisplay_UpdateActionPrompt(p, 4);
-    if (gPadState[1] & A_BUTTON) {
+    if (gPadState[0].pressed & A_BUTTON) {
         Hud_SaveGridSelection(p->actionInput);
         if (Inventory_GetQuantityByStorage(p->actionCategory, p->actionSelection) < 0)
             Sound_PlaySong(0x192);
@@ -33,7 +33,7 @@ void PauseMenu_OnItemUseSelectionUpdate(struct SceneHudState *p)
             MenuDisplay_SetPaletteOverrides(p, 0, 0, 1, 0);
             Hud_SetInteractionCallback(p, SceneHud_ResolveActionConfirmation, 1);
         }
-    } else if (gPadState[1] & B_BUTTON) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0xde);
         SceneHud_ReturnToActionGrid(p);
     }

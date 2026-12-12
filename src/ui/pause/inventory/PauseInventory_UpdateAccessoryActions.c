@@ -17,7 +17,7 @@ void PauseInventory_UpdateAccessoryActions(struct SceneHudState *p)
 {
     PauseMenu_ShowPromptSprite(p, 8, 32);
     p->comparisonModifier = 0;
-    if (1 & gPadState[1]) {
+    if (1 & gPadState[0].pressed) {
         Sound_PlaySong(0xdd);
         Hud_SaveSecondaryGridSelection(p->actionInput);
         SceneHud_GetActionIconPosition(&p->categoryWidgets[4].position, p->actionCursor);

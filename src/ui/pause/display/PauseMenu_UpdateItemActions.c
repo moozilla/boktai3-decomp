@@ -86,7 +86,7 @@ void PauseMenu_UpdateItemActions(struct SceneHudState *p)
         PauseMenu_SetPairedIcons(p, 1, 5);
     else
         PauseMenu_SetPairedIcons(p, 1, -1);
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         Sound_PlaySong(0xdd);
         Hud_SaveSecondaryGridSelection(p->actionInput);
         SceneHud_GetActionIconPosition(&p->categoryWidgets[4].position, p->actionCursor);

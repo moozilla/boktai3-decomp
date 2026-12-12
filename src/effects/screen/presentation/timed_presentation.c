@@ -18,7 +18,7 @@ void TimedPresentation_Update(struct TimedPresentation *presentation)
                 presentation->state = 1;
                 Menu_StartFadeOut(presentation->fadeShift);
             } else if (presentation->timer > (1 << presentation->minShift) &&
-                       Heap_IsEndGuardValid() && (gPadState[1] & 1)) {
+                       Heap_IsEndGuardValid() && (gPadState[0].pressed & A_BUTTON)) {
                 presentation->state = 1;
                 Menu_StartFadeOut(presentation->fadeShift);
             }

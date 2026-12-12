@@ -13,9 +13,9 @@ s32 Shop_TickModeMenu(struct ShopControlView *panel)
     SceneInputPanel_HighlightMode((void *)panel, ((struct ShopHighlightView *)panel)->colors);
     if (Shop_HandleClockShortcut(panel) || Shop_HandlePageKeys(panel))
         return 0;
-    if (gPadState[1] & 2)
+    if (gPadState[0].pressed & B_BUTTON)
         return 1;
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         switch (panel->mode) {
             case 4:
                 Sound_PlaySong(0x107);
@@ -35,7 +35,7 @@ s32 Shop_TickModeMenu(struct ShopControlView *panel)
                 return 0;
         }
     }
-    switch (gPadState[1] & 0xC0) {
+    switch (gPadState[0].pressed & (DPAD_UP | DPAD_DOWN)) {
         case 0x40:
             panel->modeIndex--;
             if (panel->modeIndex > 3)

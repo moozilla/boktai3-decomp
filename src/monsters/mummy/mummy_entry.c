@@ -2155,7 +2155,7 @@ static inline u8 ShouldShowDamage(struct ChaseActor *actor)
     if (Test(gEngineFlags, 0x4800)) {
         u32 mask = actor->base.hitOwners;
         if (!(mask & 0x20) && mask) {
-            switch (SceneActorDamage_LocalPlayer()) {
+            switch (LinkSession_GetLocalPlayer()) {
                 case 0:
                     if (actor->base.hitOwners != 1)
                         return 0;

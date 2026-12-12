@@ -289,7 +289,7 @@ void TutorialOtenko_TryInteraction(struct ActorAnimController *p, struct Interac
         height = -height;
     if (height > 119)
         return;
-    if (!(gPadState[1] & A_BUTTON))
+    if (!(gPadState[0].pressed & A_BUTTON))
         return;
     if (gEnginePauseFlags & 4)
         return;
@@ -404,10 +404,6 @@ void TutorialOtenko_RestoreSavedAnimationPlayback(struct ActorAnimController *p)
     p->anim.elapsed = p->savedTimer;
 }
 
-/* Tentative role: arm the idle animation transition at its resting position. */
-
-/* Provisional name: TutorialOtenko_UpdateIdleWait */
-
 void TutorialOtenko_UpdateIdleWait(struct ActorAnimController *);
 
 static inline s32 absolute(s32 x)
@@ -450,16 +446,18 @@ void TutorialOtenko_ArmRestIdleTransition(struct ActorAnimController *p)
         p->fn = 0;
 }
 
-/* Provisional name: TutorialOtenko_UpdateIdleWait */
-
-/* Gap function (gbadisasm left it as data): counts down an idle delay, then
- * saves the current phase and arms TutorialOtenko_UpdateIdlePhaseRestoration. */
-
 void TutorialOtenko_UpdateIdlePhaseRestoration(struct ActorAnimController *);
 
+/* The idle timeout tests held and pressed together in one word. */
+static inline u32 Input_HeldOrPressed(void)
+{
+    return *(u32 *)&gPadState[0];
+}
+
+/* After the idle delay, remember the current phase so input can restore it. */
 void TutorialOtenko_UpdateIdleWait(struct ActorAnimController *p)
 {
-    if (*(s32 *)gPadState) {
+    if (Input_HeldOrPressed()) {
         p->timer = 0;
         if (gSunClock.phase == SUN_PHASE_NIGHT || gSunClock.phase == SUN_PHASE_PRE_SUNRISE ||
             gSunClock.phase == SUN_PHASE_POST_SUNSET)
@@ -506,7 +504,7 @@ void ActorShadow_Enable(void *);
 
 void TutorialOtenko_UpdateIdlePhaseRestoration(struct ActorAnimController *p)
 {
-    if (*(s32 *)gPadState) {
+    if (Input_HeldOrPressed()) {
         p->interrupted = 1;
         p->count = 0;
     }

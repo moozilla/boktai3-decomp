@@ -41,7 +41,7 @@ void LinkPlayer_InitializeActor(struct Player *p)
     p->effectLimits[1] = 4;
     p->effectLimits[2] = 4;
     p->effectLimits[3] = 4;
-    if (p->slot == SceneActorDamage_LocalPlayer())
+    if (p->slot == LinkSession_GetLocalPlayer())
         p->unkAF0 = 0;
     else
         p->unkAF0 = 1;

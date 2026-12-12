@@ -27,7 +27,7 @@ void SceneHud_UpdateActionSelection(struct SceneHudState *p)
         SceneHud_ShowActionPreview(p);
         Hud_SaveGridSelection(p->actionInput);
         MenuDisplay_UpdateActionPrompt(p, 4);
-    } else if (gPadState[1] & 1) {
+    } else if (gPadState[0].pressed & A_BUTTON) {
         index = Inventory_GetQuantityByStorage(p->actionCategory, p->actionSelection);
         if (SceneHud_CanApplySelectedAction(index) && index != -1) {
             PauseMenu_AddSpriteFlags(p, 59, 1);
@@ -38,7 +38,7 @@ void SceneHud_UpdateActionSelection(struct SceneHudState *p)
             Hud_SetInteractionCallback(p, PauseMenu_OnItemUseConfirmationUpdate, 1);
         } else
             Sound_PlaySong(0x192);
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         SceneHud_ReturnToActionGrid(p);
         Sound_PlaySong(222);
     }

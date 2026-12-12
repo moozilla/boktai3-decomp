@@ -69,7 +69,7 @@ void StatusOptions_SetDescription(struct SceneHudState *s, s32 selection)
 
 void InventoryGrid_UpdateModifierPreview(struct SceneHudState *p)
 {
-    if (gPadState[0] & 4) {
+    if (gPadState[0].held & SELECT_BUTTON) {
         p->comparisonModifier = 1;
         Hud_DrawHealthRatio(p, 1, 7, 8);
         Hud_DrawEnergyRatio(p, 1, 7, 10);
@@ -98,7 +98,7 @@ void Presentation_UpdateAllocationSelection(struct SceneHudState *menu)
             menu->comparisonModifier = 1;
         }
     }
-    if (!allocated && (gPadState[0] & 4)) {
+    if (!allocated && (gPadState[0].held & SELECT_BUTTON)) {
         menu->comparisonModifier = 1;
         Hud_DrawHealthRatio(menu, 1, 7, 8);
         Hud_DrawEnergyRatio(menu, 1, 7, 10);
@@ -146,13 +146,13 @@ void Presentation_UpdateAllocationSelection(struct SceneHudState *menu)
                 InventoryGrid_LayoutStatMarkers(menu);
                 Sound_PlaySong(0x19a);
             }
-        } else if ((gPadState[1] & 1) && menu->comparisonModifier) {
+        } else if ((gPadState[0].pressed & A_BUTTON) && menu->comparisonModifier) {
             Sound_PlaySong(0xdd);
             menu->allocationDescription = 24;
             PauseMenu_SetConfirmationIndicator(menu, 0);
             MenuDisplay_SetPaletteOverrides(menu, 0, 0, 1, 0);
             Hud_SetInteractionCallback(menu, MenuSelection_ProcessConfirmation, 1);
-        } else if (gPadState[1] & 2) {
+        } else if (gPadState[0].pressed & B_BUTTON) {
             Sound_PlaySong(0xde);
             Presentation_InitListValues(menu);
             Presentation_DrawEntryCount(menu);

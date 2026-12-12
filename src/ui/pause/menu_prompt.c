@@ -79,7 +79,7 @@ void PauseMenu_UpdateQuantityInput(void *);
 void MenuPrompt_UpdateDetail(struct SceneHudState *p)
 {
     Anim_Step(&p->accountAnimation, &p->accountResource);
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         if (p->valueRate == 0)
             Sound_PlaySong(0xDE);
         else {
@@ -97,7 +97,7 @@ void MenuPrompt_UpdateDetail(struct SceneHudState *p)
             Sound_PlaySong(0xDD);
         }
         StatusPanel_BeginAnimatedTransition(p);
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0xDE);
         StatusPanel_BeginSelection(p);
     } else

@@ -51,7 +51,7 @@ void SceneHud_UpdateActionGridInput(struct SceneHudState *p)
             InventoryPanel_DrawStatComparison(p, 1, 0, 0, 0, 0);
         else
             InventoryPanel_UpdateSelectedFrame(p, 3, 14, 0, 0);
-    } else if (gPadState[1] & 1) {
+    } else if (gPadState[0].pressed & A_BUTTON) {
         if (!frameGroup)
             Lens_ToggleEquipSlot(p->actionInput);
         else if (Frame_ToggleEquipSlot(p->actionInput)) {
@@ -67,7 +67,7 @@ void SceneHud_UpdateActionGridInput(struct SceneHudState *p)
             MenuDisplay_UpdateActionPrompt(p, group);
         }
         SceneHud_RefreshEquippedActionIcons(p);
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0xDE);
         PauseInventory_ReturnToEquipmentSelection(p);
     }
@@ -94,10 +94,10 @@ void SceneHud_UpdateActionChoice(struct SceneHudState *p)
     if (value <= 7)
         mode = 0;
     MenuDisplay_UpdateActionPrompt(p, mode);
-    if (gPadState[1] & 2) {
+    if (gPadState[0].pressed & B_BUTTON) {
         PauseInventory_ReturnToEquipmentSelection(p);
         Sound_PlaySong(0xde);
-    } else if (1 & gPadState[1]) {
+    } else if (1 & gPadState[0].pressed) {
         Sound_PlaySong(0xdd);
         Hud_SaveGridSelection(p->actionInput);
         p->categoryWidgets[6].flags &= ~1;
@@ -157,7 +157,7 @@ void SceneHud_UpdateActionTransferSelection(struct SceneHudState *p)
     if (value <= 7)
         mode = 0;
     MenuDisplay_UpdateActionPrompt(p, mode);
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         u32 current;
         if (p->actionInput[1] <= 1) {
             current = p->actionCursor;
@@ -186,7 +186,7 @@ void SceneHud_UpdateActionTransferSelection(struct SceneHudState *p)
         p->categoryWidgets[p->actionSelection + 10].flags |= 1;
         p->categoryWidgets[p->actionCursor + 10].flags |= 1;
         Hud_SetInteractionCallback(p, SceneHud_FinishActionTransfer, 1);
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         Hud_SetInteractionCallback(p, SceneHud_UpdateActionChoice, 1);
         SceneHud_ConfigureActionGrid(p->actionInput, 0, 0);
         p->categoryWidgets[6].flags |= 1;
@@ -279,7 +279,7 @@ static inline u8 *SceneHud_GetActionInput(struct SceneHudState *p)
 
 void SceneHud_UpdateSecondaryActionSelection(struct SceneHudState *p)
 {
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         Sound_PlaySong(0xdd);
         Hud_SaveSecondaryGridSelection(p->actionInput);
         SceneHud_SetActionCursorPosition(&p->categoryWidgets[4].position, p->actionCursor);

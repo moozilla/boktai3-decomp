@@ -210,7 +210,7 @@ void MessagePanel_WaitForInput(struct MessagePanel *panel)
     }
     if (panel->timer < 60)
         panel->timer++;
-    else if (gPadState[1] & 0x30F)
+    else if (gPadState[0].pressed & JOY_EXCL_DPAD)
         System_ShutdownAndSoftReset();
 }
 

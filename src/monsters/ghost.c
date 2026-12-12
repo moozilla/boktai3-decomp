@@ -1930,7 +1930,7 @@ void Ghost_UpdateFacingTrigger(struct ChaseActor *actor)
         actor->base.placementFlags = mask | actor->base.placementFlags;
     }
     actor->base.body.direction = actor->base.tracking.heading;
-    if (gPadState[1] & A_BUTTON) {
+    if (gPadState[0].pressed & A_BUTTON) {
         if (((u8 **)gPlayers)[0]) {
             s32 own = ((actor->base.body.direction + 0x20) & 0xFF) >> 5;
             s32 player = (((u8)gPlayers[0]->unk2D + 0x20) & 0xFF) >> 5;

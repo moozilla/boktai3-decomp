@@ -155,8 +155,6 @@ int ResultTutorial_BlinkTarget(struct ResultMenu *tutorial)
     return 0;
 }
 
-
-
 int ResultTutorial_MovePlayer(struct ResultMenu *tutorial, int input)
 {
     if (input) {
@@ -244,7 +242,6 @@ int ResultTutorial_LowerMarker(struct ResultMenu *tutorial)
     }
     return 0;
 }
-
 
 int ResultTutorial_DemonstrateTracking(struct ResultMenu *tutorial)
 {
@@ -382,8 +379,6 @@ void ResultTutorial_Press(struct ResultMenu *tutorial, int pressed)
         ResultGame_ShowPressMarker(tutorial);
     }
 }
-
-
 
 int ResultTutorial_DemonstrateEarlyPress(struct ResultMenu *tutorial)
 {
@@ -700,7 +695,7 @@ void ResultTutorial_UpdateSequence(struct ResultMenu *tutorial)
             tutorial->phase = 0;
         case 1:
             if (sResultTutorialSteps[index].wait) {
-                if (gPadState[1] & 1) {
+                if (gPadState[0].pressed & A_BUTTON) {
                     ++tutorial->step;
                     Sound_PlaySong(0x107);
                 }

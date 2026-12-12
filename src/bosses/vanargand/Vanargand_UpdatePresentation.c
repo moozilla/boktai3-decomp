@@ -59,11 +59,11 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
     struct ContactCollider *health;
 
     SceneActors_UpdateEffects(p);
-    if (gPadState[0] & 2) {
-        if (gPadState[1] & 0x40) {
+    if (gPadState[0].held & B_BUTTON) {
+        if (gPadState[0].pressed & DPAD_UP) {
             if (p->debugValue > 1)
                 p->debugValue--;
-        } else if (gPadState[1] & 0x80) {
+        } else if (gPadState[0].pressed & DPAD_DOWN) {
             p->debugValue++;
         }
     }

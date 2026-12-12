@@ -15,7 +15,7 @@ void WarpCircle_TickIdle(struct WarpCircle *actor)
     if (WarpCircle_IsPlayerNearby(actor)) {
         if (!actor->interactionEnabled) {
             if (Flags_MaskedWord(1, gPlayerSlotStatus) && gPlayers[0]->tetherMode != 0x1D &&
-                gPlayers[0]->tetherMode != 0x1E && (gPadState[1] & 1))
+                gPlayers[0]->tetherMode != 0x1E && (gPadState[0].pressed & A_BUTTON))
                 Sound_PlaySong(0x124);
         } else {
             if (actor->proximityState != 1) {
@@ -28,7 +28,7 @@ void WarpCircle_TickIdle(struct WarpCircle *actor)
                 actor->lift += 2;
             else
                 actor->lift = 24;
-            if (Flags_MaskedWord(1, gPlayerSlotStatus) && (gPadState[1] & 1)) {
+            if (Flags_MaskedWord(1, gPlayerSlotStatus) && (gPadState[0].pressed & A_BUTTON)) {
                 if (!WordFlags_Test(&gPlayers[0]->statusFlags, 0x100000) &&
                     actor->interactionDelay > 9) {
                     actor->animationPhase = 8;

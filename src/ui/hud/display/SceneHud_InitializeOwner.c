@@ -7,18 +7,12 @@
 void Hud_LoadLayoutResources(struct SceneHudState *);
 void SceneHud_InitGameplayResources(struct SceneHudState *);
 void SceneHud_RefreshGameplayDisplay(struct SceneHudState *);
-static inline s32 OwnerIndex(void)
-{
-    if (!gLinkSession)
-        return -1;
-    return gLinkSession->localPlayer;
-}
 s32 SceneHud_InitializeOwner(struct SceneHudState *hud)
 {
     struct Player *player;
     hud->initializationFlag = 0;
     Bg_SetPriority(0, 0);
-    hud->actionOwnerIndex = OwnerIndex();
+    hud->actionOwnerIndex = LinkSession_GetLocalPlayer();
     hud->initializationState = 0;
     {
         u8 index = hud->actionOwnerIndex;

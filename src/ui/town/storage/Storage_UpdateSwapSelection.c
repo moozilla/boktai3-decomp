@@ -30,14 +30,14 @@ static inline u8 distinctInventorySlots(s32 source, s32 destination)
 }
 void Storage_UpdateSwapSelection(struct MenuPanel *p)
 {
-    if (gPadState[0] & 4) {
+    if (gPadState[0].held & SELECT_BUTTON) {
         Anim_LoadKeyframe(p->cursor, p->cursorResource, 0x4D, 1);
-        if (gPadState[1] & 1) {
+        if (gPadState[0].pressed & A_BUTTON) {
             Sound_PlaySong(0xDC);
             if (++p->clockMode > 2)
                 p->clockMode = 0;
         }
-    } else if (gPadState[1] & 1) {
+    } else if (gPadState[0].pressed & A_BUTTON) {
         if (p->mode == 1) {
             s32 source, destination, empty;
             if (p->grid.selection == p->grid.savedSelection &&
@@ -64,7 +64,7 @@ void Storage_UpdateSwapSelection(struct MenuPanel *p)
             }
         }
         Sound_PlaySong(0x192);
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0xDE);
         Storage_BeginCategoryBrowse(p);
     } else {

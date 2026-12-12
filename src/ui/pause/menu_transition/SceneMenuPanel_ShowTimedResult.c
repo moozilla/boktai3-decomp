@@ -18,7 +18,7 @@ void SceneMenuPanel_ShowTimedResult(struct SceneHudState *panel)
     }
     ++panel->actionTransferDelay;
     if (panel->actionTransferDelay > 89 ||
-        (panel->actionTransferDelay > 15 && (gPadState[1] & 1))) {
+        (panel->actionTransferDelay > 15 && (gPadState[0].pressed & A_BUTTON))) {
         MessageWindow_Clear();
         Hud_SetInteractionCallback(panel, MenuTransition_UpdateSelectionFade, 1);
     }

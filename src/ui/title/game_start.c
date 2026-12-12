@@ -211,7 +211,7 @@ void GameStart_Update(struct GameStart *p)
     switch (state = p->state) {
         case 0:
             GameStart_UpdateSelectionPalette(p);
-            if (gPadState[1] & B_BUTTON) {
+            if (gPadState[0].pressed & B_BUTTON) {
                 Sound_PlaySong(0xDE);
                 p->fadeSpeed = 3;
                 Menu_StartFadeOut(3);
@@ -220,7 +220,7 @@ void GameStart_Update(struct GameStart *p)
                 p->result = 0;
                 break;
             }
-            if (gPadState[1] & A_BUTTON) {
+            if (gPadState[0].pressed & A_BUTTON) {
                 if (p->selection == 0) {
                     Sound_PlaySong(0xE0);
                     p->fadeSpeed = 3;
@@ -239,10 +239,10 @@ void GameStart_Update(struct GameStart *p)
             }
             if ((s16)gGameState->flag86E == 0)
                 break;
-            if (gPadState[1] & DPAD_UP) {
+            if (gPadState[0].pressed & DPAD_UP) {
                 if (--p->selection < 0)
                     p->selection = 1;
-            } else if (gPadState[1] & DPAD_DOWN) {
+            } else if (gPadState[0].pressed & DPAD_DOWN) {
                 if (++p->selection > 1)
                     p->selection = 0;
             } else

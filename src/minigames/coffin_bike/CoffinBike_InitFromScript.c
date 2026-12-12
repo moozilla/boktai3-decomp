@@ -129,7 +129,7 @@ s32 CoffinBike_InitFromScript(struct CoffinBike *p)
     }
     CoffinBike_ReadMode(&mode, 0x800);
     if (mode) {
-        if (p->participant == SceneActorDamage_LocalPlayer()) {
+        if (p->participant == LinkSession_GetLocalPlayer()) {
             struct AreaEffectLinkState *ref = gLinkSession;
             void *optional;
             if (ref) {
@@ -160,7 +160,7 @@ s32 CoffinBike_InitFromScript(struct CoffinBike *p)
     SceneTilemap_SetScrollSource(&gCoffinBikeScrollSource);
     gParticipantActors[p->participant] = (struct ScenePoolPlayer *)p;
     CoffinBike_RegisterMessageReceiver(p);
-    p->input = gPadState + p->participant * 4;
+    p->input = &gPadState[p->participant].held;
     p->attachmentDesc.resource = p->participant;
     Memory_Clear(&p->offsetX, 8);
     return 0;

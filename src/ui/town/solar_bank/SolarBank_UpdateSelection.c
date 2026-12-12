@@ -9,7 +9,7 @@ void SolarBank_BeginClosing(void *);
 void SolarBank_BeginAmountEntry(void *);
 void SolarBank_UpdateSelection(struct SolarBankPanel *panel)
 {
-    if (gPadState[1] & A_BUTTON) {
+    if (gPadState[0].pressed & A_BUTTON) {
         if (panel->selection != 0) {
             Sound_PlaySong(0xdd);
             SolarBank_BeginAmountEntry(panel);
@@ -17,10 +17,10 @@ void SolarBank_UpdateSelection(struct SolarBankPanel *panel)
             Sound_PlaySong(0xde);
             SolarBank_BeginClosing(panel);
         }
-    } else if (gPadState[1] & B_BUTTON) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0xde);
         SolarBank_BeginClosing(panel);
-    } else if (gPadState[1] & (DPAD_LEFT | DPAD_RIGHT)) {
+    } else if (gPadState[0].pressed & (DPAD_LEFT | DPAD_RIGHT)) {
         Sound_PlaySong(0xdc);
         panel->selection = 1 - panel->selection;
         if (panel->selection)

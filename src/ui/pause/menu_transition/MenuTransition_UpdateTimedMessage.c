@@ -27,7 +27,8 @@ void MenuTransition_UpdateTimedMessage(struct SceneHudState *p)
         MessageWindow_SetNumberArgument(0, p->appliedStatIncrease);
     }
     ++p->actionTransferDelay;
-    if (p->actionTransferDelay > 89 || (p->actionTransferDelay > 15 && (gPadState[1] & 1))) {
+    if (p->actionTransferDelay > 89 ||
+        (p->actionTransferDelay > 15 && (gPadState[0].pressed & A_BUTTON))) {
         MessageWindow_SetDisplayMode(1);
         MessageWindow_SetBounds(0, 16, 30, 2);
         SceneHud_RefreshActionIcons(p);

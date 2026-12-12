@@ -23,12 +23,12 @@ s32 CollectionBook_UpdateMenu(struct CollectionBook *book)
     struct ScriptArg arg;
 
     if (book->exiting == 0 && book->busy == 0) {
-        if (gPadState[1] & B_BUTTON) {
+        if (gPadState[0].pressed & B_BUTTON) {
             ScreenTransition_SendCommand(1, book->fadeShift, 4, 4, 4, 0xffff, 0);
             book->exiting = 1;
             book->closing = 1;
             Sound_PlaySong(0x119);
-        } else if (gPadState[1] & A_BUTTON) {
+        } else if (gPadState[0].pressed & A_BUTTON) {
             if (CollectionBook_IsEntryCollected(book->entryIds[book->selectedEntry]) &&
                 book->trackingLocked == 0) {
                 Sound_PlaySong(0xdd);
@@ -37,22 +37,22 @@ s32 CollectionBook_UpdateMenu(struct CollectionBook *book)
             } else {
                 Sound_PlaySong(0x192);
             }
-        } else if ((gPadState[1] & DPAD_UP) &&
+        } else if ((gPadState[0].pressed & DPAD_UP) &&
                    CollectionBook_IsGridPositionValid(book->column, book->row - 1, book->page)) {
             book->row--;
             moved = 1;
             Sound_PlaySong(0xdc);
-        } else if ((gPadState[1] & DPAD_DOWN) &&
+        } else if ((gPadState[0].pressed & DPAD_DOWN) &&
                    CollectionBook_IsGridPositionValid(book->column, book->row + 1, book->page)) {
             book->row++;
             moved = 1;
             Sound_PlaySong(0xdc);
-        } else if ((gPadState[1] & DPAD_LEFT) &&
+        } else if ((gPadState[0].pressed & DPAD_LEFT) &&
                    CollectionBook_IsGridPositionValid(book->column - 1, book->row, book->page)) {
             book->column--;
             moved = 1;
             Sound_PlaySong(0xdc);
-        } else if ((gPadState[1] & DPAD_RIGHT) &&
+        } else if ((gPadState[0].pressed & DPAD_RIGHT) &&
                    CollectionBook_IsGridPositionValid(book->column + 1, book->row, book->page)) {
             book->column++;
             moved = 1;

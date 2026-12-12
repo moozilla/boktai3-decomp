@@ -52,13 +52,6 @@ static inline s32 Clamp999(s32 x)
     return x;
 }
 
-static inline s32 LinkSession_GetLocalPlayer(void)
-{
-    if (!gLinkSession)
-        return -1;
-    return gLinkSession->localPlayer;
-}
-
 void RecordMenu_DrawRecords(struct RecordMenu *menu)
 {
     struct AreaEffectLinkState *records;
@@ -84,7 +77,8 @@ void RecordMenu_DrawRecords(struct RecordMenu *menu)
             AnimSprite_SelectGlyph(&menu->sprites[i], menu->rowResource, menu->spriteIds[i]);
         menu->sprites[4].x = 0;
         menu->sprites[5].x = 0x90;
-    } else if (records->configuration.menu.recordTicks[0] < records->configuration.menu.recordTicks[1]) {
+    } else if (records->configuration.menu.recordTicks[0] <
+               records->configuration.menu.recordTicks[1]) {
         if (gLinkSession && gLinkSession->localPlayer == 0)
             gGameState->linkScoreFirstRow++;
         else

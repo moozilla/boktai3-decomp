@@ -17,9 +17,9 @@ void SceneHud_UpdateOptionControls(struct SceneHudState *p)
             Hud_DrawHealthRatio(p, 0, 3, 1);
         if (++p->pulseFrame > 127)
             p->pulseFrame = 0;
-        if (gPadState[1] & START_BUTTON)
+        if (gPadState[0].pressed & START_BUTTON)
             Hud_SetUpdateCallback(p, SelectionPanel_RefreshPrimaryIfReady);
-        else if (gPadState[1] & SELECT_BUTTON) {
+        else if (gPadState[0].pressed & SELECT_BUTTON) {
             p->auxiliaryToggle = WirelessGame_ToggleItemMode();
             if (p->auxiliaryToggle)
                 Anim_LoadKeyframe(&p->controlAnimation, &p->controlAnimationResource, 0x1B, 1);

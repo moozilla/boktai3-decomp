@@ -404,7 +404,7 @@ static inline s32 TargetAllowsInteraction(struct Player *p)
 
 void Actor_UpdateInteractionCue(struct SceneActorManager *manager)
 {
-    s32 pressed = gPadState[1] & 1;
+    s32 pressed = gPadState[0].pressed & A_BUTTON;
     s32 kind;
     struct SceneActor *nearest;
     struct SceneActor *actor;

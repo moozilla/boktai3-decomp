@@ -42,7 +42,7 @@ s32 ProjectileTask_UpdateTrailImpact(struct Task4E01Projectile *p)
         u32 mask = ~2;
         p->flags = mask & p->flags;
     }
-    if (!(gPadState[0] & 2)) {
+    if (!(gPadState[0].held & B_BUTTON)) {
         struct ContactCollider *collider;
         s32 width = p->runtime.trailFrame * 4 + 8;
         Projectile_SetCollisionSize(params, width, 0x50, width);

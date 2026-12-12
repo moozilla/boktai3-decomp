@@ -18,10 +18,10 @@ void PauseInventory_UpdateAccessoryOptionSelection(struct SceneHudState *p)
         MenuDisplay_UpdateActionPrompt(p, 3);
     }
     PauseMenu_SetPairedIcons(p, 1, 4);
-    if (gPadState[1] & 2) {
+    if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0xDE);
         PauseInventory_ReturnToAccessoryActions(p);
-    } else if (gPadState[1] & 1) {
+    } else if (gPadState[0].pressed & A_BUTTON) {
         Sound_PlaySong(0xDD);
         Hud_SaveGridSelection(p->actionInput);
         p->categoryWidgets[6].flags &= ~1;

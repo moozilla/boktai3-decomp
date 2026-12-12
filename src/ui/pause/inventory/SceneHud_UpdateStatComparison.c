@@ -46,7 +46,7 @@ void SceneHud_UpdateStatComparison(struct SceneHudState *p)
         }
         SceneHud_DrawComparisonBars(p, 10, 6, differences);
         InventoryPanel_DrawStatComparison(p, 0, 0, 1, 0, differences[2]);
-    } else if (gPadState[1] & 1) {
+    } else if (gPadState[0].pressed & A_BUTTON) {
         slot = p->actionCursor;
         if (Inventory_GetAccessoryId(slot) == -1) {
             Sound_PlaySong(0x192);
@@ -74,7 +74,7 @@ void SceneHud_UpdateStatComparison(struct SceneHudState *p)
             SceneHud_PrepareActionTransfer(p, 0, p->actionSelection);
             Hud_SetInteractionCallback(p, SceneHud_TickStatTransfer, 1);
         }
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         PauseInventory_ClearAccessoryEffects(p);
         Sound_PlaySong(0xDE);
         PauseInventory_ReturnToAccessoryActions(p);

@@ -57,7 +57,7 @@ void ModifierMenu_HandleSelectionInput(struct ModifierMenu *menu)
         Sound_PlaySong(0xdc);
         ModifierMenu_SelectPendingSource(menu);
     }
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         if (ModifierMenu_ApplyPendingSource(menu) >= 0)
             Sound_PlaySong(0xdd);
         else {
@@ -71,7 +71,7 @@ void ModifierMenu_HandleSelectionInput(struct ModifierMenu *menu)
         }
         ModifierMenu_MarkDirty(menu, 0x38);
     }
-    if (gPadState[1] & 2) {
+    if (gPadState[0].pressed & B_BUTTON) {
         menu->savedChoices[menu->mode].word = menu->choice.word;
         if (menu->changed != 0) {
             menu->state = 2;

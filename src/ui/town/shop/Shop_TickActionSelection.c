@@ -9,10 +9,10 @@ s32 Shop_TickActionSelection(struct ShopTail *p)
         Shop_UpdateModePrompt(p, 1);
         return 0;
     }
-    if (gPadState[1] & B_BUTTON) {
+    if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0xDE);
         Shop_BeginBrowse(p);
-    } else if (gPadState[1] & A_BUTTON) {
+    } else if (gPadState[0].pressed & A_BUTTON) {
         switch (p->category) {
             case 0:
                 Shop_ConfirmEquipmentAction(p);

@@ -76,7 +76,7 @@ void ModeMenu_Update(struct ModeMenu *p)
 
     switch (p->state) {
         case 0:
-            if (gPadState[1] & A_BUTTON) {
+            if (gPadState[0].pressed & A_BUTTON) {
                 ScrollingDialogue_RequestHide();
                 if (p->selection == 0) {
                     Confirm(p);
@@ -109,7 +109,7 @@ void ModeMenu_Update(struct ModeMenu *p)
                     break;
                 }
             }
-            if (gPadState[1] & B_BUTTON) {
+            if (gPadState[0].pressed & B_BUTTON) {
                 Sound_PlaySong(0xDE);
                 ScrollingDialogue_RequestHide();
                 p->fadeShift = 3;
@@ -118,7 +118,7 @@ void ModeMenu_Update(struct ModeMenu *p)
                 p->result = 0;
                 break;
             }
-            if (gPadState[1] & DPAD_UP) {
+            if (gPadState[0].pressed & DPAD_UP) {
                 Sound_PlaySong(0xDC);
                 p->selection--;
                 if (p->selection < 0)
@@ -126,7 +126,7 @@ void ModeMenu_Update(struct ModeMenu *p)
                 ScrollingDialogue_ClearScript();
                 ModeMenu_ShowDescription(p);
             }
-            if (gPadState[1] & DPAD_DOWN) {
+            if (gPadState[0].pressed & DPAD_DOWN) {
                 Sound_PlaySong(0xDC);
                 p->selection++;
                 if (p->selection >= p->choiceCount)
@@ -134,8 +134,8 @@ void ModeMenu_Update(struct ModeMenu *p)
                 ScrollingDialogue_ClearScript();
                 ModeMenu_ShowDescription(p);
             }
-            if (gPadState[1] != 0) {
-                p->keyHistory[p->historyIndex] = gPadState[1];
+            if (gPadState[0].pressed != 0) {
+                p->keyHistory[p->historyIndex] = gPadState[0].pressed;
                 p->keyFrames[p->historyIndex] = p->frame;
                 p->historyIndex++;
                 if (p->historyIndex > 15)
@@ -195,7 +195,7 @@ void ModeMenu_Update(struct ModeMenu *p)
         case 3:
             if (p->frame == 0)
                 Sound_PlaySong(0x192);
-            if ((gPadState[1] & A_BUTTON) || (gPadState[1] & B_BUTTON)) {
+            if ((gPadState[0].pressed & A_BUTTON) || (gPadState[0].pressed & B_BUTTON)) {
                 Sound_PlaySong(0xDE);
                 p->fadeShift = 3;
                 Menu_StartFadeOut(3);
@@ -276,8 +276,7 @@ s32 ModeMenu_Initialize(struct ModeMenu *p)
     Bg_SetupLayers(2, 0, gfx, 0, 0, 1, &opt);
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     palette = ScriptProc_Start(0x92B3, 0x81B);
-    CpuSet(palette->colors, gBgPaletteBuffer,
-           0x100);
+    CpuSet(palette->colors, gBgPaletteBuffer, 0x100);
     ResourceHeader_Relocate(&p->resource, ScriptProc_Start(0xCB05, 0x530D));
     if (gScreenTextParameters.mode)
         AnimSprite_InitLinked(&p->background, &p->resource, 0xD9, 0x10, 0, 0, 0, 0);

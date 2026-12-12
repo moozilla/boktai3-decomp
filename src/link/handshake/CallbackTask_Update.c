@@ -17,7 +17,7 @@ s32 CallbackTask_Update(struct LinkCallbackTask *task)
     task->update(task);
     if (!task->cancellable || task->completed)
         return 0;
-    if (!task->result && (gPadState[1] & B_BUTTON))
+    if (!task->result && (gPadState[0].pressed & B_BUTTON))
         CallbackTask_Cancel(task);
     return 0;
 }

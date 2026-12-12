@@ -25,7 +25,7 @@ void PauseInventory_UpdateAccessoryDiscardSelection(u8 *p)
         PauseInventory_RefreshAccessoryDescription(p);
         MenuDisplay_UpdateActionPrompt(p, 3);
     }
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         u8 *slot;
         s32 equipped;
         Hud_SaveGridSelection(grid);
@@ -40,7 +40,7 @@ void PauseInventory_UpdateAccessoryDiscardSelection(u8 *p)
             Hud_SetInteractionCallback(p, MotionSequence_ResolveSelection, 1);
             MenuDisplay_SetPaletteOverrides(p, 0, 0, 1, equipped);
         }
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0xDE);
         PauseInventory_ReturnToAccessoryActions(p);
     }

@@ -328,7 +328,7 @@ void Hud_DrawWarningMeter(struct SceneHudState *hud, s32 mode, u32 x, u32 y)
         if (gBgPaletteBank13Color10 != pulse)
             gBgPaletteBank13Color10 = pulse;
         if (Engine_PauseBits(0x800))
-            count = SlotCount(SceneActorDamage_LocalPlayer());
+            count = SlotCount(LinkSession_GetLocalPlayer());
         else
             count = gGameState->unk876;
         *tiles++ = 0xD45F;

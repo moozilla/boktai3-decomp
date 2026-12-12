@@ -317,17 +317,17 @@ void MapMenu_UpdateFreeScroll(struct SceneHudState *p)
 {
     s32 moved = 0;
 
-    if (gPadState[0] & 0x20) {
+    if (gPadState[0].held & DPAD_LEFT) {
         p->mapScrollX -= 2;
         moved = 1;
-    } else if (gPadState[0] & 0x10) {
+    } else if (gPadState[0].held & DPAD_RIGHT) {
         p->mapScrollX += 2;
         moved = 1;
     }
-    if (gPadState[0] & 0x40) {
+    if (gPadState[0].held & DPAD_UP) {
         p->mapScrollY -= 2;
         moved = 1;
-    } else if (gPadState[0] & 0x80) {
+    } else if (gPadState[0].held & DPAD_DOWN) {
         p->mapScrollY += 2;
         moved = 1;
     }

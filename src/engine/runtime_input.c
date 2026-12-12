@@ -58,34 +58,36 @@ void TaskSystem_Initialize(void)
         gSceneSelectionDisplaySlots[i] = 0x3FF;
 }
 
-#define PAD_UPDATE(i, k)                                                                           \
-    {                                                                                              \
-        old = gPadState[i].held;                                                                   \
-        gPadState[i].held = k;                                                                     \
-        gPadState[i].pressed = k & ~old;                                                           \
-        gPadState[i].released = old & ~k;                                                          \
-    }
+static inline void Input_SetPad(s32 slot, u16 keys, u16 previous)
+{
+    gPadState[slot].held = keys;
+    gPadState[slot].pressed = keys & ~previous;
+    gPadState[slot].released = previous & ~keys;
+}
 
 void Input_UpdatePadStates(void)
 {
     s32 i;
-    u16 keys, old;
+    u16 keys, previous;
 
     gHardwareKeys = REG_KEYINPUT;
     if (gLinkMenuActive == 0) {
-        keys = 0x3FF ^ gHardwareKeys;
-        PAD_UPDATE(0, keys);
+        keys = KEYS_MASK ^ gHardwareKeys;
+        previous = gPadState[0].held;
+        Input_SetPad(0, keys, previous);
         for (i = 1; i < 2; i++) {
             keys = 0;
-            PAD_UPDATE(i, keys);
+            previous = gPadState[i].held;
+            Input_SetPad(i, keys, previous);
         }
     } else if (!(gEnginePauseFlags & 1)) {
         for (i = 0; i < 2; i++) {
             if (gSceneSelectionDisplaySlots[i] == 0xFFFF)
                 keys = 0;
             else
-                keys = 0x3FF ^ gSceneSelectionDisplaySlots[i];
-            PAD_UPDATE(i, keys);
+                keys = KEYS_MASK ^ gSceneSelectionDisplaySlots[i];
+            previous = gPadState[i].held;
+            Input_SetPad(i, keys, previous);
         }
     }
 }

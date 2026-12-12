@@ -23,8 +23,8 @@ void ScriptSelector_MoveSelection(struct ScriptSelector *selector, s32 delta)
 
 s32 ScriptSelector_UpdateTask(struct ScriptSelector *selector)
 {
-    u16 *keys = gPadState;
-    u32 held = keys[0];
+    struct RuntimePadState *keys = gPadState;
+    u32 held = keys->held;
     if (held & 0xC0) {
         s32 step = (held & 0x40) ? -1 : 1;
         if (selector->lastDirection == step) {
@@ -41,14 +41,14 @@ s32 ScriptSelector_UpdateTask(struct ScriptSelector *selector)
     } else {
         selector->lastDirection = 0;
     }
-    if (keys[1] & 2) {
+    if (keys->pressed & B_BUTTON) {
         s32 oldIndex;
         do {
             oldIndex = selector->index;
             ScriptSelector_MoveSelection(selector, 1);
         } while (oldIndex != selector->index);
     }
-    if (keys[2] & 1) {
+    if (keys->released & A_BUTTON) {
         Script_Call(selector->selectedScript, 0);
         Task_Kill(selector);
     }

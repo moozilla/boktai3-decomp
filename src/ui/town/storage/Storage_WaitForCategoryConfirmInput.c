@@ -12,12 +12,12 @@ void Storage_SetState(void *, void (*)(void *), u32);
 void MenuPanel_ShowDescription(void *, s32, void *, s32);
 void Storage_WaitForCategoryConfirmInput(struct StorageScreen *screen)
 {
-    if (gPadState[1] & B_BUTTON) {
+    if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0x19a);
         Storage_UpdateCursorPosition(&screen->gridKind, &screen->labels[1]);
         Storage_ShowItemDescription(screen);
         Storage_SetState(screen, Storage_UpdateSwapSelection, 0);
-    } else if (gPadState[1] & A_BUTTON) {
+    } else if (gPadState[0].pressed & A_BUTTON) {
         screen->labels[1].flags |= 1;
         screen->indicators[4].flags |= 1;
         Sound_PlaySong(0x107);

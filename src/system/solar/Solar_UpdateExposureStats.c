@@ -40,7 +40,7 @@ void Solar_UpdateExposureStats(struct SolarMeasurementTask *obj)
             Solar_SaveExposureTimestamp();
         }
     } else {
-        if ((*(u16 *)gPadState))
+        if (gPadState[0].held)
             obj->idle = 0;
         else if (obj->idle <= 0x383)
             obj->idle++;

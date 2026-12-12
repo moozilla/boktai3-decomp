@@ -288,7 +288,7 @@ void SoundTest_Update(struct SoundTest *p)
     s32 direction, interval;
     switch (p->state) {
         case 0:
-            if ((gPadState[1] & B_BUTTON) && SoundTest_StopSelection(p)) {
+            if ((gPadState[0].pressed & B_BUTTON) && SoundTest_StopSelection(p)) {
                 Menu_StartFadeOut(p->fadeShift);
                 p->state = 1;
                 p->exitFlag = 0;
@@ -296,14 +296,14 @@ void SoundTest_Update(struct SoundTest *p)
                 break;
             }
             SoundTest_UpdatePlaybackIndicators(p);
-            if (gPadState[1] & A_BUTTON)
+            if (gPadState[0].pressed & A_BUTTON)
                 SoundTest_PlaySelection(p);
-            if (gPadState[1] & DPAD_UP) {
+            if (gPadState[0].pressed & DPAD_UP) {
                 if (--p->selection < 0)
                     p->selection = 2;
                 SoundTest_MoveCategoryCursor(p);
                 Sound_PlaySong(0x37c);
-            } else if (gPadState[1] & DPAD_DOWN) {
+            } else if (gPadState[0].pressed & DPAD_DOWN) {
                 if (++p->selection > 2)
                     p->selection = 0;
                 SoundTest_MoveCategoryCursor(p);
@@ -311,16 +311,16 @@ void SoundTest_Update(struct SoundTest *p)
             }
             direction = 0;
             interval = 5;
-            if (gPadState[1] & DPAD_LEFT)
+            if (gPadState[0].pressed & DPAD_LEFT)
                 direction = 1;
-            else if (gPadState[1] & DPAD_RIGHT)
+            else if (gPadState[0].pressed & DPAD_RIGHT)
                 direction = 2;
-            else if (gPadState[0] & (DPAD_LEFT | DPAD_RIGHT)) {
+            else if (gPadState[0].held & (DPAD_LEFT | DPAD_RIGHT)) {
                 if (++p->repeatTimer > 14) {
                     if (p->repeatTimer > 199)
                         interval = 2;
                     if (Mod(p->repeatTimer, interval) == 0) {
-                        if (gPadState[0] & DPAD_LEFT)
+                        if (gPadState[0].held & DPAD_LEFT)
                             direction = 1;
                         else
                             direction = 2;

@@ -317,9 +317,9 @@ void MeterDisplay_UpdateOwnerMeters(struct FieldHudWidgets *widgets)
 {
     if (Engine_PauseBits(0x800)) {
         widgets->meterWidgets[0].position.x =
-            ViewportGauge_ComputeFill(widgets, SceneActorDamage_LocalPlayer());
+            ViewportGauge_ComputeFill(widgets, LinkSession_GetLocalPlayer());
         widgets->meterWidgets[1].position.x =
-            ViewportGauge_ComputeFill(widgets, SceneActorDamage_LocalPlayer() ^ 1);
+            ViewportGauge_ComputeFill(widgets, LinkSession_GetLocalPlayer() ^ 1);
     } else {
         widgets->meterWidgets[0].position.x = ViewportGauge_ComputeFill(widgets, 0);
         widgets->meterWidgets[1].flags |= 1;
