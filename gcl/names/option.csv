@@ -421,3 +421,15 @@ FD86,p,position,,08008A00 Required world X Y Z argument. Omission leaves the C v
 EA00,i,player,,0815A73C Script_GetActorIndex defaults to zero
 EA00,E,item,,0815A73C Index in gItemActionDefinitions
 EA00,t,duration,,0815A73C Override the action 5 timer. Defaults to item value B times sixty
+E043,p,position,,0818C674 SceneBody_Init receives the X Y Z tuple through Armor_InitFromScript
+E043,d,direction,,0818C674 ArmorContactOwner.direction byte at B39
+E043,t,variant,,0818C674 B38 selects palette animation parts and the bestiary entry
+E043,l,life,,0818C674 Initializes current B1C and maximum B1E health
+E043,s,guard_life,,0818C674 Initializes guard health B20 and its initial value B22
+E043,b,guard_threshold,,0818C674 Armor_ReceiveColliderContact compares body health to B24
+E043,A,attack,,0818C674 Armor_InitCombatColliders scales B26 for each attack collider
+E043,D,defense,,0818C674 Armor_InitExtendedCollider receives B28
+E043,E,experience,,0818C674 Defeat adds B2A via Player_AddExperience
+E043,S,contact_hundredths,,0818C674 PlayerStats_AddContactHundredths receives B30
+E043,e,on_defeat,,0818C674 Death callback receives X Y Z three zeros contact cooldown and actor key
+E043,f,on_contact,,0818C674 Armor_ReceiveColliderContact invokes this B50 callback

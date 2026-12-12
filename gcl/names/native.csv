@@ -132,6 +132,7 @@ B639,Region_Create,Region_CreateFromScript,high,"0822C0CC creates the region lis
 B76C,PuzzleBlock_SwitchPalette,PuzzleBlock_SwitchPaletteFromScript,high,08005D30 Switches palette by tag with optional sound. 1062 starts the active block silently
 BB34,Otenko,Otenko_CreateFromScript,high,081D0C04 Creates the Otenko actor. 8804 starts it in mode 2 at the position computed next to the player by 1792
 BBAA,Camera_ReturnToDefault,Camera_ReturnToDefaultFromScript,high,"08226868 returns the camera after Johnny's intro in 5768"
+BEC2,SceneBody_ReadPosition,SceneBody_ReadPositionFromScript,high,082259A0 SceneBody_FindById looks up the 16-bit actor id. Writes X Y Z to three storage references and returns zero on success. Failure writes three zeros and returns minus one
 C036,GameState_RequestPaletteRefresh,GameState_RequestPaletteRefresh,high,0811D234 Called by 1272 before a time trial starts and by 6353 before the result screen
 C0B0,Camera_Create,Camera_Create,high,"082275D8 creates the FF40 camera at the end of 904"
 C3A7,Player_SetAndFillMeters,ScriptActor_SetLifeEnergyFromScript,high,0815A578 Writes both current and maximum values to the player and all four GameState meter halfwords
@@ -161,6 +162,7 @@ DDD0,SceneActor_QueuePacket,Packet_QueueFromScript,high,"0802E3BC queues actor I
 DED5,GameOver_Start,GameOver_StartFromScript,high,081632B4 1281 requests game over after changing the bike HUD
 DFC6,ScrollingDialogue,ScrollingDialogue_Create,high,080333F0 ScrollingDialogue_Create. 6356 installs it after text windows
 E02A,PuzzleBlock_Add,PuzzleBlock_CreateFromScript,high,08005B8C Creates a block with health an optional callback and type-specific resources. 1060 centers it on the floor cell
+E043,Armor,Armor_Create,high,0818C674 Armor_Create stores the key as the SceneBody id and message receiver. Armor_InitFromScript assigns the collider and death parameters. The 2803 guardian registers BF83
 E083,GameState_AddEquipment,GameState_AddEquipmentFromScript,high,"0822E504 receives -m in 904 during the story 89 to 91 branch"
 E6F2,Sound_FadeOutChannel12,Sound_FadeOutChannel12FromScript,high,"0822B230 receives the fade before the door opens in 5763"
 E7BC,ScriptTriggerBox,ScriptObjectPool_CreateFromScript,high,0811B848 collision_manager.c parses a position size offset and procedure. 6284 sets a box at X 16000 with weather callback 6285

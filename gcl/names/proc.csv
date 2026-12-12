@@ -162,7 +162,12 @@ proc,name,params,confidence,evidence
 1099,add_door_decoration,"tag,box,kind,facing,style,palette,height",medium,Reads a sprite resource from table 5427. Insets the track 32 units from the chosen box edge and mirrors it for facings one and three
 1100,place_object_at_box,"name,box,facing,variant",medium,"combines box_edge_position with append_scene_object at the computed point and passes arg4 as its variant"
 1101,place_numbered_object_at_box,"box,facing,variant",medium,increments r700[0xc5] and allocates one of eight names before placing at the selected box edge
-1102,append_scene_object,"name,x,y,z,,facing,variant",medium,SlidingDoors_ScriptAppend
+1102,append_scene_object,"name,x,y,z,max_lift,facing,variant",high,D4E3 places the door with opening height from argument five
+1103,pan_to_gate,"name,frames",high,EAAF reads sliding door coordinates used by the camera pan
+1104,show_gates_opening,"end_event,on_finish,insert,hold_frames",high,Pans to each numbered gate and activates it. Optional insert before the camera follows the player
+1105,show_gates_closing,"end_event,on_finish,insert,hold_frames",high,1145 calls this while announcing a trap. Verified both 6A40 and 6A41 close in 2803 before the inserted camera pan
+1106,open_numbered_gates,on_finish,high,1149 activates slots 6A40 through 6A47 according to the registered count. Confirmed in 2803 on pickup
+1107,close_numbered_gates,on_finish,high,Same gate slots as 1106 but deactivates each
 1108,place_path_object,"name,kind,path,point",low,place_named_object_on_path with defaults and callback proc 1112
 1109,place_named_object_on_path,"name,kind,path,point,,m,follow",low,"Path_GetPoint(path, point), then NamedObject at that point"
 1113,set_actor_route,"name,route,mode",high,only NamedActor_SetRoute
@@ -189,9 +194,13 @@ proc,name,params,confidence,evidence
 1141,grant_basic_drop,"x,y,z,category,item",high,Trigger_RunScript callback for 1135 uses the fifth argument as the item ID
 1142,grant_pickup,"x,y,z,category,item,on_pickup,drop,source",high,Trigger_RunScript callback for 1137 switches on the fourth argument. Category six bypasses inventory changes and only calls on_pickup
 1143,drop_from_table,"table,count,x,y,z,persistent,on_pickup",high,Chooses a row of two bytes and creates a stationary 1137 pickup
-1144,arm_defeat_count_event,"kind,id,count,skip,,,,,,,",low,"unless skip: r700[0x88.4] = 1 and stores the event (r700[0xd2..0xe4]); count goes to r700[0xd4], the target proc 1148 counts up to; kind 0/1 picks 13 or 45 for r700[0xe4]. Sealed Prison 2744 arms one."
-1145,play_defeat_event_reward,,low,"begin_event by r700[0xd2], then jingle (Sound_PlayTrackedSongFromScriptAlternate 11) and proc 1039 0x5B57; passed as a callback 22 times"
-1148,count_defeat_for_event,,low,"while r700[0x88.4]: r700[0xd3] += 1, and at r700[0xd4] runs proc 1149; passed as a callback 24 times"
+1144,arm_defeat_count_event,"kind,message_index,count,skip,reveal,reveal_frames,on_start,on_clear,retry_scene,retry_entrance,retry_stage",high,Stores gate reveal and callbacks used by 1145 through 1150 and a retry destination consumed by 976. Kinds zero and one choose tracks 13 and 45
+1145,start_defeat_count_event,,high,Entrance callback in 2804. Starts the trap jingle and banner then calls 1105 to close all gates before combat
+1146,show_defeat_objective,,high,Queues index into text 1905 with 90 ticks of auto advance. Index 48 skips this page
+1147,release_defeat_event_enemies,,high,Starts battle music and the terrain markers. Ends dialogue before calling the start procedure
+1148,count_defeat_for_event,"x,y,z",high,Increments the count and forwards the first three callback arguments to 1149 at the goal. 1628 binds this to the Armor defeat callback
+1149,open_defeat_event_gates,"x,y,z,delay_arg",high,Begins an event and reopens gates immediately. 1150 fires sixty ticks later. Position is unused and the delayed argument is ignored
+1150,finish_defeat_event,,high,Resets active flag and calls the clear procedure. The earlier song resumes after 240 ticks
 1153,direction_to_angle,direction,high,"maps directions 0-7 to angles 160,192,224,0,32,64,96,128"
 1154,actor_name_of,id,high,"switch maps character IDs to instance keys. 1677 sets SceneCharacter_Place -n from the return value"
 1155,place_character_default,"id,x,z,direction,proc",high,8796 with the extra width pair 512 and 1024. Neither character creator reads the trailing -t callback
@@ -407,6 +416,7 @@ proc,name,params,confidence,evidence
 1625,spawn_axe_by_kind,"name,kind,path",medium,"picks one of procs [1626, 1627] by kind"
 1626,spawn_axe_1,"name,path",medium,"enemy spawner: creates key 2D30 (docs/ASSETS.md, 1496-1627)"
 1627,spawn_axe_2,"name,path",medium,"enemy spawner: creates key 2D30 (docs/ASSETS.md, 1496-1627)"
+1628,place_armored_guardian,"name,x,z,direction,on_contact,on_defeat",high,Places variant zero Armor at floor level with two callback slots. 2806 uses this for the 2803 trap
 1640,roll_wanted_monster,kind,high,Wanted hints 4976 through 4986 identify the six dungeon conditions and 1641 advances a matching request
 1641,defeat_wanted_monster,"x,y,z,item_a,item_b,species",high,"specialized variants supply their Wanted slot in the third G value, passed as argument six of the D callback"
 1665,stop_director_and_reset_dialogue,,high,"calls SceneMessages_Stop and resets dialogue_step. Ends the first path in ten branched director tables"
@@ -538,6 +548,17 @@ proc,name,params,confidence,evidence
 2591,sealed_prison_tile_animations,,high,Sealed Prison setup registers channels 4C08 through 4C0A. Each copies one tile from four sources every four ticks
 2698,enter_prison_cell,,high,"first cell and chest tutorial after the prologue; locked entrance 1 from 6561 (gcl/examples/prologue.md)"
 2787,reveal_story_shutter,,high,Shutter-open step print and camera pan to 3774 before advancing story to 19
+2802,load_prison_guardian_room,,high,Stage 24 loads map 5E57 and terrain 8A1B
+2803,prison_guardian_room,,high,Direct entrance from 2799 to stage 24. Twin gates and a single Armor guardian in the story trap
+2804,prison_guardian_doors,,high,CD22 returns to 2799 and CD23 leads to 2814. Entrance 57 starts the trap
+2805,arm_prison_guardian_event,,high,Before story 24 arms the single target event with callbacks 2807 through 2809
+2806,spawn_prison_guardian_enemies,,high,Skeletons and the BF83 Armor wired to 1148
+2807,reveal_prison_guardian,,high,1105 insert. Pans to the Armor at the north end then sends it message two
+2808,wake_prison_guardian,,high,1147 start callback sends BF83 message zero. Armor starts moving
+2809,clear_prison_guardian,,high,1150 completion advances story to 24 and spawns a reward
+2810,place_prison_guardian_props,,high,Sliding gate pair at CD22 and CD23 plus crystals and other objects
+2811,restore_prison_guardian_reward,,high,Restores the item from table 210 at the center of the arena
+2812,drop_prison_guardian_reward,,high,2809 spawns from table 210 in mode one
 2836,place_prison_mission_rewards,,high,"three placements in 1248 for records 0–2, dungeon 0 in 1202 and 2580"
 2896,trinity_count_gone_scene,,medium,"played in the source port (port/agent/play.py callproc 2896 in scene 3243): a step machine on r700[0x119]; step 0 starts scene messages (SceneMessages_ScriptStart -d 28), pans to the hall and spawns a bat (proc_1691); later calls show Trinity's lines text#6045-6053 (""The Count!? Where is he!?""); scene 3243's story-55 trap reaches it through proc_2933 when gs[0x85c] == 6"
 2964,place_town_mission_rewards,,high,"three placements in 1248 for records 3–5, dungeon 1 in 1202 and 2581"
