@@ -110,7 +110,7 @@ key,callback,name
 287D,08109AB1,MessagePanel_CreateFromScript
 28CB,0804DEFD,StagedEffect_CreateFromScript
 2924,0805086D,OrbitBackground_ReleaseCameraFromScript
-296E,08116BF1,Player_RestoreCurrentHealth
+296E,08116BF1,CoffinBike_RestoreRiderLife
 297E,0822E305,GameState_AddListEntryFromScript
 29EE,0816B92D,MapScreen_SuppressSpecialMarkers
 29F1,0805C615,PileDriver_BeginArrivalRamp

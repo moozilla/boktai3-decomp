@@ -5002,7 +5002,7 @@ addr,name,mode,confidence,source,notes
 08116918,MotionActor_ParsePosition,thumb,low,src-alias,
 081169A8,CoffinBike_InitializeStyleModifiers,thumb,low,src-alias,Initializes Glove style from link payload or game state; then stats; modifiers; drain and color effects.
 08116BCC,CoffinBike_SaveRiderLife,thumb,low,src-alias,GCL 055A copies participant zero rider life to GameState+758. A green course pickup changes this independently of player life
-08116BF0,Player_RestoreCurrentHealth,thumb,low,src-alias,Tentatively restores primary player health from persistent state and refreshes health threshold indicators
+08116BF0,CoffinBike_RestoreRiderLife,thumb,low,src-alias,GCL 296E restores rider life from GameState+758 and refreshes the low life color. Setting 200 before racing changes the bike HUD
 08116C20,Player_GetHorizontalVelocity,thumb,low,src-alias,Returns the selected player's motion value used as horizontal velocity by launched scene objects
 08116C4C,Player_GetWorldPosition,thumb,low,src-alias,Copies the selected player's three fixed point world coordinates into the output vector
 08116C74,LinkParticipant_IsLocallySelected,thumb,low,src-alias,

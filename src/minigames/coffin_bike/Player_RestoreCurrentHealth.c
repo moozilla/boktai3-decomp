@@ -3,7 +3,7 @@
 
 void Character_SetLowResourceColorEffect(void *, void *);
 
-void Player_RestoreCurrentHealth(void)
+void CoffinBike_RestoreRiderLife(void)
 {
     struct CoffinBike *bike = (struct CoffinBike *)gParticipantActors[0];
     if (bike) {
