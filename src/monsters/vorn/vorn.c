@@ -9,6 +9,7 @@
 #include "scene/motion/scene_actor_chase.h"
 #include "debug.h"
 #include "scene/motion/scene_actor_displacement.h"
+#include "scene/motion/scene_actor_stagger.h"
 #include "scene/motion/scene_actor_knockback.h"
 #include "scene/motion/scene_actor_chase_reaction.h"
 #include "scene/actor/scene_actor_control_phase.h"
@@ -382,72 +383,22 @@ void Vorn_ResumeRouteAfterDelay(struct ChaseActor *actor, s32 frame)
 
 void Vorn_ResumeRouteAfterDelay(struct ChaseActor *, s32);
 
-static inline u8 Vorn_DisplacementStopped(s32 x, s32 z)
-{
-    if (!x && !z)
-        return 1;
-    return 0;
-}
-
 void Vorn_UpdateStaggerRecovery(struct ChaseActor *actor, s32 frame)
 {
     struct Vorn *context = actor->base.context;
     struct SceneActorAnimationTileDrawable *drawable = actor->base.drawable;
     struct AnimSprite *tile = &drawable->tile;
-    struct SceneActorChaseGroup *group = SceneActorChase_GroupOf(actor);
-    struct ContactPosition range;
-    s16 *x, *z;
-    s32 dx, dz;
-    if (SceneActorReaction_TakePrepared(actor)) {
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 3);
-        if (SceneActorChase_QueryMotionFlagComponent(actor, 8)) {
-            Sound_PlaySong(0x1CB);
-            Sound_PlaySong(0x12A);
-        }
-        SceneActorChase_ClearMotionFlagComponent(actor, 1);
-        actor->base.restart = 0;
-    }
-    SceneActorChase_SetActorFlags(actor, 0x2000);
-    SceneActorChase_SetStatusFlags(actor, 0x10000);
+    struct SceneActorChaseGroup *group = &actor->group;
+    if (SceneActorReaction_TakePrepared(actor))
+        SceneActorStagger_BeginRecoil(actor, 0x1CB, 0x12A);
+    SceneActorStagger_EnableMovementEffects(actor);
     if (frame <= 17)
         tile->elapsed = 0;
-    if (Mod(frame, 12) == 0 && SceneActorChase_QueryMotionFlagComponent(actor, 8)) {
-        u32 index, sample;
-        u8 count;
-        range.x = 60;
-        range.y = 60;
-        range.z = 40;
-        index = (gRandomIndex + 1) & 1023;
-        gRandomIndex = index;
-        index *= 2;
-        sample = *(const u16 *)(RANDOM_TABLE_ADDR + index);
-        sample &= 3;
-        count = sample + 1;
-        SparkParticle_Spawn(&actor->base.body.position, count, &range,
-                            actor->base.body.direction + 128, 10, 6, 2, 2);
-    }
-    dx = SceneActorDisplacement_ReadAxis(actor->base.reactionStart.x, &actor->base.reactionEnd.x,
-                                         &x);
-    dz = SceneActorDisplacement_ReadAxis(actor->base.reactionStart.z, &actor->base.reactionEnd.z,
-                                         &z);
-    if (dx > 200)
-        dx = 200;
-    else if (dx < -200)
-        dx = -200;
-    if (dz > 200)
-        dz = 200;
-    else if (dz < -200)
-        dz = -200;
-    actor->base.body.motion.x += dx;
-    actor->base.body.motion.z += dz;
-    *x += dx;
-    *z += dz;
-    if (!Vorn_DisplacementStopped(dx, dz))
-        return;
-    if (!actor->base.restart)
+    SceneActorStagger_UpdateSparks(actor, frame);
+    if (!SceneActorDisplacement_Step(&actor->base) || !actor->base.restart)
         return;
     actor->base.stepDone = 1;
-    SceneActorChase_ClearMotionFlagComponent(actor, 0x120);
+    ActorStatus_ClearMotionFlags(actor, 0x120);
     SceneActorChase_ClearActorFlags(actor, 0x80);
     if (actor->base.hitReactionFlags & 0x80000) {
         SceneActorChase_SetReactionFlags(actor, 2);
@@ -456,7 +407,7 @@ void Vorn_UpdateStaggerRecovery(struct ChaseActor *actor, s32 frame)
     if (SceneActorChase_QueryMotionFlagComponent(actor, 8)) {
         SceneActorChase_SetState(actor, 3, 0, 0);
         SceneActorChase_SetControl(actor, Vorn_ResumeRouteAfterDelay, 20);
-        SceneActorChase_ClearMotionFlagComponent(actor, 8);
+        ActorStatus_ClearMotionFlags(actor, 8);
         actor->base.field2C2 = 64;
     } else if (ContextFlags(context, 0x1D))
         SceneActor_DispatchContextAction(context, 1);

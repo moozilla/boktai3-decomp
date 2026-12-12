@@ -38,9 +38,6 @@ typedef char BeeSizeCheck[sizeof(struct Bee) == 0x490 ? 1 : -1];
 struct BeeDisplacement {
     s16 x, y, z;
 };
-struct BeeSignedFlag {
-    s32 bits : 16;
-};
 void SceneActorControl_OnIdle(u8 *);
 void Bee_OnAttackCollision(void);
 void Bee_ApplyContactReaction(struct SceneActorBehaviorContactView *source,

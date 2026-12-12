@@ -1,3 +1,4 @@
+#include "effects/particles/spark_particle_spawn.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/motion/scene_actor_chase.h"
 #include "effects/particles/scene_particle_burst_api.h"
@@ -40,6 +41,7 @@
 #include "scene/motion/scene_actor_turn.h"
 #include "engine/math/movement_curve.h"
 #include "scene/motion/scene_actor_displacement.h"
+#include "scene/motion/scene_actor_stagger.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "bosses/vanargand/vanargand_parts.h"
 
@@ -660,22 +662,6 @@ void Axe_ClearForcedMovement(struct ChaseActor *s);
 
 void Axe_ResetMovementFlags(struct ChaseActor *actor);
 
-static inline s32 Clamp(s32 v)
-{
-    if (v > 200)
-        return 200;
-    if (v < -200)
-        return -200;
-    return v;
-}
-
-static inline u8 AtRest(s32 x, s32 z)
-{
-    if (!x && !z)
-        return 1;
-    return 0;
-}
-
 static inline void SetFlags(struct ChaseActor *a, u32 m)
 {
     u32 v = m;
@@ -683,58 +669,21 @@ static inline void SetFlags(struct ChaseActor *a, u32 m)
     a->base.motionFlags = v;
 }
 
-static inline void RestoreHistory(struct ChaseActor *a, u16 v)
-{
-    a->group.common.gate.counter = v;
-}
-
 void Axe_ConvergeRecoveryMotion(struct ChaseActor *actor)
 {
     struct Axe *context = actor->base.context;
-    s32 x, z;
-    s16 *priorX, *priorZ;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         SetFlags(actor, 0x20);
-        SceneActorAnimation_SelectProfileEntry((void *)actor, 3);
+        SceneActorAnimation_SelectProfileEntry(&actor->base, 3);
         Axe_ClearForcedMovement(actor);
         Axe_ResetMovementFlags(actor);
     }
-    {
-        s32 difference = actor->base.reactionStart.x - actor->base.reactionEnd.x;
-        priorX = &actor->base.reactionEnd.x;
-        x = SceneActorDisplacement_Quarter(difference);
-    }
-    {
-        s32 difference = actor->base.reactionStart.z - actor->base.reactionEnd.z;
-        priorZ = &actor->base.reactionEnd.z;
-        z = SceneActorDisplacement_Quarter(difference);
-    }
-    x = Clamp(x);
-    z = Clamp(z);
-    actor->base.body.motion.x += x;
-    actor->base.body.motion.z += z;
-    *priorX += x;
-    *priorZ += z;
-    if (AtRest(x, z)) {
-        actor->base.stepDone = 1;
-        {
-            struct SignedFlag {
-                s32 bits : 16;
-            };
-            struct SignedFlag *f = (void *)&actor->base.motionFlags;
-            s32 m = ~0x20;
-            m &= (u16)f->bits;
-            f->bits = m;
-        }
-        {
-            u32 *f = &actor->base.behaviorFlags;
-            s32 m = ~0x80;
-            *f &= m;
-        }
+    if (SceneActorDisplacement_Step(&actor->base)) {
+        SceneActorStagger_Finish(actor);
         SceneActorChase_SetStatusFlags(actor, 0x100000);
         Axe_ResetMovementFlags(actor);
         WordFlags_Set(0x10, &context->flagsE4C);
-        RestoreHistory(actor, actor->group.common.gate.duration);
+        actor->group.common.gate.counter = actor->group.common.gate.duration;
         SceneActorTerrain_EnterState(actor, 0, 2, 9);
     }
 }
@@ -823,8 +772,6 @@ u8 Sprite_BlinkUntilExpired(void *, s32, s32, s32);
 
 void CpuSet(const void *, void *, u32);
 
-void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
-
 static inline s32 Scale_UpdateDefeat(s32 x)
 {
     s32 result;
@@ -841,7 +788,7 @@ void Axe_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         u32 zero;
         s32 values[8];
     } buf;
-    struct ContactPackedVector range;
+    struct ContactPosition range;
     struct ContactPosition offset;
     struct ContactPosition position;
     struct ScriptUtilityArguments arguments;
@@ -2286,7 +2233,7 @@ void Axe_SpawnSparks(struct ChaseActor *actor, struct ContactPosition *origin, s
         u32 zero;
         u32 values[0];
     } buf;
-    struct ContactPackedVector range;
+    struct ContactPosition range;
     struct ContactPosition offset;
     struct ContactPosition position;
     struct Axe *context = actor->base.context;

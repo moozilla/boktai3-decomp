@@ -1,3 +1,4 @@
+#include "scene/motion/scene_actor_displacement.h"
 #include "debug.h"
 #include "monsters/lun.h"
 #include "scene/actor/scene_actor_reset.h"
@@ -468,41 +469,11 @@ static inline u32 Rand(void)
     return *entry;
 }
 
-static inline s32 Quarter(s32 v)
-{
-    if (v >= 0)
-        v >>= 2;
-    else
-        v = -((-v) >> 2);
-    return v;
-}
-
 static inline void SetMotionFlags(struct ChaseActor *a, u32 input)
 {
     u32 mask = input;
     u32 *p = &a->base.statusFlags;
     *p |= mask;
-}
-
-static inline u8 Move(struct ChaseActor *a)
-{
-    s32 x = Quarter(a->base.reactionStart.x - a->base.reactionEnd.x);
-    s32 z = Quarter(a->base.reactionStart.z - a->base.reactionEnd.z);
-    if (x > 200)
-        x = 200;
-    else if (x < -200)
-        x = -200;
-    if (z > 200)
-        z = 200;
-    else if (z < -200)
-        z = -200;
-    a->base.body.motion.x += x;
-    a->base.body.motion.z += z;
-    a->base.reactionEnd.x += x;
-    a->base.reactionEnd.z += z;
-    if (x == 0 && z == 0)
-        return 1;
-    return 0;
 }
 
 // confidence=low: eases Lun to its movement target, then selects the next waiting or pursuit state.
@@ -539,7 +510,7 @@ void Lun_ApproachMovementTarget(struct ChaseActor *actor, s32 frame)
                             actor->base.body.direction + 128, 10, 6, 2, 2);
     }
     SetMotionFlags(actor, 0x100000);
-    if (Move(actor)) {
+    if (SceneActorDisplacement_Step(&actor->base)) {
         actor->base.stepDone = 1;
         ClearFlag((struct SceneActorReactionMotionFlags *)&actor->base.motionFlags, ~0x120);
         {

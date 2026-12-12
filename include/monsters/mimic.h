@@ -2,6 +2,7 @@
 
 #define GUARD_MIMIC_H
 
+#include "effects/particles/spark_particle_spawn.h"
 #include "scene/motion/scene_actor_chase_reaction.h"
 #include "scene/actor/scene_actor_reaction.h"
 
@@ -72,7 +73,6 @@ extern s16 gSineTable[];
 u8 SceneActor_IsCollisionTargetUnavailable(struct ChaseActor *actor);
 s32 ActorAttachment_IsUnavailable(void *);
 u8 Sprite_BlinkUntilExpired(void *, s32, s32, s32);
-void SparkParticle_Spawn(const void *, u32, const void *, s32, s32, s32, s32, s32);
 void *Bestiary_GetEntryForActor(u32, u32);
 void Bestiary_UnlockEntry(void *);
 u8 SceneActorTarget_TrySelectNearestParticipant(struct ChaseActor *);

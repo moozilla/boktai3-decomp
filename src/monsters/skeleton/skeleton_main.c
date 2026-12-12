@@ -36,6 +36,7 @@
 #include "engine/math/random.h"
 #include "scene/motion/scene_actor_charge_offset.h"
 #include "scene/motion/scene_actor_displacement.h"
+#include "scene/motion/scene_actor_stagger.h"
 #include "engine/word_flags.h"
 #include "scene/actor/scene_actor_placement.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
@@ -2968,43 +2969,6 @@ success:
     return 1;
 }
 
-static inline u8 Skeleton_DisplacementStopped(s32 dx, s32 dz)
-{
-    if (dx == 0 && dz == 0)
-        return 1;
-    return 0;
-}
-
-static inline u8 Skeleton_Drift(struct ChaseActor *actor)
-{
-    s32 dx, dz;
-    s16 *x, *z;
-    if (SceneActorReaction_TakePrepared(actor))
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
-    SceneActorChase_SetActorFlags(actor, 0x2000);
-    {
-        u32 mask = 0x10000;
-        actor->base.statusFlags |= mask;
-    }
-    dx = SceneActorDisplacement_ReadAxis(actor->base.reactionStart.x, &actor->base.reactionEnd.x,
-                                         &x);
-    dz = SceneActorDisplacement_ReadAxis(actor->base.reactionStart.z, &actor->base.reactionEnd.z,
-                                         &z);
-    if (dx > 200)
-        dx = 200;
-    else if (dx < -200)
-        dx = -200;
-    if (dz > 200)
-        dz = 200;
-    else if (dz < -200)
-        dz = -200;
-    actor->base.body.motion.x += dx;
-    actor->base.body.motion.z += dz;
-    *x += dx;
-    *z += dz;
-    return Skeleton_DisplacementStopped(dx, dz);
-}
-
 static inline void Skeleton_Settle(struct ChaseActor *actor, struct SceneActorChaseGroup *group,
                                    struct Skeleton *context)
 {
@@ -3049,7 +3013,10 @@ static inline void Skeleton_Settle(struct ChaseActor *actor, struct SceneActorCh
 void Skeleton_ConvergeDisplacedPosition(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
-    if (Skeleton_Drift(actor)) {
+    if (SceneActorReaction_TakePrepared(actor))
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 3);
+    SceneActorStagger_EnableMovementEffects(actor);
+    if (SceneActorDisplacement_Step(&actor->base)) {
         struct Skeleton *context = actor->base.context;
         actor->base.stepDone = 1;
         Skeleton_Settle(actor, group, context);

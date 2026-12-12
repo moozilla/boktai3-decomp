@@ -1,3 +1,4 @@
+#include "scene/actor/scene_actor_status.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/collision/scene_actor_delayed_response.h"
 #include "monsters/mimic.h"
@@ -371,7 +372,7 @@ static inline void ResetElapsed(struct DisplaySequenceState *sequence)
 void Mimic_UpdateDefeatBlink(struct ChaseActor *actor, s32 frame)
 {
     s32 values[8];
-    struct ContactPackedVector range;
+    struct ContactPosition range;
     struct ScriptUtilityArguments arguments;
     if (SceneActorReaction_TakePrepared(actor))
         SceneActorAnimation_SelectEntryFlags(
@@ -420,52 +421,17 @@ void Mimic_UpdateDefeatBlink(struct ChaseActor *actor, s32 frame)
         ActorShadow_Enable(actor->base.shadow);
 }
 
-static inline u8 AtRest(s32 x, s32 z)
-{
-    if (!x && !z)
-        return 1;
-    return 0;
-}
-
-static inline void SetFlags(u16 *flags, u16 mask)
-{
-    *flags = mask | *flags;
-}
-
 void Mimic_ConvergeAndTurn(struct ChaseActor *actor)
 {
-    s16 *px, *pz;
-    s32 x, z;
-    u8 mask;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         SceneActorAnimation_SelectEntryFlags(
-            (void *)actor, 3, SceneActor_GetDirectionFlags(actor->base.body.direction));
+            &actor->base, 3, SceneActor_GetDirectionFlags(actor->base.body.direction));
         SceneActorChase_SetReactionFlags(actor, 0x10);
     }
-    x = SceneActorDisplacement_ReadAxis(actor->base.reactionStart.x, &actor->base.reactionEnd.x,
-                                        &px);
-    z = SceneActorDisplacement_ReadAxis(actor->base.reactionStart.z, &actor->base.reactionEnd.z,
-                                        &pz);
-    if (x > 200)
-        x = 200;
-    else if (x < -200)
-        x = -200;
-    if (z > 200)
-        z = 200;
-    else if (z < -200)
-        z = -200;
-    actor->base.body.motion.x += x;
-    actor->base.body.motion.z += z;
-    *px += x;
-    *pz += z;
-    if (AtRest(x, z) && actor->base.restart) {
-        u16 *flags;
-        u32 hit;
+    if (SceneActorDisplacement_Step(&actor->base) && actor->base.restart) {
         struct SceneActorChaseTracking *tracking;
-        SceneActorChase_ClearBits(&actor->base.motionFlags, 0x20);
-        hit = gEngineFlags & 0x4800;
-        flags = &actor->base.motionFlags;
-        if (SceneActorChase_Test(hit, hit)) {
+        ActorStatus_ClearMotionFlags(actor, 0x20);
+        if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
             if (!SceneActorTarget_TrySelectNearestParticipant(actor)) {
                 SceneActor_ResetCollisionReaction(actor);
                 return;
@@ -479,12 +445,11 @@ void Mimic_ConvergeAndTurn(struct ChaseActor *actor)
             MovementCurve_SubtractPositions(&d, &actor->base.body.position,
                                             &tracking->target->position);
             actor->base.body.direction = actor->base.tracking.heading = Math_Atan2(d.x, d.z);
-            SetFlags(&actor->group.common.gate.flags, 4);
-            SetFlags(flags, 0x80);
+            SceneActorChase_GroupSetFlags(&actor->group, 4);
+            SceneActorChase_SetMotionFlags(actor, 0x80);
             actor->group.common.gate.counter = actor->group.common.gate.duration;
             SceneActorChase_ClearBits(&((struct Mimic *)actor->base.context)->reactionFlags, 1);
-            mask = 8;
-            tracking->flags |= mask;
+            MonsterInit_SetTargetingFlags(tracking, 8);
             SceneActorChase_SetBehavior(actor, 2);
         } else {
             SceneActorChase_SetBehavior(actor, 0);

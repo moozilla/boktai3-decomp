@@ -389,14 +389,8 @@ void Ghost_UpdateHitStagger(struct ChaseActor *actor, s32 tick)
         if (SceneActorChase_MotionFlags(actor, 8))
             Sound_PlaySong(0x12A);
     }
-    if (SceneActorChase_MotionFlags(actor, 8) && Mod(tick, 12) == 0) {
-        struct ContactPosition range;
-        range.x = 60;
-        range.y = 60;
-        range.z = 40;
-        SparkParticle_Spawn(&actor->base.body.position, (Random_NextSample() & 3) + 1, &range,
-                            actor->base.body.direction + 128, 10, 6, 2, 2);
-    }
+    if (SceneActorChase_MotionFlags(actor, 8) && Mod(tick, 12) == 0)
+        SceneActorStagger_SpawnSparks(actor);
     if (SceneActorDisplacement_Step(&actor->base)) {
         actor->base.stepDone = 1;
         Ghost_EndPlayerSlowdown(actor);
