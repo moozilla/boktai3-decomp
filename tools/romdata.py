@@ -18,8 +18,8 @@ recompression is byte-exact is reported separately (level lz-exact).
 GCL scripts (kind "scripts") are matched per procedure instead, from
 gcl/progress.csv: "matched" = decompiles and recompiles byte-exact and is
 named. "decompiled" round-trips with unresolved names. "linked" counts the
-rebuilt directory and lengths. "preserved" and "unknown" identify the save
-signature and the unparsed gap respectively. Only "matched" earns credit.
+rebuilt directory, lengths, save signature and text alignment. An opaque
+word in the fourth section remains "unknown". Only "matched" earns credit.
 """
 import csv
 from pathlib import Path

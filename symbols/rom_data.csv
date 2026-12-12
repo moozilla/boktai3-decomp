@@ -37,7 +37,8 @@ start,end,kind,unit,identified,evidence
 08D5A85C,08D5A860,scripts,Save signature,4,Read by Script_LoadScript and checked by Save_ReadMainState
 08D5A860,08D6B1E4,scripts,GCL procedure directory,67972,16992 slots plus the sentinel (tools/gclsubset/bank.js)
 08D6B1E4,08DD6B96,text,Text bank,440754,"text_bank: build/text/bank.tsv"
-08DD6B96,08DD6B9C,scripts,Alignment and fourth section,0,Two nonzero bytes and a word preceding Script_GetSectionThreeData
+08DD6B96,08DD6B98,scripts,Text alignment,2,FO fill after the last text byte (tools/gclsubset/project.py)
+08DD6B98,08DD6B9C,scripts,Fourth section,0,Unresolved word addressed by Script_GetSectionThreeData
 08DD6B9C,08DD6BA0,scripts,GCL body size,4,Script_LoadScript computes the main block address from this length
 08DD6BA0,08E5F044,scripts,GCL procedures,558244,tools/gclsubset decodes the offset-zero procedure and all nonzero slots
 08E5F044,08E5F048,scripts,GCL main size,4,tools/gclsubset/bank.js links this from the main block
