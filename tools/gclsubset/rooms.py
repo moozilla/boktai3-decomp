@@ -137,7 +137,7 @@ def _owners(rows, roots):
 @lru_cache(maxsize=1)
 def _stock():
     bank = p._bank()
-    rows = _index([dict(id=pid, source=r["source"]) for pid, r in bank.records.items()], bank)
+    rows = _index([dict(id=pid, source=r["source"], references=True) for pid, r in bank.records.items()], bank)
     for pid, row in rows.items():
         r = bank.records[pid]
         table = {q["offset"]: q for q in r["packets"]}

@@ -7,8 +7,9 @@ const {compile} = require("./encode");
 const {check} = require("./model");
 const {Symbols} = require("./symbols");
 
-function calls(id, source, symbols) {
+function calls(id, source, symbols, references = false) {
   const marks = [], spans = [], locations = new WeakMap(), out = [];
+  if (references) marks.leaves = new WeakMap();
   marks.operands = new WeakMap();
   marks.keyLiterals = new WeakMap();
   marks.refLiterals = new WeakMap();
@@ -82,7 +83,9 @@ function calls(id, source, symbols) {
     }
   }
   walk(proc.block, [], false);
-  return {size:bytes.length, calls:out, links:linksOf(proc)};
+  const row = {size:bytes.length, calls:out, links:linksOf(proc)};
+  if (references) row.references = require("./usage").references(source, marks, locations, symbols);
+  return row;
 }
 
 function linksOf(proc) {
@@ -121,7 +124,7 @@ function index({units,symbols}) {
   const names = new Symbols(symbols), rows = {};
   for (const unit of units) {
     const {id, source} = unit;
-    try { rows[id] = unit.code ? scan(unit) : calls(id,source,names); }
+    try { rows[id] = unit.code ? scan(unit) : calls(id,source,names,unit.references); }
     catch (err) { throw new Error("proc " + id + " " + err.message); }
   }
   return rows;

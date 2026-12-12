@@ -118,6 +118,11 @@ const GclSource = (M => {
       return operand;
     }
     atom() {
+      const start = this.pos, x = this.leaf();
+      if (this.marks?.leaves && !this.marks.leaves.has(x)) this.marks.leaves.set(x, start);
+      return x;
+    }
+    leaf() {
       const start = this.pos;
       if (this.t === "{") return this.block();
       if (this.t === "@" || (/^[A-Z]/.test(this.t) && this.symbols?.keys.has(this.t))) {
