@@ -5,6 +5,7 @@
 #include "scene/actor/scene_actor_reaction.h"
 #include "script/script_utility.h"
 #include "engine/engine.h"
+#include "engine/math/monster_particle_random.h"
 #include "engine/runtime.h"
 #include "effects/particles/spark_particle.h"
 #include "monsters/skeleton/enemy_defeat_statistics.h"
@@ -70,14 +71,13 @@ static inline u32 Skeleton_StatusFlags(struct ChaseActor *actor, u32 maskInput)
     u32 mask = maskInput;
     return actor->base.statusFlags & mask;
 }
-static inline u32 RandomFrom(const u16 *table, u32 wrap, u32 bits)
+static inline u8 Skeleton_NextSparkCount(const u16 *table, u32 wrap, u32 bits)
 {
-    u32 index = (gRandomIndex + 1) & wrap;
-    u32 v;
-    gRandomIndex = index;
-    v = table[index];
-    v &= bits;
-    return v + 1;
+    u16 sample;
+    gRandomIndex = (gRandomIndex + 1) & wrap;
+    sample = ParticleRandom_ReadCursor(table, &gRandomIndex);
+    sample &= bits;
+    return sample + 1;
 }
 static inline void Polar(struct ContactPosition *v, s32 angle, s32 radius)
 {
@@ -262,11 +262,15 @@ static inline void Skeleton_RunDefeatScript(struct ChaseActor *actor)
         Player_RefreshLifeState((actor_)->base.hitAttributes, (actor_)->base.fieldA1);             \
     } while (0)
 
-#define SKELETON_GOTO_DEFEAT_IF(skeleton_, flags_, condition_)                                     \
+#define SKELETON_RESTORE_ARMED(actor_, flags_, refresh_)                                           \
     do {                                                                                           \
-        (flags_) = &(skeleton_)->actionFlags;                                                      \
-        if (condition_)                                                                            \
-            goto defeated;                                                                         \
+        if (TestBits((flags_), 0x40)) {                                                            \
+            MonsterInit_SetCategory((actor_), MONSTER_CATEGORY_SKELETON_ARMED);                    \
+            if (refresh_) {                                                                        \
+                Skeleton_InitializeCategoryProfile(actor_);                                        \
+                Skeleton_InitVariantMotion(actor_);                                                \
+            }                                                                                      \
+        }                                                                                          \
     } while (0)
 
 void Skeleton_UpdateDefeat(struct ChaseActor *actor)
@@ -288,7 +292,6 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
         s32 one;
     } response;
     u32 *actionFlags;
-    u8 *categoryp;
     const u16 *lateTable;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, SKELETON_PROFILE_FINAL_DEFEAT);
@@ -324,10 +327,9 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
         Skeleton_RunDefeatScript(actor);
         {
             u32 t = *response.flags & mask;
-            categoryp = &actor->base.category;
-            if (!t && (u32)(*categoryp - 11) > 2)
+            if (!t && (u32)(actor->base.category - 11) > 2)
                 Bestiary_UnlockEntry(
-                    Bestiary_GetEntryForActor(*categoryp, actor->base.paletteOffset));
+                    Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
         }
         {
             struct ContactPosition range;
@@ -335,19 +337,25 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
             range.x = 80;
             range.y = 60;
             range.z = 60;
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
-                                &range, 0x20, count, life, size, state.one = 1);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
-                                &range, 0x40, count, life, size, 1);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
-                                &range, 0x5E, count, life, size, 1);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
-                                &range, 0x80, count, life, size, 1);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
-                                &range, 0xC4, count, life, size, 1);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
-                                &range, 0xF0, count, life, size, 1);
-            category = *categoryp;
+            SparkParticle_Spawn(&actor->base.body.position,
+                                Skeleton_NextSparkCount(gRandomTable, wrap, bits), &range, 0x20,
+                                count, life, size, state.one = 1);
+            SparkParticle_Spawn(&actor->base.body.position,
+                                Skeleton_NextSparkCount(gRandomTable, wrap, bits), &range, 0x40,
+                                count, life, size, 1);
+            SparkParticle_Spawn(&actor->base.body.position,
+                                Skeleton_NextSparkCount(gRandomTable, wrap, bits), &range, 0x5E,
+                                count, life, size, 1);
+            SparkParticle_Spawn(&actor->base.body.position,
+                                Skeleton_NextSparkCount(gRandomTable, wrap, bits), &range, 0x80,
+                                count, life, size, 1);
+            SparkParticle_Spawn(&actor->base.body.position,
+                                Skeleton_NextSparkCount(gRandomTable, wrap, bits), &range, 0xC4,
+                                count, life, size, 1);
+            SparkParticle_Spawn(&actor->base.body.position,
+                                Skeleton_NextSparkCount(gRandomTable, wrap, bits), &range, 0xF0,
+                                count, life, size, 1);
+            category = actor->base.category;
             if (category == 4 || category == 1 || category == 5 || category == 7 || category == 6 ||
                 category == 0x18 || category == 0x19)
                 Sound_PlaySong(0xE5);
@@ -371,12 +379,16 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
 
     if (actor->base.hitReactionFlags & 0x7F) {
         u32 hit = actor->base.hitAttributes & 0x100017;
-        SKELETON_GOTO_DEFEAT_IF(state.context, actionFlags, hit);
+        actionFlags = &state.context->actionFlags;
+        if (hit)
+            goto defeated;
     }
     {
         u32 m = 0x1800;
         u32 active = state.context->actionFlags & m;
-        SKELETON_GOTO_DEFEAT_IF(state.context, actionFlags, SceneActorChase_Test(active, ~0));
+        actionFlags = &state.context->actionFlags;
+        if (SceneActorChase_Test(active, ~0))
+            goto defeated;
     }
 
     SceneActorChase_SetControl(actor, SceneActorReaction_TickHiddenTimeout, 0x39);
@@ -385,11 +397,7 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
     {
         u32 bit = 0x40;
         *response.flags &= ~bit;
-        if (TestBits(actionFlags, bit)) {
-            MonsterInit_SetCategory(actor, MONSTER_CATEGORY_SKELETON_ARMED);
-            Skeleton_InitializeCategoryProfile(actor);
-            Skeleton_InitVariantMotion(actor);
-        }
+        SKELETON_RESTORE_ARMED(actor, actionFlags, TRUE);
     }
     if (state.context->revivalDelay > 19999)
         SKELETON_AWARD_DEFEAT(actor, state.context, response.flags);
@@ -405,17 +413,12 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
 defeated:
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorChase_SetState(actor, 1, 0, 2);
-    {
-        u8 armed = TestBits(actionFlags, 0x40);
-        categoryp = &actor->base.category;
-        if (armed)
-            MonsterInit_SetCategory(actor, MONSTER_CATEGORY_SKELETON_ARMED);
-    }
+    SKELETON_RESTORE_ARMED(actor, actionFlags, FALSE);
     SceneActorBehavior_CallTerrainScript(&actor->base);
     SKELETON_AWARD_DEFEAT(actor, state.context, response.flags);
     Count(&((struct EnemyDefeatStatistics *)gGameState)->lifetimeTotal);
     Count(&((struct EnemyDefeatStatistics *)gGameState)->total);
-    RecordKill(&actor->base.colliderA, categoryp);
+    RecordKill(&actor->base.colliderA, &actor->base.category);
     {
         struct ContactPosition range;
         u8 category;
@@ -423,19 +426,25 @@ defeated:
         range.y = 60;
         range.z = 60;
         lateTable = gRandomTable;
-        SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits), &range,
-                            0x20, count, life, size, response.one = 1);
-        SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits), &range,
-                            0x40, count, life, size, 1);
-        SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits), &range,
-                            0x5E, count, life, size, 1);
-        SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits), &range,
-                            0x80, count, life, size, 1);
-        SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits), &range,
-                            0xC4, count, life, size, 1);
-        SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits), &range,
-                            0xF0, count, life, size, 1);
-        category = *categoryp;
+        SparkParticle_Spawn(&actor->base.body.position,
+                            Skeleton_NextSparkCount(lateTable, wrap, bits), &range, 0x20, count,
+                            life, size, response.one = 1);
+        SparkParticle_Spawn(&actor->base.body.position,
+                            Skeleton_NextSparkCount(lateTable, wrap, bits), &range, 0x40, count,
+                            life, size, 1);
+        SparkParticle_Spawn(&actor->base.body.position,
+                            Skeleton_NextSparkCount(lateTable, wrap, bits), &range, 0x5E, count,
+                            life, size, 1);
+        SparkParticle_Spawn(&actor->base.body.position,
+                            Skeleton_NextSparkCount(lateTable, wrap, bits), &range, 0x80, count,
+                            life, size, 1);
+        SparkParticle_Spawn(&actor->base.body.position,
+                            Skeleton_NextSparkCount(lateTable, wrap, bits), &range, 0xC4, count,
+                            life, size, 1);
+        SparkParticle_Spawn(&actor->base.body.position,
+                            Skeleton_NextSparkCount(lateTable, wrap, bits), &range, 0xF0, count,
+                            life, size, 1);
+        category = actor->base.category;
         if (category == 4 || category == 1 || category == 5 || category == 7 || category == 6 ||
             category == 0x18 || category == 0x19)
             Sound_PlaySong(0xE5);
