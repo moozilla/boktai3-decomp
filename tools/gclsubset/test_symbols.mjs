@@ -182,3 +182,21 @@ test("keyword vectors preserve unnamed holes, optional source labels and integer
   symbols.vectors.A013.A[3] = "width";
   assert.throws(() => new Symbols(symbols), /ambiguous name/);
 });
+
+test("long native slot lists wrap without affecting editable argument spans", () => {
+  const bindings = structuredClone(names);
+  bindings.vectors = {A013:{A:{1:"first_destination",2:"second_destination",3:"third_destination",
+                               4:"fourth_destination",5:"fifth_destination"}}};
+  const symbols = new Symbols(bindings);
+  const input = source.parse("proc 4 { command(key(0xa013)) -A(10, 20, 30, 40, 50); }");
+  const text = source.print(input, symbols);
+  assert.match(text, /-choices\(\n +first_destination: 10,\n +second_destination: 20/);
+  assert.deepEqual(source.parse(text, symbols), input);
+  const rec = record(text, bindings);
+  const args = rec.packets[0].arguments;
+  for (const arg of args) {
+    assert.equal(+rec.source.slice(arg.start, arg.end), arg.value);
+    assert.match(rec.source.split("\n")[arg.line - 1], new RegExp(arg.name + ": " + arg.value));
+  }
+  assert.equal(args.length, 5);
+});

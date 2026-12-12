@@ -234,9 +234,13 @@ def trial(key):
         # entire 2218 statement for this trial only, leaving the second intact.
         setup = p.describe(6292)
         lines = setup["source"].splitlines(keepends=True)
-        remove = [x for x in lines if "text(2218)" in x and "text(2217)" in x]
-        p._check(len(remove) == 1 and remove[0].strip().endswith(";"), "unexpected 6292 setup")
-        lines.remove(remove[0])
+        starts = [q["line"]-1 for q in setup["packets"] if q.get("key") == 0xC52A]
+        p._check(len(starts) == 2, "expected both tilemaps in 6292")
+        first, second = starts
+        old = "".join(lines[first:second])
+        p._check(old.count(";") == 1 and "text(2218)" in old and "text(2217)" in old,
+                 "unexpected 6292 setup")
+        del lines[first:second]
         edits.append(dict(id=6292, source="".join(lines)))
     return edits
 

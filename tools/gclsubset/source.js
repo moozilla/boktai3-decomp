@@ -322,11 +322,19 @@ const GclSource = (M => {
       }
       return render(x, indent);
     }
-    function args(xs, indent, labels) {
-      return "(" + xs.map((x, i) => {
+    function args(xs, indent, labels, vector = false) {
+      const parts = xs.map((x, i) => {
         const label = labels?.[i + 1];
         return (label ? label + ": " : "") + operand(x, indent);
-      }).join(", ") + ")";
+      });
+      // Keep each named slot on its own line for large native argument lists
+      // such as the destination callbacks and unlock flags on both maps.
+      const inline = parts.join(", ");
+      if (vector && labels && parts.length >= 5 && inline.length > 96 && !inline.includes("\n")) {
+        const next = "\n" + indent + "  ";
+        return "(" + next + parts.join("," + next) + "\n" + indent + ")";
+      }
+      return "(" + inline + ")";
     }
     function control(x, indent) {
       const isIf = x.name === "if";
@@ -362,7 +370,7 @@ const GclSource = (M => {
                          : x.name + args(x.args, indent);
       const options = x.options.map(o => {
         const name = symbols ? symbols.keyword(x.name, x.args, o.letter) : o.letter;
-        return "-" + name + args(o.args, indent, symbols?.vector(x.name, x.args, o.letter));
+        return "-" + name + args(o.args, indent, symbols?.vector(x.name, x.args, o.letter), true);
       });
       if (symbols && options.length > 1 && (head + options.join(" ")).length + indent.length > 104) {
         return head + options.map(t => "\n" + indent + "  " + t.replaceAll("\n", "\n  ")).join("") + ";";
