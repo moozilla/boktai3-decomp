@@ -2,20 +2,39 @@
 #include "scene/motion/scene_actor_charge_offset.h"
 #include "engine/math/monster_particle_random.h"
 #include "scene/terrain/terrain_sampling.h"
-#include "scene/actor/scene_actor_part_burst.h"
+
 void ContactActor_SetDirectionalSequence(struct ContactActorPool *, struct ContactActor *, u32);
-u8 *TerrainModifiers_FindCellOverride(s32, s32);
-static inline u32 nextRandomFrom(const u16 *table, u32 *cursor)
+
+#define CONTACT_ACTOR_DRAW_MASKED(output_, samples_, mask_)                                        \
+    do {                                                                                           \
+        gRandomIndex = (gRandomIndex + 1) & 1023;                                                  \
+        (output_) = ParticleRandom_ReadCursor((samples_), &gRandomIndex) & (mask_);                \
+    } while (0)
+
+#define CONTACT_ACTOR_POLAR_OFFSET(out_, angle_, length_)                                          \
+    do {                                                                                           \
+        struct ContactPosition *result_ = (out_);                                                  \
+        u8 direction_ = (angle_);                                                                  \
+        s32 radius_ = (length_);                                                                   \
+        result_->x = SceneActor_ChargeComponent(gSineTable[(direction_ + 64) & 255] * radius_);    \
+        result_->y = 0;                                                                            \
+        result_->z = SceneActor_ChargeComponent(gSineTable[direction_] * radius_);                 \
+    } while (0)
+
+static inline u32 headingTo(const struct ContactPosition *from, const struct ContactPosition *to)
 {
-    u32 index;
-    do {
-        index = (*cursor + 1) & 1023;
-        *cursor = index;
-    } while (0);
-    return table[index];
+    return Math_Atan2(to->x - from->x, to->z - from->z);
 }
-static inline void addPosition(struct ContactPosition *out, const struct ContactPosition *delta,
-                               const struct ContactPosition *base)
+
+static inline s32 distanceSq(const struct ContactPosition *a, const struct ContactPosition *b)
+{
+    s32 dx = a->x - b->x;
+    s32 dz = a->z - b->z;
+    return dx * dx + dz * dz;
+}
+
+static inline void addPosition(struct ContactPosition *out, const struct ContactPosition *base,
+                               const struct ContactPosition *delta)
 {
     out->x = base->x + delta->x;
     out->y = base->y + delta->y;
@@ -24,96 +43,53 @@ static inline void addPosition(struct ContactPosition *out, const struct Contact
 
 void ContactActor_UpdateRetreat(struct ContactActorPool *pool, struct ContactActor *slot, s32 index)
 {
-    s32 dx;
-    s32 dz;
-    const struct ContactPosition *read;
-    s32 product;
     struct ContactPosition delta;
-    struct ContactPosition *position;
-    struct ContactPosition *destination;
+
     if (slot->enter) {
-        struct ContactPosition *center;
-        struct ContactPosition *entryDestination;
-        u32 origin;
-        const u16 *table;
-        const u16 *earlyTable;
+        u32 sampleOrigin;
         u32 angle;
-        union {
-            u32 mask;
-            u32 *cursor;
-        } random;
-        u32 radiusBits;
-        u32 radius;
+        s32 radius;
         s32 jitter;
-        struct ContactPosition *write;
+        const u16 *offsetSamples;
+
         slot->enter = 0;
         ContactCollider_SetFlags(&slot->healthCollider, 4);
-        center = &pool->retreatCenter;
-        pool->retreatCenter.y = Terrain_SampleHeight(center);
-        PARTICLE_RANDOM_CAPTURE_ORIGIN(origin);
-        earlyTable = (const u16 *)0x0203B400;
-        angle = SceneActorEffects_NextSample(earlyTable);
-        do {
-            random.mask = 255;
-        } while (0);
-        angle &= random.mask;
-        radiusBits = SceneActorEffects_NextSample(earlyTable);
-        do {
-            radiusBits &= 127;
-        } while (0);
-        write = &delta;
-        radius = radiusBits + 16;
-        product = gSineTable[(angle + 64) & random.mask] * radius;
-        random.cursor = &gRandomIndex;
-        write->x = SceneActor_ChargeComponent(product) | (origin & 3);
-        write->y = 0;
-        write->z = SceneActor_ChargeComponent(gSineTable[angle] * radius);
-        entryDestination = &slot->destination;
-        addPosition(entryDestination, &delta, &pool->retreatCenter);
-        table = gRandomTable;
-        slot->targetHeight = (nextRandomFrom(table, random.cursor) & 511) + slot->desiredHeight;
-        slot->direction = Math_Atan2(slot->destination.x - slot->position.x,
-                                     entryDestination->z - slot->position.z);
-        jitter = (nextRandomFrom(table, random.cursor) & 15) - 8;
+        pool->retreatCenter.y = Terrain_SampleHeight(&pool->retreatCenter);
+
+        /* Pick an offset of 16 to 143 units. The height and initial steering draws
+         * use the same cursor with the saved numeric origin. */
+        PARTICLE_RANDOM_CAPTURE_ORIGIN(sampleOrigin);
+        PARTICLE_RANDOM_SAVE_ORIGIN(offsetSamples, (const u16 *)RANDOM_TABLE_ADDR);
+        CONTACT_ACTOR_DRAW_MASKED(angle, offsetSamples, 255);
+        CONTACT_ACTOR_DRAW_MASKED(radius, offsetSamples, 127);
+        CONTACT_ACTOR_POLAR_OFFSET(&delta, angle, radius + 16);
+        addPosition(&slot->destination, &pool->retreatCenter, &delta);
+
+        slot->targetHeight = (ParticleRandom_ReadRelativeSample(sampleOrigin, gRandomTable) & 511) +
+                             slot->desiredHeight;
+        slot->direction = headingTo(&slot->position, &slot->destination);
+        jitter = (ParticleRandom_ReadRelativeSample(sampleOrigin, gRandomTable) & 15) - 8;
         slot->direction += jitter;
-        slot->steeringTimer = (nextRandomFrom(table, random.cursor) & 7) + 8;
+        slot->steeringTimer =
+            (ParticleRandom_ReadRelativeSample(sampleOrigin, gRandomTable) & 7) + 8;
         slot->speed = 16;
     }
+
     if (!slot->steeringTimer) {
-        const u16 *table;
         s32 jitter;
-        struct ContactPosition *steeringDestination;
-        position = &slot->position;
-        steeringDestination = &slot->destination;
-        slot->direction = Math_Atan2(slot->destination.x - slot->position.x,
-                                     steeringDestination->z - position->z);
-        table = gRandomTable;
-        jitter = (SceneActorEffects_NextSample(table) & 3) - 1;
+
+        slot->direction = headingTo(&slot->position, &slot->destination);
+        jitter = (ParticleRandom_ReadDirectSample(gRandomTable) & 3) - 1;
         slot->direction += jitter;
-        slot->steeringTimer = (SceneActorEffects_NextSample(table) & 7) + 8;
-        destination = steeringDestination;
-    } else {
-        slot->steeringTimer--;
-        destination = &slot->destination;
-        position = &slot->position;
-    }
-    {
-        struct ContactPosition *write = &delta;
-        u32 direction = slot->direction;
-        u32 speed = slot->speed;
-        write->x = SceneActor_ChargeComponent(gSineTable[(direction + 64) & 255] * speed);
-        write->y = 0;
-        write->z = SceneActor_ChargeComponent(gSineTable[direction] * speed);
-    }
-    read = &delta;
-    slot->position.x += read->x;
-    position->y += read->y;
-    position->z += read->z;
-    ContactActor_SetDirectionalSequence(pool, slot, 0);
-    dx = slot->destination.x - slot->position.x;
-    dz = destination->z - position->z;
-    if (((dx * dx) + (dz * dz)) <= 16383) {
-        ContactActor_EnterState(slot, 7);
+        slot->steeringTimer = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) + 8;
     } else
+        slot->steeringTimer--;
+
+    CONTACT_ACTOR_POLAR_OFFSET(&delta, slot->direction, slot->speed);
+    addPosition(&slot->position, &slot->position, &delta);
+    ContactActor_SetDirectionalSequence(pool, slot, 0);
+    if (distanceSq(&slot->destination, &slot->position) <= 16383)
+        ContactActor_EnterState(slot, 7);
+    else
         slot->stateFrame++;
 }
