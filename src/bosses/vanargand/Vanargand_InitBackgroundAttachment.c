@@ -1,7 +1,6 @@
 #include "global.h"
-#include "engine/video/render.h"
+#include "engine/video/bg_visibility.h"
 #include "bosses/vanargand/vanargand_pair_attack.h"
-#include "gba/io_reg.h"
 #include "engine/video/render.h"
 #include "bosses/vanargand/screen_palette_transition_layout.h"
 void Bg_SetupLayers(int, int, void *, int, int, int, void *);
@@ -21,7 +20,7 @@ void Vanargand_InitBackgroundAttachment(struct VanargandPairAttack *owner,
     part->timer = 0;
     part->enabled = 0;
     part->state = 0;
-    Bg_DisableDisplay(DISPCNT_BG1_ON);
+    Bg_HideLayer(BG_LAYER_1);
     part->palettes = owner->fadeA;
     ScreenPalette_ProjectPosition(1, part->coordinates, 136, -70);
 }
