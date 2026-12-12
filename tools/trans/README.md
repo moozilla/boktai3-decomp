@@ -31,6 +31,13 @@ python -m tools.trans build --revised -o build/english/revised.ips --rom build/e
   bike controls, course pages and result labels in sprite bank 1289. This
   is an initial revision for testing. These changes are opt-in.
 
+One correction comes from following a number in the record book. Message
+5095 called the count "Borrowed". Script 2288 fills slot 10 from the field
+at 0x534. Taking a loan (978) leaves that value alone. Only 1002 increments
+it, on the punishment path after 984 has tried to collect from the bank and
+then from carried Soll. The revised line reads "Punished", preserving the
+spacing and both variable slots.
+
 ## Making a revision
 
 Edit the last column of `build/english/english.tsv`. The first three

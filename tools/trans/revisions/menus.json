@@ -18,5 +18,9 @@
   {
     "id": 1298,
     "text": "Press <WEIGHT>SELECT</WEIGHT> + <WEIGHT>L</WEIGHT> + <WEIGHT>R</WEIGHT>\\nto wake up."
+  },
+  {
+    "id": 5095,
+    "text": "Dark Loan  <VAR=9> Soll\\nPunished   <VAR=10> times"
   }
 ]

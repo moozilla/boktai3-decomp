@@ -115,6 +115,8 @@ class EnglishTests(unittest.TestCase):
         self.assertIn(52, info["layers"]["bike_labels"]["frames"])
         self.assertIn("wear", strings.read(edited, 1186).text)
         self.assertIn(r"\nto wake up.", strings.read(edited, 1298).text)
+        self.assertIn("Borrowed", strings.read(self.release, 5095).text)
+        self.assertEqual(strings.read(edited, 5095).text, r"Dark Loan  <VAR=9> Soll\nPunished   <VAR=10> times")
         self.assertEqual(strings.read(edited, 1185).text, strings.read(self.release, 1185).text)
         for entry in info["layers"]["config_menu_fix"]["functions"].values():
             self.assertLessEqual(entry["bytes"], entry["capacity"])
