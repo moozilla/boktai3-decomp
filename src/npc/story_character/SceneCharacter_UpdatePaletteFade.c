@@ -3,18 +3,14 @@
 
 void Palette_InterpolateBanks(u16 *, u16 *, u16 *, s32, s32);
 
-enum {
-    FADE_SHIFT = 6,
-    FADE_FRAMES = 1 << FADE_SHIFT
-};
+enum { FADE_SHIFT = 6, FADE_FRAMES = 1 << FADE_SHIFT };
 
 static inline u16 *paletteBank(u32 index)
 {
     return (u16 *)(gPaletteBankData + (index << 5));
 }
 
-static inline void blendPalette(struct SceneNpc *actor, u16 *from, u16 *to, s32 frame,
-                                s32 start)
+static inline void blendPalette(struct SceneNpc *actor, u16 *from, u16 *to, s32 frame, s32 start)
 {
     Palette_InterpolateBanks(actor->workPalette, from, to, frame - start, FADE_SHIFT);
 }
