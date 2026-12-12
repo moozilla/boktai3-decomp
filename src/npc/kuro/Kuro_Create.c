@@ -2,7 +2,7 @@
 #include "npc/story_character/scene_character.h"
 #include "engine/ram.h"
 #include "engine/task_manager.h"
-#include "scene/collision/packed_contact_vector.h"
+#include "scene/collision/contact_position.h"
 #include "scene/motion/scene_facing.h"
 
 /* Kuro uses the first halfword of the per-actor state as an animation group. */
@@ -66,7 +66,7 @@ void Kuro_Create(u32 tag)
     s32 variant;
     s32 angle;
     struct SceneNpc *npc;
-    struct PackedContactVector position;
+    struct ContactPosition position;
 
     if (!manager)
         return;
@@ -84,8 +84,7 @@ void Kuro_Create(u32 tag)
     }
     angle = Script_GetKeywordValue('d', 0);
 
-    if (Kuro_InitActor(&npc, name, variant, (const struct ContactPosition *)&position, angle,
-                       model, tag) < 0)
+    if (Kuro_InitActor(&npc, name, variant, &position, angle, model, tag) < 0)
         return;
 
     body = &npc->body;
