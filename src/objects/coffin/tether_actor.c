@@ -2542,6 +2542,12 @@ void TetherActor_UpdateRapidDescendingState(struct TetherActor *actor)
     }
 }
 
+static inline s16 TetherActor_NextBounceShake(void)
+{
+    u16 sample = ParticleRandom_ReadDirectSample(gRandomTable);
+    return (sample & 31) - 16;
+}
+
 void TetherActor_UpdateBounceReturn(struct TetherActor *actor)
 {
     if (actor->state != 8)
@@ -2566,9 +2572,8 @@ void TetherActor_UpdateBounceReturn(struct TetherActor *actor)
     } else
         actor->displayOffsetY = 0;
     if (actor->stateFrame <= 11) {
-        const u16 *table = (const u16 *)(RANDOM_TABLE_ADDR + (actor->stateFrame >> 16));
-        actor->shakeX = (ParticleRandom_ReadDirectSample(table) & 31) - 16;
-        actor->shakeZ = (ParticleRandom_ReadDirectSample(table) & 31) - 16;
+        actor->shakeX = TetherActor_NextBounceShake();
+        actor->shakeZ = TetherActor_NextBounceShake();
     }
     if (actor->stateFrame == 2)
         TetherActor_EmitRingEffects(actor);
