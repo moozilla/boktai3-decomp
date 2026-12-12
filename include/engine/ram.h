@@ -56,7 +56,7 @@ extern u32 gSceneEffectPalettePhase;
 /* 0x02000150 */
 extern struct MovingParticlePool *gSpriteBurstManager;
 /* 0x02000598 */
-extern struct MotionTargets *gSceneLinkList;
+extern struct MotionTargetRegistry gMotionTargetRegistry;
 /* 0x020004D4 */
 extern u32 gSpritePairPool;
 /* 0x03006A9C */

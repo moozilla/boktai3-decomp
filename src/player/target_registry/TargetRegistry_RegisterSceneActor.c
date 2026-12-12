@@ -1,28 +1,19 @@
+#include "engine/ram.h"
+#include "engine/word_flags.h"
 #include "player/target_registry/target_registry.h"
 
-extern struct MotionTargets *volatile gSceneLinkList;
-
-static inline void orm(u32 *a, u32 m)
-{
-    *a |= m;
-}
-
 s32 TargetRegistry_RegisterSceneActor(struct MotionTarget *entry, struct ContactCollider *target,
-                                 s32 (*onTarget)(void *, s32, s32))
+                                      s32 (*onTarget)(void *, s32, s32))
 {
-    struct MotionTargets *list = gSceneLinkList;
-    struct MotionTarget *cursor;
+    struct MotionTargetList *list = gMotionTargetRegistry.active;
 
-    if (list == NULL)
+    if (!list)
         return 0;
     entry->target.collider = target;
     entry->onTarget = onTarget;
-    for (cursor = list->first; cursor != NULL; cursor = cursor->next) {
-        if (cursor == entry)
-            return 1;
+    if (!MotionTargetList_Contains(list, entry)) {
+        TargetRegistry_Prepend(&gMotionTargetRegistry, entry);
+        WordFlags_Set(MOTION_TARGET_COLLIDER, &entry->flags);
     }
-    entry->next = gSceneLinkList->first;
-    gSceneLinkList->first = entry;
-    orm(&entry->flags, MOTION_TARGET_COLLIDER);
     return 1;
 }

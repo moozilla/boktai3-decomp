@@ -16,15 +16,16 @@ static inline s32 AngleDifference(const s32 angle, const s32 direction)
 struct MotionTarget *TargetRegistry_FindNearestInCone(struct SceneVec *position, s32 direction,
                                                       s32 range, s32 halfAngle)
 {
+    struct MotionTargetLink head;
     struct MotionTarget *entry;
     struct MotionTarget *best;
     s32 distance;
-    if (!gSceneLinkList)
-        return 0;
-    entry = gSceneLinkList->first;
+    if (!TargetRegistry_GetHead(&gMotionTargetRegistry, &head))
+        return NULL;
+    entry = head.next;
     best = 0;
     distance = range * range;
-    for (; entry; entry = entry->next) {
+    for (; entry; entry = entry->link.next) {
         u32 flags = entry->flags;
         if (flags & 1) {
             s32 x;

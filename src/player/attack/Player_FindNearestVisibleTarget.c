@@ -40,11 +40,12 @@ struct MotionTarget *Player_FindNearestVisibleTarget(struct Player *p)
 {
     s32 distance = 1960000;
     struct MotionTarget *best;
+    struct MotionTargetLink head;
     struct MotionTarget *entry;
 
-    if (!gSceneLinkList)
+    if (!TargetRegistry_GetHead(&gMotionTargetRegistry, &head))
         return NULL;
-    entry = gSceneLinkList->first;
+    entry = head.next;
     best = NULL;
     while (entry) {
         if (!(entry->flags & 1)) {
@@ -80,7 +81,7 @@ struct MotionTarget *Player_FindNearestVisibleTarget(struct Player *p)
                 }
             }
         }
-        entry = entry->next;
+        entry = entry->link.next;
     }
     return best;
 }

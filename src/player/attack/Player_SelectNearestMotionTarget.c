@@ -41,11 +41,12 @@ static inline void ProjectPosition(struct TargetPosition *screen,
 struct MotionTarget *Player_SelectNearestMotionTarget(struct Player *p, u32 distance)
 {
     struct MotionTarget *best;
+    struct MotionTargetLink head;
     struct MotionTarget *entry;
 
-    if (!gSceneLinkList)
+    if (!TargetRegistry_GetHead(&gMotionTargetRegistry, &head))
         return NULL;
-    entry = gSceneLinkList->first;
+    entry = head.next;
     best = NULL;
     while (entry) {
         if (!(entry->flags & 1)) {
@@ -81,7 +82,7 @@ struct MotionTarget *Player_SelectNearestMotionTarget(struct Player *p, u32 dist
                 }
             }
         }
-        entry = entry->next;
+        entry = entry->link.next;
     }
     p->movementDuration = Div(Sqrt(distance), p->cueSpeed);
     return best;

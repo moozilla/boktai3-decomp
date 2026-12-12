@@ -215,7 +215,7 @@ addr,name,size,kind,decl,header,confidence,notes
 02000580,gPlayers,10,object,extern struct Player *gPlayers[4];,include/player/player.h,low,the four player actors (slot 0 is the local player)
 02000590,gPlayerEffectPendingCount,2,object,extern u16 gPlayerEffectPendingCount;,include/engine/ram.h,low,provisional: pending player effect count; separate from actor pointers
 02000594,gPlayerNotificationPending,2,object,extern u16 gPlayerNotificationPending;,include/engine/ram.h,low,
-02000598,gSceneLinkList,4,object,extern struct MotionTargets *gSceneLinkList;,include/engine/ram.h,low,
+02000598,gMotionTargetRegistry,4,object,extern struct MotionTargetRegistry gMotionTargetRegistry;,include/engine/ram.h,high,Published by TargetRegistry_Init and cleared by TargetRegistry_Destroy.
 0200059C,gPlayerAttackEffect,4,object,extern u8 *gPlayerAttackEffect;,include/engine/ram.h,low,player attack effect singleton
 020005A0,gInventoryUseFlags,2,object,extern u16 gInventoryUseFlags;,include/engine/ram.h,low,inventory use-permission flags
 020005A4,gSceneHudMode,2,object,extern u16 gSceneHudMode;,include/engine/ram.h,low,

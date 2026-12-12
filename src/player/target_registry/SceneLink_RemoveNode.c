@@ -5,19 +5,21 @@
 void SceneLink_RemoveNode(void *object)
 {
     struct MotionTarget *target = object;
-    struct MotionTargets *list = gSceneLinkList;
-    if (list) {
-        struct MotionTarget *node = list->first;
-        if (node == target)
-            list->first = node->next;
-        else {
-            struct MotionTarget *next;
-            for (; (next = node->next) != 0; node = node->next) {
-                if (next == target) {
-                    node->next = next->next;
-                    return;
-                }
-            }
+    struct MotionTargetList *list = gMotionTargetRegistry.active;
+    struct MotionTarget *node, *next;
+
+    if (!list)
+        return;
+    /* Removal assumes an active list has a first node. */
+    node = list->head.next;
+    if (node == target) {
+        list->head = node->link;
+        return;
+    }
+    for (; (next = node->link.next) != NULL; node = node->link.next) {
+        if (next == target) {
+            node->link = next->link;
+            return;
         }
     }
 }

@@ -1030,13 +1030,13 @@ exports.enemies = () => {
 // distance to the target breaks ties. B is the weapon (measured: it kills the first
 // skeletons; A and the shoulder buttons do nothing in a fight).
 // Targets the game itself tracks for lock-on (src/player/target_registry/TargetRegistry_FindNearestInCone.c TargetRegistry:
-// gSceneLinkList->first, entries {body, flags, callback, next}, flag 1 enabled): every
+// gMotionTargetRegistry.active->head.next, entries {body, flags, callback, next}, flag 1 enabled): every
 // hittable enemy, including the ones outside the scene actor registry (the Bronze Armor
 // of 2803). body is a SceneActorBody (position at +12, owner at +60). Health by layout:
 // flag 0x10 a RoomActor (health +0x9C); Armor_ReceiveTargetEvent the armor
 // (src/monsters/armor/Armor_ReceiveColliderContact.c ArmorContactOwner: health +0xB1C, max +0xB1E).
 exports.targets = () => {
-  const reg = g.u32(g.types.globals.gSceneLinkList.addr), out = [];
+  const reg = g.u32(g.types.globals.gMotionTargetRegistry.addr), out = [];
   if (!reg) return out;
   for (let e = g.u32(reg + 0x18), n = 0; e && n < 64; e = g.u32(e + 12), n++) {
     const body = g.u32(e), flags = g.u32(e + 4), cb = g.u32(e + 8);
