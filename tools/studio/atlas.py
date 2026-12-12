@@ -369,7 +369,7 @@ def build():
             add(f"scene:{s}", None, kind="scene", key=str(s), title=r.get("label") or f"Scene {s}", area=f"area:{i}", shot=shot(s),
                 floor=r.get("floor", ""), stage=sd.get("stage"), palette=sd.get("palette"),
                 doors=[{"scene": d.get("scene"), "entrance": d.get("entrance"), "cond": d.get("cond", [])} for d in sd.get("doors", [])],
-                items=[{"category": x.get("category"), "item": x.get("item"), "name": x.get("name"), "chest": x.get("chest")} for x in sd.get("items", [])],
+                items=[{"category": x.get("category"), "item": x.get("item"), "name": x.get("name"), "spawn_mode": x.get("spawn_mode")} for x in sd.get("items", [])],
                 enemies=[{"proc": x.get("proc"), "families": x.get("families", [])} for x in sd.get("enemies", [])])
     for k, e in list(E.items()):
         if e["kind"] == "actor":

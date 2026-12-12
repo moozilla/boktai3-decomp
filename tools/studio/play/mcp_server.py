@@ -33,6 +33,21 @@ STEP = schema({"keys": {"type": "string", "description": "A B Start Select Left 
                "frames": {"type": "integer", "minimum": 1}}, ["frames"])
 CHANGE = schema({"ref": REF, "path": TEXT, "value": NUMBER, "expect": NUMBER}, ["ref", "path", "value"])
 TOOLS = {
+    "studio_rooms": ("Find rooms in the original game by place, object name, item, scene ID or kind "
+                     "(enemy, switch, gate, item, crate, entrance, boss, ...). Includes conditional branches. "
+                     "Results include the matching save names when available.",
+                     schema({"search": TEXT, "kind": TEXT, "first": NUMBER}), "rooms"),
+    "studio_room": ("Read a room's actual construction scripts including any installed edits. Defaults to the "
+                    "current scene. Shows literal fields, guards, shared owners and the last observed calls. "
+                    "Use image for an optional map of the selected placements.",
+                    schema({"scene": NUMBER, "kind": TEXT, "search": TEXT, "image": BOOL}), "room"),
+    "studio_edit_room": ("Change a placement from studio_room by scene, procedure id and exact address. "
+                         "Pass values such as {x:768,z:2048}. Preview first. Shared calls require allowShared. "
+                         "Choose entrance to replay the checkpoint room or here to repeat your inputs, otherwise next.",
+                         schema({"scene": NUMBER, "id": NUMBER, "address": NUMBER, "preview": BOOL,
+                                 "values": {"type": "object", "minProperties": 1, "additionalProperties": NUMBER},
+                                 "allowShared": BOOL, "when": choice("next", "entrance", "here")},
+                                ["scene", "id", "address", "values"]), "edit_room"),
     "studio_scripts": ("List the recently executed procedure IDs and frames, active script edits and entrance replay availability.",
                        schema({}), "scripts"),
     "studio_script": ("Read editable GCL and current variables. Use an actor's origin.chain and matching origin.sites "
@@ -40,12 +55,12 @@ TOOLS = {
                       schema({"id": NUMBER, "address": NUMBER, "packets": BOOL}, ["id"]), "script"),
     "studio_apply_script": ("Change a GCL procedure by replacing exactly one occurrence of find with replace "
                             "or sending complete source. Use preview to compile without changing the game. "
-                            "Set when to entrance to replay the same checkpoint's room with the new script. "
+                            "Set when to entrance to replay the room, or here to repeat your inputs up to this frame. "
                             "The default is next call. Keeps an undo frame.",
                             schema({"id": NUMBER, "source": TEXT, "find": TEXT, "replace": TEXT,
-                                    "when": choice("next", "entrance"), "preview": BOOL}, ["id"]), "apply_script"),
+                                    "when": choice("next", "entrance", "here"), "preview": BOOL}, ["id"]), "apply_script"),
     "studio_revert_script": ("Return one procedure to its original code, optionally replaying the entrance.",
-                             schema({"id": NUMBER, "when": choice("next", "entrance")}, ["id"]), "revert_script"),
+                             schema({"id": NUMBER, "when": choice("next", "entrance", "here")}, ["id"]), "revert_script"),
     "studio_export_ips": ("Build an IPS from active GCL edits and save the sources to a local build folder. "
                           "Live actor field changes are transient and are excluded.", schema({}), "export_ips"),
     "studio_compare": ("Pause and replay this take from boot in mGBA using the current script IPS. "

@@ -60,6 +60,66 @@ The CLI takes the same arguments as the tool plus the action name. For the
 complete input schemas see [mcp_server.py](mcp_server.py). The page also
 offers `window.studioGame.command({action:'view'})` to browser tests.
 
+## Change a room while playing
+
+Open **Room**. A solid dot marks a placement call in the recent script
+history. Empty circles include other paths through the script. The dotted
+rectangle shows the current camera. Click a marker, or choose an item from
+the list to disambiguate two calls at the same position. Open **Calls and
+conditions** to see how the room reached the call. Follow its script link
+to edit the surrounding GCL.
+
+In the Sealed Prison's opening cell (scene 2698), let the dialogue finish.
+Pick the Solar Fruit and drag it toward the player. **Preview** compiles
+the edited procedure and shows the lines that would change. GCL gives
+the container a starting cell. The game picks the final coordinates from
+the terrain and facing. Look for **Container created** after replaying
+the edit. For an example, X 512 and Z 2048 resolve to X 640, Y 256 and
+Z 2176 here. Replaying the same buttons can now reach a different chest.
+
+To place a patrol, drag its marker to one of the dots along a path.
+In the [White Forest example](../../../gcl/examples/patrol.md), scene
+4006 can be empty even when both enemy commands ran. The registry
+remembers which instances you defeated. Select the **called** hound
+with ID `0x331E`. If the game refused that actor, Studio shows why.
+Change the point to 2, level offset to 4 and the ID to an unused
+`0x331F`. The new enemy can register even if the original was defeated.
+A new identity has its own defeat record. Any references to the old
+identity still refer to that one. The alternate mission branch is a
+separate call. Check both before deciding which to change.
+
+These are live observations of item creation and actor registration.
+An object can move, be collected or leave after the call. Only the latest
+visit to each of the 768 most recent distinct command addresses is kept,
+with at most eight effects per address. Rewinding restores the history.
+An absent record cannot rule out an earlier visit. The map includes
+standard room entry scripts and the placements the
+[room walker](../../gclsubset/README.md) understands. A missing map or
+an unrecognized call is still accessible through **Scene scripts**.
+
+### Direct the same change from an agent
+
+1. Use `studio_rooms` with `search` set to `forest dog` for the original
+   room list and available checkpoints. Use `studio_room` for the current
+   room including installed edits. Filter by `kind` or `search`, and set
+   `image` for a map. Other scenes can be inspected by number.
+2. Take `scene` from the result and `id` and `address` from the chosen site.
+   Use those with `studio_edit_room`, `preview: true` and just the changed
+   `values`, such as `{"name":13087,"point":2,"level_offset":4}`. Check
+   `change.diff`, `owners` and any warnings. A shared call affects all
+   of its users and requires `allowShared: true` to apply.
+3. Apply with `preview: false`. The default takes effect on the next call.
+   Use `when: "entrance"` to replay the checkpoint entrance or
+   `when: "here"` to include the controls recorded since arrival. Look at
+   `effects` and the live room to confirm the result. Read the room again
+   before another edit. Recompiling moves the instruction to a new address.
+
+**Replay to here** repeats up to 3,600 frames of buttons and sunlight.
+It requires the checkpoint room and an uninterrupted recording. Direct
+RAM edits and live JavaScript mods can change events in ways a button
+recording cannot reproduce. Use **Replay entrance** in that case.
+Each edit keeps an undo point with the original code and state.
+
 ## Edit the action that put a sprite on screen
 
 Click a sprite, then a procedure number under **Created by**. Studio records
@@ -91,8 +151,8 @@ An agent can use `studio_scripts` to find the active edits and calls,
 `studio_script` with `id` and the corresponding address from
 `origin.sites` to inspect a line, and `studio_apply_script` with a complete
 source or a unique find and replace. Set `preview` to compile without
-changing the game. Use `when: "entrance"` to replay from Continue. The same
-option works with `studio_revert_script`.
+changing the game. Use `when: "entrance"` to replay from Continue. These
+options, including `when: "here"`, work with `studio_revert_script`.
 
 ### Make a drag permanent
 
@@ -100,7 +160,7 @@ Drag the player, then choose **Use as entrance** in the actor inspector.
 The preview shows the source that will change. For a literal position Studio
 edits the two arguments on the call that ran. For a box or door it copies the
 helper's behavior into that one caller and sets the new position just before
-the entrance animation. Other rooms keep calling the shared helper. This
+the entrance animation. Other rooms keep calling the shared helper. Rooms sharing the caller can also reach this edit. Check the listed owners. This
 requires constant arguments and an unmodified helper. Dynamic placements
 stay editable by hand.
 
@@ -222,7 +282,9 @@ build/venv/bin/python port/agent/gametypes.py -j 2
 node tools/studio/play/checkpoints.mjs
 build/venv/bin/python tests/tools/test_studio_play.py
 build/venv/bin/python tests/tools/test_studio_replay.py
-node --test port/tests/rewind.mjs port/tests/live_actors.mjs port/tests/live_scripts.mjs port/tests/live_mods.mjs
+build/venv/bin/python tests/tools/test_studio_rooms.py
+build/venv/bin/python tests/tools/test_area_labels.py
+node --test port/tests/room_editing.mjs port/tests/rewind.mjs port/tests/live_actors.mjs port/tests/live_scripts.mjs port/tests/live_mods.mjs
 ```
 
 The replay test compares the included save by default. Set

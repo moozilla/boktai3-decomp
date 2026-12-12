@@ -65,13 +65,13 @@ export function createPlacement({ session, execute, api, read, sync, apply, dirt
         throw new Error('This entrance has no editable position. Open its script directly.');
       address = row.address + row.placement.offset;
     }
-    const plan = await api('placement', { id: link.id, address, x, z, base: row.address,
+    const plan = await api('placement', { id: link.id, scene, address, x, z, base: row.address,
       source: row.edited ? row.source : undefined, changed: status.edits.map(e => e.id) });
     if (plan.entrance != null && plan.entrance !== prior.entrance)
       throw new Error('The traced script selects a different entrance');
     const diff = changedLines(row.source, plan.source);
     const placement = { offset: plan.offset, entrance: prior.entrance };
-    const change = { id: link.id, entrance: prior.entrance, kind: plan.kind, from: prior, to: { x, z }, diff };
+    const change = { id: link.id, owners: plan.owners, entrance: prior.entrance, kind: plan.kind, from: prior, to: { x, z }, diff };
     if (cmd.preview) return { ...change, preview: true };
     // An agent may have applied an edit while the preview was visible.
     if (cmd.expected && JSON.stringify(cmd.expected) !== JSON.stringify(diff))
@@ -102,6 +102,9 @@ export function createPlacement({ session, execute, api, read, sync, apply, dirt
       $('placement-summary').textContent = 'Entrance ' + plan.entrance + ' · Script ' + plan.id + ' · Line ' + plan.diff.firstLine;
       $('placement-notice').textContent = 'Start at X ' + cmd.x + ', Z ' + cmd.z + '.' +
         (['box', 'door'].includes(plan.kind) ? ' The change keeps the door and its animation in this scene.' : '');
+      const shared = plan.owners?.filter(id => id !== plan.from.scene);
+      if (shared?.length) $('placement-notice').textContent +=
+        ' This script is also used by ' + shared.join(', ') + '. The matching entrance changes there too.';
       for (const [lines, sign] of [[plan.diff.before, '−'], [plan.diff.after, '+']]) {
         for (const line of lines) {
           const span = document.createElement('span');

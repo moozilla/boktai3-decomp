@@ -6,6 +6,7 @@
 <title>Play and edit · Boktai 3 Studio</title>
 <link rel="stylesheet" href="/static/common.css">
 <link rel="stylesheet" href="/play/play.css">
+<link rel="stylesheet" href="/play/rooms.css">
 </head>
 <body>
 <header id="top"></header>
@@ -60,7 +61,7 @@
     <aside id="details" aria-label="Explore the current scene">
       <div id="live"><span class="indicator"></span><strong id="mode">Loading</strong><span id="counter"></span>
         <a id="script" title="Open this scene's GCL in Studio" hidden></a></div>
-      <div id="views"><button id="view-actors" aria-pressed="true">Actors</button><button id="view-script" aria-pressed="false">Scene scripts <span id="edit-count"></span></button><button id="view-mods" aria-pressed="false">Live mods <span id="mod-dot"></span></button></div>
+      <div id="views"><button id="view-actors" aria-pressed="true">Actors</button><button id="view-room" aria-pressed="false">Room</button><button id="view-script" aria-pressed="false">Scene scripts <span id="edit-count"></span></button><button id="view-mods" aria-pressed="false">Live mods <span id="mod-dot"></span></button></div>
       <div id="objects">
       <div class="pad">
         <div class="row"><h2>In this scene</h2><button id="tasks" class="link" aria-pressed="false">All tasks</button></div>
@@ -86,6 +87,54 @@
         </div>
       </div>
       </div>
+      <section id="room" hidden>
+        <div class="row room-location">
+          <button id="pick-room" aria-haspopup="dialog"><span id="room-title">Choose room</span> ⌄</button>
+          <button id="live-room" class="link">Current room</button>
+          <button id="reload-room" class="link" title="Read the current game and the installed scripts again">Refresh</button>
+        </div>
+        <div id="plan">
+          <div id="plan-scroll"><canvas id="floor" aria-label="Room map. Select an object from the list below to edit it."></canvas></div>
+          <div id="plan-tools" hidden>
+            <button id="minus" aria-label="Zoom out">−</button><button id="map-fit">Fit</button>
+            <button id="plus" aria-label="Zoom in">+</button>
+            <button id="map-boxes" aria-pressed="false" title="Show the game’s trigger and collision areas">Boxes</button>
+            <a id="open-map" target="_blank" rel="noopener">Graphics ↗</a>
+          </div>
+          <div id="plan-loading">Reading the room…</div>
+        </div>
+        <div id="plan-key" class="row" hidden>
+          <small id="key-label"></small><small id="map-frame"></small>
+        </div>
+        <div id="inventory">
+          <div class="row">
+            <select id="site-kind" aria-label="Object category"></select>
+            <select id="site" aria-label="Script instruction"></select>
+          </div>
+          <div id="site-body" hidden>
+            <div class="row" id="site-info">
+              <h2 id="site-name"></h2>
+              <button class="link" id="site-script">Open script</button>
+            </div>
+            <div class="row" id="seen-row"><small id="observed"></small><span id="products"></span></div>
+            <div id="outcome" hidden></div>
+            <div id="site-args"></div>
+            <details id="site-details">
+              <summary id="site-summary">Show conditions</summary>
+              <div id="extra-args"></div>
+              <div id="site-path"></div>
+              <div id="site-guards"></div>
+            </details>
+            <label id="shared" hidden><input type="checkbox" id="allow-sharing"><span></span></label>
+            <div class="row" id="room-controls">
+              <button id="site-preview">Preview</button><button id="site-apply" class="apply">Replay entrance</button>
+              <button class="link" id="site-reset">Reset</button>
+            </div>
+            <pre id="room-diff" hidden></pre>
+          </div>
+          <p id="room-result" role="status">Choose an object in the room.</p>
+        </div>
+      </section>
       <section id="story" class="pad" hidden>
         <div id="script-picker">
           <select id="recent" aria-label="Recent procedure calls"></select>
@@ -100,6 +149,7 @@
         <div id="variables" hidden></div>
         <div id="script-act">
           <button id="apply" title="Subsequent calls run the replacement">Apply on next call</button>
+          <button id="repeat-input" title="Replay the same buttons and sunlight up to this frame" hidden>Replay to here</button>
           <button id="entrance" title="Replay from just before this room was loaded">Replay entrance</button>
         </div>
         <p id="build-info" role="status"></p>
@@ -212,7 +262,16 @@
   <p>Click an actor to pause and inspect it. Drag to move it. Press Enter in any field to edit and advance a frame. The original frame is saved automatically.</p>
   <p>Rewind samples five times a second. The last six edits have automatic undo frames. You can keep twelve more by hand. Saved frames last until you load another checkpoint, restart or leave the page. Your battery saves are untouched.</p>
 </dialog>
+<dialog id="room-pick" aria-labelledby="find-room">
+  <div class="row"><h2 id="find-room">Explore rooms</h2><button id="close-room-pick" aria-label="Close room search">×</button></div>
+  <p>Search the original scripts. You can inspect and edit a room without leaving your game.</p>
+  <div class="row"><input id="room-search" type="search" placeholder="Place, character, item or scene ID…" aria-label="Find rooms">
+    <select id="where-kind" aria-label="Rooms with this kind of object"></select></div>
+  <small id="room-hits"></small>
+  <div id="room-results"></div>
+</dialog>
 <script src="/static/common.js"></script>
+<script src="/static/background.js"></script>
 <script>studioHeader();</script>
 <script type="module" src="/play/play.mjs"></script>
 </body>

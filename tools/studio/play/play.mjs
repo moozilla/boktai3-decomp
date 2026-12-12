@@ -1,6 +1,7 @@
 import { createSession } from './session.mjs';
 import { createModPanel } from './mods.mjs';
 import { createScriptPanel, api } from './scripts.mjs';
+import { createRooms } from './rooms.mjs';
 import { createComparison } from './compare.mjs';
 
 const $ = id => document.getElementById(id);
@@ -24,14 +25,24 @@ let catalog, diagram = [], active, all = false, first = 0, sounds = false, toast
 let timeline = [], marks = [], seeking = false, holding = null;
 const pictures = new Map();
 function pane(name) {
-  for (const [tab, section] of [['actors', 'objects'], ['script', 'story'], ['mods', 'mods']]) {
+  for (const [tab, section] of [['actors', 'objects'], ['room', 'room'], ['script', 'story'], ['mods', 'mods']]) {
     $(section).hidden = name !== tab;
     $('view-' + tab).setAttribute('aria-pressed', name === tab);
   }
   $('desk').classList.toggle('writing', name !== 'actors');
   $('outline').hidden = name !== 'actors';
+  $('desk').classList.toggle('mapping', name === 'room');
 }
 const scripts = createScriptPanel({ session, execute, toast, pane });
+const rooms = createRooms({ api, session, scripts, execute, pane, toast, info: () => catalog,
+  async select(ref) {
+    if (!diagram.some(a => a.ref === ref)) {
+      all = true;
+      $('tasks').setAttribute('aria-pressed', 'true');
+      await session.command({ action: 'view', all });
+    }
+    return select(ref);
+  } });
 const mods = createModPanel({ session, execute, pane, toast });
 
 function node(tag, text, klass) {
@@ -60,10 +71,10 @@ const comparison = createComparison({ session, execute: run(execute), api });
 const pretty = value => value.replace(/_.*$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2');
 function checkpointName(item) {
   const label = catalog.labels[item.scene];
-  if (label) return label.label || label.place;
+  if (label?.label) return label.label;
   if (item.tasks?.includes('Vanargand_Update')) return 'Vanargand';
   if (item.tasks?.includes('VanargandHead_Update')) return 'Vanargand · final form';
-  return item.scene ? 'Scene ' + item.scene : 'Title screen';
+  return label?.place ? label.place + ' · ' + item.scene : item.scene ? 'Scene ' + item.scene : 'Title screen';
 }
 const codeUrl = a => '/code#' + (a & ~1).toString(16).padStart(8, '0').toUpperCase();
 for (const id of ['source', 'script']) $(id).onclick = e => { e.preventDefault(); peek($(id).href); };
@@ -72,6 +83,16 @@ async function fetchCatalog() {
   const r = await fetch('/api/play');
   if (!r.ok) throw new Error('Could not read the local save bank');
   catalog = await r.json();
+  // Area labels from the existing World graph also cover rooms that do not
+  // yet have a more specific name. Keep the original confidence level.
+  loadWorld().then(world => {
+    if (!world) return;
+    for (const [id, area] of Object.entries(world.scene_area)) {
+      const row = world.areas[area];
+      if (!catalog.labels[id] && row?.place)
+        catalog.labels[id] = { place: row.place, confidence: row.confidence, area };
+    }
+  }).catch(() => {});
 }
 async function load(save) {
   if (save && !catalog.checkpoints.some(c => c.name === save)) throw new Error('No such checkpoint');
@@ -85,6 +106,7 @@ async function load(save) {
   $('marks').replaceChildren();
   pictures.clear();
   scripts.reset();
+  rooms.reset();
   mods.reset();
   comparison.reset();
   marks = [];
@@ -282,6 +304,7 @@ async function execute(cmd) {
   let result;
   if (scripts.busy && !['pause', 'view', 'inspect', 'history', 'sun'].includes(cmd.action))
     throw new Error('Wait until the script has finished installing');
+  if (rooms.handles(cmd)) return rooms.command(cmd);
   if (cmd.action === 'compare') {
     result = await comparison.command(cmd);
   } else if (cmd.action === 'open') {
@@ -295,8 +318,10 @@ async function execute(cmd) {
     if (saved) pictures.set(saved.id, before || screen.toDataURL());
     if (cmd.action === 'restore' || cmd.action === 'rewind') {
       await scripts.restored();
+      await rooms.restored();
       await mods.restore();
     }
+    if (['step', 'pause', 'edit', 'move'].includes(cmd.action) || (change && !cmd.preview)) await rooms.refresh();
     if (result.interrupted) toast('Input interrupted. You have control.');
   }
   if (!['view', 'history', 'inspect', 'sun', 'mod', 'script', 'scripts', 'export_ips'].includes(cmd.action)) await refresh(true);
@@ -497,6 +522,7 @@ $('build').onclick = run(async () => {
 let pairing = null;
 const agentLabels = {
   mod: 'Inspected JavaScript', install_mod: 'Installed a live mod', remove_mod: 'Stopped a live mod',
+  rooms: 'Searched the rooms', room: 'Read a room', edit_room: 'Changed a placement',
   place_player: 'Moved the entrance', compare: 'Checked in mGBA', scripts: 'Checked recent scripts', script: 'Read script source', apply_script: 'Applied a script',
   revert_script: 'Reset a script', export_ips: 'Exported an IPS patch',
   view: 'Looked at the game', checkpoints: 'Searched the save bank', open: 'Opened a checkpoint',

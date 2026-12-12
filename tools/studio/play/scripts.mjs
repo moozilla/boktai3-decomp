@@ -135,6 +135,8 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     const disabled = busy || !current || current.id < 2;
     $('apply').disabled = disabled;
     $('entrance').disabled = disabled || !state?.canReplay;
+    $('repeat-input').hidden = !state?.repeatFrames;
+    $('repeat-input').disabled = disabled;
     $('revert').disabled = busy || !current || (!current.edited && !drafts.has(current.id));
     $('patch').disabled = busy || !state?.edits.length;
     source.disabled = busy || !current;
@@ -211,11 +213,14 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     let result;
     try {
       message('Compiling the replacement…');
-      const id = cmd.id, entrance = cmd.when === 'entrance';
+      if (!['here', 'entrance', 'next', undefined].includes(cmd.when)) throw new Error('Choose next, entrance or here');
+      const id = cmd.id, repeat = cmd.when === 'here', entrance = repeat || cmd.when === 'entrance';
       const status = await sync();
       let edit = { id, remove: true };
       if (cmd.action === 'apply_script') {
         const previous = await read(id);
+        if (cmd.expectAddress != null && cmd.expectAddress !== previous.address)
+          throw new Error('This script has changed. Refresh the room and try again.');
         const text = changeText(cmd, previous.source);
         if (text === previous.source) throw new Error('The script is unchanged');
         if (drafts.has(id) && drafts.get(id) !== text) throw new Error('This tab has a different draft for the same script');
@@ -228,7 +233,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
       }
       if (version !== serial) throw new Error('The selected script changed while compiling');
       message(entrance ? 'Playing the entrance…' : 'Installing the new procedure…');
-      result = await session.command({ action: 'install', edit, entrance });
+      result = await session.command({ action: 'install', edit, entrance, repeat });
       drafts.delete(id);
     } finally {
       busy = false;
@@ -237,7 +242,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     if (opened()) await open(cmd.id, undefined, { pause: false });
     else await sync();
     const notice = cmd.action === 'revert_script' ? 'Original script restored' :
-      (cmd.when === 'entrance' ? 'Replayed the entrance' : 'Installed for the next call');
+      (cmd.when === 'here' ? 'Replayed your controls' : cmd.when === 'entrance' ? 'Replayed the entrance' : 'Installed for the next call');
     message(notice + '. Use the saved frame to undo.');
     if (!opened()) toast(notice);
     return result;
@@ -254,7 +259,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     lines();
     buttons();
   };
-  for (const [button, when] of [['apply', 'next'], ['entrance', 'entrance']]) {
+  for (const [button, when] of [['apply', 'next'], ['entrance', 'entrance'], ['repeat-input', 'here']]) {
     $(button).onclick = run(() => execute({ action: 'apply_script', id: current.id, source: source.value, when }));
   }
   $('revert').onclick = run(async () => {
@@ -262,7 +267,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     await execute({ action: 'revert_script', id: current.id, when: state?.canReplay ? 'entrance' : 'next' });
   });
   $('export-take').onclick = $('patch').onclick = run(() => execute({ action: 'export_ips', download: true }));
-  return { setScene, birth, reset, command, refreshVariables, get busy() { return busy; }, handles: cmd => actions.has(cmd.action),
+  return { setScene, birth, reset, command, open, refreshVariables, get busy() { return busy; }, handles: cmd => actions.has(cmd.action),
     get dirty() { return drafts.size || state?.edits.length; },
     async restored() {
       await sync();

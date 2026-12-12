@@ -481,7 +481,7 @@ const PAGES = {
       ${Object.entries(byTop).map(([t, ids]) => `<h3>${esc(t)} <span class="n">${ids.length}</span></h3><div class="cards">${ids.map(cardFor).join('')}</div>`).join('')}
       ${(e.tilesets || []).length ? `<h3>Tilesets <span class="n">${e.tilesets.length}</span></h3><div class="cards">${e.tilesets.map(cardFor).join('')}</div>` : ''}
       ${songsOf(e)}
-      ${items.length ? `<h3>Items <span class="n">${items.length}</span></h3><div class="chips">${items.map(([s, x]) => `<span class="chip">${esc(x.name || 'item')}${x.chest ? ' <small>chest</small>' : ''} <small>· ${s.split(':')[1]}</small></span>`).join('')}</div>` : ''}</div>`;
+      ${items.length ? `<h3>Items <span class="n">${items.length}</span></h3><div class="chips">${items.map(([s, x]) => `<span class="chip">${esc(x.name || 'item')}${x.spawn_mode === 1 ? ' <small>delayed</small>' : ''} <small>· ${s.split(':')[1]}</small></span>`).join('')}</div>` : ''}</div>`;
   },
   scene(e, from) {
     const ar = E[e.area], acts = sceneActors[e.id] || [], fa = E[from];
@@ -499,7 +499,7 @@ const PAGES = {
       ${songsOf(e)}
       ${e.speakers?.length ? `<h3>Who speaks here <span class="n">${e.speakers.length}</span></h3><div class="chips">${e.speakers.map(id => chip(id)).join('')}</div>` : ''}
       <h3>Doors to <span class="n">${doors.length}</span></h3>${doors.length ? `<div class="chips">${doors.map(d => chip('scene:' + d.scene, E['scene:' + d.scene]?.title, d.cond?.length ? ' <small>conditional</small>' : '')).join('')}</div>` : '<div class="empty">No doors found in the stage data.</div>'}
-      ${e.items.length ? `<h3>Items <span class="n">${e.items.length}</span></h3><div class="chips">${e.items.map(x => { const it = Object.values(E).find(i => i.kind === 'item' && i.jp === x.name); return it ? chip(it.id, null, x.chest ? ' <small>chest</small>' : '') : `<span class="chip">${esc(x.name || '?')}</span>`; }).join('')}</div>` : ''}
+      ${e.items.length ? `<h3>Items <span class="n">${e.items.length}</span></h3><div class="chips">${e.items.map(x => { const it = Object.values(E).find(i => i.kind === 'item' && i.jp === x.name); return it ? chip(it.id, null, x.spawn_mode === 1 ? ' <small>delayed</small>' : '') : `<span class="chip">${esc(x.name || '?')}</span>`; }).join('')}</div>` : ''}
       ${e.file ? `<h3>Script <label class="muted" style="text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="sen" checked> English text</label> <span class="n">${peekLink('/scripts#file=' + E[e.file].key, 'open in Scripts ↗')}</span></h3><pre class="script" id="script" data-file="${esc(E[e.file].key)}">Loading…</pre>` : ''}</div>`;
   },
   item(e) {

@@ -75,8 +75,6 @@ const imports = { env: {
       serveMailbox();
     } else present(ptr, n);
     if (!director && n % 60 === 0) setClock();
-    const level = Atomics.load(control, 3);
-    if (level !== solar) { solar = level; ex.port_game_set_solar(level); }
     if (!director && ex.port_game_save_dirty() && n - lastSave > 30) {
       lastSave = n;
       const data = new Uint8Array(memory.buffer, ex.port_game_save_data(), ex.port_game_save_size()).slice();
@@ -87,6 +85,9 @@ const imports = { env: {
       if (g) serveMailbox();
       if (Atomics.load(control, 2)) Atomics.wait(control, 4, 0, 50);
     }
+    // A restore or a new held input can arrive during the paused wait.
+    const level = director ? director.solarLevel() : Atomics.load(control, 3);
+    if (level !== solar) { solar = level; ex.port_game_set_solar(level); }
     if (director) n = g.frameNo;
     const now = performance.now();
     if (director?.fast || Atomics.load(control, 1)) {

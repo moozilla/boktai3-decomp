@@ -1,0 +1,74 @@
+#views { gap:clamp(14px,1.5vw,22px) }
+#room { min-width:0; flex:1; font-size:12px }
+#room select, #room-pick select { min-width:0; border:1px solid var(--line); border-radius:7px; color:var(--ink); background:var(--bg); font:13px system-ui; padding:7px 9px }
+#room select:focus-visible, #room-pick select:focus-visible { outline:2px solid var(--accent) }
+#room .row { gap:10px }
+.room-location { padding:10px 16px }
+#pick-room { flex:1; min-width:0; justify-content:space-between; padding:6px 9px }
+#pick-room span { overflow:hidden; text-overflow:ellipsis }
+#plan { position:relative; background:radial-gradient(ellipse at center,#262b36,#171820); color:#fff; height:clamp(230px,30vh,355px) }
+#plan-scroll { position:absolute; inset:0; overflow:auto; display:grid; align-items:safe center; justify-items:safe center; overscroll-behavior:contain }
+#floor { display:block; image-rendering:pixelated; cursor:grab; touch-action:none; max-width:none }
+#plan-tools { display:flex; align-items:center; gap:4px; position:absolute; top:8px; right:10px }
+#plan-tools button, #plan-tools a { display:grid; place-items:center; font:600 11px/1 system-ui; padding:5px 7px; height:26px; min-width:26px; border:1px solid #ffffff32; border-radius:6px; background:#191e2cd9; color:white }
+#plan-tools button:hover, #plan-tools a:hover, #plan-tools button[aria-pressed=true] { background:#475363 }
+#plan-loading { display:grid; place-items:center; position:absolute; inset:0; padding:15px; text-align:center; color:#cdd1dc }
+#plan-key { padding:6px 16px; background:var(--soft); border-bottom:1px solid var(--line) }
+#room small { font-size:11px; line-height:1.4 }
+#inventory { padding:12px 16px; display:flex; flex-direction:column; gap:10px }
+#site-kind { flex:0 0 30% }
+#site { flex:1 }
+#site-name { display:flex; align-items:center; overflow-wrap:anywhere; gap:8px }
+#site-name::before { content:""; background:var(--color); border-radius:50%; width:10px; height:10px; box-shadow:0 0 0 1px #0003; flex-shrink:0 }
+#seen-row { min-height:18px; margin:2px 0 7px; flex-wrap:wrap }
+#observed.yes { color:var(--ok) }
+#products { display:flex; flex-wrap:wrap; gap:6px }
+#products button { max-width:195px; overflow:hidden; justify-content:start; padding:0 }
+#site-args,#extra-args { display:grid; grid-template-columns:repeat(auto-fit,minmax(72px,1fr)); gap:7px }
+#extra-args { margin:6px 0 }
+#site-body label { min-width:0; display:flex; flex-direction:column; gap:4px; font-size:11px; overflow-wrap:anywhere; color:var(--muted) }
+#site-args .wide { grid-column:span 2 }
+#site-body label :is(input,select):not([type=checkbox]) { height:32px; width:100%; padding:6px 7px; font-size:12px; color:var(--ink); text-align:left }
+#site-body label.dirty :is(input,select) { background:var(--sel); border-color:var(--accent) }
+#site-details { margin:10px 0 8px; font-size:12px }
+#site-details summary { cursor:pointer; color:var(--muted) }
+#site-path, #site-guards { overflow-wrap:anywhere; font:11px/1.6 var(--mono) }
+#site-guards { max-height:120px; overflow:auto }
+#site-path button { font-size:11px }
+#site-body #shared { flex-direction:row; align-items:start; margin:8px 0; font-size:12px; color:var(--ink) }
+#site-body #shared input { flex-shrink:0; margin:2px 5px 0 0 }
+#site-apply { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); flex:1 }
+#site-apply:hover { filter:brightness(.93) }
+#room-result { font-size:12px; color:var(--muted); line-height:1.5 }
+#room-result.bad { color:var(--warn) }
+#room-diff { white-space:pre-wrap; overflow-wrap:anywhere; font:11px/1.55 var(--mono); padding:8px 10px; background:var(--soft); border-radius:8px; max-height:150px; overflow:auto; margin-bottom:0 }
+#room-pick { width:min(650px,95vw) }
+#room-pick p { font-size:13px; color:var(--muted); margin:8px 0 16px }
+#room-hits { display:block; margin:10px 0 }
+#room-results { display:flex; flex-direction:column; gap:7px; height:min(50vh,440px); overflow:auto; overscroll-behavior:contain }
+#room-results button { display:grid; grid-template-columns:56px minmax(0,1fr) auto; gap:10px; width:100%; justify-content:start; text-align:left; padding:9px; align-items:center }
+#room-results button.current { background:var(--sel); border-color:var(--accent) }
+#room-results img { image-rendering:pixelated; width:56px; height:38px; border-radius:4px }
+#room-results strong,#room-results small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100% }
+#room-results small { font-size:11px; margin-top:3px; font-weight:450 }
+#room-results button>b { font:11px var(--mono); text-align:right }
+@media(max-width:600px) {
+  #views { gap:12px; padding:0 10px; justify-content:space-between }
+  #views button { font-size:11.5px; gap:1px }
+  #room .row { gap:7px }
+  .room-location,#inventory { padding:10px }
+  #plan-key { padding:6px 10px; flex-wrap:wrap }
+  #room #site-kind { flex-basis:33% }
+  #room select, #room-pick select { padding:6px 3px }
+  #room-pick #where-kind { width:33% }
+  #shared { overflow-wrap:anywhere }
+}
+
+#desk.mapping #export-take { display:flex }
+
+#site-name a, #site-name canvas { image-rendering:pixelated; display:flex; align-items:center }
+#site-name:has(canvas)::before { display:none }
+#outcome { margin:6px 0 11px; font-size:12px; background:var(--ok-bg); color:var(--ok); border-radius:6px; padding:7px 10px }
+#outcome.blocked { background:var(--warn-bg); color:var(--warn) }
+#outcome div+div { margin-top:3px }
+#site-guards .link { max-width:100%; text-overflow:ellipsis; overflow:hidden; display:inline-block; text-align:left }

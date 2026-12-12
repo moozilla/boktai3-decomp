@@ -24,12 +24,13 @@ FORMATS = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8
 ASSETS = {"js/entry.mjs": CACHE / "js/entry.mjs",
           "play.html": HERE / "play.html", "play.css": HERE / "play.css",
           "play.mjs": HERE / "play.mjs", "session.mjs": HERE / "session.mjs", "scripts.mjs": HERE / "scripts.mjs",
+          "rooms.mjs": HERE / "rooms.mjs", "map.mjs": HERE / "map.mjs", "rooms.css": HERE / "rooms.css",
           "mods.mjs": HERE / "mods.mjs", "examples.mjs": HERE / "examples.mjs",
           "compare.mjs": HERE / "compare.mjs", "placement.mjs": HERE / "placement.mjs",
           "game.wasm": WASM, "rom.gba": ROM, "types.json": TYPES,
           "agent/gameapi.mjs": PORT / "agent/gameapi.mjs"}
 for name in ("worker.js", "director.mjs", "live-scripts.mjs", "live-mods.mjs", "mod-layer.mjs",
-             "poll-log.mjs", "actor.mjs", "rewind.mjs", "live-actors.mjs", "run-game.mjs", "audio.js"):
+             "room-events.mjs", "input-take.mjs", "poll-log.mjs", "actor.mjs", "rewind.mjs", "live-actors.mjs", "run-game.mjs", "audio.js"):
     ASSETS[name] = WEB / name
 _LOCK = threading.Lock()
 _progress = {"busy": False}

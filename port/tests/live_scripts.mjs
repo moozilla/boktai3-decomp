@@ -167,3 +167,61 @@ test('trace a player through its actual entrance, not a matching pair of numbers
   assert.deepEqual(changedLines('a\nb\nc\nc', 'a\nb\nd\ne\nc'),
     { firstLine: 3, before: ['c'], after: ['d', 'e'] });
 });
+test('a call that reaches the registry still needs to pass the saved defeat check', () => {
+  const { g, enter, exit } = hooks();
+  const game = liveScripts(g, null);
+  const call = 0x08e26810, native = 0x08df0020, record = 0x02002020;
+  g.u8(call, 0x6d); // two-byte packet header
+  g.u8(native, 0x72);
+  g.u16(record, 4006);
+  g.u16(record + 2, 0x331e);
+  g.u16(record + 4, 2);
+  const p = { x: 2176, y: 256, z: 1664 };
+  g.at = () => ({ body: { id: 0x331e, position: p }, health: 290, experience: 124, hudLabel: 19 });
+  const start = game.snapshot();
+  enter('Script_Call', 4005);
+  enter('Script_CallInlineProcedure', call + 2);
+  enter('Script_ExecuteNativeCommand', native + 1);
+  enter('SceneActorRegistry_LinkActor', 0x02004300);
+  exit('SceneActorRecord_FindPair', record);
+  exit('SceneActorRecord_CanRecordPair', 0);
+  exit('SceneActorRegistry_LinkActor', 0);
+  exit('Script_ExecuteNativeCommand');
+  exit('Script_CallInlineProcedure');
+  exit('Script_Call');
+  const blocked = game.snapshot();
+  const failed = game.visit(call);
+  assert.equal(failed.caller, 4005);
+  assert.deepEqual(failed.effects, game.visit(native).effects);
+  assert.equal(failed.effects[0].blocked, 'recorded');
+  assert.equal(failed.effects[0].linked, false);
+  assert.deepEqual(failed.effects[0].record, { scene: 4006, name: 0x331e, ticks: 2 });
+  enter('Script_CallInlineProcedure', call + 2);
+  enter('SceneActorRegistry_LinkActor', 0x02004300);
+  exit('SceneActorRecord_FindPair', 0);
+  exit('SceneActorRecord_CanRecordPair', 1);
+  exit('SceneActorRegistry_LinkActor', 1);
+  exit('Script_CallInlineProcedure');
+  assert.equal(game.visit(call).effects[0].linked, true);
+  game.restore(start);
+  assert.equal(game.visit(call).frame, undefined);
+  game.restore(blocked);
+  assert.deepEqual(game.visit(call), failed);
+});
+
+test('a trigger created during an inline call keeps its resolved position after the trigger moves', () => {
+  const { g, enter, exit } = hooks();
+  const game = liveScripts(g, null);
+  const call = 0x08df1000;
+  g.u8(call, 0x65);
+  const trigger = { type: 1, id: 0, kind: 13, started: 0, position: { x: 640, y: 256, z: 2176 }, flip: 1 };
+  g.at = () => trigger;
+  enter('Script_CallInlineProcedure', call + 1);
+  enter('TriggerManager_InsertTrigger', 0x02000100);
+  exit('Script_CallInlineProcedure');
+  trigger.position.z = 17;
+  enter('TriggerManager_InsertTrigger', 0x02000100);
+  assert.deepEqual(game.visit(call).effects, [{ kind: 'container', id: 0, variant: 13,
+    hidden: false, position: { x: 640, y: 256, z: 2176 }, flip: 1, frame: 43 }]);
+  assert.equal(game.visit(0x2000000), null);
+});

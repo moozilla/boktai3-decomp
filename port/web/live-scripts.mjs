@@ -1,6 +1,8 @@
 // Track the exact native GCL command on the stack when an object is born.
 // New procedures live in unused cartridge space. Each installed version gets
 // fresh storage, so an old callback can finish even after a script changes.
+import { roomEvents } from './room-events.mjs';
+
 const DIRECTORY = 0x08d5a860;
 const BODY = 0x08dd6ba0;
 const FREE = 0x08e88144;
@@ -12,6 +14,7 @@ const align = addr => (addr + 3) & ~3;
 export function liveScripts(g, memory) {
   let free = FREE;
   let installed = new Map(), recent = new Map(), origins = new Map();
+  let visited = new Map();
   const stack = [];
   const original = new Map();
   const trace = (fn, entry) => {
@@ -20,8 +23,36 @@ export function liveScripts(g, memory) {
   };
 
   trace('Script_Call', ([arg]) => ({ id: arg & 0x7fffffff }));
-  trace('Script_CallInlineProcedure', ([p]) => ({ site: p >>> 0 }));
-  trace('Script_ExecuteNativeCommand', ([p]) => ({ command: p >>> 0 }));
+  // Script_ExecuteBlock passes the first payload byte, past the variable
+  // length packet header, to each of these two functions.
+  function seen(p) {
+    p >>>= 0;
+    visited.delete(p);
+    visited.set(p, { frame: g.frameNo, caller: stack.findLast(item => item.id)?.id });
+    if (visited.size > 768) visited.delete(visited.keys().next().value);
+    return p;
+  }
+  trace('Script_CallInlineProcedure', ([p]) => ({ site: seen(p) }));
+  trace('Script_ExecuteNativeCommand', ([p]) => ({ command: seen(p) }));
+  roomEvents(g, event => {
+    for (const { site, command } of stack) {
+      const payload = site || command;
+      const previous = visited.get(payload);
+      if (!previous) continue;
+      const effects = [...(previous.effects || []), event].slice(-8);
+      visited.set(payload, { ...previous, effects });
+    }
+  });
+  function visit(address) {
+    if (!Number.isInteger(address) || address < BODY || address >= LIMIT) return null;
+    const tag = g.u8(address);
+    if (![6, 7].includes(tag >> 4)) return null;
+    const payload = address + Math.max(1, (tag & 15) - 11);
+    return { payload, ...visited.get(payload) };
+  }
+  function changes() {
+    return [...installed.values()].map(({ id, source, address, size }) => ({ id, source, address, size }));
+  }
   g.on('Script_GetProcedure', ([arg]) => {
     const id = arg & 0x7fffffff;
     if (!id || id > SLOTS) return;
@@ -63,11 +94,12 @@ export function liveScripts(g, memory) {
     return found?.actorId === id ? found : undefined;
   }
   function snapshot() {
-    return { recent: new Map(recent), origins: new Map(origins), installed };
+    return { recent: new Map(recent), origins: new Map(origins), visited: new Map(visited), installed };
   }
   function restore(state, keepEdits) {
     stack.length = 0;
     recent = new Map(state.recent);
+    visited = new Map(state.visited);
     origins = new Map(state.origins);
     if (!keepEdits) {
       for (const [id, word] of original) g.u32(slot(id), state.installed.get(id)?.entry ?? word);
@@ -122,5 +154,5 @@ export function liveScripts(g, memory) {
       installed = new Map(installed).set(id, { ...edit, data: undefined });
     };
   }
-  return { list, plan, snapshot, restore, origin, read, active };
+  return { list, plan, snapshot, restore, origin, read, active, visit, changes };
 }

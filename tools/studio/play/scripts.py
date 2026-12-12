@@ -38,8 +38,13 @@ def placement(data):
     source = data.get("source")
     if source is not None and not isinstance(source, str):
         raise ValueError("Missing edited script")
-    return project.place_player(data["id"], data["address"], data["x"], data["z"],
+    plan = project.place_player(data["id"], data["address"], data["x"], data["z"],
                                 source=source, base=data["base"], changed=data.get("changed", ()))
+    if type(data.get("scene")) is int:
+        from gclsubset import rooms
+        sites = rooms.scene(data["scene"])["sites"]
+        plan["owners"] = sorted({owner for s in sites if s["id"] == data["id"] for owner in s["owners"]})
+    return plan
 
 
 def export(edits):
@@ -87,6 +92,14 @@ def route(h, local_page):
                 result = source(data["id"], data.get("address"))
             elif action == "placement":
                 result = placement(data)
+            elif action in ("rooms", "room", "revise"):
+                from . import rooms
+                if action == "rooms":
+                    result = rooms.directory()
+                elif action == "room":
+                    result = rooms.load(data)
+                else:
+                    result = rooms.revise(data)
             elif action == "compile":
                 result = compile_one(data["id"], data["source"], data["free"])
             elif action == "export":

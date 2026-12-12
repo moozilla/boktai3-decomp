@@ -1,4 +1,6 @@
 import { createRewind } from './rewind.mjs';
+import { registry } from './room-events.mjs';
+import { createTake } from './input-take.mjs';
 import { createPollLog } from './poll-log.mjs';
 import { liveScripts } from './live-scripts.mjs';
 import { liveMods } from './live-mods.mjs';
@@ -10,6 +12,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
   const history = createRewind(ex);
   const scripts = liveScripts(g, ex.memory);
   const log = createPollLog(g, control);
+  const take = createTake();
   const actors = liveActors(g, tools, scripts);
   const mods = liveMods({ g, tools, actors, run: runMod });
   let entranceFrame = -1, arrivalFrame = -1;
@@ -24,7 +27,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     return { ...g.lib.where(), paused: paused(), solar: Atomics.load(control, 3), revision, liveMod: mods.info(), jsReady: mods.ready };
   }
   function snapshot() {
-    return { ...state(), polls: log.snapshot(), scripts: scripts.snapshot(), modState: mods.snapshot(), attribution: tools.captureAttribution() };
+    return { ...state(), polls: log.snapshot(), controls: take.snapshot(), scripts: scripts.snapshot(), modState: mods.snapshot(), attribution: tools.captureAttribution() };
   }
   function bookmark(name, automatic = false) {
     name = String(name || '').trim().slice(0, 60) || 'Frame ' + g.frameNo;
@@ -34,6 +37,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     const saved = replay ? history.returnToEntrance() : history.restore(id);
     scripts.restore(saved.scripts, replay);
     log.restore(saved.polls);
+    take.restore(saved.controls);
     if (replay) mods.restart();
     else mods.restore(saved.modState);
     if (replay) ex.port_video_set_enabled(1);
@@ -48,6 +52,11 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     revision++;
     redraw(saved.frame, !replay);
     return { restored: id };
+  }
+  function replayOptions() {
+    const canReplay = history.canReplay();
+    const played = g.frameNo - arrivalFrame;
+    return { canReplay, repeatFrames: canReplay && !mods.info() && take.available(played) ? played : 0 };
   }
   function settle(reason) {
     const current = sequence;
@@ -73,6 +82,9 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     });
     if (holds.reduce((n, h) => n + h.frames, 0) > (fast ? 3600 : 900))
       throw new Error('Use at most 900 frames at play speed or 3600 at fast speed');
+    begin(holds, fast, reply, boot);
+  }
+  function begin(holds, fast, reply, boot = false) {
     sequence = { holds, fast, reply, boot, start: g.frameNo };
     Atomics.store(control, 5, 0);
     setPause(false);
@@ -95,6 +107,21 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
         const first = Math.max(0, Number(cmd.first) | 0);
         return { actor: { ...actor, fields: fields.slice(first, first + 80), total: fields.length, first } };
       }
+      case 'room_edits':
+        return { edits: scripts.changes(), registry: registry(g), ...replayOptions() };
+      case 'room_evidence': {
+        if (!Array.isArray(cmd.sites) || cmd.sites.length > 4096) throw new Error('Invalid placement list');
+        const tasks = actors.list().filter(a => a.origin);
+        const evidence = cmd.sites.map(address => {
+          const record = scripts.visit(address);
+          if (!record || record.frame == null) return null;
+          const created = tasks.filter(a => a.origin.sites.includes(record.payload))
+            .map(a => ({ name: a.name, ref: a.ref, frame: a.origin.frame, position: a.position }));
+          return { ...record, created };
+        });
+        return { evidence, origin: g.lib.project(0, 0, 0),
+          palette: Array.from({ length: 256 }, (_, i) => g.u16(0x05000000 + 2 * i)) };
+      }
       case 'mod': return { mod: mods.info(true) };
       case 'install_mod':
       case 'remove_mod': {
@@ -103,6 +130,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
         const undo = bookmark('Before ' + (planned.info.name || 'removing mod'), true);
         setPause(!cmd.play);
         planned.install();
+        take.invalidate('A live mod was installed');
         revision++;
         redraw(g.frameNo, true);
         return { undo, mod: mods.info(true) };
@@ -112,7 +140,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
         const edits = scripts.list().edits.map(({ id }) => ({ id, source: scripts.active(id).source }));
         return { tape: log.encode(), edits };
       }
-      case 'scripts': return { ...scripts.list(), canReplay: history.canReplay() };
+      case 'scripts': return { ...scripts.list(), ...replayOptions() };
       case 'active': return { edit: scripts.active(cmd.id) };
       case 'variables': return { values: scripts.read(cmd.fields) };
       case 'history': return { history: history.list() };
@@ -132,6 +160,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
         if (cmd.preview) return { preview: true, changes: plan.changes };
         const undo = bookmark(cmd.name || ('Before ' + plan.changes[0].path), true);
         plan.apply();
+        take.invalidate('This take has direct actor edits');
         revision++;
         setPause(true);
         return { undo, changes: plan.changes };
@@ -156,6 +185,9 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
       const install = scripts.plan(cmd.edit);
       if (cmd.entrance && !history.canReplay())
         throw new Error('A checkpoint at the main game loop is needed for an entrance replay');
+      if (cmd.repeat && (!cmd.entrance || !replayOptions().repeatFrames))
+        throw new Error('No complete unmodified recording. Choose Replay entrance instead.');
+      const repeat = cmd.repeat ? take.replay(g.frameNo - arrivalFrame) : [];
       const undo = bookmark('Before script ' + cmd.edit.id, true);
       if (cmd.entrance) restore(null, true);
       install();
@@ -164,7 +196,8 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
       if (cmd.entrance) {
         // Replay the last quiet stretch of Continue. Prior task instances
         // have gone away. The engine allocates them from the new script.
-        start([{ frames: arrivalFrame - entranceFrame }], true, state => reply({ ...state, ...installed }));
+        begin([{ frames: arrivalFrame - entranceFrame, buttons: 0 }, ...repeat], true,
+          state => reply({ ...state, ...installed }));
         sequence.replay = true;
         return;
       }
@@ -195,10 +228,15 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     if (ready && !sequence?.replay && n % 12 === 0) history.remember(snapshot());
   }
   function input(physical) {
-    if (!sequence) return mods.update(physical);
-    const step = sequence.holds[0];
-    if (!--step.frames) sequence.holds.shift();
-    return sequence.boot || sequence.replay ? step.buttons : mods.update(step.buttons);
+    const step = sequence?.holds[0];
+    if (step && !--step.frames) sequence.holds.shift();
+    const buttons = step?.buttons ?? physical;
+    const mask = sequence?.boot || sequence?.replay ? buttons : mods.update(buttons);
+    if (ready && startSave && g.frameNo >= arrivalFrame) {
+      if (mods.info()) take.invalidate('A live mod was running');
+      take.append(mask, Atomics.load(control, 3));
+    }
+    return mask;
   }
   if (startSave) {
     const steps = [...g.lib.continueSave()];
@@ -212,7 +250,12 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     ex.port_video_set_enabled(0);
     start(steps, true, null, true);
   } else ready = true;
-  return { tick, input, command, draw: mods.draw, get fast() { return !!sequence?.fast; },
+  function solarLevel() {
+    const replay = sequence?.holds[0]?.solar;
+    if (replay != null) Atomics.store(control, 3, replay);
+    return Atomics.load(control, 3);
+  }
+  return { tick, input, command, solarLevel, draw: mods.draw, get fast() { return !!sequence?.fast; },
     get trackActors() { return ready || g.frameNo >= renderFrom; },
     get showFrame() { return !sequence?.fast || !sequence.holds.length; } };
 }
