@@ -1,0 +1,29 @@
+{
+  "title": "Does a later B tap depend on the middle tap?",
+  "note": "One fixed B at zero. Both later onsets are absolute. For each pair, compare with both Off margins and their intersection. Check the starting counter, phase and action kind before interpreting transitions.",
+  "frames": 62,
+  "settle": 80,
+  "x": {"label": "Middle B onset", "values": [null,6,7,8,9,10,11,12,13,14]},
+  "y": {"label": "Late B onset", "values": [null,16,17,18,19,20,21,22,23,24]},
+  "steps": [
+    {"at": 0, "keys": ["B"]},
+    {"at": "x", "keys": ["B"]},
+    {"at": "y", "keys": ["B"]}
+  ],
+  "watch": {
+    "Counter": "gPlayers[0].actionResetCounter",
+    "Mode": "gPlayers[0].tetherMode",
+    "Phase": "gPlayers[0].tetherPhase",
+    "Timer": "gPlayers[0].tetherFrame",
+    "Action mode": "gPlayers[0].actionMode",
+    "Kind": "gPlayers[0].statModifierContext.actionKind",
+    "Buffer": "gPlayers[0].statModifierContext.bufferedAttack",
+    "Raw keys": "gHardwareKeys",
+    "Scene": "gGameState.unk5A4"
+  },
+  "group": [
+    {"field": "Counter", "op": "path"},
+    {"field": "Mode", "op": "entries", "value": 3},
+    {"field": "Phase", "op": "entries", "value": 3}
+  ]
+}

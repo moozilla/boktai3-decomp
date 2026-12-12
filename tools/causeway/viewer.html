@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Causeway · Input experiments</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg viewBox="0 0 48 36" width="43" height="36" aria-hidden="true">
+        <path d="M3 27H12L27 9H44M3 9H12L27 27H44" stroke="#104b45" stroke-width="5" fill="none"/>
+        <path d="M35 4H45V14H35Z" fill="#e27348"/><path d="M35 22H45V32H35Z" fill="#2eaf90"/>
+      </svg>Causeway
+    </div>
+    <span class="divider"></span><span class="subtitle">Boktai 3 <b> / </b> Input lab</span>
+    <div class="spacer"></div>
+    <button id="info" class="quiet">Run details</button>
+    <button id="help" class="quiet" title="Keyboard shortcuts (?)">Help <kbd>?</kbd></button>
+    <button class="primary" id="edit"><svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.7"><path d="M2 5H6M10 5H18M2 15H10M14 15H18"/><circle cx="8" cy="5" r="2.3"/><circle cx="12" cy="15" r="2.3"/></svg>Design a sweep</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <div id="meta" class="eyebrow"></div>
+      <h1 id="question"></h1>
+      <p id="note"></p>
+    </div>
+    <div id="stats"></div>
+  </section>
+  <section class="surface study">
+    <div class="map">
+      <div class="bar">
+        <h2>Timing map</h2>
+        <div class="spacer"></div>
+        <label class="muted" for="lens">Group by</label>
+        <select id="lens"></select>
+        <button id="regroup" title="Create a custom grouping">Custom…</button>
+      </div>
+      <div class="axis" id="xlabel"></div>
+      <div class="mapwrap">
+        <div id="ylabel" class="axis"></div>
+        <div class="overflow"><div id="matrix" aria-label="Timing combinations"></div></div>
+      </div>
+      <div id="inspect" aria-live="polite"></div>
+      <div class="bar tips">
+        <span>Click to compare <b>B</b></span><span><kbd>Shift</kbd> click to pin <b>A</b></span>
+        <span class="spacer"></span><button class="link" id="nearest">Nearest split</button><button class="link" id="control">Use control</button>
+      </div>
+    </div>
+    <aside>
+      <div class="bar"><h2>Outcomes <span id="count"></span></h2><div class="spacer"></div><button class="link" id="all">Show all</button></div>
+      <div id="buckets"></div>
+      <div id="finding"></div>
+    </aside>
+    <div id="evidence" class="bar"></div>
+  </section>
+  <section id="compare" class="surface">
+    <div class="bar">
+      <h2>Compare runs</h2>
+      <button id="swap">Swap A ↔ B</button>
+      <div class="spacer"></div>
+      <button id="proof">Test omissions</button>
+      <button id="export">Export B ↓</button>
+    </div>
+    <div id="pair"></div>
+    <div class="bar split" id="split"></div>
+    <div class="bar toolbar">
+      <input id="search" type="search" placeholder="Find a field or C path  /" aria-label="Find a field or C path">
+      <select id="filter" aria-label="Filter fields">
+        <option value="different">Changed fields</option><option value="all">All fields</option>
+        <option value="now">Different here</option><option value="end">Different at end</option>
+        <option value="back">Rejoined by end</option>
+      </select>
+      <span class="spacer"></span>
+      <button id="prev" title="Previous change ([)">‹</button>
+      <button id="play" title="Play or pause (space)">Play</button>
+      <button id="next" title="Next change (])">›</button>
+      <output id="tick"></output>
+    </div>
+    <div class="track ruler">
+      <span>Field</span><span class="a">A</span><span class="b">B</span>
+      <div><input id="seek" type="range" min="0" value="0" aria-label="Completed frame"></div>
+      <span>First Δ</span>
+    </div>
+    <div id="tracks"></div>
+    <p class="muted footnote">Select a field for its full path and values. Shaded spans mark differences. Input at +0 first affects state at +1.</p>
+  </section>
+  <footer class="bar"><span>Source port · local Wasm observations</span><span class="spacer"></span><button class="link" id="csv">Export comparison CSV ↓</button></footer>
+</main>
+<dialog id="dialog">
+  <div class="bar dialoghead"><h2 id="heading"></h2><div class="spacer"></div><button id="close" aria-label="Close">✕</button></div>
+  <div id="body"></div>
+</dialog>
+<noscript>This offline report needs JavaScript to compare the recorded traces.</noscript>
+<script type="application/json" id="book">/*DATA*/</script>
+<script>
+'use strict';
+/*APP*/
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "title": "Does B change the response to a four-frame Right hold?",
+  "note": "Compare each column across rows, then compare each cell to its own row's Off column. Check the full position and velocity traces. A blocked Right-only control leaves this timing inconclusive.",
+  "frames": 38,
+  "settle": 80,
+  "x": {"label": "Right onset", "values": [null,12,13,14,15,16,17,18,19,20,21,22,23,24,25]},
+  "y": {"label": "Tap at zero", "values": [null,["B"]]},
+  "steps": [
+    {"at": 0, "keys": "y"},
+    {"at": "x", "frames": 4, "keys": ["Right"]}
+  ],
+  "watch": {
+    "Mode": "gPlayers[0].tetherMode",
+    "Phase": "gPlayers[0].tetherPhase",
+    "Action mode": "gPlayers[0].actionMode",
+    "Raw keys": "gHardwareKeys",
+    "Lock": "gPlayers[0].movementVelocityLocked",
+    "X": "gPlayers[0].position.x",
+    "Z": "gPlayers[0].position.z",
+    "Velocity X": "gPlayers[0].velocityX",
+    "Velocity Z": "gPlayers[0].velocityZ",
+    "Scene": "gGameState.unk5A4"
+  },
+  "group": [
+    {"field": "X", "op": "end"},
+    {"field": "Z", "op": "end"},
+    {"field": "X", "op": "changes"},
+    {"field": "Z", "op": "changes"}
+  ]
+}
