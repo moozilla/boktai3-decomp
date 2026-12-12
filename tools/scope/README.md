@@ -562,7 +562,7 @@ How (2026-10-24):
   several workers run side by side. The client is the top of scope.py:
   stdlib only, it forwards argv, cwd and the `SCOPE_`/`AGBCC_`/`CSE_`
   environment and prints what comes back. The server restarts itself when
-  scope.py or fast.py changes and exits after 30 idle minutes
+  scope, its compiler, or its fast-path implementation changes and exits after 30 idle minutes
   (`SCOPE_SERVE_IDLE`). Log: `build/scope/serve.log`.
 * **Fork server** (`fast.py`, scope's own copy of the idea in
   tools/agbserve.py): the instrumented agbcc parses everything before FUNC's
@@ -588,9 +588,20 @@ How (2026-10-24):
   servers were flushed. Set `SCOPE_PREFIX_SERVERS=1` to keep one compiler prefix
   resident per target in memory-limited parallel searches. The default is 8.
   The least recently used prefix is evicted when the cache is full.
+* **Sharing a parsed prefix after an edit**. On Unix with descriptor
+  passing, `prefix_pool.py` keeps up to four compilers for the resident
+  service. An exact prefix, flags and compiler version can reuse an idle
+  parser across independent commands. One client owns the request and
+  response pipes until it confirms a clean return. A busy compiler costs
+  another private startup. If a client disappears, its parser is discarded
+  before the next use. After two minutes without requests the owner
+  releases idle compilers. It exits with the service. Set
+  `SCOPE_SHARE_PREFIX=0` for private parsers, or specify
+  `SCOPE_PREFIX_SERVERS` for a private per-target limit. `SCOPE_REUSE=0`
+  also opts out.
 * **Byte-only replays** keep the debug line notes and UIDs when `-g` is
   requested, but skip writing DWARF sections once code generation is complete.
-  Every replay still runs the compiler and requested traces. Within one
+  Replays requesting a separate trace always run the compiler. Within one
   process identical assembly can reuse an object (up to 96 entries and 8
   MiB per target), then relocation runs with the current target, symbols
   and address. External includes and binary data bypass reuse. Scoring
@@ -598,6 +609,35 @@ How (2026-10-24):
   `SCOPE_REUSE=0` to compare the original byte path. For short commands,
   `python -m tools.scope.scope` from the repository root saves parsing
   the CLI script on each invocation.
+* **Reuse between commands** starts after preprocessing. A new command
+  sees header edits, including a replacement with the same text length and
+  mtime. `artifacts.py` fingerprints the exact cpp result, line markers,
+  flags, compiler binary, environment knobs, implementation and selected
+  group. A diagnostic hit restores the complete pass set, names, assembly
+  and stderr, removing any stale dumps. A separate assembler check sees
+  the final text after local branch targets and macros have been fixed up.
+  Byte-only products include the assembler and `asm/macros.inc` identities.
+  Every result still uses live symbols and recomputes placement, literal
+  ranges and the ROM comparison. There is no saved match verdict.
+* **Bypass** with `SCOPE_REUSE=0`. Custom compilers via `SCOPE_AGBCC`,
+  `SCOPE_LINK=1`, separate DUMPPRI trace paths, and unknown compiler
+  flags bypass the relevant persistent products. Missing entries, damaged
+  checksums or a busy database cost a fresh compile. The local SQLite
+  store in `build/scope/cache/products.sqlite3` targets 128 MiB of live
+  data. Standard builds and independent stock verification do not read it.
+* **Measure** with `SCOPE_STATS=1` for per-command counts, or run
+  `build/venv/bin/python -m tools.scope.benchmark`. Its default pair edits
+  the same file twice and restores the matching spelling. For your own
+  cases pass `FUNC draft1.c draft2.c --commands diff probe` (files must
+  still find their includes when copied under `build/scope`). Each row
+  runs fresh CLI processes. `off` disables reuse, `first` enables it on
+  that command for the first time, and `warm` repeats the command.
+  Success requires the same status, report apart from the compile timer,
+  pass dumps, assembly, object, diagnostic stderr and allocator records.
+  Counts separate full compilations, trace compilations, byte-only forks
+  and assembler runs. `new` counts new prefix parsers, and `shared` counts
+  previously parsed prefixes reused by that process. Commands in the sequence
+  can share products of earlier commands on the same draft.
 * **Checked**: `scope.py fastcheck N` compiles N units both ways and compares
   each path's bytes with ld's (148/148 identical; the full report was
   identical on 40 drafts). Run it after changing fast.py or the patch.
