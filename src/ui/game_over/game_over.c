@@ -284,7 +284,7 @@ void GameOver_UpdateCostPrompt(struct GameOver *panel)
         MessageWindow_SetDisplayMode(1);
         MessageWindow_SetMessageTable(panel->text);
         MessageWindow_SetNumberArgument(0, panel->costs[panel->costIndex]);
-        if (gGameState->unk7B0 >= panel->costs[panel->costIndex])
+        if (gGameState->solarBankBalance >= panel->costs[panel->costIndex])
             MessageWindow_ShowMessage(0);
         else
             MessageWindow_ShowMessage(1);

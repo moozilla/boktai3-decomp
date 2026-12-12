@@ -105,7 +105,7 @@ void DarkGenerator_UpdateGaugeIndicator(struct ControlPanel *gauge)
 
 void DarkGenerator_ShowRewardBalanceDigits(struct ControlPanel *panel)
 {
-    s32 value = gGameState->menuRewardBalance;
+    s32 value = gGameState->darkLoanBalance;
     s32 digits[4];
     s32 i;
 
@@ -352,7 +352,7 @@ void DarkGenerator_UpdateIdle(struct ControlPanel *panel)
 
 void DarkGenerator_BeginIdle(struct ControlPanel *panel, u32 flag)
 {
-    gGameState->menuRewardBalance = 0;
+    gGameState->darkLoanBalance = 0;
     DarkGenerator_ClearPlayerInputHistory();
 
     panel->multiplier = 1;
@@ -410,15 +410,15 @@ void DarkGenerator_UpdateInteraction(struct ControlPanel *panel)
             DarkGenerator_UpdateSustainedInputTimer(panel);
             cost = DarkGenerator_AccumulateInput(panel);
             total = panel->total += cost;
-            if (gGameState->menuRewardBalance < cost) {
-                gGameState->menuRewardBalance = 0;
+            if (gGameState->darkLoanBalance < cost) {
+                gGameState->darkLoanBalance = 0;
                 if (panel->cooldown == 0)
                     DarkGenerator_BeginIdle(panel, 0);
             } else if (panel->ticks >= panel->tickLimit && total >= panel->totalLimit) {
                 DarkGenerator_BeginIdle(panel, 1);
             } else {
                 Sound_SetChannel10Tempo(gPlayers[0]->displaySegmentCount * 96);
-                gGameState->menuRewardBalance -= cost;
+                gGameState->darkLoanBalance -= cost;
             }
         }
         DarkGenerator_ShowRewardBalanceDigits(panel);

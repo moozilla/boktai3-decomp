@@ -61,7 +61,7 @@ void Shop_PopulateEquipmentGrid(struct ShopPanel *panel)
                 struct SceneValueEquipmentDefinition *definition = Equipment_GetDefinition(kind);
                 flagsBase[flagIndex].flags &= ~1;
                 Anim_LoadKeyframe(animSprite, &panel->display.gridResource, (u16)(kind + 240), 1);
-                if (gGameState->unk7B0 < definition->baseValue)
+                if (gGameState->solarBankBalance < definition->baseValue)
                     SceneHud_SetKeyframePaletteBank(animSprite, 0x374);
                 else
                     SceneHud_SetKeyframePaletteBank(animSprite, 0x373);

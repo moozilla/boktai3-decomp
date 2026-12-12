@@ -10,7 +10,7 @@ s32 Shop_ClassifyAccessoryAction(struct ShopControlView *panel)
         result = 1;
         if (item < 0)
             result = 0;
-        else if (gGameState->unk7B0 < SceneItemValue_GetAccessoryBaseValue(item))
+        else if (gGameState->solarBankBalance < SceneItemValue_GetAccessoryBaseValue(item))
             result = 0;
         else if (panel->destination < 0)
             result = 0;

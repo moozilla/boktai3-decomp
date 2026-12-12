@@ -23,10 +23,10 @@ s32 Shop_TickSaleTransition(struct ShopTail *p)
             case 0: {
                 s16 *funds;
                 value = SceneItemValue_CalculateEquipment(selection);
-                funds = &gGameState->unk7B0;
+                funds = &gGameState->solarBankBalance;
                 *funds += value;
-                if (gGameState->unk7B0 > 9999)
-                    gGameState->unk7B0 = 9999;
+                if (gGameState->solarBankBalance > 9999)
+                    gGameState->solarBankBalance = 9999;
                 Inventory_RemoveEquipmentEntry(selection);
                 break;
             }
@@ -34,10 +34,10 @@ s32 Shop_TickSaleTransition(struct ShopTail *p)
                 s16 *funds;
                 s32 item;
                 value = SceneItemValue_CalculateItem(selection);
-                funds = &gGameState->unk7B0;
+                funds = &gGameState->solarBankBalance;
                 *funds += value;
-                if (gGameState->unk7B0 > 9999)
-                    gGameState->unk7B0 = 9999;
+                if (gGameState->solarBankBalance > 9999)
+                    gGameState->solarBankBalance = 9999;
                 item = Inventory_GetItemId(selection);
                 if (item < 32)
                     gGameState->unlockedItems[0] |= 1 << item;
@@ -49,10 +49,10 @@ s32 Shop_TickSaleTransition(struct ShopTail *p)
             case 2: {
                 s16 *funds;
                 value = SceneItemValue_CalculateAccessory(selection);
-                funds = &gGameState->unk7B0;
+                funds = &gGameState->solarBankBalance;
                 *funds += value;
-                if (gGameState->unk7B0 > 9999)
-                    gGameState->unk7B0 = 9999;
+                if (gGameState->solarBankBalance > 9999)
+                    gGameState->solarBankBalance = 9999;
                 GameState_ClearAccessorySlot(selection);
                 break;
             }

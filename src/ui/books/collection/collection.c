@@ -12,12 +12,12 @@ u32 Collection_GetPageEntryCount(u32 i)
 
 void Collection_SetEntryUnlocked(s32 bit)
 {
-    gGameState->flags728 |= 1 << bit;
+    gGameState->unlockedPhotos |= 1 << bit;
 }
 
 u32 Collection_IsEntryUnlocked(u32 i)
 {
-    return gGameState->flags728 & (1 << i);
+    return gGameState->unlockedPhotos & (1 << i);
 }
 
 void Collection_UnlockEntryFromScript(void)
@@ -25,7 +25,7 @@ void Collection_UnlockEntryFromScript(void)
     if (Script_SeekToKeyword(0x69)) {
         u32 entry = Script_GetValue();
 
-        gGameState->flags728 |= 1 << entry;
+        gGameState->unlockedPhotos |= 1 << entry;
     }
 }
 
@@ -33,7 +33,7 @@ s32 Collection_CountUnlockedEntries(void)
 {
     s32 count = 0;
     s32 i = 0;
-    s32 unlocked = gGameState->flags728;
+    s32 unlocked = gGameState->unlockedPhotos;
 
     for (; i < 27; i++) {
         if ((unlocked >> i) & 1)

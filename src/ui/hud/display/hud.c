@@ -558,7 +558,7 @@ void Hud_UpdateTimedStatusIcon(struct SceneHudState *hud)
         *cell++ = Hud_GetStyleTileIndex(digit, 0) | 0xD000;
         *cell = Hud_GetStyleTileIndex(value, 0) | 0xD000;
         hud->timedStatusIconVisible = 1;
-    } else if (gGameState->unk610) {
+    } else if (gGameState->rainnotActive) {
         hud->controlAnimation.flags &= ~1;
         Anim_LoadKeyframe(&hud->controlAnimation, &hud->motionResource,
                           (u16)Selection_GetDisplayFrame(0x1b), 1);
@@ -566,7 +566,7 @@ void Hud_UpdateTimedStatusIcon(struct SceneHudState *hud)
         cell[0] = 0xd000;
         cell[1] = 0xd000;
         hud->timedStatusIconVisible = 1;
-    } else if (gGameState->unk612) {
+    } else if (gGameState->reverseRainnotActive) {
         hud->controlAnimation.flags &= ~1;
         Anim_LoadKeyframe(&hud->controlAnimation, &hud->motionResource,
                           (u16)Selection_GetDisplayFrame(0x1c), 1);
@@ -748,18 +748,18 @@ void Hud_DrawCounter7B0(s32 x, s32 y)
 {
     u16 *cell = Hud_GetTilemapCell(0, x - 1, y);
     *cell = 0xF001;
-    if (gGameState->unk7B0 > 9999)
-        gGameState->unk7B0 = 9999;
-    Hud_DrawDecimalDigits(gGameState->unk7B0, 1000, x, y, 0);
+    if (gGameState->solarBankBalance > 9999)
+        gGameState->solarBankBalance = 9999;
+    Hud_DrawDecimalDigits(gGameState->solarBankBalance, 1000, x, y, 0);
 }
 
 void Hud_DrawCounter50C(s32 x, s32 y)
 {
     u16 *cell = Hud_GetTilemapCell(0, x - 1, y);
     *cell = 0xF001;
-    if (gGameState->menuRewardBalance > 9999)
-        gGameState->menuRewardBalance = 9999;
-    Hud_DrawDecimalDigits(gGameState->menuRewardBalance, 1000, x, y, 1);
+    if (gGameState->darkLoanBalance > 9999)
+        gGameState->darkLoanBalance = 9999;
+    Hud_DrawDecimalDigits(gGameState->darkLoanBalance, 1000, x, y, 1);
 }
 
 void Hud_DrawHeaderCounter(void)
@@ -780,8 +780,8 @@ void Hud_DrawSelectedCounter(struct SceneHudState *hud)
         *cell++ = 0xF024;
         *cell++ = 0xF09B;
         *cell = 0xF001;
-        if (gGameState->unk7B0 > 9999)
-            gGameState->unk7B0 = 9999;
+        if (gGameState->solarBankBalance > 9999)
+            gGameState->solarBankBalance = 9999;
         Hud_DrawCounter7B0(0x17, 1);
     } else if (hud->clockSelection == 1) {
         *cell++ = 0xF025;
@@ -789,8 +789,8 @@ void Hud_DrawSelectedCounter(struct SceneHudState *hud)
         *cell++ = 0xF022;
         *cell++ = 0xF09B;
         *cell = 0xF030;
-        if (gGameState->menuRewardBalance > 9999)
-            gGameState->menuRewardBalance = 9999;
+        if (gGameState->darkLoanBalance > 9999)
+            gGameState->darkLoanBalance = 9999;
         Hud_DrawCounter50C(0x17, 1);
     } else {
         *cell++ = 0xF0B9;

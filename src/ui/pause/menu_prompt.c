@@ -87,13 +87,13 @@ void MenuPrompt_UpdateDetail(struct SceneHudState *p)
 
             p->actionOwner->energy += p->valueRate;
             {
-                s32 *balance = &gGameState->menuRewardBalance;
+                s32 *balance = &gGameState->darkLoanBalance;
                 *balance += p->valueRate * p->selectedQuantity;
             }
-            total = gGameState->unk51C + p->valueRate * p->selectedQuantity;
+            total = gGameState->darkLoanTotal + p->valueRate * p->selectedQuantity;
             if (total < 0)
                 total = 0x7FFFFFFF;
-            gGameState->unk51C = total;
+            gGameState->darkLoanTotal = total;
             Sound_PlaySong(0xDD);
         }
         StatusPanel_BeginAnimatedTransition(p);

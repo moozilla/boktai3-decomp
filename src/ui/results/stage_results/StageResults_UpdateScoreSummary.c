@@ -45,8 +45,8 @@ void StageResults_UpdateScoreSummary(struct StageResults *results)
         results->isRecord =
             StageResults_RecordStagePerformance(SceneGauge_SelectThresholdFrame(results, total));
         {
-            s32 sum = StageResults_Clamp(gGameState->clockDisplayValue + total, 9999);
-            s16 *score = &gGameState->clockDisplayValue;
+            s32 sum = StageResults_Clamp(gGameState->bikePoints + total, 9999);
+            s16 *score = &gGameState->bikePoints;
             *score = sum;
         }
         StageResults_ShowTimeDigits(results, 8, elapsed);

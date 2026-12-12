@@ -22,6 +22,15 @@ struct EnemyDefeatCounts {
     s16 muspellHead, armor;
 };
 
+/* Saved order differs from workshop categories 1 (body) and 2 (tire). */
+enum BikePartSlot {
+    BIKE_FRONT,
+    BIKE_TIRE,
+    BIKE_BODY,
+    BIKE_SPECIAL,
+    BIKE_PART_COUNT
+};
+
 /*
  * The main game-state block behind gGameState (guess: save data plus world state; clearing
  * 0x30..0x779 resets a game). Known fields come from the offsets accessed across src/.
@@ -82,12 +91,14 @@ struct GameState {
     u8 unk500[2];
     s16 playerParticleRate; /* 0x502: nonzero enables player particles; above 2499 doubles cadence */
     u8 unk504[8];
-    s32 menuRewardBalance; /* 0x50C: confirmation adds 50 per count, capped at 9999 (tentative). */
+    s32 darkLoanBalance; /* Outstanding debt. Repayment spends banked Soll before carried Soll. */
     u8 unk510[0xC];
-    s32 unk51C, unk520; /* encoded record fixed-point fields; meanings tentative */
-    u8 unk524[0x10];
-    s16 loanCount; /* 0x534: dark loans taken (tentative) */
-    s16 unk536;
+    s32 darkLoanTotal, solarEnergyTotal; /* Record book, in Soll */
+    u8 unk524[0xC];
+    s16 timesSpotted;
+    u8 unk532[2];
+    s16 loanPenalties; /* Unpaid loans that triggered a punishment in script 1002. */
+    s16 earnedTitleMask;
     struct EnemyDefeatCounts defeats; /* 0x538 */
     u8 unk580[0xA];
     /* Defeats credited to the first matching reaction bit (7..11).
@@ -114,8 +125,8 @@ struct GameState {
     s32 contactThreshold;  /* 0x604: randomized 200..299 after player threshold event (tentative) */
     u32 statHundredths;    /* 0x608: restored by player initialization */
     u32 playerStatusValue; /* 0x60C: synchronized by Player_ClampStatsAndSyncStatus. */
-    s16 unk610;
-    s16 unk612;
+    s16 rainnotActive;
+    s16 reverseRainnotActive;
     s32 unk614;
     s32 unk618;
     s32 unk61C;
@@ -131,10 +142,11 @@ struct GameState {
     u32 unknown6FC;
     u32 bestiaryPairFlags[8];
     u32 discoveredAccessories[2]; /* 0x720, one bit per accessory ID */
-    u32 flags728;
+    u32 unlockedPhotos;
     u32 flags72C;
     u32 flags730;
-    u8 unk734[0x10];
+    u8 unk734[0xE];
+    s16 continueCount;
     u16 unk744;
     u8 unk746[2];
     u32 unlockedEquipment[2]; /* 0x748 (guess): bit per equipment id the shop catalog offers */
@@ -147,20 +159,21 @@ struct GameState {
     u8 continuationStart[4];
     s32 unk77C;
     u8 playerName[32]; /* (guess) */
-    u16 unk7A0[4];
-    u8 modifierIdsBytes[8]; /* tentative: four packed s16 source IDs; 0803F95C/0803FDBC */
-    s16 unk7B0;
-    s16 clockDisplayValue; /* 0x7B2: printed below base hour/minute, tentative */
-    s16 unk7B4;
-    s16 linkScoreFirstRow; /* 0x7B6: first number on the link score panel. */
-    u32 unk7B8[4];
-    s32 unk7C8[12];
-    s16 unk7F8;
-    s16 linkScoreOtherRows[2]; /* 0x7FA: second and third numbers on the panel. */
-    u16 styleParameterE;       /* 0x7FE: copied by SceneActorStyle initializer. */
-    s16 unk800[13];
-    s16 unk81A;
-    u32 unk81C;
+    s16 bikeParts[BIKE_PART_COUNT];
+    s16 bikeOptions[4]; /* -1 marks an empty slot. */
+    s16 solarBankBalance;
+    s16 bikePoints;
+    s16 bikeBattles;
+    s16 bikeWins;
+    u32 unlockedBikeParts[BIKE_PART_COUNT];
+    s32 courseBestTimes[12];
+    s16 unlockedBikeColors;
+    s16 bikeLosses, bikeDraws;
+    s16 bikePaletteMode;       /* 0x7FE */
+    s16 courseBestRanks[12];
+    u16 bikeStartingEnergy;    /* 0x818: initial and maximum energy */
+    s16 bikeColor;
+    u32 unlockedBikeOptions;
     u32 linkResultFlags; /* 0x820: one bit per link outcome seen; confidence=low */
     u8 unk824[0x4];
     s16 lensIds[8]; /* -1 is empty. */
@@ -190,6 +203,11 @@ struct GameState {
 
 /* 0x02000710 */
 extern struct GameState *gGameState;
+
+static inline void Bike_SetValue(s16 *slot, s32 value)
+{
+    *slot = value;
+}
 
 /* Backup of gGameState, and the active/backup pair of the shared
  * script-variable region (0x400 bytes each); gScriptLocalVariables is the separate,

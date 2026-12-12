@@ -22,7 +22,7 @@ void SolarBank_BeginAmountEntry(struct SolarBankPanel *panel)
     panel->percentSign.flags &= ~1;
     Anim_LoadKeyframe(&panel->percentSign, &panel->labelData, 0x12, 1);
     panel->balance = gGameState->unk77C;
-    panel->transferAmount = gGameState->unk7B0;
+    panel->transferAmount = gGameState->solarBankBalance;
     for (i = 0; i < 4; i++) {
         panel->balanceDigits[i].flags &= ~1;
         panel->transferDigits[i].flags &= ~1;

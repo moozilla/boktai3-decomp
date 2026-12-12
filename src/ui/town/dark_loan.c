@@ -72,7 +72,7 @@ void DarkLoan_UpdateBalanceDigits(struct DarkLoanScreen *panel)
     s32 value;
     s32 i;
 
-    value = gGameState->menuRewardBalance + panel->adjustment * panel->rate;
+    value = gGameState->darkLoanBalance + panel->adjustment * panel->rate;
     if (value == 0) {
         for (i = 0; i < 4; i++)
             digits[i] = 0;
@@ -253,11 +253,11 @@ void DarkLoan_ShowCompletionMessage(struct DarkLoanScreen *panel)
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     DarkLoan_HideSprites(panel);
     panel->widgets[DARK_LOAN_BACKGROUND].flags &= ~1;
-    if (gGameState->loanCount <= 3)
+    if (gGameState->loanPenalties <= 3)
         MessageWindow_ShowMessage(9);
-    else if (gGameState->loanCount <= 5)
+    else if (gGameState->loanPenalties <= 5)
         MessageWindow_ShowMessage(0xa);
-    else if (gGameState->loanCount <= 7)
+    else if (gGameState->loanPenalties <= 7)
         MessageWindow_ShowMessage(0xb);
     else
         MessageWindow_ShowMessage(0xc);
@@ -386,11 +386,11 @@ void DarkLoan_UpdateAdjustment(struct DarkLoanScreen *panel)
         else {
             *balance += panel->adjustment;
             /* The balance update is unsigned; the following lifetime total saturates. */
-            *(u32 *)&gGameState->menuRewardBalance += panel->adjustment * panel->rate;
-            total = gGameState->unk51C + panel->adjustment * panel->rate;
+            *(u32 *)&gGameState->darkLoanBalance += panel->adjustment * panel->rate;
+            total = gGameState->darkLoanTotal + panel->adjustment * panel->rate;
             if (total < 0)
                 total = 0x7FFFFFFF;
-            gGameState->unk51C = total;
+            gGameState->darkLoanTotal = total;
             Sound_PlaySong(0xDD);
         }
         DarkLoan_BeginClosing(panel);
@@ -402,7 +402,7 @@ void DarkLoan_UpdateAdjustment(struct DarkLoanScreen *panel)
         return;
     }
     if ((gPadState[0].held & DPAD_LEFT) &&
-        gGameState->menuRewardBalance + (panel->adjustment + 1) * panel->rate <= 9999 &&
+        gGameState->darkLoanBalance + (panel->adjustment + 1) * panel->rate <= 9999 &&
         *balance + panel->adjustment < *limit) {
         Sound_PlaySong(0x37D);
         panel->adjustment++;
@@ -443,7 +443,7 @@ void DarkLoan_UpdateAdjustment(struct DarkLoanScreen *panel)
         Anim_LoadKeyframe(&panel->widgets[DARK_LOAN_PERCENT], &panel->resource, 18, 1);
     }
     if ((gPadState[0].held & DPAD_LEFT) &&
-        gGameState->menuRewardBalance + (panel->adjustment + 1) * panel->rate > 9999)
+        gGameState->darkLoanBalance + (panel->adjustment + 1) * panel->rate > 9999)
         panel->warningTimer = 60;
     if (panel->warningTimer) {
         if (--panel->warningTimer == 0) {
@@ -485,7 +485,7 @@ void DarkLoan_WaitBeforeConfirmation(struct DarkLoanScreen *panel)
 void DarkLoan_WaitAfterConfirm(struct DarkLoanScreen *panel)
 {
     if (++panel->timer > 149) {
-        if (gGameState->loanCount == 0) {
+        if (gGameState->loanPenalties == 0) {
             ScreenTransition_SendCommand(3, 5, 4, 4, 4, 0xe000, 0);
             DarkLoan_SetState(panel, DarkLoan_CloseAfterDelay);
         } else {

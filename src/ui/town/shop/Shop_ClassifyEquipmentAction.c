@@ -11,7 +11,7 @@ s32 Shop_ClassifyEquipmentAction(struct ShopControlView *panel)
             entry = (s8)raw;
         }
         if (entry == 255 || entry < 0 ||
-            gGameState->unk7B0 < Equipment_GetDefinition(entry)->baseValue ||
+            gGameState->solarBankBalance < Equipment_GetDefinition(entry)->baseValue ||
             panel->destination < 0)
             result = 0;
     } else {

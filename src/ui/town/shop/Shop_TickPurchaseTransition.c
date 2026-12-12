@@ -36,13 +36,13 @@ s32 Shop_TickPurchaseTransition(struct ShopTail *p)
                 Shop_PrepareEquipmentDescriptor(p, &descriptor);
                 Inventory_SetEquipmentEntry(destination, &descriptor);
                 Inventory_GetEquipmentEntry(destination)->condition = 500;
-                gGameState->unk7B0 -= definition->baseValue;
+                gGameState->solarBankBalance -= definition->baseValue;
                 break;
             }
             case 1: {
                 u32 destination = p->grid.selection;
                 s32 index = p->grid.savedSelection - 16;
-                gGameState->unk7B0 -=
+                gGameState->solarBankBalance -=
                     SceneItemValue_GetItemBaseValue(catalog->catalog[index + catalog->page * 8]);
                 Inventory_SetItemId(destination, catalog->catalog[index + catalog->page * 8]);
                 break;
@@ -53,7 +53,7 @@ s32 Shop_TickPurchaseTransition(struct ShopTail *p)
                 GameState_GetAccessoryDefinition(catalog->catalog[index + catalog->page * 8]);
                 Inventory_SetAccessoryEntry(destination,
                                             catalog->catalog[index + catalog->page * 8]);
-                gGameState->unk7B0 -= SceneItemValue_GetAccessoryBaseValue(
+                gGameState->solarBankBalance -= SceneItemValue_GetAccessoryBaseValue(
                     catalog->catalog[index + catalog->page * 8]);
                 break;
             }

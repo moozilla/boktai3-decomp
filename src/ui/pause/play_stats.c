@@ -424,7 +424,7 @@ s32 PlayStats_Initialize(struct PlayStatsScreen *screen)
     screen->timeText[5] = ':';
     screen->timeText[2] = ':';
     screen->timeText[8] = 0;
-    value = gGameState->unk520;
+    value = gGameState->solarEnergyTotal;
     if (value > 99999999)
         value = 99999999;
     for (i = 9; i >= 0; i--) {

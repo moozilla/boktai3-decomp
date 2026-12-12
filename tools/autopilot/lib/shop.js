@@ -15,7 +15,7 @@ exports.shopState = () => {
 const healing = (items) => items.filter((id) => id === 0 || id === 1).length;
 exports.buyHealing = function* ({ max = 180 } = {}) {
   const session = exports.session;
-  const before = healing(exports.bags().items), funds = $.gGameState.unk7B0;
+  const before = healing(exports.bags().items), funds = $.gGameState.solarBankBalance;
   if (!funds || before >= 2 || !exports.shopState()) return { done: false, before };
   const root = session.snapshot(), seen = new Set(), queue = [[]];
   let found, attempts = 0;
@@ -33,7 +33,7 @@ exports.buyHealing = function* ({ max = 180 } = {}) {
       const now = exports.shopState();
       if (!now) continue;
       if (now.callback === 'Shop_TickPurchaseTransition') yield g.press(0, 80);
-      if (healing(exports.bags().items) > before && $.gGameState.unk7B0 < funds) {
+      if (healing(exports.bags().items) > before && $.gGameState.solarBankBalance < funds) {
         found = [...path, key];
         break search;
       }
@@ -46,7 +46,7 @@ exports.buyHealing = function* ({ max = 180 } = {}) {
   }
   if (!found) session.restore(root);
   return { done: Boolean(found), keys: found, before, after: healing(exports.bags().items),
-    spent: funds - $.gGameState.unk7B0, attempts: Math.min(attempts, max) };
+    spent: funds - $.gGameState.solarBankBalance, attempts: Math.min(attempts, max) };
 };
 
 exports.leaveShop = function* () {

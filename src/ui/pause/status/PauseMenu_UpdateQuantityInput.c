@@ -24,7 +24,7 @@ void PauseMenu_UpdateQuantityInput(struct SceneHudState *p)
     s32 bank, frame, i;
 
     if ((gPadState[0].held & DPAD_LEFT) &&
-        gGameState->menuRewardBalance + (p->valueRate + 1) * p->selectedQuantity <= BALANCE_MAX &&
+        gGameState->darkLoanBalance + (p->valueRate + 1) * p->selectedQuantity <= BALANCE_MAX &&
         p->actionOwner->energy + p->valueRate < p->actionOwner->maxEnergy) {
         p->valueRate++;
         Sound_PlaySong(0x37D);
@@ -59,7 +59,7 @@ void PauseMenu_UpdateQuantityInput(struct SceneHudState *p)
         frame = QUANTITY_ARROW_IDLE;
     }
     if ((gPadState[0].held & DPAD_LEFT) &&
-        gGameState->menuRewardBalance + (p->valueRate + 1) * p->selectedQuantity > BALANCE_MAX)
+        gGameState->darkLoanBalance + (p->valueRate + 1) * p->selectedQuantity > BALANCE_MAX)
         p->balanceLimitTimer = BALANCE_WARNING_FRAMES;
     if (p->balanceLimitTimer) {
         if (--p->balanceLimitTimer == 0) {

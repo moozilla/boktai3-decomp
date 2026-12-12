@@ -5,5 +5,5 @@
 
 s16 SolarBank_GetBalance(void)
 {
-    return gGameState->unk7B0;
+    return gGameState->solarBankBalance;
 }

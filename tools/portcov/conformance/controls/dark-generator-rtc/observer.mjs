@@ -7,7 +7,7 @@ import { compare, loadMovie, playPort, playRom, verifySamples } from '../../movi
 const PLAYER = 0x02000580; // gPlayers[0]
 const PANEL = 0x02000260; // gSegmentDisplay
 const FIELDS = [
-  [0x50c, 4], // GameState.menuRewardBalance, the outstanding debt.
+  [0x50c, 4], // GameState.darkLoanBalance, the outstanding debt.
   [0x30, 2, PLAYER], // Player.position.x
   [0x522, 2, PLAYER], // Player.displaySegmentCount
   [0x590, 2, PANEL], // ControlPanel.multiplier

@@ -33,7 +33,7 @@ void EncodedRecord_EncodeFields(u8 *record)
     if (value > 511)
         value = 511;
     EncodedRecord_WriteBits(record, value, &bit, 9, 6);
-    value = gGameState->unk7B4;
+    value = gGameState->bikeBattles;
     if (value > 127)
         value = 127;
     EncodedRecord_WriteBits(record, value, &bit, 7, 6);
@@ -42,11 +42,11 @@ void EncodedRecord_EncodeFields(u8 *record)
         value = 1;
     EncodedRecord_WriteBits(record, value, &bit, 1, 6);
     EncodedRecord_WriteBits(record, gGameState->unk75E, &bit, 6, 6);
-    value = gGameState->unk520 >> 12;
+    value = gGameState->solarEnergyTotal >> 12;
     if (value > 1023)
         value = 1023;
     EncodedRecord_WriteBits(record, value, &bit, 10, 6);
-    value = gGameState->unk51C >> 8;
+    value = gGameState->darkLoanTotal >> 8;
     if (value > 255)
         value = 255;
     EncodedRecord_WriteBits(record, value, &bit, 8, 6);
@@ -54,7 +54,7 @@ void EncodedRecord_EncodeFields(u8 *record)
     if (value > 63)
         value = 63;
     EncodedRecord_WriteBits(record, value, &bit, 6, 6);
-    EncodedRecord_WriteBits(record, gGameState->unk536, &bit, 12, 6);
+    EncodedRecord_WriteBits(record, gGameState->earnedTitleMask, &bit, 12, 6);
     name = gGameState->playerName;
     for (i = 0; i < 5 && *name; i++) {
         name++;

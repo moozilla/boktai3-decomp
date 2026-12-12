@@ -55,7 +55,7 @@ void Shop_PopulateAccessoryGrid(struct ShopPanel *panel)
             if (kind >= 0) {
                 entry->flags &= ~1;
                 Anim_LoadKeyframe(animSprite, &panel->display.gridResource, (u16)(kind + 289), 1);
-                if (gGameState->unk7B0 < gAccessoryDefinitions[kind].baseValue)
+                if (gGameState->solarBankBalance < gAccessoryDefinitions[kind].baseValue)
                     SceneHud_SetKeyframePaletteBank(animSprite, 0x374);
                 else
                     SceneHud_SetKeyframePaletteBank(animSprite, 0x373);

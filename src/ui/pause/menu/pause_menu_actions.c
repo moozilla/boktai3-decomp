@@ -21,11 +21,11 @@ void PauseMenu_ApplyCharacterSelection(struct SceneHudState *state)
 {
     u8 status = state->actionTransferBonus;
     if (status == 0) {
-        PauseMenu_SetFlag(&gGameState->unk610, 1);
-        PauseMenu_SetFlag(&gGameState->unk612, status);
+        PauseMenu_SetFlag(&gGameState->rainnotActive, 1);
+        PauseMenu_SetFlag(&gGameState->reverseRainnotActive, status);
     } else {
-        PauseMenu_SetFlag(&gGameState->unk610, 0);
-        PauseMenu_SetFlag(&gGameState->unk612, 1);
+        PauseMenu_SetFlag(&gGameState->rainnotActive, 0);
+        PauseMenu_SetFlag(&gGameState->reverseRainnotActive, 1);
     }
 }
 
