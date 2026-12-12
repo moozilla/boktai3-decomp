@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import director, missions, project, rooms, wanted, workspace
+from . import courses, director, missions, project, rooms, wanted, workspace
 
 
 def _id(text):
@@ -30,6 +30,10 @@ def main():
     scene.add_argument("id", type=int)
     scene.add_argument("--to", type=Path, help="write the editable JSON under build/")
     scene.add_argument("--info", action="store_true", help="include callers, choices and packet addresses")
+    course = commands.add_parser("course", help="edit Coffin Bike terrain columns and placements")
+    course.add_argument("id", type=int, choices=courses.ids())
+    course.add_argument("--to", type=Path, help="write editable course JSON under build/")
+    course.add_argument("--info", action="store_true", help="include launch procedures and terrain cells")
     tables = commands.add_parser("missions", help="edit rank thresholds, mission rewards and statue layouts")
     tables.add_argument("--to", type=Path, help="write editable JSON under build/")
     tables.add_argument("--info", action="store_true", help="include table ranges and script readers")
@@ -40,6 +44,7 @@ def main():
     build.add_argument("files", type=Path, nargs="*", help="individual .gcl files (default uses the extracted tree)")
     build.add_argument("--from", dest="root", type=Path)
     build.add_argument("--scene", action="append", type=Path, default=[], help="edited cutscene JSON (repeatable)")
+    build.add_argument("--course", action="append", type=Path, default=[], help="edited course JSON (repeatable)")
     build.add_argument("--missions", type=Path, help="edited mission JSON")
     build.add_argument("--wanted", type=Path, help="edited Wanted JSON")
     build.add_argument("--rom", type=Path, help="apply on a U33J image containing unrelated edits")
@@ -65,9 +70,11 @@ def main():
             print(f"Wrote {count:,} declarations to {args.to.name}/src")
         elif args.action == "room":
             print(json.dumps(rooms.scene(args.id), ensure_ascii=False, indent=2))
-        elif args.action in ("scene", "missions", "wanted"):
+        elif args.action in ("scene", "course", "missions", "wanted"):
             if args.action == "scene":
                 entry = director.describe(args.id)
+            elif args.action == "course":
+                entry = courses.describe(args.id)
             else:
                 entry = missions.describe() if args.action == "missions" else wanted.describe()
             if args.to:
@@ -81,7 +88,7 @@ def main():
             if dest.suffix != ".gba" or (args.rom and args.rom.resolve() == dest):
                 raise ValueError("choose a separate .gba output file under build/")
             edits = {}
-            if args.files or args.root or not (args.scene or args.missions or args.wanted):
+            if args.files or args.root or not (args.scene or args.course or args.missions or args.wanted):
                 edits = workspace.edits(args.root or workspace.DEFAULT, args.files)
             if args.wanted:
                 if args.wanted.resolve() == dest.with_suffix(".json"):
@@ -114,9 +121,29 @@ def main():
                 image, extra = missions.rebuild(json.loads(args.missions.read_text()), image)
                 report["missions"] = extra
                 report["ranges"].extend(extra["ranges"])
+            if args.course:
+                records = {}
+                for path in args.course:
+                    source = json.loads(path.read_text())
+                    if path.resolve() == dest.with_suffix(".json") or source["id"] in records:
+                        raise ValueError("duplicate course or input collides with report")
+                    records[source["id"]] = source
+                free = (report["freeStart"] + report["freeUsed"] + 3) & ~3
+                layout = "redirect" if args.layout == "redirect" else "auto"
+                image, extra = courses.rebuild(records, image, layout=layout, free_start=free)
+                report["courses"] = extra
+                report["ranges"].extend(extra["ranges"])
+                report["ranges"].sort(key=lambda r: r["start"] < project.FREE)
+                if extra["freeUsed"]:
+                    report["freeUsed"] = free + extra["freeUsed"] - report["freeStart"]
+                for key, notes in extra["warnings"].items():
+                    for warning in notes:
+                        print(f"Course {key}  {warning}")
             workspace.save(dest, image)
             workspace.save(dest.with_suffix(".json"), workspace.json_bytes(report))
             tables = " and mission tables" if args.missions else ""
+            if args.course:
+                tables += " and 1 course" if len(args.course) == 1 else f" and {len(args.course)} courses"
             print(f"{dest.name} ({report['layout']}) with {len(edits)} GCL and {len(scenes)} scene edits{tables}, "
                   f"{report['freeUsed']:,} bytes allocated in the tail")
             for span in report["ranges"]:
