@@ -5,12 +5,12 @@ import { createPlacement } from './placement.mjs';
 const $ = id => document.getElementById(id);
 const showName = row => row.name?.startsWith('proc_') ? 'Procedure ' + row.id : row.name;
 const memoryAddress = n => '0x' + n.toString(16).padStart(8, '0').toUpperCase();
-const actions = new Set(['script', 'scripts', 'apply_script', 'revert_script', 'export_ips', 'place_player', 'project', 'apply_scripts']);
+const actions = new Set(['script', 'scripts', 'apply_script', 'revert_script', 'export_ips', 'place_player', 'project', 'apply_scripts', 'direct']);
 
 export function storyContent(project) {
   if (!project) return undefined;
-  const { texts, sprites, backdrops, english } = project;
-  if (texts || sprites || backdrops || english) return { texts, sprites, backdrops, english };
+  const { texts, sprites, backdrops, songs, english } = project;
+  if (texts || sprites || backdrops || songs || english) return { texts, sprites, backdrops, songs, english };
 }
 
 export async function api(action, payload) {
@@ -256,6 +256,31 @@ export function createScriptPanel({ session, execute, toast, pane }) {
   }
   async function command(cmd, position) {
     if (cmd.action === 'project') return { ...session.publication, edits: await project(), save: session.checkpoint };
+    if (cmd.action === 'direct') {
+      const { sprites, backdrops } = session.publication || {};
+      if (!sprites || !backdrops) throw new Error('Open a project with a scene and cast first');
+      const { entry, changes, expect, preview, seek, when = 'call' } = cmd;
+      if (!['call', 'next'].includes(when)) throw new Error('Choose call or next');
+      if (seek != null && (changes || preview || when === 'next')) throw new Error('Seek separately from editing');
+      const status = await session.command({ action: 'scripts' });
+      const origin = status.recent.find(r => r.id === entry)?.frame;
+      const version = status.revision;
+      const scripts = await project();
+      const { edits, ...shot } = await api('direct', { project: { scripts, sprites, backdrops }, entry, changes, expect });
+      if ((await session.command({ action: 'scripts' })).revision !== version)
+        throw new Error('The project changed. Read the scene again.');
+      shot.called = origin;
+      if (origin != null) shot.tick = status.frame - origin - 1;
+      if (seek != null) {
+        if (!Number.isInteger(seek) || seek < 0 || seek > shot.scene.cues.at(-1).at)
+          throw new Error('Choose a tick inside the scene');
+        return { ...shot, ...await session.command({ action: 'seek_call', from: entry, tick: seek }) };
+      }
+      if (!edits.length) return shot;
+      const result = await applyAll({ edits, when, from: entry, preview });
+      if (!preview && opened() && current) await open(current.id, undefined, { pause: false });
+      return { ...result, ...shot };
+    }
     if (cmd.action === 'apply_scripts') {
       const result = await applyAll(cmd);
       if (!cmd.preview && opened() && current) await open(current.id, undefined, { pause: false });

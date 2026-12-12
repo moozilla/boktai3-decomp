@@ -95,7 +95,7 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
       const story = trial.setup.story;
       $('ride-edit').hidden = !!story && !course && !gear;
       $('ride-export').hidden = !!story && !course && !gear && !trial.project.texts &&
-        !trial.project.english && !trial.project.sprites;
+        !trial.project.english && !trial.project.sprites && !trial.project.backdrops && !trial.project.songs;
       $('trial-room').textContent = course ? 'Coffin Bike · ' + trial.setup.course : 'Equipment trial · ' + save;
       $('ride-edit').textContent = course ? 'Course editor ↗' : 'Equipment in Atlas ↗';
       $('ride-edit').href = course ? '/bike?id=' + trial.setup.course : trial.project.back || '/atlas';
@@ -106,11 +106,12 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
         'This trial uses a temporary inventory. ' + (state.recording ? 'Play the example or press a key to take control. ' : '') +
         'Gear-only IPS leaves the story and trial scripts out.';
       if (story) {
-        const { texts, sprites, backdrops, english } = trial.project;
+        const { texts, sprites, backdrops, songs, english } = trial.project;
         $('trial-room').textContent = (trial.project.title || 'Story') + ' · ' + save;
         $('ride-export').textContent = 'Assets only';
         const pieces = [english && 'English · ' + english, texts && texts.length + ' text entries',
           sprites && sprites.length + ' sprites', backdrops && backdrops.length + ' backdrops',
+          songs && songs.length + (songs.length === 1 ? ' song' : ' songs'),
           trial.courses?.length && trial.courses.length + (trial.courses.length === 1 ? ' course' : ' courses'),
           trial.scripts.length && trial.scripts.length + ' scripts'];
         $('parked-info').textContent = pieces.filter(Boolean).join(' · ') +

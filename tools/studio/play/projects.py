@@ -62,7 +62,7 @@ def playback(value):
 
 
 def launch(data):
-    from gclsubset import courses
+    from gclsubset import courses, stage
     from .scripts import compile_many
     name = data["save"]
     value = data["project"]
@@ -88,6 +88,7 @@ def launch(data):
         edits = courses.trial(first) if launch == "course" else []
     if not isinstance(edits, list):
         raise ValueError("Expected a list of procedure edits")
+    edits = stage.expand(value, edits)
     scripts = compile_many(edits, layout["free"], additions=True, text_count=layout["textCount"],
                            limit=layout["limit"]) if edits else []
     outfit = value.get("outfit")

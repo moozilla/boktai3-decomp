@@ -379,7 +379,7 @@ async function execute(cmd) {
     if ((session.parked || marks.length || scripts.dirty || lines.dirty || mods.dirty) && !cmd.discard) throw new Error('This tab has saved frames. Confirm discard before switching checkpoints.');
     result = await load(cmd.save);
   } else {
-    const change = ['rewrite', 'demonstrate', 'watch', 'follow', 'apply_script', 'apply_scripts', 'revert_script', 'place_player', 'install_mod', 'remove_mod'].includes(cmd.action);
+    const change = cmd.action === 'direct' ? !!cmd.changes || cmd.seek != null : ['rewrite', 'demonstrate', 'watch', 'follow', 'apply_script', 'apply_scripts', 'revert_script', 'place_player', 'install_mod', 'remove_mod'].includes(cmd.action);
     const before = change ? screen.toDataURL() : null;
     result = cmd.action === 'rewrite' ? await lines.rewrite(cmd) : scripts.handles(cmd) ? await scripts.command(cmd) : await session.command(cmd);
     const saved = result.bookmark || result.undo;
@@ -612,7 +612,7 @@ const agentLabels = {
   watch: 'Traced a C call', follow: 'Followed a field change',
   mod: 'Inspected JavaScript', install_mod: 'Installed a live mod', remove_mod: 'Stopped a live mod',
   try_project: 'Opened a project', demonstrate: 'Played an example', stage: 'Tried a room', end_trial: 'Resumed the parked game',
-  capture: 'Captured the screen', lines: 'Read game text', rewrite: 'Changed game text',
+  direct: 'Directed a scene', capture: 'Captured the screen', lines: 'Read game text', rewrite: 'Changed game text',
   project: 'Read script changes', apply_scripts: 'Applied script changes',
   rooms: 'Searched the rooms', room: 'Read a room', edit_room: 'Changed a placement',
   place_player: 'Moved the entrance', compare: 'Checked in mGBA', scripts: 'Checked recent scripts', script: 'Read script source', apply_script: 'Applied a script',

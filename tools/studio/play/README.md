@@ -712,3 +712,75 @@ earlier rewind sample. Studio keeps the last few seconds of startup for
 recorded projects so you can change a scene already on screen at launch.
 If a callback began earlier or the change should affect every visit,
 restart the project. Verify the export from power-on before sharing it.
+
+## Change an actor's path in a cutscene
+
+Give a version 1 project a `scenes` list to schedule screen-space movement.
+For example, with a captured backdrop at ID 31955 and `"sprites": ["cursor"]`,
+replace the Continue scene for save 0004 with this entry. Reserve procedure
+16210 for the track. Include neither procedure in the project's other scripts.
+
+```json
+{
+  "entry": 2799, "track": 16210, "background": 31955,
+  "cast": [{"name": "pointer", "sprite": "cursor", "at": [16, 128], "pose": "idle"}],
+  "cues": [
+    {"at": 0, "actor": "pointer", "to": [65, 103], "over": 45},
+    {"at": 45, "actor": "pointer", "pose": "question", "sound": 221},
+    {"at": 100, "load": 2201}
+  ]
+}
+```
+
+The entry draws the background and creates the sprites. The other
+procedure uses the engine's one-shot scheduler to queue only the next
+time. Calls with the same time run in list order. Positions are pixels
+from the top left to the sprite's origin. Times are ticks from entry
+(about 60 per second), independent of the input poll numbers used by
+the recorded route. A movement must include a destination and duration.
+For each actor you can change `pose`, `visible` and `flip`. Use `sound`
+for a sound effect, `music` for a tracked song and `call` for an ordinary
+script call. A room change with `load` must come last.
+
+1. Use `studio_try_project` and take a look with
+   `studio_direct({"entry":2799})`. Read the cast, available poses,
+   cues, current tick and revision.
+2. Seek with `studio_direct({"entry":2799,"seek":50})`. The worker
+   rewinds before entry and reuses your controls and sunlight. If
+   you seek forward past the recording, it waits with no buttons down.
+3. Send `entry`, the read revision as `expect`, `preview:true` and
+   `changes:[{"at":0,"actor":"pointer","to":[150,120],"over":45}]`.
+   Inspect the replay length and new cues. Repeat without preview with
+   the **original** revision to install. Other actors keep their actions.
+   To delete this actor's actions at a tick send `remove:true`.
+4. Check with `studio_view` and `studio_compare`. Restore the undo ID
+   to keep editing the old path. Use `studio_export_ips` for a local
+   patch, or Save project for editable source.
+
+The saved file contains ordinary GCL. Studio reads the two procedures
+back to get the cues. If they contain custom commands that the scene
+editor would lose, Studio leaves them alone. Edit them in Scripts.
+The editor owns only its own subset of the game's scripting language.
+
+### Score a scene
+
+A project can include `songs`. Put this example in the array and add
+`{"at":0,"music":114}` to the scene. Slot 114 must be empty. The linker
+keeps the samples local and installs a new native track, header and
+instrument table in the same cartridge as the scripts.
+
+```json
+{
+  "id": 114, "name": "On the run", "bpm": 120,
+  "tracks": [
+    {"instrument": "bell", "notes": "D5:12 F#5:6 A5:6 | D5+F#5:18 r:6"}
+  ]
+}
+```
+
+A quarter note lasts 24 score ticks. Use `+` for notes struck together
+and `r` for a rest. The tempo must be even. See
+[score.py](../../gclsubset/score.py) for the instrument list and the
+alternate form with explicit pitch, start and length. A changed score
+requires reopening the project. A timing change in the GCL can be
+replayed in place.

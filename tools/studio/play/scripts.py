@@ -195,6 +195,9 @@ def route(h, local_page):
             elif action in ("course", "project"):
                 from .projects import launch
                 result = launch(data)
+            elif action == "direct":
+                from gclsubset.stage import direct
+                result = direct(data)
             elif action == "stage":
                 result = stage(data)
             elif action == "compile_many":

@@ -35,6 +35,9 @@ CHANGE = schema({"ref": REF, "path": TEXT, "value": NUMBER, "expect": NUMBER}, [
 CALL = schema({"name": TEXT, "nth": NUMBER}, ["name"])
 PATH = {"type": "array", "items": CALL, "maxItems": 11}
 STEPS = {"type": "array", "items": STEP, "minItems": 1, "maxItems": 128}
+POINT = {"type": "array", "minItems": 2, "maxItems": 2, "items": NUMBER}
+CUE = schema({"actor": TEXT, "at": NUMBER, "to": POINT, "over": NUMBER, "pose": TEXT,
+              "visible": BOOL, "flip": BOOL, "remove": BOOL}, ["actor", "at"])
 TOOLS = {
     "studio_course": ("Read one Coffin Bike layout and its trial scripts. IDs 2193..2213 odd and 2218. "
                       "Columns select 32-pixel terrain pages, events use 8-pixel cells.",
@@ -47,7 +50,8 @@ TOOLS = {
                                  "outfit": {"type": "array", "minItems": 4, "maxItems": 4,
                                             "items": {"type": ["integer", "null"]}}}), "equipment"),
     "studio_try_project": ("Park the current game and open a version=1 project. Choose save, scripts=[{id,source}] "
-                           "(new slots allowed), optional sprites=['cursor'] or custom art, backdrops, texts=[{id,text}] "
+                           "(new slots allowed), optional sprites=['cursor'] or custom art, backdrops, "
+                           "songs, scenes=[{entry,track,background,cast,cues}], texts=[{id,text}] "
                            "(append consecutive IDs starting at 9977), english='release' or 'revised' if imported, "
                            "gear or courses. Include startAt='save' for a story which visits a course later. "
                            "Optional steps and stepsFrom='power-on' reproduce a take.",
@@ -110,6 +114,15 @@ TOOLS = {
                             "transparent": BOOL, "origin": {"type": "array", "items": NUMBER,
                                                             "minItems": 2, "maxItems": 2}},
                            ["x", "y", "width", "height"])}, ["id", "name"]), "capture"),
+    "studio_direct": ("Read the cast, poses and timeline at a scene entry. Pass changes to direct the actors. "
+                      "Use scene-relative ticks, pixel destinations [x,y] and durations in ticks. Omitted actions "
+                      "stay as written. remove=true clears this actor's actions at that tick. "
+                      "Set seek alone to jump to a tick. This replays inputs, then waits without buttons. "
+                      "Send the read revision as expect. Preview first. Replays to the current frame and saves "
+                      "an undo unless when=next. Only works for tracks compiled from project.scenes.",
+                      schema({"entry": NUMBER, "seek": NUMBER, "changes": {"type": "array", "minItems": 1,
+                              "maxItems": 128, "items": CUE}, "expect": TEXT, "preview": BOOL,
+                              "when": choice("call", "next")}, ["entry"]), "direct"),
     "studio_lines": ("Inspect strings recently looked up by the game, including frame, caller where available, "
                      "current wording and Japanese. These are reads, some may be off screen. Optional search "
                      "finds text in the active bank. Use ids for specific records.",
