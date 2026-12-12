@@ -74,7 +74,7 @@ function outcome(result) {
     const { original, edited } = result.battle;
     const note = document.createElement('p');
     note.textContent = (original ? 'Same outfit and inputs, played twice in mGBA. ' : 'Played in mGBA. ') +
-      'Power is measured before defenses. The browser check covers life and energy at each input.';
+      'The game can replace initial power when an attack moves. Only a hit changes the boss’s health.';
     const row = document.createElement('div');
     for (const [label, stats] of [['Original tables', original], ['Trial', edited]]) {
       if (!stats) continue;
@@ -84,12 +84,22 @@ function outcome(result) {
       name.textContent = label;
       const power = document.createElement('b');
       const values = stats.rolls.map(r => r.power);
-      power.textContent = values.length ? 'Power ' + values.join(' → ') + (stats.count > values.length ? ' …' : '') :
+      power.textContent = values.length ? 'Initial power ' + values.join(' → ') + (stats.count > values.length ? ' …' : '') :
         'No attack measured';
       power.title = stats.rolls.map(r => 'Frame ' + r.frame + ' · ' + r.power).join('\n');
       const life = document.createElement('small');
       life.textContent = 'Final life ' + stats.life + ' · Energy ' + stats.energy;
-      card.append(name, power, life);
+      const motion = document.createElement('small');
+      motion.textContent = stats.contactUpdates ?
+        'Moving attack ' + stats.motion.map(v => v.power).join(' → ') + ' · ' + stats.contactUpdates + ' updates' :
+        'No moving attack recorded';
+      motion.title = stats.motion.map(r => 'From frame ' + r.frame + ' · ' + r.power + ' × ' + r.count).join('\n');
+      const actual = document.createElement('b');
+      actual.textContent = stats.hitCount ? stats.hits.map(h => 'Vanargand ' + h.before + ' → ' +
+        Math.max(h.stored, 0) + ' HP').join(' · ') + (stats.hitCount > stats.hits.length ? ' …' : '') :
+        'No hit recorded on Vanargand';
+      actual.title = stats.hits.map(h => 'Frame ' + h.frame + ' · ' + h.target + ' · ' + h.damage + ' damage').join('\n');
+      card.append(name, power, motion, actual, life);
       row.append(card);
     }
     box.append(note, row);

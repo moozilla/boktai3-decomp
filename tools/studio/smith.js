@@ -189,7 +189,7 @@ const Smith = (() => {
           ${undo.length ? '<button id="wearUndo">Undo</button>' : ''}
         </div>
         <div class="wear-foot">Fight Vanargand with a temporary copy of save 0070.
-          Compare in mGBA to see attack power. ${codeLink('0813EDDC','How gear combines ↗')}</div>
+          Compare the initial power with the hit in mGBA. ${codeLink('0813EDDC','How gear combines ↗')}</div>
       </div>`;
   }
   function editEffects(id, preset) {

@@ -543,11 +543,19 @@ to `studio_equipment`. Slots are head, body, arms and feet, with null for
 empty. The result includes the set effects and a project ready for
 `studio_try_project`. Run `studio_demonstrate` and `studio_compare`. The trial
 uses a temporary copy of 0070.sav. The four slots are a test setup. Export
-writes only the data changes. Effect 86 adds at most 20 power and drains
+writes only the data changes. Effect 86 adds at most 20 initial power and drains
 one life every 15 eligible updates. No stock item uses it.
 
-The power values come from the cartridge at 0814A830, before defense. They
-can include calculations outside a successful hit. Life and energy are
+In the included take, initial power rises from 86 to 105. The player
+still deals 172 on the first hit to a part. The motion update replaces
+the initial result with 86 on all 27 collider updates in both runs.
+Vanargand goes from 8004 to 7832. The wearer ends with 353 life
+instead of 384. This is a costly change for that move.
+
+The cartridge probes read initial power at 0814A830, the power passed to
+Collider_SetAttackProperties at 0814D6CC, and boss health stores for body
+and part at 081ACCAE and 081ACDB4. A power roll may miss. No other
+bosses are tracked by these health probes. Life and energy are
 compared with the browser separately on every input. The 48 full records
 compared at the end are the blade inventory. See
 `tests/tools/test_accessory_effects.py` for isolated flags and set tests,

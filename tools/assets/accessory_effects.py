@@ -78,7 +78,7 @@ FLAGS = {
     82: ("Circlet flag 23", 23),
     83: ("Circlet flag 24", 24),
     84: ("Flag 25", 25),
-    86: ("Trade life for attack power", 27),
+    86: ("Trade life for initial power", 27),
 }
 BONUS = {1: (0, 1, 0), 2: (0, 0, 1), 3: (1, 0, 1),
          4: (1, 0, 0), 5: (1, 0, 0), 6: (1, 0, 0), 49: (0, 0, -1), 71: (0, 0, 1)}
@@ -98,7 +98,7 @@ NOTES = {
     31: "Halve sword wear on contact, rounded down with a minimum cost of 1. Player life is unaffected.",
     61: "Double sword wear on contact. This does not double damage to the player.",
     71: "Both positions use the first amount. The second amount has no effect.",
-    86: ("Gain up to 20 attack power in proportion to remaining life, rounded down. "
+    86: ("Add up to 20 initial power in proportion to remaining life. A moving attack may replace it. "
          "Pay 1 life every 15 active damage updates. Hit reactions pause the drain."),
 }
 SET_NOTES = {

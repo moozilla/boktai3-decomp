@@ -206,10 +206,12 @@ def _replay(tape, save, edits, setup, courses, gear, inventory):
             rom.write_bytes(ips(ROM.read_bytes(), changes))
         script = out / "take.txt"
         battle = bool(setup and "outfit" in setup and inventory)
-        # The instruction at 0814A830 immediately follows the optional
-        # addition in Player_CalculateTotalAttackPower. Both branches
-        # reach it with the final power in r6, prior to hit resolution.
-        probes = "probe power 0814A830\n" if battle else ""
+        # Player_CalculateTotalAttackPower returns r6. The motion update
+        # may replace it before Collider_SetAttackProperties (r1). Read
+        # health just *after* each strh in Vanargand_ApplyPendingDamage.
+        # A hit is not implied by either of the earlier measurements.
+        probes = ("probe power 0814A830\nprobe collider 0814D6CC\n"
+                  "probe body 081ACCAE\nprobe part 081ACDB4\n") if battle else ""
         script.write_text(probes + commands(rows) + (
             "dump state 02000710:4\ndump inventory 0203C400:3C00\n" if inventory else ""))
         env = {k: v for k, v in os.environ.items() if not k.startswith("BOKTAI3_")}
@@ -228,15 +230,32 @@ def _replay(tape, save, edits, setup, courses, gear, inventory):
             result["slots"] = _slots(out)
         if battle:
             final = result["final"]["rom"]
-            values = []
+            values, motion, hits = [], [], []
             if (out / "probes.tsv").is_file():
                 with (out / "probes.tsv").open(encoding="ascii", newline="") as f:
                     for event in csv.DictReader(f, delimiter="\t"):
-                        if event["probe"] == "power":
+                        frame, probe = int(event["frame"]), event["probe"]
+                        if probe == "power":
                             value = int(event["r6"], 16)
-                            values.append(dict(frame=int(event["frame"]), power=value if value < 2**31 else value-2**32))
+                            values.append(dict(frame=frame, power=value if value < 2**31 else value-2**32))
+                        elif probe == "collider":
+                            power = int(event["r1"], 16)
+                            if not motion or motion[-1]["power"] != power:
+                                motion.append(dict(frame=frame, power=power, count=1))
+                            else:
+                                motion[-1]["count"] += 1
+                        elif probe in ("body", "part"):
+                            damage = int(event["r5" if probe == "body" else "r1"], 16)
+                            # The body subsequently clamps lethal hits to zero.
+                            # Preserve the signed store and the actual subtraction.
+                            raw = int(event["r0"], 16) & 0xffff
+                            hp = raw - 65536 if raw >= 32768 else raw
+                            hits.append(dict(frame=frame, target=probe, damage=damage,
+                                             before=(raw + damage) & 0xffff, stored=hp))
             result["battle"] = dict(life=final["playerLife"], energy=final["energy"],
-                                    rolls=values[:12], count=len(values))
+                                    rolls=values[:12], count=len(values), motion=motion[:12],
+                                    contactUpdates=sum(v["count"] for v in motion),
+                                    hits=hits[:24], hitCount=len(hits))
         image = BytesIO()
         with Image.open(out / "final.ppm") as frame:
             frame.save(image, format="PNG")

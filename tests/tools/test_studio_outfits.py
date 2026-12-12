@@ -83,6 +83,13 @@ class OutfitTests(unittest.TestCase):
         battle = data["equipment"]["battle"]
         self.assertEqual([r["power"] for r in battle["original"]["rolls"]], [86, 86, 86])
         self.assertEqual([r["power"] for r in battle["edited"]["rolls"]], [105, 101, 101])
+        for run in battle.values():
+            self.assertEqual(run["contactUpdates"], 27)
+            self.assertEqual([m["power"] for m in run["motion"]], [86])
+            self.assertEqual(run["hitCount"], 1)
+            hit, = run["hits"]
+            self.assertEqual((hit["target"], hit["before"], hit["damage"], hit["stored"]),
+                             ("part", 8004, 172, 7832))
         self.assertEqual((battle["original"]["life"], battle["edited"]["life"]), (384, 353))
 
 
