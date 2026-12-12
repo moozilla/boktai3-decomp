@@ -126,6 +126,45 @@ its live procedure block address after moving or recompiling it.
   callbacks, conditions and signs separated from digits by comments are skipped.
   Their positions still count toward `index`.
 
+### Change one room object
+
+`build/venv/bin/python -m tools.gclsubset room 3161` finds four floor traps
+in a helper called by the scene. To change the first one, inspect the exact
+source and edit its cell coordinates. The helper adds 128 on X and Z.
+
+~~~python
+from tools.gclsubset import project, rooms
+
+room = rooms.scene(3161)
+trap = next(s for s in room["sites"] if s["kind"] == "floor_trap")
+edit = rooms.edit(trap["id"], trap["address"], {"x": 1280, "z": 1024})
+edits = {trap["id"]: edit["source"]}
+image, report = project.rebuild(edits, layout="redirect")
+updated = rooms.scene(3161, edits, report)
+~~~
+
+Every site gives the caller ID, statement address, source line, helper name,
+target call ID, path from the scene, enclosing tests, argument types and values,
+and the names of replaceable integer literals. `center` is present for helpers
+known to use cell coordinates. A forwarded value may be known at the call
+site while the operand itself is dynamic. Such a value is read-only. Raw
+coordinates can still be invalid terrain or overlap a neighbor. Verify
+placements in play before keeping them.
+
+`rooms.scene` walks direct calls, retaining alternate routes and marking
+deferred inline code. It does not simulate the script VM. Stored procedure
+references contribute to possible owners without being treated as placement
+calls. Stages with different conditional map loads have no unique top-level
+`stage`. Inspect their individual sites instead. Before linking preview edits,
+addresses are relative to each original block. With a rebuild report pass the
+same edit dictionary for relocated addresses. Re-edit with the exact current
+source and the live procedure base, using `base + edit["offset"]`.
+
+`rooms.edit` refuses known shared scripts by default. Use
+`allow_shared=True` only to deliberately change all callers. Dynamic calls
+and unknown native callbacks can introduce additional users. Use the more
+specific entrance API below to move the player independently of a box.
+
 ### Change one entrance
 
 Use the address of a call in the entrance *caller*, such as the 914 packet in

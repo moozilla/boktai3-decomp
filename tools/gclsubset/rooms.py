@@ -1,0 +1,255 @@
+"""Find and edit direct GCL room construction sites with their original guards.
+
+This is a call graph, not a playthrough. Static branches are retained and
+script references (e.g. exits to other rooms) do not become call edges.
+"""
+from collections import defaultdict
+from functools import lru_cache
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+from . import project as p
+
+# Argument roles come from the same reviewed bindings as the compiler. Stop at
+# each public helper, before its anonymous internals and local defaults.
+GROUPS = {
+    "stage": (876, 884, 885),
+    "palette": (888,),
+    "area": (895, 896),
+    "entrance": (*range(909, 923), 924, 925, 927, 932),
+    "door": (934, 935, 936, 938, 946, 949, 950),
+    "transition": (937, 940, 941, 942, 943, 944, 945, 951),
+    "interaction": (1030, 1771),
+    "prop": (1059, 1060, 1092, 1093),
+    "gate": (1071, 1097, 1098, 1100, 1101, 1102, 1184, 1185),
+    "floor_trap": (1079, 1080, 1235),
+    "switch": (1083, 1084, 1087, 1165, 1166),
+    "path_object": (1108, 1109),
+    "item": (1118, 1119, 1128, 1131, 1132),
+    "character": (1155, 1156, 1677, 8796),
+    "light_fixture": (1172, 1173),
+    "collision": (1180,),
+    "statue": (1219,),
+    "crate": (1224, 1225, 1226),
+    "mission_reward": (1248,),
+    "block": (4941,),
+    "boss": (6557, 13052),
+    "enemy": (*range(1495, 1540), *range(1541, 1548), 1549, 1550, *range(1557, 1563),
+              1564, 1565, 1567, 1568, 1570, 1571, 1573, 1577, 1579, 1580, 1581, 1582, 1585,
+              1586, 1587, 1588, 1594, 1597, 1599, 1600, 1612, 1615, 1617, 1620, 1621,
+              1623, 1624, 1625, 1626, 1627),
+}
+KINDS = {target: kind for kind, ids in GROUPS.items() for target in ids}
+CENTER = {1059, 1060, 1079, 1080, 1092, 1172, 1173, 1224, 1225, 1226}
+
+
+def _index(units, bank):
+    data = json.dumps(dict(units=units, symbols=bank.symbols), ensure_ascii=False).encode()
+    try:
+        run = subprocess.run(["node", str(Path(__file__).with_suffix(".js"))], cwd=p.ROOT,
+                             input=data, capture_output=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ValueError("unable to index GCL room calls") from exc
+    p._check(not run.returncode, run.stderr.decode("utf-8", "replace").strip())
+    return {int(k): v for k, v in json.loads(run.stdout).items()}
+
+
+def _roots(bank):
+    return {pid for pid, r in bank.records.items()
+            if [q.get("target") for q in r["packets"][:2]] == [861, 864]}
+
+
+def _owners(rows, roots):
+    owners = defaultdict(set)
+    for scene in roots:
+        stack = [scene]
+        while stack:
+            pid = stack.pop()
+            if scene in owners[pid]:
+                continue
+            owners[pid].add(scene)
+            for target in rows[pid]["links"]:
+                if target and target not in roots and target in rows:
+                    stack.append(target)
+    return {k: sorted(v) for k, v in owners.items()}
+
+
+@lru_cache(maxsize=1)
+def _stock():
+    bank = p._bank()
+    rows = _index([dict(id=pid, source=r["source"]) for pid, r in bank.records.items()], bank)
+    for pid, row in rows.items():
+        r = bank.records[pid]
+        table = {q["offset"]: q for q in r["packets"]}
+        p._check(row["size"] == r["size"] and all(
+            table[c["offset"]].get("target", 0) == c["target"] and table[c["offset"]]["line"] == c["line"]
+            for c in row["calls"]), f"proc {pid} room source map disagrees with the ROM")
+    roots = _roots(bank)
+    return rows, roots, _owners(rows, roots)
+
+
+def _arguments(call, inherited):
+    """Substitute proven forwarded values. Never fold expressions or read runtime state."""
+    values = []
+    for arg in call["args"]:
+        if arg[0] == "arg" and not call["deferred"] and 1 <= arg[1] <= len(inherited):
+            values.append(inherited[arg[1]-1][:2])
+        else:
+            values.append(arg)
+    return values
+
+
+NATIVE = {
+    "trigger": ("trap", ("box", "actor", "event", "on_trigger")),
+    "background": ("Background_LoadMaps", ("map", "tileset")),
+    "terrain": ("Terrain_Load", ("hp", "grid", "boxes", "paths", "nav_mesh")),
+}
+
+
+def _roles(bank, target, native=None):
+    if not target:
+        return dict(enumerate(NATIVE[native][1], 1))
+    return bank.symbols["procs"].get(target, {}).get("args", {})
+
+
+def _site(bank, pid, start, call, values):
+    target = call["target"]
+    roles = _roles(bank, target, call.get("native"))
+    args, types, editable = {}, {}, []
+    for i, value in enumerate(values, 1):
+        if i not in roles:
+            continue
+        label = roles[i]
+        kind = value[0]
+        types[label] = kind
+        args[label] = value[1] if kind in ("key", "ref", "number", "text") else None
+        callback = label in ("scene", "script", "callback", "proc") or label.startswith(("on_", "before_"))
+        if target and not callback and len(call["args"][i-1]) == 4:
+            editable.append(label)
+    out = dict(id=pid, address=start + call["offset"], offset=call["offset"], line=call["line"],
+               target=target or None, helper=bank.records[target]["name"] if target else NATIVE[call["native"]][0],
+               kind=KINDS[target] if target else call["native"], args=args, types=types, editable=editable)
+    if target in CENTER:
+        dx, dz = (args.get("dx"), args.get("dz")) if target == 1092 else (0, 0)
+        if all(type(v) is int for v in (args.get("x"), args.get("z"), dx, dz)):
+            out["center"] = dict(x=args["x"] + 128 + dx, z=args["z"] + 128 + dz)
+    return out
+
+
+def scene(scene_id, edits=None, report=None):
+    """Ordered placement sites under a root, with paths, branch tests and callback context.
+
+    Provide the current edit dictionary and its rebuild report for relocated images.
+    The standard entry signature is 861 followed by 864. Any other ID can be
+    inspected as a root too. Owners lists only standard entries.
+    """
+    bank = p._bank()
+    p._id(scene_id, bank)
+    rows, roots, owners = _stock()
+    starts = {}
+    if edits:
+        units = []
+        for pid, source in edits.items():
+            p._id(pid, bank)
+            p._check(isinstance(source, str) and 0 < len(source) <= p.MAX_SOURCE, "invalid room source")
+            units.append(dict(id=pid, source=source))
+        p._check(sum(map(len, edits.values())) < 16 << 20, "room edits exceed 16 MiB")
+        rows = {**rows, **_index(units, bank)}
+        owners = _owners(rows, roots)
+    if report:
+        starts = {pid: addr for addr, pid in report.get("order", [])}
+        changes = {c["id"]: c for c in report["changes"]}
+        p._check(changes.keys() == (edits or {}).keys(), "supply sources for the entire edit report")
+        for pid, c in changes.items():
+            p._check(c["size"] == rows[pid]["size"], "source does not match rebuilt block size")
+            if c.get("sourceSha256"):
+                digest = hashlib.sha256(edits[pid].encode()).hexdigest()
+                p._check(c["sourceSha256"] == digest, "source does not match rebuilt procedure")
+            starts[pid] = c["address"]
+    sites = []
+    skipped = set()
+    visits = 0
+
+    def walk(pid, inherited, path, guards, deferred):
+        nonlocal visits
+        visits += 1
+        p._check(visits < 50000 and len(path) < 128, "room call graph too large")
+        path = [*path, pid]
+        for call in rows[pid]["calls"]:
+            target = call["target"]
+            args = _arguments(call, inherited)
+            when = guards + call["guards"]
+            later = deferred or call["deferred"]
+            if not target or target in KINDS:
+                site = _site(bank, pid, starts.get(pid, bank.records[pid]["address"]), call, args)
+                site.update(path=path, guards=when, owners=owners.get(pid, []).copy(), deferred=later)
+                sites.append(site)
+            elif target not in rows or target in roots or target in path:
+                skipped.add(target)
+            else:
+                walk(target, args, path, when, later)
+
+    walk(scene_id, [], [], [], False)
+    stages = [s["args"] for s in sites if s["kind"] == "stage"]
+    unique = stages[0] if stages and all(x == stages[0] for x in stages) else None
+    if not stages:
+        # A few arenas issue the native commands directly. Terrain -n is
+        # ignored by the engine, so use the actual map load (-d) instead.
+        def one(kind, key):
+            values = {s["args"].get(key) for s in sites if s["kind"] == kind}
+            return values.pop() if len(values) == 1 else None
+        world = one("background", "map")
+        hp = one("terrain", "hp")
+        if world is not None and hp is not None:
+            unique = dict(map=world, tileset=one("background", "tileset"), hp=hp)
+    return dict(id=scene_id, stage=unique, sites=sites, skipped=sorted(skipped))
+
+
+def edit(pid, address, values, source=None, *, base=None, allow_shared=False):
+    """Change direct integer roles on a placement call, preserving all other source."""
+    bank = p._bank()
+    p._id(pid, bank)
+    p._check(pid and pid not in KINDS, "choose the call in the room, outside shared placement helpers")
+    p._check(isinstance(values, dict) and values, "expected edited integer fields")
+    stock, _, owners = _stock()
+    p._check(allow_shared or len(owners.get(pid, ())) <= 1, "procedure shared by several rooms")
+    row = bank.records[pid]
+    start = row["address"] if base is None else base
+    p._check(type(start) is int and type(address) is int and p.ROM <= start <= address < p.LIMIT,
+             "expected a cartridge address in the given procedure")
+    if source is None:
+        source = row["source"]
+    p._check(isinstance(source, str) and 0 < len(source) <= p.MAX_SOURCE, "invalid room source")
+    calls = (stock[pid] if source == row["source"] else
+             _index([dict(id=pid, source=source)], bank)[pid])["calls"]
+    matches = [(i,c) for i,c in enumerate(calls)
+               if c["offset"] <= address - start < c["offset"] + c["size"]]
+    p._check(matches, "no placement at this address")
+    i, call = matches[-1]
+    p._check(call["target"] in KINDS, "address does not select a placement helper")
+    original = _site(bank, pid, start, call, call["args"])
+    roles = {name: slot-1 for slot, name in _roles(bank, call["target"]).items()}
+    replacements = []
+    for name, value in values.items():
+        slot = roles.get(name)
+        p._check(name in original["editable"],
+                 f"{name} is not a direct editable integer")
+        bits = 16 if name in ("x", "y", "z", "dx", "dz", "height", "destination_x", "destination_z") else 32
+        p._check(type(value) is int and -(1 << (bits-1)) <= value < 1 << (bits-1),
+                 f"{name} needs a signed {bits}-bit integer")
+        if call["target"] == 1248 and name == "record":
+            p._check(0 <= value < 15, "mission record outside 0..14")
+        _, _, a, b = call["args"][slot]
+        replacements.append((a,b,value))
+    data = source.encode("utf-16-le")
+    for a, b, value in sorted(replacements, reverse=True):
+        data = data[:2*a] + str(value).encode("utf-16-le") + data[2*b:]
+    source = data.decode("utf-16-le")
+    p._check(len(source) <= p.MAX_SOURCE, "revised room source too large")
+    updated = _index([dict(id=pid, source=source)], bank)[pid]["calls"][i]
+    site = _site(bank, pid, start, updated, updated["args"])
+    p._check(updated["target"] == call["target"] and values.items() <= site["args"].items(),
+             "revised placement does not match the request")
+    return dict(source=source, **site)
