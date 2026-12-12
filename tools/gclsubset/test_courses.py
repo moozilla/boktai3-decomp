@@ -86,6 +86,54 @@ class CourseTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, error):
                 c.rebuild({2218: source}, rom, layout="redirect")
 
+    def test_targets(self):
+        self.assertEqual(len(c.targets()), 11)
+        self.assertEqual(c.table_data.extent(2370)["end"]-c.table_data.extent(2370)["start"], 34)
+        self.assertIn(2370, p.describe(6353)["texts"])
+        self.assertEqual([c.summary(k)["slot"] for k in c.ids()], list(range(11)) + [5])
+        self.assertEqual(c.score(2800, 986), dict(time=55, bonus=20, total=75, rank="S", display="16.439"))
+        self.assertEqual(c.score(2800, 1048), dict(time=54, bonus=20, total=74, rank="A", display="17.473"))
+        source = c.preset("switchback")
+        self.assertEqual(len(source["events"]), 28)
+        original = c.describe(2193)["source"]
+        del original["target"]
+        self.assertEqual(c.rebuild({2193: original})[1]["ranges"], [])
+        for target in (-1, 32768, True, None):
+            with self.assertRaises(ValueError):
+                c.validate({**source, "target": target})
+        with self.assertRaisesRegex(ValueError, "agree"):
+            c.rebuild({2218: dict(c.describe(2218)["source"], target=2010),
+                       2203: c.describe(2203)["source"]})
+        image, report = c.rebuild({2193: source}, layout="redirect")
+        self.assertEqual([row["id"] for row in report["changes"]], [2192, 2193, 2370])
+        trial, _ = p.rebuild({row["id"]: row["source"] for row in c.trial(2193)}, image,
+                             layout="redirect", free_start=p.FREE+report["freeUsed"])
+        for span in report["ranges"]:
+            a, b = span["start"]-p.ROM, span["end"]-p.ROM
+            self.assertEqual(image[a:b], trial[a:b])
+
+    @vmcheck.needs_harness
+    def test_result_screen(self):
+        # 6353 invokes the normal results panel. Observe the actual grade
+        # recorder and all four calls to StageResults_ShowTimeDigits.
+        samples = [(2193, 2800, 986, 0), (2193, 2800, 1048, 0), (2197, 1480, 1111, 0),
+                   (2205, 400, 1000, 0), (2195, 40, 1800, 0), (2213, 3260, 1194, 3)]
+        for key, target, elapsed, recoveries in samples:
+            info = c.describe(key)
+            slot = info["slot"]
+            source = dict(info["source"], target=target)
+            image, report = c.rebuild({key: source}, layout="redirect")
+            text = (f"proc 1430 {{ gs.word[0x890] = {slot}; gs.int[0x88c] = {elapsed}; "
+                    f"gs.word[0x894] = {recoveries}; @6353(); }}")
+            image, _ = p.rebuild({1430: text}, image, layout="redirect",
+                                 free_start=p.FREE+report["freeUsed"])
+            rows = vmcheck.probes(image, rank=0x0811D600, digits=0x08112160)
+            actual = {int(r["r1"], 16): int(r["r2"], 16) for r in rows if r["probe"] == "digits"}
+            result = c.score(target, elapsed, recoveries)
+            self.assertEqual(actual, {8: elapsed, 14: result["time"], 17: result["bonus"], 20: result["total"]})
+            ranks = [(int(r["r0"], 16), int(r["r1"], 16)) for r in rows if r["probe"] == "rank"]
+            self.assertEqual(ranks, [(slot, "SABCD".index(result["rank"]))])
+
     @vmcheck.needs_harness
     def test_stock_vm(self):
         # Enter the real setup at boot, including both commands in 6292 on

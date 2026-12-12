@@ -7,7 +7,7 @@ These records remain owned by text_bank in data accounting.
 """
 import struct
 
-from . import project as p, table_data
+from . import project as p, rides, table_data
 
 # ID: setup, entry, link entry, story entry, day palette, night palette
 # 1274 selects the light phase. 6292, 6324 and 6325 set the palette directly.
@@ -90,12 +90,51 @@ def _encode(values, sentinels):
     return bytes(out) + b'\xc0' * sentinels + b'\0'
 
 
+def _slot(key):
+    # 6359 dispatches on gs+890. Slot 5 takes 6290 → 6292, which
+    # creates 2218 before attempting 2203. Both share the result slot.
+    return 5 if key == 2218 else (key - 2193) // 2
+
+
+def targets():
+    """Time baselines for the 11 slots read by MessagePanel_ConfigureFromScript."""
+    values = _decode(table_data.read(2370), 0)
+    p._check(len(values) == 11, "unexpected course score table")
+    return values
+
+
+def score(target, active_ticks, recoveries=0):
+    """StageResults_UpdateScoreSummary uses signed division truncated towards zero."""
+    p._check(type(target) is int and 0 <= target <= 32767, "expected target in 0..32767")
+    p._check(type(active_ticks) is int and active_ticks >= 0, "expected nonnegative active ticks")
+    p._check(type(recoveries) is int and recoveries >= 0, "expected nonnegative recovery count")
+    elapsed = min(60000, active_ticks)
+    delta = target - elapsed
+    seconds = abs(delta) // 60
+    time = max(0, min(80, 25 + (-seconds if delta < 0 else seconds)))
+    bonus = 20 // (min(999, recoveries) + 1)
+    total = time + bonus
+    index = sum(total < threshold for threshold in (75, 55, 45, 25))
+    # StageResults_ShowTimeDigits multiplies the remainder by 16.9. It
+    # does not format seconds as a simple floating-point quotient.
+    display = "999.999" if elapsed == 60000 else f"{elapsed // 60}.{elapsed % 60 * 169 // 10:03d}"
+    return dict(time=time, bonus=bonus, total=total, rank="SABCD"[index], display=display)
+
+
+def preset(name):
+    """Create a fresh editable course from the named Studio challenge."""
+    p._check(isinstance(name, str) and name in rides.PRESETS, "unknown course preset")
+    src = getattr(rides, name)()
+    validate(src)
+    return src
+
+
 def _source(key):
     columns = _decode(table_data.read(key), 5)
     values = _decode(table_data.read(key-1), 3)
     p._check(not len(values) % 3, f"incomplete placements for {key}")
     events = [dict(x=values[i], y=values[i+1], kind=values[i+2]) for i in range(0, len(values), 3)]
-    return dict(id=key, columns=columns, events=events)
+    return dict(id=key, columns=columns, events=events, target=targets()[_slot(key)])
 
 
 def summary(key):
@@ -109,7 +148,8 @@ def summary(key):
     stock = _source(key)
     return dict(id=key, bank=bank, setup=setup, entry=entry, link=link, story=story,
                 callers=sorted(callers), active=key != 2203, day=day, night=night,
-                width=len(stock["columns"]), count=len(stock["events"]))
+                width=len(stock["columns"]), count=len(stock["events"]),
+                slot=_slot(key), target=stock["target"])
 
 
 def describe(key):
@@ -121,13 +161,14 @@ def describe(key):
     # Terrain_GetCellClearance and Terrain_GetCellHighByte use only rows 12..19.
     info["terrain"] = [list(struct.unpack_from("<32H", p._bank().rom,
                        bank["terrain"]-p.ROM + 160*i + 96)) for i in range(bank["pages"])]
+    info["timing"] = table_data.extent(2370)
     return info
 
 
 def validate(source):
     """Check engine bounds and return non-fatal gameplay cautions for the editor."""
-    p._check(isinstance(source, dict) and set(source) == {"id", "columns", "events"},
-             "expected id, columns and events")
+    p._check(isinstance(source, dict) and set(source) - {"target"} == {"id", "columns", "events"},
+             "expected id, columns, events and an optional timing target")
     key = source["id"]
     bank = BANKS[_bank(key)]
     cols, events = source["columns"], source["events"]
@@ -142,6 +183,8 @@ def validate(source):
     p._check(cols[-TAIL] == FINISH and cols.count(FINISH) == 1,
              "keep exactly one finish stripe, six columns from the end")
     p._check(isinstance(events, list) and len(events) <= 64, "expected at most 64 placements")
+    target = source.get("target", targets()[_slot(key)])
+    p._check(type(target) is int and 0 <= target <= 32767, "expected target in 0..32767")
     drops = 0
     points = set()
     notes = []
@@ -158,6 +201,10 @@ def validate(source):
     # list in TilemapPanel_LoadScriptTileList (255 integers plus terminator).
     p._check(drops <= 16, "at most 16 orbs per course")
     p._check(len(events)-drops <= 48, "at most 48 obstacles per course")
+    if target <= 1800:
+        notes.append("The timing target leaves no positive time for rank S.")
+    if key in (2203, 2218) and target != targets()[5]:
+        notes.append("Both layouts share the score for route 06.")
     if len(events) != len(points):
         notes.append("Multiple objects occupy the same cell.")
     if any(x >= (len(cols)-TAIL)*4 for x, _ in points):
@@ -174,7 +221,9 @@ def trial(key):
     info = summary(key)
     if key == 2218:
         return []
-    edits = [dict(id=6322, source=f"proc 6322 {{ @{info['entry']}(); }}\n")]
+    entry = info["entry"]
+    slot = info["slot"]
+    edits = [dict(id=6322, source=f"proc 6322 {{ gs.word[0x890] = {slot}; @{entry}(); }}\n")]
     if key == 2203:
         # SceneTilemap_CreateFromScript keeps the first camera. Remove the
         # entire 2218 statement for this trial only, leaving the second intact.
@@ -190,13 +239,23 @@ def trial(key):
 def rebuild(edits, rom=None, *, layout="auto", free_start=p.FREE):
     """Compile {course ID: source} onto a copy of a U33J image, returning bytes and report."""
     p._check(isinstance(edits, dict) and all(type(k) is int for k in edits), "expected integer course IDs")
-    records, notes = {}, {}
+    records, notes, timing = {}, {}, {}
     for key, source in edits.items():
         notes[key] = validate(source)
         p._check(key == source["id"], "mismatched course ID")
         events = (e[f] for e in source["events"] for f in ("x", "y", "kind"))
         records[key-1] = _encode(events, 3)
         records[key] = _encode(source["columns"], 5)
+        if "target" in source:
+            slot = _slot(key)
+            p._check(slot not in timing or timing[slot] == source["target"],
+                     "2203 and 2218 must agree on the target for slot 5")
+            timing[slot] = source["target"]
+    if timing:
+        table = targets()
+        for index, target in timing.items():
+            table[index] = target
+        records[2370] = _encode(table, 0)
     image, report = table_data.patch(records, rom, layout=layout, free_start=free_start)
     report["warnings"] = notes
     return image, report
