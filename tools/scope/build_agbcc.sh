@@ -5,7 +5,7 @@
 # compiles with -O2 (about 1.8 times faster than agbcc's own -g build).
 # Without its environment variables (AGBCC_PRI, AGBCC_FORCE, AGBCC_SPILL, AGBCC_GCSE_T, AGBCC_NOTIE, CSE_KEEP, CSE_NOCANON, CSE_DEBUG, CSE_WHY_ALL, CSE_PATH, CSE_NOFOLLOW, AGBCC_NOPRE, AGBCC_PRE_TRACE, AGBCC_NOGIV, AGBCC_GIV, AGBCC_LOOP_TRACE, AGBCC_NOMOVE, AGBCC_MOVE, AGBCC_NOSTRICT, AGBCC_NOREG, AGBCC_NOEQUIV, AGBCC_COMBKEEP, AGBCC_RTRACE,
 # AGBCC_DUMPPRI, AGBCC_SERVER, AGBCC_DEAD, AGBCC_REGCLASS, AGBCC_REGCLASS_TRACE, AGBCC_ALIAS_TRACE,
-# AGBCC_INVERSE, AGBCC_TRYLOCAL) it emits the same code as agbcc: checked on
+# AGBCC_INVERSE, AGBCC_TRYLOCAL, AGBCC_TRYCOPY) it emits the same code as agbcc: checked on
 # every C file in src/ and the guarded drafts. The ROM build never uses it.
 set -e
 cd "$(dirname "$0")/../.."

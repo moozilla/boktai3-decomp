@@ -1786,7 +1786,21 @@
  
  static int *regno_src_regno;
  
-@@ -2653,6 +2675,8 @@
+@@ -2474,4 +2496,13 @@
+ {
+   int old_max_uid = get_max_uid ();
++  /* Diagnostic only. Try paying a reload's operand copy before
++     allocation, where local instruction slots and weighted references
++     still matter. Select one SI add by its two pseudos and immediate. */
++  char *probe = getenv ("AGBCC_TRYCOPY");
++  int d, x, k, n = 0;
++  int trial = (probe && sscanf (probe, "%d:%d:%d:%n", &d, &x, &k, &n) == 3
++               && n && !strcmp (probe + n, current_function_name)
++               && d >= FIRST_PSEUDO_REGISTER && x >= FIRST_PSEUDO_REGISTER
++               && d != x);
+   rtx insn;
+   struct match match;
+@@ -2653,6 +2684,8 @@
  		}
  #endif
  /* END CYGNUS LOCAL */
@@ -1795,11 +1809,40 @@
  	      if (fixup_match_1 (insn, set, src, src_subreg, dst, pass,
  				 op_no, match_no,
  				 regmove_dump_file))
-@@ -2682,7 +2706,7 @@
+@@ -2682,7 +2715,36 @@
  	  int op_no, match_no;
  	  int success = 0;
  
 -	  if (! find_matches (insn, &match))
++          if (trial)
++            {
++              rtx set = single_set (insn);
++              if (set && GET_CODE (SET_DEST (set)) == REG
++                  && GET_MODE (SET_DEST (set)) == SImode
++                  && REGNO (SET_DEST (set)) == d
++                  && GET_CODE (SET_SRC (set)) == PLUS
++                  && GET_CODE (XEXP (SET_SRC (set), 0)) == REG
++                  && REGNO (XEXP (SET_SRC (set), 0)) == x
++                  && GET_CODE (XEXP (SET_SRC (set), 1)) == CONST_INT
++                  && INTVAL (XEXP (SET_SRC (set), 1)) == k)
++                {
++                  rtx prev = PREV_INSN (insn);
++                  char *path = getenv ("AGBCC_DUMPPRI");
++                  trial = 0;
++                  copy_src_to_dest (insn, XEXP (SET_SRC (set), 0),
++                                    SET_DEST (set), loop_depth, old_max_uid);
++                  if (prev != PREV_INSN (insn))
++                    {
++                      FILE *record = path ? fopen (path, "a") : NULL;
++                      if (record)
++                        {
++                          fprintf (record, "Q %s %d %d %d\n", current_function_name, d, x, k);
++                          fclose (record);
++                        }
++                      continue;
++                    }
++                }
++            }
 +	  if (! find_matches (insn, &match) || agbcc_notie_p (INSN_UID (insn)))
  	    continue;
  

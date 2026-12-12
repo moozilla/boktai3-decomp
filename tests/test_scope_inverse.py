@@ -127,3 +127,52 @@ unrelated diagnostics
         starts = {0x02000714, 0x0203B000, 0x01FF0000, 0x0204B714}
         self.assertEqual(inv.address_pairs(0x0403B714, starts), [(0x02000714, 0x0203B000)])
         self.assertEqual(len(inv.address_pairs(0x0403B714, starts | {0x02000000, 0x0203B714})), 2)
+
+    def test_only_new_physical_copy_feeding_same_destructive_add(self):
+        rtl = {15: "(set (reg:SI 27) (plus:SI (reg/v:SI 23) (const_int 212)))"}
+        rows = [(187, "insn", "(set (reg:SI 0 r0) (reg/v:SI 6 r6))"),
+                (15, "insn", "(set (reg:SI 0 r0) (plus:SI (reg:SI 0 r0) (const_int 212)))")]
+        hard = {27: 0, 23: 6}
+        self.assertEqual(list(inv.reload_adds(rtl, rows, hard)), [(15, 187, 27, 23, 212)])
+        self.assertEqual(list(inv.reload_adds(rtl, rows, {27: 0, 23: 1})), [])
+        self.assertEqual(list(inv.reload_adds({**rtl, 187: rows[0][2]}, rows, hard)), [])
+        self.assertEqual(list(inv.reload_adds({**rtl, 16: rtl[15]}, rows, hard)), [])
+        self.assertEqual(list(inv.reload_adds({15: rtl[15].replace("212", "210")}, rows, hard)), [])
+
+    def test_local_copy_must_extend_only_losing_occupant(self):
+        a = Allocation(36, 5, 7, 58, 2413, block=0, start=36)
+        b = Allocation(24, 4, 6, 48, 2500, block=0, start=4)
+        draft = SimpleNamespace(owners={27: 27, 23: 23, 26: 26, 40: 40, 42: 24},
+                                points={0: {6: 15, 14: 23, 46: 56}})
+        self.assertEqual(inv.earlier_copy(draft, a, b, 15, 27, 23), (24, 6, 50))
+        self.assertEqual(inv.earlier_copy(draft, a, b, 23, 26, 23), (24, 6, 50))
+        self.assertIsNone(inv.earlier_copy(draft, a, b, 56, 40, 23))
+        self.assertIsNone(inv.earlier_copy(draft, a, b, 15, 42, 23))
+        self.assertIsNone(inv.earlier_copy(draft, replace(a, priority=2400), b, 15, 27, 23))
+
+    def test_global_copy_changes_both_refs_and_live_on_own_definition(self):
+        a, b = Allocation(122, 7, 3, 25, 1200), Allocation(22, 4, 16, 169, 3786)
+        draft = SimpleNamespace(owners={122: 122, 114: 114}, refs={122: [(219, 1, "set")]})
+        self.assertEqual(inv.earlier_copy(draft, a, b, 219, 122, 114), (122, 5, 26))
+        self.assertIsNone(inv.earlier_copy(draft, a, replace(b, priority=3846), 219, 122, 114))
+        self.assertIsNone(inv.earlier_copy(draft, a, b, 220, 122, 114))
+        draft.refs[122] = [(219, 2, "set")]
+        self.assertIsNone(inv.earlier_copy(draft, a, b, 219, 122, 114))
+
+    def test_copy_replay_requires_insertion_and_actual_span(self):
+        marker = "Q f 27 23 212"
+
+        def compile_trial(src, func, env, plain):
+            Path(env["AGBCC_DUMPPRI"]).write_text(record + "\nL f 0 24 0 2400 4 54 6 0 5 projection\n")
+            return b"abcd", 0, []
+
+        scope = SimpleNamespace(fast_compile=compile_trial, inventory=lambda: (None, None, {"f": 4}),
+                                rom_name=lambda src, func: func, rom_bytes=lambda: b"abcd", off=int,
+                                alloc_records=self.scope.alloc_records)
+        with tempfile.TemporaryDirectory() as d:
+            args = (scope, "a.c", "f", d, "AGBCC_TRYCOPY", "27:23:212:f")
+            record = "Q other 27 23 212"
+            self.assertNotIn("mismatch", inv.replay(*args, copy=(marker, (24, 6, 50))))
+            record = marker
+            self.assertNotIn("mismatch", inv.replay(*args, copy=(marker, (24, 6, 48))))
+            self.assertEqual(inv.replay(*args, copy=(marker, (24, 6, 50)))["mismatch"], 0)

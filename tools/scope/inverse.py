@@ -288,7 +288,59 @@ def witnesses(scope, wd, a, b, points, rtl):
     return {"only_contender": sorted(left - right - after), "only_occupant": sorted(right - left - after)}
 
 
-def replay(scope, src, func, wd, knob, setting, expected=None):
+def reload_adds(rtl, greg, hard):
+    """Find the reload-only copy feeding a Thumb destructive add-immediate.
+
+    Require the same add uid before and after reload, the exact physical
+    source and destination, and a unique pseudo/immediate triple. Pass
+    pseudos to regmove since -g changes uid numbering on the plain replay.
+    """
+    reg = r"\(reg(?:/\w)*:SI (\d+)(?: r\d+)?\)"
+    add = re.compile(r"\(set " + reg + r" \(plus:SI " + reg + r" \(const_int (-?\d+)\)\)\)")
+    copy = re.compile(r"\(set " + reg + " " + reg + r"\)")
+    before, counts = {}, defaultdict(int)
+    for uid, r in rtl.items():
+        if match := add.fullmatch(r):
+            triple = tuple(map(int, match.groups()))
+            before[uid] = triple
+            counts[triple] += 1
+    for (new, _, r), (uid, _, op) in zip(greg, greg[1:]):
+        if new in rtl or uid not in before or counts[before[uid]] != 1:
+            continue
+        d, x, k = before[uid]
+        h, j = hard.get(d), hard.get(x)
+        if (min(d, x) < 16 or not 7 < abs(k) <= 255 or h == j
+                or h not in range(8) or j not in range(8)):
+            continue
+        c, a = copy.fullmatch(r), add.fullmatch(op)
+        if c and a and tuple(map(int, c.groups())) == (h, j) and tuple(map(int, a.groups())) == (h, h, k):
+            yield uid, new, d, x, k
+
+
+def earlier_copy(draft, a, b, uid, dest, source):
+    """Predict whether moving a copy before allocation can reverse a race.
+
+    Local instruction slots lengthen every span containing the insertion.
+    Global regmove instead updates the counters of the participants. Model
+    only the destination's own single, unweighted definition in that case.
+    """
+    d, x = draft.owners.get(dest), draft.owners.get(source)
+    if None in (d, x) or x in (a.pseudo, b.pseudo):
+        return
+    if a.block is None:
+        sets = [(u, w) for u, w, op in draft.refs.get(dest, ()) if op == "set"]
+        if dest == d == a.pseudo and sets == [(uid, 1)] and priority(a.refs + 2, a.live + 1) > b.priority:
+            return a.pseudo, a.refs + 2, a.live + 1
+        return
+    if d in (a.pseudo, b.pseudo) or priority(b.refs, b.live + 2) >= a.priority:
+        return
+    for slot, u in draft.points[b.block].items():
+        if (u == uid and b.start < slot <= b.start + b.live
+                and not a.start < slot <= a.start + a.live):
+            return b.pseudo, b.refs, b.live + 2
+
+
+def replay(scope, src, func, wd, knob, setting, expected=None, copy=None):
     """Recompute real target bytes without -g. Do not overwrite the baseline dumps."""
     with TemporaryDirectory(dir=wd) as folder:
         path = Path(folder) / "names.txt"
@@ -309,8 +361,13 @@ def replay(scope, src, func, wd, knob, setting, expected=None):
             if marker not in path.read_text().splitlines() or not comparison or victim not in evicted:
                 return {"verdict": "predicted eviction did not occur", "knob": evidence["knob"]}
             evidence["comparison"] = comparison
+        if copy:
+            marker, (p, refs, live) = copy
+            rec = scope.alloc_records(folder, func).get(p)
+            actual = (rec[5], rec[4] - rec[3]) if rec and rec[0] == "L" else rec and rec[3:5]
+            if marker not in path.read_text().splitlines() or actual != (refs, live):
+                return {"verdict": "predicted copy effect did not occur", "knob": evidence["knob"]}
         return evidence
-
 
 
 def source_label(scope, wd, src, value, formals, refs, rtl):
@@ -495,6 +552,7 @@ def run(scope, src, func, env, against=None):
             if clue["table"] == "gRandomTable" and "gHeapHead" in clue["symbols"]:
                 print("    Check the EWRAM layout and Random_NextSample() for each draw.")
     locations = scope.uid_locations(wd) if seen else {}
+    copies = list(reload_adds(draft.rtl, scope.insn_list(wd, "greg"), scope.hard_of(wd))) if seen else []
     for a, b in decisions(values, seen, conflicts):
         delta = max(1, b.priority - a.priority + 1)
         result = replay(scope, src, func, wd, "AGBCC_PRI", f"{a.pseudo}:+{delta}")
@@ -517,6 +575,21 @@ def run(scope, src, func, env, against=None):
             first = hidden[side][:4]
             lines = [f"{u}@{locations.get(u, (None, '?'))[1]}" for u in first]
             print(f"    Counted only inside p{v.pseudo}, then gone (uid@line)  " + ", ".join(lines))
+        for uid, new, d, x, k in copies:
+            predicted = earlier_copy(draft, a, b, uid, d, x)
+            if not thresholds or not predicted:
+                continue
+            marker = f"Q {name} {d} {x} {k}"
+            result = replay(scope, src, func, wd, "AGBCC_TRYCOPY", f"{d}:{x}:{k}:{name}",
+                            copy=(marker, predicted))
+            p, refs, live = predicted
+            loc, statement = scope.source_statement(wd, src, uid)
+            if not statement.strip("{}") and d in draft.names:
+                loc, statement = "formal", draft.names[d]
+            trials.append(dict(kind="copy", contender=a.pseudo, occupant=b.pseudo, operation=uid,
+                               copy=new, predicted=predicted, result=result, location=loc, statement=statement))
+            print(f"    Reload copy {new} before add {uid}  p{d} = p{x} {k:+#x}  {result['verdict']}")
+            print(f"      Earlier copy predicts p{p} {refs}/{live} priority {priority(refs, live)}  {loc}  {statement[:90]}")
     if info["counts"] != "MATCH" and not trials:
         print("  No supported one-step reversal. Check ties, reloads or changed instruction shape.")
     output.write_text(json.dumps(report, indent=2) + "\n")

@@ -451,6 +451,15 @@ if the inverse trace is missing. No diagnostic settings go into a matching build
   Local spans count two slots per instruction. The listed vanished instructions
   were counted in one span alone. Check whether a normal C expression changes
   those instructions before the relevant allocation pass.
+* The pass that emits a copy matters. A destructive Thumb immediate add can
+  gain an operand copy during reload. Inserting that copy before allocation
+  may change a local span by two slots or change a global destination's
+  reference count and live length together. The tool pairs the same add UID
+  across lreg and greg, checks the physical operands and predicts strict
+  crossings. Only those candidates get a trial with
+  `AGBCC_TRYCOPY=DEST:SRC:IMM:FUNC` in regmove. Confirmation requires both
+  the copy marker and the predicted counters. An exact trial identifies a
+  sensitive source expression. A C temporary there can disappear in CSE.
 * A rotation ending at r7 can also come from an early **local**. The model
   requires a complete conflicting suffix of r4 through r7. It looks for a later
   high-register resident with lower references per live instruction than the
