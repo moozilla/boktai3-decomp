@@ -672,6 +672,8 @@ async function main() {
   if (link && !local && !incoming) run(() => scripts.links.open({ kind: 'item', category: link[1], item: +link[2] }))();
   const fn = new URL(location.href).searchParams.get('function');
   if (fn) run(() => trace.open(fn))();
+  const params = new URL(location.href).searchParams;
+  if (params.has('room') && !fn && !link && !local && !incoming) run(() => rooms.openLink(params))();
   let refreshing = false;
   setInterval(async () => {
     if (document.hidden || !session.ready || session.paused || refreshing || seeking || scripts.busy) return;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTake } from '../web/input-take.mjs';
-import { describeEffect, findRooms } from '../../tools/studio/play/rooms.mjs';
+import { describeEffect, findRooms, entranceLink, linkedRoom } from '../../tools/studio/play/rooms.mjs';
 import { point, patrolPoints, nearest, displaced, project } from '../../tools/studio/play/map.mjs';
 
 test('controls compress equal holds and preserve changes in sunlight when branching', () => {
@@ -98,4 +98,20 @@ test('a door search needs both an arrival and a player placement', () => {
   const result = findRooms(scenes, info, { search: 'vanargand', arrivals: true });
   assert.deepEqual(result.map(r => r.scene), [6165]);
   assert.deepEqual(findRooms(scenes, info, { search: 'st06_16' })[0].routes, routes);
+});
+test('room links identify the actual entrance and carry no save or edits', () => {
+  const scenes = [{ id: 1001, entrances: [{ id: 'event' }] }, { id: 6165, entrances: [{ id: 47 }, { id: 0 }] }];
+  const read = url => linkedRoom(new URL(url, 'http://localhost').searchParams, scenes);
+  for (const r of scenes) {
+    for (const e of r.entrances) {
+      const link = entranceLink(r.id, e.id);
+      assert.equal(link, '/play?room=' + r.id + '&entrance=' + e.id);
+      assert.deepEqual(read(link), { id: r.id, entry: e.id });
+    }
+  }
+  assert.deepEqual(read('/play?room=6165'), { id: 6165 });
+  assert.throws(() => read('/play?room=6165&entrance=event'), /entrance/);
+  assert.throws(() => read('/play?room=1001&entrance=47'), /entrance/);
+  assert.throws(() => read('/play?room=42'), /No such/);
+  assert.throws(() => read('/play?room=6165.0'), /No such/);
 });

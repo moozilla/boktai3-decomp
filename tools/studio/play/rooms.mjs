@@ -28,8 +28,22 @@ const element = (tag, text = '') => Object.assign(document.createElement(tag), {
 const testNames = { moved: 'Can move', player: 'Player', scene: 'Scene loaded',
   caller: 'Via script', redirect: 'Redirect', stopped: 'Stopped', timeout: 'Timed out' };
 
+// A room link identifies an original entrance, never a private save, edit or running instance.
+export function entranceLink(scene, entry) {
+  return '/play?' + new URLSearchParams({ room: scene, entrance: entry });
+}
+export function linkedRoom(params, scenes) {
+  const id = params.get('room'), entry = params.get('entrance');
+  const room = /^\d{1,5}$/.test(id) && scenes.find(s => s.id === Number(id));
+  if (!room) throw new Error('No such room. Choose a room from the list.');
+  if (entry === null) return { id: room.id };
+  const match = room.entrances.find(e => String(e.id) === entry);
+  if (!match) throw new Error('This entrance is not available for room ' + room.id + '.');
+  return { id: room.id, entry: match.id };
+}
+
 function starts(row, info) {
-  return (row.entrances || []).map(e => ({ ...e, test: info.trials?.[row.id]?.[e.id] }));
+  return (row.entrances || []).map(e => ({ ...e, link: entranceLink(row.id, e.id), test: info.trials?.[row.id]?.[e.id] }));
 }
 function thumbnail(row) {
   const available = row.entrances.filter(e => e.test?.image && e.test.status !== 'redirect');
@@ -489,7 +503,11 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
       rows.find(s => s.observed && movable(s)) || rows.find(movable) ||
       rows.find(s => s.kind === 'enemy') || rows[0]);
   }
-  async function open(id, preferred) {
+  async function openLink(params) {
+    const route = linkedRoom(params, (await index()).scenes);
+    await open(route.id, null, route);
+  }
+  async function open(id, preferred, route) {
     const token = ++serial;
     pane('room');
     if (!session.paused) await session.command({ action: 'pause' });
@@ -521,12 +539,14 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
       t.caller ? 'Via script ' + t.caller : 'Entrance ' + t.id + (t.test ? ' · ' + testNames[t.test.status] :
         t.guards.length ? ' · conditional' : t.via === 'door' ? ' · from a door' : ''), t.id)));
     const known = thumbnail(room);
-    const choice = session.setup?.scene === id ? session.setup.entrance :
-      info().checkpoints.find(c => c.name === session.checkpoint && c.scene === id)?.entrance ?? known?.id;
+    const choice = route?.entry ?? (session.setup?.scene === id ? session.setup.entrance :
+      info().checkpoints.find(c => c.name === session.checkpoint && c.scene === id)?.entrance ?? known?.id);
     if (room.entrances.some(t => t.id === choice)) $('arrival').value = choice;
     $('trial-base').replaceChildren(...info().checkpoints.map(c => new Option(
       c.name === 'ShinBok2.sav' ? 'Test save' : 'Save ' + c.name.replace(/\.sav$/, ''), c.name)));
-    if (session.checkpoint) $('trial-base').value = session.checkpoint;
+    if (route && info().checkpoints.some(c => c.name === 'ShinBok2.sav'))
+      $('trial-base').value = 'ShinBok2.sav';
+    else if (session.checkpoint) $('trial-base').value = session.checkpoint;
     let request = 0;
     async function guidance() {
       const ticket = ++request;
@@ -535,6 +555,8 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
         || session.setup.assist !== false;
       $('try-room').disabled = false;
       const t = room.entrances.find(e => String(e.id) === $('arrival').value);
+      $('room-link').hidden = !t;
+      if (t) $('room-link').href = t.link;
       const e = t?.test;
       $('arrival').title = t?.caller ? 'Script ' + t.caller + ' supplies the required callbacks.' : !e ? 'No trial recorded at this entrance' :
         testNames[e.status] + ' with ' + e.save + (e.direction ? ' · ' + e.direction + ' vs. standing still over 15 frames' :
@@ -701,7 +723,7 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
   $('close-room-pick').onclick = () => $('room-pick').close();
   $('view-room').onclick = $('live-room').onclick = run(() => open());
   $('reload-room').onclick = run(() => open(room?.id, site));
-  return { reset, open, command, handles: cmd => ['rooms', 'room', 'edit_room', 'redirect'].includes(cmd.action),
+  return { reset, open, openLink, command, handles: cmd => ['rooms', 'room', 'edit_room', 'redirect'].includes(cmd.action),
     async refresh() {
       if (!selected() || !room || placing) return;
       if (destination || Object.keys(changes()).length) {

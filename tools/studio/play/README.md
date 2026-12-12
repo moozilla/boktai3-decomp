@@ -195,6 +195,20 @@ trial has manual bookmarks or a live mod, get consent before using
 `discard: true` to leave them behind. Opening a normal checkpoint or
 restarting clears both sessions.
 
+### Send someone to an entrance
+
+**Link ↗** beside **Try room** opens the selected starting point in a fresh
+tab. Copy the link address to pass it to an agent. Examples include
+[the arena](/play?room=6165&entrance=47) and
+[the loan event](/play?room=1001&entrance=event). The link previews the
+original room. It uses the test save if available, without passing a
+save name, live edits or progress in the URL. Review the suggested changes
+and choose **Try room** to start. Pick another save first if desired.
+
+The entries in the `entrances` array from `studio_rooms` and `studio_room`
+include this relative link. Resolve it against the active Studio server.
+Pairing is specific to a tab. To share edits, use a project instead.
+
 ### Find a playable entrance
 
 The room list comes from the scene prologues and the door graph. The

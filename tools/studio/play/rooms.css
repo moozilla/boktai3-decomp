@@ -85,6 +85,7 @@
 #assist { margin:0; accent-color:var(--accent) }
 #condition { color:var(--muted) }
 #stage-controls select { flex:1 }
+#room-link { white-space:nowrap }
 #stage-controls #arrival { flex:1.7 }
 #movement-filter { cursor:pointer; display:flex; align-items:center; gap:5px; color:var(--muted); font-size:12px }
 @media(max-width:500px) { #stage-controls { flex-wrap:wrap } #try-room { width:100% } }
