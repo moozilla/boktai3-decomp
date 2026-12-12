@@ -1,6 +1,8 @@
 #ifndef GUARD_SCENE_ACTOR_CHASE_STEP_H
 #define GUARD_SCENE_ACTOR_CHASE_STEP_H
 
+#include "scene/motion/scene_actor_chase_shared.h"
+
 /* Stored selectors and arithmetic selectors feed the same actor state fields. */
 static inline void SceneActorChase_SelectState(void *object, u8 state, u8 phase, u8 behavior)
 {
