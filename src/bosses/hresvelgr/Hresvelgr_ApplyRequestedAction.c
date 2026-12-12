@@ -1,5 +1,7 @@
 #include "bosses/hresvelgr/hresvelgr_travel.h"
 
+struct StateActor;
+
 void Hresvelgr_UpdateTargetMotion(struct HresvelgrTravelActor *);
 void Hresvelgr_UpdateAlternatingMotion(struct HresvelgrTravelActor *, s32);
 void ActorAction_UpdateDirectionalAnimation(struct HresvelgrTravelActor *);
@@ -10,7 +12,7 @@ void Hresvelgr_UpdateAdjacentBurstPhase(struct HresvelgrTravelActor *, s32);
 void Hresvelgr_UpdateRandomBurstPhase(struct HresvelgrTravelActor *, s32);
 void Hresvelgr_UpdateAdjacentRandomBurstPhase(struct HresvelgrTravelActor *, s32);
 void Hresvelgr_UpdateRandomVolleyPhase(struct HresvelgrTravelActor *, s32);
-void Hresvelgr_UpdateAlternatingVolley(struct HresvelgrTravelActor *);
+void Hresvelgr_UpdateAlternatingVolley(struct StateActor *);
 void Hresvelgr_UpdateRecoveryPhase(struct HresvelgrTravelActor *);
 void Hresvelgr_UpdateFacingActionPhase(struct HresvelgrTravelActor *);
 void Hresvelgr_PlaySideTargetSequence(struct HresvelgrTravelActor *);
@@ -33,11 +35,11 @@ void Hresvelgr_UpdateRandomAnimation(struct HresvelgrTravelActor *, u32);
 void Hresvelgr_UpdateRisingProjectile(struct HresvelgrTravelActor *);
 void Hresvelgr_UpdateMotionPhase(void *);
 void Hresvelgr_EmitRandomMotionBurst(struct HresvelgrTravelActor *);
-void Hresvelgr_UpdateOscillatingMotionBurst(struct HresvelgrTravelActor *, s32);
-void Hresvelgr_UpdateTimedPose(struct HresvelgrTravelActor *);
+void Hresvelgr_UpdateOscillatingMotionBurst(struct StateActor *, s32);
+void Hresvelgr_UpdateTimedPose(struct StateActor *);
 void ActorReaction_BeginCollisionPhase(struct HresvelgrTravelActor *);
-void Hresvelgr_UpdateFlaggedMotionBurst(struct HresvelgrTravelActor *, s32);
-void Hresvelgr_PlayDefeatSequence(void *);
+void Hresvelgr_UpdateFlaggedMotionBurst(struct StateActor *, s32);
+void Hresvelgr_PlayDefeatSequence(struct StateActor *, int);
 static void (*sHresvelgrReactionHandlers[])() = {
     NULL,
     Hresvelgr_UpdateTargetMotion,
