@@ -1,3 +1,4 @@
+#include "scene/motion/scene_actor_displacement.h"
 #include "scene/actor/scene_actor_init_actor.h"
 #include "scene/motion/scene_actor_chase_shared.h"
 #include "global.h"
@@ -408,15 +409,6 @@ static inline void Spider_ClearContextFlags(struct SceneActorReactionMotionFlags
     p->bits &= mask;
 }
 
-static inline s32 Spider_QuarterDisplacement(s32 x)
-{
-    if (x >= 0)
-        x >>= 2;
-    else
-        x = -((-x) >> 2);
-    return x;
-}
-
 static inline void Spider_AddMotionFlags(struct ChaseActor *a, u32 mask)
 {
     u32 value = mask;
@@ -438,36 +430,6 @@ static inline void Spider_ClearMotionFlags(struct ChaseActor *a_, u32 mask)
     *p &= mask;
 }
 
-static inline u8 Spider_MoveLanding(struct ChaseActor *a)
-{
-    s16 *cx;
-    s16 *cz;
-    s32 x, z, delta;
-
-    delta = a->base.reactionStart.x - a->base.reactionEnd.x;
-    cx = &a->base.reactionEnd.x;
-    x = Spider_QuarterDisplacement(delta);
-    delta = a->base.reactionStart.z - a->base.reactionEnd.z;
-    cz = &a->base.reactionEnd.z;
-    delta = Spider_QuarterDisplacement(delta);
-    z = delta;
-    if (x > 200)
-        x = 200;
-    else if (x < -200)
-        x = -200;
-    if (z > 200)
-        z = 200;
-    else if (z < -200)
-        z = -200;
-    a->base.body.motion.x += x;
-    a->base.body.motion.z += z;
-    *cx += x;
-    *cz += z;
-    if (!x && !z)
-        return 1;
-    return 0;
-}
-
 void Spider_UpdateLandingMotion(struct ChaseActor *actor, s32 frame)
 {
     struct DisplaySequenceState *seq =
@@ -486,7 +448,7 @@ void Spider_UpdateLandingMotion(struct ChaseActor *actor, s32 frame)
     flags = &actor->base.behaviorFlags;
     if (frame <= 17 && seq->index == 1)
         seq->elapsed = 0;
-    if (Spider_MoveLanding(actor)) {
+    if (SceneActorDisplacement_Step(&actor->base)) {
         struct SceneActorRegistryControlGroup *group = &actor->group.common;
         actor->base.stepDone = 1;
         Chase_SetState(actor, 0, 0, 12);
