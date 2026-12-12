@@ -4,13 +4,14 @@ This is a call graph, not a playthrough. Static branches are retained and
 script references (e.g. exits to other rooms) do not become call edges.
 """
 from collections import defaultdict
+import copy
 from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
 import subprocess
 
-from . import actors, project as p, wanted
+from . import actors, project as p, stage_ids, wanted
 from .actors import actor_records as actor_records, actor_state as actor_state
 
 import hp as terrain  # tools/assets, installed on the module path by project
@@ -99,6 +100,22 @@ def ids():
     return sorted(_roots(p._bank()))
 
 
+def stage(stage_id):
+    """One stock game stage by ID or key, with literal arrivals, aliases and code locations."""
+    bank = p._bank()
+    if isinstance(stage_id, str):
+        stage_id = next((i for i, row in bank.stage_index.items() if row["key"] == stage_id), None)
+    p._check(type(stage_id) is int and stage_id in bank.stage_index, "expected a stage key or ID in 0..570")
+    return copy.deepcopy(bank.stage_index[stage_id])
+
+
+def stages(pid):
+    """Stock stage records for an entry procedure or its attributed private helper."""
+    bank = p._bank()
+    p._id(pid, bank)
+    return [stage(n) for n in bank.records[pid].get("stageIds", ())]
+
+
 def _owners(rows, roots):
     owners = defaultdict(set)
     for scene in roots:
@@ -172,6 +189,12 @@ def _site(bank, pid, start, call, values):
     out = dict(id=pid, address=start + call["offset"], offset=call["offset"], line=call["line"],
                target=target or None, helper=bank.records[target]["name"] if target else NATIVE[call["native"]][0],
                kind=KINDS[target] if target else call["native"], args=args, types=types, editable=editable)
+    if target in stage_ids.ROUTES and "stage" in args and args["stage"] in bank.stage_index:
+        dest = bank.stage_index[args["stage"]]
+        out["destination"] = dict(id=dest["id"], key=dest["key"], text=dest["text"],
+                                  shared=dest["shared"], scenes=dest["scenes"].copy())
+        if args.get("scene") is not None and args["scene"] not in dest["scenes"]:
+            out.setdefault("warnings", []).append("This stage and scene have no direct stock arrival together")
     if target in actors.DISPATCH:
         choices = actors.DISPATCH[target]
         out["variants"] = [dict(kind=k, target=q, name=bank.records[q]["name"]) for k, q in choices.items()]
@@ -190,8 +213,9 @@ def scene(scene_id, edits=None, report=None, *, actor_state=None):
     """Ordered placement sites under a root, with paths, branch tests and callback context.
 
     Provide the current edit dictionary and its rebuild report for relocated images.
-    The standard entry signature is 861 followed by 864. Any other ID can be
-    inspected as a root too. Owners lists only standard entries.
+    stageIds and stageKeys identify stock destinations. Use each site's actual
+    args for edited routes. The standard entry signature is 861 followed by 864.
+    Other IDs can be inspected too. Owners lists only standard entries.
     """
     bank = p._bank()
     p._id(scene_id, bank)
@@ -276,7 +300,10 @@ def scene(scene_id, edits=None, report=None, *, actor_state=None):
                     # Unknown user resource or coordinates outside the helper's domain.
                     continue
                 site.update(position=pos, center=dict(x=pos["x"], z=pos["z"]))
-    return dict(id=scene_id, stage=unique, sites=sites, skipped=sorted(skipped))
+    identity = bank.records[scene_id]
+    return dict(id=scene_id, stage=unique, sites=sites, skipped=sorted(skipped),
+                stageIds=identity.get("stageIds", []).copy(), stageKeys=identity.get("stageKeys", []).copy(),
+                stageShared=identity.get("stageShared", False))
 
 
 def edit(pid, address, values, source=None, *, base=None, allow_shared=False):

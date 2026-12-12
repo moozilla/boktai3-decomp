@@ -123,6 +123,10 @@ class _Bank:
             _check(payload+n+ROM == end, f"proc {pid}: packet gap or overlapping directory entries")
             units.append(dict(id=pid, locals=locals_,
                               code=base64.b64encode(rom[address-ROM:end-ROM]).decode("ascii")))
+        from . import rooms, stage_ids
+        flow = rooms._index(units, self)
+        self.stage_index, stage_info = stage_ids.resolve(
+            rom, image, flow, self.symbols["procs"], rooms.KINDS)
         directory, code, records = _compile(units, self.slots, self.symbols)
         _check(directory == rom[DIRECTORY-ROM:TEXT-ROM], "directory does not reassemble")
         _check(code == rom[CODE-ROM:END-ROM], "body and main do not reassemble")
@@ -141,6 +145,14 @@ class _Bank:
         self.order = tuple(pid for _, pid, _ in starts)
         for address, pid, _ in starts:
             _annotate(records[pid], address, self.symbols)
+        for pid, info in stage_info.items():
+            records[pid].update(info)
+        for info in self.stage_index.values():
+            for edge in info["arrivals"]:
+                owner = records[edge["id"]]
+                packet = next(q for q in owner["packets"] if q["offset"] == edge["offset"])
+                _check(packet.get("target") == edge["target"], "invalid room arrival source map")
+                edge.update(address=packet["address"], line=packet["line"])
         self.aliases = self.slots + 1 - len(records)
         self.records[1]["aliases"] = self.aliases
 

@@ -57,9 +57,10 @@ def scripts(book, *, travel=False, arrival=True):
     energy = book.message('"There! Cut it open,\nthen hold A to soak up\nthe sunlight."')
     later = book.message('"Mind if I keep it?\nI could use a nightlight."')
     room = project.describe(2799)["source"]
-    if room.count("@2800();") != 1:
+    entrance = "@" + project.describe(2800)["name"] + "();"
+    if room.count(entrance) != 1:
         raise ValueError("expected the entrance call in 2799")
-    room = room.replace("@2800();", "gs.word[0x28] = 20;\n    gs.word[0x2c] = 80;\n    @2800();")
+    room = room.replace(entrance, "gs.word[0x28] = 20;\n    gs.word[0x2c] = 80;\n    " + entrance)
 
     # The spark gets its own tag and uses frames 9–11 of the same art.
     # Finish the gesture before opening the menu so a quick selection

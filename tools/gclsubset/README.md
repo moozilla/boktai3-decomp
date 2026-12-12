@@ -126,6 +126,44 @@ its live procedure block address after moving or recompiling it.
   callbacks, conditions and signs separated from digits by comments are skipped.
   Their positions still count toward `index`.
 
+### Find an original stage
+
+A door picks a procedure, a numbered entrance and a persistent stage.
+The same room can be reached under several stages. A stage can also
+have separate scenes for a boss introduction and the fight itself.
+
+~~~python
+from tools.gclsubset import project, rooms
+
+stage = rooms.stage("st06_16")     # or rooms.stage(512)
+assert stage["scenes"] == [6160, 6165]
+for edge in stage["arrivals"]:
+    print(edge["id"], edge["line"], edge["scene"], edge["entrance"])
+print(rooms.stages(2814))           # stages 25 and 26
+print(project.describe(2758)["evidence"])
+~~~
+
+Stage 512 gives Vanargand's retry advice in 979, when the dungeon is 6
+and story is below 188. Procedure 6162 sends the player to procedure
+6165 at entrance 47 with that stage. Keeping only the correct map and
+player position can lose the hints.
+
+The IDs come from literal transition arguments in the original game.
+`scenes` lists direct destinations. A redirect such as 2203 can schedule
+a call to 1775. The latter appears separately under `forwardScenes`.
+Each arrival records the original caller, address, line and entrance,
+whether it is a retry, and any alternative stage IDs for the destination.
+Conditions still apply. Dynamic routes have no inferred stage.
+
+`project.catalog()` and `describe()` expose `stageIds`, `stageKeys`,
+`stageOwners`, `stageRole` and `stageShared` when known. The room view's
+`stage` field is still the map, tileset and HP data. `stageIds` and
+`stageKeys` retain stock provenance during editing. A door site's
+`destination` reports the stage selected by its current arguments.
+See [the stage evidence](../../notes/gcl_2026-12-12.md) for the rules
+used to assign names and preserve aliases.
+
+
 ### Change one room object
 
 `build/venv/bin/python -m tools.gclsubset room 3161` finds four floor traps

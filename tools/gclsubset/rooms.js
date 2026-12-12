@@ -79,9 +79,13 @@ function calls(id, source, symbols) {
     }
   }
   walk(proc.block, [], false);
+  return {size:bytes.length, calls:out, links:linksOf(proc)};
+}
+
+function linksOf(proc) {
   // References count toward possible owners, but are never followed as
   // placement statements. A stored callback is not a call at load time.
-  const links = new Set(out.map(x => x.target).filter(Boolean));
+  const links = new Set();
   function refs(x) {
     if (!x || typeof x !== "object") return;
     if (x.kind === "ref") links.add(x.value);
@@ -90,13 +94,31 @@ function calls(id, source, symbols) {
     for (const child of Object.values(x)) refs(child);
   }
   refs(proc.block);
-  return {size:bytes.length, calls:out, links:[...links]};
+  return [...links];
+}
+
+// First pass before decompilation. Attribute stage identities and roles
+// from real call operands. Defer printing until these names are bound.
+function scan({id, code, locals}) {
+  const bytes = Buffer.from(code, "base64"), spans = [];
+  const proc = decode(bytes, id || null, locals, spans);
+  const calls = [];
+  for (const {stmt, offset} of spans) {
+    if (stmt.kind !== "call") continue;
+    const args = stmt.args.map(x => [x.kind, ["ref","number","key"].includes(x.kind) ? x.value : null]);
+    calls.push({target:stmt.id, args, offset});
+  }
+  calls.sort((a,b) => a.offset - b.offset);
+  const [first, second] = proc.block.body;
+  const room = first?.kind === "call" && first.id === 861 && second?.kind === "call" && second.id === 864;
+  return {calls, room, links:linksOf(proc)};
 }
 
 function index({units,symbols}) {
   const names = new Symbols(symbols), rows = {};
-  for (const {id,source} of units) {
-    try { rows[id] = calls(id,source,names); }
+  for (const unit of units) {
+    const {id, source} = unit;
+    try { rows[id] = unit.code ? scan(unit) : calls(id,source,names); }
     catch (err) { throw new Error("proc " + id + " " + err.message); }
   }
   return rows;
