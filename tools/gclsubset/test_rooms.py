@@ -6,6 +6,7 @@ import struct
 import unittest
 
 from tools.gclsubset import project as p, rooms
+from tools.gclsubset import vmcheck
 
 BASE = Path(os.environ.get("BOKTAI3_ROM", p.ROOT / "baserom.gba"))
 
@@ -39,6 +40,48 @@ class RoomTest(unittest.TestCase):
         arena = rooms.scene(6165)
         self.assertEqual(arena["stage"], dict(map=0xa96a, tileset=None, hp=0xda9f))
         self.assertTrue(any(s["target"] == 13052 for s in arena["sites"]))
+
+    def test_item_position(self):
+        room = rooms.scene(2698)
+        item = next(x for x in room["sites"] if x["target"] == 1119)
+        self.assertEqual(item["position"], dict(x=1344, y=256, z=320, flip=0))
+        self.assertEqual(item["args"]["spawn_mode"], 0)
+        edit = rooms.edit(item["id"], item["address"], dict(x=512, z=2304, spawn_mode=1))
+        moved = rooms.scene(2698, {item["id"]: edit["source"]})
+        after = next(s for s in moved["sites"] if s["target"] == 1119)
+        self.assertEqual(after["args"]["proc"], item["args"]["proc"])
+        self.assertEqual(after["position"], dict(x=576, y=256, z=2368, flip=1))
+        self.assertEqual(after["args"]["spawn_mode"], 1)
+        self.assertEqual(rooms.item_position(room["stage"]["hp"], 512, 2304, 0)["flip"], 0)
+        grid = dict(width=2, height=2, cells=[[1, 1], [1, 0], [1, 0], [2, 0]])
+        self.assertEqual(rooms.item_position(grid, 0, 0), dict(x=64, y=192, z=64, flip=0))
+        grid["cells"][0] = [1, 2]
+        grid["cells"][3] = [1, 2]
+        self.assertEqual(rooms.item_position(grid, 0, 0), dict(x=128, y=128, z=128, flip=0))
+        with self.assertRaisesRegex(ValueError, "dimensions"):
+            rooms.item_position(dict(width=1, height=1, cells=[]), 0, 0)
+
+    @vmcheck.needs_harness
+    def test_terrain_vm(self):
+        # Verify each tile of the prison cell, slopes and off-map neighbors
+        # included, against the unchanged placement helper and native sampling.
+        key = rooms.scene(2698)["stage"]["hp"]
+        hp = rooms._map(key)
+        setup = [f"command Terrain_Load() -hp(key({key}));"]
+        for col in range(hp["width"]):
+            for row in range(hp["height"]):
+                x, z = col * 256, row * 256
+                pos = rooms.item_position(hp, x, z)
+                setup.append(f"@position_container(x: {x}, z: {z});")
+                setup.append("command Terrain_GetFloorHeight($container_x, $container_z, $point_y);")
+                setup.append(f"if ($container_x == {pos['x']} && $container_z == {pos['z']} && "
+                             f"$container_flip == {pos['flip']} && $point_y == {pos['y']}) "
+                             "{ @5763(); } else { @5762(); }")
+        image, _ = p.rebuild({1430: "proc 1430 { " + "\n".join(setup) + " }",
+                              5762: "proc 5762 {}", 5763: "proc 5763 {}"}, layout="redirect")
+        calls = vmcheck.calls(image)
+        self.assertEqual(calls.count(1127), len(hp["cells"]))
+        self.assertEqual([i for i in calls if i in (5762, 5763)], [5763] * len(hp["cells"]))
 
     def test_one_floor_trap(self):
         before = [s for s in rooms.scene(3161)["sites"] if s["kind"] == "floor_trap"]

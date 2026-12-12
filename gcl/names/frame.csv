@@ -4,6 +4,21 @@ proc,storage,name,confidence,evidence
 1093,local1,state,high,low type byte sent to DungeonScenery_Initialize with -t
 1093,local2,parameter,high,high type byte sent to DungeonScenery_Initialize with -P
 1093,local3,lifetime,high,chosen by scenery state and stored as lifetime via -l
+1120,local1,task_id,high,instance ID supplied to 430D for the delayed container
+1120,local2,flag_limit,high,246 permanent or 48 temporary collection flags
+1120,local3,reward_category,high,category capped at six before passing to CreateContainer
+1120,local4,should_spawn,high,"set after checking collected and placed bits, gates both creation paths"
+1120,local5,flag_kind,high,"low flags byte selects permanent, temporary or unconditional"
+1120,local6,mission_filter,high,high byte compared against mission_timer_kind
+1122,local1,flag_kind,high,low byte selects which collection bits to set
+1122,local2,reward_type,high,bits 16 to 23 select the category six reward action and message
+1122,local3,grant_reward,high,successful flag bookkeeping gates reward application
+1122,local4,bike_part_type,high,high item byte selects the bike part message and game flag set
+1122,local5,bike_part_index,high,low item byte indexes the bike part messages and game flags
+1128,local1,roll,high,"random row below arg.count, multiplied by two for pair lookup"
+1128,local2,category,high,first halfword of the randomly selected pair
+1128,local3,item,high,second halfword of the randomly selected pair
+1128,local4,flags,high,both branches supply the flags operand of 1119
 1132,local1,category,high,first table word of each triple and first argument of 1119
 1132,local2,item,high,second word supplied to 1119 as item ID
 1132,local3,flags,high,chosen by category for the flags operand of 1119

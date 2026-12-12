@@ -153,14 +153,19 @@ proc,name,params,confidence,evidence
 1108,place_path_object,"name,kind,path,point",low,place_named_object_on_path with defaults and callback proc 1112
 1109,place_named_object_on_path,"name,kind,path,point,,m,follow",low,"Path_GetPoint(path, point), then NamedObject at that point"
 1113,set_actor_route,"name,route,mode",high,only NamedActor_SetRoute
-1118,floor_item,"category,item,x,z,facing,flags,flag",medium,an item on the floor (docs/ASSETS.md)
-1119,place_item,"category,item,x,z,facing,chest,,flags,flag,proc",medium,an item; chest = 1 puts it in a chest (docs/ASSETS.md)
-1120,create_item,,medium,creates the pickup or the chest actor 430D (docs/ASSETS.md)
+1118,floor_item,"category,item,x,z,facing,flags,flag",high,uses 1127 to position an immediate container with hidden=0 and no callback
+1119,place_item,"category,item,x,z,facing,spawn_mode,hidden,flags,flag,proc",high,1127 position and optional flip override then 1120 with caller parameters
+1120,create_item,"category,item,x,z,flip,spawn_mode,hidden,flags,flag,proc",high,"DDCF creates a container directly or from the delayed block in mode 1, mode 2 checks placed flags"
+1121,begin_opening_container,"x,y,z,category,item,proc,flags,flag,actor,can_receive",high,"DDCF startScript. Trigger_RunScript builds ten arguments, last controls begin_event"
+1122,collect_container_reward,"x,y,z,category,item,proc,flags,flag,actor,can_receive",high,"DDCF opening callback. Trigger_RunScript builds ten arguments, 1120 captures proc, flags and flag"
+1123,play_collectible_jingle,,medium,"1122 opens photo, doll, part and course messages with this callback playing tracked song 291"
+1124,play_map_jingle,,medium,1122 map reward messages use this callback playing tracked song 273
 1125,pickup_state,slot,medium,"returns 2 for a collected or out-of-range item, otherwise 1 or 0 by the first flag array. 1220 requires three collected statues"
 1126,item_flag_state,flag,medium,reads the 256 item-taken flags r708[0x41] and two more tables; returns 0-3
-1128,place_random_table_item,"table,count,x,z,facing,chest,a,flag,proc",medium,"picks a random (category, item) pair from table and calls place_item"
-1131,place_random_items,"table,count,start,x,z,facing,chest,,proc",medium,"up to eight rows supplied to RepeatBlock. Each passes table, entry and position to 1132 until the first eligible pickup"
-1132,place_random_item,"table,index,x,z,facing,chest,,proc",high,"reads category, item ID and pickup flag from a triple of halfwords, then creates the corresponding item"
+1127,position_container,"x,z",high,"queries base and neighboring floor heights for 1118, 1119 and mimic 1581"
+1128,place_random_table_item,"table,count,x,z,facing,spawn_mode,hidden,flag,proc",high,selects a category and item pair at a random index and forwards placement to 1119
+1131,place_random_items,"table,count,start,x,z,facing,spawn_mode,hidden,proc",high,"up to eight rows supplied to RepeatBlock. Each passes table, entry and position to 1132 until the first eligible pickup"
+1132,place_random_item,"table,index,x,z,facing,spawn_mode,hidden,proc",high,"reads category, item ID and pickup flag from a triple of halfwords, then creates the corresponding item"
 1133,drop_random_item,,low,"proc 1136 (roll_item_drop), then proc 1138 to place the result; passed as a callback 53 times"
 1136,roll_item_drop,"item_a,item_b,kind,type",medium,"Random(100) against chances raised by ScriptActor flags 21-24 and a pity counter r708[0xe1] (100% after 16 misses); returns item_b|0x1000000, item_a or -1"
 1144,arm_defeat_count_event,"kind,id,count,skip,,,,,,,",low,"unless skip: r700[0x88.4] = 1 and stores the event (r700[0xd2..0xe4]); count goes to r700[0xd4], the target proc 1148 counts up to; kind 0/1 picks 13 or 45 for r700[0xe4]. Sealed Prison 2744 arms one."

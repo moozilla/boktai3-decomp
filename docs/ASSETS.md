@@ -320,8 +320,8 @@ print them since 2026-12-10):
 | `934`-`938`, `949`, `950` | box, scene, entrance, back, ... | door: a trap on the box (`trap box 0xf5eb`) whose event loads `scene` at `entrance` |
 | `940`-`945`, `951` | scene, entrance, ... | the same transition without a box, called from a `trap` event block |
 | `946` | box, ?, ?, box, scene, entrance | a locked door (the first box opens it) |
-| `1118` | category, item, x, z, facing, flags, flag | an item on the floor |
-| `1119` | category, item, x, z, facing, chest, ?, flags, flag, proc | an item; `chest` = 1 puts it in a chest |
+| `1118` | category, item, x, z, facing, flags, flag | immediate container, same positioning as 1119 |
+| `1119` | category, item, x, z, facing, spawn_mode, hidden, flags, flag, proc | mode 1 delays appearance and enables bobbing, mode 2 checks placed flags. See [container placement](../gcl/examples/containers.md) |
 | `1496`-`1627` | name, path, ... | enemy spawners, one actor family each (`cmd 0xB745 KEY N: name r: path`) |
 
 Entrances work like this: a door's event (`proc_953`) stores the entrance in
@@ -335,11 +335,17 @@ first dungeon's door (scene 2698, box `CD23`) leads to scene 2705 entrance 57,
 `proc_910 0xcd22 1 57`, the centre of box `CD22` at (640, 256, 2688), where
 the game put the player.
 
-Items: `proc_1120` creates either the pickup (`cmd 0xB745 0xDDCF I: category
-item s: x y z`) or, for chests, actor `0x430D` whose event spawns it. The item
-sits at the centre of its cell (x + 128, z + 128). `flags` low byte selects
-the "already taken" flag table (1: 48 flags at `r708[0x13f]`, 2: 256 at
-`r708[0x41]`) and `flag` the index. Category 0 items are named by strings
+Procedure 1120 creates a container with native command DDCF. Mode 1
+uses a delayed task (430D) and enables the bobbing animation. Procedure
+1127 shifts each coordinate by 128 or 64 depending on neighboring heights.
+The low byte of `flags` selects temporary tracking (1) or persistent
+tracking (2). For temporary items, `flag` indexes 48 placed bits at
+`r708[0x13f]` and 48 collected bits at `r708[0x139]`. For persistent
+items the corresponding tables begin at `r708[0x41]` and `r708[0xec]`.
+Procedure 1122 also writes the current-lap table at `r708[0x10c]`.
+The arrays hold 256 bits and the scripts accept indices 0 through 245.
+
+Category 0 items are named by strings
 988 + item (#988 回復薬, #989 大地の実, ... #1001 太陽の実 = item 13; their
 descriptions are 1043 + item); the first dungeon holds 太陽の実 (13) and
 大地の実 (1). The other categories (1, 2, 4, 6, 8, 9) are not mapped to names

@@ -1,17 +1,14 @@
 """Rank, reward and statue data, including a boundary check in the original VM."""
-import csv
 import os
 from pathlib import Path
 import shutil
 import struct
-import subprocess
-import tempfile
 import unittest
 
 from tools.gclsubset import missions, project as p
+from tools.gclsubset import vmcheck
 
 BASE = Path(os.environ.get("BOKTAI3_ROM", p.ROOT / "baserom.gba"))
-HARNESS = p.ROOT / "tools/emu/harness"
 
 
 @unittest.skipUnless(BASE.is_file() and shutil.which("node"), "needs baserom.gba and node")
@@ -62,7 +59,7 @@ class MissionTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, error):
                     missions.rebuild(source, base)
 
-    @unittest.skipUnless(os.access(HARNESS, os.X_OK), "needs the local mGBA harness")
+    @vmcheck.needs_harness
     def test_rank_vm(self):
         # At boot, directly call the unchanged rank script. The VM must read
         # the actual halfword, multiply by 60 and include the exact boundary.
@@ -80,20 +77,11 @@ class MissionTest(unittest.TestCase):
                    1430: p.describe(1430)["source"].replace("{", "{\n" + "\n".join(conditions), 1)}
         boot, _ = p.rebuild(scripts)
         for change in (False, True):
-            with self.subTest(edited=change), tempfile.TemporaryDirectory(dir=p.ROOT / "build") as temp:
-                folder = Path(temp)
+            with self.subTest(edited=change):
                 if change:
                     source["sealed_prison"]["eradication"]["5"]["minimum_seconds_left"] -= 1
                 image, _ = missions.rebuild(source, boot)
-                (folder / "test.gba").write_bytes(image)
-                (folder / "run.txt").write_text("trace off\nrtc 1735732800\nprobe call 0821AD08\n"
-                                                "wait 120\nunprobe\n")
-                run = subprocess.run([HARNESS, folder / "test.gba", folder / "run.txt", folder],
-                                     cwd=folder, capture_output=True, timeout=30,
-                                     env={**os.environ, "BOKTAI3_NO_COVERAGE": "1", "BOKTAI3_EXEC_ONLY": "1"})
-                self.assertEqual(run.returncode, 0, run.stderr[-500:])
-                with (folder / "probes.tsv").open() as f:
-                    calls = [int(row["r0"], 16) for row in csv.DictReader(f, delimiter="\t")]
+                calls = vmcheck.calls(image)
                 outcomes = [i for i in calls if i in (5762, 5763)]
                 self.assertEqual(calls.count(1246), 120)
                 self.assertEqual(outcomes, [5762 if change and i == 1 else 5763 for i in range(120)])

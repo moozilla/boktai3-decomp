@@ -84,6 +84,7 @@ D401,MessageWindow_QueueIndex,MessageWindow_SetWaitFromScript,high,"08030EAC wri
 D6F7,SlidingDoors_Deactivate,SlidingDoors_ScriptDeactivate,high,"0801E820 receives the quiz door CB37 at the start of 5762 and 5763"
 D9AE,PuzzleBlock,PuzzleBlock_CreateTask,high,"08005778 initializes the puzzle block task; six blocks in 5757 with -m 6"
 DD91,MessageWindow_Open,MessageWindow_OpenFromScript,high,"080311F0 handles the message source and window rectangle; 1019 passes the callback"
+DDCF,CreateContainer,Trigger_CreateContainerFromScript,high,08008820 Trigger_CreateContainerFromScript reads item and trigger parameters for Trigger_CreateContainer
 DDD0,SceneActor_QueuePacket,Packet_QueueFromScript,high,"0802E3BC queues actor ID, kind, command and arguments via SceneMessages_Send. 1151 supplies command 17"
 E083,GameState_AddEquipment,GameState_AddEquipmentFromScript,high,"0822E504 receives -m in 904 during the story 89 to 91 branch"
 E6F2,Sound_FadeOutChannel12,Sound_FadeOutChannel12FromScript,high,"0822B230 receives the fade before the door opens in 5763"

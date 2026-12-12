@@ -20,12 +20,12 @@ use library procedures, decoded here by argument position:
             proc_940-945/951(scene, entrance, ...) do the same without a box
             and are found inside `trap box` event blocks; proc_946(..., box,
             scene, entrance) is a door behind a lock
-  item      proc_1118(category, item, x, z, facing, flags, flag) on the floor
-            (also proc_1131, a random item from a table at x, z: category -1)
-            and proc_1119(category, item, x, z, facing, chest, ?, flags, flag,
-            proc); chest = 1 puts it in a chest (proc_1120 creates actor 0x430D
-            whose event spawns the pickup, cmd 0xDDCF `I: category item`).
-            The item sits at (x + 128, z + 128), the centre of its cell.
+  item      proc_1118(category, item, x, z, facing, flags, flag),
+            proc_1131 (random from a table at x, z, category -1), and
+            proc_1119(category, item, x, z, facing, spawn_mode, hidden, flags,
+            flag, proc) all create containers via 1120 and native DDCF.
+            The legacy chest bool indicates the delayed appearance (mode 1).
+            Procedure 1127 shifts the center away from higher neighbors.
             Category 0 items are named by strings 988 + item (回復薬, 大地の実,
             ...; 太陽の実 = 13); other categories are not mapped yet.
   switch    proc_1087(track, box, flag, value, tile, priority, proc): a floor switch on an
@@ -180,16 +180,18 @@ class Walker:
             o["doors"].append(door)
             return
         if pid in (1118, 1119):
-            chest = pid == 1119 and num(a(6)) == 1
+            mode, hidden = (num(a(6)), num(a(7))) if pid == 1119 else (0, 0)
             flags, flag = (a(6), a(7)) if pid == 1118 else (a(8), a(9))
             o["items"].append(dict(rec, category=num(a(1)), item=num(a(2)), x=num(a(3)), z=num(a(4)),
-                                   chest=chest, flags=flags, flag=num(flag)))
+                                   facing=num(a(5)), spawn_mode=mode, hidden=hidden,
+                                   chest=mode == 1, flags=flags, flag=num(flag)))
             return
         if pid == 1131 and len(ops) >= 9:
-            # place_random_items(table, count, start, x, z, facing, chest, a, proc): one item
+            # place_random_items(table, count, start, x, z, facing, mode, hidden, proc): one item
             # rolled from a text-bank table (proc_1132), not yet taken, at (x, z); its pickup
             # runs proc (2999: the Flame lens and Otenko's lesson)
             o["items"].append(dict(rec, category=-1, item=-1, x=num(a(4)), z=num(a(5)),
+                                   facing=num(a(6)), spawn_mode=num(a(7)), hidden=num(a(8)),
                                    chest=num(a(7)) == 1, random=True, table=a(1), run=num(a(9))))
             return
         if pid in (8796, 1155, 1677, 1030, 1771) and len(ops) >= 3:
@@ -368,9 +370,14 @@ def resolve(scene, hps, names):
     for it in scene["items"]:
         if it["category"] == 0 and it["item"] is not None:
             it["name"] = names.get(CONSUMABLE_NAMES + it["item"])
-        if it["x"] is not None:
-            it["x"] += 128
-            it["z"] += 128
+        if it["x"] is not None and it["z"] is not None:
+            if hpd:
+                it.update(hpmod.item_position(hpd, it["x"], it["z"], it["facing"] if it["facing"] is not None else 2))
+                if it["facing"] is None:
+                    it.pop("flip")
+            else:
+                it["x"] += 128
+                it["z"] += 128
     for en in scene["enemies"]:
         p = en.get("path")
         if hpd and p is not None and 0 <= p < len(hpd["paths"]):
@@ -445,8 +452,8 @@ def summary(s):
         print(f"  door box {d['box']} ({d.get('x')}, {d.get('z')}) -> scene {d['scene']} entrance {d['entrance']}"
               f" via proc_{d['proc']}{cond(d)}")
     for it in s["items"]:
-        print(f"  {'chest' if it['chest'] else 'item'} {it['category']}:{it['item']} {it.get('name') or ''} at "
-              f"({it['x']}, {it['z']}) flag {it['flags']}/{it['flag']}{cond(it)}")
+        print(f"  container {it['category']}:{it['item']} {it.get('name') or ''} at ({it['x']}, {it['z']}) "
+              f"mode {it['spawn_mode']} flag {it.get('flags')}/{it.get('flag')}{cond(it)}")
     for en in s["enemies"]:
         print(f"  enemy {'/'.join(en['families']) or '?'} name {en['name']} path {en['path']} "
               f"at ({en.get('x')}, {en.get('z')}) via proc_{en['proc']} {' '.join(en['args'])}{cond(en)}")

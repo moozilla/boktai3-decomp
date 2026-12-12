@@ -1,16 +1,14 @@
 """Whole-bank integration checks, including a gameplay assertion on the actual VM."""
-import csv
 import os
 import shutil
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
 from tools.gclsubset import project as p, workspace
+from tools.gclsubset import vmcheck
 
 BASE = Path(os.environ.get("BOKTAI3_ROM", p.ROOT / "baserom.gba"))
-HARNESS = p.ROOT / "tools/emu/harness"
 
 
 def easier_first_question():
@@ -323,7 +321,7 @@ class ProjectTest(unittest.TestCase):
             with self.subTest(text=text), self.assertRaisesRegex(ValueError, why):
                 p.rebuild({1: "proc 1 { " + text + " }"})
 
-    @unittest.skipUnless(os.access(HARNESS, os.X_OK), "needs the local mGBA harness")
+    @vmcheck.needs_harness
     def test_quiz_vm(self):
         # Drive the actual judge at boot. Stub only its side effects because
         # the dialogue windows and rock puzzle stage have not been initialized.
@@ -337,18 +335,9 @@ class ProjectTest(unittest.TestCase):
         setup.append("@judge_scale_answer(choice: 1);")
         controls[1430] = p.describe(1430)["source"].replace("{", "{\n" + "\n".join(setup), 1)
         for edits, first in [({}, (5,)), ({5761: easier_first_question()}, (4, 5))]:
-            with self.subTest(first=first), tempfile.TemporaryDirectory(dir=p.ROOT / "build") as temp:
-                dest = Path(temp)
+            with self.subTest(first=first):
                 image, _ = p.rebuild({**controls, **edits})
-                (dest / "test.gba").write_bytes(image)
-                (dest / "run.txt").write_text("trace off\nrtc 1735732800\nprobe call 0821AD08\n"
-                                              "wait 120\nunprobe\n")
-                result = subprocess.run([HARNESS, dest / "test.gba", dest / "run.txt", dest],
-                                        cwd=dest, capture_output=True, timeout=30,
-                                        env={**os.environ, "BOKTAI3_NO_COVERAGE": "1", "BOKTAI3_EXEC_ONLY": "1"})
-                self.assertEqual(result.returncode, 0, result.stderr[-1000:])
-                with (dest / "probes.tsv").open() as f:
-                    calls = [int(row["r0"], 16) for row in csv.DictReader(f, delimiter="\t")]
+                calls = vmcheck.calls(image)
                 calls = [i for i in calls if i in (5761, 5762, 5763, 4949)]
                 self.assertEqual(calls[::2], [5761] * 58)
                 self.assertEqual(calls[1::2], [5763 if weight in accepted else 5762
