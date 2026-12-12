@@ -68,6 +68,17 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     const played = g.frameNo - arrivalFrame;
     return { canReplay, repeatFrames: canReplay && !mods.info() && take.available(played) ? played : 0 };
   }
+  function rewindCall(ids) {
+    if (mods.info()) throw new Error('Pause live JavaScript changes before replaying a script');
+    const recent = scripts.list().recent.filter(r => ids.includes(r.id));
+    if (!recent.length) throw new Error('No recent call. Apply on the next call instead.');
+    const call = recent.reduce((a, b) => a.frame <= b.frame ? a : b);
+    const saved = history.list().past.findLast(r => r.frame < call.frame);
+    if (!saved || g.frameNo - saved.frame > 3600)
+      throw new Error('The call has left the rewind history. Apply on the next call instead.');
+    const frames = g.frameNo - saved.frame;
+    return { saved, holds: take.tail(frames), from: call.id, replayFrames: frames };
+  }
   function settle(reason) {
     const current = sequence;
     sequence = null;
@@ -238,16 +249,25 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     if (cmd.action === 'install') {
       const edits = cmd.edits || [cmd.edit];
       const install = scripts.planMany(edits);
+      const replay = cmd.call ? rewindCall(cmd.from == null ? edits.map(e => e.id) : [cmd.from]) : null;
+      if (cmd.preview) return reply({ from: replay?.from, replayFrames: replay?.replayFrames });
       if (cmd.entrance && !history.canReplay())
         throw new Error('A checkpoint at the main game loop is needed for an entrance replay');
       if (cmd.repeat && (!cmd.entrance || !replayOptions().repeatFrames))
         throw new Error('No complete unmodified recording. Choose Replay entrance instead.');
       const repeat = cmd.repeat ? take.replay(g.frameNo - arrivalFrame) : [];
       const undo = bookmark(edits.length === 1 ? 'Before script ' + edits[0].id : 'Before ' + edits.length + ' edits', true);
-      if (cmd.entrance) restore(null, true);
+      if (replay) restore(replay.saved.id, true);
+      else if (cmd.entrance) restore(null, true);
       install();
       revision++;
       const installed = { undo, idChanged: edits.length === 1 ? edits[0].id : undefined, changedIds: edits.map(e => e.id), active: scripts.list().edits };
+      if (replay) {
+        const { from, replayFrames } = replay;
+        begin(replay.holds, true, state => reply({ ...state, ...installed, from, replayFrames }));
+        sequence.replay = true;
+        return;
+      }
       if (cmd.entrance) {
         // Replay the last quiet stretch of Continue. Prior task instances
         // have gone away. The engine allocates them from the new script.
@@ -300,7 +320,9 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
       if (sequence.probe) sequence.probe.tick?.();
       else if (sequence.arm && n === sequence.at) sequence.probe = sequence.arm();
       const playback = sequence.demo;
-      if (playback && playback.remaining <= 3 && !exposed) {
+      // In a project the first scene may already be on screen at the
+      // ready point. Keep a few seconds before it, including Continue.
+      if (playback && sequence.boot && playback.remaining <= 180 && !exposed) {
         ex.port_video_set_enabled(1);
         exposed = true;
       }
@@ -319,7 +341,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
         settle('player took control');
       }
     }
-    if (ready && !sequence?.replay && !sequence?.probe && n % 12 === 0) history.remember(snapshot());
+    if ((ready || (sequence?.boot && demo?.power && exposed)) && !sequence?.replay && !sequence?.probe && n % 12 === 0) history.remember(snapshot());
   }
   function input(physical) {
     // The worker consumes the latched edge after tick(), during the VBlank
@@ -329,7 +351,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     if (step && !--step.frames) sequence.holds.shift();
     const buttons = sequence?.demo?.input() ?? step?.buttons ?? physical;
     const mask = sequence?.boot || sequence?.replay ? buttons : mods.update(buttons);
-    if (ready && startSave && g.frameNo >= arrivalFrame) {
+    if (startSave && (demo?.power ? exposed : ready && g.frameNo >= arrivalFrame)) {
       if (mods.info()) take.invalidate('A live mod was running');
       take.append(mask, Atomics.load(control, 3));
     }

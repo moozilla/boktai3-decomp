@@ -124,10 +124,12 @@ TOOLS = {
                        "Each entry has id and source. Save these locally for later use.",
                        schema({}), "project"),
     "studio_apply_scripts": ("Compile a group of procedures together. Each needs id and source, or id and "
-                             "remove=true to revert an active edit. Preview first. One undo restores the group.",
+                             "remove=true to revert an active edit. For when=call, replay the last use of "
+                             "procedure from, or the earliest of the edits' most recent calls. "
+                             "Preview first. One undo restores the group.",
                              schema({"edits": {"type": "array", "minItems": 1, "maxItems": 256,
                                      "items": schema({"id": NUMBER, "source": TEXT, "remove": BOOL}, ["id"])},
-                                     "when": choice("next", "entrance", "here"), "preview": BOOL},
+                                     "when": choice("next", "entrance", "here", "call"), "from": NUMBER, "preview": BOOL},
                                     ["edits"]), "apply_scripts"),
     "studio_scripts": ("List the recently executed procedure IDs and frames, active script edits and entrance replay availability.",
                        schema({}), "scripts"),
@@ -137,11 +139,12 @@ TOOLS = {
     "studio_apply_script": ("Change a GCL procedure by replacing exactly one occurrence of find with replace "
                             "or sending complete source. Use preview to compile without changing the game. "
                             "Set when to entrance to replay the room, or here to repeat your inputs up to this frame. "
-                            "The default is next call. Keeps an undo frame.",
+                            "Use when=call to rewind to the latest lookup and replay to this frame. Optional "
+                            "from chooses a different lookup such as the parent procedure. Default next call. Keeps an undo frame.",
                             schema({"id": NUMBER, "source": TEXT, "find": TEXT, "replace": TEXT,
-                                    "when": choice("next", "entrance", "here"), "preview": BOOL}, ["id"]), "apply_script"),
+                                    "when": choice("next", "entrance", "here", "call"), "from": NUMBER, "preview": BOOL}, ["id"]), "apply_script"),
     "studio_revert_script": ("Return one procedure to its original code, optionally replaying the entrance.",
-                             schema({"id": NUMBER, "when": choice("next", "entrance", "here")}, ["id"]), "revert_script"),
+                             schema({"id": NUMBER, "when": choice("next", "entrance", "here", "call"), "from": NUMBER}, ["id"]), "revert_script"),
     "studio_export_ips": ("Build an IPS from scripts, dialogue, art, courses and equipment. dataOnly excludes scripts. coursesOnly selects only courses. "
                           "Live actor field changes are transient and are excluded.", schema({"coursesOnly": BOOL, "dataOnly": BOOL}), "export_ips"),
     "studio_compare": ("Pause and replay this take from boot in mGBA using the current script IPS. "

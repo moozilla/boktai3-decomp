@@ -694,3 +694,21 @@ The [background linker](../../gclsubset/backdrops.py) deduplicates
 then adds entries to the MP and palette directories. Every old ID still
 points to its original payload. Both Studio and the cartridge renderer
 use these same resources.
+
+## Replay a single procedure
+
+**Replay last call** rewinds to just before the latest lookup of the
+selected script. It runs the new procedure with the same buttons and
+sunlight up to the current frame. Use it inside a long trial to tune
+the timing of an event or move an actor without loading the level again.
+
+In `studio_apply_script` and `studio_apply_scripts` use `when: "call"`.
+For multiple edits the replay begins before the earliest of their most
+recent uses. Set `from` to a specific procedure ID to include a parent's
+setup, for example the scene that scheduled a callback. A preview
+includes the chosen ID and replay length. The saved frame restores both
+code and state. Replaying a call needs a continuous recording and an
+earlier rewind sample. Studio keeps the last few seconds of startup for
+recorded projects so you can change a scene already on screen at launch.
+If a callback began earlier or the change should affect every visit,
+restart the project. Verify the export from power-on before sharing it.

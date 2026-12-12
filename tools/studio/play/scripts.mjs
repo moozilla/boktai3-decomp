@@ -146,6 +146,8 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     $('apply').disabled = disabled;
     $('entrance').disabled = disabled || !state?.canReplay;
     $('repeat-input').hidden = !state?.repeatFrames;
+    $('replay-call').hidden = !state?.recent.some(r => r.id === current?.id);
+    $('replay-call').disabled = disabled;
     $('repeat-input').disabled = disabled;
     $('revert').disabled = busy || !current || (!current.edited && !drafts.has(current.id));
     $('patch').disabled = busy || (!state?.edits.length && !session.publication);
@@ -209,7 +211,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
   async function applyAll(cmd, parked = false) {
     const send = parked ? session.parkedCommand : session.command;
     if (busy) throw new Error('A script is already being applied');
-    if (!['next', 'entrance', 'here', undefined].includes(cmd.when)) throw new Error('Choose next, entrance or here');
+    if (!['next', 'entrance', 'here', 'call', undefined].includes(cmd.when)) throw new Error('Choose next, entrance, here or call');
     busy = true;
     buttons();
     const version = serial;
@@ -239,9 +241,11 @@ export function createScriptPanel({ session, execute, toast, pane }) {
       if (version !== serial) throw new Error('The selected script changed while compiling');
       const latest = await send({ action: 'scripts' });
       if (latest.revision !== status.revision) throw new Error('The project changed during compilation');
-      if (cmd.preview) return { preview: true, changes: edits.map(({ id, size, oldSize, remove }) =>
+      const call = cmd.when === 'call', from = cmd.from;
+      const plan = cmd.preview && call ? await send({ action: 'install', edits, call, from, preview: true }) : {};
+      if (cmd.preview) return { preview: true, ...plan, changes: edits.map(({ id, size, oldSize, remove }) =>
         ({ id, size, oldSize, remove })) };
-      const result = await send({ action: 'install', edits,
+      const result = await send({ action: 'install', edits, call, from,
         entrance: ['here', 'entrance'].includes(cmd.when), repeat: cmd.when === 'here' });
       if (!parked) await sync();
       return result;
@@ -293,7 +297,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     let result;
     try {
       message('Compiling the replacement…');
-      if (!['here', 'entrance', 'next', undefined].includes(cmd.when)) throw new Error('Choose next, entrance or here');
+      if (!['here', 'entrance', 'next', 'call', undefined].includes(cmd.when)) throw new Error('Choose next, entrance, here or call');
       const id = cmd.id, repeat = cmd.when === 'here', entrance = repeat || cmd.when === 'entrance';
       const status = await sync();
       let edit = { id, remove: true };
@@ -307,7 +311,9 @@ export function createScriptPanel({ session, execute, toast, pane }) {
         const [compiled] = await compileSet([{ id, source: text }], [], status.free);
         if (cmd.preview) {
           message('Compiled ' + compiled.size + ' bytes. The game is unchanged.');
-          return { id, preview: true, size: compiled.size, oldSize: previous.size, source: text };
+          const plan = cmd.when === 'call' ? await session.command({ action: 'install', edit: compiled,
+            call: true, from: cmd.from, preview: true }) : {};
+          return { id, preview: true, ...plan, size: compiled.size, oldSize: previous.size, source: text };
         }
         edit = { ...compiled, source: text, placement: position };
       } else if (session.project) {
@@ -315,7 +321,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
       }
       if (version !== serial) throw new Error('The selected script changed while compiling');
       message(entrance ? 'Playing the entrance…' : 'Installing the new procedure…');
-      result = await session.command({ action: 'install', edit, entrance, repeat });
+      result = await session.command({ action: 'install', edit, entrance, repeat, call: cmd.when === 'call', from: cmd.from });
       drafts.delete(id);
     } finally {
       busy = false;
@@ -328,6 +334,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     } else if (opened()) await open(cmd.id, undefined, { pause: false });
     else await sync();
     const notice = cmd.action === 'revert_script' ? 'Original script restored' :
+      result.replayFrames ? 'Replayed ' + result.replayFrames + ' frames from script ' + result.from :
       (cmd.when === 'here' ? 'Replayed your controls' : cmd.when === 'entrance' ? 'Replayed the entrance' : 'Installed for the next call');
     message(notice + '. Use the saved frame to undo.');
     if (!opened()) toast(notice);
@@ -345,7 +352,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     lines();
     buttons();
   };
-  for (const [button, when] of [['apply', 'next'], ['entrance', 'entrance'], ['repeat-input', 'here']]) {
+  for (const [button, when] of [['apply', 'next'], ['replay-call', 'call'], ['entrance', 'entrance'], ['repeat-input', 'here']]) {
     $(button).onclick = run(() => execute({ action: 'apply_script', id: current.id, source: source.value, when }));
   }
   $('revert').onclick = run(async () => {
