@@ -643,8 +643,8 @@ class Snapshot:
 
 
 def capture(scope, src, func, reference=False):
-    diff, info = scope.score(src, func, {"AGBCC_INVERSE": "1", "AGBCC_LOOP_TRACE": "1"},
-                             full=True, keep_bytes=not reference)
+    diff, info = scope.score(src, func, {"AGBCC_INVERSE": "1", "AGBCC_LOOP_TRACE": "1",
+                                         "CSE_PATH": "1", "CSE_PATHS": "1"}, full=True, keep_bytes=not reference)
     wd = info["wd"]
     if info.get("g_differs"):
         raise SystemExit(f"{src} has different -g and plain bytes. Cannot map register demands.")
@@ -760,10 +760,11 @@ def run(scope, src, func, env, against=None):
                   transfers=draft.transfers, evictions=draft.evictions, against=against, correspondence=links)
     print(f"{func}  {info['counts']}  shape {info['shape']}")
     if info["shape"] and info["counts"] != "MATCH":
+        import cse_reuse
         import field_address
         import loop_stride
         import pre_shift
-        for mechanism in (pre_shift, field_address, loop_stride):
+        for mechanism in (pre_shift, field_address, loop_stride, cse_reuse):
             if evidence := mechanism.diagnose(scope, src, func, wd, draft.rows):
                 trials.append(evidence)
                 mechanism.display(evidence)
