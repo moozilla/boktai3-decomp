@@ -62,7 +62,7 @@ key,name,callback,confidence,evidence
 4D88,Inventory_CanReceive,Inventory_CanReceiveItemFromScript,high,0822D5D0 passes -k category and -i item to Inventory_CanReceiveItem. Category zero checks ordinary and key slots separately
 4E30,SunClock_GetAuxiliaryState,SunClock_GetAuxiliaryState,high,"08228E94 returns the state used in 1430's tutorial test"
 515D,Map_SetFloor,GameState_SetFloorFromScript,high,0816B734 copies -f into gGameState offset 5AE. 896 saves it on player contact
-5335,Player_SetLife,ScriptActor_SetLevelFromScript,high,0815A5E8 Assigns current life and saved life at GameState 28. Defaults to maximum life. Verified 371 to 460 in battle without a level change
+5335,Player_SetLife,ScriptActor_SetLifeFromScript,high,0815A5E8 Assigns current life and saved life at GameState 28. Defaults to maximum life. Verified 371 to 460 in battle without a level change
 53BF,Sound_StartTrackedSong,Sound_PlayTrackedSongFromScript,high,0822AEE0 1051 passes -i to Sound_PlayTrackedSong. Same effect as E7CA
 582B,Hud_RefreshSprite,Hud_RefreshSpriteFromScript,high,08178008 Hud_RefreshSpriteFromScript. 1281 calls it after setting HUD mode seven
 5986,Player_IsKindFour,PlayerCue_IsStateFour,high,0815A534 returns one exactly when gPlayers[0] exists and kind equals 4. 1213 checks before mission completion
@@ -73,7 +73,7 @@ key,name,callback,confidence,evidence
 6273,TextWindowManager,TextWindowManager_Create,high,08033BD4 TextWindowManager_Create installs the task alongside MessageWindow in 1273 and 6356
 62AA,SceneActor_RequestScriptState,SceneActorRegistry_RequestScriptState,high,08070834 SceneActorRegistry_RequestScriptState. 1156 supplies the Ghost actor name just registered
 65E1,ProjectedSprite_SetPriority,ScriptKeyframe_SetPriorityFromScript,high,08055794 Writes animation.keyframe.priority on the named sprite
-6779,Player_SetEnergy,ScriptActor_SetEnergyMaxFromScript,high,0815A628 Assigns current energy and saved energy at GameState 2C. Defaults to maximum energy
+6779,Player_SetEnergy,ScriptActor_SetEnergyFromScript,high,0815A628 Assigns current energy and saved energy at GameState 2C. Defaults to maximum energy
 6866,GameStart_SetParameters,GameStart_SetParametersFromScript,high,"081E1A2C sets callbacks and menu texts before 1441 creates Game Start"
 6AFF,Sound_FadeOutChannel10,Sound_FadeOutChannel10FromScript,high,"0822B0B0 receives -f 12 after both the prologue crawl and title card"
 6CBE,Otenko_Stop,Otenko_StopFromScript,high,081D105C Stops the scripted Otenko animation at the end of an event in 1036

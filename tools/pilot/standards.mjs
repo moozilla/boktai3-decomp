@@ -50,7 +50,7 @@ export const limits = Object.freeze({
 //   regeneration: Player_IncreaseLifeTowardLimit (stat bonus flag 4 every
 //     period, flag 0 while moving; the status timers items start in modes
 //     1, 3, 4 and 5 instead of healing at once).
-//   script, scene: story scripts that set life or level, and the player's
+//   script, scene: story scripts that set life, and the player's
 //     stats taken from GameState (or full, keyword `l`) when a scene starts.
 //   link: the wireless game's player setup.
 export const lifeGainCauses = Object.freeze({
@@ -62,7 +62,7 @@ export const lifeGainCauses = Object.freeze({
   Player_UpdateStatARestoreAction: 'ability',
   Player_RestoreLifeWithModifier: 'pickup',
   Player_IncreaseLifeTowardLimit: 'regeneration',
-  ScriptActor_SetLifeEnergyFromScript: 'script', ScriptActor_SetLevelFromScript: 'script',
+  ScriptActor_SetLifeEnergyFromScript: 'script', ScriptActor_SetLifeFromScript: 'script',
   PlayerOrbitEffect_UpdateStatTransfer: 'script',
   Player_InitializeStatsFromScript: 'scene',
   Player_RestoreLinkedActionState: 'link', LinkPlayer_InitHealth: 'link',

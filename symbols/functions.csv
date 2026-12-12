@@ -6181,8 +6181,8 @@ addr,name,mode,confidence,source,notes
 0815A534,PlayerCue_IsStateFour,thumb,low,src-alias,"reads player (slot 0) cue struct's state field ""st"" at +0x1c and returns 1 if it equals 4, else 0; likely a script wait/condition predicate"
 0815A554,ScriptActor_IsLocomotionActiveFromScript,thumb,low,cleanup,Queries locomotion activity for the selected player; tentative.
 0815A578,ScriptActor_SetLifeEnergyFromScript,thumb,low,src-alias,
-0815A5E8,ScriptActor_SetLevelFromScript,thumb,low,src-alias,
-0815A628,ScriptActor_SetEnergyMaxFromScript,thumb,low,src-alias,"script cmd: via index i=Script_GetActorIndex(), sets scripted actor's energyMax (+0x428) from keyword 'e' (default = current energy +0x42a), mirrors into game"
+0815A5E8,ScriptActor_SetLifeFromScript,thumb,low,src-alias,GCL 5335 sets current life from -l or fills to maximum and updates GameState life at +0x28
+0815A628,ScriptActor_SetEnergyFromScript,thumb,low,src-alias,GCL 6779 sets current energy from -e or fills to maximum and updates GameState energy at +0x2C
 0815A668,Player_AddExpFromScript,thumb,low,src-alias,"on keyword 'e' calls sub_08159164(value) with the script-given value; sub_08159164 is the same ""on enemy defeated"" reward call used by many enemy deat"
 0815A680,ScriptActor_TestFlagFromScript,thumb,low,src-alias,
 0815A6F4,Player_InitField42C,thumb,low,src-alias,"unconditionally stores constant 1000 into player (slot 0) actor's u16 field at +0x42c, right after the life/energy block; no script or index lookup, l"
