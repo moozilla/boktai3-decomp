@@ -25,7 +25,6 @@
 #include "objects/scene_object.h"
 #include "monsters/golem/golem.h"
 #include "monsters/golem/golem_charge.h"
-#include "engine/math/monster_particle_random.h"
 #include "scene/collision/scene_actor_delayed_response.h"
 #include "scene/actor/scene_actor_init_actor.h"
 #include "scene/motion/scene_actor_chase_shared.h"
@@ -1213,21 +1212,17 @@ void Golem_UpdateSlideImpact(struct ChaseActor *actor, u32 frame)
     }
     if (actor->base.movementProbe[0] & 1) {
         struct SceneExtent velocity, spread;
-        u32 randomOrigin;
         context->shakeStrength = 30;
         context->shakeTimer = 20;
         velocity.x = GolemSlide_Quarter(body->motion.z);
-        /* The recovered origin cancels when a later sample address becomes a table offset. */
-        PARTICLE_RANDOM_CAPTURE_ORIGIN(randomOrigin);
-        velocity.y = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 7;
+        velocity.y = Random_NextSample() & 7;
         velocity.z = GolemSlide_Quarter(body->motion.x);
-        spread.x = (ParticleRandom_ReadRelativeSample(randomOrigin, gRandomTable) & 3) + 15;
-        spread.y = (ParticleRandom_ReadRelativeSample(randomOrigin, gRandomTable) & 7) + 15;
-        spread.z = (ParticleRandom_ReadRelativeSample(randomOrigin, gRandomTable) & 3) + 15;
-        ImpactParticleGroup_SpawnBouncing(
-            ((ParticleRandom_ReadRelativeSample(randomOrigin, gRandomTable) & 3) + 4),
-            ActorMode_SelectOddStateVariant(actor), (void *)&body->position, &velocity, &spread, 45,
-            31);
+        spread.x = (Random_NextSample() & 3) + 15;
+        spread.y = (Random_NextSample() & 7) + 15;
+        spread.z = (Random_NextSample() & 3) + 15;
+        ImpactParticleGroup_SpawnBouncing(((Random_NextSample() & 3) + 4),
+                                          ActorMode_SelectOddStateVariant(actor),
+                                          (void *)&body->position, &velocity, &spread, 45, 31);
         SceneActorPlacement_PlayVariantEventSound((void *)actor, 5);
         if (context->pendingEvent) {
             actor->base.stepDone = 1;
