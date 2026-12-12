@@ -67,6 +67,7 @@ key,name,callback,confidence,evidence
 44CD,ProjectedSprite_SetFrame,ScriptKeyframe_SetFrameFromScript,high,080556D0 Looks up the named entry and calls Anim_LoadKeyframe. 998 plays a series of frames
 4631,EffectManager_RemoveActiveEffects,GunDelHell_Create,high,0800A86C GunDelHell_Create directly returns EffectManager_RemoveActiveEffects. Warp callbacks 963 and 964 clear effects before leaving
 472E,ColorFade,ColorFade_Create,high,08003A68 Creates the color fade task for menu setup in 6356
+4A0A,Collection_UnlockPhoto,Collection_UnlockEntryFromScript,high,08210A60 Sets the photo_mask bit for 1122 category 8
 4AE5,PaletteManager,Palette_GetOrCreate,high,080033FC Palette_GetOrCreate. 1274 supplies different palette resources according to light phase
 4C4D,ScriptActor_ResetActionState,ScriptActor_ResetActionStateFromScript,high,"0815D590 resets the script actor after 1017 in end_event"
 4CCD,SaveData_WritePlayTimeToScript,SaveData_WritePlayTimeToScript,high,"08227ECC Writes zero, session hours and minutes to successive variable references. 2287 displays them for 5092"
@@ -81,11 +82,14 @@ key,name,callback,confidence,evidence
 5986,Player_IsKindFour,PlayerCue_IsStateFour,high,0815A534 returns one exactly when gPlayers[0] exists and kind equals 4. 1213 checks before mission completion
 5C9E,Script_SaveVariables,Script_SaveVariables,high,"08225410 persists the saved transition marker in 976 and clears it in 904"
 5D02,PaletteFade_StartScroll,PaletteFade_StartScrollFromScript,high,08111BC4 PaletteFade_StartScrollFromScript. 6292 starts it at a different threshold to 6325 under the same palette pair
+5D5F,Collection_UnlockDoll,CollectionBook_SetEntryCollectedFromScript,high,08212F70 Sets the doll_mask bit for 1122 category 16 via 1245
 5D74,MovingPlatform_SetRoute,MovingPlatformActor_SetRouteFromScript,high,08103CF8 Route_Start on the named actor reads an ID and mode at point zero
+5FDA,ScriptActor_ClearSceneModeAndActivity,ScriptActor_ClearSceneModeAndActivity,high,"0815A86C Clears sceneMode, active and unk536 on the selected player"
 6057,Script_UnlockControls,ScriptUtility_ClearControlFlagFromScript,high,08056CF8 Clears SCRIPT_ENGINE_CONTROL_LOCK and resumes suspended music. Paired with 6206 in 2567 and 2568
 6206,Script_LockControls,ScriptUtility_SetControlFlagFromScript,high,08056CA4 Sets SCRIPT_ENGINE_CONTROL_LOCK and optionally stops music. 2567 uses this while Otenko blocks the exit
 6273,TextWindowManager,TextWindowManager_Create,high,08033BD4 TextWindowManager_Create installs the task alongside MessageWindow in 1273 and 6356
 62AA,SceneActor_RequestScriptState,SceneActorRegistry_RequestScriptState,high,08070834 SceneActorRegistry_RequestScriptState. 1156 supplies the Ghost actor name just registered
+6389,Collection_HasDoll,CollectionBook_IsEntryCollectedFromScript,high,08212FA0 Tests the same collection book bit. Returns minus one without an index
 65E1,ProjectedSprite_SetPriority,ScriptKeyframe_SetPriorityFromScript,high,08055794 Writes animation.keyframe.priority on the named sprite
 6779,Player_SetEnergy,ScriptActor_SetEnergyFromScript,high,0815A628 Assigns current energy and saved energy at GameState 2C. Defaults to maximum energy
 680E,Lun_Create,Lun_Create,high,0809ECC8 Uses the common attack reader and monster initializer. Spawned in three variants through 1531
@@ -93,6 +97,7 @@ key,name,callback,confidence,evidence
 6AFF,Sound_FadeOutChannel10,Sound_FadeOutChannel10FromScript,high,"0822B0B0 receives -f 12 after both the prologue crawl and title card"
 6CBE,Otenko_Stop,Otenko_StopFromScript,high,081D105C Stops the scripted Otenko animation at the end of an event in 1036
 71E7,ChoiceMenu_Reload,ChoiceMenu_ReloadFromScript,high,"08006E98 sets the text table for the choices; 5760 uses text 5324"
+7245,GameState_ClearBikeOptions,GameState_ClearBikeOptions,high,"0811D358 Clears the saved option slots beginning at 7A8, called by 2508 when granting the first bike"
 7314,SpawnSpriteEffect,SpriteEffectController_CreateFromScript,high,0806BA58 SpriteEffectController_Create gets position and velocity triples with effect graphics 1C1E
 7348,SceneMessages_Start,SceneMessages_ScriptStart,high,"08020DF0 binds a cutscene to scripts by ID; docs/CUTSCENES.md"
 734C,PaletteFade_Start,PaletteFade_StartFromScript,high,08111A48 PaletteFade_StartFromScript. 6292 starts the fade created by CFD2
@@ -112,8 +117,10 @@ key,name,callback,confidence,evidence
 82B3,Map_SetArea,GameState_SetAreaFromScript,high,0816B70C 555 and 541 set the current dungeon using -s before saving gs[0x5ac]
 8337,DisplayTrack_Add,DisplayTrack_AddFromScript,high,08055268 Adds a tagged sprite with optional animation sequence. 1052 invokes the palette command D7F4 on the same tag
 83B2,InteractionPromptManager,InteractionPrompt_CreateManagerTask,high,08009B30 creates the prompt pool with manager count from -n. 1918 asks for one
+852D,Collection_HasAllPhotos,Collection_IsComplete,high,08210AC0 Collection_IsComplete counts unlocked entries and tests for more than 26
 8918,Otenko_ScriptPose,Otenko_CommandFromScript,high,081D0F28 Enters scripted animation and can turn Otenko toward the player. 1035 also turns the player to face him
 8944,ScenePool_AddEntry,ScenePool_CreateEntryFromScript,high,0803D61C 0803CDF0 reads an entry including position and actor resources. 1282 steps the position for each entry
+898D,ScriptActor_ResetCountersFromScript,ScriptActor_ResetCountersFromScript,high,"0815AAB8 Clears gPlayerSolarActionPending, gPlayerActionPending and gPlayerCueTimer"
 8AF6,ProjectedSpriteManager,ScriptKeyframe_CreateManagerFromScript,high,08055B08 Allocates an array of ScriptKeyframeEntry and registers the movement tick. Reuses the existing manager if present
 8B1E,Script_ScheduleRepeating,Script_ScheduleRepeatingFromScript,high,082284C0 creates a repeating delayed task. 947 schedules a 16-frame update
 8B67,SlidingDoors_Activate,SlidingDoors_ScriptActivate,high,"0801E784 receives the quiz door CB37 after the scale answer succeeds"
@@ -126,6 +133,7 @@ key,name,callback,confidence,evidence
 9531,ChoiceMenu_Open,ChoiceMenu_CreateFromScript,high,"08006D44 creates the choice menu with the GCL procedure and options from 1192"
 95A8,LifeCrystal,StrikeCrystal_Create,high,0800C7AC StrikeCrystal_ReceiveHit restores the crystal to maximum health after each break and spawns type one pickups. 2801 places one at cell three three
 9769,Camera_SnapTo,Camera_SnapToFromScript,high,"08226670 sets the camera point; dream entries 58 and 59 in 6554"
+9882,Collection_HasAllDolls,CollectionBook_IsComplete,high,08212FFC CollectionBook_IsComplete tests the ten-entry doll book
 98D8,GameState_SetBikeName,GameState_SetNameFromScript,high,0811D1C0 Copies at most eleven bytes to the bike name at playerName plus 16. 584 uses text 816
 997B,ProjectedSprite_MoveTo,ScriptKeyframe_SetTargetFromScript,high,080557BC Stores the target position and duration. ScriptKeyframe_UpdateEntry linearly interpolates from the current position
 99CA,OrbitingParticles,OrbitingParticles_CreateFromScript,high,"08018CA8 reads position, duration, radius and count. 1120 attaches these to the pickup position"
@@ -142,12 +150,14 @@ A46E,Hud_SetGaugeDisplayFlag,Hud_SetGaugeDisplayFlagFromScript,high,"08178518 ta
 A4FC,MovingPlatform_Create,MovingPlatform_CreateFromScript,high,08103110 Sets up the route and handler by kind. 1114 creates a height-changing platform of kind two
 A61C,TerrainEdgeMarker_SetMode,TerrainEdgeMarker_SetModeFromScript,high,0805606C TerrainEdgeMarker_SetModeFromScript. 867 sets mode one after changing HUD layout
 A69D,Bestiary_IsComplete,Bestiary_AreAllEntriesUnlocked,high,081D5358 Bestiary_AreAllEntriesUnlocked. 2302 tests before the Zazie reward dialogue
+A864,DarkGenerator_BeginInteraction,DarkGenerator_BeginInteraction,high,"081C1E00 Opens a start prompt, resets position and starts DarkGenerator_UpdateInteraction"
 AA62,Map_SetReturnFloor,GameState_SetReturnFloorFromScript,high,0816B780 stores -f in GameState at 5B2. 896 writes this for the coffin
 AB3C,MessageWindow_SetNumber,MessageWindow_SetNumberArgumentFromScript,high,"08030FFC Calls MessageWindow_SetNumberArgument with index and number. 2060 sets GREAT, GOOD and BAD for the smith"
 AB8E,FloorSwitch_Create,FloorSwitch_Create,high,0810067C 081003D0 calls the first or second R script with ten arguments. 1084 installs 1085 and 1086
 ADD2,MessageWindow_AutoAdvance,MessageWindow_SetAutoAdvanceFromScript,high,08031184 reads mode and step before flags. 1196 supplies 1 and 120 for mission objectives
 AE3A,MovingPlatform_SetMode,MovingPlatformActor_SetModeFromScript,high,08103C1C Finds by name and stores m in field E0. 1117 selects mode one after the move command
 AF8E,CountdownTimer_Stop,CountdownTimer_StopFromScript,high,"0805755C CountdownTimer_Stop clears HUD, zeros remaining time and kills the task. 1213 saves the time first"
+B3D1,DarkGenerator,DarkGenerator_CreateFromScript,high,081C27EC DarkGenerator_InitializeFromScript configures the penalty in 1003
 B45F,SaveData_CrossoverPoints,SaveData_GetPoints,high,082281F0 2286 displays this in text 5113 slot zero
 B4B4,Background,Background_CreateFromScript,high,08001D08 creates a background task with flags determining whether it tracks the camera. A fixed 240x160 title card receives BG layer two at zero scroll
 B55A,SunClock_ReadDateTime,SunClock_GetDateTimeFromScript,high,"08228EA0 writes unpacked year, month, day, hour, minute and second into six script references in order"
@@ -178,6 +188,7 @@ D562,ActorRegistry_IgnoreEntry,SceneActorRegistry_IgnoreScriptEntry,high,0804231
 D6F7,SlidingDoors_Deactivate,SlidingDoors_ScriptDeactivate,high,"0801E820 receives the quiz door CB37 at the start of 5762 and 5763"
 D7F4,DisplayTrack_SetPalette,DisplayTrack_SetPaletteTrackFromScript,high,08054CC0 Looks up an existing track by tag. Duration zero or one changes banks immediately as used in 1052 and 1099
 D9AE,PuzzleBlock,PuzzleBlock_CreateTask,high,"08005778 initializes the puzzle block task; six blocks in 5757 with -m 6"
+D9B7,ScriptActor_ClearTimedEventCounter,ScriptActor_ClearTimedEventCounter,high,0815AA7C Clears the selected player's timedEventSlot in GameState counters628
 DA0B,SolarSmithMaterials,SelectionMenu_Create,high,0801B454 SelectionMenu_Initialize takes name tables 817 and 1107 and prompts 4920 from 2127. 0801A9B4 previews 0801B600
 DA5A,Terrain_BoxBounds,Terrain_ExportBoxBoundsFromScript,high,0821E3C0 Writes minimum maximum and midpoint vectors of a TerrainBox with Y scaled by sixteen. 850 and 972 supply identical outputs
 DD91,MessageWindow_Open,MessageWindow_OpenFromScript,high,"080311F0 handles the message source and window rectangle; 1019 passes the callback"
@@ -209,5 +220,6 @@ F200,SceneActor_SetProperties,SceneActorScript_SetPropertiesFromScript,high,0807
 F341,Camera_FollowPlayer,Camera_FollowPlayerFromScript,high,08226894 passes -f to Camera_FollowPlayer. 1104 requests 30 frames
 F3A3,BikePartTables,Modifier_CreateTableTask,high,0811E330 Modifier_LoadTablesFromScript reads five part tables and paired name bases. 1273 loads all five
 F661,DisplayTrack_Hide,DisplayTrack_HideFromScript,high,08054C64 Sets sprite.flags bit zero of the track from DisplayTrack_FindFromScript
+FBC1,Clock_GetDateDifferenceFromScript,Clock_GetDateDifferenceFromScript,high,08228F40 560 passes two year month day triples followed by the result reference
 FD86,Drop_Move,Trigger_MoveDropsByItemFromScript,high,08008A00 Trigger_MoveDropsByItem overwrites the position of every matching movable pickup before its expiry blink. Use as a statement because the result is undefined
 FEBB,TerrainModifier,TerrainModifiers_CreateFromScript,high,080062C4 Calls TerrainModifiers_Create with a shape and position from 1056

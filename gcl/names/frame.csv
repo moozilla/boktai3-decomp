@@ -1,4 +1,7 @@
 proc,storage,name,confidence,evidence
+871,local1,loan_state_mask,high,982 return AND 124. Value 64 selects case four in 872
+871,local2,dungeon_event,high,873 result after applying enabled events
+871,local3,enabled_events,high,Inverts the suppression byte then masks dungeon_event
 899,local1,fade_mode,high,Mode defaults to one and feeds ColorFade_Queue
 899,local2,time_shift,high,Maps 16 to 4 and 32 to 5 for the duration exponent consumed by ColorFade_ApplyCommand
 928,local1,delay_frames,high,"delay or one when nonpositive, passed to Script_ScheduleOnce"
@@ -15,6 +18,8 @@ proc,storage,name,confidence,evidence
 961,local4,base_frame,high,Third scheduled argument goes to WarpCircle option d
 961,local5,render_mode,high,Sixth scheduled argument goes to WarpCircle option P
 978,local1,shortfall,high,Difference between amount and solar bank balance
+982,local1,days_since_loan,high,560 from the loan date to the current date
+1003,local1,step_cost,high,Sets B3D1 accumulator threshold. 50 with doll bonus six and 100 otherwise
 1035,local1,cell_offset_x,high,Player X modulo 256 compared with the half-cell threshold of 128
 1035,local2,cell_offset_z,high,Player Z modulo 256 compared with the half-cell threshold of 128
 1035,local3,otenko_name,high,actor_name_of one is passed to BB34
@@ -121,7 +126,12 @@ proc,storage,name,confidence,evidence
 1807,local1,earned_count,high,Incremented once per earned title
 1818,local1,actor,high,Target from actor_name_of
 1818,local2,opposite_direction,high,Facing rotated by four of eight directions before actor command 3
+2004,local1,chapter,high,story_chapter result selects one of six pairs of Kid lines
+2017,local1,reported_count,high,"2019 result, compared with 2 and 26"
 2123,local1,blues_bonus,high,True when displayed doll is 8. Passed to the result menu wideTimingWindow flag
+2194,local1,prize_row,high,Random index into the two eligible prize arrays
+2194,local2,pool_size,high,Selected pool builder result passed to Random
+2199,local1,pool_size,high,Selected pool builder result used as iteration count
 2212,local1,chapter,high,story_chapter result selects which Wanted requests to post
 2212,local2,handled,medium,run_once result of one causes an immediate return of one
 2289,local1,plants_defeated,high,"Slot one for PLANT in 5098, sum of indices 26 and 20"

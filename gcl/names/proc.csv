@@ -18,6 +18,7 @@ proc,name,params,confidence,evidence
 555,set_dungeon,dungeon,high,"GameState_SetArea receives the ID, Script_SaveVariables then commits gs[0x5ac]"
 557,reset_dungeon_on_entry,dungeon,high,Sets area with 555. Appearance points 1–6 reset switch and candle arrays and run dungeon-specific resets 571–580
 558,update_elapsed_days,,low,compares the saved date r708[0xc2..0xc6] with today (r700[0x56..]); prints 日数差を取得 (got the day difference)
+560,days_between,"year,month,day,previous_year,previous_month,previous_day",high,Signed date difference through FBC1. Returns magnitudes of 65000 for year gaps at least 100
 581,reset_tether_return,,medium,"Initializes coordinates from the player, sets return dungeon to 255 and clears the reentry flags"
 584,initialize_bike_records,,high,"Clears challenge records and modifiers, restores MY BIKE and sets starting resource to 2000"
 585,clear_mission_result,,high,"1214 runs this after showing results. Clears the three mission flags, success bit and rank"
@@ -34,7 +35,9 @@ proc,name,params,confidence,evidence
 868,set_hud_layout,,high,"sets HUD flags, element visibility via 081780D4 and item permissions. 2580–2584 use it before ChallengeMenu"
 869,configure_battle_hud,,medium,"869 follows the boss and BGM in 6165. Sets bit 15, HUD element visibility and item-use flags"
 870,set_sealed_prison_hud_by_story,,medium,while story < 30 enables HUD pages as the Sealed Prison tutorial progresses (story 18 adds a page); called by the 20 prison scenes
+871,select_arrival_event,,high,"872 switches on this result. Returns four for an eligible unpaid loan in state 64, two for other loan notices and dedicated codes for mission arrivals"
 872,scene_is_set_up,,medium,"returns 1 in the special entry branches selected by 871; 5764 and other scene entries perform normal setup only on 0"
+873,select_dungeon_arrival,,high,Entrance points one to six run 7697 and dispatch by dungeon and story
 874,is_dark_light_phase,refresh,high,"SunClock_GetLightPhase returns 0 4 5 on the night branch of 1640, confirmed by Wanted hint 4976"
 875,advance_story,value,high,"story = max(story, value)"
 876,load_stage_raw,"map,tileset,hp",medium,"the loader 884/885 wrap (docs/ASSETS.md, Stage scripts)"
@@ -120,7 +123,17 @@ proc,name,params,confidence,evidence
 974,player_at_path_point,"path,point",high,Checks the player within 127 units of Path_GetPoint in both horizontal axes
 978,charge_solar_bank,amount,high,Uses bank balance first then increases current and cumulative loan amounts by the shortfall
 981,stamp_dark_loan,,high,Seeds dark_loan_state and saves the date if a new loan is needed
+982,update_dark_loan_state,,high,Uses 560 since last loan date. Attempts repayment through 984 on day three or later. Over three days with an unpaid balance leaves state 64 for 871
+983,dark_loan_restricted,,medium,Returns one when no bit in 39 is set in dark_loan_state. Queried at the menu in 1268 and 2148
 984,repay_dark_loan,,high,Uses the Solar Bank then carried energy. Sets state 32 if the balance reaches zero
+985,show_dark_loan_notice,,high,"872 case two, selects the agent by prior penalties, then chooses a message by loan state"
+1000,read_clock,,high,SunClock_ReadDateTime writes the six clock variables
+1001,enter_loan_penalty,,high,"872 case four loads the Dark Generator room, configures the camera and calls 1002"
+1002,begin_loan_penalty,,high,"Increments both penalty counters, classifies the balance at 2000 and 8000, then runs 1003"
+1003,run_loan_penalty,,high,Dialogue by penalty count including Japanese 2037 and 2041. B3D1 starts the Dark Generator with 1004 and 1006 callbacks
+1004,generator_limit_reached,,high,B3D1 limit callback from 1003 resets the penalty step then runs 1005
+1005,end_generator_at_limit,,high,1004 dispatches here on reaching the generator limit
+1006,end_generator_with_reward,,high,B3D1 end callback. Runs the closing scene with an item offer by debt tier
 1007,back_up_dark_loan,,high,"5C9E saves transition, loan, bank and energy fields. 907 backs up the carried IDs"
 1013,retry_after_fade,,high,"Increments retry_count, schedules a fade and requests a restart after 64 frames"
 1014,force_return_from_dungeon,,medium,"sets the forced-return flag. In missions changes the destination to stage 537 entrance 57 and fails the mission, otherwise fades to 1015"
@@ -297,8 +310,10 @@ proc,name,params,confidence,evidence
 1232,create_falling_object,"id,x,y,z,type,flags,parameter,speed,health,power,force",high,2B8C script fields match the native assignments in falling_objects.c
 1233,spawn_scene_indicators,"name,value",medium,"SceneIndicators(name, value_t=0x4211, value_p=value)"
 1235,place_spike_floor,"id,x,z,v,d,period",medium,log 'Contact spike floor'; a SceneIndicator on the floor
+1238,unlock_bike_part,"category,part",high,"GameFlag_Test then GameFlag_Set only if absent, used by 1122 and 2195"
 1243,set_wanted_state,"species,state",high,writes the six-slot table reset by 2212 and advanced to state 3 by 2213
 1244,wanted_state,species,high,reads the six-slot table checked by the Lady before claiming a bounty
+1245,unlock_doll,doll,high,Calls 5D5F with the collection book index from 1122
 1246,mission_rank,"record,remaining_frames",high,four signed halfword thresholds in seconds per row at text 1567. Compares frames from highest to lowest rank and returns 1–5
 1247,record_mission_reward_rank,"record,rank",medium,"keeps a higher rank in r708[0x8a]. First completion clears three flag arrays at 231 plus mission index, used in 1248"
 1248,place_mission_reward,"x,z,facing,,record",high,"table 1568 holds standard items, first reward flags and first rewards. Uses the saved rank to select the column, then passes the item to 1119"
@@ -487,6 +502,7 @@ proc,name,params,confidence,evidence
 1753,play_puppeteer_sound_1366,,medium,"plays sound 1366 from the Puppeteer cutscene (6542)"
 1755,play_vanargand_finale_sound_1222,,medium,"plays tracked song 1222 from director scene 135"
 1771,place_disabled_directional_controller,"id,x,z,orientation,start_proc",high,1031 with disabled one and the same start callback position as 1030
+1772,town_days_between,"year,month,day,previous_year,previous_month,previous_day",high,"Same signed date comparison and FBC1 as 560, without the diagnostic prints"
 1781,award_title,index,high,Sets title_earned for 2284 and the corresponding bit of earned_title_mask
 1782,has_title,index,high,Reads title_earned. 2302 awards Dark Hunter via 1781 if fourth index is clear and bestiary complete
 1785,run_once,"index,a,proc",medium,calls proc and returns 1 only the first time (sets r708[0x19a][index])
@@ -494,6 +510,10 @@ proc,name,params,confidence,evidence
 1787,story_chapter,,high,"0-6 from story ranges 30, 64, 93, 117, 150, 174, 191"
 1788,show_dialogue_error,code,high,"message 5265 '会話リソースエラー エラーコード:' (conversation resource error, error code) with the number"
 1792,place_town_otenko,on_talk,high,Offsets the player position by a cell in the facing direction and passes both coordinates to 8804 with the talk script
+1803,all_required_items_unlocked,,high,Counts the 15 required IDs against the shop item mask
+1804,shop_has_item,item,high,Tests bit item in the two shop_item_mask words
+1805,all_required_swords_unlocked,,high,Counts the 39 required IDs against the shop equipment mask
+1806,shop_has_sword,sword,high,Tests bit sword in the two shop_equipment_mask words
 1807,count_titles,,high,Sums the nine earned flags. 2426 checks for nine to award Grand Master
 1808,count_claimed_bounties,,high,counts Wanted species in state 3 set by 2213
 1816,begin_actor_script_control,id,medium,logs 'Town mode'; Actor_BeginScriptControl(actor_name_of(id))
@@ -504,6 +524,10 @@ proc,name,params,confidence,evidence
 1823,set_script_actor_mode,mode,high,only ScriptActor_SetMode
 1928,sword_shop,,high,Stage 528 entered from 2555. Cheyenne's shop offers swords at text 2793
 1995,item_shop,,high,Stage 529 entered from 2556. Lita offers items in texts 2959 and 2960
+2004,choose_kid_talk,,high,Chapter-specific pairs of Kid lines alternate via toggle 11
+2017,comment_on_photos,,high,"Kid picks 3163, 3170 or 3175 based on 2019"
+2018,kid_accessory_tip,,high,Kid gives accessory advice in 3182
+2019,kid_photo_count,,high,Loops 27 times. Logical AND with a shifted bit returns 27 for any nonempty photo mask
 2052,accessory_shop,,high,Stage 530 entered from 2557. Kid offers accessories in texts 3095 and 3096
 2057,load_smith_shop,,high,"2126 loads map 0AF4, interactive terrain overlay 78E3 and camera region A679"
 2058,load_forging_interior,,high,2128 loads the same map 0AF4 and camera region A679 as 2057 without the shop terrain overlay
@@ -530,6 +554,15 @@ proc,name,params,confidence,evidence
 2132,continue_solar_smith,,high,"Door transitions among the shop, material picker, minigame and tutorial on stage 531"
 2146,solar_bank,,high,Stage 532 from 2559. Texts 5126 and 5134 identify Solar Bank and loans
 2155,count_s_rank_courses,,high,Counts zero best ranks in the eleven selectable course slots. 6363 uses the same condition to grant prizes
+2191,show_bike_points,,high,Shows 5045 with current points then offers exchange
+2192,offer_point_exchange,,high,Schedules choice menu 5047 and callback 2193
+2193,choose_point_exchange,choice,high,"Choices 0 to 2 roll prizes at 300, 600 or 1200 points"
+2194,draw_bike_prize,cost,high,Builds the pool at the selected price and picks a random row
+2195,redeem_bike_prize,,high,"Checks funds and item bag capacity before granting a Special, Option or item and deducting points"
+2196,pool_for_300_points,,high,"Filters the first six of eight stored prizes, omitting already unlocked parts"
+2197,pool_for_600_points,,high,"Filters eight stored prizes, omitting already unlocked parts"
+2198,pool_for_1200_points,,high,"Filters eight stored prizes, omitting already unlocked parts"
+2199,count_remaining_prize_parts,cost,high,Builds the pool at this price then counts categories below 128
 2201,coffin_bike_shop,,high,Stage 533 entered from 2560. Coach introduces biking in 3361 and 3362
 2207,return_to_bike_shop,,high,2209 returns via 2201 door 49 in stage 533
 2208,leave_course_menu,,high,6358 enters 2209 at stage 533 after cancelling the course picker
@@ -543,6 +576,8 @@ proc,name,params,confidence,evidence
 2217,give_skeleton_bounty,,high,"Lady text 3576 names Skeleton+, table 5453, pickup flag 214"
 2218,give_hound_bounty,,high,"Lady text 3568 names Hound+, table 9837, pickup flag 212"
 2219,give_vorn_bounty,,high,"Lady text 3572 names Vorn+, table 5454, pickup flag 213"
+2220,all_fifteen_at_rank_five,,high,Returns success only for fifteen mission_best_rank entries equal to five
+2222,count_ranked_missions,first,high,Counts nonzero ranks for five missions with stride three
 2284,fill_title_list,,high,Loads texts 5060 through 5068 into message slots for earned titles and 5059 for unknown ones
 2285,open_records_menu,,high,Uses 5088 or 5090 depending on Crossover battles and installs 2286 as choice callback
 2286,select_records_page,choice,high,"Dispatches to game data, purification, bike or crossover using the order of 5090"
@@ -554,11 +589,13 @@ proc,name,params,confidence,evidence
 2292,show_counter,"slot,value,max",high,Applies 2291 then MessageWindow_SetNumber for the numbered message slot
 2293,lady_records,,high,Stage 534 entered from 2561. 2212 handles Wanted rewards and 3550 introduces the record book
 2370,zazie_star_reading,,high,Stage 535 entered from 2562. Zazie offers star reading at 3759
+2389,print_days_between,"year,month,day,previous_year,previous_month,previous_day",high,Same signed FBC1 computation as 560 with extra prints
 2391,ennio_clock_shop,,high,"Stage 536 from 2563. 2376 places Ennio, whose texts 3944 through 3946 explain daily adjustments"
 2402,show_doll_reaction,doll_or_status,high,Violet reacts to ten doll IDs or to cancellation and the change limit using text 4031 through 4053
 2494,request_doll_change,,high,"Checks elapsed time, counts doll changes and calls 2400 before opening 2495"
 2495,open_doll_collection,,high,Remembers the previous doll and selects the doll collection route at entrance 47
 2498,check_doll_change,,high,"Compares the previous and current doll, refunds a change if identical, prints doll and change count, calls 2402"
+2508,give_vector_coffin,,high,Adds item 43. On the first lap resets bike parts and records and unlocks course zero
 2510,choose_displayed_doll,doll,high,A2DB close callback from 2539 updates the active doll. ID 4 also records the current clock
 2524,show_wanted_hint,,high,selects among the six request hints 4976 through 4986 using the Wanted state table
 2537,violet_doll_room,,high,Stage 537 entered from 2564. Violet describes decorating the room at 4023

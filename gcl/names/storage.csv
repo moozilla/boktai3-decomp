@@ -1,5 +1,7 @@
 storage,name,confidence,evidence
-gs:0x14:t1,show_terrain_markers,medium,TerrainEdgeMarker_UpdateVisibility requires this flag in mode zero. Also consulted by script_keyframe_pool.c
+gs:0x10:t1,input_direction_option,high,StatusOptions_SaveOptions stores the first setting at values08[4]. Player_UpdateDirectionHistory offsets input by the saved direction setting minus one
+gs:0x12:t1,text_character_delay,high,"StatusOptions_SaveOptions stores 4, 2 or 1 according to the second setting. MessageWindow uses it as default characterDelay"
+gs:0x14:t1,show_terrain_markers,high,StatusOptions_SaveOptions third setting gates TerrainEdgeMarker_UpdateVisibility and script_keyframe_pool
 gs:0x160:t1(48),accessory_ids,high,01AB initializes all 48 slots. 0813EDDC reads the four selected indices from 58 to 5E then resolves the item IDs here
 gs:0x18:t1(4),base_stats,high,"539, 544 and 545 use indices zero to two, corresponding to GameState.baseStats. Index three is padding in that C view"
 gs:0x20:t1(4),stat_bonuses,high,"544 resets indices zero to two, corresponding to GameState.statBonuses. The script declares a fourth element"
@@ -15,17 +17,19 @@ gs:0x38:t1,alternate_life,high,Player_SaveStateSnapshot selects this current lif
 gs:0x3a:t1,alternate_energy,high,Player_SaveStateSnapshot selects this current energy slot in mode six
 gs:0x40:t1,player_level,high,"GameState.level. 539 computes starting stats from twice the level, 591 assigns the dungeon default"
 gs:0x48:t9,reward_total,medium,GameState.rewardTotal is capped at 999999 and reset by 544
-gs:0x502:t1,player_particle_rate,medium,"Player emission cadence depends on GameState.playerParticleRate, saved by 1015 and 2534"
+gs:0x502:t1,player_particle_rate,high,Player emission cadence depends on this secondary exposure counter. Solar_UpdateSaturatedExposure increases it in strong sunlight after solar_exposure reaches 30000
+gs:0x504:t9,solar_exposure,high,Solar_UpdateExposureStats adds solar gain every 64 frames and saves the timestamp on saturation at 30000
 gs:0x50:t1,selected_equipment_slot,high,GameState.itemSlot selects a sword slot below eight and a frame slot starting at eight
 gs:0x50c:t9,dark_loan_balance,high,978 adds the Solar Bank shortfall. 984 repays from the bank then carried energy. 1002 tests 2000 and 8000
 gs:0x51c:t9,dark_loan_total,high,"978 increments alongside outstanding debt, 984 only reduces the latter. 2288 maps this to slot nine in 5095"
 gs:0x520:t9,solar_energy_total,high,"2288 assigns slot seven of 5094, the solar energy amount in Soll"
 gs:0x530:t1,times_spotted,high,2288 assigns slot six of 5093
-gs:0x534:t1,dark_loan_count,high,1002 increments to 9999 and 2288 displays the count in 5095 slot ten
+gs:0x534:t1,loan_penalties,high,"Japanese 5095 slot ten counts punishments. 1002 increments at the start of the Dark Generator penalty, reached via 872 case four and 1001. Borrowing in 978 does not increment it"
 gs:0x536:t1,earned_title_mask,high,1781 sets the matching bit for each of nine titles. 2426 sets 512 for Grand Master via 2429 and text 4245
 gs:0x538:t1,enemies_defeated,high,2289 uses slot zero for the total in text 5097
 gs:0x53a:t1(40),enemy_defeat_counts,high,"2289 and 2290 fill texts 5098 through 5108 by species, summing grouped enemies into single counts"
 gs:0x58:t1,head_slot,high,First of four accessory inventory indices used by 0813EDDC. 0070 trial changed head item 9 to 10
+gs:0x596:t1,doll_mask,high,5D5F writes and 6389 tests one of ten collection book bits. 1122 gives a stuffed doll via 1245
 gs:0x598:t1,solar_bank_rate,high,SolarBank_ApplyInterestFromScript multiplies balance by this value then divides by 64 each day
 gs:0x59e:t1,playthrough_lap,high,GameState.lap in include/system/game_state/game_state.h. 543 increments before resetting the story for another playthrough
 gs:0x5a4:t9,current_scene,high,"976 stores a scene procedure; the current scene in gcl/examples/prologue.md"
@@ -46,6 +50,7 @@ gs:0x61c:t9,countdown_total,high,"Hud_UpdateCountdownDisplay second parameter, p
 gs:0x638:t9,mode_two_input_ticks,high,Player_RecordInputTicks counts frames with input in action mode two
 gs:0x63c:t9,mode_one_input_ticks,high,Player_RecordInputTicks counts frames with input in action mode one
 gs:0x664:t1,times_forged,high,2124 increments after forging. 2288 reads the record for the count in text 214
+gs:0x728:t9,photo_mask,high,"4A0A sets the bit for one of 27 photos, 852D counts them. Kid checks it with logical AND in 2019"
 gs:0x742:t1,continue_count,high,"976 increments to 9999, 2288 assigns slot four of 5093"
 gs:0x748:t9(2),shop_equipment_mask,high,1806 indexes the two unlockedEquipment words. 586 and 587 initialize the bits
 gs:0x750:t9(2),shop_item_mask,high,1804 indexes the two unlockedItems words. 588 and 589 initialize the bits
@@ -55,6 +60,10 @@ gs:0x75e:t2,seen_endings,high,6614 sets one bit per ending. 1159 counts those bi
 gs:0x75f:t2,wireless_results_seen,medium,"1657 increments after WirelessGame_BeginResults, capping at 100"
 gs:0x77c:t9,carried_soll,medium,"984 deducts any debt left after the Solar Bank. 548 starts it at 500, and the player drains it in pile mode"
 gs:0x780:t9(4),player_name_words,high,541 preserves four words of playerName. The bike name begins 16 bytes later
+gs:0x7a0:t1,bike_front,high,ModifierMenu_ValidateSavedSelection maps category 0 to slot 0. 1122 gives Bike Front
+gs:0x7a2:t1,bike_tire,high,ModifierMenu_ValidateSavedSelection maps category 2 to slot 1. 1122 gives Bike Tire
+gs:0x7a4:t1,bike_body,high,ModifierMenu_ValidateSavedSelection maps category 1 to slot 2. 1122 gives Bike Body
+gs:0x7a6:t1,bike_special,high,ModifierMenu_ValidateSavedSelection maps category 3 to slot 3. 1122 gives Bike Special. 2508 initializes to minus one
 gs:0x7b0:t1,solar_bank_balance,high,SolarBank_GetBalance and SolarBank_SetBalanceFromScript both use GameState plus 7B0. SolarBank_ApplyInterestFromScript applies the rate
 gs:0x7b2:t1,bike_points,high,"2286 assigns slot zero of 5110. StageResults_UpdateScoreSummary adds the time and action score, capping at 9999"
 gs:0x7b4:t1,bike_battles,high,2286 assigns slot one of 5111 and divides wins by this. LinkSelection_WaitForReadyParticipants updates the count
@@ -80,14 +89,32 @@ r700:0x10:t9,return_scene,medium,"3 receives scene 2544 from 1; 1015 uses it at 
 r700:0x10c:t9,rank_two_frames,high,"1246 final threshold in row 1567 times 60, below this rank is 1"
 r700:0x119:t2,dialogue_step,high,"6542 and other director scripts alternate message and wait states; docs/CUTSCENES.md"
 r700:0x14:t9,dungeon_exit_scene,medium,"4 receives the exit scene from 1; 2588 and 2589 use it"
+r700:0x152:t2,shop_unlocked_count,high,1803 and 1805 count required entries present in the shop bitmaps
 r700:0x153:t2,wanted_count,high,counts species with a selected status in 1808 and 12010
+r700:0x15c:t1(15),required_shop_items,high,1803 tests each of these IDs through 1804 against shop_item_mask
+r700:0x17a:t1(39),required_shop_swords,high,1805 tests each of these IDs through 1806 against shop_equipment_mask
 r700:0x18:t9,dungeon_entry_scene,medium,"5 receives the alternate scene from 1; 2590 uses it"
 r700:0x1c8:t1,saved_player_facing,high,1817 saves this before dialogue. 1818 faces the talker back toward the player
 r700:0x1c:t9,mission_exit_scene,medium,"6 sets this; 1213 uses it with entrance 67"
+r700:0x1ca:t2,reported_photo_count,high,2019 increments for each successful test and returns the result to 2017. In stock this is 27 for any nonempty collection
 r700:0x1cb:t2,forge_result_line,high,2060 selects which of four result messages 2061 loads
 r700:0x1cc:t1,forge_route,high,"2132 dispatches 1 materials, 2 minigame, 3 results and 4 cancel"
+r700:0x1d6:t1,point_cost,high,2194 stores the selected price. 2195 deducts it from bike points after dispensing a prize
+r700:0x1d8:t2,prize_id,high,"2194 picks an eligible ID, 2195 looks it up by category and grants it"
+r700:0x1d9:t2(8),eligible_prize_ids,high,2196 to 2198 compact IDs into this array and 2194 draws a row
+r700:0x1e1:t2,prize_category,high,"2195 gives a Special for 3, Option for 4 or plain item for 128"
+r700:0x1e2:t2(8),eligible_prize_categories,high,2196 to 2198 pair these with eligible_prize_ids. 2199 counts categories below 128
+r700:0x1ea:t2(8),prizes_300_ids,high,2196 initializes eight IDs but its loop considers only the first six
+r700:0x1f2:t2(8),prizes_300_categories,high,2196 pairs each of the first six categories with prizes_300_ids
+r700:0x1fa:t2,eligible_prize_count,high,2196 to 2198 append at this index then return the number of eligible prizes
+r700:0x1fb:t2(8),prizes_600_ids,high,2197 filters eight IDs for the 600 point exchange
+r700:0x203:t2(8),prizes_600_categories,high,2197 tests ownership for each category below 128 paired with prizes_600_ids
 r700:0x20:t9,mission_return_scene,medium,"7 sets this; 1014 overrides the three fields that 1217 passes to 943"
+r700:0x20b:t2(8),prizes_1200_ids,high,2198 filters eight IDs for the 1200 point exchange
+r700:0x213:t2(8),prizes_1200_categories,high,2198 tests ownership for each category below 128 paired with prizes_1200_ids
+r700:0x21b:t2,remaining_prize_parts,high,2199 counts eligible categories below 128 and reports the number of parts
 r700:0x21c:t2,pending_bounty,high,2212 selects the first defeated species with an unclaimed reward or 255
+r700:0x21e:t2,ranked_mission_count,high,2221 counts all nonzero ranks. 2222 counts five missions spaced three apart
 r700:0x224:t2,displayed_title_count,high,2284 increments for each earned title placed in the message slots
 r700:0x226:t1,crossover_points,high,2286 maps B45F to slot zero in 5113
 r700:0x228:t1,crossover_battles,high,2286 maps 2354 to slot one in 5114 and uses it as win rate denominator
@@ -128,6 +155,7 @@ r700:0x5a:t1,clock_day,high,B55A third output in 558. Clock_UnpackDate writes th
 r700:0x5c:t1,clock_hour,high,B55A fourth output from gSunClock.baseHour
 r700:0x5e:t1,clock_minute,high,B55A fifth output from gSunClock.baseMinute
 r700:0x60:t1,clock_second,high,B55A sixth output from gSunClock.extra6. SunClock_GetSecond returns that field and 1218 uses it modulo six
+r700:0x62:t1,day_difference,high,"FBC1 writes its date difference to this reference for 560, 1772 and 2389"
 r700:0x64:t1,point_y,high,"3DB8 writes the Y coordinate between X and Z; 0CD4 also writes floor height here in 1687"
 r700:0x6:t1,dungeon_entry_stage,medium,"1 assigns by dungeon; paired with r700[0x18] in 2590"
 r700:0x6c:t1,scene_flags,high,"861 and 862 OR these flags; 863 tests them"
@@ -161,6 +189,9 @@ r700:0x9c:t1,exit_facing,high,971 derives this from the box and player angle. 95
 r700:0xa2:t1,defeat_retry_stage,high,1144 argument eleven. 976 saves as current stage during a defeat event
 r700:0xa4:t9,defeat_retry_scene,high,1144 argument nine. 976 saves as current scene during a defeat event
 r700:0xa8:t1,defeat_retry_entrance,high,1144 argument ten. 976 saves as appearance point during a defeat event
+r700:0xaa:t2,loan_penalty_step,high,"1002 resets before 1003, which switches on this byte. 1004 resets it on reaching the Dark Generator limit"
+r700:0xab:t2,loan_penalty_tier,high,"1002 selects zero to two by balance, 1006 selects item checks for the same tiers"
+r700:0xac:t2,generator_start_mode,high,1003 supplies this to DarkGenerator_InitializeFromScript as panel start
 r700:0xad.0:t4,otenko_created,high,1035 and 1676 create BB34 only once then use 8918 to reposition Otenko
 r700:0xad.2:t4,active_block_has_left,high,1066 sets this on first departure. 1065 restores palette only after that
 r700:0xad.4:t4,reward_row_selected,high,1131 clears before scanning the table and sets after dispatching 1132 for the first eligible row
@@ -205,6 +236,7 @@ r700:0xf2:t2,enemy_area_index,high,1204 saves the matching or appended index use
 r700:0xf4:t2,enemy_slot_base,high,1205 sums earlier areas' counts. 1211 and 1212 add the local index before looking up the defeat bit
 r700:0xf5:t2,statue_slot,high,"1219 selects flag 0, 1 or 2 alongside item 50, 51 or 52. 1220 tests all three"
 r700:0xf8:t1,statue_dungeon_number,medium,1218 stores the one-based counterpart of its dungeon argument. No other use is known
+r700:0xfc:t1,flag_was_set,high,"GameFlag_Test destination for 1238, 1780 and the three exchange prize pools"
 r700:0xff.2:t4,wanted_encounter_rolled,high,1640 refuses a second successful substitution after setting this flag
 r700:0xff.3:t4,character_27_placed,high,"1677 tests and sets this only when asked to place character 27"
 r708:0x10c.0:t4(256),item_collected_this_lap,medium,1122 sets together with item_collected. 550 clears these on each lap and 1126 distinguishes older pickups
@@ -266,6 +298,7 @@ r708:0x74:t1,previous_bgm,high,1051 remembers the previous song here. 1150 resum
 r708:0x76:t1,stage_before_previous,high,953 shifts r708[0x78] here before saving the old stage
 r708:0x78:t1,previous_stage,high,953 copies current_stage before replacing it with the destination
 r708:0x7a:t2(6),wanted_status,high,"1640 requires 1, defeat handler 1641 sets 2, Lady dialogue 2213 claims at 3"
+r708:0x83:t2,loan_penalties_capped,high,548 clears at initialization. 1002 increments with loan_penalties but caps this byte at 100
 r708:0x84:t1(3),statue_stages,high,"1218 reads three stages from table 1569 and 1219 places 50, 51 or 52 in the matching stage"
 r708:0x8a:t2(15),mission_reward_rank,medium,"1247 updates improved ranks, 1248 uses them in reward selection and 1264 clears the redeemed slot"
 r708:0x99:t2,dark_loan_state,high,"981 starts a new debt at two, 984 sets 32 on full repayment"
