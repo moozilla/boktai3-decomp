@@ -85,27 +85,27 @@ void ScriptActor_SetLifeEnergyFromScript(void)
     }
 }
 
-void ScriptActor_SetLevelFromScript(void)
+void ScriptActor_SetLifeFromScript(void)
 {
     struct Player *actor;
     s32 index = Script_GetActorIndex();
     actor = gPlayers[index];
     if (actor) {
-        s32 level = Script_GetKeywordValue('l', actor->maxLife);
-        actor->life = level;
-        gGameState->life = level;
+        s32 life = Script_GetKeywordValue('l', actor->maxLife);
+        actor->life = life;
+        gGameState->life = life;
     }
 }
 
-void ScriptActor_SetEnergyMaxFromScript(void)
+void ScriptActor_SetEnergyFromScript(void)
 {
     struct Player *player;
     s32 index = Script_GetActorIndex();
     player = gPlayers[index];
     if (player) {
-        u32 result = Script_GetKeywordValue('e', player->maxEnergy);
-        player->energy = result;
-        gGameState->unk2c = result;
+        u32 energy = Script_GetKeywordValue('e', player->maxEnergy);
+        player->energy = energy;
+        gGameState->unk2c = energy;
     }
 }
 

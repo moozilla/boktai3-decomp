@@ -395,3 +395,16 @@ EBFF,n,tag,,08055740 Tag read by ScriptKeyframe_FindFromScript
 ED1F,n,tag,,08055708 Tag read by ScriptKeyframe_FindFromScript
 ED1F,f,mirror,,08055708 Nonzero sets display flag four
 EAB4,A,conditional_visibility,,0805592C When set the entry must be visible and GameState word 14 nonzero to display
+061E,i,player,,0815CB58 Script_GetActorIndex selects a player with default zero
+061E,d,direction,,0815CB58 PlayerCue_Idle keeps current facing when negative
+3613,i,player,,0815CAF0 Script_GetActorIndex selects a player with default zero
+3613,d,direction,,0815CAF0 PlayerCue_Stand keeps current facing when negative
+440F,i,player,,0815A680 Script_GetActorIndex selects a player with default zero
+440F,f,flag,,0815A680 Bit index across the three player flag words
+5335,i,player,,0815A5E8 Script_GetActorIndex selects a player with default zero
+5335,l,life,,0815A5E8 Current life override. Omit to heal to maximum
+6779,i,player,,0815A628 Script_GetActorIndex selects a player with default zero
+6779,e,energy,,0815A628 Current energy override. Omit to refill to maximum
+C3A7,i,player,,0815A578 Script_GetActorIndex selects a player with default zero
+C3A7,l,max_life,,0815A578 Both life values become this amount. Zero by default
+C3A7,e,max_energy,,0815A578 Both energy values become this amount. Zero by default
