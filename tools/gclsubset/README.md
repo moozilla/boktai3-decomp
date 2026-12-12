@@ -530,6 +530,59 @@ those IDs before combining with other mods. `cursor_scene.transition(book)`
 builds just the two-waypoint exit and the arrival in the next room. Start it
 with `@16005();` when the cursor is already on screen in 2799.
 
+### Change equipment during a boss fight
+
+~~~
+build/venv/bin/python -m tools.gclsubset.intervention > build/borrowed.json
+~~~
+
+Open this temporary project in Play with a **copy** of the Vanargand entrance
+save (0070, entrance 47). At the first stage boundary a visitor offers four
+pieces in exchange for a slow life drain. Press A to accept or B to decline.
+At 390 life the visitor offers to undo the swap and restore life. The included
+recording chooses both. Use `--decline` or `--keep` to record either refusal.
+The normal fight resumes after each choice.
+
+The trial edits accessory 10 for the whole cartridge and temporarily overwrites
+the four worn records. They remain changed if you keep the suit, leave the
+room or defeat the boss before the warning. Keep this out of a persistent
+save. The script checks for pieces 9/25/36/46 in slots 0..3 and player mode 0.
+A different initial loadout takes the original first-phase callback. Changing
+equipment yourself during the loan can prevent the repair.
+
+Use `intervention.scripts(book, offer=..., repair=...)` with a pair of
+`(prompt, yes, no)` triples. It produces editable 13052 and 16040–16047.
+Supply `sprites=["cursor"]`, the Book's text rows and the gear edit from
+`intervention.trial()["gear"]`. The callbacks also work without that edit,
+but blue gear alone does not drain life.
+
+* `vanargand(callback)` changes just the first stage callback. The trial
+  adds `damage=86, clear_sides=True`. The threshold counts body damage.
+  While either side has HP, `Vanargand_ApplyPendingDamage` caps that counter
+  one below the threshold. Part damage may lower HP without advancing it.
+  `@resume_vanargand_phase_one();` returns to the native phase sequence.
+* `watch_life(390, 16044, capture=...)` queues GCL for the current map.
+  It retries every three ticks until the player is alive at or below the
+  threshold and outside control flag 0x200 and player kind four. The callback
+  gets the values captured when scheduling. This works for up to eight
+  values. ChoiceMenu forwards four, after the choice in `arg1`.
+* Guard `equip(pieces)` with `wearing(expected)` inside a controlled event.
+  Both take four accessory IDs in head/body/arms/feet order and an optional
+  `slots=` tuple of distinct inventory indices. After writing the records,
+  the script queues motion 11 with command 28. Standing two ticks later runs
+  `Player_OnMotion11Exit` to refresh effects and resistances. Allow several
+  more ticks before resuming play. This sequence was tested in mode 0.
+  The inventory loading command resets the list and leaves active modifiers
+  stale, so it is unsuitable for this swap.
+
+On the included route the first hit deals 86. With the suit, the second
+deals 103. Effect 86 raises the initial attack calculation from 86 to 103
+at 392/460 life, and consumes one life per 15 active updates. Removing
+that effect still gives the same displayed second hit. The moving attack
+collider recomputes its power from 86, then applies the suit's contact
+scale. See `Player_CalculateTotalAttackPower`, `Player_UpdateAttackColliderMotion`
+and `Player_ComputeActionScale` before using the HUD stat as a damage estimate.
+
 ## Interfaces
 
 ~~~js
