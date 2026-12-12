@@ -222,16 +222,16 @@ static inline int HeightInvalid(u32 difference, u32 limit)
 
 void Sabata_UpdateLungeApproach(struct SabataActorState *eventActor)
 {
-    int zero = 0;
+    bool32 reached = FALSE;
     struct SabataActorState *actor = eventActor;
     int dx, dz, angle;
     int speed;
     u32 mask;
     int radiusSquared;
     if (eventActor->changed) {
-        eventActor->changed = zero;
+        eventActor->changed = 0;
         ProximityVolume_TranslateBounds(eventActor->bounds, &eventActor->body.position);
-        actor->animationPhase = 0;
+        actor->animationPhase = reached;
         if (actor->attackFlags & 2)
             Sound_PlaySong(0x540);
         actor->attackFlags &= ~2;
@@ -264,25 +264,28 @@ void Sabata_UpdateLungeApproach(struct SabataActorState *eventActor)
     dx = actor->destination.x - eventActor->body.position.x;
     dz = actor->destination.z - eventActor->body.position.z;
     angle = Math_Atan2(dx, dz) & 0xE0;
-    if (dx * dx + dz * dz > radiusSquared) {
+    if (dx * dx + dz * dz <= radiusSquared) {
+        reached = TRUE;
+    } else {
         struct SceneActorBody *base = &actor->body;
         struct ContactPosition position;
         SetVelocity(&position, angle, speed);
         AddPosition(&position, base, &position);
-        if (!HeightInvalid(TerrainHeight(&position) - actor->floorHeight + 511, 766))
-            goto advance;
+        reached = HeightInvalid(TerrainHeight(&position) - actor->floorHeight + 511, 766);
     }
-    eventActor->body.motion.x = dx;
-    eventActor->body.motion.z = dz;
-    actor->animationPhase = 1;
-    SceneActors_StartEightDirectionAnimation(eventActor, &actor->graphics,
-                                             &actor->animationResource, 0xF4, 1, 1, 4);
-    return;
-advance:
-    SetHorizontalVelocity(eventActor, angle, speed);
-    Sabata_SetReactionDirection(eventActor, angle);
-    SceneActors_StartEightDirectionAnimation(eventActor, &actor->graphics,
-                                             &actor->animationResource, 0xF9, 1, 1, 4);
+
+    if (reached) {
+        eventActor->body.motion.x = dx;
+        eventActor->body.motion.z = dz;
+        actor->animationPhase = TRUE;
+        SceneActors_StartEightDirectionAnimation(eventActor, &actor->graphics,
+                                                 &actor->animationResource, 0xF4, 1, 1, 4);
+    } else {
+        SetHorizontalVelocity(eventActor, angle, speed);
+        Sabata_SetReactionDirection(eventActor, angle);
+        SceneActors_StartEightDirectionAnimation(eventActor, &actor->graphics,
+                                                 &actor->animationResource, 0xF9, 1, 1, 4);
+    }
 }
 
 void Sabata_UpdateTimedAnimation(struct SabataActorState *actor, s32 tick)
