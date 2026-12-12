@@ -28,7 +28,7 @@ static inline u32 HasActionFlag(struct Player *p, u32 mask)
         return *flags & bits;
     }
 }
-static inline const u16 *ReloadInput(struct Player *p)
+static inline const struct RuntimePadState *ReloadInput(struct Player *p)
 {
     return p->inputKeys;
 }
@@ -125,15 +125,15 @@ s32 Player_SelectActionSequence(struct Player *p)
             break;
         default:
             if (p && IsSceneFive(p)) {
-                if (((p->inputKeys[1] & 1) &&
+                if (((p->inputKeys->pressed & 1) &&
                      (u8)Trigger_TryOpenNearby(&p->positionalEffectGroup)) ||
-                    (s16)p->directionHistory[0] == -1 || (ReloadInput(p)[0] & 0x100))
+                    (s16)p->directionHistory[0] == -1 || (ReloadInput(p)->held & 0x100))
                     ActorSequence_Begin(p, 0, 0);
                 else
                     ActorSequence_Begin(p, 1, 0);
                 break;
             }
-            if (p->inputKeys[1] & 0x200) {
+            if (p->inputKeys->pressed & 0x200) {
                 if (p->actionMode == 6) {
                     ActorSequence_Begin(p, 2, 0);
                     break;
@@ -150,7 +150,7 @@ s32 Player_SelectActionSequence(struct Player *p)
                 ActorSequence_Begin(p, mode, 0);
                 break;
             }
-            if (p->inputKeys[1] & 2) {
+            if (p->inputKeys->pressed & 2) {
                 if (p->actionMode == 2) {
                     ActorSequence_Begin(p, 38, 0);
                     break;
@@ -174,7 +174,7 @@ s32 Player_SelectActionSequence(struct Player *p)
                 ActorSequence_Begin(p, 3, 0);
                 break;
             }
-            if (p->inputKeys[1] & 1) {
+            if (p->inputKeys->pressed & 1) {
                 if (p->actionMode == 2) {
                     if (p->historyDirectionMode == 1)
                         ActorSequence_Begin(p, 38, 0);
@@ -205,7 +205,7 @@ s32 Player_SelectActionSequence(struct Player *p)
                 ActorSequence_Begin(p, 7, 0);
                 break;
             }
-            if ((s16)p->directionHistory[0] == -1 || (p->inputKeys[0] & 0x100) ||
+            if ((s16)p->directionHistory[0] == -1 || (p->inputKeys->held & 0x100) ||
                 p->historyDirectionMode == 1) {
                 ActorSequence_Begin(p, 0, 0);
             } else

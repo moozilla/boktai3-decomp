@@ -44,7 +44,7 @@ void Player_UpdateChargedSpinAttack(struct Player *p)
                 if (p->energy <= 9) {
                     Player_PlayLocalSong(p->slot, 0xD5);
                     Player_SetTetherMode(p, 3, 5);
-                } else if (p->inputKeys[0] & 2) {
+                } else if (p->inputKeys->held & 2) {
                     Player_SetTetherMode(p, 3, 2);
                 } else {
                     Player_PlayLocalSong(p->slot, 0x203);
@@ -57,7 +57,7 @@ void Player_UpdateChargedSpinAttack(struct Player *p)
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 0x40);
             if (p->tetherFrame == 6)
                 Player_PlayLocalSong(p->slot, 0x1F8);
-            if (!(p->inputKeys[0] & 2)) {
+            if (!(p->inputKeys->held & 2)) {
                 Player_PlayLocalSong(p->slot, 0x203);
                 Player_SetTetherMode(p, 3, 5);
             } else if (++p->tetherFrame > 29) {
@@ -71,7 +71,7 @@ void Player_UpdateChargedSpinAttack(struct Player *p)
         case 4:
             Player_UpdateFacingFromInputHistory(p);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 0x40);
-            if (!(p->inputKeys[0] & 2)) {
+            if (!(p->inputKeys->held & 2)) {
                 u32 power;
                 Player_PlayLocalSong(p->slot, 0x2E9);
                 p->statModifierContext.contactTimer = ((8 - p->facing) & 7) << 5;
@@ -84,14 +84,14 @@ void Player_UpdateChargedSpinAttack(struct Player *p)
             break;
         case 5:
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x25), 0x40);
-            if (p->inputKeys[1] & 2)
+            if (p->inputKeys->pressed & 2)
                 p->statModifierContext.bufferedAttack = 1;
             if (++p->tetherFrame > 4)
                 Player_SetTetherMode(p, 3, 6);
             break;
         case 6:
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 0x40);
-            if (p->inputKeys[1] & 2)
+            if (p->inputKeys->pressed & 2)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.bufferedAttack = 0;

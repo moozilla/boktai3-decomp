@@ -18,7 +18,7 @@ void MotionActor_UpdateMovementAudio(struct CoffinBike *);
 u8 LinkParticipant_IsLocallySelected(struct CoffinBike *);
 void PalFade_Start(void *, s32, u16, s32, s32, s32, s32, s32);
 s32 CharacterModel_GetPrimaryPaletteIndex(void *);
-void ChargeMarker_TickHold(void *, void *, u32);
+void ChargeMarker_TickHold(void *, void *, const struct RuntimePadState *);
 
 static inline void CoffinBike_InitBrakingAnimation(union CoffinBikeAnimationKey *animation,
                                                    struct CoffinBike *p, u8 *entry)
@@ -54,7 +54,7 @@ static inline void CoffinBike_UpdateSecondaryAction(struct CoffinBike *p,
     if (p->motion.secondaryEnabled) {
         if ((p->motion.actionKind) == 5) {
             palette = CharacterModel_GetPrimaryPaletteIndex(&p->model);
-            if (p->input[0] & 1) {
+            if (p->input->held & 1) {
                 if (!sub_08249240(&p->motion.secondaryCallback, 0, p->motion.secondaryCallback)) {
                     if ((p->motion.secondaryLatched) == 1) {
                         PalFade_Start(self, palette, p->motion.palette.paletteId, 0, 0, 16, 1, 1);
@@ -66,7 +66,7 @@ static inline void CoffinBike_UpdateSecondaryAction(struct CoffinBike *p,
                 PalFade_Start(self, palette, p->motion.palette.paletteId, 0, 0, 16, 1, 1);
                 p->motion.secondaryRelease = 0;
             }
-        } else if (p->input[1] & 1)
+        } else if (p->input->pressed & 1)
             sub_08249240(&p->motion.secondaryCallback, 0, p->motion.secondaryCallback);
         if (self->actionKind == 4) {
             if (self->recoveryTimer) {
@@ -93,9 +93,9 @@ static inline void CoffinBike_UpdatePrimaryAction(struct CoffinBike *p,
                                                   struct CoffinBikeMotion *self, u32 kind)
 {
     if (kind == 2) {
-        ChargeMarker_TickHold(self, &p->model, (u32)p->input);
+        ChargeMarker_TickHold(self, &p->model, p->input);
     } else if (kind == 5) {
-        if (p->input[0] & 2) {
+        if (p->input->held & 2) {
             if (!sub_08249240(&p->motion.primaryCallback, 0, p->motion.primaryCallback)) {
                 if (p->motion.primaryLatched) {
                     Anim_SetKeyframes(&p->model.view.parts[1], &p->model.resource,
@@ -123,14 +123,14 @@ static inline void CoffinBike_UpdatePrimaryAction(struct CoffinBike *p,
             self->actionActive = 0;
         }
     } else if (kind == 3) {
-        if (p->input[1] & 2)
+        if (p->input->pressed & 2)
             sub_08249240(&p->motion.primaryCallback, 0, p->motion.primaryCallback);
         if (p->motion.actionCooldown == 1)
             Anim_SetKeyframes(&p->model.view.parts[1], &p->model.resource,
                               p->motion.primaryKeyframes, 2, 0);
         Anim_Step(&p->model.view.parts[1], &p->model.resource);
     } else {
-        if (p->input[1] & 2)
+        if (p->input->pressed & 2)
             sub_08249240(&p->motion.primaryCallback, 0, p->motion.primaryCallback);
     }
     if (self->actionCooldown)

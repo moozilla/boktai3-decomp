@@ -2,6 +2,7 @@
 #define GUARD_PLAYER_H
 
 #include "global.h"
+#include "engine/input.h"
 #include "player/slots.h"
 #include "link/session/link_player_configuration.h"
 #include "engine/math/scene_vec.h"
@@ -266,7 +267,7 @@ struct Player {
     struct EquipmentFlagState equipmentState; /* 0x32C */
     struct PlayerActionRequest actionRequest; /* 0x33C: kinds 6 through 11 qualify for the stat threshold */
     const struct LinkPlayerConfiguration *actionConfig; /* 0x344 */
-    const u16 *inputKeys;     /* 0x348: directional key bits consumed by Player_GetInputDirection */
+    const struct RuntimePadState *inputKeys; /* 0x348 */
     u16 directionHistory[10]; /* 0x34C: signed samples; 0xFFFF means absent (read through s16) */
     u16 basePalette[16];      /* 0x360: actor palette before blending */
     u16 workPalette[16];      /* 0x380: blended palette bound to the active drawable */

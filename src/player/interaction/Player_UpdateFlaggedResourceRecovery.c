@@ -40,7 +40,7 @@ void Player_UpdateFlaggedResourceRecovery(struct Player *p)
                 break;
             }
             Sound_PlaySong(0xcb);
-            if (!(*p->inputKeys & 1)) {
+            if (!(p->inputKeys->held & 1)) {
                 Player_SetActionPhase(p, 4);
                 break;
             }
@@ -69,7 +69,7 @@ void Player_UpdateFlaggedResourceRecovery(struct Player *p)
             p->resetValue6FC = 30;
             Player_SetActionOrigin(p);
             ConvergingEffects_EmitNearParticle(p, &p->actionOrigin);
-            if (!(*p->inputKeys & 1)) {
+            if (!(p->inputKeys->held & 1)) {
                 Sound_StopSong(0xd8);
                 p->chargeSoundActive = 0;
                 Player_SetActionPhase(p, 4);
@@ -86,7 +86,7 @@ void Player_UpdateFlaggedResourceRecovery(struct Player *p)
             Player_SetStatusBits(&p->statusFlags, 0x80);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 10), 64, 1);
             p->resetValue6FC = 30;
-            if (!(*p->inputKeys & 1)) {
+            if (!(p->inputKeys->held & 1)) {
                 Player_SetActionPhase(p, 4);
                 break;
             }

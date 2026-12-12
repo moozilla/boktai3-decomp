@@ -23,7 +23,7 @@ void Player_UpdateSlashAction(struct Player *p)
             Player_SaveActionIndex(p);
             Player_UpdateFacingFromInputHistory(p);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x19), 0x40);
-            if (p->tetherFrame > 6 && !(p->inputKeys[0] & 2)) {
+            if (p->tetherFrame > 6 && !(p->inputKeys->held & 2)) {
                 Player_BeginSlashAction(p);
                 Player_SetTetherMode(p, 3, 4);
             } else
@@ -52,14 +52,14 @@ void Player_UpdateSlashAction(struct Player *p)
             break;
         case 5:
             p->cameraInputProcessed = 0;
-            if (p->inputKeys[1] & 2)
+            if (p->inputKeys->pressed & 2)
                 p->statModifierContext.bufferedAttack = 1;
             if (Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x18), speed))
                 Player_SetTetherMode(p, 3, 6);
             break;
         case 6:
             p->cameraInputProcessed = 0;
-            if (p->inputKeys[1] & 2)
+            if (p->inputKeys->pressed & 2)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.bufferedAttack = 0;

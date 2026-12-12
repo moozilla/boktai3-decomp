@@ -535,7 +535,7 @@ u8 SceneActor_FindNearbyActivePlayer(struct ChaseActor *actor)
             deltaZ = delta->z;
             if (x + (Square(deltaZ)) <= 0x2400) {
                 struct Player *nearby = *cursor;
-                if (nearby->inputKeys[1] & 1) {
+                if (nearby->inputKeys->pressed & 1) {
                     actor->base.tracking.target = &((struct SceneActorChasePlayer *)nearby)->target;
                     return 1;
                 }

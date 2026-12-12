@@ -1,3 +1,4 @@
+#include "engine/input.h"
 #include "global.h"
 #include "system/game_state/game_state_flags.h"
 #include "engine/ram.h"
@@ -261,12 +262,6 @@ struct Size {
     s16 w, h, a, b;
 };
 
-struct Input {
-    u16 held;
-    u16 pad;
-    u16 pressed;
-};
-
 struct Owner {
     u8 filler0[0x20];
     struct ContactPosition pos;
@@ -296,7 +291,7 @@ void ActorMarker_HideSlot(s32);
 s32 SpriteParticle_SpawnSingleFrameBatch(struct ContactPosition *, struct ContactPosition *,
                                          struct Size *, u32, u32, u32, u32);
 
-void ChargeMarker_TickHold(struct Self *self, struct Owner *owner, struct Input *input)
+void ChargeMarker_TickHold(struct Self *self, struct Owner *owner, const struct RuntimePadState *input)
 {
     if (input->held & 2) {
         if (self->value >= self->threshold) {
@@ -322,7 +317,7 @@ void ChargeMarker_TickHold(struct Self *self, struct Owner *owner, struct Input 
             self->timer = 0;
             ActorMarker_HideSlot(owner->markerSlot);
         }
-    } else if ((input->pressed & 2) && self->timer) {
+    } else if ((input->released & 2) && self->timer) {
         self->callback(&self->callback, 0);
         self->timer = 0;
         ActorMarker_HideSlot(owner->markerSlot);

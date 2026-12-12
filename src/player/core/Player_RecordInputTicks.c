@@ -3,7 +3,7 @@
 #include "system/game_state/game_state.h"
 void Player_RecordInputTicks(struct Player *p)
 {
-    if (*p->inputKeys) {
+    if (p->inputKeys->held) {
         if (p->actionMode == 2) {
             if (gGameState->modeTwoInputTicks < 0x7fffffff)
                 gGameState->modeTwoInputTicks++;

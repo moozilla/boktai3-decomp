@@ -12,7 +12,7 @@ static inline u16 MaskKeys(u16 keys, u16 mask)
 s32 Player_GetInputDirection(struct Player *p)
 {
     u32 right;
-    s32 keys = *p->inputKeys;
+    s32 keys = p->inputKeys->held;
     s16 direction = MaskKeys(keys, 0x40) != 0;
     if (keys & 0x80)
         direction |= 2;

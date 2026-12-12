@@ -83,7 +83,7 @@ void Player_UpdateSustainedSpinAttack(struct Player *p)
                 } else
                     enough = 1;
                 power = gGameState->level + desc[1];
-                if (!(p->inputKeys[0] & 2) || !enough) {
+                if (!(p->inputKeys->held & 2) || !enough) {
                     Sound_StopSong(0xCC);
                     Player_SetActionPhase(p, 6);
                 } else {

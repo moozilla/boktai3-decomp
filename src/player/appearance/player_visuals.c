@@ -618,7 +618,7 @@ s32 Player_SelectTimedVisualMode(struct Player *p, s32 mode)
                 } else if (p->scriptStatus[0]) {
                     if (p->kind & 1) {
                         p->scriptStatus[0]--;
-                        if ((*p->inputKeys & 0xF0) || p->tetherMode == 2)
+                        if ((p->inputKeys->held & 0xF0) || p->tetherMode == 2)
                             PaletteLevels_Configure(2, 1, 30, p->effectModes, p->effectCounters,
                                                     p->effectLimits);
                     }
@@ -730,7 +730,7 @@ void Player_UpdateStatusVisuals(void *actor)
 
 void Player_AdvanceEffectTick(struct Player *p)
 {
-    if (p->inputKeys[1] & 0xF3) {
+    if (p->inputKeys->pressed & 0xF3) {
         p->facingChangeEffects++;
     }
 }

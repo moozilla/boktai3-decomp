@@ -96,7 +96,7 @@ void Player_UpdateObjectPush(struct Player *p)
         ActorSequence_Begin(p, 0, 0);
         return;
     }
-    if ((p->tetherPhase == 1) && (p->inputKeys[1] & 1))
+    if ((p->tetherPhase == 1) && (p->inputKeys->pressed & 1))
         Player_SetActionPhase(p, 2);
     switch (p->tetherPhase) {
         case 0:

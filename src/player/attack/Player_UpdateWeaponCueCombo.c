@@ -53,7 +53,7 @@ void Player_UpdateWeaponCueCombo(struct Player *p)
         case 1:
             Player_UpdateAttackFacing(p);
             Player_SetAnimation(p, Player_SelectActionCue(p), record->speed, 2);
-            if (!(p->inputKeys[0] & 2)) {
+            if (!(p->inputKeys->held & 2)) {
                 Player_InitializeActionContact(p);
                 Player_SetActionPhase(p, 2);
             } else
@@ -67,7 +67,7 @@ void Player_UpdateWeaponCueCombo(struct Player *p)
                 InvalidatePreviousAnimation(p);
                 Player_SetActionPhase(p, 3);
             }
-            if (p->inputKeys[1] & 2)
+            if (p->inputKeys->pressed & 2)
                 p->statModifierContext.bufferedAttack = 1;
             p->statModifierContext.contactTimer = 0;
             break;
@@ -83,7 +83,7 @@ void Player_UpdateWeaponCueCombo(struct Player *p)
             }
             p->tetherFrame++;
             p->statModifierContext.contactParameter = 10;
-            if (p->inputKeys[1] & 2)
+            if (p->inputKeys->pressed & 2)
                 p->statModifierContext.bufferedAttack = 1;
             if (phase->forced)
                 forced = 1;

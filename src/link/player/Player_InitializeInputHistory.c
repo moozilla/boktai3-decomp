@@ -4,7 +4,7 @@
 void Player_InitializeInputHistory(struct Player *s)
 {
     s32 i;
-    s->inputKeys = &gPadState[s->slot].held;
+    s->inputKeys = &gPadState[s->slot];
     s->catalogSavedOption = s->actionConfig->catalogOption;
     for (i = 0; i < 10; i++)
         s->directionHistory[i] = 0xFFFF;

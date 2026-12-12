@@ -179,7 +179,7 @@ void CoffinBike_UpdatePostState(struct CoffinBike *p)
             }
         }
     }
-    p->previousInput = *p->input;
+    p->previousInput = p->input->held;
     if (!(p && ((CoffinBike_ReadFlags(p)) & 0x14)))
         (p->activeFrames)++;
 }

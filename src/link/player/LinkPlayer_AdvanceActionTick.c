@@ -3,6 +3,6 @@
 
 void LinkPlayer_AdvanceActionTick(struct Player *p)
 {
-    if (p->inputKeys[1] & 0xF0)
+    if (p->inputKeys->pressed & 0xF0)
         p->facingChangeEffects++;
 }

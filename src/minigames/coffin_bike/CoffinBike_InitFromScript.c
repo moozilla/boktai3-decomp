@@ -160,7 +160,7 @@ s32 CoffinBike_InitFromScript(struct CoffinBike *p)
     SceneTilemap_SetScrollSource(&gCoffinBikeScrollSource);
     gParticipantActors[p->participant] = (struct ScenePoolPlayer *)p;
     CoffinBike_RegisterMessageReceiver(p);
-    p->input = &gPadState[p->participant].held;
+    p->input = &gPadState[p->participant];
     p->attachmentDesc.resource = p->participant;
     Memory_Clear(&p->offsetX, 8);
     return 0;

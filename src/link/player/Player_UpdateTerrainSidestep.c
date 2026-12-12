@@ -33,7 +33,7 @@ void Player_UpdateTerrainSidestep(struct Player *player)
     s32 anim, direction, a, b;
     s32 height, index, speed, frame, delta;
     player->tetherMode = 4;
-    if (p->tetherPhase == 1 && player->inputKeys[1] & 1)
+    if (p->tetherPhase == 1 && player->inputKeys->pressed & 1)
         Player_SetTetherMode(p, 4, 2);
     switch (p->tetherPhase) {
         case 0:
