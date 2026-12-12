@@ -1205,10 +1205,7 @@ void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *actor)
 
 extern s16 gSineTable[];
 
-enum {
-    SPIDER_SLOWDOWN_ACTIVE = 8,
-    SPIDER_SLOWDOWN_ENABLED = 0x10
-};
+enum { SPIDER_SLOWDOWN_ACTIVE = 8, SPIDER_SLOWDOWN_ENABLED = 0x10 };
 
 static inline u8 Spider_HasMovementFlags(const struct Spider *context, u16 required)
 {
