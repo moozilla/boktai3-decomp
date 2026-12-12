@@ -784,11 +784,18 @@ void Ghost_RecoilTowardEndpoint(struct ChaseActor *actor)
         ++actor->base.counter2AC;
 }
 
-static inline void Ghost_MakePolarMotion(struct ContactPosition *out, u32 angle, s32 speed)
+static inline void Ghost_MakePolarOffset(struct ContactPosition *out, u32 angle, s32 radius)
 {
-    out->x = SceneRoute_ScaleComponent(gSineTable[(angle + 64) & 255] * speed);
-    out->y = 0;
-    out->z = SceneRoute_ScaleComponent(gSineTable[angle & 255] * speed);
+    s32 z;
+
+    out->x = SceneRoute_ScaleComponent(gSineTable[(angle + 64) & 255] * radius);
+    GHOST_SET_VERTICAL(out, 0);
+
+    z = gSineTable[angle] * radius;
+    if (z >= 0)
+        GHOST_WRITE_COMPONENT(out, z, z >> 12);
+    else
+        GHOST_WRITE_COMPONENT(out, z, -(-z >> 12));
 }
 
 static inline u16 Ghost_NextRandom(void)
@@ -856,19 +863,6 @@ static inline void Ghost_AddPosition(struct ContactPosition *out,
     out->z = out->z + from->z;
 }
 
-static inline void Ghost_MakeRetreatOffset(struct ContactPosition *out, u32 angle)
-{
-    s32 x, z;
-    s32 speed = 728;
-    u32 zero;
-    x = SceneRoute_ScaleComponent(gSineTable[(angle + 64) & 255] * 728);
-    zero = 0;
-    GHOST_WRITE_COMPONENT(out, x, x);
-    GHOST_SET_VERTICAL(out, zero);
-    z = SceneRoute_ScaleComponent(gSineTable[angle & 255] * speed);
-    GHOST_WRITE_COMPONENT(out, z, z);
-}
-
 // confidence=low: follows a finite curved route toward or away from the player.
 
 void Ghost_AdvanceApproachRoute(struct ChaseActor *actor)
@@ -880,15 +874,16 @@ void Ghost_AdvanceApproachRoute(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         route->index = 0;
         if (Ghost_TestRouteFlags(route, 4)) {
-            Ghost_MakeRetreatOffset(
-                &target, (actor->base.tracking.heading + 128 + (Ghost_NextRandom() & 63)) & 255);
+            Ghost_MakePolarOffset(
+                &target, (actor->base.tracking.heading + 128 + (Ghost_NextRandom() & 63)) & 255,
+                728);
             Ghost_AddPosition(&target, &actor->base.body.position);
         } else {
             target = (*(struct SceneActorChasePlayer **)gPlayers)->target.position;
         }
         Chase_Delta(&delta, &actor->base.body.position, &target);
         route->approachDistance = Ghost_QuarterDistance(delta.x * delta.x + delta.z * delta.z);
-        Ghost_MakePolarMotion(
+        Ghost_MakePolarOffset(
             &route->motion,
             Ghost_OffsetHeading(Ghost_NextMotionRandom(), &actor->base.tracking.heading) & 255, 32);
         Ghost_BuildMovementCurve(actor, &target);
@@ -904,7 +899,7 @@ void Ghost_AdvanceApproachRoute(struct ChaseActor *actor)
         actor->base.body.direction =
             Math_Atan2(route->points[route->index].x - actor->base.body.position.x,
                        route->points[route->index].z - actor->base.body.position.z);
-        Ghost_MakePolarMotion(&delta, actor->base.body.direction, route->routeSpeed);
+        Ghost_MakeRouteMotion(&delta, actor->base.body.direction, route->routeSpeed);
         actor->base.body.motion.x += delta.x;
         actor->base.body.motion.z += delta.z;
         route->motion = actor->base.body.motion;
