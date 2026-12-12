@@ -1,5 +1,6 @@
-#include "engine/math/monster_particle_random.h"
 #include "global.h"
+#include "engine/math/random.h"
+#include "bosses/hresvelgr/motion_entry_layout.h"
 
 #include "engine/engine.h"
 #include "player/player.h"
@@ -13,7 +14,6 @@ void Player_BeginPositionRequest(void *, void *, u32, u32, u32, u32, u32, u32, u
 void Player_ApplyPositionRequest(void *, void *, u32, u32, u32, u32, s32, u32);
 void Hresvelgr_SelectPlayerAnimation(void *, u32);
 void Hresvelgr_SetAnimation(void *, void *, void *, u32, u32, u32);
-void *HresvelgrMotion_CreateWithDelta(void *, void *, u32, u32);
 s32 Math_ApproachEighth(s32, s32);
 void Camera_RequestShake(u32);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
@@ -28,12 +28,6 @@ static inline u8 PlayerCanMove(struct Player *player, u32 mask)
 static inline u32 PlayerHasFlag(struct Player *player, u32 mask)
 {
     return player->statusFlags & mask;
-}
-static inline void SetVector(struct SceneVec *out, s32 x, s32 y, s32 z)
-{
-    out->x = x;
-    out->y = y;
-    out->z = z;
 }
 static inline void AddVector(struct SceneVec *out, struct SceneVec *a, struct SceneVec *b)
 {
@@ -83,7 +77,7 @@ static inline void FindReleaseTarget(void *object, struct SceneVec *out)
                 }
             }
 
-            SetVector(out, 0xb54, 0, 0xb54);
+            Hresvelgr_SetTravelVector(out, 0xb54, 0, 0xb54);
         }
     }
 }
@@ -129,25 +123,22 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
         case 2:
             if (!action->frame) {
                 Hresvelgr_SelectPlayerAnimation(actor, 1);
-                SetVector(&saved->delta, 0, 72, 0);
+                ContactPosition_Set(&saved->delta, 0, 72, 0);
                 FindReleaseTarget(saved, &saved->target);
                 action->frame = 1;
             }
             if (saved->delta.y < 0)
                 ActionState_AdvanceState(action);
             else {
-                struct SceneVec delta;
-                const u16 *table = gRandomTable;
-                s32 rawX = (s32)ParticleRandom_ReadDirectSample(table) >> 3;
-                s32 x = rawX & 31;
-                s32 z = ((s32)ParticleRandom_ReadDirectSample(table) >> 3) & 31;
-                SetVector(&delta, x - 16, 0, z - 16);
+                struct ContactPosition delta;
+                s32 x = (Random_NextSample() >> 3) & 31;
+                s32 z = (Random_NextSample() >> 3) & 31;
+                ContactPosition_Set(&delta, x - 16, 0, z - 16);
                 actor->velocity = saved->delta;
                 saved->delta.y--;
                 if (tick & 1)
-                    HresvelgrMotion_CreateWithDelta(
-                        &saved->animation.position, &delta,
-                        ((s32)ParticleRandom_ReadSample(table) >> 5) % 4, 64);
+                    HresvelgrMotion_CreateWithDelta(&saved->animation.position, &delta,
+                                                    (Random_NextSample() >> 5) % 4, 64);
                 actor->velocity.x =
                     Math_ApproachEighth(actor->position.x, saved->target.x) - actor->position.x;
                 actor->velocity.z =
@@ -165,15 +156,13 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
                 actor->position.y = Terrain_SampleHeight(&actor->position);
                 ActionState_AdvanceState(action);
             } else {
-                struct SceneVec delta;
-                const u16 *table = gRandomTable;
-                s32 x = ((s32)ParticleRandom_ReadDirectSample(table) >> 3) & 31;
-                s32 z = ((s32)ParticleRandom_ReadDirectSample(table) >> 3) & 31;
-                SetVector(&delta, x - 16, 0, z - 16);
+                struct ContactPosition delta;
+                s32 x = (Random_NextSample() >> 3) & 31;
+                s32 z = (Random_NextSample() >> 3) & 31;
+                ContactPosition_Set(&delta, x - 16, 0, z - 16);
                 if (tick & 1)
-                    HresvelgrMotion_CreateWithDelta(
-                        &saved->animation.position, &delta,
-                        ((s32)ParticleRandom_ReadSample(table) >> 5) % 4, 64);
+                    HresvelgrMotion_CreateWithDelta(&saved->animation.position, &delta,
+                                                    (Random_NextSample() >> 5) % 4, 64);
                 actor->velocity = saved->delta;
                 saved->delta.y--;
             }
