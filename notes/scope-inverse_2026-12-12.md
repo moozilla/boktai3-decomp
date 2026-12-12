@@ -99,6 +99,28 @@ order have controller offsets 0, 0xD8, 0x64, 0xCE, 0x1C, 0xCD, 0xC8.
 The assignment of option can use either spelling. The source keeps the
 same spelling as orientation directly above.
 
+To reproduce a larger failure in a single command after preparing the
+draft, change the four scalar script stores together. Keep the variant
+and sprite accesses indexed.
+
+```sh
+src=src/ui/title/tutorial_otenko.c
+f=TutorialOtenko_ConfigureInteractionChildFromScript
+sed -E 's/controller->script\.children\[i\]\.(completionScript|startScript)/slot->\1/g' "$src" > build/tutorial-stride.c
+build/venv/bin/python -m tools.scope.scope build/tutorial-stride.c "$f" inverse
+```
+
+This version loses 203/193 rows. The ROM has four more small immediate
+adds of 220 and the draft multiplies the loop index by 220. The first
+motion test merges two constants (13 × 2 × 2 < 419). It needs at least four more single-use
+copies. The four scalar stores through `slot` supply exactly that many
+when spelled with the original indexed expression. Scope confirms the
+new merged UIDs at all four statements, the actual first-pass decision,
+the PRE addresses, seven self-adds by 220 in the local allocation dump
+and the 892 bytes in both compiles. Forcing the motion alone still leaves
+129/110 differences. Changing every access to use `slot` instead leaves
+no indexed sibling to support this inference, so scope declines it.
+
 ## An independent halfword case at 08233CAC
 
 ```sh

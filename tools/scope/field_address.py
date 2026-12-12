@@ -7,7 +7,6 @@ test discrepancy, then test one concrete source change and its PRE reversal.
 """
 from collections import Counter
 from dataclasses import dataclass
-import json
 import os
 from pathlib import Path
 import re
@@ -230,37 +229,46 @@ def shared_base(scope, wd, src, plan):
         return dict(uid=uid, pseudo=reg, uses=uses, expanded=len(adds["rtl"]))
 
 
-def verify(scope, src, func, wd, plan, body):
-    """Use a private translation unit and preserve the user's original dumps.
-    Reject changes that affect more than the requested preprocessed tokens."""
-    changed = replace_lines(body, plan["edits"])
-    expected = replace_lines(scope.preprocess(src, {}, func), plan["edits"], src)
+def exact_edit(scope, src, func, directory, edits, body):
+    """Verify just the requested preprocessed tokens changed, and both
+    compile modes match the complete ROM function in the isolated trial."""
+    changed = replace_lines(body, edits)
+    expected = replace_lines(scope.preprocess(src, {}, func), edits, src)
     if not changed or not expected:
         return
+    path = Path(directory) / Path(src).name
+    path.write_text(changed)
+    trial = os.path.relpath(path, scope.ROOT)
+    pre = scope.preprocess(trial, {}, func)
+    actual = re.sub(r'^(# \d+ )"' + re.escape(trial) + '"',
+                    lambda m: m[1] + '"' + src + '"', pre, flags=re.M)
+    if actual != expected:
+        return
+    plain = scope.fast_compile(trial, func, {}, plain=True)
+    if plain is None:
+        return
+    code, addr, _ = plain
+    size = scope.inventory()[2][scope.rom_name(src, func)]
+    target = scope.rom_bytes()[scope.off(addr):scope.off(addr) + size]
+    if code != target:
+        return
+    debug = scope.fast_compile(trial, func, {}, plain=False)
+    if debug and debug[0] == target:
+        return trial, pre, target
+
+
+def verify(scope, src, func, wd, plan, body):
+    """Use a private translation unit and preserve the user's original dumps."""
     with TemporaryDirectory(dir=wd) as directory:
-        path = Path(directory) / Path(src).name
-        path.write_text(changed)
-        trial = os.path.relpath(path, scope.ROOT)
-        pre = scope.preprocess(trial, {}, func)
-        actual = re.sub(r'^(# \d+ )"' + re.escape(trial) + '"',
-                        lambda m: m[1] + '"' + src + '"', pre, flags=re.M)
-        if actual != expected:
+        checked = exact_edit(scope, src, func, directory, plan["edits"], body)
+        if not checked:
             return
-        plain = scope.fast_compile(trial, func, {}, plain=True)
-        if plain is None:
-            return
-        code, addr, _ = plain
-        size = scope.inventory()[2][scope.rom_name(src, func)]
-        target = scope.rom_bytes()[scope.off(addr):scope.off(addr) + size]
-        if code != target:
-            return
+        trial, pre, target = checked
+        size = len(target)
         outcome = dict(size=size, verdict=f"exact ({size} bytes)")
-        debug = scope.fast_compile(trial, func, {}, plain=False)
-        if not debug or debug[0] != code:
-            return
         if plan["materialize"]:
             _, rc, err = scope._diagnostic_product(trial, func, {}, directory, pre,
-                                                   scope.source_group(trial, func))
+                                                   scope.source_group(trial, func), reusable=False)
             if rc or "error" in err:
                 return
             rec = expression(scope, directory, scope.dump_func(directory, func), trial, plan)
@@ -281,8 +289,7 @@ def verify(scope, src, func, wd, plan, body):
         return outcome
 
 
-def diagnose(scope, src, func, wd):
-    rows = json.loads((Path(wd) / "diff.json").read_text())
+def diagnose(scope, src, func, wd, rows):
     if not next(load_changes(rows), None):
         return
     body = (Path(scope.ROOT) / src).read_text()

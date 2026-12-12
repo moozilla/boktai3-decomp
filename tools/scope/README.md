@@ -458,6 +458,18 @@ if the inverse trace is missing. No diagnostic settings go into a matching build
   This needs no matching reference. Ambiguous load pairs and unsuccessful
   edits fall through to ordinary allocation analysis. See
   [the worked Tutorial and SolarBomb cases](../../notes/scope-inverse_2026-12-12.md).
+* Repeated ROM increments and extra draft multiplies can expose a missed
+  loop strength reduction. `loop_stride.py` finds the multiply through a
+  typed array, checks the equal constants merged by `combine_movables`
+  and estimates how many more one-use multiplies would cross the first
+  loop pass's threshold. It tries the existing array expression on simple
+  element stores only if their count accounts for that deficit. To make
+  a recommendation it needs both exact compiles, the same source lines
+  in the new merge, the actual move in the edited loop and new increments
+  at local allocation. It reports the effect of moving just that constant
+  in the original loop separately. This case and the field case leave the
+  draft untouched. Check the source for equivalence and validate the final
+  unit with the stock toolchain.
 * A pseudo that needs two registers in different instructions is a reason to
   inspect its tie, lifetime or reload. The tool includes already matching uses
   in this test. It discards ambiguous operands and whole-register guesses for
