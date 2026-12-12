@@ -147,3 +147,53 @@ def rebuild(panels, rom=None, *, free_start=p.FREE):
         table = append(sprites._index(entries[kind], free))
         write(slot, struct.pack("<I", table))
     return bytes(result), dict(freeStart=free_start, freeUsed=free - free_start, ranges=changes, maps=summary)
+
+
+def from_pixels(key, name, pixels):
+    """Pack a 240x160 matrix of #rrggbb colors into a native backdrop source.
+
+    None selects transparent ink. A deterministic best-fit assignment keeps
+    sets of colors together without approximating them, apart from RGB555.
+    Artists can supply their own bank layout directly for harder cases.
+    """
+    p._check(len(pixels) == HEIGHT and all(len(row) == WIDTH for row in pixels),
+             "need one color for each of the 240 by 160 pixels")
+    inks = {}
+    for row in pixels:
+        for ink in row:
+            if ink is None or ink in inks:
+                continue
+            sprites._palette([ink])
+            inks[ink] = "#" + "".join(f"{int(ink[i:i+2], 16) & 248:02X}" for i in (1, 3, 5))
+    grid = [[inks.get(c) for c in row] for row in pixels]
+    tiles = []
+    for y in range(0, HEIGHT, 8):
+        for x in range(0, WIDTH, 8):
+            colors = {c for row in grid[y:y+8] for c in row[x:x+8] if c}
+            p._check(len(colors) <= 15, f"more than 15 colors in tile {x}, {y}")
+            tiles.append((x, y, colors))
+    banks = []
+    rows = [list("." * WIDTH) for _ in range(HEIGHT)]
+    ids = [list("0" * (WIDTH // 8)) for _ in range(HEIGHT // 8)]
+    for x, y, colors in sorted(tiles, key=lambda t: -len(t[2])):
+        candidates = [(len(colors - b.keys()), i) for i, b in enumerate(banks)
+                      if len(colors | b.keys()) <= 15]
+        if not candidates:
+            p._check(len(banks) < BANKS, "art requires more than 13 background palettes")
+            index = len(banks)
+            banks.append({})
+        else:
+            _, index = min(candidates)
+        ids[y // 8][x // 8] = f"{index:X}"
+        bank = banks[index]
+        for c in sorted(colors - bank.keys()):
+            bank[c] = DIGITS[len(bank) + 1]
+        for j in range(y, y + 8):
+            for i in range(x, x + 8):
+                rows[j][i] = bank.get(grid[j][i], ".")
+    colors = []
+    for b in banks:
+        colors.extend(b)
+        colors.extend(["#000000"] * (15 - len(b)))
+    return dict(id=key, name=name, colors=colors, banks=["".join(r) for r in ids],
+                rows=["".join(r) for r in rows])

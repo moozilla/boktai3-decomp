@@ -35,6 +35,27 @@ class Backdrops(unittest.TestCase):
         self.assertEqual(image.getpixel((240, 160)), 0)
         self.assertEqual(palette[54:56], (31 | 25 << 5 | 27 << 10).to_bytes(2, "little"))
 
+    def test_pack_rgb555(self):
+        inks = [f"#{i*8:02x}8080" for i in range(30)]
+        row = [inks[x // 8] for x in range(240)]
+        grid = [row.copy() for _ in range(160)]
+        grid[0][0] = None
+        grid[0][1] = "#078484"  # Same hardware color as the first entry.
+        panel = backdrops.from_pixels(0x7cd6, "evening", grid)
+        self.assertEqual(panel, backdrops.from_pixels(0x7cd6, "evening", grid))
+        self.assertEqual(len(panel["colors"]), 30)
+        data, _, _ = backdrops._encode(panel)
+        image = TileMap(data).render(0)
+        self.assertEqual(image.getpixel((0, 0)) % 16, 0)
+        for x in range(1, 240):
+            bank, index = divmod(image.getpixel((x, 0)), 16)
+            self.assertGreater(index, 0)
+            self.assertEqual(panel["colors"][15*bank + index-1], row[x].upper())
+        for i in range(16):
+            grid[i // 8][i % 8] = inks[i]
+        with self.assertRaisesRegex(ValueError, "tile 0, 0"):
+            backdrops.from_pixels(23, "crowded", grid)
+
     def test_bounds(self):
         for bad in (dict(rows=["."] * 160), dict(id=False), dict(id=0), dict(id=65536),
                     dict(colors=["#212345"]), dict(colors=["#333333"] * 196),
