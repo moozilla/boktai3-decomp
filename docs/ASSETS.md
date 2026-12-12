@@ -29,7 +29,7 @@ Types whose extension is known (the type is the hash of the string):
 | `C091` | `map` | `08617084` | 287 | LZ77; decompressed header magic `MP` |
 | `CB05` | ? | `08BDDE08` | 46 | sprite packages (below) |
 | `CEEF` | `ptn` | `0883BDA8` | 1 | tileset library (below) |
-| `CEAA` | ? | `08A2AF80` | 1 | 10 KB blob |
+| `CEAA` | ? | `08A2AF80` | 1 | Common OBJ frames (3002), editable with [romsource.py](#common-obj-frames) |
 
 `tools/assets/archive.py list | entries TYPE | extract [TYPE...]` lists and
 extracts them.
@@ -559,3 +559,34 @@ the engine or stage data starts them, probably with the variant (ghoul,
 zombie, ghoul+) among their seven arguments. The studio's Actors page links
 families to names through the sprite identifications above
 (`tools/assets/actors.py`, `SPRITE_NAMES`), as candidates.
+
+## Common OBJ frames
+
+`AgbMain` loads CEAA resource 3002 into OBJ VRAM. The twelve-byte header
+at 08A2AF9C holds a zero word, the tile and group counts, and a data
+offset of 36. `AnimData_FindEntry` looks up the group by ID.
+`SpriteDrawable_SelectTileFrame` uses its shape and tile base to select a
+frame. `ParticleSprite_Initialize` can select its 9B1B palette bank.
+
+| ID | First tile | Frames | Size | Example reader |
+|---|---:|---:|---|---|
+| 1C1A | 0 | 59 | 16×16 | TerrainEdgeMarker_Add |
+| 1C1C | 236 | 77 | 8×8 | TetherActor_InitializeSegments |
+| 1C1E | 313 | 19 | 8×8 | TetherRing_InitializeParticles |
+
+~~~sh
+build/venv/bin/python tools/romsource.py extract build/static-obj common
+build/venv/bin/python tools/romsource.py build build/static-obj -o build/my-obj.gba
+~~~
+
+Edit the indexed PNGs in `build/static-obj/common/`. Each row holds eight
+frames. Preserve the palette **indices** (0 through 15). The gray ramp
+is a preview, index 0 is transparent and the game supplies its own
+colors. Leave unused cells at the end blank. The JSON allows changing
+each group's default palette bank. Some effects choose their own bank.
+
+The DMA spans 08A2AFC0 through 08A2D93F and covers 332 tiles.
+The terminal zero word up to the next archive is regenerated separately,
+like the four zero bytes after the last OBJ part in the sibling 98F5
+archive. Neither word is pixel data. The engine does not tell us the
+purpose of the zero word at the start of the header.
