@@ -44,6 +44,8 @@ gs:0x5e:t1,feet_slot,high,Fourth accessory inventory index used by 0813EDDC. 007
 gs:0x600:t9,contact_cost,high,Player_AccumulateContactCost compares the running counter with fractions of contactThreshold. 544 resets to zero
 gs:0x604:t9,contact_threshold,high,544 initializes this to 200. Player_AccumulateContactCost uses it to trigger the threshold event
 gs:0x608:t9,player_action_gauge,high,Player_SaveStateSnapshot copies statHundredths. 544 clears it and CB19 fills it
+gs:0x610:t1,rainnot_active,high,"Item 27, action 8 selector 0 sets this weather charm and clears the reverse in PauseMenu_ApplyCharacterSelection. Solar_ApplyIntensityModifiers floors sunlight at level two before mode overrides"
+gs:0x612:t1,reverse_rainnot_active,high,"Item 28, action 8 selector 1. Solar_ApplyIntensityModifiers caps sunlight at level two when the first charm is absent. Both reset at the daily boundary"
 gs:0x614:t9,play_frames,high,2287 divides by 216000 for play hours. Title game_start.c computes the same value
 gs:0x618:t9,countdown_remaining,high,HUD countdown_controller.c decrements this. PileDriverRig_TickResourceDrain also consumes this meter
 gs:0x61c:t9,countdown_total,high,"Hud_UpdateCountdownDisplay second parameter, paired with the remaining count. Pile driver initializes both to 6000 by default"
@@ -194,6 +196,7 @@ r700:0xab:t2,loan_penalty_tier,high,"1002 selects zero to two by balance, 1006 s
 r700:0xac:t2,generator_start_mode,high,1003 supplies this to DarkGenerator_InitializeFromScript as panel start
 r700:0xad.0:t4,otenko_created,high,1035 and 1676 create BB34 only once then use 8918 to reposition Otenko
 r700:0xad.2:t4,active_block_has_left,high,1066 sets this on first departure. 1065 restores palette only after that
+r700:0xad.3:t4,sun_bridge_active,high,"1074 initializes from levels 1 through 8. Set in 1075, cleared in 1076. A stock assignment in the contact test can assert this for a hidden bridge"
 r700:0xad.4:t4,reward_row_selected,high,1131 clears before scanning the table and sets after dispatching 1132 for the first eligible row
 r700:0xad.5:t4,challenge_enemy_effect,medium,"1144 and 15167 set for defeat events and missions, keyword L sets 0x8000 to change attachment event 0 to 3"
 r700:0xad.7:t4,show_mission_objective,high,1193 copies argument one here. 1196 checks it before opening the mission announcement
@@ -202,6 +205,7 @@ r700:0xb.6:t4,skip_exit_fade,high,901 sets this bit. 955 checks before requestin
 r700:0xb.7:t4,has_carried_item,high,inventory scan 908 sets on any item in slots 0 through 37
 r700:0xbe:t2,required_block_targets,high,Set by 1067 and compared by 1068 and 1069 for gate control
 r700:0xbf:t2,occupied_block_targets,high,Counted up and down by 1068 and 1069
+r700:0xc0:t2,sun_bridge_length,high,1074 saves the number of display track and terrain pairs for the 1075 and 1076 loops
 r700:0xc4:t2,floor_trap_count,high,1080 increments before using this as the new FloorTrap key
 r700:0xc5:t2,numbered_gate_count,high,1101 increments once per gate. 1104 through 1107 visit that many of the eight available slots
 r700:0xc6:t1,door_variant,high,1098 forces one on a transition inside the door box. Passed to D4E3
@@ -277,6 +281,7 @@ r708:0x28e:t1,wave_mode,high,1282 supplies -l from the preset. 1284 1286 and 128
 r708:0x290:t9,wave_range,high,1282 adds this to the X position for -r
 r708:0x294:t1,wave_health,medium,1282 first -s parameter is passed to ActorStats_SetResources in ScenePool_InitActorFromEntry
 r708:0x296:t1,wave_contact,high,1282 second -s parameter reaches Collider_SetContactParameter
+r708:0x29a:t2,options_tutorial_index,high,1445 caches Options_GetSecondaryChoice. 1444 restores it as the tutorial selection in Options_InitScreen
 r708:0x2a5:t2,previous_doll,high,2495 copies displayed_doll before opening the picker. 2498 compares after
 r708:0x2ac:t1,forge_sword_slot,high,2120 argument 1 passed by 2123 to 0801CF6C equipmentSlot
 r708:0x2ae:t1,forge_accessory_slot,high,2120 argument 2 passed by 2123 to 0801CF6C consumableSlot

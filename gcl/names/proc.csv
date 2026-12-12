@@ -178,6 +178,9 @@ proc,name,params,confidence,evidence
 1070,place_floor_marker,"tag,x,z,frame",medium,Creates a 2C12 display track at terrain height and the cell center
 1071,place_cell_gate,"name,value,x,y,z",medium,only spawns CellGate
 1072,add_area_sprite,"entries,x,z,kind",medium,AreaEffect_AddSprite at the cell centre
+1074,place_sun_bridge,length,high,"Creates one display track, terrain modifier and contact trap per tile. Level 1 to 8 enables the bridge"
+1075,show_sun_bridge,,high,"Plays sound 681, shows tracks and sets terrain flags 32 unless the active bit or player state four prevents it"
+1076,hide_sun_bridge,,high,Hides tracks and sets flags 64 before deferred terrain reactions
 1077,spawn_solar_directional_force,"threshold,t1,t2",medium,"DirectionalForce (0x9682) scaled by Solar_GetLevel(), re-thresholded every frame as the sunlight changes"
 1079,place_floor_trap,"sequence,x,z,with_body,on_trigger,destination_x,destination_z",medium,forwards to 1080 with delay 10. The trigger receives a script and packed destination coordinates
 1080,create_floor_trap,"sequence,x,z,with_body,delay,mode,on_trigger,destination_x,destination_z",medium,"2FA5 gets XYZ at the cell center and 1081 as one-shot script, with two packed arguments"
@@ -370,6 +373,11 @@ proc,name,params,confidence,evidence
 1440,load_title_tutorial,,high,"-d callback of TitleDisplay_SetFromScript; loads 1479 which selects the demo chapter"
 1441,show_game_start,,high,"Game Start prints bracket the parameter command; creates Game Start with -b 0 configuration"
 1442,show_game_start_variant,,medium,"same Game Start setup as 1441 with -b 1"
+1443,open_title_options,entry,high,Creates the title options screen with the secondary choice reset
+1444,return_to_options,entry,high,Restores the options screen and secondary choice after calibration or region selection
+1445,remember_tutorial_choice,,high,Caches the selected tutorial on leaving Options
+1464,startup_solar_calibration,,high,Sets startup mode and continues to 1466
+1465,calibrate_solar_sensor,,high,"Options calibration uses text 9740, writes the measured baseline and returns to 1444"
 1469,show_publisher_logo,,high,"1430 alternative to boot tutorial; mGBA shows publisher logo before 1472"
 1470,enter_logo_sequence,,high,"1471 loads this; creates title windows and runs the same type 0 presentation as 1469"
 1471,reload_logo_sequence,,high,"TitleDisplay and OptionMenu callback loading 1470"
@@ -864,3 +872,4 @@ proc,name,params,confidence,evidence
 13052,spawn_vanargand_boss,,high,"6165 calls this during battle setup. Chara packet 08E54966 creates Vanargand_Update and child tasks in a live replay"
 14105,set_default_continue_proc,proc,high,"sets r700[0x24] like 956; called by 1 with title procedure 1430 and consumed by 957"
 15167,compute_enemy_level,offset,high,"selects level by dungeon, applies the override and argument offset and clamps to at least one before returning to 1493"
+16225,reset_scene_player_and_charms,,high,"Clears actor slots, scene mode, activity, counters and both weather charm flags"

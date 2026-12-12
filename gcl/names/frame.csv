@@ -31,6 +31,7 @@ proc,storage,name,confidence,evidence
 1035,local9,floor_minus_x,high,Terrain height one cell toward negative X
 1035,local10,floor_diagonal,high,Terrain height one cell toward negative X and Z
 1035,local11,floor_minus_z,high,Terrain height one cell toward negative Z
+1074,local1,sun_level,high,Solar_GetLevel result tested against the same range as the watch
 1084,local1,switch_tile,high,"Chosen from argument six or the floor switch tile helper, then supplied to AB8E T"
 1087,local1,switch_tile,high,"1082 result or the supplied tile, sent to DisplayTrack_Add"
 1087,local2,draw_priority,high,"DisplayTrack_Add priority, three when the argument is 99"

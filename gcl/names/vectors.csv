@@ -71,3 +71,8 @@ A4FC,r,route,"path,point",08103110 reads the point after route ID
 DC21,p,position,"x,y,z",ResourceStation_InitializeSprite copies three values to sprite position
 B3D1,a,limits,"ticks,total,on_limit","DarkGenerator_InitializeFromScript sets tickLimit, totalLimit and limitScript"
 B3D1,t,thresholds,"first,second,third",Sustained input thresholds in increasing order
+31FE B8C7,p,position,"x,y,z",DisplayTrack_SetTargetFromScript uses all three coordinates. TerrainModifiers_ChangeFromScript converts them to cell and height
+AEB2,p,handlers,"on_enter,on_leave","SceneRangeWatch_Initialize reads the procedure pair, followed on callbacks by sun level and two optional arguments"
+AEB2,u,levels,"minimum,maximum","SceneRangeWatch_CheckRange includes both endpoints, defaults to 1 and 8"
+AEB2,A,script_args,"arg2,arg3",SceneRangeWatch_CheckRange prepends the current sun level
+02A7,n,selection,"entry,tutorial",Options_InitScreen restores the main selection and tutorial index
