@@ -45,7 +45,16 @@ class Symbols {
         for (const [slot,name] of Object.entries(slots || {})) if (name) bind(names, name, Number(slot));
       }
     }
-    for (const [key,row] of Object.entries(registry)) if (row.name) bind(this.keys, row.name, Number(key));
+    // Projects authored before a native gets a reviewed GCL name may use
+    // the C callback. Keep unique callbacks as aliases. Canonical GCL names
+    // always take priority and remain the only names used when printing.
+    const callbacks = new Map();
+    for (const [key,row] of Object.entries(registry)) {
+      if (row.name) bind(this.keys, row.name, Number(key));
+      if (row.callback) callbacks.set(row.callback, callbacks.has(row.callback) ? null : Number(key));
+    }
+    for (const [name,key] of callbacks)
+      if (key !== null && !this.keys.has(name)) bind(this.keys, name, key);
     this.scoped = new Map();
     for (const [key,row] of Object.entries(fields)) {
       const value = descriptor(key);

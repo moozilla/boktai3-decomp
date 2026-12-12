@@ -200,3 +200,13 @@ test("long native slot lists wrap without affecting editable argument spans", ()
   }
   assert.equal(args.length, 5);
 });
+
+test("existing scripts can still use a unique C callback after a GCL rename", () => {
+  const registry = {0xa013:{name:"Menu", callback:"Menu_Open", verified:true}};
+  const symbols = new Symbols({...names, registry});
+  const before = sample.replace("command Menu(", "command Menu_Open(");
+  assert.deepEqual(source.parse(before, symbols), source.parse(sample, symbols));
+  assert.match(source.print(source.parse(before, symbols), symbols), /command Menu\(/);
+  registry[0xa014] = {name:"OtherMenu", callback:"Menu_Open"};
+  assert.throws(() => source.parse(before, new Symbols({...names, registry})), /unknown registry name/);
+});
