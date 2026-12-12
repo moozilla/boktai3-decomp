@@ -28,13 +28,13 @@ that only groups statements (`grouping-loop`, commit c87efa799b) and a macro use
 `single-use-macro` 18, `volatile` 2. They sit in 20 functions, which is why 20 functions now
 count as having a concession. The code did not get worse; the measure got stricter.
 
-**Left:** the two `volatile` reads of `gSceneLinkList` (TargetRegistry_RegisterActor and
-TargetRegistry_RegisterSceneActor; notes/hard-sites_2026-11-23.md) and the 40 macro and
-grouping-loop sites. The lint-errors lane (branch `claude/wk-lint-errors`, not merged;
-notes/lint-errors_2026-12-09.md there) landed one fix and wrote a residue row with the blocking
-compiler decision for each of the other 19 functions. **Cost:** no rate exists for hard sites.
-**Stopping rule:** one bounded attempt by a strong model (two sessions) per site; what fails
-goes to the residue list. DECISIONS.md row 1 provisionally accepts the two `volatile` reads.
+**Update, 2026-12-12.** Both target registrations match with ordinary data reads.
+The [registry trace](../notes/motion-target-registry_2026-12-12.md) covers the
+two alias checks responsible for the reload. This closes the two exceptions
+that DECISIONS.md row 1 used to allow. For the live list of macro and
+loop findings, run `build/venv/bin/python tools/concessions.py --summary`.
+The [grouping study](../notes/scope-grouping_2026-12-12.md) records the
+compiler decisions for the loops on the December 11 baseline.
 
 ## 2. Source quality
 
@@ -196,9 +196,8 @@ that every name is certain, or that script syntax mirrors the historical tools.
 The owner asked on 2026-12-09 for provisional rulings, written down for review. They are in
 [DECISIONS.md](DECISIONS.md). The owner revisited staging and script recovery on 2026-12-11.
 
-1. Linter errors: fund the `gSceneLinkList` restructure across ten units, **or** accept the two
-   volatile reads as documented permanent exceptions. *Provisionally settled:* accept (row 1).
-   The 40 newer macro and grouping-loop errors are not covered by this question.
+1. The motion target registry was restructured. No exception is needed for its two
+   registrations (row 1).
 2. Source quality: A to zero with a residue list and B frozen, **or** another blanket rewrite
    pass over the 1,999 blind-contrived functions (about 80M tokens). *Provisionally settled:*
    residue list, B frozen, no further blanket pass (row 2). Mask-first flag helpers are allowed
