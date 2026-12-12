@@ -207,6 +207,38 @@ def allocations(scope, wd, func, members, widths, hard):
     return owners, values, occupied
 
 
+def displaced(scope, draft, func):
+    """Observe single-word globals moved low to high on retry, separate from stable homes.
+
+    An initial low allocation can be the cause of a *high* register difference.
+    Its final hard register must never be treated as the original occupant.
+    """
+    attempts = scope.find_reg_view(draft.wd, func)
+    if not any(t[-1]["retrying"] and 8 <= t[-1]["final"] <= 12 for t in attempts.values()):
+        return
+    widths = scope.register_widths(scope.insn_list(draft.wd, "lreg"))
+    hard = scope.hard_of(draft.wd)
+    lost = {}
+    for p, (kind, rank, pri, refs, live, calls, h) in scope.alloc_records(draft.wd, func).items():
+        if kind != "G" or p in draft.owners or not 0 <= h < 8 or widths.get(p) != 1 or live <= 0:
+            continue
+        series = attempts.get(p)
+        if not series or not series[-1]["retrying"] or not 8 <= series[-1]["final"] <= 12:
+            continue
+        if series[-1]["final"] == hard.get(p):
+            lost[p] = Allocation(p, h, refs, live, pri, rank=rank, calls=calls)
+    if not lost:
+        return
+    owners = {p: p for p in lost}
+    moves = high_transfers(scope, draft.rtl, scope.insn_list(draft.wd, "greg"), hard, owners)
+    seen = observations(scope, draft.rows, draft.rtl, hard, owners, {}, moves)
+    for p, value in lost.items():
+        wants = seen.get(p, {})
+        if len(wants) == 1 and hard[p] not in wants:
+            want = next(iter(wants))
+            yield value, attempts[p], want, wants[want]
+
+
 def decisions(values, seen, conflicts):
     """Competing decisions, not one suggestion per differing operand."""
     changed = {p: next(iter(wants)) for p, wants in seen.items()
@@ -560,7 +592,7 @@ def complementary(trials):
 
 
 def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=None, *,
-           swaps=(), before=None, split=None, boundary=None, canon=None, locate=None, equiv=None):
+           swaps=(), before=None, split=None, boundary=None, canon=None, locate=None, equiv=None, retry=None):
     """Recompute real target bytes without -g. Do not overwrite the baseline dumps."""
     with TemporaryDirectory(dir=wd) as folder:
         path = Path(folder) / "names.txt"
@@ -633,6 +665,12 @@ def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=
                 evidence["takeover"] = takeover
             elif equiv[-1]:
                 return {"verdict": "local displacement not confirmed", "knob": evidence["knob"]}
+            if retry:
+                view = scope.find_reg_view(folder, func)
+                records = scope.alloc_records(folder, func, global_order=True)
+                if not equiv_origin.confirm_retry(view, records, equiv[0], *retry):
+                    return {"verdict": "changed retry order not confirmed", "knob": evidence["knob"]}
+                evidence["retry"] = records[retry[0].pseudo]
         if expected is not None:
             victim, last, h = expected
             name = scope.dump_func(wd, func)
@@ -809,7 +847,8 @@ def run(scope, src, func, env, against=None):
     print(f"{func}  {info['counts']}  shape {info['shape']}")
     if info["counts"] != "MATCH":
         import equiv_origin
-        if equiv_origin.diagnose(scope, draft, func, conflicts, trials, replay, priority):
+        if equiv_origin.diagnose(scope, draft, func, conflicts, trials, replay, priority,
+                                 displaced(scope, draft, func)):
             output.write_text(json.dumps(report, indent=2) + "\n")
             print(f"  Validate the C change with tools/check.py.  {output.relative_to(scope.ROOT)}")
             return 0

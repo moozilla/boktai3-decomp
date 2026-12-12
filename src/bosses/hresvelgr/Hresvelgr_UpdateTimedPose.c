@@ -1,44 +1,32 @@
 #include "bosses/hresvelgr/hresvelgr_travel.h"
+#include "scene/actor/scene_actors.h"
 
-void SceneActors_StartUnmirroredAnimation(void *, void *, void *, int, int, int);
-void Sound_PlaySong(u32);
-
-static inline void SetPose(struct SceneVec *p, s16 x, s16 y, s16 z)
+void Hresvelgr_UpdateTimedPose(struct StateActor *state)
 {
-    p->x = x;
-    p->y = y;
-    p->z = z;
-}
-
-void Hresvelgr_UpdateTimedPose(struct HresvelgrTravelActor *actor)
-{
-    struct HresvelgrTravelActor *saved = actor;
+    struct HresvelgrTravelActor *actor = (struct HresvelgrTravelActor *)state;
     struct BossActionState *action = &actor->action;
-    if (actor->changed) {
-        actor->changed = 0;
-        SceneActors_StartUnmirroredAnimation(actor, &actor->animation, &actor->animationData, 20, 1,
-                                             0);
+    if (state->actionChanged) {
+        state->actionChanged = 0;
+        SceneActors_StartUnmirroredAnimation(state, &actor->animation, (int)&actor->animationData,
+                                             20, 1, 0);
         ActionState_Reset(action);
         ActionState_SetState(action, 0);
-        Sound_PlaySong(0x4cf);
+        Sound_PlaySong(0x4CF);
     }
     switch (action->state) {
         case 0:
             if (!action->frame) {
-                SetPose(&actor->delta, 0, 64, 0);
+                ContactPosition_Set(&actor->delta, 0, 64, 0);
                 action->frame++;
             }
-            actor->velocity = actor->delta;
+            SceneActors_Body(state)->motion = actor->delta;
             if (--actor->delta.y <= 0)
                 ActionState_AdvanceState(action);
             break;
         case 1:
-            actor->finished = 1;
+            state->actionFinished = 1;
             break;
     }
-    saved->motionX = 0;
-    saved->motionY = 0;
-    saved->motionZ = 0;
-    saved->motionW = 0;
-    Hresvelgr_SetFlags(actor, 12);
+    Hresvelgr_ClearMotion(actor);
+    SceneActorState_SetFlags(state, 12);
 }

@@ -1,23 +1,19 @@
-#include "global.h"
+#include "bosses/hresvelgr/hresvelgr_effect_entry.h"
 #include "engine/ram.h"
-/* Effect pool family names and field interpretations are tentative. */
-void *Task_Create(u32, u32);
-void Task_Kill(void *);
-void Task_SetCallbacks(void *, void (*)(void), void (*)(void));
-void HresvelgrEffectPool_UpdateActiveEntries(void);
-void Hresvelgr_DestroyHomingShotPool(void);
-s32 HresvelgrEffectPool_Initialize(void *, s32, s32, s32);
-void *HresvelgrEffectPool_Create(s32 a, s32 b, s32 c)
+
+struct HresvelgrEffectManager *HresvelgrEffectPool_Create(s32 attack, s32 force, s32 invincibility)
 {
-    void *pool;
+    struct HresvelgrEffectManager *pool;
+
     if (gEffectPoolManager)
         return gEffectPoolManager;
-    gEffectPoolManager = Task_Create(8, 0x4b8);
+
+    gEffectPoolManager = Task_Create(8, sizeof(*pool));
     pool = gEffectPoolManager;
     if (pool) {
         Task_SetCallbacks(pool, HresvelgrEffectPool_UpdateActiveEntries,
                           Hresvelgr_DestroyHomingShotPool);
-        if (HresvelgrEffectPool_Initialize(pool, a, b, c) < 0) {
+        if (HresvelgrEffectPool_Initialize(pool, attack, force, invincibility) < 0) {
             Task_Kill(pool);
             return NULL;
         }

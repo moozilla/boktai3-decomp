@@ -1,8 +1,7 @@
-#include "global.h"
+#include "bosses/hresvelgr/hresvelgr_effect_entry.h"
 
-u32 Math_Atan2(s32, s32);
-
-u32 Hresvelgr_GetHomingShotTargetAngle(u8 *p, u8 *q)
+u32 Hresvelgr_GetHomingShotTargetAngle(const struct HresvelgrEffectEntry *entry,
+                                       const struct SceneVec *target)
 {
-    return Math_Atan2(*(s16 *)q - *(s16 *)(p + 0x1C), *(s16 *)(q + 4) - *(s16 *)(p + 0x20));
+    return Math_Atan2(target->x - entry->sprite.position.x, target->z - entry->sprite.position.z);
 }

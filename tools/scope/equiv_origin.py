@@ -95,20 +95,81 @@ def typed_table(scope, src, func, wd):
         return result[1] if result is not None else None
 
 
-def diagnose(scope, draft, func, conflicts, trials, replay, priority):
+def predict_retry(scope, draft, conflicts, priority, displaced):
+    """An earlier low-register winner gets a different high register when it must retry.
+
+    Require a single low slot at the first allocation, and an actual change in
+    the preferred high set at retry. A later conflicting constant might take
+    that low slot first if its equivalence were lost. Test that whole chain.
+    """
+    for b, attempts, want, uids in displaced:
+        first, last = attempts[0], attempts[-1]
+        if first["retrying"] or first["first"] != b.hard or first["final"] != b.hard:
+            continue
+        if set(range(8)) - first["used1"] != {b.hard}:
+            continue
+        got = last["final"]
+        if not last["retrying"] or last["first"] != got or last["passno"] != 0 or not 8 <= want <= 12:
+            continue
+        reusable = last["sofar"] - last["used1"] - last["someone"]
+        if not {got, want} <= reusable or first["sofar"] & reusable != {want}:
+            continue
+        flow = scope.live_lengths(draft.wd, "flow")
+        for p, uid, _, note in scope.equiv_constants(draft.wd):
+            a = draft.values.get(p)
+            if not a or a.rank <= b.rank or not a.overlaps(b, conflicts) or not 8 <= a.hard <= 12:
+                continue
+            if a.live != 2 * flow.get(p, 0) or scope.equiv_sets(draft.wd, p) != 1:
+                continue
+            high = priority(a.refs, flow[p])
+            if a.priority <= b.priority < high:
+                yield (a, b, uid, note, flow[p], high, False), (b, want), got, uids
+
+
+def confirm_retry(view, records, a, b, want):
+    """Check the predicted low-slot swap and both resulting high placements, even if bytes match."""
+    winner, other = view.get(a.pseudo), view.get(b.pseudo)
+    rec = records.get(b.pseudo)
+    return bool(winner and other and rec and records.get(a.pseudo)
+                and records[a.pseudo][1] < rec[1]
+                and confirmed(rec, b, want, b.live, b.priority)
+                and not winner[0]["retrying"] and winner[0]["final"] == b.hard
+                and winner[-1]["retrying"] and winner[-1]["final"] == a.hard
+                and not any(t["retrying"] for t in other)
+                and other[-1]["first"] == want and other[-1]["final"] == want and other[-1]["passno"] == 0)
+
+
+def diagnose(scope, draft, func, conflicts, trials, replay, priority, displaced=()):
     options = list(predict(scope, draft, conflicts, priority))
+    retry = None
+    if not options:
+        changes = list(predict_retry(scope, draft, conflicts, priority, displaced))
+        if len(changes) != 1:
+            return
+        option, retry, got, witnesses = changes[0]
+        options.append(option)
     if len(options) != 1:
         return
     a, b, uid, note, span, high, blocked = options[0]
     result = replay(scope, draft.source, func, draft.wd, "AGBCC_NOEQUIV", str(a.pseudo),
-                    equiv=(a, b.hard, span, high, blocked))
+                    equiv=(a, b.hard, span, high, blocked), retry=retry)
     event = dict(kind="equivalence", contender=a.pseudo, occupant=b.pseudo, uid=uid, note=note,
                  span=span, priority=high, result=result)
     trials.append(event)
+    if retry:
+        want = retry[1]
+        event.update(displaced=got, requested=want, witnesses=witnesses)
+        print(f"  UID {witnesses[0]}  {draft.label(b.pseudo)} initially won r{b.hard},"
+              f" then retried into {scope.rname(got)}. ROM wants {scope.rname(want)}."
+              f" Only {scope.rname(want)} was already in use at the initial decision"
+              " among the registers reusable at retry.")
     print(f"  UID {uid}  {draft.label(a.pseudo)}  REG_EQUIV {note} doubled live length {span} -> {a.live}."
           f" Without doubling, priority {a.priority} -> {high} crosses {draft.label(b.pseudo)}"
           f" at {b.priority} in r{b.hard}.")
     print(f"    AGBCC_NOEQUIV={a.pseudo}  {result['verdict']}")
+    if result.get("retry"):
+        print(f"    Confirmed p{a.pseudo} took r{b.hard} then retried into {scope.rname(a.hard)};"
+              f" p{b.pseudo} got {scope.rname(want)} before reload.")
     if result.get("takeover"):
         (refs, live, own_refs, own_live), victims = result["takeover"]
         print(f"    Displaced {', '.join(f'p{v}' for v in victims)} in r{b.hard}"

@@ -5,6 +5,7 @@
 #include "bosses/hresvelgr/boss_action_state.h"
 #include "engine/video/anim_sprite.h"
 #include "scene/collision/contact_collider.h"
+#include "scene/motion/scene_facing.h"
 
 #define HRESVELGR_ANIMATION_COUNT 39 /* animations 1 and up are real */
 
@@ -12,7 +13,8 @@ struct HresvelgrTravelActor {
     u8 pad0[0x51];
     u8 facing;
     u8 pad52[2];
-    struct SceneVec position, velocity;
+    struct SceneVec position;
+    struct ContactPosition velocity; /* 0x5C: SceneActorBody.motion. */
     u8 pad64[0x90 - 0x64];
     u32 tick; /* 0x90: frames in the current behavior (read by the travel phases). */
     s16 health; /* 0x94 */
@@ -78,7 +80,8 @@ struct HresvelgrTravelActor {
     s16 travel;
     struct ContactPosition bodyOffset; /* 0x38C */
     struct SceneVec bodyRotation; /* 0x394 */
-    struct SceneVec target, delta;
+    struct SceneVec target;
+    struct ContactPosition delta; /* 0x3A4: applied to velocity by the motion phases. */
     struct SceneVec savedPosition; /* 0x3AC */
     u8 scaledShadow[0x6C];
     void *hazards; /* 0x420: growth hazard list visited by Hresvelgr_UpdateHazardVisit. */
@@ -89,6 +92,28 @@ struct HresvelgrTravelActor {
 };
 
 typedef char HresvelgrTravelActorSizeCheck[sizeof(struct HresvelgrTravelActor) == 0x7E8 ? 1 : -1];
+
+static inline void Hresvelgr_SetHeading(struct HresvelgrTravelActor *actor, u16 heading)
+{
+    actor->facing = heading;
+    actor->facing4 = SceneFacing_FourWay(actor->facing);
+    actor->facing8 = SceneFacing_EightWay(actor->facing);
+}
+
+static inline void Hresvelgr_ClearMotion(struct HresvelgrTravelActor *actor)
+{
+    actor->motionX = 0;
+    actor->motionY = 0;
+    actor->motionZ = 0;
+    actor->motionW = 0;
+}
+
+static inline void Hresvelgr_SetTravelVector(struct SceneVec *vector, s32 x, s32 y, s32 z)
+{
+    vector->x = x;
+    vector->y = y;
+    vector->z = z;
+}
 
 /* StateActor_ConsumeActionEntry on this type. */
 static inline u8 Hresvelgr_ConsumeActionEntry(struct HresvelgrTravelActor *actor)

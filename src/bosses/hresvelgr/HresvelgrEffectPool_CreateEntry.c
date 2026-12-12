@@ -1,13 +1,13 @@
-#include "global.h"
+#include "bosses/hresvelgr/hresvelgr_effect_entry.h"
 #include "engine/ram.h"
-/* Effect pool family names and field interpretations are tentative. */
-void *HresvelgrEffectPool_Create(s32, s32, s32);
-void HresvelgrEffectPool_AllocateEntry(u32, u32, u32, s32);
-void HresvelgrEffectPool_CreateEntry(u32 a, u32 b, u32 c, s32 count)
+
+/* Ground slam passes a fifth argument (0x20) that this routine ignores. */
+void HresvelgrEffectPool_CreateEntry(const struct ContactPosition *position, s32 heading, s32 speed,
+                                     s32 interval, u32 unused)
 {
     if (!gEffectPoolManager)
         gEffectPoolManager = HresvelgrEffectPool_Create(0, 0, 0);
-    if (count <= 0)
-        count = 1;
-    HresvelgrEffectPool_AllocateEntry(a, b, c, count);
+    if (interval <= 0)
+        interval = 1;
+    HresvelgrEffectPool_AllocateEntry(position, heading, speed, interval);
 }

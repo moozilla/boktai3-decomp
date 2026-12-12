@@ -1,121 +1,83 @@
-#include "scene/terrain/terrain_sampling.h"
 #include "bosses/hresvelgr/hresvelgr_travel.h"
-
-#include "bosses/hresvelgr/boss_action_state.h"
 #include "engine/engine.h"
-#include "engine/math/monster_particle_random.h"
-void Hresvelgr_SetAnimation(void *, void *, void *, u32, u32, u32);
-void Actor_SetHeadingVelocity(void *, u32);
+#include "engine/math/random.h"
+#include "scene/terrain/terrain_sampling.h"
+
+void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, struct AnimSprite *,
+                            struct AnimSpriteResource *, u32, u32, u32);
+void Actor_SetHeadingVelocity(struct HresvelgrTravelActor *, s32);
 void Hresvelgr_SpawnProjectile(void *, u32, u32);
-static inline s32 FacingSector4(s16 angle)
+
+static inline void SetPaletteBank(struct HresvelgrTravelActor *actor, u16 bank)
 {
-    return (angle + 96) >> 6;
+    actor->animation.paletteBank = bank;
 }
-static inline s32 FacingSector8(s16 angle)
-{
-    return (angle + 112) >> 5;
-}
-static inline void SetHeading(struct HresvelgrTravelActor *p, s32 heading)
-{
-    p->facing = heading;
-    {
-        s32 sector = FacingSector4(p->facing);
-        u32 mask = 3;
-        mask &= sector;
-        p->facing4 = mask;
-    }
-    {
-        s32 sector = FacingSector8(p->facing);
-        u32 mask = 7;
-        mask &= sector;
-        p->facing8 = mask;
-    }
-}
-static inline void SetVector(struct ContactPosition *p, s32 x, s32 y, s32 z)
-{
-    p->x = x;
-    p->y = y;
-    p->z = z;
-}
-static inline void SetActorPosition(struct SceneVec *p, s32 x, s32 y, s32 z)
-{
-    p->x = x;
-    p->y = y;
-    p->z = z;
-}
-static inline void SetPaletteBank(struct HresvelgrTravelActor *actor, u32 mask)
-{
-    actor->animation.paletteBank = mask;
-}
-// confidence=low: traverses a boundary and spawns falling projectiles over valid terrain.
+
+/* Traverse a boundary and spawn falling projectiles over valid terrain. */
 void Hresvelgr_UpdateBoundaryBarrage(struct HresvelgrTravelActor *actor, u32 tick)
 {
-    u32 normalPaletteBank = 0x2f0;
     struct BossActionState *action = &actor->action;
-    struct SceneVec *target = actor->origin;
-    u32 direction;
-    u32 mask;
+    const struct SceneVec *target = actor->origin;
+
     if (actor->changed) {
         actor->changed = 0;
         ActionState_Reset(action);
         ActionState_SetState(action, 0);
     }
+
     Hresvelgr_SetFlags(actor, 12);
     switch (action->state) {
         case 0:
             actor->flags |= 16;
             if (action->frame > 128) {
                 if (!actor->side)
-                    SetActorPosition(&actor->position, 1024, 512, target->z);
+                    Hresvelgr_SetTravelVector(&actor->position, 1024, 512, target->z);
                 else
-                    SetActorPosition(&actor->position, target->x, 512, 1024);
+                    Hresvelgr_SetTravelVector(&actor->position, target->x, 512, 1024);
                 ActionState_AdvanceState(action);
             } else
                 action->frame++;
             break;
+
         case 1:
             actor->flags |= 0x1010000;
             if (!action->frame) {
                 action->frame = 1;
-                SetHeading(actor, actor->targetHeading);
+                Hresvelgr_SetHeading(actor, actor->targetHeading);
                 Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 2, 1, 0);
-                SetPaletteBank(actor, 0xd000);
+                SetPaletteBank(actor, 0xD000);
                 actor->animation.palette = actor->flashPalette[0];
-                Sound_PlaySong(0x4d0);
+                Sound_PlaySong(0x4D0);
             } else {
+                u32 direction;
                 Actor_SetHeadingVelocity(actor, 32);
-                if (!(tick & 1)) {
-                    u32 mask = 16;
-                    actor->flags |= mask;
-                }
+                if (!(tick & 1))
+                    Hresvelgr_SetFlags(actor, 16);
                 if (!(tick & 7)) {
                     struct ContactPosition pos;
-                    s32 rawX = ParticleRandom_ReadDirectSample(gRandomTable);
-                    s32 px = actor->position.x;
-                    // Not `% 512`: as the whole right-hand side, expand_divmod would
-                    // compute the quotient in x itself. Here the division is a
-                    // subexpression, so the quotient gets its own register, as in the ROM.
-                    s32 x = (rawX >> 3) - ((rawX >> 3) / 512) * 512;
-                    s32 rawZ = ParticleRandom_ReadDirectSample(gRandomTable);
+                    s32 sampleX = Random_NextSample();
                     u32 height;
-                    SetVector(&pos, px + x - 256, 0x2000,
-                              actor->position.z + ((rawZ >> 3) % 512) - 256);
+
+                    ContactPosition_Set(&pos, actor->position.x + (sampleX >> 3) % 512 - 256,
+                                        0x2000,
+                                        actor->position.z + (Random_NextSample() >> 3) % 512 - 256);
                     height = Terrain_SampleHeight(&pos) - 256;
-                    if (height <= 0x6ff)
+                    if (height <= 0x6FF)
                         Hresvelgr_SpawnProjectile(&pos, 0, 1);
                 }
-                direction = (actor->facing4 >> 1) | (normalPaletteBank & (actor->facing4 >> 8));
+
+                direction = actor->facing4 >> 1;
                 if (direction == 0 && actor->position.x > 0x1400)
                     ActionState_AdvanceState(action);
                 else if (direction == 1 && actor->position.z > 0x1400)
                     ActionState_AdvanceState(action);
             }
             break;
+
         case 2:
-            actor->animation.paletteBank = 0x2f0;
+            SetPaletteBank(actor, 0x2F0);
             actor->animation.palette = actor->normalPalette[0];
-            mask = 16;
-            actor->flags |= mask;
+            Hresvelgr_SetFlags(actor, 16);
             actor->finished = 1;
             break;
     }

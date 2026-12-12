@@ -462,6 +462,15 @@ if the inverse trace is missing. No diagnostic settings go into a matching build
   blocker. A local occupant also requires a measured eviction. For one
   direct random-table assignment, it checks the typed layout in a
   temporary draft. See [SpiralBurst and controls](../../notes/spiral-burst_2026-12-12.md).
+* An isolated high-register difference can come from the order of the
+  initial **low** allocations. `why` prints the registers available
+  when reload actually retried the value. `inverse` compares those
+  against the initial `regs_used_so_far`. If a single conflicting
+  constant could win the last low slot by losing its equivalence,
+  it tests that prediction. The replay has to change who retried and
+  reproduce both high placements. See Hresvelgr_UpdateBoundaryBarrage
+  at 081A0BC8. Another use of the same high register in the ROM does
+  not establish that an extra live-range conflict is needed.
 * A ROM load through a computed address can correspond to a draft load
   with a small immediate offset, or vice versa. `field_address.py` uses
   this operand difference, one uniquely defined pointer to a nested
@@ -1228,7 +1237,7 @@ Each was read from the compiler source and confirmed on a live draft.
    marks the pseudo `const0_rtx` and the constant set is then refused before
    doubling. Checked on a two-line file: constant then `t = p + 9`, 7 -> 14
    insns; `t = p + 9` then the constant, 7 -> 7. In
-   Hresvelgr_SetRandomTravelTarget `u32 t = (u32)gUnk_0203B400; ... t = base
+   an old Hresvelgr_SetRandomTravelTarget draft `u32 t = (u32)gUnk_0203B400; ... t = base
    + offset; t &= 255;` matches with no pin although the constant set comes
    first: what reusing the variable bought there is the refs of both values
    on one pseudo (more refs, higher priority), not the end of the doubling.
@@ -2615,16 +2624,10 @@ which is exactly `10:1`. Not tested.
   fix, `t - t / 512 * 512`. The helper alternative fixed the quotient but cost
   `px` one insn of life (`life px`: 29 -> 28, the 511 constant folded), which
   moved it ahead of `target` (priority 714 vs 697) and rotated r8/sb/ip.
-  With the modulo fixed, the SetHeading pin is unnecessary. Remaining
-  concessions, both diagnosed: without the `state` pin, `state` (10 refs,
-  life 41) outranks the flags pointer (9 refs, life 44); the pinned
-  SetHeading adds exactly the 8 insns (`life state`: 41 -> 49) that flip it,
-  via a temporary, a copy and an empty asm per half. Four natural SetHeading
-  forms (one expression, inline quantize helpers, a temporary per field) all
-  leave `state` at 41. The `aoff` keep-alive: reload evicts the 0x3FF mask
-  from r5 and re-places it (fact 13); in the ROM sl is taken because `aoff`
-  is live during the mask's life, in the draft it is not (only case 2 reads
-  it). Open: what keeps `aoff` live through case 1 in the original.
+  The later [Hresvelgr controls](../../notes/hresvelgr-motion_2026-12-12.md)
+  resolve both remaining questions. A u16 heading setter restores the normal
+  priority order, and the typed table changes which global retries. The palette
+  constant does not need to stay live across the random mask. See fact 242.
 * **Solved: Hresvelgr_SetCosineScaledVelocity and Hresvelgr_SetSineScaledVelocity**
   (sub_0819C8F8 #648, sub_0819C870 #649; plain C, no pins). One value in r3
   instead of r5, found by `why` in two steps:
@@ -2643,30 +2646,15 @@ which is exactly `10:1`. Not tested.
   Without the tool, `const` parameters, the matched siblings' helper idioms,
   a named `speed` local and other operand orders were all tried with no effect.
   The sine twin also needed its own inventory start: gbadisasm left it as a blob.
-* **Hresvelgr_GetTravelTarget** (sub_0819C5D4): 8/6 -> 3/3 in plain C
-  (`build/scope/drafts/gtt_best_natural.c`, not landed). Facts 18 and 19 fixed
-  the `+ 112` placement and the double mask. Left: (a) the ROM loads the
-  random table's address before the index update: a `u32 table =
-  (u32)gUnk_0203B400;` first in the helper places it, but then the table
-  (constant register, half priority) loses r4 to the 1023 mask constant
-  (576 vs 789); `AGBCC_PRI=26:+214` leaves only (b); passing the table in as a
-  helper argument changes nothing. (b) The ROM copies `out` (r1 -> r5)
-  before `actor` (r0 -> ip); RTL generation emits parameter copies in
-  declaration order and an inline wrapper with `(out, actor)` does not change
-  it. No scope explainer covers either: they are decided at RTL generation.
-* **Hresvelgr_SetRandomTravelTarget** (sub_0819C6AC): 9/9 -> 2/2 in plain C
-  (`build/scope/drafts/srt_best_natural.c`, not landed). Facts 18 and 19 as
-  in GetTravelTarget, plus `add`'s source loaded into a temporary first
-  (`target = saved->target;`): the ROM loads it before computing
-  `&actor->travelTarget`. With the table-first helper the only cause left is
-  the shared one, table vs the 1023 mask (`AGBCC_PRI=26:+214` -> MATCH). The
-  levers scope gives: the table with a 4th ref, a life of 18 or fewer (has
-  26), or not a constant register (then 1153 > 789). Tried without effect:
-  `const u16 *table` local, `table + offset` order, `table += ...` (the
-  table set twice kills REG_EQUIV but costs a second load), a named index.
-  A `register asm("r4")` pin on the table makes it worse (4/6). Solving this
-  helper likely solves both siblings and maybe other callers of the random
-  table helper.
+* **Solved: Hresvelgr_GetTravelTarget and Hresvelgr_SetRandomTravelTarget**
+  (0819C5D4, 0819C6AC). The old direct-symbol random table lost r4 to the
+  mask, 576 vs 789. A priority lift of 214 fixed the setter. In both functions
+  Random_NextSample now gives the derived EWRAM table 1153, with separate
+  variables for the angle and table. Keep the angle's second mask (facts
+  18 and 19). In the getter the ROM copies the output before the actor because
+  the surviving actor copy comes from initializing the StateActor pointer used
+  for the player position. The original parameter copy dies in r0. See the
+  [winning and losing controls](../../notes/hresvelgr-motion_2026-12-12.md).
 * **Solved: Hresvelgr_InitializeShots** (moozilla/boktai3-decomp#641, plain C,
   no pins). The hypothesis below was right except for the constant: it is a
   pre-loop variable `x = 0x708` assigned before `y` and `z`, so it lives
@@ -3277,16 +3265,16 @@ which is exactly `10:1`. Not tested.
    allocation-only form. A separate self-assignment of the motion pointer through
    a byte-derived zero preserves the gravity reload without a memory barrier.
 
-242. **A zero-valued late use can preserve a flow conflict after combine erases the use.**
-   Hresvelgr_UpdateBoundaryBarrage (081A0BC8) has the right instructions but reload
-   reuses sl for the random-index mask; forcing that mask to ip gives an exact
-   diagnostic match. OR the direction with
-   `normalCollisionMask & (actor->direction4 >> 8)`. The byte field makes the term
-   zero, but only combine knows that. Flow first extends the normal mask's live
-   span from 34 to 188 (references 3 to 4); after the term disappears, the retained
-   cross-block live information still conflicts with the random mask. Reload now
-   excludes sl and naturally chooses ip. This is a conflict change, not merely
-   REG_EQUIV priority tuning. Name the allocation-only zero use in the commit.
+242. **Check reload retries before extending any live range to exclude a register.**
+   Hresvelgr_UpdateBoundaryBarrage (081A0BC8) had two changed MOVs on removal of
+   a provably zero term. An older diagnosis tried to extend the unrelated palette
+   constant over the random mask. In the natural match that constant has exactly
+   the same references, length and conflicts as in the failing draft. Instead,
+   the table loses a symbol equivalent, moving from 3/52 to 3/26 and beating
+   the mask's 3/38 for r5. The mask goes straight to ip and the table retries.
+   Use `why` on the first wrong move, then `inverse` to check both final homes.
+   [Hresvelgr controls](../../notes/hresvelgr-motion_2026-12-12.md) include the
+   two-line deletion and the common Random_NextSample source fix.
 
 243. **Equivalent source tails can tune global priorities before late jump sharing.**
    Centipede_AlignSegmentsToTerrain (080AA8C4) needs its y-store induction
@@ -3302,15 +3290,14 @@ which is exactly `10:1`. Not tested.
    are allocation-only wording to review in phase 4.
 
 
-244. **Changing first-pass invariant moves can put a shared address after a loop counter.**
-   sub_0819BB18 needs its random-index address to move on loop.c's second pass,
-   after the reverse-counter initialization. A symbolic resource-bank word read
-   through a union, complemented through a second union and complemented back,
-   delays CSE folding. Building the first sample offset through halfword stores
-   supplies four first-pass invariant moves. The movement threshold drops from
-   13 to 1, deferring the address until pass two. Combine removes the staging,
-   preserving the 416-byte ROM. The union-separated complement and offset are
-   allocation-only forms; ordinary double negation folds too soon.
+244. **Check the address expression behind invariant loads before tuning loop moves.**
+   Hresvelgr_EmitFacingMotionBurst (0819BB18) needs the random-index address
+   after the reverse-counter initialization. An older draft used a complemented
+   union and a halfword-built offset to produce four first-pass invariant moves.
+   They dropped the movement threshold from 13 to 1, deferring the address
+   until pass two. The ordinary Random_NextSample table derived from the EWRAM
+   layout produces all 416 bytes without either construct. Keep the actual
+   preliminary target calculation. All three of its stores are present in ROM.
 
 245. **Post-call USE counts can either prevent or enable late cross-jumping.**
    ImpactBurst_Create (080154EC) needs three whole animation-call tails,
@@ -3359,16 +3346,16 @@ which is exactly `10:1`. Not tested.
    a narrow zero extends the heading to the same priority 12000, so declaring
    sine first settles the pseudo-order tie. All are phase 4 allocation-only forms.
 
-249. **Separate semantic lifetimes before tuning a rounded quotient's register.**
-   Hresvelgr_EmitFacingMotion (0819BCB8) reused one direction scalar for unrelated
-   vector and later facing computations, making a quantity too competitive.
-   Separate those values, keep the symbolic RNG origin, and use a constant-first
-   second polar mask. The final quotient still differs: an explicit negative
-   rounding bias followed by `q >>= 10; q <<= 10` preserves its copy and both
-   shifts in one pseudo, whereas a nested shift expression chooses r0. The
-   sampled quotient is nonnegative and combine deletes the bias guard. A forced
-   r1 diagnostic confirmed the last decision before the ordinary rewrite matched.
-
+249. **An inline call can delay constant multiples across the next argument.**
+   Hresvelgr_EmitFacingMotion (0819BCB8) sets a random perpendicular offset.
+   The angle needs two shifts after the radius's quotient but before the
+   final subtraction. In `integrate.c:expand_inline_function_1`, arguments
+   expand with `EXPAND_SUM`. Multiplication by constants at pointer width
+   can produce an RTL product the caller materializes later. Explicit shifts
+   evaluate immediately, giving 27 differences here. The ordinary expression
+   `((flipSample >> 3) % 2) * 128 + (actor->side + 1) * 64` gets the right
+   order, with `(Random_NextSample() >> 3) % 1024` as radius. See the
+   [two controls](../../notes/hresvelgr-motion_2026-12-12.md).
 
 250. **A reused union can carry a hard-register preference between disjoint lifetimes.**
    MessageWindow_Initialize needs the completion callback in r1 instead of r0. Use one union
@@ -3420,14 +3407,17 @@ which is exactly `10:1`. Not tested.
    just beyond the motion threshold. See [the stock controls and diagnostic
    probes](../../notes/wireless-reloads_2026-12-12.md).
 
-255. **A dead call argument can supply a copy preference without a live value across the call.**
-   Hresvelgr_PlayDefeatSequence needs sampleY in r3. An impossible negative-side-byte arm passes
-   sampleY as argument four to HresvelgrMotion_CreateWithDelta, then jumps to the
-   existing pulse join after the real call. The argument copy gives the needed
-   preference; jump2 deletes the fallback. An explicit return changes PRE and
-   does not match. Separately, an unsigned random sample's negative guard keeps
-   rawY live through its shift and raises table priority. Both guards and the
-   fallback call are allocation-only; all 1,764 stock bytes match.
+255. **A nearby ADD can move a shift's preferred register through two other pseudos.**
+   Hresvelgr_PlayDefeatSequence (081A14FC) needs the shifted Y draw in r3.
+   The old impossible call gave it a fourth-argument preference. The live code
+   already has the needed preference when X and Z offsets are biased before
+   adding their centers. Adding the Z bias last
+   lets local allocation join a different quantity, moving the Y sum from r3
+   to r2. The first operand of its ADD inherits the destination preference and
+   passes it to the dying shifted sample at the preceding subtraction. The
+   shift itself has unchanged priority. See the
+   [Hresvelgr controls](../../notes/hresvelgr-motion_2026-12-12.md) for the
+   two C spellings, UIDs, propagating registers and draw-order checks.
 
 256. **Dead expansion instructions can affect PRE through the expression hash-table size.**
    Mummy_ResumeSavedRouteAfterAnimation (080D1784) has the right expressions but
