@@ -12,7 +12,8 @@ struct HresvelgrTravelActor {
     u8 pad0[0x51];
     u8 facing;
     u8 pad52[2];
-    struct SceneVec position, velocity;
+    struct SceneVec position;
+    struct ContactPosition velocity; /* 0x5C: SceneActorBody.motion. */
     u8 pad64[0x90 - 0x64];
     u32 tick; /* 0x90: frames in the current behavior (read by the travel phases). */
     s16 health; /* 0x94 */
@@ -78,7 +79,8 @@ struct HresvelgrTravelActor {
     s16 travel;
     struct ContactPosition bodyOffset; /* 0x38C */
     struct SceneVec bodyRotation; /* 0x394 */
-    struct SceneVec target, delta;
+    struct SceneVec target;
+    struct ContactPosition delta; /* 0x3A4: applied to velocity by the motion phases. */
     struct SceneVec savedPosition; /* 0x3AC */
     u8 scaledShadow[0x6C];
     void *hazards; /* 0x420: growth hazard list visited by Hresvelgr_UpdateHazardVisit. */

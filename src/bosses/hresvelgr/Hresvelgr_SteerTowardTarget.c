@@ -1,71 +1,64 @@
 #include "global.h"
+#include "gba/syscall.h"
 #include "bosses/hresvelgr/hresvelgr_travel.h"
-extern s16 gSineTable[];
-u16 Sqrt(u32);
-s32 Div(s32, s32);
-static inline s32 Scale(s32 x)
+#include "scene/motion/contact_position_motion.h"
+
+static inline void SetSpeed(struct ContactPosition *v, s32 speed)
 {
-    return x >= 0 ? x >> 12 : -(-x >> 12);
-}
-static inline void Normalize(struct SceneVec *v)
-{
-    struct SceneVec *out = v;
-    s32 speed = 12;
-    u16 length = Sqrt(v->x * v->x + out->y * out->y + out->z * out->z);
+    u16 length = Sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
     if (length) {
         v->x = Div(v->x * speed, length);
-        out->y = Div(out->y * speed, length);
-        out->z = Div(out->z * speed, length);
+        v->y = Div(v->y * speed, length);
+        v->z = Div(v->z * speed, length);
     }
 }
-static inline s32 Dot(struct SceneVec *a, struct SceneVec *b)
+
+static inline s32 DotXZ(const struct ContactPosition *a, const struct ContactPosition *b)
 {
     return a->x * b->x + a->z * b->z;
 }
-void Hresvelgr_SteerTowardTarget(struct HresvelgrTravelActor *a)
+
+static inline void SubtractPositions(struct ContactPosition *out, const struct SceneVec *target,
+                                     const struct SceneVec *position)
 {
-    struct SceneVec delta, left, right;
-    struct SceneVec *v = &a->delta;
-    s32 y;
-    struct SceneVec *out = &delta;
-    struct SceneVec *target = &a->target, *position = &a->position;
-    s32 x;
-    s32 yy;
-    s32 z;
-    struct SceneVec *q;
-    delta.x = target->x - position->x;
+    out->x = target->x - position->x;
     out->y = target->y - position->y;
     out->z = target->z - position->z;
-    y = out->y;
+}
+
+void Hresvelgr_SteerTowardTarget(struct HresvelgrTravelActor *actor)
+{
+    struct ContactPosition delta, left, right;
+    struct ContactPosition *velocity = &actor->delta;
+    s32 y;
+
+    SubtractPositions(&delta, &actor->target, &actor->position);
+    y = delta.y;
     if ((u32)(y + 15) <= 30) {
         y = y > 0 ? 16 : -16;
     }
     y = y >= 0 ? y >> 4 : -(-y >> 4);
-    Normalize(&delta);
-    x = Scale(v->x * gSineTable[68] - v->z * gSineTable[4]);
-    yy = v->y;
-    z = Scale(v->x * gSineTable[4] + v->z * gSineTable[68]);
-    q = &left;
-    q->x = x;
-    q->y = yy;
-    q->z = z;
-    {
-        s32 x = Scale(v->x * gSineTable[68] + v->z * gSineTable[4]);
-        s32 yy = v->y;
-        s32 z = Scale(-v->x * gSineTable[4] + v->z * gSineTable[68]);
-        struct SceneVec *q = &right;
-        q->x = x;
-        q->y = yy;
-        q->z = z;
-    }
-    if (Dot(v, &left) <= Dot(v, &delta)) {
-        v->x = delta.x;
-        v->z = delta.z;
-    } else if ((left.x * delta.x + left.z * delta.z) <= right.x * delta.x + right.z * delta.z)
-        *v = right;
+    SetSpeed(&delta, 12);
+
+    ContactPosition_Set(
+        &left,
+        SceneActor_ChargeComponent(velocity->x * gSineTable[68] - velocity->z * gSineTable[4]),
+        velocity->y,
+        SceneActor_ChargeComponent(velocity->x * gSineTable[4] + velocity->z * gSineTable[68]));
+    ContactPosition_Set(
+        &right,
+        SceneActor_ChargeComponent(velocity->x * gSineTable[68] + velocity->z * gSineTable[4]),
+        velocity->y,
+        SceneActor_ChargeComponent(-velocity->x * gSineTable[4] + velocity->z * gSineTable[68]));
+
+    if (DotXZ(velocity, &left) <= DotXZ(velocity, &delta)) {
+        velocity->x = delta.x;
+        velocity->z = delta.z;
+    } else if (DotXZ(&left, &delta) <= DotXZ(&right, &delta))
+        *velocity = right;
     else
-        *v = left;
-    Normalize(v);
-    v->y = y;
-    a->velocity = *v;
+        *velocity = left;
+    SetSpeed(velocity, 12);
+    velocity->y = y;
+    actor->velocity = *velocity;
 }
