@@ -77,7 +77,7 @@ def sensor_trial(*, fixed=False, offset=0, save="0004.sav"):
     steps.extend([dict(keys="", frames=23 + offset, solar=210),
                   dict(keys="down+left", frames=31, solar=210),
                   dict(keys="", frames=120, solar=210)])
-    return _project(save, steps, 2335, changes)
+    return dict(_project(save, steps, 2335, changes), timing="cartridge")
 
 
 def sensor_trace(*, offset=0):

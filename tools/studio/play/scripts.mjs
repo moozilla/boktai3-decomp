@@ -155,6 +155,8 @@ export function createScriptPanel({ session, execute, toast, pane, openRoom }) {
     $('replay-call').disabled = disabled;
     $('repeat-input').disabled = disabled;
     $('revert').disabled = busy || !current || (!current.edited && !drafts.has(current.id));
+    $('patch-one').hidden = !current?.edited || current.oldSize === 0;
+    $('patch-one').disabled = busy || drafts.has(current?.id);
     $('patch').disabled = busy || (!state?.edits.length && !session.publication);
     source.disabled = busy || !current;
     source.readOnly = current?.id < 2;
@@ -310,10 +312,21 @@ export function createScriptPanel({ session, execute, toast, pane, openRoom }) {
       if (cmd.dataOnly && !session.publication) throw new Error('Open a project with data first');
       const dataOnly = cmd.coursesOnly || cmd.dataOnly;
       const content = cmd.coursesOnly ? undefined : storyContent(session.publication);
-      const { patch, ...receipt } = await api('export', { edits: dataOnly ? [] : edits, courses, gear, content });
+      let request = { edits: dataOnly ? [] : edits, courses, gear, content };
+      if (cmd.inPlace !== undefined) {
+        const ids = cmd.inPlace;
+        if (dataOnly || !Array.isArray(ids) || !ids.length || !ids.every(Number.isInteger) ||
+            new Set(ids).size !== ids.length) throw new Error('Choose individual script IDs without a data export');
+        const selected = edits.filter(e => ids.includes(e.id));
+        if (selected.length !== ids.length) throw new Error('Apply every selected script before exporting');
+        request = { fixed: true, edits: selected };
+      }
+      const { patch, ...receipt } = await api('export', request);
+      if (cmd.inPlace) receipt.procedures = cmd.inPlace;
       if (cmd.download) {
         const a = document.createElement('a');
-        a.download = !session.publication ? 'boktai3-scripts.ips' : !dataOnly ? 'boktai3-trial.ips' :
+        a.download = cmd.inPlace ? 'boktai3-script-' + cmd.inPlace.slice(0, 6).join('-') + '.ips' :
+          !session.publication ? 'boktai3-scripts.ips' : !dataOnly ? 'boktai3-trial.ips' :
           content ? 'boktai3-assets.ips' : gear ? courses ? 'boktai3-data.ips' : 'boktai3-gear.ips' : 'boktai3-course.ips';
         a.href = 'data:application/octet-stream;base64,' + patch;
         a.click();
@@ -392,9 +405,11 @@ export function createScriptPanel({ session, execute, toast, pane, openRoom }) {
     if (drafts.delete(current.id)) return open(current.id);
     await execute({ action: 'revert_script', id: current.id, when: state?.canReplay ? 'entrance' : 'next' });
   });
+  $('patch-one').onclick = run(() => execute({ action: 'export_ips', inPlace: [current.id], download: true }));
   $('export-take').onclick = $('patch').onclick = run(() => execute({ action: 'export_ips', download: true }));
   return { sync, setScene, birth, reset, command, open, links, project, refreshVariables, get busy() { return busy; }, handles: cmd => actions.has(cmd.action),
     bringBack: edits => applyAll({ edits, when: 'next' }, true),
+    get draftCount() { return drafts.size; },
     get dirty() { return drafts.size || state?.edits.length || session.hasLines; },
     async restored() {
       await sync();

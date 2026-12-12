@@ -3,6 +3,7 @@ import { createRewind } from './rewind.mjs';
 import { registry } from './room-events.mjs';
 import { createTake } from './input-take.mjs';
 import { recording } from './project-input.mjs';
+import { installSolarTimer, timerStats } from './solar-timer.mjs';
 import { createPollLog } from './poll-log.mjs';
 import { liveScripts } from './live-scripts.mjs';
 import { liveMods } from './live-mods.mjs';
@@ -12,7 +13,8 @@ import { englishMenu } from './live-english.mjs';
 
 // One command path for the player and the MCP client. Everything, including
 // snapshot restoration, runs synchronously in the game's VBlank import.
-export function createDirector({ g, ex, tools, control, send, redraw, startSave, runMod, initialScripts, initialWatch, free, course, project }) {
+export function createDirector({ g, ex, tools, control, send, redraw, startSave, runMod, initialScripts, initialWatch, free, course, project, timer }) {
+  if (timer) installSolarTimer(ex, timer);
   const history = createRewind(ex);
   const scripts = liveScripts(g, ex.memory, free);
   if (project?.english) englishMenu(g);
@@ -33,7 +35,9 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
 
   function state() {
     const recording = demo && { position: demo.position(log), length: demo.length, polls: log.length };
-    return { ...g.lib.where(), recording, paused: paused(), solar: Atomics.load(control, 3), revision, liveMod: mods.info(), jsReady: mods.ready };
+    if (timer) recording.timer = { ...timerStats(ex), active: !!ex.port_solar_playback(1) };
+    const location = g.lib.where();
+    return { ...location, sceneEdited: !!scripts.active(location.scene), recording, paused: paused(), solar: Atomics.load(control, 3), revision, liveMod: mods.info(), jsReady: mods.ready };
   }
   function snapshot() {
     return { ...state(), polls: log.snapshot(), controls: take.snapshot(), text: text.snapshot(), scripts: scripts.snapshot(), modState: mods.snapshot(), attribution: tools.captureAttribution() };
@@ -337,8 +341,8 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
       else if (sequence.arm && n === sequence.at) sequence.probe = sequence.arm();
       const playback = sequence.demo;
       // In a project the first scene may already be on screen at the
-      // ready point. Keep a few seconds before it, including Continue.
-      if (playback && sequence.boot && playback.remaining <= 180 && !exposed) {
+      // ready point. Keep a few seconds before it, including calibration, Continue and the early room setup.
+      if (playback && sequence.boot && playback.remaining <= 540 && !exposed) {
         ex.port_video_set_enabled(1);
         exposed = true;
       }
@@ -406,7 +410,14 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     if (replay != null) Atomics.store(control, 3, replay);
     return Atomics.load(control, 3);
   }
-  return { tick, input, command, solarLevel, draw: mods.draw, get fast() { return !!sequence?.fast; },
+  function sensorInput(physical) {
+    const level = solarLevel();
+    // The handler applies changes at the recorded interrupt, which can
+    // precede or follow the next VBlank. Keyboard control ends playback.
+    const recorded = !physical && (sequence?.demo || sequence?.replay);
+    return timer && ex.port_solar_playback(recorded ? 1 : 0) ? null : level;
+  }
+  return { tick, input, command, solarLevel, sensorInput, draw: mods.draw, get fast() { return !!sequence?.fast; },
     get trackActors() { return ready || g.frameNo >= renderFrom || demo?.power && exposed; },
     get showFrame() {
       return !sequence?.fast || (sequence.demo ? sequence.demo.done :

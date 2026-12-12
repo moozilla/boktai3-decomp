@@ -146,7 +146,7 @@ export function createSession({ canvas, onState, onError, onReturn }) {
           new Uint8Array(cartridge, patch.address - 0x08000000, bytes.length).set(bytes);
         }
         worker.postMessage({ wasm, rom: cartridge, save: data, live: true, mods, scripts: trial?.scripts,
-          watch: trial?.watch, free: trial?.free, course: trial?.setup?.course, project: trial?.project,
+          watch: trial?.watch, timer: trial?.timer, free: trial?.free, course: trial?.setup?.course, project: trial?.project,
           controlBuffer: s.control.buffer, mailboxBuffer: mailbox, audioBuffer: s.audioBuffer });
       }).catch(e => error(e.message));
     });

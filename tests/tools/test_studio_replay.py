@@ -63,6 +63,22 @@ class PollClockTest(unittest.TestCase):
 
 @unittest.skipUnless((ROOT / "baserom.gba").is_file() and shutil.which("node"), "requires local game and Node")
 class ScriptEditTest(unittest.TestCase):
+    def test_in_place_export_omits_setup_and_rejects_relocation(self):
+        from gclsubset import sunbridge, photos
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(scripts, "CACHE", Path(directory)):
+            edits = [dict(id=pid, source=text) for pid, text in {**sunbridge.edits(), **photos.edits()}.items()]
+            patch = scripts.export(edits, fixed=True)
+            self.assertEqual(base64.b64decode(patch["patch"]),
+                             b"PATCH\xde\x14\xf4\x00\x01\xab\xdf\x86\x65\x00\x01\xb2EOF")
+            with self.assertRaises(ValueError):
+                scripts.export([dict(id=1074, source="proc 1074 { return(0); }")], fixed=True)
+            with self.assertRaises(ValueError):
+                scripts.export(edits, gear={}, fixed=True)
+            with self.assertRaises(ValueError):
+                scripts.export([], fixed=True)
+            with self.assertRaises(ValueError):
+                scripts.export(edits, fixed=1)
+
     def test_live_variables_use_their_procedure_scope(self):
         from gclsubset import project
         for pid, expected in ((1218, "statue_layout"), (2787, "shutter_x"), (3066, "rain_item_choice")):

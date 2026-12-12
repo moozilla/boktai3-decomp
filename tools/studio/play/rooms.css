@@ -98,8 +98,12 @@
 #review { margin-right:auto }
 
 #chapter-bar:not([hidden]) { display:flex; align-items:center; gap:9px; margin:12px 0 5px; font:12px system-ui }
-#chapter-bar select,#library { min-width:0; max-width:100%; background:var(--bg); color:var(--ink); font:12px system-ui; padding:6px 7px; border-radius:6px; border:1px solid var(--line) }
+#input-at,#chapter-bar select,#library { min-width:0; max-width:100%; background:var(--bg); color:var(--ink); font:12px system-ui; padding:6px 7px; border-radius:6px; border:1px solid var(--line) }
 #chapter { flex:1 }
 #chapter-go { flex-shrink:0 }
 #library { max-width:min(235px,100%) }
 #watch-play:enabled { background:var(--ink); color:var(--bg) }
+#inputs-bar { margin:10px 0 3px; font:12px system-ui; border-top:1px solid var(--line); padding-top:9px }
+#inputs-bar .row { margin-top:8px }
+#input-at { flex:1 1 130px; max-width:100% }
+#show-inputs[aria-expanded=true] { text-decoration:underline }

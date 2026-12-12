@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { boundaries, shifted } from '../../tools/studio/play/trials.mjs';
+import { installSolarTimer, timerStats } from '../web/solar-timer.mjs';
 import { recording } from '../web/project-input.mjs';
 import { keyMask } from '../agent/gameapi.mjs';
 
@@ -73,4 +75,32 @@ test('solar transitions use the same poll boundary as buttons and resume after a
   assert.equal(play.result().different, 1);
   for (const solar of [-1, 0.5, 256, '232', null])
     assert.throws(() => recording({ steps: [{ frames: 1, solar }] }, keyMask), /solar/);
+});
+test('retime only changes the preceding hold, moving later lights, ready point and chapters together', () => {
+  const p = { stepsFrom: 'power-on', ready: 10, chapters: [{ at: 19 }, { at: 25 }],
+    steps: [{ frames: 10, solar: 232 }, { frames: 10, solar: 210 }, { frames: 9, keys: 'down+left' }] };
+  const [sun, walk] = boundaries(p);
+  assert.deepEqual([sun.at, sun.lightChanged, walk.at, walk.solar], [10, true, 20, 210]);
+  const later = shifted(p, walk.at, 1);
+  assert.deepEqual(later.steps.map(s => s.frames), [10, 11, 9]);
+  assert.deepEqual(later.chapters, [{ at: 19 }, { at: 26 }]);
+  assert.equal(later.ready, 10);
+  assert.deepEqual(shifted(later, 21, -1), p);
+  assert.equal(shifted(p, sun.at, -1).ready, 9);
+  assert.deepEqual(p.steps.map(s => s.frames), [10, 10, 9]);
+  for (const args of [[11, 1], [20, 0], [10, -10], [20, 1.2]])
+    assert.throws(() => shifted(p, ...args));
+});
+
+test('browser and headless sessions install the same sensor transitions and nested interrupts', () => {
+  const buffer = new ArrayBuffer(300);
+  const ex = { memory: { buffer }, port_solar_schedule: (s, l, n) => {
+    assert.deepEqual([s, l, n], [3, 1, 2]);
+    return 4;
+  }, port_solar_deltas: () => 128, port_solar_stats: () => 200 };
+  installSolarTimer(ex, { syncs: [23, 4, 0], lux: [[42, 210]], nested: [[6, 3, 5], [17, 4, 10, 0, 2]] });
+  assert.deepEqual([...new Uint16Array(buffer, 128, 3)], [23, 4, 0]);
+  assert.deepEqual([...new Uint32Array(buffer, 4, 12)], [42,210,6,3,5,1,0xffffffff,17,4,10,0,2]);
+  assert.equal(timerStats(ex).firstMiss, -1);
+  assert.throws(() => installSolarTimer(ex, { syncs: [65536] }), /delta/);
 });

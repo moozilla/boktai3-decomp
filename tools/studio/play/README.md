@@ -860,3 +860,33 @@ and `r` for a rest. The tempo must be even. See
 alternate form with explicit pitch, start and length. A changed score
 requires reopening the project. A timing change in the GCL can be
 replayed in place.
+## Replaying a one-poll mistake
+
+`Input timing` lists recording transitions. The number is how many times
+the game has already read the buttons. At a boundary, **Earlier** shortens
+the preceding hold by one read and **Later** extends it by one. Everything
+following the boundary moves together, including chapter marks, light
+changes and the initial pause. The trial restarts from its temporary copy
+of the battery. Applied scripts and text stay. Kept frames, manual play
+and undo history do not survive a restart.
+
+An agent can call `studio_retime({})` to list 64 boundaries at a time,
+then `studio_retime({at:2358,offset:-1})` to step onto the first light
+bridge one read earlier. Ask for the current boundaries again before
+moving another input. Use `studio_project` to save the edited recording.
+
+For a light-sensitive recording, set `timing` to `"cartridge"`, start at
+power-on and supply a raw `solar` number in the first step. Opening it
+runs the local mGBA harness first. It records timer interrupts and when
+the player changed the sensor. Studio feeds the timings into the port's
+compiled interrupt handler. A live script edit tests the same recorded
+timings. Retry to measure new ones for the changed cartridge. Taking
+control releases the timer back to the live game. Compare against mGBA
+again for each version, even when the picture looks right.
+
+**This script only** saves an IPS from the applied procedure, without the
+rest of the trial. The procedure must already exist and keep its size
+and local count. The equivalent agent command is
+`studio_export_ips({inPlace:[1074]})`. Several procedure IDs can be
+exported together. Include all scripts the change needs. Changes that
+introduce dependencies on new art, text or procedures need a full export.

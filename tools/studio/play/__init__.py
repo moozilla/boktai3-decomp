@@ -34,7 +34,7 @@ ASSETS = {"js/entry.mjs": CACHE / "js/entry.mjs",
           "game.wasm": WASM, "rom.gba": ROM, "types.json": TYPES,
           "agent/gameapi.mjs": PORT / "agent/gameapi.mjs"}
 for name in ("worker.js", "director.mjs", "call-watch.mjs", "live-scripts.mjs", "live-english.mjs", "live-text.mjs", "live-mods.mjs", "mod-layer.mjs",
-             "room-events.mjs", "input-take.mjs", "poll-log.mjs", "project-input.mjs", "actor.mjs", "rewind.mjs", "live-actors.mjs", "run-game.mjs", "audio.js"):
+             "room-events.mjs", "input-take.mjs", "poll-log.mjs", "solar-timer.mjs", "project-input.mjs", "actor.mjs", "rewind.mjs", "live-actors.mjs", "run-game.mjs", "audio.js"):
     ASSETS[name] = WEB / name
 _LOCK = threading.Lock()
 _progress = {"busy": False}

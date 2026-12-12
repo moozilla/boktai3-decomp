@@ -152,11 +152,17 @@ function renderState(s) {
   const item = catalog.checkpoints.find(c => c.name === session.checkpoint);
   const title = session.project?.title || checkpointName(s.scene === item?.scene && item ? item : s);
   $('place').textContent = title;
-  $('area').textContent = [label?.place !== title ? label?.place : null,
+  const area = s.sceneEdited ? 'Edited scene ' + s.scene : label?.place;
+  $('area').textContent = [area !== title ? area : null,
     session.checkpoint ? 'Save ' + session.checkpoint.replace(/\.sav$/, '') : 'New game',
     s.life !== undefined ? s.life + ' life' : null].filter(Boolean).join('   /   ');
   if (s.recording) {
     const done = s.recording.position >= s.recording.length;
+    const timer = s.recording.timer;
+    $('clock-info').textContent = timer?.active ?
+      'Cartridge clock · ' + timer.handlers.toLocaleString() + ' interrupts · ' +
+      (timer.overrun || timer.stalled || timer.nestMissed || timer.ahead ? 'Timing changed. Retry to measure again.' :
+      timer.nested + ' nested') : 'Play a recording or take control with the keyboard.';
     $('watch-play').disabled = $('watch-end').disabled = done;
     $('watch-play').textContent = done ? 'Example complete' : 'Play example';
   }
@@ -375,6 +381,7 @@ async function execute(cmd) {
   if (cmd.action === 'lines') return lines.inspect(cmd);
   if ((lines.busy || scripts.busy) && !['pause', 'view', 'inspect', 'history', 'sun'].includes(cmd.action))
     throw new Error('Wait until the script has finished installing');
+  if (cmd.action === 'retime') return trials.retime(cmd);
   if (rooms.handles(cmd)) return rooms.command(cmd);
   if (['stage', 'example', 'try_course', 'try_project', 'end_trial'].includes(cmd.action)) {
     result = await trials.command(cmd);
@@ -650,7 +657,7 @@ const agentLabels = {
   links: 'Followed a script link', project: 'Read script changes', apply_scripts: 'Applied script changes',
   rooms: 'Searched the rooms', room: 'Read a room', edit_room: 'Changed a placement', redirect: 'Changed a destination',
   place_player: 'Moved the entrance', compare: 'Checked in mGBA', scripts: 'Checked recent scripts', script: 'Read script source', apply_script: 'Applied a script',
-  revert_script: 'Reset a script', export_ips: 'Exported an IPS patch',
+  retime: 'Checked input timing', revert_script: 'Reset a script', export_ips: 'Exported an IPS patch',
   view: 'Looked at the game', checkpoints: 'Searched the save bank', open: 'Opened a checkpoint',
   play: 'Handed back the controls', pause: 'Paused', step: 'Played input', move: 'Moved an actor',
   edit: 'Edited a field', history: 'Read saved frames', mark: 'Kept a frame', restore: 'Returned to a saved frame',

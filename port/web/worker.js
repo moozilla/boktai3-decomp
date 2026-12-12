@@ -86,8 +86,6 @@ const imports = { env: {
       if (Atomics.load(control, 2)) Atomics.wait(control, 4, 0, 50);
     }
     // A restore or a new held input can arrive during the paused wait.
-    const level = director ? director.solarLevel() : Atomics.load(control, 3);
-    if (level !== solar) { solar = level; ex.port_game_set_solar(level); }
     if (director) n = g.frameNo;
     const now = performance.now();
     if (director?.fast || Atomics.load(control, 1)) {
@@ -98,6 +96,9 @@ const imports = { env: {
       else if (due > now) Atomics.wait(control, 4, 0, due - now);
     }
     const keys = Atomics.load(control, 0) | Atomics.exchange(control, 5, 0) | scripted;
+    const level = director ? director.sensorInput(keys) : Atomics.load(control, 3);
+    if (level == null) solar = -1;
+    else if (level !== solar) { solar = level; ex.port_game_set_solar(level); }
     return director ? director.input(keys) : keys;
   },
   audio(ptr, frames, rate) {
@@ -158,7 +159,7 @@ onmessage = async (event) => {
       }
       director = createDirector({ g, ex, tools: studio.actorTools, control, runMod,
         redraw, send: m => postMessage(m), initialScripts: event.data.scripts, initialWatch: event.data.watch,
-        free: event.data.free, course: event.data.course, project: event.data.project, startSave: !!saveSize });
+        free: event.data.free, course: event.data.course, project: event.data.project, timer: event.data.timer, startSave: !!saveSize });
       ex.port_game_set_solar(solar = director.solarLevel());
       // A reproducible local noon, shared with headless session.mjs.
       ex.port_game_set_time(Date.parse('2025-11-13T12:00:00Z') / 1000);

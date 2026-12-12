@@ -26,7 +26,7 @@ def local_project(key):
             return None
         if not isinstance(value.get("title"), str) or not 0 < len(value["title"]) <= 48:
             return None
-        if not any(value.get(k) for k in ("scripts", "scenes", "edits", "english", "courses", "gear", "texts")):
+        if not any(value.get(k) for k in ("scripts", "scenes", "edits", "english", "courses", "gear", "texts", "steps")):
             return None
         playback(value)
         return value
@@ -68,7 +68,7 @@ def compile_assets(rom, courses=None, gear=None, content=None):
 def playback(value):
     steps = value.get("steps")
     if not steps:
-        if "chapters" in value:
+        if "chapters" in value or "timing" in value:
             raise ValueError("Add recorded inputs before setting chapter marks")
         return {}
     start = value.get("stepsFrom", "ready")
@@ -91,6 +91,10 @@ def playback(value):
     if total > 10800 or start == "ready" and total > 9000:
         raise ValueError("Keep the entire recording under three minutes, including startup")
     result = dict(steps=steps, stepsFrom=start)
+    if "timing" in value:
+        if value["timing"] != "cartridge" or start != "power-on" or "solar" not in steps[0]:
+            raise ValueError("For cartridge timing start at power-on with an initial solar value")
+        result["timing"] = "cartridge"
     if start == "power-on":
         ready = value.get("ready", min(total - 1, 1480))
         if type(ready) is not int or not 0 < ready < total:
@@ -122,9 +126,10 @@ def launch(data):
         raise ValueError("Choose a local checkpoint")
     rows, gear = value.get("courses"), value.get("gear")
     inputs = story.content(value)
-    if rows is None and gear is None and not inputs and not (value.get("scripts") or value.get("edits")):
-        raise ValueError("Choose a project with scripts, art, text, equipment or a course")
-    _, layout = compile_assets(ROM.read_bytes(), rows, gear, inputs)
+    recording = playback(value)
+    if rows is None and gear is None and not inputs and not (value.get("scripts") or value.get("edits") or recording):
+        raise ValueError("Choose a project with a recording, scripts, art, text, equipment or a course")
+    image, layout = compile_assets(ROM.read_bytes(), rows, gear, inputs)
     first = rows[0]["id"] if rows else None
     # A story can visit a course much later. Only the trial shortcut
     # should substitute its launcher and change the Continue destination.
@@ -161,7 +166,7 @@ def launch(data):
     if inputs or (launch == "save" and (first is not None or gear is None)):
         setup["story"] = True
     setup["digest"] = hashlib.sha256(body).hexdigest()
-    recipe = dict(version=1, save=name, **playback(value), **inputs)
+    recipe = dict(version=1, save=name, **recording, **inputs)
     if isinstance(value.get("title"), str) and 0 < len(value["title"]) <= 48:
         recipe["title"] = value["title"]
     if gear is not None:
@@ -175,5 +180,13 @@ def launch(data):
     back = value.get("back")
     if isinstance(back, str) and re.fullmatch(r"/atlas#[a-zA-Z0-9:/_-]{1,96}", back):
         recipe["back"] = back
+    if recording.get("timing"):
+        from . import timer
+        from gclsubset import project
+        from .scripts import sources_for
+        if edits:
+            image, _ = project.rebuild(sources_for(edits), rom=image, layout="redirect",
+                                       free_start=layout["free"], allow_new=True, text_count=layout["textCount"])
+        layout["timer"] = timer.schedule(image, body, recording["steps"])
     return dict(setup=setup, battery=base64.b64encode(body).decode(), scripts=scripts,
                 courses=rows, project=recipe, **layout)

@@ -14,6 +14,35 @@ export function differences(before, after) {
   return result;
 }
 
+// Offsets count pad reads. A change after K reads starts on read K+1.
+// Keep each subsequent hold intact, including any sunlight it carries.
+export function boundaries(project) {
+  const result = [];
+  let at = 0, solar;
+  for (const [i, step] of (project?.steps || []).entries()) {
+    if (i) result.push({ at, index: i, keys: step.keys || '', frames: step.frames,
+      solar: step.solar ?? solar, lightChanged: step.solar != null && step.solar !== solar });
+    solar = step.solar ?? solar;
+    at += step.frames;
+  }
+  return result;
+}
+
+export function shifted(project, at, offset) {
+  const boundary = boundaries(project).find(b => b.at === at);
+  if (!boundary) throw new Error('Choose a boundary from the current recording');
+  const steps = project.steps.slice();
+  const i = boundary.index - 1;
+  if (!Number.isSafeInteger(offset) || !offset || steps[i].frames + offset < 1)
+    throw new Error('Leave at least one input read in the preceding hold');
+  steps[i] = { ...steps[i], frames: steps[i].frames + offset };
+  const move = n => n < at ? n : n + offset;
+  const edited = { ...project, steps };
+  if (project.ready != null) edited.ready = move(project.ready);
+  if (project.chapters) edited.chapters = project.chapters.map(c => ({ ...c, at: move(c.at) }));
+  return edited;
+}
+
 export function createTrials({ session, scripts, lines, mods, pictures, reset, catalog, api, execute, run, toast }) {
   let parked, busy = false;
   function clear() {
@@ -90,6 +119,16 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
       'Trial · ' + trial.setup.scene + ' · entrance ' + trial.setup.entrance;
     $('bring-back').hidden = project;
     $('course-tools').hidden = !project;
+    const transitions = boundaries(trial.project);
+    $('show-inputs').hidden = !transitions.length;
+    $('show-inputs').setAttribute('aria-expanded', 'false');
+    $('inputs-bar').hidden = true;
+    const options = transitions.map(b => new Option('After ' + b.at + ' · ' +
+      (b.keys ? b.keys.toUpperCase() : 'Wait') +
+      (b.lightChanged ? ' · Light ' + (255 - b.solar) : '') + ' · ' + b.frames + ' polls', b.at));
+    $('input-at').replaceChildren(...options);
+    const next = transitions.find(b => b.at > (trial.project.ready || 0));
+    if (next) $('input-at').value = String(next.at);
     const chapters = trial.project?.chapters || [];
     $('chapter-bar').hidden = !chapters.length;
     $('chapter').replaceChildren(...chapters.map((c, i) => new Option((i + 1) + '. ' + c.name, c.at)));
@@ -116,8 +155,8 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
           sprites && sprites.length + ' sprites', backdrops && backdrops.length + ' backdrops',
           songs && songs.length + (songs.length === 1 ? ' song' : ' songs'),
           trial.courses?.length && trial.courses.length + (trial.courses.length === 1 ? ' course' : ' courses'),
-          trial.scripts.length && trial.scripts.length + ' scripts'];
-        $('parked-info').textContent = pieces.filter(Boolean).join(' · ') +
+          trial.scripts.length && trial.scripts.length + ' scripts', trial.timer && 'Cartridge timer'];
+        $('parked-info').textContent = (pieces.filter(Boolean).join(' · ') || 'Original cartridge') +
           (state.recording ? '. Play the example or take over with the keyboard.' : '.');
       }
     } else $('parked-info').textContent = 'Room ' + parked.scene + ' is paused at frame ' + parked.frame +
@@ -197,9 +236,56 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
     if (!await confirmExit(true, false)) return;
     await execute({ action: 'try_project', project, discard: true });
   }
+  async function needsConfirmation() {
+    return lines.dirty || scripts.draftCount || mods.active || hasFrames((await session.command({ action: 'history' })).history);
+  }
+  let shifting = false;
+  async function retime({ at, offset, discard, first = 0 }) {
+    if (busy || shifting) throw new Error('Wait for the current recording');
+    const project = session.publication;
+    if (!project?.steps) throw new Error('Open a project with recorded inputs');
+    if (offset == null) {
+      const rows = boundaries(project);
+      if (!Number.isInteger(first) || first < 0) throw new Error('Use a nonnegative boundary index');
+      return { ready: project.ready || 0, total: rows.length, first, boundaries: rows.slice(first, first + 64) };
+    }
+    shifting = true;
+    try {
+      if (!discard && await needsConfirmation())
+        throw new Error('Restarting clears saved frames, drafts and live JavaScript. Confirm discard first.');
+      const changed = shifted(project, at, offset);
+      changed.scripts = await scripts.project();
+      await execute({ action: 'try_project', project: changed, discard: true });
+      showInputs(true);
+      $('input-at').value = String(at + offset);
+      const result = await execute({ action: 'demonstrate', fast: true });
+      return { ...result, at: at + offset, offset };
+    } finally {
+      shifting = false;
+    }
+  }
+
+  function showInputs(visible) {
+    $('inputs-bar').hidden = !visible;
+    $('show-inputs').setAttribute('aria-expanded', String(visible));
+  }
+  $('show-inputs').onclick = () => showInputs($('inputs-bar').hidden);
+  for (const [id, offset] of [['input-early', -1], ['input-late', 1]]) {
+    $(id).onclick = run(async () => {
+      if (await needsConfirmation() && !confirm('Restart the project and discard its saved frames, drafts and live mod?')) return;
+      $('input-early').disabled = $('input-late').disabled = true;
+      try {
+        const result = await retime({ at: Number($('input-at').value), offset, discard: true });
+        toast(result.interrupted || (result.playback?.different ? 'Some inputs changed during replay.' :
+          'Replayed one poll ' + (offset < 0 ? 'earlier.' : 'later.')));
+      } finally {
+        $('input-early').disabled = $('input-late').disabled = false;
+      }
+    });
+  }
   async function restart() {
     const project = { ...session.publication, scripts: await scripts.project() };
-    if ((lines.dirty || hasFrames((await session.command({ action: 'history' })).history) || mods.active) &&
+    if (await needsConfirmation() &&
         !confirm('Restart the project and discard its saved frames, drafts and live mod?')) return;
     return execute({ action: 'try_project', project, discard: true });
   }
@@ -252,5 +338,5 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
     await execute(request);
     toast('Scripts loaded. They take effect on the next call or room trial.');
   });
-  return { command, clear, restored, confirmExit, loadProject, get busy() { return busy; } };
+  return { command, clear, restored, confirmExit, loadProject, retime, get busy() { return busy; } };
 }

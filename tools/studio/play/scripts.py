@@ -116,15 +116,25 @@ def stage(data):
                 scripts=compile_many(edits) if edits else [])
 
 
-def export(edits, courses=None, gear=None, content=None):
+def export(edits, courses=None, gear=None, content=None, *, fixed=False):
     from gclsubset import project
     import forge
     base = image = ROM.read_bytes()
     from .projects import compile_assets
     inputs = story.content(content if content is not None else {})
-    image, layout = compile_assets(base, courses, gear, inputs)
-    free = layout["free"]
-    if edits or courses is None and gear is None and not inputs:
+    if type(fixed) is not bool:
+        raise ValueError("Choose whether to keep the original script layout")
+    if fixed:
+        from gclsubset import fixed as in_place
+        if courses is not None or gear is not None or inputs:
+            raise ValueError("An in-place patch accepts only GCL scripts")
+        image = in_place.rebuild(sources_for(edits), rom=base)
+        if image == base:
+            raise ValueError("The selected scripts have no byte changes")
+    else:
+        image, layout = compile_assets(base, courses, gear, inputs)
+    if not fixed and (edits or courses is None and gear is None and not inputs):
+        free = layout["free"]
         image, report = project.rebuild(sources_for(edits), rom=image, layout="redirect", free_start=free,
                                         allow_new=True, text_count=layout["textCount"])
         if free + report["freeUsed"] > layout["limit"]:
@@ -208,7 +218,8 @@ def route(h, local_page):
             elif action == "compile":
                 result = compile_one(data["id"], data["source"], data["free"])
             elif action == "export":
-                result = export(data["edits"], data.get("courses"), data.get("gear"), data.get("content"))
+                result = export(data["edits"], data.get("courses"), data.get("gear"), data.get("content"),
+                                fixed=data.get("fixed", False))
             else:
                 raise ValueError("Unknown script action")
         h.send(200, result)

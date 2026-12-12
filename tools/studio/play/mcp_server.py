@@ -61,8 +61,13 @@ TOOLS = {
                            "songs, scenes=[{entry,track,background,cast,cues}], texts=[{id,text}] "
                            "(append consecutive IDs starting at 9977), english='release' or 'revised' if imported, "
                            "gear or courses. Include startAt='save' for a story which visits a course later. "
-                           "Optional steps and stepsFrom='power-on' reproduce a take. Add chapters=[{name,at}] with increasing input counts.",
+                           "Steps with frames, keys and optional raw solar reproduce a take. Choose stepsFrom='power-on' with timing='cartridge' to measure sensor interrupts in mGBA, including solar on step one. Optional chapters=[{name,at}] use increasing input counts.",
                            schema({"project": {"type": "object"}, "discard": BOOL}, ["project"]), "try_project"),
+    "studio_retime": ("Read a recording's input boundaries. With at and offset, change the previous hold's length "
+                      "to shift this input and everything later, then replay to the end. at counts input reads before "
+                      "the change. Omit offset to inspect 64 boundaries starting at first. Adjusts chapter positions. "
+                      "Keeps applied scripts and text. Restarting discards manual play and undo history.",
+                      schema({"at": NUMBER, "offset": NUMBER, "first": NUMBER, "discard": BOOL}), "retime"),
     "studio_demonstrate": ("Play a project's recorded example using the game's input clock. Optional until is "
                            "the absolute read count in the example. Set fast for rapid playback. Keyboard "
                            "control interrupts. Check playback.different for input drift.",
@@ -184,7 +189,12 @@ TOOLS = {
     "studio_revert_script": ("Return one procedure to its original code, optionally replaying the entrance.",
                              schema({"id": NUMBER, "when": choice("next", "entrance", "here", "call"), "from": NUMBER}, ["id"]), "revert_script"),
     "studio_export_ips": ("Build an IPS from scripts, dialogue, art, courses and equipment. dataOnly excludes scripts. coursesOnly selects only courses. "
-                          "Live actor field changes are transient and are excluded.", schema({"coursesOnly": BOOL, "dataOnly": BOOL}), "export_ips"),
+                          "For a release without staging, pass inPlace=[procedure IDs] to export only those "
+                          "applied edits at their original addresses. Requires unchanged sizes, local counts and no new procedures. "
+                          "Live actor field changes are transient and are excluded.",
+                          schema({"coursesOnly": BOOL, "dataOnly": BOOL,
+                                  "inPlace": {"type": "array", "items": NUMBER, "minItems": 1,
+                                              "maxItems": 128, "uniqueItems": True}}), "export_ips"),
     "studio_compare": ("Pause and replay this take from boot in mGBA using the current script IPS. "
                        "Compare input, scene, player, HUD and random index at every read plus the final screen. "
                        "Live actor edits only affect the browser. Returns the mGBA screen and first discrepancy.",

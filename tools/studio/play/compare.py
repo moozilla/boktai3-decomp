@@ -163,8 +163,22 @@ def replay(tape, save, edits, setup=None, *, courses=None, gear=None, equipment_
     return result
 
 
-def _replay(tape, save, edits, setup, courses, content, gear, inventory):
+def run_cartridge(rom, script, out, checkpoint):
     from emu.harness_path import harness
+    env = {k: v for k, v in os.environ.items() if not k.startswith("BOKTAI3_")}
+    env.update(BOKTAI3_NO_COVERAGE="1")
+    if checkpoint:
+        env.update(BOKTAI3_SAV=str(checkpoint))
+    try:
+        r = subprocess.run([harness(), rom, script, out], env=env, cwd=ROOT,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=25)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ValueError("Could not run the mGBA harness. Check its build or use a shorter take.") from exc
+    if r.returncode or b"holdt:" in r.stderr:
+        raise ValueError("The ROM stopped before completing this input recording")
+
+
+def _replay(tape, save, edits, setup, courses, content, gear, inventory):
     from showcase.rom import ips
     from PIL import Image
     from .scripts import _compile, export
@@ -214,17 +228,7 @@ def _replay(tape, save, edits, setup, courses, content, gear, inventory):
                   "probe body 081ACCAE\nprobe part 081ACDB4\n") if battle else ""
         script.write_text(probes + commands(rows) + (
             "dump state 02000710:4\ndump inventory 0203C400:3C00\n" if inventory else ""))
-        env = {k: v for k, v in os.environ.items() if not k.startswith("BOKTAI3_")}
-        env.update(BOKTAI3_NO_COVERAGE="1")
-        if checkpoint:
-            env.update(BOKTAI3_SAV=str(checkpoint))
-        try:
-            r = subprocess.run([harness(), rom, script, out], env=env, cwd=ROOT,
-                               stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=25)
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            raise ValueError("Could not run the mGBA harness. Check its build or use a shorter take.") from exc
-        if r.returncode or b"holdt:" in r.stderr:
-            raise ValueError("The ROM stopped before completing this input recording")
+        run_cartridge(rom, script, out, checkpoint)
         result = compare_reads(rows, (out / "reads.bin").read_bytes())
         if inventory:
             result["slots"] = _slots(out)
