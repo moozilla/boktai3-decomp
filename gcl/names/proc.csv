@@ -18,13 +18,14 @@ proc,name,params,confidence,evidence
 558,update_elapsed_days,,low,compares the saved date r708[0xc2..0xc6] with today (r700[0x56..]); prints 日数差を取得 (got the day difference)
 585,clear_mission_result,,high,"1214 runs this after showing results. Clears the three mission flags, success bit and rank"
 838,is_stage_reentry,,low,1 when current_stage == r708[0x1c6] or r708[0x12c] is 2 or 3
+850,read_coffin_box,box,high,DA5A writes the same nine outputs as 972. 844 and 851 use this variant for coffin placement
 860,no_callback,,high,empty procedure; passed as the default callback 494 times
 861,scene_start,flags,high,"first call of scene entries; ORs flags into r700[0x6c] then adds story and entrance flags tested by 863"
 862,set_scene_flags,bits,high,"ORs r700[0x6c] with arg1; used by 927 after the HUD setup"
 864,scene_set_mode,mode,high,"sets gs[0x868] to 4 | mode with early-story bit 15; records a rising edge of bit 1"
 865,set_hud_flags,bits,high,"sets the requested scene mode bits. Called with 32768 from 869 and 870"
 866,has_scene_flags,mask,high,"returns one if any masked bit of scene_mode is set"
-867,set_hud_layout_by_dungeon,,low,"HUD flags and page layout, one page off in dungeons 7 and 8 (gs[0x5ac])"
+867,set_hud_layout_by_dungeon,,high,In dungeons seven and eight clears bit 1024 from HUD flags and hides the first page. Also enables terrain edge markers
 868,set_hud_layout,,high,"sets HUD flags, element visibility via 081780D4 and item permissions. 2580–2584 use it before ChallengeMenu"
 869,configure_battle_hud,,medium,"869 follows the boss and BGM in 6165. Sets bit 15, HUD element visibility and item-use flags"
 870,set_sealed_prison_hud_by_story,,medium,while story < 30 enables HUD pages as the Sealed Prison tutorial progresses (story 18 adds a page); called by the 20 prison scenes
@@ -45,9 +46,9 @@ proc,name,params,confidence,evidence
 894,spawn_terrain_overlay,"key,count",medium,"sub_080040F8 (src/scene/terrain/terrain_overlay.c): a TerrainOverlay task, n = actor count (default 8)"
 895,set_camera_area,box,medium,called with the camera box A679 (docs/ASSETS.md)
 896,area_trap,"box,floor",high,Trap_DispatchEvent passes the first -w as callback slot seven. The player saves map_floor and the coffin saves return_floor
-897,screen_fade_simple,"mode,color,frames",low,"calls screen_fade(mode, 3, color, frames, 8191, none)"
+897,screen_fade_simple,"mode,color,frames",high,Calls 899 for both channels with background mask 8191 and no callback
 898,screen_fade_then,"mode,color,frames,then_proc",low,screen_fade with step 3 and mask 8191
-899,screen_fade,"mode,step,color,frames,mask,then_proc",low,"color 0-4 sets an RGB triple (4,4,4)/(31,31,31)/green/red/blue for registry 9C2C; runs then_proc after frames"
+899,screen_fade,"mode,channels,color,frames,bg_mask,then_proc",high,ColorFade_ApplyCommand reads a channel mask and duration shift followed by RGB and channel flags. Schedules then_proc after the requested frames
 900,set_entrance_fade_options,"skip,parameter",medium,"sets r700 0xb.5 tested by 930 and 0x86 for the entrance transition"
 901,set_exit_fade_options,"skip,parameter",medium,sets the flag tested by 955 and the same transition parameter as 900
 904,spawn_player_and_camera,"x,y,z,facing",high,"904 saves the coordinates and facing and creates F5EB plus FF40. Verified with 6165 entrance 47 in a live replay"
@@ -99,11 +100,17 @@ proc,name,params,confidence,evidence
 955,fade_on_exit,"color,frames",high,"checks skip_exit_fade before passing mode 4, color and frames to 897"
 956,set_continue_proc,proc,medium,stores a procedure in r700[0x24]; proc_957 calls it
 957,run_continue_proc,,medium,calls the procedure stored by proc_956
+958,save_exit_lane,"box,facing",high,Stores the player lane as a fraction of the box dimension perpendicular to travel. 931 maps it into a destination box
 959,compute_entrance_point,"facing,distance",high,"offsets player coordinates for eight directions and queries floor height. Used by 928"
+961,place_warp_circle,"tag,box,entrance,kind,destination",high,Sets the sprite frame by kind and schedules a WarpCircle at the box center. Particle argument goes to 963 or 964 before the destination runs
+962,finish_warp_arrival,,high,WarpCircle completedScriptId in 961. Clears the arrival bit and finishes the player entrance
+963,unlock_dungeon_warp,destination,high,Outgoing callback for 961 kinds zero and one. Sets the current dungeon bit before calling the destination
+964,depart_warp_circle,destination,high,Outgoing callback for other 961 kinds. Marks warp arrival and calls the destination without setting an unlock
 969,camera_centered_bounds_trap,"area,w1,w2,w3,w4,,ax,az,bx,bz",medium,as camera_bounds_trap with Camera_SetCenteredBounds
 970,camera_bounds_trap,"area,w1,w2,w3,w4,,ax,az,bx,bz",medium,"unless proc_863(16): a player trap on area that sets Camera_SetBounds(a, b)"
 971,choose_exit_facing,box,medium,compares the player's position with box edges and writes the direction used by 952
 972,export_box_bounds,box,medium,Terrain_ExportBoxBounds(box) into r700[0x6e..0x82]
+973,player_inside_box,box,high,972 followed by inclusive checks on the two horizontal axes. 1098 tests it on resume
 1014,force_return_from_dungeon,,medium,"sets the forced-return flag. In missions changes the destination to stage 537 entrance 57 and fails the mission, otherwise fades to 1015"
 1016,begin_event,"mode,flag",medium,"gates script control and sets terrain marker mode; mode bit 0 goes into the control flag and flag 1 makes the actor stand"
 1018,end_event,,medium,"calls 1017 then ScriptActor_ResetActionState. Paired with begin_event in 1668"
@@ -117,18 +124,21 @@ proc,name,params,confidence,evidence
 1031,directional_controller,"id,disabled,x,z,orientation,start_proc,end_proc",medium,DirectionalController at the floor height
 1032,release_directional_controller,,medium,InteractionPrompt_ScriptRelease only
 1033,end_dialogue_release_controller,,medium,"end_dialogue, then proc 1032 (InteractionPrompt_ScriptRelease); a common message_then/open_message_window callback (130 references)"
-1035,place_scene_npc_by_player,,low,actor_name_of(1) placed on a free side of the player (gs[0x30]/gs[0x34]) by comparing floor heights; the third cutscene script in many scripts=[...] lists
-1036,end_event_restore_hud,,low,"sub_081D105C, end_event, then HUD mode 0 (2 in stages 521-525)"
+1035,position_otenko_by_player,skip_finish_sound,high,Compares floor heights and half-cell offsets before spawning or moving Otenko. Both branches request face_player then 9FFD turns the player
+1036,end_event_restore_hud,,high,Stops Otenko with 6CBE then ends the event and selects HUD mode two for stages 521 through 525 or zero elsewhere
 1039,show_result_icon,"instance,variant,lifetime,on_finish",high,forwards four operands to 92BE. Mission success and failure use variants 1 and 3 respectively
 1045,stop_scene_weather,,medium,"calls Weather_Stop only for weather 1 with HUD flag 2; 1667 runs it before the cutscene"
 1048,play_bgm,id,medium,"proc_1051(1, id, 0): music with a fade; r708[0x72] is the current track"
 1049,play_bgm_with_fade,"fade,id",medium,"play_bgm_fade(fade, id, 0)"
 1050,play_urgent_bgm,song,high,Calls 1051 with fade and urgent both set. The smith and material picker request song 170
 1051,play_bgm_fade,"fade,id,urgent",medium,"fade 0 plays at once (print: No fade, play immediately!); keeps the previous track in r708[0x74]"
-1052,add_display_track,id,low,proc_1053 then a palette track
-1053,display_track_add,"id,resource,frame",medium,DisplayTrack_Add with a position wrapped to the cell
-1055,add_wall_track_7a40,"id,frame,x,y,z",low,display_track_add with resource 7A40; wall types 1 and 3 of wall_track_by_type
-1056,spawn_terrain_modifiers,"a,b,d,x,y,z",medium,"TerrainModifiers(a, b, d, bf=(x, y, z))"
+1052,add_display_track,"id,resource,frame,mirror,priority,offset_x,offset_y,offset_z,x,y,z,palette",high,Passes the first eleven inputs to 1053 and immediately selects a palette offset relative to the default with D7F4
+1053,display_track_add,"id,resource,frame,mirror,priority,offset_x,offset_y,offset_z,x,y,z",high,8337 takes the frame in -i and mirror in -f. Adds offsets wrapped to one cell to the XYZ origin
+1054,add_sequence_in_cell,"id,resource,frame,mirror,priority,sequence,sequence_id,row,offset_x,offset_y,offset_z,x,y,z",high,8337 reads a 922E sequence and row. Position computation wraps as in 1053
+1055,add_wall_track_7a40,"id,mirror,x,y,z",high,4953 wall types one and three. 1053 receives frame zero and the second input sets sprite mirror
+1056,spawn_terrain_modifiers,"id,shape,flags,x,y,z",high,080062C4 reads id shape flags and position and defaults kind to zero
+1057,add_sequence_at_offset,"id,resource,frame,mirror,priority,offset_x,offset_y,offset_z,x,y,z,sequence,sequence_id,row",high,8337 with a 922E sequence. Adds offsets in full world coordinates
+1058,add_projected_sprite,"tag,resource,frame,mirror,x,y,z,priority",high,EAB4 reads the frame and mirror of a projected CB05 resource at the supplied position
 1059,place_scene_object,"id,type,x,z",medium,proc_1060 with defaults
 1060,scene_object,"id,type,flags,x,z,health,resource,drawmode,script",medium,"SceneObjects at the cell centre (x + 128, z + 128)"
 1071,place_cell_gate,"name,value,x,y,z",medium,only spawns CellGate
@@ -147,8 +157,9 @@ proc,name,params,confidence,evidence
 1094,spawn_scene_objects_manager,mode,medium,sub_0802091C: the SceneObjects task (destroy callback SlidingDoors_Destroy) with the sprite runs 7ACD-7AD6
 1095,spawn_scene_objects_manager_2,mode,medium,as 1094 with S=7AD2
 1096,box_edge_position,"box,facing",medium,sets r700[0x76]/[0x64]/[0x78] to the point on the box edge for a facing
-1097,place_object_at_box_2,"name,box,facing,",low,proc_1098 with defaults
-1098,place_scene_object_at_box,"id,box,type,facing,value,variant",medium,"box_edge_position, then SlidingDoors_ScriptAppend; variant 1 when r708[0x6e.1] and proc_973(box)"
+1097,place_sliding_door,"name,box,facing,animation",high,1098 with type and variant zero. 0801E3E4 reads the last supplied input as animation index
+1098,place_scene_object_at_box,"id,box,type,facing,animation,variant",high,1096 computes the edge. 973 forces variant one if resuming inside. D4E3 appends a sliding door
+1099,add_door_decoration,"tag,box,kind,facing,style,palette,height",medium,Reads a sprite resource from table 5427. Insets the track 32 units from the chosen box edge and mirrors it for facings one and three
 1100,place_object_at_box,"name,box,facing,variant",medium,"combines box_edge_position with append_scene_object at the computed point and passes arg4 as its variant"
 1101,place_numbered_object_at_box,"box,facing,variant",medium,increments r700[0xc5] and allocates one of eight names before placing at the selected box edge
 1102,append_scene_object,"name,x,y,z,,facing,variant",medium,SlidingDoors_ScriptAppend
@@ -177,7 +188,7 @@ proc,name,params,confidence,evidence
 1148,count_defeat_for_event,,low,"while r700[0x88.4]: r700[0xd3] += 1, and at r700[0xd4] runs proc 1149; passed as a callback 24 times"
 1153,direction_to_angle,direction,high,"maps directions 0-7 to angles 160,192,224,0,32,64,96,128"
 1154,actor_name_of,id,high,"switch maps character IDs to instance keys. 1677 sets SceneCharacter_Place -n from the return value"
-1155,place_character_default,"id,x,z,direction,proc",low,"place_character with w=(256, 512, 1024)"
+1155,place_character_default,"id,x,z,direction,proc",high,8796 with the extra width pair 512 and 1024. Neither character creator reads the trailing -t callback
 1156,spawn_ghost_npc,"name,x,z,talk_proc",medium,"passes the resolved actor name and a talk procedure to Ghost; 5757 supplies Johnny and johnny_talk"
 1159,count_seen_endings,,high,"counts bits 0 through 3 set by 6614 from the ending flag, used in 15167 and 1640"
 1165,place_floor_switch_custom,"name,switch_no,x,z,tile,pressed_handler,released_handler,d,s,f,on_press,on_release",medium,"floor height at x,z, then spawn_floor_switch with every option"
@@ -186,8 +197,9 @@ proc,name,params,confidence,evidence
 1173,create_light_fixture,"name,state,timeout,script,x,y,z,argument,find_region",high,"2E1C receives centered X and Z, callback and argument, with -M enabling Region_FindContaining"
 1177,spawn_particles_default,"count,x,y,z,type,a",low,spawn_particles with fixed speed and lifetime
 1178,spawn_particles,"count,x,y,z,type,a,speed,spread,life,fade",medium,only spawns AnimatedParticles
-1180,place_collision_controller,"id,type,kind,x,z,attack_a,attack_b,attack_c",low,CollisionController on the floor; type is random 0/1 when r708[0x171] == 2
-1181,scatter_collision_controllers,"type,kind,x,z,spread,count",low,up to 5 place_collision_controller at random offsets; type 3 picks a weighted random type by r700[0x28]
+1179,place_life_crystal,"name,x,z,health,count,amount",high,Adds 128 to X and Z and samples floor height before creating a refillable life crystal. 2801 uses health 20 and two pickups of 10
+1180,place_orb_source,"id,effect,count,x,z,amount,timer_base,timer_range",high,Creates a contact source at floor height. Doll two overrides effect with an equal chance of life or energy regardless of sunlight
+1181,scatter_orb_sources,"effect,particles,x,z,spread,count",high,Up to five 0866 sources with positive random offsets. Effect three selects the weighted mix of energy life and drain. 1180 then checks the active doll
 1184,place_scene_object_at_box_default,"box,facing,,value,,appearance,id",low,append_scene_object_at_box with callback proc 1186
 1185,append_scene_object_at_box,"box,facing,,value,,appearance,id",low,"box_edge_position(box, facing), then SlidingDoors_ScriptAppend(id + 1, ...) with variant 1 when entering at appearance"
 1191,open_choice_menu_default,"name,script,callback_arg1,callback_arg2,initial",medium,"forwards to 1192 with layout (1, 13, 28, 6) and cancel enabled. 5760 supplies the judge"
@@ -251,6 +263,24 @@ proc,name,params,confidence,evidence
 1267,spawn_message_managers,,low,"the message window actors, then closes the window"
 1268,spawn_pause_menu,,low,an actor given the item and menu text ids
 1271,spawn_continue_managers,,low,"spawns the managers of the continue screen: the Dark Loan prompt (text 1323), DemoManager, HUD and message managers"
+1272,refresh_course_palette,,high,Requests the palette refresh immediately before time trial setup in 6269 and its siblings
+1273,init_link_race,,high,Sets communication latch and creates HUD windows and bike part tables before starting with mode two
+1274,choose_course_palette,"day,night",high,Debug prints identify day and night. Cases 1 through 3 use the day key from the caller
+1275,record_link_finish,"participant,time",high,08116E44 sends participant and link time. Both bikes in 1276 use this callback
+1276,start_link_riders,,high,Creates participants zero and one at Z zero and 48 with the same goal callback
+1277,start_bike_riders,mode,high,Two starts 1276. One returns to results in 6352 and zero advances the story in 6355
+1278,record_bike_finish,"course,ticks",high,08116E44 sends GameState_GetResultIndex and active frames through the solo goal callback
+1279,init_course_weather,mode,high,Single player weather configuration for 6271 6275 6279 and 6289
+1280,init_tundra_weather,mode,high,Weather configuration called by the mid-course trigger 6285 on Cruel Tundra
+1281,bike_game_over,,high,Offline game over callback in 1277 and 6324
+1282,spawn_course_wave,"first_x,stride,first_side,count",high,Creates a pool and fills it with one entry per iteration. X advances by stride while Z is randomized and side alternates
+1283,sand_wave_preset,,high,6275 Sea of Sand uses these settings before adding five entries with 1282
+1284,tundra_wave_preset,,high,6283 Cruel Tundra uses these settings for eight entries before setting the weather trigger
+1285,forest_wave_preset,,high,6279 Forest of Ruin uses these settings before adding eight entries with 1282
+1286,beach_wave_preset,,high,6289 Cursed Beach uses these settings before adding five entries with 1282
+1287,back_street_and_jump_wave,,high,6295 and 6298 request a single kind two entry at X 7520
+1288,park_and_potion_wave,,high,6301 and 6304 request a single kind two entry with 400 starting resource
+1289,wasteland_and_highway_wave,,high,6292 and 6307 request a single kind three entry with 999 starting resource
 1290,boot_title,,high,"last call in main; calls 540 and loads title procedure 1430"
 1430,enter_title,,high,"boot_title loads this; the session and clock tests choose the tutorial or publisher logo (tests/prologue.txt)"
 1431,create_title_windows,,high,"creates message window and text window manager, scrolling dialogue and fade actor before title and demo menus"
@@ -379,7 +409,7 @@ proc,name,params,confidence,evidence
 1668,restore_hud,,high,"end_event then selects HUD mode 0, 1 or 2 by stage and 866"
 1669,restore_cutscene_hud,,high,"restore_hud then set HUD mode 7; called after each dream cutscene"
 1675,ensure_scene_actor_manager,,medium,spawns SceneActorManager (0x286F) unless SceneActorManager_Exists(); the first entry of most cutscene scripts=[...] lists (218 references)
-1676,place_scene_npc,"x,z,direction,i",medium,"actor_name_of(1) (the scene NPC, Otenko in the cutscenes); spawns SceneNpc at the floor height the first time (r700[0xad.0]), else moves it there"
+1676,place_scene_npc,"x,z,direction,initial_mode",high,BB34 creates Otenko 32 units above ground. 8918 instead places him on the ground and turns him toward the player when already created
 1677,place_character_on_floor,"id,x,z,direction,behavior",high,"081CE1BC reads the starting behavior in -i after actor_name_of and direction_to_angle. Character 27 is placed once"
 1683,place_dream_keyframe,"x,z",medium,"cutscene 3 script adds keyframe 158A at terrain height for actor 116"
 1684,show_dream_keyframe,,medium,"cutscene 3 script shows the keyframe attached to actor 116"
@@ -435,7 +465,12 @@ proc,name,params,confidence,evidence
 2131,place_forging_entrance,,high,Walks in at 880 and 900 to start the minigame after sixteen frames
 2132,continue_solar_smith,,high,"Door transitions among the shop, material picker, minigame and tutorial on stage 531"
 2146,solar_bank,,high,Stage 532 from 2559. Texts 5126 and 5134 identify Solar Bank and loans
+2155,count_s_rank_courses,,high,Counts zero best ranks in the eleven selectable course slots. 6363 uses the same condition to grant prizes
 2201,coffin_bike_shop,,high,Stage 533 entered from 2560. Coach introduces biking in 3361 and 3362
+2207,return_to_bike_shop,,high,2209 returns via 2201 door 49 in stage 533
+2208,leave_course_menu,,high,6358 enters 2209 at stage 533 after cancelling the course picker
+2209,prompt_bike_shop_save,,high,1797 gives both return outcomes to 2207 and the save override to 2210
+2210,save_bike_shop_return,,high,Saves stage 533 and entrance 49 of 2201 as the next load target
 2212,check_lady_requests,,high,"dialogue 3579 reposts all eligible requests, then searches for the first defeated Wanted monster"
 2213,claim_wanted_reward,species,high,"marks a Wanted request claimed, selects Lady dialogue, and invokes its reward callback"
 2214,give_ghoul_bounty,,high,"Lady text 3556 names Ghoul+, table 9834, pickup flag 209"
@@ -494,7 +529,7 @@ proc,name,params,confidence,evidence
 2588,start_eradication_mission,,high,"first named mission after normal entry in 44BC. Sets bit 0, enabling 1204 and 1210"
 2589,start_search_mission,,high,"second mission choice. Sets bit 2, enabling the statue placement and collection in 1218–1220"
 2590,start_escape_mission,,high,"third mission choice. Sets bit 1, enabling the alert callbacks in 1203. Routes to dungeon entry"
-2591,sealed_prison_tile_animations,,low,TileAnimation_Configure 4C08-4C0A; used by 17 Sealed Prison scenes
+2591,sealed_prison_tile_animations,,high,Sealed Prison setup registers channels 4C08 through 4C0A. Each copies one tile from four sources every four ticks
 2698,enter_prison_cell,,high,"first cell and chest tutorial after the prologue; locked entrance 1 from 6561 (gcl/examples/prologue.md)"
 2787,reveal_story_shutter,,high,Shutter-open step print and camera pan to 3774 before advancing story to 19
 2836,place_prison_mission_rewards,,high,"three placements in 1248 for records 0–2, dungeon 0 in 1202 and 2580"
@@ -506,9 +541,9 @@ proc,name,params,confidence,evidence
 3048,clear_first_shutter_latch,,high,resets the byte set by 3046 and checked by 3047
 3049,clear_second_shutter_latch,,high,resets the byte set by 3047 and checked by 3046
 3066,give_rain_item,,high,inventory grants item 27 or 28 according to the clock after capacity check
-3263,load_ancient_tree_backdrop,,low,load_background_layer 0xE954 and spawn_background_layer 0x535B; used by 42 Ancient Tree scenes
+3263,load_ancient_tree_backdrop,,high,3371 and other Ancient Tree rooms load E954 and attach 535B with a 160 by 160 clip
 3264,ancient_tree_backdrop_2,,low,load_background_layer 0x8F62 and spawn_background_layer 0x878D; Ancient Tree scenes
-3266,ancient_tree_tile_animations,,low,TileAnimation_Configure x4; used by Ancient Tree (19) and Dark Castle scenes
+3266,ancient_tree_tile_animations,,high,3371 and other Ancient Tree scenes require four C913 channels. The first copies nine tiles from consecutive runs of nine
 3268,ancient_tree_bgm,,low,play_bgm 101 in either light phase; Ancient Tree scenes
 3269,place_wall,"name,wall_type,x,y,z",medium,display track by wall type ($:P_壁種類 wall type; print: Unknown wall type???)
 3270,place_bridge_by_type,"id,,x,y,z",medium,by bridge_type: display tracks 5D5F/61BF in six orientations
@@ -516,7 +551,7 @@ proc,name,params,confidence,evidence
 3742,add_white_forest_track,"id,x,y,z",low,display_track_add resource 0x2D86 at a position; White Forest stages place four of them
 3870,place_forest_mission_rewards,,medium,"three placements in 1248 for records 9–11, dungeon 3 in 1202 and 2583, with surrounding dungeon props"
 4005,spawn_forest_patrols,,high,"scene 4006 calls 1521 twice, changing the second patrol start point during Escape"
-4279,pirate_island_tile_animations,,low,TileAnimation_Configure 0x554; used by 17 Pirate Island scenes
+4279,pirate_island_tile_animations,,high,Pirate Island channel 0554 alternates between three sixteen-tile sources every twenty ticks
 4932,set_area_story,"area,value",high,sets an area story flag; prints NNNエリアのストーリーフラグを更新 (update area NNN story flag)
 4941,place_pushable_block,"name,path,slot,type",high,"finds the path point then places the named object at x and z minus 128; 5757 uses it for all six blocks"
 4949,npc_line,"conversation_no,on_finish",high,"Johnny line switch; a missing callback defaults to end_dialogue and the debug print names arg2 as the specified end block"
@@ -596,8 +631,63 @@ proc,name,params,confidence,evidence
 6173,configure_carmilla_memory_entrance,,high,"6172 sets arrival 57 with callback 6077 and continuation 6174"
 6174,return_from_carmilla_memory,,high,"6173 installs this for the 6160 entrance 62 transition"
 6175,place_petrification_scene_actors,,high,"6160 after the battle selects camera position and NPCs based on entrance 61 or 62"
+6269,trial_solar_city_loop,,high,6359 slot 0 and course title 2357 in 6357. Calls 6271 in mode one
+6270,link_solar_city_loop,,high,1273 link setup and 6271 in mode two. Same layout as trial 6269
+6271,setup_solar_city_loop,mode,high,C52A loads columns 2193 and events 2192. 6359 slot 0 through 6269 and title 2357
+6272,trial_sea_of_sand,,high,6359 slot 1 and course title 2358 in 6357. Calls 6275 in mode one
+6273,link_sea_of_sand,,high,1273 link setup and 6275 in mode two. Same layout as trial 6272
+6274,ride_to_lifeless_town,,high,2573 enters Sea of Sand in story mode. 6355 resumes the same travel after story 32
+6275,setup_sea_of_sand,mode,high,C52A loads columns 2195 and events 2194. 6359 slot 1 through 6272 and title 2358
+6276,trial_forest_of_ruin,,high,6359 slot 2 and course title 2359 in 6357. Calls 6279 in mode one
+6277,link_forest_of_ruin,,high,1273 link setup and 6279 in mode two. Same layout as trial 6276
+6278,ride_to_ancient_tree,,high,2574 enters Forest of Ruin in story mode. 6355 resumes the same travel after story 65
+6279,setup_forest_of_ruin,mode,high,C52A loads columns 2197 and events 2196. 6359 slot 2 through 6276 and title 2359
+6280,trial_cruel_tundra,,high,6359 slot 3 and course title 2360 in 6357. Calls 6283 in mode one
+6281,link_cruel_tundra,,high,1273 link setup and 6283 in mode two. Same layout as trial 6280
+6282,ride_to_white_forest,,high,2575 enters Cruel Tundra in story mode. 6355 resumes the same travel after story 94
+6283,setup_cruel_tundra,mode,high,C52A loads columns 2199 and events 2198. 6359 slot 3 through 6280 and title 2360
+6284,place_tundra_weather_trigger,,high,6283 non-link branch creates a trigger at X 16000 with callback 6285
+6285,start_tundra_weather,,high,6284 uses this singleton callback to run 1280
+6286,trial_cursed_beach,,high,6359 slot 4 and course title 2361 in 6357. Calls 6289 in mode one
+6287,link_cursed_beach,,high,1273 link setup and 6289 in mode two. Same layout as trial 6286
+6288,ride_to_pirate_island,,high,2576 enters Cursed Beach in story mode. 6355 resumes the same travel after story 118
+6289,setup_cursed_beach,mode,high,C52A loads columns 2201 and events 2200. 6359 slot 4 through 6286 and title 2361
+6290,trial_remote_wasteland,,high,6359 slot 5 and course title 2362 in 6357. Calls 6292 in mode one
+6291,link_remote_wasteland,,high,1273 link setup and 6292 in mode two. Same layout as trial 6290
+6292,setup_remote_wasteland,mode,high,C52A loads columns 2203 and events 2202. 6359 slot 5 through 6290 and title 2362
+6293,trial_back_street,,high,6359 slot 6 and course title 2363 in 6357. Calls 6295 in mode one
+6294,link_back_street,,high,1273 link setup and 6295 in mode two. Same layout as trial 6293
+6295,setup_back_street,mode,high,C52A loads columns 2205 and events 2204. 6359 slot 6 through 6293 and title 2363
+6296,trial_jump_road,,high,6359 slot 7 and course title 2364 in 6357. Calls 6298 in mode one
+6297,link_jump_road,,high,1273 link setup and 6298 in mode two. Same layout as trial 6296
+6298,setup_jump_road,mode,high,C52A loads columns 2207 and events 2206. 6359 slot 7 through 6296 and title 2364
+6299,trial_park_avenue,,high,6359 slot 8 and course title 2365 in 6357. Calls 6301 in mode one
+6300,link_park_avenue,,high,1273 link setup and 6301 in mode two. Same layout as trial 6299
+6301,setup_park_avenue,mode,high,C52A loads columns 2209 and events 2208. 6359 slot 8 through 6299 and title 2365
+6302,trial_potion_road,,high,6359 slot 9 and course title 2366 in 6357. Calls 6304 in mode one
+6303,link_potion_road,,high,1273 link setup and 6304 in mode two. Same layout as trial 6302
+6304,setup_potion_road,mode,high,C52A loads columns 2211 and events 2210. 6359 slot 9 through 6302 and title 2366
+6305,trial_lost_highway,,high,6359 slot 10 and course title 2367 in 6357. Calls 6307 in mode one
+6306,link_lost_highway,,high,1273 link setup and 6307 in mode two. Same layout as trial 6305
+6307,setup_lost_highway,mode,high,C52A loads columns 2213 and events 2212. 6359 slot 10 through 6305 and title 2367
 6320,open_auto_message_window,values,low,"HUD modes 7 and 9, MessageWindow_Open at (1, 1, 28, 6) with auto-advance"
 6322,start_post_vanargand_sequence,,medium,"6164 transitions here after story 189. Creates body and target registries then starts song 90"
+6323,resume_post_vanargand_ride,,medium,Enters the alternate setup 6325 which restores player health in the alternate bank of 2218
+6324,setup_post_vanargand_ride,,high,6322 uses blob pair 2218 and 2217 and launches a rising bike at Z 32 with movement offset 128
+6325,restart_post_vanargand_ride,,medium,6323 starts the same course as 6324 with movement offset 180 and restores player health
+6351,open_time_trial_menu,,high,Starts song 53 and creates the course selector. 6362 returns here after the results
+6352,finish_time_trial,,high,Solo departure callback in 1277. Pauses sound before loading 6353
+6353,show_bike_results,,high,Displays TIME and target times from 2370 and passes results to 6354
+6354,count_finished_trial,course,high,Increments the count with a cap of 1000 and forwards the course to the prize stage
+6355,finish_story_ride,,high,Marks one of four courses cleared and resumes travel to the dungeon after advancing the story
+6356,init_bike_menu,,high,Shared scene startup in the course picker 6351 and result scene 6353
+6357,select_time_trial_course,,high,3C9F reads the course names at 2357 and descriptions at 9952
+6358,cancel_time_trial,,high,Cancel callback of 6357. Returns to stage 533 via 2208
+6359,load_selected_course,,high,SelectionPanel writes GameState_GetResultIndex then calls this script. Cases zero through ten load the corresponding courses
+6360,grant_course_prize,,high,Awards a tire for packed values 128 and above and a color below 128. Sentinel 255 skips the prize
+6361,show_sunlight_warning,,high,Shows message 2371 before the bike menu reloads
+6362,reload_course_menu,,high,Message callback in 6361 returns to 6351
+6363,get_s_rank_prize,,high,Requires best rank zero and an unset unlock bit. Back Street slot six grants tire one. Other slots grant colors
 6365,show_stage_icon,script,medium,"begin_event, then after 16 frames StageIconDisplay with completionscriptid=script"
 6385,arena_selection,,high,"Later lap entry from 2579, ranked challenges 5219 through 5237. Stage labels in data/labels/scenes.csv"
 6462,call_now_and_after_2_frames,"proc,arg",low,"call(proc), TerrainEdgeMarker_SetMode(1), and call(proc) again 2 frames later"
@@ -631,7 +721,7 @@ proc,name,params,confidence,evidence
 6614,record_ending,,high,sets one bit for each of the four ending codes and saves the resulting mask before scene 6616
 7720,save_mission_result,,high,"saves the three mode bits, success flag, rank and timer. Restarts unless 1217 set the failure bit"
 7723,town_visitor_time_slot,,high,"Returns 0 through 4 in three-hour blocks from 06 to 21, otherwise 5. Used to place visiting actors"
-8796,place_character,"id,x,z,direction,w_b,w_c,t",low,"actor_name_of(id); id 1 places a SceneNpc once, others registry 8EA3"
+8796,place_character,"id,x,z,direction,unused_width,unused_depth,unused_proc",high,ID one creates Otenko once. Other IDs select 8EA3. Neither 081CE1BC nor 081D0C04 reads the final -w or -t arguments
 8804,spawn_town_otenko,"x,z,facing,on_talk",high,"1792 supplies a cell next to the player and script 1827. Reads floor height, sets actor 1 and starts follow mode"
 8808,place_island_mission_rewards,,high,"three placements in 1248 for records 12–14, dungeon 4 in 1202 and 2584"
 9737,spawn_regular_golem,"name,path,point,level_offset,on_action,on_defeat",high,same 80 percent health scale as 1506 without the Wanted roll

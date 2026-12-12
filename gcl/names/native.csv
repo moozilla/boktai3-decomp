@@ -2,17 +2,27 @@ key,name,callback,confidence,evidence
 0272,PlayerName_Set,PlayerName_SetFromScript,high,"540 passes the default player name in -n to 08227888"
 058D,Text_SetSilentCharacter,Text_SetSilentCharacterFromScript,high,"540 passes the silent character text in -s to 0822824C"
 075C,CountdownTimer_Remaining,CountdownTimer_GetRemaining,high,0805751C reads the current timer or zero. 1227 saves that count before the task stops
+0866,OrbSource,StrikeTrap_ScriptCreate,high,0800A670 Creates a contact trigger. StrikeTrap_UpdateHitAnimation sends the count effect and burst values to EffectManager_SpawnParticles at animation frame four
 0C1B,Map_SetMarker,GameState_SetAreaFlagFromScript,high,0816B884 sets bit -i in mapMarkerFlags for area -s or the current dungeon. 550 sets initial markers
 0CD4,Terrain_GetFloorHeight,Terrain_GetFloorHeightFromScript,high,"08227A10 receives X and Z and writes the ground height; 1687 uses it for Ratatosk"
 0E15,Actor_CurrentSceneMode,ScriptActor_GetActiveSceneMode,high,0815A838 ScriptActor_GetActiveSceneMode returns sceneMode of the selected active player or minus one
+0E37,MessageWindow,MessageWindow_Create,high,08031D40 Installs the dialogue task with a tile rectangle and window style. 6356 supplies the shared racing menu window
 0F87,MissionTimeResult,TimeResult_Create,high,081C6614 TimeResult reads -A as rank and subtracts -r remaining frames from -l limit. 1214 supplies 1194's time limit
+1022,LinkPanel_GetValue,LinkPanel_GetValueFromScript,high,0810BE58 Copies the synchronized value to a destination reference. 1274 uses it in place of the local solar phase
+15B3,Script_SetPauseLatch,ScriptUtility_SetPauseLatch,high,08056D24 Sets SCRIPT_ENGINE_PAUSE_LATCH during 1273 link setup. 39C6 reads it in 1274
+164D,Weather_SetCooldown,Weather_ConfigureCooldown,high,080183A8 Weather_ConfigureCooldown. 1279 configures it immediately before the weather task
 1870,Sound_StartSongDirect,Sound_StartSongDirectFromScript,high,"0822B340 starts -i directly; 5763 plays 662 as the door opens"
+1B0F,ColliderManager,Collider_CreateManager,high,0811B72C Installs the collision manager for each bike course before 1277 creates the riders
+1B77,ActorRegistry_IgnoreArea,SceneActorRegistry_IgnoreEntry1B77,high,08042314 Empty registry callback. 6356 still supplies no_area and 1B77 accepts the packet
 1C64,MessageWindow_SetMessageTable,MessageWindow_SetMessageTableFromScript,high,"08030D9C reads -r and sends the text table to MessageWindow_SetMessageTable"
+1E6E,GameFlag_Test,GameFlag_TestFromScript,high,0811DE68 Writes whether the requested category bit is set. 6363 checks for previously earned colors and tires
 2388,WorldMap,WorldMap_Create,high,081BA5D0 081BA3D4 reads nine destination callbacks and nine visibility flags. 2570 unlocks destinations from the story
 2502,SceneMessages_ConsumeSignal,SceneMessages_ConsumeSignal,high,"08020F1C releases the waiting director after a message (docs/CUTSCENES.md)"
 2571,SetEnemyRecordDuration,SceneActorScript_SetManagerModeFromScript,high,"08072830 assigns registry manager mode, copied to ticks by SceneActorRecord_RecordPair"
+2575,MessageWindow_SetStringArgument,MessageWindow_SetStringArgumentFromScript,high,0803103C 6360 uses item ID to select the string substituted into the bike reward message
 2734,TimedPresentation,TimedPresentation_Create,high,"081E2898 runs the title logo presentations; type 0 verified from 1469 in mGBA"
 2BDE,Player_SetStatScale,Player_SetStatScaleFromScript,high,"0815A714 reads -p. 904 sets scale 64 after creating the player"
+2D36,SolarController,Solar_CreateController,high,0822CC80 Solar_CreateController. 1273 installs this controller on link setup
 2E1C,LightFixture_Create,LightFixture_ScriptCreate,high,"080091C8 LightFixture_ScriptCreate reads position, initial state, timeout and callback in 1173"
 2F01,SunClock_ReadLightPhase,SunClock_GetLightPhaseFromScript,high,08229044 SunClock_GetLightPhaseFromScript writes to an output variable used in 874 for the night test
 2FA0,Hud_SetLayout,Hud_SetLayoutFromScript,high,"081780D4 receives the HUD element visibility list from 869"
@@ -24,7 +34,10 @@ key,name,callback,confidence,evidence
 31FF,Solar_GetLevel,Solar_GetLevel,high,0822C220 reads the sunlight level cached by 554 and used for the Vorn+ darkness check in 1640
 352D,MessageWindow_SetString,MessageWindow_SetStringReferenceFromScript,high,"0803107C passes index and string reference to MessageWindow_SetStringArgument, for example 985"
 3578,TitleDisplay_Set,TitleDisplay_SetFromScript,high,"081EB724 fills the title timeout and callbacks from 1432 and 1433"
+3620,Bike_RecordFinishTime,GameState_SetChallengeValueFromScript,high,0811D6A0 Stores the finish timer when both inputs are nonnegative. Passed result slot and active frames via 1278
+39C6,Script_ReadPauseLatch,ScriptUtility_WritePauseLatchToReference,high,08056D38 Writes the pause latch bit to a reference. 1274 reports communication active when 1273 has set the bit
 3A5D,Inventory_RemoveItem,Inventory_RemoveItemFromScript,high,0822CFB4 passes -i to Inventory_RemoveItem. 1220 consumes all three statue items on completion
+3C9F,CourseSelector,SelectionPanel_Create,high,0810E8D0 SelectionPanel calls GameState_SetResultIndex with column plus six times page. 6357 gives the titles and descriptions
 3D91,DungeonProp,DungeonProp_CreateFromScript,high,"081B897C DungeonScenery_Initialize reads the state, position, reveal, lifetime, parameter and pending script passed by 1093"
 3DB8,Path_GetPoint,Path_GetPointFromScript,high,"0821E860 resolves path and point and writes three coordinates; 4941 places the six scale blocks"
 3DF7,DialogueTransition,DialogueTransition_CreateFromScript,high,"08034030 starts the timed pages of text in 6551 and 6559"
@@ -32,9 +45,13 @@ key,name,callback,confidence,evidence
 4063,CountdownTimer,CountdownTimer_CreateFromScript,high,080575F8 CountdownTimer_InitFromScript reads -t remaining frames and -p completion script. 1230 registers mission failure
 409D,ScriptActor_KneelDown,ScriptActor_KneelDownFromScript,high,0815CEBC selects gPlayers at Script_GetActorIndex. 1217 uses it a second after Kneel
 40F8,Region_SetCurrent,Region_SetCurrentFromScript,high,0822C010 895 supplies the ID of the box that fired its trap
+42F5,ScenePool,ScenePool_CreateManager,high,0803D5A8 0803D514 reads pool configuration and capacity. 1282 creates one pool then appends entries in 8944
 430D,Script_ScheduleOnce,Script_ScheduleOnceFromScript,high,"082284B4 passes repeat 0 to Script_CreateDeferredTaskFromScript"
 43A0,ReadIndexed,ScriptUtility_ReadIndexed,high,08056C14 indexes -r base by -i in bytes or signed shorts with stride chosen by -s. 1246 reads time thresholds
 44BC,ChallengeMenu,ChallengeMenu_CreateFromScript,high,"081C5E44 ChallengeMenu_ScriptOpen reads one menu group, three ranks, four routes and cancel. 2580 through 2584 supply the five dungeons"
+4631,EffectManager_RemoveActiveEffects,GunDelHell_Create,high,0800A86C GunDelHell_Create directly returns EffectManager_RemoveActiveEffects. Warp callbacks 963 and 964 clear effects before leaving
+472E,ColorFade,ColorFade_Create,high,08003A68 Creates the color fade task for menu setup in 6356
+4AE5,PaletteManager,Palette_GetOrCreate,high,080033FC Palette_GetOrCreate. 1274 supplies different palette resources according to light phase
 4C4D,ScriptActor_ResetActionState,ScriptActor_ResetActionStateFromScript,high,"0815D590 resets the script actor after 1017 in end_event"
 4D12,Vanargand_Reset,Vanargand_ResetFromScript,high,"081AF4F4 handles all three post-phase resets in 6033 through 6035"
 4D4D,PaletteSet,PaletteSet_Create,high,0800E390 reads up to six IDs with -p and offsets with -o. 2711 installs palette CBE1
@@ -42,18 +59,25 @@ key,name,callback,confidence,evidence
 4E30,SunClock_GetAuxiliaryState,SunClock_GetAuxiliaryState,high,"08228E94 returns the state used in 1430's tutorial test"
 515D,Map_SetFloor,GameState_SetFloorFromScript,high,0816B734 copies -f into gGameState offset 5AE. 896 saves it on player contact
 53BF,Sound_StartTrackedSong,Sound_PlayTrackedSongFromScript,high,0822AEE0 1051 passes -i to Sound_PlayTrackedSong. Same effect as E7CA
+582B,Hud_RefreshSprite,Hud_RefreshSpriteFromScript,high,08178008 Hud_RefreshSpriteFromScript. 1281 calls it after setting HUD mode seven
 5986,Player_IsKindFour,PlayerCue_IsStateFour,high,0815A534 returns one exactly when gPlayers[0] exists and kind equals 4. 1213 checks before mission completion
 5C9E,Script_SaveVariables,Script_SaveVariables,high,"08225410 persists the saved transition marker in 976 and clears it in 904"
+5D02,PaletteFade_StartScroll,PaletteFade_StartScrollFromScript,high,08111BC4 PaletteFade_StartScrollFromScript. 6292 starts it at a different threshold to 6325 under the same palette pair
 6057,Script_UnlockControls,ScriptUtility_ClearControlFlagFromScript,high,08056CF8 Clears SCRIPT_ENGINE_CONTROL_LOCK and resumes suspended music. Paired with 6206 in 2567 and 2568
 6206,Script_LockControls,ScriptUtility_SetControlFlagFromScript,high,08056CA4 Sets SCRIPT_ENGINE_CONTROL_LOCK and optionally stops music. 2567 uses this while Otenko blocks the exit
+6273,TextWindowManager,TextWindowManager_Create,high,08033BD4 TextWindowManager_Create installs the task alongside MessageWindow in 1273 and 6356
+62AA,SceneActor_RequestScriptState,SceneActorRegistry_RequestScriptState,high,08070834 SceneActorRegistry_RequestScriptState. 1156 supplies the Ghost actor name just registered
 6866,GameStart_SetParameters,GameStart_SetParametersFromScript,high,"081E1A2C sets callbacks and menu texts before 1441 creates Game Start"
 6AFF,Sound_FadeOutChannel10,Sound_FadeOutChannel10FromScript,high,"0822B0B0 receives -f 12 after both the prologue crawl and title card"
+6CBE,Otenko_Stop,Otenko_StopFromScript,high,081D105C Stops the scripted Otenko animation at the end of an event in 1036
 71E7,ChoiceMenu_Reload,ChoiceMenu_ReloadFromScript,high,"08006E98 sets the text table for the choices; 5760 uses text 5324"
 7314,SpawnSpriteEffect,SpriteEffectController_CreateFromScript,high,0806BA58 SpriteEffectController_Create gets position and velocity triples with effect graphics 1C1E
 7348,SceneMessages_Start,SceneMessages_ScriptStart,high,"08020DF0 binds a cutscene to scripts by ID; docs/CUTSCENES.md"
+734C,PaletteFade_Start,PaletteFade_StartFromScript,high,08111A48 PaletteFade_StartFromScript. 6292 starts the fade created by CFD2
 7539,Terrain_SetRenderMode,Terrain_SetRenderModeFromScript,high,"08225DA0 selects terrain rendering with -v. Used after loading DA9F in 6158"
 7636,RepeatBlock,ScriptUtility_CallRepeatedFromScript,high,"08056A90 uses -r count, -a arguments per iteration, -d values and -e body in Script_RunBlock. 1204 scans 64 map IDs"
 7843,ScriptActor_Kneel,ScriptActor_KneelFromScript,high,"0815CE54 invoked after clearing actor slots for the defeat pose in 6547"
+7905,GameFlag_Set,GameFlag_SetFromScript,high,0811DD64 Calls StateFlags_SetCategoryBit for a nonnegative category and index. 6360 stores the tire or color bit
 7935,WriteValues,ScriptUtility_WriteValuesToReference,high,08056A60 reads a destination then writes successive operands by index. 1193 initializes the mission arrays this way
 7A27,Background_LoadMaps,Background_LoadMapsFromScript,high,"08001EE0 resolves map -d with BgGfx_LoadMapCached and maps the specified indices"
 7A82,Weather_GetType,Weather_GetTypeFromScript,high,"0801842C tested by stop_scene_weather before calling 7E73"
@@ -62,22 +86,30 @@ key,name,callback,confidence,evidence
 8071,Camera_PanTo,Camera_PanToFromScript,high,"082266D4 reads point and frames; used for vertical travel in 5762"
 814C,Inventory_HasItem,Inventory_HasItemFromScript,high,0822D064 passes -i to Inventory_HasItem. 1220 checks the three statues before removing them
 82B3,Map_SetArea,GameState_SetAreaFromScript,high,0816B70C 555 and 541 set the current dungeon using -s before saving gs[0x5ac]
+8337,DisplayTrack_Add,DisplayTrack_AddFromScript,high,08055268 Adds a tagged sprite with optional animation sequence. 1052 invokes the palette command D7F4 on the same tag
 83B2,InteractionPromptManager,InteractionPrompt_CreateManagerTask,high,08009B30 creates the prompt pool with manager count from -n. 1918 asks for one
+8918,Otenko_ScriptPose,Otenko_CommandFromScript,high,081D0F28 Enters scripted animation and can turn Otenko toward the player. 1035 also turns the player to face him
+8944,ScenePool_AddEntry,ScenePool_CreateEntryFromScript,high,0803D61C 0803CDF0 reads an entry including position and actor resources. 1282 steps the position for each entry
 8B1E,Script_ScheduleRepeating,Script_ScheduleRepeatingFromScript,high,082284C0 creates a repeating delayed task. 947 schedules a 16-frame update
 8B67,SlidingDoors_Activate,SlidingDoors_ScriptActivate,high,"0801E784 receives the quiz door CB37 after the scale answer succeeds"
 8EA3,SceneCharacter_Place,SceneCharacter_PlaceFromScript,high,"081CE1BC places instance -n at the floor point computed in 1677"
+8ECD,Weather,Weather_Create,high,080182FC Weather_Create. 1279 starts a different weather configuration to the tundra trigger in 6285
 8FCC,KeyTrigger,KeyTrigger_Create,high,08198008 KeyTrigger_Init copies up to eight values and a key mask. 1158 runs a four-argument block
 92BE,ShakeIconDisplay,ShakeIconDisplay_CreateFromScript,high,"08056EE4 reads the variant, lifetime and completion script passed by 1039 for results and objectives"
 933C,ScriptActor_MoveTo,ScriptActor_MoveToFromScript,high,0815CBF8 reads target position and direction in player_script_cues.c. 928 uses 929 as completion script
 9531,ChoiceMenu_Open,ChoiceMenu_CreateFromScript,high,"08006D44 creates the choice menu with the GCL procedure and options from 1192"
+95A8,LifeCrystal,StrikeCrystal_Create,high,0800C7AC StrikeCrystal_ReceiveHit restores the crystal to maximum health after each break and spawns type one pickups. 2801 places one at cell three three
 9769,Camera_SnapTo,Camera_SnapToFromScript,high,"08226670 sets the camera point; dream entries 58 and 59 in 6554"
 99CA,OrbitingParticles,OrbitingParticles_CreateFromScript,high,"08018CA8 reads position, duration, radius and count. 1120 attaches these to the pickup position"
+9C2C,ColorFade_Queue,ColorFade_FromScript,high,08003B00 ColorFade_QueueCommand receives mode followed by up to eight values. 899 encodes RGB and time shift in seven
 9FB7,Inventory_SetUsePermissionFlags,Inventory_SetUsePermissionFlagsFromScript,high,"0816CD6C sets four item-use flags. 869 restricts the layout in boss rooms"
+9FFD,Player_Face,ScriptActor_SetFacingFromScript,high,0815CB20 ScriptActor_SetFacingFromScript calls PlayerCue_Face with the selected player and direction
 A16F,MovingPlatformManager,MovingPlatform_CreateManager,high,08103A84 allocates and updates the shared named actor pool. 1003 creates it beside the display tracks
 A222,GameState_LoadSessionOrInitDefaults,GameState_LoadSessionOrInitDefaults,high,"08225448 initializes session data; 1430 tests its result to choose the boot flow"
 A2DB,DollCollection,CollectionBook_CreateFromScript,high,08213CCC 08213B64 reads the tracked entry and names. 2539 supplies text 4735 and the ten descriptions from 5209
 A2E4,TickActorRecords,SceneActorRecord_Tick,high,0806FA14 decrements active scene actor record timers and clears expired IDs. 557 and 1193 call it three times
 A46E,Hud_SetGaugeDisplayFlag,Hud_SetGaugeDisplayFlagFromScript,high,"08178518 takes -f. 904 clears this for the dream and early story"
+A61C,TerrainEdgeMarker_SetMode,TerrainEdgeMarker_SetModeFromScript,high,0805606C TerrainEdgeMarker_SetModeFromScript. 867 sets mode one after changing HUD layout
 A69D,Bestiary_IsComplete,Bestiary_AreAllEntriesUnlocked,high,081D5358 Bestiary_AreAllEntriesUnlocked. 2302 tests before the Zazie reward dialogue
 AA62,Map_SetReturnFloor,GameState_SetReturnFloorFromScript,high,0816B780 stores -f in GameState at 5B2. 896 writes this for the coffin
 AB3C,MessageWindow_SetNumber,MessageWindow_SetNumberArgumentFromScript,high,"08030FFC Calls MessageWindow_SetNumberArgument with index and number. 2060 sets GREAT, GOOD and BAD for the smith"
@@ -86,24 +118,44 @@ AF8E,CountdownTimer_Stop,CountdownTimer_StopFromScript,high,"0805755C CountdownT
 B55A,SunClock_ReadDateTime,SunClock_GetDateTimeFromScript,high,"08228EA0 writes unpacked year, month, day, hour, minute and second into six script references in order"
 B603,ScriptActor_ClearSlots,ScriptActor_ClearSlotsFromScript,high,"0815AA0C precedes the kneel command in 6547"
 B639,Region_Create,Region_CreateFromScript,high,"0822C0CC creates the region list from keyword m in Region_InitFromScript"
+B76C,PuzzleBlock_SwitchPalette,PuzzleBlock_SwitchPaletteFromScript,high,08005D30 Switches palette by tag with optional sound. 1062 starts the active block silently
 BB34,Otenko,Otenko_CreateFromScript,high,081D0C04 Creates the Otenko actor. 8804 starts it in mode 2 at the position computed next to the player by 1792
 BBAA,Camera_ReturnToDefault,Camera_ReturnToDefaultFromScript,high,"08226868 returns the camera after Johnny's intro in 5768"
+C036,GameState_RequestPaletteRefresh,GameState_RequestPaletteRefresh,high,0811D234 Called by 1272 before a time trial starts and by 6353 before the result screen
 C0B0,Camera_Create,Camera_Create,high,"082275D8 creates the FF40 camera at the end of 904"
+C52A,BikeCourse,SceneTilemap_CreateFromScript,high,081110F8 Loads the column stream and event triples. 6271 supplies 2193 and 2192. Independent playback after replacing both changes the course
+C5BD,LinkPanel_SetTime,LinkPanel_SetTimeFromScript,high,0810BDB4 1275 passes the participant and finish time from the paired bikes in 1276
 C6AA,Hud_SetMode,Hud_SetModeFromScript,high,"0817809C passes -m to the HUD manager; paired with the message window in 1019 and 1025"
+C913,TileAnimation_Configure,TileAnimation_Configure,high,08019840 Sets frame sources destinations and durations per channel. 2591 creates three independent channels
 CAEE,Camera_SetFollow,Camera_SetFollowFromScript,high,"082268C0 receives target and frames and optional mode during both scale cutscenes"
+CC28,Hud,Hud_Create,high,08179298 Hud_Create. The link setup 1273 requests HUD mode eight
+CC36,Bike_MarkCourseCleared,GameState_SetChallengeCompletionFlagFromScript,high,0811DB54 Sets the indexed challenge completion flag. 6355 marks slots one through four before advancing the story
+CFD2,PaletteFade,PaletteFade_CreateFromScript,high,081119B8 PaletteFade_CreateFromScript. 1274 uses the same palette key as the day or night choice in 4AE5
+D017,BikeResults,ScriptDisplay_CreateFromScript,high,081128B8 MessagePanel_ConfigureFromScript reads up to eleven target times and exit script. 6353 passes text 2370 and 6354
 D0C3,SceneMessages_Stop,SceneMessages_Stop,high,"08020ED8 stops the current cutscene and resets controller state in 1665"
 D0C7,Sound_PauseChannel10,Sound_PauseChannel10FromScript,high,"0822B040 takes -f from 6170 during the defeat sequence"
 D401,MessageWindow_QueueIndex,MessageWindow_SetWaitFromScript,high,"08030EAC writes queuedMessage when a message table exists. 1196 selects offset 0, 2 or 4 from text 8"
+D4E3,SlidingDoors_Add,SlidingDoors_ScriptAppend,high,0801E3E4 Calls SlidingDoors_Append with animation index and initial state. 1098 places the door at a box edge
+D562,ActorRegistry_IgnoreEntry,SceneActorRegistry_IgnoreScriptEntry,high,08042318 Empty callback. Accepted by the registry after 1B77 in 6356
 D6F7,SlidingDoors_Deactivate,SlidingDoors_ScriptDeactivate,high,"0801E820 receives the quiz door CB37 at the start of 5762 and 5763"
+D7F4,DisplayTrack_SetPalette,DisplayTrack_SetPaletteTrackFromScript,high,08054CC0 Looks up an existing track by tag. Duration zero or one changes banks immediately as used in 1052 and 1099
 D9AE,PuzzleBlock,PuzzleBlock_CreateTask,high,"08005778 initializes the puzzle block task; six blocks in 5757 with -m 6"
 DA0B,SolarSmithMaterials,SelectionMenu_Create,high,0801B454 SelectionMenu_Initialize takes name tables 817 and 1107 and prompts 4920 from 2127. 0801A9B4 previews 0801B600
+DA5A,Terrain_BoxBounds,Terrain_ExportBoxBoundsFromScript,high,0821E3C0 Writes minimum maximum and midpoint vectors of a TerrainBox with Y scaled by sixteen. 850 and 972 supply identical outputs
 DD91,MessageWindow_Open,MessageWindow_OpenFromScript,high,"080311F0 handles the message source and window rectangle; 1019 passes the callback"
 DDCF,CreateContainer,Trigger_CreateContainerFromScript,high,08008820 Trigger_CreateContainerFromScript reads item and trigger parameters for Trigger_CreateContainer
 DDD0,SceneActor_QueuePacket,Packet_QueueFromScript,high,"0802E3BC queues actor ID, kind, command and arguments via SceneMessages_Send. 1151 supplies command 17"
+DED5,GameOver_Start,GameOver_StartFromScript,high,081632B4 1281 requests game over after changing the bike HUD
+DFC6,ScrollingDialogue,ScrollingDialogue_Create,high,080333F0 ScrollingDialogue_Create. 6356 installs it after text windows
+E02A,PuzzleBlock_Add,PuzzleBlock_CreateFromScript,high,08005B8C Creates a block with health an optional callback and type-specific resources. 1060 centers it on the floor cell
 E083,GameState_AddEquipment,GameState_AddEquipmentFromScript,high,"0822E504 receives -m in 904 during the story 89 to 91 branch"
 E6F2,Sound_FadeOutChannel12,Sound_FadeOutChannel12FromScript,high,"0822B230 receives the fade before the door opens in 5763"
+E7BC,ScriptTriggerBox,ScriptObjectPool_CreateFromScript,high,0811B848 collision_manager.c parses a position size offset and procedure. 6284 sets a box at X 16000 with weather callback 6285
 E7CA,Sound_PlayTrackedSong,Sound_PlayTrackedSongFromScriptAlternate,high,"0822AEF8 takes a sound id; battle song 28 for entrance 47 in 6558"
+E881,CoffinBike,CoffinBike_CreateFromScript,high,0811AB38 0811A6C4 initializes the rider and callbacks. 1276 gives the two participants different starting positions and message keys
 EAAF,ReadSlidingDoorPosition,SlidingDoors_ScriptReadPosition,high,0801EB08 requires exactly one slot of matching ID before writing three reference outputs
+EAB4,ProjectedSprite_Add,ScriptKeyframe_AddFromScript,high,0805592C ScriptKeyframe_AddFromScript loads a CB05 resource and appends a frame with position and mirror set by 1058
+EC1F,Script_DiscardValueIfZero,Script_DiscardValueIfZero,high,0821B028 No message is emitted by this callback. The unused warning string in 1282 explains the memory limit of twenty entries
 EDE2,Background_ClearVisibilityFlag,Background_ClearVisibilityFlagFromScript,high,"08227D1C clears visibility before the dream transition in 6553"
 EF6F,SolarSmithTutorial,ResultTutorial_CreateTask,high,"0801DFB8 2129 passes 4925, the heating and hammer lesson, and a callback to return to the smith"
 EFE6,ScriptActor_Hide,ScriptActor_HideFromScript,high,"0815CA20 hides slot 0 in 6172 during the Carmilla scene"
@@ -111,3 +163,5 @@ F024,SolarSmith,ResultMenu_Open,high,0801D0BC ResultMenu_Initialize reads materi
 F04B,WoodenCrate_Create,WoodenCrate_CreateFromScript,high,"080FF87C reads sequence flags, palette and toggle script passed by 1226"
 F200,SceneActor_SetProperties,SceneActorScript_SetPropertiesFromScript,high,080723D4 selects by -N and writes optional properties. 1209 sets callback 1210 with -D and 1203 sets 1216 with -F
 F341,Camera_FollowPlayer,Camera_FollowPlayerFromScript,high,08226894 passes -f to Camera_FollowPlayer. 1104 requests 30 frames
+F3A3,BikePartTables,Modifier_CreateTableTask,high,0811E330 Modifier_LoadTablesFromScript reads five part tables and paired name bases. 1273 loads all five
+FEBB,TerrainModifier,TerrainModifiers_CreateFromScript,high,080062C4 Calls TerrainModifiers_Create with a shape and position from 1056

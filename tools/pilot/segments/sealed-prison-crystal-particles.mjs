@@ -2,7 +2,7 @@ import { waitForField } from '../tactics/white-forest-merchant.mjs';
 
 // Bank 0004 (story 23, scene 2799, before the Bronze Armor) on the unchanged battery. Proc 2801
 // places a strike crystal (proc 1179: 95A8 StrikeCrystal_Create, id 0x68da at (896,896),
-// health 20, count 2, kind 10). A sword hit takes its health to 0: StrikeCrystal_ReceiveHit
+// health 20, count 2, amount 10). A sword hit takes its health to 0: StrikeCrystal_ReceiveHit
 // refills it and spawns two life particles (EffectManager_SpawnParticlesAt, type 1, timer
 // 600 + rand 100) in a slot of gEffectManager (0x02000040; slots +0x28, stride 0x148; particle
 // state +8 + 0x50 i). In state 1 (EffectParticle_UpdateDriftAroundActor) a particle circles

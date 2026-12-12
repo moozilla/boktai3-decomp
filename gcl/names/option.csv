@@ -258,3 +258,128 @@ BB34,K,projected_idle,,081D0C04 Extra flag starts Otenko_EnterProjectedIdle
 2388,C,marker_slot,,081BA5D0 WorldMap draws a sprite offset by 16 at this entry when in range 0 through 8. 2570 supplies -1 to hide it
 2388,c,allow_input,,081BA5D0 081BA3D4 disables input for explicit zero
 2388,b,palette_phase,,081BA5D0 081BA3D4 calls WorldMap_ApplyPalettePhase with this value or SunClock_GetPhase
+1E6E,k,category,,0811DE68 StateFlags_GetCategoryBit selects the save flag word
+1E6E,i,bit,,0811DE68 StateFlags_GetCategoryBit shifts one left by this index
+7905,k,category,,0811DD64 StateFlags_SetCategoryBit selects the save flag word
+7905,i,bit,,0811DD64 StateFlags_SetCategoryBit shifts one left by this index
+2575,i,string_index,,0803103C 6360 supplies the unlocked tire or color ID as offset into the name table
+3620,c,course,,0811D6A0 1278 receives the current result index. The setter checks only that this input is nonnegative
+3620,t,finish_ticks,,0811D6A0 08116E44 passes the active frame counter through 1278
+3C9F,s,link_text,,0810E8D0 SelectionPanel sourceScript. 6357 gives base 2233 beginning with cable instructions
+3C9F,c,course_titles,,0810E8D0 6357 base 2357. Eleven titles in the same order as 6359
+3C9F,a,course_descriptions,,0810E8D0 SelectionPanel indexes descriptionText at 9952 plus current selection
+3C9F,n,name_script,,0810E8D0 SelectionPanel stores the script pointer at this key
+3C9F,C,on_cancel,,0810E8D0 SelectionPanel calls cancelScript. 6358 returns to the bike shop
+3C9F,e,on_select,,0810E8D0 SelectionPanel calls selectionScript with a single selection value
+42F5,a,configuration,,0803D5A8 0803D514 pool configuration. 1283 through 1289 choose the value for 1282
+42F5,m,capacity,,0803D5A8 1282 passes the same count to pool creation and repeat
+8944,n,script_id,,0803D61C 0803CDF0 entry script key
+8944,t,kind,,0803D61C 0803CDF0 entry kind. 1283 through 1289 choose one of four
+8944,l,mode,,0803D61C 0803CDF0 entry mode. Alternate presets 1284 1286 and 1288 set one
+8944,a,side,,0803D61C 1282 alternates zero and one between consecutive spawns
+8944,r,range_x,,0803D61C 1282 adds the preset range to the entry X
+C52A,s,columns,,081110F8 One byte per 32 pixels of road. 6271 uses blob 2193
+C52A,g,events,,081110F8 Event triples of column lane and kind on the 8 pixel grid. 6271 uses blob 2192
+C52A,c,alternate_bank,,081110F8 6324 loads 2218 in the alternate tile bank. 6292 adds 2203 with the default bank
+C5BD,p,participant,,0810BDB4 1275 receives the linked rider index
+C5BD,t,finish_time,,0810BDB4 1275 receives the link result time
+CC36,c,course,,0811DB54 Indexed challenge flag. 6355 supplies 1 2 3 or 4
+D017,b,target_times,,081128B8 MessagePanel_ConfigureFromScript reads up to eleven target times
+D017,r,time_label,,081128B8 6353 gives text 1340 TIME as labelScript
+D017,n,summary_script,,081128B8 MessagePanel_ConfigureFromScript stores the pointer in summaryScript
+D017,e,on_exit,,081128B8 StageResults passes the result index to 6354
+E7BC,P,on_contact,,0811B848 ScriptObjectPool stores the procedure called by the trigger. 6284 uses 6285
+E881,n,receiver,,0811AB38 CoffinBike_RegisterMessageReceiver. 1276 gives different keys to each participant
+E881,i,participant,,0811AB38 0811A6C4 sets the local index. 1276 sets zero and one
+E881,l,movement_offset,,0811AB38 08116918 default 32 shifted left twelve. 6324 and 6325 override at the start
+E881,g,on_game_over,,0811AB38 08116CC8 calls 1281 on a solo loss
+E881,G,on_goal,,0811AB38 08116E44 sends result index and active frames in solo or participant and link time in multiplayer
+E881,e,on_departure,,0811AB38 1277 selects the results or story transition after the goal
+E881,R,rising_start,,0811AB38 6324 and 6325 use this timer-driven opening
+F3A3,o,parts,,0811E330 ScriptOptions_LoadEntries reads records from 2250
+F3A3,O,part_names,,0811E330 1273 supplies 2251 as the associated text base
+F3A3,t,tires,,0811E330 ScriptOptions_LoadTargets reads records from 2299
+F3A3,T,tire_names,,0811E330 2300 is also used for tire names in 6360
+F3A3,w,weapons,,0811E330 ScriptOptions_LoadWideRecords reads records from 2312
+F3A3,W,weapon_names,,0811E330 1273 supplies 2313 as the associated text base
+F3A3,s,specials,,0811E330 ScriptOptions_LoadShortRecords reads records from 2325
+F3A3,S,special_names,,0811E330 1273 supplies 2326 as the associated text base
+F3A3,b,bodies,,0811E330 ScriptRecord_ReadEntries reads records from 2338
+F3A3,B,body_names,,0811E330 1273 supplies 2339 as the associated text base
+6CBE,n,name,,081D105C Otenko_StopFromScript finds the named actor when supplied
+8337,n,tag,,08055268 Tag read by DisplayTrack_FindFromScript
+8337,t,resource,,08055268 AnimData_Load graphics resource
+8337,i,frame,,08055268 Assigned to sprite frame before the optional sequence starts
+8337,c,palette,,08055268 AnimData_SelectPaletteBank for a nonzero override
+8337,f,mirror,,08055268 Sets sprite flag four for a mirrored track
+8337,A,run_during_pause,,08055268 Assigned to track runDuringPause
+8337,R,priority,,08055268 Sets sprite priority
+8337,o,sequence_event,,08055268 Sets sequenceEvent while loading the animation
+8337,e,sequence_value,,08055268 Stored as sequenceEventValue when a sequence event is present
+8337,P,duration_scale,,08055268 Forwarded to Anim_SetDurationScale
+8337,s,shadow,,08055268 Initializes the owned shadow resource
+8918,n,name,,081D0F28 Selects a registered actor or falls back to the last Otenko
+8918,d,angle,,081D0F28 Sets motion angle and directional animation rows
+8918,w,face_player,,081D0F28 Recalculates angle from player and Otenko X and Z
+8918,s,skip_finish_sound,,081D0F28 Positive input sets mask 1. Otenko_UpdateScriptedAnimation4 skips sound 0x120 when this bit is set
+9FFD,d,direction,,0815CB20 Passed through ScriptActor_GetDirectionFromScript to PlayerCue_Face
+9C2C,r,mode,,08003B00 ColorFade_ApplyCommands selects commands one through seven
+A61C,m,mode,,0805606C 867 passes one after setting HUD visibility
+A8F1,C,on_pending,,0805376C WarpCircle_BeginPlayerInteraction calls pendingScriptId
+A8F1,c,on_accepted,,0805376C WarpCircle_EmitScriptParticles calls acceptedScriptId if tether accepted
+A8F1,i,on_arrival,,0805376C WarpCircle_FinishPlayerInteraction calls completedScriptId. 961 uses 962
+A8F1,o,on_departure,,0805376C WarpCircle_EmitScriptParticles calls particleScriptId at frame 64 with a single argument
+A8F1,d,base_frame,,0805376C WarpCircle_Initialize assigns the sprite and shadow frame
+A8F1,a,interactive,,0805376C WarpCircle_Initialize assigns interactionEnabled
+A8F1,n,departure_argument,,0805376C The argument to particleScriptId is the destination callback in 963 and 964
+A8F1,P,render_mode,,0805376C WarpCircle_Initialize assigns sprite and shadow renderMode. Default three
+A8F1,f,active,,0805376C WarpCircle_Initialize active state. 961 tests if arriving through this circle
+A8F1,s,appear,,0805376C WarpCircle_Initialize appearance state for the circle
+B76C,n,tag,,08005D30 Finds the corresponding block
+B76C,s,mode,,08005D30 1063 enables the palette and 1064 restores it
+B76C,S,sound,,08005D30 Defaults to one. 1062 supplies zero on initial display
+C913,c,channel,,08019840 Duplicate nonzero channel IDs are rejected
+C913,s,tile_count,,08019840 Clamped to the available tile count and at least one
+C913,S,first_frame,,08019840 Sets the starting frame
+C913,a,frame_count,,08019840 Clamped to one through eight. Determines lengths of all three arrays
+C913,p,ignore_pause,,08019840 Assigned to ignorePause
+C913,R,sources,,08019840 One source tile offset per frame
+C913,d,destinations,,08019840 One destination tile offset per frame
+C913,t,durations,,08019840 One duration per frame
+D4E3,n,id,,0801E3E4 Name supplied to SlidingDoors_Append
+D4E3,d,animation,,0801E3E4 Animation index. Default zero
+D4E3,f,activation_flags,,0801E3E4 Activation flags for the entry
+D4E3,s,variant,,0801E3E4 1098 forces variant one if resuming in the box
+D4E3,r,orientation,,0801E3E4 1098 supplies the same facing as the box edge calculation
+D4E3,v,type,,0801E3E4 Door type passed to SlidingDoors_Append
+D4E3,c,palette_bank,,0801E3E4 Palette bank for the entry
+D4E3,h,max_lift,,0801E3E4 Maximum opening height. Default 400
+D4E3,m,hide_outside_region,,0801E3E4 1098 turns this on
+D4E3,t,box,,0801E3E4 Use Terrain_GetBoxMinPosition instead of an explicit position
+D7F4,n,tag,,08054CC0 DisplayTrack_FindFromScript finds the tagged sprite
+D7F4,s,start,,08054CC0 Palette offset at the first frame
+D7F4,e,end,,08054CC0 Final palette offset relative to the default
+D7F4,f,duration,,08054CC0 Zero or one selects the final palette immediately
+E02A,n,tag,,08005B8C Puzzle block ID for later commands
+E02A,t,type,,08005B8C Selects the default resource
+E02A,f,flags,,08005B8C Initial flags for PuzzleBlock_CreateFromScript
+E02A,M,set_flag_16,,08005B8C Nonzero adds flag 16 in PuzzleBlock_CreateFromScript
+E02A,a,resource,,08005B8C Overrides the type-specific default resource
+E02A,i,draw_mode,,08005B8C Alternate drawing mode supplied for type six in 1060
+E02A,l,health,,08005B8C Block health defaults to 128
+E02A,b,script,,08005B8C Callback ID supplied by 1060
+EAB4,n,tag,,0805592C Projected sprite tag
+EAB4,d,resource,,0805592C CB05 resource passed to ScriptProc_Start
+EAB4,i,frame,,0805592C Initial frame index
+EAB4,m,mirror,,0805592C One adds draw flag 16
+EAB4,R,priority,,0805592C Projected sprite priority
+FEBB,n,id,,080062C4 TerrainModifiers_Create identifier
+FEBB,t,shape,,080062C4 TerrainModifiers_Create shape
+FEBB,e,flags,,080062C4 TerrainModifiers_Create flags
+FEBB,f,kind,,080062C4 TerrainModifiers_Create kind
+0866,n,name,,0800A670 StrikeTrap_ScriptCreate stores the slot ID
+0866,t,effect,,0800A670 Index in sHomingEffectHitCallbacks. Zero restores energy. One restores life. Two drains energy
+0866,b,count,,0800A670 Particle count. EffectManager_SpawnParticles limits it to four
+95A8,l,health,,0800C7AC StrikeCrystal_Initialize defaults to 200. Resets to this value immediately on breaking
+95A8,n,count,,0800C7AC Life pickups per burst. EffectManager_SpawnParticlesAt caps count at four
+95A8,e,amount,,0800C7AC StrikeCrystal_ReceiveHit forwards this as amount for Player_RestoreLifeWithModifier

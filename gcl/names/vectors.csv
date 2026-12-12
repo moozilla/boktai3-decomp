@@ -38,3 +38,23 @@ F024,s,material_slots,"sword_slot,accessory_slot",0801CF6C reads equipmentSlot t
 BB34,p,position,"x,y,z",8804 inserts Terrain_GetFloorHeight between X and Z
 2388,p,destinations,"san_miguel,prison,lifeless_town,tree,forest,island,castle,paradise,arena",2570 pairs these nine flags with handlers 2571 to 2579 in order. WorldMap_InitializeFromScript uses the same indices
 2388,f,available,"san_miguel,prison,lifeless_town,tree,forest,island,castle,paradise,arena",2570 pairs these nine flags with handlers 2571 to 2579 in order. WorldMap_InitializeFromScript uses the same indices
+E881,p,start,"x,y,z",0811A6C4. Link setup 1276 starts participants at Z zero and 48
+E7BC,p,position,"x,y,z",ScriptObjectPool_CreateFromScript reads XYZ for SpatialIndex_InitEntry
+E7BC,s,extents,"x,y,z",ScriptObjectPool_CreateFromScript loads the extents vector for SpatialIndex_InitEntry
+E7BC,o,offset,"x,y,z",ScriptObjectPool_CreateFromScript loads the offset vector for SpatialIndex_InitEntry
+8944,p,position,"x,y,z",0803CDF0 reads the entry origin. 1282 randomizes Z and advances X by stride
+8944,s,stats,"health,contact",ScenePool_InitActorFromEntry sets actor resources and the collider contact parameter
+8337,m,sequence,"resource,id,row",08055268 starts a 922E sequence and reads its ID and row
+8337,p,position,"x,y,z",08055268 reads the sprite position. 1053 wraps offsets to a cell
+8918,p,position,"x,y,z",081D0F28 sets Otenko body position from the selected point in 1035
+8EA3,p,position,"x,y,z",081CE1BC reads the actor position. 8796 adds 128 to X and Z
+9C2C,p,fade,"channels,time_shift,red,green,blue,bg_mask,obj_flags",ColorFade_ApplyCommand packs RGB into BGR555 and selects channels with bits zero and one. ColorFade uses start for gBgFadeBankMask and target for gObjFadeFlags
+A8F1,p,position,"x,y,z",WarpCircle_Initialize reads the vector then recomputes Y from terrain at X and Z
+D4E3,p,position,"x,y,z",0801E3E4 reads a world position when the box option is absent
+D4E3,k,interaction,"script,auto_activate,arg1,arg2,arg3,arg4",0801E3E4 reads callback and automatic activation followed by four script arguments
+E02A,p,position,"x,y,z",08005B8C reads the floor point prepared in 1060
+EAB4,p,position,"x,y,z",0805592C initializes the projected sprite position from 1058
+FEBB,p,position,"x,y,z",080062C4 reads the modifier placement point from 1056
+0866,p,position,"x,y,z",0800A670 initializes the contact collider at this position and adds 230 to the sprite height
+0866,s,burst,"amount,timer_base,timer_range",0800AC44 initial timer is base plus a random remainder. sHomingEffectHitCallbacks receives amount for each pickup
+95A8,p,position,"x,y,z",StrikeCrystal_Initialize reads the cell center calculated by 1179

@@ -375,10 +375,9 @@ exports.navigate = function* (target, opts = {}) {
     // the same lines again: a scripted gate turned the player back
     if (opts.seen && [...opts.seen.values()].some((n) => n >= 2)) return done(false, 'gated', { lines: [...opts.seen.keys()] });
     const here = exports.cellOf(p.position.x, p.position.z);
-    // One-shot strike traps cost life (about 7) but clear once set off: on
-    // foot they are costly cells, not walls (3616 after story 71 is walled
-    // off by them). With the coffin in tow (avoidEnemies) they knock it
-    // loose: walls unless opts.allowStrikeTraps.
+    // Strike trap cells may contain energy or life pickups. Avoid when
+    // towing unless explicitly allowed. Keep them traversable on foot,
+    // especially in 3616 after story 71.
     const traps = exports.floorTrapCells();
     const strikes = opts.allowStrikeTraps || !opts.avoidEnemies ? exports.strikeTrapCells() : new Set();
     for (const k of strikes) traps.delete(k);

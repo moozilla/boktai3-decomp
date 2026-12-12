@@ -5,8 +5,8 @@
 #include "objects/scene_object.h"
 #include "engine/task.h"
 
-// Tentative: a hovering, bobbing prop with a shadow that can be hit; when its health runs out it
-// bursts into an effect (EffectManager_SpawnParticlesAt), see homing_effect.h.
+// When this crystal runs out of health it immediately refills and releases
+// life pickups (EffectManager_SpawnParticlesAt with effect type one).
 
 struct EmitterSprite {
     u32 flags; // bit 0: hidden
@@ -26,7 +26,7 @@ struct StrikeCrystal {
     u16 maximum, cooldown, phase, timer, flash;
     u8 rising, pad31;
     s16 baseY, offset; // vertical bobbing around baseY
-    u16 count, kind;   // effect parameters
+    u16 count, amount; // life pickups per burst and life restored per pickup
     u16 pad3A;
     struct SceneAnimation resource;
     struct EmitterSprite sprite;

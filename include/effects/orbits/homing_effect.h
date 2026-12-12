@@ -6,8 +6,8 @@
 #include "engine/ram.h"
 #include "engine/task.h"
 
-// Tentative: a pool of six particle effects (each four sprites) that drift around, home in on the
-// player actor and apply an effect to it when they arrive. Owned by a task (struct EffectManager).
+// The manager holds six effects of up to four particles each. On contact with the player,
+// each particle passes amount to the energy recovery, life recovery or energy drain callback.
 
 struct EffectVec {
     s16 x, y, z, pad;
@@ -44,7 +44,7 @@ struct EffectParticle {
 };
 
 struct Effect {
-    u8 active, count, type, kind, soundDelay, pad;
+    u8 active, count, type, amount, soundDelay, pad;
     u16 timer;
     struct EffectParticle particles[4];
 };
