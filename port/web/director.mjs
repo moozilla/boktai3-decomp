@@ -1,5 +1,5 @@
 import { callPath, watchCall, followField } from './call-watch.mjs';
-import { createRewind } from './rewind.mjs';
+import { createRewind, createMovieFrames } from './rewind.mjs';
 import { registry } from './room-events.mjs';
 import { createTake } from './input-take.mjs';
 import { recording } from './project-input.mjs';
@@ -31,6 +31,8 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
   let sequence = null;
   let ready = false;
   let renderFrom = 0, exposed = true;
+  let skipping = false;
+  let movie = null;
   let revision = 0;
 
   function state() {
@@ -46,8 +48,8 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     name = String(name || '').trim().slice(0, 60) || 'Frame ' + g.frameNo;
     return history.mark(snapshot(), name, automatic, before);
   }
-  function restore(id, replay = false) {
-    const saved = replay && id == null ? history.returnToEntrance() : history.restore(id, replay);
+  function restore(id, replay = false, source = history) {
+    const saved = replay && id == null ? history.returnToEntrance() : source.restore(id, replay);
     scripts.restore(saved.scripts, replay);
     text.restore(saved.text, replay);
     log.restore(saved.polls);
@@ -86,6 +88,21 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
   function settle(reason) {
     const current = sequence;
     sequence = null;
+    if (skipping) ex.port_video_set_enabled(1);
+    skipping = false;
+    if (current.preparing) {
+      // This was a private preview. Leave the player on the frame they
+      // arrived at, with their entire original rewind history intact.
+      setPause(true);
+      const preview = movie;
+      restore(preview.start.id, false, preview);
+      const failed = current.demo.result().different || (reason && reason !== 'paused');
+      if (failed) movie = null;
+      current.reply({ ...state(), prepared: failed ? 0 : preview.count,
+                      previewBytes: preview.bytes });
+      if (current.pause) for (const reply of current.pause) reply(state());
+      return;
+    }
     const witness = current.probe?.finish();
     const evidence = witness ? { witness, undo: current.undo } : {};
     if (current.demo) {
@@ -99,7 +116,8 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
       history.remember(snapshot());
       send({ type: 'arrival', state: { ...state(), ...evidence } });
     } else {
-      if (current.replay || current.demo || witness) history.remember(snapshot());
+      if (current.replay || (current.demo && !reason) || witness) history.remember(snapshot());
+      if (current.pause) for (const reply of current.pause) reply(state());
       current.reply({ ...state(), ...evidence, played: g.frameNo - current.start, interrupted: reason });
     }
   }
@@ -225,11 +243,44 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
   function command(cmd, reply) {
     if (!ready) throw new Error('Still loading the checkpoint');
     if (sequence && cmd.action === 'pause') {
+      // A skipped surface cannot become a saved frame. Wait for the next
+      // draw (one tick) instead of exposing an old picture with new state.
+      if (skipping) {
+        (sequence.pause ??= []).push(reply);
+        return;
+      }
+      if (sequence.fast) redraw(g.frameNo, true);
       setPause(true);
       settle('paused');
     }
     if (sequence && !['view', 'inspect', 'history'].includes(cmd.action))
       throw new Error('The game is playing an input sequence. Pause to take over.');
+    if (cmd.action === 'prepare_movie') {
+      if (!demo?.power || !paused() || g.frameNo !== arrivalFrame || mods.info() || revision)
+        throw new Error('Open a fresh power-on recording to prepare a movie');
+      const player = demo.start(log);
+      movie = createMovieFrames(ex, demo.position(log), snapshot());
+      begin([], true, reply);
+      Object.assign(sequence, { demo: player, preparing: true });
+      return;
+    }
+    if (cmd.action === 'leave_movie') {
+      const preview = movie;
+      movie = null;
+      if (cmd.until == null) return reply(state());
+      if (!preview || !Number.isInteger(cmd.until) || cmd.until > demo.length)
+        throw new Error('Open the movie again to take control');
+      const key = preview.nearest(cmd.until);
+      if (key !== preview.start) restore(key.id, false, preview);
+      const skip = cmd.until - key.at;
+      if (!skip) return reply({ ...state(), replayed: 0 });
+      const player = demo.start(log, cmd.until);
+      begin([], true, result => reply({ ...result, replayed: skip }));
+      sequence.demo = player;
+      return;
+    }
+    if (movie && !sequence && !['pause', 'view', 'inspect', 'history'].includes(cmd.action))
+      movie = null;
     if (cmd.action === 'pickup') {
       if (cmd.revision !== revision) throw new Error('The game changed. Read the reward again.');
       const install = text.planRewards(cmd.item);
@@ -378,6 +429,11 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
         return;
       }
       const finished = playback ? playback.check() : !sequence.holds.length;
+      if (sequence.pause && !finished) {
+        setPause(true);
+        settle('paused');
+        return;
+      }
       if (finished || (!sequence.boot && sequence.probe?.done)) {
         setPause(true);
         settle();
@@ -386,6 +442,10 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
       if (!sequence.boot && (paused() || Atomics.load(control, 0) || Atomics.load(control, 5))) {
         settle('player took control');
       }
+    }
+    if (sequence?.preparing) {
+      if (n % 12 === 0) movie.sample(demo.position(log), snapshot);
+      return;
     }
     if ((ready || (sequence?.boot && demo?.power && exposed)) && !sequence?.replay && !sequence?.probe && n % 12 === 0) history.remember(snapshot());
   }
@@ -396,6 +456,13 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     const step = sequence?.holds[0];
     if (step && !--step.frames) sequence.holds.shift();
     const buttons = sequence?.demo?.input() ?? step?.buttons ?? physical;
+    if (sequence?.fast && sequence.demo && !sequence.boot) {
+      // The framebuffer is output only. Still simulate every game tick,
+      // including sound and interrupts. Draw every rewind sample, and allow
+      // the last few frames to settle before a handoff or manual pause.
+      skipping = !sequence.pause && (g.frameNo + 1) % 12 !== 0 && sequence.demo.remaining > 4;
+      ex.port_video_set_enabled(skipping ? 0 : 1);
+    }
     const mask = sequence?.boot || sequence?.replay ? buttons : mods.update(buttons);
     if (startSave && (demo?.power ? exposed : ready && g.frameNo >= arrivalFrame)) {
       if (mods.info()) take.invalidate('A live mod was running');
@@ -446,7 +513,8 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
   return { tick, input, command, solarLevel, sensorInput, draw: mods.draw, get fast() { return !!sequence?.fast; },
     get trackActors() { return ready || g.frameNo >= renderFrom || demo?.power && exposed; },
     get showFrame() {
-      return !sequence?.fast || (sequence.demo ? sequence.demo.done :
+      if (sequence?.preparing) return false;
+      return !sequence?.fast || sequence.pause || (sequence.demo ? sequence.demo.done :
         !sequence.holds.length || !!sequence.probe?.done && !sequence.boot);
     } };
 }

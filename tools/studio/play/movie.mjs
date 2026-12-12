@@ -61,11 +61,19 @@ export async function recording(item) {
   return movie;
 }
 
-export function createMovie({ run, pause }) {
+export function createMovie({ run, pause, prepare, leave }) {
   const $ = id => document.getElementById(id);
   const dialog = $('theater'), video = $('film'), jump = $('film-jump');
   let current, movie, frameRate, presented, pending;
-  const chapters = $('film-chapters');
+  const chapters = $('film-chapters'), play = $('film-play'), progress = $('film-progress');
+  const note = $('film-description'), defaultNote = note.textContent;
+  let fresh = false, ready = false, busy = false;
+  function controls() {
+    play.hidden = !fresh;
+    play.disabled = !ready || busy || !jump.hasAttribute('href');
+    jump.textContent = fresh ? 'New tab ↗' : 'Play from here ↗';
+    note.textContent = fresh ? 'Pause anywhere or choose a chapter. Take control here to change what happens next.' : defaultNote;
+  }
 
   function update(frame) {
     if (!movie) return;
@@ -77,6 +85,7 @@ export function createMovie({ run, pause }) {
     if (url) jump.href = url;
     else jump.removeAttribute('href');
     jump.setAttribute('aria-disabled', String(!url));
+    controls();
     for (const btn of chapters.children) {
       btn.setAttribute('aria-current', String(+btn.dataset.at <= pos &&
         (!btn.nextElementSibling || +btn.nextElementSibling.dataset.at > pos)));
@@ -99,14 +108,39 @@ export function createMovie({ run, pause }) {
     video.currentTime = (Math.max(0, Math.min(movie.frames - 1, n)) + .25) / frameRate;
     refresh();
   }
+  dialog.addEventListener('cancel', e => { if (busy) e.preventDefault(); });
   dialog.addEventListener('close', () => {
+    if (fresh) {
+      fresh = ready = false;
+      // A pause cancels an unfinished preview and restores the opening.
+      run(async () => { await pause(); await leave(); })();
+    }
     video.pause();
     if (pending != null) video.cancelVideoFrameCallback?.(pending);
     video.removeAttribute('src');
     video.load();
     movie = presented = null;
   });
-  $('film-close').onclick = () => dialog.close();
+  $('film-close').onclick = () => { if (!busy) dialog.close(); };
+  play.onclick = run(async () => {
+    if (play.disabled) return;
+    video.pause();
+    const until = Number(new URL(jump.href).searchParams.get('at'));
+    busy = true;
+    controls();
+    try {
+      await leave(until);
+      fresh = ready = false;
+      dialog.close();
+      $('screen').focus({ preventScroll: true });
+    } catch (error) {
+      fresh = ready = false;
+      progress.textContent = error.message;
+      controls();
+    } finally {
+      busy = false;
+    }
+  });
   jump.onclick = e => { if (!jump.hasAttribute('href')) e.preventDefault(); else video.pause(); };
   for (const [id, by] of [['film-back', -1], ['film-next', 1]]) {
     $(id).onclick = () => seek(Math.floor(video.currentTime * frameRate) + by);
@@ -115,12 +149,15 @@ export function createMovie({ run, pause }) {
   video.onseeking = () => { presented = null; };
   video.onerror = () => { if (dialog.open) $('film-at').textContent = 'Cannot load movie'; };
 
-  async function open() {
+  async function open(preload = false) {
     const item = current;
     await pause();
     const index = await recording(item);
     if (item !== current) throw new Error('Reopen the local project first.');
     movie = index;
+    fresh = preload;
+    ready = false;
+    progress.textContent = fresh ? 'Preparing live controls…' : '';
     frameRate = movie.hz[0] / movie.hz[1];
     $('film-title').textContent = item.title;
     chapters.replaceChildren();
@@ -139,8 +176,23 @@ export function createMovie({ run, pause }) {
     update(0);
     dialog.showModal();
     pending = video.requestVideoFrameCallback?.(draw);
+    if (fresh) {
+      // Only the URL that starts a fresh movie can use this tab. Opening a
+      // movie over an existing project must leave the user's edits intact.
+      try {
+        const result = await prepare();
+        if (movie !== index || !dialog.open) return;
+        ready = result.prepared > 0;
+        fresh = ready;
+      } catch {
+        if (movie !== index || !dialog.open) return;
+        fresh = false;
+      }
+      progress.textContent = ready ? 'Live controls ready' : 'Use a new tab to take control.';
+      controls();
+    }
   }
-  $('watch-movie').onclick = run(open);
+  $('watch-movie').onclick = run(() => open());
   return {
     set(item) {
       if (dialog.open) dialog.close();

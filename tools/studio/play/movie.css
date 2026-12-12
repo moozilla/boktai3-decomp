@@ -33,3 +33,13 @@
   #film-at { font-size:11px }
   .film-time { flex-wrap:wrap }
 }
+
+#theater #film-play { margin-left:auto; border:0; background:#ffda8b; color:#271e22; padding:10px 15px; font-weight:700 }
+#theater #film-play:enabled:hover { background:#ffe9bb }
+#film-play:not([hidden]) + #film-jump { background:none; padding:8px; color:#ffda8b; margin-left:0; font-size:12px }
+#film-progress:not(:empty) { display:block; color:#addec1; font:11px var(--mono); margin:0 0 11px }
+@media(max-width:620px) {
+  #film-play:not([hidden]) + #film-jump { margin-left:auto; font-size:11px; padding:6px }
+  #theater #film-play { font-size:12px; padding:9px }
+  .film-time { flex-wrap:wrap }
+}

@@ -342,12 +342,14 @@
         <button id="film-back" title="Go back one picture" aria-label="Previous frame">←</button>
         <button id="film-next" title="Advance one picture" aria-label="Next frame">→</button>
         <span id="film-at"></span>
+        <button id="film-play" hidden disabled>Take control</button>
         <a id="film-jump" target="_blank" rel="noopener">Play from here ↗</a>
       </div>
     </div>
     <aside>
       <strong>Take the controls</strong>
-      <p>Pause anywhere or pick a chapter. Studio can replay the buttons to that moment in a new tab. Your edits here stay put.</p>
+      <p id="film-description">Pause anywhere or pick a chapter. Studio can replay the buttons to that moment in a new tab. Your edits here stay put.</p>
+      <span id="film-progress" role="status"></span>
       <nav id="film-chapters" aria-label="Movie chapters"></nav>
     </aside>
   </div>

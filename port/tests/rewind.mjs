@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createRewind, frameRanges } from '../web/rewind.mjs';
+import { createRewind, createMovieFrames, frameRanges } from '../web/rewind.mjs';
 import { openSession } from '../agent/session.mjs';
 
 function fakeGame() {
@@ -127,4 +127,41 @@ test('undo keeps only the calling frame, and the next edit can use it again', ()
   assert.equal(mem[target], 8);
   assert(ring.list().bytes < bytes);
   assert.throws(() => ring.mark({}, 'Expired', true, 441), /rewind history/);
+});
+test('film checkpoints cannot evict the player or select a future input', () => {
+  const ex = fakeGame();
+  const mem = new Uint8Array(ex.memory.buffer);
+  const p = 0x02001234;
+  const history = createRewind(ex);
+  mem[p] = 4;
+  const user = history.mark({ frame: 18 }, 'Keep');
+  mem[p] = 5;
+  const film = createMovieFrames(ex, 250, { frame: 271 });
+  mem[p] = 6;
+  film.sample(489, () => assert.fail('too early'));
+  film.sample(490, () => ({ frame: 512 }));
+  mem[p] = 9;
+  film.sample(753, () => ({ frame: 780 }));
+  assert.equal(film.count, 3);
+  assert.throws(() => film.nearest(249));
+  assert.equal(film.nearest(489), film.start);
+  assert.equal(film.restore(film.nearest(752).id).frame, 512);
+  assert.equal(mem[p], 6);
+  assert.equal(film.restore(film.start.id).frame, 271);
+  assert.equal(mem[p], 5);
+  history.restore(user.id);
+  assert.equal(mem[p], 4);
+  assert.equal(history.list().marks.length, 1);
+});
+
+test('a film at capacity falls back to playing from an earlier checkpoint', () => {
+  const ex = fakeGame();
+  const bytes = frameRanges(ex).reduce((sum, [, size]) => sum + size, 0);
+  const film = createMovieFrames(ex, 0, { frame: 1 }, { bytes });
+  new Uint8Array(ex.memory.buffer)[0x02001111] = 1;
+  film.sample(240, () => ({ frame: 260 }));
+  film.sample(480, () => assert.fail('the first page already exceeded the cap'));
+  assert.equal(film.count, 1);
+  assert.equal(film.bytes, bytes);
+  assert.equal(film.nearest(500), film.start);
 });

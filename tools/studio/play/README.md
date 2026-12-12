@@ -64,9 +64,16 @@ changing the project, cartridge tooling or checkpoint. The shelf checks
 the project and original save before offering **Watch movie**.
 
 Open [the recording](http://localhost:8642/play?local=letter-north&watch=1),
-pause it and choose **Play from here**. The new tab runs the same inputs
-in the Wasm port, pauses, and accepts keyboard control. The original tab
-keeps your edits. Lead-in footage before the project is ready and the
+pause it and choose **Take control**. While you watch a freshly opened
+recording, the Wasm port prepares temporary checkpoints. It restores one
+and plays the final inputs to the picture you paused on. Press an arrow
+key to play, or pair an agent. Closing the film instead brings back the
+opening. These checkpoints use a separate 32 MiB page budget. At capacity
+the port replays more inputs. No save states are written to disk.
+
+When you open **Watch movie** over an existing project, use **Play from
+here** in a new tab. The original tab keeps your edits. Lead-in footage
+before the project is ready and the
 optional tail are view-only. The movie cannot carry a live JavaScript
 change, a spoken instruction or an unsaved edit into another tab. For
 comparisons use **Check in mGBA**. That independently runs the current

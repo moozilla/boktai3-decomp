@@ -148,3 +148,31 @@ export function createRewind(ex, { bytes = 80 * 1024 * 1024, limit = 160, marks 
   }
   return { remember, mark, forget, restore, list, keepEntrance, canReplay, returnToEntrance: () => load(entrance) };
 }
+// A fresh movie may run ahead under the video to prepare short, live
+// handoffs. Its private frames must never displace a user bookmark. If
+// these pages fill up we keep the earlier stops and replay a longer tail.
+export function createMovieFrames(ex, at, first, { bytes = 32 * 1024 * 1024, interval = 240 } = {}) {
+  const ring = createRewind(ex, { bytes, marks: 48 });
+  const keys = [{ id: ring.mark(first, 'Start').id, at }];
+  let full = false;
+  return {
+    sample(pos, snapshot) {
+      if (full || keys.length === 48 || pos - keys.at(-1).at < interval) return;
+      try {
+        keys.push({ id: ring.mark(snapshot(), 'Film').id, at: pos });
+      } catch (error) {
+        if (!/Rewind memory full/.test(error.message)) throw error;
+        full = true;
+      }
+    },
+    get bytes() { return ring.list().bytes; },
+    get count() { return keys.length; },
+    nearest(pos) {
+      const key = keys.findLast(k => k.at <= pos);
+      if (!key) throw new Error('Choose a picture after the start of the game');
+      return key;
+    },
+    start: keys[0],
+    restore: ring.restore,
+  };
+}

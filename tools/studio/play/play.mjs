@@ -79,7 +79,18 @@ const cues = createCues({ session, scripts, execute, pane, run, point, toast });
 const lines = createLines({ api, session, scripts, execute, pane, run });
 const trials = createTrials({ session, scripts, lines, mods, pictures, reset: resetView, api, execute, run, toast,
   catalog: () => catalog });
-const movie = createMovie({ run, pause: () => execute({ action: 'pause' }) });
+const movie = createMovie({
+  run, pause: () => execute({ action: 'pause' }),
+  prepare: () => session.command({ action: 'prepare_movie' }),
+  async leave(until) {
+    const result = await session.command({ action: 'leave_movie', until });
+    if (until == null) return;
+    await refresh(true);
+    if (result.recording.position !== until || result.playback?.different)
+      throw new Error('The replay diverged before this picture. Retry the project.');
+    toast('Paused at input ' + until + '. Use the arrow keys to play.');
+  },
+});
 let shelf = [];
 const comparison = createComparison({ session, execute: run(execute), api });
 const trace = createTrace({ session, execute, api, run, pane, toast, trials,
@@ -641,7 +652,7 @@ async function main() {
       await execute({ action: 'open_project', key: local, at: at == null ? undefined : Number(at),
                       take: params.get('take') ?? undefined });
       if (params.get('edit') === 'motion') $('view-cues').click();
-      if (at == null && params.get('watch') === '1') await movie.open();
+      if (at == null && params.get('watch') === '1') await movie.open(true);
     }
   })();
   if (incoming) {
