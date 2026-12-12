@@ -655,6 +655,61 @@ for a tracking procedure. Run it as shown in 2807 and stop it at handoff
 as shown in 16071. Its position query writes real storage references.
 Native outputs such as `$point_x` cannot be replaced with `local1` or `arg1`.
 
+### Add a relay after Coach
+
+A bonus route keeps the previous episode intact. Run the following on a
+copy of 0004 to offer the race at the end of the shop conversation.
+
+~~~sh
+build/venv/bin/python -m tools.gclsubset.relay --path south > build/relay.json
+~~~
+
+Choose **Let's race**. Hold L and R together. Steer down to the first
+green orb and switch lanes after each pair of obstacles. Orange orbs
+refill energy. Each green pickup lights an arrow and advances the letter
+one step toward Cursor. Collect six to pass it onto the finish flag and
+win a bike color. Coach gives the reward when you come back. Talk to him
+again to race for a faster time. Rest and B both return control in the shop.
+
+For authors, use one text allocator and append the race last.
+
+~~~py
+from tools.gclsubset import dialogue, episode, intervention, letter, relay
+
+book = dialogue.Book()
+edits = episode.scripts(book) | relay.scripts(book)
+project = dict(version=1, save="0004.sav", startAt="save",
+               sprites=["cursor", letter.preset(), relay.marks()],
+               courses=[relay.course()], gear=intervention.gear_edit(),
+               texts=book.rows(), scripts=[dict(id=k, source=v) for k, v in edits.items()])
+~~~
+
+Only the ending callback 16092 overlaps the episode. The relay adds
+procedures in 16101–16126 and edits 2201, 6271 and 6354. Supply
+`lines=relay.Lines(...)` to change the writing. Pass `on_win=16200` and
+provide your own procedure 16200 to run a scene after either win message.
+End that scene with `@16114();` to close the conversation and give control
+back. A missed relay and a declined offer still return through 16112.
+
+The course replaces the first time trial. Its high score and normal
+trial count can change. The prize uses the same color flag as 6363 on
+course zero, category 5 bit 1. The green pickup detector reserves one
+point of **rider** life until the sixth pickup. It samples GCL 055A every
+three ticks and waits one more sample to reject sustained writes during
+the recovery flash. Keep other sources of healing out of this course.
+`$saved_rider_life` holds the original snapshot between commands.
+`$finished_course` temporarily carries 32 plus the number collected across
+the result screen. Shop entry consumes that value and restores course zero.
+The nine projected sprites use EAB4 option `m` to work in screen pixels
+throughout the race.
+
+The recording selects a route through controller input. In mGBA the south
+and north paths took 6,712 and 8,272 polls from power-on. Both collected
+16 pickups and finished in 1,119 active ticks, displayed as S 18.659.
+Holding L and R without steering took 1,299 active ticks, collected five
+orange orbs, and left the color locked. These timings apply only to the
+default dialogue, loadout and save.
+
 ## Interfaces
 
 ~~~js
