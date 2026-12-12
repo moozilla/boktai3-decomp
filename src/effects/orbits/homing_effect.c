@@ -1,3 +1,4 @@
+#include "effects/orbits/particle_spawn.h"
 #include "player/player_slot_status.h"
 #include "effects/orbits/homing_effect.h"
 #include "engine/video/display_sequence_inline.h"
@@ -371,8 +372,9 @@ s32 EffectManager_SpawnParticles(s32 count, u32 type, u32 kind, struct EffectVec
     }
     return 0;
 }
-s32 EffectManager_SpawnParticlesAt(s32 count, u32 type, u32 kind, struct EffectVec *pos,
-                                   struct EffectVec *positions, s32 timerBase, s32 timerRange)
+s32 EffectManager_SpawnParticlesAt(s32 count, u32 type, u32 kind, const struct ContactPosition *pos,
+                                   const struct ContactPosition *positions, s32 timerBase,
+                                   s32 timerRange)
 {
     u32 lifetime;
     struct EffectManager *manager = gEffectManager;
@@ -411,7 +413,7 @@ s32 EffectManager_SpawnParticlesAt(s32 count, u32 type, u32 kind, struct EffectV
             struct EffectAnim *a;
             const u16 *entry;
             const u16 *table;
-            const struct EffectVec *src;
+            const struct ContactPosition *src;
             if (positions)
                 src = &positions[n];
             else
