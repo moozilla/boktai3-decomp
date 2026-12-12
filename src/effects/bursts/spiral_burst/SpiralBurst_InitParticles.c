@@ -9,30 +9,30 @@ void SpiralBurst_InitParticles(struct SpiralBurst *burst)
 
     burst->resource = AnimData_FindEntry(0x1C1E);
     for (i = 0; i < 8; i++) {
-        struct SpiralParticleMotion *motion = &burst->particles[i].frame.motion;
-        struct SpriteDrawable *sprite = (struct SpriteDrawable *)&burst->particles[i];
+        struct SpiralParticle *particle = &burst->particles[i];
+        struct SpriteDrawable *sprite = &particle->sprite;
 
         ParticleSprite_Initialize(sprite, burst->resource, 0);
         Effect_SetOrigin(sprite, -4, -4);
         Effect_SetPalette(sprite, 1);
-        motion->angle = phase + (i << 5) + (Random_NextSample() & 15);
-        motion->riseRate = ((i & 3) << 1) + 3;
-        motion->radius = (Random_NextSample() & 31) + 64;
-        motion->riseDelay = (Random_NextSample() & 15) + 12;
-        motion->angularSpeed = 7;
-        motion->position.x =
+        particle->angle = phase + (i << 5) + (Random_NextSample() & 15);
+        particle->riseRate = ((i & 3) << 1) + 3;
+        particle->radius = (Random_NextSample() & 31) + 64;
+        particle->riseDelay = (Random_NextSample() & 15) + 12;
+        particle->angularSpeed = 7;
+        sprite->position.x =
             burst->origin.x +
-            SpiralBurst_ScaleOffset(motion->radius * gSineTable[(motion->angle + 64) & 255]);
-        motion->position.y = burst->origin.y;
-        motion->position.z =
-            burst->origin.z + SpiralBurst_ScaleOffset(motion->radius * gSineTable[motion->angle]);
+            SpiralBurst_ScaleOffset(particle->radius * gSineTable[(particle->angle + 64) & 255]);
+        sprite->position.y = burst->origin.y;
+        sprite->position.z = burst->origin.z + SpiralBurst_ScaleOffset(particle->radius *
+                                                                       gSineTable[particle->angle]);
         sprite->priority = 2;
         sprite->depthOffset = -20;
-        motion->animationFrame = Random_NextSample() & 7;
-        if (motion->animationFrame <= 3)
+        particle->animationFrame = Random_NextSample() & 7;
+        if (particle->animationFrame <= 3)
             SpriteDrawable_SelectTileFrame(sprite, burst->resource, 12);
         else
             SpriteDrawable_SelectTileFrame(sprite, burst->resource, 13);
-        motion->lifetime = (Random_NextSample() & 15) + 0x38;
+        particle->lifetime = (Random_NextSample() & 15) + 0x38;
     }
 }
