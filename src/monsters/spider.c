@@ -1031,51 +1031,21 @@ s32 SceneActor_IsWithinTetherRange(struct ChaseActor *actor, s32 xRange, s32 zRa
     return 1;
 }
 
-static inline u8 Disabled(struct ChaseActor *a)
-{
-    if (a) {
-        if (SceneActorContact_MotionFlags(a, 64) || SceneActorChase_StatusFlags(a, 0x20000) ||
-            F(a, 0x9c, s16) <= 0)
-            return 1;
-    }
-    return 0;
-}
-
-static inline u8 Route(struct ChaseActor *a, void *nav, void *pos, void *target)
-{
-    s32 r;
-    if (!Nav_IsPositionInMesh(nav, pos, target)) {
-        Chase_ClearBits(&a->base.motionFlags, 0x200);
-        return 0;
-    }
-    r = Terrain_ApplyBlocked(nav, pos, target);
-    if (r) {
-        if (r != 2)
-            Memory_Clear(&a->base.body.motion, 8);
-        return 1;
-    }
-    Chase_ClearBits(&a->base.motionFlags, 0x200);
-    return 0;
-}
-
 s32 SceneActorPlacement_TriggerTetherAction(struct ChaseActor *actor)
 {
     struct Spider *context = actor->base.context;
-    u8 *nav = (u8 *)&actor->group;
+    struct SceneActorChaseGroup *group = &actor->group;
     struct ContactPosition *target;
-    if (Disabled(actor))
+    if (SceneActor_ActionsBlocked(actor))
         return 0;
     target = TetherActor_GetPosition();
     if (!target)
         return 0;
-    if (!Route(actor, F(nav, 0x1fc, void *), &actor->base.body.position, target))
+    if (!Chase_TryRoute(actor, group->route, &actor->base.body.position, target))
         return 0;
-    {
-        struct SceneActorReactionMotionFlags *p = (void *)&context->flags62C;
-        p->bits |= 4;
-        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-        SceneActorChase_SetBehavior(actor, 7);
-    }
+    context->flags62C |= 4;
+    SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
+    SceneActorChase_SetBehavior(actor, 7);
     actor->base.field2C2 = 16;
     return 1;
 }
