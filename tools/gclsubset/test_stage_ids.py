@@ -58,3 +58,37 @@ class StageIds(unittest.TestCase):
         self.assertFalse(original)
         self.assertEqual(sum(bank.records[i].get("stageRole") == "room" for i in roots), 471)
         self.assertEqual(sum(r.get("stageRole") == "conditional_room" for r in bank.records.values()), 6)
+
+    def test_route(self):
+        self.assertEqual(rooms.route(6165, 47)["stage"], 512)
+        with self.assertRaisesRegex(ValueError, "several stages"):
+            rooms.route(6195, 102)
+        shared = rooms.route(6195, 102, stage_id="battle_drive_st03")
+        self.assertEqual(shared["stage"], 523)
+        self.assertEqual(len(shared["placements"]), 2)
+        self.assertTrue(all(row["guards"] for row in shared["placements"]))
+        with self.assertRaisesRegex(ValueError, "no direct"):
+            rooms.route(6165, 57)
+        with self.assertRaisesRegex(ValueError, "no direct"):
+            rooms.route(6165, 47, stage_id=511)
+        with self.assertRaisesRegex(ValueError, "no direct"):
+            rooms.route(2203, 50)  # wrapper, no direct player placement
+
+    def test_retarget(self):
+        site = next(s for s in rooms.scene(2799)["sites"]
+                    if s["kind"] == "door" and s["args"]["scene"] == 2794)
+        self.assertEqual(site["destination"]["key"], "st00_15")
+        source = p.describe(2800)["source"].replace("ref(st00_15)", "ref( 2794 )")
+        base = p.FREE+128
+        addr = base+site["offset"]
+        a = rooms.retarget(2800, addr, 6165, 47, source, base=base)
+        self.assertEqual(a["source"], source.replace("2794 )", "enter_vanargand_battle )")
+                         .replace("entrance: 8, stage: 22", "entrance: 47, stage: 512"))
+        self.assertEqual(a["destination"]["key"], "st06_16")
+        b = rooms.retarget(2800, addr, 2759, 7, a["source"], base=base)
+        self.assertEqual((b["args"]["scene"], b["args"]["stage"]), (2759, 16))
+        self.assertEqual(b["args"]["box"], site["args"]["box"])
+        with self.assertRaisesRegex(ValueError, "direct literal"):
+            rooms.retarget(2800, addr, 6165, 47, source.replace("stage: 22", "stage: $current_stage"), base=base)
+        with self.assertRaisesRegex(ValueError, "direct literal"):
+            rooms.retarget(2800, base+2, 2759, 7, source, base=base)

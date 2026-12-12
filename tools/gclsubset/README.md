@@ -168,6 +168,40 @@ See [the stage evidence](../../notes/gcl_2026-12-12.md) for the rules
 used to assign names and preserve aliases.
 
 
+### Change a destination
+
+`rooms.route(scene_id, entrance, stage_id=None)` checks a direct stock
+arrival against a player placement at the destination. It returns the
+stage number, original key, matching transitions and placement guards.
+For 6195 at entrance 102, specify a stage such as `stage_id=523` or
+`stage_id="battle_drive_st03"`. All five share the entrance.
+
+~~~python
+from tools.gclsubset import project, rooms
+
+door = next(site for site in rooms.scene(2799)["sites"]
+            if site["kind"] == "door" and site["args"]["scene"] == 2794)
+change = rooms.retarget(door["id"], door["address"], 2759, 7)
+assert change["route"]["stage"] == 16
+image, report = project.rebuild({door["id"]: change["source"]}, layout="redirect")
+~~~
+
+For a second edit, pass the current `source` and, if moved, `base` as
+the current address of the containing procedure. Use the door's new
+address from the latest room inspection. This edits only the scene ref,
+entrance and stage of a literal call. The box, facing, surrounding branch,
+callbacks and any other exits stay as written. Shared callers require
+`allow_shared=True`. Missing evidence, dynamic exits and ambiguous
+destinations fail before changing the source.
+
+On a copy of save 0004, walking down and left through this door led to
+the weight switch junction. Substituting 6165 and 47 started Vanargand
+on stage 512. The dungeon still read 0 and story 23. This API cannot
+make a save meet story conditions, change the dungeon, guarantee the
+return route or make a guarded arrival unconditional. Check those
+before committing a new route to a playthrough.
+
+
 ### Change one room object
 
 `build/venv/bin/python -m tools.gclsubset room 3161` finds four floor traps
