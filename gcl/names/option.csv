@@ -512,3 +512,22 @@ B3D1,a,limits,,081C27EC Tick and total limits and callback receiving an unused a
 6389,i,doll,,08212FA0 CollectionBook_IsEntryCollected argument
 5FDA,i,player,,"0815A86C Script_GetActorIndex selects the player, default zero"
 D9B7,i,player,,"0815AA7C Script_GetActorIndex selects the player, default zero"
+31FE,n,tag,,08054BD4 DisplayTrack_FindFromScript locates this tag
+31FE,f,frames,,08054BD4 Sets moveDuration and starts a move when nonzero
+AEB2,f,interval,,0806F954 SceneRangeWatch_Tick checks every interval frames. Zero runs each frame
+B8C7,n,id,,"080061CC TerrainModifiers_Change identifier, minus one if omitted"
+B8C7,t,shape,,080061CC TerrainModifiers_Change shape
+B8C7,f,kind,,080061CC TerrainModifiers_Change kind
+B8C7,e,flags,,080061CC TerrainModifiers_Change flags
+E3B3,l,text,,081DBF98 Menu text block starting at the instruction prompt
+E3B3,o,on_exit,,081DBF98 SolarCalibration_Update invokes this after fade out
+E3B3,c,cancel_enabled_by,,081DBF98 A nonzero value in mode zero enables B. The exit still calls the o procedure
+E3B3,f,startup,,081DBF98 Nonzero skips Save_WriteHeader and disables cancellation
+02A7,m,labels,,081DBA54 Options_InitScreen draws three strings starting here
+02A7,e,tutorials,,081DBA54 Options_UpdateScreen indexes these labels with the secondary choice
+02A7,s,on_sensor,,081DBA54 Options_UpdateScreen dispatches selection zero here
+02A7,r,on_region,,081DBA54 Options_UpdateScreen dispatches selection one here
+02A7,x,on_tutorial,,081DBA54 Options_UpdateScreen passes the secondary choice to this procedure
+02A7,c,on_cancel,,081DBA54 Options_UpdateScreen dispatches B here
+02A7,p,before_exit,,081DBA54 Called on the menu fade before dispatch to the next script
+02A7,b,returning,,081DBA54 Set when 1444 restores the menu after calibration or region selection
