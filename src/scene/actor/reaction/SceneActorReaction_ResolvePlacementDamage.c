@@ -7,16 +7,15 @@
 #include "scene/areas/area_effect_link.h"
 #include "engine/video/render.h"
 #include "scene/actor/scene_actor_behavior.h"
+#include "ui/hud/damage_number_display.h"
+#include "ui/pause/scene_hud_display.h"
+
 void SceneActor_ClearReactionFlags(void *);
 u32 SceneActorBehavior_DispatchFlaggedCategory(struct ChaseActor *);
 void SceneActorMovement_ProjectProbe(void *, u32, u32);
 void SceneActorBehavior_PlayReactionSound(void *);
 void SceneActorTerrain_ClearCollisionTimers(void *);
-void SceneHud_SetTimedState(u32, s32, u32, u32, u32, u32);
 void CpuSet(const void *, void *, u32);
-struct DamageNumberSource;
-s32 DamageNumberDisplay_Show(struct DamageNumberSource *, u32, u32, const struct ContactPosition *,
-                             const struct ContactPosition *, s32);
 void AnimData_SelectPaletteBank(void *, s32);
 
 union PlacementHitFlags {
@@ -112,18 +111,30 @@ static inline u8 HasPendingHitSave(struct ChaseActor *actor, u16 **out)
     return 1;
 }
 
-static inline void PlacementDamage_ReportHud(struct ChaseActor *actor, u32 id, s32 health,
-                                             u32 maximum, u32 kind, u32 mode, u32 parameter,
-                                             u32 *damageFlags, s32 priority,
+struct DamageDisplayOptions {
+    u16 mode;
+    s16 priority;
+};
+
+static inline void PlacementDamage_ReportHud(struct ChaseActor *actor, s32 health,
+                                             const u32 *hitAttributes,
+                                             struct DamageDisplayOptions options,
                                              struct ContactCollider **captured)
 {
     struct ContactPosition offset;
-    SceneHud_SetTimedState(id, health, maximum, kind, mode >> 2, parameter);
+    u32 maximum = (u16)actor->base.defaultHealth;
+    s32 kind = (s16)actor->base.hudKind;
+    s32 label = (s16)actor->base.hudLabel;
+    u32 id = actor->base.body.id;
+    s32 priority = options.priority;
+    u32 phaseEnabled = options.mode >> 2;
+
+    SceneHud_SetTimedState(id, health, maximum, kind, phaseEnabled, label);
     ZeroFill8(&offset);
-    if (actor->base.reactionSoundVariant || !(*damageFlags & 0x20000)) {
+    if (actor->base.reactionSoundVariant || !(*hitAttributes & 0x20000)) {
         struct ContactCollider *displayCollider = &actor->base.colliderA;
-        DamageNumberDisplay_Show((void *)displayCollider, actor->base.reactionSoundVariant, 0,
-                                 &actor->base.body.position, &offset, priority);
+        DamageNumberDisplay_Show((void *)displayCollider, actor->base.reactionSoundVariant,
+                                 0, &actor->base.body.position, &offset, priority);
         *captured = displayCollider;
     }
 }
@@ -231,23 +242,14 @@ u8 SceneActorReaction_ResolvePlacementDamage(struct ChaseActor *actor)
                 }
                 SceneActorDamage_MarkFlashing(flags2CC);
                 {
-                    union {
-                        struct {
-                            s32 value : 16;
-                        } part;
-                        u32 raw;
-                    } decision;
-                    decision.raw = SceneActorDamage_ShouldShow(actor);
+                    u8 visible = SceneActorDamage_ShouldShow(actor);
                     collider = &actor->base.colliderA;
-                    if (decision.part.value) {
-                        s32 h = actor->base.health;
-                        s32 maxh = (u16)actor->base.defaultHealth;
-                        s32 kind = (s16)actor->base.hudKind;
-                        s32 param = (s16)actor->base.hudLabel;
-                        u32 id = actor->base.body.id;
-                        decision.part.value = 1;
-                        PlacementDamage_ReportHud(actor, id, h, maxh, kind, mode, param, flags2D8,
-                                                  decision.part.value, &collider);
+                    if (visible) {
+                        struct DamageDisplayOptions style;
+                        style.mode = mode;
+                        style.priority = 1;
+                        PlacementDamage_ReportHud(actor, actor->base.health, flags2D8, style,
+                                                  &collider);
                     }
                 }
             }
