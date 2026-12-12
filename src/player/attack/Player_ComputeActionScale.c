@@ -1,48 +1,27 @@
 #include "global.h"
+#include "player/equipment_flags.h"
 #include "player/player.h"
 #include "objects/scene_object.h"
 #include "system/solar/solar_level.h"
 s32 Div(s32, s32);
 u32 SunClock_GetPhase(void);
-static inline u32 Test(u32 *p, u32 mask)
-{
-    return *p & mask;
-}
-static inline u32 FlagAt(void *object, u32 offset, u32 mask)
-{
-    u8 *p = object;
-    u32 *field;
-    u32 bits;
-    u32 fieldOffset;
-    if (!p)
-        return 0;
-    fieldOffset = offset;
-    field = (u32 *)(p + fieldOffset);
-    bits = mask;
-    return *field & bits;
-}
-static inline s32 SignedActionFlags(struct Player *p)
-{
-    if (!p)
-        return 0;
-    return p->actionFlags;
-}
-#define ActionFlag(p, mask) FlagAt(p, 0x448, mask)
-#define StateFlag(p, mask)  FlagAt(p, 0x44C, mask)
-s32 Player_ComputeActionScale(struct Player *p, struct SceneCollider *contact)
+
+s32 Player_ComputeActionScale(struct Player *player, struct SceneCollider *contact)
 {
     s32 scale = 64;
-    if (ActionFlag(p, 0x8000000))
-        scale = Div(p->derivedStats[1], 10) + 64;
+    if (Player_TestEquipmentFlag(player, EQUIPMENT_SPR_ATTACK))
+        scale = Div(player->derivedStats[1], 10) + 64;
     if (contact) {
-        if (ActionFlag(p, 0x10000000) && p->animationIndex == 0x81)
+        if (Player_TestEquipmentFlag(player, EQUIPMENT_VERTICAL_CUT) &&
+            player->animationIndex == 0x81)
             scale += 13;
-        if (ActionFlag(p, 0x20000000) && p->animationIndex == 0x72)
+        if (Player_TestEquipmentFlag(player, EQUIPMENT_THRUST) && player->animationIndex == 0x72)
             scale += 13;
-        if (ActionFlag(p, 0x40000000) && (contact->contactFlags & 7))
+        if (Player_TestEquipmentFlag(player, EQUIPMENT_TOMAHAWK_ATTACK) &&
+            (contact->contactFlags & 7))
             scale += 13;
     }
-    if (StateFlag(p, 2)) {
+    if (Player_TestEquipmentFlag(player, EQUIPMENT_SOLAR_ATTACK)) {
         s32 bonus = Solar_ReadLevel();
         if (bonus > 0)
             scale += bonus;
@@ -51,17 +30,17 @@ s32 Player_ComputeActionScale(struct Player *p, struct SceneCollider *contact)
         case 1:
         case 2:
         case 3:
-            if (SignedActionFlags(p) < 0)
+            if (Player_TestEquipmentFlag(player, EQUIPMENT_DAY_ATTACK))
                 scale += 13;
-            if (StateFlag(p, 4))
+            if (Player_TestEquipmentFlag(player, EQUIPMENT_WEAK_DAY_ATTACK))
                 scale -= 13;
             break;
         case 0:
         case 4:
         case 5:
-            if (StateFlag(p, 1))
+            if (Player_TestEquipmentFlag(player, EQUIPMENT_NIGHT_ATTACK))
                 scale += 13;
-            if (StateFlag(p, 8))
+            if (Player_TestEquipmentFlag(player, EQUIPMENT_WEAK_NIGHT_ATTACK))
                 scale -= 13;
             break;
     }
