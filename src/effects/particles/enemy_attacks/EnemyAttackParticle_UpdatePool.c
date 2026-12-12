@@ -8,7 +8,6 @@
 #include "scene/terrain/terrain_cell_probe.h"
 #include "scene/terrain/terrain_sampling.h"
 
-typedef s32 (*EnemyParticleCallback)(struct EnemyParticle *, s32);
 void EnemyAttackParticle_ReleaseSlot(struct EnemyParticlePool *, struct EnemyParticle *, s32);
 
 static inline void ComputeVelocity(struct ContactPosition *v, struct EnemyParticleParams *params)
