@@ -1,3 +1,4 @@
+#include "system/clock/sun_clock_state.h"
 #include "effects/palette/palette_controller.h"
 #include "engine/video/palette_resource.h"
 #include "engine/video/render.h"
@@ -120,7 +121,7 @@ void Palette_PickTransitionColors(struct PaletteController *p, struct PaletteTra
 
 s32 Palette_GetBrightnessThreshold(void)
 {
-    if (gSunClock.state >= 1 && gSunClock.state <= 3)
+    if (gSunClock.phase >= SUN_PHASE_POST_SUNRISE && gSunClock.phase <= SUN_PHASE_PRE_SUNSET)
         return 0x20;
     return 0x40;
 }
@@ -344,7 +345,7 @@ void Palette_ApplyFrame(struct PaletteController *p)
             Palette_SetPendingFlags(p, 7);
     }
     if (p->flags & 1) {
-        if (gSunClock.state != p->previousState) {
+        if (gSunClock.phase != p->previousPhase) {
             Palette_PickTransitionColors(p, t);
             t->level = 0;
         }
@@ -381,7 +382,7 @@ s32 Palette_Update(struct PaletteController *p)
     Palette_ApplyFrame(p);
     p->previousBlend = p->blend;
     t->previousBrightness = t->brightness;
-    p->previousState = gSunClock.state;
+    p->previousPhase = gSunClock.phase;
 }
 
 u32 Palette_Destroy(void)
@@ -472,7 +473,7 @@ s32 Palette_InitializeFromScript(struct PaletteController *p)
     if (p->current) {
         CpuSet(p->current, p->hardware, 0x04000068);
     }
-    p->previousState = gSunClock.state;
+    p->previousPhase = gSunClock.phase;
     t->mode = 0;
     return 0;
 }
@@ -544,7 +545,7 @@ void Palette_ReplaceResource(u32 set, u32 slot, u32 resource, u32 flags)
             else
                 Palette_SetVariantsFromSource(p);
             p->previousBlend = -1;
-            p->previousState = -1;
+            p->previousPhase = -1;
         }
     }
 }

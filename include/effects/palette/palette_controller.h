@@ -22,7 +22,7 @@ struct PaletteController {
     u16 flags; // 1 transition, 2 oscillate, 8 blend enabled, 0x10 brightness fade, 0x20 (guess)
     s8 blend, previousBlend;
     u8 dirty, pending; // pending: bit 1 rebuild variants, 2 transition, 4 brightness (guess)
-    s16 previousState;
+    s16 previousPhase;
     u32 selected;
     struct PaletteWave wave;
     struct PaletteSlide slide;
@@ -32,11 +32,6 @@ struct PaletteController {
     u16 blendBuffer[256], effectBuffer[256];
     u16 *hardware, *current;
 };
-struct PaletteGameState {
-    u8 unknown[14];
-    u8 state;
-};
-extern struct PaletteGameState gSunClock;
 /* 0x02000468 */
 extern struct PaletteController *gPaletteController;
 #endif
