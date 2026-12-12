@@ -39,7 +39,7 @@ struct OrangeSpineActor {
     s16 maxHealth;
     s16 projectileSpeed;
     u16 bodyReactionFlags;
-    u16 sparkMask;
+    u16 bodyRewardFlags;
     s16 hudStyle;
     s16 showTerrainBody, unknown144, unknown146;
     s16 hudTime;

@@ -155,8 +155,8 @@ s32 AxeArmor_InitializeFromScript(struct AxeArmor *p, void *parent)
     if (Script_SeekToKeyword('S'))
         p->bodyEnabled = Script_GetValue();
     if (Script_SeekToKeyword('z')) {
-        p->rangeA = Script_GetValue();
-        p->rangeB = Script_GetValue();
+        p->bodyReactionFlags = Script_GetValue();
+        p->bodyRewardFlags = Script_GetValue();
     }
     if (Script_SeekToKeyword('g'))
         p->hudStyle = Script_GetValue();

@@ -72,7 +72,7 @@ s32 PlasmaCannon_InitializeFromScript(struct OrangeSpineActor *p, void *parent)
         p->showTerrainBody = Script_GetValue();
     if (Script_SeekToKeyword('z')) {
         p->bodyReactionFlags = Script_GetValue();
-        p->sparkMask = Script_GetValue();
+        p->bodyRewardFlags = Script_GetValue();
     }
     if (Script_SeekToKeyword('g'))
         p->hudStyle = Script_GetValue();

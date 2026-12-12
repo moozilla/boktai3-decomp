@@ -1,7 +1,7 @@
+#include "scene/collision/collision_response.h"
 #include "scene/collision/contact_actor.h"
 #include "monsters/cannons/wind_cannon.h"
 void WindCannon_ApplyHitReaction(void);
-void Collider_SetBodyProperties(void *, u32, u32, u32);
 // confidence=low: VulcanCannon_InitCollider's setup for the fan cannon; the signed flag at 0x11A
 // swaps which extent is 128 wide.
 void WindCannon_InitBodyCollider(struct FanCannon *p)
@@ -23,7 +23,7 @@ void WindCannon_InitBodyCollider(struct FanCannon *p)
     Collider_Init(q, 0, 0x5009, 0, 0x10, &a, &b);
     Collider_SetPosition(q, &p->sprite.position, 0);
     Collider_SetCallback(q, WindCannon_ApplyHitReaction, p);
-    Collider_SetBodyProperties(q, 0, (u16)p->f12e, (u16)p->hudB);
+    Collider_SetBodyProperties(q, 0, p->bodyReactionFlags, p->bodyRewardFlags);
     Collider_Refresh(q);
     q->flags |= 4;
 }

@@ -7,7 +7,6 @@ u32 ScaledShadow_InitializeDefaultLarge(void *a, void *b);
 void Armor_InitPaletteController(struct SceneCombatActor *);
 s32 AnimSprite_InitLinked(struct AnimSprite *, void *, u16, u32, u8, u8, u8,
                           const struct ContactPosition *);
-u32 ProximityVolume_TranslateBounds(void *, const struct ContactPosition *);
 u32 SceneBody_SetKeyframeDisplay(struct SceneActorBody *, void *);
 void Armor_InitCombatColliders(struct SceneCombatActor *, u32);
 void Armor_InitParts(void *, u32, u32);

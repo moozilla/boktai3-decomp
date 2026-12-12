@@ -6,6 +6,7 @@
 #include "scene/actor/scene_actor_components.h"
 #include "scene/actor/scene_event_types.h"
 #include "scene/collision/contact_collider.h"
+#include "scene/terrain/nav_mesh.h"
 #include "player/target_registry/target_registry.h"
 #include "monsters/armor/armor_palette_controller.h"
 #include "monsters/armor/armor_part_queue.h"
@@ -51,11 +52,6 @@ struct SceneCombatState {
     s16 value10;
     u16 value12;
 };
-struct ActorControllerNavigation {
-    u16 probe[6];
-    struct ContactPosition position;
-    u8 unknown14[0x10];
-};
 struct ActorControllerColliderGroup {
     struct MotionTarget motionTarget; /* actor +0x180 */
     struct ContactCollider colliders[4];
@@ -67,7 +63,7 @@ struct ActorControllerColliderGroup {
  * The animation has a separate position for display and shadow updates. */
 struct SceneCombatActor {
     struct Task task;
-    struct ActorControllerNavigation navigation;
+    struct NavMeshRoute navigation;
     struct SceneActorBody body; /* 0x3C */
     u8 probeFlags;              /* movement probe starts at 0x84 */
     u8 unknown85[0xF];

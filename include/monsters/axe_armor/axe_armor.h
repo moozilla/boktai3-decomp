@@ -21,7 +21,8 @@ struct AxeArmor {
     s8 facing;
     u8 unknown133;
     s16 interval, attackD, maxHealth;
-    s16 rangeA, rangeB, hudStyle, bodyEnabled, hudTime, initialDead;
+    u16 bodyReactionFlags, bodyRewardFlags;
+    s16 hudStyle, bodyEnabled, hudTime, initialDead;
     u8 unknown146[2];
     s16 unknown148, unknown14A;
     u8 *attackSchedule;

@@ -1,25 +1,11 @@
+#include "system/game_state/enemy_defeats.h"
 #include "global.h"
 #include "engine/engine.h"
 #include "monsters/popbud/popbud_playback.h"
 #include "script/script_utility.h"
-#include "system/game_state/game_state.h"
 
 void Bestiary_UnlockEntry(s32);
 void Player_AddExperience(s32);
-
-static inline s32 clamp(s32 v)
-{
-    if (v > 9999)
-        v = 9999;
-    else if (v < 0)
-        v = 0;
-    return v;
-}
-/* Capped at 9999; the comparison reads the counter as signed. */
-static inline void IncrementCounter(u16 *value)
-{
-    *value = (s16)*value < 9999 ? *value + 1 : 9999;
-}
 
 void Popbud_RecordDefeat(struct PinkSpineState *popbud)
 {
@@ -42,9 +28,7 @@ void Popbud_RecordDefeat(struct PinkSpineState *popbud)
     Bestiary_UnlockEntry(2);
     if (popbud->f144 & 1) {
         Player_AddExperience(popbud->f13C);
-        IncrementCounter(&gGameState->counter87C);
-        IncrementCounter(&gGameState->counter538);
-        IncrementCounter(&gGameState->popbudDefeatCount);
-        gGameState->targetFlagBonuses[0] = clamp(gGameState->targetFlagBonuses[0] + 1);
+        EnemyDefeats_RecordTotals();
+        EnemyDefeats_RecordType(0x80, &gGameState->defeats.popbud);
     }
 }

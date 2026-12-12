@@ -1,18 +1,11 @@
 #ifndef GUARD_SCENE_ACTOR_CHARGE_OFFSET_H
 #define GUARD_SCENE_ACTOR_CHARGE_OFFSET_H
 
-#include "scene/collision/contact_position.h"
-
-extern s16 gSineTable[];
+#include "scene/motion/contact_position_motion.h"
 
 struct ContactSwarm;
 s32 CountBats_SpawnCharge(struct ContactSwarm *pool, const struct ContactPosition *position,
                              u32 direction, u32 speed, u32 resourceId, u32 cost, u32 option);
-
-static inline s32 SceneActor_ChargeComponent(s32 value)
-{
-    return value >= 0 ? value >> 12 : -(-value >> 12);
-}
 
 static inline void SceneActor_SetChargeOffset(u8 direction, struct ContactPosition *offset,
                                              s32 length)

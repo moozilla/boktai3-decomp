@@ -118,7 +118,7 @@ u32 ActorController_SetBehaviorIfFinished(struct SceneCombatActor *actor, u32 be
 u32 ActorController_IsNearTarget(struct SceneCombatActor *actor)
 {
     struct ContactPosition delta;
-    Vanargand_Difference(&delta, &actor->navigation.position, &actor->body.position);
+    Vanargand_Difference(&delta, &actor->navigation.destination, &actor->body.position);
     if (delta.x < 0)
         delta.x = -delta.x;
     if (delta.z < 0)
@@ -154,7 +154,7 @@ void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 mo
             actor->behaviorPhase = 0;
             DirectionalActor_TryBeginState(actor, 0);
         } else if (actor->actionReady != 0) {
-            if (NavMesh_ConsumeProbeEvent(actor->navigation.probe) != 0) {
+            if (NavMesh_ConsumeProbeEvent(&actor->navigation.status) != 0) {
                 switch (movementMode) {
                     case 0:
                         ActorController_StartTurn(actor, targetHeading);

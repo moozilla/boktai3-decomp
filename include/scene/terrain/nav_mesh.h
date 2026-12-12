@@ -21,12 +21,27 @@ struct NavMeshNode {
     u8 regions[6];
 };
 
-/* Current mesh and region tracked by a navigation query. */
-struct NavMeshQuery {
-    u8 pad0[4];
+/* A route advances through nodes until the waypoint becomes the destination.
+ * The changed bit signals a fresh waypoint or steering correction. */
+enum NavMeshRouteFlag { NAV_ROUTE_VIA_NODE = 1, NAV_ROUTE_CHANGED = 2, NAV_ROUTE_DIRECT = 4 };
+
+struct NavMeshRoute {
+    u16 status;
+    u8 unk2[2];
     u16 mesh;
     u16 region;
+    u16 targetNode;
+    u16 waypointNode;
+    struct ContactPosition destination;
+    struct ContactPosition origin;
+    struct ContactPosition waypoint;
 };
+
+s32 Terrain_ApplyBlocked(struct NavMeshRoute *, const struct ContactPosition *,
+                         struct ContactPosition *);
+u32 NavMesh_ConsumeProbeEvent(u16 *);
+s32 NavMesh_SteerCardinal(struct NavMeshRoute *, struct ContactPosition *, s32, s32);
+u32 ProximityVolume_TranslateBounds(struct NavMeshRoute *, const struct ContactPosition *);
 
 u32 NavMesh_IsPointInsideRegion(struct NavMeshRegion *, const struct ContactPosition *, u32);
 u16 PairTable_Lookup(u16 *, u16, s32, s32);

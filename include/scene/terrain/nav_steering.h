@@ -1,25 +1,14 @@
 #ifndef GUARD_NAV_STEERING_H
 #define GUARD_NAV_STEERING_H
 
-#include "global.h"
+#include "scene/terrain/nav_mesh.h"
 
-struct NavSteeringPosition {
-    s16 x, y, z;
-};
-
-struct NavSteeringProbe {
-    u16 flags;
-    u8 pad[0x1A];
-    struct NavSteeringPosition pos;
-};
-
-void NavMesh_UpdateProbe(struct NavSteeringProbe *probe, struct NavSteeringPosition *target);
+void NavMesh_UpdateProbe(struct NavMeshRoute *route, struct ContactPosition *target);
 s32 Math_Atan2(s32, s32);
-s32 Actor_MoveAlongAngle(struct NavSteeringPosition *pos, u32 angle, s32 dist);
+s32 Actor_MoveAlongAngle(struct ContactPosition *pos, u32 angle, s32 dist);
 
-static inline void NavSteering_Subtract(struct NavSteeringPosition *out,
-                                        struct NavSteeringPosition *a,
-                                        struct NavSteeringPosition *b)
+static inline void NavSteering_Subtract(struct ContactPosition *out, struct ContactPosition *a,
+                                        struct ContactPosition *b)
 {
     out->x = a->x - b->x;
     out->y = a->y - b->y;

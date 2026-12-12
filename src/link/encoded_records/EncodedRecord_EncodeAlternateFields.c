@@ -23,7 +23,7 @@ void EncodedRecord_EncodeAlternateFields(u8 *record)
     EncodedRecord_WriteBits(record, gSessionState->region, &bit, 6, 6);
     EncodedRecord_WriteBits(record, gGameState->unk660, &bit, 3, 6);
     EncodedRecord_WriteBits(record, gGameState->unk662, &bit, 4, 6);
-    EncodedRecord_WriteBits(record, (s16)gGameState->counter538 >> 3, &bit, 8, 6);
+    EncodedRecord_WriteBits(record, gGameState->defeats.total >> 3, &bit, 8, 6);
     EncodedRecord_WriteBits(record, gGameState->unk664, &bit, 7, 6);
     EncodedRecord_WriteBits(record, gGameState->unk7B4, &bit, 6, 6);
     EncodedRecord_WriteBits(record, 0, &bit, 6, 6);

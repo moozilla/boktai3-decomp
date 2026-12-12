@@ -15,7 +15,7 @@ void PlasmaCannon_InitCollider(struct OrangeSpineActor *p)
     Collider_Init(q, 0, 0x5009, 0, 0x10, &size, &offset);
     Collider_SetPosition(q, &p->sprite.display.position, 0);
     Collider_SetCallback(q, PlasmaCannon_ApplyHitReaction, p);
-    Collider_SetBodyProperties(q, 0, p->bodyReactionFlags, p->sparkMask);
+    Collider_SetBodyProperties(q, 0, p->bodyReactionFlags, p->bodyRewardFlags);
     Collider_Refresh(q);
     q->flags |= 4;
 }
