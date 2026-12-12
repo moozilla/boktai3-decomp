@@ -144,3 +144,69 @@ The extra replay changed the benchmark count by one plain compile, all
 on DarkLoan. In a second run, off, enabled and warm still reported 16/16
 exact diagnostics, respectively 6.777, 6.606 and 5.386 s. Warm required
 33 plain compiles, zero dump compiles.
+
+## Locating the missing copy in CSE
+
+After the split above, try this in the historical DarkLoan input. In
+`DarkLoan_CreateHiddenDisplay`, keep the function-scope declaration
+`u16 *rateField;`. Replace the complete grouping loop as follows.
+
+```c
+panel->rate = rate;
+if (rate < 2 || rate > 9) {
+    rateField = &panel->rate;
+    *rateField = DarkLoan_GetDefaultRate();
+}
+```
+
+With the historical fixture from the benchmark, copy
+`build/scope/grouping-dec12/DarkLoan_CreateHiddenDisplay-original.c` to
+`build/loan.c`, make that edit in the copy and run
+
+```sh
+SCOPE_STATS=1 SCOPE_REUSE=0 build/venv/bin/python tools/scope/scope.py \
+    build/loan.c DarkLoan_CreateHiddenDisplay inverse
+```
+
+The direct second assignment through `panel->rate` formed the address at
+UID 78 **after** the call at 71. Here it forms at 73 before the call at 76.
+Both drafts still have 13 differing instructions. Look past the exact
+priority and split replays to the first pass that removed this address.
+
+| Attempt | CSE1 last / path end | CSE2 last / path end | Outcome |
+|---|---|---|---|
+| Stock | 44 / 44 | Copy gone | p33 spans the call |
+| Extend only CSE1 | 44 / 44 | 35 / 35 | 13 bytes differ |
+| Extend only CSE2 | 44 / 44 | Copy gone | No decision to change |
+| Extend both | 44 / 44 | 35 / 35 | p27 local across call, 148 B exact |
+
+`AGBCC_CSE_EXTEND=73:27:33:3:DarkLoan_CreateHiddenDisplay` changes only
+the path-boundary check for that comparison between p27 and p33.
+`make_regs_eqv` already sees the new pseudo used later than the current
+representative. It additionally requires the first or last mention to
+fall **strictly outside** the current CSE path. These numbers are insn
+positions within each pass, not UIDs. Inspect the original `.jump` store
+and the CSE trace for the same function. Do not carry pseudo numbers
+from one compilation into the next. A fresh CLI run took 0.47 s with
+one dump compile and six byte-only compiles. Wrong UID, pseudo, pass
+mask or function left the original 13 differences.
+
+Two falsification tests explain how to read this result.
+
+* Adding `else rateField = 0;` to this test makes both decisions pass.
+  CSE1 sees 48 > 46. CSE2 sees 38 > 36. Flow then deletes that other
+  definition at UID 88. The surviving address copy at UID 73 reserves
+  r4 across the call, as predicted, and reload coalesces it. The result
+  matches, but the null assignment is dead and cannot land.
+* Reusing the variable for a real later `rateField = &panel->displayMode;`
+  and `*rateField = displayMode;` also clears both CSE boundaries. The
+  later use survives flow, making p27 global again with 4 references in
+  6 insns. There are now 18 ROM and 16 draft differences.
+
+CSE queries the full pseudo's first and last mentions across multiple
+definitions. Flow subsequently asks which of those definitions matter.
+For another project, check for a genuinely shared destination, a caller
+which uses the return value, or an address folded into a later operation.
+Reject a source theory if the copy disappears before flow, if the second
+use makes the destination global, or if it requires an unused assignment.
+Treat the causal controls separately from clean source matches.

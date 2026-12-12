@@ -67,3 +67,43 @@ class FieldSplit(unittest.TestCase):
             records[p] = old[:i] + (7,) + old[i + 1:]
             self.assertIsNone(replay([good]))
             records[p] = old
+
+    def test_copy_boundary_from_jump_order_and_cse(self):
+        edge = dict(first=12, call=21, last=23)
+        jump = [(12, "insn", self.draft.rtl[12]),
+                (73, "insn", "(set (reg/v:SI 27) (reg:SI 32))"),
+                (21, "call_insn", self.draft.rtl[21]),
+                (23, "insn", self.draft.rtl[23].replace("(reg:SI 32)", "(reg/v:SI 27)"))]
+        text = "inverse canon example 1 73 27 32 32 34 40 44 0 44 23"
+
+        def event(*lines):
+            return field_split.lost_copy(lines, "example", jump, edge, self.addr)
+
+        self.assertEqual(event(text), dict(new=27, old=32, uid=73, old_last=34, first=40,
+                                           last=44, end=44, before_call=True))
+        self.assertEqual(event(text, text.replace(" 0 44", " 23 44")), event(text))
+        self.assertIsNone(event(text, text.replace(" 0 44", " 23 45")))
+        for old, new in ((" example ", " other "), (" 1 ", " 2 "), (" 73 ", " 91 "),
+                         (" 27 ", " 22 "), (" 32 32 ", " 32 27 "), (" 34 ", " 44 "),
+                         (" 0 ", " 41 "), (" 44 23", " 43 23"), (" 23", " 92")):
+            self.assertIsNone(event(text.replace(old, new)))
+        jump[1], jump[2] = jump[2], jump[1]
+        self.assertFalse(event(text)["before_call"])
+        jump[-1] = (23, "insn", self.draft.rtl[23])
+        self.assertIsNone(event(text))
+
+    def test_actual_passes_required(self):
+        event = dict(uid=73, new=27, old=32, last=44, end=44)
+        first = "CSE_EXTEND example 1 73 27 32 44 44"
+        second = "CSE_EXTEND example 2 73 27 32 35 35"
+
+        def stages(mask, *lines):
+            return field_split.extended(lines, "example", event, mask)
+
+        self.assertEqual(stages(3, first, first, second),
+                         [dict(stage=1, last=44, end=44), dict(stage=2, last=35, end=35)])
+        self.assertEqual(stages(2, first.replace("example", "other")), [])
+        for mask, line in ((2, first), (1, second), (3, first.replace("73", "74")),
+                           (3, second.replace("27", "29")), (1, first.replace("44", "43")),
+                           (2, second.replace("35 35", "36 35")), (3, first + " junk")):
+            self.assertIsNone(stages(mask, line))

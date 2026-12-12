@@ -545,8 +545,20 @@ if the inverse trace is missing. No diagnostic settings go into a matching build
   register before global allocation runs. Inverse checks that P crosses
   no calls afterwards, the new local crosses one, both get the same hard
   register and the owner gets the ROM's other register. The result tests
-  a lifetime hypothesis. An extra C alias there normally disappears in
-  CSE1.
+  a lifetime hypothesis.
+* Once the preceding split is exact, inverse also checks where the
+  destination first formed and why CSE removed it. An address formed
+  after the fallback call cannot span it. For an earlier address whose
+  last use beats the old representative but stays within the current
+  path, `AGBCC_CSE_EXTEND=UID:NEW:FIRST:MASK:FUNC` treats just this
+  comparison in `make_regs_eqv` as outside. MASK selects pass 1, 2 or
+  both (3). No live range or instruction is added. Inverse checks the
+  actual CSE markers, the local and global placements and the output
+  bytes. A pass with no copy left is reported separately. CSE counts
+  every mention of that pseudo including later assignments, even ones
+  flow will drop. Check the next real use of the destination. Dead
+  assignments, unused return values and artificial aliases are controls
+  only. See the [DarkLoan experiment](../../notes/scope-grouping_2026-12-12.md).
 * A rotation ending at r7 can also come from an early **local**. The model
   requires a complete conflicting suffix of r4 through r7. It looks for a later
   high-register resident with lower references per live instruction than the

@@ -1598,7 +1598,7 @@
  #define NBUCKETS 31
  
  /* Compute hash code of X in mode M.  Special-case case where X is a pseudo
-@@ -834,7 +853,44 @@
+@@ -834,7 +853,46 @@
  
  /* Make reg NEW equivalent to reg OLD.
     OLD is not changing; NEW is.  */
@@ -1627,6 +1627,8 @@
 +/* Jumps cse could follow so far in this pass (CSE_PATH, CSE_NOFOLLOW).  */
 +
 +static int follow_count, cse_trace_all;
++static int agbcc_cse_pass, agbcc_trace_copies;
++static int agbcc_extend_uid, agbcc_extend_new, agbcc_extend_old;
 +
 +/* The source line of INSN: the nearest line-number note before it.  */
 +
@@ -1643,7 +1645,7 @@
  static void
  make_regs_eqv (new, old)
       register int new, old;
-@@ -854,7 +910,17 @@
+@@ -854,7 +912,26 @@
       hard regs.  Among pseudos, if NEW will live longer than any other reg
       of the same qty, and that is beyond the current basic block,
       make it the new canonical replacement for this qty.  */
@@ -1656,22 +1658,61 @@
 +	     firstr >= FIRST_PSEUDO_REGISTER ? uid_cuid[REGNO_LAST_UID (firstr)] : -1,
 +	     cse_basic_block_start, cse_basic_block_end, cse_cur_uid, REGNO_LAST_UID (new),
 +	     firstr >= FIRST_PSEUDO_REGISTER ? REGNO_LAST_UID (firstr) : -1);
++  /* AGBCC_CSE_EXTEND=UID:NEW:FIRST:MASK:FUNC tests only the boundary
++     in this decision.  NEW must already outlive FIRST.  Simulate the
++     last mention lying beyond this path, without changing the chain.  */
++  int longer = (new >= FIRST_PSEUDO_REGISTER && firstr >= FIRST_PSEUDO_REGISTER
++                && uid_cuid[REGNO_LAST_UID (new)] > uid_cuid[REGNO_LAST_UID (firstr)]);
++  int inside = (longer && uid_cuid[REGNO_LAST_UID (new)] <= cse_basic_block_end
++                && uid_cuid[REGNO_FIRST_UID (new)] >= cse_basic_block_start);
++  int extend = (inside && old == firstr && cse_cur_uid == agbcc_extend_uid
++                && new == agbcc_extend_new && firstr == agbcc_extend_old);
 +  if (!(getenv ("CSE_KEEP") && keep_reg_p (firstr))
 +      && !(getenv ("CSE_NOCANON") && *getenv ("CSE_NOCANON") && new == atoi (getenv ("CSE_NOCANON")))
 +      && ! (firstr < FIRST_PSEUDO_REGISTER && FIXED_REGNO_P (firstr))
        /* Certain fixed registers might be of the class NO_REGS.  This means
  	 that not only can they not be allocated by the compiler, but
  	 they cannot be used in substitutions or canonicalizations
-@@ -892,6 +958,8 @@
+@@ -863,9 +940,4 @@
+       && ((new < FIRST_PSEUDO_REGISTER && FIXED_REGNO_P (new))
+-	  || (new >= FIRST_PSEUDO_REGISTER
+-	      && (firstr < FIRST_PSEUDO_REGISTER
+-		  || ((uid_cuid[REGNO_LAST_UID (new)] > cse_basic_block_end
+-		       || (uid_cuid[REGNO_FIRST_UID (new)]
+-			   < cse_basic_block_start))
+-		      && (uid_cuid[REGNO_LAST_UID (new)]
+-			  > uid_cuid[REGNO_LAST_UID (firstr)]))))))
++          || (new >= FIRST_PSEUDO_REGISTER
++              && (firstr < FIRST_PSEUDO_REGISTER || (longer && (!inside || extend))))))
+     {
+@@ -892,6 +964,26 @@
        reg_next_eqv[lastr] = new;
        reg_prev_eqv[new] = lastr;
      }
 +  if (debug_eqv)
 +    fprintf (stderr, " head=%d\n", qty_first_reg[q]);
++  if (agbcc_trace_copies && longer && old == firstr)
++    fprintf (stderr, "inverse canon %s %d %d %d %d %d %d %d %d %d %d %d\n",
++             current_function_name, agbcc_cse_pass, cse_cur_uid, new, firstr,
++             qty_first_reg[q], uid_cuid[REGNO_LAST_UID (firstr)],
++             uid_cuid[REGNO_FIRST_UID (new)], uid_cuid[REGNO_LAST_UID (new)],
++             cse_basic_block_start, cse_basic_block_end, REGNO_LAST_UID (new));
++  if (extend && qty_first_reg[q] == new)
++    {
++      char *path = getenv ("AGBCC_DUMPPRI");
++      FILE *log = path ? fopen (path, "a") : NULL;
++      if (log)
++        {
++          fprintf (log, "CSE_EXTEND %s %d %d %d %d %d %d\n", current_function_name,
++                   agbcc_cse_pass, cse_cur_uid, new, firstr,
++                   uid_cuid[REGNO_LAST_UID (new)], cse_basic_block_end);
++          fclose (log);
++        }
++    }
  }
  
  /* Remove REG from its equivalence class.  */
-@@ -1362,6 +1430,7 @@
+@@ -1362,6 +1454,7 @@
    elt = get_element ();
    elt->exp = x;
    elt->cost = COST (x);
@@ -1679,7 +1720,7 @@
    elt->next_same_value = 0;
    elt->prev_same_value = 0;
    elt->next_same_hash = table[hash];
-@@ -1679,6 +1748,8 @@
+@@ -1679,6 +1772,8 @@
    if (full_mode == VOIDmode)
      full_mode = GET_MODE (x);
  
@@ -1688,7 +1729,7 @@
    for (i = 0; i < NBUCKETS; i++)
      {
        register struct table_elt *next;
-@@ -1693,6 +1764,18 @@
+@@ -1693,6 +1788,18 @@
  	    remove_from_table (p, i);
  	}
      }
@@ -1707,7 +1748,7 @@
  }
  
  /* Remove all expressions that refer to register REGNO,
-@@ -6039,6 +6122,8 @@
+@@ -6039,6 +6146,8 @@
    register int i;
    rtx tem;
    register int n_sets = 0;
@@ -1716,7 +1757,7 @@
  
  #ifdef HAVE_cc0
    /* Records what this insn does to set CC0.  */
-@@ -6722,6 +6807,30 @@
+@@ -6722,6 +6831,30 @@
        if (dest == pc_rtx && src_const && GET_CODE (src_const) == LABEL_REF)
  	src_folded = src_const, src_folded_cost = -1;
  	  
@@ -1747,7 +1788,7 @@
        /* Terminate loop when replacement made.  This must terminate since
           the current contents will be tested and will always be valid.  */
        while (1)
-@@ -8187,6 +8296,39 @@
+@@ -8187,6 +8320,39 @@
  	        && (GET_CODE (q) != CODE_LABEL || LABEL_NUSES (q) != 0))
  	      break;
  
@@ -1787,18 +1828,30 @@
  	  /* If we ran into a BARRIER, this code is an extension of the
  	     basic block when the branch is taken.  */
  	  if (follow_jumps && q != 0 && GET_CODE (q) == BARRIER)
-@@ -8302,6 +8444,10 @@
+@@ -8302,6 +8468,22 @@
    register int i;
  
    cse_jumps_altered = 0;
 +  follow_count = 0;
 +  cse_trace_all = getenv ("CSE_WHY_ALL") != 0;
++  agbcc_cse_pass = after_loop ? 2 : 1;
++  agbcc_trace_copies = getenv ("AGBCC_INVERSE") != 0;
++  agbcc_extend_uid = -1;
++  if (getenv ("AGBCC_CSE_EXTEND"))
++    {
++      const char *opt = getenv ("AGBCC_CSE_EXTEND");
++      int uid, mask, n = 0;
++      if (sscanf (opt, "%d:%d:%d:%d:%n", &uid, &agbcc_extend_new, &agbcc_extend_old,
++                  &mask, &n) == 4 && n && mask >= 1 && mask <= 3
++          && (mask & agbcc_cse_pass) && !strcmp (opt + n, current_function_name))
++        agbcc_extend_uid = uid;
++    }
 +  if (cse_trace_all || getenv ("CSE_DEBUG") || getenv ("CSE_WHY") || getenv ("CSE_PATH"))
 +    fprintf (stderr, "cse pass %d %s\n", after_loop ? 2 : 1, current_function_name);
    recorded_label_ref = 0;
    constant_pool_entries_cost = 0;
    val.path_size = 0;
-@@ -8407,6 +8553,22 @@
+@@ -8407,6 +8589,22 @@
        cse_basic_block_start = val.low_cuid;
        cse_basic_block_end = val.high_cuid;
        max_qty = val.nsets * 2;

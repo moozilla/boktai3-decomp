@@ -560,7 +560,7 @@ def complementary(trials):
 
 
 def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=None, *,
-           swaps=(), before=None, split=None, boundary=None):
+           swaps=(), before=None, split=None, boundary=None, canon=None):
     """Recompute real target bytes without -g. Do not overwrite the baseline dumps."""
     with TemporaryDirectory(dir=wd) as folder:
         path = Path(folder) / "names.txt"
@@ -595,6 +595,18 @@ def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=
             if not observed:
                 return {"verdict": "field split not confirmed", "knob": evidence["knob"]}
             evidence["split"] = observed
+        if canon:
+            import field_split
+            name, address, base, path_event, mask = canon
+            records = field_split.extended(path.read_text().splitlines(), name, path_event, mask)
+            if not records:
+                return {"verdict": "no boundary crossed", "knob": evidence["knob"]}
+            evidence["passes"] = records
+            placed = field_split.placement(scope, folder, name, address, base, path_event["new"])
+            if placed:
+                evidence["split"] = placed
+            elif not mismatch:
+                return {"verdict": "split not confirmed", "knob": evidence["knob"]}
         if chain:
             import priority_chain
             group, delta = chain
@@ -915,5 +927,6 @@ def run(scope, src, func, env, against=None):
         print("  No supported one-step reversal. Check ties, reloads or changed instruction shape.")
     output.write_text(json.dumps(report, indent=2) + "\n")
     replays = len(trials) + sum("reverse" in trial for trial in trials)
+    replays += sum(len(trial.get("canonical", {}).get("tests", {})) for trial in trials)
     print(f"  {replays} diagnostic replay(s). Validate any C change with tools/check.py.  {output.relative_to(scope.ROOT)}")
     return 0
