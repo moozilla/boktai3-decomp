@@ -1,3 +1,4 @@
+#include "system/game_state/enemy_defeats.h"
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
 #include "bosses/ratatosk/ratatosk_particle.h"
@@ -37,7 +38,6 @@ struct Map {
     u8 pad8[0x1c];
     u16 rows[1];
 };
-extern u8 *gGameState;
 void *TerrainModifiers_FindCellOverride(s32, s32);
 void Task_Kill(void *);
 void SceneActors_RunFirstEventScript(void *, void *);
@@ -70,14 +70,6 @@ struct Anim {
 static inline void clearFade(struct Anim *a)
 {
     a->flags &= ~0x200;
-}
-static inline void increment(u16 *v)
-{
-    u16 a = *v;
-    if ((s16)*v < 9999)
-        *v = a + 1;
-    else
-        *v = 9999;
 }
 static inline u32 Ratatosk_AddFlags(const struct Ratatosk *actor, u32 flags)
 {
@@ -156,19 +148,11 @@ void Ratatosk_UpdateDefeatSequence(struct Ratatosk *p, s32 tick)
     }
     if (tick == 440) {
         if (!p->locked) {
-            s32 count;
             SceneActors_RunSecondEventScript(p, &p2->anchor);
             Player_AddExperience(p2->parameterED2);
             Bestiary_UnlockEntry(0x51);
-            increment((u16 *)(gGameState + 0x87c));
-            increment((u16 *)(gGameState + 0x538));
-            increment((u16 *)(gGameState + 0x55e));
-            count = (*((s16 *)(gGameState + 0x592))) + 1;
-            if (count > 9999)
-                count = 9999;
-            else if (count < 0)
-                count = 0;
-            *((u16 *)(gGameState + 0x592)) = count;
+            EnemyDefeats_RecordTotals();
+            EnemyDefeats_RecordType(0x800, &gGameState->defeats.counter55E);
         }
         p->actionFinished = 1;
     }
