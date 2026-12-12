@@ -124,11 +124,11 @@ static inline s32 IwAddAffine(u8 angle, s32 a, s32 b)
     return n;
 }
 
-static inline s32 IwAllocTiles(struct IwObj *obj, u32 tile, s32 step, u8 width, s32 height)
+static inline s32 IwAllocTiles(struct IwObj *obj, u32 tile, u8 tileCount, u8 width, u8 height)
 {
     struct ObjTileUploadRequest *request;
 
-    if (gObjTileCursor + step >= 0x400)
+    if (gObjTileCursor + tileCount >= 0x400)
         return -1;
 
     request = &EWRAM_WORK->tileUploads[gArmTileUploadCount];
@@ -162,172 +162,168 @@ static inline void IwPushOamZ(u32 attr01, u32 attr2, s32 z, u32 prio)
     }
 }
 
-// confidence=low: batches an IwObj's sprites into OAM (affine setup, bounds check, palette cache, tile requests)
+// Cull the pieces and share one palette lookup between all pieces with the same key.
 void AnimSprite_QueuePiecesArm(struct IwObj *obj, s32 x, s32 y, s32 z)
 {
-    u32 oam[64];
-    u8 attr3[64];
-    u16 tile[64];
-    u8 keyIdx[64];
-    u32 keys[16];
-    u8 affTbl[4];
-    u32 bankIdx[16];
+    u32 attributes[64];
+    u8 shapeIds[64];
+    u16 tiles[64];
+    u8 paletteIndex[64];
+    u32 paletteKeys[16];
+    u8 affineMatrices[4];
+    u32 paletteBanks[16];
     s32 i;
-    s32 n = 0;
-    s32 nKeys = 0;
-    s32 sinv, cosv;
-    u32 fl2;
-    u32 f4, f8;
-    struct IwSpr *p;
+    s32 visibleCount = 0;
+    s32 paletteCount = 0;
+    s32 sine, cosine;
+    u32 objectFlags;
+    u32 flipX, flipY;
+    struct IwSpr *piece;
     s32 j;
-    s32 step;
-    s16 *cursor;
-    s16 *cursorBase;
-    s16 *cursorBaseZ;
-    u8 *cursorLastByte;
-    u8 *cursorEnd;
+    s32 tileCount;
 
-    f4 = obj->flags & 4;
-    f8 = obj->flags & 8;
+    flipX = obj->flags & 4;
+    flipY = obj->flags & 8;
     z = z >= 0 ? z >> 1 : -((-z) >> 1);
     if (z < -0x80)
         z = -0x80;
     else if (z > 0x7f)
         z = 0x7f;
 
-    fl2 = 0;
+    objectFlags = 0;
     if (((gSpriteMosaicAttr & 1) && obj->priority != 0 && !(obj->flags & 0x10000)) ||
         (obj->flags & 0x800))
-        fl2 |= 0x1000;
+        objectFlags |= 0x1000;
     if (gSpriteAttrFlags != 0) {
         if (obj->flags & 0x4000)
-            fl2 |= 0x400;
+            objectFlags |= 0x400;
     }
     if (obj->flags & 0x100)
-        fl2 |= 0x800;
+        objectFlags |= 0x800;
 
     if (!(obj->flags & 2)) {
-        sinv = cosv = 0;
+        sine = cosine = 0;
     } else {
-        s32 a = obj->scaleX;
-        s32 b = obj->scaleY;
-        s32 ra, rb, idx;
+        s32 scaleX = obj->scaleX;
+        s32 scaleY = obj->scaleY;
+        s32 idx;
 
-        if (f4)
-            a = -a;
-        if (f8)
-            b = -b;
+        if (flipX)
+            scaleX = -scaleX;
+        if (flipY)
+            scaleY = -scaleY;
         if (obj->flags & 0x20000) {
-            fl2 |= 0x100;
+            objectFlags |= 0x100;
         } else {
-            if ((a < 0 ? -a : a) > 0x3c || (b < 0 ? -b : b) > 0x3c || obj->angle != 0)
-                fl2 |= 0x300;
+            if ((scaleX < 0 ? -scaleX : scaleX) > 0x3c || (scaleY < 0 ? -scaleY : scaleY) > 0x3c ||
+                obj->angle != 0)
+                objectFlags |= 0x300;
             else
-                fl2 |= 0x100;
+                objectFlags |= 0x100;
         }
-        affTbl[0] = IwAddAffine(obj->angle, (s8)a, (s8)b);
+        affineMatrices[0] = IwAddAffine(obj->angle, (s8)scaleX, (s8)scaleY);
         if (obj->flags & 0x8000) {
-            affTbl[1] = IwAddAffine(obj->angle, (s8)-a, (s8)b);
-            affTbl[2] = IwAddAffine(obj->angle, (s8)a, (s8)-b);
-            affTbl[3] = IwAddAffine(obj->angle, (s8)-a, (s8)-b);
+            affineMatrices[1] = IwAddAffine(obj->angle, (s8)-scaleX, (s8)scaleY);
+            affineMatrices[2] = IwAddAffine(obj->angle, (s8)scaleX, (s8)-scaleY);
+            affineMatrices[3] = IwAddAffine(obj->angle, (s8)-scaleX, (s8)-scaleY);
         } else {
-            affTbl[1] = affTbl[0];
-            affTbl[2] = affTbl[0];
-            affTbl[3] = affTbl[0];
+            affineMatrices[1] = affineMatrices[0];
+            affineMatrices[2] = affineMatrices[0];
+            affineMatrices[3] = affineMatrices[0];
         }
         idx = (u16)obj->angle;
-        sinv = gSineTable[(-idx) & 0xff];
-        cosv = gSineTable[(-idx + 0x40) & 0xff];
+        sine = gSineTable[(-idx) & 0xff];
+        cosine = gSineTable[(-idx + 0x40) & 0xff];
     }
 
-    p = obj->spr;
-    for (i = 0; i < obj->count; i++, p++) {
-        u32 sz = p->size;
-        s32 wd = gSpriteWidthPixels[sz];
-        s32 ht = gSpriteHeightPixels[sz];
-        u32 fl = fl2;
+    piece = obj->spr;
+    for (i = 0; i < obj->count; i++, piece++) {
+        u32 shape = piece->size;
+        s32 width = gSpriteWidthPixels[shape];
+        s32 height = gSpriteHeightPixels[shape];
+        u32 pieceFlags = objectFlags;
         s32 px, py;
 
         if (!(obj->flags & 2)) {
-            s32 x1, y1;
-            px = p->dx;
-            py = p->dy;
-            x1 = px + wd;
-            y1 = py + ht;
-            if (f4) {
+            s32 right, bottom;
+            px = piece->dx;
+            py = piece->dy;
+            right = px + width;
+            bottom = py + height;
+            if (flipX) {
                 s32 t = px;
-                px = -x1;
-                x1 = -t;
+                px = -right;
+                right = -t;
             }
-            if (f8) {
+            if (flipY) {
                 s32 t = py;
-                py = -y1;
-                y1 = -t;
+                py = -bottom;
+                bottom = -t;
             }
             px += x;
             py += y;
-            if (f4 != (p->flags & 4))
-                fl |= 0x10000000;
-            if (f8 != (p->flags & 8))
-                fl |= 0x20000000;
+            if (flipX != (piece->flags & 4))
+                pieceFlags |= 0x10000000;
+            if (flipY != (piece->flags & 8))
+                pieceFlags |= 0x20000000;
             if (!(obj->flags & 0x40)) {
-                x1 += x;
-                y1 += y;
-                if (x1 < 0)
+                right += x;
+                bottom += y;
+                if (right < 0)
                     continue;
                 if (px > 0xF0)
                     continue;
-                if (y1 < 0)
+                if (bottom < 0)
                     continue;
                 if (py > 0xA0)
                     continue;
             }
         } else {
-            s32 hx = wd >> 1;
-            s32 hy = ht >> 1;
-            s32 sx = IwScale6((p->dx + hx) * obj->scaleX);
-            s32 sy = IwScale6((p->dy + hy) * obj->scaleY);
+            s32 halfWidth = width >> 1;
+            s32 halfHeight = height >> 1;
+            s32 sx = IwScale6((piece->dx + halfWidth) * obj->scaleX);
+            s32 sy = IwScale6((piece->dy + halfHeight) * obj->scaleY);
             s32 ey, rx, ry;
             u32 idx;
 
-            if (f4)
+            if (flipX)
                 sx = -sx;
             ey = sy;
-            if (f8)
+            if (flipY)
                 ey = -sy;
-            if (p->flags & 4)
+            if (piece->flags & 4)
                 idx = 1;
             else
                 idx = 0;
-            if (p->flags & 8)
+            if (piece->flags & 8)
                 idx |= 2;
-            fl |= (u32)affTbl[idx] << 25;
-            rx = IwScale12(sx * cosv - ey * sinv);
-            px = rx - hx;
-            ry = IwScale12(sx * sinv + ey * cosv);
-            py = ry - hy;
-            if ((fl & 0x300) == 0x300) {
-                s32 h2 = ht * 2;
-                px = px - hx;
-                py = py - hy;
+            pieceFlags |= (u32)affineMatrices[idx] << 25;
+            rx = IwScale12(sx * cosine - ey * sine);
+            px = rx - halfWidth;
+            ry = IwScale12(sx * sine + ey * cosine);
+            py = ry - halfHeight;
+            if ((pieceFlags & 0x300) == 0x300) {
+                s32 doubleHeight = height * 2;
+                px = px - halfWidth;
+                py = py - halfHeight;
                 px += x;
                 py += y;
-                if (px + wd * 2 < 0)
+                if (px + width * 2 < 0)
                     continue;
                 if (px > 0xF0)
                     continue;
-                if (py + h2 < 0)
+                if (py + doubleHeight < 0)
                     continue;
                 if (py > 0xA0)
                     continue;
             } else {
                 px += x;
                 py += y;
-                if (px + wd < 0)
+                if (px + width < 0)
                     continue;
                 if (px > 0xF0)
                     continue;
-                if (py + ht < 0)
+                if (py + height < 0)
                     continue;
                 if (py > 0xA0)
                     continue;
@@ -336,72 +332,63 @@ void AnimSprite_QueuePiecesArm(struct IwObj *obj, s32 x, s32 y, s32 z)
 
         {
             u32 key;
-            tile[n] = p->tile & 0xfff;
-            key = p->tile >> 12;
-            for (j = 0; j < nKeys && keys[j] != key; j++)
+            tiles[visibleCount] = piece->tile & 0xfff;
+            key = piece->tile >> 12;
+            for (j = 0; j < paletteCount && paletteKeys[j] != key; j++)
                 ;
-            keyIdx[n] = j;
-            if (j == nKeys) {
-                nKeys = j + 1;
-                keys[j] = key;
+            paletteIndex[visibleCount] = j;
+            if (j == paletteCount) {
+                paletteCount = j + 1;
+                paletteKeys[j] = key;
             }
-            attr3[n] = sz;
-            oam[n] = ((gSpriteShapeAttr[sz] | obj->attr) | ((py & 0xff) | ((px & 0x1ff) << 16)));
-            oam[n] |= fl;
-            n++;
+            shapeIds[visibleCount] = shape;
+            attributes[visibleCount] =
+                (gSpriteShapeAttr[shape] | obj->attr) | ((py & 0xff) | ((px & 0x1ff) << 16));
+            attributes[visibleCount] |= pieceFlags;
+            visibleCount++;
         }
     }
 
-    if (n <= 0)
+    if (visibleCount <= 0)
         return;
 
     {
-        u8 *pal = obj->palSrc;
-        for (j = 0; j < nKeys; j++) {
-            bankIdx[j] =
-                Palette_CacheObjectBankArm(obj->palBase + keys[j], (u32 *)(pal + (keys[j] << 5)));
+        u8 *palettes = obj->palSrc;
+        for (j = 0; j < paletteCount; j++) {
+            paletteBanks[j] = Palette_CacheObjectBankArm(obj->palBase + paletteKeys[j],
+                                                         (u32 *)(palettes + (paletteKeys[j] << 5)));
         }
     }
 
     if (obj->flags & 0x20) {
-        /* Deliberate matching reconstruction, not a claim about the original source.
-           These distinct byte offsets preserve this compiler's pass behavior.
-           Both paths recover the same properly aligned cursor address before use. */
-        cursorLastByte = (u8 *)&gObjTileCursor + sizeof(gObjTileCursor) - 1;
-        cursorBase = (s16 *)(cursorLastByte - (sizeof(gObjTileCursor) - 1));
-        for (j = 0; j < n; j++) {
-            u32 s = attr3[j];
-            u32 t = tile[j];
-            u8 tw = gSpriteWidthTiles[s];
-            s32 th = gSpriteHeightTiles[s];
-            s32 r;
-            step = gSpriteTileArea[s];
-            cursor = cursorBase;
-            r = IwAllocTiles(obj, t, step, tw, th);
-            if (r < 0)
+        for (j = 0; j < visibleCount; j++) {
+            u32 shape = shapeIds[j];
+            u32 firstTile = tiles[j];
+            u8 width = gSpriteWidthTiles[shape];
+            u8 height = gSpriteHeightTiles[shape];
+            tileCount = gSpriteTileArea[shape];
+            if (IwAllocTiles(obj, firstTile, tileCount, width, height) < 0)
                 return;
-            IwPushOam(oam[j], (u32)*cursor | (obj->priority << 10) | (bankIdx[keyIdx[j]] << 12));
-            gMainSpriteTileSum += step;
-            *cursor += step;
+            IwPushOam(attributes[j], (u32)gObjTileCursor | (obj->priority << 10) |
+                                         (paletteBanks[paletteIndex[j]] << 12));
+            gMainSpriteTileSum += tileCount;
+            gObjTileCursor += tileCount;
         }
     } else {
-        cursorEnd = (u8 *)&gObjTileCursor + sizeof(gObjTileCursor);
-        cursorBaseZ = (s16 *)(cursorEnd - sizeof(gObjTileCursor));
-        for (j = 0; j < n; j++) {
-            u32 s = attr3[j];
-            u32 t = tile[j];
-            u8 tw = gSpriteWidthTiles[s];
-            s32 th = gSpriteHeightTiles[s];
-            s32 r;
-            step = gSpriteTileArea[s];
-            cursor = cursorBaseZ;
-            r = IwAllocTiles(obj, t, step, tw, th);
-            if (r < 0)
+        for (j = 0; j < visibleCount; j++) {
+            u32 shape = shapeIds[j];
+            u32 firstTile = tiles[j];
+            u8 width = gSpriteWidthTiles[shape];
+            u8 height = gSpriteHeightTiles[shape];
+            tileCount = gSpriteTileArea[shape];
+            if (IwAllocTiles(obj, firstTile, tileCount, width, height) < 0)
                 return;
-            IwPushOamZ(oam[j], (u32)*cursor | (obj->priority << 10) | (bankIdx[keyIdx[j]] << 12), z,
-                       obj->priority);
-            gMainSpriteTileSum += step;
-            *cursor += step;
+            IwPushOamZ(attributes[j],
+                       (u32)gObjTileCursor | (obj->priority << 10) |
+                           (paletteBanks[paletteIndex[j]] << 12),
+                       z, obj->priority);
+            gMainSpriteTileSum += tileCount;
+            gObjTileCursor += tileCount;
         }
     }
 }
