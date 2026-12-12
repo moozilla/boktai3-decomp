@@ -382,7 +382,8 @@ def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE)
         old = bank.records.get(pid, {})
         changes.append(dict(id=pid, slot=row["slot"], name=row["name"], address=row["address"],
                             size=row["size"], oldAddress=old.get("address"), oldSize=old.get("size", 0),
-                            packets=row["packets"]))
+                            packets=row["packets"], starts=row["starts"], choices=row["choices"],
+                            targets=row["targets"]))
     # Install moved bodies before publishing the new pointers. A caller can
     # apply the returned ranges in order with the emulator paused.
     ranges.sort(key=lambda r: (layout == "redirect" and r["start"] < FREE, r["start"]))

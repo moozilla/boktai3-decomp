@@ -11,12 +11,11 @@ A script starts a cutscene with `SceneMessages_ScriptStart(scene=N, step=S,
 ids=[...], scripts=[...], onfinish=P)` (command 7348, `08020DF0`). N indexes
 `gEventBytecodePtrs` (`08E8755C`): a cutscene is a list of steps, a step a
 null-terminated list of messages. Each frame `SceneMessages_Update`
-(`08020B8C`) delivers the current step's messages (`sub_08224EBC(N, step, i)`)
-to their receivers and moves to the next step once every blocking message has
-been consumed (`Trigger_ConsumePending`). When a step has no messages the
+(`08020B8C`) delivers the current step's messages (`SceneMessages_GetEventMessage(N, step, i)`)
+to their receivers and advances when a trigger or signal is consumed. When a step has no messages the
 cutscene ends and `onfinish` runs.
 
-A message is `u16 receiver, u8 kind, u8 blocking, u16 0, u8 command,
+A message is `u16 receiver, u8 kind, u8 trigger, u16 unknown4, u8 command,
 u8 nargs, s16 args[nargs]`. The receiver is an instance name (the NAME of
 `chara TYPE NAME`, or a manager's fixed name) and kind its class: every
 object that takes messages registers with `SceneMessages_RegisterReceiver(
@@ -54,12 +53,12 @@ KINDS = {
     4: ("scene actor", "SceneActors_Initialize", "SceneActors_DispatchCommands"),
     5: ("npc", "Otenko_CreateFromScript", "Otenko_DispatchCommands"),
     6: ("camera", "Camera_Initialize", "Camera_DispatchCommands"),
-    7: ("screen", "sub_08021394", "SceneCommands_Dispatch"),
+    7: ("screen", "SceneCommands_TaskInit", "SceneCommands_Dispatch"),
     8: ("audio", "SceneAudioEvent_Register", "SceneAudioEvent_DispatchPending"),
     9: ("panel", "PileDriver_RegisterReceiver", "PileDriver_DispatchCommands"),
     10: ("object", "BatFlock_Initialize", None),
-    11: ("kind 11", "sub_08118890", None),
-    12: ("kind 12", "sub_081202CC", None),
+    11: ("coffin bike", "CoffinBike_RegisterMessageReceiver", "CoffinBike_DispatchCommands"),
+    12: ("Sabata rider", "SabataRider_RegisterMessageReceiver", "SceneActor_DispatchCommands"),
 }
 
 # command names we have read (low confidence unless the handler is named:
@@ -79,19 +78,23 @@ COMMANDS = {
         36: "windblown_v2", 37: "windblown_v3", 38: "windblown_v4", 39: "stand_diagonal",
         40: "stand_diagonal_b", 41: "motion17", 42: "motion17_v2", 43: "shake_effect",
         44: "refresh", 45: "flag_5a1_on", 46: "flag_5a1_off", 47: "overlay_on",
-        48: "overlay_set", 49: "overlay_off", 50: "overlay_set", 51: "motion38_to"},
+        48: "overlay_set", 49: "overlay_off", 50: "overlay_set_17a", 51: "motion38_to"},
     # scene actors (SceneActors_DispatchCommands): most commands only set a sub-state
     4: {2: "place", 9: "effect", 25: "flash"},
     # npc (Otenko_DispatchCommands), the same shapes as the player's
     5: {1: "stand", 3: "face", 4: "walk_to", 5: "run_to", 25: "pose", 26: "pose_end",
         64: "place"},
-    # camera (Camera_DispatchCommands): 3 sub_08226474 (mode 5 over N frames)
-    6: {0: "reset", 1: "snap_to", 2: "pan_to", 4: "sway", 5: "follow_player"},
+    # Camera_DispatchCommands
+    6: {0: "reset", 1: "snap_to", 2: "pan_to", 3: "return_to_default", 4: "sway", 5: "follow_player"},
     # screen (SceneCommands_Dispatch)
     7: {0: "particles_at", 1: "particles_stop", 2: "particles_on", 3: "fade", 4: "fade_palette",
         5: "blend_palette", 6: "quake", 7: "quake_stop", 8: "flash", 9: "done"},
-    8: {0: "play_sound", 1: "start_song", 2: "start_bgm", 3: "fade_in_bgm", 4: "fade_out_bgm",
-        5: "stop_bgm", 6: "start_ch12", 7: "fade_in_ch12", 8: "pause_ch12", 9: "fade_out_ch12"},
+    8: {0: "play_sound", 1: "start_song", 2: "start_bgm", 3: "fade_in_bgm", 4: "pause_bgm",
+        5: "fade_out_bgm", 6: "start_ch12", 7: "fade_in_ch12", 8: "pause_ch12", 9: "fade_out_ch12"},
+    # CoffinBike_DispatchCommands and Sabata's SceneActor_DispatchCommands
+    11: {0: "impact_recoil", 1: "stagger_recoil", 2: "recoil_return", 3: "emitter_recoil",
+         4: "attachment", 5: "recoil", 6: "stagger_return"},
+    12: {0: "knockback_fall", 1: "palette_fall", 2: "start_effect", 3: "stop_effect", 4: "attachment"},
 }
 
 # calls a case makes that only acknowledge the message
@@ -118,9 +121,10 @@ def is_ptr(v):
 def message(a):
     b = rom()
     o = a - 0x08000000
-    to, kind, block, _, cmd, n = struct.unpack_from("<HBBHBB", b, o)
+    to, kind, block, unknown4, cmd, n = struct.unpack_from("<HBBHBB", b, o)
     args = list(struct.unpack_from("<%dh" % n, b, o + 8)) if n else []
-    return {"addr": a, "to": to, "kind": kind, "block": block, "cmd": cmd, "args": args}
+    return {"addr": a, "to": to, "kind": kind, "block": block, "unknown4": unknown4,
+            "cmd": cmd, "args": args}
 
 
 _table = None

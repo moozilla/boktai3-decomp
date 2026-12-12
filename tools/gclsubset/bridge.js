@@ -9,9 +9,50 @@ const {compile} = require("./encode");
 const {link} = require("./bank");
 const {Symbols, storage} = require("./symbols");
 
+// SceneMessages_ScriptStart binds script instance IDs (not always procedure
+// IDs) to actual GCL callbacks. Preserve dynamic values as unknown.
+function directorStart(x) {
+  function literal(value) {
+    return ["key", "number", "ref"].includes(value?.kind) ? value.value : null;
+  }
+  const args = letter => x.options.find(o => o.letter === letter)?.args.map(literal) || [];
+  const scene = args("d")[0] ?? null, step = args("c")[0] ?? null, finish = args("e")[0] ?? null;
+  const ids = args("p"), scripts = args("P");
+  check(args("d").length === 1 && args("c").length === 1, "cutscene requires scene and step");
+  check(scene === null || (scene >= 0 && scene < 240), "cutscene outside 0..239");
+  check(step === null || (step >= 0 && step <= 32767), "invalid cutscene step");
+  check(ids.length <= 16 && ids.length === scripts.length, "expected up to 16 paired scene bindings");
+  const operand = x.options.find(o => o.letter === "c")?.args[0];
+  const stepField = operand?.kind === "variable" ? storage(operand) : null;
+  return {scene, step, stepField, finish, ids, scripts};
+}
+
+// Ten choice callbacks select both the director step and the next dialogue
+// case. Recognize the actual assignments, independently of source labels.
+function choiceBranches(block) {
+  const [branch, resume] = block.body;
+  if (branch?.name !== "switch" || resume?.kind !== "call") return [];
+  const arg = branch.args[0]?.tree;
+  if (arg?.kind !== "arg" || arg.value !== 1) return [];
+  const out = [];
+  for (const {letter, args} of branch.options) {
+    if (letter !== "c" || args[0].kind !== "number") return [];
+    const values = {};
+    for (const stmt of args[1].body) {
+      const x = stmt.tree;
+      if (x?.op === "=" && x.left.kind === "variable" && x.right.kind === "number")
+        values[storage(x.left)] = x.right.value;
+    }
+    const step = values["r700:0x2b0:t1"], counter = values["r700:0x2af:t2"];
+    if (step === undefined || counter === undefined) return [];
+    out.push({choice:args[0].value, step, dialogueCase:counter+1, resume:resume.id});
+  }
+  return out;
+}
+
 function facts(proc, symbols) {
   const blockers = new Set(), targets = new Set(), fields = new Set(), keys = new Set(), texts = new Set();
-  const id = proc.id ?? 0;
+  const id = proc.id ?? 0, starts = [];
   function named(pid) {
     if (!symbols.procs[pid]?.verified) blockers.add("procedure:" + pid);
   }
@@ -35,6 +76,8 @@ function facts(proc, symbols) {
         check(x.args[0]?.kind === "key", x.name + " needs a registry key");
         if (x.name === "chara") check(x.args.length >= 2, "chara needs an instance");
         registry(x.args[0]);
+        if (x.name === "command" && x.args[0].value === 0x7348)
+          starts.push(directorStart(x));
       }
       if (x.name === "trap" && !(x.args[1]?.kind === "key" && [0x14c9, 0x1516].includes(x.args[1].value)))
         registry(x.args[1]);
@@ -71,8 +114,9 @@ function facts(proc, symbols) {
   }
   if (id) named(id);
   walk(proc.block);
-  return {status:blockers.size ? "decompiled" : "matched", blockers:[...blockers].sort(),
-          targets:[...targets], fields:[...fields], keys:[...keys], texts:[...texts]};
+  const choices = choiceBranches(proc.block);
+  return {choices, status:blockers.size ? "decompiled" : "matched", blockers:[...blockers].sort(),
+          targets:[...targets], fields:[...fields], keys:[...keys], texts:[...texts], starts};
 }
 
 // The parser and decoder both visit nested statements before their enclosing

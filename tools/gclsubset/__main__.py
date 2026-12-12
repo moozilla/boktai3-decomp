@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import project, workspace
+from . import director, project, workspace
 
 
 def _id(text):
@@ -24,9 +24,14 @@ def main():
     extract = commands.add_parser("extract", help="generate source files and the symbol map")
     extract.add_argument("ids", nargs="*", type=_id, help="optional list of call IDs or main")
     extract.add_argument("--to", type=Path, default=workspace.DEFAULT)
+    scene = commands.add_parser("scene", help="edit one of the 240 cutscene director tables")
+    scene.add_argument("id", type=int)
+    scene.add_argument("--to", type=Path, help="write the editable JSON under build/")
+    scene.add_argument("--info", action="store_true", help="include callers, choices and packet addresses")
     build = commands.add_parser("build", help="compile the workspace or selected files into a new image")
     build.add_argument("files", type=Path, nargs="*", help="individual .gcl files (default uses the extracted tree)")
-    build.add_argument("--from", dest="root", type=Path, default=workspace.DEFAULT)
+    build.add_argument("--from", dest="root", type=Path)
+    build.add_argument("--scene", action="append", type=Path, default=[], help="edited cutscene JSON (repeatable)")
     build.add_argument("--rom", type=Path, help="apply on a U33J image containing unrelated edits")
     build.add_argument("-o", "--output", type=Path, default=workspace.DEFAULT / "edited.gba")
     build.add_argument("--layout", choices=("auto", "overlay", "linked", "redirect"), default="auto")
@@ -48,17 +53,41 @@ def main():
         elif args.action == "extract":
             count = workspace.export(args.to, args.ids or None)
             print(f"Wrote {count:,} declarations to {args.to.name}/src")
+        elif args.action == "scene":
+            scene = director.describe(args.id)
+            if args.to:
+                if args.to.suffix != ".json" or args.to.exists():
+                    raise ValueError("choose a new .json output under build/")
+                workspace.save(args.to, workspace.json_bytes(scene["source"]))
+            if args.info or not args.to:
+                print(json.dumps(scene if args.info else scene["source"], ensure_ascii=False, indent=2))
         elif args.action == "build":
             dest = workspace.private(args.output)
             if dest.suffix != ".gba" or (args.rom and args.rom.resolve() == dest):
                 raise ValueError("choose a separate .gba output file under build/")
-            edits = workspace.edits(args.root, args.files)
+            edits = {}
+            if args.files or args.root or not args.scene:
+                edits = workspace.edits(args.root or workspace.DEFAULT, args.files)
+            scenes = {}
+            for path in args.scene:
+                scene = json.loads(path.read_text())
+                if path.resolve() == dest.with_suffix(".json") or scene["id"] in scenes:
+                    raise ValueError("duplicate scene or input collides with report")
+                scenes[scene["id"]] = scene
             rom = args.rom.read_bytes() if args.rom else None
             image, report = project.rebuild(edits, rom, layout=args.layout, allow_new=args.allow_new,
                                             free_start=args.free_start)
+            if scenes:
+                layout = "redirect" if args.layout == "redirect" else "auto"
+                image, extra = director.rebuild(scenes, image, layout=layout, script_report=report)
+                report["director"] = extra
+                report["ranges"].extend(extra["ranges"])
+                report["ranges"].sort(key=lambda r: r["start"] < project.FREE)
+                if extra["freeUsed"]:
+                    report["freeUsed"] = extra["freeStart"] + extra["freeUsed"] - report["freeStart"]
             workspace.save(dest, image)
             workspace.save(dest.with_suffix(".json"), workspace.json_bytes(report))
-            print(f"{dest.name} ({report['layout']}) with {len(edits)} edited sources and "
+            print(f"{dest.name} ({report['layout']}) with {len(edits)} GCL and {len(scenes)} scene edits, "
                   f"{report['freeUsed']:,} bytes allocated in the tail")
             for span in report["ranges"]:
                 print(f"  {span['start']:08X}..{span['end']:08X}  {span['what']}")

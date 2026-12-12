@@ -3,13 +3,60 @@
 Tags: #scripts #scene #actors
 
 Every scripted cutscene in the game is a data table played by one small
-director, `SceneMessages` (`src/fn/sub_08020*.c`, all matched C). The scene
+director, `SceneMessages` (`src/script/demo_manager.c`). The scene
 script starts it, names the scripts it may call, and gets control back when
 it ends; between those, the table moves the camera, the characters, the
 screen and the sound. `python3 tools/assets/cutscenes.py N` prints one as a
 timeline. The Studio's Browse has every cutscene under **Cutscenes**, by
 place, with its timeline, speakers and portraits. A worked example, the whole
 prologue: [gcl/examples/prologue.md](../gcl/examples/prologue.md).
+
+## Change a scene
+
+Use the [GCL workspace](../tools/gclsubset/README.md) to recover one of the
+240 scenes as editable JSON. Keep all generated material under `build/`.
+
+~~~sh
+build/venv/bin/python -m tools.gclsubset scene 0 --to build/dream.json
+~~~
+
+In step 1 (zero-based), change the director wait from 120 frames to 10.
+Leave the opening one-frame wait in step 0 alone. Then run
+
+~~~sh
+build/venv/bin/python -m tools.gclsubset build --scene build/dream.json --layout redirect -o build/dream.gba
+~~~
+
+In `tests/prologue.txt`, the next step now starts at frame 6872 instead of
+6982. The first dialogue call reaches GCL 6540 at frame 6903 instead of
+7013. Both differences were observed in mGBA. The `--scene` option is
+repeatable and works alongside individual `.gcl` edits or `--from` for
+an extracted tree.
+
+Use `scene 24 --info` to see a branching scene's script bindings, trigger
+positions and callbacks. In Python, call `director.describe(24)` from
+`tools.gclsubset`. Its `source` object contains the editable steps. For a
+single scene, `image, report = director.rebuild({24: source})` returns a
+new image and changed ranges. After editing GCL, pass `rom=image` and
+`script_report=report` from `project.rebuild` to reserve the GCL tail and
+respect updated script bindings.
+
+Every command names a receiver class and either a known action or its
+unresolved numeric code. A fixed manager ID is implicit where possible.
+Other receivers and the binding used by a director run are hexadecimal
+strings. Named arguments such as `frames`, `x` and `song` are followed by
+`args` for extra signed halfwords. `advance` requests a trigger. Each step
+needs one trigger, signal wait or explicit stop. The compiler checks known
+message shapes, receiver queue limits, script bindings when available,
+and the reachability of the entry steps. It cannot ensure a receiver will
+exist or finish its motion at runtime. The command labels reflect current
+interpretations. Unknowns remain explicit.
+
+The default layout overwrites fitting messages and redirects scenes that
+change shape or overlap shared data. Redirect mode always builds a fresh
+scene, then updates one index word. The compiler reads each edit back through
+the new pointers. In-place editing of camera targets, waits and many other
+parameters needs no free space.
 
 ## Starting one
 
@@ -27,10 +74,21 @@ is the receiver `0x4E69`, registered when a scene starts.
 
 `gEventBytecodePtrs` (`08E8755C`) holds 240 pointers, one per cutscene; each
 points to an array of steps (null-terminated), each step to a null-terminated
-array of messages. `sub_08224EBC(n, step, i)` returns message `i` of a step.
-All 240 slots are used: 3,651 steps and 7,790 messages. 220 have a
-script start in the scripts (`cutscenes.py` lists them); the other 20 are
-started with a computed index or not at all.
+array of messages. `SceneMessages_GetEventMessage(n, step, i)` returns message `i` of a step.
+All 240 slots are used: 3,651 steps and 7,790 messages. The GCL compiler
+finds 230 starts across 220 distinct slots. There is no observed literal
+start for the other 20.
+
+The physical order is packets from `08E615F0`, lists of message pointers
+from `08E785CC`, lists of step pointers from `08E83890`, then the index.
+The linker rebuilds all pointers and null terminators from scene order.
+The entire span is one data unit separate from the GCL image.
+
+The eight bytes at `08E6290C` inside scene 5, step 0, message 0 are also
+`gLinkPlayerDefaultActionState`. The linker preserves this alias. Three
+screen fades in scene 126 declare only eight arguments. `SceneCommands_Fade`
+also reads the following halfword, which is the next director receiver ID.
+A guard prevents an edit from changing that value inadvertently.
 
 A message is `8 + 2 * nargs` bytes:
 
@@ -39,7 +97,7 @@ A message is `8 + 2 * nargs` bytes:
 | 0 | u16 | receiver: an instance name (the NAME of `chara TYPE NAME`) or a manager's fixed name |
 | 2 | u8 | receiver kind (below) |
 | 3 | u8 | 1: the step ends when this message is finished |
-| 4 | u16 | 0 |
+| 4 | u16 | unknown4, nonzero in 404 messages (1, 3 or 4) |
 | 6 | u8 | command (per kind) |
 | 7 | u8 | nargs |
 | 8 | s16[nargs] | arguments |
@@ -54,8 +112,17 @@ runs `onfinish`. Every receiver takes its messages in its own task and
 switches on the command byte. A message with byte 3 set leaves the receiver
 "pending" (`sub_08020D54`); when the receiver finishes that command it calls
 `Trigger_ConsumePending(receiver, 1)`, which sets the director's advance flag
-(`sub_08020D28`). So each step names the one message whose end moves the
-cutscene on: usually a wait, sometimes a camera pan or an animation.
+(`sub_08020D28`). The queue can hold four messages per receiver per step. Of the 3,651
+steps, 2,739 have one trigger and 902 wait for a signal. The other ten call
+a callback and then procedure 1665, which stops the director.
+
+These ten stops separate alternative paths in scenes 24, 36, 47, 86, 87,
+88, 109, 150, 231 and 239. Each has a second start reading the selected
+director step at `r700[0x2b0]`. For example, 2892 takes a choice in scene
+24. It resumes 2891 at director step 5 or 18 and the next dialogue case
+is 5 or 9. The editor derives both targets from the actual assignments.
+Keep the step count of branching scenes intact and preserve the meaning
+of the indexed steps.
 
 The director's own commands (kind 1, `SceneMessages_Dispatch`):
 
@@ -92,14 +159,15 @@ are low confidence unless the handler is named; the rest print as
 | 1 | director `4E69` | SceneMessages_Initialize | SceneMessages_Dispatch | 3 | all |
 | 2 | player characters (`F5EB` the player, `2B06` actor_name_of 102) | sub_0815D688 | PlayerCue_Dispatch (52 cases) | 29 | all handlers matched and named (table below) |
 | 3 | registry actors | SceneActorRegistry_RegisterCategoryReceiver, Armor_Create | | 6 | |
-| 4 | scene actors (Vanargand, Ratatosk...) | SceneActors_Initialize | SceneActors_DispatchCommands (67 cases, inline; NONMATCHING draft) | 43 | most set state 2 with a sub-state (0-8, 10-14, 18-24, 66); 2 place(x, y, z), 9 effect, 15/16 graphics variant, 25 flash; 26-65 do nothing here |
-| 5 | NPCs (`place_character`) | Otenko_CreateFromScript, Kuro_Create | Otenko_DispatchCommands (68 cases; NONMATCHING draft) | 62 | the player's shapes: 1 stand, 3 face, 4 walk_to (speed 10), 5 run_to (speed 20), 25 pose, 26 pose_end, 64 place(x, y, z); 13-16 swap the palette; most others set state 0 with a sub-state |
-| 6 | camera `FF40` | Camera_Initialize | Camera_DispatchCommands | 4 | all matched: 0 reset, 1 snap_to(x, y, z), 2 pan_to(x, y, z, frames), 3 `sub_08226474`(frames), 4 sway(a, b, mode) (guess), 5 follow_player(frames) |
-| 7 | screen `730A` | sub_08021394 | SceneCommands_Dispatch | 8 | all matched: 0 particles_at, 1 particles_stop, 2 particles_on, 3 fade(out, speed, r, g, b, bg, obj, other, 0), 4 fade_palette, 5 blend_palette, 6 quake(strength, frames), 7 quake_stop, 8 flash, 9 done |
-| 8 | audio `D3A9` | SceneAudioEvent_Register | SceneAudioEvent_DispatchPending | 9 | all (named handlers): 0 play_sound, 2 start_bgm, 4 fade_out_bgm, 6/9 channel 12 |
+| 4 | scene actors (Vanargand, Ratatosk...) | SceneActors_Initialize | SceneActors_DispatchCommands (67 cases, inline) | 43 | most set state 2 with a sub-state (0-8, 10-14, 18-24, 66); 2 place(x, y, z), 9 effect, 15/16 graphics variant, 25 flash; 26-65 do nothing here |
+| 5 | NPCs (`place_character`) | Otenko_CreateFromScript, Kuro_Create | Otenko_DispatchCommands (68 cases) | 62 | the player's shapes: 1 stand, 3 face, 4 walk_to (speed 10), 5 run_to (speed 20), 25 pose, 26 pose_end, 64 place(x, y, z); 13-16 swap the palette; most others set state 0 with a sub-state |
+| 6 | camera `FF40` | Camera_Initialize | Camera_DispatchCommands | 4 | all matched: 0 reset, 1 snap_to(x, y, z), 2 pan_to(x, y, z, frames), 3 return_to_default(frames), 4 sway(a, b, mode), 5 follow_player(frames) |
+| 7 | screen `730A` | SceneCommands_TaskInit | SceneCommands_Dispatch | 8 | all matched: 0 particles_at, 1 particles_stop, 2 particles_on, 3 fade(out, speed, r, g, b, bg, obj, other, 0), 4 fade_palette, 5 blend_palette, 6 quake(frames, strength), 7 quake_stop, 8 flash, 9 done |
+| 8 | audio `D3A9` | SceneAudioEvent_Register | SceneAudioEvent_DispatchPending | 9 | all (named handlers): 0 play_sound, 2 start_bgm, 4 pause_bgm, 5 fade_out_bgm, 6/9 channel 12 |
 | 9 | scene panel | PileDriver_RegisterReceiver | PileDriver_DispatchCommands | | |
 | 10 | group objects, staged effects, stacked actors | BatFlock_Initialize and others | | 7 | |
-| 11, 12 | | sub_08118890, sub_081202CC | | 7, 4 | |
+| 11 | coffin bike | CoffinBike_RegisterMessageReceiver | CoffinBike_DispatchCommands | 7 | impact, stagger, recoil, emitter and attachment commands |
+| 12 | Sabata rider | SabataRider_RegisterMessageReceiver | SceneActor_DispatchCommands | 4 | knockback fall, timed effect start and stop, attachment |
 
 Character instance names come from `actor_name_of` (proc 1154), a table from
 a character number to a name hash; `cutscenes.py` prints `character N` for

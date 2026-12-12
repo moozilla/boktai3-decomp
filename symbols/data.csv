@@ -11,7 +11,10 @@ addr,name,size,kind,confidence,source,notes
 08D6B1F8,gScriptTextPtrs,9DE0,table,high,notes.txt,"9976 u32 offsets; bit31 = text, else binary record; relative to gScriptText"
 08D74DDC,gScriptText,61D7B,text,high,notes.txt,"main script bank (encoding: docs/FINDINGS.md)"
 08DD6B96,gEventBytecode,,bytecode,medium,coverage,"event script bytecode (keyword VM, EUC-JP debug labels like ★★★ゲームスタート画面★★★)"
-08E8755C,gEventBytecodePtrs,,table,medium,"coverage+scan","pointer table into event bytecode (>=240 entries)"
+08E615F0,gSceneMessagePackets,,table,high,SceneMessages_Enqueue,"7790 variable-length messages through 08E785CC including shared link player defaults at 08E6290C"
+08E785CC,gSceneMessageLists,B2C4,table,high,SceneMessages_GetEventMessage,"3651 null-terminated lists of message pointers in cutscene step order"
+08E83890,gSceneStepLists,3CCC,table,high,SceneMessages_GetEventMessage,"240 null-terminated lists of step pointers in cutscene order"
+08E8755C,gEventBytecodePtrs,3C0,table,high,SceneMessages_GetEventMessage,"240 cutscene entry pointers verified by gclsubset/director"
 0824E6D4,gActorMarkerFragmentFrames,12,table,high,scene_combat_actor.c,Actor marker fragment frames: two facing groups of nine byte indices
 0824E6E6,gActorMarkerFragmentAnimations,12,table,high,scene_combat_actor.c,Actor marker fragment animations: two marker-kind groups of nine byte indices
 086141BC,gEffectRandomSamples,800,table,high,Random_InitValueTable and effect readers,Fixed ROM bank of 1024 unsigned effect samples indexed by gEffectRandomTableIndex
@@ -56,7 +59,7 @@ addr,name,size,kind,confidence,source,notes
 08E60F4C,gSpecialAttackEntries,34,table,low,Player_GetSpecialAttackDescriptor,Special attack records from index 1 (gSpecialAttackTable + 4)
 08E60F80,gConsumableDefinitions,300,table,low,Shop_PopulateConsumableGrid,Consumable item definitions with stat transfer profiles
 08E61280,gItemActionDefinitions,370,table,low,PauseMenu_ApplyItemSlot,Item action definitions: action kind and effect values
-08E6290C,gLinkPlayerDefaultActionState,8,table,low,Player_RestoreLinkedActionState,Default action state applied when a linked player is restored
+08E6290C,gLinkPlayerDefaultActionState,8,table,medium,Player_RestoreLinkedActionState,"Shared bytes in director scene 5 step 0 message 0 at +4. Also read by linked player restoration"
 08E8791C,gScriptEngineCommands,40,table,medium,Script_RegisterEngineCommands,Engine script commands: keyword hash and handler pairs
 08E8795C,gSunClockPaletteBlends,C,table,low,Palette_GetStateBlendIndices,From/to palette blend indices per sun clock state or phase
 08E87968,gChoiceMenuHighlightThresholds,6,table,low,ChoiceMenu_GetHighlightColor,Cumulative frame thresholds of the highlight color cycle
