@@ -71,6 +71,7 @@
 #include "scene/collision/scene_actor_contact_response.h"
 #include "bosses/vanargand/vanargand_projectiles.h"
 #include "scene/motion/scene_actor_displacement.h"
+#include "scene/motion/scene_actor_stagger.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/motion/scene_actor_chase.h"
 #include "objects/hazards/falling_objects.h"
@@ -383,8 +384,7 @@ void Ghost_UpdateHitStagger(struct ChaseActor *actor, s32 tick)
 {
     struct Ghost *context = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        SceneActorChase_SetMotionFlags(actor, 0x20);
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 3);
+        SceneActorStagger_Begin(actor);
         Ghost_ClearActionFlags(actor);
         SceneActor_EndLinkedReaction(actor);
         if (SceneActorChase_MotionFlags(actor, 8))
