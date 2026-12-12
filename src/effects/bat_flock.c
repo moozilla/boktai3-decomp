@@ -514,21 +514,15 @@ void BatFlockBat_ChasePlayer(struct GroupObjects *m, struct GroupPiece *p, int i
     position = &p->position;
     target = &p->target;
     if (active) {
-        const u16 *table;
-
         p->active = 0;
         p->direction = BatFlock_AngleTo(position, target);
-        table = gRandomTable;
-        p->direction += (randomWith(table) & 31) - 16;
-        p->speed = (randomWith(table) & 15) + 16;
+        p->direction += (Random_NextSample() & 31) - 16;
+        p->speed = (Random_NextSample() & 15) + 16;
     }
     if (p->speed == 0) {
-        const u16 *table;
-
         p->direction = BatFlock_AngleTo(position, target);
-        table = gRandomTable;
-        p->direction += (randomWith(table) & 15) - 8;
-        p->speed = (randomWith(table) & 15) + 16;
+        p->direction += (Random_NextSample() & 15) - 8;
+        p->speed = (Random_NextSample() & 15) + 16;
     } else {
         p->speed--;
     }
