@@ -47,7 +47,7 @@ TOOLS = {
                                  "outfit": {"type": "array", "minItems": 4, "maxItems": 4,
                                             "items": {"type": ["integer", "null"]}}}), "equipment"),
     "studio_try_project": ("Park the current game and open a version=1 project. Choose save, scripts=[{id,source}] "
-                           "(new slots allowed), optional sprites=['cursor'] or custom art objects, texts=[{id,text}] "
+                           "(new slots allowed), optional sprites=['cursor'] or custom art, backdrops, texts=[{id,text}] "
                            "(append consecutive IDs starting at 9977), english='release' or 'revised' if imported, "
                            "gear or courses. Include startAt='save' for a story which visits a course later. "
                            "Optional steps and stepsFrom='power-on' reproduce a take.",
@@ -101,6 +101,15 @@ TOOLS = {
     "studio_return": ("Resume the parked game. Use keepScripts to bring back the trial's GCL edits, "
                       "or discard to abandon trial changes and kept frames.",
                       schema({"keepScripts": BOOL, "discard": BOOL}), "end_trial"),
+    "studio_capture": ("Read the paused frame as a native GCL asset. Supply an unused 16-bit id and name. "
+                       "With no cutout receive a 240x160 backdrop for project.backdrops. Supply a cutout "
+                       "to get a sprite for project.sprites. Coordinates start at the upper left, up to "
+                       "32x32. Top left color is transparent unless transparent=false. Optional frame guard.",
+                       schema({"id": NUMBER, "name": TEXT, "frame": NUMBER, "cutout": schema(
+                           {"x": NUMBER, "y": NUMBER, "width": NUMBER, "height": NUMBER,
+                            "transparent": BOOL, "origin": {"type": "array", "items": NUMBER,
+                                                            "minItems": 2, "maxItems": 2}},
+                           ["x", "y", "width", "height"])}, ["id", "name"]), "capture"),
     "studio_lines": ("Inspect strings recently looked up by the game, including frame, caller where available, "
                      "current wording and Japanese. These are reads, some may be off screen. Optional search "
                      "finds text in the active bank. Use ids for specific records.",

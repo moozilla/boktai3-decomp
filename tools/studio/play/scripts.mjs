@@ -9,8 +9,8 @@ const actions = new Set(['script', 'scripts', 'apply_script', 'revert_script', '
 
 export function storyContent(project) {
   if (!project) return undefined;
-  const { texts, sprites, english } = project;
-  if (texts || sprites || english) return { texts, sprites, english };
+  const { texts, sprites, backdrops, english } = project;
+  if (texts || sprites || backdrops || english) return { texts, sprites, backdrops, english };
 }
 
 export async function api(action, payload) {

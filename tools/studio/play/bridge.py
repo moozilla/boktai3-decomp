@@ -130,7 +130,7 @@ def route(h, local_page):
         return h.send(403, {"error": "Open Studio on this computer first"})
     try:
         n = int(h.headers.get("Content-Length", 0))
-        if not 0 < n <= (1024 * 1024 if op == "result" else 260000):
+        if not 0 < n <= 1024 * 1024:
             return h.send(413, {"error": "Invalid message length"})
         body = json.loads(h.rfile.read(n))
         if not isinstance(body, dict):

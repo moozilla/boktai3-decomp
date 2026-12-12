@@ -1,3 +1,4 @@
+import { capture } from './capture.mjs';
 import { createSession } from './session.mjs';
 import { createModPanel } from './mods.mjs';
 import { createScriptPanel, api } from './scripts.mjs';
@@ -342,6 +343,17 @@ async function execute(cmd) {
       .map(c => ({ save: c.name, scene: c.scene, place: checkpointName(c), life: c.life })) };
   }
   let result;
+  if (cmd.action === 'capture') {
+    if (!session.paused) throw new Error('Pause on the picture you want to use');
+    const frame = session.frame;
+    if (cmd.frame != null && cmd.frame !== frame) throw new Error('The frame changed. Read the screen again.');
+    const copy = document.createElement('canvas');
+    copy.width = 240;
+    copy.height = 160;
+    const ctx = copy.getContext('2d');
+    ctx.drawImage(screen, 0, 0);
+    return { frame, ...capture(ctx.getImageData(0, 0, 240, 160).data, cmd) };
+  }
   if (cmd.action === 'lines') return lines.inspect(cmd);
   if ((lines.busy || scripts.busy) && !['pause', 'view', 'inspect', 'history', 'sun'].includes(cmd.action))
     throw new Error('Wait until the script has finished installing');
@@ -600,7 +612,7 @@ const agentLabels = {
   watch: 'Traced a C call', follow: 'Followed a field change',
   mod: 'Inspected JavaScript', install_mod: 'Installed a live mod', remove_mod: 'Stopped a live mod',
   try_project: 'Opened a project', demonstrate: 'Played an example', stage: 'Tried a room', end_trial: 'Resumed the parked game',
-  lines: 'Read game text', rewrite: 'Changed game text',
+  capture: 'Captured the screen', lines: 'Read game text', rewrite: 'Changed game text',
   project: 'Read script changes', apply_scripts: 'Applied script changes',
   rooms: 'Searched the rooms', room: 'Read a room', edit_room: 'Changed a placement',
   place_player: 'Moved the entrance', compare: 'Checked in mGBA', scripts: 'Checked recent scripts', script: 'Read script source', apply_script: 'Applied a script',

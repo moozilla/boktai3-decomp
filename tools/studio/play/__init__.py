@@ -24,7 +24,7 @@ FORMATS = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8
 ASSETS = {"js/entry.mjs": CACHE / "js/entry.mjs",
           "play.html": HERE / "play.html", "play.css": HERE / "play.css",
           "play.mjs": HERE / "play.mjs", "session.mjs": HERE / "session.mjs", "trials.mjs": HERE / "trials.mjs", "scripts.mjs": HERE / "scripts.mjs",
-          "lines.mjs": HERE / "lines.mjs",
+          "lines.mjs": HERE / "lines.mjs", "capture.mjs": HERE / "capture.mjs",
           "trace.mjs": HERE / "trace.mjs", "trace.css": HERE / "trace.css",
           "rooms.mjs": HERE / "rooms.mjs", "map.mjs": HERE / "map.mjs", "rooms.css": HERE / "rooms.css",
           "mods.mjs": HERE / "mods.mjs", "examples.mjs": HERE / "examples.mjs",

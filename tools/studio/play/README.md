@@ -645,3 +645,52 @@ narrower sleep instructions. Keep the number of choices, procedure tags
 and message ending intact. Other UI elements can have their own space
 limits. Check the actual screen. Use the translation sources for custom
 controls and messages outside this subset.
+
+## Turn a paused screen into a scene
+
+`studio_capture` reads a paused game at its original 240 by 160 pixels.
+The result is editable art for a project. Keep exported artwork from your
+cartridge in `build/`. Supply the current frame number from `studio_view`
+if you need to reject a capture after the player has moved.
+
+1. To make a still background, call `studio_capture` with an unused ID
+   and name, for example `{"id":31955,"name":"page"}`. Put the returned
+   `backdrop` in the project's `backdrops` array. You can also author a
+   backdrop directly with 160 strings of 240 pixel indices. A dot means
+   transparent. Digits 1 through F select colors in a 15-color bank. An
+   optional `banks` grid of 20 strings of 30 hex digits selects a bank
+   for each tile. The packer tries to preserve every color and reports
+   when it cannot fit a screen. It does not approximate colors.
+2. To pull a glyph from the old English sleep prompt, use
+   `{"id":31957,"name":"small_n","cutout":{"x":31,"y":68,"width":10,"height":13,"origin":[5,12]}}`.
+   Put the returned `sprite` in `sprites`. The top left color becomes
+   transparent unless you set `transparent` to false. For a clean
+   background, rewrite that line with a space in place of the glyph
+   and capture the whole screen again.
+3. In a new scene, load the backdrop and set up the screen-space actor.
+   The following GCL assumes a fresh room that has not created other
+   background tasks. Supply the rest of the scene and an exit. For a
+   different background ID, `tools.gclsubset.backdrops.scene(id)` emits
+   the three lines from `Background_LoadMaps` through `Background`.
+
+```text
+@create_title_windows();
+command Background_LoadMaps() -map(key(0x7cd3)) -target(1) -count(1) -indices(0);
+@888(key(0x7cd3), 0, 0);
+chara Background(key(0x7cd3)) -flags(0) -layer(2) -map(key(0x7cd3)) -priority(3) -scroll(0, 0);
+chara ProjectedSpriteManager(key(0x11c1)) -capacity(2);
+command ProjectedSprite_Add() -tag(key(0x7cd5)) -resource(key(0x7cd5)) -frame(0)
+  -position(36, 80, 3) -priority(0) -screen_space(1);
+```
+
+The native sprite origin lands at pixel (36, 80). Moving this sprite
+to (200, 90, 3) over 80 frames carries the glyph across the prompt.
+The `screen_space` option sets display flag 16 and bypasses isometric
+projection. Earlier sources named it `mirror`, which remains an input
+alias. `ProjectedSprite_SetMirror` changes flag four, independently.
+
+The [background linker](../../gclsubset/backdrops.py) deduplicates
+8 by 8 tiles including reflections, groups them into 16 by 16 blocks,
+then adds entries to the MP and palette directories. Every old ID still
+points to its original payload. Both Studio and the cartridge renderer
+use these same resources.

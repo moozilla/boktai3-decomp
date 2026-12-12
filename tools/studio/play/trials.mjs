@@ -106,11 +106,12 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
         'This trial uses a temporary inventory. ' + (state.recording ? 'Play the example or press a key to take control. ' : '') +
         'Gear-only IPS leaves the story and trial scripts out.';
       if (story) {
-        const { texts, sprites, english } = trial.project;
+        const { texts, sprites, backdrops, english } = trial.project;
         $('trial-room').textContent = (trial.project.title || 'Story') + ' · ' + save;
         $('ride-export').textContent = 'Assets only';
         const pieces = [english && 'English · ' + english, texts && texts.length + ' text entries',
-          sprites && sprites.length + ' sprites', trial.courses?.length && trial.courses.length + (trial.courses.length === 1 ? ' course' : ' courses'),
+          sprites && sprites.length + ' sprites', backdrops && backdrops.length + ' backdrops',
+          trial.courses?.length && trial.courses.length + (trial.courses.length === 1 ? ' course' : ' courses'),
           trial.scripts.length && trial.scripts.length + ' scripts'];
         $('parked-info').textContent = pieces.filter(Boolean).join(' · ') +
           (state.recording ? '. Play the example or take over with the keyboard.' : '.');
