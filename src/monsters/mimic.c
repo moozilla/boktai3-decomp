@@ -1,5 +1,5 @@
 #include "scene/motion/scene_actor_knockback.h"
-#include "scene/motion/scene_actor_gate.h"
+#include "scene/actor/scene_actor_action.h"
 #include "scene/actor/scene_actor_status.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/collision/scene_actor_delayed_response.h"
@@ -613,28 +613,10 @@ u8 Mimic_TryPursuitRoute(struct Mimic *mimic)
 
 void Mimic_BeginTargetResponse(struct ChaseActor *actor)
 {
-    u16 *h;
-    s32 mask;
-    u16 *p;
-    actor->base.body.direction = actor->base.tracking.heading;
-    SceneActorAttachment_ReplaceResponseSlot(actor, 0, 0, actor->base.category);
-    SceneActorBehavior_CallActionScript((u8 *)actor);
-    h = (u16 *)&actor->group.common.gate.flags;
-    {
-        u32 flag = 4;
-        flag |= *h;
-        *h = flag;
-    }
-    {
-        u32 flag = 0x80;
-        flag |= actor->base.motionFlags;
-        actor->base.motionFlags = flag;
-    }
-    actor->group.common.gate.counter = actor->group.common.gate.duration;
-    p = &((struct Mimic *)actor->base.context)->reactionFlags;
-    mask = -2;
-    mask &= *p;
-    *p = mask;
+    struct Mimic *context;
+    SceneActorChase_StartScriptedAction(actor);
+    context = actor->base.context;
+    SceneActorChase_ClearBits(&context->reactionFlags, 1);
 }
 
 /* Every quadrant has a case, but the switch keeps a default path that falls off the end with no

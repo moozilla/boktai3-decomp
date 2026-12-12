@@ -56,7 +56,6 @@ s32 Nav_IsPositionInMesh(void *, struct ContactPosition *, struct ContactPositio
 
 s32 Terrain_ApplyBlocked(void *, struct ContactPosition *, struct ContactPosition *);
 
-void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 void Mimic_ResetExpiredTarget(struct ChaseActor *actor);
 u32 SceneActor_GetDirectionFlags(s32 direction);
 s32 Div(s32, s32);
@@ -77,7 +76,6 @@ void Mimic_OnAttackContact(u8 *unused, struct ContactCollider *obj, struct Chase
 void Mimic_OnBodyContact(void *a, s32 b, void *actor);
 void SceneActorCollision_InitAttack(void *, void *, void *, void (*)(void), u32, void *);
 void SceneActorCollision_InitBody(void *, void *, void *, void (*)(void), void *);
-void SceneActorBehavior_CallActionScript(u8 *);
 void *SceneActorContacts_FindObjectById(u16);
 u8 SceneActor_FindNearbyActivePlayer(struct ChaseActor *p);
 void Mimic_BeginTargetResponse(struct ChaseActor *obj);
