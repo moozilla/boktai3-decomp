@@ -92,6 +92,14 @@ struct HresvelgrTravelActor {
 
 typedef char HresvelgrTravelActorSizeCheck[sizeof(struct HresvelgrTravelActor) == 0x7E8 ? 1 : -1];
 
+static inline void Hresvelgr_ClearMotion(struct HresvelgrTravelActor *actor)
+{
+    actor->motionX = 0;
+    actor->motionY = 0;
+    actor->motionZ = 0;
+    actor->motionW = 0;
+}
+
 static inline void Hresvelgr_SetTravelVector(struct SceneVec *vector, s32 x, s32 y, s32 z)
 {
     vector->x = x;
