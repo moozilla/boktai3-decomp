@@ -19,6 +19,7 @@ key,name,callback,confidence,evidence
 305A,Inventory_AddItem,Inventory_AddItemFromScript,high,0822CF0C forwards -i and optional -p to Inventory_AddItem which dispatches regular and key items
 30AD,Terrain_Load,Terrain_LoadFromScript,high,"08225CB8 loads HP or grid/boxes/paths/nav mesh resources. 6158 passes HP DA9F"
 3117,DisplayTrackManager,DisplayTrack_CreateManagerFromScript,high,0805560C creates a singleton task with -m display track slots. 1003 requests two
+31A8,Player_RestrictActions,Player_RestrictActionRequestsFromScript,high,0815AD60 Sets player zero actionRequestRestricted to 1. Called after loading the smith and other town shops
 31FF,Solar_GetLevel,Solar_GetLevel,high,0822C220 reads the sunlight level cached by 554 and used for the Vorn+ darkness check in 1640
 352D,MessageWindow_SetString,MessageWindow_SetStringReferenceFromScript,high,"0803107C passes index and string reference to MessageWindow_SetStringArgument, for example 985"
 3578,TitleDisplay_Set,TitleDisplay_SetFromScript,high,"081EB724 fills the title timeout and callbacks from 1432 and 1433"
@@ -70,9 +71,11 @@ key,name,callback,confidence,evidence
 9FB7,Inventory_SetUsePermissionFlags,Inventory_SetUsePermissionFlagsFromScript,high,"0816CD6C sets four item-use flags. 869 restricts the layout in boss rooms"
 A16F,MovingPlatformManager,MovingPlatform_CreateManager,high,08103A84 allocates and updates the shared named actor pool. 1003 creates it beside the display tracks
 A222,GameState_LoadSessionOrInitDefaults,GameState_LoadSessionOrInitDefaults,high,"08225448 initializes session data; 1430 tests its result to choose the boot flow"
+A2DB,DollCollection,CollectionBook_CreateFromScript,high,08213CCC 08213B64 reads the tracked entry and names. 2539 supplies text 4735 and the ten descriptions from 5209
 A2E4,TickActorRecords,SceneActorRecord_Tick,high,0806FA14 decrements active scene actor record timers and clears expired IDs. 557 and 1193 call it three times
 A46E,Hud_SetGaugeDisplayFlag,Hud_SetGaugeDisplayFlagFromScript,high,"08178518 takes -f. 904 clears this for the dream and early story"
 AA62,Map_SetReturnFloor,GameState_SetReturnFloorFromScript,high,0816B780 stores -f in GameState at 5B2. 896 writes this for the coffin
+AB3C,MessageWindow_SetNumber,MessageWindow_SetNumberArgumentFromScript,high,"08030FFC Calls MessageWindow_SetNumberArgument with index and number. 2060 sets GREAT, GOOD and BAD for the smith"
 ADD2,MessageWindow_AutoAdvance,MessageWindow_SetAutoAdvanceFromScript,high,08031184 reads mode and step before flags. 1196 supplies 1 and 120 for mission objectives
 AF8E,CountdownTimer_Stop,CountdownTimer_StopFromScript,high,"0805755C CountdownTimer_Stop clears HUD, zeros remaining time and kills the task. 1213 saves the time first"
 B55A,SunClock_ReadDateTime,SunClock_GetDateTimeFromScript,high,"08228EA0 writes unpacked year, month, day, hour, minute and second into six script references in order"
@@ -87,6 +90,7 @@ D0C7,Sound_PauseChannel10,Sound_PauseChannel10FromScript,high,"0822B040 takes -f
 D401,MessageWindow_QueueIndex,MessageWindow_SetWaitFromScript,high,"08030EAC writes queuedMessage when a message table exists. 1196 selects offset 0, 2 or 4 from text 8"
 D6F7,SlidingDoors_Deactivate,SlidingDoors_ScriptDeactivate,high,"0801E820 receives the quiz door CB37 at the start of 5762 and 5763"
 D9AE,PuzzleBlock,PuzzleBlock_CreateTask,high,"08005778 initializes the puzzle block task; six blocks in 5757 with -m 6"
+DA0B,SolarSmithMaterials,SelectionMenu_Create,high,0801B454 SelectionMenu_Initialize takes name tables 817 and 1107 and prompts 4920 from 2127. 0801A9B4 previews 0801B600
 DD91,MessageWindow_Open,MessageWindow_OpenFromScript,high,"080311F0 handles the message source and window rectangle; 1019 passes the callback"
 DDCF,CreateContainer,Trigger_CreateContainerFromScript,high,08008820 Trigger_CreateContainerFromScript reads item and trigger parameters for Trigger_CreateContainer
 DDD0,SceneActor_QueuePacket,Packet_QueueFromScript,high,"0802E3BC queues actor ID, kind, command and arguments via SceneMessages_Send. 1151 supplies command 17"
@@ -95,7 +99,9 @@ E6F2,Sound_FadeOutChannel12,Sound_FadeOutChannel12FromScript,high,"0822B230 rece
 E7CA,Sound_PlayTrackedSong,Sound_PlayTrackedSongFromScriptAlternate,high,"0822AEF8 takes a sound id; battle song 28 for entrance 47 in 6558"
 EAAF,ReadSlidingDoorPosition,SlidingDoors_ScriptReadPosition,high,0801EB08 requires exactly one slot of matching ID before writing three reference outputs
 EDE2,Background_ClearVisibilityFlag,Background_ClearVisibilityFlagFromScript,high,"08227D1C clears visibility before the dream transition in 6553"
+EF6F,SolarSmithTutorial,ResultTutorial_CreateTask,high,"0801DFB8 2129 passes 4925, the heating and hammer lesson, and a callback to return to the smith"
 EFE6,ScriptActor_Hide,ScriptActor_HideFromScript,high,"0815CA20 hides slot 0 in 6172 during the Carmilla scene"
+F024,SolarSmith,ResultMenu_Open,high,0801D0BC ResultMenu_Initialize reads material slots and 0801B700 forges a blade. 2123 passes a Blues doll bonus
 F04B,WoodenCrate_Create,WoodenCrate_CreateFromScript,high,"080FF87C reads sequence flags, palette and toggle script passed by 1226"
 F200,SceneActor_SetProperties,SceneActorScript_SetPropertiesFromScript,high,080723D4 selects by -N and writes optional properties. 1209 sets callback 1210 with -D and 1203 sets 1216 with -F
 F341,Camera_FollowPlayer,Camera_FollowPlayerFromScript,high,08226894 passes -f to Camera_FollowPlayer. 1104 requests 30 frames

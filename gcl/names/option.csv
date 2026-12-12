@@ -223,3 +223,22 @@ DDCF,S,hidden,,08008820 copied to Trigger.started for conditional visibility
 DDCF,c,condition,,08008820 palette selection and condition 1 opening check
 DDCF,a,arguments,,08008820 three captured values become Trigger_RunScript arguments six through eight
 2571,l,ticks,,"08072830 registry manager mode defaults to three, copied to new scene actor records"
+DA0B,w,sword_names,,0801B454 0801B324 reads actorMessages for the blade list. 2127 supplies the Gradius base at 817
+DA0B,a,accessory_names,,0801B454 0801B324 reads itemMessages. The first name at 1107 is Circlet
+DA0B,k,prompts,,0801B454 0801B324 reads promptMessages starting at 4920
+DA0B,e,on_confirm,,0801B454 0801A094 calls this with both inventory slot indices. 2127 uses 2120
+DA0B,c,on_cancel,,0801B454 The cancel script stored by 0801B324. 2127 uses 2121
+F024,n,receiver,,"0801D0BC 0801CF6C receiver ID for commands, default 6740"
+F024,p,camera,,0801D0BC 0801CF6C passes three coordinates to Camera_SetPosition
+F024,s,material_slots,,0801D0BC 0801CF6C reads the equipment and accessory inventory slots in order
+F024,b,blues_bonus,,"0801D0BC 0801CF6C stores wideTimingWindow. 2123 checks doll 8, 0801C760 and 0801CAF0 widen GREAT and 0801B700 doubles the SP threshold"
+F024,e,on_result,,0801D0BC 0801B960 calls this with seven arguments in the order recorded by 2124
+F024,l,difficulty,,0801D0BC 0801CF6C writes the index for the eight target widths and speeds
+EF6F,k,lesson,,0801DFB8 ResultTutorial reads the message table starting at 4925
+EF6F,e,on_finish,,0801DFB8 ResultTutorial calls 2125 when the tutorial ends
+A2DB,m,descriptions,,"08213CCC 08213B64 stores descriptionScript. 2539 supplies 5209, so doll 8 uses 5217"
+A2DB,n,names,,"08213CCC 08213B64 stores nameScript, the ten doll names starting at 4735"
+A2DB,h,locked_description,,08213CCC 08213B64 stores lockedDescriptionScript. 2539 supplies text 5255
+A2DB,s,selected_doll,,"08213CCC 08213B64 trackedEntry, also used to draw the selection marker"
+A2DB,c,lock_selection,,08213CCC 08213B64 trackingLocked. 2539 sets this after three changes
+A2DB,e,on_close,,08213CCC 08213B64 exitScript. 2539 calls 2510 with the selected doll

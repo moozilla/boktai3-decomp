@@ -33,3 +33,4 @@ DDCF,I,reward,"category,item",08008820 Trigger_CreateContainerFromScript forward
 DFDC,h,uphill_path,,Vorn reads the uphillRouteId keyword in vorn_think.c
 DFDC,T,start_axis,,080B43BC Vorn_Init selects an axis and starts a side step for nonzero T
 DFDC,s,hidden_start,"mode,on_reveal",080B303C Vorn_ReadHiddenStartOptions reads mode one for hidden or saves a pending script for Vorn_RunPendingScript
+F024,s,material_slots,"sword_slot,accessory_slot",0801CF6C reads equipmentSlot then consumableSlot. 2123 passes the values from 2120 in order

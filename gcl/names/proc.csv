@@ -123,6 +123,7 @@ proc,name,params,confidence,evidence
 1045,stop_scene_weather,,medium,"calls Weather_Stop only for weather 1 with HUD flag 2; 1667 runs it before the cutscene"
 1048,play_bgm,id,medium,"proc_1051(1, id, 0): music with a fade; r708[0x72] is the current track"
 1049,play_bgm_with_fade,"fade,id",medium,"play_bgm_fade(fade, id, 0)"
+1050,play_urgent_bgm,song,high,Calls 1051 with fade and urgent both set. The smith and material picker request song 170
 1051,play_bgm_fade,"fade,id,urgent",medium,"fade 0 plays at once (print: No fade, play immediately!); keeps the previous track in r708[0x74]"
 1052,add_display_track,id,low,proc_1053 then a palette track
 1053,display_track_add,"id,resource,frame",medium,DisplayTrack_Add with a position wrapped to the cell
@@ -405,6 +406,29 @@ proc,name,params,confidence,evidence
 1819,player_face,r,medium,ScriptActor_SetFacing(r)
 1820,player_enter_state_four,,low,ScriptActor_EnterStateFour only
 1823,set_script_actor_mode,mode,high,only ScriptActor_SetMode
+2057,load_smith_shop,,high,"2126 loads map 0AF4, interactive terrain overlay 78E3 and camera region A679"
+2058,load_forging_interior,,high,2128 loads the same map 0AF4 and camera region A679 as 2057 without the shop terrain overlay
+2060,format_forging_results,,high,"Inserts GREAT, GOOD and BAD counts, durability rating and SP result into the smith dialogue. 2124 records them"
+2061,show_forging_results,,high,"Selects level up 3221, level down 3227, rank up 3233 or no change 3239"
+2062,smith_chapter_dialogue,,high,2119 enters chapter and toggle dependent conversations with the smith
+2108,place_smith,,high,2126 and 2128 place character 15 at the forge. Entrance 49 swaps interactions for the minigame animation
+2116,ask_smith_to_forge,,high,"Opens choice 3220 for Smith, Forge or Talk, and calls 2117"
+2117,handle_smith_choice,choice,high,Routes 3220 choice zero to the material picker and one to the chapter conversation
+2118,open_forge_materials,,high,"Selects route 1 in 2132, entering 2127 at entrance 49"
+2119,talk_to_smith,,high,"Option one from the smith menu, starts the conversation in 2062"
+2120,confirm_forge_materials,"sword_slot,accessory_slot",high,0801A094 calls with two inventory slots. Route 2 enters 2128
+2121,cancel_forge_materials,,high,2127 cancel callback selects route 4 to return at entrance 50
+2122,on_return_from_forge,,high,2130 arrival at entrance 57 shows the smith results from 2060
+2123,start_solar_smith,,high,Opens F024 with the slots from 2120. Selected doll 8 enables the bonus described by text 5217
+2124,record_forging_results,"great,good,bad,level_change,rank_up,sp_result,durability",high,0801B960 reports these seven fields. In mGBA 159 GREATs reach the smith and the saved blade has durability 1000
+2125,finish_forge_lesson,,high,2129 completion callback returns via 2132 case 48
+2126,solar_smith_shop,,high,Loads the interior and places the smith. Return from the minigame uses entrance 57 for results
+2127,solar_smith_materials,,high,"Creates DA0B with sword, accessory and material selection text tables"
+2128,solar_smith_minigame,,high,2131 enters at 49 and runs 2123. Verified with a private 2201 redirect through to a forged blade and results
+2129,solar_smith_lesson,,high,Creates EF6F with lesson 4925 and the return script 2125
+2130,place_smith_shop_entrances,,high,Places the player and exit to 2553. Entrance 57 runs the results callback
+2131,place_forging_entrance,,high,Walks in at 880 and 900 to start the minigame after sixteen frames
+2132,continue_solar_smith,,high,"Door transitions among the shop, material picker, minigame and tutorial on stage 531"
 2212,check_lady_requests,,high,"dialogue 3579 reposts all eligible requests, then searches for the first defeated Wanted monster"
 2213,claim_wanted_reward,species,high,"marks a Wanted request claimed, selects Lady dialogue, and invokes its reward callback"
 2214,give_ghoul_bounty,,high,"Lady text 3556 names Ghoul+, table 9834, pickup flag 209"
@@ -414,7 +438,14 @@ proc,name,params,confidence,evidence
 2218,give_hound_bounty,,high,"Lady text 3568 names Hound+, table 9837, pickup flag 212"
 2219,give_vorn_bounty,,high,"Lady text 3572 names Vorn+, table 5454, pickup flag 213"
 2292,show_counter,"slot,value,max",low,sub_08030FFC; called with money (max 999999) and counters
+2402,show_doll_reaction,doll_or_status,high,Violet reacts to ten doll IDs or to cancellation and the change limit using text 4031 through 4053
+2494,request_doll_change,,high,"Checks elapsed time, counts doll changes and calls 2400 before opening 2495"
+2495,open_doll_collection,,high,Remembers the previous doll and selects the doll collection route at entrance 47
+2498,check_doll_change,,high,"Compares the previous and current doll, refunds a change if identical, prints doll and change count, calls 2402"
+2510,choose_displayed_doll,doll,high,A2DB close callback from 2539 updates the active doll. ID 4 also records the current clock
 2524,show_wanted_hint,,high,selects among the six request hints 4976 through 4986 using the Wanted state table
+2539,doll_collection_menu,,high,Opens A2DB with names 4735 and descriptions 5209. Passes the tracking lock and callback 2510
+2553,open_town_map,,high,2554 creates TownMap with destinations for the smith and nine other buildings plus the exit
 2580,prison_challenge_menu,,high,sets dungeon 0. 2587 case 0 goes to the Sealed Prison exit at 2823. ChallengeMenu group 0
 2581,town_challenge_menu,,high,sets dungeon 1. 2587 case 1 goes to Lifeless Town at 2961. ChallengeMenu group 1
 2582,tree_challenge_menu,,high,sets dungeon 2. 2587 case 2 goes to Ancient Tree at 3363. ChallengeMenu group 2
