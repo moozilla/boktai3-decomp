@@ -16,10 +16,11 @@ does not emulate the VM or infer values of dynamic operands.
 from collections import defaultdict
 from functools import lru_cache
 
-from . import project as p, rewards, rooms
+from . import missions, project as p, rewards, rooms
 
 
 CATEGORIES = {name: category for category, name in rewards.CATEGORIES.items()}
+CATEGORIES["bike_course"] = 11
 # 1120, 1122 set or test the first two bits. The lap bit is set in 1122.
 # 1125, 1126 read all corresponding bits, sometimes in different branches.
 _PICKUP = {
@@ -33,6 +34,40 @@ def _identity(row):
     if kind == "item":
         return kind, row["category"], row["item"]
     return kind, row[{"field": "storage", "procedure": "target", "text": "text"}.get(kind, "key")]
+
+
+@lru_cache(maxsize=1)
+def _mission_data():
+    info = missions.describe()
+    address = next(s["start"] for s in info["spans"] if s["id"] == 1568)
+    return info["source"], address
+
+
+def _mission_links(raw, fields, overrides):
+    # 1248 indexes 25 halfwords per record. The first three columns
+    # contain repeat category, repeat item and first-claim pickup flag.
+    source, address = _mission_data()
+    record = raw["record"]
+    dungeon, mode = missions.DUNGEONS[record//3], missions.MODES[record % 3]
+    site = dict(raw, table=1568, dungeon=dungeon, mission=mode)
+    yield dict(site, kind="field", storage=fields["mission_reward_rank"], index=record, dynamic=False)
+    repeat = 231 + record
+    yield from _expand(dict(site, kind="pickup", mode=2, index=repeat), fields, overrides)
+    for j, rank in enumerate(missions.RANKS):
+        entry = source[dungeon][mode][rank]
+        pos = address + (25*record + j)*2
+        for kind, delta in (("first", 30), ("standard", 0)):
+            value = entry[kind]
+            if value is None:
+                continue
+            role = "mission_first" if kind == "first" else "mission_repeat"
+            flag = value.get("flag", repeat)
+            if kind == "first":
+                yield from _expand(dict(site, kind="pickup", role=role, mode=2, index=flag,
+                                        rank=int(rank)), fields, overrides)
+            yield dict(site, kind="item", role=role, rank=int(rank), flag=flag, category=value["category"],
+                       item=value["item"], categoryAddress=pos+delta, itemAddress=pos+delta+10)
+
 
 
 def _table_links(raw, fields, overrides):
@@ -70,6 +105,9 @@ def _table_links(raw, fields, overrides):
 
 
 def _expand(raw, fields, overrides):
+    if raw["kind"] == "mission":
+        yield from _mission_links(raw, fields, overrides)
+        return
     if raw["kind"] == "reward":
         yield from _table_links(raw, fields, overrides)
         return

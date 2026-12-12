@@ -10,7 +10,43 @@ function number(x) {
   return x?.kind === "number" ? x.value : null;
 }
 
-function references(source, marks, locations, names) {
+// An immediate join can provide the category, item and flags through
+// separate locals (3470). Bind each arm as one tuple. A Cartesian product
+// would suggest rewards that never occur. Stop on any intervening statement
+// or nonliteral assignment, even if another arm has a plausible value.
+function branchPickups(block, locations) {
+  const byAssignment = new Map();
+  if (!block) return byAssignment;
+  for (let n = 1; n < block.body.length; ++n) {
+    const call = block.body[n], prev = block.body[n-1];
+    if (call.kind !== "call" || ![1118,1119,1120].includes(call.id)) continue;
+    if (!["if","switch"].includes(prev.name)) continue;
+    const i = call.id === 1118 ? 5 : 7;
+    const args = [call.args[0],call.args[1],call.args[i],call.args[i+1]];
+    if (!args.every(x => x?.kind === "local") || new Set(args.map(x => x.value)).size !== 4) continue;
+    const arms = prev.options.map(o => o.args.at(-1));
+    if (prev.name === "if") arms.unshift(prev.args[1]);
+    for (const arm of arms) {
+      const locals = new Map();
+      for (let j = arm.body.length-1; j >= 0; --j) {
+        const stmt = arm.body[j], tree = stmt.tree;
+        if (tree?.op !== "=" || tree.left.kind !== "local" || number(tree.right) === null) break;
+        if (!locals.has(tree.left.value)) locals.set(tree.left.value, stmt);
+      }
+      const [category, item, flags, flag] = args.map(x => locals.get(x.value));
+      if (!category || !item || !flags || !flag) continue;
+      const via = {via:call.id, viaOffset:locations.get(call).offset};
+      byAssignment.set(item, {...via, category:number(category.tree.right),
+                              mask:number(flags.tree.right), item:number(item.tree.right),
+                              flag:number(flag.tree.right)});
+      byAssignment.set(flag, {...via, mode:number(flags.tree.right) & 255, index:number(flag.tree.right)});
+    }
+  }
+  return byAssignment;
+}
+
+function references(source, marks, locations, names, block) {
+  const branches = branchPickups(block, locations);
   const out = [], starts = [0];
   for (let i = 0; i < source.length; ++i) if (source[i] === "\n") starts.push(i + 1);
 
@@ -68,6 +104,22 @@ function references(source, marks, locations, names) {
                                       via:stmt.id ?? key, viaNative:key ?? undefined});
     }
     if (stmt.kind === "expr") {
+      const fact = branches.get(stmt);
+      if (fact) {
+        const token = stmt.tree.right;
+        if (fact.item !== undefined && fact.item >= 0 && fact.category >= 0) {
+          emit(token, "item", "branch_item", fact);
+          const type = (fact.mask >>> 16) & 255;
+          if (fact.category >= 6 && ((type === 8 && fact.item < 27) || (type === 16 && fact.item < 10))) {
+            const storage = type === 8 ? "gs:0x728:t9" : "gs:0x596:t1";
+            emit(token, "field", type === 8 ? "place_photo" : "place_doll",
+                 {storage, bit:fact.item, index:null, dynamic:false, via:fact.via, viaOffset:fact.viaOffset});
+          }
+        } else if (fact.index >= 0 && ((fact.mode === 1 && fact.index < 48) ||
+                                       (fact.mode === 2 && fact.index < 246))) {
+          emit(token, "pickup", "placement", fact);
+        }
+      }
       operand(stmt, "read");
       continue;
     }
@@ -91,6 +143,11 @@ function references(source, marks, locations, names) {
         emit(args[0], "reward", stmt.id === 1130 ? "query" : "placement", {
           via:stmt.id, table:args[0].value, start, count, flag:pool ? number(args[7]) : null
         });
+      }
+      if (stmt.id === 1248) {
+        const record = number(args[4]);
+        if (record !== null && record >= 0 && record < 15)
+          emit(args[4], "mission", "mission_reward", {via:stmt.id, record});
       }
       if (stmt.id === 1135) item(0, args[3], "drop");
       if (stmt.id === 1781 || stmt.id === 1782)

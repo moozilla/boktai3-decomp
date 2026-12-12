@@ -77,3 +77,27 @@ binary records. Script addresses follow the active code.
 entries, then reload the scene. Compose before relocating the string
 directory with `dialogue.rebuild`. Pass along the image and the next
 free address from `report["freeStart"] + report["freeUsed"]`.
+
+## The three photos chosen through local variables
+
+All 27 photos have a placement site. The usual table search misses
+photos 21, 7 and 14. In scene 3466, procedure 3470 writes four locals
+inside each arm of an if/elif chain and immediately passes them to
+1119. The first eligible flag among 51 through 54 gives a bike part,
+then the three photos. A potion on flag 55 is the fallback. 3468 calls
+3470 with mode 1 on clear, 3469 with 2 on return.
+
+The reference index pairs literal assignments from the same arm of
+the same branch. `usage.item("photo", 7)` lands on the line that sets
+`local.item`. Its `viaOffset` points to the shared call at the join.
+Changing a local in this arm leaves the other two photos alone.
+
+Mission rewards use a third layout. 1248 takes a record number from
+each of the 15 placement sites, indexes halfwords in 1568 using
+`25 * record + 5 - rank` and looks up the first-claim flag at +10.
+It reads category and item at +15 and +20 on the first claim. Repeat
+rewards use +0 and +5, with pickup flag `231 + record`.
+`usage.item("bike_course", 8)` leads to 3370, Ancient Tree search,
+rank 5, flag 223. Reference rows include both ROM addresses. These
+links assume the stock mission data. For edits to 1568 itself, use
+`tools.gclsubset.missions`.

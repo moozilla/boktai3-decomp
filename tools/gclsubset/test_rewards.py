@@ -144,3 +144,39 @@ class Rewards(unittest.TestCase):
             rewards.rebuild([row, row])
         with self.assertRaises(ValueError):
             rewards.preview(210, 8, 2, bytes(1024))
+
+    def test_each_photo_and_live_local_edits(self):
+        for i in range(27):
+            self.assertTrue(usage.item("photo", i)["uses"], i)
+        for i, flag in ((21, 52), (7, 53), (14, 54)):
+            row, = usage.item("photo", i)["uses"]
+            self.assertEqual((row["id"], row["scenes"], row["flag"]), (3470, [3466], flag))
+            self.assertTrue(row["source"][row["column"]-1:].startswith(str(i)))
+            self.assertTrue(any(r["id"] == 3470 and r["role"] == "placement"
+                                for r in usage.field("item_collected", flag)["uses"]))
+        record = p.describe(3470)
+        body = record["source"].replace("local.item = 7;", "local.item = 8;")
+        self.assertNotEqual(body, record["source"])
+        live = usage.view([dict(id=3470, address=p.FREE, size=record["size"], source=body)])
+        self.assertEqual(live.item("photo", 7)["uses"], [])
+        self.assertTrue(any(r["id"] == 3470 and r["bit"] == 8
+                            for r in live.field("photo_mask")["uses"] if "bit" in r))
+        self.assertFalse(any(r["id"] == 3470 and r.get("bit") == 7
+                             for r in live.field("photo_mask")["uses"]))
+
+    def test_mission_rows_and_first_awards(self):
+        index = [r for r in usage.field("mission_reward_rank")["uses"] if r.get("via") == 1248]
+        self.assertEqual(sorted(r["index"] for r in index), list(range(15)))
+        raw = p._bank().rom
+        for source in index:
+            rows = [r for r in usage.references(source["id"]) if r["kind"] == "item"
+                    and r.get("record") == source["record"]]
+            self.assertEqual(len(rows), 6)
+            for row in rows:
+                for attr in ("category", "item"):
+                    address = row[attr+"Address"]
+                    self.assertEqual(struct.unpack_from("<h", raw, address-p.ROM)[0], row[attr])
+                self.assertTrue(any(r["id"] == source["id"] and r["address"] == source["address"]
+                                    for r in usage.field("item_collected", row["flag"])["uses"]))
+        course, = (r for r in usage.item("bike_course", 8)["uses"] if r.get("table") == 1568)
+        self.assertEqual((course["id"], course["record"], course["rank"], course["flag"]), (3370, 8, 5, 223))
