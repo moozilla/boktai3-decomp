@@ -334,14 +334,6 @@ int BatFlockBats_StartConvergence(struct GroupObjects *m, struct GroupQueue *q,
     return 0;
 }
 
-static inline int BatFlockBats_NextRandomValue(const u16 *table, u32 *index, u32 mask)
-{
-    u32 offset;
-    *index = (*index + 1) & mask;
-    offset = *index * 2;
-    return *(const u16 *)(offset + (u32)table);
-}
-
 int BatFlockBats_StartActorChase(struct GroupObjects *m, struct GroupQueue *q,
                                  struct GroupCommand *cmd)
 {
@@ -363,18 +355,25 @@ int BatFlockBats_StartActorChase(struct GroupObjects *m, struct GroupQueue *q,
     mask = 1023;
     for (i = 15, p = m->pieces; i >= 0; i--, p++) {
         int angle;
-        int random;
         BatFlockBat_SetState(p, 3);
         p->target = position;
         angle = Math_Atan2(p->target.x - p->position.x, p->target.z - p->position.z);
         p->direction = angle;
         {
-            union RandomTableView table = {gRandomTable};
-            random = BatFlockBats_NextRandomValue(table.samples, index, mask);
+            const u16 *cursor = gRandomTable;
+            u16 sample;
+            u16 pos;
+
+            pos = (*index + 1) & mask;
+            sample = cursor[pos];
             angle -= 16;
-            p->direction = angle + (random & 31);
+            p->direction = angle + (sample & 31);
             p->duration = duration;
-            p->speed = (BatFlockBats_NextRandomValue(table.samples, index, mask) & 7) + 7;
+            pos = (pos + 1) & mask;
+            *index = pos;
+            cursor = ParticleRandom_SampleAddress(cursor, pos);
+            sample = *cursor;
+            p->speed = (sample & 7) + 7;
         }
     }
     m->active = 1;
