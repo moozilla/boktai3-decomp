@@ -132,6 +132,9 @@ def route(h, local_page):
         if action in ("examples", "record"):
             from . import calls
             return h.send(200, calls.search(data) if action == "examples" else calls.record(data["save"]))
+        if action == "equipment":
+            from . import outfits
+            return h.send(200, outfits.inspect(data))
         if action == "prerequisites":
             from .staging import prerequisites
             return h.send(200, prerequisites(data["save"], data["scene"], data["entrance"]))

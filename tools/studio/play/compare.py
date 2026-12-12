@@ -157,6 +157,9 @@ def replay(tape, save, edits, setup=None, *, courses=None, gear=None, equipment_
         original = result["slots"]
     result["equipment"] = _equipment_report(equipment_sample, result.pop("slots"), original)
     result["equipment"]["control"] = bool(gear)
+    if "battle" in result:
+        before = baseline["battle"] if gear else None
+        result["equipment"]["battle"] = dict(original=before, edited=result.pop("battle"))
     return result
 
 
@@ -182,6 +185,9 @@ def _replay(tape, save, edits, setup, courses, gear, inventory):
             if setup.get("course"):
                 from . import course
                 battery, _ = course.battery(save)
+            elif "outfit" in setup and checkpoint is not None:
+                from .outfits import battery as equip
+                battery = equip(save, setup["outfit"])
             elif setup.get("gear") and checkpoint is not None:
                 battery = checkpoint.read_bytes()
             else:
@@ -199,7 +205,12 @@ def _replay(tape, save, edits, setup, courses, gear, inventory):
             rom = out / "patched.gba"
             rom.write_bytes(ips(ROM.read_bytes(), changes))
         script = out / "take.txt"
-        script.write_text(commands(rows) + (
+        battle = bool(setup and "outfit" in setup and inventory)
+        # The instruction at 0814A830 immediately follows the optional
+        # addition in Player_CalculateTotalAttackPower. Both branches
+        # reach it with the final power in r6, prior to hit resolution.
+        probes = "probe power 0814A830\n" if battle else ""
+        script.write_text(probes + commands(rows) + (
             "dump state 02000710:4\ndump inventory 0203C400:3C00\n" if inventory else ""))
         env = {k: v for k, v in os.environ.items() if not k.startswith("BOKTAI3_")}
         env.update(BOKTAI3_NO_COVERAGE="1")
@@ -215,6 +226,17 @@ def _replay(tape, save, edits, setup, courses, gear, inventory):
         result = compare_reads(rows, (out / "reads.bin").read_bytes())
         if inventory:
             result["slots"] = _slots(out)
+        if battle:
+            final = result["final"]["rom"]
+            values = []
+            if (out / "probes.tsv").is_file():
+                with (out / "probes.tsv").open(encoding="ascii", newline="") as f:
+                    for event in csv.DictReader(f, delimiter="\t"):
+                        if event["probe"] == "power":
+                            value = int(event["r6"], 16)
+                            values.append(dict(frame=int(event["frame"]), power=value if value < 2**31 else value-2**32))
+            result["battle"] = dict(life=final["playerLife"], energy=final["energy"],
+                                    rolls=values[:12], count=len(values))
         image = BytesIO()
         with Image.open(out / "final.ppm") as frame:
             frame.save(image, format="PNG")

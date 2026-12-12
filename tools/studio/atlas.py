@@ -53,7 +53,7 @@ INPUTS = ["data/actor_registry.csv", "data/items.csv", "data/notes.csv",
           "data/labels/sprites.csv", "data/labels/palettes.csv", "gcl/names/proc.csv", "tools/assets/gclroles.py", "gcl/names/chara.csv",
           "gcl/names/files.csv", "symbols/functions.csv", "symbols/progress_subsystems.csv",
           "symbols/progress_categories.csv", "tools/studio/atlas.py", "tools/studio/places.py", "tools/assets/actors.py",
-          "tools/assets/gear.py", "tools/gclsubset/courses.py", "tools/assets/tilesets.py",
+          "tools/assets/gear.py", "tools/assets/accessory_effects.py", "tools/gclsubset/courses.py", "tools/assets/tilesets.py",
           "data/stage_palettes.csv", "tools/studio/sound.py", "tools/m4a.py",
           "tools/assets/cutscenes.py", "tools/mgba/scenes.py", "tools/assets/gclfiles.py",
           "tools/assets/areas.py", "tools/assets/stages.py", "tools/assets/story.py",
@@ -184,7 +184,7 @@ def gear_index(jp=None, en=None, *, source=None):
     three input grades because the selected combo can differ, even when the
     result sword itself stays the same.
     """
-    from assets import gear
+    from assets import gear, accessory_effects
 
     definitions = gear.describe()
     src = definitions["source"] if source is None else source
@@ -212,7 +212,9 @@ def gear_index(jp=None, en=None, *, source=None):
     # Presentation_ApplyGraphicSettings uses 2127's text(817) plus 0x62.
     modifiers = {i: dict(text=915+i, label=(en or {}).get(915+i) or (jp or {}).get(915+i))
                  for i in range(1, 26)}
-    return dict(modifiers=modifiers, scores=scores, rolls=rolls, lengths=lengths, materials=gear.materials(source=src),
+    return dict(accessoryEffects=accessory_effects.catalog(definitions["source"]["accessories"]),
+                sets=[dict(name=name, ids=pieces) for pieces, name in accessory_effects.SETS.items()],
+                modifiers=modifiers, scores=scores, rolls=rolls, lengths=lengths, materials=gear.materials(source=src),
                 swords=src["swords"], accessories=src["accessories"], items=src["items"],
                 recipes=recipes, matrix=matrix, spans={s["table"]: s for s in definitions["spans"]})
 

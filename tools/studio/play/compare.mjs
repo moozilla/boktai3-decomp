@@ -68,9 +68,32 @@ function outcome(result) {
   if (!result) return;
   const title = document.createElement('b');
   title.textContent = result.different.length ? 'Equipment differs between the browser and mGBA' :
-    'All ' + result.checked + ' equipment slots agree with mGBA';
+    'All ' + result.checked + (result.battle ? ' blade' : ' equipment') + ' slots agree with mGBA';
   box.append(title);
-  if (result.control) {
+  if (result.battle) {
+    const { original, edited } = result.battle;
+    const note = document.createElement('p');
+    note.textContent = (original ? 'Same outfit and inputs, played twice in mGBA. ' : 'Played in mGBA. ') +
+      'Power is measured before defenses. The browser check covers life and energy at each input.';
+    const row = document.createElement('div');
+    for (const [label, stats] of [['Original tables', original], ['Trial', edited]]) {
+      if (!stats) continue;
+      const card = document.createElement('span');
+      card.className = 'battle';
+      const name = document.createElement('small');
+      name.textContent = label;
+      const power = document.createElement('b');
+      const values = stats.rolls.map(r => r.power);
+      power.textContent = values.length ? 'Power ' + values.join(' → ') + (stats.count > values.length ? ' …' : '') :
+        'No attack measured';
+      power.title = stats.rolls.map(r => 'Frame ' + r.frame + ' · ' + r.power).join('\n');
+      const life = document.createElement('small');
+      life.textContent = 'Final life ' + stats.life + ' · Energy ' + stats.energy;
+      card.append(name, power, life);
+      row.append(card);
+    }
+    box.append(note, row);
+  } else if (result.control) {
     const note = document.createElement('p');
     note.textContent = result.changes.length ?
       'We replayed the same inputs and trial script in mGBA with the original recipe, then with your edits.' :

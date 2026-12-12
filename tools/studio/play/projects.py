@@ -80,9 +80,18 @@ def launch(data):
     if not isinstance(edits, list):
         raise ValueError("Expected a list of procedure edits")
     scripts = compile_many(edits, layout["free"]) if edits else []
+    outfit = value.get("outfit")
+    if outfit is not None and (first is not None or gear is None):
+        raise ValueError("An outfit requires an equipment project without a course")
     if first is not None:
         body, staged = course.battery(name)
         setup = dict(scene=6322, entrance=130, course=first, staged=staged)
+    elif outfit is not None:
+        from .outfits import battery
+        from assets import gear as equipment, accessory_effects
+        accessory_effects.outfit(outfit, equipment.edited(gear)["accessories"])
+        body = battery(name, outfit)
+        setup = dict(gear=True, outfit=outfit, staged=True)
     else:
         body = saves()[name].read_bytes()
         setup = dict(gear=True, staged=False)
@@ -92,6 +101,8 @@ def launch(data):
         recipe["title"] = value["title"]
     if gear is not None:
         recipe["gear"] = gear
+    if outfit is not None:
+        recipe["outfit"] = outfit
     if rows is not None:
         recipe["courses"] = rows
     back = value.get("back")

@@ -519,3 +519,36 @@ fields within the current heap allocation are editable. Pointers, bitfields,
 scheduler headers and unions are excluded. C type checks cannot tell you that
 a position is walkable or a particular state transition makes sense. Rewind
 to undo an experiment or restart if you enter an invalid game state.
+## Try equipment together
+
+Open Wolf Fang under Items → Accessories. Pick **Only Wolf Fang**, then
+**Wolf Fang** to see why the item description has a question mark. The four
+pieces together reverse several penalties. Select **Trade life for power**,
+apply the draft and choose **Try this outfit**. Take over with the keyboard,
+or skip through the fight and compare in mGBA. Hover over a power value to
+see the individual emulator frames. The editor leaves item text unchanged.
+
+An agent can search with `studio_equipment({"search":"life"})`, then pass
+
+```json
+{
+  "outfit": [9, 25, 36, 46],
+  "gear": {"accessories": {"9": {"effects": [
+    {"kind": 60, "amount": 2}, {"kind": 86, "amount": 0}
+  ]}}}
+}
+```
+
+to `studio_equipment`. Slots are head, body, arms and feet, with null for
+empty. The result includes the set effects and a project ready for
+`studio_try_project`. Run `studio_demonstrate` and `studio_compare`. The trial
+uses a temporary copy of 0070.sav. The four slots are a test setup. Export
+writes only the data changes. Effect 86 adds at most 20 power and drains
+one life every 15 eligible updates. No stock item uses it.
+
+The power values come from the cartridge at 0814A830, before defense. They
+can include calculations outside a successful hit. Life and energy are
+compared with the browser separately on every input. The 48 full records
+compared at the end are the blade inventory. See
+`tests/tools/test_accessory_effects.py` for isolated flags and set tests,
+and `tests/tools/test_studio_outfits.py` for the full fight.

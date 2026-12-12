@@ -321,6 +321,8 @@ async function refresh(force = false) {
 }
 async function execute(cmd) {
   if (trials.busy) throw new Error('Wait for the current trial to load');
+  if (cmd.action === 'equipment')
+    return api('equipment', { ...cmd, gear: cmd.gear ?? session.project?.gear ?? {} });
   if (cmd.action === 'course') {
     if (!Number.isInteger(cmd.id)) throw new Error('Choose a Coffin Bike course ID');
     const result = await fetch('/api/bike/' + cmd.id);
@@ -588,7 +590,7 @@ $('build').onclick = run(async () => {
 // by the stdio client. JS mods run only inside QuickJS in the worker.
 let pairing = null;
 const agentLabels = {
-  course: 'Read a course', try_course: 'Tried a bike course',
+  equipment: 'Read equipment effects', course: 'Read a course', try_course: 'Tried a bike course',
   examples: 'Found C examples', example: 'Replayed a call', record_example: 'Recorded a checkpoint',
   watch: 'Traced a C call', follow: 'Followed a field change',
   mod: 'Inspected JavaScript', install_mod: 'Installed a live mod', remove_mod: 'Stopped a live mod',

@@ -214,10 +214,10 @@ def request(payload):
     gear = _gear()
     original = gear.describe()["source"]
     source = gear.edited(edits)
-    allowed = {"swords": {"upgrades", "broken"}, "accessories": {"element", "forgeRank"}}
+    allowed = {"swords": {"upgrades", "broken"}, "accessories": {"element", "forgeRank", "effects"}}
     for name, rows in edits.items():
         for values in rows.values():
-            _require(name in allowed and values.keys() <= allowed[name], "Expected recipe edits only.")
+            _require(name in allowed and values.keys() <= allowed[name], "Expected recipes or accessory effects.")
     _require(gear.materials(source=source) == gear.materials(source=original),
              "The recipe editor cannot add or remove materials.")
     if action == "inspect":

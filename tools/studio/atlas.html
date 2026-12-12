@@ -158,6 +158,20 @@ pre.script { background: var(--panel); border: 1px solid var(--line); border-rad
 .smith-modal h2 { font-size: 18px; margin: 0; }
 .smith-modal ul { padding-left: 20px; }
 #smithApply { margin-top: 14px; }
+.wear-slots { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(212px,100%),1fr)); gap:12px; }
+.wear-slots > div { display:flex; min-width:0; align-items:center; gap:9px; }
+.wear-slots span[id] { display:grid; place-items:center; flex:none; width:46px; aspect-ratio:1; background:var(--soft); border-radius:7px; }
+.wear-slots label { flex:1; min-width:0; color:var(--muted); font-size:12px; }
+.wear-slots select { display:block; margin-top:2px; width:100%; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:5px 2px; font:inherit; font-size:14px; }
+.wear-sets { display:flex; flex-wrap:wrap; gap:5px; margin:12px 0; }
+.wear-sets button { font-size:12px; }
+#wearReadout { border-block:1px solid var(--line); padding:14px 0; margin:14px 0; }
+#wearReadout > b { font-size:16px; }
+#wearReadout p { max-width:68ch; margin:4px 0; }
+#wearReadout details, .wear-foot { color:var(--muted); font-size:12px; margin-top:8px; }
+#wearReadout summary { cursor:pointer; }
+#outfit .smith-buttons { font-size:13px; }
+.smith-modal input[type="number"] { width:80px; font-size:14px; padding:6px; }
 </style>
 </head>
 <body>
@@ -464,9 +478,9 @@ function gearDetails(e) {
       ['SP IDs', row.modifiers.join(' / ')], ['Combo phases by rank', row.combos.map(n => GEAR.lengths[n]).join(' → ')]);
   } else {
     info.push(['Forge limit', row.forgeRank], ['Forge type', row.element], ['Equip slot', row.slot]);
-    row.effects.forEach((r, i) => info.push(['Effect ' + (i + 1) + ' · amount', r.kind + ' · ' + r.amount]));
+    row.effects.forEach((r, i) => info.push(['Effect ' + (i + 1), Smith.label(row, i)]));
   }
-  let html = heading + gearStats(info);
+  let html = heading + gearStats(info) + (sword ? '' : Smith.outfit(row));
   const m = GEAR.materials;
   const allowed = m[table].includes(id);
   // A blocked input can still be an output, so always build reverse recipes.
@@ -488,7 +502,7 @@ function gearDetails(e) {
   if ((sword && id === 0) || (!sword && id === 0)) choice = [0, 0, 0];
   if ((sword && [29, 37].includes(id)) || (!sword && id === 32)) choice = [29, 32, 1];
 
-  html += `<h3>Solar Smith <span class="n">${Smith.active() ? "Draft recipes" : "Preview a recipe"}</span></h3>`;
+  html += `<h3>Solar Smith <span class="n">${Smith.active() ? "Equipment draft" : "Preview a recipe"}</span></h3>`;
   if (!allowed) {
     html += `<p>${esc(e.title)} is unavailable as a material in the ${codeLink(sword ? '0801AB1C' : '0801ABA0', 'selection menu ↗')}. Try another combination below.</p>`;
   }

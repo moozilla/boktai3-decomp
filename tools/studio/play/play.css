@@ -267,4 +267,6 @@ dd { margin:0 }
 #gear-outcome div { margin-top:8px }
 #gear-outcome a { flex:1; min-width:0; padding:7px; border-radius:5px; background:var(--soft) }
 #gear-outcome small { display:block; color:var(--ink); font-size:11px; line-height:1.3 }
+#gear-outcome .battle { display:grid; gap:5px; border-radius:6px; padding:10px; background:var(--soft); flex:1; min-width:0; overflow-wrap:anywhere }
+#gear-outcome .battle b { font-size:14px }
 #gear-outcome canvas { image-rendering:pixelated }

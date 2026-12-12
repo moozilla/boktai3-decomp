@@ -39,6 +39,13 @@ TOOLS = {
     "studio_course": ("Read one Coffin Bike layout and its trial scripts. IDs 2193..2213 odd and 2218. "
                       "Columns select 32-pixel terrain pages, events use 8-pixel cells.",
                       schema({"id": NUMBER}, ["id"]), "course"),
+    "studio_equipment": ("Search accessories and effects, including unused ones. Provide outfit as IDs "
+                         "[head,body,arms,feet], null for empty, to resolve set bonuses and get a ready-to-run "
+                         "project for studio_try_project. Optional gear edits override the active draft, for "
+                         "example {accessories:{'9':{effects:[{kind:60,amount:2},{kind:86,amount:0}]}}}.",
+                         schema({"search": TEXT, "gear": {"type": "object"},
+                                 "outfit": {"type": "array", "minItems": 4, "maxItems": 4,
+                                            "items": {"type": ["integer", "null"]}}}), "equipment"),
     "studio_try_project": ("Park the current game and open an equipment or course project. Use version=1, "
                            "optional save, scripts and steps, and gear with tables keyed by decimal IDs "
                            "or courses. Keep dataOnly IPS for the data without trial scripts.",
