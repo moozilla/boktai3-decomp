@@ -206,7 +206,7 @@ addr,name,size,kind,decl,header,confidence,notes
 0200053C,gPlayerBackgroundMode,2,object,extern u16 gPlayerBackgroundMode;,include/engine/ram.h,low,provisional: background/player action mode halfword
 02000544,gPlayerCount,2,object,extern u16 gPlayerCount;,include/engine/ram.h,low,
 02000548,gPlayerInitialSlotValues,4,object,extern u16 gPlayerInitialSlotValues[2];,include/engine/ram.h,low,two script-status values saved before the local player exists
-0200054C,gPlayerPendingActor,4,object,extern void *gPlayerPendingActor;,include/engine/ram.h,low,provisional: pending player interaction/notification actor; independent of slot values
+0200054C,gPlayerGrabTarget,4,object,extern struct MotionTarget *gPlayerGrabTarget;,include/engine/ram.h,high,Grab target pending release by the player or an interruption.
 02000550,gPlayerBackgroundState,2,object,extern u16 gPlayerBackgroundState;,include/engine/ram.h,low,provisional: shared background/player state halfword
 02000554,gPlayerAbilityLatched,2,object,extern u16 gPlayerAbilityLatched;,include/engine/ram.h,low,provisional: ability request latch; ROM reader loads an unsigned halfword
 02000558,gForceDirectionMode,2,object,extern u16 gForceDirectionMode;,include/engine/ram.h,low,
@@ -214,7 +214,7 @@ addr,name,size,kind,decl,header,confidence,notes
 02000570,gPlayerSolarActionPending,2,object,extern u16 gPlayerSolarActionPending;,include/engine/ram.h,low,provisional: solar action pending flag; separate from four slot words
 02000580,gPlayers,10,object,extern struct Player *gPlayers[4];,include/player/player.h,low,the four player actors (slot 0 is the local player)
 02000590,gPlayerEffectPendingCount,2,object,extern u16 gPlayerEffectPendingCount;,include/engine/ram.h,low,provisional: pending player effect count; separate from actor pointers
-02000594,gPlayerNotificationPending,2,object,extern u16 gPlayerNotificationPending;,include/engine/ram.h,low,
+02000594,gPlayerGrabReleasePending,2,object,extern u16 gPlayerGrabReleasePending;,include/engine/ram.h,high,Initial bite attempted. Pending release on action cancellation or kind change.
 02000598,gMotionTargetRegistry,4,object,extern struct MotionTargetRegistry gMotionTargetRegistry;,include/engine/ram.h,high,Published by TargetRegistry_Init and cleared by TargetRegistry_Destroy.
 0200059C,gPlayerAttackEffect,4,object,extern u8 *gPlayerAttackEffect;,include/engine/ram.h,low,player attack effect singleton
 020005A0,gInventoryUseFlags,2,object,extern u16 gInventoryUseFlags;,include/engine/ram.h,low,inventory use-permission flags

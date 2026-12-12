@@ -114,7 +114,7 @@ extern struct PlayerSlotDisplay *gSpriteSlots;
 /* 0x02000190 */
 extern u32 gScriptedColliderManager;
 /* 0x02000594 */
-extern u16 gPlayerNotificationPending;
+extern u16 gPlayerGrabReleasePending; /* initial bite attempted */
 /* 0x02000260 */
 extern struct ControlPanel *gSegmentDisplay;
 /* 0x020001D0 */
@@ -425,8 +425,7 @@ extern u16 gPlayerBackgroundMode; /* provisional: background/player action mode 
 extern u16
     gPlayerInitialSlotValues[2]; /* two script-status values saved before the local player exists */
 /* 0x0200054C */
-extern void *
-    gPlayerPendingActor; /* provisional: pending player interaction/notification actor; independent of slot values */
+extern struct MotionTarget *gPlayerGrabTarget; /* held by the grab action until release */
 /* 0x02000550 */
 extern u16 gPlayerBackgroundState; /* provisional: shared background/player state halfword */
 /* 0x02000554 */

@@ -7,6 +7,8 @@
 
 struct Player;
 
+struct MotionTarget *Player_FindNearestVisibleTarget(struct Player *);
+
 /* Both calls in the dash pass zero as the unused third argument. */
 struct MotionTarget *Player_SelectNearestMotionTarget(struct Player *, u32, u32);
 

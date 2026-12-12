@@ -28,7 +28,7 @@ void Player_RecalculateDerivedStats(struct Player *);
 void Player_ClampStatsAndSyncStatus(struct Player *);
 void Player_InitializeStatsFromScript(struct Player *);
 void Player_RefreshBodyCollision(struct Player *);
-static inline void Player_SetPositionResetDuration(struct Player *player, u16 duration)
+static inline void Player_SetPositionResetDuration(struct Player *player, u32 duration)
 {
     player->positionResetValue = duration;
 }

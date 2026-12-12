@@ -1,3 +1,4 @@
+#include "player/attack/player_grab.h"
 #include "player/cues/player_cue_coordinates.h"
 #include "player/cutscene/player_cue_commands.h"
 #include "player/player_status_flags.h"
@@ -42,20 +43,7 @@ void Player_EnterKindTwo(struct Player *player)
     player->kindTwoEntered = 1;
     player->terrainRecoveryCounter = 0;
     player->actionCountdown = 0;
-    if (gPlayerPendingActor && gPlayerNotificationPending) {
-        if (!(((struct PlayerPendingNotification *)gPlayerPendingActor)->flags & 1)) {
-            if (((struct PlayerPendingNotification *)gPlayerPendingActor)->flags & 0x10)
-                ((struct PlayerPendingNotification *)gPlayerPendingActor)
-                    ->callback(((struct PlayerPendingNotification *)gPlayerPendingActor)->receiver,
-                               1, 60);
-            else
-                ((struct PlayerPendingNotification *)gPlayerPendingActor)
-                    ->callback(((struct PlayerPendingNotification *)gPlayerPendingActor)->receiver,
-                               1, 60);
-        }
-        gPlayerPendingActor = 0;
-        gPlayerNotificationPending = 0;
-    }
+    PlayerGrab_ReleasePending();
     Player_StopActionSounds(player);
     player->directionFrame = 0;
     player->collider.flags |= 4;
