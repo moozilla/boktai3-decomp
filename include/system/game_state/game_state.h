@@ -4,10 +4,28 @@
 #include "global.h"
 #include "scene/scene_value_equipment.h"
 
+/* Saved defeat counts. The actor categories follow MonsterCategory. Some
+ * variants share one count even when they have separate bestiary entries. */
+struct EnemyDefeatCounts {
+    s16 total;
+    s16 ghoul, mummy, spider, golem, skeleton;
+    s16 tentacle, mimic, sword, axe, octopus;
+    s16 lun, bat, crow, dog, slime;
+    s16 bee, ghost, ivy;
+    s16 counter55E; /* Ratatosk and script command 8954 */
+    s16 vorn;
+    s16 dragonPuppy, windCannon, vulcanCannon, garmrStatue;
+    s16 screamer, poisonHand, popbud;
+    u8 unk570[4];
+    s16 statue, plasmaCannon, axeArmor;
+    u8 unk57A[2];
+    s16 muspellHead, armor;
+};
+
 /*
  * The main game-state block behind gGameState (guess: save data plus world state; clearing
- * 0x30..0x77a resets a game). Built from the offsets seen across src/ (partial views in
- * src/fn/*.c). Only fields with a known access are named; unknown ranges are u8 unkXXX[N].
+ * 0x30..0x779 resets a game). Known fields come from the offsets accessed across src/.
+ * Unknown ranges are u8 unkXXX[N].
  * Names are provisional, "(guess)" marks unconfirmed interpretations. Array lengths are
  * bounded by the next known field, not proven.
  */
@@ -75,24 +93,11 @@ struct GameState {
     u8 unk524[0x10];
     s16 loanCount; /* 0x534: dark loans taken (tentative) */
     s16 unk536;
-    u16 counter538; /* (guess) capped at 9999 */
-    u8 unk53A[0x24];
-    u16 counter55E; /* (guess) capped at 9999 */
-    u8 unk560[0x2];
-    u16 counter562; /* (guess) capped at 9999 */
-    u8 unk564[0x2];
-    u16 counter566; /* (guess) capped at 9999 */
-    u8 unk568[0x2];
-    u16 counter56A; /* (guess) capped at 9999 */
-    u16 counter56C; /* (guess) capped at 9999 */
-    u16 popbudDefeatCount;
-    u8 unk570[4];
-    u16 counter574; /* (guess) capped at 9999 */
-    u16 counter576; /* (guess) capped at 9999 */
-    u8 unk578[0x4];
-    u16 counter57C; /* (guess) capped at 9999 */
-    u8 unk57E[0xC];
-    s16 targetFlagBonuses[5]; /* 0x58A: flag 7..11 modifier bonuses, units of 1/64 (tentative) */
+    struct EnemyDefeatCounts defeats; /* 0x538 */
+    u8 unk580[0xA];
+    /* Defeats credited to the first matching reaction bit (7..11).
+     * Player_GetScaledTargetFlagBonus awards one point per 64, up to 10. */
+    s16 targetFlagBonuses[5]; /* 0x58A */
     u8 unk594[2];
     s16 flags596; /* (guess) bit mask, bits 0-9 */
     s16 solarBankRate; /* 0x598: daily balance multiplier, in units of 1/64 */
@@ -179,8 +184,9 @@ struct GameState {
     s16 unk876;
     u8 unk878[0x2];
     s16 unk87A;
-    u16 counter87C; /* (guess) capped at 9999 */
-    u8 unk87E[6];
+    /* The indexed increment functions at 08227E2C and 08227E5C operate
+     * on adjacent sets of counters. Player indexing is tentative. */
+    s16 defeatsByPlayer[4];      /* 0x87C. Enemy deaths increment slot zero. */
     u16 actorDefeatsByPlayer[4]; /* tentative, incremented by the actor defeat record */
     s32 unk88C;
     s16 unk890;

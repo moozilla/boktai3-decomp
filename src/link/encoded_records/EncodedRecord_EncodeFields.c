@@ -21,7 +21,7 @@ void EncodedRecord_EncodeFields(u8 *record)
     EncodedRecord_WriteBits(record, 1, &bit, 3, 6);
     EncodedRecord_WriteBits(record, skip, &bit, 3, 6);
     EncodedRecord_WriteBits(record, gSessionState->region, &bit, 6, 6);
-    value = (s16)gGameState->counter538 >> 3;
+    value = gGameState->defeats.total >> 3;
     if (value > 255)
         value = 255;
     EncodedRecord_WriteBits(record, value, &bit, 8, 6);
