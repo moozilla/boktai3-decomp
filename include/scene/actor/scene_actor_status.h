@@ -2,10 +2,12 @@
 #define GUARD_SCENE_ACTOR_STATUS_H
 #include "scene/motion/scene_actor_chase_reaction.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
+#include "effects/particles/spark_particle_spawn.h"
 #include "player/player.h"
 #include "global.h"
 #include "engine/video/render.h"
 #include "engine/ram.h"
+#include "engine/math/random.h"
 #include "engine/runtime.h"
 #include "engine/engine_globals.h"
 #include "link/session/link_session_state.h"
@@ -15,7 +17,6 @@ void SceneActorPalette_BeginTransition(u32, u32, u32, s32, u32);
 void ActorShadow_Enable(void *);
 void ActorShadow_Disable(void *);
 s32 Mod(s32, s32);
-void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 s32 Math_Atan2(s32, s32);
 
 /* Signed countdown interpretation of the canonical raw halfword. */
@@ -377,14 +378,6 @@ static inline void ActorStatus_SetPendingBits(struct ChaseActor *actor, u16 bits
     actor->base.reactionFlags |= bits;
 }
 
-static inline u32 ActorStatus_RandomSample(const u16 *samples)
-{
-    u32 offset;
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    offset = gRandomIndex * 2;
-    return *(const u16 *)(offset + (u32)samples);
-}
-
 static inline u8 ActorStatus_ParticleHeading(s8 heading, s32 jitter)
 {
     return heading + jitter;
@@ -392,27 +385,24 @@ static inline u8 ActorStatus_ParticleHeading(s8 heading, s32 jitter)
 
 static inline void ActorStatus_Particles(struct ChaseActor *actor)
 {
-    u32 lifetime;
-    s32 t;
-    struct ContactPackedVector sparkSpec;
-    struct ContactPosition sparkPos;
-    /* flicker spark while the hit timer runs */
-    if ((*(u16 *)&actor->base.particleTimer) != 0) {
-        (*(u16 *)&actor->base.particleTimer)--;
-        if (actor->base.body.position.y >= 0 && Mod((*(u16 *)&actor->base.particleTimer), 4) == 0) {
+    /* Emit a pair of sparks every four frames, including the final frame. */
+    if (actor->base.particleTimer) {
+        actor->base.particleTimer--;
+        if (actor->base.body.position.y >= 0 && Mod(actor->base.particleTimer, 4) == 0) {
+            struct ContactPosition spread, position;
+            s32 verticalRange, speed;
             u8 baseAngle = actor->base.reactionDirection;
-            u32 rb;
+            u32 heading;
 
-            sparkPos = actor->base.body.position;
-            sparkPos.y +=(ActorStatus_RandomSample(gRandomTable) & 255);
-            rb = ActorStatus_ParticleHeading(
-                baseAngle, (s32)(ActorStatus_RandomSample(gRandomTable) & 31) - 16);
-            sparkSpec.x = 0x3C;
-            sparkSpec.y = 0x78;
-            sparkSpec.z = 0x28;
-            t = (ActorStatus_RandomSample(gRandomTable) & 7) + 4;
-            lifetime = (ActorStatus_RandomSample(gRandomTable) & 7) + 8;
-            SparkParticle_Spawn(&sparkPos, 2, &sparkSpec, rb, t, lifetime, 2, 1);
+            position = actor->base.body.position;
+            position.y += Random_NextSample() & 255;
+            heading = ActorStatus_ParticleHeading(baseAngle, (Random_NextSample() & 31) - 16);
+            spread.x = 0x3C;
+            spread.y = 0x78;
+            spread.z = 0x28;
+            speed = (Random_NextSample() & 7) + 4;
+            verticalRange = (Random_NextSample() & 7) + 8;
+            SparkParticle_Spawn(&position, 2, &spread, heading, speed, verticalRange, 2, 1);
         }
     }
 }
