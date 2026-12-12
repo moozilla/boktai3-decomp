@@ -1,105 +1,25 @@
-#include "global.h"
-#include "engine/engine.h"
+#include "npc/manager/scene_actor_lifecycle.h"
+#include "npc/story_character/scene_character.h"
 #include "engine/ram.h"
 #include "engine/task_manager.h"
 #include "scene/collision/packed_contact_vector.h"
 #include "scene/motion/scene_facing.h"
-struct Motion {
-    u8 pad0[9];
-    u8 angle;
-    u8 padA[0x2A];
-    u16 field34;
-    u16 field36;
-    u16 field38;
-    u8 pad3A[0x3E];
-};
-struct Tagged {
+
+/* Kuro uses the first halfword of the per-actor state as an animation group. */
+struct KuroState {
     u16 tag;
-    u8 pad2[0x14];
+    u8 unknown2[0x14];
     u16 field16;
-    u32 field18, field1C;
-};
-struct SceneNpc {
-    u8 pad0[2];
-    u8 field2;
-    u8 field3;
-    u8 mode;
-    u8 pad5;
-    u8 state;
-    u8 pad7;
-    u8 field8;
-    u8 field9;
-    u8 padA[2];
-    u16 fieldC;
-    u8 padE[2];
-    u32 field10;
-    u32 field14;
-    u8 field18;
-    u8 facing4;
-    u8 facing8;
-    u8 field1B;
-    u8 pad1C[4];
-    struct Tagged tagged;
-    u8 pad40[0x1C];
-    struct Motion motion;
-    u8 blockD4[0x8C];
-    u32 field160;
-    u8 pad164[4];
-    u8 block168[0x8C];
-    u16 field1F4;
-    u16 field1F6;
-    u32 field1F8;
-    u32 field1FC;
-    u32 field200;
-    u32 field204;
-    u8 pad208[0x13];
-    u8 field21B;
-    u8 pad21C[0xB0];
-    void *update;
-    void *callbacks[6];
+    void *attachment;
+    s32 paletteBlendFrames;
 };
 
-static inline void SceneNpc_SetCommandState(struct SceneNpc *npc, u8 state)
-{
-    npc->field2 = 0;
-    npc->field3 = 0;
-    npc->mode = state;
-    npc->field14 = 0;
-    npc->field8 = 1;
-}
-
-static inline void SceneNpc_EnterUpdate(struct SceneNpc *npc, void (*update)(void), u8 state)
-{
-    npc->state = state;
-    npc->update = update;
-    npc->field10 = 0;
-    npc->field9 = 1;
-    npc->field18 = 0;
-}
-
-struct SceneNpc *Actor_Allocate(s32 name, s32 variant);
-s32 Actor_InitMotion(struct SceneNpc *, s32 name, struct PackedContactVector *, s32 angle);
-s32 Actor_InitDrawable(struct SceneNpc *, s32 kind, s32 a, s32 b, s32 c);
-void Actor_InitShadow(struct SceneNpc *, u32, s32, s32, s32);
-void SceneMessages_RegisterReceiver(void *, s32, s32);
-void Actor_InitResources(void *, struct SceneNpc *, s32, s32);
-void Actor_LinkToManager(void *, struct SceneNpc *);
-void Actor_InitBehaviorFromScript(void *, struct SceneNpc *);
-void DisplayAnimation_SetFlags(void *, u32);
-void Actor_DisableShadow(struct SceneNpc *);
-s32 Actor_SetMirroredFourWayAnimation(struct SceneNpc *, s32, s32, s32, s32, s32);
-u32 ParticlePool_Create(void);
-void Otenko_EnterProjectedIdle(void *, struct SceneNpc *);
-void Otenko_OnStateChange(void);
-void Otenko_OnUpdate(void);
-void Otenko_OnModeUpdate(void);
-void Otenko_OnStateUpdate(void);
-void Otenko_OnStateEffectUpdate(void);
-void Otenko_OnDestroy(void);
+void SceneMessages_RegisterReceiver(void *, int, int);
+int Actor_InitBehaviorFromScript(void *, struct SceneActor *);
+s32 DisplayAnimation_SetFlags(struct DisplayAnimation *, u32);
+int SceneCharacter_GetPathNodeState(struct SceneActor *);
 void Actor_OnIdleUpdate(void);
 void Actor_OnHiddenIdleUpdate(void);
-void Otenko_FollowSceneTarget(void);
-void Otenko_PlayAnimation12(void);
 void Actor_OnConfiguredAnimationUpdate(void);
 void Kuro_EnterRequestedState(void);
 void Kuro_OnFrameUpdate(void);
@@ -109,28 +29,48 @@ void Kuro_OnVisibilityUpdate(void);
 void Kuro_DispatchReceiverCallback(void);
 void Kuro_EnterIdleFacing(void);
 void Kuro_UpdateState17AnimationA(void);
-u8 SceneCharacter_GetPathNodeState(struct SceneNpc *);
+
+static inline s32 Kuro_InitActor(struct SceneNpc **out, s32 name, s32 variant,
+                                 const struct ContactPosition *position, s32 angle, s32 model,
+                                 u32 tag)
+{
+    struct SceneActor *actor;
+    struct KuroState *state;
+    s32 status = 0;
+
+    actor = Actor_Allocate(name, variant);
+    if (!actor || Actor_InitMotion(actor, name, position, angle) < 0 ||
+        Actor_InitDrawable(actor, 2, model, 0, 0) < 0) {
+        status = -1;
+    } else {
+        state = (struct KuroState *)actor->unknown20;
+        state->tag = tag;
+        state->field16 = 0;
+        state->attachment = NULL;
+        state->paletteBlendFrames = 0;
+        *out = (struct SceneNpc *)actor;
+    }
+    return status;
+}
 
 /* Creates a scene NPC (model E00E) named -n, variant -k (default 2), at -p
    facing -d, keeping tag (0 or 1, from its two registry callers) at +0x20;
    behavior -i (0, 1, 2, 4, 8) as in Otenko_CreateFromScript. */
 void Kuro_Create(u32 tag)
 {
-    struct Tagged *t;
-    s32 speed;
-    // The model id as one local for both calls; with the literal in each call
-    // agbcc kept it in sb (found by tools/translate.py).
     s32 model = 0xE00E;
-    void *manager = gSceneActorListManager;
+    struct SceneActorManager *manager = gSceneActorListManager;
+    struct SceneActorBody *body;
+    s32 height;
     s32 name;
     s32 variant;
     s32 angle;
     struct SceneNpc *npc;
     struct PackedContactVector position;
-    u32 zero;
-    struct Motion *motion;
+
     if (!manager)
         return;
+
     name = Script_GetKeywordValue('n', 0);
     variant = Script_GetKeywordValue('k', 2);
     if (Script_SeekToKeyword('p')) {
@@ -143,39 +83,34 @@ void Kuro_Create(u32 tag)
         position.z = 0;
     }
     angle = Script_GetKeywordValue('d', 0);
-    zero = 0;
-    npc = Actor_Allocate(name, variant);
-    if (!npc)
+
+    if (Kuro_InitActor(&npc, name, variant, (const struct ContactPosition *)&position, angle,
+                       model, tag) < 0)
         return;
-    if (Actor_InitMotion(npc, name, &position, angle) < 0)
-        return;
-    if (Actor_InitDrawable(npc, 2, model, 0, 0) < 0)
-        return;
-    t = &npc->tagged;
-    npc->tagged.tag = tag;
-    t->field16 = 0;
-    t->field18 = 0;
-    t->field1C = 0;
-    motion = &npc->motion;
-    speed = 200;
-    motion->field34 = 0;
-    motion->field36 = speed;
-    motion->field38 = zero;
-    Actor_InitShadow(npc, npc->field160, 1, 0, 0x40);
-    SceneMessages_RegisterReceiver(npc->block168, name, 5);
-    npc->motion.angle = angle;
+
+    body = &npc->body;
+    height = SCENE_NPC_SHORT_MOTION_OFFSET;
+    body->positionOffset.x = 0;
+    body->positionOffset.y = height;
+    body->positionOffset.z = 0;
+    Actor_InitShadow((struct SceneActor *)npc, (s32)npc->display.position, 1, 0, 0x40);
+    SceneMessages_RegisterReceiver(&npc->receiver, name, 5);
+    npc->body.direction = angle;
     npc->facing8 = SceneFacing_EightWay(angle);
     npc->facing4 = SceneFacing_FourWay(angle);
+
     Task_SetManager(Kuro_EnterRequestedState, &npc->callbacks[5]);
     Task_SetManager(Kuro_OnFrameUpdate, &npc->callbacks[0]);
     Task_SetManager(Kuro_OnBehaviorUpdate, &npc->callbacks[1]);
     Task_SetManager(Kuro_TickStateAndPalette, &npc->callbacks[2]);
     Task_SetManager(Kuro_OnVisibilityUpdate, &npc->callbacks[3]);
     Task_SetManager(Kuro_DispatchReceiverCallback, &npc->callbacks[4]);
-    npc->field1B = angle;
-    Actor_InitResources(manager, npc, model, 0);
-    Actor_LinkToManager(manager, npc);
-    Actor_InitBehaviorFromScript(manager, npc);
+    npc->targetAngle = angle;
+
+    Actor_InitResources(manager, (struct SceneActor *)npc, model, 0);
+    Actor_LinkToManager(manager, (struct SceneActor *)npc);
+    Actor_InitBehaviorFromScript(manager, (struct SceneActor *)npc);
+
     switch (Script_GetKeywordValue('i', 0)) {
         case 0:
             SceneNpc_SetCommandState(npc, 1);
@@ -184,13 +119,14 @@ void Kuro_Create(u32 tag)
         case 1:
             SceneNpc_SetCommandState(npc, 0);
             SceneNpc_EnterUpdate(npc, Actor_OnHiddenIdleUpdate, 1);
-            DisplayAnimation_SetFlags(npc->blockD4, 1);
-            Actor_DisableShadow(npc);
+            DisplayAnimation_SetFlags(&npc->display, 1);
+            Actor_DisableShadow((struct SceneActor *)npc);
             break;
         case 2:
-            npc->field21B = 1;
-            if ((s8)npc->block168[0x8B] >= 0) {
-                SceneNpc_SetCommandState(npc, SceneCharacter_GetPathNodeState(npc));
+            npc->controlled = 1;
+            if (npc->routeId >= 0) {
+                SceneNpc_SetCommandState(npc,
+                                         SceneCharacter_GetPathNodeState((struct SceneActor *)npc));
                 SceneNpc_EnterUpdate(npc, Actor_OnIdleUpdate, 2);
             } else {
                 SceneNpc_SetCommandState(npc, 6);
