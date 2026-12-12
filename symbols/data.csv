@@ -51,14 +51,14 @@ addr,name,size,kind,confidence,source,notes
 086140EC,gObjShapeSizes,20,table,low,ObjShape_InitTables,OBJ width (low byte) and height (high byte) per shape and size
 08614D4C,gScalarApproachProfileCoefficients,20,table,low,ScalarApproach_ProfileCoefficient,Coefficient per scalar approach profile
 08614D6C,gScriptArchiveTable,60,table,low,ScriptProc_Start,Script archive entries searched by ScriptProc_Start
-08E5FA6C,gWeaponCueRecords,EC0,table,low,Player_SelectActionCue,64-byte weapon combo and equipment effect records
-08E6092C,gEquipmentDefinitions,18,table,low,SceneHud_RefreshEquipmentAvailability,"32-byte equipment definitions: name, required level, graphics; entry 47 is unarmed"
-08E60944,gGameStateDefinitionEntries,5C8,table,low,GameState_GetDefinitionEntry,32-byte definition rows returned by GameState_GetDefinitionEntry
-08E60F0C,gHudAlternateEquipmentDescriptor,3C,table,low,Hud_InitAlternateLayout,Equipment descriptor for the alternate HUD layout
-08E60F48,gSpecialAttackTable,4,table,low,GameState_GetUnlockDescriptor,Special attack (gun frame) records from index 0 (0 is empty)
-08E60F4C,gSpecialAttackEntries,34,table,low,Player_GetSpecialAttackDescriptor,Special attack records from index 1 (gSpecialAttackTable + 4)
-08E60F80,gConsumableDefinitions,300,table,low,Shop_PopulateConsumableGrid,Consumable item definitions with stat transfer profiles
-08E61280,gItemActionDefinitions,370,table,low,PauseMenu_ApplyItemSlot,Item action definitions: action kind and effect values
+08E5FA6C,gWeaponCueRecords,EC0,table,high,Player_UpdateWeaponCueCombo,"59 records with animation speed and five 12-byte phases"
+08E6092C,gEquipmentDefinitions,18,table,high,Transformation_ComputeResultEquipment,"49 equipment descriptors of 32 bytes each. Grade cue IDs at +21, transformation links at +24. Row 47 also supplies the alternate HUD"
+08E60944,gGameStateDefinitionEntries,5C8,table,high,GameState_GetDefinitionEntry,"Interior pointer at equipment row +24 with the same 32-byte stride and indices 0 through 48"
+08E60F0C,gHudAlternateEquipmentDescriptor,3C,table,high,Hud_InitAlternateLayout,"Equipment descriptor 47, followed by descriptor 48"
+08E60F48,gSpecialAttackTable,4,table,high,GameState_GetUnlockDescriptor,"Index zero aliases the last four bytes of equipment 48. Unlock IDs 1 through 13 index gSpecialAttackEntries"
+08E60F4C,gSpecialAttackEntries,34,table,high,Player_GetSpecialAttackDescriptor,"13 four-byte action records with one-based ID, base power, cost and size class"
+08E60F80,gConsumableDefinitions,300,table,high,Transformation_ComputeResultEquipment,"48 accessory rows with two effects, shop price, forge rank, type and slot"
+08E61280,gItemActionDefinitions,370,table,high,PauseMenu_ApplyItemSlot,"55 item rows with category, use condition, action, aging limit, two effect values and shop price"
 08E6290C,gLinkPlayerDefaultActionState,8,table,medium,Player_RestoreLinkedActionState,"Shared bytes in director scene 5 step 0 message 0 at +4. Also read by linked player restoration"
 08E8791C,gScriptEngineCommands,40,table,medium,Script_RegisterEngineCommands,Engine script commands: keyword hash and handler pairs
 08E8795C,gSunClockPaletteBlends,C,table,low,Palette_GetStateBlendIndices,From/to palette blend indices per sun clock state or phase

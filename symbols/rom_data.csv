@@ -40,6 +40,6 @@ start,end,kind,unit,identified,evidence
 08DD6BA0,08E5F044,scripts,GCL procedures,558244,tools/gclsubset decodes the offset-zero procedure and all nonzero slots
 08E5F044,08E5F048,scripts,GCL main size,4,tools/gclsubset/bank.js links this from the main block
 08E5F048,08E5FA6C,scripts,GCL main,2596,tools/gclsubset recompiles the main block
-08E5FA6C,08E615F0,tables,Equipment and item records,0,Player_SelectActionCue through PauseMenu_ApplyItemSlot (symbols/data.csv)
+08E5FA6C,08E615F0,tables,Equipment and item records,7044,"59 combos, 49 swords, 13 special actions, 48 accessories, 55 items (tools/assets/gear.py)"
 08E615F0,08E8791C,tables,Cutscene messages and step lists,156460,SceneMessages_GetEventMessage and tools/assets/cutscenes.py
 08E8791C,08E88144,tables,Script commands and runtime tables,0,gScriptEngineCommands through the C runtime data (symbols/data.csv)

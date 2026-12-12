@@ -590,3 +590,73 @@ The terminal zero word up to the next archive is regenerated separately,
 like the four zero bytes after the last OBJ part in the sibling 98F5
 archive. Neither word is pixel data. The engine does not tell us the
 purpose of the zero word at the start of the header.
+
+## Forging and inventory definitions
+
+`tools/assets/gear.py` decodes the tables between GCL main and the
+director data. Export JSON under `build/` and compile a separate image.
+
+~~~sh
+build/venv/bin/python tools/romsource.py extract build/equipment gear
+build/venv/bin/python tools/romsource.py build build/equipment -o build/forging.gba
+~~~
+
+Each file in `build/equipment/gear/` is an array in ROM order. The
+indices are decimal. `data/items.csv` uses hexadecimal IDs. In particular,
+the game's table named `gConsumableDefinitions` indexes accessories.
+The separate `gItemActionDefinitions` contains the Healing Potion, food
+and key items.
+
+| File | Address | What to edit | Code evidence |
+|---|---|---|---|
+| combos.json | 08E5FA6C | Base animation speed and up to five phases. Kind 0 ends the sequence. | Player_UpdateWeaponCueCombo, Player_HasWeaponComboEntry |
+| swords.json | 08E6092C | Type, required level, action stat, price, modifiers, three grade-specific combo IDs and transformation links | Player_CalculateActionStat, Transformation_ComputeResultEquipment |
+| specials.json | 08E60F4C | Base power, cost and size class, IDs 1–13 | Player_GetSpecialAttackPower, Player_SpawnSelectedAttackProjectile |
+| accessories.json | 08E60F80 | Two effect records, price, forge rank, type and slot | Shop_PopulateConsumableGrid, Transformation_ApplyResult |
+| items.json | 08E61280 | Action, use conditions, aging, effects and price | Inventory_GetItemUseCondition, Inventory_AgeItems, PauseMenu_ApplyItemSlot |
+
+`element` denotes the type that the result routine compares across swords
+and accessories. Accessory rank zero normally makes the entry unavailable
+in the selection menu. Editing a definition does not change the modifiers
+and combo already stored in an existing sword instance.
+`Inventory_InitEquipmentEntryFromDescriptor` copies twelve bytes at +12
+into the instance when awarding a new sword. `ActionRecord_CopyFromEntry`
+copies those bytes back over the definition at use time.
+
+### An alternate recovery for broken equipment
+
+The broken branch reads only link slot 6. In the original data, a broken
+Nameless Sword (29) with a Rune Gauntlet (32) becomes Gram (37). Try
+making that result available from a second broken sword of the same type.
+
+~~~python
+from pathlib import Path
+from tools.assets import gear
+
+s = gear.describe()["source"]
+assert gear.evaluate(29, 32, condition=0, source=s)["kind"] == 37
+assert gear.evaluate(0, 32, condition=0, source=s)["kind"] == 0
+s["swords"][0]["broken"] = 37
+outcome = gear.evaluate(0, 32, condition=0, source=s)
+assert outcome["kind"] == 37 and outcome["slot"] == 6
+image, report = gear.rebuild(s)
+Path("build/gram.gba").write_bytes(image)
+~~~
+
+When condition is positive, the five upgrade candidates are checked
+in the order of physical slots 0, 1, 2, 3 and 5. Slot 4 is a separate
+fallback for an accessory of too low a rank and different type.
+`null` means no link. The preview models the exact decision at 0801B600.
+The later minigame score sets final condition, and a separate roll
+controls modifiers. `tests/tools/test_gear.py` runs the cartridge function
+against stock and edited definitions for every combination of descriptor,
+accessory, grade and broken or full condition. It includes pairs the menu
+may hide. Each test compares the full resulting 16-byte inventory entry.
+
+`gear.rebuild(source, rom=image)` preserves unrelated changed rows and
+refuses to overwrite changes to the same row. Descriptor 47 supplies
+the alternate HUD. The last four bytes of descriptor 48 are shared with
+special-action index zero, so edits that change those slots are refused.
+Fields with an `unknown` prefix are preserved values with unresolved
+meaning. An accepted edit can still affect balance or trigger behavior
+that has never been tested in a normal playthrough.

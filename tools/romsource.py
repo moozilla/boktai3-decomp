@@ -5,10 +5,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 if __package__:
-    from .assets import common_tiles
+    from .assets import common_tiles, gear
     from . import romlib
 else:
-    from assets import common_tiles
+    from assets import common_tiles, gear
     import romlib
 
 
@@ -31,7 +31,10 @@ class Source:
         return files
 
 
-SOURCES = (Source("common", common_tiles.START, common_tiles.END, common_tiles, "Common OBJ frames"),)
+SOURCES = (
+    Source("common", common_tiles.START, common_tiles.END, common_tiles, "Common OBJ frames"),
+    Source("gear", gear.START, gear.END, gear, "Equipment and item records"),
+)
 BUILD = Path(romlib.ROOT) / "build"
 
 
