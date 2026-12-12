@@ -12,60 +12,32 @@ s32 PlayerParticleCloud_ScatterAnchors(void)
     const u16 *table;
     union ParticleRandomTableSource source;
     s32 i;
-    s32 bias;
-    u32 *indexPtr;
-    u32 mask;
+
     if (!p)
         return -1;
+
     particle = p->particles;
     source.halves[0] = (u16)RANDOM_TABLE_ADDR;
     source.halves[1] = RANDOM_TABLE_ADDR >> 16;
     table = ParticleRandom_GetTable(&source);
-    indexPtr = &gRandomIndex;
-    mask = 1023;
-    bias = -512;
-    for (i = 39; i >= 0; i--, particle++) {
-        u32 sampleIndex;
-        sampleIndex = *indexPtr;
-        sampleIndex++;
-        sampleIndex &= mask;
-        *indexPtr = sampleIndex;
-        {
-            s32 coordinate;
-            u32 random = table[sampleIndex];
-            coordinate = (u16)particle->origin.x;
-            coordinate += bias;
-            random &= mask;
-            coordinate += random;
-            {
-                u32 raw = (u16)particle->origin.x;
-                if ((s32)raw < 0)
-                    coordinate = 0;
-            }
-            particle->origin.x = coordinate;
-        }
-        sampleIndex++;
-        sampleIndex &= mask;
-        *indexPtr = sampleIndex;
-        {
-            const u16 *sample;
-            s32 coordinate;
-            u32 random;
-            sampleIndex *= 2;
-            sampleIndex += (u32)table;
-            sample = (const u16 *)sampleIndex;
-            random = *sample;
-            coordinate = (u16)particle->origin.z;
-            coordinate += bias;
-            random &= mask;
-            coordinate += random;
-            {
-                u32 raw = (u16)particle->origin.z;
-                if ((s32)raw < 0)
-                    coordinate = 0;
-            }
-            particle->origin.z = coordinate;
-        }
+
+    for (i = 0; i < 40; i++, particle++) {
+        s32 x, z;
+        s32 minX, minZ;
+        s32 sample;
+
+        sample = ParticleRandom_ReadDirectSample(table);
+        x = (u16)particle->origin.x;
+        minX = x - 512;
+        x = minX + (sample & 1023);
+        particle->origin.x = x;
+
+        sample = ParticleRandom_ReadDirectSample(table);
+        z = (u16)particle->origin.z;
+        minZ = z - 512;
+        z = minZ + (sample & 1023);
+        particle->origin.z = z;
+
         particle->origin.y += 4096;
         particle->anchor = &particle->origin;
     }
