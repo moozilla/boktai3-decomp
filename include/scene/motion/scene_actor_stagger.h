@@ -6,11 +6,26 @@
 #include "scene/motion/scene_actor_chase_shared.h"
 #include "npc/manager/scene_actor_animation.h"
 #include "scene/actor/scene_actor_status.h"
+#include "scene/actor/scene_actor_init_actor.h"
 
 static inline void SceneActorStagger_Begin(struct ChaseActor *actor)
 {
     SceneActorChase_SetMotionFlags(actor, 0x20);
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 3);
+}
+
+static inline void SceneActorStagger_ResetMotion(struct ChaseActor *actor)
+{
+    ActorStatus_ClearMotionFlags(actor, 1);
+    actor->base.restart = 0;
+}
+
+/* SceneActorMovement_UpdateAnimationAndTerrain uses these flags for the
+ * movement probe and the nearby effect when an animation frame starts. */
+static inline void SceneActorStagger_EnableMovementEffects(struct ChaseActor *actor)
+{
+    SceneActorChase_SetActorFlags(actor, 0x2000);
+    MonsterInit_SetStatusFlags(actor, 0x10000);
 }
 
 static inline void SceneActorStagger_SpawnSparks(struct ChaseActor *actor)

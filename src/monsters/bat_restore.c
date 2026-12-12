@@ -215,11 +215,9 @@ void Bat_UpdateRecoilRecovery(struct ChaseActor *actor, s32 frame)
             Sound_PlaySong(0xD4);
             Sound_PlaySong(0x12A);
         }
-        ActorStatus_ClearMotionFlags(actor, 1);
-        actor->base.restart = 0;
+        SceneActorStagger_ResetMotion(actor);
     }
-    SceneActorChase_SetActorFlags(actor, 0x2000);
-    MonsterInit_SetStatusFlags(actor, 0x10000);
+    SceneActorStagger_EnableMovementEffects(actor);
     if (frame <= 17 && animation->index == 0 && animation->elapsed == (animation->duration != 0) &&
         animation->duration != 1)
         animation->elapsed = 0;
