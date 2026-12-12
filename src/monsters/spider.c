@@ -1,3 +1,4 @@
+#include "engine/math/random.h"
 #include "scene/motion/scene_actor_displacement.h"
 #include "scene/actor/scene_actor_init_actor.h"
 #include "scene/motion/scene_actor_chase_shared.h"
@@ -293,31 +294,31 @@ static inline s32 Random(void)
     }
 }
 
-void Spider_SelectRecoveryRoute(struct ChaseActor *a, s32 frame)
+void Spider_SelectRecoveryRoute(struct ChaseActor *actor, s32 frame)
 {
-    struct Spider *context = a->base.context;
-    struct SceneActorBody *actor = &a->base.body;
+    struct Spider *context = actor->base.context;
+    struct SceneActorBody *body = &actor->base.body;
     struct SceneActorChaseGroup *group;
-    SceneActorControl_TakeFlag(&a->base.field2B2);
-    SceneActorAnimation_SelectDirectionalEntry(a, 14);
+    SceneActorControl_TakeFlag(&actor->base.field2B2);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 14);
     if (frame <= context->recoveryDelay)
         return;
-    group = &a->group;
+    group = &actor->group;
     ClearContext_SelectRecoveryRoute((struct SceneActorReactionMotionFlags *)&context->flags62C,
                                      ~4);
-    if (a->base.paletteOffset == 0 && SceneActorControl_CreateFromPosition(actor) >= 0) {
-        SceneActorDelay_Prepare((void *)&group->saved, a->base.onAlternateEntry, 7, 60);
-        Chase_SetCtl(a, SceneActorReaction_RestoreAlternateAfterDelay, 14);
-        Chase_SetState(a, 3, 1, 0);
+    if (actor->base.paletteOffset == 0 && SceneActorControl_CreateFromPosition(body) >= 0) {
+        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 60);
+        Chase_SetCtl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
+        Chase_SetState(actor, 3, 1, 0);
     } else {
-        if (((Random() >> 3) & 3) == 0) {
-            SceneActorDelay_Prepare((void *)&group->saved, a->base.onAlternateEntry, 7, 60);
-            Chase_SetCtl(a, SceneActorReaction_RestoreAlternateAfterDelay, 14);
-            Chase_SetState(a, 3, 1, 0);
+        if (((Random_NextSample() >> 3) & 3) == 0) {
+            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 60);
+            Chase_SetCtl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
+            Chase_SetState(actor, 3, 1, 0);
         } else {
-            SceneActorDelay_Prepare((void *)&group->saved, a->base.onStanding, 5, 60);
-            Chase_SetCtl(a, SceneActorReaction_RestoreAlternateAfterDelay, 14);
-            Chase_SetState(a, 3, 1, 0);
+            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onStanding, 5, 60);
+            Chase_SetCtl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
+            Chase_SetState(actor, 3, 1, 0);
         }
     }
 }
