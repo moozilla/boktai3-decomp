@@ -54,6 +54,7 @@ r700:0x92:t1,entrance_z,high,"959 adjusts player position by facing. 928 passes 
 r700:0x94:t9,entrance_on_start,high,"928 stores argument six here then calls the same procedure immediately if set"
 r700:0x98:t9,entrance_on_finish,high,"928 stores argument seven and 929 calls it on completion"
 r700:0x9c:t1,exit_facing,high,971 derives this from the box and player angle. 952 passes it to compute_entrance_point
+r700:0xad.5:t4,challenge_enemy_effect,medium,"1144 and 15167 set for defeat events and missions, keyword L sets 0x8000 to change attachment event 0 to 3"
 r700:0xad.7:t4,show_mission_objective,high,1193 copies argument one here. 1196 checks it before opening the mission announcement
 r700:0xb.1:t4,message_pending,medium,"1022 sets this before the message callback; 5737 and 5741 set it before posing a question"
 r700:0xb.6:t4,skip_exit_fade,high,901 sets this bit. 955 checks before requesting a screen fade
@@ -64,6 +65,7 @@ r700:0xca:t1,container_x,high,"1127 adds 64 or 128 to X based on neighbor height
 r700:0xcc:t1,container_z,high,"1127 adds 64 or 128 to Z based on neighbor height, used by DDCF and mimic BEF5"
 r700:0xce:t1,container_base_height,high,"1127 first terrain query at original coordinates, forwarded only to mimic BEF5"
 r700:0xd0:t1,neighbor_height,high,1127 compares the three neighboring samples to the height at its origin
+r700:0xe6:t2,enemy_level_override,high,"12006 writes, 15167 uses as the base when nonzero before adding its offset"
 r700:0xed.0:t4,counting_enemies,high,1193 resets and 1204 enables before 1206 increments r700[0xef]
 r700:0xed.1:t4,mission_ending,high,guard set by both completion 1213 and failure 1216 to prevent reentry
 r700:0xed.2:t4,mission_failed,high,1213 clears and 1217 sets this. 7720 restarts only when clear

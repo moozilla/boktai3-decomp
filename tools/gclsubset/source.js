@@ -148,9 +148,12 @@ const GclSource = (M => {
       if (["key","text","ref"].includes(this.t)) {
         const kind = this.next();
         this.expect("(");
+        const start = this.pos, numericKey = kind === "key" && /^\d/.test(this.t);
         const value = kind === "key" ? this.key() : kind === "ref" ? this.target() : this.integer();
+        const node = {kind, value};
+        if (numericKey) this.marks?.keyLiterals?.set(node, {start, end:this.previousEnd});
         this.expect(")");
-        return {kind, value};
+        return node;
       }
       if (this.match("$")) {
         const field = this.symbols?.addresses.get(this.t);

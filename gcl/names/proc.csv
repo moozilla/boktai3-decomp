@@ -175,6 +175,7 @@ proc,name,params,confidence,evidence
 1154,actor_name_of,id,high,"switch maps character IDs to instance keys. 1677 sets SceneCharacter_Place -n from the return value"
 1155,place_character_default,"id,x,z,direction,proc",low,"place_character with w=(256, 512, 1024)"
 1156,spawn_ghost_npc,"name,x,z,talk_proc",medium,"passes the resolved actor name and a talk procedure to Ghost; 5757 supplies Johnny and johnny_talk"
+1159,count_level_modifiers,,medium,counts the low four bits of gs byte 75E for dungeon level scaling in 15167
 1165,place_floor_switch_custom,"name,switch_no,x,z,tile,pressed_handler,released_handler,d,s,f,on_press,on_release",medium,"floor height at x,z, then spawn_floor_switch with every option"
 1166,spawn_floor_switch,"name,switch_no,x,y,z,tile,pressed_handler,released_handler,d,s,f,on_press,on_release",medium,FloorSwitch with every option given
 1172,place_light_fixture,"name,state,timeout,script,x,y,z,argument",high,"1173 with region lookup enabled. LightFixture_ScriptCreate reads state, timeout and script"
@@ -272,21 +273,21 @@ proc,name,params,confidence,evidence
 1480,start_options_tutorial,,high,"options tutorial debug print; indexes table 2448 using the selection from 1473"
 1481,initialize_boot_tutorial,,high,"startup tutorial debug print; initializes chapter and counter then calls 1474"
 1493,enemy_level,offset,high,"returns 15167 with the level adjustment used for enemy and boss HP and attack formulas"
-1495,spawn_bok_by_kind,"name,kind,path",medium,"picks one of procs [1496, 1497, 1498, 1499, 1500] by kind"
+1495,spawn_bok_by_kind,"name,kind,path,point,level_offset",high,cases 1 2 3 10 11 choose a Bok and duplicate path as its alternate route
 1496,spawn_bok_1,"name,path",medium,"enemy spawner: creates the bok family (docs/ASSETS.md, 1496-1627)"
 1497,spawn_bok_2,"name,path",medium,"enemy spawner: creates the bok family (docs/ASSETS.md, 1496-1627)"
 1498,spawn_bok_3,"name,path",medium,"enemy spawner: creates the bok family (docs/ASSETS.md, 1496-1627)"
 1499,spawn_bok_4,"name,path",medium,"enemy spawner: creates the bok family (docs/ASSETS.md, 1496-1627)"
 1500,spawn_bok_5,"name,path",medium,"enemy spawner: creates the bok family (docs/ASSETS.md, 1496-1627)"
-1501,spawn_mummy_by_kind,"name,kind,path",medium,"picks one of procs [1502, 1503, 1504] by kind"
+1501,spawn_mummy_by_kind,"name,kind,path,point,alternate_path,level_offset",high,cases 0 1 2 forward two route IDs around a point index to 1502 through 1504
 1502,spawn_mummy_1,"name,path",medium,"enemy spawner: creates key 6913 (docs/ASSETS.md, 1496-1627)"
 1503,spawn_mummy_2,"name,path",medium,"enemy spawner: creates key 6913 (docs/ASSETS.md, 1496-1627)"
 1504,spawn_mummy_3,"name,path",medium,"enemy spawner: creates key 6913 (docs/ASSETS.md, 1496-1627)"
-1505,spawn_golem_by_kind,"name,kind,path",medium,"picks one of procs [1506, 1507, 1508, 9737] by kind"
+1505,spawn_golem_by_kind,"name,kind,path,point,level_offset",high,"cases 0 1 3 11 choose 1506 1507 1508 or 9737, forwarding the route and level offset"
 1506,spawn_golem_1,"name,path",medium,"enemy spawner: creates key 98EC (docs/ASSETS.md, 1496-1627)"
 1507,spawn_golem_2,"name,path",medium,"enemy spawner: creates key 98EC (docs/ASSETS.md, 1496-1627)"
 1508,spawn_golem_3,"name,path",medium,"enemy spawner: creates key 98EC (docs/ASSETS.md, 1496-1627)"
-1509,spawn_skeleton_by_kind,"name,kind,path",medium,"picks a skeleton spawner by kind (5, 6, 7, 1285...)"
+1509,spawn_skeleton_by_kind,"name,kind,path,point,level_offset",high,low byte selects category 5 6 7 and high byte selects palette offset 0 5 12
 1510,spawn_skeleton_1,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
 1511,spawn_skeleton_2,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
 1512,spawn_skeleton_3,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
@@ -298,7 +299,7 @@ proc,name,params,confidence,evidence
 1518,spawn_skeleton_9,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
 1519,spawn_skeleton_10,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
 1520,spawn_skeleton_11,"name,path",medium,"enemy spawner: creates key AD03 (docs/ASSETS.md, 1496-1627)"
-1521,spawn_dog_by_kind,"name,kind,path",medium,"picks one of procs [1522, 1523, 1524, 1525] by kind"
+1521,spawn_dog_by_kind,"name,kind,path,point,level_offset",high,cases 0 3 1 2 choose palette and stats. Scene 4006 point and level verified in Dog_Init
 1522,spawn_dog_1,"name,path",medium,enemy spawner: creates key F836
 1523,spawn_dog_2,"name,path",medium,enemy spawner: creates key F836
 1524,spawn_dog_3,"name,path",medium,enemy spawner: creates key F836
@@ -342,8 +343,8 @@ proc,name,params,confidence,evidence
 1577,spawn_ghost_by_kind,"name,kind,path",medium,"picks one of procs [1579, 1580] by kind"
 1579,spawn_ghost_1,"name,path",medium,"enemy spawner: creates key CCD3 (docs/ASSETS.md, 1496-1627)"
 1580,spawn_ghost_2,"name,path",medium,"enemy spawner: creates key CCD3 (docs/ASSETS.md, 1496-1627)"
-1581,place_mimic,"name,path,x,z",medium,proc_1127 then spawn_mimic
-1582,spawn_mimic,"name,path",medium,"enemy spawner: creates key BEF5 (docs/ASSETS.md, 1496-1627)"
+1581,place_mimic,"name,palette,x,z,lift,level_offset",high,"1127 positions the mimic, then 1582 forwards palette and height offset to BEF5"
+1582,spawn_mimic,"name,palette,x,z,lift,level_offset,on_defeat",high,"Mimic_Init reads -C palette and -f lift. Position comes from 1127, not the forwarded coordinates"
 1585,spawn_octopus,"name,path",medium,"enemy spawner: creates key 3F99 (docs/ASSETS.md, 1496-1627)"
 1586,spawn_ivy_default,"name,path,point,level",low,spawn_ivy with proc 0x633
 1587,place_ivy_remains,"x,y,z",medium,display track with the ivy sprite D638; proc 3278 logs 'placing ivy as destroyed remains'
@@ -429,6 +430,7 @@ proc,name,params,confidence,evidence
 3370,place_tree_mission_rewards,,high,"three placements in 1248 for records 6–8, dungeon 2 in 1202 and 2582"
 3742,add_white_forest_track,"id,x,y,z",low,display_track_add resource 0x2D86 at a position; White Forest stages place four of them
 3870,place_forest_mission_rewards,,medium,"three placements in 1248 for records 9–11, dungeon 3 in 1202 and 2583, with surrounding dungeon props"
+4005,spawn_forest_patrols,,high,"scene 4006 calls 1521 twice, changing the second patrol start point during Escape"
 4279,pirate_island_tile_animations,,low,TileAnimation_Configure 0x554; used by 17 Pirate Island scenes
 4932,set_area_story,"area,value",high,sets an area story flag; prints NNNエリアのストーリーフラグを更新 (update area NNN story flag)
 4941,place_pushable_block,"name,path,slot,type",high,"finds the path point then places the named object at x and z minus 128; 5757 uses it for all six blocks"
@@ -541,6 +543,7 @@ proc,name,params,confidence,evidence
 7720,save_mission_result,,high,"saves the three mode bits, success flag, rank and timer. Restarts unless 1217 set the failure bit"
 8796,place_character,"id,x,z,direction,w_b,w_c,t",low,"actor_name_of(id); id 1 places a SceneNpc once, others registry 8EA3"
 8808,place_island_mission_rewards,,high,"three placements in 1248 for records 12–14, dungeon 4 in 1202 and 2584"
+12006,set_enemy_level_override,level,high,sets the r700 byte applied before relative level offset in 15167
 13052,spawn_vanargand_boss,,high,"6165 calls this during battle setup. Chara packet 08E54966 creates Vanargand_Update and child tasks in a live replay"
 14105,set_default_continue_proc,proc,high,"sets r700[0x24] like 956; called by 1 with title procedure 1430 and consumed by 957"
 15167,compute_enemy_level,offset,high,"selects level by dungeon, applies the override and argument offset and clamps to at least one before returning to 1493"

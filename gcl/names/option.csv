@@ -222,3 +222,4 @@ DDCF,M,find_region,,08008820 nonzero calls Region_FindContaining
 DDCF,S,hidden,,08008820 copied to Trigger.started for conditional visibility
 DDCF,c,condition,,08008820 palette selection and condition 1 opening check
 DDCF,a,arguments,,08008820 three captured values become Trigger_RunScript arguments six through eight
+2571,l,ticks,,"08072830 registry manager mode defaults to three, copied to new scene actor records"

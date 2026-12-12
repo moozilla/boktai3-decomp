@@ -10,6 +10,7 @@ const {Symbols} = require("./symbols");
 function calls(id, source, symbols) {
   const marks = [], spans = [], locations = new WeakMap(), out = [];
   marks.operands = new WeakMap();
+  marks.keyLiterals = new WeakMap();
   const proc = parse(source, symbols, marks);
   check(proc.id === (id || null), "unexpected declaration");
   const bytes = compile(proc);
@@ -27,6 +28,8 @@ function calls(id, source, symbols) {
   function value(x) {
     const t = marks.literals?.get(x);
     if (t) return ["number",x.value,t.start,t.end];
+    const k = marks.keyLiterals.get(x);
+    if (k) return ["key",x.value,k.start,k.end];
     if (["number","key","text","ref","arg"].includes(x.kind)) return [x.kind,x.value];
     return [x.kind,null];
   }

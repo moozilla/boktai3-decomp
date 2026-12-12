@@ -10,7 +10,8 @@ import json
 from pathlib import Path
 import subprocess
 
-from . import project as p
+from . import actors, project as p
+from .actors import actor_records as actor_records, actor_state as actor_state
 
 import hp as terrain  # tools/assets, installed on the module path by project
 
@@ -38,7 +39,7 @@ GROUPS = {
     "mission_reward": (1248,),
     "block": (4941,),
     "boss": (6557, 13052),
-    "enemy": (*range(1495, 1540), *range(1541, 1548), 1549, 1550, *range(1557, 1563),
+    "enemy": (9737, *range(1495, 1540), *range(1541, 1548), 1549, 1550, *range(1557, 1563),
               1564, 1565, 1567, 1568, 1570, 1571, 1573, 1577, 1579, 1580, 1581, 1582, 1585,
               1586, 1587, 1588, 1594, 1597, 1599, 1600, 1612, 1615, 1617, 1620, 1621,
               1623, 1624, 1625, 1626, 1627),
@@ -63,6 +64,18 @@ def item_position(hp, x, z, facing=2):
     """Resolve proc 1127 using an integer HP resource key or an edited hp.decode map."""
     grid = _map(hp) if type(hp) is int else hp
     return terrain.item_position(grid, x, z, facing)
+
+
+def enemy_position(hp, path, point=0):
+    """Initial position of a patrol on a decoded HP route, before AI or terrain overrides."""
+    grid = _map(hp) if type(hp) is int else hp
+    paths = grid.get("paths") if isinstance(grid, dict) else None
+    p._check(isinstance(paths, list) and type(path) is int and 0 <= path < len(paths),
+             "unknown patrol path")
+    p._check(type(point) is int and 0 <= point < len(paths[path]), "unknown patrol point")
+    row = paths[path][point]
+    x, z = row["x"], row["z"]
+    return dict(x=x, y=terrain.floor_height(grid, x, z), z=z, direction=row["dir"])
 
 
 def _index(units, bank):
@@ -151,11 +164,18 @@ def _site(bank, pid, start, call, values):
         types[label] = kind
         args[label] = value[1] if kind in ("key", "ref", "number", "text") else None
         callback = label in ("scene", "script", "callback", "proc") or label.startswith(("on_", "before_"))
-        if target and not callback and len(call["args"][i-1]) == 4:
+        direct = call["args"][i-1]
+        literal = direct[0] == "number" or (
+            direct[0] == "key" and target in actors.NAMED and label == "name")
+        if target and literal and not callback and len(direct) == 4:
             editable.append(label)
     out = dict(id=pid, address=start + call["offset"], offset=call["offset"], line=call["line"],
                target=target or None, helper=bank.records[target]["name"] if target else NATIVE[call["native"]][0],
                kind=KINDS[target] if target else call["native"], args=args, types=types, editable=editable)
+    if target in actors.DISPATCH:
+        choices = actors.DISPATCH[target]
+        out["variants"] = [dict(kind=k, target=q, name=bank.records[q]["name"]) for k, q in choices.items()]
+        out["selected"] = choices.get(args.get("kind"))
     if target in CENTER:
         dx, dz = (args.get("dx"), args.get("dz")) if target == 1092 else (0, 0)
         if all(type(v) is int for v in (args.get("x"), args.get("z"), dx, dz)):
@@ -163,7 +183,7 @@ def _site(bank, pid, start, call, values):
     return out
 
 
-def scene(scene_id, edits=None, report=None):
+def scene(scene_id, edits=None, report=None, *, actor_state=None):
     """Ordered placement sites under a root, with paths, branch tests and callback context.
 
     Provide the current edit dictionary and its rebuild report for relocated images.
@@ -230,8 +250,19 @@ def scene(scene_id, edits=None, report=None):
         if world is not None and hp is not None:
             unique = dict(map=world, tileset=one("background", "tileset"), hp=hp)
     hp = (unique or {}).get("hp")
+    actors.annotate(scene_id, sites, actor_state)
     if type(hp) is int:
         for site in sites:
+            if site["target"] in actors.ROUTED:
+                path, point = (site["args"].get(k) for k in ("path", "point"))
+                if type(path) is int and type(point) is int:
+                    try:
+                        pos = enemy_position(hp, path, point)
+                    except ValueError as exc:
+                        site.setdefault("warnings", []).append(str(exc))
+                    else:
+                        site.update(position=pos, center=dict(x=pos["x"], z=pos["z"]))
+                continue
             if site["kind"] != "item":
                 continue
             params = [site["args"].get(k) for k in ("x", "z", "facing")]
@@ -277,9 +308,17 @@ def edit(pid, address, values, source=None, *, base=None, allow_shared=False):
         bits = 16 if name in ("x", "y", "z", "dx", "dz", "height", "destination_x", "destination_z") else 32
         p._check(type(value) is int and -(1 << (bits-1)) <= value < 1 << (bits-1),
                  f"{name} needs a signed {bits}-bit integer")
+        if call["target"] in actors.DISPATCH and name == "kind":
+            p._check(value in actors.DISPATCH[call["target"]], "unsupported enemy variant")
+        if call["target"] in actors.ROUTED and name in ("path", "point", "alternate_path"):
+            p._check(0 <= value <= 255, "patrol indices must fit one byte")
         if call["target"] == 1248 and name == "record":
             p._check(0 <= value < 15, "mission record outside 0..14")
         _, _, a, b = call["args"][slot]
+        if name == "name" and call["target"] in actors.NAMED:
+            p._check(1 <= value <= 0xFFFF, "enemy name needs a nonzero 16-bit key")
+            if call["args"][slot][0] == "key":
+                value = f"0x{value:04x}"
         replacements.append((a,b,value))
     data = source.encode("utf-16-le")
     for a, b, value in sorted(replacements, reverse=True):

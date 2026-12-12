@@ -60,3 +60,6 @@ proc,storage,name,confidence,evidence
 13052,local12,phase_1_damage,high,"-V first compared with accumulated damage at transition zero by Vanargand_ApplyPendingDamage"
 13052,local13,phase_2_damage,high,"-V second compared with accumulated damage at transition one by Vanargand_ApplyPendingDamage"
 13052,local14,phase_3_damage,high,"-V third compared with accumulated damage at transition two by Vanargand_ApplyPendingDamage"
+15167,local1,level,high,"final value after mission selection, override, offset and minimum one"
+15167,local2,base_level,high,ordinary encounter level selected by dungeon
+15167,local3,upper_level,high,"mission mode 2 uses this level, mode 0 uses three steps of the quarter interval"
