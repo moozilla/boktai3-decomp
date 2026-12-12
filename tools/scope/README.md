@@ -3286,16 +3286,16 @@ which is exactly `10:1`. Not tested.
    allocation-only form. A separate self-assignment of the motion pointer through
    a byte-derived zero preserves the gravity reload without a memory barrier.
 
-242. **A zero-valued late use can preserve a flow conflict after combine erases the use.**
-   Hresvelgr_UpdateBoundaryBarrage (081A0BC8) has the right instructions but reload
-   reuses sl for the random-index mask; forcing that mask to ip gives an exact
-   diagnostic match. OR the direction with
-   `normalCollisionMask & (actor->direction4 >> 8)`. The byte field makes the term
-   zero, but only combine knows that. Flow first extends the normal mask's live
-   span from 34 to 188 (references 3 to 4); after the term disappears, the retained
-   cross-block live information still conflicts with the random mask. Reload now
-   excludes sl and naturally chooses ip. This is a conflict change, not merely
-   REG_EQUIV priority tuning. Name the allocation-only zero use in the commit.
+242. **Check reload retries before extending any live range to exclude a register.**
+   Hresvelgr_UpdateBoundaryBarrage (081A0BC8) had two changed MOVs on removal of
+   a provably zero term. An older diagnosis tried to extend the unrelated palette
+   constant over the random mask. In the natural match that constant has exactly
+   the same references, length and conflicts as in the failing draft. Instead,
+   the table loses a symbol equivalent, moving from 3/52 to 3/26 and beating
+   the mask's 3/38 for r5. The mask goes straight to ip and the table retries.
+   Use `why` on the first wrong move, then `inverse` to check both final homes.
+   [Hresvelgr controls](../../notes/hresvelgr-motion_2026-12-12.md) include the
+   two-line deletion and the common Random_NextSample source fix.
 
 243. **Equivalent source tails can tune global priorities before late jump sharing.**
    Centipede_AlignSegmentsToTerrain (080AA8C4) needs its y-store induction
@@ -3311,15 +3311,14 @@ which is exactly `10:1`. Not tested.
    are allocation-only wording to review in phase 4.
 
 
-244. **Changing first-pass invariant moves can put a shared address after a loop counter.**
-   sub_0819BB18 needs its random-index address to move on loop.c's second pass,
-   after the reverse-counter initialization. A symbolic resource-bank word read
-   through a union, complemented through a second union and complemented back,
-   delays CSE folding. Building the first sample offset through halfword stores
-   supplies four first-pass invariant moves. The movement threshold drops from
-   13 to 1, deferring the address until pass two. Combine removes the staging,
-   preserving the 416-byte ROM. The union-separated complement and offset are
-   allocation-only forms; ordinary double negation folds too soon.
+244. **Check the address expression behind invariant loads before tuning loop moves.**
+   Hresvelgr_EmitFacingMotionBurst (0819BB18) needs the random-index address
+   after the reverse-counter initialization. An older draft used a complemented
+   union and a halfword-built offset to produce four first-pass invariant moves.
+   They dropped the movement threshold from 13 to 1, deferring the address
+   until pass two. The ordinary Random_NextSample table derived from the EWRAM
+   layout produces all 416 bytes without either construct. Keep the actual
+   preliminary target calculation. All three of its stores are present in ROM.
 
 245. **Post-call USE counts can either prevent or enable late cross-jumping.**
    ImpactBurst_Create (080154EC) needs three whole animation-call tails,
@@ -3429,14 +3428,17 @@ which is exactly `10:1`. Not tested.
    just beyond the motion threshold. See [the stock controls and diagnostic
    probes](../../notes/wireless-reloads_2026-12-12.md).
 
-255. **A dead call argument can supply a copy preference without a live value across the call.**
-   Hresvelgr_PlayDefeatSequence needs sampleY in r3. An impossible negative-side-byte arm passes
-   sampleY as argument four to HresvelgrMotion_CreateWithDelta, then jumps to the
-   existing pulse join after the real call. The argument copy gives the needed
-   preference; jump2 deletes the fallback. An explicit return changes PRE and
-   does not match. Separately, an unsigned random sample's negative guard keeps
-   rawY live through its shift and raises table priority. Both guards and the
-   fallback call are allocation-only; all 1,764 stock bytes match.
+255. **A nearby ADD can move a shift's preferred register through two other pseudos.**
+   Hresvelgr_PlayDefeatSequence (081A14FC) needs the shifted Y draw in r3.
+   The old impossible call gave it a fourth-argument preference. The live code
+   already has the needed preference when X and Z offsets are biased before
+   adding their centers. Adding the Z bias last
+   lets local allocation join a different quantity, moving the Y sum from r3
+   to r2. The first operand of its ADD inherits the destination preference and
+   passes it to the dying shifted sample at the preceding subtraction. The
+   shift itself has unchanged priority. See the
+   [Hresvelgr controls](../../notes/hresvelgr-motion_2026-12-12.md) for the
+   two C spellings, UIDs, propagating registers and draw-order checks.
 
 256. **Dead expansion instructions can affect PRE through the expression hash-table size.**
    Mummy_ResumeSavedRouteAfterAnimation (080D1784) has the right expressions but
