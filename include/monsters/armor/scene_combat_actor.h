@@ -85,7 +85,7 @@ struct SceneCombatActor {
     s16 attack, defense;
     s16 rewardId;
     s16 contactCooldown;
-    u16 lastContactId;
+    s16 lastContactFlags;
     s16 contactHundredths;
     u16 flags;
     u32 fieldB34;

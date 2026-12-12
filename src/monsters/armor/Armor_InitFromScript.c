@@ -93,7 +93,7 @@ s32 Armor_InitFromScript(struct SceneCombatActor *actor, u32 actorId, u32 unused
     ScaledShadow_InitializeDefaultLarge(&actor->shadow, &actor->anim.position);
     ProximityVolume_TranslateBounds(&actor->navigation, &position);
     Armor_InitCombatColliders(actor, actorId);
-    actor->lastContactId = 0;
+    actor->lastContactFlags = 0;
 
     partCount = 0;
     switch (actor->kind) {
