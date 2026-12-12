@@ -4,11 +4,11 @@ const GclSource = (M => {
   const {check, precedence, operation, number} = M;
   const expression = tree => ({kind:"expr", tree});
   const native = (name, args, options) => ({kind:"native", name, args, options});
-  const asOperand = tree => tree.kind === "operation" ? expression(tree) : tree;
 
   class Parser {
     constructor(source, symbols, marks) {
       this.symbols = symbols;
+      this.queries = new WeakSet();
       this.marks = marks;
       this.source = source;
       this.lex = /\s+|#[^\n]*|"(?:[^"\\\n]|\\.)*"|0x[\da-fA-F]+|\d+|[a-zA-Z_]\w*|==|!=|<<|>>|<=|>=|&&|\|\||./gy;
@@ -53,6 +53,12 @@ const GclSource = (M => {
       this.next();
       return key;
     }
+    operand() {
+      const tree = this.tree();
+      // A naked block decodes to an address. Script_EvalExpression is
+      // what executes the block and reads its result, even as a lone leaf.
+      return tree.kind === "operation" || this.queries.has(tree) ? expression(tree) : tree;
+    }
     list(labels) {
       this.expect("(");
       const args = [];
@@ -63,11 +69,38 @@ const GclSource = (M => {
             this.next();
             this.expect(":");
           }
-          args.push(asOperand(this.tree()));
+          args.push(this.operand());
         } while (this.match(","));
       }
       this.expect(")");
       return args;
+    }
+    call() {
+      this.expect("@");
+      const id = this.target();
+      return {kind:"call", id, args:this.list(this.symbols?.frame(id, "arg"))};
+    }
+    // A registered native result such as Random(limit: 3) is a one-command
+    // value block. Each named field emits its own one-argument option packet.
+    query() {
+      const args = [{kind:"key", value:this.key()}], options = [];
+      this.expect("(");
+      if (this.t !== ")") {
+        do {
+          if (/^[a-zA-Z_]/.test(this.t) && /^\s*:/.test(this.source.slice(this.lex.lastIndex))) {
+            const label = this.next();
+            this.expect(":");
+            const letter = this.symbols.letter("command", args, label);
+            check(letter, "unknown query option " + label);
+            options.push({letter, args:[this.operand()]});
+          } else {
+            check(!options.length, "positional argument after a query option");
+            args.push(this.operand());
+          }
+        } while (this.match(","));
+      }
+      this.expect(")");
+      return native("command", args, options);
     }
     literal(start) {
       const end = this.lex.lastIndex, negative = start !== this.pos;
@@ -83,6 +116,13 @@ const GclSource = (M => {
     atom() {
       const start = this.pos;
       if (this.t === "{") return this.block();
+      if (this.t === "@" || (/^[A-Z]/.test(this.t) && this.symbols?.keys.has(this.t))) {
+        const stmt = this.t === "@" ? this.call() : this.query();
+        if (this.marks) this.marks.push({pos:start, stmt});
+        const block = {kind:"block", body:[stmt]};
+        this.queries.add(block);
+        return block;
+      }
       if (this.match("(")) {
         const tree = this.tree();
         this.expect(")");
@@ -114,7 +154,7 @@ const GclSource = (M => {
         this.next();
         if (!field.index) return {...field};
         this.expect("[");
-        const index = asOperand(this.tree());
+        const index = this.operand();
         this.expect("]");
         return {...field, index:[field.index[0], index]};
       }
@@ -163,7 +203,7 @@ const GclSource = (M => {
     }
     condition() {
       this.expect("(");
-      const val = asOperand(this.tree());
+      const val = this.operand();
       this.expect(")");
       return val;
     }
@@ -179,15 +219,14 @@ const GclSource = (M => {
         const value = this.condition();
         this.expect("{");
         while (this.match("case"))
-          options.push({letter:"c", args:[asOperand(this.tree()), this.block()]});
+          options.push({letter:"c", args:[this.operand(), this.block()]});
         if (this.match("default")) options.push({letter:"d", args:[this.block()]});
         this.expect("}");
         return native("switch", [value], options);
       }
       let stmt;
-      if (this.match("@")) {
-        const id = this.target();
-        stmt = {kind:"call", id, args:this.list(this.symbols?.frame(id, "arg"))};
+      if (this.t === "@") {
+        stmt = this.call();
       } else if (M.names.has(this.t)) {
         const name = this.next();
         let args;
@@ -257,6 +296,10 @@ const GclSource = (M => {
     function operand(x, indent) {
       // A binary or unary tree in an operand already emits an expression packet.
       if (symbols && x.kind === "expr" && x.tree.kind === "operation") return render(x.tree, indent);
+      if (symbols && x.kind === "expr" && x.tree.kind === "block" && x.tree.body.length === 1) {
+        const inline = singleResult(x.tree.body[0], indent);
+        if (inline) return inline;
+      }
       return render(x, indent);
     }
     function args(xs, indent, labels) {
@@ -267,7 +310,8 @@ const GclSource = (M => {
     }
     function control(x, indent) {
       const isIf = x.name === "if";
-      const lead = x.name + " " + args([x.args[0]], indent);
+      const condition = value => "(" + operand(value, indent) + ")";
+      const lead = x.name + " " + condition(x.args[0]);
       check(x.args.length === (isIf ? 2 : 1), "control argument count");
       if (isIf) check(x.args[1].kind === "block", "missing then block");
       let out = lead + " " + (isIf ? render(x.args[1], indent) : "{");
@@ -279,14 +323,17 @@ const GclSource = (M => {
         last = letter === (isIf ? "e" : "d");
         check(last || letter === (isIf ? "i" : "c"), "unsupported branch");
         check(values.length === (last ? 1 : 2) && values.at(-1).kind === "block", "branch shape");
-        if (isIf) out += last ? " else " : " elif " + args([values[0]], inner) + " ";
+        if (isIf) out += last ? " else " : " elif " + condition(values[0]) + " ";
         else out += "\n" + inner + (last ? "default " : "case " + operand(values[0],inner) + " ");
         out += render(values.at(-1), inner);
       }
       return out + (isIf ? "" : "\n" + indent + "}");
     }
     function statement(x, indent) {
-      if (x.kind === "expr") return render(x.tree, indent) + ";";
+      if (x.kind === "expr") {
+        const text = render(x.tree, indent);
+        return (text.startsWith("@") ? "(" + text + ")" : text) + ";";
+      }
       if (x.kind === "call")
         return "@" + target(x.id) + args(x.args, indent, symbols?.frame(x.id, "arg")) + ";";
       if (x.name === "if" || x.name === "switch") return control(x, indent);
@@ -302,11 +349,31 @@ const GclSource = (M => {
       }
       return [head, ...options].join(" ") + ";";
     }
-    function render(x, indent, min = 0) {
+    function singleResult(stmt, indent) {
+      if (symbols.note(stmt)) return null;
+      if (stmt.kind === "call") return statement(stmt, indent).slice(0,-1);
+      if (stmt.name !== "command" || stmt.args[0]?.kind !== "key" ||
+          !stmt.options.every(o => o.args.length === 1)) return null;
+      const name = key(stmt.args[0].value);
+      if (!/^[A-Z]/.test(name)) return null;
+      const values = stmt.args.slice(1).map(x => operand(x, indent));
+      for (const opt of stmt.options) {
+        const label = symbols.keyword(stmt.name, stmt.args, opt.letter);
+        values.push(label + ": " + operand(opt.args[0], indent));
+      }
+      return name + "(" + values.join(", ") + ")";
+    }
+    function render(x, indent, min = 0, result=false) {
       const v = x.value;
       switch (x.kind) {
         case "block": {
           if (!x.body.length) return "{}";
+          // Only execution in a value context can be printed as a query.
+          // Deferred callbacks and branch bodies retain explicit braces.
+          if (result && symbols && x.body.length === 1) {
+            const inline = singleResult(x.body[0], indent);
+            if (inline) return inline;
+          }
           const inner = indent + "  ";
           const body = x.body.map(stmt =>
             inner + statement(stmt, inner) + (symbols ? symbols.note(stmt) : "")).join("\n");
@@ -327,15 +394,15 @@ const GclSource = (M => {
           return x.region + "." + x.type + "[" + hex(x.offset) +
             (x.type === "bit" ? ", " + x.bit : "") + "]" + (x.index ? args(x.index,indent) : "");
         }
-        case "expr": return "expr(" + render(x.tree, indent) + ")";
+        case "expr": return "expr(" + render(x.tree, indent, 0, true) + ")";
         case "operation": {
           if (!x.left) {
             const symbol = x.op === "neg" ? "-" : x.op;
-            return symbol + "(" + render(x.right, indent) + ")";
+            return symbol + "(" + render(x.right, indent, 0, true) + ")";
           }
           const p = precedence.get(x.op), rtl = x.op === "=";
-          const text = render(x.left, indent, p + Number(rtl)) + " " + x.op + " " +
-                       render(x.right, indent, p + Number(!rtl));
+          const text = render(x.left, indent, p + Number(rtl), true) + " " + x.op + " " +
+                       render(x.right, indent, p + Number(!rtl), true);
           return p < min ? "(" + text + ")" : text;
         }
         default: throw new Error("unprintable operand");

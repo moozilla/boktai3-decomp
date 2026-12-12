@@ -81,8 +81,10 @@ class ProjectTest(unittest.TestCase):
 
     def test_vanargand_trace(self):
         packet = p.locate(0x08e54968)
-        self.assertEqual((packet["id"], packet["line"], packet["key"]), (13052, 18, 0x7c56))
+        self.assertEqual((packet["id"], packet["key"]), (13052, 0x7c56))
         spawn = p.describe(13052)
+        self.assertIn("chara Vanargand(", spawn["source"].splitlines()[packet["line"]-1])
+        self.assertIn("local.level = @enemy_level(offset: 0);", spawn["source"])
         self.assertEqual(len(spawn["frameEvidence"]), 14)
         for name in ("health_limits", "attack_parameters", "part_thresholds", "phase_thresholds",
                      "phase_scripts", "defeat_scripts"):

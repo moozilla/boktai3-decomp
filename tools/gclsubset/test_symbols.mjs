@@ -91,3 +91,32 @@ test("pair integer tokens with byte operands through nested callbacks and option
   assert.ok(inner.offset < args[2].offset && args[2].offset + 3 < inner.offset + inner.size);
   assert.deepEqual(record("proc 4 { @choose(- # preserve\n 5); }").packets[0].arguments, []);
 });
+
+test("single-result calls preserve execution wrappers, callbacks and source positions", () => {
+  const text = `proc 4 choose locals 1 {
+  if (@start()) {
+    local.value = Menu(9, choices: 12) * 5 + @choose(index: 13);
+    @choose(index: @start());
+    command Menu() -after({
+      @start();
+    });
+  }
+}`;
+  const explicit = `proc 4 locals 1 {
+    if (expr({ @1(); })) {
+      local1 = { command(key(0xa013), 9) -A(12); } * 5 + { @4(13); };
+      @4(expr({ @1(); }));
+      command(key(0xa013)) -a({ @1(); });
+    }
+  }`;
+  const symbols = new Symbols(names);
+  assert.deepEqual(source.parse(text, symbols), source.parse(explicit));
+  assert.equal(source.print(source.parse(explicit), symbols), text);
+  const packets = record(text).packets;
+  assert.deepEqual(packets.map(p => p.kind), ["if","call","expr","command","call","call","call","command","call"]);
+  for (const p of packets.filter(p => p.kind === "call"))
+    assert.equal(text.split("\n")[p.line-1][p.column-1], "@");
+  assert.deepEqual(packets[3].arguments.map(a => text.slice(a.start, a.end)), ["9", "12"]);
+  assert.throws(() => record(text.replace("choices: 12", "choices: 12, 10")), /positional/);
+  assert.throws(() => record(text.replace("choices: 12", "missing: 12")), /unknown query option/);
+});
