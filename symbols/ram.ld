@@ -40,6 +40,7 @@ SoundMainRAM = gUnk_0822F249;       /* ARM routine in ROM, copied to IWRAM (bit 
 /* Exact old_agbcc libgcc2 source and lib1thumb division identify these helpers. */
 __fixunsdfsi = Libgcc_ConvertDoubleToUint32;
 __udivsi3 = sub_08249420;
+__umodsi3 = sub_08249498;
 
 /* agbcc indirect-call helper: original 08249244 is bx r3; nop. */
 _call_via_r3 = sub_08249244;
