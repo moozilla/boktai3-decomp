@@ -118,6 +118,7 @@ r700:0x21b:t2,remaining_prize_parts,high,2199 counts eligible categories below 1
 r700:0x21c:t2,pending_bounty,high,2212 selects the first defeated species with an unclaimed reward or 255
 r700:0x21e:t2,ranked_mission_count,high,2221 counts all nonzero ranks. 2222 counts five missions spaced three apart
 r700:0x224:t2,displayed_title_count,high,2284 increments for each earned title placed in the message slots
+r700:0x225:t2,zazie_hint_index,high,2305 starts at this title index and advances it after each hint. 255 means no hint found
 r700:0x226:t1,crossover_points,high,2286 maps B45F to slot zero in 5113
 r700:0x228:t1,crossover_battles,high,2286 maps 2354 to slot one in 5114 and uses it as win rate denominator
 r700:0x22a:t1,crossover_wins,high,2286 maps 3F3B to slot two in 5114 and scales by 100 for win rate
@@ -130,10 +131,14 @@ r700:0x236:t1,play_hours_tens,high,2287 divides hours by ten for 5092 slot three
 r700:0x238:t1,play_hours_units,high,2287 takes hours modulo ten for 5092 slot four
 r700:0x23a:t1,play_minutes_tens,high,2287 divides minutes by ten for 5092 slot five
 r700:0x23c:t1,play_minutes_units,high,2287 takes minutes modulo ten for 5092 slot six
+r700:0x23e.0:t4(8),zazie_title_owned,high,2305 fills eight bits from 1782 title tests before selecting 2331 to 2338
 r700:0x240:t9,clamped_counter,high,2291 returns this value limited to zero through its second argument
 r700:0x244:t9,displayed_counter,high,2292 passes the output of 2291 to MessageWindow_SetNumber
 r700:0x24:t9,continue_proc,high,"956 and 14105 save the procedure; 957 calls it"
 r700:0x28:t2,light_phase,high,554 and 874 refresh this byte from SunClock_GetLightPhaseFromScript
+r700:0x28b:t2,wanted_hint_index,high,2524 finds one of six active requests then advances to the next species. Ten selects the completion response
+r700:0x28e:t2,wanted_completed_count,high,2524 counts all six wanted states of three or above to select the completion message
+r700:0x28f:t2,wanted_hint_state,high,2524 reads one species from wanted_state and considers states one and two eligible for hints
 r700:0x29:t2,sunlight_level,high,554 stores Solar_GetLevel for area setup and the darkness condition in 1640
 r700:0x2:t1,mission_return_entrance,high,"1217 passes to 943 as entrance; 976 copies to r708[0x70]"
 r700:0x2a1:t2(10),town_tour_ids,high,2566 stores ten indices of required introductions and checks each before enabling the exit
@@ -243,6 +248,7 @@ r700:0xf8:t1,statue_dungeon_number,medium,1218 stores the one-based counterpart 
 r700:0xfc:t1,flag_was_set,high,"GameFlag_Test destination for 1238, 1780 and the three exchange prize pools"
 r700:0xff.2:t4,wanted_encounter_rolled,high,1640 refuses a second successful substitution after setting this flag
 r700:0xff.3:t4,character_27_placed,high,"1677 tests and sets this only when asked to place character 27"
+r700:0xff.7:t4,zazie_more_hints,high,2305 sets this on finding another unearned title in the remaining scan and clears it at the last hint
 r708:0x10c.0:t4(256),item_collected_this_lap,medium,1122 sets together with item_collected. 550 clears these on each lap and 1126 distinguishes older pickups
 r708:0x139.0:t4(48),temporary_item_collected,medium,1122 writes on pickup. 1125 returns 2 for a set bit and 1218 clears the first three for the statues
 r708:0x13f.0:t4(48),temporary_item_placed,medium,1120 sets this when placing a temporary item. 1125 distinguishes placed from collected
@@ -254,6 +260,8 @@ r708:0x171:t2,displayed_doll,high,"2539 and 2510 read and set the selected doll.
 r708:0x179:t2,doll_change_count,high,2498 prints the doll change count and decrements it on cancellation. 2539 locks the selector when above three
 r708:0x19a.0:t4(20),met_town_actor,high,1785 sets the indexed flag before each introduction. 2566 requires ten for the town tour
 r708:0x19c.4:t4(20),town_followup_seen,medium,2302 sets bit 6 before the second Zazie talk. 2566 checks bit 6 in addition to the introductions
+r708:0x19f.0:t4(20),town_dialogue_switch,medium,Reset in 570 and 1789. The bit for each speaker changes dialogue including Zazie 6 Lady 13 Ennio 14 and 1814 actors 17 and 19
+r708:0x1a1.4:t4(20),town_followup_switch,medium,Reset after the other twenty town dialogue bits. Only speaker 6 has known use. 2305 starts a title advice sequence and 14113 clears the bit
 r708:0x1a9.0:t4(20),chapter_one_talk_toggle,high,1786 case 1 flips this actor bit before choosing one of two dialogue callbacks
 r708:0x1ab.4:t4(20),chapter_two_talk_toggle,high,1786 case 2 flips this actor bit before choosing one of two dialogue callbacks
 r708:0x1ae.0:t4(20),chapter_three_talk_toggle,high,1786 case 3 alternates conversations by actor
@@ -293,6 +301,7 @@ r708:0x2ba:t2,ending_code,high,6589 prints Ending flag and 6614 dispatches codes
 r708:0x2be:t1,mission_rank,high,1213 writes the result of 1246 here and 1214 passes it as rank to TimeResult
 r708:0x2c4:t1,mission_music,high,1193 stores argument two. 1196 passes the value to play_bgm_with_fade after the objective
 r708:0x35.1:t4,mission_cleared,medium,"1213 sets after success, 585 clears with rank and mission flags and 7720 saves it"
+r708:0x40:t2,braided_girl_progress,high,3058 and 3070 select the girl and her door event. 3062 sets two on talking and 3066 returns to one if the inventory is full
 r708:0x41.0:t4(256),item_placed,high,1120 sets when creating a persistent item. 1126 tests this before collection flags
 r708:0x62.0:t4(32),keyed_door_open,high,1185 uses the ID bit as auto_activate. 1186 consumes a key and sets it after 16 frames. 3174 also sets bit ten after the timed pickup
 r708:0x6e.0:t4,warp_arrival,high,963 and 964 set this before the destination script. 961 tests arrival and 962 clears it on completion
@@ -312,9 +321,11 @@ r708:0xbe:t1,dark_loan_month,high,981 saves clock_month when setting dark_loan_s
 r708:0xc0:t1,dark_loan_day,high,981 saves clock_day when setting dark_loan_state to two
 r708:0xc9:t2,entry_fraction,high,958 stores the relative lane in an exit box. 931 maps it to the new width or depth on arrival
 r708:0xca.1:t4,restore_player_pending,medium,"976 sets and saves this bit before entering the stage. 904 consumes and clears it"
+r708:0xcb:t2,boss_hint_cursor,high,979 uses this modulo the number of defeat tips for each boss then advances and saves it. 549 and 1151 reset it
 r708:0xd0:t1,retry_count,high,1013 increments before restarting. 2288 assigns slot five of 5093
 r708:0xd4:t9,mission_frames,high,1230 prints this as current counter and passes it to CountdownTimer. 1227 refreshes from remaining
 r708:0xd8:t9,mission_remaining_at_finish,high,"1213 copies the counter before stopping it, then 1214 passes it to TimeResult for elapsed time subtraction"
+r708:0xe2:t2,scenery_drop_misses,high,1139 increments before the drop roll check and clears on a roll below 4. The byte cannot be negative so the guard never rejects a success
 r708:0xe3.0:t4(8),dungeon_warp_unlocked,high,963 unlocks one dungeon bit. 961 requires it for kind zero. 550 clears all eight
 r708:0xe4:t1,forge_level_change,high,"0801B700 difference of blade levels, 0801B960 argument 4. 2060 tests its sign"
 r708:0xe6:t1,forge_rank_up,high,0801B960 argument 5 is the combo grade increase. 2061 shows rank message 3233
