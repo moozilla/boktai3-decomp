@@ -1,0 +1,69 @@
+--- a/gcse.c
++++ b/gcse.c
+@@ -584 +584 @@
+-static int pre_delete		 PROTO ((void));
++static int pre_delete		 PROTO ((struct expr **));
+@@ -1777,0 +1778,11 @@
++      /* Reuse gcc_arm's hash function, including the actual operand mode.
++         The reader checks raw % T against the unmodified compiler's dump. */
++      if (gcse_file && getenv ("AGBCC_ARM_PRE_HASH")
++          && !strcmp (getenv ("AGBCC_ARM_PRE_HASH"), current_function_name))
++        {
++          int skip = 0;
++          unsigned int raw = hash_expr_1 (x, mode, &skip);
++          if (!skip)
++            fprintf (gcse_file, "ARM_PRE_HASH %d %u %d\n", cur_expr->bitmap_index,
++                     raw, INSN_UID (insn));
++        }
+@@ -2338,0 +2350,15 @@
++  /* Scope diagnostic. Only the named function's expression table changes.
++     Keep the SET table, register numbers and all RTL input untouched. */
++  if (getenv ("AGBCC_ARM_GCSE_T"))
++    {
++      const char *spec = getenv ("AGBCC_ARM_GCSE_T");
++      int size, end = 0;
++      if (sscanf (spec, "%d:%n", &size, &end) == 1 && end
++          && !strcmp (spec + end, current_function_name)
++          && size >= 11 && size <= 1000001 && (size & 1))
++        {
++          fprintf (stderr, "ARM_GCSE_T %s %d %d %d\n", current_function_name,
++                   n_insns, expr_hash_table_size, size);
++          expr_hash_table_size = size;
++        }
++    }
+@@ -4534 +4560,2 @@
+-pre_delete ()
++pre_delete (index_map)
++     struct expr **index_map;
+@@ -4536,0 +4564,18 @@
++  struct expr *swap_a = NULL, *swap_b = NULL;
++
++  /* Exchange visits for exactly two expressions in pre_delete.
++     This changes reaching pseudo creation order. The hash, dataflow,
++     insertion order and visits to all other expressions stay intact. */
++  if (getenv ("AGBCC_ARM_PRE_SWAP"))
++    {
++      const char *spec = getenv ("AGBCC_ARM_PRE_SWAP");
++      int a, b, end = 0;
++      if (sscanf (spec, "%d:%d:%n", &a, &b, &end) == 2 && end
++          && !strcmp (spec + end, current_function_name)
++          && a >= 0 && a < n_exprs && b >= 0 && b < n_exprs && a != b)
++        {
++          swap_a = index_map[a];
++          swap_b = index_map[b];
++          fprintf (stderr, "ARM_PRE_SWAP %s %d %d\n", current_function_name, a, b);
++        }
++    }
+@@ -4549,4 +4594,5 @@
+-      struct expr *expr;
+-
+-      for (expr = expr_hash_table[i]; expr != NULL; expr = expr->next_same_hash)
+-	{
++      struct expr *visit;
++
++      for (visit = expr_hash_table[i]; visit != NULL; visit = visit->next_same_hash)
++	{
++	  struct expr *expr = visit == swap_a ? swap_b : visit == swap_b ? swap_a : visit;
+@@ -4655 +4701 @@
+-  changed = pre_delete ();
++  changed = pre_delete (index_map);

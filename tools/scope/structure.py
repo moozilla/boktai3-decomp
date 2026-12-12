@@ -456,7 +456,7 @@ def todo(index, status, funcs, sizes, asm_ranges, show=20, order="addr", tabs=No
           f" by {order} (covers = share of its rare 3-insn windows found in one matched function):")
     for n, a, size, cover, best in rows[:show]:
         print(f"  {a:08X} {size:6} B  covers {cover * 100:3.0f}%  {n:34} {('like ' + best) if best else ''}"
-              + ("  [ARM: no scope compile]" if n in arm else ""))
+              + ("  [ARM: dump, why UID, preorder]" if n in arm else ""))
     if len(rows) > show:
         print(f"  ... {len(rows) - show} more (todo N; todo N prior|size)")
     first = next((r for r in rows if r[0] not in arm), None)

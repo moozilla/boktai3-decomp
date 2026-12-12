@@ -185,7 +185,7 @@ def drafts_on_main():
 
 
 def undrafted(args):
-    """Phase-1 queue rows from `scope.py todo`: functions with no C yet, ARM ones (no scope compile) left out."""
+    """Phase-1 queue rows from `scope.py todo`: functions with no C yet, ARM ones (no Thumb search) left out."""
     out = sh("python3", "tools/scope/scope.py", "todo", "100000")
     rows = []
     for m in re.finditer(r"^  ([0-9A-F]{8})\s+(\d+) B .*?  (\w+)\s+like .*$", out, re.M):

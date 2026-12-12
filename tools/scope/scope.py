@@ -509,12 +509,10 @@ def source_group(src, func, text=None):
 
 
 def arm_unit_exit(src, func):
-    """Scope's instrumented compiler is Thumb agbcc: an agbcc_arm unit would compile as Thumb and
-    compare against ARM bytes, a listing of nothing but differences. Stop with what to use instead."""
+    """Reject commands that assume Thumb register classes or Thumb code."""
     if os.path.basename(build.compiler_for(src)) == "agbcc_arm":
-        sys.exit(f"{func}: {src} is an ARM unit (// COMPILER: agbcc_arm); scope compiles Thumb agbcc only."
-                 " Edit the unit in src/, then tools/check.py UNIT --nonmatching gives the fuzzy score;"
-                 " compare arm-none-eabi-objdump -d of its object with tools/asmat.py for the listing")
+        sys.exit(f"{func} in {src} is an ARM unit. This command requires Thumb agbcc."
+                 " Use dump, why UID or preorder for ARM, and tools/check.py for stock validation.")
 
 
 def diagnostic_source(pre, own):
@@ -6796,8 +6794,7 @@ def cmd_rom(target):
     print(f"{target} @ {addr:08X}, {len(code)} bytes, {status.get(target, '?')}"
           + (f" ({files[target]})" if target in files else "") + (", ARM" if arm else ""))
     if arm:
-        print("  (ARM code: scope lists it, but its compiler is Thumb agbcc only; drafts of ARM units"
-              " compile with tools/check.py, without why/try)")
+        print("  (ARM code. Use dump, why UID or preorder for ARM diagnostics and tools/check.py for stock validation.)")
     for o, n, text, _, tgt in decode(code, addr, data, arm):
         note = ""
         m = re.match(r"(bl|blx|b) #0x([0-9a-f]+)$", text)
@@ -8064,6 +8061,11 @@ def pre_table(wd, func):
     if not os.path.exists(path):
         return None
     text = dump_section(open(path).read(), dump_func(wd, func))
+    return parse_pre_table(text)
+
+
+def parse_pre_table(text):
+    """Read expression buckets and PRE replacement registers from a single function."""
     for blk in re.split(r"(?m)^(?=Expression hash table|SET hash table|PRE GCSE of)", text):
         head = re.match(r"Expression hash table \((\d+) buckets, (\d+) entries\)", blk)
         if not head:
@@ -9597,9 +9599,12 @@ def main():
                 cli_error("FILE.c inverse [FUNC] [--against EXACT.c]", f"{against}: source file not found")
         func = source_function(src, rest[0] if rest else None)
         return inverse.run(sys.modules[__name__], src, func, env, against)
-    if "preorder" in rest:  # FILE.c preorder [FUNC]: the ROM's PRE slot order against gcse's hash table
+    if "preorder" in rest:  # FILE.c preorder [FUNC]: PRE register order against gcse's hash table
         rest.remove("preorder")
         func = source_function(src, rest[0] if rest else None)
+        if os.path.basename(build.compiler_for(src)) == "agbcc_arm":
+            import arm_pre
+            return arm_pre.run(sys.modules[__name__], src, func, env)
         return cmd_preorder(src, func, env)
     if "frame" in rest:  # FILE.c frame [FUNC]: stack slots, ROM against draft, with the pseudo in each
         rest.remove("frame")
