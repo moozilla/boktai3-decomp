@@ -38,6 +38,11 @@ class PagesTest(unittest.TestCase):
 
 @unittest.skipUnless(BASE.is_file() and shutil.which("node"), "needs baserom.gba and node")
 class TextTableTest(unittest.TestCase):
+    def test_inline_operand_is_not_evaluated(self):
+        for command in ("MessageWindow_SetMessageTable", "ChoiceMenu_Reload"):
+            with self.subTest(command=command), self.assertRaisesRegex(ValueError, "literal -text"):
+                p.rebuild({1430: f"proc 1430 {{ command {command}() -text(arg1); }}"})
+
     def test_existing(self):
         base = BASE.read_bytes()
         self.assertEqual(d.rebuild({})[0], base)

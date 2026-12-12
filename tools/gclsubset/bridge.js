@@ -78,6 +78,13 @@ function facts(proc, symbols) {
         check(x.args[0]?.kind === "key", x.name + " needs a registry key");
         if (x.name === "chara") check(x.args.length >= 2, "chara needs an instance");
         registry(x.args[0]);
+        // Script_ParseStringRef reads pc[1..2] later, without evaluating the
+        // operand. Even a valid argument holding text(N) can read outside the
+        // string directory here. Preserve a missing -r for the inline form.
+        if (x.name === "command" && [0x1c64, 0x71e7].includes(x.args[0].value)) {
+          const text = x.options.find(o => o.letter === "r");
+          if (text) check(text.args[0]?.kind === "text", "message table needs a literal -text(text(ID))");
+        }
         if (x.name === "command" && x.args[0].value === 0x7348)
           starts.push(directorStart(x));
       }
