@@ -78,6 +78,23 @@ script layout and supply all desired changes together.
   `image, report = project.rebuild({5761: source}, rom=bytes_or_none)`
   writes no files. ID zero denotes main. Other IDs are table slot plus one.
 
+### Watch variables
+
+`project.fields(pid)` lists type and storage descriptors. Omit the ID for the
+whole bank. Each record has `storage`, optional `name`, `verified`, `evidence`,
+`region`, `pointer`, `offset`, `type`, `width`, `signed`, `bit` and `count`.
+Dereference the little-endian pointer in EWRAM first. The engine moves the
+three regions based on a timer. For an EWRAM snapshot of 256 KiB, use
+
+~~~python
+weight = next(f for f in project.fields(5761) if f["name"] == "scale_weight")
+address, value = project.read_field(ewram, weight)
+~~~
+
+Indices start at zero. Add `width * index` to the field offset, or add
+`(bit + index) // 8` and select bit `(bit + index) % 8` for packed flags.
+The signed types are word and key (16 bits) and int (32 bits).
+
 ### Layout and limits
 
 `overlay` keeps fitting blocks in their original locations. Old unused suffixes

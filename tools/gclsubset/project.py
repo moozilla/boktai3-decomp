@@ -12,6 +12,7 @@ import functools
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -196,6 +197,54 @@ def catalog():
     bank = _bank()
     return copy.deepcopy([{k: v for k, v in bank.records[pid].items() if k not in ("source", "packets")}
                           for pid in bank.order])
+
+
+def fields(pid=None):
+    """Storage bindings for live inspectors. Dereference pointer each time.
+
+    Script_DecodeVariableValue selects a runtime base address. Reads use the
+    width and sign in Script_ReadTypedVariable. Arrays of bits pack across
+    bytes and all other arrays advance by width per index. Unknown variables
+    have a descriptor but no name. A count of one also covers scalars.
+    """
+    bank = _bank()
+    if pid is not None:
+        _id(pid, bank)
+        keys = bank.records[pid]["fields"]
+    else:
+        keys = sorted({k for row in bank.records.values() for k in row["fields"]})
+    pointers = {"gs": 0x02000710, "r700": 0x02000700, "r708": 0x02000708}
+    types = {"1": ("word", 2, True), "2": ("byte", 1, False), "4": ("bit", 1, False),
+             "6": ("key", 2, True), "9": ("int", 4, True)}
+    out = []
+    for key in keys:
+        match = re.fullmatch(r"(gs|r700|r708):(0x[0-9a-f]+)(?:\.([0-7]))?:t([12469])(?:\((\d+|\?)\))?", key)
+        _check(match, f"invalid variable descriptor {key}")
+        region, offset, bit, type_id, count = match.groups()
+        kind, width, signed = types[type_id]
+        row = bank.symbols["fields"].get(key, {})
+        out.append(dict(storage=key, name=row.get("name"), verified=bool(row.get("verified")),
+                        evidence=row.get("evidence"), region=region, pointer=pointers[region],
+                        offset=int(offset, 16), type=kind, width=width, signed=signed,
+                        bit=int(bit) if bit is not None else None,
+                        count=None if count == "?" else int(count or 1)))
+    return out
+
+
+def read_field(ewram, field, index=0):
+    """Return (live address, script value) for one binding in a 256 KiB snapshot."""
+    _check(len(ewram) == 0x40000, "expected 256 KiB of EWRAM")
+    _check(type(index) is int and field["count"] and 0 <= index < field["count"], "index out of bounds")
+    base = 0x02000000
+    pointer = struct.unpack_from("<I", ewram, field["pointer"]-base)[0]
+    width, bit = field["width"], field["bit"]
+    address = pointer + field["offset"] + ((bit+index)//8 if bit is not None else width*index)
+    _check(base <= pointer <= address < address+width <= base+len(ewram), "inactive script region")
+    offset = address-base
+    value = int.from_bytes(ewram[offset:offset+width], "little", signed=field["signed"])
+    if bit is not None:
+        value = value >> ((bit+index) % 8) & 1
+    return address, value
 
 
 def summary():

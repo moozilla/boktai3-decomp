@@ -79,6 +79,30 @@ class ProjectTest(unittest.TestCase):
         r["packets"].clear()
         self.assertTrue(p.describe(6551)["packets"])  # no mutable cache leak
 
+    def test_live_bindings(self):
+        all_fields = {f["storage"]: f for f in p.fields()}
+        self.assertEqual(len(all_fields), 828)
+        quiz = {f["name"]: f for f in p.fields(5761)}
+        weight = quiz["scale_weight"]
+        self.assertEqual(weight["pointer"], 0x02000700)
+        self.assertEqual(weight["offset"], 0x2f4)
+        self.assertEqual(quiz["st05_440_area_correct_weight"]["pointer"], 0x02000708)
+        mem = bytearray(0x40000)
+        with self.assertRaisesRegex(ValueError, "inactive"):
+            p.read_field(mem, weight)
+        mem[0x700:0x704] = (0x0203e200).to_bytes(4, "little")
+        mem[0x3e4f4] = 18
+        self.assertEqual(p.read_field(mem, weight), (0x0203e4f4, 18))
+        mem[0x3e421] = 2
+        flags = all_fields["r700:0x220.0:t4(10)"]
+        self.assertEqual(p.read_field(mem, flags, 9), (0x0203e421, 1))
+        self.assertEqual(p.read_field(mem, flags, 8), (0x0203e421, 0))
+        with self.assertRaisesRegex(ValueError, "bounds"):
+            p.read_field(mem, flags, 10)
+        mem[0x710:0x714] = (0x0203c400).to_bytes(4, "little")
+        mem[0x3c430:0x3c432] = (-420).to_bytes(2, "little", signed=True)
+        self.assertEqual(p.read_field(mem, all_fields["gs:0x30:t1"])[1], -420)
+
     def test_overlay(self):
         base = bytearray(BASE.read_bytes())
         base[0x100] ^= 1
