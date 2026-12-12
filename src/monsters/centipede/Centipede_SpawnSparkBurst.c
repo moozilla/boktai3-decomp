@@ -1,39 +1,30 @@
 #include "global.h"
-#include "engine/engine_globals.h"
-#include "engine/ram.h"
-#include "scene/collision/packed_contact_vector.h"
-// confidence=low: spawns six spark particles around the actor and plays a sound.
-void SparkParticle_Spawn(const u8 *, u32, const void *, u32, u32, u32, u32, u32);
-void Sound_PlaySong(u32);
-static inline u32 rnd(u8 *tbl, s32 *idx)
+#include "engine/engine.h"
+#include "effects/particles/spark_particle_spawn.h"
+#include "engine/math/random.h"
+
+/* The first spray has one to four sparks, the second one or two.
+ * Spawning can consume samples. Draw the next count after the first call. */
+static inline void Centipede_SpawnSparkPair(const struct ContactPosition *position,
+                                            const struct ContactPosition *spread, s32 firstAngle,
+                                            s32 secondAngle)
 {
-    return *(u16 *)(((*idx = (*idx + 1) & 0x3ff) << 1) + (u32)tbl);
+    u32 count = (Random_NextSample() & 3) + 1;
+    SparkParticle_Spawn(position, count, spread, firstAngle, 4, 20, 2, 1);
+    count = (Random_NextSample() & 1) + 1;
+    SparkParticle_Spawn(position, count, spread, secondAngle, 4, 20, 2, 1);
 }
-union HitSparkTable {
-    const u16 *table;
-    struct {
-        u16 offset;
-        u8 page;
-        u8 region;
-    } encoded;
-};
-void Centipede_SpawnSparkBurst(u8 *p)
+
+void Centipede_SpawnSparkBurst(struct ContactPosition *position)
 {
-    struct PackedContactVector v;
-    u8 *tbl;
-    union HitSparkTable source = {0};
-    v.x = 0x50;
-    v.y = 0x3c;
-    v.z = 0x3c;
-    source.encoded.offset = (u16)RANDOM_TABLE_ADDR;
-    source.encoded.page = (u8)(RANDOM_TABLE_ADDR >> 16);
-    source.encoded.region = (RANDOM_TABLE_ADDR >> 24);
-    tbl = (u8 *)(source.table);
-    SparkParticle_Spawn(p, (rnd(tbl, &gRandomIndex) & 3) + 1, &v, 0x20, 4, 20, 2, 1);
-    SparkParticle_Spawn(p, (rnd(tbl, &gRandomIndex) & 1) + 1, &v, 0x40, 4, 20, 2, 1);
-    SparkParticle_Spawn(p, (rnd(tbl, &gRandomIndex) & 3) + 1, &v, 0x5e, 4, 20, 2, 1);
-    SparkParticle_Spawn(p, (rnd(tbl, &gRandomIndex) & 1) + 1, &v, 0x80, 4, 20, 2, 1);
-    SparkParticle_Spawn(p, (rnd(tbl, &gRandomIndex) & 3) + 1, &v, 0xc4, 4, 20, 2, 1);
-    SparkParticle_Spawn(p, (rnd(tbl, &gRandomIndex) & 1) + 1, &v, 0xf0, 4, 20, 2, 1);
-    Sound_PlaySong(0xe5);
+    struct ContactPosition spread;
+
+    spread.x = 80;
+    spread.y = 60;
+    spread.z = 60;
+
+    Centipede_SpawnSparkPair(position, &spread, 0x20, 0x40);
+    Centipede_SpawnSparkPair(position, &spread, 0x5E, 0x80);
+    Centipede_SpawnSparkPair(position, &spread, 0xC4, 0xF0);
+    Sound_PlaySong(0xE5);
 }
