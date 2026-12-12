@@ -202,7 +202,6 @@ extern struct LinkedWidgetSet *gLinkedWidgetSet;
 extern struct WeatherState *gWeatherState;
 /* 0x020000E4 */
 extern struct WindowManager *gWindowManager;
-/* 0x020000E8 */
 struct DialogueTransition;
 /* 0x020000E8 */
 extern struct DialogueTransition *gTransition;
@@ -276,15 +275,12 @@ extern u8 *gTransientSpritePool; /* transient sprite pool (TransientSpritePool_*
 extern u32 gSpritePoolManager; /* sprite pool singleton (SpritePool_*) */
 /* 0x020000DC */
 extern struct Actor *gMessageWindow; /* message window (MessageWindow_*) */
-/* 0x020000E0 */
 struct ScrollingDialogue;
 /* 0x020000E0 */
 extern struct ScrollingDialogue
     *gScrollingDialogue; /* scrolling dialogue window (ScrollingDialogue_*) */
 /* 0x020000EC */
-extern volatile u8 gWirelessSessionState;
-    /* wireless session state byte (Wireless_*) */ // concession-ok(volatile): the session code busy-waits on it (`while (state == 1);`)
-/* 0x020000FC */
+extern volatile u8 gWirelessSessionState; // concession-ok(volatile): link callback updates it
 /* 0x020000FC */
 extern struct WirelessGameExchange
     *gWirelessTradeMenu; /* wireless trade/exchange menu (WirelessTradeMenu_*) */
@@ -322,7 +318,6 @@ extern struct SceneProjectilePool
     *gSceneProjectilePool; /* scene projectile pool (SceneProjectile_*) */
 /* 0x020005F0 */
 extern u32 gSpriteParticleManager; /* sprite particle manager (SpriteParticle_*) */
-/* 0x020005FC */
 struct TimedProjectilePool;
 /* 0x020005FC */
 extern struct TimedProjectilePool *gProjectilePool;
