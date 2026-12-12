@@ -203,3 +203,17 @@ unrelated diagnostics
         self.assertIsNone(inv.earlier_local(points, a, b, 13))
         self.assertIsNone(inv.earlier_local(points, a, b, 68))
         self.assertIsNone(inv.earlier_local(points, replace(a, block=None), b, 17))
+
+    def test_three_quantities_adjacent_tie_limits_and_independent_spans(self):
+        a = Allocation(99, 1, 3, 10, 3000, block=20, start=2)
+        b = Allocation(102, 0, 2, 2, 10000, block=20, start=6)
+        c = Allocation(103, 0, 4, 6, 13333, block=20, start=8)
+        self.assertEqual(inv.tie_limits(a, 7000), {"refs": 2, "insns": -4})
+        self.assertEqual(inv.tie_limits(c, -3333), {"refs": -1, "insns": 1})
+        qtys = {0: (99, 3000, "-", 0), 1: (102, 10000, "-", 0), 2: (103, 13333, "-", 0)}
+        values = {99: a, 102: b, 103: c}
+        seen = {99: {0: [1]}, 102: {1: [2]}, 103: {1: [3]}}
+        self.assertTrue(inv.three_way(qtys, values, seen))
+        self.assertFalse(inv.three_way(qtys, {**values, 103: replace(c, start=7)}, seen))
+        self.assertFalse(inv.three_way(qtys, values, {**seen, 99: {0: [1], 1: [2]}}))
+        self.assertFalse(inv.three_way(qtys, {99: a, 102: b}, seen))

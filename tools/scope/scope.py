@@ -1880,15 +1880,18 @@ def alloc_records(wd, func, *, global_order=False):
     out = {}
     path = os.path.join(wd, "names.txt")
     rank = 0
-    for ln in open(path) if os.path.exists(path) else []:
-        p = ln.split()
-        if p[0] == "G" and p[1] == func:
-            if out.get(int(p[2]), ("G",))[0] != "L":
-                out[int(p[2])] = ("G", rank, int(p[3]), int(p[4]), int(p[5]), int(p[6]), int(p[7]))
-            rank += 1
-        elif not global_order and p[0] == "L" and p[1] == func and int(p[10]) >= 0:
-            # local alloc runs first; a pseudo it placed also shows up in the G list, so L wins
-            out[int(p[3])] = ("L", int(p[2]), int(p[5]), int(p[6]), int(p[7]), int(p[8]), int(p[10]))
+    if not os.path.exists(path):
+        return out
+    with open(path) as trace:
+        for ln in trace:
+            p = ln.split()
+            if p[0] == "G" and p[1] == func:
+                if out.get(int(p[2]), ("G",))[0] != "L":
+                    out[int(p[2])] = ("G", rank, int(p[3]), int(p[4]), int(p[5]), int(p[6]), int(p[7]))
+                rank += 1
+            elif not global_order and p[0] == "L" and p[1] == func and int(p[10]) >= 0:
+                # local alloc runs first; a pseudo it placed also shows up in the G list, so L wins
+                out[int(p[3])] = ("L", int(p[2]), int(p[5]), int(p[6]), int(p[7]), int(p[8]), int(p[10]))
     if not global_order:
         for member, owner in local_quantity_owners(wd, func).items():
             out[member] = out[owner]
@@ -1970,16 +1973,35 @@ def small_sort_order(pris):
     return (order if n in (2, 3) else real), real
 
 
-def small_sort_note(wd, func, blk):
-    """A note when BLK has exactly three local qtys and local-alloc's hand sort (small_sort_order)
-    allocates them in a different order than their priorities give."""
+@by_dumps("names.txt")
+def small_sort_quantities(wd, func):
+    """All local heads by block and quantity number, including failed placements."""
     func = dump_func(wd, func)
     path = os.path.join(wd, "names.txt")
-    qtys = {}
-    for ln in open(path) if os.path.exists(path) else []:
-        p = ln.split()
-        if p[0] == "L" and p[1] == func and int(p[2]) == blk:
-            qtys.setdefault(int(p[4]), (int(p[3]), int(p[5]), p[11] if len(p) > 11 else "-"))
+    blocks = {}
+    if os.path.exists(path):
+        with open(path) as stream:
+            for line in stream:
+                p = line.split()
+                if len(p) >= 11 and p[0] == "L" and p[1] == func:
+                    record = int(p[3]), int(p[5]), p[11] if len(p) > 11 else "-", int(p[9])
+                    blocks.setdefault(int(p[2]), {})[int(p[4])] = record
+    return blocks
+
+
+def small_sort_ties(qtys):
+    """Strictly rising priorities put quantity 0 last. Either adjacent tie puts it first."""
+    if sorted(qtys) != [0, 1, 2] or any(v[3] for v in qtys.values()):
+        return ()
+    low, middle, high = (qtys[i][1] for i in range(3))
+    if low < middle < high:
+        return ((qtys[0][0], middle - low), (qtys[2][0], middle - high))
+    return ()
+
+
+def small_sort_note(wd, func, blk):
+    """Explain the relevant thresholds in local-alloc's two- and three-quantity sort."""
+    qtys = small_sort_quantities(wd, func).get(blk, {})
     say1 = lambda q: f"{qtys[q][0]}{'' if qtys[q][2] == '-' else ' ' + qtys[q][2]} (priority {qtys[q][1]})"
     if sorted(qtys) == [0, 1] and qtys[1][1] > qtys[0][1]:
         # Two qtys sort by priority, so qty 1 goes first. A third local value born after them with a
@@ -1991,6 +2013,11 @@ def small_sort_note(wd, func, blk):
                 f" user variable), block_alloc's hand sort allocates the first-born {qtys[0][0]} first (fact 38)")
     if len(qtys) != 3 or sorted(qtys) != [0, 1, 2]:
         return None
+    if ties := small_sort_ties(qtys):
+        changes = " or ".join(f"AGBCC_PRI={p}:{delta:+d}" for p, delta in ties)
+        return (f"    block {blk} has exactly three local quantities with rising priorities"
+                f" {say1(0)} < {say1(1)} < {say1(2)}. block_alloc allocates the last-born first."
+                f" Either adjacent tie puts {qtys[0][0]} first by the hand sort (fact 38). Try {changes}.")
     used, real = small_sort_order([qtys[q][1] for q in range(3)])
     if used == real:
         return None

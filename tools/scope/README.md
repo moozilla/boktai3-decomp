@@ -1265,6 +1265,13 @@ Each was read from the compiler source and confirmed on a live draft.
    the chain does nothing, AGBCC_FORCE matches. Storing facing through a block-local pointer
    and flip through a plain field store left four qtys per branch and the function matched with
    no pin. `why` prints the order used and the order by priority for such a block.
+   For strictly rising priorities, either adjacent tie puts the first quantity first.
+   In SceneActorRegistry_UpdateActors with a direct gGameState read, quantities
+   p99/p102/p103 start at 3000/10000/13333. The hand sort produces 2-1-0.
+   Raising p99 to 10000 yields 0-2-1. Lowering p103 to 10000 yields 0-1-2.
+   Both give the same exact code because the last two spans never intersect.
+   `why` shows the adjacent ties. In this shared-register case `inverse` checks
+   each, including the actual byte comparison and the non-strict thresholds.
    The same sort works the other way: in a block with two local qtys where the later-born one
    outranks the first, adding a third (lower-priority) local value makes the first-born allocate
    first. SceneActorBehavior_AccelerateTowardDescriptor's sine-table pointer took r0 once the

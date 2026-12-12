@@ -175,6 +175,24 @@ def priority(refs, span):
     return int(((refs.bit_length() - 1) * refs / span) * 10000)
 
 
+def minimum(test, maximum=None):
+    """Least positive integer satisfying a monotone test, or None within the bound."""
+    lo, hi = 0, 1
+    while not test(hi):
+        if maximum is not None and hi >= maximum:
+            return None
+        hi *= 2
+        if maximum is not None:
+            hi = min(hi, maximum)
+    while lo + 1 < hi:
+        mid = (lo + hi) // 2
+        if test(mid):
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+
 def limits(contender, occupant):
     """Strict integer thresholds for fixed refs and for fixed lifetime.
 
@@ -187,22 +205,6 @@ def limits(contender, occupant):
         return {}
     step = 2 if a.block is not None else 1
 
-    def minimum(test, maximum=None):
-        lo, hi = 0, 1
-        while not test(hi):
-            if maximum is not None and hi >= maximum:
-                return None
-            hi *= 2
-            if maximum is not None:
-                hi = min(hi, maximum)
-        while lo + 1 < hi:
-            mid = (lo + hi) // 2
-            if test(mid):
-                hi = mid
-            else:
-                lo = mid
-        return hi
-
     return {
         "add_refs": minimum(lambda d: priority(a.refs + d, a.live) > b.priority),
         "shorten": minimum(lambda n: priority(a.refs, a.live - n * step) > b.priority,
@@ -210,6 +212,69 @@ def limits(contender, occupant):
         "extend_other": minimum(lambda n: priority(b.refs, b.live + n * step) < a.priority)
                         if a.priority else None,
     }
+
+
+def tie_limits(v, delta):
+    """Smallest integer changes reaching or crossing an adjacent priority tie."""
+    threshold = v.priority + delta
+    if v.refs < 1 or v.live < 1 or priority(v.refs, v.live) != v.priority or threshold <= 0:
+        return {}
+    if delta > 0:
+        refs = minimum(lambda n: priority(v.refs + n, v.live) >= threshold)
+        steps = minimum(lambda n: priority(v.refs, v.live - 2 * n) >= threshold,
+                        (v.live - 1) // 2) if v.live > 2 else None
+        return {"refs": refs, "insns": -steps if steps else None}
+    refs = minimum(lambda n: priority(v.refs - n, v.live) <= threshold, v.refs - 1)
+    return {"refs": -refs, "insns": minimum(lambda n: priority(v.refs, v.live + 2 * n) <= threshold)}
+
+
+def three_way(qtys, values, seen):
+    """A single entrant wants the same register as two disjoint local quantities."""
+    p, q, r = (qtys[i][0] for i in range(3))
+    if not all(x in values for x in (p, q, r)):
+        return False
+    first, second, last = values[p], values[q], values[r]
+    return (first.block is not None and first.hard != second.hard == last.hard
+            and first.overlaps(second, {}) and first.overlaps(last, {}) and not second.overlaps(last, {})
+            and set(seen.get(p, ())) == {second.hard}
+            and set(seen.get(q, ())) == set(seen.get(r, ())) == {first.hard})
+
+
+def local_ties(scope, draft, func, exact, links, trials):
+    """Invert the two comparisons in the three-quantity sort together."""
+    handled = set()
+    for block, qtys in draft.quantities.items():
+        ties = scope.small_sort_ties(qtys)
+        if not ties or not three_way(qtys, draft.values, draft.seen):
+            continue
+        heads = [qtys[i][0] for i in range(3)]
+        order = " < ".join(f"p{p} {draft.values[p].priority}" for p in heads)
+        print(f"  Three local quantities in block {block}  {order}")
+        print(f"    Either adjacent tie puts p{heads[0]} first by the hand sort (fact 38).")
+        handled.add(block)
+        for p, delta in ties:
+            result = replay(scope, draft.source, func, draft.wd, "AGBCC_PRI", f"{p}:{delta:+d}")
+            limits = tie_limits(draft.values[p], delta)
+            changes = " or ".join(f"{n:+d} {key.rstrip('s') if abs(n) == 1 else key}"
+                                  for key, n in limits.items() if n)
+            trials.append(dict(kind="tie", block=block, heads=heads, pseudo=p, delta=delta,
+                               limits=limits, result=result))
+            print(f"    p{p} {delta:+d}  {result['verdict']}  {changes}")
+        if exact and all(p in links for p in heads):
+            mapped = [exact.values[links[p]] for p in heads]
+            q = exact.quantities.get(mapped[0].block, {})
+            if (sorted(q) == [0, 1, 2] and not any(v[3] for v in q.values())
+                    and [q[i][0] for i in range(3)] == [v.pseudo for v in mapped]):
+                pri = [v.priority for v in mapped]
+                order, _ = scope.small_sort_order(pri)
+                print(f"    Exact source priorities {pri} allocate in quantity order {order}.")
+                for trial in trials[-len(ties):]:
+                    trial["reference"] = {"priorities": pri, "order": order}
+                for p, v in zip(heads, mapped):
+                    original = draft.values[p]
+                    if (original.refs, original.live) != (v.refs, v.live):
+                        print(f"      p{p} {original.refs}/{original.live} here, p{v.pseudo} {v.refs}/{v.live} there")
+    return handled
 
 
 def address_pairs(value, ram):
@@ -425,6 +490,7 @@ class Snapshot:
     points: dict
     rtl: dict
     evictions: list
+    quantities: dict
 
     def label(self, p):
         return f"p{p} {self.names.get(p, '(unnamed)')}"
@@ -466,13 +532,17 @@ def capture(scope, src, func, reference=False):
         if p in owners:
             refs[owners[p]].extend(counts)
     seen = observations(scope, rows, rtl, hard, owners, operands)
-    names = scope.pseudo_names(wd, func)
+    names = dict(scope.pseudo_names(wd, func))
+    for p, args in formals.items():
+        if p in owners:
+            names.setdefault(owners[p], args[0])
     for p, wants in seen.items():
         if p not in names and (len(wants) > 1 or values[p].hard not in wants):
             names[p] = source_label(scope, wd, src, values[p], formals, refs[p], rtl)
     evictions = [dict(pseudo=p, hard=h, victims=victims, comparison=cmp)
                  for (p, h), (cmp, victims) in scope.local_takeovers(wd, func).items() if cmp]
-    return Snapshot(src, wd, info, values, seen, operands, refs, names, owners, occupied, points, rtl, evictions)
+    return Snapshot(src, wd, info, values, seen, operands, refs, names, owners, occupied, points, rtl, evictions,
+                    scope.small_sort_quantities(wd, func))
 
 
 def correspondence(draft, exact):
@@ -579,7 +649,10 @@ def run(scope, src, func, env, against=None):
     locations = scope.uid_locations(wd) if seen else {}
     copies = list(reload_adds(draft.rtl, scope.insn_list(wd, "greg"), scope.hard_of(wd))) if seen else []
     args = list(constant_args(draft.rtl)) if seen else []
+    handled = local_ties(scope, draft, func, exact, links, trials)
     for a, b in decisions(values, seen, conflicts):
+        if a.block in handled:
+            continue
         delta = max(1, b.priority - a.priority + 1)
         result = replay(scope, src, func, wd, "AGBCC_PRI", f"{a.pseudo}:+{delta}")
         thresholds = limits(a, b)
