@@ -1,6 +1,6 @@
 # Hresvelgr motion, burst order and the homing shot pool
 
-Tags: #matching #compiler #scope #bosses #random #hresvelgr 0819B96C 0819BB18 0819C870 0819C8F8 0819CD60 0819E7F0 0819FE9C 081A0BC8 081A0EA4 081A0FF0 081A1244 081A14FC 081A1BE0 081A1D18 081A37BC 081A37E0 081A3828 081A388C 081A39E0 081A3D00 081A3D50 081A3D90 081A3DA8 081A3E48 081A3F04 081A3F84 081A3FDC 0824F760 08249498 Hresvelgr_PlayDefeatSequence Hresvelgr_UpdateBoundaryBarrage HresvelgrEffectPool_UpdateEntry
+Tags: #matching #compiler #scope #bosses #random #hresvelgr 0819B96C 0819BB18 0819BCB8 0819BE28 0819C5D4 0819C6AC 0819C870 0819C8F8 0819CD60 0819E754 0819E7F0 0819EC08 0819F638 0819F788 0819FE9C 081A07AC 081A0BC8 081A0EA4 081A0FF0 081A1244 081A14FC 081A1BE0 081A1D18 081A1EA4 081A37BC 081A37E0 081A3828 081A388C 081A39E0 081A3D00 081A3D50 081A3D90 081A3DA8 081A3E48 081A3F04 081A3F84 081A3FDC 0824F760 08249498 Hresvelgr_PlayDefeatSequence Hresvelgr_UpdateBoundaryBarrage HresvelgrEffectPool_UpdateEntry
 
 ## A later Z calculation explains the wrong register for Y
 
@@ -151,6 +151,76 @@ Using only the specialized pointer loses that spill (7/5 and 6/6).
 Reversing the two roles misses 5/5 on each. The sine and cosine routines
 share the s16 projection and its speed-first Z multiply. Substituting the
 general polar helper costs 8/8 and 7/9 respectively.
+
+## Multiplication defers the facing offset
+
+The same argument can generate its shifts before or after another
+argument's division. The single emitter at 0819BCB8 chooses between
+the two perpendiculars to the motion heading. In the matching source
+`flipSample` holds the first draw. In ContactPosition_SetPolarOffset
+the angle and radius are
+
+```c
+((flipSample >> 3) % 2) * 128 + (actor->side + 1) * 64,
+(Random_NextSample() >> 3) % 1024
+```
+
+The old explicit rounding guard, quotient, saved symbolic address and
+manual table reads all disappear. Use this C change as a control. Change
+only the angle to `(((flipSample >> 3) % 2) << 7) + (actor->side << 6) + 64`.
+The two scales move ahead of the second draw and 27 instructions differ.
+In the passing version the radius quotient shifts at 0819BCFE and
+0819BD00 precede the stack address at 0819BD02. The angle shifts and
+adds come next, followed by the radius subtraction at 0819BD0C.
+
+Look at `integrate.c:expand_inline_function_1` when the three address,
+angle and radius calculations interleave like this. It expands actual
+arguments with `EXPAND_SUM`. In `expr.c`, the MULT_EXPR case with constant
+factor and pointer-width result can return an RTL product for later
+materialization. Here it distributes over the sum of a register and
+a constant. Explicit LSHIFT_EXPR emits the shifts up front. Flattening
+the matching multiplication to `... * 128 + actor->side * 64 + 64` still
+misses by 16. Saving the remainder in a local in place of the full first
+sample leaves only five register differences at 0819BCDA–0819BCE2.
+
+The second function in the same unit reads the position pointer at
+0x110 plus four times the input index. The shared StateActor layout
+calls this playerPositions and has only slot zero. I found no C callers
+of the function to establish any larger index range. The old guessed
+eight-pointer span would overlap the saved heading at 0x114. The body
+position, motion and heading also agree at 0x54, 0x5C and 0xA8.
+Both functions together match 636 bytes. The approach and steering
+updates now use the same integer normalization.
+
+## Travel and volleys
+
+The 0819C5D4 getter and 0819C6AC setter share the random travel angle
+and add the player's position to the projected offset before replacing
+height with 832. The helper leaves the final mask to the caller. Moving
+it into the return expression loses two instructions in each function.
+The old setter used one variable as the table pointer and then angle.
+With Random_NextSample the table has three references over 26 slots
+(priority 1153) in both functions, so it wins r4 over the mask's 3/38
+(789). The table is p31 in the getter and p30 in the setter.
+
+The two typed actor roles also explain the apparent argument reversal.
+In the getter, UID 4 copies the actor to p22, UID 6 copies the output to
+p23, then UID 12 sets the StateActor pointer p24. The first copy dies in
+r0 and the third becomes the move to ip. Substituting the cast directly
+at the player-position load reverses two moves in the getter and costs
+17/17 in the setter. Inlining the setter's origin load alone costs 3/3.
+The caller and callee now agree on SceneVec for the travel destination.
+
+The alternating volley at 0819F788 has three ordered draws for direction,
+speed and duration. Computing the masked angle before drawing speed matters.
+Moving that mask to the call after the speed draw costs 11/11 with the
+duration draw still in the call. The action flags, callback and completion
+use StateActor. The animation, side and offsets use HresvelgrTravelActor.
+Both volley functions now share an origin calculation and the alternating
+sequences use the type declared by the burst tables. The earlier six-phase
+unit retains two existing actor copies and the negative step local. Using
+a direct multiplication by -128 there produces a shift and negate. The ROM
+loads and negates 128 then multiplies the elapsed frame count.
 
 ## Homing shots
 
