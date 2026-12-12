@@ -7165,18 +7165,24 @@ def rom_constant_slots(rows):
     return out
 
 
-def equiv_constants(wd):
+def equiv_constants(wd, *, early=False):
     """[(pseudo, uid, value, note text)] for each set before allocation (lreg dump) whose REG_EQUIV is a
-    constant: a const_int, or a symbol (its address from the ROM ELF)."""
+    constant: a const_int, or a symbol (its address from the ROM ELF).
+    EARLY looks for REG_EQUAL before local allocation. A second assignment
+    can invalidate the equivalence after live length was already doubled."""
+    note = "REG_EQUAL" if early else "REG_EQUIV"
     syms = elf_syms()
     out = []
-    path = os.path.join(wd, "u.i.lreg")
-    text = open(path).read() if os.path.exists(path) else ""
+    path = os.path.join(wd, "u.i.regmove" if early else "u.i.lreg")
+    if not os.path.exists(path):
+        return out
+    with open(path) as stream:
+        text = stream.read()
     for blk in re.finditer(r"^\(insn(?:/\w)* (\d+) .*?(?=^\(|\Z)", text, re.S | re.M):
         r = " ".join(blk.group(0).split())
         u = int(blk.group(1))
         m = re.match(r"\(insn(?:/\w)* \d+ \d+ \d+ \(set \(reg(?:/\w)*:SI (\d+)\)", r)
-        e = re.search(r"REG_EQUIV \((symbol_ref:SI \(\"(\w+)\"\)|const_int (-?\d+))", r)
+        e = re.search(note + r" \((symbol_ref:SI \(\"(\w+)\"\)|const_int (-?\d+))", r)
         if not (m and e):
             continue
         if e.group(3) is not None:

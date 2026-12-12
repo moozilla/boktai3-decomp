@@ -459,9 +459,15 @@ if the inverse trace is missing. No diagnostic settings go into a matching build
   a ROM literal load opposite a load and a high-register move.
   `equiv_origin.py` checks the defining UID and tests a single
   `REG_EQUIV` doubling only if removing it would beat the unique global
-  blocker. A local occupant also requires a measured eviction. For one
-  direct random-table assignment, it checks the typed layout in a
-  temporary draft. See [SpiralBurst and controls](../../notes/spiral-burst_2026-12-12.md).
+  blocker. A local occupant also requires a measured eviction.
+  See [SpiralBurst and controls](../../notes/spiral-burst_2026-12-12.md).
+* When a known EWRAM pointer doubles in live length, `layout_probe.py`
+  checks a single direct assignment against the recovered heap layout.
+  It also checks the earlier `REG_EQUAL`, since incrementing a pointer
+  can erase the note without undoing the doubling. It compares the
+  address, stride, header-only control and complete function bytes
+  before suggesting the member. The direct numeric address is a
+  separate control. See [the registry example and limits](../../notes/scope-layout_2026-12-12.md).
 * A failed global allocation has no stable register. In
   `Centipede_SpawnSparkBurst` a temporary loaded the same address
   six times. Each load immediately preceded a use of the original

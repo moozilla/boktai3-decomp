@@ -3,9 +3,7 @@
 Recover the requested register at its definition. Test the equivalence
 only if removing a measured doubling would beat the sole blocking global.
 """
-from pathlib import Path
 import re
-from tempfile import TemporaryDirectory
 
 
 def load(text, value):
@@ -136,22 +134,6 @@ def confirmed(record, a, target, span, new_priority):
     return bool(record and record[0] == "G" and record[2:] == (new_priority, a.refs, span, a.calls, target))
 
 
-def typed_table(scope, src, func, wd):
-    """Project-specific source check. Do not rewrite separate draws or call sites."""
-    if not Path(scope.ROOT, "include/engine/ewram_layout.h").is_file():
-        return
-    source = Path(scope.ROOT, src).read_text()
-    assignment = r"^[ \t]*(?:const[ \t]+u16[ \t]*\*[ \t]*)?\w+[ \t]*=[ \t]*gRandomTable[ \t]*;"
-    if source.count("gRandomTable") != 1 or not re.search(assignment, source, re.M):
-        return
-    body = source.replace("gRandomTable", "EWRAM_TABLES->randomTable")
-    with TemporaryDirectory(dir=wd) as folder:
-        path = Path(folder, "layout.c")
-        path.write_text('#include "engine/ewram_layout.h"\n' + body)
-        result = scope.fast_score(str(path), func, {}, plain=True)
-        return result[1] if result is not None else None
-
-
 def predict_retry(scope, draft, conflicts, priority, displaced):
     """An earlier low-register winner gets a different high register when it must retry.
 
@@ -245,11 +227,4 @@ def diagnose(scope, draft, func, conflicts, trials, replay, priority, displaced=
               f" by density  {refs}/{live} < {own_refs}/{own_live}.")
     if result.get("mismatch") != 0:
         return
-    if note == 'symbol_ref:SI ("gRandomTable")':
-        check = typed_table(scope, draft.source, func, draft.wd)
-        if check:
-            event["source_check"] = check
-            print(f"    EWRAM_TABLES->randomTable (engine/ewram_layout.h)  plain check  {check}")
-        else:
-            print("    Inspect Random_NextSample() and the typed EWRAM table. Check the index update order.")
     return True

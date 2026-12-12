@@ -853,8 +853,14 @@ def run(scope, src, func, env, against=None):
     print(f"{func}  {info['counts']}  shape {info['shape']}")
     if info["counts"] != "MATCH":
         import equiv_origin
-        if equiv_origin.diagnose(scope, draft, func, conflicts, trials, replay, priority,
-                                 displaced(scope, draft, func)):
+        import layout_probe
+        confirmed = equiv_origin.diagnose(scope, draft, func, conflicts, trials, replay, priority,
+                                          displaced(scope, draft, func))
+        layout = layout_probe.diagnose(scope, draft, func)
+        if layout:
+            layout_probe.display(layout)
+            trials.append(layout)
+        if confirmed or (layout and info["shape"]):
             output.write_text(json.dumps(report, indent=2) + "\n")
             print(f"  Validate the C change with tools/check.py.  {output.relative_to(scope.ROOT)}")
             return 0

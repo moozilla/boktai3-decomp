@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 
-from tools.scope import equiv_origin as eo, inverse
+from tools.scope import equiv_origin as eo, inverse, layout_probe
 
 
 class ConstantOrigin(unittest.TestCase):
@@ -123,27 +123,106 @@ class RepeatedLoads(unittest.TestCase):
         self.draft.values[22] = inverse.Allocation(22, 7, 7, 100, 1400, rank=49, calls=5)
         self.assertFalse(self.choices())
 
+
+class TypedLayout(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        header = self.root / "include/engine/ewram_layout.h"
+        header.parent.mkdir(parents=True)
+        header.touch()
+        self.original = self.root / "source.c"
+        self.line = "    const u16 *table = gRandomTable;\n"
+        self.original.write_text(self.line)
+        self.address = 0x0203B400
+        self.draft = SimpleNamespace(wd=self.root, source=str(self.original))
+        self.scope = SimpleNamespace(
+            ROOT=self.root,
+            equiv_constants=lambda wd, early=False: [(43, 66, self.address, 'symbol_ref:SI ("gRandomTable")')],
+            source_statement=lambda wd, src, uid: (None, ""),
+            elf_syms=lambda: {"gRandomTable": (self.address, "OBJECT")},
+            live_lengths=lambda wd, stage: {43: 114 if stage == "flow" else 228},
+            fast_compile=self.compile_draft,
+            inventory=lambda: (None, None, {"Test": 4}),
+            rom_name=lambda src, func: func,
+            rom_bytes=lambda: b"goal",
+            off=lambda addr: 0,
+        )
+
+    def compile_draft(self, path, func, env, plain):
+        self.assertTrue(plain)
+        self.assertFalse(env)
+        text = Path(path).read_text()
+        if "return (unsigned long)" in text:
+            return b"load" + self.address.to_bytes(4, "little"), 8, [(4, 8)]
+        return (b"goal" if "EWRAM_TABLES->randomTable" in text else b"miss"), 8, []
+
+    def check(self):
+        return layout_probe.diagnose(self.scope, self.draft, "Test")
+
     def test_check_typed_initializer_without_editing_source(self):
-        with TemporaryDirectory() as wd:
-            self.scope.ROOT = wd
-            header = Path(wd, "include/engine/ewram_layout.h")
-            header.parent.mkdir(parents=True)
-            header.touch()
-            original = Path(wd, "source.c")
-            line = "    const u16 *table = gRandomTable;\n"
-            original.write_text(line)
+        result = self.check()
+        self.assertEqual(result["source_check"], "MATCH")
+        self.assertFalse(result["literal_exact"])
+        self.assertEqual(result["lengths"], [(43, 66, 114, 228)])
+        self.assertEqual(self.original.read_text(), self.line)
+        self.assertEqual({p.name for p in self.root.iterdir()}, {"include", "source.c"})
 
-            def compile_draft(path, func, env, plain):
-                self.assertTrue(plain)
-                self.assertFalse(env)
-                self.assertIn("const u16 *table = EWRAM_TABLES->randomTable;", Path(path).read_text())
-                return 0, "MATCH"
+    def test_reject_duplicate_offset_or_indirect_expression(self):
+        for text in (self.line * 2, "table = gRandomTable + 1;", "x.table = gRandomTable;",
+                     "table = get(gRandomTable);", "#define table gRandomTable"):
+            self.original.write_text(text)
+            self.assertIsNone(self.check(), text)
 
-            self.scope.fast_score = compile_draft
-            self.assertEqual(eo.typed_table(self.scope, original, "Test", wd), "MATCH")
-            self.assertEqual(original.read_text(), line)
-            original.write_text(line + "    table = gRandomTable;\n")
-            self.assertIsNone(eo.typed_table(self.scope, original, "Test", wd))
+    def test_only_a_supported_array_with_an_equivalence(self):
+        self.scope.equiv_constants = lambda wd, early=False: []
+        self.assertIsNone(self.check())
+        entry = "struct ResourceRegistryEntry *p = gResourceRegistryEntries;"
+        self.assertEqual(layout_probe.assignment(entry, {"gResourceRegistryEntries"})[2],
+                         "EWRAM_TABLES->resources")
+        self.assertIsNone(layout_probe.assignment(entry + "\n" + self.line, set(layout_probe.VIEWS)))
+
+    def test_repeated_names_need_one_exact_declaration_line(self):
+        source = self.line + "    do_something();\n" + self.line
+        self.original.write_text(source)
+        self.scope.source_statement = lambda wd, src, uid: ("3 (inlined.h)", self.line)
+        self.assertIsNone(self.check())
+        self.scope.source_statement = lambda wd, src, uid: ("2", "do_something();")
+        self.assertIsNone(self.check())
+        self.scope.source_statement = lambda wd, src, uid: ("3", self.line)
+        self.assertEqual(self.check()["line"], 3)
+        self.assertEqual(self.original.read_text(), source)
+        self.assertIsNone(layout_probe.assignment(source, {"gRandomTable"}, {"gRandomTable": {1, 3}}))
+
+    def test_early_note_can_disappear_after_an_increment(self):
+        records = self.scope.equiv_constants
+        self.scope.equiv_constants = lambda wd, early=False: records(wd) if early else []
+        self.assertEqual(self.check()["early_only"], [43])
+        self.scope.live_lengths = lambda wd, stage: {43: 114}
+        self.assertIsNone(self.check())
+
+    def test_reject_a_different_address_or_instruction_bytes_mistaken_for_data(self):
+        for code in [(b"load" + (self.address + 4).to_bytes(4, "little"), 8, [(4, 8)]),
+                     (b"load" + self.address.to_bytes(4, "little"), 8, []),
+                     (b"load" + self.address.to_bytes(4, "little"), 8, None), None]:
+            self.scope.fast_compile = lambda *args, **kw: code
+            self.assertIsNone(self.check())
+
+    def test_no_proposal_if_adding_the_header_changes_the_control(self):
+        def compile_code(path, *args, **kwargs):
+            if Path(path).read_text() == layout_probe.HEADER + self.line:
+                return b"goal", 8, []
+            return self.compile_draft(path, *args, **kwargs)
+        self.scope.fast_compile = compile_code
+        self.assertIsNone(self.check())
+
+    def test_needs_an_exact_whole_function_and_a_measured_doubling(self):
+        self.scope.rom_bytes = lambda: b"goad"
+        self.assertIsNone(self.check())
+        self.scope.rom_bytes = lambda: b"goal"
+        self.scope.live_lengths = lambda wd, stage: {43: 114}
+        self.assertIsNone(self.check())
 
 
 if __name__ == "__main__":

@@ -865,6 +865,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/scope-gaps_2026-12-06.md](../notes/scope-gaps_2026-12-06.md) | Scope gaps and wrapper macros, pass 4 (2026-12-06, branch `claude/wk-scope1`) | *#tooling* | 13 |
 | [notes/scope-grouping_2026-12-12.md](../notes/scope-grouping_2026-12-12.md) | A frozen test of register and CSE diagnostics | #compiler #matching #scope #tooling | 10 |
 | [notes/scope-inverse_2026-12-12.md](../notes/scope-inverse_2026-12-12.md) | Reading a field address or register rotation back into C | #matching #compiler #scope #tooling | 12 |
+| [notes/scope-layout_2026-12-12.md](../notes/scope-layout_2026-12-12.md) | When two pointers to the same table compile differently | #scope #compiler #matching #ram | 5 |
 | [notes/scope-pre-addresses_2026-12-12.md](../notes/scope-pre-addresses_2026-12-12.md) | A missing shared field address at a branch join | #compiler #scope #matching #phase3 | 10 |
 | [notes/scope-throughput_2026-12-12.md](../notes/scope-throughput_2026-12-12.md) | Measuring a complete agbcc investigation | #matching #compiler #scope #tooling | 5 |
 | [notes/script-entry-points_2026-10-16.md](../notes/script-entry-points_2026-10-16.md) | Script entry points, batches 1-9 (2026-10-16) | #scripts #text #actors #tooling | 24 |
