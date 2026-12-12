@@ -9,6 +9,11 @@ from functools import lru_cache
 import json
 import struct
 
+if __package__:
+    from . import accessory_effects
+else:
+    import accessory_effects
+
 if not __package__ or __package__ == "assets":
     import romlib
 else:
@@ -92,7 +97,7 @@ def _pack(table, r):
     if table == "accessories":
         a, b = r["effects"]
         _check(0 <= r["slot"] <= 3 and 0 <= r["element"] <= 4, "invalid type or equipment slot")
-        _check(all(0 <= v["kind"] <= 68 for v in (a, b)), "invalid accessory effect")
+        _check(all(v["kind"] in accessory_effects.LABELS for v in (a, b)), "invalid accessory effect")
         _check(r["baseValue"] >= 0, "negative base value")
         return ACCESSORY.pack(r["id"], a["kind"], a["amount"], b["kind"], b["amount"],
                               r["baseValue"], r["forgeRank"], r["element"], r["slot"])
