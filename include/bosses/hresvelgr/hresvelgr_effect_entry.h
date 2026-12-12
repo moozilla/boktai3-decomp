@@ -2,6 +2,7 @@
 #define GUARD_HRESVELGR_EFFECT_ENTRY_H
 
 #include "global.h"
+#include "scene/collision/contact_collider.h"
 
 /* Entries and manager of the effect pool behind gEffectPoolManager. Names are tentative. */
 struct HresvelgrEffectEntry {
@@ -22,6 +23,13 @@ struct HresvelgrEffectManager {
     struct HresvelgrEffectEntry entries[3];
 };
 
+static inline bool32 HresvelgrEffect_IsActive(const struct HresvelgrEffectEntry *entry)
+{
+    return entry->delay != 0;
+}
+
+void Hresvelgr_OnHomingShotCollision(struct ContactCollider *, struct ContactCollider *,
+                                     struct HresvelgrEffectEntry *);
 void EffectEntry_Release(struct HresvelgrEffectEntry *);
 
 #endif
