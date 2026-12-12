@@ -924,12 +924,7 @@ u32 Slime_TryEnrage(struct ChaseActor *actor)
         return 0;
     if (actor->base.health < context->halfHealth || Slime_HasContextFlag(context, 8)) {
         Slime_SetFlags2D6(actor, 0x80);
-        {
-            struct SceneActorChaseTracking *p = &actor->base.tracking;
-            u32 mask = 0x10;
-            mask |= p->flags;
-            p->flags = mask;
-        }
+        MonsterInit_SetTargetingFlags(&actor->base.tracking, 0x10);
         actor->base.field2C2 = 0x20;
         context->enrageCount++;
     } else {
@@ -941,19 +936,11 @@ u32 Slime_TryEnrage(struct ChaseActor *actor)
 void Slime_FollowPlayer(struct ChaseActor *actor)
 {
     struct Slime *context = actor->base.context;
-    u32 zero;
-    struct SceneActorChaseTracking *m = &actor->base.tracking;
-    {
-        u32 v = 8;
-        u32 f = m->flags;
-        zero = 0;
-        v |= f;
-        m->flags = v;
-    }
+    MonsterInit_SetTargetingFlags(&actor->base.tracking, 8);
     context->wanderTarget.position = ((struct SceneActorChasePlayer *)gPlayers[0])->target.position;
     if (context->enrageCount >= context->launchThreshold) {
         SceneActorChase_SetControl(actor, Slime_UpdateShake, 0x2A);
-        SceneActorChase_SetState(actor, 3, zero, zero);
+        SceneActorChase_SetState(actor, 3, 0, 0);
     }
 }
 

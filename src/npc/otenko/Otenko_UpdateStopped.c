@@ -4,17 +4,15 @@ s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 void Actor_OnHiddenIdleUpdate(void);
 void Otenko_UpdateStopped(void *unused, struct OtenkoActor *npc)
 {
-    s32 two;
-    s32 m;
+    u32 skipSoundMask;
     if (npc->animationEntered) {
         npc->animationEntered = 0;
         npc->done = 0;
         Actor_PlayAnimationEntry(npc, 5, 2, 0, 4);
-        two = 2;
-        if ((npc->commandFlags & two) == 0)
+        skipSoundMask = 2;
+        if ((npc->commandFlags & skipSoundMask) == 0)
             Sound_PlaySong(0x11F);
-        m = -3;
-        npc->commandFlags = m & npc->commandFlags;
+        npc->commandFlags &= ~skipSoundMask;
     }
     npc->displayFlags |= 1;
     if ((u8)Callback_InvokeActor(npc, npc->animationCallback) != 1 &&

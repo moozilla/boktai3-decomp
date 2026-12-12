@@ -37,65 +37,37 @@ void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 static inline void PileDriverRig_StepSprite(struct SceneRigSprite *sprite)
 {
     struct DisplaySequenceState *state = &sprite->sequence;
-    const u16 *command;
-    {
-        u32 offset = state->index << 1;
-        const u16 *table;
-        table = state->commands;
-        command = (const u16 *)((u32)table + offset);
-    }
+    const u16 *command = state->commands + state->index;
+
     sprite->frame = *command >> 6;
     {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = state->flags;
-        bit = 1;
-        first = (u8)(control.raw & bit);
-        if (first != (((*command & 0x30) >> 4) & bit))
+        u8 flipX = state->flags & 1;
+        u32 commandFlips =
+            DisplaySequence_MaskCommand(DisplaySequence_ReadCommand(command), 0x30) >> 4;
+        if (flipX != (commandFlips & 1))
             sprite->flags |= 4;
         else
             sprite->flags &= ~4;
     }
     {
-        union DisplaySequenceControl control;
-        u32 bit, first;
-        control.raw = state->flags;
-        bit = 2;
-        first = (u8)(control.raw & bit);
-        if (first != (((*command & 0x30) >> 4) & bit))
+        u8 flipY = state->flags & 2;
+        u32 commandFlips =
+            DisplaySequence_MaskCommand(DisplaySequence_ReadCommand(command), 0x30) >> 4;
+        if (flipY != (commandFlips & 2))
             sprite->flags |= 8;
         else
             sprite->flags &= ~8;
     }
+
     if (++state->elapsed >= state->duration) {
-        state->elapsed = 0;
-        if (state->flags & 4) {
-            if (state->index == 0) {
-                if (state->flags & 8)
-                    state->elapsed = state->duration;
-                else
-                    state->index = state->frameCount - 1;
-            } else {
-                state->index--;
-            }
-        } else {
-            if (++state->index >= state->frameCount) {
-                if (state->flags & 8) {
-                    state->elapsed = state->duration;
-                    state->index = state->frameCount - 1;
-                } else {
-                    state->index = 0;
-                }
-            }
-        }
+        s32 delay;
+        DisplaySequence_SelectNext(state);
         command = state->commands + state->index;
         state->frameWeight = DisplaySequence_MaskCommand(DisplaySequence_ReadCommand(command), 15);
-        {
-            s32 delay = (state->frameWeight * (s32)state->speed) >> 6;
-            state->duration = delay;
-            if (!(delay & 255))
-                state->duration = 1;
-        }
+        delay = (state->frameWeight * (s32)state->speed) >> 6;
+        state->duration = delay;
+        if (!(delay & 255))
+            state->duration = 1;
     }
 }
 
