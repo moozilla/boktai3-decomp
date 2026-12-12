@@ -83,6 +83,16 @@ class Uses(unittest.TestCase):
         self.assertIn(text, usage.text(text["text"])["uses"])
         self.assertTrue(text["source"][text["column"]-1:].startswith("text("))
 
+    def test_backup_and_award_contracts(self):
+        debt = usage.field("dark_loan_balance")["uses"]
+        self.assertLessEqual({"backup", "backup_read", "write", "read"},
+                             {r["role"] for r in debt if r["id"] == 978})
+        self.assertTrue(any(r["role"] == "preserve" for r in usage.field("password_entered")["uses"]))
+        earned = usage.field("title_earned", 4)["uses"]
+        self.assertLessEqual({"award", "query"}, {r["role"] for r in earned if r["id"] == 2302})
+        self.assertTrue(any(r["id"] == 2284 for r in earned))
+        self.assertIn("slot: 0, value: $bike_points", p.describe(2286)["source"])
+
     def test_alias_scope_and_mutation(self):
         storage = "r700:0xe8:t1"
         rows = usage.field(storage)["uses"]

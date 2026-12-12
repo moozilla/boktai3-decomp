@@ -11,11 +11,15 @@ proc,name,params,confidence,evidence
 541,initialize_session,,high,"clears session flags and counters; sets story 1 and entrance 57; called by 540 and again by 1438 before the prologue"
 542,save_starting_state,,medium,"6561 calls this before entering the prison; 544 followed by Script_SaveVariables"
 543,start_next_lap,scene,high,"increments GameState.lap, sets completion flag, resets the story, stores the supplied scene and saves"
+545,fill_both_forms,,high,Sets maximum life and energy and copies both into current and alternate fields
+546,grant_password_bonuses,,high,Tests imported password mask bits for stats and items. Also seeds input ticks
 553,scene_common_init,,medium,calls 554 (reset scene state) and 558 (elapsed days); every scene entry calls it
 554,scene_reset_state,,low,resets the actor manager mode and script work area (r700[0x28]..)
 555,set_dungeon,dungeon,high,"GameState_SetArea receives the ID, Script_SaveVariables then commits gs[0x5ac]"
 557,reset_dungeon_on_entry,dungeon,high,Sets area with 555. Appearance points 1–6 reset switch and candle arrays and run dungeon-specific resets 571–580
 558,update_elapsed_days,,low,compares the saved date r708[0xc2..0xc6] with today (r700[0x56..]); prints 日数差を取得 (got the day difference)
+581,reset_tether_return,,medium,"Initializes coordinates from the player, sets return dungeon to 255 and clears the reentry flags"
+584,initialize_bike_records,,high,"Clears challenge records and modifiers, restores MY BIKE and sets starting resource to 2000"
 585,clear_mission_result,,high,"1214 runs this after showing results. Clears the three mission flags, success bit and rank"
 838,is_stage_reentry,,low,1 when current_stage == r708[0x1c6] or r708[0x12c] is 2 or 3
 850,read_coffin_box,box,high,DA5A writes the same nine outputs as 972. 844 and 851 use this variant for coffin placement
@@ -55,6 +59,7 @@ proc,name,params,confidence,evidence
 904,spawn_player_and_camera,"x,y,z,facing",high,"904 saves the coordinates and facing and creates F5EB plus FF40. Verified with 6165 entrance 47 in a live replay"
 905,scene_apply_reset,,medium,"if r708[0x1c0.6] is set, clears and saves it then resets actor scene mode and slots"
 906,handle_player_event,event,high,"904 binds this to keyword R read by Player_InitEventProcedureFromScript. Dispatches counters and mission return"
+907,back_up_carried_items,,high,5C9E saves each of the first sixteen inventory IDs in a RepeatBlock loop
 908,has_any_carried_item,,high,"scans inventory slots 0 through 37 and accumulates a nonempty bit, tested by Pirate Island Wanted event"
 909,walk_in_at_box,"box,facing,entrance",high,"931 at distance 250 then mode 0 of 928 with no callbacks. Used at entrance 7 in 4596"
 910,entrance_at_box,"box,facing,entrance,proc",high,entrance: the player starts at HP box `box` (docs/ASSETS.md; 910 verified in a replay)
@@ -113,6 +118,11 @@ proc,name,params,confidence,evidence
 972,export_box_bounds,box,medium,Terrain_ExportBoxBounds(box) into r700[0x6e..0x82]
 973,player_inside_box,box,high,972 followed by inclusive checks on the two horizontal axes. 1098 tests it on resume
 974,player_at_path_point,"path,point",high,Checks the player within 127 units of Path_GetPoint in both horizontal axes
+978,charge_solar_bank,amount,high,Uses bank balance first then increases current and cumulative loan amounts by the shortfall
+981,stamp_dark_loan,,high,Seeds dark_loan_state and saves the date if a new loan is needed
+984,repay_dark_loan,,high,Uses the Solar Bank then carried energy. Sets state 32 if the balance reaches zero
+1007,back_up_dark_loan,,high,"5C9E saves transition, loan, bank and energy fields. 907 backs up the carried IDs"
+1013,retry_after_fade,,high,"Increments retry_count, schedules a fade and requests a restart after 64 frames"
 1014,force_return_from_dungeon,,medium,"sets the forced-return flag. In missions changes the destination to stage 537 entrance 57 and fails the mission, otherwise fades to 1015"
 1016,begin_event,"mode,flag",medium,"gates script control and sets terrain marker mode; mode bit 0 goes into the control flag and flag 1 makes the actor stand"
 1018,end_event,,medium,"calls 1017 then ScriptActor_ResetActionState. Paired with begin_event in 1668"
@@ -454,6 +464,7 @@ proc,name,params,confidence,evidence
 1628,place_armored_guardian,"name,x,z,direction,on_contact,on_defeat",high,Places variant zero Armor at floor level with two callback slots. 2806 uses this for the 2803 trap
 1640,roll_wanted_monster,kind,high,Wanted hints 4976 through 4986 identify the six dungeon conditions and 1641 advances a matching request
 1641,defeat_wanted_monster,"x,y,z,item_a,item_b,species",high,"specialized variants supply their Wanted slot in the third G value, passed as argument six of the D callback"
+1657,start_wireless_results,,high,"Creates the wireless result panel, begins the results and increments the counter"
 1665,stop_director_and_reset_dialogue,,high,"calls SceneMessages_Stop and resets dialogue_step. Ends the first path in ten branched director tables"
 1666,stop_weather_and_continue,,medium,"calls stop_scene_weather and starts 1674 with callback 1671 before the phase scenes"
 1667,prepare_cutscene,"mode,stand,,",medium,"stops weather and picks the begin_event and HUD callback (1670-1673) by mode and stand"
@@ -476,12 +487,14 @@ proc,name,params,confidence,evidence
 1753,play_puppeteer_sound_1366,,medium,"plays sound 1366 from the Puppeteer cutscene (6542)"
 1755,play_vanargand_finale_sound_1222,,medium,"plays tracked song 1222 from director scene 135"
 1771,place_disabled_directional_controller,"id,x,z,orientation,start_proc",high,1031 with disabled one and the same start callback position as 1030
-1782,get_flag_15d,index,low,return r708[0x15d.0][index]
+1781,award_title,index,high,Sets title_earned for 2284 and the corresponding bit of earned_title_mask
+1782,has_title,index,high,Reads title_earned. 2302 awards Dark Hunter via 1781 if fourth index is clear and bestiary complete
 1785,run_once,"index,a,proc",medium,calls proc and returns 1 only the first time (sets r708[0x19a][index])
 1786,toggle_switch,"index,kind,on_proc,off_proc",medium,flips a switch flag (r708[0x1a9]/[0x1ab]... by kind) and calls on_proc or off_proc
 1787,story_chapter,,high,"0-6 from story ranges 30, 64, 93, 117, 150, 174, 191"
 1788,show_dialogue_error,code,high,"message 5265 '会話リソースエラー エラーコード:' (conversation resource error, error code) with the number"
 1792,place_town_otenko,on_talk,high,Offsets the player position by a cell in the facing direction and passes both coordinates to 8804 with the talk script
+1807,count_titles,,high,Sums the nine earned flags. 2426 checks for nine to award Grand Master
 1808,count_claimed_bounties,,high,counts Wanted species in state 3 set by 2213
 1816,begin_actor_script_control,id,medium,logs 'Town mode'; Actor_BeginScriptControl(actor_name_of(id))
 1817,save_player_facing,,high,Copies the facing field used for 1792 movement into the scratch slot that 1818 rotates four directions
@@ -530,7 +543,15 @@ proc,name,params,confidence,evidence
 2217,give_skeleton_bounty,,high,"Lady text 3576 names Skeleton+, table 5453, pickup flag 214"
 2218,give_hound_bounty,,high,"Lady text 3568 names Hound+, table 9837, pickup flag 212"
 2219,give_vorn_bounty,,high,"Lady text 3572 names Vorn+, table 5454, pickup flag 213"
-2292,show_counter,"slot,value,max",low,sub_08030FFC; called with money (max 999999) and counters
+2284,fill_title_list,,high,Loads texts 5060 through 5068 into message slots for earned titles and 5059 for unknown ones
+2285,open_records_menu,,high,Uses 5088 or 5090 depending on Crossover battles and installs 2286 as choice callback
+2286,select_records_page,choice,high,"Dispatches to game data, purification, bike or crossover using the order of 5090"
+2287,fill_time_records,,high,Formats both times and the clear count for 5092 using 4CCD and play_frames
+2288,fill_game_records,,high,"5093 calls this for continued, retried, spotted, solar energy, forging and dark loan statistics"
+2289,fill_enemy_records,,high,Sets total and species counters for 5097 through 5102
+2290,fill_more_enemy_records,,high,Second block of counters installed by 2286 for 5103 through 5108
+2291,clamp_counter,"value,max",high,Bounds the value between zero and max for display by 2292
+2292,show_counter,"slot,value,max",high,Applies 2291 then MessageWindow_SetNumber for the numbered message slot
 2293,lady_records,,high,Stage 534 entered from 2561. 2212 handles Wanted rewards and 3550 introduces the record book
 2370,zazie_star_reading,,high,Stage 535 entered from 2562. Zazie offers star reading at 3759
 2391,ennio_clock_shop,,high,"Stage 536 from 2563. 2376 places Ennio, whose texts 3944 through 3946 explain daily adjustments"

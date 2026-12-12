@@ -69,6 +69,8 @@ function references(source, marks, locations, names) {
       if ([1118,1119,1120,1137].includes(stmt.id))
         item(number(args[0]), args[1], stmt.id === 1137 ? "drop" : "place");
       if (stmt.id === 1135) item(0, args[3], "drop");
+      if (stmt.id === 1781 || stmt.id === 1782)
+        state(args[0], 9, "r708:0x15d.0:t4(9)", stmt.id === 1781 ? "award" : "query");
       // 1184 supplies 1186 as the interaction, checking and consuming
       // key_item. The same ID indexes the bit, not the actor slot (ID+1).
       if (stmt.id === 1184 || stmt.id === 1185) {
@@ -127,7 +129,11 @@ function references(source, marks, locations, names) {
       if (label === "track" && stmt.id === 1087) actor(x, "track");
       const output = outputs && i > outputs[0] && i <= outputs[0] + outputs[1];
       const call = (name === "load" || name === "call") && !i ? name : null;
-      operand(x, output ? "native_output" : conditional ? "test" : "read", label, call);
+      // 2FE4 reads the backup, not the current live field. 3C8D
+      // captures fields before resetting and then restores them.
+      const backup = x.kind === "variable" && name === "command" &&
+        ({0x5c9e:"backup", 0x2fe4:"backup_read", 0x3c8d:"preserve"})[key];
+      operand(x, backup || (output ? "native_output" : conditional ? "test" : "read"), label, call);
     });
     for (const o of options || []) {
       const label = names.keyword(name, args, o.letter);

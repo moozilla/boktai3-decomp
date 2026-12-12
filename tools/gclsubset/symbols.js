@@ -49,6 +49,8 @@ class Symbols {
     // referred to the same callback by its old, provisional name.
     if (this.procIds.get("start_defeat_count_event") === 1145 && !this.procIds.has("play_defeat_event_reward"))
       this.procIds.set("play_defeat_event_reward", 1145);
+    if (this.procIds.get("has_title") === 1782 && !this.procIds.has("get_flag_15d"))
+      this.procIds.set("get_flag_15d", 1782);
     // These wrappers place the activation callback for a key door.
     for (const [id,old,current] of [
       [1184,"place_scene_object_at_box_default","place_key_door"],
