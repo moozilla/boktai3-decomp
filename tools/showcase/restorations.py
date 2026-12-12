@@ -8,7 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from tools.gclsubset import after_count, photos, project, sunbridge
+from tools.gclsubset import after_count, photos, project, rewards, sunbridge
 
 ROOT = project.ROOT
 OUT = ROOT / "build/restorations"
@@ -75,7 +75,14 @@ def cases(*, english=False):
                  chapters=[dict(at=1930, name="Ask about photos")])
     if english:
         album.update(english="release")
-    result = {"sun-bridge": bridge, "two-photos": album}
+    guardian = rewards.trial(doll=False)
+    del guardian["rewards"]
+    guardian.update(title="A photograph for a doll")
+    potion = rewards.restore_trial()
+    potion.update(title="The missing fourth reward")
+    if english:
+        guardian["english"] = potion["english"] = "release"
+    result = {"sun-bridge": bridge, "two-photos": album, "prison-guardian": guardian, "fourth-reward": potion}
     if english:
         result["after-count"] = conversations()
     else:
@@ -87,7 +94,8 @@ def cases(*, english=False):
 
 def releases():
     """Only the changed operators or comparison operands. Never export a scene setup."""
-    return {"sun-bridge": sunbridge.ips(), "two-photos": photos.ips(), "after-count": after_count.ips()}
+    return {"sun-bridge": sunbridge.ips(), "two-photos": photos.ips(), "after-count": after_count.ips(),
+            "fourth-reward": rewards.restore_ips()}
 
 
 def save(file, data, replace):

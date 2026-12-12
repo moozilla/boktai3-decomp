@@ -40,7 +40,7 @@ class Restorations(unittest.TestCase):
         from tools.ips import apply_ips
         releases = restorations.releases()
         self.assertEqual({k: len(v) for k, v in releases.items()},
-                         {"after-count": 36, "sun-bridge": 14, "two-photos": 14})
+                         {"after-count": 36, "sun-bridge": 14, "two-photos": 14, "fourth-reward": 14})
         stock = project._bank().rom
         forward = reverse = stock
         for patch in releases.values():
@@ -48,11 +48,13 @@ class Restorations(unittest.TestCase):
         for patch in reversed(list(releases.values())):
             reverse = apply_ips(reverse, patch)
         self.assertEqual(forward, reverse)
-        self.assertEqual(sum(a != b for a, b in zip(stock, forward)), 10)
+        self.assertEqual(sum(a != b for a, b in zip(stock, forward)), 11)
         jp = restorations.cases()
         self.assertNotIn("english", jp["after-count-girl"])
         self.assertEqual(jp["sun-bridge"]["timing"], "cartridge")
         en = restorations.cases(english=True)
+        self.assertNotIn("rewards", en["prison-guardian"])
+        self.assertEqual([r["id"] for r in en["fourth-reward"]["scripts"]], [2810])
         take = en["after-count"]
         self.assertEqual(take["save"], "0015.sav")
         self.assertEqual(take["ready"], 2125)

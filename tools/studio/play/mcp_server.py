@@ -58,7 +58,7 @@ TOOLS = {
                             schema({"key": TEXT, "discard": BOOL}, ["key"]), "open_project"),
     "studio_try_project": ("Park the current game and open a version=1 project. Choose save, scripts=[{id,source}] "
                            "(new slots allowed), optional sprites=['cursor'] or custom art, backdrops, "
-                           "songs, scenes=[{entry,track,background,cast,cues}], texts=[{id,text}] "
+                           "songs, rewards=[{id,row,category,item}], scenes=[{entry,track,background,cast,cues}], texts=[{id,text}] "
                            "(append consecutive IDs starting at 9977), english='release' or 'revised' if imported, "
                            "gear or courses. Include startAt='save' for a story which visits a course later. "
                            "Steps with frames, keys and optional raw solar reproduce a take. Choose stepsFrom='power-on' with timing='cartridge' to measure sensor interrupts in mGBA, including solar on step one. Optional chapters=[{name,at}] use increasing input counts.",
@@ -167,12 +167,24 @@ TOOLS = {
                                     ["edits"]), "apply_scripts"),
     "studio_scripts": ("List the recently executed procedure IDs and frames, active script edits and entrance replay availability.",
                        schema({}), "scripts"),
-    "studio_links": ("Follow links across the installed scripts. For script give id (and optional line) to read its "
+    "studio_rewards": ("List ordered pickup reads in recent and available tables, or pass id for rows and stock callers. For an ordered list, "
+                       "supply start and count from a call to see what the current pickup flags allow. "
+                       "This does not evaluate caller conditions. Use studio_links for current script sites.",
+                       schema({"id": NUMBER, "start": NUMBER, "count": NUMBER, "spawnMode": NUMBER}), "rewards"),
+    "studio_swap_reward": ("Change a pickup for every use of one table id and zero-based row. Give category and "
+                           "item numbers from studio_rewards. Keep the existing pickup flag. Choose next or call "
+                           "(supply the calling procedure as from to replay its inputs). Preview checks without "
+                           "installing. Use expect to reject a stale category and item. Undo with studio_history restore.",
+                           schema({"id": NUMBER, "row": NUMBER, "category": NUMBER, "item": NUMBER, "preview": BOOL,
+                                   "when": choice("next", "call"), "from": NUMBER,
+                                   "expect": schema({"category": NUMBER, "item": NUMBER}, ["category", "item"])},
+                                  ["id", "row", "category", "item"]), "swap_reward"),
+    "studio_links": ("Follow links across the installed scripts. For rewards get the script lines matching actual reads. For script give id (and optional line) to read its "
                      "operands. For procedure give id to find callers. For field give field name or storage, optional "
-                     "index and optional id for procedure scope. For item use category (item, sword, accessory or "
+                     "index and optional id for procedure scope. For item use category (item, sword, accessory, lens, frame, photo, bike_part, doll, bike_course or "
                      "numeric) and item number. For text give text ID. For actor or native give key and optional "
                      "actor scene. Results are possible paths. Use dynamic for uncertain subscripts, first to page.",
-                     schema({"kind": choice("script", "procedure", "item", "text", "field", "actor", "native"),
+                     schema({"kind": choice("script", "procedure", "item", "text", "field", "actor", "native", "rewards"),
                              "id": NUMBER, "line": NUMBER, "key": NUMBER, "scene": NUMBER, "category": {"anyOf": [TEXT, NUMBER]},
                              "item": NUMBER, "text": NUMBER, "field": TEXT, "index": NUMBER,
                              "first": NUMBER, "dynamic": BOOL}, ["kind"]), "links"),
@@ -188,11 +200,11 @@ TOOLS = {
                                     "when": choice("next", "entrance", "here", "call"), "from": NUMBER, "preview": BOOL}, ["id"]), "apply_script"),
     "studio_revert_script": ("Return one procedure to its original code, optionally replaying the entrance.",
                              schema({"id": NUMBER, "when": choice("next", "entrance", "here", "call"), "from": NUMBER}, ["id"]), "revert_script"),
-    "studio_export_ips": ("Build an IPS from scripts, dialogue, art, courses and equipment. dataOnly excludes scripts. coursesOnly selects only courses. "
+    "studio_export_ips": ("Build an IPS from scripts, dialogue, art, courses and equipment. dataOnly excludes scripts. Use rewardsOnly or coursesOnly to export just reward or course edits. "
                           "For a release without staging, pass inPlace=[procedure IDs] to export only those "
                           "applied edits at their original addresses. Requires unchanged sizes, local counts and no new procedures. "
                           "Live actor field changes are transient and are excluded.",
-                          schema({"coursesOnly": BOOL, "dataOnly": BOOL,
+                          schema({"rewardsOnly": BOOL, "coursesOnly": BOOL, "dataOnly": BOOL,
                                   "inPlace": {"type": "array", "items": NUMBER, "minItems": 1,
                                               "maxItems": 128, "uniqueItems": True}}), "export_ips"),
     "studio_compare": ("Pause and replay this take from boot in mGBA using the current script IPS. "

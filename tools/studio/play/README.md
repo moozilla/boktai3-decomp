@@ -890,3 +890,43 @@ and local count. The equivalent agent command is
 `studio_export_ips({inPlace:[1074]})`. Several procedure IDs can be
 exported together. Include all scripts the change needs. Changes that
 introduce dependencies on new art, text or procedures need a full export.
+
+## Change the prize in a chest
+
+Run `build/venv/bin/python -m tools.showcase.restorations --english` after
+[importing the English edition](../../trans/README.md). Open
+[A photograph for a doll](http://localhost:8642/play?local=prison-guardian)
+with the local `0005.sav`. The Japanese project also works without
+`--english`. Skip to the result to collect a photograph of Sabata.
+Use **Scripts → Rewards** to see what the placing script read.
+Select **Change**, choose **Doll · Blues** and **Apply & replay**.
+The same input now opens a chest with a doll. The existing pickup flag
+still prevents a second claim. **Before reward 210** returns to the photo.
+
+The game reads this list while loading the room. Editing a reward for the
+next read alone does not change an already spawned pickup. Replaying the
+caller recreates it. **Reward IPS** includes only edited rows. On the
+original game this swap changes two bytes. It also changes the drop after
+the Guardian fight because 2811 and 2812 share the row. The original way
+to earn this photo is gone unless you place it somewhere else.
+
+An agent can do the same work with the paired tools.
+
+1. Use `studio_open_project({key:"prison-guardian"})` and
+   `studio_demonstrate({fast:true})`. Or play up to a reward yourself.
+2. Ask `studio_links({kind:"rewards"})` for recent reads and the installed
+   lines that match them. For a paused game's current flags, try
+   `studio_rewards({id:210,start:4,count:3,spawnMode:2})`. The state after
+   collecting differs from the state at room entry.
+3. Send `studio_swap_reward({id:210,row:4,category:10,item:8,expect:{category:8,item:3},when:"call",from:2811})`.
+   The optional `preview:true` checks available history without changing the game.
+   Then run `studio_compare({})` and `studio_export_ips({rewardsOnly:true})`.
+
+The live list follows the last twelve runs through the ordered reward
+reader. On one frame the game looks up a binary record, then 1132 calls
+`ScriptUtility_ReadIndexed` three times to read category, item and flag.
+Studio requires the call chain, table and all three values to agree with
+a unique line in the current scripts. A successful read does not prove
+that the player acquired the item. Random draws and ambiguous locations
+can still be explored with `studio_links({kind:"item",category:"photo",item:3})`
+and the [reward tables](../../../notes/reward_tables_2026-12-12.md).

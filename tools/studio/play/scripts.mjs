@@ -6,12 +6,12 @@ import { createPlacement } from './placement.mjs';
 const $ = id => document.getElementById(id);
 const showName = row => row.name?.startsWith('proc_') ? 'Procedure ' + row.id : row.name;
 const memoryAddress = n => '0x' + n.toString(16).padStart(8, '0').toUpperCase();
-const actions = new Set(['script', 'scripts', 'links', 'apply_script', 'revert_script', 'export_ips', 'place_player', 'project', 'apply_scripts', 'direct']);
+const actions = new Set(['script', 'scripts', 'links', 'rewards', 'swap_reward', 'apply_script', 'revert_script', 'export_ips', 'place_player', 'project', 'apply_scripts', 'direct']);
 
 export function storyContent(project) {
   if (!project) return undefined;
-  const { texts, sprites, backdrops, songs, english } = project;
-  if (texts || sprites || backdrops || songs || english) return { texts, sprites, backdrops, songs, english };
+  const { texts, sprites, backdrops, songs, rewards, english } = project;
+  if (texts || sprites || backdrops || songs || rewards || english) return { texts, sprites, backdrops, songs, rewards, english };
 }
 
 export async function api(action, payload) {
@@ -50,7 +50,7 @@ export function createScriptPanel({ session, execute, toast, pane, openRoom }) {
   };
 
   const links = createLinks({ api, session, source, current: () => current, dirty: id => drafts.has(id),
-    run, openScript: open, openRoom, scriptMode, message });
+    run, execute, openScript: open, openRoom, scriptMode, message });
 
   function actorMode() { pane('actors'); }
   function scriptMode() { pane('script'); }
@@ -197,7 +197,7 @@ export function createScriptPanel({ session, execute, toast, pane, openRoom }) {
       source.scrollLeft = 0;
     }
     message(id < 2 ? 'The shared entry blocks require an offline build.'
-      : 'Apply on the next call, or replay from just before the room loads. Only script edits go into the IPS.');
+      : 'Apply on the next call, or replay from just before the room loads. Export includes the installed project.');
   }
 
   async function project() {
@@ -263,6 +263,16 @@ export function createScriptPanel({ session, execute, toast, pane, openRoom }) {
     }
   }
   async function command(cmd, position) {
+    if (cmd.action === 'rewards') return links.rewards(cmd);
+    if (cmd.action === 'swap_reward') {
+      if (busy) throw new Error('Wait for the current script change');
+      busy = true;
+      try {
+        const result = await links.swap(cmd);
+        if (!cmd.preview) await sync();
+        return result;
+      } finally { busy = false; buttons(); }
+    }
     if (cmd.action === 'links') return links.query(cmd);
     if (cmd.action === 'project') return { ...session.publication, edits: await project(), save: session.checkpoint };
     if (cmd.action === 'direct') {
@@ -310,9 +320,13 @@ export function createScriptPanel({ session, execute, toast, pane, openRoom }) {
       const courses = session.courses, gear = cmd.coursesOnly ? undefined : session.project?.gear;
       if (cmd.coursesOnly && !courses) throw new Error('Open a course project first');
       if (cmd.dataOnly && !session.publication) throw new Error('Open a project with data first');
-      const dataOnly = cmd.coursesOnly || cmd.dataOnly;
+      const dataOnly = cmd.coursesOnly || cmd.dataOnly || cmd.rewardsOnly;
       const content = cmd.coursesOnly ? undefined : storyContent(session.publication);
       let request = { edits: dataOnly ? [] : edits, courses, gear, content };
+      if (cmd.rewardsOnly) {
+        if (cmd.coursesOnly || !content?.rewards?.length) throw new Error('Choose a project with reward edits');
+        request = { edits: [], content: { rewards: content.rewards } };
+      }
       if (cmd.inPlace !== undefined) {
         const ids = cmd.inPlace;
         if (dataOnly || !Array.isArray(ids) || !ids.length || !ids.every(Number.isInteger) ||
@@ -325,7 +339,7 @@ export function createScriptPanel({ session, execute, toast, pane, openRoom }) {
       if (cmd.inPlace) receipt.procedures = cmd.inPlace;
       if (cmd.download) {
         const a = document.createElement('a');
-        a.download = cmd.inPlace ? 'boktai3-script-' + cmd.inPlace.slice(0, 6).join('-') + '.ips' :
+        a.download = cmd.rewardsOnly ? 'boktai3-rewards.ips' : cmd.inPlace ? 'boktai3-script-' + cmd.inPlace.slice(0, 6).join('-') + '.ips' :
           !session.publication ? 'boktai3-scripts.ips' : !dataOnly ? 'boktai3-trial.ips' :
           content ? 'boktai3-assets.ips' : gear ? courses ? 'boktai3-data.ips' : 'boktai3-gear.ips' : 'boktai3-course.ips';
         a.href = 'data:application/octet-stream;base64,' + patch;
@@ -410,7 +424,7 @@ export function createScriptPanel({ session, execute, toast, pane, openRoom }) {
   return { sync, setScene, birth, reset, command, open, links, project, refreshVariables, get busy() { return busy; }, handles: cmd => actions.has(cmd.action),
     bringBack: edits => applyAll({ edits, when: 'next' }, true),
     get draftCount() { return drafts.size; },
-    get dirty() { return drafts.size || state?.edits.length || session.hasLines; },
+    get dirty() { return drafts.size || state?.edits.length || session.hasLiveData; },
     async restored() {
       await sync();
       if (opened() && current) await open(current.id);

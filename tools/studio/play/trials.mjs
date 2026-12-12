@@ -60,7 +60,7 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
     if (lines.dirty) losing.push('text you have not applied yet');
     if (hasFrames(history)) losing.push('the frames you kept in this trial');
     if (mods.active) losing.push('the running trial mod');
-    if (session.hasLines && !session.project) losing.push("the text changes in this trial");
+    if (session.hasLiveData && !session.project) losing.push("the live data changes in this trial");
     if (session.project) losing.push('the current project and trial edits');
     if (returning && !keep && !session.project && differences(parked.edits, await scripts.project()).length)
       losing.push('the trial’s script edits');
@@ -137,7 +137,7 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
       const story = trial.setup.story;
       $('ride-edit').hidden = !!story && !course && !gear;
       $('ride-export').hidden = !!story && !course && !gear && !trial.project.texts &&
-        !trial.project.english && !trial.project.sprites && !trial.project.backdrops && !trial.project.songs;
+        !trial.project.english && !trial.project.sprites && !trial.project.backdrops && !trial.project.songs && !trial.project.rewards;
       $('trial-room').textContent = course ? 'Coffin Bike · ' + trial.setup.course : 'Equipment trial · ' + save;
       $('ride-edit').textContent = course ? 'Course editor ↗' : 'Equipment in Atlas ↗';
       $('ride-edit').href = course ? '/bike?id=' + trial.setup.course : trial.project.back || '/atlas';
@@ -148,11 +148,12 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
         'This trial uses a temporary inventory. ' + (state.recording ? 'Play the example or press a key to take control. ' : '') +
         'Gear-only IPS leaves the story and trial scripts out.';
       if (story) {
-        const { texts, sprites, backdrops, songs, english } = trial.project;
+        const { texts, sprites, backdrops, songs, rewards, english } = trial.project;
         $('trial-room').textContent = (trial.project.title || 'Story') + ' · ' + save;
         $('ride-export').textContent = 'Assets only';
         const pieces = [english && 'English · ' + english, texts && texts.length + ' text entries',
           sprites && sprites.length + ' sprites', backdrops && backdrops.length + ' backdrops',
+          rewards && rewards.length + (rewards.length === 1 ? ' reward' : ' rewards'),
           songs && songs.length + (songs.length === 1 ? ' song' : ' songs'),
           trial.courses?.length && trial.courses.length + (trial.courses.length === 1 ? ' course' : ' courses'),
           trial.scripts.length && trial.scripts.length + ' scripts', trial.timer && 'Cartridge timer'];
@@ -177,8 +178,8 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
       courses: trial.courses?.map(c => c.id), gear: Object.keys(trial.project?.gear || {}), warnings: trial.warnings };
   }
   async function finish(cmd, edits) {
-    if (session.hasLines && !cmd.discard)
-      throw new Error('Export and confirm discard of the trial’s text changes before returning');
+    if (session.hasLiveData && !cmd.discard)
+      throw new Error('Export and confirm discard of the trial’s live data changes before returning');
     if (session.project && (cmd.keepScripts || !cmd.discard))
       throw new Error('Export the project or confirm discard. Launch scripts stay in the trial.');
     const changes = session.project ? [] : differences(parked.edits, edits);
@@ -207,7 +208,7 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
       if (lines.dirty && !cmd.discard) throw new Error('Apply or discard text drafts before switching trials.');
       if (parked && !cmd.discard) {
         const { history } = await session.command({ action: 'history' });
-        if (session.hasLines || session.project || isProject(cmd) && differences(parked.edits, await scripts.project()).length)
+        if (session.hasLiveData || session.project || isProject(cmd) && differences(parked.edits, await scripts.project()).length)
           throw new Error('Export the trial project or confirm discard before replacing it.');
         if (hasFrames(history) || mods.active)
           throw new Error('Leaving the trial discards its kept frames and live mod. Confirm before continuing.');

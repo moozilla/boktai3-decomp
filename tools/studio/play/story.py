@@ -10,7 +10,7 @@ import sys
 
 from . import ROOT
 
-FIELDS = ("texts", "sprites", "backdrops", "songs", "english")
+FIELDS = ("texts", "sprites", "backdrops", "songs", "rewards", "english")
 # The first out-of-archive part list in the English release.
 ART_START = 0x08EF0000
 
@@ -19,7 +19,7 @@ def content(value):
     if not isinstance(value, dict):
         raise ValueError("Expected a project")
     obj = {key: value[key] for key in FIELDS if value.get(key) is not None}
-    for key, limit in (("texts", 1024), ("sprites", 32), ("backdrops", 8), ("songs", 16)):
+    for key, limit in (("texts", 1024), ("sprites", 32), ("backdrops", 8), ("songs", 16), ("rewards", 171)):
         if key in obj and (not isinstance(obj[key], list) or not 1 <= len(obj[key]) <= limit):
             raise ValueError(f"Expected between 1 and {limit} {key}")
     if "english" in obj and obj["english"] not in ("release", "revised"):
@@ -81,11 +81,12 @@ def pages(stock, image):
 
 def finish(image, layout, inputs, reference):
     """Append packages, then the text directory and scripts in that order."""
-    from gclsubset import project, dialogue, sprites, backdrops, score
+    from gclsubset import project, dialogue, sprites, backdrops, score, rewards
     free = layout["free"]
     limit = ART_START if reference is not None else project.LIMIT
     layout.update(limit=limit, textCount=dialogue.FIRST)
-    for key, module in (("songs", score), ("backdrops", backdrops), ("sprites", sprites), ("texts", dialogue)):
+    for key, module in (("songs", score), ("backdrops", backdrops), ("sprites", sprites), ("rewards", rewards),
+                        ("texts", dialogue)):
         if key not in inputs:
             continue
         if key == "texts":

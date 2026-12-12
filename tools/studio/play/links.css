@@ -20,3 +20,9 @@
   #uses-list>div { flex-wrap:wrap; gap:3px 8px }
   #uses-list button:first-child { flex-basis:100%; max-width:100% }
 }
+#uses-list #reward-editor { display:grid; gap:4px; padding:9px; background:var(--sel); border-radius:6px }
+#reward-editor select { width:100%; min-width:0; max-width:100%; margin:4px 0; font:inherit }
+#reward-editor>div { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px }
+#uses-list #reward-editor button { flex:0 0 auto; width:auto; text-align:left; background:none; color:var(--accent) }
+#script-info { flex-wrap:wrap; row-gap:4px }
+#script-info button { white-space:nowrap; flex-shrink:0; font-size:12px }

@@ -26,7 +26,7 @@ def local_project(key):
             return None
         if not isinstance(value.get("title"), str) or not 0 < len(value["title"]) <= 48:
             return None
-        if not any(value.get(k) for k in ("scripts", "scenes", "edits", "english", "courses", "gear", "texts", "steps")):
+        if not any(value.get(k) for k in ("scripts", "scenes", "edits", "english", "courses", "gear", "texts", "rewards", "steps")):
             return None
         playback(value)
         return value

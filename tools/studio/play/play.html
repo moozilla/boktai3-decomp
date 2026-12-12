@@ -258,7 +258,10 @@
           <form id="by-id"><input id="pid" aria-label="Procedure number" placeholder="ID" type="number" min="0" max="16992" required><button>Go</button></form>
         </div>
         <div class="row"><h2 id="procedure">Scene script</h2><a id="full-script" hidden>Explore ↗</a></div>
-        <div class="row"><p id="call-info" class="muted"></p><button class="link" id="find-links">Find uses</button></div>
+        <div class="row" id="script-info"><p id="call-info" class="muted"></p>
+          <button class="link" id="recent-rewards" hidden>Rewards</button>
+          <button class="link" id="reward-ips" hidden>Reward IPS</button>
+          <button class="link" id="find-links">Find uses</button></div>
         <div id="uses" hidden>
           <div class="row"><button class="link" id="uses-back">← Back</button>
             <strong id="uses-title"></strong><a id="uses-item" hidden>Atlas ↗</a>

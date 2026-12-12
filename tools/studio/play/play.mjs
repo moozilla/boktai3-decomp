@@ -146,6 +146,8 @@ async function load(save) {
 }
 function renderState(s) {
   scripts.setScene(s.scene);
+  $('recent-rewards').hidden = !s.pickupCount;
+  $('reward-ips').hidden = !session.publication?.rewards?.length;
   cues.update(s);
   mods.update(s);
   const label = catalog.labels[s.scene];
@@ -404,7 +406,7 @@ async function execute(cmd) {
     if ((session.parked || marks.length || scripts.dirty || lines.dirty || mods.dirty) && !cmd.discard) throw new Error('This tab has saved frames. Confirm discard before switching checkpoints.');
     result = await load(cmd.save);
   } else {
-    const change = cmd.action === 'direct' ? !!cmd.changes || cmd.seek != null : ['rewrite', 'demonstrate', 'watch', 'follow', 'apply_script', 'apply_scripts', 'revert_script', 'place_player', 'install_mod', 'remove_mod'].includes(cmd.action);
+    const change = cmd.action === 'direct' ? !!cmd.changes || cmd.seek != null : ['rewrite', 'swap_reward', 'demonstrate', 'watch', 'follow', 'apply_script', 'apply_scripts', 'revert_script', 'place_player', 'install_mod', 'remove_mod'].includes(cmd.action);
     const before = change ? screen.toDataURL() : null;
     result = cmd.action === 'rewrite' ? await lines.rewrite(cmd) : scripts.handles(cmd) ? await scripts.command(cmd) : await session.command(cmd);
     const saved = result.bookmark || result.undo;
@@ -420,7 +422,7 @@ async function execute(cmd) {
     if (result.witness) trace.present(cmd, result);
     if (result.interrupted) toast('Input interrupted. You have control.');
   }
-  if (!['view', 'history', 'inspect', 'sun', 'mod', 'script', 'scripts', 'links', 'project', 'export_ips'].includes(cmd.action)) await refresh(true);
+  if (!['view', 'history', 'inspect', 'sun', 'mod', 'script', 'scripts', 'links', 'rewards', 'project', 'export_ips'].includes(cmd.action)) await refresh(true);
   return result;
 }
 async function edit(cmd) {
@@ -623,7 +625,7 @@ async function main() {
       sessionStorage.removeItem(key);
     })();
   }
-  const link = /^([a-z]+)\/(\d+)$/.exec(new URL(location.href).searchParams.get('uses') || '');
+  const link = /^([a-z_]+)\/(\d+)$/.exec(new URL(location.href).searchParams.get('uses') || '');
   if (link && !local && !incoming) run(() => scripts.links.open({ kind: 'item', category: link[1], item: +link[2] }))();
   const fn = new URL(location.href).searchParams.get('function');
   if (fn) run(() => trace.open(fn))();
@@ -654,6 +656,7 @@ const agentLabels = {
   library: 'Listed local projects', open_project: 'Opened a local project',
   try_project: 'Opened a project', demonstrate: 'Played an example', stage: 'Tried a room', end_trial: 'Resumed the parked game',
   direct: 'Directed a scene', capture: 'Captured the screen', lines: 'Read game text', rewrite: 'Changed game text',
+  rewards: 'Read a reward table', swap_reward: 'Changed a reward',
   links: 'Followed a script link', project: 'Read script changes', apply_scripts: 'Applied script changes',
   rooms: 'Searched the rooms', room: 'Read a room', edit_room: 'Changed a placement', redirect: 'Changed a destination',
   place_player: 'Moved the entrance', compare: 'Checked in mGBA', scripts: 'Checked recent scripts', script: 'Read script source', apply_script: 'Applied a script',

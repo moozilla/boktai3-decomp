@@ -23,7 +23,8 @@ def _label(view, ref):
         if row:
             ref.update(icon=row["icon"], atlas=f'{category}/{ref["item"]:02X}')
             return row["en"].title() or row["jp"]
-        return f'Category {ref["category"]} · item {ref["item"]}'
+        from .pickups import label
+        return label(ref["category"], ref["item"])
     if kind == "procedure":
         pid = ref["target"]
         return view.records.get(pid, {}).get("name") or f"Script {pid}"
@@ -45,9 +46,25 @@ def lookup(data):
     added = data.get("added", 0)
     if type(added) is not int or not 0 <= added <= 4096:
         raise ValueError("Invalid additional text count")
-    view = usage.view(edits, text_count=dialogue.FIRST + added if added else None)
+    view = usage.view(edits, text_count=dialogue.FIRST + added if added else None,
+                      reward_edits=data.get("rewards", ()))
     kind = q["kind"]
-    if kind == "script":
+    if kind == "rewards":
+        observed = data.get("pickups")
+        if not isinstance(observed, list) or len(observed) > 12:
+            raise ValueError("Expected recent pickups")
+        rows = []
+        for event in observed:
+            fields = ("frame", "caller", "category", "item", "flag", "table")
+            if not isinstance(event, dict) or any(type(event.get(k)) is not int for k in fields):
+                raise ValueError("Invalid pickup")
+            matches = [r for r in view.references(event["caller"])
+                       if r["kind"] == "item" and r.get("via") == 1131 and not r.get("rolled") and
+                       all(r.get(k) == event[k] for k in ("table", "category", "item", "flag"))]
+            if len(matches) == 1:
+                rows.append(dict(matches[0], frame=event["frame"]))
+        response = dict(kind=kind, label="Recent rewards", uses=rows)
+    elif kind == "script":
         if "line" in q and (type(q["line"]) is not int or q["line"] < 1):
             raise ValueError("Line numbers start at one")
         rows = view.references(q["id"])
@@ -68,7 +85,7 @@ def lookup(data):
         response = view.native(q["key"])
     else:
         raise ValueError("Unknown kind of script link")
-    if kind != "script":
+    if kind not in ("script", "rewards"):
         response["label"] = _label(view, response)
     uses, possible = response.pop("uses"), response.pop("dynamicUses", [])
     rows = possible if q.get("dynamic") else uses

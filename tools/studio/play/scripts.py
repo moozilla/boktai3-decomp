@@ -190,6 +190,9 @@ def route(h, local_page):
             if action in ("lines", "word"):
                 from . import lines
                 result = lines.lookup(data) if action == "lines" else lines.compile_line(data)
+            elif action in ("rewards", "swap_reward"):
+                from . import pickups
+                result = pickups.inspect(data) if action == "rewards" else pickups.compile_swap(data)
             elif action == "links":
                 from .links import lookup
                 result = lookup(data)

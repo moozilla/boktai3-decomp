@@ -37,7 +37,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     const recording = demo && { position: demo.position(log), length: demo.length, polls: log.length };
     if (timer) recording.timer = { ...timerStats(ex), active: !!ex.port_solar_playback(1) };
     const location = g.lib.where();
-    return { ...location, sceneEdited: !!scripts.active(location.scene), recording, paused: paused(), solar: Atomics.load(control, 3), revision, liveMod: mods.info(), jsReady: mods.ready };
+    return { ...location, pickupCount: text.pickups().length, sceneEdited: !!scripts.active(location.scene), recording, paused: paused(), solar: Atomics.load(control, 3), revision, liveMod: mods.info(), jsReady: mods.ready };
   }
   function snapshot() {
     return { ...state(), polls: log.snapshot(), controls: take.snapshot(), text: text.snapshot(), scripts: scripts.snapshot(), modState: mods.snapshot(), attribution: tools.captureAttribution() };
@@ -65,7 +65,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     g.refresh();
     revision++;
     redraw(saved.frame, !replay);
-    return { restored: id, textUpdates: text.changes() };
+    return { restored: id, textUpdates: text.changes(), rewardUpdates: text.rewards() };
   }
   function replayOptions() {
     const canReplay = history.canReplay();
@@ -143,8 +143,14 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
         return { actor: { ...actor, fields: fields.slice(first, first + 80), total: fields.length, first } };
       }
       case 'lines': return { reads: text.reads(), textUpdates: text.changes() };
+      case 'pickup_flags': {
+        const base = g.u32(0x02000708);
+        if (base < 0x02000000 || base > 0x0203fc00) throw new Error('Wait for a running scene');
+        const bytes = new Uint8Array(ex.memory.buffer, base, 1024);
+        return { revision, pickups: text.pickups(), variables: Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('') };
+      }
       case 'room_edits':
-        return { edits: scripts.changes(), registry: registry(g), ...replayOptions() };
+        return { edits: scripts.changes(), pickups: text.pickups(), registry: registry(g), ...replayOptions() };
       case 'room_evidence': {
         if (!Array.isArray(cmd.sites) || cmd.sites.length > 4096) throw new Error('Invalid placement list');
         const tasks = actors.list().filter(a => a.origin);
@@ -183,7 +189,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
         }
         return { tape: log.encode(), edits, equipmentSample };
       }
-      case 'scripts': return { ...scripts.list(), ...replayOptions() };
+      case 'scripts': return { pickups: text.pickups(), ...scripts.list(), ...replayOptions() };
       case 'active': return { edit: scripts.active(cmd.id) };
       case 'variables': return { values: scripts.read(cmd.fields) };
       case 'history': return { history: history.list() };
@@ -224,6 +230,26 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     }
     if (sequence && !['view', 'inspect', 'history'].includes(cmd.action))
       throw new Error('The game is playing an input sequence. Pause to take over.');
+    if (cmd.action === 'pickup') {
+      if (cmd.revision !== revision) throw new Error('The game changed. Read the reward again.');
+      const install = text.planRewards(cmd.item);
+      const replay = cmd.call ? rewindCall([cmd.from]) : null;
+      const plan = { table: cmd.item.id, from: replay?.from, replayFrames: replay?.replayFrames || 0 };
+      if (cmd.preview) return reply({ ...plan, preview: true });
+      const undo = bookmark('Before reward ' + cmd.item.id, true, replay?.saved.id);
+      if (replay) restore(replay.saved.id, true);
+      const address = install();
+      revision++;
+      const result = { ...plan, undo, address, rewardUpdates: text.rewards() };
+      if (replay) {
+        begin(replay.holds, true, state => reply({ ...state, ...result }));
+        sequence.replay = true;
+      } else {
+        setPause(true);
+        reply({ ...state(), ...result });
+      }
+      return;
+    }
     if (cmd.action === 'word') {
       const install = text.plan(cmd.item);
       const read = text.read(cmd.item.id);

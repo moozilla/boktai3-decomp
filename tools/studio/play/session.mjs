@@ -126,6 +126,10 @@ export function createSession({ canvas, onState, onError, onReturn }) {
             if (m.error) w.reject(new Error(m.error.split('\n')[0].replace(/^Error: /, '')));
             else {
               const { type, id, ...state } = m;
+              if (state.rewardUpdates) {
+                s.rewards = state.rewardUpdates;
+                delete state.rewardUpdates;
+              }
               if (state.textUpdates) {
                 const { textUpdates } = state;
                 s.lines = textUpdates;
@@ -192,12 +196,21 @@ export function createSession({ canvas, onState, onError, onReturn }) {
       return sendCommand(original, cmd);
     },
     get publication() {
-      if (!game?.lines?.length) return game?.project;
-      const active = new Map((game.project?.texts || []).map(t => [t.id, t]));
-      for (const t of game.lines) active.set(t.id, t);
-      return { version: 1, save: game.save, ...game.project, texts: [...active.values()] };
+      if (!game?.lines?.length && !game?.rewards?.length) return game?.project;
+      const project = { version: 1, save: game.save, ...game.project };
+      if (game.lines?.length) {
+        const active = new Map((project.texts || []).map(t => [t.id, t]));
+        for (const t of game.lines) active.set(t.id, t);
+        project.texts = [...active.values()];
+      }
+      if (game.rewards?.length) {
+        const active = new Map();
+        for (const r of [...(project.rewards || []), ...game.rewards]) active.set(r.id + '/' + r.row, r);
+        project.rewards = [...active.values()];
+      }
+      return project;
     },
-    get hasLines() { return !!game?.lines?.length; },
+    get hasLiveData() { return !!(game?.lines?.length || game?.rewards?.length); },
     get project() { return game?.project; }, get courses() { return game?.project?.courses; }, get setup() { return game?.setup; }, get parked() { return !!original; },
     get ready() { return !!game?.ready; }, get checkpoint() { return game?.save; },
     get paused() { return game ? !!Atomics.load(game.control, 2) : true; },
