@@ -8,6 +8,13 @@
 #include "gba/syscall.h"
 #include "scene/motion/contact_position_motion.h"
 
+struct HresvelgrBurstPair {
+    u32 value[2];
+};
+
+extern const struct HresvelgrBurstPair gHresvelgrBurstSequences;
+extern const struct HresvelgrBurstPair gHresvelgrAdjacentBurstSequences;
+
 void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, struct AnimSprite *,
                             struct AnimSpriteResource *, u32, u32, u32);
 void Hresvelgr_SetCosineScaledVelocity(struct HresvelgrTravelActor *, s32, s32);
