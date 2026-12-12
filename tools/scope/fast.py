@@ -254,11 +254,22 @@ def elf_symbols(obj, secs):
     return syms
 
 
-def place(obj, own, rom_syms, address):
+def data_matches(data, expected):
+    """check.rodata_verdict allows up to three trailing zero bytes of padding."""
+    pad = len(expected) - len(data)
+    return 0 <= pad < 4 and data + bytes(pad) == expected
+
+
+def place(obj, own, rom_syms, address, sections=None, *, used=None):
     """Bytes of the function named in OWN (its names) from object OBJ, placed at ADDRESS.
     Calls to other functions of the unit go to their ROM addresses (where the ROM has them),
     so drafts of other sizes before or after FUNC do not move FUNC's call targets.
+    SECTIONS maps owned section names to (ROM address, expected bytes).
+    Verify every referenced owned section and add its name to USED.
     Returns (code, start offset in .text, the unit's function starts, unresolved names)."""
+    if used is None:
+        used = set()
+    referenced = set()
     secs = elf_sections(obj)
     text_i = next(i for i, s in enumerate(secs) if s["name"] == ".text")
     sec = secs[text_i]
@@ -292,6 +303,22 @@ def place(obj, own, rom_syms, address):
         missing.append(name)
         return 0
 
+    def resolve(index, section, offset):
+        name, value, shndx, _ = syms[index]
+        if shndx == text_i:
+            return value_of(name) if name else base + value
+        if sections and 0 < shndx < len(secs) and secs[shndx]["name"] in sections:
+            # A string can be an anonymous STT_SECTION plus an addend,
+            # or a named local that must override a stale ELF binding.
+            key = secs[shndx]["name"]
+            referenced.add(shndx)
+            used.add(key)
+            return sections[key][0] + value
+        if not name:
+            missing.append(f"section {shndx} at {section}+0x{offset:x}")
+            return 0
+        return value_of(name)
+
     for s in secs:
         if s["type"] != 9 or s["info"] != text_i:  # SHT_REL for .text
             continue
@@ -299,19 +326,15 @@ def place(obj, own, rom_syms, address):
             off, info = struct.unpack_from("<II", obj, s["off"] + i * 8)
             sym_i, typ = info >> 8, info & 0xFF
             # The prefix can contain other functions, including references to
-            # unnamed .rodata section symbols. They have no address in this
-            # placement. Resolve exactly the relocations affecting our bytes.
+            # unnamed .rodata section symbols. Only follow relocations
+            # affecting the requested function and its referenced data.
             width = 2 if typ in (102, 103) else 4
             if off >= end or off + width <= start:
                 continue
             if off < start or off + width > end:
                 missing.append(f"reloc at .text+0x{off:x} crosses function boundary")
                 continue
-            name, value, shndx, _ = syms[sym_i]
-            if not name and shndx != text_i:
-                missing.append(f"section {shndx} at .text+0x{off:x}")
-                continue
-            target = base + value if not name and shndx == text_i else value_of(name)
+            target = resolve(sym_i, ".text", off)
             at = base + off
             if typ == 2:  # R_ARM_ABS32
                 addend, = struct.unpack_from("<I", text, off)
@@ -332,6 +355,36 @@ def place(obj, own, rom_syms, address):
                 struct.pack_into("<H", text, off, (h & ~((1 << bits) - 1)) | rel)
             else:
                 missing.append(f"reloc type {typ}")
+    # Handle R_ARM_ABS32 in owned data. A matching pool word is insufficient if its destination
+    # changed. Verify the referenced sections, including function tables
+    # and cross-references. A cycle visits each section only once.
+    checked = set()
+    while referenced - checked:
+        index = min(referenced - checked)
+        checked.add(index)
+        section = secs[index]
+        key = section["name"]
+        pos, size = section["off"], section["size"]
+        payload = bytearray(obj[pos:pos + size])
+        valid = section["type"] == 1 and len(payload) == size
+        for reloc in secs:
+            if reloc["type"] not in (4, 9) or reloc["info"] != index:
+                continue
+            if reloc["type"] != 9 or reloc["size"] % 8:
+                valid = False
+                break
+            for i in range(reloc["size"] // 8):
+                off, info = struct.unpack_from("<II", obj, reloc["off"] + i * 8)
+                if (info & 0xFF) != 2 or off + 4 > len(payload) or (info >> 8) >= len(syms):
+                    valid = False
+                    break
+                target = resolve(info >> 8, key, off)
+                addend, = struct.unpack_from("<I", payload, off)
+                struct.pack_into("<I", payload, off, (target + addend) & 0xFFFFFFFF)
+        if not valid:
+            missing.append(f"unsupported relocation or payload in {key}")
+        elif not data_matches(payload, sections[key][1]):
+            missing.append(f"owned {key} differs from ROM or is incomplete")
     marks = sorted((v, n) for n, v, sh, t in syms if sh == text_i and n in ("$d", "$t"))
     data, cur, at = [], "$t", start
     for v, k in marks + [(end, "$end")]:
@@ -402,10 +455,11 @@ class Fast:
     """Fork servers by unit prefix, shared by variants in one process.
     bytes(pre, own, env) -> (code or None, error text)."""
 
-    def __init__(self, compiler, flags, assembler, rom_syms, address, workdir, fixup=None):
+    def __init__(self, compiler, flags, assembler, rom_syms, address, workdir, fixup=None, sections=None):
         self.compiler, self.flags, self.assembler = compiler, flags, assembler
         self.rom_syms, self.address, self.workdir = rom_syms, address, workdir
         self.fixup = fixup or (lambda text: text)
+        self.sections = sections
         self.servers = {}
         self._split = None
         self.event = lambda stage: None
@@ -511,7 +565,10 @@ class Fast:
                 return None, "as failed: " + err[:300]
             if job.key is not None and self_contained(asm) and job.key == job.recheck():
                 self.products[0].put(job.key, [obj])
-        code, _, _, missing = place(obj, own, self.rom_syms, self.address)
+        if self.sections:
+            code, _, _, missing = place(obj, own, self.rom_syms, self.address, self.sections)
+        else:
+            code, _, _, missing = place(obj, own, self.rom_syms, self.address)
         if code is None or missing:
             return None, "unresolved: " + ", ".join(missing[:5])
         self.data = place.data

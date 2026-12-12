@@ -486,6 +486,7 @@ class Evaluator:
             self.target_code = bytes(self.rom[offset:offset + sizes[self.function]])
             if len(self.target_code) != sizes[self.function]:
                 raise ValueError("target ROM function extends outside supplied ROM")
+            self.sections = self.scope.owned_sections(str(self.source_path), self.function, self.rom)
             self._freeze_target_classification()
             self.target_rows = self.scope.decode(self.target_code, self.address, self.target_data)
             self.identity = self._identity()
@@ -526,6 +527,7 @@ class Evaluator:
                 self.repo / "tools" / "scope" / "scope.py",
                 self.repo / "tools" / "scope" / "agbcc.patch",
                 self.repo / "symbols" / "functions.csv",
+                self.repo / "symbols" / "c_rodata.csv",
                 self.repo / "symbols" / "progress_functions.csv",
                 self.repo / "symbols" / "ram.csv",
                 self.rom_path,
@@ -754,7 +756,7 @@ class Evaluator:
             self._fast[debug] = self.fast.Fast(
                 str(self.compiler), list(self.flags) + (["-g"] if debug else []),
                 self.assembler, self.rom_symbols, self.address, str(self.workdir),
-                fixup=self.scope.inline_macros)
+                fixup=self.scope.inline_macros, sections=self.sections)
         return self._fast[debug]
 
     def _error_details(self, pre: str, debug: bool, knobs: Mapping[str, str]) -> str:
@@ -889,7 +891,7 @@ class Evaluator:
                                        str(self.workdir), tag="verify")
         if obj is None:
             return {"exact": False, "method": "production compiler", "error": error}
-        code, _, _, missing = self.fast.place(obj, self.source_names(pre), self.rom_symbols, self.address)
+        code, _, _, missing = self.fast.place(obj, self.source_names(pre), self.rom_symbols, self.address, self.sections)
         if code is None or missing:
             return {"exact": False, "method": "production compiler", "error": "unresolved: " + ", ".join(missing)}
         self.validate_environment()

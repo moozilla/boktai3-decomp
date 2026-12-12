@@ -257,6 +257,37 @@ def elf_syms():
     return cached("elf_symbols", [elf, ram, functions, check.__file__, __file__], resolve)
 
 
+@lru_cache(maxsize=512)
+def _unit_spans(src, func, stamp):
+    """Only infer an untracked copy's unit from a unique function-named file."""
+    if not src.startswith("src/") and func:
+        import csv
+        with open(os.path.join(ROOT, "symbols", "c_rodata.csv"), newline="") as inp:
+            rows = csv.DictReader(line for line in inp if not line.startswith("#"))
+            owners = {r["unit"] for r in rows if os.path.basename(r["unit"]) == func + ".c"}
+        if len(owners) != 1:
+            return {}
+        src = owners.pop()
+    return check.c_rodata(src)
+
+
+def owned_sections(src, func=None, rom=None):
+    """Place a unit's own strings and data exactly where check.py would."""
+    src = os.path.relpath(os.path.join(ROOT, src), ROOT)
+    path = os.path.join(ROOT, "symbols", "c_rodata.csv")
+    try:
+        st = os.stat(path)
+    except FileNotFoundError:
+        return {}
+    stamp = st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size
+    spans = _unit_spans(src, None, stamp) if src.startswith("src/") else _unit_spans("", func, stamp)
+    if not spans:
+        return {}
+    if rom is None:
+        rom = rom_bytes()
+    return {key: (a, rom[off(a):off(b)]) for key, (a, b) in spans.items()}
+
+
 def inventory():
     # progress_functions.csv holds the starts (a newly registered hidden function shortens its neighbor)
     deps = [os.path.join(ROOT, "symbols", f) for f in ("functions.csv", "progress_functions.csv")]
@@ -538,12 +569,12 @@ def _run():
             print("scope counts " + json.dumps(dict(_WORK_COUNTS), sort_keys=True), file=sys.stderr)
 
 
-def _diagnostic_product(src, func, env, wd, pre, own, *, reusable=True):
+def _diagnostic_product(src, func, env, wd, pre, own, *, reusable=True, complete=False):
     """Restore all observable compiler outputs or make a fresh set.
     Keep the exact cpp output in the key, before any neighbor trimming."""
     names = os.path.join(wd, "names.txt")
     child_env = {**os.environ, "AGBCC_DUMPPRI": names, "AGBCC_CROSS_TRACE": "1", **env}
-    trim = os.environ.get("SCOPE_TRIM") != "0"
+    trim = not complete and os.environ.get("SCOPE_TRIM") != "0"
     flags = build.cflags_for(src)
     extra = ["-g", "-ffix-debug-line", "-dp", "-da", "-Wuninitialized", "u.i", "-o", "u.s"]
     files = ["u.i", "u.s", "stderr.txt", "names.txt"] + ["u.i." + p for p in PASSES]
@@ -640,13 +671,13 @@ def _assemble_diagnostic(wd, rel, text):
     return obj
 
 
-def compile_draft_g(src, func, env=None):
+def compile_draft_g(src, func, env=None, *, complete=False):
     arm_unit_exit(src, func)
     env = resolve_knobs(src, func, env)
     wd = workdir(func)
     pre = preprocess(src, env, func)
     own = source_group(src, func)
-    pre, returncode, stderr = _diagnostic_product(src, func, env, wd, pre, own)
+    pre, returncode, stderr = _diagnostic_product(src, func, env, wd, pre, own, complete=complete)
     uninit = []
     for blk in re.split(r"(?m)^(?=.*In function `)", stderr):
         m = re.search(r"In function `(\w+)'", blk)
@@ -707,7 +738,13 @@ def compile_draft_g(src, func, env=None):
     import fast
     _, addr_all, _ = inventory()
     a = addr_all[rom_name(src, func)]
-    code, start, funcs, missing = fast.place(obj, own, elf_syms(), a)
+    sections = owned_sections(src, func)
+    used = set()
+    code, start, funcs, missing = fast.place(obj, own, elf_syms(), a, sections, used=used)
+    if used and missing and not complete and os.environ.get("SCOPE_TRIM") != "0":
+        # Earlier function bodies can contribute strings. Restore them
+        # before trusting the offset of a later reference.
+        return compile_draft_g(src, func, env, complete=True)
     if code is not None and not missing and os.environ.get("SCOPE_LINK") != "1":  # SCOPE_LINK=1: the ld path
         names = [n for _, n in funcs]
         obj_name = next(n for n in own if n in names)
@@ -724,7 +761,16 @@ def compile_draft_g(src, func, env=None):
         a0 = addr0.get(rom_name(src, func))
         if a0 is not None:
             link_at = a0 - (want - pre_syms[0][0])
-    check.link_object(f"{rel}/u.o", f"{rel}/u.elf", syms=elf_syms(), address=link_at)
+    check.link_object(f"{rel}/u.o", f"{rel}/u.elf", syms=elf_syms(), address=link_at,
+                      rodata_at={key: sections[key][0] for key in used})
+    if used:
+        with open(os.path.join(wd, "u.elf"), "rb") as stream:
+            linked = stream.read()
+        layout = {s["name"]: s for s in fast.elf_sections(linked)}
+        for key in sorted(used):
+            sec = layout.get(key)
+            if not sec or not fast.data_matches(linked[sec["off"]:sec["off"] + sec["size"]], sections[key][1]):
+                sys.exit(f"{src}: referenced {key} differs from ROM. Check the full unit with tools/check.py.")
     build.sh(["arm-none-eabi-objcopy", "-O", "binary", "-j", ".text", f"{rel}/u.elf", f"{rel}/u.bin"])
     whole = open(os.path.join(wd, "u.bin"), "rb").read()
     syms = sorted((v, n) for n, (v, t) in symtab(os.path.join(wd, "u.o")).items() if t == "FUNC")
@@ -4174,6 +4220,7 @@ def _fast_session(src, func, env, plain):
         os.makedirs(os.path.join(WORK, "cache"), exist_ok=True)
     else:
         f.rom_syms = symbols
+    f.sections = owned_sections(src, func)
     knobs = {k: v for k, v in (env or {}).items() if k.startswith(("AGBCC_", "CSE_"))}
     f.acquire = None
     if (_PREFIX_POOL is not None and artifacts.enabled() and artifacts.flags_safe(flags)
