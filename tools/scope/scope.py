@@ -3047,11 +3047,17 @@ def shared_statement_macros(want_index=False, limit=3, root=None):
     found = _SHARED_MACROS if root is None else None
     if found is None:
         found, base = [], root or ROOT
-        srcs = {}
-        for f in glob.glob(os.path.join(base, "src", "**", "*.c"), recursive=True):
-            srcs[f] = open(f, errors="replace").read()
+        # A header can have multiple users of a statement macro. Index
+        # spelling -> files once and count the union, keeping exactly the
+        # old word-boundary and opening-parenthesis matching rule.
+        callers = {}
+        for i, f in enumerate(glob.glob(os.path.join(base, "src", "**", "*.c"), recursive=True)):
+            with open(f, errors="replace") as stream:
+                for fn in set(re.findall(r"\b(\w+)\(", stream.read())):
+                    callers.setdefault(fn, set()).add(i)
         for h in sorted(glob.glob(os.path.join(base, "include", "**", "*.h"), recursive=True)):
-            text = open(h, errors="replace").read()
+            with open(h, errors="replace") as stream:
+                text = stream.read()
             for m in re.finditer(r"#define\s+(\w+)\([^)]*\)\s*\\\n\s*do\s*\{(.*?)\}\s*while\s*\(\s*0\s*\)",
                                  text, re.S):
                 name, body = m.group(1), re.sub(r"\s*\\\n\s*", " ", m.group(2)).strip()
@@ -3059,8 +3065,7 @@ def shared_statement_macros(want_index=False, limit=3, root=None):
                     continue  # an empty one is a barrier (DEBUG_NOP), not evidence
                 users = {name} | {f.group(1) for f in re.finditer(
                     r"static inline [^;{]*?\b(\w+)\([^;{]*\)\s*\{(?:[^{}]|\{[^{}]*\})*?\b%s\(" % name, text)}
-                pat = re.compile(r"\b(?:%s)\(" % "|".join(map(re.escape, users)))
-                files = sum(1 for t in srcs.values() if pat.search(t))
+                files = len(set().union(*(callers.get(fn, ()) for fn in users)))
                 if files >= 2:
                     found.append((name, os.path.relpath(h, base), files, body[:60]))
         found.sort(key=lambda r: -r[2])
@@ -5134,7 +5139,10 @@ def parse_why_range(tok, addr):
 def why_all_details(src, func, env, rng=None):
     """why for the first differing insn (with a uid) of each hunk: every hunk in RNG (parse_why_range),
     else the first SCOPE_WHY_MAX (default 24)."""
-    n, info = score(src, func, env, full=True)
+    # The CSE observer prints every candidate in one execution. All other
+    # inputs to cmd_why (RTL, reasons, order, lines) are UID-independent.
+    trace_env = dict(env, CSE_WHY_ALL="1", CSE_DEBUG="1", CSE_PATHS="1")
+    n, info = score(src, func, trace_env, full=True)
     if n == 0:
         print(f"{func}: MATCH")
         return 0
@@ -5208,6 +5216,16 @@ def why_all_details(src, func, env, rng=None):
     else:
         chosen = spans
         cap = int(env.get("SCOPE_WHY_MAX") or os.environ.get("SCOPE_WHY_MAX", "24"))
+    prepared = None
+    path = os.path.join(wd, "stderr.txt")
+    if (not info.get("g_differs") and not env.get("CSE_WHY") and not os.environ.get("CSE_WHY")
+            and os.path.isfile(path)):
+        with open(path) as stream:
+            batch = stream.read()
+        # Older diagnostic compilers ignore CSE_WHY_ALL. Preserve the
+        # single-UID path on those and when debug and plain bytes differ.
+        if "cse_why insn " in batch:
+            prepared = info, batch
     for lo, hi in chosen[:cap]:
         diff = [i for i in range(lo, hi + 1) if rows[i]["tag"] != "="]
         print(f"hunk at ROM {next((rows[i]['rom_addr'] for i in diff if rows[i]['rom_addr']), '?')}:")
@@ -5221,7 +5239,7 @@ def why_all_details(src, func, env, rng=None):
         if u and moved and regs:
             print("  in place but in other registers (this can follow from the moves above):")
         if u:
-            cmd_why(src, func, u, env)
+            cmd_why(src, func, u, env, prepared=prepared)
             trace = os.path.join(wd, "stderr.txt")
             if os.path.exists(trace):
                 saved = os.path.join(wd, f"why-all-{u}.stderr.txt")
@@ -6050,15 +6068,26 @@ def pair_rom_only(rows, row):
     return None
 
 
-def cmd_why(src, func, uid, env, via=None):
+def select_why_trace(batch, uid):
+    """Reproduce CSE_WHY=UID, including repeated visits, both passes and path events."""
+    block = r"^cse_why insn (\d+) .*?^  \(equal cost order:[^\n]*(?:\n|\Z)"
+    return re.sub(block, lambda m: m[0] if int(m[1]) == uid else "", batch, flags=re.M | re.S)
+
+
+def cmd_why(src, func, uid, env, via=None, prepared=None):
     import contextlib
     import io
-    env = dict(env, CSE_WHY=str(uid), CSE_DEBUG="1", CSE_PATHS="1")
-    mine, addr, info = compile_draft(src, func, env)
-    _, _, sizes = inventory()
-    rom_code = load_rom(verify=False)[off(addr):off(addr) + sizes[rom_name(src, func)]]
-    with contextlib.redirect_stdout(io.StringIO()):
-        report(src, func, rom_code, addr, mine, info, 0)
+    if prepared is None:
+        env = dict(env, CSE_WHY=str(uid), CSE_DEBUG="1", CSE_PATHS="1")
+        mine, addr, info = compile_draft(src, func, env)
+        _, _, sizes = inventory()
+        rom_code = load_rom(verify=False)[off(addr):off(addr) + sizes[rom_name(src, func)]]
+        with contextlib.redirect_stdout(io.StringIO()):
+            report(src, func, rom_code, addr, mine, info, 0)
+    else:
+        info, batch = prepared
+        with open(os.path.join(info["wd"], "stderr.txt"), "w") as stream:
+            stream.write(select_why_trace(batch, uid))
     wd = info["wd"]
     names = pseudo_names(wd, info["obj_name"])
     lines = uid_lines(wd)
@@ -6085,7 +6114,7 @@ def cmd_why(src, func, uid, env, via=None):
         if v:
             print(f"insn {uid} ({row['draft']}) has the same constant value as pre-final insn {v}"
                   f" (nearest matching C line); explaining {v}:")
-            return cmd_why(src, func, v, env, dict(row, uid=v))
+            return cmd_why(src, func, v, env, dict(row, uid=v), prepared=prepared)
         if re.match(r"ldr r\d+, =", row["draft"] or ""):
             print(f"insn {uid}: constant origin is unknown (no equal-valued pre-final SET found);"
                   " retaining the emitted insn rather than guessing from its register")

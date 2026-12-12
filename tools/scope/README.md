@@ -354,6 +354,10 @@ are rejected because the compiler otherwise ignores them silently.
   from its alternate class, which includes ip: on Thumb `p + imm` with imm a
   multiple of 4 votes for STACK_REG (`add rd, sp, #imm`), any other imm and
   `p + reg` vote for LO_REGS (fact 92).
+* `CSE_WHY_ALL=1` records the same candidates for all instructions in one
+  diagnostic compile. `why all` uses that trace to answer each hunk, keeping
+  both passes and repeated visits. It falls back to individual compiles if
+  the instrumented compiler predates this option or debug bytes differ.
 * `CSE_WHY=UID`: for each SET of insn UID, every time cse processes it, print
   the candidates (`src`, `src_folded`, `src_eqv`, `src_related`) with costs
   and the equivalence class in order, each member tagged with the insn at

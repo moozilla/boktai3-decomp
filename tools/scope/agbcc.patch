@@ -1560,7 +1560,7 @@
 +
 +/* Jumps cse could follow so far in this pass (CSE_PATH, CSE_NOFOLLOW).  */
 +
-+static int follow_count;
++static int follow_count, cse_trace_all;
 +
 +/* The source line of INSN: the nearest line-number note before it.  */
 +
@@ -1650,11 +1650,12 @@
  
  #ifdef HAVE_cc0
    /* Records what this insn does to set CC0.  */
-@@ -6722,6 +6807,29 @@
+@@ -6722,6 +6807,30 @@
        if (dest == pc_rtx && src_const && GET_CODE (src_const) == LABEL_REF)
  	src_folded = src_const, src_folded_cost = -1;
  	  
-+      if (getenv ("CSE_WHY") && atoi (getenv ("CSE_WHY")) == INSN_UID (insn))
++      if (cse_trace_all
++          || (getenv ("CSE_WHY") && atoi (getenv ("CSE_WHY")) == INSN_UID (insn)))
 +	{
 +	  struct table_elt *q;
 +	  fprintf (stderr, "cse_why insn %d set %d (block cuid %d..%d)\n", INSN_UID (insn), i,
@@ -1680,7 +1681,7 @@
        /* Terminate loop when replacement made.  This must terminate since
           the current contents will be tested and will always be valid.  */
        while (1)
-@@ -8187,6 +8295,39 @@
+@@ -8187,6 +8296,39 @@
  	        && (GET_CODE (q) != CODE_LABEL || LABEL_NUSES (q) != 0))
  	      break;
  
@@ -1720,17 +1721,18 @@
  	  /* If we ran into a BARRIER, this code is an extension of the
  	     basic block when the branch is taken.  */
  	  if (follow_jumps && q != 0 && GET_CODE (q) == BARRIER)
-@@ -8302,6 +8443,9 @@
+@@ -8302,6 +8444,10 @@
    register int i;
  
    cse_jumps_altered = 0;
 +  follow_count = 0;
-+  if (getenv ("CSE_DEBUG") || getenv ("CSE_WHY") || getenv ("CSE_PATH"))
++  cse_trace_all = getenv ("CSE_WHY_ALL") != 0;
++  if (cse_trace_all || getenv ("CSE_DEBUG") || getenv ("CSE_WHY") || getenv ("CSE_PATH"))
 +    fprintf (stderr, "cse pass %d %s\n", after_loop ? 2 : 1, current_function_name);
    recorded_label_ref = 0;
    constant_pool_entries_cost = 0;
    val.path_size = 0;
-@@ -8407,6 +8551,22 @@
+@@ -8407,6 +8553,22 @@
        cse_basic_block_start = val.low_cuid;
        cse_basic_block_end = val.high_cuid;
        max_qty = val.nsets * 2;
