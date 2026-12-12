@@ -17,6 +17,7 @@ import hashlib
 import os
 import re
 import select
+import shutil
 import struct
 import subprocess
 import tempfile
@@ -165,7 +166,6 @@ class Server:
         return self.prefix_asm() + open(out).read()
 
     def close(self):
-        import shutil
         try:
             os.close(self.req_w)
         except OSError:
@@ -245,7 +245,19 @@ def place(obj, own, rom_syms, address):
         for i in range(s["size"] // 8):
             off, info = struct.unpack_from("<II", obj, s["off"] + i * 8)
             sym_i, typ = info >> 8, info & 0xFF
+            # The prefix can contain other functions, including references to
+            # unnamed .rodata section symbols. They have no address in this
+            # placement. Resolve exactly the relocations affecting our bytes.
+            width = 2 if typ in (102, 103) else 4
+            if off >= end or off + width <= start:
+                continue
+            if off < start or off + width > end:
+                missing.append(f"reloc at .text+0x{off:x} crosses function boundary")
+                continue
             name, value, shndx, _ = syms[sym_i]
+            if not name and shndx != text_i:
+                missing.append(f"section {shndx} at .text+0x{off:x}")
+                continue
             target = base + value if not name and shndx == text_i else value_of(name)
             at = base + off
             if typ == 2:  # R_ARM_ABS32
@@ -299,25 +311,40 @@ def assemble(assembler, asm, workdir, tag=None):
             return obj.read(), ""
 
 
+def binary_id(command):
+    """Invalidate a resident compiler or assembler when the executable is replaced."""
+    path = os.fspath(command) if os.path.dirname(command) else shutil.which(command)
+    if not path:
+        return None
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    return path, st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
+
+
 class Fast:
-    """Fork servers by unit prefix, kept for the life of the process (a resident scope keeps them
-    across commands). bytes(pre, own, env) -> (code or None, error text)."""
+    """Fork servers by unit prefix, shared by variants in one process.
+    bytes(pre, own, env) -> (code or None, error text)."""
 
     def __init__(self, compiler, flags, assembler, rom_syms, address, workdir, fixup=None):
         self.compiler, self.flags, self.assembler = compiler, flags, assembler
         self.rom_syms, self.address, self.workdir = rom_syms, address, workdir
         self.fixup = fixup or (lambda text: text)
         self.servers = {}
+        self._split = None
+        self._objects = {}
+        self._bytes_used = 0
         self.server_limit = int(os.environ.get("SCOPE_PREFIX_SERVERS", 8))
         if self.server_limit < 1:
             raise ValueError("SCOPE_PREFIX_SERVERS must be at least one")
 
     def server(self, prefix):
-        stamp = os.stat(self.compiler).st_mtime_ns
+        stamp = binary_id(self.compiler), tuple(self.flags)
         if getattr(self, "stamp", stamp) != stamp:  # the compiler was rebuilt: never answer with the old one
             self.close()
         self.stamp = stamp
-        key = hashlib.sha1(prefix.encode()).hexdigest()
+        key = prefix
         s = self.servers.pop(key, None)
         if s is not None and s.proc.poll() is not None:
             s.close()
@@ -329,15 +356,50 @@ class Fast:
         self.servers[key] = s
         return s
 
+    def _assemble(self, asm, reuse):
+        """Many diagnostic changes leave identical assembly. Reuse the object,
+        then place it afresh for the selected names, addresses and symbols."""
+        lower = asm.lower() if reuse else ""
+        if (not reuse or not self.assembler or ".include" in lower or ".incbin" in lower
+                or any(os.fspath(arg).startswith("@") for arg in self.assembler)):
+            return assemble(self.assembler, asm, self.workdir)
+        stamp = binary_id(self.assembler[0])
+        if stamp is None:
+            return assemble(self.assembler, asm, self.workdir)
+        key = stamp, tuple(self.assembler), hashlib.sha256(asm.encode()).digest()
+        obj = self._objects.pop(key, None)
+        if obj is not None:
+            self._objects[key] = obj
+            return obj, ""
+        obj, err = assemble(self.assembler, asm, self.workdir)
+        limit = 8 * 1024 * 1024
+        if obj is not None and len(obj) <= limit:
+            while self._bytes_used + len(obj) > limit or len(self._objects) >= 96:
+                self._bytes_used -= len(self._objects.pop(next(iter(self._objects))))
+            self._bytes_used += len(obj)
+            self._objects[key] = obj
+        return obj, err
+
     def bytes(self, pre, own, env=None):
-        parts = split_source(pre, own)
-        if parts is None:
-            return None, "the fork server needs FUNC's definition in the unit"
-        server = self.server(canonical_prefix(parts[0]))
-        asm = server.compile(parts[1], env)
+        reuse = os.environ.get("SCOPE_REUSE") != "0"
+        own = tuple(own)
+        key = (pre, own)
+        if reuse and self._split and self._split[0] == key:
+            prefix, suffix = self._split[1]
+        else:
+            parts = split_source(pre, own)
+            if parts is None:
+                return None, "the fork server needs FUNC's definition in the unit"
+            prefix, suffix = canonical_prefix(parts[0]), parts[1]
+            if reuse:
+                self._split = key, (prefix, suffix)
+        server = self.server(prefix)
+        if reuse and "-g" in self.flags:
+            env = {**(env or {}), "AGBCC_BYTES_ONLY": "1"}
+        asm = server.compile(suffix, env)
         if asm is None:
             return None, server.last_error or "compile failed"
-        obj, err = assemble(self.assembler, self.fixup(asm), self.workdir)
+        obj, err = self._assemble(self.fixup(asm), reuse)
         if obj is None:
             return None, "as failed: " + err[:300]
         code, _, _, missing = place(obj, own, self.rom_syms, self.address)
@@ -350,6 +412,9 @@ class Fast:
         for s in self.servers.values():
             s.close()
         self.servers.clear()
+        self._split = None
+        self._objects.clear()
+        self._bytes_used = 0
 
 
 def _uleb(b, i):

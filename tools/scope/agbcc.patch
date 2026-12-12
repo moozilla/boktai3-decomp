@@ -430,7 +430,11 @@
  
  static void
  block_alloc (b)
-@@ -1168,7 +1554,7 @@
+@@ -1065,0 +1451,3 @@
++          if (getenv ("AGBCC_INVERSE"))
++            fprintf (stderr, "inverse point %s %d %d %d\n",
++                     current_function_name, b, 2 * insn_number, INSN_UID (insn));
+@@ -1168,7 +1557,7 @@
  			   );
  		      
  		      if (GET_CODE (r1) == REG || GET_CODE (r1) == SUBREG)
@@ -439,7 +443,7 @@
  					    insn_number, insn, 0);
  		    }
  		  if (win)
-@@ -1204,12 +1590,12 @@
+@@ -1204,12 +1593,12 @@
  	      if (r1 = XEXP (note, 0), GET_CODE (r1) == REG
  		  /* Check that we have such a sequence.  */
  		  && no_conflict_p (insn, r0, r1))
@@ -454,7 +458,7 @@
  
  	      /* Here we care if the operation to be computed is
  		 commutative.  */
-@@ -1219,7 +1605,7 @@
+@@ -1219,7 +1608,7 @@
  		       && (r1 = XEXP (XEXP (note, 0), 1),
  			   (GET_CODE (r1) == REG || GET_CODE (r1) == SUBREG))
  		       && no_conflict_p (insn, r0, r1))
@@ -463,7 +467,7 @@
  
  	      /* If we did combine something, show the register number
  		 in question so that we know to ignore its death.  */
-@@ -1330,12 +1716,29 @@
+@@ -1330,12 +1719,29 @@
        qsort (qty_order, next_qty, sizeof (int), qty_sugg_compare_1);
      }
  
@@ -493,7 +497,7 @@
        if (qty_phys_num_sugg[q] != 0 || qty_phys_num_copy_sugg[q] != 0)
  	qty_phys_reg[q] = find_free_reg (qty_min_class[q], qty_mode[q], q,
  					 0, 1, qty_birth[q], qty_death[q]);
-@@ -1387,7 +1790,7 @@
+@@ -1387,7 +1793,7 @@
    for (i = 0; i < next_qty; i++)
      {
        q = qty_order[i];
@@ -502,10 +506,15 @@
  	{
  	  if (N_REG_CLASSES > 1)
  	    {
-@@ -1414,6 +1817,13 @@
+@@ -1414,6 +1820,18 @@
  	for (i = qty_first_reg[q]; i >= 0; i = reg_next_in_qty[i])
  	  reg_renumber[i] = qty_phys_reg[q] + reg_offset[i];
        }
++  if (getenv ("AGBCC_INVERSE"))
++    for (q = 0; q < next_qty; q++)
++      for (i = qty_first_reg[q]; i >= 0; i = reg_next_in_qty[i])
++        fprintf (stderr, "inverse qty %s %d %d %d %d\n",
++                 current_function_name, b, qty_first_reg[q], i, qty_size[q]);
 +  if (agbcc_dump)
 +    for (q = 0; q < next_qty; q++)
 +      fprintf (agbcc_dump, "L %s %d %d %d %d %d %d %d %d %d %s\n",
@@ -516,7 +525,7 @@
  }
  
  /* Compare two quantities' priority for getting real registers.
-@@ -1432,11 +1842,21 @@
+@@ -1432,11 +1850,21 @@
     Multiplying this by 10000 can't overflow.
     QTY_CMP_PRI is also used by qty_sugg_compare.  */
  
@@ -539,7 +548,7 @@
  qty_compare (q1, q2)
       int q1, q2;
  {
-@@ -1505,6 +1925,7 @@
+@@ -1505,6 +1933,7 @@
  
  #undef QTY_CMP_SUGG
  #undef QTY_CMP_PRI
@@ -564,7 +573,42 @@
  static int allocno_compare	(const void *, const void *);
  static void global_conflicts	(void);
  static void expand_preferences	(void);
-@@ -562,6 +570,13 @@
+@@ -325,1 +333,34 @@
++  /* Diagnostic only. AGBCC_TRYLOCAL=REG:HARD:FUNCTION asks whether
++     changing REG's local/global boundary could explain an assignment.
++     Supply the provisional location to global_init, before it computes
++     local densities and conflicts. No location is forced at global
++     allocation or reload. Keep this test to an otherwise unused low
++     callee-saved register and a single-word pseudo. */
++  if (getenv ("AGBCC_TRYLOCAL"))
++    {
++      const char *arg = getenv ("AGBCC_TRYLOCAL");
++      int r, h, n = 0;
++      if (sscanf (arg, "%d:%d:%n", &r, &h, &n) == 2 && n > 0
++          && !strcmp (arg + n, current_function_name)
++          && r >= FIRST_PSEUDO_REGISTER && r < max_regno
++          && h >= 4 && h <= 7 && !fixed_regs[h] && !regs_ever_live[h]
++          && !TEST_HARD_REG_BIT (no_global_alloc_regs, h)
++          && reg_renumber[r] < 0 && REG_N_REFS (r) > 0
++          && REG_LIVE_LENGTH (r) > 0 && !REG_N_CALLS_CROSSED (r)
++          && PSEUDO_REGNO_SIZE (r) == 1
++          && HARD_REGNO_MODE_OK (h, PSEUDO_REGNO_MODE (r))
++          && TEST_HARD_REG_BIT (reg_class_contents[reg_preferred_class (r)], h))
++        {
++          for (i = FIRST_PSEUDO_REGISTER; i < (size_t) max_regno; i++)
++            if (reg_renumber[i] >= 0 && h >= reg_renumber[i]
++                && h < reg_renumber[i] + HARD_REGNO_NREGS (reg_renumber[i], PSEUDO_REGNO_MODE (i)))
++              break;
++          if (i == (size_t) max_regno)
++            {
++              reg_renumber[r] = h;
++              if (agbcc_dump)
++                fprintf (agbcc_dump, "T %s %d %d\n", current_function_name, r, h);
++            }
++        }
++    }
+   CLEAR_HARD_REG_SET (regs_used_so_far);
+@@ -562,6 +603,13 @@
      gcc_obstack_init (&global_obstack);
  
      global_init (file);
@@ -578,7 +622,7 @@
    
      for (i = 0; i < (size_t) max_allocno; i++)
      {
-@@ -574,6 +589,8 @@
+@@ -574,6 +622,8 @@
              /* If we have more than one register class,
                 first try allocating in the class that is cheapest
                 for this pseudo-reg.  If that fails, try any reg.  */
@@ -587,7 +631,7 @@
              if (reg_renumber[regno] < 0 && N_REG_CLASSES > 1)
                find_reg (order, 0, 0, 0, 0);
  
-@@ -583,6 +600,22 @@
+@@ -583,6 +633,22 @@
          }
      }
  
@@ -610,7 +654,7 @@
      /* Do the reloads now while the allocno data still exist, so that we can
         try to assign new hard regs to any pseudo regs that are spilled.  */
  
-@@ -622,6 +655,10 @@
+@@ -622,6 +688,10 @@
      = (((double) (floor_log2 (allocno_n_refs[v2]) * allocno_n_refs[v2])
  	/ allocno_live_length[v2])
         * 10000 * allocno_size[v2]);
@@ -621,7 +665,7 @@
    if (pri2 - pri1)
      return pri2 - pri1;
  
-@@ -939,6 +976,8 @@
+@@ -939,6 +1009,8 @@
    HARD_REG_SET used_nopref;
    register int pseudo = allocno_reg[allocno];
    /* END CYGNUS LOCAL */
@@ -630,7 +674,7 @@
  
    enum reg_class class = (alt_regs_p
  			  ? reg_alternate_class (allocno_reg[allocno])
-@@ -1012,6 +1051,9 @@
+@@ -1012,6 +1084,9 @@
  	    }
  	  }
        }
@@ -640,7 +684,7 @@
  
    /* See if there is a preferred register with the same class as the register
       we allocated above.  Making this restriction prevents register
-@@ -1024,6 +1066,14 @@
+@@ -1024,6 +1099,14 @@
       First do this for those register with copy preferences, then all
       preferred registers.  */
  
@@ -655,7 +699,7 @@
    AND_COMPL_HARD_REG_SET (hard_reg_copy_preferences[allocno], used);
    GO_IF_HARD_REG_SUBSET (hard_reg_copy_preferences[allocno],
  			 reg_class_contents[(int) NO_REGS], no_copy_prefs);
-@@ -1136,6 +1186,23 @@
+@@ -1136,6 +1219,23 @@
        /* Let's not bother with multi-reg allocnos.  */
        && allocno_size[allocno] == 1)
      {
@@ -679,7 +723,7 @@
        /* Count from the end, to find the least-used ones first.  */
        for (i = FIRST_PSEUDO_REGISTER - 1; i >= 0; i--)
  	{
-@@ -1175,7 +1242,14 @@
+@@ -1175,7 +1275,14 @@
  			  = r + HARD_REGNO_NREGS (r, PSEUDO_REGNO_MODE (k));
  
  			if (regno >= r && regno < endregno)
@@ -695,7 +739,7 @@
  		      }
  
  		  best_reg = regno;
-@@ -1187,6 +1261,28 @@
+@@ -1187,6 +1294,28 @@
  
    /* Did we find a register?  */
  
@@ -724,7 +768,7 @@
    if (best_reg >= 0)
      {
        register int lim, j;
-@@ -1221,6 +1317,23 @@
+@@ -1221,6 +1350,23 @@
      }
  }
  
@@ -1248,7 +1292,31 @@
  			structure_value_addr)
       tree fndecl, parms;
       rtx target;
-@@ -2403,6 +2430,7 @@
+@@ -1639,3 +1666,22 @@
+       else if (GET_CODE (loc) == REG)
+-	process_reg_param (map, loc, copy);
++        {
++          process_reg_param (map, loc, copy);
++          /* Inlined formals need not have a variable name in the caller.
++             Keep the binding separate: a caller can pass one register
++             to several helpers, or the binding may disappear at cse. */
++          if (getenv ("AGBCC_INVERSE") && DECL_NAME (fndecl)
++              && map->reg_map[REGNO (loc)]
++              && GET_CODE (map->reg_map[REGNO (loc)]) == REG)
++            {
++              tree param = DECL_ARGUMENTS (fndecl);
++              int j;
++              for (j = 0; param && j < i; j++)
++                param = TREE_CHAIN (param);
++              if (param && DECL_NAME (param))
++                fprintf (stderr, "inverse arg %s %d %s %s %d %d %s\n",
++                         current_function_name, REGNO (map->reg_map[REGNO (loc)]),
++                         IDENTIFIER_POINTER (DECL_NAME (fndecl)),
++                         IDENTIFIER_POINTER (DECL_NAME (param)), i, lineno, input_filename);
++            }
++        }
+       else if (GET_CODE (loc) == CONCAT)
+@@ -2403,6 +2449,7 @@
        if (map->reg_map[regno] == NULL)
  	{
  	  map->reg_map[regno] = gen_reg_rtx (mode);
@@ -1492,7 +1560,7 @@
 +
 +/* Jumps cse could follow so far in this pass (CSE_PATH, CSE_NOFOLLOW).  */
 +
-+static int follow_count;
++static int follow_count, cse_trace_all;
 +
 +/* The source line of INSN: the nearest line-number note before it.  */
 +
@@ -1582,11 +1650,12 @@
  
  #ifdef HAVE_cc0
    /* Records what this insn does to set CC0.  */
-@@ -6722,6 +6807,29 @@
+@@ -6722,6 +6807,30 @@
        if (dest == pc_rtx && src_const && GET_CODE (src_const) == LABEL_REF)
  	src_folded = src_const, src_folded_cost = -1;
  	  
-+      if (getenv ("CSE_WHY") && atoi (getenv ("CSE_WHY")) == INSN_UID (insn))
++      if (cse_trace_all
++          || (getenv ("CSE_WHY") && atoi (getenv ("CSE_WHY")) == INSN_UID (insn)))
 +	{
 +	  struct table_elt *q;
 +	  fprintf (stderr, "cse_why insn %d set %d (block cuid %d..%d)\n", INSN_UID (insn), i,
@@ -1612,7 +1681,7 @@
        /* Terminate loop when replacement made.  This must terminate since
           the current contents will be tested and will always be valid.  */
        while (1)
-@@ -8187,6 +8295,39 @@
+@@ -8187,6 +8296,39 @@
  	        && (GET_CODE (q) != CODE_LABEL || LABEL_NUSES (q) != 0))
  	      break;
  
@@ -1652,17 +1721,18 @@
  	  /* If we ran into a BARRIER, this code is an extension of the
  	     basic block when the branch is taken.  */
  	  if (follow_jumps && q != 0 && GET_CODE (q) == BARRIER)
-@@ -8302,6 +8443,9 @@
+@@ -8302,6 +8444,10 @@
    register int i;
  
    cse_jumps_altered = 0;
 +  follow_count = 0;
-+  if (getenv ("CSE_DEBUG") || getenv ("CSE_WHY") || getenv ("CSE_PATH"))
++  cse_trace_all = getenv ("CSE_WHY_ALL") != 0;
++  if (cse_trace_all || getenv ("CSE_DEBUG") || getenv ("CSE_WHY") || getenv ("CSE_PATH"))
 +    fprintf (stderr, "cse pass %d %s\n", after_loop ? 2 : 1, current_function_name);
    recorded_label_ref = 0;
    constant_pool_entries_cost = 0;
    val.path_size = 0;
-@@ -8407,6 +8551,22 @@
+@@ -8407,6 +8553,22 @@
        cse_basic_block_start = val.low_cuid;
        cse_basic_block_end = val.high_cuid;
        max_qty = val.nsets * 2;
@@ -1716,7 +1786,21 @@
  
  static int *regno_src_regno;
  
-@@ -2653,6 +2675,8 @@
+@@ -2474,4 +2496,13 @@
+ {
+   int old_max_uid = get_max_uid ();
++  /* Diagnostic only. Try paying a reload's operand copy before
++     allocation, where local instruction slots and weighted references
++     still matter. Select one SI add by its two pseudos and immediate. */
++  char *probe = getenv ("AGBCC_TRYCOPY");
++  int d, x, k, n = 0;
++  int trial = (probe && sscanf (probe, "%d:%d:%d:%n", &d, &x, &k, &n) == 3
++               && n && !strcmp (probe + n, current_function_name)
++               && d >= FIRST_PSEUDO_REGISTER && x >= FIRST_PSEUDO_REGISTER
++               && d != x);
+   rtx insn;
+   struct match match;
+@@ -2653,6 +2684,8 @@
  		}
  #endif
  /* END CYGNUS LOCAL */
@@ -1725,18 +1809,122 @@
  	      if (fixup_match_1 (insn, set, src, src_subreg, dst, pass,
  				 op_no, match_no,
  				 regmove_dump_file))
-@@ -2682,7 +2706,7 @@
+@@ -2682,7 +2715,36 @@
  	  int op_no, match_no;
  	  int success = 0;
  
 -	  if (! find_matches (insn, &match))
++          if (trial)
++            {
++              rtx set = single_set (insn);
++              if (set && GET_CODE (SET_DEST (set)) == REG
++                  && GET_MODE (SET_DEST (set)) == SImode
++                  && REGNO (SET_DEST (set)) == d
++                  && GET_CODE (SET_SRC (set)) == PLUS
++                  && GET_CODE (XEXP (SET_SRC (set), 0)) == REG
++                  && REGNO (XEXP (SET_SRC (set), 0)) == x
++                  && GET_CODE (XEXP (SET_SRC (set), 1)) == CONST_INT
++                  && INTVAL (XEXP (SET_SRC (set), 1)) == k)
++                {
++                  rtx prev = PREV_INSN (insn);
++                  char *path = getenv ("AGBCC_DUMPPRI");
++                  trial = 0;
++                  copy_src_to_dest (insn, XEXP (SET_SRC (set), 0),
++                                    SET_DEST (set), loop_depth, old_max_uid);
++                  if (prev != PREV_INSN (insn))
++                    {
++                      FILE *record = path ? fopen (path, "a") : NULL;
++                      if (record)
++                        {
++                          fprintf (record, "Q %s %d %d %d\n", current_function_name, d, x, k);
++                          fclose (record);
++                        }
++                      continue;
++                    }
++                }
++            }
 +	  if (! find_matches (insn, &match) || agbcc_notie_p (INSN_UID (insn)))
  	    continue;
  
  	  /* Now scan through the operands looking for a destination operand
 --- a/toplev.c
 +++ b/toplev.c
-@@ -3613,7 +3613,9 @@
+@@ -2375,1 +2375,4 @@
+-    if (write_symbols == DWARF2_DEBUG)
++    /* Byte-only fork clients still need -g's line notes and insn UIDs.
++       All functions are complete. Skip serializing the debug sections. */
++    if (write_symbols == DWARF2_DEBUG
++        && !(getenv("AGBCC_SERVER") && getenv("AGBCC_BYTES_ONLY")))
+@@ -2970,1 +2973,67 @@
+-    /* We are no longer anticipating cse in this function, at least.  */
++    /* Diagnostic only. If a call argument becomes constant in combine
++       instead of CSE, its pseudo can survive until reload. Model this
++       after CSE while flow and the real allocator still run normally.
++       Identify a final hard argument by the preceding argument pseudo,
++       hard register, and constant. Refuse ambiguous sites. */
++    if (getenv("AGBCC_TRYARG"))
++    {
++        extern char *current_function_name;
++        const char *probe = getenv("AGBCC_TRYARG");
++        int p, h, k, n = 0;
++        rtx i, earlier = NULL_RTX, later = NULL_RTX;
++        if (sscanf(probe, "%d:%d:%d:%n", &p, &h, &k, &n) == 3
++            && n && !strcmp(probe + n, current_function_name)
++            && p >= FIRST_PSEUDO_REGISTER && h >= 1 && h <= 3)
++        {
++            for (i = insns; i; i = NEXT_INSN(i))
++            {
++                rtx set, next, start;
++                int j;
++                if (GET_CODE(i) != INSN || GET_CODE(PATTERN(i)) != SET)
++                    continue;
++                set = PATTERN(i);
++                if (GET_CODE(SET_DEST(set)) != REG || REGNO(SET_DEST(set)) != h
++                    || GET_MODE(SET_DEST(set)) != SImode
++                    || GET_CODE(SET_SRC(set)) != CONST_INT || INTVAL(SET_SRC(set)) != k)
++                    continue;
++                next = next_nonnote_insn(i);
++                if (!next || GET_CODE(next) != CALL_INSN)
++                    continue;
++                start = i;
++                for (j = h - 1; j >= 0; j--)
++                {
++                    start = prev_nonnote_insn(start);
++                    if (!start || GET_CODE(start) != INSN || GET_CODE(PATTERN(start)) != SET)
++                        break;
++                    set = PATTERN(start);
++                    if (GET_CODE(SET_DEST(set)) != REG || REGNO(SET_DEST(set)) != j
++                        || GET_CODE(SET_SRC(set)) != REG || (j == h - 1 && REGNO(SET_SRC(set)) != p))
++                        break;
++                }
++                if (j >= 0)
++                    continue;
++                if (later)
++                {
++                    later = NULL_RTX;
++                    break;
++                }
++                earlier = start;
++                later = i;
++            }
++            if (later)
++            {
++                char *path = getenv("AGBCC_DUMPPRI");
++                FILE *log = path ? fopen(path, "a") : NULL;
++                rtx val = gen_reg_rtx(SImode);
++                emit_insn_before(gen_rtx(SET, VOIDmode, val, SET_SRC(PATTERN(later))), earlier);
++                SET_SRC(PATTERN(later)) = val;
++                INSN_CODE(later) = -1;
++                if (log)
++                {
++                    fprintf(log, "A %s %d %d %d\n", current_function_name, p, h, k);
++                    fclose(log);
++                }
++            }
++        }
++    }
++    /* We are no longer anticipating cse in this function, at least.  */
+@@ -3613,7 +3682,9 @@
          flag_caller_saves = 1;
          flag_force_mem = 1;
          flag_regmove = 1;
@@ -1758,7 +1946,7 @@
  #include "insn-config.h"
  #include "insn-flags.h"
  #include "regs.h"
-@@ -308,6 +310,30 @@
+@@ -308,6 +310,33 @@
  static void add_label_notes (rtx, rtx);
  static void move_movables (struct movable *, int, int, rtx, rtx, int);
  static int count_nonfixed_reads (rtx);
@@ -1769,14 +1957,16 @@
 +extern char *current_function_name;
 +
 +static int
-+uid_listed (const char *list, int uid)
++uid_selected (const char *list, int uid, int loop)
 +{
 +  const char *p = list;
 +  if (! p)
 +    return 0;
 +  while (*p)
 +    {
-+      if (atoi (p) == uid)
++      char *end;
++      long value = strtol (p, &end, 10);
++      if (value == uid && (*end != ':' || atoi (end + 1) == loop))
 +	return 1;
 +      while (*p && *p != ',')
 +	p++;
@@ -1785,11 +1975,12 @@
 +    }
 +  return 0;
 +}
++#define uid_listed(list, uid) uid_selected ((list), (uid), -1)
 +
  static void strength_reduce (rtx, rtx, rtx, int, rtx, rtx, rtx, int, int);
  static void find_single_use_in_loop (rtx, rtx, varray_type);
  static int valid_initial_value_p (rtx, rtx, int, rtx);
-@@ -462,6 +488,8 @@
+@@ -462,6 +491,8 @@
    register int i;
  
    loop_dump_stream = dumpfile;
@@ -1798,7 +1989,7 @@
  
    init_recog_no_volatile ();
  
-@@ -809,6 +837,19 @@
+@@ -809,6 +840,19 @@
  	       && find_reg_note (p, REG_RETVAL, NULL_RTX))
  	in_libcall = 0;
  
@@ -1818,7 +2009,7 @@
        if (GET_CODE (p) == INSN
  	  && (set = single_set (p))
  	  && GET_CODE (SET_DEST (set)) == REG
-@@ -1489,6 +1530,10 @@
+@@ -1489,6 +1533,10 @@
  	      && ((m->dependencies == m1->dependencies)
  		  || rtx_equal_p (m->dependencies, m1->dependencies)))
  	    {
@@ -1829,27 +2020,27 @@
  	      m->lifetime += m1->lifetime;
  	      m->savings += m1->savings;
  	      m1->done = 1;
-@@ -1828,8 +1873,18 @@
+@@ -1828,8 +1876,18 @@
  	  /* It is also desirable to move if it can be moved at no
  	     extra cost because something else was already moved.  */
  
 -	  if (already_moved[regno]
 +	  if (getenv ("AGBCC_LOOP_TRACE"))  /* scope: the numbers behind each invariant-motion decision */
 +	    fprintf (stderr, "move fn=%s insn=%d regno=%d threshold=%d savings=%d lifetime=%d"
-+		     " insn_count=%d moved_once=%d already_moved=%d forces=%d match=%d\n",
++		     " insn_count=%d moved_once=%d already_moved=%d forces=%d match=%d loop=%d\n",
 +		     current_function_name, INSN_UID (p), regno, threshold, savings, m->lifetime,
 +		     insn_count, moved_once[regno], already_moved[regno],
 +		     m->forces ? INSN_UID (m->forces->insn) : 0,
-+		     m->match ? INSN_UID (m->match->insn) : 0);
-+	  if (uid_listed (getenv ("AGBCC_NOMOVE"), INSN_UID (p)) && ! already_moved[regno])
++		     m->match ? INSN_UID (m->match->insn) : 0, INSN_UID (loop_start));
++	  if (uid_selected (getenv ("AGBCC_NOMOVE"), INSN_UID (p), INSN_UID (loop_start)) && ! already_moved[regno])
 +	    ;  /* scope what-if: leave this invariant in the loop */
 +	  else if (already_moved[regno]
  	      || flag_move_all_movables
-+	      || uid_listed (getenv ("AGBCC_MOVE"), INSN_UID (p))  /* scope what-if: hoist it */
++	      || uid_selected (getenv ("AGBCC_MOVE"), INSN_UID (p), INSN_UID (loop_start))  /* scope what-if: hoist it */
  	      || (threshold * savings * m->lifetime) >=
  		 (moved_once[regno] ? insn_count * 2 : insn_count)
  	      || (m->forces && m->forces->done
-@@ -3229,6 +3284,7 @@
+@@ -3229,6 +3287,7 @@
        mem_list_entry = loop_store_mems;
        while (mem_list_entry)
  	{
@@ -1857,7 +2048,7 @@
  	  if (true_dependence (XEXP (mem_list_entry, 0), VOIDmode,
  			       x, rtx_varies_p))
  	    return 0;
-@@ -4533,6 +4589,12 @@
+@@ -4533,6 +4592,12 @@
  	{
  	  struct induction *tv;
  
@@ -1870,7 +2061,7 @@
  	  if (v->ignore || v->same)
  	    continue;
  
-@@ -4591,8 +4653,25 @@
+@@ -4591,8 +4656,25 @@
  	     of such giv's whether or not we know they are used after the loop
  	     exit.  */
  
@@ -2431,6 +2622,24 @@
        else if (GET_CODE (insn) == NOTE && NOTE_LINE_NUMBER (insn) != NOTE_INSN_DELETED)
  	{
  	  if (kept_head == 0)
+@@ -4145,0 +4151,3 @@
++/* Observe the actual references recomputed after regmove. Keep the
++   instruction's UID so a removed use can be traced back to the C. */
++static int agbcc_ref_uid;
+@@ -4179,0 +4188,3 @@
++          if (agbcc_ref_uid)
++            fprintf (stderr, "inverse ref %s %d %d %d set\n",
++                     current_function_name, regno, agbcc_ref_uid, loop_depth);
+@@ -4258,0 +4270,3 @@
++      if (agbcc_ref_uid && REGNO (x) >= FIRST_PSEUDO_REGISTER)
++        fprintf (stderr, "inverse ref %s %d %d %d use\n",
++                 current_function_name, REGNO (x), agbcc_ref_uid, loop_depth);
+@@ -4370,0 +4385,1 @@
++  int trace_refs = getenv ("AGBCC_INVERSE") != 0;
+@@ -4401,0 +4417,1 @@
++          agbcc_ref_uid = trace_refs ? INSN_UID (insn) : 0;
+@@ -4436,0 +4453,1 @@
++  agbcc_ref_uid = 0;
 --- a/alias.c
 +++ b/alias.c
 @@ -1154,8 +1154,103 @@

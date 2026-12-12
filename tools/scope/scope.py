@@ -23,6 +23,7 @@
                                 or STRUCT's member at each offset
   scope.py FILE.c shape         the diff with low registers blanked: order and instruction differences only
   scope.py FILE.c frame         stack slots, ROM against draft, with the pseudo (C variable) in each
+  scope.py FILE.c inverse [FUNC] [--against EXACT.c]  infer priority races and missing local evictions
   scope.py FILE.c preorder      the ROM's order of PRE's spilled field addresses against gcse's hash table:
                                 the table sizes (insn counts) and pseudo renumberings that give it, and the
                                 body lines whose offsets an inline helper folds (fewer insns, same code)
@@ -72,6 +73,7 @@ Everything is kept in build/scope/FUNC/ for follow-up queries:
 import collections
 import difflib
 import glob
+from functools import lru_cache
 import json
 import os
 import pickle
@@ -156,6 +158,8 @@ except ImportError:  # the project venv has it
     sys.exit("scope.py needs capstone (build/venv)")
 
 sys.path.insert(0, TOOLS)
+if HERE not in sys.path:  # also support python -m tools.scope.scope
+    sys.path.insert(0, HERE)
 import build  # noqa: E402
 import check  # noqa: E402
 from romlib import ROOT, load_rom, off, rom_data_ranges  # noqa: E402
@@ -222,7 +226,7 @@ def by_dumps(*files):
             paths += [os.path.join(wd, n) for n in files if n != "*"]
             if "{pass}" in "".join(files):
                 paths = [os.path.join(wd, n.format(**{"pass": args[0]})) for n in files]
-            key = (wd, args) + tuple((st.st_mtime_ns, st.st_size) if st else None
+            key = (wd, args) + tuple((st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size) if st else None
                                      for st in (os.stat(p) if os.path.exists(p) else None for p in paths))
             if key not in memo:
                 if len(memo) > 256:
@@ -441,6 +445,15 @@ _G_WARNED = set()
 _UNINIT_WARNED = set()
 
 
+@lru_cache(maxsize=4)
+def _address_functions(text):
+    """Syntax only. Test membership against the current inventory at every use."""
+    if "sub_" not in text:
+        return ()
+    return tuple((m[1], int(m[2], 16)) for m in re.finditer(
+        r"^[^\n;#{}]*\b(sub_([0-9A-Fa-f]{8}))\s*\([^;{]*\)\s*\{", text, re.M))
+
+
 def source_group(src, func, text=None):
     """Include address-named definitions hidden inside FUNC's inventory span.
 
@@ -456,8 +469,7 @@ def source_group(src, func, text=None):
     lo, hi = addresses[name], addresses[name] + sizes[name]
     if text is None:
         text = open(os.path.join(ROOT, src)).read()
-    for m in re.finditer(r"^[^\n;#{}]*\b(sub_([0-9A-Fa-f]{8}))\s*\([^;{]*\)\s*\{", text, re.M):
-        n, addr = m.group(1), int(m.group(2), 16)
+    for n, addr in _address_functions(text):
         if lo < addr < hi and n not in addresses and n not in own:
             own.append(n)
     return tuple(own)
@@ -1575,10 +1587,12 @@ def dump_func(wd, func):
     the ROM symbol, so FUNC falls back to the only function recorded there."""
     path = os.path.join(wd, "names.txt")
     seen = []
-    for ln in open(path) if os.path.exists(path) else []:
-        p = ln.split()
-        if len(p) > 1 and p[0] in "GLRF" and p[1] not in seen:
-            seen.append(p[1])
+    if os.path.exists(path):
+        with open(path) as trace:
+            for ln in trace:
+                p = ln.split()
+                if len(p) > 1 and p[0] in "GLRF" and p[1] not in seen:
+                    seen.append(p[1])
     return func if func in seen or len(seen) != 1 else seen[0]
 
 
@@ -1605,6 +1619,7 @@ def uid_lines(wd):
     return {uid: location[1] for uid, location in uid_locations(wd).items()}
 
 
+@by_dumps("*")
 def uid_locations(wd):
     """insn uid -> (source file, C line), preserving inlined header provenance."""
     out = {}
@@ -1877,15 +1892,18 @@ def alloc_records(wd, func, *, global_order=False):
     out = {}
     path = os.path.join(wd, "names.txt")
     rank = 0
-    for ln in open(path) if os.path.exists(path) else []:
-        p = ln.split()
-        if p[0] == "G" and p[1] == func:
-            if out.get(int(p[2]), ("G",))[0] != "L":
-                out[int(p[2])] = ("G", rank, int(p[3]), int(p[4]), int(p[5]), int(p[6]), int(p[7]))
-            rank += 1
-        elif not global_order and p[0] == "L" and p[1] == func and int(p[10]) >= 0:
-            # local alloc runs first; a pseudo it placed also shows up in the G list, so L wins
-            out[int(p[3])] = ("L", int(p[2]), int(p[5]), int(p[6]), int(p[7]), int(p[8]), int(p[10]))
+    if not os.path.exists(path):
+        return out
+    with open(path) as trace:
+        for ln in trace:
+            p = ln.split()
+            if p[0] == "G" and p[1] == func:
+                if out.get(int(p[2]), ("G",))[0] != "L":
+                    out[int(p[2])] = ("G", rank, int(p[3]), int(p[4]), int(p[5]), int(p[6]), int(p[7]))
+                rank += 1
+            elif not global_order and p[0] == "L" and p[1] == func and int(p[10]) >= 0:
+                # local alloc runs first; a pseudo it placed also shows up in the G list, so L wins
+                out[int(p[3])] = ("L", int(p[2]), int(p[5]), int(p[6]), int(p[7]), int(p[8]), int(p[10]))
     if not global_order:
         for member, owner in local_quantity_owners(wd, func).items():
             out[member] = out[owner]
@@ -1967,16 +1985,35 @@ def small_sort_order(pris):
     return (order if n in (2, 3) else real), real
 
 
-def small_sort_note(wd, func, blk):
-    """A note when BLK has exactly three local qtys and local-alloc's hand sort (small_sort_order)
-    allocates them in a different order than their priorities give."""
+@by_dumps("names.txt")
+def small_sort_quantities(wd, func):
+    """All local heads by block and quantity number, including failed placements."""
     func = dump_func(wd, func)
     path = os.path.join(wd, "names.txt")
-    qtys = {}
-    for ln in open(path) if os.path.exists(path) else []:
-        p = ln.split()
-        if p[0] == "L" and p[1] == func and int(p[2]) == blk:
-            qtys.setdefault(int(p[4]), (int(p[3]), int(p[5]), p[11] if len(p) > 11 else "-"))
+    blocks = {}
+    if os.path.exists(path):
+        with open(path) as stream:
+            for line in stream:
+                p = line.split()
+                if len(p) >= 11 and p[0] == "L" and p[1] == func:
+                    record = int(p[3]), int(p[5]), p[11] if len(p) > 11 else "-", int(p[9])
+                    blocks.setdefault(int(p[2]), {})[int(p[4])] = record
+    return blocks
+
+
+def small_sort_ties(qtys):
+    """Strictly rising priorities put quantity 0 last. Either adjacent tie puts it first."""
+    if sorted(qtys) != [0, 1, 2] or any(v[3] for v in qtys.values()):
+        return ()
+    low, middle, high = (qtys[i][1] for i in range(3))
+    if low < middle < high:
+        return ((qtys[0][0], middle - low), (qtys[2][0], middle - high))
+    return ()
+
+
+def small_sort_note(wd, func, blk):
+    """Explain the relevant thresholds in local-alloc's two- and three-quantity sort."""
+    qtys = small_sort_quantities(wd, func).get(blk, {})
     say1 = lambda q: f"{qtys[q][0]}{'' if qtys[q][2] == '-' else ' ' + qtys[q][2]} (priority {qtys[q][1]})"
     if sorted(qtys) == [0, 1] and qtys[1][1] > qtys[0][1]:
         # Two qtys sort by priority, so qty 1 goes first. A third local value born after them with a
@@ -1988,6 +2025,11 @@ def small_sort_note(wd, func, blk):
                 f" user variable), block_alloc's hand sort allocates the first-born {qtys[0][0]} first (fact 38)")
     if len(qtys) != 3 or sorted(qtys) != [0, 1, 2]:
         return None
+    if ties := small_sort_ties(qtys):
+        changes = " or ".join(f"AGBCC_PRI={p}:{delta:+d}" for p, delta in ties)
+        return (f"    block {blk} has exactly three local quantities with rising priorities"
+                f" {say1(0)} < {say1(1)} < {say1(2)}. block_alloc allocates the last-born first."
+                f" Either adjacent tie puts {qtys[0][0]} first by the hand sort (fact 38). Try {changes}.")
     used, real = small_sort_order([qtys[q][1] for q in range(3)])
     if used == real:
         return None
@@ -2766,13 +2808,17 @@ def _sexp_end(t, i):
     return i
 
 
-def ref_mentions(wd, reg, dump="regmove"):
-    """[(uid, loop depth)] for each mention of REG in insn patterns of a dump (notes excluded). flow.c adds
+@by_dumps("u.i.{pass}")
+def _all_mentions(wd, dump):
+    """reg -> [(uid, loop depth)] for each mention in insn patterns of a dump (notes excluded). flow.c adds
     the loop depth (1 outside loops, +1 per enclosing loop) to REG_N_REFS for every use and set, so a
     mention inside a loop counts 2; combine and regmove adjust the count afterwards."""
     path = os.path.join(wd, "u.i." + dump)
-    t = open(path).read() if os.path.exists(path) else ""
-    out, depth = [], 1
+    if not os.path.exists(path):
+        return {}
+    with open(path) as stream:
+        t = stream.read()
+    out, depth = collections.defaultdict(list), 1
     for m in re.finditer(r"^\((insn|jump_insn|call_insn|note)(?:/\w)* (\d+) \d+ \d+ ", t, re.M):
         if m.group(1) == "note":
             line = t[m.start():t.find("\n", m.end())]
@@ -2782,8 +2828,13 @@ def ref_mentions(wd, reg, dump="regmove"):
         while t[i] in " \n\t":
             i += 1
         pat = t[i:_sexp_end(t, i)]
-        out += [(int(m.group(2)), depth)] * len(re.findall(r"\(reg(?:/\w)*:\w+ %d\)" % reg, pat))
+        for n in re.findall(r"\(reg(?:/\w)*:\w+ (\d+)\)", pat):
+            out[int(n)].append((int(m.group(2)), depth))
     return out
+
+
+def ref_mentions(wd, reg, dump="regmove"):
+    return list(_all_mentions(wd, dump).get(reg, ()))
 
 
 def ref_note(wd, reg, refs):
@@ -3035,6 +3086,36 @@ def macro_lines(wd, lo, lo_rec, hi, hi_rec, mentions=None, lines=None):
 _SHARED_MACROS = None
 
 
+def _statement_users(base, names, cache):
+    """Only a few header names matter. Read changed C files once and
+    retain users of these spellings, including when a new header adds one."""
+    old = {}
+    if cache:
+        try:
+            with open(cache, "rb") as stream:
+                indexed, entries = pickle.load(stream)
+            if indexed == names:
+                old = entries
+        except (OSError, ValueError, EOFError, pickle.UnpicklingError):
+            pass
+    new, callers = {}, collections.defaultdict(set)
+    for i, f in enumerate(glob.glob(os.path.join(base, "src", "**", "*.c"), recursive=True)):
+        st = os.stat(f)
+        stamp = (st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size)
+        key = os.path.relpath(f, base)
+        if old.get(key, (None,))[0] == stamp:
+            new[key] = old[key]
+        else:
+            with open(f, errors="replace") as stream:
+                new[key] = (stamp, names.intersection(re.findall(r"\b(\w+)\(", stream.read())))
+        for fn in new[key][1]:
+            callers[fn].add(i)
+    if cache and new != old:
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        write_cache(cache, (names, new))
+    return callers
+
+
 def shared_statement_macros(want_index=False, limit=3, root=None):
     """[(name, header, files, body)] for the statement macros (`do { ... } while (0)` with a body) in
     include/ that two or more src files use, directly or through a static inline of the same header: the
@@ -3044,11 +3125,10 @@ def shared_statement_macros(want_index=False, limit=3, root=None):
     found = _SHARED_MACROS if root is None else None
     if found is None:
         found, base = [], root or ROOT
-        srcs = {}
-        for f in glob.glob(os.path.join(base, "src", "**", "*.c"), recursive=True):
-            srcs[f] = open(f, errors="replace").read()
+        macros, names = [], set()
         for h in sorted(glob.glob(os.path.join(base, "include", "**", "*.h"), recursive=True)):
-            text = open(h, errors="replace").read()
+            with open(h, errors="replace") as stream:
+                text = stream.read()
             for m in re.finditer(r"#define\s+(\w+)\([^)]*\)\s*\\\n\s*do\s*\{(.*?)\}\s*while\s*\(\s*0\s*\)",
                                  text, re.S):
                 name, body = m.group(1), re.sub(r"\s*\\\n\s*", " ", m.group(2)).strip()
@@ -3056,10 +3136,16 @@ def shared_statement_macros(want_index=False, limit=3, root=None):
                     continue  # an empty one is a barrier (DEBUG_NOP), not evidence
                 users = {name} | {f.group(1) for f in re.finditer(
                     r"static inline [^;{]*?\b(\w+)\([^;{]*\)\s*\{(?:[^{}]|\{[^{}]*\})*?\b%s\(" % name, text)}
-                pat = re.compile(r"\b(?:%s)\(" % "|".join(map(re.escape, users)))
-                files = sum(1 for t in srcs.values() if pat.search(t))
-                if files >= 2:
-                    found.append((name, os.path.relpath(h, base), files, body[:60]))
+                names.update(users)
+                macros.append((name, h, users, body))
+        cache = None
+        if root is None and os.environ.get("SCOPE_REUSE") != "0":
+            cache = os.path.join(CACHE, "statement-users.pickle")
+        callers = _statement_users(base, names, cache) if names else {}
+        for name, h, users, body in macros:
+            files = len(set().union(*(callers.get(fn, ()) for fn in users)))
+            if files >= 2:
+                found.append((name, os.path.relpath(h, base), files, body[:60]))
         found.sort(key=lambda r: -r[2])
         if root is None:
             _SHARED_MACROS = found
@@ -3524,6 +3610,7 @@ def spill_word(code, nm):
     return SPILL_WORDS.get(code, code)
 
 
+@by_dumps("u.i")
 def source_lines(wd):
     """{line: text} for the compiled C file itself (not its headers), from u.i's line markers."""
     path = os.path.join(wd, "u.i")
@@ -3661,7 +3748,6 @@ def explain_spill(wd, func, k, want, got, nm, at, indent="    "):
 
 
 _FAST = {}
-_ROMDEC = {}
 
 
 _PRE = {}
@@ -3898,6 +3984,8 @@ def fast_preprocess(src, env=None, func=None):
 
 def inline_macros(text):
     """Inline the macros a top-level asm() includes (gas sometimes misreads the included file)."""
+    if ".include" not in text:
+        return text
     macros = open(os.path.join(ROOT, "asm", "macros.inc")).read()
     return re.sub(r'^\s*\.include\s+"asm/macros\.inc"\s*$', lambda m: macros, text, flags=re.M)
 
@@ -3982,6 +4070,21 @@ def rom_bytes():
     return _ROMBYTES[0]
 
 
+@lru_cache(maxsize=16)
+def _rom_listing(name, addr, data, scan, stamp):
+    return tuple(decode(data, addr, rom_data(name, addr, data)))
+
+
+@lru_cache(maxsize=128)
+def _fast_metrics(rom, addr, mine, ranges):
+    """Aligned counts and similarities for identical placed bytes and pool boundaries."""
+    dr = decode(mine, addr, ranges)
+    pairs, _ = align(rom, dr)
+    rows = [{"tag": t} for _, _, t in pairs]
+    return (sum(1 for r in rows if r["tag"] != "="), count_text(rows),
+            shape_distance(rom, dr), fuzzy_percent(rom, dr))
+
+
 def fast_score(src, func, env, plain=None):
     """(differing rows, count text) through the fork server, or None if the unit cannot be served."""
     r = fast_compile(src, func, env, plain=plain)
@@ -3989,17 +4092,20 @@ def fast_score(src, func, env, plain=None):
         return None
     mine, addr, mdata = r
     _, _, sizes = inventory()
-    rom_code = rom_bytes()[off(addr):off(addr) + sizes[rom_name(src, func)]]
+    name = rom_name(src, func)
+    rom_code = rom_bytes()[off(addr):off(addr) + sizes[name]]
     if mine == rom_code:
+        fast_score.shape, fast_score.fuzzy = 0, 100.0
         return 0, "MATCH"
-    if addr not in _ROMDEC:
-        _ROMDEC[addr] = decode(rom_code, addr, rom_data(rom_name(src, func), addr, rom_code))
-    dr = decode(mine, addr, mdata)
-    pairs, _ = align(_ROMDEC[addr], dr)
-    rows = [{"tag": t} for _, _, t in pairs]
-    fast_score.shape = shape_distance(_ROMDEC[addr], dr)
-    fast_score.fuzzy = fuzzy_percent(_ROMDEC[addr], dr)
-    return sum(1 for r in rows if r["tag"] != "="), count_text(rows)
+    try:
+        st = os.stat(os.path.join(ROOT, "build", "asm", "nonmatching", name + ".s"))
+        stamp = st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
+    except FileNotFoundError:
+        stamp = None
+    rom = _rom_listing(name, addr, rom_code, os.environ.get("SCOPE_POOL_SCAN"), stamp)
+    measure = _fast_metrics if os.environ.get("SCOPE_REUSE") != "0" else _fast_metrics.__wrapped__
+    n, text, fast_score.shape, fast_score.fuzzy = measure(rom, addr, mine, tuple(mdata))
+    return n, text
 
 
 def fuzzy_percent(rom, mine):
@@ -4745,6 +4851,33 @@ def probe_no_improvement(tried, regressions):
     print("  Next: why (allocation), spill (reload), pre or hoist (placement and interactions).")
 
 
+def invariant_hoists(trace, fnames):
+    """Profitable loop movements, plus a scoped probe for a nested decision.
+
+    A set kept in the inner loop may move in the outer one. Suppressing
+    every move also disables a later visit to the inner loop. Older
+    compilers lack the loop field, so retain the plain UID in all cases.
+    """
+    loops, moved = {}, {}
+    for m in re.finditer(r"^move fn=(\w+) insn=(\d+) regno=(\d+) threshold=(-?\d+) savings=(\d+) lifetime=(\d+)"
+                         r" insn_count=(\d+) moved_once=(\d) already_moved=(\d)([^\n]*)", trace, re.M):
+        if m[1] not in fnames:
+            continue
+        uid, reg, t, sv, life, count, once, done = map(int, m.groups()[1:9])
+        site = re.search(r" loop=(\d+)", m[10])
+        loop = int(site[1]) if site else None
+        loops.setdefault(uid, set()).add(loop)
+        needed = count * (2 if once else 1)
+        if done or t * sv * life >= needed:
+            moved.setdefault(uid, {}).setdefault((None if done else loop), (reg, t, sv, life, needed, done))
+    for uid, locations in sorted(moved.items()):
+        if len(loops[uid]) > 1:
+            for loop, record in locations.items():
+                if loop is not None:
+                    yield f"{uid}:{loop}", uid, record
+        yield str(uid), uid, next(iter(locations.values()))
+
+
 def cmd_probe(src, func, env):
     """Which cse / gcse / loop decision is the difference? One traced compile lists the decisions: pseudos
     make_regs_eqv makes a class's canonical register (CSE_NOCANON), jumps cse follows into their
@@ -4776,12 +4909,7 @@ def cmd_probe(src, func, env):
     for m in re.finditer(r"giv fn=(\w+) insn=(\d+) type=(\w+) (?:benefit=-?\d+ lifetime=\d+ )?reduce=(\w+)", tr):
         if m.group(1) in fnames:
             givs[int(m.group(2))] = (m.group(3), m.group(4) in ("1", "combined"))
-    hoists = {}  # insn uid -> (pseudo, threshold, lifetime, insns): invariants loop.c moved out of a loop
-    for m in re.finditer(r"move fn=(\w+) insn=(\d+) regno=(\d+) threshold=(-?\d+) savings=(\d+) lifetime=(\d+)"
-                         r" insn_count=(\d+) moved_once=(\d) already_moved=(\d)", tr):
-        fn, uid, reg, t, sv, life, n, once, done = m.groups()
-        if fn in fnames and (done == "1" or int(t) * int(sv) * int(life) >= int(n) * (2 if once == "1" else 1)):
-            hoists.setdefault(int(uid), (int(reg), int(t), int(life), int(n)))
+    hoists = list(invariant_hoists(tr, fnames))
     names = pseudo_names(wd, info["obj_name"])
     lines = uid_lines(wd)
     rtl = open(os.path.join(wd, "u.i.rtl")).read()
@@ -4827,8 +4955,10 @@ def cmd_probe(src, func, env):
              + [("CSE_NOFOLLOW", str(k), f"cse follow of the jump at line {ln}") for k, ln in sorted(follows.items())]
              + [("AGBCC_NOPRE", str(k), pre_text(wd, info["obj_name"], pre_of[k]) if k in pre_of
                  else f"PRE replacement {k}") for k in pres]
-             + [("AGBCC_NOMOVE", str(u), f"loop invariant hoist of {who(r)} (insn {u}, line {lines.get(u, '?')};"
-                 f" threshold {t} x lifetime {life} >= {n} insns)") for u, (r, t, life, n) in sorted(hoists.items())]
+             + [("AGBCC_NOMOVE", selector, f"loop invariant hoist of {who(r)} (insn {u}, line {lines.get(u, '?')}"
+                 + (f" in loop {selector.split(':')[1]}" if ":" in selector else "")
+                 + (" already moved)" if done else f", {t} x {sv} x {life} >= {n})"))
+                for selector, u, (r, t, sv, life, n, done) in hoists]
              + [("AGBCC_NOGIV" if red else "AGBCC_GIV", str(u),
                  f"loop strength reduction of the {'address' if t == 'addr' else 'value'} computed at line"
                  f" {lines.get(u, '?')} (insn {u}, {'reduced' if red else 'not reduced'})")
@@ -4948,6 +5078,11 @@ def why_all_issues(text):
                          f" two-address insn {operation_uid}; inspect operand order before regmove")
                 whatif = None
             elif alloc:
+                # find_reg can print a nested explanation for an intervening
+                # pseudo first. Replay the outer pair's actual priority change.
+                direct = re.search(r"^    what-if: (AGBCC_PRI=\S+)", section, re.M)
+                if direct:
+                    whatif = direct.group(1)
                 pseudo = int(alloc.group(1))
                 other = re.search(r"the ROM keeps (\d+)|went to a conflicting pseudo allocated earlier: (\d+)", section)
                 pair = tuple(sorted((pseudo, int(other.group(1) or other.group(2))))) if other else (pseudo,)
@@ -5126,7 +5261,10 @@ def parse_why_range(tok, addr):
 def why_all_details(src, func, env, rng=None):
     """why for the first differing insn (with a uid) of each hunk: every hunk in RNG (parse_why_range),
     else the first SCOPE_WHY_MAX (default 24)."""
-    n, info = score(src, func, env, full=True)
+    # The CSE observer prints every candidate in one execution. All other
+    # inputs to cmd_why (RTL, reasons, order, lines) are UID-independent.
+    trace_env = dict(env, CSE_WHY_ALL="1", CSE_DEBUG="1", CSE_PATHS="1")
+    n, info = score(src, func, trace_env, full=True)
     if n == 0:
         print(f"{func}: MATCH")
         return 0
@@ -5200,6 +5338,16 @@ def why_all_details(src, func, env, rng=None):
     else:
         chosen = spans
         cap = int(env.get("SCOPE_WHY_MAX") or os.environ.get("SCOPE_WHY_MAX", "24"))
+    prepared = None
+    path = os.path.join(wd, "stderr.txt")
+    if (not info.get("g_differs") and not env.get("CSE_WHY") and not os.environ.get("CSE_WHY")
+            and os.path.isfile(path)):
+        with open(path) as stream:
+            batch = stream.read()
+        # Older diagnostic compilers ignore CSE_WHY_ALL. Preserve the
+        # single-UID path on those and when debug and plain bytes differ.
+        if "cse_why insn " in batch:
+            prepared = info, batch
     for lo, hi in chosen[:cap]:
         diff = [i for i in range(lo, hi + 1) if rows[i]["tag"] != "="]
         print(f"hunk at ROM {next((rows[i]['rom_addr'] for i in diff if rows[i]['rom_addr']), '?')}:")
@@ -5213,7 +5361,7 @@ def why_all_details(src, func, env, rng=None):
         if u and moved and regs:
             print("  in place but in other registers (this can follow from the moves above):")
         if u:
-            cmd_why(src, func, u, env)
+            cmd_why(src, func, u, env, prepared=prepared)
             trace = os.path.join(wd, "stderr.txt")
             if os.path.exists(trace):
                 saved = os.path.join(wd, f"why-all-{u}.stderr.txt")
@@ -6042,15 +6190,26 @@ def pair_rom_only(rows, row):
     return None
 
 
-def cmd_why(src, func, uid, env, via=None):
+def select_why_trace(batch, uid):
+    """Reproduce CSE_WHY=UID, including repeated visits, both passes and path events."""
+    block = r"^cse_why insn (\d+) .*?^  \(equal cost order:[^\n]*(?:\n|\Z)"
+    return re.sub(block, lambda m: m[0] if int(m[1]) == uid else "", batch, flags=re.M | re.S)
+
+
+def cmd_why(src, func, uid, env, via=None, prepared=None):
     import contextlib
     import io
-    env = dict(env, CSE_WHY=str(uid), CSE_DEBUG="1", CSE_PATHS="1")
-    mine, addr, info = compile_draft(src, func, env)
-    _, _, sizes = inventory()
-    rom_code = load_rom(verify=False)[off(addr):off(addr) + sizes[rom_name(src, func)]]
-    with contextlib.redirect_stdout(io.StringIO()):
-        report(src, func, rom_code, addr, mine, info, 0)
+    if prepared is None:
+        env = dict(env, CSE_WHY=str(uid), CSE_DEBUG="1", CSE_PATHS="1")
+        mine, addr, info = compile_draft(src, func, env)
+        _, _, sizes = inventory()
+        rom_code = load_rom(verify=False)[off(addr):off(addr) + sizes[rom_name(src, func)]]
+        with contextlib.redirect_stdout(io.StringIO()):
+            report(src, func, rom_code, addr, mine, info, 0)
+    else:
+        info, batch = prepared
+        with open(os.path.join(info["wd"], "stderr.txt"), "w") as stream:
+            stream.write(select_why_trace(batch, uid))
     wd = info["wd"]
     names = pseudo_names(wd, info["obj_name"])
     lines = uid_lines(wd)
@@ -6077,7 +6236,7 @@ def cmd_why(src, func, uid, env, via=None):
         if v:
             print(f"insn {uid} ({row['draft']}) has the same constant value as pre-final insn {v}"
                   f" (nearest matching C line); explaining {v}:")
-            return cmd_why(src, func, v, env, dict(row, uid=v))
+            return cmd_why(src, func, v, env, dict(row, uid=v), prepared=prepared)
         if re.match(r"ldr r\d+, =", row["draft"] or ""):
             print(f"insn {uid}: constant origin is unknown (no equal-valued pre-final SET found);"
                   " retaining the emitted insn rather than guessing from its register")
@@ -7438,7 +7597,7 @@ def cmd_hoist(src, func, env):
                     quiet += 1
             if quiet:
                 print(f"    ({quiet} more used once or twice: kept, or folded into the use)")
-    print("  probe flips each hoist (AGBCC_NOMOVE=UID); a set the ROM keeps in the loop needs one of the"
+    print("  probe flips each hoist (AGBCC_NOMOVE=UID or UID:LOOP). A set the ROM keeps in the loop needs one of the"
           " 'stays' reasons in C (see probe's note).")
     if joined:
         print("  '+ equal set': combine_movables added a later set of the same invariant to this one's savings"
@@ -8940,6 +9099,10 @@ def validate_cli(args):
     elif rest and rest[0] == "pins":
         if len([a for a in rest if a != "--all"]) > 2:
             cli_error("FILE.c pins [FUNC] [--all]")
+    elif "inverse" in rest:
+        words = rest[:-2] if rest[-2:-1] == ["--against"] and rest[-1].endswith(".c") else rest
+        if "inverse" not in words or len(words) > 2 or "--against" in words:
+            cli_error("FILE.c inverse [FUNC] [--against EXACT.c]")
     elif any(a in rest for a in ("probe", "shape", "frame", "preorder", "hoist", "giv", "spill", "pre", "calls")):
         if len(rest) > 2:
             cli_error("FILE.c COMMAND [FUNC]")
@@ -8964,6 +9127,8 @@ def func_first_args(args):
 
 
 def main():
+    global _SHARED_MACROS
+    _SHARED_MACROS = None  # also refresh between invocations in a single Python process
     args = sys.argv[1:]
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
@@ -9149,6 +9314,17 @@ def main():
         rest.remove("hoist")
         func = source_function(src, rest[0] if rest else None)
         return cmd_hoist(src, func, env)
+    if "inverse" in rest:
+        import inverse
+        rest.remove("inverse")
+        against = None
+        if "--against" in rest:
+            against = rest[-1]
+            rest = rest[:-2]
+            if not os.path.isfile(os.path.join(ROOT, against)):
+                cli_error("FILE.c inverse [FUNC] [--against EXACT.c]", f"{against}: source file not found")
+        func = source_function(src, rest[0] if rest else None)
+        return inverse.run(sys.modules[__name__], src, func, env, against)
     if "preorder" in rest:  # FILE.c preorder [FUNC]: the ROM's PRE slot order against gcse's hash table
         rest.remove("preorder")
         func = source_function(src, rest[0] if rest else None)

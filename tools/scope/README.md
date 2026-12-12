@@ -125,6 +125,7 @@ python3 tools/scope/scope.py FILE.c [FUNC]        real differences, one call
 python3 tools/scope/scope.py FILE.c KNOB=V ...    same compile with instrumented knobs (a what-if)
 python3 tools/scope/scope.py insn UID [FUNC]      one RTL insn through every pass (FUNC: name, sub_ label or address)
 python3 tools/scope/scope.py uses REG... [PASS...] which insns (uid@C line) use a pseudo after each pass
+python3 tools/scope/scope.py FILE.c inverse [FUNC] [--against EXACT.c]   infer priority and eviction decisions
 python3 tools/scope/scope.py FILE.c why UID       why insn UID has the registers it has (see below)
 python3 tools/scope/scope.py FILE.c why all [RANGE]   why on the first real difference of each hunk (SCOPE_WHY_MAX=24;
                                                   RANGE: 0xLO-0xHI ROM addresses, +0x40-+0x80 offsets, 120-180 C lines)
@@ -319,7 +320,9 @@ address, which the ROM *does* step, so the gain came from allocation side effect
 a giv says the decision matters, not which side the ROM is on: check the ROM listing for a
 post-increment or a stepped register before writing C; it reached 24/25 by C, not a match),
 `AGBCC_NOMOVE=U1,U2` (loop.c: leave the invariant set by insn U in the loop; `AGBCC_MOVE=U`
-is the reverse, hoisting a `kept` invariant whatever its threshold test says; with
+is the reverse). Either accepts `UID:LOOP` to target one loop start, so a
+different loop can still move the instruction. `probe` tests the scoped
+alternative when multiple loops evaluated one UID. With
 `AGBCC_LOOP_TRACE=1` the trace also prints `loopopt fn=` once per loop pass, a `cand` line
 for every pseudo set in each loop (may_not_optimize, maybe_never, used_before, in_block,
 set_in_loop, invariant), a `move` line with the threshold arithmetic and a `match` line
@@ -353,6 +356,10 @@ are rejected because the compiler otherwise ignores them silently.
   from its alternate class, which includes ip: on Thumb `p + imm` with imm a
   multiple of 4 votes for STACK_REG (`add rd, sp, #imm`), any other imm and
   `p + reg` vote for LO_REGS (fact 92).
+* `CSE_WHY_ALL=1` records the same candidates for all instructions in one
+  diagnostic compile. `why all` uses that trace to answer each hunk, keeping
+  both passes and repeated visits. It falls back to individual compiles if
+  the instrumented compiler predates this option or debug bytes differ.
 * `CSE_WHY=UID`: for each SET of insn UID, every time cse processes it, print
   the candidates (`src`, `src_folded`, `src_eqv`, `src_related`) with costs
   and the equivalence class in order, each member tagged with the insn at
@@ -423,6 +430,75 @@ ported here deliberately. Incremental rebuild after editing one file:
 -Wno-error=incompatible-pointer-types -Wno-everything"` in
 `build/scope/agbcc/gcc` (2.5 s); then regenerate that file's section of
 `tools/scope/agbcc.patch` (`diff -u --label a/F --label b/F`).
+
+### Inverting register decisions
+
+For a draft whose shape is right but several registers rotate together, start with
+
+```sh
+build/venv/bin/python tools/scope/scope.py build/plain.c FUNC inverse
+build/venv/bin/python tools/scope/scope.py build/plain.c FUNC inverse --against src/unit.c
+```
+
+The second form also measures a matching source such as the current code before
+a cleanup. Rebuild the diagnostic compiler once with `tools/scope/build_agbcc.sh`
+if the inverse trace is missing. No diagnostic settings go into a matching build.
+
+* A pseudo that needs two registers in different instructions is a reason to
+  inspect its tie, lifetime or reload. The tool includes already matching uses
+  in this test. It discards ambiguous operands and whole-register guesses for
+  multiword values. Check the alignment if instruction shapes differ.
+* High registers count toward scope's shape distance. An isolated delete
+  and insert that differ only in high-register names can still be a pure
+  allocation change. For a new transfer to a high register, the previous
+  result must be its input. For a transfer out, the next operation must
+  agree across reload after the substitution. Ambiguous alignments among
+  repeated operations provide no evidence, even on a single paired row.
+  See `transfers` in the JSON for the binding and the neighboring UID.
+* One priority reversal per conflicting owner pair is replayed on the plain
+  compiler path. The strict crossing thresholds hold other quantities fixed.
+  Local spans count two slots per instruction. The listed vanished instructions
+  were counted in one span alone. Check whether a normal C expression changes
+  those instructions before the relevant allocation pass.
+* The pass that emits a copy matters. A destructive Thumb immediate add can
+  gain an operand copy during reload. Inserting that copy before allocation
+  may change a local span by two slots or change a global destination's
+  reference count and live length together. The tool pairs the same add UID
+  across lreg and greg, checks the physical operands and predicts strict
+  crossings. Only those candidates get a trial with
+  `AGBCC_TRYCOPY=DEST:SRC:IMM:FUNC` in regmove. Confirmation requires both
+  the copy marker and the predicted counters. An exact trial identifies a
+  sensitive source expression. A C temporary there can disappear in CSE.
+* A literal in the final argument register can hide a missing instruction.
+  If computing it before the hard argument moves would reverse a local
+  priority pair, `AGBCC_TRYARG=PREV:H:K:FUNC` models a constant formed after
+  CSE. PREV is the preceding argument's pseudo, H the last register r1-r3
+  and K the immediate. The post-CSE probe creates one pseudo. Combine,
+  allocation and reload run normally. In Otenko, a mask placed in a byte
+  field for a control experiment becomes 0x10 in combine. Its hard argument
+  copy vanishes at reload but contributes two slots to the projection's
+  span. A scalar literal gets propagated too early. Evidence for a timing
+  change says nothing about whether a made-up field belongs in the source.
+* A rotation ending at r7 can also come from an early **local**. The model
+  requires a complete conflicting suffix of r4 through r7. It looks for a later
+  high-register resident with lower references per live instruction than the
+  last contender, overlapping every rotating global. `AGBCC_TRYLOCAL=P:H:FUNC`
+  presents only that provisional occupancy to global allocation. A real
+  eviction record naming the victim and all matching target bytes are required
+  for an exact trial. Global priority multiplies density by floor(log2(refs)).
+  Eviction compares plain density, so increasing priority can be a distraction.
+* `AGBCC_INVERSE=1` records inlined argument bindings, actual weighted uses and
+  definitions from flow.c after regmove, local-alloc quantity membership and
+  instruction slots. `--against` pairs unambiguous owners by ROM address and
+  operand, even when pseudo numbers changed between sources. A comparison can
+  distinguish one more reference from the same references counted in a loop.
+
+The evidence is in `build/scope/FUNC/inverse.json` beside the **draft** dumps.
+An exact trial is a diagnostic hypothesis. Test the source change without any
+knobs and check the complete unit with `tools/check.py`. For example, removing
+Skeleton's axis macro made the speed look too low in global priority. Evaluating
+the random-table base independently on each draw let the speed evict the first
+base. Its priority actually decreased in the matching source.
 
 ### The workspace: new, land, rename
 
@@ -512,6 +588,16 @@ How (2026-10-24):
   servers were flushed. Set `SCOPE_PREFIX_SERVERS=1` to keep one compiler prefix
   resident per target in memory-limited parallel searches. The default is 8.
   The least recently used prefix is evicted when the cache is full.
+* **Byte-only replays** keep the debug line notes and UIDs when `-g` is
+  requested, but skip writing DWARF sections once code generation is complete.
+  Every replay still runs the compiler and requested traces. Within one
+  process identical assembly can reuse an object (up to 96 entries and 8
+  MiB per target), then relocation runs with the current target, symbols
+  and address. External includes and binary data bypass reuse. Scoring
+  distinguishes data ranges even when the bytes are identical. Set
+  `SCOPE_REUSE=0` to compare the original byte path. For short commands,
+  `python -m tools.scope.scope` from the repository root saves parsing
+  the CLI script on each invocation.
 * **Checked**: `scope.py fastcheck N` compiles N units both ways and compares
   each path's bytes with ld's (148/148 identical; the full report was
   identical on 40 drafts). Run it after changing fast.py or the patch.
@@ -1198,6 +1284,13 @@ Each was read from the compiler source and confirmed on a live draft.
    the chain does nothing, AGBCC_FORCE matches. Storing facing through a block-local pointer
    and flip through a plain field store left four qtys per branch and the function matched with
    no pin. `why` prints the order used and the order by priority for such a block.
+   For strictly rising priorities, either adjacent tie puts the first quantity first.
+   In SceneActorRegistry_UpdateActors with a direct gGameState read, quantities
+   p99/p102/p103 start at 3000/10000/13333. The hand sort produces 2-1-0.
+   Raising p99 to 10000 yields 0-2-1. Lowering p103 to 10000 yields 0-1-2.
+   Both give the same exact code because the last two spans never intersect.
+   `why` shows the adjacent ties. In this shared-register case `inverse` checks
+   each, including the actual byte comparison and the non-strict thresholds.
    The same sort works the other way: in a block with two local qtys where the later-born one
    outranks the first, adding a third (lower-priority) local value makes the first-born allocate
    first. SceneActorBehavior_AccelerateTowardDescriptor's sine-table pointer took r0 once the

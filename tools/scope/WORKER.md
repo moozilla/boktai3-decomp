@@ -85,6 +85,9 @@ scope.py FILE.c life NAME...        insns that count toward a value's live lengt
                                     cse removed: its uses and last use before cse, which canonicity compares)
 scope.py A.c vs B.c                 two drafts' register allocation side by side
 scope.py FILE.c spill               is the whole difference reload's spill rotation? (SCOPE_SPILL_MAX=42 compiles)
+scope.py FILE.c inverse [FUNC] [--against EXACT.c]   which single-register priority race or missing local
+                                    eviction explains the whole diff? Include a matching reference to
+                                    separate reference weights, counts and live lengths (scope README).
 scope.py FILE.c probe               is it one cse/gcse/loop decision (cse canonical register, jump follow,
                                     PRE, loop strength reduction, invariant hoist)? flips each alone
                                     (SCOPE_PROBE_MAX=150 compiles); "no change" covers only those families

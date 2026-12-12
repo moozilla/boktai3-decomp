@@ -33,6 +33,8 @@
 #include "engine/engine.h"
 #include "scene/motion/scene_actor_turn.h"
 #include "engine/math/monster_particle_random.h"
+#include "engine/math/random.h"
+#include "scene/motion/scene_actor_charge_offset.h"
 #include "scene/motion/scene_actor_displacement.h"
 #include "engine/word_flags.h"
 #include "scene/actor/scene_actor_placement.h"
@@ -2630,51 +2632,20 @@ void Skeleton_UpdateRevivalState(struct ChaseActor *actor, s32 n)
         actor->base.stepDone = 1;
 }
 
-/* Skeleton_BeginKnockedFlight: on entry makes the body's colliders inert, launches the actor along its facing at a random speed (0x1C-0x2B) with a random upward speed, and shows its shadow; on landing (motion bit 0) stops, and once flags2D0 & 0x10 plays the bone sound (if enabled) and resets the actor (provisional name) */
-
-static inline s32 Scale12(s32 n)
-{
-    if (n >= 0)
-        return n >> 12;
-    return -((-n) >> 12);
-}
-
-#define SCALE_AXIS(out, sample, speed)                                                             \
-    do {                                                                                           \
-        (out) = (sample) * (speed);                                                                \
-    } while (0)
-
-static inline void Polar(struct ContactPosition *out, u8 angle, s32 speed)
-{
-    s32 sample, product;
-    sample = gSineTable[(angle + 0x40) & 0xFF];
-    SCALE_AXIS(product, sample, speed);
-    out->x = Scale12(product);
-    out->y = 0;
-    sample = gSineTable[angle];
-    SCALE_AXIS(product, sample, speed);
-    out->z = Scale12(product);
-}
-
+/* Choose independent horizontal and upward speeds on entry.
+ * The landing probe stops the horizontal motion. */
 void Skeleton_BeginKnockedFlight(struct ChaseActor *actor)
 {
     struct Skeleton *context = actor->base.context;
-    u32 origin;
-    u32 angle;
-    s32 random;
     u16 argument;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         ContactCollider_SetFlags(&context->bodyCollider, 4);
         ContactCollider_SetFlags(&context->attackCollider, 4);
         ContactCollider_SetFlags(&actor->base.colliderA, 4);
         ContactCollider_ClearFlags(&actor->base.colliderB, 4);
-        angle = actor->base.body.direction;
-        PARTICLE_RANDOM_CAPTURE_ORIGIN(origin);
-        random = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 0xF;
-        Polar(&actor->base.secondaryMotion, angle, random + 0x1C);
-        actor->base.secondaryMotion.y =
-            (ParticleRandom_ReadRelativeSample(origin, (const u16 *)RANDOM_TABLE_ADDR) & 0x1F) +
-            0x18;
+        SceneActor_SetChargeOffset(actor->base.body.direction, &actor->base.secondaryMotion,
+                                   (Random_NextSample() & 0xF) + 0x1C);
+        actor->base.secondaryMotion.y = (Random_NextSample() & 0x1F) + 0x18;
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0x11);
         ActorShadow_Enable(actor->base.shadow);
     } else {
