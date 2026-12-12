@@ -1,3 +1,5 @@
+#include "scene/actor/scene_actor_status.h"
+#include "scene/motion/scene_actor_gate.h"
 #include "engine/math/random.h"
 #include "scene/motion/scene_actor_displacement.h"
 #include "scene/actor/scene_actor_init_actor.h"
@@ -341,9 +343,19 @@ void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor);
 
 void SceneActorMovement_ResolveRoutePosition(void *);
 
+static inline void Spider_BeginContact(struct ChaseActor *actor,
+                                       const struct SceneActorRegistryControlGroup *group)
+{
+    Chase_SetBehavior(actor, 12);
+    Chase_SetCtl(actor, group->gate.control, 26);
+    Spider_SelectRouteEntryAwayFromTarget(actor);
+    SceneActorMovement_ResolveRoutePosition(actor);
+    SceneActorChase_ArmGate(actor);
+}
+
 // confidence=low: windup emits a contact cue before entering the pursuit phase.
 
-void Spider_UpdateContactWindup(struct ChaseActor *actor, s32 n)
+void Spider_UpdateContactWindup(struct ChaseActor *actor, s32 frame)
 {
     struct DisplaySequenceState *anim =
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
@@ -351,13 +363,9 @@ void Spider_UpdateContactWindup(struct ChaseActor *actor, s32 n)
     struct Spider *context = actor->base.context;
     struct SceneActorBody *transform = &actor->base.body;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 5);
-        {
-            u32 *p = &actor->base.behaviorFlags;
-            u32 m = ~0x4000;
-            *p &= m;
-        }
+        SceneActorChase_SetMotionFlags(actor, 0x100);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 5);
+        SceneActorChase_ClearActorFlags(actor, 0x4000);
         context->windupTarget = actor->base.tracking.target;
     }
     if (anim->index == 3 && anim->elapsed == 0) {
@@ -367,23 +375,9 @@ void Spider_UpdateContactWindup(struct ChaseActor *actor, s32 n)
                 transform, context->windupTarget, actor->base.attacks.first[1],
                 actor->base.attacks.second[1], actor->base.attacks.parameter[1]);
     }
-    if (actor->base.restart && n > 60) {
-        {
-            struct ChaseFlags40 *p = (void *)&actor->base.motionFlags;
-            u32 mask = ~0x100;
-            p->bits &= mask;
-        }
-        SceneActorChase_SetBehavior(actor, 12);
-        Chase_SetCtl(actor, nav->gate.control, 26);
-        Spider_SelectRouteEntryAwayFromTarget(actor);
-        SceneActorMovement_ResolveRoutePosition(actor);
-        SceneActorChase_SetFlagComponent((void *)&actor->group.common.gate.flags, 4);
-        {
-            u32 mask = 128;
-            mask |= actor->base.motionFlags;
-            actor->base.motionFlags = mask;
-        }
-        actor->group.common.gate.counter = actor->group.common.gate.duration;
+    if (actor->base.restart && frame > 60) {
+        ActorStatus_ClearMotionFlags(actor, 0x100);
+        Spider_BeginContact(actor, nav);
     }
 }
 
