@@ -242,7 +242,7 @@ extern struct ParticlePool *gParticlePool;
 /* 0x020005F4 */
 extern struct HomingManager *gHomingManager;
 /* 0x030025E8 */
-extern struct CommandSet gCommandSet;
+extern struct ScriptCommandTable gCommandSet;
 /* 0x03002600 */
 extern struct RegionList *gRegionList;
 /* 0x030054D0 */
