@@ -444,6 +444,14 @@ The second form also measures a matching source such as the current code before
 a cleanup. Rebuild the diagnostic compiler once with `tools/scope/build_agbcc.sh`
 if the inverse trace is missing. No diagnostic settings go into a matching build.
 
+* A constant held high can disappear from every aligned use. Look for
+  a ROM low-register copy opposite a draft move to a high register, or
+  a ROM literal load opposite a load and a high-register move.
+  `equiv_origin.py` checks the defining UID and tests a single
+  `REG_EQUIV` doubling only if removing it would beat the unique global
+  blocker. A local occupant also requires a measured eviction. For one
+  direct random-table assignment, it checks the typed layout in a
+  temporary draft. See [SpiralBurst and controls](../../notes/spiral-burst_2026-12-12.md).
 * A ROM load through a computed address can correspond to a draft load
   with a small immediate offset, or vice versa. `field_address.py` uses
   this operand difference, one uniquely defined pointer to a nested

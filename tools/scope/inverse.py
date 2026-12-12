@@ -560,7 +560,7 @@ def complementary(trials):
 
 
 def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=None, *,
-           swaps=(), before=None, split=None, boundary=None, canon=None, locate=None):
+           swaps=(), before=None, split=None, boundary=None, canon=None, locate=None, equiv=None):
     """Recompute real target bytes without -g. Do not overwrite the baseline dumps."""
     with TemporaryDirectory(dir=wd) as folder:
         path = Path(folder) / "names.txt"
@@ -622,6 +622,17 @@ def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=
             if not (order := priority_chain.order_after(group, records, delta)):
                 return {"verdict": "priority control not confirmed", "knob": evidence["knob"]}
             evidence["order"] = order
+        if equiv:
+            import equiv_origin
+            record = scope.alloc_records(folder, func, global_order=True).get(equiv[0].pseudo)
+            if not equiv_origin.confirmed(record, *equiv[:-1]):
+                return {"verdict": "predicted equivalence change not confirmed", "knob": evidence["knob"]}
+            evidence["allocation"] = record
+            takeover = scope.local_takeovers(folder, func).get((equiv[0].pseudo, equiv[1]))
+            if takeover and takeover[0]:
+                evidence["takeover"] = takeover
+            elif equiv[-1]:
+                return {"verdict": "local displacement not confirmed", "knob": evidence["knob"]}
         if expected is not None:
             victim, last, h = expected
             name = scope.dump_func(wd, func)
@@ -796,6 +807,12 @@ def run(scope, src, func, env, against=None):
                   references=draft.refs, names=draft.names, owners=draft.owners, trials=trials,
                   transfers=draft.transfers, evictions=draft.evictions, against=against, correspondence=links)
     print(f"{func}  {info['counts']}  shape {info['shape']}")
+    if info["counts"] != "MATCH":
+        import equiv_origin
+        if equiv_origin.diagnose(scope, draft, func, conflicts, trials, replay, priority):
+            output.write_text(json.dumps(report, indent=2) + "\n")
+            print(f"  Validate the C change with tools/check.py.  {output.relative_to(scope.ROOT)}")
+            return 0
     if info["shape"] and info["counts"] != "MATCH":
         import cse_reuse
         import field_address
