@@ -13,6 +13,23 @@ void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, struct AnimSprite *,
 void Hresvelgr_SetCosineScaledVelocity(struct HresvelgrTravelActor *, s32, s32);
 void Hresvelgr_SetSineScaledVelocity(struct HresvelgrTravelActor *, s32, s32);
 
+static inline s32 Hresvelgr_RandomTravelAngle(const struct HresvelgrTravelActor *actor)
+{
+    s32 sample = Random_NextSample();
+    s32 base = actor->side << 6;
+    s32 offset = (sample >> 3) % 32 + 112;
+
+    return base + offset;
+}
+
+static inline void Hresvelgr_OffsetTravelTarget(struct SceneVec *target,
+                                                const struct ContactPosition *player)
+{
+    target->x += player->x;
+    target->y += player->y;
+    target->z += player->z;
+}
+
 static inline void Hresvelgr_SetSpeed(struct ContactPosition *v, s32 speed)
 {
     u16 length = Sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
