@@ -720,18 +720,22 @@ class Checker:
                 text, path, Path(scratch), header[0], header[1], header_ancestors(header[0]))
             source.write_text(content)
             try:
+                unit = os.path.relpath(path, ROOT)
                 _, address, names, binary = check.linked_bytes(
-                    os.path.relpath(source, ROOT), work, syms=self.syms, ram=self.ram)
+                    unit, work, draft=os.path.relpath(source, ROOT), syms=self.syms, ram=self.ram)
+                data_ok = check.rodata_verdict(unit, work, rom=self.rom, emit=lambda _: None)
             except SystemExit as error:
                 return str(error)
-            return address, names, binary
+            return address, names, binary, data_ok
 
     @lru_cache(maxsize=None)
     def baseline(self, path, original):
         result = self.compile(path, original)
         if isinstance(result, str):
             return "baseline compile/link failed: " + result
-        address, names, binary = result
+        address, names, binary, data_ok = result
+        if data_ok is False:
+            return "unchanged scratch unit data differs from ROM"
         offset = check.off(address)
         if offset < 0 or offset + len(binary) > len(self.rom) or self.rom[offset:offset + len(binary)] != binary:
             return "unchanged scratch unit differs from ROM"
@@ -744,9 +748,11 @@ class Checker:
         result = self.compile(path, variant, header) if header else self.compile(path, variant)
         if isinstance(result, str):
             return "SKIP", "variant compile/link failed: " + result
-        address, names, binary = result
+        address, names, binary, data_ok = result
         if (address, names) != expected[:2]:
             return "SKIP", "variant changed the unit's linked function inventory"
+        if data_ok is False:
+            return "DIFF", "unit-owned data differs from ROM"
         if binary == expected[2]:
             return "PLAIN", f"MATCH ({len(binary)} bytes at 0x{address:08X})"
         count = sum(a != b for a, b in zip(binary, expected[2])) + abs(len(binary) - len(expected[2]))
@@ -1059,7 +1065,7 @@ def inventory(paths):
 def snapshot(sources):
     digest = hashlib.sha256()
     inputs = [ROOT / "tools/check.py", ROOT / "tools/build.py",
-              ROOT / "symbols/functions.csv", ROOT / "symbols/ram.csv",
+              ROOT / "symbols/functions.csv", ROOT / "symbols/ram.csv", ROOT / "symbols/c_rodata.csv",
               ROOT / "build/boktai3.elf", ROOT / "baserom.gba"]
     for path in inputs:
         with path.open("rb") as stream:

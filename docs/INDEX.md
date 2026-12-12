@@ -225,7 +225,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/STACKED_ACTOR.md](../docs/STACKED_ACTOR.md) | Stacked display actor (tentative identity) | *#actors #particles #assets* | 5 |
 | [docs/TERRAIN_EDGE_MARKER.md](../docs/TERRAIN_EDGE_MARKER.md) | Terrain edge marker manager (tentative identity) | *#scripts* | 4 |
 | [docs/UNIT_WORKER.md](../docs/UNIT_WORKER.md) | Subsystem unit worker | *#text* | 5 |
-| [docs/WORKER.md](../docs/WORKER.md) | Worker playbook: matching with scope | #matching #process | 25 |
+| [docs/WORKER.md](../docs/WORKER.md) | Worker playbook: matching with scope | #matching #process | 26 |
 | [docs/tasks/m4a.md](../docs/tasks/m4a.md) | Task: lift the MP2K (m4a) sound library from pokeemerald | *#sound #library* | 3 |
 | [docs/tasks/relatives.md](../docs/tasks/relatives.md) | Unmatched functions with matched relatives | *#tooling* | 35 |
 | [docs/tasks/script_targets.md](../docs/tasks/script_targets.md) | Decomp targets: the code the scripts call | *#scripts #assets #tooling* | 2 |
@@ -255,7 +255,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/history/2026-12-01.md](../docs/history/2026-12-01.md) | Work log, 2026-12-01 | #actors #coffin #coverage #hresvelgr #port #scripts #tooling #white-forest | 2 |
 | [docs/history/2026-12-02.md](../docs/history/2026-12-02.md) | December 2 | #actors #animation #armor #axe #bestiary #bosses #count #coverage #credits #dark-castle #darkgenerator #dialogue #effects #finance #forging #ghoul #hardware #hresvelgr #inventory #kuro #link #matching #menu #menus #minigames #monsters #naturalize #nidhoggr #npc #octopus #otenko #palette #paradise #particles #phase3 #piletrap #pirate-island #play #player #player-cues #port #process #ratatosk #rtc #sabata #save #scene #scripts #skeleton #storage #tether #tooling #tutorial #vanargand #verification #white-forest #wireless | 72 |
 | [docs/history/2026-12-10.md](../docs/history/2026-12-10.md) | December 10 | #actors #bugs #coverage #deadcode #hardware #link #matching #port #scripts #tooling #types #verification #wireless | 18 |
-| [docs/history/2026-12-12.md](../docs/history/2026-12-12.md) | December 12 | #compiler #gcl #matching #port #review #scope #studio #translation | 2 |
+| [docs/history/2026-12-12.md](../docs/history/2026-12-12.md) | December 12 | #compiler #gcl #matching #port #review #scope #studio #translation | 3 |
 | [docs/history/HANDOFF_2026-10-23.md](../docs/history/HANDOFF_2026-10-23.md) | Handoff: current state and how to continue | #process | 14 |
 | [docs/history/MANAGER_HANDOFF_2026-10-19.md](../docs/history/MANAGER_HANDOFF_2026-10-19.md) | Manager handoff (2026-10-19) | #process #tooling | 6 |
 | [docs/history/README.md](../docs/history/README.md) | Handoff history |  | 17 |
@@ -865,7 +865,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/scope-gaps_2026-12-06.md](../notes/scope-gaps_2026-12-06.md) | Scope gaps and wrapper macros, pass 4 (2026-12-06, branch `claude/wk-scope1`) | *#tooling* | 13 |
 | [notes/scope-grouping_2026-12-12.md](../notes/scope-grouping_2026-12-12.md) | A frozen test of register and CSE diagnostics | #compiler #matching #scope #tooling | 10 |
 | [notes/scope-inverse_2026-12-12.md](../notes/scope-inverse_2026-12-12.md) | Reading a field address or register rotation back into C | #matching #compiler #scope #tooling | 12 |
-| [notes/scope-layout_2026-12-12.md](../notes/scope-layout_2026-12-12.md) | When two pointers to the same table compile differently | #scope #compiler #matching #ram | 5 |
+| [notes/scope-layout_2026-12-12.md](../notes/scope-layout_2026-12-12.md) | When two pointers to the same table compile differently | #scope #compiler #matching #ram | 8 |
 | [notes/scope-pre-addresses_2026-12-12.md](../notes/scope-pre-addresses_2026-12-12.md) | A missing shared field address at a branch join | #compiler #scope #matching #phase3 | 10 |
 | [notes/scope-throughput_2026-12-12.md](../notes/scope-throughput_2026-12-12.md) | Measuring a complete agbcc investigation | #matching #compiler #scope #tooling | 5 |
 | [notes/script-entry-points_2026-10-16.md](../notes/script-entry-points_2026-10-16.md) | Script entry points, batches 1-9 (2026-10-16) | #scripts #text #actors #tooling | 24 |

@@ -2,6 +2,7 @@
 """Check one C file against the ROM without a full build, and show a diff.
 
   check.py FILE.c [--quiet | --match-only]
+  check.py src/effects/bat_flock.c --draft build/bats.c --match-only
   check.py sub_08033568              (resolve a ROM address or function name)
 
 Compiles the file exactly as build.py does, links it alone at the address of
@@ -21,6 +22,7 @@ import difflib
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 import shutil
 import sys
@@ -269,6 +271,8 @@ def main():
     build.wait_for_cloud_setup()
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
+    ap.add_argument("--draft", metavar="COPY.c",
+                    help="compile a complete scratch copy using the original unit's data placement")
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--match-only", action="store_true",
                     help="compare bytes and print the verdict without disassembly or scoring")
@@ -284,6 +288,11 @@ def main():
     ap.add_argument("--keep", action="store_true",
                     help="keep the build/check/run-* scratch folder (removed on exit otherwise)")
     a = ap.parse_args()
+    if a.draft is not None:
+        if not a.draft.endswith(".c") or not os.path.isfile(os.path.join(ROOT, a.draft)):
+            ap.error("--draft requires an existing C file")
+        if a.record:
+            ap.error("--draft never records changes to the original file")
     if a.nonmatching:
         build.DEFINES.append("-DNONMATCHING")
     if a.context < 0 or (a.target_size is not None and a.target_size <= 0):
@@ -321,7 +330,7 @@ def c_rodata(src):
     return spans
 
 
-def rodata_verdict(src, work):
+def rodata_verdict(src, work, *, rom=None, emit=print):
     """Compare the unit's .rodata and .data with its symbols/c_rodata.csv ranges; None when
     it owns none."""
     spans = c_rodata(src)
@@ -329,33 +338,36 @@ def rodata_verdict(src, work):
         return None
     base = os.path.join(work, os.path.basename(src)[:-2])
     ok_all = True
+    if rom is None:
+        rom = load_rom(verify=False)
     for sec in (".rodata", ".data"):
         out = os.path.join(ROOT, base + sec + ".bin")
         build.sh(["arm-none-eabi-objcopy", "-O", "binary", "-j", sec, base + ".elf", out])
-        mine = open(out, "rb").read() if os.path.exists(out) else b""
+        mine = Path(out).read_bytes() if os.path.exists(out) else b""
         if sec not in spans:
             if mine:
-                print(f"{sec}: {len(mine)} bytes not linked (symbols/c_rodata.csv lists no range "
-                      f"{'before' if sec == '.rodata' else 'from'} 0x{build.DATA_SECTION_START:08X})")
+                ok_all = False
+                emit(f"{sec}: {len(mine)} bytes not linked (symbols/c_rodata.csv lists no range "
+                     f"{'before' if sec == '.rodata' else 'from'} 0x{build.DATA_SECTION_START:08X})")
             continue
         span = spans[sec]
-        orig = load_rom(verify=False)[off(span[0]):off(span[1])]
+        orig = rom[off(span[0]):off(span[1])]
         # The range may end in up to three bytes of padding before the next object.
         pad = len(orig) - len(mine)
         ok = mine == orig or (0 < pad < 4 and orig == mine + bytes(pad))
         n = min(len(mine), len(orig))
         first = next((i for i in range(n) if mine[i] != orig[i]), n)
-        print(f"{sec}: {'MATCH' if ok else 'MISMATCH'} ({len(mine)} bytes at 0x{span[0]:08X}; ROM range "
-              f"{len(orig)} bytes" + ("" if ok else f"; first difference at 0x{span[0] + first:08X}") + ")")
+        emit(f"{sec}: {'MATCH' if ok else 'MISMATCH'} ({len(mine)} bytes at 0x{span[0]:08X}; ROM range "
+             f"{len(orig)} bytes" + ("" if ok else f"; first difference at 0x{span[0] + first:08X}") + ")")
         ok_all &= ok
     return ok_all
 
 
-def linked_bytes(src, work, *, syms=None, ram=None):
-    """Compile and link the stock source, returning its ROM address, symbols and bytes."""
+def linked_bytes(src, work, *, syms=None, ram=None, draft=None):
+    """Compile a unit or its draft. Only the registered path owns ROM data ranges."""
     base = os.path.join(work, os.path.basename(src)[:-2])
     obj = base + ".o"
-    build.build_c(src, obj)
+    build.build_c(draft or src, obj)
     spans = c_rodata(src)
     addr, defined = link_object(obj, base + ".elf", syms=syms, ram=ram,
                                 rodata_at={sec: span[0] for sec, span in spans.items()})
@@ -370,13 +382,21 @@ def print_verdict(defined, addr, size, matched):
 
 
 def run(a, src, work):
-    obj, addr, defined, mine = linked_bytes(src, work)
+    draft = getattr(a, "draft", None)
+    if draft:
+        from split import source_functions
+        with open(os.path.join(ROOT, src)) as original, open(os.path.join(ROOT, draft)) as copy:
+            if source_functions(original.read()) != source_functions(copy.read()):
+                sys.exit("draft changed the unit's function list or order")
+    obj, addr, defined, mine = linked_bytes(src, work, draft=draft)
     if not defined:
         print(f"{src}: data only (no functions)")
         sys.exit(0 if rodata_verdict(src, work) else 1)
     rom = load_rom(verify=False)
-    if a.nonmatching and a.target_size is None:
+    if (draft or a.nonmatching) and a.target_size is None:
         a.target_size = draft_extent(src, defined)
+        if draft and not a.target_size:
+            sys.exit("cannot determine draft extent from the function inventory")
     extent = a.target_size if a.target_size is not None else len(mine)
     if off(addr) < 0 or off(addr) + extent > len(rom):
         sys.exit("target extent outside ROM")
@@ -385,11 +405,11 @@ def run(a, src, work):
         ok = orig == mine
         print_verdict(defined, addr, len(mine), ok)
         sys.exit(0 if ok and rodata_verdict(src, work) is not False else 1)
-    arm = os.path.basename(build.compiler_for(src)) == "agbcc_arm"
+    arm = os.path.basename(build.compiler_for(draft or src)) == "agbcc_arm"
     result = comparison(orig, mine, addr, arm=arm, target_size=a.target_size)
     result.update(functions=defined, artifacts=work, fuzzy_match_percent=fuzzy_percent(result))
     if a.nonmatching:
-        result["draft_fuzzy"] = draft_scores(src, obj, mine, rom, arm)
+        result["draft_fuzzy"] = draft_scores(draft or src, obj, mine, rom, arm)
         for name, pct in result["draft_fuzzy"].items():
             print(f"draft {name}: fuzzy {pct:.1f}%")
         if a.record:
@@ -397,6 +417,11 @@ def run(a, src, work):
     ok = result["status"] == "match"
     if not ok:
         result["anchordiff"] = {"structural": realigned(result, mask=True), "total": realigned(result)}
+    if a.json:
+        result["owned_data_match"] = rodata_verdict(src, work, rom=rom, emit=lambda _: None)
+        if result["owned_data_match"] is False:
+            ok = False
+            result["status"] = "mismatch"
     with open(os.path.join(ROOT, work, "comparison.json"), "w") as f:
         json.dump(result, f, indent=2)
     with open(os.path.join(ROOT, work, "full.diff"), "w") as f:
