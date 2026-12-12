@@ -245,7 +245,19 @@ def place(obj, own, rom_syms, address):
         for i in range(s["size"] // 8):
             off, info = struct.unpack_from("<II", obj, s["off"] + i * 8)
             sym_i, typ = info >> 8, info & 0xFF
+            # The prefix can contain other functions, including references to
+            # unnamed .rodata section symbols. They have no address in this
+            # placement. Resolve exactly the relocations affecting our bytes.
+            width = 2 if typ in (102, 103) else 4
+            if off >= end or off + width <= start:
+                continue
+            if off < start or off + width > end:
+                missing.append(f"reloc at .text+0x{off:x} crosses function boundary")
+                continue
             name, value, shndx, _ = syms[sym_i]
+            if not name and shndx != text_i:
+                missing.append(f"section {shndx} at .text+0x{off:x}")
+                continue
             target = base + value if not name and shndx == text_i else value_of(name)
             at = base + off
             if typ == 2:  # R_ARM_ABS32
