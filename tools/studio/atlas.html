@@ -115,6 +115,49 @@ pre.script { background: var(--panel); border: 1px solid var(--line); border-rad
 .say .sp { width: 40px; min-width: 40px; min-height: 40px; image-rendering: pixelated; }
 .say .en { white-space: normal; }
 @media (max-width: 860px) { main { grid-template-columns: 1fr; height: auto; } #side { height: 40vh; } .page { padding: 14px 16px 40px; } }
+.smith { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.smith-inputs { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.smith-inputs label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+.smith-inputs label.material { flex: 1 1 155px; min-width: 0; }
+.smith-inputs select { min-width: 0; width: 100%; font: inherit; font-size: 14px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--bg); }
+.smith-inputs .check { display: flex; align-items: center; color: var(--ink); align-self: end; padding: 7px 0; font-size: 13px; }
+.smith-inputs input { accent-color: var(--accent); }
+.smith-result { border-block: 1px solid var(--line); padding: 12px 0; margin: 14px 0; display: flex; gap: 14px; align-items: center; }
+.smith-result .pic { flex: none; display: flex; image-rendering: pixelated; }
+.smith-result b { font-size: 17px; }
+.smith-result small { display: block; color: var(--muted); }
+.smith-timing { margin-top: 8px; display: grid; gap: 6px; font-size: 13px; }
+.smith-timing summary { cursor: pointer; font-weight: 550; }
+.smith-timing p { margin: 6px 0; }
+.smith-see { margin: 10px 0; display: flex; flex-wrap: wrap; gap: 5px; font-size: 12px; }
+.smith-recipes { margin: 16px 0; font-size: 13px; }
+.smith-recipes summary { cursor: pointer; }
+.smith-recipes section { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.smith-recipes section:last-child { border: 0; }
+.smith-recipes .choices { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 0; }
+.smith-recipes button { cursor: pointer; font-size: 12px; padding: 2px 7px; }
+.smith-recipes button:hover { border-color: var(--accent); }
+.gear-stats { margin: 12px 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.gear-stats small { display: block; font-size: 12px; color: var(--muted); }
+.gear-stats b { font-weight: 580; }
+.smith-edit { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 10px; font-size: 13px; }
+.smith-edit .muted { font-size: 12px; }
+#smithNotice { color: var(--warn); }
+#smithNotice:empty { display: none; }
+.smith-buttons { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.smith button, .smith-modal button { cursor: pointer; }
+.smith button:disabled, .smith-modal button:disabled { cursor: default; opacity: .5; }
+.smith .primary, .smith-modal .primary { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: 600; }
+.smith button:not(:disabled):hover, .smith-modal button:not(:disabled):hover { border-color: var(--accent); }
+.smith-modal { width: min(620px, calc(100vw - 30px)); padding: 22px; max-height: 85vh; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; }
+.smith-modal::backdrop { background: #19130e77; }
+.smith-modal summary { cursor: pointer; }
+.smith-modal .smith-buttons { justify-content: space-between; }
+.smith-modal .t { margin-top: 10px; }
+.smith-modal details { max-height: 30vh; overflow: auto; }
+.smith-modal h2 { font-size: 18px; margin: 0; }
+.smith-modal ul { padding-left: 20px; }
+#smithApply { margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -127,12 +170,13 @@ pre.script { background: var(--panel); border: 1px solid var(--line); border-rad
   <section id="view"><div class="page empty">Loading the game index…</div></section>
 </main>
 <script src="/static/common.js"></script>
+<script src="/static/smith.js"></script>
 <script>
 // Browse: every kind of thing in the game as one tree (tools/studio/atlas.py),
 // each with a page of everything known about it. Links to the other Studio
 // views open in the side panel.
 studioHeader();
-let T = [], E = {}, F = null, open = new Set(), SEL = null;
+let T = [], E = {}, F = null, GEAR = null, open = new Set(), SEL = null;
 const nodes = {};                  // folder path -> node
 const ICON = { package: '▤', actor: '◆', monster: '☠', char: '☺', item: '◇', area: '▣', scene: '▫', file: '≡', sprite: '▤', unit: '{}', tileset: '▦', bgtiles: '▦', song: '♪', cut: '▶', beat: '★' };
 const KIND = { package: 'sprite', actor: 'object', monster: 'monster', char: 'character', item: 'item', area: 'area', scene: 'scene', file: 'script', sprite: 'sprite', unit: 'code', tileset: 'tileset', bgtiles: 'map tiles', song: 'song', cut: 'cutscene', beat: 'story beat' };
@@ -235,7 +279,7 @@ function gclNames(e) {
     ${g.length ? g.map((x, i) => row(x, i > 0)).join('') : `<div class="empty">Not recovered yet for key <span class="mono">${esc(e.key)}</span> (<code>tools/assets/gclnames.py crack chara</code> lists leads).</div>`}`;
 }
 function head(e, sub = '', badges = []) {
-  return `${crumbs(e.path || (E[e.area]?.path ? E[e.area].path + '/' + E[e.area].short : ''))}<h1 class="t">${esc(e.title)}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}${badges.length ? `<div class="badges">${badges.join('')}</div>` : ''}`;
+  return `${crumbs(e.path || (E[e.area]?.path ? E[e.area].path + '/' + E[e.area].short : ''))}<h1 class="t">${esc(e.title)}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}${badges.length ? `<div class="badges">${badges.join('')}</div>` : ''}${workshops(e)}`;
 }
 const badge = (t, cls = '') => `<span class="badge ${cls}">${t}</span>`;
 // A picture for an entity: its own sprite, its family's, its icon.
@@ -386,6 +430,197 @@ function checkpoints(list, here) {
   if (!list?.length) return '';
   return `<h3>Checkpoints <span class="n">${list.length}</span></h3><table class="t"><tr><th>Checkpoint</th><th>Story</th><th>${here ? 'Entrance' : 'Scene'}</th><th>Run it</th></tr>${list.map(c => `<tr><td>${esc(c.label)}</td><td class="mono">${c.story}</td><td>${here ? `<span class="mono">${c.entrance}</span>` : link('scene:' + c.scene, E['scene:' + c.scene]?.title || String(c.scene))}</td><td class="mono muted" style="font-size:11px">BOKTAI3_SAV=${esc(c.save)} tools/emu/harness …</td></tr>`).join('')}</table>`;
 }
+// ---------- Solar Smith ----------
+// Use the menu's own material filters. The result routine also handles items
+// that no player can select in the original menu.
+const gearID = (type, n) => 'item:' + type + '/' + n.toString(16).toUpperCase().padStart(2, '0');
+const swordID = n => gearID('sword', n);
+const accessoryID = n => gearID('accessory', n);
+const rankName = n => ['Base', 'Rank +1', 'Rank +2'][n];
+const smithRecipe = (s, a, broken) => GEAR.recipes[GEAR.matrix[s][a][+broken]];
+const smithOptions = (ids, key, selected) => ids.map(id =>
+  `<option value="${id}"${selected === id ? ' selected' : ''}>${esc(E[key(id)].title)}</option>`).join('');
+const gearStats = fields => `<div class="gear-stats">${fields.map(([name, value]) =>
+  `<div><small>${esc(name)}</small><b>${esc(value)}</b></div>`).join('')}</div>`;
+
+function gearDetails(e) {
+  if (!GEAR) return '';
+  const id = e.order, sword = e.category === 'sword';
+  const table = {sword: 'swords', accessory: 'accessories', item: 'items'}[e.category];
+  const row = GEAR[table]?.[id];
+  if (!row) return '';
+  const span = GEAR.spans[table];
+  const addr = (span.start + span.stride * id).toString(16).toUpperCase().padStart(8, '0');
+  const heading = `<h3>Definition <span class="n mono">${addr} · ${span.stride} bytes</span></h3>`;
+  const info = [['Base value', row.baseValue]];
+  if (table === 'items') {
+    info.push(['Category', row.category], ['Use condition', row.useCondition], ['Action', row.action],
+      ['Effect A', row.effectA], ['Effect B', row.effectB], ['Aging limit', row.agingLimit]);
+    return heading + gearStats(info) + `<div class="muted">The action determines how the game applies the two effects.
+      ${codeLink('0816FB0C', 'Choose action ↗')} · ${codeLink('0816D634', 'Apply item ↗')}</div>`;
+  }
+  if (sword) {
+    info.push(['Level', row.requiredLevel], ['Forge type', row.element], ['Starting rank', rankName(row.initialGrade)],
+      ['SP IDs', row.modifiers.join(' / ')], ['Combo phases by rank', row.combos.map(n => GEAR.lengths[n]).join(' → ')]);
+  } else {
+    info.push(['Forge limit', row.forgeRank], ['Forge type', row.element], ['Equip slot', row.slot]);
+    row.effects.forEach((r, i) => info.push(['Effect ' + (i + 1) + ' · amount', r.kind + ' · ' + r.amount]));
+  }
+  let html = heading + gearStats(info);
+  const m = GEAR.materials;
+  const allowed = m[table].includes(id);
+  // A blocked input can still be an output, so always build reverse recipes.
+  const incoming = new Map(), outgoing = new Map();
+  for (const s of m.swords) for (const a of m.accessories) for (const b of [0, 1]) {
+    const recipe = smithRecipe(s, a, b), kind = recipe.grades[0][0];
+    if (kind === s) continue;
+    const group = sword && id === kind ? incoming : (sword ? s : a) === id ? outgoing : null;
+    if (!group) continue;
+    const key = [s, kind, b, recipe.branch].join('/');
+    if (!group.has(key)) group.set(key, {s, kind, b, a: []});
+    group.get(key).a.push(a);
+  }
+  let choice = [sword && allowed ? id : 0, !sword && allowed ? id : 0, 0];
+  const examples = Array.from(outgoing.values());
+  const preferred = examples.find(x => x.b) || examples[0] || incoming.values().next().value;
+  if (preferred && (!allowed || examples.length)) choice = [preferred.s, preferred.a[0], preferred.b];
+  // Show rank growth from the starting blade and the broken-only Gram recipe.
+  if ((sword && id === 0) || (!sword && id === 0)) choice = [0, 0, 0];
+  if ((sword && [29, 37].includes(id)) || (!sword && id === 32)) choice = [29, 32, 1];
+
+  html += `<h3>Solar Smith <span class="n">${Smith.active() ? "Draft recipes" : "Preview a recipe"}</span></h3>`;
+  if (!allowed) {
+    html += `<p>${esc(e.title)} is unavailable as a material in the ${codeLink(sword ? '0801AB1C' : '0801ABA0', 'selection menu ↗')}. Try another combination below.</p>`;
+  }
+  const [s, a, b] = choice;
+  const marks = `<option>GREAT</option><option>GOOD</option><option>BAD</option>`;
+  html += `<div id="smith" class="smith">
+    <div class="smith-inputs">
+      <label class="material">Sword<select id="smithSword">${smithOptions(m.swords, swordID, s)}</select></label>
+      <label class="material">Accessory<select id="smithItem">${smithOptions(m.accessories, accessoryID, a)}</select></label>
+      <label>Current rank<select id="smithRank">${[0,1,2].map(n => `<option value="${n}"${n === GEAR.swords[s].initialGrade ? ' selected' : ''}>${rankName(n)}</option>`).join('')}</select></label>
+      <label class="check"><input id="smithBroken" type="checkbox"${b ? ' checked' : ''}>Broken</label>
+    </div>
+    <div class="smith-result" id="smithResult" aria-live="polite"></div>
+    <div class="smith-inputs">
+      <label>Heat marks<select id="smithHeat">${marks}</select></label>
+      <label>Hammer marks<select id="smithHammer">${marks}</select></label>
+      <label class="check"><input id="smithDoll" type="checkbox">Blues doll</label>
+    </div>
+    <div class="smith-timing">
+      <div id="smithScore" aria-live="polite"></div>
+      <details><summary>How to forge it</summary>
+        <p>Carry both materials and unequip them. The smith uses up the accessory. The sword’s rank affects its combo and can rise twice.</p>
+        <p>Tap A to keep the heat near the mark. Then press A when the hammer meets its target. Hammer timing counts for 60% of the durability score. This preview assumes every mark in each phase is the same.</p>
+        <p>The Blues doll widens GREAT from ±3 to ±5 pixels and doubles the SP threshold. SP depends on a separate draw from the game’s 1,024 stored samples.</p>
+        <div class="smith-see">${stringLink(4704, 'Materials ↗')} · ${stringLink(4724, 'Rank ↗')} · ${stringLink(4925, 'Tutorial ↗')} · ${stringLink(5217, 'Blues doll ↗')}</div>
+      </details>
+    </div>
+    ${Smith.controls()}
+  </div>
+  <div class="smith-see">Try
+    <button data-recipe="0,0,0">${Smith.active() ? 'Gradius + Circlet' : 'Rank up Gradius'}</button>
+    <button data-recipe="29,32,1">${Smith.active() ? 'Nameless Sword + Rune Gauntlet' : 'Forge Gram'}</button>
+  </div>`;
+  function recipes(group, title) {
+    if (!group.size) return '';
+    const entries = Array.from(group.values());
+    const rows = entries.map(({s, a, kind, b}) => `<section>
+      ${link(swordID(s))} ${b ? '(broken)' : '(intact)'} → ${link(swordID(kind))}
+      <div class="choices">${a.map(i => `<button data-recipe="${s},${i},${b}">${esc(E[accessoryID(i)].title)}</button>`).join('')}</div>
+    </section>`);
+    return `<details class="smith-recipes"><summary>${title} · ${entries.reduce((n, x) => n + x.a.length, 0)} combinations</summary>
+      <p class="muted">Choose an accessory below to preview the result.</p>${rows.join('')}</details>`;
+  }
+  html += recipes(incoming, 'How to make ' + esc(e.title));
+  html += recipes(outgoing, 'Other swords you can make with ' + esc(e.title));
+  return html + `<div class="smith-see">${peekLink('/scripts#2123', 'Script 2123 ↗')} ·
+    ${codeLink('0801B600', 'Recipe logic ↗')} · ${codeLink('0801B700', 'Scoring and SP ↗')} · ${codeLink('0814D9C4', 'Combo phases ↗')}</div>`;
+}
+
+function initSmith() {
+  function preview() {
+    const s = +$('smithSword').value, a = +$('smithItem').value, rank = +$('smithRank').value;
+    const broken = $('smithBroken').checked, wide = $('smithDoll').checked;
+    const recipe = smithRecipe(s, a, broken);
+    const [kind, next, combo] = recipe.grades[rank];
+    const output = GEAR.swords[kind], catalyst = GEAR.accessories[a], blade = GEAR.swords[s];
+    const resultID = swordID(kind), inputID = swordID(s);
+    const phases = GEAR.lengths[combo], before = GEAR.lengths[blade.combos[rank]];
+    const stale = rank === 2 && recipe.branch === 'grade';
+    let reason;
+    switch (recipe.branch) {
+      case 'grade':
+        reason = stale ? 'This sword already has both rank upgrades.' :
+          `No blade of the right type fits the limit, so ${link(inputID)} gains a rank.`;
+        break;
+      case 'broken':
+        reason = `Break ${link(inputID)} before forging it with ${link(accessoryID(a))}. An intact sword gives ${link(swordID(smithRecipe(s, a, 0).grades[rank][0]))}.`;
+        break;
+      case 'lowRank':
+        reason = `The accessory limit (${catalyst.forgeRank}) is below level ${blade.requiredLevel}. A different type triggers the fallback blade.`;
+        break;
+      case 'upgrade':
+        reason = `This is the first candidate of type ${catalyst.element} within ${link(accessoryID(a))}’s level limit of ${catalyst.forgeRank}.`;
+        break;
+      default:
+        reason = esc(recipe.reason);
+    }
+    const target = $('smithResult');
+    target.innerHTML = `${picOf(E[resultID], 48)}<div>
+      <b>${link(resultID)}</b> · ${rankName(next)} · Level ${output.requiredLevel}
+      <div>${reason}</div>
+      <small>Combo ${combo} · ${before === phases ? '' : before + ' → '}${phases} phase${phases === 1 ? '' : 's'}${recipe.slot == null ? '' : ' · Recipe slot ' + recipe.slot}</small>
+    </div>`;
+    hydrate(target);
+    const result = GEAR.scores[$('smithHeat').selectedIndex][$('smithHammer').selectedIndex];
+    const roll = GEAR.rolls[catalyst.forgeRank][+wide];
+    const keep = !recipe.clear && s === kind;
+    let sp;
+    if (output.modifiers.some(Boolean)) {
+      const effects = output.modifiers.filter(Boolean).map(i => {
+        const m = GEAR.modifiers[i];
+        return stringLink(m.text, m.label || 'Effect ' + i);
+      });
+      const chance = roll.copies === roll.count ? 'SP is guaranteed.' :
+        `${roll.copies} of ${roll.count} draws copy SP. ${keep ? 'Other draws keep existing effects.' : 'Other draws clear SP.'}`;
+      sp = `${chance}<div>${effects.join(' · ')}</div>`;
+    } else if (keep) {
+      sp = `No new SP effect. ${roll.copies} of ${roll.count} draws clear existing SP.`;
+    } else {
+      sp = 'No SP effect.';
+    }
+    $('smithScore').innerHTML = `<div><b>Durability ${result.condition / 10}%</b> · ${result.score} points · ${sp}</div>`;
+  }
+
+  $('smithSword').onchange = () => { $('smithRank').value = GEAR.swords[+$('smithSword').value].initialGrade; };
+  $('smith').addEventListener('change', preview);
+  for (const button of $('view').querySelectorAll('[data-recipe]')) {
+    button.onclick = () => {
+      const [s, a, b] = button.dataset.recipe.split(',').map(Number);
+      $('smithSword').value = s;
+      $('smithItem').value = a;
+      $('smithRank').value = GEAR.swords[s].initialGrade;
+      $('smithBroken').checked = !!b;
+      preview();
+      Smith.persist();
+      $('smith').scrollIntoView({block: 'nearest'});
+    };
+  }
+  Smith.bind();
+  preview();
+}
+
+function workshops(e) {
+  if (e.bike) {
+    const query = e.bike.length === 1 ? '?id=' + e.bike[0] : '';
+    return `<p><a href="/bike${query}">Edit ${query ? 'this Coffin Bike course' : 'Coffin Bike courses'} ↗</a></p>`;
+  }
+  if (e.smith) return `<p>${link(swordID(0), 'Preview Solar Smith recipes')} · ${link(swordID(37), 'How to forge Gram')}</p>`;
+  return '';
+}
+
+
 const PAGES = {
   actor(e) {
     const species = e.names.filter(n => E['monster:' + n.id]);
@@ -507,6 +742,7 @@ const PAGES = {
     const where = {};
     for (const s of e.found) { const a = E[s]?.area; (where[a] ||= []).push(s.split(':')[1]); }
     return `<div class="page"><div style="display:flex;gap:18px;align-items:center">${h ? `<div style="image-rendering:pixelated">${thumb('spr', h, 64, { frame: +f })}</div>` : ''}<div>${head(e, `<span class="jp">${esc(e.jp)}</span> · ${stringLink(e.string, 'name string ' + e.string)}${h ? ' · ' + peekLink(gfxHref('spr', h, f), 'icon ↗') : ''}`)}</div></div>
+      ${gearDetails(e)}
       <h3>Found in <span class="n">${e.found.length} placements</span></h3>${e.found.length ? placesOf(Object.fromEntries(Object.entries(where).map(([a, ss]) => [a.split(':')[1], ss]))) : '<div class="empty">Not placed in a scene\'s stage data (bought, given or carried).</div>'}</div>`;
   },
   file(e) {
@@ -561,6 +797,7 @@ function route() {
   const v = $('view'); v.innerHTML = html; v.scrollTop = 0;
   hydrate(v);
   const e = E[id];
+  if ($('smith')) initSmith();
   if (e && (e.kind === 'actor' || e.kind === 'unit' || e.kind === 'song') && $('code')) codeTable(e.kind === 'unit' ? e.funcs : [...new Set(e.code)], $('code'));
   if ((e?.kind === 'actor' || e?.kind === 'song') && $('ned')) $('ned').replaceWith(noteEditor(e.kind, e.key));
   if ($('timeline')) cutTimeline(e);
@@ -582,6 +819,7 @@ const VIEWS = [
   ['Actors', '/actors', 'The script registry: every object a script can create, with its sprites and places'],
   ['Sprites', '/gfx#sprites', 'Sprite packages and large sprites, every frame and animation'],
   ['Maps', '/gfx#maps', 'Stages with doors, items, enemies and patrol paths'],
+  ['Coffin Bike', '/bike', 'Build a course, place obstacles and time a run'],
   ['World', '/world', 'How the rooms connect: places, their areas and the doors between them'],
   ['Sound', '/sound', 'Every song, played from the ROM\'s own sequences and samples'],
   ['Live', '/live', 'The game running in mGBA, every sprite and text box matched to its resource'],
@@ -630,7 +868,8 @@ async function homeStats() {
 
 (async () => {
   const [ix] = await Promise.all([fetch('/api/atlas').then(r => r.json()), loadNotes()]);
-  T = ix.tree; E = ix.entities;
+  T = ix.tree; E = ix.entities; GEAR = ix.gear;
+  await Smith.restore();
   for (const n of T) walk(n, n.title, 0, (x, p) => { nodes[p] = x; });
   indexAll();
   window.onhashchange = route;

@@ -500,7 +500,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             ix = atlas.load()  # rebuilt when an input changes; the tag is the cache file's
             st = os.stat(atlas.CACHE) if os.path.exists(atlas.CACHE) else None
             tag = f'"{st.st_mtime_ns:x}-{st.st_size:x}"' if st else None
-            self.send(200, b"" if tag and self.headers.get("If-None-Match") == tag else {"tree": ix["tree"], "entities": ix["entities"]},
+            self.send(200, b"" if tag and self.headers.get("If-None-Match") == tag else {"tree": ix["tree"], "entities": ix["entities"], "gear": ix["gear"]},
                       etag=tag, max_age=0)
         elif self.path in ("/rom", "/rom.html"):
             self.send(200, open(os.path.join(HERE, "rom.html"), "rb").read(), "text/html; charset=utf-8")
@@ -619,7 +619,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif self.path in ("/favicon.ico", "/static/favicon.svg"):  # a sun, the game's sunlight sensor
             self.send(200, open(os.path.join(HERE, "favicon.svg"), "rb").read(), "image/svg+xml", etag='"sun1"', max_age=86400)
         elif self.path in ("/static/common.js", "/static/common.css", "/static/inspector.js",
-                           "/static/background.js", "/static/mp2k.js"):
+                           "/static/background.js", "/static/mp2k.js", "/static/smith.js"):
             ctype = "text/javascript" if self.path.endswith(".js") else "text/css"
             self.send(200, open(os.path.join(HERE, os.path.basename(self.path)), "rb").read(), ctype + "; charset=utf-8")
         elif self.path == "/api/notes":
@@ -694,6 +694,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         import bike
         if bike.route(self, "POST"):
+            return
+        if self.path == "/api/smith":
+            import smith
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                if not 0 < n <= 32768:
+                    raise ValueError("Expected one recipe project under 32 KiB.")
+                self.send(200, smith.request(json.loads(self.rfile.read(n))))
+            except (ValueError, RecursionError) as exc:
+                self.send(400, {"error": str(exc)})
             return
         import forge
         if forge.route(self, "POST"):

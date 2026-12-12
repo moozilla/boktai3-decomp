@@ -708,9 +708,9 @@ addr,name,mode,confidence,source,notes
 0801B534,ResultMenu_SetPhase,thumb,low,src-alias,Stores next phase callback at p+0x7a4 (dispatched each frame by ResultMenu_Update) and marks it as just-entered; called by Transformation/ResultGame/R
 0801B54C,ResultMenu_IsPhaseStart,thumb,low,src-alias,"Checks and clears the just-entered flag set by ResultMenu_SetPhase, letting callers run one-time setup on the first frame of a phase"
 0801B568,ResultMenu_InitializeLayer,thumb,low,src-alias,
-0801B5B4,TransformMarker_SetTypeFromTable,thumb,low,src-alias,"Sets a marker's slot index and looks up its type/graphic byte from a table, clearing two trailing fields; used when SelectionMenu_AdvanceChoice sets u"
-0801B5C8,TransformMarker_ClearVector,thumb,low,src-alias,"Zeroes an 8-byte position/velocity field of a marker record, shared helper used while initializing it for SelectionMenu and Transformation_Reveal"
-0801B5DC,TransformMarker_CopyVector,thumb,low,src-alias,"Copies an 8-byte position/velocity field from a source marker record into another, paired with TransformMarker_ClearVector during marker setup"
+0801B5B4,Transformation_SetEquipmentGrade,thumb,high,src-alias,Sets the blade rank and selects its combo from the grade table used by Solar Smith
+0801B5C8,Transformation_ClearModifiers,thumb,high,src-alias,Clears both sword SP effects when switching blades or resetting a broken blade of a different type
+0801B5DC,Transformation_CopyModifiers,thumb,high,src-alias,Copies both default SP effects from the selected blade definition after a successful Solar Smith roll
 0801B600,Transformation_ComputeResultEquipment,thumb,low,src-alias,
 0801B700,Transformation_ApplyResult,thumb,low,src-alias,
 0801B960,Transformation_ReportResult,thumb,low,src-alias,

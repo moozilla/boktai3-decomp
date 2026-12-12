@@ -706,9 +706,9 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 0801B534	0801B534	original	src/minigames/result_game/ResultMenu_SetPhase.c	ResultMenu_SetPhase	none
 0801B54C	0801B54C	original	src/minigames/result_game/ResultMenu_IsPhaseStart.c	ResultMenu_IsPhaseStart	none
 0801B568	0801B568	original	src/minigames/result_game/ResultMenu_InitializeLayer.c	ResultMenu_InitializeLayer	none
-0801B5B4	0801B5B4	original	src/minigames/result_game/TransformMarker_SetTypeFromTable.c	TransformMarker_SetTypeFromTable	none
-0801B5C8	0801B5C8	original	src/minigames/result_game/TransformMarker_ClearVector.c	TransformMarker_ClearVector	none
-0801B5DC	0801B5DC	original	src/minigames/result_game/TransformMarker_CopyVector.c	TransformMarker_CopyVector	none
+0801B5B4	0801B5B4	original	src/minigames/result_game/Transformation_SetEquipmentGrade.c	Transformation_SetEquipmentGrade	none
+0801B5C8	0801B5C8	original	src/minigames/result_game/Transformation_ClearModifiers.c	Transformation_ClearModifiers	none
+0801B5DC	0801B5DC	original	src/minigames/result_game/Transformation_CopyModifiers.c	Transformation_CopyModifiers	none
 0801B600	0801B600	original	src/minigames/result_game/result_menu.c	Transformation_ComputeResultEquipment	none
 0801B700	0801B700	original	src/minigames/result_game/result_menu.c	Transformation_ApplyResult	none
 0801B960	0801B960	original	src/minigames/result_game/result_menu.c	Transformation_ReportResult	none
