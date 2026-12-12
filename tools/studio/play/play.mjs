@@ -1,0 +1,545 @@
+import { createSession } from './session.mjs';
+
+const $ = id => document.getElementById(id);
+const icons = {
+  play: 'M7 4L20 12 7 20Z', pause: 'M7 5V19 M17 5V19',
+  step: 'M5 6L14 12 5 18Z M19 5V19', back: 'M12 6L4 12 12 18Z M20 6L12 12 20 18Z',
+  grid: 'M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z',
+  restart: 'M4 10A8 8 0 1 1 5 17 M4 4V10H10', bookmark: 'M6 4Q6 3 7 3H17Q18 3 18 4V21L12 17 6 21Z',
+  keyboard: 'M2 5H22V19H2Z M6 9H6.1 M10 9H10.1 M14 9H14.1 M18 9H18.1 M6 12H6.1 M10 12H10.1 M14 12H14.1 M18 12H18.1 M8 15H16',
+  mute: 'M3 9H7L12 5V19L7 15H3Z M16 10L21 15 M21 10L16 15',
+  sound: 'M3 9H7L12 5V19L7 15H3Z M16 9Q19 12 16 15 M19 6Q25 12 19 18',
+  sun: 'M16 12A4 4 0 1 0 8 12A4 4 0 1 0 16 12 M12 2V4 M12 20V22 M2 12H4 M20 12H22 M5 5L6.5 6.5 M17.5 17.5L19 19 M19 5L17.5 6.5 M6.5 17.5L5 19',
+};
+function icon(name) {
+  return `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[name]}"/></svg>`;
+}
+for (const e of document.querySelectorAll('[data-icon]')) e.innerHTML = icon(e.dataset.icon);
+const screen = $('screen');
+const session = createSession({ canvas: screen, onState: renderState, onError: report });
+let catalog, diagram = [], active, all = false, first = 0, sounds = false, toastTimer;
+let timeline = [], marks = [], seeking = false, holding = null;
+const pictures = new Map();
+
+function node(tag, text, klass) {
+  const e = document.createElement(tag);
+  if (klass) e.className = klass;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function toast(text, bad = false) {
+  clearTimeout(toastTimer);
+  $('toast').textContent = text;
+  $('toast').classList.toggle('bad', bad);
+  $('toast').hidden = !text;
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, bad ? 6500 : 2500);
+}
+function report(error) {
+  const text = error.message || String(error);
+  if (!session.ready) {
+    $('loading').hidden = false;
+    $('message').textContent = text;
+    $('mode').textContent = 'Stopped';
+  } else toast(text, true);
+}
+const run = f => (...args) => Promise.resolve().then(() => f(...args)).catch(report);
+const pretty = value => value.replace(/_.*$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2');
+function checkpointName(item) {
+  const label = catalog.labels[item.scene];
+  if (label) return label.label || label.place;
+  if (item.tasks?.includes('Vanargand_Update')) return 'Vanargand';
+  if (item.tasks?.includes('VanargandHead_Update')) return 'Vanargand · final form';
+  return item.scene ? 'Scene ' + item.scene : 'Title screen';
+}
+const codeUrl = a => '/code#' + (a & ~1).toString(16).padStart(8, '0').toUpperCase();
+for (const id of ['source', 'script']) $(id).onclick = e => { e.preventDefault(); peek($(id).href); };
+
+async function fetchCatalog() {
+  const r = await fetch('/api/play');
+  if (!r.ok) throw new Error('Could not read the local save bank');
+  catalog = await r.json();
+}
+async function load(save) {
+  if (save && !catalog.checkpoints.some(c => c.name === save)) throw new Error('No such checkpoint');
+  $('loading').hidden = false;
+  $('build').hidden = true;
+  $('message').textContent = 'Loading ' + (save || 'the game') + '…';
+  $('mode').textContent = 'Loading';
+  $('place').textContent = checkpointName(catalog.checkpoints.find(c => c.name === save) || {});
+  $('actors').replaceChildren();
+  $('outline').hidden = true;
+  $('marks').replaceChildren();
+  pictures.clear();
+  marks = [];
+  timeline = [];
+  active = null;
+  diagram = [];
+  $('filter').value = '';
+  first = 0;
+  const state = await session.boot(save);
+  $('loading').hidden = true;
+  const url = new URL(location.href);
+  url.searchParams.set('save', save || 'fresh');
+  history.replaceState(null, '', url);
+  return state;
+}
+function renderState(s) {
+  const label = catalog.labels[s.scene];
+  const item = catalog.checkpoints.find(c => c.name === session.checkpoint);
+  const title = checkpointName(s.scene === item?.scene && item ? item : s);
+  $('place').textContent = title;
+  $('area').textContent = [label?.place !== title ? label?.place : null,
+    session.checkpoint ? 'Save ' + session.checkpoint.replace(/\.sav$/, '') : 'New game',
+    s.life !== undefined ? s.life + ' life' : null].filter(Boolean).join('   /   ');
+  $('mode').textContent = s.paused ? 'Paused' : 'Playing';
+  $('live').classList.toggle('playing', !s.paused);
+  $('counter').textContent = 'Frame ' + (s.frame ?? '–');
+  $('script').hidden = !s.scene;
+  $('script').textContent = 'Scene ' + s.scene + ' ↗';
+  $('script').href = '/scripts#' + s.scene;
+  if ($('toggle').dataset.state !== String(s.paused)) {
+    $('toggle').innerHTML = icon(s.paused ? 'play' : 'pause');
+    $('toggle').dataset.state = String(s.paused);
+    $('toggle').setAttribute('aria-label', s.paused ? 'Play' : 'Pause');
+  }
+  if (s.solar !== undefined && document.activeElement !== $('sun')) {
+    $('lux').textContent = $('sun').value = 255 - s.solar;
+  }
+  if (s.actors) updateActors(s.actors);
+  if (s.history) updateHistory(s.history);
+}
+
+function crop(actor) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 40;
+  if (actor.box) {
+    const [x, y, w, h] = actor.box;
+    const size = Math.max(w, h, 24);
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(screen, x + (w - size) / 2, Math.max(0, y + (h - size) / 2), size, size, 0, 0, 40, 40);
+  }
+  return c;
+}
+function outline(actor) {
+  const rect = $('outline');
+  rect.hidden = !actor?.box;
+  if (rect.hidden) return;
+  const [x, y, w, h] = actor.box;
+  Object.assign(rect.style, { left: x / 2.4 + '%', top: y / 1.6 + '%', width: w / 2.4 + '%', height: h / 1.6 + '%' });
+  rect.firstElementChild.textContent = pretty(actor.name);
+  rect.classList.toggle('below', y < 10);
+}
+function updateActors(actors) {
+  diagram = actors;
+  if (!actors.some(a => a.ref === active)) {
+    active = actors.find(a => a.player)?.ref || actors.find(a => a.position)?.ref || actors[0]?.ref;
+    first = 0;
+  }
+  const scroll = $('actors').scrollTop;
+  const sorted = actors.slice().sort((a, b) => (b.player - a.player) || (!!b.position - !!a.position) || (!!b.box - !!a.box));
+  $('actors').replaceChildren(...sorted.map(a => {
+    const button = node('button', undefined, 'actor' + (a.ref === active ? ' on' : ''));
+    if (a.box) button.append(crop(a));
+    const text = node('span');
+    text.append(node('strong', pretty(a.name)), node('small', a.type?.replace(/^struct /, '') || 'Task ' + a.id));
+    button.append(text);
+    button.title = a.name;
+    button.onclick = run(() => select(a.ref));
+    button.onpointerenter = () => outline(a);
+    button.onpointerleave = () => outline(session.paused ? diagram.find(t => t.ref === active) : null);
+    return button;
+  }));
+  $('actors').scrollTop = scroll;
+  if (!actors.length) $('actors').append(node('p', 'No selectable sprites on this frame. Try All tasks.', 'muted'));
+  const selected = actors.find(a => a.ref === active);
+  if (!holding) outline(session.paused ? selected : null);
+}
+async function select(ref) {
+  if (!session.paused) await session.command({ action: 'pause' });
+  active = ref;
+  first = 0;
+  $('filter').value = '';
+  $('fields').scrollTop = 0;
+  await refresh(true);
+}
+function numberField(name, value, path, ref) {
+  const label = node('label');
+  const input = node('input');
+  input.type = 'number';
+  input.value = value;
+  input.setAttribute('aria-label', path);
+  input.onkeydown = run(async e => {
+    if (e.key === 'Escape') { input.value = value; input.blur(); }
+    if (e.key !== 'Enter') return;
+    const updated = input.valueAsNumber;
+    if (updated === value) { input.blur(); return; }
+    if (!Number.isInteger(updated)) throw new Error('Choose a whole number');
+    input.blur();
+    await edit({ action: 'edit', changes: [{ ref, path, expect: value, value: updated }] });
+  });
+  label.append(node('span', name), input);
+  return label;
+}
+
+async function inspect(force = false) {
+  if (!force && $('inspector').contains(document.activeElement)) return;
+  const a = diagram.find(t => t.ref === active);
+  $('selection').textContent = a ? pretty(a.name) : 'Inspect an actor';
+  $('source').hidden = !a?.address;
+  if (a?.address) $('source').href = codeUrl(a.address);
+  $('hint').textContent = a ? a.name : 'Select an actor to inspect its state.';
+  $('move').hidden = !a?.position;
+  $('properties').hidden = !a?.editable;
+  if (!a) return;
+  if (a.position) $('axes').replaceChildren(...['x', 'y', 'z'].map(k => numberField(k.toUpperCase(), a.position[k], a.position.path + '.' + k, a.ref)));
+  if (!a.editable) return;
+  const query = $('filter').value;
+  const { actor } = await session.command({ action: 'inspect', ref: a.ref, search: query, first });
+  if (active !== a.ref || query !== $('filter').value || first !== actor.first) return;
+  const scroll = $('fields').scrollTop;
+  $('fields').replaceChildren(...actor.fields.map(f => {
+    const line = numberField(f.path, f.value, f.path, a.ref);
+    line.title = f.path + ' · ' + f.type + ' · ' + f.min + ' to ' + f.max;
+    return line;
+  }));
+  $('fields').scrollTop = scroll;
+  $('count').textContent = actor.total ? `${first + 1}–${first + actor.fields.length} of ${actor.total}` : 'No fields found';
+  $('prev').disabled = !first;
+  $('next').disabled = first + actor.fields.length >= actor.total;
+}
+function updateHistory(info) {
+  timeline = info.past.filter(p => p.frame < session.frame);
+  if (!seeking) {
+    $('time').max = Math.max(1, timeline.length);
+    $('time').value = $('time').max;
+    $('time').disabled = !timeline.length;
+    $('back').disabled = !timeline.length;
+    $('range').textContent = timeline.length ? '−' + ((session.frame - timeline[0].frame) / 59.73).toFixed(1) + ' s' : 'Rewind';
+    $('now').textContent = 'Now';
+  }
+  if (marks.map(m => m.id).join() === info.marks.map(m => m.id).join() && $('marks').childElementCount) return;
+  marks = info.marks;
+  for (const id of pictures.keys()) if (!marks.some(m => m.id === id)) pictures.delete(id);
+  $('marks').replaceChildren();
+  if (!marks.length) $('marks').append(node('p', 'Keep a moment to try another idea. Edits save their starting frame here.', 'muted'));
+  for (const m of marks.slice().reverse()) {
+    const slot = node('div', undefined, 'saved');
+    const button = node('button');
+    if (pictures.has(m.id)) {
+      const img = new Image();
+      img.src = pictures.get(m.id);
+      img.alt = '';
+      button.append(img);
+    }
+    button.append(node('span', m.name));
+    button.title = 'Return to ' + m.name + ' · frame ' + m.frame;
+    button.onclick = run(() => execute({ action: 'restore', id: m.id }));
+    const remove = node('button', '×', 'remove');
+    remove.title = 'Forget ' + m.name;
+    remove.setAttribute('aria-label', remove.title);
+    remove.onclick = run(() => execute({ action: 'forget', id: m.id }));
+    slot.append(button, remove);
+    $('marks').append(slot);
+  }
+}
+
+async function refresh(force = false) {
+  if (!session.ready) return;
+  await session.command({ action: 'view', all });
+  await session.command({ action: 'history' });
+  await inspect(force);
+}
+async function execute(cmd) {
+  if (cmd.action === 'checkpoints') {
+    const q = String(cmd.search || '').toLowerCase();
+    return { checkpoints: catalog.checkpoints.filter(c => searchText(c).includes(q))
+      .map(c => ({ save: c.name, scene: c.scene, place: checkpointName(c), life: c.life })) };
+  }
+  let result;
+  if (cmd.action === 'open') {
+    if (marks.length && !cmd.discard) throw new Error('This tab has saved frames. Confirm discard before switching checkpoints.');
+    result = await load(cmd.save);
+  } else {
+    result = await session.command(cmd);
+    const saved = result.bookmark || result.undo;
+    if (saved) pictures.set(saved.id, screen.toDataURL());
+    if (result.interrupted) toast('Input interrupted. You have control.');
+  }
+  if (!['view', 'history', 'inspect', 'sun'].includes(cmd.action)) await refresh(true);
+  return result;
+}
+async function edit(cmd) {
+  const result = await execute(cmd);
+  await execute({ action: 'step', steps: [{ frames: 1 }] });
+  toast(result.changes.length === 1 ? result.changes[0].path + ' updated' : 'Moved. Select the saved frame to undo.');
+}
+const step = () => execute({ action: 'step', steps: [{ frames: 1 }] });
+const rewind = () => execute({ action: 'rewind', frames: 60 });
+const toggle = () => execute({ action: session.paused ? 'play' : 'pause' });
+const mark = () => execute({ action: 'mark' });
+$('toggle').onclick = run(toggle);
+$('back').onclick = run(rewind);
+$('frame').onclick = run(step);
+$('mark').onclick = run(mark);
+$('audio').onclick = run(async () => {
+  sounds = !sounds;
+  await session.enableSound(sounds);
+  $('audio').innerHTML = icon(sounds ? 'sound' : 'mute');
+  $('audio').setAttribute('aria-pressed', sounds);
+});
+$('help').onclick = () => $('keys').showModal();
+$('sun').oninput = () => { $('lux').textContent = $('sun').value; };
+$('sun').onchange = run(() => execute({ action: 'sun', level: Number($('sun').value) }));
+$('time').oninput = () => {
+  seeking = true;
+  const frame = timeline[Number($('time').value)];
+  $('now').textContent = frame ? 'Frame ' + frame.frame : 'Now';
+};
+$('time').onchange = run(async () => {
+  const target = timeline[Number($('time').value)];
+  seeking = false;
+  if (target) await execute({ action: 'restore', id: target.id });
+});
+$('tasks').onclick = run(async () => {
+  all = !all;
+  $('tasks').textContent = all ? 'Visible only' : 'All tasks';
+  $('tasks').setAttribute('aria-pressed', all);
+  await refresh(true);
+});
+$('filter').oninput = run(() => { first = 0; $('fields').scrollTop = 0; return inspect(true); });
+for (const [button, delta] of [['next', 80], ['prev', -80]]) {
+  $(button).onclick = run(() => { first = Math.max(0, first + delta); $('fields').scrollTop = 0; return inspect(true); });
+}
+
+function point(e) {
+  const b = screen.getBoundingClientRect();
+  return [Math.floor((e.clientX - b.x) * 240 / b.width), Math.floor((e.clientY - b.y) * 160 / b.height)];
+}
+function hit(x, y) {
+  return diagram.filter(a => {
+    if (!a.box) return false;
+    const [l, t, w, h] = a.box;
+    return x >= l && x < l + w && y >= t && y < t + h;
+  }).sort((a, b) => a.box[2] * a.box[3] - b.box[2] * b.box[3])[0];
+}
+screen.onpointerdown = e => {
+  if (!session.ready || e.button !== 0) return;
+  const [x, y] = point(e);
+  const a = hit(x, y);
+  if (!a) return;
+  screen.setPointerCapture(e.pointerId);
+  const ready = select(a.ref);
+  ready.catch(report);
+  holding = { a, x, y, ready };
+  outline(a);
+};
+screen.onpointermove = e => {
+  const [x, y] = point(e);
+  if (!holding) {
+    const a = hit(x, y);
+    screen.style.cursor = a?.position ? 'grab' : a ? 'pointer' : 'default';
+    outline(a || (session.paused && diagram.find(t => t.ref === active)));
+    return;
+  }
+  if (!holding.a.position) return;
+  const { a, x: x0, y: y0 } = holding;
+  const [l, t, w, h] = a.box;
+  const ghost = $('ghost');
+  ghost.hidden = false;
+  Object.assign(ghost.style, { left: (l + x - x0) / 2.4 + '%', top: (t + y - y0) / 1.6 + '%',
+    width: w / 2.4 + '%', height: h / 1.6 + '%' });
+  ghost.textContent = (x - x0) + ', ' + (y - y0);
+};
+screen.onpointerup = run(async e => {
+  const drag = holding;
+  holding = null;
+  $('ghost').hidden = true;
+  if (!drag?.a.position) return;
+  const [x, y] = point(e);
+  const dx = x - drag.x, dy = y - drag.y;
+  if (x < 0 || x >= 240 || y < 0 || y >= 160 || Math.abs(dx) + Math.abs(dy) < 2) return;
+  await drag.ready;
+  await edit({ action: 'move', ref: drag.a.ref, dx, dy });
+});
+screen.onpointercancel = () => { holding = null; $('ghost').hidden = true; };
+screen.onpointerleave = () => { if (!holding) outline(session.paused && diagram.find(a => a.ref === active)); };
+
+let keys = 0;
+const mapping = { KeyZ: 1, KeyX: 2, ShiftLeft: 4, Enter: 8, ArrowRight: 16, ArrowLeft: 32,
+  ArrowUp: 64, ArrowDown: 128, KeyS: 256, KeyA: 512 };
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || !session.ready || document.querySelector('dialog[open], #peek.on')
+      || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.defaultPrevented) return;
+  const bit = mapping[e.code];
+  const action = { Space: toggle, KeyR: rewind, Period: step, KeyM: mark }[e.code];
+  if (!bit && !action) return;
+  if (e.target.tagName === 'BUTTON' && e.code === 'Enter') return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (action) run(action)();
+  else {
+    if (session.paused) run(toggle)();
+    session.input(keys |= bit);
+  }
+});
+addEventListener('keyup', e => { if (mapping[e.code]) session.input(keys &= ~mapping[e.code]); });
+addEventListener('blur', () => session.input(keys = 0));
+
+function searchText(c) {
+  return [c.name, c.scene, checkpointName(c), catalog.labels[c.scene]?.place, ...(c.tasks || [])].join(' ').toLowerCase();
+}
+async function switchTo(save) {
+  if (marks.length && !confirm('Loading a checkpoint clears this tab’s saved frames. Continue?')) return;
+  $('picker').close();
+  await execute({ action: 'open', save, discard: true });
+}
+function renderPicker() {
+  const q = $('find').value.toLowerCase().trim();
+  $('checkpoints').replaceChildren();
+  for (const item of catalog.checkpoints) {
+    if (!searchText(item).includes(q)) continue;
+    const b = node('button', undefined, 'checkpoint');
+    if (item.name === session.checkpoint) b.classList.add('on');
+    if (item.thumbnail) {
+      const img = new Image();
+      img.alt = '';
+      img.loading = 'lazy';
+      img.src = '/play/thumb/' + encodeURIComponent(item.name);
+      b.append(img);
+    }
+    b.append(node('strong', checkpointName(item)), node('small', item.name + ' · ' + item.scene));
+    b.onclick = run(() => switchTo(item.name));
+    $('checkpoints').append(b);
+  }
+  if (!q) {
+    const fresh = node('button', 'New game', 'checkpoint');
+    fresh.onclick = run(() => switchTo(null));
+    $('checkpoints').append(fresh);
+  }
+  if (!$('checkpoints').childElementCount) $('checkpoints').textContent = 'No matching checkpoints';
+}
+$('restart').onclick = run(() => switchTo(session.checkpoint));
+$('browse').onclick = run(async () => {
+  if (session.ready && !session.paused) await execute({ action: 'pause' });
+  $('find').value = '';
+  renderPicker();
+  $('picker').showModal();
+  $('find').focus();
+});
+$('find').oninput = renderPicker;
+
+async function main() {
+  await fetchCatalog();
+  if (!catalog.ready || catalog.build.busy) {
+    $('place').textContent = 'Play and edit';
+    $('message').textContent = !catalog.rom ? 'Place your own baserom.gba in the project first.'
+      : catalog.build.error || catalog.build.label || 'Prepare the browser port and checkpoint previews once to begin.';
+    $('build').hidden = !catalog.rom || catalog.build.busy;
+    if (catalog.build.busy) setTimeout(run(main), 1500);
+    return;
+  }
+  const requested = new URL(location.href).searchParams.get('save');
+  const pick = requested === 'fresh' ? null : requested || catalog.checkpoints.find(c => c.name === '0070.sav')?.name || catalog.checkpoints[0]?.name;
+  await execute({ action: 'open', save: pick });
+  window.studioGame = { command: execute, get frame() { return session.frame; } };
+  let refreshing = false;
+  setInterval(async () => {
+    if (document.hidden || !session.ready || session.paused || refreshing || seeking) return;
+    refreshing = true;
+    try { await refresh(); } catch (e) { /* a task may end before its inspection */ }
+    finally { refreshing = false; }
+  }, 320);
+}
+$('build').onclick = run(async () => {
+  const r = await post('/api/play/build', {});
+  if (r.error) throw new Error(r.error);
+  $('build').hidden = true;
+  $('message').textContent = 'Preparing the game…';
+  setTimeout(run(main), 1000);
+});
+
+// Pairing is explicit and temporary. The tab never sees the secret used
+// by the stdio client and no agent command can evaluate a script here.
+let pairing = null;
+const agentLabels = {
+  view: 'Looked at the game', checkpoints: 'Searched the save bank', open: 'Opened a checkpoint',
+  play: 'Handed back the controls', pause: 'Paused', step: 'Played input', move: 'Moved an actor',
+  edit: 'Edited a field', history: 'Read saved frames', mark: 'Kept a frame', restore: 'Returned to a saved frame',
+  forget: 'Removed a bookmark', rewind: 'Rewound', sun: 'Set sunlight', inspect: 'Read actor state',
+};
+async function bridge(action, payload) {
+  const r = await fetch('/api/play/agent/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload), keepalive: action === 'leave' });
+  const body = await r.json();
+  if (!r.ok) throw new Error(body.error || 'Could not reach Studio');
+  return body;
+}
+function showPairing(key) {
+  pairing = key;
+  $('activity').hidden = !key;
+  $('connect').setAttribute('aria-pressed', !!key);
+  $('connect').lastChild.textContent = key ? 'Agent connected' : 'Connect agent';
+  $('activity-text').textContent = 'Ready for a command';
+}
+async function disconnect() {
+  const key = pairing;
+  if (!key) return;
+  showPairing(null);
+  if (session.ready) session.command({ action: 'pause' }).catch(() => {});
+  await bridge('leave', { key }).catch(() => {});
+}
+async function agentCommand(cmd) {
+  if (!cmd || !Object.hasOwn(agentLabels, cmd.action)) throw new Error('Unknown Studio action');
+  const result = await execute(cmd);
+  if (cmd.action === 'view') {
+    result.checkpoint = session.checkpoint;
+    result.place = $('place').textContent;
+    if (cmd.image !== false) result.image = screen.toDataURL('image/png').split(',')[1];
+  }
+  if (cmd.action === 'inspect' && session.paused && diagram.some(a => a.ref === cmd.ref)) await select(cmd.ref);
+  if (result.changes?.length && !result.preview) {
+    const change = result.changes[0];
+    await select(change.ref);
+    $('activity-text').textContent = pretty(change.actor) + ' · ' + result.changes.map(c => c.path + ' ' + c.from + ' → ' + c.to).join(', ');
+  } else {
+    const detail = result.preview ? 'Previewed an edit' : agentLabels[cmd.action];
+    $('activity-text').textContent = detail + (result.frame !== undefined ? ' · frame ' + result.frame : '');
+  }
+  return result;
+}
+async function listen(key) {
+  try {
+    while (pairing === key) {
+      const { id, command } = await bridge('poll', { key });
+      if (!id || pairing !== key) continue;
+      let result;
+      try { result = await agentCommand(command); }
+      catch (e) { result = { error: e.message }; $('activity-text').textContent = e.message; }
+      if (pairing === key) await bridge('result', { key, id, result });
+    }
+  } catch (e) {
+    if (pairing === key) {
+      showPairing(null);
+      toast(e.message + '. Reconnect to share this tab.', true);
+    }
+  }
+}
+$('connect').onclick = run(async () => {
+  if (pairing) return disconnect();
+  if (!session.ready) throw new Error('Wait for the game to start');
+  $('pair').showModal();
+});
+$('copy').onclick = run(async () => {
+  await navigator.clipboard.writeText($('mcp-command').textContent);
+  $('copy').textContent = 'Copied';
+});
+$('allow').onclick = run(async () => {
+  const { key } = await bridge('pair', {});
+  $('pair').close();
+  showPairing(key);
+  listen(key);
+});
+$('takeover').onclick = run(disconnect);
+addEventListener('pagehide', disconnect);
+main().catch(report);

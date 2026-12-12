@@ -1,0 +1,136 @@
+"""Studio's playable view. Only the game session in this tab gets edited."""
+import csv
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import threading
+import urllib.parse
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+PORT = ROOT / "port"
+WEB = PORT / "web"
+BUILD = ROOT / "build"
+CACHE = BUILD / "studio/play"
+PREVIEWS = CACHE / "checkpoints"
+TYPES = BUILD / "port/agent/types.json"
+WASM = BUILD / "port/game/game.wasm"
+ROM = ROOT / "baserom.gba"
+FORMATS = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
+           ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json",
+           ".wasm": "application/wasm", ".png": "image/png"}
+ASSETS = {"play.html": HERE / "play.html", "play.css": HERE / "play.css",
+          "play.mjs": HERE / "play.mjs", "session.mjs": HERE / "session.mjs",
+          "game.wasm": WASM, "rom.gba": ROM, "types.json": TYPES,
+          "agent/gameapi.mjs": PORT / "agent/gameapi.mjs"}
+for name in ("worker.js", "director.mjs", "actor.mjs", "rewind.mjs", "live-actors.mjs", "run-game.mjs", "audio.js"):
+    ASSETS[name] = WEB / name
+_LOCK = threading.Lock()
+_progress = {"busy": False}
+
+
+def saves():
+    result = {}
+    for directory in (ROOT / "tests/saves", BUILD / "saves"):
+        for path in sorted(directory.glob("*.sav")):
+            if (re.fullmatch(r"[A-Za-z0-9_.-]{1,80}\.sav", path.name) and path.is_file()
+                    and not path.is_symlink() and path.stat().st_size == 8192):
+                result.setdefault(path.name, path)
+    return result
+
+
+def catalog():
+    from assets.saves import current, fields, read_sav
+    with (ROOT / "data/labels/scenes.csv").open(encoding="utf8") as f:
+        labels = {int(r["scene"]): {k: r[k] for k in ("label", "place", "area", "confidence")}
+                  for r in csv.DictReader(f)}
+    records = []
+    for name, path in saves().items():
+        loaded = current(read_sav(path))
+        if not loaded:
+            continue
+        saved = fields(loaded)
+        entry = dict(name=name, **saved)
+        info = PREVIEWS / (name + ".json")
+        picture = PREVIEWS / (name + ".png")
+        if info.is_file() and picture.is_file() and info.stat().st_mtime >= path.stat().st_mtime:
+            try:
+                data = json.loads(info.read_text())
+                entry.update(thumbnail=True, scene=data.get("scene", saved["scene"]), tasks=data.get("tasks", []))
+            except ValueError:
+                pass
+        records.append(entry)
+    return {"ready": all(p.is_file() for p in (WASM, TYPES, ROM)), "rom": ROM.is_file(),
+            "checkpoints": records, "labels": labels, "build": dict(_progress)}
+
+
+def prepare():
+    """The UI only accepts this fixed build. No request parameters reach a subprocess."""
+    global _progress
+    commands = [("Compiling the game", [sys.executable, "port/build_game.py", "-j", "3"]),
+                ("Reading the C types", [sys.executable, "port/agent/gametypes.py", "-j", "2"]),
+                ("Drawing checkpoints", ["node", "tools/studio/play/checkpoints.mjs"])]
+    try:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        with (CACHE / "prepare.log").open("w") as log:
+            for label, command in commands:
+                _progress = {"busy": True, "label": label}
+                subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
+        _progress = {"busy": False}
+    except (OSError, subprocess.CalledProcessError):
+        _progress = {"busy": False, "error": "Build failed. See build/studio/play/prepare.log."}
+    finally:
+        _LOCK.release()
+
+
+def local_page(h):
+    port = h.server.server_port
+    host = h.headers.get("Host", "")
+    return (host in {f"127.0.0.1:{port}", f"localhost:{port}"}
+            and h.headers.get("Origin") == "http://" + host
+            and h.headers.get_content_type() == "application/json")
+
+
+def route(h, method):
+    if method == "POST":
+        if h.path.startswith("/api/play/agent/"):
+            from . import bridge
+            bridge.route(h, local_page)
+            return True
+        if h.path != "/api/play/build":
+            return False
+        if not local_page(h):
+            h.send(403, {"error": "Open Studio on this computer first"})
+        elif not ROM.is_file():
+            h.send(409, {"error": "The game needs baserom.gba"})
+        else:
+            if _LOCK.acquire(blocking=False):
+                threading.Thread(target=prepare, daemon=True).start()
+            h.send(202, {"busy": True})
+        return True
+
+    def serve(path):
+        if path and path.is_file():
+            h.send(200, path.read_bytes(), FORMATS.get(path.suffix, "application/octet-stream"))
+        else:
+            h.send(404, {"error": "This play resource isn't available"})
+
+    if h.path == "/play":
+        serve(ASSETS["play.html"])
+    elif h.path == "/api/play":
+        h.send(200, catalog())
+    elif h.path.startswith("/play/"):
+        asset = urllib.parse.unquote(h.path[6:])
+        if asset == "agent/lib.json":
+            h.send(200, {p.name: p.read_text() for p in sorted((PORT / "agent/lib").glob("*.js"))})
+        elif asset.startswith("save/"):
+            serve(saves().get(asset[5:]))
+        elif asset.startswith("thumb/") and asset[6:] in saves():
+            serve(PREVIEWS / (asset[6:] + ".png"))
+        else:
+            serve(ASSETS.get(asset))
+    else:
+        return False
+    return True

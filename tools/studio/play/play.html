@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play and edit · Boktai 3 Studio</title>
+<link rel="stylesheet" href="/static/common.css">
+<link rel="stylesheet" href="/play/play.css">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <div class="location">
+    <div><div class="eyebrow" id="area">Play and edit</div><h1 id="place">Starting the game…</h1></div>
+    <div class="session-tools">
+      <button id="connect" aria-pressed="false" aria-haspopup="dialog"><span></span>Connect agent</button>
+      <button id="browse" aria-haspopup="dialog"><i data-icon="grid"></i> Checkpoints</button>
+      <button id="restart" title="Reload from the unmodified checkpoint"><i data-icon="restart"></i> Restart</button>
+      <button id="help" aria-label="Keyboard controls" title="Keyboard controls"><i data-icon="keyboard"></i></button>
+    </div>
+  </div>
+  <div id="activity" hidden><strong>Agent connected</strong><span id="activity-text" role="status">Ready for a command</span>
+    <button id="takeover" class="link">Disconnect</button></div>
+  <div id="desk">
+    <section id="game" aria-label="Game and rewind controls">
+      <div id="monitor">
+        <div id="viewport">
+          <canvas id="screen" width="240" height="160" tabindex="0" aria-label="Playable Boktai 3 scene"></canvas>
+          <div id="outline" hidden><span></span></div>
+          <div id="ghost" hidden></div>
+        </div>
+        <div id="loading"><span id="message">Loading the checkpoint…</span><button id="build" hidden>Prepare the game</button></div>
+        <output id="toast" aria-live="polite"></output>
+      </div>
+      <div class="transport">
+        <button id="toggle" aria-label="Play" title="Play or pause (Space)"><i data-icon="play"></i></button>
+        <button id="back" aria-label="Rewind one second" title="Rewind one second (R)"><i data-icon="back"></i></button>
+        <button id="frame" aria-label="Advance one frame" title="Advance one frame (.)"><i data-icon="step"></i></button>
+        <div id="scrub">
+          <label for="time"><span id="range">Rewind</span><span id="now"></span></label>
+          <input id="time" type="range" min="0" max="1" value="1" disabled aria-label="Earlier frame">
+        </div>
+        <button id="mark" title="Keep this frame (M)"><i data-icon="bookmark"></i><span>Keep frame</span></button>
+        <button id="audio" title="Sound" aria-label="Sound" aria-pressed="false"><i data-icon="mute"></i></button>
+      </div>
+      <div id="shelf">
+        <div class="row"><h2>Saved frames</h2><span>In this session</span></div>
+        <div id="marks"></div>
+      </div>
+    </section>
+    <aside id="details" aria-label="Explore the current scene">
+      <div id="live"><span class="indicator"></span><strong id="mode">Loading</strong><span id="counter"></span>
+        <a id="script" title="Open this scene's GCL in Studio" hidden></a></div>
+      <div class="pad">
+        <div class="row"><h2>In this scene</h2><button id="tasks" class="link" aria-pressed="false">All tasks</button></div>
+        <div id="actors"></div>
+      </div>
+      <div id="inspector" class="pad">
+        <div class="row"><h2 id="selection">Inspect an actor</h2><a id="source" hidden>Open C ↗</a></div>
+        <p id="hint">Select a sprite in the game to explore its state.</p>
+        <div id="move" hidden>
+          <div id="axes"></div>
+          <p class="muted">Drag in the game to move across the floor. Y sets height.</p>
+        </div>
+        <div id="properties" hidden>
+          <input type="search" id="filter" placeholder="Find a field…" aria-label="Find an actor field" autocomplete="off">
+          <div id="fields"></div><div class="row" id="pages"><button class="link" id="prev">Previous</button><small id="count"></small><button class="link" id="next">Next</button></div>
+        </div>
+      </div>
+      <div class="environment"><label for="sun"><i data-icon="sun"></i> Sunlight</label>
+        <input type="range" min="0" max="255" value="23" id="sun"><output id="lux">23</output></div>
+    </aside>
+  </div>
+  <footer><div><kbd>↑↓←→</kbd> Move <kbd>Z</kbd> A <kbd>X</kbd> B <kbd>Space</kbd> Pause <kbd>R</kbd> Rewind</div>
+    <span>The game runs from your local build. Changes stay in this tab.</span></footer>
+</main>
+<dialog id="picker">
+  <form method="dialog" class="row"><h2>Go to a checkpoint</h2><button>Close</button></form>
+  <input id="find" type="search" placeholder="Search places, scene numbers or running functions…" autocomplete="off" aria-label="Find a checkpoint">
+  <div id="checkpoints"></div>
+</dialog>
+<dialog id="pair">
+  <form method="dialog" class="row"><h2>Connect a local agent</h2><button>Close</button></form>
+  <p>An agent running in this checkout can see the game, play, edit actors and return to saved frames. Your battery saves stay untouched.</p>
+  <p>Give an agent this command for its MCP server. The command also works from the project root in a terminal with a JSON action.</p>
+  <pre><code id="mcp-command">build/venv/bin/python tools/studio/play/mcp_server.py</code></pre>
+  <p>Only connect on a computer you trust. Local programs with access to your project can also drive this session. Press a movement key to interrupt play or disconnect here at any time.</p>
+  <div class="row"><button id="copy">Copy command</button><button id="allow">Connect this tab</button></div>
+</dialog>
+<dialog id="keys">
+  <form method="dialog" class="row"><h2>Take the controls</h2><button>Close</button></form>
+  <dl><dt>Arrow keys</dt><dd>Move</dd><dt>Z · X</dt><dd>A · B</dd><dt>A · S</dt><dd>L · R</dd>
+    <dt>Enter · Shift</dt><dd>Start · Select</dd><dt>Space</dt><dd>Pause or resume</dd>
+    <dt>R · .</dt><dd>Back a second · Ahead one frame</dd><dt>M</dt><dd>Save this frame here</dd>
+  </dl>
+  <p>Click an actor to pause and inspect it. Drag to move it. Press Enter in any field to edit and advance a frame. The original frame is saved automatically.</p>
+  <p>Rewind samples five times a second. The last six edits have automatic undo frames. You can keep twelve more by hand. Saved frames last until you load another checkpoint, restart or leave the page. Your battery saves are untouched.</p>
+</dialog>
+<script src="/static/common.js"></script>
+<script>studioHeader();</script>
+<script type="module" src="/play/play.mjs"></script>
+</body>
+</html>

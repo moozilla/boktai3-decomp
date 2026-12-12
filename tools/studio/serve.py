@@ -412,6 +412,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             body = body.encode("utf-8")
         self.status, self.size = code, len(body)
         self.send_response(code)
+        if self.path == "/play" or self.path.startswith("/play/") or getattr(self, "embedded", False):
+            self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+            self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+            self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         if etag:
@@ -437,11 +441,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 route()
         finally:
             took = time.time() - start
-            if self.path not in POLLED or took > 0.5 or self.status != 200:
+            if self.path.startswith("/api/play/agent/") and self.status == 200:
+                pass
+            elif self.path not in POLLED or took > 0.5 or self.status != 200:
                 wait = f" (waited {waited:.1f}s for preload)" if waited > 0.1 else ""
                 log.info("%s %s %s %s %.2fs%s", method, self.path, self.status or "failed", size_text(self.size), took, wait)
 
     def do_GET(self):
+        self.embedded = "embed" in urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
         self.path = self.path.split("?")[0]
         self.timed("GET", self.get)
 
@@ -449,6 +456,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.timed("POST", self.post)
 
     def get(self):
+        if self.path.startswith(("/play", "/api/play")):
+            import play
+            if play.route(self, "GET"):
+                return
         from experiments.http import routes
         if routes(self, "GET"):
             return
@@ -670,6 +681,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send(404, {"error": "not found"})
 
     def post(self):
+        if self.path.startswith(("/play", "/api/play")):
+            import play
+            if play.route(self, "POST"):
+                return
         from experiments.http import routes
         if routes(self, "POST"):
             return
@@ -731,6 +746,8 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     ensure_bank()
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
+    from play.bridge import Bridge
+    srv.play_bridge = Bridge(srv.server_port)
     srv.original = original_strings()
     srv.live = live.Live(a.link_port)
     srv.trans = a.trans
@@ -739,7 +756,10 @@ def main():
     log.info("studio: http://localhost:%d (Centaur link on port %d)", a.port, a.link_port)
     if not a.no_preload:
         threading.Thread(target=preload, daemon=True).start()
-    srv.serve_forever()
+    try:
+        srv.serve_forever()
+    finally:
+        srv.play_bridge.close()
 
 
 if __name__ == "__main__":

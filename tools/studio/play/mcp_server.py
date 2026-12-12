@@ -1,0 +1,152 @@
+"""Drive the currently paired Studio tab over local MCP stdio.
+
+    build/venv/bin/python tools/studio/play/mcp_server.py
+    build/venv/bin/python tools/studio/play/mcp_server.py call '{"action":"view"}'
+
+The browser supplies all game data and screenshots. The transport exposes
+named operations only. It cannot run code, read files, or edit a battery save.
+"""
+import http.client
+import json
+from pathlib import Path
+import sys
+
+SESSION = Path(__file__).resolve().parents[3] / "build/studio/play/session.json"
+PROTOCOLS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
+
+
+def schema(props, required=()):
+    return {"type": "object", "properties": props, "required": list(required), "additionalProperties": False}
+
+
+def choice(*options):
+    return {"type": "string", "enum": list(options)}
+
+
+TEXT = {"type": "string"}
+NUMBER = {"type": "integer"}
+BOOL = {"type": "boolean"}
+REF = {"type": "string", "description": "Actor ref from the latest view. Refresh it after a restore or checkpoint switch."}
+STEP = schema({"keys": {"type": "string", "description": "A B Start Select Left Right Up Down L R. Combine with +, omit to wait."},
+               "frames": {"type": "integer", "minimum": 1}}, ["frames"])
+CHANGE = schema({"ref": REF, "path": TEXT, "value": NUMBER, "expect": NUMBER}, ["ref", "path", "value"])
+TOOLS = {
+    "studio_view": ("See the paired game's screen, current room, player and selectable actors. Set all for every running task.",
+                    schema({"all": BOOL, "image": BOOL}), "view"),
+    "studio_checkpoints": ("Find a save by place, function name, scene or filename.",
+                           schema({"search": TEXT}), "checkpoints"),
+    "studio_open": ("Open a listed checkpoint and stop at its arrival. This restarts the tab. "
+                    "Only discard kept frames with the player's permission.",
+                    schema({"save": TEXT, "discard": BOOL}, ["save"]), "open"),
+    "studio_play": ("Pause, hand back control with play, adjust sunlight (0–255) or step an exact input sequence. "
+                    "Steps pause at the end. Use fast for silent playback. A person can interrupt with the keyboard.",
+                    schema({"action": choice("pause", "play", "step", "sun"), "fast": BOOL, "level": NUMBER,
+                            "steps": {"type": "array", "items": STEP, "minItems": 1, "maxItems": 128}}, ["action"]), None),
+    "studio_history": ("List kept and recent frames, keep the current one by name, rewind by frame count "
+                       "(5 samples per second), restore an id or forget a bookmark. Restore pauses and discards the later timeline.",
+                       schema({"action": choice("history", "mark", "rewind", "restore", "forget"),
+                               "name": TEXT, "id": NUMBER, "frames": NUMBER}, ["action"]), None),
+    "studio_inspect": ("Find editable integer fields of a living actor. Filter by field name. Pages contain 80 entries, first is zero-based.",
+                       schema({"ref": REF, "search": TEXT, "first": NUMBER}, ["ref"]), "inspect"),
+    "studio_edit": ("Apply a batch of typed changes at one frame. expect guards against stale reads. "
+                    "Use preview to see the plan. Changes pause and save one undo point. Step to redraw.",
+                    schema({"changes": {"type": "array", "items": CHANGE, "minItems": 1, "maxItems": 64},
+                            "preview": BOOL, "name": TEXT}, ["changes"]), "edit"),
+    "studio_move": ("Move an actor's feet to screen pixels x,y (240×160) or offset by dx,dy, keeping height. "
+                    "Saves an undo point and pauses. Allow two frames to draw the result.",
+                    schema({"ref": REF, "x": NUMBER, "y": NUMBER, "dx": NUMBER, "dy": NUMBER,
+                            "preview": BOOL, "name": TEXT}, ["ref"]), "move"),
+}
+
+
+def command(body):
+    try:
+        info = json.loads(SESSION.read_text())
+        client = http.client.HTTPConnection("127.0.0.1", int(info["port"]), timeout=42)
+        try:
+            payload = json.dumps({"key": info["key"], "command": body}, allow_nan=False)
+            client.request("POST", "/api/play/agent/call", payload, {"Content-Type": "application/json"})
+            reply = client.getresponse()
+            result = json.loads(reply.read(1024 * 1024))
+        finally:
+            client.close()
+    except (OSError, KeyError, http.client.HTTPException, ValueError) as exc:
+        raise ValueError("Open Studio → Live → Play and edit, then click Connect agent.") from exc
+    if "error" in result:
+        raise ValueError(result["error"])
+    return result
+
+
+def call_tool(name, arguments):
+    if name not in TOOLS:
+        raise ValueError("No such tool")
+    _, spec, action = TOOLS[name]
+    if not isinstance(arguments, dict) or set(arguments) - set(spec["properties"]):
+        raise ValueError("Unexpected tool arguments")
+    if not all(k in arguments for k in spec["required"]):
+        raise ValueError("Required fields are " + ", ".join(spec["required"]))
+    if action is None:
+        action = arguments["action"]
+        if action not in spec["properties"]["action"]["enum"]:
+            raise ValueError("Unknown action")
+    result = command({**arguments, "action": action})
+    image = result.pop("image", None)
+    blocks = [{"type": "text", "text": json.dumps(result, ensure_ascii=False, separators=(",", ":"))}]
+    if image:
+        blocks.append({"type": "image", "data": image, "mimeType": "image/png"})
+    return {"content": blocks}
+
+
+def handle(message):
+    if not isinstance(message, dict) or message.get("jsonrpc") != "2.0" or not isinstance(message.get("method"), str):
+        return error(None, -32600, "Expected a JSON-RPC request")
+    if "id" not in message:
+        return None
+    request_id = message["id"]
+    method = message["method"]
+    params = message.get("params") or {}
+    if not isinstance(params, dict):
+        return error(request_id, -32602, "Expected named parameters")
+    if method == "initialize":
+        version = params.get("protocolVersion")
+        result = {"protocolVersion": version if version in PROTOCOLS else PROTOCOLS[0],
+                  "capabilities": {"tools": {}}, "serverInfo": {"name": "boktai-studio", "version": "1.0"}}
+    elif method == "ping":
+        result = {}
+    elif method == "tools/list":
+        result = {"tools": [{"name": name, "description": description, "inputSchema": inputs}
+                            for name, (description, inputs, _) in TOOLS.items()]}
+    elif method == "tools/call":
+        try:
+            result = call_tool(params.get("name"), params.get("arguments", {}))
+        except (ValueError, TypeError) as exc:
+            result = {"content": [{"type": "text", "text": str(exc)}], "isError": True}
+    else:
+        return error(request_id, -32601, "Method not found")
+    return {"jsonrpc": "2.0", "id": request_id, "result": result}
+
+
+def error(request_id, code, text):
+    return {"jsonrpc": "2.0", "id": request_id, "error": {"code": code, "message": text}}
+
+
+def main():
+    if len(sys.argv) > 1:
+        if len(sys.argv) != 3 or sys.argv[1] != "call":
+            sys.exit(__doc__)
+        try:
+            print(json.dumps(command(json.loads(sys.argv[2])), ensure_ascii=False))
+        except ValueError as exc:
+            sys.exit(str(exc))
+        return
+    for line in sys.stdin:
+        try:
+            response = handle(json.loads(line))
+        except (ValueError, RecursionError):
+            response = error(None, -32700, "Invalid JSON")
+        if response is not None:
+            print(json.dumps(response, ensure_ascii=False), flush=True)
+
+
+if __name__ == "__main__":
+    main()

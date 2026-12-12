@@ -23,7 +23,7 @@ const NAV = [
     ['Font', '/gfx#font'], ['Tiles', '/gfx#tiles'], ['Data', '/gfx#data']]],
   ['Maps', [['Maps', '/gfx#maps'], ['World', '/world'], ['Dungeons', '/gfx#dungeon']]],
   ['Sound', '/sound', 'Every song, playable'],
-  ['Live', [['Live', '/live'], ['Captures', '/captures']]],
+  ['Live', [['Play and edit', '/play'], ['Live', '/live'], ['Captures', '/captures']]],
 ];
 const navHere = () => {
   const here = ['/', '/index.html'].includes(location.pathname) ? '/text' : location.pathname.replace(/\.html$/, '');
