@@ -1,4 +1,5 @@
 #include "effects/particles/spark_particle_spawn.h"
+#include "scene/collision/scene_actor_restoration.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/motion/scene_actor_chase.h"
 #include "effects/particles/scene_particle_burst_api.h"
@@ -1235,8 +1236,6 @@ void Axe_InitProfile(struct ChaseActor *actor)
 
 extern const u8 gSourceFileAxcomC[];
 
-void SceneActorReaction_ResetResponseState(void *, const void *, u32);
-
 void SceneActorControl_InitializeHoverState(struct ChaseActor *actor)
 {
     struct Axe *context = actor->base.context;
@@ -1252,7 +1251,7 @@ void SceneActorControl_InitializeHoverState(struct ChaseActor *actor)
     MonsterInit_ClearPosition(&zero, &context->curveEnd);
     MonsterInit_ClearPosition(&zero, context->clearF14);
     Memory_Clear(actor->group.destination, 8);
-    SceneActorReaction_ResetResponseState(&actor->group.saved.control, gSourceFileAxcomC, 0xD4);
+    SceneActorReaction_ResetResponseState(&actor->group.response, gSourceFileAxcomC, 0xD4);
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
 }
 

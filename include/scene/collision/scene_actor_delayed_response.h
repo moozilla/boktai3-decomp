@@ -3,33 +3,21 @@
 
 #include "scene/motion/scene_actor_chase_types.h"
 
-/* A delayed response starts with the saved controller's eight-byte record. */
-struct SceneActorDelayedResponse {
-    struct SceneActorChaseSavedControl saved;
-    u8 state, phase, behavior, kind;
-    s32 delay;
-    void *control;
-};
-
-static inline void SceneActorDelay_Prepare(struct SceneActorDelayedResponse *response,
-                                            void *control, u32 behavior, s32 duration)
-{
-    response->delay = duration;
-    response->control = control;
-    response->state = 0;
-    response->phase = 0;
-    response->behavior = behavior;
-}
-
-static inline void SceneActorDelay_Configure(struct SceneActorDelayedResponse *response,
-                                             void *control, u8 state, u8 phase, u32 behavior,
+static inline void SceneActorDelay_Configure(struct SceneActorResponseState *response,
+                                             void *control, u8 state, u8 phase, u8 behavior,
                                              s32 duration)
 {
-    response->delay = duration;
-    response->control = control;
-    response->state = state;
-    response->phase = phase;
-    response->behavior = behavior;
+    response->timed.threshold = duration;
+    response->timed.control = control;
+    response->timed.state = state;
+    response->timed.phase = phase;
+    response->timed.behavior = behavior;
+}
+
+static inline void SceneActorDelay_Prepare(struct SceneActorResponseState *response, void *control,
+                                           u8 behavior, s32 duration)
+{
+    SceneActorDelay_Configure(response, control, 0, 0, behavior, duration);
 }
 
 #endif

@@ -1,6 +1,7 @@
 // Enemy reactions: the original eneex.c (its __FILE__ string names it). One copy of the
 // literal "eneex.c" is read by the first and last functions, so the three were one file.
 #include "scene/actor/scene_actor_behavior.h"
+#include "scene/collision/scene_actor_restoration.h"
 #include "scene/actor/scene_actor_reset.h"
 #include "scene/collision/scene_actor_contact_list.h"
 #include "scene/motion/scene_actor_chase_shared.h"
@@ -8,8 +9,6 @@
 #include "scene/collision/scene_actor_contact_response.h"
 
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
-
-void SceneActorReaction_ResetResponseState(void *, const void *, u32);
 
 void SceneActorControl_OnIdle(u8 *);
 
@@ -56,7 +55,7 @@ void SceneActorTarget_ResetContactResponse(struct RoomActor *inputActor)
         control->field14 = 0;
         control->timer = 0;
     }
-    SceneActorReaction_ResetResponseState(&group->saved, "eneex.c", 0x60D);
+    SceneActorReaction_ResetResponseState(&group->response, "eneex.c", 0x60D);
     {
         void *control = SceneActorControl_OnIdle;
         u32 kind = 16;
@@ -258,7 +257,7 @@ u8 SceneActorTarget_UpdateTrackedContact(struct ChaseActor *actor)
         return 0;
     *actionFlags |= 0x80;
     SceneActorChase_ClearBits(motionFlags, 0x100);
-    SceneActorReaction_ResetResponseState(&actor->group.saved, "eneex.c", 0x682);
+    SceneActorReaction_ResetResponseState(&actor->group.response, "eneex.c", 0x682);
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     SceneActorChase_SetState(actor, 3, 1, 0);
     SceneActorChase_ClearBits(savedFlags, 0x400);

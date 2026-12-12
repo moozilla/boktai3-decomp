@@ -140,7 +140,7 @@ void Golem_RestoreRoute(struct ChaseActor *actor)
     if (SceneActorTurn_Flags(flags, 0x80)) {
         actor->base.field2C2 = 0x20;
         SceneActorChase_GroupSetFlags(&actor->group, 4);
-        SceneActorDelay_Prepare((void *)&actor->group.saved, group->common.gate.control, 0xC, 0x1E);
+        SceneActorDelay_Prepare(&actor->group.response, group->common.gate.control, 0xC, 0x1E);
         if (SceneActorTurn_Flags(flags, 0x80)) {
             actor->group.common.gate.counter += 0x12C;
             if (actor->group.common.gate.counter > actor->group.common.gate.duration)
@@ -149,7 +149,7 @@ void Golem_RestoreRoute(struct ChaseActor *actor)
     } else {
         SceneActorChase_SetActorFlags(actor, 0x10);
         actor->base.field2C2 = 0x20;
-        SceneActorDelay_Prepare((void *)&actor->group.saved, actor->base.onAlternateEntry, 7, 0x3C);
+        SceneActorDelay_Prepare(&actor->group.response, actor->base.onAlternateEntry, 7, 0x3C);
     }
     SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
     group->destination->pad = 0;
@@ -233,7 +233,7 @@ void Skeleton_TryTriggerAction(void *object)
 
 void Golem_ResetIdleControl(struct ChaseActor *actor)
 {
-    SceneActorReaction_ResetResponseState(&actor->group.saved.control, "golemcom.c", 0x22F);
+    SceneActorReaction_ResetResponseState(&actor->group.response, "golemcom.c", 0x22F);
     SceneActorChase_SelectState(actor, 0, 2, 0);
     SceneActorChase_ResetStateEntry(actor);
     Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
@@ -1531,7 +1531,7 @@ static inline void Golem_BeginDelayedTurn(void *obj, u32 saved, const u16 *rando
         !SceneActorChase_TestField((u16 *)&group->common.gate.flags, 4)) {
         group->turn.direction =
             SceneActorChase_RandomDirectionExcept(actor->base.body.direction, randomSamples);
-        SceneActorChase_SaveControl(&group->saved, actor);
+        SceneActorChase_SaveControl(&group->response.saved, actor);
         group->turn.savedDirection = saved;
         SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
         SceneActorChase_SetState(actor, 3, 1, 0);
@@ -1627,9 +1627,9 @@ void Golem_UpdateReactionRecovery(struct ChaseActor *actor, s32 frame)
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     if (SceneActorChase_MotionFlags(actor, 0x80)) {
         if (Golem_ArriveAfterDelay(actor))
-            SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
+            SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12, 30);
     } else {
-        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 40);
+        SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 40);
         SceneActorChase_SetActorFlags(actor, 0x10);
         actor->base.field2C2 = 64;
         Golem_SnapDelayedRoute(group->destination, &group->homeRoute);
@@ -1704,7 +1704,7 @@ static inline void Golem_BeginTurn(void *obj, u32 saved, const u16 *randomSample
         !SceneActorChase_TestField((u16 *)&group->common.gate.flags, 4)) {
         group->turn.direction =
             SceneActorChase_RandomDirectionExcept(actor->base.body.direction, randomSamples);
-        Golem_SaveControl(&group->saved, actor);
+        Golem_SaveControl(&group->response.saved, actor);
         group->turn.savedDirection = saved;
         SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
         SceneActorChase_SetState(actor, 3, 1, 0);

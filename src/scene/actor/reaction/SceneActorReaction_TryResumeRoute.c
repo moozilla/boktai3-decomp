@@ -28,7 +28,7 @@ void SceneActorReaction_TryResumeRoute(struct ChaseActor *actor, s32 frame)
             SceneActorTerrain_InstallControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
             MonsterInit_SetBehaviorFlags(actor, 0x10);
             actor->base.field2C2 = 64;
-            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 60);
+            SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 60);
         }
     }
 }

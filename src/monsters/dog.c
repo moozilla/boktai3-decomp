@@ -112,7 +112,7 @@ void Dog_RestoreRoute(struct ChaseActor *actor)
     chasing = 0x80;
     if (*flags & chasing) {
         actor->base.field2C2 = 0x20;
-        SceneActorDelay_Prepare((void *)&actor->group.saved, group->common.gate.control, 0xC, 0x14);
+        SceneActorDelay_Prepare(&actor->group.response, group->common.gate.control, 0xC, 0x14);
         if (*flags & chasing) {
             group->common.gate.counter += 0x12C;
             if (group->common.gate.counter > actor->group.common.gate.duration)
@@ -127,7 +127,7 @@ void Dog_RestoreRoute(struct ChaseActor *actor)
     } else {
         SceneActorChase_SetActorFlags(actor, 0x10);
         actor->base.field2C2 = 0x20;
-        SceneActorDelay_Prepare((void *)&actor->group.saved, actor->base.onAlternateEntry, 7, 0x3C);
+        SceneActorDelay_Prepare(&actor->group.response, actor->base.onAlternateEntry, 7, 0x3C);
     }
     Chase_SnapToRoute(group->destination, (u8 *)&group->homeRoute);
     group->destination->pad = 0;
@@ -151,7 +151,7 @@ static inline void Response(struct ChaseActor *actor, struct SceneActorChaseGrou
 {
     Chase_SetState(actor, 0, 2, behavior);
     Chase_SetCtl(actor, (void *)SceneActorControl_OnIdle, 0x10);
-    SceneActorReaction_ResetResponseState(&group->saved, "dogcom.c", response);
+    SceneActorReaction_ResetResponseState(&group->response, "dogcom.c", response);
 }
 
 void Dog_SelectTargetAction(struct ChaseActor *actor)
@@ -825,7 +825,7 @@ void Dog_SelectRetreatOrChase(struct ChaseActor *actor)
 {
     struct Dog *context = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
-    SceneActorReaction_ResetResponseState(&group->saved, "dogcom.c", 0x2AA);
+    SceneActorReaction_ResetResponseState(&group->response, "dogcom.c", 0x2AA);
     if (context->retreatCount <= 3) {
         if (actor->base.tracking.distance < context->retreatRangeSquared ||
             !Dog_IsActionTimerExpired(actor)) {
@@ -1715,7 +1715,7 @@ void Dog_UpdateTurnSequence(struct ChaseActor *actor, s32 frame)
     } else {
         group->turn.turnsRemaining |= -1;
         if (frame > 6) {
-            struct SceneActorChaseSavedControl *saved = &group->saved;
+            struct SceneActorChaseSavedControl *saved = &group->response.saved;
             u32 kind = saved->kind;
             void *control = saved->control;
             u32 state, phase, behavior;
@@ -2050,10 +2050,10 @@ void Dog_UpdateDelayedPursuit(struct ChaseActor *actor)
         SceneActorChase_SetState(actor, 3, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         if (SceneActorChase_MotionFlags(actor, 0x80)) {
-            SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
+            SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12, 30);
             SceneActorChase_Arrive(actor);
         } else if (SceneActorTurn_ActorFlags(actor, 0x10)) {
-            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
+            SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 30);
             SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
             if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                           group->destination)) {
@@ -2062,7 +2062,7 @@ void Dog_UpdateDelayedPursuit(struct ChaseActor *actor)
             } else
                 group->destination->pad = 1;
         } else {
-            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 2, 30);
+            SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 2, 30);
             actor->base.field2C2 = 64;
         }
         return;
@@ -2311,7 +2311,7 @@ void Dog_BeginDelayedRouteRecovery(struct ChaseActor *actor)
         SceneActorChase_ClearFlagComponent(
             (struct SceneActorChaseFlags16 *)&group->common.gate.flags, 6);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-        SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12,
+        SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12,
                                 group->common.gate.field41A);
         SceneActorChase_SetState(actor, 3, 1, 0);
         SceneActorChase_ArriveWithDirectFallback(actor);

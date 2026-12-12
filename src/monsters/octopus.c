@@ -664,7 +664,7 @@ void Octopus_ReleaseCapturedTarget(struct ChaseActor *actor, s32 frame)
             Sound_PlaySong(0x1DF);
         }
         SceneActorAnimation_SelectDirectionalFlags(actor, 0x10);
-        SceneActorDelay_Prepare((void *)&group->saved, SceneActorControl_OnIdle, 1, 60);
+        SceneActorDelay_Prepare(&group->response, SceneActorControl_OnIdle, 1, 60);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
         SceneActorChase_SetState(actor, 3, 0, 0);
         actor->base.body.position.x += 32;
@@ -1064,7 +1064,7 @@ void SceneActorReaction_RestoreAfterControl(struct ChaseActor *actor)
         actor->base.stepDone = 0;
     }
     if (actor->base.stepDone) {
-        SceneActorDelay_Prepare((void *)&actor->group.saved, SceneActorControl_OnIdle, 1, 30);
+        SceneActorDelay_Prepare(&actor->group.response, SceneActorControl_OnIdle, 1, 30);
         SceneActorChase_SetState(actor, 3, 0, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
     }
@@ -1303,7 +1303,7 @@ void Octopus_BeginReturnToRoutePoint(struct ChaseActor *actor)
 {
     SceneActorChase_SelectState(actor, 3, 0, 0);
     SceneActorChase_ResetStateEntry(actor);
-    SceneActorDelay_Configure((void *)&actor->group.saved, Octopus_ReturnToRoutePoint, 3, 0, 0, 60);
+    SceneActorDelay_Configure(&actor->group.response, Octopus_ReturnToRoutePoint, 3, 0, 0, 60);
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
     SceneActorTerrain_ResumeDrawable(actor);
     ActorStatus_SetBodyBit(actor, 1);

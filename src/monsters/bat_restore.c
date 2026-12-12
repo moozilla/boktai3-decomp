@@ -1,3 +1,4 @@
+#include "engine/word_flags.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
 #include "global.h"
 #include "player/player.h"
@@ -144,6 +145,13 @@ void Bat_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
     }
 }
 
+static inline void Bat_BeginDelayedRecovery(struct ChaseActor *actor)
+{
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
+    SceneActorChase_SetTypedState(actor, 3, 1, 0);
+    SceneActorChase_SetTypedControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
+}
+
 static inline u16 *Bat_PrepareLanding(struct ChaseActor *actor, s32 frame)
 {
     struct DisplaySequenceState *animation;
@@ -166,37 +174,32 @@ static inline u16 *Bat_PrepareLanding(struct ChaseActor *actor, s32 frame)
 void Bat_UpdateLandingRecovery(struct ChaseActor *actor, s32 frame)
 {
     struct SceneActorChaseGroup *group = &actor->group;
-    u16 *reactionFlags;
-    reactionFlags = Bat_PrepareLanding(actor, frame);
+    u16 *reactionFlags = Bat_PrepareLanding(actor, frame);
     if (!actor->base.restart)
         return;
     actor->base.stepDone = 1;
     if (SceneActorChase_QueryMotionFlagComponent(actor, 2)) {
-        SceneActorChase_SetState(actor, 3, 0, 0);
-        SceneActorChase_SetControl(actor, group->contactControl, 7);
-        SceneActorChase_ClearBits(reactionFlags, 0x983);
+        SceneActorChase_SetTypedState(actor, 3, 0, 0);
+        SceneActorChase_SetTypedControl(actor, group->contactControl, 7);
+        HalfwordFlags_Clear(reactionFlags, 0x983);
         return;
     }
     if (SceneActorChase_QueryMotionFlagComponent(actor, 0x80)) {
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
-        SceneActorChase_SetState(actor, 3, 1, 0);
-        SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-        SceneActorDelay_Prepare((void *)&group->saved, group->common.gate.control, 12, 30);
+        Bat_BeginDelayedRecovery(actor);
+        SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12, 30);
         SceneActorChase_Arrive(actor);
         return;
     }
-    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
-    SceneActorChase_SetState(actor, 3, 1, 0);
-    SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-    SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 60);
+    Bat_BeginDelayedRecovery(actor);
+    SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 60);
     actor->base.field2C2 = 64;
     SceneActorChase_SetActorFlags(actor, 0x10);
     SceneActorChase_ClearMotionFlagComponent(actor, 0x20);
     SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
     if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                   group->destination)) {
-        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
-        SceneActorChase_SetState(actor, 3, 0, 0);
+        SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 0);
+        SceneActorChase_SetTypedState(actor, 3, 0, 0);
         return;
     }
     group->destination->pad = 1;

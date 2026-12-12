@@ -878,7 +878,7 @@ s32 Vorn_TryRestorePatrolRoute(struct ChaseActor *actor)
     Chase_SetState(actor, 3, 1, 0);
     Chase_SetCtl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     MonsterInit_SetBehaviorFlags(actor, 16);
-    SceneActorDelay_Prepare((void *)&group->saved, actor->base.onStanding, 9, 30);
+    SceneActorDelay_Prepare(&group->response, actor->base.onStanding, 9, 30);
     destination = group->destination;
     route = &group->homeRoute;
     destination->x = route->point->x;

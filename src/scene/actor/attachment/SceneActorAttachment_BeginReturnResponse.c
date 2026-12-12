@@ -69,7 +69,7 @@ void SceneActorAttachment_BeginReturnResponse(struct ChaseActor *actor)
         SceneActorAttachment_ReplaceResponseSlot(owner, 0, 1, actor->base.category);
         SceneActorTerrain_EnterState(actor, 3, 1, 0);
         SceneActorTerrain_InstallControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
+        SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 30);
         SceneActorChase_SetBehaviorFlags(actor, 0x10);
         SceneActorChase_SetMotionFlags(actor, 0x1000);
         group->destination->pad = 0;

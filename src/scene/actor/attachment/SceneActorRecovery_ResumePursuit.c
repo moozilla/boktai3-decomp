@@ -14,7 +14,7 @@ void SceneActorRecovery_ResumePursuit(struct ChaseActor *object)
     SceneActorChase_SetState(actor, 3, 1, 0);
     if (ActorStatus_MotionFlags(actor, 0x80)) {
         if (SceneActorChase_Arrive(object)) {
-            SceneActorDelay_Prepare(&group->saved, group->common.gate.control, 12, 60);
+            SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12, 60);
             SceneActorChase_GroupClearFlags(group, 4);
         }
     } else {
@@ -24,7 +24,7 @@ void SceneActorRecovery_ResumePursuit(struct ChaseActor *object)
             Callback_InvokeActor(actor, group->fallback);
             return;
         }
-        SceneActorDelay_Prepare(&group->saved, actor->base.onAlternateEntry, 7, 60);
+        SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 60);
         {
             struct SceneActorRegistryControl *control = &group->common.control;
             if (ActorStatus_BehaviorFlags(actor, 0x200000))
