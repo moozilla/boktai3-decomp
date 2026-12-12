@@ -149,3 +149,22 @@ class GearTests(unittest.TestCase):
                     for name in ("swords", "accessories"):
                         expected.append(sum(1 << s["slot"] for s in slots[name]))
             self.assertEqual(struct.unpack("<17I", data), (*expected, 0x12345678))
+
+    def test_project(self):
+        changes = {"swords": {"0": {"upgrades": [37, 3, 4, None, None]}},
+                   "accessories": {"11": {"forgeRank": 255, "element": 0}}}
+        original = gear.describe()["source"]
+        self.assertEqual(gear.evaluate(0, 11, source=original)["grade"], 1)
+        self.assertEqual(gear.evaluate(0, 11, source=gear.edited(changes))["kind"], 37)
+        image, r = gear.apply(changes)
+        self.assertEqual(len(r["ranges"]), 2)
+        self.assertEqual(gear.apply({}, image), (image, {"ranges": []}))
+        with self.assertRaisesRegex(ValueError, "collision"):
+            gear.apply({"swords": {"0": {"baseValue": 400}}}, image)
+        result, r = gear.apply({"specials": {"1": {"cost": 255}}}, image)
+        self.assertEqual(result[0xE60F4E], 255)
+        self.assertEqual(result[0xE60944], 37)
+        for bad in ({"swords": {"00": {}}}, {"items": {"0": {"id": 0}}}, {"other": {}},
+                    {"swords": {0: {}}}, {"specials": {"0": {}}}, {"accessories": {"11": {"slot": 5}}}):
+            with self.assertRaises(ValueError):
+                gear.apply(bad)
