@@ -73,6 +73,11 @@
 #outcome div+div { margin-top:3px }
 #site-guards .link { max-width:100%; text-overflow:ellipsis; overflow:hidden; display:inline-block; text-align:left }
 #stage-controls { padding:0 16px 10px }
+#entrance-note { font-size:12px; line-height:1.48; padding:0 16px 10px; overflow-wrap:anywhere }
+#entrance-note label { display:flex; gap:8px; align-items:baseline; cursor:pointer }
+#entrance-note label[hidden] { display:none }
+#assist { margin:0; accent-color:var(--accent) }
+#condition { color:var(--muted) }
 #stage-controls select { flex:1 }
 #stage-controls #arrival { flex:1.7 }
 #movement-filter { cursor:pointer; display:flex; align-items:center; gap:5px; color:var(--muted); font-size:12px }

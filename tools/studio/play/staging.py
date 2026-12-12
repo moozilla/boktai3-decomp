@@ -58,23 +58,61 @@ def select(scene, entrance=None):
     return next(r for r in options if r["id"] == entrance)
 
 
-def staging_save(name, scene, entrance):
-    """Use the game's Continue path, including both checksums and the door latch."""
+def _source(name):
     path = saves().get(name) if isinstance(name, str) else None
     if not path:
         raise ValueError("Choose a local checkpoint for the player's equipment and progress")
-    entry = select(scene, entrance)
-    return continue_at(path, entry.get("caller", scene), entry["id"])
+    return path
 
 
-def continue_at(path, scene, entrance):
-    """Encode a checked destination supplied by a room or course launcher."""
+def _load(path):
     from assets import saves as battery
     original = battery.read_sav(path)
     current = battery.current(original)
     if current is None:
         raise ValueError("Both copies of this save have invalid checksums")
-    regions = {key: bytearray(current[key]) for key in battery.REGIONS}
+    return original, {key: bytearray(current[key]) for key in battery.REGIONS}
+
+
+def prerequisites(name, scene, entrance):
+    from .guards import plan
+    _, regions = _load(_source(name))
+    _, result = plan(regions["vars"], select(scene, entrance))
+    return result
+
+
+def prepare(name, scene, entrance, assist=True):
+    """Build both copies of a Continue battery without touching the save."""
+    from .guards import plan
+    if type(assist) is not bool:
+        raise ValueError("Choose whether to satisfy saved entrance conditions")
+    path = _source(name)
+    entry = select(scene, entrance)
+    original, regions = _load(path)
+    options = {}
+    if entry["guards"]:
+        proposed, options = plan(regions["vars"], entry)
+        options["assist"] = assist
+        if assist:
+            regions["vars"] = proposed
+        else:
+            options["suggested"] = options.pop("changes")
+    if "caller" in entry:
+        options["caller"] = entry["caller"]
+    return _encode(path, entry.get("caller", scene), entry["id"], original, regions), options
+
+
+def staging_save(name, scene, entrance, assist=True):
+    return prepare(name, scene, entrance, assist)[0]
+
+
+def continue_at(path, scene, entrance):
+    """Encode a checked destination supplied by a room or course launcher."""
+    return _encode(path, scene, entrance, *_load(path))
+
+
+def _encode(path, scene, entrance, original, regions):
+    from assets import saves as battery
     struct.pack_into("<I", regions["game"], 0x5a4, scene)
     struct.pack_into("<h", regions["vars"], 0x70, entrance)
     return battery.encode_sav(regions, header=original["header"], template=path)

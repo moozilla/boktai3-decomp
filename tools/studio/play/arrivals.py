@@ -19,6 +19,7 @@ def _location(inputs):
 
 def revision():
     inputs = [WASM, ROM, TYPES, HERE / "trial.mjs", HERE / "staging.py",
+              HERE / "guards.py", ROOT / "tools/assets/areas.py",
               HERE / "trial-check.mjs", ROOT / "tools/autopilot/lib/tick-samples.mjs",
               ROOT / "tools/autopilot/lib/rom.mjs", ROOT / "port/agent/session.mjs",
               ROOT / "port/agent/gameapi.mjs", ROOT / "port/agent/lib/core.js",
@@ -64,6 +65,8 @@ def catalog():
             if status not in ("moved", "player", "scene", "redirect", "caller", "stopped", "timeout"):
                 continue
             example = dict(status=status, save=TEMPLATE, image=r.get("colors", 0) > 1)
+            if r.get("setup", {}).get("changes"):
+                example["changes"] = r["setup"]["changes"]
             if status == "caller":
                 example["caller"] = r["caller"]
             if status in ("redirect", "caller"):

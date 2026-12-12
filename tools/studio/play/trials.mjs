@@ -44,7 +44,7 @@ export function createTrials({ session, scripts, mods, pictures, reset, catalog,
     let save = cmd.save || session.checkpoint || catalog().checkpoints[0]?.name;
     const first = !parked;
     const query = cmd.action === 'example' ? { name: cmd.name, key: cmd.key, phase: cmd.phase, inside: cmd.inside }
-      : { scene: cmd.scene, entrance: cmd.entrance, save };
+      : { scene: cmd.scene, entrance: cmd.entrance, save, assist: cmd.assist };
     const course = cmd.action === 'try_course';
     if (course) {
       const wanted = cmd.project?.save || '0071.sav';
@@ -87,6 +87,8 @@ export function createTrials({ session, scripts, mods, pictures, reset, catalog,
         'Hold A and S for L + R, then steer with ↑ and ↓. Export just the course or include the launch scripts.';
     } else $('parked-info').textContent = 'Room ' + parked.scene + ' is paused at frame ' + parked.frame +
       '. You can return with the script changes. Progress stays separate.';
+    if (trial.setup?.changes?.length) $('parked-info').textContent += ' Trial only · ' +
+      trial.setup.changes.map(x => x.name + ' ' + x.before + ' → ' + x.after).join(', ');
     await scripts.restored();
     if (example?.phase === 'play') {
       const steps = example.actions.map(([keys, frames]) => ({ keys, frames }));
@@ -145,7 +147,7 @@ export function createTrials({ session, scripts, mods, pictures, reset, catalog,
   $('try-room').onclick = run(async () => {
     if (!await confirmExit(false, false)) return;
     await execute({ action: 'stage', scene: Number($('try-room').dataset.room),
-      entrance: Number($('arrival').value), save: $('trial-base').value, discard: true });
+      entrance: Number($('arrival').value), assist: $('assist').checked, save: $('trial-base').value, discard: true });
   });
   for (const [id, keep] of [['end-trial', false], ['bring-back', true]]) {
     $(id).onclick = run(async () => {

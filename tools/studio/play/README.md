@@ -71,6 +71,17 @@ scripts on a temporary copy of the selected checkpoint. The copy changes
 the scene and entrance, sets the normal door latch and recomputes the two
 sets of battery checksums. No file in the save bank changes.
 
+Some entrances require story progress, a mission or a flag. Studio shows
+the values it would change under the entrance picker. Uncheck **Adjust
+trial copy** to try the unmodified values. The assistant can pass
+`assist: false` to `studio_stage`. Read `trial.changes` for applied values,
+`trial.suggested` for skipped changes and `trial.unresolved` for conditions
+that need the running game. The prerequisites come from the original
+script. A mod can change those rules. Local variables, native commands
+and unsupported expressions stay untouched. The room survey records
+every adjustment. Add `--raw` to put a second run without them in the
+`unassisted` directory. See the [Dark Castle test](../../../notes/room-5717_2026-12-12.md).
+
 A trial can enter a cutscene or send you to a different room. Try another
 entrance or a save with different progress. You can move between trial
 rooms with the installed scripts. Only the original game stays parked.

@@ -21,7 +21,7 @@ ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools/studio")]
 from play import saves
 from play.arrivals import TEMPLATE, location, revision
-from play.staging import CALLERS, entries, staging_save
+from play.staging import CALLERS, entries, prepare
 
 
 def atomic(path, data):
@@ -30,11 +30,16 @@ def atomic(path, data):
     os.replace(f.name, path)
 
 
-def trial(out, save, scene, entrance, rom=False):
+def trial(out, save, scene, entrance, rom=False, raw=False):
     bank = scene is None
-    battery = saves()[save].read_bytes() if bank else staging_save(save, scene, entrance)
+    if bank:
+        battery, setup = saves()[save].read_bytes(), {}
+    else:
+        battery, setup = prepare(save, scene, entrance, not raw)
     name = save if bank else f"{scene}-{entrance}"
     row = dict(scene=scene, entrance=entrance, save=save, digest=hashlib.sha256(battery).hexdigest())
+    if setup:
+        row["setup"] = setup
     start = time.monotonic()
     with tempfile.TemporaryDirectory(dir=out) as d:
         checkpoint, image = Path(d) / "test.sav", Path(d) / "frame.png"
@@ -87,12 +92,14 @@ def verify(row):
     return "different" if check["first"] or check["pixels"] else "agree"
 
 
-def run(save=TEMPLATE, scenes=None, each=False, bank=False, rom=False, jobs=1, force=False, progress=print, only=None):
+def run(save=TEMPLATE, scenes=None, each=False, bank=False, rom=False, jobs=1, force=False, progress=print, only=None, raw=False):
     if bank:
         dest = revision() / "bank"
         queue = [(name, name, None, None) for name in saves() if only is None or name == only]
     else:
         dest = location(save)
+        if raw:
+            dest /= "unassisted"
         index = entries()
         choices = [(scene, index[scene]) for scene in scenes or sorted(index)]
         queue = []
@@ -115,7 +122,7 @@ def run(save=TEMPLATE, scenes=None, each=False, bank=False, rom=False, jobs=1, f
                     and (not bank or row["digest"] == hashlib.sha256(saves()[checkpoint].read_bytes()).hexdigest())
                     and (not rom or verify(row) in ("agree", "different"))):
                 return row
-        row = trial(dest, checkpoint, scene, entry, rom)
+        row = trial(dest, checkpoint, scene, entry, rom, raw)
         atomic(filename, json.dumps(row).encode())
         progress(name, row["status"], row["ms"], verify(row))
         return row
@@ -132,12 +139,13 @@ def main():
     parser.add_argument("--bank", action="store_true", help="play the local saves without staging rooms")
     parser.add_argument("--rom", action="store_true", help="also replay on mGBA and fail on any difference")
     parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument("--raw", action="store_true", help="try entrances without adjusting saved conditions")
     parser.add_argument("--force", action="store_true", help="repeat completed trials")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("Choose at least one job")
-    if args.bank and (args.scenes or args.each or args.save != TEMPLATE):
-        parser.error("--bank uses the unmodified checkpoints, without --scenes, --each or --save")
+    if args.bank and (args.scenes or args.each or args.raw or args.save != TEMPLATE):
+        parser.error("--bank uses the unmodified checkpoints, without --scenes, --each, --raw or --save")
     if not args.bank and args.save not in saves():
         parser.error("Unknown local save")
     if args.scenes and set(args.scenes) - entries().keys():

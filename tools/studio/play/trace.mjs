@@ -101,7 +101,8 @@ export function createTrace({ session, execute, api, run, pane, trials, chosen, 
         const who = element('span');
         who.append(element('b', label({ scene: row.actual, save: row.save })), element('small',
           (row.entrance == null ? 'Save ' + row.save.split('.')[0] : 'Room ' + row.scene + ' · entrance ' + row.entrance) +
-          ' · ' + (row.phase === 'play' ? 'playing' : 'loading') + ' · frame ' + row.frame));
+          ' · ' + (row.phase === 'play' ? 'playing' : 'loading') + ' · frame ' + row.frame +
+          (row.changes ? ' · adjusted start' : '')));
         b.append(image, who, element('small', row.checked ? 'mGBA ✓' : row.checked === false ? 'Review' : 'Port'));
         body.append(b);
       }

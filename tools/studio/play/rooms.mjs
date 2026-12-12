@@ -480,15 +480,42 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
     $('trial-base').replaceChildren(...info().checkpoints.map(c => new Option(
       c.name === 'ShinBok2.sav' ? 'Test save' : 'Save ' + c.name.replace(/\.sav$/, ''), c.name)));
     if (session.checkpoint) $('trial-base').value = session.checkpoint;
-    function guidance() {
+    let request = 0;
+    async function guidance() {
+      const ticket = ++request;
+      $('entrance-note').hidden = true;
+      $('assist').checked = session.setup?.scene !== id || session.setup?.entrance !== Number($('arrival').value)
+        || session.setup.assist !== false;
+      $('try-room').disabled = false;
       const t = room.entrances.find(e => e.id === Number($('arrival').value));
       const e = t?.test;
       $('arrival').title = t?.caller ? 'Script ' + t.caller + ' supplies the required callbacks.' : !e ? 'No trial recorded at this entrance' :
         testNames[e.status] + ' with ' + e.save + (e.direction ? ' · ' + e.direction + ' vs. standing still over 15 frames' :
           e.to ? ' · redirected to ' + e.to : '') + '. The result can change with your save and scripts.';
+      if (!t?.guards.length || !$('trial-base').value) return;
+      $('try-room').disabled = true;
+      const current = () => ticket === request && token === serial;
+      try {
+        const r = await api('prerequisites', { scene: id, entrance: t.id, save: $('trial-base').value });
+        if (!current()) return;
+        const changes = r.changes.map(x => x.name + ' ' + x.before + ' → ' + x.after);
+        $('assist').parentElement.hidden = changes.length === 0;
+        $('assist-text').textContent = 'Adjust trial copy · ' + changes.join(', ');
+        $('condition').textContent = r.unresolved.length ? 'Depends on the running script. No extra changes. ' +
+          r.unresolved.join(' and ') : changes.length ? '' : 'This save meets the entrance conditions.';
+        $('entrance-note').title = 'From the original script · ' + t.guards.join(' and ');
+        $('entrance-note').hidden = false;
+      } catch (err) {
+        if (current()) {
+          $('assist').checked = false;
+          toast(err.message);
+        }
+      } finally {
+        if (current()) $('try-room').disabled = false;
+      }
     }
     guidance();
-    $('arrival').onchange = guidance;
+    $('trial-base').onchange = $('arrival').onchange = guidance;
     $('try-room').dataset.room = id;
     $('try-room').textContent = session.setup ? 'Try another start' : 'Try room';
     $('inventory').hidden = false;

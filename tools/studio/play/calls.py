@@ -50,6 +50,8 @@ def _read(inputs, stamps):
                     continue
                 record = dict(key=key, save=save, scene=scene, entrance=entry, status=row["status"],
                               actual=row["start"].get("scene"), actions=row["actions"], digest=row["digest"])
+                if row.get("setup", {}).get("changes"):
+                    record["changes"] = row["setup"]["changes"]
                 if "check" in row:
                     c = row["check"]
                     record["checked"] = "error" not in c and c["first"] is None and c["pixels"] == 0
@@ -65,6 +67,13 @@ def _read(inputs, stamps):
                 continue
     symbols = json.loads(TYPES.read_text())["functions"]
     functions = {name: (a & ~1) for name, a in symbols.items()}
+    # Coverage uses the ROM load address. Hooks and actors use the
+    # execution address for functions copied to IWRAM.
+    for addr in set(functions.values()):
+        if 0x03000000 <= addr < 0x0300110c:
+            hits = index.pop(addr - 0x03000000 + 0x08000350, None)
+            if hits is not None:
+                index[addr] = hits
     return functions, index, db
 
 
@@ -83,7 +92,7 @@ def _rows(hits, db, phase=None):
 
 def _rank(row):
     return (row.get("checked") is False, row["phase"] != "play", row["entrance"] is not None,
-            row["status"] != "moved", not row.get("checked"), row["frame"])
+            bool(row.get("changes")), row["status"] != "moved", not row.get("checked"), row["frame"])
 
 
 def search(data):

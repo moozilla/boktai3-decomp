@@ -94,7 +94,7 @@ def replay(tape, save, edits, setup=None, *, courses=None):
                 from . import course
                 battery, _ = course.battery(save)
             else:
-                battery = staging_save(save, setup["scene"], setup["entrance"])
+                battery = staging_save(save, setup["scene"], setup["entrance"], setup.get("assist", True))
             if hashlib.sha256(battery).hexdigest() != setup["digest"]:
                 raise ValueError("The source save changed since starting this trial")
             checkpoint = out / "trial.sav"

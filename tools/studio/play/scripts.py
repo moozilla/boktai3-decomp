@@ -67,7 +67,7 @@ def compile_many(edits, start=None):
 
 
 def stage(data):
-    from .staging import staging_save, select
+    from .staging import prepare, select
     from . import saves
 
     example = None
@@ -82,10 +82,8 @@ def stage(data):
         setup = None
     else:
         chosen = select(scene, entry)
-        body = staging_save(name, scene, chosen["id"])
-        setup = dict(scene=scene, entrance=chosen["id"], digest=hashlib.sha256(body).hexdigest())
-        if "caller" in chosen:
-            setup["caller"] = chosen["caller"]
+        body, options = prepare(name, scene, chosen["id"], True if example else data.get("assist", True))
+        setup = dict(scene=scene, entrance=chosen["id"], digest=hashlib.sha256(body).hexdigest(), **options)
     if example and hashlib.sha256(body).hexdigest() != example["digest"]:
         raise ValueError("The checkpoint changed. Refresh the survey.")
     edits = data.get("edits", [])
@@ -130,6 +128,9 @@ def route(h, local_page):
         if action in ("examples", "record"):
             from . import calls
             return h.send(200, calls.search(data) if action == "examples" else calls.record(data["save"]))
+        if action == "prerequisites":
+            from .staging import prerequisites
+            return h.send(200, prerequisites(data["save"], data["scene"], data["entrance"]))
         if action == "compare":
             # A ROM replay lasts seconds. Allow source browsing and compilation
             # to proceed while the harness works on its private copy.
