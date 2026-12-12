@@ -1,116 +1,105 @@
-#include "global.h"
+#include "link/wireless/wireless_trade_menu.h"
+#include "engine/math/random.h"
+#include "system/game_state/game_state.h"
 #include "engine/ram.h"
-#include "engine/engine_globals.h"
-// Tentative panel/save fields for selecting two available entries in each group.
-struct P {
-    u8 pad[0x64];
-    u32 count, leftCount, rightCount, leftMask, rightMask, extraMask;
-};
-struct Save {
-    u8 pad[0x50];
-    s16 selected[3];
-    u8 pad2[0x12];
-    s16 leftRows[8], extraRows[8];
-};
-struct ItemInfo {
-    u8 enabled;
-    u8 pad[31];
-};
-extern struct Save *gGameState;
-int Mod(int, int);
-void Inventory_GetEquippedDescriptor(int, struct ItemInfo *);
-int Frame_GetAction(int);
-void Lens_Equip(int, int);
-void Lens_ClearEquippedSlot(int);
-static inline u32 Random_Bits(u32 mask)
-{
-    u32 index = (gRandomIndex + 1) & 1023;
-    gRandomIndex = index;
-    return ((u16 *)RANDOM_TABLE_ADDR)[index] & mask;
-}
-void WirelessGameMenu_InitItemChoices(struct P *p)
-{
-    struct ItemInfo info;
-    int start, i, n, item, range, other;
-    int missing, usable;
-    u32 mask;
-    int count = p->count;
+#include "player/player.h"
 
-    if (!count || !p->rightCount)
+s32 Mod(s32, s32);
+void Inventory_GetEquippedDescriptor(u32, void *);
+s32 Frame_GetAction(s32);
+void Lens_Equip(s32, s32);
+void Lens_ClearEquippedSlot(u32);
+
+static inline void WirelessGameMenu_SelectFirstSlot(s16 *slot)
+{
+    *slot = 0;
+}
+
+/* Draw two swords and two frames. If the draw leaves a vacancy and
+ * lacks the default type, fill the first vacancy from inventory slot zero. */
+void WirelessGameMenu_InitItemChoices(struct WirelessGameExchange *menu)
+{
+    enum { SWORD_CHOICES = 16, FRAME_CHOICES = 8 };
+    struct PlayerActionDescriptor descriptor;
+    s32 start, slot, candidate, item;
+    s32 hasEmptySlot, hasDefault;
+    u16 step;
+    u32 available;
+
+    if (!menu->itemCount || !menu->extraItemCount)
         return;
-    i = 0;
-    start = count;
-    for (; i <= 7; i++)
-        *(gGameState->leftRows + i) = -1;
-    start = Mod(gSceneEffectPalettePhase, start);
-    missing = 0;
-    usable = 0;
-    mask = p->leftMask;
-    i = 0;
-    range = 15;
-    for (; i <= 1; i++) {
-        for (n = start; n < start + 16; n++) {
-            item = n & range;
-            if (mask & (1 << item)) {
-                *(gGameState->leftRows + i) = item;
-                mask &= ~(1 << item);
-                start = n;
+
+    for (slot = 0; slot < 8; slot++)
+        *(gGameState->equippedSlots + slot) = -1;
+    start = Mod(gSceneEffectPalettePhase, menu->itemCount);
+
+    hasEmptySlot = 0;
+    hasDefault = 0;
+    available = menu->itemMask;
+    for (slot = 0; slot < 2; slot++) {
+        for (candidate = start; candidate < start + SWORD_CHOICES; candidate++) {
+            item = candidate & (SWORD_CHOICES - 1);
+            if (available & (1 << item)) {
+                *(gGameState->equippedSlots + slot) = item;
+                available &= ~(1 << item);
+                start = candidate;
                 break;
             }
         }
-        if (*(gGameState->leftRows + i) < 0)
-            missing = 1;
-        else {
-            Inventory_GetEquippedDescriptor(i, &info);
-            if (!info.enabled)
-                usable = 1;
+        if (*(gGameState->equippedSlots + slot) < 0) {
+            hasEmptySlot = 1;
+        } else {
+            Inventory_GetEquippedDescriptor(slot, &descriptor);
+            if (descriptor.kind == 0)
+                hasDefault = 1;
         }
-        start += Random_Bits(range);
+        step = Random_NextSample() & (SWORD_CHOICES - 1);
+        start += step;
     }
-    other = p->rightCount;
-    if (missing && !usable) {
-        for (i = 0; i <= 1; i++) {
-            if (*(gGameState->leftRows + i) < 0) {
-                *(gGameState->leftRows + i) = 0;
-                break;
-            }
-        }
-    }
-    for (i = 0; i <= 7; i++)
-        *(gGameState->extraRows + i) = -1;
-    start = Mod(gSceneEffectPalettePhase, other);
-    missing = 0;
-    usable = 0;
-    mask = p->extraMask;
-    i = 0;
-    range = 7;
-    for (; i <= 1; i++) {
-        for (n = start; n < start + 8; n++) {
-            item = n & range;
-            if (mask & (1 << item)) {
-                *(gGameState->extraRows + i) = item;
-                mask &= ~(1 << item);
-                start = n;
-                break;
-            }
-        }
-        if (*(gGameState->extraRows + i) < 0)
-            missing = 1;
-        else if (Frame_GetAction(*(gGameState->extraRows + i)) == 1)
-            usable = 1;
-        start += Random_Bits(range);
-    }
-    if (missing && !usable) {
-        for (i = 0; i <= 1; i++) {
-            if (*(gGameState->extraRows + i) < 0) {
-                *(gGameState->extraRows + i) = 0;
+    if (hasEmptySlot && !hasDefault) {
+        for (slot = 0; slot < 2; slot++) {
+            if (*(gGameState->equippedSlots + slot) < 0) {
+                *(gGameState->equippedSlots + slot) = 0;
                 break;
             }
         }
     }
-    *gGameState->selected = 0;
+
+    for (slot = 0; slot < 8; slot++)
+        *(gGameState->equippedSlots + 8 + slot) = -1;
+    start = Mod(gSceneEffectPalettePhase, menu->extraItemCount);
+
+    hasEmptySlot = 0;
+    hasDefault = 0;
+    available = menu->extraItemMask;
+    for (slot = 0; slot < 2; slot++) {
+        for (candidate = start; candidate < start + FRAME_CHOICES; candidate++) {
+            item = candidate & (FRAME_CHOICES - 1);
+            if (available & (1 << item)) {
+                *(gGameState->equippedSlots + 8 + slot) = item;
+                available &= ~(1 << item);
+                start = candidate;
+                break;
+            }
+        }
+        if (*(gGameState->equippedSlots + 8 + slot) < 0)
+            hasEmptySlot = 1;
+        else if (Frame_GetAction(*(gGameState->equippedSlots + 8 + slot)) == 1)
+            hasDefault = 1;
+        step = Random_NextSample() & (FRAME_CHOICES - 1);
+        start += step;
+    }
+    if (hasEmptySlot && !hasDefault) {
+        for (slot = 0; slot < 2; slot++) {
+            if (*(gGameState->equippedSlots + 8 + slot) < 0) {
+                *(gGameState->equippedSlots + 8 + slot) = 0;
+                break;
+            }
+        }
+    }
+    WirelessGameMenu_SelectFirstSlot(&gGameState->itemSlot);
     Lens_Equip(0, 0);
-    for (i = 1; i <= 7; i++)
-        Lens_ClearEquippedSlot(i);
-    gGameState->selected[2] = 0;
+    for (slot = 1; slot < 8; slot++)
+        Lens_ClearEquippedSlot(slot);
+    WirelessGameMenu_SelectFirstSlot(&gGameState->selectedLensSlot);
 }
