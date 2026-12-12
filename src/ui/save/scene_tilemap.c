@@ -1,4 +1,5 @@
 #include "ui/save/scene_tilemap.h"
+#include "engine/video/bg_visibility.h"
 #include "gba/io_reg.h"
 
 void SaveMenu_ClearSingleton(void)
@@ -304,7 +305,7 @@ s32 TilemapPanel_Initialize(struct TilemapPanel *panel)
     }
     Bg_SetPriority(2, 3);
     REG_BG2HOFS = 0;
-    Bg_EnableDisplay(DISPCNT_BG2_ON);
+    Bg_ShowLayer(BG_LAYER_2);
     gBgRecords[2].y = 0;
     TilemapPanel_DrawRegion(panel, 0, 0, 0, 0, 8, 1, 4, 20, 0, 0);
     panel->drawnX = 0x100;
