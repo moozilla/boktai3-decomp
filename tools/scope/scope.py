@@ -3465,6 +3465,25 @@ def later_holders_only(holders, calls, rec, recs):
     return all(x >= 16 and recs.get(x, ("L",))[0] == "G" and recs[x][1] > rec[1] for x in holders)
 
 
+def explain_retry(attempts, got):
+    """Show the successful retry. A shared hard register in the ROM cannot prove an extra conflict."""
+    if not attempts or not attempts[-1]["retrying"] or attempts[-1]["final"] != got:
+        return
+    retry = attempts[-1]
+    free = set(range(16)) - retry["used1"]
+    reusable = free & (retry["sofar"] - retry["someone"])
+    print(f"    retry_global_alloc -> find_reg: allowed by class and conflicts {regset(free)},"
+          f" reusable in pass 0 {regset(reusable)}.")
+    if retry["first"] < 0:
+        return
+    print(f"    pass {retry['passno']} selected {rname(retry['first'])}"
+          + (f", then a preference changed it to {rname(got)}." if retry["first"] != got else "."))
+    first = next((entry for entry in attempts if not entry["retrying"] and entry["final"] >= 0), None)
+    if first and got not in first["sofar"] and got in reusable:
+        print(f"    {rname(got)} joined regs_used_so_far after the initial allocation."
+              " Check allocation order with inverse before assuming a different live range.")
+
+
 def explain_alloc(wd, func, pseudo, want, got, nm, at):
     """Why PSEUDO got hard register GOT and not WANT (the ROM's)."""
     recs, conf, hard = alloc_records(wd, func), conflicts(wd), hard_of(wd)
@@ -3528,23 +3547,9 @@ def explain_alloc(wd, func, pseudo, want, got, nm, at):
         print(f"    {nm(pseudo)} has no allocation record; it got {rname(got)}, the ROM has {rname(want)}.")
     if rec and rec[0] == "G" and rec[6] != got:
         before = "no register" if rec[6] < 0 else rname(rec[6])
-        print(f"    global alloc gave it {before}; reload then needed {before} for its own spill registers, evicted"
-              f" it and re-placed it in {rname(got)} (retry_global_alloc -> find_reg: pass 0 only reuses a register"
-              f" already in use that no conflicting pseudo prefers, pass 1 takes the first free one, r0 to r15)."
-              if rec[6] >= 0 else
-              f"    global alloc left it without a register; reload placed it in {rname(got)} afterwards"
-              f" (retry_global_alloc -> find_reg, first free register in r0 to r15 order).")
-        print(f"    so {rname(got)} vs {rname(want)} is decided by which registers are in use and free at that"
-              f" point. what-if: AGBCC_FORCE={kref(wd, func, pseudo)}:{want}")
-        rom = rom_hard(wd)
-        pc0 = conf.get(pseudo, (set(), set()))[0]
-        for x in sorted(y for y in rom if rom[y] == got and y != pseudo)[:3]:
-            if x in pc0:
-                print(f"    the ROM keeps {nm(x)} in {rname(got)} too, and the two conflict in the draft as well")
-            else:
-                print(f"    the ROM keeps {nm(x)} in {rname(got)}; in the draft {nm(x)} and {nm(pseudo)} are never live"
-                      f" at the same time, so {rname(got)} was free. In the original {nm(x)} must still be live"
-                      f" somewhere during {nm(pseudo)}'s life (`life {x}` vs `life {pseudo}`)")
+        print(f"    global allocation gave it {before}. After reload it occupies {rname(got)}.")
+        explain_retry(find_reg_view(wd, func).get(pseudo, []), got)
+        print(f"    what-if: AGBCC_FORCE={kref(wd, func, pseudo)}:{want}")
         return
     if rec and rec[0] == "G" and rec[5] and want < 4:
         print(f"    it lives across a call, so r0-r3 are unavailable to it: the ROM's value does not cross that call.")

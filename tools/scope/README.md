@@ -462,6 +462,15 @@ if the inverse trace is missing. No diagnostic settings go into a matching build
   blocker. A local occupant also requires a measured eviction. For one
   direct random-table assignment, it checks the typed layout in a
   temporary draft. See [SpiralBurst and controls](../../notes/spiral-burst_2026-12-12.md).
+* An isolated high-register difference can come from the order of the
+  initial **low** allocations. `why` prints the registers available
+  when reload actually retried the value. `inverse` compares those
+  against the initial `regs_used_so_far`. If a single conflicting
+  constant could win the last low slot by losing its equivalence,
+  it tests that prediction. The replay has to change who retried and
+  reproduce both high placements. See Hresvelgr_UpdateBoundaryBarrage
+  at 081A0BC8. Another use of the same high register in the ROM does
+  not establish that an extra live-range conflict is needed.
 * A ROM load through a computed address can correspond to a draft load
   with a small immediate offset, or vice versa. `field_address.py` uses
   this operand difference, one uniquely defined pointer to a nested
