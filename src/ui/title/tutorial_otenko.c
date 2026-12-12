@@ -238,6 +238,18 @@ void TutorialOtenko_OnInteractionChildRelease(struct ActorAnimController *,
 
 void TutorialOtenko_OnInteractionChildDelay(struct ActorAnimController *, struct ActorChildSlot *);
 
+/* Install the callback and mark its first tick for child_take. */
+static inline void InteractionPartner_SetCallback(
+    struct InteractionPartner *q,
+    void (*fn)(struct ActorAnimController *, struct ActorChildSlot *))
+{
+    q->fn = fn;
+    {
+        u8 one = 1;
+        q->flags |= one;
+    }
+}
+
 // Tentative: accept a nearby interaction when facing, height and input permit it.
 
 void TutorialOtenko_TryInteraction(struct ActorAnimController *p, struct InteractionPartner *q)
@@ -292,27 +304,11 @@ void TutorialOtenko_TryInteraction(struct ActorAnimController *p, struct Interac
     p->option = q->option;
     if (q->flags & 16) {
         TutorialOtenko_SetState(p, 1, 3);
-        {
-            void (*fn)(struct ActorAnimController *, struct ActorChildSlot *) =
-                TutorialOtenko_OnInteractionChildRelease;
-            q->fn = fn;
-        }
-        {
-            u8 one = 1;
-            q->flags |= one;
-        }
+        InteractionPartner_SetCallback(q, TutorialOtenko_OnInteractionChildRelease);
         TutorialOtenko_SetInteractionControlFlag(p);
     } else {
         TutorialOtenko_SetState(p, 1, 2);
-        {
-            void (*fn)(struct ActorAnimController *, struct ActorChildSlot *) =
-                TutorialOtenko_OnInteractionChildDelay;
-            q->fn = fn;
-        }
-        {
-            u8 one = 1;
-            q->flags |= one;
-        }
+        InteractionPartner_SetCallback(q, TutorialOtenko_OnInteractionChildDelay);
         TutorialOtenko_BeginInteractionSoundSequence(p);
     }
 }
