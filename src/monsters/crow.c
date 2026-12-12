@@ -1,3 +1,4 @@
+#include "scene/motion/scene_actor_displacement.h"
 #include "scene/collision/contact_actor.h"
 #include "monsters/crow.h"
 #include "global.h"
@@ -199,36 +200,6 @@ void Crow_OnSpecialAnimation(struct ChaseActor *actor)
     SceneActorAnimation_SelectDirectionalEntry(actor, 0xe);
 }
 
-static inline s32 Crow_QuarterMotion(s32 n)
-{
-    if (n >= 0)
-        n = n >> 2;
-    else
-        n = -((-n) >> 2);
-    return n;
-}
-
-static inline u8 Crow_EaseReactionMotion(struct ChaseActor *actor)
-{
-    s32 x = Crow_QuarterMotion(actor->base.reactionStart.x - actor->base.reactionEnd.x);
-    s32 z = Crow_QuarterMotion(actor->base.reactionStart.z - actor->base.reactionEnd.z);
-    if (x > 200)
-        x = 200;
-    else if (x < -200)
-        x = -200;
-    if (z > 200)
-        z = 200;
-    else if (z < -200)
-        z = -200;
-    actor->base.body.motion.x += x;
-    actor->base.body.motion.z += z;
-    actor->base.reactionEnd.x += x;
-    actor->base.reactionEnd.z += z;
-    if (x == 0 && z == 0)
-        return 1;
-    return 0;
-}
-
 // confidence=low: eases the stored reaction displacement to its target before restoring idle.
 
 void Crow_RecoverFromDisplacement(struct ChaseActor *actor, s32 elapsed)
@@ -246,7 +217,7 @@ void Crow_RecoverFromDisplacement(struct ChaseActor *actor, s32 elapsed)
         m |= actor->base.reactionFlags;
         actor->base.reactionFlags = m;
     }
-    if (Crow_EaseReactionMotion(actor) && elapsed > 30) {
+    if (SceneActorDisplacement_Step(&actor->base) && elapsed > 30) {
 
         actor->base.colliderA.responseValue += 10;
         actor->base.stepDone = 1;
