@@ -315,14 +315,6 @@ int BatFlockBats_StartConvergence(struct GroupObjects *m, struct GroupQueue *q,
     return 0;
 }
 
-static inline int BatFlockBats_NextRandomValue(const u16 *table, u32 *index, u32 mask)
-{
-    u32 offset;
-    *index = (*index + 1) & mask;
-    offset = *index * 2;
-    return *(const u16 *)(offset + (u32)table);
-}
-
 int BatFlockBats_StartActorChase(struct GroupObjects *m, struct GroupQueue *q,
                                  struct GroupCommand *cmd)
 {
@@ -331,8 +323,7 @@ int BatFlockBats_StartActorChase(struct GroupObjects *m, struct GroupQueue *q,
     struct ContactPosition position;
     int i;
     struct GroupPiece *p;
-    u32 *index;
-    u32 mask;
+
     m->actorId = cmd->originX;
     actor = SceneBody_GetById(m->actorId);
     if (!actor)
@@ -340,23 +331,13 @@ int BatFlockBats_StartActorChase(struct GroupObjects *m, struct GroupQueue *q,
     position = actor->position;
     duration = (s16)cmd->originY;
     m->timer = 0;
-    index = &gRandomIndex;
-    mask = 1023;
-    for (i = 15, p = m->pieces; i >= 0; i--, p++) {
-        int angle;
-        int random;
+    for (i = 0, p = m->pieces; i < 16; i++, p++) {
         BatFlockBat_SetState(p, 3);
         p->target = position;
-        angle = Math_Atan2(p->target.x - p->position.x, p->target.z - p->position.z);
-        p->direction = angle;
-        {
-            union RandomTableView table = {gRandomTable};
-            random = BatFlockBats_NextRandomValue(table.samples, index, mask);
-            angle -= 16;
-            p->direction = angle + (random & 31);
-            p->duration = duration;
-            p->speed = (BatFlockBats_NextRandomValue(table.samples, index, mask) & 7) + 7;
-        }
+        p->direction = BatFlock_AngleTo(&p->position, &p->target);
+        p->direction += (Random_NextSample() & 31) - 16;
+        p->duration = duration;
+        p->speed = (Random_NextSample() & 7) + 7;
     }
     m->active = 1;
     return 0;
