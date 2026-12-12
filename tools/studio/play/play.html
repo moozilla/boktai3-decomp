@@ -26,6 +26,7 @@
     </div>
   </div>
   <div id="activity" hidden><strong>Agent connected</strong><span id="activity-text" role="status">Ready for a command</span>
+    <button id="point-agent" aria-pressed="false" aria-controls="point-bar" title="Pause and show your agent a spot, an actor or a move">Point it out</button>
     <button id="takeover" class="link">Disconnect</button></div>
   <div id="desk">
     <section id="game" aria-label="Game and rewind controls">
@@ -35,9 +36,21 @@
           <div id="outline" hidden><span></span></div>
           <canvas id="cue-trail" width="1440" height="960" hidden aria-label="Drag a destination to change the path"></canvas>
           <div id="ghost" hidden></div>
+          <canvas id="pointer-layer" width="960" height="640" hidden tabindex="-1"
+                  aria-label="Number spots or draw moves for your agent. Escape clears the marks."></canvas>
         </div>
         <div id="loading"><span id="message">Loading the checkpoint…</span><button id="build" hidden>Prepare the game</button></div>
         <output id="toast" aria-live="polite"></output>
+      </div>
+      <div id="point-bar" hidden>
+        <div><strong id="point-note" role="status"></strong>
+          <span>Tell your agent what to try. The game stays unchanged until you play or edit.</span>
+        </div>
+        <div class="row">
+          <button id="point-focus" title="Number the actor selected in the inspector">Mark selected</button>
+          <button id="point-undo">Undo mark</button>
+          <button id="point-copy" title="Copy how to read your marks, then add your own instructions in chat">Copy request</button>
+        </div>
       </div>
       <div class="transport">
         <button id="toggle" aria-label="Play" title="Play or pause (Space)"><i data-icon="play"></i></button>
@@ -408,6 +421,7 @@
 <dialog id="pair">
   <form method="dialog" class="row"><h2>Connect a local agent</h2><button>Close</button></form>
   <p>An agent running in this checkout can see the game, play, edit actors, recompile scripts, run live JavaScript mods in QuickJS, export an IPS and return to saved frames. Your battery saves stay untouched.</p>
+  <p>After connecting, use <strong>Point it out</strong> to number people or places and sketch moves. Tell your agent to read your marks with <code>studio_direction</code>.</p>
   <p>Give an agent this command for its MCP server. The command also works from the project root in a terminal with a JSON action.</p>
   <pre><code id="mcp-command">build/venv/bin/python tools/studio/play/mcp_server.py</code></pre>
   <p>Only connect on a computer you trust. Local programs with access to your project can also drive this session. Press a movement key to interrupt play or disconnect here at any time.</p>

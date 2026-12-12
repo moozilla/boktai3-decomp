@@ -294,3 +294,21 @@ dd { margin:0 }
   #word-actions button { font-size:12px; padding:6px }
   #views { gap:6px }
 }
+/* Paired players can point without changing the game. */
+#point-agent { background:transparent; border:1px solid currentColor; color:var(--ok); padding:5px 10px; font-size:12px }
+#point-agent[aria-pressed="true"] { background:var(--ok); color:var(--panel); border-color:var(--ok) }
+#pointer-layer { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; z-index:2; outline:none }
+#viewport:has(#pointer-layer:not([hidden])) :is(#outline,#cue-trail,#ghost) { visibility:hidden }
+#point-bar { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:10px; background:#2d2b32; color:#fffaf1; padding:10px 16px 14px }
+#point-bar > div:first-child { flex:1 1 190px; min-width:0; overflow-wrap:anywhere }
+#point-bar strong { font-size:13px; color:#ffe391 }
+#point-bar span { display:block; font-size:12px; color:#dedbe1; margin-top:2px }
+#point-bar .row { justify-content:flex-start; gap:6px; flex-wrap:wrap }
+#point-bar button { background:#37343d; color:#fffaf1; border-color:#686470; font-size:12px; padding:7px 9px }
+#point-bar #point-copy { background:#ffe391; color:#211f23; border-color:#ffe391 }
+#point-bar button:hover:enabled { filter:brightness(1.14) }
+@media (max-width:650px) {
+  #activity { flex-wrap:wrap; gap:6px 12px; padding:8px 12px }
+  #activity-text { flex:1 0 100%; order:4 }
+  #point-agent { margin-left:auto }
+}

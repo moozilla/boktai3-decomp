@@ -169,9 +169,17 @@ class ToolTests(unittest.TestCase):
             self.assertEqual(json.loads(content[0]["text"]), {"frame": 128})
             self.assertEqual(content[1], {"type": "image", "data": "aQ==", "mimeType": "image/png"})
 
+    def test_read_only_directions(self):
+        sample = {"scene": 6165, "directions": [{"number": 1, "from": {"x": 14, "y": 23}}]}
+        with mock.patch.object(mcp_server, "command", return_value=sample) as command:
+            content = mcp_server.call_tool("studio_direction", {"image": False})["content"]
+            command.assert_called_once_with({"action": "direction", "image": False})
+            self.assertEqual([json.loads(block["text"]) for block in content], [sample])
+
     def test_cannot_override_action_or_inject_extra_parameters(self):
         with mock.patch.object(mcp_server, "command") as command:
             for name, args in (("studio_edit", {}), ("studio_view", {"action": "edit"}),
+                               ("studio_direction", {"changes": []}),
                                ("studio_play", {"action": "js"}), ("execute", {})):
                 with self.assertRaises(ValueError):
                     mcp_server.call_tool(name, args)

@@ -1,3 +1,4 @@
+import { createPointing } from './pointing.mjs';
 import { capture } from './capture.mjs';
 import { createSession } from './session.mjs';
 import { createModPanel } from './mods.mjs';
@@ -124,6 +125,7 @@ async function fetchCatalog() {
   }).catch(() => {});
 }
 function resetView(keepDrafts = false) {
+  pointing.reset();
   $('actors').replaceChildren();
   $('outline').hidden = true;
   $('marks').replaceChildren();
@@ -197,6 +199,7 @@ function renderState(s) {
     $('lux').textContent = $('sun').value = 255 - s.solar;
   }
   if (s.actors) updateActors(s.actors);
+  pointing.update(s);
   if (s.history) updateHistory(s.history);
 }
 
@@ -352,6 +355,7 @@ async function refresh(force = false) {
 }
 async function execute(cmd) {
   if (trials.busy) throw new Error('Wait for the current trial to load');
+  if (cmd.action === 'direction') return pointing.read(cmd);
   if (cmd.action === 'library') {
     const r = await fetch('/api/play/library', { cache: 'no-store' });
     if (!r.ok) throw new Error('Could not read the local projects');
@@ -693,7 +697,10 @@ $('build').onclick = run(async () => {
 // Pairing is explicit and temporary. The tab never sees the secret used
 // by the stdio client. JS mods run only inside QuickJS in the worker.
 let pairing = null;
+const pointing = createPointing({ session, execute, screen, run, point, hit, pretty, toast,
+  selected: () => active, paired: () => !!pairing });
 const agentLabels = {
+  direction: 'Read your marks',
   equipment: 'Read equipment effects', course: 'Read a course', try_course: 'Tried a bike course',
   examples: 'Found C examples', example: 'Replayed a call', record_example: 'Recorded a checkpoint',
   watch: 'Traced a C call', follow: 'Followed a field change',
@@ -720,6 +727,7 @@ async function bridge(action, payload) {
 }
 function showPairing(key) {
   pairing = key;
+  if (!key) pointing.reset();
   $('activity').hidden = !key;
   $('connect').setAttribute('aria-pressed', !!key);
   $('connect').lastChild.textContent = key ? 'Agent connected' : 'Connect agent';
@@ -749,6 +757,7 @@ async function agentCommand(cmd) {
     if (session.setup) result.trial = session.setup;
     result.checkpoint = session.checkpoint;
     result.place = $('place').textContent;
+    if (pointing.summary()) result.marks = pointing.summary();
     if (cmd.image !== false) result.image = screen.toDataURL('image/png').split(',')[1];
   }
   if (cmd.action === 'inspect' && session.paused && diagram.some(a => a.ref === cmd.ref)) await select(cmd.ref);

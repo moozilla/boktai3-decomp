@@ -231,7 +231,16 @@ TOOLS = {
                                   ["source"]), "install_mod"),
     "studio_remove_mod": ("Stop the current JavaScript mod. Use history to undo changes to game state.",
                            schema({}), "remove_mod"),
-    "studio_view": ("See the paired game's screen, current room, player and selectable actors. Set all for every running task.",
+    "studio_direction": ("Read the player's numbered marks and arrows on the paused game, with an annotated picture. "
+                         "from and to use 240 by 160 screen pixels. An actor arrow proposes typed changes at "
+                         "its current height, without writing. Use studio_edit with the returned changes and preview "
+                         "before applying. A move does not test walkability or persist in the ROM. "
+                         "For a permanent player start, pass entrancePreview to studio_place_player to check "
+                         "the script and other affected rooms. Compare the actual arrival with the requested point. "
+                         "Marks clear on play, edit, restore or disconnect.",
+                         schema({"image": BOOL}), "direction"),
+    "studio_view": ("See the paired game's screen, current room, player and selectable actors. Set all for every running task. "
+                    "If marks are present use studio_direction for the player's numbered directions.",
                     schema({"all": BOOL, "image": BOOL}), "view"),
     "studio_checkpoints": ("Find a save by place, function name, scene or filename.",
                            schema({"search": TEXT}), "checkpoints"),

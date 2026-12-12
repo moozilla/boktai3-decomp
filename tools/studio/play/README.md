@@ -130,6 +130,47 @@ The CLI takes the same arguments as the tool plus the action name. For the
 complete input schemas see [mcp_server.py](mcp_server.py). The page also
 offers `window.studioGame.command({action:'view'})` to browser tests.
 
+### Point at what you mean
+
+In a connected tab choose **Point it out**. The game pauses. Click to number
+a character or a spot. For a move, drag from the character to the new spot.
+The faint copy shows where you pointed. Nothing has moved yet. With
+overlapping sprites the smaller box wins. To name a different character
+select it in **Actors** and use **Mark selected**. Keep up to eight marks.
+**Undo mark** removes the last one. Escape, play, edits, restores and
+disconnecting clear the overlay.
+
+Say something like *Start me at the end of arrow 1. Make sure 2 doesn't hit
+me while the room loads. If it does, move me just outside its reach and
+show me the difference before exporting.* **Copy request** gives you the
+numbers, positions and command to paste into chat. The agent must be
+configured separately. Studio doesn't send chat or share a pairing secret.
+
+A paired agent sees a mark count in `studio_view`. Call `studio_direction`
+for the annotated image and numbered directions. The image is enlarged
+fourfold for readability. Coordinates are in the original 240 × 160 picture.
+An actor mark includes the live reference and its script origin when known.
+A floor mark has no actor. If a move can be projected, `atSameHeight`
+uses that actor's current height. The game hasn't tested the floor yet.
+
+* For a quick try, preview a single arrow's `changes` with `studio_edit`.
+  Keep the old-value checks. Apply it and advance two frames to redraw.
+  The edit lives only in this game.
+* To change a player start, pass `entrancePreview`, when present, to
+  `studio_place_player`. Check the proposed source and other rooms that
+  call it. Apply only if that's the requested scope. Check `spawn` **and**
+  the player after the arrival. Walls, scripts or an enemy may already
+  have moved them. Test the input with `studio_compare`.
+* On a changed frame read the game again. Never reuse a reference after
+  restoring. The annotated picture stays separate from the game's own
+  pixels and from cartridge comparison.
+
+Shell clients can omit the enlarged picture.
+
+```sh
+build/venv/bin/python tools/studio/play/mcp_server.py call '{"action":"direction","image":false}'
+```
+
 ## Try another room without losing your place
 
 Suppose you are paused in a boss fight and want to see whether a script
