@@ -714,6 +714,63 @@ Holding L and R without steering took 1,299 active ticks, collected five
 orange orbs, and left the color locked. These timings apply only to the
 default dialogue, loadout and save.
 
+## Compose music
+
+`score.preset("boots")` opens with two quick steps, a leap and a whistle.
+`score.preset("music_box")` slows that tune to a waltz, and `score.preset("race")`
+takes it through Six Switches. They use slots 114–116, all empty on U33J.
+Each call returns an independent JSON object. Put those in a Studio project's
+`songs` list, or write a new score.
+
+```python
+from tools.gclsubset import project, score
+
+race = score.preset("race")
+relay_intro = project.describe(6269)["source"].replace("-song(50)", "-song(116)")
+mod = dict(version=1, songs=[race], scripts=[dict(id=6269, source=relay_intro)])
+image, music = score.rebuild(mod["songs"])
+image, changes = project.rebuild({6269: relay_intro}, image, layout="redirect",
+                                free_start=music["freeStart"] + music["freeUsed"])
+```
+
+This change affects course introductions that call 6269. For a normal scene use
+`@play_bgm(id: 114);` or `command Sound_StartTrackedSong() -song(114);`
+in a script. The former also updates the scene's BGM state.
+The music player can keep the same song running if it is already playing.
+
+```python
+song = dict(id=117, name="Steps", bpm=120, loop=True, ticks=96, tracks=[
+    dict(instrument="bell", volume=54, notes="D5:9 A4:3/78 D5:6 F#5:6 A5:24 | D5+F#5:36 r:12"),
+    dict(instrument="pizzicato", pan=10, notes=[
+        dict(at=0, pitch="D3", length=18), dict(at=24, pitch=57, length=12),
+        dict(at=48, pitch="D3", length=36, velocity=108),
+    ]),
+])
+```
+
+Use 24 ticks per quarter note and even tempos. The string notation accepts
+`pitch:step/velocity`, with optional step (default 24) and velocity.
+`+` joins chords, `r` is a rest and barlines help show rhythm.
+Track `gate` (1–100) sets how much of each step sounds. For exact durations or
+overlapping phrases, use event lists like the bass above. A track's pitch can
+be numeric (C4 = 60), sharp or flat. `score.instruments()` gives editable
+sample selections and envelopes. The `anchor` chooses a key in an existing
+split or drum map. The new music refers to those samples in the local ROM.
+`score.empty_ids()` lists slots with no tracks. Check an ID's other uses in
+Studio Sound before giving it a new meaning.
+
+`rebuild` places native MP2K headers, instrument tables and tracks in the
+tail, then repoints only the selected slots. Pass the next aligned address
+to subsequent sprite, text and script builds. The report gives addresses,
+note counts, nominal seconds and peak simultaneous notes. Sustained release,
+sound effects and CPU time matter too. Test polyphony in the target scene.
+
+On the relay's fast line, six ascending bells in the race score meet the
+green pickups. With save 0004 and the southern relay inputs, mGBA reached
+all six within three video frames of those notes. Different lines or speeds
+will shift the timing. The music plays independently of the pickups.
+
+
 ## Interfaces
 
 ~~~js
