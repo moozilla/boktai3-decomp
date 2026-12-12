@@ -45,7 +45,7 @@ const u8 *TextState_ProcessTag(struct MessagePlaybackState *state, const u8 *tag
             if (state->tag.hasValue && state->tag.length)
                 state->characterDelay = Text_ParseDecimal(state->tag.value, state->tag.length);
             else {
-                int delay = (s16)gGameState->unk12;
+                int delay = (s16)gGameState->textDelay;
 
                 state->characterDelay = delay;
             }
@@ -435,7 +435,7 @@ void TextState_ResetPlaybackMode(struct MessagePlaybackState *state)
     s32 mode;
 
     state->characterTimer = 0;
-    mode = (s16)gGameState->unk12;
+    mode = (s16)gGameState->textDelay;
     state->characterDelay = mode;
 }
 

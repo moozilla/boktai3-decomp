@@ -5,7 +5,7 @@ void AnimData_SelectPaletteBank(void *, s32);
 s32 PileTrap_TryActivate(void *task)
 {
     struct SceneMarker *marker = task;
-    if (gGameState->unk77C <= 0)
+    if (gGameState->carriedSoll <= 0)
         return 0;
     if (marker->colliderState != 3) {
         marker->state = 0;

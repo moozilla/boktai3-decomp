@@ -1604,7 +1604,7 @@ u32 Ghost_UpdateVisibility(struct ChaseActor *actor)
         if (Ghost_TestFlags(ctx, 0x100)) {
             reveal = GameState_TestWorldFlags(0x20);
         } else
-            reveal = gGameState->unk876;
+            reveal = gGameState->sunLevel;
         if (reveal > 0) {
             u32 mode;
             if (gEngineFlags & 0x800)
@@ -2402,7 +2402,7 @@ s32 Ghost_Init(void *object)
         if (Ghost_TestFlags(context, 0x100))
             enabled = MonsterInit_TestWorldFlags(0x20);
         else
-            enabled = gGameState->unk876;
+            enabled = gGameState->sunLevel;
         if (enabled > 0) {
             Ghost_SetFlags(context, 0x40);
             ((struct ActorSprite *)a->base.drawable)->flags |= 1;

@@ -1268,8 +1268,7 @@ void Player_RestartAnimationFromSetup(struct Player *player)
 {
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 0,
                      player->heading, player->side);
-    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
-                           &player->cueCollider.sequence);
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite, &player->cueCollider.sequence);
 }
 
 // confidence=low: tentative cue role inferred from named callers and callback behavior.
@@ -1431,8 +1430,7 @@ void PlayerCue_UpdateRecoilSlide(struct Player *player)
     }
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 1,
                      player->heading, player->side);
-    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
-                           &player->cueCollider.sequence);
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite, &player->cueCollider.sequence);
     if (player->recoilSpeed) {
         angle = ((player->facing + 5) & 7) << 5;
         value = gSineTable[(angle + 64) & 255] * player->recoilSpeed;
@@ -1732,8 +1730,7 @@ void PlayerCue_UpdateSpiralMotion(struct Player *player)
     player->animation.palette = (u16 *)(gPaletteBankData + (player->animation.paletteBank << 5));
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 0,
                      player->heading, player->side);
-    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
-                           &player->cueCollider.sequence);
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite, &player->cueCollider.sequence);
     player->actionEighteenParameter = 0x2DD;
     if ((player->actionEighteenDuration += 3) > 32)
         player->actionEighteenDuration = 32;
@@ -1750,8 +1747,7 @@ void Player_RestartAnimationFromResource(struct Player *player)
 {
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 0,
                      player->heading, player->side);
-    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
-                           &player->cueCollider.sequence);
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite, &player->cueCollider.sequence);
 }
 
 // confidence=low: tentative player cue role; see callback body.
@@ -2049,8 +2045,7 @@ void PlayerCue_UpdateSideRecoil(struct Player *player)
     }
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 2,
                      player->heading, player->side);
-    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
-                           &player->cueCollider.sequence);
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite, &player->cueCollider.sequence);
     if (player->recoilSpeed) {
         u32 angle = ((player->facing + 5) & 7) << 5;
         player->velocityX = -TruncateQ12(gSineTable[(angle + 64) & 255] * player->recoilSpeed);
@@ -2087,8 +2082,7 @@ void PlayerCue_UpdateSpiralRecovery(struct Player *player)
     player->animation.palette = (u16 *)(gPaletteBankData + player->animation.paletteBank * 32);
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 0,
                      player->heading, player->side);
-    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
-                           &player->cueCollider.sequence);
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite, &player->cueCollider.sequence);
     player->actionEighteenParameter = 0x16F;
     if ((player->actionEighteenDuration += 3) > 32)
         player->actionEighteenDuration = 32;
@@ -2104,8 +2098,7 @@ void PlayerCue_RestartAlternateAnimation(struct Player *player)
 {
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.alternateResource,
                      player->movementMode46B, 0, 0);
-    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
-                           &player->cueCollider.sequence);
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite, &player->cueCollider.sequence);
 }
 
 // confidence=low: replays the alternate cue resource after fade completion.
@@ -2310,7 +2303,7 @@ void Player_UpdateTimedChargeAction(struct Player *player)
                 break;
             }
             {
-                s32 rate = gGameState->unk876;
+                s32 rate = gGameState->sunLevel;
                 player->cueElapsed += rate;
             }
             if (player->cueElapsed >= player->cueRequired) {

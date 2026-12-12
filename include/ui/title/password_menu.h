@@ -2,6 +2,7 @@
 #define GUARD_PASSWORD_MENU_H
 #include "ui/widgets/scene_input.h"
 #include "ui/menu_parameters.h"
+#include "system/game_state/game_state.h"
 struct PasswordWidget {
     struct AnimSprite sprite;
     struct AnimSpriteResource resource;
@@ -70,7 +71,6 @@ s32 Mod(s32, s32);
 s32 Div(s32, s32);
 void Menu_EraseRect(s32, s32, s32, s32);
 void Menu_DrawText(s32, s32, const u8 *);
-extern struct GameState *gGameState;
 void Menu_StartFadeOut(s32);
 u8 *PlayerName_GetBuffer(void);
 s32 Password_DecodeEntry(void *, u32, u32, void *);

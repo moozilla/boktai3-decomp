@@ -20,7 +20,7 @@ void SolarBank_UpdateTransferInput(struct SolarBankPanel *panel)
 
     if (gPadState[0].pressed & A_BUTTON) {
         {
-            *((u32 *)&gGameState->unk77C) = panel->balance;
+            *((u32 *)&gGameState->carriedSoll) = panel->balance;
             *((u16 *)&gGameState->solarBankBalance) = panel->transferAmount;
         }
         Sound_PlaySong(0xdd);

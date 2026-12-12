@@ -5,8 +5,8 @@ const BRIGHT_LUX = 64;
 
 exports.solarStatus = () => ({
   measurement: $.gSolarMeasurement | 0,
-  intensity: $.gGameState?.unk874 ?? 0,
-  level: $.gGameState?.unk876 ?? 0,
+  intensity: $.gGameState?.sunIntensity ?? 0,
+  level: $.gGameState?.sunLevel ?? 0,
 });
 
 // Overexposure (Solar_UpdateExposureStats, Solar_UpdateSaturatedExposure): sunlight adds to gs[0x504] up to

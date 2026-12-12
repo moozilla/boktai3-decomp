@@ -5,5 +5,5 @@
 void GameState_SetMapRevealFlagFromScript(void)
 {
     if (Script_SeekToKeyword('i'))
-        gGameState->unk5B8 |= 1 << Script_GetValue();
+        gGameState->mapRevealMask |= 1 << Script_GetValue();
 }

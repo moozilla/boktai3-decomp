@@ -8,7 +8,7 @@ void Player_SubtractStatB(struct Player *p, s32 amount)
     if (!p->statModifierContext.statBOverrideEnabled)
         value = p->energy;
     else if (p->statModifierContext.statBOverrideMode == 7)
-        value = gGameState->unk77C;
+        value = gGameState->carriedSoll;
     else
         value = p->energy;
     if (value < amount)
@@ -19,7 +19,7 @@ void Player_SubtractStatB(struct Player *p, s32 amount)
     if (!p->statModifierContext.statBOverrideEnabled)
         p->energy = value;
     else if (p->statModifierContext.statBOverrideMode == 7)
-        gGameState->unk77C = value;
+        gGameState->carriedSoll = value;
     else
         p->energy = value;
 }

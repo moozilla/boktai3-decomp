@@ -11,8 +11,8 @@ from . import recipe, runner
 
 FOLDER = runner.ROOT / "build/studio/experiments/recharge"
 TITLE = "How much faster does holding A recharge Django?"
-GAUGE = "gGameState->unk876"
-INTENSITY = "gGameState->unk874"
+GAUGE = "gGameState->sunLevel"
+INTENSITY = "gGameState->sunIntensity"
 ENERGY = "gPlayers[0]->energy"
 ENERGY_CAP = "gPlayers[0]->maxEnergy"
 COVERAGE = "gGameState->flags868"

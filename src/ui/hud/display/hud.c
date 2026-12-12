@@ -7,7 +7,6 @@
 #include "engine/word_flags.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
 
-
 void Hud_DrawHealthMeterCells(struct SceneHudState *hud, s32 mode, s32 x, s32 y, s32 cap, s32 value,
                               s32 maximum)
 {
@@ -180,8 +179,8 @@ void Hud_DrawEnergyMeter(struct SceneHudState *hud, s32 mode, s32 x, s32 y, s32 
     if (!(gEngineFlags & 0x1000) && !(gGameState->flags868 & 0x80) && mode == 0) {
         if (HasEnergyTimerBonus(&hud->actionOwner) || HasEnergyTimerAction(&hud->actionOwner) ||
             hud->actionOwner->statModifierContext.statBOverrideMode == 7) {
-            digits[0] = Div(gGameState->unk77C, 1000);
-            remainder = gGameState->unk77C - digits[0] * 1000;
+            digits[0] = Div(gGameState->carriedSoll, 1000);
+            remainder = gGameState->carriedSoll - digits[0] * 1000;
             digits[1] = Div(remainder, 100);
             remainder -= digits[1] * 100;
             digits[2] = Div(remainder, 10);
@@ -331,7 +330,7 @@ void Hud_DrawWarningMeter(struct SceneHudState *hud, s32 mode, u32 x, u32 y)
         if (Engine_PauseBits(0x800))
             count = SlotCount(LinkSession_GetLocalPlayer());
         else
-            count = gGameState->unk876;
+            count = gGameState->sunLevel;
         *tiles++ = 0xD45F;
         for (i = 0; i < count; i++)
             *tiles++ = 0xD05D;
@@ -766,9 +765,9 @@ void Hud_DrawHeaderCounter(void)
 {
     u16 *cell = Hud_GetTilemapCell(0, 0x18, 1);
     *cell = 0xF001;
-    if (gGameState->unk77C > 9999)
-        gGameState->unk77C = 9999;
-    Hud_DrawDecimalDigits(gGameState->unk77C, 1000, 0x19, 1, 0);
+    if (gGameState->carriedSoll > 9999)
+        gGameState->carriedSoll = 9999;
+    Hud_DrawDecimalDigits(gGameState->carriedSoll, 1000, 0x19, 1, 0);
 }
 
 void Hud_DrawSelectedCounter(struct SceneHudState *hud)
@@ -798,8 +797,8 @@ void Hud_DrawSelectedCounter(struct SceneHudState *hud)
         *cell++ = 0xF022;
         *cell++ = 0xF0BB;
         *cell = 0xF09B;
-        if (gGameState->unk77C > 9999)
-            gGameState->unk77C = 9999;
+        if (gGameState->carriedSoll > 9999)
+            gGameState->carriedSoll = 9999;
     }
 }
 

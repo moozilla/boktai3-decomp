@@ -1719,7 +1719,7 @@ void TetherActor_UpdateChargeAndCooldown(struct TetherActor *actor)
 void TetherActor_UpdateSecondaryColliderValues(struct TetherActor *p)
 {
     struct ContactCollider *collider = &p->secondaryCollider;
-    p->valueA = (s16)gGameState->savedZ * 10 + 5 - gGameState->unk876;
+    p->valueA = (s16)gGameState->savedZ * 10 + 5 - gGameState->sunLevel;
     Collider_SetAttackProperties(collider, p->valueA, p->valueB, 0, 0x40000, 0x1E);
 }
 

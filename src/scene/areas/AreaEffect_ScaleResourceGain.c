@@ -5,7 +5,7 @@ s32 Div(s32, s32);
 
 s32 AreaEffect_ScaleResourceGain(s32 amount)
 {
-    s32 result = Div(amount * gGameState->unk876, 10);
+    s32 result = Div(amount * gGameState->sunLevel, 10);
     if (result <= 0)
         result = 1;
     return result;

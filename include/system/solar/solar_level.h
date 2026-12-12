@@ -5,7 +5,7 @@
 
 static inline s32 Solar_ReadLevel(void)
 {
-    return gGameState->unk876;
+    return gGameState->sunLevel;
 }
 
 #endif

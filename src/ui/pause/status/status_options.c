@@ -341,7 +341,7 @@ void StatusOptions_SelectDescription(s32 selection)
 
 s32 StatusOptions_GetMappedState(void)
 {
-    s32 state = (s16)gGameState->unk12;
+    s32 state = (s16)gGameState->textDelay;
     if (state == 1)
         return 2;
     if (state == 2)
@@ -365,7 +365,7 @@ void StatusOptions_SaveOptions(struct SceneHudState *s)
     gGameState->values08[4] = s->savedSettings[0];
     mapped = StatusOptions_MapSelectionMask(s->savedSettings[1]);
     {
-        u16 *option = &gGameState->unk12;
+        u16 *option = &gGameState->textDelay;
         *option = mapped;
     }
     {
@@ -373,7 +373,7 @@ void StatusOptions_SaveOptions(struct SceneHudState *s)
         *option = s->savedSettings[2];
     }
     GameState_BackupRegionRange(&gGameState->values08[4], 2);
-    GameState_BackupRegionRange(&gGameState->unk12, 2);
+    GameState_BackupRegionRange(&gGameState->textDelay, 2);
     GameState_BackupRegionRange(&gGameState->unk14, 2);
     player = s->actionOwner;
     if (player->scriptStatus[1] == 0)

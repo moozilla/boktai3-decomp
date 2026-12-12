@@ -282,7 +282,8 @@ void TutorialOtenko_TryInteraction(struct ActorAnimController *p, struct Interac
     angle = Math_Atan2(dx, dz) - 16;
     if (a != angle >> 5 && b != angle >> 5 && c != angle >> 5)
         a = b = c = -1;
-    if (a != gGameState->unk85E && b != gGameState->unk85E && c != gGameState->unk85E)
+    if (a != gGameState->savedHeading && b != gGameState->savedHeading &&
+        c != gGameState->savedHeading)
         return;
     height = q->worldY - p->owner->position.y;
     if (height < 0)
@@ -353,7 +354,8 @@ void TutorialOtenko_SelectNearestInteraction(struct ActorAnimController *p)
         angle = Math_Atan2(dx, dz) - 16;
         if (a != angle >> 5 && b != angle >> 5 && c != angle >> 5)
             a = b = c = -1;
-        if (a != gGameState->unk85E && b != gGameState->unk85E && c != gGameState->unk85E)
+        if (a != gGameState->savedHeading && b != gGameState->savedHeading &&
+            c != gGameState->savedHeading)
             continue;
         height = q->worldY - p->owner->position.y;
         if (height < 0)

@@ -8,12 +8,12 @@ void RadialBurstEffect_DrainEnergyAndStartCue(struct RadialBurst *burst)
 {
     burst->player->energy = 0;
     if (burst->kind == 0) {
-        gGameState->unk2c = 0;
+        gGameState->energy = 0;
         Player_SetTimedCue(1, 0x708);
         gPlayerEffectPendingCount++;
         burst->started = 1;
     } else {
-        gGameState->alternateStatB = 0;
+        gGameState->alternateEnergy = 0;
         Player_SetTimedCue(2, 0x708);
     }
 }

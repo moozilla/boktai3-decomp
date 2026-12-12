@@ -11,7 +11,7 @@ s32 Hresvelgr_GetEnvironmentalLevel(struct HresvelgrTravelActor *actor)
     } else if (AreaEffect_IsPositionCovered(&actor->position) == 0) {
         r = 0;
     } else {
-        r = gGameState->unk876;
+        r = gGameState->sunLevel;
     }
     return r;
 }

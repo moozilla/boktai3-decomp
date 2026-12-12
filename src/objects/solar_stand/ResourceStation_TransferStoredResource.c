@@ -7,7 +7,7 @@ void ResourceStation_TransferStoredResource(struct ResourceStation *station)
     if (player->tetherMode == 8) {
         u32 m = 0x40;
         if (player->statusFlags & m) {
-            s32 *balance = &gGameState->unk77C;
+            s32 *balance = &gGameState->carriedSoll;
             s32 stored = *balance;
             if (stored > 0 && station->player->energy < station->player->maxEnergy) {
                 *balance = stored - 1;

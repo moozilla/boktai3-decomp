@@ -47,7 +47,7 @@ s32 ScriptActor_GetFacingFromScript(void)
     struct Player *actor = gPlayers[index];
     struct Player *player = actor;
     if (actor == NULL)
-        return gGameState->unk36;
+        return gGameState->facing;
     if (actor->tetherMode == 4 || actor->tetherMode == 5)
         return (player->coordinateAxis + 4) & 7;
     return actor->facing;
@@ -74,14 +74,20 @@ void ScriptActor_SetLifeEnergyFromScript(void)
     s32 index = Script_GetActorIndex();
     struct Player *player = gPlayers[index];
     if (player) {
+        s16 *life;
+        u16 *energy;
         player->maxLife = Script_GetKeywordValue('l', 0);
         player->maxEnergy = Script_GetKeywordValue('e', 0);
         player->life = player->maxLife;
         player->energy = player->maxEnergy;
-        *(u16 *)&gGameState->life = player->maxLife;
-        *(s16 *)&gGameState->unk2c = player->maxEnergy;
-        *(u16 *)&gGameState->lifeMax = player->maxLife;
-        *(u16 *)gGameState->unk2E = player->maxEnergy;
+        life = &gGameState->life;
+        *life = player->maxLife;
+        energy = &gGameState->energy;
+        *energy = player->maxEnergy;
+        life = &gGameState->lifeMax;
+        *life = player->maxLife;
+        energy = &gGameState->energyMax;
+        *energy = player->maxEnergy;
     }
 }
 
@@ -105,7 +111,7 @@ void ScriptActor_SetEnergyFromScript(void)
     if (player) {
         u32 energy = Script_GetKeywordValue('e', player->maxEnergy);
         player->energy = energy;
-        gGameState->unk2c = energy;
+        gGameState->energy = energy;
     }
 }
 

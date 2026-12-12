@@ -23,8 +23,7 @@ void ConvergingEffects_UpdateParticles(struct Player *player)
                 e->active = 0;
             } else {
                 s32 angle = Math_Atan2(e->offsetX, e->offsetZ);
-                e->offsetX -=
-                    Math_ShiftTowardZero(e->speed * gSineTable[(angle + 64) & 255], 12);
+                e->offsetX -= Math_ShiftTowardZero(e->speed * gSineTable[(angle + 64) & 255], 12);
                 e->offsetZ -= Math_ShiftTowardZero(e->speed * gSineTable[angle & 255], 12);
                 draw->position.x = player->actionOrigin.x + e->offsetX;
                 draw->position.z = player->actionOrigin.z + e->offsetZ;
@@ -41,7 +40,7 @@ void ConvergingEffects_UpdateParticles(struct Player *player)
 
 void ConvergingEffects_EmitNearParticle(struct Player *player, struct SceneVec *position)
 {
-    s32 step = gGameState->unk876;
+    s32 step = gGameState->sunLevel;
     player->convergingEffects.ticks = step + 2 + player->convergingEffects.ticks;
     if (player->convergingEffects.ticks > 39) {
         struct ConvergingParticle *e =

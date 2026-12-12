@@ -595,10 +595,10 @@ s32 Player_SelectTimedVisualMode(struct Player *p, s32 mode)
     }
     if (*resource > 0) {
         if (p->kind & 1) {
-            if (*resource <= gGameState->unk876)
+            if (*resource <= gGameState->sunLevel)
                 *resource = 0;
             else
-                *resource -= gGameState->unk876;
+                *resource -= gGameState->sunLevel;
         }
         mode = 6;
         p->contactFlashTimer = 64;
@@ -876,7 +876,7 @@ void Player_InitEffects(struct Player *p)
 
 s16 Player_GetEffectIntensity(void)
 {
-    return gGameState->unk876;
+    return gGameState->sunLevel;
 }
 
 s32 Div(s32, s32);
@@ -1918,7 +1918,7 @@ s32 Player_HasRequiredEnergy(struct Player *p, s32 v)
 
 s32 Player_CanSpendSharedResource(struct Player *p, s32 v)
 {
-    if (*(gGameState->counters628 + p->timedEventSlot) <= 0 && gGameState->unk876 >= v)
+    if (*(gGameState->counters628 + p->timedEventSlot) <= 0 && gGameState->sunLevel >= v)
         return 1;
     return 0;
 }

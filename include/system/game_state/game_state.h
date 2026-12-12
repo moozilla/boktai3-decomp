@@ -23,13 +23,7 @@ struct EnemyDefeatCounts {
 };
 
 /* Saved order differs from workshop categories 1 (body) and 2 (tire). */
-enum BikePartSlot {
-    BIKE_FRONT,
-    BIKE_TIRE,
-    BIKE_BODY,
-    BIKE_SPECIAL,
-    BIKE_PART_COUNT
-};
+enum BikePartSlot { BIKE_FRONT, BIKE_TIRE, BIKE_BODY, BIKE_SPECIAL, BIKE_PART_COUNT };
 
 /*
  * The main game-state block behind gGameState (guess: save data plus world state; clearing
@@ -42,24 +36,25 @@ struct GameState {
     u32 saveSignature;
     u8 unk4[4];
     u16 values08[5]; /* (guess) */
-    u16 unk12;
+    u16 textDelay;   /* Default per-character delay in dialogue. */
     s16 unk14;
     u8 unk16[2];
     s16 baseStats[3]; /* 0x18: combined with stat bonuses by 0813B4C8 */
     u8 unk1E[2];
     s16 statBonuses[3]; /* 0x20: added to normal and alternate-mode stats */
     u8 unk26[2];
-    s16 life; /* (guess) current; (lifeMax - life) / lifeMax is a ratio in Player_ModifyValueByRemainingLife */
-    s16 lifeMax; /* (guess) */
-    u16 unk2c;
-    u8 unk2E[0x2];
+    s16 life;
+    s16 lifeMax;
+    u16 energy;
+    u16 energyMax;
     s16 positionX, positionY,
         positionZ; /* (guess) saved player position; Memory_Clear(+0x30, 0x74a) resets the save-dependent part */
-    s16 unk36;
-    u16 alternateStatA, alternateStatB; /* 0x38: saved alternate-mode current stats */
+    s16 facing;
+    u16 alternateLife, alternateEnergy; /* 0x38: saved alternate-mode current stats */
     u8 unk3C[4];
-    s16 level; /* (guess) compared against actor levels */
-    u8 unk42[6];
+    s16 level;             /* (guess) compared against actor levels */
+    s16 unspentStatPoints; /* Menu allocation pool, cleared on entry if above 196 */
+    u8 unk44[4];
     s32 rewardTotal;      /* 0x48: capped at 999999; tentative reward accumulator */
     u32 unlockMask;       /* (guess) bit set per index */
     s16 itemSlot;         /* 0..7 for swords, 8..15 for frames */
@@ -90,11 +85,12 @@ struct GameState {
     s32 second;
     u8 unk500[2];
     s16 playerParticleRate; /* 0x502: nonzero enables player particles; above 2499 doubles cadence */
-    u8 unk504[8];
+    s32 solarExposure, unk508;
     s32 darkLoanBalance; /* Outstanding debt. Repayment spends banked Soll before carried Soll. */
     u8 unk510[0xC];
     s32 darkLoanTotal, solarEnergyTotal; /* Record book, in Soll */
-    u8 unk524[0xC];
+    u32 unk524;
+    s32 sunLevelTotal, sunSampleCount;
     s16 timesSpotted;
     u8 unk532[2];
     s16 loanPenalties; /* Unpaid loans that triggered a punishment in script 1002. */
@@ -118,7 +114,7 @@ struct GameState {
     u16 savedZ;
     u16 unk5B2; /* set from a script value */
     u8 unk5B4[0x4];
-    u32 unk5B8;
+    u32 mapRevealMask; /* One bit per unlocked map page. */
     u32 unk5BC;
     s32 mapMarkerFlags[16]; /* 0x5C0: marker bits per area, indexed by savedX (tentative) */
     u32 unk600;
@@ -157,7 +153,7 @@ struct GameState {
     u8 unk75E, unk75F;
     u8 unk760[0x18];
     u8 continuationStart[4];
-    s32 unk77C;
+    s32 carriedSoll;   /* Balance outside the Solar Bank, capped at 9999. */
     u8 playerName[32]; /* (guess) */
     s16 bikeParts[BIKE_PART_COUNT];
     s16 bikeOptions[4]; /* -1 marks an empty slot. */
@@ -169,9 +165,9 @@ struct GameState {
     s32 courseBestTimes[12];
     s16 unlockedBikeColors;
     s16 bikeLosses, bikeDraws;
-    s16 bikePaletteMode;       /* 0x7FE */
+    s16 bikePaletteMode; /* 0x7FE */
     s16 courseBestRanks[12];
-    u16 bikeStartingEnergy;    /* 0x818: initial and maximum energy */
+    u16 bikeStartingEnergy; /* 0x818: initial and maximum energy */
     s16 bikeColor;
     u32 unlockedBikeOptions;
     u32 linkResultFlags; /* 0x820: one bit per link outcome seen; confidence=low */
@@ -180,15 +176,15 @@ struct GameState {
     u16 unk838[16];
     u8 unk858[4];
     u16 savedTetherMode; /* 0x85C: copied by player-state snapshot (tentative) */
-    s16 unk85E;
+    s16 savedHeading;
     u8 unk860[0x8];
     u32 flags868; /* (guess) bit 1: feature enabled */
     u16 unk86C;   /* also read as a u32 by CoffinBike_UpdateTask */
     u16 flag86E;
     s16 timeDisplaySelection;
     u8 unk872[2];
-    s16 unk874;
-    s16 unk876;
+    s16 sunIntensity;
+    s16 sunLevel; /* Gauge level calculated from sunIntensity. */
     u8 unk878[0x2];
     s16 unk87A;
     /* The indexed increment functions at 08227E2C and 08227E5C operate
@@ -204,7 +200,15 @@ struct GameState {
 /* 0x02000710 */
 extern struct GameState *gGameState;
 
-static inline void Bike_SetValue(s16 *slot, s32 value)
+/* These small setters take a pointer to the destination field. A write
+ * through a scalar pointer permits the subsequent reload of gGameState
+ * that the original code performs between writes. */
+static inline void GameState_WriteU16(u16 *slot, u32 value)
+{
+    *slot = value;
+}
+
+static inline void GameState_WriteS16(s16 *slot, s32 value)
 {
     *slot = value;
 }

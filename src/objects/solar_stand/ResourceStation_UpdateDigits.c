@@ -32,10 +32,10 @@ void ResourceStation_UpdateDigits(struct ResourceStation *station)
         s32 digits[4];
         struct ResourceStationPosition screen;
         s32 remainder;
-        if (gGameState->unk77C > 9999)
-            gGameState->unk77C = 9999;
-        digits[0] = Div(gGameState->unk77C, 1000);
-        remainder = gGameState->unk77C - digits[0] * 1000;
+        if (gGameState->carriedSoll > 9999)
+            gGameState->carriedSoll = 9999;
+        digits[0] = Div(gGameState->carriedSoll, 1000);
+        remainder = gGameState->carriedSoll - digits[0] * 1000;
         digits[1] = Div(remainder, 100);
         remainder -= digits[1] * 100;
         digits[2] = Div(remainder, 10);

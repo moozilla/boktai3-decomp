@@ -42,7 +42,7 @@ void GameState_ResetBikeRecords(void)
     Bike_SetUnlocks(&gGameState->unlockedBikeParts[BIKE_TIRE], 1);
     Bike_SetUnlocks(&gGameState->unlockedBikeParts[BIKE_BODY], 1);
     Bike_SetUnlocks(&gGameState->unlockedBikeParts[BIKE_SPECIAL], 0);
-    Bike_SetValue(&gGameState->unlockedBikeColors, 1);
+    GameState_WriteS16(&gGameState->unlockedBikeColors, 1);
     Bike_SetUnlocks(&gGameState->unlockedBikeOptions, 0);
     GameState_ClearBikeOptions();
     GameState_ClearChallengeCompletionFlags();

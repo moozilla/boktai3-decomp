@@ -103,8 +103,7 @@ void SceneActorControl_TickActive(struct SceneActorControlManager *p,
     } else {
         u32 visible = PlayerHasControlFlag();
         flags = &slot->flags;
-        if (visible ||
-            ((*flags & 0x20) && gGameState->unk876 > 0) ||
+        if (visible || ((*flags & 0x20) && gGameState->sunLevel > 0) ||
             (u8)SceneActorControl_IsEnabledForScene(slot)) {
             if (!sprite->active)
                 Sprite_LinkToList(sprite, 0);

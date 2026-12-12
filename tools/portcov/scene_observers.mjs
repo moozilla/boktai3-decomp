@@ -364,7 +364,7 @@ export const sceneObservers = {
       ['receivedPacketHeader', 'receivedPayload', 'remoteHealth', 'remoteElapsed',
         'outcome', 'saveResult'].includes(name)),
   ],
-  // The sun level the solar task derives from the light sensor (gGameState->unk876,
+  // The sun level the solar task derives from the light sensor (gGameState->sunLevel,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).
   'solar-sensor-v1': [
     scene,

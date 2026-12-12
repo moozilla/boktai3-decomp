@@ -13,7 +13,7 @@ s32 VanargandHead_OnTargetContact(struct VanargandHeadTarget *target, s32 event,
     if (event == 0) {
         actor->flashTimer = 15;
         if (amount > 0) {
-            level = gGameState->unk876 + 1;
+            level = gGameState->sunLevel + 1;
             if (level <= 2) {
                 actor->duration = actor->contactDuration;
             } else if (level <= 5) {

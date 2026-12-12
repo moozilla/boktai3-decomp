@@ -1,34 +1,43 @@
 #include "global.h"
+#include "system/game_state/game_state.h"
 #include "player/player.h"
 #include "engine/ram.h"
-/* Byte view preserves the original global-pointer reloads between stores. */
-extern u8 *gGameState;
+
+/* Copy from the player at the field's own width. Like GameState_WriteS16,
+ * each store through a scalar pointer can alias the global save pointer. */
+#define SaveField(field, value)                                                                    \
+    ({                                                                                             \
+        __typeof__(&gGameState->field) destination = &gGameState->field;                           \
+        *destination = (value);                                                                    \
+    })
+
 void Player_SaveStateSnapshot(struct Player *p)
 {
     s32 i;
-    *(u16 *)(gGameState + 0x30) = p->position.x;
-    *(u16 *)(gGameState + 0x32) = p->position.y;
-    *(u16 *)(gGameState + 0x34) = p->position.z;
-    *(u16 *)(gGameState + 0x36) = p->facing;
-    *(s16 *)(gGameState + 0x85e) = ((p->facing + 5) & 7) << 5;
-    p->unk2D = (u16) * (s16 *)(gGameState + 0x85e);
+
+    SaveField(positionX, p->position.x);
+    SaveField(positionY, p->position.y);
+    SaveField(positionZ, p->position.z);
+    SaveField(facing, p->facing);
+    SaveField(savedHeading, ((p->facing + 5) & 7) << 5);
+    p->unk2D = gGameState->savedHeading;
     {
-        s32 heading = *(s16 *)(gGameState + 0x85e);
+        s32 heading = gGameState->savedHeading;
         p->savedHeading = heading;
     }
-    *(u16 *)(gGameState + 0x5a8) = p->actionMode;
-    *(u16 *)(gGameState + 0x85c) = p->tetherMode;
+    SaveField(form, p->actionMode);
+    SaveField(savedTetherMode, p->tetherMode);
     if (p->actionMode == 6) {
-        *(u16 *)(gGameState + 0x38) = p->life;
-        *(u16 *)(gGameState + 0x3a) = p->energy;
+        SaveField(alternateLife, p->life);
+        SaveField(alternateEnergy, p->energy);
     } else {
-        *(u16 *)(gGameState + 0x28) = p->life;
-        *(u16 *)(gGameState + 0x2c) = p->energy;
+        SaveField(life, p->life);
+        SaveField(energy, p->energy);
     }
-    *(u16 *)(gGameState + 0x2a) = p->maxLife;
-    *(u16 *)(gGameState + 0x2e) = p->maxEnergy;
-    *(u32 *)(gGameState + 0x608) = p->statHundredths;
-    *(u32 *)(gGameState + 0x60c) = 0;
+    SaveField(lifeMax, p->maxLife);
+    SaveField(energyMax, p->maxEnergy);
+    SaveField(statHundredths, p->statHundredths);
+    SaveField(playerStatusValue, 0);
     gPlayerInteractionMode = p->sceneMode;
     gPlayerScriptState = p->unk536;
     gPlayerPassageState = p->active;

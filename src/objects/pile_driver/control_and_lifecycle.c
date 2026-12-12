@@ -775,7 +775,7 @@ void PileDriver_SelectMode(struct PileDriver *panel)
 {
     s32 mode;
     if (panel->skipMainSprite == 0)
-        mode = gGameState->unk876;
+        mode = gGameState->sunLevel;
     else
         mode = panel->savedMode;
     panel->paletteMode = mode;
@@ -909,7 +909,7 @@ s32 PileDriver_InitializeLifecycle(struct PileDriver *parent)
     PileDriver_InitScriptProperty(parent);
     PileDriver_RegisterReceiver(parent);
     {
-        s32 mode = gGameState->unk876;
+        s32 mode = gGameState->sunLevel;
         parent->paletteMode = mode;
     }
     gPileDriver = parent;

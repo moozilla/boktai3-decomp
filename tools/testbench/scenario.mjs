@@ -471,8 +471,8 @@ export async function execute(definition, { out = path.join(root, 'build/testben
         throw new Error(`Expected scene ${settings.scene}, game reached ${s.where().scene}`);
       if (settings.sun !== undefined) {
         const apply = () => {
-          s.$.gGameState.unk874 = SUN_INTENSITIES[settings.sun];
-          s.$.gGameState.unk876 = settings.sun;
+          s.$.gGameState.sunIntensity = SUN_INTENSITIES[settings.sun];
+          s.$.gGameState.sunLevel = settings.sun;
         };
         mutations.add('forced solar gauge');
         apply();

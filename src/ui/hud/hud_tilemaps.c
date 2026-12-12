@@ -121,7 +121,7 @@ void SceneHud_DrawNumericStatus(u32 mode)
         *output++ = 0xF0BB;
         output[0] = 0xF0BF;
         output[1] = 0xF061;
-        SceneHud_DrawDecimal(gGameState->unk77C, 10000, 24, 1, 0);
+        SceneHud_DrawDecimal(gGameState->carriedSoll, 10000, 24, 1, 0);
     }
 }
 

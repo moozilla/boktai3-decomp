@@ -143,7 +143,7 @@ static inline struct SceneEnvironmentSnapshot SceneEnvironment_Read(void)
 {
     struct SceneEnvironmentSnapshot result;
     result.linkMode = SceneActorChase_Test(gEngineFlags, 0x4800);
-    result.solarLevel = gGameState->unk876;
+    result.solarLevel = gGameState->sunLevel;
     return result;
 }
 

@@ -45,7 +45,7 @@ static inline s32 SceneEffectSchedule_ScaleDuration(s16 value)
 {
     if (gEngineFlags & 0x800)
         return value;
-    return Div((10 - gGameState->unk876) * value, 10);
+    return Div((10 - gGameState->sunLevel) * value, 10);
 }
 
 s32 SceneEffectSchedule_Tick(struct SceneEffectSchedule *manager)

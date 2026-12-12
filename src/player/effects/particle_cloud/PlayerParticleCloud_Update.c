@@ -36,7 +36,7 @@ u32 PlayerParticleCloud_Update(struct CloudTask *task)
             u32 mask = 0x80;
             if (player->statusFlags & mask) {
                 task->anchor = task->player->position;
-                if (gGameState->unk85E == 0) {
+                if (gGameState->savedHeading == 0) {
                     task->anchor.x += 0x14;
                     task->anchor.y += 0x1E0;
                     task->anchor.z -= 0x14;
@@ -54,7 +54,7 @@ u32 PlayerParticleCloud_Update(struct CloudTask *task)
         } break;
         case 3:
             task->anchor = task->player->position;
-            if (gGameState->unk85E == 0) {
+            if (gGameState->savedHeading == 0) {
                 task->anchor.x += 0x14;
                 task->anchor.y += 0x1E0;
                 task->anchor.z -= 0x14;

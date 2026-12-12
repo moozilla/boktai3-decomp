@@ -4,5 +4,5 @@
 
 u32 GameState_GetMapRevealFlag(u32 n)
 {
-    return gGameState->unk5B8 & (1 << n);
+    return gGameState->mapRevealMask & (1 << n);
 }

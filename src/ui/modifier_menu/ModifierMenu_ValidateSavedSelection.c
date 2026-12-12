@@ -16,16 +16,20 @@ void ModifierMenu_ValidateSavedSelection(struct ModifierMenu *menu)
     s32 i;
     s32 count;
     s32 capacity;
-    Bike_SetValue(&gGameState->bikeParts[BIKE_FRONT], ModifierMenu_ClampSourceId(0, gGameState->bikeParts[BIKE_FRONT]));
-    Bike_SetValue(&gGameState->bikeParts[BIKE_BODY], ModifierMenu_ClampSourceId(1, gGameState->bikeParts[BIKE_BODY]));
-    Bike_SetValue(&gGameState->bikeParts[BIKE_TIRE], ModifierMenu_ClampSourceId(2, gGameState->bikeParts[BIKE_TIRE]));
-    Bike_SetValue(&gGameState->bikeColor, ModifierMenu_ClampSourceId(5, gGameState->bikeColor));
+    GameState_WriteS16(&gGameState->bikeParts[BIKE_FRONT],
+                       ModifierMenu_ClampSourceId(0, gGameState->bikeParts[BIKE_FRONT]));
+    GameState_WriteS16(&gGameState->bikeParts[BIKE_BODY],
+                       ModifierMenu_ClampSourceId(1, gGameState->bikeParts[BIKE_BODY]));
+    GameState_WriteS16(&gGameState->bikeParts[BIKE_TIRE],
+                       ModifierMenu_ClampSourceId(2, gGameState->bikeParts[BIKE_TIRE]));
+    GameState_WriteS16(&gGameState->bikeColor,
+                       ModifierMenu_ClampSourceId(5, gGameState->bikeColor));
     if (!StateFlags_GetCategoryBit(0, gGameState->bikeParts[BIKE_FRONT]))
-        Bike_SetValue(&gGameState->bikeParts[BIKE_FRONT], GameFlag_FindFirstSetIndex(0, 6));
+        GameState_WriteS16(&gGameState->bikeParts[BIKE_FRONT], GameFlag_FindFirstSetIndex(0, 6));
     if (!StateFlags_GetCategoryBit(1, gGameState->bikeParts[BIKE_BODY]))
-        Bike_SetValue(&gGameState->bikeParts[BIKE_BODY], GameFlag_FindFirstSetIndex(1, 6));
+        GameState_WriteS16(&gGameState->bikeParts[BIKE_BODY], GameFlag_FindFirstSetIndex(1, 6));
     if (!StateFlags_GetCategoryBit(2, gGameState->bikeParts[BIKE_TIRE]))
-        Bike_SetValue(&gGameState->bikeParts[BIKE_TIRE], GameFlag_FindFirstSetIndex(2, 6));
+        GameState_WriteS16(&gGameState->bikeParts[BIKE_TIRE], GameFlag_FindFirstSetIndex(2, 6));
     if (!StateFlags_GetCategoryBit(3, gGameState->bikeParts[BIKE_SPECIAL]))
         *(gGameState->bikeParts + BIKE_SPECIAL) = -1;
     ScriptRecord_FindByteModifier(&info, gGameState->bikeParts[BIKE_BODY]);
@@ -50,7 +54,8 @@ void ModifierMenu_ValidateSavedSelection(struct ModifierMenu *menu)
         }
     }
     if (!StateFlags_GetCategoryBit(5, gGameState->bikeColor))
-        Bike_SetValue(&gGameState->bikeColor, GameFlag_FindFirstSetIndex(5, gModifierMenuCategoryCounts[2] * 6));
+        GameState_WriteS16(&gGameState->bikeColor,
+                           GameFlag_FindFirstSetIndex(5, gModifierMenuCategoryCounts[2] * 6));
 }
 
 /* Number of categories in each menu mode (.data). */

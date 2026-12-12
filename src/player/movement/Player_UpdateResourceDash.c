@@ -29,7 +29,7 @@ void Player_UpdateResourceDash(struct Player *p)
             if (HasDashFlag(p))
                 p->dashSpeed = 26;
             else {
-                s32 value = gGameState->unk876 * 2 + 14;
+                s32 value = gGameState->sunLevel * 2 + 14;
                 p->dashSpeed = value;
             }
             if (p->dashSpeed > 32)

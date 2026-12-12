@@ -49,7 +49,7 @@ int Weather_ActiveStorm(struct WeatherState *weather)
     }
     if (!Weather_TestFlags(weather->flags, 1) && weather->phaseTimer > 29) {
         {
-            s32 light = gGameState->unk876;
+            s32 light = gGameState->sunLevel;
 
             light += weather->stormLight;
             weather->stormLight = light;

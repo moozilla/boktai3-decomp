@@ -167,7 +167,7 @@ static inline void ApplyScales(struct ContactCollider *a, struct ContactCollider
 {
     if (a->damageScale != 64) {
         if (a->statRewardFlags == 16) {
-            s32 factor = gGameState->unk876;
+            s32 factor = gGameState->sunLevel;
             b->cost += Div((b->cost << 1) * factor, 100);
         } else
             b->cost = ScaleSigned(b->cost * a->damageScale);

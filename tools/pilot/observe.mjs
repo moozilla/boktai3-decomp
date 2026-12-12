@@ -17,7 +17,7 @@ export function player(g) {
     tranceGauge: p.statHundredths, ability: p.actionRequest.kind,
     weapon: { kind: weapon.gun ? 'gun' : 'sword', slot: weapon.slot,
       sword: slot >= 0 && slot < 8 ? g.u8(game.$addr + 0x1c0 + 16 * slot) : null,
-      frame: weapon.frame, lens: weapon.lens }, sun: game.unk876 };
+      frame: weapon.frame, lens: weapon.lens }, sun: game.sunLevel };
 }
 
 function deckNidhoggr(g, a) {

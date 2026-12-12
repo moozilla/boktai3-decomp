@@ -212,7 +212,7 @@ s32 SceneActors_GetEffectiveTimeStep(struct SabataActorImpact *actor)
     } else if (AreaEffect_IsPositionCovered(&actor->body.position) == 0) {
         result = 0;
     } else {
-        result = gGameState->unk876;
+        result = gGameState->sunLevel;
     }
     return result;
 }

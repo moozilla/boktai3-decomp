@@ -258,7 +258,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
             case 15: {
                 struct ContactPosition delta;
                 SlidingDoors_UpdatePoseA(o);
-                if (gGameState->unk876 <= 2)
+                if (gGameState->sunLevel <= 2)
                     break;
                 delta = o->pos.signedPosition;
                 delta.x -= gGameState->positionX;

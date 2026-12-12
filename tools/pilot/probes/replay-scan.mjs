@@ -26,7 +26,7 @@ export default {
     }
     // After UNTIL: AFTER="wait:N sun:LUX ..." (sun through setSunWhenIdle), logging the
     // puddles and the sun level (gGameState+0x876) every 30 frames.
-    const sunLevel = () => p.$.gGameState?.unk876;
+    const sunLevel = () => p.$.gGameState?.sunLevel;
     for (const step of (process.env.AFTER ?? '').split(' ').filter(Boolean)) {
       const [kind, v] = step.split(':');
       if (kind === 'sun') { p.setSunWhenIdle(Number(v)); continue; }

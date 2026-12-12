@@ -134,8 +134,8 @@ void DarkLoan_DrawPreview(struct DarkLoanScreen *panel)
         current = gPlayers[0]->energy + panel->adjustment;
         maximum = gPlayers[0]->maxEnergy;
     } else {
-        current = (s16)gGameState->unk2c + panel->adjustment;
-        maximum = *(s16 *)gGameState->unk2E;
+        current = (s16)gGameState->energy + panel->adjustment;
+        maximum = (s16)gGameState->energyMax;
     }
     StatGauge_Draw(0, 2, 8, current, maximum, 0x35f);
 }
@@ -372,8 +372,8 @@ void DarkLoan_UpdateAdjustment(struct DarkLoanScreen *panel)
         balance = &gPlayers[0]->energy;
         limit = &gPlayers[0]->maxEnergy;
     } else {
-        balance = &gGameState->unk2c;
-        limit = (u16 *)gGameState->unk2E;
+        balance = &gGameState->energy;
+        limit = &gGameState->energyMax;
     }
     if (gPadState[0].pressed & A_BUTTON) {
         if (!panel->adjustment)
@@ -640,7 +640,7 @@ void DarkLoan_BuildDisplay(struct DarkLoanScreen *panel, s32 alternate)
 
 s32 DarkLoan_GetDefaultRate(void)
 {
-    s16 v = gGameState->unk876;
+    s16 v = gGameState->sunLevel;
     s32 r;
     if (v <= 1)
         r = 9;

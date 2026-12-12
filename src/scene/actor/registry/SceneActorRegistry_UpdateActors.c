@@ -134,7 +134,7 @@ void SceneActorRegistry_UpdateActors(struct SceneActorRegistryManager *manager)
             !ActorStatus_MotionFlags(actor, SKIP_REGISTRY_EFFECTS) &&
             !ActorStatus_StatusFlags(actor, 8) && actor->base.enabled &&
             !ActorStatus_BehaviorFlags(actor, 2) && (gGameState->flags868 & 2) &&
-            CurrentRegion(actor) && !ActorStatus_IsDown(actor) && gGameState->unk876 > 0 &&
+            CurrentRegion(actor) && !ActorStatus_IsDown(actor) && gGameState->sunLevel > 0 &&
             !PlayerActionPending()) {
             DisableActor(actor);
         }

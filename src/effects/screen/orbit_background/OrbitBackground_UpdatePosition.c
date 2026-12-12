@@ -25,9 +25,9 @@ void OrbitBackground_UpdatePosition(struct OrbitBackground *background)
     } else {
         if (gPlayers[background->playerIndex]->cameraOffsetActive) {
             if (gPlayers[background->playerIndex]->tetherMode == 4)
-                background->angle = (gGameState->unk85E + 128) & 255;
+                background->angle = (gGameState->savedHeading + 128) & 255;
             else
-                background->angle = gGameState->unk85E;
+                background->angle = gGameState->savedHeading;
             if (background->blendFrame <= 6) {
                 s32 weight, denominator;
                 background->blendFrame++;
@@ -49,7 +49,7 @@ void OrbitBackground_UpdatePosition(struct OrbitBackground *background)
                 finalZ = (u16)gPlayers[background->playerIndex]->cameraTarget.z;
             }
         } else {
-            s32 source = gGameState->unk85E;
+            s32 source = gGameState->savedHeading;
             s32 angle = background->angle;
             s32 difference;
             s32 reverse;
@@ -68,7 +68,7 @@ void OrbitBackground_UpdatePosition(struct OrbitBackground *background)
                 background->radius = (background->radius * 3 - 300) >> 2;
                 if (background->radius < 0) {
                     background->radius = -background->radius;
-                    background->angle = gGameState->unk85E;
+                    background->angle = gGameState->savedHeading;
                 }
             } else {
                 if (difference) {

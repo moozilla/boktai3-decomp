@@ -246,7 +246,7 @@ s32 SceneActorGraphics_GetEffectState(struct StateActor *p)
     } else if (AreaEffect_IsPositionCovered(&p->target) == 0) {
         r = 0;
     } else {
-        r = gGameState->unk876;
+        r = gGameState->sunLevel;
     }
     return r;
 }

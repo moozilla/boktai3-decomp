@@ -301,7 +301,7 @@ export function report(dir = path.join(ROOT, 'build/portcov/solar-irqs')) {
   return out;
 }
 
-// gGameState->unk874 (intensity) and unk876 (level), the handler's phase, counter, saved pin and
+// gGameState->sunIntensity (intensity) and sunLevel (level), the handler's phase, counter, saved pin and
 // GPIO shadow, the measuring flag and the measurement.
 const REGIONS = [['2000710+874', 4], ['30035b0', 16], ['3006a38', 4], ['3006a48', 4]];
 const SAMPLE = REGIONS.reduce((n, [, size]) => n + size, 0);

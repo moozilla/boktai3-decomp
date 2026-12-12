@@ -1,4 +1,5 @@
 #include "global.h"
+#include "system/game_state/game_state.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
 #include "scene/collision/packed_contact_vector.h"
@@ -56,11 +57,6 @@ struct HresvelgrDamage {
     u8 unk_376[0x18e];
     u8 hitPalette[1];
 };
-struct EnvironmentState {
-    u8 unk_00[0x876];
-    s16 level;
-};
-extern struct EnvironmentState *gGameState;
 s32 Hresvelgr_GetEnvironmentalLevel(void *);
 void Hresvelgr_EmitRandomMotionBurst(void *);
 void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
@@ -173,7 +169,7 @@ s32 Hresvelgr_ApplyContactDamage(struct HresvelgrDamage *p)
     }
     if (!saved->environmentTimer) {
         if (!saved->timer314 && !saved->timer318 && Hresvelgr_GetEnvironmentalLevel(saved)) {
-            damage = gGameState->level * 5;
+            damage = gGameState->sunLevel * 5;
             spawnSparks(saved);
             Sound_PlaySongChecked(0x12a);
             saved->environmentTimer = 60;

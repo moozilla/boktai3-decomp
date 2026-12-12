@@ -35,7 +35,7 @@ s32 Weather_UpdateStormTrigger(struct WeatherState *weather)
     }
     if (!Weather_TestFlags(weather->flags, 2)) {
         s32 volume = Weather_GetStormVolume(weather);
-        s32 light = gGameState->unk876;
+        s32 light = gGameState->sunLevel;
 
         if (!Engine_PauseBits(0x400) && weather->enabled) {
             if (light > 0) {

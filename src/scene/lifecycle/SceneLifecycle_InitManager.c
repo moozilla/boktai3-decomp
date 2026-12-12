@@ -13,7 +13,8 @@ void Random_InitValueTable(void);
 void Hud_ResetGlobals(void);
 s32 SceneLifecycle_UpdateTask(struct SceneRuntimeTask *);
 void SceneLifecycle_DestroyTask(void);
-void Task_SetCallbacks(struct SceneRuntimeTask *, s32 (*)(struct SceneRuntimeTask *), void (*)(void));
+void Task_SetCallbacks(struct SceneRuntimeTask *, s32 (*)(struct SceneRuntimeTask *),
+                       void (*)(void));
 void Task_LinkToPriorityList(struct SceneRuntimeTask *);
 void SceneLifecycle_InitManager(void)
 {
@@ -45,7 +46,7 @@ void SceneLifecycle_InitManager(void)
     Hud_ResetGlobals();
     {
         u32 value = 2;
-        gGameState->unk12 = value;
+        gGameState->textDelay = value;
     }
     task = &gSceneLifecycleTask;
     Task_SetCallbacks(task, SceneLifecycle_UpdateTask, SceneLifecycle_DestroyTask);

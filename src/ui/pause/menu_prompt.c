@@ -183,7 +183,7 @@ void MenuPrompt_PulseDisplay(struct SceneHudState *p)
 
 s32 Hud_GetScaledRetryCount(void)
 {
-    s16 v = gGameState->unk876;
+    s16 v = gGameState->sunLevel;
     s32 r;
     if (v <= 1)
         r = 9;

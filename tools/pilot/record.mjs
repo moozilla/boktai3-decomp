@@ -36,7 +36,7 @@ function fields(types) {
     f('energy', 'gPlayers', 'Player', 'energy', 2),
     f('facing', 'gPlayers', 'Player', 'facing', 1),
     f('motion', 'gPlayers', 'Player', 'tetherMode', 2),
-    f('sun', 'gGameState', 'GameState', 'unk876', 2),
+    f('sun', 'gGameState', 'GameState', 'sunLevel', 2),
   ];
 }
 

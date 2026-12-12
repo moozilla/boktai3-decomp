@@ -7,7 +7,7 @@ s32 AreaEffect_FindContainingEntry(struct SceneVec *);
 s32 AreaEffect_TestPlayerCoverage(struct Player *player)
 {
     struct GameState *s = gGameState;
-    if (s->unk876 == 0)
+    if (s->sunLevel == 0)
         return 0;
     if (!WordFlags_Has(2, &s->flags868)) {
         if (gAreaEffectManager == 0)

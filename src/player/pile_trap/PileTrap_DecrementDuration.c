@@ -2,8 +2,8 @@
 #include "system/game_state/game_state.h"
 void PileTrap_DecrementDuration(void)
 {
-    if (gGameState->unk77C <= 1)
-        gGameState->unk77C = 0;
+    if (gGameState->carriedSoll <= 1)
+        gGameState->carriedSoll = 0;
     else
-        gGameState->unk77C--;
+        gGameState->carriedSoll--;
 }

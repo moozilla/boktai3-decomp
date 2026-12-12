@@ -425,7 +425,7 @@ void Player_InitializeStatsFromScript(struct Player *player)
     if (Script_GetKeywordValue('l', 0))
         player->life = player->maxLife;
     else if (player->actionMode == 6)
-        player->life = gGameState->alternateStatA;
+        player->life = gGameState->alternateLife;
     else
         player->life = gGameState->life;
     if (!player->life)
@@ -436,9 +436,9 @@ void Player_InitializeStatsFromScript(struct Player *player)
     if (Script_GetKeywordValue('e', 0))
         player->energy = player->maxEnergy;
     else if (player->actionMode == 6)
-        player->energy = gGameState->alternateStatB;
+        player->energy = gGameState->alternateEnergy;
     else
-        player->energy = gGameState->unk2c;
+        player->energy = gGameState->energy;
     if (player->energy > player->maxEnergy)
         player->energy = player->maxEnergy;
     if (Script_GetKeywordValue('t', 0))

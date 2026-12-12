@@ -163,7 +163,7 @@ void CoffinBike_UpdatePostState(struct CoffinBike *p)
                         p, ModifierStats_ApplyKind11(view, ParticipantStatIndexed(participant)));
                 } else
                     accumulator = CoffinBike_AccumulateResource(
-                        p, ModifierStats_ApplyKind11(view, gGameState->unk876));
+                        p, ModifierStats_ApplyKind11(view, gGameState->sunLevel));
                 balance = *accumulator;
                 resource = &view->style.initialHalfword;
                 if (balance > 6) {

@@ -63,7 +63,7 @@ void Player_UpdateHeldInteraction(struct Player *p)
                 } else if (p->energy >= p->maxEnergy) {
                     Sound_PlaySong(0x12E);
                     ActorSequence_Begin(p, 8, 3);
-                } else if (gGameState->unk77C > 0) {
+                } else if (gGameState->carriedSoll > 0) {
                     Sound_PlaySong(0xD8);
                     p->chargeSoundActive = 1;
                     ActorSequence_Begin(p, 8, 2);
@@ -84,7 +84,7 @@ void Player_UpdateHeldInteraction(struct Player *p)
                 p->chargeSoundActive = 0;
                 Sound_PlaySong(0x12E);
                 ActorSequence_Begin(p, 8, 3);
-            } else if (gGameState->unk77C <= 0) {
+            } else if (gGameState->carriedSoll <= 0) {
                 Sound_StopSong(0xD8);
                 p->chargeSoundActive = 0;
                 Sound_PlaySong(0x124);

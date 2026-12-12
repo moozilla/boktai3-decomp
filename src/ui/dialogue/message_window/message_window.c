@@ -6,7 +6,7 @@
 
 static inline s32 MessageWindow_GetCharacterDelay(void)
 {
-    return (s16)gGameState->unk12;
+    return (s16)gGameState->textDelay;
 }
 
 u32 MessageWindow_IsCreated(void)
@@ -408,7 +408,7 @@ int MessageWindow_OpenFromScript(void)
     MessageWindow_ApplyPalette(window);
     window->messageIndex = Script_GetKeywordValue('i', window->messageIndex);
     state->voice = Script_GetKeywordValue('m', state->voice);
-    state->characterDelay = Script_GetKeywordValue('w', (s16)gGameState->unk12);
+    state->characterDelay = Script_GetKeywordValue('w', (s16)gGameState->textDelay);
     if (Script_SeekToKeyword('d')) {
         window->autoAdvance = Script_GetValue();
         window->autoAdvanceStep = Script_GetValue();

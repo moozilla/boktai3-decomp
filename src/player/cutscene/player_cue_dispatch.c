@@ -367,9 +367,9 @@ s32 Player_ScaleLevelValue(u32 flags, s32 scale)
     s32 value = gGameState->level + 50;
     s32 adjustment;
     if (flags & 2)
-        adjustment = (10 - gGameState->unk876) * (value << 1);
+        adjustment = (10 - gGameState->sunLevel) * (value << 1);
     else
-        adjustment = gGameState->unk876 * (value << 1);
+        adjustment = gGameState->sunLevel * (value << 1);
     value += Div(adjustment, 100);
     value = TruncateQ6(value * scale);
     return value;
@@ -390,7 +390,7 @@ void PlayerCue_InitAttackCollider(struct Player *player, void *position, u32 fla
     Collider_Init(collider, 0, 0x2001, 0, (0x10000u << player->movementRequestBlocked) >> 16, &size,
                   &offset);
     if (gEngineFlags & 0x1000) {
-        s32 bonus = gGameState->unk874;
+        s32 bonus = gGameState->sunIntensity;
         s32 level = gGameState->level;
         bonus += 50;
         sum = level + bonus;
@@ -421,9 +421,9 @@ void PlayerCue_ApplyColliderScale(struct Player *player, void *collider)
     if (Player_TestEquipmentFlag(player, EQUIPMENT_REDUCE_DAMAGE))
         scale -= 6;
     if (Player_TestEquipmentFlag(player, EQUIPMENT_SOLAR_WEAKNESS))
-        scale += Div(13 * gGameState->unk876, 10);
+        scale += Div(13 * gGameState->sunLevel, 10);
     if (Player_TestEquipmentFlag(player, EQUIPMENT_SOLAR_DEFENSE))
-        scale -= Div(13 * gGameState->unk876, 10);
+        scale -= Div(13 * gGameState->sunLevel, 10);
     switch (SunClock_GetPhase()) {
         case 1:
         case 2:

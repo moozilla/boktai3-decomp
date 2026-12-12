@@ -504,7 +504,7 @@ void Sabata_UpdateDelayedFinish(struct SabataActorState *actor)
             }
             break;
         case 2: {
-            if (gGameState->unk876 <= 0) {
+            if (gGameState->sunLevel <= 0) {
                 u32 mask = 0x10010;
                 actor->flags |= mask;
             } else {
