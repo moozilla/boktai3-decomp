@@ -157,6 +157,24 @@ key or an edited `hp.decode` map to `rooms.item_position(hp, x, z, facing)`
 to preview the same computation. See the [prison reward example](../../gcl/examples/containers.md)
 for spawn modes, callback arguments and the placed and collected flag tables.
 
+For supported patrols, inspect `variants` for dispatch choices and
+`selected` for the first procedure called by the switch. `position` records
+the initial point on a known path. `rooms.enemy_position(hp, path, point)`
+accepts the same HP representations as item placement. A numeric key
+inside `key(...)` can be edited as `name` for verified enemy sites.
+Check `warnings` and `nameConflicts` on the revised scene. The latter
+lists other enemy addresses using the same ID, including alternate
+branches. See the [White Forest patrol](../../gcl/examples/patrol.md).
+
+`rooms.scene(id, edits, report, actor_state=state)` accepts optional
+`records` (occupied slots with integer `scene`, `name`, `ticks`), boolean
+`tracking`, current registry `count`, and live `actors` with integer `name`.
+Omit `tracking` for a preboot save. `rooms.actor_records(game)` extracts
+records from its GameState bytes. For an on-device check use
+`rooms.actor_state(ewram)` locally and pass just the small state dictionary.
+Warnings describe snapshot conditions and possible conflicts. Other
+scripts may remove or create records or actors before this call runs.
+
 `rooms.ids()` returns the sorted stock scene entry IDs without building the call graph.
 `rooms.scene` walks direct calls, retaining alternate routes and marking
 deferred inline code. It does not simulate the script VM. Stored procedure

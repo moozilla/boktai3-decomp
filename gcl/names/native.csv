@@ -8,6 +8,7 @@ key,name,callback,confidence,evidence
 1870,Sound_StartSongDirect,Sound_StartSongDirectFromScript,high,"0822B340 starts -i directly; 5763 plays 662 as the door opens"
 1C64,MessageWindow_SetMessageTable,MessageWindow_SetMessageTableFromScript,high,"08030D9C reads -r and sends the text table to MessageWindow_SetMessageTable"
 2502,SceneMessages_ConsumeSignal,SceneMessages_ConsumeSignal,high,"08020F1C releases the waiting director after a message (docs/CUTSCENES.md)"
+2571,SetEnemyRecordDuration,SceneActorScript_SetManagerModeFromScript,high,"08072830 assigns registry manager mode, copied to ticks by SceneActorRecord_RecordPair"
 2734,TimedPresentation,TimedPresentation_Create,high,"081E2898 runs the title logo presentations; type 0 verified from 1469 in mGBA"
 2BDE,Player_SetStatScale,Player_SetStatScaleFromScript,high,"0815A714 reads -p. 904 sets scale 64 after creating the player"
 2E1C,LightFixture_Create,LightFixture_ScriptCreate,high,"080091C8 LightFixture_ScriptCreate reads position, initial state, timeout and callback in 1173"

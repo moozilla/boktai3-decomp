@@ -41,6 +41,55 @@ class RoomTest(unittest.TestCase):
         self.assertEqual(arena["stage"], dict(map=0xa96a, tileset=None, hp=0xda9f))
         self.assertTrue(any(s["target"] == 13052 for s in arena["sites"]))
 
+    def test_actor_records_and_registration(self):
+        def patrols(state, edits=None):
+            room = rooms.scene(4006, edits, actor_state=state)
+            return [s for s in room["sites"] if s["target"] == 1521]
+        game = bytearray(0x778)
+        struct.pack_into("<3H", game, 0x670+6, 4006, 0x331E, 3)
+        records = rooms.actor_records(game)
+        self.assertEqual(records, [dict(slot=1, scene=4006, name=0x331E, ticks=3)])
+        first, escape, other = patrols(dict(records=records))
+        self.assertFalse(first["warnings"])
+        self.assertEqual(other["nameConflicts"][0]["line"], escape["line"])
+        self.assertIn("save", other["warnings"][-1])
+        self.assertEqual(other["position"], dict(x=2176, y=256, z=1664, direction=64))
+        self.assertEqual(other["selected"], 1523)
+        self.assertNotIn("record", patrols(dict(records=records, tracking=False))[-1])
+
+        memory = bytearray(0x40000)
+        struct.pack_into("<I", memory, 0x710, 0x0200A000)
+        memory[0xA000:0xA778] = game
+        struct.pack_into("<I", memory, 0xA868, 4)
+        struct.pack_into("<II", memory, 0x4A8, 0x02004000, 0x02005000)
+        struct.pack_into("<H", memory, 0x4032, 1)
+        struct.pack_into("<II", memory, 0x5000, 0x02005020, 0x02006000)
+        struct.pack_into("<I", memory, 0x6050, 0x331D)
+        state = rooms.actor_state(memory)
+        self.assertEqual(state["records"], records)
+        self.assertEqual((state["free"], state["count"]), (19, 1))
+        first, _, other = patrols(state)
+        self.assertIn("already live", first["warnings"][0])
+        self.assertIn("blocked", other["warnings"][-1])
+        self.assertEqual(other["record"]["ticks"], 3)
+        edit = rooms.edit(other["id"], other["address"], dict(name=0x331F, point=2, level_offset=4))
+        self.assertIn("key(0x331f)", edit["source"])
+        edited = patrols(state, {4005: edit["source"]})[-1]
+        self.assertEqual(edited["warnings"], [])
+        self.assertEqual(edited["position"], dict(x=640, y=256, z=1920, direction=0))
+        self.assertEqual(edited["args"]["level_offset"], 4)
+        collision = rooms.edit(4005, other["address"], dict(name=0x331D))
+        self.assertIn("alternate branches", patrols(state, {4005: collision["source"]})[-1]["warnings"][0])
+        full = [dict(scene=1, name=i+1, ticks=3) for i in range(20)]
+        self.assertIn("full", patrols(dict(tracking=True, records=full))[0]["warnings"][0])
+        self.assertIn("20 actors", patrols(dict(count=20))[0]["warnings"][0])
+        with self.assertRaisesRegex(ValueError, "broken actor list"):
+            struct.pack_into("<I", memory, 0x5000, 0x02005000)
+            rooms.actor_state(memory)
+        for values in (dict(kind=77), dict(name=65536), dict(name=0), dict(point=256)):
+            with self.assertRaises(ValueError):
+                rooms.edit(4005, other["address"], values)
+
     def test_item_position(self):
         room = rooms.scene(2698)
         item = next(x for x in room["sites"] if x["target"] == 1119)
