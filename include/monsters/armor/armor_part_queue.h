@@ -80,12 +80,11 @@ enum {
 /* Set a part's active state and queue its next action. */
 static inline void ArmorLaunchPart_QueueAction(struct ArmorLaunchPart *part, u8 active, u8 action)
 {
-    u8 entryFlags;
+    u8 one;
     part->active = active;
     part->action = action;
-    entryFlags = 1;
-    entryFlags |= part->flags;
-    part->flags = entryFlags;
+    one = 1;
+    part->flags = one | part->flags;
 }
 
 /* Activate a part, signal its next action, and count it in the group. */
