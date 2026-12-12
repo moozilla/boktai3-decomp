@@ -53,16 +53,6 @@ static inline void StatusScreen_SetState(struct StatusScreen *p, StatusScreenFn 
     p->timer = 0;
 }
 
-// Game state counters shown by the numeric displays (only the fields used here).
-struct StatusGameState {
-    u8 pad0[14];
-    u8 mode; // 0, 4 or 5 select the "alternate" counter pair
-    u8 pad0F;
-    u8 counters[2];    // shown when mode is not 0, 4 or 5
-    u8 altCounters[2]; // shown when mode is 0, 4 or 5
-};
-extern struct StatusGameState gSunClock;
-
 u16 *StatusScreen_GetTilePtr(u32 bg, u32 x, s32 y); // address of a tile in the background's tilemap
 
 void NumericDisplay_DrawPair(void *unused, int left, int right);

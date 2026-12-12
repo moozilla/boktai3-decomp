@@ -9,6 +9,13 @@ u16 *StatusScreen_GetTilePtr(u32 bg, u32 x, s32 y)
     return map + x + (layer->width << 1) * y;
 }
 
+static inline u16 *ClockDisplay_GetTile(u32 bg, u32 x, s32 y)
+{
+    return StatusScreen_GetTilePtr(bg, x, y);
+}
+
+#include "ui/status_screen/clock_display.h"
+
 void NumericDisplay_DrawPair(void *unused, int left, int right)
 {
     int digits[2];
@@ -72,66 +79,7 @@ void NumericDisplay_DrawStatusValues(struct StatusScreen *unused)
 
 void StatusScreen_DrawClock(struct StatusScreen *unused)
 {
-    int digits[2];
-    u16 *dst;
-    int row, col, width, base;
-    u32 hours, minutes;
-    struct StatusGameState *clock = &gSunClock;
-    if (!clock)
-        return;
-    if (clock->mode == 0 || clock->mode == 4 || clock->mode == 5) {
-        dst = StatusScreen_GetTilePtr(0, 4, 15);
-        hours = clock->altCounters[0];
-        minutes = clock->altCounters[1];
-    } else {
-        dst = StatusScreen_GetTilePtr(0, 4, 15);
-        hours = clock->counters[0];
-        minutes = clock->counters[1];
-    }
-    for (row = 0; row < 2; row++) {
-        base = 0x6a;
-        for (col = 0; col < 4; col++)
-            dst[col] = ((row << 4) + base + col) | 0xD000;
-        dst += gBgRecords[0].width * 2;
-    }
-
-    dst = StatusScreen_GetTilePtr(0, 8, 15);
-    if (clock->mode == 0 || clock->mode == 4 || clock->mode == 5) {
-        width = 2;
-        base = 0x6e;
-    } else {
-        width = 2;
-        base = 0x4e;
-    }
-    for (row = 0; row < 2; row++) {
-        for (col = 0; col < width; col++)
-            dst[col] = ((row << 4) + base + col) | 0xD000;
-        dst += gBgRecords[0].width * 2;
-    }
-
-    digits[0] = Div(hours, 10);
-    digits[1] = hours - digits[0] * 10;
-    dst = StatusScreen_GetTilePtr(0, 16, 15);
-    for (row = 0; row < 2; row++) {
-        for (col = 0; col < 2; col++) {
-            u16 *out = &dst[col];
-            int tile = digits[col] + 0x60;
-            *out = ((row << 4) + tile) | 0xD000;
-        }
-        dst += gBgRecords[0].width * 2;
-    }
-
-    digits[0] = Div(minutes, 10);
-    digits[1] = minutes - digits[0] * 10;
-    dst = StatusScreen_GetTilePtr(0, 22, 15);
-    for (row = 0; row < 2; row++) {
-        for (col = 0; col < 2; col++) {
-            u16 *out = &dst[col];
-            int tile = digits[col] + 0x60;
-            *out = ((row << 4) + tile) | 0xD000;
-        }
-        dst += gBgRecords[0].width * 2;
-    }
+    ClockDisplay_DrawCountdown(&gSunClock);
 }
 
 enum { STATUS_DIRTY_DATE = 1, STATUS_DIRTY_BASE_TIME = 2, STATUS_DIRTY_CLOCK = 4 };
