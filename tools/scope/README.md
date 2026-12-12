@@ -278,8 +278,18 @@ register some insn's `find_reg` picked, so a list one register shorter shifts
 nearly every later choice, and no `AGBCC_SPILL` shift can fix it. The line names
 the pseudos that hold the register in the draft. In OrbitEffect_UpdateManager,
 the ROM rotates over r0 to r3, but in the draft a dead field-store zero held r3
-and the list was r0 to r2 (130 / 126 differing). On a matching function,
-`spill` prints the spill list and stops.
+and the list was r0 to r2 (130 / 126 differing).
+
+A high-register load can consume a scratch choice even though the load
+disappears during reload. Both `why` and `spill` identify these choices by
+joining the allocator record, the original SET, an actual reload choice
+and the deletion note. On a match, `spill` lists the spill registers and
+any such choices. When a single shift matches a failed draft and the
+previous choice belongs to a deleted hoist, `spill` tests the motion
+independently within its compile budget. Existing motion or rotation
+overrides suppress this extra probe. See [the paired wireless
+draws](../../notes/wireless-reloads_2026-12-12.md) for a case where the
+first hoist is harmless and the second shifts a seemingly unrelated load.
 
 The rotation records come from `AGBCC_DUMPPRI`: after each `R` line (choice K,
 insn, register, C line, value) an `X` line gives the index the scan started
@@ -3397,15 +3407,18 @@ which is exactly `10:1`. Not tested.
    Their priorities become 685 and 659, giving sb/sl. These width, order and
    identity choices are allocation-only; the full 15,172-byte spider unit matches.
 
-254. **A dead global carrier can explain a saved high register with no final use.**
+254. **A deleted register load can explain both a saved high register and a later scratch choice.**
    WirelessGameMenu_InitEquipmentChoices (08038448) saves sl although its final
-   body does not use it. A negative guard over an unsigned halfword keeps a dead
-   arm through reload. Four word values cross a dead Mod call; a nested condition
-   makes them global quantities, avoiding local callee homes that alter find_reg's
-   first pass. Reload's mark_home_live retains the sl save. Two dead arithmetic
-   results and their destination occupy the low registers, selecting scratch r3
-   and rotating the later seed-pointer reload to r0. Jump2 erases the entire arm.
-   The guard, call, arithmetic, stores and word overlay are allocation-only forms.
+   body does not use it. The shared RNG computes its table address from the
+   EWRAM layout. One intermediate crosses a call and gets sl. Its hoisted
+   definition still consumes r3 during reload, so the next load of the
+   random-index address gets r0. The definition then disappears. A fixed
+   numeric table removes both effects (8/8). This explains the old match
+   with a dead Mod call and stores, all now removed. In the sibling item
+   choices at 08038170 a second such reload would be unwanted. Keeping the
+   masked sample as a halfword takes the frame loop from 78 to 80 insns,
+   just beyond the motion threshold. See [the stock controls and diagnostic
+   probes](../../notes/wireless-reloads_2026-12-12.md).
 
 255. **A dead call argument can supply a copy preference without a live value across the call.**
    Hresvelgr_PlayDefeatSequence needs sampleY in r3. An impossible negative-side-byte arm passes
