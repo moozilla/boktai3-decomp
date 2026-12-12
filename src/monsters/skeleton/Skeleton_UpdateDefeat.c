@@ -1,3 +1,4 @@
+#include "scene/actor/scene_actor_defeat_effects.h"
 #include "engine/word_flags.h"
 #include "scene/actor/scene_actor_action.h"
 #include "scene/actor/scene_actor_record.h"
@@ -30,61 +31,6 @@ void Player_RefreshLifeState(u32, u32);
 void Skeleton_InitializeCategoryProfile(struct ChaseActor *actor);
 void Skeleton_InitVariantMotion(void *);
 
-static inline void Skeleton_RunDefeatScript(struct ChaseActor *actor)
-{
-    u16 script = (u16)actor->base.script1F8;
-    if (script) {
-        s32 values[8];
-        struct ScriptUtilityArguments arguments;
-        values[0] = actor->base.body.position.x;
-        values[1] = actor->base.body.position.y;
-        values[2] = actor->base.body.position.z;
-        values[3] = actor->base.parameters1FC[0];
-        values[4] = actor->base.parameters1FC[1];
-        values[5] = actor->base.parameters1FC[2];
-        values[6] = actor->base.hitOwners;
-        values[7] = actor->base.body.id;
-        arguments.count = 8;
-        arguments.values = values;
-        Script_Call(script, &arguments);
-    }
-}
-
-static inline u8 Skeleton_RollSparkCount(void)
-{
-    u16 sample = Random_NextSample();
-    u8 extra = sample & 3;
-    return extra + 1;
-}
-
-static inline void Skeleton_SpawnDefeatSpark(const struct RoomActor *actor,
-                                             const struct ContactPosition *spread, s32 angle)
-{
-    SparkParticle_Spawn(&actor->body.position, Skeleton_RollSparkCount(), spread, angle, 4, 20, 2,
-                        1);
-}
-
-static inline void Skeleton_SpawnDefeatSparks(struct ChaseActor *actor)
-{
-    struct ContactPosition range;
-    u8 category;
-    range.x = 80;
-    range.y = 60;
-    range.z = 60;
-    Skeleton_SpawnDefeatSpark(&actor->base, &range, 0x20);
-    Skeleton_SpawnDefeatSpark(&actor->base, &range, 0x40);
-    Skeleton_SpawnDefeatSpark(&actor->base, &range, 0x5E);
-    Skeleton_SpawnDefeatSpark(&actor->base, &range, 0x80);
-    Skeleton_SpawnDefeatSpark(&actor->base, &range, 0xC4);
-    Skeleton_SpawnDefeatSpark(&actor->base, &range, 0xF0);
-    category = MonsterInit_GetCategory(actor);
-    if (category == MONSTER_CATEGORY_GHOUL || category == MONSTER_CATEGORY_MUMMY ||
-        category == MONSTER_CATEGORY_SKELETON || category == MONSTER_CATEGORY_SKELETON_ARMED ||
-        category == MONSTER_CATEGORY_SKELETON_GUARD || category == MONSTER_CATEGORY_IVY ||
-        category == MONSTER_CATEGORY_VORN)
-        Sound_PlaySong(0xE5);
-}
-
 static inline void Skeleton_DropEquipment(struct ChaseActor *actor, enum MonsterCategory category)
 {
     struct ContactPosition velocity;
@@ -103,7 +49,7 @@ static inline void Skeleton_AwardDefeat(struct ChaseActor *actor, struct Skeleto
                                         u16 *motionFlags)
 {
     u32 noReward;
-    Skeleton_RunDefeatScript(actor);
+    SceneActor_RunDefeatScript(actor);
     noReward = 0x4000;
     if (!(*motionFlags & noReward) && (u32)(MonsterInit_GetCategory(actor) - 11) > 2)
         Bestiary_UnlockEntry(
@@ -153,11 +99,11 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
     skipReward = actor->base.motionFlags & noRewardMask;
     motionFlags = &actor->base.motionFlags;
     if (skipReward) {
-        Skeleton_RunDefeatScript(actor);
+        SceneActor_RunDefeatScript(actor);
         if (!(*motionFlags & noRewardMask) && (u32)(MonsterInit_GetCategory(actor) - 11) > 2)
             Bestiary_UnlockEntry(Bestiary_GetEntryForActor(MonsterInit_GetCategory(actor),
                                                            actor->base.paletteOffset));
-        Skeleton_SpawnDefeatSparks(actor);
+        SceneActorEffects_PlayDefeatBurst(actor);
 
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
         SceneActorChase_SetState(actor, 3, 0, 0);
@@ -210,7 +156,7 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
         SceneActorBehavior_CallTerrainScript(&actor->base);
         Skeleton_AwardDefeat(actor, context, motionFlags);
         SceneActor_RecordDefeatCounts(&actor->base);
-        Skeleton_SpawnDefeatSparks(actor);
+        SceneActorEffects_PlayDefeatBurst(actor);
         SceneActorRecord_RecordDefeat(actor);
     }
     ActorShadow_Disable(actor->base.shadow);
