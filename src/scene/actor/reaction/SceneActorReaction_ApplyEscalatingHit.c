@@ -1,27 +1,26 @@
 #include "global.h"
-/* SceneActorReaction_ApplyEscalatingHit: for category-1 actors flagged 4 at +0x2DC, applies a hit whose damage doubles per stored hit count (+0x47E), shows HUD/damage numbers, restarts the route and flashes the palette; returns 1 when applied (provisional) */
+/* Each escalating hit adds a part, up to four. Damage doubles per active
+ * part. Mummy_UpdateBurnDamage counts down these slots and the timer. */
 #include "scene/actor/scene_actor_reset.h"
 #include "scene/motion/scene_actor_chase_types.h"
 #include "scene/areas/area_effect_link.h"
 #include "engine/video/render.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
 #include "scene/actor/scene_actor_status.h"
-void SceneActorEffects_EmitRandomOffsets(void *, s32, u32, u32, s32, s32);
+void SceneActorEffects_EmitRandomOffsets(struct ChaseActor *, s32, u32, s32, s32, u32);
 void SceneHud_SetTimedState(u32, s32, s32, s32, s32, s32);
-void CpuSet(const void *, void *, u32);
 void DamageNumberDisplay_Show(void *, s32, u32, void *, void *, u32);
 void SceneBody_StartRoute(void *, void *, int, int, int);
-void AnimData_SelectPaletteBank(void *, s32);
 
 u8 SceneActorReaction_ApplyEscalatingHit(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
-    if (actor->base.category == 1 && (actor->base.hitReactionFlags & 4)) {
+
+    if (actor->base.category == MONSTER_CATEGORY_MUMMY && (actor->base.hitReactionFlags & 4)) {
         u32 test = 0x2000;
         u16 *flags2D4 = &actor->base.motionFlags;
         if (!(test & *flags2D4)) {
             u32 *flags2D0;
-            u8 *hits;
             u32 v = 0x10 | *flags2D4;
             v &= ~0xA007;
             *flags2D4 = v;
@@ -39,20 +38,13 @@ u8 SceneActorReaction_ApplyEscalatingHit(struct ChaseActor *actor)
                 u32 mask = ~0x4000;
                 *flags2D0 &= mask;
             }
-            hits = (u8 *)actor + 0x47E;
-            if (*hits <= 3) {
+            if (group->effectConfig.activeParts <= 3) {
                 SceneActorEffects_EmitRandomOffsets(actor, 1, 1, 10, 20, -1);
-                {
-                    u32 idx = actor->group.field5C0 * 2;
-                    u8 *arr = (u8 *)&actor->group.motion5B8;
-                    u16 *slot = (u16 *)(arr + idx);
-                    u32 v = 0x244;
-                    *slot = v;
-                }
-                actor->group.field5C2 |= 1 << actor->group.field5C0;
-                actor->group.field5C0++;
+                group->burnDurations[group->burnCount] = 580;
+                group->activeBurnSlots |= 1 << group->burnCount;
+                group->burnCount++;
             }
-            actor->base.reactionSoundVariant = 1 << *hits;
+            actor->base.reactionSoundVariant = 1u << group->effectConfig.activeParts;
             {
                 u32 d = actor->base.reactionSoundVariant;
                 actor->base.health -= d;
@@ -73,7 +65,7 @@ u8 SceneActorReaction_ApplyEscalatingHit(struct ChaseActor *actor)
             SceneBody_StartRoute(&actor->base.body, &group->homeRoute,
                                  group->homeRoute.branches[1 ^ group->homeRoute.activeBranch], 0,
                                  0);
-            group->field5C4 = 600;
+            group->burnTimer = 600;
             ActorStatus_SetPalette(actor, actor->base.alternateOffset);
             {
                 u32 bit = 0x2000000;

@@ -34,7 +34,7 @@ static inline void Reaction_SpawnIntervalPart(struct SceneActorChaseGroup *group
     position.x = group->effectOrigin->x;
     position.y = group->effectOrigin->y + 128;
     position.z = group->effectOrigin->z;
-    EffectGroup_SpawnPart((struct EffectGroup *)group->effectConfig, 3, &position, &velocity,
+    EffectGroup_SpawnPart((struct EffectGroup *)&group->effectConfig, 3, &position, &velocity,
                           &spread, 40, 40);
 }
 
@@ -64,7 +64,7 @@ static inline void Reaction_StartBurst(struct ChaseActor *actor, struct SceneAct
     actor->group.turn.turnsRemaining = -1;
     SceneActorReaction_ResetRouteControl(actor, &group->common.control);
 
-    EffectGroup_Reset((struct EffectGroup *)group->effectConfig);
+    EffectGroup_Reset((struct EffectGroup *)&group->effectConfig);
     SceneActorEffects_EmitRandomOffsets(actor, 3, 2, 10, 20, 3600);
     WordFlags_Set(0x2000000, &actor->base.behaviorFlags);
     {

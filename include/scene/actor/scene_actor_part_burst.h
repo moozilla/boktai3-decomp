@@ -30,7 +30,7 @@ static inline void SceneActorEffects_SpawnContactParts(struct ChaseActor *actor)
         position.packed.x = actor->group.effectOrigin->x;
         position.packed.y = actor->group.effectOrigin->y + 128;
         position.packed.z = actor->group.effectOrigin->z;
-        EffectGroup_SpawnPart((struct EffectGroup *)actor->group.effectConfig, 3,
+        EffectGroup_SpawnPart((struct EffectGroup *)&actor->group.effectConfig, 3,
                               &position.position, &velocity.position, &bounds.position, 40, 40);
     }
     actor->base.attachmentTimer = 0;

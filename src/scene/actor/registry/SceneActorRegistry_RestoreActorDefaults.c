@@ -92,10 +92,10 @@ void SceneActorRegistry_RestoreActorDefaults(struct ChaseActor *actor)
         actor->group.hitReactionLatch = 0;
         actor->group.field5C6 = 0;
         actor->group.common.control.mode = 0;
-        Memory_Clear(&actor->group.motion5B8, 8);
-        actor->group.field5C4 = 0;
-        actor->group.field5C0 = 0;
-        actor->group.field5C2 = 0;
+        Memory_Clear(actor->group.burnDurations, sizeof(actor->group.burnDurations));
+        actor->group.burnTimer = 0;
+        actor->group.burnCount = 0;
+        actor->group.activeBurnSlots = 0;
         SceneActorReaction_ResetResponseState(&actor->group.response, "eneexin.h", responseIndex);
         actor->group.turn.direction = 0;
         actor->group.turn.savedDirection = 0;

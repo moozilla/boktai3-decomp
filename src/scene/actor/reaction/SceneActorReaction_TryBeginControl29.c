@@ -53,9 +53,9 @@ u32 SceneActorReaction_TryBeginControl29(struct ChaseActor *actor)
             SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
             SceneActorAttachment_ReplaceResponseSlot(actor, 3, 127, 0);
             SceneActorEffects_AdvanceSteps(actor, 4);
-            actor->group.field5C4 = blocked;
-            actor->group.field5C0 = blocked;
-            actor->group.field5C2 = blocked;
+            actor->group.burnTimer = blocked;
+            actor->group.burnCount = blocked;
+            actor->group.activeBurnSlots = blocked;
             collider = &actor->base.colliderA;
             if (Test(Flag2C0(actor, 0x40)))
                 collider->flags &= ~0x100;
