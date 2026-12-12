@@ -71,9 +71,12 @@ static inline u8 SceneActorDamage_IsDown(struct ChaseActor *actor, u16 flags)
 /* A fatal hit leaves only the down bit (0x40) and no pending hit. */
 static inline void SceneActorDamage_MarkDown(struct ChaseActor *actor, u16 *flags2D4)
 {
-    u32 zero = 0;
-    *flags2D4 = 0x40;
-    actor->base.field2E6 = zero;
+    struct FlagHalfword {
+        s16 bits : 16;
+    };
+
+    ((struct FlagHalfword *)flags2D4)->bits = 0x40;
+    actor->base.field2E6 = 0;
     SceneActorDamage_ClearHitReaction(actor);
 }
 
