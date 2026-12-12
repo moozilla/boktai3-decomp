@@ -103,3 +103,33 @@ out. It checks the cursor and bounds routines were reached and compares
 uses the default C build without the new labels. See
 [the translation notes](../../notes/english-release_2026-12-12.md)
 for the text decisions and the fight that settled the sword wording.
+## The dialogue after the first dungeon
+
+The original translation includes the conversations behind the four
+unreachable comparisons documented in
+[After the Count](../../notes/after_count_2026-12-12.md). The original
+English text and the proposed revision can now be read in context by
+walking up to the two residents in Studio.
+
+```sh
+python -m tools.showcase.restorations --english
+python tools/studio/serve.py
+```
+
+Open `/play?local=after-count` with local save `0015.sav`. The recording
+starts from Continue. Choose **Play example** or step in at the house.
+The trial supplies `revisions/after-count.json` as 32 optional text edits.
+To read the original English, remove the `texts` list in the project and
+open it again. The four script changes can be exported without the text.
+
+One important change is the subject of line 121. The Japanese caretaker
+says that someday *she herself must tell the girl*. The existing line
+asks the girl to accept the loss and move on before anyone has told her.
+The revised page keeps that responsibility with the speaker. The next
+two pages still express her worry about how the girl will carry on.
+
+These pages are separate from the default `--revised` menu changes.
+To apply just the additional wording in an English build, pass
+`--edits tools/trans/revisions/after-count.json`. To enable the restored
+story path, apply `build/restorations/after-count.ips` as well. It only
+changes the four story comparisons. Story 55 is an editorial choice.
