@@ -1,6 +1,7 @@
 #ifndef GUARD_PROXIMITY_EMITTER_H
 #define GUARD_PROXIMITY_EMITTER_H
 #include "scene/collision/contact_swarm.h"
+#include "objects/coffin/tether_actor.h"
 #include "engine/task.h"
 #include "engine/video/sprite_oam.h"
 struct ProximityEmitterParticle {
@@ -20,11 +21,6 @@ struct ProximityEmitter {
     struct ProximityEmitterParticle particles[8];
     u32 enterScriptId, leaveScriptId;
 };
-struct ProximityEmitterPlayer {
-    u8 unknown0[0x255];
-    u8 activation;
-};
-extern struct ProximityEmitterPlayer *gTetherActor;
 struct ContactPosition *TetherActor_GetPosition(void);
 void TetherActor_RequestPaletteBlend(u32);
 void SpriteDrawable_SelectTileFrame(void *, void *, u32);
