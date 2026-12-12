@@ -308,5 +308,15 @@ export function createActorTools(g, memory) {
     return true;
   }
 
-  return { info, scene, spriteLayer, set, ownerOf, owned, attributionFrame, attributionOff };
+  // The attribution map is replaced, never mutated, at the next VBlank.
+  // Rewinding a paused frame must restore which sprites were selectable.
+  function captureAttribution() { return att.last; }
+  function restoreAttribution(last) {
+    att.last = last;
+    att.frame = new Map();
+    att.stack.length = 0;
+  }
+
+  return { info, scene, spriteLayer, set, ownerOf, owned, attributionFrame, attributionOff,
+    captureAttribution, restoreAttribution };
 }

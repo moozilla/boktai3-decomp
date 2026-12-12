@@ -17,6 +17,7 @@ import { runGame } from './run-game.mjs';
 const FRAME_MS = 1000 / (16777216 / 280896);
 let ex, memory, control, audioHead, audioData, audioFrames;
 let started = 0, solar = -1, lastSave = 0;
+let director = null, framebuffer = 0;
 let g = null, mailbox = null, mailBytes = null;
 const studio = { watches: [], watchEvery: 10, inspect: false, subtitles: false, subtitleHooks: [] };
 
@@ -32,43 +33,66 @@ function setClock() {
   ex.port_game_set_time(local >>> 0);
 }
 
+function present(ptr, n) {
+  const src = new Uint16Array(memory.buffer, ptr, 240 * 160);
+  const rgba = new Uint32Array(240 * 160);
+  for (let i = 0; i < rgba.length; i++) {
+    const c = src[i];
+    const r = c & 31, g = (c >> 5) & 31, b = (c >> 10) & 31;
+    rgba[i] = 0xff000000 | (((b << 3) | (b >> 2)) << 16) | (((g << 3) | (g >> 2)) << 8) | ((r << 3) | (r >> 2));
+  }
+  postMessage({ type: 'frame', n, pixels: rgba.buffer }, [rgba.buffer]);
+}
+
+function redraw(n) {
+  // Drop samples from the discarded future and resynchronize wall pacing.
+  if (audioHead) Atomics.store(audioHead, 1, Atomics.load(audioHead, 0));
+  started = performance.now() - n * FRAME_MS;
+  solar = -1;
+  present(framebuffer, n);
+}
+
 const imports = { env: {
   frame(ptr, n) {
     let scripted = 0;
     if (g) {
       scripted = g.frame(n);
-      serveMailbox();
+      if (!director) serveMailbox();
       studioFrame(n);
     }
-    const src = new Uint16Array(memory.buffer, ptr, 240 * 160);
-    const rgba = new Uint32Array(240 * 160);
-    for (let i = 0; i < rgba.length; i++) {
-      const c = src[i];
-      const r = c & 31, g = (c >> 5) & 31, b = (c >> 10) & 31;
-      rgba[i] = 0xff000000 | (((b << 3) | (b >> 2)) << 16) | (((g << 3) | (g >> 2)) << 8) | ((r << 3) | (r >> 2));
-    }
-    postMessage({ type: 'frame', n, pixels: rgba.buffer }, [rgba.buffer]);
-    if (n % 60 === 0) setClock();
+    if (director) {
+      framebuffer = ptr;
+      if (director.showFrame) present(ptr, n);
+      director.tick(n);
+      serveMailbox();
+    } else present(ptr, n);
+    if (!director && n % 60 === 0) setClock();
     const level = Atomics.load(control, 3);
     if (level !== solar) { solar = level; ex.port_game_set_solar(level); }
-    if (ex.port_game_save_dirty() && n - lastSave > 30) {
+    if (!director && ex.port_game_save_dirty() && n - lastSave > 30) {
       lastSave = n;
       const data = new Uint8Array(memory.buffer, ex.port_game_save_data(), ex.port_game_save_size()).slice();
       postMessage({ type: 'save', data }, [data.buffer]);
     }
-    while (Atomics.load(control, 2)) Atomics.wait(control, 4, 0, 50);
+    // Studio commands must work at the exact frame a person paused on.
+    while (Atomics.load(control, 2)) {
+      if (g) serveMailbox();
+      if (Atomics.load(control, 2)) Atomics.wait(control, 4, 0, 50);
+    }
+    if (director) n = g.frameNo;
     const now = performance.now();
-    if (Atomics.load(control, 1)) {
+    if (director?.fast || Atomics.load(control, 1)) {
       started = now - n * FRAME_MS;
     } else {
       const due = started + (n + 1) * FRAME_MS;
       if (due - now > 100 || now - due > 100) started = now - n * FRAME_MS; // resync after stalls
       else if (due > now) Atomics.wait(control, 4, 0, due - now);
     }
-    return Atomics.load(control, 0) | Atomics.exchange(control, 5, 0) | scripted;
+    const keys = Atomics.load(control, 0) | Atomics.exchange(control, 5, 0) | scripted;
+    return director ? director.input(keys) : keys;
   },
   audio(ptr, frames, rate) {
-    if (!audioData || Atomics.load(control, 1)) return;
+    if (!audioData || director?.fast || Atomics.load(control, 1)) return;
     const pcm = new Int16Array(memory.buffer, ptr, frames * 2);
     let write = Atomics.load(audioHead, 0);
     const read = Atomics.load(audioHead, 1);
@@ -112,7 +136,15 @@ onmessage = async (event) => {
       saveSize = save.byteLength;
     }
     await startStudio();
-    setClock();
+    if (event.data.live) {
+      if (!g || !studio.actorTools) throw new Error('Studio needs the port type index and actor inspector');
+      const { createDirector } = await import('./director.mjs');
+      director = createDirector({ g, ex, tools: studio.actorTools, control,
+        redraw, send: m => postMessage(m), startSave: !!saveSize });
+      ex.port_game_set_solar(solar = Atomics.load(control, 3));
+      // A reproducible local noon, shared with headless session.mjs.
+      ex.port_game_set_time(Date.parse('2025-11-13T12:00:00Z') / 1000);
+    } else setClock();
     started = performance.now();
     postMessage({ type: 'started' });
     const result = runGame(ex, saveSize);
@@ -153,6 +185,10 @@ function reply(id, body) { postMessage({ type: 'reply', id, ...body }); }
 
 function handle(req) {
   try {
+    if (director) {
+      if (req.op !== 'live') throw new Error('Use the Studio controls in this session');
+      return director.command(req.command, body => reply(req.id, body));
+    }
     switch (req.op) {
       case 'js': {
         const t = g.spawn(g.compile(req.code), { name: 'console' });
@@ -190,7 +226,7 @@ function handle(req) {
 }
 
 function studioFrame(n) {
-  if (studio.actorTools && (studio.inspect || studio.actor)) studio.actorTools.attributionFrame();
+  if (studio.actorTools && (director?.trackActors || studio.inspect || studio.actor)) studio.actorTools.attributionFrame();
   if (studio.watches.length && n % studio.watchEvery === 0) {
     const values = studio.watches.map((w) => {
       if (w.err) return w.err;
