@@ -133,8 +133,8 @@ static inline void PlacementDamage_ReportHud(struct ChaseActor *actor, s32 healt
     ZeroFill8(&offset);
     if (actor->base.reactionSoundVariant || !(*hitAttributes & 0x20000)) {
         struct ContactCollider *displayCollider = &actor->base.colliderA;
-        DamageNumberDisplay_Show((void *)displayCollider, actor->base.reactionSoundVariant,
-                                 0, &actor->base.body.position, &offset, priority);
+        DamageNumberDisplay_Show((void *)displayCollider, actor->base.reactionSoundVariant, 0,
+                                 &actor->base.body.position, &offset, priority);
         *captured = displayCollider;
     }
 }
