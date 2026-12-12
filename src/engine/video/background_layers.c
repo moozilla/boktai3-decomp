@@ -1,18 +1,18 @@
 #include "engine/video/background_layers.h"
+#include "engine/ewram_layout.h"
+#include "engine/heap_memory.h"
 #include "engine/ram.h"
 #include "engine/video/render.h"
 #include "gba/io_reg.h"
 
 u8 *Video_GetBackgroundMap(u32 n)
 {
-    return gBgMapWorkBuffer + (n << 11);
+    return EWRAM_WORK->bgMaps[n];
 }
-
-void Memory_Clear(u32, u32);
 
 void Bg_ClearAllTilemaps(void)
 {
-    Memory_Clear((u32)gBgMapWorkBuffer, 0x2000);
+    Memory_Clear(EWRAM_WORK->bgMaps, sizeof(EWRAM_WORK->bgMaps));
 }
 
 void Text_ClearGlyphCache(void);
@@ -23,7 +23,7 @@ void Bg_ClearTilemap(u32 n)
 {
     if (n == 0)
         Text_ClearGlyphCache();
-    Memory_Clear(Video_GetBackgroundMap(n), 0x800);
+    Memory_Clear(Video_GetBackgroundMap(n), sizeof(EWRAM_WORK->bgMaps[n]));
 }
 
 void Bg_ClearAllTilemaps(void);

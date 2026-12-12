@@ -155,7 +155,7 @@ u8 SceneActorReaction_ResolveDamage(struct ChaseActor *actor)
     }
     if ((mode & 4) && (!(updated & 4))) {
         SceneActorBehavior_PlayReactionSound(actor);
-        *(u16 *)&actor->base.particleTimer = 12;
+        actor->base.particleTimer = 12;
     }
     flags2CC = &actor->base.behaviorFlags;
     if (mode) {

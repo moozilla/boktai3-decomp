@@ -1,3 +1,5 @@
+#include "engine/math/random.h"
+#include "scene/actor/actor_utilities.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/collision/contact_actor.h"
@@ -36,17 +38,6 @@
 
 // confidence=low: animation-three state eases stored displacement into motion until animation completion.
 
-static inline u32 Ghoul_RandomEffectVariant(void)
-{
-    u32 index = (gRandomIndex + 1) & 1023;
-    u32 v;
-    gRandomIndex = index;
-    index *= 2;
-    v = *(const u16 *)(index + (u32)RANDOM_TABLE_ADDR);
-    v &= 3;
-    return v + 1;
-}
-
 static inline s32 Ghoul_QuarterDisplacement(s32 value)
 {
     s32 result;
@@ -68,7 +59,7 @@ void Ghoul_UpdateDisplacementRecovery(struct ChaseActor *actor, s32 frame)
 {
     struct DisplaySequenceState *anim =
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
-    struct ContactPackedVector range;
+    struct ContactPosition range;
     s16 *x, *z;
     s32 dx, dz;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
@@ -86,7 +77,7 @@ void Ghoul_UpdateDisplacementRecovery(struct ChaseActor *actor, s32 frame)
         range.x = 60;
         range.y = 60;
         range.z = 40;
-        SparkParticle_Spawn(&actor->base.body.position, Ghoul_RandomEffectVariant(), &range,
+        SparkParticle_Spawn(&actor->base.body.position, (Random_NextSample() & 3) + 1, &range,
                             actor->base.body.direction + 128, 10, 6, 2, 2);
     }
     {
@@ -644,48 +635,34 @@ void Ghoul_TickCooldown(struct ChaseActor *actor)
         context->discCooldown--;
 }
 
-/* Ghoul_SelectRandomRoutePoint: Chooses a random entry different from the current index and resets its progress byte */
-
 s32 Mod(s32, s32);
 
-u8 *Path_GetPointData(u8 *);
-
-static inline u32 Ghoul_RouteRandomSample(void)
+static inline u8 Ghoul_ChooseRouteIndex(const struct SceneActorRegistryRoute *route)
 {
-    u32 offset;
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    offset = gRandomIndex * 2;
-    return *(u16 *)(offset + (u32)RANDOM_TABLE_ADDR);
+    u8 index = Mod(Random_NextSample(), route->definition->pointCount);
+
+    if (index == route->pointIndex)
+        index = Mod(index + 1, route->definition->pointCount);
+    return index;
+}
+
+static inline void Ghoul_SetRoutePoint(struct SceneActorRegistryRoute *route, u8 index)
+{
+    route->pointIndex = index;
+    route->pointPhase = 0;
+    route->point = (struct SceneActorChaseRoutePoint *)(Path_GetPointData(route->definition) +
+                                                        route->pointIndex);
 }
 
 void Ghoul_SelectRandomRoutePoint(struct ChaseActor *actor)
 {
-    struct SceneActorRouteCursor *route = (void *)&actor->group.homeRoute;
-    struct SceneActorRouteCursor *selectedRoute = route;
-    u8 pointIndex;
-    pointIndex = Mod(Ghoul_RouteRandomSample(), route->definition->pointCount);
-    if (pointIndex == route->pointIndex)
-        pointIndex = Mod(pointIndex + 1, route->definition->pointCount);
-    selectedRoute->pointIndex = pointIndex;
-    selectedRoute->unknown3 = 0;
-    selectedRoute->point = (void *)Path_GetPointData((void *)selectedRoute->definition) +
-                           selectedRoute->pointIndex * 8;
+    struct SceneActorRegistryRoute *route = &actor->group.homeRoute;
+    struct SceneActorRegistryRoute *selectedRoute = route;
+
+    Ghoul_SetRoutePoint(selectedRoute, Ghoul_ChooseRouteIndex(route));
 }
 
 s32 Math_Atan2(s32, s32);
-
-static inline void Ghoul_SelectRandomPoint(u8 *cursor)
-{
-    struct SceneActorChaseRouteSelection *p = (struct SceneActorChaseRouteSelection *)cursor;
-    struct SceneActorChaseRouteSelection *q = p;
-    u8 n;
-    n = Mod(Ghoul_RouteRandomSample(), p->points->count);
-    if (n == p->index)
-        n = Mod(n + 1, p->points->count);
-    q->index = n;
-    q->phase = 0;
-    q->current = (u16 *)(Path_GetPointData((void *)q->points) + q->index * 8);
-}
 
 static inline s32 Ghoul_DotXZ(struct ContactPosition *a, struct ContactPosition *b)
 {
@@ -725,56 +702,55 @@ static inline u32 Ghoul_RouteHeight(struct ContactPosition *position)
 }
 
 static inline void Ghoul_SnapToRoutePoint(struct ContactPosition *p,
-                                          struct SceneActorChaseRouteSelection *route)
+                                          struct SceneActorRegistryRoute *route)
 {
-    p->x = ((u16 *)route->current)[0];
-    p->z = ((u16 *)route->current)[1];
+    p->x = route->point->x;
+    p->z = route->point->z;
     p->y = Ghoul_RouteHeight(p);
 }
 
 void Ghoul_SelectRetreatRoutePoint(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
-    struct SceneActorChaseRouteSelection *route = (void *)&actor->group.homeRoute;
+    struct SceneActorRegistryRoute *route = &actor->group.homeRoute;
     u8 selected = 0;
     struct ContactPosition heading;
     struct ContactPosition offset;
     u8 angle;
-    u16 *entry;
+    struct SceneActorRoutePoint *entry;
     s32 pointIndex;
     u8 found;
-    u8 *cursor;
+    struct SceneActorRegistryRoute *cursor;
     angle = Math_Atan2(actor->base.tracking.target->position.x - actor->base.body.position.x,
                        actor->base.tracking.target->position.z - actor->base.body.position.z);
     heading.x = (gSineTable[(angle + 64) & 255] * 10) >> 12;
     heading.z = (gSineTable[angle] * 10) >> 12;
-    entry = (u16 *)Path_GetPointData((void *)route->points);
+    entry = Path_GetPointData(route->definition);
     found = 0;
-    for (pointIndex = 0; pointIndex < (route->points->count); pointIndex++) {
-        offset.x = entry[0] - actor->base.body.position.x;
-        offset.z = entry[1] - actor->base.body.position.z;
+    for (pointIndex = 0; pointIndex < route->definition->pointCount; pointIndex++) {
+        offset.x = entry->x - actor->base.body.position.x;
+        offset.z = entry->z - actor->base.body.position.z;
         if (Ghoul_DotXZ(&heading, &offset) < 0) {
-            u32 coordinates = *((u32 *)entry);
-            if (coordinates ==
-                (*(u32 *)((struct SceneActorChaseRouteSelection *)&group->homeRoute)->current))
+            u32 coordinates = *(const u32 *)entry;
+            if (coordinates == *(const u32 *)group->homeRoute.point)
                 continue;
             selected = pointIndex;
             found = 1;
             break;
         }
-        entry += 4;
+        entry++;
     }
 
     if (!found) {
-        cursor = (u8 *)&group->homeRoute;
-        Ghoul_SelectRandomPoint(cursor);
+        cursor = &group->homeRoute;
+        Ghoul_SetRoutePoint(cursor, Ghoul_ChooseRouteIndex(cursor));
     } else {
-        route->index = selected;
-        route->phase = 0;
-        route->current = entry;
-        cursor = (u8 *)&group->homeRoute;
+        route->pointIndex = selected;
+        route->pointPhase = 0;
+        route->point = (struct SceneActorChaseRoutePoint *)entry;
+        cursor = &group->homeRoute;
     }
-    Ghoul_SnapToRoutePoint(group->destination, (void *)cursor);
+    Ghoul_SnapToRoutePoint(group->destination, cursor);
     if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                   group->destination)) {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
