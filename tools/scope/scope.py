@@ -4948,6 +4948,11 @@ def why_all_issues(text):
                          f" two-address insn {operation_uid}; inspect operand order before regmove")
                 whatif = None
             elif alloc:
+                # find_reg can print a nested explanation for an intervening
+                # pseudo first. Replay the outer pair's actual priority change.
+                direct = re.search(r"^    what-if: (AGBCC_PRI=\S+)", section, re.M)
+                if direct:
+                    whatif = direct.group(1)
                 pseudo = int(alloc.group(1))
                 other = re.search(r"the ROM keeps (\d+)|went to a conflicting pseudo allocated earlier: (\d+)", section)
                 pair = tuple(sorted((pseudo, int(other.group(1) or other.group(2))))) if other else (pseudo,)
