@@ -1,5 +1,6 @@
 #include "global.h"
 #include "engine/engine.h"
+#include "engine/math/monster_particle_random.h"
 #include "engine/video/anim_sprite.h"
 #include "scene/terrain/terrain_sampling.h"
 #include "bosses/hresvelgr/hresvelgr_travel.h"
@@ -13,7 +14,9 @@ void Anim_SetFrameDurationScale(void *, u16);
 void Anim_SetKeyframes(void *, void *, u32, u32, u32);
 void Bestiary_UnlockEntry(u32);
 void ImpactBurst_EmitBurst(void *, u32, u32, u32, u32, u32, u32, u32);
-void HresvelgrMotion_CreateWithDelta(void *, void *, s32, u32);
+struct MotionEntry *HresvelgrMotion_CreateWithDelta(struct ContactPosition *origin,
+                                                    struct ContactPosition *delta, u32 type,
+                                                    u32 lifetime);
 s32 sub_08249420(u32, u32);
 s32 sub_08249498(u32, u32);
 s32 ScalarApproach_StepQuarter(s32, s32);
@@ -32,17 +35,51 @@ static inline void SetMotion(struct HresvelgrTravelActor *actor, s16 x, s16 y, s
     actor->motionZ = z;
     actor->motionW = w;
 }
-static inline s32 RandomValue(const u16 *table)
+
+static inline s32 DrawSpraySample(const u16 *table, u32 *cursor)
 {
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    return table[gRandomIndex];
+    s32 sample;
+    *cursor = (*cursor + 1) & 1023;
+    PARTICLE_RANDOM_READ_SAMPLE(sample, table, *cursor);
+    return sample;
 }
+
 static inline void SetVector(struct SceneVec *p, s32 x, s32 y, s32 z)
 {
     p->x = x;
     p->y = y;
     p->z = z;
 }
+
+static inline void EmitSpray(struct HresvelgrTravelActor *actor)
+{
+    struct ContactPosition delta, position;
+    const u16 *table = gRandomTable;
+    u32 *cursor = &gRandomIndex;
+    s32 ox, oy, oz;
+    s32 px, py, pz;
+    s32 sampleX, sampleY, sampleZ;
+    s32 velocitySampleX;
+
+    velocitySampleX = DrawSpraySample(table, cursor) >> 3;
+    ContactPosition_Set(&delta, velocitySampleX % 32 - 16, actor->delta.y,
+                        (DrawSpraySample(table, cursor) >> 3) % 32 - 16);
+
+    sampleX = DrawSpraySample(table, cursor) >> 3;
+    ox = sampleX - (sampleX / 256) * 256;
+    px = actor->animation.position.x;
+    sampleY = DrawSpraySample(table, cursor) >> 3;
+    oy = sampleY - (sampleY / 128) * 128;
+    py = actor->animation.position.y;
+    sampleZ = DrawSpraySample(table, cursor) >> 3;
+    oz = sampleZ - (sampleZ / 256) * 256;
+    pz = actor->animation.position.z;
+
+    ContactPosition_Set(&position, px + ox - 128, oy + py, pz + oz - 128);
+    HresvelgrMotion_CreateWithDelta(&position, &delta, (DrawSpraySample(table, cursor) >> 3) % 4,
+                                    64);
+}
+
 void Hresvelgr_PlayDefeatSequence(struct HresvelgrTravelActor *saved, u32 tick)
 {
     s32 height;
@@ -50,7 +87,6 @@ void Hresvelgr_PlayDefeatSequence(struct HresvelgrTravelActor *saved, u32 tick)
     struct HresvelgrTravelActor *actor = saved;
     struct BossActionState *action = &actor->action;
     s32 period;
-    u32 side;
     if (actor->changed) {
         actor->changed = 0;
         ActionState_Reset(action);
@@ -97,39 +133,8 @@ void Hresvelgr_PlayDefeatSequence(struct HresvelgrTravelActor *saved, u32 tick)
                         Hresvelgr_SetFlags(saved, 0x800000);
                 }
                 period = (step + 1) * 4;
-                if (!sub_08249498(action->frame, period)) {
-                    struct SceneVec delta, position;
-                    const u16 *table = gRandomTable;
-                    s32 ox, px, oy, py, oz;
-                    s32 sampleX, sampleZ;
-                    s32 sampleY;
-                    s32 rawY;
-                    SetVector(&delta, (RandomValue(table) >> 3) % 32 - 16, actor->delta.y,
-                              (RandomValue(table) >> 3) % 32 - 16);
-                    sampleX = RandomValue(table) >> 3;
-                    ox = sampleX - (sampleX / 256) * 256;
-                    px = actor->animation.position.x;
-                    rawY = RandomValue(table);
-                    sampleY = rawY >> 3;
-                    /* Allocation-only: preserve the table and raw-sample lifetimes. */
-                    if (rawY < 0)
-                        table++;
-                    side = actor->side;
-                    /* Allocation-only: this bounded fallback retains the argument copy. */
-                    if ((s32)side < 0) {
-                        HresvelgrMotion_CreateWithDelta(&saved->position, &delta, 0, sampleY);
-                        goto sprayDone;
-                    }
-                    oy = sampleY - (sampleY / 128) * 128;
-                    py = actor->animation.position.y;
-                    sampleZ = RandomValue(table) >> 3;
-                    oz = sampleZ - (sampleZ / 256) * 256;
-                    SetVector(&position, px + ox - 128, py + oy,
-                              actor->animation.position.z + oz - 128);
-                    HresvelgrMotion_CreateWithDelta(&position, &delta,
-                                                    (RandomValue(table) >> 3) % 4, 64);
-                }
-            sprayDone:
+                if (!sub_08249498(action->frame, period))
+                    EmitSpray(actor);
                 if (saved->pulse)
                     Sound_PlaySong(0x3d9);
                 action->frame++;
@@ -149,8 +154,9 @@ void Hresvelgr_PlayDefeatSequence(struct HresvelgrTravelActor *saved, u32 tick)
                 for (i = 0; i < 2; i++) {
                     struct SceneVec position;
                     union RandomTableView table = {gRandomTable};
-                    SetVector(&position, (RandomValue(table.samples) >> 3) % 1024 - 512, 0,
-                              -((RandomValue(table.samples) >> 3) % 256));
+                    s32 sampleX = ParticleRandom_ReadDirectSample(table.samples);
+                    SetVector(&position, (sampleX >> 3) % 1024 - 512, 0,
+                              -(((s32)ParticleRandom_ReadDirectSample(table.samples) >> 3) % 256));
                     AddVector(&position, &position, &saved->position);
                     ImpactBurst_EmitBurst(&position, 7, 0, 64, 4, 4, 4, 4);
                 }
