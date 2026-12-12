@@ -1,25 +1,16 @@
-#include "global.h"
-/* Effect pool family names and field interpretations are tentative. */
-struct EffectPoolEntry {
-    u8 unknown0[0x158];
-    u8 frame;
-    u8 unknown159[5];
-    u16 state;
-    u8 unknown160[0x18];
-};
-struct EffectPool {
-    u8 unknown0[0x48];
-    struct EffectPoolEntry entries[3];
-};
-void HresvelgrEffectPool_UpdateEntry(struct EffectPool *, struct EffectPoolEntry *);
-void HresvelgrEffectPool_UpdateActiveEntries(struct EffectPool *pool)
+#include "bosses/hresvelgr/hresvelgr_effect_entry.h"
+
+void HresvelgrEffectPool_UpdateActiveEntries(void *task)
 {
+    struct HresvelgrEffectManager *pool = task;
     s32 i;
-    struct EffectPoolEntry *entry = pool->entries;
+    struct HresvelgrEffectEntry *entry = pool->entries;
     u32 unused[2];
+
+    /* This stack clear has no subsequent read. */
     ZeroFill8(unused);
     for (i = 0; i < 3; entry++, i++) {
-        if (entry->state) {
+        if (HresvelgrEffect_IsActive(entry)) {
             HresvelgrEffectPool_UpdateEntry(pool, entry);
             entry->frame++;
         }
