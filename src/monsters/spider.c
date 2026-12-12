@@ -1112,44 +1112,16 @@ void Spider_UpdateWanderGoal(struct ChaseActor *actor)
 
 void *SceneActorContacts_FindObjectById(u16);
 
-static inline void SetBehavior(struct ChaseActor *actor, u32 b)
-{
-    u32 behavior = b;
-    actor->base.state2A8 = 0;
-    actor->base.phase2A9 = 0;
-    actor->base.behavior2AA = behavior;
-    actor->base.counter2AC = 0;
-    actor->base.field2B1 = 1;
-}
-
-static inline void OrFlags(u16 *flags, u32 mask)
-{
-    u32 value = mask;
-    value |= *flags;
-    *flags = value;
-}
-
 u8 SceneActorPlacement_BeginContactRoute(struct ChaseActor *actor)
 {
     struct SceneActorRegistryControlGroup *group;
     s32 result;
-    if ((s32)actor->base.counter304 <= 0) {
+    if (actor->base.counter304 <= 0) {
         result = 0;
     } else {
         group = &actor->group.common;
-        actor->base.tracking.target =
-            (u32)SceneActorContacts_FindObjectById(actor->base.counter304);
-        SetBehavior(actor, 12);
-        Chase_SetCtl(actor, group->gate.control, 26);
-        Spider_SelectRouteEntryAwayFromTarget(actor);
-        SceneActorMovement_ResolveRoutePosition(actor);
-        OrFlags((u16 *)&group->gate.flags, 4);
-        {
-            u32 mask = 128;
-            mask |= actor->base.motionFlags;
-            actor->base.motionFlags = mask;
-        }
-        group->gate.counter = group->gate.duration;
+        actor->base.tracking.target = SceneActorContacts_FindObjectById(actor->base.counter304);
+        Spider_BeginContact(actor, group);
         result = 1;
     }
     return result;
@@ -1168,8 +1140,6 @@ static inline u8 HasFlag_SelectPlayerApproach(u8 *c, u32 m)
         return 1;
     return 0;
 }
-
-u8 SceneActorPlacement_BeginContactRoute(struct ChaseActor *p);
 
 s32 Math_Atan2(s32, s32);
 
