@@ -74,20 +74,14 @@ void ScriptActor_SetLifeEnergyFromScript(void)
     s32 index = Script_GetActorIndex();
     struct Player *player = gPlayers[index];
     if (player) {
-        s16 *life;
-        u16 *energy;
         player->maxLife = Script_GetKeywordValue('l', 0);
         player->maxEnergy = Script_GetKeywordValue('e', 0);
         player->life = player->maxLife;
         player->energy = player->maxEnergy;
-        life = &gGameState->life;
-        *life = player->maxLife;
-        energy = &gGameState->energy;
-        *energy = player->maxEnergy;
-        life = &gGameState->lifeMax;
-        *life = player->maxLife;
-        energy = &gGameState->energyMax;
-        *energy = player->maxEnergy;
+        GameState_Store(life, player->maxLife);
+        GameState_Store(energy, player->maxEnergy);
+        GameState_Store(lifeMax, player->maxLife);
+        GameState_Store(energyMax, player->maxEnergy);
     }
 }
 
