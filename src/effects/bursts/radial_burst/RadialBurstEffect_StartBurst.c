@@ -1,3 +1,4 @@
+#include "engine/math/random.h"
 #include "global.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
@@ -41,15 +42,6 @@ extern s16 gSineTable[];
 void SpriteDrawable_SelectTileFrame(void *, void *, u32);
 void RadialBurstEffect_UpdateParticle(void *);
 
-static inline u32 NextRandom(void)
-{
-    u32 *seed = &gRandomIndex;
-    u16 index = *seed + 1;
-    index &= 1023;
-    *seed = index;
-    return *(const u16 *)(index * 2 + RANDOM_TABLE_ADDR);
-}
-
 static inline s32 Scale12(s32 value)
 {
     return value >= 0 ? value >> 12 : -((-value) >> 12);
@@ -57,46 +49,16 @@ static inline s32 Scale12(s32 value)
 
 void RadialBurstEffect_StartBurst(struct RadialBurst *owner, struct RadialPosition *origin)
 {
-    u32 angle = (u8)NextRandom();
+    u32 angle = (u8)Random_NextSample();
     s32 i;
 
     for (i = 0; i < 12; i++) {
         struct RadialParticle *particle = &owner->particles[i];
         struct RadialParticleState *state = &particle->state;
         state->active = 1;
-        {
-            union {
-                const u16 *random;
-                const s16 *sine;
-            } bank;
-            s32 xSpeed;
-            s32 cosine;
-            const s16 *sine;
-            u16 index;
-            const u16 *random;
-            bank.random = (const u16 *)RANDOM_TABLE_ADDR;
-            random = bank.random;
-            index = (gRandomIndex + 1) & 1023;
-            {
-                u32 jitterMask;
-                u16 raw;
-                raw = random[index];
-                jitterMask = 15;
-                jitterMask &= raw;
-                raw = jitterMask;
-                state->angle = raw + angle - 9;
-                index = (index + 1) & 1023;
-                gRandomIndex = index;
-                raw = random[index];
-                raw &= 15;
-                state->speed = raw + 25;
-            }
-            xSpeed = state->speed;
-            sine = gSineTable;
-            bank.sine = sine;
-            cosine = bank.sine[(state->angle + 64) & 255];
-            state->vx = Scale12(xSpeed * cosine);
-        }
+        state->angle = (Random_NextSample() & 15) + angle - 9;
+        state->speed = (Random_NextSample() & 15) + 25;
+        state->vx = Scale12(state->speed * gSineTable[(state->angle + 64) & 255]);
         state->vy = 0;
         state->vz = Scale12(state->speed * gSineTable[state->angle]);
         state->update = RadialBurstEffect_UpdateParticle;
