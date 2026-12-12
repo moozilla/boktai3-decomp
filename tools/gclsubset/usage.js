@@ -78,7 +78,20 @@ function references(source, marks, locations, names) {
       if ([1118,1119,1120,1137].includes(stmt.id))
         item(number(args[0]), args[1], stmt.id === 1137 ? "drop" : "place");
       if ([1804,1806].includes(stmt.id)) item(stmt.id === 1804 ? 0 : 1, args[0], "shop_check");
-      if (stmt.id === 1245) book(args[0], 16, "unlock_doll");
+      if (stmt.id === 1245 || stmt.id === 3065) {
+        book(args[0], 16, "unlock_doll");
+        item(10, args[0], "unlock_doll");
+      }
+      // Keep the actual operand and slice, even on a live redirect.
+      // The Python side resolves each slice against the installed tables.
+      if ([1128,1130,1131,1132].includes(stmt.id) && args[0]?.kind === "text") {
+        const pool = stmt.id === 1128, list = stmt.id === 1131;
+        const start = pool ? 0 : number(args[list ? 2 : 1]);
+        const count = pool || list ? number(args[1]) : 1;
+        emit(args[0], "reward", stmt.id === 1130 ? "query" : "placement", {
+          via:stmt.id, table:args[0].value, start, count, flag:pool ? number(args[7]) : null
+        });
+      }
       if (stmt.id === 1135) item(0, args[3], "drop");
       if (stmt.id === 1781 || stmt.id === 1782)
         state(args[0], 9, "r708:0x15d.0:t4(9)", stmt.id === 1781 ? "award" : "query");
@@ -105,8 +118,12 @@ function references(source, marks, locations, names) {
         // 1120 maps categories >= 7 to 6. 1122 then uses the third
         // flags byte for the reward type, even if the category differs.
         const reward = (flags >>> 16) & 255;
-        if (number(args[0]) >= 6 && (reward === 8 || reward === 16))
-          book(args[1], reward, reward === 8 ? "place_photo" : "place_doll");
+        if (number(args[0]) >= 6 && (reward === 8 || reward === 16)) {
+          const role = reward === 8 ? "place_photo" : "place_doll";
+          book(args[1], reward, role);
+          const category = reward === 8 ? 8 : 10;
+          if (number(args[0]) !== category) item(category, args[1], role);
+        }
       }
       if (stmt.id === 1125 || stmt.id === 1126)
         pickup(args[0], stmt.id === 1125 ? 1 : 2, "query");

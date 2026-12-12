@@ -16,10 +16,10 @@ does not emulate the VM or infer values of dynamic operands.
 from collections import defaultdict
 from functools import lru_cache
 
-from . import project as p, rooms
+from . import project as p, rewards, rooms
 
 
-CATEGORIES = {"item": 0, "sword": 1, "accessory": 2}
+CATEGORIES = {name: category for category, name in rewards.CATEGORIES.items()}
 # 1120, 1122 set or test the first two bits. The lap bit is set in 1122.
 # 1125, 1126 read all corresponding bits, sometimes in different branches.
 _PICKUP = {
@@ -35,7 +35,44 @@ def _identity(row):
     return kind, row[{"field": "storage", "procedure": "target", "text": "text"}.get(kind, "key")]
 
 
-def _expand(raw, fields):
+def _table_links(raw, fields, overrides):
+    if not rewards._valid_site(raw):
+        return
+    key = raw["table"]
+    for index in range(raw["start"], raw["start"]+raw["count"]):
+        row = rewards._row(key, index, overrides)
+        flag = row.get("flag", raw["flag"])
+        site = dict(raw, row=index, rowAddress=row["address"], flag=flag,
+                    rolled=raw["via"] == 1128, rewardEdited=(key, index) in overrides)
+        # "count" on a field describes consecutive writes to its array.
+        # A slice of reward rows need not have consecutive pickup flags.
+        site["rowCount"] = site.pop("count")
+        site["rowStart"] = site.pop("start")
+        if flag is not None and 0 <= flag < 246:
+            yield from _expand(dict(site, kind="pickup", mode=2, index=flag), fields, overrides)
+        if raw["via"] == 1130:
+            continue
+        category, item = row["category"], row["item"]
+        if "pool" in row:
+            pool = row["pool"]
+            for n in range(rewards._POOLS[pool]):
+                choice = rewards._row(pool, n, overrides)
+                yield dict(site, kind="item", role="draw", rolled=True, pool=pool, poolRow=n,
+                           poolAddress=choice["address"], category=choice["category"], item=choice["item"],
+                           rewardEdited=site["rewardEdited"] or (pool, n) in overrides)
+        else:
+            yield dict(site, kind="item", role="draw" if site["rolled"] else "table_item",
+                       category=category, item=item)
+            if category in (8, 10):
+                book = "photo" if category == 8 else "doll"
+                yield dict(site, kind="field", role="place_"+book, storage=fields[book+"_mask"],
+                           bit=item, index=None, dynamic=False)
+
+
+def _expand(raw, fields, overrides):
+    if raw["kind"] == "reward":
+        yield from _table_links(raw, fields, overrides)
+        return
     if raw["kind"] == "pickup":
         for name in _PICKUP[raw["mode"]]:
             ref = dict(raw, storage=fields[name], kind="field", dynamic=False)
@@ -46,7 +83,8 @@ def _expand(raw, fields):
 
 
 class _Index:
-    def __init__(self, changes=(), text_count=None):
+    def __init__(self, changes=(), text_count=None, reward_edits=()):
+        overrides = dict(reward_edits)
         self.bank = p._bank()
         rows, self.roots, self.owners = rooms._stock()
         self.records = self.bank.records
@@ -93,8 +131,13 @@ class _Index:
             self.lines[pid] = record["source"].split("\n")
             offsets = None if pid in self.changed else {q["offset"] for q in record["packets"]}
             for raw in row["references"]:
+                # 1132's five dispatch arms are resolved at each actual
+                # table row. Giving them all its owners would make every
+                # dungeon appear to drop every random item.
+                if pid == 1132 and raw["kind"] == "reward" and raw["via"] == 1128:
+                    continue
                 p._check(offsets is None or raw["offset"] in offsets, f"proc {pid} reference outside the packet map")
-                for ref in _expand(raw, self.aliases):
+                for ref in _expand(raw, self.aliases, overrides):
                     self.by_pid[pid].append(ref)
                     self.by_key[_identity(ref)].append((pid, ref))
 
@@ -184,10 +227,11 @@ class _Index:
         return dict(kind="native", key=key, uses=self.uses(("native", key)))
 
     def item(self, category, item):
-        """Literal category and integer item ID. Atlas category spellings also work.
+        """Item ID from a literal operand or a resolved table row.
 
-        Numeric categories beyond 2 are the literal script category, before the
-        reward-type dispatch in 1122. Random tables and calculated IDs are excluded.
+        Table links retain their row address and pickup flag. A draw is a
+        possible outcome of 1128, never a guaranteed award. The category 6
+        special rewards also link to their collection IDs through 1122.
         """
         if isinstance(category, str):
             category = CATEGORIES.get(category)
@@ -202,16 +246,18 @@ def _index():
 
 
 @lru_cache(maxsize=1)
-def _edited(changes, text_count):
-    return _Index(changes, text_count)
+def _edited(changes, text_count, reward_edits):
+    return _Index(changes, text_count, reward_edits)
 
 
-def view(edits=(), *, text_count=None):
+def view(edits=(), *, text_count=None, reward_edits=()):
     """Look up links in the scripts currently installed by a live editor.
 
     Each edit has id, source, address and size from the live linker. Source
     lines, addresses and room ownership follow replacements. The contracts
     behind inferred fields and stock stage keys still describe the original.
+    Optional reward_edits use rewards.rebuild's schema. rowAddress always
+    identifies the record in the original table, even after a redirect.
     """
     bank = p._bank()
     p._check(text_count is None or (type(text_count) is int and bank.text_count <= text_count <= 65536),
@@ -226,9 +272,10 @@ def view(edits=(), *, text_count=None):
                  isinstance(source, str) and 0 < len(source) <= p.MAX_SOURCE, "invalid live script")
         seen.add(pid)
         changes.append((pid, address, size, source))
-    if not changes and text_count in (None, bank.text_count):
+    overrides = rewards._overrides(reward_edits)
+    if not changes and not overrides and text_count in (None, bank.text_count):
         return _index()
-    return _edited(tuple(sorted(changes)), text_count)
+    return _edited(tuple(sorted(changes)), text_count, tuple(sorted(overrides.items())))
 
 
 def references(pid):

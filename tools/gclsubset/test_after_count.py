@@ -95,3 +95,15 @@ class Residents(unittest.TestCase):
                .replace("talk_proc:", "unused_proc:").replace("arg.talk_proc", "arg.unused_proc")
                for pid, s in new.items()}
         self.assertEqual(project.rebuild(old)[0], project._bank().rom)
+        rows = [dict(id=pid, address=project.FREE+i*0x1000,
+                     size=project.describe(pid)["size"], source=src)
+                for i, (pid, src) in enumerate(old.items())]
+        live = usage.view(rows)
+        for row in rows:
+            links = live.references(row["id"])
+            self.assertTrue(links)
+            self.assertTrue(all(link["edited"] and link["address"] == row["address"]+link["offset"]
+                                for link in links))
+            self.assertEqual([(link["line"], link["kind"], link["role"]) for link in links],
+                             [(link["line"], link["kind"], link["role"])
+                              for link in usage.references(row["id"])])
