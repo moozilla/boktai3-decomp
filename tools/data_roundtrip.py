@@ -23,7 +23,8 @@ palette (92B3 palettes, the 9B1B pool), font (A635), tileset (the CEEF library),
 map (C091 MP maps), sprite (CB05 packages, the 98F5 large sprites), animation
 (922E anm sequences), m4a (PCM and wave samples, voicegroups, keysplit tables, the
 player table, the song table); song headers and track streams are the datafmt
-m4a_songs range; c (ROM data a C unit defines as .rodata, symbols/c_rodata.csv).
+m4a_songs range; gclsubset/director (cutscene messages and all pointer levels);
+c (ROM data a C unit defines as .rodata, symbols/c_rodata.csv).
 Unknown fields stay as raw named numbers in the
 JSON, as in data/ (docs/DATA.md); a block whose bytes fall outside every known
 section (nonzero gaps) is not counted.
@@ -662,6 +663,16 @@ SCENE_LAYOUTS = [(0x08606550, 0x08607DB0, 0x0860B2D0, 0x188), (0x08609610, 0x086
 PALETTE_DISPLAYS = (0x086126E0, 104)
 
 
+def check_director(rom, R):
+    from gclsubset import director
+
+    def scene_bank(raw):
+        return director.encode(via_json(director.decode(raw)))
+
+    R.check(director.START, rom[director.START-ROM_BASE:director.END-ROM_BASE], scene_bank,
+            "cutscene director", "gclsubset/director")
+
+
 def check_tables(rom, R):
     for pages, columns, tiles, ntiles in SCENE_LAYOUTS:
         n = columns - pages
@@ -735,6 +746,7 @@ def main():
     check_archives(rom, R)
     check_sound(rom, R)
     check_tables(rom, R)
+    check_director(rom, R)
     check_c_rodata(R)
     rows = merged(R.rows)
     by = {}

@@ -34,6 +34,10 @@ in place of `@start_boot_tutorial();`. A fresh no-save boot should show the
 publisher presentation at frame 300. Or change `-index(0)` to `-index(1)` in
 `6551` to start one page later at the first crawl in `tests/prologue.txt`.
 
+To edit a cutscene wait, camera motion or music cue, follow the
+[director example](../../docs/CUTSCENES.md#change-a-scene).
+`scene ID --info` also shows the GCL callers, callbacks and choice targets.
+
 ## Work on the whole game
 
 ~~~sh

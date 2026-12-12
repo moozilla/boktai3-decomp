@@ -89,7 +89,7 @@ struct VanargandPairAttack {
     u16 parameter;
     u16 parameter588;
     u16 drainDamage;
-    u16 projectileCount; /* 0x58C */
+    u16 projectileAttack; /* 0x58C */
     u16 contactForce;    /* 0x58E (tentative) */
     u8 pad590[0x598 - 0x590];
     u16 partThresholds[3];

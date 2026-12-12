@@ -77,7 +77,8 @@ def _annotate(record, address, symbols):
     row = symbols["procs"].get(pid, {})
     record.update(address=address, slot=pid-1 if pid else None,
                   name=(row.get("name") or f"proc_{pid}") if pid else "main",
-                  confidence=row.get("confidence"), evidence=row.get("evidence"))
+                  confidence=row.get("confidence"), evidence=row.get("evidence"),
+                  frameEvidence=row.get("frameEvidence", {}))
     for packet in record["packets"]:
         packet["address"] = address + packet["offset"]
 
@@ -382,7 +383,8 @@ def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE)
         old = bank.records.get(pid, {})
         changes.append(dict(id=pid, slot=row["slot"], name=row["name"], address=row["address"],
                             size=row["size"], oldAddress=old.get("address"), oldSize=old.get("size", 0),
-                            packets=row["packets"]))
+                            packets=row["packets"], starts=row["starts"], choices=row["choices"],
+                            targets=row["targets"]))
     # Install moved bodies before publishing the new pointers. A caller can
     # apply the returned ranges in order with the emulator paused.
     ranges.sort(key=lambda r: (layout == "redirect" and r["start"] < FREE, r["start"]))
