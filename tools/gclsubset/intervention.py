@@ -319,13 +319,18 @@ def inputs(*, accept=True, repair=True, fetch=False):
     return opening + [dict(keys=key, frames=n) for key, n in route]
 
 
+def gear_edit():
+    """The borrowed suit modifier as a sparse Studio edit."""
+    # Preserve the first effect of item 10. Add the unused HP tradeoff.
+    effects = [dict(kind=35, amount=0), dict(kind=86, amount=0)]
+    return {"accessories": {"10": dict(effects=effects)}}
+
+
 def trial(*, accept=True, repair=True, fetch=False, save="0070.sav"):
     book = dialogue.Book()
     edits = scripts(book, fetch=fetch)
-    # Preserve the first effect of item 10. Add the unused HP tradeoff.
-    effects = [dict(kind=35, amount=0), dict(kind=86, amount=0)]
     return dict(version=1, sprites=["cursor"], texts=book.rows(),
-                gear={"accessories": {"10": dict(effects=effects)}},
+                gear=gear_edit(),
                 scripts=[dict(id=pid, source=src) for pid, src in edits.items()],
                 save=save, stepsFrom="power-on", steps=inputs(accept=accept, repair=repair, fetch=fetch))
 

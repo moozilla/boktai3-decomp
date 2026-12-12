@@ -44,7 +44,7 @@ def _speak(page, callback):
             f"@message_then(ref({callback}));")
 
 
-def scripts(book, *, travel=False):
+def scripts(book, *, travel=False, arrival=True):
     """Append dialogue to a Book and return editable {procedure ID: GCL}.
 
     Room 2799's normal exits are replaced for the trial. The temporary low
@@ -126,19 +126,19 @@ def scripts(book, *, travel=False):
 """ + (f"  {after(380, '@16005();')}" if travel else ""),
     })
     if travel:
-        scene.update(transition(book))
+        scene.update(transition(book, arrival=arrival))
     return {2799: room, **scene}
 
 
-def transition(book):
+def transition(book, *, arrival=True):
     """Guide the player through the exit and stage a second arrival.
 
     ScriptActor_MoveTo calls the next procedure at its destination. Bind
     the transition to completion, since movement speed can vary. The next
     map creates a fresh manager and a fresh instance using the same CB05 ID.
+    Pass arrival=False to supply your own destination room scripts.
     """
-    arrival = book.message('Cursor:\n"That was a very small\ndoor. You all right?"')
-    return _procedures({
+    depart = _procedures({
         16005: f"""
   @begin_event(0, 1);
   command ProjectedSprite_MoveTo() -tag(key(0x7cd0)) -position(640, 512, 384) -frames(72);
@@ -148,6 +148,11 @@ def transition(book):
 """,
         16006: "  command ScriptActor_MoveTo() -position(640, 512, 384) -on_finish(ref(16007));",
         16007: "  @door_transition_default(ref(2803), 57, 24);",
+    })
+    if not arrival:
+        return depart
+    greeting = book.message('Cursor:\n"That was a very small\ndoor. You all right?"')
+    return depart | _procedures({
         2804: "  @enter_at_position_then(1408, 2688, 1, 16, 57, ref(16008));",
         2805: "",  # omit the original timed challenge
         2806: "",  # and its enemy spawns
@@ -162,7 +167,7 @@ def transition(book):
   {after(21, pose("skip"))}
   {after(28, pose("question"))}
   {after(18, "command Player_Face() -direction(6);")}
-  {after(42, _speak(arrival, 16009))}
+  {after(42, _speak(greeting, 16009))}
 """,
         16009: f"""
   {pose("idle")}
