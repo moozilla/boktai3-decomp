@@ -151,6 +151,7 @@ site while the operand itself is dynamic. Such a value is read-only. Raw
 coordinates can still be invalid terrain or overlap a neighbor. Verify
 placements in play before keeping them.
 
+`rooms.ids()` returns the sorted stock scene entry IDs without building the call graph.
 `rooms.scene` walks direct calls, retaining alternate routes and marking
 deferred inline code. It does not simulate the script VM. Stored procedure
 references contribute to possible owners without being treated as placement

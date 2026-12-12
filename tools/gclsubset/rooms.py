@@ -61,6 +61,11 @@ def _roots(bank):
             if [q.get("target") for q in r["packets"][:2]] == [861, 864]}
 
 
+def ids():
+    """One-based IDs of stock room entry procedures in increasing order."""
+    return sorted(_roots(p._bank()))
+
+
 def _owners(rows, roots):
     owners = defaultdict(set)
     for scene in roots:
