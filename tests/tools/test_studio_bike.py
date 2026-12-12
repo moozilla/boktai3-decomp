@@ -1,4 +1,5 @@
 """Local-only bike preview routes and two rendering banks."""
+from concurrent.futures import ThreadPoolExecutor
 import io
 import json
 import os
@@ -37,8 +38,16 @@ class BikeTest(unittest.TestCase):
     @unittest.skipUnless(BASE.is_file() and shutil.which("node"), "needs baserom.gba and node")
     def test_render_and_edit(self):
         from PIL import Image
-        self.assertEqual(len(bike.catalog()["courses"]), 12)
-        obj = Image.open(io.BytesIO(bike.object_art()))
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            # Cold browser startup asks for both at once.
+            a = pool.submit(bike.catalog)
+            b = pool.submit(bike.object_art)
+            banks = [pool.submit(bike._modules()[0].p._bank) for _ in range(5)]
+            self.assertEqual(len({id(bank.result()) for bank in banks}), 1)
+            catalog = a.result()
+            self.assertEqual(len(catalog["courses"]), 12)
+            self.assertEqual(catalog["presets"]["switchback"]["source"]["target"], 2800)
+            obj = Image.open(io.BytesIO(b.result()))
         self.assertEqual(obj.size, (240, 64))
         for kind in range(5):
             self.assertIsNotNone(obj.crop((kind*48, 0, kind*48+48, 64)).getbbox())

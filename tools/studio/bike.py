@@ -129,7 +129,8 @@ def object_art():
 
 def catalog():
     courses, *_ = _modules()
-    return dict(courses=[courses.summary(i) for i in courses.ids()], kinds=courses.KINDS,
+    presets = {k: dict(row, source=courses.preset(k)) for k, row in courses.rides.PRESETS.items()}
+    return dict(courses=[courses.summary(i) for i in courses.ids()], kinds=courses.KINDS, presets=presets,
                 minimum=courses.MIN_WIDTH, maximum=courses.MAX_WIDTH,
                 finish=courses.FINISH, tail=courses.TAIL)
 

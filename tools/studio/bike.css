@@ -121,3 +121,14 @@ kbd { font: 12px var(--mono); padding: 1px 4px; background: var(--soft); border-
   #tools button { flex: 1; }
   .metrics { gap: 5px; }
 }
+
+#challenge, #rank { display: block; border-radius: 8px; padding: 10px 14px; font-size: 13px; background: var(--soft); }
+#challenge { margin: -3px 0 14px; }
+#challenge b { color: var(--accent); margin-right: 10px; }
+#cutoff, #timingHint, #timingSource { font-size: 12px; color: var(--muted); }
+#rank { margin-top: 12px; font-family: var(--mono); font-weight: 600; }
+#timingDialog h3 { font-size: 15px; }
+#timingDialog input { width: 105px; }
+#preset { color: var(--accent); }
+#presets .export-row { gap: 16px; }
+#presets p { color: var(--ink); }

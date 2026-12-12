@@ -146,10 +146,15 @@ def summary(key):
     if key == 2218:
         callers.append(6290)
     stock = _source(key)
-    return dict(id=key, bank=bank, setup=setup, entry=entry, link=link, story=story,
+    # 6357 supplies the first name and description. SelectionPanel uses
+    # column + page*6 as the index, just as 6359 does for the entry point.
+    slot = _slot(key)
+    texts = p._bank().symbols["texts"]
+    return dict(name=texts.get(2357+slot, ""), description=texts.get(9952+slot, ""),
+                nameText=2357+slot, descriptionText=9952+slot, id=key, bank=bank, setup=setup, entry=entry, link=link, story=story,
                 callers=sorted(callers), active=key != 2203, day=day, night=night,
                 width=len(stock["columns"]), count=len(stock["events"]),
-                slot=_slot(key), target=stock["target"])
+                slot=slot, target=stock["target"])
 
 
 def describe(key):
