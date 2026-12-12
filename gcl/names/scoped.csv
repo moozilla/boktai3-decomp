@@ -32,3 +32,9 @@ r700:0x151:t2,2220 2222,mission_rank_cursor,high,Indexes mission_best_rank in bo
 r700:0x151:t2,2221,mission_talk_cursor,high,Iterates over the mission ranks then looks for the next eligible line among ten choices
 r700:0x151:t2,2305,talk_search_cursor,high,Searches the eight dialogue flags from the saved candidate at r700 byte 225
 r700:0x1ce:t2,2220,rank_five_count,high,2220 counts mission best ranks equal to five among the first fifteen
+r700:0x2cd:t2,4053 4056,forest_switch_3_latched,high,4052 supplies 4053 as switch 3 press with no release handler
+r700:0x2ce:t2,4054 4056,forest_switch_4_latched,high,4052 supplies 4054 as switch 4 press with no release handler
+r700:0x2cf:t2,4055 4056,forest_switch_5_latched,high,4052 supplies 4055 as switch 5 press with no release handler
+r700:0x2cd:t2,4178 4181 4184,forest_switch_6_pressed,high,4177 supplies press 4178 and release 4181. 4184 requires all three current values
+r700:0x2ce:t2,4179 4182 4184,forest_switch_7_pressed,high,4177 supplies press 4179 and release 4182. 4184 requires all three current values
+r700:0x2cf:t2,4180 4183 4184,forest_switch_8_pressed,high,4177 supplies press 4180 and release 4183. 4184 requires all three current values

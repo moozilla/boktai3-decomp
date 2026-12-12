@@ -160,3 +160,29 @@ class Uses(unittest.TestCase):
         for function, args, kwargs in bad:
             with self.assertRaises(ValueError):
                 function(*args, **kwargs)
+
+    def test_two_puzzles_share_three_temporary_bytes(self):
+        for n in range(3):
+            left = usage.field(f"forest_switch_{3+n}_latched")
+            right = usage.field(f"forest_switch_{6+n}_pressed")
+            self.assertEqual(left["storage"], right["storage"])
+            self.assertEqual({r["id"] for r in left["uses"]}, {4053+n, 4056})
+            self.assertEqual({r["id"] for r in right["uses"]}, {4178+n, 4181+n, 4184})
+            self.assertIn("= 0;", p.describe(4181+n)["source"])
+        self.assertTrue(any(r["id"] == 4184 and r["role"] == "place" for r in usage.item(0, 44)["uses"]))
+        self.assertTrue(any(r["id"] == 4185 and r["role"] == "write"
+                            for r in usage.field("forest_red_key_taken")["uses"]))
+        self.assertIn("@advance_story(value: 108);", p.describe(4185)["source"])
+
+    def test_crest_position_is_not_entrance_order(self):
+        for room, first in ((102, 5089), (402, 5504)):
+            for i, slot in enumerate((0, 2, 1, 3)):
+                src = p.describe(first+i)["source"]
+                field = f"st05_{room}_crest_{slot}"
+                self.assertIn(f"${field} = 1;", src)
+                self.assertIn(f"@reveal_bridge_crest(slot: {slot});", src)
+                self.assertTrue(any(r["id"] == 566 and r["role"] == "write"
+                                    for r in usage.field(field)["uses"]))
+        for room, pid in ((202, 5353), (302, 5377)):
+            for i in range(4):
+                self.assertIn(f"$st05_{room}_crest_{i} = 1;", p.describe(pid)["source"])

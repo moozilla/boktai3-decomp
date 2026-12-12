@@ -13,12 +13,20 @@ proc,name,params,confidence,evidence
 543,start_next_lap,scene,high,"increments GameState.lap, sets completion flag, resets the story, stores the supplied scene and saves"
 545,fill_both_forms,,high,Sets maximum life and energy and copies both into current and alternate fields
 546,grant_password_bonuses,,high,Tests imported password mask bits for stats and items. Also seeds input ticks
+550,reset_lap_progress,,high,"541 and 543 initialize a game or new lap. Resets dungeon events, 246 pickup slots, current lap collection, keyed doors, warps and markers"
 553,scene_common_init,,medium,calls 554 (reset scene state) and 558 (elapsed days); every scene entry calls it
 554,scene_reset_state,,low,resets the actor manager mode and script work area (r700[0x28]..)
 555,set_dungeon,dungeon,high,"GameState_SetArea receives the ID, Script_SaveVariables then commits gs[0x5ac]"
 557,reset_dungeon_on_entry,dungeon,high,Sets area with 555. Appearance points 1–6 reset switch and candle arrays and run dungeon-specific resets 571–580
 558,update_elapsed_days,,low,compares the saved date r708[0xc2..0xc6] with today (r700[0x56..]); prints 日数差を取得 (got the day difference)
 560,days_between,"year,month,day,previous_year,previous_month,previous_day",high,Signed date difference through FBC1. Returns magnitudes of 65000 for year gaps at least 100
+561,reset_prison_events,,high,550 clears the early weapon pickup bits and the st00_12 weapon tutorial and st00_13 shutter flags
+562,reset_lifeless_town_events,,high,550 resets the Lifeless Town entrances in 3017 and the braided girl and seal riddle in 3058 and 3166
+563,reset_tree_events,,high,550 clears the st02 switch states used in Ancient Tree by 3433 3434 3485 and 3487
+564,reset_forest_events,,high,550 clears puzzle and defeat states for st03_20 st03_22 st03_31 st03_54 and the adjacent White Forest stages
+565,reset_pirate_island_events,,high,550 clears the st04_33 candle st04_47 barrier st04_50 defeat and st04_62 puzzle positions
+566,reset_dark_castle_events,,high,550 clears the crest bridge pieces and related st05 switches
+570,reset_town_events,,high,550 resets Wanted status title bits and two blocks of town conversation switches
 581,reset_tether_return,,medium,"Initializes coordinates from the player, sets return dungeon to 255 and clears the reentry flags"
 584,initialize_bike_records,,high,"Clears challenge records and modifiers, restores MY BIKE and sets starting resource to 2000"
 585,clear_mission_result,,high,"1214 runs this after showing results. Clears the three mission flags, success bit and rank"
@@ -651,7 +659,10 @@ proc,name,params,confidence,evidence
 2589,start_search_mission,,high,"second mission choice. Sets bit 2, enabling the statue placement and collection in 1218–1220"
 2590,start_escape_mission,,high,"third mission choice. Sets bit 1, enabling the alert callbacks in 1203. Routes to dungeon entry"
 2591,sealed_prison_tile_animations,,high,Sealed Prison setup registers channels 4C08 through 4C0A. Each copies one tile from four sources every four ticks
+2652,show_prison_weapon_hint,,high,2687 enters this message sequence beginning with 8803. Otenko tells Django to look for another weapon at 8807
+2687,begin_prison_weapon_hint,,high,2778 starts the one-time text 8803 sequence via 2652
 2698,enter_prison_cell,,high,"first cell and chest tutorial after the prologue; locked entrance 1 from 6561 (gcl/examples/prologue.md)"
+2778,arm_prison_weapon_hint,,high,Trap limits the 2687 weapon dialogue to the first lap before story 18
 2787,reveal_story_shutter,,high,Shutter-open step print and camera pan to 3774 before advancing story to 19
 2802,load_prison_guardian_room,,high,Stage 24 loads map 5E57 and terrain 8A1B
 2803,prison_guardian_room,,high,Direct entrance from 2799 to stage 24. Twin gates and a single Armor guardian in the story trap
@@ -665,10 +676,13 @@ proc,name,params,confidence,evidence
 2811,restore_prison_guardian_reward,,high,Restores the item from table 210 at the center of the arena
 2812,drop_prison_guardian_reward,,high,2809 spawns from table 210 in mode one
 2836,place_prison_mission_rewards,,high,"three placements in 1248 for records 0–2, dungeon 0 in 1202 and 2580"
+2864,finish_darkness_tutorial,,high,2905 ending callback sets the bit for room 39 and restores the HUD
 2896,trinity_count_gone_scene,,medium,"played in the source port (port/agent/play.py callproc 2896 in scene 3243): a step machine on r700[0x119]; step 0 starts scene messages (SceneMessages_ScriptStart -d 28), pans to the hall and spawns a bat (proc_1691); later calls show Trinity's lines text#6045-6053 (""The Count!? Where is he!?""); scene 3243's story-55 trap reaches it through proc_2933 when gs[0x85c] == 6"
+2905,show_darkness_tutorial,,high,Otenko explains field of vision in texts 8911 and 8913. 2864 records completion
 2964,place_town_mission_rewards,,high,"three placements in 1248 for records 3–5, dungeon 1 in 1202 and 2581"
 2990,reveal_fixture_shutter,,high,Light fixture B88C calls this shutter-open step for door 91DE
 3004,talk_to_townsman,,high,Character 11 in 2999. Alternates texts 39 and 45. The stock story comparison keeps 53 and 60 out of reach
+3030,arm_st01_11_skeleton_event,,high,3031 places the skeletons and 3032 finishes this defeat-count trial
 3046,set_first_shutter_latch,,high,sets the first latch and opens 999D if the second was already set
 3047,set_second_shutter_latch,,high,sets the second latch and opens 999D if the first was already set
 3048,clear_first_shutter_latch,,high,resets the byte set by 3046 and checked by 3047
@@ -679,6 +693,7 @@ proc,name,params,confidence,evidence
 3066,give_rain_item,,high,inventory grants item 27 or 28 according to the clock after capacity check
 3121,talk_to_caretaker,,high,Character 12 in 3118. Alternates 97 and 103. The stock story comparison keeps 118 out of reach
 3122,talk_to_older_girl,,high,Character 13 in 3118. Alternates 69 and 75. The stock story comparison keeps 82 and 90 out of reach
+3152,mark_st01_30_block_moved,,high,Contact with the block set up in 10952 records its final position at 1792 and 512
 3263,load_ancient_tree_backdrop,,high,3371 and other Ancient Tree rooms load E954 and attach 535B with a 160 by 160 clip
 3264,ancient_tree_backdrop_2,,medium,Loads tiles 14EA then places track 878D from 8F62 centered at 512 in both axes. Used by tree rooms
 3265,scroll_ancient_tree_backdrop,vertical_scroll,high,Backdrop 3CAA at 1024 in both axes. The argument is the vertical scroll of 81A2
@@ -691,11 +706,19 @@ proc,name,params,confidence,evidence
 3470,place_st02_18_reward,spawn_mode,high,3468 creates and 3469 restores the stage 93 reward. Flags 51 to 55 select a bike part then photos 21 7 14 and a potion
 3742,add_white_forest_track,"id,x,y,z",low,display_track_add resource 0x2D86 at a position; White Forest stages place four of them
 3870,place_forest_mission_rewards,,medium,"three placements in 1248 for records 9–11, dungeon 3 in 1202 and 2583, with surrounding dungeon props"
+3953,enter_forest_alternate_layer,,medium,Activates the alternate terrain and BGM branches in 3958 3962 3970 and 3974 until 3976
+3986,arm_st03_20_defeat_event,,high,3987 records completion in the bit also read by 3983 and 3988
+4000,arm_st03_22_defeat_event,,high,4001 creates the multi-lap reward and records completion of the encounter
 4005,spawn_forest_patrols,,high,"scene 4006 calls 1521 twice, changing the second patrol start point during Escape"
+4056,solve_forest_block_switches,,high,4053 through 4055 latch switches three to five. Matching all three creates the 9942 row 14 chest
+4184,reveal_forest_red_key,,high,Requires all three switches in 4177 pressed before showing item 44 with pickup flag 105 and handler 4185
+4185,take_forest_red_key,,high,4184 passes this as the item 44 callback. Records pickup and advances story to 108
 4279,pirate_island_tile_animations,,high,Pirate Island channel 0554 alternates between three sixteen-tile sources every twenty ticks
+4651,arm_st04_50_defeat_event,,high,4652 creates the 4654 reward after the encounter. A bike part precedes three photographs and a potion
 4932,set_area_story,"area,value",high,sets an area story flag; prints NNNエリアのストーリーフラグを更新 (update area NNN story flag)
 4941,place_pushable_block,"name,path,slot,type",high,"finds the path point then places the named object at x and z minus 128; 5757 uses it for all six blocks"
 4942,place_target_block_on_path,"id,path,point,drawmode,starts_active,box,on_enter,on_leave",high,Path_GetPoint supplies centered coordinates to 1062 and passes both box event scripts
+4943,add_bridge_crest,"name,x,y,z,draw_mode",high,4968 and 4972 add type six puzzle blocks at the bridge slots. 4969 switches each palette on contact
 4948,place_interactive_skeleton,"id,actor,path,point,on_interact",high,"1690 makes a Skeleton, then 1158 listens for interaction within 256 at the path point. The first argument identifies a terrain modifier there"
 4949,npc_line,"conversation_no,on_finish",high,"Johnny line switch; a missing callback defaults to end_dialogue and the debug print names arg2 as the specified end block"
 4952,place_wall_by_type_3,"id,,x,y,z",medium,by wall_type: display tracks 77AF/77B0 or add_wall_track_7a40; logs 'Unknown wall type???'
@@ -706,13 +729,23 @@ proc,name,params,confidence,evidence
 4959,entrance_at_box_by_flag,"box,facing,entrance,on_arrival",high,Flag clear uses 911 with the arrival callback. Flag set bypasses it through 909
 4963,place_breakable_crate,"broken,x,z,sequence_flags,on_toggle",high,Forwards to 4964
 4964,initialize_breakable_crate,"broken,x,z,sequence_flags,on_toggle",high,Places the crate named 342F through 1225. Nonzero first argument replaces the callback and immediately requests a break
+4965,place_crest_lever,"x,z,sequence_flags,effect,broken",high,Passes the completion bit to the crate helper 4963 and starts 4966 particles for the unbroken lever. 4967 identifies the crest block bridge lever
+4966,animate_crest_lever,"x,z,effect",high,Offsets the lever tile by 128 and repeats orbiting particles at height 256 until the lever is broken
+4967,activate_crest_lever,,high,4965 callback. Prints the crest block bridge lever demo completion and runs the stage continuation
+4968,place_crest_bridge,"crest_0,crest_2,crest_1,crest_3",high,The four conditions pick puzzle blocks or particles at Z 2304 2816 2560 and 3072 respectively. Their 4943 draw modes identify slot order
+4969,bind_crest_contact,"box,block",high,Trap stores the second argument in the first name slot for PuzzleBlock_SwitchPalette and triggers particles by crest
 4970,enter_at_hidden_player_position,"entrance,on_finish",high,Calls 916 at fixed coordinates with 4971 as the start callback
 4971,hide_player_and_set_camera,,high,ScriptActor_Hide on actor zero then Camera_SetFollow target 16 over 15 frames
+4972,reveal_bridge_crest,slot,high,The st05_102 and st05_402 arrival handlers pass slot 0 2 1 or 3. Chooses Z and particle type then adds the matching type six block via 4943
 5010,brothers_reply_none,,medium,scale quiz: answer to John with no blocks
 5011,brothers_reply_some,,medium,scale quiz: answer to John with some blocks
 5012,brothers_reply_all,,medium,scale quiz: answer to John with all blocks
 5040,brothers_reply,,medium,scale quiz: picks 5010-5012 by how John was answered
 5056,dark_castle_entrance,,high,"WorldMap 2577 enters stage 306. Map marker area 5, marker 15, and dungeon reset 5"
+5081,place_st05_102_bridge,,high,5082 loads the bridge from four lever bits and places orb sources at X 2432
+5353,place_st05_202_bridge,,high,5354 unconditionally sets all four crest slots active before calling 4968
+5377,place_st05_302_bridge,,high,5378 unconditionally sets all four crest slots active before calling 4968
+5497,place_st05_402_bridge,,high,5498 loads the bridge from its own four lever bits and places orb sources at X 2432
 5572,place_cell_action_prompt,"x,z,on_interact",high,"Adds 128 to X and Z, then 1158 registers the callback with range 256"
 5737,jack_question,,high,scale quiz: Jack asks; answer 5
 5741,george_question,,high,scale quiz: George asks; answer 7
@@ -878,6 +911,8 @@ proc,name,params,confidence,evidence
 8804,spawn_town_otenko,"x,z,facing,on_talk",high,"1792 supplies a cell next to the player and script 1827. Reads floor height, sets actor 1 and starts follow mode"
 8808,place_island_mission_rewards,,high,"three placements in 1248 for records 12–14, dungeon 4 in 1202 and 2584"
 9737,spawn_regular_golem,"name,path,point,level_offset,on_action,on_defeat",high,same 80 percent health scale as 1506 without the Wanted roll
+10421,reset_pickup_for_lap,"flag,keep_if_collected",high,550 calls once per pickup ID. Carry over only placed AND collected items from the explicit list
+10952,place_st01_30_block,,high,3150 sets up this type four block with 3152 as contact and a move from X 2048 to 1792
 12006,set_enemy_level_override,level,high,sets the r700 byte applied before relative level offset in 15167
 12010,count_expired_requests,,medium,counts state 255 in all six Wanted slots for the Lady to repost requests in 2212
 13052,spawn_vanargand_boss,,high,"6165 calls this during battle setup. Chara packet 08E54966 creates Vanargand_Update and child tasks in a live replay"

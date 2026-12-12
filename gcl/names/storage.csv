@@ -147,6 +147,12 @@ r700:0x2ac:t2,story_trigger_fired,high,2726 guards both calls to 2679 with the s
 r700:0x2af:t2,resume_dialogue_case,high,"2892 selects the completed dialogue pair. 2891 resumes at this case plus one"
 r700:0x2b0:t1,resume_scene_step,high,"2892 writes 5 or 18 for cutscene 24. 2891 supplies it to SceneMessages_Start -step"
 r700:0x2b2:t1,dialogue_choice,high,"2892 and nine other branch callbacks store the selected index alongside resume_scene_step"
+r700:0x2dc:t2,crest_particle_type,high,4966 passes this to OrbitingParticles for the lever. 4972 chooses by bridge slot
+r700:0x2dd:t2,crest_flash_type,high,4967 copies the particle type before starting the larger radius flash
+r700:0x2de:t1,crest_lever_x,high,4966 stores lever X. 4967 adds 128 for the flash center
+r700:0x2e0:t1,crest_lever_z,high,4966 stores lever Z. 4967 adds 128 for the flash center
+r700:0x2e2:t2,crest_lever_step,high,4967 advances this after starting the camera move and completes the lever event at the next scheduled update
+r700:0x2e4:t1,crest_bridge_z,high,4972 selects the bridge slot Z by draw mode and passes it to 4943
 r700:0x2f5:t2,quiz_next_story,high,"5759 stores arg1; 5761 passes it to set_area_story on success"
 r700:0x2f6:t2,quiz_reply,high,"5759 stores arg2; 5763 passes it to Johnny's conversation dispatcher"
 r700:0x2f7:t2,wrong_answer_step,high,"5762 advances the failure cutscene through three timer callbacks"
@@ -196,6 +202,7 @@ r700:0x9c:t1,exit_facing,high,971 derives this from the box and player angle. 95
 r700:0xa2:t1,defeat_retry_stage,high,1144 argument eleven. 976 saves as current stage during a defeat event
 r700:0xa4:t9,defeat_retry_scene,high,1144 argument nine. 976 saves as current scene during a defeat event
 r700:0xa8:t1,defeat_retry_entrance,high,1144 argument ten. 976 saves as appearance point during a defeat event
+r700:0xa:t2,lap_pickup_index,high,550 loops through 246 flags for 10421
 r700:0xaa:t2,loan_penalty_step,high,"1002 resets before 1003, which switches on this byte. 1004 resets it on reaching the Dark Generator limit"
 r700:0xab:t2,loan_penalty_tier,high,"1002 selects zero to two by balance, 1006 selects item checks for the same tiers"
 r700:0xac:t2,generator_start_mode,high,1003 supplies this to DarkGenerator_InitializeFromScript as panel start
@@ -205,6 +212,7 @@ r700:0xad.3:t4,sun_bridge_active,high,"1074 initializes from levels 1 through 8.
 r700:0xad.4:t4,reward_row_selected,high,1131 clears before scanning the table and sets after dispatching 1132 for the first eligible row
 r700:0xad.5:t4,challenge_enemy_effect,medium,"1144 and 15167 set for defeat events and missions, keyword L sets 0x8000 to change attachment event 0 to 3"
 r700:0xad.7:t4,show_mission_objective,high,1193 copies argument one here. 1196 checks it before opening the mission announcement
+r700:0xb.0:t4,keep_lap_pickup,high,550 sets the bit for 109 distinct flag IDs before passing it to 10421 as the persistence rule
 r700:0xb.1:t4,message_pending,medium,"1022 sets this before the message callback; 5737 and 5741 set it before posing a question"
 r700:0xb.6:t4,skip_exit_fade,high,901 sets this bit. 955 checks before requesting a screen fade
 r700:0xb.7:t4,has_carried_item,high,inventory scan 908 sets on any item in slots 0 through 37
@@ -252,7 +260,43 @@ r700:0xff.7:t4,zazie_more_hints,high,2305 sets this on finding another unearned 
 r708:0x10c.0:t4(256),item_collected_this_lap,medium,1122 sets together with item_collected. 550 clears these on each lap and 1126 distinguishes older pickups
 r708:0x139.0:t4(48),temporary_item_collected,medium,1122 writes on pickup. 1125 returns 2 for a set bit and 1218 clears the first three for the statues
 r708:0x13f.0:t4(48),temporary_item_placed,medium,1120 sets this when placing a temporary item. 1125 distinguishes placed from collected
+r708:0x147.0:t4,prison_weapon_hint_seen,high,2778 gates the one-time weapon advice in 2687 and 2652
+r708:0x147.1:t4,prison_story_shutter_open,high,2787 opens the shutter at story 19 and sets the bit consulted in 2784 and 2786
+r708:0x147.2:t4,darkness_tutorial_seen,high,2864 after Otenko text 8911 sets the bit. 3017 then chooses entrance 7 instead of 57 for stage 39
+r708:0x147.3:t4,st01_11_skeletons_defeated,high,3032 trap skeleton completion. 3017 skips the entrance sequence and 3031 changes enemy setup
+r708:0x147.4:t4,st01_39_block_on_switch,high,3222 handles block contact and 3221 places it at the center of switch 4 on return
+r708:0x147.5:t4,st01_30_block_moved,high,3152 records block contact for 10952. The new position is X 1792 at Z 512
+r708:0x147.6:t4,seal_riddle_read,high,3166 sets the bit after text 1625. 3159 switches Trinity from 2187 to the hint in 2189
 r708:0x147.7:t4,hidden_timer_expired,medium,"1228 sets on hidden timer expiration, 562 clears"
+r708:0x148.3:t4,st03_20_enemies_defeated,high,3987 ends the encounter and creates the 9942 reward. 3988 restores that pickup
+r708:0x148.4:t4,forest_alternate_layer,medium,3953 sets the bit before the alternate terrain and music in 3958 3962 3970 and 3974. 3976 clears it and advances story to 101
+r708:0x148.5:t4,st03_22_enemies_defeated,high,4001 marks the defeat event and creates the 4003 multi-lap reward. 4002 restores it
+r708:0x149.1:t4,forest_red_key_revealed,high,4184 creates item 44 from all three switches. 4177 restores the chest while the pickup bit is still clear
+r708:0x149.2:t4,forest_red_key_taken,high,4185 pickup callback advances story to 108 and prevents 4177 from restoring the red key
+r708:0x149.4:t4,st03_58_alternate_layer,medium,4211 sets the alternate terrain and music condition in 4215 and 4219 and 4221 clears it at story 110
+r708:0x14a.2:t4,st03_31_switches_solved,high,4056 gives the reward after switches 3 4 and 5. 4052 restores all three blocks at the switches
+r708:0x14a.4:t4,st04_50_enemies_defeated,high,4652 marks the event before the multi-lap drop 4654. 4644 uses it for the stage entrance
+r708:0x14a.5:t4,st04_33_candle_triggered,high,4545 latches the first candle change for 4544
+r708:0x14a.7:t4,st04_47_barrier_broken,high,4632 is the barrier callback. 4631 uses the bit to change the floor items
+r708:0x14b:t2,st04_62_block_1_step,high,4728 labels the final position for block one and restores its intermediate placements
+r708:0x14c:t2,st04_62_block_2_step,high,4728 identifies block two and checks the provisional final position while moving block one
+r708:0x14d:t2,st04_62_block_3_step,high,4728 restores the third type four block at successive X positions along Z 2816
+r708:0x14e.1:t4,st05_102_crest_0,high,5089 sets this for entrance 58 and gives 4972 slot 0. 5081 passes it to argument 1 of 4968 for the block at Z 2304
+r708:0x14e.2:t4,st05_102_crest_2,high,5090 sets this for entrance 59 and gives 4972 slot 2. 5081 passes it to argument 2 of 4968 for the block at Z 2816
+r708:0x14e.3:t4,st05_102_crest_1,high,5091 sets this for entrance 60 and gives 4972 slot 1. 5081 passes it to argument 3 of 4968 for the block at Z 2560
+r708:0x14e.4:t4,st05_102_crest_3,high,5092 sets this for entrance 61 and gives 4972 slot 3. 5081 passes it to argument 4 of 4968 for the block at Z 3072
+r708:0x14e.5:t4,st05_202_crest_0,high,5353 forces the crest active on room entry. 5353 passes it to argument 1 of 4968 for the block at Z 2304
+r708:0x14e.6:t4,st05_202_crest_2,high,5353 forces the crest active on room entry. 5353 passes it to argument 2 of 4968 for the block at Z 2816
+r708:0x14e.7:t4,st05_202_crest_1,high,5353 forces the crest active on room entry. 5353 passes it to argument 3 of 4968 for the block at Z 2560
+r708:0x14f.0:t4,st05_202_crest_3,high,5353 forces the crest active on room entry. 5353 passes it to argument 4 of 4968 for the block at Z 3072
+r708:0x14f.1:t4,st05_302_crest_0,high,5377 forces the crest active on room entry. 5377 passes it to argument 1 of 4968 for the block at Z 2304
+r708:0x14f.2:t4,st05_302_crest_2,high,5377 forces the crest active on room entry. 5377 passes it to argument 2 of 4968 for the block at Z 2816
+r708:0x14f.3:t4,st05_302_crest_1,high,5377 forces the crest active on room entry. 5377 passes it to argument 3 of 4968 for the block at Z 2560
+r708:0x14f.4:t4,st05_302_crest_3,high,5377 forces the crest active on room entry. 5377 passes it to argument 4 of 4968 for the block at Z 3072
+r708:0x14f.5:t4,st05_402_crest_0,high,5504 sets this for entrance 58 and gives 4972 slot 0. 5497 passes it to argument 1 of 4968 for the block at Z 2304
+r708:0x14f.6:t4,st05_402_crest_2,high,5505 sets this for entrance 59 and gives 4972 slot 2. 5497 passes it to argument 2 of 4968 for the block at Z 2816
+r708:0x14f.7:t4,st05_402_crest_1,high,5506 sets this for entrance 60 and gives 4972 slot 1. 5497 passes it to argument 3 of 4968 for the block at Z 2560
+r708:0x150.0:t4,st05_402_crest_3,high,5507 sets this for entrance 61 and gives 4972 slot 3. 5497 passes it to argument 4 of 4968 for the block at Z 3072
 r708:0x15c:t2,vanargand_phase,high,"6033 to 6035 write 1 to 3 on the respective phase cutscenes"
 r708:0x15d.0:t4(9),title_earned,high,"1781 marks one of nine titles, 2284 displays 5060 through 5068 by this array"
 r708:0x15f:t2(18),mission_best_rank,high,"1213 records improved rank. Challenge menus 2580–2584 read in groups of three, displayed in 0, 2, 1 order"
