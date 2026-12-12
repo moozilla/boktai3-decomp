@@ -377,3 +377,9 @@ FEBB,n,id,,080062C4 TerrainModifiers_Create identifier
 FEBB,t,shape,,080062C4 TerrainModifiers_Create shape
 FEBB,e,flags,,080062C4 TerrainModifiers_Create flags
 FEBB,f,kind,,080062C4 TerrainModifiers_Create kind
+0866,n,name,,0800A670 StrikeTrap_ScriptCreate stores the slot ID
+0866,t,effect,,0800A670 Index in sHomingEffectHitCallbacks. Zero restores energy. One restores life. Two drains energy
+0866,b,count,,0800A670 Particle count. EffectManager_SpawnParticles limits it to four
+95A8,l,health,,0800C7AC StrikeCrystal_Initialize defaults to 200. Resets to this value immediately on breaking
+95A8,n,count,,0800C7AC Life pickups per burst. EffectManager_SpawnParticlesAt caps count at four
+95A8,e,amount,,0800C7AC StrikeCrystal_ReceiveHit forwards this as amount for Player_RestoreLifeWithModifier

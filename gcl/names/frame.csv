@@ -57,6 +57,8 @@ proc,storage,name,confidence,evidence
 1134,local2,source,high,encodes the palette in the high byte and the actor category in the low byte
 1135,local1,drop,high,low item byte passed in the drop callback arguments
 1156,local1,instance,high,Actor name passed to Ghost and then 62AA
+1180,local1,selected_effect,high,Effect index after applying the doll override. 0866 stores the result as effectType
+1181,local1,source_count,high,1181 limits to five matching the five input groups for RepeatBlock
 1194,local1,mode,high,1200 selects mode for each dungeon's time limit
 1195,local1,mode,high,1200 result compared with the valid mode range
 1211,local1,mode,high,1200 selects the Eradication and Escape spawn filters

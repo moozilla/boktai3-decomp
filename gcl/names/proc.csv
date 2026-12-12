@@ -197,8 +197,9 @@ proc,name,params,confidence,evidence
 1173,create_light_fixture,"name,state,timeout,script,x,y,z,argument,find_region",high,"2E1C receives centered X and Z, callback and argument, with -M enabling Region_FindContaining"
 1177,spawn_particles_default,"count,x,y,z,type,a",low,spawn_particles with fixed speed and lifetime
 1178,spawn_particles,"count,x,y,z,type,a,speed,spread,life,fade",medium,only spawns AnimatedParticles
-1180,place_collision_controller,"id,type,kind,x,z,attack_a,attack_b,attack_c",low,CollisionController on the floor; type is random 0/1 when r708[0x171] == 2
-1181,scatter_collision_controllers,"type,kind,x,z,spread,count",low,up to 5 place_collision_controller at random offsets; type 3 picks a weighted random type by r700[0x28]
+1179,place_life_crystal,"name,x,z,health,count,amount",high,Adds 128 to X and Z and samples floor height before creating a refillable life crystal. 2801 uses health 20 and two pickups of 10
+1180,place_orb_source,"id,effect,count,x,z,amount,timer_base,timer_range",high,Creates a contact source at floor height. Doll two overrides effect with an equal chance of life or energy regardless of sunlight
+1181,scatter_orb_sources,"effect,particles,x,z,spread,count",high,Up to five 0866 sources with positive random offsets. Effect three selects the weighted mix of energy life and drain. 1180 then checks the active doll
 1184,place_scene_object_at_box_default,"box,facing,,value,,appearance,id",low,append_scene_object_at_box with callback proc 1186
 1185,append_scene_object_at_box,"box,facing,,value,,appearance,id",low,"box_edge_position(box, facing), then SlidingDoors_ScriptAppend(id + 1, ...) with variant 1 when entering at appearance"
 1191,open_choice_menu_default,"name,script,callback_arg1,callback_arg2,initial",medium,"forwards to 1192 with layout (1, 13, 28, 6) and cancel enabled. 5760 supplies the judge"

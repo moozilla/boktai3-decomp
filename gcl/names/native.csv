@@ -2,6 +2,7 @@ key,name,callback,confidence,evidence
 0272,PlayerName_Set,PlayerName_SetFromScript,high,"540 passes the default player name in -n to 08227888"
 058D,Text_SetSilentCharacter,Text_SetSilentCharacterFromScript,high,"540 passes the silent character text in -s to 0822824C"
 075C,CountdownTimer_Remaining,CountdownTimer_GetRemaining,high,0805751C reads the current timer or zero. 1227 saves that count before the task stops
+0866,OrbSource,StrikeTrap_ScriptCreate,high,0800A670 Creates a contact trigger. StrikeTrap_UpdateHitAnimation sends the count effect and burst values to EffectManager_SpawnParticles at animation frame four
 0C1B,Map_SetMarker,GameState_SetAreaFlagFromScript,high,0816B884 sets bit -i in mapMarkerFlags for area -s or the current dungeon. 550 sets initial markers
 0CD4,Terrain_GetFloorHeight,Terrain_GetFloorHeightFromScript,high,"08227A10 receives X and Z and writes the ground height; 1687 uses it for Ratatosk"
 0E15,Actor_CurrentSceneMode,ScriptActor_GetActiveSceneMode,high,0815A838 ScriptActor_GetActiveSceneMode returns sceneMode of the selected active player or minus one
@@ -97,6 +98,7 @@ key,name,callback,confidence,evidence
 92BE,ShakeIconDisplay,ShakeIconDisplay_CreateFromScript,high,"08056EE4 reads the variant, lifetime and completion script passed by 1039 for results and objectives"
 933C,ScriptActor_MoveTo,ScriptActor_MoveToFromScript,high,0815CBF8 reads target position and direction in player_script_cues.c. 928 uses 929 as completion script
 9531,ChoiceMenu_Open,ChoiceMenu_CreateFromScript,high,"08006D44 creates the choice menu with the GCL procedure and options from 1192"
+95A8,LifeCrystal,StrikeCrystal_Create,high,0800C7AC StrikeCrystal_ReceiveHit restores the crystal to maximum health after each break and spawns type one pickups. 2801 places one at cell three three
 9769,Camera_SnapTo,Camera_SnapToFromScript,high,"08226670 sets the camera point; dream entries 58 and 59 in 6554"
 99CA,OrbitingParticles,OrbitingParticles_CreateFromScript,high,"08018CA8 reads position, duration, radius and count. 1120 attaches these to the pickup position"
 9C2C,ColorFade_Queue,ColorFade_FromScript,high,08003B00 ColorFade_QueueCommand receives mode followed by up to eight values. 899 encodes RGB and time shift in seven

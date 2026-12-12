@@ -55,3 +55,6 @@ D4E3,k,interaction,"script,auto_activate,arg1,arg2,arg3,arg4",0801E3E4 reads cal
 E02A,p,position,"x,y,z",08005B8C reads the floor point prepared in 1060
 EAB4,p,position,"x,y,z",0805592C initializes the projected sprite position from 1058
 FEBB,p,position,"x,y,z",080062C4 reads the modifier placement point from 1056
+0866,p,position,"x,y,z",0800A670 initializes the contact collider at this position and adds 230 to the sprite height
+0866,s,burst,"amount,timer_base,timer_range",0800AC44 initial timer is base plus a random remainder. sHomingEffectHitCallbacks receives amount for each pickup
+95A8,p,position,"x,y,z",StrikeCrystal_Initialize reads the cell center calculated by 1179

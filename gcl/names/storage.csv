@@ -97,6 +97,9 @@ r700:0xcc:t1,container_z,high,"1127 adds 64 or 128 to Z based on neighbor height
 r700:0xce:t1,container_base_height,high,"1127 first terrain query at original coordinates, forwarded only to mimic BEF5"
 r700:0xd0:t1,neighbor_height,high,1127 compares the three neighboring samples to the height at its origin
 r700:0xe6:t2,enemy_level_override,high,"12006 writes, 15167 uses as the base when nonzero before adding its offset"
+r700:0xea:t2,energy_orb_weight,high,1181 first interval of a ten-way roll selects effect zero. sHomingEffectHitCallbacks restores energy
+r700:0xeb:t2,drain_orb_weight,high,1181 second interval selects effect two for energy drain. The remaining weight gives life
+r700:0xec:t2,orb_effect,high,1181 passes this index to 1180 where doll two can override it
 r700:0xed.0:t4,counting_enemies,high,1193 resets and 1204 enables before 1206 increments r700[0xef]
 r700:0xed.1:t4,mission_ending,high,guard set by both completion 1213 and failure 1216 to prevent reentry
 r700:0xed.2:t4,mission_failed,high,1213 clears and 1217 sets this. 7720 restarts only when clear
