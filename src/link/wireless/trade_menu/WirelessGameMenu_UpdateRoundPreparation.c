@@ -1,4 +1,5 @@
 #include "link/wireless/wireless_trade_menu.h"
+#include "link/wireless/wireless_equipment.h"
 #include "global.h"
 #include "engine/video/render.h"
 #include "system/game_state/game_state.h"
@@ -7,7 +8,6 @@ void WirelessGameMenu_SetStatusPanelState(struct WirelessGameExchange *, int);
 void WirelessGameMenu_SignalStatusPanel(struct WirelessGameExchange *);
 void Player_EnterStateTen(void);
 void Player_EnterStateEleven(void);
-s32 WirelessGame_GetSelectedEquipmentEffect(int);
 void Player_SetTransitionMode(s32);
 void WirelessGameMenu_UpdateRoundPreparation(struct WirelessGameExchange *p)
 {
@@ -24,17 +24,16 @@ void WirelessGameMenu_UpdateRoundPreparation(struct WirelessGameExchange *p)
         WirelessGameMenu_SignalStatusPanel(p);
         switch (p->equipmentMode) {
             case WIRELESS_FORM_NONE:
-                if (*(gGameState->slots88 + gGameState->selected) == WIRELESS_ITEM_FIRST_FORM) {
+                if (GameState_SelectedEquipmentId(gGameState) == WIRELESS_ITEM_FIRST_FORM) {
                     p->equipmentMode = WIRELESS_FORM_FIRST;
                     Player_EnterStateEleven();
-                } else if (*(gGameState->slots88 + gGameState->selected) ==
-                           WIRELESS_ITEM_SECOND_FORM) {
+                } else if (GameState_SelectedEquipmentId(gGameState) == WIRELESS_ITEM_SECOND_FORM) {
                     p->equipmentMode = WIRELESS_FORM_SECOND;
                     Player_EnterStateTen();
                 }
                 break;
             case WIRELESS_FORM_FIRST:
-                if (*(gGameState->slots88 + gGameState->selected) == WIRELESS_ITEM_SECOND_FORM) {
+                if (GameState_SelectedEquipmentId(gGameState) == WIRELESS_ITEM_SECOND_FORM) {
                     p->equipmentMode = WIRELESS_FORM_SECOND;
                     Player_EnterStateTen();
                 } else {
@@ -43,7 +42,7 @@ void WirelessGameMenu_UpdateRoundPreparation(struct WirelessGameExchange *p)
                 }
                 break;
             case WIRELESS_FORM_SECOND:
-                if (*(gGameState->slots88 + gGameState->selected) == WIRELESS_ITEM_FIRST_FORM) {
+                if (GameState_SelectedEquipmentId(gGameState) == WIRELESS_ITEM_FIRST_FORM) {
                     p->equipmentMode = WIRELESS_FORM_FIRST;
                     Player_EnterStateEleven();
                 } else {
@@ -53,7 +52,7 @@ void WirelessGameMenu_UpdateRoundPreparation(struct WirelessGameExchange *p)
                 break;
         }
         Player_SetTransitionMode(
-            WirelessGame_GetSelectedEquipmentEffect(*(gGameState->slots88 + gGameState->selected)));
+            WirelessGame_GetSelectedEquipmentEffect(GameState_SelectedEquipmentId(gGameState)));
     } else
         p->timer++;
 }

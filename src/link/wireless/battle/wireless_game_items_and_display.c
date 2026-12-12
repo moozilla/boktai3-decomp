@@ -218,9 +218,9 @@ void WirelessGame_BeginResults(void)
         WirelessGameMenu_EnterState(p, WIRELESS_MENU_RESULTS_PANEL);
 }
 
-u32 WirelessGame_GetSelectedEquipmentEffect(void)
+s32 WirelessGame_GetSelectedEquipmentEffect(s32 action)
 {
-    switch ((s16)(*(gGameState->slots88 + gGameState->selected) - 6)) {
+    switch (WirelessGame_EquipmentEffectIndex(gGameState)) {
         case 0:
             return 1;
         case 1:

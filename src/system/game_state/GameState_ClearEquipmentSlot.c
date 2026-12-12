@@ -5,5 +5,5 @@
 
 void GameState_ClearEquipmentSlot(s32 i)
 {
-    *(i + gGameState->slots88) = -1;
+    *(gGameState->equipmentIds + i) = -1;
 }

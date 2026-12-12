@@ -13,11 +13,11 @@ void SceneHud_RebuildPrimaryOptions(struct SceneHudState *p)
 
     p->primarySelection = -1;
     if (p->actionOwner->actionMode != 6) {
-        p->primarySelectionOutput = &gGameState->selected;
+        p->primarySelectionOutput = &gGameState->selectedEquipmentSlot;
         for (i = 0; i < 4; i++) {
-            if (gGameState->slots88[i] >= 0) {
+            if (gGameState->equipmentIds[i] >= 0) {
                 p->primaryOptions[count].value = i;
-                p->primaryOptions[count].icon = gGameState->slots88[i];
+                p->primaryOptions[count].icon = gGameState->equipmentIds[i];
                 if (i == *p->primarySelectionOutput)
                     p->primarySelection = count;
                 count++;
@@ -52,7 +52,7 @@ void SceneHud_RebuildPrimaryOptions(struct SceneHudState *p)
     if (p->primaryVisible && p->primarySelection < 0) {
         for (i = 1; i < 4; i++) {
             s32 slot = (*p->primarySelectionOutput + i) & 3;
-            if (*(gGameState->slots88 + slot) >= 0) {
+            if (*(gGameState->equipmentIds + slot) >= 0) {
                 *p->primarySelectionOutput = (*p->primarySelectionOutput + i) & 3;
                 for (j = 0; j < 4; j++) {
                     if (p->primaryOptions[j].value == *p->primarySelectionOutput)

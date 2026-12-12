@@ -204,6 +204,7 @@ extern struct WeatherState *gWeatherState;
 extern struct WindowManager *gWindowManager;
 /* 0x020000E8 */
 struct DialogueTransition;
+/* 0x020000E8 */
 extern struct DialogueTransition *gTransition;
 /* 0x020000F8 */
 extern struct LinkMenu *gLinkMenu;
@@ -250,13 +251,15 @@ extern struct Snapshot gSnapshot;
 /* 0x02000054 */
 extern struct TerrainShadowManager *gShadowManager; /* shadow task singleton (Shadow_*) */
 /* 0x02000058 */
-extern struct ScaledShadowManager *gScaledShadowManager; /* scaled shadow manager singleton (ScaledShadow_*) */
+extern struct ScaledShadowManager
+    *gScaledShadowManager; /* scaled shadow manager singleton (ScaledShadow_*) */
 /* 0x0200005C */
 extern void *gSceneActorEffectsManager; /* scene actor effects manager (SceneActorEffects_*) */
 /* 0x02000064 */
 extern struct FragmentManager *gFragmentManager; /* fragment manager singleton */
 /* 0x02000068 */
-extern struct AnimatedParticleManager *gAnimatedParticleManager; /* animated particle manager (AnimatedParticleManager_*) */
+extern struct AnimatedParticleManager
+    *gAnimatedParticleManager; /* animated particle manager (AnimatedParticleManager_*) */
 /* 0x0200006C */
 extern void *gFadingParticleManager; /* fading particle manager (FadingParticleManager_*) */
 /* 0x0200007C */
@@ -275,16 +278,21 @@ extern u32 gSpritePoolManager; /* sprite pool singleton (SpritePool_*) */
 extern struct Actor *gMessageWindow; /* message window (MessageWindow_*) */
 /* 0x020000E0 */
 struct ScrollingDialogue;
-extern struct ScrollingDialogue *gScrollingDialogue; /* scrolling dialogue window (ScrollingDialogue_*) */
+/* 0x020000E0 */
+extern struct ScrollingDialogue
+    *gScrollingDialogue; /* scrolling dialogue window (ScrollingDialogue_*) */
 /* 0x020000EC */
-extern volatile u8 gWirelessSessionState; /* wireless session state byte (Wireless_*) */ // concession-ok(volatile): the session code busy-waits on it (`while (state == 1);`)
+extern volatile u8 gWirelessSessionState;
+    /* wireless session state byte (Wireless_*) */ // concession-ok(volatile): the session code busy-waits on it (`while (state == 1);`)
+/* 0x020000FC */
 /* 0x020000FC */
 extern struct WirelessGameExchange
     *gWirelessTradeMenu; /* wireless trade/exchange menu (WirelessTradeMenu_*) */
 /* 0x02000108 */
 extern u32 gScenePool; /* scene pool manager (ScenePool_*) */
 /* 0x02000154 */
-extern struct ScriptedParticlePool *gScriptedParticlePool; /* scripted particle pool (ScriptedParticle_*) */
+extern struct ScriptedParticlePool
+    *gScriptedParticlePool; /* scripted particle pool (ScriptedParticle_*) */
 /* 0x0200017C */
 extern u8 *gSunDiscPool; /* sun disc pool (SunDiscPool_*) */
 /* 0x0200018C */
@@ -310,11 +318,13 @@ extern struct HresvelgrTravelActor *gHresvelgr; /* Hresvelgr boss task (Hresvelg
 /* 0x020005E4 */
 extern struct RatatoskParticlePool *gRatatoskParticlePool; /* Ratatosk animated particle pool */
 /* 0x020005E8 */
-extern struct SceneProjectilePool *gSceneProjectilePool; /* scene projectile pool (SceneProjectile_*) */
+extern struct SceneProjectilePool
+    *gSceneProjectilePool; /* scene projectile pool (SceneProjectile_*) */
 /* 0x020005F0 */
 extern u32 gSpriteParticleManager; /* sprite particle manager (SpriteParticle_*) */
 /* 0x020005FC */
 struct TimedProjectilePool;
+/* 0x020005FC */
 extern struct TimedProjectilePool *gProjectilePool;
 /* 0x02000604 */
 extern u32 gEnemyParticlePool; /* enemy particle pool (EnemyParticle_*) */
@@ -360,7 +370,8 @@ extern void *gActorGroupPool; /* four-slot actor group and callback pool singlet
 /* 0x020001C0 */
 extern u32 gLinkSessionStep; /* provisional: LinkSession_RunSession diagnostic step marker */
 /* 0x020001CC */
-extern struct SelectionPanel *gConfirmPanel; /* provisional: Registry3C9F confirmation panel singleton */
+extern struct SelectionPanel
+    *gConfirmPanel; /* provisional: Registry3C9F confirmation panel singleton */
 /* 0x02000204 */
 extern void *gRegistryE7BCManager; /* provisional: registry E7BC pooled-object manager */
 /* 0x0200021C */
@@ -383,7 +394,8 @@ extern u16
 extern struct ActorAnimController
     *gScriptedActorController; /* provisional: singleton scripted actor animation controller */
 /* 0x02000448 */
-extern struct ScriptSectionBases gScriptSectionBases; /* four resolved section bases from the loaded script header */
+extern struct ScriptSectionBases
+    gScriptSectionBases; /* four resolved section bases from the loaded script header */
 /* 0x02000458 */
 extern struct ScriptCommandTable *
     gScriptCommandTables; /* registered native command-table list head; separate from section bases */
@@ -400,11 +412,13 @@ extern u16 gPlayerInteractionMode; /* provisional: player interaction and passag
 extern u16
     gPlayerSavedMenuOption; /* saved menu option restored when the second script-status slot is set */
 /* 0x02000510 */
-extern u16 gPlayerGrabDrainCount; /* health drains landed during the current grab (repeat allowed while <= 3) */
+extern u16
+    gPlayerGrabDrainCount; /* health drains landed during the current grab (repeat allowed while <= 3) */
 /* 0x02000514 */
 extern u16 gPlayerLinkAttackBonus; /* provisional: link action-mode attack bonus override */
 /* 0x0200051C */
-extern u32 gPlayerChainStrikeQueued; /* attack pressed during a target strike: chain to the next target */
+extern u32
+    gPlayerChainStrikeQueued; /* attack pressed during a target strike: chain to the next target */
 /* 0x02000520 */
 extern u16 gPlayerScriptState; /* provisional: shared player script-state halfword */
 /* 0x02000524 */

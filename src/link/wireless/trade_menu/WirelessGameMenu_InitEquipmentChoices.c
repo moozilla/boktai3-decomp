@@ -18,7 +18,7 @@ void WirelessGameMenu_InitEquipmentChoices(struct WirelessGameExchange *menu)
     u32 available = 0;
     s32 start, slot, candidate, id;
 
-    gGameState->unlockMask = available;
+    gGameState->availableEquipmentMask = available;
     available |= AddEquipmentChoice(0);
     if ((menu->equipmentMask & (1 << 1)) && menu->roundCount > 3)
         available |= AddEquipmentChoice(1);
@@ -39,13 +39,13 @@ void WirelessGameMenu_InitEquipmentChoices(struct WirelessGameExchange *menu)
 
     start = Mod(gSceneEffectPalettePhase, 12);
     for (slot = 0; slot < 4; slot++) {
-        *(gGameState->slots88 + slot) = -1;
+        *(gGameState->equipmentIds + slot) = -1;
         for (candidate = start; candidate < start + 12; candidate++) {
             id = candidate;
             if (id >= 12)
                 id -= 12;
             if (available & (1 << id)) {
-                *(gGameState->slots88 + slot) = id;
+                *(gGameState->equipmentIds + slot) = id;
                 available &= ~(1 << id);
                 start = id;
                 break;
@@ -55,5 +55,5 @@ void WirelessGameMenu_InitEquipmentChoices(struct WirelessGameExchange *menu)
         if (start >= 12)
             start -= 12;
     }
-    gGameState->selected = 0;
+    gGameState->selectedEquipmentSlot = 0;
 }

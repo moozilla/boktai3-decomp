@@ -3,7 +3,7 @@
 #include "player/player.h"
 void Equipment_AssignUniqueSlot(s32 slot, s32 id); /* sets slot */
 void Hud_RefreshEquipmentDisplay(void);
-void Player_SetActionRequest(u8 *actor, s32 id);
+void Player_SetActionRequest(struct Player *actor, s32 id);
 
 /* Marks id in the unlock mask, puts it in the first empty one of the four
    slots at +0x88 (-1 is empty), selects that slot, refreshes the HUD and,
@@ -12,13 +12,13 @@ void Player_SetActionRequest(u8 *actor, s32 id);
 void GameState_AddEquipment(s32 id)
 {
     s32 i;
-    gGameState->unlockMask |= 1 << id;
+    gGameState->availableEquipmentMask |= 1u << id;
     for (i = 0; i < 4; i++) {
-        if (*(i + gGameState->slots88) == -1) {
+        if (*(gGameState->equipmentIds + i) == -1) {
             Equipment_AssignUniqueSlot(i, id);
-            gGameState->selected = i;
+            gGameState->selectedEquipmentSlot = i;
             Hud_RefreshEquipmentDisplay();
-            if (i == gGameState->selected && gPlayers[0])
+            if (i == gGameState->selectedEquipmentSlot && gPlayers[0])
                 Player_SetActionRequest(gPlayers[0], id);
             return;
         }

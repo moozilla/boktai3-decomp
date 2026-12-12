@@ -55,17 +55,17 @@ struct GameState {
     s16 level;             /* (guess) compared against actor levels */
     s16 unspentStatPoints; /* Menu allocation pool, cleared on entry if above 196 */
     u8 unk44[4];
-    s32 rewardTotal;      /* 0x48: capped at 999999; tentative reward accumulator */
-    u32 unlockMask;       /* (guess) bit set per index */
-    s16 itemSlot;         /* 0..7 for swords, 8..15 for frames */
-    s16 selected;         /* (guess) index into the slot tables */
-    s16 selectedLensSlot; /* 0x54: index into equippedLensSlots */
+    s32 rewardTotal;            /* 0x48: capped at 999999; tentative reward accumulator */
+    u32 availableEquipmentMask; /* One bit per available action */
+    s16 itemSlot;               /* 0..7 for swords, 8..15 for frames */
+    s16 selectedEquipmentSlot;  /* Index into equipmentIds */
+    s16 selectedLensSlot;       /* 0x54: index into equippedLensSlots */
     u8 unk56[2];
     s16 equippedAccessorySlots[4]; /* Carried slot for head, body, arms, feet. -1 is empty. */
     s16 abilityVariant; /* 0x60: selects alternate-mode ability four or five (tentative) */
     u8 unk62[6];
     s16 equippedSlots[16]; /* Inventory indices for eight swords then eight frames. -1 is empty. */
-    s16 slots88[4];        /* (guess) indexed by `selected` */
+    s16 equipmentIds[4];   /* Primary action choices, -1 for an empty slot */
     s16 equippedLensSlots[8];        /* 0x90: inventory indices, -1 is empty */
     s16 itemIds[48];                 /* First 16 carried, then 32 in storage. */
 #define ITEM_STATE_OVERRIDE   0x8000 /* the item is shown as a replacement item (guess) */
@@ -199,6 +199,12 @@ struct GameState {
 
 /* 0x02000710 */
 extern struct GameState *gGameState;
+
+/* Keep the variable slot offset ahead of the fixed field displacement. */
+static inline s16 GameState_SelectedEquipmentId(const struct GameState *state)
+{
+    return *(state->equipmentIds + state->selectedEquipmentSlot);
+}
 
 /* These small setters take a pointer to the destination field. A write
  * through a scalar pointer permits the subsequent reload of gGameState

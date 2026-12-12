@@ -280,7 +280,7 @@ void Player_CallCompletionScript(struct Player *player)
 s32 Player_GetSelectedSlotActionScale(void)
 {
     s32 scale;
-    s32 selectedAction = *(gGameState->slots88 + gGameState->selected);
+    s32 selectedAction = GameState_SelectedEquipmentId(gGameState);
     scale = 4;
     if (selectedAction > 8) {
         scale = 0xc;

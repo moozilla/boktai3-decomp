@@ -1,4 +1,5 @@
 #include "global.h"
+#include "link/wireless/wireless_equipment.h"
 #include "scene/actor/scene_event_state.h"
 #include "bosses/count/count_graphics.h"
 #include "scene/collision/contact_actor.h"
@@ -123,7 +124,7 @@ void SceneActorGraphics_OnDamageContact(struct ContactCollider *source,
         WirelessGame_AddItem(&contact->position, 0);
     if (!ContactCollider_TestReactionFlags(source, 0x800000))
         return;
-    switch ((s16)(*(gGameState->slots88 + gGameState->selected) - 6)) {
+    switch (WirelessGame_EquipmentEffectIndex(gGameState)) {
         case 0:
             WirelessGame_AddItem(&contact->position, 2);
             break;

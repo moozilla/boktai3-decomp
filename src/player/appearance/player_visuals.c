@@ -1,4 +1,5 @@
 #include "system/inventory/accessory.h"
+#include "link/wireless/wireless_equipment.h"
 #include "system/game_state/game_state_flags.h"
 #include "player/equipment_flags.h"
 #include "ui/town/shop_actions.h"
@@ -117,7 +118,6 @@ void Player_BlendVisualPalette(struct Player *p, const u16 *input, s32 sourceWei
 
 void PaletteFade_ApplyBrightenedPalette(struct Player *);
 void Player_BlendVisualPalette(struct Player *, const u16 *, s32, s32, s32);
-s32 WirelessGame_GetSelectedEquipmentEffect(s32);
 s32 Player_GetUsableEnchantment(struct Player *);
 
 static inline s32 Player_GetPalettePulseWeight(const u16 *timer)
@@ -2006,7 +2006,7 @@ void Player_SetActionRequest(struct Player *p, s32 kind)
 s32 Player_GetSelectedAbility(struct Player *p)
 {
     if (p->actionMode != 6)
-        return *(gGameState->slots88 + gGameState->selected);
+        return GameState_SelectedEquipmentId(gGameState);
     gPlayerAbilityLatched = 0;
     if (gGameState->abilityVariant == 0)
         return 4;

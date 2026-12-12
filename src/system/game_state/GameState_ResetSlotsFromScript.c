@@ -8,10 +8,10 @@ void GameState_AddEquipment(s32 value);
 void GameState_ResetSlotsFromScript(void)
 {
     s32 i, count;
-    gGameState->unlockMask = 0;
+    gGameState->availableEquipmentMask = 0;
     for (i = 0; i <= 3; i++)
-        *(i + gGameState->slots88) = -1;
-    gGameState->selected = 0;
+        *(gGameState->equipmentIds + i) = -1;
+    gGameState->selectedEquipmentSlot = 0;
     if (Script_SeekToKeyword('n'))
         count = Script_GetValue();
     else
@@ -22,6 +22,6 @@ void GameState_ResetSlotsFromScript(void)
                 GameState_AddEquipment(Script_GetValue());
         if (Script_SeekToKeyword('q'))
             for (i = 0; i <= 3; i++)
-                *(i + gGameState->slots88) = Script_GetValue();
+                *(gGameState->equipmentIds + i) = Script_GetValue();
     }
 }
