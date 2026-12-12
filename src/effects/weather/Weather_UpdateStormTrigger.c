@@ -1,12 +1,11 @@
 #include "global.h"
 #include "effects/weather/weather_state.h"
-#include "engine/video/render.h"
+#include "engine/video/bg_visibility.h"
 #include "system/game_state/game_state.h"
 #include "engine/ram.h"
 #include "engine/engine_globals.h"
 #include "engine/math/monster_particle_random.h"
 #include "engine/engine_pause.h"
-#include "gba/io_reg.h"
 #include "system/game_state/game_state_flags.h"
 // confidence=low: checks light, cooldown, and random volume before entering storm phase one.
 void Palette_SetBrightnessMode(s32);
@@ -32,7 +31,7 @@ s32 Weather_UpdateStormTrigger(struct WeatherState *weather)
         weather->entered = 0;
         Weather_ClearStormFlag();
         Palette_SetBrightnessMode(0);
-        Bg_DisableDisplay(DISPCNT_BG1_ON);
+        Bg_HideLayer(BG_LAYER_1);
     }
     if (!Weather_TestFlags(weather->flags, 2)) {
         s32 volume = Weather_GetStormVolume(weather);
