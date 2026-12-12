@@ -24,8 +24,11 @@ Recover editable source from a local U33J ROM with
 `build/gcl/src/`. Run `build/venv/bin/python -m tools.gclsubset build` to
 compile them into a new image. For a targeted edit, try the
 [scale quiz](examples/scale_quiz.md#let-jack-accept-one-less),
-[Vanargand's arena](examples/vanargand.md) or
-[mission ranks and rewards](examples/missions.md).
+[Vanargand's arena](examples/vanargand.md),
+[mission ranks and rewards](examples/missions.md),
+[treasure chests](examples/containers.md),
+[a patrolling hound](examples/patrol.md) or
+[Wanted encounters and bounties](examples/wanted.md).
 
 `names/native.csv` maps a key to a descriptive script name backed by a
 specific native callback. `names/vectors.csv` records shared native option

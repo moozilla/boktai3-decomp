@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import director, missions, project, rooms, workspace
+from . import director, missions, project, rooms, wanted, workspace
 
 
 def _id(text):
@@ -33,11 +33,15 @@ def main():
     tables = commands.add_parser("missions", help="edit rank thresholds, mission rewards and statue layouts")
     tables.add_argument("--to", type=Path, help="write editable JSON under build/")
     tables.add_argument("--info", action="store_true", help="include table ranges and script readers")
+    hunts = commands.add_parser("wanted", help="edit the Wanted encounter roll and Lady reward pools")
+    hunts.add_argument("--to", type=Path, help="write editable JSON under build/")
+    hunts.add_argument("--info", action="store_true", help="include conditions, dialogue IDs and entry points")
     build = commands.add_parser("build", help="compile the workspace or selected files into a new image")
     build.add_argument("files", type=Path, nargs="*", help="individual .gcl files (default uses the extracted tree)")
     build.add_argument("--from", dest="root", type=Path)
     build.add_argument("--scene", action="append", type=Path, default=[], help="edited cutscene JSON (repeatable)")
     build.add_argument("--missions", type=Path, help="edited mission JSON")
+    build.add_argument("--wanted", type=Path, help="edited Wanted JSON")
     build.add_argument("--rom", type=Path, help="apply on a U33J image containing unrelated edits")
     build.add_argument("-o", "--output", type=Path, default=workspace.DEFAULT / "edited.gba")
     build.add_argument("--layout", choices=("auto", "overlay", "linked", "redirect"), default="auto")
@@ -61,8 +65,11 @@ def main():
             print(f"Wrote {count:,} declarations to {args.to.name}/src")
         elif args.action == "room":
             print(json.dumps(rooms.scene(args.id), ensure_ascii=False, indent=2))
-        elif args.action in ("scene", "missions"):
-            entry = director.describe(args.id) if args.action == "scene" else missions.describe()
+        elif args.action in ("scene", "missions", "wanted"):
+            if args.action == "scene":
+                entry = director.describe(args.id)
+            else:
+                entry = missions.describe() if args.action == "missions" else wanted.describe()
             if args.to:
                 if args.to.suffix != ".json" or args.to.exists():
                     raise ValueError("choose a new .json output under build/")
@@ -74,8 +81,16 @@ def main():
             if dest.suffix != ".gba" or (args.rom and args.rom.resolve() == dest):
                 raise ValueError("choose a separate .gba output file under build/")
             edits = {}
-            if args.files or args.root or not (args.scene or args.missions):
+            if args.files or args.root or not (args.scene or args.missions or args.wanted):
                 edits = workspace.edits(args.root or workspace.DEFAULT, args.files)
+            if args.wanted:
+                if args.wanted.resolve() == dest.with_suffix(".json"):
+                    raise ValueError("Wanted input collides with report")
+                changes = wanted.edits(json.loads(args.wanted.read_text()))
+                common = changes.keys() & edits.keys()
+                if common:
+                    raise ValueError(f"Wanted and source edits both change procedure {min(common)}")
+                edits.update(changes)
             scenes = {}
             for path in args.scene:
                 scene = json.loads(path.read_text())
