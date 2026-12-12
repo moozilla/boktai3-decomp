@@ -157,6 +157,22 @@ class ProjectTest(unittest.TestCase):
         # Native Script_GetProcedure masks all zero slots to the same new base.
         self.assertEqual(linked.body + (linked.procs[8] & 0xffffff), linked.proc_address(0))
 
+    def test_live_redirect(self):
+        edits = {6551: p.describe(6551)["source"].replace("-index(0)", "-index(1)"),
+                 1430: "proc 1430 {}", 5761: easier_first_question()}
+        base = BASE.read_bytes()
+        image, info = p.rebuild(edits, layout="redirect", free_start=p.FREE+128)
+        self.assertEqual(info["layout"], "redirect")
+        self.assertEqual(image[p.CODE-p.ROM:p.END-p.ROM], base[p.CODE-p.ROM:p.END-p.ROM])
+        self.assertEqual([span["what"].split()[0] for span in info["ranges"]], ["proc"]*3 + ["slot"]*3)
+        for change in info["changes"]:
+            self.assertGreaterEqual(change["address"], p.FREE+128)
+            self.assertIsNone(p.locate(change["oldAddress"], info))
+            self.assertEqual(p.locate(change["address"], info)["id"], change["id"])
+        for pid in (0, 1):
+            with self.assertRaisesRegex(ValueError, "redirect"):
+                p.rebuild({pid: p.describe(pid)["source"]}, layout="redirect")
+
     def test_tail_limits(self):
         with self.assertRaisesRegex(ValueError, "overflow"):
             p.rebuild({5761: easier_first_question()}, free_start=p.LIMIT-16)
