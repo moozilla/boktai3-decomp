@@ -7537,11 +7537,16 @@ def dump_sections(wd, func, names):
 
 def cmd_dump(src, func, env, args, grep=None):
     """FILE.c FUNC dump --list | PASS [--short] [--grep RE] | --diff [A.c] B.c (tools/scope/passdump.py)."""
+    import armdump
     import passdump
+    arm = os.path.basename(build.compiler_for(src)) == "agbcc_arm"
+    stages = armdump.PASSES if arm else PASSES
+    if arm:
+        armdump.require_plain(env)
     syntax = "FILE.c FUNC dump --list | PASS [--short] [--grep RE] | --diff [A.c] B.c"
     if "--list" in args:
         print("passes, in compiler order (agbcc -d letter: what the pass decides):")
-        for p in PASSES:
+        for p in stages:
             letter, what = passdump.PASS_INFO[p]
             print(f"  {p:10} -d{letter}  {what}")
         print("loop: both loop passes are in one dump, one after the other (the second starts where the"
@@ -7556,19 +7561,31 @@ def cmd_dump(src, func, env, args, grep=None):
         files = [os.path.relpath(os.path.join(ROOT, f) if not os.path.isabs(f) else f, ROOT) for f in files]
         secs = []
         for f in files:
+            if arm:
+                sections, _ = armdump.compile_sections(sys.modules[__name__], f, func)
+                secs.append(sections)
+                print(f"{'AB'[len(secs) - 1]} = {f}: stock ARM pass dumps, no ROM comparison")
+                continue
             n, info = score(f, func, env, full=True)
             secs.append(dump_sections(info["wd"], func, (func, rom_name(f, func))))
             print(f"{'AB'[len(secs) - 1]} = {f}: {'MATCH' if n == 0 else info.get('counts', str(n) + ' differ')}")
+        if arm:
+            for line in armdump.diff(*secs, stages):
+                print(line)
+            return 0
         found = passdump.first_divergence(secs[0], secs[1], PASSES)
         counts = [(p, k) for p, k in passdump.diff_counts(secs[0], secs[1], PASSES) if k]
         for ln in passdump.divergence_report(found, "A", "B", counts):
             print(ln)
         return 0
-    want = [a for a in args if a in PASSES]
+    want = [a for a in args if a in stages]
     if len(want) != 1:
         cli_error(syntax, "name one pass (dump --list shows them)")
-    _, _, info = compile_draft(src, func, env)
-    secs = dump_sections(info["wd"], func, (func, rom_name(src, func)))
+    if arm:
+        secs, _ = armdump.compile_sections(sys.modules[__name__], src, func)
+    else:
+        _, _, info = compile_draft(src, func, env)
+        secs = dump_sections(info["wd"], func, (func, rom_name(src, func)))
     sec = secs.get(want[0])
     if sec is None:
         sys.exit(f"no {want[0]} dump for {func}")
@@ -9617,6 +9634,9 @@ def main():
                 sys.exit(f"why all {why_rng}: not a range (0xLO-0xHI ROM, +0xA-+0xB offsets, A-B C lines)")
         return cmd_why_all(src, func, env, rng)
     if why_uid is not None:
+        if os.path.basename(build.compiler_for(src)) == "agbcc_arm":
+            import armdump
+            return armdump.why(sys.modules[__name__], src, func, env, why_uid)
         return cmd_why(src, func, why_uid, env)
     t0 = time.time()
     mine, addr, info = compile_draft(src, func, env)

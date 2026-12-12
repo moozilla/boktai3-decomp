@@ -25,6 +25,8 @@ PASS_INFO = {
     "flow": ("f", "flow: life analysis, REG_DEAD notes, refs and live lengths, dead stores"),
     "combine": ("c", "combine: insns merged into one; regmove reads this output"),
     "regmove": ("N", "regmove: two-address ties (an output takes its dying input's register)"),
+    "sched": ("S", "ARM scheduling before register allocation"),
+    "sched2": ("R", "ARM scheduling after reload"),
     "lreg": ("l", "local-alloc: registers for values living in one block, quantity ties"),
     "greg": ("g", "global-alloc and reload: registers by priority, spills, reload choices"),
     "jump2": ("J", "jump2: cross-jumping and branch cleanup after reload"),
@@ -87,14 +89,14 @@ def pattern(body):
     return pat + ("  ; " + ", ".join(keep) if keep else "")
 
 
-def canonical(stream):
-    """STREAM's texts with pseudo numbers (>= 16), label uids and insn uids renumbered in order of first
+def canonical(stream, first_pseudo=16):
+    """STREAM's texts with pseudo numbers (>= first_pseudo), label uids and insn uids renumbered in order of first
     appearance: [(kind, text)]."""
     regs, labels = {}, {}
 
     def reg(m):
         n = int(m.group(2))
-        if n < 16:
+        if n < first_pseudo:
             return m.group(0)
         return f"{m.group(1)}p{regs.setdefault(n, len(regs))})"
 
@@ -113,14 +115,14 @@ def canonical(stream):
     return out
 
 
-def first_divergence(a, b, passes):
+def first_divergence(a, b, passes, *, first_pseudo=16):
     """A and B: {pass: dump section text}. The first pass in PASSES whose canonical streams differ, with
     the opcodes of the difference: (pass, stream_a, stream_b, opcodes), or None when all are equal."""
     for p in passes:
         if p not in a or p not in b:
             continue
         sa, sb = items(a[p]), items(b[p])
-        ca, cb = canonical(sa), canonical(sb)
+        ca, cb = canonical(sa, first_pseudo), canonical(sb, first_pseudo)
         if ca != cb:
             ops = [o for o in difflib.SequenceMatcher(None, ca, cb, autojunk=False).get_opcodes() if o[0] != "equal"]
             return p, sa, sb, ops
@@ -158,12 +160,12 @@ def divergence_report(found, name_a, name_b, all_diffs=None, limit=40):
     return lines
 
 
-def diff_counts(a, b, passes):
+def diff_counts(a, b, passes, *, first_pseudo=16):
     """[(pass, number of differing items)] for every pass both have."""
     out = []
     for p in passes:
         if p in a and p in b:
-            ca, cb = canonical(items(a[p])), canonical(items(b[p]))
+            ca, cb = canonical(items(a[p]), first_pseudo), canonical(items(b[p]), first_pseudo)
             n = sum(max(i2 - i1, j2 - j1) for t, i1, i2, j1, j2 in
                     difflib.SequenceMatcher(None, ca, cb, autojunk=False).get_opcodes() if t != "equal")
             out.append((p, n))
