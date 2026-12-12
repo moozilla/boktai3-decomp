@@ -25,6 +25,7 @@ proc,storage,name,confidence,evidence
 1035,local9,floor_minus_x,high,Terrain height one cell toward negative X
 1035,local10,floor_diagonal,high,Terrain height one cell toward negative X and Z
 1035,local11,floor_minus_z,high,Terrain height one cell toward negative Z
+1084,local1,switch_tile,high,"Chosen from argument six or the floor switch tile helper, then supplied to AB8E T"
 1093,local1,state,high,low type byte sent to DungeonScenery_Initialize with -t
 1093,local2,parameter,high,high type byte sent to DungeonScenery_Initialize with -P
 1093,local3,lifetime,high,chosen by scenery state and stored as lifetime via -l
@@ -34,6 +35,9 @@ proc,storage,name,confidence,evidence
 1099,local4,mirror,high,8337 mirror flag depends on facing
 1099,local5,resource,high,Converted from a table index to the sprite resource in 5427
 1101,local1,gate_id,high,Corresponds to one of eight consecutive 6A40 through 6A47 identifiers
+1109,local1,attachment,high,Passed to A4FC f which installs the named attachment on the player
+1114,local1,attachment,high,Passed to A4FC f after choosing normal or alternate attachment mode
+1114,local2,flag_1000,high,Flags bit one forwarded as A4FC F which enables flag 0x1000
 1120,local1,task_id,high,instance ID supplied to 430D for the delayed container
 1120,local2,flag_limit,high,246 permanent or 48 temporary collection flags
 1120,local3,reward_category,high,category capped at six before passing to CreateContainer

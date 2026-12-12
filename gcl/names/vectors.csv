@@ -59,3 +59,11 @@ FEBB,p,position,"x,y,z",080062C4 reads the modifier placement point from 1056
 0866,s,burst,"amount,timer_base,timer_range",0800AC44 initial timer is base plus a random remainder. sHomingEffectHitCallbacks receives amount for each pickup
 95A8,p,position,"x,y,z",StrikeCrystal_Initialize reads the cell center calculated by 1179
 997B,p,position,"x,y,z",080557BC sets the three coordinates of ScriptKeyframeEntry.target in order
+1E98 AB8E 2B8C,p,position,"x,y,z",HitSwitch_InitEntryFromScript FloorSwitch_Create and FallingObject_CreateFromScript all read x y z
+1E98,g,completion,"tag,on_complete",08054834 stores tag and completedScriptId
+AB8E,R,handlers,"on_press,on_release",081003D0 runs handlers in this order
+AB8E,S,script_args,"arg2,arg3,arg4,arg5",081003D0 forwards arguments two through five
+AB8E,W,switch_args,"arg6,arg7,arg8,arg9",081003D0 forwards arguments six through nine
+A4FC,Y,heights,"lower,upper,initial",08103110 checks the third value against the first two
+A4FC,r,route,"path,point",08103110 reads the point after route ID
+5D74,r,route_id_and_mode,"path,mode",08103CF8 uses the second byte for mode and point zero

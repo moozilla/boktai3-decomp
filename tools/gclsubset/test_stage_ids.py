@@ -92,3 +92,16 @@ class StageIds(unittest.TestCase):
             rooms.retarget(2800, addr, 6165, 47, source.replace("stage: 22", "stage: $current_stage"), base=base)
         with self.assertRaisesRegex(ValueError, "direct literal"):
             rooms.retarget(2800, base+2, 2759, 7, source, base=base)
+
+    def test_named_puzzle_sites(self):
+        site = next(s for s in rooms.scene(3452)["sites"] if s["kind"] == "hit_switch")
+        self.assertEqual(site["args"]["name"], 53800)
+        self.assertEqual(site["center"], dict(x=2944, z=3456))
+        self.assertNotIn("on_complete", site["editable"])
+        self.assertIn("-completion(tag: 0, on_complete: arg.on_complete)", p.describe(1090)["source"])
+        lift = next(s for s in rooms.scene(3073)["sites"] if s["target"] == 1115)
+        self.assertEqual(lift["kind"], "lift")
+        self.assertEqual((lift["args"]["path"], lift["args"]["lower"], lift["args"]["upper"]), (0, 2, 5))
+        self.assertIn("arg.arrival_height", p.describe(1116)["source"])
+        self.assertIn("-heights(lower:", p.describe(1114)["source"])
+        self.assertIn("arg.on_leave", p.describe(4942)["source"])

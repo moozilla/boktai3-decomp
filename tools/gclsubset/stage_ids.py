@@ -80,11 +80,16 @@ def _role(calls, groups, procs, assets):
         "floor_trap": "floor_traps", "statue": "statues",
         "light_fixture": "lights", "block": "blocks",
     }
+    extra = {"lift": "lifts", "path_object": "moving_platforms", "hit_switch": "hit_switches",
+             "falling_object": "falling_objects", "interaction": "interactions",
+             "target_block": "target_blocks", "lun_group": "lun_groups"}
     found = {}
     for c in calls:
         t, args = c["target"], c["args"]
-        kind = groups.get(t)
-        if kind not in labels or not procs.get(t, {}).get("verified") or not args:
+        # Specialized secondary operations need not rename a helper
+        # already identified by its doors, gates or terrain.
+        kind = {1062: "target_block", 4942: "target_block", 1532: "lun_group"}.get(t, groups.get(t))
+        if (kind not in labels and kind not in extra) or not procs.get(t, {}).get("verified") or not args:
             continue
         evidence = f"{t} {procs[t]['name']}"
         if kind == "stage":
@@ -103,6 +108,9 @@ def _role(calls, groups, procs, assets):
     if not found:
         return None
     primary = [k for k in labels if k in found][:2]
+    if not primary:
+        labels = extra
+        primary = [k for k in labels if k in found][:2]
     return "_and_".join(labels[k] for k in primary), ", ".join(found[k] for k in primary)
 
 

@@ -10,3 +10,4 @@ procedures,registry,locals,evidence
 1523 1524,F836,"level,health,attack_1,attack_2,attack_3,experience",Dog_Init reads V A a X with an additional elemental attack
 1529 1530,DFDC,"level,health,attack_1,attack_2,experience",Vorn_Init reads V A a X and both hidden start paths supply the same two attack groups
 1582,BEF5,"level,health,attack_1,experience",Mimic_Init reads V A a X with one attack group
+1533 1534 1535,680E,"level,health,attack_1,experience","Local values feed V A a X respectively. MonsterInit_InitializeBody reads the health, attack and HUD values"

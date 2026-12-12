@@ -19,13 +19,16 @@ key,name,callback,confidence,evidence
 1B77,ActorRegistry_IgnoreArea,SceneActorRegistry_IgnoreEntry1B77,high,08042314 Empty registry callback. 6356 still supplies no_area and 1B77 accepts the packet
 1C64,MessageWindow_SetMessageTable,MessageWindow_SetMessageTableFromScript,high,"08030D9C reads -r and sends the text table to MessageWindow_SetMessageTable"
 1E6E,GameFlag_Test,GameFlag_TestFromScript,high,0811DE68 Writes whether the requested category bit is set. 6363 checks for previously earned colors and tires
+1E98,HitSwitch_Add,HitSwitch_AddFromScript,high,08054B64 08054834 allocates a HitSwitch and installs a completedScriptId. 1090 requires three contacts
 2388,WorldMap,WorldMap_Create,high,081BA5D0 081BA3D4 reads nine destination callbacks and nine visibility flags. 2570 unlocks destinations from the story
 2502,SceneMessages_ConsumeSignal,SceneMessages_ConsumeSignal,high,"08020F1C releases the waiting director after a message (docs/CUTSCENES.md)"
 2571,SetEnemyRecordDuration,SceneActorScript_SetManagerModeFromScript,high,"08072830 assigns registry manager mode, copied to ticks by SceneActorRecord_RecordPair"
 2575,MessageWindow_SetStringArgument,MessageWindow_SetStringArgumentFromScript,high,0803103C 6360 uses item ID to select the string substituted into the bike reward message
 2734,TimedPresentation,TimedPresentation_Create,high,"081E2898 runs the title logo presentations; type 0 verified from 1469 in mGBA"
 296E,CoffinBike_RestoreRiderLife,CoffinBike_RestoreRiderLife,high,08116BF0 Applies the snapshot to the bike and updates the low life effect in 6325. Verified 630 to 200 independent of player life
+2B8C,FallingObject_Create,FallingObject_CreateFromScript,high,"0800D00C FallingObject_CreateFromScript reads position, speed, health and force. 1231 chooses type four"
 2BDE,Player_SetStatScale,Player_SetStatScaleFromScript,high,"0815A714 reads -p. 904 sets scale 64 after creating the player"
+2D2B,LightFixtureManager,LightFixture_GetOrCreateManager,high,08009180 Creates gPooledInteractableManager on demand with LightFixture_Update and companion callbacks
 2D36,SolarController,Solar_CreateController,high,0822CC80 Solar_CreateController. 1273 installs this controller on link setup
 2E1C,LightFixture_Create,LightFixture_ScriptCreate,high,"080091C8 LightFixture_ScriptCreate reads position, initial state, timeout and callback in 1173"
 2F01,SunClock_ReadLightPhase,SunClock_GetLightPhaseFromScript,high,08229044 SunClock_GetLightPhaseFromScript writes to an output variable used in 874 for the night test
@@ -36,6 +39,7 @@ key,name,callback,confidence,evidence
 3117,DisplayTrackManager,DisplayTrack_CreateManagerFromScript,high,0805560C creates a singleton task with -m display track slots. 1003 requests two
 31A8,Player_RestrictActions,Player_RestrictActionRequestsFromScript,high,0815AD60 Sets player zero actionRequestRestricted to 1. Called after loading the smith and other town shops
 31FF,Solar_GetLevel,Solar_GetLevel,high,0822C220 reads the sunlight level cached by 554 and used for the Vorn+ darkness check in 1640
+34C2,DisplayTrack_Show,DisplayTrack_ShowFromScript,high,08054C7C DisplayTrack_FindFromScript locates the tag. Complements F661 when 1075 shows an entry
 352D,MessageWindow_SetString,MessageWindow_SetStringReferenceFromScript,high,"0803107C passes index and string reference to MessageWindow_SetStringArgument, for example 985"
 3578,TitleDisplay_Set,TitleDisplay_SetFromScript,high,"081EB724 fills the title timeout and callbacks from 1432 and 1433"
 3613,Player_Stand,ScriptActor_StandFromScript,high,0815CAF0 PlayerCue_Stand enters the standing action and optionally updates facing. Replacing the form cue with this command dispatches the pending equipment refresh
@@ -71,12 +75,14 @@ key,name,callback,confidence,evidence
 5986,Player_IsKindFour,PlayerCue_IsStateFour,high,0815A534 returns one exactly when gPlayers[0] exists and kind equals 4. 1213 checks before mission completion
 5C9E,Script_SaveVariables,Script_SaveVariables,high,"08225410 persists the saved transition marker in 976 and clears it in 904"
 5D02,PaletteFade_StartScroll,PaletteFade_StartScrollFromScript,high,08111BC4 PaletteFade_StartScrollFromScript. 6292 starts it at a different threshold to 6325 under the same palette pair
+5D74,MovingPlatform_SetRoute,MovingPlatformActor_SetRouteFromScript,high,08103CF8 Route_Start on the named actor reads an ID and mode at point zero
 6057,Script_UnlockControls,ScriptUtility_ClearControlFlagFromScript,high,08056CF8 Clears SCRIPT_ENGINE_CONTROL_LOCK and resumes suspended music. Paired with 6206 in 2567 and 2568
 6206,Script_LockControls,ScriptUtility_SetControlFlagFromScript,high,08056CA4 Sets SCRIPT_ENGINE_CONTROL_LOCK and optionally stops music. 2567 uses this while Otenko blocks the exit
 6273,TextWindowManager,TextWindowManager_Create,high,08033BD4 TextWindowManager_Create installs the task alongside MessageWindow in 1273 and 6356
 62AA,SceneActor_RequestScriptState,SceneActorRegistry_RequestScriptState,high,08070834 SceneActorRegistry_RequestScriptState. 1156 supplies the Ghost actor name just registered
 65E1,ProjectedSprite_SetPriority,ScriptKeyframe_SetPriorityFromScript,high,08055794 Writes animation.keyframe.priority on the named sprite
 6779,Player_SetEnergy,ScriptActor_SetEnergyFromScript,high,0815A628 Assigns current energy and saved energy at GameState 2C. Defaults to maximum energy
+680E,Lun_Create,Lun_Create,high,0809ECC8 Uses the common attack reader and monster initializer. Spawned in three variants through 1531
 6866,GameStart_SetParameters,GameStart_SetParametersFromScript,high,"081E1A2C sets callbacks and menu texts before 1441 creates Game Start"
 6AFF,Sound_FadeOutChannel10,Sound_FadeOutChannel10FromScript,high,"0822B0B0 receives -f 12 after both the prologue crawl and title card"
 6CBE,Otenko_Stop,Otenko_StopFromScript,high,081D105C Stops the scripted Otenko animation at the end of an event in 1036
@@ -92,6 +98,7 @@ key,name,callback,confidence,evidence
 7A27,Background_LoadMaps,Background_LoadMapsFromScript,high,"08001EE0 resolves map -d with BgGfx_LoadMapCached and maps the specified indices"
 7A82,Weather_GetType,Weather_GetTypeFromScript,high,"0801842C tested by stop_scene_weather before calling 7E73"
 7BBC,TileAnimation,TileAnimation_Create,high,"0801973C reads tile count, resource and mode in 886"
+7E33,MovingPlatform_SetMoveMode,MovingPlatformActor_SetMoveModeFromScript,high,08103B94 Finds a platform and changes its move mode while field E0 bit 1 is set. 1117 starts the arrival movement
 7E73,Weather_Stop,Weather_Stop,high,"08018374 stops the effect when weather type is one in 1045"
 8071,Camera_PanTo,Camera_PanToFromScript,high,"082266D4 reads point and frames; used for vertical travel in 5762"
 814C,Inventory_HasItem,Inventory_HasItemFromScript,high,0822D064 passes -i to Inventory_HasItem. 1220 checks the three statues before removing them
@@ -123,11 +130,14 @@ A222,GameState_LoadSessionOrInitDefaults,GameState_LoadSessionOrInitDefaults,hig
 A2DB,DollCollection,CollectionBook_CreateFromScript,high,08213CCC 08213B64 reads the tracked entry and names. 2539 supplies text 4735 and the ten descriptions from 5209
 A2E4,TickActorRecords,SceneActorRecord_Tick,high,0806FA14 decrements active scene actor record timers and clears expired IDs. 557 and 1193 call it three times
 A46E,Hud_SetGaugeDisplayFlag,Hud_SetGaugeDisplayFlagFromScript,high,"08178518 takes -f. 904 clears this for the dream and early story"
+A4FC,MovingPlatform_Create,MovingPlatform_CreateFromScript,high,08103110 Sets up the route and handler by kind. 1114 creates a height-changing platform of kind two
 A61C,TerrainEdgeMarker_SetMode,TerrainEdgeMarker_SetModeFromScript,high,0805606C TerrainEdgeMarker_SetModeFromScript. 867 sets mode one after changing HUD layout
 A69D,Bestiary_IsComplete,Bestiary_AreAllEntriesUnlocked,high,081D5358 Bestiary_AreAllEntriesUnlocked. 2302 tests before the Zazie reward dialogue
 AA62,Map_SetReturnFloor,GameState_SetReturnFloorFromScript,high,0816B780 stores -f in GameState at 5B2. 896 writes this for the coffin
 AB3C,MessageWindow_SetNumber,MessageWindow_SetNumberArgumentFromScript,high,"08030FFC Calls MessageWindow_SetNumberArgument with index and number. 2060 sets GREAT, GOOD and BAD for the smith"
+AB8E,FloorSwitch_Create,FloorSwitch_Create,high,0810067C 081003D0 calls the first or second R script with ten arguments. 1084 installs 1085 and 1086
 ADD2,MessageWindow_AutoAdvance,MessageWindow_SetAutoAdvanceFromScript,high,08031184 reads mode and step before flags. 1196 supplies 1 and 120 for mission objectives
+AE3A,MovingPlatform_SetMode,MovingPlatformActor_SetModeFromScript,high,08103C1C Finds by name and stores m in field E0. 1117 selects mode one after the move command
 AF8E,CountdownTimer_Stop,CountdownTimer_StopFromScript,high,"0805755C CountdownTimer_Stop clears HUD, zeros remaining time and kills the task. 1213 saves the time first"
 B55A,SunClock_ReadDateTime,SunClock_GetDateTimeFromScript,high,"08228EA0 writes unpacked year, month, day, hour, minute and second into six script references in order"
 B603,ScriptActor_ClearSlots,ScriptActor_ClearSlotsFromScript,high,"0815AA0C precedes the kneel command in 6547"
@@ -186,5 +196,6 @@ F04B,WoodenCrate_Create,WoodenCrate_CreateFromScript,high,"080FF87C reads sequen
 F200,SceneActor_SetProperties,SceneActorScript_SetPropertiesFromScript,high,080723D4 selects by -N and writes optional properties. 1209 sets callback 1210 with -D and 1203 sets 1216 with -F
 F341,Camera_FollowPlayer,Camera_FollowPlayerFromScript,high,08226894 passes -f to Camera_FollowPlayer. 1104 requests 30 frames
 F3A3,BikePartTables,Modifier_CreateTableTask,high,0811E330 Modifier_LoadTablesFromScript reads five part tables and paired name bases. 1273 loads all five
+F661,DisplayTrack_Hide,DisplayTrack_HideFromScript,high,08054C64 Sets sprite.flags bit zero of the track from DisplayTrack_FindFromScript
 FD86,Drop_Move,Trigger_MoveDropsByItemFromScript,high,08008A00 Trigger_MoveDropsByItem overwrites the position of every matching movable pickup before its expiry blink. Use as a statement because the result is undefined
 FEBB,TerrainModifier,TerrainModifiers_CreateFromScript,high,080062C4 Calls TerrainModifiers_Create with a shape and position from 1056
