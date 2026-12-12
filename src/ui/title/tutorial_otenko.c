@@ -239,9 +239,9 @@ void TutorialOtenko_OnInteractionChildRelease(struct ActorAnimController *,
 void TutorialOtenko_OnInteractionChildDelay(struct ActorAnimController *, struct ActorChildSlot *);
 
 /* Install the callback and mark its first tick for child_take. */
-static inline void InteractionPartner_SetCallback(
-    struct InteractionPartner *q,
-    void (*fn)(struct ActorAnimController *, struct ActorChildSlot *))
+static inline void InteractionPartner_SetCallback(struct InteractionPartner *q,
+                                                  void (*fn)(struct ActorAnimController *,
+                                                             struct ActorChildSlot *))
 {
     q->fn = fn;
     {
