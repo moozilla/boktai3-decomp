@@ -399,66 +399,27 @@ void SceneActorReaction_ResumeEntryTarget(struct ChaseActor *actor)
 
 // confidence=low: eases landing displacement, then restores route pursuit.
 
-static inline void Spider_ClearContextFlags(struct SceneActorReactionMotionFlags *p, u32 mask)
-{
-    p->bits &= mask;
-}
-
-static inline void Spider_AddMotionFlags(struct ChaseActor *a, u32 mask)
-{
-    u32 value = mask;
-    value |= a->base.motionFlags;
-    a->base.motionFlags = value;
-}
-
-static inline void Spider_AddGroupFlags(struct SceneActorRegistryControlGroup *g, u32 mask)
-{
-    u16 *flags = &g->gate.flags;
-    u32 value = mask;
-    value |= *flags;
-    *flags = value;
-}
-
-static inline void Spider_ClearMotionFlags(struct ChaseActor *a_, u32 mask)
-{
-    u16 *p = &a_->base.motionFlags;
-    *p &= mask;
-}
-
 void Spider_UpdateLandingMotion(struct ChaseActor *actor, s32 frame)
 {
     struct DisplaySequenceState *seq =
         &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
-    u32 *flags;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        Spider_ClearContextFlags(
-            (struct SceneActorReactionMotionFlags *)&((struct Spider *)actor->base.context)
-                ->flags62C,
-            ~6);
-        SceneActorAnimation_SelectDirectionalEntry(actor, 3);
-        Spider_AddMotionFlags(actor, 0x20);
+        struct Spider *context = actor->base.context;
+        SceneActorChase_ClearBits(&context->flags62C, 6);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 3);
+        SceneActorChase_SetMotionFlags(actor, 0x20);
     }
     MonsterInit_SetStatusFlags(actor, 0x10000);
     MonsterInit_SetBehaviorFlags(actor, 0x2000);
-    flags = &actor->base.behaviorFlags;
     if (frame <= 17 && seq->index == 1)
         seq->elapsed = 0;
     if (SceneActorDisplacement_Step(&actor->base)) {
         struct SceneActorRegistryControlGroup *group = &actor->group.common;
         actor->base.stepDone = 1;
-        Chase_SetState(actor, 0, 0, 12);
-        Chase_SetCtl(actor, group->gate.control, 26);
-        Spider_SelectRouteEntryAwayFromTarget(actor);
-        SceneActorMovement_ResolveRoutePosition(actor);
-        Spider_AddGroupFlags(&actor->group.common, 4);
-        Spider_AddMotionFlags(actor, 0x80);
-        actor->group.common.gate.counter = actor->group.common.gate.duration;
-        Spider_ClearMotionFlags(actor, ~0x20);
+        Spider_BeginContact(actor, group);
+        ActorStatus_ClearMotionFlags(actor, 0x20);
         actor->base.body.direction = actor->base.tracking.heading;
-        {
-            u32 mask = 0x10;
-            *flags |= mask;
-        }
+        SceneActorChase_SetBehaviorFlags(actor, 0x10);
     }
 }
 
