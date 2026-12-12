@@ -180,3 +180,25 @@ class Rewards(unittest.TestCase):
                                     for r in usage.field("item_collected", row["flag"])["uses"]))
         course, = (r for r in usage.item("bike_course", 8)["uses"] if r.get("table") == 1568)
         self.assertEqual((course["id"], course["record"], course["rank"], course["flag"]), (3370, 8, 5, 223))
+
+    def test_late_guardian_restore(self):
+        stock = p._bank().rom
+        self.assertEqual(stock[0xe08ac6], 0xc4)
+        self.assertEqual(rewards.restore_ips(), b"PATCH\xe0\x8a\xc6\x00\x01\xc6EOF")
+        body = rewards.restore_edits()[2811]
+        self.assertEqual(body.replace("spawn_mode: 2", "spawn_mode: 1").splitlines()[1],
+                         p.describe(2812)["source"].splitlines()[1])
+        original = rewards.restore_trial()
+        patched = rewards.restore_trial(fixed=True)
+        self.assertEqual(original["steps"], patched["steps"])
+        self.assertEqual(original["scripts"], patched["scripts"][:1])
+        for n in (2, 3, 4):
+            trial = rewards.restore_trial(n, fixed=True)
+            edits = {s["id"]: s["source"] for s in trial["scripts"]}
+            self.assertEqual(set(edits), {2810, 2811})
+            self.assertEqual(edits[2811], body)
+            self.assertIn(f"$item_placed[{6+n}] = 1;", edits[2810])
+            self.assertIn(f"$item_collected[{6+n}] = 0;", edits[2810])
+            p.rebuild(edits, layout="redirect")
+        with self.assertRaises(ValueError):
+            rewards.restore_trial(5)

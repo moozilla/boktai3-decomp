@@ -101,3 +101,38 @@ rewards use +0 and +5, with pickup flag `231 + record`.
 rank 5, flag 223. Reference rows include both ROM addresses. These
 links assume the stock mission data. For edits to 1568 itself, use
 `tools.gclsubset.missions`.
+
+## Why the potion disappears on a late return
+
+The initial drop, 2812, checks five rows beginning at 4 in record 210.
+The return path in 2811 checks just three. The first three are photos
+and the last two are Magical Potions. In 550 the pickup list passed to
+10421 retains flags 6 to 9 on the next lap when both placed and
+collected are set. Flag 10 is repeatable. Once the three photos have
+been collected on earlier laps, an unclaimed potion can appear on
+clear but vanish when the room reloads.
+
+The optional `rewards.restore_ips()` changes just `08E08AC6` from `C4`
+to `C6` in U33J. This is the compact count operand, 3 to 5. The fix
+retains mode 2 and the check for a placed chest.
+
+I verified the reload in mGBA with two independent setups. This is a
+staged late-game state, not a claim of finishing the game four times.
+
+* The first used temporary copies of 0005 with prior completions,
+  matching photo bits and an already dropped but unclaimed chest.
+  On the fourth visit, flags 6–8 were placed and collected, flag 9
+  was placed, and the five this-lap bits were clear. The unmodified
+  cartridge never reached 1120. With the one-byte change the same
+  inputs called 1122 and Inventory_AddItem(12) at frame 2066 and set
+  flag 9. Repeating with four completed laps set flag 10 instead.
+* Without the placed bit, the patched restore still gave nothing.
+  Calling the original drop routine 2812 instead created the reward,
+  which could be collected with the same inputs. With two earlier
+  photos both versions restored the third photo as before.
+* `rewards.restore_trial(completed=3, fixed=False)` and the `fixed=True`
+  variant stage the test on room load using 2810. The unmodified
+  battery stays intact. The same control inputs and final reward
+  screenshots matched the battery tests for 2, 3 and 4 completed laps,
+  both before and after the correction. Use the one-byte patch for
+  ordinary play because the trial restages the chest on each reload.
