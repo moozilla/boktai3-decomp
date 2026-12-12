@@ -41,6 +41,16 @@ class PatchTests(unittest.TestCase):
         self.assertEqual(apply_ips(before, forge.ips_patch(before, after)), after)
         self.assertEqual(forge.ips_patch(before, before), b'PATCHEOF')
 
+    def test_page_skip_preserves_record_boundaries(self):
+        before = bytes(16777216)
+        after = bytearray(before)
+        after[8191:8194] = b'abc'
+        after[0x123400] = 2
+        after[-1] = 1
+        patch = (b'PATCH' + bytes.fromhex('001fff 0003') + b'abc' +
+                 bytes.fromhex('123400 0001 02 ffffff 0001 01') + b'EOF')
+        self.assertEqual(forge.ips_patch(before, after), patch)
+
     def test_patch_handles_reserved_eof_offset(self):
         before = b'\0' * (0x454F46 + 3)
         after = bytearray(before)
