@@ -51,11 +51,12 @@ TOOLS = {
                          schema({"search": TEXT, "gear": {"type": "object"},
                                  "outfit": {"type": "array", "minItems": 4, "maxItems": 4,
                                             "items": {"type": ["integer", "null"]}}}), "equipment"),
-    "studio_library": ("List versioned projects and their playable chapters in build/studio/projects.",
+    "studio_library": ("List local projects, playable chapters and available mGBA movies.",
                        schema({}), "library"),
-    "studio_open_project": ("Open a local project by key from studio_library. Pass a chapter's at to "
-                            "studio_demonstrate as until to stop there. Use discard to replace an active trial.",
-                            schema({"key": TEXT, "discard": BOOL}, ["key"]), "open_project"),
+    "studio_open_project": ("Open a key from studio_library. Pause at an input count (at) or, if the project "
+                            "has a movie, a time in seconds. Use discard to replace an active trial.",
+                            schema({"key": TEXT, "discard": BOOL, "at": {"type": "integer", "minimum": 0},
+                                    "seconds": {"type": "number", "minimum": 0}}, ["key"]), "open_project"),
     "studio_try_project": ("Park the current game and open a version=1 project. Choose save, scripts=[{id,source}] "
                            "(new slots allowed), optional sprites=['cursor'] or custom art, backdrops, "
                            "songs, rewards=[{id,row,category,item}], scenes=[{entry,track,background,cast,cues}], texts=[{id,text}] "

@@ -38,7 +38,12 @@ def library():
     for file in sorted(LIBRARY.glob("*.json")):
         project = local_project(file.stem)
         if project is not None:
-            yield dict(key=file.stem, title=project["title"], chapters=project.get("chapters", []))
+            from .movie import available
+            item = dict(key=file.stem, title=project["title"], chapters=project.get("chapters", []))
+            movie = available(file.stem, project)
+            if movie:
+                item["movie"] = movie["stamp"]
+            yield item
 
 
 def compile_assets(rom, courses=None, gear=None, content=None):

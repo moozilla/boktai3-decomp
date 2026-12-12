@@ -26,6 +26,7 @@ ASSETS = {"js/entry.mjs": CACHE / "js/entry.mjs",
           "play.mjs": HERE / "play.mjs", "session.mjs": HERE / "session.mjs", "trials.mjs": HERE / "trials.mjs", "scripts.mjs": HERE / "scripts.mjs",
           "links.mjs": HERE / "links.mjs", "links.css": HERE / "links.css",
           "lines.mjs": HERE / "lines.mjs", "capture.mjs": HERE / "capture.mjs",
+          "movie.mjs": HERE / "movie.mjs", "movie.css": HERE / "movie.css",
           "cues.mjs": HERE / "cues.mjs", "cues.css": HERE / "cues.css",
           "trace.mjs": HERE / "trace.mjs", "trace.css": HERE / "trace.css",
           "rooms.mjs": HERE / "rooms.mjs", "map.mjs": HERE / "map.mjs", "rooms.css": HERE / "rooms.css",
@@ -148,6 +149,9 @@ def route(h, method):
             h.send(404, {"error": "This project is missing. Build it first or use Open project."})
         else:
             h.send(200, project)
+    elif h.path.startswith("/play/movie/"):
+        from . import movie
+        movie.fetch(h)
     elif h.path.startswith("/play/"):
         asset = urllib.parse.unquote(h.path[6:])
         if asset == "agent/lib.json":

@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/play/rooms.css">
 <link rel="stylesheet" href="/play/cues.css">
 <link rel="stylesheet" href="/play/trace.css">
+<link rel="stylesheet" href="/play/movie.css">
 </head>
 <body>
 <header id="top"></header>
@@ -63,6 +64,7 @@
         </div>
         <div id="course-tools" class="row" hidden>
           <button id="watch-play" hidden>Play example</button>
+          <button id="watch-movie" class="link" hidden>Watch movie</button>
           <button id="watch-end" class="link" hidden>Skip to result</button>
           <a id="ride-edit" target="_blank" rel="noopener">Course editor ↗</a>
           <button id="show-inputs" class="link" aria-expanded="false" aria-controls="inputs-bar" hidden>Input timing</button>
@@ -328,6 +330,28 @@
   <footer><div><kbd>↑↓←→</kbd> Move <kbd>Z</kbd> A <kbd>X</kbd> B <kbd>Space</kbd> Pause <kbd>R</kbd> Rewind</div>
     <span>Local play · Battery saves stay untouched.</span></footer>
 </main>
+<dialog id="theater" aria-labelledby="film-title">
+  <div class="film-head">
+    <div><small>Cartridge recording · mGBA</small><h2 id="film-title"></h2></div>
+    <button id="film-close">Close</button>
+  </div>
+  <div class="film-layout">
+    <div>
+      <video id="film" playsinline controls preload="metadata" aria-label="Recorded project"></video>
+      <div class="film-time">
+        <button id="film-back" title="Go back one picture" aria-label="Previous frame">←</button>
+        <button id="film-next" title="Advance one picture" aria-label="Next frame">→</button>
+        <span id="film-at"></span>
+        <a id="film-jump" target="_blank" rel="noopener">Play from here ↗</a>
+      </div>
+    </div>
+    <aside>
+      <strong>Take the controls</strong>
+      <p>Pause anywhere or pick a chapter. Studio can replay the buttons to that moment in a new tab. Your edits here stay put.</p>
+      <nav id="film-chapters" aria-label="Movie chapters"></nav>
+    </aside>
+  </div>
+</dialog>
 <dialog id="mod-guide" aria-labelledby="guide-title">
   <form method="dialog" class="row"><h2 id="guide-title">Write a live mod</h2><button>Close</button></form>
   <p>Your JavaScript runs in a separate QuickJS instance once per input frame. Return early if a room has no player. Use <code>state</code> for data that should survive the next frame or a rewind.</p>

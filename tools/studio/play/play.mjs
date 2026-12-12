@@ -7,6 +7,7 @@ import { createCues } from './cues.mjs';
 import { createLines } from './lines.mjs';
 import { createTrials } from './trials.mjs';
 import { createTrace } from './trace.mjs';
+import { createMovie, moviePoint, recording, requestedPoll } from './movie.mjs';
 import { createComparison } from './compare.mjs';
 
 const $ = id => document.getElementById(id);
@@ -78,6 +79,8 @@ const cues = createCues({ session, scripts, execute, pane, run, point, toast });
 const lines = createLines({ api, session, scripts, execute, pane, run });
 const trials = createTrials({ session, scripts, lines, mods, pictures, reset: resetView, api, execute, run, toast,
   catalog: () => catalog });
+const movie = createMovie({ run, pause: () => execute({ action: 'pause' }) });
+let shelf = [];
 const comparison = createComparison({ session, execute: run(execute), api });
 const trace = createTrace({ session, execute, api, run, pane, toast, trials,
   chosen: () => diagram.find(r => r.ref === active), label: row => checkpointName(catalog.checkpoints.find(c => c.name === row.save && c.scene === row.scene) || row) });
@@ -341,7 +344,8 @@ async function execute(cmd) {
   if (cmd.action === 'library') {
     const r = await fetch('/api/play/library', { cache: 'no-store' });
     if (!r.ok) throw new Error('Could not read the local projects');
-    return { projects: await r.json() };
+    shelf = await r.json();
+    return { projects: shelf };
   }
   if (cmd.action === 'open_project') {
     if (typeof cmd.key !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,71}$/.test(cmd.key))
@@ -349,7 +353,26 @@ async function execute(cmd) {
     const r = await fetch('/api/play/library/' + cmd.key, { cache: 'no-store' });
     const project = await r.json();
     if (!r.ok) throw new Error(project.error || 'Cannot open this project');
-    return execute({ action: 'try_project', project, discard: cmd.discard });
+    const item = shelf.find(row => row.key === cmd.key);
+    if (cmd.seconds !== undefined && cmd.at !== undefined) throw new Error('Choose seconds or an input count.');
+    const point = cmd.seconds === undefined ? null : moviePoint(await recording(item), cmd.seconds);
+    const until = requestedPoll(point || cmd, project, item?.movie);
+    const opened = await execute({ action: 'try_project', project, discard: cmd.discard });
+    movie.set(item);
+    if (until == null) return opened;
+    if (until < opened.recording.position)
+      throw new Error('This input is before the project starts.');
+    let result = opened;
+    if (until > opened.recording.position) {
+      toast('Replaying to input ' + until + '…');
+      const hop = await execute({ action: 'demonstrate', fast: true, until });
+      if (hop.playback?.different || hop.recording.position !== until)
+        throw new Error('The replay diverged before the requested input. Retry this project.');
+      result = { ...hop, chapters: opened.chapters };
+    }
+    $('screen').focus({ preventScroll: true });
+    toast('Paused at input ' + until + '. Use the arrow keys to play.');
+    return point ? { ...result, movie: point } : result;
   }
   if (cmd.action === 'equipment')
     return api('equipment', { ...cmd, gear: cmd.gear ?? session.project?.gear ?? {} });
@@ -387,6 +410,7 @@ async function execute(cmd) {
   if (rooms.handles(cmd)) return rooms.command(cmd);
   if (['stage', 'example', 'try_course', 'try_project', 'end_trial'].includes(cmd.action)) {
     result = await trials.command(cmd);
+    movie.set(null);
     await refresh(true);
     if (cmd.action === 'example') trace.present(cmd, result);
     if (cmd.action === 'stage') {
@@ -610,7 +634,15 @@ async function main() {
       $('library').value = '';
       if (key && await trials.confirmExit(true, false)) await execute({ action: 'open_project', key, discard: true });
     });
-    if (local && !incoming) await execute({ action: 'open_project', key: local });
+    if (local && !incoming) {
+      const params = new URL(location.href).searchParams;
+      const at = params.get('at');
+      if (at != null && !/^\d{1,5}$/.test(at)) throw new Error('Invalid input count');
+      await execute({ action: 'open_project', key: local, at: at == null ? undefined : Number(at),
+                      take: params.get('take') ?? undefined });
+      if (params.get('edit') === 'motion') $('view-cues').click();
+      if (at == null && params.get('watch') === '1') await movie.open();
+    }
   })();
   if (incoming) {
     const url = new URL(location.href);

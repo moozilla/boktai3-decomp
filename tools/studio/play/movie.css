@@ -1,0 +1,35 @@
+#theater { width:min(1020px,95vw); max-height:92vh; padding:0; color:#fdf6e9; background:#201c24; border-color:#423949 }
+#theater button { color:inherit; background:#342f39; border:1px solid #473f4c; padding:6px 11px }
+#theater button:hover { background:#504854 }
+#theater button:focus-visible, #theater a:focus-visible { outline-color:#ffda8b }
+#theater .film-head { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 22px }
+#theater small { color:#f3bd7e; font:11px var(--mono); letter-spacing:.08em; text-transform:uppercase }
+#theater h2 { margin:3px 0 0; color:inherit; font-size:21px; line-height:1.15 }
+.film-layout { display:grid; grid-template-columns:minmax(0, 1fr) 270px; gap:20px; padding:0 22px 18px }
+#film { display:block; aspect-ratio:1.5; width:100%; height:auto; background:#120f14; border-radius:6px; image-rendering:pixelated }
+.film-layout aside { align-self:stretch; min-width:0 }
+#theater aside p { font-size:13px; line-height:1.45; margin:6px 0 14px; color:#cec6ce }
+#film-chapters { display:flex; flex-direction:column; gap:4px }
+#film-chapters button { display:flex; gap:13px; background:none; border-color:transparent; text-align:left; line-height:1.35; font-size:13px; font-weight:500 }
+#film-chapters button[aria-current=true] { background:#483428; border-color:#765139; color:#ffdf98 }
+#film-chapters span, #film-at { font:12px var(--mono); color:#efcc9b; align-self:center }
+.film-time { display:flex; align-items:center; gap:6px; margin-top:12px }
+#film-at { margin-left:4px }
+#film-jump { margin-left:auto; background:#ffda8b; border-radius:8px; padding:10px 15px; font-weight:700; color:#271e22; text-decoration:none }
+#film-jump:not([href]) { opacity:.42 }
+#film-jump[href]:hover { background:#ffe9bb }
+@media(max-width:950px) {
+  .film-layout { grid-template-columns:1fr; padding:0 14px 16px; gap:14px }
+  #theater { max-width:690px }
+  #theater .film-head { padding:14px }
+  #film-chapters { display:grid; grid-template-columns:repeat(auto-fit,minmax(202px,1fr)) }
+  #film-chapters button { gap:10px; padding:6px }
+}
+@media(max-width:525px) {
+  #theater h2 { font-size:17px }
+  #theater small { font-size:10px }
+  #theater button { padding:6px 9px }
+  #film-jump { font-size:12px; padding:9px 10px }
+  #film-at { font-size:11px }
+  .film-time { flex-wrap:wrap }
+}

@@ -40,6 +40,47 @@ chapter's `at` to `studio_demonstrate` as `until`. The agent now sees
 the same moment as the player without passing an entire project through
 chat. `studio_direct` can change a move and replay it in place.
 
+## Take over from a movie
+
+A movie uses two clocks. mGBA draws 262144/4389 pictures per second.
+The game can spend several pictures loading a room without reading the
+buttons. Studio counts **input reads**. While filming, a probe logs the
+frame counter at every call to the game's input routine. Scrubbing a
+movie looks up the last read in that picture, including any repeats.
+
+Choose a local project recorded from power-on. With the project and its
+checkpoint installed, a recording-capable mGBA harness and `ffprobe`
+available, run
+
+```sh
+build/venv/bin/python -m tools.studio.play.movie letter-north --start 1258 --tail 156
+```
+
+This runs the linked cartridge on a temporary copy of the battery.
+The optional start and tail are input counts. By default filming starts
+at the project's ready point and ends at the last button. The MP4 and
+index live together in `build/studio/movies/`. Regenerate them after
+changing the project, cartridge tooling or checkpoint. The shelf checks
+the project and original save before offering **Watch movie**.
+
+Open [the recording](http://localhost:8642/play?local=letter-north&watch=1),
+pause it and choose **Play from here**. The new tab runs the same inputs
+in the Wasm port, pauses, and accepts keyboard control. The original tab
+keeps your edits. Lead-in footage before the project is ready and the
+optional tail are view-only. The movie cannot carry a live JavaScript
+change, a spoken instruction or an unsaved edit into another tab. For
+comparisons use **Check in mGBA**. That independently runs the current
+input log on the cartridge. An encoded video is lossy.
+
+A link like [the chase](http://localhost:8642/play?local=letter-north&at=1520&edit=motion)
+opens a project at a specific input. Drag the red dot on the game and
+apply the change. With MCP, use `studio_library` to check for a movie and
+`studio_open_project({"key":"letter-north","seconds":121.65})` to take
+the handlebars during the race. The returned movie fields give the
+zero-based picture index and the cumulative input count. For a project
+without a movie use `at` instead of `seconds`. A new arrival can take
+a few seconds to replay. Request `studio_view` before changing an actor.
+
 ## Direct an agent
 
 Open **Connect agent** in the game and pair the tab. Configure an MCP stdio

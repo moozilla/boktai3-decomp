@@ -42,6 +42,10 @@ python tools/studio/serve.py
   Reuse `--capture build/showcase/letter/capture.json` to skip recapturing
   the menus while working on a scene.
 
+To open a moment from a film in the editor, use the
+[Studio movie command](../../studio/play/README.md#take-over-from-a-movie).
+It records a separate input index alongside the video.
+
 ## Take the controls
 
 * In Studio the arrows move. Z and X are A and B. A and S are L and R.
