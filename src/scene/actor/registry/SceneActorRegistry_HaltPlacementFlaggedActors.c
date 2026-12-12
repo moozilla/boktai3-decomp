@@ -13,7 +13,8 @@ static inline u8 IsUnavailable(struct ChaseActor *actor, u16 **saved)
     if (motion) {
         return 1;
     } else {
-        if (SceneActorChase_StatusFlags(actor, ROOM_ACTOR_STATUS_INACTIVE) || actor->base.health <= 0)
+        u32 excluded = ROOM_ACTOR_STATUS_INACTIVE;
+        if (SceneActorChase_StatusFlags(actor, excluded) || actor->base.health <= 0)
             return 1;
         return 0;
     }
