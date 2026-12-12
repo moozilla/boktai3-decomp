@@ -19,7 +19,7 @@ test('controls compress equal holds and preserve changes in sunlight when branch
     { frames: 1, buttons: 2, solar: 183 },
   ]);
   t.append(0, 45);
-  assert.throws(() => t.replay(5), /minute/);
+  assert.throws(() => t.replay(5), /history is full/);
   t.restore(fork);
   t.append(0, 46);
   assert.deepEqual(t.replay(2)[1], { frames: 1, buttons: 0, solar: 46 });

@@ -181,7 +181,7 @@ export function createComparison({ session, execute, api }) {
     const stamp = ++generation;
     pending = true;
     $('compare').disabled = true;
-    const content = storyContent(session.project);
+    const content = storyContent(session.publication);
     const save = session.checkpoint, setup = session.setup, courses = session.courses, gear = session.project?.gear;
     try {
       if (!session.paused) await session.command({ action: 'pause' });

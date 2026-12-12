@@ -14,7 +14,7 @@ export function differences(before, after) {
   return result;
 }
 
-export function createTrials({ session, scripts, mods, pictures, reset, catalog, api, execute, run, toast }) {
+export function createTrials({ session, scripts, lines, mods, pictures, reset, catalog, api, execute, run, toast }) {
   let parked, busy = false;
   function clear() {
     parked = null;
@@ -25,11 +25,13 @@ export function createTrials({ session, scripts, mods, pictures, reset, catalog,
     return history.marks.some(m => !m.automatic);
   }
   async function confirmExit(returning, keep) {
-    if (!parked) return true;
+    if (!parked) return !lines.dirty || confirm('Discard the text you have not applied yet?');
     const { history } = await session.command({ action: 'history' });
     const losing = [];
+    if (lines.dirty) losing.push('text you have not applied yet');
     if (hasFrames(history)) losing.push('the frames you kept in this trial');
     if (mods.active) losing.push('the running trial mod');
+    if (session.hasLines && !session.project) losing.push("the text changes in this trial");
     if (session.project) losing.push('the current project and trial edits');
     if (returning && !keep && !session.project && differences(parked.edits, await scripts.project()).length)
       losing.push('the trial’s script edits');
@@ -130,6 +132,8 @@ export function createTrials({ session, scripts, mods, pictures, reset, catalog,
       courses: trial.courses?.map(c => c.id), gear: Object.keys(trial.project?.gear || {}), warnings: trial.warnings };
   }
   async function finish(cmd, edits) {
+    if (session.hasLines && !cmd.discard)
+      throw new Error('Export and confirm discard of the trial’s text changes before returning');
     if (session.project && (cmd.keepScripts || !cmd.discard))
       throw new Error('Export the project or confirm discard. Launch scripts stay in the trial.');
     const changes = session.project ? [] : differences(parked.edits, edits);
@@ -155,9 +159,10 @@ export function createTrials({ session, scripts, mods, pictures, reset, catalog,
     busy = true;
     try {
       const current = await session.command({ action: 'pause' });
+      if (lines.dirty && !cmd.discard) throw new Error('Apply or discard text drafts before switching trials.');
       if (parked && !cmd.discard) {
         const { history } = await session.command({ action: 'history' });
-        if (session.project || isProject(cmd) && differences(parked.edits, await scripts.project()).length)
+        if (session.hasLines || session.project || isProject(cmd) && differences(parked.edits, await scripts.project()).length)
           throw new Error('Export the trial project or confirm discard before replacing it.');
         if (hasFrames(history) || mods.active)
           throw new Error('Leaving the trial discards its kept frames and live mod. Confirm before continuing.');
@@ -183,13 +188,13 @@ export function createTrials({ session, scripts, mods, pictures, reset, catalog,
   }
   async function loadProject(project) {
     if (project?.version !== 1) throw new Error('Choose a version 1 Studio project');
-    if (parked && !await confirmExit(true, false)) return;
+    if (!await confirmExit(true, false)) return;
     await execute({ action: 'try_project', project, discard: true });
   }
   $('ride-restart').onclick = run(async () => {
-    const project = { ...session.project, scripts: await scripts.project() };
-    if ((hasFrames((await session.command({ action: 'history' })).history) || mods.active) &&
-        !confirm('Restart the project and discard its saved frames and live mod?')) return;
+    const project = { ...session.publication, scripts: await scripts.project() };
+    if ((lines.dirty || hasFrames((await session.command({ action: 'history' })).history) || mods.active) &&
+        !confirm('Restart the project and discard its saved frames, drafts and live mod?')) return;
     await execute({ action: 'try_project', project, discard: true });
   });
   $('ride-export').onclick = run(() => execute({ action: 'export_ips', dataOnly: true, download: true }));
@@ -201,11 +206,11 @@ export function createTrials({ session, scripts, mods, pictures, reset, catalog,
   }
   $('save-project').onclick = run(async () => {
     const edits = await scripts.project();
-    if (!edits.length && !session.project) throw new Error('Apply a script before saving');
-    const data = session.project ?
-      { ...session.project, scripts: edits } : edits;
+    if (!edits.length && !session.publication) throw new Error('Apply a script before saving');
+    const data = session.publication ?
+      { ...session.publication, scripts: edits } : edits;
     const a = document.createElement('a');
-    a.download = session.project ? 'boktai3-project.json' : 'boktai3-scripts.json';
+    a.download = session.publication ? 'boktai3-project.json' : 'boktai3-scripts.json';
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' }));
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);

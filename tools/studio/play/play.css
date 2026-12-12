@@ -224,7 +224,7 @@ dd { margin:0 }
 #confirm-placement { background:var(--accent); color:var(--accent-ink); border-color:var(--accent) }
 #placement-build { overflow-wrap:anywhere }
 #placement-change span { display:block; padding-left:2ch; text-indent:-2ch }
-#desk.writing #export-take { display:none }
+#desk:has(#story:not([hidden])) #export-take { display:none }
 #export-take { margin:7px 0 0 auto }
 #evidence { flex-wrap:wrap; gap:0 10px }
 #mod-bar { font-size:12px; padding:9px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--ok); background:var(--ok-bg) }
@@ -270,3 +270,27 @@ dd { margin:0 }
 #gear-outcome .battle { display:grid; gap:5px; border-radius:6px; padding:10px; background:var(--soft); flex:1; min-width:0; overflow-wrap:anywhere }
 #gear-outcome .battle b { font-size:14px }
 #gear-outcome canvas { image-rendering:pixelated }
+/* Game text and the most recent calls into its directory. */
+#views { justify-content:space-between; gap:8px; flex-wrap:wrap }
+#views button { white-space:nowrap }
+#words,#word-fields { display:flex; flex-direction:column; gap:10px; min-width:0 }
+#words { flex:1; font-size:13px }
+#word-find,#word-actions { display:flex; align-items:center; gap:8px }
+#word-find input { flex:1; min-width:0 }
+#word-list { flex:1; max-height:210px; min-height:132px; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:4px }
+#word-list button { display:block; width:100%; padding:7px; font-size:13px; font-weight:500; background:none; text-align:left; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; border:none }
+#word-list button:hover { background:var(--soft) }
+#word-list button[aria-pressed="true"] { color:var(--accent); background:var(--sel) }
+#word-list span { font:12px var(--mono); display:inline-block; width:47px; color:var(--muted) }
+#word-original { white-space:pre-wrap; line-height:1.6; color:var(--muted); max-height:96px; overflow:auto; overflow-wrap:anywhere }
+#word-source { box-sizing:border-box; border-radius:8px; resize:vertical; width:100%; min-height:112px; font:14px/1.5 var(--mono); color:var(--ink); background:var(--bg); border:1px solid var(--line); padding:10px }
+#word-source:focus { outline:1px solid var(--accent) }
+#word-fields label { font-weight:600 }
+#word-actions button:not(.link) { flex:1 }
+#word-here:not(:disabled) { color:var(--accent-ink); background:var(--accent); border-color:var(--accent) }
+#word-status { color:var(--muted); font-size:12px; line-height:1.55 }
+#word-status.bad { color:var(--accent) }
+@media (max-width:420px) {
+  #word-actions button { font-size:12px; padding:6px }
+  #views { gap:6px }
+}

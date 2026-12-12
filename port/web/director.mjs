@@ -7,6 +7,7 @@ import { createPollLog } from './poll-log.mjs';
 import { liveScripts } from './live-scripts.mjs';
 import { liveMods } from './live-mods.mjs';
 import { liveActors } from './live-actors.mjs';
+import { liveText } from './live-text.mjs';
 import { englishMenu } from './live-english.mjs';
 
 // One command path for the player and the MCP client. Everything, including
@@ -18,7 +19,8 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
   if (initialScripts?.length) scripts.planMany(initialScripts)();
   const log = createPollLog(g, control);
   const demo = recording(project, g.keyMask);
-  const take = createTake();
+  const take = createTake(12600);
+  const text = liveText(g, scripts, project);
   const actors = liveActors(g, tools, scripts);
   const mods = liveMods({ g, tools, actors, run: runMod });
   let entranceFrame = -1, arrivalFrame = -1;
@@ -34,15 +36,16 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     return { ...g.lib.where(), recording, paused: paused(), solar: Atomics.load(control, 3), revision, liveMod: mods.info(), jsReady: mods.ready };
   }
   function snapshot() {
-    return { ...state(), polls: log.snapshot(), controls: take.snapshot(), scripts: scripts.snapshot(), modState: mods.snapshot(), attribution: tools.captureAttribution() };
+    return { ...state(), polls: log.snapshot(), controls: take.snapshot(), text: text.snapshot(), scripts: scripts.snapshot(), modState: mods.snapshot(), attribution: tools.captureAttribution() };
   }
   function bookmark(name, automatic = false) {
     name = String(name || '').trim().slice(0, 60) || 'Frame ' + g.frameNo;
     return history.mark(snapshot(), name, automatic);
   }
   function restore(id, replay = false) {
-    const saved = replay ? history.returnToEntrance() : history.restore(id);
+    const saved = replay && id == null ? history.returnToEntrance() : history.restore(id);
     scripts.restore(saved.scripts, replay);
+    text.restore(saved.text, replay);
     log.restore(saved.polls);
     take.restore(saved.controls);
     if (replay) mods.restart();
@@ -58,7 +61,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     g.refresh();
     revision++;
     redraw(saved.frame, !replay);
-    return { restored: id };
+    return { restored: id, textUpdates: text.changes() };
   }
   function replayOptions() {
     const canReplay = history.canReplay();
@@ -122,6 +125,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
         const first = Math.max(0, Number(cmd.first) | 0);
         return { actor: { ...actor, fields: fields.slice(first, first + 80), total: fields.length, first } };
       }
+      case 'lines': return { reads: text.reads(), textUpdates: text.changes() };
       case 'room_edits':
         return { edits: scripts.changes(), registry: registry(g), ...replayOptions() };
       case 'room_evidence': {
@@ -203,6 +207,34 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     }
     if (sequence && !['view', 'inspect', 'history'].includes(cmd.action))
       throw new Error('The game is playing an input sequence. Pause to take over.');
+    if (cmd.action === 'word') {
+      const install = text.plan(cmd.item);
+      const read = text.read(cmd.item.id);
+      let rewind, repeat;
+      if (cmd.when === 'here') {
+        if (mods.info()) throw new Error('Pause live JavaScript changes before replaying a line');
+        if (!read) throw new Error('The game has not requested this line. Apply for the next lookup.');
+        rewind = history.list().past.findLast(r => r.frame < read.first);
+        if (!rewind || rewind.frame < arrivalFrame || g.frameNo - rewind.frame > 3600)
+          throw new Error('That lookup has left the rewind history. Apply for the next lookup.');
+        repeat = take.tail(g.frameNo - rewind.frame);
+      }
+      const result = { line: cmd.item.id, replayFrames: rewind ? g.frameNo - rewind.frame : 0 };
+      if (cmd.preview) return reply({ ...state(), ...result, preview: true });
+      result.undo = bookmark('Before text ' + cmd.item.id, true);
+      if (rewind) restore(rewind.id, true);
+      result.address = install();
+      result.textUpdates = text.changes();
+      revision++;
+      if (rewind) {
+        begin(repeat, true, state => reply({ ...state, ...result }));
+        sequence.replay = true;
+      } else {
+        setPause(true);
+        reply({ ...state(), ...result });
+      }
+      return;
+    }
     if (cmd.action === 'install') {
       const edits = cmd.edits || [cmd.edit];
       const install = scripts.planMany(edits);

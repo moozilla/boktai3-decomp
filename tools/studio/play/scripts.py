@@ -177,7 +177,10 @@ def route(h, local_page):
                                 equipment_sample=data.get("equipmentSample"), content=data.get("content"))
             return h.send(200, result)
         with _compile:
-            if action == "source":
+            if action in ("lines", "word"):
+                from . import lines
+                result = lines.lookup(data) if action == "lines" else lines.compile_line(data)
+            elif action == "source":
                 result = source(data["id"], data.get("address"))
             elif action == "placement":
                 result = placement(data)

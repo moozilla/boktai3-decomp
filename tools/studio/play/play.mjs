@@ -2,6 +2,7 @@ import { createSession } from './session.mjs';
 import { createModPanel } from './mods.mjs';
 import { createScriptPanel, api } from './scripts.mjs';
 import { createRooms } from './rooms.mjs';
+import { createLines } from './lines.mjs';
 import { createTrials } from './trials.mjs';
 import { createTrace } from './trace.mjs';
 import { createComparison } from './compare.mjs';
@@ -27,7 +28,7 @@ let catalog, diagram = [], active, all = false, first = 0, sounds = false, toast
 let timeline = [], marks = [], seeking = false, holding = null;
 const pictures = new Map();
 function pane(name) {
-  for (const [tab, section] of [['actors', 'objects'], ['room', 'room'], ['script', 'story'], ['mods', 'mods'], ['trace', 'trace']]) {
+  for (const [tab, section] of [['actors', 'objects'], ['room', 'room'], ['script', 'story'], ['words', 'words'], ['mods', 'mods'], ['trace', 'trace']]) {
     $(section).hidden = name !== tab;
     $('view-' + tab).setAttribute('aria-pressed', name === tab);
   }
@@ -70,7 +71,8 @@ function report(error) {
   } else toast(text, true);
 }
 const run = f => (...args) => Promise.resolve().then(() => f(...args)).catch(report);
-const trials = createTrials({ session, scripts, mods, pictures, reset: resetView, api, execute, run, toast,
+const lines = createLines({ api, session, scripts, execute, pane, run });
+const trials = createTrials({ session, scripts, lines, mods, pictures, reset: resetView, api, execute, run, toast,
   catalog: () => catalog });
 const comparison = createComparison({ session, execute: run(execute), api });
 const trace = createTrace({ session, execute, api, run, pane, toast, trials,
@@ -109,6 +111,7 @@ function resetView(keepDrafts = false) {
   $('marks').replaceChildren();
   pictures.clear();
   scripts.reset(keepDrafts);
+  lines.reset();
   rooms.reset();
   mods.reset();
   comparison.reset();
@@ -339,7 +342,8 @@ async function execute(cmd) {
       .map(c => ({ save: c.name, scene: c.scene, place: checkpointName(c), life: c.life })) };
   }
   let result;
-  if (scripts.busy && !['pause', 'view', 'inspect', 'history', 'sun'].includes(cmd.action))
+  if (cmd.action === 'lines') return lines.inspect(cmd);
+  if ((lines.busy || scripts.busy) && !['pause', 'view', 'inspect', 'history', 'sun'].includes(cmd.action))
     throw new Error('Wait until the script has finished installing');
   if (rooms.handles(cmd)) return rooms.command(cmd);
   if (['stage', 'example', 'try_course', 'try_project', 'end_trial'].includes(cmd.action)) {
@@ -360,16 +364,17 @@ async function execute(cmd) {
   if (cmd.action === 'compare') {
     result = await comparison.command(cmd);
   } else if (cmd.action === 'open') {
-    if ((session.parked || marks.length || scripts.dirty || mods.dirty) && !cmd.discard) throw new Error('This tab has saved frames. Confirm discard before switching checkpoints.');
+    if ((session.parked || marks.length || scripts.dirty || lines.dirty || mods.dirty) && !cmd.discard) throw new Error('This tab has saved frames. Confirm discard before switching checkpoints.');
     result = await load(cmd.save);
   } else {
-    const change = ['demonstrate', 'watch', 'follow', 'apply_script', 'apply_scripts', 'revert_script', 'place_player', 'install_mod', 'remove_mod'].includes(cmd.action);
+    const change = ['rewrite', 'demonstrate', 'watch', 'follow', 'apply_script', 'apply_scripts', 'revert_script', 'place_player', 'install_mod', 'remove_mod'].includes(cmd.action);
     const before = change ? screen.toDataURL() : null;
-    result = scripts.handles(cmd) ? await scripts.command(cmd) : await session.command(cmd);
+    result = cmd.action === 'rewrite' ? await lines.rewrite(cmd) : scripts.handles(cmd) ? await scripts.command(cmd) : await session.command(cmd);
     const saved = result.bookmark || result.undo;
     if (saved) pictures.set(saved.id, before || screen.toDataURL());
     if (cmd.action === 'restore' || cmd.action === 'rewind') {
       await scripts.restored();
+      await lines.restored();
       await rooms.restored();
       await mods.restore();
     }
@@ -501,7 +506,7 @@ function searchText(c) {
   return [c.name, c.scene, checkpointName(c), catalog.labels[c.scene]?.place, ...(c.tasks || [])].join(' ').toLowerCase();
 }
 async function switchTo(save) {
-  if ((session.parked || marks.length || scripts.dirty || mods.dirty) && !confirm('Loading a checkpoint clears this tab’s edits and saved frames. Continue?')) return;
+  if ((session.parked || marks.length || scripts.dirty || lines.dirty || mods.dirty) && !confirm('Loading a checkpoint clears this tab’s edits and saved frames. Continue?')) return;
   $('picker').close();
   await execute({ action: 'open', save, discard: true });
 }
@@ -595,6 +600,7 @@ const agentLabels = {
   watch: 'Traced a C call', follow: 'Followed a field change',
   mod: 'Inspected JavaScript', install_mod: 'Installed a live mod', remove_mod: 'Stopped a live mod',
   try_project: 'Opened a project', demonstrate: 'Played an example', stage: 'Tried a room', end_trial: 'Resumed the parked game',
+  lines: 'Read game text', rewrite: 'Changed game text',
   project: 'Read script changes', apply_scripts: 'Applied script changes',
   rooms: 'Searched the rooms', room: 'Read a room', edit_room: 'Changed a placement',
   place_player: 'Moved the entrance', compare: 'Checked in mGBA', scripts: 'Checked recent scripts', script: 'Read script source', apply_script: 'Applied a script',

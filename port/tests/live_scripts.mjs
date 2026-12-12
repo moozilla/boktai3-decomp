@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPollLog, ROW_BYTES } from '../web/poll-log.mjs';
+import { liveText } from '../web/live-text.mjs';
+import { createTake } from '../web/input-take.mjs';
 import { liveScripts } from '../web/live-scripts.mjs';
 import { changedLines, traceEntrance } from '../../tools/studio/play/placement.mjs';
 
@@ -260,4 +262,70 @@ test('a bad second procedure leaves both directory entries and the allocator unc
   game.restore(original);
   assert.equal(g.u32(slot(12)), 11);
   assert.equal(g.u32(slot(14)), 22);
+});
+
+test('text rewinds both the directory and its read history without overwriting a past edit', () => {
+  const { g, enter, exit } = hooks();
+  const memory = { buffer: new ArrayBuffer(0x09000000) };
+  const scripts = liveScripts(g, memory);
+  const text = liveText(g, scripts, { texts: [{ id: 9977 }] });
+  const base = 0x08e88000;
+  const word = base + 9977 * 4;
+  g.u32(0x0200044c, base);
+  g.u32(word, 0x80001234);
+  g.u32(word + 4, 0x80005555);
+  enter('Script_Call', 2160);
+  enter('Text_LookupString', 9977);
+  exit('Script_Call');
+  assert.equal(text.read(9977).caller, 2160);
+  g.frameNo++;
+  enter('Text_LookupString', 9977);
+  enter('Text_LookupString', 9978);
+  enter('Text_LookupString', 0);
+  assert.equal(text.reads().length, 1);
+  assert.equal(text.read(9977).first, 43);
+  const original = text.snapshot();
+  const data = { id: 9977, text: 'One', data: btoa('One\0') };
+  const apply = text.plan(data);
+  assert.equal(g.u32(word), 0x80001234);
+  const at = apply();
+  const v1 = text.snapshot(), pointer = g.u32(word);
+  assert.notEqual(pointer, 0x80001234);
+  assert.throws(apply, /layout/);
+  g.frameNo += 12;
+  enter('Text_LookupString', 9977);
+  assert.equal(text.read(9977).first, g.frameNo);
+  assert.equal(text.read(9977).address, at);
+  const next = text.plan({ ...data, data: btoa('Two\0'), text: 'Two' })();
+  assert.equal(next, at + 4);
+  const later = g.u32(word);
+  text.restore(original, true);
+  assert.equal(g.u32(word), later);
+  assert.equal(text.changes()[0].text, 'Two');
+  text.restore(original, false);
+  assert.equal(g.u32(word), 0x80001234);
+  assert.deepEqual(text.changes(), []);
+  assert.equal(text.read(9977).frame, 44);
+  text.restore(v1, false);
+  assert.equal(g.u32(word), pointer);
+  assert.equal(text.changes()[0].text, 'One');
+  assert.deepEqual([...new Uint8Array(memory.buffer, at, 4)], [79, 110, 101, 0]);
+  assert.throws(() => text.plan({ ...data, id: 0 }), /loaded/);
+  assert.throws(() => text.plan({ ...data, id: 9978 }), /loaded/);
+  assert.throws(() => text.plan({ ...data, data: btoa('ab\0c') }), /Invalid/);
+});
+
+test('replaying a text lookup can start part way through a button hold', () => {
+  const take = createTake();
+  for (let i = 0; i < 11; i++) take.append(1, 10);
+  take.append(1, 25);
+  take.append(0, 25);
+  assert.deepEqual(take.tail(4), [
+    { buttons: 1, solar: 10, frames: 2 },
+    { buttons: 1, solar: 25, frames: 1 },
+    { buttons: 0, solar: 25, frames: 1 },
+  ]);
+  assert.throws(() => take.tail(14), /No complete/);
+  take.invalidate('different controls');
+  assert.throws(() => take.tail(1), /No complete/);
 });

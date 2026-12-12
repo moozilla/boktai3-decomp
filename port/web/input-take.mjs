@@ -7,7 +7,7 @@ export function createTake(limit = 3600) {
   function append(buttons, solar) {
     if (head?.invalid) return;
     const length = (head?.length || 0) + 1;
-    if (length > limit) return invalidate('More than one minute of controls');
+    if (length > limit) return invalidate('Control history is full');
     const extend = head && head.buttons === buttons && head.solar === solar;
     head = { buttons, solar, length, frames: extend ? head.frames + 1 : 1, prev: extend ? head.prev : head };
   }
@@ -20,7 +20,18 @@ export function createTake(limit = 3600) {
       holds.push({ frames: node.frames, buttons: node.buttons, solar: node.solar });
     return holds.reverse();
   }
-  return { append, invalidate, replay, snapshot: () => head,
+  function tail(frames) {
+    if (!Number.isInteger(frames) || frames <= 0 || !head || head.invalid || frames > head.length)
+      throw new Error('No complete recording of this text. Apply for the next lookup.');
+    const holds = [];
+    for (let node = head; frames > 0; node = node.prev) {
+      const n = Math.min(frames, node.frames);
+      holds.push({ frames: n, buttons: node.buttons, solar: node.solar });
+      frames -= n;
+    }
+    return holds.reverse();
+  }
+  return { append, invalidate, replay, tail, snapshot: () => head,
     restore(record) { head = record; },
     available: frames => frames > 0 && frames === head?.length };
 }

@@ -102,11 +102,11 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     state = await session.command({ action: 'scripts' });
     const count = state.edits.length;
     $('edit-count').textContent = count ? '· ' + count : '';
-    const available = !!count || !!session.project;
+    const available = !!count || !!session.publication;
     $('patch').disabled = !available || busy;
     $('save-project').hidden = $('export-take').hidden = !available;
-    $('save-project').textContent = session.project ? 'Save project' : 'Save scripts';
-    $('export-take').textContent = session.project ? 'Export trial IPS' : 'Export IPS';
+    $('save-project').textContent = session.publication ? 'Save project' : 'Save scripts';
+    $('export-take').textContent = session.publication ? 'Export trial IPS' : 'Export IPS';
     $('patch').textContent = count ? 'Export IPS (' + count + ')' : 'Export IPS';
     return state;
   }
@@ -148,7 +148,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     $('repeat-input').hidden = !state?.repeatFrames;
     $('repeat-input').disabled = disabled;
     $('revert').disabled = busy || !current || (!current.edited && !drafts.has(current.id));
-    $('patch').disabled = busy || (!state?.edits.length && !session.project);
+    $('patch').disabled = busy || (!state?.edits.length && !session.publication);
     source.disabled = busy || !current;
     source.readOnly = current?.id < 2;
   }
@@ -251,7 +251,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     }
   }
   async function command(cmd, position) {
-    if (cmd.action === 'project') return { ...session.project, edits: await project(), save: session.checkpoint };
+    if (cmd.action === 'project') return { ...session.publication, edits: await project(), save: session.checkpoint };
     if (cmd.action === 'apply_scripts') {
       const result = await applyAll(cmd);
       if (!cmd.preview && opened() && current) await open(current.id, undefined, { pause: false });
@@ -270,13 +270,13 @@ export function createScriptPanel({ session, execute, toast, pane }) {
       const edits = await project();
       const courses = session.courses, gear = cmd.coursesOnly ? undefined : session.project?.gear;
       if (cmd.coursesOnly && !courses) throw new Error('Open a course project first');
-      if (cmd.dataOnly && !session.project) throw new Error('Open a project with data first');
+      if (cmd.dataOnly && !session.publication) throw new Error('Open a project with data first');
       const dataOnly = cmd.coursesOnly || cmd.dataOnly;
-      const content = cmd.coursesOnly ? undefined : storyContent(session.project);
+      const content = cmd.coursesOnly ? undefined : storyContent(session.publication);
       const { patch, ...receipt } = await api('export', { edits: dataOnly ? [] : edits, courses, gear, content });
       if (cmd.download) {
         const a = document.createElement('a');
-        a.download = !session.project ? 'boktai3-scripts.ips' : !dataOnly ? 'boktai3-trial.ips' :
+        a.download = !session.publication ? 'boktai3-scripts.ips' : !dataOnly ? 'boktai3-trial.ips' :
           content ? 'boktai3-assets.ips' : gear ? courses ? 'boktai3-data.ips' : 'boktai3-gear.ips' : 'boktai3-course.ips';
         a.href = 'data:application/octet-stream;base64,' + patch;
         a.click();
@@ -353,9 +353,9 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     await execute({ action: 'revert_script', id: current.id, when: state?.canReplay ? 'entrance' : 'next' });
   });
   $('export-take').onclick = $('patch').onclick = run(() => execute({ action: 'export_ips', download: true }));
-  return { setScene, birth, reset, command, open, project, refreshVariables, get busy() { return busy; }, handles: cmd => actions.has(cmd.action),
+  return { sync, setScene, birth, reset, command, open, project, refreshVariables, get busy() { return busy; }, handles: cmd => actions.has(cmd.action),
     bringBack: edits => applyAll({ edits, when: 'next' }, true),
-    get dirty() { return drafts.size || state?.edits.length; },
+    get dirty() { return drafts.size || state?.edits.length || session.hasLines; },
     async restored() {
       await sync();
       if (opened() && current) await open(current.id);

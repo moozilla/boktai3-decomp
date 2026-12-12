@@ -560,6 +560,7 @@ compared with the browser separately on every input. The 48 full records
 compared at the end are the blade inventory. See
 `tests/tools/test_accessory_effects.py` for isolated flags and set tests,
 and `tests/tools/test_studio_outfits.py` for the full fight.
+
 ## Direct a story from an agent
 
 An agent can assemble a single project from art, dialogue, GCL and
@@ -602,3 +603,41 @@ apply to a clean Japanese cartridge. Every start gets its own ROM
 copy. Suspended actors can keep old callback pointers, while the
 next lookup sees the edited procedure. Use **Retry** to see the
 effect from the beginning and **Return** to continue the parked game.
+
+## Rewrite the line on the screen
+
+Pause on a message, then choose **Text**. The list shows the last text
+IDs the game requested. Some are offscreen, such as a hidden menu label.
+When a script requested the line you can open its source from here.
+The search box accepts a numeric ID, Japanese, or words from the active
+translation. A line belongs to every scene that uses the same ID.
+
+**Replay to here** tries the wording in place. For instance, open the sleep
+menu in the English release. Find 1298 and shorten its first line.
+
+```text
+Press <WEIGHT>SELECT</WEIGHT> + <WEIGHT>L</WEIGHT> + <WEIGHT>R</WEIGHT>
+to wake up.
+```
+
+The game has already measured the old wording. Studio keeps the current
+frame for undo, rewinds to just before the lookup, redirects the string
+and plays the same keys and sunlight back to this frame. Text length
+can change the timing. Check the result before continuing. A lookup
+outside the current room or rewind history, or a running JS mod, needs
+**Next lookup** instead. Close the window and open it again.
+
+From an agent, start with `studio_lines`. Send a line's `id`, the
+current wording as `expect`, the new `text`, `when: "here"` and
+`preview: true` to `studio_rewrite`. Preview checks that the replay
+can be made. Repeat without the preview flag to see it in `studio_view`.
+`when: "next"` skips replay. Restore the returned `undo.id` through
+`studio_history` to put the old wording and game back together.
+`studio_project`, `studio_export_ips` and `studio_compare` include the
+changed lines, even on a regular checkpoint.
+
+This editor handles text pages that fit the message window, plus the
+narrower sleep instructions. Keep the number of choices, procedure tags
+and message ending intact. Other UI elements can have their own space
+limits. Check the actual screen. Use the translation sources for custom
+controls and messages outside this subset.

@@ -95,6 +95,11 @@ def _inspect(text):
     return data, dict(text=text, widths=widths, choices=choices, procs=procs, complete=text.endswith("<END>"))
 
 
+def encode(text):
+    """Return a checked page including its terminator and a layout description."""
+    return _inspect(text)
+
+
 def inspect(text):
     """Validate one page. Return normalized line breaks, widths and parsed choices."""
     return _inspect(text)[1]

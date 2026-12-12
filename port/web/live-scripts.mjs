@@ -154,6 +154,21 @@ export function liveScripts(g, memory, start = FREE) {
       installed.set(id, { ...edit, data: undefined });
     };
   }
+  // Text and GCL grow into the same append-only arena. Rewinding
+  // restores pointers, never reuses the bytes from a different timeline.
+  function planData(bytes, limit) {
+    const address = free;
+    if (!(bytes instanceof Uint8Array) || !bytes.length || !Number.isInteger(limit) ||
+        align(address + bytes.length) > Math.min(limit, LIMIT)) throw new Error('No free space for the new line');
+    const dest = new Uint8Array(memory.buffer, address, bytes.length);
+    if (dest.some(b => b)) throw new Error('The text would overlap existing cartridge data');
+    return () => {
+      if (free !== address) throw new Error('The cartridge layout has changed');
+      dest.set(bytes);
+      free = align(address + bytes.length);
+      return address;
+    };
+  }
   function planMany(edits) {
     // Check each destination, entry and source before saving an undo frame.
     // No directory entry is visible until the entire group is ready.
@@ -182,5 +197,5 @@ export function liveScripts(g, memory, start = FREE) {
     const command = stack.findLast(entry => entry.command)?.command;
     return chain.length || command ? { chain, command } : undefined;
   }
-  return { context, list, plan, planMany, snapshot, restore, origin, read, active, visit, changes };
+  return { context, list, plan, planMany, planData, snapshot, restore, origin, read, active, visit, changes };
 }

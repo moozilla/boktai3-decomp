@@ -77,7 +77,7 @@
     <aside id="details" aria-label="Explore the current scene">
       <div id="live"><span class="indicator"></span><strong id="mode">Loading</strong><span id="counter"></span>
         <a id="script" title="Open this scene's GCL in Studio" hidden></a></div>
-      <div id="views"><button id="view-actors" aria-pressed="true">Actors</button><button id="view-room" aria-pressed="false">Room</button><button id="view-script" aria-pressed="false">Scene scripts <span id="edit-count"></span></button><button id="view-trace" aria-pressed="false">Trace</button><button id="view-mods" aria-pressed="false">Live mods <span id="mod-dot"></span></button></div>
+      <div id="views"><button id="view-actors" aria-pressed="true">Actors</button><button id="view-room" aria-pressed="false">Room</button><button id="view-script" aria-pressed="false">Scripts <span id="edit-count"></span></button><button id="view-words" aria-pressed="false">Text</button><button id="view-trace" aria-pressed="false">Trace</button><button id="view-mods" aria-pressed="false">Live mods <span id="mod-dot"></span></button></div>
       <div id="objects">
       <div class="pad">
         <div class="row"><h2>In this scene</h2><button id="tasks" class="link" aria-pressed="false">All tasks</button></div>
@@ -177,6 +177,29 @@
           <p id="room-result" role="status">Choose an object in the room.</p>
         </div>
       </section>
+      <section id="words" class="pad" hidden>
+        <div class="row">
+          <h2 id="words-heading">Recent text</h2>
+          <button id="word-recent" class="link">Show recent</button>
+        </div>
+        <form id="word-find">
+          <input type="search" id="word-query" aria-label="Search text or ID" placeholder="English, Japanese or text ID">
+          <button>Find</button>
+        </form>
+        <div id="word-list"></div>
+        <div id="word-fields" hidden>
+          <div class="row"><h2 id="word-id"></h2><button id="word-call" class="link"></button></div>
+          <div id="word-original"></div>
+          <label for="word-source">In this game</label>
+          <textarea id="word-source" rows="4" autocomplete="off" spellcheck="false"></textarea>
+          <div id="word-actions">
+            <button id="word-here">Replay to here</button>
+            <button id="word-next">Next lookup</button>
+            <button class="link" id="word-reset">Reset</button>
+          </div>
+        </div>
+        <p id="word-status" role="status"></p>
+      </section>
       <section id="story" class="pad" hidden>
         <div id="script-picker">
           <select id="recent" aria-label="Recent procedure calls"></select>
@@ -251,7 +274,7 @@
   <p>Choose fields to read under Options and fields. For example <code>{"player":["position.x"]}</code> makes that field available as <code>game.player.fields["position.x"]</code>. Use an actor’s update function name for other actors.</p>
   <p><code>api.move(actor, x, z, y?)</code> changes a position in game units. <code>api.set(actor, path, value)</code> edits an integer field. Use <code>api.press("a")</code> or <code>api.consume("select")</code> to add or withhold a game button. Use <code>api.note(text)</code> below the screen.</p>
   <p><code>api.ghost(actor, position, color, opacity)</code> draws an echo of the current sprite in world space. <code>api.tint(color, opacity)</code> colors the view. <code>api.sprite(rows, palette, x, y, opacity)</code> draws pixel art. Use hex colors, a dot for a clear pixel and 0–f for a palette entry.</p>
-  <p>Live mods run in the port. Save the source as JSON to use it again. IPS exports include only GCL script changes.</p>
+  <p>Live mods run in the port. Save the source as JSON to use it again. IPS exports include cartridge assets and scripts. Live JavaScript stays in the browser.</p>
 </dialog>
 <dialog id="placement" aria-labelledby="placement-title">
   <form method="dialog" class="row">

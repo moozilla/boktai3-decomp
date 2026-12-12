@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "tools/studio"), str(ROOT / "tools"), str(ROOT)]
-from play import projects, scripts, story, saves, ROM
+from play import projects, lines, scripts, story, saves, ROM
 from gclsubset import cursor_scene, dialogue, letter, project
 from tools.ips import apply_ips
 
@@ -44,6 +44,38 @@ class Stories(unittest.TestCase):
             installed[addr:addr + len(data)] = data
         self.assertEqual(installed, base)
         self.assertEqual(saves()[name].read_bytes(), original)
+
+    def test_recent_text(self):
+        item = self.words["texts"][0]
+        data = dict(texts=self.words["texts"])
+        reply = lines.lookup(dict(data, ids=[item["id"], 1298, item["id"]]))["lines"]
+        self.assertEqual([row["id"] for row in reply], [item["id"], 1298])
+        self.assertIsNone(reply[0]["japanese"])
+        self.assertTrue(reply[0]["edited"])
+        self.assertEqual(reply[1]["japanese"], reply[1]["text"])
+        edited = lines.compile_line(dict(data, id=1298, text="Press A\\nto return."))
+        self.assertEqual(edited["before"], reply[1]["text"])
+        self.assertEqual(edited["widths"], [7, 10])
+        self.assertEqual(base64.b64decode(edited["data"]), b"Press A\nto return.\0")
+        found = lines.lookup(dict(texts=[dict(id=1298, text=edited["text"])], search="TO RETURN."))
+        self.assertIn(1298, [r["id"] for r in found["lines"]])
+
+    def test_protected_text(self):
+        for data, pattern in [
+            (dict(id=1298, expect="previous", text="Close"), "changed"),
+            (dict(id=1298, text="M"*23), "22 columns"),
+            (dict(id=1298, text="Return<END>"), "terminator"),
+            (dict(id=1298, text="Return<PROC=2>"), "procedure"),
+            (dict(id=1298, text="<ALTER>Return</ALTER>"), "answers"),
+            (dict(id=9977, text="Not loaded"), "existing"),
+            (dict(id=1298, text="A"*29), "window"),
+            (dict(id=1298, text="A<LOAD=FF>"), "unsupported"),
+            (dict(id=1298, text="A", texts=[dict(id=1298, text="A")]), "unchanged"),
+        ]:
+            with self.subTest(data=data), self.assertRaisesRegex(ValueError, pattern):
+                lines.compile_line(data)
+        with self.assertRaisesRegex(ValueError, "96"):
+            lines.lookup(dict(ids=[1]*97))
 
     def test_cartridge(self):
         patch = scripts.export(self.edits, content=self.words)

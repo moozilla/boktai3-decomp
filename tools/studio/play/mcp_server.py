@@ -100,6 +100,16 @@ TOOLS = {
     "studio_return": ("Resume the parked game. Use keepScripts to bring back the trial's GCL edits, "
                       "or discard to abandon trial changes and kept frames.",
                       schema({"keepScripts": BOOL, "discard": BOOL}), "end_trial"),
+    "studio_lines": ("Inspect strings recently looked up by the game, including frame, caller where available, "
+                     "current wording and Japanese. These are reads, some may be off screen. Optional search "
+                     "finds text in the active bank. Use ids for specific records.",
+                     schema({"search": TEXT, "ids": {"type": "array", "items": NUMBER, "maxItems": 96}}), "lines"),
+    "studio_rewrite": ("Edit one text ID, retaining choices and calls. Pass the old text in expect. "
+                       "Preview first. Use when=here to rewind before its most recent read and play back to "
+                       "this frame, or next to change the next lookup. The game saves an undo frame. "
+                       "New lines use a newline. Export with studio_export_ips.",
+                       schema({"id": NUMBER, "text": TEXT, "expect": TEXT, "preview": BOOL,
+                               "when": choice("here", "next")}, ["id", "text"]), "rewrite"),
     "studio_project": ("Read the active project, including GCL sources in edits. Send it back to studio_try_project with edits or override them with scripts. "
                        "Each entry has id and source. Save these locally for later use.",
                        schema({}), "project"),
