@@ -33,7 +33,8 @@ Confidence: **high** = verified by rebuild, emulator, or rendering;
 | `08D6B1E4–08D6B1F7` | 20 B | section offsets and text header | high | text_bank codec |
 | `08D6B1F8–08D74DDB` | 39 KB | **script text pointer table**: 9,977 × u32, bit 31 = text, offset from `08D74DDC` | high | dump round-trips |
 | `08D74DDC–08DD6B95` | 400 KB | **script text bank** (ASCII + 2-byte codes `0x80xx–0x85xx`, inline `<TAG=…>` markup) | high | dump round-trips |
-| `08DD6B96–08DD6B9B` | 6 B | two nonzero alignment bytes and the word before Script_GetSectionThreeData | low | preserved |
+| `08DD6B96–08DD6B97` | 2 B | GCX string alignment, prefix of FON | high | [GCL linker](../tools/gclsubset/README.md) |
+| `08DD6B98–08DD6B9B` | 4 B | empty fourth section's header word, skipped by Script_GetSectionThreeData | purpose unknown | [preserved](../notes/gcx-layout_2026-12-12.md) |
 | `08DD6B9C–08E5F043` | 558,248 B | GCL body size, then procedure bytecode | high | [GCL linker](../tools/gclsubset/README.md) |
 | `08E5F044–08E5FA6B` | 2,600 B | GCL main size, then main | high | GCL linker |
 | `08E5FA6C–08E615EF` | 7,044 B | equipment and item records | medium | symbols/data.csv and C consumers |

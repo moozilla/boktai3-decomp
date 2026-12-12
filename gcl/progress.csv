@@ -1,7 +1,7 @@
 proc,start,size,status,procedure,registry,field,arg,local,dynamic
-signature,08D5A85C,4,preserved,0,0,0,0,0,0
+signature,08D5A85C,4,linked,0,0,0,0,0,0
 directory,08D5A860,67972,linked,0,0,0,0,0,0
-alignment,08DD6B96,2,unknown,0,0,0,0,0,0
+alignment,08DD6B96,2,linked,0,0,0,0,0,0
 section3,08DD6B98,4,unknown,0,0,0,0,0,0
 body_size,08DD6B9C,4,linked,0,0,0,0,0,0
 1,08DD6BA0,437,decompiled,10,0,0,0,0,0

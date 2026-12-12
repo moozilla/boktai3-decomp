@@ -249,6 +249,15 @@ The signed types are word and key (16 bits) and int (32 bits).
 
 ### Layout and limits
 
+The [structural fields](../../notes/gcx-layout_2026-12-12.md) include a
+Unix timestamp that the game checks against the main save. Every build
+defaults to `2005-06-03T12:50:31Z` for U33J compatibility, regardless of the
+current date. `bank.json` reports this under `saveSignatureUtc`.
+To **deliberately require a separate save**, set `--save-signature-utc`
+(or `project.rebuild(..., save_signature_utc=...)`) on an offline image
+and use a separate save file. Changing it invalidates existing main saves
+for that image. Live redirects reject this option.
+
 `overlay` keeps fitting blocks in their original locations. Old unused suffixes
 are unreachable because the VM respects the packet length. A growing procedure
 moves to word-aligned tail space and the compiler updates its 24-bit offset.
