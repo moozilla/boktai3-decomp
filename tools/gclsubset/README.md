@@ -378,6 +378,70 @@ Expressions use atoms with these operators, lowest precedence first.
 
 Other binary operations associate left. An expression statement always emits one expression packet. Inside an argument, condition or index, an operator tree automatically becomes an expression packet. Use expr(x) to require a packet even for a leaf or to nest one. Parentheses alone just group. A minus immediately before a numeric token makes a signed literal. Write -(3) to emit unary negation instead. The VM uses postfix evaluation, including both operands for logical operations. No constant folding or algebraic rewriting occurs. Canonical printing shows expression wrappers in operand positions, decimal integers and numeric hashes even when the author used names.
 
+## New dialogue and choices
+
+Build single pages, a sequence, or a choice. Existing text records can be
+replaced by ID. New IDs start at 9977 and must be consecutive. A message
+uses one ID per page followed by a completion record. A NUL by itself tells
+`MessageWindow_UpdatePageAdvance` to read the **next** text ID. The book
+appends the completion record for each message. For raw edits the builder
+adds one at the end of the new range if missing.
+
+~~~python
+from tools.gclsubset import dialogue, project
+
+book = dialogue.Book()
+start = book.message("<LABEL=OTENKO>Master Otenko</LABEL>:\nHold still, Django.",
+                     "That stone just skipped\na beat. So did you.")
+ask = book.choice("What will wake the stone?", "A heartbeat", "A sunbeam")
+talk = f"""proc 16000 {{
+  @begin_event(0, 1);
+  command MessageWindow_SetMessageTable() -text(text({start}));
+  @message_then(ref(16001));
+}}"""
+menu = f"""proc 16001 {{
+  $message_pending = 1;
+  @open_choice_menu_default(key(0x4bb5), ref(16002), 0, 0, 0);
+  command ChoiceMenu_Reload() -text(text({ask}));
+}}"""
+response = """proc 16002 {
+  if (arg1 == 0) {
+    @place_life_crystal(key(0x68da), 768, 1024, 20, 3, 7);
+  } elif (arg1 == 1) {
+    @place_orb_source(key(0xe811), 0, 4, 896, 1152, 7, 600, 60);
+  }
+  @end_dialogue();
+}"""
+image, texts = dialogue.rebuild(book.texts)
+edits = {16000: talk, 16001: menu, 16002: response}
+image, report = project.rebuild(
+    edits, rom=image, allow_new=True, layout="redirect",
+    free_start=texts["freeStart"] + texts["freeUsed"], text_count=texts["textCount"])
+~~~
+
+This adds the conversation without changing the story route. To enter it in
+the Solar Station passage, also set procedure 2800 to
+`proc 2800 { @enter_at_position_then(896, 1408, 0, 16, 57, ref(16000)); }`
+and remove the original crystal placement from 2801. This short test replaces
+the normal exits in that room. Start from entrance 57 on a temporary save.
+Selection uses zero-based `arg1`, with −1 for cancel. Strike the new prop with
+B, then hold A to collect its pickups. Doll 2 randomizes the effect in 1180.
+
+`dialogue.inspect(page)` checks the native three-row message window and
+returns the measured widths. English uses the stock narrow font. Characters
+in the wide font occupy two cells. Use line breaks or `\n`, `<WEIGHT>` for
+emphasis, and `<LABEL=OTENKO>` for a speaker. Close paired tags. This API
+supports checked dialogue markup, without arbitrary byte escapes or binary
+record replacement. The full bank editor remains in `tools/datafmt/text_bank.py`.
+
+Apply course edits before text changes. Reserve the used prefix of the tail
+at every step. A Studio project's `texts` array is `book.rows()`. A fresh boot
+resolves the directory via the section word at 08D6B1E8. When adding strings
+to a paused game, apply the returned `ranges` in order then update the cached
+`gScriptSectionBases.stringOffsets` at 0200044C to `texts["table"]` before
+the next lookup. An already open message can still hold an old page pointer.
+
+
 ## Interfaces
 
 ~~~js

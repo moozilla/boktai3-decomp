@@ -395,7 +395,7 @@ def summary():
                 totalBytes=TEXT-gcx.IMAGE+END-TEXT_END)
 
 
-def _sources(edits, bank, allow_new):
+def _sources(edits, bank, allow_new, text_count):
     _check(isinstance(edits, dict), "edits must map integer call IDs to source")
     for pid, source in edits.items():
         _id(pid, bank, new=allow_new)
@@ -407,7 +407,7 @@ def _sources(edits, bank, allow_new):
     units = [dict(id=pid, source=edits[pid] if pid in edits else bank.records[pid]["source"])
              for pid in order]
     directory, code, records = _compile(units, bank.slots, bank.symbols, list(edits))
-    _validate(records, set(order), bank.text_count, bank.symbols)
+    _validate(records, set(order), text_count, bank.symbols)
     return directory, code, records, additions
 
 
@@ -433,7 +433,7 @@ def _verify_image(rom, bank, records, directory, code):
     _check(rom[a:a+len(code)-main+4] == code[main-4:], "linked main differs from compiled source")
 
 
-def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE):
+def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE, text_count=None):
     """Compile all sources, then apply in memory. Return (image bytes, JSON report).
 
     'overlay' keeps the original body base and unrelated addresses, redirecting
@@ -442,6 +442,8 @@ def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE)
     moving it as a whole if it grows. 'auto' prefers overlay unless main or the
     shared offset-zero block changes size. A caller ROM may differ outside
     the script sections. Set free_start to reserve a prefix of the ROM tail.
+    For new dialogue IDs, pass text_count from dialogue.rebuild. The additional
+    table and payload extents are checked against the supplied image.
     """
     bank = _bank()
     _check(layout in ("auto", "linked", "overlay", "redirect"), "expected auto, linked, overlay or redirect")
@@ -454,9 +456,17 @@ def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE)
         rom = bank.rom
     _check(isinstance(rom, (bytes, bytearray)) and len(rom) == LIMIT-ROM and rom[0xac:0xb0] == b"U33J",
            "expected 16 MiB U33J image")
-    for a, b in ((gcx.IMAGE, TEXT+16), (TEXT_END, END)):
+    if text_count is None:
+        text_count = bank.text_count
+    protected = ((gcx.IMAGE, TEXT+16), (TEXT_END, END))
+    if type(text_count) is not int or text_count != bank.text_count:
+        from . import dialogue
+        dialogue._verify_table(rom, text_count, free_start)
+        # Only the word for stringOffsets may move in this header.
+        protected = ((gcx.IMAGE, TEXT+4), (TEXT+8, TEXT+16), (TEXT_END, END))
+    for a, b in protected:
         _check(rom[a-ROM:b-ROM] == bank.rom[a-ROM:b-ROM], "conflicting script or section edits")
-    directory, code, records, additions = _sources(edits, bank, allow_new)
+    directory, code, records, additions = _sources(edits, bank, allow_new, text_count)
     requires_link = any(pid in records and records[pid]["size"] != bank.records[pid]["size"]
                         for pid in (0, 1))
     if layout == "auto":
