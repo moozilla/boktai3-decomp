@@ -4,7 +4,8 @@
     build/venv/bin/python tools/studio/play/mcp_server.py call '{"action":"view"}'
 
 The browser supplies all game data and screenshots. The transport exposes
-named operations only. It cannot run code, read files, or edit a battery save.
+named game operations only. Installing scripts can change the running game.
+The tools cannot run shell commands, browse arbitrary files or edit a battery save.
 """
 import http.client
 import json
@@ -31,6 +32,25 @@ STEP = schema({"keys": {"type": "string", "description": "A B Start Select Left 
                "frames": {"type": "integer", "minimum": 1}}, ["frames"])
 CHANGE = schema({"ref": REF, "path": TEXT, "value": NUMBER, "expect": NUMBER}, ["ref", "path", "value"])
 TOOLS = {
+    "studio_scripts": ("List the recently executed procedure IDs and frames, active script edits and entrance replay availability.",
+                       schema({}), "scripts"),
+    "studio_script": ("Read editable GCL and current variables. Use an actor's origin.chain and matching origin.sites "
+                      "address to locate its creating statement. Include packets for the source map.",
+                      schema({"id": NUMBER, "address": NUMBER, "packets": BOOL}, ["id"]), "script"),
+    "studio_apply_script": ("Change a GCL procedure by replacing exactly one occurrence of find with replace "
+                            "or sending complete source. Use preview to compile without changing the game. "
+                            "Set when to entrance to replay the same checkpoint's room with the new script. "
+                            "The default is next call. Keeps an undo frame.",
+                            schema({"id": NUMBER, "source": TEXT, "find": TEXT, "replace": TEXT,
+                                    "when": choice("next", "entrance"), "preview": BOOL}, ["id"]), "apply_script"),
+    "studio_revert_script": ("Return one procedure to its original code, optionally replaying the entrance.",
+                             schema({"id": NUMBER, "when": choice("next", "entrance")}, ["id"]), "revert_script"),
+    "studio_export_ips": ("Build an IPS from active GCL edits and save the sources to a local build folder. "
+                          "Live actor field changes are transient and are excluded.", schema({}), "export_ips"),
+    "studio_compare": ("Pause and replay this take from boot in mGBA using the current script IPS. "
+                       "Compare buttons, scene, life and position at every input read and the final screen. "
+                       "Live actor edits only affect the browser. Returns the mGBA screen and first discrepancy.",
+                       schema({}), "compare"),
     "studio_view": ("See the paired game's screen, current room, player and selectable actors. Set all for every running task.",
                     schema({"all": BOOL, "image": BOOL}), "view"),
     "studio_checkpoints": ("Find a save by place, function name, scene or filename.",

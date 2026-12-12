@@ -44,12 +44,12 @@ function present(ptr, n) {
   postMessage({ type: 'frame', n, pixels: rgba.buffer }, [rgba.buffer]);
 }
 
-function redraw(n) {
+function redraw(n, visible) {
   // Drop samples from the discarded future and resynchronize wall pacing.
   if (audioHead) Atomics.store(audioHead, 1, Atomics.load(audioHead, 0));
   started = performance.now() - n * FRAME_MS;
   solar = -1;
-  present(framebuffer, n);
+  if (visible) present(framebuffer, n);
 }
 
 const imports = { env: {

@@ -22,10 +22,11 @@ FORMATS = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8
            ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json",
            ".wasm": "application/wasm", ".png": "image/png"}
 ASSETS = {"play.html": HERE / "play.html", "play.css": HERE / "play.css",
-          "play.mjs": HERE / "play.mjs", "session.mjs": HERE / "session.mjs",
+          "play.mjs": HERE / "play.mjs", "session.mjs": HERE / "session.mjs", "scripts.mjs": HERE / "scripts.mjs",
+          "compare.mjs": HERE / "compare.mjs",
           "game.wasm": WASM, "rom.gba": ROM, "types.json": TYPES,
           "agent/gameapi.mjs": PORT / "agent/gameapi.mjs"}
-for name in ("worker.js", "director.mjs", "actor.mjs", "rewind.mjs", "live-actors.mjs", "run-game.mjs", "audio.js"):
+for name in ("worker.js", "director.mjs", "live-scripts.mjs", "poll-log.mjs", "actor.mjs", "rewind.mjs", "live-actors.mjs", "run-game.mjs", "audio.js"):
     ASSETS[name] = WEB / name
 _LOCK = threading.Lock()
 _progress = {"busy": False}
@@ -95,6 +96,10 @@ def local_page(h):
 
 def route(h, method):
     if method == "POST":
+        if h.path.startswith("/api/play/script/"):
+            from . import scripts
+            scripts.route(h, local_page)
+            return True
         if h.path.startswith("/api/play/agent/"):
             from . import bridge
             bridge.route(h, local_page)

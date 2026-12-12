@@ -1,4 +1,6 @@
 import { createSession } from './session.mjs';
+import { createScriptPanel, api } from './scripts.mjs';
+import { createComparison } from './compare.mjs';
 
 const $ = id => document.getElementById(id);
 const icons = {
@@ -20,6 +22,7 @@ const session = createSession({ canvas: screen, onState: renderState, onError: r
 let catalog, diagram = [], active, all = false, first = 0, sounds = false, toastTimer;
 let timeline = [], marks = [], seeking = false, holding = null;
 const pictures = new Map();
+const scripts = createScriptPanel({ session, execute, toast });
 
 function node(tag, text, klass) {
   const e = document.createElement(tag);
@@ -43,6 +46,7 @@ function report(error) {
   } else toast(text, true);
 }
 const run = f => (...args) => Promise.resolve().then(() => f(...args)).catch(report);
+const comparison = createComparison({ session, execute: run(execute), api });
 const pretty = value => value.replace(/_.*$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2');
 function checkpointName(item) {
   const label = catalog.labels[item.scene];
@@ -70,6 +74,8 @@ async function load(save) {
   $('outline').hidden = true;
   $('marks').replaceChildren();
   pictures.clear();
+  scripts.reset();
+  comparison.reset();
   marks = [];
   timeline = [];
   active = null;
@@ -84,6 +90,7 @@ async function load(save) {
   return state;
 }
 function renderState(s) {
+  scripts.setScene(s.scene);
   const label = catalog.labels[s.scene];
   const item = catalog.checkpoints.find(c => c.name === session.checkpoint);
   const title = checkpointName(s.scene === item?.scene && item ? item : s);
@@ -185,6 +192,7 @@ function numberField(name, value, path, ref) {
 async function inspect(force = false) {
   if (!force && $('inspector').contains(document.activeElement)) return;
   const a = diagram.find(t => t.ref === active);
+  scripts.birth(a);
   $('selection').textContent = a ? pretty(a.name) : 'Inspect an actor';
   $('source').hidden = !a?.address;
   if (a?.address) $('source').href = codeUrl(a.address);
@@ -218,7 +226,8 @@ function updateHistory(info) {
     $('range').textContent = timeline.length ? '−' + ((session.frame - timeline[0].frame) / 59.73).toFixed(1) + ' s' : 'Rewind';
     $('now').textContent = 'Now';
   }
-  if (marks.map(m => m.id).join() === info.marks.map(m => m.id).join() && $('marks').childElementCount) return;
+  if (marks.map(m => m.id).join() === info.marks.map(m => m.id).join() && $('marks').childElementCount
+      && $('marks').querySelectorAll('img').length === marks.filter(m => pictures.has(m.id)).length) return;
   marks = info.marks;
   for (const id of pictures.keys()) if (!marks.some(m => m.id === id)) pictures.delete(id);
   $('marks').replaceChildren();
@@ -248,7 +257,8 @@ async function refresh(force = false) {
   if (!session.ready) return;
   await session.command({ action: 'view', all });
   await session.command({ action: 'history' });
-  await inspect(force);
+  if ($('story').hidden) await inspect(force);
+  else await scripts.refreshVariables();
 }
 async function execute(cmd) {
   if (cmd.action === 'checkpoints') {
@@ -257,16 +267,23 @@ async function execute(cmd) {
       .map(c => ({ save: c.name, scene: c.scene, place: checkpointName(c), life: c.life })) };
   }
   let result;
-  if (cmd.action === 'open') {
-    if (marks.length && !cmd.discard) throw new Error('This tab has saved frames. Confirm discard before switching checkpoints.');
+  if (scripts.busy && !['pause', 'view', 'inspect', 'history', 'sun'].includes(cmd.action))
+    throw new Error('Wait until the script has finished installing');
+  if (cmd.action === 'compare') {
+    result = await comparison.command(cmd);
+  } else if (cmd.action === 'open') {
+    if ((marks.length || scripts.dirty) && !cmd.discard) throw new Error('This tab has saved frames. Confirm discard before switching checkpoints.');
     result = await load(cmd.save);
   } else {
-    result = await session.command(cmd);
+    const change = ['apply_script', 'revert_script'].includes(cmd.action);
+    const before = change ? screen.toDataURL() : null;
+    result = scripts.handles(cmd) ? await scripts.command(cmd) : await session.command(cmd);
     const saved = result.bookmark || result.undo;
-    if (saved) pictures.set(saved.id, screen.toDataURL());
+    if (saved) pictures.set(saved.id, before || screen.toDataURL());
+    if (cmd.action === 'restore' || cmd.action === 'rewind') await scripts.restored();
     if (result.interrupted) toast('Input interrupted. You have control.');
   }
-  if (!['view', 'history', 'inspect', 'sun'].includes(cmd.action)) await refresh(true);
+  if (!['view', 'history', 'inspect', 'sun', 'script', 'scripts', 'export_ips'].includes(cmd.action)) await refresh(true);
   return result;
 }
 async function edit(cmd) {
@@ -390,7 +407,7 @@ function searchText(c) {
   return [c.name, c.scene, checkpointName(c), catalog.labels[c.scene]?.place, ...(c.tasks || [])].join(' ').toLowerCase();
 }
 async function switchTo(save) {
-  if (marks.length && !confirm('Loading a checkpoint clears this tab’s saved frames. Continue?')) return;
+  if ((marks.length || scripts.dirty) && !confirm('Loading a checkpoint clears this tab’s edits and saved frames. Continue?')) return;
   $('picker').close();
   await execute({ action: 'open', save, discard: true });
 }
@@ -445,7 +462,7 @@ async function main() {
   window.studioGame = { command: execute, get frame() { return session.frame; } };
   let refreshing = false;
   setInterval(async () => {
-    if (document.hidden || !session.ready || session.paused || refreshing || seeking) return;
+    if (document.hidden || !session.ready || session.paused || refreshing || seeking || scripts.busy) return;
     refreshing = true;
     try { await refresh(); } catch (e) { /* a task may end before its inspection */ }
     finally { refreshing = false; }
@@ -463,6 +480,8 @@ $('build').onclick = run(async () => {
 // by the stdio client and no agent command can evaluate a script here.
 let pairing = null;
 const agentLabels = {
+  compare: 'Checked in mGBA', scripts: 'Checked recent scripts', script: 'Read script source', apply_script: 'Applied a script',
+  revert_script: 'Reset a script', export_ips: 'Exported an IPS patch',
   view: 'Looked at the game', checkpoints: 'Searched the save bank', open: 'Opened a checkpoint',
   play: 'Handed back the controls', pause: 'Paused', step: 'Played input', move: 'Moved an actor',
   edit: 'Edited a field', history: 'Read saved frames', mark: 'Kept a frame', restore: 'Returned to a saved frame',

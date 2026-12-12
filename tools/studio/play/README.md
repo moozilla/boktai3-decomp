@@ -60,6 +60,63 @@ The CLI takes the same arguments as the tool plus the action name. For the
 complete input schemas see [mcp_server.py](mcp_server.py). The page also
 offers `window.studioGame.command({action:'view'})` to browser tests.
 
+## Edit the action that put a sprite on screen
+
+Click a sprite, then a procedure number under **Created by**. Studio records
+the GCL calls on the stack when the engine allocates the actor. Each link
+selects the statement that actually ran. A later instance can reuse the same
+address. Only allocations under native commands have this trail. To open a
+different procedure use **Scene scripts**, then a recent call or a number.
+The variable chips show the first element of each referenced field in live
+memory. Hover for the evidence behind a name.
+
+Try a checkpoint in [the Vanargand fight](../../../gcl/examples/vanargand.md)
+that starts at entrance 47. Choose the player and open 6161. In the call
+that has `entrance: 47`, change `x: 1280, z: 1280` to `x: 880, z: 1440`.
+The other entrance uses the same coordinates. Leave it alone. **Replay
+entrance** returns to the last quiet stretch of Continue and runs the
+changed script before the player appears. The new position puts the player
+in reach of the boss. In the local test the player arrives with 384 life
+instead of 460. Select the automatic saved frame to restore the previous
+position, life and script.
+
+**Apply on next call** keeps playing from the current point. Existing calls
+continue in their original storage. The next call goes to the replacement.
+Each version uses fresh cartridge space. Even after undo the game might
+still need the old code. Restart to reclaim that space. The live compiler
+supports existing procedures. Edit main, aliases or new procedures with
+the [offline project](../../gclsubset/README.md).
+
+An agent can use `studio_scripts` to find the active edits and calls,
+`studio_script` with `id` and the corresponding address from
+`origin.sites` to inspect a line, and `studio_apply_script` with a complete
+source or a unique find and replace. Set `preview` to compile without
+changing the game. Use `when: "entrance"` to replay from Continue. The same
+option works with `studio_revert_script`.
+
+## Check the patch on the cartridge game
+
+**Export IPS** (`studio_export_ips`) rebuilds all applied GCL edits on a fresh
+base and writes the IPS and editable sources under
+`build/studio/play/exports/<sha256>/`. Your battery, original ROM, temporary
+actor edits and unsaved drafts are outside the patch.
+
+**Check in mGBA** (`studio_compare`) pauses, applies the same patch to a
+temporary base copy and runs it in the [mGBA harness](../../emu/harness_path.py)
+from the same save. It replays up to 10,800 game input reads. The engines
+can take different numbers of video frames to reach the same read. The
+recorder samples the actual button mask, sunlight, scene, life and player
+coordinates at entry to `Input_UpdatePadStates`. The harness gets those
+buttons and light levels on its own input clock. Studio compares the
+buttons and gameplay fields at each read and the final RGB images. The
+first mismatch and changed pixels help diagnose a patch or port issue.
+
+The patch is active from boot in mGBA. An edit made midway in the port,
+a temporary drag, a different hardware timer phase or a different number
+of frames between inputs can produce differences. A match covers only the
+listed observations. No coverage is credited. mGBA uses a fresh temporary
+folder and never opens a live save for writing.
+
 ## Take over
 
 Press **Space** to play or pause. Use the arrows to move, Z and X for A and B,
@@ -82,7 +139,8 @@ build/venv/bin/python port/build_game.py -j 3
 build/venv/bin/python port/agent/gametypes.py -j 2
 node tools/studio/play/checkpoints.mjs
 build/venv/bin/python tests/tools/test_studio_play.py
-node --test port/tests/rewind.mjs port/tests/live_actors.mjs
+build/venv/bin/python tests/tools/test_studio_replay.py
+node --test port/tests/rewind.mjs port/tests/live_actors.mjs port/tests/live_scripts.mjs
 ```
 
 The game runs with the same fixed local noon as the headless port. The browser

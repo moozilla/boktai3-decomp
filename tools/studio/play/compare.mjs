@@ -1,0 +1,116 @@
+// Hold the two end frames separately. Only compare the screens after the
+// input reads have been compared. PPU timing and port video can differ.
+const $ = id => document.getElementById(id);
+const labels = { keys: 'Buttons', scene: 'Scene', life: 'Life', x: 'X', y: 'Height', z: 'Z' };
+function canvas() {
+  const e = document.createElement('canvas');
+  e.width = 240;
+  e.height = 160;
+  return e;
+}
+async function compareScreens(port, encoded) {
+  const native = canvas();
+  const img = new Image();
+  img.src = 'data:image/png;base64,' + encoded;
+  await img.decode();
+  if (img.naturalWidth !== 240 || img.naturalHeight !== 160) throw new Error('Unexpected mGBA image size');
+  const ctx = native.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+  const a = port.getContext('2d').getImageData(0, 0, 240, 160).data;
+  const b = ctx.getImageData(0, 0, 240, 160);
+  let count = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    if (a[i] === b.data[i] && a[i+1] === b.data[i+1] && a[i+2] === b.data[i+2]) continue;
+    b.data.set([255, 28, 114, 255], i);
+    count++;
+  }
+  ctx.putImageData(b, 0, 0);
+  return { count, screen: img.src, highlight: native.toDataURL() };
+}
+function show(data, pixels) {
+  const { first, final, patch, differences, polls, different } = data;
+  const sample = first || final;
+  $('check-title').textContent = different
+    ? different.toLocaleString() + ' of ' + polls.toLocaleString() + ' input reads differ'
+    : 'The games agree at all ' + polls.toLocaleString() + ' input reads';
+  $('wait').hidden = true;
+  $('rom-shot').hidden = false;
+  $('rom-shot').src = pixels.screen;
+  $('pixels').textContent = pixels.count ? pixels.count.toLocaleString() + ' pixels differ in the final image' : 'Final images match pixel for pixel';
+  $('see-diff').hidden = !pixels.count;
+  $('highlight').checked = false;
+  $('highlight').onchange = e => { $('rom-shot').src = e.target.checked ? pixels.highlight : pixels.screen; };
+  $('first-diff').textContent = first ? 'Values at the first difference, input read ' + (first.index + 1).toLocaleString()
+    : 'Values at the last input read';
+  $('game-states').replaceChildren();
+  for (const [key, label] of Object.entries(labels)) {
+    const row = $('game-states').insertRow();
+    for (const value of [label, sample.port[key], sample.rom[key], differences[key].toLocaleString()]) {
+      row.insertCell().textContent = value;
+    }
+    row.classList.toggle('off', sample.port[key] !== sample.rom[key]);
+  }
+  $('digest').textContent = patch ? 'IPS · SHA-256 ' + patch : 'Original game · no script patch';
+  $('check-note').textContent = 'Each game received the recorded buttons and sunlight from boot. Only the fields above and the last image are compared. Live actor edits stay in the browser.';
+  $('check-results').hidden = false;
+}
+export function createComparison({ session, execute, api }) {
+  let pending = false;
+  let generation = 0;
+  const dialog = $('comparison');
+  function reset() {
+    generation++;
+    pending = false;
+    $('compare').disabled = false;
+    $('review').hidden = true;
+    dialog.close();
+  }
+  async function command({ display = false }) {
+    if (pending) throw new Error('mGBA is already replaying this take');
+    const stamp = ++generation;
+    pending = true;
+    $('compare').disabled = true;
+    const save = session.checkpoint;
+    try {
+      if (!session.paused) await session.command({ action: 'pause' });
+      const { tape, edits, frame } = await session.command({ action: 'comparison' });
+      const port = canvas();
+      port.getContext('2d').drawImage($('screen'), 0, 0);
+      $('browser-shot').src = port.toDataURL();
+      $('rom-shot').hidden = true;
+      $('wait').hidden = false;
+      $('wait').textContent = 'Running the game…';
+      $('check-place').textContent = (save || 'New game') + '  /  Frame ' + frame;
+      $('rom-label').textContent = edits.length ? 'mGBA · patched game' : 'mGBA · original game';
+      $('check-results').hidden = true;
+      $('check-title').textContent = 'Replaying in mGBA…';
+      $('check-note').textContent = 'Studio is running a fresh copy with the same save and inputs. You can close this window and keep playing.';
+      $('review').textContent = 'Checking frame ' + frame + ' in mGBA…';
+      $('review').hidden = false;
+      if (display && !dialog.open) dialog.showModal();
+      const result = await api('compare', { save, tape, edits });
+      const pixels = await compareScreens(port, result.image);
+      if (stamp !== generation) throw new Error('Checkpoint changed during replay');
+      show(result, pixels);
+      const ok = !pixels.count && !result.different;
+      $('review').textContent = 'mGBA · Frame ' + frame + (ok ? ' matched' : ' differed') + ' →';
+      return { ...result, frame, save, pixelsDifferent: pixels.count };
+    } catch (e) {
+      if (stamp === generation) {
+        $('wait').textContent = 'Stopped';
+        $('check-title').textContent = 'Could not replay this take';
+        $('check-note').textContent = e.message;
+        $('review').hidden = true;
+      }
+      throw e;
+    } finally {
+      if (stamp === generation) {
+        pending = false;
+        $('compare').disabled = false;
+      }
+    }
+  }
+  $('review').onclick = () => dialog.showModal();
+  $('compare').onclick = () => execute({ action: 'compare', display: true });
+  return { command, reset };
+}

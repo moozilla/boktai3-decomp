@@ -1,11 +1,16 @@
 import { createRewind } from './rewind.mjs';
+import { createPollLog } from './poll-log.mjs';
+import { liveScripts } from './live-scripts.mjs';
 import { liveActors } from './live-actors.mjs';
 
 // One command path for the player and the MCP client. Everything, including
 // snapshot restoration, runs synchronously in the game's VBlank import.
 export function createDirector({ g, ex, tools, control, send, redraw, startSave }) {
   const history = createRewind(ex);
-  const actors = liveActors(g, tools);
+  const scripts = liveScripts(g, ex.memory);
+  const log = createPollLog(g, control);
+  const actors = liveActors(g, tools, scripts);
+  let entranceFrame = -1, arrivalFrame = -1;
   const paused = () => !!Atomics.load(control, 2);
   const setPause = on => Atomics.store(control, 2, on ? 1 : 0);
   let sequence = null;
@@ -17,14 +22,17 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave 
     return { ...g.lib.where(), paused: paused(), solar: Atomics.load(control, 3), revision };
   }
   function snapshot() {
-    return { ...state(), attribution: tools.captureAttribution() };
+    return { ...state(), polls: log.snapshot(), scripts: scripts.snapshot(), attribution: tools.captureAttribution() };
   }
   function bookmark(name, automatic = false) {
     name = String(name || '').trim().slice(0, 60) || 'Frame ' + g.frameNo;
     return history.mark(snapshot(), name, automatic);
   }
-  function restore(id) {
-    const saved = history.restore(id);
+  function restore(id, replay = false) {
+    const saved = replay ? history.returnToEntrance() : history.restore(id);
+    scripts.restore(saved.scripts, replay);
+    log.restore(saved.polls);
+    if (replay) ex.port_video_set_enabled(1);
     setPause(true);
     Atomics.store(control, 3, saved.solar);
     Atomics.store(control, 5, 0);
@@ -34,7 +42,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave 
     actors.invalidate();
     g.refresh();
     revision++;
-    redraw(saved.frame);
+    redraw(saved.frame, !replay);
     return { restored: id };
   }
   function settle(reason) {
@@ -45,6 +53,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave 
       history.remember(snapshot());
       send({ type: 'arrival', state: state() });
     } else {
+      if (current.replay) history.remember(snapshot());
       current.reply({ ...state(), played: g.frameNo - current.start, interrupted: reason });
     }
   }
@@ -82,6 +91,14 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave 
         const first = Math.max(0, Number(cmd.first) | 0);
         return { actor: { ...actor, fields: fields.slice(first, first + 80), total: fields.length, first } };
       }
+      case 'comparison': {
+        setPause(true);
+        const edits = scripts.list().edits.map(({ id }) => ({ id, source: scripts.active(id).source }));
+        return { tape: log.encode(), edits };
+      }
+      case 'scripts': return { ...scripts.list(), canReplay: history.canReplay() };
+      case 'active': return { edit: scripts.active(cmd.id) };
+      case 'variables': return { values: scripts.read(cmd.fields) };
       case 'history': return { history: history.list() };
       case 'mark': return { bookmark: bookmark(cmd.name) };
       case 'forget': history.forget(cmd.id); break;
@@ -119,6 +136,26 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave 
     }
     if (sequence && !['view', 'inspect', 'history'].includes(cmd.action))
       throw new Error('The game is playing an input sequence. Pause to take over.');
+    if (cmd.action === 'install') {
+      const install = scripts.plan(cmd.edit);
+      if (cmd.entrance && !history.canReplay())
+        throw new Error('A checkpoint at the main game loop is needed for an entrance replay');
+      const undo = bookmark('Before script ' + cmd.edit.id, true);
+      if (cmd.entrance) restore(null, true);
+      install();
+      revision++;
+      const installed = { undo, idChanged: cmd.edit.id, active: scripts.list().edits };
+      if (cmd.entrance) {
+        // Replay the last quiet stretch of Continue. Prior task instances
+        // have gone away. The engine allocates them from the new script.
+        start([{ frames: arrivalFrame - entranceFrame }], true, state => reply({ ...state, ...installed }));
+        sequence.replay = true;
+        return;
+      }
+      setPause(true);
+      reply({ ...state(), ...installed });
+      return;
+    }
     if (cmd.action === 'step') {
       start(cmd.steps, !!cmd.fast, reply);
       return;
@@ -127,7 +164,8 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave 
     reply({ ...state(), ...result });
   }
   function tick(n) {
-    if (renderFrom && n === renderFrom) ex.port_video_set_enabled(1);
+    if (sequence?.boot && n === entranceFrame) history.keepEntrance(snapshot());
+    if (n === renderFrom) ex.port_video_set_enabled(1);
     if (sequence) {
       if (!sequence.holds.length) {
         setPause(true);
@@ -138,7 +176,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave 
         settle('player took control');
       }
     }
-    if (ready && n % 12 === 0) history.remember(snapshot());
+    if (ready && !sequence?.replay && n % 12 === 0) history.remember(snapshot());
   }
   function input(physical) {
     if (!sequence) return physical;
@@ -151,11 +189,14 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave 
     // Match gameapi.frame(0), which consumes the first tick of the first
     // wait before returning keys. Do not render the skipped opening menus.
     steps[0].frames--;
-    renderFrom = steps.reduce((n, s) => n + s.frames, 0) - 3;
+    arrivalFrame = steps.reduce((n, s) => n + s.frames, 0);
+    if (!steps.at(-1).keys && steps.at(-1).frames > 3)
+      entranceFrame = arrivalFrame - steps.at(-1).frames;
+    renderFrom = arrivalFrame - 3;
     ex.port_video_set_enabled(0);
     start(steps, true, null, true);
   } else ready = true;
   return { tick, input, command, get fast() { return !!sequence?.fast; },
-    get trackActors() { return g.frameNo >= renderFrom; },
+    get trackActors() { return ready || g.frameNo >= renderFrom; },
     get showFrame() { return !sequence?.fast || !sequence.holds.length; } };
 }

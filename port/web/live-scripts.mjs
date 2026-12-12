@@ -1,0 +1,116 @@
+// Track the exact native GCL command on the stack when an object is born.
+// New procedures live in unused cartridge space. Each installed version gets
+// fresh storage, so an old callback can finish even after a script changes.
+const DIRECTORY = 0x08d5a860;
+const BODY = 0x08dd6ba0;
+const FREE = 0x08e88144;
+const LIMIT = 0x09000000;
+const SLOTS = 16992;
+const slot = id => DIRECTORY + (id - 1) * 4;
+const align = addr => (addr + 3) & ~3;
+
+export function liveScripts(g, memory) {
+  let free = FREE;
+  let installed = new Map(), recent = new Map(), origins = new Map();
+  const stack = [];
+  const original = new Map();
+  const trace = (fn, entry) => {
+    g.on(fn, args => stack.push(entry(args)));
+    g.on(fn, () => { stack.pop(); }, { exit: true });
+  };
+
+  trace('Script_Call', ([arg]) => ({ id: arg & 0x7fffffff }));
+  trace('Script_CallInlineProcedure', ([p]) => ({ site: p >>> 0 }));
+  trace('Script_ExecuteNativeCommand', ([p]) => ({ command: p >>> 0 }));
+  g.on('Script_GetProcedure', ([arg]) => {
+    const id = arg & 0x7fffffff;
+    if (!id || id > SLOTS) return;
+    const prev = recent.get(id);
+    recent.delete(id);
+    recent.set(id, { id, count: (prev?.count || 0) + 1, frame: g.frameNo });
+    if (recent.size > 192) recent.delete(recent.keys().next().value);
+  });
+  function allocated([address]) {
+    address >>>= 0;
+    if (!address) return;
+    origins.delete(address);
+    const command = stack.findLast(item => item.command)?.command;
+    if (!command) return;
+    const chain = [], sites = [];
+    for (let i = 0; i < stack.length; i++) {
+      if (!stack[i].id) continue;
+      if (chain.length) sites.push(stack[i - 1]?.site || null);
+      chain.push(stack[i].id);
+    }
+    sites.push(command);
+    origins.set(address, { actorId: g.u16(address + 16), command, chain, sites, frame: g.frameNo });
+    if (origins.size > 1024) origins.delete(origins.keys().next().value);
+  }
+  for (const fn of ['Task_Create', 'Task_CreateFromHeapEnd']) g.on(fn, allocated, { exit: true });
+
+  function origin(address, id) {
+    const found = origins.get(address);
+    return found?.actorId === id ? found : undefined;
+  }
+  function snapshot() {
+    return { recent: new Map(recent), origins: new Map(origins), installed };
+  }
+  function restore(state, keepEdits) {
+    stack.length = 0;
+    recent = new Map(state.recent);
+    origins = new Map(state.origins);
+    if (!keepEdits) {
+      for (const [id, word] of original) g.u32(slot(id), state.installed.get(id)?.entry ?? word);
+      installed = state.installed;
+    }
+  }
+  function list() {
+    return { free, recent: [...recent.values()].reverse(), edits: [...installed.values()].map(
+      ({ id, name, address, size }) => ({ id, name, address, size })) };
+  }
+  function active(id) {
+    return installed.get(id);
+  }
+
+  // Resolve variables against the current pointer, even after a room change.
+  function read(fields) {
+    if (!Array.isArray(fields) || fields.length > 512) throw new Error('Invalid variable list');
+    return fields.map(f => {
+      if (![0x02000700, 0x02000708, 0x02000710].includes(f.pointer) ||
+          !Number.isInteger(f.offset) || ![1, 2, 4].includes(f.width)) throw new Error('Invalid script field');
+      const a = g.u32(f.pointer) + f.offset + ((f.bit ?? 0) >> 3);
+      if (a < 0x02000000 || a + f.width > 0x02040000) return null;
+      if (f.bit != null) return (g.u8(a) >> (f.bit & 7)) & 1;
+      const prefix = f.signed ? 's' : 'u';
+      return g[prefix + (f.width * 8)](a);
+    });
+  }
+  function plan(edit) {
+    const { id, address, size, entry, source, remove } = edit;
+    if (!Number.isInteger(id) || id < 2 || id > SLOTS) throw new Error('Invalid procedure');
+    if (remove) {
+      if (!installed.has(id)) throw new Error('This procedure has no live edit');
+      return () => {
+        installed = new Map(installed);
+        installed.delete(id);
+        g.u32(slot(id), original.get(id));
+      };
+    }
+    if (typeof source !== 'string' || typeof edit.data !== 'string' || !Number.isInteger(entry)
+        || entry < 0 || entry > 0xffffffff || address !== free || BODY + (entry & 0xffffff) !== address
+        || !Number.isInteger(size) || size < 1 || size > 65535 || address + size > LIMIT)
+      throw new Error('Stale or invalid procedure. Compile it again.');
+    const data = Uint8Array.from(atob(edit.data), c => c.charCodeAt(0));
+    const dest = new Uint8Array(memory.buffer, address, size);
+    if (data.length !== size || dest.some(b => b)) throw new Error('The procedure does not fit in free space');
+    if (installed.size >= 128 && !installed.has(id)) throw new Error('Export these edits and start another session');
+    return () => {
+      if (!original.has(id)) original.set(id, g.u32(slot(id)));
+      dest.set(data);
+      g.u32(slot(id), entry);
+      free = align(address + size);
+      installed = new Map(installed).set(id, { ...edit, data: undefined });
+    };
+  }
+  return { list, plan, snapshot, restore, origin, read, active };
+}

@@ -1,0 +1,139 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createPollLog } from '../web/poll-log.mjs';
+import { liveScripts } from '../web/live-scripts.mjs';
+
+function hooks() {
+  const callbacks = new Map();
+  const enter = (fn, ...args) => callbacks.get(fn)(args);
+  const exit = (fn, ...args) => callbacks.get(fn + '.exit')(args);
+  const words = new Map();
+  function value(address, v) {
+    if (v !== undefined) words.set(address, v);
+    return words.get(address) || 0;
+  }
+  const g = {
+    on(fn, callback, { exit } = {}) { callbacks.set(fn + (exit ? '.exit' : ''), callback); },
+    u32: value, u16: value, s16: value, u8: value, frameNo: 43,
+  };
+  return { g, enter, exit };
+}
+
+test('only a live allocation during a GCL command inherits its call path', () => {
+  const { g, enter, exit } = hooks();
+  const game = liveScripts(g, null);
+  const task = 0x02004000;
+  g.u16(task + 16, 17);
+  enter('Script_Call', 6165);
+  enter('Script_CallInlineProcedure', 0x08da00d8);
+  enter('Script_Call', 914);
+  enter('Script_ExecuteNativeCommand', 0x08e0888a);
+  exit('Task_Create', task);
+  exit('Script_ExecuteNativeCommand');
+  exit('Script_Call');
+  exit('Script_CallInlineProcedure');
+  exit('Script_Call');
+  const snapshot = game.snapshot();
+  assert.deepEqual(game.origin(task, 17), {
+    actorId: 17, chain: [6165, 914], sites: [0x08da00d8, 0x08e0888a], command: 0x08e0888a, frame: 43,
+  });
+  assert.equal(game.origin(task, 18), undefined);
+  exit('Task_CreateFromHeapEnd', task);
+  assert.equal(game.origin(task, 17), undefined);
+  game.restore(snapshot);
+  assert.equal(game.origin(task, 17).chain[0], 6165);
+});
+
+test('old script pointers still point to their original bytes after edit, restore and branch', () => {
+  const { g } = hooks();
+  const memory = { buffer: new ArrayBuffer(0x09000000) };
+  const game = liveScripts(g, memory);
+  const id = 6161;
+  const slot = 0x08d5a860 + 4 * (id - 1);
+  g.u32(slot, 0x111);
+  const before = game.snapshot();
+  function compile(c) {
+    const address = game.list().free;
+    return { id, address, size: 2, entry: address - 0x08dd6ba0, data: btoa(c + 'x'), source: c };
+  }
+  const a = compile('A');
+  const stale = compile('B');
+  const install = game.plan(a);
+  assert.equal(g.u32(slot), 0x111);
+  install();
+  assert.equal(g.u32(slot), a.entry);
+  assert.throws(() => game.plan(stale), /Stale/);
+  const first = game.snapshot();
+  const b = compile('B');
+  game.plan(b)();
+  assert.equal(game.active(id).source, 'B');
+  assert.equal(g.u32(slot), b.entry);
+  game.restore(first);
+  assert.equal(game.active(id).source, 'A');
+  assert.equal(g.u32(slot), a.entry);
+  const c = compile('C');
+  assert.ok(c.address > b.address);
+  game.plan(c)();
+  game.restore(before, true);
+  assert.equal(g.u32(slot), c.entry);
+  game.plan({ id, remove: true })();
+  assert.equal(game.active(id), undefined);
+  assert.equal(g.u32(slot), 0x111);
+  game.restore(first);
+  assert.equal(g.u32(slot), a.entry);
+  game.restore(before);
+  assert.equal(g.u32(slot), 0x111);
+  for (const edit of [a,b,c]) assert.equal(new Uint8Array(memory.buffer)[edit.address], edit.source.charCodeAt(0));
+});
+
+test('reading a variable follows moved state and handles bit arrays', () => {
+  const { g } = hooks();
+  const game = liveScripts(g, null);
+  const field = { pointer: 0x02000710, width: 1, offset: 4, bit: 14 };
+  assert.deepEqual(game.read([field]), [null]);
+  g.u32(field.pointer, 0x02008000);
+  g.u8(0x02008005, 64);
+  assert.deepEqual(game.read([field]), [1]);
+  g.u32(field.pointer, 0x02008200);
+  assert.deepEqual(game.read([field]), [0]);
+  assert.throws(() => game.read([{ ...field, pointer: 0x02000000 }]));
+});
+
+test('recording input uses active-low keys and restoring a partial chunk cannot replace another take', () => {
+  const { g, enter } = hooks();
+  const control = new Int32Array(new SharedArrayBuffer(32));
+  control[3] = 232;
+  const log = createPollLog(g, control);
+  const tick = () => enter('Input_UpdatePadStates');
+  assert.throws(log.encode, /first input/);
+  g.u16(0x04000130, 0xfffd);
+  g.u32(0x02000710, 0x02007100);
+  g.u32(0x02000580, 0x02006500);
+  g.u16(0x02007128, 400);
+  g.u32(0x020076a4, 6165);
+  g.s16(0x02006530, -34);
+  for (let i = 0; i < 258; i++) tick();
+  const fork = log.snapshot();
+  tick();
+  const original = log.snapshot();
+  const take = Buffer.from(log.encode(), 'base64');
+  assert.equal(take.length, 259 * 16);
+  assert.equal(take.readUInt16LE(), 2);
+  assert.equal(take[2], 232);
+  assert.equal(take.readUInt32LE(4), 6165);
+  assert.equal(take.readUInt16LE(8), 400);
+  assert.equal(take.readInt16LE(10), -34);
+  g.u16(0x04000130, 0xfffe);
+  log.restore(fork);
+  tick();
+  const branch = Buffer.from(log.encode(), 'base64');
+  assert.equal(branch.readUInt16LE(258 * 16), 1);
+  log.restore(original);
+  assert.deepEqual(Buffer.from(log.encode(), 'base64'), take);
+  for (let i = 259; i < 10800; i++) tick();
+  assert.equal(Buffer.from(log.encode(), 'base64').length, 10800 * 16);
+  tick();
+  assert.throws(log.encode, /minutes/);
+  log.restore(fork);
+  assert.equal(Buffer.from(log.encode(), 'base64').length, 258 * 16);
+});

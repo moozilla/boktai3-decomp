@@ -1,7 +1,7 @@
 // Declarative edits shared by the Studio controls and the agent bridge.
 // Derive the address from a fresh task list and debug types on every edit.
 // No user-supplied addresses, pointer chasing or JS expressions cross here.
-export function liveActors(g, tools) {
+export function liveActors(g, tools, scripts) {
   const session = globalThis.crypto.randomUUID();
   let generation = 1;
   const cache = new Map();
@@ -59,7 +59,7 @@ export function liveActors(g, tools) {
       const type = g.types.params[t.update] || null;
       const box = visible.get(base);
       const actor = { ref: [session + '-' + generation, t.id, t.task, t.update].join('/'), name: t.update,
-        address: g.types.functions[t.update], type, player: base === player, id: t.id,
+        address: g.types.functions[t.update], type, player: base === player, id: t.id, origin: scripts?.origin(base, t.id),
         box: box && [box.x, box.y, box.w, box.h], pieces: box?.pieces };
       if (!type) return actor;
       const capacity = allocation(base);

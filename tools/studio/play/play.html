@@ -14,6 +14,7 @@
     <div><div class="eyebrow" id="area">Play and edit</div><h1 id="place">Starting the game…</h1></div>
     <div class="session-tools">
       <button id="connect" aria-pressed="false" aria-haspopup="dialog"><span></span>Connect agent</button>
+      <button id="compare" aria-haspopup="dialog" title="Check this play session against the cartridge game">Check in mGBA</button>
       <button id="browse" aria-haspopup="dialog"><i data-icon="grid"></i> Checkpoints</button>
       <button id="restart" title="Reload from the unmodified checkpoint"><i data-icon="restart"></i> Restart</button>
       <button id="help" aria-label="Keyboard controls" title="Keyboard controls"><i data-icon="keyboard"></i></button>
@@ -46,11 +47,14 @@
       <div id="shelf">
         <div class="row"><h2>Saved frames</h2><span>In this session</span></div>
         <div id="marks"></div>
+        <button id="review" class="link" aria-haspopup="dialog" hidden></button>
       </div>
     </section>
     <aside id="details" aria-label="Explore the current scene">
       <div id="live"><span class="indicator"></span><strong id="mode">Loading</strong><span id="counter"></span>
         <a id="script" title="Open this scene's GCL in Studio" hidden></a></div>
+      <div id="views"><button id="view-actors" aria-pressed="true">Actors</button><button id="view-script" aria-pressed="false">Scene scripts <span id="edit-count"></span></button></div>
+      <div id="objects">
       <div class="pad">
         <div class="row"><h2>In this scene</h2><button id="tasks" class="link" aria-pressed="false">All tasks</button></div>
         <div id="actors"></div>
@@ -58,6 +62,10 @@
       <div id="inspector" class="pad">
         <div class="row"><h2 id="selection">Inspect an actor</h2><a id="source" hidden>Open C ↗</a></div>
         <p id="hint">Select a sprite in the game to explore its state.</p>
+        <div id="birth" hidden>
+          <div class="row"><strong>Created by</strong><small id="born-at"></small></div>
+          <div id="chain"></div>
+        </div>
         <div id="move" hidden>
           <div id="axes"></div>
           <p class="muted">Drag in the game to move across the floor. Y sets height.</p>
@@ -67,13 +75,56 @@
           <div id="fields"></div><div class="row" id="pages"><button class="link" id="prev">Previous</button><small id="count"></small><button class="link" id="next">Next</button></div>
         </div>
       </div>
+      </div>
+      <section id="story" class="pad" hidden>
+        <div id="script-picker">
+          <select id="recent" aria-label="Recent procedure calls"></select>
+          <form id="by-id"><input id="pid" aria-label="Procedure number" placeholder="ID" type="number" min="0" max="16992" required><button>Go</button></form>
+        </div>
+        <div class="row"><h2 id="procedure">Scene script</h2><a id="full-script" hidden>Explore ↗</a></div>
+        <p id="call-info" class="muted"></p>
+        <div id="sourcebox">
+          <pre id="line-numbers" aria-hidden="true"></pre>
+          <textarea wrap="off" id="program" aria-label="Editable GCL source" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        </div>
+        <div id="variables" hidden></div>
+        <div id="script-act">
+          <button id="apply" title="Subsequent calls run the replacement">Apply on next call</button>
+          <button id="entrance" title="Replay from just before this room was loaded">Replay entrance</button>
+        </div>
+        <p id="build-info" role="status"></p>
+        <div class="row" id="export-tools">
+          <button id="revert" class="link">Reset script</button>
+          <button id="patch" class="link">Export IPS</button>
+        </div>
+      </section>
       <div class="environment"><label for="sun"><i data-icon="sun"></i> Sunlight</label>
         <input type="range" min="0" max="255" value="23" id="sun"><output id="lux">23</output></div>
     </aside>
   </div>
   <footer><div><kbd>↑↓←→</kbd> Move <kbd>Z</kbd> A <kbd>X</kbd> B <kbd>Space</kbd> Pause <kbd>R</kbd> Rewind</div>
-    <span>The game runs from your local build. Changes stay in this tab.</span></footer>
+    <span>Local play · Battery saves stay untouched.</span></footer>
 </main>
+<dialog id="comparison" aria-labelledby="check-title">
+  <form method="dialog" class="row">
+    <div><div class="eyebrow" id="check-place"></div><h2 id="check-title">Replaying in mGBA…</h2></div><button>Close</button>
+  </form>
+  <div class="twins">
+    <figure><figcaption>Browser port</figcaption><img id="browser-shot" alt="Browser game at the end of this take"></figure>
+    <figure><figcaption id="rom-label">Game Boy Advance</figcaption><div id="rom-screen"><span id="wait">Running the game…</span>
+      <img id="rom-shot" alt="Final image from mGBA" hidden></div></figure>
+  </div>
+  <div id="check-results" hidden>
+    <div class="row"><strong id="pixels"></strong><label id="see-diff"><input id="highlight" type="checkbox"> Mark changed pixels</label></div>
+    <p id="first-diff"></p>
+    <table aria-label="Differences at each input read">
+      <thead><tr><th>Field</th><th>Browser</th><th>mGBA</th><th>Unequal reads</th></tr></thead>
+      <tbody id="game-states"></tbody>
+    </table>
+    <small id="digest"></small>
+  </div>
+  <p id="check-note" role="status"></p>
+</dialog>
 <dialog id="picker">
   <form method="dialog" class="row"><h2>Go to a checkpoint</h2><button>Close</button></form>
   <input id="find" type="search" placeholder="Search places, scene numbers or running functions…" autocomplete="off" aria-label="Find a checkpoint">
@@ -81,7 +132,7 @@
 </dialog>
 <dialog id="pair">
   <form method="dialog" class="row"><h2>Connect a local agent</h2><button>Close</button></form>
-  <p>An agent running in this checkout can see the game, play, edit actors and return to saved frames. Your battery saves stay untouched.</p>
+  <p>An agent running in this checkout can see the game, play, edit actors, recompile scripts, export an IPS and return to saved frames. Your battery saves stay untouched.</p>
   <p>Give an agent this command for its MCP server. The command also works from the project root in a terminal with a JSON action.</p>
   <pre><code id="mcp-command">build/venv/bin/python tools/studio/play/mcp_server.py</code></pre>
   <p>Only connect on a computer you trust. Local programs with access to your project can also drive this session. Press a movement key to interrupt play or disconnect here at any time.</p>

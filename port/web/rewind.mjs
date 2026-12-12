@@ -31,6 +31,7 @@ function unchanged(words, offset, n, page) {
 
 export function createRewind(ex, { bytes = 80 * 1024 * 1024, limit = 160, marks = 12, undos = 6 } = {}) {
   const timeline = [];
+  let entrance = null;
   const bookmarks = new Map();
   let next = 1, used = 0, head = null;
 
@@ -91,8 +92,22 @@ export function createRewind(ex, { bytes = 80 * 1024 * 1024, limit = 160, marks 
     release(record);
     bookmarks.delete(id);
   }
+  // A private return point after Continue, before the room script runs.
+  // It shares the same page budget and cannot be erased by a UI action.
+  function keepEntrance(meta) {
+    if (entrance) throw new Error('Already saved the entrance');
+    const record = capture(meta);
+    if (used > bytes) { release(record); return; }
+    entrance = head = record;
+  }
   function restore(id) {
     const record = bookmarks.get(id) || timeline.find(r => r.id === id);
+    return load(record);
+  }
+  function canReplay() {
+    return !!entrance && entrance.sp === ex.__stack_pointer.value;
+  }
+  function load(record) {
     if (!record) throw new Error('That frame has expired');
     checkStack(ex, record.sp);
     const words = new Uint32Array(ex.memory.buffer);
@@ -103,7 +118,7 @@ export function createRewind(ex, { bytes = 80 * 1024 * 1024, limit = 160, marks 
     }
     // A bookmark may belong to another playthrough. Preserve named
     // alternatives, never splice two unrelated histories together.
-    if (record.name !== undefined) while (timeline.length) release(timeline.pop());
+    if (record.name !== undefined || record === entrance) while (timeline.length) release(timeline.pop());
     else while (timeline.at(-1) !== record) release(timeline.pop());
     head = record;
     return record.meta;
@@ -114,5 +129,5 @@ export function createRewind(ex, { bytes = 80 * 1024 * 1024, limit = 160, marks 
   function list() {
     return { bytes: used, budget: bytes, past: timeline.map(publicInfo), marks: [...bookmarks.values()].map(publicInfo) };
   }
-  return { remember, mark, forget, restore, list };
+  return { remember, mark, forget, restore, list, keepEntrance, canReplay, returnToEntrance: () => load(entrance) };
 }

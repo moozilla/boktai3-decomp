@@ -1,0 +1,273 @@
+// GCL source is compiled by the local project linker. Only the resulting
+// procedure and its directory entry enter the running game.
+const $ = id => document.getElementById(id);
+const showName = row => row.name?.startsWith('proc_') ? 'Procedure ' + row.id : row.name;
+const memoryAddress = n => '0x' + n.toString(16).padStart(8, '0').toUpperCase();
+const actions = new Set(['script', 'scripts', 'apply_script', 'revert_script', 'export_ips']);
+
+export async function api(action, payload) {
+  const response = await fetch('/api/play/script/' + action, {
+    method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'application/json' },
+  });
+  if (!response.ok && !response.headers.get('content-type')?.includes('application/json'))
+    throw new Error('Could not reach the script compiler');
+  const data = await response.json();
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+function changeText(cmd, previous) {
+  if (typeof cmd.source === 'string') return cmd.source;
+  if (typeof cmd.find !== 'string' || !cmd.find.length || typeof cmd.replace !== 'string')
+    throw new Error('Supply either a complete procedure or find and replace');
+  const loc = previous.indexOf(cmd.find);
+  if (loc < 0 || previous.indexOf(cmd.find, loc + 1) >= 0)
+    throw new Error('The original text must occur exactly once. Read the current source first.');
+  return previous.slice(0, loc) + cmd.replace + previous.slice(loc + cmd.find.length);
+}
+
+export function createScriptPanel({ session, execute, toast }) {
+  const drafts = new Map();
+  let current, scene, state, serial = 0, busy = false;
+  const source = $('program');
+  const opened = () => !$('story').hidden;
+  const message = (text, bad = false) => {
+    $('build-info').textContent = text;
+    $('build-info').classList.toggle('bad', bad);
+  };
+  const run = f => async (...args) => {
+    try { await f(...args); } catch (e) { if (opened()) message(e.message, true); else toast(e.message, true); }
+  };
+
+  function actorMode() {
+    $('objects').hidden = false;
+    $('story').hidden = true;
+    $('desk').classList.remove('writing');
+    $('view-actors').setAttribute('aria-pressed', true);
+    $('view-script').setAttribute('aria-pressed', false);
+  }
+  function scriptMode() {
+    $('objects').hidden = true;
+    $('story').hidden = false;
+    $('desk').classList.add('writing');
+    $('view-actors').setAttribute('aria-pressed', false);
+    $('view-script').setAttribute('aria-pressed', true);
+  }
+  function reset() {
+    serial++;
+    current = state = scene = null;
+    drafts.clear();
+    $('edit-count').textContent = '';
+    actorMode();
+  }
+  function setScene(id) { scene = id; }
+  function birth(a) {
+    const origin = a?.origin;
+    $('birth').hidden = !origin?.chain.length;
+    if ($('birth').hidden) return;
+    $('born-at').textContent = 'Frame ' + origin.frame;
+    $('chain').replaceChildren();
+    origin.chain.forEach((id, i) => {
+      const b = document.createElement('button');
+      b.title = 'Open procedure ' + id + ' at this call';
+      b.textContent = id;
+      b.onclick = run(() => open(id, origin.sites[i]));
+      if (i) $('chain').append('›');
+      $('chain').append(b);
+    });
+  }
+  async function read(id, address) {
+    const [base, { edit }] = await Promise.all([api('source', { id, address }), session.command({ action: 'active', id })]);
+    const row = { ...base, ...edit, edited: !!edit };
+    if (edit) {
+      // The last allocation may predate this edit. Only highlight a line
+      // if it actually belongs to the currently installed version.
+      row.statement = row.packets.filter(p => p.address <= address && address < p.address + p.size)
+        .sort((a, b) => a.size - b.size)[0];
+    }
+    const { values } = await session.command({ action: 'variables', fields: row.variables });
+    row.variables.forEach((f, i) => { f.value = values[i]; });
+    return row;
+  }
+  async function refreshVariables() {
+    const row = current;
+    if (!opened() || busy || !row?.variables.length) return;
+    const { values } = await session.command({ action: 'variables', fields: row.variables });
+    if (current !== row) return;
+    row.variables.forEach((f, i) => { f.value = values[i]; });
+    variables(row.variables);
+  }
+  async function sync() {
+    state = await session.command({ action: 'scripts' });
+    const count = state.edits.length;
+    $('edit-count').textContent = count ? '· ' + count : '';
+    $('patch').disabled = !count || busy;
+    $('patch').textContent = count ? 'Export IPS (' + count + ')' : 'Export IPS';
+    return state;
+  }
+  function selectors(id) {
+    const select = $('recent');
+    select.replaceChildren();
+    const seen = new Set();
+    function add(pid, label) {
+      if (!pid || seen.has(pid)) return;
+      select.add(new Option(label, String(pid)));
+      seen.add(pid);
+    }
+    add(scene, 'Current scene · ' + scene);
+    for (const row of state.edits) add(row.id, 'Edited · ' + showName(row));
+    for (const row of state.recent) add(row.id, 'Frame ' + row.frame + ' · ' + row.id);
+    add(id, 'Procedure ' + id);
+    select.value = String(id);
+  }
+  function lines() {
+    const n = source.value.split('\n').length;
+    $('line-numbers').textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n');
+    $('line-numbers').scrollTop = source.scrollTop;
+  }
+  function variables(fields) {
+    $('variables').hidden = !fields.length;
+    $('variables').replaceChildren(...fields.map(f => {
+      const tag = document.createElement('code'), val = document.createElement('b');
+      tag.textContent = (f.name ? '$' + f.name : f.storage) + ' ';
+      val.textContent = f.value ?? '—';
+      tag.title = (f.evidence || f.storage) + (f.count > 1 ? ' · showing the first value' : '');
+      tag.append(val);
+      return tag;
+    }));
+  }
+  function buttons() {
+    const disabled = busy || !current || current.id < 2;
+    $('apply').disabled = disabled;
+    $('entrance').disabled = disabled || !state?.canReplay;
+    $('revert').disabled = busy || !current || (!current.edited && !drafts.has(current.id));
+    $('patch').disabled = busy || !state?.edits.length;
+    source.disabled = busy || !current;
+    source.readOnly = current?.id < 2;
+  }
+  async function open(id, address, { pause = true } = {}) {
+    if (busy) return;
+    if (!Number.isInteger(id)) throw new Error('Select a script from the list or enter its number');
+    if (pause && !session.paused) await session.command({ action: 'pause' });
+    scriptMode();
+    const stamp = ++serial;
+    message('Opening procedure ' + id + '…');
+    const [row] = await Promise.all([read(id, address), sync()]);
+    if (stamp !== serial) return;
+    current = row;
+    selectors(id);
+    $('procedure').textContent = showName(row);
+    $('pid').value = id;
+    $('full-script').hidden = false;
+    $('full-script').href = '/scripts#' + id;
+    const call = state.recent.find(t => t.id === id);
+    const statement = row.statement;
+    const info = [memoryAddress(row.address), row.size + ' bytes', row.edited ? 'Edited' : null,
+      statement ? 'Line ' + statement.line + ' · ' + statement.kind : call ? 'Last call at frame ' + call.frame : null];
+    $('call-info').textContent = info.filter(Boolean).join('  /  ');
+    source.value = drafts.get(id) ?? row.source;
+    lines();
+    variables(row.variables);
+    buttons();
+    source.scrollTop = source.scrollLeft = 0;
+    if (statement && !drafts.has(id)) {
+      const n = statement.line - 1;
+      const content = source.value.split('\n');
+      const start = content.slice(0, n).reduce((a, s) => a + s.length + 1, 0);
+      source.focus({ preventScroll: true });
+      source.setSelectionRange(start, start + (content[n] || '').length);
+      source.scrollTop = Math.max(0, n * 19 - source.clientHeight / 3);
+      source.scrollLeft = 0;
+    }
+    message(id < 2 ? 'The shared entry blocks require an offline build.'
+      : 'Apply on the next call, or replay from just before the room loads. Only script edits go into the IPS.');
+  }
+
+  async function command(cmd) {
+    if (cmd.action === 'scripts') return sync();
+    if (cmd.action === 'script') {
+      const row = await read(cmd.id, cmd.address);
+      const { packets, entry, ...small } = row;
+      return cmd.packets ? row : small;
+    }
+    if (cmd.action === 'export_ips') {
+      const list = await sync();
+      const edits = await Promise.all(list.edits.map(async ({ id }) => {
+        const { edit } = await session.command({ action: 'active', id });
+        return { id, source: edit.source };
+      }));
+      const { patch, ...receipt } = await api('export', { edits });
+      if (cmd.download) {
+        const a = document.createElement('a');
+        a.download = 'boktai3-scripts.ips';
+        a.href = 'data:application/octet-stream;base64,' + patch;
+        a.click();
+      }
+      message('Exported ' + receipt.bytes + ' bytes. A copy and its sources are in ' + receipt.directory + '.');
+      return receipt;
+    }
+    if (busy) throw new Error('A script is already being applied');
+    if (!Number.isInteger(cmd.id) || cmd.id < 2) throw new Error('Choose a procedure other than main or the shared entry');
+    busy = true;
+    buttons();
+    const version = serial;
+    let result;
+    try {
+      message('Compiling the replacement…');
+      const id = cmd.id, entrance = cmd.when === 'entrance';
+      const status = await sync();
+      let edit = { id, remove: true };
+      if (cmd.action === 'apply_script') {
+        const previous = await read(id);
+        const text = changeText(cmd, previous.source);
+        if (text === previous.source) throw new Error('The script is unchanged');
+        if (drafts.has(id) && drafts.get(id) !== text) throw new Error('This tab has a different draft for the same script');
+        const compiled = await api('compile', { id, source: text, free: status.free });
+        if (cmd.preview) {
+          message('Compiled ' + compiled.size + ' bytes. The game is unchanged.');
+          return { id, preview: true, size: compiled.size, oldSize: previous.size, source: text };
+        }
+        edit = { ...compiled, source: text };
+      }
+      if (version !== serial) throw new Error('The selected script changed while compiling');
+      message(entrance ? 'Playing the entrance…' : 'Installing the new procedure…');
+      result = await session.command({ action: 'install', edit, entrance });
+      drafts.delete(id);
+    } finally {
+      busy = false;
+      buttons();
+    }
+    if (opened()) await open(cmd.id, undefined, { pause: false });
+    else await sync();
+    const notice = cmd.action === 'revert_script' ? 'Original script restored' :
+      (cmd.when === 'entrance' ? 'Replayed the entrance' : 'Installed for the next call');
+    message(notice + '. Use the saved frame to undo.');
+    if (!opened()) toast(notice);
+    return result;
+  }
+  $('view-actors').onclick = run(async () => { actorMode(); await execute({ action: 'pause' }); });
+  $('view-script').onclick = run(() => open(current?.id || scene));
+  $('recent').onchange = run(() => open(Number($('recent').value)));
+  $('by-id').onsubmit = e => { e.preventDefault(); run(() => open(Number($('pid').value)))(); };
+  $('full-script').onclick = e => { e.preventDefault(); peek(e.currentTarget.href); };
+  source.onscroll = () => { $('line-numbers').scrollTop = source.scrollTop; };
+  source.oninput = () => {
+    if (source.value === current.source) drafts.delete(current.id);
+    else drafts.set(current.id, source.value);
+    lines();
+    buttons();
+  };
+  for (const [button, when] of [['apply', 'next'], ['entrance', 'entrance']]) {
+    $(button).onclick = run(() => execute({ action: 'apply_script', id: current.id, source: source.value, when }));
+  }
+  $('revert').onclick = run(async () => {
+    if (drafts.delete(current.id)) return open(current.id);
+    await execute({ action: 'revert_script', id: current.id, when: state?.canReplay ? 'entrance' : 'next' });
+  });
+  $('patch').onclick = run(() => execute({ action: 'export_ips', download: true }));
+  return { setScene, birth, reset, command, refreshVariables, get busy() { return busy; }, handles: cmd => actions.has(cmd.action),
+    get dirty() { return drafts.size || state?.edits.length; },
+    async restored() {
+      await sync();
+      if (opened() && current) await open(current.id);
+    } };
+}
