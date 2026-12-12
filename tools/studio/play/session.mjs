@@ -75,7 +75,7 @@ export function createSession({ canvas, onState, onError, onReturn }) {
       const s = game = {
         control: new Int32Array(new SharedArrayBuffer(32)),
         header: new Int32Array(mailbox, 0, 2), data: new Uint8Array(mailbox, 8),
-        waiting: new Map(), queue: [], ready: false, frame: 0, fail, save, setup: trial?.setup,
+        waiting: new Map(), queue: [], ready: false, frame: 0, fail, save, setup: trial?.setup, courses: trial?.courses,
         audioBuffer: new SharedArrayBuffer(16 + 8 * 16384),
       };
       Atomics.store(s.control, 3, 232);
@@ -133,7 +133,15 @@ export function createSession({ canvas, onState, onError, onReturn }) {
           else if (m.type === 'fatal') error(m.text);
         };
         attachAudio(s);
-        worker.postMessage({ wasm, rom, save: data, live: true, mods, scripts: trial?.scripts,
+        // The only provider of these ranges is the local typed course
+        // compiler. Keep the original cartridge buffer for ordinary starts.
+        const cartridge = trial?.patches?.length ? rom.slice(0) : rom;
+        for (const patch of trial?.patches || []) {
+          const bytes = Uint8Array.from(atob(patch.data), c => c.charCodeAt(0));
+          new Uint8Array(cartridge, patch.address - 0x08000000, bytes.length).set(bytes);
+        }
+        worker.postMessage({ wasm, rom: cartridge, save: data, live: true, mods, scripts: trial?.scripts,
+          watch: trial?.watch, free: trial?.free, course: trial?.setup?.course,
           controlBuffer: s.control.buffer, mailboxBuffer: mailbox, audioBuffer: s.audioBuffer });
       }).catch(e => error(e.message));
     });
@@ -178,7 +186,7 @@ export function createSession({ canvas, onState, onError, onReturn }) {
         throw new Error('Only a script change on the next call can be sent to the parked game');
       return sendCommand(original, cmd);
     },
-    get setup() { return game?.setup; }, get parked() { return !!original; },
+    get courses() { return game?.courses; }, get setup() { return game?.setup; }, get parked() { return !!original; },
     get ready() { return !!game?.ready; }, get checkpoint() { return game?.save; },
     get paused() { return game ? !!Atomics.load(game.control, 2) : true; },
     get frame() { return game?.frame; }, get arrivalFrame() { return game?.arrivalFrame; } };

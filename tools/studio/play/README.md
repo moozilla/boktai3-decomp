@@ -143,6 +143,68 @@ poll and pixel, if any. The companion picture shows the arrival. The
 compressed list records the first frame of each C function in each of
 two intervals, loading the room and playing after arrival.
 
+### Follow a change back to C
+
+In **Actors**, choose a field and follow it while the game plays. Use
+**Trace** to look up a function, find a save or room where it runs, and
+replay a specific call. The **Play** link in the code browser starts the
+same search. The survey above populates the list. You can also record
+one checkpoint without running the whole survey.
+
+For example, in checkpoint 0070 the player takes damage when approaching
+Vanargand. Here is how to find out who set the amount.
+
+1. Use `studio_view` and `studio_inspect` to find the player and the life
+   field. Give `studio_follow` its `ref`, `field` and this input sequence.
+
+   ```json
+   [{"keys":"up","frames":15},{"keys":"b","frames":3},{"frames":15},
+    {"keys":"b","frames":3},{"frames":15},{"keys":"a","frames":3},{"frames":24}]
+   ```
+
+2. Read `witness.transitions`. In the unedited game, frame 1749 takes life
+   from 460 to 384 inside `PlayerContact_ApplyTerrainDamage`. Use
+   `studio_history` to restore `undo.id`. Pass that transition's path of
+   `{name,nth}` pairs to `studio_watch` with `at: 1749` and the same steps.
+   The function calls `DamageNumberDisplay_Show` and clears a second
+   field at offset 0x442.
+3. Rewind, refresh the actor reference and follow the second field.
+   `PlayerContact_ApplyResponse` queues 76 on frame 1748. This is why
+   watching only the function that updates life misses the contact.
+4. To start with a function instead, use `studio_examples` with a name or
+   address. Give `studio_example` a result's `name`, `key` and `phase`.
+   Pass `inside` to replay a child. Each `nth` counts same-name calls
+   under that parent, starting at one. Use `studio_return` to resume.
+
+The observer samples at C calls and returns. It stops on a difference
+that lasts until the end of an input frame. A store that reverses within
+one call may go unseen. The reported path narrows the interval. It does
+not identify a Thumb instruction. Inspect `dropped` for ring overflow.
+The memory comparison includes effects of nested calls. The field list
+uses known C types, leaving untyped bytes separate. An example's mGBA
+result covers the *recorded* actions with the original scripts. Run
+**Compare** again to check your own inputs or edits.
+
+### Race a course without changing the parked game
+
+Open [Coffin Bike](/bike), load **Six Switches** under **Challenges**,
+then choose **Test ride**. Hold A and S on the keyboard for L and R.
+Steer down through the first pair of pickups, then alternate lanes at
+the gates. In a test ride, collecting all 16 and finishing in 16.439 earned S.
+Boosting straight through earned A.
+
+An agent can read a layout with `studio_course`, then use
+`studio_try_course` with `project: {version: 1, courses: [source]}`.
+When `scripts` is absent the editor adds the course's launch shortcut.
+An explicit array supplies the complete set of script edits instead.
+The race uses a copy of save 0071 if present or a staged battery.
+Save files stay unchanged. `studio_project` returns the active courses,
+save and script edits. Use `studio_export_ips` with `coursesOnly: true`
+for a patch that leaves the regular story entry alone. The full export
+includes the shortcut and writes an editable `project.json` alongside
+the patch. Use `studio_return` with `discard: true` after exporting.
+The shortcut and progress stay in the trial.
+
 ### Keep working on a patch
 
 **Save scripts** downloads the applied changes as a JSON array. **Open
@@ -382,6 +444,9 @@ node tools/studio/play/checkpoints.mjs
 build/venv/bin/python tests/tools/test_studio_play.py
 build/venv/bin/python tests/tools/test_studio_replay.py
 build/venv/bin/python tests/tools/test_studio_rooms.py
+build/venv/bin/python tests/tools/test_studio_examples.py
+build/venv/bin/python tests/tools/test_studio_survey.py
+node --test port/tests/call_watch.mjs
 build/venv/bin/python tests/tools/test_area_labels.py
 node --test port/tests/room_editing.mjs port/tests/rewind.mjs port/tests/live_actors.mjs port/tests/live_scripts.mjs port/tests/live_mods.mjs
 ```

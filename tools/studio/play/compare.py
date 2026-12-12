@@ -71,7 +71,7 @@ def compare_reads(rows, data):
             "final": {"port": port, "rom": rom}}
 
 
-def replay(tape, save, edits, setup=None):
+def replay(tape, save, edits, setup=None, *, courses=None):
     from emu.harness_path import harness
     from showcase.rom import ips
     from PIL import Image
@@ -82,7 +82,7 @@ def replay(tape, save, edits, setup=None):
     if save is not None and not checkpoint:
         raise ValueError("Choose one of this checkout's saves")
     with _compile:
-        patch = export(edits) if edits else None
+        patch = export(edits, courses) if edits or courses else None
     CACHE.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
         out = Path(tmp)
@@ -90,7 +90,11 @@ def replay(tape, save, edits, setup=None):
             from .staging import staging_save
             if not isinstance(setup, dict):
                 raise ValueError("Expected a staged room")
-            battery = staging_save(save, setup["scene"], setup["entrance"])
+            if setup.get("course"):
+                from . import course
+                battery, _ = course.battery(save)
+            else:
+                battery = staging_save(save, setup["scene"], setup["entrance"])
             if hashlib.sha256(battery).hexdigest() != setup["digest"]:
                 raise ValueError("The source save changed since starting this trial")
             checkpoint = out / "trial.sav"

@@ -95,8 +95,11 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     state = await session.command({ action: 'scripts' });
     const count = state.edits.length;
     $('edit-count').textContent = count ? '· ' + count : '';
-    $('patch').disabled = !count || busy;
-    $('save-project').hidden = $('export-take').hidden = !count;
+    const available = !!count || !!session.courses;
+    $('patch').disabled = !available || busy;
+    $('save-project').hidden = $('export-take').hidden = !available;
+    $('save-project').textContent = session.courses ? 'Save project' : 'Save scripts';
+    $('export-take').textContent = session.courses ? 'Export trial IPS' : 'Export IPS';
     $('patch').textContent = count ? 'Export IPS (' + count + ')' : 'Export IPS';
     return state;
   }
@@ -138,7 +141,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     $('repeat-input').hidden = !state?.repeatFrames;
     $('repeat-input').disabled = disabled;
     $('revert').disabled = busy || !current || (!current.edited && !drafts.has(current.id));
-    $('patch').disabled = busy || !state?.edits.length;
+    $('patch').disabled = busy || (!state?.edits.length && !session.courses);
     source.disabled = busy || !current;
     source.readOnly = current?.id < 2;
   }
@@ -229,7 +232,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     }
   }
   async function command(cmd, position) {
-    if (cmd.action === 'project') return { edits: await project() };
+    if (cmd.action === 'project') return { edits: await project(), courses: session.courses, save: session.checkpoint };
     if (cmd.action === 'apply_scripts') {
       const result = await applyAll(cmd);
       if (!cmd.preview && opened() && current) await open(current.id, undefined, { pause: false });
@@ -248,14 +251,16 @@ export function createScriptPanel({ session, execute, toast, pane }) {
         const { edit } = await session.command({ action: 'active', id });
         return { id, source: edit.source };
       }));
-      const { patch, ...receipt } = await api('export', { edits });
+      const courses = session.courses;
+      if (cmd.coursesOnly && !courses) throw new Error('Open a course project first');
+      const { patch, ...receipt } = await api('export', { edits: cmd.coursesOnly ? [] : edits, courses });
       if (cmd.download) {
         const a = document.createElement('a');
-        a.download = 'boktai3-scripts.ips';
+        a.download = courses ? (cmd.coursesOnly ? 'boktai3-course.ips' : 'boktai3-trial.ips') : 'boktai3-scripts.ips';
         a.href = 'data:application/octet-stream;base64,' + patch;
         a.click();
       }
-      if (!opened()) toast('Exported ' + receipt.bytes + ' bytes of script changes.');
+      if (!opened()) toast('Exported ' + receipt.bytes + ' bytes of changes.');
       message('Exported ' + receipt.bytes + ' bytes. A copy and its sources are in ' + receipt.directory + '.');
       return receipt;
     }

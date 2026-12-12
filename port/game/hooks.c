@@ -29,6 +29,7 @@
 #define EVENT_WORDS 6u /* kind|address, frame, r0..r3 (exit: r0 = result) */
 #define EVENT_EXIT 1u  /* low bit of word 0: addresses are halfword aligned */
 #define EVENT_FRAME 0xfffffffeu
+#define EVENT_CHANGE 0xfffffffcu
 /* The headless ledger records first-entry input ticks in unused wasm RAM. */
 #define COVERAGE_TICKS_BASE 0x03800000u
 
@@ -74,7 +75,7 @@ static uint32_t index_of(uint32_t address)
     return (address - ROM_CODE_BASE) >> 1;
 }
 
-static void record(uint32_t word0, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
+static void append(uint32_t word0, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
 {
     uint32_t *event;
     if (state.count >= state.capacity) {
@@ -89,6 +90,52 @@ static void record(uint32_t word0, uint32_t a0, uint32_t a1, uint32_t a2, uint32
     event[4] = a2;
     event[5] = a3;
     state.count++;
+}
+
+/* Studio can follow one actor field while tracing. Sample at C boundaries
+ * only. An event identifies the interval of a change, including inside
+ * nested callbacks. A cartridge store requires an independent ROM replay.
+ * Existing traces, including their fourth argument, keep the same format. */
+static uint32_t sample_address, sample_width, sample_value;
+
+static uint32_t sample(void)
+{
+    const uint8_t *p = (const uint8_t *)(uintptr_t)sample_address;
+    uint32_t value = p[0];
+    if (sample_width >= 2)
+        value |= (uint32_t)p[1] << 8;
+    if (sample_width == 4)
+        value |= (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+    return value;
+}
+
+int port_hook_sample(uint32_t address, uint32_t width)
+{
+    if (!address && !width) {
+        sample_address = 0;
+        return 1;
+    }
+    if (width != 1 && width != 2 && width != 4)
+        return 0;
+    if (address - 0x02000000u > 0x40000u - width &&
+        address - 0x03000000u > 0x8000u - width)
+        return 0;
+    sample_address = address;
+    sample_width = width;
+    sample_value = sample();
+    return 1;
+}
+
+static void record(uint32_t word0, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
+{
+    if (sample_address) {
+        uint32_t value = sample();
+        if (value != sample_value) {
+            append(EVENT_CHANGE, sample_address, sample_value, value, sample_width);
+            sample_value = value;
+        }
+    }
+    append(word0, a0, a1, a2, a3);
 }
 
 void port_hook_frame(uint32_t frame)

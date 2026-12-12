@@ -11,8 +11,10 @@ const SLOTS = 16992;
 const slot = id => DIRECTORY + (id - 1) * 4;
 const align = addr => (addr + 3) & ~3;
 
-export function liveScripts(g, memory) {
-  let free = FREE;
+export function liveScripts(g, memory, start = FREE) {
+  if (!Number.isInteger(start) || start < FREE || start > LIMIT || start % 4)
+    throw new Error('Invalid start of free script space');
+  let free = start;
   let installed = new Map(), recent = new Map(), origins = new Map();
   let visited = new Map();
   const stack = [];
@@ -175,5 +177,10 @@ export function liveScripts(g, memory) {
     };
   }
   const plan = edit => planMany([edit]);
-  return { list, plan, planMany, snapshot, restore, origin, read, active, visit, changes };
+  function context() {
+    const chain = stack.filter(entry => entry.id).map(entry => entry.id);
+    const command = stack.findLast(entry => entry.command)?.command;
+    return chain.length || command ? { chain, command } : undefined;
+  }
+  return { context, list, plan, planMany, snapshot, restore, origin, read, active, visit, changes };
 }

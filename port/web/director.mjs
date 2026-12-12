@@ -1,3 +1,4 @@
+import { callPath, watchCall, followField } from './call-watch.mjs';
 import { createRewind } from './rewind.mjs';
 import { registry } from './room-events.mjs';
 import { createTake } from './input-take.mjs';
@@ -8,9 +9,9 @@ import { liveActors } from './live-actors.mjs';
 
 // One command path for the player and the MCP client. Everything, including
 // snapshot restoration, runs synchronously in the game's VBlank import.
-export function createDirector({ g, ex, tools, control, send, redraw, startSave, runMod, initialScripts }) {
+export function createDirector({ g, ex, tools, control, send, redraw, startSave, runMod, initialScripts, initialWatch, free, course }) {
   const history = createRewind(ex);
-  const scripts = liveScripts(g, ex.memory);
+  const scripts = liveScripts(g, ex.memory, free);
   if (initialScripts?.length) scripts.planMany(initialScripts)();
   const log = createPollLog(g, control);
   const take = createTake();
@@ -62,16 +63,18 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
   function settle(reason) {
     const current = sequence;
     sequence = null;
+    const witness = current.probe?.finish();
+    const evidence = witness ? { witness, undo: current.undo } : {};
     if (current.boot) {
       ready = true;
       history.remember(snapshot());
-      send({ type: 'arrival', state: state() });
+      send({ type: 'arrival', state: { ...state(), ...evidence } });
     } else {
-      if (current.replay) history.remember(snapshot());
-      current.reply({ ...state(), played: g.frameNo - current.start, interrupted: reason });
+      if (current.replay || witness) history.remember(snapshot());
+      current.reply({ ...state(), ...evidence, played: g.frameNo - current.start, interrupted: reason });
     }
   }
-  function start(steps, fast, reply, boot = false) {
+  function holdsFor(steps, fast, boot = false) {
     if (!Array.isArray(steps) || !steps.length || steps.length > 128)
       throw new Error('Use 1 to 128 input steps');
     const holds = steps.map(({ frames, keys }) => {
@@ -83,7 +86,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     });
     if (holds.reduce((n, h) => n + h.frames, 0) > (fast ? 3600 : 900))
       throw new Error('Use at most 900 frames at play speed or 3600 at fast speed');
-    begin(holds, fast, reply, boot);
+    return holds;
   }
   function begin(holds, fast, reply, boot = false) {
     sequence = { holds, fast, reply, boot, start: g.frameNo };
@@ -207,8 +210,26 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
       reply({ ...state(), ...installed });
       return;
     }
+    if (cmd.action === 'watch' || cmd.action === 'follow') {
+      const steps = cmd.steps || [{ frames: 180 }];
+      const holds = holdsFor(steps, true);
+      const end = g.frameNo + holds.reduce((sum, h) => sum + h.frames, 0);
+      const at = cmd.at ?? g.frameNo;
+      if (!Number.isInteger(at) || at < g.frameNo || at >= end)
+        throw new Error('Begin watching inside the requested input sequence');
+      const target = cmd.action === 'follow' ? actors.target(cmd.ref, cmd.field) : null;
+      if (target && (at !== g.frameNo || !ex.port_hook_sample))
+        throw new Error('Follow from the current frame with a fresh port build');
+      const path = target ? null : callPath(g, cmd.path || [cmd.name]);
+      const undo = bookmark('Before tracing ' + (target?.path || path.at(-1).name), true);
+      const arm = () => target ? followField(g, ex, target) : watchCall(g, ex, path, scripts.context);
+      const probe = at === g.frameNo ? arm() : null;
+      begin(holds, true, reply);
+      Object.assign(sequence, { undo, probe, arm, at });
+      return;
+    }
     if (cmd.action === 'step') {
-      start(cmd.steps, !!cmd.fast, reply);
+      begin(holdsFor(cmd.steps, !!cmd.fast), !!cmd.fast, reply);
       return;
     }
     const result = perform(cmd);
@@ -218,7 +239,9 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     if (sequence?.boot && n === entranceFrame) history.keepEntrance(snapshot());
     if (n === renderFrom) ex.port_video_set_enabled(1);
     if (sequence) {
-      if (!sequence.holds.length) {
+      if (sequence.probe) sequence.probe.tick?.();
+      else if (sequence.arm && n === sequence.at) sequence.probe = sequence.arm();
+      if (!sequence.holds.length || (!sequence.boot && sequence.probe?.done)) {
         setPause(true);
         settle();
         return;
@@ -227,7 +250,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
         settle('player took control');
       }
     }
-    if (ready && !sequence?.replay && n % 12 === 0) history.remember(snapshot());
+    if (ready && !sequence?.replay && !sequence?.probe && n % 12 === 0) history.remember(snapshot());
   }
   function input(physical) {
     const step = sequence?.holds[0];
@@ -242,6 +265,9 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
   }
   if (startSave) {
     const steps = [...g.lib.continueSave()];
+    // A race can already be in motion by the normal arrival frame.
+    // Pause just before steering starts and keep the entrance replay.
+    if (course) steps.at(-1).frames = 80;
     // Match gameapi.frame(0), which consumes the first tick of the first
     // wait before returning keys. Do not render the skipped opening menus.
     steps[0].frames--;
@@ -250,7 +276,12 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
       entranceFrame = arrivalFrame - steps.at(-1).frames;
     renderFrom = arrivalFrame - 3;
     ex.port_video_set_enabled(0);
-    start(steps, true, null, true);
+    begin(holdsFor(steps, true, true), true, null, true);
+    if (initialWatch) {
+      const path = callPath(g, initialWatch);
+      sequence.at = entranceFrame;
+      sequence.arm = () => watchCall(g, ex, path, scripts.context);
+    }
   } else ready = true;
   function solarLevel() {
     const replay = sequence?.holds[0]?.solar;
@@ -259,5 +290,5 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
   }
   return { tick, input, command, solarLevel, draw: mods.draw, get fast() { return !!sequence?.fast; },
     get trackActors() { return ready || g.frameNo >= renderFrom; },
-    get showFrame() { return !sequence?.fast || !sequence.holds.length; } };
+    get showFrame() { return !sequence?.fast || !sequence.holds.length || !!sequence.probe?.done && !sequence.boot; } };
 }

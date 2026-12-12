@@ -70,7 +70,7 @@ export function createComparison({ session, execute, api }) {
     const stamp = ++generation;
     pending = true;
     $('compare').disabled = true;
-    const save = session.checkpoint, setup = session.setup;
+    const save = session.checkpoint, setup = session.setup, courses = session.courses;
     try {
       if (!session.paused) await session.command({ action: 'pause' });
       const { tape, edits, frame } = await session.command({ action: 'comparison' });
@@ -81,14 +81,14 @@ export function createComparison({ session, execute, api }) {
       $('wait').hidden = false;
       $('wait').textContent = 'Running the game…';
       $('check-place').textContent = (save || 'New game') + (setup ? ' / Trial ' + setup.scene + ' via ' + setup.entrance : '') + '  /  Frame ' + frame;
-      $('rom-label').textContent = edits.length ? 'mGBA · patched game' : 'mGBA · original game';
+      $('rom-label').textContent = edits.length || courses ? 'mGBA · patched game' : 'mGBA · original game';
       $('check-results').hidden = true;
       $('check-title').textContent = 'Replaying in mGBA…';
       $('check-note').textContent = 'Studio is running a fresh copy with the same save and inputs. You can close this window and keep playing.';
       $('review').textContent = 'Checking frame ' + frame + ' in mGBA…';
       $('review').hidden = false;
       if (display && !dialog.open) dialog.showModal();
-      const result = await api('compare', { save, tape, edits, setup });
+      const result = await api('compare', { save, tape, edits, setup, courses });
       const pixels = await compareScreens(port, result.image);
       if (stamp !== generation) throw new Error('Checkpoint changed during replay');
       show(result, pixels);

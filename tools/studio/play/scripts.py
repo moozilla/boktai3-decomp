@@ -68,29 +68,51 @@ def compile_many(edits, start=None):
 
 def stage(data):
     from .staging import staging_save, select
-    name, scene = data["save"], data["scene"]
-    chosen = select(scene, data.get("entrance"))
-    body = staging_save(name, scene, chosen["id"])
-    setup = dict(scene=scene, entrance=chosen["id"], digest=hashlib.sha256(body).hexdigest())
-    if "caller" in chosen:
-        setup["caller"] = chosen["caller"]
+    from . import saves
+
+    example = None
+    if "key" in data:
+        from .calls import resolve
+        example = resolve(data["name"], data["key"], data["phase"], data.get("inside", ()))
+        name, scene, entry = example["save"], example["scene"], example["entrance"]
+    else:
+        name, scene, entry = data["save"], data["scene"], data.get("entrance")
+    if example and entry is None:
+        body = saves()[name].read_bytes()
+        setup = None
+    else:
+        chosen = select(scene, entry)
+        body = staging_save(name, scene, chosen["id"])
+        setup = dict(scene=scene, entrance=chosen["id"], digest=hashlib.sha256(body).hexdigest())
+        if "caller" in chosen:
+            setup["caller"] = chosen["caller"]
+    if example and hashlib.sha256(body).hexdigest() != example["digest"]:
+        raise ValueError("The checkpoint changed. Refresh the survey.")
     edits = data.get("edits", [])
-    return dict(setup=setup, battery=base64.b64encode(body).decode(),
+    return dict(setup=setup, example=example, battery=base64.b64encode(body).decode(),
                 scripts=compile_many(edits) if edits else [])
 
 
-def export(edits):
+def export(edits, courses=None):
     from gclsubset import project
     import forge
-    sources = sources_for(edits)
-    base = ROM.read_bytes()
-    image, _ = project.rebuild(sources, rom=base, layout="redirect")
+    base = image = ROM.read_bytes()
+    free = project.FREE
+    if courses is not None:
+        from .course import compile_data
+        image, data = compile_data(courses, base)
+        free = data["free"]
+    if edits or courses is None:
+        image, _ = project.rebuild(sources_for(edits), rom=image, layout="redirect", free_start=free)
     patch = forge.ips_patch(base, image)
     key = hashlib.sha256(patch).hexdigest()
     path = CACHE / "exports" / key
     path.mkdir(parents=True, exist_ok=True)
     (path / "changes.ips").write_bytes(patch)
     (path / "scripts.json").write_text(json.dumps(edits, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
+    if courses is not None:
+        source = dict(version=1, scripts=edits, courses=courses)
+        (path / "project.json").write_text(json.dumps(source, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
     return {"bytes": len(patch), "sha256": key,
             "directory": "build/studio/play/exports/" + key,
             "patch": base64.b64encode(patch).decode()}
@@ -105,12 +127,16 @@ def route(h, local_page):
             raise ValueError("Invalid request length")
         data = json.loads(h.rfile.read(length))
         action = h.path.rsplit("/", 1)[-1]
+        if action in ("examples", "record"):
+            from . import calls
+            return h.send(200, calls.search(data) if action == "examples" else calls.record(data["save"]))
         if action == "compare":
             # A ROM replay lasts seconds. Allow source browsing and compilation
             # to proceed while the harness works on its private copy.
             from .compare import replay
             with _replay:
-                result = replay(data["tape"], data.get("save"), data.get("edits", []), data.get("setup"))
+                result = replay(data["tape"], data.get("save"), data.get("edits", []), data.get("setup"),
+                                courses=data.get("courses"))
             return h.send(200, result)
         with _compile:
             if action == "source":
@@ -125,6 +151,9 @@ def route(h, local_page):
                     result = rooms.load(data)
                 else:
                     result = rooms.revise(data)
+            elif action == "course":
+                from .course import launch
+                result = launch(data)
             elif action == "stage":
                 result = stage(data)
             elif action == "compile_many":
@@ -132,7 +161,7 @@ def route(h, local_page):
             elif action == "compile":
                 result = compile_one(data["id"], data["source"], data["free"])
             elif action == "export":
-                result = export(data["edits"])
+                result = export(data["edits"], data.get("courses"))
             else:
                 raise ValueError("Unknown script action")
         h.send(200, result)

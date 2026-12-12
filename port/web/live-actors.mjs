@@ -147,5 +147,16 @@ export function liveActors(g, tools, scripts) {
     } else throw new Error('Supply a screen point or pixel displacement');
     return prepare(['x', 'z'].map(axis => ({ ref, path: p.path + '.' + axis, value: target[axis] })));
   }
-  return { list, inspect, field, prepare, move, invalidate: () => generation++ };
+  function target(ref, path) {
+    const actor = list().find(a => a.ref === ref);
+    const f = field(actor, path);
+    if (!f) throw new Error('Choose a named integer field of the selected actor');
+    const base = Number(actor.ref.split('/')[2]);
+    const task = g.at(base, 'struct Task');
+    const update = task.update;
+    return { ...f, address: base + f.offset, actor: actor.name, current: () => value(base, f),
+      valid: () => !(task.flags & 1) && task.id === actor.id && task.update === update &&
+        f.offset + f.size <= allocation(base) };
+  }
+  return { list, inspect, field, prepare, move, target, invalidate: () => generation++ };
 }

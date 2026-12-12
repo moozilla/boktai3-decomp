@@ -87,10 +87,10 @@ def verify(row):
     return "different" if check["first"] or check["pixels"] else "agree"
 
 
-def run(save=TEMPLATE, scenes=None, each=False, bank=False, rom=False, jobs=1, force=False, progress=print):
+def run(save=TEMPLATE, scenes=None, each=False, bank=False, rom=False, jobs=1, force=False, progress=print, only=None):
     if bank:
         dest = revision() / "bank"
-        queue = [(name, name, None, None) for name in saves()]
+        queue = [(name, name, None, None) for name in saves() if only is None or name == only]
     else:
         dest = location(save)
         index = entries()

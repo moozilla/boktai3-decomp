@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/static/common.css">
 <link rel="stylesheet" href="/play/play.css">
 <link rel="stylesheet" href="/play/rooms.css">
+<link rel="stylesheet" href="/play/trace.css">
 </head>
 <body>
 <header id="top"></header>
@@ -53,6 +54,11 @@
         <div class="row"><strong id="trial-room"></strong><button id="end-trial">Return</button>
           <button id="bring-back">Take scripts back</button></div>
         <small id="parked-info"></small>
+        <div id="course-tools" class="row" hidden>
+          <a id="ride-edit">Course editor ↗</a>
+          <button id="ride-restart" class="link">Retry</button>
+          <button id="ride-export" class="link">Course-only IPS</button>
+        </div>
       </section>
       <div id="shelf">
         <div class="row"><h2>Saved frames</h2><span>In this session</span></div>
@@ -60,7 +66,7 @@
         <div id="evidence" class="row">
           <button id="review" class="link" aria-haspopup="dialog" hidden></button>
           <button id="save-project" class="link" hidden>Save scripts</button>
-          <button id="load-project" class="link">Open scripts</button>
+          <button id="load-project" class="link">Open project</button>
           <input id="project-file" type="file" accept=".json" hidden>
           <button id="export-take" class="link" hidden>Export IPS</button>
         </div>
@@ -69,7 +75,7 @@
     <aside id="details" aria-label="Explore the current scene">
       <div id="live"><span class="indicator"></span><strong id="mode">Loading</strong><span id="counter"></span>
         <a id="script" title="Open this scene's GCL in Studio" hidden></a></div>
-      <div id="views"><button id="view-actors" aria-pressed="true">Actors</button><button id="view-room" aria-pressed="false">Room</button><button id="view-script" aria-pressed="false">Scene scripts <span id="edit-count"></span></button><button id="view-mods" aria-pressed="false">Live mods <span id="mod-dot"></span></button></div>
+      <div id="views"><button id="view-actors" aria-pressed="true">Actors</button><button id="view-room" aria-pressed="false">Room</button><button id="view-script" aria-pressed="false">Scene scripts <span id="edit-count"></span></button><button id="view-trace" aria-pressed="false">Trace</button><button id="view-mods" aria-pressed="false">Live mods <span id="mod-dot"></span></button></div>
       <div id="objects">
       <div class="pad">
         <div class="row"><h2>In this scene</h2><button id="tasks" class="link" aria-pressed="false">All tasks</button></div>
@@ -95,6 +101,23 @@
         </div>
       </div>
       </div>
+      <section id="trace" hidden>
+        <form id="trace-find">
+          <input type="search" placeholder="C function name or address" id="trace-query" aria-label="Find a C function" autocomplete="off" spellcheck="false">
+          <button>Find</button>
+        </form>
+        <div id="trace-options"></div>
+        <div id="trace-setup" hidden>
+          <div class="row"><strong id="trace-target"></strong><a id="trace-code" hidden>Open C ↗</a></div>
+          <div id="trace-controls">
+            <label>Buttons <input id="trace-keys" type="text" placeholder="Up+B" autocomplete="off"></label>
+            <label>Frames <input id="trace-frames" type="number" min="1" max="3600" value="180"></label>
+            <button id="trace-here">Watch here</button>
+          </div>
+        </div>
+        <p id="trace-note" role="status"></p>
+        <div id="trace-body" tabindex="-1"></div>
+      </section>
       <section id="room" hidden>
         <div class="row room-location">
           <button id="pick-room" aria-haspopup="dialog"><span id="room-title">Choose room</span> ⌄</button>

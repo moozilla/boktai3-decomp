@@ -32,7 +32,35 @@ REF = {"type": "string", "description": "Actor ref from the latest view. Refresh
 STEP = schema({"keys": {"type": "string", "description": "A B Start Select Left Right Up Down L R. Combine with +, omit to wait."},
                "frames": {"type": "integer", "minimum": 1}}, ["frames"])
 CHANGE = schema({"ref": REF, "path": TEXT, "value": NUMBER, "expect": NUMBER}, ["ref", "path", "value"])
+CALL = schema({"name": TEXT, "nth": NUMBER}, ["name"])
+PATH = {"type": "array", "items": CALL, "maxItems": 11}
+STEPS = {"type": "array", "items": STEP, "minItems": 1, "maxItems": 128}
 TOOLS = {
+    "studio_course": ("Read one Coffin Bike layout and its trial scripts. IDs 2193..2213 odd and 2218. "
+                      "Columns select 32-pixel terrain pages, events use 8-pixel cells.",
+                      schema({"id": NUMBER}, ["id"]), "course"),
+    "studio_try_course": ("Park the current game and test a project with version=1 and courses=[source]. "
+                          "Optional scripts=[{id,source}] replaces trial launch overrides. Use studio_return with "
+                          "discard after exporting. Later rides with discard replace the previous test only.",
+                          schema({"project": {"type": "object"}, "discard": BOOL}, ["project"]), "try_course"),
+    "studio_examples": ("Search recorded saves and room trials by C function, address or partial name. "
+                        "Returns example keys, first calls by phase and optional mGBA agreement of the original run.",
+                        schema({"search": TEXT, "save": TEXT, "scene": NUMBER, "phase": choice("load", "play"),
+                                "first": NUMBER}, ["search"]), "examples"),
+    "studio_record_example": ("Record an unedited local checkpoint for the C example index. Defaults to this save.",
+                              schema({"save": TEXT}), "record_example"),
+    "studio_example": ("Park the game and replay one studio_examples result, carrying any script edits. "
+                       "See witness for field differences and direct calls. Use inside to follow a path of "
+                       "children by name and one-based occurrence among same-name siblings. Use studio_return afterwards.",
+                       schema({"name": TEXT, "key": TEXT, "phase": choice("load", "play"),
+                               "inside": PATH, "discard": BOOL}, ["name", "key", "phase"]), "example"),
+    "studio_watch": ("Play up to 3600 input frames (default 180 idle) until the named C call returns. "
+                     "Supply name or a nested path of calls. Optional at is the absolute first frame to observe. "
+                     "The result includes undo, argument words, named changes and direct child calls.",
+                     schema({"name": TEXT, "path": dict(PATH, maxItems=12), "steps": STEPS, "at": NUMBER}), "watch"),
+    "studio_follow": ("Run input steps, stopping on a change to a selected actor integer field that lasts to "
+                      "a frame boundary. Inspect witness.transitions to find the active C calls. Default 180 idle frames.",
+                      schema({"ref": REF, "field": TEXT, "steps": STEPS}, ["ref", "field"]), "follow"),
     "studio_rooms": ("Find rooms in the original game by place, object name, item, scene ID or kind "
                      "(enemy, switch, gate, item, crate, entrance, boss, ...). Includes conditional branches. "
                      "Pass movement to limit results to rooms with a recorded response to directional input from the test save.",
@@ -77,8 +105,8 @@ TOOLS = {
                                     "when": choice("next", "entrance", "here"), "preview": BOOL}, ["id"]), "apply_script"),
     "studio_revert_script": ("Return one procedure to its original code, optionally replaying the entrance.",
                              schema({"id": NUMBER, "when": choice("next", "entrance", "here")}, ["id"]), "revert_script"),
-    "studio_export_ips": ("Build an IPS from active GCL edits and save the sources to a local build folder. "
-                          "Live actor field changes are transient and are excluded.", schema({}), "export_ips"),
+    "studio_export_ips": ("Build an IPS from active scripts and courses. Set coursesOnly to omit the launch scripts. "
+                          "Live actor field changes are transient and are excluded.", schema({"coursesOnly": BOOL}), "export_ips"),
     "studio_compare": ("Pause and replay this take from boot in mGBA using the current script IPS. "
                        "Compare buttons, scene, life and position at every input read and the final screen. "
                        "Live actor edits only affect the browser. Returns the mGBA screen and first discrepancy.",

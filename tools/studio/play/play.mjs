@@ -3,6 +3,7 @@ import { createModPanel } from './mods.mjs';
 import { createScriptPanel, api } from './scripts.mjs';
 import { createRooms } from './rooms.mjs';
 import { createTrials } from './trials.mjs';
+import { createTrace } from './trace.mjs';
 import { createComparison } from './compare.mjs';
 
 const $ = id => document.getElementById(id);
@@ -26,13 +27,14 @@ let catalog, diagram = [], active, all = false, first = 0, sounds = false, toast
 let timeline = [], marks = [], seeking = false, holding = null;
 const pictures = new Map();
 function pane(name) {
-  for (const [tab, section] of [['actors', 'objects'], ['room', 'room'], ['script', 'story'], ['mods', 'mods']]) {
+  for (const [tab, section] of [['actors', 'objects'], ['room', 'room'], ['script', 'story'], ['mods', 'mods'], ['trace', 'trace']]) {
     $(section).hidden = name !== tab;
     $('view-' + tab).setAttribute('aria-pressed', name === tab);
   }
   $('desk').classList.toggle('writing', name !== 'actors');
-  $('outline').hidden = name !== 'actors';
+  $('outline').hidden = name !== 'actors' || !active;
   $('desk').classList.toggle('mapping', name === 'room');
+  $('desk').classList.toggle('tracing', name === 'trace');
 }
 const scripts = createScriptPanel({ session, execute, toast, pane });
 const rooms = createRooms({ api, session, scripts, execute, pane, toast, info: () => catalog,
@@ -71,9 +73,13 @@ const run = f => (...args) => Promise.resolve().then(() => f(...args)).catch(rep
 const trials = createTrials({ session, scripts, mods, pictures, reset: resetView, api, execute, run, toast,
   catalog: () => catalog });
 const comparison = createComparison({ session, execute: run(execute), api });
+const trace = createTrace({ session, execute, api, run, pane, toast, trials,
+  chosen: () => diagram.find(r => r.ref === active), label: row => checkpointName(catalog.checkpoints.find(c => c.name === row.save && c.scene === row.scene) || row) });
 const pretty = value => value.replace(/_.*$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2');
 function checkpointName(item) {
   const label = catalog.labels[item.scene];
+  if (item.scene === 6322) return 'Coffin Bike';
+  if (item.scene === 6353) return 'Coffin Bike · Results';
   if (label?.label) return label.label;
   if (item.tasks?.includes('Vanargand_Update')) return 'Vanargand';
   if (item.tasks?.includes('VanargandHead_Update')) return 'Vanargand · final form';
@@ -106,6 +112,7 @@ function resetView(keepDrafts = false) {
   rooms.reset();
   mods.reset();
   comparison.reset();
+  trace.reset(keepDrafts);
   marks = [];
   timeline = [];
   active = null;
@@ -171,7 +178,7 @@ function crop(actor) {
 }
 function outline(actor) {
   const rect = $('outline');
-  rect.hidden = !actor?.box || !$('mods').hidden;
+  rect.hidden = !actor?.box || $('objects').hidden;
   if (rect.hidden) return;
   const [x, y, w, h] = actor.box;
   Object.assign(rect.style, { left: x / 2.4 + '%', top: y / 1.6 + '%', width: w / 2.4 + '%', height: h / 1.6 + '%' });
@@ -251,7 +258,12 @@ async function inspect(force = false) {
   $('fields').replaceChildren(...actor.fields.map(f => {
     const line = numberField(f.path, f.value, f.path, a.ref);
     line.title = f.path + ' · ' + f.type + ' · ' + f.min + ' to ' + f.max;
-    return line;
+    const item = node('div', undefined, 'actor-field');
+    const btn = node('button', 'Trace', 'link');
+    btn.title = 'Find what changes ' + f.path;
+    btn.onclick = run(() => trace.follow(a, f));
+    item.append(line, btn);
+    return item;
   }));
   $('fields').scrollTop = scroll;
   $('count').textContent = actor.total ? `${first + 1}–${first + actor.fields.length} of ${actor.total}` : 'No fields found';
@@ -304,6 +316,16 @@ async function refresh(force = false) {
 }
 async function execute(cmd) {
   if (trials.busy) throw new Error('Wait for the current trial to load');
+  if (cmd.action === 'course') {
+    if (!Number.isInteger(cmd.id)) throw new Error('Choose a Coffin Bike course ID');
+    const result = await fetch('/api/bike/' + cmd.id);
+    if (!result.ok) throw new Error('No course with that ID');
+    const { source, scripts, bank, width } = await result.json();
+    const draft = session.courses?.find(r => r.id === cmd.id);
+    return { source: draft || source, edited: !!draft, scripts, bank, width };
+  }
+  if (cmd.action === 'examples') return api('examples', cmd);
+  if (cmd.action === 'record_example') return api('record', { save: cmd.save || session.checkpoint });
   if (cmd.action === 'checkpoints') {
     const q = String(cmd.search || '').toLowerCase();
     return { checkpoints: catalog.checkpoints.filter(c => searchText(c).includes(q))
@@ -313,9 +335,10 @@ async function execute(cmd) {
   if (scripts.busy && !['pause', 'view', 'inspect', 'history', 'sun'].includes(cmd.action))
     throw new Error('Wait until the script has finished installing');
   if (rooms.handles(cmd)) return rooms.command(cmd);
-  if (cmd.action === 'stage' || cmd.action === 'end_trial') {
+  if (['stage', 'example', 'try_course', 'end_trial'].includes(cmd.action)) {
     result = await trials.command(cmd);
     await refresh(true);
+    if (cmd.action === 'example') trace.present(cmd, result);
     if (cmd.action === 'stage') {
       if (result.trial.caller) {
         await rooms.open(cmd.scene);
@@ -333,7 +356,7 @@ async function execute(cmd) {
     if ((session.parked || marks.length || scripts.dirty || mods.dirty) && !cmd.discard) throw new Error('This tab has saved frames. Confirm discard before switching checkpoints.');
     result = await load(cmd.save);
   } else {
-    const change = ['apply_script', 'apply_scripts', 'revert_script', 'place_player', 'install_mod', 'remove_mod'].includes(cmd.action);
+    const change = ['watch', 'follow', 'apply_script', 'apply_scripts', 'revert_script', 'place_player', 'install_mod', 'remove_mod'].includes(cmd.action);
     const before = change ? screen.toDataURL() : null;
     result = scripts.handles(cmd) ? await scripts.command(cmd) : await session.command(cmd);
     const saved = result.bookmark || result.undo;
@@ -344,6 +367,7 @@ async function execute(cmd) {
       await mods.restore();
     }
     if (['step', 'pause', 'edit', 'move'].includes(cmd.action) || (change && !cmd.preview)) await rooms.refresh();
+    if (result.witness) trace.present(cmd, result);
     if (result.interrupted) toast('Input interrupted. You have control.');
   }
   if (!['view', 'history', 'inspect', 'sun', 'mod', 'script', 'scripts', 'project', 'export_ips'].includes(cmd.action)) await refresh(true);
@@ -520,9 +544,25 @@ async function main() {
     return;
   }
   const requested = new URL(location.href).searchParams.get('save');
+  const incoming = new URL(location.href).searchParams.get('project');
   const pick = requested === 'fresh' ? null : requested || catalog.checkpoints.find(c => c.name === '0070.sav')?.name || catalog.checkpoints[0]?.name;
   await execute({ action: 'open', save: pick });
   window.studioGame = { command: execute, get frame() { return session.frame; } };
+  if (incoming) {
+    const url = new URL(location.href);
+    url.searchParams.delete('project');
+    history.replaceState(null, '', url);
+    run(async () => {
+      if (!/^[0-9a-f-]{36}$/i.test(incoming)) throw new Error('Invalid Studio project key');
+      const key = 'play-project:' + incoming;
+      const value = sessionStorage.getItem(key);
+      if (!value) throw new Error('Reopen this ride from the course editor');
+      await trials.loadProject(JSON.parse(value));
+      sessionStorage.removeItem(key);
+    })();
+  }
+  const fn = new URL(location.href).searchParams.get('function');
+  if (fn) run(() => trace.open(fn))();
   let refreshing = false;
   setInterval(async () => {
     if (document.hidden || !session.ready || session.paused || refreshing || seeking || scripts.busy) return;
@@ -543,6 +583,9 @@ $('build').onclick = run(async () => {
 // by the stdio client. JS mods run only inside QuickJS in the worker.
 let pairing = null;
 const agentLabels = {
+  course: 'Read a course', try_course: 'Tried a bike course',
+  examples: 'Found C examples', example: 'Replayed a call', record_example: 'Recorded a checkpoint',
+  watch: 'Traced a C call', follow: 'Followed a field change',
   mod: 'Inspected JavaScript', install_mod: 'Installed a live mod', remove_mod: 'Stopped a live mod',
   stage: 'Tried a room', end_trial: 'Resumed the parked game',
   project: 'Read script changes', apply_scripts: 'Applied script changes',

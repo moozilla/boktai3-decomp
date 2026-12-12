@@ -60,16 +60,21 @@ def select(scene, entrance=None):
 
 def staging_save(name, scene, entrance):
     """Use the game's Continue path, including both checksums and the door latch."""
-    from assets import saves as battery
     path = saves().get(name) if isinstance(name, str) else None
     if not path:
         raise ValueError("Choose a local checkpoint for the player's equipment and progress")
     entry = select(scene, entrance)
+    return continue_at(path, entry.get("caller", scene), entry["id"])
+
+
+def continue_at(path, scene, entrance):
+    """Encode a checked destination supplied by a room or course launcher."""
+    from assets import saves as battery
     original = battery.read_sav(path)
     current = battery.current(original)
     if current is None:
         raise ValueError("Both copies of this save have invalid checksums")
     regions = {key: bytearray(current[key]) for key in battery.REGIONS}
-    struct.pack_into("<I", regions["game"], 0x5a4, entry.get("caller", scene))
-    struct.pack_into("<h", regions["vars"], 0x70, entry["id"])
+    struct.pack_into("<I", regions["game"], 0x5a4, scene)
+    struct.pack_into("<h", regions["vars"], 0x70, entrance)
     return battery.encode_sav(regions, header=original["header"], template=path)
