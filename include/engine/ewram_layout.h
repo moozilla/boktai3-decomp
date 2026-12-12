@@ -6,7 +6,7 @@
 #include "engine/video/obj_tile_upload.h"
 
 /* The general heap starts at gHeapHead and fills the space below these
- * fixed areas. Each buffer includes any unused space up to its neighbor. */
+ * fixed areas. Each buffer includes any reserved space up to its neighbor. */
 struct EwramWorkBuffers {
     u8 bgMapCache[0x10000];
     u8 terrain[0x6C00];
@@ -32,6 +32,10 @@ typedef char EwramTablesSizeCheck
     (EWRAM_END - EWRAM_SYSTEM_SIZE - sizeof(struct EwramWorkBuffers) -                             \
      sizeof(struct EwramTables) - (unsigned long)&gHeapHead)
 
+/* Heap_Initialize stores HEAP_CAPACITY as the initial block size. The ROM
+ * locates these areas by stepping past that block. AgbMain still loads
+ * the sum of the heap and guard addresses (0x0401FB14) before subtracting
+ * the heap address to reach the guard. */
 #define EWRAM_SYSTEM_ADDR ((unsigned long)&gHeapHead + HEAP_CAPACITY)
 #define EWRAM_WORK_ADDR   (EWRAM_SYSTEM_ADDR + EWRAM_SYSTEM_SIZE)
 
