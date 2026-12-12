@@ -1232,15 +1232,9 @@ static inline void TutorialOtenko_EnterHiddenState(struct ActorAnimController *p
     p->obj.flags |= 1;
     TutorialOtenko_SetState(p, 1, 2);
     for (i = 0; i < 16; i++) {
-        struct ActorChildCallbackView *child =
-            (struct ActorChildCallbackView *)&p->children[i].fn;
-        if (child->flags & 4) {
-            void (*fn)(void *, void *) =
-                (void (*)(void *, void *))TutorialOtenko_OnInteractionChildUpdate;
-            u8 one = 1;
-            child->fn = fn;
-            child->flags |= one;
-        }
+        if (p->children[i].control & 4)
+            InteractionPartner_SetCallback((struct InteractionPartner *)&p->children[i],
+                                           TutorialOtenko_OnInteractionChildUpdate);
     }
 }
 
