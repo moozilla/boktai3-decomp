@@ -240,6 +240,28 @@ def data_figures(text: str) -> dict:
             "gcl": pct(r"Matched \(decompiles, recompiles byte-exact and is named\): ([\d.]+)%")}
 
 
+def script_checks(units=None):
+    """Check full integer counts without rounding the percentages printed in PROGRESS.md."""
+    import romdata
+    sc = romdata.script_figures(romdata.measure() if units is None else units)
+    body = (sc["code"] == 560840 and sc["procedures"] == 5616 and sc["main"] is not None)
+    structure = sc["linked"] == 67980 and sc["preserved"] == 4 and sc["unaccounted"] == 0
+    named = body and sc["matched"] == sc["code"] and sc["main"] == "matched"
+    return [
+        ("PASS" if body else "OPEN", "GCL recompiled from editable source (gcl/progress.csv)",
+         f"{sc['code']:,} bytes, {sc['procedures']:,} procedures, main {sc['main'] or 'missing'}",
+         "560,840 bytes, 5,616 procedures and main"),
+        ("PASS" if structure else "OPEN", "GCL directory, lengths and save signature",
+         f"{sc['linked']:,} linked, {sc['preserved']} preserved, {sc['unaccounted']} unaccounted",
+         "67,980 linked, 4 preserved, 0 unaccounted"),
+        ("PASS" if not sc["unknown"] and structure else "OPEN", "GCL bytes of unknown purpose",
+         f"{sc['unknown']:,}", "0"),
+        ("PASS" if named else "OPEN", "GCL code with evidence for all required names",
+         f"{sc['matched']:,} bytes, {sc['named']:,} procedures", "all procedures and main"),
+        ("MANUAL", "Reproduce the GCL manifest", "python3 -m tools.gclsubset check", "exact"),
+    ]
+
+
 def rom_build() -> tuple[str, str]:
     rom = ROOT / "build" / "boktai3.gba"
     if not rom.exists():
@@ -361,7 +383,7 @@ def checklist(lint: dict, lint_source: str) -> list[tuple[str, list[tuple[str, s
             and d["no_scripts"] >= d["identified"]),
          "ROM data without scripts that round-trips (PROGRESS.md)", f"{d['no_scripts']}%",
          f">= identified share ({d['identified']}%)"),
-        ("DECIDE", "GCL scripts matched (needs a GCL compiler)", f"{d['gcl']}%", "100%, or out of scope"),
+        *script_checks(),
     ]))
     return tracks
 

@@ -497,7 +497,7 @@ def rom_data_lines(units=None):
     lz_e, lz_c = sum(u["lz_exact"] for u in units), sum(u["lz_content"] for u in units)
     lines = ["## ROM data", "",
              f"**ROM data matched: {100 * matched / total:.2f}%** ({matched:,} / {total:,} bytes, scripts "
-             f"included; decomp.dev's data measure). A byte is matched when a project tool decodes it to an "
+             f"included, decomp.dev's data measure). Outside GCL a byte is matched when a project tool decodes it to an "
              f"editable form and re-encodes it byte-exact, verified by `tools/data_roundtrip.py` "
              f"(`symbols/data_roundtrip.csv`; [docs/DATA_TRACKING.md](docs/DATA_TRACKING.md)).", "",
              f"Data without scripts: **{100 * dm / dt:.2f}%** matched ({dm:,} / {dt:,} bytes); format identified "
@@ -508,14 +508,19 @@ def rom_data_lines(units=None):
     for kind, label, size, m, i, _ in romdata.by_kind(units):
         if kind != "scripts":
             lines.append(f"| {label} | {size:,} | {100 * m / size:.1f}% | {100 * i / size:.1f}% | `{bar(m / size, 20)}` |")
-    sc = [u for u in units if u["kind"] == "scripts"]
-    st, sm, sd = (sum(u[k] for u in sc) for k in ("size", "matched", "decompiled"))
+    sc = romdata.script_figures(units)
+    st, sm, sd = sc["size"], sc["matched"], sc["decompiled"]
     lines += ["", "## Scripts (GCL)", "",
-              f"The event scripts, tracked like code but apart from the game's C (on decomp.dev they are the "
-              f"`ROM data: Scripts (GCL)` category): {st:,} bytes of GCL bytecode and its tables. "
-              f"**Matched (decompiles, recompiles byte-exact and is named): {100 * sm / st:.1f}%** ({sm:,} bytes); "
-              f"round-trips but unnamed: {100 * sd / st:.1f}% ({sd:,} bytes). Per procedure, from "
-              f"`gcl/progress.csv`; no GCL compiler exists yet."]
+              f"The GCL category covers {st:,} bytes. **Matched (decompiles, recompiles byte-exact and is named): "
+              f"{100 * sm / st:.2f}%** ({sm:,} bytes). Only named code contributes to the headline. "
+              f"The text bank and cutscene tables have separate owners.", "",
+              f"The [GCL compiler](tools/gclsubset/README.md) rebuilds {sc['code']:,} executable bytes from source. "
+              f"{sc['named']:,} of {sc['procedures']:,} procedures meet the naming test. "
+              f"Main is {sc['main'] or 'unrecorded'}. Code with unresolved names accounts for {sd:,} bytes.", "",
+              f"The linker rebuilds {sc['linked']:,} bytes of directory and lengths. "
+              f"The save signature retains {sc['preserved']} bytes. "
+              f"{sc['unknown']} bytes have unknown meaning and {sc['unaccounted']} are unaccounted for. "
+              f"Run `python3 -m tools.gclsubset check` to verify [the manifest](gcl/progress.csv)."]
     return lines
 
 

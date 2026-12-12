@@ -17,7 +17,9 @@ recompression is byte-exact is reported separately (level lz-exact).
 
 GCL scripts (kind "scripts") are matched per procedure instead, from
 gcl/progress.csv: "matched" = decompiles and recompiles byte-exact and is
-named; "decompiled" = round-trips but unnamed (counted apart, not matched).
+named. "decompiled" round-trips with unresolved names. "linked" counts the
+rebuilt directory and lengths. "preserved" and "unknown" identify the save
+signature and the unparsed gap respectively. Only "matched" earns credit.
 """
 import csv
 from pathlib import Path
@@ -69,15 +71,52 @@ def load_roundtrip(path=ROUNDTRIP):
         return [(int(r["start"], 16), int(r["end"], 16), r["what"], r["tool"], r["level"]) for r in rows]
 
 
+def gcl_records(path=GCL_PROGRESS):
+    """Physical declarations and structure. Aliases never define multiple bodies."""
+    rows, seen = [], set()
+    if not Path(path).exists():
+        return rows
+    with open(path, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            pid, status = r["proc"], r["status"]
+            a, n = int(r["start"], 16), int(r["size"])
+            if pid in seen or n <= 0:
+                raise ValueError(f"{path}: duplicate ID or empty extent for {pid}")
+            seen.add(pid)
+            if pid == "main" or (pid.isdecimal() and 1 <= int(pid) <= 16992 and pid == str(int(pid))):
+                if status not in ("matched", "decompiled"):
+                    raise ValueError(f"{path}: bad procedure status for {pid}")
+                if "procedure" in r:
+                    blockers = [int(r[k]) for k in ("procedure", "registry", "field", "arg", "local", "dynamic")]
+                    if min(blockers) < 0 or bool(sum(blockers)) != (status == "decompiled"):
+                        raise ValueError(f"{path}: inconsistent naming status for {pid}")
+            else:
+                structural = {"signature": "preserved", "directory": "linked", "alignment": "unknown",
+                              "section3": "unknown", "body_size": "linked", "main_size": "linked"}
+                if structural.get(pid) != status:
+                    raise ValueError(f"{path}: bad structural entry {pid}")
+            rows.append((a, a+n, pid, status))
+    rows.sort()
+    if any(prev[1] > cur[0] for prev, cur in zip(rows, rows[1:])):
+        raise ValueError(f"{path}: overlapping GCL extents")
+    return rows
+
+
 def load_gcl(path=GCL_PROGRESS):
-    """([matched spans], [decompiled-only spans]) of GCL procedures."""
-    matched, decompiled = [], []
-    if Path(path).exists():
-        with open(path, newline="", encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                a = int(r["start"], 16)
-                {"matched": matched, "decompiled": decompiled}[r["status"]].append((a, a + int(r["size"])))
-    return matched, decompiled
+    """([matched spans], [decompiled-only spans]) of GCL procedures and main."""
+    rows = gcl_records(path)
+    return tuple([(a, b) for a, b, _, s in rows if s == status] for status in ("matched", "decompiled"))
+
+
+def script_figures(units):
+    """Executable, structural and opaque script bytes partition the script category."""
+    scripts = [u for u in units if u["kind"] == "scripts"]
+    result = {k: sum(u.get(k, 0) for u in scripts) for k in
+              ("size", "matched", "decompiled", "linked", "preserved", "unknown", "procedures", "named")}
+    result["code"] = result["matched"] + result["decompiled"]
+    result["unaccounted"] = result["size"] - sum(result[k] for k in ("code", "linked", "preserved", "unknown"))
+    result["main"] = next((u["main"] for u in scripts if u.get("main")), None)
+    return result
 
 
 def union(spans):
@@ -101,18 +140,30 @@ def measure(units=UNITS, roundtrip=ROUNDTRIP, gcl=GCL_PROGRESS):
     data = union((s, e) for s, e, *_ in rt)
     lz_exact = union((s, e) for s, e, _, _, lv in rt if lv == "lz-exact")
     lz_content = union((s, e) for s, e, _, _, lv in rt if lv == "lz-content")
-    gm, gd = load_gcl(gcl)
-    gm, gd = union(gm), union(gd)
+    records = gcl_records(gcl)
+    covered = 0
     out = []
     for r in load_units(units):
         a, b = r["start"], r["end"]
+        row = dict(r, size=b-a, label=dict(KINDS)[r["kind"]])
         if r["kind"] == "scripts":
-            m, dec = overlap(gm, a, b), overlap(gd, a, b)
+            row.update(matched=0, decompiled=0, linked=0, preserved=0, unknown=0, named=0,
+                       procedures=0, main=None, lz_exact=0, lz_content=0)
+            for start, end, pid, status in records:
+                if a <= start and end <= b:
+                    covered += 1
+                    row[status] += end-start
+                    if pid == "main":
+                        row["main"] = status
+                    elif pid.isdecimal():
+                        row["procedures"] += 1
+                        row["named"] += int(status == "matched")
         else:
-            m, dec = overlap(data, a, b), 0
-        out.append({**r, "size": b - a, "matched": m, "decompiled": dec,
-                    "lz_exact": overlap(lz_exact, a, b), "lz_content": overlap(lz_content, a, b),
-                    "label": dict(KINDS)[r["kind"]]})
+            row.update(matched=overlap(data, a, b), decompiled=0,
+                       lz_exact=overlap(lz_exact, a, b), lz_content=overlap(lz_content, a, b))
+        out.append(row)
+    if covered != len(records):
+        raise ValueError(f"{gcl}: GCL entries outside script units or crossing unit boundaries")
     return out
 
 
@@ -135,8 +186,13 @@ def main():
     units = measure()
     total = sum(u["size"] for u in units)
     for k, label, size, m, ident, dec in by_kind(units):
-        print(f"{label:22} {m:>9,} / {size:>10,} matched ({100 * m / size:5.1f}%), "
-              f"identified {100 * ident / size:5.1f}%")
+        coverage = f"{ident:,} bytes" if k == "scripts" else f"{100 * ident / size:5.1f}%"
+        print(f"{label:22} {m:>9,} / {size:>10,} matched ({100 * m / size:5.1f}%), identified {coverage}")
+    sc = script_figures(units)
+    print(f"GCL executable code    {sc['code']:>9,} bytes recompiled, {sc['matched']:,} fully named "
+          f"({sc['named']:,} / {sc['procedures']:,} procedures, main {sc['main']})")
+    print(f"GCL structure          {sc['linked']:>9,} linked, {sc['preserved']} preserved, "
+          f"{sc['unknown']} unknown, {sc['unaccounted']} unaccounted")
     m = sum(u["matched"] for u in units)
     print(f"{'ROM data':22} {m:>9,} / {total:>10,} matched ({100 * m / total:5.2f}%)")
 

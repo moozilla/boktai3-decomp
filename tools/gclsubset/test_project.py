@@ -1,0 +1,207 @@
+"""Whole-bank integration checks, including a gameplay assertion on the actual VM."""
+import csv
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.gclsubset import project as p, workspace
+
+BASE = Path(os.environ.get("BOKTAI3_ROM", p.ROOT / "baserom.gba"))
+HARNESS = p.ROOT / "tools/emu/harness"
+
+
+def easier_first_question():
+    source = p.describe(5761)["source"]
+    comparison = "$scale_weight < $st05_440_area_correct_weight"
+    assert source.count(comparison) == 1
+    return source.replace(comparison, "$scale_weight + ($st05_440_area_story < 5) "
+                          "< $st05_440_area_correct_weight")
+
+
+@unittest.skipUnless(BASE.is_file() and shutil.which("node"), "needs baserom.gba and node")
+class ProjectTest(unittest.TestCase):
+    def test_coverage(self):
+        stats = p.summary()
+        self.assertEqual((stats["slots"], stats["procedures"], stats["aliases"]), (16992, 5616, 11376))
+        self.assertEqual(stats["packets"], 43040)
+        self.assertEqual(stats["codeBytes"], 560840)
+        self.assertEqual(stats["totalBytes"], sum(stats[k] for k in ("codeBytes", "linkedBytes", "preservedBytes", "unknownBytes")))
+        self.assertLess(stats["matchedBytes"], stats["codeBytes"])
+        self.assertEqual(p.describe(5761)["status"], "matched")
+        self.assertEqual(p.describe(0)["address"] + stats["mainBytes"], p.END)
+        image, report = p.rebuild({}, layout="linked")
+        self.assertEqual(image, BASE.read_bytes())
+        self.assertEqual(report["ranges"], [])
+
+    def test_manifest_and_workspace(self):
+        self.assertEqual(workspace.check(), p.summary())
+        with tempfile.TemporaryDirectory(dir=p.ROOT / "build") as temp:
+            root = Path(temp)
+            workspace.export(root, (0, 1, 5761))
+            self.assertEqual(workspace.edits(root), {})
+            judge = root / "src/5761.gcl"
+            judge.write_text(easier_first_question())
+            self.assertEqual(workspace.edits(root), {5761: easier_first_question()})
+            with self.assertRaisesRegex(ValueError, "refusing to replace"):
+                workspace.export(root, (0, 1, 5761))
+            judge.write_text("proc 3 {}")
+            with self.assertRaisesRegex(ValueError, "declares"):
+                workspace.edits(root)
+            judge.unlink()
+            with self.assertRaisesRegex(ValueError, "missing source"):
+                workspace.edits(root)
+            with self.assertRaisesRegex(ValueError, "build/"):
+                workspace.private(root / ".." / ".." / "outside")
+            (root / "escape").symlink_to(p.ROOT)
+            with self.assertRaisesRegex(ValueError, "build/"):
+                workspace.private(root / "escape" / "outside")
+
+    def test_packets(self):
+        for pid in (0, 1, 1430, 5761, 6551):
+            r = p.describe(pid)
+            self.assertEqual(r["slot"], pid - 1 if pid else None)
+            self.assertEqual(p.locate(r["address"])["id"], pid)
+            for packet in r["packets"]:
+                self.assertEqual(r["address"] + packet["offset"], packet["address"])
+                self.assertGreater(packet["size"], 0)
+                self.assertLessEqual(packet["offset"] + packet["size"], r["size"])
+                index = packet["address"] + packet["size"] - 1
+                self.assertEqual(p.locate(index), dict(id=pid, slot=r["slot"], name=r["name"], **packet))
+                if packet["kind"] == "call":
+                    line = r["source"].split("\n")[packet["line"]-1]
+                    self.assertEqual(line[packet["column"]-1], "@")
+        self.assertIsNone(p.locate(p.CODE))
+        self.assertIsNone(p.locate(p.describe(0)["address"]-1))
+        self.assertIsNone(p.locate(p.END))
+        r["packets"].clear()
+        self.assertTrue(p.describe(6551)["packets"])  # no mutable cache leak
+
+    def test_live_bindings(self):
+        all_fields = {f["storage"]: f for f in p.fields()}
+        self.assertEqual(len(all_fields), 828)
+        quiz = {f["name"]: f for f in p.fields(5761)}
+        weight = quiz["scale_weight"]
+        self.assertEqual(weight["pointer"], 0x02000700)
+        self.assertEqual(weight["offset"], 0x2f4)
+        self.assertEqual(quiz["st05_440_area_correct_weight"]["pointer"], 0x02000708)
+        mem = bytearray(0x40000)
+        with self.assertRaisesRegex(ValueError, "inactive"):
+            p.read_field(mem, weight)
+        mem[0x700:0x704] = (0x0203e200).to_bytes(4, "little")
+        mem[0x3e4f4] = 18
+        self.assertEqual(p.read_field(mem, weight), (0x0203e4f4, 18))
+        mem[0x3e421] = 2
+        flags = all_fields["r700:0x220.0:t4(10)"]
+        self.assertEqual(p.read_field(mem, flags, 9), (0x0203e421, 1))
+        self.assertEqual(p.read_field(mem, flags, 8), (0x0203e421, 0))
+        with self.assertRaisesRegex(ValueError, "bounds"):
+            p.read_field(mem, flags, 10)
+        mem[0x710:0x714] = (0x0203c400).to_bytes(4, "little")
+        mem[0x3c430:0x3c432] = (-420).to_bytes(2, "little", signed=True)
+        self.assertEqual(p.read_field(mem, all_fields["gs:0x30:t1"])[1], -420)
+
+    def test_overlay(self):
+        base = bytearray(BASE.read_bytes())
+        base[0x100] ^= 1
+        before = bytes(base)
+        crawl = p.describe(6551)
+        image, report = p.rebuild({5761: easier_first_question(),
+                                   6551: crawl["source"].replace("-index(0)", "-index(1)")}, rom=base)
+        self.assertEqual(base, before)
+        self.assertEqual(report["layout"], "overlay")
+        changes = {row["id"]: row for row in report["changes"]}
+        self.assertEqual(changes[5761]["address"], p.FREE)
+        self.assertGreater(changes[5761]["size"], changes[5761]["oldSize"])
+        self.assertEqual(changes[6551]["address"], crawl["address"])
+        self.assertEqual(p.locate(p.FREE+2, report)["id"], 5761)
+        self.assertIsNone(p.locate(changes[5761]["oldAddress"], report))
+        self.assertEqual(p.gcx.Image(image).proc_address(5760), p.FREE-p.ROM)
+        for span in report["ranges"]:
+            a, b = span["start"] - p.ROM, span["end"] - p.ROM
+            self.assertNotEqual(image[a:b], base[a:b])
+            base[a:b] = image[a:b]
+        self.assertEqual(bytes(base), image)
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            p.rebuild({}, rom=image)
+        base = bytearray(before)
+        base[p.FREE-p.ROM+1] = 1
+        with self.assertRaisesRegex(ValueError, "occupied"):
+            p.rebuild({5761: easier_first_question()}, rom=base)
+
+    def test_zero_alias_and_new_procedure(self):
+        with self.assertRaisesRegex(ValueError, "aliases ID 1"):
+            p.rebuild({8: "proc 8 {}"})
+        edits = {1: p.describe(1)["source"].replace("{", "{ @8();", 1), 8: "proc 8 {}"}
+        with self.assertRaisesRegex(ValueError, "requires linked"):
+            p.rebuild(edits, allow_new=True, layout="overlay")
+        image, report = p.rebuild(edits, allow_new=True)
+        linked = p.gcx.Image(image)
+        self.assertEqual(report["layout"], "linked")
+        self.assertEqual(report["body"], p.FREE+8)
+        self.assertEqual(report["added"], [8])
+        self.assertEqual(report["aliases"], 11375)
+        self.assertEqual(linked.procs[0], 0)
+        self.assertEqual(linked.body+p.ROM, report["body"])
+        self.assertNotEqual(linked.procs[7], 0)
+        self.assertEqual(linked.procs[8], 0)
+        self.assertEqual(p.locate(linked.proc_address(7)+p.ROM, report)["id"], 8)
+        q = p.describe(5761)["packets"][1]
+        moved = linked.proc_address(5760)+p.ROM+q["offset"]
+        mapped = p.locate(moved, report)
+        self.assertEqual(mapped["line"], q["line"])
+        self.assertEqual(mapped["address"], moved)
+        self.assertIsNone(p.locate(q["address"], report))
+        # Native Script_GetProcedure masks all zero slots to the same new base.
+        self.assertEqual(linked.body + (linked.procs[8] & 0xffffff), linked.proc_address(0))
+
+    def test_tail_limits(self):
+        with self.assertRaisesRegex(ValueError, "overflow"):
+            p.rebuild({5761: easier_first_question()}, free_start=p.LIMIT-16)
+        with self.assertRaisesRegex(ValueError, "word-aligned"):
+            p.rebuild({}, free_start=p.FREE+1)
+        rom = bytearray(BASE.read_bytes())
+        rom[p.FREE-p.ROM] = 1
+        image, report = p.rebuild({5761: easier_first_question()}, rom, free_start=p.FREE+4)
+        self.assertEqual(image[p.FREE-p.ROM], 1)
+        self.assertEqual(report["changes"][0]["address"], p.FREE+4)
+
+    def test_rejects_dangling_references(self):
+        for text, why in [("@8();", "undefined"), ("print(text(65535));", "outside"),
+                          ("command 0xffff();", "unknown registry")]:
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, why):
+                p.rebuild({1: "proc 1 { " + text + " }"})
+
+    @unittest.skipUnless(os.access(HARNESS, os.X_OK), "needs the local mGBA harness")
+    def test_quiz_vm(self):
+        # Drive the actual judge at boot. Stub only its side effects because
+        # the dialogue windows and rock puzzle stage have not been initialized.
+        controls = {i: f"proc {i} {{}}" for i in (5762, 5763, 1025, 4932, 4949)}
+        setup = []
+        for chapter, advance, goal in [(2, 4, 5), (6, 7, 7), (9, 10, 0)]:
+            setup.append(f"$st05_440_area_story = {chapter}; $quiz_next_story = {advance}; "
+                         f"$st05_440_area_correct_weight = {goal};")
+            for weight in range(19):
+                setup.append(f"$scale_weight = {weight}; @judge_scale_answer(choice: 0);")
+        setup.append("@judge_scale_answer(choice: 1);")
+        controls[1430] = p.describe(1430)["source"].replace("{", "{\n" + "\n".join(setup), 1)
+        for edits, first in [({}, (5,)), ({5761: easier_first_question()}, (4, 5))]:
+            with self.subTest(first=first), tempfile.TemporaryDirectory(dir=p.ROOT / "build") as temp:
+                dest = Path(temp)
+                image, _ = p.rebuild({**controls, **edits})
+                (dest / "test.gba").write_bytes(image)
+                (dest / "run.txt").write_text("trace off\nrtc 1735732800\nprobe call 0821AD08\n"
+                                              "wait 120\nunprobe\n")
+                result = subprocess.run([HARNESS, dest / "test.gba", dest / "run.txt", dest],
+                                        cwd=dest, capture_output=True, timeout=30,
+                                        env={**os.environ, "BOKTAI3_NO_COVERAGE": "1", "BOKTAI3_EXEC_ONLY": "1"})
+                self.assertEqual(result.returncode, 0, result.stderr[-1000:])
+                with (dest / "probes.tsv").open() as f:
+                    calls = [int(row["r0"], 16) for row in csv.DictReader(f, delimiter="\t")]
+                calls = [i for i in calls if i in (5761, 5762, 5763, 4949)]
+                self.assertEqual(calls[::2], [5761] * 58)
+                self.assertEqual(calls[1::2], [5763 if weight in accepted else 5762
+                                              for accepted in (first, (7,), range(19))
+                                              for weight in range(19)] + [4949])

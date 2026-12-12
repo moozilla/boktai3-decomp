@@ -31,6 +31,14 @@ start,end,kind,unit,identified,evidence
 08A2D944,08BDDE08,graphics,Large sprites (98F5),1770692,"381 large sprites (tools/assets/bigsprites.py)"
 08BDDE08,08D530DC,graphics,Sprite packages (CB05),1528532,"46 sprite packages (tools/assets/sprites.py)"
 08D530DC,08D5A85C,palettes,Sprite palette pool (9B1B),30592,"955 16-color sub-palettes"
-08D5A85C,08D6B1E4,scripts,GCL procedure tables,67976,"start of the gcx image: procedure tables (tools/assets/gcx.py)"
+08D5A85C,08D5A860,scripts,Save signature,4,Read by Script_LoadScript and checked by Save_ReadMainState
+08D5A860,08D6B1E4,scripts,GCL procedure directory,67972,16992 slots plus the sentinel (tools/gclsubset/bank.js)
 08D6B1E4,08DD6B96,text,Text bank,440754,"text_bank: build/text/bank.tsv"
-08DD6B96,08E88144,scripts,Event bytecode,726446,"GCL bytecode and its pointer tables (tools/assets/gcx.py dis)"
+08DD6B96,08DD6B9C,scripts,Alignment and fourth section,0,Two nonzero bytes and a word preceding Script_GetSectionThreeData
+08DD6B9C,08DD6BA0,scripts,GCL body size,4,Script_LoadScript computes the main block address from this length
+08DD6BA0,08E5F044,scripts,GCL procedures,558244,tools/gclsubset decodes the offset-zero procedure and all nonzero slots
+08E5F044,08E5F048,scripts,GCL main size,4,tools/gclsubset/bank.js links this from the main block
+08E5F048,08E5FA6C,scripts,GCL main,2596,tools/gclsubset recompiles the main block
+08E5FA6C,08E615F0,tables,Equipment and item records,0,Player_SelectActionCue through PauseMenu_ApplyItemSlot (symbols/data.csv)
+08E615F0,08E8791C,tables,Cutscene messages and step lists,156460,SceneMessages_GetEventMessage and tools/assets/cutscenes.py
+08E8791C,08E88144,tables,Script commands and runtime tables,0,gScriptEngineCommands through the C runtime data (symbols/data.csv)

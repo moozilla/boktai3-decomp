@@ -1,8 +1,131 @@
-# GCL subset compiler
+# Editable GCL for U33J
 
-A small experimental source language for Boktai 3 U33J. The same JavaScript compiler runs in Node and in the offline lab. It accepts one complete procedure or main block, builds a typed syntax tree and emits VM packets. A separate reader reconstructs source. There is no byte directive, passthrough operand, stored packet width or embedded game data.
+The compiler recovers every procedure and main as source, resolves the project's
+bindings and rebuilds the directory in physical order. It also runs without a
+ROM as a standalone compiler for individual numeric declarations. Neither path
+accepts raw packets, stored widths or opaque operands.
 
-## Run
+## Edit a scene
+
+Run these commands at the repository root with the original U33J image as
+`baserom.gba` or in `BOKTAI3_ROM`. Use Node with full ICU and EUC-JP support.
+No package install is required.
+
+~~~sh
+build/venv/bin/python -m tools.gclsubset check
+build/venv/bin/python -m tools.gclsubset show 5761
+build/venv/bin/python -m tools.gclsubset extract 5761 --to build/quiz
+~~~
+
+Edit `build/quiz/src/5761.gcl` in a text editor. Follow the
+[scale puzzle exercise](../../gcl/examples/scale_quiz.md#let-jack-accept-one-less)
+to change what Johnny accepts for the first question. Then run
+
+~~~sh
+build/venv/bin/python -m tools.gclsubset build --from build/quiz -o build/quiz/easier.gba
+build/venv/bin/python -m tools.gclsubset locate 08E88146 --report build/quiz/easier.json
+~~~
+
+The output includes an image and a report of changed ROM ranges, call IDs and
+statement locations. A source line and column are one-based. Columns use UTF-16
+code units as in browser editors. With no report, `locate` uses the original
+layout. To test a change earlier, edit `1430` and call `@show_publisher_logo();`
+in place of `@start_boot_tutorial();`. A fresh no-save boot should show the
+publisher presentation at frame 300. Or change `-index(0)` to `-index(1)` in
+`6551` to start one page later at the first crawl in `tests/prologue.txt`.
+
+## Work on the whole game
+
+~~~sh
+build/venv/bin/python -m tools.gclsubset extract
+build/venv/bin/python -m tools.gclsubset build --layout linked
+cmp baserom.gba build/gcl/edited.gba
+~~~
+
+Leave the sources unchanged for this test. Extraction creates one UTF-8
+declaration per `build/gcl/src/<call-id>.gcl` and `main.gcl`, together with
+`symbols.json` (names and evidence) and `bank.json` (physical order, cross
+references and unresolved names). A repeat export refuses to replace edits.
+Keep the entire workspace in ignored `build/`. Source, images, patches and
+debug reports contain game material.
+
+Pass individual files after `build` to compile just those edits over the rest
+of the verified stock source. Pass `--rom PATH` to preserve unrelated edits in
+a caller image. It must retain the original U33J size, signature, procedure
+directory, section offsets, gap, code and main. The full original ROM is still
+needed to recover the sources. Keep each rebuild based on that same stock
+script layout and supply all desired changes together.
+
+### Names and syntax
+
+* A declaration keeps the call ID. `proc 5761 judge_scale_answer` and
+  `proc 5761` identify the same procedure. `@judge_scale_answer(choice: 0);`
+  and `@5761(0);` make the same call. Labels check positional arguments.
+  Changing their order is an error. `ref(judge_scale_answer)` passes the
+  procedure as a value.
+* Use `arg.choice`, `local.name`, `$scale_weight` or the numeric descriptors
+  below. A named array takes a subscript, as in `$flags[2]`. Its binding
+  supplies the count. A named native command looks like
+  `command ChoiceMenu_Reload() -text(text(5324));`. It uses the registered
+  key and keyword letters. The compiler never hashes an English translation.
+* `show ID --json` reports call targets, text and field references, registry
+  keys and every remaining naming blocker. `check --record` writes only IDs,
+  extents, status and counts to [gcl/progress.csv](../../gcl/progress.csv).
+  See [the evidence rules](../../docs/DATA_TRACKING.md). Existing provisional
+  names and C callbacks are useful in source even when they earn no credit.
+* The Python entry point is `from tools.gclsubset import project`. Use
+  `project.catalog()`, `project.describe(id)` and `project.locate(address, report)`.
+  `image, report = project.rebuild({5761: source}, rom=bytes_or_none)`
+  writes no files. ID zero denotes main. Other IDs are table slot plus one.
+
+### Watch variables
+
+`project.fields(pid)` lists type and storage descriptors. Omit the ID for the
+whole bank. Each record has `storage`, optional `name`, `verified`, `evidence`,
+`region`, `pointer`, `offset`, `type`, `width`, `signed`, `bit` and `count`.
+Dereference the little-endian pointer in EWRAM first. The engine moves the
+three regions based on a timer. For an EWRAM snapshot of 256 KiB, use
+
+~~~python
+weight = next(f for f in project.fields(5761) if f["name"] == "scale_weight")
+address, value = project.read_field(ewram, weight)
+~~~
+
+Indices start at zero. Add `width * index` to the field offset, or add
+`(bit + index) // 8` and select bit `(bit + index) % 8` for packed flags.
+The signed types are word and key (16 bits) and int (32 bits).
+
+### Layout and limits
+
+`overlay` keeps fitting blocks in their original locations. Old unused suffixes
+are unreachable because the VM respects the packet length. A growing procedure
+moves to word-aligned tail space and the compiler updates its 24-bit offset.
+The body size still locates the original main. `linked` instead generates a
+contiguous directory, size words, procedures and main. If that layout grows,
+the entire body moves with the word before it and the GCX section offsets are
+updated. Use a fresh boot for this case. The game caches section pointers in
+RAM. `auto` prefers overlay and switches to linked when main or ID 1 changes
+size. ID 1 must remain first with zero locals. Every other zero slot falls
+through to its offset. To define a new call ID, put a new declaration in one
+of those slots and explicitly use `--allow-new`. The compiler rejects calls
+to zero slots without definitions.
+
+The default allocation starts at `08E88144`. Use `--free-start 08F10000`, or
+`free_start=0x08F10000` in Python, to reserve space for another patch. Occupied
+or out-of-image allocations fail. Claims that consist entirely of zero bytes
+cannot be detected, so reserve them explicitly. Returned ranges use half-open
+GBA addresses. For a running session, install moved bodies before changing
+slots and wait for a new call. Existing continuations may still point into the
+old block.
+
+Verification follows each directory entry and main through the engine's
+layout. It checks registry keys, static procedure targets, text indices,
+constant array bounds and storage limits. It cannot check dynamic bounds,
+handler contracts, every indirect call, or the gameplay consequences of an
+edit. The optional mGBA test drives the real scale judge over all 19 weights,
+three questions and cancellation. It stubs the scene side effects.
+
+## Standalone numeric compiler and lab
 
 From this directory with Node 19.7 or a recent Node with full ICU and EUC-JP support. No package install or generated files are needed.
 
@@ -15,7 +138,7 @@ nice -n 19 node audit.js "$ROM"
 nice -n 19 node test_edit.js "$ROM"
 ~~~
 
-`tools/test_all.py` runs all of these through `test_gclsubset.mjs`; the ROM audit is skipped when `baserom.gba` is absent. The audit is the strong check: every one of the 5,615 procedures, the main block and the relinked directory recompile from printed source to the ROM's exact bytes.
+`tools/test_all.py` runs all of these through `test_gclsubset.mjs`; the ROM audit is skipped when `baserom.gba` is absent. The audit is the strong check: every one of the 5,616 procedures (including the zero-offset ID 1), the main block and the relinked directory recompile from printed source to the ROM's exact bytes.
 
 The first two commands work independently of the report. The optional page smoke test exercises the scripts with minimal stand-ins for controls. The last two require the local Japanese game image. They open it read-only, print aggregate results and never create extracted scripts, patches or images. The audit checks the cartridge code and assumes the repository's original image, without a full-file digest check.
 
@@ -98,14 +221,14 @@ console.log(print(fresh));
 - model.js holds the vocabulary, operator precedence, EUC-JP mapping and name hash.
 - source.js supplies the parser and canonical printer. Use compile(parse(source)) for full validation. The encoder expects ASTs produced by this front end.
 - encode.js measures children before emitting their parents. decode.js uses a bounded cursor per packet. The two sides share vocabulary, with separate length and value algorithms.
-- bank.js supplies readBank(path) and link(slots, units, mainBytes). Each unit has id, locals and bytes. List units in desired physical order, beginning with ID 1 and zero locals. Pass the largest declared ID for this bank. The linker creates fresh section buffers with no gaps in the body. There is no ROM writer.
+- bank.js supplies readBank(path) and link(slots, units, mainBytes). Each unit has id, locals and bytes. List units in desired physical order, beginning with ID 1 and zero locals. Pass the directory slot count. The linker creates fresh section buffers with no gaps in the body. project.py owns placement in a caller image.
 - audit.js compares each recompiled block and declaration, excludes failures before counting nested nodes and skips linking if any procedure fails. Main or linked-section errors fail the command. test_edit.js tries one reversible in-memory edit.
 - inspect.js interprets synthetic byte spans for the page. lab.js handles controls. test.js and test_lab.js cover language, layout and UI logic independently of the ROM.
 
 ## Exact boundaries
 
 - Procedure IDs and ref values 1–32767. Local count 0–15, local slots 1 through that count, arg0 through arg270. Direct calls accept at most 16 arguments. Main has zero locals. Native routine signatures, actual argument availability, dynamic targets and all frame lifetimes remain unchecked.
-- Integer range −2147483648 through 2147483647. Shortest encoding wins in priority order of immediate −1…62, byte 63…255, signed 16-bit, then signed 32-bit. Overlong numeric forms are rejected. Hashes, text indices and descriptor offsets are unsigned 16-bit. Bit index 0–7. Types word, byte, bit, key, int map to 1, 2, 4, 6, 9. Region nibbles r708, r700, gs map to 0, 1, 8. Indexed variables take a count and an index. Bounds and storage validity are outside this tool.
+- Integer range −2147483648 through 2147483647. Shortest encoding wins in priority order of immediate −1…62, byte 63…255, signed 16-bit, then signed 32-bit. Overlong numeric forms are rejected. Hashes, text indices and descriptor offsets are unsigned 16-bit. Bit index 0–7. Types word, byte, bit, key, int map to 1, 2, 4, 6, 9. Region nibbles r708, r700, gs map to 0, 1, 8. Indexed variables take a count and an index. The standalone lab leaves bounds and storage unchecked.
 - Inline strings use a one-byte size including one final NUL. At most 254 encoded bytes, no embedded NUL. Encoding inverts the platform EUC-JP decoder over nonzero ASCII, halfwidth kana and two-byte plane pairs. First spelling wins. Three-byte plane, undecodable and noncanonical encodings fail. key("name") rotates a 16-bit accumulator left five bits and adds each encoded byte modulo 65536. Hash collisions cannot recover names.
 - Expression stack limit eight. Unary forms emit a dummy zero left operand. Unknown operators, including VM operation 23, and irregular stacks fail. Native positional byte counts use up to 15 bits. Other packet lengths use up to 24 bits. Shortest headers only. Procedure body and main are each limited to 0xffffff bytes by the bank tool. Deeply recursive or oversized hostile inputs can exceed JS resource limits. The editor caps input at 4096 characters.
 - This dialect covers the observed packets in the audited spans. It omits other VM tags, implicit name resolution, type checking against handlers, the external text codec, GCX container serialization and runtime safety checks. Byte equality does not recover original source spelling or prove that an edit can run.

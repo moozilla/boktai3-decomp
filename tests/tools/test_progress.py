@@ -279,6 +279,41 @@ class AreaCategoryTest(unittest.TestCase):
         # scripts are credited only from gcl/progress.csv, never from the data manifest
         self.assertEqual((got['C']['matched'], got['C']['decompiled']), (256, 64))
 
+    def test_script_manifest_distinguishes_names_and_ownership(self):
+        import romdata
+        units = romdata.measure()
+        sc = romdata.script_figures(units)
+        self.assertEqual(sc['size'], 628830)
+        self.assertEqual(sc['code'], 560840)
+        self.assertEqual(sc['linked'], 67980)
+        self.assertEqual(sc['preserved'], 4)
+        self.assertEqual(sc['unknown'] + sc['unaccounted'], 6)
+        self.assertEqual(sc['unaccounted'], 0)
+        self.assertEqual(sc['procedures'], 5616)
+        self.assertIn(sc['main'], ('matched', 'decompiled'))
+        self.assertGreater(sc['named'], 0)
+        self.assertEqual(sc['matched'] + sc['decompiled'], sc['code'])
+        self.assertEqual(max(u['end'] for u in units if u['kind'] == 'scripts'), 0x08E5FA6C)
+        md = '\n'.join(progress.rom_data_lines(units))
+        self.assertIn(f"{sc['named']:,} of 5,616 procedures", md)
+        self.assertIn('560,840 executable bytes', md)
+        # No generic format row can supply the script numerator.
+        for start, end, *_ in romdata.load_roundtrip():
+            self.assertFalse(any(start < u['end'] and u['start'] < end
+                                 for u in units if u['kind'] == 'scripts'))
+
+    def test_script_manifest_rejects_double_credit(self):
+        import romdata
+        with tempfile.TemporaryDirectory() as tmp:
+            gcl = Path(tmp) / 'gcl.csv'
+            first = 'proc,start,size,status\n1,08DD6BA0,10,matched\n'
+            for second in ['1,08DD6BAA,10,decompiled', '2,08DD6BA9,2,matched',
+                           '2,08E5FA6B,2,matched', '2,08D6B1E4,2,matched',
+                           '2,08DD6BAA,0,matched', 'directory,08DD6BAA,2,matched']:
+                with self.subTest(second=second), self.assertRaises(ValueError):
+                    gcl.write_text(first + second + '\n')
+                    romdata.measure(gcl=gcl)
+
     def test_committed_roundtrip_manifest_is_inside_the_data_region(self):
         import romdata
         rows = romdata.load_roundtrip()

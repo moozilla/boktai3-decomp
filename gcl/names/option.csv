@@ -14,3 +14,53 @@ DD91,a,,,"080311F0: one value; nonzero clears window byte +0x183, zero leaves it
 933C,d,direction,,"0815CBF8: read by sub_0815C9EC, default -1; passed as the last argument of sub_0815B0A8"
 933C,e,,,"0815CBF8: read by sub_0815CA08, default 0; stored at actor +0x5A4 by sub_0815B0A8"
 BB01,e,,,"0815CDAC: read by sub_0815CA08, default 0; stored at actor +0x5A4"
+3578,t,timeout,timeout,TitleDisplay_SetFromScript stores this in timeout
+3578,b,silent,silent,TitleDisplay_SetFromScript stores this in silent
+3578,f,fades,fade durations,TitleDisplay_SetFromScript reads fadeOut then confirmFade
+3DF7,p,index,index,DialogueTransition_LoadFromScript starts displaying this entry
+3DF7,s,text,text,DialogueTransition_LoadFromScript reads the script for MessageWindow_SetMessageTable
+3DF7,t,layout,layout,DialogueTransition_LoadFromScript reads a delay and rectangle and two fades per page
+3DF7,e,on_finish,on finish,DialogueTransition_LoadFromScript sets completionProcedure
+3DF7,c,on_skip,on skip,DialogueTransition_LoadFromScript sets skipProcedure
+3DF7,f,flags,flags,DialogueTransition_Initialize reads flags
+430D,t,delay,delay,Script_CreateDeferredTaskFromScript passes this delay to DelayedScript_Create
+430D,P,urgent,urgent,Script_CreateDeferredTaskFromScript passes urgent to DelayedScript_Create
+430D,e,block,block,Script_CreateDeferredTaskFromScript decodes an inline block
+430D,p,script,script,Script_CreateDeferredTaskFromScript sets the procedure flag
+430D,a,args,arguments,Script_CreateDeferredTaskFromScript saves up to eight arguments
+7348,d,scene,scene,SceneMessages_ScriptStart loads the cutscene number
+7348,c,step,step,SceneMessages_ScriptStart subtracts one before the first advance
+7348,p,ids,ids,SceneMessages_ScriptStart fills the binding ids
+7348,P,scripts,scripts,SceneMessages_ScriptStart fills the parallel script list
+7348,e,onFinish,on finish,SceneMessages_ScriptStart saves the completion procedure
+0272,n,name,name,PlayerName_SetFromScript reads the name string
+058D,s,silent,silent character,Text_SetSilentCharacterFromScript reads the character
+1870,i,id,song,Sound_StartSongDirectFromScript uses the song id
+2734,t,type,type,TimedPresentation_Create selects the presentation
+2734,e,on_finish,on finish,1469 and 1472 use this for the next presentation
+6AFF,f,fade,fade frames,Sound_FadeOutChannel10FromScript
+71E7,r,text,text,ChoiceMenu_ReloadFromScript receives the text table
+8071,f,frames,frames,Camera_PanToFromScript reads the duration
+8071,p,position,position,Camera_PanToFromScript reads X Y Z
+8B67,n,name,name,SlidingDoors_ScriptActivate receives the door id
+9769,p,position,position,Camera_SnapToFromScript reads the target point
+BBAA,f,frames,frames,Camera_ReturnToDefaultFromScript
+CAEE,w,target,target,Camera_SetFollowFromScript reads target
+CAEE,f,frames,frames,Camera_SetFollowFromScript reads frames
+CAEE,N,mode,mode,Camera_SetFollowFromScript reads mode
+D6F7,n,name,name,SlidingDoors_ScriptDeactivate receives the door id
+E6F2,f,fade,fade frames,Sound_FadeOutChannel12FromScript
+E7CA,i,id,song,Sound_PlayTrackedSongFromScriptAlternate
+9531,r,window,window,"08006D44 ChoiceMenu_CreateFromScript reads the text source PC"
+9531,i,stringbase,string base,"08006D44 ChoiceMenu_CreateFromScript passes the string base to ChoiceMenu_Initialize"
+9531,p,script,script,"08006D44 ChoiceMenu_CreateFromScript stores the callback procedure"
+9531,l,start_unselected,start unselected,"08006D44 ChoiceMenu_CreateFromScript sets options.startUnselected"
+9531,w,initial,initial,"08006D44 ChoiceMenu_CreateFromScript sets options.initial"
+9531,c,allow_cancel,allow cancel,"08006D44 ChoiceMenu_CreateFromScript sets options.allowCancel"
+9531,a,bounds,bounds,"08006D44 ChoiceMenu_CreateFromScript reads left, top, maximum width and rows"
+9531,A,arguments,arguments,"08006D44 ChoiceMenu_CreateFromScript reads up to four extra arguments for the callback"
+F8BE,E,wall,wall,"08084F44 Bat_Init sets direction to 0 or 64 based on this value. See 1538"
+F8BE,T,on_wall,on wall,"08084F44 Bat_Init disables the shadow when set. See 1538"
+F8BE,p,position,position,"08084F44 Bat_Init reads X, Y and Z"
+9E8D,p,position,position,"080A1440 Crow_Init reads X, Y and Z"
+9E8D,d,direction,direction,"080A1440 Crow_Init sets body.direction"

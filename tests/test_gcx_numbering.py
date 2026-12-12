@@ -48,6 +48,19 @@ class GcxNumberingTest(unittest.TestCase):
     def test_out_of_range_ids_skipped(self):
         self.assertEqual(gcx.dis_lines(self.img, [0, 3], names=False), [])
 
+    def test_zero_directory_words(self):
+        # Slot zero is a real definition. The next zero aliases it, and a
+        # nonzero entry can point at an intentionally empty procedure.
+        rom = bytearray(synthetic_rom())
+        o = gcx.IMAGE - gcx.ROM_BASE
+        rom[o + 4:o + 12] = struct.pack("<3I", 0, 0, 4)
+        img = gcx.Image(rom)
+        rom[img.body + 4:img.body + 6] = bytes([0x81, 0])
+        self.assertEqual(img.proc_address(0), img.body)
+        self.assertIsNone(img.proc_address(1))
+        self.assertEqual(gcx.dis_lines(img, names=False), [
+            "proc 1 (slot 0, flag 0):", "    proc_9", "proc 3 (slot 2, flag 0):"])
+
     def test_api_takes_slot(self):
         self.assertEqual(gcx.disassemble(self.img, 1), [(0, "proc_5")])
 
