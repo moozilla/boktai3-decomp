@@ -103,6 +103,39 @@ its live procedure block address after moving or recompiling it.
   callbacks, conditions and signs separated from digits by comments are skipped.
   Their positions still count toward `index`.
 
+### Change one entrance
+
+Use the address of a call in the entrance *caller*, such as the 914 packet in
+6161. `project.place_player` returns revised source. It leaves the shared
+helper and every other entrance untouched.
+
+~~~python
+caller = project.describe(6161)
+call = next(q for q in caller["packets"] if q.get("target") == 914)
+edit = project.place_player(6161, call["address"], 880, 1440)
+image, report = project.rebuild({6161: edit["source"]}, layout="redirect")
+start = report["changes"][0]["address"]
+again = project.place_player(6161, start + edit["offset"], 900, 1450,
+                             edit["source"], base=start, changed=[6161])
+~~~
+
+* Direct calls to 914–918 get new X/Z literals. 917 and 918 retain the saved
+  facing direction, reported as null. Coordinates must fit signed 16-bit words.
+* At a box (909–913, 921, 922, 924, 925) the edit expands the callee in place,
+  preserving the appearance-point test, box export and callbacks. It inserts
+  one call to 932 to override X/Z and recompute floor height before 928 starts
+  the entrance motion. With doors (919, 920) it keeps the existing call to
+  961 outside the guard and sets coordinates on the existing 932 call.
+* The result identifies the original `target`, the entrance number, facing,
+  `kind` (direct, box, door or override), line, column and next editable byte
+  offset relative to the new procedure block. For repeated edits use the exact
+  current source, block address and changed procedure IDs. The helper rejects
+  dynamic arguments, callback contexts, interior comments it would erase, and
+  known changes to the position or motion helpers.
+* These coordinates specify initial placement. Walking, an arrival callback,
+  a collision or knockback can move the player afterwards. Check the floor and
+  nearby walls in the scene before saving an edit.
+
 ### Watch variables
 
 `project.fields(pid)` lists type and storage descriptors. Omit the ID for the

@@ -123,6 +123,76 @@ class ProjectTest(unittest.TestCase):
         args[0]["value"] = -1
         self.assertEqual(p.locate(args[0]["operandAddress"])["arguments"][0]["value"], 1280)
 
+    def test_place_player(self):
+        # One stock caller per helper, including appearances with saved facing.
+        edits = {}
+        for target, pid in [(909, 1930), (910, 2545), (911, 2745), (912, 3244), (913, 3676),
+                            (914, 6161), (915, 1930), (916, 2547), (917, 3156), (918, 4480),
+                            (919, 2962), (920, 5057), (921, 4596), (922, 4680), (924, 3074),
+                            (925, 3584)]:
+            with self.subTest(target=target):
+                row = p.describe(pid)
+                packet = next(q for q in row["packets"] if q.get("target") == target)
+                edit = p.place_player(pid, packet["address"]+2, -18, 40)
+                source = edit["source"]
+                self.assertEqual(edit["target"], target)
+                self.assertEqual(edit["kind"], "direct" if 914 <= target <= 918 else
+                                 "door" if target in (919, 920) else "box")
+                self.assertIn("x: -18, z: 40", source.splitlines()[edit["line"]-1])
+                again = p.place_player(pid, p.FREE+edit["offset"], 2000, 2048, source, base=p.FREE,
+                                       changed=[pid])
+                self.assertEqual(again["source"], source.replace("x: -18, z: 40", "x: 2000, z: 2048", 1))
+                self.assertEqual(again["entrance"], edit["entrance"])
+                self.assertEqual(again["facing"], edit["facing"])
+                if edit["kind"] == "direct":
+                    self.assertEqual(again["target"], target)
+                    self.assertEqual((edit["facing"] is None), target in (917, 918))
+                else:
+                    self.assertEqual((again["kind"], again["target"]), ("override", 932))
+                if target == 914:
+                    self.assertEqual(source, row["source"].replace("x: 1280, z: 1280", "x: -18, z: 40", 1))
+                if target in (909, 920):
+                    edits[pid] = again
+
+        _, report = p.rebuild({pid: r["source"] for pid, r in edits.items()}, layout="redirect")
+        self.assertEqual([r["id"] for r in report["changes"]], [1930, 5057])
+        for change in report["changes"]:
+            edit = edits[change["id"]]
+            placed = p.locate(change["address"] + edit["offset"], report)
+            self.assertEqual(placed["target"], 932)
+            self.assertEqual([a["value"] for a in placed["arguments"][:2]], [2000, 2048])
+            calls = [q["target"] for q in change["packets"] if "target" in q]
+            index = calls.index(932)
+            self.assertEqual(calls[index+1], 928)
+            if change["id"] == 1930:
+                self.assertEqual(calls[index-1], 931)
+                self.assertIn(915, calls)  # neighboring entrance untouched
+            else:
+                self.assertIn(961, calls[:index])
+                self.assertIn(919, calls[index+1:])  # outer else preserved
+                self.assertTrue({5058, 5029} <= set(change["targets"]))  # door and arrival callbacks
+
+    def test_placement_guards(self):
+        packet = next(x for x in p.describe(4959)["packets"] if x.get("target") == 909)
+        with self.assertRaisesRegex(ValueError, "constant"):
+            p.place_player(4959, packet["address"], 0, 0)
+        with self.assertRaisesRegex(ValueError, "caller"):
+            p.place_player(909, p.describe(909)["address"], 0, 0)
+        base = p.describe(1930)["address"]
+        site = p.describe(1930)["packets"][0]["address"]
+        for address, x, kwargs, error in [
+            (site, 32768, {}, "signed 16-bit"), (site, False, {}, "signed 16-bit"),
+            (base, 1, {}, "does not select"), (site, 1, {"changed": [931]}, "shared entrance"),
+            (site, 1, {"changed": [1930]}, "current source")]:
+            with self.assertRaisesRegex(ValueError, error):
+                p.place_player(1930, address, x, 30, **kwargs)
+        for source, error in [("proc 1930 { @932(1, 2, 3); }", "guard"),
+                              ("proc 1930 { @909(key(1), 2, # save this\n 4); }", "comment"),
+                              ("proc 1930 { @909(key(1), 2); }", "constant"),
+                              ("proc 1930 { @909(key(1), 2, 3+4); }", "constant")]:
+            with self.assertRaisesRegex(ValueError, error):
+                p.place_player(1930, base+2, 10, 30, source)
+
     def test_live_bindings(self):
         all_fields = {f["storage"]: f for f in p.fields()}
         self.assertEqual(len(all_fields), 828)

@@ -16,6 +16,7 @@ const GclSource = (M => {
     }
     next() {
       const previous = this.t;
+      this.previousEnd = this.lex.lastIndex;
       do {
         this.pos = this.lex.lastIndex;
         this.t = this.lex.exec(this.source)?.[0] ?? "";
@@ -255,7 +256,7 @@ const GclSource = (M => {
       while (this.t !== "}") {
         const pos = this.pos;
         const stmt = this.statement();
-        if (this.marks) this.marks.push({pos, stmt});
+        if (this.marks) this.marks.push({pos, end:this.previousEnd, stmt});
         body.push(stmt);
       }
       this.expect("}");
