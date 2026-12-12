@@ -13,31 +13,32 @@ void ActorPhase_AccelerateTurn(struct SwordComponent *);
 
 void Sword_BeginTargetOrbit(struct SwordComponent *component)
 {
-    struct SwordTask *parent = component->parent;
+    struct SwordTask *parent = component->motion.parent;
     s32 angle;
     s32 choice;
     s32 rotation;
 
     angle = Math_Atan2(parent->target->position.x - component->sprite.position.x,
                        parent->target->position.z - component->sprite.position.z);
-    component->angle = angle;
+    component->motion.angle = angle;
     rotation = 0xa0 - angle;
-    component->targetAngle = rotation;
+    component->motion.targetAngle = rotation;
     gRandomIndex = (gRandomIndex + 1) & 1023;
     choice = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-    component->orbitDirection = Sword_OrbitDirection(choice & 1);
-    component->turnSteps = 1;
+    component->motion.orbitDirection = Sword_OrbitDirection(choice & 1);
+    component->motion.turnSteps = 1;
 
-    component->origin.x = component->sprite.position.x;
-    component->origin.y = component->sprite.position.y;
-    component->origin.z = component->sprite.position.z;
-    component->destination.x = component->sprite.position.x +
-                               Div(gSineTable[(component->angle + 64) & 255] * 800, 4096);
-    component->destination.y = parent->target->position.y + 220;
-    component->destination.z =
-        component->sprite.position.z + Div(gSineTable[component->angle] * 800, 4096);
-    component->delta.x = component->destination.x - component->origin.x;
-    component->delta.y = component->destination.y - component->origin.y;
-    component->delta.z = component->destination.z - component->origin.z;
-    component->thrustUpdate = ActorPhase_AccelerateTurn;
+    component->motion.origin.x = component->sprite.position.x;
+    component->motion.origin.y = component->sprite.position.y;
+    component->motion.origin.z = component->sprite.position.z;
+    component->motion.destination.x =
+        component->sprite.position.x +
+        Div(gSineTable[(component->motion.angle + 64) & 255] * 800, 4096);
+    component->motion.destination.y = parent->target->position.y + 220;
+    component->motion.destination.z =
+        component->sprite.position.z + Div(gSineTable[component->motion.angle] * 800, 4096);
+    component->motion.delta.x = component->motion.destination.x - component->motion.origin.x;
+    component->motion.delta.y = component->motion.destination.y - component->motion.origin.y;
+    component->motion.delta.z = component->motion.destination.z - component->motion.origin.z;
+    component->motion.thrustUpdate = ActorPhase_AccelerateTurn;
 }

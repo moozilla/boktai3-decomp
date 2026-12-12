@@ -5,8 +5,8 @@ void Ivy_BeginChildRandomDelay(struct SwordComponent *);
 void IvyChild_UpdateAfterBob(struct SwordComponent *component)
 {
     if (SwordComponent_TakeEntry(component))
-        component->bobUpdate = Ivy_BeginChildRandomDelay;
+        component->motion.bobUpdate = Ivy_BeginChildRandomDelay;
     Ivy_UpdateChildBobbing(component);
-    if (component->bobUpdate)
-        Callback_InvokeActor(component, component->bobUpdate);
+    if (component->motion.bobUpdate)
+        Callback_InvokeActor(component, component->motion.bobUpdate);
 }
