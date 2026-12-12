@@ -1,16 +1,14 @@
 #include "bosses/vanargand/scene_departure_display.h"
-#include "effects/screen/background_controller.h"
 #include "engine/video/render.h"
+#include "scene/actor/scene_actors.h"
 
-s32 SceneActors_Initialize(void *, s32, s32, void *, s32);
-void SceneActors_Register(void *, u32);
-s32 SceneActors_SetHealthLimits(void *, s32, s32, s32);
+extern struct Camera *gSceneCamera;
 void VanargandHead_InitSecondaryCollider(void *, s32);
-void VanargandHead_InitCollider(void *);
-void VanargandHead_InitContactCollider(void *, s32);
-void VanargandHead_RegisterRenderCallback(void *);
-void VanargandHead_InitBackgroundAndMotion(void *);
-void VanargandHead_InitDisplaySprites(void *);
+void VanargandHead_InitCollider(struct DepartureActor *);
+void VanargandHead_InitContactCollider(struct DepartureActor *, s32);
+void VanargandHead_RegisterRenderCallback(struct DepartureActor *);
+void VanargandHead_InitBackgroundAndMotion(struct DepartureActor *);
+void VanargandHead_InitDisplaySprites(struct DepartureActor *);
 void VanargandHead_InitResources(void *);
 void *VanargandHead_CreateEffectPool(void);
 s32 VanargandHead_IgnoreResponse(void);
@@ -25,75 +23,79 @@ s32 VanargandHead_InitFromScript(struct DepartureActor *actor, s32 id)
     s32 health = 2000;
     s32 extra = 100;
     s32 zero = 0;
-    s32 type = 7;
+    s32 slot = 7;
     struct DepartureActor *owner = actor;
-    s32 mode = 0;
-    s32 shared = 0;
-    s32 hasShared = 0;
-    struct SceneVec vec;
-    u8 *modeField;
-    u32 *flags;
+    struct StateActor *base;
+    s32 displayMode = 0;
+    s32 startX = 0;
+    bool32 hasStartX = FALSE;
+    struct ContactPosition position;
+    u8 *motionMode;
     s32 i;
     s32 fillIndex;
     u32 mask;
 
-    if (Script_SeekToKeyword(0x65))
+    if (Script_SeekToKeyword('e'))
         actor->setting = Script_GetValue();
-    if (Script_SeekToKeyword(0x61)) {
+    if (Script_SeekToKeyword('a')) {
         health = Script_GetValue();
         extra = Script_GetValue();
     }
-    if (Script_SeekToKeyword(0x64)) {
+    if (Script_SeekToKeyword('d')) {
         actor->parameterA = Script_GetValue();
         actor->parameterB = Script_GetValue();
         actor->parameterC = Script_GetValue();
         actor->parameterD = Script_GetValue();
     }
-    if (Script_SeekToKeyword(0x77)) {
+    if (Script_SeekToKeyword('w')) {
         actor->initialPosition.x = Script_GetValue();
         actor->initialPosition.y = Script_GetValue();
         actor->initialPosition.z = Script_GetValue();
     }
-    if (Script_SeekToKeyword(0x4D))
-        mode = Script_GetValue();
-    if (Script_SeekToKeyword(0x70)) {
-        shared = Script_GetValue();
-        hasShared = 1;
+    if (Script_SeekToKeyword('M'))
+        displayMode = Script_GetValue();
+    if (Script_SeekToKeyword('p')) {
+        startX = Script_GetValue();
+        hasStartX = TRUE;
     }
     if (gSceneCamera)
         actor->cameraActive = 1;
     else
         actor->cameraActive = 0;
-    SceneActors_Initialize(owner, id, type, &vec, zero);
-    owner->messageType = zero;
-    SceneActors_Register(actor, type);
-    owner->motionMode = Script_GetKeywordValue(0x69, 0);
+
+    base = (struct StateActor *)owner;
+    SceneActors_Initialize(base, id, slot, &position, zero);
+    base->savedFacing = zero;
+    SceneActors_Register((struct StateActor *)actor, slot);
+    owner->motionMode = Script_GetKeywordValue('i', 0);
     SetResponse(VanargandHead_IgnoreResponse, &owner->response);
-    SceneActors_SetHealthLimits(owner, health, health, extra);
+    SceneActors_SetHealthLimits(base, health, health, extra);
     actor->healthSeventh = Div(health, 7);
     actor->healthTenth = Div(health, 10);
+
     VanargandHead_InitSecondaryCollider(actor, extra);
     VanargandHead_InitCollider(actor);
     VanargandHead_InitContactCollider(actor, extra);
     VanargandHead_RegisterRenderCallback(actor);
     VanargandHead_InitBackgroundAndMotion(actor);
+
     actor->effectGraphics = 0xEBF6;
     actor->sequenceResource = ScriptProc_Start(0x922E, 0xEBF6);
     actor->effectResource = 0x2E90;
     VanargandHead_InitDisplaySprites(actor);
-    modeField = &owner->motionMode;
-    /* The motion mode is 0x17 bytes above the actor flags. */
-    flags = (u32 *)(&owner->motionMode - 0x17);
+
+    motionMode = &owner->motionMode;
     for (fillIndex = 0; fillIndex < 16; fillIndex++)
         actor->flashPalette[fillIndex] = 0x7FFF;
     VanargandHead_InitResources(actor);
+
     mask = 0x10;
-    *flags = mask | *flags;
-    if (*modeField == 0)
+    owner->actorFlags |= mask;
+    if (*motionMode == 0)
         DepartureActor_StartPhase(owner, 0, 0, 5);
     else {
-        if (hasShared) {
-            actor->screen.x = shared;
+        if (hasStartX) {
+            actor->screen.x = startX;
             actor->targetX = actor->screen.x;
             actor->targetMode = 1;
             DepartureActor_StartPhase(owner, 1, 0, 3);
@@ -104,12 +106,13 @@ s32 VanargandHead_InitFromScript(struct DepartureActor *actor, s32 id)
         if (gSceneCamera)
             Sound_PlaySong(0x586);
     }
+
     actor->invincibilityTimer = 0;
     actor->effectPool = VanargandHead_CreateEffectPool();
     actor->fadeShift = 7;
-    actor->fadeFrame = 0x80;
-    if (*modeField && mode > 0) {
-        u8 holdSequence = 1;
+    actor->fadeFrame = 1 << actor->fadeShift;
+
+    if (*motionMode && displayMode > 0) {
         CpuSet(actor->fadeTo, gBgPaletteBank4, 0x40);
         AnimData_SelectPaletteBank(&actor->foregroundGraphics, 0x1F6);
         CpuSet(actor->foregroundGraphics.paletteData, actor->foregroundPalette, 16);
@@ -120,8 +123,8 @@ s32 VanargandHead_InitFromScript(struct DepartureActor *actor, s32 id)
         actor->foregroundBank = 0x1F6;
         actor->accentBank = 0x1F5;
         actor->foreground.mode = 1;
-        actor->accent.mode = holdSequence;
-        if (mode == 2) {
+        actor->accent.mode = 1;
+        if (displayMode == 2) {
             actor->dispersalTimer = 60;
             actor->alternateLayer = 1;
         } else
@@ -133,6 +136,7 @@ s32 VanargandHead_InitFromScript(struct DepartureActor *actor, s32 id)
         actor->foregroundBank = 3;
         actor->accentBank = 2;
     }
+
     actor->phaseTimer2 = 0;
     return 0;
 }
