@@ -41,6 +41,14 @@ class LibraryTests(unittest.TestCase):
                     self.assertIsNone(projects.local_project(invalid))
                 self.assertEqual(projects.local_project("ready-1"), self.example)
 
+    def test_solar_steps_use_raw_sensor_values(self):
+        for level in (0, 232, 255):
+            steps = [dict(frames=20, solar=level)]
+            self.assertEqual(projects.playback(dict(self.example, steps=steps))["steps"], steps)
+        for level in (False, 1.5, -1, 256, "232", None):
+            with self.assertRaisesRegex(ValueError, "solar"):
+                projects.playback(dict(self.example, steps=[dict(frames=20, solar=level)]))
+
     def test_chapters_are_input_reads_after_arrival(self):
         valid = self.example["chapters"]
         self.assertEqual(projects.playback(self.example)["chapters"], valid)

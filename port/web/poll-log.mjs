@@ -64,5 +64,9 @@ export function createPollLog(g, control) {
     if (!Number.isInteger(index) || index < 0 || index >= length || index >= LIMIT) return undefined;
     return chunks[Math.floor(index / CHUNK)].getUint16(index % CHUNK * ROW_BYTES, true);
   }
-  return { snapshot, restore, encode, pressed, get length() { return length; } };
+  function solar(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= length || index >= LIMIT) return undefined;
+    return chunks[Math.floor(index / CHUNK)].getUint8(index % CHUNK * ROW_BYTES + 2);
+  }
+  return { snapshot, restore, encode, pressed, solar, get length() { return length; } };
 }

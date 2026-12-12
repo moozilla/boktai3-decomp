@@ -52,3 +52,25 @@ test('reject impossible durations and keys', () => {
   for (const step of [{ frames: 12, keys: 'Q' }, { frames: -1 }, { frames: 10801 }, { frames: 1.1 }])
     assert.throws(() => recording({ steps: [step] }, keyMask));
 });
+test('solar transitions use the same poll boundary as buttons and resume after a seek', () => {
+  const demo = recording({ stepsFrom: 'power-on', steps: [
+    { frames: 1 }, { frames: 2, solar: 232 }, { frames: 1 }, { frames: 2, keys: 'a', solar: 0 }
+  ] }, keyMask);
+  const log = fakeLog();
+  log.solar = i => [99, 232, 232, 232, 232, 0][i];
+  const play = demo.start(log);
+  assert.equal(play.solar(), undefined);
+  log.rows.push(0);
+  assert.equal(play.solar(), 232);
+  log.rows.push(0, 0);
+  assert.equal(demo.start(log).solar(), 232);
+  log.rows.push(0);
+  assert.equal(play.solar(), 0);
+  assert.equal(play.input(), 1);
+  log.rows.push(1, 1);
+  assert.ok(play.check());
+  assert.equal(play.result().first, 4);
+  assert.equal(play.result().different, 1);
+  for (const solar of [-1, 0.5, 256, '232', null])
+    assert.throws(() => recording({ steps: [{ frames: 1, solar }] }, keyMask), /solar/);
+});

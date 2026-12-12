@@ -30,6 +30,8 @@ NUMBER = {"type": "integer"}
 BOOL = {"type": "boolean"}
 REF = {"type": "string", "description": "Actor ref from the latest view. Refresh it after a restore or checkpoint switch."}
 STEP = schema({"keys": {"type": "string", "description": "A B Start Select Left Right Up Down L R. Combine with +, omit to wait."},
+               "solar": {"type": "integer", "minimum": 0, "maximum": 255,
+                         "description": "Raw sensor value. 0 is sunny and 255 is dark. Holds until changed."},
                "frames": {"type": "integer", "minimum": 1}}, ["frames"])
 CHANGE = schema({"ref": REF, "path": TEXT, "value": NUMBER, "expect": NUMBER}, ["ref", "path", "value"])
 CALL = schema({"name": TEXT, "nth": NUMBER}, ["name"])

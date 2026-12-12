@@ -268,6 +268,12 @@ The clock counts button reads. Loading frames consume no input. Use
 For custom examples, supply `steps` with positive `frames` counts and
 optional `keys` like `l+r`. They begin when the game is ready unless
 `stepsFrom` is `power-on`, in which case `ready` selects the initial pause.
+Each step can set `solar` in addition to `keys` and `frames`. This is the
+raw sensor reading (0 is sunny, 255 dark). It changes on the same input
+as the buttons and stays fixed until the next change. For example, after
+calibrating at 232, use `{"frames":23,"solar":210}` to bring out the sun.
+The ordinary step command also accepts `solar`. As with buttons, ordinary
+steps count video frames while project recordings count input reads.
 
 Use `studio_compare` to see the changed slots. With `dataOnly: true`,
 `studio_export_ips` exports the actual recipe (23 bytes in this example).

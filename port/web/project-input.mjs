@@ -9,11 +9,20 @@ export function recording(spec, keyMask) {
   if (!Number.isInteger(length) || length <= 0 || length > 10800)
     throw new Error('Use at most three minutes of recorded inputs');
   const buttons = new Uint16Array(length);
-  let offset = 0;
+  // -1 follows the live slider. Once set, the sensor keeps that raw value
+  // through subsequent holds and when restarting mid-recording.
+  const sunlight = new Int16Array(length);
+  let offset = 0, level = -1;
   for (const step of spec.steps) {
     const mask = keyMask(step.keys);
     if (!Number.isInteger(step.frames) || step.frames < 1 || mask > 1023)
       throw new Error('Invalid recorded input');
+    if (step.solar !== undefined) {
+      if (!Number.isInteger(step.solar) || step.solar < 0 || step.solar > 255)
+        throw new Error('Use a raw solar level between 0 and 255');
+      level = step.solar;
+    }
+    sunlight.fill(level, offset, offset + step.frames);
     buttons.fill(mask, offset, offset + step.frames);
     offset += step.frames;
   }
@@ -29,7 +38,8 @@ export function recording(spec, keyMask) {
     let last = begin, different = 0, first;
     function check() {
       while (last < position(log)) {
-        if (buttons[last] !== log.pressed(base + last)) {
+        if (buttons[last] !== log.pressed(base + last) ||
+            (sunlight[last] >= 0 && sunlight[last] !== log.solar(base + last))) {
           if (first == null) first = last;
           different++;
         }
@@ -38,6 +48,7 @@ export function recording(spec, keyMask) {
       return last >= until;
     }
     return {
+      solar: () => sunlight[position(log)] >= 0 ? sunlight[position(log)] : undefined,
       input: () => buttons[position(log)] ?? 0,
       get done() { return position(log) >= until; },
       get remaining() { return until - position(log); },

@@ -102,12 +102,14 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
   function holdsFor(steps, fast, boot = false) {
     if (!Array.isArray(steps) || !steps.length || steps.length > 128)
       throw new Error('Use 1 to 128 input steps');
-    const holds = steps.map(({ frames, keys }) => {
+    const holds = steps.map(({ frames, keys, solar }) => {
       if (!Number.isInteger(frames) || frames < 1) throw new Error('Each step needs a positive frame count');
       if (typeof keys !== 'string' && keys !== undefined && !boot) throw new Error('Use button names');
       const buttons = g.keyMask(keys);
       if (buttons > 1023) throw new Error('Unknown button combination');
-      return { frames, buttons };
+      if (solar !== undefined && (!Number.isInteger(solar) || solar < 0 || solar > 255))
+        throw new Error('Use a raw solar level between 0 and 255');
+      return { frames, buttons, solar };
     });
     if (holds.reduce((n, h) => n + h.frames, 0) > (fast ? 3600 : 900))
       throw new Error('Use at most 900 frames at play speed or 3600 at fast speed');
@@ -400,7 +402,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     }
   } else ready = true;
   function solarLevel() {
-    const replay = sequence?.holds[0]?.solar;
+    const replay = sequence?.demo?.solar() ?? sequence?.holds[0]?.solar;
     if (replay != null) Atomics.store(control, 3, replay);
     return Atomics.load(control, 3);
   }

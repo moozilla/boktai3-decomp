@@ -78,9 +78,11 @@ def playback(value):
         raise ValueError("Invalid project input sequence")
     total = 0
     for step in steps:
-        if (not isinstance(step, dict) or step.keys() - {"keys", "frames"} or
+        if (not isinstance(step, dict) or step.keys() - {"keys", "frames", "solar"} or
                 type(step.get("frames")) is not int or step["frames"] < 1):
             raise ValueError("Each step needs a positive input count")
+        if "solar" in step and (type(step["solar"]) is not int or not 0 <= step["solar"] <= 255):
+            raise ValueError("Use a raw solar level between 0 and 255")
         keys = step.get("keys", "")
         valid = {"a", "b", "l", "r", "left", "right", "up", "down", "start", "select"}
         if not isinstance(keys, str) or keys and not set(keys.lower().split("+")) <= valid:
