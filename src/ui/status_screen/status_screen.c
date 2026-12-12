@@ -1,5 +1,6 @@
 #include "ui/status_screen/status_screen.h"
 #include "engine/video/render.h"
+#include "ui/status_screen/clock_display.h"
 #include "gba/io_reg.h"
 
 u16 *StatusScreen_GetTilePtr(u32 bg, u32 x, s32 y)
@@ -8,13 +9,6 @@ u16 *StatusScreen_GetTilePtr(u32 bg, u32 x, s32 y)
     u16 *map = layer->map;
     return map + x + (layer->width << 1) * y;
 }
-
-static inline u16 *ClockDisplay_GetTile(u32 bg, u32 x, s32 y)
-{
-    return StatusScreen_GetTilePtr(bg, x, y);
-}
-
-#include "ui/status_screen/clock_display.h"
 
 void NumericDisplay_DrawPair(void *unused, int left, int right)
 {
@@ -79,7 +73,7 @@ void NumericDisplay_DrawStatusValues(struct StatusScreen *unused)
 
 void StatusScreen_DrawClock(struct StatusScreen *unused)
 {
-    ClockDisplay_DrawCountdown(&gSunClock);
+    ClockDisplay_DrawCountdown(&gSunClock, CLOCK_STATUS);
 }
 
 enum { STATUS_DIRTY_DATE = 1, STATUS_DIRTY_BASE_TIME = 2, STATUS_DIRTY_CLOCK = 4 };

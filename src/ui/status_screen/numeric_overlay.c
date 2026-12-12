@@ -1,5 +1,6 @@
 #include "ui/status_screen/numeric_overlay.h"
 #include "engine/video/render.h"
+#include "ui/status_screen/clock_display.h"
 
 u16 *NumericOverlay_GetTileMapPtr(u32 bg, u32 x, s32 y)
 {
@@ -8,16 +9,9 @@ u16 *NumericOverlay_GetTileMapPtr(u32 bg, u32 x, s32 y)
     return map + x + (layer->width << 1) * y;
 }
 
-static inline u16 *ClockDisplay_GetTile(u32 bg, u32 x, s32 y)
-{
-    return NumericOverlay_GetTileMapPtr(bg, x, y);
-}
-
-#include "ui/status_screen/clock_display.h"
-
 void NumericOverlay_DrawClock(struct NumericOverlay *unused)
 {
-    ClockDisplay_DrawCountdown(&gSunClock);
+    ClockDisplay_DrawCountdown(&gSunClock, CLOCK_OVERLAY);
 }
 
 void NumericOverlay_RefreshDisplay(struct NumericOverlay *s)
