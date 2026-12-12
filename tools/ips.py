@@ -25,3 +25,43 @@ def ips_patch(original, modified):
         chunk = modified[start:i]
         patch += start.to_bytes(3, 'big') + len(chunk).to_bytes(2, 'big') + chunk
     return bytes(patch + b'EOF')
+
+
+def apply_ips(original, patch):
+    """Apply ordinary IPS to a fixed-size cartridge, including RLE records.
+
+    Reject extension, truncation and trailing garbage. An optional three-byte
+    post-EOF length is valid only if it leaves the cartridge size unchanged.
+    """
+    if not patch.startswith(b'PATCH'):
+        raise ValueError('Not an IPS patch')
+    at = 5
+
+    def take(size):
+        nonlocal at
+        if at + size > len(patch):
+            raise ValueError('Truncated IPS record')
+        data = patch[at:at + size]
+        at += size
+        return data
+
+    out = bytearray(original)
+    while True:
+        head = take(3)
+        if head == b'EOF':
+            if at != len(patch):
+                if len(patch) - at != 3 or int.from_bytes(take(3), 'big') != len(original):
+                    raise ValueError('Unexpected IPS trailer or image size')
+            return bytes(out)
+        start = int.from_bytes(head, 'big')
+        length = int.from_bytes(take(2), 'big')
+        if length:
+            data = take(length)
+        else:
+            length = int.from_bytes(take(2), 'big')
+            if not length:
+                raise ValueError('Empty IPS run')
+            data = take(1) * length
+        if start + length > len(out):
+            raise ValueError(f'IPS write outside the cartridge at {start:#x}')
+        out[start:start + length] = data
