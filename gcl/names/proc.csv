@@ -310,8 +310,10 @@ proc,name,params,confidence,evidence
 1232,create_falling_object,"id,x,y,z,type,flags,parameter,speed,health,power,force",high,2B8C script fields match the native assignments in falling_objects.c
 1233,spawn_scene_indicators,"name,value",medium,"SceneIndicators(name, value_t=0x4211, value_p=value)"
 1235,place_spike_floor,"id,x,z,v,d,period",medium,log 'Contact spike floor'; a SceneIndicator on the floor
+1238,unlock_bike_part,"category,part",high,"GameFlag_Test then GameFlag_Set only if absent, used by 1122 and 2195"
 1243,set_wanted_state,"species,state",high,writes the six-slot table reset by 2212 and advanced to state 3 by 2213
 1244,wanted_state,species,high,reads the six-slot table checked by the Lady before claiming a bounty
+1245,unlock_doll,doll,high,Calls 5D5F with the collection book index from 1122
 1246,mission_rank,"record,remaining_frames",high,four signed halfword thresholds in seconds per row at text 1567. Compares frames from highest to lowest rank and returns 1–5
 1247,record_mission_reward_rank,"record,rank",medium,"keeps a higher rank in r708[0x8a]. First completion clears three flag arrays at 231 plus mission index, used in 1248"
 1248,place_mission_reward,"x,z,facing,,record",high,"table 1568 holds standard items, first reward flags and first rewards. Uses the saved rank to select the column, then passes the item to 1119"
@@ -508,6 +510,10 @@ proc,name,params,confidence,evidence
 1787,story_chapter,,high,"0-6 from story ranges 30, 64, 93, 117, 150, 174, 191"
 1788,show_dialogue_error,code,high,"message 5265 '会話リソースエラー エラーコード:' (conversation resource error, error code) with the number"
 1792,place_town_otenko,on_talk,high,Offsets the player position by a cell in the facing direction and passes both coordinates to 8804 with the talk script
+1803,all_required_items_unlocked,,high,Counts the 15 required IDs against the shop item mask
+1804,shop_has_item,item,high,Tests bit item in the two shop_item_mask words
+1805,all_required_swords_unlocked,,high,Counts the 39 required IDs against the shop equipment mask
+1806,shop_has_sword,sword,high,Tests bit sword in the two shop_equipment_mask words
 1807,count_titles,,high,Sums the nine earned flags. 2426 checks for nine to award Grand Master
 1808,count_claimed_bounties,,high,counts Wanted species in state 3 set by 2213
 1816,begin_actor_script_control,id,medium,logs 'Town mode'; Actor_BeginScriptControl(actor_name_of(id))
@@ -518,6 +524,10 @@ proc,name,params,confidence,evidence
 1823,set_script_actor_mode,mode,high,only ScriptActor_SetMode
 1928,sword_shop,,high,Stage 528 entered from 2555. Cheyenne's shop offers swords at text 2793
 1995,item_shop,,high,Stage 529 entered from 2556. Lita offers items in texts 2959 and 2960
+2004,choose_kid_talk,,high,Chapter-specific pairs of Kid lines alternate via toggle 11
+2017,comment_on_photos,,high,"Kid picks 3163, 3170 or 3175 based on 2019"
+2018,kid_accessory_tip,,high,Kid gives accessory advice in 3182
+2019,kid_photo_count,,high,Loops 27 times. Logical AND with a shifted bit returns 27 for any nonempty photo mask
 2052,accessory_shop,,high,Stage 530 entered from 2557. Kid offers accessories in texts 3095 and 3096
 2057,load_smith_shop,,high,"2126 loads map 0AF4, interactive terrain overlay 78E3 and camera region A679"
 2058,load_forging_interior,,high,2128 loads the same map 0AF4 and camera region A679 as 2057 without the shop terrain overlay
@@ -544,6 +554,15 @@ proc,name,params,confidence,evidence
 2132,continue_solar_smith,,high,"Door transitions among the shop, material picker, minigame and tutorial on stage 531"
 2146,solar_bank,,high,Stage 532 from 2559. Texts 5126 and 5134 identify Solar Bank and loans
 2155,count_s_rank_courses,,high,Counts zero best ranks in the eleven selectable course slots. 6363 uses the same condition to grant prizes
+2191,show_bike_points,,high,Shows 5045 with current points then offers exchange
+2192,offer_point_exchange,,high,Schedules choice menu 5047 and callback 2193
+2193,choose_point_exchange,choice,high,"Choices 0 to 2 roll prizes at 300, 600 or 1200 points"
+2194,draw_bike_prize,cost,high,Builds the pool at the selected price and picks a random row
+2195,redeem_bike_prize,,high,"Checks funds and item bag capacity before granting a Special, Option or item and deducting points"
+2196,pool_for_300_points,,high,"Filters the first six of eight stored prizes, omitting already unlocked parts"
+2197,pool_for_600_points,,high,"Filters eight stored prizes, omitting already unlocked parts"
+2198,pool_for_1200_points,,high,"Filters eight stored prizes, omitting already unlocked parts"
+2199,count_remaining_prize_parts,cost,high,Builds the pool at this price then counts categories below 128
 2201,coffin_bike_shop,,high,Stage 533 entered from 2560. Coach introduces biking in 3361 and 3362
 2207,return_to_bike_shop,,high,2209 returns via 2201 door 49 in stage 533
 2208,leave_course_menu,,high,6358 enters 2209 at stage 533 after cancelling the course picker
@@ -557,6 +576,8 @@ proc,name,params,confidence,evidence
 2217,give_skeleton_bounty,,high,"Lady text 3576 names Skeleton+, table 5453, pickup flag 214"
 2218,give_hound_bounty,,high,"Lady text 3568 names Hound+, table 9837, pickup flag 212"
 2219,give_vorn_bounty,,high,"Lady text 3572 names Vorn+, table 5454, pickup flag 213"
+2220,all_fifteen_at_rank_five,,high,Returns success only for fifteen mission_best_rank entries equal to five
+2222,count_ranked_missions,first,high,Counts nonzero ranks for five missions with stride three
 2284,fill_title_list,,high,Loads texts 5060 through 5068 into message slots for earned titles and 5059 for unknown ones
 2285,open_records_menu,,high,Uses 5088 or 5090 depending on Crossover battles and installs 2286 as choice callback
 2286,select_records_page,choice,high,"Dispatches to game data, purification, bike or crossover using the order of 5090"
@@ -574,6 +595,7 @@ proc,name,params,confidence,evidence
 2494,request_doll_change,,high,"Checks elapsed time, counts doll changes and calls 2400 before opening 2495"
 2495,open_doll_collection,,high,Remembers the previous doll and selects the doll collection route at entrance 47
 2498,check_doll_change,,high,"Compares the previous and current doll, refunds a change if identical, prints doll and change count, calls 2402"
+2508,give_vector_coffin,,high,Adds item 43. On the first lap resets bike parts and records and unlocks course zero
 2510,choose_displayed_doll,doll,high,A2DB close callback from 2539 updates the active doll. ID 4 also records the current clock
 2524,show_wanted_hint,,high,selects among the six request hints 4976 through 4986 using the Wanted state table
 2537,violet_doll_room,,high,Stage 537 entered from 2564. Violet describes decorating the room at 4023

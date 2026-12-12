@@ -32,7 +32,7 @@ class Uses(unittest.TestCase):
                 last = row["line"], row["column"]
 
     def test_switch_to_sword_and_flag(self):
-        delivery, = usage.item("sword", 0)["uses"]
+        delivery, = (row for row in usage.item("sword", 0)["uses"] if row["role"] == "place")
         self.assertEqual((delivery["id"], delivery["scenes"], delivery["stageIds"]), (2764, [2759], [16]))
         self.assertIn(delivery, usage.references(2764))
         same = [r for r in usage.references(2764) if r["address"] == delivery["address"]]
@@ -103,6 +103,26 @@ class Uses(unittest.TestCase):
         self.assertIn("slot: 10, value: $loan_penalties", p.describe(2288)["source"])
         self.assertEqual({r["id"] for r in usage.procedure(1002)["uses"]}, {1001})
         self.assertEqual({r["id"] for r in usage.procedure(1001)["uses"]}, {872})
+
+    def test_collection_books_and_shop_checks(self):
+        photos = usage.field("photo_mask")["uses"]
+        self.assertTrue(any(r["id"] == 2019 and "via" not in r for r in photos))
+        self.assertTrue(any(r["id"] == 1122 and r["viaNative"] == 0x4a0a for r in photos))
+        placements = [r for r in photos if r["id"] == 4003]
+        self.assertEqual([r["bit"] for r in placements], [17, 19, 18])
+        self.assertEqual({r["role"] for r in placements}, {"place_photo"})
+        self.assertTrue(any(r["id"] == 1245 and r["viaNative"] == 0x5d5f
+                            for r in usage.field("doll_mask")["uses"]))
+        for pid, size, category in ((1803, 15, 0), (1805, 39, 1)):
+            rows = [r for r in usage.references(pid) if r["role"] == "shop_required"]
+            self.assertEqual(len(rows), size)
+            self.assertTrue(all(r["category"] == category and r["source"][r["column"]-1:].startswith(
+                str(r["item"])) for r in rows))
+            self.assertIn(rows[-1], usage.item(category, rows[-1]["item"])["uses"])
+        self.assertFalse(any(r["id"] == 1805 for r in usage.item("sword", 37)["uses"]))
+        self.assertEqual({r["id"] for r in usage.field("prize_cursor")["uses"]}, set(range(2196, 2200)))
+        self.assertNotIn(2220, {r["id"] for r in usage.field("s_rank_count")["uses"]})
+        self.assertIn("$bike_points = $bike_points - $point_cost", p.describe(2195)["source"])
 
     def test_alias_scope_and_mutation(self):
         storage = "r700:0xe8:t1"

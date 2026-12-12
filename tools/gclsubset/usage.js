@@ -58,6 +58,15 @@ function references(source, marks, locations, names) {
       if (c !== null && id !== null && c >= 0 && id >= 0)
         emit(x, "item", role, {category:c, item:id});
     }
+    // The collection books store one mask each. A bit belongs to a
+    // scalar, not an array element (field(..., index) addresses arrays).
+    function book(x, type, role) {
+      const bit = number(x);
+      const storage = type === 8 ? "gs:0x728:t9" : "gs:0x596:t1";
+      if (bit !== null && (bit < 0 || bit >= (type === 8 ? 27 : 10))) return;
+      emit(x || stmt, "field", role, {storage, bit, index:null, dynamic:false,
+                                      via:stmt.id ?? key, viaNative:key ?? undefined});
+    }
     if (stmt.kind === "expr") {
       operand(stmt, "read");
       continue;
@@ -68,6 +77,8 @@ function references(source, marks, locations, names) {
       emit(stmt, "procedure", "call", {target:stmt.id});
       if ([1118,1119,1120,1137].includes(stmt.id))
         item(number(args[0]), args[1], stmt.id === 1137 ? "drop" : "place");
+      if ([1804,1806].includes(stmt.id)) item(stmt.id === 1804 ? 0 : 1, args[0], "shop_check");
+      if (stmt.id === 1245) book(args[0], 16, "unlock_doll");
       if (stmt.id === 1135) item(0, args[3], "drop");
       if (stmt.id === 1781 || stmt.id === 1782)
         state(args[0], 9, "r708:0x15d.0:t4(9)", stmt.id === 1781 ? "award" : "query");
@@ -89,8 +100,14 @@ function references(source, marks, locations, names) {
       // 1118/1119 forward these to 1120. The low byte alone selects
       // temporary (1) or persistent (2) state in 1120 and 1122.
       const i = stmt.id === 1118 ? 5 : 7, flags = number(args[i]);
-      if ([1118,1119,1120].includes(stmt.id) && flags !== null)
+      if ([1118,1119,1120].includes(stmt.id) && flags !== null) {
         pickup(args[i+1], flags & 255, "placement");
+        // 1120 maps categories >= 7 to 6. 1122 then uses the third
+        // flags byte for the reward type, even if the category differs.
+        const reward = (flags >>> 16) & 255;
+        if (number(args[0]) >= 6 && (reward === 8 || reward === 16))
+          book(args[1], reward, reward === 8 ? "place_photo" : "place_doll");
+      }
       if (stmt.id === 1125 || stmt.id === 1126)
         pickup(args[0], stmt.id === 1125 ? 1 : 2, "query");
     }
@@ -111,6 +128,20 @@ function references(source, marks, locations, names) {
     if (name === "command") {
       // The same three inventory banks as 1122 and Inventory_CanReceiveItem.
       switch (key) {
+        case 0x4a0a: book(opt("i"), 8, "unlock_photo"); break;
+        case 0x5d5f: book(opt("i"), 16, "unlock_doll"); break;
+        case 0x6389: book(opt("i"), 16, "has_doll"); break;
+        case 0x852d: book(null, 8, "all_photos"); break;
+        case 0x9882: book(null, 16, "all_dolls"); break;
+        case 0x7935: {
+          const dst = args[1];
+          if (dst?.kind !== "variable") break;
+          // 1803/1805 feed these lists into 1804/1806. Do not
+          // reinterpret any other WriteValues as a table of items.
+          const c = {"r700:0x15c:t1(15)":0, "r700:0x17a:t1(39)":1}[storage(dst)];
+          if (c !== undefined) for (const arg of args.slice(2)) item(c, arg, "shop_required");
+          break;
+        }
         case 0x305a: item(0, opt("i"), "give"); break;
         case 0x3a5d: case 0xb75d: item(0, opt("i"), "remove"); break;
         case 0x814c: item(0, opt("i"), "has"); break;

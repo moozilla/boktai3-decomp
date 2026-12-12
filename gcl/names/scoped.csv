@@ -25,3 +25,10 @@ r700:0x147:t2,1918 1985 2042 2108 2269 2365 2376,visitor_time_slot,high,Shops st
 r700:0x288:t2,6363,prize_owned,high,GameFlag_Test writes one when the matching tire or color is already unlocked
 r700:0x151:t2,2155,course_slot,high,Loops over eleven best rank entries
 r700:0x1ce:t2,2155,s_rank_count,high,Adds one per best rank zero in the course list
+r700:0x151:t2,2019,photo_cursor,high,2019 loops over 27 shifts of one
+r700:0x151:t2,1803 1805,shop_check_cursor,high,1803 and 1805 iterate over required item or sword IDs
+r700:0x151:t2,2196 2197 2198 2199,prize_cursor,high,Indexes paired arrays of prize IDs and categories
+r700:0x151:t2,2220 2222,mission_rank_cursor,high,Indexes mission_best_rank in both completion counters
+r700:0x151:t2,2221,mission_talk_cursor,high,Iterates over the mission ranks then looks for the next eligible line among ten choices
+r700:0x151:t2,2305,talk_search_cursor,high,Searches the eight dialogue flags from the saved candidate at r700 byte 225
+r700:0x1ce:t2,2220,rank_five_count,high,2220 counts mission best ranks equal to five among the first fifteen

@@ -126,7 +126,12 @@ proc,storage,name,confidence,evidence
 1807,local1,earned_count,high,Incremented once per earned title
 1818,local1,actor,high,Target from actor_name_of
 1818,local2,opposite_direction,high,Facing rotated by four of eight directions before actor command 3
+2004,local1,chapter,high,story_chapter result selects one of six pairs of Kid lines
+2017,local1,reported_count,high,"2019 result, compared with 2 and 26"
 2123,local1,blues_bonus,high,True when displayed doll is 8. Passed to the result menu wideTimingWindow flag
+2194,local1,prize_row,high,Random index into the two eligible prize arrays
+2194,local2,pool_size,high,Selected pool builder result passed to Random
+2199,local1,pool_size,high,Selected pool builder result used as iteration count
 2212,local1,chapter,high,story_chapter result selects which Wanted requests to post
 2212,local2,handled,medium,run_once result of one causes an immediate return of one
 2289,local1,plants_defeated,high,"Slot one for PLANT in 5098, sum of indices 26 and 20"
