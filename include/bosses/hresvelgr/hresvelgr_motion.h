@@ -5,12 +5,23 @@
 #include "bosses/hresvelgr/motion_entry_layout.h"
 #include "engine/engine.h"
 #include "engine/math/random.h"
+#include "gba/syscall.h"
 #include "scene/motion/contact_position_motion.h"
 
 void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, struct AnimSprite *,
                             struct AnimSpriteResource *, u32, u32, u32);
 void Hresvelgr_SetCosineScaledVelocity(struct HresvelgrTravelActor *, s32, s32);
 void Hresvelgr_SetSineScaledVelocity(struct HresvelgrTravelActor *, s32, s32);
+
+static inline void Hresvelgr_SetSpeed(struct ContactPosition *v, s32 speed)
+{
+    u16 length = Sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
+    if (length) {
+        v->x = Div(v->x * speed, length);
+        v->y = Div(v->y * speed, length);
+        v->z = Div(v->z * speed, length);
+    }
+}
 
 /* The direction is measured in 256ths of a turn. */
 static inline void Hresvelgr_SetWaveVelocity(struct ContactPosition *velocity, s16 direction,

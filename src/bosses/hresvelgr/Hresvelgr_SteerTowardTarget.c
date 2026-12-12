@@ -1,17 +1,4 @@
-#include "global.h"
-#include "gba/syscall.h"
-#include "bosses/hresvelgr/hresvelgr_travel.h"
-#include "scene/motion/contact_position_motion.h"
-
-static inline void SetSpeed(struct ContactPosition *v, s32 speed)
-{
-    u16 length = Sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
-    if (length) {
-        v->x = Div(v->x * speed, length);
-        v->y = Div(v->y * speed, length);
-        v->z = Div(v->z * speed, length);
-    }
-}
+#include "bosses/hresvelgr/hresvelgr_motion.h"
 
 static inline s32 DotXZ(const struct ContactPosition *a, const struct ContactPosition *b)
 {
@@ -38,7 +25,7 @@ void Hresvelgr_SteerTowardTarget(struct HresvelgrTravelActor *actor)
         y = y > 0 ? 16 : -16;
     }
     y = y >= 0 ? y >> 4 : -(-y >> 4);
-    SetSpeed(&delta, 12);
+    Hresvelgr_SetSpeed(&delta, 12);
 
     ContactPosition_Set(
         &left,
@@ -58,7 +45,7 @@ void Hresvelgr_SteerTowardTarget(struct HresvelgrTravelActor *actor)
         *velocity = right;
     else
         *velocity = left;
-    SetSpeed(velocity, 12);
+    Hresvelgr_SetSpeed(velocity, 12);
     velocity->y = y;
     actor->velocity = *velocity;
 }
