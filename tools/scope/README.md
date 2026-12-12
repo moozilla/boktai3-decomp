@@ -588,6 +588,16 @@ How (2026-10-24):
   servers were flushed. Set `SCOPE_PREFIX_SERVERS=1` to keep one compiler prefix
   resident per target in memory-limited parallel searches. The default is 8.
   The least recently used prefix is evicted when the cache is full.
+* **Byte-only replays** keep the debug line notes and UIDs when `-g` is
+  requested, but skip writing DWARF sections once code generation is complete.
+  Every replay still runs the compiler and requested traces. Within one
+  process identical assembly can reuse an object (up to 96 entries and 8
+  MiB per target), then relocation runs with the current target, symbols
+  and address. External includes and binary data bypass reuse. Scoring
+  distinguishes data ranges even when the bytes are identical. Set
+  `SCOPE_REUSE=0` to compare the original byte path. For short commands,
+  `python -m tools.scope.scope` from the repository root saves parsing
+  the CLI script on each invocation.
 * **Checked**: `scope.py fastcheck N` compiles N units both ways and compares
   each path's bytes with ld's (148/148 identical; the full report was
   identical on 40 drafts). Run it after changing fast.py or the patch.

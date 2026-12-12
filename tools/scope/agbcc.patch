@@ -1849,7 +1849,13 @@
  	  /* Now scan through the operands looking for a destination operand
 --- a/toplev.c
 +++ b/toplev.c
-@@ -2970,1 +2970,67 @@
+@@ -2375,1 +2375,4 @@
+-    if (write_symbols == DWARF2_DEBUG)
++    /* Byte-only fork clients still need -g's line notes and insn UIDs.
++       All functions are complete. Skip serializing the debug sections. */
++    if (write_symbols == DWARF2_DEBUG
++        && !(getenv("AGBCC_SERVER") && getenv("AGBCC_BYTES_ONLY")))
+@@ -2970,1 +2973,67 @@
 -    /* We are no longer anticipating cse in this function, at least.  */
 +    /* Diagnostic only. If a call argument becomes constant in combine
 +       instead of CSE, its pseudo can survive until reload. Model this
@@ -1918,7 +1924,7 @@
 +        }
 +    }
 +    /* We are no longer anticipating cse in this function, at least.  */
-@@ -3613,7 +3679,9 @@
+@@ -3613,7 +3682,9 @@
          flag_caller_saves = 1;
          flag_force_mem = 1;
          flag_regmove = 1;

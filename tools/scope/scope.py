@@ -73,6 +73,7 @@ Everything is kept in build/scope/FUNC/ for follow-up queries:
 import collections
 import difflib
 import glob
+from functools import lru_cache
 import json
 import os
 import pickle
@@ -157,6 +158,8 @@ except ImportError:  # the project venv has it
     sys.exit("scope.py needs capstone (build/venv)")
 
 sys.path.insert(0, TOOLS)
+if HERE not in sys.path:  # also support python -m tools.scope.scope
+    sys.path.insert(0, HERE)
 import build  # noqa: E402
 import check  # noqa: E402
 from romlib import ROOT, load_rom, off, rom_data_ranges  # noqa: E402
@@ -223,7 +226,7 @@ def by_dumps(*files):
             paths += [os.path.join(wd, n) for n in files if n != "*"]
             if "{pass}" in "".join(files):
                 paths = [os.path.join(wd, n.format(**{"pass": args[0]})) for n in files]
-            key = (wd, args) + tuple((st.st_mtime_ns, st.st_size) if st else None
+            key = (wd, args) + tuple((st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size) if st else None
                                      for st in (os.stat(p) if os.path.exists(p) else None for p in paths))
             if key not in memo:
                 if len(memo) > 256:
@@ -442,6 +445,15 @@ _G_WARNED = set()
 _UNINIT_WARNED = set()
 
 
+@lru_cache(maxsize=4)
+def _address_functions(text):
+    """Syntax only. Test membership against the current inventory at every use."""
+    if "sub_" not in text:
+        return ()
+    return tuple((m[1], int(m[2], 16)) for m in re.finditer(
+        r"^[^\n;#{}]*\b(sub_([0-9A-Fa-f]{8}))\s*\([^;{]*\)\s*\{", text, re.M))
+
+
 def source_group(src, func, text=None):
     """Include address-named definitions hidden inside FUNC's inventory span.
 
@@ -457,8 +469,7 @@ def source_group(src, func, text=None):
     lo, hi = addresses[name], addresses[name] + sizes[name]
     if text is None:
         text = open(os.path.join(ROOT, src)).read()
-    for m in re.finditer(r"^[^\n;#{}]*\b(sub_([0-9A-Fa-f]{8}))\s*\([^;{]*\)\s*\{", text, re.M):
-        n, addr = m.group(1), int(m.group(2), 16)
+    for n, addr in _address_functions(text):
         if lo < addr < hi and n not in addresses and n not in own:
             own.append(n)
     return tuple(own)
@@ -1608,6 +1619,7 @@ def uid_lines(wd):
     return {uid: location[1] for uid, location in uid_locations(wd).items()}
 
 
+@by_dumps("*")
 def uid_locations(wd):
     """insn uid -> (source file, C line), preserving inlined header provenance."""
     out = {}
@@ -2796,13 +2808,17 @@ def _sexp_end(t, i):
     return i
 
 
-def ref_mentions(wd, reg, dump="regmove"):
-    """[(uid, loop depth)] for each mention of REG in insn patterns of a dump (notes excluded). flow.c adds
+@by_dumps("u.i.{pass}")
+def _all_mentions(wd, dump):
+    """reg -> [(uid, loop depth)] for each mention in insn patterns of a dump (notes excluded). flow.c adds
     the loop depth (1 outside loops, +1 per enclosing loop) to REG_N_REFS for every use and set, so a
     mention inside a loop counts 2; combine and regmove adjust the count afterwards."""
     path = os.path.join(wd, "u.i." + dump)
-    t = open(path).read() if os.path.exists(path) else ""
-    out, depth = [], 1
+    if not os.path.exists(path):
+        return {}
+    with open(path) as stream:
+        t = stream.read()
+    out, depth = collections.defaultdict(list), 1
     for m in re.finditer(r"^\((insn|jump_insn|call_insn|note)(?:/\w)* (\d+) \d+ \d+ ", t, re.M):
         if m.group(1) == "note":
             line = t[m.start():t.find("\n", m.end())]
@@ -2812,8 +2828,13 @@ def ref_mentions(wd, reg, dump="regmove"):
         while t[i] in " \n\t":
             i += 1
         pat = t[i:_sexp_end(t, i)]
-        out += [(int(m.group(2)), depth)] * len(re.findall(r"\(reg(?:/\w)*:\w+ %d\)" % reg, pat))
+        for n in re.findall(r"\(reg(?:/\w)*:\w+ (\d+)\)", pat):
+            out[int(n)].append((int(m.group(2)), depth))
     return out
+
+
+def ref_mentions(wd, reg, dump="regmove"):
+    return list(_all_mentions(wd, dump).get(reg, ()))
 
 
 def ref_note(wd, reg, refs):
@@ -3065,6 +3086,36 @@ def macro_lines(wd, lo, lo_rec, hi, hi_rec, mentions=None, lines=None):
 _SHARED_MACROS = None
 
 
+def _statement_users(base, names, cache):
+    """Only a few header names matter. Read changed C files once and
+    retain users of these spellings, including when a new header adds one."""
+    old = {}
+    if cache:
+        try:
+            with open(cache, "rb") as stream:
+                indexed, entries = pickle.load(stream)
+            if indexed == names:
+                old = entries
+        except (OSError, ValueError, EOFError, pickle.UnpicklingError):
+            pass
+    new, callers = {}, collections.defaultdict(set)
+    for i, f in enumerate(glob.glob(os.path.join(base, "src", "**", "*.c"), recursive=True)):
+        st = os.stat(f)
+        stamp = (st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size)
+        key = os.path.relpath(f, base)
+        if old.get(key, (None,))[0] == stamp:
+            new[key] = old[key]
+        else:
+            with open(f, errors="replace") as stream:
+                new[key] = (stamp, names.intersection(re.findall(r"\b(\w+)\(", stream.read())))
+        for fn in new[key][1]:
+            callers[fn].add(i)
+    if cache and new != old:
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        write_cache(cache, (names, new))
+    return callers
+
+
 def shared_statement_macros(want_index=False, limit=3, root=None):
     """[(name, header, files, body)] for the statement macros (`do { ... } while (0)` with a body) in
     include/ that two or more src files use, directly or through a static inline of the same header: the
@@ -3074,14 +3125,7 @@ def shared_statement_macros(want_index=False, limit=3, root=None):
     found = _SHARED_MACROS if root is None else None
     if found is None:
         found, base = [], root or ROOT
-        # A header can have multiple users of a statement macro. Index
-        # spelling -> files once and count the union, keeping exactly the
-        # old word-boundary and opening-parenthesis matching rule.
-        callers = {}
-        for i, f in enumerate(glob.glob(os.path.join(base, "src", "**", "*.c"), recursive=True)):
-            with open(f, errors="replace") as stream:
-                for fn in set(re.findall(r"\b(\w+)\(", stream.read())):
-                    callers.setdefault(fn, set()).add(i)
+        macros, names = [], set()
         for h in sorted(glob.glob(os.path.join(base, "include", "**", "*.h"), recursive=True)):
             with open(h, errors="replace") as stream:
                 text = stream.read()
@@ -3092,9 +3136,16 @@ def shared_statement_macros(want_index=False, limit=3, root=None):
                     continue  # an empty one is a barrier (DEBUG_NOP), not evidence
                 users = {name} | {f.group(1) for f in re.finditer(
                     r"static inline [^;{]*?\b(\w+)\([^;{]*\)\s*\{(?:[^{}]|\{[^{}]*\})*?\b%s\(" % name, text)}
-                files = len(set().union(*(callers.get(fn, ()) for fn in users)))
-                if files >= 2:
-                    found.append((name, os.path.relpath(h, base), files, body[:60]))
+                names.update(users)
+                macros.append((name, h, users, body))
+        cache = None
+        if root is None and os.environ.get("SCOPE_REUSE") != "0":
+            cache = os.path.join(CACHE, "statement-users.pickle")
+        callers = _statement_users(base, names, cache) if names else {}
+        for name, h, users, body in macros:
+            files = len(set().union(*(callers.get(fn, ()) for fn in users)))
+            if files >= 2:
+                found.append((name, os.path.relpath(h, base), files, body[:60]))
         found.sort(key=lambda r: -r[2])
         if root is None:
             _SHARED_MACROS = found
@@ -3559,6 +3610,7 @@ def spill_word(code, nm):
     return SPILL_WORDS.get(code, code)
 
 
+@by_dumps("u.i")
 def source_lines(wd):
     """{line: text} for the compiled C file itself (not its headers), from u.i's line markers."""
     path = os.path.join(wd, "u.i")
@@ -3696,7 +3748,6 @@ def explain_spill(wd, func, k, want, got, nm, at, indent="    "):
 
 
 _FAST = {}
-_ROMDEC = {}
 
 
 _PRE = {}
@@ -3933,6 +3984,8 @@ def fast_preprocess(src, env=None, func=None):
 
 def inline_macros(text):
     """Inline the macros a top-level asm() includes (gas sometimes misreads the included file)."""
+    if ".include" not in text:
+        return text
     macros = open(os.path.join(ROOT, "asm", "macros.inc")).read()
     return re.sub(r'^\s*\.include\s+"asm/macros\.inc"\s*$', lambda m: macros, text, flags=re.M)
 
@@ -4017,6 +4070,21 @@ def rom_bytes():
     return _ROMBYTES[0]
 
 
+@lru_cache(maxsize=16)
+def _rom_listing(name, addr, data, scan, stamp):
+    return tuple(decode(data, addr, rom_data(name, addr, data)))
+
+
+@lru_cache(maxsize=128)
+def _fast_metrics(rom, addr, mine, ranges):
+    """Aligned counts and similarities for identical placed bytes and pool boundaries."""
+    dr = decode(mine, addr, ranges)
+    pairs, _ = align(rom, dr)
+    rows = [{"tag": t} for _, _, t in pairs]
+    return (sum(1 for r in rows if r["tag"] != "="), count_text(rows),
+            shape_distance(rom, dr), fuzzy_percent(rom, dr))
+
+
 def fast_score(src, func, env, plain=None):
     """(differing rows, count text) through the fork server, or None if the unit cannot be served."""
     r = fast_compile(src, func, env, plain=plain)
@@ -4024,17 +4092,20 @@ def fast_score(src, func, env, plain=None):
         return None
     mine, addr, mdata = r
     _, _, sizes = inventory()
-    rom_code = rom_bytes()[off(addr):off(addr) + sizes[rom_name(src, func)]]
+    name = rom_name(src, func)
+    rom_code = rom_bytes()[off(addr):off(addr) + sizes[name]]
     if mine == rom_code:
+        fast_score.shape, fast_score.fuzzy = 0, 100.0
         return 0, "MATCH"
-    if addr not in _ROMDEC:
-        _ROMDEC[addr] = decode(rom_code, addr, rom_data(rom_name(src, func), addr, rom_code))
-    dr = decode(mine, addr, mdata)
-    pairs, _ = align(_ROMDEC[addr], dr)
-    rows = [{"tag": t} for _, _, t in pairs]
-    fast_score.shape = shape_distance(_ROMDEC[addr], dr)
-    fast_score.fuzzy = fuzzy_percent(_ROMDEC[addr], dr)
-    return sum(1 for r in rows if r["tag"] != "="), count_text(rows)
+    try:
+        st = os.stat(os.path.join(ROOT, "build", "asm", "nonmatching", name + ".s"))
+        stamp = st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
+    except FileNotFoundError:
+        stamp = None
+    rom = _rom_listing(name, addr, rom_code, os.environ.get("SCOPE_POOL_SCAN"), stamp)
+    measure = _fast_metrics if os.environ.get("SCOPE_REUSE") != "0" else _fast_metrics.__wrapped__
+    n, text, fast_score.shape, fast_score.fuzzy = measure(rom, addr, mine, tuple(mdata))
+    return n, text
 
 
 def fuzzy_percent(rom, mine):
@@ -9056,6 +9127,8 @@ def func_first_args(args):
 
 
 def main():
+    global _SHARED_MACROS
+    _SHARED_MACROS = None  # also refresh between invocations in a single Python process
     args = sys.argv[1:]
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
