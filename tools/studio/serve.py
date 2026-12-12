@@ -395,6 +395,13 @@ main { padding: 40px 32px; max-width: 640px; } a { color: var(--accent); }</styl
 <script src="/static/common.js"></script><script>studioHeader();</script></body></html>
 """
 
+class StudioServer(http.server.ThreadingHTTPServer):
+    # A single import() from a game worker starts more simultaneous local
+    # connections than the default listen backlog of five on Python 3.14.
+    # On macOS, a refused connection loses the entire module graph.
+    request_queue_size = 64
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def send(self, code, body, ctype="application/json", etag=None, max_age=600):
         """etag: the body is a file that rarely changes; the browser may keep it
@@ -439,6 +446,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     route()
             else:
                 route()
+        except (BrokenPipeError, ConnectionResetError):
+            # An in-flight map or sprite request can outlive its tab.
+            self.close_connection = True
+            self.status = "cancelled"
         finally:
             took = time.time() - start
             if self.path.startswith("/api/play/agent/") and self.status == 200:
@@ -762,7 +773,7 @@ def main():
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     ensure_bank()
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
+    srv = StudioServer(("127.0.0.1", a.port), Handler)
     from play.bridge import Bridge
     srv.play_bridge = Bridge(srv.server_port)
     srv.original = original_strings()
