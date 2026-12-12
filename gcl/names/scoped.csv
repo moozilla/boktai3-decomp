@@ -22,3 +22,6 @@ r700:0x2ad:t2,3058 3059 3064,dialogue_stage,high,"3058 initializes this selector
 r700:0x151:t2,1808 2212 2524 12010,wanted_cursor,high,loops through Wanted slots in the two counters and Lady dialogues
 r700:0x151:t2,2566,town_tour_cursor,high,Counts the indices visited in town_tour_ids
 r700:0x147:t2,1918 1985 2042 2108 2269 2365 2376,visitor_time_slot,high,Shops store the 7723 time slot here before choosing which actor to place
+r700:0x288:t2,6363,prize_owned,high,GameFlag_Test writes one when the matching tire or color is already unlocked
+r700:0x151:t2,2155,course_slot,high,Loops over eleven best rank entries
+r700:0x1ce:t2,2155,s_rank_count,high,Adds one per best rank zero in the course list

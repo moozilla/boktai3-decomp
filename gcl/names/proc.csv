@@ -251,6 +251,24 @@ proc,name,params,confidence,evidence
 1267,spawn_message_managers,,low,"the message window actors, then closes the window"
 1268,spawn_pause_menu,,low,an actor given the item and menu text ids
 1271,spawn_continue_managers,,low,"spawns the managers of the continue screen: the Dark Loan prompt (text 1323), DemoManager, HUD and message managers"
+1272,refresh_course_palette,,high,Requests the palette refresh immediately before time trial setup in 6269 and its siblings
+1273,init_link_race,,high,Sets communication latch and creates HUD windows and bike part tables before starting with mode two
+1274,choose_course_palette,"day,night",high,Debug prints identify day and night. Cases 1 through 3 use the day key from the caller
+1275,record_link_finish,"participant,time",high,08116E44 sends participant and link time. Both bikes in 1276 use this callback
+1276,start_link_riders,,high,Creates participants zero and one at Z zero and 48 with the same goal callback
+1277,start_bike_riders,mode,high,Two starts 1276. One returns to results in 6352 and zero advances the story in 6355
+1278,record_bike_finish,"course,ticks",high,08116E44 sends GameState_GetResultIndex and active frames through the solo goal callback
+1279,init_course_weather,mode,high,Single player weather configuration for 6271 6275 6279 and 6289
+1280,init_tundra_weather,mode,high,Weather configuration called by the mid-course trigger 6285 on Cruel Tundra
+1281,bike_game_over,,high,Offline game over callback in 1277 and 6324
+1282,spawn_course_wave,"first_x,stride,first_side,count",high,Creates a pool and fills it with one entry per iteration. X advances by stride while Z is randomized and side alternates
+1283,sand_wave_preset,,high,6275 Sea of Sand uses these settings before adding five entries with 1282
+1284,tundra_wave_preset,,high,6283 Cruel Tundra uses these settings for eight entries before setting the weather trigger
+1285,forest_wave_preset,,high,6279 Forest of Ruin uses these settings before adding eight entries with 1282
+1286,beach_wave_preset,,high,6289 Cursed Beach uses these settings before adding five entries with 1282
+1287,back_street_and_jump_wave,,high,6295 and 6298 request a single kind two entry at X 7520
+1288,park_and_potion_wave,,high,6301 and 6304 request a single kind two entry with 400 starting resource
+1289,wasteland_and_highway_wave,,high,6292 and 6307 request a single kind three entry with 999 starting resource
 1290,boot_title,,high,"last call in main; calls 540 and loads title procedure 1430"
 1430,enter_title,,high,"boot_title loads this; the session and clock tests choose the tutorial or publisher logo (tests/prologue.txt)"
 1431,create_title_windows,,high,"creates message window and text window manager, scrolling dialogue and fade actor before title and demo menus"
@@ -435,7 +453,12 @@ proc,name,params,confidence,evidence
 2131,place_forging_entrance,,high,Walks in at 880 and 900 to start the minigame after sixteen frames
 2132,continue_solar_smith,,high,"Door transitions among the shop, material picker, minigame and tutorial on stage 531"
 2146,solar_bank,,high,Stage 532 from 2559. Texts 5126 and 5134 identify Solar Bank and loans
+2155,count_s_rank_courses,,high,Counts zero best ranks in the eleven selectable course slots. 6363 uses the same condition to grant prizes
 2201,coffin_bike_shop,,high,Stage 533 entered from 2560. Coach introduces biking in 3361 and 3362
+2207,return_to_bike_shop,,high,2209 returns via 2201 door 49 in stage 533
+2208,leave_course_menu,,high,6358 enters 2209 at stage 533 after cancelling the course picker
+2209,prompt_bike_shop_save,,high,1797 gives both return outcomes to 2207 and the save override to 2210
+2210,save_bike_shop_return,,high,Saves stage 533 and entrance 49 of 2201 as the next load target
 2212,check_lady_requests,,high,"dialogue 3579 reposts all eligible requests, then searches for the first defeated Wanted monster"
 2213,claim_wanted_reward,species,high,"marks a Wanted request claimed, selects Lady dialogue, and invokes its reward callback"
 2214,give_ghoul_bounty,,high,"Lady text 3556 names Ghoul+, table 9834, pickup flag 209"
@@ -596,8 +619,63 @@ proc,name,params,confidence,evidence
 6173,configure_carmilla_memory_entrance,,high,"6172 sets arrival 57 with callback 6077 and continuation 6174"
 6174,return_from_carmilla_memory,,high,"6173 installs this for the 6160 entrance 62 transition"
 6175,place_petrification_scene_actors,,high,"6160 after the battle selects camera position and NPCs based on entrance 61 or 62"
+6269,trial_solar_city_loop,,high,6359 slot 0 and course title 2357 in 6357. Calls 6271 in mode one
+6270,link_solar_city_loop,,high,1273 link setup and 6271 in mode two. Same layout as trial 6269
+6271,setup_solar_city_loop,mode,high,C52A loads columns 2193 and events 2192. 6359 slot 0 through 6269 and title 2357
+6272,trial_sea_of_sand,,high,6359 slot 1 and course title 2358 in 6357. Calls 6275 in mode one
+6273,link_sea_of_sand,,high,1273 link setup and 6275 in mode two. Same layout as trial 6272
+6274,ride_to_lifeless_town,,high,2573 enters Sea of Sand in story mode. 6355 resumes the same travel after story 32
+6275,setup_sea_of_sand,mode,high,C52A loads columns 2195 and events 2194. 6359 slot 1 through 6272 and title 2358
+6276,trial_forest_of_ruin,,high,6359 slot 2 and course title 2359 in 6357. Calls 6279 in mode one
+6277,link_forest_of_ruin,,high,1273 link setup and 6279 in mode two. Same layout as trial 6276
+6278,ride_to_ancient_tree,,high,2574 enters Forest of Ruin in story mode. 6355 resumes the same travel after story 65
+6279,setup_forest_of_ruin,mode,high,C52A loads columns 2197 and events 2196. 6359 slot 2 through 6276 and title 2359
+6280,trial_cruel_tundra,,high,6359 slot 3 and course title 2360 in 6357. Calls 6283 in mode one
+6281,link_cruel_tundra,,high,1273 link setup and 6283 in mode two. Same layout as trial 6280
+6282,ride_to_white_forest,,high,2575 enters Cruel Tundra in story mode. 6355 resumes the same travel after story 94
+6283,setup_cruel_tundra,mode,high,C52A loads columns 2199 and events 2198. 6359 slot 3 through 6280 and title 2360
+6284,place_tundra_weather_trigger,,high,6283 non-link branch creates a trigger at X 16000 with callback 6285
+6285,start_tundra_weather,,high,6284 uses this singleton callback to run 1280
+6286,trial_cursed_beach,,high,6359 slot 4 and course title 2361 in 6357. Calls 6289 in mode one
+6287,link_cursed_beach,,high,1273 link setup and 6289 in mode two. Same layout as trial 6286
+6288,ride_to_pirate_island,,high,2576 enters Cursed Beach in story mode. 6355 resumes the same travel after story 118
+6289,setup_cursed_beach,mode,high,C52A loads columns 2201 and events 2200. 6359 slot 4 through 6286 and title 2361
+6290,trial_remote_wasteland,,high,6359 slot 5 and course title 2362 in 6357. Calls 6292 in mode one
+6291,link_remote_wasteland,,high,1273 link setup and 6292 in mode two. Same layout as trial 6290
+6292,setup_remote_wasteland,mode,high,C52A loads columns 2203 and events 2202. 6359 slot 5 through 6290 and title 2362
+6293,trial_back_street,,high,6359 slot 6 and course title 2363 in 6357. Calls 6295 in mode one
+6294,link_back_street,,high,1273 link setup and 6295 in mode two. Same layout as trial 6293
+6295,setup_back_street,mode,high,C52A loads columns 2205 and events 2204. 6359 slot 6 through 6293 and title 2363
+6296,trial_jump_road,,high,6359 slot 7 and course title 2364 in 6357. Calls 6298 in mode one
+6297,link_jump_road,,high,1273 link setup and 6298 in mode two. Same layout as trial 6296
+6298,setup_jump_road,mode,high,C52A loads columns 2207 and events 2206. 6359 slot 7 through 6296 and title 2364
+6299,trial_park_avenue,,high,6359 slot 8 and course title 2365 in 6357. Calls 6301 in mode one
+6300,link_park_avenue,,high,1273 link setup and 6301 in mode two. Same layout as trial 6299
+6301,setup_park_avenue,mode,high,C52A loads columns 2209 and events 2208. 6359 slot 8 through 6299 and title 2365
+6302,trial_potion_road,,high,6359 slot 9 and course title 2366 in 6357. Calls 6304 in mode one
+6303,link_potion_road,,high,1273 link setup and 6304 in mode two. Same layout as trial 6302
+6304,setup_potion_road,mode,high,C52A loads columns 2211 and events 2210. 6359 slot 9 through 6302 and title 2366
+6305,trial_lost_highway,,high,6359 slot 10 and course title 2367 in 6357. Calls 6307 in mode one
+6306,link_lost_highway,,high,1273 link setup and 6307 in mode two. Same layout as trial 6305
+6307,setup_lost_highway,mode,high,C52A loads columns 2213 and events 2212. 6359 slot 10 through 6305 and title 2367
 6320,open_auto_message_window,values,low,"HUD modes 7 and 9, MessageWindow_Open at (1, 1, 28, 6) with auto-advance"
 6322,start_post_vanargand_sequence,,medium,"6164 transitions here after story 189. Creates body and target registries then starts song 90"
+6323,resume_post_vanargand_ride,,medium,Enters the alternate setup 6325 which restores player health in the alternate bank of 2218
+6324,setup_post_vanargand_ride,,high,6322 uses blob pair 2218 and 2217 and launches a rising bike at Z 32 with movement offset 128
+6325,restart_post_vanargand_ride,,medium,6323 starts the same course as 6324 with movement offset 180 and restores player health
+6351,open_time_trial_menu,,high,Starts song 53 and creates the course selector. 6362 returns here after the results
+6352,finish_time_trial,,high,Solo departure callback in 1277. Pauses sound before loading 6353
+6353,show_bike_results,,high,Displays TIME and target times from 2370 and passes results to 6354
+6354,count_finished_trial,course,high,Increments the count with a cap of 1000 and forwards the course to the prize stage
+6355,finish_story_ride,,high,Marks one of four courses cleared and resumes travel to the dungeon after advancing the story
+6356,init_bike_menu,,high,Shared scene startup in the course picker 6351 and result scene 6353
+6357,select_time_trial_course,,high,3C9F reads the course names at 2357 and descriptions at 9952
+6358,cancel_time_trial,,high,Cancel callback of 6357. Returns to stage 533 via 2208
+6359,load_selected_course,,high,SelectionPanel writes GameState_GetResultIndex then calls this script. Cases zero through ten load the corresponding courses
+6360,grant_course_prize,,high,Awards a tire for packed values 128 and above and a color below 128. Sentinel 255 skips the prize
+6361,show_sunlight_warning,,high,Shows message 2371 before the bike menu reloads
+6362,reload_course_menu,,high,Message callback in 6361 returns to 6351
+6363,get_s_rank_prize,,high,Requires best rank zero and an unset unlock bit. Back Street slot six grants tire one. Other slots grant colors
 6365,show_stage_icon,script,medium,"begin_event, then after 16 frames StageIconDisplay with completionscriptid=script"
 6385,arena_selection,,high,"Later lap entry from 2579, ranked challenges 5219 through 5237. Stage labels in data/labels/scenes.csv"
 6462,call_now_and_after_2_frames,"proc,arg",low,"call(proc), TerrainEdgeMarker_SetMode(1), and call(proc) again 2 frames later"

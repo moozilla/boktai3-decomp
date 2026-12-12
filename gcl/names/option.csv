@@ -258,3 +258,51 @@ BB34,K,projected_idle,,081D0C04 Extra flag starts Otenko_EnterProjectedIdle
 2388,C,marker_slot,,081BA5D0 WorldMap draws a sprite offset by 16 at this entry when in range 0 through 8. 2570 supplies -1 to hide it
 2388,c,allow_input,,081BA5D0 081BA3D4 disables input for explicit zero
 2388,b,palette_phase,,081BA5D0 081BA3D4 calls WorldMap_ApplyPalettePhase with this value or SunClock_GetPhase
+1E6E,k,category,,0811DE68 StateFlags_GetCategoryBit selects the save flag word
+1E6E,i,bit,,0811DE68 StateFlags_GetCategoryBit shifts one left by this index
+7905,k,category,,0811DD64 StateFlags_SetCategoryBit selects the save flag word
+7905,i,bit,,0811DD64 StateFlags_SetCategoryBit shifts one left by this index
+2575,i,string_index,,0803103C 6360 supplies the unlocked tire or color ID as offset into the name table
+3620,c,course,,0811D6A0 1278 receives the current result index. The setter checks only that this input is nonnegative
+3620,t,finish_ticks,,0811D6A0 08116E44 passes the active frame counter through 1278
+3C9F,s,link_text,,0810E8D0 SelectionPanel sourceScript. 6357 gives base 2233 beginning with cable instructions
+3C9F,c,course_titles,,0810E8D0 6357 base 2357. Eleven titles in the same order as 6359
+3C9F,a,course_descriptions,,0810E8D0 SelectionPanel indexes descriptionText at 9952 plus current selection
+3C9F,n,name_script,,0810E8D0 SelectionPanel stores the script pointer at this key
+3C9F,C,on_cancel,,0810E8D0 SelectionPanel calls cancelScript. 6358 returns to the bike shop
+3C9F,e,on_select,,0810E8D0 SelectionPanel calls selectionScript with a single selection value
+42F5,a,configuration,,0803D5A8 0803D514 pool configuration. 1283 through 1289 choose the value for 1282
+42F5,m,capacity,,0803D5A8 1282 passes the same count to pool creation and repeat
+8944,n,script_id,,0803D61C 0803CDF0 entry script key
+8944,t,kind,,0803D61C 0803CDF0 entry kind. 1283 through 1289 choose one of four
+8944,l,mode,,0803D61C 0803CDF0 entry mode. Alternate presets 1284 1286 and 1288 set one
+8944,a,side,,0803D61C 1282 alternates zero and one between consecutive spawns
+8944,r,range_x,,0803D61C 1282 adds the preset range to the entry X
+C52A,s,columns,,081110F8 One byte per 32 pixels of road. 6271 uses blob 2193
+C52A,g,events,,081110F8 Event triples of column lane and kind on the 8 pixel grid. 6271 uses blob 2192
+C52A,c,alternate_bank,,081110F8 6324 loads 2218 in the alternate tile bank. 6292 adds 2203 with the default bank
+C5BD,p,participant,,0810BDB4 1275 receives the linked rider index
+C5BD,t,finish_time,,0810BDB4 1275 receives the link result time
+CC36,c,course,,0811DB54 Indexed challenge flag. 6355 supplies 1 2 3 or 4
+D017,b,target_times,,081128B8 MessagePanel_ConfigureFromScript reads up to eleven target times
+D017,r,time_label,,081128B8 6353 gives text 1340 TIME as labelScript
+D017,n,summary_script,,081128B8 MessagePanel_ConfigureFromScript stores the pointer in summaryScript
+D017,e,on_exit,,081128B8 StageResults passes the result index to 6354
+E7BC,P,on_contact,,0811B848 ScriptObjectPool stores the procedure called by the trigger. 6284 uses 6285
+E881,n,receiver,,0811AB38 CoffinBike_RegisterMessageReceiver. 1276 gives different keys to each participant
+E881,i,participant,,0811AB38 0811A6C4 sets the local index. 1276 sets zero and one
+E881,l,movement_offset,,0811AB38 08116918 default 32 shifted left twelve. 6324 and 6325 override at the start
+E881,g,on_game_over,,0811AB38 08116CC8 calls 1281 on a solo loss
+E881,G,on_goal,,0811AB38 08116E44 sends result index and active frames in solo or participant and link time in multiplayer
+E881,e,on_departure,,0811AB38 1277 selects the results or story transition after the goal
+E881,R,rising_start,,0811AB38 6324 and 6325 use this timer-driven opening
+F3A3,o,parts,,0811E330 ScriptOptions_LoadEntries reads records from 2250
+F3A3,O,part_names,,0811E330 1273 supplies 2251 as the associated text base
+F3A3,t,tires,,0811E330 ScriptOptions_LoadTargets reads records from 2299
+F3A3,T,tire_names,,0811E330 2300 is also used for tire names in 6360
+F3A3,w,weapons,,0811E330 ScriptOptions_LoadWideRecords reads records from 2312
+F3A3,W,weapon_names,,0811E330 1273 supplies 2313 as the associated text base
+F3A3,s,specials,,0811E330 ScriptOptions_LoadShortRecords reads records from 2325
+F3A3,S,special_names,,0811E330 1273 supplies 2326 as the associated text base
+F3A3,b,bodies,,0811E330 ScriptRecord_ReadEntries reads records from 2338
+F3A3,B,body_names,,0811E330 1273 supplies 2339 as the associated text base

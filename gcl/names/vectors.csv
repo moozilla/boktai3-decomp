@@ -38,3 +38,9 @@ F024,s,material_slots,"sword_slot,accessory_slot",0801CF6C reads equipmentSlot t
 BB34,p,position,"x,y,z",8804 inserts Terrain_GetFloorHeight between X and Z
 2388,p,destinations,"san_miguel,prison,lifeless_town,tree,forest,island,castle,paradise,arena",2570 pairs these nine flags with handlers 2571 to 2579 in order. WorldMap_InitializeFromScript uses the same indices
 2388,f,available,"san_miguel,prison,lifeless_town,tree,forest,island,castle,paradise,arena",2570 pairs these nine flags with handlers 2571 to 2579 in order. WorldMap_InitializeFromScript uses the same indices
+E881,p,start,"x,y,z",0811A6C4. Link setup 1276 starts participants at Z zero and 48
+E7BC,p,position,"x,y,z",ScriptObjectPool_CreateFromScript reads XYZ for SpatialIndex_InitEntry
+E7BC,s,extents,"x,y,z",ScriptObjectPool_CreateFromScript loads the extents vector for SpatialIndex_InitEntry
+E7BC,o,offset,"x,y,z",ScriptObjectPool_CreateFromScript loads the offset vector for SpatialIndex_InitEntry
+8944,p,position,"x,y,z",0803CDF0 reads the entry origin. 1282 randomizes Z and advances X by stride
+8944,s,stats,"health,contact",ScenePool_InitActorFromEntry sets actor resources and the collider contact parameter

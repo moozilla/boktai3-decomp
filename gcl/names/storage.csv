@@ -9,8 +9,11 @@ gs:0x5ac:t1,dungeon,high,"1 dispatches to dungeon entry and exit scenes; 557 sel
 gs:0x5ae:t1,map_floor,high,GameState_SetFloorFromScript writes the value that 896 saves on player contact
 gs:0x5b2:t1,return_floor,high,GameState_SetReturnFloorFromScript writes the value that 896 saves on coffin contact
 gs:0x664:t1,times_forged,high,2124 increments after forging. 2288 reads the record for the count in text 214
+gs:0x75a:t1,time_trials_finished,high,6354 increments up to 1000 at the results callback. 1779 adds it to a second total
 gs:0x75e:t2,seen_endings,high,6614 sets one bit per ending. 1159 counts those bits in level and Wanted calculations
+gs:0x800:t1(12),course_best_rank,high,GameState_RecordChallengeBestRank keeps lower results. 2155 counts S ranks and 6363 requires zero
 gs:0x868:t9,scene_mode,high,"864 sets this bit field from the scene mode; 865 sets additional HUD flags"
+gs:0x890:t1,bike_result_index,high,GameState_GetResultIndex. SelectionPanel writes the slot for 6359
 r700:0x0:t1,mission_exit_stage,medium,"1 assigns by dungeon; 1213 passes it with mission_exit_scene to 943"
 r700:0x100:t9,rank_five_frames,high,"1246 first threshold in row 1567 times 60, at least this many frames yields 5"
 r700:0x104:t9,rank_four_frames,high,"1246 second threshold in row 1567 times 60, tested after rank 5"
@@ -41,6 +44,7 @@ r700:0x2f6:t2,quiz_reply,high,"5759 stores arg2; 5763 passes it to Johnny's conv
 r700:0x2f7:t2,wrong_answer_step,high,"5762 advances the failure cutscene through three timer callbacks"
 r700:0x2f8:t1,wrong_answer_destination,medium,"5762 stores the second argument from 5761 after panning the camera"
 r700:0x2fa:t2,correct_answer_step,high,"5763 increments this timer state before opening the quiz door"
+r700:0x30b:t2(11),course_prize_ids,high,6363 maps course to tire ID at slot six or color ID elsewhere
 r700:0x4:t1,dungeon_exit_stage,medium,"1 assigns by dungeon; paired with r700[0x14] in 2588 and 2589"
 r700:0x56:t1,clock_year,high,B55A first output in 558. Clock_UnpackDate writes the year first
 r700:0x58:t1,clock_month,high,B55A second output in 558. Clock_UnpackDate writes the month second
@@ -115,12 +119,26 @@ r708:0x1d5:t2(64),mission_area_enemy_counts,high,1207 names the enemy placement 
 r708:0x215:t2(64),mission_enemy_area_ids,high,1193 writes 255 to all 64 slots. 1204 searches these and appends a new area when missing
 r708:0x255:t2,mission_enemy_area_count,high,1193 clears and 1204 increments on each newly appended ID
 r708:0x256.0:t4(256),mission_enemy_defeated,high,"1193 clears 256 bits. 1210 marks defeated positions, 1211 suppresses their spawns"
+r708:0x276:t1,linked_ride,high,1274 reads the latch and prints whether communication is active
+r708:0x278:t1,course_light_phase,high,1274 reads either the synchronized value or the sun clock phase
+r708:0x27a:t1,use_local_light,high,1274 passes one to PaletteManager when using the local clock and zero during link play
+r708:0x27c:t1,wave_configuration,high,1282 passes this preset choice to ScenePool before adding entries
+r708:0x27e:t1,wave_side,high,1282 alternates between zero and one after each entry
+r708:0x280:t9,wave_x,high,1282 advances the X coordinate by stride after each entry
+r708:0x284:t9,wave_z,high,1282 passes a random value below 56 as Z
+r708:0x288:t9,wave_stride,high,1282 stores the second input and adds it to X each iteration
+r708:0x28c:t1,wave_kind,high,1282 supplies -t from one of seven presets
+r708:0x28e:t1,wave_mode,high,1282 supplies -l from the preset. 1284 1286 and 1288 use one
+r708:0x290:t9,wave_range,high,1282 adds this to the X position for -r
+r708:0x294:t1,wave_health,medium,1282 first -s parameter is passed to ActorStats_SetResources in ScenePool_InitActorFromEntry
+r708:0x296:t1,wave_contact,high,1282 second -s parameter reaches Collider_SetContactParameter
 r708:0x2a5:t2,previous_doll,high,2495 copies displayed_doll before opening the picker. 2498 compares after
 r708:0x2ac:t1,forge_sword_slot,high,2120 argument 1 passed by 2123 to 0801CF6C equipmentSlot
 r708:0x2ae:t1,forge_accessory_slot,high,2120 argument 2 passed by 2123 to 0801CF6C consumableSlot
 r708:0x2b2:t1,forge_great_count,high,0801B960 preciseCount supplied to 2124 and 2060 as number 0 in 3223
 r708:0x2b4:t1,forge_good_count,high,0801B960 closeCount supplied to 2124 and 2060 as number 1 in 3223
 r708:0x2b6:t1,forge_bad_count,high,0801B960 missedCount supplied to 2124 and 2060 as number 2 in 3223
+r708:0x2b9:t2,finished_course,high,6354 stores the results callback input. 6363 indexes best rank and prize ID with it
 r708:0x2ba:t2,ending_code,high,6589 prints Ending flag and 6614 dispatches codes one through four
 r708:0x2be:t1,mission_rank,high,1213 writes the result of 1246 here and 1214 passes it as rank to TimeResult
 r708:0x2c4:t1,mission_music,high,1193 stores argument two. 1196 passes the value to play_bgm_with_fade after the objective

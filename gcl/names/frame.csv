@@ -42,6 +42,7 @@ proc,storage,name,confidence,evidence
 1248,local5,placement_flags,high,chosen by category and passed as flags to 1119
 1248,local6,pickup_flag,high,first or recurring flag supplied to 1119
 1248,local7,repeat_reward_flag,high,"231 plus record index, selected when the first reward is unavailable"
+1274,local1,night,high,1274 daytime print for zero and nighttime print for one
 1494,local1,placement_flags,high,the return value is used by keyword M
 1640,local1,roll,high,last result from Random with exclusive bound 100
 1640,local2,chance,high,percent threshold of one plus the number of seen endings
@@ -74,6 +75,7 @@ proc,storage,name,confidence,evidence
 2583,local1,enabled_choices,high,ranks 9 and 11 unlock Search and Escape via ChallengeMenu -o
 2584,local1,enabled_choices,high,ranks 12 and 14 unlock Search and Escape via ChallengeMenu -o
 2586,local1,hub_entrance,high,117–121 chosen by dungeon then passed to the return route to 2569
+6360,local1,prize,high,6363 returns a packed ID or 255. 6360 removes the tire tag before indexing its text
 7723,local1,time_slot,high,One of six values derived from the RTC hour
 8804,local1,name,high,Otenko actor name from actor_name_of
 13052,local1,level,high,"enemy_level result used by all stat formulas"
