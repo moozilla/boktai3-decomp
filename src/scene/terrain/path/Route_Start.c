@@ -3,7 +3,7 @@
 #include "scene/terrain/path.h"
 #include "objects/warp_circle/engine_map.h"
 
-u32 Route_Start(struct SceneActorRouteCursor *state, u32 route, u32 mode, u32 point)
+u32 Route_Start(struct SceneActorRouteCursor *state, u32 routeId, u32 parameterB, u32 point)
 {
     struct PathResource *resource = gTerrainMap->routes;
     struct SceneActorRouteDefinition *definition;
@@ -13,9 +13,9 @@ u32 Route_Start(struct SceneActorRouteCursor *state, u32 route, u32 mode, u32 po
         struct SceneActorRoutePoint *points;
     } record;
 
-    if (route >= resource->count)
+    if (routeId >= resource->count)
         return 0;
-    record.definition = &resource->definitions[route];
+    record.definition = &resource->definitions[routeId];
     definition = record.definition;
     if (!definition->pointCount)
         return 0;
@@ -24,8 +24,8 @@ u32 Route_Start(struct SceneActorRouteCursor *state, u32 route, u32 mode, u32 po
         point = 0;
 
     record.points = (void *)((u8 *)resource + definition->pointOffset);
-    state->unknown0[0] = route;
-    state->unknown0[1] = mode;
+    state->routeId = routeId;
+    state->parameterB = parameterB;
     state->pointIndex = point;
     state->unknown3 = 0;
     state->definition = definition;

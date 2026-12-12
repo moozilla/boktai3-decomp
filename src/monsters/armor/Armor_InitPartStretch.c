@@ -1,87 +1,31 @@
-#include "global.h"
+#include "monsters/armor/armor_part_entry.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 extern s16 gSineTable[];
 s32 Div(s32, s32);
-struct StretchBody {
-    u8 pad0[0x5AC];
-    u16 x, y, z;
-    u8 pad5B2[0x6];
-    u16 value;
-    u8 pad5BA[0x9];
-    u8 count;
-    u8 pad5C4;
-    u8 base;
-};
-struct StretchPart {
-    u32 flags;
-    u8 pad4[2];
-    u8 rotation;
-    u8 pad7;
-    s8 byte8;
-    s8 byte9;
-    u8 padA[0x12];
-    u16 x, y, z;
-    u8 pad22[0x2c];
-    u16 flags4E;
-    u8 pad50[2];
-    u16 param52;
-    u8 pad54[0x4e];
-    u16 flagsA2;
-    u8 padA4[2];
-    u16 paramA6;
-    u8 padA8[0x62];
-    u16 id10A;
-    u8 pad10C[0xc];
-    u8 index118;
-    u8 flags119;
-    u8 pad11A[0x42];
-    struct StretchBody *parent;
-    u8 pad160[0x70];
-    void (*callback)(struct StretchPart *);
-    u8 pad1D4[5];
-    u8 angle;
-    s8 spin;
-};
-static inline u8 reset(u8 *p)
+void Armor_BeginPartStretch(struct ArmorLaunchPart *);
+void Armor_InitPartStretch(struct ArmorLaunchPart *p)
 {
-    s32 one = 1;
-    struct F {
-        u8 flags;
-    } *flag = (struct F *)(p + 0x119);
-    u8 old = flag->flags;
-    if (old & one) {
-        s32 value = ~1;
-        value &= old;
-        flag->flags = value;
-        p[0x12e] = 0;
-        return 1;
-    }
-    return 0;
-}
-void Armor_BeginPartStretch(struct StretchPart *);
-void Armor_InitPartStretch(struct StretchPart *p)
-{
-    if (reset((u8 *)p)) {
-        struct StretchBody *parent = p->parent;
+    if (ArmorLaunchPart_TakeEntry(p)) {
+        struct ArmorLaunchGroup *parent = p->parent;
         s32 choice;
-        p->id10A = parent->value;
-        p->angle = parent->base + Div(256, parent->count) * p->index118;
-        p->x = parent->x + Div(gSineTable[(p->angle + 64) & 255] * 200, 4096);
-        p->y = parent->y + 220;
-        p->z = parent->z + Div(gSineTable[p->angle] * 200, 4096);
-        p->flags &= ~1;
+        p->health = parent->initialHealth;
+        p->angle = parent->baseAngle + Div(256, parent->count) * p->index;
+        p->position.x = parent->position.x + Div(gSineTable[(p->angle + 64) & 255] * 200, 4096);
+        p->position.y = parent->position.y + 220;
+        p->position.z = parent->position.z + Div(gSineTable[p->angle] * 200, 4096);
+        p->spriteFlags &= ~1;
         p->rotation = 128;
-        p->byte8 = 127;
-        p->byte9 = 1;
+        p->stretchX = 127;
+        p->stretchY = 1;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         choice = *(const u16 *)((gRandomIndex * 2) + (u32)gRandomTable);
         choice &= 1;
-        p->spin = choice ? 1 : -1;
-        p->flagsA2 &= ~4;
-        p->flags4E &= ~4;
-        p->paramA6 = 16;
-        p->param52 = 16;
-        p->callback = Armor_BeginPartStretch;
+        p->turnDirection = choice ? 1 : -1;
+        p->bodyCollider.flags &= ~4;
+        p->attackFlags &= ~4;
+        p->bodyCollider.contactFlags = 16;
+        p->attackContactFlags = 16;
+        p->update = Armor_BeginPartStretch;
     }
 }

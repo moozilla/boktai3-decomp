@@ -7,10 +7,10 @@
 #include "scene/collision/contact_collider.h"
 
 struct CountPaletteBlend {
-    u32 amount : 8;
-    u32 descending : 8;
-    u32 mode : 8;
-    u32 shift : 8;
+    s8 amount;
+    u8 descending;
+    u8 mode;
+    u8 shift;
     s32 resource;
 };
 

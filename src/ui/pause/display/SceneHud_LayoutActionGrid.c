@@ -4,26 +4,21 @@ void PauseMenu_SetSpritePalette(struct AnimSprite *, u16);
 void SceneHud_RefreshActionIcons(void *);
 void SceneHud_LayoutActionGrid(struct SceneHudState *s)
 {
-    struct SceneVec pos;
+    struct ContactPosition pos;
     s32 i;
 
     {
         s16 *base = (s16 *)&pos;
         u32 zero = 0;
-        {
-            u16 y = 32;
-            base[1] = y;
-            {
-                struct ContactPosition *v = (void *)&pos;
-                v->x = 112;
-                v->y = y;
-                v->z = zero;
-                v->pad = zero;
-            }
-        }
+        u16 y = 32;
+        base[1] = y;
+        pos.x = 112;
+        pos.y = y;
+        pos.z = zero;
+        pos.pad = zero;
     }
     for (i = 0; i < 16; i++) {
-        s->categoryWidgets[i + 10].position = *(struct ContactPosition *)&pos;
+        s->categoryWidgets[i + 10].position = pos;
         s->categoryWidgets[i + 10].position.x += (i & 3) * 24;
         s->categoryWidgets[i + 10].position.y += (i >> 2) * 24;
     }

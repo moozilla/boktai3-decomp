@@ -74,7 +74,7 @@ void ActorPhase_UpdateReverseFlicker(struct ChaseActor *actor, s32 frame)
     u32 flags;
     if (SceneActorReaction_TakePrepared(actor)) {
         axe->flagsCAB = 0;
-        Axe_SetAuxiliarySpriteParameters(actor, axe->originalEffectPalette, 0x13f);
+        Axe_SetAuxiliarySpriteParameters(actor, Axe_GetOriginalEffectPalette(axe), 0x13f);
     }
     if (ActorPhase_UpdateReverseFlickerTimer(&flags, frame, 10, 30)) {
         SceneActorTerrain_InstallControl(actor, ActorPhase_UpdateReverseFlickerExit, 0x30);
@@ -82,7 +82,7 @@ void ActorPhase_UpdateReverseFlicker(struct ChaseActor *actor, s32 frame)
     } else if (flags & 1) {
         Axe_SetAuxiliarySpriteParameters(actor, axe->blackPalette, 0x13c);
     } else {
-        Axe_SetAuxiliarySpriteParameters(actor, axe->originalEffectPalette, 0x13f);
+        Axe_SetAuxiliarySpriteParameters(actor, Axe_GetOriginalEffectPalette(axe), 0x13f);
     }
 }
 

@@ -155,7 +155,7 @@ void ActorPhase_UpdateTimedFlicker(struct ChaseActor *s, s32 frame)
     if (SceneActorReaction_TakePrepared(s)) {
         Axe_InitAttackTrail(s);
         Axe_CopyAuxiliaryVector(s, &axe->origin);
-        axe->originalEffectPalette[1] = 0;
+        axe->whitePalette[16 + 1] = 0; /* Color 1 in the original bank. */
         axe->auxiliarySprite.flags &= ~1;
         ActorShadow_Enable(axe->auxiliaryShadow);
         Axe_SetAuxiliarySpriteParameters(s, axe->blackPalette, 0x13c);
@@ -163,12 +163,12 @@ void ActorPhase_UpdateTimedFlicker(struct ChaseActor *s, s32 frame)
     }
     if (ActorPhase_UpdateFlicker(&flags, frame, 10, 30)) {
         SceneActorChase_SetControl(s, Axe_UpdateOrbitAttack, 0x2c);
-        Axe_SetAuxiliarySpriteParameters(s, axe->originalEffectPalette, 0x13f);
+        Axe_SetAuxiliarySpriteParameters(s, Axe_GetOriginalEffectPalette(axe), 0x13f);
         Sound_PlaySong(0x16d);
     } else if (flags & 1) {
         Axe_SetAuxiliarySpriteParameters(s, axe->blackPalette, 0x13c);
     } else {
-        Axe_SetAuxiliarySpriteParameters(s, axe->originalEffectPalette, 0x13f);
+        Axe_SetAuxiliarySpriteParameters(s, Axe_GetOriginalEffectPalette(axe), 0x13f);
     }
 }
 

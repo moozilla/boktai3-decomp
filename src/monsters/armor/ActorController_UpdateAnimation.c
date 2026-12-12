@@ -4,7 +4,7 @@
 #include "monsters/armor/scene_combat_actor.h"
 #include "engine/video/anim_sprite.h"
 #include "engine/engine_pause.h"
-#include "player/player_slot_status.h"
+#include "monsters/armor/armor_player_status.h"
 
 void Armor_EnterFacingAnimation(struct SceneCombatActor *);
 void Armor_UpdateWalkNormal(u32);
@@ -115,11 +115,8 @@ static void *const sActorControllerActionCallbacks[] = {
 void ActorController_UpdateAnimation(struct SceneCombatActor *p)
 {
     struct AnimSprite *anim;
-    if (!Engine_PauseBits(0x400)) {
-        u32 four = 4;
-        if (!(gPlayerSlotStatus[0] & four))
-            Callback_InvokeActor(p, sActorControllerActionCallbacks[p->action]);
-    }
+    if (!Engine_PauseBits(0x400) && !Armor_IsPlayerSlotActionBlocked())
+        Callback_InvokeActor(p, sActorControllerActionCallbacks[p->action]);
     p->animationComplete = 0;
     anim = (void *)((u8 *)p + 0xB4);
     if (Anim_Step(anim, (u8 *)p + 0x94))
