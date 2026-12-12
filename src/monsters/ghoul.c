@@ -1,3 +1,5 @@
+#include "scene/motion/scene_actor_displacement.h"
+#include "scene/motion/scene_actor_stagger.h"
 #include "engine/math/random.h"
 #include "scene/actor/actor_utilities.h"
 #include "scene/motion/scene_actor_availability.h"
@@ -38,30 +40,10 @@
 
 // confidence=low: animation-three state eases stored displacement into motion until animation completion.
 
-static inline s32 Ghoul_QuarterDisplacement(s32 value)
-{
-    s32 result;
-    if (value >= 0)
-        result = value >> 2;
-    else
-        result = -((-value) >> 2);
-    return result;
-}
-
-static inline u8 Ghoul_DisplacementStopped(s32 x, s32 z)
-{
-    if (!x && !z)
-        return 1;
-    return 0;
-}
-
 void Ghoul_UpdateDisplacementRecovery(struct ChaseActor *actor, s32 frame)
 {
     struct DisplaySequenceState *anim =
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
-    struct ContactPosition range;
-    s16 *x, *z;
-    s32 dx, dz;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 3);
         Sound_PlaySong(0xD4);
@@ -73,36 +55,8 @@ void Ghoul_UpdateDisplacementRecovery(struct ChaseActor *actor, s32 frame)
     if (frame <= 17 && anim->index == 0 && anim->elapsed == (anim->duration != 0) &&
         anim->duration != 1)
         anim->elapsed = 0;
-    if (Mod(frame, 12) == 0 && SceneActorChase_QueryMotionFlags(actor, 8)) {
-        range.x = 60;
-        range.y = 60;
-        range.z = 40;
-        SparkParticle_Spawn(&actor->base.body.position, (Random_NextSample() & 3) + 1, &range,
-                            actor->base.body.direction + 128, 10, 6, 2, 2);
-    }
-    {
-        s32 difference = actor->base.reactionStart.x - actor->base.reactionEnd.x;
-        x = &actor->base.reactionEnd.x;
-        dx = Ghoul_QuarterDisplacement(difference);
-    }
-    {
-        s32 difference = actor->base.reactionStart.z - actor->base.reactionEnd.z;
-        z = &actor->base.reactionEnd.z;
-        dz = Ghoul_QuarterDisplacement(difference);
-    }
-    if (dx > 200)
-        dx = 200;
-    else if (dx < -200)
-        dx = -200;
-    if (dz > 200)
-        dz = 200;
-    else if (dz < -200)
-        dz = -200;
-    actor->base.body.motion.x += dx;
-    actor->base.body.motion.z += dz;
-    *x += dx;
-    *z += dz;
-    if (Ghoul_DisplacementStopped(dx, dz) && actor->base.restart)
+    SceneActorStagger_UpdateSparks(actor, frame);
+    if (SceneActorDisplacement_Step(&actor->base) && actor->base.restart)
         actor->base.stepDone = 1;
 }
 
