@@ -242,3 +242,19 @@ A2DB,h,locked_description,,08213CCC 08213B64 stores lockedDescriptionScript. 253
 A2DB,s,selected_doll,,"08213CCC 08213B64 trackedEntry, also used to draw the selection marker"
 A2DB,c,lock_selection,,08213CCC 08213B64 trackingLocked. 2539 sets this after three changes
 A2DB,e,on_close,,08213CCC 08213B64 exitScript. 2539 calls 2510 with the selected doll
+3F74,p,destinations,,081BAC74 081BABB0 reads eleven script IDs. Their order in 2554 fixes the destination of each menu slot
+3F74,P,initial_selection,,081BAC74 081BABB0 first highlighted slot. 2554 derives the index from which shop the player left
+3F74,t,on_blocked_exit,,081BAC74 TownMap_ConfirmSelection calls the alternate script for slot 1. 2554 supplies 2567 until 2566 succeeds
+6206,p,pause_music,,08056CA4 ScriptUtility_SetControlFlag suspends player 30 for a nonzero argument
+BB34,n,name,,081D0C04 Otenko_CreateFromScript reads the actor name. 8804 gets it from actor_name_of(1)
+BB34,p,position,,081D0C04 Otenko XYZ. 8804 queries terrain height for Y
+BB34,d,angle,,081D0C04 Direction passed to Otenko_CreateFromScript. 1792 uses player facing
+BB34,i,initial_mode,,"081D0C04 Modes 1 hidden, 2 follow target, 3 and 4 start configured animations"
+BB34,k,variant,,081D0C04 Otenko variant defaults to 1
+BB34,K,projected_idle,,081D0C04 Extra flag starts Otenko_EnterProjectedIdle
+2388,p,destinations,,081BA5D0 081BA3D4 copies nine entryValues. 081BA244 executes the selected callback
+2388,f,available,,081BA5D0 081BA3D4 sets bit i of availableEntries when the corresponding value is nonzero
+2388,P,initial_selection,,081BA5D0 081BA3D4 stores the initial cursor position. 2570 selects from the arrival entrance
+2388,C,marker_slot,,081BA5D0 WorldMap draws a sprite offset by 16 at this entry when in range 0 through 8. 2570 supplies -1 to hide it
+2388,c,allow_input,,081BA5D0 081BA3D4 disables input for explicit zero
+2388,b,palette_phase,,081BA5D0 081BA3D4 calls WorldMap_ApplyPalettePhase with this value or SunClock_GetPhase

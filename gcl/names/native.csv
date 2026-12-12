@@ -8,6 +8,7 @@ key,name,callback,confidence,evidence
 0F87,MissionTimeResult,TimeResult_Create,high,081C6614 TimeResult reads -A as rank and subtracts -r remaining frames from -l limit. 1214 supplies 1194's time limit
 1870,Sound_StartSongDirect,Sound_StartSongDirectFromScript,high,"0822B340 starts -i directly; 5763 plays 662 as the door opens"
 1C64,MessageWindow_SetMessageTable,MessageWindow_SetMessageTableFromScript,high,"08030D9C reads -r and sends the text table to MessageWindow_SetMessageTable"
+2388,WorldMap,WorldMap_Create,high,081BA5D0 081BA3D4 reads nine destination callbacks and nine visibility flags. 2570 unlocks destinations from the story
 2502,SceneMessages_ConsumeSignal,SceneMessages_ConsumeSignal,high,"08020F1C releases the waiting director after a message (docs/CUTSCENES.md)"
 2571,SetEnemyRecordDuration,SceneActorScript_SetManagerModeFromScript,high,"08072830 assigns registry manager mode, copied to ticks by SceneActorRecord_RecordPair"
 2734,TimedPresentation,TimedPresentation_Create,high,"081E2898 runs the title logo presentations; type 0 verified from 1469 in mGBA"
@@ -27,6 +28,7 @@ key,name,callback,confidence,evidence
 3D91,DungeonProp,DungeonProp_CreateFromScript,high,"081B897C DungeonScenery_Initialize reads the state, position, reveal, lifetime, parameter and pending script passed by 1093"
 3DB8,Path_GetPoint,Path_GetPointFromScript,high,"0821E860 resolves path and point and writes three coordinates; 4941 places the six scale blocks"
 3DF7,DialogueTransition,DialogueTransition_CreateFromScript,high,"08034030 starts the timed pages of text in 6551 and 6559"
+3F74,TownMap,TownMap_Create,high,081BAC74 081BABB0 stores eleven scripts. 081BAA6C calls the selected destination. All entries are visible together in 2554
 4063,CountdownTimer,CountdownTimer_CreateFromScript,high,080575F8 CountdownTimer_InitFromScript reads -t remaining frames and -p completion script. 1230 registers mission failure
 409D,ScriptActor_KneelDown,ScriptActor_KneelDownFromScript,high,0815CEBC selects gPlayers at Script_GetActorIndex. 1217 uses it a second after Kneel
 40F8,Region_SetCurrent,Region_SetCurrentFromScript,high,0822C010 895 supplies the ID of the box that fired its trap
@@ -42,6 +44,8 @@ key,name,callback,confidence,evidence
 53BF,Sound_StartTrackedSong,Sound_PlayTrackedSongFromScript,high,0822AEE0 1051 passes -i to Sound_PlayTrackedSong. Same effect as E7CA
 5986,Player_IsKindFour,PlayerCue_IsStateFour,high,0815A534 returns one exactly when gPlayers[0] exists and kind equals 4. 1213 checks before mission completion
 5C9E,Script_SaveVariables,Script_SaveVariables,high,"08225410 persists the saved transition marker in 976 and clears it in 904"
+6057,Script_UnlockControls,ScriptUtility_ClearControlFlagFromScript,high,08056CF8 Clears SCRIPT_ENGINE_CONTROL_LOCK and resumes suspended music. Paired with 6206 in 2567 and 2568
+6206,Script_LockControls,ScriptUtility_SetControlFlagFromScript,high,08056CA4 Sets SCRIPT_ENGINE_CONTROL_LOCK and optionally stops music. 2567 uses this while Otenko blocks the exit
 6866,GameStart_SetParameters,GameStart_SetParametersFromScript,high,"081E1A2C sets callbacks and menu texts before 1441 creates Game Start"
 6AFF,Sound_FadeOutChannel10,Sound_FadeOutChannel10FromScript,high,"0822B0B0 receives -f 12 after both the prologue crawl and title card"
 71E7,ChoiceMenu_Reload,ChoiceMenu_ReloadFromScript,high,"08006E98 sets the text table for the choices; 5760 uses text 5324"
@@ -74,6 +78,7 @@ A222,GameState_LoadSessionOrInitDefaults,GameState_LoadSessionOrInitDefaults,hig
 A2DB,DollCollection,CollectionBook_CreateFromScript,high,08213CCC 08213B64 reads the tracked entry and names. 2539 supplies text 4735 and the ten descriptions from 5209
 A2E4,TickActorRecords,SceneActorRecord_Tick,high,0806FA14 decrements active scene actor record timers and clears expired IDs. 557 and 1193 call it three times
 A46E,Hud_SetGaugeDisplayFlag,Hud_SetGaugeDisplayFlagFromScript,high,"08178518 takes -f. 904 clears this for the dream and early story"
+A69D,Bestiary_IsComplete,Bestiary_AreAllEntriesUnlocked,high,081D5358 Bestiary_AreAllEntriesUnlocked. 2302 tests before the Zazie reward dialogue
 AA62,Map_SetReturnFloor,GameState_SetReturnFloorFromScript,high,0816B780 stores -f in GameState at 5B2. 896 writes this for the coffin
 AB3C,MessageWindow_SetNumber,MessageWindow_SetNumberArgumentFromScript,high,"08030FFC Calls MessageWindow_SetNumberArgument with index and number. 2060 sets GREAT, GOOD and BAD for the smith"
 ADD2,MessageWindow_AutoAdvance,MessageWindow_SetAutoAdvanceFromScript,high,08031184 reads mode and step before flags. 1196 supplies 1 and 120 for mission objectives
@@ -81,6 +86,7 @@ AF8E,CountdownTimer_Stop,CountdownTimer_StopFromScript,high,"0805755C CountdownT
 B55A,SunClock_ReadDateTime,SunClock_GetDateTimeFromScript,high,"08228EA0 writes unpacked year, month, day, hour, minute and second into six script references in order"
 B603,ScriptActor_ClearSlots,ScriptActor_ClearSlotsFromScript,high,"0815AA0C precedes the kneel command in 6547"
 B639,Region_Create,Region_CreateFromScript,high,"0822C0CC creates the region list from keyword m in Region_InitFromScript"
+BB34,Otenko,Otenko_CreateFromScript,high,081D0C04 Creates the Otenko actor. 8804 starts it in mode 2 at the position computed next to the player by 1792
 BBAA,Camera_ReturnToDefault,Camera_ReturnToDefaultFromScript,high,"08226868 returns the camera after Johnny's intro in 5768"
 C0B0,Camera_Create,Camera_Create,high,"082275D8 creates the FF40 camera at the end of 904"
 C6AA,Hud_SetMode,Hud_SetModeFromScript,high,"0817809C passes -m to the HUD manager; paired with the message window in 1019 and 1025"

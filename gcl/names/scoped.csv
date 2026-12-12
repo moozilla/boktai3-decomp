@@ -20,3 +20,5 @@ r700:0x2ad:t2,3002 3004 3070 3071 3120 3121,alternate_npc_message,high,"alternat
 r700:0x2ad:t2,3046 3047 3049,second_shutter_latch,high,"3047 sets it, 3049 clears it and 3046 requires it before opening 999D"
 r700:0x2ad:t2,3058 3059 3064,dialogue_stage,high,"3058 initializes this selector for the three branches of 3059, 3064 sets it to one"
 r700:0x151:t2,1808 2212 2524 12010,wanted_cursor,high,loops through Wanted slots in the two counters and Lady dialogues
+r700:0x151:t2,2566,town_tour_cursor,high,Counts the indices visited in town_tour_ids
+r700:0x147:t2,1918 1985 2042 2108 2269 2365 2376,visitor_time_slot,high,Shops store the 7723 time slot here before choosing which actor to place

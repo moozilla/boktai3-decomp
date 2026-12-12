@@ -400,12 +400,17 @@ proc,name,params,confidence,evidence
 1786,toggle_switch,"index,kind,on_proc,off_proc",medium,flips a switch flag (r708[0x1a9]/[0x1ab]... by kind) and calls on_proc or off_proc
 1787,story_chapter,,high,"0-6 from story ranges 30, 64, 93, 117, 150, 174, 191"
 1788,show_dialogue_error,code,high,"message 5265 '会話リソースエラー エラーコード:' (conversation resource error, error code) with the number"
+1792,place_town_otenko,on_talk,high,Offsets the player position by a cell in the facing direction and passes both coordinates to 8804 with the talk script
 1808,count_claimed_bounties,,high,counts Wanted species in state 3 set by 2213
 1816,begin_actor_script_control,id,medium,logs 'Town mode'; Actor_BeginScriptControl(actor_name_of(id))
-1817,save_player_facing,,low,r700[0x1c8] = gs[0x36] (gs[0x30..0x34] are the player position)
+1817,save_player_facing,,high,Copies the facing field used for 1792 movement into the scratch slot that 1818 rotates four directions
+1818,turn_talker_toward_player,actor_id,high,Sends facing command 3 to actor_name_of with direction opposite the saved player facing
 1819,player_face,r,medium,ScriptActor_SetFacing(r)
 1820,player_enter_state_four,,low,ScriptActor_EnterStateFour only
 1823,set_script_actor_mode,mode,high,only ScriptActor_SetMode
+1928,sword_shop,,high,Stage 528 entered from 2555. Cheyenne's shop offers swords at text 2793
+1995,item_shop,,high,Stage 529 entered from 2556. Lita offers items in texts 2959 and 2960
+2052,accessory_shop,,high,Stage 530 entered from 2557. Kid offers accessories in texts 3095 and 3096
 2057,load_smith_shop,,high,"2126 loads map 0AF4, interactive terrain overlay 78E3 and camera region A679"
 2058,load_forging_interior,,high,2128 loads the same map 0AF4 and camera region A679 as 2057 without the shop terrain overlay
 2060,format_forging_results,,high,"Inserts GREAT, GOOD and BAD counts, durability rating and SP result into the smith dialogue. 2124 records them"
@@ -429,6 +434,8 @@ proc,name,params,confidence,evidence
 2130,place_smith_shop_entrances,,high,Places the player and exit to 2553. Entrance 57 runs the results callback
 2131,place_forging_entrance,,high,Walks in at 880 and 900 to start the minigame after sixteen frames
 2132,continue_solar_smith,,high,"Door transitions among the shop, material picker, minigame and tutorial on stage 531"
+2146,solar_bank,,high,Stage 532 from 2559. Texts 5126 and 5134 identify Solar Bank and loans
+2201,coffin_bike_shop,,high,Stage 533 entered from 2560. Coach introduces biking in 3361 and 3362
 2212,check_lady_requests,,high,"dialogue 3579 reposts all eligible requests, then searches for the first defeated Wanted monster"
 2213,claim_wanted_reward,species,high,"marks a Wanted request claimed, selects Lady dialogue, and invokes its reward callback"
 2214,give_ghoul_bounty,,high,"Lady text 3556 names Ghoul+, table 9834, pickup flag 209"
@@ -438,14 +445,44 @@ proc,name,params,confidence,evidence
 2218,give_hound_bounty,,high,"Lady text 3568 names Hound+, table 9837, pickup flag 212"
 2219,give_vorn_bounty,,high,"Lady text 3572 names Vorn+, table 5454, pickup flag 213"
 2292,show_counter,"slot,value,max",low,sub_08030FFC; called with money (max 999999) and counters
+2293,lady_records,,high,Stage 534 entered from 2561. 2212 handles Wanted rewards and 3550 introduces the record book
+2370,zazie_star_reading,,high,Stage 535 entered from 2562. Zazie offers star reading at 3759
+2391,ennio_clock_shop,,high,"Stage 536 from 2563. 2376 places Ennio, whose texts 3944 through 3946 explain daily adjustments"
 2402,show_doll_reaction,doll_or_status,high,Violet reacts to ten doll IDs or to cancellation and the change limit using text 4031 through 4053
 2494,request_doll_change,,high,"Checks elapsed time, counts doll changes and calls 2400 before opening 2495"
 2495,open_doll_collection,,high,Remembers the previous doll and selects the doll collection route at entrance 47
 2498,check_doll_change,,high,"Compares the previous and current doll, refunds a change if identical, prints doll and change count, calls 2402"
 2510,choose_displayed_doll,doll,high,A2DB close callback from 2539 updates the active doll. ID 4 also records the current clock
 2524,show_wanted_hint,,high,selects among the six request hints 4976 through 4986 using the Wanted state table
+2537,violet_doll_room,,high,Stage 537 entered from 2564. Violet describes decorating the room at 4023
 2539,doll_collection_menu,,high,Opens A2DB with names 4735 and descriptions 5209. Passes the tracking lock and callback 2510
 2553,open_town_map,,high,2554 creates TownMap with destinations for the smith and nine other buildings plus the exit
+2554,select_town_destination,,high,"Builds the TownMap with one entry per door, choosing the initial highlight from the entrance"
+2555,visit_sword_shop,,high,TownMap entry 9 leads to 1928 at stage 528
+2556,visit_item_shop,,high,TownMap entry 3 leads to 1995 at stage 529
+2557,visit_accessory_shop,,high,TownMap entry 2 leads to 2052 at stage 530
+2558,visit_solar_smith,,high,TownMap entry 10 leads to 2126 at stage 531
+2559,visit_solar_bank,,high,TownMap entry 6 leads to 2146 at stage 532
+2560,visit_bike_shop,,high,"TownMap entry 4 leads to Coach at 2201, stage 533"
+2561,visit_lady,,high,"TownMap entry 8 leads to Lady at 2293, stage 534"
+2562,visit_zazie,,high,"TownMap entry 7 leads to the star reader at 2370, stage 535"
+2563,visit_ennio,,high,"TownMap entry 5 leads to clock adjustment at 2391, stage 536"
+2564,visit_violet,,high,"TownMap entry 0 leads to the doll room at 2537, stage 537"
+2565,leave_town,,high,TownMap exit slot 1 takes entrance 116 to 2569. 2566 gates it on the first tour
+2566,town_tour_complete,,high,Checks the ten introductions and Zazie follow-up before advancing the story to 31. 2567 reminds the player
+2567,remind_player_to_meet_townsfolk,,high,Callback for the blocked exit. Text 4294 asks Django to talk to everyone before leaving
+2568,dismiss_town_reminder,,high,2567 completion releases control and closes the message
+2569,open_world_routes,,high,Town exit and dungeon return target from 2. 2570 configures the available routes
+2570,select_world_destination,,high,WorldMap setup. Each threshold makes another destination selectable. The final slot requires a later lap
+2571,return_to_town_map,,high,WorldMap slot 0 enters 2553 with entrance 115
+2572,travel_to_prison,,high,WorldMap slot 1 goes to the Sealed Prison challenge menu
+2573,travel_to_lifeless_town,,high,"WorldMap slot 2 leads to bike route 6274, first arrival at 2961, or the challenge menu from story 64"
+2574,travel_to_ancient_tree,,high,"WorldMap slot 3 leads to bike route 6278, first arrival at 3363, or the challenge menu from story 93"
+2575,travel_to_white_forest,,high,"WorldMap slot 4 leads to bike route 6282, first arrival at 3865, or the challenge menu from story 117"
+2576,travel_to_pirate_island,,high,"WorldMap slot 5 leads to bike route 6288, first arrival at 4359, or the challenge menu from story 150"
+2577,travel_to_dark_castle,,high,"WorldMap slot 6 enters dungeon 5 at 5056, stage 306. Uses entrance 2 before story 151"
+2578,travel_to_paradise,,high,"WorldMap slot 7 enters dungeon 6 at 6079, stage 496. Uses entrance 2 before story 175"
+2579,travel_to_arena,,high,WorldMap slot 8 enters the later lap challenge selection at 6385
 2580,prison_challenge_menu,,high,sets dungeon 0. 2587 case 0 goes to the Sealed Prison exit at 2823. ChallengeMenu group 0
 2581,town_challenge_menu,,high,sets dungeon 1. 2587 case 1 goes to Lifeless Town at 2961. ChallengeMenu group 1
 2582,tree_challenge_menu,,high,sets dungeon 2. 2587 case 2 goes to Ancient Tree at 3363. ChallengeMenu group 2
@@ -493,6 +530,7 @@ proc,name,params,confidence,evidence
 5011,brothers_reply_some,,medium,scale quiz: answer to John with some blocks
 5012,brothers_reply_all,,medium,scale quiz: answer to John with all blocks
 5040,brothers_reply,,medium,scale quiz: picks 5010-5012 by how John was answered
+5056,dark_castle_entrance,,high,"WorldMap 2577 enters stage 306. Map marker area 5, marker 15, and dungeon reset 5"
 5737,jack_question,,high,scale quiz: Jack asks; answer 5
 5741,george_question,,high,scale quiz: George asks; answer 7
 5745,john_question,,high,scale quiz: John asks; any answer
@@ -539,6 +577,7 @@ proc,name,params,confidence,evidence
 6076,start_petrification_reveal,,high,"6161 entrance 61 schedules this to prepare and run 6056"
 6077,start_carmilla_memory,,high,"6173 entrance 57 schedules this to prepare and run 6057"
 6078,start_vanargand_aftermath,,high,"6161 entrance 62 schedules this to prepare and run 6058"
+6079,paradise_entrance,,high,"WorldMap 2578 enters stage 496. Resets dungeon 6, then loads map 6018"
 6158,load_vanargand_arena,,high,"loads map A96A and HP DA9F for both 6160 and 6165. Entrances 61 and 62 select the petrified palette"
 6159,load_carmilla_memory,,high,"loads map 44AA and HP 4CA9 at the start of 6172"
 6160,enter_vanargand_story_scene,,high,"uses the arena with Vanargand mode 1 before the confrontation or mode 3 at the petrified statue"
@@ -560,6 +599,7 @@ proc,name,params,confidence,evidence
 6320,open_auto_message_window,values,low,"HUD modes 7 and 9, MessageWindow_Open at (1, 1, 28, 6) with auto-advance"
 6322,start_post_vanargand_sequence,,medium,"6164 transitions here after story 189. Creates body and target registries then starts song 90"
 6365,show_stage_icon,script,medium,"begin_event, then after 16 frames StageIconDisplay with completionscriptid=script"
+6385,arena_selection,,high,"Later lap entry from 2579, ranked challenges 5219 through 5237. Stage labels in data/labels/scenes.csv"
 6462,call_now_and_after_2_frames,"proc,arg",low,"call(proc), TerrainEdgeMarker_SetMode(1), and call(proc) again 2 frames later"
 6535,load_dream_stage,,high,"loads map A96A with terrain DA9F, selects a distinct palette for fight entrance 47"
 6536,finish_dream_awakening,,high,"cutscene 0 completion in 6540 restores the HUD and continues to the fight"
@@ -590,7 +630,9 @@ proc,name,params,confidence,evidence
 6561,finish_title_card,,high,"completion of 6559; waits 130 frames then enters Sealed Prison scene 2698"
 6614,record_ending,,high,sets one bit for each of the four ending codes and saves the resulting mask before scene 6616
 7720,save_mission_result,,high,"saves the three mode bits, success flag, rank and timer. Restarts unless 1217 set the failure bit"
+7723,town_visitor_time_slot,,high,"Returns 0 through 4 in three-hour blocks from 06 to 21, otherwise 5. Used to place visiting actors"
 8796,place_character,"id,x,z,direction,w_b,w_c,t",low,"actor_name_of(id); id 1 places a SceneNpc once, others registry 8EA3"
+8804,spawn_town_otenko,"x,z,facing,on_talk",high,"1792 supplies a cell next to the player and script 1827. Reads floor height, sets actor 1 and starts follow mode"
 8808,place_island_mission_rewards,,high,"three placements in 1248 for records 12–14, dungeon 4 in 1202 and 2584"
 9737,spawn_regular_golem,"name,path,point,level_offset,on_action,on_defeat",high,same 80 percent health scale as 1506 without the Wanted roll
 12006,set_enemy_level_override,level,high,sets the r700 byte applied before relative level offset in 15167

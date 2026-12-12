@@ -34,3 +34,7 @@ DFDC,h,uphill_path,,Vorn reads the uphillRouteId keyword in vorn_think.c
 DFDC,T,start_axis,,080B43BC Vorn_Init selects an axis and starts a side step for nonzero T
 DFDC,s,hidden_start,"mode,on_reveal",080B303C Vorn_ReadHiddenStartOptions reads mode one for hidden or saves a pending script for Vorn_RunPendingScript
 F024,s,material_slots,"sword_slot,accessory_slot",0801CF6C reads equipmentSlot then consumableSlot. 2123 passes the values from 2120 in order
+3F74,p,destinations,"violet,exit,accessories,items,bikes,ennio,bank,zazie,lady,swords,smith","2554 gives the eleven targets, 2555 through 2565 select the buildings or the exit. 081BAA6C calls the selected entry"
+BB34,p,position,"x,y,z",8804 inserts Terrain_GetFloorHeight between X and Z
+2388,p,destinations,"san_miguel,prison,lifeless_town,tree,forest,island,castle,paradise,arena",2570 pairs these nine flags with handlers 2571 to 2579 in order. WorldMap_InitializeFromScript uses the same indices
+2388,f,available,"san_miguel,prison,lifeless_town,tree,forest,island,castle,paradise,arena",2570 pairs these nine flags with handlers 2571 to 2579 in order. WorldMap_InitializeFromScript uses the same indices

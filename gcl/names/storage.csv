@@ -21,6 +21,7 @@ r700:0x119:t2,dialogue_step,high,"6542 and other director scripts alternate mess
 r700:0x14:t9,dungeon_exit_scene,medium,"4 receives the exit scene from 1; 2588 and 2589 use it"
 r700:0x153:t2,wanted_count,high,counts species with a selected status in 1808 and 12010
 r700:0x18:t9,dungeon_entry_scene,medium,"5 receives the alternate scene from 1; 2590 uses it"
+r700:0x1c8:t1,saved_player_facing,high,1817 saves this before dialogue. 1818 faces the talker back toward the player
 r700:0x1c:t9,mission_exit_scene,medium,"6 sets this; 1213 uses it with entrance 67"
 r700:0x1cb:t2,forge_result_line,high,2060 selects which of four result messages 2061 loads
 r700:0x1cc:t1,forge_route,high,"2132 dispatches 1 materials, 2 minigame, 3 results and 4 cancel"
@@ -30,6 +31,8 @@ r700:0x24:t9,continue_proc,high,"956 and 14105 save the procedure; 957 calls it"
 r700:0x28:t2,light_phase,high,554 and 874 refresh this byte from SunClock_GetLightPhaseFromScript
 r700:0x29:t2,sunlight_level,high,554 stores Solar_GetLevel for area setup and the darkness condition in 1640
 r700:0x2:t1,mission_return_entrance,high,"1217 passes to 943 as entrance; 976 copies to r708[0x70]"
+r700:0x2a1:t2(10),town_tour_ids,high,2566 stores ten indices of required introductions and checks each before enabling the exit
+r700:0x2ab:t2,town_tour_met,high,2566 counts introductions from the required list and compares against ten
 r700:0x2af:t2,resume_dialogue_case,high,"2892 selects the completed dialogue pair. 2891 resumes at this case plus one"
 r700:0x2b0:t1,resume_scene_step,high,"2892 writes 5 or 18 for cutscene 24. 2891 supplies it to SceneMessages_Start -step"
 r700:0x2b2:t1,dialogue_choice,high,"2892 and nine other branch callbacks store the selected index alongside resume_scene_step"
@@ -97,6 +100,14 @@ r708:0x15c:t2,vanargand_phase,high,"6033 to 6035 write 1 to 3 on the respective 
 r708:0x15f:t2(18),mission_best_rank,high,"1213 records improved rank. Challenge menus 2580–2584 read in groups of three, displayed in 0, 2, 1 order"
 r708:0x171:t2,displayed_doll,high,"2539 and 2510 read and set the selected doll. 2498 prints the doll. 2123 checks Blues, ID 8"
 r708:0x179:t2,doll_change_count,high,2498 prints the doll change count and decrements it on cancellation. 2539 locks the selector when above three
+r708:0x19a.0:t4(20),met_town_actor,high,1785 sets the indexed flag before each introduction. 2566 requires ten for the town tour
+r708:0x19c.4:t4(20),town_followup_seen,medium,2302 sets bit 6 before the second Zazie talk. 2566 checks bit 6 in addition to the introductions
+r708:0x1a9.0:t4(20),chapter_one_talk_toggle,high,1786 case 1 flips this actor bit before choosing one of two dialogue callbacks
+r708:0x1ab.4:t4(20),chapter_two_talk_toggle,high,1786 case 2 flips this actor bit before choosing one of two dialogue callbacks
+r708:0x1ae.0:t4(20),chapter_three_talk_toggle,high,1786 case 3 alternates conversations by actor
+r708:0x1b0.4:t4(20),chapter_four_talk_toggle,high,1786 case 4 alternates conversations by actor
+r708:0x1b3.0:t4(20),chapter_five_talk_toggle,high,1786 case 5 alternates conversations by actor
+r708:0x1b5.4:t4(20),chapter_six_talk_toggle,high,1786 case 6 alternates conversations by actor
 r708:0x1c0.1:t4,show_tether_on_reentry,medium,944 stores its first argument here. 928 checks it on stage reentry before TetherActor_BeginDisplayPositionState
 r708:0x1cb:t2,mission_enemy_goal,high,1193 stores argument three and 1210 completes when enough enemies are defeated
 r708:0x1d4:t2,mission_enemies_defeated,high,"1193 clears, 1210 increments then compares to enemy goal"
