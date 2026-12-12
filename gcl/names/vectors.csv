@@ -69,3 +69,5 @@ A4FC,r,route,"path,point",08103110 reads the point after route ID
 5D74,r,route_id_and_mode,"path,mode",08103CF8 uses the second byte for mode and point zero
 3DB0,p,position,"x,y,z",QuestBarrier_InitializeFromScript parses ContactPosition in this order
 DC21,p,position,"x,y,z",ResourceStation_InitializeSprite copies three values to sprite position
+B3D1,a,limits,"ticks,total,on_limit","DarkGenerator_InitializeFromScript sets tickLimit, totalLimit and limitScript"
+B3D1,t,thresholds,"first,second,third",Sustained input thresholds in increasing order

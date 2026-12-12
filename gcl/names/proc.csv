@@ -18,6 +18,7 @@ proc,name,params,confidence,evidence
 555,set_dungeon,dungeon,high,"GameState_SetArea receives the ID, Script_SaveVariables then commits gs[0x5ac]"
 557,reset_dungeon_on_entry,dungeon,high,Sets area with 555. Appearance points 1–6 reset switch and candle arrays and run dungeon-specific resets 571–580
 558,update_elapsed_days,,low,compares the saved date r708[0xc2..0xc6] with today (r700[0x56..]); prints 日数差を取得 (got the day difference)
+560,days_between,"year,month,day,previous_year,previous_month,previous_day",high,Signed date difference through FBC1. Returns magnitudes of 65000 for year gaps at least 100
 581,reset_tether_return,,medium,"Initializes coordinates from the player, sets return dungeon to 255 and clears the reentry flags"
 584,initialize_bike_records,,high,"Clears challenge records and modifiers, restores MY BIKE and sets starting resource to 2000"
 585,clear_mission_result,,high,"1214 runs this after showing results. Clears the three mission flags, success bit and rank"
@@ -34,7 +35,9 @@ proc,name,params,confidence,evidence
 868,set_hud_layout,,high,"sets HUD flags, element visibility via 081780D4 and item permissions. 2580–2584 use it before ChallengeMenu"
 869,configure_battle_hud,,medium,"869 follows the boss and BGM in 6165. Sets bit 15, HUD element visibility and item-use flags"
 870,set_sealed_prison_hud_by_story,,medium,while story < 30 enables HUD pages as the Sealed Prison tutorial progresses (story 18 adds a page); called by the 20 prison scenes
+871,select_arrival_event,,high,"872 switches on this result. Returns four for an eligible unpaid loan in state 64, two for other loan notices and dedicated codes for mission arrivals"
 872,scene_is_set_up,,medium,"returns 1 in the special entry branches selected by 871; 5764 and other scene entries perform normal setup only on 0"
+873,select_dungeon_arrival,,high,Entrance points one to six run 7697 and dispatch by dungeon and story
 874,is_dark_light_phase,refresh,high,"SunClock_GetLightPhase returns 0 4 5 on the night branch of 1640, confirmed by Wanted hint 4976"
 875,advance_story,value,high,"story = max(story, value)"
 876,load_stage_raw,"map,tileset,hp",medium,"the loader 884/885 wrap (docs/ASSETS.md, Stage scripts)"
@@ -120,7 +123,17 @@ proc,name,params,confidence,evidence
 974,player_at_path_point,"path,point",high,Checks the player within 127 units of Path_GetPoint in both horizontal axes
 978,charge_solar_bank,amount,high,Uses bank balance first then increases current and cumulative loan amounts by the shortfall
 981,stamp_dark_loan,,high,Seeds dark_loan_state and saves the date if a new loan is needed
+982,update_dark_loan_state,,high,Uses 560 since last loan date. Attempts repayment through 984 on day three or later. Over three days with an unpaid balance leaves state 64 for 871
+983,dark_loan_restricted,,medium,Returns one when no bit in 39 is set in dark_loan_state. Queried at the menu in 1268 and 2148
 984,repay_dark_loan,,high,Uses the Solar Bank then carried energy. Sets state 32 if the balance reaches zero
+985,show_dark_loan_notice,,high,"872 case two, selects the agent by prior penalties, then chooses a message by loan state"
+1000,read_clock,,high,SunClock_ReadDateTime writes the six clock variables
+1001,enter_loan_penalty,,high,"872 case four loads the Dark Generator room, configures the camera and calls 1002"
+1002,begin_loan_penalty,,high,"Increments both penalty counters, classifies the balance at 2000 and 8000, then runs 1003"
+1003,run_loan_penalty,,high,Dialogue by penalty count including Japanese 2037 and 2041. B3D1 starts the Dark Generator with 1004 and 1006 callbacks
+1004,generator_limit_reached,,high,B3D1 limit callback from 1003 resets the penalty step then runs 1005
+1005,end_generator_at_limit,,high,1004 dispatches here on reaching the generator limit
+1006,end_generator_with_reward,,high,B3D1 end callback. Runs the closing scene with an item offer by debt tier
 1007,back_up_dark_loan,,high,"5C9E saves transition, loan, bank and energy fields. 907 backs up the carried IDs"
 1013,retry_after_fade,,high,"Increments retry_count, schedules a fade and requests a restart after 64 frames"
 1014,force_return_from_dungeon,,medium,"sets the forced-return flag. In missions changes the destination to stage 537 entrance 57 and fails the mission, otherwise fades to 1015"
@@ -487,6 +500,7 @@ proc,name,params,confidence,evidence
 1753,play_puppeteer_sound_1366,,medium,"plays sound 1366 from the Puppeteer cutscene (6542)"
 1755,play_vanargand_finale_sound_1222,,medium,"plays tracked song 1222 from director scene 135"
 1771,place_disabled_directional_controller,"id,x,z,orientation,start_proc",high,1031 with disabled one and the same start callback position as 1030
+1772,town_days_between,"year,month,day,previous_year,previous_month,previous_day",high,"Same signed date comparison and FBC1 as 560, without the diagnostic prints"
 1781,award_title,index,high,Sets title_earned for 2284 and the corresponding bit of earned_title_mask
 1782,has_title,index,high,Reads title_earned. 2302 awards Dark Hunter via 1781 if fourth index is clear and bestiary complete
 1785,run_once,"index,a,proc",medium,calls proc and returns 1 only the first time (sets r708[0x19a][index])
@@ -554,6 +568,7 @@ proc,name,params,confidence,evidence
 2292,show_counter,"slot,value,max",high,Applies 2291 then MessageWindow_SetNumber for the numbered message slot
 2293,lady_records,,high,Stage 534 entered from 2561. 2212 handles Wanted rewards and 3550 introduces the record book
 2370,zazie_star_reading,,high,Stage 535 entered from 2562. Zazie offers star reading at 3759
+2389,print_days_between,"year,month,day,previous_year,previous_month,previous_day",high,Same signed FBC1 computation as 560 with extra prints
 2391,ennio_clock_shop,,high,"Stage 536 from 2563. 2376 places Ennio, whose texts 3944 through 3946 explain daily adjustments"
 2402,show_doll_reaction,doll_or_status,high,Violet reacts to ten doll IDs or to cancellation and the change limit using text 4031 through 4053
 2494,request_doll_change,,high,"Checks elapsed time, counts doll changes and calls 2400 before opening 2495"

@@ -93,6 +93,17 @@ class Uses(unittest.TestCase):
         self.assertTrue(any(r["id"] == 2284 for r in earned))
         self.assertIn("slot: 0, value: $bike_points", p.describe(2286)["source"])
 
+    def test_penalty_is_not_borrowing(self):
+        # Japanese 5095 names slot ten as punishments. The previous fan
+        # translation called it Borrowed even though the charge only stores
+        # the outstanding balance and cumulative Soll.
+        uses = usage.field("loan_penalties")["uses"]
+        self.assertEqual({r["id"] for r in uses if r["role"] == "write"}, {1002})
+        self.assertNotIn(978, {r["id"] for r in uses})
+        self.assertIn("slot: 10, value: $loan_penalties", p.describe(2288)["source"])
+        self.assertEqual({r["id"] for r in usage.procedure(1002)["uses"]}, {1001})
+        self.assertEqual({r["id"] for r in usage.procedure(1001)["uses"]}, {872})
+
     def test_alias_scope_and_mutation(self):
         storage = "r700:0xe8:t1"
         rows = usage.field(storage)["uses"]

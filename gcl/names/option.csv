@@ -492,3 +492,10 @@ DC21,p,position,,0804F67C ResourceStation_InitializeSprite sets X Y and Z
 DC21,f,sprite_flag_4,,0804F67C ResourceStation_InitializeSprite sets flags to four for a nonzero value
 98D8,n,name,,0811D1C0 Saved bike name buffer. 584 uses text 816
 7A77,a,amount,,081BB3A0 SolarBank_SetBalanceFromScript caps at 9999
+B3D1,p,start_mode,,081C27EC DarkGenerator_InitializeFromScript sets panel start
+B3D1,N,phase_mode,,081C27EC Values four and three set phaseStep to one and four. Otherwise two
+B3D1,r,step_cost,,081C27EC DarkGenerator_AccumulateInput uses duration as the accumulator threshold
+B3D1,t,thresholds,,081C27EC Sustained input thresholds controlling the multiplier
+B3D1,b,on_multiplier,,081C27EC Called when the multiplier changes
+B3D1,e,on_end,,081C27EC DarkGenerator_CallEndScript supplies the selection
+B3D1,a,limits,,081C27EC Tick and total limits and callback receiving an unused argument

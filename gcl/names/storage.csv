@@ -21,7 +21,7 @@ gs:0x50c:t9,dark_loan_balance,high,978 adds the Solar Bank shortfall. 984 repays
 gs:0x51c:t9,dark_loan_total,high,"978 increments alongside outstanding debt, 984 only reduces the latter. 2288 maps this to slot nine in 5095"
 gs:0x520:t9,solar_energy_total,high,"2288 assigns slot seven of 5094, the solar energy amount in Soll"
 gs:0x530:t1,times_spotted,high,2288 assigns slot six of 5093
-gs:0x534:t1,dark_loan_count,high,1002 increments to 9999 and 2288 displays the count in 5095 slot ten
+gs:0x534:t1,loan_penalties,high,"Japanese 5095 slot ten counts punishments. 1002 increments at the start of the Dark Generator penalty, reached via 872 case four and 1001. Borrowing in 978 does not increment it"
 gs:0x536:t1,earned_title_mask,high,1781 sets the matching bit for each of nine titles. 2426 sets 512 for Grand Master via 2429 and text 4245
 gs:0x538:t1,enemies_defeated,high,2289 uses slot zero for the total in text 5097
 gs:0x53a:t1(40),enemy_defeat_counts,high,"2289 and 2290 fill texts 5098 through 5108 by species, summing grouped enemies into single counts"
@@ -128,6 +128,7 @@ r700:0x5a:t1,clock_day,high,B55A third output in 558. Clock_UnpackDate writes th
 r700:0x5c:t1,clock_hour,high,B55A fourth output from gSunClock.baseHour
 r700:0x5e:t1,clock_minute,high,B55A fifth output from gSunClock.baseMinute
 r700:0x60:t1,clock_second,high,B55A sixth output from gSunClock.extra6. SunClock_GetSecond returns that field and 1218 uses it modulo six
+r700:0x62:t1,day_difference,high,"FBC1 writes its date difference to this reference for 560, 1772 and 2389"
 r700:0x64:t1,point_y,high,"3DB8 writes the Y coordinate between X and Z; 0CD4 also writes floor height here in 1687"
 r700:0x6:t1,dungeon_entry_stage,medium,"1 assigns by dungeon; paired with r700[0x18] in 2590"
 r700:0x6c:t1,scene_flags,high,"861 and 862 OR these flags; 863 tests them"
@@ -161,6 +162,9 @@ r700:0x9c:t1,exit_facing,high,971 derives this from the box and player angle. 95
 r700:0xa2:t1,defeat_retry_stage,high,1144 argument eleven. 976 saves as current stage during a defeat event
 r700:0xa4:t9,defeat_retry_scene,high,1144 argument nine. 976 saves as current scene during a defeat event
 r700:0xa8:t1,defeat_retry_entrance,high,1144 argument ten. 976 saves as appearance point during a defeat event
+r700:0xaa:t2,loan_penalty_step,high,"1002 resets before 1003, which switches on this byte. 1004 resets it on reaching the Dark Generator limit"
+r700:0xab:t2,loan_penalty_tier,high,"1002 selects zero to two by balance, 1006 selects item checks for the same tiers"
+r700:0xac:t2,generator_start_mode,high,1003 supplies this to DarkGenerator_InitializeFromScript as panel start
 r700:0xad.0:t4,otenko_created,high,1035 and 1676 create BB34 only once then use 8918 to reposition Otenko
 r700:0xad.2:t4,active_block_has_left,high,1066 sets this on first departure. 1065 restores palette only after that
 r700:0xad.4:t4,reward_row_selected,high,1131 clears before scanning the table and sets after dispatching 1132 for the first eligible row
@@ -266,6 +270,7 @@ r708:0x74:t1,previous_bgm,high,1051 remembers the previous song here. 1150 resum
 r708:0x76:t1,stage_before_previous,high,953 shifts r708[0x78] here before saving the old stage
 r708:0x78:t1,previous_stage,high,953 copies current_stage before replacing it with the destination
 r708:0x7a:t2(6),wanted_status,high,"1640 requires 1, defeat handler 1641 sets 2, Lady dialogue 2213 claims at 3"
+r708:0x83:t2,loan_penalties_capped,high,548 clears at initialization. 1002 increments with loan_penalties but caps this byte at 100
 r708:0x84:t1(3),statue_stages,high,"1218 reads three stages from table 1569 and 1219 places 50, 51 or 52 in the matching stage"
 r708:0x8a:t2(15),mission_reward_rank,medium,"1247 updates improved ranks, 1248 uses them in reward selection and 1264 clears the redeemed slot"
 r708:0x99:t2,dark_loan_state,high,"981 starts a new debt at two, 984 sets 32 on full repayment"
