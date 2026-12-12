@@ -12,21 +12,18 @@ void ClockEvents_RunScript(struct ClockEvents *clock, s32 event)
 static inline int ClockEvents_Distance(int seconds, int eventTime)
 {
     int difference = seconds < eventTime ? eventTime - seconds : seconds - eventTime;
-    if (difference > 43199)
+    if (difference >= 43200)
         difference -= 86400;
-    return abs(difference);
+    if (difference < 0)
+        return -difference;
+    return difference;
 }
 
 int ClockEvents_Update(struct ClockEvents *clock)
 {
-    int zero;
-    int frame = (u16)clock->frame + 1;
-    do {
-        zero = 0;
-    } while (0);
-    clock->frame = frame;
+    clock->frame++;
     if (clock->frame > 59) {
-        clock->frame = zero;
+        clock->frame = 0;
     } else {
         int eventTime, limit;
 
@@ -36,7 +33,7 @@ int ClockEvents_Update(struct ClockEvents *clock)
         clock->seconds = clock->hour * 3600 + clock->minute * 60 + clock->second;
         if (ClockEvents_Distance(clock->seconds, 43230) <= 30) {
             if (clock->armed[0]) {
-                clock->armed[0] = zero;
+                clock->armed[0] = 0;
                 ClockEvents_RunScript(clock, 0);
             }
         } else {
