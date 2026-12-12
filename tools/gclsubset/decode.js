@@ -6,7 +6,8 @@ const GclDecode = (M => {
   const regions = invert(M.regions), types = invert(M.types);
 
   class Reader {
-    constructor(bytes, start = 0, end = bytes.length) {
+    constructor(bytes, start = 0, end = bytes.length, marks) {
+      this.marks = marks;
       check(0 <= start && start <= end && end <= bytes.length, "invalid span");
       this.b = bytes;
       this.p = start;
@@ -28,7 +29,7 @@ const GclDecode = (M => {
     }
     take(n) {
       check(n >= 0 && this.p + n <= this.end, "overrun");
-      const child = new Reader(this.b, this.p, this.p + n);
+      const child = new Reader(this.b, this.p, this.p + n, this.marks);
       this.p += n;
       return child;
     }
@@ -143,13 +144,18 @@ const GclDecode = (M => {
     }
     block() {
       const r = this.packet(8), body = [];
-      while (r.peek()) body.push(r.statement());
+      while (r.peek()) {
+        const offset = r.p;
+        const stmt = r.statement();
+        if (r.marks) r.marks.push({offset, size:r.p-offset, stmt});
+        body.push(stmt);
+      }
       r.endZero();
       return {kind:"block", body};
     }
   }
-  function decode(bytes, id, locals) {
-    const r = new Reader(bytes);
+  function decode(bytes, id, locals, marks) {
+    const r = new Reader(bytes, 0, bytes.length, marks);
     const block = r.block();
     r.done();
     if (id === null) {

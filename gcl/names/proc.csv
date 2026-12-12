@@ -7,20 +7,23 @@ proc,name,params,confidence,evidence
 6,set_mission_exit_scene,scene,medium,"r700[0x1c] used by 1213 with entrance 67 after the mission score update"
 7,set_mission_return_scene,scene,medium,"r700[0x20] used by 1217 with r700[0x2] and r700[0x8] after the mission; 1014 overrides all three"
 537,set_story,value,high,"direct assignment to story (r708[0x3c]); unlike 875 this can lower the value"
+540,reset_name_and_session,,high,"restores the silent text and default name before 541 establishes story and stage defaults"
+541,initialize_session,,high,"clears session flags and counters; sets story 1 and entrance 57; called by 540 and again by 1438 before the prologue"
+542,save_starting_state,,medium,"6561 calls this before entering the prison; 544 followed by Script_SaveVariables"
 553,scene_common_init,,medium,calls 554 (reset scene state) and 558 (elapsed days); every scene entry calls it
 554,scene_reset_state,,low,resets the actor manager mode and script work area (r700[0x28]..)
 557,reset_dungeon_on_entry,dungeon,low,"when entering at appearance points 1-6, clears the floor-switch, candle-stand and other per-dungeon flag arrays and runs the dungeon's own reset (procs 571-580 by gs[0x5ac])"
 558,update_elapsed_days,,low,compares the saved date r708[0xc2..0xc6] with today (r700[0x56..]); prints 日数差を取得 (got the day difference)
 838,is_stage_reentry,,low,1 when current_stage == r708[0x1c6] or r708[0x12c] is 2 or 3
 860,no_callback,,high,empty procedure; passed as the default callback 494 times
-861,scene_start,flags,low,"first call of every scene entry: sets scene flags r700[0x6c] (early story, entrance ranges, stage ranges)"
-862,set_scene_flags,bits,low,r700[0x6c] |= bits
-864,scene_set_mode,mode,low,second call of every scene entry: sets gs[0x868]
+861,scene_start,flags,high,"first call of scene entries; ORs flags into r700[0x6c] then adds story and entrance flags tested by 863"
+862,set_scene_flags,bits,high,"ORs r700[0x6c] with arg1; used by 927 after the HUD setup"
+864,scene_set_mode,mode,high,"sets gs[0x868] to 4 | mode with early-story bit 15; records a rising edge of bit 1"
 865,set_hud_flags,bits,low,gs[0x868] |= bits; HUD setup procs 867/870 call it before Hud_SetLayout
 867,set_hud_layout_by_dungeon,,low,"HUD flags and page layout, one page off in dungeons 7 and 8 (gs[0x5ac])"
 868,set_hud_layout,,low,sub_081780D4 with element visibility lists
 870,set_sealed_prison_hud_by_story,,medium,while story < 30 enables HUD pages as the Sealed Prison tutorial progresses (story 18 adds a page); called by the 20 prison scenes
-872,scene_is_set_up,,low,scene setup runs inside if (proc_872() == 0) (docs/ASSETS.md)
+872,scene_is_set_up,,medium,"returns 1 in the special entry branches selected by 871; 5764 and other scene entries perform normal setup only on 0"
 874,is_dark_light_phase,refresh,low,"SunClock_GetLightPhase into r700[0x28] when refresh == 1; returns 1 for phases 0, 4 and 5"
 875,advance_story,value,high,"story = max(story, value)"
 876,load_stage_raw,"map,tileset,hp",medium,"the loader 884/885 wrap (docs/ASSETS.md, Stage scripts)"
@@ -40,7 +43,7 @@ proc,name,params,confidence,evidence
 897,screen_fade_simple,"mode,color,frames",low,"calls screen_fade(mode, 3, color, frames, 8191, none)"
 898,screen_fade_then,"mode,color,frames,then_proc",low,screen_fade with step 3 and mask 8191
 899,screen_fade,"mode,step,color,frames,mask,then_proc",low,"color 0-4 sets an RGB triple (4,4,4)/(31,31,31)/green/red/blue for registry 9C2C; runs then_proc after frames"
-905,scene_apply_reset,,low,if r708[0x1c0.6] is set: clear it and reset (proc_907)
+905,scene_apply_reset,,medium,"if r708[0x1c0.6] is set, clears and saves it then resets actor scene mode and slots"
 909,entrance_at_box_909,"box,facing,entrance,proc",medium,entrance: the player starts at HP box `box` (docs/ASSETS.md; 910 verified in a replay)
 910,entrance_at_box,"box,facing,entrance,proc",high,entrance: the player starts at HP box `box` (docs/ASSETS.md; 910 verified in a replay)
 911,entrance_at_box_911,"box,facing",low,the same with more options (docs/ASSETS.md)
@@ -58,16 +61,16 @@ proc,name,params,confidence,evidence
 923,entrance_at_box_923,"box,facing,entrance,proc",medium,entrance: the player starts at HP box `box` (docs/ASSETS.md; 910 verified in a replay)
 924,entrance_at_box_924,"box,facing,entrance,proc",medium,entrance: the player starts at HP box `box` (docs/ASSETS.md; 910 verified in a replay)
 925,entrance_at_box_925,"box,facing,entrance,proc",medium,entrance: the player starts at HP box `box` (docs/ASSETS.md; 910 verified in a replay)
-927,entrance_in_place,appearance,low,"when entering at appearance: HUD setup (proc 933), scene flag 16, and play_entrance_motion mode 6 (wait a frame) with no walk-in"
+927,entrance_in_place,appearance,medium,"appearance matches then HUD setup, scene flag 16 and entrance motion mode 6 without walking; 6552 and 6560"
 928,play_entrance_motion,"r,mode,,,delay,v94,v98",low,"begin_event, then by mode: 6 waits delay frames, 0/2/5 walk in to the entrance point (ScriptActor_MoveTo or Turn), 8 starts an action, 3/4 stand, 7 hide; ends in proc_929"
 931,place_player_at_box,,medium,places the player at the copied door box (docs/ASSETS.md)
 932,set_player_position,,medium,writes GameState+0x30/+0x34 and the facing (docs/ASSETS.md)
 933,entrance_hud_setup,appearance,low,"HUD mode 7 for appearance points 2-6, 57-66 and 125-129, then procs 14108 and 14109"
 934,door,"box,scene,entrance,back",high,a trap on the box whose event loads scene at entrance (docs/ASSETS.md)
-935,door_935,"box,scene,entrance,back",medium,a trap on the box whose event loads scene at entrance (docs/ASSETS.md)
-936,door_936,"box,scene,entrance,back",medium,a trap on the box whose event loads scene at entrance (docs/ASSETS.md)
-937,door_937,"box,scene,entrance,back",medium,a trap on the box whose event loads scene at entrance (docs/ASSETS.md)
-938,door_938,"box,scene,entrance,back",medium,a trap on the box whose event loads scene at entrance (docs/ASSETS.md)
+935,place_default_door,"box,scene,entrance,back",medium,934 calls this with four values. Forwards to 936 with 250 and both continuation callbacks set to 860
+936,install_door_trap,"box,scene,entrance,back",medium,installs the F5EB trap then sets the arrival entrance and starts the scene transition
+937,transition_if_idle,"scene,,entrance",medium,calls start_scene_transition with arg1 after setting the arrival entrance from arg3
+938,install_conditional_door,"box,scene,entrance,back",medium,like 936 with additional checks 939 and 975 in the handler
 940,door_transition_940,"scene,entrance",medium,the door transition without a box (docs/CENTAUR.md: warp uses 945)
 941,door_transition_941,"scene,entrance",medium,the door transition without a box (docs/CENTAUR.md: warp uses 945)
 942,door_transition_942,"scene,entrance",medium,the door transition without a box (docs/CENTAUR.md: warp uses 945)
@@ -85,7 +88,7 @@ proc,name,params,confidence,evidence
 969,camera_centered_bounds_trap,"area,w1,w2,w3,w4,,ax,az,bx,bz",medium,as camera_bounds_trap with Camera_SetCenteredBounds
 970,camera_bounds_trap,"area,w1,w2,w3,w4,,ax,az,bx,bz",medium,"unless proc_863(16): a player trap on area that sets Camera_SetBounds(a, b)"
 972,export_box_bounds,box,medium,Terrain_ExportBoxBounds(box) into r700[0x6e..0x82]
-1016,begin_event,"mode,flag",low,sets the script control flag (input lock?) before dialogue and cutscenes
+1016,begin_event,"mode,flag",medium,"gates script control and sets terrain marker mode; mode bit 0 goes into the control flag and flag 1 makes the actor stand"
 1018,end_event,,low,proc_1017 and sub_0815D590; pairs with begin_event (1016)
 1019,open_message_window,proc,medium,"opens the message window (sub_080311F0, bottom rows; top during story 190-191) continuing with proc"
 1022,message_then,proc,medium,"proc_1019 with r700[0xb.1] set; follows a message (1C64), e.g. proc_1022(0x1392) continues with proc 5010"
@@ -99,6 +102,7 @@ proc,name,params,confidence,evidence
 1033,end_dialogue_release_controller,,medium,"end_dialogue, then proc 1032 (InteractionPrompt_ScriptRelease); a common message_then/open_message_window callback (130 references)"
 1035,place_scene_npc_by_player,,low,actor_name_of(1) placed on a free side of the player (gs[0x30]/gs[0x34]) by comparing floor heights; the third cutscene script in many scripts=[...] lists
 1036,end_event_restore_hud,,low,"sub_081D105C, end_event, then HUD mode 0 (2 in stages 521-525)"
+1045,stop_scene_weather,,medium,"calls Weather_Stop only for weather 1 with HUD flag 2; 1667 runs it before the cutscene"
 1048,play_bgm,id,medium,"proc_1051(1, id, 0): music with a fade; r708[0x72] is the current track"
 1049,play_bgm_with_fade,"fade,id",medium,"play_bgm_fade(fade, id, 0)"
 1051,play_bgm_fade,"fade,id,urgent",medium,"fade 0 plays at once (print: No fade, play immediately!); keeps the previous track in r708[0x74]"
@@ -123,7 +127,7 @@ proc,name,params,confidence,evidence
 1096,box_edge_position,"box,facing",medium,sets r700[0x76]/[0x64]/[0x78] to the point on the box edge for a facing
 1097,place_object_at_box_2,"name,box,facing,",low,proc_1098 with defaults
 1098,place_scene_object_at_box,"id,box,type,facing,value,variant",medium,"box_edge_position, then SlidingDoors_ScriptAppend; variant 1 when r708[0x6e.1] and proc_973(box)"
-1100,place_object_at_box,"name,box,facing,",low,copies the box (proc_1096) and creates the object at it (proc_1102)
+1100,place_object_at_box,"name,box,facing,variant",medium,"combines box_edge_position with append_scene_object at the computed point and passes arg4 as its variant"
 1101,place_numbered_object_at_box,"box,facing,variant",low,up to eight objects named 0x6A40+n (r700[0xc5] counts them)
 1102,append_scene_object,"name,x,y,z,,facing,variant",medium,SlidingDoors_ScriptAppend
 1108,place_path_object,"name,kind,path,point",low,place_named_object_on_path with defaults and callback proc 1112
@@ -144,7 +148,7 @@ proc,name,params,confidence,evidence
 1153,direction_to_angle,direction,high,"maps directions 0-7 to angles 160,192,224,0,32,64,96,128"
 1154,actor_name_of,id,low,maps a number to a hash (name) in a 120-line table
 1155,place_character_default,"id,x,z,direction,proc",low,"place_character with w=(256, 512, 1024)"
-1156,spawn_ghost_npc,"name,x,z,talk_proc",low,"a Ghost actor (CCD3) with script state; the 4th argument is a procedure reference (Ghost's d option), e.g. johnny_talk"
+1156,spawn_ghost_npc,"name,x,z,talk_proc",medium,"passes the resolved actor name and a talk procedure to Ghost; 5757 supplies Johnny and johnny_talk"
 1165,place_floor_switch_custom,"name,switch_no,x,z,tile,pressed_handler,released_handler,d,s,f,on_press,on_release",medium,"floor height at x,z, then spawn_floor_switch with every option"
 1166,spawn_floor_switch,"name,switch_no,x,y,z,tile,pressed_handler,released_handler,d,s,f,on_press,on_release",medium,FloorSwitch with every option given
 1177,spawn_particles_default,"count,x,y,z,type,a",low,spawn_particles with fixed speed and lifetime
@@ -153,8 +157,8 @@ proc,name,params,confidence,evidence
 1181,scatter_collision_controllers,"type,kind,x,z,spread,count",low,up to 5 place_collision_controller at random offsets; type 3 picks a weighted random type by r700[0x28]
 1184,place_scene_object_at_box_default,"box,facing,,value,,appearance,id",low,append_scene_object_at_box with callback proc 1186
 1185,append_scene_object_at_box,"box,facing,,value,,appearance,id",low,"box_edge_position(box, facing), then SlidingDoors_ScriptAppend(id + 1, ...) with variant 1 when entering at appearance"
-1191,open_choice_menu_default,"name,script,stringbase_a,stringbase_b",low,"open_choice_menu with layout (1, 13, 28, 6)"
-1192,open_choice_menu,"name,script,x,y,w,h,stringbase,options_w,options_c,a,b",medium,"HUD mode 3, spawns ChoiceMenu, sets gs[0x86c]"
+1191,open_choice_menu_default,"name,script,callback_arg1,callback_arg2,initial",medium,"forwards to 1192 with layout (1, 13, 28, 6) and cancel enabled. 5760 supplies the judge"
+1192,open_choice_menu,"name,script,x,y,width,height,stringbase,initial,allow_cancel,callback_arg1,callback_arg2",medium,creates 9531. ChoiceMenu_CreateFromScript reads -A arguments passed after the choice
 1200,enemy_count_slot,,low,"index of the first set flag r708[0x6e.2][0..3], else -1 (enemy-count missions)"
 1201,route_flag_state,,low,"0 when any of r708[0x6e.2][0..2] is set, 1 when [3] is, else -1"
 1204,begin_enemy_count,id,low,finds id in r708[0x215][0..63] and starts counting
@@ -173,6 +177,32 @@ proc,name,params,confidence,evidence
 1268,spawn_pause_menu,,low,an actor given the item and menu text ids
 1271,spawn_continue_managers,,low,"spawns the managers of the continue screen: the Dark Loan prompt (text 1323), DemoManager, HUD and message managers"
 1290,boot_title,,high,"last call in main; calls 540 and loads title procedure 1430"
+1430,enter_title,,high,"boot_title loads this; the session and clock tests choose the tutorial or publisher logo (tests/prologue.txt)"
+1431,create_title_windows,,high,"creates message window and text window manager, scrolling dialogue and fade actor before title and demo menus"
+1432,show_title,,high,"configures the title display with Game Start and options callbacks and a 3600-frame timeout; creates it with sound"
+1433,show_silent_title,,high,"same callbacks as 1432 with TitleDisplay_SetFromScript silent flag set; return from Game Start"
+1434,show_options,,high,"sets the callbacks and creates OptionMenu; the title display uses it for -c"
+1435,schedule_new_game,,high,"Game Start debug print; schedules 1438 after 60 frames"
+1436,continue_saved_game,,medium,"continue debug print in Game Start load callback; 1437 sets sun times and the play clock resumes"
+1437,configure_sun_times,,high,"sunrise and sunset debug print and command 7978 with text table 9340"
+1438,enter_new_game,,high,"enables the play timer and initializes the session before loading the prologue crawl"
+1439,start_boot_tutorial,,high,"calls 1481 on the new session path of 1430; mGBA shows the solar sensor tutorial"
+1440,load_title_tutorial,,high,"-d callback of TitleDisplay_SetFromScript; loads 1479 which selects the demo chapter"
+1441,show_game_start,,high,"Game Start prints bracket the parameter command; creates Game Start with -b 0 configuration"
+1442,show_game_start_variant,,medium,"same Game Start setup as 1441 with -b 1"
+1469,show_publisher_logo,,high,"1430 alternative to boot tutorial; mGBA shows publisher logo before 1472"
+1470,enter_logo_sequence,,high,"1471 loads this; creates title windows and runs the same type 0 presentation as 1469"
+1471,reload_logo_sequence,,high,"TitleDisplay and OptionMenu callback loading 1470"
+1472,show_title_presentation,,medium,"second timed presentation uses type 2 and 1432 as completion"
+1473,load_options_tutorial,chapter,high,"stores the selected tutorial in r708[0x29b] and loads 1480"
+1474,run_tutorial_chapter,,high,"dispatches chapter playback by r708[0x29c]; debug prints label the explanation demo"
+1475,continue_tutorial_chapter,,medium,"callback re-enters 1474 after its phase advances"
+1476,finish_tutorial_chapter,result,medium,"chapter-completed print; increments r708[0x29d] or leaves the demo"
+1477,cancel_tutorial,,high,"canceled demo print and call to 1478"
+1478,leave_tutorial,,high,"returns to a destination selected by r708[0x29e]; prints identify title and logo branches"
+1479,start_title_tutorial,,high,"title tutorial debug print; reads the next group of five chapters from table 2447"
+1480,start_options_tutorial,,high,"options tutorial debug print; indexes table 2448 using the selection from 1473"
+1481,initialize_boot_tutorial,,high,"startup tutorial debug print; initializes chapter and counter then calls 1474"
 1493,enemy_level,value,low,used by spawners for HP/attack formulas
 1495,spawn_bok_by_kind,"name,kind,path",medium,"picks one of procs [1496, 1497, 1498, 1499, 1500] by kind"
 1496,spawn_bok_1,"name,path",medium,"enemy spawner: creates the bok family (docs/ASSETS.md, 1496-1627)"
@@ -215,16 +245,16 @@ proc,name,params,confidence,evidence
 1533,spawn_lun_1,"name,path,point,level,proc",low,"enemy kind 26, registry 680E (Lun_Create): Klorofolun, Burrnun or Chillun"
 1534,spawn_lun_2,"name,path,point,level,proc",low,"enemy kind 27, registry 680E"
 1535,spawn_lun_3,"name,path,point,level,proc",low,"enemy kind 28, registry 680E"
-1536,spawn_bat_by_kind,"name,kind,path",medium,"picks one of procs [1541, 1542] by kind"
-1537,place_bat_at_path_point,"name,kind,path,point,a,b,c",medium,"Path_GetPointFromScript(path, point) and spawn_bat_by_kind 220 above that point"
-1538,place_bat,"name,kind,x,z,wall,on_wall,a",medium,"spawn_bat_by_kind 220 above the floor, shifted half a tile onto a wall face when on_wall"
+1536,spawn_bat_by_kind,"name,kind,x,y,z,wall,on_wall,level,callback",medium,dispatches to 1541 or 1542. Bat_Init reads the coordinates from -p and wall orientation from -E
+1537,place_bat_at_path_point,"name,kind,path,point,wall,on_wall,level",medium,Path_GetPointFromScript then 1536 with Y raised by 220. 1538 gives the wall flags
+1538,place_bat,"name,kind,x,z,wall,on_wall,level",medium,1536 at floor plus 220. Shifts half a tile onto the wall face when on_wall
 1539,place_bats_on_wall,"name,kind,path,first_point,last_point,count",medium,"up to 10 bats scattered along the wall between two path points; logs 'Setting to wall face (east-facing) on Z axis', 'Count limit exceeded! Enemy not registered.'"
-1541,spawn_bat_1,"name,path",medium,"enemy spawner: creates key F8BE (docs/ASSETS.md, 1496-1627)"
-1542,spawn_bat_2,"name,path",medium,"enemy spawner: creates key F8BE (docs/ASSETS.md, 1496-1627)"
-1543,spawn_crow_by_kind,"name,kind,path",medium,"picks one of procs [1545, 1546] by kind"
-1544,place_crow_at_path_point,"name,kind,path,point,a,b",medium,Path_GetPointFromScript then spawn_crow_by_kind
-1545,spawn_crow_1,"name,path",medium,"enemy spawner: creates key 9E8D (docs/ASSETS.md, 1496-1627)"
-1546,spawn_crow_2,"name,path",medium,"enemy spawner: creates key 9E8D (docs/ASSETS.md, 1496-1627)"
+1541,spawn_bat_1,"name,x,y,z,wall,on_wall,level,callback",medium,"kind 29 via F8BE. Bat_Init reads -p, -E and -T. Enemy level from argument 7"
+1542,spawn_bat_2,"name,x,y,z,wall,on_wall,level,callback",medium,"kind 30 via F8BE. Bat_Init reads -p, -E and -T. Enemy level from argument 7"
+1543,spawn_crow_by_kind,"name,kind,x,z,direction,level",medium,dispatches to 1545 or 1546. Crow_Init reads -d direction and -p position
+1544,place_crow_at_path_point,"name,kind,path,point,direction,level",medium,Path_GetPointFromScript then 1543 with X and Z
+1545,spawn_crow_1,"name,x,z,direction,level,callback",medium,kind 31 via 9E8D. Crow_Init reads -p and -d. Enemy level from argument 5
+1546,spawn_crow_2,"name,x,z,direction,level,callback",medium,kind 32 via 9E8D. Crow_Init reads -p and -d. Enemy level from argument 5
 1547,spawn_spider_by_kind,"name,kind,path",medium,"picks one of procs [1549, 1550] by kind"
 1549,spawn_spider_1,"name,path",medium,"enemy spawner: creates key 87E4 (docs/ASSETS.md, 1496-1627)"
 1550,spawn_spider_2,"name,path",medium,"enemy spawner: creates key 87E4 (docs/ASSETS.md, 1496-1627)"
@@ -267,11 +297,19 @@ proc,name,params,confidence,evidence
 1627,spawn_axe_2,"name,path",medium,"enemy spawner: creates key 2D30 (docs/ASSETS.md, 1496-1627)"
 1640,roll_dungeon_event,kind,low,"Random(100) against proc 1159, then conditions on story, dungeon (gs[0x5ac]) and r708[0x7a]; sets r700[0xff.2] and returns 1 when it fires"
 1666,stop_weather_and_continue,,low,stops the weather (proc_1045) and continues through proc_1674
+1667,prepare_cutscene,"mode,stand,,",medium,"stops weather and picks the begin_event and HUD callback (1670-1673) by mode and stand"
 1668,restore_hud,,low,"end_event, then HUD mode 0, 1 or 2 by stage"
+1669,restore_cutscene_hud,,high,"restore_hud then set HUD mode 7; called after each dream cutscene"
 1675,ensure_scene_actor_manager,,medium,spawns SceneActorManager (0x286F) unless SceneActorManager_Exists(); the first entry of most cutscene scripts=[...] lists (218 references)
 1676,place_scene_npc,"x,z,direction,i",medium,"actor_name_of(1) (the scene NPC, Otenko in the cutscenes); spawns SceneNpc at the floor height the first time (r700[0xad.0]), else moves it there"
 1677,place_character_2,"id,x,z,direction,i",low,like place_character: actor_name_of(id) and registry 8EA3 on the floor; id 27 only once
+1683,place_dream_keyframe,"x,z",medium,"cutscene 3 script adds keyframe 158A at terrain height for actor 116"
+1684,show_dream_keyframe,,medium,"cutscene 3 script shows the keyframe attached to actor 116"
+1685,hide_dream_keyframe,,medium,"cutscene 3 script hides the keyframe attached to actor 116"
+1687,spawn_ratatosk_at_ground,"x,z,direction,mode",high,"spawns Ratatosk (key 1E93) at the floor height and sets direction; bound by the Puppeteer cutscene"
 1696,end_actor_script_control,"id,mode",medium,Actor_EndScriptControl(actor_name_of(id)); the pair of begin_actor_script_control
+1742,play_dream_sound_742,,medium,"plays sound 742 in the Puppeteer and farewell cutscenes (6542 and 6543)"
+1753,play_puppeteer_sound_1366,,medium,"plays sound 1366 from the Puppeteer cutscene (6542)"
 1771,place_disabled_directional_controller,"id,x,z,orientation,start_proc",low,directional_controller with disabled=1
 1782,get_flag_15d,index,low,return r708[0x15d.0][index]
 1785,run_once,"index,a,proc",medium,calls proc and returns 1 only the first time (sets r708[0x19a][index])
@@ -285,6 +323,7 @@ proc,name,params,confidence,evidence
 1823,set_script_actor_mode,mode,high,only ScriptActor_SetMode
 2292,show_counter,"slot,value,max",low,sub_08030FFC; called with money (max 999999) and counters
 2591,sealed_prison_tile_animations,,low,TileAnimation_Configure 4C08-4C0A; used by 17 Sealed Prison scenes
+2698,enter_prison_cell,,high,"first cell and chest tutorial after the prologue; locked entrance 1 from 6561 (gcl/examples/prologue.md)"
 2896,trinity_count_gone_scene,,medium,"played in the source port (port/agent/play.py callproc 2896 in scene 3243): a step machine on r700[0x119]; step 0 starts scene messages (SceneMessages_ScriptStart -d 28), pans to the hall and spawns a bat (proc_1691); later calls show Trinity's lines text#6045-6053 (""The Count!? Where is he!?""); scene 3243's story-55 trap reaches it through proc_2933 when gs[0x85c] == 6"
 3263,load_ancient_tree_backdrop,,low,load_background_layer 0xE954 and spawn_background_layer 0x535B; used by 42 Ancient Tree scenes
 3264,ancient_tree_backdrop_2,,low,load_background_layer 0x8F62 and spawn_background_layer 0x878D; Ancient Tree scenes
@@ -295,8 +334,8 @@ proc,name,params,confidence,evidence
 3742,add_white_forest_track,"id,x,y,z",low,display_track_add resource 0x2D86 at a position; White Forest stages place four of them
 4279,pirate_island_tile_animations,,low,TileAnimation_Configure 0x554; used by 17 Pirate Island scenes
 4932,set_area_story,"area,value",high,sets an area story flag; prints NNNエリアのストーリーフラグを更新 (update area NNN story flag)
-4941,place_pushable_block,"name,,slot,",low,used by the scale quiz for its six blocks (gcl/examples/scale_quiz.md)
-4949,npc_line,"conversation_no,",low,one message per conversation number (the scale floor: Johnny)
+4941,place_pushable_block,"name,path,slot,type",high,"finds the path point then places the named object at x and z minus 128; 5757 uses it for all six blocks"
+4949,npc_line,"conversation_no,on_finish",high,"Johnny line switch; a missing callback defaults to end_dialogue and the debug print names arg2 as the specified end block"
 4952,place_wall_by_type_3,"id,,x,y,z",medium,by wall_type: display tracks 77AF/77B0 or add_wall_track_7a40; logs 'Unknown wall type???'
 4953,wall_track_by_type,"id,wall_type,x,y,z",medium,display track per wall_type 0-6; log 'Unknown wall type???'
 4954,place_wall_by_type_2,"id,,x,y,z",medium,by wall_type: display tracks 77AD/77AE/081B; logs 'Unknown wall type???'
@@ -310,15 +349,22 @@ proc,name,params,confidence,evidence
 5737,jack_question,,high,scale quiz: Jack asks; answer 5
 5741,george_question,,high,scale quiz: George asks; answer 7
 5745,john_question,,high,scale quiz: John asks; any answer
+5746,enter_quiz_hub,,medium,"destination of the scale-room door in 5765; sets up 5734 and the exits in 5747"
 5752,scale_west_room_monsters,,medium,scale quiz: the monsters per question
+5754,enter_quiz_questions,,high,"area 51 question room with the three answer events (data/labels/scenes.csv)"
 5756,scale_room_stage,,medium,"scale room: stage, palette, camera"
 5757,scale_setup,,high,scale quiz: the six blocks and the weighing trap
 5758,johnny_talk,,medium,scale quiz: Johnny by story stage
 5759,set_quiz_question,"next_story,line",medium,"r700[0x2f5] = story after a correct answer, r700[0x2f6] = the line after"
+5760,ask_to_judge_scale,,high,"Ready for judgement choice (text 5324) with callback 5761"
 5761,judge_scale_answer,choice,high,scale quiz: compares scale_weight with the answer
-5762,wrong_answer_cutscene,"direction,",medium,scale quiz: too light (-1) or too heavy (1)
+5762,wrong_answer_cutscene,"direction,destination",high,"pans vertically by direction then stores the destination for 5766; branches out of 5761"
 5763,correct_answer_cutscene,,medium,scale quiz: correct
+5764,enter_scale_room,,high,"sets up the stage, doors and weighing trap with BGM 33 (data/labels/scenes.csv)"
 5765,scale_room_doors,,medium,scale room: doors by story stage
+5766,leave_after_wrong_weight,,high,"branches on destination saved by 5762 to stages 464 or 468"
+5767,introduce_scale_room,,medium,"entrance 57 in 5765; pans camera and queues Johnny line 10 followed by 5768"
+5768,finish_scale_intro,,high,"closes Johnny's intro, returns camera, then sets area 23 story to 3 and ends the dialogue"
 5999,paradise_backdrop,,low,load_background_layer 0x49C0 and spawn_background_layer 0x81AF; Paradise scenes
 6000,paradise_tile_animations,,low,TileAnimation_Configure DB6C-DB6D; Paradise scenes
 6007,paradise_bgm,,medium,"logs 'Setting pre-collapse BGM BGM_st06_01' (38) before story 183, else 'post-collapse BGM_st06_02' (39); Paradise scenes"
@@ -328,5 +374,32 @@ proc,name,params,confidence,evidence
 6320,open_auto_message_window,values,low,"HUD modes 7 and 9, MessageWindow_Open at (1, 1, 28, 6) with auto-advance"
 6365,show_stage_icon,script,medium,"begin_event, then after 16 frames StageIconDisplay with completionscriptid=script"
 6462,call_now_and_after_2_frames,"proc,arg",low,"call(proc), TerrainEdgeMarker_SetMode(1), and call(proc) again 2 frames later"
+6535,load_dream_stage,,high,"loads map A96A with terrain DA9F, selects a distinct palette for fight entrance 47"
+6536,finish_dream_awakening,,high,"cutscene 0 completion in 6540 restores the HUD and continues to the fight"
+6537,finish_dream_fight,,high,"cutscene 1 completion in 6541 continues to entrance 59"
+6538,finish_puppeteer_scene,,high,"cutscene 2 completion in 6542 raises story to 2 then runs the continuation"
+6539,finish_dream_farewell,,high,"cutscene 3 completion in 6543 continues to the title card"
+6540,play_dream_awakening,,high,"runs cutscene 0 from step 0 and alternates dialogue and signals; gcl/examples/prologue.md"
+6541,play_dream_defeat,,high,"runs cutscene 1 from step 1 after the timed fight; gcl/examples/prologue.md"
+6542,play_puppeteer_scene,,high,"cutscene 2 binds Ratatosk and the dialogue with Sabata; gcl/examples/prologue.md"
+6543,play_dream_farewell,,high,"cutscene 3 dialogue with Django and Otenko; gcl/examples/prologue.md"
+6544,pose_awakened_sabata,,medium,"camera snap and idle pose on arrival at entrance 58 in 6555"
+6545,start_dream_awakening,,high,"entry 58 of 6555 runs the cutscene setup then 6540"
+6546,end_vanargand_timer,,high,"6557 schedules this after 1800 frames; prepares and starts cutscene 1"
+6547,pose_defeated_sabata,,medium,"clears slots and kneels the player as entrance 59 starts"
+6548,start_puppeteer_scene,,high,"entry 59 of 6555 prepares cutscene 2 then runs 6542"
+6549,place_dream_characters,,high,"entrance 60 positions the camera, NPC and player instance 2B06"
+6550,start_dream_farewell,,high,"entry 60 of 6555 prepares cutscene 3 then runs 6543"
+6551,show_prologue_crawl,,high,"1438 loads the timed pages from text 2157; mGBA frame 3610 in tests/prologue.txt"
+6552,enter_prologue_crawl,,high,"6551 configures entrance 57 in place"
+6553,finish_prologue_crawl,,high,"6551 on_finish fades sound then transitions to dream entrance 58 after 130 frames"
+6554,enter_sabatas_dream,,high,"scene with four entrances for Vanargand and the Puppeteer (gcl/examples/prologue.md)"
+6555,configure_dream_entrances,,high,"assigns the four entrances and the continuation 6556"
+6556,advance_dream_scene,,high,"advances from entrance 58 to 47, 59, 60 then title card at entrance 61"
+6557,spawn_dream_vanargand,,high,"spawns the boss in four modes and schedules the 1800-frame fight timer in entrance 47"
+6558,play_dream_battle_music,,high,"entrance 47 plays song 28 in 6554"
+6559,show_title_card,,high,"timed transition with title text 2171 before the prison; gcl/examples/prologue.md"
+6560,enter_title_card,,high,"6559 configures entrance 61 in place"
+6561,finish_title_card,,high,"completion of 6559; waits 130 frames then enters Sealed Prison scene 2698"
 8796,place_character,"id,x,z,direction,w_b,w_c,t",low,"actor_name_of(id); id 1 places a SceneNpc once, others registry 8EA3"
 14105,set_default_continue_proc,proc,high,"sets r700[0x24] like 956; called by 1 with title procedure 1430 and consumed by 957"

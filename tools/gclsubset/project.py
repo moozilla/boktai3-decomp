@@ -1,0 +1,298 @@
+"""Editable GCL for U33J. IDs are one-based call IDs, zero selects main.
+
+describe(id) returns source, binding evidence and statement locations.
+locate(rom_address) maps a VM packet or operand back to the innermost statement.
+rebuild({id: source}, rom=None) compiles a fresh bank and returns (bytes, report).
+All ranges are half-open cartridge addresses. Nothing is written by these APIs.
+"""
+import base64
+import bisect
+import copy
+import functools
+import hashlib
+import json
+import os
+from pathlib import Path
+import struct
+import subprocess
+
+from . import names
+
+gcx = names.gcx
+import romlib  # noqa: E402  (gcx imports the shared tools path)
+
+ROOT = names.ROOT
+ROM = gcx.ROM_BASE
+DIRECTORY = gcx.IMAGE + 4
+TEXT = 0x08D6B1E4  # text_bank owns the GCX section offsets as well as text
+TEXT_END = 0x08DD6B96
+CODE = 0x08DD6B9C  # size, procedures, main size, main
+END = 0x08E5FA6C   # immediately followed by the first equipment record
+FREE = 0x08E88144
+LIMIT = 0x09000000
+MAX_SOURCE = 128 * 1024
+
+
+def _check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def _read(rom, address):
+    return struct.unpack_from("<I", rom, address - ROM)[0]
+
+
+def _compile(units, slots, symbols, details=None):
+    request = dict(units=units, slots=slots, symbols=symbols, details=details)
+    try:
+        result = subprocess.run(["node", str(Path(__file__).with_name("bridge.js"))],
+                                input=json.dumps(request, ensure_ascii=False).encode("utf-8"),
+                                capture_output=True, cwd=ROOT, timeout=45)
+    except FileNotFoundError as exc:
+        raise ValueError("The GCL compiler needs Node with EUC-JP support") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError("GCL compilation exceeded 45 seconds") from exc
+    _check(result.returncode == 0, result.stderr.decode("utf-8", "replace").strip() or "GCL compiler failed")
+    data = json.loads(result.stdout)
+    return (base64.b64decode(data["directory"]), base64.b64decode(data["code"]),
+            {row["id"]: row for row in data["records"]})
+
+
+def _validate(records, defined, text_count, symbols):
+    for pid, row in records.items():
+        for target in row["targets"]:
+            _check(target in defined and target != 0, f"proc {pid}: undefined procedure {target}")
+        for target in row["texts"]:
+            _check(0 <= target < text_count, f"proc {pid}: text {target} outside 0..{text_count-1}")
+        # Trap selectors can be arbitrary instance IDs, including wildcard hashes.
+        for p in row["packets"]:
+            if p["kind"] in ("chara", "command") and "key" in p:
+                _check(p["key"] in symbols["registry"],
+                       f"proc {pid} line {p['line']}: unknown registry key {p['key']:04X}")
+
+
+def _annotate(record, address, symbols):
+    pid = record["id"]
+    row = symbols["procs"].get(pid, {})
+    record.update(address=address, slot=pid-1 if pid else None,
+                  name=(row.get("name") or f"proc_{pid}") if pid else "main",
+                  confidence=row.get("confidence"), evidence=row.get("evidence"))
+    for packet in record["packets"]:
+        packet["address"] = address + packet["offset"]
+
+
+def _read_base():
+    path = Path(os.environ.get("BOKTAI3_ROM", ROOT / "baserom.gba"))
+    try:
+        rom = path.read_bytes()
+    except OSError as exc:
+        raise ValueError("Supply your U33J ROM as baserom.gba") from exc
+    _check(hashlib.sha1(rom).hexdigest() == romlib.BASEROM_SHA1, "GCL needs the original U33J image")
+    return rom
+
+
+class _Bank:
+    def __init__(self):
+        self.rom = rom = _read_base()
+        image = gcx.Image(rom)
+        self.symbols = names.bindings()
+        _check(image.base + ROM == TEXT and image.body + ROM == CODE + 4, "unexpected section layout")
+        self.text_count = (image.sections[2] - image.sections[1]) // 4
+        self.slots = len(image.procs)
+        self.main = image.body + image.body_size + 4 + ROM
+        _check(self.main + _read(rom, self.main-4) == END, "unexpected main size")
+        starts = sorted((image.proc_address(i) + ROM, i+1, word >> 24)
+                        for i, word in enumerate(image.procs) if i == 0 or word)
+        _check(starts[0] == (CODE+4, 1, 0), "expected procedure 1 at offset zero")
+        starts.append((self.main, 0, 0))
+        units = []
+        for i, (address, pid, locals_) in enumerate(starts):
+            payload, n = gcx.length(rom, address-ROM)
+            end = (starts[i+1][0] if i+1 < len(starts) else END)
+            if end == self.main:
+                end -= 4
+            _check(payload+n+ROM == end, f"proc {pid}: packet gap or overlapping directory entries")
+            units.append(dict(id=pid, locals=locals_,
+                              code=base64.b64encode(rom[address-ROM:end-ROM]).decode("ascii")))
+        directory, code, records = _compile(units, self.slots, self.symbols)
+        _check(directory == rom[DIRECTORY-ROM:TEXT-ROM], "directory does not reassemble")
+        _check(code == rom[CODE-ROM:END-ROM], "body and main do not reassemble")
+        _validate(records, records, self.text_count, self.symbols)
+        self.records = records
+        self.addresses = tuple(a for a, _, _ in starts)
+        self.order = tuple(pid for _, pid, _ in starts)
+        for address, pid, _ in starts:
+            _annotate(records[pid], address, self.symbols)
+        self.aliases = self.slots + 1 - len(records)
+        self.records[1]["aliases"] = self.aliases
+
+
+@functools.lru_cache(maxsize=1)
+def _bank():
+    return _Bank()
+
+
+def _id(pid, bank, new=False):
+    _check(type(pid) is int and 0 <= pid <= bank.slots, f"expected a call ID in 0..{bank.slots}")
+    if not new and pid not in bank.records:
+        raise ValueError(f"ID {pid} has no procedure, its zero slot aliases ID 1")
+
+
+def describe(pid):
+    """JSON-compatible source, addresses, packet map and naming blockers of one procedure."""
+    bank = _bank()
+    _id(pid, bank)
+    return copy.deepcopy(bank.records[pid])
+
+
+def locate(address):
+    """Find the innermost statement containing a cartridge address in the unedited game."""
+    bank = _bank()
+    _check(type(address) is int, "expected integer ROM address")
+    index = bisect.bisect_right(bank.addresses, address) - 1
+    if index < 0:
+        return None
+    record = bank.records[bank.order[index]]
+    if address >= record["address"] + record["size"]:
+        return None
+    packet = dict(kind="block", offset=0, size=record["size"], address=record["address"], line=1, column=1)
+    for p in record["packets"]:
+        if p["address"] > address:
+            break
+        if p["address"] + p["size"] > address:
+            packet = p
+    return dict(id=record["id"], slot=record["slot"], name=record["name"], **packet)
+
+
+def summary():
+    """Strict naming and exact source coverage use separate numerators."""
+    bank = _bank()
+    rows = bank.records.values()
+    return dict(slots=bank.slots, aliases=bank.aliases, procedures=len(bank.order)-1,
+                packets=sum(len(row["packets"]) for row in rows),
+                named=sum(1 for row in rows if row["id"] and row["status"] == "matched"),
+                main=bank.records[0]["status"], mainBytes=bank.records[0]["size"],
+                codeBytes=sum(row["size"] for row in rows),
+                matchedBytes=sum(row["size"] for row in rows if row["status"] == "matched"),
+                linkedBytes=TEXT-DIRECTORY+8, unknownBytes=CODE-TEXT_END+4,
+                totalBytes=TEXT-gcx.IMAGE+END-TEXT_END)
+
+
+def _sources(edits, bank, allow_new):
+    _check(isinstance(edits, dict), "edits must map integer call IDs to source")
+    for pid, source in edits.items():
+        _id(pid, bank, new=allow_new)
+        _check(isinstance(source, str) and 0 < len(source) <= MAX_SOURCE,
+               f"proc {pid}: expected 1..{MAX_SOURCE} source characters")
+    _check(sum(map(len, edits.values())) < 16 << 20, "GCL edits exceed 16 MiB")
+    additions = sorted(edits.keys() - bank.records.keys())
+    order = bank.order[:-1] + tuple(additions) + (0,)
+    units = [dict(id=pid, source=edits[pid] if pid in edits else bank.records[pid]["source"])
+             for pid in order]
+    directory, code, records = _compile(units, bank.slots, bank.symbols, list(edits))
+    _validate(records, set(order), bank.text_count, bank.symbols)
+    return directory, code, records, additions
+
+
+def _verify_image(rom, bank, records, directory, code):
+    """Follow the same base calculations as Script_LoadScript and Script_GetProcedure."""
+    image = gcx.Image(rom)
+    body = 4
+    main = struct.unpack_from("<I", code)[0] + 8
+    _check(len(image.procs) == bank.slots and image.procs[0] == 0, "changed ID 1 aliases")
+    for i, word in enumerate(image.procs):
+        expected = struct.unpack_from("<I", directory, 4*i)[0]
+        if not expected:
+            _check(not word, f"slot {i} no longer aliases offset zero")
+        if i == 0 or expected:
+            pid = i+1
+            row = records.get(pid) or bank.records[pid]
+            offset = body + (expected & 0xffffff)
+            a = image.proc_address(i)
+            _check(a is not None and word >> 24 == expected >> 24 and
+                   rom[a:a+row["size"]] == code[offset:offset+row["size"]],
+                   f"linked procedure {pid} differs from compiled source")
+    a = image.body + image.body_size
+    _check(rom[a:a+len(code)-main+4] == code[main-4:], "linked main differs from compiled source")
+
+
+def rebuild(edits, rom=None, *, layout="auto", allow_new=False):
+    """Compile all sources, then apply in memory. Return (image bytes, JSON report).
+
+    'overlay' keeps the original body base and unrelated addresses, redirecting
+    growing procedures into zero tail space. 'linked' emits a contiguous bank,
+    moving it as a whole if it grows. 'auto' prefers overlay unless main or the
+    shared offset-zero block changes size. A caller ROM may differ outside GCX.
+    """
+    bank = _bank()
+    _check(layout in ("auto", "linked", "overlay"), "expected auto, linked or overlay layout")
+    if rom is None:
+        rom = bank.rom
+    _check(isinstance(rom, (bytes, bytearray)) and len(rom) == LIMIT-ROM and rom[0xac:0xb0] == b"U33J",
+           "expected 16 MiB U33J image")
+    for a, b in ((gcx.IMAGE, TEXT+20), (TEXT_END, END)):
+        _check(rom[a-ROM:b-ROM] == bank.rom[a-ROM:b-ROM], "conflicting script or section edits")
+    directory, code, records, additions = _sources(edits, bank, allow_new)
+    requires_link = any(pid in records and records[pid]["size"] != bank.records[pid]["size"]
+                        for pid in (0, 1))
+    if layout == "auto":
+        layout = "linked" if requires_link else "overlay"
+    out = bytearray(rom)
+    ranges = []
+    free = FREE
+
+    def write(address, data, label):
+        nonlocal free
+        end = address + len(data)
+        _check(ROM <= address < end <= LIMIT, f"{label} would overflow the image")
+        if address >= FREE:
+            _check(not any(rom[address-ROM:end-ROM]), f"{label} overlaps occupied free space at {address:08X}")
+            free = max(free, end)
+        if rom[address-ROM:end-ROM] != data:
+            ranges.append(dict(start=address, end=end, what=label))
+            out[address-ROM:end-ROM] = data
+
+    def compiled(pid):
+        if not pid:
+            return struct.unpack_from("<I", code)[0] + 8
+        return 4 + (struct.unpack_from("<I", directory, 4*(pid-1))[0] & 0xffffff)
+
+    if layout == "linked":
+        start = CODE if len(code) <= END-CODE else FREE
+        write(DIRECTORY, directory, "procedure directory")
+        if start == FREE:
+            # The word before the body is section three. Keep its contents and
+            # position relative to the bank for Script_GetSectionThreeData.
+            write(start, rom[CODE-4-ROM:CODE-ROM], "section three")
+            write(TEXT+12, struct.pack("<I", start-TEXT), "section three offset")
+            start += 4
+            write(TEXT, struct.pack("<I", start-TEXT), "body offset")
+        write(start, code, "procedure body and main")
+        for pid, row in records.items():
+            _annotate(row, start + compiled(pid), bank.symbols)
+    else:
+        _check(not requires_link, "changing the size of main or ID 1 requires linked layout")
+        start = CODE
+        for pid, row in records.items():
+            old = bank.records.get(pid)
+            address = old["address"] if old and row["size"] <= old["size"] else (free+3) & ~3
+            if pid:
+                offset = address - (CODE+4)
+                _check(0 <= offset < 1 << 24, f"proc {pid} exceeds the 24-bit body offset")
+                word = row["locals"] << 24 | offset
+                write(DIRECTORY+4*(pid-1), struct.pack("<I", word), f"slot {pid-1}")
+            pos = compiled(pid)
+            write(address, code[pos:pos+row["size"]], f"proc {pid}" if pid else "main")
+            _annotate(row, address, bank.symbols)
+
+    _verify_image(out, bank, records, directory, code)
+    changes = []
+    for pid, row in records.items():
+        old = bank.records.get(pid, {})
+        changes.append(dict(id=pid, slot=row["slot"], name=row["name"], address=row["address"],
+                            size=row["size"], oldAddress=old.get("address"), oldSize=old.get("size", 0),
+                            packets=row["packets"]))
+    report = dict(layout=layout, body=start+4, freeUsed=free-FREE, added=additions,
+                  aliases=bank.aliases-len(additions), ranges=sorted(ranges, key=lambda r: r["start"]),
+                  changes=changes)
+    return bytes(out), report

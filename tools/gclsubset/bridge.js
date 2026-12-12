@@ -1,0 +1,156 @@
+// Compile a JSON request on stdin. Python owns the ROM, paths and placement.
+// For recovery, only the decoder sees the original bytes. The linker always
+// gets freshly compiled declarations in the order supplied by the caller.
+"use strict";
+const {check} = require("./model");
+const {decode} = require("./decode");
+const {parse, print} = require("./source");
+const {compile} = require("./encode");
+const {link} = require("./bank");
+const {Symbols, storage} = require("./symbols");
+
+function facts(proc, symbols) {
+  const blockers = new Set(), targets = new Set(), fields = new Set(), keys = new Set(), texts = new Set();
+  const id = proc.id ?? 0;
+  function named(pid) {
+    if (!symbols.procs[pid]?.verified) blockers.add("procedure:" + pid);
+  }
+  function registry(x) {
+    if (x?.kind !== "key") {
+      blockers.add("dynamic:registry");
+      return;
+    }
+    keys.add(x.value);
+    if (!symbols.registry[x.value]?.verified)
+      blockers.add("registry:" + x.value.toString(16).toUpperCase().padStart(4,"0"));
+  }
+  function walk(x) {
+    if (!x || typeof x !== "object") return;
+    if (x.kind === "call" || x.kind === "ref") {
+      const target = x.kind === "call" ? x.id : x.value;
+      targets.add(target);
+      named(target);
+    } else if (x.kind === "native") {
+      if (x.name === "command" || x.name === "chara") {
+        check(x.args[0]?.kind === "key", x.name + " needs a registry key");
+        if (x.name === "chara") check(x.args.length >= 2, "chara needs an instance");
+        registry(x.args[0]);
+      }
+      if (x.name === "trap" && !(x.args[1]?.kind === "key" && [0x14c9, 0x1516].includes(x.args[1].value)))
+        registry(x.args[1]);
+      if (x.name === "call" || x.name === "load") {
+        const target = x.args[0];
+        if (target?.kind === "number") {
+          targets.add(target.value);
+          named(target.value);
+        } else if (target?.kind !== "ref") blockers.add("dynamic:" + x.name);
+      }
+    } else if (x.kind === "variable") {
+      const addr = storage(x);
+      // The VM reads the count but performs no bounds check. Check known
+      // literal ranges against the type stride and region before an edit runs.
+      const stride = {word:2, byte:1, bit:0, key:2, int:4}[x.type];
+      const count = x.index?.[0].kind === "number" ? x.index[0].value : null;
+      const index = x.index?.[1].kind === "number" ? x.index[1].value : null;
+      check(count === null || count > 0, "invalid array count for " + addr);
+      check(index === null || (index >= 0 && (count === null || index < count)),
+            "array index out of bounds for " + addr);
+      const n = count ?? (index ?? 0) + 1;
+      const size = stride ? n * stride : Math.ceil((n + x.bit)/8);
+      check(x.offset + size <= (x.region === "gs" ? 0x898 : 0x400), "field outside region: " + addr);
+      fields.add(addr);
+      if (!symbols.fields[addr]?.verified) blockers.add("field:" + addr);
+    } else if (x.kind === "arg" || x.kind === "local") {
+      const name = symbols.frame(id, x.kind)?.[x.value];
+      // arg0 is the VM result register. Raw frame slots and position-only
+      // parameter labels are useful for editing but carry no naming credit.
+      if (x.value && (!name || /^[abc]$/.test(name) || /^(?:arg|local|unk|w|v|p|value_?)\d+$/i.test(name)))
+        blockers.add(x.kind + ":" + x.value);
+    } else if (x.kind === "text") texts.add(x.value);
+    for (const child of Object.values(x)) walk(child);
+  }
+  if (id) named(id);
+  walk(proc.block);
+  return {status:blockers.size ? "decompiled" : "matched", blockers:[...blockers].sort(),
+          targets:[...targets], fields:[...fields], keys:[...keys], texts:[...texts]};
+}
+
+// The parser and decoder both visit nested statements before their enclosing
+// statement. Pair them in that order, then index in increasing source/ROM order.
+function packets(source, positions, spans) {
+  check(positions.length === spans.length, "statement count changed");
+  const items = spans.map(({offset, size, stmt}, i) => {
+    const {pos, stmt:parsed} = positions[i];
+    check(parsed.kind === stmt.kind && parsed.name === stmt.name && parsed.id === stmt.id,
+          "statement order changed");
+    const item = {pos, offset, size, kind:stmt.name || stmt.kind};
+    if (stmt.kind === "call") item.target = stmt.id;
+    if (["command", "chara", "trap"].includes(stmt.name)) {
+      const key = stmt.args[stmt.name === "trap" ? 1 : 0];
+      if (key?.kind === "key") item.key = key.value;
+    }
+    return item;
+  }).sort((a,b) => a.offset - b.offset);
+  let line = 1, previous = -1;
+  for (const item of items) {
+    let next;
+    while ((next = source.indexOf("\n", previous + 1)) >= 0 && next < item.pos) {
+      line++;
+      previous = next;
+    }
+    item.line = line;
+    item.column = item.pos - previous; // one-based UTF-16 column for browser editors
+    delete item.pos;
+  }
+  return items;
+}
+
+function assemble({units, slots, symbols:bindings, details}) {
+  const symbols = new Symbols(bindings);
+  const requested = details ? new Set(details) : null;
+  const order = [], records = [];
+  let main;
+  for (const unit of units) {
+    const id = unit.id;
+    const want = !requested || requested.has(id);
+    try {
+      const input = unit.code ? Buffer.from(unit.code, "base64") : null;
+      const spans = want ? [] : null, positions = want ? [] : null;
+      const source = input ? print(decode(input, id || null, unit.locals, spans), symbols) : unit.source;
+      const proc = parse(source, symbols, positions);
+      check(proc.id === (id || null), "wrong declaration, expected " + (id ? "proc " + id : "main"));
+      const bytes = Buffer.from(compile(proc));
+      if (input) {
+        check(proc.locals === unit.locals && bytes.equals(input), "source did not reproduce original block");
+      } else if (want) {
+        // Validate edited packet structure independently of the encoder.
+        const decoded = decode(bytes, proc.id, proc.locals, spans);
+        check(bytes.equals(compile(decoded)), "noncanonical encoding");
+      }
+      if (id) order.push({id, locals:proc.locals, bytes});
+      else {
+        check(!main, "duplicate main");
+        main = bytes;
+      }
+      if (want) records.push({id, source, size:bytes.length, locals:proc.locals,
+                             ...facts(proc, symbols), packets:packets(source, positions, spans)});
+    } catch (error) {
+      throw new Error((id ? "proc " + id : "main") + " " + error.message);
+    }
+  }
+  check(main, "missing main");
+  const bank = link(slots, order, main);
+  return {records, directory:bank.directory.toString("base64"),
+          code:Buffer.concat([bank.size, bank.body, bank.mainSize, bank.main]).toString("base64")};
+}
+
+if (require.main === module) {
+  try {
+    const request = JSON.parse(require("node:fs").readFileSync(0,"utf8"));
+    process.stdout.write(JSON.stringify(assemble(request)));
+  } catch (error) {
+    process.stderr.write(error.message + "\n");
+    process.exitCode = 1;
+  }
+}
+module.exports = {assemble};

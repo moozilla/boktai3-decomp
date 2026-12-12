@@ -1,0 +1,85 @@
+// Project spellings are reversible bindings, never hashes of our translations.
+// The standalone compiler also accepts numeric IDs without loading a symbol table.
+"use strict";
+const {check, types, number} = require("./model");
+
+function storage(x) {
+  const bit = x.type === "bit" ? "." + x.bit : "";
+  const index = x.index ? "(" + (x.index[0].kind === "number" ? x.index[0].value : "?") + ")" : "";
+  return x.region + ":0x" + x.offset.toString(16) + bit + ":t" + types.get(x.type) + index;
+}
+
+function descriptor(key) {
+  const match = /^(r700|r708|gs):(0x[0-9a-f]+)(?:\.([0-7]))?:t([12469])(?:\((\d+)\))?$/.exec(key);
+  check(match, "invalid variable storage " + key);
+  const [,region,offset,bit,t,count] = match;
+  const type = [...types].find(([,id]) => id === Number(t))[0];
+  check((type === "bit") === (bit !== undefined), "bad bit in " + key);
+  return {kind:"variable", region, type, offset:Number(offset), bit:Number(bit || 0),
+          index:count ? [number(Number(count))] : null};
+}
+
+function bind(map, name, value) {
+  check(/^[A-Za-z_]\w*$/.test(name), "invalid identifier " + name);
+  check(!map.has(name), "ambiguous name " + name);
+  map.set(name, value);
+}
+
+function owner(name, args) {
+  if (name !== "command" && name !== "chara") return name;
+  return args[0]?.kind === "key" ? args[0].value.toString(16).toUpperCase().padStart(4, "0") : null;
+}
+
+class Symbols {
+  constructor({procs = {}, registry = {}, fields = {}, options = {}, texts = {}, prints = {}}) {
+    Object.assign(this, {procs, registry, fields, options, texts, prints});
+    this.procIds = new Map();
+    this.keys = new Map();
+    this.addresses = new Map();
+    for (const [id,row] of Object.entries(procs)) {
+      if (row.name) bind(this.procIds, row.name, Number(id));
+      for (const slots of [row.args, row.locals]) {
+        const names = new Map();
+        for (const [slot,name] of Object.entries(slots || {})) if (name) bind(names, name, Number(slot));
+      }
+    }
+    for (const [key,row] of Object.entries(registry)) if (row.name) bind(this.keys, row.name, Number(key));
+    for (const [key,row] of Object.entries(fields)) bind(this.addresses, row.name, descriptor(key));
+    for (const entry of Object.values(options)) {
+      const names = new Map();
+      for (const [letter,name] of Object.entries(entry)) {
+        check(/^[a-zA-Z]$/.test(letter) && name.length > 1, "invalid keyword alias " + name);
+        bind(names, name, letter);
+      }
+    }
+  }
+  field(variable) {
+    return this.fields[storage(variable)]?.name;
+  }
+  frame(id, kind) {
+    return this.procs[id]?.[kind === "arg" ? "args" : "locals"];
+  }
+  keyword(name, args, letter) {
+    return this.options[owner(name, args)]?.[letter] || letter;
+  }
+  letter(name, args, keyword) {
+    if (/^[a-zA-Z]$/.test(keyword)) return keyword;
+    const entry = this.options[owner(name, args)];
+    return entry && Object.keys(entry).find(letter => entry[letter] === keyword);
+  }
+  note(stmt) {
+    const notes = [];
+    function add(text) {
+      if (text) notes.push(text.replace(/[\r\n\u2028\u2029]/g, " "));
+    }
+    if (stmt.name === "print") {
+      for (const x of stmt.args) if (x.kind === "string") add(this.prints[x.value]);
+    }
+    const values = (stmt.args || []).concat((stmt.options || []).flatMap(o => o.args));
+    for (const x of values) if (x.kind === "text" && this.texts[x.value]) {
+      add("text " + x.value + " " + this.texts[x.value]);
+    }
+    return notes.length ? "  # " + notes.join(" / ") : "";
+  }
+}
+module.exports = {Symbols, storage};
