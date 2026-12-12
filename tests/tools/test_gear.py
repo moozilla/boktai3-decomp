@@ -125,3 +125,27 @@ class GearTests(unittest.TestCase):
                                    r["grade"], r["combo"], 0, r["outcome"], r["gradeRaised"],
                                    r["rankChange"], r["cursor"])
             self.assertEqual(results[24*i:24*i+24], expected, (s, a, w))
+
+    @cart_probe.needs_probe
+    def test_menu_filters_in_game(self):
+        edited = gear.describe()["source"]
+        edited["accessories"][8]["forgeRank"] = 10
+        edited["swords"][47]["broken"] = 42
+        sources = [gear.describe()["source"], edited]
+        results = cart_probe.run("gear_materials.c", (gear.rebuild(s)[0] for s in sources), 68)
+        for data, source in zip(results, sources):
+            expected = []
+            for start in range(0, 34, 11):
+                game = bytearray(b"\xff"*0x2C0)
+                for i in range(16):
+                    game[0x1C0+16*i] = start+i
+                    if start+i < 48:
+                        struct.pack_into("<h", game, 0x160+i*2, start+i)
+                for equipped in (False, True):
+                    if equipped:
+                        struct.pack_into("<8h", game, 0x68, *range(0, 16, 2))
+                        struct.pack_into("<4h", game, 0x58, *range(0, 12, 3))
+                    slots = gear.material_slots(game, source=source)
+                    for name in ("swords", "accessories"):
+                        expected.append(sum(1 << s["slot"] for s in slots[name]))
+            self.assertEqual(struct.unpack("<17I", data), (*expected, 0x12345678))

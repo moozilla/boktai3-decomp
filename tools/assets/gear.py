@@ -280,3 +280,36 @@ def finish(sword, accessory, grade=0, condition=1000, *, tracking, presses, curs
                   modifiers=list(final), rankChange=output["requiredLevel"]-current["requiredLevel"],
                   gradeRaised=result["grade"] > grade, outcome=outcome)
     return result
+
+
+def materials(*, source=None):
+    """Definition filter in the two Solar Smith material menus (0801AB1C/0801ABA0).
+
+    A blade normally needs a nonempty transformation slot. The Immortal Sword
+    is a hard-coded exception. Accessory forge rank zero disables selection.
+    Actual inputs must also be carried and unequipped. evaluate() deliberately
+    allows all definition pairs so hacks of the selection menu remain testable.
+    """
+    if source is None:
+        source = describe()["source"]
+    return dict(swords=[s["id"] for s in source["swords"] if s["id"] == 46 or any(
+                    value is not None for value in s["upgrades"]+[s["lowRank"], s["broken"]])],
+                accessories=[a["id"] for a in source["accessories"] if a["forgeRank"]])
+
+
+def material_slots(game_state, *, source=None):
+    """The Solar Smith menu's selectable inventory slots and their definition IDs.
+
+    Pass live GameState or an initial save payload. A saved snapshot cannot
+    predict changes to the player's inventory after the save is loaded.
+    """
+    _check(len(game_state) >= 0x2C0, "expected a GameState payload")
+    valid = materials(source=source)
+    equipped = struct.unpack_from("<8h", game_state, 0x68)
+    worn = struct.unpack_from("<4h", game_state, 0x58)
+    accessories = struct.unpack_from("<16h", game_state, 0x160)
+    swords = game_state[0x1C0:0x2C0:16]
+    return dict(swords=[dict(slot=i, id=k) for i, k in enumerate(swords)
+                        if i not in equipped and k in valid["swords"]],
+                accessories=[dict(slot=i, id=k) for i, k in enumerate(accessories)
+                             if i not in worn and k in valid["accessories"]])
