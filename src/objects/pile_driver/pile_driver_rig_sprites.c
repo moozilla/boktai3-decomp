@@ -1,5 +1,5 @@
 #include "objects/pile_driver/pile_driver_rig_setup.h"
-#include "engine/math/monster_particle_random.h"
+#include "engine/math/random.h"
 
 void PileDriverRig_InitMainSprite(struct PileDriverRig *rig)
 {
@@ -21,26 +21,21 @@ void PileDriverRig_InitPrimarySprites(struct PileDriverRig *rig)
     for (i = 0; i < 8; i++) {
         struct SceneRigSprite *sprite = &rig->primary[i];
         struct SceneRigSprite *animated = sprite;
-        union {
-            void *graphics;
-            const u16 *table;
-        } work;
-        work.graphics = sprite->graphics;
-        AnimData_Load(work.graphics, (u16)String_Hash("ect"));
+        void *graphics = sprite->graphics;
+        AnimData_Load(graphics, (u16)String_Hash("ect"));
         if (i & 1)
-            Sprite_Init(sprite, work.graphics, 512);
+            Sprite_Init(sprite, graphics, 512);
         else
-            Sprite_Init(sprite, work.graphics, 1024);
+            Sprite_Init(sprite, graphics, 1024);
         sprite->frame = 0;
         sprite->renderMode = 1;
         sprite->position = rig->position;
         animated->phase = i << 5;
-        work.table = gRandomTable;
-        animated->randomPhase = (u8)ParticleRandom_ReadDirectSample(work.table);
+        animated->randomPhase = (u8)Random_NextSample();
         animated->animationResource = ScriptProc_Start(0x922E, (u16)String_Hash("ect_anm"));
         Anim_SetSequence(&animated->sequence, animated->animationResource,
-                         (u16)(Mod(ParticleRandom_ReadDirectSample(work.table), 3) + 1), 0, 0);
-        if (ParticleRandom_ReadDirectSample(work.table) & 1)
+                         (u16)(Mod(Random_NextSample(), 3) + 1), 0, 0);
+        if (Random_NextSample() & 1)
             sprite->flags |= 4;
     }
 }
