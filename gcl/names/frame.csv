@@ -1,9 +1,38 @@
 proc,storage,name,confidence,evidence
+899,local1,fade_mode,high,Mode defaults to one and feeds ColorFade_Queue
+899,local2,time_shift,high,Maps 16 to 4 and 32 to 5 for the duration exponent consumed by ColorFade_ApplyCommand
 928,local1,delay_frames,high,"delay or one when nonpositive, passed to Script_ScheduleOnce"
+931,local1,entry_lane,high,Scales entry_fraction by the available cells before offsetting the player by whole cells
+931,local2,width_cells,high,Inclusive X span divided into cells
+931,local3,depth_cells,high,Inclusive Z span divided into cells
 952,local1,delay_frames,high,"duration clamped to one if nonpositive, used by 955 and Script_ScheduleOnce"
+958,local1,exit_lane,high,Player cell index relative to the box minimum plus one
+958,local2,width_cells,high,Inclusive X span divided into cells
+958,local3,depth_cells,high,Inclusive Z span divided into cells
+961,local1,arriving,high,Current entrance matches and warp_arrival is set
+961,local2,enabled,high,Only creates a circle if one. Kind zero checks dungeon unlocks
+961,local3,appear,high,Fifth scheduled argument goes to WarpCircle option s
+961,local4,base_frame,high,Third scheduled argument goes to WarpCircle option d
+961,local5,render_mode,high,Sixth scheduled argument goes to WarpCircle option P
+1035,local1,cell_offset_x,high,Player X modulo 256 compared with the half-cell threshold of 128
+1035,local2,cell_offset_z,high,Player Z modulo 256 compared with the half-cell threshold of 128
+1035,local3,otenko_name,high,actor_name_of one is passed to BB34
+1035,local4,x,high,Target X in both BB34 and 8918
+1035,local5,y,high,Target Y is 32 above player height
+1035,local6,z,high,Target Z in both BB34 and 8918
+1035,local7,player_facing,high,9FFD turns the player after positioning Otenko
+1035,local8,floor_here,high,Terrain height at the player
+1035,local9,floor_minus_x,high,Terrain height one cell toward negative X
+1035,local10,floor_diagonal,high,Terrain height one cell toward negative X and Z
+1035,local11,floor_minus_z,high,Terrain height one cell toward negative Z
 1093,local1,state,high,low type byte sent to DungeonScenery_Initialize with -t
 1093,local2,parameter,high,high type byte sent to DungeonScenery_Initialize with -P
 1093,local3,lifetime,high,chosen by scenery state and stored as lifetime via -l
+1099,local1,x,high,Horizontal track position selected by facing
+1099,local2,z,high,Depth track position selected by facing
+1099,local3,y,high,Override height or box_min_y
+1099,local4,mirror,high,8337 mirror flag depends on facing
+1099,local5,resource,high,Converted from a table index to the sprite resource in 5427
 1120,local1,task_id,high,instance ID supplied to 430D for the delayed container
 1120,local2,flag_limit,high,246 permanent or 48 temporary collection flags
 1120,local3,reward_category,high,category capped at six before passing to CreateContainer
@@ -27,6 +56,7 @@ proc,storage,name,confidence,evidence
 1134,local1,drop,high,packs the carried item pair for 1138
 1134,local2,source,high,encodes the palette in the high byte and the actor category in the low byte
 1135,local1,drop,high,low item byte passed in the drop callback arguments
+1156,local1,instance,high,Actor name passed to Ghost and then 62AA
 1194,local1,mode,high,1200 selects mode for each dungeon's time limit
 1195,local1,mode,high,1200 result compared with the valid mode range
 1211,local1,mode,high,1200 selects the Eradication and Escape spawn filters
@@ -46,6 +76,8 @@ proc,storage,name,confidence,evidence
 1494,local1,placement_flags,high,the return value is used by keyword M
 1640,local1,roll,high,last result from Random with exclusive bound 100
 1640,local2,chance,high,percent threshold of one plus the number of seen endings
+1676,local1,otenko_name,high,Otenko instance selected by actor_name_of one
+1676,local2,angle,high,Direction converted to the motion angle used by BB34
 1677,local1,instance,high,"actor_name_of return value passed to SceneCharacter_Place -n"
 1677,local2,angle,high,"direction_to_angle return value passed to SceneCharacter_Place"
 1785,local1,first_meeting,high,Returns 1 if this call started the actor introduction
@@ -77,6 +109,8 @@ proc,storage,name,confidence,evidence
 2586,local1,hub_entrance,high,117–121 chosen by dungeon then passed to the return route to 2569
 6360,local1,prize,high,6363 returns a packed ID or 255. 6360 removes the tire tag before indexing its text
 7723,local1,time_slot,high,One of six values derived from the RTC hour
+8796,local1,instance,high,Computed actor name passed to either character creator
+8796,local2,angle,high,Direction converted to a motion angle in the Otenko branch
 8804,local1,name,high,Otenko actor name from actor_name_of
 13052,local1,level,high,"enemy_level result used by all stat formulas"
 13052,local2,boss_hp,high,"Vanargand_Init reads -L first and calls SceneActors_SetHealthLimits with this as current and maximum"

@@ -306,3 +306,74 @@ F3A3,s,specials,,0811E330 ScriptOptions_LoadShortRecords reads records from 2325
 F3A3,S,special_names,,0811E330 1273 supplies 2326 as the associated text base
 F3A3,b,bodies,,0811E330 ScriptRecord_ReadEntries reads records from 2338
 F3A3,B,body_names,,0811E330 1273 supplies 2339 as the associated text base
+6CBE,n,name,,081D105C Otenko_StopFromScript finds the named actor when supplied
+8337,n,tag,,08055268 Tag read by DisplayTrack_FindFromScript
+8337,t,resource,,08055268 AnimData_Load graphics resource
+8337,i,frame,,08055268 Assigned to sprite frame before the optional sequence starts
+8337,c,palette,,08055268 AnimData_SelectPaletteBank for a nonzero override
+8337,f,mirror,,08055268 Sets sprite flag four for a mirrored track
+8337,A,run_during_pause,,08055268 Assigned to track runDuringPause
+8337,R,priority,,08055268 Sets sprite priority
+8337,o,sequence_event,,08055268 Sets sequenceEvent while loading the animation
+8337,e,sequence_value,,08055268 Stored as sequenceEventValue when a sequence event is present
+8337,P,duration_scale,,08055268 Forwarded to Anim_SetDurationScale
+8337,s,shadow,,08055268 Initializes the owned shadow resource
+8918,n,name,,081D0F28 Selects a registered actor or falls back to the last Otenko
+8918,d,angle,,081D0F28 Sets motion angle and directional animation rows
+8918,w,face_player,,081D0F28 Recalculates angle from player and Otenko X and Z
+8918,s,skip_finish_sound,,081D0F28 Positive input sets mask 1. Otenko_UpdateScriptedAnimation4 skips sound 0x120 when this bit is set
+9FFD,d,direction,,0815CB20 Passed through ScriptActor_GetDirectionFromScript to PlayerCue_Face
+9C2C,r,mode,,08003B00 ColorFade_ApplyCommands selects commands one through seven
+A61C,m,mode,,0805606C 867 passes one after setting HUD visibility
+A8F1,C,on_pending,,0805376C WarpCircle_BeginPlayerInteraction calls pendingScriptId
+A8F1,c,on_accepted,,0805376C WarpCircle_EmitScriptParticles calls acceptedScriptId if tether accepted
+A8F1,i,on_arrival,,0805376C WarpCircle_FinishPlayerInteraction calls completedScriptId. 961 uses 962
+A8F1,o,on_departure,,0805376C WarpCircle_EmitScriptParticles calls particleScriptId at frame 64 with a single argument
+A8F1,d,base_frame,,0805376C WarpCircle_Initialize assigns the sprite and shadow frame
+A8F1,a,interactive,,0805376C WarpCircle_Initialize assigns interactionEnabled
+A8F1,n,departure_argument,,0805376C The argument to particleScriptId is the destination callback in 963 and 964
+A8F1,P,render_mode,,0805376C WarpCircle_Initialize assigns sprite and shadow renderMode. Default three
+A8F1,f,active,,0805376C WarpCircle_Initialize active state. 961 tests if arriving through this circle
+A8F1,s,appear,,0805376C WarpCircle_Initialize appearance state for the circle
+B76C,n,tag,,08005D30 Finds the corresponding block
+B76C,s,mode,,08005D30 1063 enables the palette and 1064 restores it
+B76C,S,sound,,08005D30 Defaults to one. 1062 supplies zero on initial display
+C913,c,channel,,08019840 Duplicate nonzero channel IDs are rejected
+C913,s,tile_count,,08019840 Clamped to the available tile count and at least one
+C913,S,first_frame,,08019840 Sets the starting frame
+C913,a,frame_count,,08019840 Clamped to one through eight. Determines lengths of all three arrays
+C913,p,ignore_pause,,08019840 Assigned to ignorePause
+C913,R,sources,,08019840 One source tile offset per frame
+C913,d,destinations,,08019840 One destination tile offset per frame
+C913,t,durations,,08019840 One duration per frame
+D4E3,n,id,,0801E3E4 Name supplied to SlidingDoors_Append
+D4E3,d,animation,,0801E3E4 Animation index. Default zero
+D4E3,f,activation_flags,,0801E3E4 Activation flags for the entry
+D4E3,s,variant,,0801E3E4 1098 forces variant one if resuming in the box
+D4E3,r,orientation,,0801E3E4 1098 supplies the same facing as the box edge calculation
+D4E3,v,type,,0801E3E4 Door type passed to SlidingDoors_Append
+D4E3,c,palette_bank,,0801E3E4 Palette bank for the entry
+D4E3,h,max_lift,,0801E3E4 Maximum opening height. Default 400
+D4E3,m,hide_outside_region,,0801E3E4 1098 turns this on
+D4E3,t,box,,0801E3E4 Use Terrain_GetBoxMinPosition instead of an explicit position
+D7F4,n,tag,,08054CC0 DisplayTrack_FindFromScript finds the tagged sprite
+D7F4,s,start,,08054CC0 Palette offset at the first frame
+D7F4,e,end,,08054CC0 Final palette offset relative to the default
+D7F4,f,duration,,08054CC0 Zero or one selects the final palette immediately
+E02A,n,tag,,08005B8C Puzzle block ID for later commands
+E02A,t,type,,08005B8C Selects the default resource
+E02A,f,flags,,08005B8C Initial flags for PuzzleBlock_CreateFromScript
+E02A,M,set_flag_16,,08005B8C Nonzero adds flag 16 in PuzzleBlock_CreateFromScript
+E02A,a,resource,,08005B8C Overrides the type-specific default resource
+E02A,i,draw_mode,,08005B8C Alternate drawing mode supplied for type six in 1060
+E02A,l,health,,08005B8C Block health defaults to 128
+E02A,b,script,,08005B8C Callback ID supplied by 1060
+EAB4,n,tag,,0805592C Projected sprite tag
+EAB4,d,resource,,0805592C CB05 resource passed to ScriptProc_Start
+EAB4,i,frame,,0805592C Initial frame index
+EAB4,m,mirror,,0805592C One adds draw flag 16
+EAB4,R,priority,,0805592C Projected sprite priority
+FEBB,n,id,,080062C4 TerrainModifiers_Create identifier
+FEBB,t,shape,,080062C4 TerrainModifiers_Create shape
+FEBB,e,flags,,080062C4 TerrainModifiers_Create flags
+FEBB,f,kind,,080062C4 TerrainModifiers_Create kind

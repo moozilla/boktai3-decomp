@@ -45,6 +45,7 @@ r700:0x2f7:t2,wrong_answer_step,high,"5762 advances the failure cutscene through
 r700:0x2f8:t1,wrong_answer_destination,medium,"5762 stores the second argument from 5761 after panning the camera"
 r700:0x2fa:t2,correct_answer_step,high,"5763 increments this timer state before opening the quiz door"
 r700:0x30b:t2(11),course_prize_ids,high,6363 maps course to tire ID at slot six or color ID elsewhere
+r700:0x35:t2,fade_red,high,899 third fade parameter. ColorFade_ApplyCommand writes the low five bits
 r700:0x4:t1,dungeon_exit_stage,medium,"1 assigns by dungeon; paired with r700[0x14] in 2588 and 2589"
 r700:0x56:t1,clock_year,high,B55A first output in 558. Clock_UnpackDate writes the year first
 r700:0x58:t1,clock_month,high,B55A second output in 558. Clock_UnpackDate writes the month second
@@ -55,8 +56,19 @@ r700:0x60:t1,clock_second,high,B55A sixth output from gSunClock.extra6. SunClock
 r700:0x64:t1,point_y,high,"3DB8 writes the Y coordinate between X and Z; 0CD4 also writes floor height here in 1687"
 r700:0x6:t1,dungeon_entry_stage,medium,"1 assigns by dungeon; paired with r700[0x18] in 2590"
 r700:0x6c:t1,scene_flags,high,"861 and 862 OR these flags; 863 tests them"
+r700:0x6e:t1,box_center_x,high,0821E3C0 seventh output. 931 centers player and 961 centers a warp circle
+r700:0x70:t1,box_center_z,high,0821E3C0 ninth output. 931 centers player and 961 centers a warp circle
+r700:0x72:t1,box_min_x,high,0821E3C0 first output in 850 and 972. 973 compares player X
+r700:0x74:t1,box_min_z,high,0821E3C0 third output. 973 compares player Z
 r700:0x76:t1,point_x,high,"5757 and 4941 use as X after 3DB8; 1100 uses the result of box_edge_position"
 r700:0x78:t1,point_z,high,"5757 and 4941 use as Z after 3DB8; 1100 uses the result of box_edge_position"
+r700:0x7a:t1,box_min_y,high,0821E3C0 second output is minY shifted left four. 1096 uses it at the door edge
+r700:0x7c:t1,box_max_x,high,0821E3C0 fourth output. 931 subtracts box_min_x to compute width
+r700:0x7e:t1,box_max_y,high,0821E3C0 fifth output is maxY shifted left four
+r700:0x80:t1,box_max_z,high,0821E3C0 sixth output. 931 subtracts box_min_z to compute depth
+r700:0x82:t1,box_center_y,high,0821E3C0 eighth output averages minY and maxY before scaling by sixteen
+r700:0x84:t2,fade_green,high,899 fourth fade parameter. ColorFade_ApplyCommand shifts by five
+r700:0x85:t2,fade_blue,high,899 fifth fade parameter. ColorFade_ApplyCommand shifts by ten
 r700:0x86:t1,transition_fade_parameter,medium,second argument of 900 or 901. 916 supplies the entrance fade parameter
 r700:0x88.0:t4,skip_light_fade,medium,"914 through 920 set this. 930 skips its light phase check then clears it"
 r700:0x88.1:t4,leaving_scene,medium,952 sets before exit motion. 923 requires zero before resuming an arrival
@@ -70,12 +82,14 @@ r700:0x92:t1,entrance_z,high,"959 adjusts player position by facing. 928 passes 
 r700:0x94:t9,entrance_on_start,high,"928 stores argument six here then calls the same procedure immediately if set"
 r700:0x98:t9,entrance_on_finish,high,"928 stores argument seven and 929 calls it on completion"
 r700:0x9c:t1,exit_facing,high,971 derives this from the box and player angle. 952 passes it to compute_entrance_point
+r700:0xad.0:t4,otenko_created,high,1035 and 1676 create BB34 only once then use 8918 to reposition Otenko
 r700:0xad.5:t4,challenge_enemy_effect,medium,"1144 and 15167 set for defeat events and missions, keyword L sets 0x8000 to change attachment event 0 to 3"
 r700:0xad.7:t4,show_mission_objective,high,1193 copies argument one here. 1196 checks it before opening the mission announcement
 r700:0xb.1:t4,message_pending,medium,"1022 sets this before the message callback; 5737 and 5741 set it before posing a question"
 r700:0xb.6:t4,skip_exit_fade,high,901 sets this bit. 955 checks before requesting a screen fade
 r700:0xb.7:t4,has_carried_item,high,inventory scan 908 sets on any item in slots 0 through 37
 r700:0xc4:t2,floor_trap_count,high,1080 increments before using this as the new FloorTrap key
+r700:0xc6:t1,door_variant,high,1098 forces one on a transition inside the door box. Passed to D4E3
 r700:0xc9:t2,container_flip,high,"1127 sets one for a step on Z, 1119 may override, used by DDCF and mimic BEF5"
 r700:0xc:t9,hub_scene,high,"2 receives the San Miguel procedure from 1; 1011 uses it for each dungeon"
 r700:0xca:t1,container_x,high,"1127 adds 64 or 128 to X based on neighbor height, used by DDCF and mimic BEF5"
@@ -144,6 +158,7 @@ r708:0x2be:t1,mission_rank,high,1213 writes the result of 1246 here and 1214 pas
 r708:0x2c4:t1,mission_music,high,1193 stores argument two. 1196 passes the value to play_bgm_with_fade after the objective
 r708:0x35.1:t4,mission_cleared,medium,"1213 sets after success, 585 clears with rank and mission flags and 7720 saves it"
 r708:0x41.0:t4(256),item_placed,high,1120 sets when creating a persistent item. 1126 tests this before collection flags
+r708:0x6e.0:t4,warp_arrival,high,963 and 964 set this before the destination script. 961 tests arrival and 962 clears it on completion
 r708:0x6e.1:t4,transition_pending,medium,"door routes 943 and 951 are gated by zero; 541 sets this before the initial scene load"
 r708:0x6e.2:t4(4),mission_active,high,"1200 reads four mode bits. 2588, 2590 and 2589 select Eradication, Escape and Search respectively. 2882 sets the fourth"
 r708:0x76:t1,stage_before_previous,high,953 shifts r708[0x78] here before saving the old stage
@@ -151,9 +166,11 @@ r708:0x78:t1,previous_stage,high,953 copies current_stage before replacing it wi
 r708:0x7a:t2(6),wanted_status,high,"1640 requires 1, defeat handler 1641 sets 2, Lady dialogue 2213 claims at 3"
 r708:0x84:t1(3),statue_stages,high,"1218 reads three stages from table 1569 and 1219 places 50, 51 or 52 in the matching stage"
 r708:0x8a:t2(15),mission_reward_rank,medium,"1247 updates improved ranks, 1248 uses them in reward selection and 1264 clears the redeemed slot"
+r708:0xc9:t2,entry_fraction,high,958 stores the relative lane in an exit box. 931 maps it to the new width or depth on arrival
 r708:0xca.1:t4,restore_player_pending,medium,"976 sets and saves this bit before entering the stage. 904 consumes and clears it"
 r708:0xd4:t9,mission_frames,high,1230 prints this as current counter and passes it to CountdownTimer. 1227 refreshes from remaining
 r708:0xd8:t9,mission_remaining_at_finish,high,"1213 copies the counter before stopping it, then 1214 passes it to TimeResult for elapsed time subtraction"
+r708:0xe3.0:t4(8),dungeon_warp_unlocked,high,963 unlocks one dungeon bit. 961 requires it for kind zero. 550 clears all eight
 r708:0xe4:t1,forge_level_change,high,"0801B700 difference of blade levels, 0801B960 argument 4. 2060 tests its sign"
 r708:0xe6:t1,forge_rank_up,high,0801B960 argument 5 is the combo grade increase. 2061 shows rank message 3233
 r708:0xe8:t1,forge_sp_result,high,"0801B960 argument 6, outcome codes 0 through 3 select SP messages 3252, 3251, 3249, 3250"
