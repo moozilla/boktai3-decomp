@@ -25,7 +25,7 @@ def procedures():
         if pid in out:
             raise ValueError(f"two procedure names for {pid}")
         out[pid] = dict(name=r["name"], confidence=r["confidence"], evidence=r["evidence"],
-                        verified=verified(r),
+                        verified=verified(r) and not r["name"].endswith(f"_{pid}"),
                         args={i: n for i, n in enumerate(r["params"].split(","), 1) if n}, locals={})
     for (pid, slot), r in gclnames.param_names().items():
         name = gclview.ident(r["english"])
@@ -34,6 +34,15 @@ def procedures():
         kind, index = re.fullmatch(r"(arg|local)(\d+)", slot).groups()
         proc = out.setdefault(pid, dict(name="", verified=False, args={}, locals={}))
         proc[kind + "s"].setdefault(int(index), name)
+    for r in gclnames.rows("frame"):
+        pid = int(r["proc"])
+        kind, index = re.fullmatch(r"(arg|local)([1-9][0-9]*)", r["storage"]).groups()
+        proc = out.setdefault(pid, dict(name="", verified=False, args={}, locals={}))
+        slots = proc[kind + "s"]
+        if int(index) in slots or not verified(r):
+            raise ValueError(f"duplicate or unsupported frame alias in {pid} {r['storage']}")
+        slots[int(index)] = r["name"]
+        proc.setdefault("frameEvidence", {})[r["storage"]] = r["evidence"]
     return out
 
 

@@ -77,7 +77,8 @@ def _annotate(record, address, symbols):
     row = symbols["procs"].get(pid, {})
     record.update(address=address, slot=pid-1 if pid else None,
                   name=(row.get("name") or f"proc_{pid}") if pid else "main",
-                  confidence=row.get("confidence"), evidence=row.get("evidence"))
+                  confidence=row.get("confidence"), evidence=row.get("evidence"),
+                  frameEvidence=row.get("frameEvidence", {}))
     for packet in record["packets"]:
         packet["address"] = address + packet["offset"]
 

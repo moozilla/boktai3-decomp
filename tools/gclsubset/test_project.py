@@ -79,6 +79,23 @@ class ProjectTest(unittest.TestCase):
         r["packets"].clear()
         self.assertTrue(p.describe(6551)["packets"])  # no mutable cache leak
 
+    def test_vanargand_trace(self):
+        packet = p.locate(0x08e54968)
+        self.assertEqual((packet["id"], packet["line"], packet["key"]), (13052, 18, 0x7c56))
+        spawn = p.describe(13052)
+        self.assertEqual(len(spawn["frameEvidence"]), 14)
+        for name in ("health_limits", "attack_parameters", "part_thresholds", "phase_thresholds",
+                     "phase_scripts", "defeat_scripts"):
+            self.assertIn("-" + name + "(", spawn["source"])
+        for pid in (904, 914, 6158, 6161, 6165, 13052, *range(6052, 6059)):
+            self.assertEqual(p.describe(pid)["blockers"], [])
+        entry = p.describe(6161)["source"]
+        edited = entry.replace("x: 1280, z: 1280", "x: 880, z: 1440", 1)
+        self.assertNotEqual(edited, entry)
+        self.assertIn("x: 1280, z: 1280", edited)  # entrance 61 retains its own placement
+        _, report = p.rebuild({6161: edited}, layout="redirect")
+        self.assertEqual(report["changes"][0]["id"], 6161)
+
     def test_live_bindings(self):
         all_fields = {f["storage"]: f for f in p.fields()}
         self.assertEqual(len(all_fields), 828)

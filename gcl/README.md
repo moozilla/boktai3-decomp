@@ -23,11 +23,13 @@ Recover editable source from a local U33J ROM with
 `build/venv/bin/python -m tools.gclsubset extract`. The files go in
 `build/gcl/src/`. Run `build/venv/bin/python -m tools.gclsubset build` to
 compile them into a new image. For a targeted edit, try the
-[scale quiz](examples/scale_quiz.md#let-jack-accept-one-less).
+[scale quiz](examples/scale_quiz.md#let-jack-accept-one-less) or
+[Vanargand's arena](examples/vanargand.md).
 
 `names/native.csv` maps a key to a descriptive script name backed by a
 specific native callback. `names/storage.csv` names a variable by its region,
-offset, bit, type and array extent. These bindings supplement hash matches
+offset, bit, type and array extent. `names/frame.csv` records hand-reviewed
+names for local and argument slots with their consumers. These bindings supplement hash matches
 and the names extracted from debug prints. They describe observed behavior
 without claiming to recover Konami's spelling.
 

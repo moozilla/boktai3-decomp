@@ -19,9 +19,11 @@ proc,name,params,confidence,evidence
 861,scene_start,flags,high,"first call of scene entries; ORs flags into r700[0x6c] then adds story and entrance flags tested by 863"
 862,set_scene_flags,bits,high,"ORs r700[0x6c] with arg1; used by 927 after the HUD setup"
 864,scene_set_mode,mode,high,"sets gs[0x868] to 4 | mode with early-story bit 15; records a rising edge of bit 1"
-865,set_hud_flags,bits,low,gs[0x868] |= bits; HUD setup procs 867/870 call it before Hud_SetLayout
+865,set_hud_flags,bits,high,"sets the requested scene mode bits. Called with 32768 from 869 and 870"
+866,has_scene_flags,mask,high,"returns one if any masked bit of scene_mode is set"
 867,set_hud_layout_by_dungeon,,low,"HUD flags and page layout, one page off in dungeons 7 and 8 (gs[0x5ac])"
 868,set_hud_layout,,low,sub_081780D4 with element visibility lists
+869,configure_battle_hud,,medium,"869 follows the boss and BGM in 6165. Sets bit 15, HUD element visibility and item-use flags"
 870,set_sealed_prison_hud_by_story,,medium,while story < 30 enables HUD pages as the Sealed Prison tutorial progresses (story 18 adds a page); called by the 20 prison scenes
 872,scene_is_set_up,,medium,"returns 1 in the special entry branches selected by 871; 5764 and other scene entries perform normal setup only on 0"
 874,is_dark_light_phase,refresh,low,"SunClock_GetLightPhase into r700[0x28] when refresh == 1; returns 1 for phases 0, 4 and 5"
@@ -43,29 +45,34 @@ proc,name,params,confidence,evidence
 897,screen_fade_simple,"mode,color,frames",low,"calls screen_fade(mode, 3, color, frames, 8191, none)"
 898,screen_fade_then,"mode,color,frames,then_proc",low,screen_fade with step 3 and mask 8191
 899,screen_fade,"mode,step,color,frames,mask,then_proc",low,"color 0-4 sets an RGB triple (4,4,4)/(31,31,31)/green/red/blue for registry 9C2C; runs then_proc after frames"
+900,set_entrance_fade_options,"skip,parameter",medium,"sets r700 0xb.5 tested by 930 and 0x86 for the entrance transition"
+904,spawn_player_and_camera,"x,y,z,facing",high,"904 saves the coordinates and facing and creates F5EB plus FF40. Verified with 6165 entrance 47 in a live replay"
 905,scene_apply_reset,,medium,"if r708[0x1c0.6] is set, clears and saves it then resets actor scene mode and slots"
-909,entrance_at_box_909,"box,facing,entrance,proc",medium,entrance: the player starts at HP box `box` (docs/ASSETS.md; 910 verified in a replay)
+906,handle_player_event,event,high,"904 binds this to keyword R read by Player_InitEventProcedureFromScript. Dispatches counters and mission return"
+909,walk_in_at_box,"box,facing,entrance",high,"931 at distance 250 then mode 0 of 928 with no callbacks. Used at entrance 7 in 4596"
 910,entrance_at_box,"box,facing,entrance,proc",high,entrance: the player starts at HP box `box` (docs/ASSETS.md; 910 verified in a replay)
-911,entrance_at_box_911,"box,facing",low,the same with more options (docs/ASSETS.md)
-912,entrance_at_box_912,"box,facing",low,the same with more options (docs/ASSETS.md)
+911,enter_at_box_with_mode,"box,facing,mode,color,entrance,on_finish",medium,"931 then 928 with caller mode and color. Argument 5 selects the entrance"
+912,enter_at_box_with_callbacks,"box,facing,mode,color,entrance,on_start,on_finish",medium,"like 911 with both motion callbacks"
 913,entrance_at_box_913,"box,facing",low,the same with more options (docs/ASSETS.md)
-914,entrance_at_914,"x,z,facing",medium,entrance at a position (docs/ASSETS.md)
-915,entrance_at_915,"x,z,facing",medium,entrance at a position (docs/ASSETS.md)
-916,entrance_at_916,"x,z,facing",medium,entrance at a position (docs/ASSETS.md)
-917,entrance_at_917,"x,z,facing",medium,entrance at a position (docs/ASSETS.md)
-918,entrance_at_918,"x,z,facing",medium,entrance at a position (docs/ASSETS.md)
+914,enter_at_position,"x,z,facing,entrance",high,"6161 entrance 47 forwards X and Z to 932 then 928. Replaying edited values changed arrival coordinates in game"
+915,enter_at_position_then,"x,z,facing,delay,entrance,on_finish",high,"delayed version of 914. 6161 sets a different completion script for entrances 61 and 62"
+916,enter_at_position_with_fade,"x,z,facing,color,delay,fade_parameter,entrance,on_start,on_finish",medium,"passes fade options to 900 then uses 932 and mode 1 of 928 with both callbacks"
+917,enter_with_saved_facing,"x,z,entrance",high,"932 uses saved facing at these coordinates. Calls entrance motion mode 8"
+918,enter_with_saved_facing_then,"x,z,entrance,on_start,on_finish",high,"mode 8 like 917 with both callbacks"
 919,entrance_at_door_actor_919,"box,facing,entrance",medium,"entrance at a door actor (proc_961, actor A8F1)"
 920,entrance_at_door_actor_920,"box,facing,entrance",medium,"entrance at a door actor (proc_961, actor A8F1)"
-921,entrance_at_box_921,"box,facing,entrance,proc",medium,entrance: the player starts at HP box `box` (docs/ASSETS.md; 910 verified in a replay)
-922,entrance_at_box_922,"box,facing,entrance,proc",medium,entrance: the player starts at HP box `box` (docs/ASSETS.md; 910 verified in a replay)
-923,entrance_at_box_923,"box,facing,entrance,proc",medium,entrance: the player starts at HP box `box` (docs/ASSETS.md; 910 verified in a replay)
-924,entrance_at_box_924,"box,facing,entrance,proc",medium,entrance: the player starts at HP box `box` (docs/ASSETS.md; 910 verified in a replay)
-925,entrance_at_box_925,"box,facing,entrance,proc",medium,entrance: the player starts at HP box `box` (docs/ASSETS.md; 910 verified in a replay)
+921,stand_at_box,"box,facing,entrance",high,"mode 4 standing entrance used by 4596 at entrance 8. Same body as 924"
+922,stand_at_box_then,"box,facing,entrance,on_finish",high,"mode 4 plus the end callback in 4680. Same body as 925"
+923,resume_door_transition,,medium,"pending transition repositions by 250 then turns or moves and calls 929"
+924,enter_at_box_still,"box,facing,entrance",medium,"mode 4 stationary entry used in 3584. Same body as 921"
+925,enter_at_box_standing,"box,facing,entrance,proc",medium,"uses 931 to place the player then mode 4 of 928 to stand and run the completion callback"
 927,entrance_in_place,appearance,medium,"appearance matches then HUD setup, scene flag 16 and entrance motion mode 6 without walking; 6552 and 6560"
-928,play_entrance_motion,"r,mode,,,delay,v94,v98",low,"begin_event, then by mode: 6 waits delay frames, 0/2/5 walk in to the entrance point (ScriptActor_MoveTo or Turn), 8 starts an action, 3/4 stand, 7 hide; ends in proc_929"
-931,place_player_at_box,,medium,places the player at the copied door box (docs/ASSETS.md)
-932,set_player_position,,medium,writes GameState+0x30/+0x34 and the facing (docs/ASSETS.md)
-933,entrance_hud_setup,appearance,low,"HUD mode 7 for appearance points 2-6, 57-66 and 125-129, then procs 14108 and 14109"
+928,play_entrance_motion,"facing,mode,distance,color,delay,on_start,on_finish",high,"creates player and camera with 904 then selects movement or waits by mode. Passes color and effective delay to 930"
+929,finish_entrance_motion,,high,"928 schedules this after the entrance delay or motion. Clears transition state and calls entrance_on_finish"
+930,fade_in_on_arrival,"color,frames",medium,"uses 897 with mode 3 after checking light phase and special cases. Called at the end of 928"
+931,place_player_at_box,"box,facing,distance",medium,"reads the requested box through export_box_bounds and writes player coordinates and facing"
+932,set_player_position,"x,z,facing",high,"writes the coordinates and facing. Reads Y from Terrain_GetFloorHeight at X and Z"
+933,entrance_hud_setup,appearance,medium,"HUD mode 7 for appearance points 2-6, 57-66 and 125-129, then 14108 and 14109"
 934,door,"box,scene,entrance,back",high,a trap on the box whose event loads scene at entrance (docs/ASSETS.md)
 935,place_default_door,"box,scene,entrance,back",medium,934 calls this with four values. Forwards to 936 with 250 and both continuation callbacks set to 860
 936,install_door_trap,"box,scene,entrance,back",medium,installs the F5EB trap then sets the arrival entrance and starts the scene transition
@@ -85,11 +92,12 @@ proc,name,params,confidence,evidence
 953,set_arrival_entrance,"entrance,back",high,"stores the entrance in r708[0x70] (docs/ENGINE.md, CENTAUR.md)"
 956,set_continue_proc,proc,medium,stores a procedure in r700[0x24]; proc_957 calls it
 957,run_continue_proc,,medium,calls the procedure stored by proc_956
+959,compute_entrance_point,"facing,distance",high,"offsets player coordinates for eight directions and queries floor height. Used by 928"
 969,camera_centered_bounds_trap,"area,w1,w2,w3,w4,,ax,az,bx,bz",medium,as camera_bounds_trap with Camera_SetCenteredBounds
 970,camera_bounds_trap,"area,w1,w2,w3,w4,,ax,az,bx,bz",medium,"unless proc_863(16): a player trap on area that sets Camera_SetBounds(a, b)"
 972,export_box_bounds,box,medium,Terrain_ExportBoxBounds(box) into r700[0x6e..0x82]
 1016,begin_event,"mode,flag",medium,"gates script control and sets terrain marker mode; mode bit 0 goes into the control flag and flag 1 makes the actor stand"
-1018,end_event,,low,proc_1017 and sub_0815D590; pairs with begin_event (1016)
+1018,end_event,,medium,"calls 1017 then ScriptActor_ResetActionState. Paired with begin_event in 1668"
 1019,open_message_window,proc,medium,"opens the message window (sub_080311F0, bottom rows; top during story 190-191) continuing with proc"
 1022,message_then,proc,medium,"proc_1019 with r700[0xb.1] set; follows a message (1C64), e.g. proc_1022(0x1392) continues with proc 5010"
 1024,close_message_window_if_open,,medium,gs[0x86c] = 0 and sub_08030C78 when the window is open
@@ -146,7 +154,7 @@ proc,name,params,confidence,evidence
 1145,play_defeat_event_reward,,low,"begin_event by r700[0xd2], then jingle (Sound_PlayTrackedSongFromScriptAlternate 11) and proc 1039 0x5B57; passed as a callback 22 times"
 1148,count_defeat_for_event,,low,"while r700[0x88.4]: r700[0xd3] += 1, and at r700[0xd4] runs proc 1149; passed as a callback 24 times"
 1153,direction_to_angle,direction,high,"maps directions 0-7 to angles 160,192,224,0,32,64,96,128"
-1154,actor_name_of,id,low,maps a number to a hash (name) in a 120-line table
+1154,actor_name_of,id,high,"switch maps character IDs to instance keys. 1677 sets SceneCharacter_Place -n from the return value"
 1155,place_character_default,"id,x,z,direction,proc",low,"place_character with w=(256, 512, 1024)"
 1156,spawn_ghost_npc,"name,x,z,talk_proc",medium,"passes the resolved actor name and a talk procedure to Ghost; 5757 supplies Johnny and johnny_talk"
 1165,place_floor_switch_custom,"name,switch_no,x,z,tile,pressed_handler,released_handler,d,s,f,on_press,on_release",medium,"floor height at x,z, then spawn_floor_switch with every option"
@@ -203,7 +211,7 @@ proc,name,params,confidence,evidence
 1479,start_title_tutorial,,high,"title tutorial debug print; reads the next group of five chapters from table 2447"
 1480,start_options_tutorial,,high,"options tutorial debug print; indexes table 2448 using the selection from 1473"
 1481,initialize_boot_tutorial,,high,"startup tutorial debug print; initializes chapter and counter then calls 1474"
-1493,enemy_level,value,low,used by spawners for HP/attack formulas
+1493,enemy_level,offset,high,"returns 15167 with the level adjustment used for enemy and boss HP and attack formulas"
 1495,spawn_bok_by_kind,"name,kind,path",medium,"picks one of procs [1496, 1497, 1498, 1499, 1500] by kind"
 1496,spawn_bok_1,"name,path",medium,"enemy spawner: creates the bok family (docs/ASSETS.md, 1496-1627)"
 1497,spawn_bok_2,"name,path",medium,"enemy spawner: creates the bok family (docs/ASSETS.md, 1496-1627)"
@@ -296,20 +304,26 @@ proc,name,params,confidence,evidence
 1626,spawn_axe_1,"name,path",medium,"enemy spawner: creates key 2D30 (docs/ASSETS.md, 1496-1627)"
 1627,spawn_axe_2,"name,path",medium,"enemy spawner: creates key 2D30 (docs/ASSETS.md, 1496-1627)"
 1640,roll_dungeon_event,kind,low,"Random(100) against proc 1159, then conditions on story, dungeon (gs[0x5ac]) and r708[0x7a]; sets r700[0xff.2] and returns 1 when it fires"
-1666,stop_weather_and_continue,,low,stops the weather (proc_1045) and continues through proc_1674
+1665,stop_director_and_reset_dialogue,,high,"calls SceneMessages_Stop and resets dialogue_step. Ends the first path in ten branched director tables"
+1666,stop_weather_and_continue,,medium,"calls stop_scene_weather and starts 1674 with callback 1671 before the phase scenes"
 1667,prepare_cutscene,"mode,stand,,",medium,"stops weather and picks the begin_event and HUD callback (1670-1673) by mode and stand"
-1668,restore_hud,,low,"end_event, then HUD mode 0, 1 or 2 by stage"
+1668,restore_hud,,high,"end_event then selects HUD mode 0, 1 or 2 by stage and 866"
 1669,restore_cutscene_hud,,high,"restore_hud then set HUD mode 7; called after each dream cutscene"
 1675,ensure_scene_actor_manager,,medium,spawns SceneActorManager (0x286F) unless SceneActorManager_Exists(); the first entry of most cutscene scripts=[...] lists (218 references)
 1676,place_scene_npc,"x,z,direction,i",medium,"actor_name_of(1) (the scene NPC, Otenko in the cutscenes); spawns SceneNpc at the floor height the first time (r700[0xad.0]), else moves it there"
-1677,place_character_2,"id,x,z,direction,i",low,like place_character: actor_name_of(id) and registry 8EA3 on the floor; id 27 only once
+1677,place_character_on_floor,"id,x,z,direction,behavior",high,"081CE1BC reads the starting behavior in -i after actor_name_of and direction_to_angle. Character 27 is placed once"
 1683,place_dream_keyframe,"x,z",medium,"cutscene 3 script adds keyframe 158A at terrain height for actor 116"
 1684,show_dream_keyframe,,medium,"cutscene 3 script shows the keyframe attached to actor 116"
 1685,hide_dream_keyframe,,medium,"cutscene 3 script hides the keyframe attached to actor 116"
 1687,spawn_ratatosk_at_ground,"x,z,direction,mode",high,"spawns Ratatosk (key 1E93) at the floor height and sets direction; bound by the Puppeteer cutscene"
 1696,end_actor_script_control,"id,mode",medium,Actor_EndScriptControl(actor_name_of(id)); the pair of begin_actor_script_control
+1737,play_vanargand_finale_sound_761,,medium,"plays tracked song 761 from the last petrification scene 135"
 1742,play_dream_sound_742,,medium,"plays sound 742 in the Puppeteer and farewell cutscenes (6542 and 6543)"
+1745,play_vanargand_intro_sound_1350,,medium,"plays tracked song 1350 from the confrontation scene 129"
+1746,play_vanargand_phase_sound_1408,,medium,"plays tracked song 1408 from phase scenes 130 and 131"
+1747,play_vanargand_phase_sound_747,,medium,"plays tracked song 747 from phase scene 132"
 1753,play_puppeteer_sound_1366,,medium,"plays sound 1366 from the Puppeteer cutscene (6542)"
+1755,play_vanargand_finale_sound_1222,,medium,"plays tracked song 1222 from director scene 135"
 1771,place_disabled_directional_controller,"id,x,z,orientation,start_proc",low,directional_controller with disabled=1
 1782,get_flag_15d,index,low,return r708[0x15d.0][index]
 1785,run_once,"index,a,proc",medium,calls proc and returns 1 only the first time (sets r708[0x19a][index])
@@ -371,7 +385,47 @@ proc,name,params,confidence,evidence
 6008,stage_earthquake,,medium,"per-stage earthquake strength after story 183; logs 'No earthquake planned here for now', 'Before collapse, so no earthquake yet'"
 6009,start_earthquake,"period,strength,flag",medium,repeating camera shake at a random period around `period`
 6015,start_tremor,"a,b",low,repeats proc 6016 every 60 frames; used before the collapse
+6032,finish_vanargand_intro,,high,"scene 129 completion. Advances story to 187 then restores the HUD and continues"
+6033,resume_vanargand_phase_one,,high,"scene 130 completion stores phase 1, restores HUD and resets the boss"
+6034,resume_vanargand_phase_two,,high,"scene 131 completion stores phase 2, restores HUD and resets the boss"
+6035,resume_vanargand_phase_three,,high,"scene 132 completion stores phase 3, restores HUD and resets the boss"
+6036,finish_petrification_reveal,,high,"scene 133 completion restores the HUD and calls the continuation set in 6161"
+6037,finish_carmilla_memory,,high,"scene 134 completion restores HUD and continues via 6174"
+6038,finish_vanargand_aftermath,,high,"scene 135 completion advances story to 189 then restores HUD and continues"
+6052,play_vanargand_intro,,high,"cutscene 129. Sabata confronts Django starting at text 7977 in the arena"
+6053,play_vanargand_phase_one,,high,"cutscene 130. Sabata speaks in text 8034 then 6033 stores phase 1"
+6054,play_vanargand_phase_two,,high,"cutscene 131. Sabata speaks in text 8045 then 6034 stores phase 2"
+6055,play_vanargand_phase_three,,high,"cutscene 132. Sabata speaks in text 8053 then 6035 stores phase 3"
+6056,play_petrification_reveal,,high,"cutscene 133. Otenko sees the stone statue in text 8066 and calls for Carmilla"
+6057,play_carmilla_memory,,high,"cutscene 134. Sabata speaks to Carmilla about Vanargand in texts 8082 to 8092"
+6058,play_vanargand_aftermath,,high,"cutscene 135. Otenko reacts to Sabata at text 8094 then 6038 advances story to 189"
+6072,start_vanargand_intro,,high,"entrance 57 starts the scene 129 dialogue through 6052"
+6073,start_vanargand_phase_one,,high,"6167 calls this to prepare and run the first phase dialogue 6053"
+6074,start_vanargand_phase_two,,high,"6168 calls this to prepare and run the second phase dialogue 6054"
+6075,start_vanargand_phase_three,,high,"6169 calls this to prepare and run the third phase dialogue 6055"
+6076,start_petrification_reveal,,high,"6161 entrance 61 schedules this to prepare and run 6056"
+6077,start_carmilla_memory,,high,"6173 entrance 57 schedules this to prepare and run 6057"
+6078,start_vanargand_aftermath,,high,"6161 entrance 62 schedules this to prepare and run 6058"
+6158,load_vanargand_arena,,high,"loads map A96A and HP DA9F for both 6160 and 6165. Entrances 61 and 62 select the petrified palette"
+6159,load_carmilla_memory,,high,"loads map 44AA and HP 4CA9 at the start of 6172"
+6160,enter_vanargand_story_scene,,high,"uses the arena with Vanargand mode 1 before the confrontation or mode 3 at the petrified statue"
+6161,configure_vanargand_entrances,,high,"arrival coordinates and callbacks for entrances 47, 57, 61 and 62. Verified edited X and Z at 47 in live replay"
+6162,enter_vanargand_fight_from_intro,,high,"continues to 6165 entrance 47 after the story introduction"
+6163,enter_carmilla_memory_from_arena,,high,"transitions to 6172 entrance 57 after the stone reveal"
+6164,leave_vanargand_aftermath,,high,"moves from entrance 62 of 6160 to 6322 with entrance 130"
+6165,enter_vanargand_battle,,high,"entrance 47 creates the player and boss in a live replay. Removing 13052 removed the boss, paired halves and pools"
+6166,place_vanargand_arrival_platform,,medium,"6160 before story 187 creates the moving platform manager then configures 1115 for entry 57"
+6167,on_vanargand_phase_one,,high,"first entry of -e in 13052. VanargandPair_RunSelectionScript forwards through 6073 to cutscene 130"
+6168,on_vanargand_phase_two,,high,"second entry of -e in 13052. Forwards through 6074 to cutscene 131"
+6169,on_vanargand_phase_three,,high,"third entry of -e in 13052. Forwards through 6075 to cutscene 132"
+6170,begin_vanargand_defeat,,high,"first -c callback in 13052. Death debug print followed by begin_event and a channel 10 pause"
+6171,finish_vanargand_defeat,,high,"second -c callback in 13052. Death completion debug print then loads 6160 entrance 61"
+6172,enter_carmilla_memory,,high,"loads 6159 then 6173 enters cutscene 134 with Sabata and Carmilla"
+6173,configure_carmilla_memory_entrance,,high,"6172 sets arrival 57 with callback 6077 and continuation 6174"
+6174,return_from_carmilla_memory,,high,"6173 installs this for the 6160 entrance 62 transition"
+6175,place_petrification_scene_actors,,high,"6160 after the battle selects camera position and NPCs based on entrance 61 or 62"
 6320,open_auto_message_window,values,low,"HUD modes 7 and 9, MessageWindow_Open at (1, 1, 28, 6) with auto-advance"
+6322,start_post_vanargand_sequence,,medium,"6164 transitions here after story 189. Creates body and target registries then starts song 90"
 6365,show_stage_icon,script,medium,"begin_event, then after 16 frames StageIconDisplay with completionscriptid=script"
 6462,call_now_and_after_2_frames,"proc,arg",low,"call(proc), TerrainEdgeMarker_SetMode(1), and call(proc) again 2 frames later"
 6535,load_dream_stage,,high,"loads map A96A with terrain DA9F, selects a distinct palette for fight entrance 47"
@@ -402,4 +456,6 @@ proc,name,params,confidence,evidence
 6560,enter_title_card,,high,"6559 configures entrance 61 in place"
 6561,finish_title_card,,high,"completion of 6559; waits 130 frames then enters Sealed Prison scene 2698"
 8796,place_character,"id,x,z,direction,w_b,w_c,t",low,"actor_name_of(id); id 1 places a SceneNpc once, others registry 8EA3"
+13052,spawn_vanargand_boss,,high,"6165 calls this during battle setup. Chara packet 08E54966 creates Vanargand_Update and child tasks in a live replay"
 14105,set_default_continue_proc,proc,high,"sets r700[0x24] like 956; called by 1 with title procedure 1430 and consumed by 957"
+15167,compute_enemy_level,offset,high,"selects level by dungeon, applies the override and argument offset and clamps to at least one before returning to 1493"
