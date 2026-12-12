@@ -313,3 +313,29 @@ def material_slots(game_state, *, source=None):
                         if i not in equipped and k in valid["swords"]],
                 accessories=[dict(slot=i, id=k) for i, k in enumerate(accessories)
                              if i not in worn and k in valid["accessories"]])
+
+
+def edited(edits):
+    """Expand sparse JSON changes into a fresh, validated equipment source.
+
+    Keys are table names then decimal strings for the row ID. Every supplied
+    field replaces one whole field, including nested arrays like upgrades.
+    The one-based special action IDs follow describe(), as in the cartridge.
+    """
+    _check(isinstance(edits, dict) and edits.keys() <= TABLES.keys(), "unknown equipment table")
+    source = describe()["source"]
+    for name, rows in edits.items():
+        _check(isinstance(rows, dict), f"expected an object for {name}")
+        by_id = {str(row["id"]): row for row in source[name]}
+        for key, values in rows.items():
+            _check(key in by_id and isinstance(values, dict), f"invalid row in {name}")
+            row = by_id[key]
+            _check(values.keys() <= row.keys() - {"id"}, f"unexpected field in {name} {key}")
+            row.update(values)
+    _encode(source)
+    return source
+
+
+def apply(edits, rom=None):
+    """Apply a sparse project to a private image. See edited() for the schema."""
+    return rebuild(edited(edits), rom)
