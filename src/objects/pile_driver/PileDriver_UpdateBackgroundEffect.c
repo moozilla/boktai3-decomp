@@ -1,4 +1,5 @@
 #include "engine/math/monster_particle_random.h"
+#include "engine/video/bg_visibility.h"
 #include "objects/pile_driver/pile_driver.h"
 #include "objects/pile_driver/pile_driver_effects.h"
 #include "gba/io_reg.h"
@@ -14,7 +15,7 @@ void PileDriver_UpdateBackgroundEffect(struct PileDriver *panel, s32 tileX, s32 
         s32 alpha;
         if ((u16)frame == 0)
             goto hide;
-        Bg_EnableDisplay(DISPCNT_BG1_ON);
+        Bg_ShowLayer(BG_LAYER_1);
         if ((u16)frame > 31) {
             alpha = 16;
             if ((u16)frame > 35) {
@@ -39,7 +40,7 @@ void PileDriver_UpdateBackgroundEffect(struct PileDriver *panel, s32 tileX, s32 
         if (panel->effectPhase == 0) {
             s32 count;
 
-            Bg_EnableDisplay(DISPCNT_BG1_ON);
+            Bg_ShowLayer(BG_LAYER_1);
             if (++panel->mode > 63)
                 panel->mode = 0;
             if (panel->mode > 32)
@@ -78,7 +79,7 @@ void PileDriver_UpdateBackgroundEffect(struct PileDriver *panel, s32 tileX, s32 
                 PileDriver_AddParticle(panel, &position, &velocity,
                                        (ParticleRandom_ReadDirectSample(gRandomTable) & 7) + 8, 1);
             }
-            Bg_EnableDisplay(DISPCNT_BG1_ON);
+            Bg_ShowLayer(BG_LAYER_1);
             effectAlpha = panel->mode >> 2;
             blend = ((16 - effectAlpha) >> 1) + 8;
             REG_BLDALPHA = BLDALPHA_BLEND(effectAlpha, blend);

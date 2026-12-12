@@ -1,5 +1,5 @@
 #include "global.h"
-#include "engine/video/render.h"
+#include "engine/video/bg_visibility.h"
 #include "effects/screen/background_controller.h"
 #include "engine/video/background_layers.h"
 #include "effects/array_fill.h"
@@ -164,13 +164,10 @@ s32 Background_Update(struct Background *p)
             p->fadeActive = 0;
     }
     if (p->flags & 64) {
-        if (p->frame & 1) {
-            u32 mask = (0x01000000u << p->layer) >> 16;
-            gDispCntShadow = mask | gDispCntShadow;
-        } else {
-            u32 mask = (0x01000000u << p->layer) >> 16;
-            gDispCntShadow &= ~mask;
-        }
+        if (p->frame & 1)
+            Bg_ShowLayer(p->layer);
+        else
+            Bg_HideLayer(p->layer);
     }
     p->frame++;
     return 0;

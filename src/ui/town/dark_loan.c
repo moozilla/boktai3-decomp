@@ -1,5 +1,5 @@
 #include "ui/town/dark_loan_screen.h"
-#include "gba/io_reg.h"
+#include "engine/video/bg_visibility.h"
 #include "engine/video/palette_pulse.h"
 #include "bosses/vanargand/vanargand_parts.h"
 
@@ -501,13 +501,13 @@ void DarkLoan_CloseAfterDelay(struct DarkLoanScreen *panel)
 {
     if (++panel->timer > 31) {
         if (panel->exitScript == 0) {
-            Bg_DisableDisplay(DISPCNT_BG0_ON);
+            Bg_HideLayer(BG_LAYER_0);
             DarkLoan_HideDisplay(panel);
         } else {
             Script_Call(panel->exitScript, 0);
             Task_Kill(panel);
             Bg_ResetDisplay();
-            Bg_DisableDisplay(DISPCNT_BG0_ON);
+            Bg_HideLayer(BG_LAYER_0);
         }
     }
 }
@@ -519,7 +519,7 @@ void DarkLoan_UpdateClosing(struct DarkLoanScreen *panel)
         ScreenTransition_SendCommand(3, 5, 4, 4, 4, 0xe000, 0);
     if (++panel->timer > 181) {
         if (panel->exitScript == 0) {
-            Bg_DisableDisplay(DISPCNT_BG0_ON);
+            Bg_HideLayer(BG_LAYER_0);
             DarkLoan_HideDisplay(panel);
         } else {
             Script_Call(panel->exitScript, 0);
@@ -545,7 +545,7 @@ s32 DarkLoan_OnDestroy(struct DarkLoanScreen *panel)
 
 void DarkLoan_StartDisplayScript(struct DarkLoanScreen *panel)
 {
-    Bg_DisableDisplay(DISPCNT_BG0_ON);
+    Bg_HideLayer(BG_LAYER_0);
     panel->map = ScriptProc_Start(0xC091, 0x8544);
 }
 

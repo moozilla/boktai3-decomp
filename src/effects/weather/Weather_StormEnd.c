@@ -1,7 +1,6 @@
 #include "global.h"
 #include "effects/weather/weather_state.h"
-#include "engine/video/render.h"
-#include "gba/io_reg.h"
+#include "engine/video/bg_visibility.h"
 #include "engine/ram.h"
 #include "engine/engine_globals.h"
 #include "system/game_state/game_state.h"
@@ -27,14 +26,14 @@ s32 Weather_StormEnd(struct WeatherState *weather)
         if (weather->onStormEnd)
             Script_Call(weather->onStormEnd, 0);
     }
-    Bg_EnableDisplay(DISPCNT_BG1_ON);
+    Bg_ShowLayer(BG_LAYER_1);
     if (weather->phaseTimer <= 9 && !(weather->phaseTimer & 1))
-        Bg_DisableDisplay(DISPCNT_BG1_ON);
+        Bg_HideLayer(BG_LAYER_1);
     if (weather->phaseTimer <= 7)
         Weather_SpawnTerrainParticles(weather, 3, 10, 10);
     if (weather->phaseTimer > 29) {
         Weather_EnterPhase(weather, 0);
-        Bg_DisableDisplay(DISPCNT_BG1_ON);
+        Bg_HideLayer(BG_LAYER_1);
         gGameState->counters628[2] = gWeatherCooldownBase;
         if (gWeatherCooldownRange > 0) {
             gRandomIndex = (gRandomIndex + 1) & 0x3FF;

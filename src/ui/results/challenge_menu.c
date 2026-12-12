@@ -1,4 +1,5 @@
 #include "ui/results/challenge_menu.h"
+#include "engine/video/bg_visibility.h"
 #include "gba/io_reg.h"
 #include "engine/video/palette_pulse.h"
 
@@ -220,7 +221,7 @@ s32 ChallengeMenu_UpdateWidgets(struct ChallengeMenu *menu)
 
 void ChallengeMenu_EnableBackground(struct ChallengeMenu *menu)
 {
-    Bg_EnableDisplay(DISPCNT_BG0_ON);
+    Bg_ShowLayer(BG_LAYER_0);
     BgGfx_LoadTilemapAtPosition(1, 0, 0);
 }
 

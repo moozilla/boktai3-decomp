@@ -1,4 +1,5 @@
 #include "ui/pause/status_options.h"
+#include "engine/video/bg_visibility.h"
 
 s32 MessageWindow_SetDisplayMode(s32);
 s32 MessageWindow_Clear(void);
@@ -325,7 +326,7 @@ void Hud_InitStatusMenu(struct SceneHudState *s)
         Hud_SetInteractionCallback(s, Presentation_UpdateAllocationSelection, 0);
         MenuDisplay_SetPaletteOverrides(s, 1, 0, 0, 0);
     }
-    Bg_DisableDisplay(0x200);
+    Bg_HideLayer(BG_LAYER_1);
 }
 
 void StatusOptions_SelectDescription(s32 selection)

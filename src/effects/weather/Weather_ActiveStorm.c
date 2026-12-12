@@ -1,9 +1,8 @@
 #include "global.h"
 #include "effects/weather/weather_state.h"
-#include "engine/video/render.h"
+#include "engine/video/bg_visibility.h"
 #include "system/game_state/game_state.h"
 #include "system/clock/sun_clock.h"
-#include "gba/io_reg.h"
 #include "engine/ram.h"
 #include "engine/engine_globals.h"
 #include "engine/engine_pause.h"
@@ -27,7 +26,7 @@ int Weather_ActiveStorm(struct WeatherState *weather)
             }
         }
         weather->stormLight = 0;
-        Bg_EnableDisplay(DISPCNT_BG1_ON);
+        Bg_ShowLayer(BG_LAYER_1);
         GameState_SetWorldFlags(0x1000);
         Palette_SetBrightnessMode(2);
     }
