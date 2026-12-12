@@ -1379,61 +1379,55 @@ void NidhoggrDuel_UpdateCollidersAndPalette(struct GridAttackActor *p)
         if (!(--base->flash))
             base->animData.palette = base->palette;
     } else {
-        s32 zero = 0;
-        u32 id = base->effectId;
+        u32 sourceBank = 0;
+        u32 targetBank = base->effectId;
+
         if (base->effectMode == 1) {
-            s8 *amount = &base->effectVariant;
-            if ((*amount) < (1 << base->effectDuration)) {
-                u8 *src;
-                u8 *dest;
-                void *palette;
-                (*amount)++;
-                src = gPaletteBankData;
-                dest = src + (id << 5);
-                palette = base->palette;
-                Palette_InterpolateBanks(palette, src, dest, *amount, base->effectDuration);
-                base->animData.palette = palette;
+            if (base->effectVariant < (1 << base->effectDuration)) {
+                const u8 *source, *target;
+
+                base->effectVariant++;
+                source = gPaletteBankData + sourceBank * 32;
+                target = gPaletteBankData + targetBank * 32;
+                Palette_InterpolateBanks(base->palette, source, target, base->effectVariant,
+                                         base->effectDuration);
+                base->animData.palette = base->palette;
             }
         } else if (base->effectMode == 2) {
-            void *palette;
-            s8 *amount = &base->effectVariant;
-            if (*amount > 0) {
-                u8 *src;
-                u8 *dest;
-                (*amount)--;
-                src = gPaletteBankData;
-                dest = src + (id << 5);
-                palette = base->palette;
-                Palette_InterpolateBanks(palette, src, dest, *amount, base->effectDuration);
-                base->animData.palette = palette;
+            if (base->effectVariant > 0) {
+                const u8 *source, *target;
+
+                base->effectVariant--;
+                source = gPaletteBankData + sourceBank * 32;
+                target = gPaletteBankData + targetBank * 32;
+                Palette_InterpolateBanks(base->palette, source, target, base->effectVariant,
+                                         base->effectDuration);
+                base->animData.palette = base->palette;
             } else {
-                const u8 *src;
-                *amount = 0;
+                base->effectVariant = 0;
                 base->effectMode = 0;
                 base->effectId = 1;
-                src = gPaletteBankData + 0x2BA0;
-                palette = base->palette;
-                NidhoggrDuel_CopyPalette(src, palette);
-                base->animData.palette = palette;
+                sourceBank = 0x15D;
+                NidhoggrDuel_CopyPalette(gPaletteBankData + sourceBank * 32, base->palette);
+                base->animData.palette = base->palette;
             }
         } else if (base->effectMode == 3) {
-            u8 *src = gPaletteBankData;
-            u8 *dest = src + (id << 5);
-            void *palette = base->palette;
-            s8 *amount = &base->effectVariant;
-            Palette_InterpolateBanks(palette, src, dest, *amount, base->effectDuration);
-            base->animData.palette = palette;
+            const u8 *source = gPaletteBankData + sourceBank * 32;
+            const u8 *target = gPaletteBankData + targetBank * 32;
+            Palette_InterpolateBanks(base->palette, source, target, base->effectVariant,
+                                     base->effectDuration);
+            base->animData.palette = base->palette;
             if (!base->effectDirection) {
-                (*amount)++;
-                if (*amount > 31) {
-                    *amount = 32;
+                base->effectVariant++;
+                if (base->effectVariant > 31) {
+                    base->effectVariant = 32;
                     base->effectDirection = 1;
                 }
             } else {
-                (*amount)--;
-                if (*amount <= 0) {
-                    *amount = 0;
-                    base->effectDirection = zero;
+                base->effectVariant--;
+                if (base->effectVariant <= 0) {
+                    base->effectVariant = 0;
+                    base->effectDirection = 0;
                 }
             }
         }
