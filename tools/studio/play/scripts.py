@@ -42,6 +42,20 @@ def compile_one(pid, text, start):
             "variables": change["descriptors"]}
 
 
+def placement(data):
+    from gclsubset import project
+    for key in ("id", "address", "x", "z", "base"):
+        if type(data.get(key)) is not int:
+            raise ValueError("Choose a traced entrance and integer coordinates")
+    if not all(-32768 <= data[axis] <= 32767 for axis in ("x", "z")):
+        raise ValueError("Entrance coordinates must fit a signed 16-bit word")
+    source = data.get("source")
+    if source is not None and not isinstance(source, str):
+        raise ValueError("Missing edited script")
+    return project.place_player(data["id"], data["address"], data["x"], data["z"],
+                                source=source, base=data["base"], changed=data.get("changed", ()))
+
+
 def export(edits):
     from gclsubset import project
     import forge
@@ -78,6 +92,8 @@ def route(h, local_page):
         with _compile:
             if action == "source":
                 result = source(data["id"], data.get("address"))
+            elif action == "placement":
+                result = placement(data)
             elif action == "compile":
                 result = compile_one(data["id"], data["source"], data["free"])
             elif action == "compare":

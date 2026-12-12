@@ -43,7 +43,17 @@ export function liveScripts(g, memory) {
       chain.push(stack[i].id);
     }
     sites.push(command);
-    origins.set(address, { actorId: g.u16(address + 16), command, chain, sites, frame: g.frameNo });
+    const origin = { actorId: g.u16(address + 16), command, chain, sites, frame: g.frameNo };
+    // Proc 904 copies the spawn point into GameState before creating
+    // the player. The first visible frame can already include knockback.
+    if (chain.at(-1) === 904) {
+      const gs = g.u32(0x02000710), scene = g.u32(0x02000708);
+      if (gs >= 0x02000000 && gs + 0x5a8 <= 0x02040000 && scene >= 0x02000000 && scene + 0x72 <= 0x02040000) {
+        origin.spawn = { x: g.s16(gs + 0x30), y: g.s16(gs + 0x32), z: g.s16(gs + 0x34),
+          entrance: g.s16(scene + 0x70), scene: g.u32(gs + 0x5a4) };
+      }
+    }
+    origins.set(address, origin);
     if (origins.size > 1024) origins.delete(origins.keys().next().value);
   }
   for (const fn of ['Task_Create', 'Task_CreateFromHeapEnd']) g.on(fn, allocated, { exit: true });

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPollLog } from '../web/poll-log.mjs';
 import { liveScripts } from '../web/live-scripts.mjs';
+import { changedLines, traceEntrance } from '../../tools/studio/play/placement.mjs';
 
 function hooks() {
   const callbacks = new Map();
@@ -136,4 +137,33 @@ test('recording input uses active-low keys and restoring a partial chunk cannot 
   assert.throws(log.encode, /minutes/);
   log.restore(fork);
   assert.equal(Buffer.from(log.encode(), 'base64').length, 258 * 16);
+});
+
+test('trace a player through its actual entrance, not a matching pair of numbers', () => {
+  const { g, enter, exit } = hooks();
+  const game = liveScripts(g, null);
+  const task = 0x02008000;
+  g.u16(task + 16, 41);
+  g.u32(0x02000710, 0x02003000);
+  g.u32(0x02000708, 0x02004000);
+  g.u32(0x020035a4, 3243);
+  g.s16(0x02003030, 1664);
+  g.s16(0x02003032, 256);
+  g.s16(0x02003034, 2944);
+  g.s16(0x02004070, 7);
+  enter('Script_Call', 3243);
+  for (const [address, id] of [[148973415, 3244], [148973444, 909], [148748554, 928], [148749847, 904]]) {
+    enter('Script_CallInlineProcedure', address);
+    enter('Script_Call', id);
+  }
+  enter('Script_ExecuteNativeCommand', 148748062);
+  exit('Task_Create', task);
+  const origin = game.origin(task, 41);
+  g.s16(0x02003034, 2694);
+  assert.deepEqual(origin.spawn, { scene: 3243, entrance: 7, x: 1664, y: 256, z: 2944 });
+  const actor = { player: true, position: { x: 1664, y: 256, z: 2694 }, origin };
+  assert.deepEqual(traceEntrance(actor), { id: 3244, address: 148973444, helper: 909, specialized: false });
+  assert.equal(traceEntrance({ ...actor, player: false }), undefined);
+  assert.deepEqual(changedLines('a\nb\nc\nc', 'a\nb\nd\ne\nc'),
+    { firstLine: 3, before: ['c'], after: ['d', 'e'] });
 });

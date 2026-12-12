@@ -94,6 +94,24 @@ source or a unique find and replace. Set `preview` to compile without
 changing the game. Use `when: "entrance"` to replay from Continue. The same
 option works with `studio_revert_script`.
 
+### Make a drag permanent
+
+Drag the player, then choose **Use as entrance** in the actor inspector.
+The preview shows the source that will change. For a literal position Studio
+edits the two arguments on the call that ran. For a box or door it copies the
+helper's behavior into that one caller and sets the new position just before
+the entrance animation. Other rooms keep calling the shared helper. This
+requires constant arguments and an unmodified helper. Dynamic placements
+stay editable by hand.
+
+`studio_place_player` takes the player's current `ref`, optionally explicit
+X and Z game coordinates. Send `preview: true` to inspect the source change
+first. Applying it replays the entrance. Check `verified` and `spawn` to see
+where the script actually created the player. Compare with the returned
+`x` and `z` after walking in or reacting to nearby actors. A new point can
+have a different floor height, or be outside the walkable area. Undo and
+try another point in that case.
+
 ## Check the patch on the cartridge game
 
 **Export IPS** (`studio_export_ips`) rebuilds all applied GCL edits on a fresh

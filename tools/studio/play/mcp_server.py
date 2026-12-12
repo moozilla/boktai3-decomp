@@ -72,6 +72,11 @@ TOOLS = {
                     "Use preview to see the plan. Changes pause and save one undo point. Step to redraw.",
                     schema({"changes": {"type": "array", "items": CHANGE, "minItems": 1, "maxItems": 64},
                             "preview": BOOL, "name": TEXT}, ["changes"]), "edit"),
+    "studio_place_player": ("Make a traced player position permanent in this room's entrance script. "
+                            "Use the player's ref. Omit x and z to use their current floor coordinates "
+                            "after a drag or supply signed game coordinates. Preview first to see the GCL change. "
+                            "Applying replays from Continue and saves an undo frame. Check spawn and final position separately.",
+                            schema({"ref": REF, "x": NUMBER, "z": NUMBER, "preview": BOOL}, ["ref"]), "place_player"),
     "studio_move": ("Move an actor's feet to screen pixels x,y (240×160) or offset by dx,dy, keeping height. "
                     "Saves an undo point and pauses. Allow two frames to draw the result.",
                     schema({"ref": REF, "x": NUMBER, "y": NUMBER, "dx": NUMBER, "dy": NUMBER,

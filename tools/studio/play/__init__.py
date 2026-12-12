@@ -23,7 +23,7 @@ FORMATS = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8
            ".wasm": "application/wasm", ".png": "image/png"}
 ASSETS = {"play.html": HERE / "play.html", "play.css": HERE / "play.css",
           "play.mjs": HERE / "play.mjs", "session.mjs": HERE / "session.mjs", "scripts.mjs": HERE / "scripts.mjs",
-          "compare.mjs": HERE / "compare.mjs",
+          "compare.mjs": HERE / "compare.mjs", "placement.mjs": HERE / "placement.mjs",
           "game.wasm": WASM, "rom.gba": ROM, "types.json": TYPES,
           "agent/gameapi.mjs": PORT / "agent/gameapi.mjs"}
 for name in ("worker.js", "director.mjs", "live-scripts.mjs", "poll-log.mjs", "actor.mjs", "rewind.mjs", "live-actors.mjs", "run-game.mjs", "audio.js"):

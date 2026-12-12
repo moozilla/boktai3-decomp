@@ -67,6 +67,7 @@ export function createSession({ canvas, onState, onError }) {
         const arrival = state => {
           clearTimeout(s.timer);
           s.ready = true;
+          s.arrivalFrame = state.frame;
           onState(state);
           done(state);
         };
@@ -135,5 +136,5 @@ export function createSession({ canvas, onState, onError }) {
   return { command, input, boot, close, enableSound,
     get ready() { return !!game?.ready; }, get checkpoint() { return game?.save; },
     get paused() { return game ? !!Atomics.load(game.control, 2) : true; },
-    get frame() { return game?.frame; } };
+    get frame() { return game?.frame; }, get arrivalFrame() { return game?.arrivalFrame; } };
 }

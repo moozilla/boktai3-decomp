@@ -1,9 +1,11 @@
 // GCL source is compiled by the local project linker. Only the resulting
 // procedure and its directory entry enter the running game.
+import { createPlacement } from './placement.mjs';
+
 const $ = id => document.getElementById(id);
 const showName = row => row.name?.startsWith('proc_') ? 'Procedure ' + row.id : row.name;
 const memoryAddress = n => '0x' + n.toString(16).padStart(8, '0').toUpperCase();
-const actions = new Set(['script', 'scripts', 'apply_script', 'revert_script', 'export_ips']);
+const actions = new Set(['script', 'scripts', 'apply_script', 'revert_script', 'export_ips', 'place_player']);
 
 export async function api(action, payload) {
   const response = await fetch('/api/play/script/' + action, {
@@ -27,6 +29,8 @@ function changeText(cmd, previous) {
 
 export function createScriptPanel({ session, execute, toast }) {
   const drafts = new Map();
+  const placement = createPlacement({ session, execute, api, read, sync, toast,
+    dirty: id => drafts.has(id), apply: command });
   let current, scene, state, serial = 0, busy = false;
   const source = $('program');
   const opened = () => !$('story').hidden;
@@ -56,11 +60,14 @@ export function createScriptPanel({ session, execute, toast }) {
     serial++;
     current = state = scene = null;
     drafts.clear();
+    placement.reset();
     $('edit-count').textContent = '';
+    $('export-take').hidden = true;
     actorMode();
   }
   function setScene(id) { scene = id; }
   function birth(a) {
+    placement.update(a);
     const origin = a?.origin;
     $('birth').hidden = !origin?.chain.length;
     if ($('birth').hidden) return;
@@ -101,6 +108,7 @@ export function createScriptPanel({ session, execute, toast }) {
     const count = state.edits.length;
     $('edit-count').textContent = count ? '· ' + count : '';
     $('patch').disabled = !count || busy;
+    $('export-take').hidden = !count;
     $('patch').textContent = count ? 'Export IPS (' + count + ')' : 'Export IPS';
     return state;
   }
@@ -182,7 +190,8 @@ export function createScriptPanel({ session, execute, toast }) {
       : 'Apply on the next call, or replay from just before the room loads. Only script edits go into the IPS.');
   }
 
-  async function command(cmd) {
+  async function command(cmd, position) {
+    if (cmd.action === 'place_player') return placement.command(cmd);
     if (cmd.action === 'scripts') return sync();
     if (cmd.action === 'script') {
       const row = await read(cmd.id, cmd.address);
@@ -202,6 +211,7 @@ export function createScriptPanel({ session, execute, toast }) {
         a.href = 'data:application/octet-stream;base64,' + patch;
         a.click();
       }
+      if (!opened()) toast('Exported ' + receipt.bytes + ' bytes of script changes.');
       message('Exported ' + receipt.bytes + ' bytes. A copy and its sources are in ' + receipt.directory + '.');
       return receipt;
     }
@@ -226,7 +236,7 @@ export function createScriptPanel({ session, execute, toast }) {
           message('Compiled ' + compiled.size + ' bytes. The game is unchanged.');
           return { id, preview: true, size: compiled.size, oldSize: previous.size, source: text };
         }
-        edit = { ...compiled, source: text };
+        edit = { ...compiled, source: text, placement: position };
       }
       if (version !== serial) throw new Error('The selected script changed while compiling');
       message(entrance ? 'Playing the entrance…' : 'Installing the new procedure…');
@@ -263,7 +273,7 @@ export function createScriptPanel({ session, execute, toast }) {
     if (drafts.delete(current.id)) return open(current.id);
     await execute({ action: 'revert_script', id: current.id, when: state?.canReplay ? 'entrance' : 'next' });
   });
-  $('patch').onclick = run(() => execute({ action: 'export_ips', download: true }));
+  $('export-take').onclick = $('patch').onclick = run(() => execute({ action: 'export_ips', download: true }));
   return { setScene, birth, reset, command, refreshVariables, get busy() { return busy; }, handles: cmd => actions.has(cmd.action),
     get dirty() { return drafts.size || state?.edits.length; },
     async restored() {

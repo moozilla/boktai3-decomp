@@ -275,7 +275,7 @@ async function execute(cmd) {
     if ((marks.length || scripts.dirty) && !cmd.discard) throw new Error('This tab has saved frames. Confirm discard before switching checkpoints.');
     result = await load(cmd.save);
   } else {
-    const change = ['apply_script', 'revert_script'].includes(cmd.action);
+    const change = ['apply_script', 'revert_script', 'place_player'].includes(cmd.action);
     const before = change ? screen.toDataURL() : null;
     result = scripts.handles(cmd) ? await scripts.command(cmd) : await session.command(cmd);
     const saved = result.bookmark || result.undo;
@@ -377,7 +377,7 @@ screen.onpointerup = run(async e => {
   const dx = x - drag.x, dy = y - drag.y;
   if (x < 0 || x >= 240 || y < 0 || y >= 160 || Math.abs(dx) + Math.abs(dy) < 2) return;
   await drag.ready;
-  await edit({ action: 'move', ref: drag.a.ref, dx, dy });
+  await edit({ action: 'move', ref: drag.a.ref, dx, dy, name: 'Before moving ' + pretty(drag.a.name) });
 });
 screen.onpointercancel = () => { holding = null; $('ghost').hidden = true; };
 screen.onpointerleave = () => { if (!holding) outline(session.paused && diagram.find(a => a.ref === active)); };
@@ -480,7 +480,7 @@ $('build').onclick = run(async () => {
 // by the stdio client and no agent command can evaluate a script here.
 let pairing = null;
 const agentLabels = {
-  compare: 'Checked in mGBA', scripts: 'Checked recent scripts', script: 'Read script source', apply_script: 'Applied a script',
+  place_player: 'Moved the entrance', compare: 'Checked in mGBA', scripts: 'Checked recent scripts', script: 'Read script source', apply_script: 'Applied a script',
   revert_script: 'Reset a script', export_ips: 'Exported an IPS patch',
   view: 'Looked at the game', checkpoints: 'Searched the save bank', open: 'Opened a checkpoint',
   play: 'Handed back the controls', pause: 'Paused', step: 'Played input', move: 'Moved an actor',

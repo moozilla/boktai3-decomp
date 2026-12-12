@@ -47,7 +47,10 @@
       <div id="shelf">
         <div class="row"><h2>Saved frames</h2><span>In this session</span></div>
         <div id="marks"></div>
-        <button id="review" class="link" aria-haspopup="dialog" hidden></button>
+        <div id="evidence" class="row">
+          <button id="review" class="link" aria-haspopup="dialog" hidden></button>
+          <button id="export-take" class="link" hidden>Export IPS</button>
+        </div>
       </div>
     </section>
     <aside id="details" aria-label="Explore the current scene">
@@ -69,6 +72,9 @@
         <div id="move" hidden>
           <div id="axes"></div>
           <p class="muted">Drag in the game to move across the floor. Y sets height.</p>
+          <div class="row" id="spawn" hidden>
+            <small id="spawn-info"></small><button class="link" id="place-here">Use as entrance</button>
+          </div>
         </div>
         <div id="properties" hidden>
           <input type="search" id="filter" placeholder="Find a field…" aria-label="Find an actor field" autocomplete="off">
@@ -105,6 +111,15 @@
   <footer><div><kbd>↑↓←→</kbd> Move <kbd>Z</kbd> A <kbd>X</kbd> B <kbd>Space</kbd> Pause <kbd>R</kbd> Rewind</div>
     <span>Local play · Battery saves stay untouched.</span></footer>
 </main>
+<dialog id="placement" aria-labelledby="placement-title">
+  <form method="dialog" class="row">
+    <div><div id="placement-summary" class="eyebrow"></div><h2 id="placement-title">Move the entrance</h2></div><button>Cancel</button>
+  </form>
+  <p id="placement-notice"></p>
+  <pre id="placement-change"></pre>
+  <p id="placement-help">The game will calculate the new floor height. Scripted movement and nearby enemies can move the player before you take control. The current frame will be saved.</p>
+  <div class="row"><small id="placement-build"></small><button id="confirm-placement">Replay entrance</button></div>
+</dialog>
 <dialog id="comparison" aria-labelledby="check-title">
   <form method="dialog" class="row">
     <div><div class="eyebrow" id="check-place"></div><h2 id="check-title">Replaying in mGBA…</h2></div><button>Close</button>
