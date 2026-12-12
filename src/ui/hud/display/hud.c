@@ -1,4 +1,5 @@
 #include "ui/hud/hud.h"
+#include "engine/video/render.h"
 #include "player/slots.h"
 #include "system/clock/sun_clock.h"
 #include "link/session/link_session_state.h"
@@ -6,7 +7,6 @@
 #include "engine/word_flags.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
 
-extern u16 gBgPaletteBank13Color12;
 
 void Hud_DrawHealthMeterCells(struct SceneHudState *hud, s32 mode, s32 x, s32 y, s32 cap, s32 value,
                               s32 maximum)
