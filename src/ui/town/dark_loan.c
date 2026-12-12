@@ -653,51 +653,53 @@ s32 DarkLoan_GetDefaultRate(void)
 
 enum DarkLoanRateSource { DARK_LOAN_RATE_HUD, DARK_LOAN_RATE_SCRIPT, DARK_LOAN_RATE_DEFAULT };
 
-/* HUD input is checked at full width. A script keyword clamps the stored halfword.
- * With no keyword the script supplies the game default unchanged. */
+/* SceneHud passes its byte-sized -O option as a word. An invalid value asks
+ * for the current solar rate. A standalone -R instead clamps the halfword
+ * that the panel stored. Absent -R, its caller already supplied the default. */
 static inline void DarkLoan_SetRate(struct DarkLoanScreen *panel, u32 rate, s16 source)
 {
-    u16 *field;
+    u16 *storedRate = NULL;
 
     if (source == DARK_LOAN_RATE_HUD) {
         panel->rate = rate;
         if (rate < 2 || rate > 9) {
-            field = &panel->rate;
-            *field = DarkLoan_GetDefaultRate();
+            storedRate = &panel->rate;
+            *storedRate = DarkLoan_GetDefaultRate();
         }
     } else {
-        field = &panel->rate;
-        *field = rate;
+        storedRate = &panel->rate;
+        *storedRate = rate;
     }
+
     if (source == DARK_LOAN_RATE_SCRIPT) {
-        if (*field < 2)
-            *field = 2;
-        if (*field > 9)
-            *field = 9;
+        if (*storedRate < 2)
+            *storedRate = 2;
+        if (*storedRate > 9)
+            *storedRate = 9;
     }
 }
 
 s32 DarkLoan_InitializeFromScript(struct DarkLoanScreen *panel)
 {
     u32 callbackPc;
-    if (Script_SeekToKeyword(0x52)) {
+    if (Script_SeekToKeyword('R')) {
         DarkLoan_SetRate(panel, Script_GetValue(), DARK_LOAN_RATE_SCRIPT);
     } else {
         DarkLoan_SetRate(panel, DarkLoan_GetDefaultRate(), DARK_LOAN_RATE_DEFAULT);
     }
-    if (Script_SeekToKeyword(0x64))
+    if (Script_SeekToKeyword('d'))
         panel->confirmScript = Script_GetValue();
     else
         panel->confirmScript = 0;
-    if (Script_SeekToKeyword(0x65))
+    if (Script_SeekToKeyword('e'))
         panel->exitScript = Script_GetValue();
     else
         panel->exitScript = 0;
-    if (Script_SeekToKeyword(0x6F))
+    if (Script_SeekToKeyword('o'))
         panel->displayMode = Script_GetValue();
     else
         panel->displayMode = 0;
-    if (Script_SeekToKeyword(0x72))
+    if (Script_SeekToKeyword('r'))
         callbackPc = Script_GetTextSourcePc();
     else
         callbackPc = 0;
