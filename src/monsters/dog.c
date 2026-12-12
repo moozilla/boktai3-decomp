@@ -1,4 +1,4 @@
-#include "scene/motion/scene_actor_gate.h"
+#include "scene/actor/scene_actor_action.h"
 #include "scene/motion/scene_actor_chase_direct_arrival.h"
 #include "global.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
@@ -1210,8 +1210,6 @@ void Dog_OnReactionCleanup(void)
 
 s32 Mod(s32, s32);
 
-void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
-
 void Dog_UpdateDefeatFinish(struct ChaseActor *actor, s32 frame);
 
 void Dog_UpdateDefeatDelay(struct ChaseActor *actor, s32 frame)
@@ -2024,21 +2022,11 @@ s32 Dog_ChooseReactionBehavior(struct ChaseActor *actor)
 
 void Dog_UpdateArrivalAnimation(struct ChaseActor *a);
 
-void SceneActorBehavior_CallActionScript(u8 *);
-
 void Dog_UpdateScriptedAction(struct ChaseActor *actor)
 {
-    u32 flag;
     if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
         SceneActorChase_SetControl(actor, Dog_UpdateArrivalAnimation, 10);
-        actor->base.body.direction = actor->base.tracking.heading;
-        SceneActorAttachment_ReplaceResponseSlot(actor, 0, 0, actor->base.category);
-        SceneActorBehavior_CallActionScript((u8 *)actor);
-        SceneActorChase_GroupSetFlags(&actor->group, 4);
-        flag = 0x80;
-        flag |= actor->base.motionFlags;
-        actor->base.motionFlags = flag;
-        actor->group.common.gate.counter = actor->group.common.gate.duration;
+        SceneActorChase_StartScriptedAction(actor);
     }
     if (actor->base.stepDone)
         Dog_SelectTargetAction(actor);
