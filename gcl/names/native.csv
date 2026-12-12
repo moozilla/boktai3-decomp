@@ -2,6 +2,7 @@ key,name,callback,confidence,evidence
 0272,PlayerName_Set,PlayerName_SetFromScript,high,"540 passes the default player name in -n to 08227888"
 02A7,Options_Set,Options_SetParametersFromScript,high,"081DBA54 Options_UpdateScreen calls p on exit then dispatches c, s, r or x by choice"
 0314,SolarCalibration,SolarCalibration_Create,high,081DBFEC Creates the sensor setup screen. 1465 invokes this from Options and 1464 from startup
+0412,Palette_StartSlide,Palette_StartSlideFromScript,high,080035C0 reads start target and duration in that order
 055A,CoffinBike_SaveRiderLife,CoffinBike_SaveRiderLife,high,08116BCC Copies participant zero life into GameState 0x758 in 6334. A green pickup increased this snapshot by 200 on course 2193
 058D,Text_SetSilentCharacter,Text_SetSilentCharacterFromScript,high,"540 passes the silent character text in -s to 0822824C"
 061E,Player_Idle,ScriptActor_IdleFromScript,high,0815CB58 PlayerCue_Idle enters script control and starts idle variant one
@@ -45,6 +46,7 @@ key,name,callback,confidence,evidence
 31A8,Player_RestrictActions,Player_RestrictActionRequestsFromScript,high,0815AD60 Sets player zero actionRequestRestricted to 1. Called after loading the smith and other town shops
 31FE,DisplayTrack_MoveTo,DisplayTrack_SetTargetFromScript,high,08054BD4 Reads an absolute XYZ target and optional move duration. 1074 lowers a tile by 32 on contact
 31FF,Solar_GetLevel,Solar_GetLevel,high,0822C220 reads the sunlight level cached by 554 and used for the Vorn+ darkness check in 1640
+33AA,Background_QueueCommand,Background_QueueCommandFromScript,high,08002234 queues up to eight arguments. 883 uses command 6 to replace both drift values
 34C2,DisplayTrack_Show,DisplayTrack_ShowFromScript,high,08054C7C DisplayTrack_FindFromScript locates the tag. Complements F661 when 1075 shows an entry
 352D,MessageWindow_SetString,MessageWindow_SetStringReferenceFromScript,high,"0803107C passes index and string reference to MessageWindow_SetStringArgument, for example 985"
 3578,TitleDisplay_Set,TitleDisplay_SetFromScript,high,"081EB724 fills the title timeout and callbacks from 1432 and 1433"
@@ -183,6 +185,7 @@ C52A,BikeCourse,SceneTilemap_CreateFromScript,high,081110F8 Loads the column str
 C5BD,LinkPanel_SetTime,LinkPanel_SetTimeFromScript,high,0810BDB4 1275 passes the participant and finish time from the paired bikes in 1276
 C6AA,Hud_SetMode,Hud_SetModeFromScript,high,"0817809C passes -m to the HUD manager; paired with the message window in 1019 and 1025"
 C913,TileAnimation_Configure,TileAnimation_Configure,high,08019840 Sets frame sources destinations and durations per channel. 2591 creates three independent channels
+CA7D,Palette_ReplaceResource,Palette_ReplaceResourceFromScript,high,08003540 reads set slot resource and flags before replacing one palette resource
 CAEE,Camera_SetFollow,Camera_SetFollowFromScript,high,"082268C0 receives target and frames and optional mode during both scale cutscenes"
 CB19,Player_FillActionGauge,Player_InitField42C,high,0815A6F4 Sets player zero statHundredths to 1000. Player_SaveStateSnapshot records this at GameState 608
 CC28,Hud,Hud_Create,high,08179298 Hud_Create. The link setup 1273 requests HUD mode eight

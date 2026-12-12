@@ -564,3 +564,14 @@ D774,i,initial_mode,,081D2D1C Kuro_Create chooses the starting state
 5517,t,talk_proc,,0802E468 Stores actor script consumed on interaction by 0802E188
 5517,u,enabled,,0802E468 Sets actor enabled
 54C1,i,map_id,map ID,0816B7A8 sets bit i of GameState map_reveal_mask. 1122 passes the item index for reward type one
+33AA,t,layer,,08002234 builds the command list and passes layer type and the collected parameters
+33AA,r,type,,08002234 builds the command list and passes layer type and the collected parameters
+33AA,p,parameters,,08002234 builds the command list and passes layer type and the collected parameters
+0412,s,start,,080035C0 forwards the three values to Palette_StartSlide
+0412,a,target,,080035C0 forwards the three values to Palette_StartSlide
+0412,t,frames,,080035C0 forwards the three values to Palette_StartSlide
+CA7D,s,set,,08003540 forwards the four values to Palette_ReplaceResource
+CA7D,i,slot,,08003540 forwards the four values to Palette_ReplaceResource
+CA7D,n,resource,,08003540 forwards the four values to Palette_ReplaceResource
+CA7D,f,flags,,08003540 forwards the four values to Palette_ReplaceResource
+DD91,p,choices,,080311F0 copies this list into choices and counts entries. 1021 supplies three callbacks

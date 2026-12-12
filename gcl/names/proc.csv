@@ -17,6 +17,7 @@ proc,name,params,confidence,evidence
 553,scene_common_init,,medium,calls 554 (reset scene state) and 558 (elapsed days); every scene entry calls it
 554,scene_reset_state,,low,resets the actor manager mode and script work area (r700[0x28]..)
 555,set_dungeon,dungeon,high,"GameState_SetArea receives the ID, Script_SaveVariables then commits gs[0x5ac]"
+556,set_dungeon_at_entrance,"dungeon,entrance",high,Compares the saved appearance point before calling set_dungeon. 6211 checks both 104 and 103
 557,reset_dungeon_on_entry,dungeon,high,Sets area with 555. Appearance points 1–6 reset switch and candle arrays and run dungeon-specific resets 571–580
 558,update_elapsed_days,,low,compares the saved date r708[0xc2..0xc6] with today (r700[0x56..]); prints 日数差を取得 (got the day difference)
 560,days_between,"year,month,day,previous_year,previous_month,previous_day",high,Signed date difference through FBC1. Returns magnitudes of 65000 for year gaps at least 100
@@ -49,16 +50,19 @@ proc,name,params,confidence,evidence
 874,is_dark_light_phase,refresh,high,"SunClock_GetLightPhase returns 0 4 5 on the night branch of 1640, confirmed by Wanted hint 4976"
 875,advance_story,value,high,"story = max(story, value)"
 876,load_stage_raw,"map,tileset,hp",medium,"the loader 884/885 wrap (docs/ASSETS.md, Stage scripts)"
+877,load_bg3_and_optional_terrain,"map,unused_tileset,hp,unused_resource,index",high,Like 876 but loads only map index arg5 on BG3. The matching tileset and fourth arguments of 2822 are ignored
 878,load_background_layer,"name,tiles,scroll,data",medium,Background_LoadTiles/LoadMaps on layer 2
 879,spawn_background,"name,map,,,",medium,a Background actor (the c_f/c_i/c_d options)
 880,spawn_background_anchored,"name,map,p,i,f,a,b",medium,"spawn Background(name, c_f=131|f, c_i, c_d, p, A=(a, b))"
 881,spawn_background_layer,"name,map,p,i,flags,x,y,scroll_x,scroll_y,clip_w,clip_h",medium,"spawns Background with a layer offset (x/8, y/8), centre (+120, +80) and clip"
+883,set_background_drift,"layer,x,y",high,Queues command 6 on the chosen layer. The first two operands replace driftX and driftY in the background controller
 884,load_stage,"map,tileset,hp",high,loads the stage (docs/ASSETS.md); 194 stages follow it with proc_888
 885,load_stage_alt,"map,tileset,hp",medium,wraps 876 like 884 (docs/ASSETS.md)
 886,spawn_area_effect,"count,resource,mode",high,creates 7BBC. TileAnimation reads tile count with -s and resource and mode from -p and -m
 887,spawn_scanline_wave,"name,target,mode,amplitude,step,period",high,only spawns ScanlineWave
 888,set_stage_palette,"palette,,",high,"the stage BG palette resource (docs/ASSETS.md, Stage palettes)"
 892,spawn_palette_controller,"value_p,value_d,,,,,,",medium,sub_080033FC (src/effects/palette/palette_controller.c)
+893,start_palette_transition,"from_palette,to_palette,frames,then_proc",high,Loads resources into sets zero and one. Starts the slide to 64 and schedules the optional callback for its end
 894,spawn_terrain_overlay,"key,count",medium,"sub_080040F8 (src/scene/terrain/terrain_overlay.c): a TerrainOverlay task, n = actor count (default 8)"
 895,set_camera_area,box,medium,called with the camera box A679 (docs/ASSETS.md)
 896,area_trap,"box,floor",high,Trap_DispatchEvent passes the first -w as callback slot seven. The player saves map_floor and the coffin saves return_floor
@@ -149,6 +153,7 @@ proc,name,params,confidence,evidence
 1016,begin_event,"mode,flag",medium,"gates script control and sets terrain marker mode; mode bit 0 goes into the control flag and flag 1 makes the actor stand"
 1018,end_event,,medium,"calls 1017 then ScriptActor_ResetActionState. Paired with begin_event in 1668"
 1019,open_message_window,proc,medium,"opens the message window (sub_080311F0, bottom rows; top during story 190-191) continuing with proc"
+1021,open_message_with_callbacks,"on_close,second_proc,third_proc",high,Installs the first procedure via 1019 and passes all three IDs to DD91. Trinity uses 1716 to close and 1714 and 1715 for effects
 1022,message_then,proc,medium,"proc_1019 with r700[0xb.1] set; follows a message (1C64), e.g. proc_1022(0x1392) continues with proc 5010"
 1024,close_message_window_if_open,,medium,gs[0x86c] = 0 and sub_08030C78 when the window is open
 1025,close_message_window,,medium,proc_1024 then sub_0817809C(m=7)
@@ -511,6 +516,15 @@ proc,name,params,confidence,evidence
 1685,hide_dream_keyframe,,medium,"cutscene 3 script hides the keyframe attached to actor 116"
 1687,spawn_ratatosk_at_ground,"x,z,direction,mode",high,"spawns Ratatosk (key 1E93) at the floor height and sets direction; bound by the Puppeteer cutscene"
 1696,end_actor_script_control,"id,mode",medium,Actor_EndScriptControl(actor_name_of(id)); the pair of begin_actor_script_control
+1708,pan_farewell_backdrop,,high,2826 starts this repeating BG3 pan and the 128 frame delay to 1709. The last position leads to Sabata’s farewell in text 1986
+1709,advance_farewell_dialogue,,high,Switch on the scene’s message step beginning at 1975. Each earlier reply schedules 1710
+1710,queue_next_farewell_line,,high,Closes the window then schedules 1709 after 30 frames
+1711,end_sabata_farewell,,high,Closes the final text 1986 and fades for 128 frames before the Continue script
+1712,queue_trinity_account,,high,6214 schedules the window in 1713 after the 256 frame fade
+1713,show_trinity_account,,high,Message 1990 begins the Dark Era account. Three procedures are supplied to 1021
+1714,shift_trinity_palette,,high,1713 passes this to the window. 893 starts the 720 frame slide from palette 663D to 673D
+1715,fade_trinity_backdrop,,high,1713 passes the black 256 frame fade to the window
+1716,end_trinity_account,,high,Closes the message and resumes via the Continue script after 60 frames
 1718,spawn_particle_burst,,high,RepeatBlock launches 60 effects at a fixed position with randomized velocities and lifetimes
 1737,play_vanargand_finale_sound_761,,medium,"plays tracked song 761 from the last petrification scene 135"
 1742,play_dream_sound_742,,medium,"plays sound 742 in the Puppeteer and farewell cutscenes (6542 and 6543)"
@@ -675,6 +689,17 @@ proc,name,params,confidence,evidence
 2810,place_prison_guardian_props,,high,Sliding gate pair at CD22 and CD23 plus crystals and other objects
 2811,restore_prison_guardian_reward,,high,Restores the item from table 210 at the center of the arena
 2812,drop_prison_guardian_reward,,high,2809 spawns from table 210 in mode one
+2821,load_prison_farewell_room,,high,2823 chooses the rendering of map 8EB1 by story before the doors in 2825
+2822,load_farewell_backdrop,,high,2824 loads EBBE and spawns layers 3 2 and 1 before the pan in 1708
+2823,st00_19_prison,,high,Stage 26 st00_19. Main playable room. The cutaway in 2824 returns here at entrance 60
+2824,show_sabata_farewell,,high,2829 enters the st00_19 cutaway at 52. The pan in 1708 ends with text 1986 and returns through 2830
+2825,prison_farewell_entrances,,high,Sets spawns and doors in 2823 and registers 2829 at story 28
+2826,begin_sabata_farewell,,high,Fades in the layered scene. Calls 1708 and installs the exit to entrance 60
+2827,return_to_prison_from_story_25,,high,2825 selects this at 25. Goes to prison scene 2814 at 58
+2828,return_to_prison_from_story_27,,high,2825 selects this at 27. Goes to 2823 at 59
+2829,enter_sabata_farewell,,high,Registered at story 28 by 2825. Calls the immediate transition for 2824 at 52
+2830,return_from_sabata_farewell,,high,Installed by 2826. Returns to 2823 at 60 after the farewell
+2831,leave_prison_for_violet_doll,,high,2825 selects this at 29 to go to the violet doll room
 2836,place_prison_mission_rewards,,high,"three placements in 1248 for records 0–2, dungeon 0 in 1202 and 2580"
 2864,finish_darkness_tutorial,,high,2905 ending callback sets the bit for room 39 and restores the HUD
 2896,trinity_count_gone_scene,,medium,"played in the source port (port/agent/play.py callproc 2896 in scene 3243): a step machine on r700[0x119]; step 0 starts scene messages (SceneMessages_ScriptStart -d 28), pans to the hall and spawns a bat (proc_1691); later calls show Trinity's lines text#6045-6053 (""The Count!? Where is he!?""); scene 3243's story-55 trap reaches it through proc_2933 when gs[0x85c] == 6"
@@ -853,6 +878,20 @@ proc,name,params,confidence,evidence
 6173,configure_carmilla_memory_entrance,,high,"6172 sets arrival 57 with callback 6077 and continuation 6174"
 6174,return_from_carmilla_memory,,high,"6173 installs this for the 6160 entrance 62 transition"
 6175,place_petrification_scene_actors,,high,"6160 after the battle selects camera position and NPCs based on entrance 61 or 62"
+6209,load_pile_st02_room,,high,6211 loads 37F4 before story 85 and 39A3 afterwards. Both use collision data 8934
+6210,load_trinity_backdrop,,high,6212 loads 04FF on two background layers with palette 663D and a fixed camera
+6211,pile_st02,,high,Stage 516. Populates the playable room in 6209 and 6213 and takes the return from 6221
+6212,show_trinity_account_scene,,high,6220 enters a cutaway of stage 516 at 52. Message 1990 narrates the Dark Era
+6213,pile_st02_entrances,,high,Sets up entrances and selects the next scene for story values through 92 including the cutaway via 6220
+6214,begin_trinity_account,,high,Fade in. Queue Trinity’s text via 1712 and install the Continue callback 6221
+6215,arm_pile_st02_tether_trigger,,high,Before story 85 the registered 4CA7 trigger calls 6180 when saved tether mode is 6
+6217,return_to_pile_st02,,high,6213 before story 85. Skips region backup and moves to 6211 at 47
+6218,enter_pile_battle_stage,,high,6213 at story 85. Skips region backup and moves to 6195 battle_drive_st03 at entrance 102
+6219,enter_pile_st02_01,,high,6213 at story 86 or 87. Skips region backup and moves to the sound scene at 47
+6220,enter_trinity_account,,high,6213 selects this at story 88 through 91. Enters the cutaway 6212 at 52
+6221,return_from_trinity_account,,high,6214 installs this to return to the stage at 62 after the window closes
+6222,leave_pile_st02,,high,6213 at story 92. Goes to the overworld at 119
+6223,play_pile_st02_music,,high,6211 selects track 9 0 or 23 by reentry and story with an exception for the cutaway return
 6269,trial_solar_city_loop,,high,6359 slot 0 and course title 2357 in 6357. Calls 6271 in mode one
 6270,link_solar_city_loop,,high,1273 link setup and 6271 in mode two. Same layout as trial 6269
 6271,setup_solar_city_loop,mode,high,C52A loads columns 2193 and events 2192. 6359 slot 0 through 6269 and title 2357
@@ -946,6 +985,7 @@ proc,name,params,confidence,evidence
 6560,enter_title_card,,high,"6559 configures entrance 61 in place"
 6561,finish_title_card,,high,"completion of 6559; waits 130 frames then enters Sealed Prison scene 2698"
 6614,record_ending,,high,sets one bit for each of the four ending codes and saves the resulting mask before scene 6616
+7704,play_prison_farewell_music,,high,2823 selects track 82 at story 28 and skips the regular track on entrance 125
 7720,save_mission_result,,high,"saves the three mode bits, success flag, rank and timer. Restarts unless 1217 set the failure bit"
 7723,town_visitor_time_slot,,high,"Returns 0 through 4 in three-hour blocks from 06 to 21, otherwise 5. Used to place visiting actors"
 8796,place_character,"id,x,z,direction,near_range,proximity_range,talk_proc",high,BB34 or 8EA3 calls Actor_InitBehaviorFromScript 0802E698. The second and third w operands set near and proximity ranges. Option t stores the talk script for 0802E188

@@ -38,3 +38,8 @@ r700:0x2cf:t2,4055 4056,forest_switch_5_latched,high,4052 supplies 4055 as switc
 r700:0x2cd:t2,4178 4181 4184,forest_switch_6_pressed,high,4177 supplies press 4178 and release 4181. 4184 requires all three current values
 r700:0x2ce:t2,4179 4182 4184,forest_switch_7_pressed,high,4177 supplies press 4179 and release 4182. 4184 requires all three current values
 r700:0x2cf:t2,4180 4183 4184,forest_switch_8_pressed,high,4177 supplies press 4180 and release 4183. 4184 requires all three current values
+r700:0x130:t1,1708,farewell_bg3_x_tenths,high,160 divided by ten restores the starting BG3 drift of 16 and steps down by three tenths
+r700:0x132:t1,1708 1709,farewell_bg1_x_tenths,high,2822 starts BG1 at -234. 1709 divides this value by ten before writing drift
+r700:0x134:t1,1708 1709,farewell_bg1_step,high,Subtracted from the foreground offset each update and reduced near the destination
+r700:0x136:t2,1709,farewell_message_step,high,Each case advances to the following message before opening the window
+r700:0x2ec.6:t4,5337 5338,castle_147_shutters_open,medium,5337 queries floor 346 using check_castle_shutters. 5338 enables the warp door at 92 for a true result
