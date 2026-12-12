@@ -1,9 +1,7 @@
 #include "effects/particles/directional_particles.h"
 #include "scene/actor/scene_actor_registry.h"
 #include "engine/engine.h"
-#include "engine/heap.h"
-#include "engine/resource_registry.h"
-#include "engine/math/monster_particle_random.h"
+#include "engine/math/random.h"
 
 s32 ImpactFragment_Update(void *, struct DirectionalParticle *);
 static inline s32 scaleVelocity(s32 value)
@@ -19,19 +17,13 @@ s32 ImpactFragment_Spawn(struct DirectionalParticleSource *source, u32 direction
     union SceneActorRegistryPackedPosition position;
     struct ContactPosition *point;
     s32 speed;
-    u32 randomOrigin, sampleOrigin;
-    const u16 *earlyTable;
     if (!particle)
         return -1;
     motion = &particle->motion;
-    /* The origin cancels when sample addresses become offsets in the physical table. */
-    randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR;
-    earlyTable = (const u16 *)RANDOM_TABLE_ADDR;
-    motion->lifetime = (ParticleRandom_ReadDirectSample(earlyTable) & 7) + 10;
-    speed = (ParticleRandom_ReadDirectSample(earlyTable) & 7) + 24;
+    motion->lifetime = (Random_NextSample() & 7) + 10;
+    speed = (Random_NextSample() & 7) + 24;
     {
         s32 product = gSineTable[(direction + 64) & 255] * speed;
-        sampleOrigin = randomOrigin;
         motion->velocity.x = scaleVelocity(product);
     }
     motion->velocity.y = 0;
@@ -39,17 +31,17 @@ s32 ImpactFragment_Spawn(struct DirectionalParticleSource *source, u32 direction
     point = &position.position;
     *point = *source->position;
     {
-        u32 sample = ParticleRandom_ReadRelativeSample(sampleOrigin, gRandomTable);
+        u32 sample = Random_NextSample();
         s32 coordinate = (u16)point->x - 64;
         position.packed.x = coordinate + (sample & 127);
     }
     {
-        u32 sample = ParticleRandom_ReadRelativeSample(sampleOrigin, gRandomTable);
+        u32 sample = Random_NextSample();
         s32 coordinate = (u16)point->y + 16;
         position.packed.y = coordinate + (sample & 31);
     }
     {
-        u32 sample = ParticleRandom_ReadRelativeSample(sampleOrigin, gRandomTable);
+        u32 sample = Random_NextSample();
         s32 coordinate = (u16)point->z - 64;
         position.packed.z = coordinate + (sample & 127);
     }
