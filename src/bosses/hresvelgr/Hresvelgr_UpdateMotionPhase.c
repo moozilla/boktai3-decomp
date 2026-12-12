@@ -2,27 +2,28 @@
 
 void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, void *, void *, u32, u32, u32);
 void Anim_SetFrameDurationScale(void *, u32);
-void Hresvelgr_SetCosineScaledVelocity(struct HresvelgrTravelActor *, u32, u32);
+void Hresvelgr_SetCosineScaledVelocity(struct HresvelgrTravelActor *, s32, s32);
 
-static inline s32 UpdateMotionAnimation(struct HresvelgrTravelActor *actor)
+static inline bool32 ContinueMotionAnimation(struct HresvelgrTravelActor *actor)
 {
     if (actor->changed) {
         actor->changed = 0;
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 17, 2, 6);
         Anim_SetFrameDurationScale(&actor->animation, 48);
     }
-    if (actor->pulse) {
-        Anim_SetFrameDurationScale(&actor->animation, 64);
-        actor->finished = 1;
-        return 1;
-    }
-    return 0;
+
+    if (!actor->pulse)
+        return TRUE;
+    Anim_SetFrameDurationScale(&actor->animation, 64);
+    return FALSE;
 }
 
-void Hresvelgr_UpdateMotionPhase(struct HresvelgrTravelActor *actor, u32 frame)
+void Hresvelgr_UpdateMotionPhase(void *context, int frame)
 {
-    struct HresvelgrTravelActor *a2;
-    a2 = *(&actor);
-    if (!UpdateMotionAnimation(actor))
-        Hresvelgr_SetCosineScaledVelocity(a2, 12, frame << 2);
+    struct HresvelgrTravelActor *actor = context;
+
+    if (!ContinueMotionAnimation(actor))
+        actor->finished = 1;
+    else
+        Hresvelgr_SetCosineScaledVelocity(actor, 12, frame << 2);
 }
