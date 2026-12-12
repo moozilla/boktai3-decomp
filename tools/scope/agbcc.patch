@@ -1849,7 +1849,76 @@
  	  /* Now scan through the operands looking for a destination operand
 --- a/toplev.c
 +++ b/toplev.c
-@@ -3613,7 +3613,9 @@
+@@ -2970,1 +2970,67 @@
+-    /* We are no longer anticipating cse in this function, at least.  */
++    /* Diagnostic only. If a call argument becomes constant in combine
++       instead of CSE, its pseudo can survive until reload. Model this
++       after CSE while flow and the real allocator still run normally.
++       Identify a final hard argument by the preceding argument pseudo,
++       hard register, and constant. Refuse ambiguous sites. */
++    if (getenv("AGBCC_TRYARG"))
++    {
++        extern char *current_function_name;
++        const char *probe = getenv("AGBCC_TRYARG");
++        int p, h, k, n = 0;
++        rtx i, earlier = NULL_RTX, later = NULL_RTX;
++        if (sscanf(probe, "%d:%d:%d:%n", &p, &h, &k, &n) == 3
++            && n && !strcmp(probe + n, current_function_name)
++            && p >= FIRST_PSEUDO_REGISTER && h >= 1 && h <= 3)
++        {
++            for (i = insns; i; i = NEXT_INSN(i))
++            {
++                rtx set, next, start;
++                int j;
++                if (GET_CODE(i) != INSN || GET_CODE(PATTERN(i)) != SET)
++                    continue;
++                set = PATTERN(i);
++                if (GET_CODE(SET_DEST(set)) != REG || REGNO(SET_DEST(set)) != h
++                    || GET_MODE(SET_DEST(set)) != SImode
++                    || GET_CODE(SET_SRC(set)) != CONST_INT || INTVAL(SET_SRC(set)) != k)
++                    continue;
++                next = next_nonnote_insn(i);
++                if (!next || GET_CODE(next) != CALL_INSN)
++                    continue;
++                start = i;
++                for (j = h - 1; j >= 0; j--)
++                {
++                    start = prev_nonnote_insn(start);
++                    if (!start || GET_CODE(start) != INSN || GET_CODE(PATTERN(start)) != SET)
++                        break;
++                    set = PATTERN(start);
++                    if (GET_CODE(SET_DEST(set)) != REG || REGNO(SET_DEST(set)) != j
++                        || GET_CODE(SET_SRC(set)) != REG || (j == h - 1 && REGNO(SET_SRC(set)) != p))
++                        break;
++                }
++                if (j >= 0)
++                    continue;
++                if (later)
++                {
++                    later = NULL_RTX;
++                    break;
++                }
++                earlier = start;
++                later = i;
++            }
++            if (later)
++            {
++                char *path = getenv("AGBCC_DUMPPRI");
++                FILE *log = path ? fopen(path, "a") : NULL;
++                rtx val = gen_reg_rtx(SImode);
++                emit_insn_before(gen_rtx(SET, VOIDmode, val, SET_SRC(PATTERN(later))), earlier);
++                SET_SRC(PATTERN(later)) = val;
++                INSN_CODE(later) = -1;
++                if (log)
++                {
++                    fprintf(log, "A %s %d %d %d\n", current_function_name, p, h, k);
++                    fclose(log);
++                }
++            }
++        }
++    }
++    /* We are no longer anticipating cse in this function, at least.  */
+@@ -3613,7 +3679,9 @@
          flag_caller_saves = 1;
          flag_force_mem = 1;
          flag_regmove = 1;

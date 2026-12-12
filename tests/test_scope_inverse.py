@@ -176,3 +176,30 @@ unrelated diagnostics
             record = marker
             self.assertNotIn("mismatch", inv.replay(*args, copy=(marker, (24, 6, 48))))
             self.assertEqual(inv.replay(*args, copy=(marker, (24, 6, 50)))["mismatch"], 0)
+
+    def test_constant_argument_requires_one_complete_unambiguous_call_setup(self):
+        r0 = "(set (reg:SI 0 r0) (reg/v:SI 27))"
+        r1 = "(set (reg:SI 1 r1) (reg:SI 31))"
+        imm1 = "(set (reg:SI 1 r1) (const_int 16))"
+        imm2 = "(set (reg:SI 2 r2) (const_int 0))"
+        call = '(set (reg:SI 0 r0) (call (mem:SI (symbol_ref:SI ("Foo")) 0) (const_int 0)))'
+
+        def results(*rows):
+            return list(inv.constant_args(dict(enumerate(rows, 15))))
+
+        self.assertEqual(results(r0, imm1, call), [(16, 15, 27, 1, 16)])
+        self.assertEqual(results(r0, r1, imm2, call), [(17, 15, 31, 2, 0)])
+        self.assertFalse(results(r0, imm1, call, r0, imm1, call))
+        self.assertFalse(results(r0, imm2, call))
+        self.assertFalse(results(r0, imm1, r1, call))
+        self.assertFalse(results(r0, r1, call))
+        self.assertFalse(results(r0, imm1))
+
+    def test_argument_copy_counts_at_start_of_setup(self):
+        a = Allocation(36, 5, 7, 58, 2413, block=0, start=36)
+        b = Allocation(24, 4, 6, 48, 2500, block=0, start=4)
+        points = {0: {4: 13, 8: 17, 10: 19, 58: 68, 60: 70, 62: 72}}
+        self.assertEqual(inv.earlier_local(points, a, b, 17), (24, 6, 50))
+        self.assertIsNone(inv.earlier_local(points, a, b, 13))
+        self.assertIsNone(inv.earlier_local(points, a, b, 68))
+        self.assertIsNone(inv.earlier_local(points, replace(a, block=None), b, 17))

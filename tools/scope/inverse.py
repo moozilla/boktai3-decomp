@@ -317,6 +317,35 @@ def reload_adds(rtl, greg, hard):
             yield uid, new, d, x, k
 
 
+def constant_args(rtl):
+    """Literal final call arguments preceded by the earlier argument copies."""
+    assign = re.compile(r"\(set \(reg:SI ([1-3]) r\1\) \(const_int (-?\d+)\)\)")
+    move = re.compile(r"\(set \(reg:SI ([0-2]) r\1\) \(reg(?:/\w)*:SI (\d+)\)\)")
+    rows = list(rtl.items())
+    candidates = defaultdict(list)
+    for i, ((uid, op), (_, after)) in enumerate(zip(rows, rows[1:])):
+        m = assign.fullmatch(op)
+        if not m or "(call " not in after:
+            continue
+        h, k = map(int, m.groups())
+        prior = [move.fullmatch(r) for _, r in rows[max(0, i - h):i]]
+        if len(prior) == h and all(x and int(x[1]) == j for j, x in enumerate(prior)):
+            candidates[int(prior[-1][2]), h, k].append((uid, rows[i - h][0]))
+    for key, locations in candidates.items():
+        if len(locations) == 1:
+            yield (*locations[0], *key)
+
+
+def earlier_local(points, a, b, uid):
+    """Would one earlier instruction slot before UID strictly invert the order?"""
+    if a.block is None or priority(b.refs, b.live + 2) >= a.priority:
+        return
+    for slot, u in points[b.block].items():
+        if (u == uid and b.start < slot <= b.start + b.live
+                and not a.start < slot <= a.start + a.live):
+            return b.pseudo, b.refs, b.live + 2
+
+
 def earlier_copy(draft, a, b, uid, dest, source):
     """Predict whether moving a copy before allocation can reverse a race.
 
@@ -332,12 +361,8 @@ def earlier_copy(draft, a, b, uid, dest, source):
         if dest == d == a.pseudo and sets == [(uid, 1)] and priority(a.refs + 2, a.live + 1) > b.priority:
             return a.pseudo, a.refs + 2, a.live + 1
         return
-    if d in (a.pseudo, b.pseudo) or priority(b.refs, b.live + 2) >= a.priority:
-        return
-    for slot, u in draft.points[b.block].items():
-        if (u == uid and b.start < slot <= b.start + b.live
-                and not a.start < slot <= a.start + a.live):
-            return b.pseudo, b.refs, b.live + 2
+    if d not in (a.pseudo, b.pseudo):
+        return earlier_local(draft.points, a, b, uid)
 
 
 def replay(scope, src, func, wd, knob, setting, expected=None, copy=None):
@@ -553,6 +578,7 @@ def run(scope, src, func, env, against=None):
                 print("    Check the EWRAM layout and Random_NextSample() for each draw.")
     locations = scope.uid_locations(wd) if seen else {}
     copies = list(reload_adds(draft.rtl, scope.insn_list(wd, "greg"), scope.hard_of(wd))) if seen else []
+    args = list(constant_args(draft.rtl)) if seen else []
     for a, b in decisions(values, seen, conflicts):
         delta = max(1, b.priority - a.priority + 1)
         result = replay(scope, src, func, wd, "AGBCC_PRI", f"{a.pseudo}:+{delta}")
@@ -590,6 +616,18 @@ def run(scope, src, func, env, against=None):
                                copy=new, predicted=predicted, result=result, location=loc, statement=statement))
             print(f"    Reload copy {new} before add {uid}  p{d} = p{x} {k:+#x}  {result['verdict']}")
             print(f"      Earlier copy predicts p{p} {refs}/{live} priority {priority(refs, live)}  {loc}  {statement[:90]}")
+        for uid, start, prev, h, k in args:
+            predicted = earlier_local(draft.points, a, b, start) if thresholds else None
+            if not predicted:
+                continue
+            marker = f"A {name} {prev} {h} {k}"
+            result = replay(scope, src, func, wd, "AGBCC_TRYARG", f"{prev}:{h}:{k}:{name}",
+                            copy=(marker, predicted))
+            loc, statement = scope.source_statement(wd, src, uid)
+            trials.append(dict(kind="argument", contender=a.pseudo, occupant=b.pseudo, operation=uid,
+                               hard=h, constant=k, predicted=predicted, result=result, location=loc, statement=statement))
+            print(f"    Argument r{h} = {k:#x} at {uid} if folded after CSE  {result['verdict']}")
+            print(f"      Look for a computed argument whose last copy disappears at reload.  {loc}  {statement[:90]}")
     if info["counts"] != "MATCH" and not trials:
         print("  No supported one-step reversal. Check ties, reloads or changed instruction shape.")
     output.write_text(json.dumps(report, indent=2) + "\n")

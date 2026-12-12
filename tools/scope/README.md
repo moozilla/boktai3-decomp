@@ -460,6 +460,16 @@ if the inverse trace is missing. No diagnostic settings go into a matching build
   `AGBCC_TRYCOPY=DEST:SRC:IMM:FUNC` in regmove. Confirmation requires both
   the copy marker and the predicted counters. An exact trial identifies a
   sensitive source expression. A C temporary there can disappear in CSE.
+* A literal in the final argument register can hide a missing instruction.
+  If computing it before the hard argument moves would reverse a local
+  priority pair, `AGBCC_TRYARG=PREV:H:K:FUNC` models a constant formed after
+  CSE. PREV is the preceding argument's pseudo, H the last register r1-r3
+  and K the immediate. The post-CSE probe creates one pseudo. Combine,
+  allocation and reload run normally. In Otenko, a mask placed in a byte
+  field for a control experiment becomes 0x10 in combine. Its hard argument
+  copy vanishes at reload but contributes two slots to the projection's
+  span. A scalar literal gets propagated too early. Evidence for a timing
+  change says nothing about whether a made-up field belongs in the source.
 * A rotation ending at r7 can also come from an early **local**. The model
   requires a complete conflicting suffix of r4 through r7. It looks for a later
   high-register resident with lower references per live instruction than the
