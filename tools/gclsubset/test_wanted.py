@@ -1,6 +1,7 @@
 """Cross-check GCL encounter evidence and exercise the stock interpreter."""
 import os
 from pathlib import Path
+import re
 import shutil
 import unittest
 
@@ -39,9 +40,12 @@ class WantedTest(unittest.TestCase):
         self.assertIsNone(wanted.encounter(1500))  # regular-only Ghoul
         for pid, row in p._bank().symbols["procs"].items():
             if "spawnKey" in row:
-                options = [s for s in p.describe(pid)["source"].splitlines() if s.strip().startswith("-")]
+                # A labeled vector can continue over several lines. Match
+                # the options through the end of that native statement.
+                options = re.findall(r"(?m)^\s*-\w+\([^;]*;", p.describe(pid)["source"])
+                used = set(re.findall(r"\blocal\.(\w+)", " ".join(options)))
                 for label in row["locals"].values():
-                    self.assertTrue(any("local."+label in opt for opt in options), (pid, label))
+                    self.assertIn(label, used, (pid, label))
 
     def test_site(self):
         example = next(site for site in rooms.scene(4006)["sites"]
