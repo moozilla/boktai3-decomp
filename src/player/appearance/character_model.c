@@ -175,14 +175,14 @@ void CharacterPreview_InitializePalette(struct CharacterPreviewPalette *paletteS
     for (i = 0; i < 5; i++) {
         struct ModifierDisplayObject *part = &paletteState->target->view.parts[i];
         part->palette = model->activePalette;
-        part->tile = ((struct TilemapPanel *)gSceneCamera)->value38;
+        part->tile = gSceneCamera->nextPreviewTile;
     }
-    panel = (struct TilemapPanel *)gSceneCamera;
-    panel->value38 += 2;
-    if (panel->value38 > 0xafff)
-        panel->value38 = 0xa000;
-    else if (panel->value38 <= 0x9fff)
-        panel->value38 = 0xa000;
+    panel = gSceneCamera;
+    panel->nextPreviewTile += 2;
+    if (panel->nextPreviewTile > 0xafff)
+        panel->nextPreviewTile = 0xa000;
+    else if (panel->nextPreviewTile <= 0x9fff)
+        panel->nextPreviewTile = 0xa000;
 }
 
 void PaletteFlash_SelectPalette(struct CharacterPreviewPalette *flash, s32 mode)
@@ -264,7 +264,7 @@ void ActorSprite_InitPartDrawings(struct ScenePoolActor *actor, struct Character
         Anim_SetKeyframes(part, &model->resource, (u8)animation, 1, 0);
         Anim_Step(part, &model->resource);
         position = &screen;
-        position->x = (actor->position.x >> 12) - ((struct TilemapPanel *)gSceneCamera)->scroll.x;
+        position->x = (actor->position.x >> 12) - gSceneCamera->scroll.x;
         position->y =
             ((actor->position.z + (actor->position.y + actor->restrictionMetric)) >> 12) + 0x5A;
         position->z = z = actor->position.z >> 12;

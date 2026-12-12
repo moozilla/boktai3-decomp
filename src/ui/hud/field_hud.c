@@ -289,7 +289,7 @@ void MeterDisplay_InitializeWidgets(struct FieldHudWidgets *widgets)
         widgets->meterWidgets[i].attribute1A = 0;
     }
     /* The background API still declares this shared pointer with an opaque Camera tag. */
-    widgets->meterScale = Div(((struct SceneArcCamera *)gSceneCamera)->viewportWidth << 5, 100);
+    widgets->meterScale = Div(gSceneCamera->mapSize << 5, 100);
 }
 
 void FieldHud_InitializeNumber(struct FieldHudWidgets *widgets, s32 *source)

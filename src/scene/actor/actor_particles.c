@@ -52,7 +52,7 @@ void Actor_UpdateShadowSpriteParts(struct ActorStats *actor, struct CharacterPre
     s32 delta;
     s32 speed;
     s16 *coordinates = &pos.x;
-    pos.x = (actor->position.x >> 12) - gSceneCamera->x;
+    pos.x = (actor->position.x >> 12) - gSceneCamera->scroll.x;
     coordinates[1] = ((actor->position.z + (actor->position.y + actor->height)) >> 12) + 0x5A;
     coordinates[2] = actor->position.z >> 12;
     for (i = 0; i < 3; i++) {
@@ -61,7 +61,7 @@ void Actor_UpdateShadowSpriteParts(struct ActorStats *actor, struct CharacterPre
     }
     for (i = 3; i <= 4; i++) {
         s32 x = actor->position.x >> 12;
-        pos.x = x - gSceneCamera->x;
+        pos.x = x - gSceneCamera->scroll.x;
         world.y = actor->position.y >> 12;
         world.z = actor->position.z >> 12;
         switch (i) {

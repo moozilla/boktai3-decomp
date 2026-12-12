@@ -24,8 +24,4 @@ s32 SceneDebrisPool_Update(struct DebrisPool *);
 s32 SceneDebrisPool_Destroy(struct DebrisPool *);
 s32 SceneDebrisPool_Initialize(struct DebrisPool *);
 struct DebrisPool *SceneDebrisPool_EnsureSingleton(void);
-struct Camera {
-    u8 unknown0[0x44];
-    s32 x, y;
-};
 #endif

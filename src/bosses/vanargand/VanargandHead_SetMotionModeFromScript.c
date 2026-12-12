@@ -11,7 +11,7 @@ void VanargandHead_SetMotionModeFromScript(void)
     if (actor) {
         u32 mode;
         if (actor->motionMode == 1)
-            actor->position.x = (actor->screen.x + gSceneCamera->x) << 12;
+            actor->position.x = (actor->screen.x + gSceneCamera->scroll.x) << 12;
         mode = Script_GetKeywordValue(0x69, 0);
         actor->motionMode = mode;
         if ((u8)mode == 0) {

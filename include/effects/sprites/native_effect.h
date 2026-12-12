@@ -13,10 +13,6 @@ struct NativeEffectPacked {
 struct NativeEffectPackedBits {
     u32 x : 16, y : 16, z : 16, pad : 16;
 };
-struct Camera {
-    u8 unknown0[0x44];
-    s32 x;
-};
 void ProjectileEffect_SetState(struct ScenePoolSlot *, void (*)(struct ScenePoolSlot *, u32));
 void ProjectileEffect_DestroyEntry(struct ScenePoolSlot *, u32);
 void SpriteEffect_RemoveWithBurst(struct ScenePoolSlot *, u32);

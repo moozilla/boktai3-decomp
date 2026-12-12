@@ -75,8 +75,8 @@ void SpatialIndex_SetPosition(struct SpatialEntry *entry, s32 x, s32 y, s32 z)
     s32 bucket;
     if (!index)
         return;
-    entry->screen.x = entry->position.x - ((struct TilemapPanel *)gSceneCamera)->scroll.x;
-    entry->screen.z = entry->position.z - ((struct TilemapPanel *)gSceneCamera)->scroll.y;
+    entry->screen.x = entry->position.x - gSceneCamera->scroll.x;
+    entry->screen.z = entry->position.z - gSceneCamera->scroll.y;
     if (!index->bucketWidth)
         bucket = 0;
     else

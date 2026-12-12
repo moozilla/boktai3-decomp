@@ -17,7 +17,7 @@ void ActorDisplay_UpdateScreenAnchor(struct DepartureActor *actor)
         if (position->x < threshold)
             position->x = limit;
         screen = &actor->screen;
-        screen->x = (position->x >> 12) - gSceneCamera->x;
+        screen->x = (position->x >> 12) - gSceneCamera->scroll.x;
         y = position->y;
         screen->y = ((position->z + y) >> 12) + 96;
         screen->z = position->z >> 12;

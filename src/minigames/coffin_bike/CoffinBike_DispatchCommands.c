@@ -1,9 +1,6 @@
 #include "global.h"
 #include "minigames/coffin_bike/coffin_bike.h"
-extern struct CoffinBikeCamera {
-    u8 unknown0[0x44];
-    s32 x;
-} *gSceneCamera;
+#include "scene/camera/scene_camera.h"
 extern struct CoffinBikeGlobals {
     u8 unknown0[0x24], bank;
 } *gSceneEventDispatchState;
@@ -59,7 +56,7 @@ s32 CoffinBike_DispatchCommands(struct CoffinBike *p)
     }
     {
         struct CoffinBikePosition *pos = &p->screenPosition;
-        pos->x = (state->position.x >> 12) - gSceneCamera->x;
+        pos->x = (state->position.x >> 12) - gSceneCamera->scroll.x;
         pos->y = ((state->position.z + (state->position.y + state->unk38)) >> 12) + 90;
         pos->z = state->position.z >> 12;
     }

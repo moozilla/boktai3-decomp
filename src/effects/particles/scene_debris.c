@@ -150,8 +150,8 @@ void SceneDebris_UpdateBouncingMotion(struct SceneDebris *debris)
         debris->velocity.y = Div(-debris->velocity.y * debris->restitution, 10);
         debris->velocity.x = Div(debris->velocity.y * debris->restitution, 10);
     }
-    projected.x = debris->position.x - gSceneCamera->x;
-    projected.y = debris->position.y - gSceneCamera->y;
+    projected.x = debris->position.x - gSceneCamera->scroll.x;
+    projected.y = debris->position.y - gSceneCamera->scroll.y;
     projected.z = 0;
     output = (void *)&projected;
     if (!debris->visualType) {
@@ -201,8 +201,8 @@ void SceneDebris_UpdateAnimatedMotion(struct SceneDebris *debris)
     }
     debris->position.x += debris->velocity.x;
     debris->position.y += debris->velocity.y;
-    projected.x = debris->position.x - gSceneCamera->x;
-    projected.y = debris->position.y - gSceneCamera->y;
+    projected.x = debris->position.x - gSceneCamera->scroll.x;
+    projected.y = debris->position.y - gSceneCamera->scroll.y;
     output = (void *)&projected;
     if (!debris->visualType) {
         struct DisplayAnimationSequence *visual = &debris->visual->sequence;

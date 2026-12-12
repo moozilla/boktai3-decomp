@@ -80,7 +80,7 @@ void VanargandHead_UpdatePlayerFollowingDisplay(struct DepartureActor *input, s3
     actor->position.z = actor->fixedZ;
     screen = &actor->screen;
     pos = &actor->position;
-    screen->x = (pos->x >> 12) - gSceneCamera->x;
+    screen->x = (pos->x >> 12) - gSceneCamera->scroll.x;
     y = pos->y;
     screen->y = ((pos->z + y) >> 12) + 96;
     screen->z = pos->z >> 12;

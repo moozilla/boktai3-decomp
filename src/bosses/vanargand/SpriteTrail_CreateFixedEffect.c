@@ -2,17 +2,13 @@
 #include "effects/screen/background_controller.h"
 // confidence=low: SpriteTrail_CreateMotionEffect without the velocity: the end point goes to the
 // slot that function uses for velocity (0x54), and the trail sprites start at the start point.
-struct Camera {
-    u8 pad0[0x44];
-    s32 x;
-};
 void Vector3_CopyComponents(struct TrailVector *, struct TrailVector *);
 s32 Sprite_LinkToList(void *, u32);
 void AnimData_SelectPaletteBank(void *, int);
 static inline void SpriteTrail_Project(struct ContactPosition *out, struct TrailVector *position)
 {
     s32 y;
-    out->x = (position->x >> 12) - gSceneCamera->x;
+    out->x = (position->x >> 12) - gSceneCamera->scroll.x;
     y = position->y;
     out->y = ((position->z + y) >> 12) + 96;
     out->z = position->z >> 12;
