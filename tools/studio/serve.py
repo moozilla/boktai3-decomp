@@ -452,6 +452,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         from experiments.http import routes
         if routes(self, "GET"):
             return
+        import bike
+        if bike.route(self, "GET"):
+            return
         import forge
         if forge.route(self, "GET"):
             return
@@ -672,6 +675,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def post(self):
         from experiments.http import routes
         if routes(self, "POST"):
+            return
+        import bike
+        if bike.route(self, "POST"):
             return
         import forge
         if forge.route(self, "POST"):
