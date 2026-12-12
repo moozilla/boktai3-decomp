@@ -653,7 +653,15 @@ How (2026-10-24):
 * **No ld, objcopy, readelf or objdump**: `fast.place` resolves the
   object's relocations (BL, ABS32, Thumb b/b<cond>) at FUNC's ROM address
   and reads its `$d`/`$t` mapping symbols; `fast.dwarf_lines` decodes the
-  DWARF 2 line program. `SCOPE_LINK=1` runs the old linker path.
+  DWARF 2 line program. `SCOPE_LINK=1` runs the linker path.
+* **Owned data**. For references into this unit's `.rodata` or `.data`,
+  both paths use the section addresses in `symbols/c_rodata.csv`.
+  `fast.place` applies ABS32 relocations in reachable data, including
+  function tables, and checks the contents against the ROM. The dump
+  compile retries without trimming if earlier functions could have
+  contributed data. Use the original source path for multi-function
+  units. A draft outside `src/` inherits the ranges of a unique
+  `FUNC.c` owner only. See [the placement test](../../notes/scope-data_2026-12-12.md).
 * **No cpp on a variant**: `fast_preprocess` caches cpp's output for a
   draft's `#include` block (keyed by its text and the headers' mtimes) and
   passes the C after it through with comments blanked, when that C has no

@@ -185,6 +185,14 @@ default; `full=True` exposes it. UID-based knobs use the required debug compile,
 and `debug_changes_code` explicitly says whether those annotations describe the
 ordinary instruction stream. Diagnostics never overwrite production verdicts.
 
+Target references to the source unit's own strings and tables use
+`symbols/c_rodata.csv`. The evaluator and stock verifier both check the
+referenced sections against the ROM, including their ABS32 references.
+Use the original unit as the source path. An incomplete section can
+require the full translation unit, including other functions defining
+strings. Run `tools/check.py --match-only` on the complete unit for a
+separate linked check.
+
 ## Search representation
 
 Each node contains the complete C source under a frozen context. The context
