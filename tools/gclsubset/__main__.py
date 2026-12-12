@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import director, project, workspace
+from . import director, missions, project, workspace
 
 
 def _id(text):
@@ -28,10 +28,14 @@ def main():
     scene.add_argument("id", type=int)
     scene.add_argument("--to", type=Path, help="write the editable JSON under build/")
     scene.add_argument("--info", action="store_true", help="include callers, choices and packet addresses")
+    tables = commands.add_parser("missions", help="edit rank thresholds, mission rewards and statue layouts")
+    tables.add_argument("--to", type=Path, help="write editable JSON under build/")
+    tables.add_argument("--info", action="store_true", help="include table ranges and script readers")
     build = commands.add_parser("build", help="compile the workspace or selected files into a new image")
     build.add_argument("files", type=Path, nargs="*", help="individual .gcl files (default uses the extracted tree)")
     build.add_argument("--from", dest="root", type=Path)
     build.add_argument("--scene", action="append", type=Path, default=[], help="edited cutscene JSON (repeatable)")
+    build.add_argument("--missions", type=Path, help="edited mission JSON")
     build.add_argument("--rom", type=Path, help="apply on a U33J image containing unrelated edits")
     build.add_argument("-o", "--output", type=Path, default=workspace.DEFAULT / "edited.gba")
     build.add_argument("--layout", choices=("auto", "overlay", "linked", "redirect"), default="auto")
@@ -53,20 +57,20 @@ def main():
         elif args.action == "extract":
             count = workspace.export(args.to, args.ids or None)
             print(f"Wrote {count:,} declarations to {args.to.name}/src")
-        elif args.action == "scene":
-            scene = director.describe(args.id)
+        elif args.action in ("scene", "missions"):
+            entry = director.describe(args.id) if args.action == "scene" else missions.describe()
             if args.to:
                 if args.to.suffix != ".json" or args.to.exists():
                     raise ValueError("choose a new .json output under build/")
-                workspace.save(args.to, workspace.json_bytes(scene["source"]))
+                workspace.save(args.to, workspace.json_bytes(entry["source"]))
             if args.info or not args.to:
-                print(json.dumps(scene if args.info else scene["source"], ensure_ascii=False, indent=2))
+                print(json.dumps(entry if args.info else entry["source"], ensure_ascii=False, indent=2))
         elif args.action == "build":
             dest = workspace.private(args.output)
             if dest.suffix != ".gba" or (args.rom and args.rom.resolve() == dest):
                 raise ValueError("choose a separate .gba output file under build/")
             edits = {}
-            if args.files or args.root or not args.scene:
+            if args.files or args.root or not (args.scene or args.missions):
                 edits = workspace.edits(args.root or workspace.DEFAULT, args.files)
             scenes = {}
             for path in args.scene:
@@ -85,9 +89,16 @@ def main():
                 report["ranges"].sort(key=lambda r: r["start"] < project.FREE)
                 if extra["freeUsed"]:
                     report["freeUsed"] = extra["freeStart"] + extra["freeUsed"] - report["freeStart"]
+            if args.missions:
+                if args.missions.resolve() == dest.with_suffix(".json"):
+                    raise ValueError("mission input collides with report")
+                image, extra = missions.rebuild(json.loads(args.missions.read_text()), image)
+                report["missions"] = extra
+                report["ranges"].extend(extra["ranges"])
             workspace.save(dest, image)
             workspace.save(dest.with_suffix(".json"), workspace.json_bytes(report))
-            print(f"{dest.name} ({report['layout']}) with {len(edits)} GCL and {len(scenes)} scene edits, "
+            tables = " and mission tables" if args.missions else ""
+            print(f"{dest.name} ({report['layout']}) with {len(edits)} GCL and {len(scenes)} scene edits{tables}, "
                   f"{report['freeUsed']:,} bytes allocated in the tail")
             for span in report["ranges"]:
                 print(f"  {span['start']:08X}..{span['end']:08X}  {span['what']}")

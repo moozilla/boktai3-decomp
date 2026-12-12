@@ -10,10 +10,13 @@ proc,name,params,confidence,evidence
 540,reset_name_and_session,,high,"restores the silent text and default name before 541 establishes story and stage defaults"
 541,initialize_session,,high,"clears session flags and counters; sets story 1 and entrance 57; called by 540 and again by 1438 before the prologue"
 542,save_starting_state,,medium,"6561 calls this before entering the prison; 544 followed by Script_SaveVariables"
+543,start_next_lap,scene,high,"increments GameState.lap, sets completion flag, resets the story, stores the supplied scene and saves"
 553,scene_common_init,,medium,calls 554 (reset scene state) and 558 (elapsed days); every scene entry calls it
 554,scene_reset_state,,low,resets the actor manager mode and script work area (r700[0x28]..)
-557,reset_dungeon_on_entry,dungeon,low,"when entering at appearance points 1-6, clears the floor-switch, candle-stand and other per-dungeon flag arrays and runs the dungeon's own reset (procs 571-580 by gs[0x5ac])"
+555,set_dungeon,dungeon,high,"GameState_SetArea receives the ID, Script_SaveVariables then commits gs[0x5ac]"
+557,reset_dungeon_on_entry,dungeon,high,Sets area with 555. Appearance points 1–6 reset switch and candle arrays and run dungeon-specific resets 571–580
 558,update_elapsed_days,,low,compares the saved date r708[0xc2..0xc6] with today (r700[0x56..]); prints 日数差を取得 (got the day difference)
+585,clear_mission_result,,high,"1214 runs this after showing results. Clears the three mission flags, success bit and rank"
 838,is_stage_reentry,,low,1 when current_stage == r708[0x1c6] or r708[0x12c] is 2 or 3
 860,no_callback,,high,empty procedure; passed as the default callback 494 times
 861,scene_start,flags,high,"first call of scene entries; ORs flags into r700[0x6c] then adds story and entrance flags tested by 863"
@@ -22,7 +25,7 @@ proc,name,params,confidence,evidence
 865,set_hud_flags,bits,high,"sets the requested scene mode bits. Called with 32768 from 869 and 870"
 866,has_scene_flags,mask,high,"returns one if any masked bit of scene_mode is set"
 867,set_hud_layout_by_dungeon,,low,"HUD flags and page layout, one page off in dungeons 7 and 8 (gs[0x5ac])"
-868,set_hud_layout,,low,sub_081780D4 with element visibility lists
+868,set_hud_layout,,high,"sets HUD flags, element visibility via 081780D4 and item permissions. 2580–2584 use it before ChallengeMenu"
 869,configure_battle_hud,,medium,"869 follows the boss and BGM in 6165. Sets bit 15, HUD element visibility and item-use flags"
 870,set_sealed_prison_hud_by_story,,medium,while story < 30 enables HUD pages as the Sealed Prison tutorial progresses (story 18 adds a page); called by the 20 prison scenes
 872,scene_is_set_up,,medium,"returns 1 in the special entry branches selected by 871; 5764 and other scene entries perform normal setup only on 0"
@@ -53,14 +56,14 @@ proc,name,params,confidence,evidence
 910,entrance_at_box,"box,facing,entrance,proc",high,entrance: the player starts at HP box `box` (docs/ASSETS.md; 910 verified in a replay)
 911,enter_at_box_with_mode,"box,facing,mode,color,entrance,on_finish",medium,"931 then 928 with caller mode and color. Argument 5 selects the entrance"
 912,enter_at_box_with_callbacks,"box,facing,mode,color,entrance,on_start,on_finish",medium,"like 911 with both motion callbacks"
-913,entrance_at_box_913,"box,facing",low,the same with more options (docs/ASSETS.md)
+913,enter_at_box_edge,"box,facing,entrance,on_start,on_finish",high,931 mode 5 picks the edge opposite facing. 928 then moves 192 units with the two supplied callbacks
 914,enter_at_position,"x,z,facing,entrance",high,"6161 entrance 47 forwards X and Z to 932 then 928. Replaying edited values changed arrival coordinates in game"
 915,enter_at_position_then,"x,z,facing,delay,entrance,on_finish",high,"delayed version of 914. 6161 sets a different completion script for entrances 61 and 62"
 916,enter_at_position_with_fade,"x,z,facing,color,delay,fade_parameter,entrance,on_start,on_finish",medium,"passes fade options to 900 then uses 932 and mode 1 of 928 with both callbacks"
 917,enter_with_saved_facing,"x,z,entrance",high,"932 uses saved facing at these coordinates. Calls entrance motion mode 8"
 918,enter_with_saved_facing_then,"x,z,entrance,on_start,on_finish",high,"mode 8 like 917 with both callbacks"
-919,entrance_at_door_actor_919,"box,facing,entrance",medium,"entrance at a door actor (proc_961, actor A8F1)"
-920,entrance_at_door_actor_920,"box,facing,entrance",medium,"entrance at a door actor (proc_961, actor A8F1)"
+919,enter_through_door,"box,facing,entrance,door,variant,on_door",high,961 registers the door before the guard. Matching entrance uses 932 with box coordinates and 928 mode 7
+920,enter_through_door_then,"box,facing,entrance,door,variant,on_door,on_finish",high,919 plus completion callback to 928. At 5057 entrance 2 the door receives 5058 and the entrance receives 5029
 921,stand_at_box,"box,facing,entrance",high,"mode 4 standing entrance used by 4596 at entrance 8. Same body as 924"
 922,stand_at_box_then,"box,facing,entrance,on_finish",high,"mode 4 plus the end callback in 4680. Same body as 925"
 923,resume_door_transition,,medium,"pending transition repositions by 250 then turns or moves and calls 929"
@@ -96,6 +99,7 @@ proc,name,params,confidence,evidence
 969,camera_centered_bounds_trap,"area,w1,w2,w3,w4,,ax,az,bx,bz",medium,as camera_bounds_trap with Camera_SetCenteredBounds
 970,camera_bounds_trap,"area,w1,w2,w3,w4,,ax,az,bx,bz",medium,"unless proc_863(16): a player trap on area that sets Camera_SetBounds(a, b)"
 972,export_box_bounds,box,medium,Terrain_ExportBoxBounds(box) into r700[0x6e..0x82]
+1014,force_return_from_dungeon,,medium,"sets the forced-return flag. In missions changes the destination to stage 537 entrance 57 and fails the mission, otherwise fades to 1015"
 1016,begin_event,"mode,flag",medium,"gates script control and sets terrain marker mode; mode bit 0 goes into the control flag and flag 1 makes the actor stand"
 1018,end_event,,medium,"calls 1017 then ScriptActor_ResetActionState. Paired with begin_event in 1668"
 1019,open_message_window,proc,medium,"opens the message window (sub_080311F0, bottom rows; top during story 190-191) continuing with proc"
@@ -110,6 +114,7 @@ proc,name,params,confidence,evidence
 1033,end_dialogue_release_controller,,medium,"end_dialogue, then proc 1032 (InteractionPrompt_ScriptRelease); a common message_then/open_message_window callback (130 references)"
 1035,place_scene_npc_by_player,,low,actor_name_of(1) placed on a free side of the player (gs[0x30]/gs[0x34]) by comparing floor heights; the third cutscene script in many scripts=[...] lists
 1036,end_event_restore_hud,,low,"sub_081D105C, end_event, then HUD mode 0 (2 in stages 521-525)"
+1039,show_result_icon,"instance,variant,lifetime,on_finish",high,forwards four operands to 92BE. Mission success and failure use variants 1 and 3 respectively
 1045,stop_scene_weather,,medium,"calls Weather_Stop only for weather 1 with HUD flag 2; 1667 runs it before the cutscene"
 1048,play_bgm,id,medium,"proc_1051(1, id, 0): music with a fade; r708[0x72] is the current track"
 1049,play_bgm_with_fade,"fade,id",medium,"play_bgm_fade(fade, id, 0)"
@@ -144,6 +149,7 @@ proc,name,params,confidence,evidence
 1118,floor_item,"category,item,x,z,facing,flags,flag",medium,an item on the floor (docs/ASSETS.md)
 1119,place_item,"category,item,x,z,facing,chest,,flags,flag,proc",medium,an item; chest = 1 puts it in a chest (docs/ASSETS.md)
 1120,create_item,,medium,creates the pickup or the chest actor 430D (docs/ASSETS.md)
+1125,pickup_state,slot,medium,"returns 2 for a collected or out-of-range item, otherwise 1 or 0 by the first flag array. 1220 requires three collected statues"
 1126,item_flag_state,flag,medium,reads the 256 item-taken flags r708[0x41] and two more tables; returns 0-3
 1128,place_random_table_item,"table,count,x,z,facing,chest,a,flag,proc",medium,"picks a random (category, item) pair from table and calls place_item"
 1131,place_random_items,"table,count",low,"up to eight items from a text-bank data table (e.g. text#210), via proc_1132"
@@ -167,18 +173,55 @@ proc,name,params,confidence,evidence
 1185,append_scene_object_at_box,"box,facing,,value,,appearance,id",low,"box_edge_position(box, facing), then SlidingDoors_ScriptAppend(id + 1, ...) with variant 1 when entering at appearance"
 1191,open_choice_menu_default,"name,script,callback_arg1,callback_arg2,initial",medium,"forwards to 1192 with layout (1, 13, 28, 6) and cancel enabled. 5760 supplies the judge"
 1192,open_choice_menu,"name,script,x,y,width,height,stringbase,initial,allow_cancel,callback_arg1,callback_arg2",medium,creates 9531. ChoiceMenu_CreateFromScript reads -A arguments passed after the choice
-1200,enemy_count_slot,,low,"index of the first set flag r708[0x6e.2][0..3], else -1 (enemy-count missions)"
-1201,route_flag_state,,low,"0 when any of r708[0x6e.2][0..2] is set, 1 when [3] is, else -1"
-1204,begin_enemy_count,id,low,finds id in r708[0x215][0..63] and starts counting
-1206,count_enemy,,low,r700[0xef] += 1 while counting
-1207,register_enemy_count,,low,print: 番目の配列に を登録しました (stored the count in the array)
-1208,enemy_spawned,"name,slot",low,proc_1209 and proc_1203
-1211,enemy_may_spawn,kind,low,returns 1 or 0 for a spawner kind under the current mission
-1212,enemy_slot_taken,,low,r708[0x256.0][...] == 1 while counting
+1193,initialize_mission,"show_objective,music,enemy_goal",high,at appearances 125–129 initializes the timer and all enemy records. 2834 supplies song 18 and goal 28
+1194,set_mission_time_limit,,high,writes and returns the frame limit by dungeon and mission mode. 1214 uses the return value as TimeResult's limit
+1195,intro_if_mission,,high,runs 1196 only for modes in the interval 0–3
+1196,show_mission_objective,,high,queues message table 8 with index mode times two and schedules the mission BGM after 160 frames
+1200,mission_mode,,high,"first active mode bit, else -1. 2588 sets 0 for Eradication, 2589 sets 2 for Search and 2590 sets 1 for Escape"
+1201,mission_timer_kind,,high,"0 for regular mission bits 0–2, 1 for bit 3 used by hidden timer 1229, -1 if neither"
+1202,mission_record_index,,high,"returns dungeon times three plus mode for five dungeons. 1213 indexes best ranks with it, -1 outside a regular mission"
+1203,register_escape_alert,actor,medium,only in Escape mode. Assigns 1216 failure as the actor's F callback via F200
+1204,begin_enemy_count,area_id,high,"Eradication only. Scans 64 area IDs, appends a missing one and computes its global spawn offset with 1205"
+1205,compute_enemy_slot_base,,high,sums saved placement counts for areas preceding this one into r700[0xf4]
+1206,count_enemy,,high,while counting adds one to the local spawn index. 1211 and 1212 add that to the current base
+1207,register_enemy_count,,high,stores this area's count into r708[0x1d5]. Its debug print explicitly labels the enemy placement count registration array
+1208,enemy_spawned,"name,slot",high,"forwards instance and slot to 1209, then instance to 1203, selecting defeat and alert hooks by mode"
+1209,register_eradication_defeat,"actor,slot",high,only in Eradication mode. Sets callback 1210 in property D. The caller passes slot too but this routine only reads actor
+1210,record_enemy_defeat,",,,,,spawn_index",high,marks argument six in the persistent 256-bit array. Reaching the required enemy count calls 1213
+1211,enemy_may_spawn,kind,high,"consults the defeated bit for this area and slot, with exceptions by enemy kind. Escape mode filters kinds 26–49"
+1212,enemy_slot_taken,,high,true exactly for an already defeated global slot in Eradication mode
+1213,complete_mission,,high,"saves timer, calculates and records rank, shows success icon and exits through entrance 67"
+1214,show_mission_time_result,,high,"opens 0F87 with time limit, saved remaining frames and rank. Completion runs 7720"
+1216,fail_mission,,high,"timeout callback of 1230. Stops the countdown, removes statues and schedules 1217"
+1217,play_mission_failure,,high,"result icon variant 3, kneel sequence, fade and transition to the saved return route"
+1218,choose_statue_stages,dungeon,high,Search mode. Second modulo six selects a row of three stage IDs from table 1569. 1219 uses these IDs
 1219,place_goddess_statue,"x,z",medium,"in an enemy-count mission: items 0x32-0x34, the Fate/Existence/Necessity Goddess Statues, by stage"
+1220,check_statue_collection,,high,callback of 1219. Three pickups in state 2 consume items 50–52 and complete the mission
+1227,save_mission_time,,high,copies the result of CountdownTimer_GetRemaining before 1213 stops it
+1228,finish_hidden_countdown,,high,"1229 callback clears the fourth timer mode, sets the expiry bit and stops the timer"
+1229,start_hidden_countdown,,high,"CountdownTimer with HUD suppressed, expiration 1228. Started by 2882"
+1230,start_mission_timer,,high,mission timer debug print explicitly identifies r708[0xd4] as current counter. Expiration is 1216
 1233,spawn_scene_indicators,"name,value",medium,"SceneIndicators(name, value_t=0x4211, value_p=value)"
 1235,place_spike_floor,"id,x,z,v,d,period",medium,log 'Contact spike floor'; a SceneIndicator on the floor
-1264,clear_talk_flag_and_end,slot,low,"r708[0x8a][slot] = 0, then end_dialogue"
+1246,mission_rank,"record,remaining_frames",high,four signed halfword thresholds in seconds per row at text 1567. Compares frames from highest to lowest rank and returns 1–5
+1247,record_mission_reward_rank,"record,rank",medium,"keeps a higher rank in r708[0x8a]. First completion clears three flag arrays at 231 plus mission index, used in 1248"
+1248,place_mission_reward,"x,z,facing,,record",high,"table 1568 holds standard items, first reward flags and first rewards. Uses the saved rank to select the column, then passes the item to 1119"
+1249,claim_prison_eradication_reward,,high,1248 record 0 callback in 2836. Clears the slot for Sealed Prison mode 0 via 1264
+1250,claim_prison_escape_reward,,high,1248 record 1 callback in 2836. Clears the slot for Sealed Prison mode 1 via 1264
+1251,claim_prison_search_reward,,high,1248 record 2 callback in 2836. Clears the slot for Sealed Prison mode 2 via 1264
+1252,claim_town_eradication_reward,,high,1248 record 3 callback in 2964. Clears the slot for Lifeless Town mode 0 via 1264
+1253,claim_town_escape_reward,,high,1248 record 4 callback in 2964. Clears the slot for Lifeless Town mode 1 via 1264
+1254,claim_town_search_reward,,high,1248 record 5 callback in 2964. Clears the slot for Lifeless Town mode 2 via 1264
+1255,claim_tree_eradication_reward,,high,1248 record 6 callback in 3370. Clears the slot for Ancient Tree mode 0 via 1264
+1256,claim_tree_escape_reward,,high,1248 record 7 callback in 3370. Clears the slot for Ancient Tree mode 1 via 1264
+1257,claim_tree_search_reward,,high,1248 record 8 callback in 3370. Clears the slot for Ancient Tree mode 2 via 1264
+1258,claim_forest_eradication_reward,,medium,1248 record 9 callback in 3870. Clears the slot for White Forest mode 0 via 1264
+1259,claim_forest_escape_reward,,medium,1248 record 10 callback in 3870. Clears the slot for White Forest mode 1 via 1264
+1260,claim_forest_search_reward,,medium,1248 record 11 callback in 3870. Clears the slot for White Forest mode 2 via 1264
+1261,claim_island_eradication_reward,,high,1248 record 12 callback in 8808. Clears the slot for Pirate Island mode 0 via 1264
+1262,claim_island_escape_reward,,high,1248 record 13 callback in 8808. Clears the slot for Pirate Island mode 1 via 1264
+1263,claim_island_search_reward,,high,1248 record 14 callback in 8808. Clears the slot for Pirate Island mode 2 via 1264
+1264,consume_mission_reward,slot,high,1249 through 1263 clear their pending rank in r708[0x8a] and end dialogue
 1265,spawn_scene_managers,,medium,"proc_1266, 1267, 1268; every scene entry calls it"
 1266,spawn_common_managers,,medium,"the Continue? prompt, DemoManager, audio, actor registry, terrain markers..."
 1267,spawn_message_managers,,low,"the message window actors, then closes the window"
@@ -336,16 +379,31 @@ proc,name,params,confidence,evidence
 1820,player_enter_state_four,,low,ScriptActor_EnterStateFour only
 1823,set_script_actor_mode,mode,high,only ScriptActor_SetMode
 2292,show_counter,"slot,value,max",low,sub_08030FFC; called with money (max 999999) and counters
+2580,prison_challenge_menu,,high,sets dungeon 0. 2587 case 0 goes to the Sealed Prison exit at 2823. ChallengeMenu group 0
+2581,town_challenge_menu,,high,sets dungeon 1. 2587 case 1 goes to Lifeless Town at 2961. ChallengeMenu group 1
+2582,tree_challenge_menu,,high,sets dungeon 2. 2587 case 2 goes to Ancient Tree at 3363. ChallengeMenu group 2
+2583,forest_challenge_menu,,medium,sets dungeon 3. 2587 case 3 goes to White Forest at 3865 per data/labels/scenes.csv
+2584,island_challenge_menu,,high,sets dungeon 4. 2587 case 4 goes to Pirate Island at 4359 per data/labels/scenes.csv
+2585,stand_at_challenge_menu,,medium,common arrival step in all five ChallengeMenu scenes. Calls 927 with appearance 2
+2586,cancel_challenge_menu,,high,cancel route of 44BC in 2580–2584. Returns to 2569 at entrance 117–121 for the current dungeon
+2587,enter_dungeon_normally,,medium,"first ChallengeMenu route, selects dungeon entrance without setting any mission bit"
+2588,start_eradication_mission,,high,"first named mission after normal entry in 44BC. Sets bit 0, enabling 1204 and 1210"
+2589,start_search_mission,,high,"second mission choice. Sets bit 2, enabling the statue placement and collection in 1218–1220"
+2590,start_escape_mission,,high,"third mission choice. Sets bit 1, enabling the alert callbacks in 1203. Routes to dungeon entry"
 2591,sealed_prison_tile_animations,,low,TileAnimation_Configure 4C08-4C0A; used by 17 Sealed Prison scenes
 2698,enter_prison_cell,,high,"first cell and chest tutorial after the prologue; locked entrance 1 from 6561 (gcl/examples/prologue.md)"
+2836,place_prison_mission_rewards,,high,"three placements in 1248 for records 0–2, dungeon 0 in 1202 and 2580"
 2896,trinity_count_gone_scene,,medium,"played in the source port (port/agent/play.py callproc 2896 in scene 3243): a step machine on r700[0x119]; step 0 starts scene messages (SceneMessages_ScriptStart -d 28), pans to the hall and spawns a bat (proc_1691); later calls show Trinity's lines text#6045-6053 (""The Count!? Where is he!?""); scene 3243's story-55 trap reaches it through proc_2933 when gs[0x85c] == 6"
+2964,place_town_mission_rewards,,high,"three placements in 1248 for records 3–5, dungeon 1 in 1202 and 2581"
 3263,load_ancient_tree_backdrop,,low,load_background_layer 0xE954 and spawn_background_layer 0x535B; used by 42 Ancient Tree scenes
 3264,ancient_tree_backdrop_2,,low,load_background_layer 0x8F62 and spawn_background_layer 0x878D; Ancient Tree scenes
 3266,ancient_tree_tile_animations,,low,TileAnimation_Configure x4; used by Ancient Tree (19) and Dark Castle scenes
 3268,ancient_tree_bgm,,low,play_bgm 101 in either light phase; Ancient Tree scenes
 3269,place_wall,"name,wall_type,x,y,z",medium,display track by wall type ($:P_壁種類 wall type; print: Unknown wall type???)
 3270,place_bridge_by_type,"id,,x,y,z",medium,by bridge_type: display tracks 5D5F/61BF in six orientations
+3370,place_tree_mission_rewards,,high,"three placements in 1248 for records 6–8, dungeon 2 in 1202 and 2582"
 3742,add_white_forest_track,"id,x,y,z",low,display_track_add resource 0x2D86 at a position; White Forest stages place four of them
+3870,place_forest_mission_rewards,,medium,"three placements in 1248 for records 9–11, dungeon 3 in 1202 and 2583, with surrounding dungeon props"
 4279,pirate_island_tile_animations,,low,TileAnimation_Configure 0x554; used by 17 Pirate Island scenes
 4932,set_area_story,"area,value",high,sets an area story flag; prints NNNエリアのストーリーフラグを更新 (update area NNN story flag)
 4941,place_pushable_block,"name,path,slot,type",high,"finds the path point then places the named object at x and z minus 128; 5757 uses it for all six blocks"
@@ -455,7 +513,9 @@ proc,name,params,confidence,evidence
 6559,show_title_card,,high,"timed transition with title text 2171 before the prison; gcl/examples/prologue.md"
 6560,enter_title_card,,high,"6559 configures entrance 61 in place"
 6561,finish_title_card,,high,"completion of 6559; waits 130 frames then enters Sealed Prison scene 2698"
+7720,save_mission_result,,high,"saves the three mode bits, success flag, rank and timer. Restarts unless 1217 set the failure bit"
 8796,place_character,"id,x,z,direction,w_b,w_c,t",low,"actor_name_of(id); id 1 places a SceneNpc once, others registry 8EA3"
+8808,place_island_mission_rewards,,high,"three placements in 1248 for records 12–14, dungeon 4 in 1202 and 2584"
 13052,spawn_vanargand_boss,,high,"6165 calls this during battle setup. Chara packet 08E54966 creates Vanargand_Update and child tasks in a live replay"
 14105,set_default_continue_proc,proc,high,"sets r700[0x24] like 956; called by 1 with title procedure 1430 and consumed by 957"
 15167,compute_enemy_level,offset,high,"selects level by dungeon, applies the override and argument offset and clamps to at least one before returning to 1493"

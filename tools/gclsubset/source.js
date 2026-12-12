@@ -9,6 +9,7 @@ const GclSource = (M => {
     constructor(source, symbols, marks) {
       this.symbols = symbols;
       this.queries = new WeakSet();
+      this.pending = new WeakMap();
       this.marks = marks;
       this.source = source;
       this.lex = /\s+|#[^\n]*|"(?:[^"\\\n]|\\.)*"|0x[\da-fA-F]+|\d+|[a-zA-Z_]\w*|==|!=|<<|>>|<=|>=|&&|\|\||./gy;
@@ -159,14 +160,22 @@ const GclSource = (M => {
         this.expect("]");
         return {...field, index:[field.index[0], index]};
       }
-      if (this.t === "arg" || this.t === "local") {
-        const kind = this.next(), names = this.symbols?.frame(this.id, kind);
+      if (this.t === "arg" || this.t === "callback") {
+        const prefix = this.next();
+        check(this.symbols, "unknown " + prefix + " name");
+        this.expect(".");
+        const node = {kind:"arg", value:0};
+        this.pending.set(node, {prefix, name:this.next(), pos:start});
+        return node;
+      }
+      if (this.match("local")) {
+        const names = this.symbols?.frame(this.id, "local");
         this.expect(".");
         const slot = names && Object.keys(names).find(i => names[i] === this.t);
-        check(slot, "unknown " + kind + " name '" + this.t + "'");
+        check(slot, "unknown local name '" + this.t + "'");
         this.next();
-        check(kind !== "local" || Number(slot) <= this.locals, "local exceeds frame size");
-        return {kind, value:Number(slot)};
+        check(Number(slot) <= this.locals, "local exceeds frame size");
+        return {kind:"local", value:Number(slot)};
       }
       const slot = /^(arg|local)(\d+)$/.exec(this.t);
       if (slot) {
@@ -283,15 +292,19 @@ const GclSource = (M => {
   }
   function parse(source, symbols, marks) {
     const parser = new Parser(source, symbols, marks);
-    try { return parser.parse(); }
-    catch (err) {
-      const lines = source.slice(0, parser.pos).split("\n");
+    try {
+      const proc = parser.parse();
+      symbols?.resolve(proc, parser.pending);
+      return proc;
+    } catch (err) {
+      const lines = source.slice(0, err.pos ?? parser.pos).split("\n");
       throw new Error(lines.length + ":" + (lines.at(-1).length + 1) + " " + err.message);
     }
   }
 
   const hex = n => "0x" + n.toString(16);
   function print(proc, symbols) {
+    const slots = symbols?.resolve(proc);
     const target = id => symbols?.procs[id]?.name || id;
     const key = value => symbols?.registry[value]?.name || hex(value);
     function operand(x, indent) {
@@ -385,8 +398,8 @@ const GclSource = (M => {
         case "text": return "text(" + v + ")";
         case "ref": return "ref(" + target(v) + ")";
         case "arg": case "local": {
-          const label = symbols?.frame(proc.id, x.kind)?.[v];
-          return x.kind + (label ? "." + label : v);
+          const label = slots?.get(x);
+          return label ? label.prefix + "." + label.name : x.kind + v;
         }
         case "string": return JSON.stringify(v);
         case "variable": {

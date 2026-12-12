@@ -1,39 +1,57 @@
 key,name,callback,confidence,evidence
 0272,PlayerName_Set,PlayerName_SetFromScript,high,"540 passes the default player name in -n to 08227888"
 058D,Text_SetSilentCharacter,Text_SetSilentCharacterFromScript,high,"540 passes the silent character text in -s to 0822824C"
+075C,CountdownTimer_Remaining,CountdownTimer_GetRemaining,high,0805751C reads the current timer or zero. 1227 saves that count before the task stops
 0CD4,Terrain_GetFloorHeight,Terrain_GetFloorHeightFromScript,high,"08227A10 receives X and Z and writes the ground height; 1687 uses it for Ratatosk"
+0F87,MissionTimeResult,TimeResult_Create,high,081C6614 TimeResult reads -A as rank and subtracts -r remaining frames from -l limit. 1214 supplies 1194's time limit
 1870,Sound_StartSongDirect,Sound_StartSongDirectFromScript,high,"0822B340 starts -i directly; 5763 plays 662 as the door opens"
 1C64,MessageWindow_SetMessageTable,MessageWindow_SetMessageTableFromScript,high,"08030D9C reads -r and sends the text table to MessageWindow_SetMessageTable"
 2502,SceneMessages_ConsumeSignal,SceneMessages_ConsumeSignal,high,"08020F1C releases the waiting director after a message (docs/CUTSCENES.md)"
 2734,TimedPresentation,TimedPresentation_Create,high,"081E2898 runs the title logo presentations; type 0 verified from 1469 in mGBA"
 2BDE,Player_SetStatScale,Player_SetStatScaleFromScript,high,"0815A714 reads -p. 904 sets scale 64 after creating the player"
 2FA0,Hud_SetLayout,Hud_SetLayoutFromScript,high,"081780D4 receives the HUD element visibility list from 869"
+305A,Inventory_AddItem,Inventory_AddItemFromScript,high,0822CF0C forwards -i and optional -p to Inventory_AddItem which dispatches regular and key items
 30AD,Terrain_Load,Terrain_LoadFromScript,high,"08225CB8 loads HP or grid/boxes/paths/nav mesh resources. 6158 passes HP DA9F"
 3578,TitleDisplay_Set,TitleDisplay_SetFromScript,high,"081EB724 fills the title timeout and callbacks from 1432 and 1433"
+3A5D,Inventory_RemoveItem,Inventory_RemoveItemFromScript,high,0822CFB4 passes -i to Inventory_RemoveItem. 1220 consumes all three statue items on completion
 3DB8,Path_GetPoint,Path_GetPointFromScript,high,"0821E860 resolves path and point and writes three coordinates; 4941 places the six scale blocks"
 3DF7,DialogueTransition,DialogueTransition_CreateFromScript,high,"08034030 starts the timed pages of text in 6551 and 6559"
+4063,CountdownTimer,CountdownTimer_CreateFromScript,high,080575F8 CountdownTimer_InitFromScript reads -t remaining frames and -p completion script. 1230 registers mission failure
+409D,ScriptActor_KneelDown,ScriptActor_KneelDownFromScript,high,0815CEBC selects gPlayers at Script_GetActorIndex. 1217 uses it a second after Kneel
 430D,Script_ScheduleOnce,Script_ScheduleOnceFromScript,high,"082284B4 passes repeat 0 to Script_CreateDeferredTaskFromScript"
+43A0,ReadIndexed,ScriptUtility_ReadIndexed,high,08056C14 indexes -r base by -i in bytes or signed shorts with stride chosen by -s. 1246 reads time thresholds
+44BC,ChallengeMenu,ChallengeMenu_CreateFromScript,high,"081C5E44 ChallengeMenu_ScriptOpen reads one menu group, three ranks, four routes and cancel. 2580 through 2584 supply the five dungeons"
 4C4D,ScriptActor_ResetActionState,ScriptActor_ResetActionStateFromScript,high,"0815D590 resets the script actor after 1017 in end_event"
 4D12,Vanargand_Reset,Vanargand_ResetFromScript,high,"081AF4F4 handles all three post-phase resets in 6033 through 6035"
+4D88,Inventory_CanReceive,Inventory_CanReceiveItemFromScript,high,0822D5D0 passes -k category and -i item to Inventory_CanReceiveItem. Category zero checks ordinary and key slots separately
 4E30,SunClock_GetAuxiliaryState,SunClock_GetAuxiliaryState,high,"08228E94 returns the state used in 1430's tutorial test"
+5986,Player_IsKindFour,PlayerCue_IsStateFour,high,0815A534 returns one exactly when gPlayers[0] exists and kind equals 4. 1213 checks before mission completion
 5C9E,Script_SaveVariables,Script_SaveVariables,high,"08225410 persists the saved transition marker in 976 and clears it in 904"
 6866,GameStart_SetParameters,GameStart_SetParametersFromScript,high,"081E1A2C sets callbacks and menu texts before 1441 creates Game Start"
 6AFF,Sound_FadeOutChannel10,Sound_FadeOutChannel10FromScript,high,"0822B0B0 receives -f 12 after both the prologue crawl and title card"
 71E7,ChoiceMenu_Reload,ChoiceMenu_ReloadFromScript,high,"08006E98 sets the text table for the choices; 5760 uses text 5324"
 7348,SceneMessages_Start,SceneMessages_ScriptStart,high,"08020DF0 binds a cutscene to scripts by ID; docs/CUTSCENES.md"
 7539,Terrain_SetRenderMode,Terrain_SetRenderModeFromScript,high,"08225DA0 selects terrain rendering with -v. Used after loading DA9F in 6158"
+7636,RepeatBlock,ScriptUtility_CallRepeatedFromScript,high,"08056A90 uses -r count, -a arguments per iteration, -d values and -e body in Script_RunBlock. 1204 scans 64 map IDs"
 7843,ScriptActor_Kneel,ScriptActor_KneelFromScript,high,"0815CE54 invoked after clearing actor slots for the defeat pose in 6547"
+7935,WriteValues,ScriptUtility_WriteValuesToReference,high,08056A60 reads a destination then writes successive operands by index. 1193 initializes the mission arrays this way
 7A27,Background_LoadMaps,Background_LoadMapsFromScript,high,"08001EE0 resolves map -d with BgGfx_LoadMapCached and maps the specified indices"
 7A82,Weather_GetType,Weather_GetTypeFromScript,high,"0801842C tested by stop_scene_weather before calling 7E73"
 7E73,Weather_Stop,Weather_Stop,high,"08018374 stops the effect when weather type is one in 1045"
 8071,Camera_PanTo,Camera_PanToFromScript,high,"082266D4 reads point and frames; used for vertical travel in 5762"
+814C,Inventory_HasItem,Inventory_HasItemFromScript,high,0822D064 passes -i to Inventory_HasItem. 1220 checks the three statues before removing them
 8B67,SlidingDoors_Activate,SlidingDoors_ScriptActivate,high,"0801E784 receives the quiz door CB37 after the scale answer succeeds"
 8EA3,SceneCharacter_Place,SceneCharacter_PlaceFromScript,high,"081CE1BC places instance -n at the floor point computed in 1677"
+92BE,ShakeIconDisplay,ShakeIconDisplay_CreateFromScript,high,"08056EE4 reads the variant, lifetime and completion script passed by 1039 for results and objectives"
 9531,ChoiceMenu_Open,ChoiceMenu_CreateFromScript,high,"08006D44 creates the choice menu with the GCL procedure and options from 1192"
 9769,Camera_SnapTo,Camera_SnapToFromScript,high,"08226670 sets the camera point; dream entries 58 and 59 in 6554"
 9FB7,Inventory_SetUsePermissionFlags,Inventory_SetUsePermissionFlagsFromScript,high,"0816CD6C sets four item-use flags. 869 restricts the layout in boss rooms"
 A222,GameState_LoadSessionOrInitDefaults,GameState_LoadSessionOrInitDefaults,high,"08225448 initializes session data; 1430 tests its result to choose the boot flow"
+A2E4,TickActorRecords,SceneActorRecord_Tick,high,0806FA14 decrements active scene actor record timers and clears expired IDs. 557 and 1193 call it three times
 A46E,Hud_SetGaugeDisplayFlag,Hud_SetGaugeDisplayFlagFromScript,high,"08178518 takes -f. 904 clears this for the dream and early story"
+ADD2,MessageWindow_AutoAdvance,MessageWindow_SetAutoAdvanceFromScript,high,08031184 reads mode and step before flags. 1196 supplies 1 and 120 for mission objectives
+AF8E,CountdownTimer_Stop,CountdownTimer_StopFromScript,high,"0805755C CountdownTimer_Stop clears HUD, zeros remaining time and kills the task. 1213 saves the time first"
+B55A,SunClock_ReadDateTime,SunClock_GetDateTimeFromScript,high,"08228EA0 writes unpacked year, month, day, hour, minute and second into six script references in order"
 B603,ScriptActor_ClearSlots,ScriptActor_ClearSlotsFromScript,high,"0815AA0C precedes the kneel command in 6547"
 B639,Region_Create,Region_CreateFromScript,high,"0822C0CC creates the region list from keyword m in Region_InitFromScript"
 BBAA,Camera_ReturnToDefault,Camera_ReturnToDefaultFromScript,high,"08226868 returns the camera after Johnny's intro in 5768"
@@ -42,6 +60,7 @@ C6AA,Hud_SetMode,Hud_SetModeFromScript,high,"0817809C passes -m to the HUD manag
 CAEE,Camera_SetFollow,Camera_SetFollowFromScript,high,"082268C0 receives target and frames and optional mode during both scale cutscenes"
 D0C3,SceneMessages_Stop,SceneMessages_Stop,high,"08020ED8 stops the current cutscene and resets controller state in 1665"
 D0C7,Sound_PauseChannel10,Sound_PauseChannel10FromScript,high,"0822B040 takes -f from 6170 during the defeat sequence"
+D401,MessageWindow_QueueIndex,MessageWindow_SetWaitFromScript,high,"08030EAC writes queuedMessage when a message table exists. 1196 selects offset 0, 2 or 4 from text 8"
 D6F7,SlidingDoors_Deactivate,SlidingDoors_ScriptDeactivate,high,"0801E820 receives the quiz door CB37 at the start of 5762 and 5763"
 D9AE,PuzzleBlock,PuzzleBlock_CreateTask,high,"08005778 initializes the puzzle block task; six blocks in 5757 with -m 6"
 DD91,MessageWindow_Open,MessageWindow_OpenFromScript,high,"080311F0 handles the message source and window rectangle; 1019 passes the callback"
@@ -50,3 +69,4 @@ E6F2,Sound_FadeOutChannel12,Sound_FadeOutChannel12FromScript,high,"0822B230 rece
 E7CA,Sound_PlayTrackedSong,Sound_PlayTrackedSongFromScriptAlternate,high,"0822AEF8 takes a sound id; battle song 28 for entrance 47 in 6558"
 EDE2,Background_ClearVisibilityFlag,Background_ClearVisibilityFlagFromScript,high,"08227D1C clears visibility before the dream transition in 6553"
 EFE6,ScriptActor_Hide,ScriptActor_HideFromScript,high,"0815CA20 hides slot 0 in 6172 during the Carmilla scene"
+F200,SceneActor_SetProperties,SceneActorScript_SetPropertiesFromScript,high,080723D4 selects by -N and writes optional properties. 1209 sets callback 1210 with -D and 1203 sets 1216 with -F

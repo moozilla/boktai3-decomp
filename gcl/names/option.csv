@@ -108,3 +108,37 @@ B639,m,regions,regions,"Region_InitFromScript stores the list of region IDs"
 D0C7,f,fade,fade,"0822B040 Sound_PauseChannel10FromScript takes a fade argument"
 2BDE,p,scale,scale,"0815A714 Player_SetStatScaleFromScript sets the scale"
 A46E,f,visible,visible,"08178518 Hud_SetGaugeDisplayFlagFromScript receives the gauge visibility bit"
+0F87,e,on_finish,,081C6614 sets TimeResult endScript
+0F87,A,rank,,081C6614 TimeResult checks the range 1 through 5
+0F87,l,limit_frames,,081C6614 left operand in elapsedFrames = left minus right
+0F87,r,remaining_frames,,081C6614 right operand from the saved countdown at 1214
+305A,i,item,,0822CF0C Inventory_AddItem argument one
+305A,p,state,,0822CF0C optional Inventory_AddItemWithState argument two
+3469,p,bound,,08056B64 ScriptUtility_GetRandom takes the remainder modulo this value if positive
+3A5D,i,item,,0822CFB4 Inventory_RemoveItem argument
+4063,t,frames,,"080575F8 CountdownTimer_InitFromScript sets remaining, default 1800"
+4063,p,on_timeout,,080575F8 CountdownTimer_Update calls this at zero
+4063,i,hide_timer,,080575F8 nonzero skips Hud_RegisterTimer
+43A0,r,base,,08056C14 ScriptUtility_ReadIndexed reads the address via Script_GetValueSafe
+43A0,i,index,,08056C14 ScriptUtility_ReadIndexed element index
+43A0,s,stride_mode,,"08056C14 zero for byte, one for signed halfword, other for signed halfword with stride four"
+44BC,e,routes,,081C5E44 four selectionScripts in menu order
+44BC,o,enabled_choices,,081C5E44 ChallengeMenu_ScriptOpen defaults to 7
+44BC,s,group,,081C5E44 used by ChallengeMenu_SetStoredRank
+44BC,c,on_cancel,,"081C5E44 cancelScript, defaults to zero"
+44BC,m,descriptions,,081C5E44 reference assigned to descriptionText
+44BC,n,choices,,081C5E44 reference assigned to optionText
+44BC,A,ranks,,081C5E44 three ranks passed to ChallengeMenu_SetStoredRank
+4D88,k,category,,0822D5D0 Inventory_CanReceiveItem chooses the inventory by category
+4D88,i,item,,0822D5D0 Inventory_CanReceiveItem argument two
+7636,a,argument_count,,08056A90 size of each iteration's argument frame
+7636,r,iterations,,08056A90 bound on calls to Script_RunBlock
+7636,d,data,,08056A90 stream read in groups of argument_count across iterations
+7636,e,body,,08056A90 execution block passed to Script_RunBlock
+814C,i,item,,0822D064 Inventory_HasItem argument
+92BE,t,variant,,08056EE4 ShakeIconDisplay variant
+92BE,I,lifetime,,08056EE4 ShakeIconDisplay lifetime
+92BE,p,on_finish,,08056EE4 ShakeIconDisplay completionScriptId
+F200,N,actor,,080723D4 identifier used to select the actor
+F200,F,on_alert,,080723D4 sets property1F0. In Escape Mission 1203 installs failure callback 1216
+F200,D,on_defeat,,080723D4 sets property1F8. In Eradication Mission 1209 installs defeat counter 1210

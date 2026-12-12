@@ -34,6 +34,10 @@ in place of `@start_boot_tutorial();`. A fresh no-save boot should show the
 publisher presentation at frame 300. Or change `-index(0)` to `-index(1)` in
 `6551` to start one page later at the first crawl in `tests/prologue.txt`.
 
+To edit mission times, rewards and statue layouts, follow the
+[mission exercise](../../gcl/examples/missions.md). Use `missions --info`
+to see table ranges and the scripts that read them.
+
 To edit a cutscene wait, camera motion or music cue, follow the
 [director example](../../docs/CUTSCENES.md#change-a-scene).
 `scene ID --info` also shows the GCL callers, callbacks and choice targets.
@@ -81,6 +85,25 @@ script layout and supply all desired changes together.
   `project.catalog()`, `project.describe(id)` and `project.locate(address, report)`.
   `image, report = project.rebuild({5761: source}, rom=bytes_or_none)`
   writes no files. ID zero denotes main. Other IDs are table slot plus one.
+
+### Callback arguments
+
+`arg.name` reads the current procedure frame. A trap, delayed task, key
+trigger or repeated block supplies its own callback arguments. Named slots
+in those blocks use `callback.name`. The compiler resolves them after all
+options are parsed, so the capture list can follow the body.
+
+* `Trap_DispatchEvent` passes actor kind, box ID, event and contact X/Y/Z,
+  then four words and four names from the trap. Its capture slots store 16 bits.
+* A delayed task or key trigger copies up to eight arguments. Inside the
+  deferred block, only those copies are available. The original locals have
+  gone out of scope.
+* A repeated block receives one group of arguments per iteration. The
+  printer recognizes a column counting up from zero as `callback.index`.
+
+Unidentified slots remain numeric. In particular, a slot never receives
+credit for a name inferred solely from the outer procedure's parameter at
+the same position.
 
 ### Edit individual arguments
 

@@ -1,7 +1,28 @@
 proc,storage,name,confidence,evidence
 928,local1,delay_frames,high,"delay or one when nonpositive, passed to Script_ScheduleOnce"
+1194,local1,mode,high,1200 selects mode for each dungeon's time limit
+1195,local1,mode,high,1200 result compared with the valid mode range
+1211,local1,mode,high,1200 selects the Eradication and Escape spawn filters
+1213,local1,record,high,1202 supplies a rank record index to 1246 and 1247
+1213,local2,previous_rank,high,reads the prior record before comparing the new result
+1214,local1,limit_frames,high,passes 1194's result to the left side of TimeResult elapsedFrames
+1246,local1,first_threshold,high,"four thresholds per record in table 1567, stride four"
+1247,local1,reward_flag,medium,231 plus the record index used by all three reward flag arrays
+1248,local1,reward_index,high,"25 entries per mission plus a descending rank column, indexes text 1568"
+1248,local2,first_reward_flag,high,third group of five. Selects the first reward when positive and not yet collected
+1248,local3,category,high,category argument of 1119. Also determines placement flags
+1248,local4,item,high,item argument of 1119 from the standard or first reward group
+1248,local5,placement_flags,high,chosen by category and passed as flags to 1119
+1248,local6,pickup_flag,high,first or recurring flag supplied to 1119
+1248,local7,repeat_reward_flag,high,"231 plus record index, selected when the first reward is unavailable"
 1677,local1,instance,high,"actor_name_of return value passed to SceneCharacter_Place -n"
 1677,local2,angle,high,"direction_to_angle return value passed to SceneCharacter_Place"
+2580,local1,enabled_choices,high,sets bits 1 and 2 for completed missions before passing -o to ChallengeMenu
+2581,local1,enabled_choices,high,ranks 3 and 5 unlock Search and Escape via ChallengeMenu -o
+2582,local1,enabled_choices,high,ranks 6 and 8 unlock Search and Escape via ChallengeMenu -o
+2583,local1,enabled_choices,high,ranks 9 and 11 unlock Search and Escape via ChallengeMenu -o
+2584,local1,enabled_choices,high,ranks 12 and 14 unlock Search and Escape via ChallengeMenu -o
+2586,local1,hub_entrance,high,117–121 chosen by dungeon then passed to the return route to 2569
 13052,local1,level,high,"enemy_level result used by all stat formulas"
 13052,local2,boss_hp,high,"Vanargand_Init reads -L first and calls SceneActors_SetHealthLimits with this as current and maximum"
 13052,local3,half_1_hp,high,"-L second becomes limitA. PairedSceneActor_SetResetValues writes halves[1].maxHealth"

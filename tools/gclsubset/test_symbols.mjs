@@ -120,3 +120,29 @@ test("single-result calls preserve execution wrappers, callbacks and source posi
   assert.throws(() => record(text.replace("choices: 12", "choices: 12, 10")), /positional/);
   assert.throws(() => record(text.replace("choices: 12", "missing: 12")), /unknown query option/);
 });
+
+test("trap and task argument frames are distinct from the calling procedure", () => {
+  const text = `proc 4 choose locals 1 {
+  trap(key(0x22), key(0x14c9)) -e({
+    @choose(index: callback.actor);
+    @choose(index: callback.box);
+    @choose(index: callback.index);
+  }) -s(arg.index);
+  chara 0x430d(key(0x31)) -a(local.value) -e({
+    @choose(index: callback.value);
+  });
+  command 0x7636() -a(2) -r(2) -d(0, local.value, 1, local.value) -e({
+    @choose(index: callback.index + callback.value);
+  });
+}`;
+  const symbols = new Symbols(names), proc = source.parse(text, symbols);
+  const [trap, task, repeat] = proc.block.body;
+  const body = x => x.options.find(o => o.letter === "e").args[0].body;
+  assert.deepEqual(body(trap).map(x => x.args[0].value), [1,2,11]);
+  assert.equal(body(task)[0].args[0].value, 1);
+  assert.equal(body(repeat)[0].args[0].tree.right.value, 2);
+  assert.deepEqual(source.parse(source.print(proc, symbols), symbols), proc);
+  assert.throws(() => source.parse(text.replace("callback.actor","arg.index"), symbols), /unknown arg/);
+  assert.throws(() => source.parse(text.replace("callback.actor","local.value"), symbols), /outer local/);
+  assert.throws(() => source.parse(text.replace("-s(arg.index)","-s(callback.index)"), symbols), /unknown callback/);
+});
