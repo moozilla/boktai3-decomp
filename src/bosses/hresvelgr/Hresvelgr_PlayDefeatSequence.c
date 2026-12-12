@@ -1,191 +1,147 @@
-#include "global.h"
-#include "engine/engine.h"
-#include "engine/video/anim_sprite.h"
-#include "scene/terrain/terrain_sampling.h"
 #include "bosses/hresvelgr/hresvelgr_travel.h"
-// reaction callback: defeat animation and rising spray then landing impact then unlocks bestiary entries 0 3 78 runs the second event script and sets fi
-s32 Player_IsSlotInActionTwelveOrThirtyEight(s32);
-void Hresvelgr_SetAnimation(void *, void *, void *, u32, u32, u32);
-void SceneActors_RunFirstEventScript(void *, void *);
-void SceneActors_StartUnmirroredAnimation(void *, void *, void *, u32, u32, u32);
-void SceneActors_RunSecondEventScript(void *, void *);
-void Anim_SetFrameDurationScale(void *, u16);
-void Anim_SetKeyframes(void *, void *, u32, u32, u32);
-void Bestiary_UnlockEntry(u32);
-void ImpactBurst_EmitBurst(void *, u32, u32, u32, u32, u32, u32, u32);
-void HresvelgrMotion_CreateWithDelta(void *, void *, s32, u32);
-s32 sub_08249420(u32, u32);
-s32 sub_08249498(u32, u32);
-s32 ScalarApproach_StepQuarter(s32, s32);
-void Sound_PlaySong(u32);
+#include "bosses/hresvelgr/motion_entry_layout.h"
+#include "engine/math/random.h"
+#include "scene/actor/scene_actors.h"
+#include "scene/motion/contact_position_motion.h"
+#include "scene/terrain/terrain_sampling.h"
 
-static inline void AddVector(struct SceneVec *out, struct SceneVec *a, struct SceneVec *b)
+s32 Player_IsSlotInActionTwelveOrThirtyEight(s32);
+void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, struct AnimSprite *,
+                            struct AnimSpriteResource *, u32, u32, u32);
+s32 Anim_SetFrameDurationScale(struct AnimSprite *, u16);
+void Bestiary_UnlockEntry(u32);
+s32 ScalarApproach_StepQuarter(s32, s32);
+
+static inline void Hresvelgr_RecordDefeat(struct StateActor *state)
 {
-    out->x = a->x + b->x;
-    out->y = a->y + b->y;
-    out->z = a->z + b->z;
+    struct HresvelgrTravelActor *actor = (struct HresvelgrTravelActor *)state;
+
+    Bestiary_UnlockEntry(0);
+    Bestiary_UnlockEntry(3);
+    Bestiary_UnlockEntry(78);
+    SceneActors_RunSecondEventScript(state, &actor->animation.position.x);
 }
-static inline void SetMotion(struct HresvelgrTravelActor *actor, s16 x, s16 y, s16 z, s16 w)
-{
-    actor->motionX = x;
-    actor->motionY = y;
-    actor->motionZ = z;
-    actor->motionW = w;
-}
-static inline s32 RandomValue(const u16 *table)
-{
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    return table[gRandomIndex];
-}
-static inline void SetVector(struct SceneVec *p, s32 x, s32 y, s32 z)
-{
-    p->x = x;
-    p->y = y;
-    p->z = z;
-}
-void Hresvelgr_PlayDefeatSequence(struct HresvelgrTravelActor *saved, u32 tick)
+
+void Hresvelgr_PlayDefeatSequence(struct StateActor *state, int tick)
 {
     s32 height;
     s32 i;
-    struct HresvelgrTravelActor *actor = saved;
+    struct HresvelgrTravelActor *actor = (struct HresvelgrTravelActor *)state;
     struct BossActionState *action = &actor->action;
-    s32 period;
-    u32 side;
-    if (actor->changed) {
-        actor->changed = 0;
+
+    if (state->actionChanged) {
+        state->actionChanged = 0;
         ActionState_Reset(action);
     }
+
     switch (action->state) {
         case 0:
             if (!action->frame) {
                 Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 15, 1, 0);
                 action->frame++;
-                Sound_PlaySong(0x4cf);
-            } else if (saved->animationCompletions > 8) {
-                if (!Player_IsSlotInActionTwelveOrThirtyEight(0)) {
-                    SceneActors_RunFirstEventScript(saved, &actor->animation.position);
-                    Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 20, 1,
-                                           0);
-                    Sound_PlaySong(0x3e2);
-                    ActionState_AdvanceState(action);
-                }
+                Sound_PlaySong(0x4CF);
+            } else if (state->animationCompletions > 8 &&
+                       !Player_IsSlotInActionTwelveOrThirtyEight(0)) {
+                SceneActors_RunFirstEventScript(state, &actor->animation.position.x);
+                Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 20, 1, 0);
+                Sound_PlaySong(0x3E2);
+                ActionState_AdvanceState(action);
             }
             break;
+
         case 1: {
-            u32 frame = action->frame;
-            s32 step = sub_08249420(frame, 30);
+            s32 step = action->frame / 30;
             if (step == 8) {
                 ActionState_AdvanceState(action);
                 Anim_SetFrameDurationScale(&actor->animation, 64);
-            } else {
-                s32 remainder = sub_08249498(frame, 30);
-                if (!remainder) {
-                    s32 x = ScalarApproach_StepQuarter(saved->position.x, 0xb54);
-                    s32 z = ScalarApproach_StepQuarter(saved->position.z, 0xb54);
-                    SetVector(&actor->target, x, remainder, z);
-                    SetVector(&actor->delta, (actor->target.x - saved->position.x) / 30,
-                              60 / (step + 1), (actor->target.z - saved->position.z) / 30);
-                    Anim_SetFrameDurationScale(&actor->animation, (step + 1) * 24 + 64);
-                    if (step == 7)
-                        Anim_SetKeyframes(&actor->animation, &actor->animationData, 20, 3,
-                                          remainder);
-                } else {
-                    saved->velocity = actor->delta;
-                    if (actor->delta.y > 0)
-                        actor->delta.y--;
-                    if (step == 7)
-                        Hresvelgr_SetFlags(saved, 0x800000);
-                }
-                period = (step + 1) * 4;
-                if (!sub_08249498(action->frame, period)) {
-                    struct SceneVec delta, position;
-                    const u16 *table = gRandomTable;
-                    s32 ox, px, oy, py, oz;
-                    s32 sampleX, sampleZ;
-                    s32 sampleY;
-                    s32 rawY;
-                    SetVector(&delta, (RandomValue(table) >> 3) % 32 - 16, actor->delta.y,
-                              (RandomValue(table) >> 3) % 32 - 16);
-                    sampleX = RandomValue(table) >> 3;
-                    ox = sampleX - (sampleX / 256) * 256;
-                    px = actor->animation.position.x;
-                    rawY = RandomValue(table);
-                    sampleY = rawY >> 3;
-                    /* Allocation-only: preserve the table and raw-sample lifetimes. */
-                    if (rawY < 0)
-                        table++;
-                    side = actor->side;
-                    /* Allocation-only: this bounded fallback retains the argument copy. */
-                    if ((s32)side < 0) {
-                        HresvelgrMotion_CreateWithDelta(&saved->position, &delta, 0, sampleY);
-                        goto sprayDone;
-                    }
-                    oy = sampleY - (sampleY / 128) * 128;
-                    py = actor->animation.position.y;
-                    sampleZ = RandomValue(table) >> 3;
-                    oz = sampleZ - (sampleZ / 256) * 256;
-                    SetVector(&position, px + ox - 128, py + oy,
-                              actor->animation.position.z + oz - 128);
-                    HresvelgrMotion_CreateWithDelta(&position, &delta,
-                                                    (RandomValue(table) >> 3) % 4, 64);
-                }
-            sprayDone:
-                if (saved->pulse)
-                    Sound_PlaySong(0x3d9);
-                action->frame++;
+                break;
             }
+            /* Every 30 frames, aim a quarter of the way toward (0xB54, 0xB54).
+             * The state target is the current body position. */
+            if (action->frame % 30 == 0) {
+                s32 x = ScalarApproach_StepQuarter(state->target.x, 0xB54);
+                s32 z = ScalarApproach_StepQuarter(state->target.z, 0xB54);
+                Hresvelgr_SetTravelVector(&actor->target, x, 0, z);
+                ContactPosition_Set(&actor->delta, (actor->target.x - state->target.x) / 30,
+                                    60 / (step + 1), (actor->target.z - state->target.z) / 30);
+                Anim_SetFrameDurationScale(&actor->animation, (step + 1) * 24 + 64);
+                if (step == 7)
+                    Anim_SetKeyframes(&actor->animation, &actor->animationData, 20, 3, 0);
+            } else {
+                SceneActors_Body(state)->motion = actor->delta;
+                if (actor->delta.y > 0)
+                    actor->delta.y--;
+                if (step == 7)
+                    SceneActorState_SetFlags(state, 0x800000);
+            }
+
+            if (action->frame % ((step + 1) * 4) == 0) {
+                struct ContactPosition delta, position;
+                ContactPosition_Set(&delta, (Random_NextSample() >> 3) % 32 - 16, actor->delta.y,
+                                    (Random_NextSample() >> 3) % 32 - 16);
+                ContactPosition_Set(
+                    &position, (Random_NextSample() >> 3) % 256 - 128 + actor->animation.position.x,
+                    (Random_NextSample() >> 3) % 128 + actor->animation.position.y,
+                    (Random_NextSample() >> 3) % 256 - 128 + actor->animation.position.z);
+                HresvelgrMotion_CreateWithDelta(&position, &delta, (Random_NextSample() >> 3) % 4,
+                                                64);
+            }
+            if (state->animationFinished)
+                Sound_PlaySong(0x3D9);
+            action->frame++;
             break;
         }
+
         case 2: {
             if (!action->frame) {
-                SceneActors_StartUnmirroredAnimation(saved, &actor->animation,
-                                                     &actor->animationData, 21, 1, 0);
+                SceneActors_StartUnmirroredAnimation(state, &actor->animation,
+                                                     (int)&actor->animationData, 21, 1, 0);
                 action->frame++;
-                Sound_PlaySong(0x3dd);
+                Sound_PlaySong(0x3DD);
             }
-            height = Terrain_SampleHeight(&saved->position);
-            if (saved->position.y < height) {
-                Sound_PlaySong(0x3df);
+            height = Terrain_SampleHeight(&SceneActors_Body(state)->position);
+            if (state->target.y < height) {
+                Sound_PlaySong(0x3DF);
                 for (i = 0; i < 2; i++) {
-                    struct SceneVec position;
-                    union RandomTableView table = {gRandomTable};
-                    SetVector(&position, (RandomValue(table.samples) >> 3) % 1024 - 512, 0,
-                              -((RandomValue(table.samples) >> 3) % 256));
-                    AddVector(&position, &position, &saved->position);
+                    struct ContactPosition position;
+                    ContactPosition_Set(&position, (Random_NextSample() >> 3) % 1024 - 512, 0,
+                                        -((Random_NextSample() >> 3) % 256));
+                    ContactPosition_AddOffset(&position, &position,
+                                              &SceneActors_Body(state)->position);
                     ImpactBurst_EmitBurst(&position, 7, 0, 64, 4, 4, 4, 4);
                 }
                 if (action->frame == 1)
-                    SceneActors_StartUnmirroredAnimation(saved, &actor->animation,
-                                                         &actor->animationData, 22, 2, 0);
-                saved->position.y = height;
+                    SceneActors_StartUnmirroredAnimation(state, &actor->animation,
+                                                         (int)&actor->animationData, 22, 2, 0);
+                state->target.y = height;
                 if (action->frame > 3) {
-                    saved->position.y = height;
+                    /* The last bounce writes the ground height a second time. */
+                    state->target.y = height;
                     ActionState_AdvanceState(action);
                     break;
                 }
                 action->frame++;
-                actor->delta.y = sub_08249420(32, action->frame);
+                actor->delta.y = 32 / action->frame;
             }
-            saved->velocity = actor->delta;
+            SceneActors_Body(state)->motion = actor->delta;
             actor->delta.y--;
             if (!(tick & 7) && action->frame == 1)
-                ImpactBurst_EmitBurst(&saved->position, 2, 0, 64, 8, 8, 4, 4);
+                ImpactBurst_EmitBurst(&SceneActors_Body(state)->position, 2, 0, 64, 8, 8, 4, 4);
             break;
         }
+
         case 3:
-            action->frame++;
-            if (action->frame > 8) {
+            if (++action->frame > 8) {
                 ActionState_AdvanceState(action);
-                Bestiary_UnlockEntry(0);
-                Bestiary_UnlockEntry(3);
-                Bestiary_UnlockEntry(78);
-                SceneActors_RunSecondEventScript(saved, &saved->animation.position);
+                Hresvelgr_RecordDefeat(state);
             }
             break;
+
         case 4:
-            saved->finished = 1;
+            state->actionFinished = 1;
             break;
     }
-    SetMotion(actor, 0, 0, 0, 0);
-    Hresvelgr_SetFlags(saved, 14);
+
+    Hresvelgr_ClearMotion(actor);
+    SceneActorState_SetFlags(state, 14);
 }
