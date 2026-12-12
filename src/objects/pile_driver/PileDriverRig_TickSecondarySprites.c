@@ -15,43 +15,6 @@ static inline s32 scale5(s32 v)
     return v >= 0 ? v >> 5 : -((-v) >> 5);
 }
 
-static inline void PileDriverRig_AnimateSecondary(struct SceneRigSprite *sprite)
-{
-    struct DisplaySequenceState *state = &sprite->sequence;
-    const u16 *command = state->commands + state->index;
-
-    sprite->frame = *command >> 6;
-    {
-        u8 flipX = state->flags & 1;
-        u32 commandFlips =
-            DisplaySequence_MaskCommand(DisplaySequence_ReadCommand(command), 0x30) >> 4;
-        if (flipX != (commandFlips & 1))
-            sprite->flags |= 4;
-        else
-            sprite->flags &= ~4;
-    }
-    {
-        u8 flipY = state->flags & 2;
-        u32 commandFlips =
-            DisplaySequence_MaskCommand(DisplaySequence_ReadCommand(command), 0x30) >> 4;
-        if (flipY != (commandFlips & 2))
-            sprite->flags |= 8;
-        else
-            sprite->flags &= ~8;
-    }
-
-    if (++state->elapsed >= state->duration) {
-        s32 delay;
-        DisplaySequence_SelectNext(state);
-        command = state->commands + state->index;
-        state->frameWeight = DisplaySequence_MaskCommand(DisplaySequence_ReadCommand(command), 15);
-        delay = (state->frameWeight * (s32)state->speed) >> 6;
-        state->duration = delay;
-        if (!(delay & 255))
-            state->duration = 1;
-    }
-}
-
 // Places the six secondary sprites on a line from the rig's origin to its position (each
 // a fixed blend of the two, lifted by the rig's height), circling it with a radius that
 // grows along the chain, then steps each sprite's sequence.
@@ -86,7 +49,7 @@ void PileDriverRig_TickSecondarySprites(struct PileDriverRig *rig, u32 palette)
         sprite->phase = (sprite->phase + 3) & 255;
         sprite->randomPhase += 5;
 
-        PileDriverRig_AnimateSecondary(sprite);
+        PileDriverRig_StepSprite(sprite);
         AnimData_SelectPaletteBank(sprite->graphics, palette);
     }
 }
