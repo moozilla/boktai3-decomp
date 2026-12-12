@@ -23,7 +23,6 @@ void SceneCombatActor_SpawnBouncingEffect(void *);
 void ActorMarker_LaunchFragments(void *, u32);
 void SpriteColliderGroup_ResetActiveParts(void *);
 void Collider_SetAttackPowerAndForce(void *, u32, u32);
-u16 Math_Atan2(s32, s32);
 void Armor_SpawnRandomDirectionalParticle(void *);
 void Camera_RequestShake(u32);
 
@@ -64,7 +63,7 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
             ActorPalette_Reset(actor);
             actor->anim.flags |= 1;
             Anim_UnlinkFromList(&actor->anim, 0);
-            ScaledShadow_Disable((u8 *)actor + 0x114);
+            ScaledShadow_Disable(&actor->shadow);
             Armor_SpawnDirectionalParticleFan(actor);
             Armor_SpawnDirectionalParticleFan(actor);
             Armor_SpawnDirectionalParticleFan(actor);
@@ -83,13 +82,13 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
                 attack->reactionFlags |= mask;
                 collider = attack;
             }
-            Collider_SetAttackPowerAndForce(collider, (u16)FixToInt((s16)actor->attack << 12), 100);
+            Collider_SetAttackPowerAndForce(collider, (u16)FixToInt(actor->attack << 12), 100);
             collider = &actor->colliderGroup.colliders[0];
             collider->bounds = sActorControllerBreakApartColliderBounds;
             collider->offset = sActorControllerBreakApartColliderOffset;
             actor->colliderGroup.colliders[0].direction =
-                Math_Atan2(gGameState->positionX - actor->navigation.referencePosition.x,
-                           gGameState->positionZ - actor->navigation.referencePosition.z);
+                Math_Atan2(gGameState->positionX - actor->body.position.x,
+                           gGameState->positionZ - actor->body.position.z);
             /* fall through */
         case 3:
             if ((actor->actionCounter & 3) == 0) {

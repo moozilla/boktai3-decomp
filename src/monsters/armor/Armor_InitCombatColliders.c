@@ -18,9 +18,9 @@ void Armor_InitCombatColliders(struct SceneCombatActor *actor, u32 id)
     s32 value, power;
     struct ContactCollider *c;
 
-    Armor_InitCollider(&actor->colliderGroup.colliders[1], id, &actor->position,
+    Armor_InitCollider(&actor->colliderGroup.colliders[1], id, &actor->anim.position,
                        &sArmorColliderOffset, &sArmorColliderBounds, 0, 0);
-    value = (s16)actor->attack << 10;
+    value = actor->attack << 10;
     if (value >= 0) {
         power = value >> 12;
     } else {
@@ -29,17 +29,17 @@ void Armor_InitCombatColliders(struct SceneCombatActor *actor, u32 id)
     c = &actor->colliderGroup.colliders[1];
     Collider_SetAttackProperties(c, power, 50, 0, 0x40000, 30);
     c->flags |= 4;
-    Armor_InitExtendedCollider(&actor->colliderGroup.colliders[2], id, (s16)actor->defense,
-                               &actor->position, &sArmorColliderOffset, &sArmorColliderBounds,
+    Armor_InitExtendedCollider(&actor->colliderGroup.colliders[2], id, actor->defense,
+                               &actor->anim.position, &sArmorColliderOffset, &sArmorColliderBounds,
                                Armor_ReceiveColliderContact, actor);
     ContactCollider_SetFlags(&actor->colliderGroup.colliders[2], 0x100C);
     c = &actor->colliderGroup.colliders[3];
-    Armor_InitExtendedCollider(c, id, 0, &actor->position, &sArmorColliderOffset,
+    Armor_InitExtendedCollider(c, id, 0, &actor->anim.position, &sArmorColliderOffset,
                                &sArmorExtendedColliderBounds, Armor_TriggerBehavior35, actor);
     c->flags |= 6;
-    Armor_InitCollider(&actor->colliderGroup.colliders[0], id, &actor->position,
+    Armor_InitCollider(&actor->colliderGroup.colliders[0], id, &actor->anim.position,
                        &sArmorColliderOffset, &sArmorColliderBounds, 0, actor);
-    value = (s16)actor->attack << 11;
+    value = actor->attack << 11;
     if (value >= 0) {
         power = value >> 12;
     } else {

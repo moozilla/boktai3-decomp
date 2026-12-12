@@ -54,8 +54,8 @@ void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor
                 c->bounds = sActorControllerChargeAttackColliderBounds;
                 c->offset = sActorControllerChargeAttackColliderOffset;
                 actor->colliderGroup.colliders[0].direction =
-                    Math_Atan2(gGameState->positionX - actor->navigation.referencePosition.x,
-                               gGameState->positionZ - actor->navigation.referencePosition.z);
+                    Math_Atan2(gGameState->positionX - actor->body.position.x,
+                               gGameState->positionZ - actor->body.position.z);
                 Sound_PlaySongChecked(0x1BA);
             }
             break;

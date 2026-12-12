@@ -38,7 +38,7 @@ void ActorController_UpdateArmorAnimationTransition(struct SceneCombatActor *act
             switch (actor->kind) {
                 case 0:
                 case 1:
-                    if (actor->animationEvent != 3)
+                    if (actor->anim.frameIndex != 3)
                         break;
                     song = 0xBE;
                     goto play;
@@ -46,14 +46,14 @@ void ActorController_UpdateArmorAnimationTransition(struct SceneCombatActor *act
                 case 6:
                 case 11:
                 case 12:
-                    if (actor->animationEvent != 3)
+                    if (actor->anim.frameIndex != 3)
                         break;
                     song = 0x5AB;
                     goto play;
                 case 4:
                 case 8:
                 case 14:
-                    if (actor->animationEvent != 3)
+                    if (actor->anim.frameIndex != 3)
                         break;
                     song = 0xBF;
                     goto play;
@@ -63,7 +63,7 @@ void ActorController_UpdateArmorAnimationTransition(struct SceneCombatActor *act
                 case 9:
                 case 13:
                 case 15:
-                    if (actor->animationEvent != 9)
+                    if (actor->anim.frameIndex != 9)
                         break;
                     song = 0xC3;
                 play:

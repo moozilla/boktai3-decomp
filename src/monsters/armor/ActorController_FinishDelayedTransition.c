@@ -12,7 +12,7 @@ void ActorController_FinishDelayedTransition(struct SceneCombatActor *actor)
             &sActorControllerDelayedTransitionAnimations[((actor->heading + 0x60) >> 6) & 3]);
         actor->actionPhase = 0xFF;
         actor->actionReady = 1;
-        actor->animationDuration = 0x5B;
+        actor->anim.durationScale = 0x5B;
         SceneCombatActor_SelectFirstCollider(actor);
         actor->flags &= ~0x20;
     }

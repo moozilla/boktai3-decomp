@@ -118,15 +118,15 @@ void ActorController_UpdateAnimation(struct SceneCombatActor *p)
     if (!Engine_PauseBits(0x400) && !Armor_IsPlayerSlotActionBlocked())
         Callback_InvokeActor(p, sActorControllerActionCallbacks[p->action]);
     p->animationComplete = 0;
-    anim = (void *)((u8 *)p + 0xB4);
-    if (Anim_Step(anim, (u8 *)p + 0x94))
+    anim = &p->anim;
+    if (Anim_Step(anim, &p->animationData))
         p->animationComplete = 1;
-    if (p->animationStatus & 1)
+    if (p->anim.status & 1)
         p->animationComplete = 1;
     if (p->flags & 0x800)
-        anim->flags |= 1;
+        AnimSprite_Hide(anim);
     else
-        anim->flags &= ~1;
+        AnimSprite_Show(anim);
     if (p->flags & 0x400)
         anim->flags |= 0x200;
     else

@@ -52,7 +52,7 @@ void Armor_UpdateDefeatSequence(struct SceneCombatActor *actor)
         case 2:
             actor->anim.flags |= 1;
             Anim_UnlinkFromList(&actor->anim, 0);
-            ScaledShadow_Disable((void *)actor + 0x114);
+            ScaledShadow_Disable(&actor->shadow);
             Armor_SpawnDirectionalParticleFan(actor);
             Armor_SpawnDirectionalParticleFan(actor);
             Armor_SpawnDirectionalParticleFan(actor);

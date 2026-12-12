@@ -118,7 +118,7 @@ u32 ActorController_SetBehaviorIfFinished(struct SceneCombatActor *actor, u32 be
 u32 ActorController_IsNearTarget(struct SceneCombatActor *actor)
 {
     struct ContactPosition delta;
-    Vanargand_Difference(&delta, &actor->navigation.position, &actor->navigation.referencePosition);
+    Vanargand_Difference(&delta, &actor->navigation.position, &actor->body.position);
     if (delta.x < 0)
         delta.x = -delta.x;
     if (delta.z < 0)
@@ -139,8 +139,7 @@ void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 mo
         targetPosition.x = gGameState->positionX;
         targetPosition.y = gGameState->positionY;
         targetPosition.z = gGameState->positionZ;
-        if (Terrain_ApplyBlocked(&actor->navigation, &actor->navigation.referencePosition,
-                                 &targetPosition) == 1) {
+        if (Terrain_ApplyBlocked(&actor->navigation, &actor->body.position, &targetPosition) == 1) {
             actor->behaviorPhase = 1;
         } else if (ActorController_IsNearTarget(actor) == 0) {
             actor->behaviorPhase = 1;
@@ -149,8 +148,8 @@ void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 mo
     if (actor->behaviorPhase == 0) {
         DirectionalActor_TryBeginState(actor, 0);
     } else if (actor->behaviorPhase == 1) {
-        u32 targetHeading = NavMesh_SteerCardinal(
-            &actor->navigation, &actor->navigation.referencePosition, actor->heading, 0x40);
+        u32 targetHeading =
+            NavMesh_SteerCardinal(&actor->navigation, &actor->body.position, actor->heading, 0x40);
         if (ActorController_IsNearTarget(actor) != 0) {
             actor->behaviorPhase = 0;
             DirectionalActor_TryBeginState(actor, 0);

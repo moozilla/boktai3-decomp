@@ -30,7 +30,7 @@ void ActorController_UpdateResetMotionTransition(struct SceneCombatActor *actor,
             actor->actionReady = 0;
             Armor_StartFullPaletteRestoreDelay(actor);
             if (setSpeed)
-                actor->animationDuration = 120;
+                actor->anim.durationScale = 120;
             SceneCombatActor_SelectFirstCollider(actor);
             actor->flags &= ~0x20;
             break;
@@ -91,7 +91,7 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
             }
             break;
     }
-    switch (actor->animationEvent) {
+    switch (actor->anim.frameIndex) {
         case 4: {
             struct ContactCollider *collider;
             u32 direction;
@@ -102,8 +102,7 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
                 attackCollider->reactionFlags |= mask;
             }
             Collider_SetAttackPowerAndForce(&actor->colliderGroup.colliders[0],
-                                            (u16)ActorController_HalfAttack((s16)actor->attack),
-                                            50);
+                                            (u16)ActorController_HalfAttack(actor->attack), 50);
             direction = ((actor->heading + 0x60) >> 6) & 3;
             collider = &actor->colliderGroup.colliders[0];
             collider->bounds = *(sActorControllerAttackWindupColliderBounds + direction);
@@ -118,7 +117,7 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
             collider = &actor->colliderGroup.colliders[0];
             collider->bounds = *(sActorControllerAttackSwingColliderBounds + direction);
             collider->offset = *(sActorControllerAttackSwingColliderOffsets + direction);
-            if (actor->animationFrame == 0)
+            if (actor->anim.elapsed == 0)
                 Sound_PlaySongChecked(0xBF);
             break;
         }
@@ -159,7 +158,7 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
             }
             break;
     }
-    switch (actor->animationEvent) {
+    switch (actor->anim.frameIndex) {
         case 9: {
             struct ContactCollider *collider;
             const struct ContactPosition *offset;
@@ -172,9 +171,9 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
                 u32 mask = 0x60000;
                 attackCollider->reactionFlags |= mask;
             }
-            Collider_SetAttackPowerAndForce(
-                &actor->colliderGroup.colliders[0],
-                (u16)ActorController_TruncateFixed((s16)actor->attack << 12), 100);
+            Collider_SetAttackPowerAndForce(&actor->colliderGroup.colliders[0],
+                                            (u16)ActorController_TruncateFixed(actor->attack << 12),
+                                            100);
             collider = &actor->colliderGroup.colliders[0];
             collider->bounds = sActorControllerMovingAttackColliderBounds;
             direction = ((actor->heading + 0x60) >> 6) & 3;
@@ -183,14 +182,14 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
             offset = sActorControllerMovingAttackColliderOffsets + direction;
             {
                 s16 *dest = out.components;
-                const struct ContactPosition *right = &actor->navigation.referencePosition;
+                const struct ContactPosition *right = &actor->body.position;
                 dest[0] = right->x + offset->x;
                 dest[1] = right->y + offset->y;
                 dest[2] = right->z + offset->z;
             }
             SceneParticleBurst_CreateWithPause(&out.position, 0,
                                                &sActorControllerMovingAttackBurstSpread, 15, 1, 0);
-            if (actor->animationFrame == 0)
+            if (actor->anim.elapsed == 0)
                 Sound_PlaySongChecked(0xba);
             break;
         }
@@ -199,9 +198,9 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
             u32 mask = 0xfff9ffff;
             attackCollider->reactionFlags &= mask;
         }
-            Collider_SetAttackPowerAndForce(
-                &actor->colliderGroup.colliders[0],
-                (u16)ActorController_TruncateFixed((s16)actor->attack << 11), 50);
+            Collider_SetAttackPowerAndForce(&actor->colliderGroup.colliders[0],
+                                            (u16)ActorController_TruncateFixed(actor->attack << 11),
+                                            50);
             break;
         case 14:
             actor->colliderGroup.colliders[0].flags |= 4;
@@ -216,9 +215,9 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
 void ActorController_UpdateMovementVelocity(struct SceneCombatActor *actor)
 {
     ActorController_UpdateMovingAttackCollider(actor);
-    if ((u16)(actor->animationEvent - 7) <= 4) {
+    if ((u16)(actor->anim.frameIndex - 7) <= 4) {
         actor->flags |= 0x20;
-        ActorController_SetMotion(&actor->velocity, actor->heading, 25);
+        ActorController_SetMotion(&actor->body.motion, actor->heading, 25);
     } else
         actor->flags &= ~0x20;
 }
@@ -226,8 +225,9 @@ void ActorController_UpdateMovementVelocity(struct SceneCombatActor *actor)
 void ActorController_UpdateDecayingVelocity(struct SceneCombatActor *actor)
 {
     ActorController_UpdateMovingAttackCollider(actor);
-    ActorController_SetMotion(&actor->velocity, actor->heading, 20 >> (actor->actionCounter >> 1));
-    if (actor->velocity.x || actor->velocity.z) {
+    ActorController_SetMotion(&actor->body.motion, actor->heading,
+                              20 >> (actor->actionCounter >> 1));
+    if (actor->body.motion.x || actor->body.motion.z) {
         actor->flags |= 0x20;
         return;
     }
@@ -296,24 +296,24 @@ void ActorController_UpdateHeavyAttackCollider(struct SceneCombatActor *actor)
                     collider = attackCollider;
                 }
                 Collider_SetAttackPowerAndForce(
-                    collider, (u16)ActorController_ScaleHeavyAttack((s16)actor->attack), 80);
+                    collider, (u16)ActorController_ScaleHeavyAttack(actor->attack), 80);
             }
             break;
         case 2:
-            if (actor->animationStatus & 1)
+            if (actor->anim.status & 1)
                 actor->actionReady = 1;
             else
                 actor->actionReady = 0;
             break;
     }
     if (actor->actionPhase) {
-        u32 frame = actor->animationEvent;
+        u32 frame = actor->anim.frameIndex;
         struct ContactCollider *collider = &actor->colliderGroup.colliders[0];
         collider->bounds = *(sActorControllerHeavyAttackColliderBounds + frame);
         collider->offset = *(sActorControllerHeavyAttackColliderOffsets + frame);
         actor->colliderGroup.colliders[0].direction =
             sActorControllerHeavyAttackColliderDirections[frame];
-        if (frame == 3 && actor->animationFrame == 0)
+        if (frame == 3 && actor->anim.elapsed == 0)
             Sound_PlaySongChecked(0xbe);
     }
 }
