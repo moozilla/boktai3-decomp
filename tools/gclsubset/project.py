@@ -8,7 +8,6 @@ All ranges are half-open cartridge addresses. Nothing is written by these APIs.
 import base64
 import bisect
 import copy
-import functools
 import hashlib
 import json
 import os
@@ -16,6 +15,7 @@ import re
 from pathlib import Path
 import struct
 import subprocess
+import threading
 
 from . import names
 
@@ -140,9 +140,18 @@ class _Bank:
         self.records[1]["aliases"] = self.aliases
 
 
-@functools.lru_cache(maxsize=1)
+_bank_lock = threading.Lock()
+_loaded_bank = None
+
+
 def _bank():
-    return _Bank()
+    # Studio can request art and source in parallel on a cold start. A
+    # memoized function alone lets both misses run the entire compiler.
+    global _loaded_bank
+    with _bank_lock:
+        if _loaded_bank is None:
+            _loaded_bank = _Bank()
+        return _loaded_bank
 
 
 def _id(pid, bank, new=False):
