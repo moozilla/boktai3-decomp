@@ -1088,30 +1088,13 @@ static inline u8 SaveControlFlags(struct Spider *c, u16 **out, u32 m)
     return 0;
 }
 
-static inline u16 Actor16_UpdateMovementSlowdown(struct ChaseActor *a, u32 m)
-{
-    u16 value = a->base.motionFlags;
-    value &= m;
-    return value;
-}
-
-static inline u8 Disabled_UpdateMovementSlowdown(struct ChaseActor *a)
-{
-    if (a) {
-        if (Actor16_UpdateMovementSlowdown(a, 64) || SceneActorChase_StatusFlags(a, 0x20000) ||
-            a->base.health <= 0)
-            return 1;
-    }
-    return 0;
-}
-
 // confidence=low: global flag applies a temporary movement slowdown
 
 void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *actor)
 {
     struct Spider *context = actor->base.context;
     u16 *flags;
-    if (Disabled_UpdateMovementSlowdown(actor))
+    if (SceneActor_ActionsBlocked(actor))
         return;
     if (SaveControlFlags(context, &flags, 16)) {
         if (MonsterInit_TestWorldFlags(0x20)) {
@@ -1120,14 +1103,13 @@ void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *actor)
                 Chase_SetBehavior(actor, 7);
                 Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
                 {
-                    u32 m = (*flags) | 8;
-                    *flags = m;
+                    u32 updated = *flags | 8;
+                    *flags = updated;
                 }
             }
             actor->base.field2C2 = Div(64, 5);
         } else if (SceneActorChase_TestField(flags, 8)) {
-            u32 m = ~8;
-            *flags &= m;
+            SceneActorChase_ClearBits(flags, 8);
             actor->base.field2C2 = 64;
         }
     }
