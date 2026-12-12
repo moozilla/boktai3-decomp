@@ -96,6 +96,27 @@ class ProjectTest(unittest.TestCase):
         _, report = p.rebuild({6161: edited}, layout="redirect")
         self.assertEqual(report["changes"][0]["id"], 6161)
 
+    def test_native_outputs_must_be_storage(self):
+        # Frame locals and arguments occupy two bytes, while
+        # Script_DecodeVariableReference always reads a 4-byte descriptor.
+        for stmt, expected in (
+            ("if (SceneBody_ReadPositionFromScript(key(0xbf83), local1, local2, local3) == 0) {}",
+             "BEC2 argument 2"),
+            ("command Terrain_GetFloorHeight(1, 2, arg1);", "0CD4 argument 3"),
+            ("command Path_GetPoint(1, 2, $point_x, $point_y, 7);", "3DB8 argument 5"),
+            ("command ReadSlidingDoorPosition() -name(key(1)) -position($point_x, $point_y);",
+             "EAAF -position argument 3"),
+            ("command GameFlag_Test(0) -category(1) -bit(1);", "1E6E argument 1"),
+            ("command Drop_Move() -category(6) -item(1);", "Drop_Move needs"),
+        ):
+            with self.subTest(stmt=stmt), self.assertRaisesRegex(ValueError, expected):
+                p.rebuild({1430: "proc 1430 locals 3 { " + stmt + " }"})
+        p.rebuild({1430: """proc 1430 {
+          if (SceneBody_ReadPositionFromScript(key(0xbf83), $point_x, $point_y, $point_z) == 0) {
+            command Drop_Move() -category(6) -item(1) -position($point_x, $point_y, $point_z);
+          }
+        }"""})
+
     def test_entrance_arguments(self):
         entry = p.describe(6161)
         call = next(c for c in entry["packets"] if c.get("target") == 914)

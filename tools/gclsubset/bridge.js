@@ -51,6 +51,48 @@ function choiceBranches(block) {
   return out;
 }
 
+// Script_ReadReference copies a four-byte variable descriptor at the current
+// PC. A local, call argument or expression here instead consumes bytes of the
+// next operand and may overwrite unrelated state. Each pair is [first output,
+// output count] in the positional arguments, excluding the registry key.
+const WRITES = new Map([
+  [0xbec2, [1, 3]], // SceneBody_ReadPositionFromScript
+  [0x3db8, [2, 3]], // Path_GetPointFromScript
+  [0xda5a, [1, 9]], // Terrain_ExportBoxBoundsFromScript
+  [0x0cd4, [2, 1]], [0x4b41, [2, 1]], [0xa39f, [2, 1]], // height, cell word, floor kind
+  [0x39c6, [0, 1]], [0x7935, [0, 1]], // ScriptUtility pause latch and value list
+  [0x4ccd, [0, 3]], [0x81c4, [0, 1]], // SaveData play time and play frames
+  [0xb55a, [0, 6]], [0x1c3e, [0, 1]], [0xfbc1, [6, 1]], // date/time, weekday, difference
+  [0x2f01, [0, 1]], [0x3c47, [0, 4]], [0x5365, [0, 4]], // light phase, sunrise, sunset
+  [0x1022, [0, 1]], [0x1e6e, [0, 1]], // LinkPanel value, GameFlag test
+  [0x1722, [0, 5]], [0x8400, [0, 6]], // PileDriver status, full status
+  [0x78ee, [0, 1]], [0xa301, [0, 4]], // StrikeTrap count, TetherActor transform
+  [0xab41, [1, 3]], // Script_TeleportToCell
+]);
+
+function checkOutputs(x) {
+  const key = x.args[0].value;
+  function variables(args, start, count, option="") {
+    for (let i = start; i < start + count; i++) {
+      check(args[i]?.kind === "variable",
+        "native " + key.toString(16).toUpperCase().padStart(4,"0") + option + " argument " +
+        (i+1) + " writes through a storage reference. Use a field such as $point_x");
+    }
+  }
+  const outputs = WRITES.get(key);
+  if (outputs && !(key === 0xda5a && x.args.length === 1))
+    variables(x.args.slice(1), ...outputs);
+  if (key === 0xeaaf) { // SlidingDoors_ScriptReadPosition
+    for (const opt of x.options)
+      if (opt.letter === "p") variables(opt.args, 0, 3, " -position");
+  }
+  // Trigger_MoveDropsByItemFromScript uses uninitialized coordinates when
+  // this option is omitted. Every matching movable item receives them.
+  if (key === 0xfd86)
+    check(x.options.find(o => o.letter === "p")?.args.length >= 3,
+          "Drop_Move needs all three coordinates in -position(x, y, z)");
+}
+
 function facts(proc, symbols) {
   const slots = symbols.resolve(proc);
   const blockers = new Set(), targets = new Set(), fields = new Set(), keys = new Set(), texts = new Set();
@@ -78,6 +120,7 @@ function facts(proc, symbols) {
         check(x.args[0]?.kind === "key", x.name + " needs a registry key");
         if (x.name === "chara") check(x.args.length >= 2, "chara needs an instance");
         registry(x.args[0]);
+        if (x.name === "command") checkOutputs(x);
         // Script_ParseStringRef reads pc[1..2] later, without evaluating the
         // operand. Even a valid argument holding text(N) can read outside the
         // string directory here. Preserve a missing -r for the inline form.
