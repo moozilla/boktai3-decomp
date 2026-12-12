@@ -1,6 +1,6 @@
 # Finding the pass that removed a pre-call address
 
-Tags: #compiler #matching #scope #tooling 081BD708 081BD854
+Tags: #compiler #matching #scope #tooling #hud #scripts #loan 08178C80 081BD6D8 081BD708 081BD854
 
 The same r4/r5 swap in DarkLoan can start in **either** pass of common
 subexpression elimination. For a C change that needs the field's address
@@ -169,3 +169,54 @@ reversals plus one ordinary first-pass loss whose copy had moved from UID
 confirm a second-pass loss and two still lack a confirmed split. Those
 are explanations for related variants of one function. The source
 repair was checked independently in both callers.
+
+## The input a player can actually supply
+
+The initial argument to the hidden display is a word in the ABI.
+Following the caller changes how to test that statement. At 08178C80
+`SceneHud_InitFromScript` reads `-O` into the **byte** at HUD offset
+0x48E6. It passes that byte to the word parameter at 081BD854.
+A rate of 65,538 is a poor example of an incoming HUD value. The
+standalone constructor at 081BD708 takes `-R` through the script VM
+and writes a halfword before clamping.
+
+Try sunlight level 4. The default at 081BD6D8 is 11 minus the level,
+limited to 2 through 9.
+
+| Request | Stored rate | Reason |
+| --- | ---: | --- |
+| HUD `-O 1` | 7 | Invalid HUD rate asks for the default |
+| Standalone `-R 1` | 2 | Clamp the low halfword to the minimum |
+| Standalone, no `-R` | 7 | Use the default unchanged |
+| Standalone `-R 12` | 9 | Clamp to the maximum |
+
+A host check compiled the setter and default calculation from 02e5e5529f
+with a minimal save and panel. For all 65,536 signed halfword sunlight
+values it checked the default and every possible HUD byte. For the script
+it checked every low halfword with upper halfwords 0, 1 and 0xffff.
+All 17,039,360 cases agreed with the rules above. This tests arithmetic
+at a call boundary. It does not assert that the shipped scripts or
+sensor can produce every test value.
+
+The checked-in setter still has a narrow source parameter and a
+separate condition on the script clamp. This is a source-quality cost.
+A single store through one pointer, inlining both policies separately
+or using a full-width enum parameter all changed which address survives
+the call. Directly writing both initial values matched if the address
+was taken before the script store, but left duplicate assignments in
+the two branches. The code keeps the stored halfword visible in the
+script case. The constructor call in the HUD uses the shared prototype,
+including the explicit conversion of the text address to a script PC.
+
+The numerical positions in the earlier example refer to 18c244ecc4.
+With the explicit null initializer and `storedRate` in 02e5e5529f,
+the same nested-clamp experiment gives these diagnostic positions.
+
+| CSE visit | Nested clamp | Separate script check |
+| --- | --- | --- |
+| First visit | Last 76, end 52, p31 wins | Last 77, end 52, p31 wins |
+| Second visit | Last 76, end 77, p37 wins | Last 77, end 56, p31 wins |
+| Next pass | Copy already gone | Last 58, end 38, p31 wins |
+
+The same control changing only the first decision again leaves 13
+different bytes. Replaying both choices matches all 148 bytes.
