@@ -44,6 +44,10 @@
         <button id="mark" title="Keep this frame (M)"><i data-icon="bookmark"></i><span>Keep frame</span></button>
         <button id="audio" title="Sound" aria-label="Sound" aria-pressed="false"><i data-icon="mute"></i></button>
       </div>
+      <div id="mod-bar" hidden>
+        <span><b id="active-mod"></b> <span id="mod-note"></span></span>
+        <button class="link" id="stop-now">Stop</button>
+      </div>
       <div id="shelf">
         <div class="row"><h2>Saved frames</h2><span>In this session</span></div>
         <div id="marks"></div>
@@ -56,7 +60,7 @@
     <aside id="details" aria-label="Explore the current scene">
       <div id="live"><span class="indicator"></span><strong id="mode">Loading</strong><span id="counter"></span>
         <a id="script" title="Open this scene's GCL in Studio" hidden></a></div>
-      <div id="views"><button id="view-actors" aria-pressed="true">Actors</button><button id="view-script" aria-pressed="false">Scene scripts <span id="edit-count"></span></button></div>
+      <div id="views"><button id="view-actors" aria-pressed="true">Actors</button><button id="view-script" aria-pressed="false">Scene scripts <span id="edit-count"></span></button><button id="view-mods" aria-pressed="false">Live mods <span id="mod-dot"></span></button></div>
       <div id="objects">
       <div class="pad">
         <div class="row"><h2>In this scene</h2><button id="tasks" class="link" aria-pressed="false">All tasks</button></div>
@@ -104,6 +108,39 @@
           <button id="patch" class="link">Export IPS</button>
         </div>
       </section>
+      <section id="mods" class="pad" hidden>
+        <div class="row"><h2>Live JavaScript</h2><button id="mod-help" class="link">How to write a mod</button></div>
+        <div id="mod-setup" hidden>
+          <p>To use live JavaScript, run this once in the project and open a new tab. It downloads the pinned QuickJS packages into the build folder.</p>
+          <pre>build/venv/bin/python tools/studio/play/runtime/build.py</pre>
+        </div>
+        <div id="mod-examples" class="row">
+          <select id="mod-examples-list" aria-label="Example mod"></select>
+          <button id="mod-open">Open file</button>
+          <input id="mod-file" type="file" accept=".json" hidden>
+          <button id="mod-save">Save file</button>
+        </div>
+        <p id="mod-about"></p>
+        <label class="muted" for="mod-name">Mod name</label>
+        <input id="mod-name" maxlength="60" autocomplete="off">
+        <div id="mod-editor">
+          <code>function update(game, state, api, options) {</code>
+          <textarea id="mod-code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="JavaScript function body"></textarea>
+          <code>}</code>
+        </div>
+        <details id="mod-params">
+          <summary>Options and fields</summary>
+          <label>Options (JSON)<textarea id="mod-data" spellcheck="false"></textarea></label>
+          <label>Actor fields to read (JSON)<textarea id="mod-watch" spellcheck="false"></textarea></label>
+        </details>
+        <div class="row">
+          <button id="mod-preview">Test one frame</button>
+          <button id="mod-apply">Apply and play</button>
+        </div>
+        <p role="status" id="mod-info"></p>
+        <div class="row"><button class="link" id="mod-restore">Load active source</button>
+          <label><input id="mod-keep" type="checkbox"> Keep state on update</label></div>
+      </section>
       <div class="environment"><label for="sun"><i data-icon="sun"></i> Sunlight</label>
         <input type="range" min="0" max="255" value="23" id="sun"><output id="lux">23</output></div>
     </aside>
@@ -111,6 +148,19 @@
   <footer><div><kbd>↑↓←→</kbd> Move <kbd>Z</kbd> A <kbd>X</kbd> B <kbd>Space</kbd> Pause <kbd>R</kbd> Rewind</div>
     <span>Local play · Battery saves stay untouched.</span></footer>
 </main>
+<dialog id="mod-guide" aria-labelledby="guide-title">
+  <form method="dialog" class="row"><h2 id="guide-title">Write a live mod</h2><button>Close</button></form>
+  <p>Your JavaScript runs in a separate QuickJS instance once per input frame. Return early if a room has no player. Use <code>state</code> for data that should survive the next frame or a rewind.</p>
+  <pre>if (game.player &amp;&amp; game.pressed.select) {
+  const p = game.player.position
+  api.move(game.player, p.x + 128, p.z)
+}</pre>
+  <p><code>game</code> gives you the current frame, room number in <code>scene</code>, life, mod age in frames, player, actors and buttons. Use <code>keys</code> for held buttons and <code>pressed</code> for new presses. Names are lowercase.</p>
+  <p>Choose fields to read under Options and fields. For example <code>{"player":["position.x"]}</code> makes that field available as <code>game.player.fields["position.x"]</code>. Use an actor’s update function name for other actors.</p>
+  <p><code>api.move(actor, x, z, y?)</code> changes a position in game units. <code>api.set(actor, path, value)</code> edits an integer field. Use <code>api.press("a")</code> or <code>api.consume("select")</code> to add or withhold a game button. Use <code>api.note(text)</code> below the screen.</p>
+  <p><code>api.ghost(actor, position, color, opacity)</code> draws an echo of the current sprite in world space. <code>api.tint(color, opacity)</code> colors the view. <code>api.sprite(rows, palette, x, y, opacity)</code> draws pixel art. Use hex colors, a dot for a clear pixel and 0–f for a palette entry.</p>
+  <p>Live mods run in the port. Save the source as JSON to use it again. IPS exports include only GCL script changes.</p>
+</dialog>
 <dialog id="placement" aria-labelledby="placement-title">
   <form method="dialog" class="row">
     <div><div id="placement-summary" class="eyebrow"></div><h2 id="placement-title">Move the entrance</h2></div><button>Cancel</button>
@@ -147,7 +197,7 @@
 </dialog>
 <dialog id="pair">
   <form method="dialog" class="row"><h2>Connect a local agent</h2><button>Close</button></form>
-  <p>An agent running in this checkout can see the game, play, edit actors, recompile scripts, export an IPS and return to saved frames. Your battery saves stay untouched.</p>
+  <p>An agent running in this checkout can see the game, play, edit actors, recompile scripts, run live JavaScript mods in QuickJS, export an IPS and return to saved frames. Your battery saves stay untouched.</p>
   <p>Give an agent this command for its MCP server. The command also works from the project root in a terminal with a JSON action.</p>
   <pre><code id="mcp-command">build/venv/bin/python tools/studio/play/mcp_server.py</code></pre>
   <p>Only connect on a computer you trust. Local programs with access to your project can also drive this session. Press a movement key to interrupt play or disconnect here at any time.</p>

@@ -135,6 +135,70 @@ of frames between inputs can produce differences. A match covers only the
 listed observations. No coverage is credited. mGBA uses a fresh temporary
 folder and never opens a live save for writing.
 
+## Try a live JavaScript mod
+
+Set up the optional QuickJS runtime once, then open a new Play and edit
+tab. The build uses `npm ci` with a pinned lockfile and installation scripts
+disabled. The browser only loads files from the local Studio server.
+
+```sh
+build/venv/bin/python tools/studio/play/runtime/build.py
+```
+
+Ask an agent to *let me leave a double, dodge an enemy, then trade places with
+the double*. Or choose **Live mods → Trade places** and click **Apply and
+play**. Press left Shift to leave the double. Walk away and press it again
+to swap. Edit the color under **Options and fields** and tick **Keep state
+on update** to change the effect in the middle of a fight. **Stop** removes
+the mod. To reverse a gameplay change, restore its saved frame. **Save file**
+downloads a reusable JSON mod. Opening a file shows the source for review.
+
+`studio_mod` gets the active source, options and state. Use
+`studio_install_mod` with the body of a single
+`function update(game, state, api, options)`. Include `preview: true` to
+validate the effect on the current frame. Preview supplies no buttons and
+commits no writes. Applying keeps an undo frame. Set `play: true` to return
+to real time and `keepState: true` to retain state during a revision.
+`studio_remove_mod` stops the current mod.
+
+```js
+const p = game.player
+if (!p?.position) return
+api.consume("select")
+if (game.pressed.select) {
+  if (state.returnHere && state.room === game.scene) {
+    const {x, y, z} = state.returnHere
+    api.move(p, x, z, y)
+  }
+  state.returnHere = p.position
+  state.room = game.scene
+}
+```
+
+The guest sees a fresh JSON copy of the current frame. The mod can read
+`game.life`, `game.scene`, `game.frame`, `game.age`, `game.player`,
+`game.actors`, `game.keys` and `game.pressed`. Buttons have lowercase
+names. Watch specific fields with `watch: {"player":["position.x"]}` or use
+an actor's update function in place of `player`. Read
+`actor.fields["position.x"]` on a live actor. `api.move` and `api.set`
+go through the same field and allocation checks as a drag. Every write in
+a frame must be valid for any of them to take effect. `api.press` adds a
+button, `api.consume` withholds one. Pause and disconnect remain in Studio.
+
+`api.ghost` projects the current sprite layer at another world position.
+A large actor or two actors standing together can share part of that crop.
+`api.sprite` draws pixel art and `api.tint` colors the output. These are
+visual effects in the browser. Verify a cartridge patch separately. See
+[the editable examples](examples.mjs) for the formats.
+
+Each input frame runs in a fresh QuickJS context inside a separate Wasm
+module. It has no reference to the game memory, browser, local files or
+network. Pass data across frames in `state` (16 KiB of JSON). Rewind restores
+the source, state, button edges, effect list and random seed. The time,
+memory and write caps stop a failed mod while leaving the game available.
+No script runs during the initial Continue sequence. Entrance replay starts
+the active mod over at arrival.
+
 ## Take over
 
 Press **Space** to play or pause. Use the arrows to move, Z and X for A and B,
@@ -158,7 +222,7 @@ build/venv/bin/python port/agent/gametypes.py -j 2
 node tools/studio/play/checkpoints.mjs
 build/venv/bin/python tests/tools/test_studio_play.py
 build/venv/bin/python tests/tools/test_studio_replay.py
-node --test port/tests/rewind.mjs port/tests/live_actors.mjs port/tests/live_scripts.mjs
+node --test port/tests/rewind.mjs port/tests/live_actors.mjs port/tests/live_scripts.mjs port/tests/live_mods.mjs
 ```
 
 The replay test compares the included save by default. Set

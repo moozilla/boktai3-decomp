@@ -1,15 +1,17 @@
 import { createRewind } from './rewind.mjs';
 import { createPollLog } from './poll-log.mjs';
 import { liveScripts } from './live-scripts.mjs';
+import { liveMods } from './live-mods.mjs';
 import { liveActors } from './live-actors.mjs';
 
 // One command path for the player and the MCP client. Everything, including
 // snapshot restoration, runs synchronously in the game's VBlank import.
-export function createDirector({ g, ex, tools, control, send, redraw, startSave }) {
+export function createDirector({ g, ex, tools, control, send, redraw, startSave, runMod }) {
   const history = createRewind(ex);
   const scripts = liveScripts(g, ex.memory);
   const log = createPollLog(g, control);
   const actors = liveActors(g, tools, scripts);
+  const mods = liveMods({ g, tools, actors, run: runMod });
   let entranceFrame = -1, arrivalFrame = -1;
   const paused = () => !!Atomics.load(control, 2);
   const setPause = on => Atomics.store(control, 2, on ? 1 : 0);
@@ -19,10 +21,10 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave 
   let revision = 0;
 
   function state() {
-    return { ...g.lib.where(), paused: paused(), solar: Atomics.load(control, 3), revision };
+    return { ...g.lib.where(), paused: paused(), solar: Atomics.load(control, 3), revision, liveMod: mods.info(), jsReady: mods.ready };
   }
   function snapshot() {
-    return { ...state(), polls: log.snapshot(), scripts: scripts.snapshot(), attribution: tools.captureAttribution() };
+    return { ...state(), polls: log.snapshot(), scripts: scripts.snapshot(), modState: mods.snapshot(), attribution: tools.captureAttribution() };
   }
   function bookmark(name, automatic = false) {
     name = String(name || '').trim().slice(0, 60) || 'Frame ' + g.frameNo;
@@ -32,6 +34,8 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave 
     const saved = replay ? history.returnToEntrance() : history.restore(id);
     scripts.restore(saved.scripts, replay);
     log.restore(saved.polls);
+    if (replay) mods.restart();
+    else mods.restore(saved.modState);
     if (replay) ex.port_video_set_enabled(1);
     setPause(true);
     Atomics.store(control, 3, saved.solar);
@@ -90,6 +94,18 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave 
         const fields = actor.fields.filter(f => f.path.toLowerCase().includes(q));
         const first = Math.max(0, Number(cmd.first) | 0);
         return { actor: { ...actor, fields: fields.slice(first, first + 80), total: fields.length, first } };
+      }
+      case 'mod': return { mod: mods.info(true) };
+      case 'install_mod':
+      case 'remove_mod': {
+        const planned = mods.plan({ ...cmd, remove: cmd.action === 'remove_mod' });
+        if (cmd.preview) return { preview: true, ...planned.info };
+        const undo = bookmark('Before ' + (planned.info.name || 'removing mod'), true);
+        setPause(!cmd.play);
+        planned.install();
+        revision++;
+        redraw(g.frameNo, true);
+        return { undo, mod: mods.info(true) };
       }
       case 'comparison': {
         setPause(true);
@@ -179,10 +195,10 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave 
     if (ready && !sequence?.replay && n % 12 === 0) history.remember(snapshot());
   }
   function input(physical) {
-    if (!sequence) return physical;
+    if (!sequence) return mods.update(physical);
     const step = sequence.holds[0];
     if (!--step.frames) sequence.holds.shift();
-    return step.buttons;
+    return sequence.boot || sequence.replay ? step.buttons : mods.update(step.buttons);
   }
   if (startSave) {
     const steps = [...g.lib.continueSave()];
@@ -196,7 +212,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave 
     ex.port_video_set_enabled(0);
     start(steps, true, null, true);
   } else ready = true;
-  return { tick, input, command, get fast() { return !!sequence?.fast; },
+  return { tick, input, command, draw: mods.draw, get fast() { return !!sequence?.fast; },
     get trackActors() { return ready || g.frameNo >= renderFrom; },
     get showFrame() { return !sequence?.fast || !sequence.holds.length; } };
 }

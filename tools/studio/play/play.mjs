@@ -1,4 +1,5 @@
 import { createSession } from './session.mjs';
+import { createModPanel } from './mods.mjs';
 import { createScriptPanel, api } from './scripts.mjs';
 import { createComparison } from './compare.mjs';
 
@@ -22,7 +23,16 @@ const session = createSession({ canvas: screen, onState: renderState, onError: r
 let catalog, diagram = [], active, all = false, first = 0, sounds = false, toastTimer;
 let timeline = [], marks = [], seeking = false, holding = null;
 const pictures = new Map();
-const scripts = createScriptPanel({ session, execute, toast });
+function pane(name) {
+  for (const [tab, section] of [['actors', 'objects'], ['script', 'story'], ['mods', 'mods']]) {
+    $(section).hidden = name !== tab;
+    $('view-' + tab).setAttribute('aria-pressed', name === tab);
+  }
+  $('desk').classList.toggle('writing', name !== 'actors');
+  $('outline').hidden = name !== 'actors';
+}
+const scripts = createScriptPanel({ session, execute, toast, pane });
+const mods = createModPanel({ session, execute, pane, toast });
 
 function node(tag, text, klass) {
   const e = document.createElement(tag);
@@ -75,6 +85,7 @@ async function load(save) {
   $('marks').replaceChildren();
   pictures.clear();
   scripts.reset();
+  mods.reset();
   comparison.reset();
   marks = [];
   timeline = [];
@@ -82,7 +93,7 @@ async function load(save) {
   diagram = [];
   $('filter').value = '';
   first = 0;
-  const state = await session.boot(save);
+  const state = await session.boot(save, catalog.javascript);
   $('loading').hidden = true;
   const url = new URL(location.href);
   url.searchParams.set('save', save || 'fresh');
@@ -91,6 +102,7 @@ async function load(save) {
 }
 function renderState(s) {
   scripts.setScene(s.scene);
+  mods.update(s);
   const label = catalog.labels[s.scene];
   const item = catalog.checkpoints.find(c => c.name === session.checkpoint);
   const title = checkpointName(s.scene === item?.scene && item ? item : s);
@@ -130,7 +142,7 @@ function crop(actor) {
 }
 function outline(actor) {
   const rect = $('outline');
-  rect.hidden = !actor?.box;
+  rect.hidden = !actor?.box || !$('mods').hidden;
   if (rect.hidden) return;
   const [x, y, w, h] = actor.box;
   Object.assign(rect.style, { left: x / 2.4 + '%', top: y / 1.6 + '%', width: w / 2.4 + '%', height: h / 1.6 + '%' });
@@ -164,6 +176,7 @@ function updateActors(actors) {
 }
 async function select(ref) {
   if (!session.paused) await session.command({ action: 'pause' });
+  pane('actors');
   active = ref;
   first = 0;
   $('filter').value = '';
@@ -257,8 +270,8 @@ async function refresh(force = false) {
   if (!session.ready) return;
   await session.command({ action: 'view', all });
   await session.command({ action: 'history' });
-  if ($('story').hidden) await inspect(force);
-  else await scripts.refreshVariables();
+  if (!$('objects').hidden) await inspect(force);
+  if (!$('story').hidden) await scripts.refreshVariables();
 }
 async function execute(cmd) {
   if (cmd.action === 'checkpoints') {
@@ -272,18 +285,21 @@ async function execute(cmd) {
   if (cmd.action === 'compare') {
     result = await comparison.command(cmd);
   } else if (cmd.action === 'open') {
-    if ((marks.length || scripts.dirty) && !cmd.discard) throw new Error('This tab has saved frames. Confirm discard before switching checkpoints.');
+    if ((marks.length || scripts.dirty || mods.dirty) && !cmd.discard) throw new Error('This tab has saved frames. Confirm discard before switching checkpoints.');
     result = await load(cmd.save);
   } else {
-    const change = ['apply_script', 'revert_script', 'place_player'].includes(cmd.action);
+    const change = ['apply_script', 'revert_script', 'place_player', 'install_mod', 'remove_mod'].includes(cmd.action);
     const before = change ? screen.toDataURL() : null;
     result = scripts.handles(cmd) ? await scripts.command(cmd) : await session.command(cmd);
     const saved = result.bookmark || result.undo;
     if (saved) pictures.set(saved.id, before || screen.toDataURL());
-    if (cmd.action === 'restore' || cmd.action === 'rewind') await scripts.restored();
+    if (cmd.action === 'restore' || cmd.action === 'rewind') {
+      await scripts.restored();
+      await mods.restore();
+    }
     if (result.interrupted) toast('Input interrupted. You have control.');
   }
-  if (!['view', 'history', 'inspect', 'sun', 'script', 'scripts', 'export_ips'].includes(cmd.action)) await refresh(true);
+  if (!['view', 'history', 'inspect', 'sun', 'mod', 'script', 'scripts', 'export_ips'].includes(cmd.action)) await refresh(true);
   return result;
 }
 async function edit(cmd) {
@@ -407,7 +423,7 @@ function searchText(c) {
   return [c.name, c.scene, checkpointName(c), catalog.labels[c.scene]?.place, ...(c.tasks || [])].join(' ').toLowerCase();
 }
 async function switchTo(save) {
-  if ((marks.length || scripts.dirty) && !confirm('Loading a checkpoint clears this tab’s edits and saved frames. Continue?')) return;
+  if ((marks.length || scripts.dirty || mods.dirty) && !confirm('Loading a checkpoint clears this tab’s edits and saved frames. Continue?')) return;
   $('picker').close();
   await execute({ action: 'open', save, discard: true });
 }
@@ -477,9 +493,10 @@ $('build').onclick = run(async () => {
 });
 
 // Pairing is explicit and temporary. The tab never sees the secret used
-// by the stdio client and no agent command can evaluate a script here.
+// by the stdio client. JS mods run only inside QuickJS in the worker.
 let pairing = null;
 const agentLabels = {
+  mod: 'Inspected JavaScript', install_mod: 'Installed a live mod', remove_mod: 'Stopped a live mod',
   place_player: 'Moved the entrance', compare: 'Checked in mGBA', scripts: 'Checked recent scripts', script: 'Read script source', apply_script: 'Applied a script',
   revert_script: 'Reset a script', export_ips: 'Exported an IPS patch',
   view: 'Looked at the game', checkpoints: 'Searched the save bank', open: 'Opened a checkpoint',

@@ -51,7 +51,7 @@ function show(data, pixels) {
     row.classList.toggle('off', sample.port[key] !== sample.rom[key]);
   }
   $('digest').textContent = patch ? 'IPS · SHA-256 ' + patch : 'Original game · no script patch';
-  $('check-note').textContent = 'Each game received the recorded buttons and sunlight from boot. Only the fields above and the last image are compared. Live actor edits stay in the browser.';
+  $('check-note').textContent = 'Each game received the recorded buttons and sunlight from boot. Only the fields above and the last image are compared. Actor edits and JavaScript mods stay in the browser.';
   $('check-results').hidden = false;
 }
 export function createComparison({ session, execute, api }) {

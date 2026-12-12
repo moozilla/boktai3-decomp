@@ -37,6 +37,7 @@ function present(ptr, n) {
   if (comparisonSurface) {
     const rgba = new Uint32Array(memory.buffer, comparisonSurface, 240 * 160).slice();
     for (let i = 0; i < rgba.length; i++) rgba[i] |= 0xff000000;
+    director?.draw(rgba);
     postMessage({ type: 'frame', n, pixels: rgba.buffer }, [rgba.buffer]);
     return;
   }
@@ -47,6 +48,7 @@ function present(ptr, n) {
     const r = c & 31, g = (c >> 5) & 31, b = (c >> 10) & 31;
     rgba[i] = 0xff000000 | (((b << 3) | (b >> 2)) << 16) | (((g << 3) | (g >> 2)) << 8) | ((r << 3) | (r >> 2));
   }
+  director?.draw(rgba);
   postMessage({ type: 'frame', n, pixels: rgba.buffer }, [rgba.buffer]);
 }
 
@@ -148,7 +150,12 @@ onmessage = async (event) => {
       // the browser normally expands 5-bit colors after the blend.
       comparisonSurface = ex.port_video_set_rgb888?.(1) || 0;
       const { createDirector } = await import('./director.mjs');
-      director = createDirector({ g, ex, tools: studio.actorTools, control,
+      let runMod;
+      if (event.data.mods) {
+        try { runMod = await (await import('./js/entry.mjs')).loadRuntime(); }
+        catch (e) { console.warn('Could not load the optional JavaScript runtime', e); }
+      }
+      director = createDirector({ g, ex, tools: studio.actorTools, control, runMod,
         redraw, send: m => postMessage(m), startSave: !!saveSize });
       ex.port_game_set_solar(solar = Atomics.load(control, 3));
       // A reproducible local noon, shared with headless session.mjs.

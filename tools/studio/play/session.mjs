@@ -42,7 +42,7 @@ export function createSession({ canvas, onState, onError }) {
     prev.waiting.clear();
   }
 
-  function boot(save) {
+  function boot(save, mods = false) {
     close();
     return new Promise((done, fail) => {
       if (!crossOriginIsolated) return fail(new Error('Use the local Studio server on localhost or 127.0.0.1'));
@@ -93,7 +93,7 @@ export function createSession({ canvas, onState, onError }) {
           else if (m.type === 'fatal') error(m.text);
         };
         attachAudio(s);
-        worker.postMessage({ wasm, rom, save: data, live: true,
+        worker.postMessage({ wasm, rom, save: data, live: true, mods,
           controlBuffer: s.control.buffer, mailboxBuffer: mailbox, audioBuffer: s.audioBuffer });
       }).catch(e => error(e.message));
     });

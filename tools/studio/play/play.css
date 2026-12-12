@@ -225,3 +225,36 @@ dd { margin:0 }
 #desk.writing #export-take { display:none }
 #export-take { margin:7px 0 0 auto }
 #evidence { flex-wrap:wrap; gap:0 10px }
+#mod-bar { font-size:12px; padding:9px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--ok); background:var(--ok-bg) }
+#mod-bar>span { display:flex; flex-wrap:wrap; gap:4px 14px; overflow-wrap:anywhere }
+#mod-note { color:var(--ink) }
+#mod-bar.error, #mod-info.bad { color:var(--accent); background:var(--soft) }
+#mod-dot { color:var(--ok) }
+#mods { display:flex; flex:1; flex-direction:column; gap:10px; font-size:12px; min-width:0 }
+#mods input,#mods textarea,#mods select { box-sizing:border-box; color:var(--ink); background:var(--bg); font:12px/1.45 var(--mono); padding:7px 10px; border:1px solid var(--line); border-radius:6px; min-width:0; max-width:100%; accent-color:var(--accent) }
+#mods select { flex:1; font:13px system-ui }
+#mods #mod-name { font:600 15px/1.2 system-ui; margin-top:-6px }
+#mod-editor { display:flex; background:var(--bg); border-radius:8px; border:1px solid var(--line); flex-direction:column; min-height:256px; flex:1; overflow:hidden }
+#mod-editor:focus-within { border-color:var(--accent) }
+#mod-editor code { background:var(--soft); color:var(--muted); padding:6px 10px; font:12px/1.45 var(--mono) }
+#mod-editor #mod-code { flex:1; width:100%; padding:10px 18px; resize:none; border:0; outline:none; line-height:1.55; tab-size:2 }
+#mod-params summary { cursor:pointer; font-weight:550 }
+#mod-params label { display:block; margin-top:6px }
+#mod-params textarea { width:100%; min-height:54px }
+#mod-apply,#mod-preview { flex:1 }
+#mod-apply { background:var(--accent); color:var(--accent-ink); border-color:var(--accent) }
+#mod-info { color:var(--muted); min-height:32px; overflow-wrap:anywhere }
+#mod-about { line-height:1.5 }
+#mod-setup { padding:10px; border-radius:6px; background:var(--soft) }
+#mod-setup pre { white-space:pre-wrap; overflow-wrap:anywhere; margin-bottom:0 }
+#mod-guide { width:min(94vw,670px) }
+#mod-guide code, #mod-guide pre { font:12px/1.5 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere }
+#mod-guide pre { padding:12px; border-radius:6px; background:var(--soft) }
+@media (max-width:600px) {
+  #views { gap:14px; padding:0 12px }
+  #views button,#mods button { font-size:12px }
+  #mods .row { gap:6px; flex-wrap:wrap }
+  #mod-examples select { flex-basis:100% }
+  #mod-editor { min-height:350px }
+  #mod-bar { padding:8px 12px }
+}

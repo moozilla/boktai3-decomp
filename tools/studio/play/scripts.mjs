@@ -27,7 +27,7 @@ function changeText(cmd, previous) {
   return previous.slice(0, loc) + cmd.replace + previous.slice(loc + cmd.find.length);
 }
 
-export function createScriptPanel({ session, execute, toast }) {
+export function createScriptPanel({ session, execute, toast, pane }) {
   const drafts = new Map();
   const placement = createPlacement({ session, execute, api, read, sync, toast,
     dirty: id => drafts.has(id), apply: command });
@@ -42,20 +42,8 @@ export function createScriptPanel({ session, execute, toast }) {
     try { await f(...args); } catch (e) { if (opened()) message(e.message, true); else toast(e.message, true); }
   };
 
-  function actorMode() {
-    $('objects').hidden = false;
-    $('story').hidden = true;
-    $('desk').classList.remove('writing');
-    $('view-actors').setAttribute('aria-pressed', true);
-    $('view-script').setAttribute('aria-pressed', false);
-  }
-  function scriptMode() {
-    $('objects').hidden = true;
-    $('story').hidden = false;
-    $('desk').classList.add('writing');
-    $('view-actors').setAttribute('aria-pressed', false);
-    $('view-script').setAttribute('aria-pressed', true);
-  }
+  function actorMode() { pane('actors'); }
+  function scriptMode() { pane('script'); }
   function reset() {
     serial++;
     current = state = scene = null;

@@ -5,6 +5,7 @@ export function liveActors(g, tools, scripts) {
   const session = globalThis.crypto.randomUUID();
   let generation = 1;
   const cache = new Map();
+  const byPath = new Map();
   const position = /^(?:(?:base|body|actor|common|object)\.)*(?:pos|position)\.x$/i;
   const minOffset = g.sizeof('struct Task');
 
@@ -89,13 +90,25 @@ export function liveActors(g, tools, scripts) {
     return { ...a, fields: entries };
   }
 
-  function prepare(changes) {
+  // A live script normally reads or writes only a few of a player's
+  // hundreds of fields. Recheck the allocation, but reuse the type lookup.
+  function field(actor, path) {
+    if (!actor) throw new Error('That actor is gone or has changed. Select it again.');
+    if (!actor.type) return;
+    if (!byPath.has(actor.type))
+      byPath.set(actor.type, new Map(fields(actor.type).map(f => [f.path, f])));
+    const f = byPath.get(actor.type).get(path);
+    const base = Number(actor.ref.split('/')[2]);
+    if (f && f.offset + f.size <= allocation(base)) return { ...f, value: value(base, f) };
+  }
+
+  function prepare(changes, actors = list()) {
     if (!Array.isArray(changes) || !changes.length || changes.length > 64)
       throw new Error('Provide 1 to 64 changes');
-    const actors = list(), plan = [], touched = new Set();
+    const plan = [], touched = new Set();
     for (const { ref, path, value, expect } of changes) {
-      const a = inspect(ref, actors);
-      const f = a.fields.find(f => f.path === path);
+      const a = actors.find(t => t.ref === ref);
+      const f = field(a, path);
       if (!f) throw new Error('No editable integer field ' + path + ' on ' + a.name);
       if (!Number.isInteger(value) || value < f.min || value > f.max)
         throw new Error(`${path} needs an integer from ${f.min} to ${f.max}`);
@@ -134,5 +147,5 @@ export function liveActors(g, tools, scripts) {
     } else throw new Error('Supply a screen point or pixel displacement');
     return prepare(['x', 'z'].map(axis => ({ ref, path: p.path + '.' + axis, value: target[axis] })));
   }
-  return { list, inspect, prepare, move, invalidate: () => generation++ };
+  return { list, inspect, field, prepare, move, invalidate: () => generation++ };
 }

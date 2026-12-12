@@ -5,6 +5,7 @@
 
 The browser supplies all game data and screenshots. The transport exposes
 named game operations only. Installing scripts can change the running game.
+JavaScript mods run in a separate Wasm guest with game controls and JSON data.
 The tools cannot run shell commands, browse arbitrary files or edit a battery save.
 """
 import http.client
@@ -51,6 +52,21 @@ TOOLS = {
                        "Compare buttons, scene, life and position at every input read and the final screen. "
                        "Live actor edits only affect the browser. Returns the mGBA screen and first discrepancy.",
                        schema({}), "compare"),
+    "studio_mod": ("Read the active JavaScript mod, its state and whether the optional QuickJS runtime is ready. "
+                    "Mods affect this port session only. Restore a saved frame to load that mod version.", schema({}), "mod"),
+    "studio_install_mod": ("Install or update a reversible JavaScript mod. Source is the body of update(game, state, api, options), "
+                           "run each input frame in a new QuickJS context. Inspect game.player, game.actors, game.life, "
+                           "game.scene, game.age, game.keys and game.pressed (lowercase). Watch field paths by update name "
+                           "or player. Use api.move(actor,x,z,y?), api.set(actor,path,value), api.press(key), "
+                           "api.consume(key), api.note(text), api.ghost(actor,position,color,opacity), "
+                           "api.tint(color,opacity) or api.sprite(rows,palette,x,y,opacity). State is a 16 KiB JSON object. "
+                           "Use preview first. Installing saves a frame. Use play to resume and keepState to retain state.",
+                           schema({"name": TEXT, "source": TEXT, "preview": BOOL, "keepState": BOOL, "play": BOOL,
+                                   "options": {"type": "object"},
+                                   "watch": {"type": "object", "additionalProperties": {"type": "array", "items": TEXT}}},
+                                  ["source"]), "install_mod"),
+    "studio_remove_mod": ("Stop the current JavaScript mod. Use history to undo changes to game state.",
+                           schema({}), "remove_mod"),
     "studio_view": ("See the paired game's screen, current room, player and selectable actors. Set all for every running task.",
                     schema({"all": BOOL, "image": BOOL}), "view"),
     "studio_checkpoints": ("Find a save by place, function name, scene or filename.",

@@ -21,12 +21,15 @@ ROM = ROOT / "baserom.gba"
 FORMATS = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
            ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json",
            ".wasm": "application/wasm", ".png": "image/png"}
-ASSETS = {"play.html": HERE / "play.html", "play.css": HERE / "play.css",
+ASSETS = {"js/entry.mjs": CACHE / "js/entry.mjs",
+          "play.html": HERE / "play.html", "play.css": HERE / "play.css",
           "play.mjs": HERE / "play.mjs", "session.mjs": HERE / "session.mjs", "scripts.mjs": HERE / "scripts.mjs",
+          "mods.mjs": HERE / "mods.mjs", "examples.mjs": HERE / "examples.mjs",
           "compare.mjs": HERE / "compare.mjs", "placement.mjs": HERE / "placement.mjs",
           "game.wasm": WASM, "rom.gba": ROM, "types.json": TYPES,
           "agent/gameapi.mjs": PORT / "agent/gameapi.mjs"}
-for name in ("worker.js", "director.mjs", "live-scripts.mjs", "poll-log.mjs", "actor.mjs", "rewind.mjs", "live-actors.mjs", "run-game.mjs", "audio.js"):
+for name in ("worker.js", "director.mjs", "live-scripts.mjs", "live-mods.mjs", "mod-layer.mjs",
+             "poll-log.mjs", "actor.mjs", "rewind.mjs", "live-actors.mjs", "run-game.mjs", "audio.js"):
     ASSETS[name] = WEB / name
 _LOCK = threading.Lock()
 _progress = {"busy": False}
@@ -63,7 +66,10 @@ def catalog():
             except ValueError:
                 pass
         records.append(entry)
-    return {"ready": all(p.is_file() for p in (WASM, TYPES, ROM)), "rom": ROM.is_file(),
+    has_js = ASSETS["js/entry.mjs"].is_file() and all(
+        (CACHE / "js" / kind / "index.mjs").is_file() for kind in ("core", "browser", "ffi"))
+    return {"javascript": has_js,
+            "ready": all(p.is_file() for p in (WASM, TYPES, ROM)), "rom": ROM.is_file(),
             "checkpoints": records, "labels": labels, "build": dict(_progress)}
 
 
@@ -130,6 +136,8 @@ def route(h, method):
         asset = urllib.parse.unquote(h.path[6:])
         if asset == "agent/lib.json":
             h.send(200, {p.name: p.read_text() for p in sorted((PORT / "agent/lib").glob("*.js"))})
+        elif re.fullmatch(r"js/(?:core|browser|ffi)/[A-Za-z0-9.-]+[.]mjs", asset):
+            serve(CACHE / asset)
         elif asset.startswith("save/"):
             serve(saves().get(asset[5:]))
         elif asset.startswith("thumb/") and asset[6:] in saves():
