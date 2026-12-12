@@ -1,3 +1,5 @@
+#include "monsters/scene_actor_init_group.h"
+#include "scene/motion/scene_actor_gate.h"
 #include "global.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "effects/particles/scene_particle_burst_api.h"
@@ -110,31 +112,18 @@ void Golem_ResetIdleControl(struct ChaseActor *actor);
 
 void SceneActorControl_OnIdle(u8 *);
 
-static inline void SceneActor_SetHalfFlags(u16 mask, u16 *flags)
-{
-    *flags |= mask;
-}
-
-static inline void SceneActorChase_SetTrackingFlags(struct SceneActorChaseTracking *tracking,
-                                                    u8 mask)
-{
-    tracking->flags |= mask;
-}
-
 void SceneActorControl_RefreshMotionRoute(struct ChaseActor *actor)
 {
     if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
-        SceneActorChase_GroupSetFlags(&actor->group, 4);
-        SceneActor_SetHalfFlags(0x80, &actor->base.motionFlags);
-        actor->group.common.gate.counter = actor->group.common.gate.duration;
-        if (SceneActorTurn_Flags(&actor->base.motionFlags, 0x100))
+        SceneActorChase_ArmGate(actor);
+        if (SceneActorChase_MotionFlags(actor, 0x100))
             return;
         Golem_ResetIdleControl(actor);
     } else {
         Chase_SetState(actor, 0, 1, 0);
         Chase_SetCtl(actor, SceneActorControl_OnIdle, 16);
     }
-    SceneActorChase_SetTrackingFlags(&actor->base.tracking, 8);
+    MonsterInit_SetTargetingFlags(&actor->base.tracking, 8);
 }
 
 /* Golem_RestoreRoute: unless flags2D4 bit 0x100 is set, restores after a delay, records the follow-up control (chase when flags2D4 & 0x80, else the entry target) and routes back toward the chased object via the route point (provisional name) */
