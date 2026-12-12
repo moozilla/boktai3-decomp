@@ -44,9 +44,6 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
     struct SceneActorBody *sprite = &p->body;
     struct ContactCollider *collider;
     struct ContactPosition pos;
-    s32 base, bank;
-    u8 *palette;
-    s32 zero;
     if (p->invulnerability) {
         Ratatosk_SetFlags(actor, 4);
         p->invulnerability--;
@@ -148,13 +145,18 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
         p->palette = p->paletteAlternate;
         p->damageTimer--;
     } else {
+        s32 base, bank, limit;
+        u8 *palette;
+
         AnimData_SelectPaletteBank(p->paletteAnimation, 498);
         p->palette = palette = p->paletteBase;
-        zero = 0;
+        limit = 0;
         base = Ratatosk_GetDefaultPaletteIndex(p);
         bank = p->blendBank;
         if (p->blendMode == 1) {
-            if (p->blendStep < (1 << p->blendShift)) {
+            s32 current = p->blendStep;
+            limit = 1 << p->blendShift;
+            if (current < limit) {
                 p->blendStep++;
                 Palette_InterpolateBanks(palette, gPaletteBankData + base * 32,
                                          gPaletteBankData + bank * 32, p->blendStep, p->blendShift);
@@ -170,33 +172,25 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
             Palette_InterpolateBanks(palette, gPaletteBankData + base * 32,
                                      gPaletteBankData + bank * 32, p->blendStep, p->blendShift);
             if (!p->blendReturning) {
-                p->blendStep++;
-                if (p->blendStep > 31) {
+                if (++p->blendStep >= 32) {
                     p->blendStep = 32;
                     p->blendReturning = 1;
                 }
-            } else {
-                p->blendStep--;
-                if (p->blendStep <= 0) {
-                    p->blendStep = 0;
-                    p->blendReturning = 0;
-                }
+            } else if (--p->blendStep <= limit) {
+                p->blendStep = limit;
+                p->blendReturning = 0;
             }
         } else if (p->blendMode == 4) {
             Palette_InterpolateBanks(palette, gPaletteBankData + base * 32, p->paletteNormal,
                                      p->blendStep, p->blendShift);
             if (!p->blendReturning) {
-                p->blendStep++;
-                if (p->blendStep > 31) {
+                if (++p->blendStep >= 32) {
                     p->blendStep = 32;
                     p->blendReturning = 1;
                 }
-            } else {
-                p->blendStep--;
-                if (p->blendStep <= 0) {
-                    p->blendStep = 0;
-                    p->blendReturning = zero;
-                }
+            } else if (--p->blendStep <= limit) {
+                p->blendStep = limit;
+                p->blendReturning = 0;
             }
         }
     }
