@@ -21,7 +21,7 @@ const NAV = [
   ['Actors', '/actors', 'The script command table: what scripts create and call'],
   ['Graphics', [['Sprites', '/gfx#sprites'], ['Large sprites', '/gfx#big'], ['Palettes', '/gfx#palettes'], ['Sprite palettes', '/gfx#pool'],
     ['Font', '/gfx#font'], ['Tiles', '/gfx#tiles'], ['Data', '/gfx#data']]],
-  ['Maps', [['Maps', '/gfx#maps'], ['World', '/world'], ['Dungeons', '/gfx#dungeon']]],
+  ['Maps', [['Maps', '/gfx#maps'], ['World', '/world'], ['Dungeons', '/gfx#dungeon'], ['Coffin Bike', '/bike']]],
   ['Sound', '/sound', 'Every song, playable'],
   ['Live', [['Play and edit', '/play'], ['Live', '/live'], ['Captures', '/captures']]],
 ];

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coffin Bike · Boktai 3 Studio</title>
+<link rel="stylesheet" href="/static/common.css">
+<link rel="stylesheet" href="/static/bike.css">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <div class="mast">
+    <h1>Coffin Bike</h1>
+    <select id="course" aria-label="Course" disabled><option>Loading courses…</option></select>
+    <span class="status" id="status" role="status">Reading local ROM</span>
+    <span class="space"></span>
+    <div class="cluster">
+      <button id="undo" title="Undo (⌘Z)" disabled>↶ Undo</button>
+      <button id="redo" title="Redo (⌘⇧Z)" disabled>↷ Redo</button>
+    </div>
+    <div class="cluster">
+      <button id="open" title="Open a course JSON file" disabled>Import</button>
+      <button id="export" disabled>Export…</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+    <button class="primary" id="ride" disabled>▶ Test ride</button>
+  </div>
+  <p id="problem" role="alert" hidden></p>
+  <div id="loading">Preparing the course and its terrain…</div>
+  <div id="workspace" hidden>
+    <div class="editor">
+      <section class="board" aria-label="Track">
+        <div class="bar">
+          <div class="cluster" role="group" aria-label="Tool" id="tools">
+            <button data-tool="pan" title="Drag to pan (V) or hold Space" aria-pressed="true">Move</button>
+            <button data-tool="paint" title="Paint columns (B)">Paint</button>
+            <button data-tool="object" title="Place a pickup or obstacle (O)">Place</button>
+            <button data-tool="pick" title="Pick a column (I) or right-click">Pick</button>
+          </div>
+          <span class="space"></span>
+          <label><input type="checkbox" id="cells"> Terrain</label>
+          <label><input type="checkbox" id="grid"> Grid</label>
+          <label id="nightWrap"><input type="checkbox" id="night"> Night</label>
+          <div class="cluster" role="group" aria-label="Magnification">
+            <button id="less" aria-label="Zoom out">−</button><output id="zoom">2×</output><button id="more" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <div id="viewport">
+          <canvas id="track" tabindex="0" aria-label="Course. Arrow keys scroll. Home and End jump to the start and finish."></canvas>
+          <output id="tip" hidden></output>
+        </div>
+        <div class="rail">
+          <button id="home" title="At the start (Home)">Start</button>
+          <canvas id="overview" tabindex="0" aria-label="Whole course. Click or drag to navigate."></canvas>
+          <button id="end" title="At the finish (End)">Finish</button>
+        </div>
+        <div class="metrics">
+          <span id="location"></span>
+          <span id="readout"></span>
+          <span class="space"></span>
+          <button id="resize">Resize…</button>
+        </div>
+      </section>
+      <aside class="inspector">
+        <div class="panel-head"><h2>Objects <small id="count"></small></h2><span class="space"></span>
+          <div class="cluster"><button id="prev" aria-label="Previous object" title="Previous object ([)">‹</button><button id="next" aria-label="Next object" title="Next object (])">›</button></div>
+        </div>
+        <select id="events" aria-label="Object on this course"></select>
+        <div id="selected" hidden>
+          <div class="object-title">
+            <canvas id="sprite" width="48" height="64"></canvas>
+            <div><select id="kind" aria-label="Object type"></select><div id="effect"></div></div>
+          </div>
+          <div class="coords">
+            <label>X <input id="x" type="number" min="0" step="1"></label>
+            <label>Y <input id="y" type="number" min="12" max="20" step="1"></label>
+            <button id="focus" title="Center this object">Locate</button>
+          </div>
+          <p id="position"></p>
+          <div class="cluster"><button id="duplicate">Duplicate</button><button id="delete">Delete</button></div>
+        </div>
+        <p id="none">Pick an object below and click the road. Drag it to adjust the lane.</p>
+        <div id="capacity"></div>
+        <div class="rule"></div>
+        <h2>Course source</h2>
+        <div id="links"></div>
+        <div class="endrow"><button id="info">Details</button><button id="reset" disabled>Reset course</button></div>
+      </aside>
+      <section id="brushes" aria-label="Brushes">
+        <div class="bar">
+          <div class="cluster" id="tabs" role="group" aria-label="Brush set">
+            <button data-tab="pieces" aria-pressed="true">Pieces</button>
+            <button data-tab="pages">All columns</button>
+            <button data-tab="objects">Objects</button>
+          </div>
+          <span id="hint"></span>
+        </div>
+        <div id="palette"></div>
+      </section>
+    </div>
+    <p id="warn" hidden></p>
+    <div class="foot">
+      <span id="saveNote">Drafts stay in this tab. Export JSON to keep them.</span>
+      <span class="space"></span>
+      <button id="help">Controls &amp; limits</button>
+    </div>
+  </div>
+</main>
+<dialog id="lengthDialog">
+  <form id="lengthForm">
+    <h2>Resize course</h2>
+    <label>Columns <input type="number" required id="width"></label>
+    <label>Objects <select id="policy"><option value="keep">Keep coordinates</option><option value="scale">Scale X to fit</option><option value="trim">Trim beyond finish</option></select></label>
+    <p>Length changes at the finish end. The stripe and five exit columns stay together. Extra columns are flat road.</p>
+    <p id="resizeNote"></p>
+    <div class="buttons"><button type="button" data-close>Cancel</button><button class="primary" id="applyWidth">Resize</button></div>
+  </form>
+</dialog>
+<dialog id="download">
+  <h2>Export course</h2>
+  <p>Save the course for command-line builds or open it as a Play project to export an IPS patch. The test ride may include a temporary launch script.</p>
+  <div class="export-row"><div><b>Course JSON</b><p>Editable layout and objects.</p></div><button id="raw">Save JSON</button></div>
+  <div class="export-row"><div><b>Play project</b><p>Keep the normal in-game entrance.</p></div><button id="project">Save project</button></div>
+  <div class="export-row"><div><b>Test ride</b><p id="launchInfo"></p></div><button id="trial">Save trial</button></div>
+  <div class="buttons"><button data-close>Close</button></div>
+</dialog>
+<dialog id="instructions">
+  <h2>Editing a ride</h2>
+  <p>Drag to move, or use the overview, mouse wheel or arrow keys. Hold Space to pan with a brush. Home and End jump to the start and finish.</p>
+  <p><kbd>B</kbd> paints terrain. Drag to extend ice and mud or repeat pieces. Right-click or <kbd>I</kbd> picks a column. One column spans 32 pixels.</p>
+  <p><kbd>O</kbd> places an object. Drag an existing object to move it. Use <kbd>[</kbd> and <kbd>]</kbd> to visit objects, or Delete to remove the selected object. Each cell spans 8 pixels. Row 20 shares the terrain height of row 19.</p>
+  <p>The terrain overlay shows height, ice, mud and the finish trigger. Rider equipment can change traction and recovery. Keep the finish at the end. The story chase stays at its original length because dialogue and movement continue on a timer.</p>
+  <p>Night previews a palette. The game chooses the light and animates the sky. The preview excludes opponents, weather and other scripted effects.</p>
+  <p>Test ride opens Play with a project for a save that enters the Vanargand chase. A temporary script selects your route when needed. Use your own compatible save. Export a Play project to omit the launch override.</p>
+  <div class="buttons"><button data-close>Close</button></div>
+</dialog>
+<dialog id="details"><h2>Source &amp; changes</h2><div id="source"></div><div class="buttons"><button data-close>Close</button></div></dialog>
+<script src="/static/common.js"></script>
+<script type="module" src="/static/bike.js"></script>
+</body>
+</html>
