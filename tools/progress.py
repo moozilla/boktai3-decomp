@@ -496,18 +496,21 @@ def rom_data_lines(units=None):
     dt, dm, di = (sum(u[k] for u in data) for k in ("size", "matched", "identified"))
     lz_e, lz_c = sum(u["lz_exact"] for u in units), sum(u["lz_content"] for u in units)
     lines = ["## ROM data", "",
-             f"**ROM data matched: {100 * matched / total:.2f}%** ({matched:,} / {total:,} bytes, scripts "
+             f"**ROM data matched: {romdata.percent(matched, total, 2)}** ({matched:,} / {total:,} bytes, scripts "
              f"included, decomp.dev's data measure). Outside GCL a byte is matched when a project tool decodes it to an "
              f"editable form and re-encodes it byte-exact, verified by `tools/data_roundtrip.py` "
              f"(`symbols/data_roundtrip.csv`; [docs/DATA_TRACKING.md](docs/DATA_TRACKING.md)).", "",
-             f"Data without scripts: **{100 * dm / dt:.2f}%** matched ({dm:,} / {dt:,} bytes); format identified "
-             f"(a decoder exists, not a match): {100 * di / dt:.1f}%. LZ77 blocks matched by content: "
+             f"Excluding scripts, **{romdata.percent(dm, dt, 2)}** of data matches "
+             f"({dm:,} / {dt:,} bytes, {dt-dm:,} unmatched). "
+             f"Tools identify the format of {romdata.percent(di, dt)}. "
+             f"Some fields remain unnamed, and the text archive also carries binary entries. "
+             f"LZ77 blocks matched by content account for "
              f"{lz_e + lz_c:,} bytes, of which tools/lz77.py recompresses {lz_e:,} byte-exact "
              f"({100 * lz_e / max(lz_e + lz_c, 1):.1f}%). Named data symbols: {romdata.named_symbols()}.", "",
              "| ROM data | Bytes | Matched | Identified | |", "|---|---:|---:|---:|---|"]
     for kind, label, size, m, i, _ in romdata.by_kind(units):
         if kind != "scripts":
-            lines.append(f"| {label} | {size:,} | {100 * m / size:.1f}% | {100 * i / size:.1f}% | `{bar(m / size, 20)}` |")
+            lines.append(f"| {label} | {size:,} | {romdata.percent(m, size)} | {romdata.percent(i, size)} | `{bar(m / size, 20)}` |")
     sc = romdata.script_figures(units)
     st, sm, sd = sc["size"], sc["matched"], sc["decompiled"]
     lines += ["", "## Scripts (GCL)", "",

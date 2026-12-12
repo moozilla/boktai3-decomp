@@ -279,6 +279,13 @@ class AreaCategoryTest(unittest.TestCase):
         # scripts are credited only from gcl/progress.csv, never from the data manifest
         self.assertEqual((got['C']['matched'], got['C']['decompiled']), (256, 64))
 
+    def test_small_data_gaps_never_round_to_complete(self):
+        import romdata
+        self.assertEqual(romdata.percent(10, 10), '100.0%')
+        self.assertEqual(romdata.percent(12193250, 12193258, 2), '99.9999%')
+        self.assertEqual(romdata.percent(382764, 382772), '99.998%')
+        self.assertEqual(romdata.percent(0, 0), 'n/a')
+
     def test_script_manifest_distinguishes_names_and_ownership(self):
         import romdata
         units = romdata.measure()

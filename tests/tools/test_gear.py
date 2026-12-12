@@ -2,21 +2,16 @@
 from itertools import product
 import os
 from pathlib import Path
-import shutil
 import struct
-import subprocess
 import sys
-import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from assets import gear
+import cart_probe
 
 BASE = Path(os.environ.get("BOKTAI3_ROM", ROOT / "baserom.gba"))
-EMU = ROOT / "tools/emu/harness"
-PROBE = Path(__file__).parent / "fixtures/gear_probe.c"
-COMPILERS = ("clang", "arm-none-eabi-ld", "arm-none-eabi-objcopy")
 
 
 @unittest.skipUnless(BASE.is_file(), "needs local U33J ROM")
@@ -92,41 +87,17 @@ class GearTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             gear.evaluate(-1, 0, source=s)
 
-    @unittest.skipUnless(os.access(EMU, os.X_OK) and all(shutil.which(x) for x in COMPILERS),
-                         "needs mGBA, clang with ARM support and ARM binutils")
+    @cart_probe.needs_probe
     def test_transform_in_game(self):
-        # No save, no extra code on the normal game path. Point the startup's
-        # AgbMain literal at a tiny isolated test program in each private copy.
-        with tempfile.TemporaryDirectory(dir=ROOT / "build") as td:
-            dest = Path(td)
-            subprocess.run(["clang", "-target", "armv4t-none-eabi", "-mcpu=arm7tdmi", "-mthumb",
-                            "-ffreestanding", "-Os", "-c", PROBE.resolve(), "-o", "probe.o"],
-                           cwd=dest, check=True, timeout=20)
-            subprocess.run(["arm-none-eabi-ld", "-Ttext=0x08E88144", "--entry=Run",
-                            "probe.o", "-o", "probe.elf"], cwd=dest, check=True, timeout=20)
-            subprocess.run(["arm-none-eabi-objcopy", "-O", "binary", "-j", ".text", "probe.elf", "probe.bin"],
-                           cwd=dest, check=True, timeout=20)
-            driver = (dest / "probe.bin").read_bytes()
-            test = dest / "test.txt"
-            size = 49*48*3*2*16 + 4
-            test.write_text(f"trace off\nrtc 1735732800\nwait 120\ndump result 02002000:{size:X}\n")
-            env = {**os.environ, "BOKTAI3_NO_COVERAGE": "1", "BOKTAI3_EXEC_ONLY": "1"}
-            env.pop("BOKTAI3_SAV", None)
-            for source in (gear.describe()["source"], self.edited()):
-                image = bytearray(gear.rebuild(source)[0])
-                self.assertEqual(struct.unpack_from("<I", image, 0x344)[0], 0x0800145D)
-                struct.pack_into("<I", image, 0x344, 0x08E88145)
-                image[0xE88144:0xE88144+len(driver)] = driver
-                rom = dest / "test.gba"
-                rom.write_bytes(image)
-                subprocess.run([EMU, rom, test, dest], cwd=dest, check=True, env=env,
-                               capture_output=True, timeout=30)
-                results = (dest / "result.bin").read_bytes()
-                self.assertEqual(results[-4:], struct.pack("<I", 0x12345678))
-                cases = product(range(49), range(48), range(3), (1000, 0))
-                for i, args in enumerate(cases):
-                    r = gear.evaluate(*args, source=source)
-                    a, b = (0, 0) if r["clearModifiers"] else (1, 2)
-                    expected = struct.pack("<BBHIIBBH", r["kind"], 0, args[-1], a, b,
-                                           r["grade"], r["combo"], 0)
-                    self.assertEqual(results[16*i:16*i+16], expected, args)
+        size = 49*48*3*2*16 + 4
+        sources = (gear.describe()["source"], self.edited())
+        images = (gear.rebuild(source)[0] for source in sources)
+        for source, results in zip(sources, cart_probe.run("gear_probe.c", images, size)):
+            self.assertEqual(results[-4:], struct.pack("<I", 0x12345678))
+            cases = product(range(49), range(48), range(3), (1000, 0))
+            for i, args in enumerate(cases):
+                r = gear.evaluate(*args, source=source)
+                a, b = (0, 0) if r["clearModifiers"] else (1, 2)
+                expected = struct.pack("<BBHIIBBH", r["kind"], 0, args[-1], a, b,
+                                       r["grade"], r["combo"], 0)
+                self.assertEqual(results[16*i:16*i+16], expected, args)

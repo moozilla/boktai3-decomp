@@ -62,7 +62,7 @@ addr,name,size,kind,confidence,source,notes
 08E6290C,gLinkPlayerDefaultActionState,8,table,medium,Player_RestoreLinkedActionState,"Shared bytes in director scene 5 step 0 message 0 at +4. Also read by linked player restoration"
 08E8791C,gScriptEngineCommands,40,table,medium,Script_RegisterEngineCommands,Engine script commands: keyword hash and handler pairs
 08E8795C,gSunClockPaletteBlends,C,table,low,Palette_GetStateBlendIndices,From/to palette blend indices per sun clock state or phase
-08E87968,gChoiceMenuHighlightThresholds,6,table,low,ChoiceMenu_GetHighlightColor,Cumulative frame thresholds of the highlight color cycle
+08E87968,gChoiceMenuHighlightThresholds,6,table,low,ChoiceMenu_GetHighlightColor,First highlight duration then increments. ChoiceMenu_GetHighlightColor adds the first duration twice
 08E8796E,gChoiceMenuHighlightColors,6,table,low,ChoiceMenu_GetHighlightColor,Highlight color per cycle step
 08E87974,gSolarLevelUpperBounds,16,table,medium,Solar_GetLevelUpperBound,Inclusive upper intensity bounds per solar level
 08E8798A,gSolarLevelLowerBounds,16,table,medium,Solar_GetLevelLowerBound,Inclusive lower intensity bounds per solar level
@@ -74,10 +74,10 @@ addr,name,size,kind,confidence,source,notes
 08E879D4,gLinkPlayerStatusThresholds,4,table,low,LinkPlayer_SelectStatusVisualMode,Action tick threshold per movement modifier kind
 08E879D8,gLinkPlayerActionCallbacks,14,table,low,Player_InitializeActionState,Linked player action callbacks indexed by the stat B override flag
 08E879EC,gLinkPlayerAbilityCosts,24,table,low,LinkPlayer_GetAbilityCostById,Ability cost per ability id
-08E87A10,gPlayerLinkFullChargeMovementHandlers,80,table,medium,Player_UpdateLinkKind,"Linked player movement callbacks indexed by movement mode (Player_SelectInputMode, 0x1F-0x21 special), full-rate charge"
-08E87A90,gPlayerLinkHalfChargeMovementHandlers,7C,table,medium,Player_UpdateHalfChargeLinkKind,"Linked player movement callbacks indexed by movement mode (Player_SelectInputMode, 0x1F-0x21 special), half-rate charge"
+08E87A10,gPlayerLinkFullChargeMovementHandlers,80,table,medium,Player_UpdateLinkKind,"Linked player movement callbacks indexed by movement mode (Player_SelectInputMode, 0x1F-0x21 special), full-rate charge. Indices 32 and 33 read the start of the next table"
+08E87A90,gPlayerLinkHalfChargeMovementHandlers,7C,table,medium,Player_UpdateHalfChargeLinkKind,"Linked player movement callbacks indexed by movement mode (Player_SelectInputMode, 0x1F-0x21 special), half-rate charge. Indices 31 through 33 read the start of the phase table"
 08E87B0C,gPlayerLinkActionPhaseHandlers,6C,table,low,Player_UpdateActionPhase,Linked player callbacks per action phase
-08E87B78,gPaletteSetSlotLookup,2DC,table,low,PaletteSet_GetSlotForId,182 id to palette slot lookup entries
+08E87B78,gPaletteSetSlotLookup,2DC,table,low,PaletteSet_GetSlotForId,183 ID to palette slot pairs. ResourceLookup_FindValue compares the key at the inclusive high index
 08E88140,_impure_ptr,4,table,high,__errno,"newlib reentrancy pointer; points at impure_data, whose first field is errno"
 0824DB2D,gResultGameTargetWidthByDifficulty,B,table,high,ResultGame_ScoreAlignment.c,"Byte per difficulty: alignment target width (shifted left 5), also selects the display layout"
 0824DB38,gResultGamePlayerVelocityByLevel,2C,table,high,result_tutorial.c,Eleven 32-bit starting marker velocities indexed by level
