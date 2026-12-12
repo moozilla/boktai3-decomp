@@ -21,7 +21,7 @@ ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools/studio")]
 from play import saves
 from play.arrivals import TEMPLATE, location, revision
-from play.staging import CALLERS, entries, prepare
+from play.staging import entries, prepare
 
 
 def atomic(path, data):
@@ -63,8 +63,8 @@ def trial(out, save, scene, entrance, rom=False, raw=False):
                 start_at = row["start"]
                 if bank:
                     row["scene"] = start_at.get("scene")
-                if not bank and scene in CALLERS:
-                    row["caller"] = CALLERS[scene]
+                if not bank and "caller" in setup:
+                    row["caller"] = setup["caller"]
                     row["status"] = "caller"
                 elif start_at.get("scene") != row["scene"]:
                     row["status"] = "redirect"

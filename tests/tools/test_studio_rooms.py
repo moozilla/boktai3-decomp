@@ -11,6 +11,71 @@ from play import rooms, scripts
 
 @unittest.skipUnless((ROOT / "baserom.gba").exists() and shutil.which("node"), "requires local game and Node")
 class RoomTests(unittest.TestCase):
+    def test_continuations_are_script_destinations_without_door_placements(self):
+        from gclsubset import rooms as gcl
+        from play.staging import CONTINUATIONS, select
+        for scene, (source, stage, entrance, label) in CONTINUATIONS.items():
+            with self.subTest(scene=scene):
+                self.assertEqual(select(scene, entrance),
+                                 dict(id=entrance, via="continue", guards=[], source=source, stage=stage, label=label))
+                self.assertTrue(any(e["kind"] == "arrival" and e["id"] == source and e["scene"] == scene
+                                    and e["entrance"] == entrance for e in gcl.stage(stage)["arrivals"]))
+                self.assertNotIn(entrance, [r["entrance"] for r in rooms.routes(gcl.scene(scene))])
+
+    def test_events_adjust_only_the_trial_and_keep_both_copies_valid(self):
+        import tempfile
+        from assets import saves
+        from play.staging import prepare, select
+        template = ROOT / "tests/saves/ShinBok2.sav"
+        before = template.read_bytes()
+        prior = saves.current(saves.read_sav(template))
+        for scene, source in ((1001, 872), (6360, 6354)):
+            with self.subTest(scene=scene), tempfile.TemporaryDirectory() as d:
+                self.assertEqual(select(scene)["via"], "event")
+                self.assertIn(scripts.source(scene)["name"], scripts.source(source)["source"])
+                data, setup = prepare(template.name, scene, "event")
+                self.assertEqual(setup["source"], source)
+                control, raw = prepare(template.name, scene, "event", assist=False)
+                self.assertEqual(raw["suggested"], setup["changes"])
+                self.assertTrue(setup["changes"])
+                self.assertNotEqual(control, data)
+                self.assertEqual(data, prepare(template.name, scene, None)[0])
+                temp = Path(d) / "event.sav"
+                temp.write_bytes(data)
+                for copy in saves.read_sav(temp)["copies"].values():
+                    self.assertTrue(copy["ok"])
+                    actual = saves.fields(copy)
+                    if scene == 1001:
+                        self.assertEqual((actual["scene"], actual["entrance"]), (4217, 7))
+                        self.assertEqual(copy["vars"][0x99], 2)
+                        self.assertEqual(int.from_bytes(copy["game"][0x50c:0x510], "little"), 35000)
+                        self.assertEqual(copy["game2"], prior["game2"])
+                    else:
+                        self.assertEqual(actual["scene"], scene)
+                        self.assertEqual(copy["vars"][0x70:0x72], prior["vars"][0x70:0x72])
+        self.assertEqual(template.read_bytes(), before)
+        for args in [(1001, 0), (6360, 7), (2824, "event"), (5279, "59"), (4006, "event")]:
+            with self.assertRaises(ValueError):
+                select(*args)
+
+    def test_unclaim_only_the_reward_for_the_last_course(self):
+        from play.staging import _event_plan
+        regions = dict(vars=bytearray(0x400), game2=bytearray([255] * 0xe0))
+        for course, bit in enumerate((1, 3, 6, 4, 5, 2, 1, 7, 8, 10, 9)):
+            regions["vars"][0x2b9] = course
+            proposed, _ = _event_plan(6360, regions)
+            self.assertEqual(proposed["vars"], regions["vars"])
+            expected = bytearray(regions["game2"])
+            rank = 0x800 + 2 * course - 0x778
+            expected[rank:rank + 2] = bytes(2)
+            parts = 0x7b8 + 4 if course == 6 else 0x7f8
+            expected[parts - 0x778 + bit // 8] ^= 1 << (bit % 8)
+            self.assertEqual(proposed["game2"], expected)
+            self.assertEqual(_event_plan(6360, proposed)[1]["changes"], [])
+        regions["vars"][0x2b9] = 11
+        with self.assertRaises(ValueError):
+            _event_plan(6360, regions)
+
     def test_repeat_edit_requires_the_relocated_address(self):
         from gclsubset import project
         r = rooms.load(dict(scene=2698))

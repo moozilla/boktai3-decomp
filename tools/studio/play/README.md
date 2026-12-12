@@ -141,6 +141,22 @@ scripts on a temporary copy of the selected checkpoint. The copy changes
 the scene and entrance, sets the normal door latch and recomputes the two
 sets of battery checksums. No file in the save bank changes.
 
+Some starts come from a continuation. The story takes you to Sabata’s
+farewell in 2824 and Trinity’s account in 6212 through entrance 52.
+These are cutscenes. For a return to Dark Castle without a player,
+see 5279, entrance 59. The picker distinguishes these from doors with
+a physical player placement.
+
+Two more scripts are events. Try 1001 for a Dark Loan penalty.
+Its trial runs the usual room setup in 4217 at entrance 7 and supplies
+an overdue loan. The game attempts repayment. Try 6360 for the bike
+prize. Its trial sets rank S and marks the prize for this save’s last
+course unclaimed. Both show the proposed fields. Toggle **Adjust trial
+copy** off to use the existing values, which may skip the event. For a
+paired agent, call `studio_stage` with `{"scene":6360}`. For a scene
+with a continuation, use `{"scene":6212,"entrance":52}`. Use
+`studio_return` to resume the original game.
+
 Some entrances require story progress, a mission or a flag. Studio shows
 the values it would change under the entrance picker. Uncheck **Adjust
 trial copy** to try the unmodified values. The assistant can pass

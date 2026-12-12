@@ -505,6 +505,7 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
     map = null;
     $('stage-controls').hidden = !room.entrances.length || !info().checkpoints.length;
     $('arrival').replaceChildren(...room.entrances.map(t => new Option(
+      t.via === 'event' ? t.label : t.via === 'continue' ? 'Continue ' + t.id + ' · ' + t.label :
       t.caller ? 'Via script ' + t.caller : 'Entrance ' + t.id + (t.test ? ' · ' + testNames[t.test.status] :
         t.guards.length ? ' · conditional' : t.via === 'door' ? ' · from a door' : ''), t.id)));
     const known = thumbnail(room);
@@ -518,15 +519,25 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
     async function guidance() {
       const ticket = ++request;
       $('entrance-note').hidden = true;
-      $('assist').checked = session.setup?.scene !== id || session.setup?.entrance !== Number($('arrival').value)
+      $('assist').checked = session.setup?.scene !== id || String(session.setup?.entrance) !== $('arrival').value
         || session.setup.assist !== false;
       $('try-room').disabled = false;
-      const t = room.entrances.find(e => e.id === Number($('arrival').value));
+      const t = room.entrances.find(e => String(e.id) === $('arrival').value);
       const e = t?.test;
       $('arrival').title = t?.caller ? 'Script ' + t.caller + ' supplies the required callbacks.' : !e ? 'No trial recorded at this entrance' :
         testNames[e.status] + ' with ' + e.save + (e.direction ? ' · ' + e.direction + ' vs. standing still over 15 frames' :
           e.to ? ' · redirected to ' + e.to : '') + '. The result can change with your save and scripts.';
-      if (!t?.guards.length || !$('trial-base').value) return;
+      if (t?.source) {
+        const how = t.via === 'event' ? (t.caller ? 'Attempt the penalty from room ' + t.caller + ', entrance 7.' :
+          'The award depends on the last course, best rank and ownership.') :
+          'Continue callback ' + t.source + ' selects entrance ' + t.id + '. This scene has no player at arrival.';
+        $('assist').parentElement.hidden = true;
+        $('condition').textContent = how;
+        $('entrance-note').title = t.label + ' · script ' + t.source;
+        $('entrance-note').hidden = false;
+        $('arrival').title = how;
+      }
+      if (!t || (!t.guards.length && t.via !== 'event') || !$('trial-base').value) return;
       $('try-room').disabled = true;
       const current = () => ticket === request && token === serial;
       try {
@@ -535,9 +546,9 @@ export function createRooms({ api, session, scripts, execute, pane, select, info
         const changes = r.changes.map(x => x.name + ' ' + x.before + ' → ' + x.after);
         $('assist').parentElement.hidden = changes.length === 0;
         $('assist-text').textContent = 'Adjust trial copy · ' + changes.join(', ');
-        $('condition').textContent = r.unresolved.length ? 'Depends on the running script. No extra changes. ' +
+        if (t.via !== 'event') $('condition').textContent = r.unresolved.length ? 'Depends on the running script. No extra changes. ' +
           r.unresolved.join(' and ') : changes.length ? '' : 'This save meets the entrance conditions.';
-        $('entrance-note').title = 'From the original script · ' + t.guards.join(' and ');
+        if (t.via !== 'event') $('entrance-note').title = 'From the original script · ' + t.guards.join(' and ');
         $('entrance-note').hidden = false;
       } catch (err) {
         if (current()) {

@@ -121,9 +121,11 @@ TOOLS = {
                                 ["scene", "id", "address", "destination"]), "redirect"),
     "studio_stage": ("Try a room from a temporary copy of a checkpoint with your installed scripts. "
                      "Parks the current game until studio_return. Defaults to the present save and a known entrance. "
-                     "Use studio_room to see entrances. The trial copy satisfies known original script conditions. "
+                     "Use studio_room for available starts. Use event for a direct event without an entrance. "
+                     "The trial copy satisfies known original script conditions. "
                      "See trial.changes or set assist=false to keep unmodified story and flags.",
-                     schema({"scene": NUMBER, "entrance": NUMBER, "save": TEXT, "discard": BOOL, "assist": BOOL}, ["scene"]), "stage"),
+                     schema({"scene": NUMBER, "entrance": {"anyOf": [NUMBER, choice("event")]},
+                             "save": TEXT, "discard": BOOL, "assist": BOOL}, ["scene"]), "stage"),
     "studio_return": ("Resume the parked game. Use keepScripts to bring back the trial's GCL edits, "
                       "or discard to abandon trial changes and kept frames.",
                       schema({"keepScripts": BOOL, "discard": BOOL}), "end_trial"),

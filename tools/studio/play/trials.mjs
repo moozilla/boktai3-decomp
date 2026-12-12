@@ -116,7 +116,7 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
     const caller = trial.setup?.caller;
     const invoked = caller && (await session.command({ action: 'scripts' })).recent.find(r => r.id === scene)?.frame;
     $('trial-room').textContent = !trial.setup ? 'Trial · ' + save : caller ? 'Trial · ' + caller + ' → ' + scene :
-      'Trial · ' + trial.setup.scene + ' · entrance ' + trial.setup.entrance;
+      'Trial · ' + trial.setup.scene + ' · ' + (trial.setup.label || 'entrance ' + trial.setup.entrance);
     $('bring-back').hidden = project;
     $('course-tools').hidden = !project;
     const transitions = boundaries(trial.project);
@@ -224,7 +224,8 @@ export function createTrials({ session, scripts, lines, mods, pictures, reset, c
   $('try-room').onclick = run(async () => {
     if (!await confirmExit(false, false)) return;
     await execute({ action: 'stage', scene: Number($('try-room').dataset.room),
-      entrance: Number($('arrival').value), assist: $('assist').checked, save: $('trial-base').value, discard: true });
+      entrance: $('arrival').value === 'event' ? 'event' : Number($('arrival').value),
+      assist: $('assist').checked, save: $('trial-base').value, discard: true });
   });
   for (const [id, keep] of [['end-trial', false], ['bring-back', true]]) {
     $(id).onclick = run(async () => {

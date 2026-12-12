@@ -37,7 +37,7 @@ def location(save=TEMPLATE):
 
 
 def preview(filename):
-    if re.fullmatch(r"[0-9]{1,5}-[0-9]{1,5}\.png", filename):
+    if re.fullmatch(r"[0-9]{1,5}-(?:[0-9]{1,5}|event)\.png", filename):
         try:
             file = location() / filename
             if not file.is_symlink():
@@ -59,7 +59,7 @@ def catalog():
         try:
             r = json.loads(path.read_text())
             scene, entry = r["scene"], r["entrance"]
-            if type(scene) is not int or type(entry) is not int or path.stem != f"{scene}-{entry}":
+            if type(scene) is not int or (type(entry) is not int and entry != "event") or path.stem != f"{scene}-{entry}":
                 continue
             status = r["status"]
             if status not in ("moved", "player", "scene", "redirect", "caller", "stopped", "timeout"):
