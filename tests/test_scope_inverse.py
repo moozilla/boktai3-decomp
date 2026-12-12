@@ -106,6 +106,51 @@ unrelated diagnostics
         clashes[119][0].remove(121)
         self.assertEqual(candidates(), [])
 
+    def test_repairs_require_equal_length_and_no_collateral_changes(self):
+        self.assertEqual(inv.repaired_bytes(b"abcd", b"xbzd", b"xyzd"), [0, 2])
+        for after in (b"xbz", b"xbzd!", b"xbzz", b"xbwd", b"abcd"):
+            self.assertEqual(inv.repaired_bytes(b"abcd", after, b"xyzd"), [])
+
+    def test_two_partial_improvements_must_cover_different_bytes_and_owners(self):
+        def trial(a, b, fixes, remain):
+            return dict(kind="priority", contender=a, occupant=b,
+                        result=dict(mismatch=remain, fixed=fixes))
+
+        left = trial(41, 23, [0, 1, 3], 1)
+        right = trial(150, 149, [7], 3)
+        self.assertEqual(inv.complementary([left, right]), (left, right))
+        # Counts also add up with an overlap, or two attempts at one owner.
+        for invalid in (trial(150, 149, [3], 3), trial(150, 23, [7], 3),
+                        trial(150, 149, [7], 4), trial(150, 149, [], 3)):
+            self.assertIsNone(inv.complementary([left, invalid]))
+        self.assertIsNone(inv.complementary([left, right, dict(kind="copy", result=dict(mismatch=0))]))
+
+    def test_combined_priority_replay_requires_both_swaps_even_for_exact_bytes(self):
+        swaps = [(Allocation(41, 7, 9, 99, 2727), Allocation(23, 6, 40, 335, 5970), 3244),
+                 (Allocation(150, 1, 2, 2, 10000, 15), Allocation(149, 0, 4, 8, 10000, 15), 1)]
+        records = {41: ("G", 4, 5971, 9, 99, 0, 6), 23: ("G", 5, 5970, 40, 335, 0, 7),
+                   150: ("L", 15, 10001, 40, 42, 2, 0), 149: ("L", 15, 10000, 38, 46, 4, 1)}
+
+        def compile_trial(src, func, env, plain):
+            self.assertTrue(plain)
+            Path(env["AGBCC_DUMPPRI"]).touch()
+            return b"abcd", 0, []
+
+        scope = SimpleNamespace(fast_compile=compile_trial, inventory=lambda: (None, None, {"f": 4}),
+                                rom_name=lambda src, func: func, rom_bytes=lambda: b"abcd", off=int,
+                                alloc_records=lambda wd, func: observed)
+        with tempfile.TemporaryDirectory() as d:
+            args = (scope, "a.c", "f", d, "AGBCC_PRI", "41:+3244,150:+1")
+            observed = records
+            proof = inv.replay(*args, swaps=swaps)
+            self.assertEqual(proof["mismatch"], 0)
+            self.assertEqual([s["hard"] for s in proof["swaps"]], [[6, 7], [0, 1]])
+            for p, field, value in ((150, 2, 10000), (149, -1, 0), (41, 1, 6), (150, 1, 19)):
+                observed = {**records, p: list(records[p])}
+                observed[p][field] = value
+                observed[p] = tuple(observed[p])
+                self.assertNotIn("mismatch", inv.replay(*args, swaps=swaps))
+
     def test_marker_and_winning_density_without_eviction_do_not_confirm(self):
         def compile_trial(src, func, env, plain):
             self.assertTrue(plain)
