@@ -6,10 +6,10 @@
 
 static inline void Settings_UseDefaults(void)
 {
-    u16 textDelay = 5;
+    u16 defaultDelay = 5;
     s32 baseline;
 
-    GameState_WriteU16(&gGameState->textDelay, textDelay);
+    GameState_Store(textDelay, defaultDelay);
     baseline = 230;
     gSessionState->solarBaseline = baseline;
     gSessionState->selectedSlot = 0;

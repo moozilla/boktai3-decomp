@@ -83,7 +83,7 @@ struct GameState {
     s32 hour; /* (guess) RTC time at the last check */
     s32 minute;
     s32 second;
-    u8 unk500[2];
+    u16 unk500; /* 0x500: cleared with the daily exposure counters */
     s16 playerParticleRate; /* 0x502: nonzero enables player particles; above 2499 doubles cadence */
     s32 solarExposure, unk508;
     s32 darkLoanBalance; /* Outstanding debt. Repayment spends banked Soll before carried Soll. */
@@ -206,22 +206,16 @@ static inline s16 GameState_SelectedEquipmentId(const struct GameState *state)
     return *(state->equipmentIds + state->selectedEquipmentSlot);
 }
 
-/* These small setters take a pointer to the destination field. A write
- * through a scalar pointer permits the subsequent reload of gGameState
- * that the original code performs between writes. */
-static inline void GameState_WriteU16(u16 *slot, u32 value)
-{
-    *slot = value;
-}
-
+/* agbcc evaluates these call arguments right to left. For a computed
+ * halfword it can fetch gGameState after the value-producing call. */
 static inline void GameState_WriteS16(s16 *slot, s32 value)
 {
     *slot = value;
 }
 
-/* Save a scalar in its declared width. Take the destination before evaluating
- * the new value, as the snapshot also reads from the player. This keeps the
- * same pointer aliasing as the halfword setters for mixed-width records. */
+/* Save a scalar in its declared width. Calculate the destination before
+ * evaluating the value. A write through the scalar pointer lets agbcc reload
+ * gGameState between stores, including in a mixed-width player snapshot. */
 #define GameState_Store(field, value)                                                              \
     ({                                                                                             \
         __typeof__(&gGameState->field) gameStateField_ = &gGameState->field;                       \
