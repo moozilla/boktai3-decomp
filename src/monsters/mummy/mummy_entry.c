@@ -1,3 +1,5 @@
+#include "scene/motion/scene_actor_terrain_reaction.h"
+#include "scene/actor/scene_actor_defeat_rewards.h"
 #include "scene/actor/scene_actor_action.h"
 #include "global.h"
 #include "scene/actor/scene_actor_damage_flash.h"
@@ -19,7 +21,6 @@
 #include "scene/actor/scene_actor_control_phase.h"
 #include "debug.h"
 #include "monsters/mummy/mummy.h"
-#include "monsters/skeleton/enemy_defeat_statistics.h"
 #include "scene/motion/scene_actor_turn.h"
 #include "scene/actor/scene_actor_reset.h"
 #include "scene/motion/scene_actor_chase_direct_arrival.h"
@@ -578,7 +579,7 @@ void SceneStimulus_AddUntagged(s32, s32, s32, s32, s32);
 
 /* Mummy defeat: hides the drawable, emits defeat effects, runs the script and returns to idle. */
 
-void SceneActorEffects_AdvanceSteps(void *, u32);
+void SceneActorEffects_AdvanceSteps(void *, s32);
 
 void *Bestiary_GetEntryForActor(u32, u32);
 
@@ -2059,156 +2060,75 @@ void Mummy_UpdateMovementTimers(struct ChaseActor *actor)
     }
 }
 
-void SceneActorRecord_RecordPair(u16, u16);
-
-void Player_NotifyFirstSelectedSlot(u32, u32);
-
-void Player_RefreshLifeState(u32, u32);
-
-void Player_AddExperience(u32);
-
 void Sound_PlaySong(u32);
-
-void AnimData_SelectPaletteBank(void *, s32);
 
 void SceneHud_SetTimedState(u32, s32, s32, s32, s32, s32);
 
-void CpuSet(const void *, void *, u32);
-
 void DamageNumberDisplay_Show(void *, s32, u32, void *, void *, u32);
 
-struct BurnState {
+/* The timed damage is provisionally called burn. The initial hit in
+ * SceneActorReaction_ApplyEscalatingHit adds one visual effect per slot,
+ * then starts a 600-frame damage timer. EffectGroup_Spawn increments
+ * activeParts. Each additional part doubles the damage. */
+struct MummyBurn {
     u8 unknown0[0xAA];
-    u8 intensity;
+    u8 activeParts; /* actor +0x47E */
     u8 unknownAB[0x1E4 - 0xAB];
-    u16 durations[4];
+    u16 durations[4]; /* actor +0x5B8 */
     u16 count, active, timer;
 };
 
-#define STATS ((struct EnemyDefeatStatistics *)gGameState)
-
-static inline s32 clamp(s32 v)
+static inline struct ContactCollider *Mummy_PrepareBurnContact(struct ChaseActor *actor,
+                                                               const struct MummyBurn *burn)
 {
-    if (v > 9999)
-        v = 9999;
-    else if (v < 0)
-        v = 0;
-    return v;
+    struct ContactCollider *body = &actor->base.colliderA;
+
+    body->cost = 1u << burn->activeParts;
+    return body;
 }
 
-/* Saturating defeat counters in the game-state block. */
+static inline void Mummy_ShowBurnDamage(struct ChaseActor *actor)
+{
+    if (SceneActorDamage_ShouldShow(actor)) {
+        struct ContactPosition offset;
+        s32 health = actor->base.health;
+        u32 max = (u16)actor->base.defaultHealth;
+        s32 type = (s16)actor->base.hudKind;
+        s32 param = (s16)actor->base.hudLabel;
 
-#define STAT_INC(n) Count(&STATS->n)
-
-#define STAT_ADD(n) STATS->n = clamp(STATS->n + 1)
-
-#define KILL_KIND(flags)                                                                           \
-    {                                                                                              \
-        if ((flags) & 0x80)                                                                        \
-            STAT_ADD(reactionCounts[0]);                                                           \
-        else if ((flags) & 0x100)                                                                  \
-            STAT_ADD(reactionCounts[1]);                                                           \
-        else if ((flags) & 0x200)                                                                  \
-            STAT_ADD(reactionCounts[2]);                                                           \
-        else if ((flags) & 0x400)                                                                  \
-            STAT_ADD(reactionCounts[3]);                                                           \
-        else if ((flags) & 0x800)                                                                  \
-            STAT_ADD(reactionCounts[4]);                                                           \
+        SceneHud_SetTimedState(actor->base.body.id, health, max, type, 0, param);
+        ZeroFill8(&offset);
+        if (actor->base.reactionSoundVariant || !(actor->base.hitAttributes & 0x20000))
+            DamageNumberDisplay_Show(&actor->base.colliderA, actor->base.reactionSoundVariant, 0,
+                                     &actor->base.body.position, &offset, 1);
     }
+}
 
-#define CASE_BODY(n)                                                                               \
-    {                                                                                              \
-        u32 flags = hit->reactionFlags;                                                            \
-        STAT_INC(n);                                                                               \
-        KILL_KIND(flags);                                                                          \
+static inline void Mummy_ApplyBurnHit(struct ChaseActor *actor, const struct ContactCollider *body)
+{
+    u32 damage = body->cost;
+
+    actor->base.health -= damage;
+    if (!(actor->base.hitAttributes & 0x20000)) {
+        SceneActorDamage_Flash(actor);
+        SceneActorChase_SetActorFlags(actor, 0x8000);
+        Mummy_ShowBurnDamage(actor);
     }
-
-static inline void Count(s16 *p)
-{
-    if (*p < 9999)
-        *p = *p + 1;
-    else
-        *p = 9999;
 }
-
-static inline u8 Test(u32 value, u32 mask)
-{
-    if (value & mask)
-        return 1;
-    return 0;
-}
-
-static inline u32 Mask(u16 *flags, u32 maskInput)
-{
-    u32 mask = maskInput;
-    return *flags & mask;
-}
-
-static inline u32 Flag2D0(struct ChaseActor *actor, u32 maskInput)
-{
-    u32 mask = maskInput;
-    return actor->base.statusFlags & mask;
-}
-
-static inline u8 ShouldShowDamage(struct ChaseActor *actor)
-{
-    if (Test(gEngineFlags, 0x4800)) {
-        u32 mask = actor->base.hitOwners;
-        if (!(mask & 0x20) && mask) {
-            switch (LinkSession_GetLocalPlayer()) {
-                case 0:
-                    if (actor->base.hitOwners != 1)
-                        return 0;
-                    break;
-                case 1:
-                    if (actor->base.hitOwners != 2)
-                        return 0;
-                    break;
-                case 2:
-                    if (actor->base.hitOwners != 4)
-                        return 0;
-                    break;
-                case 3:
-                    if (actor->base.hitOwners != 8)
-                        return 0;
-                    break;
-            }
-        }
-    }
-    return 1;
-}
-
-static inline void Fill(u32 *zero, void *dst)
-{
-    *zero = 0;
-    CpuSet(zero, dst, 0x05000002);
-}
-
-// confidence=low: timer-driven damage and defeat recording; the status is tentatively burn.
 
 void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
 {
-    struct BurnState *burn = (void *)&actor->group.common;
-    u16 *flags2C0;
-    u8 *category;
-    struct ContactCollider *collider;
-    struct ContactCollider *hit;
-    u32 kind;
+    struct MummyBurn *burn = (struct MummyBurn *)&actor->group;
     s32 i;
-    u32 *damageFlags;
-    u32 amount;
-    u16 *health;
-    u32 state;
-    u32 owner;
-    u8 blocked;
+
     if (SceneActor_ActionsBlocked(actor))
         return;
     if (!burn->timer)
         return;
     if (actor->base.controlKind == 0x15) {
-        u32 n = 0x20;
-        actor->base.paletteTimer = 0x20;
-        actor->base.motionFlags &= n - 0x31;
+        u32 duration = 0x20;
+        actor->base.paletteTimer = duration;
+        HalfwordFlags_Clear(&actor->base.motionFlags, 0x10);
         actor->base.field2C2 = 0x40;
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
         SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
@@ -2217,7 +2137,7 @@ void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
         burn->timer = 0;
         return;
     }
-    if (burn->intensity > 2) {
+    if (burn->activeParts > 2) {
         if (Mod(burn->timer, 16) == 0) {
             Sound_PlaySong(0x121);
             HalfwordFlags_Set(0x10, &actor->base.reactionFlags);
@@ -2228,6 +2148,8 @@ void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
             HalfwordFlags_Set(0x20, &actor->base.reactionFlags);
         }
     }
+
+    /* A slot that expires is cleared before its final decrement wraps. */
     if (burn->count) {
         for (i = 0; i < burn->count; i++) {
             u32 value = burn->durations[i];
@@ -2240,138 +2162,19 @@ void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
             burn->durations[i]--;
         }
     }
+
     burn->timer--;
     if (Mod(burn->timer, 40) == 0) {
-        struct ContactCollider *initial = &actor->base.colliderA;
-        u32 masked;
-        u32 cost = 1 << burn->intensity;
-        initial->cost = cost;
-        actor->base.reactionSoundVariant = cost;
-        amount = initial->cost;
-        health = &actor->base.health;
-        *health -= amount;
-        masked = actor->base.hitAttributes & 0x20000;
-        collider = initial;
-        damageFlags = &actor->base.hitAttributes;
-        if (!masked) {
-            SceneActorDamage_Flash(actor);
-            SceneActorChase_SetActorFlags(actor, 0x8000);
-            if (ShouldShowDamage(actor)) {
-                // concession-ok(const-local): CpuSet reads this fixed word twice to clear the damage buffer.
-                u32 zero;
-                u32 buffer[2];
-                s32 health = actor->base.health;
-                u32 max = (u16)actor->base.defaultHealth;
-                s32 type = (s16)actor->base.hudKind;
-                s32 param = (s16)actor->base.hudLabel;
-                SceneHud_SetTimedState(actor->base.body.id, health, max, type, 0, param);
-                Fill(&zero, buffer);
-                if (actor->base.reactionSoundVariant || !(*damageFlags & 0x20000))
-                    DamageNumberDisplay_Show(collider, actor->base.reactionSoundVariant, 0,
-                                             &actor->base.body.position, buffer, 1);
-            }
-        }
+        struct ContactCollider *body = Mummy_PrepareBurnContact(actor, burn);
+        actor->base.reactionSoundVariant = body->cost;
+        Mummy_ApplyBurnHit(actor, body);
     }
+
     if (actor->base.health > 0)
         return;
-    state = 3;
-    actor->base.state2A8 = state;
-    actor->base.phase2A9 = 0;
-    actor->base.behavior2AA = 0;
-    actor->base.counter2AC = 0;
-    actor->base.field2B1 = 1;
+    SceneActorTerrain_EnterState(actor, 3, 0, 0);
     SceneActorChase_SetControl(actor, actor->base.onDefeat, 17);
-    if (Test(gEngineFlags, 0x4800)) {
-        Player_NotifyFirstSelectedSlot(actor->base.hitOwners, actor->base.hitAttributes);
-        goto done;
-    }
-    kind = actor->base.category;
-    owner = actor->base.hitOwners & 1;
-    collider = &actor->base.colliderA;
-    category = &actor->base.category;
-    flags2C0 = &actor->base.placementFlags;
-    if (!owner)
-        goto record;
-    blocked = Test(Mask(flags2C0, 0x80), ~0);
-    collider = &actor->base.colliderA;
-    if (blocked)
-        goto record;
-    if (kind != 5 && kind != 7 && kind != 6) {
-        STAT_INC(lifetimeTotal);
-        STAT_INC(total);
-        hit = &actor->base.colliderA;
-        {
-            u32 index = *category - 1; /* category 1..25 */
-            collider = hit;
-            switch (index) {
-                case 3:
-                    CASE_BODY(category4);
-                    break;
-                case 0:
-                    CASE_BODY(category1);
-                    break;
-                case 1:
-                    CASE_BODY(category2);
-                    break;
-                case 2:
-                    CASE_BODY(category3);
-                    break;
-                case 13:
-                    CASE_BODY(category14);
-                    break;
-                case 23:
-                    CASE_BODY(category24);
-                    break;
-                case 9:
-                    CASE_BODY(category10);
-                    break;
-                case 4:
-                case 5:
-                case 6:
-                    CASE_BODY(category5To7);
-                    break;
-                case 20:
-                    CASE_BODY(category21);
-                    break;
-                case 17:
-                    CASE_BODY(category18);
-                    break;
-                case 18:
-                    CASE_BODY(category19);
-                    break;
-                case 16:
-                    CASE_BODY(category17);
-                    break;
-                case 21:
-                    CASE_BODY(category22);
-                    break;
-                case 19:
-                    CASE_BODY(category20);
-                    break;
-                case 8:
-                    CASE_BODY(category9);
-                    break;
-                case 22:
-                    CASE_BODY(category23);
-                    break;
-                case 11:
-                case 12:
-                    CASE_BODY(category12And13);
-                    break;
-                case 24:
-                    CASE_BODY(category25);
-                    break;
-            }
-        }
-    }
-    Player_AddExperience(actor->base.experience);
-    Player_RefreshLifeState(actor->base.hitAttributes, actor->base.fieldA1);
-
-record:
-    if (!Test(Mask(flags2C0, 0x80), ~0) && !Test(gEngineFlags, 0x4800) && !Flag2D0(actor, 0x800))
-        SceneActorRecord_RecordPair(gScriptEntryProcedure, actor->base.body.id);
-    collider->flags |= 4;
-done:
+    SceneActor_AwardDefeat(actor);
     burn->timer = 0;
     actor->base.hitLockTimer = 0;
 }
