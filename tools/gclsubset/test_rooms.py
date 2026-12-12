@@ -14,7 +14,8 @@ BASE = Path(os.environ.get("BOKTAI3_ROM", p.ROOT / "baserom.gba"))
 class RoomTest(unittest.TestCase):
     def test_all_rooms(self):
         bank = p._bank()
-        roots = rooms._stock()[1]
+        roots = rooms.ids()
+        self.assertEqual(roots, sorted(rooms._stock()[1]))
         self.assertEqual(len(roots), 496)
         seen = set()
         for pid in roots:
