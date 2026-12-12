@@ -96,3 +96,6 @@ scene,area,place,floor,label,confidence,evidence,source
 2771,1,Sealed Prison,Unresolved,Bat corridor,medium,"No event; two ghouls and six bats (procs 1496, 1537, 1538), between 2759 and 2776.",tools/assets/cutscenes.py; tools/assets/story.py; tests/scenarios/sealed_prison_rooms.txt
 2789,1,Sealed Prison,Unresolved,Skylight and Ghouls room,medium,"Cutscenes 169 and 170 (story 21): "A skylight, and some Ghouls..."; three ghoul spawners.",tools/assets/cutscenes.py; tools/assets/story.py; tests/scenarios/sealed_prison_rooms.txt
 2803,1,Sealed Prison,Unresolved,Last corridor before the seal,medium,"No cutscene; story 24 is set by a callback (proc 2809) of the room event proc_1144 arms; two skeletons. Leads to the dark seal chamber 2814.",tools/assets/cutscenes.py; tools/assets/story.py; tests/scenarios/sealed_prison_rooms.txt
+4006,26,White Forest,Unresolved,Hound patrols on the ice,high,"Connects to 3960 and 4010. The second hound starts at a different waypoint during the Escape mission. Defeat records can suppress both patrols.",gcl/examples/patrol.md
+6551,138,Prologue,N/A,Opening text crawl,high,"A new game plays the crawl before the cutscenes in 6554.",tests/prologue.txt
+6559,139,Prologue,N/A,Title card,high,"The title card runs between Sabata's dream and the opening cell.",tests/prologue.txt

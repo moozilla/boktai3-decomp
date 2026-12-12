@@ -10,15 +10,11 @@ another scene at an entrance). Two scenes are in the same area when a door
 connects them and their scene ids are less than GAP apart: rooms of one
 dungeon or town sit next to each other in the script numbering, while doors
 across larger gaps lead to the world map, another town or a story scene.
-Areas are numbered by their lowest scene id. This is a working grouping for
-browsing, not a game structure; with today's data it gives 76 areas, the same
-numbering the labeling pass used (data/labels/areas.csv); number() keeps
-those numbers when scenes are added.
-
-Labels: an area takes the labeling pass place (data/labels/areas.csv, a Codex
-pass that read the walkthroughs and the translation project's guide) of the
-labeled area that shares the most scenes with it (data/labels/scenes.csv);
-scenes keep their data/notes.csv label (kind=script, key = scene).
+These groups are for browsing. A representative scene in each group keeps
+its area number stable as additional scenes and doors come to light.
+data/labels/area_anchors.csv links those numbers to the researched places
+in data/labels/areas.csv. A scene keeps its own data/notes.csv label
+(kind=script, key=scene).
 Output is ROM-derived; keep it under build/.
 """
 import collections
@@ -42,7 +38,8 @@ def load_stages():
     """stages.py output, from build/assets/stages.json when it is newer than the tools."""
     tools = [os.path.join(HERE, n) for n in ("stages.py", "gcx.py", "hp.py")] + [os.path.join(ROOT, "tools", "mgba", "scenes.py")]
     if os.path.exists(STAGES) and os.path.getmtime(STAGES) >= max(map(os.path.getmtime, tools)):
-        return json.load(open(STAGES, encoding="utf-8"))
+        with open(STAGES, encoding="utf-8") as cache:
+            return json.load(cache)
     import stages
     res = stages.build()
     if not res:
@@ -76,51 +73,29 @@ def group(scenes, gap=GAP):
     return sorted((sorted(v) for v in out.values()), key=lambda v: v[0])
 
 
-def legacy_scenes():
-    """The scenes the labeling pass knew: entries starting scene_start(1);
-    scene_set_mode(0 or 2), the rule tools/mgba/scenes.py used until 2026-10-17
-    (it now accepts any flags)."""
-    import gcx
-    img = gcx.Image(gcx.load_rom())
-    out = set()
-    for pid in range(1, 16993):
-        try:
-            L = gcx.disassemble(img, pid - 1, names=False)
-        except Exception:
-            continue
-        if len(L) >= 2 and L[0][1] == "proc_861 1 <end>" and L[1][1] in ("proc_864 0 <end>", "proc_864 2 <end>"):
-            out.add(pid)
-    return out
+def anchors():
+    """Area names and links refer to the grouping used by the labeling pass."""
+    with open(os.path.join(LABELS, "area_anchors.csv"), encoding="utf-8") as f:
+        return {int(row["scene"]): int(row["area"]) for row in csv.DictReader(f)}
 
 
-def number(groups, scenes, gap=GAP):
-    """The groups in area-number order. The labeling pass numbered the groups
-    of the scenes it knew (data/labels/areas.csv); each group keeps the number
-    of the old group it shares the most scenes with, so labels and links
-    survive new scenes. The rest take the numbers after those."""
-    by_id = {s["scene"]: s for s in scenes}
-    todo = [i for i in legacy_scenes() if i in by_id]
-    known = set(todo)
-    while todo:  # and the door destinations stages.py adds (scene 2569, ...)
-        for d in by_id[todo.pop()]["doors"]:
-            if d["scene"] in by_id and d["scene"] not in known:
-                known.add(d["scene"])
-                todo.append(d["scene"])
-    old = group([by_id[i] for i in known], gap)
-    old_of = {i: n for n, g in enumerate(old) for i in g}
-    out, rest = {}, []
-    for g in groups:
-        votes = collections.Counter(old_of[i] for i in g if i in old_of)
-        n = votes.most_common(1)[0][0] if votes else None
-        if n is not None and n not in out:
-            out[n] = g
+def number(groups):
+    """Place the group with each anchor at its original index.
+
+    Replaying the old scene filter with today's doors introduces destinations
+    that did not exist during labeling. Even one such destination could put
+    every later dungeon's name on another map. Reserve missing IDs and append
+    new groups. A group with conflicting anchors needs review before labeling.
+    """
+    ids = anchors()
+    out = [[] for _ in range(max(ids.values(), default=-1) + 1)]
+    for group in groups:
+        candidates = {ids[i] for i in group if i in ids}
+        if len(candidates) == 1:
+            out[candidates.pop()] = group
         else:
-            rest.append(g)
-    nxt = max(len(old), max(out, default=-1) + 1)
-    for g in rest:
-        out[nxt] = g
-        nxt += 1
-    return [out.get(n, []) for n in range(nxt)]
+            out.append(group)
+    return out
 
 
 def vision_labels():
@@ -128,14 +103,16 @@ def vision_labels():
     areas, scene_area, scene_rows = {}, {}, {}
     f = os.path.join(LABELS, "areas.csv")
     if os.path.exists(f):
-        for r in csv.DictReader(open(f, encoding="utf-8")):
-            areas[int(r["area"])] = dict(r, label=r["place"])
+        with open(f, encoding="utf-8") as table:
+            for r in csv.DictReader(table):
+                areas[int(r["area"])] = dict(r, label=r["place"])
     f = os.path.join(LABELS, "scenes.csv")
     if os.path.exists(f):
-        for r in csv.DictReader(open(f, encoding="utf-8")):
-            if r["area"].isdigit():
-                scene_area[int(r["scene"])] = int(r["area"])
-            scene_rows[int(r["scene"])] = r
+        with open(f, encoding="utf-8") as table:
+            for r in csv.DictReader(table):
+                if r["area"].isdigit():
+                    scene_area[int(r["scene"])] = int(r["area"])
+                scene_rows[int(r["scene"])] = r
     return areas, scene_area, scene_rows
 
 
@@ -144,9 +121,10 @@ def script_notes():
     if not os.path.exists(NOTES):
         return {}
     out = {}
-    for r in csv.DictReader(open(NOTES, encoding="utf-8")):
-        if r["kind"] == "script" and r["key"].isdigit():
-            out[int(r["key"])] = r["label"]
+    with open(NOTES, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["kind"] == "script" and r["key"].isdigit():
+                out[int(r["key"])] = r["label"]
     return out
 
 
@@ -154,8 +132,8 @@ def build(scenes=None, gap=GAP):
     """{"areas": [...], "scene_area": {scene: area}, "links": [...], "scenes": {...}}."""
     scenes = scenes if scenes is not None else load_stages()
     by_id = {s["scene"]: s for s in scenes}
-    v_areas, v_scene_area, v_scenes = vision_labels()
-    groups = number(group(scenes, gap), scenes, gap)
+    v_areas, _, v_scenes = vision_labels()
+    groups = number(group(scenes, gap))
     area_of = {i: n for n, g in enumerate(groups) for i in g}
     notes = script_notes()
 

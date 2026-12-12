@@ -49,7 +49,7 @@ for p in (os.path.join(ROOT, "tools", "assets"), os.path.join(ROOT, "tools"), HE
 
 CACHE = os.path.join(ROOT, "build", "cache", "atlas.json")
 INPUTS = ["data/actor_registry.csv", "data/items.csv", "data/notes.csv",
-          "data/sprite_palettes.csv", "data/labels/areas.csv", "data/labels/scenes.csv",
+          "data/sprite_palettes.csv", "data/labels/area_anchors.csv", "data/labels/areas.csv", "data/labels/scenes.csv",
           "data/labels/sprites.csv", "data/labels/palettes.csv", "gcl/names/proc.csv", "tools/assets/gclroles.py", "gcl/names/chara.csv",
           "gcl/names/files.csv", "symbols/functions.csv", "symbols/progress_subsystems.csv",
           "symbols/progress_categories.csv", "tools/studio/atlas.py", "tools/studio/places.py", "tools/assets/actors.py",
