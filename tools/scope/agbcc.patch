@@ -1940,7 +1940,7 @@
  #include "insn-config.h"
  #include "insn-flags.h"
  #include "regs.h"
-@@ -308,6 +310,30 @@
+@@ -308,6 +310,33 @@
  static void add_label_notes (rtx, rtx);
  static void move_movables (struct movable *, int, int, rtx, rtx, int);
  static int count_nonfixed_reads (rtx);
@@ -1951,14 +1951,16 @@
 +extern char *current_function_name;
 +
 +static int
-+uid_listed (const char *list, int uid)
++uid_selected (const char *list, int uid, int loop)
 +{
 +  const char *p = list;
 +  if (! p)
 +    return 0;
 +  while (*p)
 +    {
-+      if (atoi (p) == uid)
++      char *end;
++      long value = strtol (p, &end, 10);
++      if (value == uid && (*end != ':' || atoi (end + 1) == loop))
 +	return 1;
 +      while (*p && *p != ',')
 +	p++;
@@ -1967,11 +1969,12 @@
 +    }
 +  return 0;
 +}
++#define uid_listed(list, uid) uid_selected ((list), (uid), -1)
 +
  static void strength_reduce (rtx, rtx, rtx, int, rtx, rtx, rtx, int, int);
  static void find_single_use_in_loop (rtx, rtx, varray_type);
  static int valid_initial_value_p (rtx, rtx, int, rtx);
-@@ -462,6 +488,8 @@
+@@ -462,6 +491,8 @@
    register int i;
  
    loop_dump_stream = dumpfile;
@@ -1980,7 +1983,7 @@
  
    init_recog_no_volatile ();
  
-@@ -809,6 +837,19 @@
+@@ -809,6 +840,19 @@
  	       && find_reg_note (p, REG_RETVAL, NULL_RTX))
  	in_libcall = 0;
  
@@ -2000,7 +2003,7 @@
        if (GET_CODE (p) == INSN
  	  && (set = single_set (p))
  	  && GET_CODE (SET_DEST (set)) == REG
-@@ -1489,6 +1530,10 @@
+@@ -1489,6 +1533,10 @@
  	      && ((m->dependencies == m1->dependencies)
  		  || rtx_equal_p (m->dependencies, m1->dependencies)))
  	    {
@@ -2011,27 +2014,27 @@
  	      m->lifetime += m1->lifetime;
  	      m->savings += m1->savings;
  	      m1->done = 1;
-@@ -1828,8 +1873,18 @@
+@@ -1828,8 +1876,18 @@
  	  /* It is also desirable to move if it can be moved at no
  	     extra cost because something else was already moved.  */
  
 -	  if (already_moved[regno]
 +	  if (getenv ("AGBCC_LOOP_TRACE"))  /* scope: the numbers behind each invariant-motion decision */
 +	    fprintf (stderr, "move fn=%s insn=%d regno=%d threshold=%d savings=%d lifetime=%d"
-+		     " insn_count=%d moved_once=%d already_moved=%d forces=%d match=%d\n",
++		     " insn_count=%d moved_once=%d already_moved=%d forces=%d match=%d loop=%d\n",
 +		     current_function_name, INSN_UID (p), regno, threshold, savings, m->lifetime,
 +		     insn_count, moved_once[regno], already_moved[regno],
 +		     m->forces ? INSN_UID (m->forces->insn) : 0,
-+		     m->match ? INSN_UID (m->match->insn) : 0);
-+	  if (uid_listed (getenv ("AGBCC_NOMOVE"), INSN_UID (p)) && ! already_moved[regno])
++		     m->match ? INSN_UID (m->match->insn) : 0, INSN_UID (loop_start));
++	  if (uid_selected (getenv ("AGBCC_NOMOVE"), INSN_UID (p), INSN_UID (loop_start)) && ! already_moved[regno])
 +	    ;  /* scope what-if: leave this invariant in the loop */
 +	  else if (already_moved[regno]
  	      || flag_move_all_movables
-+	      || uid_listed (getenv ("AGBCC_MOVE"), INSN_UID (p))  /* scope what-if: hoist it */
++	      || uid_selected (getenv ("AGBCC_MOVE"), INSN_UID (p), INSN_UID (loop_start))  /* scope what-if: hoist it */
  	      || (threshold * savings * m->lifetime) >=
  		 (moved_once[regno] ? insn_count * 2 : insn_count)
  	      || (m->forces && m->forces->done
-@@ -3229,6 +3284,7 @@
+@@ -3229,6 +3287,7 @@
        mem_list_entry = loop_store_mems;
        while (mem_list_entry)
  	{
@@ -2039,7 +2042,7 @@
  	  if (true_dependence (XEXP (mem_list_entry, 0), VOIDmode,
  			       x, rtx_varies_p))
  	    return 0;
-@@ -4533,6 +4589,12 @@
+@@ -4533,6 +4592,12 @@
  	{
  	  struct induction *tv;
  
@@ -2052,7 +2055,7 @@
  	  if (v->ignore || v->same)
  	    continue;
  
-@@ -4591,8 +4653,25 @@
+@@ -4591,8 +4656,25 @@
  	     of such giv's whether or not we know they are used after the loop
  	     exit.  */
  

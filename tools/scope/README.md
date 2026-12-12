@@ -320,7 +320,9 @@ address, which the ROM *does* step, so the gain came from allocation side effect
 a giv says the decision matters, not which side the ROM is on: check the ROM listing for a
 post-increment or a stepped register before writing C; it reached 24/25 by C, not a match),
 `AGBCC_NOMOVE=U1,U2` (loop.c: leave the invariant set by insn U in the loop; `AGBCC_MOVE=U`
-is the reverse, hoisting a `kept` invariant whatever its threshold test says; with
+is the reverse). Either accepts `UID:LOOP` to target one loop start, so a
+different loop can still move the instruction. `probe` tests the scoped
+alternative when multiple loops evaluated one UID. With
 `AGBCC_LOOP_TRACE=1` the trace also prints `loopopt fn=` once per loop pass, a `cand` line
 for every pseudo set in each loop (may_not_optimize, maybe_never, used_before, in_block,
 set_in_loop, invariant), a `move` line with the threshold arithmetic and a `match` line

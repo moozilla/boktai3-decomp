@@ -51,6 +51,24 @@ class HoistEnvironment(unittest.TestCase):
                 self.assertIn("loop invariants, 1 loop pass(es)", output.getvalue())
                 self.assertIn("26 x 1 x 3 >= 20", output.getvalue())
 
+    def test_nested_loop_probe_targets_outer_motion_and_retains_all_loop_control(self):
+        trace = """move fn=Update insn=760 regno=312 threshold=1 savings=1 lifetime=60 insn_count=131 moved_once=0 already_moved=0 forces=0 match=0 loop=592
+move fn=Update insn=760 regno=312 threshold=13 savings=1 lifetime=60 insn_count=498 moved_once=0 already_moved=0 forces=0 match=0 loop=27
+move fn=Other insn=760 regno=312 threshold=13 savings=1 lifetime=60 insn_count=498 moved_once=0 already_moved=0 forces=0 match=0 loop=50
+"""
+        record = (312, 13, 1, 60, 498, 0)
+        self.assertEqual(list(self.scope.invariant_hoists(trace, {"Update"})),
+                         [("760:27", 760, record), ("760", 760, record)])
+
+    def test_single_loop_repeated_or_legacy_trace_makes_one_probe(self):
+        line = ("move fn=Update insn=19 regno=32 threshold=3 savings=2 lifetime=7 "
+                "insn_count=21 moved_once=1 already_moved=0")
+        for suffix in ("", " loop=5"):
+            trace = (line + suffix + "\n") * 2
+            self.assertEqual(list(self.scope.invariant_hoists(trace, {"Update"})),
+                             [("19", 19, (32, 3, 2, 7, 42, 0))])
+            self.assertEqual(list(self.scope.invariant_hoists(trace.replace("=21 ", "=22 "), {"Update"})), [])
+
 
 if __name__ == "__main__":
     unittest.main()

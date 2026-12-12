@@ -4780,6 +4780,33 @@ def probe_no_improvement(tried, regressions):
     print("  Next: why (allocation), spill (reload), pre or hoist (placement and interactions).")
 
 
+def invariant_hoists(trace, fnames):
+    """Profitable loop movements, plus a scoped probe for a nested decision.
+
+    A set kept in the inner loop may move in the outer one. Suppressing
+    every move also disables a later visit to the inner loop. Older
+    compilers lack the loop field, so retain the plain UID in all cases.
+    """
+    loops, moved = {}, {}
+    for m in re.finditer(r"^move fn=(\w+) insn=(\d+) regno=(\d+) threshold=(-?\d+) savings=(\d+) lifetime=(\d+)"
+                         r" insn_count=(\d+) moved_once=(\d) already_moved=(\d)([^\n]*)", trace, re.M):
+        if m[1] not in fnames:
+            continue
+        uid, reg, t, sv, life, count, once, done = map(int, m.groups()[1:9])
+        site = re.search(r" loop=(\d+)", m[10])
+        loop = int(site[1]) if site else None
+        loops.setdefault(uid, set()).add(loop)
+        needed = count * (2 if once else 1)
+        if done or t * sv * life >= needed:
+            moved.setdefault(uid, {}).setdefault((None if done else loop), (reg, t, sv, life, needed, done))
+    for uid, locations in sorted(moved.items()):
+        if len(loops[uid]) > 1:
+            for loop, record in locations.items():
+                if loop is not None:
+                    yield f"{uid}:{loop}", uid, record
+        yield str(uid), uid, next(iter(locations.values()))
+
+
 def cmd_probe(src, func, env):
     """Which cse / gcse / loop decision is the difference? One traced compile lists the decisions: pseudos
     make_regs_eqv makes a class's canonical register (CSE_NOCANON), jumps cse follows into their
@@ -4811,12 +4838,7 @@ def cmd_probe(src, func, env):
     for m in re.finditer(r"giv fn=(\w+) insn=(\d+) type=(\w+) (?:benefit=-?\d+ lifetime=\d+ )?reduce=(\w+)", tr):
         if m.group(1) in fnames:
             givs[int(m.group(2))] = (m.group(3), m.group(4) in ("1", "combined"))
-    hoists = {}  # insn uid -> (pseudo, threshold, lifetime, insns): invariants loop.c moved out of a loop
-    for m in re.finditer(r"move fn=(\w+) insn=(\d+) regno=(\d+) threshold=(-?\d+) savings=(\d+) lifetime=(\d+)"
-                         r" insn_count=(\d+) moved_once=(\d) already_moved=(\d)", tr):
-        fn, uid, reg, t, sv, life, n, once, done = m.groups()
-        if fn in fnames and (done == "1" or int(t) * int(sv) * int(life) >= int(n) * (2 if once == "1" else 1)):
-            hoists.setdefault(int(uid), (int(reg), int(t), int(life), int(n)))
+    hoists = list(invariant_hoists(tr, fnames))
     names = pseudo_names(wd, info["obj_name"])
     lines = uid_lines(wd)
     rtl = open(os.path.join(wd, "u.i.rtl")).read()
@@ -4862,8 +4884,10 @@ def cmd_probe(src, func, env):
              + [("CSE_NOFOLLOW", str(k), f"cse follow of the jump at line {ln}") for k, ln in sorted(follows.items())]
              + [("AGBCC_NOPRE", str(k), pre_text(wd, info["obj_name"], pre_of[k]) if k in pre_of
                  else f"PRE replacement {k}") for k in pres]
-             + [("AGBCC_NOMOVE", str(u), f"loop invariant hoist of {who(r)} (insn {u}, line {lines.get(u, '?')};"
-                 f" threshold {t} x lifetime {life} >= {n} insns)") for u, (r, t, life, n) in sorted(hoists.items())]
+             + [("AGBCC_NOMOVE", selector, f"loop invariant hoist of {who(r)} (insn {u}, line {lines.get(u, '?')}"
+                 + (f" in loop {selector.split(':')[1]}" if ":" in selector else "")
+                 + (" already moved)" if done else f", {t} x {sv} x {life} >= {n})"))
+                for selector, u, (r, t, sv, life, n, done) in hoists]
              + [("AGBCC_NOGIV" if red else "AGBCC_GIV", str(u),
                  f"loop strength reduction of the {'address' if t == 'addr' else 'value'} computed at line"
                  f" {lines.get(u, '?')} (insn {u}, {'reduced' if red else 'not reduced'})")
@@ -7502,7 +7526,7 @@ def cmd_hoist(src, func, env):
                     quiet += 1
             if quiet:
                 print(f"    ({quiet} more used once or twice: kept, or folded into the use)")
-    print("  probe flips each hoist (AGBCC_NOMOVE=UID); a set the ROM keeps in the loop needs one of the"
+    print("  probe flips each hoist (AGBCC_NOMOVE=UID or UID:LOOP). A set the ROM keeps in the loop needs one of the"
           " 'stays' reasons in C (see probe's note).")
     if joined:
         print("  '+ equal set': combine_movables added a later set of the same invariant to this one's savings"
