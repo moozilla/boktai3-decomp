@@ -22,7 +22,6 @@
 #include "scene/actor/scene_actor_registry.h"
 #include "script/script_utility.h"
 #include "engine/ram.h"
-#include "engine/math/monster_particle_random.h"
 #include "scene/actor/scene_actor_control_motion.h"
 #include "npc/manager/scene_actor_animation.h"
 #include "engine/video/display_sequence_inline.h"
@@ -284,17 +283,6 @@ static inline void ClearContext_SelectRecoveryRoute(struct SceneActorReactionMot
 }
 
 s32 SceneActorControl_CreateFromPosition(void *);
-
-static inline s32 Random(void)
-{
-    u32 offset;
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    offset = gRandomIndex * 2;
-    {
-        const u16 *table = (const u16 *)RANDOM_TABLE_ADDR;
-        return *(u16 *)(offset + (u32)table);
-    }
-}
 
 void Spider_SelectRecoveryRoute(struct ChaseActor *actor, s32 frame)
 {
@@ -1295,7 +1283,7 @@ void Spider_SelectRandomEntry(struct SceneActorRegistryRoute *p)
     struct SceneActorRegistryRoute *q = p;
     struct SceneActorRoutePoint *points;
     u8 n;
-    n = Mod(Random(), p->definition->pointCount);
+    n = Mod(Random_NextSample(), p->definition->pointCount);
     if (n == p->pointIndex)
         n = Mod(n + 1, p->definition->pointCount);
     q->pointIndex = n;
