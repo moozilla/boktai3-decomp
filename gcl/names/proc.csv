@@ -697,11 +697,16 @@ proc,name,params,confidence,evidence
 6305,trial_lost_highway,,high,6359 slot 10 and course title 2367 in 6357. Calls 6307 in mode one
 6306,link_lost_highway,,high,1273 link setup and 6307 in mode two. Same layout as trial 6305
 6307,setup_lost_highway,mode,high,C52A loads columns 2213 and events 2212. 6359 slot 10 through 6305 and title 2367
+6308,show_bike_stage_icon,,high,The last instruction selects participant zero for 8D76 after 6326 finishes
 6320,open_auto_message_window,values,low,"HUD modes 7 and 9, MessageWindow_Open at (1, 1, 28, 6) with auto-advance"
 6322,start_post_vanargand_sequence,,medium,"6164 transitions here after story 189. Creates body and target registries then starts song 90"
-6323,resume_post_vanargand_ride,,medium,Enters the alternate setup 6325 which restores player health in the alternate bank of 2218
+6323,resume_post_vanargand_ride,,medium,Enters the alternate setup 6325 which restores rider life in the alternate bank of 2218
 6324,setup_post_vanargand_ride,,high,6322 uses blob pair 2218 and 2217 and launches a rising bike at Z 32 with movement offset 128
-6325,restart_post_vanargand_ride,,medium,6323 starts the same course as 6324 with movement offset 180 and restores player health
+6325,restart_post_vanargand_ride,,medium,6323 starts the same course as 6324 with movement offset 180 and restores rider life
+6329,reload_post_vanargand_ride,,high,6334 schedules this load of 6323 after taking a rider life snapshot
+6332,begin_chase_dialogue,,high,Starts participant zero in 6324 then opens the 6326 dialogue with scene index 148
+6333,resume_chase_rider,,high,6325 starts participant zero after restoring life and schedules 6330 on the next tick
+6334,save_rider_and_reload_chase,,high,Snapshots participant zero life before the fade and schedules 6329 for a restart in the alternate bank
 6351,open_time_trial_menu,,high,Starts song 53 and creates the course selector. 6362 returns here after the results
 6352,finish_time_trial,,high,Solo departure callback in 1277. Pauses sound before loading 6353
 6353,show_bike_results,,high,Displays TIME and target times from 2370 and passes results to 6354

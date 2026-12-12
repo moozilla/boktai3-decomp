@@ -59,6 +59,15 @@ class Symbols {
     }
     for (const [name,key] of callbacks)
       if (key !== null && !this.keys.has(name)) bind(this.keys, name, key);
+    // Older project files used provisional C names for GCL meter commands.
+    for (const [key,old,current] of [
+      [0x055a,"Player_SaveCurrentHealth","CoffinBike_SaveRiderLife"],
+      [0x296e,"Player_RestoreCurrentHealth","CoffinBike_RestoreRiderLife"],
+      [0x5335,"ScriptActor_SetLevelFromScript","Player_SetLife"],
+      [0x6779,"ScriptActor_SetEnergyMaxFromScript","Player_SetEnergy"],
+    ]) {
+      if (this.keys.get(current) === key && !this.keys.has(old)) bind(this.keys, old, key);
+    }
     this.scoped = new Map();
     for (const [key,row] of Object.entries(fields)) {
       const value = descriptor(key);

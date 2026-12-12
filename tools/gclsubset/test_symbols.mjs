@@ -210,3 +210,12 @@ test("existing scripts can still use a unique C callback after a GCL rename", ()
   registry[0xa014] = {name:"OtherMenu", callback:"Menu_Open"};
   assert.throws(() => source.parse(before, new Symbols({...names, registry})), /unknown registry name/);
 });
+
+test("old rider callbacks are input aliases only when the registry agrees", () => {
+  const registry = {0x055a:{name:"CoffinBike_SaveRiderLife", verified:true}};
+  const symbols = new Symbols({...names, registry});
+  const old = "proc 4 { command Player_SaveCurrentHealth(); }";
+  assert.match(source.print(source.parse(old, symbols), symbols), /command CoffinBike_SaveRiderLife\(/);
+  const wrong = new Symbols({...names, registry:{0x1111:registry[0x055a]}});
+  assert.throws(() => source.parse(old, wrong), /unknown registry name/);
+});
