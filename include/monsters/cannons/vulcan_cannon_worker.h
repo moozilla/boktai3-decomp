@@ -21,7 +21,8 @@ struct VulcanCannon {
     s8 facing;
     u8 allowTurn;
     s16 turnDelay, speed, shotCount, targetVisible, previousVisible;
-    s16 burstDelay, burstCount, aimTimer, maxHp, bodyFlags, bodyPower;
+    s16 burstDelay, burstCount, aimTimer, maxHp;
+    u16 bodyReactionFlags, bodyRewardFlags;
     s16 hudStyle, unknown14c, hudDuration, defeatId, unknown152, inert;
     u16 unknown156;
     void *owner;

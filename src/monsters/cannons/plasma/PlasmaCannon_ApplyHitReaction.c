@@ -53,7 +53,7 @@ void PlasmaCannon_ApplyHitReaction(struct ContactCollider *sourceInput,
         }
         if (!(sourceInput->reactionFlags & 0x40))
             PlayerStats_AddContactHundredths(sourceInput, hit, 0);
-        if (sourceInput->reactionFlags & target->sparkMask) {
+        if (sourceInput->reactionFlags & target->bodyRewardFlags) {
             s32 i;
             struct ContactPosition *vel = &frame.velocity;
             struct ContactPosition *pos = &frame.position;

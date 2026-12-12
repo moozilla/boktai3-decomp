@@ -45,7 +45,7 @@ void MuspellHead_RecordDefeat(struct MuspellHead *head)
         Player_AddExperience(head->optionA);
         IncrementCounter(&gGameState->counter87C);
         IncrementCounter(&gGameState->counter538);
-        flags = head->damageType;
+        flags = head->bodyReactionFlags;
         IncrementCounter(&gGameState->counter57C);
         if (flags & 0x80) {
             gGameState->targetFlagBonuses[0] = clamp(gGameState->targetFlagBonuses[0] + 1);

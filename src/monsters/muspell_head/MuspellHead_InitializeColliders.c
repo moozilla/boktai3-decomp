@@ -1,8 +1,8 @@
+#include "scene/collision/collision_response.h"
 #include "global.h"
 #include "monsters/muspell_head.h"
 #include "engine/engine.h"
 void Collider_SetAttackProperties(void *, s32, s32, u32, u32, s32);
-void Collider_SetBodyProperties(void *, u32, u32, u32);
 void MuspellHead_OnPassiveColliderContact(void);
 void MuspellHead_ApplyHitReaction(void);
 // confidence=low: initializes passive and damage-response colliders embedded in the actor.
@@ -31,7 +31,7 @@ void MuspellHead_InitializeColliders(struct MuspellHead *head)
     Collider_Init(collider, 0, 0x5009, 0, 0x10, &bounds, &offset);
     Collider_SetPosition(collider, &head->sprite.position, 0);
     Collider_SetCallback(collider, MuspellHead_ApplyHitReaction, head);
-    Collider_SetBodyProperties(collider, 0, head->damageType, head->damageFlags);
+    Collider_SetBodyProperties(collider, 0, head->bodyReactionFlags, head->bodyRewardFlags);
     Collider_Refresh(collider);
     collider->flags |= 4;
 }

@@ -18,7 +18,7 @@ void GarmrStatue_InitCollider(struct GarmrStatue *p)
     Collider_Init(collider, 0, 0x5009, 0, 0x10, &size, &offset);
     Collider_SetPosition(collider, &p->sprite.display.position, 0);
     Collider_SetCallback(collider, GarmrStatue_ApplyHitReaction, p);
-    Collider_SetBodyProperties(collider, 0, (u16)p->bodyReactionFlags, (u16)p->sparkMask);
+    Collider_SetBodyProperties(collider, 0, p->bodyReactionFlags, p->bodyRewardFlags);
     Collider_Refresh(collider);
     collider->flags |= 4;
 }

@@ -35,7 +35,7 @@ void CombatActor_RecordDefeat(struct FanCannon *p)
         Player_AddExperience(p->f130);
         H(gGameState, 0x87C) = H(gGameState, 0x87C) < 9999 ? H(gGameState, 0x87C) + 1 : 9999;
         H(gGameState, 0x538) = H(gGameState, 0x538) < 9999 ? H(gGameState, 0x538) + 1 : 9999;
-        flags = p->f12e;
+        flags = p->bodyReactionFlags;
         H(gGameState, 0x564) = H(gGameState, 0x564) < 9999 ? H(gGameState, 0x564) + 1 : 9999;
         if (flags & 0x80) {
             gGameState->targetFlagBonuses[0] = clamp(gGameState->targetFlagBonuses[0] + 1);
