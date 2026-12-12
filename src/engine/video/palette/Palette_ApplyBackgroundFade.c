@@ -1,7 +1,6 @@
 #include "global.h"
 #include "engine/video/render.h"
 
-u16 *Palette_GetBackgroundBuffer(void);
 void Palette_ApplyBackgroundFade(void)
 {
     u16 *buffer = Palette_GetBackgroundBuffer();
