@@ -1,8 +1,7 @@
 #include "npc/otenko/otenko_actor.h"
+#include "scene/actor/scene_event_state.h"
 #include "engine/video/render.h"
 #include "scene/motion/scene_facing.h"
-
-extern u8 *gSceneEventDispatchState;
 
 void SceneMessages_SetPendingTrigger(void *, void *);
 s32 Math_Atan2(s32, s32);
@@ -84,11 +83,11 @@ void Otenko_DispatchCommands(struct OtenkoActor *npc)
     receiver = &npc->receiver;
     effect = &npc->effect;
     i = 0;
-    if (i < receiver->count[gSceneEventDispatchState[0x24]])
+    if (i < receiver->count[gSceneEventDispatchState->phase])
         do {
             s16 *m;
-            u8 *controller = gSceneEventDispatchState;
-            m = (s16 *)receiver->pending[controller[0x24]][i];
+            const struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
+            m = (s16 *)receiver->pending[dispatch->phase][i];
             SceneMessages_SetPendingTrigger(receiver, m);
             switch (((u8 *)m)[6]) {
                 case 0:
@@ -295,5 +294,5 @@ void Otenko_DispatchCommands(struct OtenkoActor *npc)
             }
 
             i++;
-        } while (i < receiver->count[gSceneEventDispatchState[0x24]]);
+        } while (i < receiver->count[gSceneEventDispatchState->phase]);
 }

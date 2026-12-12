@@ -1,4 +1,5 @@
 #include "global.h"
+#include "scene/actor/scene_event_state.h"
 #include "bosses/count/count_graphics.h"
 #include "scene/collision/contact_actor.h"
 #include "engine/video/render.h"
@@ -705,12 +706,6 @@ void SceneActorState_SnapReactionPosition(struct SceneGraphicsActor *actor,
     actor->graphics.approachFrames = 64;
 }
 /* Scene commands set actor states, positions, graphics variants and background flashes. */
-/* 0x0200047C: the dispatch phase selects the pending command list. */
-struct SceneEventDispatchState {
-    u8 unknown0[0x24];
-    u8 phase;
-};
-extern struct SceneEventDispatchState *gSceneEventDispatchState;
 
 void SceneActors_DispatchCommands(struct StateActor *p)
 {
@@ -721,7 +716,7 @@ void SceneActors_DispatchCommands(struct StateActor *p)
     i = 0;
     if (i < receiver->count[gSceneEventDispatchState->phase])
         do {
-            struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
+            const struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
             struct SceneGraphicsCommand *command =
                 (struct SceneGraphicsCommand *)receiver->pending[dispatch->phase][i];
             SceneMessages_SetPendingTrigger(receiver, command);

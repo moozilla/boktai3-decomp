@@ -1,10 +1,9 @@
 #include "npc/story_character/scene_character.h"
+#include "scene/actor/scene_event_state.h"
 #include "scene/motion/scene_facing.h"
 #include "engine/video/render.h"
 #include "player/player.h"
 #include "scene/collision/packed_contact_vector.h"
-
-extern u8 *gSceneEventDispatchState;
 
 void SceneMessages_SetPendingTrigger(void *, void *);
 s32 Math_Atan2(s32, s32);
@@ -45,10 +44,6 @@ static inline void setSpeed(struct SceneNpc *npc, s32 speed)
     npc->speedSquared = speed * speed;
 }
 
-struct Camera {
-    u8 pad[0x30];
-    struct PackedContactVector position;
-};
 void *memset(void *, s32, u32);
 void *SceneMessages_FindScript(s32);
 void Trigger_CreateDrop(void *, s32, s32, void *, void *, s32, s32, s32);
@@ -62,10 +57,10 @@ void SceneNpc_DispatchCutsceneCommands(struct SceneNpc *npc)
     s32 i = 0;
     struct SceneActorBody *body;
     s32 speed;
-    if (i < receiver->count[gSceneEventDispatchState[0x24]])
+    if (i < receiver->count[gSceneEventDispatchState->phase])
         do {
-            u8 *controller = gSceneEventDispatchState;
-            s16 *m = (s16 *)receiver->pending[controller[0x24]][i];
+            const struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
+            s16 *m = (s16 *)receiver->pending[dispatch->phase][i];
             SceneMessages_SetPendingTrigger(receiver, m);
             switch (((u8 *)m)[6]) {
                 case 0: {
@@ -103,10 +98,10 @@ void SceneNpc_DispatchCutsceneCommands(struct SceneNpc *npc)
                     }
                 } break;
                 case 69: {
-                    struct PackedContactVector pos;
+                    struct SceneVec pos;
                     s32 a = m[4], b = m[5];
                     struct ContactPosition *p = &npc->body.position;
-                    pos = (*(struct Camera **)gPlayers)->position;
+                    pos = gPlayers[0]->position;
                     pos.y += 200;
                     FloatingItemEffect_Spawn(a, b, 3, 0, &pos, p, 24, p);
                 } break;
@@ -530,5 +525,5 @@ void SceneNpc_DispatchCutsceneCommands(struct SceneNpc *npc)
                 } break;
             }
             i++;
-        } while (i < receiver->count[gSceneEventDispatchState[0x24]]);
+        } while (i < receiver->count[gSceneEventDispatchState->phase]);
 }

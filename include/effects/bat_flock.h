@@ -1,6 +1,7 @@
 #ifndef GUARD_EFFECTS_BAT_FLOCK_H
 #define GUARD_EFFECTS_BAT_FLOCK_H
 #include "global.h"
+#include "scene/actor/scene_event_state.h"
 #include "engine/engine.h"
 #include "engine/video/display_sequence.h"
 #include "scene/actor/scene_actor_components.h"
@@ -54,10 +55,6 @@ struct GroupObjects {
     struct ContactPosition origin;
     struct GroupQueue queue; // 0xCD4
 };
-
-extern struct GroupGlobals {
-    u8 pad[36], bank;
-} *gSceneEventDispatchState;
 
 
 void Palette_InterpolateBanks(void *, void *, void *, int, int);

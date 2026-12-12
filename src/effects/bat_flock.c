@@ -339,7 +339,7 @@ int BatFlockBats_StartActorChase(struct GroupObjects *m, struct GroupQueue *q,
 
 static inline int GroupQueue_GetCount(struct GroupQueue *queue)
 {
-    return queue->count[gSceneEventDispatchState->bank];
+    return queue->count[gSceneEventDispatchState->phase];
 }
 
 int BatFlockBats_DispatchCommands(struct GroupObjects *manager)
@@ -348,8 +348,8 @@ int BatFlockBats_DispatchCommands(struct GroupObjects *manager)
     int i;
 
     for (i = 0; i < GroupQueue_GetCount(queue); i++) {
-        struct GroupGlobals *dispatch = gSceneEventDispatchState;
-        struct GroupCommand *cmd = queue->commands[dispatch->bank][i];
+        const struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
+        struct GroupCommand *cmd = queue->commands[dispatch->phase][i];
 
         SceneMessages_SetPendingTrigger(queue, cmd);
         switch (cmd->type) {

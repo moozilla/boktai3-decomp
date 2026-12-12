@@ -729,10 +729,10 @@ void PileDriver_DispatchCommands(struct PileDriver *panel)
 {
     struct PileDriverReceiver *receiver = &panel->receiver;
     s32 i = 0;
-    if (i < receiver->count[gSceneEventDispatchState->bank]) {
+    if (i < receiver->count[gSceneEventDispatchState->phase]) {
         do {
-            struct PileDriverCommandGlobals *globals = gSceneEventDispatchState;
-            struct PileDriverCommand *command = receiver->commands[globals->bank][i];
+            const struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
+            struct PileDriverCommand *command = receiver->commands[dispatch->phase][i];
             SceneMessages_SetPendingTrigger(receiver, command);
             switch (command->opcode) {
                 case 0:
@@ -745,7 +745,7 @@ void PileDriver_DispatchCommands(struct PileDriver *panel)
                     break;
             }
             i++;
-        } while (i < receiver->count[gSceneEventDispatchState->bank]);
+        } while (i < receiver->count[gSceneEventDispatchState->phase]);
     }
 }
 

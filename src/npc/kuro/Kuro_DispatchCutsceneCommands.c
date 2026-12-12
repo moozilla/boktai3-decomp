@@ -1,4 +1,5 @@
 #include "global.h"
+#include "scene/actor/scene_event_state.h"
 #include "ui/hud/scene_indicator.h"
 #include "scene/motion/scene_facing.h"
 typedef struct {
@@ -53,8 +54,6 @@ struct TaggedSceneNpc {
     s32 speed2;
 };
 
-extern u8 *gSceneEventDispatchState;
-
 void SceneMessages_SetPendingTrigger(void *, void *);
 s32 Math_Atan2(s32, s32);
 
@@ -97,10 +96,10 @@ void Kuro_DispatchCutsceneCommands(u8 *arg0)
     SceneMessageReceiver *entry = &npc->entry;
     struct TaggedNpcState *sub = &npc->sub20;
     s32 i = 0;
-    if (i < entry->count[gSceneEventDispatchState[0x24]])
+    if (i < entry->count[gSceneEventDispatchState->phase])
         do {
-            u8 *controller = gSceneEventDispatchState;
-            s16 *m = entry->messages[controller[0x24]][i];
+            const struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
+            s16 *m = entry->messages[dispatch->phase][i];
             SceneMessages_SetPendingTrigger(entry, m);
             switch (((u8 *)m)[6]) {
                 case 0:
@@ -194,5 +193,5 @@ void Kuro_DispatchCutsceneCommands(u8 *arg0)
                     break;
             }
             i++;
-        } while (i < entry->count[gSceneEventDispatchState[0x24]]);
+        } while (i < entry->count[gSceneEventDispatchState->phase]);
 }

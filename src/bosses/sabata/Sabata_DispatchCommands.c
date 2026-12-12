@@ -7,10 +7,10 @@ void Sabata_DispatchCommands(struct SabataAttackActor *p)
     struct PileDriverReceiver *receiver;
     receiver = &p->receiver;
     i = 0;
-    if (i < p->receiver.count[gSceneEventDispatchState->bank]) {
+    if (i < p->receiver.count[gSceneEventDispatchState->phase]) {
         do {
-            struct PileDriverCommandGlobals *globals = gSceneEventDispatchState;
-            struct PileDriverCommand *command = receiver->commands[globals->bank][i];
+            const struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
+            struct PileDriverCommand *command = receiver->commands[dispatch->phase][i];
             SceneMessages_SetPendingTrigger(receiver, command);
             switch (command->opcode) {
                 case 1:
@@ -28,6 +28,6 @@ void Sabata_DispatchCommands(struct SabataAttackActor *p)
                     break;
             }
             i++;
-        } while (i < receiver->count[gSceneEventDispatchState->bank]);
+        } while (i < receiver->count[gSceneEventDispatchState->phase]);
     }
 }
