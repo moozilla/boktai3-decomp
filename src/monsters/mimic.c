@@ -703,17 +703,6 @@ s32 SceneActor_AcquireCollisionTarget(struct ChaseActor *actor)
     return 0;
 }
 
-static inline u8 reactionStarted(struct ChaseActor *actor, struct SceneActorReactionMotion **out)
-{
-    struct SceneActorReactionMotion *motion = (void *)&actor->base.tracking.target;
-    u32 mask = 8;
-    u32 flags = motion->flags & mask;
-    *out = motion;
-    if (flags)
-        return 1;
-    return 0;
-}
-
 static inline s32 motionSquared(struct ContactPosition *motion)
 {
     return motion->x * motion->x + motion->y * motion->y + motion->z * motion->z;
@@ -721,26 +710,20 @@ static inline s32 motionSquared(struct ContactPosition *motion)
 
 void SceneActor_PrepareStationaryReaction(struct ChaseActor *actor)
 {
-    struct SceneActorReactionMotion *motion;
-    s32 offset;
+    s32 height;
     if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
         actor->group.common.gate.counter = actor->group.common.gate.duration;
         return;
     }
-    if (reactionStarted(actor, &motion))
+    if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8))
         return;
-    if (motionSquared(&actor->base.secondaryMotion) ||
-        (offset = *(s16 *)&actor->base.heightOffset)) {
+    if (motionSquared(&actor->base.secondaryMotion) || (height = (s16)actor->base.heightOffset)) {
         Mimic_BeginTargetResponse(actor);
     } else {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
         SceneActorChase_SetPhase(actor, 1, 0);
     }
-    {
-        u32 mask = 8;
-        mask |= motion->flags;
-        motion->flags = mask;
-    }
+    MonsterInit_SetTargetingFlags(&actor->base.tracking, 8);
 }
 
 // confidence=low: tests whether the collision target is absent or its player is unavailable.
