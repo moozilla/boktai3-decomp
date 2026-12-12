@@ -398,29 +398,18 @@ void BatFlockBat_Launch(struct GroupObjects *m, struct GroupPiece *p, int delay)
 void BatFlockBat_Wander(struct GroupObjects *m, struct GroupPiece *p, int index)
 {
     struct ContactPosition delta;
-    const u16 *table;
 
     if (p->active) {
+        int side;
+
         p->active = 0;
-        p->heading = p->direction =
-            Math_Atan2(p->target.x - p->position.x, p->target.z - p->position.z);
-        // agbcc weights a register's uses by loop depth: four empty loops make
-        // `table` outrank the random-index address and mask, so it gets r2
-        // (found by tools/translate.py; see docs/PERMUTER.md).
-        do {
-            do {
-                do {
-                    do {
-                        table = gRandomTable;
-                    } while (0);
-                } while (0);
-            } while (0);
-        } while (0);
-        if (randomByte(table) <= 127)
-            p->heading += 64 - (randomWith(table) & 63);
+        p->heading = p->direction = BatFlock_AngleTo(&p->position, &p->target);
+        side = Random_NextSample() & 255;
+        if (side <= 127)
+            p->heading += 64 - (Random_NextSample() & 63);
         else
-            p->heading += 64 + (randomWith(table) & 63);
-        p->speed = (randomValue() & 3) + 4;
+            p->heading += 64 + (Random_NextSample() & 63);
+        p->speed = (Random_NextSample() & 3) + 4;
     }
     if (p->speed != 0) {
         polar(&delta, p->heading, p->duration);
