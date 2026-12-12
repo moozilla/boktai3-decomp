@@ -377,78 +377,31 @@ void Ghost_UpdateRecoilAnimation(struct ChaseActor *actor, s32 tick)
     }
 }
 
-static inline s32 Ghost_ClampMotion(s32 v)
-{
-    if (v > 200)
-        return 200;
-    if (v < -200)
-        return -200;
-    return v;
-}
-
-static inline u8 Ghost_IsMotionAtRest(s32 x, s32 z)
-{
-    if (!x && !z)
-        return 1;
-    return 0;
-}
-
 // confidence=low: damage stagger; sparks while flagged, then converges saved motion and returns to idle.
 
 void Ghost_UpdateHitStagger(struct ChaseActor *actor, s32 tick)
 {
     struct Ghost *context = actor->base.context;
-    struct ContactPosition range;
-    s32 x, z;
-    s16 *priorX, *priorZ;
-    u16 *motionFlags;
-    u8 taken;
-    taken = SceneActorControl_TakeFlag(&actor->base.field2B2);
-    motionFlags = &actor->base.motionFlags;
-    if (taken) {
-        u32 value = 0x20;
-        value |= *motionFlags;
-        *motionFlags = value;
+    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+        SceneActorChase_SetMotionFlags(actor, 0x20);
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 3);
         Ghost_ClearActionFlags(actor);
         SceneActor_EndLinkedReaction(actor);
-        if (HalfwordFlags_Test(8, motionFlags))
+        if (SceneActorChase_MotionFlags(actor, 8))
             Sound_PlaySong(0x12A);
     }
-    if (HalfwordFlags_Test(8, motionFlags)) {
-        if (Mod(tick, 12) == 0) {
-            range.x = 60;
-            range.y = 60;
-            range.z = 40;
-            SparkParticle_Spawn(&actor->base.body.position, (Random_NextSample() & 3) + 1, &range,
-                                actor->base.body.direction + 128, 10, 6, 2, 2);
-        }
+    if (SceneActorChase_MotionFlags(actor, 8) && Mod(tick, 12) == 0) {
+        struct ContactPosition range;
+        range.x = 60;
+        range.y = 60;
+        range.z = 40;
+        SparkParticle_Spawn(&actor->base.body.position, (Random_NextSample() & 3) + 1, &range,
+                            actor->base.body.direction + 128, 10, 6, 2, 2);
     }
-    {
-        s32 difference = actor->base.reactionStart.x - actor->base.reactionEnd.x;
-        priorX = &actor->base.reactionEnd.x;
-        x = SceneActorDisplacement_Quarter(difference);
-    }
-    {
-        s32 difference = actor->base.reactionStart.z - actor->base.reactionEnd.z;
-        priorZ = &actor->base.reactionEnd.z;
-        z = SceneActorDisplacement_Quarter(difference);
-    }
-    x = Ghost_ClampMotion(x);
-    z = Ghost_ClampMotion(z);
-    actor->base.body.motion.x += x;
-    actor->base.body.motion.z += z;
-    *priorX += x;
-    *priorZ += z;
-    if (Ghost_IsMotionAtRest(x, z)) {
+    if (SceneActorDisplacement_Step(&actor->base)) {
         actor->base.stepDone = 1;
         Ghost_EndPlayerSlowdown(actor);
-        {
-            struct GhostSignedFlags16 *flags = (void *)motionFlags;
-            s32 m = ~0x28;
-            m &= (u16)flags->bits;
-            flags->bits = m;
-        }
+        SceneActorChase_ClearMotionFlags(actor, 0x28);
         SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x80);
         MonsterInit_SetStatusFlags(actor, 0x100000);
         SceneActor_EndLinkedReaction(actor);
