@@ -46,7 +46,26 @@ class Symbols {
       }
     }
     for (const [key,row] of Object.entries(registry)) if (row.name) bind(this.keys, row.name, Number(key));
-    for (const [key,row] of Object.entries(fields)) bind(this.addresses, row.name, descriptor(key));
+    this.scoped = new Map();
+    for (const [key,row] of Object.entries(fields)) {
+      const value = descriptor(key);
+      if (!row.contexts) {
+        bind(this.addresses, row.name, value);
+        continue;
+      }
+      check(!row.name && row.contexts.length, "conflicting field aliases for " + key);
+      const scopes = new Map();
+      this.scoped.set(key, scopes);
+      for (const context of row.contexts) {
+        bind(this.addresses, context.name, value);
+        check(context.procedures?.length, "empty scope for " + key);
+        for (const pid of context.procedures) {
+          check(Number.isInteger(pid) && pid >= 0 && !scopes.has(pid),
+                "invalid or ambiguous field " + key + " in proc " + pid);
+          scopes.set(pid, context);
+        }
+      }
+    }
     for (const entry of Object.values(options)) {
       const names = new Map();
       for (const [letter,name] of Object.entries(entry)) {
@@ -59,8 +78,12 @@ class Symbols {
     if (!this.bindings.has(proc)) this.bindings.set(proc, frames(proc, this, pending));
     return this.bindings.get(proc);
   }
-  field(variable) {
-    return this.fields[storage(variable)]?.name;
+  binding(key, id) {
+    const scope = this.scoped.get(key);
+    return scope ? scope.get(id ?? 0) : this.fields[key];
+  }
+  field(variable, id) {
+    return this.binding(storage(variable), id)?.name;
   }
   frame(id, kind) {
     return this.procs[id]?.[kind === "arg" ? "args" : "locals"];

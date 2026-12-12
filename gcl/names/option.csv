@@ -204,3 +204,11 @@ F04B,C,on_toggle,,080FF87C toggleScript
 F04B,k,palette,,080FF87C palette selector
 F341,f,frames,,08226894 Camera_FollowPlayer begins moving for values above one
 trap,w,words,,08225624 copies four halfwords into callback slots 7 through 10
+7314,p,position,,0806BA58 SpriteEffectController_Create position XYZ
+7314,v,velocity,,0806BA58 SpriteEffectController_Create velocity XYZ added each tick
+7314,P,priority,,0806BA58 SpriteEffectController_Create priority
+7314,d,variant,,0806BA58 SpriteEffectController_Create variant
+7314,r,animation_flags,,0806BA58 SpriteEffectController_Create animationFlags
+7314,l,lifetime,,0806BA58 SpriteEffectController_TickAnimation decrements this lifetime
+EAAF,n,name,,0801EB08 match exactly one slot by ID
+EAAF,p,position,,0801EB08 three references receive the sprite position X Y Z

@@ -59,19 +59,16 @@ r700:0xb.1:t4,message_pending,medium,"1022 sets this before the message callback
 r700:0xb.6:t4,skip_exit_fade,high,901 sets this bit. 955 checks before requesting a screen fade
 r700:0xc4:t2,floor_trap_count,high,1080 increments before using this as the new FloorTrap key
 r700:0xc:t9,hub_scene,high,"2 receives the San Miguel procedure from 1; 1011 uses it for each dungeon"
-r700:0xe8:t1,crate_floor_height,high,1224 and 1225 query Terrain_GetFloorHeight and shift it right eight bits for 1226
 r700:0xed.0:t4,counting_enemies,high,1193 resets and 1204 enables before 1206 increments r700[0xef]
 r700:0xed.1:t4,mission_ending,high,guard set by both completion 1213 and failure 1216 to prevent reentry
 r700:0xed.2:t4,mission_failed,high,1213 clears and 1217 sets this. 7720 restarts only when clear
 r700:0xed.3:t4,area_id_found,high,1204 sets on a matching mission area ID in the scan of 64 entries
 r700:0xee:t2,mission_result_step,high,1213 and 1217 dispatch on this index inside the scheduled result block
 r700:0xef:t2,area_enemy_count,high,"1206 increments per placement, 1207 records the count. 1211 uses it as the current area's spawn index"
-r700:0xf0:t2,enemy_area_cursor,high,"1204 walks area IDs, then 1205 walks counts at the same indices"
 r700:0xf1:t2,enemy_area_id,high,1204 argument one compared with saved area IDs
 r700:0xf2:t2,enemy_area_index,high,1204 saves the matching or appended index used by 1207
 r700:0xf4:t2,enemy_slot_base,high,1205 sums earlier areas' counts. 1211 and 1212 add the local index before looking up the defeat bit
 r700:0xf5:t2,statue_slot,high,"1219 selects flag 0, 1 or 2 alongside item 50, 51 or 52. 1220 tests all three"
-r700:0xf6:t1,statue_layout,high,1218 selects one of six layouts by clock second modulo six
 r700:0xf8:t1,statue_dungeon_number,medium,1218 stores the one-based counterpart of its dungeon argument. No other use is known
 r700:0xff.3:t4,character_27_placed,high,"1677 tests and sets this only when asked to place character 27"
 r708:0x10c.0:t4(256),item_collected_this_lap,medium,1122 sets together with item_collected. 550 clears these on each lap and 1126 distinguishes older pickups

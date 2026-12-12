@@ -122,6 +122,11 @@ class _Bank:
         _check(directory == rom[DIRECTORY-ROM:TEXT-ROM], "directory does not reassemble")
         _check(code == rom[CODE-ROM:END-ROM], "body and main do not reassemble")
         _validate(records, records, self.text_count, self.symbols)
+        for key, field in self.symbols["fields"].items():
+            for context in field.get("contexts", ()):
+                for pid in context["procedures"]:
+                    _check(pid in records and key in records[pid]["fields"],
+                           f"unused field alias for {key} in proc {pid}")
         self.records = records
         self.addresses = tuple(a for a, _, _ in starts)
         self.order = tuple(pid for _, pid, _ in starts)
@@ -307,10 +312,10 @@ def fields(pid=None):
         keys = bank.records[pid]["fields"]
     else:
         keys = sorted({k for row in bank.records.values() for k in row["fields"]})
-    return _descriptors(bank, keys)
+    return _descriptors(bank, keys, pid)
 
 
-def _descriptors(bank, keys):
+def _descriptors(bank, keys, pid=None):
     pointers = {"gs": 0x02000710, "r700": 0x02000700, "r708": 0x02000708}
     types = {"1": ("word", 2, True), "2": ("byte", 1, False), "4": ("bit", 1, False),
              "6": ("key", 2, True), "9": ("int", 4, True)}
@@ -321,11 +326,16 @@ def _descriptors(bank, keys):
         region, offset, bit, type_id, count = match.groups()
         kind, width, signed = types[type_id]
         row = bank.symbols["fields"].get(key, {})
+        contexts = row.get("contexts")
+        if contexts:
+            row = next((r for r in contexts if pid in r["procedures"]), {})
         out.append(dict(storage=key, name=row.get("name"), verified=bool(row.get("verified")),
                         evidence=row.get("evidence"), region=region, pointer=pointers[region],
                         offset=int(offset, 16), type=kind, width=width, signed=signed,
                         bit=int(bit) if bit is not None else None,
                         count=None if count == "?" else int(count or 1)))
+        if pid is None and contexts:
+            out[-1]["contexts"] = copy.deepcopy(contexts)
     return out
 
 
@@ -483,7 +493,7 @@ def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE)
                             sourceSha256=hashlib.sha256(row["source"].encode()).hexdigest(),
                             packets=row["packets"], starts=row["starts"], choices=row["choices"],
                             targets=row["targets"], fields=row["fields"],
-                            descriptors=_descriptors(bank, row["fields"])))
+                            descriptors=_descriptors(bank, row["fields"], pid)))
     # Install moved bodies before publishing the new pointers. A caller can
     # apply the returned ranges in order with the emulator paused.
     ranges.sort(key=lambda r: (layout == "redirect" and r["start"] < FREE, r["start"]))

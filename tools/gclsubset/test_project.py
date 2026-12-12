@@ -193,6 +193,21 @@ class ProjectTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, error):
                 p.place_player(1930, base+2, 10, 30, source)
 
+    def test_scoped_bindings(self):
+        scratch = "r700:0xf6:t1"
+        descriptor = next(f for f in p.fields() if f["storage"] == scratch)
+        self.assertIsNone(descriptor["name"])
+        self.assertFalse(descriptor["verified"])
+        for pid, name in ((1218, "statue_layout"), (2787, "shutter_x"), (3066, "rain_item_choice")):
+            self.assertIn("$" + name, p.describe(pid)["source"])
+            self.assertTrue(any(c["name"] == name and pid in c["procedures"] for c in descriptor["contexts"]))
+            binding = next(f for f in p.fields(pid) if f["storage"] == scratch)
+            self.assertEqual(binding["name"], name)
+            self.assertTrue(binding["verified"])
+        code = p.describe(1718)["source"]
+        _, report = p.rebuild({1718: code.replace("iterations(60)", "iterations(30)")})
+        self.assertIn("particle_velocity_x", [f["name"] for f in report["changes"][0]["descriptors"]])
+
     def test_live_bindings(self):
         all_fields = {f["storage"]: f for f in p.fields()}
         self.assertEqual(len(all_fields), 828)

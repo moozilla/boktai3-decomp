@@ -155,6 +155,7 @@ const GclSource = (M => {
       if (this.match("$")) {
         const field = this.symbols?.addresses.get(this.t);
         check(field, "unknown variable $" + this.t);
+        check(this.symbols.field(field, this.id) === this.t, "out-of-scope variable $" + this.t);
         this.next();
         if (!field.index) return {...field};
         this.expect("[");
@@ -405,7 +406,7 @@ const GclSource = (M => {
         }
         case "string": return JSON.stringify(v);
         case "variable": {
-          const name = symbols?.field(x);
+          const name = symbols?.field(x, proc.id);
           if (name) return "$" + name + (x.index ? "[" + operand(x.index[1], indent) + "]" : "");
           return x.region + "." + x.type + "[" + hex(x.offset) +
             (x.type === "bit" ? ", " + x.bit : "") + "]" + (x.index ? args(x.index,indent) : "");

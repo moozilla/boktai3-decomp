@@ -77,6 +77,15 @@ def fields():
         if r["storage"] in out:
             raise ValueError(f"duplicate field binding for {r['storage']}")
         out[r["storage"]] = dict(name=r["name"], verified=verified(r), evidence=r["evidence"])
+    for r in gclnames.rows("scoped"):
+        key = r["storage"]
+        entry = out.setdefault(key, dict(contexts=[]))
+        if "contexts" not in entry or not verified(r):
+            raise ValueError(f"conflicting or unsupported scoped binding for {key}")
+        ids = [int(x) for x in r["procedures"].split()]
+        if not ids or ids != sorted(set(ids)):
+            raise ValueError(f"expected unique sorted procedure IDs for {key}")
+        entry["contexts"].append(dict(procedures=ids, name=r["name"], verified=True, evidence=r["evidence"]))
     return out
 
 

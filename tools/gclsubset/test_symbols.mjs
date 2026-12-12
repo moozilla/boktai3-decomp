@@ -146,3 +146,22 @@ test("trap and task argument frames are distinct from the calling procedure", ()
   assert.throws(() => source.parse(text.replace("callback.actor","local.value"), symbols), /outer local/);
   assert.throws(() => source.parse(text.replace("-s(arg.index)","-s(callback.index)"), symbols), /unknown callback/);
 });
+
+test("scratch storage follows the active procedure, including naming credit", () => {
+  const scoped = structuredClone(names);
+  const storage = "r700:0x2.4:t4";
+  const contexts = [{name:"found", procedures:[4], verified:true},
+                    {name:"started", procedures:[1], verified:true}];
+  scoped.fields[storage] = {contexts};
+  const symbols = new Symbols(scoped);
+  const print = id => source.print(source.parse("proc " + id + " { r700.bit[2,4] = 1; }"), symbols);
+  assert.match(print(4), /\$found/);
+  assert.match(print(1), /\$started/);
+  assert.match(print(3), /r700\.bit/);
+  assert.equal(record(sample, scoped).status, "matched");
+  assert.throws(() => record(sample.replace("$found", "$started"), scoped), /out-of-scope/);
+  contexts[0].procedures = [3];
+  assert.deepEqual(record(sample.replace("$found", "r700.bit[2,4]"), scoped).blockers, ["field:" + storage]);
+  contexts[0].procedures = [1];
+  assert.throws(() => new Symbols(scoped), /ambiguous field/);
+});

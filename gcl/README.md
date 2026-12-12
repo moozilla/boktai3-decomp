@@ -29,7 +29,11 @@ compile them into a new image. For a targeted edit, try the
 
 `names/native.csv` maps a key to a descriptive script name backed by a
 specific native callback. `names/storage.csv` names a variable by its region,
-offset, bit, type and array extent. `names/frame.csv` records hand-reviewed
+offset, bit, type and array extent. A scratch slot can serve several unrelated
+purposes. `names/scoped.csv` records each name with the specific procedures
+that use it. The compiler rejects an alias outside its scope. The bank
+check requires every listed procedure to actually access the slot.
+`names/frame.csv` records hand-reviewed
 names for local and argument slots with their consumers. These bindings supplement hash matches
 and the names extracted from debug prints. They describe observed behavior
 without claiming to recover Konami's spelling.
