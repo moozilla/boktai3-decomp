@@ -59,12 +59,16 @@ static inline u32 Masked16(u16 *p, u32 maskInput)
     u32 mask = maskInput;
     return *p & mask;
 }
+static inline u8 IsActive(u32 value)
+{
+    if (value)
+        return 1;
+    return 0;
+}
 static inline u8 TestBits(u32 *p, u32 maskInput)
 {
     u32 mask = maskInput;
-    if (*p & mask)
-        return 1;
-    return 0;
+    return IsActive(*p & mask);
 }
 static inline u32 Skeleton_StatusFlags(struct ChaseActor *actor, u32 maskInput)
 {
@@ -382,9 +386,9 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
     }
     {
         u32 m = 0x1800;
-        u32 active = state.context->actionFlags & m;
+        u32 actions = state.context->actionFlags & m;
         actionFlags = &state.context->actionFlags;
-        if (SceneActorChase_Test(active, ~0))
+        if (IsActive(actions))
             goto defeated;
     }
 
@@ -450,7 +454,7 @@ defeated:
             category == 0x18 || category == 0x19)
             Sound_PlaySong(0xE5);
     }
-    if (!SceneActorChase_Test(gEngineFlags, 0x4800) && !Skeleton_StatusFlags(actor, 0x800))
+    if (!IsActive(gEngineFlags & 0x4800) && !Skeleton_StatusFlags(actor, 0x800))
         SceneActorRecord_RecordPair(gScriptEntryProcedure, (u16)actor->base.body.id);
 
 finish:
