@@ -1,8 +1,9 @@
 # Provisional decisions (for the owner to review)
 
 On 2026-12-09 the owner said: use your best judgment on the open decisions for now and write
-them down for later review. Every ruling below is **provisional**. Each says what it changes
-and how to reverse it. Nothing here has been confirmed by the owner.
+them down for later review. Each ruling stays **provisional** unless its row records
+owner confirmation. On 2026-12-11 the owner brought GCL recovery into scope
+and accepted staged play as a way to test the port.
 
 Status values: *in force* (work proceeds on this basis), *already done* (the question was
 overtaken by work), *no action* (the ruling is to leave things as they are).
@@ -16,8 +17,9 @@ overtaken by work), *no action* (the ruling is to leave things as they are).
 | 3 | Link and hardware (352 functions): out of scope, or build a two-console fixture | **Out of scope for "done".** Reported as their own class, not counted as covered. | no action |
 | 4a | Does play from a built bank battery count as ordinary play | **Counts, reported separately.** The ledger keeps three numbers: from power-on, from the continuous playthrough, and from built bank batteries only. The headline for "ordinary play" stays as it is; the bank-only share is shown beside it. | in force |
 | 4b | Does agreement under a recorded solar schedule count as agreement | **Yes**, with the two checks added on 2026-12-09 (the port must use the whole recorded schedule; a nested interrupt at the last count is counted). Timer-setup functions that scheduled replays do not exercise are not credited by them. | in force |
+| 4c | Must the port play continuously from a blank save? | **No.** Bank saves, saved states and staged situations are valid ways to test the translated C. Keep the distinction between ordinary and staged agreement and require a corresponding ROM execution. Rows 4a and 4b govern how to count the evidence. | direction confirmed 2026-12-11 |
 | 5 | Name the 805 `gUnk_08` ROM tables, or leave out of scope | **Done** (PR 1175, with a naming review in PR 1178). | already done |
-| 6 | GCL scripts: build a compiler and match, or out of scope | **Out of scope for "done".** Scripts stay as extracted data that round-trips. | no action |
+| 6 | Does finishing include GCL recovery? | **Yes.** The owner wants scripts people can understand, edit and recompile, including meaningful names for their storage and commands. A modern syntax is fine. Track compiler fidelity separately from interpretation. See [DONE](DONE.md) and [the GCL project](../gcl/README.md). | scope confirmed 2026-12-11, exact evidence thresholds provisional |
 
 ## B. Decisions raised during the weekend and reset-burn runs
 

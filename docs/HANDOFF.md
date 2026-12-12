@@ -199,6 +199,18 @@ sh tools/scope/build_agbcc.sh              # scope's instrumented agbcc
 
 README.md has the macOS details.
 
+## Editing the running game
+
+Open [Live → Play and edit](../tools/studio/play/README.md) in Studio to load a
+checkpoint and hand the game to a local agent over MCP. Select a sprite to reach
+the C behind it. Save a frame before trying different inputs or actor edits.
+The owner accepts staged runs as port evidence. Distinguish a port-only
+experiment from a verified agreement with the ROM.
+
+The owner also includes readable [GCL](../gcl/README.md) in the finish line.
+Use `python3 -m tools.gclsubset check` for recompilation. Review what the
+script means and how an edit affects the game separately. See [DONE.md](DONE.md).
+
 ## Beyond matching
 
 The decomp serves the owner's translation and modding work. Those threads are documented

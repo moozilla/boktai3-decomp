@@ -1,8 +1,8 @@
 # Definition of done
 
-Tags: #process #port #coverage #phase3
+Tags: #process #port #coverage #phase3 #gcl
 
-A finite finish line for the whole project, with today's values (2026-12-09, main at
+A finite finish line for the whole project, with baseline values (2026-12-09, main at
 af50013b39, measured by running each check). `python3 tools/done.py` prints the same checklist
 from the repo (about 2 minutes with a cold linter cache; `--no-lint` reads the linter totals from
 PROGRESS.md instead). The project is done when every item below is PASS or has been closed by
@@ -159,7 +159,17 @@ residue.
 | ROM data without scripts that round-trips (PROGRESS.md) | 99.89% (PASS) | the identified share, 99.8% |
 | Code tables (`.rodata` of the C files) that round-trip (PROGRESS.md) | 97.4% of 78,412 bytes | - |
 | Units that own their tables (`symbols/c_rodata.csv`) | 380 units, 441 ranges, 76,377 bytes | - |
-| GCL scripts matched (no GCL compiler exists) | 0.0% | out of scope (DECISIONS.md row 6) |
+| GCL compilation and structure | run `tools/done.py` and `python3 -m tools.gclsubset check` | rebuild every procedure and main from editable source, account for directory, lengths, signature and any remaining unknown bytes |
+| GCL meaning | see [the evidence manifest](../gcl/progress.csv) | review names, arguments and storage in context and justify every required binding |
+
+**Script review (2026-12-11).** A byte-exact script can still be incomprehensible.
+When an editor asks which part of a puzzle to change, they should be able to follow
+a call to its condition, identify the variables controlling it and edit just that
+outcome. [The scale judge](../gcl/examples/scale_quiz.md) gives a reproducible
+example. Verify a change in the game and check the other decisions it might
+affect. Keep inferred names and weak evidence visible. The compiler can prove
+the bytes and expose gaps in symbol bindings. A human still has to judge whether
+a script explains its behavior. Recovering Konami's spelling is optional.
 
 **Unit-owned data (2026-12-09).** Lanes rodata2 to rodata6 moved ROM tables into the C files
 that read them. 255 of the 380 units own a range in `.data` (from `08603300` on, 66,608 bytes);
@@ -179,13 +189,12 @@ mean the port was verified on hardware, with a link partner, or with the solar s
 outside what the emulator models. It does not mean every function was run in ordinary play,
 only that it agrees with the ROM in a reviewed replay or sits in a listed residue. It does not
 mean the blind reviewer calls every function natural, that `goto` and parked constants are gone,
-that every name is certain, or that the scripts decompile.
+that every name is certain, or that script syntax mirrors the historical tools.
 
 ## Decisions for the owner
 
 The owner asked on 2026-12-09 for provisional rulings, written down for review. They are in
-[DECISIONS.md](DECISIONS.md), which also lists nine later questions (rows 7 to 15). None is
-confirmed. Status of the six below:
+[DECISIONS.md](DECISIONS.md). The owner revisited staging and script recovery on 2026-12-11.
 
 1. Linter errors: fund the `gSceneLinkList` restructure across ten units, **or** accept the two
    volatile reads as documented permanent exceptions. *Provisionally settled:* accept (row 1).
@@ -196,14 +205,10 @@ confirmed. Status of the six below:
    narrowly (row 8): the 17 listed calls. That ruling is the one most worth the owner's review.
 3. Link and hardware: leave the 312 out of scope, **or** build a two-console fixture.
    *Provisionally settled:* out of scope, reported as their own class (row 3).
-4. Ordinary play: one continuous playthrough to both endings plus a frozen side list, **or**
-   accept staged agreement for everything the bank saves do not reach. Bank batteries are built
-   by `saves.py write_sav` from mid-room savestates, not saved by the game
-   (`tools/portcov/README.md`). *Partly settled:* play from a built battery counts and is
-   reported separately (row 4a: 2,478 only from bank batteries); agreement under a recorded
-   solar schedule counts, with the two checks added on 2026-12-09 (row 4b). *Still open:* the
-   playthrough-or-staged choice itself.
+4. The owner accepts staged play and existing saves as evidence. Keep the separate classes
+   and the agreement checks. Continuous play from a blank save is optional (rows 4a, 4b and 4c).
+   Bank batteries come from mid-room snapshots via `saves.py write_sav`. A recorded solar
+   schedule requires the checks in row 4b. See [the coverage rules](../tools/portcov/README.md).
 5. ROM tables: name the `gUnk_08` tables, **or** leave table names out of scope.
    *Overtaken:* named in PR 1175 (row 5); 11 remain.
-6. Scripts: build a GCL compiler and match the scripts, **or** keep GCL out of scope.
-   *Provisionally settled:* out of scope (row 6).
+6. The owner includes readable, editable, recompilable GCL in the finish line (row 6).
