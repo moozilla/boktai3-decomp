@@ -20,8 +20,8 @@ void SceneActorEffects_ReleaseResources(struct ChaseActor *actor)
         SceneMessages_UnregisterReceiver(actor->base.receiver);
     if (actor->base.shadow[0])
         Shadow_Destroy(actor->base.shadow);
-    if (*(u8 *)group->effectConfig)
-        SceneActorEffects_DestroyGroup(group->effectConfig);
+    if (group->effectConfig.active)
+        SceneActorEffects_DestroyGroup(&group->effectConfig);
     if (!SceneActorChase_StatusFlags(actor, 0x02000000))
         TerrainOverlay_QueueRemoveActor(&actor->base.body);
     if (SceneActorChase_HasPlacementFlags(actor, 0x200))

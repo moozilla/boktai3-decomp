@@ -287,7 +287,7 @@ void Mummy_UpdateRecoveryWait(struct ChaseActor *actor)
     }
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 1);
     actor->base.field2C2 = Div(64, 6);
-    if (!group->field5C4) {
+    if (!group->burnTimer) {
         actor->base.stepDone = 1;
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 6);
         Mummy_ResetMotionState(actor);

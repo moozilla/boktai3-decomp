@@ -1,3 +1,6 @@
+#include "effects/effect_group.h"
+#include "scene/actor/scene_actor_registry.h"
+#include "engine/math/random.h"
 #include "objects/tile_trigger.h"
 #include "player/slots.h"
 #include "engine/video/display_sprite_playback.h"
@@ -52,8 +55,6 @@ void ScriptTriggerActor_DispatchPendingScripts(struct TileTrigger *actor)
 
 struct Player;
 
-struct EffectGroup;
-
 struct TileTrigger;
 
 struct Player *SceneActorQuery_FindPlayerInBounds(const struct SceneVec *, const struct SceneVec *,
@@ -65,8 +66,6 @@ struct ChaseActor *SceneActorQuery_FindNextInBox(const struct ContactPosition *,
 s32 Player_BeginDirectionalCue(struct Player *, s32);
 
 void TetherActor_BeginDetachedState(u32);
-
-s32 EffectGroup_SpawnPart(struct EffectGroup *, u32, u32, u32, u32, u32, u32);
 
 void SceneActorReaction_SinkAndRemove(struct ChaseActor *, s32);
 
@@ -82,34 +81,23 @@ static inline u8 ContactActor_IsControlled(struct ChaseActor *actor)
     return 0;
 }
 
-static inline u32 TileContact_NextParticleSample(u32 *cursor, const u16 *table)
-{
-    u32 index = (*cursor + 1) & 1023;
-    *cursor = index;
-    return table[index];
-}
-
 static inline void TileContact_EmitThreeParts(struct ChaseActor *actor)
 {
     s32 i;
-    u16 sample;
-    const void *source;
-    struct ContactPackedVector velocity, scale, position;
+    union SceneActorRegistryPackedPosition velocity, scale, position;
     for (i = 0; i < 3; i++) {
-        source = gRandomTable;
-        sample = TileContact_NextParticleSample(&gRandomIndex, source);
-        velocity.x = (sample & 15) - 7;
-        velocity.y = (TileContact_NextParticleSample(&gRandomIndex, source) & 31) - 16;
-        velocity.z = (TileContact_NextParticleSample(&gRandomIndex, source) & 15) - 7;
-        scale.x = 5;
-        scale.y = 10;
-        scale.z = 5;
-        position.x = actor->group.effectOrigin->x;
-        position.y = actor->group.effectOrigin->y + 128;
-        position.z = actor->group.effectOrigin->z;
-        source = actor->group.effectConfig;
-        EffectGroup_SpawnPart((struct EffectGroup *)source, 3, (u32)&position, (u32)&velocity,
-                              (u32)&scale, 40, 40);
+        u16 sample = Random_NextSample();
+        velocity.packed.x = (sample & 15) - 7;
+        velocity.packed.y = (Random_NextSample() & 31) - 16;
+        velocity.packed.z = (Random_NextSample() & 15) - 7;
+        scale.packed.x = 5;
+        scale.packed.y = 10;
+        scale.packed.z = 5;
+        position.packed.x = actor->group.effectOrigin->x;
+        position.packed.y = actor->group.effectOrigin->y + 128;
+        position.packed.z = actor->group.effectOrigin->z;
+        EffectGroup_SpawnPart((struct EffectGroup *)&actor->group.effectConfig, 3,
+                              &position.position, &velocity.position, &scale.position, 40, 40);
     }
     actor->base.attachmentTimer = 0;
     actor->base.hitLockTimer = 0;

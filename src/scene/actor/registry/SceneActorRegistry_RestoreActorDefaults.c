@@ -62,10 +62,10 @@ static inline void SceneActorRegistry_ResetResponse(struct SceneActorChaseGroup 
     group->hitReactionLatch = 0;
     group->field5C6 = 0;
     group->common.control.mode = 0;
-    Memory_Clear(&group->motion5B8, 8);
-    group->field5C4 = 0;
-    group->field5C0 = 0;
-    group->field5C2 = 0;
+    Memory_Clear(group->burnDurations, sizeof(group->burnDurations));
+    group->burnTimer = 0;
+    group->burnCount = 0;
+    group->activeBurnSlots = 0;
     SceneActorReaction_ResetResponseState(&group->response, "eneexin.h", 987);
     group->turn.direction = 0;
     group->turn.savedDirection = 0;

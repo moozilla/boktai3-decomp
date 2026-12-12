@@ -2070,20 +2070,12 @@ void DamageNumberDisplay_Show(void *, s32, u32, void *, void *, u32);
  * SceneActorReaction_ApplyEscalatingHit adds one visual effect per slot,
  * then starts a 600-frame damage timer. EffectGroup_Spawn increments
  * activeParts. Each additional part doubles the damage. */
-struct MummyBurn {
-    u8 unknown0[0xAA];
-    u8 activeParts; /* actor +0x47E */
-    u8 unknownAB[0x1E4 - 0xAB];
-    u16 durations[4]; /* actor +0x5B8 */
-    u16 count, active, timer;
-};
-
 static inline struct ContactCollider *Mummy_PrepareBurnContact(struct ChaseActor *actor,
-                                                               const struct MummyBurn *burn)
+                                                               u8 activeParts)
 {
     struct ContactCollider *body = &actor->base.colliderA;
 
-    body->cost = 1u << burn->activeParts;
+    body->cost = 1u << activeParts;
     return body;
 }
 
@@ -2118,12 +2110,12 @@ static inline void Mummy_ApplyBurnHit(struct ChaseActor *actor, const struct Con
 
 void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
 {
-    struct MummyBurn *burn = (struct MummyBurn *)&actor->group;
+    struct SceneActorChaseGroup *group = &actor->group;
     s32 i;
 
     if (SceneActor_ActionsBlocked(actor))
         return;
-    if (!burn->timer)
+    if (!group->burnTimer)
         return;
     if (actor->base.controlKind == 0x15) {
         u32 duration = 0x20;
@@ -2134,38 +2126,39 @@ void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
         SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
         SceneActorAttachment_ReplaceResponseSlot(actor, 3, 127, 0);
         SceneActorEffects_AdvanceSteps(actor, 4);
-        burn->timer = 0;
+        group->burnTimer = 0;
         return;
     }
-    if (burn->activeParts > 2) {
-        if (Mod(burn->timer, 16) == 0) {
+    if (group->effectConfig.activeParts > 2) {
+        if (Mod(group->burnTimer, 16) == 0) {
             Sound_PlaySong(0x121);
             HalfwordFlags_Set(0x10, &actor->base.reactionFlags);
         }
     } else {
-        if (Mod(burn->timer, 48) == 0) {
+        if (Mod(group->burnTimer, 48) == 0) {
             Sound_PlaySong(0x121);
             HalfwordFlags_Set(0x20, &actor->base.reactionFlags);
         }
     }
 
     /* A slot that expires is cleared before its final decrement wraps. */
-    if (burn->count) {
-        for (i = 0; i < burn->count; i++) {
-            u32 value = burn->durations[i];
+    if (group->burnCount) {
+        for (i = 0; i < group->burnCount; i++) {
+            u32 value = group->burnDurations[i];
             if (!value) {
                 SceneActorEffects_AdvanceSteps(actor, 1);
-                burn->durations[i] = value;
-                burn->active &= ~(1 << i);
-                burn->count--;
+                group->burnDurations[i] = value;
+                group->activeBurnSlots &= ~(1 << i);
+                group->burnCount--;
             }
-            burn->durations[i]--;
+            group->burnDurations[i]--;
         }
     }
 
-    burn->timer--;
-    if (Mod(burn->timer, 40) == 0) {
-        struct ContactCollider *body = Mummy_PrepareBurnContact(actor, burn);
+    group->burnTimer--;
+    if (Mod(group->burnTimer, 40) == 0) {
+        struct ContactCollider *body =
+            Mummy_PrepareBurnContact(actor, group->effectConfig.activeParts);
         actor->base.reactionSoundVariant = body->cost;
         Mummy_ApplyBurnHit(actor, body);
     }
@@ -2175,7 +2168,7 @@ void Mummy_UpdateBurnDamage(struct ChaseActor *actor)
     SceneActorTerrain_EnterState(actor, 3, 0, 0);
     SceneActorChase_SetControl(actor, actor->base.onDefeat, 17);
     SceneActor_AwardDefeat(actor);
-    burn->timer = 0;
+    group->burnTimer = 0;
     actor->base.hitLockTimer = 0;
 }
 
@@ -2409,9 +2402,9 @@ void Memory_Clear(void *dst, s32 bytes); /* zero fill (bytes, then CpuSet words)
 void Mummy_ResetMotionState(struct ChaseActor *s)
 {
     SceneActorEffects_AdvanceSteps(s, 4);
-    Memory_Clear(&s->group.motion5B8, 8);
-    s->group.field5C2 = 0;
-    s->group.field5C0 = 0;
+    Memory_Clear(s->group.burnDurations, sizeof(s->group.burnDurations));
+    s->group.activeBurnSlots = 0;
+    s->group.burnCount = 0;
 }
 
 // confidence=low: clears movement response flags and restores the response speed and sentinel.
@@ -2457,7 +2450,7 @@ void Mummy_ResetRevivalMotion(struct ChaseActor *actor)
     body->flags6D4 = 0;
     body->savedTick = 0;
     body->flags6F2 = 0;
-    actor->group.field5C4 = 0;
+    actor->group.burnTimer = 0;
     body->counter6EE = 0;
     Mummy_ResetMotionState(actor);
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
