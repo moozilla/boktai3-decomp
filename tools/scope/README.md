@@ -404,7 +404,7 @@ are rejected because the compiler otherwise ignores them silently.
   queries whose store or read address mentions it are printed. In cse that
   includes a register cse knows holds the symbol's address. Use it when the
   ROM reloads a global after a store and the draft reuses the first load, or
-  the reverse. Run it as `AGBCC_ALIAS_TRACE=gSceneLinkList scope.py FILE.c FUNC`;
+  the reverse. Run it as `AGBCC_ALIAS_TRACE=gMotionTargetRegistry scope.py FILE.c FUNC`;
   the lines are in `build/scope/FUNC/stderr.txt`. Fact 265 is the first finding.
 
 With no knobs set the instrumented compiler emits the same code as agbcc

@@ -1,6 +1,6 @@
 #include "player/target_registry/target_registry.h"
 
-extern struct MotionTargets *volatile gSceneLinkList;
+extern volatile struct MotionTargetRegistry gMotionTargetRegistry;
 
 static inline void orm(u32 *a, u32 m)
 {
@@ -8,21 +8,21 @@ static inline void orm(u32 *a, u32 m)
 }
 
 s32 TargetRegistry_RegisterSceneActor(struct MotionTarget *entry, struct ContactCollider *target,
-                                 s32 (*onTarget)(void *, s32, s32))
+                                      s32 (*onTarget)(void *, s32, s32))
 {
-    struct MotionTargets *list = gSceneLinkList;
+    struct MotionTargetList *list = gMotionTargetRegistry.active;
     struct MotionTarget *cursor;
 
     if (list == NULL)
         return 0;
     entry->target.collider = target;
     entry->onTarget = onTarget;
-    for (cursor = list->first; cursor != NULL; cursor = cursor->next) {
+    for (cursor = list->head.next; cursor != NULL; cursor = cursor->link.next) {
         if (cursor == entry)
             return 1;
     }
-    entry->next = gSceneLinkList->first;
-    gSceneLinkList->first = entry;
+    entry->link = gMotionTargetRegistry.active->head;
+    gMotionTargetRegistry.active->head.next = entry;
     orm(&entry->flags, MOTION_TARGET_COLLIDER);
     return 1;
 }

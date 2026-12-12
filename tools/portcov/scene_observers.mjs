@@ -1077,7 +1077,7 @@ export const sceneObservers = {
   // Cutscene 85's Nidhoggr (Nidhoggr_CreateCutscene, list 8, destroy Nidhoggr_DestroyCutscene
   // 081975B0) and what its destroy writes when the scene reset kills it: Nidhoggr_DestroyParts
   // unlinks the 26 part rows from the sprite render list (gMainSpriteListHeads[0..1], 030042C8)
-  // and the 26 part targets from gSceneLinkList (02000598, first at +0x18); the deck Nidhoggr
+  // and the 26 part targets from gMotionTargetRegistry (02000598, first at +0x18); the deck Nidhoggr
   // (destroy Nidhoggr_Destroy 0819744C) that the reset creates next. Plus the collider manager.
   'nidhoggr-cutscene-v1': [
     scene,
