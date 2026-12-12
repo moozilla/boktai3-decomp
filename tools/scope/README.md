@@ -462,6 +462,14 @@ if the inverse trace is missing. No diagnostic settings go into a matching build
   blocker. A local occupant also requires a measured eviction. For one
   direct random-table assignment, it checks the typed layout in a
   temporary draft. See [SpiralBurst and controls](../../notes/spiral-burst_2026-12-12.md).
+* A failed global allocation has no stable register. In
+  `Centipede_SpawnSparkBurst` a temporary loaded the same address
+  six times. Each load immediately preceded a use of the original
+  pseudo in an address addition. The ROM used a single register
+  throughout. The spill check requires the same destination at
+  every such addition and one global blocking it. A temporary
+  never votes as the home of a spilled pseudo. See the
+  [one-expression comparison](../../notes/ewram-layout_2026-12-12.md#six-loads-for-one-table).
 * An isolated high-register difference can come from the order of the
   initial **low** allocations. `why` prints the registers available
   when reload actually retried the value. `inverse` compares those

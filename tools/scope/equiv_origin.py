@@ -1,4 +1,4 @@
-"""A constant can disappear from aligned Thumb uses after going high.
+"""A constant can disappear from aligned Thumb uses after going high or spilling.
 
 Recover the requested register at its definition. Test the equivalence
 only if removing a measured doubling would beat the sole blocking global.
@@ -44,6 +44,62 @@ def destination(scope, rows, uid, value, hard, seen):
             return want
 
 
+def reloads(scope, draft, p, value):
+    """One literal retained across calls in ROM, reloaded at each address addition in C.
+
+    Demand the same destination on every use. The instruction following
+    each load must consume this pseudo in the original RTL, with just the
+    temporary changing in the aligned Thumb instruction.
+    """
+    targets = [h for row in draft.rows if (h := load(row.get("rom"), value)) is not None]
+    if len(targets) != 1 or targets[0] < 4:
+        return
+    target = targets[0]
+    witnesses = []
+    for i, row in enumerate(draft.rows):
+        temp = load(row.get("draft"), value)
+        if temp is None:
+            continue
+        if i + 1 == len(draft.rows) or temp == target:
+            return
+        use = draft.rows[i + 1]
+        uid, code = use.get("uid"), use.get("draft") or ""
+        rtl = draft.rtl.get(uid, "")
+        if "(plus:SI " not in rtl or scope.register_words(rtl).count((p, 0)) != 1:
+            return
+        args = re.fullmatch(r"adds (r[0-7]), (r[0-7]), (r[0-7])", code)
+        old = f"r{temp}"
+        if not args or args.groups().count(old) != 1 or args[1] == old:
+            return
+        if use.get("rom") != code.replace(old, f"r{target}") or uid in witnesses:
+            return
+        witnesses.append(uid)
+    if len(witnesses) >= 2:
+        return target, witnesses
+
+
+def predict_spills(scope, draft, conflicts, priority):
+    """Only one conflicting global may have taken the missing register."""
+    flow = scope.live_lengths(draft.wd, "flow")
+    for p, uid, value, note in scope.equiv_constants(draft.wd):
+        a = draft.unplaced.get(p)
+        if not a or not a.calls or a.live != 2 * flow.get(p, 0) or scope.equiv_sets(draft.wd, p) != 1:
+            continue
+        evidence = reloads(scope, draft, p, value)
+        if not evidence:
+            continue
+        h, witnesses = evidence
+        if h in conflicts.get(p, ((), ()))[1]:
+            continue
+        blockers = [b for b in draft.values.values() if b.hard == h and a.overlaps(b, conflicts)]
+        if len(blockers) != 1:
+            continue
+        b = blockers[0]
+        high = priority(a.refs, flow[p])
+        if b.rank < a.rank and a.priority <= b.priority < high:
+            yield (a, b, uid, note, flow[p], high, False), witnesses
+
+
 def predict(scope, draft, conflicts, priority):
     flow = scope.live_lengths(draft.wd, "flow")
     for p, uid, value, note in scope.equiv_constants(draft.wd):
@@ -85,7 +141,8 @@ def typed_table(scope, src, func, wd):
     if not Path(scope.ROOT, "include/engine/ewram_layout.h").is_file():
         return
     source = Path(scope.ROOT, src).read_text()
-    if source.count("gRandomTable") != 1 or not re.search(r"^\s*\w+\s*=\s*gRandomTable\s*;", source, re.M):
+    assignment = r"^[ \t]*(?:const[ \t]+u16[ \t]*\*[ \t]*)?\w+[ \t]*=[ \t]*gRandomTable[ \t]*;"
+    if source.count("gRandomTable") != 1 or not re.search(assignment, source, re.M):
         return
     body = source.replace("gRandomTable", "EWRAM_TABLES->randomTable")
     with TemporaryDirectory(dir=wd) as folder:
@@ -142,6 +199,14 @@ def confirm_retry(view, records, a, b, want):
 def diagnose(scope, draft, func, conflicts, trials, replay, priority, displaced=()):
     options = list(predict(scope, draft, conflicts, priority))
     retry = None
+    reloaded = None
+    if not options:
+        spills = list(predict_spills(scope, draft, conflicts, priority))
+        if len(spills) > 1:
+            return
+        if spills:
+            option, reloaded = spills[0]
+            options.append(option)
     if not options:
         changes = list(predict_retry(scope, draft, conflicts, priority, displaced))
         if len(changes) != 1:
@@ -156,6 +221,10 @@ def diagnose(scope, draft, func, conflicts, trials, replay, priority, displaced=
     event = dict(kind="equivalence", contender=a.pseudo, occupant=b.pseudo, uid=uid, note=note,
                  span=span, priority=high, result=result)
     trials.append(event)
+    if reloaded:
+        event.update(reloads=reloaded, target=b.hard, live=a.live, original_priority=a.priority)
+        print(f"  {draft.label(a.pseudo)} had no register. The draft reloads the same literal"
+              f" {len(reloaded)} times. ROM keeps it in r{b.hard} across calls.")
     if retry:
         want = retry[1]
         event.update(displaced=got, requested=want, witnesses=witnesses)

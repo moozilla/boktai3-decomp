@@ -103,3 +103,50 @@ An LP64 host probe under UBSan reproduced the fixed boundaries. Native
 pointers widen the heap header to 24 bytes and the resource stride to 16.
 The unbound native address of `gHeapHead` also has no console meaning.
 The bound 32-bit ABI is required to interpret the original heap and records.
+
+## Six loads for one table
+
+Tags: #scope #compiler #random #matching Centipede_SpawnSparkBurst 080AB294 SpriteProjectile_Create
+
+`Centipede_SpawnSparkBurst` draws a count of one to four, spawns the
+spray, then draws a count of one to two for the next spray. Spawning
+consumes samples too. Taking all six counts up front changes the sequence.
+The three pairs use angles `20/40`, `5E/80` and `C4/F0` in hex.
+
+To isolate the compiler decision, keep the pairs, the inline reader,
+its signed result, the writable cursor and the spread identical.
+Put the contents of `include/engine/math/random.h` in place of its
+include in a scratch copy of the unit. Include `engine/ram.h` above it.
+Change only the initializer of `const u16 *table` from
+`EWRAM_TABLES->randomTable` to `gRandomTable`. Run
+`tools/scope/scope.py build/pair.c Centipede_SpawnSparkBurst inverse`.
+
+The linked version has the right size but differs at 33 instructions.
+An early equivalence says the compiler can always reconstruct the
+address. Flow measures seven references and 114 instructions of life.
+Local allocation doubles that length to 228. The table gets priority
+614, below the position at 1000. It has no permanent register. The
+repeated loads into r1 are reload temporaries. At `080AB2C2` the ROM
+instead loads `0203B400` into r7 once and keeps it across calls.
+
+Scope retains failed global allocations separately. It follows each
+reload to the next address addition, checks the pre-allocation operand,
+and requires all the aligned uses to request the same register. Suppressing
+only the table equivalence in a diagnostic replay restores priority 1228
+and gives r7 to the table. All 372 bytes match. Raising the priority
+alone by 614 leaves the equivalence intact and gives 45 differing
+instructions. That control matters when deciding which C change to try.
+
+With the member initializer the constant emerges later, during combine.
+The table has seven references over 114 instructions, the position
+seven over 143. The table takes r7 and position r6. Scope tries that
+source substitution in a temporary file. Both the ordinary compiler and
+the independent unit check match. This is a test of one initializer,
+with no automatic rewrite of the calling sequence.
+
+The same reader let `SpriteProjectile_Create` lose its manual address
+construction. The compiler produces `0403B714` itself. See also
+[the unused word in Ghost](ghost-random-pool_2026-12-12.md). The golem
+charge and impact, player wavering movement, two fragment routines and
+several other callers also lost saved or cancelling origins even where
+the linter had nothing to report.

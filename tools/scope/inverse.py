@@ -190,7 +190,7 @@ def allocations(scope, wd, func, members, widths, hard):
     placed = {p for p, r in records.items() if r[0] == "L"}
     # The L records describe heads. A quantity that failed local allocation
     # is split back into its individual pseudos before global allocation.
-    owners, values, occupied = {}, {}, set()
+    owners, values, unplaced, occupied = {}, {}, {}, set()
     for p, (head, size) in members.items():
         if head not in placed:
             continue
@@ -200,11 +200,16 @@ def allocations(scope, wd, func, members, widths, hard):
             owners[p] = head
             values[head] = Allocation(head, h, refs, death - birth, pri, block, birth)
     for p, (_, rank, pri, refs, live, calls, h) in glob.items():
-        if p in owners or p in placed or h < 0 or live <= 0 or widths.get(p) != 1 or hard.get(p) != h:
+        if p in owners or p in placed or live <= 0 or widths.get(p) != 1:
             continue
-        owners[p] = p
-        values[p] = Allocation(p, h, refs, live, pri, rank=rank, calls=calls)
-    return owners, values, occupied
+        # A temporary used by reload is not a stable home. Keep failed
+        # allocations separate so they cannot vote in observations().
+        if h == -1:
+            unplaced[p] = Allocation(p, h, refs, live, pri, rank=rank, calls=calls)
+        elif h >= 0 and hard.get(p) == h:
+            owners[p] = p
+            values[p] = Allocation(p, h, refs, live, pri, rank=rank, calls=calls)
+    return owners, values, occupied, unplaced
 
 
 def displaced(scope, draft, func):
@@ -721,6 +726,7 @@ class Snapshot:
     quantities: dict
     transfers: dict
     rows: list
+    unplaced: dict
 
     def label(self, p):
         return f"p{p} {self.names.get(p, '(unnamed)')}"
@@ -742,7 +748,7 @@ def capture(scope, src, func, reference=False):
     insns = scope.insn_list(wd, "lreg")
     rtl = {uid: r for uid, _, r in insns}
     hard = scope.hard_of(wd)
-    owners, values, occupied = allocations(scope, wd, func, members, scope.register_widths(insns), hard)
+    owners, values, occupied, unplaced = allocations(scope, wd, func, members, scope.register_widths(insns), hard)
     rows = []
     if diff:
         rows = json.loads((Path(wd) / "diff.json").read_text())
@@ -774,7 +780,7 @@ def capture(scope, src, func, reference=False):
     evictions = [dict(pseudo=p, hard=h, victims=victims, comparison=cmp)
                  for (p, h), (cmp, victims) in scope.local_takeovers(wd, func).items() if cmp]
     return Snapshot(src, wd, info, values, seen, operands, refs, names, owners, occupied, points, rtl, evictions,
-                    scope.small_sort_quantities(wd, func), transfers, rows)
+                    scope.small_sort_quantities(wd, func), transfers, rows, unplaced)
 
 
 def correspondence(draft, exact):
