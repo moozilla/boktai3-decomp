@@ -2,7 +2,7 @@
 #include "engine/engine.h"
 #include "ui/status_screen/numeric_overlay.h"
 #include "engine/ram.h"
-#include "engine/video/render.h"
+#include "engine/video/bg_visibility.h"
 #include "gba/io_reg.h"
 
 void StatusScreen_FadeAndExit(struct StatusScreen *p)
@@ -33,11 +33,11 @@ void StatusScreen_FadeAndExit(struct StatusScreen *p)
 
 void StatusScreen_WaitForStart(struct StatusScreen *p)
 {
-    Bg_DisableDisplay(DISPCNT_BG0_ON);
+    Bg_HideLayer(BG_LAYER_0);
     if (!StatusScreen_CheckConfirm(p)) {
         u16 old = p->delay--;
         if (old == 0) {
-            Bg_EnableDisplay(DISPCNT_BG0_ON);
+            Bg_ShowLayer(BG_LAYER_0);
             StatusScreen_SetState(gStatusScreen, StatusScreen_Reveal);
         }
     }
@@ -185,7 +185,7 @@ int StatusScreen_Initialize(struct StatusScreen *p, u16 id)
     int i;
     u8 *map, *palette;
     gStatusScreen = p;
-    Bg_DisableDisplay(DISPCNT_BG0_ON);
+    Bg_HideLayer(BG_LAYER_0);
     p->id = id;
     p->flags = Script_GetKeywordValue('f', 0);
     p->mapId = 0x5AF3;
