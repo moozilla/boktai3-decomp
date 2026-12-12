@@ -638,9 +638,47 @@ sub_ADDR` alias (the define is dropped) across `src/` and `include/`. It
 refuses a name that is already in use. A hidden function can take a name:
 disasm.py and split.py read it from the csv.
 
-ARM functions (AnimSprite_QueuePiecesArm, `// COMPILER: agbcc_arm`) list with ARM decoding
-in `rom`, and `todo` marks them `[ARM: no scope compile]`; scope's compiler
-is Thumb only.
+### ARM units
+
+For `// COMPILER: agbcc_arm`, keep the compiler marker and the complete
+translation unit in both drafts. The commands below select stock ARM GCC,
+including both scheduler passes. ARM hard registers extend through 26.
+The Thumb compiler, Thumb allocation rules and its overrides cannot be
+used on these units.
+
+```sh
+P=build/venv/bin/python
+S=tools/scope/scope.py
+C=src/engine/iwram_code.c
+F=AnimSprite_QueuePiecesArm
+$P $S "$C" "$F" dump --list
+$P $S "$C" "$F" dump sched --short --grep gObjTileCursor
+$P $S "$C" "$F" dump --diff build/draft.c
+$P $S "$C" "$F" why 1292
+sh tools/scope/build_agbcc_arm.sh
+$P $S build/draft.c "$F" preorder
+```
+
+`dump` and `why UID` use stock `-da -dp` without `-g`. UIDs belong to that
+draft only. Diff counts compare canonical RTL streams. They include
+renumbering effects and are independent of the final ROM byte distance.
+
+ARM `preorder` checks the selected function's linked text and prints its
+PRE expressions, buckets, reaching pseudos and allocation decisions.
+For a two-register exchange, it requires two PRE insertions at real
+differing ARM instructions, a global allocation tie, mutual conflicts,
+and the same substitution at every differing word. Earlier functions
+must still place this one at its measured address.
+
+The optional build command above relinks a private diagnostic compiler
+from the ARM objects in `build/tools/agbcc`. With the compiler installed,
+`preorder` first checks unmodified assembly and PRE table parity. Then it
+can reverse only those two visits to `pre_delete`, and independently test
+the nearest table size predicted to reverse their order. A narrow class
+of table-fed inline arguments also gets one in-memory stock C check.
+The exit code still describes the original draft. Check the complete
+unit with `tools/check.py --match-only` before landing. See
+[the measured ARM example](../../notes/scope-arm-pre_2026-12-12.md).
 
 ### Speed (measured on an M-series Mac)
 
