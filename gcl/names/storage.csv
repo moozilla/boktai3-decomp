@@ -16,6 +16,7 @@ gs:0x36:t1,player_facing,high,"904 assigns argument 4 and passes it to Player_In
 gs:0x38:t1,alternate_life,high,Player_SaveStateSnapshot selects this current life slot in mode six
 gs:0x3a:t1,alternate_energy,high,Player_SaveStateSnapshot selects this current energy slot in mode six
 gs:0x40:t1,player_level,high,"GameState.level. 539 computes starting stats from twice the level, 591 assigns the dungeon default"
+gs:0x42:t1,unspent_stat_points,high,Presentation_CommitListValues adds the three offsets to baseStats then stores remaining entryCount. The status page spends one point per increment and refunds it on decrement
 gs:0x48:t9,reward_total,medium,GameState.rewardTotal is capped at 999999 and reset by 544
 gs:0x502:t1,player_particle_rate,high,Player emission cadence depends on this secondary exposure counter. Solar_UpdateSaturatedExposure increases it in strong sunlight after solar_exposure reaches 30000
 gs:0x504:t9,solar_exposure,high,Solar_UpdateExposureStats adds solar gain every 64 frames and saves the timestamp on saturation at 30000
@@ -39,6 +40,7 @@ gs:0x5ac:t1,dungeon,high,"1 dispatches to dungeon entry and exit scenes; 557 sel
 gs:0x5ae:t1,map_floor,high,GameState_SetFloorFromScript writes the value that 896 saves on player contact
 gs:0x5b0:t1,return_dungeon,high,"GameState_SetReturnAreaFromScript writes this halfword. 557 compares with dungeon, 581 resets to 255"
 gs:0x5b2:t1,return_floor,high,GameState_SetReturnFloorFromScript writes the value that 896 saves on coffin contact
+gs:0x5b8:t9,map_reveal_mask,high,54C1 sets one bit in 1122 reward type one and MapMenu_SelectDirection requires that bit for the destination page. 550 clears the mask
 gs:0x5c:t1,arms_slot,high,Third accessory inventory index used by 0813EDDC. 0070 trial changed arm item 36 to 37
 gs:0x5e:t1,feet_slot,high,Fourth accessory inventory index used by 0813EDDC. 0070 trial changed foot item 46 to 47
 gs:0x600:t9,contact_cost,high,Player_AccumulateContactCost compares the running counter with fractions of contactThreshold. 544 resets to zero
@@ -153,11 +155,19 @@ r700:0x2de:t1,crest_lever_x,high,4966 stores lever X. 4967 adds 128 for the flas
 r700:0x2e0:t1,crest_lever_z,high,4966 stores lever Z. 4967 adds 128 for the flash center
 r700:0x2e2:t2,crest_lever_step,high,4967 advances this after starting the camera move and completes the lever event at the next scheduled update
 r700:0x2e4:t1,crest_bridge_z,high,4972 selects the bridge slot Z by draw mode and passes it to 4943
+r700:0x2ec.7:t4,st05_502_gate_pan_seen,high,5869 sets after show_gates_opening so another solution skips the camera sequence
 r700:0x2f5:t2,quiz_next_story,high,"5759 stores arg1; 5761 passes it to set_area_story on success"
 r700:0x2f6:t2,quiz_reply,high,"5759 stores arg2; 5763 passes it to Johnny's conversation dispatcher"
 r700:0x2f7:t2,wrong_answer_step,high,"5762 advances the failure cutscene through three timer callbacks"
 r700:0x2f8:t1,wrong_answer_destination,medium,"5762 stores the second argument from 5761 after panning the camera"
 r700:0x2fa:t2,correct_answer_step,high,"5763 increments this timer state before opening the quiz door"
+r700:0x2fb.0:t4,castle_plate_z1792,high,5858 5881 5904 place this switch at X 512 and Z 1792. Both handlers write the bit then recheck the pattern
+r700:0x2fb.1:t4,castle_plate_z1536,high,5858 5881 5904 place this switch at X 512 and Z 1536. Both handlers write the bit then recheck the pattern
+r700:0x2fb.2:t4,castle_plate_z1280,high,5858 5881 5904 place this switch at X 512 and Z 1280. Both handlers write the bit then recheck the pattern
+r700:0x2fb.3:t4,castle_plate_z1024,high,5858 5881 5904 place this switch at X 512 and Z 1024. Both handlers write the bit then recheck the pattern
+r700:0x2fb.4:t4,castle_plate_z768,high,5858 5881 5904 place this switch at X 512 and Z 768. Both handlers write the bit then recheck the pattern
+r700:0x2fb.5:t4,st05_504_gate_pan_seen,high,5892 sets after show_gates_opening so another solution skips the camera sequence
+r700:0x2fb.6:t4,st05_506_gate_pan_seen,high,5915 sets after show_gates_opening so another solution skips the camera sequence
 r700:0x30b:t2(11),course_prize_ids,high,6363 maps course to tire ID at slot six or color ID elsewhere
 r700:0x32:t2,active_block_count,high,"Cleared in 554, increased by 1065 and decreased by 1066 via the active branch of 1062"
 r700:0x35:t2,fade_red,high,899 third fade parameter. ColorFade_ApplyCommand writes the low five bits
@@ -297,8 +307,30 @@ r708:0x14f.5:t4,st05_402_crest_0,high,5504 sets this for entrance 58 and gives 4
 r708:0x14f.6:t4,st05_402_crest_2,high,5505 sets this for entrance 59 and gives 4972 slot 2. 5497 passes it to argument 2 of 4968 for the block at Z 2816
 r708:0x14f.7:t4,st05_402_crest_1,high,5506 sets this for entrance 60 and gives 4972 slot 1. 5497 passes it to argument 3 of 4968 for the block at Z 2560
 r708:0x150.0:t4,st05_402_crest_3,high,5507 sets this for entrance 61 and gives 4972 slot 3. 5497 passes it to argument 4 of 4968 for the block at Z 3072
+r708:0x150.1:t4,st05_112_north_shutter_clear,high,5130 prints north shutter cleared and sets the bit used by 5125
+r708:0x150.2:t4,st05_112_south_shutter_clear,high,5131 prints south shutter cleared and sets the bit checked by 5126
+r708:0x150.3:t4,st05_114_shutter_open,high,5138 opens a sliding door on switch 3 press and records map marker 2
+r708:0x150.4:t4,st05_116_shutter_open,high,5147 opens a sliding door on switch 4 press and records map marker 3
+r708:0x150.5:t4,st05_127_shutter_open,high,5200 opens the sliding door after switches 5 and 6 are down together
+r708:0x150.7:t4,st05_426_floor_released,high,5655 prints moving floor released and marks the crate toggle for 5654
+r708:0x151:t2,st05_110_area_story,high,4932 case 2 labels area 110. 5116 uses the value when choosing entrances
+r708:0x152:t2,st05_120_area_story,high,4932 case 3 labels area 120. 5162 uses the value when choosing entrances
+r708:0x154:t2,st05_140_area_story,high,4932 case 5 labels area 140. 4962 tests this alongside the number of crates broken
+r708:0x155:t2,st05_410_area_story,high,4932 case 20 labels area 410 and 5533 tests the gate state
+r708:0x156:t2,st05_420_area_story,high,4932 case 21 labels area 420. 5617 and 5625 use the value
+r708:0x157:t2,st05_430_area_story,high,4932 case 22 explicitly labels the flag for area 430. 566 resets it
+r708:0x15a.0:t4,st05_436_shutter_open,high,5716 tests switches 22 and 23 together and activates the door placed by 5715
+r708:0x15a.1:t4,st05_502_gate_passed,high,5984 records entrance 9 in st05_517. 5858 restores a solved switch layout for the first five-plate gate
+r708:0x15a.2:t4,st05_504_gate_passed,high,5988 records entrance 9 in st05_518. 5881 restores the second solved five-plate layout
+r708:0x15a.3:t4,st05_506_gate_passed,high,5980 records entrance 9 in st05_516. 5904 restores the center plate
 r708:0x15c:t2,vanargand_phase,high,"6033 to 6035 write 1 to 3 on the respective phase cutscenes"
 r708:0x15d.0:t4(9),title_earned,high,"1781 marks one of nine titles, 2284 displays 5060 through 5068 by this array"
+r708:0x15e.2:t4,st05_122_target_hit,high,5171 records a hit for the 5170 switch. 576 resets this target
+r708:0x15e.3:t4,st05_125_target_hit,high,5191 records a hit for the 5190 switch. 576 resets this target
+r708:0x15e.4:t4,st05_141_crate_broken,high,5287 marks the 5285 crate once and adds to the seven-crate count
+r708:0x15e.5:t4,st05_142_crate_broken,high,5295 marks the 5293 crate once and adds to the seven-crate count
+r708:0x15e.6:t4,st05_143_crate_broken,high,5304 marks the 5302 crate once and adds to the seven-crate count
+r708:0x15e.7:t4,st05_144_crate_broken,high,5311 marks the 5309 crate once and adds to the seven-crate count
 r708:0x15f:t2(18),mission_best_rank,high,"1213 records improved rank. Challenge menus 2580–2584 read in groups of three, displayed in 0, 2, 1 order"
 r708:0x171:t2,displayed_doll,high,"2539 and 2510 read and set the selected doll. 2498 prints the doll. 2123 checks Blues, ID 8"
 r708:0x179:t2,doll_change_count,high,2498 prints the doll change count and decrements it on cancellation. 2539 locks the selector when above three
@@ -312,6 +344,10 @@ r708:0x1ae.0:t4(20),chapter_three_talk_toggle,high,1786 case 3 alternates conver
 r708:0x1b0.4:t4(20),chapter_four_talk_toggle,high,1786 case 4 alternates conversations by actor
 r708:0x1b3.0:t4(20),chapter_five_talk_toggle,high,1786 case 5 alternates conversations by actor
 r708:0x1b5.4:t4(20),chapter_six_talk_toggle,high,1786 case 6 alternates conversations by actor
+r708:0x1bd:t2,castle_crates_broken,high,5287 through 5333 each increment once. 4962 checks six before the last room and 5333 checks seven after the last crate
+r708:0x1be.0:t4,st05_145_crate_broken,high,5320 marks the 5318 crate once and adds to the seven-crate count
+r708:0x1be.1:t4,st05_146_crate_broken,high,5327 guards the sixth crate increment and 4961 resets it
+r708:0x1be.2:t4,st05_147_crate_broken,high,5333 guards the seventh crate increment and 4961 resets it
 r708:0x1c0.1:t4,show_tether_on_reentry,medium,944 stores its first argument here. 928 checks it on stage reentry before TetherActor_BeginDisplayPositionState
 r708:0x1c0.6:t4,retry_reset_pending,high,1013 sets immediately before restart. 905 clears it and resets the scene mode
 r708:0x1cb:t2,mission_enemy_goal,high,1193 stores argument three and 1210 completes when enough enemies are defeated
@@ -345,9 +381,21 @@ r708:0x2ba:t2,ending_code,high,6589 prints Ending flag and 6614 dispatches codes
 r708:0x2be:t1,mission_rank,high,1213 writes the result of 1246 here and 1214 passes it as rank to TimeResult
 r708:0x2c4:t1,mission_music,high,1193 stores argument two. 1196 passes the value to play_bgm_with_fade after the objective
 r708:0x35.1:t4,mission_cleared,medium,"1213 sets after success, 585 clears with rank and mission flags and 7720 saves it"
+r708:0x35.2:t4,st01_13_shutter_latched,high,3046 and 3047 set the first shutter latch in 3045. This also changes the girl and dialogue in 3058 and 3070
+r708:0x35.3:t4,st02_12_lift_activated,high,3434 prints both lift switch states and requires 1 and 2 together. 3433 restores the pressed state
+r708:0x35.4:t4,st02_21_block_gate_active,high,3487 prevents a second activation and 3485 checks the state when placing the puzzle
+r708:0x35.5:t4,st02_29_block_gate_active,high,3541 prevents a second activation and 3540 restores the lift and block layout
+r708:0x35.6:t4,st02_11_blocks_solved,high,3427 prints whether the block puzzle is solved before restoring its positions and rewards from 9941
+r708:0x35.7:t4,st02_45_blocks_solved,high,3639 distinguishes the initial block setup from the solved arrangement by this bit and labels both
 r708:0x40:t2,braided_girl_progress,high,3058 and 3070 select the girl and her door event. 3062 sets two on talking and 3066 returns to one if the inventory is full
 r708:0x41.0:t4(256),item_placed,high,1120 sets when creating a persistent item. 1126 tests this before collection flags
 r708:0x62.0:t4(32),keyed_door_open,high,1185 uses the ID bit as auto_activate. 1186 consumes a key and sets it after 16 frames. 3174 also sets bit ten after the timed pickup
+r708:0x68.0:t4,st02_34_target_hit,high,3567 marks the hit switch complete for 3566. 573 resets this target
+r708:0x68.1:t4,st02_62_target_hit,high,3721 marks the hit switch complete for 3720. 573 resets this target
+r708:0x68.2:t4,st02_35_target_hit,high,3572 marks the hit switch complete for 3571. 563 resets this target
+r708:0x68.3:t4,st04_30_enemies_defeated,high,4525 sets the skip bit for 4524 after four defeats and the bit also affects the door in 4507
+r708:0x68.4:t4,st04_46_enemies_defeated,high,4628 sets the skip bit for 4627 after four defeats and the bit also affects the door in 4620
+r708:0x68.6:t4,st04_83_enemies_defeated,high,4837 marks completion before the 4838 pickup and 4843 tests the return route
 r708:0x6e.0:t4,warp_arrival,high,963 and 964 set this before the destination script. 961 tests arrival and 962 clears it on completion
 r708:0x6e.1:t4,transition_pending,medium,"door routes 943 and 951 are gated by zero; 541 sets this before the initial scene load"
 r708:0x6e.2:t4(4),mission_active,high,"1200 reads four mode bits. 2588, 2590 and 2589 select Eradication, Escape and Search respectively. 2882 sets the fourth"

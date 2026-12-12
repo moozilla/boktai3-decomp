@@ -703,6 +703,7 @@ proc,name,params,confidence,evidence
 3270,place_bridge_by_type,"id,,x,y,z",medium,by bridge_type: display tracks 5D5F/61BF in six orientations
 3275,place_candle_no_timeout,"name,state,script,x,y,z,switch_no",high,Calls 1174 with kind two and timeout minus one
 3370,place_tree_mission_rewards,,high,"three placements in 1248 for records 6–8, dungeon 2 in 1202 and 2582"
+3434,activate_tree_lift_if_ready,switch_name,high,3433 supplies this callback for floor switches 1 and 2. Both must be pressed to trigger the lift
 3470,place_st02_18_reward,spawn_mode,high,3468 creates and 3469 restores the stage 93 reward. Flags 51 to 55 select a bike part then photos 21 7 14 and a potion
 3742,add_white_forest_track,"id,x,y,z",low,display_track_add resource 0x2D86 at a position; White Forest stages place four of them
 3870,place_forest_mission_rewards,,medium,"three placements in 1248 for records 9–11, dungeon 3 in 1202 and 2583, with surrounding dungeon props"
@@ -727,6 +728,8 @@ proc,name,params,confidence,evidence
 4956,place_wall_by_type,"id,,x,y,z",medium,by wall_type: display tracks 77B1/77B2/77CA/77D1 or add_wall_track_7a40; logs 'Unknown wall type???'
 4958,set_dark_castle_palette_by_story,,medium,"stage palette by story (< 170, >= 174, between) and whether current_stage is 487"
 4959,entrance_at_box_by_flag,"box,facing,entrance,on_arrival",high,Flag clear uses 911 with the arrival callback. Flag set bypasses it through 909
+4961,reset_castle_crate_route,,high,5277 and 5281 clear the seven-crate count and all seven broken bits before restoring the one-way shutters
+4962,check_castle_shutters,floor,high,Prints one-way shutter check and tests gate sums. The final floor also checks the six preceding crates and area 140 story
 4963,place_breakable_crate,"broken,x,z,sequence_flags,on_toggle",high,Forwards to 4964
 4964,initialize_breakable_crate,"broken,x,z,sequence_flags,on_toggle",high,Places the crate named 342F through 1225. Nonzero first argument replaces the callback and immediately requests a break
 4965,place_crest_lever,"x,z,sequence_flags,effect,broken",high,Passes the completion bit to the crate helper 4963 and starts 4966 particles for the unbroken lever. 4967 identifies the crest block bridge lever
@@ -743,10 +746,15 @@ proc,name,params,confidence,evidence
 5040,brothers_reply,,medium,scale quiz: picks 5010-5012 by how John was answered
 5056,dark_castle_entrance,,high,"WorldMap 2577 enters stage 306. Map marker area 5, marker 15, and dungeon reset 5"
 5081,place_st05_102_bridge,,high,5082 loads the bridge from four lever bits and places orb sources at X 2432
+5130,mark_castle_north_shutter_clear,,high,5129 passes this on leaving the room. Prints north shutter cleared and sets the corresponding bit
+5131,mark_castle_south_shutter_clear,,high,5129 passes this on leaving the room. Prints south shutter cleared and sets the corresponding bit
+5200,open_st05_127_shutter,,high,5199 callback checks that switches 5 and 6 are both pressed before opening the door
 5353,place_st05_202_bridge,,high,5354 unconditionally sets all four crest slots active before calling 4968
 5377,place_st05_302_bridge,,high,5378 unconditionally sets all four crest slots active before calling 4968
 5497,place_st05_402_bridge,,high,5498 loads the bridge from its own four lever bits and places orb sources at X 2432
 5572,place_cell_action_prompt,"x,z,on_interact",high,"Adds 128 to X and Z, then 1158 registers the callback with range 256"
+5715,place_st05_436_shutter,,high,5709 uses this setup for switches 22 and 23 and the sliding door
+5716,open_st05_436_shutter,,high,5715 supplies this callback for both floor switches and the handler checks them together
 5737,jack_question,,high,scale quiz: Jack asks; answer 5
 5741,george_question,,high,scale quiz: George asks; answer 7
 5745,john_question,,high,scale quiz: John asks; any answer
@@ -766,6 +774,39 @@ proc,name,params,confidence,evidence
 5766,leave_after_wrong_weight,,high,"branches on destination saved by 5762 to stages 464 or 468"
 5767,introduce_scale_room,,medium,"entrance 57 in 5765; pans camera and queues Johnny line 10 followed by 5768"
 5768,finish_scale_intro,,high,"closes Johnny's intro, returns camera, then sets area 23 story to 3 and ends the dialogue"
+5859,st05_502_press_plate_z1792,,high,5858 binds this press handler at X 512 Z 1792. Sets the shared plate bit to 1 then calls 5869
+5860,st05_502_press_plate_z1536,,high,5858 binds this press handler at X 512 Z 1536. Sets the shared plate bit to 1 then calls 5869
+5861,st05_502_press_plate_z1280,,high,5858 binds this press handler at X 512 Z 1280. Sets the shared plate bit to 1 then calls 5869
+5862,st05_502_press_plate_z1024,,high,5858 binds this press handler at X 512 Z 1024. Sets the shared plate bit to 1 then calls 5869
+5863,st05_502_press_plate_z768,,high,5858 binds this press handler at X 512 Z 768. Sets the shared plate bit to 1 then calls 5869
+5864,st05_502_release_plate_z1792,,high,5858 binds this release handler at X 512 Z 1792. Sets the shared plate bit to 0 then calls 5869
+5865,st05_502_release_plate_z1536,,high,5858 binds this release handler at X 512 Z 1536. Sets the shared plate bit to 0 then calls 5869
+5866,st05_502_release_plate_z1280,,high,5858 binds this release handler at X 512 Z 1280. Sets the shared plate bit to 0 then calls 5869
+5867,st05_502_release_plate_z1024,,high,5858 binds this release handler at X 512 Z 1024. Sets the shared plate bit to 0 then calls 5869
+5868,st05_502_release_plate_z768,,high,5858 binds this release handler at X 512 Z 768. Sets the shared plate bit to 0 then calls 5869
+5869,check_st05_502_plates,,high,Tests three allowed patterns at X 512. The first success opens the gates with a 50-frame hold
+5882,st05_504_press_plate_z1792,,high,5881 binds this press handler at X 512 Z 1792. Sets the shared plate bit to 1 then calls 5892
+5883,st05_504_press_plate_z1536,,high,5881 binds this press handler at X 512 Z 1536. Sets the shared plate bit to 1 then calls 5892
+5884,st05_504_press_plate_z1280,,high,5881 binds this press handler at X 512 Z 1280. Sets the shared plate bit to 1 then calls 5892
+5885,st05_504_press_plate_z1024,,high,5881 binds this press handler at X 512 Z 1024. Sets the shared plate bit to 1 then calls 5892
+5886,st05_504_press_plate_z768,,high,5881 binds this press handler at X 512 Z 768. Sets the shared plate bit to 1 then calls 5892
+5887,st05_504_release_plate_z1792,,high,5881 binds this release handler at X 512 Z 1792. Sets the shared plate bit to 0 then calls 5892
+5888,st05_504_release_plate_z1536,,high,5881 binds this release handler at X 512 Z 1536. Sets the shared plate bit to 0 then calls 5892
+5889,st05_504_release_plate_z1280,,high,5881 binds this release handler at X 512 Z 1280. Sets the shared plate bit to 0 then calls 5892
+5890,st05_504_release_plate_z1024,,high,5881 binds this release handler at X 512 Z 1024. Sets the shared plate bit to 0 then calls 5892
+5891,st05_504_release_plate_z768,,high,5881 binds this release handler at X 512 Z 768. Sets the shared plate bit to 0 then calls 5892
+5892,check_st05_504_plates,,high,Requires plates at Z 1792 1280 1024 and 768 on. The Z 1536 plate must be off
+5905,st05_506_press_plate_z1792,,high,5904 binds this press handler at X 512 Z 1792. Sets the shared plate bit to 1 then calls 5915
+5906,st05_506_press_plate_z1536,,high,5904 binds this press handler at X 512 Z 1536. Sets the shared plate bit to 1 then calls 5915
+5907,st05_506_press_plate_z1280,,high,5904 binds this press handler at X 512 Z 1280. Sets the shared plate bit to 1 then calls 5915
+5908,st05_506_press_plate_z1024,,high,5904 binds this press handler at X 512 Z 1024. Sets the shared plate bit to 1 then calls 5915
+5909,st05_506_press_plate_z768,,high,5904 binds this press handler at X 512 Z 768. Sets the shared plate bit to 1 then calls 5915
+5910,st05_506_release_plate_z1792,,high,5904 binds this release handler at X 512 Z 1792. Sets the shared plate bit to 0 then calls 5915
+5911,st05_506_release_plate_z1536,,high,5904 binds this release handler at X 512 Z 1536. Sets the shared plate bit to 0 then calls 5915
+5912,st05_506_release_plate_z1280,,high,5904 binds this release handler at X 512 Z 1280. Sets the shared plate bit to 0 then calls 5915
+5913,st05_506_release_plate_z1024,,high,5904 binds this release handler at X 512 Z 1024. Sets the shared plate bit to 0 then calls 5915
+5914,st05_506_release_plate_z768,,high,5904 binds this release handler at X 512 Z 768. Sets the shared plate bit to 0 then calls 5915
+5915,check_st05_506_plates,,high,Only the center plate at Z 1280 may be pressed. Any other configuration closes the gates
 5999,paradise_backdrop,,low,load_background_layer 0x49C0 and spawn_background_layer 0x81AF; Paradise scenes
 6000,paradise_tile_animations,,low,TileAnimation_Configure DB6C-DB6D; Paradise scenes
 6007,paradise_bgm,,medium,"logs 'Setting pre-collapse BGM BGM_st06_01' (38) before story 183, else 'post-collapse BGM_st06_02' (39); Paradise scenes"

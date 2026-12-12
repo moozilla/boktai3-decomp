@@ -5,6 +5,13 @@
 const {storage} = require("./symbols");
 const {WRITES} = require("./bridge");
 
+// Reward types in the third flags byte select independent scalar bit masks.
+const masks = {
+  1:{storage:"gs:0x5b8:t9", count:32, role:"place_map"},
+  8:{storage:"gs:0x728:t9", count:27, role:"place_photo", category:8},
+  16:{storage:"gs:0x596:t1", count:10, role:"place_doll", category:10},
+};
+
 function number(x) {
   if (x?.kind === "expr") x = x.tree;
   return x?.kind === "number" ? x.value : null;
@@ -94,12 +101,12 @@ function references(source, marks, locations, names, block, pid) {
       if (c !== null && id !== null && c >= 0 && id >= 0)
         emit(x, "item", role, {category:c, item:id});
     }
-    // The collection books store one mask each. A bit belongs to a
+    // Map pages and collection books each use a mask. A bit belongs to a
     // scalar, not an array element (field(..., index) addresses arrays).
-    function book(x, type, role) {
+    function maskBit(x, type, role) {
       const bit = number(x);
-      const storage = type === 8 ? "gs:0x728:t9" : "gs:0x596:t1";
-      if (bit !== null && (bit < 0 || bit >= (type === 8 ? 27 : 10))) return;
+      const {storage, count} = masks[type];
+      if (bit !== null && (bit < 0 || bit >= count)) return;
       emit(x || stmt, "field", role, {storage, bit, index:null, dynamic:false,
                                       via:stmt.id ?? key, viaNative:key ?? undefined});
     }
@@ -133,10 +140,10 @@ function references(source, marks, locations, names, block, pid) {
         if (fact.item !== undefined && fact.item >= 0 && fact.category >= 0) {
           emit(token, "item", "branch_item", fact);
           const type = (fact.mask >>> 16) & 255;
-          if (fact.category >= 6 && ((type === 8 && fact.item < 27) || (type === 16 && fact.item < 10))) {
-            const storage = type === 8 ? "gs:0x728:t9" : "gs:0x596:t1";
-            emit(token, "field", type === 8 ? "place_photo" : "place_doll",
-                 {storage, bit:fact.item, index:null, dynamic:false, via:fact.via, viaOffset:fact.viaOffset});
+          const mask = masks[type];
+          if (fact.category >= 6 && mask && fact.item < mask.count) {
+            emit(token, "field", mask.role, {storage:mask.storage, bit:fact.item, index:null, dynamic:false,
+                                             via:fact.via, viaOffset:fact.viaOffset});
           }
         } else if (fact.index >= 0 && ((fact.mode === 1 && fact.index < 48) ||
                                        (fact.mode === 2 && fact.index < 246))) {
@@ -154,7 +161,7 @@ function references(source, marks, locations, names, block, pid) {
         item(number(args[0]), args[1], stmt.id === 1137 ? "drop" : "place");
       if ([1804,1806].includes(stmt.id)) item(stmt.id === 1804 ? 0 : 1, args[0], "shop_check");
       if (stmt.id === 1245 || stmt.id === 3065) {
-        book(args[0], 16, "unlock_doll");
+        maskBit(args[0], 16, "unlock_doll");
         item(10, args[0], "unlock_doll");
       }
       // Keep the actual operand and slice, even on a live redirect.
@@ -198,11 +205,10 @@ function references(source, marks, locations, names, block, pid) {
         // 1120 maps categories >= 7 to 6. 1122 then uses the third
         // flags byte for the reward type, even if the category differs.
         const reward = (flags >>> 16) & 255;
-        if (number(args[0]) >= 6 && (reward === 8 || reward === 16)) {
-          const role = reward === 8 ? "place_photo" : "place_doll";
-          book(args[1], reward, role);
-          const category = reward === 8 ? 8 : 10;
-          if (number(args[0]) !== category) item(category, args[1], role);
+        if (number(args[0]) >= 6 && masks[reward]) {
+          const {role, category} = masks[reward];
+          maskBit(args[1], reward, role);
+          if (category && number(args[0]) !== category) item(category, args[1], role);
         }
       }
       if (stmt.id === 1125 || stmt.id === 1126)
@@ -225,11 +231,12 @@ function references(source, marks, locations, names, block, pid) {
     if (name === "command") {
       // The same three inventory banks as 1122 and Inventory_CanReceiveItem.
       switch (key) {
-        case 0x4a0a: book(opt("i"), 8, "unlock_photo"); break;
-        case 0x5d5f: book(opt("i"), 16, "unlock_doll"); break;
-        case 0x6389: book(opt("i"), 16, "has_doll"); break;
-        case 0x852d: book(null, 8, "all_photos"); break;
-        case 0x9882: book(null, 16, "all_dolls"); break;
+        case 0x54c1: maskBit(opt("i"), 1, "reveal_map"); break;
+        case 0x4a0a: maskBit(opt("i"), 8, "unlock_photo"); break;
+        case 0x5d5f: maskBit(opt("i"), 16, "unlock_doll"); break;
+        case 0x6389: maskBit(opt("i"), 16, "has_doll"); break;
+        case 0x852d: maskBit(null, 8, "all_photos"); break;
+        case 0x9882: maskBit(null, 16, "all_dolls"); break;
         case 0x7935: {
           const dst = args[1];
           if (dst?.kind !== "variable") break;

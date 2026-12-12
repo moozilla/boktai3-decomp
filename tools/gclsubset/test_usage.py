@@ -124,6 +124,20 @@ class Uses(unittest.TestCase):
         self.assertEqual({r["id"] for r in usage.procedure(1002)["uses"]}, {1001})
         self.assertEqual({r["id"] for r in usage.procedure(1001)["uses"]}, {872})
 
+    def test_map_reveal_bits_are_selected_by_the_flag_byte(self):
+        rows = usage.field("map_reveal_mask")["uses"]
+        self.assertEqual([r["id"] for r in rows if r["role"] == "write"], [550])
+        reveal = next(r for r in rows if r["role"] == "reveal_map")
+        self.assertEqual((reveal["id"], reveal["viaNative"], reveal["bit"]), (1122, 0x54c1, None))
+        self.assertIn("-map_id(arg.item)", reveal["source"])
+        pages = [r for r in rows if r["role"] == "place_map"]
+        self.assertEqual({r["bit"] for r in pages}, set(range(12)))
+        self.assertEqual({r["id"] for r in pages if r["bit"] == 9}, {5271, 5278, 5331})
+        # 4450 is also category six and item zero, but triggers an effect.
+        self.assertEqual({r["id"] for r in pages if r["bit"] == 0}, {2757})
+        self.assertIn(4450, {r["id"] for r in usage.item(6, 0)["uses"]})
+        self.assertIn("$unspent_stat_points = 0", p.describe(544)["source"])
+
     def test_collection_books_and_shop_checks(self):
         photos = usage.field("photo_mask")["uses"]
         self.assertTrue(any(r["id"] == 2019 and "via" not in r for r in photos))
@@ -186,3 +200,21 @@ class Uses(unittest.TestCase):
         for room, pid in ((202, 5353), (302, 5377)):
             for i in range(4):
                 self.assertIn(f"$st05_{room}_crest_{i} = 1;", p.describe(pid)["source"])
+
+    def test_castle_pattern_positions_and_saved_progress(self):
+        # Each handler carries a single plate state into a five-bit pattern.
+        for setup, stage, save in ((5858, 502, 5984), (5881, 504, 5988), (5904, 506, 5980)):
+            src = p.describe(setup)["source"].splitlines()
+            handler = p.describe(setup+11)
+            self.assertIn("@close_numbered_gates(", handler["source"])
+            for index, z in enumerate((1792, 1536, 1280, 1024, 768)):
+                field = f"castle_plate_z{z}"
+                line = next(l for l in src if f"x: 512, z: {z}," in l and "pressed_handler:" in l)
+                for delta, value, name in ((1, 1, "pressed"), (6, 0, "released")):
+                    call = p.describe(setup+delta+index)
+                    self.assertIn(f"{name}_handler: ref({call['name']})", line)
+                    self.assertIn(f"${field} = {value};", call["source"])
+                    self.assertIn(f"@{handler['name']}();", call["source"])
+            flag = usage.field(f"st05_{stage}_gate_passed")
+            self.assertEqual({r["id"] for r in flag["uses"] if r["role"] == "write"}, {566, save})
+            self.assertIn("$appearance_point == 9", p.describe(save)["source"])
