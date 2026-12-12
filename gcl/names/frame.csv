@@ -56,6 +56,17 @@ proc,storage,name,confidence,evidence
 1134,local1,drop,high,packs the carried item pair for 1138
 1134,local2,source,high,encodes the palette in the high byte and the actor category in the low byte
 1135,local1,drop,high,low item byte passed in the drop callback arguments
+1137,local1,category,high,Category capped at six
+1138,local1,category,high,Packed bits 8 to 15 capped at six
+1138,local2,item,high,Packed low byte
+1140,local1,enemy_kind,medium,Source low byte from 1133 category
+1140,local2,palette,high,Source bits 8 to 15 from 1133 palette
+1140,local3,reward_index,medium,High byte of the drop passed to Bestiary_UnlockRewardFromScript
+1142,local1,drop_copy,high,Unused copy of argument seven
+1142,local2,source_copy,high,Unused copy of argument eight
+1143,local1,row,high,Random index into two-byte table
+1143,local2,category,high,First byte in selected row
+1143,local3,item,high,Second byte in selected row
 1156,local1,instance,high,Actor name passed to Ghost and then 62AA
 1180,local1,selected_effect,high,Effect index after applying the doll override. 0866 stores the result as effectType
 1181,local1,source_count,high,1181 limits to five matching the five input groups for RepeatBlock

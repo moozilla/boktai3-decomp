@@ -408,3 +408,16 @@ EAB4,A,conditional_visibility,,0805592C When set the entry must be visible and G
 C3A7,i,player,,0815A578 Script_GetActorIndex selects a player with default zero
 C3A7,l,max_life,,0815A578 Both life values become this amount. Zero by default
 C3A7,e,max_energy,,0815A578 Both energy values become this amount. Zero by default
+0955,s,position,,080083F0 World X Y Z passed to Trigger_CreateDrop
+0955,I,item,,080083F0 Category then item ID. Category 6 calls the script without an inventory capacity check outside form six
+0955,p,on_pickup,,080083F0 Trigger_RunScript passes X Y Z category item three arguments player index and event
+0955,M,region,,080083F0 Nonzero calls Region_FindContaining and stores its result in the pickup
+0955,i,persistent,,080083F0 Trigger_UpdateGrounded skips the expiry timer when nonzero
+0955,O,movable,,080083F0 Enables matching by Drop_Move until Trigger_UpdateDropTimer
+0955,a,arguments,,080083F0 Up to three callback arguments in slots six through eight
+FD86,k,category,,08008A00 First component of Drop_Create item pair
+FD86,i,item,,08008A00 Second component of Drop_Create item pair
+FD86,p,position,,08008A00 Required world X Y Z argument. Omission leaves the C vector uninitialized
+EA00,i,player,,0815A73C Script_GetActorIndex defaults to zero
+EA00,E,item,,0815A73C Index in gItemActionDefinitions
+EA00,t,duration,,0815A73C Override the action 5 timer. Defaults to item value B times sixty
