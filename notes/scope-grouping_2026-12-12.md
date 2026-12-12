@@ -100,3 +100,47 @@ branch. Use it when the more specific evidence needed by inverse is absent.
 | ContactActor 14/58/63 | 1.178, 2 + 25 | 0.580, 1 + 7 |
 | DarkLoan 726 | 0.640, 2 + 4 | 0.418, 1 + 2 |
 | Otenko 32 | 0.495, 2 + 4 | 0.366, 1 + 5 |
+
+## A saved field need not beat the owner's priority
+
+In the frozen DarkLoan 726 control, run inverse again after rebuilding the
+diagnostic compiler. It now tests an alternative to adding weighted references.
+The constructor stores the requested rate, then overwrites the same field on
+invalid input with the result of a call. A reciprocal r4/r5 mismatch covers
+13 instructions. Can the field address win without *any* additional weighted
+references to it?
+
+`AGBCC_TRYFIELD=P:FUNC` inserts one normal copy just before the fallback call
+and addresses the last store via the new pseudo. The compiler still runs flow,
+combine, local and global allocation and reload. In the equivalent direct form
+
+```c
+panel->rate = rate;
+if (rate < 2 || rate > 9)
+    panel->rate = DarkLoan_GetDefaultRate();
+```
+
+the baseline address is p32, the owner p26. With the split at call UID 71
+the address changes from 3/9, one call, r5 to 3/7, no calls, r4. Its new
+local copy p76 crosses the call, slots 2..8 of block 3. Local allocation
+gives p76 r4. The owner changes from 12/40 to 12/41 and still wins the
+global sort 8780 to 4285. But r4 is now occupied in its lifetime, so it
+gets r5. Both ends of the copy got r4 and the ROM matches for all 148 B.
+Wrong function and owner-pseudo controls both leave the initial 13/13.
+With an explicit pointer to the field the address is p27, the call UID
+58 and the new local p58. The same mechanism gives all 148 B.
+
+A C local declared in the fallback before the call does **not** achieve
+that effect. For `u16 *dest = field;` followed by the store through dest,
+CSE1 records the new pseudo's last use at position 36 inside the current
+range 0..37. In `cse.c:make_regs_eqv`, living longer than the old pseudo
+(position 32) alone does not win. CSE retains the old representative and
+eliminates the copy. Recomputing the field address in a separate inline
+setter can force a local, but the two expressions use a register and a
+constant offset respectively in CSE1. The extra add remains. These are
+diagnostic controls, not solutions for the source.
+
+The extra replay changed the benchmark count by one plain compile, all
+on DarkLoan. In a second run, off, enabled and warm still reported 16/16
+exact diagnostics, respectively 6.777, 6.606 and 5.386 s. Warm required
+33 plain compiles, zero dump compiles.

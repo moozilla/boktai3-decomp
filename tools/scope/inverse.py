@@ -559,7 +559,8 @@ def complementary(trials):
             return a, b
 
 
-def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=None, *, swaps=(), before=None):
+def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=None, *,
+           swaps=(), before=None, split=None):
     """Recompute real target bytes without -g. Do not overwrite the baseline dumps."""
     with TemporaryDirectory(dir=wd) as folder:
         path = Path(folder) / "names.txt"
@@ -580,6 +581,13 @@ def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=
                 evidence["swaps"] = observed
                 if mismatch and before is not None:
                     evidence["fixed"] = repaired_bytes(before, data, target)
+        if split:
+            import field_split
+            name, address, base = split
+            observed = field_split.confirm(scope, folder, name, path.read_text().splitlines(), address, base)
+            if not observed:
+                return {"verdict": "field split not confirmed", "knob": evidence["knob"]}
+            evidence["split"] = observed
         if chain:
             import priority_chain
             group, delta = chain
@@ -813,6 +821,7 @@ def run(scope, src, func, env, against=None):
     locations = scope.uid_locations(wd) if seen else {}
     copies = list(reload_adds(draft.rtl, scope.insn_list(wd, "greg"), scope.hard_of(wd))) if seen else []
     args = list(constant_args(draft.rtl)) if seen else []
+    import field_split
     import priority_chain
     solved = priority_chain.diagnose(scope, draft, func, conflicts, trials, replay, priority)
     measured = {(t["group"][0], t["delta"]): t for t in trials if t["kind"] == "cycle"}
@@ -847,6 +856,8 @@ def run(scope, src, func, env, against=None):
             first = hidden[side][:4]
             lines = [f"{u}@{locations.get(u, (None, '?'))[1]}" for u in first]
             print(f"    Counted only inside p{v.pseudo}, then gone (uid@line)  " + ", ".join(lines))
+        if split := field_split.diagnose(scope, draft, func, name, a, b, replay):
+            trials.append(split)
         for uid, new, d, x, k in copies:
             predicted = earlier_copy(draft, a, b, uid, d, x)
             if not thresholds or not predicted:
