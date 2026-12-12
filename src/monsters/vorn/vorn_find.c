@@ -1,4 +1,5 @@
 // Vorn: the original vonfind.c (its __FILE__ string names it).
+#include "scene/actor/scene_actor_action.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
 #include "scene/motion/scene_actor_turn.h"
 #include "scene/terrain/terrain_sampling.h"
@@ -43,8 +44,6 @@
 
 void SceneActorReaction_PlayAnimationBUntilComplete(void);
 
-void SceneActorBehavior_CallActionScript(struct RoomActor *actor);
-
 void Vorn_SelectRecoveryAction(struct Vorn *, const u8 *, u32);
 
 void Vorn_UpdateScriptedAction(struct ChaseActor *actor)
@@ -55,16 +54,7 @@ void Vorn_UpdateScriptedAction(struct ChaseActor *actor)
         SceneActorBehavior_CallActionScript(&actor->base);
     }
     if (actor->base.stepDone) {
-        u16 *h = &actor->group.common.gate.flags;
-        u32 flag = 4;
-        flag |= *h;
-        *h = flag;
-        {
-            u32 flag = 0x80;
-            flag |= actor->base.motionFlags;
-            actor->base.motionFlags = flag;
-        }
-        actor->group.common.gate.counter = actor->group.common.gate.duration;
+        SceneActorChase_ArmGate(actor);
         Vorn_SelectRecoveryAction(actor, "vonfind.c", 0x27);
     } else {
         actor->base.counter2AC++;
