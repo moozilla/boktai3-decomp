@@ -1,3 +1,4 @@
+#include "scene/motion/scene_actor_gate.h"
 #include "scene/actor/scene_actor_status.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/collision/scene_actor_delayed_response.h"
@@ -445,9 +446,7 @@ void Mimic_ConvergeAndTurn(struct ChaseActor *actor)
             MovementCurve_SubtractPositions(&d, &actor->base.body.position,
                                             &tracking->target->position);
             actor->base.body.direction = actor->base.tracking.heading = Math_Atan2(d.x, d.z);
-            SceneActorChase_GroupSetFlags(&actor->group, 4);
-            SceneActorChase_SetMotionFlags(actor, 0x80);
-            actor->group.common.gate.counter = actor->group.common.gate.duration;
+            SceneActorChase_ArmGate(actor);
             SceneActorChase_ClearBits(&((struct Mimic *)actor->base.context)->reactionFlags, 1);
             MonsterInit_SetTargetingFlags(tracking, 8);
             SceneActorChase_SetBehavior(actor, 2);
