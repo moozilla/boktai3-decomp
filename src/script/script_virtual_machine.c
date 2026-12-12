@@ -1,4 +1,5 @@
 #include "script/script_virtual_machine.h"
+#include "engine/ewram_layout.h"
 #include "engine/ram.h"
 #include "engine/runtime.h"
 #include "gba/io_reg.h"
@@ -766,17 +767,13 @@ struct GameStateRamRegions {
     u8 localVariables[0x400];
 };
 
-// Provisional name: GameState_SelectRamBase
-
-/* Select timer-jittered storage for the game-state regions. */
-
+/* Offset the game state and script variables by up to 127 doublewords at boot. */
 void GameState_SelectRamBase(void)
 {
     u32 timer = *(vu16 *)REG_ADDR_TM3CNT_L;
-    u8 *base = (u8 *)((u32)gGameStateStorage & ~(timer >> 16));
-    struct GameStateRamRegions *regions;
-    base += (timer & 127) * 8;
-    regions = (struct GameStateRamRegions *)base;
+    u8 *base = EWRAM_TABLES->gameStateStorage + (timer & 127) * 8;
+    struct GameStateRamRegions *regions = (struct GameStateRamRegions *)base;
+
     gGameState = &regions->active;
     gBackupGameState = regions->backup;
     gGameVariables = regions->variables;
