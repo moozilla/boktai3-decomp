@@ -8,6 +8,7 @@ const {parse, print} = require("./source");
 const {compile} = require("./encode");
 const {link} = require("./bank");
 const {Symbols, storage} = require("./symbols");
+const {placePlayer, placementMap} = require("./placement");
 
 // SceneMessages_ScriptStart binds script instance IDs (not always procedure
 // IDs) to actual GCL callbacks. Preserve dynamic values as unknown.
@@ -173,7 +174,7 @@ function packets(source, positions, spans, symbols) {
   return items;
 }
 
-function assemble({units, slots, symbols:bindings, details}) {
+function assemble({units, slots, symbols:bindings, details, placement}) {
   const symbols = new Symbols(bindings);
   const requested = details ? new Set(details) : null;
   const order = [], records = [];
@@ -184,7 +185,9 @@ function assemble({units, slots, symbols:bindings, details}) {
     try {
       const input = unit.code ? Buffer.from(unit.code, "base64") : null;
       const spans = want ? [] : null, positions = want ? [] : null;
-      const source = input ? print(decode(input, id || null, unit.locals, spans), symbols) : unit.source;
+      const edit = placement ? placePlayer(unit, symbols, placement) : null;
+      const source = input ? print(decode(input, id || null, unit.locals, spans), symbols)
+                           : edit?.source ?? unit.source;
       const proc = parse(source, symbols, positions);
       check(proc.id === (id || null), "wrong declaration, expected " + (id ? "proc " + id : "main"));
       const bytes = Buffer.from(compile(proc));
@@ -200,8 +203,12 @@ function assemble({units, slots, symbols:bindings, details}) {
         check(!main, "duplicate main");
         main = bytes;
       }
-      if (want) records.push({id, source, size:bytes.length, locals:proc.locals,
-                             ...facts(proc, symbols), packets:packets(source, positions, spans, symbols)});
+      if (want) {
+        const row = {id, source, size:bytes.length, locals:proc.locals, ...facts(proc, symbols),
+                     packets:packets(source, positions, spans, symbols)};
+        if (edit) row.placement = placementMap(edit, positions, spans, row.packets);
+        records.push(row);
+      }
     } catch (error) {
       throw new Error((id ? "proc " + id : "main") + " " + error.message);
     }

@@ -43,8 +43,8 @@ def _read(rom, address):
     return struct.unpack_from("<I", rom, address - ROM)[0]
 
 
-def _compile(units, slots, symbols, details=None):
-    request = dict(units=units, slots=slots, symbols=symbols, details=details)
+def _compile(units, slots, symbols, details=None, placement=None):
+    request = dict(units=units, slots=slots, symbols=symbols, details=details, placement=placement)
     try:
         result = subprocess.run(["node", str(Path(__file__).with_name("bridge.js"))],
                                 input=json.dumps(request, ensure_ascii=False).encode("utf-8"),
@@ -222,6 +222,40 @@ def arguments(pid, address, source=None, *, base=None):
         _annotate(record, start, bank.symbols)
     packet = _location(record, address, start)
     return packet["arguments"] if packet else []
+
+
+def place_player(pid, address, x, z, source=None, *, base=None, changed=()):
+    """Return revised source for ONE constant player entrance in its caller.
+
+    After installation use the new block address plus result["offset"] for
+    further edits. Supply the exact current source and its live base address
+    along with the IDs of any modified procedures in changed. Refuses dynamic
+    sites, shared helpers and unsafe contexts. Coordinates are signed words.
+    No files or ROM bytes are modified here.
+    """
+    bank = _bank()
+    _id(pid, bank)
+    _check(pid and not 909 <= pid <= 933 and pid != 961, "select an entrance in its caller")
+    _check(all(type(n) is int and -32768 <= n <= 32767 for n in (x, z)),
+           "x and z must be signed 16-bit integers")
+    record = bank.records[pid]
+    start = record["address"] if base is None else base
+    _check(type(address) is int and type(start) is int and ROM <= start <= address < LIMIT,
+           "expected a cartridge address in the given procedure")
+    changed = list(changed)
+    _check(all(type(n) is int for n in changed), "expected changed procedure IDs")
+    if source is None:
+        _check(pid not in changed, "supply current source for an edited procedure")
+        source = record["source"]
+    _check(isinstance(source, str) and 0 < len(source) <= MAX_SOURCE,
+           f"proc {pid}: expected 1..{MAX_SOURCE} source characters")
+    helpers = {i: bank.records[i]["source"] for i in range(909, 926) if i in bank.records}
+    edit = dict(offset=address-start, x=x, z=z, helpers=helpers, changed=changed)
+    _, _, records = _compile([dict(id=pid, source=source)], None, bank.symbols, placement=edit)
+    _validate(records, bank.records, bank.text_count, bank.symbols)
+    row = records[pid]
+    _check(len(row["source"]) <= MAX_SOURCE, "revised source too large")
+    return dict(source=row["source"], **row["placement"])
 
 
 def catalog():
