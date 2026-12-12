@@ -254,7 +254,7 @@ def compile_redirect(pid, source, start):
     _check(not any(bank.rom[start-ROM:start-ROM+row["size"]]), "occupied cartridge space")
     return dict(id=pid, name=row["name"], address=start, size=row["size"],
                 oldSize=bank.records[pid]["size"], entry=(row["locals"] << 24) | offset,
-                data=row["data"], packets=row["packets"], variables=_descriptors(bank, row["fields"]))
+                data=row["data"], packets=row["packets"], variables=_descriptors(bank, row["fields"], pid))
 
 
 def place_player(pid, address, x, z, source=None, *, base=None, changed=()):

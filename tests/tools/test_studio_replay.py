@@ -59,6 +59,14 @@ class PollClockTest(unittest.TestCase):
 
 @unittest.skipUnless((ROOT / "baserom.gba").is_file() and shutil.which("node"), "requires local game and Node")
 class ScriptEditTest(unittest.TestCase):
+    def test_live_variables_use_their_procedure_scope(self):
+        from gclsubset import project
+        for pid, expected in ((1218, "statue_layout"), (2787, "shutter_x"), (3066, "rain_item_choice")):
+            source = scripts.source(pid)["source"]
+            row = scripts.compile_one(pid, source, project.FREE)
+            field = next(f for f in row["variables"] if f["storage"] == "r700:0xf6:t1")
+            self.assertEqual(field["name"], expected)
+
     def test_live_link_validates_symbols_and_agrees_with_a_full_build_after_an_edit(self):
         from gclsubset import project
         pid = 3244
