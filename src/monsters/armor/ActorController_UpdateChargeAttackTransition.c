@@ -10,8 +10,6 @@ static const struct ContactPosition sActorControllerChargeAttackColliderBounds =
 static const struct ArmorAnimationRequest sActorControllerChargeAttackEndAnimations[4] = {
     {0x15}, {0x18}, {0x18, 1}, {0x15, 1}};
 
-extern struct GameState *gGameState;
-
 /* tentative: 4-state charge attack with fade, collider arm and camera shake */
 
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);

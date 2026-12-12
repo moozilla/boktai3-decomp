@@ -9,8 +9,6 @@
 #include "script/script_call_arguments_layout.h"
 #include "system/game_state/game_state.h"
 
-extern struct GameState *gGameState;
-
 struct ArmorFacingAction6Actor {
     u8 f0[0x48];
     s16 a48;
@@ -466,7 +464,6 @@ struct ArmorDefeatActor {
     u8 padB39[0xb4c - 0xb39];
     u32 defeatScript;
 };
-
 
 static const u8 sArmorBestiaryEntryByVariant[] = {0x34, 0x35, 0x3C, 0x3D, 0x3A, 0x3B, 0x36, 0x37,
                                                   0x38, 0x39, 0x40, 0x40, 0x3E, 0x3F, 0x3E, 0x3F};

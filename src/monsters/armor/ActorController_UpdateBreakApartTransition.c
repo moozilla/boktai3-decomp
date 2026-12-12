@@ -2,8 +2,6 @@
 #include "system/game_state/game_state.h"
 #include "engine/video/anim_sprite.h"
 
-extern struct GameState *gGameState;
-
 /* tentative: 4-state break-apart sequence with particles and camera shake */
 
 static const struct ArmorAnimationRequest sActorControllerBreakApartAnimations[4] = {
