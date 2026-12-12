@@ -10,11 +10,6 @@ s32 Frame_GetAction(s32);
 void Lens_Equip(s32, s32);
 void Lens_ClearEquippedSlot(u32);
 
-static inline void WirelessGameMenu_SelectFirstSlot(s16 *slot)
-{
-    *slot = 0;
-}
-
 /* Draw two swords and two frames. If the draw leaves a vacancy and
  * lacks the default type, fill the first vacancy from inventory slot zero. */
 void WirelessGameMenu_InitItemChoices(struct WirelessGameExchange *menu)
@@ -97,9 +92,9 @@ void WirelessGameMenu_InitItemChoices(struct WirelessGameExchange *menu)
             }
         }
     }
-    WirelessGameMenu_SelectFirstSlot(&gGameState->itemSlot);
+    GameState_Store(itemSlot, 0);
     Lens_Equip(0, 0);
     for (slot = 1; slot < 8; slot++)
         Lens_ClearEquippedSlot(slot);
-    WirelessGameMenu_SelectFirstSlot(&gGameState->selectedLensSlot);
+    GameState_Store(selectedLensSlot, 0);
 }
