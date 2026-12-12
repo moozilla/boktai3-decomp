@@ -4,9 +4,6 @@
 #include "engine/ram.h"
 #include "scene/motion/scene_steering_actor.h"
 #include "engine/engine.h"
-#include "engine/heap.h"
-#include "engine/resource_registry.h"
-#include "engine/math/monster_particle_random.h"
 #include "ui/hud/scene_indicator.h"
 #include "player/cutscene/player_cue_sequence.h"
 #include "engine/math/scene_vec.h"
@@ -172,16 +169,12 @@ void LargeFragmentEffect_SpawnRandomParticle(struct Vec *position)
 {
     struct Vec velocity;
     struct Vec *planar;
-    /* The recovered bank origin cancels when converting a sample address to its table offset. */
-    u32 randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR;
-    u32 sampleOrigin;
-    s32 heading = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
+    s32 heading = Random_NextSample() & 255;
     s32 speed;
     s32 lifetime;
-    const u16 *physical;
 
     {
-        s32 raw = ParticleRandom_ReadDirectSample(gRandomTable) & 15;
+        s32 raw = Random_NextSample() & 15;
 
         planar = &velocity;
         speed = raw + 4;
@@ -189,14 +182,12 @@ void LargeFragmentEffect_SpawnRandomParticle(struct Vec *position)
     {
         s32 x = gSineTable[(heading + 64) & 255] * speed;
 
-        sampleOrigin = randomOrigin;
         planar->x = FragmentTruncate(x);
     }
     planar->y = 0;
     planar->z = FragmentTruncate(gSineTable[heading] * speed);
-    physical = (const u16 *)RANDOM_TABLE_ADDR;
-    velocity.y = (ParticleRandom_ReadRelativeSample(sampleOrigin, physical) & 31) + 12;
-    lifetime = (ParticleRandom_ReadRelativeSample(sampleOrigin, physical) & 63) + 20;
+    velocity.y = (Random_NextSample() & 31) + 12;
+    lifetime = (Random_NextSample() & 63) + 20;
     SpriteEffectController_Create(position, &velocity, 0x1C1A, 0xD1B8, 3, 0, 0x31, 0, 2, 0, 0,
                                   lifetime, 4, 1, 0x200004, 30, 8, 8);
 }
