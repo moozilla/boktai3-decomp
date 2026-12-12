@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Dialogue Lab · Boktai 3</title>
+<style>/*theme.css*/</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true">
+      <path fill="#125f59" d="M3 3h34v28H18L8 39v-8H3z"/>
+      <g fill="#ffca69"><path d="M11 23a9 9 0 0 1 18 0z"/><path stroke="#ffca69" stroke-width="2.8" d="M20 7v5m-11 0 4 4m18-4-4 4M6 21h3m22 0h3"/></g>
+    </svg>
+    <div>Dialogue Lab<small>BOKTAI 3</small></div>
+  </div>
+  <div class="row tools">
+    <button id="undo" title="Undo (Ctrl or ⌘ Z)">↶ Undo</button>
+    <button id="redo" title="Redo (Ctrl or ⌘ Shift Z)">↷ Redo</button>
+    <button id="changes" class="quiet"></button>
+  </div>
+  <div class="row actions">
+    <button id="batch">Batch edit</button>
+    <button id="import">Import</button>
+    <input type="file" id="file" accept=".json,.tsv" hidden>
+    <button id="export" class="primary">Export ↓</button>
+    <button id="help" aria-label="Help and shortcuts" title="Help and shortcuts">?</button>
+  </div>
+</header>
+<main>
+  <aside>
+    <div class="browserTop">
+      <div class="tabs" id="tabs">
+        <button data-tab="stories">Stories</button><button data-tab="bank">Text bank</button>
+      </div>
+      <div class="search"><input id="search" type="search" placeholder="Portrait, text or #ID" aria-label="Search both languages, keys and IDs"><kbd>/</kbd></div>
+      <div id="filters"></div>
+      <div class="row"><select id="who" aria-label="Portrait key"></select><button id="clear" class="quiet">Reset</button></div>
+      <div id="count" class="over"></div>
+    </div>
+    <nav id="results" aria-label="Results"></nav>
+  </aside>
+  <section id="center">
+    <div id="heading"></div>
+    <div id="board" tabindex="0" aria-label="Storyboard"></div>
+  </section>
+  <section id="inspector" aria-label="Page editor"></section>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="row dialogtop"><h2 id="modalTitle"></h2><button id="close" aria-label="Close">✕</button></div>
+  <div id="content"></div>
+</dialog>
+<div id="notice" role="status"></div>
+<script type="application/json" id="data">/*catalogue*/</script>
+<script>/*engine.js*/</script>
+<script>/*app.js*/</script>
+</body>
+</html>
