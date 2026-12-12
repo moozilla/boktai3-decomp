@@ -1,5 +1,6 @@
 #include "player/cues/player_cue_coordinates.h"
 #include "scene/terrain/terrain_cell_probe.h"
+#include "scene/terrain/terrain_collision.h"
 #include "system/game_state/game_state_flags.h"
 #include "objects/coffin/tether_actor.h"
 #include "scene/motion/scene_actor_terrain.h"
@@ -52,10 +53,10 @@ static inline s32 surfaceHeight(const struct ContactPosition *position)
     s32 height = (*properties & 15) << 8;
     switch (surface) {
         case 1:
-            height -= (u8)position->z;
+            height -= position->z & TERRAIN_CELL_OFFSET_MASK;
             break;
         case 2:
-            height -= (u8)position->x;
+            height -= position->x & TERRAIN_CELL_OFFSET_MASK;
             break;
     }
     return height;
@@ -852,17 +853,11 @@ void TetherActor_SelectInteractionState(struct TetherActor *actor)
 
 void TetherActor_BeginAuxiliaryState(struct TetherActor *actor)
 {
-    struct ContactPosition *position;
-    s32 cell;
     actor->auxiliaryOrigin = actor->position;
     actor->auxiliaryOrigin.y += 384;
     TetherActor_CreateAuxiliarySprite(actor);
     actor->auxiliarySprite.position = actor->position;
-    position = &actor->auxiliarySprite.position;
-    do {
-        cell = SceneActorTerrain_GetCellIndex(position);
-    } while (0);
-    actor->auxiliarySprite.position.y = SceneActorTerrain_GetHeight(cell, position);
+    actor->auxiliarySprite.position.y = surfaceHeight(&actor->auxiliarySprite.position);
     if (actor->auxiliaryRegistered) {
         SceneActorContacts_RemoveNode(actor->auxiliaryRegistration);
         actor->auxiliaryRegistered = 0;
