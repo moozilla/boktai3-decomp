@@ -265,8 +265,9 @@ def analyze(scene, story=None):
     for s in rep["shutters"]:
         if s["id"]:
             by_id.setdefault(s["id"], []).append(s)
-    for name, ln, m in calls(procs, r"SlidingDoors_Script(Activate|Deactivate|Raise|Lower)\(id=(\w+)"):
-        group = by_id.get(m.group(2), [])
+    for name, ln, m in calls(procs, r"SlidingDoors_Script(Activate|Deactivate|Raise|Lower)\((.*)\)"):
+        args = kwargs(m.group(2))
+        group = by_id.get(args.get("name", args.get("id")), [])
         act = {"Activate": "raise (open)", "Raise": "raise (open)", "Deactivate": "lower (close)", "Lower": "lower (close)"}[m.group(1)]
         entry = {"proc": name, "does": act, "when": ln[2], "scheduled": ln[5]}
         for s in group:
@@ -321,9 +322,16 @@ def analyze(scene, story=None):
         # FallingObject, "Look out above!") at a fixed point, usually on the
         # switch itself. proc_1231(n, x, y, z, power).
         for t in texts:
-            fall = re.search(r"proc_1231\(\s*(\w+),\s*(-?\d+),\s*(-?\d+),\s*(-?\d+),\s*(\d+)\)", t)
-            if fall:
-                fx, fz, power = int(fall.group(2)), int(fall.group(4)), int(fall.group(5))
+            named = re.search(r"\bplace_falling_object\((.*)\)", t)
+            if named:
+                args = kwargs(named.group(1))
+                fx, fz, power = (num(args.get(k)) for k in ("x", "z", "power"))
+            else:
+                fall = re.search(r"\bproc_1231\(\s*\w+,\s*(-?\d+),\s*-?\d+,\s*(-?\d+),\s*(\d+)\)", t)
+                if not fall:
+                    continue
+                fx, fz, power = map(int, fall.groups())
+            if all(isinstance(v, int) for v in (fx, fz, power)):
                 sw["falls"] = {"x": fx, "z": fz, "cell": [fx // 256, fz // 256], "power": power}
                 sw["mechanism"].append(f"TRAP: the press drops a falling object on cell [{fx // 256}, {fz // 256}] "
                                        f"({power} damage); step off at once or keep off the switch")
