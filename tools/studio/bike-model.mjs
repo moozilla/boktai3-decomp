@@ -13,14 +13,14 @@ export function presets(bank) {
   ] : [{ name: 'Bridge', pages: [0] }];
   const first = bank === 'A' ? [19, 24, 27, 30, 33, 36] : [4, 7, 10, 13, 16, 19];
   first.forEach((id, i) => out.push({
-    name: ['Lower', 'Upper', 'Full'][i % 3] + (i < 3 ? ' ice' : ' mud'),
+    name: ['Lower', 'Upper', 'Full'][i % 3] + (i < 3 ? ' ice' : ' dirt'),
     pages: [id, id + 1, id + 2], stretch: true,
   }));
   return out;
 }
 
 export function stroke(source, start, end, stamp, tail) {
-  // Keep the two ends of ice and mud strips intact on a long drag. Full
+  // Keep the two ends of ice and dirt strips intact on a long drag. Full
   // ramps repeat in units so we never stamp half of a slope at the finish.
   const next = copy(source), seq = stamp.pages;
   const stop = source.columns.length - tail;
@@ -45,7 +45,7 @@ export function cellInfo(source, terrain, x, y) {
   const row = clamp(y - 12, 0, 7);
   const bits = terrain[page][4 * row + x % 4];
   const height = bits & 255, flags = bits & 0xff00;
-  const surface = flags & 0x800 ? 'Finish' : flags & 0x400 ? 'Mud' : flags & 0x200 ? 'Ice'
+  const surface = flags & 0x800 ? 'Finish' : flags & 0x400 ? 'Dirt' : flags & 0x200 ? 'Ice'
     : flags & 0x1000 ? 'Ramp' : height ? 'Raised' : 'Road';
   return { col, page, height, surface, bits, px: x * 8, py: y * 8 - height, z: y * 8 - 96 };
 }
@@ -107,4 +107,19 @@ export function changes(original, source) {
   const objects = Math.max(original.events.length, source.events.length) - matches;
   const reordered = !objects && !same(original.events.map(key), source.events.map(key));
   return { pages, objects, reordered };
+}
+
+// StageResults_ShowTimeDigits uses a truncated 16.9 multiplier on the
+// remainder. This reproduces the cartridge's display, including 986 → 16.439.
+export function resultTime(ticks) {
+  return ticks >= 60000 ? '999.999' : Math.floor(ticks / 60) + '.' +
+    String(Math.floor((ticks % 60) * 169 / 10)).padStart(3, '0');
+}
+
+export function score(target, ticks, recoveries) {
+  const time = clamp(Math.trunc((target - Math.min(60000, ticks)) / 60) + 25, 0, 80);
+  const bonus = Math.floor(20 / (recoveries + 1));
+  const total = time + bonus;
+  const rank = 'SABCD'[[75, 55, 45, 25, 0].findIndex(threshold => total >= threshold)];
+  return { time, bonus, total, rank };
 }

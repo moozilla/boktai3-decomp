@@ -13,6 +13,7 @@
   <div class="mast">
     <h1>Coffin Bike</h1>
     <select id="course" aria-label="Course" disabled><option>Loading courses…</option></select>
+    <button id="preset" disabled>Challenges</button>
     <span class="status" id="status" role="status">Reading local ROM</span>
     <span class="space"></span>
     <div class="cluster">
@@ -29,6 +30,7 @@
   <p id="problem" role="alert" hidden></p>
   <div id="loading">Preparing the course and its terrain…</div>
   <div id="workspace" hidden>
+    <div id="challenge" hidden></div>
     <div class="editor">
       <section class="board" aria-label="Track">
         <div class="bar">
@@ -83,6 +85,8 @@
         <p id="none">Pick an object below and click the road. Drag it to adjust the lane.</p>
         <div id="capacity"></div>
         <div class="rule"></div>
+        <div class="endrow"><div><h2>Rank S</h2><span id="cutoff"></span></div><button id="timing">Timing…</button></div>
+        <div class="rule"></div>
         <h2>Course source</h2>
         <div id="links"></div>
         <div class="endrow"><button id="info">Details</button><button id="reset" disabled>Reset course</button></div>
@@ -107,6 +111,28 @@
     </div>
   </div>
 </main>
+<dialog id="challenges">
+  <h2>Original challenges</h2>
+  <p>Load a complete playable course into the editor. Undo restores the previous layout.</p>
+  <div id="presets"></div>
+  <div class="buttons"><button data-close>Close</button></div>
+</dialog>
+<dialog id="timingDialog">
+  <form id="timingForm">
+    <h2>Race timing</h2>
+    <p id="timingSource"></p>
+    <label>Timing target <input id="target" type="number" required min="0" max="32767"></label>
+    <label>Last S tick <input id="sLimit" type="number" min="0" max="30967"></label>
+    <p id="timingHint"></p>
+    <div class="rule"></div>
+    <h3>Results preview</h3>
+    <label>Active ticks <input id="elapsed" type="number" min="0" max="60000" required></label>
+    <label>Recovery flashes <input id="recoveries" type="number" min="0" max="999" required value="0"></label>
+    <output id="rank"></output>
+    <p>Each full second below target adds one point to 25, up to 80. A recovery flash reduces the 20-point bonus. Scoring uses the game’s active timer. Pickup counts are separate.</p>
+    <div class="buttons"><button type="button" data-close>Cancel</button><button class="primary" id="applyTime">Apply target</button></div>
+  </form>
+</dialog>
 <dialog id="lengthDialog">
   <form id="lengthForm">
     <h2>Resize course</h2>
@@ -128,9 +154,9 @@
 <dialog id="instructions">
   <h2>Editing a ride</h2>
   <p>Drag to move, or use the overview, mouse wheel or arrow keys. Hold Space to pan with a brush. Home and End jump to the start and finish.</p>
-  <p><kbd>B</kbd> paints terrain. Drag to extend ice and mud or repeat pieces. Right-click or <kbd>I</kbd> picks a column. One column spans 32 pixels.</p>
+  <p><kbd>B</kbd> paints terrain. Drag to extend ice and dirt or repeat pieces. Right-click or <kbd>I</kbd> picks a column. One column spans 32 pixels.</p>
   <p><kbd>O</kbd> places an object. Drag an existing object to move it. Use <kbd>[</kbd> and <kbd>]</kbd> to visit objects, or Delete to remove the selected object. Each cell spans 8 pixels. Row 20 shares the terrain height of row 19.</p>
-  <p>The terrain overlay shows height, ice, mud and the finish trigger. Rider equipment can change traction and recovery. Keep the finish at the end. The story chase stays at its original length because dialogue and movement continue on a timer.</p>
+  <p>The terrain overlay shows height, ice, dirt and the finish trigger. Dirt slows the rider. Ice makes steering harder. Rider equipment can change traction and recovery. Keep the finish at the end. The story chase stays at its original length because dialogue and movement continue on a timer.</p>
   <p>Night previews a palette. The game chooses the light and animates the sky. The preview excludes opponents, weather and other scripted effects.</p>
   <p>Test ride opens Play with a project for a save that enters the Vanargand chase. A temporary script selects your route when needed. Use your own compatible save. Export a Play project to omit the launch override.</p>
   <div class="buttons"><button data-close>Close</button></div>

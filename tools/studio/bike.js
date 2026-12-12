@@ -1,5 +1,5 @@
-/* global $, studioHeader, esc, peekLink */
-import { cellInfo, changes, clamp, copy, place, presets, project, resize, same, stroke } from './bike-model.mjs';
+/* global $, studioHeader, esc, peekLink, stringLink */
+import { cellInfo, changes, clamp, copy, place, presets, project, resize, resultTime, same, score, stroke } from './bike-model.mjs';
 
 studioHeader();
 
@@ -72,7 +72,7 @@ function busy(on) {
   }
   $('loading').hidden = !on;
   $('workspace').hidden = on;
-  for (const id of ['course', 'open', 'ride', 'export']) $(id).disabled = on;
+  for (const id of ['course', 'open', 'ride', 'export', 'preset']) $(id).disabled = on;
   $('undo').disabled = on || !undo.length;
   $('redo').disabled = on || !redo.length;
 }
@@ -96,7 +96,7 @@ async function load(id, imported = null) {
     if (rev !== version) return;
     info = row;
     art = sheet;
-    source = draft;
+    source = { ...draft, target: draft.target ?? row.target };
     undo = saved?.undo || [];
     redo = saved?.redo || [];
     selected = source.events[saved?.selected] ? saved.selected : null;
@@ -111,7 +111,8 @@ async function load(id, imported = null) {
     $('nightWrap').hidden = !row.night;
     $('resize').disabled = id === 2218;
     $('resize').title = id === 2218 ? 'The scripted chase needs its original length' : '';
-    $('links').innerHTML = 'Setup ' + peekLink('/scripts#' + info.setup, info.setup) +
+    $('links').innerHTML = stringLink(info.descriptionText, info.description || 'Course description') +
+      '<br>Setup ' + peekLink('/scripts#' + info.setup, info.setup) +
       ' · Entry ' + peekLink('/scripts#' + info.entry, info.entry) +
       '<br>Bank ' + info.bank + ' · Layout ' + id + ' · Objects ' + (id - 1);
     $('launchInfo').textContent = info.scripts.length ?
@@ -125,7 +126,7 @@ async function load(id, imported = null) {
     const anchor = source.columns.findIndex(c => c >= (info.bank === 'A' ? 6 : 4));
     pan(saved?.x0 ?? Math.max(0, (anchor + 2) * 32 - span() / 2));
     choose(tool, tab);
-    if (imported) apply(imported, null);
+    if (imported) apply({ ...imported, target: imported.target ?? row.target }, null);
     refresh();
   } catch (err) {
     problem(err.message);
@@ -161,7 +162,15 @@ function step(from, to) {
 function refresh() {
   const rev = ++version;
   const { pages, objects, reordered } = changes(info.source, source);
-  const changed = pages || objects || reordered;
+  const targetChanged = source.target !== info.target;
+  const changed = pages || objects || reordered || targetChanged;
+  const resized = source.columns.length !== info.width;
+  const preset = Object.values(catalog.presets).find(row => same(row.source, source));
+  $('challenge').hidden = !preset;
+  if (preset) $('challenge').innerHTML = '<b>' + esc(preset.name) + '</b>' + esc(preset.brief + ' ' + preset.hint);
+  const cutoff = source.target - 1800;
+  $('cutoff').textContent = cutoff <= 0 ? 'No positive time' : cutoff + ' ticks · ' + resultTime(cutoff);
+  $('cutoff').title = 'Latest time with no recovery flashes';
   $('undo').disabled = !undo.length;
   $('redo').disabled = !redo.length;
   $('reset').disabled = !changed;
@@ -180,9 +189,10 @@ function refresh() {
       if (rev !== version) return;
       report = plan;
       $('ride').disabled = $('export').disabled = false;
-      $('status').textContent = changed ?
+      $('status').textContent = resized ?
+        [source.columns.length + ' columns', source.events.length + ' objects', targetChanged && 'custom timing'].filter(Boolean).join(' · ') : changed ?
         [pages && (pages + ' column' + (pages === 1 ? '' : 's')), objects && (objects + ' object' + (objects === 1 ? '' : 's')),
-          reordered && 'order'].filter(Boolean).join(' · ') + ' changed' : 'Original course';
+          reordered && 'order', targetChanged && 'timing'].filter(Boolean).join(' · ') + ' changed' : 'Original course';
       $('status').setAttribute('data-ok', '');
       const warnings = plan.warnings[info.id];
       $('warn').hidden = !warnings.length;
@@ -337,7 +347,7 @@ function magnify(by) {
   pan(center - span() / 2);
 }
 
-const colors = { Ice: '#33b2e8', Mud: '#bc6244', Finish: '#fedd67', Raised: '#57e4c0', Ramp: '#57e4c0', Road: '#7a819b' };
+const colors = { Ice: '#33b2e8', Dirt: '#bc6244', Finish: '#fedd67', Raised: '#57e4c0', Ramp: '#57e4c0', Road: '#7a819b' };
 
 function map(data) {
   const ctx = overview.getContext('2d');
@@ -636,6 +646,48 @@ window.addEventListener('blur', () => { space = false; draw(); });
 window.addEventListener('pagehide', store);
 new ResizeObserver(fit).observe($('viewport'));
 
+$('preset').onclick = () => $('challenges').showModal();
+
+function updateTiming() {
+  $('applyTime').disabled = !$('timingForm').checkValidity();
+  if ($('applyTime').disabled) {
+    $('rank').textContent = 'Enter valid whole numbers.';
+    return;
+  }
+  const target = $('target').valueAsNumber;
+  const ticks = $('elapsed').valueAsNumber;
+  const result = score(target, ticks, $('recoveries').valueAsNumber);
+  $('timingHint').textContent = target <= 1800 ? 'Rank S requires a target above 1,800 ticks.' :
+    'Rank S by ' + resultTime(target - 1800) + ' with no recovery flashes. This sets the target for the whole route.';
+  $('rank').textContent = resultTime(ticks) + ' · ' + result.time + ' + ' + result.bonus + ' = ' + result.total + ' · rank ' + result.rank;
+}
+
+$('timing').onclick = () => {
+  $('timingSource').textContent = 'Result slot ' + info.slot + ' · entry 2370 · original target ' + info.target +
+    (info.slot === 5 ? ' · shared by 2203 and 2218' : '');
+  $('target').value = source.target;
+  $('sLimit').value = source.target > 1800 ? source.target - 1800 : '';
+  $('elapsed').value = Math.max(1, source.target - 1800);
+  $('recoveries').value = 0;
+  updateTiming();
+  $('timingDialog').showModal();
+};
+$('sLimit').oninput = () => {
+  if ($('sLimit').value !== '') $('target').value = $('sLimit').valueAsNumber + 1800;
+  updateTiming();
+};
+$('target').oninput = () => {
+  const v = $('target').valueAsNumber;
+  $('sLimit').value = v > 1800 ? v - 1800 : '';
+  updateTiming();
+};
+$('elapsed').oninput = $('recoveries').oninput = updateTiming;
+$('timingForm').onsubmit = e => {
+  e.preventDefault();
+  $('timingDialog').close();
+  apply({ ...source, target: $('target').valueAsNumber });
+};
+
 function resizeChoice() {
   const width = $('width').valueAsNumber;
   $('applyWidth').disabled = true;
@@ -674,12 +726,14 @@ $('lengthForm').onsubmit = e => {
 $('reset').onclick = () => { apply(info.source, null); problem(); };
 $('help').onclick = () => $('instructions').showModal();
 $('info').onclick = () => {
-  const records = info.records.map(r => '<code>' + r.id + ' · ' + hex(r.start) + '–' + hex(r.end) +
+  const records = [...info.records, info.timing].map(r => '<code>' + r.id + ' · ' + hex(r.start) + '–' + hex(r.end) +
     ' · ' + (r.end - r.start) + ' B</code>').join('<br>');
   const plan = report?.changes.map(c => '<code>' + c.id + ' · ' + (c.redirected ? 'redirect' : 'in place') +
     ' · ' + hex(c.start) + ' · ' + c.size + ' B</code>').join('<br>');
   $('source').innerHTML = '<p>Original records, exclusive end<br>' + records + '</p>' +
     '<p>Course-only build<br>' + (plan || (report ? 'Unchanged' : 'Checking edits…')) + '</p>' +
+    '<p>' + stringLink(info.nameText, info.name || 'Course name') + ' · ' +
+    stringLink(3431, 'Controls') + ' · ' + stringLink(3450, 'Orbs') + ' · ' + stringLink(3455, 'Surfaces') + '</p>' +
     '<p>Setup ' + peekLink('/scripts#' + info.setup, info.setup) + ' · callers ' +
     info.callers.map(id => peekLink('/scripts#' + id, id)).join(', ') + '</p>' +
     '<p>' + peekLink('/atlas#actor:C52A', 'Terrain loader') + ' · ' +
@@ -731,17 +785,34 @@ async function start() {
   [catalog, objects] = await Promise.all([ask('/api/bike'), image('/api/bike/objects.png')]);
   const id = Number(new URLSearchParams(location.search).get('id'));
   $('course').replaceChildren();
-  const ordered = catalog.courses.slice().sort((a, b) => courseIndex(a) - courseIndex(b));
-  function courseIndex(row) {
-    // 6359 dispatches 6290 in slot 5. 6292 actually selects 2218.
-    return row.id === 2218 ? 5 : row.id === 2203 ? 11 : (row.id - 2193) / 2;
-  }
-  ordered.forEach((row, i) => {
-    const label = row.id === 2218 ? '06 · Vanargand chase' : row.id === 2203 ? '06 · Inactive variant' :
-      String(i + 1).padStart(2, '0') + ' · ' + row.width + ' columns';
-    $('course').add(new Option(label + '   /   ' + row.id, row.id));
+  const ordered = catalog.courses.slice().sort((a, b) => b.active - a.active || a.slot - b.slot);
+  ordered.forEach(row => {
+    const name = row.name ? row.name.replace(/[A-Z][A-Z]+/g, w => w[0] + w.slice(1).toLowerCase()) : 'Layout ' + row.id;
+    const label = row.active ? name : 'Inactive variant';
+    $('course').add(new Option(String(row.slot + 1).padStart(2, '0') + ' · ' + label + ' / ' + row.id, row.id));
   });
   catalog.kinds.forEach((obj, i) => $('kind').add(new Option(obj.name, i)));
+  for (const [name, preset] of Object.entries(catalog.presets)) {
+    const row = document.createElement('div');
+    row.className = 'export-row';
+    row.innerHTML = '<div><b>' + esc(preset.name) + '</b><p>' + esc(preset.brief) + '</p>' +
+      '<small>' + preset.source.columns.length + ' columns · ' + preset.source.events.length +
+      ' objects · rank S by ' + resultTime(preset.source.target - 1800) + '</small></div>';
+    const btn = document.createElement('button');
+    btn.className = 'primary';
+    btn.dataset.preset = name;
+    btn.textContent = 'Load';
+    btn.onclick = async () => {
+      $('challenges').close();
+      await load(preset.source.id, preset.source);
+      if (!source || !same(source, preset.source)) return;
+      choose('pan', 'pieces');
+      pan(preset.source.events[0].x * 8 - span() / 4);
+      store();
+    };
+    row.append(btn);
+    $('presets').append(row);
+  }
   await load(catalog.courses.some(r => r.id === id) ? id : catalog.courses[0].id);
 }
 start().catch(err => { problem('Could not open the editor. ' + err.message); $('loading').hidden = true; });

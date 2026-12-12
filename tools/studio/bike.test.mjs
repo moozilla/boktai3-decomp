@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cellInfo, changes, place, presets, project, resize, stroke } from './bike-model.mjs';
+import { cellInfo, changes, place, presets, project, resize, resultTime, score, stroke } from './bike-model.mjs';
 
 const course = () => ({
   id: 2193, columns: [...Array(94).fill(0), 22, 1, 2, 3, 0, 1],
@@ -55,4 +55,17 @@ test('only a test ride carries a save and entrance overrides', () => {
   assert.deepEqual(project(source), { version: 1, courses: [source] });
   assert.deepEqual(project(source, scripts), { version: 1, courses: [source], scripts, save: '0071.sav' });
   assert.equal(project(source, []).scripts, undefined);
+});
+
+
+test('result panel at the Switches boundary and with a recovery flash', () => {
+  assert.equal(resultTime(986), '16.439');
+  assert.equal(resultTime(1048), '17.473');
+  assert.equal(resultTime(60300), '999.999');
+  assert.deepEqual(score(2800, 986, 0), { time: 55, bonus: 20, total: 75, rank: 'S' });
+  assert.deepEqual(score(2800, 1048, 0), { time: 54, bonus: 20, total: 74, rank: 'A' });
+  assert.equal(score(2800, 1000, 0).rank, 'S');
+  assert.equal(score(2800, 1001, 0).rank, 'A');
+  assert.equal(score(2800, 986, 1).total, 65);
+  assert.equal(score(2800, 2801, 0).total, 45);
 });

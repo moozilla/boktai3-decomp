@@ -345,11 +345,12 @@ def callback_names():
         with open(os.path.join(ROOT, "symbols", "functions.csv")) as f:
             for r in csv.DictReader(f):
                 fn[int(r[next(iter(r))], 16)] = r["name"]
-        _callbacks = {}
+        callbacks = {}
         with open(os.path.join(ROOT, "data", "actor_registry.csv")) as f:
             for r in csv.DictReader(f):
                 cb = int(r["callback"], 16) & ~1
-                _callbacks[int(r["key"], 16)] = fn.get(cb, f"sub_{cb:08X}")
+                callbacks[int(r["key"], 16)] = fn.get(cb, f"sub_{cb:08X}")
+        _callbacks = callbacks
     return _callbacks
 
 
@@ -362,7 +363,7 @@ def text_excerpts():
     when they exist; ROM- and translation-derived, shown only, never stored."""
     global _texts
     if _texts is None:
-        _texts = {}
+        texts = {}
         for f in ("bank.tsv", "english.tsv"):  # English overrides Japanese
             try:
                 with open(os.path.join(ROOT, "build", "text", f), encoding="utf-8") as bank:
@@ -371,9 +372,10 @@ def text_excerpts():
                         if len(p) > 2 and p[1] == "T" and p[0].isdigit():
                             t = re.sub(r"<[^>]*>", "", p[2].replace("<NAME>", "Django")).replace("\\n", " ").strip()
                             if t:
-                                _texts[int(p[0])] = t if len(t) <= 48 else t[:47] + "…"
+                                texts[int(p[0])] = t if len(t) <= 48 else t[:47] + "…"
             except OSError:
                 pass
+        _texts = texts
     return _texts
 
 
