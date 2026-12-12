@@ -129,7 +129,7 @@ test('the modeled Data Distribution parent grants Astro', {
   assert.deepEqual(result.rom.reviewed, ['outcome:data-distribution-v1']);
   assert.equal(result.rom.through, movie.outcome.samples.at(-1).tick);
   assert.ok(result.rom.entries.includes(0x08108C94)); // LinkHandshake_UpdateSearch
-  assert.ok(result.rom.entries.includes(0x0822EA14)); // GameState_InsertUniqueListEntry
+  assert.ok(result.rom.entries.includes(0x0822EA14)); // Lens_Add
 });
 
 // verify-scene-outcome.mjs reads chained-pointer and task observer fields (scene_observers.mjs
