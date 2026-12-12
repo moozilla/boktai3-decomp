@@ -72,6 +72,12 @@ static inline u8 ActorStatus_BodyFlags(struct ChaseActor *actor, u32 mask)
     return 0;
 }
 
+static inline void ActorStatus_SetTrackingFlags(struct SceneActorChaseTracking *tracking,
+                                                u8 bits)
+{
+    tracking->flags |= bits;
+}
+
 static inline void ActorStatus_ClearTrackingFlags(struct SceneActorChaseTracking *tracking,
                                                   u32 bits)
 {
