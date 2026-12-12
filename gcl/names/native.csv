@@ -49,6 +49,7 @@ key,name,callback,confidence,evidence
 430D,Script_ScheduleOnce,Script_ScheduleOnceFromScript,high,"082284B4 passes repeat 0 to Script_CreateDeferredTaskFromScript"
 43A0,ReadIndexed,ScriptUtility_ReadIndexed,high,08056C14 indexes -r base by -i in bytes or signed shorts with stride chosen by -s. 1246 reads time thresholds
 44BC,ChallengeMenu,ChallengeMenu_CreateFromScript,high,"081C5E44 ChallengeMenu_ScriptOpen reads one menu group, three ranks, four routes and cancel. 2580 through 2584 supply the five dungeons"
+44CD,ProjectedSprite_SetFrame,ScriptKeyframe_SetFrameFromScript,high,080556D0 Looks up the named entry and calls Anim_LoadKeyframe. 998 plays a series of frames
 4631,EffectManager_RemoveActiveEffects,GunDelHell_Create,high,0800A86C GunDelHell_Create directly returns EffectManager_RemoveActiveEffects. Warp callbacks 963 and 964 clear effects before leaving
 472E,ColorFade,ColorFade_Create,high,08003A68 Creates the color fade task for menu setup in 6356
 4AE5,PaletteManager,Palette_GetOrCreate,high,080033FC Palette_GetOrCreate. 1274 supplies different palette resources according to light phase
@@ -67,6 +68,7 @@ key,name,callback,confidence,evidence
 6206,Script_LockControls,ScriptUtility_SetControlFlagFromScript,high,08056CA4 Sets SCRIPT_ENGINE_CONTROL_LOCK and optionally stops music. 2567 uses this while Otenko blocks the exit
 6273,TextWindowManager,TextWindowManager_Create,high,08033BD4 TextWindowManager_Create installs the task alongside MessageWindow in 1273 and 6356
 62AA,SceneActor_RequestScriptState,SceneActorRegistry_RequestScriptState,high,08070834 SceneActorRegistry_RequestScriptState. 1156 supplies the Ghost actor name just registered
+65E1,ProjectedSprite_SetPriority,ScriptKeyframe_SetPriorityFromScript,high,08055794 Writes animation.keyframe.priority on the named sprite
 6866,GameStart_SetParameters,GameStart_SetParametersFromScript,high,"081E1A2C sets callbacks and menu texts before 1441 creates Game Start"
 6AFF,Sound_FadeOutChannel10,Sound_FadeOutChannel10FromScript,high,"0822B0B0 receives -f 12 after both the prologue crawl and title card"
 6CBE,Otenko_Stop,Otenko_StopFromScript,high,081D105C Stops the scripted Otenko animation at the end of an event in 1036
@@ -90,6 +92,7 @@ key,name,callback,confidence,evidence
 83B2,InteractionPromptManager,InteractionPrompt_CreateManagerTask,high,08009B30 creates the prompt pool with manager count from -n. 1918 asks for one
 8918,Otenko_ScriptPose,Otenko_CommandFromScript,high,081D0F28 Enters scripted animation and can turn Otenko toward the player. 1035 also turns the player to face him
 8944,ScenePool_AddEntry,ScenePool_CreateEntryFromScript,high,0803D61C 0803CDF0 reads an entry including position and actor resources. 1282 steps the position for each entry
+8AF6,ProjectedSpriteManager,ScriptKeyframe_CreateManagerFromScript,high,08055B08 Allocates an array of ScriptKeyframeEntry and registers the movement tick. Reuses the existing manager if present
 8B1E,Script_ScheduleRepeating,Script_ScheduleRepeatingFromScript,high,082284C0 creates a repeating delayed task. 947 schedules a 16-frame update
 8B67,SlidingDoors_Activate,SlidingDoors_ScriptActivate,high,"0801E784 receives the quiz door CB37 after the scale answer succeeds"
 8EA3,SceneCharacter_Place,SceneCharacter_PlaceFromScript,high,"081CE1BC places instance -n at the floor point computed in 1677"
@@ -100,8 +103,10 @@ key,name,callback,confidence,evidence
 9531,ChoiceMenu_Open,ChoiceMenu_CreateFromScript,high,"08006D44 creates the choice menu with the GCL procedure and options from 1192"
 95A8,LifeCrystal,StrikeCrystal_Create,high,0800C7AC StrikeCrystal_ReceiveHit restores the crystal to maximum health after each break and spawns type one pickups. 2801 places one at cell three three
 9769,Camera_SnapTo,Camera_SnapToFromScript,high,"08226670 sets the camera point; dream entries 58 and 59 in 6554"
+997B,ProjectedSprite_MoveTo,ScriptKeyframe_SetTargetFromScript,high,080557BC Stores the target position and duration. ScriptKeyframe_UpdateEntry linearly interpolates from the current position
 99CA,OrbitingParticles,OrbitingParticles_CreateFromScript,high,"08018CA8 reads position, duration, radius and count. 1120 attaches these to the pickup position"
 9C2C,ColorFade_Queue,ColorFade_FromScript,high,08003B00 ColorFade_QueueCommand receives mode followed by up to eight values. 899 encodes RGB and time shift in seven
+9C3F,ProjectedSprite_Show,ScriptKeyframe_ShowFromScript,high,08055768 Clears the hidden flag on the matching entry. 994 then changes the frame
 9FB7,Inventory_SetUsePermissionFlags,Inventory_SetUsePermissionFlagsFromScript,high,"0816CD6C sets four item-use flags. 869 restricts the layout in boss rooms"
 9FFD,Player_Face,ScriptActor_SetFacingFromScript,high,0815CB20 ScriptActor_SetFacingFromScript calls PlayerCue_Face with the selected player and direction
 A16F,MovingPlatformManager,MovingPlatform_CreateManager,high,08103A84 allocates and updates the shared named actor pool. 1003 creates it beside the display tracks
@@ -155,7 +160,9 @@ E7CA,Sound_PlayTrackedSong,Sound_PlayTrackedSongFromScriptAlternate,high,"0822AE
 E881,CoffinBike,CoffinBike_CreateFromScript,high,0811AB38 0811A6C4 initializes the rider and callbacks. 1276 gives the two participants different starting positions and message keys
 EAAF,ReadSlidingDoorPosition,SlidingDoors_ScriptReadPosition,high,0801EB08 requires exactly one slot of matching ID before writing three reference outputs
 EAB4,ProjectedSprite_Add,ScriptKeyframe_AddFromScript,high,0805592C ScriptKeyframe_AddFromScript loads a CB05 resource and appends a frame with position and mirror set by 1058
+EBFF,ProjectedSprite_Hide,ScriptKeyframe_HideFromScript,high,08055740 Sets the hidden flag on the matching entry. 985 hides one of its two entries
 EC1F,Script_DiscardValueIfZero,Script_DiscardValueIfZero,high,0821B028 No message is emitted by this callback. The unused warning string in 1282 explains the memory limit of twenty entries
+ED1F,ProjectedSprite_SetMirror,ScriptKeyframe_SetMirrorFromScript,high,08055708 Sets or clears bit two of the projected display flags on the named entry
 EDE2,Background_ClearVisibilityFlag,Background_ClearVisibilityFlagFromScript,high,"08227D1C clears visibility before the dream transition in 6553"
 EF6F,SolarSmithTutorial,ResultTutorial_CreateTask,high,"0801DFB8 2129 passes 4925, the heating and hammer lesson, and a callback to return to the smith"
 EFE6,ScriptActor_Hide,ScriptActor_HideFromScript,high,"0815CA20 hides slot 0 in 6172 during the Carmilla scene"

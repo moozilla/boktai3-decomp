@@ -383,3 +383,15 @@ FEBB,f,kind,,080062C4 TerrainModifiers_Create kind
 95A8,l,health,,0800C7AC StrikeCrystal_Initialize defaults to 200. Resets to this value immediately on breaking
 95A8,n,count,,0800C7AC Life pickups per burst. EffectManager_SpawnParticlesAt caps count at four
 95A8,e,amount,,0800C7AC StrikeCrystal_ReceiveHit forwards this as amount for Player_RestoreLifeWithModifier
+8AF6,m,capacity,,08055B08 Number of entries allocated by Task_Create if the manager is absent
+44CD,n,tag,,080556D0 Tag read by ScriptKeyframe_FindFromScript
+44CD,p,frame,,080556D0 Index passed to Anim_LoadKeyframe
+65E1,n,tag,,08055794 Tag read by ScriptKeyframe_FindFromScript
+65E1,p,priority,,08055794 Assigned to keyframe.priority
+997B,n,tag,,080557BC Tag read by ScriptKeyframe_FindFromScript
+997B,f,frames,,080557BC Movement ticks until the target position is reached
+9C3F,n,tag,,08055768 Tag read by ScriptKeyframe_FindFromScript
+EBFF,n,tag,,08055740 Tag read by ScriptKeyframe_FindFromScript
+ED1F,n,tag,,08055708 Tag read by ScriptKeyframe_FindFromScript
+ED1F,f,mirror,,08055708 Nonzero sets display flag four
+EAB4,A,conditional_visibility,,0805592C When set the entry must be visible and GameState word 14 nonzero to display
