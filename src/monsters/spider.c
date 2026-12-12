@@ -485,20 +485,10 @@ void Spider_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     u16 script;
     u32 *stateFlags;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 3);
         SceneActorPlacement_PlayCategoryEventSound(actor);
         actor->base.defeatTimer = 60;
-        {
-            u32 index = (gRandomIndex + 1) & 1023;
-            u32 value;
-            gRandomIndex = index;
-            index *= 2;
-            {
-                const u16 *entry = (void *)(index + (u32)((const u16 *)0x0203B400));
-                value = *entry;
-            }
-            *((u8 *)actor + 0x2BA) = value;
-        }
+        actor->base.unknown2BA[0] = Random_NextSample();
         actor->base.unknown2BA[1] = 1;
     }
     if (SceneActorContact_ReadActorFlags(actor, 0x8000, &stateFlags))
@@ -526,13 +516,13 @@ void Spider_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         {
             u32 mask = 0x400;
             if (!((*stateFlags) & mask)) {
-                SceneActorBehavior_CallTerrainScript((void *)actor);
+                SceneActorBehavior_CallTerrainScript(&actor->base);
             }
         }
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
         MonsterInit_SetState(actor, 1, 0, 2);
     } else if (SceneActorVisibility_IsHidden(actor)) {
-        ActorShadow_Disable(((u8 *)actor) + 0x320);
+        ActorShadow_Disable(actor->base.shadow);
     } else {
         ActorShadow_Enable(actor->base.shadow);
     }
