@@ -136,3 +136,11 @@ staged late-game state, not a claim of finishing the game four times.
   screenshots matched the battery tests for 2, 3 and 4 completed laps,
   both before and after the correction. Use the one-byte patch for
   ordinary play because the trial restages the chest on each reload.
+
+`rewards.carry_flags()` follows the literal tests in 550 which pass
+one to 10421. There are 112 tests for 109 distinct flags. IDs 85, 86
+and 87 occur twice with the same effect. Each qualifying placement and
+collection bit links to these tests through `usage.field` with the role
+`carry_if_collected`. The current-lap bit is always reset independently.
+The table inspector shows the same rule as `carryIfCollected` per row
+because moving a reward leaves that flag's behavior in place.

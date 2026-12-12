@@ -202,3 +202,20 @@ class Rewards(unittest.TestCase):
             p.rebuild(edits, layout="redirect")
         with self.assertRaises(ValueError):
             rewards.restore_trial(5)
+
+    def test_next_lap_persistence(self):
+        kept = set(rewards.carry_flags())
+        self.assertEqual(len(kept), 109)
+        self.assertTrue({6, 7, 8, 9} <= kept)
+        self.assertNotIn(10, kept)
+        rows = rewards.describe(210)["rows"]
+        self.assertTrue(rows[7]["carryIfCollected"])
+        self.assertFalse(rows[8]["carryIfCollected"])
+        for field in ("item_placed", "item_collected"):
+            links = [r for r in usage.field(field)["uses"] if r["role"] == "carry_if_collected"]
+            self.assertEqual(len(links), 112)
+            self.assertEqual({r["index"] for r in links}, kept)
+            self.assertTrue(all(r["id"] == 550 and r["via"] == 10421 for r in links))
+            self.assertEqual({i for i in kept if sum(r["index"] == i for r in links) > 1}, {85, 86, 87})
+        self.assertFalse(any(r["role"] == "carry_if_collected" for r in
+                             usage.field("item_collected_this_lap")["uses"]))
