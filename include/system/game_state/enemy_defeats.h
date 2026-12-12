@@ -3,6 +3,19 @@
 
 #include "system/game_state/game_state.h"
 
+typedef char EnemyDefeatCountsSizeCheck[sizeof(struct EnemyDefeatCounts) == 0x48 ? 1 : -1];
+typedef char EnemyDefeatCategoryOffsetCheck[(u32) & ((struct GameState *)0)->defeats.ghoul == 0x53A
+                                                ? 1
+                                                : -1];
+typedef char
+    EnemyDefeatArmorOffsetCheck[(u32) & ((struct GameState *)0)->defeats.armor == 0x57E ? 1 : -1];
+typedef char EnemyDefeatBonusOffsetCheck[(u32) & ((struct GameState *)0)->targetFlagBonuses == 0x58A
+                                             ? 1
+                                             : -1];
+typedef char EnemyDefeatPlayerOffsetCheck[(u32) & ((struct GameState *)0)->defeatsByPlayer == 0x87C
+                                              ? 1
+                                              : -1];
+
 static inline void EnemyDefeats_Increment(s16 *count)
 {
     if (*count < 9999)
