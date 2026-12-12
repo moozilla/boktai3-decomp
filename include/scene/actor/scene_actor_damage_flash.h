@@ -3,6 +3,7 @@
 
 #include "scene/actor/scene_actor_palette.h"
 #include "scene/actor/scene_actor_state.h"
+#include "scene/motion/scene_actor_chase_types.h"
 
 void AnimData_SelectPaletteBank(void *, s32);
 
@@ -71,9 +72,8 @@ static inline u8 SceneActorDamage_IsDown(struct ChaseActor *actor, u16 flags)
 /* A fatal hit leaves only the down bit (0x40) and no pending hit. */
 static inline void SceneActorDamage_MarkDown(struct ChaseActor *actor, u16 *flags2D4)
 {
-    u32 zero = 0;
-    *flags2D4 = 0x40;
-    actor->base.field2E6 = zero;
+    ((struct SceneActorChaseFlags16 *)flags2D4)->value = 0x40;
+    actor->base.field2E6 = 0;
     SceneActorDamage_ClearHitReaction(actor);
 }
 

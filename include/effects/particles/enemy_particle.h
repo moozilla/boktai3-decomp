@@ -3,12 +3,15 @@
 
 #include "scene/collision/contact_swarm.h"
 
+struct EnemyParticle;
+typedef u32 (*EnemyParticleCallback)(struct EnemyParticle *, s32);
+
 struct EnemyParticleParams {
     u16 spriteFlags, lifetime;
     u8 unknown4[2];
     s8 angle, mode;
     u32 speed, flags;
-    void *callback;
+    EnemyParticleCallback callback;
     u32 resource, frame;
     s32 bank, gravity, verticalSpeed, height;
     s16 groundHeight, shadow;
@@ -32,6 +35,9 @@ struct EnemyParticlePool {
     u32 mask;
     struct EnemyParticle slots[16];
 };
+
+void EnemyAttackParticle_SetUpdateCallback(struct EnemyParticleParams *, EnemyParticleCallback);
+u32 EnemyAttackParticle_UpdateLifetime(struct EnemyParticle *, s32);
 
 typedef char EnemyParticleParamsSizeCheck[sizeof(struct EnemyParticleParams) == 0x38 ? 1 : -1];
 typedef char EnemyParticleSizeCheck[sizeof(struct EnemyParticle) == 0xB0 ? 1 : -1];
