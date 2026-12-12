@@ -513,7 +513,7 @@ def earlier_copy(draft, a, b, uid, dest, source):
         return earlier_local(draft.points, a, b, uid)
 
 
-def replay(scope, src, func, wd, knob, setting, expected=None, copy=None):
+def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=None):
     """Recompute real target bytes without -g. Do not overwrite the baseline dumps."""
     with TemporaryDirectory(dir=wd) as folder:
         path = Path(folder) / "names.txt"
@@ -526,6 +526,13 @@ def replay(scope, src, func, wd, knob, setting, expected=None, copy=None):
         mismatch = abs(len(data) - size) + sum(x != y for x, y in zip(data, target))
         evidence = {"verdict": f"{mismatch} bytes differ" if mismatch else f"exact ({size} bytes)",
                     "knob": f"{knob}={setting}", "mismatch": mismatch}
+        if chain:
+            import priority_chain
+            group, delta = chain
+            records = scope.alloc_records(folder, func, global_order=True)
+            if not (order := priority_chain.order_after(group, records, delta)):
+                return {"verdict": "priority control not confirmed", "knob": evidence["knob"]}
+            evidence["order"] = order
         if expected is not None:
             victim, last, h = expected
             name = scope.dump_func(wd, func)
@@ -749,19 +756,25 @@ def run(scope, src, func, env, against=None):
     locations = scope.uid_locations(wd) if seen else {}
     copies = list(reload_adds(draft.rtl, scope.insn_list(wd, "greg"), scope.hard_of(wd))) if seen else []
     args = list(constant_args(draft.rtl)) if seen else []
+    import priority_chain
+    solved = priority_chain.diagnose(scope, draft, func, conflicts, trials, replay, priority)
+    measured = {(t["group"][0], t["delta"]): t for t in trials if t["kind"] == "cycle"}
     handled = local_ties(scope, draft, func, exact, links, trials)
     for a, b in decisions(values, seen, conflicts):
-        if a.block in handled:
+        if a.block in handled or tuple(sorted((a.pseudo, b.pseudo))) in solved:
             continue
         delta = max(1, b.priority - a.priority + 1)
-        result = replay(scope, src, func, wd, "AGBCC_PRI", f"{a.pseudo}:+{delta}")
+        entry = measured.get((a.pseudo, delta))
+        if entry is None:
+            result = replay(scope, src, func, wd, "AGBCC_PRI", f"{a.pseudo}:+{delta}")
+            entry = dict(kind="priority", result=result)
+            trials.append(entry)
         thresholds = limits(a, b)
         hidden = witnesses(scope, wd, a, b, draft.points, draft.rtl)
-        trials.append(dict(kind="priority", contender=a.pseudo, occupant=b.pseudo,
-                           result=result, limits=thresholds, hidden=hidden))
-        print(f"  priority  p{a.pseudo} before p{b.pseudo}  +{delta}  {result['verdict']}")
+        entry.update(contender=a.pseudo, occupant=b.pseudo, limits=thresholds, hidden=hidden)
+        print(f"  priority  p{a.pseudo} before p{b.pseudo}  +{delta}  {entry['result']['verdict']}")
         if exact:
-            trials[-1]["reference"] = explain_change(draft, exact, links, a, b)
+            entry["reference"] = explain_change(draft, exact, links, a, b)
         if thresholds:
             alternatives = [f"p{a.pseudo} +{thresholds['add_refs']} weighted refs"]
             for v, key, sign in ((a, "shorten", "-"), (b, "extend_other", "+")):

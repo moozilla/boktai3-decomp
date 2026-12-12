@@ -481,6 +481,18 @@ if the inverse trace is missing. No diagnostic settings go into a matching build
   agree across reload after the substitution. Ambiguous alignments among
   repeated operations provide no evidence, even on a single paired row.
   See `transfers` in the JSON for the binding and the neighboring UID.
+* A cycle of global owners can be a single priority change across multiple
+  competitors. The mover can be either the first or last by rank. The hard
+  numbers themselves may wrap around after evicting a local. `priority_chain.py`
+  requires a closed cycle of unambiguous operand demands with all owners
+  conflicting. It replays each distinct tie and strict crossing and checks
+  the new ranks and registers. When unit weights would clear the final
+  threshold, look at the printed uses inside loops. For simple field stores
+  wrapped in one or more one-shot macros, the tool tries the corresponding
+  plain C assignments in an isolated file. A suggested edit matched both
+  modes. A second trace can confirm the post-edit references and priority.
+  Check the whole unit separately. See the
+  [Ghost example](../../notes/scope-inverse_2026-12-12.md#ghost-at-08096d38).
 * One priority reversal per conflicting owner pair is replayed on the plain
   compiler path. The strict crossing thresholds hold other quantities fixed.
   Local spans count two slots per instruction. The listed vanished instructions

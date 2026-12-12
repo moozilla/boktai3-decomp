@@ -229,11 +229,11 @@ def shared_base(scope, wd, src, plan):
         return dict(uid=uid, pseudo=reg, uses=uses, expanded=len(adds["rtl"]))
 
 
-def exact_edit(scope, src, func, directory, edits, body):
+def exact_edit(scope, src, func, directory, edits, body, expanded_edits=None):
     """Verify just the requested preprocessed tokens changed, and both
     compile modes match the complete ROM function in the isolated trial."""
     changed = replace_lines(body, edits)
-    expected = replace_lines(scope.preprocess(src, {}, func), edits, src)
+    expected = replace_lines(scope.preprocess(src, {}, func), expanded_edits or edits, src)
     if not changed or not expected:
         return
     path = Path(directory) / Path(src).name
