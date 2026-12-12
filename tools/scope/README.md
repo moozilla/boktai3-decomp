@@ -529,6 +529,16 @@ if the inverse trace is missing. No diagnostic settings go into a matching build
   copy vanishes at reload but contributes two slots to the projection's
   span. A scalar literal gets propagated too early. Evidence for a timing
   change says nothing about whether a made-up field belongs in the source.
+* A global field address can win **without** a priority change. For two
+  stores separated by a conditional call, `AGBCC_TRYFIELD=P:FUNC` splits
+  the address at a single field overwrite. Between CSE2 and flow, it
+  copies P just before the call and uses the new pseudo in the following
+  store. A local copy crossing the call can reserve the desired saved
+  register before global allocation runs. Inverse checks that P crosses
+  no calls afterwards, the new local crosses one, both get the same hard
+  register and the owner gets the ROM's other register. The result tests
+  a lifetime hypothesis. An extra C alias there normally disappears in
+  CSE1.
 * A rotation ending at r7 can also come from an early **local**. The model
   requires a complete conflicting suffix of r4 through r7. It looks for a later
   high-register resident with lower references per live instruction than the

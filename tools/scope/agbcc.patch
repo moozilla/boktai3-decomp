@@ -1921,7 +1921,7 @@
 +       All functions are complete. Skip serializing the debug sections. */
 +    if (write_symbols == DWARF2_DEBUG
 +        && !(getenv("AGBCC_SERVER") && getenv("AGBCC_BYTES_ONLY")))
-@@ -2970,1 +2973,67 @@
+@@ -2970,1 +2973,135 @@
 -    /* We are no longer anticipating cse in this function, at least.  */
 +    /* Diagnostic only. If a call argument becomes constant in combine
 +       instead of CSE, its pseudo can survive until reload. Model this
@@ -1989,8 +1989,76 @@
 +            }
 +        }
 +    }
++    /* Scope. Test a field address dying at a call-boundary copy.
++       Select by pseudo + function, since insn UIDs differ with -g.
++       Only split a unique fallthrough of the form
++           branch; r0 = call(); tmp = r0; *addr = (narrow)tmp.
++       Let normal flow, local/global allocation and reload decide whether
++       the copy is free and whether the address still needs a saved reg.  */
++    if (getenv("AGBCC_TRYFIELD"))
++    {
++        extern char *current_function_name;
++        const char *probe = getenv("AGBCC_TRYFIELD");
++        int p, n = 0;
++        rtx i, call = NULL_RTX, store = NULL_RTX;
++        if (sscanf(probe, "%d:%n", &p, &n) == 1 && n
++            && !strcmp(probe + n, current_function_name)
++            && p >= FIRST_PSEUDO_REGISTER && p < max_reg_num())
++        {
++            for (i = insns; i; i = NEXT_INSN(i))
++            {
++                rtx prev, tmp, after, dest, src;
++                if (GET_CODE(i) != CALL_INSN || GET_CODE(PATTERN(i)) != SET
++                    || GET_CODE(SET_DEST(PATTERN(i))) != REG
++                    || REGNO(SET_DEST(PATTERN(i))) != 0
++                    || GET_CODE(SET_SRC(PATTERN(i))) != CALL)
++                    continue;
++                prev = prev_nonnote_insn(i);
++                tmp = next_nonnote_insn(i);
++                if (!prev || GET_CODE(prev) != JUMP_INSN
++                    || !tmp || GET_CODE(tmp) != INSN || GET_CODE(PATTERN(tmp)) != SET
++                    || GET_CODE(SET_DEST(PATTERN(tmp))) != REG
++                    || REGNO(SET_DEST(PATTERN(tmp))) == p
++                    || !rtx_equal_p(SET_SRC(PATTERN(tmp)), SET_DEST(PATTERN(i))))
++                    continue;
++                after = next_nonnote_insn(tmp);
++                if (!after || GET_CODE(after) != INSN || GET_CODE(PATTERN(after)) != SET)
++                    continue;
++                dest = SET_DEST(PATTERN(after));
++                src = SET_SRC(PATTERN(after));
++                if (GET_CODE(src) == SUBREG && SUBREG_WORD(src) == 0)
++                    src = SUBREG_REG(src);
++                if (!rtx_equal_p(src, SET_DEST(PATTERN(tmp))) || GET_CODE(dest) != MEM
++                    || GET_CODE(XEXP(dest, 0)) != REG || REGNO(XEXP(dest, 0)) != p
++                    || GET_MODE(XEXP(dest, 0)) != SImode || MEM_VOLATILE_P(dest))
++                    continue;
++                if (store)
++                {
++                    store = NULL_RTX;
++                    break;
++                }
++                call = i;
++                store = after;
++            }
++            if (store)
++            {
++                char *path = getenv("AGBCC_DUMPPRI");
++                FILE *log = path ? fopen(path, "a") : NULL;
++                rtx dest = SET_DEST(PATTERN(store));
++                rtx val = gen_reg_rtx(SImode);
++                emit_insn_before(gen_rtx(SET, VOIDmode, val, XEXP(dest, 0)), call);
++                SET_DEST(PATTERN(store)) = change_address(dest, VOIDmode, val);
++                INSN_CODE(store) = -1;
++                if (log)
++                {
++                    fprintf(log, "W %s %d %d\n", current_function_name, p, REGNO(val));
++                    fclose(log);
++                }
++            }
++        }
++    }
 +    /* We are no longer anticipating cse in this function, at least.  */
-@@ -3613,7 +3682,9 @@
+@@ -3613,7 +3750,9 @@
          flag_caller_saves = 1;
          flag_force_mem = 1;
          flag_regmove = 1;
