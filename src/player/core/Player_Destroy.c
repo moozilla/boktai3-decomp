@@ -20,8 +20,8 @@ s32 Player_Destroy(struct Player *p)
     Player_DestroyEffects(p);
     Player_UnregisterSceneMessageReceiver(p);
     Player_StopActionSounds(p);
-    gPlayerPendingActor = 0;
-    gPlayerNotificationPending = 0;
+    gPlayerGrabTarget = NULL;
+    gPlayerGrabReleasePending = 0;
     gPlayers[p->movementRequestBlocked] = 0;
     gPlayerCount--;
     gPlayerEffectPendingCount = 0;

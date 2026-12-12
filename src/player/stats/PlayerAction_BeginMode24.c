@@ -17,7 +17,7 @@ void PlayerAction_BeginMode24(struct Player *p)
     p->positionResetCounter = 0;
     p->positionResetState = 0;
     p->particleEmissionCount = 0;
-    gPlayerPendingActor = 0;
-    gPlayerNotificationPending = 0;
+    gPlayerGrabTarget = NULL;
+    gPlayerGrabReleasePending = 0;
     ActorSequence_Begin(p, 0x18, 0);
 }

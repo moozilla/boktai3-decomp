@@ -18,8 +18,8 @@ s32 Player_TryStartStun(struct Player *p, s32 duration, s32 force)
         p->positionResetCounter = 0;
         p->positionResetState = 0;
         p->particleEmissionCount = 0;
-        gPlayerPendingActor = 0;
-        gPlayerNotificationPending = 0;
+        gPlayerGrabTarget = NULL;
+        gPlayerGrabReleasePending = 0;
     }
     if (p->kind == 1 && p->tetherMode != 0x1A) {
         if (!p->positionResetTimer) {

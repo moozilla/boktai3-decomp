@@ -1,4 +1,5 @@
 #include "global.h"
+#include "player/attack/player_grab.h"
 #include "player/player.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
@@ -8,7 +9,6 @@ void ActorSequence_Begin(struct Player *, s32, s32);
 void Player_BeginDirectionSequence(struct Player *, u32);
 void Player_StopMovementEffects(struct Player *);
 void Player_SubtractActionGauge(struct Player *, s32);
-void sub_08249244(void *, s32, s32, void *);
 s32 Player_TestTetherActionInput(struct Player *);
 void Sound_PlaySong(u32);
 s32 Trigger_TryOpenNearby(void *);
@@ -107,17 +107,7 @@ s32 Player_SelectActionSequence(struct Player *p)
                 ActorSequence_Begin(p, 0x1E, 0);
         } else
             ActorSequence_Begin(p, 0x1D, 0);
-        if (gPlayerPendingActor && gPlayerNotificationPending) {
-            struct PlayerPendingNotification *notification = gPlayerPendingActor;
-            if (!(notification->flags & 1)) {
-                if (notification->flags & 0x10)
-                    sub_08249244(notification->receiver, 1, 60, notification->callback);
-                else
-                    sub_08249244(notification->receiver, 1, 60, notification->callback);
-            }
-            gPlayerPendingActor = 0;
-            gPlayerNotificationPending = 0;
-        }
+        PlayerGrab_ReleasePending();
         Player_StopMovementEffects(p);
         return 0;
     }

@@ -114,12 +114,6 @@ s32 EffectGroup_Spawn(void *, s32, s32, struct SceneVec *);
 
 void Player_EmitQueuedEffects(struct Player *);
 
-struct PlayerPendingNotification {
-    void *receiver;
-    u32 flags;
-    void (*callback)(void *, s32, s32);
-};
-
 s32 Player_EnableStatGaugeFromScript(void);
 s32 Player_EnableStatGaugeAndHistoryFromScript(void);
 s32 Player_RestrictActionRequestsFromScript(void);
