@@ -23,6 +23,7 @@
                                 or STRUCT's member at each offset
   scope.py FILE.c shape         the diff with low registers blanked: order and instruction differences only
   scope.py FILE.c frame         stack slots, ROM against draft, with the pseudo (C variable) in each
+  scope.py FILE.c inverse [FUNC] [--against EXACT.c]  infer priority races and missing local evictions
   scope.py FILE.c preorder      the ROM's order of PRE's spilled field addresses against gcse's hash table:
                                 the table sizes (insn counts) and pseudo renumberings that give it, and the
                                 body lines whose offsets an inline helper folds (fewer insns, same code)
@@ -1575,10 +1576,12 @@ def dump_func(wd, func):
     the ROM symbol, so FUNC falls back to the only function recorded there."""
     path = os.path.join(wd, "names.txt")
     seen = []
-    for ln in open(path) if os.path.exists(path) else []:
-        p = ln.split()
-        if len(p) > 1 and p[0] in "GLRF" and p[1] not in seen:
-            seen.append(p[1])
+    if os.path.exists(path):
+        with open(path) as trace:
+            for ln in trace:
+                p = ln.split()
+                if len(p) > 1 and p[0] in "GLRF" and p[1] not in seen:
+                    seen.append(p[1])
     return func if func in seen or len(seen) != 1 else seen[0]
 
 
@@ -8945,6 +8948,10 @@ def validate_cli(args):
     elif rest and rest[0] == "pins":
         if len([a for a in rest if a != "--all"]) > 2:
             cli_error("FILE.c pins [FUNC] [--all]")
+    elif "inverse" in rest:
+        words = rest[:-2] if rest[-2:-1] == ["--against"] and rest[-1].endswith(".c") else rest
+        if "inverse" not in words or len(words) > 2 or "--against" in words:
+            cli_error("FILE.c inverse [FUNC] [--against EXACT.c]")
     elif any(a in rest for a in ("probe", "shape", "frame", "preorder", "hoist", "giv", "spill", "pre", "calls")):
         if len(rest) > 2:
             cli_error("FILE.c COMMAND [FUNC]")
@@ -9154,6 +9161,17 @@ def main():
         rest.remove("hoist")
         func = source_function(src, rest[0] if rest else None)
         return cmd_hoist(src, func, env)
+    if "inverse" in rest:
+        import inverse
+        rest.remove("inverse")
+        against = None
+        if "--against" in rest:
+            against = rest[-1]
+            rest = rest[:-2]
+            if not os.path.isfile(os.path.join(ROOT, against)):
+                cli_error("FILE.c inverse [FUNC] [--against EXACT.c]", f"{against}: source file not found")
+        func = source_function(src, rest[0] if rest else None)
+        return inverse.run(sys.modules[__name__], src, func, env, against)
     if "preorder" in rest:  # FILE.c preorder [FUNC]: the ROM's PRE slot order against gcse's hash table
         rest.remove("preorder")
         func = source_function(src, rest[0] if rest else None)

@@ -1,0 +1,524 @@
+"""Invert one-register allocation decisions using the entire aligned function.
+
+Keep observations (ROM/draft operand pairs), predictions (one allocator
+change sufficient under a fixed conflict graph), and replays separate.
+A matching replay is a hypothesis about the C, never an acceptance test.
+"""
+from __future__ import annotations
+
+import csv
+from collections import defaultdict
+from dataclasses import dataclass, replace
+from itertools import combinations
+import json
+from pathlib import Path
+import re
+from tempfile import TemporaryDirectory
+
+
+@dataclass(frozen=True)
+class Allocation:
+    pseudo: int
+    hard: int
+    refs: int
+    live: int
+    priority: int
+    # A placed local has a block and half-open slot interval. Global order
+    # is the actual order of allocnos, including the compiler's tie-break.
+    block: int | None = None
+    start: int = 0
+    rank: int = 0
+    calls: int = 0
+
+    def overlaps(self, other, conflicts):
+        if self.block != other.block:
+            return False
+        if self.block is None:
+            return other.pseudo in conflicts.get(self.pseudo, ((), ()))[0]
+        return self.start < other.start + other.live and other.start < self.start + self.live
+
+
+def bindings(lines, function):
+    """Map exact tied members, slots and inlined formals. Never guess from adjacent copies."""
+    members, points, formals = {}, defaultdict(dict), defaultdict(list)
+    references = defaultdict(list)
+    for line in lines:
+        p = line.rstrip().split(maxsplit=8)
+        if len(p) < 3 or p[0] != "inverse" or p[2] != function:
+            continue
+        if p[1] == "qty":
+            block, head, reg, size = map(int, p[3:])
+            members[reg] = (head, size)
+        elif p[1] == "point":
+            block, slot, uid = map(int, p[3:])
+            points[block][slot] = uid
+        elif p[1] == "ref":
+            references[int(p[3])].append((int(p[4]), int(p[5]), p[6]))
+        elif p[1] == "arg":
+            formals[int(p[3])].append(f"{p[4]}.{p[5]} at {Path(p[8]).name}:{p[7]}")
+    return members, points, formals, references
+
+
+REG = re.compile(r"\b(?:r\d+|sb|sl|fp|ip|sp|lr|pc)\b")
+
+
+def observations(scope, rows, rtl, hard, owners, operands):
+    """Return owner -> requested register -> witness insns, retaining contradictions.
+
+    Matched uses must be included. A draft can tie an input to a result
+    while the ROM needs two different registers. Voting hides exactly that
+    evidence. Skip reload-only copies, ambiguous bindings and reordered inputs.
+    """
+    seen = defaultdict(lambda: defaultdict(list))
+    for row in rows:
+        uid, rom, draft = row.get("uid"), row.get("rom"), row.get("draft")
+        if uid not in rtl or not rom or not draft or REG.sub("_", rom) != REG.sub("_", draft):
+            continue
+        src, dst = scope.reg_nums(draft), scope.reg_nums(rom)
+        if not src or len(src) != len(dst) or scope.commuted_register_operands(rom, draft):
+            continue
+        candidates = defaultdict(set)
+        for reg, word in scope.register_words(rtl[uid]):
+            if reg < 16:
+                candidates[reg].add(None)
+            elif reg in hard:
+                candidates[hard[reg] + word].add(owners.get(reg))
+        # The Thumb multiply has one tied input. Its destination and that
+        # input can both change positions when the operands are exchanged.
+        ambiguous = (len(src) == 3 and draft.split()[0] in ("adds", "add", "muls", "mul", "ands",
+                     "and", "orrs", "orr", "eors", "eor") and src[1] != dst[1] and src[2] != dst[2])
+        for i, (got, want) in enumerate(zip(src, dst)):
+            if i and ambiguous:
+                continue
+            choices = candidates[got]
+            if len(choices) == 1 and None not in choices:
+                p = next(iter(choices))
+                operands[row["rom_addr"], i] = p
+                witnesses = seen[p][want]
+                if uid not in witnesses:
+                    witnesses.append(uid)
+    return seen
+
+
+def allocations(scope, wd, func, members, widths, hard):
+    """Exclude multiword quantities, displaced locals and shared reload registers."""
+    glob = scope.alloc_records(wd, func, global_order=True)
+    records = scope.alloc_records(wd, func)
+    placed = {p for p, r in records.items() if r[0] == "L"}
+    # The L records describe heads. A quantity that failed local allocation
+    # is split back into its individual pseudos before global allocation.
+    owners, values, occupied = {}, {}, set()
+    for p, (head, size) in members.items():
+        if head not in placed:
+            continue
+        _, block, pri, birth, death, refs, h = records[head]
+        occupied.update(range(h, h + size))
+        if size == 1 and hard.get(p) == h:
+            owners[p] = head
+            values[head] = Allocation(head, h, refs, death - birth, pri, block, birth)
+    for p, (_, rank, pri, refs, live, calls, h) in glob.items():
+        if p in owners or p in placed or h < 0 or live <= 0 or widths.get(p) != 1 or hard.get(p) != h:
+            continue
+        owners[p] = p
+        values[p] = Allocation(p, h, refs, live, pri, rank=rank, calls=calls)
+    return owners, values, occupied
+
+
+def decisions(values, seen, conflicts):
+    """Competing decisions, not one suggestion per differing operand."""
+    changed = {p: next(iter(wants)) for p, wants in seen.items()
+               if p in values and len(wants) == 1 and values[p].hard not in wants}
+    for p, want in changed.items():
+        contender = values[p]
+        for q in changed:
+            occupant = values[q]
+            if occupant.hard != want or not contender.overlaps(occupant, conflicts):
+                continue
+            if contender.block is None and occupant.rank >= contender.rank:
+                continue
+            if occupant.priority < contender.priority:
+                continue
+            yield contender, occupant
+
+
+def reservations(values, seen, conflicts, occupied):
+    """Invert the 'one register late' case of global.c:find_reg.
+
+    Suppose a clique receives r4,r5,r6,r7 but wants r5,r6,r7,r4. Besides
+    ranking the last value first, an earlier local can occupy r4 until the
+    last value runs out of low registers. Bound this model to a complete
+    suffix of the low saved bank and one otherwise unused physical register.
+    Global rank uses log2(refs); local eviction compares *plain* density.
+    """
+    for last, first in decisions(values, seen, conflicts):
+        h = first.hard
+        if last.block is not None or last.hard != 7 or not 4 <= h < 7 or h in occupied:
+            continue
+        group = [x for p, x in values.items() if x.block is None and h <= x.hard <= 7
+                 and first.rank <= x.rank <= last.rank
+                 and set(seen.get(p, ())) == {h if x.hard == 7 else x.hard + 1}]
+        group.sort(key=lambda x: x.rank)
+        if [x.hard for x in group] != list(range(h, 8)):
+            continue
+        if not all(a.overlaps(b, conflicts) for a, b in combinations(group, 2)):
+            continue
+        for v in values.values():
+            if (v.block is None and 8 <= v.hard <= 12 and v.rank > last.rank and not v.calls
+                    and h not in conflicts.get(v.pseudo, ((), ()))[1]
+                    and 0 < v.refs * last.live < last.refs * v.live
+                    and all(v.overlaps(x, conflicts) for x in group)):
+                yield v, last, h
+
+
+def priority(refs, span):
+    """Integer cast of the global and local single-word double expression."""
+    return int(((refs.bit_length() - 1) * refs / span) * 10000)
+
+
+def limits(contender, occupant):
+    """Strict integer thresholds for fixed refs and for fixed lifetime.
+
+    Compute the int cast of the same double expression used by agbcc.
+    A local instruction occupies two slots. Do not promise that a tie
+    will break in our favor (in particular for two or three quantities).
+    """
+    a, b = contender, occupant
+    if any(v.live < 1 or v.refs < 1 or priority(v.refs, v.live) != v.priority for v in (a, b)):
+        return {}
+    step = 2 if a.block is not None else 1
+
+    def minimum(test, maximum=None):
+        lo, hi = 0, 1
+        while not test(hi):
+            if maximum is not None and hi >= maximum:
+                return None
+            hi *= 2
+            if maximum is not None:
+                hi = min(hi, maximum)
+        while lo + 1 < hi:
+            mid = (lo + hi) // 2
+            if test(mid):
+                hi = mid
+            else:
+                lo = mid
+        return hi
+
+    return {
+        "add_refs": minimum(lambda d: priority(a.refs + d, a.live) > b.priority),
+        "shorten": minimum(lambda n: priority(a.refs, a.live - n * step) > b.priority,
+                           (a.live - 1) // step) if a.live > step else None,
+        "extend_other": minimum(lambda n: priority(b.refs, b.live + n * step) < a.priority)
+                        if a.priority else None,
+    }
+
+
+def address_pairs(value, ram):
+    """Distinct EWRAM symbol starts whose sum is VALUE."""
+    return [(a, value - a) for a in sorted(ram)
+            if 0x02000000 <= a < value - a < 0x02040000 and value - a in ram]
+
+
+def cancelled_base(scope, wd, src, reg):
+    """Find an explicit (base + index) - base feeding an EWRAM access in flow.
+
+    A vestigial sum of two RAM addresses may have come from heap-capacity
+    arithmetic. Require a straight-line dependency and a unique symbolic
+    decomposition. This is a clue about source structure, never a proof.
+    """
+    r = r"\(reg(?:/\w)*:SI (\d+)\)"
+    const = re.compile(r"\(set " + r + r" \(const_int (\d+)\)\)")
+    op = re.compile(r"\(set " + r + r" \((plus|minus):SI " + r +
+                    r" (?:\(const_int (\d+)\)|" + r + r")\)\)")
+    definitions = [(uid, int(m[2])) for uid, _, rtl in scope.insn_list(wd, "flow")
+                   if (m := const.match(rtl)) and int(m[1]) == reg]
+    if len(definitions) != 1:
+        return
+    origin, value = definitions[0]
+    with (Path(scope.ROOT) / "symbols/ram.csv").open() as stream:
+        ram = {int(row["addr"], 16): row["name"] for row in csv.DictReader(stream)}
+    pairs = address_pairs(value, ram)
+    if len(pairs) != 1:
+        return
+    a, b = pairs[0]
+    for _, insns, *_ in scope.flow_blocks(wd):
+        index, offset = set(), set()
+        for uid, _, rtl in insns:
+            m = op.search(rtl)
+            if not m:
+                if dest := re.search(r"\(set " + r, rtl):
+                    index.discard(int(dest[1]))
+                    offset.discard(int(dest[1]))
+                continue
+            dest, kind, left, k, right = m.groups()
+            dest, left = int(dest), int(left)
+            right = int(right) if right else None
+            if kind == "plus" and left in offset and k and int(k) in ram:
+                table = int(k)
+                return dict(value=f"0x{value:08X}", symbols=[ram[a], ram[b]], table=ram[table],
+                            offset=table - b, origin=origin, use=uid,
+                            statement=scope.source_statement(wd, src, origin)[1])
+            difference = kind == "minus" and right == reg and left in index
+            index.discard(dest)
+            offset.discard(dest)
+            if kind == "plus" and reg in (left, right):
+                index.add(dest)
+            if difference:
+                offset.add(dest)
+
+
+def witnesses(scope, wd, a, b, points, rtl):
+    """Instructions counted on only one side of a race that then disappear.
+
+    A vanished instruction is a possible source lever, not a guaranteed
+    removable instruction. Omitting one before both values die would
+    shorten both spans. Exclude those shared slots.
+    """
+    if a.block is not None:
+        slots = points[a.block]
+        def span(v):
+            return {uid for k, uid in slots.items() if v.start < k < v.start + v.live}
+        after = {u for u, _, _ in scope.insn_list(wd, "greg")}
+    else:
+        def span(v):
+            return {uid for uid, _ in scope.live_insns(wd, v.pseudo)}
+        after = set(rtl)
+    left, right = span(a), span(b)
+    if a.block is None and (len(left) != a.live or len(right) != b.live):
+        return {}
+    return {"only_contender": sorted(left - right - after), "only_occupant": sorted(right - left - after)}
+
+
+def replay(scope, src, func, wd, knob, setting, expected=None):
+    """Recompute real target bytes without -g. Do not overwrite the baseline dumps."""
+    with TemporaryDirectory(dir=wd) as folder:
+        path = Path(folder) / "names.txt"
+        result = scope.fast_compile(src, func, {knob: setting, "AGBCC_DUMPPRI": str(path)}, plain=True)
+        if result is None or not path.is_file():
+            return {"verdict": "no replay available"}
+        data, addr, _ = result
+        size = scope.inventory()[2][scope.rom_name(src, func)]
+        target = scope.rom_bytes()[scope.off(addr):scope.off(addr) + size]
+        mismatch = abs(len(data) - size) + sum(x != y for x, y in zip(data, target))
+        evidence = {"verdict": f"{mismatch} bytes differ" if mismatch else f"exact ({size} bytes)",
+                    "knob": f"{knob}={setting}", "mismatch": mismatch}
+        if expected is not None:
+            victim, last, h = expected
+            name = scope.dump_func(wd, func)
+            marker = f"T {name} {victim} {h}"
+            comparison, evicted = scope.local_takeovers(folder, name).get((last, h), (None, []))
+            if marker not in path.read_text().splitlines() or not comparison or victim not in evicted:
+                return {"verdict": "predicted eviction did not occur", "knob": evidence["knob"]}
+            evidence["comparison"] = comparison
+        return evidence
+
+
+
+def source_label(scope, wd, src, value, formals, refs, rtl):
+    """Label anonymous addresses by the actual defining statement."""
+    if value.pseudo in formals:
+        return formals[value.pseudo][0]
+    defs = [uid for uid, _, op in refs if op == "set"]
+    if len(defs) == 1:
+        uid = defs[0]
+        loc, text = scope.source_statement(wd, src, uid)
+        if text:
+            kind = "address" if "(plus:SI " in rtl.get(uid, "") and any(
+                f"(reg:SI {value.pseudo})" in insn and "(mem" in insn for insn in rtl.values()) else "set"
+            return f"{kind} at {loc}  {text[:96]}"
+    return "(unnamed)"
+
+
+@dataclass
+class Snapshot:
+    source: str
+    wd: str
+    info: dict
+    values: dict
+    seen: dict
+    operands: dict
+    refs: dict
+    names: dict
+    owners: dict
+    occupied: set
+    points: dict
+    rtl: dict
+    evictions: list
+
+    def label(self, p):
+        return f"p{p} {self.names.get(p, '(unnamed)')}"
+
+
+def capture(scope, src, func, reference=False):
+    diff, info = scope.score(src, func, {"AGBCC_INVERSE": "1"}, full=True)
+    wd = info["wd"]
+    if info.get("g_differs"):
+        raise SystemExit(f"{src} has different -g and plain bytes. Cannot map register demands.")
+    if reference and diff:
+        raise SystemExit(f"{src} must already match the ROM to be a reference.")
+    name = scope.dump_func(wd, func)
+    with (Path(wd) / "stderr.txt").open() as stream:
+        members, points, formals, references = bindings(stream, name)
+    if not points:
+        raise SystemExit("No inverse trace. Rebuild scope's diagnostic compiler with tools/scope/build_agbcc.sh.")
+    insns = scope.insn_list(wd, "lreg")
+    rtl = {uid: r for uid, _, r in insns}
+    hard = scope.hard_of(wd)
+    owners, values, occupied = allocations(scope, wd, func, members, scope.register_widths(insns), hard)
+    rows = []
+    if diff:
+        rows = json.loads((Path(wd) / "diff.json").read_text())
+    elif reference:
+        target = scope.rom_name(src, func)
+        _, addresses, sizes = scope.inventory()
+        addr = addresses[target]
+        data = scope.rom_bytes()[scope.off(addr):scope.off(addr) + sizes[target]]
+        ranges = info.get("data")
+        if ranges is None:
+            ranges = scope.mapping_ranges(str(Path(wd) / "u.o"), info["obj_offset"], len(data))
+        lines = scope.decode(data, addr, ranges)
+        ann = scope.draft_annotations(wd, info["obj_name"], lines, info["obj_offset"], info.get("lines"), ranges)
+        rows = [{"rom_addr": f"{addr+row[0]:08X}", "uid": ann.get(row[0], {}).get("uid"),
+                 "rom": row[2], "draft": row[2]} for row in lines]
+    operands, refs = {}, defaultdict(list)
+    for p, counts in references.items():
+        if p in owners:
+            refs[owners[p]].extend(counts)
+    seen = observations(scope, rows, rtl, hard, owners, operands)
+    names = scope.pseudo_names(wd, func)
+    for p, wants in seen.items():
+        if p not in names and (len(wants) > 1 or values[p].hard not in wants):
+            names[p] = source_label(scope, wd, src, values[p], formals, refs[p], rtl)
+    evictions = [dict(pseudo=p, hard=h, victims=victims, comparison=cmp)
+                 for (p, h), (cmp, victims) in scope.local_takeovers(wd, func).items() if cmp]
+    return Snapshot(src, wd, info, values, seen, operands, refs, names, owners, occupied, points, rtl, evictions)
+
+
+def correspondence(draft, exact):
+    """A one-to-one owner mapping by aligned ROM address *and operand index*.
+
+    Never use pseudo numbers or spellings to transfer evidence between
+    compiles. Suppress any owners with a split or merge in the observed uses.
+    """
+    forward, backward = defaultdict(set), defaultdict(set)
+    for key, p in draft.items():
+        if key in exact:
+            q = exact[key]
+            forward[p].add(q)
+            backward[q].add(p)
+    return {p: q for p, qs in forward.items() if len(qs) == 1 for q in qs if len(backward[q]) == 1}
+
+
+def explain_change(draft, exact, links, a, b):
+    """Which single factor from the exact source would actually invert this pair?"""
+    if a.pseudo not in links or b.pseudo not in links:
+        return
+    x, y = exact.values[links[a.pseudo]], exact.values[links[b.pseudo]]
+    if any(v.live <= 0 or v.refs <= 0 or v.priority != priority(v.refs, v.live)
+           or (v.block is None) != (a.block is None) for v in (a, b, x, y)):
+        return
+    factors = []
+    for key in ("refs", "live"):
+        u, v = replace(a, **{key: getattr(x, key)}), replace(b, **{key: getattr(y, key)})
+        if priority(u.refs, u.live) > priority(v.refs, v.live):
+            factors.append(key)
+    print(f"    Exact source  p{x.pseudo} {x.refs}/{x.live} vs p{y.pseudo} {y.refs}/{y.live}")
+    if factors:
+        print("    Sufficient to reverse priority  " + " or ".join(factors))
+    elif x.priority <= y.priority:
+        print("    Exact source also has the lower priority. Check other allocation mechanisms.")
+    changes = []
+    for u, v in ((a, x), (b, y)):
+        left, right = draft.refs.get(u.pseudo, ()), exact.refs.get(v.pseudo, ())
+        if u.refs == v.refs or sum(r[1] for r in left) != u.refs or sum(r[1] for r in right) != v.refs:
+            continue
+        reason = "reference count" if len(left) != len(right) else "reference weights"
+        print(f"    p{u.pseudo} {reason}  {len(left)} events ({u.refs} weighted) here,"
+              f" {len(right)} ({v.refs} weighted) in exact source")
+        changes.append(dict(pseudo=u.pseudo, reason=reason, draft=left, exact=right))
+    return dict(contender=vars(x), occupant=vars(y), sufficient=factors, changes=changes)
+
+
+def run(scope, src, func, env, against=None):
+    """One full observation and a replay per distinct decision, not per hunk."""
+    if scope.resolve_knobs(src, func, env):
+        raise SystemExit("inverse needs an unmodified baseline. Remove AGBCC_* and CSE_* trial settings.")
+    output = Path(scope.workdir(func)) / "inverse.json"
+    output.unlink(missing_ok=True)
+    # Capture the reference first. The user's draft keeps all its ordinary
+    # why/uses/life dumps intact after the command.
+    exact = capture(scope, against, func, reference=True) if against else None
+    draft = capture(scope, src, func)
+    wd, info, label = draft.wd, draft.info, draft.label
+    name = scope.dump_func(wd, func)
+    values, seen = draft.values, draft.seen
+    links = correspondence(draft.operands, exact.operands) if exact else {}
+    conflicts = scope.conflicts(wd)
+    trials = []
+    report = dict(function=func, source=src, baseline=info["counts"], shape=info["shape"],
+                  values={p: vars(value) for p, value in values.items()}, observations=seen,
+                  references=draft.refs, names=draft.names, owners=draft.owners, trials=trials,
+                  evictions=draft.evictions, against=against, correspondence=links)
+    print(f"{func}  {info['counts']}  shape {info['shape']}")
+    for sample in (draft, exact):
+        if not sample:
+            continue
+        for event in sample.evictions:
+            p, h, cmp = event["pseudo"], event["hard"], event["comparison"]
+            for v in event["victims"]:
+                which = "exact source" if sample is exact else "observed"
+                print(f"  {which} eviction  {sample.label(p)} took {scope.rname(h)} from {sample.label(v)}"
+                      f"  ({cmp[0]}/{cmp[1]} < {cmp[2]}/{cmp[3]} refs/live)")
+    for p, wants in seen.items():
+        if p not in values:
+            continue
+        v = values[p]
+        if len(wants) > 1:
+            need = ", ".join(f"{scope.rname(h)} at {uids[0]}" for h, uids in wants.items())
+            print(f"  inconsistent  {label(p)} needs {need}. Inspect input/result ties or reloads.")
+        elif v.hard not in wants:
+            how = "global" if v.block is None else f"block {v.block}"
+            print(f"  {scope.rname(v.hard)} -> {scope.rname(next(iter(wants)))}  {label(p)}"
+                  f"  {how} {v.refs}/{v.live} priority {v.priority}")
+    if info["shape"]:
+        print("  Instruction shapes differ. Register evidence is provisional. Check instruction order first.")
+    for v, last, h in reservations(values, seen, conflicts, draft.occupied):
+        result = replay(scope, src, func, wd, "AGBCC_TRYLOCAL", f"{v.pseudo}:{h}:{name}", (v.pseudo, last.pseudo, h))
+        clue = cancelled_base(scope, wd, src, v.pseudo)
+        trials.append(dict(kind="local", victim=v.pseudo, last=last.pseudo, hard=h, result=result, clue=clue))
+        print(f"  local first  {label(v.pseudo)} in {scope.rname(h)}, then p{last.pseudo}"
+              f"  {v.refs}/{v.live} < {last.refs}/{last.live}  {result['verdict']}")
+        if result.get("mismatch") == 0:
+            print("    Try computing this value separately at each use so the earlier value stays local.")
+        if clue:
+            print(f"    {clue['statement']}  {clue['value']} cancels in flow. One RAM sum fits"
+                  f"  {' + '.join(clue['symbols'])}. {clue['table']} is at offset {clue['offset']:+#x}.")
+            if clue["table"] == "gRandomTable" and "gHeapHead" in clue["symbols"]:
+                print("    Check the EWRAM layout and Random_NextSample() for each draw.")
+    locations = scope.uid_locations(wd) if seen else {}
+    for a, b in decisions(values, seen, conflicts):
+        delta = max(1, b.priority - a.priority + 1)
+        result = replay(scope, src, func, wd, "AGBCC_PRI", f"{a.pseudo}:+{delta}")
+        thresholds = limits(a, b)
+        hidden = witnesses(scope, wd, a, b, draft.points, draft.rtl)
+        trials.append(dict(kind="priority", contender=a.pseudo, occupant=b.pseudo,
+                           result=result, limits=thresholds, hidden=hidden))
+        print(f"  priority  p{a.pseudo} before p{b.pseudo}  +{delta}  {result['verdict']}")
+        if exact:
+            trials[-1]["reference"] = explain_change(draft, exact, links, a, b)
+        if thresholds:
+            alternatives = [f"p{a.pseudo} +{thresholds['add_refs']} weighted refs"]
+            for v, key, sign in ((a, "shorten", "-"), (b, "extend_other", "+")):
+                if thresholds[key]:
+                    alternatives.append(f"p{v.pseudo} {sign}{thresholds[key]} insns")
+            print("    Strict crossing with everything else held fixed  " + " or ".join(alternatives))
+        for side, v in (("only_contender", a), ("only_occupant", b)):
+            if not hidden.get(side):
+                continue
+            first = hidden[side][:4]
+            lines = [f"{u}@{locations.get(u, (None, '?'))[1]}" for u in first]
+            print(f"    Counted only inside p{v.pseudo}, then gone (uid@line)  " + ", ".join(lines))
+    if info["counts"] != "MATCH" and not trials:
+        print("  No supported one-step reversal. Check ties, reloads or changed instruction shape.")
+    output.write_text(json.dumps(report, indent=2) + "\n")
+    print(f"  {len(trials)} diagnostic replay(s). Validate any C change with tools/check.py.  {output.relative_to(scope.ROOT)}")
+    return 0

@@ -125,6 +125,7 @@ python3 tools/scope/scope.py FILE.c [FUNC]        real differences, one call
 python3 tools/scope/scope.py FILE.c KNOB=V ...    same compile with instrumented knobs (a what-if)
 python3 tools/scope/scope.py insn UID [FUNC]      one RTL insn through every pass (FUNC: name, sub_ label or address)
 python3 tools/scope/scope.py uses REG... [PASS...] which insns (uid@C line) use a pseudo after each pass
+python3 tools/scope/scope.py FILE.c inverse [FUNC] [--against EXACT.c]   infer priority and eviction decisions
 python3 tools/scope/scope.py FILE.c why UID       why insn UID has the registers it has (see below)
 python3 tools/scope/scope.py FILE.c why all [RANGE]   why on the first real difference of each hunk (SCOPE_WHY_MAX=24;
                                                   RANGE: 0xLO-0xHI ROM addresses, +0x40-+0x80 offsets, 120-180 C lines)
@@ -423,6 +424,49 @@ ported here deliberately. Incremental rebuild after editing one file:
 -Wno-error=incompatible-pointer-types -Wno-everything"` in
 `build/scope/agbcc/gcc` (2.5 s); then regenerate that file's section of
 `tools/scope/agbcc.patch` (`diff -u --label a/F --label b/F`).
+
+### Inverting register decisions
+
+For a draft whose shape is right but several registers rotate together, start with
+
+```sh
+build/venv/bin/python tools/scope/scope.py build/plain.c FUNC inverse
+build/venv/bin/python tools/scope/scope.py build/plain.c FUNC inverse --against src/unit.c
+```
+
+The second form also measures a matching source such as the current code before
+a cleanup. Rebuild the diagnostic compiler once with `tools/scope/build_agbcc.sh`
+if the inverse trace is missing. No diagnostic settings go into a matching build.
+
+* A pseudo that needs two registers in different instructions is a reason to
+  inspect its tie, lifetime or reload. The tool includes already matching uses
+  in this test. It discards ambiguous operands and whole-register guesses for
+  multiword values. Check the alignment if instruction shapes differ.
+* One priority reversal per conflicting owner pair is replayed on the plain
+  compiler path. The strict crossing thresholds hold other quantities fixed.
+  Local spans count two slots per instruction. The listed vanished instructions
+  were counted in one span alone. Check whether a normal C expression changes
+  those instructions before the relevant allocation pass.
+* A rotation ending at r7 can also come from an early **local**. The model
+  requires a complete conflicting suffix of r4 through r7. It looks for a later
+  high-register resident with lower references per live instruction than the
+  last contender, overlapping every rotating global. `AGBCC_TRYLOCAL=P:H:FUNC`
+  presents only that provisional occupancy to global allocation. A real
+  eviction record naming the victim and all matching target bytes are required
+  for an exact trial. Global priority multiplies density by floor(log2(refs)).
+  Eviction compares plain density, so increasing priority can be a distraction.
+* `AGBCC_INVERSE=1` records inlined argument bindings, actual weighted uses and
+  definitions from flow.c after regmove, local-alloc quantity membership and
+  instruction slots. `--against` pairs unambiguous owners by ROM address and
+  operand, even when pseudo numbers changed between sources. A comparison can
+  distinguish one more reference from the same references counted in a loop.
+
+The evidence is in `build/scope/FUNC/inverse.json` beside the **draft** dumps.
+An exact trial is a diagnostic hypothesis. Test the source change without any
+knobs and check the complete unit with `tools/check.py`. For example, removing
+Skeleton's axis macro made the speed look too low in global priority. Evaluating
+the random-table base independently on each draw let the speed evict the first
+base. Its priority actually decreased in the matching source.
 
 ### The workspace: new, land, rename
 

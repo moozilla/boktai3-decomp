@@ -1,0 +1,129 @@
+"""Reversals in scope inverse must have independent ROM and allocator evidence."""
+import contextlib
+from dataclasses import replace
+import io
+from pathlib import Path
+from types import SimpleNamespace
+import tempfile
+import unittest
+
+from tools.matchsearch.evaluator import _load_scope
+from tools.scope import inverse as inv
+
+
+Allocation = inv.Allocation
+
+
+class Inverse(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.scope, _ = _load_scope(Path(__file__).resolve().parents[1])
+
+    def test_tied_members_formals_and_actual_weights(self):
+        lines = """inverse point f 4 8 30
+inverse qty f 4 22 37 1
+inverse qty f 4 22 22 1
+inverse ref f 37 30 2 set
+inverse ref f 37 31 3 use
+inverse arg f 37 Polar speed 2 53 dir/a file.c
+inverse arg f 37 Task owner 0 59 other.h
+inverse arg other 37 Polar angle 0 65 caller.c
+unrelated diagnostics
+"""
+        members, points, formals, refs = inv.bindings(lines.splitlines(True), "f")
+        self.assertEqual(members, {37: (22, 1), 22: (22, 1)})
+        self.assertEqual(formals[37], ["Polar.speed at a file.c:53", "Task.owner at other.h:59"])
+        self.assertEqual(points[4], {8: 30})
+        self.assertEqual(refs[37], [(30, 2, "set"), (31, 3, "use")])
+
+    def test_half_open_local_ranges_do_not_conflict_at_shared_endpoint(self):
+        a = Allocation(32, 0, 7, 58, 2413, block=1, start=2)
+        b = Allocation(36, 1, 6, 48, 2500, block=1, start=60)
+        self.assertFalse(a.overlaps(b, {}))
+        self.assertTrue(a.overlaps(replace(b, start=59), {}))
+        self.assertFalse(a.overlaps(replace(b, block=2, start=59), {}))
+        # Removing one local insn from a gives 7/56, which only ties.
+        self.assertEqual(inv.limits(a, b), {"add_refs": 1, "shorten": 2, "extend_other": 1})
+
+    def test_floor_log2_jump_and_strict_threshold(self):
+        a, b = Allocation(32, 5, 3, 9, 3333), Allocation(26, 4, 12, 40, 9000)
+        self.assertEqual(inv.limits(a, b), {"add_refs": 2, "shorten": 6, "extend_other": 69})
+        self.assertEqual(inv.limits(replace(a, live=8, priority=3750), b)["add_refs"], 1)
+        self.assertEqual(inv.limits(replace(a, priority=5000), b), {})
+
+    def test_contradiction_includes_matches_and_excludes_commuted_or_unbound_operands(self):
+        def row(uid, rom, draft):
+            return dict(uid=uid, rom=rom, draft=draft, rom_addr=str(uid))
+        rows = [row(1, "cmp r4, #0", "cmp r4, #0"), row(2, "cmp r0, #0", "cmp r4, #0"),
+                row(3, "adds r0, r1, r4", "adds r0, r4, r1"),
+                row(4, "adds r5, r0, #0", "adds r4, r0, #0"),
+                row(5, "cmp r7, #1", "cmp r4, #0"), row(6, "cmp r3, #0", "cmp r4, #0")]
+        rtl = {n: "(reg:SI 123)" for n in (1, 2, 3, 5)}
+        rtl[6] = "(set (reg:SI 123) (reg:SI 124))"
+        operands = {}
+        seen = inv.observations(self.scope, rows, rtl, {123: 4, 124: 4}, {123: 123, 124: 124}, operands)
+        self.assertEqual(seen, {123: {4: [1], 0: [2]}})
+        self.assertEqual(operands, {("1", 0): 123, ("2", 0): 123})
+
+    def test_reject_non_unique_correspondences_across_programs(self):
+        draft = {(1, 0): 1, (1, 1): 2, (5, 0): 1, (7, 0): 3, (8, 0): 4}
+        exact = {(1, 0): 5, (1, 1): 9, (5, 0): 6, (7, 0): 6, (8, 0): 8}
+        self.assertEqual(inv.correspondence(draft, exact), {2: 9, 4: 8})
+
+    def test_weight_not_lifetime_or_number_of_events_explains_reversal(self):
+        a, b = Allocation(32, 5, 3, 9, 3333), Allocation(26, 4, 12, 40, 9000)
+        draft = SimpleNamespace(refs={32: [(48, 1, "set"), (63, 1, "use"), (93, 1, "use")]})
+        exact = SimpleNamespace(values={27: Allocation(27, 4, 6, 8, 15000),
+                                        26: Allocation(26, 5, 13, 40, 9750)},
+                                refs={27: [(50, 2, "set"), (54, 2, "use"), (67, 2, "use")]})
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = inv.explain_change(draft, exact, {32: 27, 26: 26}, a, b)
+        self.assertEqual(result["sufficient"], ["refs"])
+        self.assertEqual(result["changes"][0]["reason"], "reference weights")
+
+    def test_single_eviction_requires_full_clique_free_register_and_strict_density(self):
+        group = [Allocation(22, 4, 16, 169, 3786, rank=63, calls=2),
+                 Allocation(119, 5, 4, 35, 2285, rank=71),
+                 Allocation(121, 6, 3, 23, 1304, rank=77),
+                 Allocation(122, 7, 3, 25, 1200, rank=78)]
+        victim = Allocation(27, 12, 3, 116, 258, rank=81)
+        values = {v.pseudo: v for v in group + [victim]}
+        seen = {22: {5: [4]}, 119: {6: [216]}, 121: {7: [218]}, 122: {4: [219]}}
+        clashes = {p: (set(values), {0, 1, 2, 3}) for p in values}
+
+        def candidates(blocked=()):
+            return list(inv.reservations(values, seen, clashes, blocked))
+
+        self.assertEqual(candidates(), [(victim, group[-1], 4)])
+        self.assertEqual(candidates({4}), [])
+        for change in (dict(live=25), dict(calls=1), dict(rank=75), dict(hard=3)):
+            values[27] = replace(victim, **change)
+            self.assertEqual(candidates(), [])
+        values[27] = victim
+        clashes[27][0].remove(119)
+        self.assertEqual(candidates(), [])
+        clashes[27][0].add(119)
+        clashes[119][0].remove(121)
+        self.assertEqual(candidates(), [])
+
+    def test_marker_and_winning_density_without_eviction_do_not_confirm(self):
+        def compile_trial(src, func, env, plain):
+            self.assertTrue(plain)
+            Path(env["AGBCC_DUMPPRI"]).write_text("T f 27 4\nK f 122 4 3 116 3 25 1\n" + extra)
+            return b"abcd", 0, []
+        scope = SimpleNamespace(fast_compile=compile_trial, inventory=lambda: (None, None, {"f": 4}),
+                                rom_name=lambda src, func: func, rom_bytes=lambda: b"abcd", off=int,
+                                dump_func=lambda wd, func: func, local_takeovers=self.scope.local_takeovers)
+        with tempfile.TemporaryDirectory() as d:
+            args = (scope, "a.c", "f", d, "AGBCC_TRYLOCAL", "27:4:f", (27, 122, 4))
+            for extra in ("", "E f 122 28 4\n"):
+                self.assertNotIn("mismatch", inv.replay(*args))
+            extra = "E f 122 27 4\n"
+            proof = inv.replay(*args)
+            self.assertEqual(proof["mismatch"], 0)
+            self.assertEqual(proof["comparison"], (3, 116, 3, 25))
+
+    def test_ram_sums_report_ambiguity_and_stay_in_ewram(self):
+        starts = {0x02000714, 0x0203B000, 0x01FF0000, 0x0204B714}
+        self.assertEqual(inv.address_pairs(0x0403B714, starts), [(0x02000714, 0x0203B000)])
+        self.assertEqual(len(inv.address_pairs(0x0403B714, starts | {0x02000000, 0x0203B714})), 2)
