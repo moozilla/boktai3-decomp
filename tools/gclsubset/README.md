@@ -502,6 +502,34 @@ ROM ranges in order and update `sprites.LIVE_COUNT` (u16) to `paletteCount`
 and `sprites.LIVE_DATA` (u32) to `paletteData`. Actors already on screen
 retain their old pointers.
 
+### Try the cursor scene
+
+~~~sh
+build/venv/bin/python -m tools.gclsubset.cursor_scene --travel > build/cursor.json
+~~~
+
+This is a disposable trial for U33J at the Solar Station passage, scene 2799,
+entrance 57. It replaces the normal exits and begins with low life and energy.
+The example references a private test save by filename only. For another save,
+use `cursor_scene.trial(save="...", travel=True)` with a copy at that entrance.
+Its recorded button polls depend on the exact starting save and boot route.
+Keep the resulting JSON under `build/` because it includes your room script.
+
+The cursor walks to the player and offers a spark. Choose the heart or sword,
+strike the resulting prop with B and hold A. Cancel leaves the spark with
+the cursor. Use `--choice energy` or `--choice cancel` to try the other
+recordings. With `--travel` the cursor leads the player through the exit
+to 2803, where the ordinary challenge is disabled. The player follows two
+waypoints using `ScriptActor_MoveTo`. Arrival at the door triggers the stage
+change. A new instance of the same cursor walks out of the gate and speaks.
+
+To reuse the parts, call `cursor_scene.scripts(book, travel=True)` with an
+existing `dialogue.Book`. It appends pages and returns editable GCL by ID.
+The example reserves 16000 through 16009 for the new callbacks. Inspect
+those IDs before combining with other mods. `cursor_scene.transition(book)`
+builds just the two-waypoint exit and the arrival in the next room. Start it
+with `@16005();` when the cursor is already on screen in 2799.
+
 ## Interfaces
 
 ~~~js

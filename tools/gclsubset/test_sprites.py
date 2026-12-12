@@ -5,7 +5,7 @@ import shutil
 import struct
 import unittest
 
-from tools.gclsubset import dialogue, project as p, sprites, vmcheck
+from tools.gclsubset import cursor_scene, dialogue, project as p, sprites, vmcheck
 from tools.assets import archive
 from tools.assets.sprites import Package
 
@@ -134,6 +134,21 @@ class SpriteTest(unittest.TestCase):
         occupied[p.FREE-p.ROM+0x5000] = 1
         with self.assertRaisesRegex(ValueError, "occupied"):
             sprites.rebuild(["cursor"], occupied)
+
+    def test_two_room_trial(self):
+        trial = cursor_scene.trial("energy", travel=True)
+        self.assertEqual(sum(step["frames"] for step in trial["steps"]), 3342)
+        self.assertEqual(sum(step["frames"] for step in cursor_scene.inputs("cancel")), 2710)
+        with self.assertRaises(ValueError):
+            cursor_scene.inputs("other")
+        image, art = sprites.rebuild(trial["sprites"])
+        pages = {entry["id"]: entry["text"] for entry in trial["texts"]}
+        edits = {entry["id"]: entry["source"] for entry in trial["scripts"]}
+        image, text = dialogue.rebuild(pages, image, free_start=p.FREE+art["freeUsed"])
+        image, gcl = p.rebuild(edits, image, allow_new=True, layout="redirect",
+                               text_count=text["textCount"], free_start=text["freeStart"]+text["freeUsed"])
+        self.assertEqual(len(image), p.LIMIT-p.ROM)
+        self.assertEqual(len(gcl["changes"]), len(edits))
 
     @vmcheck.needs_harness
     def test_boot_lookup_and_frame_change(self):
