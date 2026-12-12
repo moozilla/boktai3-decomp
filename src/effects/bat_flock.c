@@ -312,10 +312,16 @@ int BatFlockBats_StartConvergence(struct GroupObjects *m, struct GroupQueue *q,
                 frames);
         p->target = origin;
         {
-            union RandomTableView table = {gRandomTable};
-            p->angle = randomWith(table.samples);
+            const u16 *cursor = gRandomTable;
+            u16 sample;
+
+            sample = randomWith(cursor);
+            p->angle = sample;
             p->targetY = i * 16 + p->position.y;
-            p->speed = (randomWith(table.samples) & 7) + 7;
+            gRandomIndex = (gRandomIndex + 1) & 1023;
+            cursor = ParticleRandom_SampleAddress(cursor, gRandomIndex);
+            sample = *cursor;
+            p->speed = (sample & 7) + 7;
         }
         p->sprite.position = p->position;
         p->sprite.flags &= ~1;
