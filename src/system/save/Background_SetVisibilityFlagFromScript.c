@@ -1,11 +1,7 @@
 #include "global.h"
-#include "engine/video/render.h"
-#include "gba/io_reg.h"
+#include "engine/video/bg_visibility.h"
 u32 Script_GetValue(void);
 void Background_SetVisibilityFlagFromScript(void)
 {
-    u16 layer = Script_GetValue();
-    u16 mask = DISPCNT_BG0_ON << layer;
-
-    gDispCntShadow |= mask;
+    Bg_ShowLayer((u16)Script_GetValue());
 }
