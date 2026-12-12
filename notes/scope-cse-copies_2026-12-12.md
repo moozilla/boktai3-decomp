@@ -1,0 +1,100 @@
+# Finding the pass that removed a pre-call address
+
+Tags: #compiler #matching #scope #tooling 081BD708 081BD854
+
+The same r4/r5 swap in DarkLoan can start in **either** pass of common
+subexpression elimination. For a C change that needs the field's address
+across one call, check which other mentions of this address reach the
+pass where the compiler substitutes it.
+
+## Reproduce the second-pass case
+
+Use the source of `src/ui/town/dark_loan.c` at 3b1f5b12fc in a private
+copy. Insert the following before `DarkLoan_InitializeFromScript`.
+
+```c
+enum DarkLoanRatePolicy { DARK_LOAN_RATE_DEFAULT, DARK_LOAN_RATE_CLAMP };
+
+static inline void DarkLoan_SetRate(struct DarkLoanScreen *panel, u32 rate, s16 policy)
+{
+    u16 *field;
+    if (policy == DARK_LOAN_RATE_CLAMP) {
+        field = &panel->rate;
+        *field = rate;
+        if (*field < 2)
+            *field = 2;
+        if (*field > 9)
+            *field = 9;
+    } else {
+        panel->rate = rate;
+        if (rate < 2 || rate > 9) {
+            field = &panel->rate;
+            *field = DarkLoan_GetDefaultRate();
+        }
+    }
+}
+```
+
+Replace the body of the true arm of `if (Script_SeekToKeyword(0x52))`
+with `DarkLoan_SetRate(panel, Script_GetValue(), DARK_LOAN_RATE_CLAMP);`.
+In `DarkLoan_CreateHiddenDisplay`, delete the `rateField` declaration and
+replace the grouping loop with
+`DarkLoan_SetRate(panel, rate, DARK_LOAN_RATE_DEFAULT);`.
+The script uses the low 16 bits before clamping. The other constructor
+checks all 32 bits and asks the game for a rate if the input is outside
+2 through 9.
+
+```sh
+SCOPE_STATS=1 SCOPE_REUSE=0 build/venv/bin/python tools/scope/scope.py \
+    build/loan.c DarkLoan_CreateHiddenDisplay inverse
+```
+
+Script initialization matches. Hidden creation misses 13 instructions
+with an unchanged instruction shape. A priority change alone fixes
+the bytes. Investigate why the fallback address disappeared first.
+
+1. The first store uses p47. The later call stores its result through
+   p35, copied from p47. CSE1 sees both inlined policies before it
+   removes the unused script arm. Its first path keeps p47. Its last
+   path starts at position 52, after p35's first mention at 32 in the
+   script arm. The last mention of p35 at 70 also exceeds p47's at 62.
+   This makes p35 canonical. Check the **actual store** in the CSE and
+   loop dumps to tell which choice survived.
+2. By CSE2 the script arm has gone. Now both visits see p35 starting
+   at 33 and ending at 36 inside paths ending at 37. The first store's
+   address replaces the second. Flow deletes the copy and the field is
+   global across a call again.
+3. Replay the comparison in CSE2 alone. p35 becomes local across the
+   call. Its r4 allocation lets p47 also take r4, moving the panel to
+   r5. All 148 bytes match. The CSE1-only control still misses 13 bytes.
+   In the [other input](scope-grouping_2026-12-12.md#locating-the-missing-copy-in-cse)
+   the loss begins in CSE1 and both interventions are needed.
+
+One way to falsify the explanation in ordinary C is to move the two
+clamps into a separate `if (policy == DARK_LOAN_RATE_CLAMP)` after the
+arms. This intentionally repeats the policy test. It leaves real loads
+through p35 beyond the fallback path until CSE2, then drops them.
+Both functions match. Treat this as a diagnostic control. Repeating
+a test solely to prolong a variable is a poor source repair.
+
+## Check identity before interpreting a replay
+
+The debug copy instruction in this input is 105. In the plain build
+it is 92. The related store moves from 110 to 96, a different shift.
+The compiler can use other UIDs while emitting identical code.
+`AGBCC_CSE_LOCATE=35:47:DarkLoan_CreateHiddenDisplay` writes all matching
+visits into the allocation log without changing code generation.
+Inverse verifies the draft bytes, one copy and store per trace, pass
+and visit order, both pseudos, winners, lifetimes and path boundaries.
+It permits a consistent one-position change in path starts. It then
+replays `AGBCC_CSE_EXTEND=92:35:47:2:DarkLoan_CreateHiddenDisplay` on
+the plain build and verifies both allocation and the target bytes.
+An unconfirmed copy cannot support this explanation.
+
+With product reuse off the command above took 0.46 seconds, one
+diagnostic compile and five byte-only compiles. On 13 variants of this
+same helper, six had this exact second-pass replay and a failed first-pass
+control. Five only confirmed a generic split and two did not confirm
+a split. The complete commands took 0.39 to 0.47 seconds each. These are
+related source variants of one function. They do not measure a success
+rate on new projects.

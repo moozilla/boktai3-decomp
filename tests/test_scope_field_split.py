@@ -107,3 +107,61 @@ class FieldSplit(unittest.TestCase):
                            (3, second.replace("27", "29")), (1, first.replace("44", "43")),
                            (2, second.replace("35 35", "36 35")), (3, first + " junk")):
             self.assertIsNone(stages(mask, line))
+
+    def second_pass(self, mutate=None):
+        edge = dict(first=12, call=21, last=23)
+        before = [(12, "insn", self.draft.rtl[12]),
+                  (73, "insn", "(set (reg/v:SI 27) (reg:SI 32))"),
+                  (21, "call_insn", self.draft.rtl[21]),
+                  (23, "insn", self.draft.rtl[23].replace("(reg:SI 32)", "(reg/v:SI 27)"))]
+        loop = before.copy()
+        after = before[:-1] + [(23, "insn", self.draft.rtl[23])]
+        lines = ["inverse canon example 1 73 27 32 32 62 32 70 0 71 23",
+                 "inverse canon example 1 73 27 32 27 62 32 70 52 71 23",
+                 "inverse canon example 2 73 27 32 32 33 33 36 0 37 23",
+                 "inverse canon example 2 73 27 32 32 33 33 36 26 37 23"]
+        if mutate:
+            mutate(lines, before, loop, after)
+        return field_split.second_loss(lines, "example", before, loop, after, edge, self.addr)
+
+    def test_last_cse_path_preserved_copy_until_second_pass(self):
+        trace = self.second_pass()
+        self.assertEqual([r.head for r in trace], [32, 27, 32, 32])
+        self.assertEqual([r.stage for r in trace], [1, 1, 2, 2])
+        self.assertLess(trace[1].first, trace[1].start)
+        for change in (
+                lambda l, b, m, a: l.pop(1),  # no first-pass win
+                lambda l, b, m, a: l.reverse(),
+                lambda l, b, m, a: l.append(l[-1].replace(" 73 ", " 74 ")),
+                lambda l, b, m, a: l.append(l[-1].replace(" 37 ", " 38 ")),
+                lambda l, b, m, a: l.append(l[-1].replace(" 26 37", " 34 37")),
+                lambda l, b, m, a: b.pop(1),
+                lambda l, b, m, a: m.__setitem__(-1, a[-1]),  # lost before CSE2
+                lambda l, b, m, a: m.insert(0, m[0]),
+                lambda l, b, m, a: a.__setitem__(-1, b[-1]),
+                lambda l, b, m, a: a.__setitem__(slice(1, 3), a[2:0:-1])):
+            self.assertIsNone(self.second_pass(change))
+
+    def test_plain_copy_needs_a_unique_matching_trace(self):
+        trace = self.second_pass()
+        shifted = [r._replace(uid=60, store=9, start=r.start + 1) for r in trace]
+
+        def lookup(rows):
+            lines = ["inverse canon example " + " ".join(map(str, row)) for row in rows]
+            return field_split.plain_copy(lines, "example", trace)
+
+        self.assertEqual(lookup(trace), 73)
+        self.assertEqual(lookup(shifted), 60)
+        self.assertIsNone(lookup(shifted[:-1]))
+        for field, bad in (("head", 27), ("uid", 73), ("store", 23), ("first", 34),
+                           ("end", 38), ("start", 26), ("old_last", 34)):
+            self.assertIsNone(lookup(shifted[:-1] + [shifted[-1]._replace(**{field: bad})]))
+
+    def test_second_pass_confirmation_checks_positions(self):
+        event = dict(uid=60, new=27, old=32, stage=2, last=36, end=37)
+        good = "CSE_EXTEND example 2 60 27 32 36 37"
+        self.assertEqual(field_split.extended([good], "example", event, 2),
+                         [dict(stage=2, last=36, end=37)])
+        for changed in (good.replace(" 36", " 35"), good.replace(" 37", " 38"),
+                        good.replace(" 60", " 73"), good.replace(" 2 ", " 1 ")):
+            self.assertIsNone(field_split.extended([changed], "example", event, 2))

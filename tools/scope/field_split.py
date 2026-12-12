@@ -8,6 +8,7 @@ rewrite or the uniqueness of the cause.
 """
 from pathlib import Path
 import re
+from typing import NamedTuple
 
 
 def candidate(draft, address, base):
@@ -77,9 +78,147 @@ def placement(scope, folder, name, address, base, copy):
                 address=a[3:6], base=b[3:6])
 
 
+class Visit(NamedTuple):
+    stage: int
+    uid: int
+    new: int
+    old: int
+    head: int
+    old_last: int
+    first: int
+    last: int
+    start: int
+    end: int
+    store: int
+
+
+def visits(lines, name, new, old):
+    """Visits to one pair. Reject ambiguous copies, stores and unexpected decisions."""
+    rows = []
+    for line in lines:
+        if not line.startswith(f"inverse canon {name} "):
+            continue
+        fields = line.split()[3:]
+        if len(fields) != 11 or not all(s.isdecimal() for s in fields):
+            return []
+        row = Visit(*map(int, fields))
+        if (row.new, row.old) != (new, old):
+            continue
+        wins = row.first < row.start or row.last > row.end
+        if (row.stage not in (1, 2) or row.start > row.end or row.first > row.last
+                or row.old_last >= row.last or row.head != (new if wins else old)):
+            return []
+        rows.append(row)
+    if len({(r.uid, r.store) for r in rows}) != 1:
+        return []
+    return rows
+
+
+def plain_copy(lines, name, trace):
+    """Map one debug decision to plain RTL by the complete ordered path trace.
+
+    Line notes can change UIDs and whether the path starts at position 0 or 1.
+    Require a single consistent origin shift. Do not guess a UID offset.
+    """
+    if not trace:
+        return None
+    actual = visits(lines, name, trace[0].new, trace[0].old)
+    if not actual or len(trace) != len(actual):
+        return None
+    shift = actual[0].start - trace[0].start
+    if abs(shift) > 1:
+        return None
+    for original, plain in zip(trace, actual):
+        if original._replace(uid=plain.uid, store=plain.store, start=original.start + shift) != plain:
+            return None
+    return actual[0].uid
+
+
+def second_loss(lines, name, cse, loop, cse2, edge, address):
+    """A copy can win on the last CSE1 path and disappear only during CSE2."""
+    def destination(pattern):
+        match = re.match(r"\(set \(mem(?:/s)?:\w+ \(reg(?:/\w)*:SI (\d+)\) ", pattern)
+        return int(match[1]) if match else None
+
+    first, call, store = edge["first"], edge["call"], edge["last"]
+    rtl = {uid: op for uid, _, op in cse}
+    new, old = destination(rtl.get(store, "")), address.pseudo
+    if new is None or new == old:
+        return None
+    trace = visits(lines, name, new, old)
+    first_pass = [r for r in trace if r.stage == 1]
+    lost = [r for r in trace if r.stage == 2]
+    if (not first_pass or first_pass[-1].head != new or not lost
+            or any(r.head != old for r in lost) or trace != first_pass + lost
+            or len({(r.old_last, r.first, r.last, r.end) for r in lost}) != 1):
+        return None
+    decision = lost[-1]
+    uid = decision.uid
+    if decision.store != store:
+        return None
+    copy = rf"\(set \(reg(?:/\w)*:SI {new}\) \(reg(?:/\w)*:SI {old}\)\)"
+    for insns, expected in ((cse, new), (loop, new), (cse2, old)):
+        operations = {u: op for u, _, op in insns}
+        if (len(operations) != len(insns)
+                or [u for u in operations if u in (first, uid, call, store)] != [first, uid, call, store]
+                or not re.fullmatch(copy, operations[uid])
+                or destination(operations[first]) != old or destination(operations[store]) != expected):
+            return None
+    return trace
+
+
+def explain_second(scope, draft, func, name, address, base, edge, trace, replay):
+    """Use the existing pre-call copy. Another inserted copy would test a different case."""
+    decision = trace[-1]
+    new, old = decision.new, decision.old
+    lookup = replay(scope, draft.source, func, draft.wd, "AGBCC_CSE_LOCATE",
+                    f"{new}:{old}:{name}", locate=(name, trace), before=draft.info["code"])
+    if "uid" not in lookup:
+        print("    Cannot identify the CSE2 copy in the plain build. Skipping that replay.")
+        return dict(kind="field_split", operation=edge, result=lookup)
+    uid = lookup["uid"]
+    event = dict(uid=uid, new=new, old=old, stage=2, debug_uid=decision.uid,
+                 last=decision.last, end=decision.end, paths=[r._asdict() for r in trace])
+    loc, statement = scope.source_statement(draft.wd, draft.source, decision.uid)
+    print(f"    CSE1 keeps p{new} across call {edge['call']}. CSE2 redirects the store to p{old}."
+          f"  {loc}  {statement[:90]}")
+    print(f"      Copy at {decision.uid} (plain {uid}). Last mention {decision.last}"
+          f" outlives {decision.old_last} but stays inside the path ending at {decision.end}.")
+    tests = event["tests"] = {}
+    for label, mask in (("second", 2), ("first", 1)):
+        outcome = replay(scope, draft.source, func, draft.wd, "AGBCC_CSE_EXTEND",
+                         f"{uid}:{new}:{old}:{mask}:{name}", canon=(name, address, base, event, mask))
+        tests[label] = outcome
+        print(f"        Extend {label}  {outcome['verdict']}")
+        if mask == 2 and outcome.get("mismatch") != 0:
+            break
+    if tests["second"].get("mismatch") == 0:
+        alive = {uid for uid, _, op in scope.insn_list(draft.wd, "loop") if new in scope.regs_of(op)}
+        dropped = [uid for uid, _, op in scope.insn_list(draft.wd, "jump")
+                   if new in scope.regs_of(op) and uid not in alive]
+        if dropped:
+            event["removed"] = dropped
+            first = next(r for r in reversed(trace) if r.stage == 1)
+            reason = (f"first mention {first.first} < path start {first.start}"
+                      if first.first < first.start else f"last mention {first.last} > path end {first.end}")
+            print(f"      CSE1 chose p{new} because {reason}. Removed before CSE2")
+            for removed in dict.fromkeys((dropped[0], dropped[-1])):
+                place, text = scope.source_statement(draft.wd, draft.source, removed)
+                print(f"        {removed}  {place}  {text[:90]}")
+        print(f"      Check for a real use or definition of p{new} that survives until CSE2,"
+              " then disappears by allocation.")
+    return dict(kind="field_split", contender=old, occupant=base.pseudo, operation=edge,
+                result=lookup, canonical=event, location=loc, statement=statement)
+
+
 def diagnose(scope, draft, func, name, address, base, replay):
     if not (edge := candidate(draft, address, base)):
         return None
+    passes = [scope.insn_list(draft.wd, stage) for stage in ("cse", "loop", "cse2")]
+    with (Path(draft.wd) / "stderr.txt").open() as lines:
+        trace = second_loss(lines, name, *passes, edge, address)
+    if trace:
+        return explain_second(scope, draft, func, name, address, base, edge, trace, replay)
     result = replay(scope, draft.source, func, draft.wd, "AGBCC_TRYFIELD",
                     f"{address.pseudo}:{name}", split=(name, address, base))
     loc, statement = scope.source_statement(draft.wd, draft.source, edge["last"])
@@ -146,7 +285,7 @@ def extended(lines, name, event, mask):
         stage, uid, new, old, last, end = map(int, fields)
         if (stage not in (1, 2) or not (stage & mask) or last > end
                 or (uid, new, old) != (event["uid"], event["new"], event["old"])
-                or stage == 1 and (last, end) != (event["last"], event["end"])):
+                or stage == event.get("stage", 1) and (last, end) != (event["last"], event["end"])):
             return None
         values.add((stage, last, end))
     return [dict(stage=s, last=l, end=e) for s, l, e in sorted(values)]

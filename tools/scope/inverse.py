@@ -560,7 +560,7 @@ def complementary(trials):
 
 
 def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=None, *,
-           swaps=(), before=None, split=None, boundary=None, canon=None):
+           swaps=(), before=None, split=None, boundary=None, canon=None, locate=None):
     """Recompute real target bytes without -g. Do not overwrite the baseline dumps."""
     with TemporaryDirectory(dir=wd) as folder:
         path = Path(folder) / "names.txt"
@@ -595,6 +595,14 @@ def replay(scope, src, func, wd, knob, setting, expected=None, copy=None, chain=
             if not observed:
                 return {"verdict": "field split not confirmed", "knob": evidence["knob"]}
             evidence["split"] = observed
+        if locate:
+            import field_split
+            name, trace = locate
+            uid = field_split.plain_copy(path.read_text().splitlines(), name, trace)
+            if uid is None or data != before:
+                return {"verdict": "plain copy not confirmed", "knob": evidence["knob"]}
+            evidence["uid"] = uid
+            evidence["verdict"] = "same copy in plain build"
         if canon:
             import field_split
             name, address, base, path_event, mask = canon
