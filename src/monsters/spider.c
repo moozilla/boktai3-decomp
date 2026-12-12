@@ -1108,77 +1108,43 @@ void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *actor)
 
 extern s16 gSineTable[];
 
-static inline u8 Test(struct Spider *ctx, u32 mask)
-{
-    if (ctx->flags62C & mask)
-        return 1;
-    return 0;
-}
-
-static inline u32 RandomChoice(u32 *counter, const u16 *table, u32 mask)
-{
-    u32 index = (*counter + 1) & mask;
-    u32 value;
-    *counter = index;
-    value = table[index];
-    return value & 3;
-}
-
-static inline u8 SelectHeading(u16 random, u8 *direction)
-{
-    s32 angle = (random & 127) - 63;
-    return angle + *direction;
-}
-
 void Spider_UpdateWanderGoal(struct ChaseActor *actor)
 {
     struct Spider *context = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
     struct SceneActorBody *body = &actor->base.body;
     struct ContactPosition target;
-    const u16 *table = (const u16 *)((u32)gRandomTable & ~((u16)(u32)actor >> 16));
-    u32 *indexAddress = (u32 *)((u32)&gRandomIndex & ~((u16)(u32)actor >> 16));
-    u32 rawIndex = *indexAddress + 1;
-    u32 mask = 1023 & ~((u16)(u32)actor >> 16);
-    u16 index = rawIndex & mask;
-    u16 distance = table[index];
-    u8 heading;
-    u8 *field;
-    distance &= mask;
-    distance += 256;
-    index = (index + 1) & mask;
-    field = (void *)indexAddress;
-    *(u32 *)field = index;
-    {
-        heading = SelectHeading(table[index], &actor->base.body.direction);
-    }
+
+    /* Both samples advance even when the next probe is still on cooldown. */
+    u16 distance = (Random_NextSample() & 1023) + 256;
+    u8 heading = actor->base.body.direction + ((Random_NextSample() & 127) - 63);
+
     if (Mod(actor->base.counter2AC, 30) == 0 && context->wanderTimer <= 0) {
         target.x = ((gSineTable[(heading + 64) & 255] * distance) >> 14) + body->position.x;
         target.y = body->position.y;
         target.z = ((gSineTable[heading] * distance) >> 14) + body->position.z;
-        if (!Nav_IsPositionInMesh(actor->group.route, &actor->base.body.position, &target)) {
-            if (!Test(context, 16))
+        if (!Nav_IsPositionInMesh(group->route, &body->position, &target)) {
+            if (!HasFlag(context, 16))
                 actor->base.field2C2 = 64;
             SceneActorMovement_ResolveRoutePosition(actor);
             context->wanderTimer = 0;
         } else {
             actor->base.reactionStart = target;
-            if (!(RandomChoice(indexAddress, table, mask)))
+            if ((Random_NextSample() & 3) == 0)
                 actor->base.field2C2 = 16;
             else
                 actor->base.field2C2 = 64;
             {
-                s16 moved;
-                moved = Chase_TryRoute(actor, group->route, &body->position,
-                                       &actor->base.reactionStart);
+                s16 moved = Chase_TryRoute(actor, group->route, &body->position,
+                                           &actor->base.reactionStart);
                 if (!moved) {
                     SceneActorMovement_ResolveRoutePosition(actor);
                     context->wanderTimer = moved;
                 }
             }
-            if (Test(context, 8 | (((u16)mask >> 16) | ((u16)(u32)indexAddress >> 16)))) {
-                u32 value = 60;
-                context->wanderTimer = value;
+            if (HasFlag(context, 8)) {
+                u32 shortDelay = 60;
+                context->wanderTimer = shortDelay;
             } else
                 context->wanderTimer = 120;
         }
