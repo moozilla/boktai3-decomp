@@ -976,14 +976,8 @@ void TutorialOtenko_OnInteractionChildRelease(struct ActorAnimController *input,
             p->handle = 0;
             Script_Call(handle, 0);
         }
-        {
-            void (*fn)(void *, void *) = TutorialOtenko_OnInteractionChildUpdate;
-            c->fn = fn;
-        }
-        {
-            u8 one = 1;
-            c->control |= one;
-        }
+        InteractionPartner_SetCallback((struct InteractionPartner *)c,
+                                       TutorialOtenko_OnInteractionChildUpdate);
     }
 }
 
