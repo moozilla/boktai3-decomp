@@ -11,7 +11,7 @@ import re
 
 from .scan import FORMAT, Scanner, project_paths
 
-VERSION = 3
+VERSION = 4
 MODES = {"R": "read", "W": "write", "M": "modify", "A": "address"}
 OPAQUE = re.compile(r"^(unknown|unk|pad(?:ding)?|reserved|unused|field|unkn|_)(?:_?(?:0x)?[0-9a-f]+)?(?:_\d+)?$", re.I)
 TRIVIAL = {"flags", "state", "position", "id", "kind", "x", "y", "z", "data", "next", "prev",
@@ -315,11 +315,13 @@ class Catalog:
         d = self.data
         graph = defaultdict(set)
 
-        def connect(ka, kb, reason, label, site, paired=None):
+        def connect(ka, kb, reason, label, site, paired=None, depth=None):
             a, b = self.bykey.get(ka), self.bykey.get(kb)
             if a is None or b is None or a == b:
                 return
-            graph[tuple(sorted((a, b)))].add((reason, label, site, paired))
+            # Group by unordered pair, retain the two endpoints in source order.
+            # For declarations this order only associates each site with its type.
+            graph[tuple(sorted((a, b)))].add((reason, label, site, paired, a, b, depth))
 
         for a, b, site, name in self.casts:
             connect(a, b, "conversion", name, site)
@@ -347,10 +349,12 @@ class Catalog:
                 d["globalSites"][declarations[key]].append(site)
                 for kb, nptr, _, paired in rows[:i]:
                     if ptr == nptr:
-                        connect(ka, kb, "global", name, site, paired)
+                        connect(ka, kb, "global", name, site, paired, ptr)
             if not declarations and addr:
                 d["globals"].append([name, addr, None, 0, 0, None])
                 d["globalSites"].append([])
         for (a, b), witnesses in sorted(graph.items()):
-            proof = sorted(witnesses, key=lambda x: (x[0], x[1], x[2], x[3] or -1))
-            d["relations"].append(dict(a=a, b=b, proof=proof, anchors=shared_anchors(d, a, b)))
+            proof = sorted(witnesses, key=lambda x: (*x[:3], -1 if x[3] is None else x[3], *x[4:]))
+            declarations = all(p[0] in ("prototype", "global") for p in proof)
+            d["relations"].append(dict(a=a, b=b, proof=proof, declarationsOnly=declarations,
+                                       anchors=shared_anchors(d, a, b)))

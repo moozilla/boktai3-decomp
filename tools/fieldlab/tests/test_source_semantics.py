@@ -12,7 +12,7 @@ from fieldlab.query import Query, find
 from fieldlab.scan import FORMAT, Scanner, load_clang
 
 
-def observe(files):
+def observe(files, port=None):
     with TemporaryDirectory() as tmp, contextlib.chdir(tmp):
         for path, text in files.items():
             Path(path).parent.mkdir(exist_ok=True)
@@ -24,7 +24,7 @@ def observe(files):
             if name.endswith(".c"):
                 scan.parse(name)
         scan.emit("end", scan.counts.copy())
-        data = Catalog(".").load(stream.getvalue().splitlines())
+        data = Catalog(".", port).load(stream.getvalue().splitlines())
         assert not data["errors"], data["errors"]
         return data
 
@@ -146,6 +146,53 @@ struct C *lossy(struct A *a) { return (struct C *)(unsigned char)(unsigned long)
         result = Query(d).describe(find(d, "Base+0")[0], compare="Other")
         self.assertEqual(len(result["manual"]), 2)
         self.assertEqual(len({r.get("declaration", {}).get("location") for r in result["manual"]}), 2)
+
+    def test_word_bit_coordinate(self):
+        # gametypes.py stores data_bit_offset relative to a 4-byte word.
+        d = observe({"src/x.c": '#include "bits.h"',
+                     "include/bits.h": "struct Bits { unsigned first:8, second:4; };"},
+                    {"types": {"struct Bits": {"k": "struct", "size": 4, "fields": [
+                        {"name": "first", "off": 0, "bit": 0, "bits": 8},
+                        {"name": "second", "off": 0, "bit": 8, "bits": 4}]}}})
+        self.assertEqual(member(d, "second")["off"], 1)
+        self.assertEqual(d["records"][0]["port"]["state"], "agree")
+
+    def test_bitfield_anchor(self):
+        d = observe({"src/a.c": """struct One { unsigned special:1; int unk4; };
+struct Two { unsigned :1; unsigned special:1; int named; };
+struct Two *pair(struct One *a) { return (struct Two *)a; }
+int read(struct Two *b) { return b->named; }"""})
+        self.assertEqual(len(d["leads"]), 1)
+        self.assertFalse(d["relations"][0]["anchors"], "special is bit 0 versus bit 1")
+
+    def test_cast_direction(self):
+        d = observe({"src/a.c": """struct One { int x; };
+struct Two { int y; };
+void convert(struct One *a, struct Two *b) {
+    (void)(struct Two *)a; (void)(struct One *)b;
+}"""})
+        rows = Query(d).describe(find(d, "One+0")[0])["related"][0]["evidence"]
+        self.assertEqual(len(rows), 2)
+        self.assertEqual({(r["from"]["location"], r["to"]["location"]) for r in rows},
+                         {("src/a.c:1", "src/a.c:2"), ("src/a.c:2", "src/a.c:1")})
+
+    def test_declaration_lead(self):
+        d = observe({"src/a.c": "struct A { int unk0; };\nextern struct A *link;",
+                     "src/b.c": "struct B { int code; };\nextern struct B *link;\n"
+                                "int get(struct B *unrelated) { return unrelated->code; }"})
+        lead = Query(d).leads()[0]
+        self.assertEqual(lead["evidence"]["status"], "declarations only")
+        self.assertEqual(lead["evidence"]["evidence"][0]["pointerDepth"], 1)
+
+    def test_nested_scope(self):
+        d = observe({"src/v.c": """struct Vector { int x; };
+struct Pair { struct Vector left, right; };
+void set(struct Pair *p) { p->left.x = 1; }"""})
+        row = Query(d).describe(find(d, "Pair.right.x")[0])
+        self.assertEqual(row["offset"], 4)
+        leaf = row["fields"][-1]
+        if leaf["accesses"]:
+            self.assertEqual(leaf.get("accessScope"), "field declaration")
 
     def test_declared_pointer(self):
         d = observe({"src/a.c": "struct A { int unk0; };\nextern struct A *link;",

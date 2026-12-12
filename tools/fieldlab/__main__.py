@@ -44,11 +44,17 @@ def read_catalog(path):
 def show_record(obj):
     def out_access(a):
         print(f'    {a["mode"]:7s} {a["function"]}  {a["location"]}\n            {a["code"]}')
+    def out_witness(e):
+        sep = " ↔ " if e["kind"] in ("global", "prototype") else " → "
+        depth = e["pointerDepth"]
+        storage = "" if depth is None else f" (pointer depth {depth})"
+        print(f'    {e["kind"]}  {e["detail"]}{storage}  {e["site"]["location"]}')
+        print(f'      {e["from"]["location"]}{sep}{e["to"]["location"]}')
     if "focus" in obj:
         print(f'  +{obj["offset"]:#06x}  {obj["focus"]}  ↔  {obj["peer"]}   '
               f'[{obj["kind"]}, {obj["evidence"]["witnesses"]} witnesses, rank {obj["score"]}]')
         for x in obj["evidence"]["evidence"][:1]:
-            print(f'            {x["detail"]}  {x["site"]["location"]}')
+            out_witness(x)
     elif "function" in obj:
         rom = f'0x{obj["address"]:08X}' if obj["address"] else "source"
         print(f'{obj["function"]}  {rom}  {obj["location"]}  {obj["count"]} direct accesses')
@@ -69,6 +75,8 @@ def show_record(obj):
         print(obj["record"], f'+0x{off:X}' if off is not None else "", obj["declaration"]["location"])
         if obj.get("status"):
             print("  " + obj["status"])
+        if any(f.get("accesses") for f in obj["fields"]):
+            print("  References include all uses of each declaration across objects and array indices.")
         for f in obj["fields"]:
             span = f' bit {f["bit"]}, width {f["bits"]}' if f.get("bits") else ""
             print(f'  +{f["offset"]:#06x}{span}  {f["field"]}  {f["type"]}  {f.get("counts", "")}')
@@ -86,7 +94,7 @@ def show_record(obj):
             labels = ", ".join(rel["fields"]) or (rel["record"] + " (no member spans this byte)")
             print(f'  {rel["status"]}  {rel["declaration"]["location"]}  {labels}')
             for e in rel.get("evidence", [])[:1]:
-                print(f'    {e["kind"]}  {e["detail"]}  {e["site"]["location"]}')
+                out_witness(e)
             for f in rel.get("members", []):
                 for a in f["accesses"]:
                     out_access(a)

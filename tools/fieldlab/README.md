@@ -23,7 +23,7 @@ Open `build/fieldlab/index.html` in a modern browser with gzip `DecompressionStr
 | `--reuse` | Refresh the catalog and HTML from a completed scan. Checks the scanner format, flags, file list and SHA-256 digest of every source input. |
 | `--html-only` | Repackage an existing catalog with this version’s viewer. Does not scan sources. |
 
-Field Lab catalog version 3 corrects portable bitfield coordinates and ranking. Rebuild a version 2 catalog with `build --reuse` if its format 3 observations are available. Older observation formats require a fresh scan. The CLI and viewer reject stale versions.
+Field Lab catalog version 4 preserves witness endpoints, corrects portable bitfield coordinates and excludes bitfields from ranking. Rebuild a version 2 or 3 catalog with `build --reuse` if its format 3 observations are available. Older observation formats require a fresh scan. The CLI and viewer reject stale versions.
 
 The single-worker scan parses `src/**/*.c`, then uncovered headers under `include/`. It writes `observations.ndjson` and verifies the source manifest before writing `catalog.json`. Keep the generated files local. They contain source excerpts and may include a remote-derived source URL. A dirty worktree can differ from the linked Git revision. Rebuild after changing source, modifying scanner code or changing compiler bindings. `FIELDLAB_STOP` can name a marker file to check between translation units.
 
@@ -45,7 +45,7 @@ The default example compares `SabataActorState.animationPhase` and `SabataAttack
 
 The byte strip uses one column per byte. A striped cell marks an opaque declaration or missing member. Each source expression links to its line. Read and write filters both include modifications. Address-taking and array decay form a separate category. **Uses of an array are grouped by declared field**, even when the search selects a particular element. A path stops at a pointer. Look up its target separately.
 
-The call panel pairs a connection with typed member uses in the caller and callee. The nearest caller line is selected by source distance. Control flow, pointer identity and execution order still need checking. A separate list shows other fields of the same declaring record used in those functions. Copy findings produces a Markdown brief with revision, declarations, witness locations and up to 40 direct references.
+The call panel pairs a connection with typed member uses in the caller and callee. The nearest caller line is selected by source distance. The caller and callee must reference their respective declared types. Nested declarations do not establish that correspondence. Control flow, pointer identity and execution order still need checking. Each witness retains its two declaration sites. Prototype and global pairs identify declaration order only. A pointer depth of zero denotes inline storage. The explorer labels pairs supported only by declarations. A separate list shows other fields of the same declaring record used in those functions. Copy findings produces a Markdown brief with revision, declarations, witness locations and up to 40 direct references.
 
 ## Query from the command line
 

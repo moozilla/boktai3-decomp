@@ -53,7 +53,7 @@ function message(text) {
   noticeTimer = setTimeout(() => $("notice").hidden = true, 3000);
 }
 function indexCatalog() {
-  if (D.version !== 3) throw new Error("Unsupported index version");
+  if (D.version !== 4) throw new Error("Unsupported index version");
   R = D.records; F = D.fields; FN = D.functions; G = D.globals;
   byField = F.map(() => []); byFn = FN.map(() => []);
   for (const event of D.uses) {
@@ -240,12 +240,13 @@ function select(r, o, b, slot) {
   const sharedDeclaration = Boolean(a.leaf && a.leaf.i === peer?.leaf?.i);
   const events = sides.flatMap((side, index) => side.leaf && (!index || !sharedDeclaration) ?
     byField[side.leaf.i].map(event => ({event, key: index ? "B" : "A"})) : []);
-  // Prioritize cross-type calls where the caller and callee both reference this byte.
-  const touched = unique(events.map(e => e.event[1])).map(id => FN[id]);
-  function relevance([kind, label, site, paired]) {
+  // A nested field declaration can occur in several unrelated subobjects.
+  const touched = new Map(sides.map(side => [side.r, side.leaf?.depth === 0 ?
+    unique(byField[side.leaf.i].map(e => e[1])).map(id => FN[id]) : []]));
+  function relevance([kind, label, site, paired, from, to]) {
     const [file, line] = D.sites[site];
-    const hasCaller = touched.some(fn => fn.file === file && fn.line <= line && fn.end >= line);
-    const hasCallee = paired != null && touched.some(fn =>
+    const hasCaller = touched.get(from).some(fn => fn.file === file && fn.line <= line && fn.end >= line);
+    const hasCallee = paired != null && touched.get(to).some(fn =>
       fn.file === D.sites[paired][0] && fn.line === D.sites[paired][1]);
     return (hasCaller ? 2 : 0) + (hasCallee ? 2 : 0) + (kind === "argument" ? 1 : 0);
   }
@@ -345,11 +346,16 @@ function trail(v, fnView = false) {
       ${events.sort((a, b) => D.sites[a.event[2]][1] - D.sites[b.event[2]][1]).map(item => eventLine(item, fnView)).join("")}</article>`;
   }, 12);
 }
+function endpoints([kind, , , , a, b, depth]) {
+  const join = kind === "prototype" || kind === "global" ? " ↔ " : " → ";
+  const storage = depth == null ? "" : " (pointer depth " + depth + ")";
+  return siteText(R[a].site) + join + siteText(R[b].site) + storage;
+}
 function proofBlock(proof) {
   const [kind, label, site, other] = proof;
   const lines = [site, other].filter(x => x != null).map(s =>
     `${loc(s, basename(s))}<code>${esc(D.sites[s][2])}</code>`).join("");
-  return `<div class="proof"><div class="label">${tag(kind)}<strong class="small">${esc(label)}</strong></div>${lines}</div>`;
+  return `<div class="proof"><div class="label">${tag(kind)}<strong class="small">${esc(label)}</strong></div><small>${esc(endpoints(proof))}</small>${lines}</div>`;
 }
 function evidence(v) {
   const {a, peer, relation, proof} = v;
@@ -367,7 +373,7 @@ function evidence(v) {
     "Two names cover the same byte span.";
   const roles = unique(proof.map(p => p[1])).length;
   const stats = `<strong>${count(proof.length)} source site${proof.length === 1 ? "" : "s"}</strong> · ${count(roles)} distinct link${roles === 1 ? "" : "s"}`;
-  return panel(title("Why these views?", tag("Hypothesis", "warn")) +
+  return panel(title("Why these views?", tag(relation.declarationsOnly ? "Declarations only" : "Hypothesis", "warn")) +
     `<div class="pad" style="padding-top:0">
       <p class="note">${explain} ${differs ? "Record sizes differ. " : ""}These source links suggest a possible relationship. Verify the object and its lifetime before sharing a name.</p>
       <p class="small">${stats}</p><div class="spaced">${proofBlock(proof[0])}</div>
@@ -379,15 +385,30 @@ function evidence(v) {
 function coordinate(off, bit, bits) {
   return offset(off) + (bits ? " · bit " + bit + " · width " + bits : "");
 }
+function indicesAt(n) {
+  const field = F[n.i];
+  let stride = field.size;
+  return (field.shape || []).map(length => {
+    stride /= length;
+    return "[" + Math.floor(n.delta / stride) % length + "]";
+  }).join("");
+}
+function memberPath(leaf) {
+  const parts = [];
+  for (let n = leaf; n; n = n.parent)
+    if (F[n.i].name) parts.unshift(F[n.i].name + indicesAt(n));
+  return parts.join(".");
+}
+function storagePaths(r, byte) {
+  const path = trace(r, byte);
+  const parents = new Set(path.map(n => n.parent));
+  return path.filter(n => !parents.has(n)).map(memberPath).filter(Boolean).join(" | ");
+}
 function pathBlock(side, key) {
   const {path, r, f} = side, rec = R[r];
   const fields = path.map(n => {
     const node = F[n.i];
-    let stride = node.size;
-    const array = (node.shape || []).map(length => {
-      stride /= length;
-      return "[" + Math.floor(n.delta / stride) % length + "]";
-    }).join("");
+    const array = indicesAt(n);
     const port = node.port != null && (node.bits || node.portBits || node.port !== node.off) ?
       `<small>Port · ${coordinate(node.port, node.portBit, node.portBits)}</small>` : "";
     return `<div class="row"><code><a href="${fieldPath(n.r, n.o, null, n.i)}">${esc(R[n.r].name)}.${esc(node.name || "(anonymous)")}${array}</a></code>
@@ -452,27 +473,26 @@ function companionPanel(v) {
 function crossFunctions(v) {
   // Require both functions to reference selected members. This is not a control-flow trace.
   if (v.sharedDeclaration) return "";
-  const touched = unique(v.events.map(e => e.event[1]));
   const links = [];
-  for (const [kind, label, site, other] of v.proof) {
+  for (const [kind, label, site, other, from, to] of v.proof) {
     if (kind !== "argument" || other == null) continue;
     const [file, line] = D.sites[site];
-    const caller = touched.find(i => FN[i].file === file && FN[i].line <= line && FN[i].end >= line);
-    const callee = touched.find(i => FN[i].file === D.sites[other][0] && FN[i].line === D.sites[other][1]);
-    if (caller == null || callee == null) continue;
-    const nearby = v.events.filter(e => e.event[1] === caller && D.sites[e.event[2]][0] === file);
-    if (!nearby.length) continue;
-    const nearest = nearby.sort((a, b) =>
+    const calls = v.events.filter(({event: [fi, i, s]}) =>
+      F[fi].record === from && D.sites[s][0] === file && FN[i].file === file &&
+      FN[i].line <= line && FN[i].end >= line);
+    const role = v.events.filter(({event: [fi, i]}) =>
+      F[fi].record === to && FN[i].file === D.sites[other][0] && FN[i].line === D.sites[other][1]);
+    if (!calls.length || !role.length) continue;
+    const caller = calls[0].event[1], callee = role[0].event[1];
+    const nearest = calls.sort((a, b) =>
       Math.abs(D.sites[a.event[2]][1] - line) - Math.abs(D.sites[b.event[2]][1] - line))[0];
     const delta = Math.abs(D.sites[nearest.event[2]][1] - line);
-    const role = v.events.filter(e => e.event[1] === callee && e.key !== nearest.key);
-    if (!role.length) continue;
     links.push({caller, callee, label, site, nearest, delta, role});
   }
   links.sort((a, b) => a.delta - b.delta);
   if (!links.length) return "";
   return panel(title("Follow the call", tag(count(links.length) + " linked sites", "good")) +
-    `<div class="pad" style="padding-top:0"><p class="small">Both functions reference the selected members. These are nearby lines in source order. Branches can change execution order.</p></div>` +
+    `<div class="pad" style="padding-top:0"><p class="small">Nearby references use the corresponding declarations. Check whether the same object reaches the call and which branches execute.</p></div>` +
     links.slice(0, 3).map(({caller, callee, label, site, nearest, role}) =>
       `<div class="group"><div class="func"><a href="${fnLink(caller)}">${esc(FN[caller].name)} ↗</a>
         ${loc(site, basename(site))}</div>
@@ -512,7 +532,7 @@ function investigate(r, o, b, slot) {
   $("copy").onclick = () => copyBrief(v);
 }
 async function copyBrief(v) {
-  const lines = ["## " + v.sides.map(s => R[s.r].name + "." + fieldName(s)).join(" ↔ ") + " " + offset(v.a.o),
+  const lines = ["## " + v.sides.map(s => R[s.r].name + "." + (memberPath(s.leaf) || fieldName(s))).join(" ↔ ") + " " + offset(v.a.o),
     "Source revision " + (D.meta.revision || "local") + ". ARM Clang source analysis.", ""];
   v.sides.forEach((s, i) => {
     const f = s.f;
@@ -522,9 +542,11 @@ async function copyBrief(v) {
   if (v.peer) lines.push("", v.relation ?
     `Hypothesis only. ${v.proof.length} source connections and ${v.relation.anchors.length} matching named coordinates. Check object identity and lifetime.` :
     "Manual offset comparison. No direct connection found.");
-  for (const [kind, label, s, t] of v.proof.slice(0, 3))
-    lines.push(`- ${kind} · ${label} · ${siteText(s)}${t == null ? "" : " ↔ " + siteText(t)}`);
-  lines.push("", "### Direct references");
+  for (const proof of v.proof.slice(0, 3)) {
+    const [kind, label, s, t] = proof;
+    lines.push(`- ${kind} · ${label} · ${siteText(s)}${t == null ? "" : " ↔ " + siteText(t)} · ${endpoints(proof)}`);
+  }
+  lines.push("", "### Declaration references across all objects, enclosing members and indices");
   for (const {event: [, fn, s, m], key} of v.events.slice(0, 40))
     lines.push(`- ${key} · ${modes[m]} · ${FN[fn].name} · ${siteText(s)} · ${D.sites[s][2]}`);
   if (v.events.length > 40) lines.push("First 40 of " + v.events.length + " direct references.");
@@ -588,9 +610,10 @@ function globalPage(id, o) {
   const rows = siblings.map(i => {
     const [, , r, depth, count, s] = G[i];
     if (r == null || !R[r].size) return "";
-    const byte = depth ? 0 : o % R[r].size;
-    const path = trace(r, byte);
-    const code = depth ? "Pointer slot · target address unknown" : path.map(n => F[n.i].name).join(".") || "No member";
+    const stride = depth ? 4 : R[r].size;
+    const byte = o % stride;
+    const prefix = count ? "[" + Math.floor(o / stride) + "] " : "";
+    const code = prefix + (depth ? "Pointer slot · target address unknown" : storagePaths(r, byte) || "No member");
     return `<div class="group"><div class="bar"><div><h3>${esc(R[r].name)}${" *".repeat(depth)}${count ? "[" + count + "]" : ""}</h3>
       ${D.globalSites[i].map(site => loc(site)).join("<br>")}</div><a class="quiet" href="${depth ? "#record=" + r : fieldPath(r, byte)}">${depth ? "Target layout" : "Inspect " + offset(byte)} →</a></div>
       <code>${esc(code)}</code></div>`;
@@ -613,7 +636,7 @@ function renderLeads() {
     return `<a class="item" href="${fieldPath(F[a].record, f.off, f.record, a)}">
       <span class="num">${offset(f.off)}</span><div>
       <div class="dual"><code>${esc(fieldLabel(a))}</code><span>↔</span><code>${esc(fieldLabel(b))}</code></div>
-      <small>${kind === "gap" ? "Opaque span" : "Different names"} · ${rel.proof.length} link sites · ${rel.anchors.length} matching coordinates · B has ${reads(f)} reads, ${writes(f)} writes</small></div>
+      <small>${kind === "gap" ? "Opaque span" : "Different names"} · ${rel.proof.length} ${rel.declarationsOnly ? "declaration links" : "source links"} · ${rel.anchors.length} matching coordinates · B has ${reads(f)} reads, ${writes(f)} writes</small></div>
       ${tag("Score " + rank, "good")}<span class="chev">›</span></a>`;
   }, leadLimit);
 }

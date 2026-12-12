@@ -164,7 +164,7 @@ class Query:
         events = [self.access(e) for e in self.byfield[idx] if self.included(e, mode)][:limit]
         result = {"field": self.label(idx), "type": f["type"], "offset": f["off"], "bytes": f["size"],
                   "class": f["class"], "counts": f["uses"], "declaration": self.site(f["site"]),
-                  "accesses": events, "sameFunctions": self.companions(idx, min(6, limit))}
+                  "accessScope": "field declaration", "accesses": events, "sameFunctions": self.companions(idx, min(6, limit))}
         if f.get("shape"):
             result["shape"] = f["shape"]
         if f["ref"] is not None:
@@ -181,25 +181,29 @@ class Query:
         d = self.data
         r = d["relations"][ri]
         path = trace(d, other, offset)
-        touched = {e[1] for rid in (r["a"], r["b"]) for i, _ in trace(d, rid, offset)
-                   for e in self.byfield[i]}
+        # A nested leaf can belong to many different enclosing members.
+        touched = {rid: {e[1] for i in at(d, rid, offset) for e in self.byfield[i]}
+                   for rid in (r["a"], r["b"])}
 
         def relevance(item):
-            kind, _, site, peer = item
+            kind, _, site, peer, a, b, _ = item
             file, line, _ = d["sites"][site]
             caller = any(fn["file"] == file and fn["line"] <= line <= fn["end"]
-                         for fn in (d["functions"][i] for i in touched))
+                         for fn in (d["functions"][i] for i in touched[a]))
             callee = peer is not None and any([fn["file"], fn["line"]] == d["sites"][peer][:2]
-                                             for fn in (d["functions"][i] for i in touched))
+                                             for fn in (d["functions"][i] for i in touched[b]))
             return 2 * int(caller) + 2 * int(callee) + int(kind == "argument")
 
         proof = sorted(r["proof"], key=relevance, reverse=True)
-        result = {"record": d["records"][other]["name"], "status": "possible view",
+        result = {"record": d["records"][other]["name"],
+                  "status": "declarations only" if r["declarationsOnly"] else "possible view",
                   "declaration": self.site(d["records"][other]["site"]),
                   "fields": [self.label(i) for i, _ in path],
                   "anchors": r["anchors"], "witnesses": len(proof),
-                  "evidence": [{"kind": k, "detail": label, "site": self.site(site), "peer": self.site(peer)}
-                               for k, label, site, peer in proof[:3]]}
+                  "evidence": [{"kind": k, "detail": label, "site": self.site(site), "peer": self.site(peer),
+                                "from": self.site(d["records"][a]["site"]),
+                                "to": self.site(d["records"][b]["site"]), "pointerDepth": depth}
+                               for k, label, site, peer, a, b, depth in proof[:3]]}
         if limit:
             result["members"] = [self.field(i, limit, mode) for i, _ in path]
         return result
