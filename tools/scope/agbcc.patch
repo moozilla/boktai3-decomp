@@ -1974,7 +1974,58 @@
 +       All functions are complete. Skip serializing the debug sections. */
 +    if (write_symbols == DWARF2_DEBUG
 +        && !(getenv("AGBCC_SERVER") && getenv("AGBCC_BYTES_ONLY")))
-@@ -2970,1 +2973,194 @@
+@@ -2771,1 +2774,49 @@
+-    /* Always do one jump optimization pass to ensure that JUMP_LABEL fields
++    /* Scope. integrate.c try_constants can substitute a large constant
++       into an address add before jump1; ordinary expansion often emits
++       two pseudos instead. Test only adjacent constant/add pairs and
++       require the target to recognize the same substitution. */
++    if (getenv("AGBCC_FOLD_ADD"))
++    {
++        extern char *current_function_name;
++        const char *spec = getenv("AGBCC_FOLD_ADD");
++        int base, k, n = 0;
++        rtx i;
++        if (sscanf(spec, "%d:%d:%n", &base, &k, &n) == 2 && n
++            && !strcmp(spec + n, current_function_name)
++            && base >= FIRST_PSEUDO_REGISTER && k > 255)
++        {
++            for (i = insns; i; i = NEXT_INSN(i))
++            {
++                rtx set, add, prev, value;
++                if (GET_CODE(i) != INSN || GET_CODE(PATTERN(i)) != SET)
++                    continue;
++                set = PATTERN(i);
++                add = SET_SRC(set);
++                if (GET_CODE(SET_DEST(set)) != REG || GET_CODE(add) != PLUS
++                    || GET_MODE(add) != SImode || GET_CODE(XEXP(add, 0)) != REG
++                    || REGNO(XEXP(add, 0)) != base || GET_CODE(XEXP(add, 1)) != REG
++                    || REGNO(XEXP(add, 1)) < FIRST_PSEUDO_REGISTER)
++                    continue;
++                prev = prev_nonnote_insn(i);
++                if (!prev || GET_CODE(prev) != INSN || GET_CODE(PATTERN(prev)) != SET)
++                    continue;
++                value = SET_SRC(PATTERN(prev));
++                if (GET_CODE(value) != CONST_INT || INTVAL(value) != k
++                    || !rtx_equal_p(SET_DEST(PATTERN(prev)), XEXP(add, 1)))
++                    continue;
++                if (validate_change(i, &XEXP(add, 1), value, 0))
++                {
++                    char *path = getenv("AGBCC_DUMPPRI");
++                    FILE *log = path ? fopen(path, "a") : NULL;
++                    if (log)
++                    {
++                        fprintf(log, "FOLD_ADD %s %d %d %d\n", current_function_name,
++                                base, k, REGNO(SET_DEST(set)));
++                        fclose(log);
++                    }
++                }
++            }
++        }
++    }
++
++    /* Always do one jump optimization pass to ensure that JUMP_LABEL fields
+@@ -2970,1 +3021,194 @@
 -    /* We are no longer anticipating cse in this function, at least.  */
 +    /* Diagnostic only. If a call argument becomes constant in combine
 +       instead of CSE, its pseudo can survive until reload. Model this

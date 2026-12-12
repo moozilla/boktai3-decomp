@@ -793,7 +793,8 @@ def run(scope, src, func, env, against=None):
         import field_address
         import loop_stride
         import pre_shift
-        for mechanism in (pre_shift, field_address, loop_stride, cse_reuse):
+        import pre_fold
+        for mechanism in (pre_shift, pre_fold, field_address, loop_stride, cse_reuse):
             if evidence := mechanism.diagnose(scope, src, func, wd, draft.rows):
                 trials.append(evidence)
                 mechanism.display(evidence)

@@ -481,6 +481,15 @@ if the inverse trace is missing. No diagnostic settings go into a matching build
   agree across reload after the substitution. Ambiguous alignments among
   repeated operations provide no evidence, even on a single paired row.
   See `transfers` in the JSON for the binding and the neighboring UID.
+* A missing high-register transfer and repeated large address adds can
+  mean that the inliner exposed a common field offset before jump1.
+  `pre_fold.py` predicts one repeated address. The diagnostic compiler
+  tests `AGBCC_FOLD_ADD=BASE:OFFSET:FUNCTION` on adjacent constant/add
+  pairs using target validation. A diagnosis requires all predicted
+  substitutions, an actual PRE owner in the needed register and matching
+  plain and debug bytes. For simple duplicated stores or a known typed
+  flag operation it also checks a scratch C change. See the
+  [Registry and Ice Boulder examples](../../notes/scope-pre-addresses_2026-12-12.md).
 * A **pure stack-slot permutation** can come from the number of pseudos
   a helper consumes at expansion. `pre_shift.py` solves the suffix shifts
   that satisfy all modeled PRE bucket inequalities at the observed table
