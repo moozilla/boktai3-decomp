@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Storymap · Boktai 3</title>
+<style>{{style.css}}</style>
+</head>
+<body>
+<header>
+  <a href="#home" class="brand" aria-label="Storymap home">
+    <svg width="40" height="40" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="21" cy="21" r="11"/><path d="M21 1v6M21 35v6M1 21h6M35 21h6M7 7l4 4M31 31l4 4M7 35l4-4M31 11l4-4"/>
+      <path fill="currentColor" stroke="none" d="M21 13l3 5 5 3-5 3-3 5-3-5-5-3 5-3z"/>
+    </svg>
+    <span>Storymap<small>BOKTAI 3</small></span>
+  </a>
+  <div class="searchbox">
+    <label for="query" aria-label="Search">
+      <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg>
+    </label>
+    <input type="search" id="query" placeholder="Find a flag, scene, actor, event or procedure" aria-label="Search Storymap" autocomplete="off" spellcheck="false">
+    <kbd>/</kbd>
+    <div id="results" hidden></div>
+  </div>
+  <nav><a href="#compare">Compare <span id="flipCount"></span></a><button data-action="load">Open saves</button><button data-action="help">Guide</button></nav>
+</header>
+<div class="layout">
+  <aside id="sidebar"></aside>
+  <div class="canvas">
+    <div id="toolbar"></div>
+    <main id="main" tabindex="-1">
+      <p id="status" role="status">Unpacking the local story index…</p>
+      <noscript>Enable JavaScript to explore the offline index.</noscript>
+    </main>
+  </div>
+</div>
+<dialog id="dialog" aria-label="Storymap tools">
+  <button data-action="close" class="close" aria-label="Close dialog">×</button>
+  <div id="content"></div>
+</dialog>
+<div id="notice" role="status"></div>
+<script id="payload" type="application/octet-stream">{{payload}}</script>
+<script>{{engine.js}}</script>
+<script>{{app.js}}</script>
+</body>
+</html>
