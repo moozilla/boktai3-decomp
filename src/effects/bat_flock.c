@@ -1,4 +1,5 @@
 #include "effects/bat_flock.h"
+#include "engine/math/random.h"
 #include "engine/video/display_sequence_inline.h"
 #include "engine/math/monster_particle_random.h"
 
@@ -192,15 +193,15 @@ int BatFlockBats_StartStraightAdvance(struct GroupObjects *m, struct GroupQueue 
         BatFlockBat_SetState(p, 5);
         p->direction = direction;
         if (spread != 0)
-            p->direction += Mod(BatFlockBats_RandomValue(), spread);
+            p->direction += Mod(Random_NextSample(), spread);
         p->duration = duration;
         polar(&piece->position, p->direction, startRadius);
         addPositionAt(&p->position, &piece->position, &origin);
         polar(&piece->target, p->direction, targetRadius);
         addPositionAt(&p->target, &piece->target, &origin);
-        p->angle = BatFlockBats_RandomValue();
+        p->angle = Random_NextSample();
         p->targetY = i * 16 + p->position.y;
-        p->speed = (BatFlockBats_RandomValue() & 7) + 7;
+        p->speed = (Random_NextSample() & 7) + 7;
         p->sprite.position = p->position;
         p->sprite.flags &= ~1;
         BatFlockBat_SetFacingAnim(m, piece, 0);
