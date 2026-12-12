@@ -333,8 +333,6 @@ void Spider_OnActionEvent(void)
 {
 }
 
-#define F(p, o, T) (*(T *)((u8 *)(p) + (o)))
-
 void Sound_PlaySong(u32);
 
 void SceneColliderEffect_SpawnAimedSprite(void *, void *, u32, u32, u32);
@@ -1190,71 +1188,39 @@ u8 SceneActorPlacement_SelectPlayerApproach(struct ChaseActor *actor)
     return 1;
 }
 
-static inline u8 HasFlag_BeginNearbyPlayerContact(u8 *c, u32 m)
-{
-    if (F(c, 0x62c, u16) & m)
-        return 1;
-    return 0;
-}
-
-static inline u32 SaveFlags(struct ChaseActor *a, u16 **out, u32 m)
-{
-    u16 *p = &a->base.motionFlags;
-    u32 r = *p & m;
-    *out = p;
-    return r;
-}
-
 // confidence=low: starts close player contact when within the actor's stored distance limit
 
 u8 SceneActorPlacement_BeginNearbyPlayerContact(struct ChaseActor *actor)
 {
-    u8 *c = (void *)SceneActorControl_GetState(actor);
+    struct Spider *context = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
-    u8 *transform = (u8 *)&actor->base.body;
-    u8 *player;
-    u16 *flags;
+    struct SceneActorBody *body = &actor->base.body;
+    struct SceneActorChasePlayer *player;
     struct ContactPosition delta;
     s32 angle;
-    if (HasFlag_BeginNearbyPlayerContact(c, 4))
+    if (HasFlag(context, 4))
         return 0;
     if (SceneActorPlacement_BeginContactRoute(actor))
         return 1;
-    player = ((u8 **)gPlayers)[0];
-    if (SceneActorChase_Bits32((void *)(player + 0x20), 0x20000))
+    player = (struct SceneActorChasePlayer *)gPlayers[0];
+    if (SceneActorChase_Bits32(&player->flags, 0x20000))
         return 0;
-    if (SaveFlags(actor, &flags, 128))
+    if (SceneActorChase_MotionFlags(actor, 0x80))
         return 0;
     if (actor->base.tracking.distance > actor->base.tracking.limit)
         return 0;
-    Chase_Delta(&delta, &actor->base.body.position, (void *)(player + 0x30));
+    Chase_Delta(&delta, &actor->base.body.position, &player->target.position);
     angle = Facing(actor, &delta);
     if (angle < 0)
         angle = -angle;
     if (angle > 32)
         return 0;
-    if (!Terrain_IsSegmentBelowHeightLimit(transform + 12, ((u8 **)gPlayers)[0] + 0x30, 5, 256))
+    if (!Terrain_IsSegmentBelowHeightLimit(
+            &body->position, &((struct SceneActorChasePlayer *)gPlayers[0])->target.position, 5,
+            256))
         return 0;
-    actor->base.tracking.target = (u32)(((u8 **)gPlayers)[0] + 0x24);
-    Chase_SetBehavior(actor, 12);
-    Chase_SetCtl(actor, group->common.gate.control, 26);
-    Spider_SelectRouteEntryAwayFromTarget(actor);
-    SceneActorMovement_ResolveRoutePosition(actor);
-    {
-        u16 *p = &actor->group.common.gate.flags;
-        u32 m = 4;
-        m |= *p;
-        *p = m;
-    }
-    {
-        u32 m = 128;
-        m |= *flags;
-        *flags = m;
-    }
-    {
-        u32 v = F(actor, 0x416, u16);
-        F(actor, 0x418, u16) = v;
-    }
+    SceneActorChase_TrackPlayer(actor);
+    Spider_BeginContact(actor, &group->common);
     return 1;
 }
 
@@ -1486,10 +1452,6 @@ void Spider_InitColliders(u8 *p);
 void Spider_SetBehaviorTables(struct ChaseActor *actor);
 
 s32 SceneActorPlacement_BeginDefaultResponse(struct ChaseActor *p);
-
-u8 SceneActorPlacement_BeginNearbyPlayerContact(struct ChaseActor *a);
-
-u8 SceneActorPlacement_SelectPlayerApproach(struct ChaseActor *a);
 
 void SceneActorReaction_ResumeEntryTarget(struct ChaseActor *actor);
 
