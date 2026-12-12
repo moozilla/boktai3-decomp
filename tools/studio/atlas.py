@@ -177,7 +177,7 @@ def place_title(place):
 node_rank = {}
 
 
-def gear_index(jp=None, en=None):
+def gear_index(jp=None, en=None, *, source=None):
     """All forge input pairs. Deduplicate the outcomes shared by catalysts.
 
     The cartridge takes the same branch at every nonzero condition. Keep all
@@ -187,7 +187,7 @@ def gear_index(jp=None, en=None):
     from assets import gear
 
     definitions = gear.describe()
-    src = definitions["source"]
+    src = definitions["source"] if source is None else source
     recipes, indices = [], {}
 
     def recipe(sword, accessory, condition):

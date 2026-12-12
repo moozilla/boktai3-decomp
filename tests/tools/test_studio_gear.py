@@ -54,3 +54,54 @@ class SmithPreview(unittest.TestCase):
         self.assertEqual(index["rolls"]["50"][1]["copies"], 494)
         self.assertEqual(len(index["materials"]["swords"]), 47)
         self.assertEqual(len(index["materials"]["accessories"]), 36)
+
+
+@unittest.skipUnless(BASE.is_file(), "needs local U33J ROM")
+class RecipeProjects(unittest.TestCase):
+    def setUp(self):
+        from tools.studio import smith
+        self.smith = smith
+        self.offer = dict(action="plan", sword=0, accessory=11, broken=False, target=37, guarantee=True)
+
+    def test_change(self):
+        result = self.smith.request(self.offer)
+        edits = result["edits"]
+        self.assertEqual(edits["accessories"]["11"], {"element": 0, "forgeRank": 255})
+        self.assertEqual(edits["swords"]["0"], {"upgrades": [2, 37, 3, 4, None]})
+        self.assertEqual(len(result["ranges"]), 2)
+        expected = self.smith.request(dict(action="inspect", edits=edits))
+        self.assertEqual(expected["impact"], result["affected"])
+        self.assertEqual(expected["index"], result["index"])
+        self.assertEqual(expected["affected"], [])
+        self.assertTrue(any(r["a"] == 11 and r["s"] != 0 and r["roll"] for r in result["affected"]))
+        self.assertTrue(any(r["s"] == 0 and r["a"] != 11 for r in result["affected"]))
+        trial = self.smith.request(dict(action="trial", edits=edits, sword=0, accessory=11,
+                                        broken=False, grade=0, wide=False, back="/atlas#item:sword/00"))
+        self.assertEqual(trial["gear"], edits)
+        self.assertEqual(trial["save"], "0000.sav")
+        self.assertEqual(trial["stepsFrom"], "power-on")
+        self.assertEqual(sum(s["frames"] for s in trial["steps"]), 5914)
+        self.assertTrue(all(s["frames"] > 0 for s in trial["steps"]))
+        self.assertEqual(trial["scripts"][0]["id"], 2201)
+        self.assertIn("gs.byte[0x1cd] = 23;", trial["scripts"][0]["source"])
+        self.assertIn("@2128();", trial["scripts"][0]["source"])
+        self.assertEqual(self.smith.request(dict(self.offer, edits=edits))["delta"], {})
+
+    def test_broken_route(self):
+        result = self.smith.request(dict(self.offer, sword=0, accessory=32, broken=True, guarantee=False))
+        self.assertEqual(result["edits"], {"swords": {"0": {"broken": 37}}})
+        self.assertTrue(all(r["broken"] and r["s"] == 0 for r in result["impact"]))
+        self.assertTrue(result["impact"])
+        # An existing upgrade path needs no change.
+        original = self.smith.request(dict(self.offer, sword=29, accessory=32, broken=True, guarantee=False))
+        self.assertEqual(original["edits"], {})
+        self.assertEqual(original["impact"], [])
+
+    def test_boundaries(self):
+        for arg in [dict(sword=47), dict(target=0), dict(sword=[]), dict(accessory=8),
+                    dict(broken=0), dict(target=3, guarantee=True), dict(target=-1),
+                    dict(action="trial", grade=0, wide=False, back="//example.invalid"),
+                    dict(edits={"items": {"0": {"baseValue": 50}}}),
+                    dict(edits={"accessories": {"11": {"forgeRank": 0}}})]:
+            with self.subTest(arg=arg), self.assertRaises(ValueError):
+                self.smith.request(dict(self.offer, **arg))

@@ -140,6 +140,24 @@ pre.script { background: var(--panel); border: 1px solid var(--line); border-rad
 .gear-stats { margin: 12px 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
 .gear-stats small { display: block; font-size: 12px; color: var(--muted); }
 .gear-stats b { font-weight: 580; }
+.smith-edit { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 10px; font-size: 13px; }
+.smith-edit .muted { font-size: 12px; }
+#smithNotice { color: var(--warn); }
+#smithNotice:empty { display: none; }
+.smith-buttons { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.smith button, .smith-modal button { cursor: pointer; }
+.smith button:disabled, .smith-modal button:disabled { cursor: default; opacity: .5; }
+.smith .primary, .smith-modal .primary { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: 600; }
+.smith button:not(:disabled):hover, .smith-modal button:not(:disabled):hover { border-color: var(--accent); }
+.smith-modal { width: min(620px, calc(100vw - 30px)); padding: 22px; max-height: 85vh; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; }
+.smith-modal::backdrop { background: #19130e77; }
+.smith-modal summary { cursor: pointer; }
+.smith-modal .smith-buttons { justify-content: space-between; }
+.smith-modal .t { margin-top: 10px; }
+.smith-modal details { max-height: 30vh; overflow: auto; }
+.smith-modal h2 { font-size: 18px; margin: 0; }
+.smith-modal ul { padding-left: 20px; }
+#smithApply { margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -152,6 +170,7 @@ pre.script { background: var(--panel); border: 1px solid var(--line); border-rad
   <section id="view"><div class="page empty">Loading the game index…</div></section>
 </main>
 <script src="/static/common.js"></script>
+<script src="/static/smith.js"></script>
 <script>
 // Browse: every kind of thing in the game as one tree (tools/studio/atlas.py),
 // each with a page of everything known about it. Links to the other Studio
@@ -469,7 +488,7 @@ function gearDetails(e) {
   if ((sword && id === 0) || (!sword && id === 0)) choice = [0, 0, 0];
   if ((sword && [29, 37].includes(id)) || (!sword && id === 32)) choice = [29, 32, 1];
 
-  html += `<h3>Solar Smith <span class="n">Preview a recipe</span></h3>`;
+  html += `<h3>Solar Smith <span class="n">${Smith.active() ? "Draft recipes" : "Preview a recipe"}</span></h3>`;
   if (!allowed) {
     html += `<p>${esc(e.title)} is unavailable as a material in the ${codeLink(sword ? '0801AB1C' : '0801ABA0', 'selection menu ↗')}. Try another combination below.</p>`;
   }
@@ -497,10 +516,11 @@ function gearDetails(e) {
         <div class="smith-see">${stringLink(4704, 'Materials ↗')} · ${stringLink(4724, 'Rank ↗')} · ${stringLink(4925, 'Tutorial ↗')} · ${stringLink(5217, 'Blues doll ↗')}</div>
       </details>
     </div>
+    ${Smith.controls()}
   </div>
   <div class="smith-see">Try
-    <button data-recipe="0,0,0">Rank up Gradius</button>
-    <button data-recipe="29,32,1">Forge Gram</button>
+    <button data-recipe="0,0,0">${Smith.active() ? 'Gradius + Circlet' : 'Rank up Gradius'}</button>
+    <button data-recipe="29,32,1">${Smith.active() ? 'Nameless Sword + Rune Gauntlet' : 'Forge Gram'}</button>
   </div>`;
   function recipes(group, title) {
     if (!group.size) return '';
@@ -562,8 +582,9 @@ function initSmith() {
         const m = GEAR.modifiers[i];
         return stringLink(m.text, m.label || 'Effect ' + i);
       });
-      sp = `${roll.copies} of ${roll.count} draws copy SP. ${keep ? 'Other draws keep existing effects.' : 'Other draws clear SP.'}
-        <div>${effects.join(' · ')}</div>`;
+      const chance = roll.copies === roll.count ? 'SP is guaranteed.' :
+        `${roll.copies} of ${roll.count} draws copy SP. ${keep ? 'Other draws keep existing effects.' : 'Other draws clear SP.'}`;
+      sp = `${chance}<div>${effects.join(' · ')}</div>`;
     } else if (keep) {
       sp = `No new SP effect. ${roll.copies} of ${roll.count} draws clear existing SP.`;
     } else {
@@ -582,9 +603,11 @@ function initSmith() {
       $('smithRank').value = GEAR.swords[s].initialGrade;
       $('smithBroken').checked = !!b;
       preview();
+      Smith.persist();
       $('smith').scrollIntoView({block: 'nearest'});
     };
   }
+  Smith.bind();
   preview();
 }
 
@@ -846,6 +869,7 @@ async function homeStats() {
 (async () => {
   const [ix] = await Promise.all([fetch('/api/atlas').then(r => r.json()), loadNotes()]);
   T = ix.tree; E = ix.entities; GEAR = ix.gear;
+  await Smith.restore();
   for (const n of T) walk(n, n.title, 0, (x, p) => { nodes[p] = x; });
   indexAll();
   window.onhashchange = route;

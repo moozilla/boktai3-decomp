@@ -607,7 +607,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send(200 if d else 404, d or {"error": "no such " + what})
         elif self.path in ("/favicon.ico", "/static/favicon.svg"):  # a sun, the game's sunlight sensor
             self.send(200, open(os.path.join(HERE, "favicon.svg"), "rb").read(), "image/svg+xml", etag='"sun1"', max_age=86400)
-        elif self.path in ("/static/common.js", "/static/common.css", "/static/inspector.js", "/static/mp2k.js"):
+        elif self.path in ("/static/common.js", "/static/common.css", "/static/inspector.js", "/static/mp2k.js", "/static/smith.js"):
             ctype = "text/javascript" if self.path.endswith(".js") else "text/css"
             self.send(200, open(os.path.join(HERE, os.path.basename(self.path)), "rb").read(), ctype + "; charset=utf-8")
         elif self.path == "/api/notes":
@@ -678,6 +678,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         import bike
         if bike.route(self, "POST"):
+            return
+        if self.path == "/api/smith":
+            import smith
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                if not 0 < n <= 32768:
+                    raise ValueError("Expected one recipe project under 32 KiB.")
+                self.send(200, smith.request(json.loads(self.rfile.read(n))))
+            except (ValueError, RecursionError) as exc:
+                self.send(400, {"error": str(exc)})
             return
         import forge
         if forge.route(self, "POST"):
