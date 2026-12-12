@@ -4,7 +4,7 @@ from pathlib import Path
 import shutil
 import unittest
 
-from tools.gclsubset import after_count, project, rooms, usage
+from tools.gclsubset import after_count, project, rooms, table_data, usage
 
 BASE = Path(os.environ.get("BOKTAI3_ROM", project.ROOT / "baserom.gba"))
 
@@ -47,6 +47,23 @@ class Residents(unittest.TestCase):
                     self.assertEqual((pid, call["target"], kind, value), (5079, 875, "arg", 6))
         self.assertEqual(max(targets), 193)
         self.assertTrue(all("advance_story(value: 55)" in project.describe(i)["source"] for i in (1151, 3250)))
+
+    def test_unique_bases_and_previous_message_boundaries(self):
+        original = project._bank().rom
+        offsets = [word & table_data.MASK for word in table_data._directory(original)]
+        for pid, bases in ((3004, (53, 60)), (3122, (82, 90)), (3121, (118,))):
+            for base in bases:
+                refs = usage.text(base)["uses"]
+                self.assertEqual({u["id"] for u in refs}, {pid})
+                self.assertTrue(all("MessageWindow_SetMessageTable" in u["source"] for u in refs))
+                self.assertEqual(offsets.count(offsets[base]), 1)
+                address = table_data.DATA + offsets[base]
+                self.assertNotIn(address.to_bytes(4, "little"), original)
+                # MessageWindow_UpdatePageAdvance increments the string ID,
+                # but END in TextState_StepPlayback completes the prior talk.
+                start = table_data.DATA + offsets[base-1] - project.ROM
+                previous = original[start:address-project.ROM].rstrip(bytes(1))
+                self.assertTrue(previous.endswith(b"<END>"))
 
     def test_unchanged_operands_elsewhere(self):
         original = project._bank().rom
