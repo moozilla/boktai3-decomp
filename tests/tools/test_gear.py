@@ -101,3 +101,51 @@ class GearTests(unittest.TestCase):
                 expected = struct.pack("<BBHIIBBH", r["kind"], 0, args[-1], a, b,
                                        r["grade"], r["combo"], 0)
                 self.assertEqual(results[16*i:16*i+16], expected, args)
+
+    def test_score(self):
+        for a, b, total, condition in [(0, 0, 0, 250), (3, 3, 765, 500),
+                                       (5, 3, 969, 750), (3, 5, 1071, 1000)]:
+            self.assertEqual(gear.score((a, 1), (b, 1)), dict(score=total, condition=condition))
+        with self.assertRaises(ValueError):
+            gear.score((0, 0), (5, 1))
+        self.assertEqual(gear.modifier_roll(60, True)["copies"], 1024)
+        self.assertEqual(gear.modifier_roll(10)["copies"], 54)
+
+    @cart_probe.needs_probe
+    def test_result_in_game(self):
+        source = gear.describe()["source"]
+        size = 49*48*2*24 + 4
+        results, = cart_probe.run("gear_result.c", [BASE.read_bytes()], size)
+        self.assertEqual(results[-4:], struct.pack("<I", 0x12345678))
+        for i, (s, a, w) in enumerate(product(range(49), range(48), (False, True))):
+            r = gear.finish(s, a, 1, 0 if i & 4 else 1000, source=source,
+                            tracking=(i & 31, 7), presses=((i >> 5) & 15, 3),
+                            modifiers=(1, 2), wide=w, cursor=i & 1023)
+            expected = struct.pack("<BBHIIBBHBBhI", r["kind"], 0, r["condition"], *r["modifiers"],
+                                   r["grade"], r["combo"], 0, r["outcome"], r["gradeRaised"],
+                                   r["rankChange"], r["cursor"])
+            self.assertEqual(results[24*i:24*i+24], expected, (s, a, w))
+
+    @cart_probe.needs_probe
+    def test_menu_filters_in_game(self):
+        edited = gear.describe()["source"]
+        edited["accessories"][8]["forgeRank"] = 10
+        edited["swords"][47]["broken"] = 42
+        sources = [gear.describe()["source"], edited]
+        results = cart_probe.run("gear_materials.c", (gear.rebuild(s)[0] for s in sources), 68)
+        for data, source in zip(results, sources):
+            expected = []
+            for start in range(0, 34, 11):
+                game = bytearray(b"\xff"*0x2C0)
+                for i in range(16):
+                    game[0x1C0+16*i] = start+i
+                    if start+i < 48:
+                        struct.pack_into("<h", game, 0x160+i*2, start+i)
+                for equipped in (False, True):
+                    if equipped:
+                        struct.pack_into("<8h", game, 0x68, *range(0, 16, 2))
+                        struct.pack_into("<4h", game, 0x58, *range(0, 12, 3))
+                    slots = gear.material_slots(game, source=source)
+                    for name in ("swords", "accessories"):
+                        expected.append(sum(1 << s["slot"] for s in slots[name]))
+            self.assertEqual(struct.unpack("<17I", data), (*expected, 0x12345678))

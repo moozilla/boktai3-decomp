@@ -5,6 +5,7 @@ of descriptor 48 double as the unused-index view of gSpecialAttackTable.
 Use exactly one owner for each byte. GameState_GetDefinitionEntry returns
 a pointer into the sword row at +24, not a second table of descriptors.
 """
+from functools import lru_cache
 import json
 import struct
 
@@ -216,3 +217,99 @@ def evaluate(sword, accessory, grade=0, condition=1000, *, source=None, combo=No
         if matches(target):
             return result("upgrade", "First matching upgrade within the rank limit.", target, 0, slot)
     return result("grade", "No upgrade matched. Grade increases up to two.", level=min(grade+1, 2))
+
+
+@lru_cache(maxsize=1)
+def _samples():
+    """gEffectRandomSamples, read by the result routine at 0801B700."""
+    return struct.unpack_from("<1024H", romlib.load_rom(), 0x086141BC-romlib.ROM_BASE)
+
+
+def modifier_roll(rank, wide=False):
+    """How many of the 1024 possible next draws copy the new blade's modifiers."""
+    _check(type(rank) is int and 0 <= rank <= 255 and type(wide) is bool, "invalid rank or window")
+    threshold = {20: 0x1999, 30: 0x2666, 40: 0x3333, 50: 0x4000, 60: 0x8000,
+                 255: 0x10000}.get(rank, 0xCCC) << wide
+    return dict(threshold=threshold, copies=sum(x < threshold for x in _samples()), count=len(_samples()))
+
+
+def score(tracking, presses):
+    """Two (point total, sample count) pairs. Each sample contributes 5, 3 or 0."""
+    def fixed(pair):
+        total, count = pair
+        _check(type(count) is int and 1 <= count <= 65535 and type(total) is int
+               and 0 <= total <= min(5*count, 65535), "invalid points or sample count")
+        return (total << 8) // count
+
+    value = (fixed(tracking)*0x66 + fixed(presses)*0x99) >> 8
+    # Strict greater-than. Close (3 points) in both groups scores 765.
+    return dict(score=value, condition=250*(1 + (value > 512) + (value > 768) + (value > 1024)))
+
+
+def finish(sword, accessory, grade=0, condition=1000, *, tracking, presses, cursor,
+           wide=False, modifiers=(0, 0), source=None, combo=None):
+    """Model Transformation_ApplyResult up to and including the equipment write.
+
+    cursor is gEffectRandomTableIndex *before* the roll. Its value depends on
+    earlier effects in the game. Use modifier_roll for all possible draws.
+    This models the item, leaving inventory bookkeeping to the game.
+    """
+    if source is None:
+        source = describe()["source"]
+    _check(type(cursor) is int and 0 <= cursor < 1024, "invalid sample cursor")
+    _check(len(modifiers) == 2 and all(type(v) is int and 0 <= v <= 255 for v in modifiers),
+           "expected two modifier IDs")
+    result = evaluate(sword, accessory, grade, condition, source=source, combo=combo)
+    current, output = source["swords"][sword], source["swords"][result["kind"]]
+    cursor = (cursor+1) & 1023
+    sample = _samples()[cursor]
+    copied = sample < modifier_roll(result["rank"], wide)["threshold"]
+    if copied:
+        final = output["modifiers"]
+    elif result["clearModifiers"] or result["kind"] != sword:
+        final = [0, 0]
+    else:
+        final = modifiers
+    if not any(output["modifiers"]):
+        outcome = 0
+    elif result["kind"] == sword and any(modifiers):
+        outcome = 2
+    else:
+        outcome = 3 if any(final) else 1
+    result.update(score(tracking, presses), cursor=cursor, sample=sample, copied=copied,
+                  modifiers=list(final), rankChange=output["requiredLevel"]-current["requiredLevel"],
+                  gradeRaised=result["grade"] > grade, outcome=outcome)
+    return result
+
+
+def materials(*, source=None):
+    """Definition filter in the two Solar Smith material menus (0801AB1C/0801ABA0).
+
+    A blade normally needs a nonempty transformation slot. The Immortal Sword
+    is a hard-coded exception. Accessory forge rank zero disables selection.
+    Actual inputs must also be carried and unequipped. evaluate() deliberately
+    allows all definition pairs so hacks of the selection menu remain testable.
+    """
+    if source is None:
+        source = describe()["source"]
+    return dict(swords=[s["id"] for s in source["swords"] if s["id"] == 46 or any(
+                    value is not None for value in s["upgrades"]+[s["lowRank"], s["broken"]])],
+                accessories=[a["id"] for a in source["accessories"] if a["forgeRank"]])
+
+
+def material_slots(game_state, *, source=None):
+    """The Solar Smith menu's selectable inventory slots and their definition IDs.
+
+    Pass live GameState or an initial save payload. A saved snapshot cannot
+    predict changes to the player's inventory after the save is loaded.
+    """
+    _check(len(game_state) >= 0x2C0, "expected a GameState payload")
+    valid = materials(source=source)
+    equipped = struct.unpack_from("<8h", game_state, 0x68)
+    worn = struct.unpack_from("<4h", game_state, 0x58)
+    accessories = struct.unpack_from("<16h", game_state, 0x160)
+    swords = game_state[0x1C0:0x2C0:16]
+    return dict(swords=[dict(slot=i, id=k) for i, k in enumerate(swords)
+                        if i not in equipped and k in valid["swords"]],
+                accessories=[dict(slot=i, id=k) for i, k in enumerate(accessories)
+                             if i not in worn and k in valid["accessories"]])
