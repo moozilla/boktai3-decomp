@@ -1,12 +1,12 @@
+#include "system/game_state/enemy_defeats.h"
 #include "global.h"
 #include "monsters/armor/armor_action.h"
 #include "monsters/armor/armor_player_status.h"
 #include "monsters/armor/scene_combat_actor.h"
 #include "player/player.h"
 #include "engine/ram.h"
-#include "engine/engine_globals.h"
+#include "engine/engine_pause.h"
 #include "script/script_call_arguments_layout.h"
-#include "system/game_state/game_state.h"
 
 struct ArmorFacingAction6Actor {
     u8 f0[0x48];
@@ -433,21 +433,6 @@ void Armor_StartAction4(struct E *p)
     }
 }
 
-struct ArmorDefeatActor {
-    u8 pad0[0x48];
-    s16 x, y, z;
-    u8 pad4E[0xb18 - 0x4e];
-    u32 scriptValue;
-    u8 padB1C[0xb2a - 0xb1c];
-    s16 rewardId;
-    u8 padB2C[2];
-    s16 scriptParam;
-    u8 padB30[8];
-    u8 variant;
-    u8 padB39[0xb4c - 0xb39];
-    u32 defeatScript;
-};
-
 static const u8 sArmorBestiaryEntryByVariant[] = {0x34, 0x35, 0x3C, 0x3D, 0x3A, 0x3B, 0x36, 0x37,
                                                   0x38, 0x39, 0x40, 0x40, 0x3E, 0x3F, 0x3E, 0x3F};
 
@@ -455,66 +440,48 @@ void Player_AddExperience(s32);
 
 void Bestiary_UnlockEntry(u32);
 
-#define H(p, o) (*(s16 *)((u8 *)(p) + (o)))
-
-void Armor_FinalizeDefeat(struct ArmorDefeatActor *p)
+void Armor_FinalizeDefeat(struct SceneCombatActor *p)
 {
     s32 values[8];
     struct ScriptCallArguments args;
-    u32 mask = 0x400;
-    if (!((gEngineFlags | gScenePauseFlags) & mask) && !Armor_IsPlayerSlotActionBlocked()) {
-        s32 v;
+    if (!Engine_PauseBits(0x400) && !Armor_IsPlayerSlotActionBlocked()) {
         Player_AddExperience(p->rewardId);
-        H(gGameState, 0x87c) = H(gGameState, 0x87c) < 9999 ? H(gGameState, 0x87c) + 1 : 9999;
-        H(gGameState, 0x538) = H(gGameState, 0x538) < 9999 ? H(gGameState, 0x538) + 1 : 9999;
-        H(gGameState, 0x57e) = H(gGameState, 0x57e) < 9999 ? H(gGameState, 0x57e) + 1 : 9999;
-        v = H(gGameState, 0x58c) + 1;
-        if (v > 9999)
-            v = 9999;
-        else if (v < 0)
-            v = 0;
-        H(gGameState, 0x58c) = v;
-        Bestiary_UnlockEntry(sArmorBestiaryEntryByVariant[p->variant]);
+        EnemyDefeats_RecordTotals();
+        EnemyDefeats_RecordType(0x100, &gGameState->defeats.armor);
+        Bestiary_UnlockEntry(sArmorBestiaryEntryByVariant[p->kind]);
         if (p->defeatScript) {
             args.count = 8;
             args.values = values;
-            values[0] = p->x;
-            values[1] = p->y;
-            values[2] = p->z;
+            values[0] = p->body.position.x;
+            values[1] = p->body.position.y;
+            values[2] = p->body.position.z;
             values[3] = 0;
             values[4] = 0;
             values[5] = 0;
-            values[6] = p->scriptParam;
-            values[7] = p->scriptValue;
+            values[6] = p->lastContactFlags;
+            values[7] = p->actorId;
             Script_Call(p->defeatScript, &args);
         }
     }
     Task_Kill(p);
 }
 
-struct ArmorDeathActor {
-    u8 f0[0xB3D];
-    u8 b3d;
-    u8 f1[2];
-    u8 b40;
-};
-
-void Armor_UpdateDeathSequence(struct ArmorDeathActor *p)
+void Armor_UpdateDeathSequence(struct SceneCombatActor *p)
 {
-    switch (p->b3d) {
+    switch (p->behaviorPhase) {
         case 0:
             ActorController_ForceAction(p, 4);
-            p->b3d = 1;
+            p->behaviorPhase = 1;
             break;
         case 1:
-            if (p->b40 == 0xff) {
+            if (p->actionPhase == 0xff) {
                 DirectionalActor_TryBeginState(p, 0x12);
-                p->b3d = 2;
+                p->behaviorPhase = 2;
             }
             break;
         case 2:
-            if (p->b40 == 0xff) {
-                p->b3d = 0xff;
+            if (p->actionPhase == 0xff) {
+                p->behaviorPhase = 0xff;
                 Armor_FinalizeDefeat(p);
             }
             break;

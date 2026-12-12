@@ -19,12 +19,12 @@ static inline void EnemyDefeats_RecordTotals(void)
 
 static inline void EnemyDefeats_IncrementBonus(u32 index)
 {
-    s32 next = gGameState->targetFlagBonuses[index] + 1;
+    s32 next = *(gGameState->targetFlagBonuses + index) + 1;
     if (next > 9999)
         next = 9999;
     else if (next < 0)
         next = 0;
-    gGameState->targetFlagBonuses[index] = next;
+    *(gGameState->targetFlagBonuses + index) = next;
 }
 
 /* The totals also cover categories without an individual counter.

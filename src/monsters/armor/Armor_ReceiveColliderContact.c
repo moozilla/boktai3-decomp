@@ -210,7 +210,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
         DamageNumberDisplay_Show(contact, -damage, 1, &contact->position, &contact->offset, 1);
     } else {
         DamageNumberDisplay_Show(contact, damage, 0, &contact->position, &contact->offset, 1);
-        p->lastContactId = attack->contactFlags;
+        p->lastContactFlags = attack->contactFlags;
     }
     switch (sound) {
         case 0:
