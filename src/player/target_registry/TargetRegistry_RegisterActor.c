@@ -1,28 +1,39 @@
 #include "player/target_registry/target_registry.h"
+#include "engine/ram.h"
+#include "engine/word_flags.h"
 
-extern struct MotionTargets *volatile gSceneLinkList;
-
-static inline void andm(u32 *a, u32 m)
+static inline void TargetRegistry_SetLink(struct MotionTarget **link, struct MotionTarget *node)
 {
-    *a &= m;
+    *link = node;
 }
 
-s32 TargetRegistry_RegisterActor(struct MotionTarget *entry, struct SceneActorBody *target,
+s32 TargetRegistry_RegisterActor(struct MotionTarget *pending, struct SceneActorBody *target,
                                  s32 (*onTarget)(void *, s32, s32))
 {
-    struct MotionTargets *list = gSceneLinkList;
     struct MotionTarget *cursor;
 
-    if (list == NULL)
+    if (gSceneLinkList == NULL)
         return 0;
-    entry->target.actor = target;
-    entry->onTarget = onTarget;
-    for (cursor = list->first; cursor != NULL; cursor = cursor->next) {
-        if (cursor == entry)
-            return 1;
+
+    pending->target.actor = target;
+    pending->onTarget = onTarget;
+
+    /* Refreshing an existing target leaves its list position and target kind intact. */
+    cursor = gSceneLinkList->first;
+    if (cursor) {
+        do {
+            if (cursor == pending) {
+                pending = NULL;
+                break;
+            }
+            cursor = cursor->next;
+        } while (cursor);
     }
-    entry->next = gSceneLinkList->first;
-    gSceneLinkList->first = entry;
-    andm(&entry->flags, ~MOTION_TARGET_COLLIDER);
+
+    if (pending) {
+        TargetRegistry_SetLink(&pending->next, gSceneLinkList->first);
+        TargetRegistry_SetLink(&gSceneLinkList->first, pending);
+        WordFlags_And(~MOTION_TARGET_COLLIDER, &pending->flags);
+    }
     return 1;
 }
