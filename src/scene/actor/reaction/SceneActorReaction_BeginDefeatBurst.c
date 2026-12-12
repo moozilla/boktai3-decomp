@@ -5,7 +5,7 @@
 #include "npc/manager/scene_actor_animation.h"
 // confidence=low: emits a defeat burst, runs the optional script and restores idle control.
 #include "scene/actor/scene_actor_reaction.h"
-#include "engine/math/monster_particle_random.h"
+#include "engine/math/random.h"
 #include "effects/particles/spark_particle.h"
 #include "scene/actor/scene_actor_record.h"
 #include "scene/actor/scene_actor_behavior.h"
@@ -57,36 +57,31 @@ static inline void ResetStateEntry(struct ChaseActor *actor, u32 prepared)
     actor->base.field2B1 = prepared;
 }
 
-static inline u8 NextSparkCount(const u16 *table)
+static inline u8 NextSparkCount(void)
 {
-    return (ParticleRandom_ReadSample(table) & 3) + 1;
+    return (Random_NextSample() & 3) + 1;
 }
 
 static inline void SpawnDefeatSparks(struct ChaseActor *actor, const struct ContactPosition *range,
-                                     const u16 *table, u8 firstCount, s16 height, s16 kind,
-                                     s16 priority)
+                                     s16 height, s16 kind, s16 priority)
 {
-    SparkParticle_Spawn(&actor->base.body.position, firstCount, range, 32, 4, height, kind,
+    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 32, 4, height, kind,
                         priority);
-    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(table), range, 64, 4, height,
+    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 64, 4, height,
                         kind, priority);
-    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(table), range, 94, 4, height,
+    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 94, 4, height,
                         kind, priority);
-    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(table), range, 128, 4, height,
+    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 128, 4, height,
                         kind, priority);
-    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(table), range, 196, 4, height,
+    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 196, 4, height,
                         kind, priority);
-    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(table), range, 240, 4, height,
+    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 240, 4, height,
                         kind, priority);
 }
 
 void SceneActorReaction_BeginDefeatBurst(struct ChaseActor *actor)
 {
     struct SceneActorRegistryControlGroup *group;
-    union {
-        const u16 *samples;
-        const u8 *category;
-    } source;
     struct ContactPosition range;
     s32 values[8];
     struct ScriptUtilityArguments arguments;
@@ -121,9 +116,7 @@ void SceneActorReaction_BeginDefeatBurst(struct ChaseActor *actor)
     range.x = 80;
     range.y = 60;
     range.z = 60;
-    source.samples = gRandomTable;
-    SpawnDefeatSparks(actor, &range, source.samples, NextSparkCount(source.samples), sparkHeight,
-                      sparkKind, sparkPriority);
+    SpawnDefeatSparks(actor, &range, sparkHeight, sparkKind, sparkPriority);
     if (actor->base.category == 4 || actor->base.category == 1 || actor->base.category == 5 ||
         actor->base.category == 7 || actor->base.category == 6 || actor->base.category == 24 ||
         actor->base.category == 25)
@@ -145,10 +138,9 @@ void SceneActorReaction_BeginDefeatBurst(struct ChaseActor *actor)
         arguments.values = values;
         Script_Call(script, &arguments);
     }
-    source.category = &actor->base.category;
-    if (!Flag(actor, 0x4000, 0x2D4) && (u32)(*source.category - 11) > 2)
+    if (!Flag(actor, 0x4000, 0x2D4) && (u32)(actor->base.category - 11) > 2)
         Bestiary_UnlockEntry(
-            Bestiary_GetEntryForActor(*source.category, actor->base.paletteOffset));
+            Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     InstallIdleControl(actor, SceneActorControl_OnIdle, 16, completedState);
     SelectState(actor, completedState, 0, 2);
     ResetStateEntry(actor, completedState);
