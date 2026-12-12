@@ -202,25 +202,18 @@ void ChildGroup_ReadScriptParameters(struct PhaseObject *p)
     }
 }
 
-struct ChildGroupEvent {
-    u8 pad0[0x40];
-    u16 timer;
-    u8 pad42[0xE];
-    struct PhaseObject *owner;
-};
-
 void ChildGroup_UpdateTransitionJitter(struct PhaseObject *);
 
 void ChildGroup_UpdateLandingState(struct PhaseObject *);
 
-s32 ChildGroup_ProcessEvent(struct ChildGroupEvent *event, s32 kind, s32 damage)
+s32 ChildGroup_ProcessEvent(struct ContactCollider *collider, s32 kind, s32 damage)
 {
-    struct PhaseObject *p = event->owner;
+    struct PhaseObject *p = collider->owner;
     if (!p || p->health <= 0)
         return 0;
     switch (kind) {
         case 0:
-            event->timer = 0;
+            collider->responseParameter = 0;
             p->hitFrames = 10;
             if (damage) {
                 p->damage = damage;

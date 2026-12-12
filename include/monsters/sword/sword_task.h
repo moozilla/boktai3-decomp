@@ -2,20 +2,16 @@
 #define GUARD_SWORD_TASK_H
 
 #include "scene/collision/contact_swarm.h"
+#include "player/target_registry/target_registration.h"
 
 struct Player;
 struct SwordTask;
 
-struct SwordTaskStatus {
-    u8 registry[4];
-    u32 flags;
-};
+struct SwordComponent;
 
-struct SwordComponent {
-    struct DisplaySequenceSprite sprite;
-    struct ContactSwarmGraphics graphics;
-    struct ContactCollider attack;
-    struct ContactCollider body;
+/* Each component keeps the state and movement used by its own update
+ * after its sprite, graphics and two colliders. */
+struct SwordComponentMotion {
     u16 fieldF0;
     u16 fieldF2;
     u16 fieldF4;
@@ -62,20 +58,28 @@ struct SwordComponent {
     u8 pad18E[6];
 };
 
+struct SwordComponent {
+    struct DisplaySequenceSprite sprite;
+    struct ContactSwarmGraphics graphics;
+    struct ContactCollider attack;
+    struct ContactCollider body;
+    struct SwordComponentMotion motion;
+};
+
 /* Sword_Create allocates one task and Sword_UpdateComponents dispatches these four children. */
 struct SwordTask {
     u8 unknown0[0x60];
     struct Player *target;
     u16 field64, field66, field68, field6A, field6C, field6E, field70;
     u8 unknown72[0xC];
-    s16 health, body80, field82, field84, field86, body88, body8A;
-    u8 field8C, flags8D, field8E, field8F, field90, field91, field92, field93;
+    s16 health, body80, field82, field84, rewardParameter, body88, body8A;
+    u8 field8C, controlFlags, field8E, field8F, field90, field91, state, phase;
     u8 unknown94[0x6];
     u16 field9A;
     s16 field9C; /* frames until the body palette is restored */
     u8 field9E, field9F;
-    u8 unknownA0[4];
-    u16 valueA4;
+    u8 flash, burstsRemaining, entryReset, unknownA3;
+    u16 experience;
     u8 unknownA6[2];
     struct ContactSwarmSprite segments[4];
     struct ContactSwarmGraphics segmentGraphics[4];
@@ -105,50 +109,75 @@ struct SwordTask {
     s16 fieldD14, bodyD16, fieldD18, fieldD1A, bodyD1C, bodyD1E;
     s16 attackD20, attackD22, attackD24, attackD26;
     u8 unknownD28[4];
-    u8 count, angle, unknownD2E[2];
+    u8 count, angle;
+    u16 defeatFrame;
     u16 palette[16];
     u8 unknownD50[0x2];
-    u8 fieldD52, fieldD53, fieldD54, variant;
+    u8 fieldD52, fieldD53, defeated, variant;
     u16 paletteBank;
     u16 animation;
     u8 unknownD5A[2];
     u16 initialHealth;
     u8 parameter;
-    u8 unknownD5F[0xD];
-    s32 valueD6C, arguments[2];
+    u8 burstIndex;
+    u32 hitAttributes, hitReactionFlags, unknownD68;
+    s32 defeatScript, arguments[2];
     u16 damage, damageKind, objectId;
     u8 fieldD7E, unknownD7F;
     s32 ticks;
     u8 unknownD84[2];
     u16 fieldD86;
-    struct SwordTaskStatus status;
-    u8 unknownD90[0x14];
+    struct MotionTarget motionTarget; /* +0xD88 */
+    u8 unknownD98[0xC];
 };
 
 /* Switches a component to another action and queues its entry action. */
 static inline void SwordComponent_SetAction(struct SwordComponent *component, u8 active, u8 action)
 {
-    component->active = active;
-    component->phase = action;
-    component->entryFlags |= active;
+    component->motion.active = active;
+    component->motion.phase = action;
+    component->motion.entryFlags |= active;
 }
 
 typedef char SwordComponentSizeCheck[sizeof(struct SwordComponent) == 0x194 ? 1 : -1];
 typedef char SwordTaskSizeCheck[sizeof(struct SwordTask) == 0xDA4 ? 1 : -1];
 
-/* Bit of SwordComponent.entryFlags set while a state still has its entry action to run. */
+/* Bit of controlFlags and motion.entryFlags set while a state still has its entry action to run. */
 enum { SWORD_ENTRY_PENDING = 1 };
+
+static inline u8 SwordComponent_IsActive(const struct SwordComponent *component)
+{
+    return component->motion.active;
+}
+
+static inline void Sword_SetEntryFlags(u8 *field, u8 bits)
+{
+    bits |= *field;
+    *field = bits;
+}
+
+/* The task dispatcher reads state. Phase selects the active action.
+ * Even a return to the idle state queues a fresh entry. */
+static inline void Sword_SetState(struct SwordTask *actor, u8 state, u8 phase)
+{
+    actor->state = state;
+    actor->phase = phase;
+    Sword_SetEntryFlags(&actor->controlFlags, SWORD_ENTRY_PENDING);
+}
+
+void Sword_UpdateDefeatBurst(struct SwordTask *actor);
+void Ivy_DispatchState(struct SwordTask *actor);
 
 /* Consumes a pending entry action and restarts its progress. */
 static inline u8 SwordComponent_TakeEntry(struct SwordComponent *component)
 {
     u32 mask = SWORD_ENTRY_PENDING;
-    u32 flags = component->entryFlags;
+    u32 flags = component->motion.entryFlags;
     if (mask & flags) {
         u32 remaining = ~mask;
         remaining &= flags;
-        component->entryFlags = remaining;
-        component->entryReset = 0;
+        component->motion.entryFlags = remaining;
+        component->motion.entryReset = 0;
         return 1;
     }
     return 0;

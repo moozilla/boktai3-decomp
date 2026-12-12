@@ -1,3 +1,4 @@
+#include "monsters/sword/sword_task.h"
 #include "player/defeat_rewards.h"
 #include "scene/actor/scene_actor_placement.h"
 #include "system/game_state/game_state_flags.h"
@@ -1638,7 +1639,6 @@ void Ivy_OnDestroy(void)
 
 #define ColorPulse_UpdateHitFlash Sword_UpdateBodyPaletteRestore
 
-void Sword_UpdateDefeatBurst(void);
 
 void Sword_UpdateBodyPaletteRestore(void);
 
