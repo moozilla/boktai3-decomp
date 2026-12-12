@@ -1,13 +1,13 @@
 #include "effects/effect_group.h"
 #include "scene/actor/scene_actor_registry.h"
-#include "engine/math/random.h"
+#include "scene/actor/scene_actor_part_burst.h"
 #include "objects/tile_trigger.h"
 #include "player/slots.h"
 #include "engine/video/display_sprite_playback.h"
 #include "scene/motion/scene_actor_terrain.h"
 #include "scene/motion/scene_actor_chase.h"
 #include "engine/ram.h"
-#include "effects/particles/proximity_emitter.h"
+#include "objects/coffin/tether_presentation.h"
 #include "engine/engine.h"
 #include "engine/engine_globals.h"
 #include "engine/video/display_animation.h"
@@ -84,20 +84,13 @@ static inline u8 ContactActor_IsControlled(struct ChaseActor *actor)
 static inline void TileContact_EmitThreeParts(struct ChaseActor *actor)
 {
     s32 i;
-    union SceneActorRegistryPackedPosition velocity, scale, position;
+    union SceneActorRegistryPackedPosition velocity;
     for (i = 0; i < 3; i++) {
         u16 sample = Random_NextSample();
         velocity.packed.x = (sample & 15) - 7;
         velocity.packed.y = (Random_NextSample() & 31) - 16;
         velocity.packed.z = (Random_NextSample() & 15) - 7;
-        scale.packed.x = 5;
-        scale.packed.y = 10;
-        scale.packed.z = 5;
-        position.packed.x = actor->group.effectOrigin->x;
-        position.packed.y = actor->group.effectOrigin->y + 128;
-        position.packed.z = actor->group.effectOrigin->z;
-        EffectGroup_SpawnPart((struct EffectGroup *)&actor->group.effectConfig, 3,
-                              &position.position, &velocity.position, &scale.position, 40, 40);
+        SceneActorEffects_SpawnContactPart(actor, &velocity);
     }
     actor->base.attachmentTimer = 0;
     actor->base.hitLockTimer = 0;
