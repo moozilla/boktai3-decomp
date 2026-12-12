@@ -1,6 +1,7 @@
 #include "global.h"
 #include "bosses/hresvelgr/hresvelgr_travel.h"
 #include "engine/math/scene_vec_polar.h"
+#include "scene/motion/contact_position_motion.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "effects/bat_flock.h"
@@ -51,7 +52,7 @@ void Hresvelgr_UpdateRecoilBurstPhase(struct HresvelgrTravelActor *actor, s32 fr
         origin->y = actor->origin->y + 0x80;
         angle = ((actor->side << 6) - 16) & 255;
         DirectionBurst_Emit(origin, ((frame - 16) * 16 - 32 + angle) & 255, 12, 128);
-        SceneVec_SetPolarXZ(&actor->velocity, actor->side * 64 + 0x80, 28 - frame);
+        ContactPosition_SetPolarOffset(&actor->velocity, actor->side * 64 + 0x80, 28 - frame);
     }
     if (frame > 50)
         actor->finished = 1;
@@ -111,7 +112,7 @@ void Hresvelgr_UpdateAdjacentRecoilBurstPhase(struct HresvelgrTravelActor *actor
         origin->y = actor->origin->y + 0x80;
         angle = ((actor->side << 6) + 16) & 255;
         DirectionBurst_Emit(origin, ((frame - 16) * 16 - 32 + angle) & 255, 12, 128);
-        SceneVec_SetPolarXZ(&actor->velocity, actor->side * 64 + 0x80, 28 - frame);
+        ContactPosition_SetPolarOffset(&actor->velocity, actor->side * 64 + 0x80, 28 - frame);
     }
     if (frame > 50)
         actor->finished = 1;
