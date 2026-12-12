@@ -13,6 +13,8 @@ dumps, -dp uids and DWARF lines come from scope.py's full compile.
 
 Adapted from tools/agbserve.py (another thread's tool) so scope owns its copy.
 """
+from collections.abc import Callable
+from dataclasses import dataclass
 import hashlib
 import os
 import re
@@ -121,6 +123,7 @@ class CompilerPipe:
         self.last_error = ""
         self.n = 0
         self._prefix_asm = None
+        self.pending = None
 
     def prefix_asm(self):
         if self._prefix_asm is None:
@@ -130,6 +133,13 @@ class CompilerPipe:
 
     def compile(self, suffix, env=None):
         """Assembly for prefix + SUFFIX, or None on a compile error."""
+        self.submit(suffix, env)
+        return self.receive()
+
+    def submit(self, suffix, env=None):
+        """There is at most one outstanding request per compiler pipe."""
+        if self.pending is not None:
+            raise RuntimeError("compiler already has a pending request")
         self.n += 1
         src = os.path.join(self.dir, f"s{self.n & 7}.c")
         out = os.path.join(self.dir, f"s{self.n & 7}.s")
@@ -138,9 +148,20 @@ class CompilerPipe:
         if os.path.exists(out):
             os.remove(out)
         env = {k: str(v) for k, v in (env or {}).items() if str(v)}
-        if any(" " in v for v in env.values()):
-            raise ValueError("knob values may not contain spaces")
-        os.write(self.req_w, (f"{src} {out} " + " ".join(f"{k}={v}" for k, v in env.items()) + "\n").encode())
+        if any(re.search(r"\s", v) for v in env.values()):
+            raise ValueError("knob values may not contain whitespace")
+        line = (f"{src} {out} " + " ".join(f"{k}={v}" for k, v in env.items()) + "\n").encode()
+        if len(line) >= 8192 or b"\n" in line[:-1]:
+            raise ValueError("invalid compiler request line")
+        self.pending = out
+        if os.write(self.req_w, line) != len(line):
+            self.abort()
+            raise RuntimeError("short write to compiler")
+
+    def receive(self):
+        out = self.pending
+        if out is None:
+            raise RuntimeError("compiler has no pending request")
         if not select.select([self.rep_r], [], [], COMPILE_TIMEOUT)[0]:
             self.abort()  # do not give another client a pending response
             self.last_error = f"agbcc ran past {COMPILE_TIMEOUT:.0f} s (SCOPE_COMPILE_TIMEOUT sets the limit)"
@@ -148,7 +169,9 @@ class CompilerPipe:
         status = self.reply.readline()
         if not status:
             raise RuntimeError("agbcc server exited")
-        if int(status) != 0:
+        failed = int(status) != 0
+        self.pending = None
+        if failed:
             with open(self.stderr_path) as stderr:
                 self.last_error = "\n".join(stderr.read().splitlines()[-12:])
             return None
@@ -189,7 +212,7 @@ class Server(CompilerPipe):
             os.close(rep_w)
 
     def active(self):
-        return self.proc.poll() is None
+        return self.pending is None and self.proc.poll() is None
 
     def abort(self):
         self.proc.kill()
@@ -358,6 +381,23 @@ def binary_id(command):
     return path, st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
 
 
+@dataclass
+class _Build:
+    """The compiler can run one request ahead of assembly and placement."""
+    key: bytes | None = None
+    recheck: Callable[[], bytes | None] | None = None
+    obj: bytes | None = None
+    asm: str | None = None
+    pipe: CompilerPipe | None = None
+    error: str = ""
+
+    def receive(self):
+        if self.pipe:
+            self.asm = self.pipe.receive()
+            self.error = self.pipe.last_error
+            self.pipe = None
+
+
 class Fast:
     """Fork servers by unit prefix, shared by variants in one process.
     bytes(pre, own, env) -> (code or None, error text)."""
@@ -425,14 +465,28 @@ class Fast:
             self._objects[key] = obj
         return obj, err
 
-    def _compile(self, pre, own, env, reuse, product_key):
+    def _start(self, pre, own, env, reuse, pipeline):
+        product_key = recheck = None
+        if reuse and self.products:
+            import artifacts
+            store, macros = self.products
+
+            def recheck(controls=env):
+                return artifacts.key("bytes", pre, [self.flags, self.assembler, own], controls,
+                                     [self.compiler, self.assembler[0], macros])
+
+            product_key = recheck()
+            product = store.get(product_key, 1)
+            if product and product[0]:
+                self.event("bytes_hit")
+                return _Build(obj=product[0])
         key = (pre, own)
         if reuse and self._split and self._split[0] == key:
             prefix, suffix = self._split[1]
         else:
             parts = split_source(pre, own)
             if parts is None:
-                return None, "the fork server needs FUNC's definition in the unit"
+                return _Build(error="the fork server needs FUNC's definition in the unit")
             prefix, suffix = canonical_prefix(parts[0]), parts[1]
             if reuse:
                 self._split = key, (prefix, suffix)
@@ -440,39 +494,59 @@ class Fast:
         if reuse and "-g" in self.flags:
             env = {**(env or {}), "AGBCC_BYTES_ONLY": "1"}
         self.event("bytes")
+        if pipeline:
+            server.submit(suffix, env)
+            return _Build(key=product_key, recheck=recheck, pipe=server)
         asm = server.compile(suffix, env)
-        if asm is None:
-            return None, server.last_error or "compile failed"
-        asm = self.fixup(asm)
-        obj, err = self._assemble(asm, reuse)
-        if obj is None:
-            return None, "as failed: " + err[:300]
-        if product_key is not None and self_contained(asm):
-            self.products[0].put(product_key, [obj])
-        return obj, ""
+        return _Build(key=product_key, recheck=recheck, asm=asm, error=server.last_error)
 
-    def bytes(self, pre, own, env=None):
-        reuse = os.environ.get("SCOPE_REUSE") != "0"
-        own = tuple(own)
-        product_key = obj = None
-        if reuse and self.products:
-            import artifacts
-            store, macros = self.products
-            product_key = artifacts.key("bytes", pre, [self.flags, self.assembler, own], env,
-                                        [self.compiler, self.assembler[0], macros])
-            product = store.get(product_key, 1)
-            if product and product[0]:
-                self.event("bytes_hit")
-                obj = product[0]
+    def _finish(self, job, own, reuse):
+        obj = job.obj
         if obj is None:
-            obj, err = self._compile(pre, own, env, reuse, product_key)
+            if job.asm is None:
+                return None, job.error or "compile failed"
+            asm = self.fixup(job.asm)
+            obj, err = self._assemble(asm, reuse)
             if obj is None:
-                return None, err
+                return None, "as failed: " + err[:300]
+            if job.key is not None and self_contained(asm) and job.key == job.recheck():
+                self.products[0].put(job.key, [obj])
         code, _, _, missing = place(obj, own, self.rom_syms, self.address)
         if code is None or missing:
             return None, "unresolved: " + ", ".join(missing[:5])
         self.data = place.data
         return code, ""
+
+    def bytes(self, pre, own, env=None):
+        reuse = os.environ.get("SCOPE_REUSE") != "0"
+        own = tuple(own)
+        return self._finish(self._start(pre, own, env, reuse, False), own, reuse)
+
+    def variants(self, pre, own, environments):
+        """Ordered byte results for independent changes to one exact source.
+        After reading each reply in full, send the next request before running
+        the assembler and scoring. No threads or additional compiler servers.
+        A caller stopping early must close the iterator before using us again."""
+        own = tuple(own)
+        reuse = os.environ.get("SCOPE_REUSE") != "0"
+        pipeline = reuse and os.environ.get("SCOPE_PIPELINE") != "0"
+        job = None
+        try:
+            for env in environments:
+                previous = job
+                if previous:
+                    previous.receive()
+                job = self._start(pre, own, env, reuse, pipeline)
+                if previous:
+                    code, error = self._finish(previous, own, reuse)
+                    yield code, self.data if code is not None else None, error
+            if job:
+                job.receive()
+                code, error = self._finish(job, own, reuse)
+                yield code, self.data if code is not None else None, error
+        finally:
+            if job and job.pipe:
+                job.pipe.abort()  # never lend a compiler with an unread reply
 
     def close(self):
         for s in self.servers.values():

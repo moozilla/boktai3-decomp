@@ -81,6 +81,35 @@ class FastAssembly(unittest.TestCase):
         self.assertEqual(self.client.bytes(self.program, ["f"])[0][0], b"valid")
         self.assertEqual(self.client.bytes(self.program, ["f"])[0][0], b"valid")
 
+    def test_ordered_replies_overlap_assembly_and_errors_are_isolated(self):
+        trace = []
+        controls = [{"AGBCC_NOPRE": str(i)} for i in range(4)]
+        self.server.submit.side_effect = lambda src, env: trace.append("send " + env["AGBCC_NOPRE"])
+        self.server.receive.side_effect = ["first", None, "second", "first"]
+        self.server.last_error = "rejected"
+
+        def assemble(assembler, assembly, workdir):
+            trace.append("as " + assembly)
+            return assembly.encode(), ""
+
+        self.assembler.side_effect = assemble
+        with patch.dict(os.environ, SCOPE_PIPELINE="1"):
+            rows = list(self.client.variants(self.program, ["f"], controls))
+        self.assertEqual(trace, ["send 0", "send 1", "as first", "send 2", "send 3", "as second"])
+        self.assertEqual([code and code[0] for code, _, _ in rows], [b"first", None, b"second", b"first"])
+        self.assertEqual(rows[1], (None, None, "rejected"))
+        self.assertEqual(rows[-1][1], [(0, 123)])
+        self.server.abort.assert_not_called()
+
+    def test_abandoned_batch_retires_the_pipe(self):
+        self.server.receive.return_value = "ok"
+        with patch.dict(os.environ, SCOPE_PIPELINE="1"):
+            it = self.client.variants(self.program, ["f"], [{}, {}])
+            next(it)
+            it.close()
+        self.assertEqual(self.server.submit.call_count, 2)
+        self.server.abort.assert_called_once()
+
     def test_opt_out_and_bounded_retention(self):
         with patch.dict(os.environ, {"SCOPE_REUSE": "0"}):
             for _ in range(2):
@@ -116,6 +145,51 @@ class Metrics(unittest.TestCase):
             self.assertEqual(metrics, (s.fast_score.shape, s.fast_score.fuzzy))
             self.assertEqual(s.fast_score("f.c", "F", {}), (0, "MATCH"))
             self.assertEqual((0, 100.0), (s.fast_score.shape, s.fast_score.fuzzy))
+
+    def test_independent_trials_keep_modes_order_and_fallback_after_draining(self):
+        s, events = self.scope, []
+        changes = [("AGBCC_NOPRE", "4"), ("AGBCC_NOMOVE", "6:10"),
+                   ("AGBCC_GIV", "11"), ("CSE_NOFOLLOW", "3")]
+        client = Mock()
+        client.address = 10
+
+        def variants(pre, own, controls):
+            events.append((pre, controls))
+            for control in controls:
+                if "AGBCC_GIV" in control:
+                    yield None, None, "unsupported"
+                else:
+                    yield b"AB", [(0, 2)], ""
+            # The caller may close after the final yield, without advancing again.
+
+        client.variants = variants
+        session = lambda src, func, env, plain: (client, plain, ("f",), {})
+
+        def fallback(src, func, env):
+            events.append(("fallback", env))
+            return 8, {"counts": "fallback counts"}
+
+        with patch.dict(os.environ, {"SCOPE_PIPELINE": "1"}, clear=True), \
+                patch.object(s, "_fast_session", side_effect=session), \
+                patch.object(s, "g_sensitive", return_value=True), \
+                patch.object(s, "_measure_bytes", return_value=(3, "three", None, None)), \
+                patch.object(s, "score", side_effect=fallback):
+            results = s.trial_counts("f.c", "f", {}, changes)
+        self.assertEqual(events, [(True, [{"AGBCC_NOPRE": "4"}]),
+                                  (False, [{"AGBCC_NOMOVE": "6:10"}, {"AGBCC_GIV": "11"}]),
+                                  (True, [{"CSE_NOFOLLOW": "3"}]), ("fallback", {"AGBCC_GIV": "11"})])
+        self.assertEqual(results, [(3, "three"), (3, "three [-g compile]"), (8, "fallback counts"), (3, "three")])
+
+    def test_preexisting_controls_and_symbolic_values_use_normal_scoring(self):
+        s = self.scope
+        with patch.dict(os.environ, {}, clear=True), patch.object(s, "_fast_session") as start, \
+                patch.object(s, "score", return_value=(0, {"counts": "MATCH"})) as score:
+            changes = [("AGBCC_NOPRE", "2"), ("CSE_NOFOLLOW", "6")]
+            s.trial_counts("f.c", "f", {"AGBCC_NOPRE": "1"}, changes)
+            self.assertEqual(score.call_args_list[0].args[-1], {"AGBCC_NOPRE": "1,2"})
+            s.trial_counts("f.c", "f", {}, changes + [("CSE_NOCANON", "value")])
+            self.assertEqual(score.call_count, 5)
+            start.assert_not_called()
 
     def test_reference_index_preserves_duplicates_levels_and_pass(self):
         with TemporaryDirectory() as wd:

@@ -4147,10 +4147,8 @@ def g_sensitive(src, func):
     return _MEMO[key]
 
 
-def fast_compile(src, func, env=None, plain=None):
-    """(FUNC's bytes, address, data ranges) through scope's agbcc fork server (tools/scope/fast.py):
-    a few ms per variant, bytes only. None when the unit cannot be served (then use compile_draft).
-    PLAIN (default: when ENV sets no knob) compiles without -g, as the real build does."""
+def _fast_session(src, func, env, plain):
+    """One exact preprocessed source and one set of compiler flags."""
     import fast
     if os.path.basename(build.compiler_for(src)) == "agbcc_arm":
         return None
@@ -4186,10 +4184,21 @@ def fast_compile(src, func, env=None, plain=None):
     if (artifacts.enabled() and artifacts.flags_safe(flags) and artifacts.assembler_safe(build.AS)
             and "AGBCC_DUMPPRI" not in knobs and "AGBCC_SERVER" not in knobs):
         f.products = artifacts.store(CACHE), os.path.join(ROOT, "asm", "macros.inc")
-    code, err = f.bytes(fast_preprocess(src, env, func), source_group(src, func), knobs)
+    return f, fast_preprocess(src, env, func), source_group(src, func), knobs
+
+
+def fast_compile(src, func, env=None, plain=None):
+    """(FUNC's bytes, address, data ranges) through scope's agbcc fork server (tools/scope/fast.py):
+    a few ms per variant, bytes only. None when the unit cannot be served (then use compile_draft).
+    PLAIN (default: when ENV sets no knob) compiles without -g, as the real build does."""
+    request = _fast_session(src, func, env, plain)
+    if request is None:
+        return None
+    f, pre, own, knobs = request
+    code, err = f.bytes(pre, own, knobs)
     if code is None:
         return None
-    return code, addr, f.data
+    return code, f.address, f.data
 
 
 _ROMBYTES = []
@@ -4207,13 +4216,13 @@ def _rom_listing(name, addr, data, scan, stamp):
 
 
 @lru_cache(maxsize=128)
-def _fast_metrics(rom, addr, mine, ranges, alignment):
+def _fast_metrics(rom, addr, mine, ranges, alignment, details=True):
     """Aligned counts and similarities for identical placed bytes and pool boundaries."""
     dr = decode(mine, addr, ranges)
     pairs, _ = align(rom, dr)
     rows = [{"tag": t} for _, _, t in pairs]
     return (sum(1 for r in rows if r["tag"] != "="), count_text(rows),
-            shape_distance(rom, dr), fuzzy_percent(rom, dr))
+            shape_distance(rom, dr) if details else None, fuzzy_percent(rom, dr) if details else None)
 
 
 def fast_score(src, func, env, plain=None):
@@ -4222,12 +4231,16 @@ def fast_score(src, func, env, plain=None):
     if r is None:
         return None
     mine, addr, mdata = r
+    n, text, fast_score.shape, fast_score.fuzzy = _measure_bytes(src, func, mine, addr, mdata)
+    return n, text
+
+
+def _measure_bytes(src, func, mine, addr, mdata, details=True):
     _, _, sizes = inventory()
     name = rom_name(src, func)
     rom_code = rom_bytes()[off(addr):off(addr) + sizes[name]]
     if mine == rom_code:
-        fast_score.shape, fast_score.fuzzy = 0, 100.0
-        return 0, "MATCH"
+        return 0, "MATCH", 0, 100.0
     try:
         st = os.stat(os.path.join(ROOT, "build", "asm", "nonmatching", name + ".s"))
         stamp = st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
@@ -4235,9 +4248,46 @@ def fast_score(src, func, env, plain=None):
         stamp = None
     rom = _rom_listing(name, addr, rom_code, os.environ.get("SCOPE_POOL_SCAN"), stamp)
     measure = _fast_metrics if os.environ.get("SCOPE_REUSE") != "0" else _fast_metrics.__wrapped__
-    metrics = measure(rom, addr, mine, tuple(mdata), os.environ.get("SCOPE_ALIGN"))
-    n, text, fast_score.shape, fast_score.fuzzy = metrics
-    return n, text
+    return measure(rom, addr, mine, tuple(mdata), os.environ.get("SCOPE_ALIGN"), details)
+
+
+def trial_counts(src, func, env, changes):
+    """Aligned counts for independent compiler decisions on the same source.
+
+    Each (knob, value) is a numeric control from an actual trace. Prepare
+    the unit once per compile mode and overlap one fork with the previous
+    result. Keep the user-facing order and every debug sensitivity label.
+    Slow fallbacks run only after all compiler replies have been collected.
+    """
+    from contextlib import closing
+    from itertools import groupby
+
+    changes = list(changes)
+    requests = [dict(env, **{k: f"{env[k]},{v}" if env.get(k) else v}) for k, v in changes]
+    results = [None] * len(requests)
+    pure = {"CSE_NOCANON", "CSE_NOFOLLOW", "AGBCC_NOPRE", "AGBCC_NOMOVE", "AGBCC_GIV", "AGBCC_NOGIV"}
+    if (len(requests) > 1 and all(k in pure and re.fullmatch(r"\d+(?::\d+)?", v) for k, v in changes)
+            and artifacts.enabled() and os.environ.get("SCOPE_FAST") != "0"
+            and os.environ.get("SCOPE_PIPELINE") != "0" and not has_knobs(env)
+            and not has_knobs(resolve_knobs(src, func, {}))):
+        for debug, group in groupby(range(len(requests)), key=lambda i: needs_g(requests[i])):
+            indices = list(group)
+            setup = _fast_session(src, func, env, plain=not debug)
+            if not setup:
+                break
+            f, pre, own, _ = setup
+            controls = [{k: v} for k, v in (changes[i] for i in indices)]
+            label = " [-g compile]" if debug and g_sensitive(src, func) else ""
+            with closing(f.variants(pre, own, controls)) as variants:
+                for i, (code, ranges, _) in zip(indices, variants):
+                    if code is not None:
+                        n, counts, _, _ = _measure_bytes(src, func, code, f.address, ranges, details=False)
+                        results[i] = n, counts + label
+    for i, request in enumerate(requests):
+        if results[i] is None:
+            n, info = score(src, func, request)
+            results[i] = n, info.get("counts", "MATCH" if not n else str(n))
+    return results
 
 
 def fuzzy_percent(rom, mine):
@@ -5111,13 +5161,13 @@ def cmd_probe(src, func, env):
               " [-g compile]; such a hit says what the -g compile does, not the build.")
     hits = []
     regressions = []
-    for knob, val, what in cands[:budget]:
-        prev = env.get(knob)
-        n, inf = score(src, func, dict(env, **{knob: f"{prev},{val}" if prev else val}))
+    selected = cands[:budget]
+    trials = trial_counts(src, func, env, [(k, v) for k, v, _ in selected])
+    for (knob, val, what), (n, counts) in zip(selected, trials):
         if n < (g_base if g_base is not None and knob in UID_KNOBS else base):
-            hits.append((n, knob, val, what, inf.get("counts", "MATCH")))
+            hits.append((n, knob, val, what, counts))
         elif n > (g_base if g_base is not None and knob in UID_KNOBS else base):
-            regressions.append((n, knob, val, inf.get("counts", str(n))))
+            regressions.append((n, knob, val, counts))
     fix = {"CSE_NOCANON": "cse made this value the canonical register of a copy class (it lives longer"
                           " than the value it was copied from), so later tests and uses read it. In C make"
                           " the ROM-side value the longer-lived one (one shared variable, the copy kept"
@@ -7290,11 +7340,8 @@ def cmd_pre(src, func, env):
                 print("    gcse.c alloc_expr_hash_table uses (real insns / 2) | 1; bucket order controls"
                       " reaching-register creation order (AGBCC_GCSE_T tests this decision).")
     differing = {r["uid"] for r in rows if r.get("uid") and r["tag"] != "="}
-    scores = {}
-    for r in recs:
-        prev = env.get("AGBCC_NOPRE")
-        m, inf = score(src, func, dict(env, AGBCC_NOPRE=f"{prev},{r['k']}" if prev else str(r["k"])))
-        scores[r["k"]] = (m, inf.get("counts", "MATCH") if m else "MATCH")
+    trials = trial_counts(src, func, env, [("AGBCC_NOPRE", str(r["k"])) for r in recs])
+    scores = {r["k"]: (m, text if m else "MATCH") for r, (m, text) in zip(recs, trials)}
     score(src, func, env, full=True)  # leave the workdir's dumps at the unmodified draft
     for e in dict.fromkeys(r["expr"] for r in recs):
         group = [r for r in recs if r["expr"] == e]

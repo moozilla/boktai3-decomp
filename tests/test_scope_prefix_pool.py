@@ -102,6 +102,21 @@ class CompilerPool(unittest.TestCase):
         self.assertTrue(self.request("current").endswith(":acurrent"))
         self.assertEqual(self.events, ["prefix"] * 4)
 
+    def test_one_request_at_a_time_and_cancel_with_reply_pending(self):
+        first = self.take()
+        try:
+            first.submit("one")
+            with self.assertRaises(RuntimeError):
+                first.submit("two")
+            self.assertTrue(first.receive().endswith(":aone"))
+            with self.assertRaises(RuntimeError):
+                first.receive()
+            first.submit("abandoned")
+        finally:
+            first.close()
+        self.assertTrue(self.request("after").endswith(":aafter"))
+        self.assertEqual(self.events, ["prefix", "prefix"])
+
     def test_concurrent_borrowers_never_mix_results(self):
         def task(i):
             prefix = chr(97 + i % 4)

@@ -635,6 +635,16 @@ How (2026-10-24):
   `SCOPE_REUSE=0` to compare the original byte path. For short commands,
   `python -m tools.scope.scope` from the repository root saves parsing
   the CLI script on each invocation.
+* **Overlap during `probe` and `pre`**. A run of independent decisions
+  on a single draft uses `Fast.variants`. It sends one request to the
+  existing compiler while the client assembles and scores the preceding
+  result. There is only one unread reply per compiler. An interrupted
+  iterator discards the outstanding server. Callers need the same source
+  and flags for the whole batch and must exhaust or close the iterator.
+  A change in debug mode begins a new batch. Set `SCOPE_PIPELINE=0`
+  to turn off overlap. The score uses the ordinary alignment and branch
+  checks, skipping the fuzzy percentage when the caller only needs counts.
+  See [the throughput measurements](../../notes/scope-throughput_2026-12-12.md).
 * **Reuse between commands** starts after preprocessing. A new command
   sees header edits, including a replacement with the same text length and
   mtime. `artifacts.py` fingerprints the exact cpp result, line markers,
