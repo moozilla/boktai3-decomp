@@ -22,6 +22,7 @@ gs:0x5c:t1,arms_slot,high,Third accessory inventory index used by 0813EDDC. 0070
 gs:0x5e:t1,feet_slot,high,Fourth accessory inventory index used by 0813EDDC. 0070 trial changed foot item 46 to 47
 gs:0x608:t9,player_action_gauge,high,Player_SaveStateSnapshot copies statHundredths. 544 clears it and CB19 fills it
 gs:0x664:t1,times_forged,high,2124 increments after forging. 2288 reads the record for the count in text 214
+gs:0x758:t1,saved_rider_life,high,08116BCC and 08116BF0 copy the rider life word to and from this snapshot. Changed the HUD to 200 of 630 in a racing trial
 gs:0x75a:t1,time_trials_finished,high,6354 increments up to 1000 at the results callback. 1779 adds it to a second total
 gs:0x75e:t2,seen_endings,high,6614 sets one bit per ending. 1159 counts those bits in level and Wanted calculations
 gs:0x800:t1(12),course_best_rank,high,GameState_RecordChallengeBestRank keeps lower results. 2155 counts S ranks and 6363 requires zero

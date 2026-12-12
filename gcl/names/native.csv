@@ -1,5 +1,6 @@
 key,name,callback,confidence,evidence
 0272,PlayerName_Set,PlayerName_SetFromScript,high,"540 passes the default player name in -n to 08227888"
+055A,CoffinBike_SaveRiderLife,CoffinBike_SaveRiderLife,high,08116BCC Copies participant zero life into GameState 0x758 in 6334. A green pickup increased this snapshot by 200 on course 2193
 058D,Text_SetSilentCharacter,Text_SetSilentCharacterFromScript,high,"540 passes the silent character text in -s to 0822824C"
 061E,Player_Idle,ScriptActor_IdleFromScript,high,0815CB58 PlayerCue_Idle enters script control and starts idle variant one
 075C,CountdownTimer_Remaining,CountdownTimer_GetRemaining,high,0805751C reads the current timer or zero. 1227 saves that count before the task stops
@@ -23,6 +24,7 @@ key,name,callback,confidence,evidence
 2571,SetEnemyRecordDuration,SceneActorScript_SetManagerModeFromScript,high,"08072830 assigns registry manager mode, copied to ticks by SceneActorRecord_RecordPair"
 2575,MessageWindow_SetStringArgument,MessageWindow_SetStringArgumentFromScript,high,0803103C 6360 uses item ID to select the string substituted into the bike reward message
 2734,TimedPresentation,TimedPresentation_Create,high,"081E2898 runs the title logo presentations; type 0 verified from 1469 in mGBA"
+296E,CoffinBike_RestoreRiderLife,CoffinBike_RestoreRiderLife,high,08116BF0 Applies the snapshot to the bike and updates the low life effect in 6325. Verified 630 to 200 independent of player life
 2BDE,Player_SetStatScale,Player_SetStatScaleFromScript,high,"0815A714 reads -p. 904 sets scale 64 after creating the player"
 2D36,SolarController,Solar_CreateController,high,0822CC80 Solar_CreateController. 1273 installs this controller on link setup
 2E1C,LightFixture_Create,LightFixture_ScriptCreate,high,"080091C8 LightFixture_ScriptCreate reads position, initial state, timeout and callback in 1173"
@@ -101,6 +103,7 @@ key,name,callback,confidence,evidence
 8AF6,ProjectedSpriteManager,ScriptKeyframe_CreateManagerFromScript,high,08055B08 Allocates an array of ScriptKeyframeEntry and registers the movement tick. Reuses the existing manager if present
 8B1E,Script_ScheduleRepeating,Script_ScheduleRepeatingFromScript,high,082284C0 creates a repeating delayed task. 947 schedules a 16-frame update
 8B67,SlidingDoors_Activate,SlidingDoors_ScriptActivate,high,"0801E784 receives the quiz door CB37 after the scale answer succeeds"
+8D76,CoffinBike_CreateStageIcon,CoffinBike_CreateStageIconFromScript,high,0811A004 6308 creates StageIconDisplay for participant zero with the StopWithMessage callback
 8EA3,SceneCharacter_Place,SceneCharacter_PlaceFromScript,high,"081CE1BC places instance -n at the floor point computed in 1677"
 8ECD,Weather,Weather_Create,high,080182FC Weather_Create. 1279 starts a different weather configuration to the tundra trigger in 6285
 8FCC,KeyTrigger,KeyTrigger_Create,high,08198008 KeyTrigger_Init copies up to eight values and a key mask. 1158 runs a four-argument block
@@ -164,6 +167,7 @@ DFC6,ScrollingDialogue,ScrollingDialogue_Create,high,080333F0 ScrollingDialogue_
 E02A,PuzzleBlock_Add,PuzzleBlock_CreateFromScript,high,08005B8C Creates a block with health an optional callback and type-specific resources. 1060 centers it on the floor cell
 E043,Armor,Armor_Create,high,0818C674 Armor_Create stores the key as the SceneBody id and message receiver. Armor_InitFromScript assigns the collider and death parameters. The 2803 guardian registers BF83
 E083,GameState_AddEquipment,GameState_AddEquipmentFromScript,high,"0822E504 receives -m in 904 during the story 89 to 91 branch"
+E3EE,CoffinBike_Start,CoffinBike_StartFromScript,high,08119EF0 6334 starts the rider after taking the snapshot. Sets the participant update and draw flag
 E6F2,Sound_FadeOutChannel12,Sound_FadeOutChannel12FromScript,high,"0822B230 receives the fade before the door opens in 5763"
 E7BC,ScriptTriggerBox,ScriptObjectPool_CreateFromScript,high,0811B848 collision_manager.c parses a position size offset and procedure. 6284 sets a box at X 16000 with weather callback 6285
 E7CA,Sound_PlayTrackedSong,Sound_PlayTrackedSongFromScriptAlternate,high,"0822AEF8 takes a sound id; battle song 28 for entrance 47 in 6558"

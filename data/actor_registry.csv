@@ -12,7 +12,7 @@ key,callback,name
 0412,080035C1,Palette_StartSlideFromScript
 0447,081E4601,TutorialOtenko_BeginAnimationPhaseTwo
 054A,080586C1,PileDriver_BeginBackgroundBurst
-055A,08116BCD,Player_SaveCurrentHealth
+055A,08116BCD,CoffinBike_SaveRiderLife
 056E,0820A5CD,WindCannon_CreateFromScript
 058D,0822824D,Text_SetSilentCharacterFromScript
 05A5,0808E1D5,Ghoul_Create
@@ -110,7 +110,7 @@ key,callback,name
 287D,08109AB1,MessagePanel_CreateFromScript
 28CB,0804DEFD,StagedEffect_CreateFromScript
 2924,0805086D,OrbitBackground_ReleaseCameraFromScript
-296E,08116BF1,Player_RestoreCurrentHealth
+296E,08116BF1,CoffinBike_RestoreRiderLife
 297E,0822E305,GameState_AddListEntryFromScript
 29EE,0816B92D,MapScreen_SuppressSpecialMarkers
 29F1,0805C615,PileDriver_BeginArrivalRamp

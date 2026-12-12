@@ -433,3 +433,5 @@ E043,E,experience,,0818C674 Defeat adds B2A via Player_AddExperience
 E043,S,contact_hundredths,,0818C674 PlayerStats_AddContactHundredths receives B30
 E043,e,on_defeat,,0818C674 Death callback receives X Y Z three zeros contact cooldown and actor key
 E043,f,on_contact,,0818C674 Armor_ReceiveColliderContact invokes this B50 callback
+8D76,i,participant,,0811A004 Index into gParticipantActors for the stage icon
+E3EE,i,participant,,08119EF0 Index into gParticipantActors for the start callback
