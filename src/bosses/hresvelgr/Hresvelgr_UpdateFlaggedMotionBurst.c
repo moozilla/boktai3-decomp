@@ -1,11 +1,11 @@
 #include "bosses/hresvelgr/hresvelgr_travel.h"
+#include "bosses/hresvelgr/motion_entry_layout.h"
 #include "effects/bat_flock.h"
 #include "engine/math/monster_particle_random.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
 
 void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, void *, void *, u32, u32, u32);
-void *HresvelgrMotion_CreateWithDelta(void *, struct ContactPosition *, u32, u32);
 void Sound_PlaySong(u32);
 s32 Callback_InvokeActor(void *, void *);
 void Hresvelgr_SetCosineScaledVelocity(void *, s32, s32);
