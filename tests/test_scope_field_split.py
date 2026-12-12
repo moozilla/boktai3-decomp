@@ -144,7 +144,7 @@ class FieldSplit(unittest.TestCase):
 
     def test_plain_copy_needs_a_unique_matching_trace(self):
         trace = self.second_pass()
-        shifted = [r._replace(uid=60, store=9, start=r.start + 1) for r in trace]
+        shifted = [r._replace(uid=60, last_uid=9, start=r.start + 1) for r in trace]
 
         def lookup(rows):
             lines = ["inverse canon example " + " ".join(map(str, row)) for row in rows]
@@ -153,7 +153,7 @@ class FieldSplit(unittest.TestCase):
         self.assertEqual(lookup(trace), 73)
         self.assertEqual(lookup(shifted), 60)
         self.assertIsNone(lookup(shifted[:-1]))
-        for field, bad in (("head", 27), ("uid", 73), ("store", 23), ("first", 34),
+        for field, bad in (("head", 27), ("uid", 73), ("last_uid", 23), ("first", 34),
                            ("end", 38), ("start", 26), ("old_last", 34)):
             self.assertIsNone(lookup(shifted[:-1] + [shifted[-1]._replace(**{field: bad})]))
 
@@ -165,3 +165,50 @@ class FieldSplit(unittest.TestCase):
         for changed in (good.replace(" 36", " 35"), good.replace(" 37", " 38"),
                         good.replace(" 60", " 73"), good.replace(" 2 ", " 1 ")):
             self.assertIsNone(field_split.extended([changed], "example", event, 2))
+
+    def first_paths(self, mutate=None):
+        edge = dict(first=12, call=21, last=23)
+        store = self.draft.rtl[23].replace("(reg:SI 32)", "(reg/v:SI 27)")
+        jump = [(12, "insn", self.draft.rtl[12]),
+                (73, "insn", "(set (reg/v:SI 27) (plus:SI (reg/v:SI 26) (const_int 48)))"),
+                (21, "call_insn", self.draft.rtl[21]),
+                (23, "insn", store),
+                (41, "insn", store.replace("42", "55"))]
+        cse = [jump[0], jump[2], (23, "insn", self.draft.rtl[23])]
+        lines = ["inverse canon example 1 73 27 32 27 41 45 75 0 51 41",
+                 "inverse canon example 1 73 27 32 32 41 45 75 23 76 41"]
+        if mutate:
+            mutate(lines, jump, cse)
+        return field_split.first_reversal(lines, "example", jump, cse, edge, self.addr)
+
+    def test_later_path_covers_whole_name_and_reverses_choice(self):
+        trace = self.first_paths()
+        self.assertEqual([r.head for r in trace], [27, 32])
+        self.assertEqual([r.end for r in trace], [51, 76])
+        self.assertEqual(trace[1].last_uid, 41)
+        plain = ["inverse canon example 1 64 27 32 27 41 45 75 1 51 35",
+                 "inverse canon example 1 64 27 32 32 41 45 75 24 76 35"]
+        self.assertEqual(field_split.plain_copy(plain, "example", trace), 64)
+        self.assertIsNone(field_split.plain_copy(plain[::-1], "example", trace))
+
+    def test_reversal_needs_same_copy_a_lost_endpoint_and_a_changed_store(self):
+        for change in (
+                lambda l, j, c: l.pop(),
+                lambda l, j, c: l.pop(0),
+                lambda l, j, c: l.reverse(),
+                lambda l, j, c: l.append(l[0]),
+                lambda l, j, c: l.append(l[-1].replace(" 76 ", " 77 ")),
+                lambda l, j, c: l.__setitem__(1, l[1].replace(" 45 ", " 46 ")),
+                lambda l, j, c: l.__setitem__(0, l[0].replace(" 0 51", " 47 80")),
+                lambda l, j, c: l.__setitem__(0, l[0].replace(" 73 ", " 81 ")),
+                lambda l, j, c: l.__setitem__(1, l[1].replace(" 1 ", " 2 ")),
+                lambda l, j, c: l.__setitem__(1, l[1].replace(" 76 41", " 76 23")),
+                lambda l, j, c: j.pop(1),
+                lambda l, j, c: j.__setitem__(slice(1, 3), j[2:0:-1]),
+                lambda l, j, c: j.__setitem__(-1, (41, "insn", self.draft.rtl[23])),
+                lambda l, j, c: c.pop(1),
+                lambda l, j, c: c.append(j[-1]),
+                lambda l, j, c: c.__setitem__(-1, j[-2]),
+                lambda l, j, c: c.append(c[0])):
+            with self.subTest(change=change):
+                self.assertIsNone(self.first_paths(change))

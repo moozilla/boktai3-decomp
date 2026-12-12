@@ -98,3 +98,74 @@ control. Five only confirmed a generic split and two did not confirm
 a split. The complete commands took 0.39 to 0.47 seconds each. These are
 related source variants of one function. They do not measure a success
 rate on new projects.
+
+## A later path reverses the CSE1 choice
+
+The three real inputs to the setter solve the problem in 18c244ecc4.
+The HUD supplies a full-width number and requests a fallback when that
+number is invalid. A script keyword supplies a halfword to clamp. A
+missing keyword supplies the game's default directly. Rejecting an
+invalid input, clamping the stored halfword and accepting a precomputed
+default are separate jobs. No pointer acts as a status flag.
+
+To reproduce the near miss, start with the source at that commit.
+
+```sh
+git show 18c244ecc4:src/ui/town/dark_loan.c > build/loan.c
+```
+
+In that copy, move the closing brace after `*field = rate;` to **after**
+the script check. Leave the two callers alone. The near miss looks like this.
+
+```c
+    } else {
+        field = &panel->rate;
+        *field = rate;
+        if (source == DARK_LOAN_RATE_SCRIPT) {
+            if (*field < 2)
+                *field = 2;
+            if (*field > 9)
+                *field = 9;
+        }
+    }
+```
+
+Run the same inverse command as above. It reports 13 changes and identifies
+`*field = 9;` as the last store through p47. In both variants the script
+still matches. Look at what happens inside the **HUD** constructor.
+
+| Event | Nested script check | Check after the arms join |
+| --- | --- | --- |
+| First CSE1 visit at UID 75 | p47 ends at 75, outside path ending at 51 | p47 ends at 76, outside path ending at 51 |
+| Next CSE1 visit | p47 ends inside path ending at 76, p36 wins | p47 still outside path ending at 55, p47 wins |
+| Entry to CSE2 | Copy and last store gone | p47 lasts to 57, beyond both path ends at 37 |
+| At allocation | p36 spans the call, panel takes r4 | p47 alone spans it as a local in r4, panel takes r5 |
+
+These are positions in the diagnostic dumps. The plain build's second
+CSE1 path ends at 51 in the exact source. For the failing input the path
+ends agree between builds and the copy maps to UID 69. The last mention
+is UID 117 in the diagnostic build and 101 in the plain build. An equal
+difference between UIDs would be a bad assumption. The tool now verifies
+a plain path trace on first-pass losses too. It declines the replay if
+it cannot confirm the same decision.
+
+On the near miss, extending p47 past the first-pass boundary alone leaves
+13 differing bytes. CSE2 then sees the last reference at 36 inside its
+path ending at 38. Extending only in CSE2 never reaches that copy.
+Extending both decisions gives all 148 bytes. In source, put the script
+check after the arms join so the compiler carries its real stores into
+CSE2. The inlined HUD caller then drops those stores before allocation.
+The script caller still uses them. A single early field initialization
+or a full-width source selector leaves 13 differences. A common first
+write followed by field setup in separate arms matches HUD but adds an
+address copy in the script caller. Independent stock verification of
+the accepted unit matches 5720 bytes at 081BC2BC.
+
+Three whole command runs with product reuse off took 0.484, 0.456 and
+0.453 seconds. Each needed one diagnostic compile and seven byte-only
+compiles. On the earlier 13 variants this check found four same-pass
+reversals plus one ordinary first-pass loss whose copy had moved from UID
+138 to 126. All five now confirm an exact two-pass replay. Six still
+confirm a second-pass loss and two still lack a confirmed split. Those
+are explanations for related variants of one function. The source
+repair was checked independently in both callers.

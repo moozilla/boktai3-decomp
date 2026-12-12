@@ -575,6 +575,14 @@ if the inverse trace is missing. No diagnostic settings go into a matching build
   Only a unique decision with matching visits in both passes is replayed.
   Check the source lines for the earlier uses lost before CSE2.
   See the [second-pass example](../../notes/scope-cse-copies_2026-12-12.md).
+* CSE1 can itself reverse its choice. The same copy wins on a short
+  path and loses when a later visit reaches another store through the
+  same name. Inverse checks the actual store destinations in the jump
+  and CSE dumps, then reports the source statement for the later store
+  removed in CSE1. A shared setter may place a conditional correction
+  after the paths join if another caller really needs that correction.
+  The [three-source rate example](../../notes/scope-cse-copies_2026-12-12.md#a-later-path-reverses-the-cse1-choice)
+  reproduces this difference by moving a single brace.
 * A rotation ending at r7 can also come from an early **local**. The model
   requires a complete conflicting suffix of r4 through r7. It looks for a later
   high-register resident with lower references per live instruction than the
