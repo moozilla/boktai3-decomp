@@ -3,6 +3,7 @@
 #include "engine/engine_globals.h"
 #include "player/player.h"
 #include "ui/pause/scene_hud_display.h"
+#include "ui/town/dark_loan_screen.h"
 extern u8 gHudAlternateEquipmentDescriptor[];
 void Inventory_InitEquipmentEntryFromDescriptor(u8 *, struct SceneValueEquipment *);
 void SceneHud_ReadScriptOptions(struct SceneHudState *);
@@ -21,7 +22,6 @@ void Hud_UpdateEquipmentPrompt(void);
 void Hud_SetUpdateCallback(struct SceneHudState *, void (*)(void));
 void InventoryPanel_InitCallbackGroups(struct SceneHudState *);
 void SceneHud_RebuildTertiaryOptions(struct SceneHudState *);
-struct DarkLoanScreen *DarkLoan_CreateHiddenDisplay(u32, u32, u32, const void *);
 
 // confidence=low: initializes the scene HUD and its script-configured panels.
 u32 SceneHud_InitFromScript(struct SceneHudState *hud)
@@ -99,6 +99,6 @@ u32 SceneHud_InitFromScript(struct SceneHudState *hud)
     else
         hud->loanDisplay =
             DarkLoan_CreateHiddenDisplay(hud->selectedQuantity, hud->accountCompletionScript,
-                                         hud->loanOptionV, hud->optionLScript);
+                                         hud->loanOptionV, (u32)hud->optionLScript);
     return 0;
 }

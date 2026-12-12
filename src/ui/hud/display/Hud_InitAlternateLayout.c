@@ -21,7 +21,6 @@ void Hud_UpdateEquipmentPrompt(void);
 void Hud_SetUpdateCallback(struct SceneHudState *, void (*)(void));
 void InventoryPanel_InitCallbackGroups(struct SceneHudState *);
 void SceneHud_RebuildTertiaryOptions(struct SceneHudState *);
-struct DarkLoanScreen *DarkLoan_CreateHiddenDisplay(u32, u32, u32, const void *);
 
 u32 Hud_InitAlternateLayout(struct SceneHudState *hud)
 {
