@@ -16,6 +16,11 @@ typedef char
     Check_secondaryMotion[(u32) & ((struct ChaseActor *)0)->base.secondaryMotion == 0x2EC ? 1 : -1];
 typedef char
     Check_particleTimer[(u32) & ((struct ChaseActor *)0)->base.particleTimer == 0x30C ? 1 : -1];
+typedef char
+    Check_particleTimerWidth[sizeof(((struct ChaseActor *)0)->base.particleTimer) == 2 ? 1 : -1];
+typedef char Check_unknown30E[(u32) & ((struct ChaseActor *)0)->base.unknown30E == 0x30E ? 1 : -1];
+typedef char
+    Check_reactionStart[(u32) & ((struct ChaseActor *)0)->base.reactionStart == 0x310 ? 1 : -1];
 typedef char Check_route[(u32) & ((struct ChaseActor *)0)->group.homeRoute == 0x448 ? 1 : -1];
 typedef char
     Check_contactNode[(u32) & ((struct ChaseActor *)0)->group.contactNode == 0x45C ? 1 : -1];
