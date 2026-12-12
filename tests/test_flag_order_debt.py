@@ -33,6 +33,24 @@ class FlagDebt(unittest.TestCase):
             self.assertEqual(self.debt(parked), 2)
         self.assertEqual(self.debt(base + "return Test(p, 4) + Test(p, 4); }"), 2)
 
+    def test_enum_is_an_integer_operand_including_casts_and_shift_counts(self):
+        header = self.root / "include/flags.h"
+        header.write_text(
+            "static inline unsigned Check(unsigned flags, const enum Access mask) { return flags & mask; }\n"
+            "static inline unsigned Bit(enum Channel index) { return 1u << index; }\n")
+        source = ('#include "actor.h"\nunsigned run(unsigned x, enum Channel c) {\n'
+                  '    return Check(x, CAN_READ) + Check(x, (enum Access)4) + Check(x, x)\n'
+                  '        + Bit(CHANNEL_A) + Bit(c);\n}')
+        sites = c.literal_argument_sites("src/run.c", source, self.root)
+        self.assertEqual([(s.line, s.argument) for s in sites], [(3, 1), (3, 1), (4, 0)])
+        self.assertEqual(self.debt(source), 3)
+
+    def test_branched_enum_or_pointer_parameter_is_not_a_mask(self):
+        source = ("static inline unsigned Resolve(enum Mode m, enum Mode *p) { "
+                  "if (m == DEFAULT_MODE) return *p; return 1u << m; }\n"
+                  "unsigned run(void) { return Resolve(DEFAULT_MODE, 0); }")
+        self.assertEqual(self.debt(source), 0)
+
     def test_multiple_bindings_and_parameters_on_one_line(self):
         self.assertEqual(self.debt("int f(int x) { int a = 4, b = 2; return (x & a) | b; }"), 2)
         code = "static inline int Both(int x, int m, int n) { return (x & m) | n; }\n"
