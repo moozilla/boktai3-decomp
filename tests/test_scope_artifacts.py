@@ -203,3 +203,30 @@ class Compile(TemporaryCache):
         for _ in range(2):
             client.bytes(self.code + "\n", ["f"])
         self.assertEqual(server.compile.call_count, 6)
+
+    def test_changed_macro_during_batch_cannot_poison_a_previous_key(self):
+        client = self.fast.Fast(str(self.tool), ["-O2"], [str(self.tool)], {}, 1, str(self.base))
+        self.addCleanup(client.close)
+        client.products = self.cache, str(self.macros)
+        server = Mock()
+        client.server = Mock(return_value=server)
+        server.receive.side_effect = ["A", "B", "C", "D"]
+        before = self.macros.read_bytes()
+
+        def assemble(tool, text, workdir):
+            if text == "A":
+                self.macros.write_bytes(b"new")
+            return text.encode(), ""
+
+        def place(obj, own, symbols, address):
+            place.data = []
+            return obj, 0, [], []
+
+        self.patched(patch.dict(os.environ, SCOPE_PIPELINE="1"))
+        self.patched(patch.object(self.fast, "assemble", side_effect=assemble))
+        self.patched(patch.object(self.fast, "place", place))
+        choices = [{"AGBCC_NOPRE": "1"}, {"AGBCC_NOPRE": "2"}]
+        self.assertEqual([c for c, _, _ in client.variants(self.code, ["f"], choices)], [b"A", b"B"])
+        self.macros.write_bytes(before)
+        self.assertEqual([c for c, _, _ in client.variants(self.code, ["f"], choices)], [b"C", b"D"])
+        self.assertEqual(server.submit.call_count, 4)

@@ -822,9 +822,20 @@ def is_arm(name, addr, index=None):
 
 # ---------------------------------------------------------------- decode
 
+@lru_cache(maxsize=8192)
+def _instruction(arm, addr, window):
+    """Cache disassembly only. Branch labels and pool values can change
+    between otherwise identical instructions at the same address."""
+    cs = CS_ARM if arm else CS
+    item = next(cs.disasm_lite(window, addr, count=1), None)
+    if item:
+        _, size, mnemonic, operands = item
+        return size, mnemonic, f"{mnemonic} {operands}".strip()
+
+
 def decode(code, addr, data, arm=False):
     """[(offset, size, text, key, target_offset)]; data words decode as .word. ARM=True for ARM code."""
-    cs, step, pc = (CS_ARM, 4, 8) if arm else (CS, 2, 4)
+    step, pc = (4, 8) if arm else (2, 4)
     rows, i = [], 0
     data = sorted(data)
     lo, hi = addr, addr + len(code)
@@ -840,13 +851,13 @@ def decode(code, addr, data, arm=False):
             rows.append((i, n, text, ".word ->" if tgt is not None else text, tgt))
             i += n
             continue
-        ins = next(cs.disasm(code[i:i + 4], addr + i), None)
+        ins = _instruction(arm, addr + i, bytes(code[i:i + 4]))
         if ins is None:
             v = int.from_bytes(code[i:i + step], "little")
             rows.append((i, step, f".{step}byte 0x{v:0{step * 2}X}", f".{step}byte 0x{v:0{step * 2}X}", None))
             i += step
             continue
-        text = f"{ins.mnemonic} {ins.op_str}".strip()
+        size, mnemonic, text = ins
         key, tgt = text, None
         m = re.match(r"ldr (\w+), \[pc, #(-?0x[0-9a-f]+|-?\d+)\]", text)
         if m:
@@ -858,7 +869,7 @@ def decode(code, addr, data, arm=False):
                 else:
                     key = f"ldr {m.group(1)}, =0x{v:X}"
                 text = key if tgt is None else f"ldr {m.group(1)}, =func+0x{tgt:X}"
-        elif ins.mnemonic.startswith("b") and ins.mnemonic not in ("bic", "bics"):
+        elif mnemonic.startswith("b") and mnemonic not in ("bic", "bics"):
             m = re.match(r"(\w+(?:\.\w+)?) #(0x[0-9a-f]+)$", text)
             if m:
                 t = int(m.group(2), 16)
@@ -867,8 +878,8 @@ def decode(code, addr, data, arm=False):
                     text = f"{m.group(1)} func+0x{tgt:X}"
         elif re.match(r"(add|adr) \w+, pc", text):
             key = re.sub(r"#.*", "#->", text)
-        rows.append((i, ins.size, text, key, tgt))
-        i += ins.size
+        rows.append((i, size, text, key, tgt))
+        i += size
     return rows
 
 
@@ -954,11 +965,24 @@ def lcs_anchors(a_shape, b_shape, a_full, b_full):
     and, among those, the most identical ones: an exact LCS (numpy, a row at a time), not difflib's greedy
     longest block, which in a function of repeated blocks (four quadrants, a per-channel loop body
     written out) anchors on the wrong occurrence and pairs everything after it with unrelated code."""
+    # An exact final pair has the largest possible weight. Any alignment
+    # that used just one endpoint can replace its last pair with this one.
+    # Traceback chooses that diagonal first on a tie. The same argument
+    # does NOT hold at the beginning of a repetitive function.
+    n, m = len(a_shape), len(b_shape)
+    tail = []
+    while n and m and a_full[n - 1] == b_full[m - 1] and a_shape[n - 1] == b_shape[m - 1]:
+        n, m = n - 1, m - 1
+        tail.append((n, m))
+    if not n or not m:
+        return tail[::-1]
+    if n == m and a_shape[:n] == b_shape[:m]:
+        # A full shape match forces every diagonal, including register changes.
+        return [(i, i) for i in range(len(a_shape))]
     import numpy as np
     vocab = {}
     ids = lambda xs: np.array([vocab.setdefault(x, len(vocab)) for x in xs], dtype=np.int32)
-    A, B, Af, Bf = ids(a_shape), ids(b_shape), ids(a_full), ids(b_full)
-    n, m = len(A), len(B)
+    A, B, Af, Bf = ids(a_shape[:n]), ids(b_shape[:m]), ids(a_full[:n]), ids(b_full[:m])
     # same-shape pairs first: identical-first (the count is n + m - 2 x identical pairs, so it gives the
     # lowest count) pairs `adds r1, r5, r1` with a coincidentally identical insn of the next statement
     # instead of its twin `adds r1, r4, r1` (PaletteFade_StartFromScript): the lower count is not the
@@ -969,7 +993,7 @@ def lcs_anchors(a_shape, b_shape, a_full, b_full):
     for i in range(1, n + 1):
         prev = L[i - 1]  # a row never falls along j, so a weight of 0 on the diagonal changes nothing
         np.maximum.accumulate(np.maximum(prev[1:], prev[:-1] + W[i - 1]), out=L[i, 1:])
-    out, i, j = [], n, m
+    out, i, j = tail, n, m
     while i > 0 and j > 0:
         v = L[i, j]
         if W[i - 1, j - 1] and v == L[i - 1, j - 1] + W[i - 1, j - 1]:
@@ -982,25 +1006,31 @@ def lcs_anchors(a_shape, b_shape, a_full, b_full):
     return out[::-1]
 
 
+@lru_cache(maxsize=4096)
+def _shape(key):
+    return re.sub(r"func\+0x[0-9A-Fa-f]+", "func+X", norm_insn(key))
+
+
 def align(rom, mine):
     pairs = []  # (rom_index|None, mine_index|None, tag)
-    shape = lambda rows: [re.sub(r"func\+0x[0-9A-Fa-f]+", "func+X", norm_insn(r[3])) for r in rows]
+    shape = lambda rows: [_shape(r[3]) for r in rows]
     if len(rom) * len(mine) <= 6_000_000 and os.environ.get("SCOPE_ALIGN") != "difflib":
         anchors = lcs_anchors(shape(rom), shape(mine), [r[3] for r in rom], [r[3] for r in mine])
         a = c = 0
         op = lambda r: re.sub(r"#-?(?:0x[0-9a-fA-F]+|\d+)|=\S+", "#N", norm_insn(r[3]))  # operation, operand form
         for x, y in anchors + [(len(rom), len(mine))]:
-            # the gap before an anchor: what is left on each side. Rows of the same operation and operand
-            # form (`sub sp, #0x1c` / `sub sp, #0x20`) pair as changed insns; the others stay one-sided
-            # (pairing `ldr` with an unrelated `adds` by position hid that the load had moved)
-            gap = difflib.SequenceMatcher(None, [op(r) for r in rom[a:x]], [op(r) for r in mine[c:y]],
-                                          autojunk=False)
-            for tag, i1, i2, j1, j2 in gap.get_opcodes():
-                if tag == "equal":
-                    pairs += [(a + i1 + k, c + j1 + k, "~") for k in range(i2 - i1)]
-                else:
-                    pairs += [(a + k, None, "-") for k in range(i1, i2)]
-                    pairs += [(None, c + k, "+") for k in range(j1, j2)]
+            if a != x or c != y:
+                # the gap before an anchor: what is left on each side. Rows of the same operation and operand
+                # form (`sub sp, #0x1c` / `sub sp, #0x20`) pair as changed insns; the others stay one-sided
+                # (pairing `ldr` with an unrelated `adds` by position hid that the load had moved)
+                gap = difflib.SequenceMatcher(None, [op(r) for r in rom[a:x]], [op(r) for r in mine[c:y]],
+                                              autojunk=False)
+                for tag, i1, i2, j1, j2 in gap.get_opcodes():
+                    if tag == "equal":
+                        pairs += [(a + i1 + k, c + j1 + k, "~") for k in range(i2 - i1)]
+                    else:
+                        pairs += [(a + k, None, "-") for k in range(i1, i2)]
+                        pairs += [(None, c + k, "+") for k in range(j1, j2)]
             if x < len(rom):
                 pairs.append((x, y, "=" if rom[x][3] == mine[y][3] else "~"))
             a, c = x + 1, y + 1
@@ -4117,10 +4147,8 @@ def g_sensitive(src, func):
     return _MEMO[key]
 
 
-def fast_compile(src, func, env=None, plain=None):
-    """(FUNC's bytes, address, data ranges) through scope's agbcc fork server (tools/scope/fast.py):
-    a few ms per variant, bytes only. None when the unit cannot be served (then use compile_draft).
-    PLAIN (default: when ENV sets no knob) compiles without -g, as the real build does."""
+def _fast_session(src, func, env, plain):
+    """One exact preprocessed source and one set of compiler flags."""
     import fast
     if os.path.basename(build.compiler_for(src)) == "agbcc_arm":
         return None
@@ -4156,10 +4184,21 @@ def fast_compile(src, func, env=None, plain=None):
     if (artifacts.enabled() and artifacts.flags_safe(flags) and artifacts.assembler_safe(build.AS)
             and "AGBCC_DUMPPRI" not in knobs and "AGBCC_SERVER" not in knobs):
         f.products = artifacts.store(CACHE), os.path.join(ROOT, "asm", "macros.inc")
-    code, err = f.bytes(fast_preprocess(src, env, func), source_group(src, func), knobs)
+    return f, fast_preprocess(src, env, func), source_group(src, func), knobs
+
+
+def fast_compile(src, func, env=None, plain=None):
+    """(FUNC's bytes, address, data ranges) through scope's agbcc fork server (tools/scope/fast.py):
+    a few ms per variant, bytes only. None when the unit cannot be served (then use compile_draft).
+    PLAIN (default: when ENV sets no knob) compiles without -g, as the real build does."""
+    request = _fast_session(src, func, env, plain)
+    if request is None:
+        return None
+    f, pre, own, knobs = request
+    code, err = f.bytes(pre, own, knobs)
     if code is None:
         return None
-    return code, addr, f.data
+    return code, f.address, f.data
 
 
 _ROMBYTES = []
@@ -4177,13 +4216,13 @@ def _rom_listing(name, addr, data, scan, stamp):
 
 
 @lru_cache(maxsize=128)
-def _fast_metrics(rom, addr, mine, ranges, alignment):
+def _fast_metrics(rom, addr, mine, ranges, alignment, details=True):
     """Aligned counts and similarities for identical placed bytes and pool boundaries."""
     dr = decode(mine, addr, ranges)
     pairs, _ = align(rom, dr)
     rows = [{"tag": t} for _, _, t in pairs]
     return (sum(1 for r in rows if r["tag"] != "="), count_text(rows),
-            shape_distance(rom, dr), fuzzy_percent(rom, dr))
+            shape_distance(rom, dr) if details else None, fuzzy_percent(rom, dr) if details else None)
 
 
 def fast_score(src, func, env, plain=None):
@@ -4192,12 +4231,16 @@ def fast_score(src, func, env, plain=None):
     if r is None:
         return None
     mine, addr, mdata = r
+    n, text, fast_score.shape, fast_score.fuzzy = _measure_bytes(src, func, mine, addr, mdata)
+    return n, text
+
+
+def _measure_bytes(src, func, mine, addr, mdata, details=True):
     _, _, sizes = inventory()
     name = rom_name(src, func)
     rom_code = rom_bytes()[off(addr):off(addr) + sizes[name]]
     if mine == rom_code:
-        fast_score.shape, fast_score.fuzzy = 0, 100.0
-        return 0, "MATCH"
+        return 0, "MATCH", 0, 100.0
     try:
         st = os.stat(os.path.join(ROOT, "build", "asm", "nonmatching", name + ".s"))
         stamp = st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
@@ -4205,9 +4248,46 @@ def fast_score(src, func, env, plain=None):
         stamp = None
     rom = _rom_listing(name, addr, rom_code, os.environ.get("SCOPE_POOL_SCAN"), stamp)
     measure = _fast_metrics if os.environ.get("SCOPE_REUSE") != "0" else _fast_metrics.__wrapped__
-    metrics = measure(rom, addr, mine, tuple(mdata), os.environ.get("SCOPE_ALIGN"))
-    n, text, fast_score.shape, fast_score.fuzzy = metrics
-    return n, text
+    return measure(rom, addr, mine, tuple(mdata), os.environ.get("SCOPE_ALIGN"), details)
+
+
+def trial_counts(src, func, env, changes):
+    """Aligned counts for independent compiler decisions on the same source.
+
+    Each (knob, value) is a numeric control from an actual trace. Prepare
+    the unit once per compile mode and overlap one fork with the previous
+    result. Keep the user-facing order and every debug sensitivity label.
+    Slow fallbacks run only after all compiler replies have been collected.
+    """
+    from contextlib import closing
+    from itertools import groupby
+
+    changes = list(changes)
+    requests = [dict(env, **{k: f"{env[k]},{v}" if env.get(k) else v}) for k, v in changes]
+    results = [None] * len(requests)
+    pure = {"CSE_NOCANON", "CSE_NOFOLLOW", "AGBCC_NOPRE", "AGBCC_NOMOVE", "AGBCC_GIV", "AGBCC_NOGIV"}
+    if (len(requests) > 1 and all(k in pure and re.fullmatch(r"\d+(?::\d+)?", v) for k, v in changes)
+            and artifacts.enabled() and os.environ.get("SCOPE_FAST") != "0"
+            and os.environ.get("SCOPE_PIPELINE") != "0" and not has_knobs(env)
+            and not has_knobs(resolve_knobs(src, func, {}))):
+        for debug, group in groupby(range(len(requests)), key=lambda i: needs_g(requests[i])):
+            indices = list(group)
+            setup = _fast_session(src, func, env, plain=not debug)
+            if not setup:
+                break
+            f, pre, own, _ = setup
+            controls = [{k: v} for k, v in (changes[i] for i in indices)]
+            label = " [-g compile]" if debug and g_sensitive(src, func) else ""
+            with closing(f.variants(pre, own, controls)) as variants:
+                for i, (code, ranges, _) in zip(indices, variants):
+                    if code is not None:
+                        n, counts, _, _ = _measure_bytes(src, func, code, f.address, ranges, details=False)
+                        results[i] = n, counts + label
+    for i, request in enumerate(requests):
+        if results[i] is None:
+            n, info = score(src, func, request)
+            results[i] = n, info.get("counts", "MATCH" if not n else str(n))
+    return results
 
 
 def fuzzy_percent(rom, mine):
@@ -4252,8 +4332,8 @@ def shape_distance(rom, mine):
     once register choice is set aside (order and instruction shape). A moved block costs twice its length."""
     # a branch's offset moves with every size difference before it (the diff shows those as moved
     # targets, not differences), so only its kind counts here
-    a = [re.sub(r"func\+0x[0-9A-Fa-f]+", "func+X", norm_insn(r[3])) for r in rom]
-    b = [re.sub(r"func\+0x[0-9A-Fa-f]+", "func+X", norm_insn(r[3])) for r in mine]
+    a = [_shape(r[3]) for r in rom]
+    b = [_shape(r[3]) for r in mine]
     return len(a) + len(b) - 2 * lcs_length(a, b)
 
 
@@ -5081,13 +5161,13 @@ def cmd_probe(src, func, env):
               " [-g compile]; such a hit says what the -g compile does, not the build.")
     hits = []
     regressions = []
-    for knob, val, what in cands[:budget]:
-        prev = env.get(knob)
-        n, inf = score(src, func, dict(env, **{knob: f"{prev},{val}" if prev else val}))
+    selected = cands[:budget]
+    trials = trial_counts(src, func, env, [(k, v) for k, v, _ in selected])
+    for (knob, val, what), (n, counts) in zip(selected, trials):
         if n < (g_base if g_base is not None and knob in UID_KNOBS else base):
-            hits.append((n, knob, val, what, inf.get("counts", "MATCH")))
+            hits.append((n, knob, val, what, counts))
         elif n > (g_base if g_base is not None and knob in UID_KNOBS else base):
-            regressions.append((n, knob, val, inf.get("counts", str(n))))
+            regressions.append((n, knob, val, counts))
     fix = {"CSE_NOCANON": "cse made this value the canonical register of a copy class (it lives longer"
                           " than the value it was copied from), so later tests and uses read it. In C make"
                           " the ROM-side value the longer-lived one (one shared variable, the copy kept"
@@ -7260,11 +7340,8 @@ def cmd_pre(src, func, env):
                 print("    gcse.c alloc_expr_hash_table uses (real insns / 2) | 1; bucket order controls"
                       " reaching-register creation order (AGBCC_GCSE_T tests this decision).")
     differing = {r["uid"] for r in rows if r.get("uid") and r["tag"] != "="}
-    scores = {}
-    for r in recs:
-        prev = env.get("AGBCC_NOPRE")
-        m, inf = score(src, func, dict(env, AGBCC_NOPRE=f"{prev},{r['k']}" if prev else str(r["k"])))
-        scores[r["k"]] = (m, inf.get("counts", "MATCH") if m else "MATCH")
+    trials = trial_counts(src, func, env, [("AGBCC_NOPRE", str(r["k"])) for r in recs])
+    scores = {r["k"]: (m, text if m else "MATCH") for r, (m, text) in zip(recs, trials)}
     score(src, func, env, full=True)  # leave the workdir's dumps at the unmodified draft
     for e in dict.fromkeys(r["expr"] for r in recs):
         group = [r for r in recs if r["expr"] == e]

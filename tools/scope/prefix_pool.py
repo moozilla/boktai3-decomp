@@ -33,10 +33,13 @@ class _Loan(fast.CompilerPipe):
     def abort(self):
         self.good = False
 
-    def compile(self, suffix, env=None):
+    def submit(self, suffix, env=None):
         # A lost reply must never be mistaken for the next client's result.
         self.good = False
-        result = super().compile(suffix, env)
+        super().submit(suffix, env)
+
+    def receive(self):
+        result = super().receive()
         self.good = result is not None
         return result
 
