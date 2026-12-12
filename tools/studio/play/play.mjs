@@ -2,6 +2,7 @@ import { createSession } from './session.mjs';
 import { createModPanel } from './mods.mjs';
 import { createScriptPanel, api } from './scripts.mjs';
 import { createRooms } from './rooms.mjs';
+import { createTrials } from './trials.mjs';
 import { createComparison } from './compare.mjs';
 
 const $ = id => document.getElementById(id);
@@ -20,7 +21,7 @@ function icon(name) {
 }
 for (const e of document.querySelectorAll('[data-icon]')) e.innerHTML = icon(e.dataset.icon);
 const screen = $('screen');
-const session = createSession({ canvas: screen, onState: renderState, onError: report });
+const session = createSession({ canvas: screen, onState: renderState, onError: report, onReturn: () => trials.restored() });
 let catalog, diagram = [], active, all = false, first = 0, sounds = false, toastTimer;
 let timeline = [], marks = [], seeking = false, holding = null;
 const pictures = new Map();
@@ -67,6 +68,8 @@ function report(error) {
   } else toast(text, true);
 }
 const run = f => (...args) => Promise.resolve().then(() => f(...args)).catch(report);
+const trials = createTrials({ session, scripts, mods, pictures, reset: resetView, api, execute, run, toast,
+  catalog: () => catalog });
 const comparison = createComparison({ session, execute: run(execute), api });
 const pretty = value => value.replace(/_.*$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2');
 function checkpointName(item) {
@@ -94,18 +97,12 @@ async function fetchCatalog() {
     }
   }).catch(() => {});
 }
-async function load(save) {
-  if (save && !catalog.checkpoints.some(c => c.name === save)) throw new Error('No such checkpoint');
-  $('loading').hidden = false;
-  $('build').hidden = true;
-  $('message').textContent = 'Loading ' + (save || 'the game') + '…';
-  $('mode').textContent = 'Loading';
-  $('place').textContent = checkpointName(catalog.checkpoints.find(c => c.name === save) || {});
+function resetView(keepDrafts = false) {
   $('actors').replaceChildren();
   $('outline').hidden = true;
   $('marks').replaceChildren();
   pictures.clear();
-  scripts.reset();
+  scripts.reset(keepDrafts);
   rooms.reset();
   mods.reset();
   comparison.reset();
@@ -115,6 +112,16 @@ async function load(save) {
   diagram = [];
   $('filter').value = '';
   first = 0;
+}
+async function load(save) {
+  if (save && !catalog.checkpoints.some(c => c.name === save)) throw new Error('No such checkpoint');
+  $('loading').hidden = false;
+  $('build').hidden = true;
+  $('message').textContent = 'Loading ' + (save || 'the game') + '…';
+  $('mode').textContent = 'Loading';
+  $('place').textContent = checkpointName(catalog.checkpoints.find(c => c.name === save) || {});
+  trials.clear();
+  resetView();
   const state = await session.boot(save, catalog.javascript);
   $('loading').hidden = true;
   const url = new URL(location.href);
@@ -296,6 +303,7 @@ async function refresh(force = false) {
   if (!$('story').hidden) await scripts.refreshVariables();
 }
 async function execute(cmd) {
+  if (trials.busy) throw new Error('Wait for the current trial to load');
   if (cmd.action === 'checkpoints') {
     const q = String(cmd.search || '').toLowerCase();
     return { checkpoints: catalog.checkpoints.filter(c => searchText(c).includes(q))
@@ -305,13 +313,22 @@ async function execute(cmd) {
   if (scripts.busy && !['pause', 'view', 'inspect', 'history', 'sun'].includes(cmd.action))
     throw new Error('Wait until the script has finished installing');
   if (rooms.handles(cmd)) return rooms.command(cmd);
+  if (cmd.action === 'stage' || cmd.action === 'end_trial') {
+    result = await trials.command(cmd);
+    await refresh(true);
+    if (cmd.action === 'stage') {
+      if (result.arrived) await rooms.open();
+      else toast('The script redirected to scene ' + (result.scene || 'unknown') + '.');
+    }
+    return result;
+  }
   if (cmd.action === 'compare') {
     result = await comparison.command(cmd);
   } else if (cmd.action === 'open') {
-    if ((marks.length || scripts.dirty || mods.dirty) && !cmd.discard) throw new Error('This tab has saved frames. Confirm discard before switching checkpoints.');
+    if ((session.parked || marks.length || scripts.dirty || mods.dirty) && !cmd.discard) throw new Error('This tab has saved frames. Confirm discard before switching checkpoints.');
     result = await load(cmd.save);
   } else {
-    const change = ['apply_script', 'revert_script', 'place_player', 'install_mod', 'remove_mod'].includes(cmd.action);
+    const change = ['apply_script', 'apply_scripts', 'revert_script', 'place_player', 'install_mod', 'remove_mod'].includes(cmd.action);
     const before = change ? screen.toDataURL() : null;
     result = scripts.handles(cmd) ? await scripts.command(cmd) : await session.command(cmd);
     const saved = result.bookmark || result.undo;
@@ -324,7 +341,7 @@ async function execute(cmd) {
     if (['step', 'pause', 'edit', 'move'].includes(cmd.action) || (change && !cmd.preview)) await rooms.refresh();
     if (result.interrupted) toast('Input interrupted. You have control.');
   }
-  if (!['view', 'history', 'inspect', 'sun', 'mod', 'script', 'scripts', 'export_ips'].includes(cmd.action)) await refresh(true);
+  if (!['view', 'history', 'inspect', 'sun', 'mod', 'script', 'scripts', 'project', 'export_ips'].includes(cmd.action)) await refresh(true);
   return result;
 }
 async function edit(cmd) {
@@ -448,7 +465,7 @@ function searchText(c) {
   return [c.name, c.scene, checkpointName(c), catalog.labels[c.scene]?.place, ...(c.tasks || [])].join(' ').toLowerCase();
 }
 async function switchTo(save) {
-  if ((marks.length || scripts.dirty || mods.dirty) && !confirm('Loading a checkpoint clears this tab’s edits and saved frames. Continue?')) return;
+  if ((session.parked || marks.length || scripts.dirty || mods.dirty) && !confirm('Loading a checkpoint clears this tab’s edits and saved frames. Continue?')) return;
   $('picker').close();
   await execute({ action: 'open', save, discard: true });
 }
@@ -522,6 +539,8 @@ $('build').onclick = run(async () => {
 let pairing = null;
 const agentLabels = {
   mod: 'Inspected JavaScript', install_mod: 'Installed a live mod', remove_mod: 'Stopped a live mod',
+  stage: 'Tried a room', end_trial: 'Resumed the parked game',
+  project: 'Read script changes', apply_scripts: 'Applied script changes',
   rooms: 'Searched the rooms', room: 'Read a room', edit_room: 'Changed a placement',
   place_player: 'Moved the entrance', compare: 'Checked in mGBA', scripts: 'Checked recent scripts', script: 'Read script source', apply_script: 'Applied a script',
   revert_script: 'Reset a script', export_ips: 'Exported an IPS patch',
@@ -555,6 +574,7 @@ async function agentCommand(cmd) {
   if (!cmd || !Object.hasOwn(agentLabels, cmd.action)) throw new Error('Unknown Studio action');
   const result = await execute(cmd);
   if (cmd.action === 'view') {
+    if (session.setup) result.trial = session.setup;
     result.checkpoint = session.checkpoint;
     result.place = $('place').textContent;
     if (cmd.image !== false) result.image = screen.toDataURL('image/png').split(',')[1];

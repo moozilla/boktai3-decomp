@@ -59,8 +59,30 @@ test('room search joins place names, conditional placements and the actual save 
   const info = { labels: { 4006: { place: 'White Forest' } }, checkpoints: [{ name: 'arrival', scene: 4006 }] };
   const [hit] = findRooms(scenes, info, { search: 'forest dog' });
   assert.deepEqual(hit.saves, ['arrival']);
-  assert.deepEqual(hit.examples, ['Dog · 331E']);
+  assert.deepEqual(hit.examples, ['Dog']);
+  const other = { id: 3960, objects: { door: ['Door to 4006'], item: [''] } };
+  assert.equal(findRooms([other, ...scenes], info, { search: '4006' })[0].scene, 4006);
   assert.equal(findRooms(scenes, info, { search: 'fruit', kind: 'enemy' }).length, 0);
   const cause = describeEffect({ kind: 'registry', name: 0x331e, blocked: 'recorded', record: { ticks: 2 } });
   assert.match(cause, /331E.*defeat.*2 ticks/);
+});
+test('movement filtering uses the recorded input test, independent of player and camera presence', () => {
+  const scenes = [4, 5, 6].map(id => ({ id, objects: {}, entrances: [{ id: 7 }] }));
+  const info = { labels: {}, checkpoints: [], trials: {
+    4: { 7: { status: 'player' } }, 5: { 7: { status: 'moved', direction: 'up' } },
+  } };
+  assert.equal(findRooms(scenes, info, {}).length, 3);
+  const [match] = findRooms(scenes, info, { movement: true });
+  assert.equal(match.scene, 5);
+  assert.equal(match.entrances[0].test.direction, 'up');
+  assert.equal(findRooms(scenes, info, { movement: true, search: '6' }).length, 0);
+});
+
+test('taking edits back preserves unchanged procedures and explicitly reverts removed ones', async () => {
+  const { differences } = await import('../../tools/studio/play/trials.mjs');
+  const before = [{ id: 11, source: 'a' }, { id: 12, source: 'b' }, { id: 13, source: 'c' }];
+  const after = [{ id: 13, source: 'c' }, { id: 11, source: 'e' }, { id: 14, source: 'd' }];
+  assert.deepEqual(differences(before, after), [
+    { id: 11, source: 'e' }, { id: 14, source: 'd' }, { id: 12, remove: true },
+  ]);
 });

@@ -225,3 +225,33 @@ test('a trigger created during an inline call keeps its resolved position after 
     hidden: false, position: { x: 640, y: 256, z: 2176 }, flip: 1, frame: 43 }]);
   assert.equal(game.visit(0x2000000), null);
 });
+test('a bad second procedure leaves both directory entries and the allocator unchanged', () => {
+  const { g } = hooks();
+  const game = liveScripts(g, { buffer: new ArrayBuffer(0x09000000) });
+  const address = game.list().free;
+  const slot = id => 0x08d5a860 + 4 * (id - 1);
+  const block = (id, at) => ({ id, address: at, size: 3, source: 'abc',
+    entry: at - 0x08dd6ba0, data: btoa('abc') });
+  const a = block(12, address), b = block(14, address + 4);
+  g.u32(slot(12), 11);
+  g.u32(slot(14), 22);
+  const original = game.snapshot();
+  assert.throws(() => game.planMany([a, block(14, address)]), /Stale/);
+  assert.throws(() => game.planMany([a, { ...b, id: 12 }]), /One edit/);
+  assert.equal(game.list().free, address);
+  assert.equal(g.u32(slot(12)), 11);
+  const apply = game.planMany([a, b]);
+  assert.equal(g.u32(slot(14)), 22);
+  apply();
+  assert.equal(game.list().free, address + 8);
+  assert.equal(g.u32(slot(12)), a.entry);
+  assert.equal(g.u32(slot(14)), b.entry);
+  const changed = game.snapshot();
+  game.planMany([{ id: 14, remove: true }, block(12, address + 8)])();
+  assert.equal(g.u32(slot(14)), 22);
+  game.restore(changed);
+  assert.equal(g.u32(slot(14)), b.entry);
+  game.restore(original);
+  assert.equal(g.u32(slot(12)), 11);
+  assert.equal(g.u32(slot(14)), 22);
+});

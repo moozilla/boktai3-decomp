@@ -355,7 +355,7 @@ async function preview(r) {
   })().catch(() => null));
   return previews.get(k);
 }
-let resFilter = localStore('resfilter') || '';  // learned sprite palettes: learnedSprites() in common.js
+let resFilter = localStore('resfilter') || '';js
 function renderRes(all) {
   const kinds = [...new Set(all.map(r => r.t === 'tileset' ? 'tiles' : r.label))].sort();
   const ck = kinds.join() + resFilter;

@@ -47,9 +47,7 @@ def placement(data):
     return plan
 
 
-def export(edits):
-    from gclsubset import project
-    import forge
+def sources_for(edits):
     if not isinstance(edits, list) or not 1 <= len(edits) <= MAX_EDITS:
         raise ValueError("Apply a script before exporting")
     sources = {}
@@ -58,6 +56,31 @@ def export(edits):
         if type(pid) is not int or pid < 2 or not isinstance(text, str) or pid in sources:
             raise ValueError("Invalid script list")
         sources[pid] = text
+    return sources
+
+
+def compile_many(edits, start=None):
+    from gclsubset import project
+    sources = sources_for(edits)
+    compiled = project.compile_redirects(sources, project.FREE if start is None else start)
+    return [dict(row, source=sources[row["id"]]) for row in compiled]
+
+
+def stage(data):
+    from .staging import staging_save, select
+    name, scene = data["save"], data["scene"]
+    chosen = select(scene, data.get("entrance"))
+    body = staging_save(name, scene, chosen["id"])
+    setup = dict(scene=scene, entrance=chosen["id"], digest=hashlib.sha256(body).hexdigest())
+    edits = data.get("edits", [])
+    return dict(setup=setup, battery=base64.b64encode(body).decode(),
+                scripts=compile_many(edits) if edits else [])
+
+
+def export(edits):
+    from gclsubset import project
+    import forge
+    sources = sources_for(edits)
     base = ROM.read_bytes()
     image, _ = project.rebuild(sources, rom=base, layout="redirect")
     patch = forge.ips_patch(base, image)
@@ -85,7 +108,7 @@ def route(h, local_page):
             # to proceed while the harness works on its private copy.
             from .compare import replay
             with _replay:
-                result = replay(data["tape"], data.get("save"), data.get("edits", []))
+                result = replay(data["tape"], data.get("save"), data.get("edits", []), data.get("setup"))
             return h.send(200, result)
         with _compile:
             if action == "source":
@@ -100,6 +123,10 @@ def route(h, local_page):
                     result = rooms.load(data)
                 else:
                     result = rooms.revise(data)
+            elif action == "stage":
+                result = stage(data)
+            elif action == "compile_many":
+                result = dict(scripts=compile_many(data["edits"], data["free"]))
             elif action == "compile":
                 result = compile_one(data["id"], data["source"], data["free"])
             elif action == "export":

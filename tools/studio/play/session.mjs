@@ -1,10 +1,10 @@
 // Browser end of the existing port worker. Commands go through a single
 // bounded mailbox. The sender waits for the previous command to be consumed,
 // never blocks a person from interrupting a long input sequence.
-export function createSession({ canvas, onState, onError }) {
+export function createSession({ canvas, onState, onError, onReturn }) {
   const ctx = canvas.getContext('2d', { alpha: false });
   const image = ctx.createImageData(240, 160);
-  let game = null, assets = null, number = 0;
+  let game = null, original = null, assets = null, number = 0;
   let audio = null, gain = null, sound = false;
 
   async function bytes(asset) {
@@ -30,10 +30,8 @@ export function createSession({ canvas, onState, onError }) {
     s.node.port.postMessage(s.audioBuffer);
     s.node.connect(gain);
   }
-  function close(message = 'Checkpoint changed') {
-    if (!game) return;
-    const prev = game;
-    game = null;
+  function dispose(prev, message = 'Checkpoint changed') {
+    if (!prev) return;
     clearTimeout(prev.timer);
     prev.worker?.terminate();
     prev.node?.disconnect();
@@ -42,38 +40,80 @@ export function createSession({ canvas, onState, onError }) {
     prev.waiting.clear();
   }
 
-  function boot(save, mods = false) {
-    close();
+  function close(message) {
+    dispose(game, message);
+    dispose(original, message);
+    game = original = null;
+  }
+  function resume(prev) {
+    game = prev;
+    ctx.putImageData(prev.picture, 0, 0);
+    prev.picture = null;
+    if (prev.node) prev.node.connect(gain);
+    else attachAudio(prev);
+    Atomics.store(prev.control, 0, 0);
+    Atomics.store(prev.control, 5, 0);
+  }
+  function leaveTrial() {
+    if (!original) throw new Error('There is no parked game');
+    dispose(game);
+    resume(original);
+    original = null;
+  }
+
+  function boot(save, mods = false, trial = null) {
+    if (trial && (!game?.ready || !Atomics.load(game.control, 2) || game.waiting.size))
+      throw new Error('Pause the game and finish any active commands first');
+    const previous = trial && game;
+    if (previous) {
+      previous.picture = ctx.getImageData(0, 0, 240, 160);
+      previous.node?.disconnect();
+    } else close();
     return new Promise((done, fail) => {
       if (!crossOriginIsolated) return fail(new Error('Use the local Studio server on localhost or 127.0.0.1'));
       const mailbox = new SharedArrayBuffer(8 + 262144);
       const s = game = {
         control: new Int32Array(new SharedArrayBuffer(32)),
         header: new Int32Array(mailbox, 0, 2), data: new Uint8Array(mailbox, 8),
-        waiting: new Map(), queue: [], ready: false, frame: 0, fail, save,
+        waiting: new Map(), queue: [], ready: false, frame: 0, fail, save, setup: trial?.setup,
         audioBuffer: new SharedArrayBuffer(16 + 8 * 16384),
       };
       Atomics.store(s.control, 3, 232);
       const error = text => {
         if (game !== s) return;
-        close(text);
+        dispose(s, text);
+        game = null;
+        if (previous && !s.ready) resume(previous);
+        else if (original) {
+          leaveTrial();
+          onReturn?.();
+          sendCommand(game, { action: 'view' }).catch(onError);
+        }
         onError(text);
       };
-      s.timer = setTimeout(() => error('The game did not start within a minute'), 60000);
+      s.timer = setTimeout(() => error('The room did not finish loading'), trial ? 15000 : 60000);
       assets ||= Promise.all([bytes('game.wasm'), bytes('rom.gba')]).catch(e => { assets = null; throw e; });
-      Promise.all([assets, save ? bytes('save/' + encodeURIComponent(save)) : null]).then(([[wasm, rom], data]) => {
+      const battery = trial ? Uint8Array.from(atob(trial.battery), c => c.charCodeAt(0)).buffer :
+        save ? bytes('save/' + encodeURIComponent(save)) : null;
+      Promise.all([assets, battery]).then(([[wasm, rom], data]) => {
         if (game !== s) return;
         const worker = s.worker = new Worker('/play/worker.js', { type: 'module' });
         const arrival = state => {
           clearTimeout(s.timer);
+          if (previous) {
+            // Park exactly one game. A second trial is validated before we
+            // release the first trial, even when the new room fails to boot.
+            if (original) dispose(previous);
+            else original = previous;
+          }
           s.ready = true;
           s.arrivalFrame = state.frame;
-          onState(state);
+          if (!trial) onState(state);
           done(state);
         };
         worker.onerror = e => error(e.message || 'The game worker stopped');
         worker.onmessage = ({ data: m }) => {
-          if (s !== game) return;
+          if (s !== game && (s !== original || m.type !== 'reply')) return;
           if (m.type === 'frame') {
             image.data.set(new Uint8ClampedArray(m.pixels));
             ctx.putImageData(image, 0, 0);
@@ -86,21 +126,21 @@ export function createSession({ canvas, onState, onError }) {
             if (m.error) w.reject(new Error(m.error.split('\n')[0].replace(/^Error: /, '')));
             else {
               const { type, id, ...state } = m;
-              onState(state);
+              if (s === game) onState(state);
               w.resolve(state);
             }
           } else if (m.type === 'arrival') arrival(m.state);
           else if (m.type === 'fatal') error(m.text);
         };
         attachAudio(s);
-        worker.postMessage({ wasm, rom, save: data, live: true, mods,
+        worker.postMessage({ wasm, rom, save: data, live: true, mods, scripts: trial?.scripts,
           controlBuffer: s.control.buffer, mailboxBuffer: mailbox, audioBuffer: s.audioBuffer });
       }).catch(e => error(e.message));
     });
   }
 
   function pump(s) {
-    if (s !== game || !s.queue.length) return;
+    if ((s !== game && s !== original) || !s.queue.length) return;
     if (Atomics.load(s.header, 0)) {
       setTimeout(() => pump(s), 4);
       return;
@@ -113,8 +153,7 @@ export function createSession({ canvas, onState, onError }) {
     if (s.queue.length) setTimeout(() => pump(s), 4);
   }
 
-  async function command(cmd) {
-    const s = game;
+  async function sendCommand(s, cmd) {
     if (!s?.ready) throw new Error('Open a checkpoint first');
     if (s.waiting.size >= 32) throw new Error('Too many queued actions');
     const id = ++number;
@@ -133,7 +172,13 @@ export function createSession({ canvas, onState, onError }) {
     const before = Atomics.exchange(c, 0, keys);
     if (keys) Atomics.or(c, 5, keys & ~before);
   }
-  return { command, input, boot, close, enableSound,
+  return { command: cmd => sendCommand(game, cmd), input, boot, close, leaveTrial, enableSound,
+    parkedCommand(cmd) {
+      if (!original || !['scripts', 'install'].includes(cmd.action) || cmd.entrance)
+        throw new Error('Only a script change on the next call can be sent to the parked game');
+      return sendCommand(original, cmd);
+    },
+    get setup() { return game?.setup; }, get parked() { return !!original; },
     get ready() { return !!game?.ready; }, get checkpoint() { return game?.save; },
     get paused() { return game ? !!Atomics.load(game.control, 2) : true; },
     get frame() { return game?.frame; }, get arrivalFrame() { return game?.arrivalFrame; } };

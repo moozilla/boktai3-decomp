@@ -8,9 +8,10 @@ import { liveActors } from './live-actors.mjs';
 
 // One command path for the player and the MCP client. Everything, including
 // snapshot restoration, runs synchronously in the game's VBlank import.
-export function createDirector({ g, ex, tools, control, send, redraw, startSave, runMod }) {
+export function createDirector({ g, ex, tools, control, send, redraw, startSave, runMod, initialScripts }) {
   const history = createRewind(ex);
   const scripts = liveScripts(g, ex.memory);
+  if (initialScripts?.length) scripts.planMany(initialScripts)();
   const log = createPollLog(g, control);
   const take = createTake();
   const actors = liveActors(g, tools, scripts);
@@ -182,17 +183,18 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     if (sequence && !['view', 'inspect', 'history'].includes(cmd.action))
       throw new Error('The game is playing an input sequence. Pause to take over.');
     if (cmd.action === 'install') {
-      const install = scripts.plan(cmd.edit);
+      const edits = cmd.edits || [cmd.edit];
+      const install = scripts.planMany(edits);
       if (cmd.entrance && !history.canReplay())
         throw new Error('A checkpoint at the main game loop is needed for an entrance replay');
       if (cmd.repeat && (!cmd.entrance || !replayOptions().repeatFrames))
         throw new Error('No complete unmodified recording. Choose Replay entrance instead.');
       const repeat = cmd.repeat ? take.replay(g.frameNo - arrivalFrame) : [];
-      const undo = bookmark('Before script ' + cmd.edit.id, true);
+      const undo = bookmark(edits.length === 1 ? 'Before script ' + edits[0].id : 'Before ' + edits.length + ' edits', true);
       if (cmd.entrance) restore(null, true);
       install();
       revision++;
-      const installed = { undo, idChanged: cmd.edit.id, active: scripts.list().edits };
+      const installed = { undo, idChanged: edits.length === 1 ? edits[0].id : undefined, changedIds: edits.map(e => e.id), active: scripts.list().edits };
       if (cmd.entrance) {
         // Replay the last quiet stretch of Continue. Prior task instances
         // have gone away. The engine allocates them from the new script.

@@ -127,32 +127,53 @@ export function liveScripts(g, memory) {
       return g[prefix + (f.width * 8)](a);
     });
   }
-  function plan(edit) {
+  function prepare(edit, start) {
     const { id, address, size, entry, source, remove } = edit;
     if (!Number.isInteger(id) || id < 2 || id > SLOTS) throw new Error('Invalid procedure');
     if (remove) {
       if (!installed.has(id)) throw new Error('This procedure has no live edit');
       return () => {
-        installed = new Map(installed);
         installed.delete(id);
         g.u32(slot(id), original.get(id));
       };
     }
     if (typeof source !== 'string' || typeof edit.data !== 'string' || !Number.isInteger(entry)
-        || entry < 0 || entry > 0xffffffff || address !== free || BODY + (entry & 0xffffff) !== address
+        || entry < 0 || entry > 0xffffffff || address !== start || BODY + (entry & 0xffffff) !== address
         || !Number.isInteger(size) || size < 1 || size > 65535 || address + size > LIMIT)
       throw new Error('Stale or invalid procedure. Compile it again.');
     const data = Uint8Array.from(atob(edit.data), c => c.charCodeAt(0));
     const dest = new Uint8Array(memory.buffer, address, size);
     if (data.length !== size || dest.some(b => b)) throw new Error('The procedure does not fit in free space');
-    if (installed.size >= 128 && !installed.has(id)) throw new Error('Export these edits and start another session');
     return () => {
       if (!original.has(id)) original.set(id, g.u32(slot(id)));
       dest.set(data);
       g.u32(slot(id), entry);
       free = align(address + size);
-      installed = new Map(installed).set(id, { ...edit, data: undefined });
+      installed.set(id, { ...edit, data: undefined });
     };
   }
-  return { list, plan, snapshot, restore, origin, read, active, visit, changes };
+  function planMany(edits) {
+    // Check each destination, entry and source before saving an undo frame.
+    // No directory entry is visible until the entire group is ready.
+    if (!Array.isArray(edits) || !edits.length || edits.length > 256) throw new Error('Invalid script set');
+    const seen = new Set(), apply = [];
+    let start = free, count = installed.size;
+    for (const edit of edits) {
+      if (seen.has(edit.id)) throw new Error('One edit per procedure');
+      seen.add(edit.id);
+      apply.push(prepare(edit, start));
+      if (edit.remove) count--;
+      else {
+        if (!installed.has(edit.id)) count++;
+        start = align(edit.address + edit.size);
+      }
+    }
+    if (count > 128) throw new Error('Export these edits and start another session');
+    return () => {
+      installed = new Map(installed);
+      for (const install of apply) install();
+    };
+  }
+  const plan = edit => planMany([edit]);
+  return { list, plan, planMany, snapshot, restore, origin, read, active, visit, changes };
 }

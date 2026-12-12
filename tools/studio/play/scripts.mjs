@@ -5,7 +5,7 @@ import { createPlacement } from './placement.mjs';
 const $ = id => document.getElementById(id);
 const showName = row => row.name?.startsWith('proc_') ? 'Procedure ' + row.id : row.name;
 const memoryAddress = n => '0x' + n.toString(16).padStart(8, '0').toUpperCase();
-const actions = new Set(['script', 'scripts', 'apply_script', 'revert_script', 'export_ips', 'place_player']);
+const actions = new Set(['script', 'scripts', 'apply_script', 'revert_script', 'export_ips', 'place_player', 'project', 'apply_scripts']);
 
 export async function api(action, payload) {
   const response = await fetch('/api/play/script/' + action, {
@@ -44,13 +44,13 @@ export function createScriptPanel({ session, execute, toast, pane }) {
 
   function actorMode() { pane('actors'); }
   function scriptMode() { pane('script'); }
-  function reset() {
+  function reset(keepDrafts = false) {
     serial++;
     current = state = scene = null;
-    drafts.clear();
+    if (!keepDrafts) drafts.clear();
     placement.reset();
     $('edit-count').textContent = '';
-    $('export-take').hidden = true;
+    $('save-project').hidden = $('export-take').hidden = true;
     actorMode();
   }
   function setScene(id) { scene = id; }
@@ -96,7 +96,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     const count = state.edits.length;
     $('edit-count').textContent = count ? '· ' + count : '';
     $('patch').disabled = !count || busy;
-    $('export-take').hidden = !count;
+    $('save-project').hidden = $('export-take').hidden = !count;
     $('patch').textContent = count ? 'Export IPS (' + count + ')' : 'Export IPS';
     return state;
   }
@@ -180,7 +180,61 @@ export function createScriptPanel({ session, execute, toast, pane }) {
       : 'Apply on the next call, or replay from just before the room loads. Only script edits go into the IPS.');
   }
 
+  async function project() {
+    const { edits } = await session.command({ action: 'room_edits' });
+    return edits.map(({ id, source }) => ({ id, source })).sort((a, b) => a.id - b.id);
+  }
+  async function applyAll(cmd, parked = false) {
+    const send = parked ? session.parkedCommand : session.command;
+    if (busy) throw new Error('A script is already being applied');
+    if (!['next', 'entrance', 'here', undefined].includes(cmd.when)) throw new Error('Choose next, entrance or here');
+    busy = true;
+    buttons();
+    const version = serial;
+    try {
+      const changes = cmd.edits;
+      if (!Array.isArray(changes) || !changes.length || changes.length > 256)
+        throw new Error('Send the changed procedures, one entry per ID');
+      const status = await send({ action: 'scripts' });
+      const active = new Set(status.edits.map(e => e.id)), seen = new Set();
+      const remove = [], sources = [];
+      for (const e of changes) {
+        if (!Number.isInteger(e?.id) || seen.has(e.id)) throw new Error('Use one entry per procedure');
+        if (drafts.has(e.id)) throw new Error('Save or discard the draft of script ' + e.id + ' first');
+        seen.add(e.id);
+        if (e.remove === true) {
+          if (!active.delete(e.id) || e.source != null) throw new Error('No such installed procedure');
+          remove.push({ id: e.id, remove: true });
+        } else {
+          if (typeof e.source !== 'string') throw new Error('Include the source of script ' + e.id);
+          active.add(e.id);
+          sources.push({ id: e.id, source: e.source });
+        }
+      }
+      if (active.size > 128) throw new Error('A project can contain up to 128 changes');
+      const compiled = sources.length ? (await api('compile_many', { edits: sources, free: status.free })).scripts : [];
+      const edits = [...remove, ...compiled];
+      if (version !== serial) throw new Error('The selected script changed while compiling');
+      const latest = await send({ action: 'scripts' });
+      if (latest.revision !== status.revision) throw new Error('The project changed during compilation');
+      if (cmd.preview) return { preview: true, changes: edits.map(({ id, size, oldSize, remove }) =>
+        ({ id, size, oldSize, remove })) };
+      const result = await send({ action: 'install', edits,
+        entrance: ['here', 'entrance'].includes(cmd.when), repeat: cmd.when === 'here' });
+      if (!parked) await sync();
+      return result;
+    } finally {
+      busy = false;
+      buttons();
+    }
+  }
   async function command(cmd, position) {
+    if (cmd.action === 'project') return { edits: await project() };
+    if (cmd.action === 'apply_scripts') {
+      const result = await applyAll(cmd);
+      if (!cmd.preview && opened() && current) await open(current.id, undefined, { pause: false });
+      return result;
+    }
     if (cmd.action === 'place_player') return placement.command(cmd);
     if (cmd.action === 'scripts') return sync();
     if (cmd.action === 'script') {
@@ -267,7 +321,8 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     await execute({ action: 'revert_script', id: current.id, when: state?.canReplay ? 'entrance' : 'next' });
   });
   $('export-take').onclick = $('patch').onclick = run(() => execute({ action: 'export_ips', download: true }));
-  return { setScene, birth, reset, command, open, refreshVariables, get busy() { return busy; }, handles: cmd => actions.has(cmd.action),
+  return { setScene, birth, reset, command, open, project, refreshVariables, get busy() { return busy; }, handles: cmd => actions.has(cmd.action),
+    bringBack: edits => applyAll({ edits, when: 'next' }, true),
     get dirty() { return drafts.size || state?.edits.length; },
     async restored() {
       await sync();

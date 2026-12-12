@@ -183,8 +183,8 @@ def current(s):
     return None
 
 
-def write_sav(regs, out, header=None, template=TEMPLATE):
-    """A save with both copies set to regs (vars, game, game2)."""
+def encode_sav(regs, header=None, template=TEMPLATE):
+    """Construct a new battery in memory with both copies set to regs."""
     d = bytearray(unblock(Path(template).read_bytes()))
     if header is not None:
         d[:len(header)] = header
@@ -198,7 +198,12 @@ def write_sav(regs, out, header=None, template=TEMPLATE):
             d[st:st + len(body)] = body
             end = st + (len(body) + 7) // 8 * 8
             d[end:end + 8] = footer(body)
-    Path(out).write_bytes(reblock(bytes(d)))
+    return reblock(bytes(d))
+
+
+def write_sav(regs, out, header=None, template=TEMPLATE):
+    """A save with both copies set to regs (vars, game, game2)."""
+    Path(out).write_bytes(encode_sav(regs, header=header, template=template))
 
 
 def derive_save(preset, source, output):

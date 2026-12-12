@@ -4,6 +4,7 @@ from functools import lru_cache
 import hashlib
 
 from . import ROOT
+from .staging import entries
 
 
 def table(path):
@@ -13,8 +14,13 @@ def table(path):
 
 @lru_cache(maxsize=1)
 def _items():
-    return {int(r["id"], 16): {"name": r["en"].title(), "icon": r["icon"], "jp": r["jp"]}
-            for r in table("data/items.csv") if r["category"] == "item"}
+    result = {}
+    for row in table("data/items.csv"):
+        if row["category"] == "item":
+            index = int(row["id"], 16)
+            name = row["en"].title() or row["jp"] or f"Item {index}"
+            result[index] = dict(name=name, icon=row["icon"], jp=row["jp"])
+    return result
 
 
 def _name(site):
@@ -38,12 +44,15 @@ def directory():
     """Search the original design, including placements that are conditional."""
     from gclsubset import rooms
     scenes = []
-    for scene in rooms.ids():
+    standard = set(rooms.ids())
+    known = entries()
+    for scene in sorted(standard | known.keys()):
         row = rooms.scene(scene)
         names = {}
         for s in row["sites"]:
             names.setdefault(s["kind"], []).append(_name(s))
-        scenes.append(dict(id=scene, stage=row["stage"], objects=names))
+        scenes.append(dict(id=scene, stage=row["stage"], objects=names,
+                           standard=scene in standard, entrances=known.get(scene, [])))
     return {"scenes": scenes, "items": _items()}
 
 
@@ -68,10 +77,13 @@ def load(data):
     from gclsubset import rooms
     sources, report = _snapshot(data.get("edits", []))
     scene = data["scene"]
-    if type(scene) is not int or scene not in rooms.ids():
+    if type(scene) is not int or (scene not in entries() and scene not in rooms.ids()):
         raise ValueError("Choose a room from the scene list")
     row = rooms.scene(scene, sources, report, actor_state=data.get("registry"))
+    row["entrances"] = entries().get(scene, [])
     for site in row["sites"]:
+        if scene not in site["owners"]:
+            site["owners"] = sorted([scene, *site["owners"]])
         site["label"] = _name(site)
     return row
 

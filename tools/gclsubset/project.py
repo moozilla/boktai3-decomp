@@ -234,31 +234,44 @@ def arguments(pid, address, source=None, *, base=None):
 
 
 def compile_redirect(pid, source, start):
-    """Compile one replacement for a running game without relinking the bank.
+    """Compile one replacement for a running game without relinking the bank."""
+    _check(type(pid) is int, "expected a procedure ID")
+    return compile_redirects({pid: source}, start)[0]
 
-    For existing procedures all calls go through a stable ID. Check operand
-    references against the validated original bank. The live host checks the
-    destination again just before writing it. Export still rebuilds the whole
-    image independently, including its directory, and checks every procedure.
+
+def compile_redirects(edits, start):
+    """Compile a group of existing procedures in one pass, in request order.
+
+    Calls go through stable IDs. Validate every operand against the original
+    bank and reserve aligned storage before the live game sees any change.
+    Export independently rebuilds the complete image and its directory.
     """
     bank = _bank()
-    _id(pid, bank)
-    _check(pid > 1, "redirect does not permit main or ID 1")
+    _check(isinstance(edits, dict) and 0 < len(edits) <= 128, "choose 1 to 128 procedures")
     _check(type(start) is int and FREE <= start < LIMIT and not start % 4,
            "replacement must start at an aligned address in the ROM tail")
-    _check(isinstance(source, str) and 0 < len(source) <= MAX_SOURCE,
-           f"proc {pid}: expected 1..{MAX_SOURCE} source characters")
-    _, _, records = _compile([dict(id=pid, source=source)], None, bank.symbols)
+    units = []
+    for pid, source in edits.items():
+        _id(pid, bank)
+        _check(pid > 1, "redirect does not permit main or ID 1")
+        _check(isinstance(source, str) and 0 < len(source) <= MAX_SOURCE,
+               f"proc {pid}: expected 1..{MAX_SOURCE} source characters")
+        units.append(dict(id=pid, source=source))
+    _, _, records = _compile(units, None, bank.symbols)
     _validate(records, bank.records, bank.text_count, bank.symbols)
-    row = records[pid]
-    _annotate(row, start, bank.symbols)
-    offset = start - (CODE + 4)
-    _check(0 < offset < 1 << 24, "invalid procedure offset")
-    _check(0 < row["size"] <= 65535 and start + row["size"] <= LIMIT, "replacement too large")
-    _check(not any(bank.rom[start-ROM:start-ROM+row["size"]]), "occupied cartridge space")
-    return dict(id=pid, name=row["name"], address=start, size=row["size"],
-                oldSize=bank.records[pid]["size"], entry=(row["locals"] << 24) | offset,
-                data=row["data"], packets=row["packets"], variables=_descriptors(bank, row["fields"], pid))
+    result = []
+    for pid in edits:
+        row = records[pid]
+        _annotate(row, start, bank.symbols)
+        offset = start - (CODE + 4)
+        _check(0 < offset < 1 << 24, "invalid procedure offset")
+        _check(0 < row["size"] <= 65535 and start + row["size"] <= LIMIT, "replacement too large")
+        _check(not any(bank.rom[start-ROM:start-ROM+row["size"]]), "occupied cartridge space")
+        result.append(dict(id=pid, name=row["name"], address=start, size=row["size"],
+                           oldSize=bank.records[pid]["size"], entry=(row["locals"] << 24) | offset,
+                           data=row["data"], packets=row["packets"], variables=_descriptors(bank, row["fields"], pid)))
+        start = (start + row["size"] + 3) & ~3
+    return result
 
 
 def place_player(pid, address, x, z, source=None, *, base=None, changed=()):

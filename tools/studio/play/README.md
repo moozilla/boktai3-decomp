@@ -60,6 +60,70 @@ The CLI takes the same arguments as the tool plus the action name. For the
 complete input schemas see [mcp_server.py](mcp_server.py). The page also
 offers `window.studioGame.command({action:'view'})` to browser tests.
 
+## Try another room without losing your place
+
+Suppose you are paused in a boss fight and want to see whether a script
+change also affects a patrol elsewhere. Choose **Room**, open the room
+list and search for `4006`. Choose an entrance and the save whose story,
+equipment and encounter history you want. **Try room** keeps the first game
+paused in its own worker. A second game runs Continue with your applied
+scripts on a temporary copy of the selected checkpoint. The copy changes
+the scene and entrance, sets the normal door latch and recomputes the two
+sets of battery checksums. No file in the save bank changes.
+
+A trial can enter a cutscene or send you to a different room. Try another
+entrance or a save with different progress. You can move between trial
+rooms with the installed scripts. Only the original game stays parked.
+**Return** resumes its exact frame. **Take scripts back** installs the
+changed GCL procedures there for their next call. One saved frame undoes
+the whole group. Actor edits, trial progress and JavaScript state stay
+in their own game. **Check in mGBA** regenerates the trial battery and
+checks its digest before starting the cartridge game.
+
+For the same workflow over MCP, call `studio_rooms` and `studio_room`,
+then `studio_stage` with a scene number and optionally an entrance and
+checkpoint filename. Check `arrived`, `scene` and `trial` before playing.
+Call `studio_return` with `keepScripts: true` to keep your edits. If a
+trial has manual bookmarks or a live mod, get consent before using
+`discard: true` to leave them behind. Opening a normal checkpoint or
+restarting clears both sessions.
+
+### Find a playable entrance
+
+The room list comes from the scene prologues and the door graph. The
+optional survey adds pictures and movement tests. It takes a few minutes
+locally. Reruns reuse completed trials for the same game build and save.
+
+~~~sh
+build/venv/bin/python tools/studio/play/survey.py --scenes 4006 2698
+build/venv/bin/python tools/studio/play/survey.py --each
+~~~
+
+Reload the page after the survey. **Can move** (or `movement: true` with `studio_rooms`) means a directional press changed the player's
+X or Z in that room relative to waiting for the same 15 frames. Both
+branches start from the same snapshot. **Player** includes
+cutscenes and other starts where that short test found no difference.
+**Scene loaded** means the scene number matched but there was no player
+position at that frame. The picker uses the bundled test save's results.
+A different story, encounter history or active patch can change them.
+The survey records no playthrough credit.
+
+### Keep working on a patch
+
+**Save scripts** downloads the applied changes as a JSON array. **Open
+scripts** previews and installs a group from this file or an exported
+`scripts.json`. Each entry has an `id` and `source`. This is a merge.
+Other script edits remain installed. To start from scratch load a clean
+checkpoint first. Export the IPS separately for the cartridge.
+
+An agent can read the same list with `studio_project`. Send a group of
+changes to `studio_apply_scripts` with `preview: true`, then apply with
+`when` set to `next`, `entrance` or `here`. To revert one applied change,
+use an entry with `id` and `remove: true`. Compilation and slot validation
+cover the entire group before a single directory entry is changed.
+The running game supports up to 128 active procedures. Split large groups
+if their compiled source maps exceed the worker mailbox.
+
 ## Change a room while playing
 
 Open **Room**. A solid dot marks a placement call in the recent script
@@ -93,7 +157,7 @@ An object can move, be collected or leave after the call. Only the latest
 visit to each of the 768 most recent distinct command addresses is kept,
 with at most eight effects per address. Rewinding restores the history.
 An absent record cannot rule out an earlier visit. The map includes
-standard room entry scripts and the placements the
+standard scene entries, additional destinations reached by doors and the placements the
 [room walker](../../gclsubset/README.md) understands. A missing map or
 an unrecognized call is still accessible through **Scene scripts**.
 

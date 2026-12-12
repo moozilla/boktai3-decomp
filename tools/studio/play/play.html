@@ -49,11 +49,19 @@
         <span><b id="active-mod"></b> <span id="mod-note"></span></span>
         <button class="link" id="stop-now">Stop</button>
       </div>
+      <section id="trip" hidden>
+        <div class="row"><strong id="trial-room"></strong><button id="end-trial">Return</button>
+          <button id="bring-back">Take scripts back</button></div>
+        <small id="parked-info"></small>
+      </section>
       <div id="shelf">
         <div class="row"><h2>Saved frames</h2><span>In this session</span></div>
         <div id="marks"></div>
         <div id="evidence" class="row">
           <button id="review" class="link" aria-haspopup="dialog" hidden></button>
+          <button id="save-project" class="link" hidden>Save scripts</button>
+          <button id="load-project" class="link">Open scripts</button>
+          <input id="project-file" type="file" accept=".json" hidden>
           <button id="export-take" class="link" hidden>Export IPS</button>
         </div>
       </div>
@@ -92,6 +100,11 @@
           <button id="pick-room" aria-haspopup="dialog"><span id="room-title">Choose room</span> ⌄</button>
           <button id="live-room" class="link">Current room</button>
           <button id="reload-room" class="link" title="Read the current game and the installed scripts again">Refresh</button>
+        </div>
+        <div class="row" id="stage-controls" hidden>
+          <select id="arrival" aria-label="Starting entrance"></select>
+          <select id="trial-base" aria-label="Equipment and story from this save" title="The movement test uses Test save. Choose another save to change equipment and progress."></select>
+          <button id="try-room" title="Keep your current game paused and start here with the installed scripts">Try room</button>
         </div>
         <div id="plan">
           <div id="plan-scroll"><canvas id="floor" aria-label="Room map. Select an object from the list below to edit it."></canvas></div>
@@ -267,7 +280,8 @@
   <p>Search the original scripts. You can inspect and edit a room without leaving your game.</p>
   <div class="row"><input id="room-search" type="search" placeholder="Place, character, item or scene ID…" aria-label="Find rooms">
     <select id="where-kind" aria-label="Rooms with this kind of object"></select></div>
-  <small id="room-hits"></small>
+  <div class="row"><small id="room-hits"></small><label id="movement-filter" hidden>
+    <input type="checkbox" id="movement-only"> Movement confirmed with test save</label></div>
   <div id="room-results"></div>
 </dialog>
 <script src="/static/common.js"></script>

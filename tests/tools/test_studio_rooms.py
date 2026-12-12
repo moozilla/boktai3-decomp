@@ -65,5 +65,53 @@ class RoomTests(unittest.TestCase):
         self.assertEqual(rooms_by_id[4006]["objects"]["enemy"].count("Dog · 331E"), 2)
 
 
+    def test_room_trial_is_a_fresh_battery_with_consistent_copies(self):
+        import tempfile
+        from assets import saves
+        from play.staging import staging_save
+        template = ROOT / "tests/saves/ShinBok2.sav"
+        original = template.read_bytes()
+        prior = saves.current(saves.read_sav(template))
+        trial = staging_save(template.name, 4006, 7)
+        self.assertEqual(len(trial), 8192)
+        self.assertNotEqual(trial, original)
+        with tempfile.TemporaryDirectory() as d:
+            temp = Path(d) / "trial.sav"
+            temp.write_bytes(trial)
+            loaded = saves.read_sav(temp)
+        for copy in loaded["copies"].values():
+            self.assertTrue(copy["ok"])
+            self.assertEqual(saves.fields(copy), dict(saves.fields(prior), scene=4006, entrance=7))
+            self.assertTrue(copy["vars"][0x6e] & 2)
+        self.assertEqual(template.read_bytes(), original)
+        for bad in [("../ShinBok2.sav", 4006, 7), (template.name, 1, 7),
+                    (template.name, 4006, -1), (template.name, 4006, True)]:
+            with self.assertRaises(ValueError):
+                staging_save(*bad)
+
+    def test_group_compilation_agrees_with_individual_blocks_and_rejects_conflicts(self):
+        from gclsubset import project, wanted
+        settings = wanted.describe()["source"]
+        settings["chance"] = 100
+        settings["rewards"]["hound"] = [dict(category=2, item=42)]
+        src = wanted.edits(settings)
+        changes = [dict(id=i, source=src[i]) for i in reversed(sorted(src))]
+        batch = scripts.compile_many(changes)
+        free = project.FREE
+        for step, original in zip(batch, changes, strict=True):
+            ref = scripts.compile_one(original["id"], original["source"], free)
+            self.assertEqual(step, dict(ref, source=original["source"]))
+            free = (free + step["size"] + 3) & ~3
+        with self.assertRaises(ValueError):
+            scripts.compile_many(changes + changes[:1])
+        with self.assertRaises(ValueError):
+            scripts.compile_many(changes, project.LIMIT - 4)
+
+    def test_survey_previews_reject_directories_and_extra_suffixes(self):
+        from play.arrivals import preview
+        for name in ["../1-2.png", "1-2.json", "1-2.png/../1-2.png", "1-2.png.txt", "bad"]:
+            self.assertIsNone(preview(name))
+
+
 if __name__ == "__main__":
     unittest.main()

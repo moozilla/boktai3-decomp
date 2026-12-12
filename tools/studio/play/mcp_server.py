@@ -35,8 +35,8 @@ CHANGE = schema({"ref": REF, "path": TEXT, "value": NUMBER, "expect": NUMBER}, [
 TOOLS = {
     "studio_rooms": ("Find rooms in the original game by place, object name, item, scene ID or kind "
                      "(enemy, switch, gate, item, crate, entrance, boss, ...). Includes conditional branches. "
-                     "Results include the matching save names when available.",
-                     schema({"search": TEXT, "kind": TEXT, "first": NUMBER}), "rooms"),
+                     "Pass movement to limit results to rooms with a recorded response to directional input from the test save.",
+                     schema({"search": TEXT, "kind": TEXT, "first": NUMBER, "movement": BOOL}), "rooms"),
     "studio_room": ("Read a room's actual construction scripts including any installed edits. Defaults to the "
                     "current scene. Shows literal fields, guards, shared owners and the last observed calls. "
                     "Use image for an optional map of the selected placements.",
@@ -48,6 +48,22 @@ TOOLS = {
                                  "values": {"type": "object", "minProperties": 1, "additionalProperties": NUMBER},
                                  "allowShared": BOOL, "when": choice("next", "entrance", "here")},
                                 ["scene", "id", "address", "values"]), "edit_room"),
+    "studio_stage": ("Try a room from a temporary copy of a checkpoint with your installed scripts. "
+                     "Parks the current game until studio_return. Defaults to the present save and a known entrance. "
+                     "Use studio_room to see available entrances. Later trials replace only the trial.",
+                     schema({"scene": NUMBER, "entrance": NUMBER, "save": TEXT, "discard": BOOL}, ["scene"]), "stage"),
+    "studio_return": ("Resume the parked game. Use keepScripts to bring back the trial's GCL edits, "
+                      "or discard to abandon trial changes and kept frames.",
+                      schema({"keepScripts": BOOL, "discard": BOOL}), "end_trial"),
+    "studio_project": ("Read the complete editable GCL sources applied to this game. "
+                       "Each entry has id and source. Save these locally for later use.",
+                       schema({}), "project"),
+    "studio_apply_scripts": ("Compile a group of procedures together. Each needs id and source, or id and "
+                             "remove=true to revert an active edit. Preview first. One undo restores the group.",
+                             schema({"edits": {"type": "array", "minItems": 1, "maxItems": 256,
+                                     "items": schema({"id": NUMBER, "source": TEXT, "remove": BOOL}, ["id"])},
+                                     "when": choice("next", "entrance", "here"), "preview": BOOL},
+                                    ["edits"]), "apply_scripts"),
     "studio_scripts": ("List the recently executed procedure IDs and frames, active script edits and entrance replay availability.",
                        schema({}), "scripts"),
     "studio_script": ("Read editable GCL and current variables. Use an actor's origin.chain and matching origin.sites "

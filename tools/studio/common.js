@@ -426,15 +426,13 @@ async function packageColors(pkgBytes, base = le(pkgBytes, 0)) {
   return Array.from({ length: 256 }, (_, i) => (pool.entry(base + (i >> 4)) || null)?.[i & 15] ?? grey(i & 15));
 }
 
-// A thumbnail of a sprite's first frame ('spr' = CB05 package, 'big' = 98F5
-// large sprite), in captured colors when the stage survey saw it.
-let _learnedSpr = null, _bigSpr = null;
-const learnedSprites = () => _learnedSpr ??= fetch('/api/learned').then(r => r.json()).then(l => l.sprites || {}).catch(() => ({}));
+// Thumbnails use the palette in the package or a supplied pool index.
+// Looking up captured palettes would decode the whole survey on first use.
+let _bigSpr = null;
 const bigSprites = () => _bigSpr ??= fetch('/api/res').then(r => r.json()).then(ix => res('t98F5', ix.t98F5[0][0])).then(parseBig);
 // opt.pool draws a large sprite in another palette pool entry (a variant the
 // code selects); opt.frame picks a frame of a sprite package.
 async function spriteThumb(kind, hash, max = 64, opt = {}) {
-  const L = await learnedSprites();
   let parts, colors;
   if (kind === 'big') {
     const big = await bigSprites(), i = big.recs.findIndex(r => r.hash === hash), f = i >= 0 && big.frames(i)[opt.frame ?? 0];

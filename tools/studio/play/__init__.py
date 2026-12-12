@@ -23,7 +23,7 @@ FORMATS = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8
            ".wasm": "application/wasm", ".png": "image/png"}
 ASSETS = {"js/entry.mjs": CACHE / "js/entry.mjs",
           "play.html": HERE / "play.html", "play.css": HERE / "play.css",
-          "play.mjs": HERE / "play.mjs", "session.mjs": HERE / "session.mjs", "scripts.mjs": HERE / "scripts.mjs",
+          "play.mjs": HERE / "play.mjs", "session.mjs": HERE / "session.mjs", "trials.mjs": HERE / "trials.mjs", "scripts.mjs": HERE / "scripts.mjs",
           "rooms.mjs": HERE / "rooms.mjs", "map.mjs": HERE / "map.mjs", "rooms.css": HERE / "rooms.css",
           "mods.mjs": HERE / "mods.mjs", "examples.mjs": HERE / "examples.mjs",
           "compare.mjs": HERE / "compare.mjs", "placement.mjs": HERE / "placement.mjs",
@@ -47,6 +47,7 @@ def saves():
 
 
 def catalog():
+    from . import arrivals
     from assets.saves import current, fields, read_sav
     with (ROOT / "data/labels/scenes.csv").open(encoding="utf8") as f:
         labels = {int(r["scene"]): {k: r[k] for k in ("label", "place", "area", "confidence")}
@@ -71,7 +72,7 @@ def catalog():
         (CACHE / "js" / kind / "index.mjs").is_file() for kind in ("core", "browser", "ffi"))
     return {"javascript": has_js,
             "ready": all(p.is_file() for p in (WASM, TYPES, ROM)), "rom": ROM.is_file(),
-            "checkpoints": records, "labels": labels, "build": dict(_progress)}
+            "checkpoints": records, "labels": labels, "trials": arrivals.catalog(), "build": dict(_progress)}
 
 
 def prepare():
@@ -141,6 +142,9 @@ def route(h, method):
             serve(CACHE / asset)
         elif asset.startswith("save/"):
             serve(saves().get(asset[5:]))
+        elif asset.startswith("trial/"):
+            from . import arrivals
+            serve(arrivals.preview(asset[6:]))
         elif asset.startswith("thumb/") and asset[6:] in saves():
             serve(PREVIEWS / (asset[6:] + ".png"))
         else:

@@ -1,6 +1,7 @@
 """Compare a browser take with a fresh mGBA run of the exported script patch."""
 import base64
 import binascii
+import hashlib
 from io import BytesIO
 import os
 from pathlib import Path
@@ -70,7 +71,7 @@ def compare_reads(rows, data):
             "final": {"port": port, "rom": rom}}
 
 
-def replay(tape, save, edits):
+def replay(tape, save, edits, setup=None):
     from emu.harness_path import harness
     from showcase.rom import ips
     from PIL import Image
@@ -85,6 +86,15 @@ def replay(tape, save, edits):
     CACHE.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
         out = Path(tmp)
+        if setup is not None:
+            from .staging import staging_save
+            if not isinstance(setup, dict):
+                raise ValueError("Expected a staged room")
+            battery = staging_save(save, setup["scene"], setup["entrance"])
+            if hashlib.sha256(battery).hexdigest() != setup["digest"]:
+                raise ValueError("The source save changed since starting this trial")
+            checkpoint = out / "trial.sav"
+            checkpoint.write_bytes(battery)
         rom = ROM
         if patch:
             # Apply the exact IPS returned by Export to an independent base
