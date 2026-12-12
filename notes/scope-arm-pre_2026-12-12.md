@@ -25,6 +25,7 @@ sed 's/u8 tileCount,/s32 tileCount,/' build/arm-pre/good.c > build/arm-pre/wide.
 sh tools/scope/build_agbcc_arm.sh
 $P $S build/arm-pre/wide.c "$F" preorder
 $P $S build/arm-pre/good.c "$F" preorder
+$P $S build/arm-pre/good.c "$F" dump --diff build/arm-pre/wide.c greg
 $P $S build/arm-pre/good.c "$F" why 1292
 $P $S build/arm-pre/good.c "$F" why 1513
 $P tools/check.py --match-only build/arm-pre/good.c
@@ -100,7 +101,11 @@ number breaks this tie.
 In the wide draft, the mismatch at 08000A88 is a load into sl and the
 one at 08000A8C is a shift into r6. The uses at 08000B08 and 08000B10
 show the same exchange. The register pair alone explains every changed
-word. The next table with reversed order has 321 buckets, corresponding
+word. The two drafts have the same canonical RTL between combine
+and local allocation. Canonical comparison deliberately ignores
+pseudo numbering, which breaks a real priority tie here. Comparing
+just `greg` reveals the four changed register assignments directly.
+The next table with reversed order has 321 buckets, corresponding
 to N in 640..643.
 
 The diagnostic ARM compiler reuses `hash_expr_1` with the expression's

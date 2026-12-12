@@ -28,7 +28,7 @@
                                 the table sizes (insn counts) and pseudo renumberings that give it, and the
                                 body lines whose offsets an inline helper folds (fewer insns, same code)
   scope.py FILE.c FUNC dump PASS [--short] [--grep RE]   FUNC's RTL after one pass (dump --list: the passes);
-                                dump --diff [A.c] B.c: the first pass where two drafts' RTL differs, and how
+                                dump --diff [A.c] B.c [PASS]: the first differing pass or just PASS
   scope.py FILE.c FUNC shapes LINE|TEXT [TARGET]   a fixed catalog of meaning-preserving rewrites of one
                                 statement (swap, split/join, compound, temp, inline, separate, inner/outer
                                 declaration, for/while/do, up/down, type, branches, postinc), each scored;
@@ -7533,14 +7533,14 @@ def dump_sections(wd, func, names):
 
 
 def cmd_dump(src, func, env, args, grep=None):
-    """FILE.c FUNC dump --list | PASS [--short] [--grep RE] | --diff [A.c] B.c (tools/scope/passdump.py)."""
+    """FILE.c FUNC dump --list | PASS [--short] [--grep RE] | --diff [A.c] B.c [PASS] (tools/scope/passdump.py)."""
     import armdump
     import passdump
     arm = os.path.basename(build.compiler_for(src)) == "agbcc_arm"
     stages = armdump.PASSES if arm else PASSES
     if arm:
         armdump.require_plain(env)
-    syntax = "FILE.c FUNC dump --list | PASS [--short] [--grep RE] | --diff [A.c] B.c"
+    syntax = "FILE.c FUNC dump --list | PASS [--short] [--grep RE] | --diff [A.c] B.c [PASS]"
     if "--list" in args:
         print("passes, in compiler order (agbcc -d letter: what the pass decides):")
         for p in stages:
@@ -7550,7 +7550,12 @@ def cmd_dump(src, func, env, args, grep=None):
               " first loop's 'Loop from' line repeats). regmove's log (Could fix / Fixed) precedes its RTL.")
         return 0
     if "--diff" in args:
+        if grep:
+            cli_error(syntax, "--grep selects rows of one pass. Pipe a --diff report to grep instead.")
         files = [a for a in args if a.endswith(".c")]
+        selected = [a for a in args if not a.endswith(".c") and a != "--diff"]
+        if len(selected) > 1 or (selected and selected[0] not in stages):
+            cli_error(syntax, "name at most one pass with --diff")
         if len(files) == 1:
             files = [src] + files
         if len(files) != 2:
@@ -7566,6 +7571,15 @@ def cmd_dump(src, func, env, args, grep=None):
             n, info = score(f, func, env, full=True)
             secs.append(dump_sections(info["wd"], func, (func, rom_name(f, func))))
             print(f"{'AB'[len(secs) - 1]} = {f}: {'MATCH' if n == 0 else info.get('counts', str(n) + ' differ')}")
+        if selected:
+            stage = selected[0]
+            if any(not sec.get(stage) for sec in secs):
+                cli_error(syntax, f"both drafts must emit the {stage} pass")
+            first = armdump.FIRST_PSEUDO if arm else 16
+            found = passdump.first_divergence(*secs, selected, first_pseudo=first)
+            for line in passdump.divergence_report(found, "A", "B", selected=stage):
+                print(line)
+            return 0
         if arm:
             for line in armdump.diff(*secs, stages):
                 print(line)
@@ -9579,9 +9593,15 @@ def main():
         i = rest.index("dump")
         before, after = rest[:i], rest[i + 1:]
         g = None
-        if "--grep" in args:  # its pattern is the word after --grep, not a function name
+        if "--grep" in after:  # its pattern is the word after --grep, not a function name
             g = args[args.index("--grep") + 1] if args.index("--grep") + 1 < len(args) else None
-            after = [a for a in after if a not in (g, "--grep")]
+            if g is None:
+                cli_error("FILE.c FUNC dump PASS [--short] --grep RE")
+            if "=" in g:
+                env.pop(g.split("=", 1)[0], None)
+            after.remove("--grep")
+            if g in after:
+                after.remove(g)
         func = source_function(src, before[0] if before else None)
         return cmd_dump(src, func, env, after, grep=g)
     if "hoist" in rest:  # FILE.c hoist [FUNC]: loop-invariant motion pass by pass, and why each stayed
