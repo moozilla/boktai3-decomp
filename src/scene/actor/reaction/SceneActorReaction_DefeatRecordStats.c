@@ -71,12 +71,10 @@ u32 SceneActorReaction_DefeatRecordStats(struct ChaseActor *actor)
     ActorStatus_ReleaseContact(actor);
     if (actor->base.health <= 0) {
         {
-            u16 *reactionFlags = &actor->base.reactionFlags;
+            struct SceneActorChaseFlags16 *reactionFlags = (void *)&actor->base.reactionFlags;
             u32 clear = ~0x49CB;
-            u16 value = clear & *reactionFlags;
-            u32 zero = 0;
-            *reactionFlags = value;
-            actor->base.hitLockTimer = zero;
+            reactionFlags->value &= clear;
+            actor->base.hitLockTimer = 0;
         }
         if (TestPlacementFlags(&placementFlags, actor, 0x200)) {
             struct SceneActorChasePlacement *link = &group->common.placement;

@@ -1,5 +1,6 @@
 #include "player/cues/player_cue_coordinates.h"
 #include "scene/terrain/terrain_cell_probe.h"
+#include "scene/terrain/terrain_collision.h"
 #include "system/game_state/game_state_flags.h"
 #include "objects/coffin/tether_actor.h"
 #include "scene/motion/scene_actor_terrain.h"
@@ -52,10 +53,10 @@ static inline s32 surfaceHeight(const struct ContactPosition *position)
     s32 height = (*properties & 15) << 8;
     switch (surface) {
         case 1:
-            height -= (u8)position->z;
+            height -= position->z & TERRAIN_CELL_OFFSET_MASK;
             break;
         case 2:
-            height -= (u8)position->x;
+            height -= position->x & TERRAIN_CELL_OFFSET_MASK;
             break;
     }
     return height;
@@ -852,17 +853,11 @@ void TetherActor_SelectInteractionState(struct TetherActor *actor)
 
 void TetherActor_BeginAuxiliaryState(struct TetherActor *actor)
 {
-    struct ContactPosition *position;
-    s32 cell;
     actor->auxiliaryOrigin = actor->position;
     actor->auxiliaryOrigin.y += 384;
     TetherActor_CreateAuxiliarySprite(actor);
     actor->auxiliarySprite.position = actor->position;
-    position = &actor->auxiliarySprite.position;
-    do {
-        cell = SceneActorTerrain_GetCellIndex(position);
-    } while (0);
-    actor->auxiliarySprite.position.y = SceneActorTerrain_GetHeight(cell, position);
+    actor->auxiliarySprite.position.y = surfaceHeight(&actor->auxiliarySprite.position);
     if (actor->auxiliaryRegistered) {
         SceneActorContacts_RemoveNode(actor->auxiliaryRegistration);
         actor->auxiliaryRegistered = 0;
@@ -1436,8 +1431,7 @@ s32 TetherActor_GetConfiguredKind(void)
     return gGameState->unk5AA;
 }
 
-static u16 sTetherActorKindLimits[] = {0x32, 0x46, 0x5A, 0x3C, 0x50,
-                                             0x5A, 0x3C, 0x5A, 0x32, 0x3C};
+static u16 sTetherActorKindLimits[] = {0x32, 0x46, 0x5A, 0x3C, 0x50, 0x5A, 0x3C, 0x5A, 0x32, 0x3C};
 
 void TetherActor_InitKindFromScript(struct TetherActor *actor, u32 entry)
 {
@@ -1475,7 +1469,7 @@ void TetherActor_InitKindFromScript(struct TetherActor *actor, u32 entry)
 }
 
 static u8 sTetherActorKindSeconds[] = {0xA, 0xF,  0x14, 0x19, 0xF, 0xA,
-                                             0xA, 0x1E, 0xA,  0x0,  0x0, 0x0};
+                                       0xA, 0x1E, 0xA,  0x0,  0x0, 0x0};
 
 void TetherActor_InitInteractionFromScript(struct TetherActor *actor)
 {
@@ -2547,6 +2541,12 @@ void TetherActor_UpdateRapidDescendingState(struct TetherActor *actor)
     }
 }
 
+static inline s16 TetherActor_NextBounceShake(void)
+{
+    u16 sample = ParticleRandom_ReadDirectSample(gRandomTable);
+    return (sample & 31) - 16;
+}
+
 void TetherActor_UpdateBounceReturn(struct TetherActor *actor)
 {
     if (actor->state != 8)
@@ -2571,9 +2571,8 @@ void TetherActor_UpdateBounceReturn(struct TetherActor *actor)
     } else
         actor->displayOffsetY = 0;
     if (actor->stateFrame <= 11) {
-        const u16 *table = (const u16 *)(RANDOM_TABLE_ADDR + (actor->stateFrame >> 16));
-        actor->shakeX = (ParticleRandom_ReadDirectSample(table) & 31) - 16;
-        actor->shakeZ = (ParticleRandom_ReadDirectSample(table) & 31) - 16;
+        actor->shakeX = TetherActor_NextBounceShake();
+        actor->shakeZ = TetherActor_NextBounceShake();
     }
     if (actor->stateFrame == 2)
         TetherActor_EmitRingEffects(actor);

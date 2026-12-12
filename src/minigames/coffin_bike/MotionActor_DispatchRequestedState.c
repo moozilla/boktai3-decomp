@@ -9,13 +9,13 @@ void CoffinBike_UpdateDefeatEffects(void);
 void CoffinBike_DispatchCommands(struct CoffinBike *);
 void ActorStats_ApplyPendingIncrement(struct CoffinBikeMotion *);
 void StageIconDisplay_Create(u32, u32, void (*)(void), void *);
-static inline u8 TestActorFlags(struct CoffinBike *p, u32 mask)
+static inline u8 TestActorFlags(struct CoffinBike *p, u8 mask)
 {
     if (p->motion.damageFlags & mask)
         return 1;
     return 0;
 }
-static inline u8 TestStateFlags(struct CoffinBikeMotion *state, u32 mask, u8 **output)
+static inline u8 TestStateFlags(struct CoffinBikeMotion *state, u8 mask, u8 **output)
 {
     u8 *p = &state->damageFlags;
     u32 value = *p & mask;
@@ -49,15 +49,13 @@ void MotionActor_DispatchRequestedState(struct CoffinBike *actor)
         s32 mask = ~7;
         u16 zero;
         mask &= *flags;
-        do {
-            zero = 0;
-        } while (0);
+        zero = 0;
         *flags = mask;
         SetCallback(actor, CoffinBike_UpdateFinishDeparture, zero);
         if (!Engine_PauseBits(0x800))
             StageIconDisplay_Create(1, 0, 0, actor);
-        state->damageTimer = zero;
-        state->palette.pendingDamage = zero;
+        state->damageTimer = 0;
+        state->palette.pendingDamage = 0;
     } else {
         u8 *flags;
         if (TestStateFlags(state, 2, &flags)) {

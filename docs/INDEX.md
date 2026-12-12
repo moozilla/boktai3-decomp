@@ -23,6 +23,7 @@ workbench; [loop](../tools/scope/WORKER.md)) · [subsystem runs](../tools/scope/
 [COMPILER_REFERENCES](COMPILER_REFERENCES.md) · [EDS wiki](external/eds/README.md)
 (Yu-Gi-Oh! EDS matching-tricks catalog, vendored, MIT) · [SCALAR_APPROACH](SCALAR_APPROACH.md)
 (angle/scalar helpers) · [ASM_OUTPUT_QC](ASM_OUTPUT_QC.md) (ABI and credit audits) ·
+[fieldlab](../tools/fieldlab/README.md) (every read and write of a byte across struct views, linked by casts and calls; libclang) ·
 [LAYOUTS](LAYOUTS.md) (one offset map per RAM object from every file's structs, casts and the ROM; `tools/layoutmerge.py`) ·
 [RAM](RAM.md) (the RAM inventory `symbols/ram.csv`, shared declarations, the data measures; `tools/ramlayout.py`) ·
 [CANDIDATES](CANDIDATES.md) · [PERMUTER_HANDOFF](PERMUTER_HANDOFF_2026-10-15.md) ·
@@ -45,7 +46,10 @@ first dungeon, room by room; story progress) · [CUTSCENES](CUTSCENES.md) (the e
 receivers and commands) · [MGS_GCL_MATCHING](MGS_GCL_MATCHING.md) (the matched VM) ·
 [PROCESS_REVIEW](PROCESS_REVIEW.md) · [tasks/script_targets](tasks/script_targets.md)
 (native routines scripts call, unmatched first) · [tasks/relatives](tasks/relatives.md)
-(unmatched functions a matched relative mostly explains; `tools/relatives.py`).
+(unmatched functions a matched relative mostly explains; `tools/relatives.py`) ·
+[gclsubset](../tools/gclsubset/README.md) (GCL source compiler, exact round trip) ·
+[storymap](../tools/storymap/README.md) (who writes and tests a script field;
+routes, checkpoint comparisons).
 
 **Subsystems** (one doc per matched family; the title carries the address
 range). Scene actors: `SCENE_ACTOR_*`, [ACTOR_ATTACHMENT](ACTOR_ATTACHMENT.md),
@@ -274,6 +278,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/area-effect-link_2026-10-14.md](../notes/area-effect-link_2026-10-14.md) | Link variant of area effects (Sol, 2026-10-14) |  | 2 |
 | [notes/area-effect_2026-10-14.md](../notes/area-effect_2026-10-14.md) | Rectangular area effect manager (Sol, 2026-10-14) | *#tooling* | 4 |
 | [notes/arm-08000430.md](../notes/arm-08000430.md) | sub_08000430: unpinned exact match, and how it works | #matching #compiler #register-pinning #arm | 6 |
+| [notes/astra_2026-12-11.md](../notes/astra_2026-12-11.md) | Cleaning up the scene, actor and engine code | #matching #concessions #review #verification #phase3 | 18 |
 | [notes/audit-fixes_2026-12-07.md](../notes/audit-fixes_2026-12-07.md) | Fixes for the 2026-12-07 audit |  | 11 |
 | [notes/audit-reach-2_2026-12-07.md](../notes/audit-reach-2_2026-12-07.md) | Second audit of reach.py / dead_code.py (2026-12-07) | #port #coverage #dead-code #tooling #audit | 6 |
 | [notes/audit-reach_2026-12-07.md](../notes/audit-reach_2026-12-07.md) | Audit of the reachability proof, and the fixes (2026-12-07) | #port #coverage #dead-code #tooling #audit | 14 |

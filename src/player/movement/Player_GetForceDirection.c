@@ -1,101 +1,77 @@
-#include "global.h"
+#include "scene/terrain/terrain_cell_probe.h"
 #include "player/player.h"
-#include "engine/engine.h"
 #include "engine/ram.h"
 
-struct Terrain {
-    u8 pad[4];
-    u8 *cells;
-};
-u8 *TerrainModifiers_FindCellOverride(s32, s32);
-static inline u8 *Cell(s32 i)
+static inline struct TerrainGrid *Terrain_GetGrid(void)
 {
-    u8 *p = TerrainModifiers_FindCellOverride(i, 1);
-    if (p)
-        return p + 4;
-    return gTerrainMap->cells + 12 + i * 4;
+    return (struct TerrainGrid *)gTerrainMap->cells;
 }
-static inline s32 Width(void)
+
+s32 Player_GetForceDirection(struct Player *player)
 {
-    return *(s16 *)(gTerrainMap->cells + 4);
-}
-s32 Player_GetForceDirection(struct Player *p)
-{
-    s32 angle = ((gPlayerBackgroundMode + 0x70) & 255);
-    s32 d;
-    s32 offset;
-    u32 h;
-    /* Keep the signed quantization used by the original compiler. */
-    d = angle >> 5;
-    offset = 0;
-    if (d & 1) {
-        if (d == 1) {
-            offset = Width();
-        } else if (d == 3) {
-            offset = -1;
-        } else if (d == 5) {
-            offset = -Width();
-        } else if (d == 7) {
-            offset = 1;
-        }
-        h = *Cell(p->recoveryTerrainCell) & 15;
-        if (h < ((*Cell(p->recoveryTerrainCell + offset)) & 15)) {
-            goto fail;
-        }
+    s32 neighbor;
+    s32 octant;
+
+    octant = ((gPlayerBackgroundMode + 112) & 255) >> 5;
+    neighbor = 0;
+    if (octant & 1) {
+        if (octant == 1)
+            neighbor = Terrain_GetGrid()->width;
+        else if (octant == 3)
+            neighbor = -1;
+        else if (octant == 5)
+            neighbor = -Terrain_GetGrid()->width;
+        else if (octant == 7)
+            neighbor = 1;
+        if ((cellProps(player->recoveryTerrainCell)->shapeAndHeight & 15) <
+            (cellProps(player->recoveryTerrainCell + neighbor)->shapeAndHeight & 15))
+            return -1;
+        octant = (octant + 1) << 5;
+        return octant;
     } else {
         s32 x;
         s32 z;
-        if (d == 0) {
-            offset = Width() + 1;
-        } else if (d == 2) {
-            offset = Width() - 1;
-        } else if (d == 4) {
-            offset = (-Width()) - 1;
-        } else if (d == 6) {
-            offset = (-Width()) + 1;
+
+        if (octant == 0)
+            neighbor = Terrain_GetGrid()->width + 1;
+        else if (octant == 2)
+            neighbor = Terrain_GetGrid()->width - 1;
+        else if (octant == 4)
+            neighbor = -Terrain_GetGrid()->width - 1;
+        else if (octant == 6)
+            neighbor = -Terrain_GetGrid()->width + 1;
+        if ((cellProps(player->recoveryTerrainCell)->shapeAndHeight & 15) <
+            (cellProps(player->recoveryTerrainCell + neighbor)->shapeAndHeight & 15))
+            return -1;
+
+        /* For a diagonal, also check the edge crossed first within this cell. */
+        x = player->position.x & TERRAIN_CELL_OFFSET_MASK;
+        z = player->position.z & TERRAIN_CELL_OFFSET_MASK;
+        if (octant == 0) {
+            if (x > z)
+                neighbor = 1;
+            else
+                neighbor = Terrain_GetGrid()->width;
+        } else if (octant == 2) {
+            if (x + z > TERRAIN_CELL_SIZE)
+                neighbor = Terrain_GetGrid()->width;
+            else
+                neighbor = -1;
+        } else if (octant == 4) {
+            if (x > z)
+                neighbor = -Terrain_GetGrid()->width;
+            else
+                neighbor = -1;
+        } else if (octant == 6) {
+            if (x + z > TERRAIN_CELL_SIZE)
+                neighbor = 1;
+            else
+                neighbor = -Terrain_GetGrid()->width;
         }
-        h = (*Cell(p->recoveryTerrainCell)) & 15;
-        if (h < ((*Cell(p->recoveryTerrainCell + offset)) & 15)) {
-            goto fail;
-        }
-        x = ((u16)p->position.x) & 255;
-        z = ((u16)p->position.z) & 255;
-        if (d == 0) {
-            if (x > z) {
-                offset = 1;
-            } else {
-                offset = Width();
-            }
-        } else if (d == 2) {
-            if ((x + z) > 256) {
-                offset = Width();
-            } else {
-                offset = -1;
-            }
-        } else if (d == 4) {
-            if (x > z) {
-                offset = -Width();
-            } else {
-                offset = -1;
-            }
-        } else if (d == 6) {
-            if ((x + z) > 256) {
-                offset = 1;
-            } else {
-                offset = -Width();
-            }
-        }
-        h = (*Cell(p->recoveryTerrainCell)) & 15;
-        if (h < ((*Cell(p->recoveryTerrainCell + offset)) & 15)) {
-            goto fail;
-        }
+        if ((cellProps(player->recoveryTerrainCell)->shapeAndHeight & 15) <
+            (cellProps(player->recoveryTerrainCell + neighbor)->shapeAndHeight & 15))
+            return -1;
+        octant = (octant + 1) << 5;
+        return octant;
     }
-    do {
-        do {
-            d = (d + 1) << 5;
-            return d;
-        } while (0);
-    } while (0);
-fail:
-    return -1;
 }

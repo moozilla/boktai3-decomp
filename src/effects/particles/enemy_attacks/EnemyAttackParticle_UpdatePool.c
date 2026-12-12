@@ -3,11 +3,11 @@
 #include "effects/particles/enemy_particle.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
-#include "engine/video/display_sequence_sprite.h"
+#include "engine/video/display_sequence_inline.h"
 #include "player/player.h"
 #include "scene/terrain/terrain_cell_probe.h"
 #include "scene/terrain/terrain_sampling.h"
-extern s16 gSineTable[];
+
 void EnemyAttackParticle_ReleaseSlot(struct EnemyParticlePool *, struct EnemyParticle *, s32);
 
 static inline void ComputeVelocity(struct ContactPosition *v, struct EnemyParticleParams *params)
@@ -18,15 +18,12 @@ static inline void ComputeVelocity(struct ContactPosition *v, struct EnemyPartic
     v->y = 0;
     v->z = Math_ShiftTowardZero(magnitude * gSineTable[angle & 0xff], 12);
 }
+
 s32 EnemyAttackParticle_UpdatePool(struct EnemyParticlePool *pool)
 {
     struct EnemyParticle *base, *cursor;
     s32 i;
-    union {
-        u32 value;
-        u16 half[2];
-    } animOffset = {0};
-    animOffset.half[0] = (u32) & ((struct EnemyParticle *)0)->animation;
+
     if (Engine_PauseBits(0x400))
         return 0;
     {
@@ -34,98 +31,70 @@ s32 EnemyAttackParticle_UpdatePool(struct EnemyParticlePool *pool)
         if (gPlayerSlotStatus[0] & busy)
             return 0;
     }
+
     base = pool->slots;
-    for (i = 0, cursor = base; i <= 15; i++, cursor++, base++) {
-        u32 bit = 1 << i;
-        u32 live = pool->mask & bit;
+    for (i = 0, cursor = base; i < 16; i++, cursor++, base++) {
+        u32 live = pool->mask & (1 << i);
         s16 *ground = &base->params.groundHeight;
         if (live) {
-            struct ContactSwarmSprite *o = &base->sprite;
+            struct ContactSwarmSprite *sprite = &base->sprite;
             struct EnemyParticleParams *params = &base->params;
-            struct ContactPosition *v;
-            struct ContactPosition *pos;
-            s32 h;
-            struct ContactSwarmSprite *sprite;
-            u32 recompute;
-            s32 result;
-            result = sub_08249240(base, (void *)i, cursor->params.callback);
-            sprite = o;
-            if (result == 1)
-                goto release;
-            recompute = cursor->flags & 1;
-            v = &base->velocity;
-            if (recompute) {
-                struct ContactPosition *w = v;
-                ComputeVelocity(w, params);
-            }
-            pos = &o->position;
-            o->position.x += cursor->velocity.x;
-            pos->y += v->y;
-            pos->z += v->z;
-            params->verticalSpeed -= params->gravity;
-            h = params->height += params->verticalSpeed;
-            if (h < 0)
-                o->position.y = *ground - ((~h + 1) >> 12);
-            else
-                o->position.y = (h >> 12) + *ground;
-            if (o->position.y < 0)
-                goto release;
-            if ((u32)((cellProps(Terrain_GetCellIndex(&o->position))->shapeAndHeight & 15) << 8) >
-                o->position.y) {
-            release:
+            struct ContactPosition *velocity;
+            struct ContactPosition *position;
+            s32 height;
+            EnemyParticleCallback update = cursor->params.callback;
+
+            if (update(base, i) == 1) {
                 EnemyAttackParticle_ReleaseSlot(pool, base, i);
                 continue;
             }
-            if (cursor->params.script) {
+            if (cursor->flags & 1)
+                ComputeVelocity(&base->velocity, params);
+            velocity = &base->velocity;
+            position = &sprite->position;
+            position->x += cursor->velocity.x;
+            position->y += velocity->y;
+            position->z += velocity->z;
 
-                struct DisplaySequenceSprite *s = (void *)sprite;
-                struct DisplaySequenceState *state = (void *)((u8 *)base + animOffset.value);
-                const u16 *command;
-                command = cursor->animation.commands + cursor->animation.index;
-                s->frame = *command >> 6;
+            params->verticalSpeed -= params->gravity;
+            params->height += params->verticalSpeed;
+            height = params->height;
+            if (height < 0)
+                sprite->position.y = *ground - ((~height + 1) >> 12);
+            else
+                sprite->position.y = (height >> 12) + *ground;
+
+            if (sprite->position.y < 0 ||
+                (u32)((cellProps(Terrain_GetCellIndex(&sprite->position))->shapeAndHeight & 15)
+                      << 8) > sprite->position.y) {
+                EnemyAttackParticle_ReleaseSlot(pool, base, i);
+                continue;
+            }
+
+            if (cursor->params.script) {
+                struct ContactSwarmSprite *animatedSprite = &base->sprite;
+                struct DisplaySequenceState *state = &base->animation;
+                const u16 *command = cursor->animation.commands + cursor->animation.index;
+
+                animatedSprite->frame = *command >> 6;
                 {
-                    union DisplaySequenceControl control;
-                    u32 bit, first;
-                    control.raw = cursor->animation.flags;
-                    bit = 1;
-                    first = (u8)(control.raw & bit);
-                    if (first != (((*command & 0x30) >> 4) & bit))
+                    u32 sequenceFlip = cursor->animation.flags & 1;
+                    u32 commandFlips = (*command & 0x30) >> 4;
+                    if (sequenceFlip != (commandFlips & 1))
                         cursor->sprite.flags |= 4;
                     else
                         cursor->sprite.flags &= ~4;
                 }
                 {
-                    union DisplaySequenceControl control;
-                    u32 bit, first;
-                    control.raw = state->flags;
-                    bit = 2;
-                    first = (u8)(control.raw & bit);
-                    if (first != (((*command & 0x30) >> 4) & bit))
-                        s->flags |= 8;
+                    u32 sequenceFlip = state->flags & 2;
+                    u32 commandFlips = (*command & 0x30) >> 4;
+                    if (sequenceFlip != (commandFlips & 2))
+                        animatedSprite->flags |= 8;
                     else
-                        s->flags &= ~8;
+                        animatedSprite->flags &= ~8;
                 }
                 if (++state->elapsed >= state->duration) {
-                    state->elapsed = 0;
-                    if (state->flags & 4) {
-                        if (state->index == 0) {
-                            if (state->flags & 8)
-                                state->elapsed = state->duration;
-                            else
-                                state->index = state->frameCount - 1;
-
-                        } else {
-                            state->index--;
-                        }
-                    } else if (++state->index >= state->frameCount) {
-                        if ((u8)(state->flags & 8)) {
-                            state->elapsed = state->duration;
-                            state->index = state->frameCount - 1;
-
-                        } else {
-                            state->index = 0;
-                        }
-                    }
+                    DisplaySequence_SelectNext(state);
                     command = state->commands + state->index;
                     DisplaySequence_UpdateWeight(state, command);
                     if (!state->duration)

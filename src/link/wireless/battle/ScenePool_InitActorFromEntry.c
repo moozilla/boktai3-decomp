@@ -1,4 +1,5 @@
 #include "link/wireless/scene_pool.h"
+#include "scene/actor/actor_stats.h"
 #include "scene/collision/spatial_index.h"
 #include "engine/math/scene_vec_polar.h"
 // Called by ScenePool_SpawnEntriesNearPlayers: initializes a pool actor from its entry (appearance, timers, position, first motion step, colliders, pale
@@ -32,13 +33,7 @@ void ScenePool_InitActorFromEntry(struct ScenePoolActor *a, struct ScenePoolEntr
     s32 *ox, *i1, *i2;
 
     ScenePool_InitActorAppearance(a, e, e->duration, 100);
-    {
-        s32 zero = 0;
-        u32 duration = e->duration;
-        a->timerA = zero;
-        a->timerB = zero;
-        a->currentAmount = duration;
-    }
+    ActorStats_SetResources((struct ActorStats *)a, 0, e->duration);
     a->position = e->position;
     speed = a->forwardSpeed + a->forwardBias;
     if (speed > 0xF000)

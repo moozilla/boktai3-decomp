@@ -483,34 +483,28 @@ void PuzzleBlock_PlayObjectImpactEffect(struct SceneObject *object)
     ImpactFragmentGroup_SpawnRadial(8, 5, p, 0x3c, 0x1e, 0x16, 8, 8, 0, 0x100, 0x18, 0x10);
 }
 
-static inline u32 dustScatter(const u8 *random, const s16 *coordinate)
+static inline s16 dustScatter(const u16 *random, const s16 *coordinate)
 {
     s32 value = (u16)*coordinate - 128;
-    return value + *random;
+    return value + (u8)*random;
 }
 
-union DustJitterMask {
-    u32 bits;
-};
-
-static inline u32 frontEdge(u32 random, u32 coordinate)
+static inline s16 frontEdge(u16 random, u16 coordinate)
 {
     s32 value = coordinate + 120;
     return value + (random & 15);
 }
 
-static inline u32 backEdge(u32 random, u32 coordinate)
+static inline s16 backEdge(u16 random, u16 coordinate)
 {
     s32 value = coordinate - 120;
-    union DustJitterMask mask = {15};
-    return value - (random & mask.bits);
+    return value - (random & 15);
 }
 
 /* Consume two jitter samples per particle; publish the index before emission. */
 
-void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
+void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *actor)
 {
-    struct SceneObject *actor = input;
     struct ContactPosition size;
     // Dust updates x and z separately while preserving y and the padding halfword.
     // concession-ok(local-union): PuzzleBlock_SpawnEdgeParticles copies this same two-word position.
@@ -520,102 +514,76 @@ void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *input)
             u32 xy, zAndPad;
         } words;
     } point;
-    union DustPoint *particle;
+    struct SceneVec *particle;
     s32 i;
     const u16 *table;
     u32 *cursor;
     union ParticleRandomTableSource source;
+
     size.x = 32;
     source.halves[0] = (u16)RANDOM_TABLE_ADDR;
     source.halves[1] = RANDOM_TABLE_ADDR >> 16;
     size.y = 0;
     size.z = 32;
-    particle = &point;
+    particle = &point.position;
     table = ParticleRandom_GetTable(&source);
     cursor = &gRandomIndex;
-    i = 2;
-    do {
-        struct SceneObject *local = actor;
 
-        point.position = local->body.position;
-        switch (local->direction) {
+    for (i = 2; i >= 0; i--) {
+        point.position = actor->body.position;
+        switch (actor->direction) {
             case 0: {
                 u16 sampleIndex = (*cursor + 1) & 1023;
-                {
-                    u32 value = dustScatter((const u8 *)&table[sampleIndex],
-                                            &particle->position.x);
-                    u32 low = (u16)value;
-                    point.words.xy = (point.words.xy & 0xFFFF0000) | low;
-                }
+                u16 value;
+
+                value = dustScatter(&table[sampleIndex], &particle->x);
+                point.words.xy = (point.words.xy & 0xFFFF0000) | value;
                 sampleIndex = (sampleIndex + 1) & 1023;
                 *cursor = sampleIndex;
-                {
-                    u32 value = frontEdge(table[sampleIndex],
-                                          (u16)point.position.z);
-                    u32 low = (u16)value;
-                    point.words.zAndPad = (point.words.zAndPad & 0xFFFF0000) | low;
-                }
+                value = frontEdge(table[sampleIndex], point.position.z);
+                point.words.zAndPad = (point.words.zAndPad & 0xFFFF0000) | value;
                 break;
             }
             case 1: {
                 u16 sampleIndex = (*cursor + 1) & 1023;
-                {
-                    u32 value = backEdge(table[sampleIndex],
-                                         (u16)particle->position.x);
-                    u32 low = (u16)value;
-                    point.words.xy = (point.words.xy & 0xFFFF0000) | low;
-                }
+                u16 value;
+
+                value = backEdge(table[sampleIndex], particle->x);
+                point.words.xy = (point.words.xy & 0xFFFF0000) | value;
                 sampleIndex = (sampleIndex + 1) & 1023;
                 *cursor = sampleIndex;
-                {
-                    u32 value = dustScatter((const u8 *)&table[sampleIndex],
-                                            &point.position.z);
-                    u32 low = (u16)value;
-                    point.words.zAndPad = (point.words.zAndPad & 0xFFFF0000) | low;
-                }
+                value = dustScatter(&table[sampleIndex], &point.position.z);
+                point.words.zAndPad = (point.words.zAndPad & 0xFFFF0000) | value;
                 break;
             }
             case 2: {
                 u16 sampleIndex = (*cursor + 1) & 1023;
-                {
-                    u32 value = dustScatter((const u8 *)&table[sampleIndex],
-                                            &particle->position.x);
-                    u32 low = (u16)value;
-                    point.words.xy = (point.words.xy & 0xFFFF0000) | low;
-                }
+                u16 value;
+
+                value = dustScatter(&table[sampleIndex], &particle->x);
+                point.words.xy = (point.words.xy & 0xFFFF0000) | value;
                 sampleIndex = (sampleIndex + 1) & 1023;
                 *cursor = sampleIndex;
-                {
-                    u32 value = backEdge(table[sampleIndex],
-                                         (u16)point.position.z);
-                    u32 low = (u16)value;
-                    point.words.zAndPad = (point.words.zAndPad & 0xFFFF0000) | low;
-                }
+                value = backEdge(table[sampleIndex], point.position.z);
+                point.words.zAndPad = (point.words.zAndPad & 0xFFFF0000) | value;
                 break;
             }
             case 3: {
                 u16 sampleIndex = (*cursor + 1) & 1023;
-                {
-                    u32 value = frontEdge(table[sampleIndex],
-                                          (u16)particle->position.x);
-                    u32 low = (u16)value;
-                    point.words.xy = (point.words.xy & 0xFFFF0000) | low;
-                }
+                u16 value;
+
+                value = frontEdge(table[sampleIndex], particle->x);
+                point.words.xy = (point.words.xy & 0xFFFF0000) | value;
                 sampleIndex = (sampleIndex + 1) & 1023;
                 *cursor = sampleIndex;
-                {
-                    u32 value = dustScatter((const u8 *)&table[sampleIndex],
-                                            &point.position.z);
-                    u32 low = (u16)value;
-                    point.words.zAndPad = (point.words.zAndPad & 0xFFFF0000) | low;
-                }
+                value = dustScatter(&table[sampleIndex], &point.position.z);
+                point.words.zAndPad = (point.words.zAndPad & 0xFFFF0000) | value;
                 break;
             }
         }
         SceneParticleBurst_CreateWithPause((const struct ContactPosition *)particle, 0, &size, 1, 2,
                                            4);
-        i--;
-    } while (i >= 0);
+    }
 }
 
 s32 PuzzleBlock_TryStepDown(struct SceneObject *actor, s32 index, s32 direction)

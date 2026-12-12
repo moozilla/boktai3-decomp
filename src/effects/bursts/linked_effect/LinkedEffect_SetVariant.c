@@ -22,10 +22,6 @@ void LinkedEffect_SetVariant(struct ContactPosition *position, u8 variant)
     for (i = 0; i < 6; i++) {
         u32 sample;
         union {
-            u32 mask, offset;
-            const u16 *source;
-        } read;
-        union {
             const s16 *sine;
             u32 heightMask;
         } projection;
@@ -36,9 +32,7 @@ void LinkedEffect_SetVariant(struct ContactPosition *position, u8 variant)
         heading = (u8)angle;
         sample = (*cursor + 1) & 1023;
         *cursor = sample;
-        PARTICLE_RANDOM_READ_SAMPLE(sample, table, sample);
-        read.mask = 3;
-        speed = (sample & read.mask) + 4;
+        speed = (ParticleRandom_ReadCursor(table, cursor) & 3) + 4;
 
         projection.sine = gSineTable;
         planar->x = SpiralBurst_ScaleOffset(projection.sine[(heading + 64) & 255] * speed);
@@ -50,10 +44,8 @@ void LinkedEffect_SetVariant(struct ContactPosition *position, u8 variant)
         projection.heightMask = 15;
         planar->y = height & projection.heightMask;
 
-        index = (*cursor = (index + 1) & 1023);
-        read.offset = index * sizeof(*table);
-        read.source = (const u16 *)((const u8 *)table + read.offset);
-        lifeSample = *read.source;
+        *cursor = (index + 1) & 1023;
+        lifeSample = ParticleRandom_ReadCursor(table, cursor);
         sample = 15;
         DebrisMote_Create(position, &velocity, (lifeSample & sample) + 30, 5);
         angle += 14;

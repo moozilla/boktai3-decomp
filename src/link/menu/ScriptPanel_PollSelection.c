@@ -11,18 +11,15 @@ s32 ScriptPanel_PollSelection(struct AreaEffectLinkState *p);
 
 static inline void ScriptPanel_Retry(struct AreaEffectLinkState *p)
 {
-    p->stateTimer++;
-    if (p->stateTimer > 29) {
-        u8 *base, *peerState;
-        u32 zero;
+    if (++p->stateTimer > 29) {
+        s32 i;
+        u8 *states;
+
         LinkSession_SetState(p, 2, ScriptPanel_PollSelection);
         Serial_StopCommunication();
-        base = p->peerStates;
-        zero = 0;
-        peerState = &p->peerStates[1];
-        do {
-            *peerState-- = zero;
-        } while ((s32)peerState >= (s32)base);
+        states = p->peerStates;
+        for (i = 0; i < 2; i++)
+            states[i] = 0;
     }
 }
 
