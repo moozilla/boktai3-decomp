@@ -107,7 +107,7 @@ args   = [value ["," value]*]</pre>
 <details><summary>Why count the leading block separately?</summary><p>The first slot is zero, just like an unused slot. The VM subtracts one from the call ID and adds the stored offset to the body base. There are 499 direct calls to ID 1 in the procedure body. Its first block ends exactly where the first nonzero entry begins.</p></details>
 <details><summary>Scope and next opportunities</summary><p>Zero procedure candidates were rejected. The body contains 23,118 direct calls, 12,735 native commands and 11,475 expression packets. These counts include nested code. They exclude main, which was checked separately. In an isolated procedure, changing 62 to 63 grew the block by one byte. Reversing that edit restored the original bytes. The timestamp, section pointers, external text and other resources are outside this experiment.</p>
 <p>A next pass could import verified procedure names, check handler-specific option types, and generate a relocation preview when an edit moves later blocks. The compiler has no ROM writer or runtime validator.</p></details>
-<details><summary>Reproduce locally</summary><pre>cd src/tools/gclsubset
+<details><summary>Reproduce locally</summary><pre>cd tools/gclsubset
 nice -n 19 node test.js
 nice -n 19 node test_lab.js
 ROM="$(git rev-parse --show-toplevel)/baserom.gba"
@@ -115,7 +115,7 @@ nice -n 19 node audit.js "$ROM"
 nice -n 19 node test_edit.js "$ROM"</pre><p>The audit and edit check use the local Japanese game image read-only. The first two commands use synthetic examples.</p></details>
 </section>
 </div>
-<footer class="row"><span>Experimental dialect · Static byte comparison only</span><div class="tabs"><a href="README.md">Research notes</a> · <a href="README.md">Tool guide</a></div></footer>
+<footer class="row"><span>Experimental dialect · Static byte comparison only</span><a href="README.md">Tool guide</a></footer>
 </main>
 <script src="model.js"></script>
 <script src="source.js"></script>

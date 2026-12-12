@@ -25,11 +25,13 @@ Open `build/fieldlab/index.html` in a modern browser with gzip `DecompressionStr
 
 Field Lab catalog version 4 preserves witness endpoints, corrects portable bitfield coordinates and excludes bitfields from ranking. Rebuild a version 2 or 3 catalog with `build --reuse` if its format 3 observations are available. Older observation formats require a fresh scan. The CLI and viewer reject stale versions.
 
-The single-worker scan parses `src/**/*.c`, then uncovered headers under `include/`. It writes `observations.ndjson` and verifies the source manifest before writing `catalog.json`. Keep the generated files local. They contain source excerpts and may include a remote-derived source URL. A dirty worktree can differ from the linked Git revision. Rebuild after changing source, modifying scanner code or changing compiler bindings. `FIELDLAB_STOP` can name a marker file to check between translation units.
+The single-worker scan parses `src/**/*.c`, then uncovered headers under `include/`. The manifest also checks headers under `src/`. It writes `observations.ndjson` and verifies the source manifest before writing `catalog.json`. Keep the generated files local. They contain source excerpts and may include a remote-derived source URL. A dirty worktree can differ from the linked Git revision. Rebuild after changing source, modifying scanner code or changing compiler bindings. `FIELDLAB_STOP` can name a marker file to check between translation units.
 
 ## Investigate a field
 
 The default example compares `SabataActorState.animationPhase` and `SabataAttackActor.reached` at `+0x4E2`. Click the surrounding bytes to inspect neighboring members. Use the arrow keys to move one byte, or press `/` to search. The comparison menu accepts a different exact tag. When two private declarations share a name, choose by file and line. Without a source connection the viewer labels the result as a manual offset comparison.
+
+The two RAM address examples below require port metadata. Supply `--port FILE` when building if the default `types.json` is absent. ROM function addresses come from `PROGRESS.json`.
 
 | Try this search | What to examine |
 | --- | --- |
@@ -53,6 +55,7 @@ The call panel pairs a connection with typed member uses in the caller and calle
 build/venv/bin/python tools/fieldlab find 'SabataActorState+0x4E2' --compare SabataAttackActor
 build/venv/bin/python tools/fieldlab find 'ChaseActor.base.tracking.flags' --mode write
 build/venv/bin/python tools/fieldlab find 'ActorPaletteFade.channels[1][0]' --json
+# Requires a catalog built with port metadata
 build/venv/bin/python tools/fieldlab find 02000598
 build/venv/bin/python tools/fieldlab find 0817E6E0 --limit 20
 build/venv/bin/python tools/fieldlab leads SceneActor --kind gap --limit 12

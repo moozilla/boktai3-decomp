@@ -52,7 +52,7 @@ def revision(root):
 
 
 def project_paths(root):
-    return [p.relative_to(root).as_posix() for base, ext in (("src", "*.c"), ("include", "*.h"))
+    return [p.relative_to(root).as_posix() for base, ext in (("src", "*.c"), ("include", "*.h"), ("src", "*.h"))
             for p in sorted((root / base).rglob(ext))]
 
 
@@ -360,6 +360,9 @@ def scan(root, out, paths=None):
                 stop = os.environ.get("FIELDLAB_STOP")
                 if stop and Path(stop).exists():
                     raise InterruptedError("scan cancelled")
+                # Source-local headers affect layouts but are not standalone units.
+                if full and path.startswith("src/") and path.endswith(".h"):
+                    continue
                 if path in scanner.covered and path.startswith("include/"):
                     continue
                 scanner.parse(path)

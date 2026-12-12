@@ -71,6 +71,12 @@ def generate(payload, output):
     html = source('template.html').replace('/*STYLE*/', source('app.css')).replace(
         '/*ENGINE*/', source('engine.js')).replace('/*APP*/', source('app.js')).replace(
         '/*DATA*/', base64.b64encode(packed).decode('ascii'))
+    if output.is_symlink() or (output.exists() and not output.is_file()):
+        raise ValueError('Choose a regular file for the Replayfinder page')
+    if output.exists():
+        with output.open('rb') as previous:
+            if b'<title>Replayfinder ' not in previous.read(1024):
+                raise ValueError('Refusing to replace an unrelated file')
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(html, encoding='utf8')
 

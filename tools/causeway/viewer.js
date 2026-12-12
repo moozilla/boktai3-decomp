@@ -303,7 +303,7 @@ $('export').onclick = () => {
   const record = certificate(book, rightId);
   modal('Reproduce B', `<p>Replay <strong>${esc(nameOf(rightId))}</strong> with the same local battery and build. The certificate contains inputs, file digests and the expected typed changes.</p>
     <pre>${esc(JSON.stringify(record.events, null, 2))}</pre>
-    <p>From the project root, use the original build and battery options. A movie also requires --movie and --save. Replay reuses the recorded cut.</p><pre>${command} --replay replay.json</pre>
+    <p>Save replay.json in build/. From the project root, use the original build and battery options. A movie also requires --movie and --save. Replay reuses the recorded cut.</p><pre>${command} --replay build/replay.json</pre>
     <button id="saveRecord" class="primary">Save replay.json ↓</button>`);
   $('saveRecord').onclick = () => saveJson('replay.json', record);
 };
@@ -424,7 +424,8 @@ $('edit').onclick = () => {
       <textarea id="editor" aria-label="Experiment JSON" spellcheck="false"></textarea></details>
     <p id="check"></p>
     <div class="bar"><button id="savePlan" class="primary">Save plan.json ↓</button><button id="reset">Reset</button></div>
-    <pre>${command} --plan plan.json --out result.html</pre>
+    <p>Save plan.json in build/ and run this from the project root.</p>
+    <pre>${command} --plan build/plan.json --out build/result.html</pre>
     <p class="muted">Supply the same battery and build options, or choose another checkpoint. The runner also checks field paths against the local types.</p>`);
   const editor = $('editor');
   const validate = () => {
