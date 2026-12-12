@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Palette lab · Boktai 3</title>
+<style>/* THEME */</style>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 7h10m4 0h4m-18 10h5m4 0h9"/><circle cx="15" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8 12h2q2 0 2-2V7q0-2 3-2m-5 7q2 0 2 2v3q0 2 3 2"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9h10a6 6 0 0 1 0 12H9m0-17L4 9l5 5"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+</defs>
+</svg>
+<header class="banner">
+  <div class="brand">
+    <svg viewBox="0 0 34 34" width="35" height="35" aria-hidden="true">
+      <path fill="#ffc06b" d="M1 11 17 2l7 4-16 9z"/><path fill="#ff8762" d="m10 16 16-9 7 4-16 9z"/>
+      <path fill="#7fe2c4" d="m1 14 15 9v9L1 23z"/><path fill="#47a8af" d="M18 23 33 14v9l-15 9z"/>
+    </svg>
+    <div><b>Palette lab</b><span>Boktai 3</span></div>
+  </div>
+  <div class="topright">
+    <span class="status"><i></i> Local preview</span>
+    <button class="quiet" id="about"><svg class="ic"><use href="#i-info"/></svg> Guide</button>
+    <button class="outline" id="load"><svg class="ic"><use href="#i-up"/></svg> Load plan</button>
+    <input type="file" id="input" accept=".json,application/json" hidden>
+    <button id="save" class="filled"><svg class="ic"><use href="#i-down"/></svg> Save plan <span id="nEdits"></span></button>
+  </div>
+</header>
+<div id="loading" role="status">Decoding the local sprite index…</div>
+<div class="shell" id="app" hidden>
+<aside class="sidebar">
+  <div class="side-top">
+    <div class="spread"><h2>Palette banks</h2><span class="pill" id="bankCount"></span></div>
+    <label class="search"><svg class="ic"><use href="#i-search"/></svg><input id="query" type="search" placeholder="Bank, sprite, scene or caller" autocomplete="off" aria-label="Filter palette banks"><kbd>/</kbd></label>
+    <div class="choices small" id="scope">
+      <button data-scope="linked">Linked</button><button data-scope="edited">Edited</button><button data-scope="all">All</button>
+    </div>
+  </div>
+  <nav id="banks" aria-label="Palette index"></nav>
+  <div class="side-bottom">9B1B pool <span id="indexStats"></span></div>
+</aside>
+<main id="main">
+  <button class="mobile-only outline" id="mobileBanks">Choose bank</button>
+  <section class="intro">
+    <div><div class="eyebrow">SPRITE PALETTE <span>/</span> <span id="address"></span></div>
+    <div class="title"><h1 id="title"></h1><span id="demoTag" class="badge"></span><button class="keep" id="keep" title="Retain this look across bank changes">Keep edit</button></div>
+    <div class="subtitle" id="summary"></div></div>
+    <div class="metrics" id="metrics"></div>
+  </section>
+  <section class="editor">
+    <div class="spread edit-top">
+      <div class="presets"><span>Try a look</span><button data-look="tidal"><i></i>Tide</button><button data-look="ember"><i></i>Ember</button><button data-look="orchid"><i></i>Orchid</button></div>
+      <div class="history">
+        <button class="quiet icon" id="undo" title="Undo (⌘/Ctrl Z)" aria-label="Undo"><svg class="ic"><use href="#i-undo"/></svg></button>
+        <button class="quiet icon" id="redo" title="Redo" aria-label="Redo"><svg class="ic flip"><use href="#i-undo"/></svg></button>
+        <button class="quiet" id="reset"><svg class="ic"><use href="#i-reset"/></svg>Reset bank</button>
+      </div>
+    </div>
+    <div id="swatches" aria-label="Color slots"></div>
+    <div class="controls">
+      <div class="slot-info"><span id="slot"></span>
+        <div class="tint"><span id="oldColor"></span><svg class="ic"><use href="#i-arrow"/></svg><label id="newColor" title="Choose a color"><input id="color" type="color" aria-label="Choose a replacement color"></label></div>
+        <input id="hex" aria-label="RGB hex color" spellcheck="false" maxlength="7">
+      </div>
+      <div class="sliders">
+        <label>R<input id="red" aria-label="Red" type="range" min="0" max="31"><output for="red"></output></label>
+        <label>G<input id="green" aria-label="Green" type="range" min="0" max="31"><output for="green"></output></label>
+        <label>B<input id="blue" aria-label="Blue" type="range" min="0" max="31"><output for="blue"></output></label>
+      </div>
+      <div class="bit-info"><span id="word"></span><button id="restore" class="quiet">Restore slot</button></div>
+    </div>
+  </section>
+  <div class="workspace">
+    <div class="tabs" id="tabs">
+      <button data-tab="compare"><svg class="ic"><use href="#i-grid"/></svg>Compare</button>
+      <button data-tab="evidence"><svg class="ic"><use href="#i-link"/></svg>Evidence</button>
+      <button data-tab="windows"><svg class="ic"><use href="#i-map"/></svg>Scenes</button>
+      <button data-tab="plan"><svg class="ic"><use href="#i-settings"/></svg>All edits</button>
+    </div>
+    <div class="filterbar">
+      <select id="filter" aria-label="Filter consumers by evidence"></select>
+      <label class="toggle" title="Show only modified pixels on the right"><input type="checkbox" id="diff"><span></span>Pixel diff</label>
+    </div>
+  </div>
+  <div id="scopeNote"></div>
+  <section id="results" aria-label="Impact"></section>
+  <footer id="footer"></footer>
+</main>
+</div>
+<dialog id="inspector" aria-labelledby="inspectTitle"><div id="detail"></div></dialog>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="dialog-body">
+  <button class="close icon" data-close aria-label="Close guide"><svg class="ic"><use href="#i-close"/></svg></button>
+  <div class="eyebrow">FIELD GUIDE</div>
+  <h2 id="guideTitle">Read a palette change</h2>
+  <div id="totals"></div>
+  <p>Choose a bank, select a slot, then drag a channel or pick a look. The palette strip keeps the original color at the top of each slot. Slot 0 stays transparent. The editor snaps RGB input to five bits per channel and preserves the unused high bit.</p>
+  <h3>Where is a change visible?</h3>
+  <p>Each card shows a real decoded frame, prioritizing the frame with the most changed pixels. Open it for the full frame list, animation references and sources. A pixel count totals visible, composited pixels across distinct source frames for this bank. It never counts repeats of an animation key or time on screen.</p>
+  <p>Other banks stay at their defaults during an individual bank comparison. The All edits view previews combined package changes. Large sprites have one selected bank at a time. Each possible bank assignment is a separate preview.</p>
+  <h3>What the badges mean</h3>
+  <p><b class="observed">Observed</b> means a palette call was logged. The logger pairs it with the last load request for that pointer. Failed loads, pointer reuse or restored state can make that association stale. Scene IDs label optional survey windows. Neither selection success nor frame display is verified.</p>
+  <p><b class="default">ROM default</b> comes from a large sprite frame record or the package base plus the part bank. The game can override a default at runtime.</p>
+  <p><b class="inferred">Inferred</b> groups symbolic traces, constant load and selection pairs, and script options. These are possible associations. The source list preserves overlapping evidence. Large sprite IDs use the first matching record in the startup bank (98F5/FF54), as in AnimData_Load. Later duplicates retain their stored defaults for inspection.</p>
+  <p>The Scenes tab lists survey windows containing a request for the current bank. It shows one static example per linked record. Other banks seen in that window are available for comparison. The example frame was selected by pixel coverage, not by the recorder.</p>
+  <h3>Limits and storage</h3>
+  <p>The workbench follows the project's sprite decoders. It excludes final hardware fades, lighting, priority, scene composition and dynamic overrides outside the index. Unlinked banks can still be used. The scene log records survey windows, not every playthrough.</p>
+  <p>The opening example is temporary. Switching banks discards the example until you choose Keep edit or change a color. Editing a sample keeps its visible colors. Choose Reset bank to start from the original. Save plan exports only changed numeric entries and the base ROM digest. Nothing writes to a ROM or uploads your edits. Reloading the page discards unsaved work. Load plan validates the base, original values, slot range and protected bit before replacing the current preview.</p>
+  <div class="guide-actions"><button class="outline" id="fresh">Clear all edits</button><button class="filled" id="startDemo">Restore opening demo</button></div>
+</div></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<!-- META -->
+<!-- PIXELS -->
+<script>/* PROGRAM */</script>
+</body></html>
