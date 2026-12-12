@@ -1,3 +1,4 @@
+#include "engine/math/random.h"
 #include "monsters/scene_actor_init_group.h"
 #include "scene/motion/scene_actor_gate.h"
 #include "global.h"
@@ -1146,19 +1147,15 @@ void Golem_UpdateChargeWindup(struct ChaseActor *actor, u32 frame)
     Golem_SetMotionFlags(actor, 0x100);
     if ((frame & 3) == 0) {
         struct ContactPosition velocity, size;
-        u32 origin, savedOrigin, direction, count;
-        PARTICLE_RANDOM_CAPTURE_ORIGIN(origin);
-        direction = ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR) & 0xFF;
+        u32 direction, count;
+        direction = Random_NextSample() & 0xFF;
         velocity.x = Scale8(gSineTable[(direction + 0x40) & 0xFF]);
         velocity.y = 0;
-        PARTICLE_RANDOM_SAVE_ORIGIN(savedOrigin, origin);
         velocity.z = Scale8(gSineTable[(direction + 0x40) & 0xFF]);
         size.x = 48;
         size.y = 0;
         size.z = 48;
-        count =
-            (ParticleRandom_ReadRelativeSample(savedOrigin, (const u16 *)RANDOM_TABLE_ADDR) & 1) +
-            2;
+        count = (Random_NextSample() & 1) + 2;
         SceneParticleBurst_CreateWithPause(&body->position, &velocity, &size, 2, count, 4);
     }
     if (context->charge.speed <= 383)
