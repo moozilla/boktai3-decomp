@@ -1,8 +1,8 @@
 #include "bosses/vanargand/scene_departure_display.h"
+#include "engine/video/render.h"
 #include "engine/ram.h"
 #include "effects/palette/palette_set.h"
 
-extern u16 gBgPaletteBank4[4][16];
 extern u16 gEffectRandomSamples[];
 void SceneDebris_Create(struct ContactPackedVector *, struct ContactPackedVector *, u32, u32, s32,
                         s32, s32, s32, s32, s32, s32, s32, s32, s32);
