@@ -6,7 +6,30 @@ A call can need **one more non-emitting instruction** in local allocation
 than it appears to need in the ROM. This closed Otenko's projected idle
 entry and consolidated projection in the adjacent movement routine.
 
-## A falsifiable two-file exercise
+## Current source and a one-line control
+
+Entry sets `DISPLAY_SPRITE_SCREEN_SPACE`. Both movement paths keep the
+existing mode. The helper tests that bit in an unsigned halfword instead
+of treating a positive number as a flag. The call takes a full word. The
+test never interprets bit 15 as a sign, and passes only the bit it owns.
+
+To test the effect of widening just the input to the guard, substitute
+`header.replace("u16 displayFlags", "u32 displayFlags")` in the exercise
+below on the current tree. In the wider version the bit test disappears
+too early. The allocator gives p27 (the projection) 6/48 and p40 (zero)
+7/58. The priority gap is 87. In the current source, jump 27 skips the
+call at 32. CSE1 removes that jump, but use 187 stays. That adds one
+instruction to the projection's live range and reduces its priority to
+2,400. The zero wins at 2,413. The two interventions confirm the cause.
+Adding one use to the wide version matches all 140 bytes. Removing it
+from the current version produces the same 12 wrong bytes as the wide
+one. A direct call with no guard also reproduces those 12 differences.
+
+The two stores of the actor's height are present on the cartridge. The
+second reloads the actor's y coordinate before the ground effect starts.
+The reason for doing that twice is unknown.
+
+## Original experiment at 418da2c36e
 
 Use a prepared checkout with the ROM, the Scope compiler rebuilt from the
 current patch, and the two projection changes in `281cd44b44` and
@@ -79,7 +102,7 @@ warm (5.47 s).
    convert points without changing the display. Their two copies of the
    same x, z, y, height conversion identify the common operation.
 2. Look for a real reason one path makes the call and another skips it.
-   The shared preparation now accepts display flags, returning the actor's
+   The shared preparation accepts display flags, returning the actor's
    projection. Entry passes `DISPLAY_SPRITE_SCREEN_SPACE`. The destination
    and interpolated movement paths pass zero. A separate typed operation
    converts either point. The display call must precede computing the
@@ -94,7 +117,7 @@ warm (5.47 s).
 4. Falsify the explanation. Dropping the guard leaves 12/12 in entry and
    adds two calls in movement (82/98 differences). A nonzero test in place
    of a positive test also works for the actual arguments. Signed word or
-   unsigned halfword or byte fails in entry. Moving the projection address
+   unsigned halfword or byte fails with the original sign test. Moving the projection address
    after the call leaves 28/28. Removing the second height write leaves
    12/6. Movement alone also works with direct projection pointers. The
    shared preparation keeps the mode choice explicit across all three

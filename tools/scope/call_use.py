@@ -131,6 +131,6 @@ def diagnose(scope, draft, func, name, a, b, replay, priority, reference, guards
                 print(f"      Removing the use  {reverse['verdict']}"
                       + ("  (reproduces the draft)" if reverse.get("restores_draft") else ""))
             else:
-                print("      Check for an optional call in a shared inline. A signed narrow argument can"
-                      " keep its guard until CSE1. Verify both paths have real callers.")
+                print("      Check for an optional call in a shared inline. A bit test on a narrow field can"
+                      " survive until CSE1. Verify both paths have real callers.")
         yield trial
