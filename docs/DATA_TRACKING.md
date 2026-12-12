@@ -111,7 +111,7 @@ The ROM regions not covered by a manifest range:
 | `0824DAFC–08603300` | 3,889,156 | 11 KB constant tables (see 2.3), then MP2K sound: voicegroups, song table, 415 PCM samples, 5,525 track streams |
 | `08604998–08614DCC` | 66,612 | pointer tables, Thumb callback tables (actor/state dispatch) |
 | `08D5A85C–08D6B1E4` | 67,976 | save signature and `Script_ReadProcTable` directory including sentinel |
-| `08DD6B96–08E5FA6C` | 560,854 | six unresolved bytes, two lengths, GCL procedures and main |
+| `08DD6B96–08E5FA6C` | 560,854 | text alignment, empty section header, two lengths, GCL procedures and main |
 | `08E5FA6C–08E615F0` | 7,044 | equipment, consumables and item action definitions |
 | `08E615F0–08E8791C` | 156,460 | cutscene director messages, step and scene lists and index |
 | `08E8791C–08E88144` | 2,088 | engine commands and other C tables |
@@ -335,9 +335,10 @@ selectors and position-only argument labels remain blockers. Arg0 is the
 VM's result register. Numeric literals, instance IDs and text bank indices
 are operands with known types. Unknown opcodes fail the entire audit.
 The compiler reports round-tripping code with unresolved names as
-**decompiled**. It counts the directory and size words as **linked**, the
-original four-byte save signature as **preserved**, and the six
-unexplained bytes before the body size as **unknown**. Only matched bytes
+**decompiled**. The linker generates the directory, size words, save
+signature and text alignment from [the GCX layout](../notes/gcx-layout_2026-12-12.md).
+It counts those fields as **linked**. The remaining four-byte header of the
+empty section stays **unknown**. Only matched bytes
 earn credit. The completion checks use exact integers so rounding cannot hide
 a missed extent.
 

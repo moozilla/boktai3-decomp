@@ -245,15 +245,15 @@ def script_checks(units=None):
     import romdata
     sc = romdata.script_figures(romdata.measure() if units is None else units)
     body = (sc["code"] == 560840 and sc["procedures"] == 5616 and sc["main"] is not None)
-    structure = sc["linked"] == 67980 and sc["preserved"] == 4 and sc["unaccounted"] == 0
+    structure = sc["linked"] == 67986 and sc["preserved"] == 0 and sc["unaccounted"] == 0
     named = body and sc["matched"] == sc["code"] and sc["main"] == "matched"
     return [
         ("PASS" if body else "OPEN", "GCL recompiled from editable source (gcl/progress.csv)",
          f"{sc['code']:,} bytes, {sc['procedures']:,} procedures, main {sc['main'] or 'missing'}",
          "560,840 bytes, 5,616 procedures and main"),
-        ("PASS" if structure else "OPEN", "GCL directory, lengths and save signature",
+        ("PASS" if structure else "OPEN", "GCL directory, lengths, save signature and alignment",
          f"{sc['linked']:,} linked, {sc['preserved']} preserved, {sc['unaccounted']} unaccounted",
-         "67,980 linked, 4 preserved, 0 unaccounted"),
+         "67,986 linked, 0 preserved, 0 unaccounted"),
         ("PASS" if not sc["unknown"] and structure else "OPEN", "GCL bytes of unknown purpose",
          f"{sc['unknown']:,}", "0"),
         ("PASS" if named else "OPEN", "GCL code with evidence for all required names",

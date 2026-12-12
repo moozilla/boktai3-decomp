@@ -91,7 +91,7 @@ def gcl_records(path=GCL_PROGRESS):
                     if min(blockers) < 0 or bool(sum(blockers)) != (status == "decompiled"):
                         raise ValueError(f"{path}: inconsistent naming status for {pid}")
             else:
-                structural = {"signature": "preserved", "directory": "linked", "alignment": "unknown",
+                structural = {"signature": "linked", "directory": "linked", "alignment": "linked",
                               "section3": "unknown", "body_size": "linked", "main_size": "linked"}
                 if structural.get(pid) != status:
                     raise ValueError(f"{path}: bad structural entry {pid}")

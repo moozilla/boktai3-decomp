@@ -52,6 +52,8 @@ def main():
     build.add_argument("--layout", choices=("auto", "overlay", "linked", "redirect"), default="auto")
     build.add_argument("--free-start", type=lambda s: int(s, 16), default=project.FREE, help="hex ROM tail address")
     build.add_argument("--allow-new", action="store_true", help="allow new procedures to replace unused zero aliases")
+    build.add_argument("--save-signature-utc", default=project.structure.U33J_SIGNATURE_UTC,
+                       help="YYYY-MM-DDTHH:MM:SSZ, changing this invalidates existing main saves")
     args = parser.parse_args()
     try:
         if args.action == "show":
@@ -106,7 +108,9 @@ def main():
                 scenes[scene["id"]] = scene
             rom = args.rom.read_bytes() if args.rom else None
             image, report = project.rebuild(edits, rom, layout=args.layout, allow_new=args.allow_new,
-                                            free_start=args.free_start)
+                                            free_start=args.free_start, save_signature_utc=args.save_signature_utc)
+            if args.save_signature_utc != project.structure.U33J_SIGNATURE_UTC:
+                print("Warning: this image requires a separate save. Existing U33J main saves will fail validation.")
             if scenes:
                 layout = "redirect" if args.layout == "redirect" else "auto"
                 image, extra = director.rebuild(scenes, image, layout=layout, script_report=report)

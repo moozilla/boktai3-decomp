@@ -520,8 +520,8 @@ def rom_data_lines(units=None):
               f"The [GCL compiler](tools/gclsubset/README.md) rebuilds {sc['code']:,} executable bytes from source. "
               f"{sc['named']:,} of {sc['procedures']:,} procedures meet the naming test. "
               f"Main is {sc['main'] or 'unrecorded'}. Code with unresolved names accounts for {sd:,} bytes.", "",
-              f"The linker rebuilds {sc['linked']:,} bytes of directory and lengths. "
-              f"The save signature retains {sc['preserved']} bytes. "
+              f"The linker rebuilds {sc['linked']:,} bytes of directory, lengths, save signature and alignment. "
+              f"The header of an empty section remains unexplained. "
               f"{sc['unknown']} bytes have unknown meaning and {sc['unaccounted']} are unaccounted for. "
               f"Run `python3 -m tools.gclsubset check` to verify [the manifest](gcl/progress.csv)."]
     return lines

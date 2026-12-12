@@ -59,9 +59,9 @@ def progress():
             raise ValueError(f"{pid}: unreported naming blockers")
         out.writerow([pid, f"{start:08X}", size, status, *(counts[k] for k in BLOCKERS)])
 
-    row("signature", p.gcx.IMAGE, 4, "preserved")
+    row("signature", p.gcx.IMAGE, 4, "linked")
     row("directory", p.DIRECTORY, p.TEXT-p.DIRECTORY, "linked")
-    row("alignment", p.TEXT_END, 2, "unknown")
+    row("alignment", p.TEXT_END, len(p.structure.alignment(p.TEXT_END)), "linked")
     row("section3", p.CODE-4, 4, "unknown")
     row("body_size", p.CODE, 4, "linked")
     for pid in bank.order:
@@ -100,7 +100,9 @@ def export(path=DEFAULT, ids=None):
     records = [dict(r, path=_path(r["id"])) for r in p.catalog() if ids is None or r["id"] in ids]
     symbols = {k: v for k, v in bank.symbols.items() if k not in ("prints", "texts")}
     files = {r["path"]: _source(r["id"]) for r in records}
-    files["bank.json"] = json_bytes(dict(game="U33J", slots=bank.slots, declarations=records))
+    files["bank.json"] = json_bytes(dict(game="U33J", slots=bank.slots,
+                                         saveSignatureUtc=p.structure.U33J_SIGNATURE_UTC,
+                                         declarations=records))
     files["symbols.json"] = json_bytes(symbols)
     for name, data in files.items():
         dest = private(root / name)

@@ -17,7 +17,7 @@ import struct
 import subprocess
 import threading
 
-from . import names
+from . import names, structure
 
 gcx = names.gcx
 import romlib  # noqa: E402  (gcx imports the shared tools path)
@@ -101,6 +101,11 @@ class _Bank:
         image = gcx.Image(rom)
         self.symbols = names.bindings()
         _check(image.base + ROM == TEXT and image.body + ROM == CODE + 4, "unexpected section layout")
+        meta = structure.inspect(rom, gcx.IMAGE-ROM, image.base)
+        _check(meta["textEnd"]+ROM == TEXT_END and meta["bodySizeAt"]+ROM == CODE,
+               "unexpected GCX section boundaries")
+        _check(structure.signature(structure.U33J_SIGNATURE_UTC) == rom[gcx.IMAGE-ROM:DIRECTORY-ROM],
+               "save signature does not reassemble")
         self.text_count = (image.sections[2] - image.sections[1]) // 4
         self.slots = len(image.procs)
         self.main = image.body + image.body_size + 4 + ROM
@@ -400,7 +405,8 @@ def summary():
                 main=bank.records[0]["status"], mainBytes=bank.records[0]["size"],
                 codeBytes=sum(row["size"] for row in rows),
                 matchedBytes=sum(row["size"] for row in rows if row["status"] == "matched"),
-                linkedBytes=TEXT-DIRECTORY+8, preservedBytes=4, unknownBytes=CODE-TEXT_END,
+                linkedBytes=TEXT-gcx.IMAGE+8+len(structure.alignment(TEXT_END)),
+                saveSignatureUtc=structure.U33J_SIGNATURE_UTC, preservedBytes=0, unknownBytes=4,
                 totalBytes=TEXT-gcx.IMAGE+END-TEXT_END)
 
 
@@ -442,7 +448,8 @@ def _verify_image(rom, bank, records, directory, code):
     _check(rom[a:a+len(code)-main+4] == code[main-4:], "linked main differs from compiled source")
 
 
-def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE, text_count=None):
+def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE, text_count=None,
+            save_signature_utc=structure.U33J_SIGNATURE_UTC):
     """Compile all sources, then apply in memory. Return (image bytes, JSON report).
 
     'overlay' keeps the original body base and unrelated addresses, redirecting
@@ -453,10 +460,14 @@ def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE,
     the script sections. Set free_start to reserve a prefix of the ROM tail.
     For new dialogue IDs, pass text_count from dialogue.rebuild. The additional
     table and payload extents are checked against the supplied image.
+    Changing save_signature_utc makes the main save incompatible with U33J.
+    Keep the default unless intentionally starting a separate save series.
     """
     bank = _bank()
     _check(layout in ("auto", "linked", "overlay", "redirect"), "expected auto, linked, overlay or redirect")
+    signature = structure.signature(save_signature_utc)
     if layout == "redirect":
+        _check(save_signature_utc == structure.U33J_SIGNATURE_UTC, "redirect cannot change the save signature")
         _check(isinstance(edits, dict) and 0 not in edits and 1 not in edits,
                "redirect does not permit main or ID 1")
     _check(type(free_start) is int and FREE <= free_start <= LIMIT and not free_start % 4,
@@ -493,7 +504,10 @@ def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE,
             free = max(free, end)
         if rom[address-ROM:end-ROM] != data:
             ranges.append(dict(start=address, end=end, what=label))
-            out[address-ROM:end-ROM] = data
+        out[address-ROM:end-ROM] = data
+
+    write(gcx.IMAGE, signature, "save signature")
+    write(TEXT_END, structure.alignment(TEXT_END), "text alignment")
 
     def compiled(pid):
         if not pid:
@@ -544,7 +558,7 @@ def rebuild(edits, rom=None, *, layout="auto", allow_new=False, free_start=FREE,
     ranges.sort(key=lambda r: (layout == "redirect" and r["start"] < FREE, r["start"]))
     report = dict(layout=layout, body=start+4, freeStart=free_start, freeUsed=free-free_start, added=additions,
                   aliases=bank.aliases-len(additions), ranges=ranges,
-                  changes=changes)
+                  changes=changes, saveSignatureUtc=save_signature_utc)
     if layout == "linked" and (ranges or additions):
         ids = bank.order[:-1] + tuple(additions) + (0,)
         report["order"] = [[start + compiled(pid), pid] for pid in ids]
