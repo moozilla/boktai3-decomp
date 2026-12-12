@@ -308,6 +308,52 @@ def scene(scene_id, edits=None, report=None, *, actor_state=None):
 
 def edit(pid, address, values, source=None, *, base=None, allow_shared=False):
     """Change direct integer roles on a placement call, preserving all other source."""
+    return _edit(pid, address, values, source, base, allow_shared, False)
+
+
+def route(scene_id, entrance, *, stage_id=None):
+    """Pair one observed stock transition with its matching placement on arrival.
+
+    Guards are reported, never evaluated. This cannot prove that the destination
+    is reachable with a particular save, story state or dungeon assignment.
+    """
+    bank = p._bank()
+    p._id(scene_id, bank)
+    p._check(type(entrance) is int and 0 <= entrance <= 32767, "expected an entrance number")
+    if stage_id is not None:
+        stage_id = stage(stage_id)["id"]
+    matches = {}
+    for item in stages(scene_id):
+        if stage_id is not None and item["id"] != stage_id:
+            continue
+        for edge in item["arrivals"]:
+            if (edge["room"] and edge["scene"] == scene_id and edge["entrance"] == entrance
+                    and edge["kind"] == "arrival"):
+                matches.setdefault(item["id"], []).append(edge)
+    p._check(matches, "no direct stock arrival for this scene, stage and entrance")
+    p._check(len(matches) == 1, "several stages use this arrival, supply stage_id")
+    sid, edges = next(iter(matches.items()))
+    placement = []
+    for site in scene(scene_id)["sites"]:
+        if site["kind"] != "entrance" or site["deferred"]:
+            continue
+        if site["args"].get("entrance", site["args"].get("appearance")) == entrance:
+            placement.append({k: site[k] for k in ("id", "line", "address", "helper", "guards", "args")})
+    p._check(placement, "no corresponding stock player placement at this entrance")
+    return dict(scene=scene_id, stage=sid, key=bank.stage_index[sid]["key"], entrance=entrance,
+                arrivals=edges, placements=placement)
+
+
+def retarget(pid, address, to_scene, entrance, source=None, *, stage_id=None, base=None, allow_shared=False):
+    """Repoint one explicit door or transition, preserving guards, callbacks and trigger."""
+    dest = route(to_scene, entrance, stage_id=stage_id)
+    values = {k: dest[k] for k in ("scene", "entrance", "stage")}
+    result = _edit(pid, address, values, source, base, allow_shared, True)
+    result["route"] = dest
+    return result
+
+
+def _edit(pid, address, values, source, base, allow_shared, transition):
     bank = p._bank()
     p._id(pid, bank)
     p._check(pid and pid not in KINDS, "choose the call in the room, outside shared placement helpers")
@@ -330,9 +376,19 @@ def edit(pid, address, values, source=None, *, base=None, allow_shared=False):
     p._check(call["target"] in KINDS, "address does not select a placement helper")
     original = _site(bank, pid, start, call, call["args"])
     roles = {name: slot-1 for slot, name in _roles(bank, call["target"]).items()}
+    if transition:
+        p._check(original["kind"] in ("door", "transition") and
+                 stage_ids.destination(call, bank.symbols["procs"]) is not None and
+                 original["types"].get("entrance") == "number", "expected a direct literal door or transition")
     replacements = []
     for name, value in values.items():
         slot = roles.get(name)
+        if transition and name == "scene":
+            ref = call["args"][slot]
+            p._check(ref[0] == "ref" and len(ref) == 4, "expected a direct scene reference")
+            target = bank.symbols["procs"].get(value, {}).get("name") or str(value)
+            replacements.append((ref[2], ref[3], target))
+            continue
         p._check(name in original["editable"],
                  f"{name} is not a direct editable integer")
         bits = 16 if name in ("x", "y", "z", "dx", "dz", "height", "destination_x", "destination_z") else 32

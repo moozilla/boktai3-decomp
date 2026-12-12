@@ -11,6 +11,7 @@ function calls(id, source, symbols) {
   const marks = [], spans = [], locations = new WeakMap(), out = [];
   marks.operands = new WeakMap();
   marks.keyLiterals = new WeakMap();
+  marks.refLiterals = new WeakMap();
   const proc = parse(source, symbols, marks);
   check(proc.id === (id || null), "unexpected declaration");
   const bytes = compile(proc);
@@ -30,6 +31,8 @@ function calls(id, source, symbols) {
     if (t) return ["number",x.value,t.start,t.end];
     const k = marks.keyLiterals.get(x);
     if (k) return ["key",x.value,k.start,k.end];
+    const ref = marks.refLiterals.get(x);
+    if (ref) return ["ref",x.value,ref.start,ref.end];
     if (["number","key","text","ref","arg"].includes(x.kind)) return [x.kind,x.value];
     return [x.kind,null];
   }

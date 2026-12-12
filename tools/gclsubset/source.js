@@ -152,6 +152,7 @@ const GclSource = (M => {
         const value = kind === "key" ? this.key() : kind === "ref" ? this.target() : this.integer();
         const node = {kind, value};
         if (numericKey) this.marks?.keyLiterals?.set(node, {start, end:this.previousEnd});
+        if (kind === "ref") this.marks?.refLiterals?.set(node, {start, end:this.previousEnd});
         this.expect(")");
         return node;
       }
