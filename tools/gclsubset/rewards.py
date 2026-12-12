@@ -180,3 +180,46 @@ def trial(*, doll=True, save="0005.sav"):
                 ready=sum(s["frames"] for s in steps[:-4]),
                 chapters=[dict(at=sum(s["frames"] for s in steps[:-2]), name="Open the chest")],
                 rewards=[dict(id=210, row=4, category=10, item=8)] if doll else [])
+
+
+def restore_edits():
+    """Let a room reload check the same five Prison Guardian rows as the drop."""
+    src = p.describe(2811)["source"]
+    call = "table: text(210), count: 3, start: 4"
+    p._check(src.count(call) == 1, "expected the three-row guardian restore call in 2811")
+    return {2811: src.replace(call, call.replace("count: 3", "count: 5"))}
+
+
+def restore_ips():
+    """Repair 2811 in place. No trial or changes to item data."""
+    from . import fixed
+
+    return fixed.ips(restore_edits())
+
+
+def restore_trial(completed=3, *, fixed=False, save="0005.sav"):
+    """Stage one unclaimed drop in the Guardian room on a copy of save 0005.
+
+    'completed' is the number of earlier laps whose drop was collected.
+    Use 2 for the last photo, 3 or 4 for either potion. The setup writes
+    persistent bits each time that room loads. Use restore_ips for play.
+    """
+    p._check(type(completed) is int and 0 <= completed <= 4, "expected 0..4 prior clears")
+    p._check(type(fixed) is bool, "expected a boolean fixed option")
+    photos = sum(1 << i for i in (3, 0, 11)[:completed])
+    setup = [f"$playthrough_lap = {completed};", f"$photo_mask = {photos};"]
+    for i in range(5):
+        setup.extend((f"$item_placed[{6+i}] = {int(i <= completed)};",
+                      f"$item_collected[{6+i}] = {int(i < completed)};",
+                      f"$item_collected_this_lap[{6+i}] = 0;"))
+    src = p.describe(2810)["source"]
+    call = "@restore_prison_guardian_reward();"
+    p._check(src.count(call) == 1, "expected the guardian room setup in 2810")
+    changes = {2810: src.replace(call, "\n  ".join([*setup, call]))}
+    if fixed:
+        changes.update(restore_edits())
+    project = trial(doll=False, save=save)
+    del project["rewards"]
+    project["chapters"][0]["name"] = "Check the Guardian's reward"
+    project["scripts"] = [dict(id=pid, source=body) for pid, body in changes.items()]
+    return project
