@@ -5,10 +5,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 if __package__:
-    from .assets import common_tiles, gear, runtime_tables
+    from .assets import common_tiles, gear, registry_time, runtime_tables
     from . import romlib
 else:
-    from assets import common_tiles, gear, runtime_tables
+    from assets import common_tiles, gear, registry_time, runtime_tables
     import romlib
 
 
@@ -32,6 +32,7 @@ class Source:
 
 
 SOURCES = (
+    Source("registry-time", registry_time.START, registry_time.END, registry_time, "Actor registry timestamp"),
     Source("common", common_tiles.START, common_tiles.END, common_tiles, "Common OBJ frames"),
     Source("gear", gear.START, gear.END, gear, "Equipment and item records"),
     Source("runtime", runtime_tables.START, runtime_tables.END, runtime_tables, "Engine and palette tables"),

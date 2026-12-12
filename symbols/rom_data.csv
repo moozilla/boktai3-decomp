@@ -13,7 +13,7 @@ start,end,kind,unit,identified,evidence
 0857D8D8,08602CA0,sound,Songs,545736,"song headers and 5525 track streams, decoded to MPlayDef-style text (datafmt m4a_songs)"
 08602CA0,08603300,tables,Library and orbit records,1632,"Orbit callbacks, compiler names, RFU, EEPROM, RTC, libm, locale and section fill (symbols/c_rodata.csv and tools/assets/object_data.py)"
 08603300,08604998,actors,Actor registry,5784,"keyed_callbacks: data/actor_registry.csv"
-08604998,0860499C,other,Word after actor registry,0,Between the actor sentinel and the palette controller callbacks
+08604998,0860499C,other,Actor registry timestamp,4,Probable Unix time after every trilogy registry sentinel. Independent script dates in tools/trilogy.
 0860499C,086136F0,tables,Dispatch tables,60756,"C arrays in symbols/c_rodata.csv including TilemapPanel_Initialize graphics and terrain, plus monster book display records"
 086136F0,086137AE,tables,Sound test music menu,190,Ordered song numbers with signed terminator
 086137AE,08613BC4,tables,Sound test effects menu,1046,Ordered song numbers with signed terminator

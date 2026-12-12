@@ -141,6 +141,11 @@ narrow glyphs, then wide glyphs (`tools/b12text.py font ROM`).
 
 ### 4.3 Script image and text banks
 
+The [trilogy scanner](../tools/trilogy/layout.py) now finds the script
+directory via the resource type, including the keyed directory in B1.
+The comparison of [registry and script timestamps](../notes/registry-date_2026-12-12.md)
+uses nine builds. The JP B2 addresses below refer to revision 1.
+
 All B2 ROMs have one `gcx` image with the B3 layout (`{timestamp, proc table, 0xFFFFFFFF,
 4 section offsets}`; `tools/b12text.py gcx ROM`):
 

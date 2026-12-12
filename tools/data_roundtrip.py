@@ -24,7 +24,7 @@ map (C091 MP maps), sprite (CB05 packages, the 98F5 large sprites), animation
 (922E anm sequences), m4a (PCM and wave samples, voicegroups, keysplit tables, the
 player table, the song table); song headers and track streams are the datafmt
 m4a_songs range; gclsubset/director (cutscene messages and all pointer levels);
-romsource (common OBJ sheets, forging, items and runtime tables), objects
+romsource (registry date, common OBJ sheets, forging, items and runtime tables), objects
 (compiler filenames, library references, newlib and orbit callbacks),
 c (ROM data a C unit defines as .rodata, symbols/c_rodata.csv).
 Unknown fields stay as raw named numbers in the

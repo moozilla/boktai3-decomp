@@ -420,9 +420,9 @@ fields inside known records are examples.
   views. `tests/tools/test_runtime_tables.py` verifies every lookup,
   neighboring keys, the highlight cycle and solar limits under mGBA.
 
-Two unread objects still lack a verified format. The word at 0824E1A4
-equals the numeric origin in the particle-random helpers. It has no
-known reader at this address. The word at 08604998 is after the actor
-registry's zero sentinel and before the palette callbacks. Neither earns
-credit for matching or format identification. The existing evidence on
-file boundaries is in [rodata6](../notes/rodata6_2026-12-09.md).
+The [actor registry timestamp](../notes/registry-date_2026-12-12.md)
+at 08604998 is identified by comparing nine builds across the trilogy.
+The date of the script image, which controls save compatibility, is
+stored separately. The word at 0824E1A4 equals a constant used in the
+particle-random helpers. Its role here remains unverified. See
+[rodata6](../notes/rodata6_2026-12-09.md) on the original file boundaries.
