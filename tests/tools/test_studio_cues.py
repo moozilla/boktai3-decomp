@@ -36,6 +36,9 @@ class Cues(unittest.TestCase):
         self.assertEqual(data["edits"], [])
         self.assertEqual(self.opening["cast"], data["scene"]["cast"])
         self.assertIn("blink", data["poses"]["first-call"])
+        self.assertNotIn("thumbnails", data)
+        thumbnail = stage.direct(dict(self.request, thumbnails=True))["thumbnails"]["first-call"]
+        self.assertEqual(len(thumbnail["rows"]), 32)
         self.assertEqual(stage.expand(dict(self.project, scenes=[data["scene"]]), []), scripts)
 
     def test_signed_move_preserves_sound_and_other_actions(self):

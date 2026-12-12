@@ -266,7 +266,8 @@ export function createScriptPanel({ session, execute, toast, pane }) {
       const origin = status.recent.find(r => r.id === entry)?.frame;
       const version = status.revision;
       const scripts = await project();
-      const { edits, ...shot } = await api('direct', { project: { scripts, sprites, backdrops }, entry, changes, expect });
+      const { edits, ...shot } = await api('direct', { project: { scripts, sprites, backdrops }, entry, changes, expect,
+        thumbnails: !!cmd.thumbnails });
       if ((await session.command({ action: 'scripts' })).revision !== version)
         throw new Error('The project changed. Read the scene again.');
       shot.called = origin;

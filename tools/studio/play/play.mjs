@@ -3,6 +3,7 @@ import { createSession } from './session.mjs';
 import { createModPanel } from './mods.mjs';
 import { createScriptPanel, api } from './scripts.mjs';
 import { createRooms } from './rooms.mjs';
+import { createCues } from './cues.mjs';
 import { createLines } from './lines.mjs';
 import { createTrials } from './trials.mjs';
 import { createTrace } from './trace.mjs';
@@ -29,12 +30,13 @@ let catalog, diagram = [], active, all = false, first = 0, sounds = false, toast
 let timeline = [], marks = [], seeking = false, holding = null;
 const pictures = new Map();
 function pane(name) {
-  for (const [tab, section] of [['actors', 'objects'], ['room', 'room'], ['script', 'story'], ['words', 'words'], ['mods', 'mods'], ['trace', 'trace']]) {
+  for (const [tab, section] of [['actors', 'objects'], ['room', 'room'], ['script', 'story'], ['words', 'words'], ['cues', 'cues'], ['mods', 'mods'], ['trace', 'trace']]) {
     $(section).hidden = name !== tab;
     $('view-' + tab).setAttribute('aria-pressed', name === tab);
   }
   $('desk').classList.toggle('writing', name !== 'actors');
   $('outline').hidden = name !== 'actors' || !active;
+  $('cue-trail').hidden = name !== 'cues';
   $('desk').classList.toggle('mapping', name === 'room');
   $('desk').classList.toggle('tracing', name === 'trace');
 }
@@ -72,6 +74,7 @@ function report(error) {
   } else toast(text, true);
 }
 const run = f => (...args) => Promise.resolve().then(() => f(...args)).catch(report);
+const cues = createCues({ session, scripts, execute, pane, run, point, toast });
 const lines = createLines({ api, session, scripts, execute, pane, run });
 const trials = createTrials({ session, scripts, lines, mods, pictures, reset: resetView, api, execute, run, toast,
   catalog: () => catalog });
@@ -113,6 +116,7 @@ function resetView(keepDrafts = false) {
   pictures.clear();
   scripts.reset(keepDrafts);
   lines.reset();
+  cues.reset();
   rooms.reset();
   mods.reset();
   comparison.reset();
@@ -142,6 +146,7 @@ async function load(save) {
 }
 function renderState(s) {
   scripts.setScene(s.scene);
+  cues.update(s);
   mods.update(s);
   const label = catalog.labels[s.scene];
   const item = catalog.checkpoints.find(c => c.name === session.checkpoint);
@@ -391,6 +396,7 @@ async function execute(cmd) {
       await mods.restore();
     }
     if (['step', 'pause', 'edit', 'move'].includes(cmd.action) || (change && !cmd.preview)) await rooms.refresh();
+    if (!cmd.preview && (result.restored || result.changedIds)) await cues.refresh();
     if (result.witness) trace.present(cmd, result);
     if (result.interrupted) toast('Input interrupted. You have control.');
   }

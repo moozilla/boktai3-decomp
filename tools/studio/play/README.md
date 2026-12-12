@@ -757,6 +757,13 @@ script call. A room change with `load` must come last.
    to keep editing the old path. Use `studio_export_ips` for a local
    patch, or Save project for editable source.
 
+In a tab opened on the same project, choose **Motion**. Pick an actor
+and use the scene clock to find a movement. Select a destination in
+the list or drag its dot over the running game's picture while paused.
+Change the time or pose, then choose **Apply & replay**. Use **See arrival**
+to jump to the end of that move. Disable **Show on screen** to hide
+the guide. Captures always read the underlying pixels.
+
 The saved file contains ordinary GCL. Studio reads the two procedures
 back to get the cues. If they contain custom commands that the scene
 editor would lose, Studio leaves them alone. Edit them in Scripts.

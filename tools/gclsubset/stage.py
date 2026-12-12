@@ -339,4 +339,14 @@ def direct(request):
         _check(edits, "the scene is unchanged")
     assets = _assets(project)
     poses = {r["name"]: list(assets[r["sprite"]][1]) for r in shot["cast"]}
-    return dict(scene=shot, poses=poses, revision=_digest(sources), edits=edits)
+    result = dict(scene=shot, poses=poses, revision=_digest(sources), edits=edits)
+    if request.get("thumbnails"):
+        result["thumbnails"] = {}
+        for item in project["sprites"]:
+            sprite = sprites.preset(item) if isinstance(item, str) else item
+            for row in shot["cast"]:
+                if row["sprite"] == sprite["name"]:
+                    pose = assets[row["sprite"]][1][row["pose"]]
+                    result["thumbnails"][row["name"]] = dict(
+                        rows=sprite["frames"][pose]["rows"], colors=sprite["colors"])
+    return result

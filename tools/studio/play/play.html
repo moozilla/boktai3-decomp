@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/static/common.css">
 <link rel="stylesheet" href="/play/play.css">
 <link rel="stylesheet" href="/play/rooms.css">
+<link rel="stylesheet" href="/play/cues.css">
 <link rel="stylesheet" href="/play/trace.css">
 </head>
 <body>
@@ -30,6 +31,7 @@
         <div id="viewport">
           <canvas id="screen" width="240" height="160" tabindex="0" aria-label="Playable Boktai 3 scene"></canvas>
           <div id="outline" hidden><span></span></div>
+          <canvas id="cue-trail" width="1440" height="960" hidden aria-label="Drag a destination to change the path"></canvas>
           <div id="ghost" hidden></div>
         </div>
         <div id="loading"><span id="message">Loading the checkpoint…</span><button id="build" hidden>Prepare the game</button></div>
@@ -77,7 +79,7 @@
     <aside id="details" aria-label="Explore the current scene">
       <div id="live"><span class="indicator"></span><strong id="mode">Loading</strong><span id="counter"></span>
         <a id="script" title="Open this scene's GCL in Studio" hidden></a></div>
-      <div id="views"><button id="view-actors" aria-pressed="true">Actors</button><button id="view-room" aria-pressed="false">Room</button><button id="view-script" aria-pressed="false">Scripts <span id="edit-count"></span></button><button id="view-words" aria-pressed="false">Text</button><button id="view-trace" aria-pressed="false">Trace</button><button id="view-mods" aria-pressed="false">Live mods <span id="mod-dot"></span></button></div>
+      <div id="views"><button id="view-actors" aria-pressed="true">Actors</button><button id="view-room" aria-pressed="false">Room</button><button id="view-script" aria-pressed="false">Scripts <span id="edit-count"></span></button><button id="view-cues" aria-pressed="false" hidden>Motion</button><button id="view-words" aria-pressed="false">Text</button><button id="view-trace" aria-pressed="false">Trace</button><button id="view-mods" aria-pressed="false">Live mods <span id="mod-dot"></span></button></div>
       <div id="objects">
       <div class="pad">
         <div class="row"><h2>In this scene</h2><button id="tasks" class="link" aria-pressed="false">All tasks</button></div>
@@ -175,6 +177,35 @@
             <pre id="room-diff" hidden></pre>
           </div>
           <p id="room-result" role="status">Choose an object in the room.</p>
+        </div>
+      </section>
+      <section id="cues" class="pad" hidden>
+        <div class="row">
+          <h2>Scene motion</h2>
+          <select id="cue-scene" aria-label="Choose a scene"></select>
+          <button id="cue-gcl" class="link">Open script</button>
+        </div>
+        <p id="cue-status" role="status"></p>
+        <div id="cue-body" hidden>
+          <div class="row"><label for="cue-clock">Scene time</label><output id="cue-time" for="cue-clock"></output></div>
+          <input type="range" min="0" id="cue-clock" aria-label="Jump to a scene tick">
+          <div id="cue-lanes"></div>
+          <div class="row"><h2 id="cue-noun">Path</h2>
+            <label><input type="checkbox" id="cue-show" checked> Show on screen</label>
+          </div>
+          <div id="cue-list"></div>
+          <form id="cue-edit" hidden>
+            <div class="row"><strong id="cue-action">Move</strong><button class="link" type="button" id="cue-go">See arrival</button></div>
+            <div id="cue-fields">
+              <label>End X<input type="number" id="cue-x" min="-64" max="303" required></label>
+              <label>End Y<input type="number" id="cue-y" min="-64" max="223" required></label>
+              <label>Ticks<input type="number" id="cue-duration" min="1" max="3600" required></label>
+              <label>Pose<select id="cue-pose"></select></label>
+            </div>
+            <div class="row"><span id="cue-help">Drag a dot on the game to move it.</span>
+              <button class="link" type="button" id="cue-reset">Reset</button>
+              <button type="submit" id="cue-apply">Apply &amp; replay</button></div>
+          </form>
         </div>
       </section>
       <section id="words" class="pad" hidden>
