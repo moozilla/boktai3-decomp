@@ -74,10 +74,10 @@ def _change(source, old, new):
     return source.replace(old, new)
 
 
-def prologue(book, *, destination=None):
+def prologue(book, *, destination=None, lines=cursor_scene.Lines()):
     """The cursor, first choice and a walk across the real exit."""
     destination = destination or Entrance(2803, 57, 24)
-    edits = cursor_scene.scripts(book, travel=True, arrival=False)
+    edits = cursor_scene.scripts(book, travel=True, arrival=False, lines=lines)
     edits.update(_procedures({16007: "  " + destination.transfer()}))
     return edits
 

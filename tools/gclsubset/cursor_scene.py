@@ -5,6 +5,7 @@ The resulting JSON includes a room script read from the user's ROM. Keep it
 in build/. No save is distributed or modified by this script.
 """
 import argparse
+from dataclasses import dataclass
 import json
 
 from . import dialogue, project, sprites
@@ -44,18 +45,27 @@ def _speak(page, callback):
             f"@message_then(ref({callback}));")
 
 
-def scripts(book, *, travel=False, arrival=True):
+@dataclass(frozen=True)
+class Lines:
+    hello: tuple = ('Cursor:\n"I meant to click PLAY.\nI missed."',
+                    '"I knocked a spark loose.\nWas it yours?"')
+    question: tuple = ("Where does the spark go?", "My heart", "My sword")
+    life: str = '"Catch! Break the stone\nand hold A. That should\nget your heart going."'
+    energy: str = '"There! Cut it open,\nthen hold A to soak up\nthe sunlight."'
+    cancel: str = '"Mind if I keep it?\nI could use a nightlight."'
+
+
+def scripts(book, *, travel=False, arrival=True, lines=Lines()):
     """Append dialogue to a Book and return editable {procedure ID: GCL}.
 
     Room 2799's normal exits are replaced for the trial. The temporary low
     meters make both pickups visible on the same starting save.
     """
-    hello = book.message('Cursor:\n"I meant to click PLAY.\nI missed."',
-                         '"I knocked a spark loose.\nWas it yours?"')
-    ask = book.choice("Where does the spark go?", "My heart", "My sword")
-    life = book.message('"Catch! Break the stone\nand hold A. That should\nget your heart going."')
-    energy = book.message('"There! Cut it open,\nthen hold A to soak up\nthe sunlight."')
-    later = book.message('"Mind if I keep it?\nI could use a nightlight."')
+    hello = book.message(*lines.hello)
+    ask = book.choice(*lines.question)
+    life = book.message(lines.life)
+    energy = book.message(lines.energy)
+    later = book.message(lines.cancel)
     room = project.describe(2799)["source"]
     if room.count("@2800();") != 1:
         raise ValueError("expected the entrance call in 2799")
