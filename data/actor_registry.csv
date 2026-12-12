@@ -92,7 +92,7 @@ key,callback,name
 233F,0815AD25,Player_EnableStatGaugeFromScript
 2354,08228235,SaveData_GetCounterA
 2388,081BA5D1,WorldMap_Create
-23F4,0806F2CD,SceneState_ResetRuntimeFields
+23F4,0806F2CD,GameState_ResetBikeRecords
 24E1,08197891,Nidhoggr_CreateCutscene
 2502,08020F1D,SceneMessages_ConsumeSignal
 2571,08072831,SceneActorScript_SetManagerModeFromScript
@@ -239,7 +239,7 @@ key,callback,name
 4FD1,08070911,SceneActorRegistry_HaltPlacementFlaggedActors
 5153,08202609,MuspellHead_CreateFromScript
 515D,0816B735,GameState_SetFloorFromScript
-5234,0811D66D,GameState_RecordChallengeScoreFromScript
+5234,0811D66D,GameState_RecordCourseTimeFromScript
 5276,081E53C5,TutorialOtenko_BeginPositionedEffect
 52BF,082116A9,CollectionMenu_Create
 5335,0815A5E9,ScriptActor_SetLifeFromScript
@@ -321,7 +321,7 @@ key,callback,name
 71C6,0822D449,Inventory_ResetItemsFromScript
 71E7,08006E99,ChoiceMenu_ReloadFromScript
 723E,0803B6B9,WirelessResultPanel_Create
-7245,0811D359,GameState_ClearSlots7A8FromScript
+7245,0811D359,GameState_ClearBikeOptions
 727F,08030BE9,MessageWindow_SetDisplayModeFromScript
 7300,0806352D,Shop_CreateAccessoryShop
 730A,080213AD,SceneCommands_StartTask
@@ -549,7 +549,7 @@ C12D,0815CA89,ScriptActor_SetAnimationFromScript
 C15E,082267D1,Camera_PanToActorFromScript
 C1F2,080707ED,SceneActorRegistry_RestoreScriptActorFieldAA
 C233,0815D235,ScriptActor_StartAimHoldAVariant2FromScript
-C272,0811D63D,GameState_RecordChallengeRankFromScript
+C272,0811D63D,GameState_RecordCourseRankFromScript
 C281,081C5001,MoveSequence_Create
 C3A7,0815A579,ScriptActor_SetLifeEnergyFromScript
 C3BC,08091E1D,Slime_Create
@@ -700,7 +700,7 @@ F426,08204705,Statue_Create
 F5EB,0815F4F5,Player_Create
 F639,082109D9,Popbud_Create
 F661,08054C65,DisplayTrack_HideFromScript
-F6CF,0811D54D,GameState_ResetChallengeRecords
+F6CF,0811D54D,GameState_ResetCourseRecords
 F6D3,0819A65D,PaletteCycleBackground_Create
 F836,080E6815,Dog_Create
 F86E,081D75AD,OptionMenu_Create

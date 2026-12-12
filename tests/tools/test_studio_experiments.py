@@ -163,6 +163,8 @@ class FieldTests(unittest.TestCase):
     def test_real_target_layout_and_bound(self):
         x = fields.measure("gPlayers[0]->position.x")
         self.assertEqual((x.address, x.offsets, x.width, x.signed), (0x02000580, (0, 0x30), 2, True))
+        damage = fields.measure("gPlayers[3]->pendingDamage")
+        self.assertEqual((damage.offsets, damage.width, damage.signed), ((12, 0x442), 2, False))
         with self.assertRaisesRegex(ValueError, "array index"):
             fields.measure("gPlayers[4]->position.x")
         with self.assertRaises(ValueError):

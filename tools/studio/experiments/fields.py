@@ -139,6 +139,10 @@ def measure(path):
     if not re.fullmatch(r"[\w/.-]+\.h", header) or ".." in header.split("/") or not (ROOT / "include" / header).is_file():
         raise ValueError(f"{root} has no shared type declaration")
     typed_view = None
+    # slots.h owns the array and forward-declares Player. The full header
+    # includes that same array declaration and supplies its element layout.
+    if root == "gPlayers" and len(parts) > 1:
+        header = "player/player.h"
     if root in TYPED_VIEWS and len(parts) > 1 and not parts[0][2] and parts[1][0] == "->":
         header, typed_view = TYPED_VIEWS[root]
     source, depth, indices = layout_request(parts, header, typed_view)
