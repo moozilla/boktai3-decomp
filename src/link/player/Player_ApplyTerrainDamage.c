@@ -2,79 +2,47 @@
 #include "engine/engine.h"
 #include "system/game_state/game_state_flags.h"
 #include "player/player.h"
-#include "objects/scene_object.h"
 #include "player/cues/player_cue.h"
-#include "player/player_slot_status.h"
 #include "link/session/link_session_state.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
-#include "scene/terrain/terrain_cell_probe.h"
-#include "scene/terrain/terrain_sampling.h"
+#include "player/terrain_damage.h"
 
-extern struct AreaEffectLinkState *gLinkSession;
-
-static inline u32 Busy(struct Player *p)
-{
-    u32 r;
-    u16 a = p->active;
-    r = 0;
-    if (a != 0) {
-        if (p->sceneMode == 3)
-            r = 1;
-    }
-    return r;
-}
-
-s32 Div(s32, s32);
 void Player_SetTetherMode(struct Player *, s32, s32);
 s32 LinkPlayer_BeginTerrainRecovery(struct Player *);
-s32 DamageNumberDisplay_Show(void *, u32, u32, void *, void *, u32);
 void SceneHud_SetTimedState(u32, s32, s32, u32, u32, s32);
 
-s32 Player_ApplyTerrainDamage(struct Player *p)
+s32 Player_ApplyTerrainDamage(struct Player *player)
 {
-    struct TerrainCell *data;
-    u32 flash;
+    u32 flags = Player_TerrainFlags(player);
+    u32 flashLife;
 
-    data = cellProps(Terrain_GetCellIndex((struct ContactPosition *)&p->position));
-    if ((SceneCell_GetFlags((struct SceneCell *)data) & 0x40) && p->tetherStatusFlags == 0) {
+    if ((flags & TERRAIN_CELL_BLOCKS_MOVEMENT) && !player->tetherStatusFlags) {
         if (GameState_TestWorldFlags(0x4000))
-            Player_SetTetherMode(p, 0x22, 0);
+            Player_SetTetherMode(player, 0x22, 0);
         else
-            Player_SetTetherMode(p, 0x21, 0);
-        p->pendingDamage = 0;
-        goto one;
-    }
-    flash = 0;
-    if (p->pendingDamage) {
-        s32 bit = SceneActorDamage_LocalPlayer();
-        if (((s16)p->lastContactFlags >> bit) & 1)
-            flash = 1;
-    }
-    if (p->terrainClampApplied)
-        p->pendingDamage += LinkPlayer_BeginTerrainRecovery(p);
-    if (p->positionResetValue == 0 && p->movementModifierKind == 1 && p->movementModifierActive) {
-        Player_SetStatusBits(&p->statusFlags, 0x200);
-        if (++p->terrainDamageTimer >= Div(0x3c, p->movementModifierActive)) {
-            p->pendingDamage += 10;
-            p->terrainDamageTimer = 0;
+            Player_SetTetherMode(player, 0x21, 0);
+        player->pendingDamage = 0;
+    } else {
+        flashLife = 0;
+        if (player->pendingDamage) {
+            s32 bit = SceneActorDamage_LocalPlayer();
+            if (((s16)player->lastContactFlags >> bit) & 1)
+                flashLife = 1;
         }
+
+        if (player->terrainClampApplied)
+            player->pendingDamage += LinkPlayer_BeginTerrainRecovery(player);
+        if (!player->positionResetValue)
+            Player_AccumulateTerrainDamage(player);
+        if (player->pendingDamage && !Player_IsActiveInSceneMode(player, 3))
+            Player_ApplyPendingDamage(player);
+        player->pendingDamage = 0;
+
+        if (flashLife)
+            SceneHud_SetTimedState(PlayerCue_Messages(player)->receiverIdentifier, player->life,
+                                   player->maxLife, 10, 0, -1);
+        if (player->life)
+            return 0;
     }
-    if (p->pendingDamage) {
-        if (p == 0 || !Busy(p)) {
-            DamageNumberDisplay_Show(&p->collider, p->pendingDamage, 0, &p->position,
-                                     &p->movementRequestTarget, 0);
-            if (p->life < p->pendingDamage)
-                p->life = 0;
-            else
-                p->life -= p->pendingDamage;
-        }
-    }
-    p->pendingDamage = 0;
-    if (flash)
-        SceneHud_SetTimedState(PlayerCue_Messages(p)->receiverIdentifier, p->life, p->maxLife, 10,
-                               0, -1);
-    if (p->life != 0)
-        return 0;
-one:
     return 1;
 }
