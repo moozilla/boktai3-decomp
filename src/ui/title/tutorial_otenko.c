@@ -1822,7 +1822,6 @@ void TutorialOtenko_UpdateRotatingAnimation9(struct ActorAnimController *p)
 
 void TutorialOtenko_UpdateFinishingAnimation(struct ActorAnimController *p)
 {
-    s32 i;
     if (take(p)) {
         p->state = 10;
         Anim_SetSequence(&p->anim, p->arg, 10, 0, p->last);
@@ -1833,19 +1832,7 @@ void TutorialOtenko_UpdateFinishingAnimation(struct ActorAnimController *p)
     if (p->done) {
         if (p->releaseControl)
             ScriptUtility_ClearControlFlag();
-        p->obj.flags |= 1;
-        TutorialOtenko_SetState(p, 1, 2);
-        for (i = 0; i < 16; i++) {
-            struct ActorChildCallbackView *child =
-                (struct ActorChildCallbackView *)&p->children[i].fn;
-            if (child->flags & 4) {
-                void (*fn)(void *, void *) =
-                    (void (*)(void *, void *))TutorialOtenko_OnInteractionChildUpdate;
-                u8 one = 1;
-                child->fn = fn;
-                child->flags |= one;
-            }
-        }
+        TutorialOtenko_EnterHiddenState(p);
     }
 }
 
