@@ -3810,6 +3810,67 @@ def gotos_before(wd, func, uid, limit=4, src=None, lines=None):
     return hits[-limit:]
 
 
+@by_dumps("u.i.greg", "names.txt")
+def reload_order(wd, func):
+    """Include deleted placeholders so a real reload that later vanished still bounds its span."""
+    import loopdump
+    path = os.path.join(wd, "u.i.greg")
+    if not os.path.exists(path):
+        return []
+    with open(path) as f:
+        section = loopdump.function_section(f.read(), dump_func(wd, func))
+    if not section:
+        return [uid for uid, _, _ in insn_list(wd, "greg")]
+    return [int(m[1]) for m in re.finditer(
+        r"^\((?:insn|jump_insn|call_insn|note(?= .*NOTE_INSN_DELETED))(?:/\w)* (\d+) ", section, re.M)]
+
+
+@by_dumps("names.txt", "u.i.loop", "u.i.lreg", "u.i.greg")
+def deleted_reload_sets(wd, func):
+    """Choice -> (evidence for a high-register SET deleted during reload, hoisted UID or None).
+
+    An absent UID alone is insufficient. Require the deletion note, the original
+    SET, the allocator's hard register and an actual scratch choice. Only trace
+    a hoist back through a matching destination UID *and* pseudo.
+    """
+    import loopdump
+    func = dump_func(wd, func)
+    choices = reload_records(wd, func)
+    if not choices:
+        return {}
+
+    def section(p):
+        path = os.path.join(wd, "u.i." + p)
+        if not os.path.exists(path):
+            return ""
+        with open(path) as f:
+            return loopdump.function_section(f.read(), func) or ""
+
+    gone = set(map(int, re.findall(r"^\(note (\d+) .*NOTE_INSN_DELETED\)", section("greg"), re.M)))
+    if not any(uid in gone for _, uid, *_ in choices):
+        return {}
+    sets = {int(u): int(p) for u, p in re.findall(
+        r"^\(insn(?:/\w)* (\d+) \d+ \d+ \(set \(reg(?:/\w)*:\w+ (\d+)\)", section("lreg"), re.M)}
+    origins = {(int(new), int(p)): int(old) for old, p, new in re.findall(
+        r"^Insn (\d+): regno (\d+) .* moved to (\d+)\b", section("loop"), re.M)}
+    assigned = alloc_records(wd, func, global_order=True)
+    names = pseudo_names(wd, func)
+    out = {}
+    for k, uid, scratch, _, _ in choices:
+        p = sets.get(uid)
+        rec = assigned.get(p)
+        if uid not in gone or not rec or not 8 <= rec[-1] <= 12:
+            continue
+        origin = origins.get((uid, p))
+        name = f" ({names[p]})" if p in names else ""
+        detail = (f"choice #{k} took r{scratch} for insn {uid}, p{p}{name} in r{rec[-1]}. "
+                  "The set is gone in greg. Its scratch choice still counts in the rotation.")
+        if origin is not None:
+            detail += f" loop.c moved insn {origin} here. Test with AGBCC_NOMOVE={origin}."
+        out[k] = (detail, origin)
+    return out
+
+
 def explain_spill(wd, func, k, want, got, nm, at, indent="    "):
     """Why reload choice K took GOT and what gives the ROM's WANT: the spill set as the choice saw it, the
     concrete AGBCC_SPILL shift (and so which register the previous choice must have taken), or why no
@@ -3839,7 +3900,11 @@ def explain_spill(wd, func, k, want, got, nm, at, indent="    "):
         print(f"{indent}the scan starts after {rn(took)}, the register the previous choice took"
               + (" (" + "; ".join(f"#{q} {rn(g)} for {at(u)}" for q, u, g, _, _ in reversed(prev)) + ")"
                  if prev else ""))
-    pos = {u: i for i, (u, _, _) in enumerate(insn_list(wd, "greg"))}
+    erased = deleted_reload_sets(wd, func)
+    for q, *_ in reversed(prev):
+        if q in erased:
+            print(indent + erased[q][0])
+    pos = {u: i for i, u in enumerate(reload_order(wd, func))}
     lo, hi = pos.get(prev[-1][1], -1) if prev else -1, pos.get(x["uid"], 1 << 30)
     inh = [r for r in inherit_records(wd, func) if lo <= pos.get(r[0], -2) <= hi]
     if inh:
@@ -4361,6 +4426,14 @@ def score(src, func, env, full=False, *, keep_bytes=False):
     _, _, sizes = inventory()
     rom_code = load_rom(verify=False)[off(addr):off(addr) + sizes[rom_name(src, func)]]
     if mine == rom_code:  # the listing can misalign a literal pool at a 2-byte offset; bytes decide
+        # A full score promises a current work directory. An earlier
+        # failure (or a successful plain listing) can have left a diff.
+        if full:
+            for artifact in ("diff.txt", "diff.json"):
+                try:
+                    os.remove(os.path.join(info["wd"], artifact))
+                except FileNotFoundError:
+                    pass
         info.update(counts="MATCH" + (" [-g compile]" if info.get("g_only") else ""), shape=0, fuzzy=100.0)
         return 0, info
     with contextlib.redirect_stdout(io.StringIO()):
@@ -4431,9 +4504,9 @@ def rotation_hints(src, wd, func, rel, k, d, regs, order):
     hard = hard_of(wd)
     text = open(os.path.join(ROOT, src)).read().splitlines()
     cl = sorted({lines[u] for u in span if lines.get(u)})
-    print(f"    between reload {k - 1} (line {prev[3] if prev else '?'}) and {k} (line {cur[3]}): the ROM's"
-          f" rotation is {d} step(s) on (list {' '.join('r%d' % r for r in regs)}), so it made more (or"
-          f" fewer, mod {len(regs)}) reload choices here. C lines in the span: {', '.join(map(str, cl))}")
+    print(f"    between reload {k - 1} (line {prev[3] if prev else '?'}) and {k} (line {cur[3]})"
+          f" a shift of {d} step(s) on ({' '.join('r%d' % r for r in regs)}) helped."
+          f" Check the preceding choices on C lines {', '.join(map(str, cl)) or 'unknown'}.")
     used_lines = set(lines.values())
     fl = function_lines(text, func)
     pins = [i + 1 for i, t in enumerate(text) if re.search(r"register\b[^;]*asm\s*\(", t)
@@ -4996,8 +5069,10 @@ def cmd_spill(src, func, env):
         regs = next(iter(xs.values()))["regs"]
     reg_text = ", ".join("r%d" % r for r in regs)
     diff_path = os.path.join(wd, "diff.json")
-    if not os.path.exists(diff_path):  # a match writes no diff: report the rotation and stop
+    if info["counts"].startswith("MATCH"):  # full scores on a match skip report()
         print(f"{func}: MATCH; {len(rel)} reload register choices, spill registers {reg_text}")
+        for detail, _ in deleted_reload_sets(wd, info["obj_name"]).values():
+            print("  " + detail)
         return 0
     rows = json.load(open(diff_path))
     bad = [pos[r["uid"]] for r in rows if r["tag"] != "=" and r["uid"] in pos]
@@ -5047,8 +5122,22 @@ def cmd_spill(src, func, env):
     if skipped and best:
         print(f"  over the budget, not tried: choices {', '.join('#%d' % k for k in sorted(skipped)[:12])}"
               + (" ..." if len(skipped) > 12 else ""))
-    for k, d in accepted:
-        rotation_hints(src, wd, info["obj_name"], rel, k, d, regs, order)
+    if accepted:
+        erased = deleted_reload_sets(wd, info["obj_name"])
+        spans = reload_order(wd, info["obj_name"])
+        for k, d in accepted:
+            if k - 1 in erased:
+                detail, origin = erased[k - 1]
+                print("    " + detail)
+                # A single rotation fix and a specific preceding movement
+                # make a testable prediction. Check motion independently of
+                # the rotation, respecting both the budget and caller knobs.
+                if (origin is not None and len(accepted) == 1 and not best and tried < budget
+                        and not {"AGBCC_NOMOVE", "AGBCC_MOVE", "AGBCC_SPILL"} & env.keys()):
+                    _, control = score(src, func, dict(env, AGBCC_NOMOVE=str(origin)))
+                    tried += 1
+                    print(f"    without a rotation override, AGBCC_NOMOVE={origin} gives {control['counts']}.")
+            rotation_hints(src, wd, info["obj_name"], rel, k, d, regs, spans)
     inh = inherit_records(wd, info["obj_name"])
     if inh and best:
         lines = uid_lines(wd)
