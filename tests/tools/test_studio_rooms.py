@@ -93,7 +93,9 @@ class RoomTests(unittest.TestCase):
         from assets import saves
         from play.staging import CALLERS, select, staging_save
         import tempfile
-        callbacks = {1775: "ref(2207)", 1777: "ref(2207)", 1797: "ref(2207), ref(2207), ref(2210)"}
+        shop = f"ref({scripts.source(2207)['name']})"
+        save = f"ref({scripts.source(2210)['name']})"
+        callbacks = {1775: shop, 1777: shop, 1797: f"{shop}, {shop}, {save}"}
         self.assertEqual(CALLERS.keys(), callbacks.keys())
         with tempfile.TemporaryDirectory() as d:
             temp = Path(d) / "trial.sav"

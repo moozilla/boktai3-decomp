@@ -46,9 +46,10 @@ TOOLS = {
                          schema({"search": TEXT, "gear": {"type": "object"},
                                  "outfit": {"type": "array", "minItems": 4, "maxItems": 4,
                                             "items": {"type": ["integer", "null"]}}}), "equipment"),
-    "studio_try_project": ("Park the current game and open an equipment or course project. Use version=1, "
-                           "optional save, scripts and steps, and gear with tables keyed by decimal IDs "
-                           "or courses. Keep dataOnly IPS for the data without trial scripts.",
+    "studio_try_project": ("Park the current game and open a version=1 project. Choose save, scripts=[{id,source}] "
+                           "(new slots allowed), optional sprites=['cursor'] or custom art objects, texts=[{id,text}] "
+                           "(append consecutive IDs starting at 9977), english='release' or 'revised' if imported, "
+                           "gear or courses. Optional steps and stepsFrom='power-on' reproduce a take.",
                            schema({"project": {"type": "object"}, "discard": BOOL}, ["project"]), "try_project"),
     "studio_demonstrate": ("Play a project's recorded example using the game's input clock. Optional until is "
                            "the absolute read count in the example. Set fast for rapid playback. Keyboard "
@@ -121,7 +122,7 @@ TOOLS = {
                                     "when": choice("next", "entrance", "here"), "preview": BOOL}, ["id"]), "apply_script"),
     "studio_revert_script": ("Return one procedure to its original code, optionally replaying the entrance.",
                              schema({"id": NUMBER, "when": choice("next", "entrance", "here")}, ["id"]), "revert_script"),
-    "studio_export_ips": ("Build an IPS from scripts, courses and equipment. dataOnly excludes scripts. coursesOnly selects only courses. "
+    "studio_export_ips": ("Build an IPS from scripts, dialogue, art, courses and equipment. dataOnly excludes scripts. coursesOnly selects only courses. "
                           "Live actor field changes are transient and are excluded.", schema({"coursesOnly": BOOL, "dataOnly": BOOL}), "export_ips"),
     "studio_compare": ("Pause and replay this take from boot in mGBA using the current script IPS. "
                        "Compare input, scene, player, HUD and random index at every read plus the final screen. "

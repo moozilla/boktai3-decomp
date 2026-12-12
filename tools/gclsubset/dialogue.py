@@ -144,16 +144,23 @@ class Book:
         return [dict(id=key, text=value) for key, value in self.texts.items()]
 
 
-def _original(key, entries, stock, rom):
+def _original(key, entries, stock, rom, reference):
     """Reject binary data and edits to another patch's text or pointer."""
     word = stock[key]
     p._check(word & _TEXT, f"entry {key} is binary")
     start = _DATA + (word & table_data.MASK)
-    end = (_DATA + (stock[key+1] & table_data.MASK)) if key+1 < FIRST else p.TEXT_END
-    old = p._bank().rom[start-p.ROM:end-p.ROM]
-    p._check(entries[key] == word and old == rom[start-p.ROM:end-p.ROM],
+    # A translated directory can be unsorted. A string ends at its
+    # terminator. The next pointer may belong to a fixed binary table.
+    start -= p.ROM
+    stop = reference.find(b"\0", start)
+    p._check(_DATA-p.ROM <= start <= stop, f"unterminated original text {key}")
+    end = stop + 1
+    if reference is p._bank().rom:
+        end = ((_DATA + (stock[key+1] & table_data.MASK)) if key+1 < FIRST else p.TEXT_END) - p.ROM
+        p._check(stop < end, f"unterminated text {key}")
+    p._check(entries[key] == word and reference[start:end] == rom[start:end],
              f"conflicting edit to text {key}")
-    return old[:old.index(0)+1]
+    return reference[start:stop+1]
 
 
 def _verify_table(rom, count, free_start):
@@ -181,9 +188,11 @@ def _verify_table(rom, count, free_start):
     return table
 
 
-def rebuild(edits, rom=None, *, free_start=p.FREE):
+def rebuild(edits, rom=None, *, free_start=p.FREE, reference=None):
     """Redirect existing text IDs or append consecutive IDs from FIRST.
 
+    With an explicit reference (a translated base cartridge), expect the
+    original text and pointer from that base. Binary IDs always come from U33J.
     Append a completion record if a new sequence lacks one. Pass the report's
     textCount and freeStart + freeUsed to project.rebuild. The image and ordered
     ROM write ranges are suitable for a fresh boot. For a paused live session,
@@ -197,6 +206,12 @@ def rebuild(edits, rom=None, *, free_start=p.FREE):
     if rom is None:
         rom = original
     stock = table_data._directory(original)
+    if reference is None:
+        reference = original
+        base = stock
+    else:
+        base = table_data._directory(reference)
+        p._check(all((a ^ b) & _TEXT == 0 for a, b in zip(stock, base)), "changed binary/text types")
     entries = table_data._directory(rom)
     existing = sorted(k for k in edits if k < FIRST)
     added = sorted(k for k in edits if k >= FIRST)
@@ -205,7 +220,7 @@ def rebuild(edits, rom=None, *, free_start=p.FREE):
     for key in added + existing:
         data, info = _inspect(edits[key])
         if key < FIRST:
-            old = _original(key, entries, stock, rom)
+            old = _original(key, entries, base, rom, reference)
             if data == old:
                 continue
             p._check(old.endswith(b"<END>\0") == info["complete"], f"text {key} changes END")

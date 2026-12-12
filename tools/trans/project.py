@@ -140,7 +140,7 @@ def _config(stock, directory, cells):
     return bytes(out), {"mode": "C", "functions": report}
 
 
-def build_project(directory=DEFAULT, *, layers=None, archive=False, edits=None, revised=False):
+def build_project(directory=DEFAULT, *, layers=None, archive=False, edits=None, revised=False, builtin_config=False):
     """Return a full cartridge image and a component-by-component report."""
     stock = load_rom()
     path = Path(directory)
@@ -165,7 +165,10 @@ def build_project(directory=DEFAULT, *, layers=None, archive=False, edits=None, 
             image, report = strings.build(stock, strings.load(path), meta["bank"]["zeroPadding"], edits)
         elif layer == "config_menu_fix":
             module = _archive if archive else _config
-            image, report = module(stock, path, _read(path / "config" / "background.json"))
+            # Web trials must never compile locally edited C from an
+            # imported project. Use only the checked-in UI replacements.
+            code = HERE if builtin_config and not archive else path
+            image, report = module(stock, code, _read(path / "config" / "background.json"))
         else:
             image, report = graphics.build(stock, layer, _read(path / "art" / (layer + ".json")))
         result.add(layer, image, report)

@@ -90,6 +90,10 @@ export function createTrials({ session, scripts, mods, pictures, reset, catalog,
     $('course-tools').hidden = !project;
     if (project) {
       const gear = trial.project.gear;
+      const story = trial.setup.story;
+      $('ride-edit').hidden = !!story && !course && !gear;
+      $('ride-export').hidden = !!story && !course && !gear && !trial.project.texts &&
+        !trial.project.english && !trial.project.sprites;
       $('trial-room').textContent = course ? 'Coffin Bike · ' + trial.setup.course : 'Equipment trial · ' + save;
       $('ride-edit').textContent = course ? 'Course editor ↗' : 'Equipment in Atlas ↗';
       $('ride-edit').href = course ? '/bike?id=' + trial.setup.course : trial.project.back || '/atlas';
@@ -99,6 +103,15 @@ export function createTrials({ session, scripts, mods, pictures, reset, catalog,
         'Hold A and S for L + R, then steer with ↑ and ↓. Export just the data or include the launch scripts.' :
         'This trial uses a temporary inventory. ' + (state.recording ? 'Play the example or press a key to take control. ' : '') +
         'Gear-only IPS leaves the story and trial scripts out.';
+      if (story) {
+        const { texts, sprites, english } = trial.project;
+        $('trial-room').textContent = (trial.project.title || 'Story') + ' · ' + save;
+        $('ride-export').textContent = 'Assets only';
+        const pieces = [english && 'English · ' + english, texts && texts.length + ' text entries',
+          sprites && sprites.length + ' sprites', trial.scripts.length && trial.scripts.length + ' scripts'];
+        $('parked-info').textContent = pieces.filter(Boolean).join(' · ') +
+          (state.recording ? '. Play the example or take over with the keyboard.' : '.');
+      }
     } else $('parked-info').textContent = 'Room ' + parked.scene + ' is paused at frame ' + parked.frame +
       '. You can return with the script changes. Progress stays separate.';
     if (trial.setup?.changes?.length) $('parked-info').textContent += ' Trial only · ' +
@@ -169,7 +182,7 @@ export function createTrials({ session, scripts, mods, pictures, reset, catalog,
     });
   }
   async function loadProject(project) {
-    if (project?.version !== 1 || (!Array.isArray(project.courses) && !project.gear)) throw new Error('Choose an equipment or course project');
+    if (project?.version !== 1) throw new Error('Choose a version 1 Studio project');
     if (parked && !await confirmExit(true, false)) return;
     await execute({ action: 'try_project', project, discard: true });
   }

@@ -7,12 +7,14 @@ import { createPollLog } from './poll-log.mjs';
 import { liveScripts } from './live-scripts.mjs';
 import { liveMods } from './live-mods.mjs';
 import { liveActors } from './live-actors.mjs';
+import { englishMenu } from './live-english.mjs';
 
 // One command path for the player and the MCP client. Everything, including
 // snapshot restoration, runs synchronously in the game's VBlank import.
 export function createDirector({ g, ex, tools, control, send, redraw, startSave, runMod, initialScripts, initialWatch, free, course, project }) {
   const history = createRewind(ex);
   const scripts = liveScripts(g, ex.memory, free);
+  if (project?.english) englishMenu(g);
   if (initialScripts?.length) scripts.planMany(initialScripts)();
   const log = createPollLog(g, control);
   const demo = recording(project, g.keyMask);

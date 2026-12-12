@@ -4,14 +4,17 @@ import hashlib
 import re
 
 from . import ROM, saves
-from . import course
+from . import course, story
 
 
-def compile_assets(rom, courses=None, gear=None):
+def compile_assets(rom, courses=None, gear=None, content=None):
     """Apply fixed tables, relocate variable data and reserve space for scripts."""
     from gclsubset import project
-    image = rom
-    patches, warnings = [], []
+    inputs = story.content(content if content is not None else {})
+    reference = story.edition(inputs["english"]) if "english" in inputs else None
+    image = reference or rom
+    patches = story.pages(rom, image) if reference is not None else []
+    warnings = []
     free = project.FREE
     if gear is not None:
         from assets import gear as equipment
@@ -25,7 +28,7 @@ def compile_assets(rom, courses=None, gear=None):
         free = layout["free"]
         patches.extend(layout["patches"])
         warnings.extend(layout["warnings"])
-    return image, dict(patches=patches, free=free, warnings=warnings)
+    return story.finish(image, dict(patches=patches, free=free, warnings=warnings), inputs, reference)
 
 
 def playback(value):
@@ -68,9 +71,10 @@ def launch(data):
     if not isinstance(name, str) or name not in saves():
         raise ValueError("Choose a local checkpoint")
     rows, gear = value.get("courses"), value.get("gear")
-    if rows is None and gear is None:
-        raise ValueError("Choose a course or equipment project")
-    _, layout = compile_assets(ROM.read_bytes(), rows, gear)
+    inputs = story.content(value)
+    if rows is None and gear is None and not inputs and not (value.get("scripts") or value.get("edits")):
+        raise ValueError("Choose a project with scripts, art, text, equipment or a course")
+    _, layout = compile_assets(ROM.read_bytes(), rows, gear, inputs)
     first = rows[0]["id"] if rows else None
     # The editor reads these as edits. Saved files use scripts.
     # An explicitly supplied list always wins over a trial shortcut.
@@ -79,7 +83,8 @@ def launch(data):
         edits = courses.trial(first) if first is not None else []
     if not isinstance(edits, list):
         raise ValueError("Expected a list of procedure edits")
-    scripts = compile_many(edits, layout["free"]) if edits else []
+    scripts = compile_many(edits, layout["free"], additions=True, text_count=layout["textCount"],
+                           limit=layout["limit"]) if edits else []
     outfit = value.get("outfit")
     if outfit is not None and (first is not None or gear is None):
         raise ValueError("An outfit requires an equipment project without a course")
@@ -94,9 +99,13 @@ def launch(data):
         setup = dict(gear=True, outfit=outfit, staged=True)
     else:
         body = saves()[name].read_bytes()
-        setup = dict(gear=True, staged=False)
+        setup = dict(staged=False)
+        if gear is not None:
+            setup["gear"] = True
+    if inputs or (first is None and gear is None):
+        setup["story"] = True
     setup["digest"] = hashlib.sha256(body).hexdigest()
-    recipe = dict(version=1, save=name, **playback(value))
+    recipe = dict(version=1, save=name, **playback(value), **inputs)
     if isinstance(value.get("title"), str) and 0 < len(value["title"]) <= 48:
         recipe["title"] = value["title"]
     if gear is not None:

@@ -7,6 +7,12 @@ const showName = row => row.name?.startsWith('proc_') ? 'Procedure ' + row.id : 
 const memoryAddress = n => '0x' + n.toString(16).padStart(8, '0').toUpperCase();
 const actions = new Set(['script', 'scripts', 'apply_script', 'revert_script', 'export_ips', 'place_player', 'project', 'apply_scripts']);
 
+export function storyContent(project) {
+  if (!project) return undefined;
+  const { texts, sprites, english } = project;
+  if (texts || sprites || english) return { texts, sprites, english };
+}
+
 export async function api(action, payload) {
   const response = await fetch('/api/play/script/' + action, {
     method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'application/json' },
@@ -71,7 +77,8 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     });
   }
   async function read(id, address) {
-    const [base, { edit }] = await Promise.all([api('source', { id, address }), session.command({ action: 'active', id })]);
+    const { edit } = await session.command({ action: 'active', id });
+    const base = edit ? {} : await api('source', { id, address });
     const row = { ...base, ...edit, edited: !!edit };
     if (edit) {
       // The last allocation may predate this edit. Only highlight a line
@@ -158,7 +165,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
     selectors(id);
     $('procedure').textContent = showName(row);
     $('pid').value = id;
-    $('full-script').hidden = false;
+    $('full-script').hidden = row.oldSize === 0;
     $('full-script').href = '/scripts#' + id;
     const call = state.recent.find(t => t.id === id);
     const statement = row.statement;
@@ -186,6 +193,18 @@ export function createScriptPanel({ session, execute, toast, pane }) {
   async function project() {
     const { edits } = await session.command({ action: 'room_edits' });
     return edits.map(({ id, source }) => ({ id, source })).sort((a, b) => a.id - b.id);
+  }
+  // A story can include new procedures that call each other. Recheck
+  // references across the whole live set, but install only the changes.
+  async function compileSet(sources, removed, free, parked = false) {
+    let context;
+    if (session.project && !parked) {
+      const changing = new Set([...sources, ...removed].map(e => e.id));
+      context = { texts: session.project.texts, english: session.project.english,
+        scripts: (await project()).filter(e => !changing.has(e.id)) };
+    }
+    if (!sources.length && !context) return [];
+    return (await api('compile_many', { edits: sources, free, context })).scripts;
   }
   async function applyAll(cmd, parked = false) {
     const send = parked ? session.parkedCommand : session.command;
@@ -215,7 +234,7 @@ export function createScriptPanel({ session, execute, toast, pane }) {
         }
       }
       if (active.size > 128) throw new Error('A project can contain up to 128 changes');
-      const compiled = sources.length ? (await api('compile_many', { edits: sources, free: status.free })).scripts : [];
+      const compiled = await compileSet(sources, remove, status.free, parked);
       const edits = [...remove, ...compiled];
       if (version !== serial) throw new Error('The selected script changed while compiling');
       const latest = await send({ action: 'scripts' });
@@ -246,20 +265,19 @@ export function createScriptPanel({ session, execute, toast, pane }) {
       return cmd.packets ? row : small;
     }
     if (cmd.action === 'export_ips') {
-      const list = await sync();
-      const edits = await Promise.all(list.edits.map(async ({ id }) => {
-        const { edit } = await session.command({ action: 'active', id });
-        return { id, source: edit.source };
-      }));
+      // Fetch one consistent snapshot even when there are more scripts
+      // than the worker can queue commands.
+      const edits = await project();
       const courses = session.courses, gear = cmd.coursesOnly ? undefined : session.project?.gear;
       if (cmd.coursesOnly && !courses) throw new Error('Open a course project first');
       if (cmd.dataOnly && !session.project) throw new Error('Open a project with data first');
       const dataOnly = cmd.coursesOnly || cmd.dataOnly;
-      const { patch, ...receipt } = await api('export', { edits: dataOnly ? [] : edits, courses, gear });
+      const content = cmd.coursesOnly ? undefined : storyContent(session.project);
+      const { patch, ...receipt } = await api('export', { edits: dataOnly ? [] : edits, courses, gear, content });
       if (cmd.download) {
         const a = document.createElement('a');
         a.download = !session.project ? 'boktai3-scripts.ips' : !dataOnly ? 'boktai3-trial.ips' :
-          gear ? courses ? 'boktai3-data.ips' : 'boktai3-gear.ips' : 'boktai3-course.ips';
+          content ? 'boktai3-assets.ips' : gear ? courses ? 'boktai3-data.ips' : 'boktai3-gear.ips' : 'boktai3-course.ips';
         a.href = 'data:application/octet-stream;base64,' + patch;
         a.click();
       }
@@ -286,12 +304,14 @@ export function createScriptPanel({ session, execute, toast, pane }) {
         const text = changeText(cmd, previous.source);
         if (text === previous.source) throw new Error('The script is unchanged');
         if (drafts.has(id) && drafts.get(id) !== text) throw new Error('This tab has a different draft for the same script');
-        const compiled = await api('compile', { id, source: text, free: status.free });
+        const [compiled] = await compileSet([{ id, source: text }], [], status.free);
         if (cmd.preview) {
           message('Compiled ' + compiled.size + ' bytes. The game is unchanged.');
           return { id, preview: true, size: compiled.size, oldSize: previous.size, source: text };
         }
         edit = { ...compiled, source: text, placement: position };
+      } else if (session.project) {
+        await compileSet([], [edit], status.free);
       }
       if (version !== serial) throw new Error('The selected script changed while compiling');
       message(entrance ? 'Playing the entrance…' : 'Installing the new procedure…');
@@ -301,7 +321,11 @@ export function createScriptPanel({ session, execute, toast, pane }) {
       busy = false;
       buttons();
     }
-    if (opened()) await open(cmd.id, undefined, { pause: false });
+    if (opened() && cmd.action === 'revert_script' && current?.oldSize === 0) {
+      current = null;
+      actorMode();
+      await sync();
+    } else if (opened()) await open(cmd.id, undefined, { pause: false });
     else await sync();
     const notice = cmd.action === 'revert_script' ? 'Original script restored' :
       (cmd.when === 'here' ? 'Replayed your controls' : cmd.when === 'entrance' ? 'Replayed the entrance' : 'Installed for the next call');

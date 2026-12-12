@@ -4,7 +4,7 @@ import hashlib
 import json
 import threading
 
-from . import CACHE, ROM
+from . import CACHE, ROM, story
 
 _compile = threading.Lock()
 _replay = threading.Lock()
@@ -59,11 +59,36 @@ def sources_for(edits):
     return sources
 
 
-def compile_many(edits, start=None):
+def compile_many(edits, start=None, *, additions=False, text_count=None, limit=None, context=None):
     from gclsubset import project
-    sources = sources_for(edits)
-    compiled = project.compile_redirects(sources, project.FREE if start is None else start)
+    sources = sources_for(edits) if edits or not context else {}
+    compiled = project.compile_redirects(sources, project.FREE if start is None else start,
+                                        allow_new=additions, text_count=text_count,
+                                        limit=project.LIMIT if limit is None else limit,
+                                        context=sources_for(context) if context else None)
     return [dict(row, source=sources[row["id"]]) for row in compiled]
+
+
+def compile_live(data):
+    """Validate against live procedure sources without reallocating their bodies."""
+    from gclsubset import dialogue, project
+    if "context" not in data:
+        return compile_many(data["edits"], data["free"])
+    value = data["context"]
+    if not isinstance(value, dict) or not isinstance(value.get("scripts"), list):
+        raise ValueError("Invalid script context")
+    inputs = story.content(value)
+    count = dialogue.FIRST
+    if "texts" in inputs:
+        added = {k: text for k, text in story.texts(inputs["texts"]).items() if k >= count}
+        if added:
+            _, layout = dialogue.rebuild(added)
+            count = layout["textCount"]
+    if not data["edits"] and not value["scripts"]:
+        return []
+    return compile_many(data["edits"], data["free"], additions=True, text_count=count,
+                        limit=story.ART_START if "english" in inputs else project.LIMIT,
+                        context=value["scripts"])
 
 
 def stage(data):
@@ -91,23 +116,27 @@ def stage(data):
                 scripts=compile_many(edits) if edits else [])
 
 
-def export(edits, courses=None, gear=None):
+def export(edits, courses=None, gear=None, content=None):
     from gclsubset import project
     import forge
     base = image = ROM.read_bytes()
     from .projects import compile_assets
-    image, layout = compile_assets(base, courses, gear)
+    inputs = story.content(content if content is not None else {})
+    image, layout = compile_assets(base, courses, gear, inputs)
     free = layout["free"]
-    if edits or courses is None and gear is None:
-        image, _ = project.rebuild(sources_for(edits), rom=image, layout="redirect", free_start=free)
+    if edits or courses is None and gear is None and not inputs:
+        image, report = project.rebuild(sources_for(edits), rom=image, layout="redirect", free_start=free,
+                                        allow_new=True, text_count=layout["textCount"])
+        if free + report["freeUsed"] > layout["limit"]:
+            raise ValueError("Script package reaches the English map artwork")
     patch = forge.ips_patch(base, image)
     key = hashlib.sha256(patch).hexdigest()
     path = CACHE / "exports" / key
     path.mkdir(parents=True, exist_ok=True)
     (path / "changes.ips").write_bytes(patch)
     (path / "scripts.json").write_text(json.dumps(edits, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
-    if courses is not None or gear is not None:
-        source = dict(version=1, scripts=edits)
+    if courses is not None or gear is not None or inputs:
+        source = dict(version=1, scripts=edits, **inputs)
         if courses is not None:
             source["courses"] = courses
         if gear is not None:
@@ -145,7 +174,7 @@ def route(h, local_page):
             with _replay:
                 result = replay(data["tape"], data.get("save"), data.get("edits", []), data.get("setup"),
                                 courses=data.get("courses"), gear=data.get("gear"),
-                                equipment_sample=data.get("equipmentSample"))
+                                equipment_sample=data.get("equipmentSample"), content=data.get("content"))
             return h.send(200, result)
         with _compile:
             if action == "source":
@@ -166,11 +195,11 @@ def route(h, local_page):
             elif action == "stage":
                 result = stage(data)
             elif action == "compile_many":
-                result = dict(scripts=compile_many(data["edits"], data["free"]))
+                result = dict(scripts=compile_live(data))
             elif action == "compile":
                 result = compile_one(data["id"], data["source"], data["free"])
             elif action == "export":
-                result = export(data["edits"], data.get("courses"), data.get("gear"))
+                result = export(data["edits"], data.get("courses"), data.get("gear"), data.get("content"))
             else:
                 raise ValueError("Unknown script action")
         h.send(200, result)

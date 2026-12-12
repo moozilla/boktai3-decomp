@@ -140,8 +140,8 @@ def _equipment_report(browser, edited, control):
                 first=equipment(edited, 0))
 
 
-def replay(tape, save, edits, setup=None, *, courses=None, gear=None, equipment_sample=None):
-    args = (tape, save, edits, setup, courses)
+def replay(tape, save, edits, setup=None, *, courses=None, gear=None, equipment_sample=None, content=None):
+    args = (tape, save, edits, setup, courses, content)
     if gear is None or equipment_sample is None:
         return _replay(*args, gear, False)
     # Change only the equipment tables. Both ROMs retain launch scripts,
@@ -163,7 +163,7 @@ def replay(tape, save, edits, setup=None, *, courses=None, gear=None, equipment_
     return result
 
 
-def _replay(tape, save, edits, setup, courses, gear, inventory):
+def _replay(tape, save, edits, setup, courses, content, gear, inventory):
     from emu.harness_path import harness
     from showcase.rom import ips
     from PIL import Image
@@ -174,7 +174,7 @@ def _replay(tape, save, edits, setup, courses, gear, inventory):
     if save is not None and not checkpoint:
         raise ValueError("Choose one of this checkout's saves")
     with _compile:
-        patch = export(edits, courses, gear) if edits or courses or gear is not None else None
+        patch = export(edits, courses, gear, content) if edits or courses or gear is not None or content else None
     CACHE.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
         out = Path(tmp)
@@ -188,7 +188,7 @@ def _replay(tape, save, edits, setup, courses, gear, inventory):
             elif "outfit" in setup and checkpoint is not None:
                 from .outfits import battery as equip
                 battery = equip(save, setup["outfit"])
-            elif setup.get("gear") and checkpoint is not None:
+            elif (setup.get("gear") or setup.get("story")) and checkpoint is not None:
                 battery = checkpoint.read_bytes()
             else:
                 battery = staging_save(save, setup["scene"], setup["entrance"], setup.get("assist", True))

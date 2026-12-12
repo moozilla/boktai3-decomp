@@ -1,5 +1,6 @@
 // Hold the two end frames separately. Only compare the screens after the
 // input reads have been compared. PPU timing and port video can differ.
+import { storyContent } from './scripts.mjs';
 const $ = id => document.getElementById(id);
 const labels = { keys: 'Buttons', scene: 'Scene', life: 'Saved life', x: 'X', y: 'Height', z: 'Z',
   playerLife: 'Player life', energy: 'Energy', randomIndex: 'Random table index', hudPage: 'HUD page',
@@ -180,6 +181,7 @@ export function createComparison({ session, execute, api }) {
     const stamp = ++generation;
     pending = true;
     $('compare').disabled = true;
+    const content = storyContent(session.project);
     const save = session.checkpoint, setup = session.setup, courses = session.courses, gear = session.project?.gear;
     try {
       if (!session.paused) await session.command({ action: 'pause' });
@@ -190,15 +192,15 @@ export function createComparison({ session, execute, api }) {
       $('rom-shot').hidden = true;
       $('wait').hidden = false;
       $('wait').textContent = 'Running the game…';
-      $('check-place').textContent = (save || 'New game') + (setup?.gear ? ' / Equipment trial' : setup ? ' / Trial ' + setup.scene + ' via ' + setup.entrance : '') + '  /  Frame ' + frame;
-      $('rom-label').textContent = edits.length || courses || gear ? 'mGBA · patched game' : 'mGBA · original game';
+      $('check-place').textContent = (save || 'New game') + (setup?.story ? ' / Story project' : setup?.gear ? ' / Equipment trial' : setup ? ' / Trial ' + setup.scene + ' via ' + setup.entrance : '') + '  /  Frame ' + frame;
+      $('rom-label').textContent = edits.length || courses || gear || content ? 'mGBA · patched game' : 'mGBA · original game';
       $('check-results').hidden = true;
       $('check-title').textContent = 'Replaying in mGBA…';
       $('check-note').textContent = 'Studio is running a fresh copy with the same save and inputs. You can close this window and keep playing.';
       $('review').textContent = 'Checking frame ' + frame + ' in mGBA…';
       $('review').hidden = false;
       if (display && !dialog.open) dialog.showModal();
-      const result = await api('compare', { save, tape, edits, setup, courses, gear, equipmentSample });
+      const result = await api('compare', { save, tape, edits, setup, courses, gear, equipmentSample, content });
       const pixels = await compareScreens(port, result.image);
       if (stamp !== generation) throw new Error('Checkpoint changed during replay');
       show(result, pixels);

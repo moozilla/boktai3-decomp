@@ -248,37 +248,46 @@ def compile_redirect(pid, source, start):
     return compile_redirects({pid: source}, start)[0]
 
 
-def compile_redirects(edits, start):
-    """Compile a group of existing procedures in one pass, in request order.
+def compile_redirects(edits, start, *, allow_new=False, text_count=None, context=None, limit=LIMIT):
+    """Compile a group of procedures in one pass, in request order.
 
-    Calls go through stable IDs. Validate every operand against the original
-    bank and reserve aligned storage before the live game sees any change.
+    Calls go through stable IDs. Check the resulting project, including
+    unmodified live procedures supplied as context. Only allocate space
+    for the changed bodies. This lets an existing caller keep its address
+    when its new callee changes, and catches a dangling call on removal.
     Export independently rebuilds the complete image and its directory.
     """
     bank = _bank()
-    _check(isinstance(edits, dict) and 0 < len(edits) <= 128, "choose 1 to 128 procedures")
-    _check(type(start) is int and FREE <= start < LIMIT and not start % 4,
+    if text_count is None:
+        text_count = bank.text_count
+    if context is None:
+        context = {}
+    _check(type(text_count) is int and bank.text_count <= text_count <= 32768,
+           "invalid live text count")
+    _check(isinstance(edits, dict) and isinstance(context, dict) and not edits.keys() & context.keys()
+           and 0 < len(edits) + len(context) <= 128, "choose 1 to 128 procedures")
+    _check(type(limit) is int and type(start) is int and FREE <= start < limit <= LIMIT and not start % 4,
            "replacement must start at an aligned address in the ROM tail")
     units = []
-    for pid, source in edits.items():
-        _id(pid, bank)
+    for pid, source in {**edits, **context}.items():
+        _id(pid, bank, new=allow_new)
         _check(pid > 1, "redirect does not permit main or ID 1")
         _check(isinstance(source, str) and 0 < len(source) <= MAX_SOURCE,
                f"proc {pid}: expected 1..{MAX_SOURCE} source characters")
         units.append(dict(id=pid, source=source))
     _, _, records = _compile(units, None, bank.symbols)
-    _validate(records, bank.records, bank.text_count, bank.symbols)
+    _validate(records, bank.records.keys() | records.keys(), text_count, bank.symbols)
     result = []
     for pid in edits:
         row = records[pid]
         _annotate(row, start, bank.symbols)
         offset = start - (CODE + 4)
         _check(0 < offset < 1 << 24, "invalid procedure offset")
-        _check(0 < row["size"] <= 65535 and start + row["size"] <= LIMIT, "replacement too large")
+        _check(0 < row["size"] <= 65535 and start + row["size"] <= limit, "replacement too large")
         _check(not any(bank.rom[start-ROM:start-ROM+row["size"]]), "occupied cartridge space")
         result.append(dict(id=pid, name=row["name"], address=start, size=row["size"],
-                           oldSize=bank.records[pid]["size"], entry=(row["locals"] << 24) | offset,
-                           data=row["data"], packets=row["packets"], variables=_descriptors(bank, row["fields"], pid)))
+                           oldSize=bank.records.get(pid, {}).get("size", 0), entry=(row["locals"] << 24) | offset,
+                           data=row["data"], targets=row["targets"], packets=row["packets"], variables=_descriptors(bank, row["fields"], pid)))
         start = (start + row["size"] + 3) & ~3
     return result
 

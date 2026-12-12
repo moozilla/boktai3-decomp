@@ -560,3 +560,45 @@ compared with the browser separately on every input. The 48 full records
 compared at the end are the blade inventory. See
 `tests/tools/test_accessory_effects.py` for isolated flags and set tests,
 and `tests/tools/test_studio_outfits.py` for the full fight.
+## Direct a story from an agent
+
+An agent can assemble a single project from art, dialogue, GCL and
+equipment, try it in the open tab, then edit a procedure while its
+neighbors are running. To make a small example locally, run
+
+```sh
+build/venv/bin/python -m tools.gclsubset.cursor_scene --travel > build/cursor.json
+```
+
+Open the file through **Open project** or send the parsed value as
+`project` to `studio_try_project`. Play the example, press a key to
+take over, or use `studio_demonstrate` with `until` set to a later
+input count. The keys are recorded from power-on. A new procedure
+can call other new procedures. The editor checks both directions
+of a change, including whether the remaining code would call a
+procedure that just got removed. Only changed bodies take up new
+space when applying an edit. To remove several mutually dependent
+procedures, submit them together to `studio_apply_scripts`.
+
+The version 1 format accepts these additional fields.
+
+* `sprites` is a list of original art descriptions. Use `"cursor"`
+  for the pointer character, or supply an ID, name, colors, origin
+  and same-size frames. See [the letter](../../gclsubset/letter.py).
+* `texts` is a list of objects with integer `id` and string `text`.
+  New IDs are consecutive starting at 9977. A message can span pages
+  and ends with a completion record. See
+  [the dialogue builder](../../gclsubset/dialogue.py).
+* `english` can be `"release"` or `"revised"` after a local
+  [extraction](../../trans/README.md). Both use the current local
+  translation data with the two checked-in C replacements. The
+  browser mirrors the two geometry changes at the menu hooks.
+  Use the command-line importer for the original machine code or
+  your own changes to C. No source path is taken from the browser.
+
+**Export trial IPS** includes the scripts. **Assets only** excludes
+procedures, so new sprites and messages may have no callers. Both
+apply to a clean Japanese cartridge. Every start gets its own ROM
+copy. Suspended actors can keep old callback pointers, while the
+next lookup sees the edited procedure. Use **Retry** to see the
+effect from the beginning and **Return** to continue the parked game.
