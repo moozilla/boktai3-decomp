@@ -463,6 +463,14 @@ The executable semantic cases run through the isolated worker and skip explicitl
 when its native backend is unavailable. Signal/timeout containment tests still
 run. CPP regressions use a compiler driver and explicit input, including on macOS.
 
+On Apple Silicon, Unicorn 2.1.4 can crash at the first memory mapping
+when macOS denies its cache-line query. The same query now runs before
+the semantic check and before the seek probe. A denied or zero result
+reports the backend as unavailable. The ordinary stock comparison can
+still run. The native worker stays isolated for other failures. To run
+the small execution probe on a supported host, use
+`build/venv/bin/python tools/unicorn_runtime.py`.
+
 Real-function results and measured costs are in
 [`notes/matching-search_2026-10-29.md`](../../notes/matching-search_2026-10-29.md).
 The largest-unmatched-function experiment and its unresolved compiler decisions

@@ -34,31 +34,22 @@ sys.path.insert(0, TOOLS)
 import scope  # noqa: E402  (re-execs under build/venv when capstone is missing)
 import fast  # noqa: E402
 import build  # noqa: E402
+import unicorn_runtime  # noqa: E402
 from romlib import ROOT, off  # noqa: E402
 import scope as _scope  # noqa: E402,F401
 
 
-_UNICORN_PROBE = """
-from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB
-uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
-uc.mem_map(0x08000000, 0x1000)
-uc.mem_write(0x08000000, b"\\x01\\x20\\x70\\x47")  # movs r0, #1; bx lr
-uc.emu_start(0x08000001, 0x08000002)
-"""
 _unicorn_ok = None
 
 
 def unicorn_usable():
-    """Whether unicorn runs here. In some sandboxes (no JIT memory) it dies with SIGILL, which no
-    try/except catches, so probe it once in a child process. SEEK_SEM=0 skips semantics entirely. In
-    Codex's seatbelt sandbox the answer is known, and the probe's crash would raise a macOS crash dialog
-    on every seek command, so it is not run there."""
+    """Check known failures first, then probe the runtime in its own process."""
     global _unicorn_ok
-    if os.environ.get("SEEK_SEM") == "0" or os.environ.get("CODEX_SANDBOX") == "seatbelt":
+    if os.environ.get("SEEK_SEM") == "0" or unicorn_runtime.unavailable_reason():
         return False
     if _unicorn_ok is None:
         try:
-            r = subprocess.run([sys.executable, "-c", _UNICORN_PROBE], capture_output=True, timeout=30)
+            r = subprocess.run([sys.executable, unicorn_runtime.__file__], capture_output=True, timeout=30)
             _unicorn_ok = r.returncode == 0
         except Exception:  # noqa: BLE001
             _unicorn_ok = False

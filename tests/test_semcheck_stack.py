@@ -1,5 +1,4 @@
 """RAM sharing a Unicorn page with the modeled stack still receives its fixture."""
-import os
 from pathlib import Path
 import sys
 import unittest
@@ -7,9 +6,22 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import semcheck
+import unicorn_runtime
 
 
-@unittest.skipIf(os.environ.get("CODEX_SANDBOX") == "seatbelt", "Unicorn requires JIT memory")
+class BlockedRuntime(unittest.TestCase):
+    def test_unavailable_host_stops_before_native_engine_construction(self):
+        with patch.object(unicorn_runtime, "unavailable_reason", return_value="unsupported host"), \
+                patch.object(semcheck.unicorn, "Uc") as constructor:
+            with self.assertRaisesRegex(RuntimeError, "unsupported host"):
+                semcheck.Run(b"", 0, 2, {}, 1000, [0] * 4)
+        constructor.assert_not_called()
+
+
+_blocked = unicorn_runtime.unavailable_reason()
+
+
+@unittest.skipIf(_blocked, _blocked)
 class StackEdgePages(unittest.TestCase):
     def test_engine_flags_are_seeded_and_stack_stays_zero(self):
         # A Thumb function returning immediately with bx lr.
