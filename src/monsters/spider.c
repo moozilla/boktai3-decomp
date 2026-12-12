@@ -938,13 +938,6 @@ static inline u8 Blocked(struct ChaseActor *a)
     return 0;
 }
 
-static inline u8 HasFlag_BeginPlayerPursuit(struct Spider *c, u32 mask)
-{
-    if (c->flags62C & mask)
-        return 1;
-    return 0;
-}
-
 void Spider_BeginPlayerPursuit(struct ChaseActor *actor)
 {
     struct Spider *ctx;
@@ -962,7 +955,7 @@ void Spider_BeginPlayerPursuit(struct ChaseActor *actor)
         return;
     ctx = actor->base.context;
     group = &actor->group;
-    ready = HasFlag_BeginPlayerPursuit(ctx, 1);
+    ready = HasFlag(ctx, 1);
     if (ready)
         return;
     mesh = &group->route;
