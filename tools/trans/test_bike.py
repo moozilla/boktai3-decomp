@@ -4,17 +4,17 @@ from pathlib import Path
 import unittest
 
 from tools.assets import sprites
-from tools.trans import bike
+from tools.trans import bike_labels
 
 
 class Type(unittest.TestCase):
     def test_raster(self):
-        for font, rows, bits in ((bike._FONT, 7, 5), (bike._SMALL, 5, 3)):
+        for font, rows, bits in ((bike_labels._FONT, 7, 5), (bike_labels._SMALL, 5, 3)):
             for glyph in font.values():
                 self.assertEqual(len(glyph), rows)
                 self.assertTrue(all(int(row, 32) < 1 << bits for row in glyph))
         with self.assertRaisesRegex(ValueError, "exceeds"):
-            bike._raster("RESULTS", 32, height=16)
+            bike_labels._raster("RESULTS", 32, height=16)
 
 
 ROM = Path(os.environ.get("BOKTAI3_ROM", Path(__file__).resolve().parents[2] / "baserom.gba"))
@@ -25,8 +25,8 @@ class Graphics(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.source = ROM.read_bytes()
-        cls.offset, cls.before = bike._bank(cls.source)
-        cls.image, cls.report = bike.build(cls.source)
+        cls.offset, cls.before = bike_labels._bank(cls.source)
+        cls.image, cls.report = bike_labels.build(cls.source)
         cls.after = sprites.package(cls.image, 0x1289)
 
     def test_local(self):
@@ -37,10 +37,10 @@ class Graphics(unittest.TestCase):
         self.assertEqual(self.before.offs, self.after.offs)
         self.assertEqual(self.before.ntiles, self.after.ntiles)
         with self.assertRaisesRegex(ValueError, "already edited"):
-            bike.build(self.image)
+            bike_labels.build(self.image)
 
     def test_unedited_parts(self):
-        edits = bike._patterns(self.before)
+        edits = bike_labels._patterns(self.before)
         frames = list(self.before.frames())
         touched = set()
         for i, frame in enumerate(frames):
@@ -53,8 +53,8 @@ class Graphics(unittest.TestCase):
                     touched.add(i)
                 else:
                     self.assertEqual(before, after)
-                    self.assertEqual(bike._original_rows(self.before, before),
-                                     bike._original_rows(self.after, after))
+                    self.assertEqual(bike_labels._original_rows(self.before, before),
+                                     bike_labels._original_rows(self.after, after))
         self.assertEqual(sorted(touched), self.report["frames"])
         self.assertEqual(len(touched), 35)
 
@@ -72,7 +72,7 @@ class Graphics(unittest.TestCase):
                 self.assertGreaterEqual(left, 0)
                 self.assertLessEqual(left + part["w"], w)
                 self.assertEqual(part["y"], y0)
-                for row, pixels in zip(bitmap, bike._original_rows(self.after, part)):
+                for row, pixels in zip(bitmap, bike_labels._original_rows(self.after, part)):
                     row[left:left+part["w"]] = pixels
-            self.assertEqual(bitmap, bike._raster(caption, w, height=16,
+            self.assertEqual(bitmap, bike_labels._raster(caption, w, height=16,
                                                    align="center" if i == 52 else "left"))
