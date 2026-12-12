@@ -7,11 +7,12 @@ start,end,kind,unit,identified,evidence
 0824E8A8,0824FFDC,tables,Code rodata after marker tables,3008,"the C files' .rodata in link order; callback tables in data/code_callbacks, the rest located, not decoded"
 0824FFDC,082502B4,tables,MP2K library tables,728,"m4a_tables: gMPlayJumpTableTemplate .. gXcmdTable (pret src/m4a_tables.c)"
 082502B4,082641EC,sound,Voicegroups,81720,"6739 voices (81 walked voicegroups and the unreferenced ones), 9 keysplit tables (tools/m4a.py, tools/data_roundtrip.py)"
-082641EC,0857D8D8,sound,Samples and song table,3249896,"32 programmable waves, the 32-entry player table, 417 PCM samples (2 unreferenced) and the 1483-entry song table; the zero word after the song table is not explained"
+082641EC,0857D8D8,sound,Samples and song table,3249900,"32 programmable waves, the 32-entry player table, 417 PCM samples (2 unreferenced) and the 1483-entry song table and a shared zero-track header before PCM"
 0857D8D8,08602CA0,sound,Songs,545736,"song headers and 5525 track streams, decoded to MPlayDef-style text (datafmt m4a_songs)"
 08602CA0,08603300,tables,Pointer tables before the registry,0,"located (ROM_MAP pointer tables)"
 08603300,08604998,actors,Actor registry,5784,"keyed_callbacks: data/actor_registry.csv"
-08604998,086136F0,tables,Dispatch tables,58104,"callback tables (data/code_callbacks), TilemapPanel_Initialize's screen pages, terrain columns and tiles, the monster book display entries; the rest located"
+08604998,0860499C,other,Word after actor registry,0,Between the actor sentinel and the palette controller callbacks
+0860499C,086136F0,tables,Dispatch tables,58104,"callback tables (data/code_callbacks), TilemapPanel_Initialize's screen pages, terrain columns and tiles, the monster book display entries; the rest located"
 086136F0,086137AE,tables,Sound test music menu,190,Ordered song numbers with signed terminator
 086137AE,08613BC4,tables,Sound test effects menu,1046,Ordered song numbers with signed terminator
 08613BC4,08613CF2,tables,Sound test voices menu,302,Ordered song numbers with signed terminator
@@ -27,7 +28,7 @@ start,end,kind,unit,identified,evidence
 088223C4,0883BDA8,palettes,Palettes (92B3),104932,"195 palettes (Studio palettes view)"
 0883BDA8,089F8ED8,graphics,Tileset library (CEEF),1823024,"263 tilesets and the tile pool (tools/assets/tilesets.py)"
 089F8ED8,08A2AF80,graphics,Font (A635),204968,"8x16 and 16x16 fonts (rendered)"
-08A2AF80,08A2D944,other,Unknown blob (CEAA),28,"archive header only; the 10 KB entry is not decoded"
+08A2AF80,08A2D944,graphics,Common OBJ frames (CEAA),10692,"Three static OBJ sheets, entry records and terminal zero word (tools/assets/common_tiles.py)"
 08A2D944,08BDDE08,graphics,Large sprites (98F5),1770692,"381 large sprites (tools/assets/bigsprites.py)"
 08BDDE08,08D530DC,graphics,Sprite packages (CB05),1528532,"46 sprite packages (tools/assets/sprites.py)"
 08D530DC,08D5A85C,palettes,Sprite palette pool (9B1B),30592,"955 16-color sub-palettes"
@@ -39,6 +40,6 @@ start,end,kind,unit,identified,evidence
 08DD6BA0,08E5F044,scripts,GCL procedures,558244,tools/gclsubset decodes the offset-zero procedure and all nonzero slots
 08E5F044,08E5F048,scripts,GCL main size,4,tools/gclsubset/bank.js links this from the main block
 08E5F048,08E5FA6C,scripts,GCL main,2596,tools/gclsubset recompiles the main block
-08E5FA6C,08E615F0,tables,Equipment and item records,0,Player_SelectActionCue through PauseMenu_ApplyItemSlot (symbols/data.csv)
+08E5FA6C,08E615F0,tables,Equipment and item records,7044,"59 combos, 49 swords, 13 special actions, 48 accessories, 55 items (tools/assets/gear.py)"
 08E615F0,08E8791C,tables,Cutscene messages and step lists,156460,SceneMessages_GetEventMessage and tools/assets/cutscenes.py
 08E8791C,08E88144,tables,Script commands and runtime tables,0,gScriptEngineCommands through the C runtime data (symbols/data.csv)

@@ -20,7 +20,8 @@ def baserom_path():
 
 
 def load_rom(verify=True):
-    data = open(baserom_path(), "rb").read()
+    with open(baserom_path(), "rb") as src:
+        data = src.read()
     if verify:
         h = hashlib.sha1(data).hexdigest()
         if h != BASEROM_SHA1:

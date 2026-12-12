@@ -47,8 +47,10 @@ import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
 import archive  # noqa: E402
+from assets.indexed_tiles import tiles_to_pixels, pixels_to_tiles  # noqa: E402
 import lz77  # noqa: E402
 import m4a  # noqa: E402
+import romsource  # noqa: E402
 from romlib import load_rom  # noqa: E402
 
 ROM_BASE = 0x08000000
@@ -70,24 +72,6 @@ def png_roundtrip(pixels):
     img.save(f, "PNG")
     f.seek(0)
     return np.array(Image.open(f))
-
-
-def tiles_to_pixels(data, n, tw=1, th=1, cols=16):
-    """4bpp tiles (low nibble first) -> a sheet of n glyphs of tw x th tiles, cols per row."""
-    a = np.frombuffer(data[:n * tw * th * 32], dtype=np.uint8)
-    px = np.empty(a.size * 2, dtype=np.uint8)
-    px[0::2], px[1::2] = a & 15, a >> 4
-    g = px.reshape(n, th, tw, 8, 8).transpose(0, 1, 3, 2, 4).reshape(n, th * 8, tw * 8)
-    rows = -(-n // cols)
-    g = np.concatenate([g, np.zeros((rows * cols - n, th * 8, tw * 8), np.uint8)])
-    return g.reshape(rows, cols, th * 8, tw * 8).transpose(0, 2, 1, 3).reshape(rows * th * 8, cols * tw * 8)
-
-
-def pixels_to_tiles(sheet, n, tw=1, th=1, cols=16):
-    rows = sheet.shape[0] // (th * 8)
-    g = sheet.reshape(rows, th * 8, cols, tw * 8).transpose(0, 2, 1, 3).reshape(-1, th * 8, tw * 8)[:n]
-    px = g.reshape(n, th, 8, tw, 8).transpose(0, 1, 3, 2, 4).reshape(-1)
-    return (px[0::2] | (px[1::2] << 4)).astype(np.uint8).tobytes()
 
 
 def tiles_roundtrip(data, n, tw=1, th=1, cols=16):
@@ -423,6 +407,15 @@ def voicegroup(raw):
     return b"".join(struct.pack("<BBBBIBBBB", *[v[k] for k in VOICE]) for v in d)
 
 
+def empty_song(raw):
+    """Zero-track MP2K header. The shared tone word belongs to the first PCM sample."""
+    tracks, blocks, priority, reverb = struct.unpack("<4B", raw)
+    if tracks:
+        raise ValueError("song requires a track list")
+    row = via_json(dict(tracks=[], blocks=blocks, priority=priority, reverb=reverb))
+    return struct.pack("<4B", len(row["tracks"]), row["blocks"], row["priority"], row["reverb"])
+
+
 def song_table(raw):
     rows = [f"song_{p:08X},{ms},{me}" for p, ms, me in struct.iter_unpack("<IHH", raw)]
     text = "song,player,unused\n" + "\n".join(rows) + "\n"
@@ -495,6 +488,12 @@ class Results:
 
     def add(self, start, end, what, tool, level):
         self.rows.append([start, end, what, tool, level])
+
+
+def check_sources(rom, R):
+    for u in romsource.SOURCES:
+        R.check(u.start, u.raw(rom), lambda raw: u.codec.encode(u.codec.decode(raw)),
+                u.description, f"romsource/{u.name}")
 
 
 def check_datafmt(rom, R):
@@ -723,7 +722,10 @@ def check_sound(rom, R):
             "keysplit tables", "m4a")
     R.check(PLAYERS[0], rom[PLAYERS[0] - ROM_BASE:PLAYERS[1] - ROM_BASE], player_table, "player table", "m4a")
     t = m4a.SONG_TABLE
-    R.check(t, rom[t - ROM_BASE:t - ROM_BASE + 8 * len(w.songs)], song_table, "song table", "m4a")
+    end = t + 8 * len(w.songs)
+    R.check(t, rom[t - ROM_BASE:end - ROM_BASE], song_table, "song table", "m4a")
+    if {addr for _, addr, count, _ in w.songs if count == 0} == {end} and end + 4 in samples:
+        R.check(end, rom[end - ROM_BASE:end + 4 - ROM_BASE], empty_song, "zero-track header", "m4a")
 
 
 def merged(rows):
@@ -746,6 +748,7 @@ def main():
     check_archives(rom, R)
     check_sound(rom, R)
     check_tables(rom, R)
+    check_sources(rom, R)
     check_director(rom, R)
     check_c_rodata(R)
     rows = merged(R.rows)
