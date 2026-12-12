@@ -20,12 +20,6 @@ static inline void SaveControl(struct SceneActorDelayedResponse *packet, void *c
     packet->behavior = behavior;
 }
 
-static inline void clearRouteFlag(u32 *flags)
-{
-    u32 mask = ~0x1000000;
-    *flags &= mask;
-}
-
 static inline u8 Mimic_FinishRoute(struct ChaseActor *actor, s32 result, void *route,
                                    struct ContactPosition *position, struct ContactPosition *target)
 {
@@ -796,44 +790,10 @@ s32 Mimic_OnBehaviorComplete(void)
 
 void SceneActor_ResetCollisionReaction(struct ChaseActor *actor)
 {
-    struct SceneActorChaseTracking *motion;
-    struct SceneActorRegistryControl *control;
-    u16 *flags;
-    u32 mask;
     SceneActorTerrain_EnterState(actor, 0, 0, 0x11);
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
-    motion = &actor->base.tracking;
-    motion->target = NULL;
-    actor->base.field2C2 = 0x40;
-    actor->group.common.gate.flags = 0;
-    actor->group.common.gate.counter = 0;
-    flags = &actor->base.motionFlags;
-    mask = ~0x380;
-    mask &= *flags;
-    *flags = mask;
-    {
-        s32 mask = ~0x18;
-        mask &= motion->flags;
-        motion->flags = mask;
-    }
-    control = &actor->group.common.control;
-    if (SceneActorTurn_ActorFlags(actor, 0x200000)) {
-        clearRouteFlag(&actor->base.statusFlags);
-        {
-            u32 mask = ~0x200;
-            mask &= *flags;
-            *flags = mask;
-        }
-        control->mode = 0;
-        control->targetId = 0;
-        control->timer = 0;
-    }
-    {
-        u32 mask = ~0x400;
-        mask &= *flags;
-        *flags = mask;
-    }
-    actor->group.turn.turnsRemaining = 0xFF;
+    actor->base.tracking.target = NULL;
+    SceneActorKnockback_ResetTurn(actor);
 }
 
 u8 Mimic_StartHitReaction(struct ChaseActor *actor)
