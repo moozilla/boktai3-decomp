@@ -5,7 +5,7 @@
 #include "engine/ram.h"
 #include "engine/runtime.h"
 #include "engine/video/render.h"
-#include "engine/video/obj_tile_upload.h"
+#include "engine/ewram_layout.h"
 
 /* Same cache as Palette_CacheObjectBank, with a word copy instead of CpuFastSet. */
 u32 Palette_CacheObjectBankArm(u32 key, u32 *src)
@@ -124,21 +124,17 @@ static inline s32 IwAddAffine(u8 angle, s32 a, s32 b)
     return n;
 }
 
-static inline s32 IwAllocTiles(struct IwObj *obj, u32 tile, s32 step, u8 tw, s32 th, u8 *reqs)
+static inline s32 IwAllocTiles(struct IwObj *obj, u32 tile, s32 step, u8 width, s32 height)
 {
-    u32 slot, off;
-    u8 *b = 0; /* Retain this initialization for matching compiler behavior. */
-    u8 *src, *q;
+    struct ObjTileUploadRequest *request;
+
     if (gObjTileCursor + step >= 0x400)
         return -1;
-    slot = gArmTileUploadCount;
-    b = reqs;
-    off = slot << 3;
-    src = obj->tiles + (tile << 5);
-    *(u8 **)(b + off) = src;
-    q = b + off;
-    *(u32 *)(q + 4) = (tw << 5) | (th << 16);
-    gArmTileUploadCount = slot + 1;
+
+    request = &EWRAM_WORK->tileUploads[gArmTileUploadCount];
+    request->src = (u32)(obj->tiles + (tile << 5));
+    request->transfer.desc = (width << 5) | (height << 16);
+    gArmTileUploadCount++;
     return 0;
 }
 
@@ -184,8 +180,6 @@ void AnimSprite_QueuePiecesArm(struct IwObj *obj, s32 x, s32 y, s32 z)
     u32 f4, f8;
     struct IwSpr *p;
     s32 j;
-    u8 *ewram;
-    u8 *ew2;
     s32 step;
     s16 *cursor;
     s16 *cursorBase;
@@ -370,7 +364,6 @@ void AnimSprite_QueuePiecesArm(struct IwObj *obj, s32 x, s32 y, s32 z)
     }
 
     if (obj->flags & 0x20) {
-        ewram = (u8 *)0x2000000;
         /* Deliberate matching reconstruction, not a claim about the original source.
            These distinct byte offsets preserve this compiler's pass behavior.
            Both paths recover the same properly aligned cursor address before use. */
@@ -382,11 +375,9 @@ void AnimSprite_QueuePiecesArm(struct IwObj *obj, s32 x, s32 y, s32 z)
             u8 tw = gSpriteWidthTiles[s];
             s32 th = gSpriteHeightTiles[s];
             s32 r;
-            u8 *reqs;
             step = gSpriteTileArea[s];
-            reqs = ewram + 0x39000;
             cursor = cursorBase;
-            r = IwAllocTiles(obj, t, step, tw, th, reqs);
+            r = IwAllocTiles(obj, t, step, tw, th);
             if (r < 0)
                 return;
             IwPushOam(oam[j], (u32)*cursor | (obj->priority << 10) | (bankIdx[keyIdx[j]] << 12));
@@ -394,7 +385,6 @@ void AnimSprite_QueuePiecesArm(struct IwObj *obj, s32 x, s32 y, s32 z)
             *cursor += step;
         }
     } else {
-        ew2 = (u8 *)0x2000000;
         cursorEnd = (u8 *)&gObjTileCursor + sizeof(gObjTileCursor);
         cursorBaseZ = (s16 *)(cursorEnd - sizeof(gObjTileCursor));
         for (j = 0; j < n; j++) {
@@ -403,11 +393,9 @@ void AnimSprite_QueuePiecesArm(struct IwObj *obj, s32 x, s32 y, s32 z)
             u8 tw = gSpriteWidthTiles[s];
             s32 th = gSpriteHeightTiles[s];
             s32 r;
-            u8 *reqs;
             step = gSpriteTileArea[s];
-            reqs = ew2 + 0x39000;
             cursor = cursorBaseZ;
-            r = IwAllocTiles(obj, t, step, tw, th, reqs);
+            r = IwAllocTiles(obj, t, step, tw, th);
             if (r < 0)
                 return;
             IwPushOamZ(oam[j], (u32)*cursor | (obj->priority << 10) | (bankIdx[keyIdx[j]] << 12), z,
