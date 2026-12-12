@@ -301,12 +301,9 @@ int BatFlockBats_StartConvergence(struct GroupObjects *m, struct GroupQueue *q,
             Div(scale(delta.x * gSineTable[(angle + 64) & 255] + delta.z * gSineTable[angle & 255]),
                 frames);
         p->target = origin;
-        {
-            union RandomTableView table = {gRandomTable};
-            p->angle = randomWith(table.samples);
-            p->targetY = i * 16 + p->position.y;
-            p->speed = (randomWith(table.samples) & 7) + 7;
-        }
+        p->angle = Random_NextSample();
+        p->targetY = i * 16 + p->position.y;
+        p->speed = (Random_NextSample() & 7) + 7;
         p->sprite.position = p->position;
         p->sprite.flags &= ~1;
         BatFlockBat_SetFacingAnim(m, piece, 0);
