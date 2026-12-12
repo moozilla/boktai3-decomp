@@ -1,12 +1,4 @@
-#include "global.h"
-// Converts object palette banks to grayscale except key 0x3AA
-
-extern u8 *Palette_GetBackgroundBuffer(void);
-extern u8 *gBgPaletteSource;
-extern s32 gPaletteBanksInUse;
-extern u16 *gPaletteBankData;
-extern u16 gObjPaletteKeys[];
-extern u16 gObjPaletteBuffer[][16];
+#include "engine/video/render.h"
 
 // Rewrites every object palette bank as greyscale (banks tagged 0x3AA are skipped).
 void Palette_ApplyObjectGrayscale(void)
@@ -19,7 +11,7 @@ void Palette_ApplyObjectGrayscale(void)
     gBgPaletteSource = Palette_GetBackgroundBuffer();
     for (i = 0; i < 16; i++) {
         if (i < gPaletteBanksInUse)
-            src = gPaletteBankData + gObjPaletteKeys[i] * 16;
+            src = (u16 *)gPaletteBankData + gObjPaletteKeys[i] * 16;
         else
             src = gObjPaletteBuffer[i];
         dst = gObjPaletteBuffer[i];
