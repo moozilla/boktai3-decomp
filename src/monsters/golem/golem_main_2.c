@@ -532,7 +532,7 @@ void Golem_BeginSlideState(struct ChaseActor *actor)
     }
     if ((s32)actor->base.stateTimer > 0x1E || actor->base.stepDone) {
         if (context->pendingEvent) {
-            actor->base.contactObjectId = context->pendingEvent;
+            actor->base.spottedObjectId = context->pendingEvent;
             Callback_InvokeActor(actor, actor->base.targetQuery);
         }
         SceneActorChase_SetTypedControl(actor, Golem_UpdateChargeStop, 0x27);
@@ -872,7 +872,7 @@ static inline void GolemInit_InitializeBody(void *object, u32 *fill)
     MonsterInit_ReadTargeting(&arg0->chase.base.tracking);
     if (Script_GetKeywordValue(0x62, 0))
         MonsterInit_SetStatusFlags(&arg0->chase, 0x200);
-    arg0->chase.base.actionScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
+    arg0->chase.base.findScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
     arg0->chase.base.scriptId = MonsterInit_ReadKeywordHalfword(0x52, 0);
 
     if (Script_SeekToKeyword(0x41)) {

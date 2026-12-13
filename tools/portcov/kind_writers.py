@@ -35,7 +35,7 @@ Rules (each one conservative; ALL means "any actor, any kind"):
   to ALL. A store whose value is not a set of constants is UNKNOWN for its kinds, as is an
   escape of the field's address. An unknown store blocks every table of its kinds.
 * The dispatch: the table slots must be read only by REVIEWED_READERS (by hand from the matched
-  C: `actionCallbacks[behavior]` in SceneActorBehavior_DispatchPrimaryOrEnterState2, ...); any
+  C: `actionCallbacks[behavior]` in SceneActorState_DispatchActionOrYield, ...); any
   other load of a slot is a blocker. Callback_InvokeActor(actor, fn) is assumed (by hand, from
   its C) to call fn(actor), so a row runs with r0 = the actor that holds the table.
 
@@ -61,11 +61,11 @@ SLOTS = (0x284, 0x288, 0x28C, 0x294, 0x29C)
 # Functions that read a state-table slot. Each reviewed by hand from the matched C: the slot is
 # indexed by behavior of the same actor and the row called with that actor.
 REVIEWED_READERS = {
-    'SceneActorBehavior_DispatchPrimaryOrEnterState2': 'actionCallbacks[behavior], Callback_InvokeActor(actor, ...)',
-    'SceneActorState_DispatchTable29CState': 'scriptedCallbacks[behavior], Callback_InvokeActor(actor, ...)',
-    'SceneActorBehavior_DispatchAlternateOrEnterState2': 'alternateBehaviorCallbacks[behavior] (+0x288)',
-    'SceneActorBehavior_DispatchOrEnterState2': 'behaviorCallbacks[behavior] (+0x28C)',
-    'SceneActorState_InvokeBehaviorCallback': 'hidingCallbacks[behavior]',
+    'SceneActorState_DispatchActionOrYield': 'actionCallbacks[behavior], Callback_InvokeActor(actor, ...)',
+    'SceneActorState_DispatchScriptedCommand': 'scriptedCallbacks[behavior], Callback_InvokeActor(actor, ...)',
+    'SceneActorState_DispatchAlertOrYield': 'alertCallbacks[behavior] (+0x288)',
+    'SceneActorState_DispatchBehaviorOrYield': 'behaviorCallbacks[behavior] (+0x28C)',
+    'SceneActorState_DispatchWithdrawnStep': 'withdrawnCallbacks[behavior]',
 }
 
 

@@ -19,10 +19,14 @@ enum RoomActorPlacementFlag {
 
 /* RoomActor.state: the top level of the state machine (see stateCallbacks). */
 enum SceneActorState {
-    SCENE_ACTOR_STATE_ACTIVE = 0,     /* the class's own AI: route steps and behaviors */
-    SCENE_ACTOR_STATE_HIDING = 1,     /* leaving play after a defeat, or hiding to return (low) */
-    SCENE_ACTOR_STATE_SCRIPTED = 2,   /* driven by triggers; also where a pause parks it */
-    SCENE_ACTOR_STATE_CONTROLLED = 3, /* only the target control runs (hit reactions, defeat) */
+    SCENE_ACTOR_STATE_ACTIVE = 0, /* the class's own AI: route steps, alert, behaviors */
+    /* Out of the AI and of the pause check: after a defeat it hides the actor offscreen
+     * (behavior 2); Octopus and Ivy also wait here before returning to state 0. */
+    SCENE_ACTOR_STATE_WITHDRAWN = 1,
+    SCENE_ACTOR_STATE_SCRIPTED = 2, /* runs scene-event commands; a pause parks it here */
+    /* No AI step: only the installed control (target) moves the actor (hit reactions,
+     * staggers, defeats, a hidden defeated actor). */
+    SCENE_ACTOR_STATE_CONTROL_ONLY = 3,
 };
 
 /* Bits of RoomActor.motionFlags. */
@@ -113,10 +117,11 @@ struct RoomActor {
     u16 paletteTimer;                    /* frames left on a palette effect */
     u32 scriptId;                        /* keyword 'R': the script the actor runs */
     /* Scripts the placement names (SceneActorScript_SetPropertiesFromScript), 0 for none. */
-    u32 actionScript;    /* keyword 'F': run by SceneActorBehavior_CallActionScript when a class
-                          * reaches its scripted point (Skeleton rising, Vorn, Slime) */
+    u32 findScript;      /* keyword 'F': run when the actor finds its target, by the alert
+                          * reaction (SceneActorChase_StartFindReaction, Vorn's vonfind.c,
+                          * Skeleton rising, Slime) through SceneActorBehavior_CallFindScript */
     u32 dropScript;      /* keyword 'I': the item drop, run on defeat over plain ground
-                          * (SceneActorBehavior_CallTerrainScript); spawns pass proc 0x46D,
+                          * (SceneActorBehavior_CallDropScript); spawns pass proc 0x46D,
                           * which rolls a random drop */
     u32 defeatScript;    /* keyword 'D': run when the defeat sequence ends, with the position,
                           * scriptArguments[0..2], hitOwners and the body id */
@@ -155,25 +160,28 @@ struct RoomActor {
      * runs; the default tables (SceneActorBehavior_InstallCallbackTables) make that a call
      * into the state's phase table, and that a call into the phase's behavior table:
      *
-     *   state 0 (active)     activePhaseCallbacks[phase]: phase 0 actionCallbacks[behavior],
-     *                        1 alternateBehaviorCallbacks[behavior], 2 behaviorCallbacks[behavior]
-     *   state 1 (hiding)     hidingPhaseCallbacks[phase]: phase 0 hidingCallbacks[behavior]
-     *   state 2 (scripted)   scriptedPhaseCallbacks[phase]: phase 0 scriptedCallbacks[behavior]
-     *   state 3 (controlled) controlledPhaseCallbacks[phase]: the leaf (0 nothing, 1 contact test)
+     *   state 0 (active)       activePhaseCallbacks[phase]: phase 0 actionCallbacks[behavior],
+     *                          1 alertCallbacks[behavior], 2 behaviorCallbacks[behavior]
+     *   state 1 (withdrawn)    withdrawnPhaseCallbacks[phase]: phase 0 withdrawnCallbacks[behavior]
+     *   state 2 (scripted)     scriptedPhaseCallbacks[phase]: phase 0 scriptedCallbacks[behavior]
+     *   state 3 (control only) controlOnlyPhaseCallbacks[phase]: the leaf (0 nothing, 1 contact test)
      *
-     * A class replaces the leaf tables it needs (its "ActionHandlers", "BehaviorHandlers",
-     * "ReactionHandlers"). Only the target control runs in state 3.
+     * A class replaces the leaf tables it needs (its "ActionHandlers", "AltBehaviorHandlers",
+     * "BehaviorHandlers", "ReactionHandlers"). Only the target control runs in state 3.
      */
-    void **stateCallbacks;             /* +0x27C: indexed by state */
-    void **activePhaseCallbacks;       /* +0x280: state 0, indexed by phase */
-    void **actionCallbacks;            /* +0x284: state 0 phase 0, by behavior: route steps */
-    void **alternateBehaviorCallbacks; /* +0x288: state 0 phase 1, by behavior */
-    void **behaviorCallbacks;          /* +0x28C: state 0 phase 2, by behavior: the class's own */
-    void **hidingPhaseCallbacks;       /* +0x290: state 1, indexed by phase */
-    void **hidingCallbacks;            /* +0x294: state 1 phase 0, by behavior */
-    void **scriptedPhaseCallbacks;     /* +0x298: state 2, indexed by phase */
-    void **scriptedCallbacks;          /* +0x29C: state 2 phase 0, by behavior: trigger commands */
-    void **controlledPhaseCallbacks;   /* +0x2A0: state 3, indexed by phase */
+    void **stateCallbacks;            /* +0x27C: indexed by state */
+    void **activePhaseCallbacks;      /* +0x280: state 0, indexed by phase */
+    void **actionCallbacks;           /* +0x284: state 0 phase 0, by behavior: route steps */
+    /* +0x288: state 0 phase 1, by behavior: 0 reacts to a newly found target (face it, show
+     * the response icon, run findScript), 1 waits after losing it. Entered when tracking
+     * flag 8 is not yet set; SceneActorRegistry_ResetEligibleCategoryState alerts a room. */
+    void **alertCallbacks;
+    void **behaviorCallbacks;         /* +0x28C: state 0 phase 2, by behavior: the class's own */
+    void **withdrawnPhaseCallbacks;   /* +0x290: state 1, indexed by phase */
+    void **withdrawnCallbacks;        /* +0x294: state 1 phase 0, by behavior */
+    void **scriptedPhaseCallbacks;    /* +0x298: state 2, indexed by phase */
+    void **scriptedCallbacks;         /* +0x29C: state 2 phase 0, by behavior: trigger commands */
+    void **controlOnlyPhaseCallbacks; /* +0x2A0: state 3, indexed by phase */
     u8 unknown2A4[4];
     /* Set together by SetState-style helpers (MonsterInit_SetState, SceneActorChase_SetState,
      * SceneActorTerrain_EnterState), which also zero stateTimer and set stateEntered. */
@@ -196,7 +204,8 @@ struct RoomActor {
     u16 groundHeight;
     u16 placementFlags; /* keyword 'M' of the placement script */
     u16 animationDurationScale; /* 0x40 = normal; 0x20 halves frame durations (faster), 0x40/3
-                                 * thirds them; applied by SceneActorTurn_ApplyDuration */
+                                 * thirds them; applied by SceneActorTurn_ApplyDuration (the
+                                 * Centipede body also turns faster when it is small) */
     u32 profileMode;
     u16 controlFrame; /* frames the current control has run: passed to it as its frame
                        * (SceneActorControl_DispatchControl); 0 when a control is installed */
@@ -209,11 +218,15 @@ struct RoomActor {
     u32 hitAttributes, hitReactionFlags;
     u32 hitOwners; /* which player or source the hit came from, one bit each */
     u16 reactionSoundVariant;
-    u16 hitCostFlags; /* the last hit's ContactCollider.costFlags, or 1 when the hit cost
-                       * nothing (blocked, guarded, scripted); bit 2 silences the hit sound;
-                       * cleared by the status update (medium) */
-    u16 bounceTenths; /* vertical speed kept on landing, in tenths (0 = stop dead); classes
-                       * set 8 at init and 2 on a hit (SceneActorMovement_UpdateAirborne) */
+    /* Nonzero while a hit is being resolved: the damage calculation's ContactCollider.costFlags
+     * (Collision_CalculateDamageResponse: 1 normal, 2 resisted, 4 effective, which skips the
+     * plain hit sound and takes damage mode 4, | 8 struck from behind, +1/4 damage, which
+     * Vorn and Golem answer with a stagger), or 1 for a hit that skipped the calculation.
+     * Cleared by the status update. */
+    u16 hitResultFlags;
+    u16 bounceTenths; /* vertical speed kept on landing, in tenths (0 = stop dead);
+                       * SceneActorMovement_UpdateAirborne. MonsterInit sets 8, most classes
+                       * then 2 or 0; Centipede switches between 2 and 8 */
     u16 heightOffset; /* height above groundHeight */
     struct ContactPosition secondaryMotion;
     u16 terrainCell;
@@ -221,9 +234,11 @@ struct RoomActor {
     u16 savedTargetCell;
     u16 regionId;
     struct ContactPosition previousPosition;
-    s32 contactObjectId; /* collision id of an object that touched the actor this frame, 0
-                          * for none; zeroed each frame (SceneActorBehavior_UpdateTimersAnd
-                          * Contacts); resolved by SceneActorContacts_FindObjectById */
+    /* Collision id of the object (a player) the actor's sensor or attack collider touched this
+     * frame, 0 for none; zeroed each frame (SceneActorBehavior_UpdateTimersAndContacts). The
+     * readers make it tracking.target (SceneActorContacts_FindObjectById) and count it in
+     * gGameState->timesSpotted, the record book's "Spotted" (SceneActorBehavior_RecordSpotted). */
+    s32 spottedObjectId;
     u32 profileId;
     u16 particleTimer; /* Counts down after a hit, emitting a spark every four frames. */
     u8 unknown30E[2];

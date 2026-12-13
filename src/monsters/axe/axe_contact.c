@@ -72,7 +72,7 @@ void Axe_OnBodyContact(struct SceneActorBehaviorContactView *source,
     SceneActorBehavior_ApplyContactReaction(source, destination, actor);
     if (actor->base.colliderA.responseValue == 0) {
         actor->base.colliderA.cost = destination->remaining;
-        actor->base.hitCostFlags = destination->mode;
+        actor->base.hitResultFlags = destination->mode;
         actor->base.colliderA.responseValue = Axe_ContactResponse(destination);
     }
     if ((context->flagsCAB & 2) && context->reactionCount > 2) {

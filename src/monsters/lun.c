@@ -573,7 +573,7 @@ void Lun_UpdateDefeat(struct ChaseActor *actor)
     }
     if (actor->base.restart) {
         actor->base.stepDone = 1;
-        SceneActorBehavior_CallTerrainScript(actor);
+        SceneActorBehavior_CallDropScript(actor);
         script = (u16)actor->base.defeatScript;
         if (script) {
             values[0] = actor->base.body.position.x;
@@ -1489,7 +1489,7 @@ static void *sLunAltBehaviorHandlers[] = {
 
 void Lun_InitReactionTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = sLunAltBehaviorHandlers;
+    actor->base.alertCallbacks = sLunAltBehaviorHandlers;
 }
 
 static inline void SetFlags(struct RoomActor *s, u16 mask)
@@ -1704,7 +1704,7 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0)
 
     if (Script_GetKeywordValue(0x62, 0))
         MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.actionScript = (u16)Script_GetKeywordValue(0x46, 0);
+    arg0->base.findScript = (u16)Script_GetKeywordValue(0x46, 0);
     arg0->base.scriptId = (u16)Script_GetKeywordValue(0x52, 0);
 
     if (Script_SeekToKeyword(0x41)) {

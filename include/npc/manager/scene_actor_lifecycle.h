@@ -201,7 +201,7 @@ s32 Actor_ResetPaletteBank(struct SceneActor *);
 int Actor_Destroy(struct SceneActor *);
 int Actor_RunCallbacks(void *, struct SceneActor *);
 
-int SceneBody_SetPositionTarget(void *, void *);
+int SceneBody_SetPositionLink(void *, void *);
 void SceneBody_SetKeyframeDisplay(void *, void *);
 void SceneBody_Unregister(void *);
 int DisplayAnimation_SetPriority(void *, int);

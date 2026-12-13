@@ -770,7 +770,7 @@ void Octopus_UpdateStagger(struct ChaseActor *actor, s32 frame)
     }
 }
 
-void SceneActorBehavior_CallTerrainScript(void *);
+void SceneActorBehavior_CallDropScript(void *);
 
 void SceneActorPlacement_PlayCategoryEventSound(void *);
 
@@ -893,7 +893,7 @@ void Octopus_UpdateDefeat(struct ChaseActor *actor, s32 frame)
                     *((u32 *)(d + 8)) &= mask;
                 }
             }
-            SceneActorBehavior_CallTerrainScript(actor);
+            SceneActorBehavior_CallDropScript(actor);
             {
                 u16 script = (u16)actor->base.defeatScript;
                 if (script) {
@@ -1177,10 +1177,10 @@ static void *sOctopusActionHandlers[] = {
     SceneActorReaction_ReacquireAdjacentTarget,
 };
 
-void SceneActorControl_AdvancePhaseIfFlagged(struct ChaseActor *);
+void SceneActorControl_CountFlaggedFrames(struct ChaseActor *);
 static void *sOctopusCallbacks294[] = {
     Octopus_WaitLimitThenResetPhase,
-    SceneActorControl_AdvancePhaseIfFlagged,
+    SceneActorControl_CountFlaggedFrames,
     SceneActorReaction_BeginHiddenCollisionless,
     SceneActorReaction_ReturnToIdle,
 };
@@ -1189,7 +1189,7 @@ void Octopus_InitControlPresets(struct ChaseActor *actor)
 {
     actor->base.actionCallbacks = sOctopusActionHandlers;
     actor->base.behaviorCallbacks = sOctopusBehaviorHandlers;
-    actor->base.hidingCallbacks = sOctopusCallbacks294;
+    actor->base.withdrawnCallbacks = sOctopusCallbacks294;
 }
 
 /* Octopus_PlayReactionAndBeginTransition: SceneActorControl_BeginSoundTransition with other constants (ported by relatives.py + repair.py; provisional name) */
@@ -1652,7 +1652,7 @@ static inline void OctopusInit_InitializeBody(void *object, u32 *fill)
     if (Script_GetKeywordValue('b', 0))
         MonsterInit_SetStatusFlags(arg0, 0x200);
     scriptParameter = (u16)Script_GetKeywordValue('F', 0);
-    arg0->base.actionScript = scriptParameter;
+    arg0->base.findScript = scriptParameter;
     scriptParameter = (u16)Script_GetKeywordValue('R', 0);
     arg0->base.scriptId = scriptParameter;
 

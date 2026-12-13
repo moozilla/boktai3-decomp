@@ -8,7 +8,7 @@ void SceneActorPlacement_PlayCategoryResponseSound(struct ChaseActor *argument)
         return;
     }
     {
-        unsigned long long soundFlags = actor->hitCostFlags;
+        unsigned long long soundFlags = actor->hitResultFlags;
         if (SceneActorPlacement_TestMask(4, soundFlags)) {
             return;
         }

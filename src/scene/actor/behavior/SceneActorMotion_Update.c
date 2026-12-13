@@ -175,7 +175,7 @@ s32 SceneActorMotion_Update(struct ChaseActor *object)
                 actor->base.reactionSoundVariant = MonsterInit_GetHealth(actor);
                 collider->responseParameter = 0x28;
                 actor->base.hitAttributes = 0x200;
-                actor->base.hitCostFlags = 1;
+                actor->base.hitResultFlags = 1;
                 SceneActorMotion_SetStatus(behavior, 0x2000);
                 goto done;
             }

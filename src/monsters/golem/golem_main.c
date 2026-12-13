@@ -493,7 +493,7 @@ s32 Math_Atan2(s32, s32);
 static inline void RecordContact(struct ChaseActor *a, struct ContactCollider *other)
 {
     if (!SceneActor_ActionsBlocked(a) && (other->contactFlags & 15)) {
-        a->base.contactObjectId = other->collisionId;
+        a->base.spottedObjectId = other->collisionId;
         SceneActorChase_ClearWordFlags(&a->base.statusFlags, ROOM_ACTOR_STATUS_INTERACTING);
     }
 }
@@ -827,13 +827,13 @@ void Golem_UpdateRevival(struct ChaseActor *actor)
     actor->base.stateEntered = 1;
     actor->base.controlEntered = 1;
     actor->base.restart = 0;
-    actor->base.contactObjectId = 0;
+    actor->base.spottedObjectId = 0;
     actor->base.reactionDirection = 0;
     actor->base.animationDurationScale = 64;
     actor->base.hitAttributes = 0;
     actor->base.hitReactionFlags = 0;
     actor->base.hitOwners = 0;
-    actor->base.hitCostFlags = 0;
+    actor->base.hitResultFlags = 0;
     actor->base.field3CC = 0;
     actor->base.tracking.target = 0;
     SceneActorPalette_ClearCompletedTransitions();

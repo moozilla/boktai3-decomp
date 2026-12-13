@@ -408,7 +408,7 @@ void *Bestiary_GetEntryForActor(u32, u32);
 
 void Bestiary_UnlockEntry(void *);
 
-void SceneActorBehavior_CallTerrainScript(void *);
+void SceneActorBehavior_CallDropScript(void *);
 
 void SceneActorPlacement_PlayCategoryEventSound(void *);
 
@@ -446,7 +446,7 @@ void Ghost_UpdateDefeat(struct ChaseActor *actor)
     if (!actor->base.restart)
         return;
     actor->base.stepDone = 1;
-    SceneActorBehavior_CallTerrainScript(actor);
+    SceneActorBehavior_CallDropScript(actor);
     script = actor->base.defeatScript;
     if (script) {
         s32 values[8];
@@ -1915,7 +1915,7 @@ static void *sGhostAltBehaviorHandlers[] = {
 
 void Ghost_InitReactionTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = sGhostAltBehaviorHandlers;
+    actor->base.alertCallbacks = sGhostAltBehaviorHandlers;
 }
 
 void Ghost_UpdateFacingTrigger(struct ChaseActor *actor)
@@ -2113,7 +2113,7 @@ static inline void Ghost_InitializeScriptFields(struct ChaseActor *actor)
     }
     if (Script_GetKeywordValue('b', 0))
         MonsterInit_SetStatusFlags(actor, 0x200);
-    actor->base.actionScript = MonsterInit_ReadKeywordHalfword('F', 0);
+    actor->base.findScript = MonsterInit_ReadKeywordHalfword('F', 0);
     actor->base.scriptId = MonsterInit_ReadKeywordHalfword('R', 0);
     if (Script_SeekToKeyword('A')) {
         MonsterInit_SetInitialHealth(actor, MonsterInit_ReadHalfword(0));

@@ -43,7 +43,7 @@ void Slime_ApplyBodyHit(struct ContactCollider *target, struct ContactCollider *
         switch (info->contactFlags) {
             case 1:
                 if (!SceneActor_ActionsBlocked(actor) && (info->contactFlags & 0xF)) {
-                    actor->base.contactObjectId = info->collisionId;
+                    actor->base.spottedObjectId = info->collisionId;
                     {
                         u32 *field = &actor->base.statusFlags;
                         u32 mask = ~0x1000000;
@@ -484,7 +484,7 @@ void *Bestiary_GetEntryForActor(u32, u32);
 
 void Bestiary_UnlockEntry(void *);
 
-void SceneActorBehavior_CallTerrainScript(struct RoomActor *);
+void SceneActorBehavior_CallDropScript(struct RoomActor *);
 
 void SceneActorPlacement_PlayCategoryEventSound(struct ChaseActor *);
 
@@ -530,7 +530,7 @@ void Slime_RunDefeatScript(struct ChaseActor *actor, s32 frame)
             Bestiary_UnlockEntry(
                 Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
         if (!(SceneActorChase_Bits32(stateFlags, 0x400)))
-            SceneActorBehavior_CallTerrainScript((void *)actor);
+            SceneActorBehavior_CallDropScript((void *)actor);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
         SceneActorTerrain_EnterState(actor, 1, 0, 2);
     } else {
@@ -541,7 +541,7 @@ void Slime_RunDefeatScript(struct ChaseActor *actor, s32 frame)
     }
 }
 
-void SceneActorBehavior_CallActionScript(u8 *);
+void SceneActorBehavior_CallFindScript(u8 *);
 
 void Slime_UpdateActionScript(struct ChaseActor *actor)
 {
@@ -549,7 +549,7 @@ void Slime_UpdateActionScript(struct ChaseActor *actor)
 
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         actor->base.body.direction = actor->base.tracking.heading;
-        SceneActorBehavior_CallActionScript((u8 *)actor);
+        SceneActorBehavior_CallFindScript((u8 *)actor);
     }
     if (actor->base.stepDone) {
         u32 flag = 4;
@@ -566,7 +566,7 @@ static void *sSlimeAltBehaviorHandlers[] = {
 
 void Slime_SetSecondaryStateTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = sSlimeAltBehaviorHandlers;
+    actor->base.alertCallbacks = sSlimeAltBehaviorHandlers;
 }
 
 s32 Math_Atan2(s32, s32);
@@ -1482,7 +1482,7 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0, u32 *fill
 
     if (Script_GetKeywordValue(0x62, 0))
         MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.actionScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
+    arg0->base.findScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
     arg0->base.scriptId = MonsterInit_ReadKeywordHalfword(0x52, 0);
 
     if (Script_SeekToKeyword(0x41)) {

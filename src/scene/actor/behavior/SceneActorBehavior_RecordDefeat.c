@@ -16,7 +16,7 @@ static inline void IncrementFirst(u16 *input)
     } else
         *counter = 9999;
 }
-void SceneActorBehavior_RecordDefeat(struct RoomActor *inputActor)
+void SceneActorBehavior_RecordSpotted(struct RoomActor *inputActor)
 {
     struct RoomActor *early = inputActor;
     struct RoomActor *actor;

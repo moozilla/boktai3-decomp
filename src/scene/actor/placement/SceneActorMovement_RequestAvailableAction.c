@@ -8,7 +8,7 @@ s32 SceneActorMovement_RequestAvailableAction(struct ChaseActor *actor)
     u32 result;
 
     /* The unconditional first store requires a valid actor. */
-    actor->base.contactObjectId = 0;
+    actor->base.spottedObjectId = 0;
     if (!SceneActor_ActionsBlocked(actor)) {
         SceneActorBehavior_UpdateColliders(actor);
         result = 1;

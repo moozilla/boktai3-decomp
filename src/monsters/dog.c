@@ -782,7 +782,7 @@ static inline u8 BoolOf(u32 v)
 s32 Dog_ResolvePendingObject(struct ChaseActor *actor)
 {
     struct ChaseActor *owner = actor;
-    s32 *pendingId = &owner->base.contactObjectId;
+    s32 *pendingId = &owner->base.spottedObjectId;
     struct SceneActorChaseTracking *state;
     if (*pendingId > 0) {
         struct ContactPosition delta;
@@ -973,7 +973,7 @@ void Dog_OnItemContact(void *unused, struct ContactCollider *contact, struct Cha
     Dog_CopyContactCost(&actor->base.colliderA, actor);
     actor->base.colliderA.responseParameter = 1;
     actor->base.colliderA.responseValue = 30;
-    actor->base.hitCostFlags = 1;
+    actor->base.hitResultFlags = 1;
     if (Dog_TracksPlayer(actor))
         actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
     else if (!actor->base.tracking.target)
@@ -1031,7 +1031,7 @@ void Dog_OnSensorContact(struct ContactCollider *unused, struct ContactCollider 
     int mask;
     u32 *flags;
     if ((ActorStatus_IsDown(actor) == 0) && (other->contactFlags & 0xF)) {
-        actor->base.contactObjectId = other->collisionId;
+        actor->base.spottedObjectId = other->collisionId;
         flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
         *flags &= mask;
@@ -1066,7 +1066,7 @@ void Dog_OnAttackContact(struct ContactCollider *collider, struct ContactCollide
     if (!ActorStatus_IsDown(actor) && (other->contactFlags & 0xF)) {
         u32 *flags;
         s32 mask;
-        actor->base.contactObjectId = other->collisionId;
+        actor->base.spottedObjectId = other->collisionId;
         flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
         *flags &= mask;
@@ -2026,7 +2026,7 @@ void Dog_UpdateScriptedAction(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, Dog_UpdateArrivalAnimation, 10);
-        SceneActorChase_StartScriptedAction(actor);
+        SceneActorChase_StartFindReaction(actor);
     }
     if (actor->base.stepDone)
         Dog_SelectTargetAction(actor);
@@ -2077,7 +2077,7 @@ static void *sDogAltBehaviorHandlers[] = {
 
 void Dog_SetPrimaryBehaviorPreset(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = sDogAltBehaviorHandlers;
+    actor->base.alertCallbacks = sDogAltBehaviorHandlers;
 }
 
 void SceneActor_ConfigureSecondaryProfileEntry(struct ChaseActor *actor);

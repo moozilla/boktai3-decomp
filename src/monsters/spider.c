@@ -43,7 +43,7 @@ void Spider_OnAttackCollision(u8 *unused, struct ContactCollider *contact, struc
     int mask;
     u32 *flags;
     if (!SceneActor_ActionsBlocked(actor) && (contact->contactFlags & 0xF)) {
-        actor->base.contactObjectId = contact->collisionId;
+        actor->base.spottedObjectId = contact->collisionId;
         flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
         *flags &= mask;
@@ -413,7 +413,7 @@ void *Bestiary_GetEntryForActor(u32, u32);
 
 void Bestiary_UnlockEntry(void *);
 
-void SceneActorBehavior_CallTerrainScript(struct RoomActor *);
+void SceneActorBehavior_CallDropScript(struct RoomActor *);
 
 void SceneActorPlacement_PlayCategoryEventSound(struct ChaseActor *);
 
@@ -457,7 +457,7 @@ void Spider_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         {
             u32 mask = 0x400;
             if (!((*stateFlags) & mask)) {
-                SceneActorBehavior_CallTerrainScript(&actor->base);
+                SceneActorBehavior_CallDropScript(&actor->base);
             }
         }
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
@@ -780,18 +780,18 @@ static void *sSpiderActionHandlers[] = {
 };
 
 void SceneActorControl_EnterTimedState(struct ChaseActor *);
-void SceneActorControl_AdvancePhaseIfFlagged(struct ChaseActor *);
+void SceneActorControl_CountFlaggedFrames(struct ChaseActor *);
 void SceneActorControl_HideOffscreen(struct ChaseActor *);
 static void *sSpiderCallbacks294[] = {
     SceneActorControl_EnterTimedState,
-    SceneActorControl_AdvancePhaseIfFlagged,
+    SceneActorControl_CountFlaggedFrames,
     SceneActorControl_HideOffscreen,
 };
 
 void Spider_SetBehaviorTables(struct ChaseActor *actor)
 {
     actor->base.actionCallbacks = sSpiderActionHandlers;
-    actor->base.hidingCallbacks = sSpiderCallbacks294;
+    actor->base.withdrawnCallbacks = sSpiderCallbacks294;
 }
 
 struct Z {
@@ -1095,12 +1095,12 @@ u8 SceneActorPlacement_BeginContactRoute(struct ChaseActor *actor)
 {
     struct SceneActorRegistryControlGroup *group;
     s32 result;
-    if (actor->base.contactObjectId <= 0) {
+    if (actor->base.spottedObjectId <= 0) {
         result = 0;
     } else {
         group = &actor->group.common;
         actor->base.tracking.target =
-            SceneActorContacts_FindObjectById(actor->base.contactObjectId);
+            SceneActorContacts_FindObjectById(actor->base.spottedObjectId);
         Spider_BeginContact(actor, group);
         result = 1;
     }

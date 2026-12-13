@@ -328,7 +328,7 @@ static inline void MonsterInit_InitializeRegion(struct ChaseActor *actor)
 }
 static inline void MonsterInit_ClearReceiver(struct ChaseActor *actor)
 {
-    actor->base.contactObjectId = 0;
+    actor->base.spottedObjectId = 0;
 }
 static inline void MonsterInit_InitializeReceiver(struct ChaseActor *actor)
 {

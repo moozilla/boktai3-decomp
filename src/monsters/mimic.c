@@ -340,7 +340,7 @@ void Mimic_UpdateDefeatBlink(struct ChaseActor *actor, s32 frame)
         SceneActorChase_SetState(actor, 1, 0, 2);
         ((struct ActorSprite *)actor->base.drawable)->flags |= 1;
         ActorShadow_Disable(actor->base.shadow);
-        SceneActorBehavior_CallTerrainScript(actor);
+        SceneActorBehavior_CallDropScript(actor);
         script = actor->base.defeatScript;
         if (script) {
             values[0] = actor->base.body.position.x;
@@ -425,7 +425,7 @@ void Mimic_OnAttackContact(u8 *unused, struct ContactCollider *obj, struct Chase
     int mask;
     u32 *flags;
     if ((SceneActor_ActionsBlocked(actor) == 0) && (obj->contactFlags & 0xF)) {
-        actor->base.contactObjectId = obj->collisionId;
+        actor->base.spottedObjectId = obj->collisionId;
         flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
         *flags &= mask;
@@ -604,7 +604,7 @@ u8 Mimic_TryPursuitRoute(struct Mimic *mimic)
 void Mimic_BeginTargetResponse(struct ChaseActor *actor)
 {
     struct Mimic *context;
-    SceneActorChase_StartScriptedAction(actor);
+    SceneActorChase_StartFindReaction(actor);
     context = actor->base.context;
     SceneActorChase_ClearBits(&context->reactionFlags, 1);
 }
@@ -659,10 +659,10 @@ s32 SceneActor_AcquireCollisionTarget(struct ChaseActor *actor)
     s32 d;
     if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 2))
         return 0;
-    if ((s32)actor->base.contactObjectId > 0) {
+    if ((s32)actor->base.spottedObjectId > 0) {
         setTargetFlags(actor);
         actor->base.tracking.target =
-            SceneActorContacts_FindObjectById((u16)actor->base.contactObjectId);
+            SceneActorContacts_FindObjectById((u16)actor->base.spottedObjectId);
         return 1;
     }
     if (collisionMode()) {
@@ -793,7 +793,7 @@ static void *sMimicAltBehaviorHandlers[] = {
 
 void Mimic_InitActionTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = sMimicAltBehaviorHandlers;
+    actor->base.alertCallbacks = sMimicAltBehaviorHandlers;
 }
 
 s32 Mimic_UpdateBehavior(struct ChaseActor *actor)
@@ -849,7 +849,7 @@ static inline void MimicInit_InitializeBody(void *object, u32 *fill)
     MonsterInit_ReadTargeting(&arg0->base.tracking);
     if (Script_GetKeywordValue('b', 0))
         MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.actionScript = MonsterInit_ReadKeywordHalfword('F', 0);
+    arg0->base.findScript = MonsterInit_ReadKeywordHalfword('F', 0);
     arg0->base.scriptId = MonsterInit_ReadKeywordHalfword('R', 0);
 
     if (Script_SeekToKeyword('A')) {

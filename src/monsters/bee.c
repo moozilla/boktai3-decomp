@@ -253,7 +253,7 @@ void *Bestiary_GetEntryForActor(u32, u32);
 
 void Bestiary_UnlockEntry(void *);
 
-void SceneActorBehavior_CallTerrainScript(struct RoomActor *);
+void SceneActorBehavior_CallDropScript(struct RoomActor *);
 
 void SceneActorPlacement_PlayCategoryEventSound(struct ChaseActor *);
 
@@ -291,7 +291,7 @@ void Bee_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         Bestiary_UnlockEntry(
             Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     if (!Flags_MaskedWord(0x400, &actor->base.behaviorFlags))
-        SceneActorBehavior_CallTerrainScript((void *)actor);
+        SceneActorBehavior_CallDropScript((void *)actor);
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     SceneActorTerrain_EnterState(actor, 1, 0, 2);
     ActorShadow_Disable(actor->base.shadow);
@@ -1116,14 +1116,14 @@ void Bee_InitBehaviorHandlers(struct ChaseActor *actor)
     actor->base.behaviorCallbacks = sBeeBehaviorHandlers;
 }
 
-void SceneActorControl_AdvancePhase(struct ChaseActor *);
+void SceneActorControl_WaitInState(struct ChaseActor *);
 void SceneActorControl_BeginIdleControl(struct ChaseActor *);
 void SceneActorControl_UpdateSavedControlPhase(struct ChaseActor *);
 void SceneActorControl_UpdateTriggerApproach(struct ChaseActor *);
 void SceneActorControl_UpdateTriggerPhase(struct ChaseActor *);
 void SceneActorControl_UpdateCallbackTrigger(struct ChaseActor *);
 static void *sBeeReactionHandlers[] = {
-    SceneActorControl_AdvancePhase,
+    SceneActorControl_WaitInState,
     SceneActorControl_BeginIdleControl,
     SceneActorControl_UpdateSavedControlPhase,
     SceneActorControl_UpdateTriggerApproach,
@@ -1265,7 +1265,7 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0)
 
     if (Script_GetKeywordValue(0x62, 0))
         MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.actionScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
+    arg0->base.findScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
     arg0->base.scriptId = MonsterInit_ReadKeywordHalfword(0x52, 0);
 
     if (Script_SeekToKeyword(0x41)) {

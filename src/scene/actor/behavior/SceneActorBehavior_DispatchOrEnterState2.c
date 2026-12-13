@@ -4,7 +4,7 @@
 #include "scene/actor/scene_actor_behavior.h"
 #include "global.h"
 
-void SceneActorBehavior_DispatchOrEnterState2(struct ChaseActor *actor)
+void SceneActorState_DispatchBehaviorOrYield(struct ChaseActor *actor)
 {
     if (Engine_PauseBits(0x400) ||
         SceneActorBehavior_OverrideBits(4, gPlayerSlotStatus)) {

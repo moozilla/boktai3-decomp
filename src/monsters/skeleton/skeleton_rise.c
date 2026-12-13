@@ -142,7 +142,7 @@ void Skeleton_UpdateRiseRecovery(struct ChaseActor *actor)
                                            10);
         }
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 0, actor->base.category);
-        SceneActorBehavior_CallActionScript(&actor->base);
+        SceneActorBehavior_CallFindScript(&actor->base);
         SceneActorChase_ArmGate(actor);
     }
     if (actor->base.stepDone) {
@@ -196,5 +196,5 @@ static void *sSkeletonAltBehaviorHandlers[] = {
 void Skeleton_SetAttackControlTable(void *object)
 {
     struct ChaseActor *actor = object;
-    actor->base.alternateBehaviorCallbacks = (void **)sSkeletonAltBehaviorHandlers;
+    actor->base.alertCallbacks = (void **)sSkeletonAltBehaviorHandlers;
 }

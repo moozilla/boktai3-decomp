@@ -12,7 +12,7 @@ void CentipedeBody_OnAttackCollision(u8 *unused, struct ContactCollider *collide
     int mask;
     u32 *flags;
     if ((SceneActor_ActionsBlocked(actor) == 0) && (collider->contactFlags & 0xF)) {
-        actor->base.contactObjectId = collider->collisionId;
+        actor->base.spottedObjectId = collider->collisionId;
         flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
         *flags &= mask;
@@ -138,13 +138,13 @@ void ActorTrail_RestoreSavedState(struct ChaseActor *actor)
     actor->base.stateEntered = 1;
     actor->base.controlEntered = 1;
     actor->base.restart = 0;
-    actor->base.contactObjectId = 0;
+    actor->base.spottedObjectId = 0;
     actor->base.reactionDirection = 0;
     actor->base.animationDurationScale = 64;
     actor->base.hitAttributes = 0;
     actor->base.hitReactionFlags = 0;
     actor->base.hitOwners = 0;
-    actor->base.hitCostFlags = 0;
+    actor->base.hitResultFlags = 0;
     actor->base.field3CC = 0;
     actor->base.tracking.target = 0;
     SceneActorPalette_ClearCompletedTransitions();

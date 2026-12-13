@@ -6,7 +6,7 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 void *Bestiary_GetEntryForActor(u32, u32);
 void Bestiary_UnlockEntry(void *);
-void SceneActorBehavior_CallTerrainScript(struct RoomActor *);
+void SceneActorBehavior_CallDropScript(struct RoomActor *);
 void SceneActorPlacement_PlayCategoryEventSound(struct ChaseActor *);
 u8 Sprite_BlinkUntilExpired(void *, s32, s32, s32);
 void SceneActorControl_CompleteScriptedResponse(struct ChaseActor *actor, s32 frame)
@@ -43,7 +43,7 @@ void SceneActorControl_CompleteScriptedResponse(struct ChaseActor *actor, s32 fr
         Bestiary_UnlockEntry(
             Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     if (!(ActorStatus_BehaviorFlags(actor, 0x400)))
-        SceneActorBehavior_CallTerrainScript((void *)actor);
+        SceneActorBehavior_CallDropScript((void *)actor);
     actor->base.attachmentTimer = 0;
     SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorTerrain_EnterState(actor, 1, 0, 2);

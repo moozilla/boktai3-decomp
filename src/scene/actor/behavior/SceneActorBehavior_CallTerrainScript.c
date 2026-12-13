@@ -9,7 +9,7 @@ static inline struct TerrainCell *CellData(u32 cell)
         return &override->cell;
     return &((struct TerrainGrid *)gTerrainMap->cells)->cells[cell];
 }
-void SceneActorBehavior_CallTerrainScript(struct RoomActor *actor)
+void SceneActorBehavior_CallDropScript(struct RoomActor *actor)
 {
     s32 values[12];
     struct ScriptUtilityArguments arguments;

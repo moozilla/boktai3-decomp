@@ -10,7 +10,7 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 void *Bestiary_GetEntryForActor(u32, u32);
 void Bestiary_UnlockEntry(void *);
-void SceneActorBehavior_CallTerrainScript(struct RoomActor *);
+void SceneActorBehavior_CallDropScript(struct RoomActor *);
 void SceneActorPlacement_PlayCategoryEventSound(struct ChaseActor *);
 u8 Sprite_BlinkUntilExpired(void *, s32, s32, s32);
 static inline void Select(struct RoomActor *actor, u32 selection, u32 variant, u32 flags)
@@ -101,7 +101,7 @@ void CentipedeBody_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     ActorTrail_RemoveAllSegments(actor);
     Centipede_SpawnSparkBurst(&actor->base.body.position);
     if (!(Flags_MaskedWord(0x400, &actor->base.behaviorFlags)))
-        SceneActorBehavior_CallTerrainScript(&actor->base);
+        SceneActorBehavior_CallDropScript(&actor->base);
     script = (u16)actor->base.defeatScript;
     if (script) {
         values[0] = actor->base.body.position.x;

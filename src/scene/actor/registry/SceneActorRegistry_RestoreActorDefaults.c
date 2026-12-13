@@ -18,13 +18,13 @@ static inline u8 SceneActorRegistry_HasNoObject(struct ChaseActor *actor)
 
 static inline void SceneActorRegistry_ClearHitState(struct RoomActor *actor)
 {
-    actor->contactObjectId = 0;
+    actor->spottedObjectId = 0;
     actor->reactionDirection = 0;
     actor->animationDurationScale = 64;
     actor->hitAttributes = 0;
     actor->hitReactionFlags = 0;
     actor->hitOwners = 0;
-    actor->hitCostFlags = 0;
+    actor->hitResultFlags = 0;
     actor->field3CC = 0;
     actor->tracking.target = 0;
 }

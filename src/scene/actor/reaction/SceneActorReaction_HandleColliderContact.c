@@ -145,7 +145,7 @@ void SceneActorReaction_HandleColliderContact(struct ContactCollider *source,
         return;
     primary = &actor->base.colliderA;
     if (actor->base.colliderA.responseValue) {
-        if (actor->base.hitCostFlags) {
+        if (actor->base.hitResultFlags) {
             destination->cost = unavailable;
             destination->costFlags = 0;
         }
@@ -175,7 +175,7 @@ void SceneActorReaction_HandleColliderContact(struct ContactCollider *source,
                 if ((destination->flags & mask) && (sourceFlags & mask)) {
                     if (abs((destination->direction - source->direction)) <= 0x20) {
                         actor->base.hitLockTimer = source->unknown3C;
-                        actor->base.hitCostFlags = 1;
+                        actor->base.hitResultFlags = 1;
                         actor->group.hitBurstInterval = Div(actor->base.hitLockTimer, 3);
                         {
                             u32 bit = 0x2000;
@@ -189,7 +189,7 @@ void SceneActorReaction_HandleColliderContact(struct ContactCollider *source,
                 SelectContactTarget(source, actor);
                 if (SceneActorTurn_Flags(motion, 0x80))
                     ExtendContactTimer(actor);
-                actor->base.hitCostFlags = 1;
+                actor->base.hitResultFlags = 1;
                 return;
             } else {
                 destination->cost = attack;
@@ -198,7 +198,7 @@ void SceneActorReaction_HandleColliderContact(struct ContactCollider *source,
             }
             if (SceneActorTurn_Flags(motion, 0x80))
                 ExtendContactTimer(actor);
-            actor->base.hitCostFlags = 1;
+            actor->base.hitResultFlags = 1;
             return;
         }
     }
@@ -207,7 +207,7 @@ void SceneActorReaction_HandleColliderContact(struct ContactCollider *source,
     else
         Collision_CalculateDamageResponse(source, destination);
     destination->responseValue = source->responseValue;
-    actor->base.hitCostFlags = destination->costFlags;
+    actor->base.hitResultFlags = destination->costFlags;
     if (ReadReactionFlags(0x40000, source)) {
         u8 *defense = &actor->base.defense;
         power = source->responseParameter;
@@ -224,7 +224,7 @@ void SceneActorReaction_HandleColliderContact(struct ContactCollider *source,
     }
     SceneActor_SetContactReactionDirection(actor, source, destination);
     SelectContactTarget(source, actor);
-    if (actor->base.hitCostFlags || ReadReactionFlags(0x40, source)) {
+    if (actor->base.hitResultFlags || ReadReactionFlags(0x40, source)) {
         if (SceneActorTurn_Flags(motion, 0x80))
             ExtendContactTimer(actor);
     }
@@ -233,7 +233,7 @@ void SceneActorReaction_HandleColliderContact(struct ContactCollider *source,
         if (Test(gGameState->flags868, mask) || ReadReactionFlags(0x40, source)) {
             destination->cost = 0;
             actor->base.reactionSoundVariant = 0;
-            actor->base.hitCostFlags = 1;
+            actor->base.hitResultFlags = 1;
         }
     }
     if (SceneActorTurn_Flags(motion, 0x2000))

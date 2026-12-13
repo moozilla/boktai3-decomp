@@ -73,7 +73,7 @@ static inline u8 SceneActorDamage_IsDown(struct ChaseActor *actor, u16 flags)
 static inline void SceneActorDamage_MarkDown(struct ChaseActor *actor, u16 *flags2D4)
 {
     ((struct SceneActorChaseFlags16 *)flags2D4)->value = 0x40;
-    actor->base.hitCostFlags = 0;
+    actor->base.hitResultFlags = 0;
     SceneActorDamage_ClearHitReaction(actor);
 }
 
@@ -125,7 +125,7 @@ static inline void SceneActorDamage_AcceptHit(struct ChaseActor *actor, u16 *fla
         u32 bit = 0x400;
         actor->base.reactionFlags |= bit;
     }
-    actor->base.hitCostFlags = down;
+    actor->base.hitResultFlags = down;
     {
         u32 bit = 0x2000;
         *flags2CC |= bit;

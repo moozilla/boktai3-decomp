@@ -45,7 +45,7 @@ static inline void MonsterInit_ReadPursuitBody(struct ChaseActor *arg0,
     MonsterInit_ReadTargeting(&arg0->base.tracking);
     if (Script_GetKeywordValue('b', 0))
         MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.actionScript = MonsterInit_ReadKeywordHalfword('F', 0);
+    arg0->base.findScript = MonsterInit_ReadKeywordHalfword('F', 0);
     arg0->base.scriptId = MonsterInit_ReadKeywordHalfword('R', 0);
 
     if (Script_SeekToKeyword('A')) {

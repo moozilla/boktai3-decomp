@@ -51,7 +51,7 @@ void Vorn_UpdateScriptedAction(struct ChaseActor *actor)
     if (Chase_TakeArrived(actor)) {
         Chase_SetCtl(actor, SceneActorReaction_PlayAnimationBUntilComplete, 10);
         actor->base.body.direction = actor->base.tracking.heading;
-        SceneActorBehavior_CallActionScript(&actor->base);
+        SceneActorBehavior_CallFindScript(&actor->base);
     }
     if (actor->base.stepDone) {
         SceneActorChase_ArmGate(actor);
@@ -103,5 +103,5 @@ static void (*sVornAltBehaviorHandlers[])(struct ChaseActor *) = {
 
 void Vorn_InitSpecialActionTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = (void **)sVornAltBehaviorHandlers;
+    actor->base.alertCallbacks = (void **)sVornAltBehaviorHandlers;
 }

@@ -765,7 +765,7 @@ void *Bestiary_GetEntryForActor(u32, u32);
 
 void Bestiary_UnlockEntry(void *);
 
-void SceneActorBehavior_CallTerrainScript(struct RoomActor *);
+void SceneActorBehavior_CallDropScript(struct RoomActor *);
 
 void SceneActorPlacement_PlayCategoryEventSound(struct ChaseActor *);
 
@@ -858,7 +858,7 @@ void Axe_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     if (!Sprite_BlinkUntilExpired(actor->base.drawable, frame, 10, 30))
         return;
     actor->base.stepDone = 1;
-    SceneActorBehavior_CallTerrainScript((void *)actor);
+    SceneActorBehavior_CallDropScript((void *)actor);
     script = (u16)actor->base.defeatScript;
     if (script) {
         buf.values[0] = actor->base.body.position.x;
@@ -3229,7 +3229,7 @@ static void *sAxeAltBehaviorHandlers[] = {
 
 void Axe_InitEventCallbacks(struct ChaseActor *p)
 {
-    p->base.alternateBehaviorCallbacks = sAxeAltBehaviorHandlers;
+    p->base.alertCallbacks = sAxeAltBehaviorHandlers;
 }
 
 s32 SceneActorControl_AdvanceReactionCount(struct ChaseActor *actor)

@@ -1384,7 +1384,7 @@ static inline u8 BoolOf(u32 v)
 s32 SceneActorTarget_ResolvePendingObjectSkeleton(struct ChaseActor *actor)
 {
     struct SceneActorChaseTracking *state;
-    if (actor->base.contactObjectId > 0) {
+    if (actor->base.spottedObjectId > 0) {
         struct ContactPosition delta;
         s32 x, z;
         struct ContactPosition *target;
@@ -1406,7 +1406,7 @@ s32 SceneActorTarget_ResolvePendingObjectSkeleton(struct ChaseActor *actor)
         MonsterInit_SetTargetingFlags(state, 0x10);
         {
             struct SceneActorChaseTarget *object =
-                SceneActorContacts_FindObjectById(actor->base.contactObjectId);
+                SceneActorContacts_FindObjectById(actor->base.spottedObjectId);
             state->target = object;
             x = object->position.x >> 8;
             z = object->position.z >> 8;
@@ -1719,7 +1719,7 @@ void Skeleton_OnAttackCollision(u8 *unused, struct ContactCollider *contact,
         }
     }
     if (!SceneActor_ActionsBlocked(actor) && (contact->contactFlags & 0xF)) {
-        actor->base.contactObjectId = contact->collisionId;
+        actor->base.spottedObjectId = contact->collisionId;
         flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
         *flags &= mask;
@@ -1739,7 +1739,7 @@ void Skeleton_OnContactEvent(u8 *unused, struct ContactCollider *collider, struc
     if (Skeleton_TestActionFlags(skeleton, SKELETON_ACTION_DOWN, &actions))
         return;
     if ((SceneActor_ActionsBlocked(actor) == 0) && (collider->contactFlags & 0xF)) {
-        actor->base.contactObjectId = collider->collisionId;
+        actor->base.spottedObjectId = collider->collisionId;
         flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
         *flags &= mask;
@@ -2675,13 +2675,13 @@ void Actor_RestoreSnapshot(struct ChaseActor *actor)
     actor->base.stateEntered = 1;
     actor->base.controlEntered = 1;
     actor->base.restart = 0;
-    actor->base.contactObjectId = 0;
+    actor->base.spottedObjectId = 0;
     actor->base.reactionDirection = 0;
     actor->base.animationDurationScale = 64;
     actor->base.hitAttributes = 0;
     actor->base.hitReactionFlags = 0;
     actor->base.hitOwners = 0;
-    actor->base.hitCostFlags = 0;
+    actor->base.hitResultFlags = 0;
     actor->base.field3CC = 0;
     actor->base.tracking.target = 0;
     SceneActorPalette_ClearCompletedTransitions();

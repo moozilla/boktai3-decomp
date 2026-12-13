@@ -1367,7 +1367,7 @@ u8 Vorn_SelectHitRecovery(struct ChaseActor *actor)
         return 0;
     if (Test_SelectHitRecovery(context, 0x1D))
         return Vorn_BeginContactAnimation((void *)context);
-    if (actor->group.hitReactionLatch == 0 && (actor->base.hitCostFlags & 8)) {
+    if (actor->group.hitReactionLatch == 0 && (actor->base.hitResultFlags & 8)) {
         actor->base.hitLockTimer = 45;
         actor->group.hitReactionLatch = 65;
         SceneActorAnimation_SelectDirectionalEntry(actor, 3);
@@ -1497,14 +1497,14 @@ void Vorn_RestoreControlAfterItemLaunch(struct ChaseActor *s)
     }
 }
 
-void SceneActorControl_AdvancePhase(struct ChaseActor *);
+void SceneActorControl_WaitInState(struct ChaseActor *);
 void SceneActorControl_BeginIdleControl(struct ChaseActor *);
 void SceneActorControl_UpdateSavedControlPhase(struct ChaseActor *);
 void SceneActorControl_UpdateTriggerApproach(struct ChaseActor *);
 void SceneActorControl_UpdateTriggerPhase(struct ChaseActor *);
 void SceneActorControl_UpdateCallbackTrigger(struct ChaseActor *);
 static void (*sVornReactionHandlers[])(struct ChaseActor *) = {
-    SceneActorControl_AdvancePhase,
+    SceneActorControl_WaitInState,
     SceneActorControl_BeginIdleControl,
     SceneActorControl_UpdateSavedControlPhase,
     SceneActorControl_UpdateTriggerApproach,
@@ -1652,7 +1652,7 @@ static inline void VornInit_InitializeBody(void *object, u32 *fill)
     MonsterInit_ReadTargeting(&arg0->base.tracking);
     if (Script_GetKeywordValue(0x62, 0))
         MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.actionScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
+    arg0->base.findScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
     arg0->base.scriptId = MonsterInit_ReadKeywordHalfword(0x52, 0);
 
     if (Script_SeekToKeyword(0x41)) {

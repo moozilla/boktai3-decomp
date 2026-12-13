@@ -497,7 +497,7 @@ void Ivy_UpdateRestartFlags(struct ChaseActor *actor)
 
 s32 Bestiary_GetEntryForActor(u32, s32);
 void Bestiary_UnlockEntry(u32);
-void SceneActorBehavior_CallTerrainScript(struct RoomActor *actor);
+void SceneActorBehavior_CallDropScript(struct RoomActor *actor);
 void SceneActorPlacement_PlayCategoryEventSound(struct ChaseActor *actor);
 struct Projectile;
 struct Projectile *SpriteProjectile_Create(struct ContactPosition *position,
@@ -574,7 +574,7 @@ void Ivy_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         SceneActorEffects_PlayDefeatBurst(actor);
     }
     *drawable |= 1;
-    SceneActorBehavior_CallTerrainScript(&actor->base);
+    SceneActorBehavior_CallDropScript(&actor->base);
     SceneActor_RunDefeatScript(actor);
     if (!SceneActorChase_MotionFlags(actor, 0x4000) && (u32)(actor->base.category - 11) > 2)
         Bestiary_UnlockEntry(
@@ -752,10 +752,10 @@ static void *sIvyActionHandlers[] = {
     Ivy_UpdateIdle,
 };
 
-void SceneActorControl_AdvancePhaseIfFlagged(struct ChaseActor *);
+void SceneActorControl_CountFlaggedFrames(struct ChaseActor *);
 static void *sIvyCallbacks294[] = {
     Ivy_WaitLimitThenResetPhase,
-    SceneActorControl_AdvancePhaseIfFlagged,
+    SceneActorControl_CountFlaggedFrames,
     SceneActorControl_HideAndDisableCollision,
 };
 
@@ -763,7 +763,7 @@ void Ivy_InitControlPresets(struct ChaseActor *actor)
 {
     actor->base.actionCallbacks = sIvyActionHandlers;
     actor->base.behaviorCallbacks = sIvyBehaviorHandlers;
-    actor->base.hidingCallbacks = sIvyCallbacks294;
+    actor->base.withdrawnCallbacks = sIvyCallbacks294;
 }
 
 void SceneActorControl_UpdateAnimationTransition(struct ChaseActor *actor, s32 frame);
@@ -1210,7 +1210,7 @@ static inline void IvyInit_InitializeBody(void *object, u32 *fill)
     if (Script_GetKeywordValue(0x62, 0))
         MonsterInit_SetStatusFlags(arg0, 0x200);
     scriptParameter = (u16)Script_GetKeywordValue(0x46, 0);
-    arg0->base.actionScript = scriptParameter;
+    arg0->base.findScript = scriptParameter;
     scriptParameter = (u16)Script_GetKeywordValue(0x52, 0);
     arg0->base.scriptId = scriptParameter;
 

@@ -4,13 +4,13 @@
 #include "scene/actor/scene_actor_behavior.h"
 #include "global.h"
 
-void SceneActorBehavior_DispatchAlternateOrEnterState2(struct ChaseActor *actor)
+void SceneActorState_DispatchAlertOrYield(struct ChaseActor *actor)
 {
     if (Engine_PauseBits(0x400) ||
         SceneActorBehavior_OverrideBits(4, gPlayerSlotStatus)) {
         SceneActorTerrain_EnterState(actor, 2, 0, 1);
     } else {
         Callback_InvokeActor(actor,
-                             actor->base.alternateBehaviorCallbacks[actor->base.behavior]);
+                             actor->base.alertCallbacks[actor->base.behavior]);
     }
 }

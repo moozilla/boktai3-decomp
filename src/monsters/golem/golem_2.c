@@ -24,7 +24,7 @@ void SceneActorEffects_AdvanceSteps(void *, u32);
 
 void SceneActorTerrain_ClearCollisionTimers(struct RoomActor *);
 
-void SceneActorBehavior_CallTerrainScript(void *);
+void SceneActorBehavior_CallDropScript(void *);
 
 void SceneActorPlacement_PlayCategoryEventSound(void *);
 
@@ -72,7 +72,7 @@ void Golem_UpdateDefeat(struct ChaseActor *actor)
     if (!actor->base.restart)
         return;
     actor->base.stepDone = 1;
-    SceneActorBehavior_CallTerrainScript(actor);
+    SceneActorBehavior_CallDropScript(actor);
     script = actor->base.defeatScript;
     if (script) {
         values[0] = actor->base.body.position.x;
@@ -311,7 +311,7 @@ static inline void GolemReaction_SetBodyFlags(struct Golem *body, u32 flags)
 static inline void GolemReaction_LatchHitReact(void *object)
 {
     struct ChaseActor *actor = object;
-    if (!actor->group.hitReactionLatch && (actor->base.hitCostFlags & 8)) {
+    if (!actor->group.hitReactionLatch && (actor->base.hitResultFlags & 8)) {
         actor->base.hitLockTimer = 0x2D;
         actor->group.hitReactionLatch = 0x41;
         SceneActorAnimation_SelectDirectionalEntry(actor, 3);
@@ -481,7 +481,7 @@ void Golem_UpdateScriptedAction(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, SceneActorReaction_PlayAnimationBUntilComplete, 10);
-        SceneActorChase_StartScriptedAction(actor);
+        SceneActorChase_StartFindReaction(actor);
     }
     if (actor->base.stepDone) {
         Golem_ResetIdleControl((u8 *)actor);
@@ -540,7 +540,7 @@ void Golem_UpdateAttackProperties(void *);
 
 void Golem_InitActionHandlers(struct Golem *actor)
 {
-    actor->chase.base.alternateBehaviorCallbacks = sGolemAltBehaviorHandlers;
+    actor->chase.base.alertCallbacks = sGolemAltBehaviorHandlers;
 }
 
 s32 Golem_TickFacingQuadrant(struct Golem *a)

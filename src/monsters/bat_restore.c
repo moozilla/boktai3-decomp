@@ -66,13 +66,13 @@ void Bat_RestoreSavedState(struct ChaseActor *actor)
     actor->base.stateEntered = 1;
     actor->base.controlEntered = 1;
     actor->base.restart = 0;
-    actor->base.contactObjectId = 0;
+    actor->base.spottedObjectId = 0;
     actor->base.reactionDirection = 0;
     actor->base.animationDurationScale = 64;
     actor->base.hitAttributes = 0;
     actor->base.hitReactionFlags = 0;
     actor->base.hitOwners = 0;
-    actor->base.hitCostFlags = 0;
+    actor->base.hitResultFlags = 0;
     actor->base.field3CC = 0;
     actor->base.tracking.target = 0;
     SceneActorPalette_ClearCompletedTransitions();
@@ -289,7 +289,7 @@ void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 
 void SceneActorEffects_AdvanceSteps(void *, u32);
 
-void SceneActorBehavior_CallTerrainScript(void *);
+void SceneActorBehavior_CallDropScript(void *);
 
 void SceneActorPlacement_PlayCategoryEventSound(void *);
 
@@ -372,7 +372,7 @@ void Bat_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     if (!Flag(actor, 0x400, 0x2CC)) {
         u8 category;
         const u16 *table;
-        SceneActorBehavior_CallTerrainScript(actor);
+        SceneActorBehavior_CallDropScript(actor);
         rangeB.x = 80;
         rangeB.y = 60;
         rangeB.z = 60;

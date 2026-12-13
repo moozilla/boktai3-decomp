@@ -394,7 +394,7 @@ static inline void SceneActorChase_SetTypedControl(struct ChaseActor *actor, voi
 /* Contact animation and target selection shared by the ground-monster reactions. */
 static inline u8 SceneActorChase_BeginContactAnimation(struct ChaseActor *actor)
 {
-    if (!actor->group.hitReactionLatch && (actor->base.hitCostFlags & 8)) {
+    if (!actor->group.hitReactionLatch && (actor->base.hitResultFlags & 8)) {
         actor->base.hitLockTimer = 0x2D;
         actor->group.hitReactionLatch = 0x41;
         SceneActorAnimation_SelectDirectionalEntry((struct RoomActor *)actor, 3);

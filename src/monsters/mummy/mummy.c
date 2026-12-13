@@ -46,11 +46,11 @@ void Mummy_OnAttackCollision(u8 *unused, struct ContactCollider *obj, u8 *input)
             *flags &= mask;
         }
         if ((!SceneActor_ActionsBlocked((struct ChaseActor *)input)) && (obj->contactFlags & 15)) {
-            ((struct ChaseActor *)input)->base.contactObjectId = obj->collisionId;
+            ((struct ChaseActor *)input)->base.spottedObjectId = obj->collisionId;
             SceneActorChase_ClearWordFlags(&((struct ChaseActor *)input)->base.statusFlags,
                                            ROOM_ACTOR_STATUS_INTERACTING);
         }
-        base->base.tracking.target = SceneActorContacts_FindObjectById(base->base.contactObjectId);
+        base->base.tracking.target = SceneActorContacts_FindObjectById(base->base.spottedObjectId);
         obj->responseFlags |= 1;
         if ((!(*((u16 *)Mummy_ResponseAddress(
                 (u32) & ((struct ChaseActor *)0)->base.colliderA.responseValue, base)))) &&
@@ -64,11 +64,11 @@ void Mummy_OnAttackCollision(u8 *unused, struct ContactCollider *obj, u8 *input)
             base->base.reactionSoundVariant = base->base.colliderA.cost;
             base->base.colliderA.responseParameter = 1;
             base->base.colliderA.responseValue = 30;
-            base->base.hitCostFlags = 4;
+            base->base.hitResultFlags = 4;
         }
     } else if ((!SceneActor_ActionsBlocked((struct ChaseActor *)input)) &&
                (obj->contactFlags & 15)) {
-        ((struct ChaseActor *)input)->base.contactObjectId = obj->collisionId;
+        ((struct ChaseActor *)input)->base.spottedObjectId = obj->collisionId;
         SceneActorChase_ClearWordFlags(&((struct ChaseActor *)input)->base.statusFlags,
                                        ROOM_ACTOR_STATUS_INTERACTING);
     }

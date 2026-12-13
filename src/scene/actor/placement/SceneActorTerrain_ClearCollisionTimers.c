@@ -4,5 +4,5 @@ void SceneActorTerrain_ClearCollisionTimers(struct RoomActor *actor)
     struct ContactCollider *collider = &actor->colliderA;
     collider->cost = 0;
     actor->reactionSoundVariant = 0;
-    actor->hitCostFlags = 0;
+    actor->hitResultFlags = 0;
 }

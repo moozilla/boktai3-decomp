@@ -231,7 +231,7 @@ static inline void ActorStatus_ReactionFlags(void *object)
         ActorStatus_ReleaseContact(object);
         ActorStatus_ResetInteractionAt(actor, &group->common.control);
         actor->base.motionFlags = 0x40;
-        actor->base.hitCostFlags = 0;
+        actor->base.hitResultFlags = 0;
         SceneActorChase_ClearBits(&actor->base.reactionFlags, 0x980);
     } else {
 
@@ -288,7 +288,7 @@ static inline void ActorStatus_ReactionFlags(void *object)
             ActorStatus_ClearMotionFlags(actor, 0x400);
             group->turn.turnsRemaining = 0xFF;
             ActorStatus_SetPendingBits(actor, 0x400);
-            actor->base.hitCostFlags = 0;
+            actor->base.hitResultFlags = 0;
             if (!(SceneActorChase_ReadMotionFlags(actor) & 0x10))
                 ActorStatus_SetWord(&actor->base.behaviorFlags, 0x2000);
             else

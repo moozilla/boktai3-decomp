@@ -130,7 +130,7 @@ void Ghoul_UpdateScriptedAction(struct ChaseActor *actor)
     struct Ghoul *control = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, SceneActorReaction_PlayAnimationBUntilComplete, 10);
-        SceneActorChase_StartScriptedAction(actor);
+        SceneActorChase_StartFindReaction(actor);
     }
     if (actor->base.stepDone) {
         Ghoul_EnterIdleControl(actor);
@@ -188,7 +188,7 @@ static void *sGhoulAltBehaviorHandlers[] = {
 
 void Ghoul_SetBehaviorHandlers(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = sGhoulAltBehaviorHandlers;
+    actor->base.alertCallbacks = sGhoulAltBehaviorHandlers;
 }
 
 u8 SceneActorReaction_IsRangeReady(struct ChaseActor *);
@@ -904,14 +904,14 @@ void Ghoul_UpdateAttackControl(struct ChaseActor *actor)
     }
 }
 
-void SceneActorControl_AdvancePhase(struct ChaseActor *);
+void SceneActorControl_WaitInState(struct ChaseActor *);
 void SceneActorControl_BeginIdleControl(struct ChaseActor *);
 void SceneActorControl_UpdateSavedControlPhase(struct ChaseActor *);
 void SceneActorControl_UpdateTriggerApproach(struct ChaseActor *);
 void SceneActorControl_UpdateTriggerPhase(struct ChaseActor *);
 void SceneActorControl_UpdateCallbackTrigger(struct ChaseActor *);
 static void *sGhoulReactionHandlers[] = {
-    SceneActorControl_AdvancePhase,
+    SceneActorControl_WaitInState,
     SceneActorControl_BeginIdleControl,
     SceneActorControl_UpdateSavedControlPhase,
     SceneActorControl_UpdateTriggerApproach,

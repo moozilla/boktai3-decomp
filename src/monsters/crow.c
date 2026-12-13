@@ -42,7 +42,7 @@ void Crow_OnAttackContact(u8 *unused, struct ContactCollider *obj, struct ChaseA
     if (obj->contactFlags != 1)
         return;
     if ((SceneActor_ActionsBlocked(actor) == 0) && (obj->contactFlags & 0xF)) {
-        actor->base.contactObjectId = obj->collisionId;
+        actor->base.spottedObjectId = obj->collisionId;
         flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
         *flags &= mask;
@@ -244,7 +244,7 @@ void *Bestiary_GetEntryForActor(u32, u32);
 
 void Bestiary_UnlockEntry(void *);
 
-void SceneActorBehavior_CallTerrainScript(struct RoomActor *);
+void SceneActorBehavior_CallDropScript(struct RoomActor *);
 
 void SceneActorPlacement_PlayCategoryEventSound(struct ChaseActor *);
 
@@ -282,7 +282,7 @@ void Crow_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         Bestiary_UnlockEntry(
             Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     if (!Flags_MaskedWord(0x400, &actor->base.behaviorFlags))
-        SceneActorBehavior_CallTerrainScript((void *)actor);
+        SceneActorBehavior_CallDropScript((void *)actor);
     actor->base.attachmentTimer = 0;
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorTerrain_EnterState(actor, 1, 0, 2);
@@ -1368,7 +1368,7 @@ static inline void Crow_InitializeBody(struct ChaseActor *arg0, u32 *fill)
 
     if (Script_GetKeywordValue(0x62, 0))
         MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.actionScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
+    arg0->base.findScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
     arg0->base.scriptId = MonsterInit_ReadKeywordHalfword(0x52, 0);
 
     if (Script_SeekToKeyword(0x41)) {

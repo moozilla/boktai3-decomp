@@ -306,9 +306,9 @@ void SceneActorControl_ConsumePendingEntry(struct ChaseActor *actor)
     actor->base.stateTimer++;
 }
 
-void SceneActorControl_AdvancePhase(struct ChaseActor *);
+void SceneActorControl_WaitInState(struct ChaseActor *);
 static void *sSceneActorControlStoredMotionReactions[] = {
-    SceneActorControl_AdvancePhase,
+    SceneActorControl_WaitInState,
     NULL,
     SceneActorControl_ConsumePendingEntry,
     SceneActorControl_UpdateWanderTarget,

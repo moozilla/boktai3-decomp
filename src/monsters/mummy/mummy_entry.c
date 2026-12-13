@@ -230,13 +230,13 @@ void Mummy_UpdateRevival(void *object)
     actor->base.stateEntered = 1;
     actor->base.controlEntered = 1;
     actor->base.restart = 0;
-    actor->base.contactObjectId = 0;
+    actor->base.spottedObjectId = 0;
     actor->base.reactionDirection = 0;
     actor->base.animationDurationScale = 64;
     actor->base.hitAttributes = 0;
     actor->base.hitReactionFlags = 0;
     actor->base.hitOwners = 0;
-    actor->base.hitCostFlags = 0;
+    actor->base.hitResultFlags = 0;
     actor->base.field3CC = 0;
     actor->base.tracking.target = 0;
     SceneActorPalette_ClearCompletedTransitions();
@@ -539,7 +539,7 @@ void *Bestiary_GetEntryForActor(u32, u32);
 
 void Bestiary_UnlockEntry(void *);
 
-void SceneActorBehavior_CallTerrainScript(void *);
+void SceneActorBehavior_CallDropScript(void *);
 
 void SceneActorPlacement_PlayCategoryEventSound(void *);
 
@@ -660,7 +660,7 @@ void Mummy_UpdateDefeat(struct ChaseActor *actor, s32 frame)
                 Sound_PlaySong(0xE5);
         }
     }
-    SceneActorBehavior_CallTerrainScript(actor);
+    SceneActorBehavior_CallDropScript(actor);
     script = actor->base.defeatScript;
     if (script) {
         values[0] = actor->base.body.position.x;
@@ -1013,7 +1013,7 @@ void Mummy_UpdateScriptedAction(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeStateEntry(actor)) {
         SceneActorChase_SetControl(actor, SceneActorAnimation_UpdateDirectionalEntry, 10);
-        SceneActorChase_StartScriptedAction(actor);
+        SceneActorChase_StartFindReaction(actor);
     } else if (actor->base.stepDone) {
         Mummy_EnterIdleControl(actor);
     } else {
@@ -1065,7 +1065,7 @@ static void *sMummyAltBehaviorHandlers[] = {
 
 void Mummy_InitActionHandlers(struct ChaseActor *s)
 {
-    s->base.alternateBehaviorCallbacks = sMummyAltBehaviorHandlers;
+    s->base.alertCallbacks = sMummyAltBehaviorHandlers;
 }
 
 // confidence=low: waits for a timer, then replaces response slot 0 and restarts the behavior.

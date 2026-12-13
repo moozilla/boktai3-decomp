@@ -16,7 +16,7 @@ u32 SceneBody_Init(struct SceneActorBody *body, u32 id, const struct ContactPosi
     body->motion.z = 0;
     body->motion.pad = 0x10;
     body->movementProbe = 0;
-    body->positionTarget = 0;
+    body->positionLink = 0;
     body->sprite = 0;
     body->currentRoute = 0;
     SceneBody_AppendToRegistry(body);
