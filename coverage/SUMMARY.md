@@ -2,12 +2,12 @@
 
 Tags: #port #coverage #tooling
 
-- **Entered on the port:** 79.86% (9,466 / 11,853) of the function symbol inventory.
+- **Entered on the port:** 79.87% (9,467 / 11,853) of the function symbol inventory.
 - **Entered with ROM agreement:** 73.87% (8,756 / 11,853) of the function symbol inventory.
 
-The C progress inventory is 80.15% (9,466 / 11,810) entered and 74.14% (8,756 / 11,810) entered with agreement. The ledger includes all 11,857 unique addresses from the two inventories.
+The C progress inventory is 80.16% (9,467 / 11,810) entered and 74.14% (8,756 / 11,810) entered with agreement. The ledger includes all 11,857 unique addresses from the two inventories.
 
-56 shim or replacement trace IDs ran. Their evidence is listed in [trace.tsv](trace.tsv).
+55 shim or replacement trace IDs ran. Their evidence is listed in [trace.tsv](trace.tsv).
 
 Strict agreement requires a completed `portcov-v3` interval, equality at every input poll, a reviewed closing observation that both engines satisfy at the final poll (a movie `outcome`, a bank `expectedOutcome`, a `stageWitness` with its command-omitted control, or a targeted `*V1` observer), a battery both engines load from the same bytes, and entry of the original body on each executor before the closing observation. The ledger retains the shortest passing witness per function, measured in input polls, preferring ordinary play.
 
@@ -17,13 +17,13 @@ C progress inventory. The first four rows partition the entered functions. A sta
 
 | Evidence | Unique addresses | Change vs the previous committed ledger |
 |---|---:|---:|
-| Strict agreement in ordinary play | 67.24% (7,941 / 11,810) | +0.51 pp |
-| Additional strict agreement, staged on both engines | 6.90% (815 / 11,810) | -0.08 pp |
+| Strict agreement in ordinary play | 67.24% (7,941 / 11,810) | +0.00 pp |
+| Additional strict agreement, staged on both engines | 6.90% (815 / 11,810) | +0.00 pp |
 | Agreement in linked play only, scripted peer (beside the totals; DECISIONS row 21) | 1.36% (161 / 11,810) | +0.00 pp |
-| Entered on the port only, no strict agreement | 4.65% (549 / 11,810) | -0.39 pp |
-| **Entered on the port, all kinds** | 80.15% (9,466 / 11,810) | +0.03 pp |
+| Entered on the port only, no strict agreement | 4.66% (550 / 11,810) | +0.01 pp |
+| **Entered on the port, all kinds** | 80.16% (9,467 / 11,810) | +0.01 pp |
 
-Equality alone, the rule before reviewed outcomes were required, would credit 77.21% (9,118 / 11,810). The difference comes from strict intervals without a reviewed closing observation or with an implicit battery; see "Uncredited strict intervals".
+Equality alone, the rule before reviewed outcomes were required, would credit 77.21% (9,119 / 11,810). The difference comes from strict intervals without a reviewed closing observation or with an implicit battery; see "Uncredited strict intervals".
 
 Ordinary play by where it starts. A bank battery is built, not saved by the game: `tools/assets/saves.py write_sav` copies the game-state regions of an emulator savestate taken mid-room into a template save, stamps the script timestamp and sets the "has saved" bit (tools/portcov/README.md, "What a bank battery is"). Whether play from a built battery is ordinary play is an open ruling (docs/DONE.md).
 
@@ -33,11 +33,11 @@ Ordinary play by where it starts. A bank battery is built, not saved by the game
 | From an erased battery (power-on) | 43.95% (5,191 / 11,810) |
 | From the continuous playthrough (`auto/pilot-continuous`) | 40.66% (4,802 / 11,810) |
 
-**Shown only by stall or desync:** 45 credited functions of the C progress inventory are credited only through a pair the stub test showed by a stall or a desync (notes/stubtest/shown_by_stall.tsv; docs/DECISIONS.md row 11: counted, flagged).
+**Shown only by stall or desync:** 44 credited functions of the C progress inventory are credited only through a pair the stub test showed by a stall or a desync (notes/stubtest/shown_by_stall.tsv; docs/DECISIONS.md row 11: counted, flagged).
 
 ## Distance to done
 
-The C progress inventory is a fixed total of 11,810 functions. Each is in exactly one row. Done means every function agreed; 3,054 (25.86%) are not agreed yet, 2,344 of them never entered on the port. Frontier classes are from [FRONTIER.md](FRONTIER.md).
+The C progress inventory is a fixed total of 11,810 functions. Each is in exactly one row. Done means every function agreed; 3,054 (25.86%) are not agreed yet, 2,343 of them never entered on the port. Frontier classes are from [FRONTIER.md](FRONTIER.md).
 
 | Status | Functions | Share |
 |---|---:|---:|
@@ -45,7 +45,7 @@ The C progress inventory is a fixed total of 11,810 functions. Each is in exactl
 | Agreed, staged on both engines only | 815 | 6.90% |
 | Agreed in linked play only, scripted peer (not agreed for done; DECISIONS row 21) | 161 | 1.36% |
 | Entered on the port, no agreement yet | 480 | 4.06% |
-| Never called in the ROM (69 entered on the port only) | 1,188 | 10.06% |
+| Never called in the ROM (70 entered on the port only) | 1,188 | 10.06% |
 | Not entered: needs real play | 737 | 6.24% |
 | Not entered: near a save | 366 | 3.10% |
 | Not entered: needs a peer or hardware | 107 | 0.91% |
@@ -61,17 +61,17 @@ The first reading sets a peer-class function aside only until a link recipe ente
 
 | Inventory | Baseline entered | Strict entered | Baseline with agreement | Strict with agreement |
 |---|---:|---:|---:|---:|
-| Function symbols | 59.35% (6,756 / 11,384) | 79.86% (9,466 / 11,853) | 41.33% (4,705 / 11,384) | 73.87% (8,756 / 11,853) |
-| C progress | 57.98% (6,847 / 11,810) | 80.15% (9,466 / 11,810) | 40.25% (4,753 / 11,810) | 74.14% (8,756 / 11,810) |
+| Function symbols | 59.35% (6,756 / 11,384) | 79.87% (9,467 / 11,853) | 41.33% (4,705 / 11,384) | 73.87% (8,756 / 11,853) |
+| C progress | 57.98% (6,847 / 11,810) | 80.16% (9,467 / 11,810) | 40.25% (4,753 / 11,810) | 74.14% (8,756 / 11,810) |
 
-**Under half their blocks run:** 229 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
+**Under half their blocks run:** 219 entered functions. This counts pre-optimization LLVM IR blocks across the whole port run union.
 
 | Category | Functions | Entered | With ROM agreement |
 |---|---:|---:|---:|
 | Intentional assembly | 47 | 0.00% (0 / 47) | 0.00% (0 / 47) |
 | Engine core | 983 | 77.82% (765 / 983) | 75.38% (741 / 983) |
 | Effects and presentation | 1,634 | 76.19% (1,245 / 1,634) | 69.65% (1,138 / 1,634) |
-| Field objects and hazards | 1,065 | 84.41% (899 / 1,065) | 81.03% (863 / 1,065) |
+| Field objects and hazards | 1,065 | 84.51% (900 / 1,065) | 81.03% (863 / 1,065) |
 | Menus, HUD and dialogue | 2,012 | 89.91% (1,809 / 2,012) | 84.59% (1,702 / 2,012) |
 | Minigames | 117 | 97.44% (114 / 117) | 94.87% (111 / 117) |
 | Scene actors and NPCs | 1,793 | 82.54% (1,480 / 1,793) | 77.58% (1,391 / 1,793) |
@@ -88,15 +88,15 @@ Counts are cumulative on the C progress inventory.
 
 | Recipe set | Entered | Gain | With ROM agreement | Gain |
 |---|---:|---:|---:|---:|
-| Testbench | 39.59% (4,675 / 11,810) | +39.59 pp | 0.00% (0 / 11,810) | +0.00 pp |
-| Also checkpoint and bank movies | 43.41% (5,127 / 11,810) | +3.83 pp | 0.00% (0 / 11,810) | +0.00 pp |
-| Also archived Autopilot | 80.15% (9,466 / 11,810) | +36.74 pp | 73.82% (8,718 / 11,810) | +73.82 pp |
+| Testbench | 39.73% (4,692 / 11,810) | +39.73 pp | 0.00% (0 / 11,810) | +0.00 pp |
+| Also checkpoint and bank movies | 43.55% (5,143 / 11,810) | +3.82 pp | 0.00% (0 / 11,810) | +0.00 pp |
+| Also archived Autopilot | 80.16% (9,467 / 11,810) | +36.61 pp | 73.82% (8,718 / 11,810) | +73.82 pp |
 
-1095 replays. ROM evidence: 1 different, 885 match, 193 port-only, 16 unavailable.
+1099 replays. ROM evidence: 1 different, 887 match, 195 port-only, 16 unavailable.
 
 161 replays use the ROM's recorded lag VBlanks (movie `vblanks`): `auto/axe-3998-sword-and-orbit` (393 pairs, 1078 extra frames), `auto/b26` (196 pairs, 1143 extra frames), `auto/b29` (851 pairs, 2450 extra frames), `auto/b40-dark-trance-sunlight-outcome` (42 pairs, 391 extra frames), `auto/b40-storage-equipment-outcome` (78 pairs, 489 extra frames), `auto/bank0000-modifier-exit` (147 pairs, 591 extra frames), `auto/bank0000-otenko-tutorial-return` (82 pairs, 187 extra frames), `auto/bank0001-dream-transition` (280 pairs, 497 extra frames), `auto/bank0002-first-bok-exit` (27 pairs, 240 extra frames), `auto/bank0002-otenko-lesson` (18 pairs, 207 extra frames), `auto/bank0002-prison-crate` (48 pairs, 297 extra frames), `auto/bank0002-skeleton-encounter` (59 pairs, 337 extra frames), `auto/bank0002-skeleton-finish` (79 pairs, 359 extra frames), `auto/bank0002-skylight-shade` (34 pairs, 247 extra frames), `auto/bank0004-bronze-victory` (23 pairs, 228 extra frames), `auto/bank0004-seal-release` (71 pairs, 356 extra frames), `auto/bank0007-weapon-transactions` (64 pairs, 302 extra frames), `auto/bank0029-axe-contact` (739 pairs, 1472 extra frames), `auto/bank0029-open-trinity-wall` (573 pairs, 933 extra frames), `auto/bank0039-flame-victory` (48 pairs, 263 extra frames), `auto/bank0042-cloud-finish` (82 pairs, 294 extra frames), `auto/bank0044-nidhoggr-deck` (132 pairs, 378 extra frames), `auto/bank0044-octopus-hold` (11 pairs, 207 extra frames), `auto/bank0064-ratatosk-live` (164 pairs, 372 extra frames), `auto/bank0064-ratatosk-strike` (151 pairs, 359 extra frames), `auto/bank0069-vanargand-arrival` (197 pairs, 429 extra frames), `auto/bank0071-vanargand-departure` (136 pairs, 329 extra frames), `auto/bank0071-vanargand-head` (92 pairs, 277 extra frames), `auto/bank0072-ending-transition` (136 pairs, 331 extra frames), `auto/bank0085-dream-strike` (189 pairs, 877 extra frames), `auto/bank0085-dream-timeout` (223 pairs, 919 extra frames), `auto/bank0085-results-confirm` (120 pairs, 321 extra frames), `auto/bank0086-credits-watch` (165 pairs, 357 extra frames), `auto/bike-shop-custom-rename-race` (75 pairs, 358 extra frames), `auto/bike-shop-solar-city-loop` (33 pairs, 244 extra frames), `auto/count-3247-bat-curtains` (192 pairs, 413 extra frames), `auto/credits-new-cycle` (249 pairs, 814 extra frames), `auto/hresvelgr-solar-roots` (109 pairs, 330 extra frames), `auto/lane9-clock-doll-sunday` (16 pairs, 213 extra frames), `auto/lane9-eeprom-game-clear` (69 pairs, 645 extra frames), `auto/lane9-flame-shutter` (54 pairs, 372 extra frames), `auto/lane9-link-unlock-fresh-save` (476 pairs, 1612 extra frames), `auto/lane9-link-unlock-map-open` (435 pairs, 829 extra frames), `auto/lane9-rtc-fault-absent` (3 pairs, 81 extra frames), `auto/lane9-rtc-fault-power-fail` (3 pairs, 82 extra frames), `auto/lane9-rtc-fault-twelve-hour` (3 pairs, 82 extra frames), `auto/lane9-solar-exposure-timestamp` (18 pairs, 214 extra frames), `auto/lifeless-town-skeleton-contact` (25 pairs, 254 extra frames), `auto/link-record-panel-exit` (44 pairs, 230 extra frames), `auto/nidhoggr-body-part-defeat` (164 pairs, 361 extra frames), `auto/pilot-ancient-tree-count-rematch` (148 pairs, 395 extra frames), `auto/pilot-ancient-tree-ivy-grab` (37 pairs, 274 extra frames), `auto/pilot-ancient-tree-pile-driver-escape` (31 pairs, 250 extra frames), `auto/pilot-axe-3998-fight` (386 pairs, 1070 extra frames), `auto/pilot-axe-fade-attack-cycle` (385 pairs, 1069 extra frames), `auto/pilot-bike-exchange-weather-items` (81 pairs, 298 extra frames), `auto/pilot-coffin-bike-fairy-tail-shot-sprite` (27 pairs, 212 extra frames), `auto/pilot-dark-castle-circle-return` (32 pairs, 288 extra frames), `auto/pilot-dark-castle-destruction-demo` (36 pairs, 265 extra frames), `auto/pilot-dark-castle-paradise-circle` (185 pairs, 784 extra frames), `auto/pilot-dark-castle-trinity-lift` (36 pairs, 312 extra frames), `auto/pilot-ghost-3911-fight` (36 pairs, 278 extra frames), `auto/pilot-hresvelgr-defeat` (179 pairs, 378 extra frames), `auto/pilot-hresvelgr-full-battle` (179 pairs, 378 extra frames), `auto/pilot-hresvelgr-north-gust` (114 pairs, 313 extra frames), `auto/pilot-hresvelgr-slam-loop` (73 pairs, 272 extra frames), `auto/pilot-hresvelgr-south-rim` (97 pairs, 296 extra frames), `auto/pilot-lifeless-town-coffin-trap-bounce` (61 pairs, 378 extra frames), `auto/pilot-lifeless-town-coffin-trap-fall` (59 pairs, 363 extra frames), `auto/pilot-lifeless-town-coffin-trap-fall-together` (61 pairs, 378 extra frames), `auto/pilot-lifeless-town-count` (212 pairs, 449 extra frames), `auto/pilot-lifeless-town-count-bats` (200 pairs, 428 extra frames), `auto/pilot-lifeless-town-count-bats-strike` (200 pairs, 428 extra frames), `auto/pilot-lifeless-town-iron-armor` (96 pairs, 313 extra frames), `auto/pilot-lifeless-town-redshroom-cell-gates` (88 pairs, 525 extra frames), `auto/pilot-lost-paradise-approach` (46 pairs, 278 extra frames), `auto/pilot-nidhoggr-cutscene-trinity` (139 pairs, 386 extra frames), `auto/pilot-nidhoggr-deck-defeat` (90 pairs, 298 extra frames), `auto/pilot-nidhoggr-deck-flyby` (173 pairs, 372 extra frames), `auto/pilot-nidhoggr-deck-flyby-parts` (173 pairs, 372 extra frames), `auto/pilot-nidhoggr-deck-weak-point-sparks` (50 pairs, 237 extra frames), `auto/pilot-nidhoggr-full-battle` (148 pairs, 380 extra frames), `auto/pilot-paradise-phantom-sabata-rocks` (129 pairs, 458 extra frames), `auto/pilot-password-accepted-new-game` (53 pairs, 237 extra frames), `auto/pilot-pirate-green-key-sword` (57 pairs, 533 extra frames), `auto/pilot-pirate-skeletons` (29 pairs, 371 extra frames), `auto/pilot-pirate-sword-exit` (58 pairs, 551 extra frames), `auto/pilot-ratatosk-full-battle` (78 pairs, 296 extra frames), `auto/pilot-ratatosk-trinity-cutscene` (466 pairs, 683 extra frames), `auto/pilot-sabata-defeat` (112 pairs, 318 extra frames), `auto/pilot-sabata-ice-lanes` (38 pairs, 235 extra frames), `auto/pilot-sabata-orb-volleys` (174 pairs, 371 extra frames), `auto/pilot-vanargand-defeat` (226 pairs, 423 extra frames), `auto/pilot-vanargand-head-chase` (54 pairs, 246 extra frames), `auto/pilot-vanargand-head-chase-quit` (53 pairs, 239 extra frames), `auto/pilot-vanargand-head-chase-retry` (112 pairs, 314 extra frames), `auto/pilot-vorn-3984-fight` (315 pairs, 766 extra frames), `auto/pilot-white-forest-bomber` (215 pairs, 498 extra frames), `auto/pilot-white-forest-carmilla-blend` (669 pairs, 1006 extra frames), `auto/pilot-white-forest-fireball` (316 pairs, 886 extra frames), `auto/pilot-white-forest-frost-armor` (45 pairs, 273 extra frames), `auto/pilot-white-forest-frost-lens` (285 pairs, 744 extra frames), `auto/pilot-white-forest-garigari-soda` (58 pairs, 328 extra frames), `auto/pilot-white-forest-ghoul` (44 pairs, 307 extra frames), `auto/pilot-white-forest-ice-plate` (254 pairs, 670 extra frames), `auto/pilot-white-forest-tarot-card` (54 pairs, 364 extra frames), `auto/pilot-white-forest-traveling-merchant` (49 pairs, 314 extra frames), `auto/pilot-white-forest-trinity-wall` (249 pairs, 638 extra frames), `auto/pilot-worst-ending-finale` (70 pairs, 280 extra frames), `auto/ratatosk-arena-opening-outcome` (129 pairs, 339 extra frames), `auto/ratatosk-defeat` (223 pairs, 425 extra frames), `auto/ratatosk-pile-driver` (499 pairs, 725 extra frames), `auto/reachability-carmilla-paradise-scene` (15 pairs, 203 extra frames), `auto/reachability-coffin-bike-fairy-tail` (55 pairs, 240 extra frames), `auto/reachability-coffin-bike-mine` (59 pairs, 327 extra frames), `auto/reachability-coffin-bike-sidewinder` (49 pairs, 310 extra frames), `auto/reachability-coffin-bike-spread` (51 pairs, 319 extra frames), `auto/reachability-coffin-trap-bounce` (67 pairs, 384 extra frames), `auto/reachability-count-threshold-transition` (28 pairs, 238 extra frames), `auto/reachability-dark-castle-purification-orb` (233 pairs, 461 extra frames), `auto/reachability-hresvelgr-collider-contact` (118 pairs, 336 extra frames), `auto/reachability-nidhoggr-duel-contact` (43 pairs, 241 extra frames), `auto/reachability-otenko-epilogue` (108 pairs, 298 extra frames), `auto/reachability-otenko-sensor-time` (24 pairs, 118 extra frames), `auto/reachability-ratatosk-first-threshold` (167 pairs, 375 extra frames), `auto/reachability-ratatosk-sun-orb` (177 pairs, 385 extra frames), `auto/reachability-sabata-summon-sequence` (127 pairs, 328 extra frames), `auto/reachability-solarsmith-earth-modifier` (75 pairs, 314 extra frames), `auto/reachability-solarsmith-first-status` (76 pairs, 315 extra frames), `auto/reachability-solarsmith-flame-modifier` (78 pairs, 320 extra frames), `auto/reachability-solarsmith-forge-result` (60 pairs, 285 extra frames), `auto/reachability-solarsmith-second-status` (74 pairs, 313 extra frames), `auto/reachability-solarsmith-sol-modifier` (81 pairs, 362 extra frames), `auto/reachability-trinity-piledriver` (22 pairs, 220 extra frames), `auto/reachability-vanargand-head-departure` (125 pairs, 328 extra frames), `auto/reachability-vanargand-head-sprite-trail` (42 pairs, 227 extra frames), `auto/result-minigame-transformation` (116 pairs, 309 extra frames), `auto/sabata-dream-vanargand-timeout` (88 pairs, 219 extra frames), `auto/san-miguel-forge-result` (53 pairs, 277 extra frames), `auto/soft-reset-after-game-over` (64 pairs, 425 extra frames), `auto/solar-sensor-midroom` (42 pairs, 390 extra frames), `auto/staged-armor-t11-knight` (23 pairs, 215 extra frames), `auto/staged-armor-t13-dual` (20 pairs, 212 extra frames), `auto/staged-armor-t7-flame` (19 pairs, 211 extra frames), `auto/staged-nidhoggr-cutscene-commands` (1643 pairs, 1834 extra frames), `auto/staged-npc-story-route-clock` (10 pairs, 204 extra frames), `auto/staged-registry-ghosts` (22 pairs, 300 extra frames), `auto/staged-registry-vorn` (19 pairs, 270 extra frames), `auto/t77` (4649 pairs, 14523 extra frames), `auto/t77-erased-opening` (384 pairs, 728 extra frames), `auto/t77-sealed-prison-outcome` (381 pairs, 725 extra frames), `auto/trinity-3931-bomber-wall` (290 pairs, 668 extra frames), `auto/trinity-before-count-outcome` (31 pairs, 229 extra frames), `auto/v26` (196 pairs, 1143 extra frames), `auto/v29` (851 pairs, 2450 extra frames), `auto/vanargand-6587-shaking-departure` (137 pairs, 332 extra frames), `auto/vanargand-exit-ending-arrival` (480 pairs, 714 extra frames), `auto/vanargand-head-departure` (162 pairs, 357 extra frames), `auto/vanargand-paradise-exchange-outcome` (195 pairs, 427 extra frames), `auto/white-forest-axe-defeat` (358 pairs, 1144 extra frames), `auto/white-forest-trinity-wall` (224 pairs, 605 extra frames).
 
-567 replays use the ROM's recorded solar timer interrupts (movie `solarIrqs`, tools/portcov/solar_irqs.mjs): 7263253 syncs, 74581085 handler calls in all. 318 replays with a ROM match run on the port's own timer interrupts instead: `auto/b29s`, `auto/b35`, `auto/b36`, `auto/b37`, `auto/b38`, `auto/b40`, `auto/b40-frost-axe-outcome`, `auto/b44`, `auto/bike-race-cable-peer`, `auto/crossover-rfu-adapter`, `auto/crossover-rfu-combat`, `auto/crossover-rfu-decline`, `auto/crossover-rfu-form`, `auto/crossover-rfu-fruit`, `auto/crossover-rfu-local-defeat`, `auto/crossover-rfu-peer`, `auto/crossover-rfu-recovery`, `auto/crossover-rfu-request-error`, `auto/crossover-rfu-round`, `auto/crossover-rfu-selection`, `auto/crossover-rfu-signal-loss`, `auto/crossover-rfu-timeout`, `auto/crossover-rfu-win`, `auto/crossover-rfu-wrong-serial`, `auto/data-distribution-astro`, `auto/lane9-solar-minimum-staged`, `auto/pilot-continuous`, `auto/staged-armor-scene-commands`, `auto/staged-armor-t5-cloud`, `auto/staged-armor-t9-frost`, `auto/staged-npc-story-states`, `auto/staged-registry-crows`, `auto/staged-registry-ghoul`, `auto/staged-registry-skeleton-variants`, `auto/vanargand-coffin-bike-start-prompt`, 2 actor, 83 bank, 13 checkpoint, 2 example, 10 menu, 173 staged.
+567 replays use the ROM's recorded solar timer interrupts (movie `solarIrqs`, tools/portcov/solar_irqs.mjs): 7263253 syncs, 74581085 handler calls in all. 320 replays with a ROM match run on the port's own timer interrupts instead: `auto/b29s`, `auto/b35`, `auto/b36`, `auto/b37`, `auto/b38`, `auto/b40`, `auto/b40-frost-axe-outcome`, `auto/b44`, `auto/bike-race-cable-peer`, `auto/crossover-rfu-adapter`, `auto/crossover-rfu-combat`, `auto/crossover-rfu-decline`, `auto/crossover-rfu-form`, `auto/crossover-rfu-fruit`, `auto/crossover-rfu-local-defeat`, `auto/crossover-rfu-peer`, `auto/crossover-rfu-recovery`, `auto/crossover-rfu-request-error`, `auto/crossover-rfu-round`, `auto/crossover-rfu-selection`, `auto/crossover-rfu-signal-loss`, `auto/crossover-rfu-timeout`, `auto/crossover-rfu-win`, `auto/crossover-rfu-wrong-serial`, `auto/data-distribution-astro`, `auto/lane9-solar-minimum-staged`, `auto/pilot-continuous`, `auto/staged-armor-scene-commands`, `auto/staged-armor-t5-cloud`, `auto/staged-armor-t9-frost`, `auto/staged-npc-story-states`, `auto/staged-registry-crows`, `auto/staged-registry-ghoul`, `auto/staged-registry-skeleton-variants`, `auto/vanargand-coffin-bike-start-prompt`, 2 actor, 83 bank, 13 checkpoint, 2 example, 10 menu, 175 staged.
 
 ## What agreement means under a solar schedule
 
@@ -111,7 +111,7 @@ Not exercised by scheduled replays (the port's own timer-3 interrupt and its set
 
 ## Uncredited strict intervals
 
-698 strict intervals earn credit. Others that agree at every poll earn none: 3 control: outcome already holds at the load poll 1309, 5 control: outcome already holds at the load poll 1399, 1 control: outcome already holds at the load poll 2236, 15 control: outcome also holds in the load-only control (no input after the load), 2 control: outcome also holds in the no-input control (no input at all), 2 control: outcome not met at the close (outcome:rtc-fault-v1: sunClockDate), 2 linked play awaiting its row-21 review, 154 no reviewed outcome, 1 outcome read as not about the credited play: same content as judged-fail `lane9-link-unlock-fresh-save`: On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock., 2 weak outcome naming no function (withholds the credit only it gives).
+698 strict intervals earn credit. Others that agree at every poll earn none: 3 control: outcome already holds at the load poll 1309, 5 control: outcome already holds at the load poll 1399, 1 control: outcome already holds at the load poll 2236, 15 control: outcome also holds in the load-only control (no input after the load), 2 control: outcome also holds in the no-input control (no input at all), 2 control: outcome not met at the close (outcome:rtc-fault-v1: sunClockDate), 2 linked play awaiting its row-21 review, 156 no reviewed outcome, 1 outcome read as not about the credited play: same content as judged-fail `lane9-link-unlock-fresh-save`: On main the port does not reach the recorded poll count (32,123 of 35,691), so no strict interval; the outcome (reload after reset) also does not check the unlock., 2 weak outcome naming no function (withholds the credit only it gives).
 
 ## Reviewed judgments
 
@@ -175,6 +175,7 @@ In all 0 functions lose credit until these are read again (each listed under its
 | `actor/472E` | port-only | pass | 1086 | port-only | — | — |
 | `actor/4759` | port-only | pass | 1092 | port-only | — | — |
 | `actor/4963` | port-only | pass | 1090 | port-only | — | — |
+| `actor/4A25` | port-only | pass | 1086 | port-only | — | — |
 | `actor/4CD8` | port-only | pass | 1163 | port-only | — | — |
 | `actor/4D4D` | port-only | pass | 1097 | port-only | — | — |
 | `actor/4DDF` | port-only | pass | 1104 | port-only | — | — |
@@ -241,6 +242,7 @@ In all 0 functions lose credit until these are read again (each listed under its
 | `actor/AB8E` | play | pass | 1090 | match | 2296 | no reviewed outcome |
 | `actor/ACE3` | port-only | pass | 1090 | port-only | — | — |
 | `actor/AD03` | port-only | pass | 1283 | port-only | — | — |
+| `actor/AE71` | port-only | pass | 1110 | port-only | — | — |
 | `actor/AEB2` | port-only | pass | 1090 | port-only | — | — |
 | `actor/AF33` | port-only | pass | 1096 | port-only | — | — |
 | `actor/B06E` | port-only | pass | 1123 | port-only | — | — |
@@ -285,7 +287,7 @@ In all 0 functions lose credit until these are read again (each listed under its
 | `actor/E00D` | port-only | pass | 1099 | port-only | — | — |
 | `actor/E02A` | port-only | pass | 1116 | port-only | — | — |
 | `actor/E02E` | port-only | pass | 1152 | port-only | — | — |
-| `actor/E043` | port-only | pass | 1132 | port-only | — | — |
+| `actor/E043` | port-only | pass | 1173 | port-only | — | — |
 | `actor/E131` | port-only | pass | 1279 | port-only | — | — |
 | `actor/E28B` | port-only | pass | 1086 | port-only | — | — |
 | `actor/E435` | port-only | pass | 1092 | port-only | — | — |
@@ -598,11 +600,11 @@ In all 0 functions lose credit until these are read again (each listed under its
 | `auto/pilot-ghost-3911-fight` | play | pass | 1655 | match | 6824 | yes: outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-boundary-pass` | play | pass | 1301 | match | 4313 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-central-root` | play | pass | 1369 | match | 3218 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-hresvelgr-dark-fang` | play | pass | 1514 | match | 2571 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-hresvelgr-dark-fang-actions` | play | pass | 1210 | match | 1189 | yes: outcome:hresvelgr-action-v1 |
-| `auto/pilot-hresvelgr-defeat` | play | pass | 1355 | match | 11931 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-hresvelgr-dark-fang` | play | pass | 1512 | match | 2571 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-hresvelgr-dark-fang-actions` | play | pass | 1209 | match | 1189 | yes: outcome:hresvelgr-action-v1 |
+| `auto/pilot-hresvelgr-defeat` | play | pass | 1353 | match | 11931 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-first-gust` | play | pass | 1239 | match | 2233 | yes: expectedOutcome, outcome:portcov-v3 |
-| `auto/pilot-hresvelgr-full-battle` | play | pass | 1355 | match | 11931 | yes: expectedOutcome, outcome:portcov-v3 |
+| `auto/pilot-hresvelgr-full-battle` | play | pass | 1353 | match | 11931 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-north-gust` | play | pass | 1319 | match | 8205 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-skylight` | play | pass | 1277 | match | 3157 | yes: expectedOutcome, outcome:portcov-v3 |
 | `auto/pilot-hresvelgr-slam-loop` | play | pass | 1315 | match | 5424 | yes: expectedOutcome, outcome:portcov-v3 |
@@ -1086,6 +1088,7 @@ In all 0 functions lose credit until these are read again (each listed under its
 | `staged/472E` | staged-on-both | pass | 1083 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/4759` | staged-on-both | pass | 1089 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/4963` | staged-on-both | pass | 1087 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/4A25` | staged-on-both | pass | 1083 | match | 2373 | no reviewed outcome |
 | `staged/4CD8` | staged-on-both | pass | 1159 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/4D4D` | staged-on-both | pass | 1094 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/4DDF` | staged-on-both | pass | 1101 | match | 2373 | yes: outcome:staged-task-v1 |
@@ -1150,6 +1153,7 @@ In all 0 functions lose credit until these are read again (each listed under its
 | `staged/A8F1` | staged-on-both | pass | 1091 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/ACE3` | staged-on-both | pass | 1087 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/AD03` | staged-on-both | pass | 1280 | match | 2345 | yes: outcome:staged-room-v1 |
+| `staged/AE71` | staged-on-both | pass | 1107 | match | 2317 | no reviewed outcome |
 | `staged/AEB2` | staged-on-both | pass | 1087 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/AF33` | staged-on-both | pass | 1095 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/B06E` | staged-on-both | pass | 1120 | match | 2373 | yes: outcome:staged-task-v1 |
@@ -1194,7 +1198,7 @@ In all 0 functions lose credit until these are read again (each listed under its
 | `staged/E00D` | staged-on-both | pass | 1096 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/E02A` | staged-on-both | pass | 1093 | match | 2373 | no reviewed outcome |
 | `staged/E02E` | staged-on-both | pass | 1149 | match | 2342 | yes: outcome:staged-task-v1 |
-| `staged/E043` | staged-on-both | pass | 1129 | match | 2373 | yes: outcome:staged-task-v1 |
+| `staged/E043` | staged-on-both | pass | 1164 | match | 2317 | yes: outcome:staged-task-v1 |
 | `staged/E131` | staged-on-both | pass | 1276 | match | 2317 | yes: outcome:staged-room-v1 |
 | `staged/E28B` | staged-on-both | pass | 1083 | match | 2373 | yes: outcome:staged-task-v1 |
 | `staged/E435` | staged-on-both | pass | 1089 | match | 2373 | yes: outcome:staged-task-v1 |
