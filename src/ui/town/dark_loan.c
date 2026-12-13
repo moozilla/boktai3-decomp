@@ -651,41 +651,17 @@ s32 DarkLoan_GetDefaultRate(void)
     return r;
 }
 
-enum DarkLoanRateSource { DARK_LOAN_RATE_HUD, DARK_LOAN_RATE_SCRIPT, DARK_LOAN_RATE_DEFAULT };
-
-/* SceneHud passes its byte-sized -O option as a word. An invalid value asks
- * for the current solar rate. A standalone -R instead clamps the halfword
- * that the panel stored. Absent -R, its caller already supplied the default. */
-static inline void DarkLoan_SetRate(struct DarkLoanScreen *panel, u32 rate, s16 source)
-{
-    u16 *storedRate = NULL;
-
-    if (source == DARK_LOAN_RATE_HUD) {
-        panel->rate = rate;
-        if (rate < 2 || rate > 9) {
-            storedRate = &panel->rate;
-            *storedRate = DarkLoan_GetDefaultRate();
-        }
-    } else {
-        storedRate = &panel->rate;
-        *storedRate = rate;
-    }
-
-    if (source == DARK_LOAN_RATE_SCRIPT) {
-        if (*storedRate < 2)
-            *storedRate = 2;
-        if (*storedRate > 9)
-            *storedRate = 9;
-    }
-}
-
 s32 DarkLoan_InitializeFromScript(struct DarkLoanScreen *panel)
 {
     u32 callbackPc;
     if (Script_SeekToKeyword('R')) {
-        DarkLoan_SetRate(panel, Script_GetValue(), DARK_LOAN_RATE_SCRIPT);
+        panel->rate = Script_GetValue();
+        if (panel->rate <= 1)
+            panel->rate = 2;
+        if (panel->rate > 9)
+            panel->rate = 9;
     } else {
-        DarkLoan_SetRate(panel, DarkLoan_GetDefaultRate(), DARK_LOAN_RATE_DEFAULT);
+        panel->rate = DarkLoan_GetDefaultRate();
     }
     if (Script_SeekToKeyword('d'))
         panel->confirmScript = Script_GetValue();
@@ -732,11 +708,17 @@ struct DarkLoanScreen *DarkLoan_CreateHiddenDisplay(u32 rate, s32 confirmScript,
                                                     u32 callbackPc)
 {
     struct DarkLoanScreen *panel;
+    u16 *rateField;
     panel = Task_Create(0xB, sizeof(struct DarkLoanScreen));
     if (panel)
         Task_SetCallbacks(panel, (void (*)(void *))DarkLoan_OnUpdate,
                           (void (*)(void *))DarkLoan_OnDestroy);
-    DarkLoan_SetRate(panel, rate, DARK_LOAN_RATE_HUD);
+    do {
+        rateField = &panel->rate;
+        *rateField = rate;
+        if (rate < 2 || rate > 9)
+            *rateField = DarkLoan_GetDefaultRate();
+    } while (0);
     DarkLoan_InitializeProcedure(panel);
     DarkLoan_BuildDisplay(panel, 1);
     panel->callbackPc = callbackPc;
