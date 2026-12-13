@@ -86,7 +86,7 @@ void SceneActorControl_WanderAroundPlayer(struct ChaseActor *actor)
             MotionState_ClearFlags(actor->base.context, 8);
         }
     } else {
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
     }
 }
 
@@ -149,7 +149,7 @@ void SceneActorControl_UpdateStoredMotion(struct ChaseActor *actor)
     if (actor->base.stepDone) {
         SceneActorTerrain_EnterState(actor, 0, 0, 4);
     } else {
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
     }
 }
 
@@ -205,7 +205,7 @@ void SceneActorControl_StartStoredCurve(struct ChaseActor *actor)
     SceneActorControl_StartPositionCurve(actor, &position);
     SceneActorTerrain_EnterState(actor, 2, 0, 3);
     MotionState_ClearFlags(SceneActorControl_GetMotionState(actor), 8);
-    actor->base.field2B1 = 0;
+    actor->base.stateEntered = 0;
 }
 
 static inline u32 ReadFlags16(struct ChaseActor *actor, u32 inputMask)
@@ -292,23 +292,23 @@ void SceneActorControl_UpdateWanderTarget(struct ChaseActor *actor)
             SceneActorTerrain_EnterState(actor, 2, 0, 2);
         }
     } else {
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
     }
 }
 
 void SceneActorControl_ConsumePendingEntry(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorTerrain_InstallControl(actor, actor->base.onAlternateEntry, 1);
         Trigger_ConsumePending(actor->base.receiver, 1);
         SceneActorPlacement_SetFlags(0x800, &actor->base);
     }
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }
 
-void SceneActorControl_AdvancePhase(struct ChaseActor *);
+void SceneActorControl_WaitInState(struct ChaseActor *);
 static void *sSceneActorControlStoredMotionReactions[] = {
-    SceneActorControl_AdvancePhase,
+    SceneActorControl_WaitInState,
     NULL,
     SceneActorControl_ConsumePendingEntry,
     SceneActorControl_UpdateWanderTarget,
@@ -316,7 +316,7 @@ static void *sSceneActorControlStoredMotionReactions[] = {
 
 void SceneActorControl_SetStoredMotionCallbacks(struct RoomActor *actor)
 {
-    actor->callbacks29C = sSceneActorControlStoredMotionReactions;
+    actor->scriptedCallbacks = sSceneActorControlStoredMotionReactions;
 }
 
 void SceneActorControl_TickHiddenResponse(u8 *);
@@ -326,7 +326,7 @@ void SceneActorControl_DispatchControl(u8 *);
 u32 Bat_OnUpdate(struct RoomActor *p)
 {
     SceneActorControl_TickHiddenResponse((void *)p);
-    Callback_InvokeActor(p, p->stateCallbacks[p->state2A8]);
+    Callback_InvokeActor(p, p->stateCallbacks[p->state]);
     SceneActorControl_DispatchControl((void *)p);
     return 1;
 }

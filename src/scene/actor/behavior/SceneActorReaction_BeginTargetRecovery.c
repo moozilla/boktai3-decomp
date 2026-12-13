@@ -17,7 +17,7 @@ u8 SceneActorReaction_BeginTargetRecovery(struct ChaseActor *actor)
         !SceneActorChase_TrackingFlags(&actor->base.tracking, 1))
         return 0;
     SceneActorChase_SetActorFlags(actor, 0x100);
-    actor->base.field2C2 = 64;
+    actor->base.animationDurationScale = 64;
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     SceneActorTerrain_EnterState(actor, 3, 1, 0);
     SceneActorTerrain_InstallControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
@@ -25,7 +25,7 @@ u8 SceneActorReaction_BeginTargetRecovery(struct ChaseActor *actor)
     SceneActorDelay_Prepare(&group->response, actor->base.onStanding, 9, 30);
     Chase_SnapToRoute(group->destination, &group->homeRoute);
     group->destination->pad = 1;
-    actor->base.field2C2 = 64;
+    actor->base.animationDurationScale = 64;
     actor->group.common.gate.flags = 0;
     actor->group.common.gate.counter = 0;
     SceneActorChase_ClearBits(&actor->base.motionFlags, 0x380);

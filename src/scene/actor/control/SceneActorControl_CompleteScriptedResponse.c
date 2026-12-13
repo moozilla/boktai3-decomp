@@ -6,7 +6,7 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 void *Bestiary_GetEntryForActor(u32, u32);
 void Bestiary_UnlockEntry(void *);
-void SceneActorBehavior_CallTerrainScript(struct RoomActor *);
+void SceneActorBehavior_CallDropScript(struct RoomActor *);
 void SceneActorPlacement_PlayCategoryEventSound(struct ChaseActor *);
 u8 Sprite_BlinkUntilExpired(void *, s32, s32, s32);
 void SceneActorControl_CompleteScriptedResponse(struct ChaseActor *actor, s32 frame)
@@ -14,7 +14,7 @@ void SceneActorControl_CompleteScriptedResponse(struct ChaseActor *actor, s32 fr
     s32 values[8];
     struct ScriptUtilityArguments arguments;
     u16 script;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 10);
         SceneActorPlacement_PlayCategoryEventSound((void *)actor);
         {
@@ -25,14 +25,14 @@ void SceneActorControl_CompleteScriptedResponse(struct ChaseActor *actor, s32 fr
     if (!Sprite_BlinkUntilExpired(actor->base.drawable, frame, 10, 30))
         return;
     actor->base.stepDone = 1;
-    script = (u16)actor->base.script1F8;
+    script = (u16)actor->base.defeatScript;
     if (script) {
         values[0] = actor->base.body.position.x;
         values[1] = actor->base.body.position.y;
         values[2] = actor->base.body.position.z;
-        values[3] = actor->base.parameters1FC[0];
-        values[4] = actor->base.parameters1FC[1];
-        values[5] = actor->base.parameters1FC[2];
+        values[3] = actor->base.scriptArguments[0];
+        values[4] = actor->base.scriptArguments[1];
+        values[5] = actor->base.scriptArguments[2];
         values[6] = actor->base.hitOwners;
         values[7] = actor->base.body.id;
         arguments.count = 8;
@@ -43,7 +43,7 @@ void SceneActorControl_CompleteScriptedResponse(struct ChaseActor *actor, s32 fr
         Bestiary_UnlockEntry(
             Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     if (!(ActorStatus_BehaviorFlags(actor, 0x400)))
-        SceneActorBehavior_CallTerrainScript((void *)actor);
+        SceneActorBehavior_CallDropScript((void *)actor);
     actor->base.attachmentTimer = 0;
     SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorTerrain_EnterState(actor, 1, 0, 2);

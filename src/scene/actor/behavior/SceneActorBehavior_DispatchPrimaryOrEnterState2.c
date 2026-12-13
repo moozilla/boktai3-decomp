@@ -4,12 +4,12 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/actor/scene_actor_behavior.h"
 
-void SceneActorBehavior_DispatchPrimaryOrEnterState2(struct ChaseActor *actor)
+void SceneActorState_DispatchActionOrYield(struct ChaseActor *actor)
 {
     if (Engine_PauseBits(0x400) ||
         SceneActorBehavior_OverrideBits(4, gPlayerSlotStatus)) {
         SceneActorTerrain_EnterState(actor, 2, 0, 1);
     } else {
-        Callback_InvokeActor(actor, actor->base.callbacks284[actor->base.behavior2AA]);
+        Callback_InvokeActor(actor, actor->base.actionCallbacks[actor->base.behavior]);
     }
 }

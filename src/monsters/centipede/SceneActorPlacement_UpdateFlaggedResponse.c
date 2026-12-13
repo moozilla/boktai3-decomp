@@ -9,7 +9,7 @@ void CentipedeBody_UpdateSpreadWindup(void);
 void Centipede_SelectWanderRoute(struct ChaseActor *);
 void SceneActorPlacement_UpdateFlaggedResponse(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, CentipedeBody_UpdateSpreadWindup, 38);
         MonsterInit_SetStatusFlags(actor, 0x100000);
         Sound_PlaySong(0x19B);
@@ -26,6 +26,6 @@ void SceneActorPlacement_UpdateFlaggedResponse(struct ChaseActor *actor)
             *flags &= mask;
         }
     } else {
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
     }
 }

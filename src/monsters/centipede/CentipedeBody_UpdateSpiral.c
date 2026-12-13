@@ -45,14 +45,14 @@ void CentipedeBody_UpdateSpiral(struct ChaseActor *actor)
     s32 speed;
     s32 amplitude, turn, rate;
     s32 dx, dz;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         MonsterInit_SetStatusFlags(actor, 0x100000);
     }
-    if (Mod(actor->base.counter2AC, 48) == 0)
+    if (Mod(actor->base.stateTimer, 48) == 0)
         Sound_PlaySong(0x3D7);
     ZeroFill8(&actor->base.secondaryMotion);
-    if ((s32)actor->base.counter2AC > 115) {
+    if ((s32)actor->base.stateTimer > 115) {
         s32 angle = actor->base.tracking.heading - actor->base.body.direction;
         if (angle > 128)
             angle -= 256;
@@ -64,12 +64,12 @@ void CentipedeBody_UpdateSpiral(struct ChaseActor *actor)
             return;
         }
     }
-    if ((s32)actor->base.counter2AC <= 63) {
+    if ((s32)actor->base.stateTimer <= 63) {
         speed = 20;
         amplitude = 8;
         turn = 4;
         rate = 0x1860;
-    } else if ((s32)actor->base.counter2AC <= 115) {
+    } else if ((s32)actor->base.stateTimer <= 115) {
         speed = 14;
         amplitude = 8;
         turn = 8;
@@ -86,5 +86,5 @@ void CentipedeBody_UpdateSpiral(struct ChaseActor *actor)
     actor->base.body.motion.x += dx;
     actor->base.body.motion.z += dz;
     Centipede_UpdateSegmentPositions(actor, amplitude, rate);
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }

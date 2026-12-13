@@ -16,7 +16,7 @@ static inline void MonsterInit_InitializeCallbackDefaults(struct ChaseActor *act
     actor->base.sinkCallback = SceneActorReaction_SinkAndRemove;
     actor->base.onDamage = damage;
     actor->base.onContact = contact;
-    actor->base.field240 = 0;
+    actor->base.onLanding = 0;
     MonsterInit_ClearMotion(actor);
 }
 

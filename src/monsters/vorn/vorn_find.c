@@ -51,13 +51,13 @@ void Vorn_UpdateScriptedAction(struct ChaseActor *actor)
     if (Chase_TakeArrived(actor)) {
         Chase_SetCtl(actor, SceneActorReaction_PlayAnimationBUntilComplete, 10);
         actor->base.body.direction = actor->base.tracking.heading;
-        SceneActorBehavior_CallActionScript(&actor->base);
+        SceneActorBehavior_CallFindScript(&actor->base);
     }
     if (actor->base.stepDone) {
         SceneActorChase_ArmGate(actor);
         Vorn_SelectRecoveryAction(actor, "vonfind.c", 0x27);
     } else {
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
     }
 }
 
@@ -71,7 +71,7 @@ void Vorn_QueueDelayedResponse(struct ChaseActor *actor)
         return;
     if ((u8)SceneActorReaction_BeginContactResponse(actor))
         return;
-    if ((s32)actor->base.counter2AC > 60) {
+    if ((s32)actor->base.stateTimer > 60) {
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
         SceneActorChase_SetState(actor, 3, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
@@ -89,11 +89,11 @@ void Vorn_QueueDelayedResponse(struct ChaseActor *actor)
                 group->destination->pad = 1;
         } else {
             SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 2, 30);
-            actor->base.field2C2 = 64;
+            actor->base.animationDurationScale = 64;
         }
         return;
     }
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }
 
 static void (*sVornAltBehaviorHandlers[])(struct ChaseActor *) = {
@@ -103,5 +103,5 @@ static void (*sVornAltBehaviorHandlers[])(struct ChaseActor *) = {
 
 void Vorn_InitSpecialActionTable(struct ChaseActor *actor)
 {
-    actor->base.alternateBehaviorCallbacks = (void **)sVornAltBehaviorHandlers;
+    actor->base.alertCallbacks = (void **)sVornAltBehaviorHandlers;
 }

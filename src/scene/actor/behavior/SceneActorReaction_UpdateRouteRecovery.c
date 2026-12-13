@@ -15,13 +15,13 @@ void SceneActorReaction_UpdateRouteRecovery(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     u8 result;
     u32 *savedFlags;
-    if (actor->base.field2B1)
-        actor->base.field2B1 = 0;
+    if (actor->base.stateEntered)
+        actor->base.stateEntered = 0;
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
     if (SceneActorReaction_BeginContactResponse(actor))
         return;
-    if ((s32)actor->base.counter2AC > 60) {
+    if ((s32)actor->base.stateTimer > 60) {
         struct ContactPosition target;
         SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x100);
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
@@ -50,7 +50,7 @@ void SceneActorReaction_UpdateRouteRecovery(struct ChaseActor *actor)
             SceneActorChase_ClearWordFlags(savedFlags, 0xd0);
             SceneActorDelay_Prepare(&group->response, actor->base.onStanding, 0, 30);
         }
-        actor->base.field2C2 = 64;
+        actor->base.animationDurationScale = 64;
     }
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }

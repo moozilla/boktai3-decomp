@@ -1,21 +1,22 @@
 #include "scene/actor/scene_actor_behavior.h"
 #include "scene/motion/scene_actor_chase_shared.h"
-/* SceneActorBehavior_TestDefeated: Records defeat when counter304 is positive and updates actor and gate flags accordingly */
+/* SceneActorBehavior_TestSpotted: records defeat when spottedObjectId is positive (an object
+ * touched the actor this frame) and updates the actor and gate flags accordingly */
 
-void SceneActorBehavior_RecordDefeat(struct RoomActor *);
+void SceneActorBehavior_RecordSpotted(struct RoomActor *);
 
 static inline u32 OrV(u16 m, u16 *f)
 {
     return m | *f;
 }
 
-u32 SceneActorBehavior_TestDefeated(struct RoomActor *actor)
+u32 SceneActorBehavior_TestSpotted(struct RoomActor *actor)
 {
     struct SceneActorChaseTracking *tracking;
-    if (actor->counter304 > 0) {
+    if (actor->spottedObjectId > 0) {
         u8 mask;
         s32 flags;
-        SceneActorBehavior_RecordDefeat(actor);
+        SceneActorBehavior_RecordSpotted(actor);
         flags = OrV(0x80, &actor->reactionFlags) & ~0x100;
         actor->reactionFlags = flags;
         tracking = &actor->tracking;

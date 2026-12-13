@@ -144,7 +144,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/MOTION_0818.md](../docs/MOTION_0818.md) | Motion callback family at 0818D754 | *#tooling* | 7 |
 | [docs/MUMMY_DISPLACEMENT_RECOVERY.md](../docs/MUMMY_DISPLACEMENT_RECOVERY.md) | Mummy displacement recovery: 080D2584 | #matching #mummy #scene-actor #regalloc #080D2584 | 3 |
 | [docs/MUMMY_MOVEMENT_RESPONSE.md](../docs/MUMMY_MOVEMENT_RESPONSE.md) | Mummy movement response: 080DA97C | #matching #mummy #scene-actor #regalloc #080DA97C | 3 |
-| [docs/OBJECT_MODEL.md](../docs/OBJECT_MODEL.md) | The object model: how the game builds its things | #engine #structs #cleanup #actors | 15 |
+| [docs/OBJECT_MODEL.md](../docs/OBJECT_MODEL.md) | The object model: how the game builds its things | #engine #structs #cleanup #actors | 24 |
 | [docs/PERMUTER.md](../docs/PERMUTER.md) | Solving register allocation in the compiler, then in C | #matching #tooling | 22 |
 | [docs/PERMUTER_HANDOFF_2026-10-15.md](../docs/PERMUTER_HANDOFF_2026-10-15.md) | October 15 matching residue and frozen searches | *#matching* | 5 |
 | [docs/PILE_DRIVER_COMMANDS.md](../docs/PILE_DRIVER_COMMANDS.md) | PileDriver message and display helpers |  | 3 |
@@ -654,6 +654,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/push20-mid.md](../notes/push20-mid.md) | Push20 mid-range worker | *#text* | 10 |
 | [notes/push20-root.md](../notes/push20-root.md) | Push toward 20%: parent matches |  | 8 |
 | [notes/raw-battery_2026-12-06.md](../notes/raw-battery_2026-12-06.md) | Raw-battery re-takes of the edited pilot recipes (wk-battery), 2026-12-06 | #port #coverage #pilot | 16 |
+| [notes/read-actorbase_2026-12-13.md](../notes/read-actorbase_2026-12-13.md) | Readability lane read-actorbase: the scene actor base members, 2026-12-13 | #readability #scene-actors #monsters #bosses #structs | 14 |
 | [notes/readability-census_2026-12-13.md](../notes/readability-census_2026-12-13.md) | Readability census, 2026-12-13 | #process #phase3 #review #tooling | 12 |
 | [notes/real-scene-fixtures_2026-12-02.md](../notes/real-scene-fixtures_2026-12-02.md) | Real-scene port coverage fixtures | #port #coverage #scripts #actors #menu | 44 |
 | [notes/recipes-a_2026-12-07.md](../notes/recipes-a_2026-12-07.md) | Coffin Bike recipes: samples that show each credited function's effect, 2026-12-07 | #port #coverage #audit | 11 |

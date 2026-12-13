@@ -26,7 +26,7 @@ void Centipede_UpdateKnockback(struct ChaseActor *actor)
         velocity->y = 0;
         velocity->z = Scale(gSineTable[angle] * factor);
         actor->base.secondaryMotion.y = 0;
-        actor->base.field2E8 = 2;
+        actor->base.bounceTenths = 2;
     }
     Centipede_UpdateSegmentPositions(actor, 6, 0x1000);
     if (Flags_MaskedWord(16, &actor->base.statusFlags)) {
@@ -34,6 +34,6 @@ void Centipede_UpdateKnockback(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         SceneActorChase_SetState(actor, 0, 0, 2);
     } else {
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
     }
 }

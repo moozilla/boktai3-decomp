@@ -133,11 +133,11 @@ void FloorTrap_ApplyContactEffects(struct TileTrigger *self)
             continue;
         {
             u8 kind = 0x16;
-            actor->base.field2B2 = 1;
+            actor->base.controlEntered = 1;
             actor->base.stepDone = 0;
             actor->base.controlKind = kind;
             actor->base.target = callback;
-            actor->base.field2C8 = 0;
+            actor->base.controlFrame = 0;
             {
                 u32 *field = &actor->base.pendingControlFlags;
                 u32 mask = ~1;

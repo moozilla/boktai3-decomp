@@ -32,8 +32,8 @@ static inline void SceneActorReaction_EnableMotionFlags(u32 mask, u16 *field)
 
 static inline u8 SceneActorReaction_TakePrepared(struct ChaseActor *actor)
 {
-    if (actor->base.field2B2) {
-        actor->base.field2B2 = 0;
+    if (actor->base.controlEntered) {
+        actor->base.controlEntered = 0;
         return 1;
     }
     return 0;
@@ -65,19 +65,19 @@ static inline void SceneActorReaction_Show(struct ChaseActor *actor)
 }
 static inline void SceneActorReaction_ResetAnimation(struct ChaseActor *actor, u32 phase)
 {
-    actor->base.state2A8 = 3;
-    actor->base.phase2A9 = phase;
-    actor->base.behavior2AA = 0;
-    actor->base.counter2AC = 0;
-    actor->base.field2B1 = 1;
+    actor->base.state = 3;
+    actor->base.phase = phase;
+    actor->base.behavior = 0;
+    actor->base.stateTimer = 0;
+    actor->base.stateEntered = 1;
 }
 static inline void SceneActorReaction_SetControl(struct ChaseActor *actor, u32 kind, void *control)
 {
-    actor->base.field2B2 = 1;
+    actor->base.controlEntered = 1;
     actor->base.stepDone = 0;
     actor->base.controlKind = kind;
     actor->base.target = control;
-    actor->base.field2C8 = 0;
+    actor->base.controlFrame = 0;
     actor->base.pendingControlFlags &= ~1;
     actor->base.pendingControl = 0;
 }

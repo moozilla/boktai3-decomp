@@ -5,13 +5,13 @@
 
 void SceneActorAttachment_ReplaceResponseSlot(struct ChaseActor *actor, u8 kind, u8 event,
                                               u8 category);
-void SceneActorBehavior_CallActionScript(struct RoomActor *actor);
+void SceneActorBehavior_CallFindScript(struct RoomActor *actor);
 
-static inline void SceneActorChase_StartScriptedAction(struct ChaseActor *actor)
+static inline void SceneActorChase_StartFindReaction(struct ChaseActor *actor)
 {
     actor->base.body.direction = actor->base.tracking.heading;
     SceneActorAttachment_ReplaceResponseSlot(actor, 0, 0, actor->base.category);
-    SceneActorBehavior_CallActionScript(&actor->base);
+    SceneActorBehavior_CallFindScript(&actor->base);
     SceneActorChase_ArmGate(actor);
 }
 

@@ -45,12 +45,12 @@ static inline void Reaction_StartBurst(struct ChaseActor *actor, struct SceneAct
 
     actor->base.body.direction = (((MonsterInit_GetDirection(actor) + 32) >> 6) & 3) << 6;
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 3);
-    actor->base.field2C2 = 64;
+    actor->base.animationDurationScale = 64;
     ActorStatus_ClearTrackingFlags(&actor->base.tracking, 0x18);
     status = &actor->base.statusFlags;
     WordFlags_And(~ROOM_ACTOR_STATUS_INTERACTING, status);
 
-    actor->base.field2C2 = 64;
+    actor->base.animationDurationScale = 64;
     actor->group.common.gate.flags = 0;
     actor->group.common.gate.counter = 0;
     HalfwordFlags_And(&actor->base.motionFlags, ~0x380);

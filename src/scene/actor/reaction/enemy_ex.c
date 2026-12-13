@@ -60,11 +60,11 @@ void SceneActorTarget_ResetContactResponse(struct RoomActor *inputActor)
         void *control = SceneActorControl_OnIdle;
         u32 kind = 16;
         u32 clearMask;
-        a->base.field2B2 = 1;
+        a->base.controlEntered = 1;
         a->base.stepDone = 0;
         a->base.controlKind = kind;
         a->base.target = control;
-        a->base.field2C8 = 0;
+        a->base.controlFrame = 0;
         {
             u32 *field = &a->base.pendingControlFlags;
             clearMask = ~1;
@@ -110,7 +110,7 @@ void SceneActorTarget_ResetContactResponse(struct RoomActor *);
 s32 SceneActorTarget_ResolvePendingObject(struct ChaseActor *actor)
 {
     struct ChaseActor *owner = actor;
-    if (owner->base.counter304 > 0) {
+    if (owner->base.spottedObjectId > 0) {
         struct SceneActorChaseTracking *state = &owner->base.tracking;
         struct ContactPosition delta;
         struct ContactPosition *target;
@@ -139,7 +139,7 @@ s32 SceneActorTarget_ResolvePendingObject(struct ChaseActor *actor)
         }
         {
             struct SceneActorChaseTarget *object =
-                SceneActorContacts_FindObjectById(owner->base.counter304);
+                SceneActorContacts_FindObjectById(owner->base.spottedObjectId);
             state->target = object;
             x = object->position.x >> 8;
             z = object->position.z >> 8;

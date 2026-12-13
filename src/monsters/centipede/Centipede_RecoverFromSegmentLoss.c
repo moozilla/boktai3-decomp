@@ -55,6 +55,6 @@ u32 Centipede_RecoverFromSegmentLoss(struct ChaseActor *actor)
     Chase_SetCtl(actor, SceneActorControl_OnIdle, 16);
     Chase_SetBehavior(actor, 5);
     actor->base.body.direction = actor->base.tracking.heading;
-    actor->base.field2C2 = 64;
+    actor->base.animationDurationScale = 64;
     return 1;
 }

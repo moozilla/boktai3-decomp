@@ -21,8 +21,8 @@ void SceneActorControl_UpdateRouteApproach(struct ChaseActor *actor)
     struct SceneActorChaseGroup *nav = &actor->group;
     s32 speed;
     u32 event;
-    if (actor->base.field2B1)
-        actor->base.field2B1 = 0;
+    if (actor->base.stateEntered)
+        actor->base.stateEntered = 0;
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     SceneActorTurn_ApplyActorDuration(actor);
     event = NavMesh_ConsumeProbeEvent(nav->route);
@@ -40,5 +40,5 @@ void SceneActorControl_UpdateRouteApproach(struct ChaseActor *actor)
         }
         return;
     }
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }

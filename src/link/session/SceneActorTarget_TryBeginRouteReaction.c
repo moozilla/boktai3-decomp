@@ -146,7 +146,7 @@ u32 SceneActorTarget_TryBeginRouteReaction(struct ChaseActor *actor)
         bits &= *flagsp;
         ((struct FlagHalfword *)flagsp)->bits = bits;
     }
-    actor->base.field2C2 = 0x40;
+    actor->base.animationDurationScale = 0x40;
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     actor->base.tracking.target = 0;
     SceneActorTerrain_EnterState(actor, 3, 1, 0);
@@ -170,7 +170,7 @@ u32 SceneActorTarget_TryBeginRouteReaction(struct ChaseActor *actor)
         u16 *resetFlags;
         group->common.control.targetId = 0;
         group->common.control.field14 = 0;
-        actor->base.field2C2 = 0x40;
+        actor->base.animationDurationScale = 0x40;
         actor->group.common.gate.flags = 0;
         actor->group.common.gate.counter = 0;
         resetFlags = flagsp;

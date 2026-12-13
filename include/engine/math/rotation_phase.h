@@ -24,11 +24,11 @@ static inline u32 RotationPhase_Mask(u32 *p, u32 mask)
 }
 static inline void RotationPhase_Change(struct ChaseActor *actor, void *callback, u8 kind)
 {
-    actor->base.field2B2 = 1;
+    actor->base.controlEntered = 1;
     actor->base.stepDone = 0;
     actor->base.controlKind = kind;
     actor->base.target = callback;
-    actor->base.field2C8 = 0;
+    actor->base.controlFrame = 0;
     actor->base.pendingControlFlags = RotationPhase_Mask(&actor->base.pendingControlFlags, ~1);
     actor->base.pendingControl = 0;
 }

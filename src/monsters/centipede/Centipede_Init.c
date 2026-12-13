@@ -68,7 +68,7 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0, u32 *fill
     arg0->base.behaviorFlags = 0;
     arg0->base.statusFlags = 0;
     arg0->base.enabled = 0;
-    arg0->base.field2E8 = 8;
+    arg0->base.bounceTenths = 8;
     arg0->base.placementFlags = MonsterInit_ReadKeywordHalfword(0x4D, 0);
     MonsterInit_ClearPosition(fill, &origin);
     mode = Script_GetKeywordValue(0x4E, 0);
@@ -85,7 +85,7 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0, u32 *fill
 
     if (Script_GetKeywordValue(0x62, 0))
         MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.script1F0 = MonsterInit_ReadKeywordHalfword(0x46, 0);
+    arg0->base.findScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
     arg0->base.scriptId = MonsterInit_ReadKeywordHalfword(0x52, 0);
 
     if (Script_SeekToKeyword(0x41)) {
@@ -155,7 +155,7 @@ static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb
     actor->base.sinkCallback = SceneActorReaction_SinkAndRemove;
     actor->base.onDamage = damage;
     actor->base.onContact = contact;
-    actor->base.field240 = 0;
+    actor->base.onLanding = 0;
     MonsterInit_ClearMotion(actor);
 }
 static inline void Tentacle_InstallCompletionCallbacks(struct ChaseActor *actor)
@@ -171,7 +171,7 @@ static inline void Tentacle_InstallRoutes(struct ChaseActor *actor)
     actor->base.reactionGate = SceneActor_ResetQueuedState;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque,
                               SceneActor_TryRequestFacingReaction);
-    actor->base.field240 = Centipede_ScatterSegmentOffsets;
+    actor->base.onLanding = Centipede_ScatterSegmentOffsets;
 }
 
 static inline void Tentacle_EnableInitialFlags(struct ChaseActor *actor)

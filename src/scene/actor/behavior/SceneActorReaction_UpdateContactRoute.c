@@ -28,11 +28,11 @@ static inline void ContactRoute_ApplyDuration(struct ChaseActor *a, u32 mask,
 {
     u16 *scale;
     if (ContactRoute_QueryFlags(a, mask, owner)) {
-        u16 *p = &a->base.field2C2;
+        u16 *p = &a->base.animationDurationScale;
         *p = 64;
         scale = p;
     } else {
-        u16 *q = &a->base.field2C2;
+        u16 *q = &a->base.animationDurationScale;
         u16 value = *q;
         scale = q;
         if (!value)
@@ -116,16 +116,16 @@ static inline void ContactRoute_BeginProbeTurn(void *object, u32 saved, u16 *mot
 // Select the contact-facing route behavior.
 static inline void ContactRoute_SetTurnBehavior(struct ChaseActor *actor, u32 behavior)
 {
-    actor->base.behavior2AA = behavior;
-    actor->base.counter2AC = 0;
-    actor->base.field2B1 = 1;
+    actor->base.behavior = behavior;
+    actor->base.stateTimer = 0;
+    actor->base.stateEntered = 1;
 }
 
 static inline void ContactRoute_SetBehavior(struct ChaseActor *actor, u32 behavior, u32 counter)
 {
-    actor->base.behavior2AA = behavior;
-    actor->base.counter2AC = counter;
-    actor->base.field2B1 = 1;
+    actor->base.behavior = behavior;
+    actor->base.stateTimer = counter;
+    actor->base.stateEntered = 1;
 }
 
 void SceneActorReaction_UpdateContactRoute(struct ChaseActor *actor)
@@ -160,5 +160,5 @@ void SceneActorReaction_UpdateContactRoute(struct ChaseActor *actor)
         ContactRoute_SetBehavior(actor, 14, event);
         return;
     }
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }

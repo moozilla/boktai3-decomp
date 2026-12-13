@@ -14,7 +14,7 @@ void SceneActorRoute_UpdateAdvancePhase(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     s32 speed, event;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1))
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered))
         SceneActorTerrain_InstallControl(actor, actor->base.onAlternateEntry, 1);
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
@@ -34,5 +34,5 @@ void SceneActorRoute_UpdateAdvancePhase(struct ChaseActor *actor)
         if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, speed))
             SceneActorTerrain_EnterState(actor, 0, 0, 6);
     }
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }

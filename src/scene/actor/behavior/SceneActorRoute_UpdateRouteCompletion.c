@@ -20,7 +20,7 @@ void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     s32 speed, event;
 
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         DEBUG_PRINT();
     }
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
@@ -52,7 +52,7 @@ void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *actor)
                         ActorStatus_ClearInteraction(actor, control);
                 }
                 SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x90);
-                actor->base.field2C2 = 64;
+                actor->base.animationDurationScale = 64;
                 Memory_Clear(group->destination, 8);
             } else {
                 SceneActorTerrain_EnterState(actor, 0, 0, 5);
@@ -61,5 +61,5 @@ void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *actor)
             return;
         }
     }
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }

@@ -1,9 +1,9 @@
 #include "global.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 
-void SceneActorControl_AdvancePhase(struct ChaseActor *actor)
+void SceneActorControl_WaitInState(struct ChaseActor *actor)
 {
-    if (actor->base.field2B1)
-        actor->base.field2B1 = 0;
-    actor->base.counter2AC++;
+    if (actor->base.stateEntered)
+        actor->base.stateEntered = 0;
+    actor->base.stateTimer++;
 }

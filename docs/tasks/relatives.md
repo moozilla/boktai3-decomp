@@ -311,7 +311,7 @@ instructions in runs of 8 or more: start from that C (`relatives.py ADDR --c`).
 | `080EFEA0`  | 77 | `sub_080B18AC` | 64% | 25 |
 | `080ACE68`  | 44 | `sub_0808005C` | 64% | 15 |
 | `081D7934`  | 362 | `sub_0803092C` | 64% | 113 |
-| `080B0D28`  | 101 | `SceneActorBehavior_CallTerrainScript` | 63% | 21 |
+| `080B0D28`  | 101 | `SceneActorBehavior_CallDropScript` | 63% | 21 |
 | `081A8B28`  | 60 | `sub_081A81B8` | 63% | 20 |
 | `080F85B0`  | 68 | `sub_080BAD7C` | 63% | 30 |
 | `08128B9C`  | 192 | `RouteSpriteActor_TickPausing` | 63% | 108 |
@@ -515,7 +515,7 @@ instructions in runs of 8 or more: start from that C (`relatives.py ADDR --c`).
 | `0817061C`  | 91 | `sub_08171C44` | 54% | 31 |
 | `080BA010`  | 93 | `sub_080BAD7C` | 54% | 37 |
 | `080D9B20`  | 804 | `SceneActorTerrain_GetNeighborCell` | 54% | 16 |
-| `081042DC`  | 54 | `SceneActorBehavior_CallTerrainScript` | 54% | 15 |
+| `081042DC`  | 54 | `SceneActorBehavior_CallDropScript` | 54% | 15 |
 | `081598F8`  | 54 | `sub_08159BB8` | 54% | 20 |
 | `080B0850`  | 149 | `sub_0808CF54` | 54% | 31 |
 | `080EFD60`  | 138 | `SceneActorControl_UpdateShadowReturnPhase` | 54% | 20 |
@@ -583,7 +583,7 @@ instructions in runs of 8 or more: start from that C (`relatives.py ADDR --c`).
 | `080980FC`  | 227 | `sub_081E7DFC` | 50% | 114 |
 | `08127274`  | 242 | `RouteSpriteActor_TickEmitting` | 50% | 121 |
 | `08113104`  | 226 | `RouteSpriteActor_FinishAnimation` | 50% | 94 |
-| `080DEE98`  | 104 | `SceneActorBehavior_CallTerrainScript` | 50% | 21 |
+| `080DEE98`  | 104 | `SceneActorBehavior_CallDropScript` | 50% | 21 |
 | `080E7544`  | 98 | `SceneActorReaction_PlayStaggerBurst` | 50% | 18 |
 | `081A543C`  | 86 | `EffectManager_UpdateAll` | 50% | 42 |
 | `081A54F0`  | 86 | `EffectManager_UpdateAll` | 50% | 42 |

@@ -70,7 +70,7 @@ void CentipedeBody_ReturnToCellCenter(struct ChaseActor *actor)
     s32 difference;
     s32 index;
     struct ContactPosition target;
-    if (Tentacle_TakeEntry(&actor->base.field2B1)) {
+    if (Tentacle_TakeEntry(&actor->base.stateEntered)) {
         body->returnCell = actor->base.terrainCell;
         SceneActorTerrain_GetCenter(body->returnCell, &body->returnCenter);
     }
@@ -97,9 +97,9 @@ void CentipedeBody_ReturnToCellCenter(struct ChaseActor *actor)
         if (body->returnCell == index)
             SceneActorTerrain_EnterState(actor, 0, 0, 2);
     } else if (difference > 0) {
-        actor->base.body.direction += (((64 - actor->base.field2C2) >> 4) << 1) + 1;
+        actor->base.body.direction += (((64 - actor->base.animationDurationScale) >> 4) << 1) + 1;
     } else {
-        actor->base.body.direction -= (((64 - actor->base.field2C2) >> 4) << 1) + 1;
+        actor->base.body.direction -= (((64 - actor->base.animationDurationScale) >> 4) << 1) + 1;
     }
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }

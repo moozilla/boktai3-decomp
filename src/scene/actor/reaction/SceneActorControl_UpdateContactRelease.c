@@ -26,7 +26,7 @@ void SceneActorControl_UpdateContactRelease(struct ChaseActor *actor, s32 frame)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     struct ContactPosition delta;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2))
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered))
         SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     MovementCurve_SubtractPositions(
         &delta, &actor->base.body.position,

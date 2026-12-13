@@ -65,12 +65,12 @@ export function enemies(g) {
     if (!a.alive || g.lib.skeletonDefeated(a.view)) continue;
     const v = a.view;
     const update = name(g, v.onUpdate || v.update);
-    const behavior = v.behaviorCallbacks?.[v.behavior2AA];
-    const phase = v.phaseCallbacks?.[v.phase2A9];
+    const behavior = v.behaviorCallbacks?.[v.behavior];
+    const phase = v.scriptedPhaseCallbacks?.[v.phase];
     out.set(a.addr, { id: a.addr, kind: update?.split('_')[0] ?? 'RoomActor', category: a.category,
       x: a.x, y: a.y, z: a.z, life: a.health, hitLock: a.hitLock, facing: v.body.direction,
-      mode: a.state, phase: v.phase2A9, behavior: v.behavior2AA, animation: v.animationIndex,
-      control: v.controlKind, stateFrame: v.counter2AC,
+      mode: a.state, phase: v.phase, behavior: v.behavior, animation: v.animationIndex,
+      control: v.controlKind, stateFrame: v.stateTimer,
       update, tell: name(g, v.target || behavior || phase) });
   }
   for (const task of g.lib.tasks()) {

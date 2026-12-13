@@ -115,7 +115,7 @@ void SceneActorScript_SetPropertiesFromScript(void)
         for (i = 0; i < 5; i++) {
             value = ReadOrMinusOne();
             if (value >= 0)
-                actor->parameters1FC[i] = value;
+                actor->scriptArguments[i] = value;
         }
     }
     if (Script_SeekToKeyword('K'))

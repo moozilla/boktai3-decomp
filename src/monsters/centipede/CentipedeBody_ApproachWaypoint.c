@@ -62,7 +62,7 @@ void CentipedeBody_ApproachWaypoint(struct ChaseActor *actor)
     struct TentacleBody *body = actor->base.context;
     s32 speed;
     struct ContactPosition delta;
-    if (Take(&actor->base.field2B1)) {
+    if (Take(&actor->base.stateEntered)) {
         body->oscillationDirection = 1;
         body->oscillationPhase = 0;
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
@@ -98,5 +98,5 @@ void CentipedeBody_ApproachWaypoint(struct ChaseActor *actor)
     } else
         Centipede_UpdateSegmentPositions(actor, 20, 0x6400);
     Centipede_UpdateOscillation(actor, 120, 10);
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }

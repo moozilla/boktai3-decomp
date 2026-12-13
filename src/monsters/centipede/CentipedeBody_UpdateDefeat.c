@@ -10,7 +10,7 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 void *Bestiary_GetEntryForActor(u32, u32);
 void Bestiary_UnlockEntry(void *);
-void SceneActorBehavior_CallTerrainScript(struct RoomActor *);
+void SceneActorBehavior_CallDropScript(struct RoomActor *);
 void SceneActorPlacement_PlayCategoryEventSound(struct ChaseActor *);
 u8 Sprite_BlinkUntilExpired(void *, s32, s32, s32);
 static inline void Select(struct RoomActor *actor, u32 selection, u32 variant, u32 flags)
@@ -75,7 +75,7 @@ void CentipedeBody_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     struct ScriptUtilityArguments arguments;
     u16 script;
     struct ContactCollider *collider;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         struct SceneActorProfileEntry *entry =
             SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 0);
         CentipedeBody_GetDirectionFrame(actor->base.body.direction, &variant, &flags);
@@ -101,15 +101,15 @@ void CentipedeBody_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     ActorTrail_RemoveAllSegments(actor);
     Centipede_SpawnSparkBurst(&actor->base.body.position);
     if (!(Flags_MaskedWord(0x400, &actor->base.behaviorFlags)))
-        SceneActorBehavior_CallTerrainScript(&actor->base);
-    script = (u16)actor->base.script1F8;
+        SceneActorBehavior_CallDropScript(&actor->base);
+    script = (u16)actor->base.defeatScript;
     if (script) {
         values[0] = actor->base.body.position.x;
         values[1] = actor->base.body.position.y;
         values[2] = actor->base.body.position.z;
-        values[3] = actor->base.parameters1FC[0];
-        values[4] = actor->base.parameters1FC[1];
-        values[5] = actor->base.parameters1FC[2];
+        values[3] = actor->base.scriptArguments[0];
+        values[4] = actor->base.scriptArguments[1];
+        values[5] = actor->base.scriptArguments[2];
         values[6] = actor->base.hitOwners;
         values[7] = actor->base.body.id;
         arguments.count = 8;

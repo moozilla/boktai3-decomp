@@ -18,13 +18,13 @@ static inline u8 SceneActorRegistry_HasNoObject(struct ChaseActor *actor)
 
 static inline void SceneActorRegistry_ClearHitState(struct RoomActor *actor)
 {
-    actor->counter304 = 0;
+    actor->spottedObjectId = 0;
     actor->reactionDirection = 0;
-    actor->field2C2 = 64;
+    actor->animationDurationScale = 64;
     actor->hitAttributes = 0;
     actor->hitReactionFlags = 0;
     actor->hitOwners = 0;
-    actor->field2E6 = 0;
+    actor->hitResultFlags = 0;
     actor->field3CC = 0;
     actor->tracking.target = 0;
 }
@@ -36,9 +36,9 @@ static inline void SceneActorRegistry_RestoreBase(struct RoomActor *actor)
     actor->behaviorFlags = actor->saved.behaviorFlags;
     actor->statusFlags = actor->saved.statusFlags;
     actor->body.direction = actor->saved.direction;
-    actor->state2A8 = actor->saved.state;
-    actor->phase2A9 = actor->saved.phase;
-    actor->behavior2AA = actor->saved.behavior;
+    actor->state = actor->saved.state;
+    actor->phase = actor->saved.phase;
+    actor->behavior = actor->saved.behavior;
     actor->target = (void (*)(struct RoomActor *, s32))actor->saved.control;
     actor->controlKind = actor->saved.kind;
     actor->placementFlags = actor->saved.motionFlags;
@@ -52,8 +52,8 @@ static inline void SceneActorRegistry_RestoreBase(struct RoomActor *actor)
     actor->reactionFlags = 0;
     actor->motionFlags = 0;
     actor->stepDone = 0;
-    actor->field2B1 = 1;
-    actor->field2B2 = 1;
+    actor->stateEntered = 1;
+    actor->controlEntered = 1;
     actor->restart = 0;
 }
 

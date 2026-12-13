@@ -25,7 +25,7 @@ void SceneActorRoute_AdvanceActorPoint(struct ChaseActor *actor,
     if ((u8)SceneActorRoute_IsOutsidePointBounds(cursor, &actor->base.body.position, 32, 32)) {
         SceneActorMovement_ResolveRoutePosition(actor);
         SceneActorTerrain_EnterState(actor, 0, 0, 2);
-        actor->base.field2C2 = 64;
+        actor->base.animationDurationScale = 64;
     } else if (gSceneActorRouteModeKinds[mode] == 1) {
         SceneActorTerrain_EnterState(actor, 0, 0, 1);
         {

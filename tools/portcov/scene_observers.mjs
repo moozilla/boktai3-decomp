@@ -398,7 +398,7 @@ export const sceneObservers = {
       read: 'readUInt16LE' })),
   ],
   // The first scene-actor registry entry (gSceneActorRegistryNode, EWRAM 0x020004AC; node +4 is
-  // the actor) and the player's life: the entry's behavior index (+0x2AA, behavior2AA, indexes
+  // the actor) and the player's life: the entry's behavior index (+0x2AA, behavior, indexes
   // behaviorCallbacks), position x and z (body.position, +0x5C and +0x60) and health (+0x9C).
   // In the 3998 Axe room the Axe is the only entry: behavior 0 is the fade-out attack, 1 the
   // wait for its relocation (ActorGroup_ResetActivePhase), 3 the pursuit it resets to.

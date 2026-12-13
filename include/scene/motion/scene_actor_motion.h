@@ -60,7 +60,7 @@ struct SceneActorMotionView {
     u16 groundHeight, flags2C0;
     u16 reactionCountdown;
     u8 unknown2C4[4];
-    u16 field2C8, movementTicks;
+    u16 controlFrame, movementTicks;
     u32 flags2CC, flags2D0;
     u16 flags2D4, flags2D6;
     s32 parameter2D8;

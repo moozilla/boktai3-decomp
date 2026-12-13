@@ -49,9 +49,9 @@ void Bat_RestoreSavedState(struct ChaseActor *actor)
     actor->base.behaviorFlags = actor->base.saved.behaviorFlags;
     actor->base.statusFlags = actor->base.saved.statusFlags;
     actor->base.body.direction = actor->base.saved.direction;
-    actor->base.state2A8 = actor->base.saved.state;
-    actor->base.phase2A9 = actor->base.saved.phase;
-    actor->base.behavior2AA = actor->base.saved.behavior;
+    actor->base.state = actor->base.saved.state;
+    actor->base.phase = actor->base.saved.phase;
+    actor->base.behavior = actor->base.saved.behavior;
     actor->base.target = (void *)actor->base.saved.control;
     actor->base.controlKind = actor->base.saved.kind;
     actor->base.placementFlags = actor->base.saved.motionFlags;
@@ -63,16 +63,16 @@ void Bat_RestoreSavedState(struct ChaseActor *actor)
     actor->base.reactionFlags = 0;
     actor->base.motionFlags = 0;
     actor->base.stepDone = 0;
-    actor->base.field2B1 = 1;
-    actor->base.field2B2 = 1;
+    actor->base.stateEntered = 1;
+    actor->base.controlEntered = 1;
     actor->base.restart = 0;
-    actor->base.counter304 = 0;
+    actor->base.spottedObjectId = 0;
     actor->base.reactionDirection = 0;
-    actor->base.field2C2 = 64;
+    actor->base.animationDurationScale = 64;
     actor->base.hitAttributes = 0;
     actor->base.hitReactionFlags = 0;
     actor->base.hitOwners = 0;
-    actor->base.field2E6 = 0;
+    actor->base.hitResultFlags = 0;
     actor->base.field3CC = 0;
     actor->base.tracking.target = 0;
     SceneActorPalette_ClearCompletedTransitions();
@@ -192,7 +192,7 @@ void Bat_UpdateLandingRecovery(struct ChaseActor *actor, s32 frame)
     }
     Bat_BeginDelayedRecovery(actor);
     SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 60);
-    actor->base.field2C2 = 64;
+    actor->base.animationDurationScale = 64;
     SceneActorChase_SetActorFlags(actor, 0x10);
     SceneActorChase_ClearMotionFlagComponent(actor, 0x20);
     SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
@@ -232,7 +232,7 @@ void Bat_UpdateRecoilRecovery(struct ChaseActor *actor, s32 frame)
         SceneActorChase_SetState(actor, 3, 0, 0);
         SceneActorChase_SetControl(actor, Bat_UpdateLandingRecovery, 0x14);
         ActorStatus_ClearMotionFlags(actor, 8);
-        actor->base.field2C2 = 64;
+        actor->base.animationDurationScale = 64;
         return;
     }
     if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
@@ -260,7 +260,7 @@ void Bat_UpdateRecoilRecovery(struct ChaseActor *actor, s32 frame)
     }
     SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
     SceneActorChase_SetBehavior(actor, 7);
-    actor->base.field2C2 = 32;
+    actor->base.animationDurationScale = 32;
 }
 
 // confidence=low: reacts to the context probe flag and enters behavior 15 after clearing it.
@@ -289,7 +289,7 @@ void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 
 void SceneActorEffects_AdvanceSteps(void *, u32);
 
-void SceneActorBehavior_CallTerrainScript(void *);
+void SceneActorBehavior_CallDropScript(void *);
 
 void SceneActorPlacement_PlayCategoryEventSound(void *);
 
@@ -372,7 +372,7 @@ void Bat_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     if (!Flag(actor, 0x400, 0x2CC)) {
         u8 category;
         const u16 *table;
-        SceneActorBehavior_CallTerrainScript(actor);
+        SceneActorBehavior_CallDropScript(actor);
         rangeB.x = 80;
         rangeB.y = 60;
         rangeB.z = 60;
@@ -388,14 +388,14 @@ void Bat_UpdateDefeat(struct ChaseActor *actor, s32 frame)
             category == 0x18 || category == 0x19)
             Sound_PlaySong(0xE5);
     }
-    script = (u16)actor->base.script1F8;
+    script = (u16)actor->base.defeatScript;
     if (script) {
         values[0] = actor->base.body.position.x;
         values[1] = actor->base.body.position.y;
         values[2] = actor->base.body.position.z;
-        values[3] = actor->base.parameters1FC[0];
-        values[4] = actor->base.parameters1FC[1];
-        values[5] = actor->base.parameters1FC[2];
+        values[3] = actor->base.scriptArguments[0];
+        values[4] = actor->base.scriptArguments[1];
+        values[5] = actor->base.scriptArguments[2];
         values[6] = (s32)actor->base.hitOwners;
         values[7] = actor->base.body.id;
         arguments.count = 8;

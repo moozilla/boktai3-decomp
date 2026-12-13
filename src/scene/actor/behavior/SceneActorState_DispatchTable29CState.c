@@ -3,7 +3,7 @@
 
 s32 Callback_InvokeActor(void *, void *);
 
-void SceneActorState_DispatchTable29CState(struct ChaseActor *actor)
+void SceneActorState_DispatchScriptedCommand(struct ChaseActor *actor)
 {
-    Callback_InvokeActor(actor, actor->base.callbacks29C[actor->base.behavior2AA]);
+    Callback_InvokeActor(actor, actor->base.scriptedCallbacks[actor->base.behavior]);
 }

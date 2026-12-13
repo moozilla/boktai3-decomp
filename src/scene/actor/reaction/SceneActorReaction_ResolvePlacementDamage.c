@@ -104,7 +104,7 @@ static inline void ResetMotion(struct SceneActorRegistryControl *control)
 
 static inline u8 HasPendingHitSave(struct ChaseActor *actor, u16 **out)
 {
-    u16 *address = &actor->base.field2E6;
+    u16 *address = &actor->base.hitResultFlags;
     u32 value = *address;
     *out = address;
     if (!value)
@@ -203,7 +203,7 @@ u8 SceneActorReaction_ResolvePlacementDamage(struct ChaseActor *actor)
         }
     }
     {
-        u32 bits = actor->base.field2E6 & 4;
+        u32 bits = actor->base.hitResultFlags & 4;
         mode = 1;
         if (bits)
             mode = 4;

@@ -65,7 +65,7 @@ void CentipedeBody_UpdatePursuit(struct ChaseActor *actor)
     struct TentacleBody *body = actor->base.context;
     s32 speed;
     struct ContactPosition delta;
-    if (Take(&actor->base.field2B1)) {
+    if (Take(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         Centipede_ResetOscillation(actor);
         body->wanderDirection = ((actor->base.tracking.heading + 32) & 255) >> 6;
@@ -92,9 +92,9 @@ void CentipedeBody_UpdatePursuit(struct ChaseActor *actor)
     } else
         Centipede_UpdateSegmentPositions(actor, 20, 0x6400);
     Centipede_UpdateOscillation(actor, 120, 10);
-    if (((s32)actor->base.counter2AC) > 800) {
+    if (((s32)actor->base.stateTimer) > 800) {
         Centipede_SelectWanderRoute(actor);
         SceneActorTerrain_EnterState(actor, 0, 0, 2);
     } else
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
 }

@@ -7,9 +7,9 @@
 static inline void SceneActorChase_SelectState(void *object, u8 state, u8 phase, u8 behavior)
 {
     struct ChaseActor *actor = object;
-    actor->base.state2A8 = state;
-    actor->base.phase2A9 = phase;
-    actor->base.behavior2AA = behavior;
+    actor->base.state = state;
+    actor->base.phase = phase;
+    actor->base.behavior = behavior;
 }
 
 /* The cell index of map coordinates, or 0 off the map. CellAt takes a position in 1/256 cells. */
@@ -168,7 +168,7 @@ static inline u8 SceneActorChase_Arrive(void *obj)
         SceneActorChase_BeginTurn(obj, saved, randomSamples);
     }
     SceneActorTerrain_RequestRetreatRoute(obj);
-    actor->base.field2C2 = 0x20;
+    actor->base.animationDurationScale = 0x20;
     return 0;
 reroute: {
     SceneActorChase_CellCenter(cell, &target);

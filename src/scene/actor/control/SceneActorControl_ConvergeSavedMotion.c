@@ -20,7 +20,7 @@ static inline void OrTrackingFlags(struct SceneActorChaseTracking *tracking, u32
 void SceneActorControl_ConvergeSavedMotion(struct ChaseActor *actor)
 {
     struct SceneActorControlMotionState *state = SceneActorControl_GetMotionState(actor);
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         SceneActorStagger_Begin(actor);
         {
             struct ContactCollider *collider = &actor->base.colliderB;

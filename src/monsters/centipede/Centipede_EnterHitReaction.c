@@ -23,7 +23,7 @@ void Centipede_EnterHitReaction(struct ChaseActor *actor)
         keepStatus = ~0x100000;
         *statusFlags &= keepStatus;
         body->hitReactionTimer = 180;
-        actor->base.field2E8 = 2;
+        actor->base.bounceTenths = 2;
         {
             u16 four = 4;
             four |= *flags;

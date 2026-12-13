@@ -29,11 +29,11 @@ void SceneActorReaction_BeginFadedState(struct ChaseActor *actor)
         }
         ActorStatus_ClearDrawableFlags(actor, 1);
         state = 3;
-        actor->base.state2A8 = state;
-        actor->base.phase2A9 = 0;
-        actor->base.behavior2AA = 0;
-        actor->base.counter2AC = 0;
-        actor->base.field2B1 = 1;
+        actor->base.state = state;
+        actor->base.phase = 0;
+        actor->base.behavior = 0;
+        actor->base.stateTimer = 0;
+        actor->base.stateEntered = 1;
         actor->base.attachmentTimer = 0;
         if (actor->base.drawableKind == 0)
             ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.priority =
