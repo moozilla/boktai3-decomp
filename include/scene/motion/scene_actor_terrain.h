@@ -40,9 +40,11 @@ static inline void SceneActorTerrain_GetCenter(s32 cell, struct ContactPosition 
     position->y = (SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15) << 8;
     position->z = ((u32)z << 8) + 128;
 }
-/* Floor height at POSITION in CELL: the cell's level (low nibble, in 256ths), lowered across
+/* Floor height at POSITION in CELL: the cell's level (low nibble, one level = 256 units), lowered across
  * the cell for the two slope shapes (high nibble 1 slopes along z, 2 along x) by the position's
- * offset inside the cell, which is the coordinate's low byte. */
+ * offset inside the cell, which is the coordinate's low byte. Match form, kept visible: the
+ * byte is read through a pointer pun; `(u8)position->z` is the plain spelling and changes stack
+ * slots in 3 of the 79 units that inline this. */
 static inline s32 SceneActorTerrain_GetHeight(s32 cell, const struct ContactPosition *position)
 {
     struct TerrainCell *properties = SceneActorTerrain_GetCell(cell);
