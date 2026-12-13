@@ -207,6 +207,14 @@ class Roles(unittest.TestCase):
         self.assertNotIn("magic-number", reasons(recs["Other_Set"]))  # the header is not included
 
 
+    def test_hard_coded_address_with_a_named_one(self):
+        regs = "#define REG_BASE 0x4000000\n#define REG_ADDR_IME (REG_BASE + 0x208)\n"
+        unit = '#include "io.h"\nvoid Irq_Disable(void) { *(u16 *)0x4000208 = 0; *(u16 *)0x4000300 = 0; }\n'
+        recs, _ = census({"include/io.h": regs, "src/e/irq.c": unit}, {"Irq_Disable": 1})
+        magic = [f["detail"] for f in recs["Irq_Disable"]["findings"] if f["reason"] == "magic-number"]
+        self.assertEqual(magic, ["0x4000208 -> REG_ADDR_IME"])
+
+
 class Lint(unittest.TestCase):
     def test_linter_sites_map_to_reasons(self):
         unit = """\

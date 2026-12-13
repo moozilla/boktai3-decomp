@@ -69,7 +69,7 @@ except ImportError:  # the project venv has it
         os.execv(str(_VENV), [str(_VENV), *sys.argv])
     sys.exit("readability.py needs pycparser (build/venv: sh tools/setup.sh)")
 
-VERSION = 10 # bump when pass-1 facts change: invalidates the per-file cache
+VERSION = 11 # bump when pass-1 facts change: invalidates the per-file cache
 CACHE = ROOT / "build" / "readability"
 
 # --------------------------------------------------------------------------------------------
@@ -678,6 +678,11 @@ class Facts(c_ast.NodeVisitor):
         t = type_str(node.to_type)
         base, stars = _base_and_stars(t)
         e = _unparen(node.expr)
+        if stars >= 1 and isinstance(e, c_ast.Constant):
+            v = int_value(e.value)
+            if v is not None and 0x02000000 <= v < 0x0E000000:
+                # a hard-coded address: pass 2 asks whether a named one is visible
+                self.literals.append((["addr"], v, self.ln(node)))
         if base.startswith(("struct ", "union ")) and stars == 1:
             src = None
             if isinstance(e, c_ast.ID):
@@ -950,6 +955,11 @@ def census(facts_by_file: dict, lint: dict, rom: dict):
         closure_memo[rel] = frozenset(seen)
         return closure_memo[rel]
 
+    # named addresses (REG_ADDR_IE, RANDOM_TABLE_ADDR): any constant whose value is one
+    address_names: dict[int, set] = defaultdict(set)
+    for name, v in values.items():
+        if isinstance(v, int) and 0x02000000 <= v < 0x0E000000:
+            address_names[v].add(name)
     named_roles: dict[str, dict] = defaultdict(dict)
     for ff in facts_by_file.values():
         for f in ff["functions"]:
@@ -1030,7 +1040,10 @@ def census(facts_by_file: dict, lint: dict, rom: dict):
             out.append(("numbered-name", f["start"], f["name"]))
         visible = None
         for role, v, line in f["literals"]:
-            names = named_roles.get(_key(role), {}).get(json.dumps(v), ())
+            if role == ["addr"]:
+                names = address_names.get(v, ())
+            else:
+                names = named_roles.get(_key(role), {}).get(json.dumps(v), ())
             if not names:
                 continue
             visible = visible or closure(rel)
