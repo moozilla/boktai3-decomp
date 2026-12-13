@@ -282,6 +282,14 @@ that does the same without steering, the libgcc source). A reason about the comp
 (registers, allocation, "to match") is an admission and the linter rejects it. If that is the
 only reason there is, the warning stays.
 
+Moving steering behind a helper does not hide it. These kinds are reported at each call
+(`helper_sites` in `tools/concessions.py`): `selector-param` (a constant argument the inline only
+tests, `if (style == GRAB)`), `store-helper` (a helper or macro that only stores through a pointer,
+`GameState_Store`), `field-address` (a helper that hands back `&arg->member`) and
+`single-use-predicate` (a unit's own 0/1 predicate with one call). `empty-loop-body` reports a
+counting loop with nothing, or only `DEBUG_PRINT();`, in its body. A `concession-ok(kind)` at a
+helper's definition excuses all its calls, with the same rule for reasons.
+
 If you find a steering form the linter does not report, add a kind (its own commit, a test
 with the legitimate look-alike, counts before and after). Prefer detection from what the
 compiler does (`tools/deadcode.py`) over a regex.

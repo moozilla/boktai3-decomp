@@ -53,6 +53,14 @@ The linter has 4,811 warning uses. They fall into two groups.
   (notes/naturalize/ceiling_2026-12-02.md) found that 7 of 30 hard functions keep their flag form
   because the plain operator changes when the mask is loaded.
 
+**Helper kinds (2026-12-13).** The d12 reviews found steering moved where the linter could not
+see it: a constant tested inside an inline, store devices, helpers that return a member's
+address, single-use predicates and empty counting loops. Five warning kinds now report them, all
+in group A (`tools/done.py` puts every kind outside B there): `selector-param`, `store-helper`,
+`field-address`, `single-use-predicate` and `empty-loop-body`. They added 586 warning uses
+on the day they landed (notes/lint-gaps_2026-12-13.md has the counts). The code did not get worse;
+the measure saw more of it. The A figures above predate them.
+
 **The reviewed rewrite pass (2026-12-09).** Nine `nat2-*` lanes rewrote the A functions by
 subsystem; two independent reviewers then read every claim
 (notes/review/natreview-a_2026-12-09.md, natreview-b_2026-12-09.md). Of 112 claims in five
