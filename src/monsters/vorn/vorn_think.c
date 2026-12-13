@@ -97,17 +97,12 @@ u8 SceneActorBehavior_AccelerateTowardDescriptor(void *, void *, u32, u32, s32);
 u8 SceneActorBehavior_RequestDescriptorTurn(void *, void *, u32, u32, s32);
 
 /* State 3 has two phases. Each reports acceleration through a different
- * bit on the controlling Vorn. The probe sets a separate bit on entry. */
+ * bit on the controlling Vorn (2 for the descriptor phase, 0x40 for the probe).
+ * The probe sets a separate bit on entry. */
 enum VornApproach {
     VORN_APPROACH_DESCRIPTOR = 0,
     VORN_APPROACH_PROBE = 1
 };
-
-static inline void Vorn_RecordApproach(struct Vorn *control, enum VornApproach phase)
-{
-    u16 response = phase == VORN_APPROACH_PROBE ? 0x40 : 2;
-    control->flags6D4 |= response;
-}
 
 void Vorn_UpdateDescriptorPursuit(struct ChaseActor *actor)
 {
@@ -125,7 +120,10 @@ void Vorn_UpdateDescriptorPursuit(struct ChaseActor *actor)
             SceneActorChase_SelectState(actor, 3, VORN_APPROACH_DESCRIPTOR, 0);
             actor->base.counter2AC = 0;
             actor->base.field2B1 = 1;
-            Vorn_RecordApproach(context, VORN_APPROACH_DESCRIPTOR);
+            {
+                u16 approached = 2;
+                context->flags6D4 |= approached;
+            }
             return;
         }
     } else if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, motion)) {
@@ -310,7 +308,10 @@ void Vorn_UpdateProbeApproach(struct ChaseActor *actor)
         SceneActorChase_SelectState(actor, 3, VORN_APPROACH_PROBE, 0);
         actor->base.counter2AC = 0;
         actor->base.field2B1 = 1;
-        Vorn_RecordApproach(control, VORN_APPROACH_PROBE);
+        {
+            u16 approached = 0x40;
+            control->flags6D4 |= approached;
+        }
         return;
     }
     actor->base.counter2AC++;
