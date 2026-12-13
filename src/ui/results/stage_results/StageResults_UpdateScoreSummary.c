@@ -45,8 +45,8 @@ void StageResults_UpdateScoreSummary(struct StageResults *results)
         results->isRecord =
             StageResults_RecordStagePerformance(SceneGauge_SelectThresholdFrame(results, total));
         {
-            s32 sum = StageResults_Clamp(gGameState->clockDisplayValue + total, 9999);
-            s16 *score = &gGameState->clockDisplayValue;
+            s32 sum = StageResults_Clamp(gGameState->bikePoints + total, 9999);
+            s16 *score = &gGameState->bikePoints;
             *score = sum;
         }
         StageResults_ShowTimeDigits(results, 8, elapsed);
@@ -61,7 +61,7 @@ void StageResults_UpdateScoreSummary(struct StageResults *results)
         CharacterModel_UpdatePairedAnimations(results->model, 0);
         PaletteFade_CycleMenuColors(results->menuPalette);
         StageResults_UpdateRecordBlink(results);
-        if (gPadState[1] & 0x30f) {
+        if (gPadState[0].pressed & JOY_EXCL_DPAD) {
             Sound_PlaySong(0xdd);
             StageResults_SetUpdate(results, MessagePanel_UpdateExitDelay, 1);
         } else {

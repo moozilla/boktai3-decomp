@@ -161,7 +161,7 @@ void BallisticTrail_UpdateFlight(struct ParticleEmitter *p)
         struct ScenePoolVec32 *pos = &p->position;
         struct ContactPosition *dst = &p->sprite.position;
         u32 yOff = p->heightOffset;
-        dst->x = (pos->x >> 12) - gSceneCamera->x;
+        dst->x = (pos->x >> 12) - gSceneCamera->scroll.x;
         dst->y = ((s32)(pos->z + (pos->y + yOff)) >> 12) + 0x60;
         dst->z = pos->z >> 12;
     }

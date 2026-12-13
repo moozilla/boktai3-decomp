@@ -729,10 +729,10 @@ void PileDriver_DispatchCommands(struct PileDriver *panel)
 {
     struct PileDriverReceiver *receiver = &panel->receiver;
     s32 i = 0;
-    if (i < receiver->count[gSceneEventDispatchState->bank]) {
+    if (i < receiver->count[gSceneEventDispatchState->phase]) {
         do {
-            struct PileDriverCommandGlobals *globals = gSceneEventDispatchState;
-            struct PileDriverCommand *command = receiver->commands[globals->bank][i];
+            const struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
+            struct PileDriverCommand *command = receiver->commands[dispatch->phase][i];
             SceneMessages_SetPendingTrigger(receiver, command);
             switch (command->opcode) {
                 case 0:
@@ -745,7 +745,7 @@ void PileDriver_DispatchCommands(struct PileDriver *panel)
                     break;
             }
             i++;
-        } while (i < receiver->count[gSceneEventDispatchState->bank]);
+        } while (i < receiver->count[gSceneEventDispatchState->phase]);
     }
 }
 
@@ -775,7 +775,7 @@ void PileDriver_SelectMode(struct PileDriver *panel)
 {
     s32 mode;
     if (panel->skipMainSprite == 0)
-        mode = gGameState->unk876;
+        mode = gGameState->sunLevel;
     else
         mode = panel->savedMode;
     panel->paletteMode = mode;
@@ -909,7 +909,7 @@ s32 PileDriver_InitializeLifecycle(struct PileDriver *parent)
     PileDriver_InitScriptProperty(parent);
     PileDriver_RegisterReceiver(parent);
     {
-        s32 mode = gGameState->unk876;
+        s32 mode = gGameState->sunLevel;
         parent->paletteMode = mode;
     }
     gPileDriver = parent;

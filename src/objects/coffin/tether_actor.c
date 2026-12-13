@@ -1,4 +1,5 @@
 #include "player/cues/player_cue_coordinates.h"
+#include "player/slots.h"
 #include "scene/terrain/terrain_cell_probe.h"
 #include "scene/terrain/terrain_collision.h"
 #include "system/game_state/game_state_flags.h"
@@ -9,8 +10,6 @@
 #include "engine/math/monster_particle_random.h"
 
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
-
-extern u32 gPlayerSlotStatus[4];
 
 static inline s32 scaleOffset(s32 value)
 {
@@ -1720,7 +1719,7 @@ void TetherActor_UpdateChargeAndCooldown(struct TetherActor *actor)
 void TetherActor_UpdateSecondaryColliderValues(struct TetherActor *p)
 {
     struct ContactCollider *collider = &p->secondaryCollider;
-    p->valueA = (s16)gGameState->savedZ * 10 + 5 - gGameState->unk876;
+    p->valueA = (s16)gGameState->savedZ * 10 + 5 - gGameState->sunLevel;
     Collider_SetAttackProperties(collider, p->valueA, p->valueB, 0, 0x40000, 0x1E);
 }
 

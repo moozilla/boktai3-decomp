@@ -61,6 +61,6 @@ void SceneActorReaction_UpdateContactRouteRecovery(struct ChaseActor *actor)
         SceneActorTerrain_InstallControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         SceneActorChase_SetBehaviorFlags(actor, 0x10);
         actor->base.field2C2 = 0x40;
-        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 30);
+        SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 30);
     }
 }

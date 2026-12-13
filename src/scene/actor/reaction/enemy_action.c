@@ -3,15 +3,20 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/collision/scene_actor_restoration.h"
 
+static inline void SceneActorReaction_RestoreIfReady(struct ChaseActor *actor, s32 frame, u32 line)
+{
+    if (actor->group.response.timed.threshold <= frame) {
+        SceneActorTerrain_InstallControl(actor, actor->group.response.timed.control, 14);
+        SceneActorTerrain_EnterState(actor, actor->group.response.timed.state,
+                                     actor->group.response.timed.phase,
+                                     actor->group.response.timed.behavior);
+        SceneActorReaction_ResetResponseState(&actor->group.response, "eneact.c", line);
+    }
+}
+
 void SceneActorReaction_RestoreAfterDelay(struct ChaseActor *actor, s32 frame)
 {
-    if (actor->group.restoration.threshold <= frame) {
-        SceneActorTerrain_InstallControl(actor, actor->group.restoration.control, 14);
-        SceneActorTerrain_EnterState(actor, actor->group.restoration.state,
-                                     actor->group.restoration.phase,
-                                     actor->group.restoration.behavior);
-        SceneActorReaction_ResetResponseState(&actor->group.saved, "eneact.c", 0x74);
-    }
+    SceneActorReaction_RestoreIfReady(actor, frame, 0x74);
 }
 
 /* Clears restart while the delayed reaction is in progress. */
@@ -19,22 +24,10 @@ void SceneActorReaction_RestoreAfterDelay(struct ChaseActor *actor, s32 frame)
 void SceneActorReaction_RestoreAndClearRestart(struct ChaseActor *actor, s32 frame)
 {
     actor->base.restart = 0;
-    if (actor->group.restoration.threshold <= frame) {
-        SceneActorTerrain_InstallControl(actor, actor->group.restoration.control, 14);
-        SceneActorTerrain_EnterState(actor, actor->group.restoration.state,
-                                     actor->group.restoration.phase,
-                                     actor->group.restoration.behavior);
-        SceneActorReaction_ResetResponseState(&actor->group.saved, "eneact.c", 0x8B);
-    }
+    SceneActorReaction_RestoreIfReady(actor, frame, 0x8B);
 }
 
 void SceneActorReaction_RestoreAlternateAfterDelay(struct ChaseActor *actor, s32 frame)
 {
-    if (actor->group.restoration.threshold <= frame) {
-        SceneActorTerrain_InstallControl(actor, actor->group.restoration.control, 14);
-        SceneActorTerrain_EnterState(actor, actor->group.restoration.state,
-                                     actor->group.restoration.phase,
-                                     actor->group.restoration.behavior);
-        SceneActorReaction_ResetResponseState(&actor->group.saved, "eneact.c", 0xA0);
-    }
+    SceneActorReaction_RestoreIfReady(actor, frame, 0xA0);
 }

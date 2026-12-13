@@ -7,7 +7,7 @@ void PlayerAttackEffect_SetDefaultPaletteSource(u32);
 void Player_SelectActionVariant(struct Player *p)
 {
     u32 flags = ActorFlags_GetResponseBits(p);
-    if (p->currentStatB < ActorFlags_SelectResponse(p)) {
+    if (p->energy < ActorFlags_SelectResponse(p)) {
         PlayerAttackEffect_SetElementMode(0);
         p->actionVariant = (u8)p->statModifierContext.savedActionIndex;
     } else if (flags & 1) {

@@ -8,10 +8,9 @@ s32 Terrain_GetHeightAt(void *);
 void Ivy_InitPaletteBuffers(void *);
 void Ivy_SetSegmentProperties(void *, void *, u32);
 void ChildGroup_ReadScriptParameters(void *);
-void TargetRegistry_RegisterSceneActor(void *, void *, void *);
 void Ivy_OnDestroy(void);
 void ColorPulse_ApplyContact(void);
-void ChildGroup_ProcessEvent(void);
+s32 ChildGroup_ProcessEvent(struct ContactCollider *, s32, s32);
 void Armor_UpdateOrbitingColliders(void);
 void ChildGroup_WaitForTrailingMembers(void);
 void Ivy_InitColorTransition(void);
@@ -114,12 +113,6 @@ static inline u32 Sword_StepSequence(struct ContactSwarmSprite *owner,
     return ended;
 }
 
-static inline void Sword_SetByteFlags(u8 *field, u8 bits)
-{
-    bits |= *field;
-    *field = bits;
-}
-
 static inline void Sword_InitSegmentCollider(struct ContactCollider *collider, u32 flags,
                                              const union SwordVector *halfSize,
                                              const union SwordVector *offset,
@@ -151,16 +144,14 @@ void Sword_InitTask(struct SwordTask *sword)
     sword->field6C = 0;
     sword->field6E = 1;
     sword->field70 = 0;
-    sword->flags8D = 0;
+    sword->controlFlags = 0;
     sword->health = 0;
     sword->field8E = 0;
     sword->field9E = 0;
     sword->field9F = 0;
     sword->field9A = 0;
     sword->field9C = 0;
-    sword->field92 = 1;
-    sword->field93 = 0;
-    Sword_SetByteFlags(&sword->flags8D, 1);
+    Sword_SetState(sword, 1, 0);
     sword->update = ChildGroup_WaitForTrailingMembers;
     sword->colorUpdate = Ivy_InitColorTransition;
     sword->fieldCEC = 0;
@@ -183,7 +174,7 @@ void Sword_InitTask(struct SwordTask *sword)
     }
     sword->fieldD52 = 5;
     sword->fieldD53 = 0;
-    sword->fieldD54 = 0;
+    sword->defeated = 0;
 
     ScaledShadow_Initialize(sword->shadow, &sword->sprite.position, 0x30, 0x30, 0x30, 0x30, 0, 0, 0,
                             0, 0);
@@ -282,6 +273,6 @@ void Sword_InitTask(struct SwordTask *sword)
     ChildGroup_ReadScriptParameters(sword);
     Script_GetKeywordValue(0x4E, 0);
     if (Script_GetKeywordValue(0x4D, 0) & 0x200)
-        TargetRegistry_RegisterSceneActor(sword->status.registry, &sword->body,
+        TargetRegistry_RegisterSceneActor(&sword->motionTarget, &sword->body,
                                           ChildGroup_ProcessEvent);
 }

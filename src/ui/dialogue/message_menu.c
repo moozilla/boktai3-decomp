@@ -57,7 +57,7 @@ int MessageMenu_Update(struct MessageMenu *m)
 {
     if (m->timer <= 40 && !(m->timer & 1))
         Sound_PlaySong(628);
-    if (m->timer > 59 && (gPadState[1] & 8)) {
+    if (m->timer > 59 && (gPadState[0].pressed & START_BUTTON)) {
         Sound_PlaySong(221);
         if (m->script) {
             Script_Call(m->script, 0);

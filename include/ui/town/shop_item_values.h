@@ -1,7 +1,7 @@
 #ifndef GUARD_UI_TOWN_SHOP_ITEM_VALUES_H
 #define GUARD_UI_TOWN_SHOP_ITEM_VALUES_H
+#include "system/inventory/accessory.h"
 #include "engine/engine.h"
-#include "ui/town/scene_consumable_definition.h"
 /* Tentative inventory-value family: the callers select equipment/item slots. */
 #include "scene/scene_value_equipment.h"
 struct SceneValueEquipmentDefinition {
@@ -26,10 +26,9 @@ u32 Inventory_GetEquipmentId(u32 slot);
 u32 Inventory_CanAssignEquipment(u32 slot);
 struct SceneValueEquipment *Inventory_GetEquipmentEntry(u32);
 struct SceneValueEquipmentDefinition *Equipment_GetDefinition(u32);
-struct SceneValueConsumableDefinition *GameState_GetConsumableDescriptor(u32);
 s32 PauseDisplay_GetItemConditionFrame(u32);
 s32 Inventory_GetItemId(u32);
-s32 Inventory_GetConsumableId(u32);
+s32 Inventory_GetAccessoryId(u32);
 u32 SceneItemValue_GetItemBaseValue(s32);
-s32 SceneItemValue_GetConsumableBaseValue(u32);
+s32 SceneItemValue_GetAccessoryBaseValue(u32);
 #endif

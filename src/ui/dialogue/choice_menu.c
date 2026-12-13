@@ -72,7 +72,8 @@ s32 ChoiceMenu_HandleInput(struct ChoiceMenu *p)
     p->leftCursor.flags &= ~1;
     p->rightCursor.flags &= ~1;
     if (p->selected < 0) {
-        if (gPadState[1] & DPAD_ANY || (!p->wakeDelay && gPadState[1] & (A_BUTTON | B_BUTTON))) {
+        if (gPadState[0].pressed & DPAD_ANY ||
+            (!p->wakeDelay && gPadState[0].pressed & (A_BUTTON | B_BUTTON))) {
             ChoiceMenu_Select(p, p->initial);
             Sound_PlaySong(SE_MENU_OPEN);
         } else if (p->wakeDelay)
@@ -83,13 +84,13 @@ s32 ChoiceMenu_HandleInput(struct ChoiceMenu *p)
         p->wakeDelay--;
         return 0;
     }
-    if (p->held & gPadState[0]) {
+    if (p->held & gPadState[0].held) {
         if (p->repeatDelay)
             p->repeatDelay--;
     } else
         p->repeatDelay = 0;
-    p->held = gPadState[0] & DPAD_ANY;
-    if (gPadState[1] & B_BUTTON) {
+    p->held = gPadState[0].held & DPAD_ANY;
+    if (gPadState[0].pressed & B_BUTTON) {
         if (p->allowCancel) {
             Sound_PlaySong(SE_MENU_CANCEL);
             MessageWindow_Clear();
@@ -99,7 +100,7 @@ s32 ChoiceMenu_HandleInput(struct ChoiceMenu *p)
             Task_Kill(p);
             return 1;
         }
-    } else if (gPadState[1] & A_BUTTON) {
+    } else if (gPadState[0].pressed & A_BUTTON) {
         Sound_PlaySong(SE_MENU_CONFIRM);
         MessageWindow_Clear();
         ChoiceMenu_DispatchSelection(p, p->selected);
@@ -112,17 +113,17 @@ s32 ChoiceMenu_HandleInput(struct ChoiceMenu *p)
         s32 current = p->selected;
         struct Choice *choice = &p->choices[current];
         s32 selection, limit, column, row;
-        if (gPadState[0] & DPAD_LEFT) {
+        if (gPadState[0].held & DPAD_LEFT) {
             selection = current - 1;
             limit = p->rowStart[choice->row];
             if (selection < limit)
                 selection = limit;
-        } else if (gPadState[0] & DPAD_RIGHT) {
+        } else if (gPadState[0].held & DPAD_RIGHT) {
             selection = current + 1;
             limit = p->rowEnd[choice->row];
             if (selection > limit)
                 selection = limit;
-        } else if (gPadState[0] & DPAD_UP) {
+        } else if (gPadState[0].held & DPAD_UP) {
             column = current - p->rowStart[choice->row];
             row = ChoiceMenu_FindSelectableRow(p, choice->row, -1);
             if (choice->row == row)
@@ -133,7 +134,7 @@ s32 ChoiceMenu_HandleInput(struct ChoiceMenu *p)
                 selection = p->rowStart[row];
             else if (selection > p->rowEnd[row])
                 selection = p->rowEnd[row];
-        } else if (!(gPadState[0] & DPAD_DOWN)) {
+        } else if (!(gPadState[0].held & DPAD_DOWN)) {
             return 0;
         } else {
             column = current - p->rowStart[choice->row];
@@ -399,7 +400,7 @@ s32 ChoiceMenu_Initialize(struct ChoiceMenu *p, void *window, s32 stringBase,
     p->allowCancel = options->allowCancel;
     p->wakeDelay = 10;
     p->repeatDelay = 0;
-    p->held = gPadState[0];
+    p->held = gPadState[0].held;
     p->left = options->left;
     p->top = options->top;
     p->maxWidth = options->maxWidth;

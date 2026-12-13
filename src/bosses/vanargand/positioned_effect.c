@@ -148,7 +148,7 @@ void Debug_TestIsometricProjection(void)
 {
     s16 in[3];
     struct ContactPosition out;
-    if (gPadState[1] & 0x100) {
+    if (gPadState[0].pressed & R_BUTTON) {
         s32 height = 0;
         s16 *v = in;
         s32 screenY = 1;
@@ -237,8 +237,7 @@ void PositionedEffect_InterpolateArcNodes(struct PositionedArc *effect)
     node = effect->nodes;
     for (i = 0; i <= 5; i++) {
         Vanargand_SetVector(&node->position, effect->start->x + diff.x * i / 5,
-                            effect->start->y +
-                                ((diff.y * gSineTable[((i << 6) / 5) & 255]) >> 12),
+                            effect->start->y + ((diff.y * gSineTable[((i << 6) / 5) & 255]) >> 12),
                             effect->start->z + diff.z * i / 5);
         node->flags &= ~1;
         node++;

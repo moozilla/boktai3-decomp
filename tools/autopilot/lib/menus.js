@@ -195,11 +195,11 @@ exports.equipAccessories = function* (opts = {}) {
   const gs = $.gGameState.$addr, p = $.gPlayers[0], start = g.frameNo;
   if (!p) return null;
   const worn = () => [0, 1, 2, 3].filter((i) => g.s16(gs + 0x58 + i * 2) >= 0).length;
-  const before = { worn: worn(), life: p.maximumStatA, energy: p.maximumStatB };
+  const before = { worn: worn(), life: p.maxLife, energy: p.maxEnergy };
   for (let i = 0; i < 4 && worn() < Math.min(4, exports.bags().accessories.length); i++) {
-    const n = worn(), life = p.maximumStatA, energy = p.maximumStatB;
-    const m = yield* exports.menuSearch(() => worn() > n && p.maximumStatA >= life && p.maximumStatB >= energy, { page: 4, max: opts.max ?? 300 });
+    const n = worn(), life = p.maxLife, energy = p.maxEnergy;
+    const m = yield* exports.menuSearch(() => worn() > n && p.maxLife >= life && p.maxEnergy >= energy, { page: 4, max: opts.max ?? 300 });
     if (!m.done) break;
   }
-  return { before, worn: worn(), life: p.maximumStatA, energy: p.maximumStatB, frames: g.frameNo - start };
+  return { before, worn: worn(), life: p.maxLife, energy: p.maxEnergy, frames: g.frameNo - start };
 };

@@ -1,4 +1,6 @@
 #include "global.h"
+#include "link/wireless/wireless_equipment.h"
+#include "scene/actor/scene_event_state.h"
 #include "bosses/count/count_graphics.h"
 #include "scene/collision/contact_actor.h"
 #include "engine/video/render.h"
@@ -122,7 +124,7 @@ void SceneActorGraphics_OnDamageContact(struct ContactCollider *source,
         WirelessGame_AddItem(&contact->position, 0);
     if (!ContactCollider_TestReactionFlags(source, 0x800000))
         return;
-    switch ((s16)(*(gGameState->slots88 + gGameState->selected) - 6)) {
+    switch (WirelessGame_EquipmentEffectIndex(gGameState)) {
         case 0:
             WirelessGame_AddItem(&contact->position, 2);
             break;
@@ -245,7 +247,7 @@ s32 SceneActorGraphics_GetEffectState(struct StateActor *p)
     } else if (AreaEffect_IsPositionCovered(&p->target) == 0) {
         r = 0;
     } else {
-        r = gGameState->unk876;
+        r = gGameState->sunLevel;
     }
     return r;
 }
@@ -705,12 +707,6 @@ void SceneActorState_SnapReactionPosition(struct SceneGraphicsActor *actor,
     actor->graphics.approachFrames = 64;
 }
 /* Scene commands set actor states, positions, graphics variants and background flashes. */
-/* 0x0200047C: the dispatch phase selects the pending command list. */
-struct SceneEventDispatchState {
-    u8 unknown0[0x24];
-    u8 phase;
-};
-extern struct SceneEventDispatchState *gSceneEventDispatchState;
 
 void SceneActors_DispatchCommands(struct StateActor *p)
 {
@@ -721,7 +717,7 @@ void SceneActors_DispatchCommands(struct StateActor *p)
     i = 0;
     if (i < receiver->count[gSceneEventDispatchState->phase])
         do {
-            struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
+            const struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
             struct SceneGraphicsCommand *command =
                 (struct SceneGraphicsCommand *)receiver->pending[dispatch->phase][i];
             SceneMessages_SetPendingTrigger(receiver, command);
@@ -1576,8 +1572,6 @@ void SceneActorState_DispatchSecondaryAction(struct StateActor *p)
 {
     Callback_InvokeActor(p, sSceneActorSecondaryActionHandlers[p->actionPhase]);
 }
-
-extern u32 gPlayerSlotStatus[4];
 
 static void (*sSceneActorActiveActionUpdates[])(struct StateActor *) = {
     SceneActorState_DispatchPrimaryAction,

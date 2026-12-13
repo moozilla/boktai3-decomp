@@ -1,11 +1,11 @@
 #include "engine/heap_memory.h"
-#include "engine/heap.h"
+#include "engine/ewram_layout.h"
 
 void Heap_Initialize(void)
 {
     gHeapHead.prev = 0;
     gHeapHead.next = 0;
-    gHeapHead.size = (0x0201F400 - (u32)&gHeapHead) | 0x80000000;
+    gHeapHead.size = HEAP_CAPACITY | 0x80000000;
 }
 
 void *Heap_Alloc(s32 bytes)

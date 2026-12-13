@@ -1,3 +1,12 @@
+#include "player/defeat_rewards.h"
+#include "scene/actor/scene_actor_defeat_effects.h"
+#include "engine/word_flags.h"
+#include "scene/actor/scene_actor_action.h"
+#include "scene/actor/scene_actor_record.h"
+#include "scene/actor/scene_actor_init_actor.h"
+#include "scene/motion/contact_position_motion.h"
+#include "engine/math/random.h"
+#include "scene/actor/scene_actor_defeats.h"
 #include "scene/motion/scene_actor_chase_shared.h"
 #include "scene/actor/scene_actor_behavior.h"
 #include "monsters/skeleton/skeleton.h"
@@ -5,18 +14,9 @@
 #include "script/script_utility.h"
 #include "engine/engine.h"
 #include "engine/runtime.h"
-#include "effects/particles/spark_particle.h"
-#include "monsters/skeleton/enemy_defeat_statistics.h"
+#include "effects/particles/spark_particle_spawn.h"
 
-/* Skeleton defeat state (tentative). On entry: releases attachments, clears the route and,
- * for categories 6/7, emits a bone burst through SpriteProjectile_Create. Then three outcomes:
- * flag 0x4000 (no reward) sparks and idles; while the context is not finished it switches to
- * SceneActorReaction_TickHiddenTimeout (revival is disabled for delays above 19999); otherwise the
- * full defeat: script, reward, kill counters per category (saturating at 9999, plus one
- * counter per collider reaction flag) and a six-spark burst.
- * The burst arguments live in function-scope variables and are rematerialized at each call. */
-void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
-void SceneActorEffects_AdvanceSteps(void *, u32);
+void SceneActorEffects_AdvanceSteps(void *, s32);
 s32 Bestiary_GetEntryForActor(u32, s32);
 void Bestiary_UnlockEntry(u32);
 void SceneActorBehavior_CallTerrainScript(struct RoomActor *actor);
@@ -27,429 +27,136 @@ struct Projectile *SpriteProjectile_Create(struct ContactPosition *position,
                                            u32 script, u32 sequence, u32 lifetime, u32 flags,
                                            u32 colliderFlags, s32 palette, u32 flip, u32 speed,
                                            s32 colliderKind, s32 sizeX, s32 sizeY, s32 sizeZ);
-void Player_AddExperience(u32);
-void Player_RefreshLifeState(u32, u32);
 void Skeleton_InitializeCategoryProfile(struct ChaseActor *actor);
 void Skeleton_InitVariantMotion(void *);
-void SceneActorRecord_RecordPair(u32, u32);
 
-static inline void Count(s16 *p)
+static inline void Skeleton_DropEquipment(struct ChaseActor *actor, enum MonsterCategory category)
 {
-    if (*p < 9999)
-        *p = *p + 1;
-    else
-        *p = 9999;
-}
-static inline s32 Clamp(s32 v)
-{
-    if (v > 9999)
-        v = 9999;
-    else if (v < 0)
-        v = 0;
-    return v;
-}
-static inline s32 Scale(s32 n)
-{
-    return n >= 0 ? n >> 12 : -((-n) >> 12);
-}
-static inline u32 Masked16(u16 *p, u32 maskInput)
-{
-    u32 mask = maskInput;
-    return *p & mask;
-}
-static inline u8 TestBits(u32 *p, u32 maskInput)
-{
-    u32 mask = maskInput;
-    if (*p & mask)
-        return 1;
-    return 0;
-}
-static inline u32 Skeleton_StatusFlags(struct ChaseActor *actor, u32 maskInput)
-{
-    u32 mask = maskInput;
-    return actor->base.statusFlags & mask;
-}
-static inline u32 RandomFrom(const u16 *table, u32 wrap, u32 bits)
-{
-    u32 index = (gRandomIndex + 1) & wrap;
-    u32 v;
-    gRandomIndex = index;
-    v = table[index];
-    v &= bits;
-    return v + 1;
-}
-static inline void Polar(struct ContactPosition *v, s32 angle, s32 radius)
-{
-    v->x = Scale(gSineTable[(angle + 64) & 255] * radius);
-    v->y = 0;
-    v->z = Scale(gSineTable[angle & 255] * radius);
-}
-#define BURST(kind)                                                                                \
-    do {                                                                                           \
-        struct ContactPosition vec;                                                                \
-        struct ContactPosition pos;                                                                \
-        u32 angle = (actor->base.body.direction + 0x80) & 0xFF;                                    \
-        Polar(&vec, angle, 10);                                                                    \
-        pos = actor->base.body.position;                                                           \
-        pos.y += 200;                                                                              \
-        vec.y = 54;                                                                                \
-        SpriteProjectile_Create(&pos, &vec, 0xD45E, 0x1DC3, kind, 0x1A, 2, 0, 0x13C, 0, 0, 0, 0,   \
-                                0, 0);                                                             \
-    } while (0)
-static inline void RecordReaction(u32 flags)
-{
-    if (flags & 0x80)
-        ((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[0] =
-            Clamp(((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[0] + 1);
-    else if (flags & 0x100)
-        ((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[1] =
-            Clamp(((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[1] + 1);
-    else if (flags & 0x200)
-        ((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[2] =
-            Clamp(((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[2] + 1);
-    else if (flags & 0x400)
-        ((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[3] =
-            Clamp(((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[3] + 1);
-    else if (flags & 0x800)
-        ((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[4] =
-            Clamp(((struct EnemyDefeatStatistics *)gGameState)->reactionCounts[4] + 1);
-}
-static inline void RecordKill(struct ContactCollider *collider, u8 *category)
-{
-    switch (*category) {
-        case 4: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category4);
-            RecordReaction(flags);
-            break;
-        }
-        case 1: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category1);
-            RecordReaction(flags);
-            break;
-        }
-        case 2: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category2);
-            RecordReaction(flags);
-            break;
-        }
-        case 3: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category3);
-            RecordReaction(flags);
-            break;
-        }
-        case 14: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category14);
-            RecordReaction(flags);
-            break;
-        }
-        case 24: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category24);
-            RecordReaction(flags);
-            break;
-        }
-        case 10: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category10);
-            RecordReaction(flags);
-            break;
-        }
-        case 5:
-        case 6:
-        case 7: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category5To7);
-            RecordReaction(flags);
-            break;
-        }
-        case 21: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category21);
-            RecordReaction(flags);
-            break;
-        }
-        case 18: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category18);
-            RecordReaction(flags);
-            break;
-        }
-        case 19: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category19);
-            RecordReaction(flags);
-            break;
-        }
-        case 17: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category17);
-            RecordReaction(flags);
-            break;
-        }
-        case 22: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category22);
-            RecordReaction(flags);
-            break;
-        }
-        case 20: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category20);
-            RecordReaction(flags);
-            break;
-        }
-        case 9: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category9);
-            RecordReaction(flags);
-            break;
-        }
-        case 23: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category23);
-            RecordReaction(flags);
-            break;
-        }
-        case 12:
-        case 13: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category12And13);
-            RecordReaction(flags);
-            break;
-        }
-        case 25: {
-            u32 flags = collider->reactionFlags;
-            Count(&((struct EnemyDefeatStatistics *)gGameState)->category25);
-            RecordReaction(flags);
-            break;
-        }
-    }
+    struct ContactPosition velocity;
+    struct ContactPosition position;
+    u32 angle = (actor->base.body.direction + 0x80) & 0xFF;
+    ContactPosition_SetPolarOffset(&velocity, angle, 10);
+    position = actor->base.body.position;
+    position.y += 200;
+    velocity.y = 54;
+    SpriteProjectile_Create(&position, &velocity, 0xD45E, 0x1DC3,
+                            category == MONSTER_CATEGORY_SKELETON_ARMED ? 4 : 0, 0x1A, 2, 0, 0x13C,
+                            0, 0, 0, 0, 0, 0);
 }
 
-static inline void Skeleton_RunDefeatScript(struct ChaseActor *actor)
+static inline void Skeleton_AwardDefeat(struct ChaseActor *actor, struct Skeleton *context,
+                                        u16 *motionFlags)
 {
-    u16 script = (u16)actor->base.script1F8;
-    if (script) {
-        s32 values[8];
-        struct ScriptUtilityArguments arguments;
-        values[0] = actor->base.body.position.x;
-        values[1] = actor->base.body.position.y;
-        values[2] = actor->base.body.position.z;
-        values[3] = actor->base.parameters1FC[0];
-        values[4] = actor->base.parameters1FC[1];
-        values[5] = actor->base.parameters1FC[2];
-        values[6] = actor->base.hitOwners;
-        values[7] = actor->base.body.id;
-        arguments.count = 8;
-        arguments.values = values;
-        Script_Call(script, &arguments);
-    }
+    u32 noReward;
+    SceneActor_RunDefeatScript(actor);
+    noReward = 0x4000;
+    if (!(*motionFlags & noReward) && (u32)(MonsterInit_GetCategory(actor) - 11) > 2)
+        Bestiary_UnlockEntry(
+            Bestiary_GetEntryForActor(MonsterInit_GetCategory(actor), actor->base.paletteOffset));
+    Player_AddExperience(context->defeatExperience);
+    Player_RefreshLifeState(actor->base.hitAttributes, actor->base.fieldA1);
 }
 
+/* Motion flag 0x4000 skips rewards. A downed skeleton waits out its revival
+ * timer with one health point. A killing hit or a timeout blocker skips the
+ * wait and records the defeat immediately. */
 void Skeleton_UpdateDefeat(struct ChaseActor *actor)
 {
-    /* Allocation-only: reuse disjoint pointer and spark-priority lifetimes. */
-    union {
-        struct Skeleton *context;
-        s32 one;
-    } state = {actor->base.context};
+    struct Skeleton *context = actor->base.context;
     struct SceneActorRegistryControlGroup *group = &actor->group.common;
-    u32 mask, test;
-    u32 wrap = 1023;
-    u32 bits = 3;
-    s32 count = 4;
-    s32 life = 20;
-    s32 size = 2;
-    union {
-        u16 *flags;
-        s32 one;
-    } response;
-    u32 *ctxFlags;
-    u8 blocked;
-    u8 *categoryp;
-    const u16 *lateTable;
+    u32 noRewardMask, skipReward;
+    u16 *motionFlags;
+    u32 *actions;
+
     if (SceneActorReaction_TakePrepared(actor)) {
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 10);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, SKELETON_PROFILE_FINAL_DEFEAT);
         actor->base.restart = 0;
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
         SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
         SceneActorAttachment_ReplaceResponseSlot(actor, 3, 127, 0);
         SceneActorEffects_AdvanceSteps(actor, 4);
         SceneActorPlacement_PlayCategoryEventSound(actor);
+        SceneActorReaction_ResetRouteControl(actor, &group->control);
+        actor->base.colliderA.flags |= CONTACT_COLLIDER_DISABLED;
+        if (MonsterInit_GetCategory(actor) == MONSTER_CATEGORY_SKELETON_GUARD)
+            Skeleton_DropEquipment(actor, MONSTER_CATEGORY_SKELETON_GUARD);
+        else if (MonsterInit_GetCategory(actor) == MONSTER_CATEGORY_SKELETON_ARMED)
+            Skeleton_DropEquipment(actor, MONSTER_CATEGORY_SKELETON_ARMED);
         {
-            struct SceneActorRegistryControl *control = &group->control;
-            u32 *field = &actor->base.behaviorFlags;
-            u32 mask = ~0x141C0;
-            *field &= mask;
-            control->targetId = 0;
-            control->field14 = 0;
-            control->timer = 0;
-        }
-        actor->base.colliderA.flags |= 4;
-        if (actor->base.category == 6)
-            BURST(0);
-        else if (actor->base.category == 7)
-            BURST(4);
-        {
-            u32 m = 0x1800;
-            actor->base.placementFlags = m | actor->base.placementFlags;
+            u32 placement = 0x1800;
+            actor->base.placementFlags |= placement;
         }
     }
+
     SceneActorTerrain_ClearCollisionTimers(&actor->base);
-    /* Allocation-only: the two bounded exit arms preserve this global table
-     * lifetime until jump2; neither arm nor this initial copy emits code. */
-    lateTable = (const u16 *)actor;
     if (!actor->base.restart)
         return;
     actor->base.stepDone = 1;
     actor->base.attachmentTimer = 0;
     actor->base.colliderA.responseValue = 0;
-    mask = 0x4000;
-    test = actor->base.motionFlags & mask;
-    response.flags = &actor->base.motionFlags;
-    if (test) {
-        Skeleton_RunDefeatScript(actor);
-        {
-            u32 t = *response.flags & mask;
-            categoryp = &actor->base.category;
-            if (!t && (u32)(*categoryp - 11) > 2)
-                Bestiary_UnlockEntry(
-                    Bestiary_GetEntryForActor(*categoryp, actor->base.paletteOffset));
-        }
-        {
-            struct ContactPosition range;
-            u8 category;
-            range.x = 80;
-            range.y = 60;
-            range.z = 60;
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
-                                &range, 0x20, count, life, size, state.one = 1);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
-                                &range, 0x40, count, life, size, 1);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
-                                &range, 0x5E, count, life, size, 1);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
-                                &range, 0x80, count, life, size, 1);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
-                                &range, 0xC4, count, life, size, 1);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(gRandomTable, wrap, bits),
-                                &range, 0xF0, count, life, size, 1);
-            category = *categoryp;
-            if (category == 4 || category == 1 || category == 5 || category == 7 || category == 6 ||
-                category == 0x18 || category == 0x19)
-                /* The late zero retains the response/gRandomTable conflict through combine. */
-                Sound_PlaySong(0xE5 | (((u32)response.flags & 31) >> 5));
-        }
+    noRewardMask = 0x4000;
+    skipReward = actor->base.motionFlags & noRewardMask;
+    motionFlags = &actor->base.motionFlags;
+    if (skipReward) {
+        SceneActor_RunDefeatScript(actor);
+        if (!(*motionFlags & noRewardMask) && (u32)(MonsterInit_GetCategory(actor) - 11) > 2)
+            Bestiary_UnlockEntry(Bestiary_GetEntryForActor(MonsterInit_GetCategory(actor),
+                                                           actor->base.paletteOffset));
+        SceneActorEffects_PlayDefeatBurst(actor);
 
-        {
-            u32 bound = (u8)(u32)actor;
-            if ((s32)bound < 0)
-                Sound_PlaySong((u32)lateTable);
-        }
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
         SceneActorChase_SetState(actor, 3, 0, 0);
         {
-            u32 m = 0x1000;
-            actor->base.reactionFlags = m | actor->base.reactionFlags;
+            u32 reaction = 0x1000;
+            actor->base.reactionFlags |= reaction;
         }
         ActorShadow_Disable(actor->base.shadow);
         Trigger_ConsumePending(actor->base.receiver, 1);
         return;
     }
+
     if (actor->base.hitReactionFlags & 0x7F) {
         u32 hit = actor->base.hitAttributes & 0x100017;
-        ctxFlags = &state.context->actionFlags;
+        actions = &context->actionFlags;
         if (hit)
             goto defeated;
     }
-    {
-        u32 m = 0x1800;
-        u32 v = state.context->actionFlags & m;
-        ctxFlags = &state.context->actionFlags;
-        blocked = SceneActorChase_Test(v, ~0);
-    }
-    if (!blocked) {
+    if (!Skeleton_TestActionFlags(context, SKELETON_ACTION_SKIP_TIMEOUT_MASK, &actions)) {
         SceneActorChase_SetControl(actor, SceneActorReaction_TickHiddenTimeout, 0x39);
         SceneActorChase_SetState(actor, 3, 0, 0);
         actor->base.health = 1;
         {
-            u32 bit = 0x40;
-            *response.flags &= ~bit;
-            if (SceneActorChase_Test(*ctxFlags, bit)) {
-                u32 c = 7;
-                actor->base.category = c;
+            u32 disable = 0x40;
+            u32 armed = SKELETON_ACTION_RESTORE_ARMED;
+            *motionFlags &= ~disable;
+            if (SceneActorChase_Test(*actions, armed)) {
+                MonsterInit_SetCategory(actor, MONSTER_CATEGORY_SKELETON_ARMED);
                 Skeleton_InitializeCategoryProfile(actor);
                 Skeleton_InitVariantMotion(actor);
             }
         }
-        if (state.context->revivalDelay > 19999) {
-            Skeleton_RunDefeatScript(actor);
-            if (!Masked16(response.flags, 0x4000) && (u32)(actor->base.category - 11) > 2)
-                Bestiary_UnlockEntry(
-                    Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
-            Player_AddExperience(state.context->defeatExperience);
-            Player_RefreshLifeState(actor->base.hitAttributes, actor->base.fieldA1);
+        /* A delay past the limit disables revival even in the hidden state. */
+        if (context->revivalDelay > 19999) {
+            Skeleton_AwardDefeat(actor, context, motionFlags);
         } else {
-            Player_AddExperience(state.context->downedExperience);
+            Player_AddExperience(context->downedExperience);
         }
         {
-            u32 m = 0x10;
-            *ctxFlags |= m;
+            u32 down = SKELETON_ACTION_DOWN;
+            *actions |= down;
         }
         Sound_PlaySong(0x3AD);
-        if ((s32)(((u32)actor & 4095)) < 0)
-            Sound_PlaySong((u32)lateTable);
-
     } else {
     defeated:
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
         SceneActorChase_SetState(actor, 1, 0, 2);
-        {
-            u8 b = TestBits(ctxFlags, 0x40);
-            categoryp = &actor->base.category;
-            if (b)
-                *categoryp = 7;
-        }
+        if (WordFlags_Has(SKELETON_ACTION_RESTORE_ARMED, actions))
+            MonsterInit_SetCategory(actor, MONSTER_CATEGORY_SKELETON_ARMED);
         SceneActorBehavior_CallTerrainScript(&actor->base);
-        Skeleton_RunDefeatScript(actor);
-        if (!Masked16(response.flags, 0x4000) && (u32)(*categoryp - 11) > 2)
-            Bestiary_UnlockEntry(Bestiary_GetEntryForActor(*categoryp, actor->base.paletteOffset));
-        Player_AddExperience(state.context->defeatExperience);
-        Player_RefreshLifeState(actor->base.hitAttributes, actor->base.fieldA1);
-        Count(&((struct EnemyDefeatStatistics *)gGameState)->lifetimeTotal);
-        Count(&((struct EnemyDefeatStatistics *)gGameState)->total);
-        RecordKill(&actor->base.colliderA, categoryp);
-        {
-            struct ContactPosition range;
-            u8 category;
-            range.x = 80;
-            range.y = 60;
-            range.z = 60;
-            lateTable = gRandomTable;
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits),
-                                &range, 0x20, count, life, size, response.one = 1);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits),
-                                &range, 0x40, count, life, size, 1);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits),
-                                &range, 0x5E, count, life, size, 1);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits),
-                                &range, 0x80, count, life, size, 1);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits),
-                                &range, 0xC4, count, life, size, 1);
-            SparkParticle_Spawn(&actor->base.body.position, RandomFrom(lateTable, wrap, bits),
-                                &range, 0xF0, count, life, size, 1);
-            category = *categoryp;
-            if (category == 4 || category == 1 || category == 5 || category == 7 || category == 6 ||
-                category == 0x18 || category == 0x19)
-                Sound_PlaySong(0xE5);
-        }
-        if (!SceneActorChase_Test(gEngineFlags, 0x4800) && !Skeleton_StatusFlags(actor, 0x800))
-            SceneActorRecord_RecordPair(gScriptEntryProcedure, (u16)actor->base.body.id);
+        Skeleton_AwardDefeat(actor, context, motionFlags);
+        SceneActor_RecordDefeatCounts(&actor->base);
+        SceneActorEffects_PlayDefeatBurst(actor);
+        SceneActorRecord_RecordDefeat(actor);
     }
     ActorShadow_Disable(actor->base.shadow);
 }

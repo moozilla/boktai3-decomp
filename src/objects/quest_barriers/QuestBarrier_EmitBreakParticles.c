@@ -1,5 +1,5 @@
 #include "objects/quest_barriers/quest_barrier.h"
-#include "engine/math/monster_particle_random.h"
+#include "engine/math/random.h"
 void QuestBarrier_EmitBreakParticles(struct BreakableProp *prop)
 {
     struct AnimatedParticleConfig config;
@@ -26,12 +26,9 @@ void QuestBarrier_EmitBreakParticles(struct BreakableProp *prop)
     config.horizontalDecayRange = 0;
     for (i = 0; i < 6; i++) {
         position = prop->sprite.position;
-        {
-            union ParticleRandomTableSource source = {gRandomTable};
-            position.x += Mod(ParticleRandom_ReadDirectSample(source.table), 300) - 150;
-            position.y += Mod(ParticleRandom_ReadDirectSample(source.table), 300);
-            position.z += Mod(ParticleRandom_ReadDirectSample(source.table), 300) - 150;
-            ImpactBurst_Create(1, &position, &config);
-        }
+        position.x += Mod(Random_NextSample(), 300) - 150;
+        position.y += Mod(Random_NextSample(), 300);
+        position.z += Mod(Random_NextSample(), 300) - 150;
+        ImpactBurst_Create(1, &position, &config);
     }
 }

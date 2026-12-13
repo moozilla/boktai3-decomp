@@ -1,3 +1,4 @@
+#include "system/clock/sun_clock_state.h"
 #include "global.h"
 #include "gba/io_reg.h"
 #include "engine/video/palette_pulse.h"
@@ -184,13 +185,13 @@ void DateMenu_HandleClockInput(struct DateMenu *p)
     s32 dir = CLOCK_DIR_NONE;
     s32 days;
 
-    if (gPadState[1] & DPAD_UP) {
+    if (gPadState[0].pressed & DPAD_UP) {
         dir = CLOCK_DIR_UP;
-    } else if (gPadState[1] & DPAD_DOWN) {
+    } else if (gPadState[0].pressed & DPAD_DOWN) {
         dir = CLOCK_DIR_DOWN;
-    } else if (gPadState[0] & (DPAD_UP | DPAD_DOWN)) {
+    } else if (gPadState[0].held & (DPAD_UP | DPAD_DOWN)) {
         if (++p->repeatTimer > 14 && Mod(p->repeatTimer, 5) == 0) {
-            if (gPadState[0] & DPAD_UP)
+            if (gPadState[0].held & DPAD_UP)
                 dir = CLOCK_DIR_UP;
             else
                 dir = CLOCK_DIR_DOWN;
@@ -278,7 +279,6 @@ void DateMenu_HandleClockInput(struct DateMenu *p)
     DateMenu_UpdateDigits(p);
 }
 
-extern u8 gSunClock[];
 
 void DateMenu_HandleClockInput(struct DateMenu *);
 
@@ -307,13 +307,13 @@ void DateMenu_Update(struct DateMenu *p)
             p->oldDay = p->day;
             p->oldHour = p->hour;
             p->oldMinute = p->minute;
-            if (gPadState[1] & DPAD_LEFT) {
+            if (gPadState[0].pressed & DPAD_LEFT) {
                 if (p->selection <= 0)
                     p->selection = 4;
                 else
                     p->selection--;
                 Sound_PlaySong(0xDC);
-            } else if (gPadState[1] & DPAD_RIGHT) {
+            } else if (gPadState[0].pressed & DPAD_RIGHT) {
                 if (p->selection > 3)
                     p->selection = 0;
                 else
@@ -321,11 +321,11 @@ void DateMenu_Update(struct DateMenu *p)
                 Sound_PlaySong(0xDC);
             }
             DateMenu_HandleClockInput(p);
-            if (gPadState[1] & START_BUTTON) {
+            if (gPadState[0].pressed & START_BUTTON) {
                 Sound_PlaySong(0xDD);
                 SunClock_SetDateTime(p->year, p->month, p->day, p->hour, p->minute, 0, 1);
                 Time_CalculateSunriseSunset(0x23A666, 0x8BC000, 0);
-                gSunClock[9] = 0;
+                gSunClock.usedFallbackDate = 0;
                 Menu_StartFadeOut(p->fadeShift);
                 p->state = 1;
                 p->result = 1;

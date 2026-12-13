@@ -1,4 +1,5 @@
 """Compiler changes must invalidate cached objects, including environment overrides."""
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,6 +27,10 @@ class CompilerCacheTests(unittest.TestCase):
             obj = root / 'build/candidate.o'
             compilers = []
 
+            def preprocess(name, depfile):
+                Path(depfile).write_text('unit: ' + name + '\n')
+                return src.read_text()
+
             def compile_command(command, **kwargs):
                 compilers.append(command[0])
                 return subprocess.CompletedProcess(command, 0, 'f:\n bx lr\n', '')
@@ -36,7 +41,7 @@ class CompilerCacheTests(unittest.TestCase):
 
             with patch.object(build, 'ROOT', directory), \
                  patch.object(build, 'AGBCC', str(normal)), \
-                 patch.object(build, 'preprocess', return_value=src.read_text()), \
+                 patch.object(build, 'preprocess', side_effect=preprocess), \
                  patch.object(build.subprocess, 'run', side_effect=compile_command), \
                  patch.object(build, 'sh', side_effect=assemble):
                 build.build_c('candidate.c', 'build/candidate.o')
@@ -53,6 +58,41 @@ class CompilerCacheTests(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, 'unknown compiler'):
                     build.build_c('candidate.c', 'build/candidate.o')
             build.compiler_identity.cache_clear()
+
+
+    @unittest.skipUnless(Path(build.AGBCC).is_file() and shutil.which(build.AS[0]), 'needs make setup')
+    def test_real_header_edit_removal_and_failed_rebuild(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for path in ('include', 'build', 'asm', 'src'):
+                (root / path).mkdir()
+            (root / 'asm/macros.inc').write_text('@ fixture\n')
+            (root / 'src/read.c').write_text('#include "outer.h"\nint readField(void) { return VALUE; }\n')
+            (root / 'include/outer.h').write_text('#include "field.h"\n')
+            leaf = root / 'include/field.h'
+            leaf.write_text('#define VALUE 7\n')
+            target = root / 'build/read.o'
+
+            def compile_one():
+                build.build_c('src/read.c', 'build/read.o')
+                return target.read_bytes()
+
+            with patch.object(build, 'ROOT', directory), \
+                 patch.object(build, 'preprocess', wraps=build.preprocess) as cpp:
+                old = compile_one()
+                (root / 'include/not-used.h').write_text('#define VALUE 2\n')
+                self.assertEqual(compile_one(), old)
+                self.assertEqual(cpp.call_count, 1)
+                leaf.write_text('#define VALUE 23\n')
+                self.assertNotEqual(compile_one(), old)
+                self.assertEqual(cpp.call_count, 2)
+                leaf.unlink()
+                with patch.object(sys, 'stderr'), self.assertRaises(SystemExit):
+                    compile_one()
+                self.assertFalse(target.with_suffix('.o.hash').exists())
+                leaf.write_text('#define VALUE 7\n')
+                self.assertEqual(compile_one(), old)
+                self.assertEqual(cpp.call_count, 4)
 
 
 class CompilerInputTests(unittest.TestCase):

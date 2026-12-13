@@ -22,7 +22,7 @@ void Player_UpdateThrowAction(struct Player *p)
             Player_SaveActionIndex(p);
             Player_UpdateFacingFromInputHistory(p);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x16), 0x40);
-            if (!(p->inputKeys[0] & 2)) {
+            if (!(p->inputKeys->held & 2)) {
                 Player_StartContactAttack(p);
                 Player_SetTetherMode(p, 3, 4);
             } else
@@ -30,7 +30,7 @@ void Player_UpdateThrowAction(struct Player *p)
             break;
         case 4:
             p->cameraInputProcessed = 0;
-            if (p->inputKeys[1] & 2)
+            if (p->inputKeys->pressed & 2)
                 p->statModifierContext.bufferedAttack = 1;
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x17), 0x40);
             if (p->actionMode == 1 && p->animation.frameIndex == 2 && p->animation.elapsed == 0)
@@ -40,7 +40,7 @@ void Player_UpdateThrowAction(struct Player *p)
             break;
         case 6:
             p->cameraInputProcessed = 0;
-            if (p->inputKeys[1] & 2)
+            if (p->inputKeys->pressed & 2)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.bufferedAttack = 0;

@@ -33,12 +33,12 @@ s32 LinkSelection_WaitForReadyParticipants(struct AreaEffectLinkState *p)
         PaletteLevels_Reset();
         Sound_FadeOutChannel10(6);
         gLinkMenuActive = 0;
-        counter = &gGameState->unk7B4;
+        counter = &gGameState->bikeBattles;
         value = *counter;
         if (*counter < 0)
             value = 0;
         *counter = value;
-        counter = &gGameState->unk7B4;
+        counter = &gGameState->bikeBattles;
         increment = *counter + 1;
         if (increment > 9999)
             increment = 9999;

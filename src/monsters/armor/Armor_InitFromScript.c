@@ -1,257 +1,175 @@
 #include "monsters/armor/scene_combat_actor.h"
-#include "scene/collision/contact_sample_vector_layout.h"
+#include "player/target_registry/target_registration.h"
+#include "scene/collision/scene_body_api.h"
 
-s32 Script_GetValue(void);
-s32 Script_SeekToKeyword(u32);
-u32 TerrainOverlay_QueueAddActor(void *p);
+u32 TerrainOverlay_QueueAddActor(u32 *);
 u32 ScaledShadow_InitializeDefaultLarge(void *a, void *b);
-s32 TargetRegistry_RegisterActor(void *n, void *v, void *w);
-void Armor_InitPaletteController(void *s);
-void AnimSprite_InitLinked(void *, void *, int, int, int, int, int, void *);
-void ProximityVolume_TranslateBounds(void *, void *);
-void SceneBody_Init(void *, u32, void *, s32, s32, void *);
-void SceneBody_SetKeyframeDisplay(void *, void *);
-void Armor_InitCombatColliders(void *, u32);
-void AnimData_Load(void *, u32);
-void ResourceHeader_Relocate(void *, void *);
-void *ScriptProc_Start(u32, u32);
-u32 Script_GetKeywordValue(u32, u32);
-void Anim_SetKeyframes(void *, void *, int, int, int);
+void Armor_InitPaletteController(struct SceneCombatActor *);
+s32 AnimSprite_InitLinked(struct AnimSprite *, void *, u16, u32, u8, u8, u8,
+                          const struct ContactPosition *);
+u32 SceneBody_SetKeyframeDisplay(struct SceneActorBody *, void *);
+void Armor_InitCombatColliders(struct SceneCombatActor *, u32);
 void Armor_InitParts(void *, u32, u32);
-void Armor_ReceiveTargetEvent(void);
 
-struct W {
-    u32 w[8];
-};
-
-struct E {
-    u32 a, b;
-    u8 pad[0x38];
-};
-
-static inline void clr(struct E *e)
+static inline void Armor_ResetParticle(struct BouncingSceneParticle *particle)
 {
-    e->a = 0;
-    e->b = 0;
+    particle->update = NULL;
+    particle->destroy = NULL;
 }
 
-struct S {
-    u8 pad0[0x18];
-    u8 f18[0x24];
-    u8 f3c[0x58];
-    struct W f94;
-    u8 fb4[0x20];
-    struct ContactSampleVector fd4;
-    u8 pad1[0x114 - 0xdc];
-    u8 f114[0x6c];
-    struct ActorControllerMotion motion;
-    u8 pad2[0x2e0 - 0x188];
-    u8 f2e0[0x1c];
-    u8 f2fc[0x1c];
-    u8 f318[0x1c];
-    u8 f334[0x1c];
-    struct E e[12];
-    u8 pad3[0xB18 - 0x650];
-    u32 fB18;
-    u16 hB1C;
-    u16 hB1E;
-    u16 hB20;
-    u16 hB22;
-    u16 hB24;
-    u16 hB26;
-    u16 hB28;
-    u16 hB2A;
-    u16 hB2C;
-    u16 hB2E;
-    u16 hB30;
-    u16 hB32;
-    u32 wB34;
-    u8 bB38;
-    u8 bB39;
-    u8 bB3A;
-    u8 bB3B;
-    u8 bB3C;
-    u8 bB3D;
-    u8 bB3E;
-    u8 bB3F;
-    u8 bB40;
-    u8 bB41;
-    u8 bB42;
-    u8 bB43;
-    u8 bB44;
-    u8 bB45;
-    u16 hB46;
-    u32 wB48;
-    u32 wB4C;
-    u32 wB50;
-    u32 wB54;
-    u8 fB58[0x1120 - 0xB58];
-    u8 b1120;
-    u8 b1121;
-    u16 h1122;
-    u16 h1124;
-    u16 h1126;
-    u16 h1128;
-    u16 h112A;
-    u16 h112C;
-    u16 h112E;
-    u16 h1130;
-};
-
-s32 Armor_InitFromScript(struct S *p, u32 arg)
+s32 Armor_InitFromScript(struct SceneCombatActor *actor, u32 actorId, u32 unused)
 {
-    struct ContactSampleVector t;
-    void *q;
-    u32 r;
+    struct ContactPosition position;
+    struct AnimSpriteResource *resource;
+    u32 partCount;
     s32 i;
-    struct ActorControllerMotion *motion;
-    u32 one;
 
-    t.x = 0x480;
-    t.y = 0x100;
-    t.z = 0x480;
-    p->wB34 = 0;
-    p->bB38 = 0;
-    p->hB32 = 0x8001;
-    p->bB39 = 0;
-    p->bB3A = 0;
-    p->bB3C = 0x2c;
-    p->bB3D = 0;
-    p->bB3E = 0;
-    p->bB3F = 0x2f;
-    p->bB40 = 0;
-    p->bB41 = 0;
-    p->bB42 = 0;
-    p->bB43 = 0;
-    p->hB46 = 0;
-    p->wB48 = 0;
-    if (Script_SeekToKeyword(0x70)) {
-        t.x = Script_GetValue();
-        t.y = Script_GetValue();
-        t.z = Script_GetValue();
+    position.x = 0x480;
+    position.y = 0x100;
+    position.z = 0x480;
+    actor->fieldB34 = 0;
+    actor->kind = 0;
+    actor->flags = 0x8001;
+    actor->heading = 0;
+    actor->targetHeading = 0;
+    actor->behavior = 0x2c;
+    actor->behaviorPhase = 0;
+    actor->behaviorCounter = 0;
+    actor->action = 0x2f;
+    actor->actionPhase = 0;
+    actor->actionReady = 0;
+    actor->actionCounter = 0;
+    actor->animationComplete = 0;
+    actor->attachmentTimer = 0;
+    actor->attachment = NULL;
+
+    if (Script_SeekToKeyword('p')) {
+        position.x = Script_GetValue();
+        position.y = Script_GetValue();
+        position.z = Script_GetValue();
     }
-    p->bB39 = Script_GetKeywordValue(0x64, 0);
-    p->hB1E = Script_GetKeywordValue(0x6c, 5000);
-    p->hB1C = p->hB1E;
-    p->hB22 = Script_GetKeywordValue(0x73, 3000);
-    p->hB20 = p->hB22;
-    p->hB24 = Script_GetKeywordValue(0x62, (s16)p->hB1E >> 1);
-    p->bB38 = Script_GetKeywordValue(0x74, 0);
-    p->wB4C = Script_GetKeywordValue(0x65, 0);
-    p->wB50 = Script_GetKeywordValue(0x66, 0);
-    p->wB54 = Script_GetKeywordValue(0x6d, 0);
-    p->hB26 = Script_GetKeywordValue(0x41, 0);
-    p->hB28 = Script_GetKeywordValue(0x44, 0);
-    p->hB2A = Script_GetKeywordValue(0x45, 0);
-    p->hB30 = Script_GetKeywordValue(0x53, 0);
-    p->hB2C = 0;
-    p->bB45 = 0;
-    if (Script_SeekToKeyword(0x69))
-        p->hB32 |= 0x800;
-    q = ScriptProc_Start(0xCB05, 0x761E);
-    p->f94 = *(struct W *)q;
-    ResourceHeader_Relocate(&p->f94, q);
-    AnimSprite_InitLinked(p->fb4, &p->f94, 0, 0, 2, 0, 0x3c, &t);
-    Anim_SetKeyframes(p->fb4, &p->f94, 0, 1, 0);
-    clr(&p->e[0]);
-    clr(&p->e[1]);
-    clr(&p->e[2]);
-    for (i = 0; i < 9; i++) {
-        ((struct SceneCombatActor *)p)->fragments[i].update = NULL;
-        ((struct SceneCombatActor *)p)->fragments[i].destroy = NULL;
-    }
-    AnimData_Load(p->f2e0, 0x24B9);
-    AnimData_Load(p->f2fc, 0x24B9);
-    AnimData_Load(p->f318, 0x24B9);
-    AnimData_Load(p->f334, 0x24B9);
-    Armor_InitPaletteController(p);
-    SceneBody_Init(p->f3c, p->fB18, &t, 0, 4, p);
-    TerrainOverlay_QueueAddActor(p->f3c);
-    SceneBody_SetKeyframeDisplay(p->f3c, p->fb4);
-    p->fd4 = t;
-    motion = &p->motion;
-    TargetRegistry_RegisterActor(motion, p->f3c, Armor_ReceiveTargetEvent);
-    one = 1;
-    motion->flags |= one;
-    ScaledShadow_InitializeDefaultLarge(p->f114, &p->fd4);
-    ProximityVolume_TranslateBounds(p->f18, &t);
-    Armor_InitCombatColliders(p, arg);
-    p->hB2E = 0;
-    r = 0;
-    switch (p->bB38) {
+    actor->heading = Script_GetKeywordValue('d', 0);
+    actor->maxHealth = Script_GetKeywordValue('l', 5000);
+    actor->health = actor->maxHealth;
+    actor->maxGuardHealth = Script_GetKeywordValue('s', 3000);
+    actor->guardHealth = actor->maxGuardHealth;
+    actor->guardThreshold = Script_GetKeywordValue('b', actor->maxHealth >> 1);
+    actor->kind = Script_GetKeywordValue('t', 0);
+    actor->defeatScript = Script_GetKeywordValue('e', 0);
+    actor->contactScript = Script_GetKeywordValue('f', 0);
+    actor->attackScript = Script_GetKeywordValue('m', 0);
+    actor->attack = Script_GetKeywordValue('A', 0);
+    actor->defense = Script_GetKeywordValue('D', 0);
+    actor->rewardId = Script_GetKeywordValue('E', 0);
+    actor->contactHundredths = Script_GetKeywordValue('S', 0);
+    actor->contactCooldown = 0;
+    actor->fieldB45 = 0;
+    if (Script_SeekToKeyword('i'))
+        actor->flags |= 0x800;
+
+    resource = ScriptProc_Start(0xCB05, 0x761E);
+    actor->animationData = *resource;
+    ResourceHeader_Relocate(&actor->animationData, resource);
+    AnimSprite_InitLinked(&actor->anim, &actor->animationData, 0, 0, 2, 0, 0x3c, &position);
+    Anim_SetKeyframes(&actor->anim, &actor->animationData, 0, 1, 0);
+    Armor_ResetParticle(&actor->looseParticles[0]);
+    Armor_ResetParticle(&actor->looseParticles[1]);
+    Armor_ResetParticle(&actor->facingMarker);
+    for (i = 0; i < 9; i++)
+        Armor_ResetParticle(&actor->fragments[i]);
+    AnimData_Load(&actor->fragmentAnimations[0], 0x24B9);
+    AnimData_Load(&actor->fragmentAnimations[1], 0x24B9);
+    AnimData_Load(&actor->particleAnimation, 0x24B9);
+    AnimData_Load(&actor->markerAnimation, 0x24B9);
+    Armor_InitPaletteController(actor);
+
+    SceneBody_Init(&actor->body, actor->actorId, &position, 0, 4, actor);
+    TerrainOverlay_QueueAddActor(&actor->body.id);
+    SceneBody_SetKeyframeDisplay(&actor->body, &actor->anim);
+    actor->anim.position = position;
+    TargetRegistry_RegisterActor(&actor->colliderGroup.motionTarget, &actor->body,
+                                 Armor_ReceiveTargetEvent);
+    MotionTarget_SetFlag(&actor->colliderGroup.motionTarget, MOTION_TARGET_UNAVAILABLE);
+    ScaledShadow_InitializeDefaultLarge(&actor->shadow, &actor->anim.position);
+    ProximityVolume_TranslateBounds(&actor->navigation, &position);
+    Armor_InitCombatColliders(actor, actorId);
+    actor->lastContactFlags = 0;
+
+    partCount = 0;
+    switch (actor->kind) {
         case 0:
         case 1:
-            p->b1120 = 0;
-            p->h1122 = 0;
-            p->h1124 = 0x8000;
-            p->h1126 = 0x8000;
-            p->h1128 = 0x8000;
+            actor->state.common.phase = 0;
+            actor->state.common.counter = 0;
+            actor->state.common.timer = -0x8000;
+            actor->state.common.value6 = -0x8000;
+            actor->state.common.value8 = -0x8000;
             break;
         case 2:
         case 3:
-            p->b1120 = 0;
-            p->h1122 = 0;
-            p->h1124 = 0;
-            p->h1126 = 0;
-            r = p->bB38 == 2 ? 1 : 3;
+            actor->state.common.phase = 0;
+            actor->state.common.counter = 0;
+            actor->state.common.timer = 0;
+            actor->state.common.value6 = 0;
+            partCount = actor->kind == 2 ? 1 : 3;
             break;
         case 4:
         case 5:
-            p->b1120 = 0;
-            p->h1122 = 0;
-            p->b1121 = 0;
-            p->h1124 = 0;
-            p->h1126 = 0;
-            p->h1128 = 0;
-            r = p->bB38 == 4 ? 1 : 2;
+            actor->state.common.phase = 0;
+            actor->state.common.counter = 0;
+            actor->state.common.mode = 0;
+            actor->state.common.timer = 0;
+            actor->state.common.value6 = 0;
+            actor->state.common.value8 = 0;
+            partCount = actor->kind == 4 ? 1 : 2;
             break;
         case 6:
         case 7:
         case 12:
         case 13:
-            p->b1120 = 0;
-            p->h1122 = 0;
-            p->h1124 = 0;
-            p->h1126 = 0;
-            p->h1128 = 0;
-            p->h112A = 0;
-            p->h112C = p->hB26;
-            p->h112E = p->hB28;
-            p->h1130 = 0;
-            r = 3;
+            actor->state.common.phase = 0;
+            actor->state.common.counter = 0;
+            actor->state.common.timer = 0;
+            actor->state.common.value6 = 0;
+            actor->state.common.value8 = 0;
+            actor->state.common.valueA = 0;
+            actor->state.common.savedAttack = actor->attack;
+            actor->state.common.savedDefense = actor->defense;
+            actor->state.value10 = 0;
+            partCount = 3;
             break;
         case 8:
         case 9:
         case 14:
         case 15:
-            p->b1120 = 0;
-            p->b1121 = 0;
-            p->h1122 = 0;
-            p->h1124 = 0x1A4;
-            p->h1126 = 0;
-            p->h1128 = 0;
-            p->h112A = 0;
-            p->h112C = p->hB26;
-            p->h112E = p->hB28;
-            r = 3;
+            actor->state.common.phase = 0;
+            actor->state.common.mode = 0;
+            actor->state.common.counter = 0;
+            actor->state.common.timer = 0x1A4;
+            actor->state.common.value6 = 0;
+            actor->state.common.value8 = 0;
+            actor->state.common.valueA = 0;
+            actor->state.common.savedAttack = actor->attack;
+            actor->state.common.savedDefense = actor->defense;
+            partCount = 3;
             break;
         case 10:
-            p->b1120 = 0;
-            p->h1122 = 0;
-            p->h1124 = 0;
-            p->h1126 = 0;
-            r = 3;
+            actor->state.common.phase = 0;
+            actor->state.common.counter = 0;
+            actor->state.common.timer = 0;
+            actor->state.common.value6 = 0;
+            partCount = 3;
             break;
         case 11:
-            p->b1120 = 0;
-            p->b1121 = 0;
-            p->h1122 = 0;
-            p->h1124 = 0;
-            p->h1126 = 0;
-            p->h1128 = 0;
-            r = 2;
+            actor->state.common.phase = 0;
+            actor->state.common.mode = 0;
+            actor->state.common.counter = 0;
+            actor->state.common.timer = 0;
+            actor->state.common.value6 = 0;
+            actor->state.common.value8 = 0;
+            partCount = 2;
             break;
     }
-    Armor_InitParts(p->fB58, r, p->bB38);
+    Armor_InitParts(&actor->parts, partCount, actor->kind);
     return 0;
 }

@@ -13,7 +13,7 @@ static inline void Player_SavePositionAndFacing(struct Player *p)
     *saved = p->position.y;
     saved = &gGameState->positionZ;
     *saved = p->position.z;
-    saved = &gGameState->unk85E;
+    saved = &gGameState->savedHeading;
     *saved = ((p->facing + 5) & 7) << 5;
 }
 

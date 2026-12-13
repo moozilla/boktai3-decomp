@@ -1,6 +1,7 @@
 #ifndef GUARD_SKELETON_H
 #define GUARD_SKELETON_H
 #include "scene/motion/scene_actor_chase_reaction.h"
+#include "player/slots.h"
 #include "scene/actor/scene_actor_control_phase.h"
 #include "scene/motion/scene_actor_terrain.h"
 #include "ui/title/actor_animation_controller.h"
@@ -124,6 +125,33 @@ struct Skeleton {
 
 typedef char SkeletonSize[(sizeof(struct Skeleton) == 0x74C) ? 1 : -1];
 
+enum SkeletonActionFlag {
+    SKELETON_ACTION_HOLD_REVIVAL = 2,
+    SKELETON_ACTION_DOWN = 0x10,
+    SKELETON_ACTION_QUEUE_CONTACT = 0x20,
+    SKELETON_ACTION_RESTORE_ARMED = 0x40,
+    SKELETON_ACTION_TARGET_TRANSITION = 0x100,
+    SKELETON_ACTION_HAS_DEFEAT_PARAM = 0x800, /* optional third value of keyword d */
+    SKELETON_ACTION_IMMEDIATE_DEFEAT = 0x1000,
+    SKELETON_ACTION_SKIP_TIMEOUT_MASK =
+        SKELETON_ACTION_HAS_DEFEAT_PARAM | SKELETON_ACTION_IMMEDIATE_DEFEAT,
+    SKELETON_ACTION_ROUTE_STARTED = 0x2000,
+    SKELETON_ACTION_SHOW = 0x4000,
+    SKELETON_ACTION_HIDE = 0x8000,
+    SKELETON_ACTION_KEEP_HIDDEN = 0x10000,
+};
+
+/* Inspect the requested actions and return the live flags for later changes.
+ * A callback can run between the test and its corresponding update. */
+static inline bool8 Skeleton_TestActionFlags(struct Skeleton *skeleton, u32 mask, u32 **actions)
+{
+    u32 active = skeleton->actionFlags & mask;
+    *actions = &skeleton->actionFlags;
+    if (active)
+        return TRUE;
+    return FALSE;
+}
+
 void SceneActorScript_TriggerCallOnCount(struct ChaseActor *actor);
 u8 SceneActorReaction_IsRangeReady(struct ChaseActor *actor);
 u8 SceneActorReaction_BeginContactResponse(struct ChaseActor *);
@@ -137,7 +165,6 @@ void SceneActorApproach_UpdateRange(struct ChaseActor *actor);
 s32 SceneActorReaction_TickHiddenResponse(struct ChaseActor *actor);
 void SceneActorControl_DispatchControl(void *);
 s32 Skeleton_UpdateActionFlags(struct Skeleton *p);
-extern u32 gPlayerSlotStatus[4];
 void SceneActorPlacement_ConsumeShakeFlags(struct ChaseActor *);
 void SceneActorTarget_OnBindingChanged(struct ChaseActor *);
 void SceneActorBehavior_ActivatePendingControl(struct ChaseActor *);

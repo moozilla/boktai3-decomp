@@ -11,11 +11,11 @@ void Player_RestoreHealthFromContact(struct Player *p, s32 amount)
         s32 heal = Div(amount * 5 * 4, 100);
         if (heal <= 0)
             heal = 1;
-        if (p->currentStatA + heal > p->maximumStatA) {
-            heal = p->maximumStatA - p->currentStatA;
-            p->currentStatA = p->maximumStatA;
+        if (p->life + heal > p->maxLife) {
+            heal = p->maxLife - p->life;
+            p->life = p->maxLife;
         } else {
-            p->currentStatA += heal;
+            p->life += heal;
         }
         if (heal > 0)
             DamageNumberDisplay_Show(&p->collider, heal, 1, &p->position, &p->movementRequestTarget,

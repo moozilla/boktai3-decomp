@@ -4,10 +4,31 @@
 #include "global.h"
 #include "scene/scene_value_equipment.h"
 
+/* Saved defeat counts. The actor categories follow MonsterCategory. Some
+ * variants share one count even when they have separate bestiary entries. */
+struct EnemyDefeatCounts {
+    s16 total;
+    s16 ghoul, mummy, spider, golem, skeleton;
+    s16 tentacle, mimic, sword, axe, octopus;
+    s16 lun, bat, crow, dog, slime;
+    s16 bee, ghost, ivy;
+    s16 counter55E; /* Ratatosk and script command 8954 */
+    s16 vorn;
+    s16 dragonPuppy, windCannon, vulcanCannon, garmrStatue;
+    s16 screamer, poisonHand, popbud;
+    u8 unk570[4];
+    s16 statue, plasmaCannon, axeArmor;
+    u8 unk57A[2];
+    s16 muspellHead, armor;
+};
+
+/* Saved order differs from workshop categories 1 (body) and 2 (tire). */
+enum BikePartSlot { BIKE_FRONT, BIKE_TIRE, BIKE_BODY, BIKE_SPECIAL, BIKE_PART_COUNT };
+
 /*
  * The main game-state block behind gGameState (guess: save data plus world state; clearing
- * 0x30..0x77a resets a game). Built from the offsets seen across src/ (partial views in
- * src/fn/*.c). Only fields with a known access are named; unknown ranges are u8 unkXXX[N].
+ * 0x30..0x779 resets a game). Known fields come from the offsets accessed across src/.
+ * Unknown ranges are u8 unkXXX[N].
  * Names are provisional, "(guess)" marks unconfirmed interpretations. Array lengths are
  * bounded by the next known field, not proven.
  */
@@ -15,49 +36,45 @@ struct GameState {
     u32 saveSignature;
     u8 unk4[4];
     u16 values08[5]; /* (guess) */
-    u16 unk12;
+    u16 textDelay;   /* Default per-character delay in dialogue. */
     s16 unk14;
     u8 unk16[2];
     s16 baseStats[3]; /* 0x18: combined with stat bonuses by 0813B4C8 */
     u8 unk1E[2];
     s16 statBonuses[3]; /* 0x20: added to normal and alternate-mode stats */
     u8 unk26[2];
-    s16 life; /* (guess) current; (lifeMax - life) / lifeMax is a ratio in Player_ModifyValueByRemainingLife */
-    s16 lifeMax; /* (guess) */
-    u16 unk2c;
-    u8 unk2E[0x2];
+    s16 life;
+    s16 lifeMax;
+    u16 energy;
+    u16 energyMax;
     s16 positionX, positionY,
         positionZ; /* (guess) saved player position; Memory_Clear(+0x30, 0x74a) resets the save-dependent part */
-    s16 unk36;
-    u16 alternateStatA, alternateStatB; /* 0x38: saved alternate-mode current stats */
+    s16 facing;
+    u16 alternateLife, alternateEnergy; /* 0x38: saved alternate-mode current stats */
     u8 unk3C[4];
-    s16 level; /* (guess) compared against actor levels */
-    u8 unk42[6];
-    s32 rewardTotal;         /* 0x48: capped at 999999; tentative reward accumulator */
-    u32 unlockMask;          /* (guess) bit set per index */
-    s16 itemSlot;            /* equipped inventory slot; 8 and up index auxiliary entries */
-    s16 selected;            /* (guess) index into the slot tables */
-    s16 actionAuxiliarySlot; /* 0x54: selects the auxiliary action descriptor (tentative) */
+    s16 level;             /* (guess) compared against actor levels */
+    s16 unspentStatPoints; /* Menu allocation pool, cleared on entry if above 196 */
+    u8 unk44[4];
+    s32 rewardTotal;            /* 0x48: capped at 999999; tentative reward accumulator */
+    u32 availableEquipmentMask; /* One bit per available action */
+    s16 itemSlot;               /* 0..7 for swords, 8..15 for frames */
+    s16 selectedEquipmentSlot;  /* Index into equipmentIds */
+    s16 selectedLensSlot;       /* 0x54: index into equippedLensSlots */
     u8 unk56[2];
-    s16 party[4];       /* (guess) ids, searched by GameState_HasEquippedConsumable */
+    s16 equippedAccessorySlots[4]; /* Carried slot for head, body, arms, feet. -1 is empty. */
     s16 abilityVariant; /* 0x60: selects alternate-mode ability four or five (tentative) */
     u8 unk62[6];
-    s16 inventory[16]; /* (guess) -1 is empty */
-    s16 slots88[4];    /* (guess) indexed by `selected` */
-    s16 auxiliarySlots[8]; /* 0x90: indexed by actionAuxiliarySlot */
-    s16 table0A0[48];  /* (guess) */
+    s16 equippedSlots[16]; /* Inventory indices for eight swords then eight frames. -1 is empty. */
+    s16 equipmentIds[4];   /* Primary action choices, -1 for an empty slot */
+    s16 equippedLensSlots[8];        /* 0x90: inventory indices, -1 is empty */
+    s16 itemIds[48];                 /* First 16 carried, then 32 in storage. */
 #define ITEM_STATE_OVERRIDE   0x8000 /* the item is shown as a replacement item (guess) */
 #define ITEM_STATE_VALUE_MASK 0x7fff
 #define ITEM_STATE_LIMIT_UNIT 32 /* ItemDefinition limits count in these steps */
-    s16 table100[48];  /* (guess) per-slot state: ITEM_STATE_* */
-    union {
-        s16 table160[432]; /* legacy halfword view used by the pause menu */
-        struct {
-            s16 consumableIds[48]; /* -1 is empty */
-            struct SceneValueEquipment equipmentEntries[48];
-        } itemRecords;
-    } itemStorage;
-    s16 table4C0[16];  /* (guess) indexes gSpecialAttackTable */
+    s16 itemStates[48];          /* Packed per-slot state, see ITEM_STATE_* above. */
+    s16 accessoryIds[48];        /* First 16 carried, then 32 in storage. -1 is empty. */
+    struct SceneValueEquipment equipmentEntries[48];
+    s16 frameIds[16]; /* Frame IDs start at one. The pause menu and script use the first twelve. */
     u32 unk4E0;
     s32 unk4E4;
     s32 unk4E8;
@@ -66,38 +83,28 @@ struct GameState {
     s32 hour; /* (guess) RTC time at the last check */
     s32 minute;
     s32 second;
-    u8 unk500[2];
+    u16 unk500; /* 0x500: cleared with the daily exposure counters */
     s16 playerParticleRate; /* 0x502: nonzero enables player particles; above 2499 doubles cadence */
-    u8 unk504[8];
-    s32 menuRewardBalance; /* 0x50C: confirmation adds 50 per count, capped at 9999 (tentative). */
+    s32 solarExposure, unk508;
+    s32 darkLoanBalance; /* Outstanding debt. Repayment spends banked Soll before carried Soll. */
     u8 unk510[0xC];
-    s32 unk51C, unk520; /* encoded record fixed-point fields; meanings tentative */
-    u8 unk524[0x10];
-    s16 loanCount; /* 0x534: dark loans taken (tentative) */
-    s16 unk536;
-    u16 counter538; /* (guess) capped at 9999 */
-    u8 unk53A[0x24];
-    u16 counter55E; /* (guess) capped at 9999 */
-    u8 unk560[0x2];
-    u16 counter562; /* (guess) capped at 9999 */
-    u8 unk564[0x2];
-    u16 counter566; /* (guess) capped at 9999 */
-    u8 unk568[0x2];
-    u16 counter56A; /* (guess) capped at 9999 */
-    u16 counter56C; /* (guess) capped at 9999 */
-    u16 popbudDefeatCount;
-    u8 unk570[4];
-    u16 counter574; /* (guess) capped at 9999 */
-    u16 counter576; /* (guess) capped at 9999 */
-    u8 unk578[0x4];
-    u16 counter57C; /* (guess) capped at 9999 */
-    u8 unk57E[0xC];
-    s16 targetFlagBonuses[5]; /* 0x58A: flag 7..11 modifier bonuses, units of 1/64 (tentative) */
+    s32 darkLoanTotal, solarEnergyTotal; /* Record book, in Soll */
+    u32 unk524;
+    s32 sunLevelTotal, sunSampleCount;
+    s16 timesSpotted;
+    u8 unk532[2];
+    s16 loanPenalties; /* Unpaid loans that triggered a punishment in script 1002. */
+    s16 earnedTitleMask;
+    struct EnemyDefeatCounts defeats; /* 0x538 */
+    u8 unk580[0xA];
+    /* Defeats credited to the first matching reaction bit (7..11).
+     * Player_GetScaledTargetFlagBonus awards one point per 64, up to 10. */
+    s16 targetFlagBonuses[5]; /* 0x58A */
     u8 unk594[2];
-    s16 flags596; /* (guess) bit mask, bits 0-9 */
+    s16 flags596;      /* (guess) bit mask, bits 0-9 */
     s16 solarBankRate; /* 0x598: daily balance multiplier, in units of 1/64 */
     u8 unk59A[4];
-    s16 lap; /* Extra-playthrough indicator on the save summary. */
+    s16 lap;    /* Extra-playthrough indicator on the save summary. */
     s32 region; /* current region/scene id (guess); compared by interactable controllers */
     u32 unk5A4;
     s16 form; /* (guess) selects behavior in TextState_GetPairSpeakerLabel */
@@ -107,15 +114,15 @@ struct GameState {
     u16 savedZ;
     u16 unk5B2; /* set from a script value */
     u8 unk5B4[0x4];
-    u32 unk5B8;
+    u32 mapRevealMask; /* One bit per unlocked map page. */
     u32 unk5BC;
     s32 mapMarkerFlags[16]; /* 0x5C0: marker bits per area, indexed by savedX (tentative) */
     u32 unk600;
-    s32 contactThreshold; /* 0x604: randomized 200..299 after player threshold event (tentative) */
-    u32 statHundredths;   /* 0x608: restored by player initialization */
+    s32 contactThreshold;  /* 0x604: randomized 200..299 after player threshold event (tentative) */
+    u32 statHundredths;    /* 0x608: restored by player initialization */
     u32 playerStatusValue; /* 0x60C: synchronized by Player_ClampStatsAndSyncStatus. */
-    s16 unk610;
-    s16 unk612;
+    s16 rainnotActive;
+    s16 reverseRainnotActive;
     s32 unk614;
     s32 unk618;
     s32 unk61C;
@@ -130,57 +137,59 @@ struct GameState {
     u32 bestiaryUnlocked[3];
     u32 unknown6FC;
     u32 bestiaryPairFlags[8];
-    u32 flags720; /* (guess) event flag words: bits 0-31 */
-    u32 flags724; /* (guess) bits 32-63 */
-    u32 flags728;
+    u32 discoveredAccessories[2]; /* 0x720, one bit per accessory ID */
+    u32 unlockedPhotos;
     u32 flags72C;
     u32 flags730;
-    u8 unk734[0x10];
+    u8 unk734[0xE];
+    s16 continueCount;
     u16 unk744;
     u8 unk746[2];
     u32 unlockedEquipment[2]; /* 0x748 (guess): bit per equipment id the shop catalog offers */
-    u32 unlockedItems[2]; /* 0x750 (guess): bit per item id the shop offers; a sale sets it */
-    s16 unk758;
+    u32 unlockedItems[2];     /* 0x750 (guess): bit per item id the shop offers; a sale sets it */
+    s16 savedRiderLife;
     s16 unk75A;
     u8 unk75C[2];
     u8 unk75E, unk75F;
     u8 unk760[0x18];
     u8 continuationStart[4];
-    s32 unk77C;
+    s32 carriedSoll;   /* Balance outside the Solar Bank, capped at 9999. */
     u8 playerName[32]; /* (guess) */
-    u16 unk7A0[4];
-    u8 modifierIdsBytes[8]; /* tentative: four packed s16 source IDs; 0803F95C/0803FDBC */
-    s16 unk7B0;
-    s16 clockDisplayValue; /* 0x7B2: printed below base hour/minute, tentative */
-    s16 unk7B4;
-    s16 linkScoreFirstRow; /* 0x7B6: first number on the link score panel. */
-    u32 unk7B8[4];
-    s32 unk7C8[12];
-    s16 unk7F8;
-    s16 linkScoreOtherRows[2]; /* 0x7FA: second and third numbers on the panel. */
-    u16 styleParameterE; /* 0x7FE: copied by SceneActorStyle initializer. */
-    s16 unk800[13];
-    s16 unk81A;
-    u32 unk81C;
+    s16 bikeParts[BIKE_PART_COUNT];
+    s16 bikeOptions[4]; /* -1 marks an empty slot. */
+    s16 solarBankBalance;
+    s16 bikePoints;
+    s16 bikeBattles;
+    s16 bikeWins;
+    u32 unlockedBikeParts[BIKE_PART_COUNT];
+    s32 courseBestTimes[12];
+    s16 unlockedBikeColors;
+    s16 bikeLosses, bikeDraws;
+    s16 bikePaletteMode; /* 0x7FE */
+    s16 courseBestRanks[12];
+    u16 bikeStartingEnergy; /* 0x818: initial and maximum energy */
+    s16 bikeColor;
+    u32 unlockedBikeOptions;
     u32 linkResultFlags; /* 0x820: one bit per link outcome seen; confidence=low */
     u8 unk824[0x4];
-    s16 unk828[8];
+    s16 lensIds[8]; /* -1 is empty. */
     u16 unk838[16];
     u8 unk858[4];
     u16 savedTetherMode; /* 0x85C: copied by player-state snapshot (tentative) */
-    s16 unk85E;
+    s16 savedHeading;
     u8 unk860[0x8];
     u32 flags868; /* (guess) bit 1: feature enabled */
     u16 unk86C;   /* also read as a u32 by CoffinBike_UpdateTask */
     u16 flag86E;
     s16 timeDisplaySelection;
     u8 unk872[2];
-    s16 unk874;
-    s16 unk876;
+    s16 sunIntensity;
+    s16 sunLevel; /* Gauge level calculated from sunIntensity. */
     u8 unk878[0x2];
     s16 unk87A;
-    u16 counter87C; /* (guess) capped at 9999 */
-    u8 unk87E[6];
+    /* The indexed increment functions at 08227E2C and 08227E5C operate
+     * on adjacent sets of counters. Player indexing is tentative. */
+    s16 defeatsByPlayer[4];      /* 0x87C. Enemy deaths increment slot zero. */
     u16 actorDefeatsByPlayer[4]; /* tentative, incremented by the actor defeat record */
     s32 unk88C;
     s16 unk890;
@@ -190,6 +199,28 @@ struct GameState {
 
 /* 0x02000710 */
 extern struct GameState *gGameState;
+
+/* Keep the variable slot offset ahead of the fixed field displacement. */
+static inline s16 GameState_SelectedEquipmentId(const struct GameState *state)
+{
+    return *(state->equipmentIds + state->selectedEquipmentSlot);
+}
+
+/* agbcc evaluates these call arguments right to left. For a computed
+ * halfword it can fetch gGameState after the value-producing call. */
+static inline void GameState_WriteS16(s16 *slot, s32 value)
+{
+    *slot = value;
+}
+
+/* Save a scalar in its declared width. Calculate the destination before
+ * evaluating the value. A write through the scalar pointer lets agbcc reload
+ * gGameState between stores, including in a mixed-width player snapshot. */
+#define GameState_Store(field, value)                                                              \
+    ({                                                                                             \
+        __typeof__(&gGameState->field) gameStateField_ = &gGameState->field;                       \
+        *gameStateField_ = (value);                                                                \
+    })
 
 /* Backup of gGameState, and the active/backup pair of the shared
  * script-variable region (0x400 bytes each); gScriptLocalVariables is the separate,

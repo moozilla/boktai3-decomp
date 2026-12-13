@@ -1,3 +1,4 @@
+#include "engine/math/random.h"
 #include "bosses/sabata/sabata_position_effects.h"
 
 void SceneActors_InitConvergingParticles(struct SabataActorState *actor)
@@ -121,12 +122,9 @@ void SceneActors_EmitRandomBursts(struct SabataActorState *actor)
         size.x = 164;
         size.y = 16;
         size.z = 164;
-        {
-            union RandomTableView table = {gRandomTable};
-            angle = (u8)ParticleRandom_ReadDirectSample(table.samples);
-            count = (ParticleRandom_ReadDirectSample(table.samples) & 3) + 2;
-            speed = (ParticleRandom_ReadDirectSample(table.samples) & 3) + 20;
-        }
+        angle = (u8)Random_NextSample();
+        count = (Random_NextSample() & 3) + 2;
+        speed = (Random_NextSample() & 3) + 20;
         SparkParticle_Spawn(&graphics->position, 3, &size, angle, count, speed, 2, 2);
     }
 }

@@ -200,9 +200,9 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
     switch (p->phase) {
         case 0:
             Vanargand_NudgeWorldPositionWithA(&p->position);
-            if ((gPadState[1] & 0x100) == 0)
+            if ((gPadState[0].pressed & R_BUTTON) == 0)
                 return;
-            if (gPadState[0] & 1)
+            if (gPadState[0].held & A_BUTTON)
                 sub->side = 1;
             else
                 sub->side = 0;

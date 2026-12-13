@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play and edit · Boktai 3 Studio</title>
+<link rel="stylesheet" href="/static/common.css">
+<link rel="stylesheet" href="/play/play.css">
+<link rel="stylesheet" href="/play/links.css">
+<link rel="stylesheet" href="/play/rooms.css">
+<link rel="stylesheet" href="/play/cues.css">
+<link rel="stylesheet" href="/play/trace.css">
+<link rel="stylesheet" href="/play/movie.css">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <div class="location">
+    <div><div class="eyebrow" id="area">Play and edit</div><h1 id="place">Starting the game…</h1></div>
+    <div class="session-tools">
+      <button id="connect" aria-pressed="false" aria-haspopup="dialog"><span></span>Connect agent</button>
+      <button id="compare" aria-haspopup="dialog" title="Check this play session against the cartridge game">Check in mGBA</button>
+      <button id="browse" aria-haspopup="dialog"><i data-icon="grid"></i> Checkpoints</button>
+      <button id="restart" title="Reload from the unmodified checkpoint"><i data-icon="restart"></i> Restart</button>
+      <button id="help" aria-label="Keyboard controls" title="Keyboard controls"><i data-icon="keyboard"></i></button>
+    </div>
+  </div>
+  <div id="activity" hidden><strong>Agent connected</strong><span id="activity-text" role="status">Ready for a command</span>
+    <button id="point-agent" aria-pressed="false" aria-controls="point-bar" title="Pause and show your agent a spot, an actor or a move">Point it out</button>
+    <button id="takeover" class="link">Disconnect</button></div>
+  <div id="desk">
+    <section id="game" aria-label="Game and rewind controls">
+      <div id="monitor">
+        <div id="viewport">
+          <canvas id="screen" width="240" height="160" tabindex="0" aria-label="Playable Boktai 3 scene"></canvas>
+          <div id="outline" hidden><span></span></div>
+          <canvas id="cue-trail" width="1440" height="960" hidden aria-label="Drag a destination to change the path"></canvas>
+          <div id="ghost" hidden></div>
+          <canvas id="pointer-layer" width="960" height="640" hidden tabindex="-1"
+                  aria-label="Number spots or draw moves for your agent. Escape clears the marks."></canvas>
+        </div>
+        <div id="loading"><span id="message">Loading the checkpoint…</span><button id="build" hidden>Prepare the game</button></div>
+        <output id="toast" aria-live="polite"></output>
+      </div>
+      <div id="point-bar" hidden>
+        <div><strong id="point-note" role="status"></strong>
+          <span>Tell your agent what to try. The game stays unchanged until you play or edit.</span>
+        </div>
+        <div class="row">
+          <button id="point-focus" title="Number the actor selected in the inspector">Mark selected</button>
+          <button id="point-undo">Undo mark</button>
+          <button id="point-copy" title="Copy how to read your marks, then add your own instructions in chat">Copy request</button>
+        </div>
+      </div>
+      <div class="transport">
+        <button id="toggle" aria-label="Play" title="Play or pause (Space)"><i data-icon="play"></i></button>
+        <button id="back" aria-label="Rewind one second" title="Rewind one second (R)"><i data-icon="back"></i></button>
+        <button id="frame" aria-label="Advance one frame" title="Advance one frame (.)"><i data-icon="step"></i></button>
+        <div id="scrub">
+          <label for="time"><span id="range">Rewind</span><span id="now"></span></label>
+          <input id="time" type="range" min="0" max="1" value="1" disabled aria-label="Earlier frame">
+        </div>
+        <button id="mark" title="Keep this frame (M)"><i data-icon="bookmark"></i><span>Keep frame</span></button>
+        <button id="audio" title="Sound" aria-label="Sound" aria-pressed="false"><i data-icon="mute"></i></button>
+      </div>
+      <div id="mod-bar" hidden>
+        <span><b id="active-mod"></b> <span id="mod-note"></span></span>
+        <button class="link" id="stop-now">Stop</button>
+      </div>
+      <section id="trip" hidden>
+        <div class="row"><strong id="trial-room"></strong><button id="end-trial">Return</button>
+          <button id="bring-back">Take scripts back</button></div>
+        <small id="parked-info"></small>
+        <div id="chapter-bar" hidden>
+          <label for="chapter">Chapter</label><select id="chapter"></select>
+          <button id="chapter-go" title="Play the recorded inputs up to this chapter">Jump here</button>
+        </div>
+        <div id="course-tools" class="row" hidden>
+          <button id="watch-play" hidden>Play example</button>
+          <button id="watch-movie" class="link" hidden>Watch movie</button>
+          <button id="watch-end" class="link" hidden>Skip to result</button>
+          <a id="ride-edit" target="_blank" rel="noopener">Course editor ↗</a>
+          <button id="show-inputs" class="link" aria-expanded="false" aria-controls="inputs-bar" hidden>Input timing</button>
+          <button id="ride-restart" class="link">Retry</button>
+          <button id="ride-export" class="link">Course-only IPS</button>
+        </div>
+        <div id="inputs-bar" hidden>
+          <label for="input-at">Shift this input and everything after it by one poll, then replay.</label>
+          <div class="row">
+            <select id="input-at"></select>
+            <button id="input-early" title="Replay one input read earlier">Earlier</button>
+            <button id="input-late" title="Replay one input read later">Later</button>
+          </div>
+          <small id="clock-info"></small>
+        </div>
+      </section>
+      <div id="shelf">
+        <div class="row"><h2>Saved frames</h2><span>In this session</span></div>
+        <div id="marks"></div>
+        <div id="evidence" class="row">
+          <button id="read-take" class="link" aria-haspopup="dialog">Replay my inputs</button>
+          <button id="review" class="link" aria-haspopup="dialog" hidden></button>
+          <button id="save-project" class="link" hidden>Save scripts</button>
+          <select id="library" hidden aria-label="Projects on this computer"><option value="">Local projects…</option></select>
+          <button id="load-project" class="link">Open project</button>
+          <input id="project-file" type="file" accept=".json" hidden>
+          <button id="export-take" class="link" hidden>Export IPS</button>
+        </div>
+      </div>
+    </section>
+    <aside id="details" aria-label="Explore the current scene">
+      <div id="live"><span class="indicator"></span><strong id="mode">Loading</strong><span id="counter"></span>
+        <a id="script" title="Open this scene's GCL in Studio" hidden></a></div>
+      <div id="views"><button id="view-actors" aria-pressed="true">Actors</button><button id="view-room" aria-pressed="false">Room</button><button id="view-script" aria-pressed="false">Scripts <span id="edit-count"></span></button><button id="view-cues" aria-pressed="false" hidden>Motion</button><button id="view-words" aria-pressed="false">Text</button><button id="view-trace" aria-pressed="false">Trace</button><button id="view-mods" aria-pressed="false">Live mods <span id="mod-dot"></span></button></div>
+      <div id="objects">
+      <div class="pad">
+        <div class="row"><h2>In this scene</h2><button id="tasks" class="link" aria-pressed="false">All tasks</button></div>
+        <div id="actors"></div>
+      </div>
+      <div id="inspector" class="pad">
+        <div class="row"><h2 id="selection">Inspect an actor</h2><a id="source" hidden>Open C ↗</a></div>
+        <p id="hint">Select a sprite in the game to explore its state.</p>
+        <div id="birth" hidden>
+          <div class="row"><strong>Created by</strong><small id="born-at"></small></div>
+          <div id="chain"></div>
+        </div>
+        <div id="move" hidden>
+          <div id="axes"></div>
+          <p class="muted">Drag in the game to move across the floor. Y sets height.</p>
+          <div class="row" id="spawn" hidden>
+            <small id="spawn-info"></small><button class="link" id="place-here">Use as entrance</button>
+          </div>
+        </div>
+        <div id="properties" hidden>
+          <input type="search" id="filter" placeholder="Find a field…" aria-label="Find an actor field" autocomplete="off">
+          <div id="fields"></div><div class="row" id="pages"><button class="link" id="prev">Previous</button><small id="count"></small><button class="link" id="next">Next</button></div>
+        </div>
+      </div>
+      </div>
+      <section id="trace" hidden>
+        <form id="trace-find">
+          <input type="search" placeholder="C function name or address" id="trace-query" aria-label="Find a C function" autocomplete="off" spellcheck="false">
+          <button>Find</button>
+        </form>
+        <div id="trace-options"></div>
+        <div id="trace-setup" hidden>
+          <div class="row"><strong id="trace-target"></strong><a id="trace-code" hidden>Open C ↗</a></div>
+          <div id="trace-controls">
+            <label>Buttons <input id="trace-keys" type="text" placeholder="Up+B" autocomplete="off"></label>
+            <label>Frames <input id="trace-frames" type="number" min="1" max="3600" value="180"></label>
+            <button id="trace-here">Watch here</button>
+          </div>
+        </div>
+        <p id="trace-note" role="status"></p>
+        <div id="trace-body" tabindex="-1"></div>
+      </section>
+      <section id="room" hidden>
+        <div class="row room-location">
+          <button id="pick-room" aria-haspopup="dialog"><span id="room-title">Choose room</span> ⌄</button>
+          <button id="live-room" class="link">Current room</button>
+          <button id="reload-room" class="link" title="Read the current game and the installed scripts again">Refresh</button>
+        </div>
+        <div class="row" id="stage-controls" hidden>
+          <select id="arrival" aria-label="Starting entrance"></select>
+          <select id="trial-base" aria-label="Equipment and story from this save" title="The movement test uses Test save. Choose another save to change equipment and progress."></select>
+          <a id="room-link" class="link" title="Open this entrance with the test save in a new tab. No edits or progress are shared." target="_blank" rel="noopener" hidden>Link ↗</a>
+          <button id="try-room" title="Keep your current game paused and start here with the installed scripts">Try room</button>
+        </div>
+        <div id="entrance-note" hidden>
+          <label><input id="assist" type="checkbox" checked><span id="assist-text"></span></label>
+          <span id="condition"></span>
+        </div>
+        <div id="plan">
+          <div id="plan-scroll"><canvas id="floor" aria-label="Room map. Select an object from the list below to edit it."></canvas></div>
+          <div id="plan-tools" hidden>
+            <button id="minus" aria-label="Zoom out">−</button><button id="map-fit">Fit</button>
+            <button id="plus" aria-label="Zoom in">+</button>
+            <button id="map-boxes" aria-pressed="false" title="Show the game’s trigger and collision areas">Boxes</button>
+            <a id="open-map" target="_blank" rel="noopener">Graphics ↗</a>
+          </div>
+          <div id="plan-loading">Reading the room…</div>
+        </div>
+        <div id="plan-key" class="row" hidden>
+          <small id="key-label"></small><small id="map-frame"></small>
+        </div>
+        <div id="inventory">
+          <div class="row">
+            <select id="site-kind" aria-label="Object category"></select>
+            <select id="site" aria-label="Script instruction"></select>
+          </div>
+          <div id="site-body" hidden>
+            <div class="row" id="site-info">
+              <h2 id="site-name"></h2>
+              <button class="link" id="site-script">Open script</button>
+            </div>
+            <div class="row" id="seen-row"><small id="observed"></small><span id="products"></span></div>
+            <div id="outcome" hidden></div>
+            <div id="door-route" class="row" hidden>
+              <div><small>Destination</small><strong id="door-place"></strong></div>
+              <select id="door-entry" aria-label="Arrival point" hidden></select>
+              <button id="door-choose">Connect to…</button>
+            </div>
+            <div id="site-args"></div>
+            <details id="site-details">
+              <summary id="site-summary">Show conditions</summary>
+              <div id="extra-args"></div>
+              <div id="site-path"></div>
+              <div id="site-guards"></div>
+            </details>
+            <button id="show-owners" class="link" hidden aria-haspopup="dialog"></button>
+            <label id="shared" hidden><input type="checkbox" id="allow-sharing"><span></span></label>
+            <div class="row" id="room-controls">
+              <button id="site-preview">Preview</button><button id="site-apply" class="apply">Replay entrance</button>
+              <button class="link" id="site-reset">Reset</button>
+            </div>
+            <pre id="room-diff" hidden></pre>
+          </div>
+          <p id="room-result" role="status">Choose an object in the room.</p>
+        </div>
+      </section>
+      <section id="cues" class="pad" hidden>
+        <div class="row">
+          <h2>Scene motion</h2>
+          <select id="cue-scene" aria-label="Choose a scene"></select>
+          <button id="cue-gcl" class="link">Open script</button>
+        </div>
+        <p id="cue-status" role="status"></p>
+        <div id="cue-body" hidden>
+          <div class="row"><label for="cue-clock">Scene time</label><output id="cue-time" for="cue-clock"></output></div>
+          <input type="range" min="0" id="cue-clock" aria-label="Jump to a scene tick">
+          <div id="cue-lanes"></div>
+          <div class="row"><h2 id="cue-noun">Path</h2>
+            <label><input type="checkbox" id="cue-show" checked> Show on screen</label>
+          </div>
+          <div id="cue-list"></div>
+          <form id="cue-edit" hidden>
+            <div class="row"><strong id="cue-action">Move</strong><button class="link" type="button" id="cue-go">See arrival</button></div>
+            <div id="cue-fields">
+              <label>End X<input type="number" id="cue-x" min="-64" max="303" required></label>
+              <label>End Y<input type="number" id="cue-y" min="-64" max="223" required></label>
+              <label>Ticks<input type="number" id="cue-duration" min="1" max="3600" required></label>
+              <label>Pose<select id="cue-pose"></select></label>
+            </div>
+            <div class="row"><span id="cue-help">Drag a dot on the game to move it.</span>
+              <button class="link" type="button" id="cue-reset">Reset</button>
+              <button type="submit" id="cue-apply">Apply &amp; replay</button></div>
+          </form>
+        </div>
+      </section>
+      <section id="words" class="pad" hidden>
+        <div class="row">
+          <h2 id="words-heading">Recent text</h2>
+          <button id="word-recent" class="link">Show recent</button>
+        </div>
+        <form id="word-find">
+          <input type="search" id="word-query" aria-label="Search text or ID" placeholder="English, Japanese or text ID">
+          <button>Find</button>
+        </form>
+        <div id="word-list"></div>
+        <div id="word-fields" hidden>
+          <div class="row"><h2 id="word-id"></h2><button id="word-call" class="link"></button></div>
+          <div id="word-original"></div>
+          <label for="word-source">In this game</label>
+          <textarea id="word-source" rows="4" autocomplete="off" spellcheck="false"></textarea>
+          <div id="word-actions">
+            <button id="word-here">Replay to here</button>
+            <button id="word-next">Next lookup</button>
+            <button class="link" id="word-reset">Reset</button>
+          </div>
+        </div>
+        <p id="word-status" role="status"></p>
+      </section>
+      <section id="story" class="pad" hidden>
+        <div id="script-picker">
+          <select id="recent" aria-label="Recent procedure calls"></select>
+          <form id="by-id"><input id="pid" aria-label="Procedure number" placeholder="ID" type="number" min="0" max="16992" required><button>Go</button></form>
+        </div>
+        <div class="row"><h2 id="procedure">Scene script</h2><a id="full-script" hidden>Explore ↗</a></div>
+        <div class="row" id="script-info"><p id="call-info" class="muted"></p>
+          <button class="link" id="recent-rewards" hidden>Rewards</button>
+          <button class="link" id="reward-ips" hidden>Reward IPS</button>
+          <button class="link" id="find-links">Find uses</button></div>
+        <div id="uses" hidden>
+          <div class="row"><button class="link" id="uses-back">← Back</button>
+            <strong id="uses-title"></strong><a id="uses-item" hidden>Atlas ↗</a>
+            <button class="link" id="uses-close" aria-label="Close script links">×</button></div>
+          <div class="row" id="uses-tabs"></div>
+          <div id="uses-list"></div>
+          <div id="uses-foot" class="row"></div>
+        </div>
+        <div id="sourcebox">
+          <pre id="line-numbers" aria-hidden="true"></pre>
+          <textarea wrap="off" id="program" aria-label="Editable GCL source" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        </div>
+        <div id="variables" hidden></div>
+        <div id="script-act">
+          <button id="apply" title="Subsequent calls run the replacement">Apply on next call</button>
+          <button id="replay-call" title="Rewind to the last time the game requested this procedure" hidden>Replay last call</button>
+          <button id="repeat-input" title="Replay the same buttons and sunlight up to this frame" hidden>Replay to here</button>
+          <button id="entrance" title="Replay from just before this room was loaded">Replay entrance</button>
+        </div>
+        <p id="build-info" role="status"></p>
+        <div class="row" id="export-tools">
+          <button id="revert" class="link">Reset script</button>
+          <button id="patch-one" class="link" hidden title="Export just this applied script, at its original address. Excludes all other changes.">This script only</button>
+          <button id="patch" class="link">Export IPS</button>
+        </div>
+      </section>
+      <section id="mods" class="pad" hidden>
+        <div class="row"><h2>Live JavaScript</h2><button id="mod-help" class="link">How to write a mod</button></div>
+        <div id="mod-setup" hidden>
+          <p>To use live JavaScript, run this once in the project and open a new tab. It downloads the pinned QuickJS packages into the build folder.</p>
+          <pre>build/venv/bin/python tools/studio/play/runtime/build.py</pre>
+        </div>
+        <div id="mod-examples" class="row">
+          <select id="mod-examples-list" aria-label="Example mod"></select>
+          <button id="mod-open">Open file</button>
+          <input id="mod-file" type="file" accept=".json" hidden>
+          <button id="mod-save">Save file</button>
+        </div>
+        <p id="mod-about"></p>
+        <label class="muted" for="mod-name">Mod name</label>
+        <input id="mod-name" maxlength="60" autocomplete="off">
+        <div id="mod-editor">
+          <code>function update(game, state, api, options) {</code>
+          <textarea id="mod-code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="JavaScript function body"></textarea>
+          <code>}</code>
+        </div>
+        <details id="mod-params">
+          <summary>Options and fields</summary>
+          <label>Options (JSON)<textarea id="mod-data" spellcheck="false"></textarea></label>
+          <label>Actor fields to read (JSON)<textarea id="mod-watch" spellcheck="false"></textarea></label>
+        </details>
+        <div class="row">
+          <button id="mod-preview">Test one frame</button>
+          <button id="mod-apply">Apply and play</button>
+        </div>
+        <p role="status" id="mod-info"></p>
+        <div class="row"><button class="link" id="mod-restore">Load active source</button>
+          <label><input id="mod-keep" type="checkbox"> Keep state on update</label></div>
+      </section>
+      <div class="environment"><label for="sun"><i data-icon="sun"></i> Sunlight</label>
+        <input type="range" min="0" max="255" value="23" id="sun"><output id="lux">23</output></div>
+    </aside>
+  </div>
+  <footer><div><kbd>↑↓←→</kbd> Move <kbd>Z</kbd> A <kbd>X</kbd> B <kbd>Space</kbd> Pause <kbd>R</kbd> Rewind</div>
+    <span>Local play · Battery saves stay untouched.</span></footer>
+</main>
+<dialog id="theater" aria-labelledby="film-title">
+  <div class="film-head">
+    <div><small>Cartridge recording · mGBA</small><h2 id="film-title"></h2></div>
+    <button id="film-close">Close</button>
+  </div>
+  <div class="film-layout">
+    <div>
+      <video id="film" playsinline controls preload="metadata" aria-label="Recorded project"></video>
+      <div class="film-time">
+        <button id="film-back" title="Go back one picture" aria-label="Previous frame">←</button>
+        <button id="film-next" title="Advance one picture" aria-label="Next frame">→</button>
+        <span id="film-at"></span>
+        <button id="film-play" hidden disabled>Take control</button>
+        <a id="film-jump" target="_blank" rel="noopener">Play from here ↗</a>
+      </div>
+    </div>
+    <aside>
+      <strong>Take the controls</strong>
+      <p id="film-description">Pause anywhere or pick a chapter. Studio can replay the buttons to that moment in a new tab. Your edits here stay put.</p>
+      <span id="film-progress" role="status"></span>
+      <nav id="film-chapters" aria-label="Movie chapters"></nav>
+    </aside>
+  </div>
+</dialog>
+<dialog id="mod-guide" aria-labelledby="guide-title">
+  <form method="dialog" class="row"><h2 id="guide-title">Write a live mod</h2><button>Close</button></form>
+  <p>Your JavaScript runs in a separate QuickJS instance once per input frame. Return early if a room has no player. Use <code>state</code> for data that should survive the next frame or a rewind.</p>
+  <pre>if (game.player &amp;&amp; game.pressed.select) {
+  const p = game.player.position
+  api.move(game.player, p.x + 128, p.z)
+}</pre>
+  <p><code>game</code> gives you the current frame, room number in <code>scene</code>, life, mod age in frames, player, actors and buttons. Use <code>keys</code> for held buttons and <code>pressed</code> for new presses. Names are lowercase.</p>
+  <p>Choose fields to read under Options and fields. For example <code>{"player":["position.x"]}</code> makes that field available as <code>game.player.fields["position.x"]</code>. Use an actor’s update function name for other actors.</p>
+  <p><code>api.move(actor, x, z, y?)</code> changes a position in game units. <code>api.set(actor, path, value)</code> edits an integer field. Use <code>api.press("a")</code> or <code>api.consume("select")</code> to add or withhold a game button. Use <code>api.note(text)</code> below the screen.</p>
+  <p><code>api.ghost(actor, position, color, opacity)</code> draws an echo of the current sprite in world space. <code>api.tint(color, opacity)</code> colors the view. <code>api.sprite(rows, palette, x, y, opacity)</code> draws pixel art. Use hex colors, a dot for a clear pixel and 0–f for a palette entry.</p>
+  <p>Live mods run in the port. Save the source as JSON to use it again. IPS exports include cartridge assets and scripts. Live JavaScript stays in the browser.</p>
+</dialog>
+<dialog id="placement" aria-labelledby="placement-title">
+  <form method="dialog" class="row">
+    <div><div id="placement-summary" class="eyebrow"></div><h2 id="placement-title">Move the entrance</h2></div><button>Cancel</button>
+  </form>
+  <p id="placement-notice"></p>
+  <pre id="placement-change"></pre>
+  <p id="placement-help">The game will calculate the new floor height. Scripted movement and nearby enemies can move the player before you take control. The current frame will be saved.</p>
+  <div class="row"><small id="placement-build"></small><button id="confirm-placement">Replay entrance</button></div>
+</dialog>
+<dialog id="take" aria-labelledby="take-title">
+  <form method="dialog" class="row">
+    <div><div id="take-count" class="eyebrow"></div><h2 id="take-title">Replay my inputs</h2></div>
+    <button>Close</button>
+  </form>
+  <div class="take-summary">
+    <canvas id="take-shot" width="240" height="160" aria-label="Your paused game"></canvas>
+    <div><b id="take-life"></b><p id="take-event"></p></div>
+  </div>
+  <label for="take-input">Which input would you change?</label>
+  <select id="take-input"></select>
+  <div id="take-change"></div>
+  <div class="row take-choose">
+    <button id="take-here">Play from here</button>
+    <button id="take-earlier" title="Shorten the previous hold by one input read, then play to the end">Earlier</button>
+    <button id="take-later" title="Extend the previous hold by one input read, then play to the end">Later</button>
+  </div>
+  <p id="take-return"></p>
+  <div class="row take-choose">
+    <button id="take-save">Save playable file</button>
+    <button id="take-copy">Copy for agent</button>
+  </div>
+  <p id="take-note"></p>
+</dialog>
+<dialog id="comparison" aria-labelledby="check-title">
+  <form method="dialog" class="row">
+    <div><div class="eyebrow" id="check-place"></div><h2 id="check-title">Replaying in mGBA…</h2></div><button>Close</button>
+  </form>
+  <div class="twins">
+    <figure><figcaption>Browser port</figcaption><img id="browser-shot" alt="Browser game at the end of this take"></figure>
+    <figure><figcaption id="rom-label">Game Boy Advance</figcaption><div id="rom-screen"><span id="wait">Running the game…</span>
+      <img id="rom-shot" alt="Final image from mGBA" hidden></div></figure>
+  </div>
+  <div id="check-results" hidden>
+    <div class="row"><strong id="pixels"></strong><label id="see-diff"><input id="highlight" type="checkbox"> Mark changed pixels</label></div>
+    <div id="gear-outcome" hidden></div>
+    <p id="first-diff"></p>
+    <table aria-label="Differences at each input read">
+      <thead><tr><th>Field</th><th>Browser</th><th>mGBA</th><th>Unequal reads</th></tr></thead>
+      <tbody id="game-states"></tbody>
+    </table>
+    <button class="link" id="more-states" aria-controls="game-states"></button>
+    <small id="digest"></small>
+  </div>
+  <p id="check-note" role="status"></p>
+</dialog>
+<dialog id="picker">
+  <form method="dialog" class="row"><h2>Go to a checkpoint</h2><button>Close</button></form>
+  <input id="find" type="search" placeholder="Search places, scene numbers or running functions…" autocomplete="off" aria-label="Find a checkpoint">
+  <div id="checkpoints"></div>
+</dialog>
+<dialog id="pair">
+  <form method="dialog" class="row"><h2>Connect a local agent</h2><button>Close</button></form>
+  <p>An agent running in this checkout can see the game, play, edit actors, recompile scripts, run live JavaScript mods in QuickJS, export an IPS and return to saved frames. Your battery saves stay untouched.</p>
+  <p>After connecting, use <strong>Point it out</strong> to number people or places and sketch moves. Tell your agent to read your marks with <code>studio_direction</code>.</p>
+  <p>Give an agent this command for its MCP server. The command also works from the project root in a terminal with a JSON action.</p>
+  <pre><code id="mcp-command">build/venv/bin/python tools/studio/play/mcp_server.py</code></pre>
+  <p>Only connect on a computer you trust. Local programs with access to your project can also drive this session. Press a movement key to interrupt play or disconnect here at any time.</p>
+  <div class="row"><button id="copy">Copy command</button><button id="allow">Connect this tab</button></div>
+</dialog>
+<dialog id="keys">
+  <form method="dialog" class="row"><h2>Take the controls</h2><button>Close</button></form>
+  <dl><dt>Arrow keys</dt><dd>Move</dd><dt>Z · X</dt><dd>A · B</dd><dt>A · S</dt><dd>L · R</dd>
+    <dt>Enter · Shift</dt><dd>Start · Select</dd><dt>Space</dt><dd>Pause or resume</dd>
+    <dt>R · .</dt><dd>Back a second · Ahead one frame</dd><dt>M</dt><dd>Save this frame here</dd>
+  </dl>
+  <p>Click an actor to pause and inspect it. Drag to move it. Press Enter in any field to edit and advance a frame. The original frame is saved automatically.</p>
+  <p>Rewind samples five times a second. The last six edits have automatic undo frames. You can keep twelve more by hand. Saved frames last until you load another checkpoint, restart or leave the page. Your battery saves are untouched.</p>
+</dialog>
+<dialog id="room-pick" aria-labelledby="find-room">
+  <div class="row"><h2 id="find-room">Explore rooms</h2><button id="close-room-pick" aria-label="Close room search">×</button></div>
+  <p id="room-hint">Search the original scripts. You can inspect and edit a room without leaving your game.</p>
+  <div class="row"><input id="room-search" type="search" placeholder="Place, character, item or scene ID…" aria-label="Find rooms">
+    <select id="where-kind" aria-label="Rooms with this kind of object"></select></div>
+  <div class="row"><small id="room-hits"></small><label id="movement-filter" hidden>
+    <input type="checkbox" id="movement-only"> Movement confirmed with test save</label></div>
+  <div id="room-results"></div>
+</dialog>
+<script src="/static/common.js"></script>
+<script src="/static/background.js"></script>
+<script>studioHeader();</script>
+<script type="module" src="/play/play.mjs"></script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 #include "ui/town/storage_screen.h"
 void Storage_RefreshItemSlots(struct StorageScreen *);
 void Storage_RefreshEquipmentSlots(struct StorageScreen *);
-void Storage_RefreshConsumableSlots(struct StorageScreen *);
+void Storage_RefreshAccessorySlots(struct StorageScreen *);
 void Storage_UpdateSwapSelection(struct StorageScreen *);
 void Storage_RefreshCategoryWidgets(struct StorageScreen *p)
 {
@@ -18,7 +18,7 @@ void Storage_RefreshCategoryWidgets(struct StorageScreen *p)
             Storage_RefreshEquipmentSlots(p);
             break;
         case 2:
-            Storage_RefreshConsumableSlots(p);
+            Storage_RefreshAccessorySlots(p);
             break;
     }
     if (p->interactionMode) {

@@ -2,7 +2,7 @@
 void TetherRing_TickActive(struct ProximityEmitter *emitter)
 {
     if (emitter->nearby == 0) {
-        if (TetherRing_IsTetherNearby(emitter) && gTetherActor->activation == 1) {
+        if (TetherRing_IsTetherNearby(emitter) && gTetherActor->state == 1) {
             emitter->nearby = 1;
             if (emitter->enterScriptId)
                 Script_Call(emitter->enterScriptId, 0);

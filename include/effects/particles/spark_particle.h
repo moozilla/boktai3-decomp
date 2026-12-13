@@ -1,5 +1,6 @@
 #ifndef GUARD_SPARK_PARTICLE_H
 #define GUARD_SPARK_PARTICLE_H
+#include "effects/particles/spark_particle_spawn.h"
 #include "scene/collision/contact_swarm.h"
 #include "engine/task.h"
 /* Tentative identity: forty-eight independent moving tile-animation particles. */
@@ -39,8 +40,6 @@ struct SparkParticlePool {
 extern struct SparkParticlePool *gSparkParticlePool;
 s32 SparkParticle_UpdatePool(struct SparkParticlePool *);
 s32 SparkParticle_DestroyPool(struct SparkParticlePool *);
-s32 SparkParticle_Spawn(const struct ContactPosition *, u8, const struct ContactPosition *, s32,
-                        s32, s32, s32, u32);
 void SparkParticle_CreateFromScript(void);
 s32 SparkParticle_InitPool(struct SparkParticlePool *);
 struct SparkParticlePool *SparkParticle_CreatePool(void);

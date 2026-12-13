@@ -3,7 +3,7 @@
 
 void RepeatedEffect_TickLowerState(struct RepeatedEffect *effect)
 {
-    if (gGameState->unk876 > 0) {
+    if (gGameState->sunLevel > 0) {
         if (++effect->balance > 299)
             RepeatedEffect_SetState(effect, 0, RepeatedEffect_TickLowerRecovery);
     }

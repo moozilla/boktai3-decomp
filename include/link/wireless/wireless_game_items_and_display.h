@@ -1,6 +1,7 @@
 #ifndef GUARD_WIRELESS_GAME_ITEMS_AND_DISPLAY_H
 #define GUARD_WIRELESS_GAME_ITEMS_AND_DISPLAY_H
 #include "engine/engine.h"
+#include "link/wireless/wireless_equipment.h"
 #include "engine/video/anim_sprite.h"
 #include "engine/video/sprite.h"
 #include "link/wireless/wireless_trade_menu.h"
@@ -101,7 +102,6 @@ void WirelessGame_ResetCyclingItemLatch(void);
 void WirelessGame_InitDisplayAndLinkCallbacks(struct WirelessGameExchange *p);
 void WirelessGame_RestartSession(void);
 void WirelessGame_BeginResults(void);
-u32 WirelessGame_GetSelectedEquipmentEffect(void);
 void WirelessGameItem_SetRandomArcVelocity(struct WirelessGameItem *arg, int baseArg, int mask);
 void WirelessGameItem_SetRandomNegativeArcVelocity(struct WirelessGameItem *p, int base, int mask);
 void WirelessGameItems_ApplyMotionWave(struct WirelessGamePosition *p, int angle, int scale);

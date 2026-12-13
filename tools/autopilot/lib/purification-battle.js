@@ -15,7 +15,7 @@ exports.fightPurification = function* (opts = {}) {
   const start = g.frameNo, story = exports.story(), scene = exports.where().scene;
   const changed = () => exports.where().scene !== scene || exports.story() > story;
   const darkness = () => $.gGameState.unk618;
-  const life = () => $.gPlayers[0]?.currentStatA ?? 0;
+  const life = () => $.gPlayers[0]?.life ?? 0;
   const trace = opts.trace || (() => {});
   let steps = 0, equipped = false;
   S.setSolar(64);

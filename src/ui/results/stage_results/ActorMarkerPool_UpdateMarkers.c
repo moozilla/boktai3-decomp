@@ -9,7 +9,7 @@ s32 ActorMarkerPool_UpdateMarkers(struct MarkerPool *pool)
     s32 i;
     for (i = 0; i < 8; i++) {
         if (pool->slots[i].active) {
-            pool->slots[i].sprite.position.x = (pool->slots[i].anchor->x >> 12) - gSceneCamera->x;
+            pool->slots[i].sprite.position.x = (pool->slots[i].anchor->x >> 12) - gSceneCamera->scroll.x;
             pool->slots[i].sprite.position.y =
                 ((pool->slots[i].anchor->z + pool->slots[i].anchor->y) >> 12) + 0x5c;
             PlayerCue_StepSequence(&pool->slots[i].sprite, &pool->slots[i].sequence);

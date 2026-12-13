@@ -9,29 +9,32 @@ int abs(int);
 // confidence=low: slows the sword component and selects its return path when it stops.
 void Sword_DecelerateReturn(struct SwordComponent *component)
 {
-    struct SwordTask *parent = component->parent;
+    struct SwordTask *parent = component->motion.parent;
 
     component->sprite.attribute += 20;
-    component->sprite.position.x += component->velocityX;
-    component->sprite.position.z += component->velocityZ;
+    component->sprite.position.x += component->motion.velocityX;
+    component->sprite.position.z += component->motion.velocityZ;
     if (!(parent->ticks & 7)) {
-        if (!component->velocityX && !component->velocityZ) {
+        if (!component->motion.velocityX && !component->motion.velocityZ) {
             component->body.contactFlags = 16;
             component->attack.contactFlags = 16;
-            component->destination.x = component->sprite.position.x;
-            component->destination.y = component->sprite.position.y;
-            component->destination.z = component->sprite.position.z;
-            component->delta.x = component->destination.x - component->origin.x;
-            component->delta.y = component->destination.y - component->origin.y;
-            component->delta.z = component->destination.z - component->origin.z;
-            component->orbitDirection = -component->orbitDirection;
-            component->rotationStep = 246;
-            if (abs(component->delta.x) < abs(component->delta.z))
-                component->waveUpdate = Sword_UpdateHorizontalWaveReturn;
+            component->motion.destination.x = component->sprite.position.x;
+            component->motion.destination.y = component->sprite.position.y;
+            component->motion.destination.z = component->sprite.position.z;
+            component->motion.delta.x =
+                component->motion.destination.x - component->motion.origin.x;
+            component->motion.delta.y =
+                component->motion.destination.y - component->motion.origin.y;
+            component->motion.delta.z =
+                component->motion.destination.z - component->motion.origin.z;
+            component->motion.orbitDirection = -component->motion.orbitDirection;
+            component->motion.rotationStep = 246;
+            if (abs(component->motion.delta.x) < abs(component->motion.delta.z))
+                component->motion.waveUpdate = Sword_UpdateHorizontalWaveReturn;
             else
-                component->waveUpdate = Sword_UpdateDepthWaveReturn;
+                component->motion.waveUpdate = Sword_UpdateDepthWaveReturn;
         }
-        component->velocityX = MonsterInit_Half(component->velocityX);
-        component->velocityZ = MonsterInit_Half(component->velocityZ);
+        component->motion.velocityX = MonsterInit_Half(component->motion.velocityX);
+        component->motion.velocityZ = MonsterInit_Half(component->motion.velocityZ);
     }
 }

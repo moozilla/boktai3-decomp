@@ -3,7 +3,7 @@ s32 Shop_TickMoveSelection(struct ShopTail *p)
 {
     s32 result;
     SceneInputPanel_HighlightCompare(&p->display, p->highlight.colors);
-    if (gPadState[1] & 2) {
+    if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0xDE);
         switch (p->mode) {
             case 1:
@@ -14,7 +14,7 @@ s32 Shop_TickMoveSelection(struct ShopTail *p)
                 Shop_BeginAlternateSelection(p);
                 break;
         }
-    } else if (gPadState[1] & 1) {
+    } else if (gPadState[0].pressed & A_BUTTON) {
         result = 0;
         switch (p->category) {
             case 0:
@@ -24,7 +24,7 @@ s32 Shop_TickMoveSelection(struct ShopTail *p)
                 result = Shop_ClassifyItemMove(p);
                 break;
             case 2:
-                result = Shop_ClassifyConsumableMove(p);
+                result = Shop_ClassifyAccessoryMove(p);
                 break;
         }
         switch (result) {

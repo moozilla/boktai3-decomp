@@ -72,6 +72,9 @@ def check(path, work, syms, ram, rom):
                 except FileNotFoundError:
                     pass
             _, address, _, code = unit_check.linked_bytes(path, scratch, syms=syms, ram=ram)
+            detail = []
+            if unit_check.rodata_verdict(path, scratch, rom=rom, emit=detail.append) is False:
+                return path, False, " ".join(detail)
     except SystemExit as error:
         return path, False, str(error)
     start = off(address)

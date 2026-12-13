@@ -228,6 +228,7 @@ extern u32 gObjFadeLevel; /* object fade/effect level */
 extern u32 gFadeMultiplier; /* shared fade multiplier */
 /* 0x030051DC */
 extern u16 gObjFadeColor; /* object fade target color */
+u16 *Palette_GetBackgroundBuffer(void);
 /* 0x030051E0 */
 extern u16 *gBgPaletteSource; /* current background palette upload source */
 /* 0x030051E4 */

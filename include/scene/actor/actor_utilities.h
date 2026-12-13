@@ -1,6 +1,7 @@
 #ifndef GUARD_SCENE_ACTOR_UTILITIES_H
 #define GUARD_SCENE_ACTOR_UTILITIES_H
 #include "scene/actor/scene_actor_reset.h"
+#include "scene/collision/scene_actor_restoration.h"
 #include "scene/motion/scene_actor_terrain.h"
 #include "scene/motion/scene_actor_route.h"
 #include "objects/scene_object.h"
@@ -14,11 +15,6 @@ struct SceneActorSequenceDrawable {
 struct SceneActorFacingBody {
     u8 unknown0[9], facing, unknownA[2];
     u16 x, unknownE, z;
-};
-struct SceneActorResponseState {
-    u8 unknown0[8];
-    u8 state, phase, behavior, unknownB;
-    u32 threshold, control;
 };
 struct SceneActorRandomRoute {
     struct SceneActorRouteCursor cursor;

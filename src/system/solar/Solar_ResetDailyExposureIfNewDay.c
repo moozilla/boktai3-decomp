@@ -41,16 +41,16 @@ void Solar_ResetDailyExposureIfNewDay(void)
             reset = 1;
     }
     if (reset) {
-        *(u16 *)gGameState->unk500 = 0;
-        *(u16 *)&gGameState->playerParticleRate = 0;
-        *(s32 *)gGameState->unk504 = 0;
-        *(s32 *)&gGameState->unk504[4] = 0;
-        *(u16 *)&gGameState->unk610 = 0;
-        *(u16 *)&gGameState->unk612 = 0;
+        GameState_Store(unk500, 0);
+        GameState_Store(playerParticleRate, 0);
+        GameState_Store(solarExposure, 0);
+        GameState_Store(unk508, 0);
+        GameState_Store(rainnotActive, 0);
+        GameState_Store(reverseRainnotActive, 0);
     }
-    if (*(s32 *)gGameState->unk504 > 29999 && Solar_HasExposureCooldownElapsed()) {
-        *(s32 *)gGameState->unk504 = 0;
-        *(u16 *)&gGameState->playerParticleRate = 0;
+    if (gGameState->solarExposure > 29999 && Solar_HasExposureCooldownElapsed()) {
+        GameState_Store(solarExposure, 0);
+        GameState_Store(playerParticleRate, 0);
     }
     Solar_SaveDailyResetTime();
 }

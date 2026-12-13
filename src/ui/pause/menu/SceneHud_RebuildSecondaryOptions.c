@@ -2,10 +2,10 @@
 #include "ui/pause/scene_hud_display.h"
 #include "player/player.h"
 #include "system/game_state/game_state.h"
-// rebuilds the secondary option list from eight equipment and eight unlock inventory slots and selects the current item slot; sibling of SceneHud_Rebuil
+/* The selector lists swords first, then frames. */
 
 struct SceneValueEquipment *Inventory_GetEquipmentEntry(u32);
-u8 *GameState_GetUnlockDescriptor(s32);
+u8 *Frame_GetDescriptor(s32);
 
 void SceneHud_RebuildSecondaryOptions(struct SceneHudState *p)
 {
@@ -15,7 +15,7 @@ void SceneHud_RebuildSecondaryOptions(struct SceneHudState *p)
 
     i = 0xf4d;
     *(u8 *)((u8 *)p + i) = count;
-    *(u8 *)&p->selection = 0xff;
+    p->selection = -1;
     if (p->actionOwner->actionMode != 6) {
         struct GameState **state;
         u8 *equipmentCount;
@@ -26,16 +26,13 @@ void SceneHud_RebuildSecondaryOptions(struct SceneHudState *p)
         rec = p->secondaryOptions;
         equipmentCount = &p->equipmentOptionCount;
         for (; i < 8; i++) {
-            u8 *q = (u8 *)*state;
-            s16 *slot;
-            q += i * 2;
-            slot = ((struct GameState *)q)->inventory;
-            if (*slot >= 0) {
-                struct SceneValueEquipment *e = Inventory_GetEquipmentEntry(*slot);
+            if (*((*state)->equippedSlots + i) >= 0) {
+                struct SceneValueEquipment *e =
+                    Inventory_GetEquipmentEntry(*((*state)->equippedSlots + i));
                 struct GameState *gs;
                 rec->value = i;
                 gs = *state;
-                rec->unlockIndex = *(gs->inventory + i);
+                rec->inventoryIndex = *(gs->equippedSlots + i);
                 rec->actionValue = (s32)e;
                 rec->icon = e->kind;
                 rec->enabled = equipmentType;
@@ -48,23 +45,21 @@ void SceneHud_RebuildSecondaryOptions(struct SceneHudState *p)
             }
         }
         {
-            struct GameState **unlockState;
+            struct GameState **frameState;
             u32 noAction;
             i = 0;
-            unlockState = (struct GameState **)0x02000710;
+            frameState = (struct GameState **)0x02000710;
             noAction = 0;
             rec =
                 (struct SceneHudSecondaryOption *)(count * sizeof(*rec) + (u32)p->secondaryOptions);
             for (; i < 8; i++) {
-                u8 *q = (u8 *)*unlockState;
-                s16 *slot = ((struct GameState *)(i * 2 + (u32)q))->inventory + 8;
-                if (*slot >= 0) {
-                    u8 *e = GameState_GetUnlockDescriptor(*slot);
+                if (*((*frameState)->equippedSlots + i + 8) >= 0) {
+                    u8 *e = Frame_GetDescriptor(*((*frameState)->equippedSlots + i + 8));
                     s32 slotId = i + 8;
                     struct GameState *gs;
                     rec->value = slotId;
-                    gs = *unlockState;
-                    rec->unlockIndex = (gs->inventory + 8)[i];
+                    gs = *frameState;
+                    rec->inventoryIndex = (gs->equippedSlots + 8)[i];
                     rec->actionValue = noAction;
                     rec->icon = *e;
                     rec->enabled = 1;
@@ -84,7 +79,7 @@ void SceneHud_RebuildSecondaryOptions(struct SceneHudState *p)
     } else {
         struct SceneHudSecondaryOption *only = p->secondaryOptions;
         only->value = 3;
-        only->unlockIndex = 0;
+        only->inventoryIndex = 0;
         only->actionValue = (s32)&p->alternateEquipment;
         p->selection = 0;
         count = 1;
@@ -93,7 +88,7 @@ void SceneHud_RebuildSecondaryOptions(struct SceneHudState *p)
     for (; count < 16; count++) {
         struct SceneHudSecondaryOption *empty = &p->secondaryOptions[count];
         empty->value = -1;
-        empty->unlockIndex = -1;
+        empty->inventoryIndex = -1;
         empty->actionValue = 0;
     }
 }

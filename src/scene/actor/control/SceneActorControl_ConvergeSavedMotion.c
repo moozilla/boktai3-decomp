@@ -6,21 +6,10 @@
 #include "scene/motion/scene_actor_chase_shared.h"
 #include "engine/word_flags.h"
 #include "scene/motion/scene_actor_displacement.h"
+#include "scene/motion/scene_actor_stagger.h"
+
 void SceneActorControl_ResetCollisionPhase(struct ChaseActor *);
-static inline s32 Clamp(s32 v)
-{
-    if (v > 200)
-        return 200;
-    if (v < -200)
-        return -200;
-    return v;
-}
-static inline u8 AtRest(s32 x, s32 z)
-{
-    if (!x && !z)
-        return 1;
-    return 0;
-}
+
 static inline void OrTrackingFlags(struct SceneActorChaseTracking *tracking, u32 bits)
 {
     u32 mask = bits;
@@ -31,54 +20,26 @@ static inline void OrTrackingFlags(struct SceneActorChaseTracking *tracking, u32
 void SceneActorControl_ConvergeSavedMotion(struct ChaseActor *actor)
 {
     struct SceneActorControlMotionState *state = SceneActorControl_GetMotionState(actor);
-    s32 x;
-    s32 z;
-    s16 *priorX;
-    s16 *priorZ;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        SceneActorChase_SetMotionFlags(actor, 0x20);
-        SceneActorAnimation_SelectDirectionalEntry((struct RoomActor *)actor, 3);
+        SceneActorStagger_Begin(actor);
         {
             struct ContactCollider *collider = &actor->base.colliderB;
-            collider->flags |= 4;
+            collider->flags |= CONTACT_COLLIDER_DISABLED;
         }
     }
     WordFlags_Set(0x100000, &actor->base.statusFlags);
-    x = SceneActorDisplacement_ReadAxis(actor->base.reactionStart.x, &actor->base.reactionEnd.x,
-                                        &priorX);
-    z = SceneActorDisplacement_ReadAxis(actor->base.reactionStart.z, &actor->base.reactionEnd.z,
-                                        &priorZ);
-    x = Clamp(x);
-    z = Clamp(z);
-    actor->base.body.motion.x += x;
-    actor->base.body.motion.z += z;
-    *priorX += x;
-    *priorZ += z;
-    if (AtRest(x, z)) {
-        u16 *flags;
-        struct SceneActorChaseTracking *tracking;
-        u32 tracked;
-        actor->base.stepDone = 1;
-        flags = &actor->base.motionFlags;
-        {
-            u32 mask = ~0x20;
-            mask &= *flags;
-            tracked = 0;
-            *flags = mask;
-        }
-        SceneActorChase_AndWordFlags(&actor->base.behaviorFlags, ~0x80);
-        state->phase = tracked;
-        tracking = &actor->base.tracking;
-        tracked = SceneActorChase_TrackingFlags(tracking, 8);
-        if (tracked) {
-            SceneActorReaction_EnableMotionFlags(0x100, flags);
+    if (SceneActorDisplacement_Step(&actor->base)) {
+        SceneActorStagger_Finish(actor);
+        state->phase = 0;
+        if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
+            SceneActorChase_SetMotionFlags(actor, 0x100);
             SceneActorControl_StartPositionCurve(
                 actor, (const struct ContactPosition *)&gPlayers[0]->position);
             SceneActorTerrain_EnterState(actor, 0, 2, 0);
             SceneActorControl_ResetCollisionPhase(actor);
         } else {
-            OrTrackingFlags(tracking, 8);
-            SceneActorReaction_EnableMotionFlags(0x100, flags);
+            OrTrackingFlags(&actor->base.tracking, 8);
+            SceneActorChase_SetMotionFlags(actor, 0x100);
             SceneActorTerrain_EnterState(actor, 0, 0, 3);
             SceneActorControl_ResetCollisionPhase(actor);
         }

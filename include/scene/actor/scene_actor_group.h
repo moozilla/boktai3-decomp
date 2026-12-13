@@ -2,6 +2,7 @@
 #define GUARD_SCENE_ACTOR_GROUP_H
 
 #include "scene/collision/contact_position.h"
+#include "player/target_registry/target_registry.h"
 
 struct SceneActorChaseRoutePoint {
     s16 x, z;
@@ -35,19 +36,13 @@ struct SceneActorRegistryControl {
     u32 targetId; /* id of the player or stimulus being pursued; 0 when none */
 };
 
-struct SceneActorChasePlacement {
-    u8 unknown0[4];
-    u32 flags;
-};
-
 /* Header shared by group views beginning at actor +0x3D4. */
 struct SceneActorRegistryControlGroup {
     u16 bodyId;
     u8 unknown2[2];
     struct ContactPosition *bodyPosition;
     u8 unknown8[0x28];
-    struct SceneActorChasePlacement placement;
-    u8 unknown38[8];
+    struct MotionTarget motionTarget; /* +0x30, between the body data and the control gate */
     struct SceneActorControlGate gate;
     struct SceneActorRegistryControl control;
     void *field43C;
@@ -70,6 +65,16 @@ struct SceneActorTimedRestoration {
 typedef char SceneActorTimedRestorationSizeCheck[
     sizeof(struct SceneActorTimedRestoration) == 0xC ? 1 : -1];
 
+/* The response at actor +0x460 holds two independent controls. Turns save
+ * the interrupted controller. A delay can schedule its own restoration. */
+struct SceneActorResponseState {
+    struct SceneActorChaseSavedControl saved;
+    struct SceneActorTimedRestoration timed;
+};
+
+typedef char
+    SceneActorResponseStateSizeCheck[sizeof(struct SceneActorResponseState) == 0x14 ? 1 : -1];
+
 struct SceneActorChaseTurnState {
     u8 direction, savedDirection;
     s8 turnsRemaining;
@@ -78,26 +83,33 @@ struct SceneActorChaseTurnState {
 
 struct ChaseRouteProbe;
 
+/* Header of the four-part effect group at actor +0x47C.
+ * A spawn increments both counts. Fading a part immediately lowers
+ * the unfaded count, leaving the part active through the fade. */
+struct SceneActorEffectConfig {
+    u8 active, mode, activeParts, unfadedParts;
+    u8 kind, variant, unknown6[2];
+};
+
 /* Extended pursuit group. Other species keep their distinct private tails. */
 struct SceneActorChaseGroup {
     struct SceneActorRegistryControlGroup common;
     struct SceneActorRegistryRoute homeRoute;
     void *contactNode;
-    struct SceneActorChaseSavedControl saved;
-    struct SceneActorTimedRestoration restoration;
+    struct SceneActorResponseState response;
     void *attachment;
     u8 unknown478[4];
-    u32 effectConfig[2];
+    struct SceneActorEffectConfig effectConfig;
     const struct ContactPosition *effectOrigin;
     u8 unknown488[0xE8];
     void *field570, *field574;
     u8 unknown578[0x3E];
     s16 halfHealth;
-    /* 5B8..5C6: class-specific. The escalating hit keeps u16 slots at 5B8 with
-     * field5C0 as their count and field5C2 as a bitmask of filled slots; Mummy clears
-     * field5C4 on reset and Ghoul's states read field5C6 as a timer. */
-    struct ContactPosition motion5B8;
-    u16 field5C0, field5C2, field5C4, field5C6;
+    /* Escalating hits on Mummy give each of four parts a duration.
+     * The status name is tentative. The separate timer at +5C6 is
+     * also used by Ghoul. */
+    u16 burnDurations[4]; /* +0x5B8 */
+    u16 burnCount, activeBurnSlots, burnTimer, field5C6;
     u16 contactCooldown; /* set to 60 frames on a collider contact, counted down each frame */
     u8 hitReactionLatch, unknown5CB;
     u16 effect;

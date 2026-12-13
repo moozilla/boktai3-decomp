@@ -9,15 +9,15 @@ export function player(g) {
   if (!p) return null;
   const weapon = g.lib.weapon();
   const game = g.$.gGameState;
-  const slot = weapon.slot >= 0 && weapon.slot < 8 ? game.inventory[weapon.slot] : -1;
-  return { ...point(p.position), life: p.currentStatA, maxLife: p.maximumStatA, energy: p.currentStatB,
-    maxEnergy: p.maximumStatB, facing: p.facing, heading: p.heading, mode: p.tetherMode, phase: p.tetherPhase,
+  const slot = weapon.slot >= 0 && weapon.slot < 8 ? game.equippedSlots[weapon.slot] : -1;
+  return { ...point(p.position), life: p.life, maxLife: p.maxLife, energy: p.energy,
+    maxEnergy: p.maxEnergy, facing: p.facing, heading: p.heading, mode: p.tetherMode, phase: p.tetherPhase,
     phaseFrame: p.tetherFrame, animation: p.animationIndex, actionMode: p.actionMode, flags: p.statusFlags,
     comboIndex: p.actionResetCounter, element: p.statModifierContext.statBOverrideMode,
     tranceGauge: p.statHundredths, ability: p.actionRequest.kind,
     weapon: { kind: weapon.gun ? 'gun' : 'sword', slot: weapon.slot,
       sword: slot >= 0 && slot < 8 ? g.u8(game.$addr + 0x1c0 + 16 * slot) : null,
-      frame: weapon.frame, lens: weapon.lens }, sun: game.unk876 };
+      frame: weapon.frame, lens: weapon.lens }, sun: game.sunLevel };
 }
 
 function deckNidhoggr(g, a) {

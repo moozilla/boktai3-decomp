@@ -96,39 +96,38 @@ u8 SceneActorBehavior_AccelerateTowardDescriptor(void *, void *, u32, u32, s32);
 
 u8 SceneActorBehavior_RequestDescriptorTurn(void *, void *, u32, u32, s32);
 
+/* State 3 has two phases. Each reports acceleration through a different
+ * bit on the controlling Vorn (2 for the descriptor phase, 0x40 for the probe).
+ * The probe sets a separate bit on entry. */
+enum VornApproach {
+    VORN_APPROACH_DESCRIPTOR = 0,
+    VORN_APPROACH_PROBE = 1
+};
+
 void Vorn_UpdateDescriptorPursuit(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     struct Vorn *context = actor->base.context;
     s32 motion;
-    s32 event;
-    if (actor->base.field2B1) {
-        actor->base.field2B1 = 0;
-    }
+
+    SceneActorControl_TakeStateEntry(actor);
     Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
     motion = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     actor->base.field2C2 = 32;
     SceneActorTurn_ApplyActorDuration(actor);
-    event = NavMesh_ConsumeProbeEvent(group->route);
-    if (!event) {
+    if (!NavMesh_ConsumeProbeEvent(group->route)) {
         if (SceneActorBehavior_AccelerateTowardDescriptor(actor, group->route, 32, 32, motion)) {
+            SceneActorChase_SelectState(actor, 3, VORN_APPROACH_DESCRIPTOR, 0);
+            actor->base.counter2AC = 0;
+            actor->base.field2B1 = 1;
             {
-                u32 state = 3;
-                actor->base.state2A8 = state;
-                actor->base.phase2A9 = event;
-                actor->base.behavior2AA = event;
-                actor->base.counter2AC = event;
-                actor->base.field2B1 = 1;
-            }
-            {
-                u32 m = 2;
-                context->flags6D4 = (*(&m)) | context->flags6D4;
+                u16 approached = 2;
+                context->flags6D4 |= approached;
             }
             return;
         }
-    } else {
-        if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, motion))
-            Chase_SetBehavior(actor, 16);
+    } else if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, motion)) {
+        Chase_SetBehavior(actor, 16);
     }
     actor->base.counter2AC++;
 }
@@ -273,15 +272,13 @@ void SceneActorControl_WaitForRouteResult(struct ChaseActor *actor)
     }
 }
 
-/* Vorn_UpdateProbeApproach: SceneActorControl_UpdateProbeApproach (SceneActorControl_UpdateProbeApproach) with control SceneActorPhase_SelectLinkedAnimation and halfword flags at +0x6D4 (provisional name) */
-
 void Vorn_UpdateProbeApproach(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *nav = &actor->group;
     struct Vorn *control = actor->base.context;
     s32 speed;
 
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeStateEntry(actor)) {
         Chase_SetCtl(actor, SceneActorPhase_SelectLinkedAnimation, 0x27);
         {
             u32 bit = 0x20;
@@ -308,11 +305,12 @@ void Vorn_UpdateProbeApproach(struct ChaseActor *actor)
         }
     } else if (SceneActorBehavior_AccelerateTowardDescriptor(actor, nav->route, 0x20, 0x20,
                                                              speed)) {
-        Chase_SetState(actor, 3, 1, 0);
+        SceneActorChase_SelectState(actor, 3, VORN_APPROACH_PROBE, 0);
+        actor->base.counter2AC = 0;
+        actor->base.field2B1 = 1;
         {
-            u32 bit = 0x40;
-            bit |= control->flags6D4;
-            control->flags6D4 = bit;
+            u16 approached = 0x40;
+            control->flags6D4 |= approached;
         }
         return;
     }
@@ -895,7 +893,7 @@ void Vorn_TryUphillRoute(struct ChaseActor *actor)
     Chase_SetCtl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     {
         u32 duration = (((u16)Vorn_GetRandomBits(0xFFFF)) & 15) + 30;
-        SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 19, duration);
+        SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 19, duration);
     }
     {
         u16 mask = 8;

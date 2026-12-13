@@ -31,9 +31,8 @@ void SceneHud_EnterOptionControls(void)
             box->flags &= ~1;
             Anim_LoadKeyframe(box, &p->controlAnimationResource, 0x1C, 1);
         }
-        p->actionOwner->currentStatB = p->actionOwner->maximumStatB;
-        Hud_DrawEnergyMeter(p, 0, 4, 2, p->actionOwner->currentStatB, p->actionOwner->maximumStatB,
-                            1);
+        p->actionOwner->energy = p->actionOwner->maxEnergy;
+        Hud_DrawEnergyMeter(p, 0, 4, 2, p->actionOwner->energy, p->actionOwner->maxEnergy, 1);
         Sound_PlaySong(0x10C);
         p->pulseFrame = 0;
         Hud_SetUpdateCallback(p, SceneHud_UpdateOptionControls);

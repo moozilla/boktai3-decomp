@@ -64,7 +64,7 @@ void AnimatedHazard_Noop(void)
 
 void AnimatedHazard_WaitForPlayer(void *m, struct AnimatedHazard *p)
 {
-    if (gGameState->unk876 > 0)
+    if (gGameState->sunLevel > 0)
         p->sprite.flags &= ~1;
     else
         p->sprite.flags |= 1;

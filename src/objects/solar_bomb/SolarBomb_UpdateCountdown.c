@@ -5,8 +5,8 @@
 // Countdown state: settles on terrain and blinks faster as the timer drops then spawns five explosions and kills the task
 
 s32 Div(s32, s32);
-struct ExplosionEffect *ExplosionEffect_CreateConfigured(struct ContactPosition *, u32, s32,
-                                                         s32, s32, s32, s32, u32);
+struct ExplosionEffect *ExplosionEffect_CreateConfigured(struct ContactPosition *, u32, s32, s32,
+                                                         s32, s32, s32, u32);
 void SceneStimulus_AddTagged(s32, s32, s32, s32, s32, u32);
 
 static inline u8 LinkLevel(s32 player)
@@ -23,7 +23,7 @@ void SolarBomb_UpdateCountdown(struct SolarBomb *bomb)
     if (gEngineFlags & 0x800)
         level = LinkLevel(bomb->owner->slot);
     else
-        level = gGameState->unk876;
+        level = gGameState->sunLevel;
     if (bomb->timer) {
         if (bomb->primed)
             bomb->timer--;
@@ -83,7 +83,8 @@ void SolarBomb_UpdateCountdown(struct SolarBomb *bomb)
                     position.x -= 0x60;
                     break;
             }
-            ExplosionEffect_CreateConfigured(&position, 0, damage, 0x32, SOLAR_BOMB_BLAST_FLAGS, 0x1E, 0, i * 4);
+            ExplosionEffect_CreateConfigured(&position, 0, damage, 0x32, SOLAR_BOMB_BLAST_FLAGS,
+                                             0x1E, 0, i * 4);
         }
         SceneStimulus_AddTagged(bomb->source.x, bomb->source.z, 0x400, 0, 1, 0xB546);
         bomb->owner->unk4EF--;

@@ -14,14 +14,14 @@ s32 CollectionMenu_Update(struct CollectionMenu *menu)
     u32 moved = 0;
 
     if (menu->exiting == 0) {
-        if (gPadState[1] & L_BUTTON) {
+        if (gPadState[0].pressed & L_BUTTON) {
             if (--menu->page < 0)
                 menu->page = 2;
             menu->column = 0;
             menu->row = 0;
             Sound_PlaySong(0x10a);
             pageChanged = 1;
-        } else if (gPadState[1] & R_BUTTON) {
+        } else if (gPadState[0].pressed & R_BUTTON) {
             if (++menu->page > 2)
                 menu->page = 0;
             menu->column = 0;
@@ -29,28 +29,28 @@ s32 CollectionMenu_Update(struct CollectionMenu *menu)
             Sound_PlaySong(0x10a);
             pageChanged = 1;
         }
-        if ((gPadState[1] & DPAD_UP) &&
+        if ((gPadState[0].pressed & DPAD_UP) &&
             CollectionMenu_IsValidGridPosition(menu->column, menu->row - 1, menu->page)) {
             menu->row--;
             moved = 1;
             Sound_PlaySong(0xdc);
-        } else if ((gPadState[1] & DPAD_DOWN) &&
+        } else if ((gPadState[0].pressed & DPAD_DOWN) &&
                    CollectionMenu_IsValidGridPosition(menu->column, menu->row + 1, menu->page)) {
             menu->row++;
             moved = 1;
             Sound_PlaySong(0xdc);
-        } else if ((gPadState[1] & DPAD_LEFT) &&
+        } else if ((gPadState[0].pressed & DPAD_LEFT) &&
                    CollectionMenu_IsValidGridPosition(menu->column - 1, menu->row, menu->page)) {
             menu->column--;
             moved = 1;
             Sound_PlaySong(0xdc);
-        } else if ((gPadState[1] & DPAD_RIGHT) &&
+        } else if ((gPadState[0].pressed & DPAD_RIGHT) &&
                    CollectionMenu_IsValidGridPosition(menu->column + 1, menu->row, menu->page)) {
             menu->column++;
             moved = 1;
             Sound_PlaySong(0xdc);
         }
-        if (gPadState[1] & B_BUTTON) {
+        if (gPadState[0].pressed & B_BUTTON) {
             ScreenTransition_SendCommand(1, menu->fadeShift, 4, 4, 4, 0xffff, 0);
             menu->exiting = 1;
             Sound_PlaySong(0x119);

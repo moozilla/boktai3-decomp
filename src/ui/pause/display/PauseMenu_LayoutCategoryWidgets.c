@@ -3,7 +3,7 @@
 s32 Div(s32, s32);
 s32 Mod(s32, s32);
 void PauseMenu_SetSpritePalette(struct AnimSprite *, u16);
-void PauseMenu_RefreshFruitAndUnlockIcons(void *);
+void PauseMenu_RefreshLensAndFrameIcons(void *);
 static inline void SetPosition(struct SceneVec *position, s16 x, s16 y, s16 z)
 {
     position->x = x;
@@ -28,7 +28,7 @@ void PauseMenu_LayoutCategoryWidgets(struct SceneHudState *p)
         p->categoryWidgets[i + 18].position.x += Mod(i, 3) * 24;
         p->categoryWidgets[i + 18].position.y += Div(i, 3) * 24;
     }
-    PauseMenu_RefreshFruitAndUnlockIcons(p);
+    PauseMenu_RefreshLensAndFrameIcons(p);
     AnimSprite_Show(&p->actionPanelWidgets[0]);
     AnimSprite_Show(&p->actionPanelWidgets[1]);
     w = &p->actionPanelWidgets[2];

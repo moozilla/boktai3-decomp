@@ -2,7 +2,6 @@
 #include "engine/video/render.h"
 // Converts background banks 0-12 and the backdrop override to grayscale and copies banks 13-15
 
-extern u16 *Palette_GetBackgroundBuffer(void);
 void CpuSet(const void *, void *, u32);
 
 static inline u32 Gray(s32 color)

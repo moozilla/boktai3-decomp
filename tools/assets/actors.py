@@ -279,7 +279,7 @@ def procs():
     out = {}
     for pid in range(len(img.procs)):
         lines = gcx.disassemble(img, pid)  # keys in hex, for parsing
-        if not lines:
+        if img.proc_address(pid) is None:
             continue
         cid = pid + 1
         shown = gcx.disassemble(img, pid, names=True)

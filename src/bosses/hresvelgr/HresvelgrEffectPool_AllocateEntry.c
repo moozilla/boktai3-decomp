@@ -1,74 +1,28 @@
-#include "global.h"
+#include "bosses/hresvelgr/hresvelgr_effect_entry.h"
 #include "engine/ram.h"
-#include "engine/engine_globals.h"
-#include "scene/collision/contact_position.h"
+#include "effects/shadows/scaled_shadow.h"
+#include "scene/motion/contact_position_motion.h"
 
-// confidence=low: updates homing effect entries, animation, trails and lifetime.
-
-struct Animation {
-    const u16 *data;
-    u8 flags, count, duration, rate;
-    u16 frame, unknownA, scale, timer;
-};
-struct Entry {
-    u32 flags;
-    u8 pad4[0xc];
-    u16 tile;
-    u8 pad12[0xa];
-    struct ContactPosition position;
-    u8 pad24[8];
-    struct Animation animation;
-    u8 collider[0xa8];
-    struct ContactPosition velocity;
-    u8 shadow[0x6c];
-    u8 frame, speed, trailCount;
-    u8 pad15B[3];
-    u16 lifetime, initialLifetime;
-    u8 turnShift, heading;
-    s16 homingInterval;
-    u8 pad166[2];
-    void *trails[4];
-};
-extern s16 gSineTable[];
-
-struct Pool {
-    u8 unknown0[0x34];
-    void *sequence;
-    u8 unknown38[4];
-    u32 allocated;
-};
-struct Entry *HresvelgrEffectPool_FindIdleActiveEntry(void);
-void Anim_SetSequence(void *, void *, s32, s32, s32);
-void ScaledShadow_Enable(void *);
-static inline s32 scale(s32 n)
-{
-    return n >= 0 ? n >> 12 : -((-n) >> 12);
-}
-static inline void polar(struct ContactPosition *v, s32 angle, s32 radius)
-{
-    v->x = scale(gSineTable[(angle + 64) & 255] * radius);
-    v->y = 0;
-    v->z = scale(gSineTable[angle & 255] * radius);
-}
-void HresvelgrEffectPool_AllocateEntry(struct ContactPosition *position, s32 angle, s32 speed,
+void HresvelgrEffectPool_AllocateEntry(const struct ContactPosition *position, s32 angle, s32 speed,
                                        s32 interval)
 {
-    struct Pool *pool = gEffectPoolManager;
-    struct Entry *entry = HresvelgrEffectPool_FindIdleActiveEntry();
+    struct HresvelgrEffectManager *pool = gEffectPoolManager;
+    struct HresvelgrEffectEntry *entry = HresvelgrEffectPool_FindIdleActiveEntry();
+
     if (entry) {
-        pool->allocated++;
-        entry->position = *position;
+        pool->activeCount++;
+        entry->sprite.position = *position;
         entry->speed = speed;
         entry->heading = angle;
         entry->homingInterval = interval;
-        polar(&entry->velocity, angle, speed);
+        ContactPosition_SetPolarOffset(&entry->velocity, angle, speed);
         entry->initialLifetime = 191;
         entry->lifetime = 191;
         entry->frame = 0;
         entry->trailCount = 0;
         entry->turnShift = 16;
         Anim_SetSequence(&entry->animation, pool->sequence, 3, 0, 0);
-        entry->flags &= ~0x201;
-        ScaledShadow_Enable(entry->shadow);
+        entry->sprite.flags &= ~(1 | DISPLAY_SPRITE_HIDE_ODD_PHASE);
+        ScaledShadow_Enable(&entry->shadow);
     }
 }

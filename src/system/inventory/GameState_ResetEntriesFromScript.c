@@ -21,7 +21,7 @@ void GameState_ResetEntriesFromScript(void)
     for (i = 0; i < 48; i++)
         Inventory_ClearEquipmentEntry(i);
     for (i = 0; i < 8; i++)
-        *(i + gGameState->inventory) = -1;
+        *(i + gGameState->equippedSlots) = -1;
     gGameState->itemSlot = 0;
     if (Script_SeekToKeyword('n'))
         count = Script_GetValue();
@@ -36,6 +36,6 @@ void GameState_ResetEntriesFromScript(void)
         }
         if (Script_SeekToKeyword('q'))
             for (i = 0; i < 8; i++)
-                *(i + gGameState->inventory) = Script_GetValue();
+                *(i + gGameState->equippedSlots) = Script_GetValue();
     }
 }

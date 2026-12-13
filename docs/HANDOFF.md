@@ -32,24 +32,30 @@ stronger model), comes only after the extreme effort [WORKER.md](WORKER.md) "Sta
 until it matches" describes. Measure progress by exact matches and removed concessions,
 not by fuzzy scores. Blind spelling sweeps don't count.
 
-## Where things stand (2026-12-09)
+## Where things stand (2026-12-12)
 
-Numbers come from the tools, not from this file: `python3 tools/done.py` prints the finish-line
-checklist ([DONE.md](DONE.md) explains each item), PROGRESS.md has the matching and data figures,
-and [coverage/SUMMARY.md](../coverage/SUMMARY.md) has the port ledger. The owner asked for
-provisional rulings on the open decisions; they are in [DECISIONS.md](DECISIONS.md), all
-unconfirmed. In short, on main at af50013b39:
+Use [PROGRESS.md](../PROGRESS.md) for current totals, [DONE.md](DONE.md)
+for the definition of each goal and [the December 12 record](history/2026-12-12.md)
+for the source changes and validation. Earlier counts below are historical.
+[DECISIONS.md](DECISIONS.md) contains provisional rulings.
 
-* **Matching:** every function matches; 20 functions still carry a scored concession (42 linter
-  errors: 22 grouping-only loops, 18 single-use macros, 2 `volatile`). The two newer kinds were
-  first scored on the evening of 2026-12-06.
-* **Source quality:** the reviewed rewrite pass is over. 291 group-A warning uses remain; 200 of
-  the 210 functions they name have a residue row in `notes/review/residue/*.tsv`. Group B is
-  frozen and under its ceilings.
-* **Port:** 8,569 functions agreed (ledger 10), 82.92% of the one-console reachable ones. The
-  number fell from 8,941 on purpose: the stub test replaced reading with measurement.
-* **Names and data:** no `sub_` or `gUnk_` RAM names left; 11 `gUnk_08` ROM tables; data without
-  scripts round-trips at 99.89%; 380 C units own their tables.
+* Every counted function matches. No unexcused scored concessions remain.
+  For cleanup, start with `tools/done.py --list-target`. Read the surrounding
+  code and inspect the generated behavior. Removing the warning alone does
+  not settle whether the new C makes sense. Existing exemptions and the
+  group B ceilings still need to be respected.
+* For a register difference, try [Scope](../tools/scope/README.md) on a
+  readable version. The address, ordering and reload checks test specific
+  compiler decisions. Keep diagnostic settings out of the actual build.
+* The non-script data and editable GCL rebuild. The script bank still
+  has unexplained bytes and many unnamed arguments and conditions.
+  See [the GCL tools](../tools/gclsubset/README.md) and the
+  [English importer](../tools/trans/README.md).
+* Use [Play and edit](../tools/studio/play/README.md) to find a room,
+  hand control to a paired agent or trace a script into a running scene.
+  A staged visit can expose a discrepancy even after its picture matches.
+  Keep the [port ledger](../coverage/SUMMARY.md) separate from these
+  experiments. The Dark Castle timing difference is still open.
 
 ### What 2026-12-09 established
 
@@ -198,6 +204,18 @@ sh tools/scope/build_agbcc.sh              # scope's instrumented agbcc
 ```
 
 README.md has the macOS details.
+
+## Editing the running game
+
+Open [Live → Play and edit](../tools/studio/play/README.md) in Studio to load a
+checkpoint and hand the game to a local agent over MCP. Select a sprite to reach
+the C behind it. Save a frame before trying different inputs or actor edits.
+The owner accepts staged runs as port evidence. Distinguish a port-only
+experiment from a verified agreement with the ROM.
+
+The owner also includes readable [GCL](../gcl/README.md) in the finish line.
+Use `python3 -m tools.gclsubset check` for recompilation. Review what the
+script means and how an edit affects the game separately. See [DONE.md](DONE.md).
 
 ## Beyond matching
 

@@ -17,7 +17,7 @@ s32 MenuPanel_IsEntryEmpty(struct StorageScreen *screen, s32 index)
                 return 1;
             break;
         case 2:
-            if (*(entry + gGameState->itemStorage.table160) < 0)
+            if (*(gGameState->accessoryIds + entry) < 0)
                 return 1;
             break;
     }

@@ -11,5 +11,5 @@ void ModifierMenu_RefreshPreviewModel(struct ModifierMenu *menu)
     struct CharacterPreviewModel *model = &menu->preview;
     SceneActorStyle_InitializeFromGameState(menu->previewStyle);
     CharacterModel_SetComponentKeyframes(resources, model);
-    CharacterModel_LoadSecondaryPalette(model, gGameState->unk81A);
+    CharacterModel_LoadSecondaryPalette(model, gGameState->bikeColor);
 }

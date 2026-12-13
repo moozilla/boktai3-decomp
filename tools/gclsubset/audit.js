@@ -58,7 +58,10 @@ function audit(bank) {
     }
   }
   const report = {
+    // Legacy matched and bytes cover nonzero entries only. The named project
+    // applies a separate stricter metric and counts ID 1 as a procedure.
     slots, descents, nonzero:order.length - 1, matched, bytes, leading,
+    procedures:units.length, aliases:slots-order.length, procedureBytes:bytes+leading,
     candidates:order.length, rejected:order.length-units.length,
     excludedBytes:body.length-bytes-leading, reasons:Object.fromEntries(excluded), counts,
     linked:false
@@ -66,8 +69,7 @@ function audit(bank) {
   if (report.rejected) return report;
   const main = parse(print(decode(bank.main, null, 0)));
   check(main.id === null, "missing main declaration");
-  const highest = units.reduce((n,u) => Math.max(n,u.id),0);
-  const rebuilt = link(highest, units, compile(main));
+  const rebuilt = link(slots, units, compile(main));
   for (const name of ["directory","size","body","mainSize","main"]) {
     check(bank[name].equals(rebuilt[name]), "linked " + name + " mismatch");
     report[name + "Bytes"] = rebuilt[name].length;

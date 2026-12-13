@@ -2,6 +2,7 @@
 #define GUARD_COFFIN_BIKE_H
 #include "scene/actor/modifier_list.h"
 #include "global.h"
+#include "engine/input.h"
 #include "link/wireless/scene_pool.h"
 #include "scene/actor/scene_actor_style.h"
 #include "scene/collision/spatial_entry.h"
@@ -143,7 +144,7 @@ struct CoffinBike {
     struct CoffinBikeQueue queue; /* 0x870 */
     u8 pad898[0x8A4 - 0x898];
     struct ScenePoolVec32 origin, scroll; /* 0x8A4 */
-    u16 *input;                           /* 0x8C4 */
+    const struct RuntimePadState *input;  /* 0x8C4 */
     struct CoffinBikeDraw draw;                /* 0x8C8 */
     u8 pad8E0[4];
     u32 previousInput; /* 0x8E4 */

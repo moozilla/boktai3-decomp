@@ -1,0 +1,187 @@
+proc,storage,name,confidence,evidence
+871,local1,loan_state_mask,high,982 return AND 124. Value 64 selects case four in 872
+871,local2,dungeon_event,high,873 result after applying enabled events
+871,local3,enabled_events,high,Inverts the suppression byte then masks dungeon_event
+899,local1,fade_mode,high,Mode defaults to one and feeds ColorFade_Queue
+899,local2,time_shift,high,Maps 16 to 4 and 32 to 5 for the duration exponent consumed by ColorFade_ApplyCommand
+928,local1,delay_frames,high,"delay or one when nonpositive, passed to Script_ScheduleOnce"
+931,local1,entry_lane,high,Scales entry_fraction by the available cells before offsetting the player by whole cells
+931,local2,width_cells,high,Inclusive X span divided into cells
+931,local3,depth_cells,high,Inclusive Z span divided into cells
+952,local1,delay_frames,high,"duration clamped to one if nonpositive, used by 955 and Script_ScheduleOnce"
+958,local1,exit_lane,high,Player cell index relative to the box minimum plus one
+958,local2,width_cells,high,Inclusive X span divided into cells
+958,local3,depth_cells,high,Inclusive Z span divided into cells
+961,local1,arriving,high,Current entrance matches and warp_arrival is set
+961,local2,enabled,high,Only creates a circle if one. Kind zero checks dungeon unlocks
+961,local3,appear,high,Fifth scheduled argument goes to WarpCircle option s
+961,local4,base_frame,high,Third scheduled argument goes to WarpCircle option d
+961,local5,render_mode,high,Sixth scheduled argument goes to WarpCircle option P
+978,local1,shortfall,high,Difference between amount and solar bank balance
+982,local1,days_since_loan,high,560 from the loan date to the current date
+1003,local1,step_cost,high,Sets B3D1 accumulator threshold. 50 with doll bonus six and 100 otherwise
+1035,local1,cell_offset_x,high,Player X modulo 256 compared with the half-cell threshold of 128
+1035,local2,cell_offset_z,high,Player Z modulo 256 compared with the half-cell threshold of 128
+1035,local3,otenko_name,high,actor_name_of one is passed to BB34
+1035,local4,x,high,Target X in both BB34 and 8918
+1035,local5,y,high,Target Y is 32 above player height
+1035,local6,z,high,Target Z in both BB34 and 8918
+1035,local7,player_facing,high,9FFD turns the player after positioning Otenko
+1035,local8,floor_here,high,Terrain height at the player
+1035,local9,floor_minus_x,high,Terrain height one cell toward negative X
+1035,local10,floor_diagonal,high,Terrain height one cell toward negative X and Z
+1035,local11,floor_minus_z,high,Terrain height one cell toward negative Z
+1074,local1,sun_level,high,Solar_GetLevel result tested against the same range as the watch
+1084,local1,switch_tile,high,"Chosen from argument six or the floor switch tile helper, then supplied to AB8E T"
+1087,local1,switch_tile,high,"1082 result or the supplied tile, sent to DisplayTrack_Add"
+1087,local2,draw_priority,high,"DisplayTrack_Add priority, three when the argument is 99"
+1093,local1,state,high,low type byte sent to DungeonScenery_Initialize with -t
+1093,local2,parameter,high,high type byte sent to DungeonScenery_Initialize with -P
+1093,local3,lifetime,high,chosen by scenery state and stored as lifetime via -l
+1099,local1,x,high,Horizontal track position selected by facing
+1099,local2,z,high,Depth track position selected by facing
+1099,local3,y,high,Override height or box_min_y
+1099,local4,mirror,high,8337 mirror flag depends on facing
+1099,local5,resource,high,Converted from a table index to the sprite resource in 5427
+1101,local1,gate_id,high,Corresponds to one of eight consecutive 6A40 through 6A47 identifiers
+1109,local1,attachment,high,Passed to A4FC f which installs the named attachment on the player
+1114,local1,attachment,high,Passed to A4FC f after choosing normal or alternate attachment mode
+1114,local2,flag_1000,high,Flags bit one forwarded as A4FC F which enables flag 0x1000
+1120,local1,task_id,high,instance ID supplied to 430D for the delayed container
+1120,local2,flag_limit,high,246 permanent or 48 temporary collection flags
+1120,local3,reward_category,high,category capped at six before passing to CreateContainer
+1120,local4,should_spawn,high,"set after checking collected and placed bits, gates both creation paths"
+1120,local5,flag_kind,high,"low flags byte selects permanent, temporary or unconditional"
+1120,local6,mission_filter,high,high byte compared against mission_timer_kind
+1122,local1,flag_kind,high,low byte selects which collection bits to set
+1122,local2,reward_type,high,bits 16 to 23 select the category six reward action and message
+1122,local3,grant_reward,high,successful flag bookkeeping gates reward application
+1122,local4,bike_part_type,high,high item byte selects the bike part message and game flag set
+1122,local5,bike_part_index,high,low item byte indexes the bike part messages and game flags
+1128,local1,roll,high,"random row below arg.count, multiplied by two for pair lookup"
+1128,local2,category,high,first halfword of the randomly selected pair
+1128,local3,item,high,second halfword of the randomly selected pair
+1128,local4,flags,high,both branches supply the flags operand of 1119
+1130,local1,pickup_flag,high,"Third column of the table, input to 1126"
+1132,local1,category,high,first table word of each triple and first argument of 1119
+1132,local2,item,high,second word supplied to 1119 as item ID
+1132,local3,flags,high,chosen by category for the flags operand of 1119
+1132,local4,pickup_flag,high,third table word passed to the flag parameter of 1119 or 1128
+1133,local1,drop,high,rolled item or minus one for no drop
+1134,local1,drop,high,packs the carried item pair for 1138
+1134,local2,source,high,encodes the palette in the high byte and the actor category in the low byte
+1135,local1,drop,high,low item byte passed in the drop callback arguments
+1137,local1,category,high,Category capped at six
+1138,local1,category,high,Packed bits 8 to 15 capped at six
+1138,local2,item,high,Packed low byte
+1139,local1,roll,high,Random 100 above. The negative guard cannot occur for an unsigned byte
+1140,local1,enemy_kind,medium,Source low byte from 1133 category
+1140,local2,palette,high,Source bits 8 to 15 from 1133 palette
+1140,local3,reward_index,medium,High byte of the drop passed to Bestiary_UnlockRewardFromScript
+1142,local1,drop_copy,high,Unused copy of argument seven
+1142,local2,source_copy,high,Unused copy of argument eight
+1143,local1,row,high,Random index into two-byte table
+1143,local2,category,high,First byte in selected row
+1143,local3,item,high,Second byte in selected row
+1156,local1,instance,high,Actor name passed to Ghost and then 62AA
+1157,local1,distance_x,high,Absolute difference between argument one and player X
+1157,local2,distance_z,high,Absolute difference between argument two and player Z
+1180,local1,selected_effect,high,Effect index after applying the doll override. 0866 stores the result as effectType
+1181,local1,source_count,high,1181 limits to five matching the five input groups for RepeatBlock
+1185,local4,arriving_here,high,Selected by appearance point equality then supplied as D4E3 variant
+1185,local6,door_slot,high,Door ID plus one for SlidingDoors_Add
+1186,local1,door_slot,high,ID plus one captured for SlidingDoors_ScriptPromote
+1194,local1,mode,high,1200 selects mode for each dungeon's time limit
+1195,local1,mode,high,1200 result compared with the valid mode range
+1211,local1,mode,high,1200 selects the Eradication and Escape spawn filters
+1213,local1,record,high,1202 supplies a rank record index to 1246 and 1247
+1213,local2,previous_rank,high,reads the prior record before comparing the new result
+1214,local1,limit_frames,high,passes 1194's result to the left side of TimeResult elapsedFrames
+1246,local1,first_threshold,high,"four thresholds per record in table 1567, stride four"
+1247,local1,reward_flag,medium,231 plus the record index used by all three reward flag arrays
+1248,local1,reward_index,high,"25 entries per mission plus a descending rank column, indexes text 1568"
+1248,local2,first_reward_flag,high,third group of five. Selects the first reward when positive and not yet collected
+1248,local3,category,high,category argument of 1119. Also determines placement flags
+1248,local4,item,high,item argument of 1119 from the standard or first reward group
+1248,local5,placement_flags,high,chosen by category and passed as flags to 1119
+1248,local6,pickup_flag,high,first or recurring flag supplied to 1119
+1248,local7,repeat_reward_flag,high,"231 plus record index, selected when the first reward is unavailable"
+1274,local1,night,high,1274 daytime print for zero and nighttime print for one
+1494,local1,placement_flags,high,the return value is used by keyword M
+1628,local1,level,high,Computed by enemy_level
+1628,local2,life,high,Armor life option l
+1628,local3,guard_life,high,Armor guard life option s
+1628,local4,guard_threshold,high,Armor threshold option b
+1628,local5,attack,high,Armor attack option A
+1628,local6,defense,high,Armor defense option D
+1628,local7,experience,high,Armor experience option E. Dungeon eight clears it
+1640,local1,roll,high,last result from Random with exclusive bound 100
+1640,local2,chance,high,percent threshold of one plus the number of seen endings
+1676,local1,otenko_name,high,Otenko instance selected by actor_name_of one
+1676,local2,angle,high,Direction converted to the motion angle used by BB34
+1677,local1,instance,high,"actor_name_of return value passed to SceneCharacter_Place -n"
+1677,local2,angle,high,"direction_to_angle return value passed to SceneCharacter_Place"
+1785,local1,first_meeting,high,Returns 1 if this call started the actor introduction
+1792,local1,facing,high,Copies player_facing before choosing the next cell
+1792,local2,spawn_x,high,X supplied to 8804
+1792,local3,spawn_z,high,Z supplied to 8804
+1807,local1,earned_count,high,Incremented once per earned title
+1818,local1,actor,high,Target from actor_name_of
+1818,local2,opposite_direction,high,Facing rotated by four of eight directions before actor command 3
+2004,local1,chapter,high,story_chapter result selects one of six pairs of Kid lines
+2017,local1,reported_count,high,"2019 result, compared with 2 and 26"
+2123,local1,blues_bonus,high,True when displayed doll is 8. Passed to the result menu wideTimingWindow flag
+2194,local1,prize_row,high,Random index into the two eligible prize arrays
+2194,local2,pool_size,high,Selected pool builder result passed to Random
+2199,local1,pool_size,high,Selected pool builder result used as iteration count
+2212,local1,chapter,high,story_chapter result selects which Wanted requests to post
+2212,local2,handled,medium,run_once result of one causes an immediate return of one
+2289,local1,plants_defeated,high,"Slot one for PLANT in 5098, sum of indices 26 and 20"
+2290,local1,statues_defeated,high,"Slot zero for STATUE in 5103, sum of six species"
+2290,local2,robots_defeated,high,"Slot one for ROBOT in 5103, sum of three species"
+2305,local1,chapter,high,The result of story_chapter chooses the six chapter-specific readings
+2498,local1,doll_or_status,high,New doll or 128 for the change limit or 255 after cancellation
+2539,local1,lock_selection,high,Passed to CollectionBook trackingLocked when the change count exceeds three
+2554,local1,initial_selection,high,TownMap initial selection corresponding to the shop just exited
+2570,local1,initial_selection,high,Appearance point selects WorldMap initial cursor position
+2570,local2,marker_slot,high,Shown beside the destination at selected story milestones and hidden with -1
+2570,local3,town_open,high,Third WorldMap entry 2573 enabled from story 31
+2570,local4,tree_open,high,Fourth WorldMap entry 2574 enabled from story 64
+2570,local5,forest_open,high,Fifth WorldMap entry 2575 enabled from story 93
+2570,local6,island_open,high,Sixth WorldMap entry 2576 enabled from story 117
+2570,local7,castle_open,high,Seventh WorldMap entry 2577 enabled after story 150
+2570,local8,paradise_open,high,Eighth WorldMap entry 2578 enabled from story 174
+2570,local9,arena_open,high,Ninth WorldMap entry 2579 enabled after the first lap
+2580,local1,enabled_choices,high,sets bits 1 and 2 for completed missions before passing -o to ChallengeMenu
+2581,local1,enabled_choices,high,ranks 3 and 5 unlock Search and Escape via ChallengeMenu -o
+2582,local1,enabled_choices,high,ranks 6 and 8 unlock Search and Escape via ChallengeMenu -o
+2583,local1,enabled_choices,high,ranks 9 and 11 unlock Search and Escape via ChallengeMenu -o
+2584,local1,enabled_choices,high,ranks 12 and 14 unlock Search and Escape via ChallengeMenu -o
+2586,local1,hub_entrance,high,117–121 chosen by dungeon then passed to the return route to 2569
+3470,local1,category,high,First argument to 1119
+3470,local2,item,high,Second argument to 1119. Three debug lines name the photos
+3470,local3,flags,high,Eighth argument to 1119. Bits 16 to 23 select bike parts or photos in 1122
+3470,local4,pickup_flag,high,Ninth argument to 1119. 1126 reads flags 51 through 54 before the last fallback
+4932,local1,previous_story,high,Reads the selected area value before writing arg.value. The final comparison logs an attempted downgrade
+6360,local1,prize,high,6363 returns a packed ID or 255. 6360 removes the tire tag before indexing its text
+7723,local1,time_slot,high,One of six values derived from the RTC hour
+8796,local1,instance,high,Computed actor name passed to either character creator
+8796,local2,angle,high,Direction converted to a motion angle in the Otenko branch
+8804,local1,name,high,Otenko actor name from actor_name_of
+13052,local1,level,high,"enemy_level result used by all stat formulas"
+13052,local2,boss_hp,high,"Vanargand_Init reads -L first and calls SceneActors_SetHealthLimits with this as current and maximum"
+13052,local3,half_1_hp,high,"-L second becomes limitA. PairedSceneActor_SetResetValues writes halves[1].maxHealth"
+13052,local4,half_0_hp,high,"-L third becomes limitB. PairedSceneActor_SetResetValues writes halves[0].maxHealth"
+13052,local5,base_attack,high,"-a first becomes parameter584. PositionedEffect_InitAttackCollider passes it to Collider_SetAttackProperties"
+13052,local6,alternating_attack,medium,"-a second becomes parameter. Vanargand_UpdateAlternatingPairAttack and UpdateRepeatedPairAttack pass it to the pair"
+13052,local7,synchronized_attack,medium,"-a third becomes parameter588. Vanargand_UpdateSynchronizedPairAttack and UpdateSequencedPairAttack pass it to the pair"
+13052,local8,drain_damage,high,"-a fourth becomes drainDamage in Vanargand_UpdatePlayerDrain"
+13052,local9,projectile_attack,high,"-a fifth becomes pool->attack in VanargandProjectilePool_Init. There are always eight slots"
+13052,local10,charge_contact_force,high,"-a sixth becomes contactForce in Vanargand_UpdateChargeSequence"
+13052,local11,part_break_threshold,high,"-S thresholds compared with the part total by Vanargand_ApplyPartDamage"
+13052,local12,phase_1_damage,high,"-V first compared with accumulated damage at transition zero by Vanargand_ApplyPendingDamage"
+13052,local13,phase_2_damage,high,"-V second compared with accumulated damage at transition one by Vanargand_ApplyPendingDamage"
+13052,local14,phase_3_damage,high,"-V third compared with accumulated damage at transition two by Vanargand_ApplyPendingDamage"
+15167,local1,level,high,"final value after mission selection, override, offset and minimum one"
+15167,local2,base_level,high,ordinary encounter level selected by dungeon
+15167,local3,upper_level,high,"mission mode 2 uses this level, mode 0 uses three steps of the quarter interval"

@@ -138,4 +138,12 @@ struct AreaEffectLinkState {
 };
 /* 0x020004B4 */
 extern struct AreaEffectLinkState *gLinkSession;
+
+static inline s32 LinkSession_GetLocalPlayer(void)
+{
+    if (!gLinkSession)
+        return -1;
+    return gLinkSession->localPlayer;
+}
+
 #endif

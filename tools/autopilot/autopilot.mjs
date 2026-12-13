@@ -648,7 +648,7 @@ const GOALS = {
             if (L.where().scene !== here) break;
             yield* heal(g, L, 1, 3, 0);
             // stop near 40% of the maximum, or at half of what is left when healing ran out
-            const max = g.$.gPlayers[0]?.maximumStatA || L.where().life;
+            const max = g.$.gPlayers[0]?.maxLife || L.where().life;
             c = yield* pickup(Math.min(max * 0.4, L.where().life / 2));
             event({ skill: 'collect', retry: true, item: it.name || `${it.category}:${it.item}`, x: it.x, z: it.z, ...c });
           }
@@ -941,7 +941,7 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
   for (let attempt = 0; attempt < 6; attempt++) {
     const floorGaps = yield* L.crossMovingFloors(box, { avoid, trace: (trip) => event({ skill: 'moving-floor', box, ...trip }) });
     const initial = new Set(L.fightTargets().map((t) => t.addr));
-    const life = () => g.$.gPlayers[0]?.currentStatA ?? 0;
+    const life = () => g.$.gPlayers[0]?.life ?? 0;
     const lifeBefore = life();
     const lossBudget = Math.max(4, Math.floor(lifeBefore / 10));
     const interrupted = () => {
@@ -1002,18 +1002,18 @@ function* throughDoor(g, L, box, { stopIf, alternateLanding } = {}) {
 // frames (a boss keeps hitting), so skip it until the bags change.
 let noHealing;
 function* heal(g, L, fraction, uses, idle = 120) {
-  const life = () => g.$.gPlayers[0] ? g.$.gPlayers[0].currentStatA : 0;
+  const life = () => g.$.gPlayers[0] ? g.$.gPlayers[0].life : 0;
   for (let i = 0; i < uses; i++) {
     const p = $player(g) && g.$.gPlayers[0];
-    if (!p || !p.maximumStatA || p.currentStatA >= fraction * p.maximumStatA || !L.bags().items.length) return;
+    if (!p || !p.maxLife || p.life >= fraction * p.maxLife || !L.bags().items.length) return;
     if (noHealing === JSON.stringify(L.bags().items)) return;
-    const life0 = p.currentStatA;
+    const life0 = p.life;
     // Judge the actual life gain so the search keeps solar fruit and
     // passes over items with unrelated effects.
     const r = yield* L.menuSearch(() => life() > life0,
       { max: 300, page: 1, keys: ['down', 'right', 'up', 'left', 'a', 'b'], settle: 90 });
     if (r.done && idle) yield g.press(0, idle);
-    event({ skill: 'heal', from: life0, to: life(), max: p.maximumStatA, ...r });
+    event({ skill: 'heal', from: life0, to: life(), max: p.maxLife, ...r });
     if (!r.done) { if (r.closed && r.states > 1) noHealing = JSON.stringify(L.bags().items); return; }
   }
 }
@@ -1098,7 +1098,7 @@ const { ok, end } = s.run(function* (g) {
   });
   // --life N: set the player's life to N before the goal (a port-only test aid, e.g. of
   // healing; such a run cannot be verified on the ROM)
-  if (opt('--life') && g.$.gPlayers[0]) g.$.gPlayers[0].currentStatA = +opt('--life');
+  if (opt('--life') && g.$.gPlayers[0]) g.$.gPlayers[0].life = +opt('--life');
   const reached = yield* GOALS[goal](g, g.lib);
   yield* settle(g);
   const w = g.lib.where();

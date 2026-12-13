@@ -27,10 +27,10 @@ s32 Solar_ApplyIntensityModifiers(s32 v)
             v = Solar_GetLevelUpperBound(band);
         }
     }
-    if (gGameState->unk610) {
+    if (gGameState->rainnotActive) {
         if (Solar_GetLevelForIntensity(v) <= 1)
             v = Solar_GetLevelLowerBound(2);
-    } else if (gGameState->unk612) {
+    } else if (gGameState->reverseRainnotActive) {
         if (Solar_GetLevelForIntensity(v) > 2)
             v = Solar_GetLevelUpperBound(2);
     }

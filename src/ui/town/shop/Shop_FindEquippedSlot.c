@@ -4,7 +4,7 @@ s32 Shop_FindEquippedSlot(s32 selected)
 {
     s32 i;
     for (i = 0; i < 8; i++) {
-        if (gGameState->inventory[i] == selected)
+        if (gGameState->equippedSlots[i] == selected)
             return i;
     }
     return -1;

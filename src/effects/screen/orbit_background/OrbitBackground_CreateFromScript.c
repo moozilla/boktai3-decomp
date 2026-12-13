@@ -5,7 +5,7 @@ struct OrbitBackground *OrbitBackground_CreateFromScript(u32 id)
     s32 player;
     u32 enabled;
     if (gEngineFlags & 0x800) {
-        player = LinkSession_Selected();
+        player = LinkSession_GetLocalPlayer();
     } else if (Script_SeekToKeyword('i')) {
         player = Script_GetValue();
     } else {

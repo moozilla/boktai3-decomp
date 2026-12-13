@@ -8,7 +8,7 @@ s32 Shop_ClassifyItemAction(struct ShopControlView *panel)
         item =
             ((struct ShopCatalogView *)panel)->entries[pageIndex + panel->grid.selection];
         result = 1;
-        if (item < 0 || gGameState->unk7B0 < (s32)SceneItemValue_GetItemBaseValue(item) ||
+        if (item < 0 || gGameState->solarBankBalance < (s32)SceneItemValue_GetItemBaseValue(item) ||
             panel->destination < 0)
             result = 0;
     } else {

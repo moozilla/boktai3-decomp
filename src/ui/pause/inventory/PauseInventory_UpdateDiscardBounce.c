@@ -1,6 +1,6 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
-void PauseInventory_BeginConsumableDiscardSelection(void *, s32);
+void PauseInventory_BeginAccessoryDiscardSelection(void *, s32);
 void PauseInventory_UpdateDiscardBounce(struct SceneHudState *p)
 {
     if (p->actionTransferDelay == 0)
@@ -13,5 +13,5 @@ void PauseInventory_UpdateDiscardBounce(struct SceneHudState *p)
     } else if (p->actionTransferDelay <= 15) {
         p->actionPanelWidgets[3].position.y = 0x68;
     } else
-        PauseInventory_BeginConsumableDiscardSelection(p, 0);
+        PauseInventory_BeginAccessoryDiscardSelection(p, 0);
 }

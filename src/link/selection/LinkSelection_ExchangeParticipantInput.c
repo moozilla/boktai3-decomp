@@ -67,7 +67,7 @@ s32 LinkSelection_ExchangeParticipantInput(struct AreaEffectLinkState *p)
     s32 i;
     gLinkMenuActive = 1;
     if (LinkSession_ConsumeStateEntry(p)) {
-        p->receiveBits = (u16)gGameState->unk874 >> 2;
+        p->receiveBits = (u16)gGameState->sunIntensity >> 2;
         p->sendBit = 0;
         p->receiveBit = 0;
         for (i = 0; i < p->participantCount; i++)

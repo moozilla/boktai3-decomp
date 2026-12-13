@@ -74,7 +74,7 @@ s32 DragonPuppy_InitializeFromScript(struct DragonPuppy *p, void *parent)
         p->showTerrainBody = Script_GetValue();
     if (Script_SeekToKeyword('z')) {
         p->bodyReactionFlags = Script_GetValue();
-        p->sparkMask = Script_GetValue();
+        p->bodyRewardFlags = Script_GetValue();
     }
     if (Script_SeekToKeyword('g'))
         p->hudValue140 = Script_GetValue();

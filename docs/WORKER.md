@@ -78,6 +78,11 @@ best draft of the current function and write its note.
 * Check with `tools/check.py FILE.c` (one unit, seconds) or scope. **Never run `make`
   or `tools/build.py` in a worker**: the full ROM build runs once per batch at
   integration. No whole-corpus sweeps either.
+* To check a complete copy without touching source, use
+  `tools/check.py src/effects/bat_flock.c --draft build/bats.c --match-only`.
+  The original path places the unit's tables. A scratch filename alone can
+  leave pointers to those tables at the wrong addresses. Preserve relative
+  include paths when copying a file.
 * Use `build/venv/bin/python` for tools that need the venv (scope re-execs itself).
   Scratch files go under `build/` in your worktree, never fixed `/tmp` paths.
   Use `tools/source_layout.py FUNC` to find an existing C file.

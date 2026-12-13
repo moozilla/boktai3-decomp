@@ -1,3 +1,4 @@
+#include "scene/actor/scene_actor_defeat_effects.h"
 #include "scene/actor/scene_actor_record.h"
 #include "scene/actor/scene_actor_part_burst.h"
 #include "global.h"
@@ -50,19 +51,6 @@ struct HitMotionFlags {
 static inline void MarkHitFlag(s16 bit, struct HitMotionFlags *flags)
 {
     flags->bits = bit | flags->bits;
-}
-
-union HitSparkTable {
-    const u16 *table;
-    struct {
-        u16 offset;
-        u8 page;
-        u8 region;
-    } encoded;
-};
-static inline const u16 *ReadSparkTable(const union HitSparkTable *r)
-{
-    return r->table;
 }
 
 static inline s32 HitResponse_HalfHealth(s16 health)
@@ -165,26 +153,8 @@ void SceneActorReaction_ApplyHitResponse(void *victim, s32 mode, struct ContactP
                 if (SceneActorDamage_ShouldShow(a))
                     ShowDamage(a);
                 SceneActorRecord_RecordDefeat(a);
-                if (category == 4 || category == 1) {
-                    struct ContactPosition range;
-                    union HitSparkTable source = {0};
-                    u32 first;
-                    const u16 *samples;
-                    range.x = 80;
-                    range.y = 60;
-                    range.z = 60;
-
-                    source.encoded.offset = (u16)RANDOM_TABLE_ADDR;
-                    source.encoded.page = (u8)(RANDOM_TABLE_ADDR >> 16);
-                    source.encoded.region = (u8)(RANDOM_TABLE_ADDR >> 24);
-                    samples = ReadSparkTable(&source);
-                    first = SceneActorEffects_NextSparkCount(samples);
-                    SceneActorEffects_SpawnDefeatSparks(a, &range, samples, first);
-                    if (a->base.category == 4 || a->base.category == 1 || a->base.category == 5 ||
-                        a->base.category == 7 || a->base.category == 6 || a->base.category == 24 ||
-                        a->base.category == 25)
-                        Sound_PlaySong(0xE5);
-                }
+                if (category == MONSTER_CATEGORY_GHOUL || category == MONSTER_CATEGORY_MUMMY)
+                    SceneActorEffects_PlayDefeatBurst(a);
             } else {
                 s32 half, hp;
                 s32 left;

@@ -73,8 +73,8 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 0x40, 1);
             if (++p->tetherFrame > 6) {
                 p->statModifierContext.chargeTier = 0;
-                if (p->currentStatB > 4) {
-                    if (!(p->inputKeys[0] & B_BUTTON)) {
+                if (p->energy > 4) {
+                    if (!(p->inputKeys->held & B_BUTTON)) {
                         Player_SetActionPhase(p, SPIN_ATTACK_SHOOT);
                         Player_SpawnSelectedAttackProjectile(p);
                     } else
@@ -88,7 +88,7 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 0x40, 1);
             if (p->tetherFrame == 6)
                 Sound_PlaySong(SOUND_PLAYER_CHARGE_BUILD);
-            if (!(p->inputKeys[0] & B_BUTTON)) {
+            if (!(p->inputKeys->held & B_BUTTON)) {
                 Player_SpawnSelectedAttackProjectile(p);
                 Player_SetActionPhase(p, SPIN_ATTACK_SHOOT);
             } else if (++p->tetherFrame >= p->statModifierContext.chargeDuration) {
@@ -103,7 +103,7 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
             Player_UpdateAttackFacing(p);
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 0x40, 1);
-            if (!(p->inputKeys[0] & B_BUTTON)) {
+            if (!(p->inputKeys->held & B_BUTTON)) {
                 u32 power;
 
                 Sound_PlaySong(SOUND_PLAYER_SPIN_ATTACK_RELEASE);
@@ -125,7 +125,7 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
             Player_UpdateAttackFacing(p);
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 0x40, 1);
-            if (!(p->inputKeys[0] & B_BUTTON)) {
+            if (!(p->inputKeys->held & B_BUTTON)) {
                 u32 power;
 
                 Sound_PlaySong(SOUND_PLAYER_SPIN_ATTACK_RELEASE);
@@ -139,7 +139,7 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
         case SPIN_ATTACK_SHOOT:
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_FIRE), 0x40, 1);
-            if (p->inputKeys[1] & B_BUTTON)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (++p->tetherFrame > 4)
                 Player_SetActionPhase(p, SPIN_ATTACK_SHOOT_RECOVER);
@@ -147,7 +147,7 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
         case SPIN_ATTACK_SHOOT_RECOVER:
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 0x40, 1);
-            if (p->inputKeys[1] & B_BUTTON)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.bufferedAttack = 0;

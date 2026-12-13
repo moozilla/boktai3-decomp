@@ -19,7 +19,7 @@ void LinkSelection_AdvanceBitExchange(struct AreaEffectLinkState *p, u32 flags, 
         LinkSession_ToggleConnectionRole(p);
         LinkSession_UpdatePlayerValueAverage(p);
         p->sendBit = 0;
-        p->receiveBits = (u16)gGameState->unk874 >> 2;
+        p->receiveBits = (u16)gGameState->sunIntensity >> 2;
         for (i = 0; i < p->participantCount; i++)
             p->selectionBits[i + p->selectionPage * 4] = 0;
     }

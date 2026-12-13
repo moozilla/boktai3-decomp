@@ -14,6 +14,19 @@ class InsertedOperandCopy(unittest.TestCase):
     def setUp(self):
         self.scope, _ = _load_scope(Path(__file__).resolve().parents[1])
 
+    def test_priority_probe_belongs_to_the_summarized_pair(self):
+        section = """why insn 4  line 2655: f
+  allocation: 22 (actor)
+    the ROM keeps 122 in r4
+      to flip the order of the middle pair
+      what-if: AGBCC_PRI=119:+1502
+    to flip the order of the first and last
+    what-if: AGBCC_PRI=122:+2587 (should match if this is the only cause)
+"""
+        [(key, _, knob, _)] = self.scope.why_all_issues(section)
+        self.assertEqual(key, ("allocation order", (22, 122)))
+        self.assertEqual(knob, "AGBCC_PRI=122:+2587")
+
     def test_moved_rows_only_suggest_why_for_attributed_instructions(self):
         rows = [
             {"tag": "+", "draft": ".word 0x100", "uid": None},

@@ -7,7 +7,7 @@ void AnimData_SelectPaletteBank(void *, int);
 static inline void SpriteTrail_Project(struct ContactPosition *out, struct TrailVector *position)
 {
     s32 y;
-    out->x = (position->x >> 12) - gSceneCamera->x;
+    out->x = (position->x >> 12) - gSceneCamera->scroll.x;
     y = position->y;
     out->y = ((position->z + y) >> 12) + 96;
     out->z = position->z >> 12;

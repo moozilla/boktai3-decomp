@@ -1,4 +1,5 @@
 #include "scene/actor/scene_actor_control_begin.h"
+#include "scene/collision/scene_actor_delayed_response.h"
 #include "scene/terrain/terrain_sampling.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "global.h"
@@ -101,19 +102,6 @@ done:
     return height;
 }
 
-struct ReactionControlPair {
-    struct SceneActorChaseSavedControl saved;
-    struct SceneActorTimedRestoration timed;
-};
-
-static inline void SaveControl(struct ReactionControlPair *record, void *callback, u8 behavior)
-{
-    record->timed.threshold = 30;
-    record->timed.control = callback;
-    record->timed.state = 0;
-    record->timed.phase = 0;
-    record->timed.behavior = behavior;
-}
 static inline void SetFlags(struct ChaseActor *actor, u32 mask)
 {
     u32 bit = mask;
@@ -164,7 +152,7 @@ u32 SceneActorTarget_TryBeginRouteReaction(struct ChaseActor *actor)
     SceneActorTerrain_EnterState(actor, 3, 1, 0);
     SceneActorControl_Begin(actor, SceneActorReaction_RestoreAfterDelay, 14);
     SetFlags(actor, 0x10);
-    SaveControl((void *)&group->saved, actor->base.onAlternateEntry, 7);
+    SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 30);
     ResetControl(actor, ActorFlags(actor, 0x200000), flagsp);
     ProximityVolume_TranslateBounds(group->route, &actor->base.body.position);
     dest = group->destination;

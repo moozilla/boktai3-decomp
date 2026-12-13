@@ -61,7 +61,7 @@ s32 Player_SpawnSelectedAttackProjectile(struct Player *p)
     }
     Player_ConfigureActionSelectionDisplay(p);
     PlayerContact_GetOffsetPosition(0, &position);
-    stat = p->currentStatB;
+    stat = p->energy;
     special = 0;
     if (gEngineFlags & 0x1000) {
         if ((u8)(p->actionRequest.kind - 6) <= 5 && stat >= cost)
@@ -123,7 +123,7 @@ s32 Player_SpawnSelectedAttackProjectile(struct Player *p)
         s32 base = power + Div(power, 10);
         s32 half = Div(power, 2);
 
-        base -= truncate4(Div((p->maximumStatA - p->currentStatA) << 4, p->maximumStatA) * half);
+        base -= truncate4(Div((p->maxLife - p->life) << 4, p->maxLife) * half);
         Projectile_SetDamageParams(p->statModifierContext.actionSelectionDisplay, size, 1, base, 50,
                                    20);
     } else if (p->statModifierContext.actionKind == 2) {

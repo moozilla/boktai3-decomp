@@ -243,7 +243,8 @@ def analyze(scene, story=None):
                                         "opened with A at the door holding its key", "actions": []})
     # Floor traps (proc 1079 -> 1080: FloorTrap at the cell, runs its script when stepped on;
     # a script that calls door_transition_* drops Django to another scene).
-    for name, ln, m in calls(procs, r"proc_1079\((\w+), (\d+), (\d+), \w+, (\w+)"):
+    for name, ln, m in calls(procs, r"(?:proc_1079|place_floor_trap)\((?:sequence=)?(\w+), "
+                             r"(?:x=)?(\d+), (?:z=)?(\d+), (?:with_body=)?\w+, (?:on_trigger=)?(\w+)"):
         x, z, script = int(m.group(2)), int(m.group(3)), m.group(4)
         drops = [l[1] for l in procs.get(script, {"lines": []})["lines"] if "door_transition" in l[1]]
         rep.setdefault("floor_traps", []).append({"cell": [x // 256, z // 256], "runs": script,
@@ -251,20 +252,22 @@ def analyze(scene, story=None):
                                                   "active": active(ln[2], story)})
     # Timed challenges: proc 1221 shows "Open the treasure chest!" and proc 1229 starts a
     # CountdownTimer from r708[0xd4] (frames).
-    for name, ln, m in calls(procs, r"proc_1221\(|proc_1229\(|CountdownTimer\(|r708\[0xd4\] = (\d+)"):
+    for name, ln, m in calls(procs, r"proc_1221\(|(?:proc_1229|start_hidden_countdown)\(|CountdownTimer\(|r708\[0xd4\] = (\d+)"):
         rep.setdefault("timers", []).append({"proc": name, "line": ln[1], "when": ln[2]})
-    # Items: chests and floor items the scripts place, with what picking one up runs.
+    # Containers and the scripts they run when opened.
     for name, ln, m in calls(procs, r"\b(place_item|floor_item)\((.*)\)"):
         a = kwargs(m.group(2))
-        rep.setdefault("items", []).append({"kind": "chest" if m.group(1) == "place_item" else "floor",
+        rep.setdefault("items", []).append({"kind": "container", "spawn_mode": num(a.get("spawn_mode", "0")),
+                                            "hidden": num(a.get("hidden", "0")),
                                             "item": num(a.get("item")), "at": [num(a.get("x")), num(a.get("z"))],
                                             "runs": a.get("proc"), "when": ln[2], "active": active(ln[2], story)})
     by_id = {}
     for s in rep["shutters"]:
         if s["id"]:
             by_id.setdefault(s["id"], []).append(s)
-    for name, ln, m in calls(procs, r"SlidingDoors_Script(Activate|Deactivate|Raise|Lower)\(id=(\w+)"):
-        group = by_id.get(m.group(2), [])
+    for name, ln, m in calls(procs, r"SlidingDoors_Script(Activate|Deactivate|Raise|Lower)\((.*)\)"):
+        args = kwargs(m.group(2))
+        group = by_id.get(args.get("name", args.get("id")), [])
         act = {"Activate": "raise (open)", "Raise": "raise (open)", "Deactivate": "lower (close)", "Lower": "lower (close)"}[m.group(1)]
         entry = {"proc": name, "does": act, "when": ln[2], "scheduled": ln[5]}
         for s in group:
@@ -319,9 +322,16 @@ def analyze(scene, story=None):
         # FallingObject, "Look out above!") at a fixed point, usually on the
         # switch itself. proc_1231(n, x, y, z, power).
         for t in texts:
-            fall = re.search(r"proc_1231\(\s*(\w+),\s*(-?\d+),\s*(-?\d+),\s*(-?\d+),\s*(\d+)\)", t)
-            if fall:
-                fx, fz, power = int(fall.group(2)), int(fall.group(4)), int(fall.group(5))
+            named = re.search(r"\bplace_falling_object\((.*)\)", t)
+            if named:
+                args = kwargs(named.group(1))
+                fx, fz, power = (num(args.get(k)) for k in ("x", "z", "power"))
+            else:
+                fall = re.search(r"\bproc_1231\(\s*\w+,\s*(-?\d+),\s*-?\d+,\s*(-?\d+),\s*(\d+)\)", t)
+                if not fall:
+                    continue
+                fx, fz, power = map(int, fall.groups())
+            if all(isinstance(v, int) for v in (fx, fz, power)):
                 sw["falls"] = {"x": fx, "z": fz, "cell": [fx // 256, fz // 256], "power": power}
                 sw["mechanism"].append(f"TRAP: the press drops a falling object on cell [{fx // 256}, {fz // 256}] "
                                        f"({power} damage); step off at once or keep off the switch")

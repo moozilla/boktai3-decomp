@@ -5,19 +5,11 @@
 #include "player/cutscene/player_cue_sequence.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
-#include "engine/heap.h"
-#include "engine/resource_registry.h"
-#include "engine/math/monster_particle_random.h"
+#include "engine/math/random.h"
 // confidence=low: random neighboring directions with short hold durations.
 u32 Player_ConsumeStateEntry(struct Player *);
 s32 Player_GetSmoothedDirection(struct Player *);
 void Player_SetDirectionalVelocity(struct Player *, s32);
-static inline s32 WaveringMovement_NextSample(void)
-{
-    u32 index = (gRandomIndex + 1) & 1023;
-    gRandomIndex = index;
-    return *(const u16 *)(RANDOM_TABLE_ADDR + index * 2);
-}
 void Player_UpdateWaveringMovement(struct Player *p)
 {
     u8 *timer;
@@ -36,7 +28,7 @@ void Player_UpdateWaveringMovement(struct Player *p)
                 p->heading = direction >> 1;
                 p->side = 0;
             }
-            choice = WaveringMovement_NextSample() & 7;
+            choice = Random_NextSample() & 7;
             if (choice <= 5) {
                 p->facing = direction;
                 p->directionHold = 9;
@@ -48,10 +40,7 @@ void Player_UpdateWaveringMovement(struct Player *p)
                 p->directionHold = 3;
             }
         } else {
-            u32 randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR;
-            u32 sampleOrigin;
-            choice = WaveringMovement_NextSample() & 7;
-            sampleOrigin = randomOrigin;
+            choice = Random_NextSample() & 7;
             if (choice <= 5) {
                 p->facing = direction;
                 *timer = 9;
@@ -63,8 +52,7 @@ void Player_UpdateWaveringMovement(struct Player *p)
                 *timer = 3;
             }
             if (!(p->facing & 1)) {
-                s32 sample =
-                    ParticleRandom_ReadRelativeSample(sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR);
+                s32 sample = Random_NextSample();
                 s32 facing = p->facing;
                 s32 offset = ((sample & 1) << 1) + 7;
                 direction = (facing + offset) & 7;

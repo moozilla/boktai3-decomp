@@ -20,11 +20,9 @@ struct PaletteSet {
     struct Task task;
     u16 id, count, from, to; // from/to: variant indices blended by `blend`
     u8 blend, overlay;       // blend amounts (64 is full)
-    u16 previous, current, pad;
+    u16 lightLevel, phase, pad;
     struct PaletteSetEntry palettes[PALETTE_SET_MAX];
 };
-
-extern u8 gSunClock[]; // game state bytes (14: current, 15: previous; guess)
 
 int Palette_GetTransitionLevel(void);
 int Palette_GetBrightness(void);

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "player/target_registry/target_registration.h"
 #include "bosses/vanargand/paired_scene_actor.h"
 
 // confidence=low: initializes a half's sprite, origin, collision, target registration and shadow.
@@ -6,9 +7,7 @@ void AnimData_Load(void *, u32);
 void Sprite_Init(void *, void *, u32);
 void VanargandCombat_InitializeCollider(struct PairedSceneHalf *, s32, s32, s32);
 void VanargandCombat_InitializeBodyCollider(struct PairedSceneHalf *);
-s32 VanargandCombat_BeginTimedState(struct ActorStatusOwner *, s32, s32);
-s32 TargetRegistry_RegisterSceneActor(struct PairedHalfTarget *, struct ContactCollider *,
-                                      s32 (*)(struct ActorStatusOwner *, s32, s32));
+s32 VanargandCombat_BeginTimedState(struct ContactCollider *, s32, s32);
 void ScaledShadow_Initialize(void *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void ScaledShadow_SetGraphic(void *, u32, s32);
 void ScaledShadow_Enable(void *);

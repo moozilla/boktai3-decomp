@@ -7,7 +7,7 @@ static inline u32 Flags(struct SwordComponent *component, u32 mask)
 {
     u32 m = mask;
     u32 bits;
-    bits = component->entryFlags;
+    bits = component->motion.entryFlags;
     return bits & m;
 }
 void Sword_UpdateComponentControl(struct SwordComponent *component)
@@ -15,10 +15,10 @@ void Sword_UpdateComponentControl(struct SwordComponent *component)
     if (!Flags(component, 16)) {
         if (component->body.responseValue)
             component->body.responseValue--;
-        if (component->update)
-            Callback_InvokeActor(component, component->update);
+        if (component->motion.update)
+            Callback_InvokeActor(component, component->motion.update);
         Ivy_UpdatePartColliders(component);
-        if (component->field168)
-            Callback_InvokeActor(component, (void *)component->field168);
+        if (component->motion.field168)
+            Callback_InvokeActor(component, (void *)component->motion.field168);
     }
 }

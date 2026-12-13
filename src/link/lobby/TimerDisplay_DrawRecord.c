@@ -52,13 +52,6 @@ static inline s32 Clamp999(s32 x)
     return x;
 }
 
-static inline s32 LinkSession_GetLocalPlayer(void)
-{
-    if (!gLinkSession)
-        return -1;
-    return gLinkSession->localPlayer;
-}
-
 void RecordMenu_DrawRecords(struct RecordMenu *menu)
 {
     struct AreaEffectLinkState *records;
@@ -77,34 +70,35 @@ void RecordMenu_DrawRecords(struct RecordMenu *menu)
     for (i = 0; i < 30; i++)
         *cell++ = 1;
     if (records->configuration.menu.recordTicks[0] == records->configuration.menu.recordTicks[1]) {
-        gGameState->linkScoreOtherRows[1]++;
+        gGameState->bikeDraws++;
         menu->spriteIds[4] = 0x37;
         menu->spriteIds[5] = 0x37;
         for (i = 4; i <= 5; i++)
             AnimSprite_SelectGlyph(&menu->sprites[i], menu->rowResource, menu->spriteIds[i]);
         menu->sprites[4].x = 0;
         menu->sprites[5].x = 0x90;
-    } else if (records->configuration.menu.recordTicks[0] < records->configuration.menu.recordTicks[1]) {
+    } else if (records->configuration.menu.recordTicks[0] <
+               records->configuration.menu.recordTicks[1]) {
         if (gLinkSession && gLinkSession->localPlayer == 0)
-            gGameState->linkScoreFirstRow++;
+            gGameState->bikeWins++;
         else
-            gGameState->linkScoreOtherRows[0]++;
+            gGameState->bikeLosses++;
         menu->sprites[4].x = 0;
         menu->sprites[5].x = 0x90;
         if (gLinkSession && gLinkSession->localPlayer == 0)
             Sound_PlayTrackedSong(0xA9);
     } else {
         if (LinkSession_GetLocalPlayer() == 1)
-            gGameState->linkScoreFirstRow++;
+            gGameState->bikeWins++;
         else
-            gGameState->linkScoreOtherRows[0]++;
+            gGameState->bikeLosses++;
         menu->sprites[4].x = 0x90;
         menu->sprites[5].x = 0;
         if (LinkSession_GetLocalPlayer() == 1)
             Sound_PlayTrackedSong(0xA9);
     }
     /* Stored through u16 lvalues, so the state pointer is reloaded after each one. */
-    *(u16 *)&gGameState->linkScoreFirstRow = Clamp999(gGameState->linkScoreFirstRow);
-    *(u16 *)&gGameState->linkScoreOtherRows[0] = Clamp999(gGameState->linkScoreOtherRows[0]);
-    *(u16 *)&gGameState->linkScoreOtherRows[1] = Clamp999(gGameState->linkScoreOtherRows[1]);
+    *(u16 *)&gGameState->bikeWins = Clamp999(gGameState->bikeWins);
+    *(u16 *)&gGameState->bikeLosses = Clamp999(gGameState->bikeLosses);
+    *(u16 *)&gGameState->bikeDraws = Clamp999(gGameState->bikeDraws);
 }

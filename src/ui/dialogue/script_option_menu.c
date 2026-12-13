@@ -8,19 +8,19 @@ void OptionMenu_Update(void *task)
 
     args.count = 1;
     args.values = &value;
-    if (gPadState[1] & 0x40) {
+    if (gPadState[0].pressed & DPAD_UP) {
         Sound_PlaySong(0xDC);
         p->selection--;
         if (p->selection < 0)
             p->selection = 7;
     }
-    if (gPadState[1] & 0x80) {
+    if (gPadState[0].pressed & DPAD_DOWN) {
         Sound_PlaySong(0xDC);
         p->selection++;
         if (p->selection > 7)
             p->selection = 0;
     }
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         if (p->selection == 1)
             Script_Call(gOptionMenuParameters.callbacks.entries[1], &args);
         else
@@ -70,8 +70,7 @@ struct OptionMenu *OptionMenu_Create(void)
     struct OptionMenu *p;
     p = Task_Create(11, sizeof(*p));
     if (p != 0) {
-        Task_SetCallbacks(p, OptionMenu_Update,
-                          OptionMenu_OnDestroy);
+        Task_SetCallbacks(p, OptionMenu_Update, OptionMenu_OnDestroy);
         if (OptionMenu_Initialize(p) < 0) {
             Task_Kill(p);
             return 0;

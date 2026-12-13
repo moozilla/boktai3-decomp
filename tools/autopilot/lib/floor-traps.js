@@ -21,10 +21,10 @@ exports.floorTrapCells = () => {
   return cells;
 };
 
-// StrikeTrap_InitSlot: a 30-unit contact collider at each live slot. Any
-// non-attack contact (the player, a dragged coffin) sets it off
-// (StrikeTrap_ReceiveHit), and the burst knocks the coffin loose. A finished
-// slot is removed (StrikeTrap_UpdateAll), so walking in clears it for good.
+// StrikeTrap_InitSlot gives a one-use pickup source a 30-unit collider.
+// In scene 2799 a B attack fires it, walking past it on foot does not.
+// Effect 0 restores energy, 1 restores life, and 2 drains energy. Keep
+// avoiding them while towing, where contact can cost the player a grip.
 exports.strikeTrapCells = () => {
   const cells = new Set();
   const update = g.addr('StrikeTrap_UpdateAll') & ~1;

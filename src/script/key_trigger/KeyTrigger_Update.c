@@ -24,8 +24,8 @@ void KeyTrigger_Update(struct KeyTrigger *t)
                 break;
         }
     }
-    if (((t->flags & KEY_TRIGGER_IGNORE_PAUSE) || !(gEnginePauseFlags & KEY_TRIGGER_PAUSE_MASK)) && (t->flags & KEY_TRIGGER_ENABLED) &&
-        (gPadState[1] & t->keys)) {
+    if (((t->flags & KEY_TRIGGER_IGNORE_PAUSE) || !(gEnginePauseFlags & KEY_TRIGGER_PAUSE_MASK)) &&
+        (t->flags & KEY_TRIGGER_ENABLED) && (gPadState[0].pressed & t->keys)) {
         if (t->script1)
             Script_RunBlock(t->script1, &t->args);
         if (t->script2)

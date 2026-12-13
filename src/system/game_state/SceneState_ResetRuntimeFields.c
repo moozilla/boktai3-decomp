@@ -1,34 +1,31 @@
-#include "engine/engine.h"
-void GameState_ClearSlots7A8FromScript(void);
+#include "system/game_state/game_state.h"
+void GameState_ClearBikeOptions(void);
 void GameState_ClearChallengeCompletionFlags(void);
-void GameState_ResetChallengeRecords(void);
-static inline u16 *SceneState_HalfwordAt(u8 *base, s32 offset)
-{
-    return (u16 *)(base + offset);
-}
+void GameState_ResetCourseRecords(void);
 
-void SceneState_ResetRuntimeFields(void)
+void GameState_ResetBikeRecords(void)
 {
-    *SceneState_HalfwordAt((u8 *)gGameState, 0x7A0) = 0;
-    *SceneState_HalfwordAt((u8 *)gGameState, 0x7A2) = 0;
-    *SceneState_HalfwordAt((u8 *)gGameState, 0x7A4) = 0;
-    *((s16 *)(((u8 *)gGameState) + 0x7A6)) = -1;
-    *SceneState_HalfwordAt((u8 *)gGameState, 0x81A) = 0;
-    *SceneState_HalfwordAt((u8 *)gGameState, 0x7B2) = 0;
-    *SceneState_HalfwordAt((u8 *)gGameState, 0x7B4) = 0;
-    *SceneState_HalfwordAt((u8 *)gGameState, 0x7B6) = 0;
-    *SceneState_HalfwordAt((u8 *)gGameState, 0x7FA) = 0;
-    *SceneState_HalfwordAt((u8 *)gGameState, 0x7FC) = 0;
-    *SceneState_HalfwordAt((u8 *)gGameState, 0x7FE) = 0;
-    *((u16 *)(((u8 *)gGameState) + 0x818)) = 2000;
-    *((u32 *)(((u8 *)gGameState) + 0x7B8)) = 1;
-    *((u32 *)(((u8 *)gGameState) + 0x7BC)) = 1;
-    *((u32 *)(((u8 *)gGameState) + 0x7C0)) = 1;
-    *((u32 *)(((u8 *)gGameState) + 0x7C4)) = 0;
-    *((u16 *)(((u8 *)gGameState) + 0x7F8)) = 1;
-    *((u32 *)(((u8 *)gGameState) + 0x81C)) = 0;
-    GameState_ClearSlots7A8FromScript();
+    GameState_Store(bikeParts[BIKE_FRONT], 0);
+    GameState_Store(bikeParts[BIKE_TIRE], 0);
+    GameState_Store(bikeParts[BIKE_BODY], 0);
+    GameState_Store(bikeParts[BIKE_SPECIAL], -1);
+    GameState_Store(bikeColor, 0);
+    GameState_Store(bikePoints, 0);
+    GameState_Store(bikeBattles, 0);
+    GameState_Store(bikeWins, 0);
+    GameState_Store(bikeLosses, 0);
+    GameState_Store(bikeDraws, 0);
+    GameState_Store(bikePaletteMode, 0);
+    GameState_Store(bikeStartingEnergy, 2000);
+
+    GameState_Store(unlockedBikeParts[BIKE_FRONT], 1);
+    GameState_Store(unlockedBikeParts[BIKE_TIRE], 1);
+    GameState_Store(unlockedBikeParts[BIKE_BODY], 1);
+    GameState_Store(unlockedBikeParts[BIKE_SPECIAL], 0);
+    GameState_Store(unlockedBikeColors, 1);
+    GameState_Store(unlockedBikeOptions, 0);
+    GameState_ClearBikeOptions();
     GameState_ClearChallengeCompletionFlags();
-    GameState_ResetChallengeRecords();
-    *((u32 *)(((u8 *)gGameState) + 0x820)) = 0;
+    GameState_ResetCourseRecords();
+    gGameState->linkResultFlags = 0;
 }

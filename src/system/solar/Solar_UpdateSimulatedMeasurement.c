@@ -25,11 +25,12 @@ void Solar_UpdateSimulatedMeasurement(struct SolarMeasurementTask *obj)
         case 2:
             obj->a = Solar_UpdateDebugIntensity(obj);
             obj->gain = Solar_GetLevelForIntensity(obj->a);
-            *(u16 *)&gGameState->unk874 = Solar_ApplyIntensityModifiers(obj->a);
-            *(u16 *)&gGameState->unk876 = Solar_GetLevelForIntensity(gGameState->unk874);
+            GameState_WriteS16(&gGameState->sunIntensity, Solar_ApplyIntensityModifiers(obj->a));
+            GameState_WriteS16(&gGameState->sunLevel,
+                               Solar_GetLevelForIntensity(gGameState->sunIntensity));
             Solar_UpdateExposureStats(obj);
-            gSolarSavedLevel = gGameState->unk874;
-            gSolarSavedCachedLevel = gGameState->unk876;
+            gSolarSavedLevel = gGameState->sunIntensity;
+            gSolarSavedCachedLevel = gGameState->sunLevel;
             break;
     }
 }

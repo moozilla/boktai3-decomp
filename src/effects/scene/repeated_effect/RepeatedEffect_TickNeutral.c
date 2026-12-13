@@ -30,7 +30,7 @@ void RepeatedEffect_TickNeutral(struct RepeatedEffect *effect)
         }
     }
     {
-        s32 intensity = gGameState->unk876;
+        s32 intensity = gGameState->sunLevel;
         if (!intensity) {
             if (effect->behaviorFlags & 2) {
                 effect->balance--;

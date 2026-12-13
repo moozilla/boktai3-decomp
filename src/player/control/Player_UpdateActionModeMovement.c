@@ -171,7 +171,7 @@ void Player_UpdateActionModeMovement(struct Player *p)
                     Player_UpdateTimedScriptEvent(p);
             } else if (p->actionMode == 1 && !Player_IsSlotInActionTwelveOrThirtyEight(0)) {
                 if (p->statusFlags & 0x10)
-                    Player_AccumulateAction(p, gGameState->unk876);
+                    Player_AccumulateAction(p, gGameState->sunLevel);
                 if (Player_CanUseSceneFeature(p)) {
                     Player_UpdateTimedScriptEvent(p);
                     Player_TickModeParticles(p);

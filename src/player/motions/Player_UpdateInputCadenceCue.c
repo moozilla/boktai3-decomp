@@ -22,7 +22,7 @@ void Player_UpdateInputCadenceCue(struct Player *p)
                     p->displaySegmentCount++;
                 p->inputHistory[i] = p->inputHistory[i - 1];
             }
-            if (p->inputKeys[1] & p->interactionPromptFlags) {
+            if (p->inputKeys->pressed & p->interactionPromptFlags) {
                 p->inputHistory[0] = 1;
                 p->displaySegmentCount++;
             } else

@@ -14,7 +14,7 @@ s32 AreaEffect_Tick(struct AreaEffectManager *manager)
         manager->override = 0;
     manager->player = gPlayers[0];
     if (manager->player != 0) {
-        if (gGameState->unk874 == 0) {
+        if (gGameState->sunIntensity == 0) {
             if (AreaEffect_TestParticleMode(manager) != 0)
                 AreaEffect_UpdateActionParticles(manager);
             else

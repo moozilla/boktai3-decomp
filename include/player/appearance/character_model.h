@@ -24,7 +24,7 @@ s32 ModifierStats_ApplyKinds4And14(void *, s32);
 void Modifier_StartDrainIfAboveThreshold(void *);
 s32 ModifierStats_ApplyKind0(void *, s32);
 void Actor_SetSpriteDepthOffsets(void *, s32);
-u32 GameState_HasEquippedConsumable(s32);
+u32 GameState_HasEquippedAccessory(s32);
 u8 SceneSlot_RegisterObject(u32);
 u8 DisplaySlots_Reserve(u32, u32);
 const u8 *Script_ReadString(const u8 *);

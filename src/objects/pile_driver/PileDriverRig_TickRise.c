@@ -1,9 +1,11 @@
 #include "objects/pile_driver/pile_driver_rig.h"
+
 void PileDriverRig_TickRise(struct PileDriverRig *rig)
 {
     struct PileDriver *parent = rig->parent;
     u16 *counter;
     u32 frame;
+
     rig->colliderHold = 16;
     rig->position = rig->origin;
     counter = &rig->stateFrame;
@@ -18,15 +20,12 @@ void PileDriverRig_TickRise(struct PileDriverRig *rig)
         // The loop's end note sits before the frame <= 15 label, so cse starts that
         // arm afresh: it compares the new count again and reloads stateFrame (fact 193).
         do {
-            PileDriverRig_RandomizeMovement(rig);
-            rig->speed = 448;
-            rig->verticalStep = 96;
-            PileDriverRig_SetState(rig, 3);
+            PileDriverRig_BeginWandering(rig);
             return;
         } while (0);
     }
     if ((u16)frame > 7)
-        rig->position.y += 256 - ((*counter - 8) << 4);
+        rig->position.y += 256 - (*counter - 8) * 16;
     else
-        rig->position.y += (*counter + 1) << 5;
+        rig->position.y += (*counter + 1) * 32;
 }

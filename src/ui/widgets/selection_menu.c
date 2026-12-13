@@ -1,3 +1,4 @@
+#include "system/inventory/accessory.h"
 #include "ui/widgets/selection_menu.h"
 #include "engine/video/render.h"
 #include "engine/video/display_sequence_step.h"
@@ -22,7 +23,7 @@ void Text_DrawNumber(int, int, int, int, int, int, int);
 void SceneInputPanel_GetEquippedValues(int *, int *, int, int);
 void SceneHud_FillEmptyDigitRow(int, int, int);
 int Player_GetCurrentAttribute(int);
-int GameState_IsConsumableSlotEquipped(int);
+int GameState_IsAccessorySlotEquipped(int);
 void MessageWindow_SetDisplayMode(int);
 void MessageWindow_SetPalette(int);
 void Widget_CopyMasked(void *, void *, int);
@@ -33,7 +34,7 @@ void ScrollingDialogue_RequestHide(void);
 void ScrollingDialogue_RequestShow(void);
 
 u8 *Inventory_GetEquipmentEntry(u32);
-int Inventory_GetConsumableId(u32);
+int Inventory_GetAccessoryId(u32);
 void ScrollingDialogue_SetScript(const u8 *);
 void MessageWindow_SetMessageTable(const void *);
 void MessageWindow_ShowMessage(u32);
@@ -51,7 +52,7 @@ void Presentation_SetItemGraphic(struct SelectionMenu *p, struct AnimSprite *q, 
 void SelectionMenu_SetCallback(struct SelectionMenu *p, void (*v)(struct SelectionMenu *));
 u32 SelectionMenu_ConsumeCallbackFlag(struct SelectionMenu *p);
 void Presentation_UpdateActorGraphic(struct SelectionMenu *p, const u8 *fallback);
-void Presentation_ShowItemDescription(struct SelectionMenuItem *item, const u8 *messages);
+void Presentation_ShowItemDescription(const struct AccessoryDefinition *item, const u8 *messages);
 void Presentation_UpdateItemGraphic(struct SelectionMenu *p, const u8 *fallback);
 void SelectionMenu_CallConfirmScript(struct SelectionMenu *p);
 void SelectionMenu_PlaySelectionSound(void *p, int selection);
@@ -114,10 +115,10 @@ void SelectionMenu_SetActorIcon(struct SelectionMenu *p, struct AnimSprite *q, u
 
 void Presentation_SetItemGraphic(struct SelectionMenu *p, struct AnimSprite *q, u32 item)
 {
-    int index = Inventory_GetConsumableId(item);
+    int index = Inventory_GetAccessoryId(item);
     if (index >= 0) {
-        struct SelectionMenuItem *entry = &gConsumableDefinitions[index];
-        Anim_LoadKeyframe(q, &p->iconResource, (u16)(entry->graphic + 0x121), 0);
+        const struct AccessoryDefinition *entry = &gAccessoryDefinitions[index];
+        Anim_LoadKeyframe(q, &p->iconResource, (u16)(entry->id + 0x121), 0);
         q->flags &= ~1;
     } else
         q->flags |= 1;
@@ -162,21 +163,21 @@ void Presentation_UpdateActorGraphic(struct SelectionMenu *p, const u8 *fallback
     }
 }
 
-void Presentation_ShowItemDescription(struct SelectionMenuItem *item, const u8 *messages)
+void Presentation_ShowItemDescription(const struct AccessoryDefinition *item, const u8 *messages)
 {
     s32 descriptions = Script_ParseStringRef(messages) + 0x30;
     MessageWindow_SetMessageTable(messages);
-    MessageWindow_ShowMessage(item->graphic);
+    MessageWindow_ShowMessage(item->id);
     ScrollingDialogue_SetNumberArgument(0, 0);
     ScrollingDialogue_SetNumberArgument(1, 999);
-    ScrollingDialogue_SetScript(Text_LookupString(descriptions + item->graphic));
+    ScrollingDialogue_SetScript(Text_LookupString(descriptions + item->id));
 }
 
 void Presentation_UpdateItemGraphic(struct SelectionMenu *p, const u8 *fallback)
 {
-    int index = Inventory_GetConsumableId(p->selectedSlot);
+    int index = Inventory_GetAccessoryId(p->selectedSlot);
     if (index >= 0) {
-        Presentation_ShowItemDescription(&gConsumableDefinitions[index], p->itemMessages);
+        Presentation_ShowItemDescription(&gAccessoryDefinitions[index], p->itemMessages);
         AnimSprite_Show(&p->highlight);
         Anim_LoadKeyframe(&p->highlight, &p->iconResource, 0x18a, 0);
     } else {
@@ -238,12 +239,12 @@ int SelectionMenu_ConfigureLayers(int value, int mode)
 
 void SelectionMenu_HandleHorizontalInput(struct SelectionMenu *p)
 {
-    if ((gPadState[1] & 0x20) && p->horizontalChoice == 1) {
+    if ((gPadState[0].pressed & DPAD_LEFT) && p->horizontalChoice == 1) {
         p->horizontalChoice = 0;
         Anim_LoadKeyframe(&p->cursors[2], &p->panelResource, 0x4b, 0);
         Sound_PlaySong(0xdc);
     }
-    if ((gPadState[1] & 0x10) && p->horizontalChoice == 0) {
+    if ((gPadState[0].pressed & DPAD_RIGHT) && p->horizontalChoice == 0) {
         p->horizontalChoice = 1;
         Anim_LoadKeyframe(&p->cursors[2], &p->panelResource, 0x4c, 0);
         Sound_PlaySong(0xdc);
@@ -323,7 +324,7 @@ void SelectionMenu_PositionInventoryMarkers(struct SelectionMenu *p)
     for (i = 0; i < 8; i++) {
         struct AnimSprite *g = &p->markers[i];
         if (i <= 7)
-            index = *(i + gGameState->inventory);
+            index = *(i + gGameState->equippedSlots);
         else
             index = -1;
         if (index >= 0) {
@@ -341,7 +342,7 @@ void SelectionMenu_PositionEquipmentMarkers(struct SelectionMenu *p)
     for (i = 0; i < 8; i++) {
         struct AnimSprite *g = &p->markers[i];
         if (i <= 3)
-            index = *(i + gGameState->party);
+            index = *(gGameState->equippedAccessorySlots + i);
         else
             index = -1;
         if (index >= 0) {
@@ -552,7 +553,7 @@ void SelectionMenu_ActorAvailability(struct SelectionMenu *p)
     p->availableSlots = 0xFFFF;
     state = gGameState;
     for (i = 0; i < 8; i++) {
-        s16 slot = state->inventory[i];
+        s16 slot = state->equippedSlots[i];
         if (slot >= 0)
             p->availableSlots &= ~(1 << slot);
     }
@@ -573,12 +574,12 @@ void SelectionMenu_ItemAvailability(struct SelectionMenu *p)
     int i;
     p->availableSlots = 0xFFFF;
     for (i = 0; i < 16; i++) {
-        int index = Inventory_GetConsumableId(i);
+        int index = Inventory_GetAccessoryId(i);
         if (index < 0) {
             p->availableSlots &= ~(1 << i);
-        } else if (!gConsumableDefinitions[index].available) {
+        } else if (!gAccessoryDefinitions[index].forgeRank) {
             p->availableSlots &= ~(1 << i);
-        } else if (GameState_IsConsumableSlotEquipped(i)) {
+        } else if (GameState_IsAccessorySlotEquipped(i)) {
             p->availableSlots &= ~(1 << i);
         }
     }
@@ -616,58 +617,61 @@ void SelectionMenu_RefreshItemPage(struct SelectionMenu *p)
     Presentation_UpdateItemGraphic(p, Text_LookupString(Script_ParseStringRef(p->promptMessages)));
 }
 
+enum GridDirection { GRID_UP = 1, GRID_DOWN = 2, GRID_LEFT = 4, GRID_RIGHT = 8 };
+
 int SelectionMenu_NavigateGrid(struct SelectionMenu *p)
 {
     int index = p->selectedSlot;
     int direction = 0;
-    int pressedUp = gPadState[1] & 0x40;
-    u16 *held = gPadState;
-    u32 keys;
+    int pressedUp = gPadState[0].pressed & DPAD_UP;
+    const struct RuntimePadState *pad = gPadState;
+    u32 horizontal;
     if (pressedUp)
-        direction = 1;
-    else if (gPadState[1] & 0x80)
-        direction = 2;
-    else if (gPadState[1] & 0x20)
-        direction = 4;
-    else if (gPadState[1] & 0x10)
-        direction = 8;
+        direction = GRID_UP;
+    else if (gPadState[0].pressed & DPAD_DOWN)
+        direction = GRID_DOWN;
+    else if (gPadState[0].pressed & DPAD_LEFT)
+        direction = GRID_LEFT;
+    else if (gPadState[0].pressed & DPAD_RIGHT)
+        direction = GRID_RIGHT;
+    /* A new press takes priority over a held direction. */
     if (!direction) {
         if (p->repeatTicks > 7) {
-            if (*held & 0x40)
-                direction = 1;
-            else if (*held & 0x80)
-                direction = 2;
-            keys = *held;
-            if (keys & 0x20)
-                direction |= 4;
+            if (pad->held & DPAD_UP)
+                direction = GRID_UP;
+            else if (pad->held & DPAD_DOWN)
+                direction = GRID_DOWN;
+            horizontal = pad->held;
+            if (horizontal & DPAD_LEFT)
+                direction |= GRID_LEFT;
             else {
-                int left = 0x10;
-                left &= keys;
-                if (left)
-                    direction |= 8;
+                int right = DPAD_RIGHT;
+                right &= horizontal;
+                if (right)
+                    direction |= GRID_RIGHT;
             }
-        } else if (gPadState[0] & 0xf0)
+        } else if (gPadState[0].held & DPAD_ANY)
             p->repeatTicks++;
     }
-    if (direction & 1) {
+    if (direction & GRID_UP) {
         if (!(index >> 2))
             index = (index & 3) + 12;
         else
             index -= 4;
         p->repeatTicks = 0;
-    } else if (direction & 2) {
+    } else if (direction & GRID_DOWN) {
         if ((index >> 2) == 3)
             index &= 3;
         else
             index += 4;
         p->repeatTicks = 0;
-    } else if (direction & 4) {
+    } else if (direction & GRID_LEFT) {
         if (!(index & 3))
             index = (index & 0xfc) + 3;
         else
             index--;
         p->repeatTicks = 0;
-    } else if (direction & 8) {
+    } else if (direction & GRID_RIGHT) {
         if ((index & 3) == 3)
             index &= 0xfc;
         else
@@ -685,8 +689,8 @@ void SelectionMenu_Choose(struct SelectionMenu *p)
         case 0:
             if (SelectionMenu_ConsumeCallbackFlag(p))
                 SelectionMenu_RefreshActorPage(p);
-            if (gPadState[0] & SELECT_BUTTON) {
-                if (gPadState[1] & A_BUTTON) {
+            if (gPadState[0].held & SELECT_BUTTON) {
+                if (gPadState[0].pressed & A_BUTTON) {
                     if (++p->statisticsPage > 2)
                         p->statisticsPage = 0;
                     Sound_PlaySong(SE_MENU_CURSOR);
@@ -700,14 +704,14 @@ void SelectionMenu_Choose(struct SelectionMenu *p)
                     Sound_PlaySong(SE_MENU_CURSOR);
                     Presentation_UpdateActorGraphic(p, 0);
                 }
-                if (gPadState[1] & A_BUTTON) {
+                if (gPadState[0].pressed & A_BUTTON) {
                     if (*Inventory_GetEquipmentEntry(p->selectedSlot) != 255 &&
                         ((1 << p->selectedSlot) & p->availableSlots))
                         SelectionMenu_StartAnimateChoice(p);
                     else
                         Sound_PlaySong(SE_MENU_DENIED);
                     return;
-                } else if (gPadState[1] & B_BUTTON) {
+                } else if (gPadState[0].pressed & B_BUTTON) {
                     SelectionMenu_Back(p);
                     return;
                 }
@@ -717,8 +721,8 @@ void SelectionMenu_Choose(struct SelectionMenu *p)
         case 1:
             if (SelectionMenu_ConsumeCallbackFlag(p))
                 SelectionMenu_RefreshItemPage(p);
-            if (gPadState[0] & SELECT_BUTTON) {
-                if (gPadState[1] & A_BUTTON) {
+            if (gPadState[0].held & SELECT_BUTTON) {
+                if (gPadState[0].pressed & A_BUTTON) {
                     if (++p->statisticsPage > 2)
                         p->statisticsPage = 0;
                     Sound_PlaySong(SE_MENU_CURSOR);
@@ -733,14 +737,14 @@ void SelectionMenu_Choose(struct SelectionMenu *p)
                     Presentation_UpdateItemGraphic(p, 0);
                 }
 
-                if (gPadState[1] & A_BUTTON) {
-                    if (Inventory_GetConsumableId(p->selectedSlot) >= 0 &&
+                if (gPadState[0].pressed & A_BUTTON) {
+                    if (Inventory_GetAccessoryId(p->selectedSlot) >= 0 &&
                         ((1 << p->selectedSlot) & p->availableSlots))
                         SelectionMenu_StartAnimateChoice(p);
                     else
                         Sound_PlaySong(SE_MENU_DENIED);
                     return;
-                } else if (gPadState[1] & B_BUTTON) {
+                } else if (gPadState[0].pressed & B_BUTTON) {
                     SelectionMenu_Back(p);
                     return;
                 }
@@ -799,15 +803,15 @@ void SelectionMenu_ReviewChoice(struct SelectionMenu *p)
         AnimSprite_Hide(&p->highlight);
         ScrollingDialogue_ClearScript();
     }
-    if (gPadState[0] & SELECT_BUTTON) {
-        if (gPadState[1] & A_BUTTON) {
+    if (gPadState[0].held & SELECT_BUTTON) {
+        if (gPadState[0].pressed & A_BUTTON) {
             if (++p->statisticsPage > 2)
                 p->statisticsPage = 0;
             Sound_PlaySong(SE_MENU_CURSOR);
         }
     } else {
         SelectionMenu_HandleHorizontalInput(p);
-        if (gPadState[1] & A_BUTTON) {
+        if (gPadState[0].pressed & A_BUTTON) {
             if (!p->horizontalChoice) {
                 Sound_PlaySong(SE_MENU_CONFIRM);
                 SelectionMenu_SetCallback(p, SelectionMenu_Confirm);
@@ -817,7 +821,7 @@ void SelectionMenu_ReviewChoice(struct SelectionMenu *p)
             p->cursors[2].flags |= 1;
             SelectionMenu_Back(p);
             return;
-        } else if (gPadState[1] & B_BUTTON) {
+        } else if (gPadState[0].pressed & B_BUTTON) {
             AnimSprite_Hide(&p->icons[18]);
             p->cursors[2].flags |= 1;
             SelectionMenu_Back(p);

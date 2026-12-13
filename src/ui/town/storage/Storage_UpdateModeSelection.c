@@ -28,7 +28,7 @@ void Storage_UpdateCursorPosition(struct SceneInputGridView *, void *);
 void Storage_UpdateModeSelection(struct StorageCategoryMenu *p)
 {
     Storage_SetInteractionMode(p, 1);
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         Sound_PlaySong(0xDD);
         Storage_SetCategoryPalette(p, p->colors);
         switch (p->grid.selection) {

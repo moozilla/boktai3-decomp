@@ -55,7 +55,7 @@ def proc_6553():                       # the crawl's last page has been shown
     spawn sub_082284B4(name=0x5f25, delay=130):   # a 130-frame timer
         e:
             sub_08227D1C(0)
-            door_transition_951(scene=proc_6554, entrance=58, 570)
+            door_transition_menu(scene=proc_6554, entrance=58, stage=570)
 ```
 
 `sub_08034030` is the crawl object: it pages through the strings from 2157
@@ -75,10 +75,10 @@ def proc_6555():                       # the entrances: position, then (on arriv
 
 def proc_6556():                       # where each part continues to
     match appearance_point:
-        case 58: door_transition_943(scene=proc_6554, entrance=47, 570, 0, 0)
-        case 47: door_transition_943(scene=proc_6554, entrance=59, 570, 0, 0)
-        case 59: door_transition_943(scene=proc_6554, entrance=60, 570, 0, 0)
-        case 60: door_transition_943(scene=proc_6559, entrance=61, 4, 0, 0)
+        case 58: door_transition_immediate(scene=proc_6554, entrance=47, stage=570, before_arrival=0, before_load=0)
+        case 47: door_transition_immediate(scene=proc_6554, entrance=59, stage=570, before_arrival=0, before_load=0)
+        case 59: door_transition_immediate(scene=proc_6554, entrance=60, stage=570, before_arrival=0, before_load=0)
+        case 60: door_transition_immediate(scene=proc_6559, entrance=61, stage=4, before_arrival=0, before_load=0)
 
 def proc_6557():                       # Vanargand, by entrance
     match appearance_point:
@@ -158,8 +158,8 @@ character). `proc_1683`–`1685` add ScriptKeyframe sprites (actor_name_of
 ## 6559 and on
 
 The title card is the crawl object again (string 2171, "BOKTAI 3 SABATA'S
-COUNTERATTACK"); its end runs `proc_542` and `door_transition_951(scene=proc_2698,
-entrance=1, 7)`. Scene 2698 opens with cutscene 5 ("???: "..."", Otenko
+COUNTERATTACK"); its end runs `proc_542` and `door_transition_menu(scene=proc_2698,
+entrance=1, stage=7)`. Scene 2698 opens with cutscene 5 ("???: "..."", Otenko
 waking Django) and the tutorial.
 
 ## What this showed

@@ -178,7 +178,8 @@ struct RoomActor {
     struct ContactPosition previousPosition;
     s32 counter304; /* SceneActorBehavior_TestDefeated records a defeat while it is positive */
     u32 profileId;
-    u32 particleTimer;
+    u16 particleTimer; /* Counts down after a hit, emitting a spark every four frames. */
+    u8 unknown30E[2];
     struct ContactPosition reactionStart,
         reactionEnd; /* +0x310/+0x318: reaction position snapshots. */
     u8 shadow[0xAC]; /* +0x320: first byte gates the shadow enable/disable API. */

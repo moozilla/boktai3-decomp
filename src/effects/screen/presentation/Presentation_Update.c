@@ -34,7 +34,7 @@ s32 Presentation_Update(struct PresentationSequence *p)
             ScreenTransition_SendCommand(1, 4, 4, 4, 4, 0xffff, 0);
             p->result = 0;
             p->exitTimer = 1;
-        } else if (p->timer > 16 && (gPadState[1] & 11)) {
+        } else if (p->timer > 16 && (gPadState[0].pressed & (A_BUTTON | B_BUTTON | START_BUTTON))) {
             ScreenTransition_SendCommand(1, 4, 4, 4, 4, 0xffff, 0);
             p->result = 1;
             p->exitTimer = 1;

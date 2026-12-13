@@ -24,7 +24,7 @@ s32 PileTrap_Update(struct SceneMarker *b)
             Collider_Refresh(&b->collider);
         }
         PileTrap_DecrementDuration(b);
-        if (gGameState->unk77C <= 0)
+        if (gGameState->carriedSoll <= 0)
             b->colliderState = 2;
         b->state++;
     } else if (b->colliderState == 1) {

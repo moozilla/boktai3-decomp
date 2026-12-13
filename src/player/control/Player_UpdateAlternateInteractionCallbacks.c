@@ -65,7 +65,7 @@ void Player_UpdateAlternateInteractionCallbacks(struct Player *p)
         case 1: {
             s32 mode;
             if (p->statusFlags & 0x10)
-                Player_AccumulateAction(p, gGameState->unk876);
+                Player_AccumulateAction(p, gGameState->sunLevel);
             if (Player_CanUseSceneFeature(p)) {
                 Player_UpdateTimedScriptEvent(p);
                 Player_TickModeParticles(p);

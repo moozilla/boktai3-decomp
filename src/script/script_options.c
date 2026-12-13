@@ -61,7 +61,7 @@ void ClockDisplay_DrawBaseTime(s32 layer)
 {
     s32 hour = SunClock_GetBaseHour();
     s32 minute = SunClock_GetBaseMinute();
-    s32 value = gGameState->clockDisplayValue;
+    s32 value = gGameState->bikePoints;
     Text_DrawNumber(layer, 24, 0, hour, 17, 2, 0);
     Text_DrawNumber(layer, 27, 0, minute, 17, 2, 0);
     Text_DrawNumber(layer, 24, 1, value, 17, 4, 0);
@@ -82,22 +82,22 @@ void StateFlags_SetCategoryBit(u32 category, u32 bit)
     u32 mask = 1 << bit;
     switch (category) {
         case 0:
-            gGameState->unk7B8[0] |= mask;
+            gGameState->unlockedBikeParts[BIKE_FRONT] |= mask;
             break;
         case 1:
-            gGameState->unk7B8[2] |= mask;
+            gGameState->unlockedBikeParts[BIKE_BODY] |= mask;
             break;
         case 2:
-            gGameState->unk7B8[1] |= mask;
+            gGameState->unlockedBikeParts[BIKE_TIRE] |= mask;
             break;
         case 3:
-            gGameState->unk7B8[3] |= mask;
+            gGameState->unlockedBikeParts[BIKE_SPECIAL] |= mask;
             break;
         case 4:
-            gGameState->unk81C |= mask;
+            gGameState->unlockedBikeOptions |= mask;
             break;
         case 5:
-            gGameState->unk7F8 |= mask;
+            gGameState->unlockedBikeColors |= mask;
             break;
     }
 }
@@ -115,17 +115,17 @@ u32 StateFlags_GetCategoryBit(u32 category, u32 bit)
     u32 mask = 1 << bit;
     switch (category) {
         case 0:
-            return gGameState->unk7B8[0] & mask;
+            return gGameState->unlockedBikeParts[BIKE_FRONT] & mask;
         case 1:
-            return gGameState->unk7B8[2] & mask;
+            return gGameState->unlockedBikeParts[BIKE_BODY] & mask;
         case 2:
-            return gGameState->unk7B8[1] & mask;
+            return gGameState->unlockedBikeParts[BIKE_TIRE] & mask;
         case 3:
-            return gGameState->unk7B8[3] & mask;
+            return gGameState->unlockedBikeParts[BIKE_SPECIAL] & mask;
         case 4:
-            return gGameState->unk81C & mask;
+            return gGameState->unlockedBikeOptions & mask;
         case 5:
-            return gGameState->unk7F8 & mask;
+            return gGameState->unlockedBikeColors & mask;
     }
     return 0;
 }

@@ -12,7 +12,7 @@
 
 /* Tentative inventory display family, inferred from slot and item consumers. */
 
-s32 GameState_GetUnlockEntry(s32);
+s32 Frame_GetAction(s32);
 
 void ActionRecord_CopyFromEntry(struct SceneValueEquipment *, void *);
 
@@ -26,14 +26,14 @@ s32 InventoryPanel_CreateEntry(s32 *out, s32 position, s32 index, s32 slotMode, 
     if (slotMode) {
         if (index > 7) {
             kind = 4;
-            data[0] = GameState_GetUnlockEntry(*(gGameState->inventory + index)) - 1;
+            data[0] = Frame_GetAction(*(gGameState->equippedSlots + index)) - 1;
         } else {
             kind = 0;
-            equipment = Inventory_GetEquipmentEntry(*(gGameState->inventory + index));
+            equipment = Inventory_GetEquipmentEntry(*(gGameState->equippedSlots + index));
             ActionRecord_CopyFromEntry(equipment, data);
         }
     } else if (kind == 4) {
-        data[0] = GameState_GetUnlockEntry(index) - 1;
+        data[0] = Frame_GetAction(index) - 1;
     } else {
         kind = 0;
         equipment = Inventory_GetEquipmentEntry(index);
@@ -83,8 +83,7 @@ static inline void HideSelected(struct MenuDisplay *p, s32 x, s32 y)
     Hud_FillDigitCells(3, x, y, 0);
 }
 
-s32 InventoryPanel_UpdateSelectedUnlock(struct MenuDisplay *p, s32 x, s32 y, s32 query,
-                                        s32 position)
+s32 InventoryPanel_UpdateSelectedFrame(struct MenuDisplay *p, s32 x, s32 y, s32 query, s32 position)
 {
     s32 value;
     s32 kind = InventoryPanel_CreateEntry(&value, position, gGameState->itemSlot, 1, 0);
@@ -127,7 +126,7 @@ s32 InventoryPanel_UpdateSelectedEquipment(struct MenuDisplay *p, s32 x, s32 y, 
     return value;
 }
 
-s32 InventoryPanel_UpdateSelectedUnlock(struct MenuDisplay *, s32, s32, s32, s32);
+s32 InventoryPanel_UpdateSelectedFrame(struct MenuDisplay *, s32, s32, s32, s32);
 
 s32 InventoryPanel_UpdateSelectedEquipment(struct MenuDisplay *, s32, s32, s32, s32);
 
@@ -142,20 +141,20 @@ static inline void DrawComparison(struct MenuDisplay *p, s32 x, s32 y, s32 value
         InventoryPanel_SetEntryRow(p, x, y, old, 0, 0x47);
 }
 
-void InventoryPanel_DrawStatComparison(struct MenuDisplay *p, s32 unlock, s32 equipment,
+void InventoryPanel_DrawStatComparison(struct MenuDisplay *p, s32 frame, s32 equipment,
                                        s32 selected, s32 active, s32 position)
 {
     s32 value, old, delta, item, kind;
     if (active) {
         if (gGameState->itemSlot <= 7) {
-            item = *(gGameState->inventory + gGameState->itemSlot);
+            item = *(gGameState->equippedSlots + gGameState->itemSlot);
             kind = 0;
         } else {
-            item = *(gGameState->inventory + gGameState->itemSlot);
+            item = *(gGameState->equippedSlots + gGameState->itemSlot);
             kind = 4;
         }
         if (InventoryPanel_CreateEntry(&value, position, item, 0, kind) < 0) {
-            InventoryPanel_UpdateSelectedUnlock(p, 8, 3, 0, 0);
+            InventoryPanel_UpdateSelectedFrame(p, 8, 3, 0, 0);
             InventoryPanel_UpdateSelectedEquipment(p, 8, 4, 0, 0);
         } else if (kind == 0) {
             old = InventoryPanel_UpdateSelectedEquipment(p, 0, 0, 1, 0);
@@ -163,21 +162,21 @@ void InventoryPanel_DrawStatComparison(struct MenuDisplay *p, s32 unlock, s32 eq
             Hud_FillDigitCells(3, 8, 3, 0);
             DrawComparison(p, 8, 4, value, delta, old);
         } else {
-            old = InventoryPanel_UpdateSelectedUnlock(p, 0, 0, 1, 0);
+            old = InventoryPanel_UpdateSelectedFrame(p, 0, 0, 1, 0);
             delta = value - old;
             Hud_FillDigitCells(3, 8, 4, 0);
             DrawComparison(p, 8, 3, value, delta, old);
         }
     } else if (selected) {
         if (gGameState->itemSlot <= 7) {
-            item = *(gGameState->inventory + gGameState->itemSlot);
+            item = *(gGameState->equippedSlots + gGameState->itemSlot);
             kind = 0;
         } else {
-            item = *(gGameState->inventory + gGameState->itemSlot);
+            item = *(gGameState->equippedSlots + gGameState->itemSlot);
             kind = 4;
         }
         if (InventoryPanel_CreateEntry(&value, position, item, 0, kind) < 0) {
-            InventoryPanel_UpdateSelectedUnlock(p, 8, 3, 0, 0);
+            InventoryPanel_UpdateSelectedFrame(p, 8, 3, 0, 0);
             InventoryPanel_UpdateSelectedEquipment(p, 8, 4, 0, 0);
         } else if (kind == 0) {
             old = InventoryPanel_UpdateSelectedEquipment(p, 0, 0, 1, 0);
@@ -185,14 +184,14 @@ void InventoryPanel_DrawStatComparison(struct MenuDisplay *p, s32 unlock, s32 eq
             Hud_FillDigitCells(3, 8, 3, 0);
             DrawComparison(p, 8, 4, value, delta, old);
         } else {
-            old = InventoryPanel_UpdateSelectedUnlock(p, 0, 0, 1, 0);
+            old = InventoryPanel_UpdateSelectedFrame(p, 0, 0, 1, 0);
             delta = value - old;
             Hud_FillDigitCells(3, 8, 4, 0);
             DrawComparison(p, 8, 3, value, delta, old);
         }
     } else if (equipment) {
         if (InventoryPanel_CreateEntry(&value, position, p->hud.actionCursor, 0, 0) < 0) {
-            InventoryPanel_UpdateSelectedUnlock(p, 8, 3, 0, 0);
+            InventoryPanel_UpdateSelectedFrame(p, 8, 3, 0, 0);
             InventoryPanel_UpdateSelectedEquipment(p, 8, 4, 0, 0);
         } else {
             old = InventoryPanel_UpdateSelectedEquipment(p, 0, 0, 1, 0);
@@ -200,11 +199,11 @@ void InventoryPanel_DrawStatComparison(struct MenuDisplay *p, s32 unlock, s32 eq
             Hud_FillDigitCells(3, 8, 3, 0);
             DrawComparison(p, 8, 4, value, delta, old);
         }
-    } else if (unlock) {
+    } else if (frame) {
         if (InventoryPanel_CreateEntry(&value, 0, p->hud.actionCursor - 8, 0, 4) < 0)
-            InventoryPanel_UpdateSelectedUnlock(p, 3, 14, 0, 0);
+            InventoryPanel_UpdateSelectedFrame(p, 3, 14, 0, 0);
         else {
-            old = InventoryPanel_UpdateSelectedUnlock(p, 0, 0, 1, 0);
+            old = InventoryPanel_UpdateSelectedFrame(p, 0, 0, 1, 0);
             delta = value - old;
             DrawComparison(p, 3, 14, value, delta, old);
         }

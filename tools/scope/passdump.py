@@ -3,8 +3,7 @@
 scope.py FILE.c FUNC dump --list         the passes, in compiler order, with what each one decides
 scope.py FILE.c FUNC dump PASS [--short] [--grep RE]   the function's RTL after PASS (--short: one line
                                          per insn, label and loop note, with the C line)
-scope.py FILE.c FUNC dump --diff B.c     (or dump --diff A.c B.c) the first pass whose output differs
-                                         between the two drafts, and the insns that differ there
+scope.py FILE.c FUNC dump --diff [A.c] B.c [PASS]   show the first differing pass or just PASS
 
 Pure text functions; scope.py compiles and calls them. The comparison renumbers pseudos, labels and
 insn uids in order of first appearance, so two drafts that expand to the same RTL compare equal even
@@ -25,6 +24,8 @@ PASS_INFO = {
     "flow": ("f", "flow: life analysis, REG_DEAD notes, refs and live lengths, dead stores"),
     "combine": ("c", "combine: insns merged into one; regmove reads this output"),
     "regmove": ("N", "regmove: two-address ties (an output takes its dying input's register)"),
+    "sched": ("S", "ARM scheduling before register allocation"),
+    "sched2": ("R", "ARM scheduling after reload"),
     "lreg": ("l", "local-alloc: registers for values living in one block, quantity ties"),
     "greg": ("g", "global-alloc and reload: registers by priority, spills, reload choices"),
     "jump2": ("J", "jump2: cross-jumping and branch cleanup after reload"),
@@ -70,31 +71,51 @@ def items(section):
     return out
 
 
+_DELIM = re.compile(r'"(?:[^"\\]|\\.)*"|[()]')
+_NOTE = re.compile(r"\(expr_list:(REG_(?:DEAD|UNUSED|EQUAL|EQUIV))\s+")
+
+
+def operand_end(text, start):
+    """Exclusive end of one RTL operand. Quoted symbols can contain parentheses."""
+    if text[start:start + 1] != "(":
+        word = re.match(r"[^\s)]+", text[start:])
+        return start + word.end() if word else start
+    depth = 0
+    for m in _DELIM.finditer(text, start):
+        if m[0] == "(":
+            depth += 1
+        elif m[0] == ")":
+            depth -= 1
+            if depth == 0:
+                return m.end()
+    return len(text)
+
+
 def pattern(body):
-    """An insn's pattern on one line, with its REG_DEAD/REG_UNUSED/REG_EQUAL/REG_EQUIV notes kept short
-    (regmove and allocation decisions read them)."""
-    head = re.match(r"\((?:insn|jump_insn|call_insn)(?:/\w)* \d+ \d+ \d+ ", body)
-    rest = body[head.end():] if head else body
-    depth, i = 0, 0
-    for i, ch in enumerate(rest):  # the pattern is the first balanced s-expression
-        depth += (ch == "(") - (ch == ")")
-        if depth == 0 and ch == ")":
-            break
-    pat = re.sub(r"\s+", " ", rest[:i + 1]).strip()
-    notes = re.findall(r"\(expr_list:(REG_\w+) (\([^()]*(?:\([^()]*\))*[^()]*\)|\S+)", rest[i + 1:])
-    keep = [k + " " + re.sub(r"\s+", " ", v) for k, v in notes
-            if k in ("REG_DEAD", "REG_UNUSED", "REG_EQUAL", "REG_EQUIV")]
+    """One pattern with complete lifetime and equivalence notes.
+
+    Nested plus/symbol and memory expressions in REG_EQUAL distinguish
+    otherwise identical insns, even when they have the same outer mode.
+    """
+    head = re.match(r"\((?:insn|jump_insn|call_insn)(?:/\w)* \d+ \d+ \d+\s+", body)
+    start = head.end() if head else 0
+    end = operand_end(body, start)
+    pat = " ".join(body[start:end].split())
+    keep = []
+    for m in _NOTE.finditer(body, end):
+        value = body[m.end():operand_end(body, m.end())]
+        keep.append(m[1] + " " + " ".join(value.split()))
     return pat + ("  ; " + ", ".join(keep) if keep else "")
 
 
-def canonical(stream):
-    """STREAM's texts with pseudo numbers (>= 16), label uids and insn uids renumbered in order of first
+def canonical(stream, first_pseudo=16):
+    """STREAM's texts with pseudo numbers (>= first_pseudo), label uids and insn uids renumbered in order of first
     appearance: [(kind, text)]."""
     regs, labels = {}, {}
 
     def reg(m):
         n = int(m.group(2))
-        if n < 16:
+        if n < first_pseudo:
             return m.group(0)
         return f"{m.group(1)}p{regs.setdefault(n, len(regs))})"
 
@@ -107,20 +128,20 @@ def canonical(stream):
             out.append((kind, f"L{lab(uid)}"))
             continue
         t = re.sub(r"(\(reg(?:/\w)*:\w+ )(\d+)\)", reg, text)
-        t = re.sub(r"\(label_ref (\d+)\)", lambda m: f"(label_ref L{lab(int(m.group(1)))})", t)
+        t = re.sub(r"\((label_ref(?:/\w)*(?::\w+)?) (\d+)\)", lambda m: f"({m[1]} L{lab(int(m[2]))})", t)
         t = re.sub(r"\(code_label (\d+)[^)]*\)", lambda m: f"L{lab(int(m.group(1)))}", t)
         out.append((kind, t))
     return out
 
 
-def first_divergence(a, b, passes):
+def first_divergence(a, b, passes, *, first_pseudo=16):
     """A and B: {pass: dump section text}. The first pass in PASSES whose canonical streams differ, with
     the opcodes of the difference: (pass, stream_a, stream_b, opcodes), or None when all are equal."""
     for p in passes:
         if p not in a or p not in b:
             continue
         sa, sb = items(a[p]), items(b[p])
-        ca, cb = canonical(sa), canonical(sb)
+        ca, cb = canonical(sa, first_pseudo), canonical(sb, first_pseudo)
         if ca != cb:
             ops = [o for o in difflib.SequenceMatcher(None, ca, cb, autojunk=False).get_opcodes() if o[0] != "equal"]
             return p, sa, sb, ops
@@ -136,12 +157,14 @@ def describe(stream, line_of=None):
     return out
 
 
-def divergence_report(found, name_a, name_b, all_diffs=None, limit=40):
+def divergence_report(found, name_a, name_b, all_diffs=None, limit=40, *, selected=None):
     """Printable lines for first_divergence's result."""
     if found is None:
-        return [f"{name_a} and {name_b}: the same RTL after every pass (up to pseudo, label and uid numbering)"]
+        where = selected or "every pass"
+        return [f"{name_a} and {name_b}: the same RTL after {where} (up to pseudo, label and uid numbering)"]
     p, sa, sb, ops = found
-    lines = [f"first pass that differs: {p} ({PASS_INFO.get(p, ('', ''))[1]})"]
+    heading = "selected pass" if selected else "first pass that differs"
+    lines = [f"{heading}: {p} ({PASS_INFO.get(p, ('', ''))[1]})"]
     if all_diffs:
         lines.append("  differing insns per pass: " + ", ".join(f"{q} {n}" for q, n in all_diffs))
     shown = 0
@@ -158,12 +181,12 @@ def divergence_report(found, name_a, name_b, all_diffs=None, limit=40):
     return lines
 
 
-def diff_counts(a, b, passes):
+def diff_counts(a, b, passes, *, first_pseudo=16):
     """[(pass, number of differing items)] for every pass both have."""
     out = []
     for p in passes:
         if p in a and p in b:
-            ca, cb = canonical(items(a[p])), canonical(items(b[p]))
+            ca, cb = canonical(items(a[p]), first_pseudo), canonical(items(b[p]), first_pseudo)
             n = sum(max(i2 - i1, j2 - j1) for t, i1, i2, j1, j2 in
                     difflib.SequenceMatcher(None, ca, cb, autojunk=False).get_opcodes() if t != "equal")
             out.append((p, n))

@@ -1,8 +1,8 @@
 #include "bosses/vanargand/scene_departure_display.h"
 #include "engine/video/render.h"
+#include "scene/camera/scene_camera.h"
 #include "scene/actor/scene_actors.h"
 
-extern struct Camera *gSceneCamera;
 void VanargandHead_InitSecondaryCollider(void *, s32);
 void VanargandHead_InitCollider(struct DepartureActor *);
 void VanargandHead_InitContactCollider(struct DepartureActor *, s32);

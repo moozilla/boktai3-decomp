@@ -44,7 +44,7 @@ s32 Otenko_OnStateEffectUpdate(u32 context, struct OtenkoActor *actor)
         pos = &npc->projection.position;
         dst = (struct ContactPosition *)npc->display.position;
         height = npc->projection.height;
-        dst->x = (pos->x >> 12) - gSceneCamera->x;
+        dst->x = (pos->x >> 12) - gSceneCamera->scroll.x;
         dst->y = ((pos->z + (pos->y + height)) >> 12) + 0x60;
         dst->z = pos->z >> 12;
         {
@@ -95,7 +95,7 @@ s32 Otenko_OnStateEffectUpdate(u32 context, struct OtenkoActor *actor)
                     struct ScenePoolVec32 *projected = &npc->projection.position;
                     struct ContactPosition *pos = &position;
                     s32 height = npc->projection.height;
-                    pos->x = (projected->x >> 12) - gSceneCamera->x;
+                    pos->x = (projected->x >> 12) - gSceneCamera->scroll.x;
                     pos->y = ((projected->z + (projected->y + height)) >> 12) + 0x60;
                     pos->z = projected->z >> 12;
                     origin.value =

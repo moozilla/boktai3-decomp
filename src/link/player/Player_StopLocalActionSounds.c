@@ -5,7 +5,7 @@
 void Sound_StopSong(u32);
 void Player_StopLocalActionSounds(struct Player *p)
 {
-    if (p->slot == SceneActorDamage_LocalPlayer()) {
+    if (p->slot == LinkSession_GetLocalPlayer()) {
         if (p->actionMode != 6) {
             Sound_StopSong(0xd8);
         } else {

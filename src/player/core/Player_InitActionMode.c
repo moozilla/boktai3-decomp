@@ -50,7 +50,7 @@ s32 Player_InitActionMode(struct Player *p)
     p->unk45C = 1;
     ActorSequence_Begin(p, 0, 0);
     p->pendingCallback = NULL;
-    p->inputKeys = &gPadState[p->slot].held;
+    p->inputKeys = &gPadState[p->slot];
     Player_ClearDirectionHistory(p);
     if (p->slot == 0) {
         p->sceneMode = gPlayerInteractionMode;

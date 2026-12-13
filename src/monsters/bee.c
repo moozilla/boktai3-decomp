@@ -46,6 +46,7 @@
 #include "monsters/scene_actor_init_graphics.h"
 #include "scene/motion/scene_actor_chase_shared.h"
 #include "scene/motion/scene_actor_displacement.h"
+#include "scene/motion/scene_actor_stagger.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/motion/scene_actor_chase.h"
 #include "bosses/vanargand/vanargand_parts.h"
@@ -222,22 +223,6 @@ void SceneActorControl_ResetCollisionPhase(struct ChaseActor *);
 
 void SceneActorControl_StartPositionCurve(struct ChaseActor *, struct SceneVec *);
 
-static inline s32 Bee_ClampMotion(s32 v)
-{
-    if (v > 200)
-        return 200;
-    if (v < -200)
-        return -200;
-    return v;
-}
-
-static inline u8 Bee_IsMotionAtRest(s32 x, s32 z)
-{
-    if (!x && !z)
-        return 1;
-    return 0;
-}
-
 // confidence=low: eases saved motion before returning to idle.
 
 static inline void Bee_SetRouteFlags(struct Bee *body, u32 mask)
@@ -248,45 +233,13 @@ static inline void Bee_SetRouteFlags(struct Bee *body, u32 mask)
 void Bee_UpdateMovementStop(struct ChaseActor *actor)
 {
     struct Bee *body = actor->base.context;
-    s32 x, z;
-    s16 *priorX, *priorZ;
     if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
-        u32 value = 0x20;
-        value |= actor->base.motionFlags;
-        actor->base.motionFlags = value;
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
-        {
-            u32 mask = ~0x100;
-            actor->base.motionFlags = mask & actor->base.motionFlags;
-        }
+        SceneActorStagger_Begin(actor);
+        SceneActorChase_ClearMotionFlags(actor, 0x100);
     }
     MonsterInit_SetStatusFlags(actor, 0x100000);
-    {
-        s32 difference = actor->base.reactionStart.x - actor->base.reactionEnd.x;
-        priorX = &actor->base.reactionEnd.x;
-        x = SceneActorDisplacement_Quarter(difference);
-    }
-    {
-        s32 difference = actor->base.reactionStart.z - actor->base.reactionEnd.z;
-        priorZ = &actor->base.reactionEnd.z;
-        z = SceneActorDisplacement_Quarter(difference);
-    }
-    x = Bee_ClampMotion(x);
-    z = Bee_ClampMotion(z);
-    actor->base.body.motion.x += x;
-    actor->base.body.motion.z += z;
-    *priorX += x;
-    *priorZ += z;
-    if (Bee_IsMotionAtRest(x, z)) {
-        actor->base.stepDone = 1;
-        {
-
-            struct BeeSignedFlag *f = (void *)&actor->base.motionFlags;
-            s32 m = ~0x20;
-            m &= (u16)f->bits;
-            f->bits = m;
-        }
-        SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x80);
+    if (SceneActorDisplacement_Step(&actor->base)) {
+        SceneActorStagger_Finish(actor);
         Bee_DisableMovement(actor);
         SceneActorTerrain_EnterState(actor, 0, 2, 0);
         Bee_SetRouteFlags(body, 8);

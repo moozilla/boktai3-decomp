@@ -1,28 +1,18 @@
-#include "player/target_registry/target_registry.h"
-
-extern struct MotionTargets *volatile gSceneLinkList;
-
-static inline void orm(u32 *a, u32 m)
-{
-    *a |= m;
-}
+#include "engine/ram.h"
+#include "player/target_registry/target_registration.h"
 
 s32 TargetRegistry_RegisterSceneActor(struct MotionTarget *entry, struct ContactCollider *target,
-                                 s32 (*onTarget)(void *, s32, s32))
+                                      MotionColliderCallback onTarget)
 {
-    struct MotionTargets *list = gSceneLinkList;
-    struct MotionTarget *cursor;
+    struct MotionTargetList *list = gMotionTargetRegistry.active;
 
-    if (list == NULL)
+    if (!list)
         return 0;
     entry->target.collider = target;
-    entry->onTarget = onTarget;
-    for (cursor = list->first; cursor != NULL; cursor = cursor->next) {
-        if (cursor == entry)
-            return 1;
+    entry->onTarget.collider = onTarget;
+    if (!MotionTargetList_Contains(list, entry)) {
+        TargetRegistry_Prepend(&gMotionTargetRegistry, entry);
+        MotionTarget_SetFlag(entry, MOTION_TARGET_COLLIDER);
     }
-    entry->next = gSceneLinkList->first;
-    gSceneLinkList->first = entry;
-    orm(&entry->flags, MOTION_TARGET_COLLIDER);
     return 1;
 }

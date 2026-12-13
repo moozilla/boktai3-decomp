@@ -17,10 +17,10 @@ void PauseMenu_OnSwapSelectionUpdate(struct SceneHudState *p)
         SceneHud_ShowActionPreview(p);
     }
     MenuDisplay_UpdateActionPrompt(p, 4);
-    if (gPadState[1] & B_BUTTON) {
+    if (gPadState[0].pressed & B_BUTTON) {
         SceneHud_ReturnToActionGrid(p);
         Sound_PlaySong(0xde);
-    } else if (gPadState[1] & A_BUTTON) {
+    } else if (gPadState[0].pressed & A_BUTTON) {
         Sound_PlaySong(0xdd);
         Hud_SaveGridSelection(p->actionInput);
         p->categoryWidgets[6].flags &= ~1;

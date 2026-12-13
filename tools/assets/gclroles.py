@@ -249,7 +249,7 @@ def _body_role(lines, names, file_of):
 
 
 # calls that set up or tidy rather than say what a procedure is for
-BOOKKEEPING = {"begin_event", "end_event", "nop", "run_continue_proc", "restore_hud", "end_event_restore_hud",
+BOOKKEEPING = {"begin_event", "end_event", "configure_dungeon_routes", "run_continue_proc", "restore_hud", "end_event_restore_hud",
                "Script_ScheduleOnce", "ensure_scene_actor_manager", "print"}
 
 

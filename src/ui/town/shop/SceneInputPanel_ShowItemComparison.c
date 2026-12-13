@@ -1,8 +1,8 @@
+#include "system/inventory/accessory.h"
 #include "ui/widgets/scene_input_compare.h"
 #include "ui/hud/scene_hud_map.h"
 #include "ui/widgets/scene_input_grid.h"
-void SceneInputPanel_ShowItemComparison(struct AnimSprite *primary,
-                                        struct AnimSprite *secondary,
+void SceneInputPanel_ShowItemComparison(struct AnimSprite *primary, struct AnimSprite *secondary,
                                         struct AnimSpriteResource *resource,
                                         const struct SceneInputItemDescriptor *candidate,
                                         s32 referenceIndex)
@@ -11,14 +11,14 @@ void SceneInputPanel_ShowItemComparison(struct AnimSprite *primary,
     struct SceneInputItemDescriptor equipped;
     u32 converted[4];
     s32 primaryValue, secondaryValue;
-    void *reference;
+    const struct AccessoryDefinition *reference;
     s32 value, i, comparison;
     primaryValue = 0;
     secondaryValue = 0;
     if (referenceIndex < 0)
         reference = 0;
     else
-        reference = GameState_GetConsumableDescriptor(referenceIndex);
+        reference = GameState_GetAccessoryDefinition(referenceIndex);
     SceneInputPanel_GetEquippedValues(&primaryValue, &secondaryValue, &equipped, 0);
     if (candidate) {
         Inventory_InitEquipmentEntryFromDescriptor(candidate, converted);

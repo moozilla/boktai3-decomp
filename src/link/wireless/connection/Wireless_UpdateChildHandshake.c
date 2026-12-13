@@ -63,7 +63,7 @@ int Wireless_UpdateChildHandshake(struct Engine *p)
             rfu_clearSlot(TYPE_NI_RECV, *slot);
         }
     }
-    if (gPadState[1] & 2) {
+    if (gPadState[0].pressed & B_BUTTON) {
         p->mask |= 0x100;
         p->mask |= 1;
     }

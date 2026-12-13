@@ -320,8 +320,8 @@ export function openItems(p) {
 export function inHandSword(p) {
   const gs = p.$.gGameState;
   if (!gs || gs.itemSlot > 7) return -1;
-  const entry = gs.inventory[gs.itemSlot];
-  return entry >= 0 ? gs.itemStorage.itemRecords.equipmentEntries[entry].kind : -1;
+  const entry = gs.equippedSlots[gs.itemSlot];
+  return entry >= 0 ? gs.equipmentEntries[entry].kind : -1;
 }
 
 // Equip a sword from the pause menu by search (the menu's own state decides

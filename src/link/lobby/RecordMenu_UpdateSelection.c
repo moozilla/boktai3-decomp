@@ -40,21 +40,21 @@ void RecordMenu_UpdateSelection(struct RecordMenu *menu)
     }
 
     Palette_UpdateHighlightPulse(&menu->palette[12], &menu->pulsePhase);
-    if (gPadState[1] & DPAD_LEFT) {
+    if (gPadState[0].pressed & DPAD_LEFT) {
         if (!menu->choice) {
             menu->spriteIds[8] = 0x4B;
             menu->choice = 1;
             Sound_PlaySong(0xDC);
             AnimSprite_SelectGlyph(&menu->sprites[8], menu->resource, menu->spriteIds[8]);
         }
-    } else if (gPadState[1] & DPAD_RIGHT) {
+    } else if (gPadState[0].pressed & DPAD_RIGHT) {
         if (menu->choice) {
             menu->spriteIds[8] = 0x4C;
             menu->choice = 0;
             Sound_PlaySong(0xDC);
             AnimSprite_SelectGlyph(&menu->sprites[8], menu->resource, menu->spriteIds[8]);
         }
-    } else if (gPadState[1] & A_BUTTON) {
+    } else if (gPadState[0].pressed & A_BUTTON) {
         menu->sprites[8].displayFlags |= 1;
         LinkSession_SetSelectionResponse(menu->choice);
         RecordMenu_Begin(menu, SceneTask_UpdateTextDelay, 2);
@@ -62,7 +62,7 @@ void RecordMenu_UpdateSelection(struct RecordMenu *menu)
             Sound_PlaySong(0xDD);
         else
             Sound_PlaySong(0xDE);
-    } else if (gPadState[1] & B_BUTTON) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         menu->sprites[8].displayFlags |= 1;
         LinkSession_SetSelectionResponse(0);
         RecordMenu_Begin(menu, SceneTask_UpdateTextDelay, 2);

@@ -1,11 +1,11 @@
 #include "engine/engine_pause.h"
+#include "player/slots.h"
 #include "global.h"
 #include "scene/actor/scene_actor_registry.h"
 #include "system/game_state/game_state.h"
 #include "engine/ram.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/actor/scene_actor_behavior.h"
-extern u32 gPlayerSlotStatus[4];
 void SceneActorPlacement_HideActor(struct ChaseActor *, s32);
 void SceneActorPlacement_ShowActor(struct ChaseActor *, s32);
 void SceneActorPlacement_ConsumeShakeFlags(struct ChaseActor *);

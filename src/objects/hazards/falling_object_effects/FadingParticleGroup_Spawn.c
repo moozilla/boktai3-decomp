@@ -1,7 +1,7 @@
 #include "global.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
-#include "engine/math/monster_particle_random.h"
+#include "engine/ewram_layout.h"
 
 #include "objects/hazards/fading_particle_group.h"
 extern s16 gSineTable[];
@@ -29,23 +29,16 @@ s32 FadingParticleGroup_Spawn(u32 count, struct ContactPosition *position, s32 l
             &((struct FadingParticleManager *)gFadingParticleManager)->groups[i];
         rng = &gRandomIndex;
         if (g->active == 0) {
-            union {
-                struct FadingParticleGroup *group;
-                union ParticleRandomTableSource random;
-            } input;
             g->active = 1;
             g->count = count;
             if ((u8)count > 8)
                 g->count = 8;
             j = 0;
-            input.group = g;
-            if (j < input.group->count) {
+            if (j < g->count) {
                 struct DisplaySequenceState *anim;
                 struct SpriteDrawable *sprite;
                 struct FadingParticle *p;
-                input.random.halves[0] = 0xB400;
-                input.random.halves[1] = 0x0203;
-                table = ParticleRandom_GetTable(&input.random);
+                table = EWRAM_TABLES->randomTable;
                 anim = &g->particles[0].motion.anim;
                 sprite = &g->particles[0].motion.sprite;
                 p = &g->particles[0];

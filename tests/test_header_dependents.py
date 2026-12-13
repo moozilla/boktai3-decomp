@@ -27,7 +27,10 @@ class HeaderDependentsTests(unittest.TestCase):
                 return "", 0x08000000, [], b"exact"
 
             with (patch.object(header_dependents, "ROOT", root),
-                  patch.object(header_dependents.unit_check, "linked_bytes", side_effect=linker)):
+                  patch.object(header_dependents.unit_check, "linked_bytes", side_effect=linker),
+                  patch.object(header_dependents.unit_check, "rodata_verdict", return_value=True) as check_data):
                 self.assertEqual(header_dependents.check(source, workspace, {}, {}, b"exact"),
                                  (source, True, ""))
+                check_data.return_value = False
+                self.assertFalse(header_dependents.check(source, workspace, {}, {}, b"exact")[1])
             self.assertEqual(list(workspace.iterdir()), [])

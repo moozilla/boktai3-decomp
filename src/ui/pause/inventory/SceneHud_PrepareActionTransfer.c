@@ -1,7 +1,7 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
-s32 Inventory_GetConsumableId(u32);
-s32 Inventory_GetConsumableCategory(u32);
+s32 Inventory_GetAccessoryId(u32);
+s32 Inventory_GetAccessoryEquipSlot(u32);
 void SceneHud_GetActionIconPosition(void *, int);
 void PauseMenu_SetSpritePalette(void *, u16);
 void SceneHud_PrepareActionTransfer(struct SceneHudState *p, s32 index, s32 action)
@@ -9,9 +9,9 @@ void SceneHud_PrepareActionTransfer(struct SceneHudState *p, s32 index, s32 acti
     struct AnimSprite *animSprite = &p->motionWidgets[index];
     animSprite->flags &= ~1;
     Anim_LoadKeyframe(animSprite, &p->motionResource,
-                      (u16)(Inventory_GetConsumableId(action) + 0x121), 1);
+                      (u16)(Inventory_GetAccessoryId(action) + 0x121), 1);
     SceneHud_GetActionIconPosition(&animSprite->position, action);
-    p->actionTargets[index].x = Inventory_GetConsumableCategory(action) * 24 + 8;
+    p->actionTargets[index].x = Inventory_GetAccessoryEquipSlot(action) * 24 + 8;
     p->actionTargets[index].y = 104;
     PauseMenu_SetSpritePalette(animSprite, p->categoryWidgets[action + 10].paletteBank);
 }

@@ -92,7 +92,8 @@ void TitleDisplay_Update(struct Display *p)
             }
             break;
         case 1:
-            if ((gPadState[1] & A_BUTTON) || (gPadState[1] & (B_BUTTON | START_BUTTON))) {
+            if ((gPadState[0].pressed & A_BUTTON) ||
+                (gPadState[0].pressed & (B_BUTTON | START_BUTTON))) {
                 if (p->stateTimer > 10) {
                     p->skipped = 1;
                     p->unused760 = 1;
@@ -135,7 +136,8 @@ void TitleDisplay_Update(struct Display *p)
             }
             break;
         case 5:
-            if ((gPadState[1] & A_BUTTON) || (gPadState[1] & (B_BUTTON | START_BUTTON))) {
+            if ((gPadState[0].pressed & A_BUTTON) ||
+                (gPadState[0].pressed & (B_BUTTON | START_BUTTON))) {
                 if (!p->skipped) {
                     p->skipped = 1;
                     p->paletteStep = 1 << p->unused760;
@@ -163,7 +165,7 @@ void TitleDisplay_Update(struct Display *p)
             }
             break;
         case 6:
-            if ((gPadState[1] & A_BUTTON) || (gPadState[1] & START_BUTTON)) {
+            if ((gPadState[0].pressed & A_BUTTON) || (gPadState[0].pressed & START_BUTTON)) {
                 if (p->timer > (1 << p->fadeShift)) {
                     p->widgets[2].flags &= ~1;
                     p->state = 7;
@@ -214,10 +216,10 @@ void TitleDisplay_Update(struct Display *p)
             if (p->timer < (1 << p->fadeShift)) {
                 break;
             }
-            if ((gPadState[1] & A_BUTTON) ||
-                (gPadState[1] & (START_BUTTON | DPAD_RIGHT | DPAD_LEFT))) {
+            if ((gPadState[0].pressed & A_BUTTON) ||
+                (gPadState[0].pressed & (START_BUTTON | DPAD_RIGHT | DPAD_LEFT))) {
                 p->idleTimer = 0;
-                if ((gPadState[1] & A_BUTTON) || (gPadState[1] & START_BUTTON)) {
+                if ((gPadState[0].pressed & A_BUTTON) || (gPadState[0].pressed & START_BUTTON)) {
                     *(u16 *)&gGameState->timeDisplaySelection = p->selection;
                     if (p->selection == 0) {
                         Sound_PlaySong(0xE0);
@@ -240,14 +242,14 @@ void TitleDisplay_Update(struct Display *p)
                         }
                     }
                     break;
-                } else if (gPadState[1] & DPAD_LEFT) {
+                } else if (gPadState[0].pressed & DPAD_LEFT) {
                     Sound_PlaySong(0x12B);
                     if ((--p->selection) < 0) {
                         p->selection = p->count - 1;
                     }
                     p->state = 11;
                     break;
-                } else if (gPadState[1] & DPAD_RIGHT) {
+                } else if (gPadState[0].pressed & DPAD_RIGHT) {
                     Sound_PlaySong(0x12B);
                     if ((++p->selection) >= p->count) {
                         p->selection = 0;

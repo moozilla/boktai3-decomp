@@ -216,7 +216,7 @@ u8 SceneActorReaction_ResolvePlacementDamage(struct ChaseActor *actor)
         if (!blocked) {
             if ((mode & 4) && (!SceneActor_MaskedHalfword(4, flags2D4))) {
                 SceneActorBehavior_PlayReactionSound(actor);
-                *(u16 *)&actor->base.particleTimer = 12;
+                actor->base.particleTimer = 12;
             }
             flags2CC = &actor->base.behaviorFlags;
             collider = &actor->base.colliderA;

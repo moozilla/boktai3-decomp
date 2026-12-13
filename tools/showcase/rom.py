@@ -35,7 +35,8 @@ STRING_BANK = 0x08D74DDC
 
 def ips(rom, patch):
     rom = bytearray(rom)
-    p = open(patch, "rb").read()
+    with open(patch, "rb") as source:
+        p = source.read()
     assert p[:5] == b"PATCH"
     i = 5
     while p[i:i + 3] != b"EOF":

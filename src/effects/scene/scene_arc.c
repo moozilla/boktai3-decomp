@@ -77,7 +77,7 @@ static inline void ProjectArc(struct SceneArcSlot *slot, struct ContactSwarmSpri
     s32 height = lift << 12;
     struct ScenePoolVec32 *position = &slot->position;
     struct ContactPosition *screen = &sprite->position;
-    screen->x = (slot->position.x >> 12) - gSceneCamera->x;
+    screen->x = (slot->position.x >> 12) - gSceneCamera->scroll.x;
     screen->y = ((position->z + (position->y - height)) >> 12) + 96;
     screen->z = position->z >> 12;
     sprite->position.y = (u16)sprite->position.y - lift;
@@ -307,7 +307,7 @@ s32 SceneArc_Create(const struct ScenePoolVec32 *from, const struct ScenePoolVec
     {
         struct ScenePoolVec32 *position = &slot->position;
         struct ContactPosition *screen = &slot->sprite.position;
-        screen->x = (position->x >> 12) - gSceneCamera->x;
+        screen->x = (position->x >> 12) - gSceneCamera->scroll.x;
         {
             s32 y = position->y;
             screen->y = ((position->z + y) >> 12) + 96;

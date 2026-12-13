@@ -125,6 +125,7 @@ python3 tools/scope/scope.py FILE.c [FUNC]        real differences, one call
 python3 tools/scope/scope.py FILE.c KNOB=V ...    same compile with instrumented knobs (a what-if)
 python3 tools/scope/scope.py insn UID [FUNC]      one RTL insn through every pass (FUNC: name, sub_ label or address)
 python3 tools/scope/scope.py uses REG... [PASS...] which insns (uid@C line) use a pseudo after each pass
+python3 tools/scope/scope.py FILE.c inverse [FUNC] [--against EXACT.c]   infer priority and eviction decisions
 python3 tools/scope/scope.py FILE.c why UID       why insn UID has the registers it has (see below)
 python3 tools/scope/scope.py FILE.c why all [RANGE]   why on the first real difference of each hunk (SCOPE_WHY_MAX=24;
                                                   RANGE: 0xLO-0xHI ROM addresses, +0x40-+0x80 offsets, 120-180 C lines)
@@ -277,8 +278,18 @@ register some insn's `find_reg` picked, so a list one register shorter shifts
 nearly every later choice, and no `AGBCC_SPILL` shift can fix it. The line names
 the pseudos that hold the register in the draft. In OrbitEffect_UpdateManager,
 the ROM rotates over r0 to r3, but in the draft a dead field-store zero held r3
-and the list was r0 to r2 (130 / 126 differing). On a matching function,
-`spill` prints the spill list and stops.
+and the list was r0 to r2 (130 / 126 differing).
+
+A high-register load can consume a scratch choice even though the load
+disappears during reload. Both `why` and `spill` identify these choices by
+joining the allocator record, the original SET, an actual reload choice
+and the deletion note. On a match, `spill` lists the spill registers and
+any such choices. When a single shift matches a failed draft and the
+previous choice belongs to a deleted hoist, `spill` tests the motion
+independently within its compile budget. Existing motion or rotation
+overrides suppress this extra probe. See [the paired wireless
+draws](../../notes/wireless-reloads_2026-12-12.md) for a case where the
+first hoist is harmless and the second shifts a seemingly unrelated load.
 
 The rotation records come from `AGBCC_DUMPPRI`: after each `R` line (choice K,
 insn, register, C line, value) an `X` line gives the index the scan started
@@ -319,7 +330,9 @@ address, which the ROM *does* step, so the gain came from allocation side effect
 a giv says the decision matters, not which side the ROM is on: check the ROM listing for a
 post-increment or a stepped register before writing C; it reached 24/25 by C, not a match),
 `AGBCC_NOMOVE=U1,U2` (loop.c: leave the invariant set by insn U in the loop; `AGBCC_MOVE=U`
-is the reverse, hoisting a `kept` invariant whatever its threshold test says; with
+is the reverse). Either accepts `UID:LOOP` to target one loop start, so a
+different loop can still move the instruction. `probe` tests the scoped
+alternative when multiple loops evaluated one UID. With
 `AGBCC_LOOP_TRACE=1` the trace also prints `loopopt fn=` once per loop pass, a `cand` line
 for every pseudo set in each loop (may_not_optimize, maybe_never, used_before, in_block,
 set_in_loop, invariant), a `move` line with the threshold arithmetic and a `match` line
@@ -353,6 +366,10 @@ are rejected because the compiler otherwise ignores them silently.
   from its alternate class, which includes ip: on Thumb `p + imm` with imm a
   multiple of 4 votes for STACK_REG (`add rd, sp, #imm`), any other imm and
   `p + reg` vote for LO_REGS (fact 92).
+* `CSE_WHY_ALL=1` records the same candidates for all instructions in one
+  diagnostic compile. `why all` uses that trace to answer each hunk, keeping
+  both passes and repeated visits. It falls back to individual compiles if
+  the instrumented compiler predates this option or debug bytes differ.
 * `CSE_WHY=UID`: for each SET of insn UID, every time cse processes it, print
   the candidates (`src`, `src_folded`, `src_eqv`, `src_related`) with costs
   and the equivalence class in order, each member tagged with the insn at
@@ -404,7 +421,7 @@ are rejected because the compiler otherwise ignores them silently.
   queries whose store or read address mentions it are printed. In cse that
   includes a register cse knows holds the symbol's address. Use it when the
   ROM reloads a global after a store and the draft reuses the first load, or
-  the reverse. Run it as `AGBCC_ALIAS_TRACE=gSceneLinkList scope.py FILE.c FUNC`;
+  the reverse. Run it as `AGBCC_ALIAS_TRACE=gMotionTargetRegistry scope.py FILE.c FUNC`;
   the lines are in `build/scope/FUNC/stderr.txt`. Fact 265 is the first finding.
 
 With no knobs set the instrumented compiler emits the same code as agbcc
@@ -423,6 +440,210 @@ ported here deliberately. Incremental rebuild after editing one file:
 -Wno-error=incompatible-pointer-types -Wno-everything"` in
 `build/scope/agbcc/gcc` (2.5 s); then regenerate that file's section of
 `tools/scope/agbcc.patch` (`diff -u --label a/F --label b/F`).
+
+### Inverting register and address decisions
+
+For a register rotation or a field load that changed address form, start with
+
+```sh
+build/venv/bin/python tools/scope/scope.py build/plain.c FUNC inverse
+build/venv/bin/python tools/scope/scope.py build/plain.c FUNC inverse --against src/unit.c
+```
+
+The second form also measures a matching source such as the current code before
+a cleanup. Rebuild the diagnostic compiler once with `tools/scope/build_agbcc.sh`
+if the inverse trace is missing. No diagnostic settings go into a matching build.
+
+* A constant held high can disappear from every aligned use. Look for
+  a ROM low-register copy opposite a draft move to a high register, or
+  a ROM literal load opposite a load and a high-register move.
+  `equiv_origin.py` checks the defining UID and tests a single
+  `REG_EQUIV` doubling only if removing it would beat the unique global
+  blocker. A local occupant also requires a measured eviction.
+  See [SpiralBurst and controls](../../notes/spiral-burst_2026-12-12.md).
+* When a known EWRAM pointer doubles in live length, `layout_probe.py`
+  checks a single direct assignment against the recovered heap layout.
+  It also checks the earlier `REG_EQUAL`, since incrementing a pointer
+  can erase the note without undoing the doubling. It compares the
+  address, stride, header-only control and complete function bytes
+  before suggesting the member. The direct numeric address is a
+  separate control. See [the registry example and limits](../../notes/scope-layout_2026-12-12.md).
+* A failed global allocation has no stable register. In
+  `Centipede_SpawnSparkBurst` a temporary loaded the same address
+  six times. Each load immediately preceded a use of the original
+  pseudo in an address addition. The ROM used a single register
+  throughout. The spill check requires the same destination at
+  every such addition and one global blocking it. A temporary
+  never votes as the home of a spilled pseudo. See the
+  [one-expression comparison](../../notes/ewram-layout_2026-12-12.md#six-loads-for-one-table).
+* An isolated high-register difference can come from the order of the
+  initial **low** allocations. `why` prints the registers available
+  when reload actually retried the value. `inverse` compares those
+  against the initial `regs_used_so_far`. If a single conflicting
+  constant could win the last low slot by losing its equivalence,
+  it tests that prediction. The replay has to change who retried and
+  reproduce both high placements. See Hresvelgr_UpdateBoundaryBarrage
+  at 081A0BC8. Another use of the same high register in the ROM does
+  not establish that an extra live-range conflict is needed.
+* A ROM load through a computed address can correspond to a draft load
+  with a small immediate offset, or vice versa. `field_address.py` uses
+  this operand difference, one uniquely defined pointer to a nested
+  struct and the actual expanded memory references to predict one C edit.
+  It can select a store and a later test or a comparison and update of
+  the same member. Expansion preserves comparisons CSE already removed.
+  The private test file must preprocess to precisely the proposed changes.
+  Only an exact match with and without `-g` supersedes the register report.
+  The diagnostic also checks for an address shared by CSE or PRE. When
+  it finds a PRE event at the relevant use, it tries suppressing only
+  that event and compares the complete result with the other version.
+  This needs no matching reference. Ambiguous load pairs and unsuccessful
+  edits fall through to ordinary allocation analysis. See
+  [the worked Tutorial and SolarBomb cases](../../notes/scope-inverse_2026-12-12.md).
+* Repeated ROM increments and extra draft multiplies can expose a missed
+  loop strength reduction. `loop_stride.py` finds the multiply through a
+  typed array, checks the equal constants merged by `combine_movables`
+  and estimates how many more one-use multiplies would cross the first
+  loop pass's threshold. It tries the existing array expression on simple
+  element stores only if their count accounts for that deficit. To make
+  a recommendation it needs both exact compiles, the same source lines
+  in the new merge, the actual move in the edited loop and new increments
+  at local allocation. It reports the effect of moving just that constant
+  in the original loop separately. This case and the field case leave the
+  draft untouched. Check the source for equivalence and validate the final
+  unit with the stock toolchain.
+* A pseudo that needs two registers in different instructions is a reason to
+  inspect its tie, lifetime or reload. The tool includes already matching uses
+  in this test. It discards ambiguous operands and whole-register guesses for
+  multiword values. Check the alignment if instruction shapes differ.
+* High registers count toward scope's shape distance. An isolated delete
+  and insert that differ only in high-register names can still be a pure
+  allocation change. For a new transfer to a high register, the previous
+  result must be its input. For a transfer out, the next operation must
+  agree across reload after the substitution. Ambiguous alignments among
+  repeated operations provide no evidence, even on a single paired row.
+  See `transfers` in the JSON for the binding and the neighboring UID.
+* A missing high-register transfer and repeated large address adds can
+  mean that the inliner exposed a common field offset before jump1.
+  `pre_fold.py` predicts one repeated address. The diagnostic compiler
+  tests `AGBCC_FOLD_ADD=BASE:OFFSET:FUNCTION` on adjacent constant/add
+  pairs using target validation. A diagnosis requires all predicted
+  substitutions, an actual PRE owner in the needed register and matching
+  plain and debug bytes. For simple duplicated stores or a known typed
+  flag operation it also checks a scratch C change. See the
+  [Registry and Ice Boulder examples](../../notes/scope-pre-addresses_2026-12-12.md).
+* A **pure stack-slot permutation** can come from the number of pseudos
+  a helper consumes at expansion. `pre_shift.py` solves the suffix shifts
+  that satisfy all modeled PRE bucket inequalities at the observed table
+  size. `AGBCC_GCSE_SHIFT=FIRST:DELTA:FUNCTION` replays a proposed change
+  to the hash input of field addresses using base FIRST or later. With a
+  call to a simple inline setter, `inline_effects.py` can find an existing
+  setter making exactly the same ordered field writes and use its saved
+  pseudo limit to predict the shift. Printing the C edits requires both
+  compile modes to match, the measured bucket changes to agree, and an
+  inverse hash experiment to reproduce the full failed draft. Check the
+  whole translation unit for any other callers. See
+  [the Skeleton and Golem cases](PRE_STACK_ORDER.md#predicting-an-inline-substitution).
+* A cycle of global owners can be a single priority change across multiple
+  competitors. The mover can be either the first or last by rank. The hard
+  numbers themselves may wrap around after evicting a local. `priority_chain.py`
+  requires a closed cycle of unambiguous operand demands with all owners
+  conflicting. It replays each distinct tie and strict crossing and checks
+  the new ranks and registers. When unit weights would clear the final
+  threshold, look at the printed uses inside loops. For simple field stores
+  wrapped in one or more one-shot macros, the tool tries the corresponding
+  plain C assignments in an isolated file. A suggested edit matched both
+  modes. A second trace can confirm the post-edit references and priority.
+  Check the whole unit separately. See the
+  [Ghost example](../../notes/scope-inverse_2026-12-12.md#ghost-at-08096d38).
+* One priority reversal per conflicting owner pair is replayed on the plain
+  compiler path. The strict crossing thresholds hold other quantities fixed.
+  Local spans count two slots per instruction. The listed vanished instructions
+  were counted in one span alone. Check whether a normal C expression changes
+  those instructions before the relevant allocation pass.
+* The pass that emits a copy matters. A destructive Thumb immediate add can
+  gain an operand copy during reload. Inserting that copy before allocation
+  may change a local span by two slots or change a global destination's
+  reference count and live length together. The tool pairs the same add UID
+  across lreg and greg, checks the physical operands and predicts strict
+  crossings. Only those candidates get a trial with
+  `AGBCC_TRYCOPY=DEST:SRC:IMM:FUNC` in regmove. Confirmation requires both
+  the copy marker and the predicted counters. An exact trial identifies a
+  sensitive source expression. A C temporary there can disappear in CSE.
+* A call ending a block may retain a non-emitting `USE (const_int 0)`
+  after CSE folds an inline guard. This costs two slots. Inverse tests
+  adding or removing it with `AGBCC_CALL_USE=+FUNCTION:CALLEE` or
+  `-FUNCTION:CALLEE` when exactly one local span would change enough to
+  win. A reference can establish the original jump and label and reverse
+  the edit to recover the draft bytes. Look for a real optional call in
+  related routines. For a worked example and signed argument controls,
+  see [the Otenko exercise](../../notes/scope-call-use_2026-12-12.md).
+* A literal in the final argument register can hide a missing instruction.
+  If computing it before the hard argument moves would reverse a local
+  priority pair, `AGBCC_TRYARG=PREV:H:K:FUNC` models a constant formed after
+  CSE. PREV is the preceding argument's pseudo, H the last register r1-r3
+  and K the immediate. The post-CSE probe creates one pseudo. Combine,
+  allocation and reload run normally. In Otenko, a mask placed in a byte
+  field for a control experiment becomes 0x10 in combine. Its hard argument
+  copy vanishes at reload but contributes two slots to the projection's
+  span. A scalar literal gets propagated too early. Evidence for a timing
+  change says nothing about whether a made-up field belongs in the source.
+* A global field address can win **without** a priority change. For two
+  stores separated by a conditional call, `AGBCC_TRYFIELD=P:FUNC` splits
+  the address at a single field overwrite. Between CSE2 and flow, it
+  copies P just before the call and uses the new pseudo in the following
+  store. A local copy crossing the call can reserve the desired saved
+  register before global allocation runs. Inverse checks that P crosses
+  no calls afterwards, the new local crosses one, both get the same hard
+  register and the owner gets the ROM's other register. The result tests
+  a lifetime hypothesis.
+* Once the preceding split is exact, inverse also checks where the
+  destination first formed and why CSE removed it. An address formed
+  after the fallback call cannot span it. For an earlier address whose
+  last use beats the old representative but stays within the current
+  path, `AGBCC_CSE_EXTEND=UID:NEW:FIRST:MASK:FUNC` treats just this
+  comparison in `make_regs_eqv` as outside. MASK selects pass 1, 2 or
+  both (3). No live range or instruction is added. Inverse checks the
+  actual CSE markers, the local and global placements and the output
+  bytes. A pass with no copy left is reported separately. CSE counts
+  every mention of that pseudo including later assignments, even ones
+  flow will drop. Check the next real use of the destination. Dead
+  assignments, unused return values and artificial aliases are controls
+  only. See the [DarkLoan experiment](../../notes/scope-grouping_2026-12-12.md).
+* A pre-call copy can also survive CSE1 and lose its last use in CSE2.
+  In that case inverse compares the CSE, loop and CSE2 dumps, then
+  requests a plain trace with `AGBCC_CSE_LOCATE=NEW:FIRST:FUNC`.
+  The instruction UIDs can differ even when both builds agree on bytes.
+  Only a unique decision with matching visits in both passes is replayed.
+  Check the source lines for the earlier uses lost before CSE2.
+  See the [second-pass example](../../notes/scope-cse-copies_2026-12-12.md).
+* CSE1 can itself reverse its choice. The same copy wins on a short
+  path and loses when a later visit reaches another store through the
+  same name. Inverse checks the actual store destinations in the jump
+  and CSE dumps, then reports the source statement for the later store
+  removed in CSE1. A shared setter may place a conditional correction
+  after the paths join if another caller really needs that correction.
+  The [three-source rate example](../../notes/scope-cse-copies_2026-12-12.md#a-later-path-reverses-the-cse1-choice)
+  reproduces this difference by moving a single brace.
+* A rotation ending at r7 can also come from an early **local**. The model
+  requires a complete conflicting suffix of r4 through r7. It looks for a later
+  high-register resident with lower references per live instruction than the
+  last contender, overlapping every rotating global. `AGBCC_TRYLOCAL=P:H:FUNC`
+  presents only that provisional occupancy to global allocation. A real
+  eviction record naming the victim and all matching target bytes are required
+  for an exact trial. Global priority multiplies density by floor(log2(refs)).
+  Eviction compares plain density, so increasing priority can be a distraction.
+* `AGBCC_INVERSE=1` records inlined argument bindings, actual weighted uses and
+  definitions from flow.c after regmove, local-alloc quantity membership and
+  instruction slots. `--against` pairs unambiguous owners by ROM address and
+  operand, even when pseudo numbers changed between sources. A comparison can
+  distinguish one more reference from the same references counted in a loop.
+
+The evidence is in `build/scope/FUNC/inverse.json` beside the **draft** dumps.
+An exact trial is a diagnostic hypothesis. Test the source change without any
+knobs and check the complete unit with `tools/check.py`. For example, removing
+Skeleton's axis macro made the speed look too low in global priority. Evaluating
+the random-table base independently on each draw let the speed evict the first
+base. Its priority actually decreased in the matching source.
 
 ### The workspace: new, land, rename
 
@@ -458,9 +679,48 @@ sub_ADDR` alias (the define is dropped) across `src/` and `include/`. It
 refuses a name that is already in use. A hidden function can take a name:
 disasm.py and split.py read it from the csv.
 
-ARM functions (AnimSprite_QueuePiecesArm, `// COMPILER: agbcc_arm`) list with ARM decoding
-in `rom`, and `todo` marks them `[ARM: no scope compile]`; scope's compiler
-is Thumb only.
+### ARM units
+
+For `// COMPILER: agbcc_arm`, keep the compiler marker and the complete
+translation unit in both drafts. The commands below select stock ARM GCC,
+including both scheduler passes. ARM hard registers extend through 26.
+The Thumb compiler, Thumb allocation rules and its overrides cannot be
+used on these units.
+
+```sh
+P=build/venv/bin/python
+S=tools/scope/scope.py
+C=src/engine/iwram_code.c
+F=AnimSprite_QueuePiecesArm
+$P $S "$C" "$F" dump --list
+$P $S "$C" "$F" dump sched --short --grep gObjTileCursor
+$P $S "$C" "$F" dump --diff build/draft.c
+$P $S "$C" "$F" dump --diff build/draft.c greg
+$P $S "$C" "$F" why 1292
+sh tools/scope/build_agbcc_arm.sh
+$P $S build/draft.c "$F" preorder
+```
+
+`dump` and `why UID` use stock `-da -dp` without `-g`. UIDs belong to that
+draft only. Diff counts compare canonical RTL streams. They include
+renumbering effects and are independent of the final ROM byte distance.
+
+ARM `preorder` checks the selected function's linked text and prints its
+PRE expressions, buckets, reaching pseudos and allocation decisions.
+For a two-register exchange, it requires two PRE insertions at real
+differing ARM instructions, a global allocation tie, mutual conflicts,
+and the same substitution at every differing word. Earlier functions
+must still place this one at its measured address.
+
+The optional build command above relinks a private diagnostic compiler
+from the ARM objects in `build/tools/agbcc`. With the compiler installed,
+`preorder` first checks unmodified assembly and PRE table parity. Then it
+can reverse only those two visits to `pre_delete`, and independently test
+the nearest table size predicted to reverse their order. A narrow class
+of table-fed inline arguments also gets one in-memory stock C check.
+The exit code still describes the original draft. Check the complete
+unit with `tools/check.py --match-only` before landing. See
+[the measured ARM example](../../notes/scope-arm-pre_2026-12-12.md).
 
 ### Speed (measured on an M-series Mac)
 
@@ -486,7 +746,7 @@ How (2026-10-24):
   several workers run side by side. The client is the top of scope.py:
   stdlib only, it forwards argv, cwd and the `SCOPE_`/`AGBCC_`/`CSE_`
   environment and prints what comes back. The server restarts itself when
-  scope.py or fast.py changes and exits after 30 idle minutes
+  scope, its compiler, or its fast-path implementation changes and exits after 30 idle minutes
   (`SCOPE_SERVE_IDLE`). Log: `build/scope/serve.log`.
 * **Fork server** (`fast.py`, scope's own copy of the idea in
   tools/agbserve.py): the instrumented agbcc parses everything before FUNC's
@@ -497,7 +757,15 @@ How (2026-10-24):
 * **No ld, objcopy, readelf or objdump**: `fast.place` resolves the
   object's relocations (BL, ABS32, Thumb b/b<cond>) at FUNC's ROM address
   and reads its `$d`/`$t` mapping symbols; `fast.dwarf_lines` decodes the
-  DWARF 2 line program. `SCOPE_LINK=1` runs the old linker path.
+  DWARF 2 line program. `SCOPE_LINK=1` runs the linker path.
+* **Owned data**. For references into this unit's `.rodata` or `.data`,
+  both paths use the section addresses in `symbols/c_rodata.csv`.
+  `fast.place` applies ABS32 relocations in reachable data, including
+  function tables, and checks the contents against the ROM. The dump
+  compile retries without trimming if earlier functions could have
+  contributed data. Use the original source path for multi-function
+  units. A draft outside `src/` inherits the ranges of a unique
+  `FUNC.c` owner only. See [the placement test](../../notes/scope-data_2026-12-12.md).
 * **No cpp on a variant**: `fast_preprocess` caches cpp's output for a
   draft's `#include` block (keyed by its text and the headers' mtimes) and
   passes the C after it through with comments blanked, when that C has no
@@ -512,6 +780,66 @@ How (2026-10-24):
   servers were flushed. Set `SCOPE_PREFIX_SERVERS=1` to keep one compiler prefix
   resident per target in memory-limited parallel searches. The default is 8.
   The least recently used prefix is evicted when the cache is full.
+* **Sharing a parsed prefix after an edit**. On Unix with descriptor
+  passing, `prefix_pool.py` keeps up to four compilers for the resident
+  service. An exact prefix, flags and compiler version can reuse an idle
+  parser across independent commands. One client owns the request and
+  response pipes until it confirms a clean return. A busy compiler costs
+  another private startup. If a client disappears, its parser is discarded
+  before the next use. After two minutes without requests the owner
+  releases idle compilers. It exits with the service. Set
+  `SCOPE_SHARE_PREFIX=0` for private parsers, or specify
+  `SCOPE_PREFIX_SERVERS` for a private per-target limit. `SCOPE_REUSE=0`
+  also opts out.
+* **Byte-only replays** keep the debug line notes and UIDs when `-g` is
+  requested, but skip writing DWARF sections once code generation is complete.
+  Replays requesting a separate trace always run the compiler. Within one
+  process identical assembly can reuse an object (up to 96 entries and 8
+  MiB per target), then relocation runs with the current target, symbols
+  and address. External includes and binary data bypass reuse. Scoring
+  distinguishes data ranges even when the bytes are identical. Set
+  `SCOPE_REUSE=0` to compare the original byte path. For short commands,
+  `python -m tools.scope.scope` from the repository root saves parsing
+  the CLI script on each invocation.
+* **Overlap during `probe` and `pre`**. A run of independent decisions
+  on a single draft uses `Fast.variants`. It sends one request to the
+  existing compiler while the client assembles and scores the preceding
+  result. There is only one unread reply per compiler. An interrupted
+  iterator discards the outstanding server. Callers need the same source
+  and flags for the whole batch and must exhaust or close the iterator.
+  A change in debug mode begins a new batch. Set `SCOPE_PIPELINE=0`
+  to turn off overlap. The score uses the ordinary alignment and branch
+  checks, skipping the fuzzy percentage when the caller only needs counts.
+  See [the throughput measurements](../../notes/scope-throughput_2026-12-12.md).
+* **Reuse between commands** starts after preprocessing. A new command
+  sees header edits, including a replacement with the same text length and
+  mtime. `artifacts.py` fingerprints the exact cpp result, line markers,
+  flags, compiler binary, environment knobs, implementation and selected
+  group. A diagnostic hit restores the complete pass set, names, assembly
+  and stderr, removing any stale dumps. A separate assembler check sees
+  the final text after local branch targets and macros have been fixed up.
+  Byte-only products include the assembler and `asm/macros.inc` identities.
+  Every result still uses live symbols and recomputes placement, literal
+  ranges and the ROM comparison. There is no saved match verdict.
+* **Bypass** with `SCOPE_REUSE=0`. Custom compilers via `SCOPE_AGBCC`,
+  `SCOPE_LINK=1`, separate DUMPPRI trace paths, and unknown compiler
+  flags bypass the relevant persistent products. Missing entries, damaged
+  checksums or a busy database cost a fresh compile. The local SQLite
+  store in `build/scope/cache/products.sqlite3` targets 128 MiB of live
+  data. Standard builds and independent stock verification do not read it.
+* **Measure** with `SCOPE_STATS=1` for per-command counts, or run
+  `build/venv/bin/python -m tools.scope.benchmark`. Its default pair edits
+  the same file twice and restores the matching spelling. For your own
+  cases pass `FUNC draft1.c draft2.c --commands diff probe` (files must
+  still find their includes when copied under `build/scope`). Each row
+  runs fresh CLI processes. `off` disables reuse, `first` enables it on
+  that command for the first time, and `warm` repeats the command.
+  Success requires the same status, report apart from the compile timer,
+  pass dumps, assembly, object, diagnostic stderr and allocator records.
+  Counts separate full compilations, trace compilations, byte-only forks
+  and assembler runs. `new` counts new prefix parsers, and `shared` counts
+  previously parsed prefixes reused by that process. Commands in the sequence
+  can share products of earlier commands on the same draft.
 * **Checked**: `scope.py fastcheck N` compiles N units both ways and compares
   each path's bytes with ld's (148/148 identical; the full report was
   identical on 40 drafts). Run it after changing fast.py or the patch.
@@ -923,7 +1251,7 @@ Each was read from the compiler source and confirmed on a live draft.
    marks the pseudo `const0_rtx` and the constant set is then refused before
    doubling. Checked on a two-line file: constant then `t = p + 9`, 7 -> 14
    insns; `t = p + 9` then the constant, 7 -> 7. In
-   Hresvelgr_SetRandomTravelTarget `u32 t = (u32)gUnk_0203B400; ... t = base
+   an old Hresvelgr_SetRandomTravelTarget draft `u32 t = (u32)gUnk_0203B400; ... t = base
    + offset; t &= 255;` matches with no pin although the constant set comes
    first: what reusing the variable bought there is the refs of both values
    on one pseudo (more refs, higher priority), not the end of the doubling.
@@ -1198,6 +1526,13 @@ Each was read from the compiler source and confirmed on a live draft.
    the chain does nothing, AGBCC_FORCE matches. Storing facing through a block-local pointer
    and flip through a plain field store left four qtys per branch and the function matched with
    no pin. `why` prints the order used and the order by priority for such a block.
+   For strictly rising priorities, either adjacent tie puts the first quantity first.
+   In SceneActorRegistry_UpdateActors with a direct gGameState read, quantities
+   p99/p102/p103 start at 3000/10000/13333. The hand sort produces 2-1-0.
+   Raising p99 to 10000 yields 0-2-1. Lowering p103 to 10000 yields 0-1-2.
+   Both give the same exact code because the last two spans never intersect.
+   `why` shows the adjacent ties. In this shared-register case `inverse` checks
+   each, including the actual byte comparison and the non-strict thresholds.
    The same sort works the other way: in a block with two local qtys where the later-born one
    outranks the first, adding a third (lower-priority) local value makes the first-born allocate
    first. SceneActorBehavior_AccelerateTowardDescriptor's sine-table pointer took r0 once the
@@ -2303,16 +2638,10 @@ which is exactly `10:1`. Not tested.
   fix, `t - t / 512 * 512`. The helper alternative fixed the quotient but cost
   `px` one insn of life (`life px`: 29 -> 28, the 511 constant folded), which
   moved it ahead of `target` (priority 714 vs 697) and rotated r8/sb/ip.
-  With the modulo fixed, the SetHeading pin is unnecessary. Remaining
-  concessions, both diagnosed: without the `state` pin, `state` (10 refs,
-  life 41) outranks the flags pointer (9 refs, life 44); the pinned
-  SetHeading adds exactly the 8 insns (`life state`: 41 -> 49) that flip it,
-  via a temporary, a copy and an empty asm per half. Four natural SetHeading
-  forms (one expression, inline quantize helpers, a temporary per field) all
-  leave `state` at 41. The `aoff` keep-alive: reload evicts the 0x3FF mask
-  from r5 and re-places it (fact 13); in the ROM sl is taken because `aoff`
-  is live during the mask's life, in the draft it is not (only case 2 reads
-  it). Open: what keeps `aoff` live through case 1 in the original.
+  The later [Hresvelgr controls](../../notes/hresvelgr-motion_2026-12-12.md)
+  resolve both remaining questions. A u16 heading setter restores the normal
+  priority order, and the typed table changes which global retries. The palette
+  constant does not need to stay live across the random mask. See fact 242.
 * **Solved: Hresvelgr_SetCosineScaledVelocity and Hresvelgr_SetSineScaledVelocity**
   (sub_0819C8F8 #648, sub_0819C870 #649; plain C, no pins). One value in r3
   instead of r5, found by `why` in two steps:
@@ -2331,30 +2660,15 @@ which is exactly `10:1`. Not tested.
   Without the tool, `const` parameters, the matched siblings' helper idioms,
   a named `speed` local and other operand orders were all tried with no effect.
   The sine twin also needed its own inventory start: gbadisasm left it as a blob.
-* **Hresvelgr_GetTravelTarget** (sub_0819C5D4): 8/6 -> 3/3 in plain C
-  (`build/scope/drafts/gtt_best_natural.c`, not landed). Facts 18 and 19 fixed
-  the `+ 112` placement and the double mask. Left: (a) the ROM loads the
-  random table's address before the index update: a `u32 table =
-  (u32)gUnk_0203B400;` first in the helper places it, but then the table
-  (constant register, half priority) loses r4 to the 1023 mask constant
-  (576 vs 789); `AGBCC_PRI=26:+214` leaves only (b); passing the table in as a
-  helper argument changes nothing. (b) The ROM copies `out` (r1 -> r5)
-  before `actor` (r0 -> ip); RTL generation emits parameter copies in
-  declaration order and an inline wrapper with `(out, actor)` does not change
-  it. No scope explainer covers either: they are decided at RTL generation.
-* **Hresvelgr_SetRandomTravelTarget** (sub_0819C6AC): 9/9 -> 2/2 in plain C
-  (`build/scope/drafts/srt_best_natural.c`, not landed). Facts 18 and 19 as
-  in GetTravelTarget, plus `add`'s source loaded into a temporary first
-  (`target = saved->target;`): the ROM loads it before computing
-  `&actor->travelTarget`. With the table-first helper the only cause left is
-  the shared one, table vs the 1023 mask (`AGBCC_PRI=26:+214` -> MATCH). The
-  levers scope gives: the table with a 4th ref, a life of 18 or fewer (has
-  26), or not a constant register (then 1153 > 789). Tried without effect:
-  `const u16 *table` local, `table + offset` order, `table += ...` (the
-  table set twice kills REG_EQUIV but costs a second load), a named index.
-  A `register asm("r4")` pin on the table makes it worse (4/6). Solving this
-  helper likely solves both siblings and maybe other callers of the random
-  table helper.
+* **Solved: Hresvelgr_GetTravelTarget and Hresvelgr_SetRandomTravelTarget**
+  (0819C5D4, 0819C6AC). The old direct-symbol random table lost r4 to the
+  mask, 576 vs 789. A priority lift of 214 fixed the setter. In both functions
+  Random_NextSample now gives the derived EWRAM table 1153, with separate
+  variables for the angle and table. Keep the angle's second mask (facts
+  18 and 19). In the getter the ROM copies the output before the actor because
+  the surviving actor copy comes from initializing the StateActor pointer used
+  for the player position. The original parameter copy dies in r0. See the
+  [winning and losing controls](../../notes/hresvelgr-motion_2026-12-12.md).
 * **Solved: Hresvelgr_InitializeShots** (moozilla/boktai3-decomp#641, plain C,
   no pins). The hypothesis below was right except for the constant: it is a
   pre-loop variable `x = 0x708` assigned before `y` and `z`, so it lives
@@ -2965,16 +3279,16 @@ which is exactly `10:1`. Not tested.
    allocation-only form. A separate self-assignment of the motion pointer through
    a byte-derived zero preserves the gravity reload without a memory barrier.
 
-242. **A zero-valued late use can preserve a flow conflict after combine erases the use.**
-   Hresvelgr_UpdateBoundaryBarrage (081A0BC8) has the right instructions but reload
-   reuses sl for the random-index mask; forcing that mask to ip gives an exact
-   diagnostic match. OR the direction with
-   `normalCollisionMask & (actor->direction4 >> 8)`. The byte field makes the term
-   zero, but only combine knows that. Flow first extends the normal mask's live
-   span from 34 to 188 (references 3 to 4); after the term disappears, the retained
-   cross-block live information still conflicts with the random mask. Reload now
-   excludes sl and naturally chooses ip. This is a conflict change, not merely
-   REG_EQUIV priority tuning. Name the allocation-only zero use in the commit.
+242. **Check reload retries before extending any live range to exclude a register.**
+   Hresvelgr_UpdateBoundaryBarrage (081A0BC8) had two changed MOVs on removal of
+   a provably zero term. An older diagnosis tried to extend the unrelated palette
+   constant over the random mask. In the natural match that constant has exactly
+   the same references, length and conflicts as in the failing draft. Instead,
+   the table loses a symbol equivalent, moving from 3/52 to 3/26 and beating
+   the mask's 3/38 for r5. The mask goes straight to ip and the table retries.
+   Use `why` on the first wrong move, then `inverse` to check both final homes.
+   [Hresvelgr controls](../../notes/hresvelgr-motion_2026-12-12.md) include the
+   two-line deletion and the common Random_NextSample source fix.
 
 243. **Equivalent source tails can tune global priorities before late jump sharing.**
    Centipede_AlignSegmentsToTerrain (080AA8C4) needs its y-store induction
@@ -2990,15 +3304,14 @@ which is exactly `10:1`. Not tested.
    are allocation-only wording to review in phase 4.
 
 
-244. **Changing first-pass invariant moves can put a shared address after a loop counter.**
-   sub_0819BB18 needs its random-index address to move on loop.c's second pass,
-   after the reverse-counter initialization. A symbolic resource-bank word read
-   through a union, complemented through a second union and complemented back,
-   delays CSE folding. Building the first sample offset through halfword stores
-   supplies four first-pass invariant moves. The movement threshold drops from
-   13 to 1, deferring the address until pass two. Combine removes the staging,
-   preserving the 416-byte ROM. The union-separated complement and offset are
-   allocation-only forms; ordinary double negation folds too soon.
+244. **Check the address expression behind invariant loads before tuning loop moves.**
+   Hresvelgr_EmitFacingMotionBurst (0819BB18) needs the random-index address
+   after the reverse-counter initialization. An older draft used a complemented
+   union and a halfword-built offset to produce four first-pass invariant moves.
+   They dropped the movement threshold from 13 to 1, deferring the address
+   until pass two. The ordinary Random_NextSample table derived from the EWRAM
+   layout produces all 416 bytes without either construct. Keep the actual
+   preliminary target calculation. All three of its stores are present in ROM.
 
 245. **Post-call USE counts can either prevent or enable late cross-jumping.**
    ImpactBurst_Create (080154EC) needs three whole animation-call tails,
@@ -3047,16 +3360,16 @@ which is exactly `10:1`. Not tested.
    a narrow zero extends the heading to the same priority 12000, so declaring
    sine first settles the pseudo-order tie. All are phase 4 allocation-only forms.
 
-249. **Separate semantic lifetimes before tuning a rounded quotient's register.**
-   Hresvelgr_EmitFacingMotion (0819BCB8) reused one direction scalar for unrelated
-   vector and later facing computations, making a quantity too competitive.
-   Separate those values, keep the symbolic RNG origin, and use a constant-first
-   second polar mask. The final quotient still differs: an explicit negative
-   rounding bias followed by `q >>= 10; q <<= 10` preserves its copy and both
-   shifts in one pseudo, whereas a nested shift expression chooses r0. The
-   sampled quotient is nonnegative and combine deletes the bias guard. A forced
-   r1 diagnostic confirmed the last decision before the ordinary rewrite matched.
-
+249. **An inline call can delay constant multiples across the next argument.**
+   Hresvelgr_EmitFacingMotion (0819BCB8) sets a random perpendicular offset.
+   The angle needs two shifts after the radius's quotient but before the
+   final subtraction. In `integrate.c:expand_inline_function_1`, arguments
+   expand with `EXPAND_SUM`. Multiplication by constants at pointer width
+   can produce an RTL product the caller materializes later. Explicit shifts
+   evaluate immediately, giving 27 differences here. The ordinary expression
+   `((flipSample >> 3) % 2) * 128 + (actor->side + 1) * 64` gets the right
+   order, with `(Random_NextSample() >> 3) % 1024` as radius. See the
+   [two controls](../../notes/hresvelgr-motion_2026-12-12.md).
 
 250. **A reused union can carry a hard-register preference between disjoint lifetimes.**
    MessageWindow_Initialize needs the completion callback in r1 instead of r0. Use one union
@@ -3095,24 +3408,30 @@ which is exactly `10:1`. Not tested.
    Their priorities become 685 and 659, giving sb/sl. These width, order and
    identity choices are allocation-only; the full 15,172-byte spider unit matches.
 
-254. **A dead global carrier can explain a saved high register with no final use.**
+254. **A deleted register load can explain both a saved high register and a later scratch choice.**
    WirelessGameMenu_InitEquipmentChoices (08038448) saves sl although its final
-   body does not use it. A negative guard over an unsigned halfword keeps a dead
-   arm through reload. Four word values cross a dead Mod call; a nested condition
-   makes them global quantities, avoiding local callee homes that alter find_reg's
-   first pass. Reload's mark_home_live retains the sl save. Two dead arithmetic
-   results and their destination occupy the low registers, selecting scratch r3
-   and rotating the later seed-pointer reload to r0. Jump2 erases the entire arm.
-   The guard, call, arithmetic, stores and word overlay are allocation-only forms.
+   body does not use it. The shared RNG computes its table address from the
+   EWRAM layout. One intermediate crosses a call and gets sl. Its hoisted
+   definition still consumes r3 during reload, so the next load of the
+   random-index address gets r0. The definition then disappears. A fixed
+   numeric table removes both effects (8/8). This explains the old match
+   with a dead Mod call and stores, all now removed. In the sibling item
+   choices at 08038170 a second such reload would be unwanted. Keeping the
+   masked sample as a halfword takes the frame loop from 78 to 80 insns,
+   just beyond the motion threshold. See [the stock controls and diagnostic
+   probes](../../notes/wireless-reloads_2026-12-12.md).
 
-255. **A dead call argument can supply a copy preference without a live value across the call.**
-   Hresvelgr_PlayDefeatSequence needs sampleY in r3. An impossible negative-side-byte arm passes
-   sampleY as argument four to HresvelgrMotion_CreateWithDelta, then jumps to the
-   existing pulse join after the real call. The argument copy gives the needed
-   preference; jump2 deletes the fallback. An explicit return changes PRE and
-   does not match. Separately, an unsigned random sample's negative guard keeps
-   rawY live through its shift and raises table priority. Both guards and the
-   fallback call are allocation-only; all 1,764 stock bytes match.
+255. **A nearby ADD can move a shift's preferred register through two other pseudos.**
+   Hresvelgr_PlayDefeatSequence (081A14FC) needs the shifted Y draw in r3.
+   The old impossible call gave it a fourth-argument preference. The live code
+   already has the needed preference when X and Z offsets are biased before
+   adding their centers. Adding the Z bias last
+   lets local allocation join a different quantity, moving the Y sum from r3
+   to r2. The first operand of its ADD inherits the destination preference and
+   passes it to the dying shifted sample at the preceding subtraction. The
+   shift itself has unchanged priority. See the
+   [Hresvelgr controls](../../notes/hresvelgr-motion_2026-12-12.md) for the
+   two C spellings, UIDs, propagating registers and draw-order checks.
 
 256. **Dead expansion instructions can affect PRE through the expression hash-table size.**
    Mummy_ResumeSavedRouteAfterAnimation (080D1784) has the right expressions but

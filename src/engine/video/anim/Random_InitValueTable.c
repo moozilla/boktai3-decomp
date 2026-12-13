@@ -1,6 +1,9 @@
 #include "global.h"
-#include "engine/ram.h"
+#include "engine/ewram_layout.h"
 #include "engine/engine_globals.h"
+#include "engine/ram.h"
+#include "engine/runtime_input.h"
+
 /* A fixed bank of effect samples: effects read gEffectRandomSamples[gEffectRandomTableIndex]
  * and advance the index modulo 1024; Random_InitValueTable seeds the index. */
 u16 gEffectRandomSamples[1024] = {
@@ -70,16 +73,15 @@ u16 gEffectRandomSamples[1024] = {
     0x19FA, 0x1A33, 0x4908, 0xFF66, 0x1B39, 0x20BE, 0xE232, 0x0872, 0xC20B, 0x2066, 0x1A21, 0xCAAD, 0x6EBE, 0xFA5B, 0x9250, 0x4B54,
 };
 
-s32 Random_Next15(void);
 void Random_InitValueTable(void)
 {
     s32 i;
+
     for (i = 0; i < 1024; i++) {
         s32 value = Random_Next15();
-        do {
-            gRandomTable[i] = value >> (Random_Next15() & 3);
-        } while (0);
+        EWRAM_TABLES->randomTable[i] = value >> (Random_Next15() & 3);
     }
+
     gRandomIndex = Random_Next15() & 1023;
     gEffectRandomTableIndex = Random_Next15() & 1023;
 }

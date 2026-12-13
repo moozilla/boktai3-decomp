@@ -6,18 +6,20 @@ void IvyChild_UpdateAfterBob(struct SwordComponent *);
 void Sword_UpdateHorizontalWaveReturn(struct SwordComponent *component)
 {
     s32 wave;
-    component->sprite.attribute += component->rotationStep;
-    wave = (gSineTable[(256 - component->timer) & 255] >> 3) * component->orbitDirection;
-    component->sprite.position.x =
-        component->origin.x + Div(component->delta.x * component->timer, 128) + wave;
+    component->sprite.attribute += component->motion.rotationStep;
+    wave =
+        (gSineTable[(256 - component->motion.timer) & 255] >> 3) * component->motion.orbitDirection;
+    component->sprite.position.x = component->motion.origin.x +
+                                   Div(component->motion.delta.x * component->motion.timer, 128) +
+                                   wave;
     component->sprite.position.y =
-        component->origin.y + Div(component->delta.y * component->timer, 128);
+        component->motion.origin.y + Div(component->motion.delta.y * component->motion.timer, 128);
     component->sprite.position.z =
-        component->origin.z + Div(component->delta.z * component->timer, 128);
-    component->timer--;
-    if (component->timer == 0) {
+        component->motion.origin.z + Div(component->motion.delta.z * component->motion.timer, 128);
+    component->motion.timer--;
+    if (component->motion.timer == 0) {
         component->sprite.attribute = 128;
         SwordComponent_SetAction(component, 1, 1);
-        component->update = IvyChild_UpdateAfterBob;
+        component->motion.update = IvyChild_UpdateAfterBob;
     }
 }

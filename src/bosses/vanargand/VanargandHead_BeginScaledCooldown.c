@@ -12,7 +12,7 @@ void Collision_CalculateDamageResponse(void *, void *);
 s32 Div(s32, s32);
 
 void VanargandHead_BeginScaledCooldown(void *event, struct VanargandHeadAction *action,
-                                        struct VanargandHeadActorView *actor)
+                                       struct VanargandHeadActorView *actor)
 {
     s16 level;
     s32 scaledLevel;
@@ -21,7 +21,7 @@ void VanargandHead_BeginScaledCooldown(void *event, struct VanargandHeadAction *
         action->phase = 0;
         action->state = 0;
     } else {
-        level = gGameState->unk876;
+        level = gGameState->sunLevel;
         scaledLevel = level - 3;
         scaledLevel = Div(scaledLevel * 10, 6);
         if (scaledLevel <= 2) {

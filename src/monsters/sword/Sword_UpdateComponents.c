@@ -12,6 +12,6 @@ void Sword_UpdateComponents(struct SwordTask *s)
     s32 i;
     for (i = 0; i < s->count; i++) {
         struct SwordComponent *e = &s->components[i];
-        Callback_InvokeActor(e, sSwordComponentHandlers[e->active]);
+        Callback_InvokeActor(e, sSwordComponentHandlers[SwordComponent_IsActive(e)]);
     }
 }

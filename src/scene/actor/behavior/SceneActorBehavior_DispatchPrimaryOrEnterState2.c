@@ -1,8 +1,8 @@
 #include "engine/engine_pause.h"
+#include "player/slots.h"
 #include "global.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/actor/scene_actor_behavior.h"
-extern u32 gPlayerSlotStatus[4];
 
 void SceneActorBehavior_DispatchPrimaryOrEnterState2(struct ChaseActor *actor)
 {

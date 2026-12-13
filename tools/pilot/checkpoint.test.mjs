@@ -82,7 +82,7 @@ test('a segment verified from a checkpoint matches, and corrupted checkpoints ar
       throw new Error('not in the snapshot: ' + symbol);
     };
     const port = decodePort(portGood, head.movie);
-    const lifeAt = ptr(port, 'gPlayers') + types.types['struct Player'].fields.find(f => f.name === 'currentStatA').off;
+    const lifeAt = ptr(port, 'gPlayers') + types.types['struct Player'].fields.find(f => f.name === 'life').off;
     const poke = dir('poke');
     fs.writeFileSync(path.join(poke, 'script.txt'), `trace off\nloadstate ${path.join(poke, 'in.ss')}\npoke ${lifeAt.toString(16)}:2 1\nsavefull out.ss\n`);
     fs.writeFileSync(path.join(poke, 'in.ss'), romGood);

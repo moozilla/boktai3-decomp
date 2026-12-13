@@ -1,12 +1,15 @@
 // Bounded cursors enforce both the packet and positional-argument boundaries.
 "use strict";
-const GclDecode = (M => {
+// The first game looks up full 16-bit keys. The later games use a signed
+// positive slot number. Keep the ordinary compiler strict by default.
+const GclDecode = (function codec(M, maxId = 32767) {
   const {check, range, number, operation} = M;
   const invert = map => new Map(Array.from(map, ([k,v]) => [v,k]));
   const regions = invert(M.regions), types = invert(M.types);
 
   class Reader {
-    constructor(bytes, start = 0, end = bytes.length) {
+    constructor(bytes, start = 0, end = bytes.length, marks) {
+      this.marks = marks;
       check(0 <= start && start <= end && end <= bytes.length, "invalid span");
       this.b = bytes;
       this.p = start;
@@ -28,7 +31,7 @@ const GclDecode = (M => {
     }
     take(n) {
       check(n >= 0 && this.p + n <= this.end, "overrun");
-      const child = new Reader(this.b, this.p, this.p + n);
+      const child = new Reader(this.b, this.p, this.p + n, this.marks);
       this.p += n;
       return child;
     }
@@ -49,7 +52,14 @@ const GclDecode = (M => {
     }
     args() {
       const xs = [];
-      while (this.p < this.end) xs.push(this.value());
+      while (this.p < this.end) {
+        const offset = this.p, operand = this.value();
+        xs.push(operand);
+        if (this.marks && operand.kind === "number") {
+          this.marks.literals ??= new WeakMap();
+          this.marks.literals.set(operand, {offset, size:this.p-offset});
+        }
+      }
       return xs;
     }
     value() {
@@ -87,7 +97,7 @@ const GclDecode = (M => {
                 "ambiguous string mapping");
           return {kind:"string", value};
         }
-        case 8: return {kind:"ref", value:range(this.le(2),1,32767,"reference")};
+        case 8: return {kind:"ref", value:range(this.le(2),1,maxId,"reference")};
         case 9: {
           const n = this.le(4);
           check(n < -32768 || n > 32767, "long integer");
@@ -120,7 +130,7 @@ const GclDecode = (M => {
       const family = this.peek() >> 4;
       if (family === 3) return this.expression();
       if (family === 7) {
-        const r = this.packet(7), id = range(r.le(2),1,32767,"call");
+        const r = this.packet(7), id = range(r.le(2),1,maxId,"call");
         const args = r.take(r.end - r.p - 1).args();
         r.endZero();
         check(args.length <= 16, "call argument overflow");
@@ -143,21 +153,26 @@ const GclDecode = (M => {
     }
     block() {
       const r = this.packet(8), body = [];
-      while (r.peek()) body.push(r.statement());
+      while (r.peek()) {
+        const offset = r.p;
+        const stmt = r.statement();
+        if (r.marks) r.marks.push({offset, size:r.p-offset, stmt});
+        body.push(stmt);
+      }
       r.endZero();
       return {kind:"block", body};
     }
   }
-  function decode(bytes, id, locals) {
-    const r = new Reader(bytes);
+  function decode(bytes, id, locals, marks) {
+    const r = new Reader(bytes, 0, bytes.length, marks);
     const block = r.block();
     r.done();
     if (id === null) {
       check(locals === 0, "main has no locals");
       return {id, locals, block};
     }
-    return {id:range(id,1,32767,"procedure ID"), locals:range(locals,0,15,"locals"), block};
+    return {id:range(id,1,maxId,"procedure ID"), locals:range(locals,0,15,"locals"), block};
   }
-  return {Reader, decode};
+  return {Reader, decode, keyed: () => codec(M, 65535)};
 })(typeof module === "undefined" ? GclModel : require("./model"));
 if (typeof module !== "undefined") module.exports = GclDecode;

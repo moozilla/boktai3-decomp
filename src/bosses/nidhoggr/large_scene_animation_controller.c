@@ -1,4 +1,5 @@
 #include "bosses/nidhoggr/nidhoggr_animation.h"
+#include "player/slots.h"
 #include "objects/scene_object_slot.h"
 #include "global.h"
 #include "engine/video/render.h"
@@ -3008,8 +3009,6 @@ void Nidhoggr_UpdateFastReturn(struct Nidhoggr *t)
             break;
     }
 }
-
-extern u32 gPlayerSlotStatus[4];
 
 void Camera_RequestShake(u32);
 

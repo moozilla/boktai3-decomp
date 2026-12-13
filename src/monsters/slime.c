@@ -1,7 +1,9 @@
+#include "engine/word_flags.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/collision/contact_actor.h"
 #include "engine/math/math_shift.h"
 #include "scene/motion/scene_actor_displacement.h"
+#include "scene/motion/scene_actor_stagger.h"
 #include "scene/motion/scene_actor_chase.h"
 #include "monsters/centipede_spread.h"
 #include "monsters/slime.h"
@@ -330,22 +332,6 @@ void Slime_OnUnusedControlEvent(void)
 
 // confidence=low: motion converges to saved displacement before choosing idle or the next Slime control.
 
-static inline s32 Slime_ClampMotion(s32 v)
-{
-    if (v > 200)
-        return 200;
-    if (v < -200)
-        return -200;
-    return v;
-}
-
-static inline u8 Slime_MotionAtRest(s32 x, s32 z)
-{
-    if (!x && !z)
-        return 1;
-    return 0;
-}
-
 static inline u8 Slime_HasContextFlag(struct Slime *p, u32 mask)
 {
     if (p->flags & mask)
@@ -353,17 +339,16 @@ static inline u8 Slime_HasContextFlag(struct Slime *p, u32 mask)
     return 0;
 }
 
-static inline u32 Slime_IsReactionComplete(struct ChaseActor *actor)
+static inline void Slime_ClearReactions(struct ChaseActor *actor, u32 bits)
 {
-    u32 complete = actor->base.restart;
-    return complete;
+    actor->base.reactionFlags &= ~bits;
 }
 
-static inline u32 *Slime_EnableReactionMotion(struct ChaseActor *actor, u32 bits)
+static inline void Slime_ReturnToIdle(struct ChaseActor *actor)
 {
-    u32 *flags = &actor->base.behaviorFlags;
-    *flags |= bits;
-    return flags;
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
+    SceneActorChase_SetBehavior(actor, 2);
+    Slime_ClearReactions(actor, 0x980);
 }
 
 void Slime_ConvergeReactionMotion(struct ChaseActor *actor)
@@ -371,67 +356,26 @@ void Slime_ConvergeReactionMotion(struct ChaseActor *actor)
     struct Slime *context = actor->base.context;
     struct DisplaySequenceState *sequence =
         &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
-    s32 x;
-    s32 z;
-    s16 *priorX;
-    s16 *priorZ;
-    u32 *actorFlags;
-    u32 *t;
     if (SceneActorReaction_TakePrepared(actor)) {
         actor->base.secondaryMotion.x =
             SceneActorDisplacement_Quarter(actor->base.secondaryMotion.x);
         actor->base.secondaryMotion.z =
             SceneActorDisplacement_Quarter(actor->base.secondaryMotion.z);
-        SceneActorAnimation_SelectProfileEntry((void *)actor, 3);
-        {
-            u16 *flags = &actor->base.motionFlags;
-            u32 mask = ~1;
-            *flags = mask & *flags;
-        }
-        actor->base.restart = 0;
+        SceneActorAnimation_SelectProfileEntry(&actor->base, 3);
+        SceneActorStagger_ResetMotion(actor);
     }
-    t = Slime_EnableReactionMotion(actor, 0x2000);
-    MonsterInit_SetStatusFlags(actor, 0x10000);
-    {
-        s32 difference = actor->base.reactionStart.x - actor->base.reactionEnd.x;
-        actorFlags = t;
-        priorX = &actor->base.reactionEnd.x;
-        x = SceneActorDisplacement_Quarter(difference);
-    }
-    {
-        s32 difference = actor->base.reactionStart.z - actor->base.reactionEnd.z;
-        priorZ = &actor->base.reactionEnd.z;
-        z = SceneActorDisplacement_Quarter(difference);
-    }
-    x = Slime_ClampMotion(x);
-    z = Slime_ClampMotion(z);
-    actor->base.body.motion.x += x;
-    actor->base.body.motion.z += z;
-    *priorX += x;
-    *priorZ += z;
-    {
-        u32 rest = Slime_MotionAtRest(x, z);
-        if (!rest)
-            sequence->elapsed = rest;
-        else if (Slime_IsReactionComplete(actor)) {
-            actor->base.stepDone = 1;
-            SceneActorChase_ClearMotionFlagComponent(actor, 0x20);
-            {
-                u32 mask = ~0x80;
-                *actorFlags = mask & *actorFlags;
-            }
-            if (actor->base.health < context->halfHealth || Slime_HasContextFlag(context, 8)) {
-                SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
-                SceneActorChase_SetBehavior(actor, 2);
-                {
-                    u16 *flags = &actor->base.reactionFlags;
-                    u32 mask = ~0x980;
-                    *flags = mask & *flags;
-                }
-            } else {
-                SceneActorChase_SetControl(actor, Slime_RollMoveFlag, 0);
-                SceneActorChase_SetState(actor, 0, 0, 0);
-            }
+    SceneActorStagger_EnableMovementEffects(actor);
+    if (!SceneActorDisplacement_Step(&actor->base)) {
+        sequence->elapsed = 0;
+    } else if (actor->base.restart) {
+        actor->base.stepDone = 1;
+        ActorStatus_ClearMotionFlags(actor, 0x20);
+        SceneActorChase_ClearBehaviorFlags(actor, 0x80);
+        if (actor->base.health < context->halfHealth || Slime_HasContextFlag(context, 8)) {
+            Slime_ReturnToIdle(actor);
+        } else {
+            SceneActorChase_SetControl(actor, Slime_RollMoveFlag, 0);
+            SceneActorChase_SetState(actor, 0, 0, 0);
         }
     }
 }
@@ -1314,11 +1258,6 @@ void Slime_EmitScatteredReactionBurst(struct ChaseActor *input)
 
 void Sound_PlaySong(u32);
 
-static inline void Slime_ClearPendingFlags(u16 *q, u32 m)
-{
-    *q = m & *q;
-}
-
 static inline u8 Slime_TestPendingFlag(u16 mask, const u16 *field)
 {
     if (*field & mask)
@@ -1331,7 +1270,7 @@ void Slime_PlayPendingSound(struct ChaseActor *actor)
     struct Slime *context = actor->base.context;
     if (Slime_TestPendingFlag(0x10, &context->flags)) {
         Sound_PlaySong(0x3C2);
-        Slime_ClearPendingFlags(&context->flags, ~0x10);
+        HalfwordFlags_Clear(&context->flags, 0x10);
     }
 }
 
@@ -1349,23 +1288,6 @@ void SceneActorMotion_ArmPrimaryCollider(struct SceneActorMotionView *actor)
     actor->field2DC = 0;
     actor->mode2E6 = 1;
     SceneActorChase_SetActorFlags(actor, 0x2000);
-}
-
-static inline void Slime_ClearMotionBits(u16 *p, u32 mask)
-{
-    *p = mask & *p;
-}
-
-static inline void Slime_ClearReactionBits(u16 *p, u32 mask)
-{
-    ((struct SceneActorReactionMotionFlags *)p)->bits &= mask;
-}
-
-static inline u8 Slime_TestReactionFlag(struct Slime *s, u32 mask)
-{
-    if (s->flags & mask)
-        return 1;
-    return 0;
 }
 
 static inline u32 Slime_CollisionDamageFlags(struct ContactCollider *p)
@@ -1392,7 +1314,7 @@ u32 Slime_ResolveDamageReaction(struct ChaseActor *actor)
         Sound_PlaySong(0x3bf);
     if (actor->base.paletteOffset == 3)
         Slime_EmitTargetedReactionBurst(actor);
-    Slime_ClearMotionBits(&actor->base.motionFlags, ~0x20);
+    HalfwordFlags_Clear(&actor->base.motionFlags, 0x20);
     context->enrageCount += 80;
     damage = Slime_MaskedDamage(actor, Slime_CollisionDamageFlags(&actor->base.colliderA), 0x7f);
     motionFlags = &actor->base.motionFlags;
@@ -1408,16 +1330,14 @@ u32 Slime_ResolveDamageReaction(struct ChaseActor *actor)
         }
     }
     if (actor->base.hitReactionFlags & 0x40000) {
-        Slime_ClearReactionBits(&actor->base.reactionFlags, ~0x980);
+        Slime_ClearReactions(actor, 0x980);
         Chase_SetCtl(actor, actor->base.onReaction, 0x12);
         Chase_SetState(actor, 3, 0, 0);
     } else {
         if (SceneActorTurn_Flags(motionFlags, 0x100))
             return 0;
-        if (actor->base.health < context->halfHealth || Slime_TestReactionFlag(context, 8)) {
-            Chase_SetCtl(actor, SceneActorControl_OnIdle, 0x10);
-            Chase_SetState(actor, 0, 0, 2);
-            Slime_ClearReactionBits(&actor->base.reactionFlags, ~0x980);
+        if (actor->base.health < context->halfHealth || Slime_HasContextFlag(context, 8)) {
+            Slime_ReturnToIdle(actor);
         } else if (*(u32 *)&actor->base.state2A8 & 0xffffff) {
             Chase_SetCtl(actor, actor->base.onStanding, 0);
             Chase_SetState(actor, 0, 0, 0);
@@ -1430,7 +1350,7 @@ u32 Slime_ProcessPendingStateChange(struct ChaseActor *actor)
 {
     if (Slime_TestPendingFlag(0x100, &actor->base.reactionFlags)) {
         Slime_OnInterrupt(actor);
-        Slime_ClearPendingFlags(&actor->base.reactionFlags, ~0x100);
+        Slime_ClearReactions(actor, 0x100);
     }
     return 1;
 }

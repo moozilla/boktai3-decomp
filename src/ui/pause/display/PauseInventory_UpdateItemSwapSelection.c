@@ -19,10 +19,10 @@ void PauseInventory_UpdateItemSwapSelection(u8 *p)
         SceneHud_ShowEquipmentDetails(p);
         MenuDisplay_UpdateActionPrompt(p, 2);
     }
-    if (gPadState[1] & 2) {
+    if (gPadState[0].pressed & B_BUTTON) {
         SceneHud_BeginEquipmentSelection(p);
         Sound_PlaySong(0xde);
-    } else if (1 & gPadState[1]) {
+    } else if (1 & gPadState[0].pressed) {
         u8 *a;
         Sound_PlaySong(0xdd);
         Hud_SaveGridSelection(q);

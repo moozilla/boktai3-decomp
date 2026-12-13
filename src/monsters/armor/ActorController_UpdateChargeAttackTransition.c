@@ -10,8 +10,6 @@ static const struct ContactPosition sActorControllerChargeAttackColliderBounds =
 static const struct ArmorAnimationRequest sActorControllerChargeAttackEndAnimations[4] = {
     {0x15}, {0x18}, {0x18, 1}, {0x15, 1}};
 
-extern struct GameState *gGameState;
-
 /* tentative: 4-state charge attack with fade, collider arm and camera shake */
 
 void Armor_SetAnimationFromStart(struct SceneCombatActor *, const void *);
@@ -25,8 +23,6 @@ s32 Math_Atan2(s32, s32);
 
 void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor)
 {
-    struct ActorControllerMotion *motion;
-    u32 mask;
     switch (actor->actionPhase) {
         case 0:
             Armor_SetAnimationFromStart(
@@ -34,10 +30,6 @@ void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor
             actor->actionPhase++;
             actor->actionReady = 0;
             ActorController_SelectPairedColliders(actor);
-            motion = &actor->colliderGroup.motion;
-            mask = 1;
-            motion->flags |= mask;
-            actor->flags &= ~0x20;
             Sound_PlaySongChecked(0xC1);
             break;
         case 1:
@@ -62,8 +54,8 @@ void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor
                 c->bounds = sActorControllerChargeAttackColliderBounds;
                 c->offset = sActorControllerChargeAttackColliderOffset;
                 actor->colliderGroup.colliders[0].direction =
-                    Math_Atan2(gGameState->positionX - actor->navigation.referencePosition.x,
-                               gGameState->positionZ - actor->navigation.referencePosition.z);
+                    Math_Atan2(gGameState->positionX - actor->body.position.x,
+                               gGameState->positionZ - actor->body.position.z);
                 Sound_PlaySongChecked(0x1BA);
             }
             break;

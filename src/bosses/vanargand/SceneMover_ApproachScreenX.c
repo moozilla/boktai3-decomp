@@ -39,7 +39,7 @@ s32 SceneMover_ApproachScreenX(struct DepartureActor *actor, s32 target)
     position->x += actor->velocity;
     actor->position.z = actor->fixedZ;
     screen = &actor->screen;
-    screen->x = (position->x >> 12) - gSceneCamera->x;
+    screen->x = (position->x >> 12) - gSceneCamera->scroll.x;
     y = position->y;
     screen->y = ((position->z + y) >> 12) + 96;
     screen->z = position->z >> 12;

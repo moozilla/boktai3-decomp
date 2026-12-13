@@ -395,6 +395,13 @@ main { padding: 40px 32px; max-width: 640px; } a { color: var(--accent); }</styl
 <script src="/static/common.js"></script><script>studioHeader();</script></body></html>
 """
 
+class StudioServer(http.server.ThreadingHTTPServer):
+    # A single import() from a game worker starts more simultaneous local
+    # connections than the default listen backlog of five on Python 3.14.
+    # On macOS, a refused connection loses the entire module graph.
+    request_queue_size = 64
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def send(self, code, body, ctype="application/json", etag=None, max_age=600):
         """etag: the body is a file that rarely changes; the browser may keep it
@@ -412,6 +419,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             body = body.encode("utf-8")
         self.status, self.size = code, len(body)
         self.send_response(code)
+        if self.path == "/play" or self.path.startswith("/play/") or getattr(self, "embedded", False):
+            self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+            self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+            self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         if etag:
@@ -435,13 +446,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     route()
             else:
                 route()
+        except (BrokenPipeError, ConnectionResetError):
+            # An in-flight map or sprite request can outlive its tab.
+            self.close_connection = True
+            self.status = "cancelled"
         finally:
             took = time.time() - start
-            if self.path not in POLLED or took > 0.5 or self.status != 200:
+            if self.path.startswith("/api/play/agent/") and self.status == 200:
+                pass
+            elif self.path not in POLLED or took > 0.5 or self.status != 200:
                 wait = f" (waited {waited:.1f}s for preload)" if waited > 0.1 else ""
                 log.info("%s %s %s %s %.2fs%s", method, self.path, self.status or "failed", size_text(self.size), took, wait)
 
     def do_GET(self):
+        self.embedded = "embed" in urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
         self.path = self.path.split("?")[0]
         self.timed("GET", self.get)
 
@@ -449,8 +467,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.timed("POST", self.post)
 
     def get(self):
+        if self.path.startswith(("/play", "/api/play")):
+            import play
+            if play.route(self, "GET"):
+                return
         from experiments.http import routes
         if routes(self, "GET"):
+            return
+        import bike
+        if bike.route(self, "GET"):
             return
         import forge
         if forge.route(self, "GET"):
@@ -486,7 +511,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             ix = atlas.load()  # rebuilt when an input changes; the tag is the cache file's
             st = os.stat(atlas.CACHE) if os.path.exists(atlas.CACHE) else None
             tag = f'"{st.st_mtime_ns:x}-{st.st_size:x}"' if st else None
-            self.send(200, b"" if tag and self.headers.get("If-None-Match") == tag else {"tree": ix["tree"], "entities": ix["entities"]},
+            self.send(200, b"" if tag and self.headers.get("If-None-Match") == tag else {"tree": ix["tree"], "entities": ix["entities"], "gear": ix["gear"]},
                       etag=tag, max_age=0)
         elif self.path in ("/rom", "/rom.html"):
             self.send(200, open(os.path.join(HERE, "rom.html"), "rb").read(), "text/html; charset=utf-8")
@@ -604,7 +629,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send(200 if d else 404, d or {"error": "no such " + what})
         elif self.path in ("/favicon.ico", "/static/favicon.svg"):  # a sun, the game's sunlight sensor
             self.send(200, open(os.path.join(HERE, "favicon.svg"), "rb").read(), "image/svg+xml", etag='"sun1"', max_age=86400)
-        elif self.path in ("/static/common.js", "/static/common.css", "/static/inspector.js", "/static/mp2k.js"):
+        elif self.path in ("/static/common.js", "/static/common.css", "/static/inspector.js",
+                           "/static/background.js", "/static/mp2k.js", "/static/smith.js"):
             ctype = "text/javascript" if self.path.endswith(".js") else "text/css"
             self.send(200, open(os.path.join(HERE, os.path.basename(self.path)), "rb").read(), ctype + "; charset=utf-8")
         elif self.path == "/api/notes":
@@ -670,8 +696,25 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send(404, {"error": "not found"})
 
     def post(self):
+        if self.path.startswith(("/play", "/api/play")):
+            import play
+            if play.route(self, "POST"):
+                return
         from experiments.http import routes
         if routes(self, "POST"):
+            return
+        import bike
+        if bike.route(self, "POST"):
+            return
+        if self.path == "/api/smith":
+            import smith
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                if not 0 < n <= 32768:
+                    raise ValueError("Expected one recipe project under 32 KiB.")
+                self.send(200, smith.request(json.loads(self.rfile.read(n))))
+            except (ValueError, RecursionError) as exc:
+                self.send(400, {"error": str(exc)})
             return
         import forge
         if forge.route(self, "POST"):
@@ -730,7 +773,9 @@ def main():
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     ensure_bank()
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
+    srv = StudioServer(("127.0.0.1", a.port), Handler)
+    from play.bridge import Bridge
+    srv.play_bridge = Bridge(srv.server_port)
     srv.original = original_strings()
     srv.live = live.Live(a.link_port)
     srv.trans = a.trans
@@ -739,7 +784,10 @@ def main():
     log.info("studio: http://localhost:%d (Centaur link on port %d)", a.port, a.link_port)
     if not a.no_preload:
         threading.Thread(target=preload, daemon=True).start()
-    srv.serve_forever()
+    try:
+        srv.serve_forever()
+    finally:
+        srv.play_bridge.close()
 
 
 if __name__ == "__main__":

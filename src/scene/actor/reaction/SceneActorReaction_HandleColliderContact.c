@@ -116,7 +116,7 @@ static inline void SpawnContactParts(struct ChaseActor *actor)
         position.x = origin->x;
         position.y = origin->y + 128;
         position.z = origin->z;
-        EffectGroup_SpawnPart((void *)actor->group.effectConfig, 3, &position, &velocity, &bounds,
+        EffectGroup_SpawnPart((void *)&actor->group.effectConfig, 3, &position, &velocity, &bounds,
                               40, 40);
     }
     actor->base.attachmentTimer = 0;

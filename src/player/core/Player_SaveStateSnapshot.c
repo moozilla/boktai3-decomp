@@ -1,34 +1,35 @@
 #include "global.h"
+#include "system/game_state/game_state.h"
 #include "player/player.h"
 #include "engine/ram.h"
-/* Byte view preserves the original global-pointer reloads between stores. */
-extern u8 *gGameState;
+
 void Player_SaveStateSnapshot(struct Player *p)
 {
     s32 i;
-    *(u16 *)(gGameState + 0x30) = p->position.x;
-    *(u16 *)(gGameState + 0x32) = p->position.y;
-    *(u16 *)(gGameState + 0x34) = p->position.z;
-    *(u16 *)(gGameState + 0x36) = p->facing;
-    *(s16 *)(gGameState + 0x85e) = ((p->facing + 5) & 7) << 5;
-    p->unk2D = (u16) * (s16 *)(gGameState + 0x85e);
+
+    GameState_Store(positionX, p->position.x);
+    GameState_Store(positionY, p->position.y);
+    GameState_Store(positionZ, p->position.z);
+    GameState_Store(facing, p->facing);
+    GameState_Store(savedHeading, ((p->facing + 5) & 7) << 5);
+    p->unk2D = gGameState->savedHeading;
     {
-        s32 heading = *(s16 *)(gGameState + 0x85e);
+        s32 heading = gGameState->savedHeading;
         p->savedHeading = heading;
     }
-    *(u16 *)(gGameState + 0x5a8) = p->actionMode;
-    *(u16 *)(gGameState + 0x85c) = p->tetherMode;
+    GameState_Store(form, p->actionMode);
+    GameState_Store(savedTetherMode, p->tetherMode);
     if (p->actionMode == 6) {
-        *(u16 *)(gGameState + 0x38) = p->currentStatA;
-        *(u16 *)(gGameState + 0x3a) = p->currentStatB;
+        GameState_Store(alternateLife, p->life);
+        GameState_Store(alternateEnergy, p->energy);
     } else {
-        *(u16 *)(gGameState + 0x28) = p->currentStatA;
-        *(u16 *)(gGameState + 0x2c) = p->currentStatB;
+        GameState_Store(life, p->life);
+        GameState_Store(energy, p->energy);
     }
-    *(u16 *)(gGameState + 0x2a) = p->maximumStatA;
-    *(u16 *)(gGameState + 0x2e) = p->maximumStatB;
-    *(u32 *)(gGameState + 0x608) = p->statHundredths;
-    *(u32 *)(gGameState + 0x60c) = 0;
+    GameState_Store(lifeMax, p->maxLife);
+    GameState_Store(energyMax, p->maxEnergy);
+    GameState_Store(statHundredths, p->statHundredths);
+    GameState_Store(playerStatusValue, 0);
     gPlayerInteractionMode = p->sceneMode;
     gPlayerScriptState = p->unk536;
     gPlayerPassageState = p->active;

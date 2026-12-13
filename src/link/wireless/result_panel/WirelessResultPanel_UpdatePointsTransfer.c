@@ -37,7 +37,7 @@ void WirelessResultPanel_UpdatePointsTransfer(struct ResultMenu *p)
         p->entered = 0;
         p->step = 2;
     }
-    if (p->remaining > 8 && (gPadState[1] & 0x30F))
+    if (p->remaining > 8 && (gPadState[0].pressed & JOY_EXCL_DPAD))
         p->step = 8;
     if (p->remaining >= p->step) {
         p->remaining = (u16)p->remaining - p->step;

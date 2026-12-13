@@ -1,12 +1,8 @@
 #ifndef GUARD_PILE_DRIVER_COMMANDS_H
 #define GUARD_PILE_DRIVER_COMMANDS_H
 #include "objects/pile_driver/pile_driver_orchestration.h"
+#include "scene/actor/scene_event_state.h"
 
-struct PileDriverCommandGlobals {
-    u8 unknown0[0x24];
-    u8 bank;
-};
-extern struct PileDriverCommandGlobals *gSceneEventDispatchState;
 u32 SceneMessages_SetPendingTrigger(void *, void *);
 void SceneMessages_UnregisterReceiver(void *);
 s32 SceneMessages_RegisterReceiver(void *, u32, u32);

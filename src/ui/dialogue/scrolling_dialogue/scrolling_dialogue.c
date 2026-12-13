@@ -38,7 +38,7 @@ void ScrollingDialogue_UpdatePlayback(struct ScrollingDialogue *dialogue)
 
     if (dialogue->scrolling) {
         if (!dialogue->delay) {
-            if (gPadState[0] & SELECT_BUTTON)
+            if (gPadState[0].held & SELECT_BUTTON)
                 dialogue->ticks = (dialogue->ticks & ~(SCROLL_FAST_TICKS - 1)) + SCROLL_FAST_TICKS;
             else
                 dialogue->ticks++;

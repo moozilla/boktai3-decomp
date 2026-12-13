@@ -169,6 +169,8 @@ a real console.
 | L39 | `SceneActorQuery_FindNextInBox` | 0806F06C | an actor with status bit 0x400 (Ghosts, Bats, Bees, Crows, Ivy, ...) is skipped before the scan cursor moves past it, so the scan finds it again 20 times and ends: no actor after it is seen | yes, the stall (measured in scene 3611); no lost result: no shipped floor-trap room has both a flier and a walker | none in shipped data |
 | L40 | `SceneActorMovement_UpdateAnimationAndTerrain`, `SceneActorMotion_Update` | 08074EB0 | with no motion, one updater counts a monster as moved only if both x and z changed, the other only if neither changed; a displacement can skip the pit and hazard cell checks | inverted copy yes (measured: bit set on every standing frame, not on spawn frames); one-axis case unknown | none known |
 | L41 | `Collision_CalculateDamageResponse`, `Collision_CalculateElementalResponse`, `SceneActorReaction_HandleColliderContact` | 0821FF8C | "facing the same way" test compares two byte angles without the wrap at 0 | ordinary damage copy: yes, the test runs (42 compares, 21 bonuses in `pilot-axe-3998-fight`), a pair across 0 not observed; link copy: link battles only; monster copy: unknown | the back-hit bonus (+25%, link 1.5x) and a stun are missed across angle 0 |
+| L42 | GCL proc 1074 (sun bridge trigger, Ancient Tree) | 08DE14F4 | the trigger writes `$sun_bridge_active = 1` (GCL operator B6, assignment) where a test (`==`, AB) was meant, so stepping on the tile in the frame the light arrives keeps it hidden | yes (reported in mGBA from a staged room entry on retail U33J, `notes/sun_bridge_2026-12-12.md`; not rerun in review) | low: Django falls through a bridge tile |
+| L43 | GCL proc 2019 (Kid's photo count) | 08DF8665 | the counting loop uses logical AND (operator B5) on the whole photo mask and one bit, so any one photo counts as all 27 | yes (reported: 8 mGBA runs over 4 masks, `notes/photos_2026-12-12.md`; not rerun in review) | none: Kid gives the full-collection line (text 3175) too early |
 
 ## Undefined return values
 
@@ -2645,6 +2647,33 @@ nothing happens.
   carry flag 0x100 without flag 1 was not established.
 * **Port and potential.** The back-hit bonus and the monster stun are not granted across angle 0.
   The port keeps the ROM's test.
+
+### L42. GCL proc 1074 (08DE14F4): the sun bridge trigger assigns instead of testing
+
+* **Code.** Stage 100 (scene 3510, setup 3512) calls 1074 to build a one-tile sun bridge: a display
+  track, a terrain modifier and a contact trigger, watched over sunlight levels 1 to 8. The trigger
+  reads `if ($sun_bridge_active = 1) {`: operator byte B6 (assignment) at 08DE14F4 where AB
+  (equality) was meant. Contact therefore sets the flag even when the tile is absent; the
+  in-range callback 1075 sees the flag and skips showing the track and enabling the terrain.
+* **GBA.** Byte checked in review: `B6` at 08DE14F4. The fall was reported by the Codex batch of
+  2026-12-12 (`notes/sun_bridge_2026-12-12.md`): stepping onto the tile on the frame the light
+  reaches it keeps the tile hidden and Django falls; the same battery and inputs with the one byte
+  changed to AB keep him on the bridge.
+* **Reachable.** Yes, with timing (a staged room entry on a retail image; not rerun in review).
+* **Fix.** `tools.gclsubset.sunbridge` builds the optional one-byte patch; the normal build keeps B6.
+
+### L43. GCL proc 2019 (08DF8665): Kid counts every photo when you have one
+
+* **Code.** 2019 counts the photos in the GameState word at +0x728 by looping 27 times over
+  `mask && (1 << i)`: operator byte B5 (logical AND, VM operator 21) at 08DF8665 where B2
+  (bitwise AND, 18) was meant. With one photo present both operands are nonzero on every pass, so
+  the count is 27. `Collection_CountUnlockedEntries` (the album's own count) tests each bit
+  correctly.
+* **GBA.** Byte checked in review: `B5` at 08DF8665. Reported by the Codex batch
+  (`notes/photos_2026-12-12.md`, 8 mGBA runs): masks 1 and 3 count 27 and select text 3175 (the
+  full-collection story) instead of 3163 / 3170.
+* **Reachable.** Yes, in chapter six through 2004 and 2017 (reported; not rerun in review).
+* **Fix.** `tools.gclsubset.photos` builds the optional one-byte patch.
 
 ## Checked, not bugs
 

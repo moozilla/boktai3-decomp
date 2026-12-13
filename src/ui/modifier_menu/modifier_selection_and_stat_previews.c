@@ -33,27 +33,27 @@ u32 Modifier_ReadPackedValue(u32 k, s32 n)
     s32 v;
     switch (k) {
         case 0:
-            v = gGameState->unk7B8[0];
+            v = gGameState->unlockedBikeParts[BIKE_FRONT];
             r = (v >> sh) & m;
             break;
         case 1:
-            v = gGameState->unk7B8[2];
+            v = gGameState->unlockedBikeParts[BIKE_BODY];
             r = (v >> sh) & m;
             break;
         case 2:
-            v = gGameState->unk7B8[1];
+            v = gGameState->unlockedBikeParts[BIKE_TIRE];
             r = (v >> sh) & m;
             break;
         case 3:
-            v = gGameState->unk7B8[3];
+            v = gGameState->unlockedBikeParts[BIKE_SPECIAL];
             r = (v >> sh) & m;
             break;
         case 4:
-            v = gGameState->unk81C;
+            v = gGameState->unlockedBikeOptions;
             r = (v >> sh) & m;
             break;
         case 5:
-            v = gGameState->unk7F8;
+            v = gGameState->unlockedBikeColors;
             r = (v >> sh) & m;
             break;
         default:
@@ -107,12 +107,12 @@ s32 Modifier_CollectSources(struct ModifierSelection *actor, struct ModifierSele
     s32 count = 0;
     s32 i;
     for (i = 0; i < selection->count; i++) {
-        ScriptRecord_FindModifierRecord(&scratch, ((s16 *)gGameState->modifierIdsBytes)[i]);
+        ScriptRecord_FindModifierRecord(&scratch, *(gGameState->bikeOptions + i));
         output[count] = scratch;
         count++;
     }
     for (i = 0; i < selection->count; i++) {
-        if (((s16 *)gGameState->modifierIdsBytes)[i] == actor->selectedId)
+        if (*(gGameState->bikeOptions + i) == actor->selectedId)
             return count;
     }
     if (includeSelected == 1) {
@@ -322,7 +322,7 @@ s32 ModifierMenu_CommitFirstSource(struct ModifierMenu *menu)
     current->values0[0] = pending->values0[0];
     current->values0[1] = pending->values0[1];
     current->sourceIds[0] = pending->sourceIds[0];
-    gGameState->unk7A0[0] = current->sourceIds[0];
+    gGameState->bikeParts[BIKE_FRONT] = current->sourceIds[0];
     return 0;
 }
 
@@ -335,7 +335,7 @@ s32 ModifierMenu_CommitSecondSource(struct ModifierMenu *menu)
     current->values0[4] = pending->values0[4];
     current->capacity = pending->capacity;
     current->sourceIds[1] = pending->sourceIds[1];
-    gGameState->unk7A0[2] = current->sourceIds[1];
+    gGameState->bikeParts[BIKE_BODY] = current->sourceIds[1];
     return 0;
 }
 
@@ -361,10 +361,10 @@ void ModifierMenu_ReconcileSelection(struct ModifierMenu *menu)
             menu->changed = 1;
     }
     for (index = 0; index <= 3; index++)
-        ((s16 *)gGameState->modifierIdsBytes)[index] = -1;
+        *(gGameState->bikeOptions + index) = -1;
     for (count = 0, index = 0; index <= 31; index++) {
         if (Modifier_TestSelection(current, index)) {
-            ((s16 *)gGameState->modifierIdsBytes)[count] = index;
+            *(gGameState->bikeOptions + count) = index;
             count++;
         }
     }
@@ -378,7 +378,7 @@ s32 ModifierMenu_CommitThirdSource(struct ModifierMenu *menu)
     current->valuesE[1] = pending->valuesE[1];
     current->valuesE[2] = pending->valuesE[2];
     current->sourceIds[2] = pending->sourceIds[2];
-    gGameState->unk7A0[1] = current->sourceIds[2];
+    gGameState->bikeParts[BIKE_TIRE] = current->sourceIds[2];
     return 0;
 }
 
@@ -389,7 +389,7 @@ s32 ModifierMenu_CommitFourthSource(struct ModifierMenu *menu)
     current->valuesE[3] = pending->valuesE[3];
     current->valuesE[4] = pending->valuesE[4];
     current->sourceIds[3] = pending->sourceIds[3];
-    gGameState->unk7A0[3] = current->sourceIds[3];
+    gGameState->bikeParts[BIKE_SPECIAL] = current->sourceIds[3];
     return 0;
 }
 
@@ -425,7 +425,7 @@ s32 ModifierMenu_CommitSecondarySource(struct ModifierMenu *menu)
     struct ModifierSelection *pending = &menu->pending;
     struct ModifierSelection *current = &menu->current;
     current->secondaryId = pending->secondaryId;
-    gGameState->unk81A = current->secondaryId;
+    gGameState->bikeColor = current->secondaryId;
     return 0;
 }
 

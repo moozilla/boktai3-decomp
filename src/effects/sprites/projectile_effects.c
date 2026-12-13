@@ -160,7 +160,7 @@ static inline void ProjectileEffect_GetDirection(struct NativeEffectPacked *out,
 static inline void ProjectileEffect_Project(struct NativeEffectPacked *out,
                                             struct NativeEffectVector *pos, s32 h)
 {
-    out->x = (pos->x >> 12) - gSceneCamera->x;
+    out->x = (pos->x >> 12) - gSceneCamera->scroll.x;
     out->y = ((s32)(pos->z + (pos->y + h)) >> 12) + 0x60;
     out->z = pos->z >> 12;
 }

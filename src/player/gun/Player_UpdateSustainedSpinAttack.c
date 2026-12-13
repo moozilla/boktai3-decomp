@@ -45,7 +45,7 @@ void Player_UpdateSustainedSpinAttack(struct Player *p)
                 else
                     cost = Player_GetSpecialAttackDescriptor(p->statModifierContext.actionKind)[2];
                 cost = ActorResponse_Apply(p, cost);
-                if (p->currentStatB < cost || p->statModifierContext.statBOverrideMode == 6) {
+                if (p->energy < cost || p->statModifierContext.statBOverrideMode == 6) {
                     Player_SetActionPhase(p, 5);
                     Sound_StopSong(0xD5);
                 } else {
@@ -74,16 +74,16 @@ void Player_UpdateSustainedSpinAttack(struct Player *p)
                         cost =
                             Player_GetSpecialAttackDescriptor(p->statModifierContext.actionKind)[2];
                     cost = ActorResponse_Apply(p, cost);
-                    if (p->currentStatB < cost)
-                        p->currentStatB = 0;
+                    if (p->energy < cost)
+                        p->energy = 0;
                     else {
-                        p->currentStatB -= cost;
+                        p->energy -= cost;
                         enough = 1;
                     }
                 } else
                     enough = 1;
                 power = gGameState->level + desc[1];
-                if (!(p->inputKeys[0] & 2) || !enough) {
+                if (!(p->inputKeys->held & 2) || !enough) {
                     Sound_StopSong(0xCC);
                     Player_SetActionPhase(p, 6);
                 } else {

@@ -1,6 +1,8 @@
 #ifndef GUARD_SCENE_ACTOR_CHASE_STEP_H
 #define GUARD_SCENE_ACTOR_CHASE_STEP_H
 
+#include "scene/motion/scene_actor_chase_shared.h"
+
 /* Stored selectors and arithmetic selectors feed the same actor state fields. */
 static inline void SceneActorChase_SelectState(void *object, u8 state, u8 phase, u8 behavior)
 {
@@ -106,7 +108,7 @@ static inline void SceneActorChase_BeginTurn(void *obj, u32 saved, const u16 *ra
         !SceneActorChase_TestField((u16 *)&group->common.gate.flags, 4)) {
         group->turn.direction =
             SceneActorChase_RandomDirectionExcept(actor->base.body.direction, randomSamples);
-        SceneActorChase_SaveControl(&group->saved, actor);
+        SceneActorChase_SaveControl(&group->response.saved, actor);
         group->turn.savedDirection = saved;
         SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
         SceneActorChase_SetState(actor, 3, 1, 0);

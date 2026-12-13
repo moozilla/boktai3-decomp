@@ -11,9 +11,9 @@ void SceneHud_ReadScriptOptions(struct SceneHudState *p)
     if (Script_SeekToKeyword('a'))
         p->optionAScript = (void *)Script_GetTextSourcePc();
     if (Script_SeekToKeyword('g'))
-        p->unlockTextScript = (void *)Script_GetTextSourcePc();
+        p->frameTextScript = (void *)Script_GetTextSourcePc();
     if (Script_SeekToKeyword('L'))
-        p->actionDescriptionScript = (void *)Script_GetTextSourcePc();
+        p->lensTextScript = (void *)Script_GetTextSourcePc();
     if (Script_SeekToKeyword('A'))
         p->optionUpperAScript = (void *)Script_GetTextSourcePc();
     if (Script_SeekToKeyword('l'))

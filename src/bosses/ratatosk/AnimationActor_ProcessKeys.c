@@ -9,13 +9,13 @@ s32 Mod(s32, s32);
 void AnimationActor_ProcessKeys(struct Ratatosk *p)
 {
     struct Ratatosk *q = p;
-    if (gPadState[1] & 0x100) {
+    if (gPadState[0].pressed & R_BUTTON) {
         if (++p->animationIndex > 36)
             p->animationIndex = 0;
         p->actionCounter = 0;
         p->actionAnimation = p->animationIndex;
     }
-    if (gPadState[1] & 0x200) {
+    if (gPadState[0].pressed & L_BUTTON) {
         q->duration = 128;
         q->destination = *(Mod(RANDOM_NEXT(), 9) + q->points);
         Ratatosk_EnterPhase(p, 2);

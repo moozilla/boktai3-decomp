@@ -2,10 +2,14 @@
 #define GUARD_INPUT_H
 
 #include "global.h"
+#include "gba/io_reg.h"
 
-/* RAM objects; each row of symbols/ram.csv with header include/input.h. */
-/* Input_UpdatePadStates updates two input slots of {held, pressed, released, pad}. */
+/* Input_UpdatePadStates publishes one sample per slot. A held direction
+ * stays set for the whole press. The edge bits only last one sample. */
+struct RuntimePadState {
+    u16 held, pressed, released, reserved;
+};
 /* 0x03005260 */
-extern u16 gPadState[];
+extern struct RuntimePadState gPadState[2];
 
 #endif

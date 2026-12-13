@@ -1,3 +1,4 @@
+#include "engine/ewram_layout.h"
 #include "global.h"
 
 #include "effects/particles/spark_particle.h"
@@ -44,10 +45,7 @@ s32 SparkParticle_Spawn(const struct ContactPosition *pos, u8 requestedCount,
     s32 angle;
     struct SparkParticlePool *pool;
     s32 index;
-    union {
-        s32 angle;
-        const u16 *table;
-    } setup;
+    const u16 *table;
     struct SparkParticle *particle;
     struct SparkParticleMotion *motion;
     struct SparkParticleSprite *sprite;
@@ -56,9 +54,8 @@ s32 SparkParticle_Spawn(const struct ContactPosition *pos, u8 requestedCount,
     u32 sampleMask;
 
     /* Capture the emission direction, then use the incoming word for the remaining count. */
-    setup.angle = angleOrCount;
+    angle = angleOrCount;
     angleOrCount = requestedCount;
-    angle = setup.angle;
     angleOrCount = (u8)angleOrCount;
     pool = gSparkParticlePool;
     if (pool == NULL) {
@@ -67,7 +64,7 @@ s32 SparkParticle_Spawn(const struct ContactPosition *pos, u8 requestedCount,
             return 0;
     }
     index = 0;
-    setup.table = gRandomTable;
+    table = EWRAM_TABLES->randomTable;
     motion = (struct SparkParticleMotion *)&pool->particles[0].velocity;
     sprite = &pool->particles[0].sprite;
     projected = (struct SparkParticleDrawView *)sprite;
@@ -84,21 +81,21 @@ s32 SparkParticle_Spawn(const struct ContactPosition *pos, u8 requestedCount,
                     sampleMask = 1023;
                     next &= sampleMask;
                     gRandomIndex = next;
-                    sample = setup.table[next];
+                    sample = table[next];
                     offset = Mod(sample, spread->x);
                     projected->sprite.position.x = offset - SparkParticle_Half(spread->x) + pos->x;
                 }
                 if (spread->y == 0)
                     projected->sprite.position.y = pos->y;
                 else {
-                    s32 sample = ParticleRandom_ReadDirectSample(setup.table);
+                    s32 sample = ParticleRandom_ReadDirectSample(table);
                     s32 offset = Mod(sample, spread->y);
                     projected->sprite.position.y = offset - SparkParticle_Half(spread->y) + pos->y;
                 }
                 if (spread->z == 0)
                     projected->sprite.position.z = pos->z;
                 else {
-                    s32 sample = ParticleRandom_ReadDirectSample(setup.table);
+                    s32 sample = ParticleRandom_ReadDirectSample(table);
                     s32 offset = Mod(sample, spread->z);
                     projected->sprite.position.z = offset - SparkParticle_Half(spread->z) + pos->z;
                 }
@@ -116,10 +113,10 @@ s32 SparkParticle_Spawn(const struct ContactPosition *pos, u8 requestedCount,
                 SparkParticle_SetVelocity(&motion->velocity, angle, speed);
             if (verticalRange == 0)
                 projected->motion.velocity.y =
-                    Mod(ParticleRandom_ReadDirectSample(setup.table), 32);
+                    Mod(ParticleRandom_ReadDirectSample(table), 32);
             else
                 projected->motion.velocity.y =
-                    Mod(ParticleRandom_ReadDirectSample(setup.table), verticalRange);
+                    Mod(ParticleRandom_ReadDirectSample(table), verticalRange);
             switch (kind) {
                 case 0:
                     sequence = 15;

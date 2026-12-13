@@ -1,3 +1,4 @@
+#include "scene/collision/collision_response.h"
 #include "global.h"
 #include "engine/ram.h"
 #include "engine/math/hit_spark_random.h"
@@ -10,7 +11,6 @@
 
 /* Per-axis spread of the sparks a hit throws. */
 static const struct SceneVec sSparkSpread = {0x20, 0x20, 0x20};
-void Collision_CalculateDamageResponse(void *attacker, void *defender);
 void Sound_PlaySong(u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
 void SceneHud_SetTimedState(void *, s32, s32, s32, s32, s32);
@@ -38,7 +38,7 @@ void MuspellHead_ApplyHitReaction(struct ContactCollider *source, struct Contact
         }
         if (!(source->reactionFlags & 0x40))
             PlayerStats_AddContactHundredths(source, hit, 0);
-        if (source->reactionFlags & head->damageFlags) {
+        if (source->reactionFlags & head->bodyRewardFlags) {
             struct {
                 struct SceneVec position, velocity;
             } frame;

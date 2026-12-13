@@ -35,12 +35,12 @@ void ModifierMenu_HandleOverviewInput(struct ModifierMenu *menu)
     }
     close = 0;
     if (menu->specialHeader) {
-        if (gPadState[1] & 8) {
+        if (gPadState[0].pressed & START_BUTTON) {
             close = 1;
             Sound_PlaySong(0xdd);
         }
     } else {
-        if (gPadState[1] & 2) {
+        if (gPadState[0].pressed & B_BUTTON) {
             close = 1;
             Sound_PlaySong(0x119);
         }
@@ -49,7 +49,7 @@ void ModifierMenu_HandleOverviewInput(struct ModifierMenu *menu)
         ModifierMenu_BeginClose(menu);
         return;
     }
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         s32 mode = menu->mode;
         menu->choice.word = menu->savedChoices[mode].word;
         menu->state = 1;

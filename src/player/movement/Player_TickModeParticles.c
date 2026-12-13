@@ -24,6 +24,6 @@ void Player_TickModeParticles(struct Player *p)
         extent.z = 64;
     }
     SparkParticle_Spawn(&position, 1, &extent, 0, 0, 12, 2, 2);
-    p->particleEmissionCount++;
+    p->pendingDamage++;
     p->particleIntervalCounter = 0;
 }

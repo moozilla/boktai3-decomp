@@ -5,7 +5,7 @@
 void WirelessGameMenu_ConsumeSelectedEquipment(struct WirelessGameExchange *p)
 {
     struct GameState *save = gGameState;
-    int item = *(save->slots88 + save->selected);
+    int item = GameState_SelectedEquipmentId(save);
 
     if (item >= 0) {
         int flags = p->equipmentMask & ~(1 << item);

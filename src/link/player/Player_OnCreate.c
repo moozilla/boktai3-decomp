@@ -5,7 +5,6 @@
 #include "engine/ram.h"
 #include "link/session/link_session_state.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
-extern struct AreaEffectLinkState *gLinkSession;
 void LinkPlayer_ReadSlotFromScript(void *);
 void LinkPlayer_InitSessionState(struct Player *);
 void KeyframeActor_InitBodyFromScript(struct Player *, void *);
@@ -25,7 +24,7 @@ s32 Player_OnCreate(struct Player *p, void *script)
     Player_InitOptionalComponents(p);
     LinkPlayer_InitializeActor(p);
     gPlayerSlotStatus[p->slot] = p->kind;
-    if (p->slot == SceneActorDamage_LocalPlayer()) {
+    if (p->slot == LinkSession_GetLocalPlayer()) {
         Player_SavePositionAndFacing(p);
     }
     gPlayers[p->movementRequestBlocked] = p;

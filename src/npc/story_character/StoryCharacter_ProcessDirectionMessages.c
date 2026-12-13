@@ -50,7 +50,7 @@ void StoryCharacter_ProcessDirectionMessages(struct StateActor *actor)
             SceneMessages_SetPendingTrigger(receiver, command);
             i++;
         } while (i < receiver->count[gSceneEventDispatchState->phase]);
-    if (gPadState[1] & 2) {
+    if (gPadState[0].pressed & B_BUTTON) {
         s32 x = ((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 4) & 1023;
         s32 z = ((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 4) & 1023;
         struct StateActorPos *target = &actor->target;

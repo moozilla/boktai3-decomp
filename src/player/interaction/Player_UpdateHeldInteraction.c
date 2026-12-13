@@ -55,15 +55,15 @@ void Player_UpdateHeldInteraction(struct Player *p)
         case 1:
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 12), 64, 1)) {
                 Sound_PlaySong(0xCB);
-                if (!(p->inputKeys[0] & 1)) {
+                if (!(p->inputKeys->held & 1)) {
                     ActorSequence_Begin(p, 8, 4);
                 } else if (p->actionMode == 6) {
                     Sound_PlaySong(0x124);
                     ActorSequence_Begin(p, 8, 3);
-                } else if (p->currentStatB >= p->maximumStatB) {
+                } else if (p->energy >= p->maxEnergy) {
                     Sound_PlaySong(0x12E);
                     ActorSequence_Begin(p, 8, 3);
-                } else if (gGameState->unk77C > 0) {
+                } else if (gGameState->carriedSoll > 0) {
                     Sound_PlaySong(0xD8);
                     p->chargeSoundActive = 1;
                     ActorSequence_Begin(p, 8, 2);
@@ -75,16 +75,16 @@ void Player_UpdateHeldInteraction(struct Player *p)
             break;
         case 2:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 13), 64, 1);
-            if (!(p->inputKeys[0] & 1)) {
+            if (!(p->inputKeys->held & 1)) {
                 Sound_StopSong(0xD8);
                 p->chargeSoundActive = 0;
                 ActorSequence_Begin(p, 8, 4);
-            } else if (p->currentStatB >= p->maximumStatB) {
+            } else if (p->energy >= p->maxEnergy) {
                 Sound_StopSong(0xD8);
                 p->chargeSoundActive = 0;
                 Sound_PlaySong(0x12E);
                 ActorSequence_Begin(p, 8, 3);
-            } else if (gGameState->unk77C <= 0) {
+            } else if (gGameState->carriedSoll <= 0) {
                 Sound_StopSong(0xD8);
                 p->chargeSoundActive = 0;
                 Sound_PlaySong(0x124);
@@ -95,7 +95,7 @@ void Player_UpdateHeldInteraction(struct Player *p)
             break;
         case 3:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 14), 64, 1);
-            if (!(p->inputKeys[0] & 1)) {
+            if (!(p->inputKeys->held & 1)) {
                 ActorSequence_Begin(p, 8, 4);
             }
             break;

@@ -12,7 +12,7 @@ void Anim_ApplyDurationScales(struct ContactCollider *source, struct ContactColl
     s32 damage;
     if (source->damageScale != 0x40) {
         if (source->statRewardFlags == 0x10) {
-            s32 level = gGameState->unk876;
+            s32 level = gGameState->sunLevel;
             target->cost += Div((target->cost << 1) * level, 100);
         } else {
             damage = target->cost * source->damageScale;

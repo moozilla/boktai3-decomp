@@ -1,3 +1,4 @@
+#include "player/defeat_rewards.h"
 #include "global.h"
 #include "player/player.h"
 #include "system/game_state/game_state.h"

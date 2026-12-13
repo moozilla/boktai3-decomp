@@ -1,9 +1,9 @@
 #include "global.h"
-#include "effects/palette/palette_controller.h"
+#include "system/clock/sun_clock_state.h"
 extern const u8 gSunClockPaletteBlends[][2];
 s32 Palette_GetStateBlendIndices(u16 *from, u16 *to)
 {
-    *from = gSunClockPaletteBlends[gSunClock.state][0];
-    *to = gSunClockPaletteBlends[gSunClock.state][1];
+    *from = gSunClockPaletteBlends[gSunClock.phase][0];
+    *to = gSunClockPaletteBlends[gSunClock.phase][1];
     return 0;
 }

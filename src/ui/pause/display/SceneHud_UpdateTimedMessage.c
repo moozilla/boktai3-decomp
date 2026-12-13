@@ -29,7 +29,7 @@ void SceneHud_UpdateTimedMessage(struct SceneHudState *p)
     if (p->actionTransferDelay == 0) {
         MessageWindow_Clear();
         MessageWindow_SetBounds(0, 18, 30, 2);
-        Inventory_GetEquipmentDescriptor(*(gGameState->inventory + gGameState->itemSlot), text);
+        Inventory_GetEquipmentDescriptor(*(gGameState->equippedSlots + gGameState->itemSlot), text);
         TextWindow_SetBounds(p->timedMessageWindow, 0, 16, 30, 2);
         TextWindow_SetScript(p->timedMessageWindow, p->timedMessageScript);
         Presentation_ApplyIndexedGraphicData(p->timedMessageWindow, text, p->unknownA44);
@@ -41,7 +41,8 @@ void SceneHud_UpdateTimedMessage(struct SceneHudState *p)
         MessageWindow_ShowMessage(120);
     }
     p->actionTransferDelay++;
-    if (p->actionTransferDelay > 89 || (p->actionTransferDelay > 15 && (gPadState[1] & 1))) {
+    if (p->actionTransferDelay > 89 ||
+        (p->actionTransferDelay > 15 && (gPadState[0].pressed & A_BUTTON))) {
         TextWindow_Clear(p->timedMessageWindow);
         MessageWindow_SetBounds(0, 16, 30, 2);
         SceneHud_RefreshActionIcons(p);

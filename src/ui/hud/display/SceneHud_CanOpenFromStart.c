@@ -7,7 +7,7 @@
 u32 SceneHud_CanOpenFromStart(struct SceneHudState *p)
 {
     struct Player *player;
-    if (gPadState[1] & 8) {
+    if (gPadState[0].pressed & START_BUTTON) {
         player = p->actionOwner;
         if (player && player->kind == 1 && player->actionMode != 6 && !(player->statusFlags & 1) &&
             p->controlMode <= 2) {

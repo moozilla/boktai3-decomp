@@ -18,8 +18,8 @@ void SceneInputPanel_GetEquippedValues(s32 *primaryValue, s32 *secondaryValue,
     } else {
         index = equipment->selected - 8;
         if (*(index + equipment->secondary) >= 0) {
-            second = Player_GetEquipmentLevelBonus(
-                GameState_GetUnlockDescriptor(*(index + equipment->secondary)));
+            second =
+                Player_GetEquipmentLevelBonus(Frame_GetDescriptor(*(index + equipment->secondary)));
             secondIndex = index;
         }
     }
@@ -31,7 +31,6 @@ void SceneInputPanel_GetEquippedValues(s32 *primaryValue, s32 *secondaryValue,
         Inventory_GetEquippedDescriptor(firstIndex, primaryDescriptor);
     if (secondaryDescriptor && secondIndex >= 0) {
         struct SceneInputEquipmentView *reloaded = (void *)gGameState;
-        *secondaryDescriptor =
-            *(u32 *)GameState_GetUnlockDescriptor(*(secondIndex + reloaded->secondary));
+        *secondaryDescriptor = *(u32 *)Frame_GetDescriptor(*(secondIndex + reloaded->secondary));
     }
 }

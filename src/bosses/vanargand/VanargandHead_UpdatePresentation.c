@@ -1,10 +1,10 @@
 #include "bosses/vanargand/scene_departure_display.h"
+#include "engine/video/render.h"
 #include "effects/screen/background_controller.h"
 #include "effects/palette/palette_set.h"
 #include "engine/math/monster_particle_random.h"
 
 typedef u16 VanargandHeadPaletteBank[16];
-extern VanargandHeadPaletteBank gBgPaletteBank4[4];
 void Collider_SetFixedPositionWithYOffset(void *, void *, s32);
 void SpatialIndex_InsertEntry(void *);
 void Anim_SetDurationScale(void *, u32);

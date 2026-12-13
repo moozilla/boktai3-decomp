@@ -1,6 +1,4 @@
-#include "engine/math/monster_particle_random.h"
-#include "engine/resource_registry.h"
-#include "engine/heap.h"
+#include "engine/math/random.h"
 #include "npc/story_character/state_actor.h"
 #include "engine/engine.h"
 #include "engine/math/math_shift.h"
@@ -13,23 +11,16 @@ void StoryCharacter_SpawnRadialEffect(struct StateActor *actor)
     struct StateActorPos velocity;
     struct StateActorPos *v;
     struct StateActorTag *tag = &actor->tag;
-    u32 randomOrigin, sampleOrigin;
     s32 heading, bits, speed, frames;
-    randomOrigin = (u32)&gHeapHead + RESOURCE_REGISTRY_ENTRIES_ADDR;
-    heading = (u8)ParticleRandom_ReadDirectSample(gRandomTable);
-    bits = ParticleRandom_ReadDirectSample(gRandomTable);
+    heading = (u8)Random_NextSample();
+    bits = Random_NextSample();
     bits = (bits >> 4) & 63;
     v = &velocity;
     speed = bits + 32;
-    sampleOrigin = randomOrigin;
     v->x = Math_ShiftTowardZero(gSineTable[(heading + 64) & 255] * speed, 12);
     v->y = 0;
     v->z = Math_ShiftTowardZero(gSineTable[heading] * speed, 12);
-    frames =
-        (((s32)ParticleRandom_ReadRelativeSample(sampleOrigin, (const u16 *)RANDOM_TABLE_ADDR) >>
-          4) &
-         15) +
-        7;
+    frames = ((Random_NextSample() >> 4) & 15) + 7;
     SpriteEffectController_Create(&tag->state, &velocity, 0x1C1E, 0xD43F, 0, 0, 17, 0, 2, 6, 0,
                                   frames, 0, 0, 0, 0, -4, -4);
 }

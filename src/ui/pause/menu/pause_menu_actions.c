@@ -21,11 +21,11 @@ void PauseMenu_ApplyCharacterSelection(struct SceneHudState *state)
 {
     u8 status = state->actionTransferBonus;
     if (status == 0) {
-        PauseMenu_SetFlag(&gGameState->unk610, 1);
-        PauseMenu_SetFlag(&gGameState->unk612, status);
+        PauseMenu_SetFlag(&gGameState->rainnotActive, 1);
+        PauseMenu_SetFlag(&gGameState->reverseRainnotActive, status);
     } else {
-        PauseMenu_SetFlag(&gGameState->unk610, 0);
-        PauseMenu_SetFlag(&gGameState->unk612, 1);
+        PauseMenu_SetFlag(&gGameState->rainnotActive, 0);
+        PauseMenu_SetFlag(&gGameState->reverseRainnotActive, 1);
     }
 }
 
@@ -42,9 +42,9 @@ s32 Inventory_HasItem(s32);
 
 void PlayerStatusPanel_RestoreStats(struct SceneHudState *panel)
 {
-    panel->actionOwner->currentStatA = panel->savedStatA;
-    panel->actionOwner->currentStatB = panel->savedStatB;
-    if (panel->actionOwner->currentStatA == 0) {
+    panel->actionOwner->life = panel->savedStatA;
+    panel->actionOwner->energy = panel->savedStatB;
+    if (panel->actionOwner->life == 0) {
         panel->statusRefreshRequested = 1;
         if (Inventory_HasItem(0x26))
             panel->effectActive = 0;
@@ -72,7 +72,7 @@ void PauseMenu_ClearItemSlotValues(void)
 void PauseMenu_ClearEquippedItemState(void)
 {
     struct SceneValueEquipment *equipment =
-        Inventory_GetEquipmentEntry(*(gGameState->inventory + gGameState->itemSlot));
+        Inventory_GetEquipmentEntry(*(gGameState->equippedSlots + gGameState->itemSlot));
     equipment->condition = 0;
 }
 
@@ -84,9 +84,7 @@ u32 Inventory_GetItemUseCondition(u32);
 
 static inline s32 GetTimedCounter(u32 slot)
 {
-    struct GameState *state = gGameState;
-    struct GameState *entry = (struct GameState *)(slot * 4 + (u32)state);
-    return entry->counters628[0];
+    return *(gGameState->counters628 + slot);
 }
 
 u32 SceneHud_CanApplySelectedAction(u32 action)
@@ -116,11 +114,11 @@ u32 SceneHud_CanApplySelectedAction(u32 action)
         return 1;
     switch (Inventory_GetItemUseCondition(action)) {
         case 2:
-            if (p->currentStatA < p->maximumStatA)
+            if (p->life < p->maxLife)
                 return 1;
             break;
         case 3:
-            if (p->currentStatB < p->maximumStatB)
+            if (p->energy < p->maxEnergy)
                 return 1;
             break;
         case 1:
@@ -137,9 +135,9 @@ u32 SceneHud_CanApplySelectedAction(u32 action)
                 return 1;
             break;
         case 5:
-            if (*(gGameState->inventory + gGameState->itemSlot) < 0)
+            if (*(gGameState->equippedSlots + gGameState->itemSlot) < 0)
                 return 0;
-            Inventory_GetEquipmentEntry(*(gGameState->inventory + gGameState->itemSlot));
+            Inventory_GetEquipmentEntry(*(gGameState->equippedSlots + gGameState->itemSlot));
             break;
     }
     return 0;

@@ -1,12 +1,7 @@
 #include "global.h"
+#include "scene/actor/scene_event_state.h"
 #include "minigames/coffin_bike/coffin_bike.h"
-extern struct CoffinBikeCamera {
-    u8 unknown0[0x44];
-    s32 x;
-} *gSceneCamera;
-extern struct CoffinBikeGlobals {
-    u8 unknown0[0x24], bank;
-} *gSceneEventDispatchState;
+#include "scene/camera/scene_camera.h"
 void CoffinBike_UpdateRecoil(void *);
 void CoffinBike_UpdateImpactRecoil(void *);
 void CoffinBike_UpdateStaggerRecoil(void *);
@@ -59,17 +54,17 @@ s32 CoffinBike_DispatchCommands(struct CoffinBike *p)
     }
     {
         struct CoffinBikePosition *pos = &p->screenPosition;
-        pos->x = (state->position.x >> 12) - gSceneCamera->x;
+        pos->x = (state->position.x >> 12) - gSceneCamera->scroll.x;
         pos->y = ((state->position.z + (state->position.y + state->unk38)) >> 12) + 90;
         pos->z = state->position.z >> 12;
     }
     queue = &p->queue;
     i = 0;
-    if (i < queue->count[gSceneEventDispatchState->bank])
+    if (i < queue->count[gSceneEventDispatchState->phase])
         do {
             {
-                struct CoffinBikeGlobals *g = gSceneEventDispatchState;
-                cmd = queue->commands[g->bank][i];
+                const struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
+                cmd = queue->commands[dispatch->phase][i];
             }
             switch (cmd->type) {
                 case 2:
@@ -135,5 +130,5 @@ s32 CoffinBike_DispatchCommands(struct CoffinBike *p)
                     break;
             }
             SceneMessages_SetPendingTrigger(queue, cmd);
-        } while (++i < queue->count[gSceneEventDispatchState->bank]);
+        } while (++i < queue->count[gSceneEventDispatchState->phase]);
 }

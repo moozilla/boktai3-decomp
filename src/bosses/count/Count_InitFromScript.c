@@ -1,4 +1,5 @@
 #include "global.h"
+#include "system/game_state/game_state.h"
 #include "player/player.h"
 #include "engine/video/render.h"
 #include "scene/collision/contact_sample_vector_layout.h"
@@ -7,7 +8,6 @@
 
 /* confidence=low: Initialize the Count actor from script options and create its visual and contact objects. */
 
-extern void *gGameState;
 static const struct ContactPosition sBodyPositionOffset = {0, 0x2C0, 0};
 void *ScriptProc_Start(u32, u32);
 void ResourceHeader_Relocate(void *, void *);
@@ -127,10 +127,6 @@ struct CountInit {
     void *backgroundFlash;
     struct CountInitCamera camera;
 };
-struct CountInitGameState {
-    u8 pad0[0x30];
-    s16 x, y, z;
-};
 
 static inline void CountInit_ConfigureAnimation(struct CountInitBase *p, u8 mode, u8 entry)
 {
@@ -228,10 +224,10 @@ int Count_InitFromScript(struct CountInit *s, u32 id)
         pos.z = Script_GetValue();
         facing = ((Script_GetValue() << 29) + 0xA0000000) >> 24;
     } else {
-        struct CountInitGameState *cfg = gGameState;
-        pos.x = cfg->x;
-        pos.y = cfg->y;
-        pos.z = cfg->z;
+        const struct GameState *cfg = gGameState;
+        pos.x = cfg->positionX;
+        pos.y = cfg->positionY;
+        pos.z = cfg->positionZ;
         facing = 0x40;
     }
     s->base.initialHeight = pos.y;

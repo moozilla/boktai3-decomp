@@ -7,7 +7,7 @@ void Inventory_RemoveEquipmentEntry(s32 slot)
 
     Inventory_ClearEquipmentEntry(slot);
     for (i = 0; i < 8; i++) {
-        if (*(i + gGameState->inventory) == slot)
-            *(i + gGameState->inventory) = -1;
+        if (*(i + gGameState->equippedSlots) == slot)
+            *(i + gGameState->equippedSlots) = -1;
     }
 }

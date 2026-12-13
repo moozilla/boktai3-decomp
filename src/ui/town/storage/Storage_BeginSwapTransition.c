@@ -5,7 +5,7 @@
 #include "ui/town/shop_item_values.h"
 s32 Selection_GetDisplayFrame(s32);
 s32 Storage_FindEquippedItemSlot(void *, s32);
-s32 GameState_IsConsumableSlotEquipped(u32);
+s32 GameState_IsAccessorySlotEquipped(u32);
 void Storage_GetSlotPosition(struct ContactPosition *, u32);
 void Sound_PlaySong(u32);
 void Storage_BeginSwapTransition(struct StorageScreen *screen)
@@ -53,12 +53,12 @@ void Storage_BeginSwapTransition(struct StorageScreen *screen)
 
             case 2: {
                 s32 slot;
-                u8 *consumables;
+                u8 *accessories;
                 u32 *flags;
-                for (slot = 0, consumables = screen->slots, flags = &screen->categorySlots[0].flags;
+                for (slot = 0, accessories = screen->slots, flags = &screen->categorySlots[0].flags;
                      slot < 32; slot++) {
-                    if ((Inventory_GetConsumableId(consumables[slot]) != (-1)) &&
-                        GameState_IsConsumableSlotEquipped(consumables[slot])) {
+                    if ((Inventory_GetAccessoryId(accessories[slot]) != (-1)) &&
+                        GameState_IsAccessorySlotEquipped(accessories[slot])) {
                         if ((slot == screen->selection) || (slot == screen->savedSelection)) {
                             *flags |= 1;
                             flags += sizeof(struct AnimSprite) / sizeof(*flags);
@@ -66,7 +66,7 @@ void Storage_BeginSwapTransition(struct StorageScreen *screen)
                     }
                 }
 
-                item = *(gGameState->itemStorage.table160 + screen->slots[selected]);
+                item = *(gGameState->accessoryIds + screen->slots[selected]);
                 enabledBase[i] = item >= 0;
                 frameBase[i] = item + 0x121;
                 break;

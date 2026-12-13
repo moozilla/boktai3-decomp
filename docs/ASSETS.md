@@ -29,7 +29,7 @@ Types whose extension is known (the type is the hash of the string):
 | `C091` | `map` | `08617084` | 287 | LZ77; decompressed header magic `MP` |
 | `CB05` | ? | `08BDDE08` | 46 | sprite packages (below) |
 | `CEEF` | `ptn` | `0883BDA8` | 1 | tileset library (below) |
-| `CEAA` | ? | `08A2AF80` | 1 | 10 KB blob |
+| `CEAA` | ? | `08A2AF80` | 1 | Common OBJ frames (3002), editable with [romsource.py](#common-obj-frames) |
 
 `tools/assets/archive.py list | entries TYPE | extract [TYPE...]` lists and
 extracts them.
@@ -320,8 +320,8 @@ print them since 2026-12-10):
 | `934`-`938`, `949`, `950` | box, scene, entrance, back, ... | door: a trap on the box (`trap box 0xf5eb`) whose event loads `scene` at `entrance` |
 | `940`-`945`, `951` | scene, entrance, ... | the same transition without a box, called from a `trap` event block |
 | `946` | box, ?, ?, box, scene, entrance | a locked door (the first box opens it) |
-| `1118` | category, item, x, z, facing, flags, flag | an item on the floor |
-| `1119` | category, item, x, z, facing, chest, ?, flags, flag, proc | an item; `chest` = 1 puts it in a chest |
+| `1118` | category, item, x, z, facing, flags, flag | immediate container, same positioning as 1119 |
+| `1119` | category, item, x, z, facing, spawn_mode, hidden, flags, flag, proc | mode 1 delays appearance and enables bobbing, mode 2 checks placed flags. See [container placement](../gcl/examples/containers.md) |
 | `1496`-`1627` | name, path, ... | enemy spawners, one actor family each (`cmd 0xB745 KEY N: name r: path`) |
 
 Entrances work like this: a door's event (`proc_953`) stores the entrance in
@@ -335,11 +335,17 @@ first dungeon's door (scene 2698, box `CD23`) leads to scene 2705 entrance 57,
 `proc_910 0xcd22 1 57`, the centre of box `CD22` at (640, 256, 2688), where
 the game put the player.
 
-Items: `proc_1120` creates either the pickup (`cmd 0xB745 0xDDCF I: category
-item s: x y z`) or, for chests, actor `0x430D` whose event spawns it. The item
-sits at the centre of its cell (x + 128, z + 128). `flags` low byte selects
-the "already taken" flag table (1: 48 flags at `r708[0x13f]`, 2: 256 at
-`r708[0x41]`) and `flag` the index. Category 0 items are named by strings
+Procedure 1120 creates a container with native command DDCF. Mode 1
+uses a delayed task (430D) and enables the bobbing animation. Procedure
+1127 shifts each coordinate by 128 or 64 depending on neighboring heights.
+The low byte of `flags` selects temporary tracking (1) or persistent
+tracking (2). For temporary items, `flag` indexes 48 placed bits at
+`r708[0x13f]` and 48 collected bits at `r708[0x139]`. For persistent
+items the corresponding tables begin at `r708[0x41]` and `r708[0xec]`.
+Procedure 1122 also writes the current-lap table at `r708[0x10c]`.
+The arrays hold 256 bits and the scripts accept indices 0 through 245.
+
+Category 0 items are named by strings
 988 + item (#988 回復薬, #989 大地の実, ... #1001 太陽の実 = item 13; their
 descriptions are 1043 + item); the first dungeon holds 太陽の実 (13) and
 大地の実 (1). The other categories (1, 2, 4, 6, 8, 9) are not mapped to names
@@ -553,3 +559,104 @@ the engine or stage data starts them, probably with the variant (ghoul,
 zombie, ghoul+) among their seven arguments. The studio's Actors page links
 families to names through the sprite identifications above
 (`tools/assets/actors.py`, `SPRITE_NAMES`), as candidates.
+
+## Common OBJ frames
+
+`AgbMain` loads CEAA resource 3002 into OBJ VRAM. The twelve-byte header
+at 08A2AF9C holds a zero word, the tile and group counts, and a data
+offset of 36. `AnimData_FindEntry` looks up the group by ID.
+`SpriteDrawable_SelectTileFrame` uses its shape and tile base to select a
+frame. `ParticleSprite_Initialize` can select its 9B1B palette bank.
+
+| ID | First tile | Frames | Size | Example reader |
+|---|---:|---:|---|---|
+| 1C1A | 0 | 59 | 16×16 | TerrainEdgeMarker_Add |
+| 1C1C | 236 | 77 | 8×8 | TetherActor_InitializeSegments |
+| 1C1E | 313 | 19 | 8×8 | TetherRing_InitializeParticles |
+
+~~~sh
+build/venv/bin/python tools/romsource.py extract build/static-obj common
+build/venv/bin/python tools/romsource.py build build/static-obj -o build/my-obj.gba
+~~~
+
+Edit the indexed PNGs in `build/static-obj/common/`. Each row holds eight
+frames. Preserve the palette **indices** (0 through 15). The gray ramp
+is a preview, index 0 is transparent and the game supplies its own
+colors. Leave unused cells at the end blank. The JSON allows changing
+each group's default palette bank. Some effects choose their own bank.
+
+The DMA spans 08A2AFC0 through 08A2D93F and covers 332 tiles.
+The terminal zero word up to the next archive is regenerated separately,
+like the four zero bytes after the last OBJ part in the sibling 98F5
+archive. Neither word is pixel data. The engine does not tell us the
+purpose of the zero word at the start of the header.
+
+## Forging and inventory definitions
+
+`tools/assets/gear.py` decodes the tables between GCL main and the
+director data. Export JSON under `build/` and compile a separate image.
+
+~~~sh
+build/venv/bin/python tools/romsource.py extract build/equipment gear
+build/venv/bin/python tools/romsource.py build build/equipment -o build/forging.gba
+~~~
+
+Each file in `build/equipment/gear/` is an array in ROM order. The
+indices are decimal. `data/items.csv` uses hexadecimal IDs. In particular,
+the game's table named `gAccessoryDefinitions` indexes accessories.
+The separate `gItemActionDefinitions` contains the Healing Potion, food
+and key items.
+
+| File | Address | What to edit | Code evidence |
+|---|---|---|---|
+| combos.json | 08E5FA6C | Base animation speed and up to five phases. Kind 0 ends the sequence. | Player_UpdateWeaponCueCombo, Player_HasWeaponComboEntry |
+| swords.json | 08E6092C | Type, required level, action stat, price, modifiers, three grade-specific combo IDs and transformation links | Player_CalculateActionStat, Transformation_ComputeResultEquipment |
+| specials.json | 08E60F4C | Base power, cost and size class, IDs 1–13 | Player_GetSpecialAttackPower, Player_SpawnSelectedAttackProjectile |
+| accessories.json | 08E60F80 | Two effect records, price, forge rank, type and slot | Shop_PopulateAccessoryGrid, Transformation_ApplyResult |
+| items.json | 08E61280 | Action, use conditions, aging, effects and price | Inventory_GetItemUseCondition, Inventory_AgeItems, PauseMenu_ApplyItemSlot |
+
+`element` denotes the type that the result routine compares across swords
+and accessories. Accessory rank zero normally makes the entry unavailable
+in the selection menu. Editing a definition does not change the modifiers
+and combo already stored in an existing sword instance.
+`Inventory_InitEquipmentEntryFromDescriptor` copies twelve bytes at +12
+into the instance when awarding a new sword. `ActionRecord_CopyFromEntry`
+copies those bytes back over the definition at use time.
+
+### An alternate recovery for broken equipment
+
+The broken branch reads only link slot 6. In the original data, a broken
+Nameless Sword (29) with a Rune Gauntlet (32) becomes Gram (37). Try
+making that result available from a second broken sword of the same type.
+
+~~~python
+from pathlib import Path
+from tools.assets import gear
+
+s = gear.describe()["source"]
+assert gear.evaluate(29, 32, condition=0, source=s)["kind"] == 37
+assert gear.evaluate(0, 32, condition=0, source=s)["kind"] == 0
+s["swords"][0]["broken"] = 37
+outcome = gear.evaluate(0, 32, condition=0, source=s)
+assert outcome["kind"] == 37 and outcome["slot"] == 6
+image, report = gear.rebuild(s)
+Path("build/gram.gba").write_bytes(image)
+~~~
+
+When condition is positive, the five upgrade candidates are checked
+in the order of physical slots 0, 1, 2, 3 and 5. Slot 4 is a separate
+fallback for an accessory of too low a rank and different type.
+`null` means no link. The preview models the exact decision at 0801B600.
+The later minigame score sets final condition, and a separate roll
+controls modifiers. `tests/tools/test_gear.py` runs the cartridge function
+against stock and edited definitions for every combination of descriptor,
+accessory, grade and broken or full condition. It includes pairs the menu
+may hide. Each test compares the full resulting 16-byte inventory entry.
+
+`gear.rebuild(source, rom=image)` preserves unrelated changed rows and
+refuses to overwrite changes to the same row. Descriptor 47 supplies
+the alternate HUD. The last four bytes of descriptor 48 are shared with
+special-action index zero, so edits that change those slots are refused.
+Fields with an `unknown` prefix are preserved values with unresolved
+meaning. An accepted edit can still affect balance or trigger behavior
+that has never been tested in a normal playthrough.

@@ -30,7 +30,7 @@ exports.gunTactics = (direction) => {
   ];
 };
 
-// GameState_GetUnlockEntry (0822E618) maps the owned frame record to its
+// Frame_GetAction (0822E618) maps the owned frame record to its
 // action. Choose power per energy, breaking ties with the stronger shot.
 exports.rankGunFrames = (owned, lens) => owned.map((id) => {
   const descriptor = frameDescriptor(g.u8(FRAME_TABLE + id * 4), lens);
@@ -38,7 +38,7 @@ exports.rankGunFrames = (owned, lens) => owned.map((id) => {
 }).filter(Boolean).sort((a, b) =>
   b.power / Math.max(1, b.cost) - a.power / Math.max(1, a.cost) || b.power - a.power);
 
-// GameState_ToggleUnlockEquipSlot stores up to eight inventory indexes at
+// Frame_ToggleEquipSlot stores up to eight inventory indexes at
 // 0x78. Quick Change cycles these without reopening the inventory grid.
 exports.gunLoadout = () => {
   const state = g.u32(g.types.globals.gGameState.addr), frames = [];
@@ -122,7 +122,7 @@ function* setGunLens(id) {
   const state = g.u32(g.types.globals.gGameState.addr);
   const cell = inventorySlot(state, 0x828, 8, id);
   if (cell < 0) return false;
-  // SolarFruit_ToggleEquipSlot selects a lens when it inserts it. An
+  // Lens_ToggleEquipSlot selects a lens when it inserts it. An
   // assigned lens needs to be removed and inserted again to select it.
   const assigned = () => inventorySlot(state, 0x90, 8, cell) >= 0;
   const changes = [];

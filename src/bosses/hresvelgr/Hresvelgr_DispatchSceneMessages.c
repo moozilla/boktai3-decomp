@@ -1,4 +1,5 @@
 #include "global.h"
+#include "scene/actor/scene_event_state.h"
 #include "scene/collision/contact_position.h"
 #include "scene/motion/scene_facing.h"
 
@@ -50,11 +51,6 @@ struct Hresvelgr {
     u8 pad1BC[0x16f];
     u8 colliderDirection;
 };
-struct Director {
-    u8 pad0[0x24];
-    u8 active;
-};
-extern struct Director *gSceneEventDispatchState;
 void SceneMessages_SetPendingTrigger(void *, void *);
 void Trigger_ConsumePending(void *, s32);
 void Hresvelgr_OnActionTwentyEight(void *);
@@ -86,10 +82,10 @@ void Hresvelgr_DispatchSceneMessages(struct Hresvelgr *p)
     struct Hresvelgr *actor = p;
     struct Trigger *trigger = &p->trigger;
     s32 i = 0;
-    if (i < trigger->count[gSceneEventDispatchState->active]) {
+    if (i < trigger->count[gSceneEventDispatchState->phase]) {
         do {
-            struct Director *director = gSceneEventDispatchState;
-            struct Message *message = trigger->pending[director->active][i];
+            const struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
+            struct Message *message = trigger->pending[dispatch->phase][i];
             SceneMessages_SetPendingTrigger(trigger, message);
             switch (message->command) {
                 case 0:
@@ -140,6 +136,6 @@ void Hresvelgr_DispatchSceneMessages(struct Hresvelgr *p)
                     break;
             }
             i++;
-        } while (i < trigger->count[gSceneEventDispatchState->active]);
+        } while (i < trigger->count[gSceneEventDispatchState->phase]);
     }
 }

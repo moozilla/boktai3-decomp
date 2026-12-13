@@ -25,7 +25,8 @@ void MenuTransition_FinishSelectionMessage(struct SceneHudState *p)
         MessageWindow_ShowMessage(p->actionTransferBonus + 0x72);
     }
     ++p->actionTransferDelay;
-    if (p->actionTransferDelay > 89 || (p->actionTransferDelay > 15 && (gPadState[1] & 1))) {
+    if (p->actionTransferDelay > 89 ||
+        (p->actionTransferDelay > 15 && (gPadState[0].pressed & A_BUTTON))) {
         p->motionWidgets[0].rotation = 0;
         p->motionWidgets[0].flags = (p->motionWidgets[0].flags & ~2) | 1;
         MessageWindow_SetDisplayMode(1);

@@ -26,7 +26,7 @@ void WirelessResultPanel_UpdateRollingNumbers(struct P *p)
     u8 *base;
     if (p->entered)
         p->entered = 0;
-    if (gPadState[1] & 0x30F)
+    if (gPadState[0].pressed & JOY_EXCL_DPAD)
         p->timer = 100;
     if (p->timer <= 29) {
         u16 *table = gRandomTable;

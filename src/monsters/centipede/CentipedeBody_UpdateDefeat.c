@@ -5,7 +5,8 @@
 #include "scene/actor/scene_actor_reaction.h"
 #include "script/script_utility.h"
 #include "engine/engine.h"
-#include "engine/ram.h"
+#include "engine/math/random.h"
+#include "effects/particles/spark_particle_spawn.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
 void *Bestiary_GetEntryForActor(u32, u32);
 void Bestiary_UnlockEntry(void *);
@@ -64,21 +65,13 @@ void CentipedeBody_GetDirectionFrame(u16, u32 *, u32 *);
 void CentipedeBody_ResetDirectionalAnimations(void *, s32);
 void CentipedeBody_UpdateSegmentMotion(void *, s32);
 void ActorTrail_RemoveAllSegments(void *);
-void Centipede_SpawnSparkBurst(void *);
-void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
-static inline u32 Random4(void)
-{
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    {
-        u32 value = *(gRandomTable + gRandomIndex);
-        return (3 & value) + 1;
-    }
-}
+void Centipede_SpawnSparkBurst(struct ContactPosition *);
+
 void CentipedeBody_UpdateDefeat(struct ChaseActor *actor, s32 frame)
 {
     s32 values[8];
     u32 variant, flags;
-    struct ContactPackedVector range;
+    struct ContactPosition spread;
     struct ScriptUtilityArguments arguments;
     u16 script;
     struct ContactCollider *collider;
@@ -94,10 +87,11 @@ void CentipedeBody_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         collider->flags |= CONTACT_COLLIDER_DISABLED;
     }
     if (Mod(frame, 10) == 0) {
-        range.x = 60;
-        range.y = 60;
-        range.z = 40;
-        SparkParticle_Spawn(&actor->base.body.position, Random4(), &range,
+        spread.x = 60;
+        spread.y = 60;
+        spread.z = 40;
+        SparkParticle_Spawn(&actor->base.body.position,
+                            (Random_NextSample() & 3) + 1, &spread,
                             actor->base.body.direction + 128, 10, 8, 2, 2);
     }
     CentipedeBody_UpdateSegmentMotion(actor, frame);

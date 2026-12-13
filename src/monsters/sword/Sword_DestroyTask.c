@@ -4,14 +4,13 @@
 void Sprite_Remove(void *);
 void Collider_Remove(void *);
 void ScaledShadow_Destroy(void *);
-void SceneLink_RemoveNode(void *);
 s32 Sword_DestroyTask(struct SwordTask *sword)
 {
     s32 i;
 
     Sprite_Remove(&sword->sprite);
     ScaledShadow_Destroy(sword->shadow);
-    SceneLink_RemoveNode(&sword->status);
+    SceneLink_RemoveNode(&sword->motionTarget);
     Collider_Remove(&sword->attack);
     Collider_Remove(&sword->body);
     for (i = 0; i < 4; i++)

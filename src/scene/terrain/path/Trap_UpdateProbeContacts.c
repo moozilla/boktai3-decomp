@@ -10,7 +10,7 @@ void Trap_DispatchEvent(struct TrapProbe *, struct TerrainTrap *, u16);
 static inline u32 Pressed(struct TerrainTrap *trap)
 {
     if (trap->flags & 16) {
-        u32 value = gPadState[1] & trap->f20;
+        u32 value = gPadState[0].pressed & trap->f20;
         if (value)
             return 1;
         return 0;

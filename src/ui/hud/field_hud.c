@@ -288,8 +288,8 @@ void MeterDisplay_InitializeWidgets(struct FieldHudWidgets *widgets)
         widgets->meterWidgets[i].flags &= ~1;
         widgets->meterWidgets[i].attribute1A = 0;
     }
-    /* The background API still declares this shared pointer with an opaque Camera tag. */
-    widgets->meterScale = Div(((struct SceneArcCamera *)gSceneCamera)->viewportWidth << 5, 100);
+    /* The meter spans the scrolling map's length. */
+    widgets->meterScale = Div(gSceneCamera->mapSize << 5, 100);
 }
 
 void FieldHud_InitializeNumber(struct FieldHudWidgets *widgets, s32 *source)
@@ -317,9 +317,9 @@ void MeterDisplay_UpdateOwnerMeters(struct FieldHudWidgets *widgets)
 {
     if (Engine_PauseBits(0x800)) {
         widgets->meterWidgets[0].position.x =
-            ViewportGauge_ComputeFill(widgets, SceneActorDamage_LocalPlayer());
+            ViewportGauge_ComputeFill(widgets, LinkSession_GetLocalPlayer());
         widgets->meterWidgets[1].position.x =
-            ViewportGauge_ComputeFill(widgets, SceneActorDamage_LocalPlayer() ^ 1);
+            ViewportGauge_ComputeFill(widgets, LinkSession_GetLocalPlayer() ^ 1);
     } else {
         widgets->meterWidgets[0].position.x = ViewportGauge_ComputeFill(widgets, 0);
         widgets->meterWidgets[1].flags |= 1;

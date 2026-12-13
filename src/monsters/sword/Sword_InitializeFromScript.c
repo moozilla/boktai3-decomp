@@ -22,10 +22,10 @@ s32 Sword_InitializeFromScript(struct SwordTask *sword)
         sword->arguments[i] = Script_GetValue();
 
     if (Script_SeekToKeyword('e'))
-        sword->valueD6C = Script_GetValue();
+        sword->defeatScript = Script_GetValue();
     if (Script_SeekToKeyword('X')) {
-        sword->valueA4 = Script_GetPc() ? Script_GetValue() : 0;
-        sword->field86 = Script_GetPc() ? Script_GetValue() : 0;
+        sword->experience = Script_GetPc() ? Script_GetValue() : 0;
+        sword->rewardParameter = Script_GetPc() ? Script_GetValue() : 0;
     }
     Sword_InitAttackComponents(sword);
     Sword_InitTask(sword);

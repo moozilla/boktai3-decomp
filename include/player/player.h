@@ -2,6 +2,8 @@
 #define GUARD_PLAYER_H
 
 #include "global.h"
+#include "engine/input.h"
+#include "player/slots.h"
 #include "link/session/link_player_configuration.h"
 #include "engine/math/scene_vec.h"
 #include "scene/collision/contact_position.h"
@@ -104,7 +106,8 @@ struct PlayerStatModifierContext {
     u8 actionSelectionDisplay[0x50]; /* owner +0xC1C: configured by 0814DE0C */
     u8 unknown128[8];
     s32 attachedEntry;              /* owner + 0xC74: negative means absent */
-    void *statModifierCallbacks[3]; /* owner + 0xC78: applied in order */
+    /* owner + 0xC78: each modifier receives the value after the previous one. */
+    s32 (*statModifierCallbacks[3])(struct PlayerStatModifierContext *context, s32 value);
 };
 
 struct PlayerColliderVector {
@@ -264,7 +267,7 @@ struct Player {
     struct EquipmentFlagState equipmentState; /* 0x32C */
     struct PlayerActionRequest actionRequest; /* 0x33C: kinds 6 through 11 qualify for the stat threshold */
     const struct LinkPlayerConfiguration *actionConfig; /* 0x344 */
-    const u16 *inputKeys;     /* 0x348: directional key bits consumed by Player_GetInputDirection */
+    const struct RuntimePadState *inputKeys; /* 0x348 */
     u16 directionHistory[10]; /* 0x34C: signed samples; 0xFFFF means absent (read through s16) */
     u16 basePalette[16];      /* 0x360: actor palette before blending */
     u16 workPalette[16];      /* 0x380: blended palette bound to the active drawable */
@@ -279,14 +282,14 @@ struct Player {
     u16 resetValue41A;
     u16 derivedStats[3]; /* 0x41C: capped at 120 by 0813B4C8 */
     u8 unk422[2];
-    u16 currentStatA, maximumStatA;             /* 0x424: tentative health-like stat */
-    u16 currentStatB, maximumStatB;             /* 0x428: tentative energy-like stat */
+    u16 life, maxLife;     /* 0x424 */
+    u16 energy, maxEnergy; /* 0x428 */
     u16 statHundredths, statWhole, statusValue; /* 0x42C */
     u8 unk432[2];  /* 0x432: pending action mode and its valid flag, consumed by 08156FE0. */
     u16 statScale; /* 0x434: initialized to 64 by 0813B67C */
     u8 unk436[0xC];
-    u16 particleEmissionCount; /* 0x442 */
-    u32 statBonusFlags;   /* 0x444: bit 27 enables proportional currentStatA bonus (tentative) */
+    u16 pendingDamage; /* 0x442: largest contact plus periodic losses, cleared after applying to life. */
+    u32 statBonusFlags; /* 0x444: bit 27 also charges one point every 15 ticks. */
     u32 actionFlags;      /* bit 4: items always visible (guess) */
     u32 actionStateFlags; /* 0x44C: bit 4 marks mode three (tentative) */
     u8 cueDefenses[6];    /* 0x450: six contact-category reductions (tentative) */
@@ -346,7 +349,7 @@ struct Player {
     u16 actionAccumulator;       /* 0x4C8: wraps by 100 and triggers Player_EmitPeriodicEffect */
     u16 particleIntervalCounter; /* 0x4CA: periodic particle emission */
     u8 unk4CC[2];
-    u16 unk4CE; /* 0x4CE: frames until the next point of periodic damage (tentative) */
+    u16 lifePowerTimer; /* 0x4CE: ticks toward the next life drain from effect 86. */
     u16 particleCadenceCounter;                   /* 0x4D0: emits a particle after fifteen ticks */
     u16 contactMagnitude, contactDirection;       /* 0x4D2: deferred collision response */
     u16 positionResetRequested;                   /* 0x4D6: request flag, tentative */
@@ -482,10 +485,5 @@ struct Player {
     void *updateCallback;          /* 0xCA4: called with the player each update */
     void (*pendingCallback)(struct Player *); /* +0xCA8: consumed once */
 };
-
-/* 0x02000560 */
-extern u32 gPlayerSlotStatus[4]; /* one status word per player, cleared with the player slots */
-/* 0x02000580 */
-extern struct Player *gPlayers[4];
 
 #endif

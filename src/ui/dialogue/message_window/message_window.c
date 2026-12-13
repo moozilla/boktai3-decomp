@@ -6,7 +6,7 @@
 
 static inline s32 MessageWindow_GetCharacterDelay(void)
 {
-    return (s16)gGameState->unk12;
+    return (s16)gGameState->textDelay;
 }
 
 u32 MessageWindow_IsCreated(void)
@@ -408,7 +408,7 @@ int MessageWindow_OpenFromScript(void)
     MessageWindow_ApplyPalette(window);
     window->messageIndex = Script_GetKeywordValue('i', window->messageIndex);
     state->voice = Script_GetKeywordValue('m', state->voice);
-    state->characterDelay = Script_GetKeywordValue('w', (s16)gGameState->unk12);
+    state->characterDelay = Script_GetKeywordValue('w', (s16)gGameState->textDelay);
     if (Script_SeekToKeyword('d')) {
         window->autoAdvance = Script_GetValue();
         window->autoAdvanceStep = Script_GetValue();
@@ -480,11 +480,11 @@ void MessageWindow_UpdatePageAdvance(struct MessageWindow *window)
     } else if (window->pageAdvanceTimer >= window->pageAdvanceDelay) {
         window->pageAdvanceDelay = 0;
         window->pageAdvanceTimer = 0;
-        if (gPadState[0] & B_BUTTON) {
+        if (gPadState[0].held & B_BUTTON) {
             window->fastPlayback = 1;
             result = 1;
         }
-        if (gPadState[1] & A_BUTTON)
+        if (gPadState[0].pressed & A_BUTTON)
             result = 1;
         window->animSprite.flags &= ~1;
     } else {
@@ -537,7 +537,7 @@ void MessageWindow_UpdateFastPlayback(struct MessageWindow *window)
     }
     if (window->callback != MessageWindow_ClearTextCompletion && !window->autoAdvance &&
         window->fastPlayback) {
-        if (!(gPadState[0] & B_BUTTON)) {
+        if (!(gPadState[0].held & B_BUTTON)) {
             MessageWindow_SetPlayback(window, MessageWindow_UpdateNormalPlayback);
             window->fastPlayback = 0;
         }
@@ -569,13 +569,13 @@ void MessageWindow_UpdateNormalPlayback(struct MessageWindow *window)
     }
     if (window->callback != MessageWindow_ClearTextCompletion && !window->autoAdvance) {
         if (window->inputDelay == 0) {
-            if (gPadState[1] & A_BUTTON) {
+            if (gPadState[0].pressed & A_BUTTON) {
                 MessageWindow_SetPlayback(window, MessageWindow_UpdateFastPlayback);
                 return;
             }
         } else
             window->inputDelay--;
-        if (gPadState[0] & B_BUTTON) {
+        if (gPadState[0].held & B_BUTTON) {
             MessageWindow_SetPlayback(window, MessageWindow_UpdateFastPlayback);
             window->fastPlayback = 1;
         }

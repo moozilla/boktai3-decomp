@@ -14,29 +14,30 @@ void Ivy_BeginChildPulse(struct SwordComponent *);
 void Sword_BeginRestOrbit(struct SwordComponent *component)
 {
     if (SwordComponent_TakeEntry(component)) {
-        struct SwordTask *parent = component->parent;
+        struct SwordTask *parent = component->motion.parent;
 
-        component->field10A = parent->fieldD14;
-        component->orbitAngle = parent->angle + Div(256, parent->count) * component->index;
+        component->motion.field10A = parent->fieldD14;
+        component->motion.orbitAngle =
+            parent->angle + Div(256, parent->count) * component->motion.index;
         component->sprite.position.x =
             parent->sprite.position.x +
-            Div(gSineTable[(component->orbitAngle + 64) & 255] * 200, 4096);
+            Div(gSineTable[(component->motion.orbitAngle + 64) & 255] * 200, 4096);
         component->sprite.position.y = parent->target->position.y + 220;
         component->sprite.position.z =
-            parent->sprite.position.z + Div(gSineTable[component->orbitAngle] * 200, 4096);
+            parent->sprite.position.z + Div(gSineTable[component->motion.orbitAngle] * 200, 4096);
         component->sprite.flags &= ~1;
         component->sprite.attribute = 128;
         component->sprite.palette = 127;
         component->sprite.paletteVariant = 1;
-        component->orbitDirection =
+        component->motion.orbitDirection =
             Sword_OrbitDirection(ParticleRandom_ReadSample((const u16 *)RANDOM_TABLE_ADDR) & 1);
-        component->target = &parent->sprite.position;
+        component->motion.target = &parent->sprite.position;
         component->body.flags &= ~4;
         component->attack.flags &= ~4;
         component->body.contactFlags = 16;
         component->attack.contactFlags = 16;
-        component->restUpdate = Ivy_BeginChildPulse;
+        component->motion.restUpdate = Ivy_BeginChildPulse;
     }
-    if (component->restUpdate)
-        Callback_InvokeActor(component, component->restUpdate);
+    if (component->motion.restUpdate)
+        Callback_InvokeActor(component, component->motion.restUpdate);
 }

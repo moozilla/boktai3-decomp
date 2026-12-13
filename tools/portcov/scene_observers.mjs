@@ -364,7 +364,7 @@ export const sceneObservers = {
       ['receivedPacketHeader', 'receivedPayload', 'remoteHealth', 'remoteElapsed',
         'outcome', 'saveResult'].includes(name)),
   ],
-  // The sun level the solar task derives from the light sensor (gGameState->unk876,
+  // The sun level the solar task derives from the light sensor (gGameState->sunLevel,
   // Solar_UpdateMeasurement): when a sensor change reaches the game (notes/port-differences-6).
   'solar-sensor-v1': [
     scene,
@@ -410,7 +410,7 @@ export const sceneObservers = {
     { name: 'actorZ', chain: [0x020004ac, 4, 0x60], bytes: 2, read: 'readUInt16LE' },
     { name: 'actorHealth', chain: [0x020004ac, 4, 0x9c], bytes: 2, read: 'readUInt16LE' },
   ],
-  // A shop's balance and the first consumable slot (GameState +0x160, itemStorage.consumableIds):
+  // A shop's balance and the first accessory slot (GameState +0x160, accessoryIds):
   // when a sale credits the balance and a discard clears the slot, each at the end of the item's
   // 12-frame move to the counter or the bin (SceneInput_BeginPairTransition).
   'shop-bank-consumable-v1': [
@@ -821,7 +821,7 @@ export const sceneObservers = {
   ],
   // A Solar Stand (ResourceStation, task list 8, destroy ResourceStation_Destroy 0804F418):
   // its state (+0x262, 1 while Django uses it) and nearby (+0x264); Django's energy
-  // (currentStatB +0x428), statusFlags (+0x20; 0x40 while drawing), tetherMode/tetherPhase
+  // (energy +0x428), statusFlags (+0x20; 0x40 while drawing), tetherMode/tetherPhase
   // (+0x457/+0x458; sequence 8 is the stand) and x/z; the solar bank balance (gGameState
   // +0x77C), which ResourceStation_TransferStoredResource moves into the energy one a frame
   // (pilot solar-stand-withdraw).
@@ -1077,7 +1077,7 @@ export const sceneObservers = {
   // Cutscene 85's Nidhoggr (Nidhoggr_CreateCutscene, list 8, destroy Nidhoggr_DestroyCutscene
   // 081975B0) and what its destroy writes when the scene reset kills it: Nidhoggr_DestroyParts
   // unlinks the 26 part rows from the sprite render list (gMainSpriteListHeads[0..1], 030042C8)
-  // and the 26 part targets from gSceneLinkList (02000598, first at +0x18); the deck Nidhoggr
+  // and the 26 part targets from gMotionTargetRegistry (02000598, first at +0x18); the deck Nidhoggr
   // (destroy Nidhoggr_Destroy 0819744C) that the reset creates next. Plus the collider manager.
   'nidhoggr-cutscene-v1': [
     scene,

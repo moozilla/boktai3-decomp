@@ -1,3 +1,4 @@
+#include "system/inventory/accessory.h"
 #include "ui/town/shop_tail.h"
 #include "ui/town/shop_catalog.h"
 #include "ui/town/shop_item_values.h"
@@ -13,7 +14,7 @@ s32 SceneInput_TickPairTransition(struct SceneInputPair *);
 void Shop_PrepareEquipmentDescriptor(struct ShopTail *, struct ShopPurchaseDescriptor *);
 void Inventory_SetEquipmentEntry(u32, struct ShopPurchaseDescriptor *);
 void Inventory_SetItemId(u32, s32);
-void Inventory_SetConsumableEntry(u32, s32);
+void Inventory_SetAccessoryEntry(u32, s32);
 s32 Shop_TickPurchaseTransition(struct ShopTail *p)
 {
     struct ShopPurchaseDescriptor descriptor;
@@ -35,13 +36,13 @@ s32 Shop_TickPurchaseTransition(struct ShopTail *p)
                 Shop_PrepareEquipmentDescriptor(p, &descriptor);
                 Inventory_SetEquipmentEntry(destination, &descriptor);
                 Inventory_GetEquipmentEntry(destination)->condition = 500;
-                gGameState->unk7B0 -= definition->baseValue;
+                gGameState->solarBankBalance -= definition->baseValue;
                 break;
             }
             case 1: {
                 u32 destination = p->grid.selection;
                 s32 index = p->grid.savedSelection - 16;
-                gGameState->unk7B0 -=
+                gGameState->solarBankBalance -=
                     SceneItemValue_GetItemBaseValue(catalog->catalog[index + catalog->page * 8]);
                 Inventory_SetItemId(destination, catalog->catalog[index + catalog->page * 8]);
                 break;
@@ -49,10 +50,10 @@ s32 Shop_TickPurchaseTransition(struct ShopTail *p)
             case 2: {
                 u32 destination = p->grid.selection;
                 s32 index = p->grid.savedSelection - 16;
-                GameState_GetConsumableDescriptor(catalog->catalog[index + catalog->page * 8]);
-                Inventory_SetConsumableEntry(destination,
-                                             catalog->catalog[index + catalog->page * 8]);
-                gGameState->unk7B0 -= SceneItemValue_GetConsumableBaseValue(
+                GameState_GetAccessoryDefinition(catalog->catalog[index + catalog->page * 8]);
+                Inventory_SetAccessoryEntry(destination,
+                                            catalog->catalog[index + catalog->page * 8]);
+                gGameState->solarBankBalance -= SceneItemValue_GetAccessoryBaseValue(
                     catalog->catalog[index + catalog->page * 8]);
                 break;
             }

@@ -5,15 +5,15 @@
 
 u32 PauseMenu_ReadDirectionRepeat(struct SceneHudState *hud)
 {
-    u32 pressed = gPadState[1] & 0xf0;
+    u32 pressed = gPadState[0].pressed & DPAD_ANY;
     if (pressed) {
         hud->directionRepeatTimer = 0;
-        return gPadState[1];
+        return gPadState[0].pressed;
     }
-    if (gPadState[0] & 0xf0) {
+    if (gPadState[0].held & DPAD_ANY) {
         if (++hud->directionRepeatTimer > 9) {
             hud->directionRepeatTimer = 0;
-            return gPadState[0];
+            return gPadState[0].held;
         }
     }
     return 0;
@@ -35,20 +35,20 @@ void PauseMenu_SetConfirmationIndicator(struct SceneHudState *hud, s32 choice)
 s32 PauseMenu_UpdateBinaryChoice(struct SceneHudState *hud)
 {
     u32 changed;
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         PauseMenu_AddSpriteFlags(hud, 7, 1);
         return hud->binaryChoice;
     }
-    if (gPadState[1] & 2) {
+    if (gPadState[0].pressed & B_BUTTON) {
         PauseMenu_AddSpriteFlags(hud, 7, 1);
         return 0;
     }
     changed = 0;
     if (hud->binaryChoice) {
-        if (gPadState[1] & 0x10)
+        if (gPadState[0].pressed & DPAD_RIGHT)
             changed = 1;
     } else {
-        if (gPadState[1] & 0x20)
+        if (gPadState[0].pressed & DPAD_LEFT)
             changed = 1;
     }
     if (changed) {
@@ -66,9 +66,9 @@ void PauseMenu_HideAllSprites(struct SceneHudState *hud)
     for (i = 0; i < 0x7c; i++)
         hud->categoryWidgets[i].flags |= 1;
     hud->selectorFlags |= 1;
-    sprite = &hud->comparisonUnlockWidget;
+    sprite = &hud->comparisonFrameWidget;
     sprite->flags |= 1;
-    sprite = &hud->comparisonActionWidget;
+    sprite = &hud->comparisonLensWidget;
     sprite->flags |= 1;
     hud->promptSprite.flags |= 1;
 }

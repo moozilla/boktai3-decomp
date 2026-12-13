@@ -1,4 +1,5 @@
 #include "player/cues/player_cue.h"
+#include "player/equipment_flags.h"
 #include "player/cutscene/player_cue_actions.h"
 
 #include "global.h"
@@ -217,15 +218,6 @@ static inline s32 TruncateQ6(s32 n)
     return n >= 0 ? n >> 6 : -((-n) >> 6);
 }
 
-static inline u8 IsMovementSlowed(struct Player *player)
-{
-    s32 active = player->active;
-    s32 result = 0;
-    if (active && player->sceneMode == 5)
-        result = 1;
-    return result;
-}
-
 static inline struct Player *PlayerCue_ResolveReference(void *actor)
 {
     union PlayerCueReference reference;
@@ -240,7 +232,7 @@ void Player_AdvanceScriptDestination(struct Player *player)
     s32 angle = Math_Atan2(deltaX, dz);
     s32 speed = 12;
     Player_GetMovementRateScale(12);
-    if (player && IsMovementSlowed(player))
+    if (Player_IsActiveInSceneMode(player, 5))
         speed = (speed * player->animation.scaleX) >> 6;
     if (deltaX * deltaX + dz * dz <= speed * speed) {
         player->position.x = player->cueDestination.x;
@@ -289,7 +281,7 @@ void Player_AdvanceScriptDestination(struct Player *player)
         if (!(player->animation.frameIndex & 3) && !player->animation.elapsed) {
             if (!(player && player->active && !player->sceneMode) &&
                 !(player && (u8)Player_ReadStatusBits(&player->actionFlags, 4))) {
-                if (PlayerCue_ResolveReference(player) && IsMovementSlowed(player)) {
+                if (Player_IsActiveInSceneMode(PlayerCue_ResolveReference(player), 5)) {
                     if (!player->animation.frameIndex)
                         Sound_PlaySong(0xC8);
                     else
@@ -1276,8 +1268,7 @@ void Player_RestartAnimationFromSetup(struct Player *player)
 {
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 0,
                      player->heading, player->side);
-    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
-                           &player->cueCollider.sequence);
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite, &player->cueCollider.sequence);
 }
 
 // confidence=low: tentative cue role inferred from named callers and callback behavior.
@@ -1439,8 +1430,7 @@ void PlayerCue_UpdateRecoilSlide(struct Player *player)
     }
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 1,
                      player->heading, player->side);
-    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
-                           &player->cueCollider.sequence);
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite, &player->cueCollider.sequence);
     if (player->recoilSpeed) {
         angle = ((player->facing + 5) & 7) << 5;
         value = gSineTable[(angle + 64) & 255] * player->recoilSpeed;
@@ -1740,8 +1730,7 @@ void PlayerCue_UpdateSpiralMotion(struct Player *player)
     player->animation.palette = (u16 *)(gPaletteBankData + (player->animation.paletteBank << 5));
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.setupResource, 0,
                      player->heading, player->side);
-    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
-                           &player->cueCollider.sequence);
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite, &player->cueCollider.sequence);
     player->actionEighteenParameter = 0x2DD;
     if ((player->actionEighteenDuration += 3) > 32)
         player->actionEighteenDuration = 32;
@@ -1758,8 +1747,7 @@ void Player_RestartAnimationFromResource(struct Player *player)
 {
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 0,
                      player->heading, player->side);
-    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
-                           &player->cueCollider.sequence);
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite, &player->cueCollider.sequence);
 }
 
 // confidence=low: tentative player cue role; see callback body.
@@ -2057,8 +2045,7 @@ void PlayerCue_UpdateSideRecoil(struct Player *player)
     }
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 2,
                      player->heading, player->side);
-    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
-                           &player->cueCollider.sequence);
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite, &player->cueCollider.sequence);
     if (player->recoilSpeed) {
         u32 angle = ((player->facing + 5) & 7) << 5;
         player->velocityX = -TruncateQ12(gSineTable[(angle + 64) & 255] * player->recoilSpeed);
@@ -2095,8 +2082,7 @@ void PlayerCue_UpdateSpiralRecovery(struct Player *player)
     player->animation.palette = (u16 *)(gPaletteBankData + player->animation.paletteBank * 32);
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 0,
                      player->heading, player->side);
-    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
-                           &player->cueCollider.sequence);
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite, &player->cueCollider.sequence);
     player->actionEighteenParameter = 0x16F;
     if ((player->actionEighteenDuration += 3) > 32)
         player->actionEighteenDuration = 32;
@@ -2112,8 +2098,7 @@ void PlayerCue_RestartAlternateAnimation(struct Player *player)
 {
     Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.alternateResource,
                      player->movementMode46B, 0, 0);
-    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
-                           &player->cueCollider.sequence);
+    PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite, &player->cueCollider.sequence);
 }
 
 // confidence=low: replays the alternate cue resource after fade completion.
@@ -2214,37 +2199,6 @@ void PlayerCue_UpdateAlternateFade(struct Player *player)
 
 // confidence=low: caller selects this update for player state five.
 
-static inline u32 GetStatBonusFlags(struct Player *player, u32 mask)
-{
-    if (!player)
-        return 0;
-    {
-        u32 *events = &player->statBonusFlags;
-        u32 result = mask;
-        result &= *events;
-        return result;
-    }
-}
-
-static inline u32 GetActionFlags(struct Player *player, u32 mask)
-{
-    if (!player)
-        return 0;
-    {
-        u32 *events = &player->actionFlags;
-        u32 result = mask;
-        result &= *events;
-        return result;
-    }
-}
-
-static inline s32 HasHighStatBonusFlag(struct Player *actor)
-{
-    if (!actor)
-        return 0;
-    return (s32)actor->statBonusFlags < 0;
-}
-
 void Player_UpdateStateMotionCue(struct Player *player)
 {
     if (!player->tetherFrame) {
@@ -2253,15 +2207,15 @@ void Player_UpdateStateMotionCue(struct Player *player)
             player->animation.paletteBank = 45;
         else if (*(gGameState->counters628 + player->timedEventSlot) > 0)
             player->animation.paletteBank = 46;
-        else if (GetStatBonusFlags(player, 0x10000000))
+        else if (Player_TestEquipmentFlag(player, EQUIPMENT_CROSSOVER_SET))
             player->animation.paletteBank = 0x179;
-        else if (HasHighStatBonusFlag(player))
+        else if (Player_TestEquipmentFlag(player, EQUIPMENT_BLUES_PALETTE))
             player->animation.paletteBank = 0x175;
-        else if (GetActionFlags(player, 1))
+        else if (Player_TestEquipmentFlag(player, EQUIPMENT_TOMAHAWK_PALETTE))
             player->animation.paletteBank = 0x177;
-        else if (GetStatBonusFlags(player, 0x40000000))
+        else if (Player_TestEquipmentFlag(player, EQUIPMENT_HALVE_DAMAGE))
             player->animation.paletteBank = 0x178;
-        else if (GetStatBonusFlags(player, 0x20000000))
+        else if (Player_TestEquipmentFlag(player, EQUIPMENT_GUARD_STATUS))
             player->animation.paletteBank = 0x176;
         else
             player->animation.paletteBank = 51;
@@ -2295,7 +2249,7 @@ void Player_UpdateTimedChargeAction(struct Player *player)
     switch (player->tetherPhase) {
         case 0:
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0), 64, 1);
-            if (player->inputKeys[1] & 1)
+            if (player->inputKeys->pressed & 1)
                 ActorSequence_Begin(player, 7, 1);
             break;
 
@@ -2312,7 +2266,7 @@ void Player_UpdateTimedChargeAction(struct Player *player)
                                      1))
                 break;
             Sound_PlaySong(203);
-            if (!(player->inputKeys[0] & 1)) {
+            if (!(player->inputKeys->held & 1)) {
                 ActorSequence_Begin(player, 7, 4);
                 break;
             }
@@ -2336,7 +2290,7 @@ void Player_UpdateTimedChargeAction(struct Player *player)
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 9), 64, 1);
             player->resetValue6FC = 30;
             ConvergingEffects_EmitNearParticle(player, &player->actionOrigin);
-            if (!(player->inputKeys[0] & 1)) {
+            if (!(player->inputKeys->held & 1)) {
                 Sound_StopSong(216);
                 player->chargeSoundActive = 0;
                 ActorSequence_Begin(player, 7, 4);
@@ -2349,7 +2303,7 @@ void Player_UpdateTimedChargeAction(struct Player *player)
                 break;
             }
             {
-                s32 rate = gGameState->unk876;
+                s32 rate = gGameState->sunLevel;
                 player->cueElapsed += rate;
             }
             if (player->cueElapsed >= player->cueRequired) {
@@ -2372,7 +2326,7 @@ void Player_UpdateTimedChargeAction(struct Player *player)
             Player_AddStatusFlags(player, 0x80);
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 10), 64, 1);
             player->resetValue6FC = 30;
-            if (!(player->inputKeys[0] & 1)) {
+            if (!(player->inputKeys->held & 1)) {
                 ActorSequence_Begin(player, 7, 4);
                 break;
             }
@@ -2430,7 +2384,7 @@ void PlayerCue_UpdateTimedChargePulse(struct Player *player)
     switch (player->tetherPhase) {
         case 0:
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0), 64, 1);
-            if (player->inputKeys[1] & 1)
+            if (player->inputKeys->pressed & 1)
                 ActorSequence_Begin(player, 7, 1);
             break;
 
@@ -2447,7 +2401,7 @@ void PlayerCue_UpdateTimedChargePulse(struct Player *player)
                                      1))
                 break;
             Sound_PlaySong(0xCB);
-            if (!(player->inputKeys[0] & 1)) {
+            if (!(player->inputKeys->held & 1)) {
                 ActorSequence_Begin(player, 7, 4);
                 break;
             }
@@ -2478,7 +2432,7 @@ void PlayerCue_UpdateTimedChargePulse(struct Player *player)
                 player->actionEighteenDuration = 64 - player->tetherFrame;
             if (++player->tetherFrame > 64)
                 player->tetherFrame = 0;
-            if (!(player->inputKeys[0] & 1)) {
+            if (!(player->inputKeys->held & 1)) {
                 Sound_StopSong(0x239);
                 player->chargeSoundActive = 0;
                 ActorSequence_Begin(player, 7, 4);
@@ -2510,7 +2464,7 @@ void PlayerCue_UpdateTimedChargePulse(struct Player *player)
             Player_SetStatusBits(&player->statusFlags, 0x80);
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 10), 64, 1);
             player->resetValue6FC = 30;
-            if (!(player->inputKeys[0] & 1)) {
+            if (!(player->inputKeys->held & 1)) {
                 ActorSequence_Begin(player, 7, 4);
                 break;
             }
@@ -2770,7 +2724,7 @@ void PlayerCue_UpdateTargetDash(struct Player *player)
                 if (player->tetherFrame > 0x59)
                     Player_SetActionPhase(player, 3);
             }
-            if (player->inputKeys[1] & 2)
+            if (player->inputKeys->pressed & 2)
                 gPlayerChainInputEarly = 1;
             PlayerCue_InitAttackCollider(player, &player->secondaryAnimation.position, 1, 0x20);
             break;
@@ -2813,7 +2767,7 @@ void PlayerCue_UpdateTargetDash(struct Player *player)
                 Player_SetActionPhase(player, 3);
                 break;
             }
-            if (player->inputKeys[1] & 2)
+            if (player->inputKeys->pressed & 2)
                 gPlayerChainStrikeQueued = 1;
             break;
         }

@@ -6,16 +6,16 @@ void Sword_UpdateSpinningLunge(struct SwordComponent *);
 
 void Sword_UpdateLungeSpinup(struct SwordComponent *component)
 {
-    if ((component->parent->ticks & 3) == 0) {
-        component->rotationStep--;
-        if (abs(component->rotationStep) > 15)
-            component->rotationStep = -15;
+    if ((component->motion.parent->ticks & 3) == 0) {
+        component->motion.rotationStep--;
+        if (abs(component->motion.rotationStep) > 15)
+            component->motion.rotationStep = -15;
     }
-    component->sprite.attribute += component->rotationStep;
-    component->timer--;
-    if (component->timer < 0) {
-        component->timer = 0;
-        if (abs(component->rotationStep) == 15)
-            component->lungeUpdate = Sword_UpdateSpinningLunge;
+    component->sprite.attribute += component->motion.rotationStep;
+    component->motion.timer--;
+    if (component->motion.timer < 0) {
+        component->motion.timer = 0;
+        if (abs(component->motion.rotationStep) == 15)
+            component->motion.lungeUpdate = Sword_UpdateSpinningLunge;
     }
 }

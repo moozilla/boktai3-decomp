@@ -76,7 +76,7 @@ int ScanlinePresentation_Update(struct ScanlinePresentation *p)
 {
     if (p->mode == 0)
         gObjFadeLevel = gBgFadeLevel;
-    if (p->cancellable && (gPadState[1] & 3)) {
+    if (p->cancellable && (gPadState[0].pressed & (A_BUTTON | B_BUTTON))) {
         hide(&p->layers[0]);
         hide(&p->layers[1]);
         hide(&p->layers[2]);

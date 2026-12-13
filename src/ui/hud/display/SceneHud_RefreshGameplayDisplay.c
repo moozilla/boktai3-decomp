@@ -18,8 +18,7 @@ void SceneHud_RefreshGameplayDisplay(struct SceneHudState *hud)
     if (hud->controlMode > 2)
         return;
     Hud_DrawDefaultHealthMeter(hud, 0, 4, 1);
-    Hud_DrawDefaultEnergyMeter(hud, 0, 4, 2, hud->actionOwner->currentStatB,
-                               hud->actionOwner->maximumStatB);
+    Hud_DrawDefaultEnergyMeter(hud, 0, 4, 2, hud->actionOwner->energy, hud->actionOwner->maxEnergy);
     SceneHud_DrawSlotMeter(hud, 0, 9, 0x12);
     Hud_UpdateTimedStatusIcon(hud);
     Hud_UpdateTransientStatGauge(hud);

@@ -60,7 +60,7 @@ void FollowingSpriteEffect_UpdateFollowing(struct FollowingEffect *p)
     pos->x += delta;
     height = *p->height - 0x20000;
     dst = &p->sprite.position;
-    dst->x = (pos->x >> 12) - gSceneCamera->x;
+    dst->x = (pos->x >> 12) - gSceneCamera->scroll.x;
     dst->y = ((s32)(pos->z + (pos->y + height)) >> 12) + 0x60;
     dst->z = pos->z >> 12;
     PlayerCue_StepSequenceEnded(&p->sprite, &p->anim);
@@ -264,7 +264,7 @@ s32 SpritePair_UpdateAnimation(struct PositionLinkedSpriteManager *m)
         struct PositionLinkedSprite *e = &m->entries[i];
         if (!e->active)
             continue;
-        e->sprite.position.x = (e->position->x >> 12) - (s16)(gSceneCamera->x - 16);
+        e->sprite.position.x = (e->position->x >> 12) - (s16)(gSceneCamera->scroll.x - 16);
         e->sprite.position.y = ((e->position->z + e->position->y + *e->height) >> 12) + 0x4e;
         PlayerCue_StepSequence(&e->sprite, &e->animation);
     }

@@ -37,7 +37,7 @@ void Player_UpdateChargeMotion(struct Player *p)
             s32 step;
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x32), 0x40, 1);
             step = 1;
-            if (p->inputKeys[1] & 0xF3)
+            if (p->inputKeys->pressed & 0xF3)
                 step = 2;
             if (p->positionResetTimer > step) {
                 p->positionResetTimer -= step;

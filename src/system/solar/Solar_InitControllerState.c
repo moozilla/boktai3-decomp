@@ -6,11 +6,12 @@
 void Solar_UpdateMeasurement(struct SolarMeasurementTask *);
 void Solar_InitControllerState(struct SolarController *controller)
 {
-    ((u8 *)controller)[0x18] = 1;
+    u8 *start = &controller->measurement.unk18;
+    *start = 1;
     controller->mode = Solar_UpdateMeasurement;
     controller->measurement.state = 0;
     controller->measurement.count = 0;
     controller->measurement.debugRepeat = 0;
-    *(u16 *)&gGameState->unk874 = gSolarSavedLevel;
-    *(u16 *)&gGameState->unk876 = gSolarSavedCachedLevel;
+    GameState_Store(sunIntensity, gSolarSavedLevel);
+    GameState_Store(sunLevel, gSolarSavedCachedLevel);
 }

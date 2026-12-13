@@ -5,7 +5,7 @@ void TextWindow_StopPlayback(s32);
 void Sound_PlaySong(u32);
 void ModifierMenu_HandleChangedInput(struct ModifierMenu *menu)
 {
-    if (menu->stateFrame > 39 && (gPadState[1] & 3)) {
+    if (menu->stateFrame > 39 && (gPadState[0].pressed & (A_BUTTON | B_BUTTON))) {
         TextWindow_StopPlayback(menu->windowIds[MODIFIER_WINDOW_DETAIL]);
         menu->state = 0;
         menu->stateFrame = 0;

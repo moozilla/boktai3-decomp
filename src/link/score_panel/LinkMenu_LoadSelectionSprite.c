@@ -36,7 +36,7 @@ void LinkMenu_LoadSelectionSprite(struct SaveMenu *menu)
             preview->variant = payload->variant;
             preview->extra = payload->extra;
             preview->palette = payload->palette;
-            preview->model.playerIndex = SceneActorDamage_LocalPlayer();
+            preview->model.playerIndex = LinkSession_GetLocalPlayer();
             pos.x = 0x30;
             pos.y = 0x50;
             pos.z = 0;

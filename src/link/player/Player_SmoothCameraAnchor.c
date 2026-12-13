@@ -16,6 +16,6 @@ void Player_SmoothCameraAnchor(struct Player *p)
     weightedY = p->cameraTarget.y * 4 + 150;
     p->cameraTarget.y = Div(focusY + weightedY, 5);
     p->cameraTarget.z = Div(p->position.z + p->cameraOffsetZ + p->cameraTarget.z * 4, 5);
-    if (p->movementRequestBlocked == SceneActorDamage_LocalPlayer())
+    if (p->movementRequestBlocked == LinkSession_GetLocalPlayer())
         Camera_SnapToWithoutCompletion(&p->cameraTarget);
 }

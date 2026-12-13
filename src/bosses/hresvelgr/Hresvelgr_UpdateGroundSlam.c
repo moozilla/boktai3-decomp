@@ -1,31 +1,23 @@
-#include "global.h"
+#include "bosses/hresvelgr/hresvelgr_effect_entry.h"
 #include "bosses/hresvelgr/hresvelgr_travel.h"
-#include "scene/motion/scene_facing.h"
 
 /* tentative: rises, then dives until it lands and spawns a ground burst */
 
-void Hresvelgr_SetAnimation(void *, void *, void *, s32, s32, s32);
-void Sound_PlaySong(u32);
+void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, struct AnimSprite *,
+                            struct AnimSpriteResource *, u32, u32, u32);
 s32 Callback_InvokeActor(void *, void *);
 void Hresvelgr_SetCosineScaledVelocity(void *, u32, u32);
-void HresvelgrEffectPool_CreateEntry(void *, u32, u32, u32, u32);
-static inline void SetVector(struct SceneVec *v, s32 x, s32 y, s32 z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
+
 void Hresvelgr_UpdateGroundSlam(struct HresvelgrTravelActor *actor)
 {
     struct BossActionState *action = &actor->action;
-    struct SceneVec pos;
+    struct ContactPosition pos;
+
     Hresvelgr_SetFlags(actor, 0x600040);
     if (actor->changed) {
         actor->changed = 0;
         ActionState_Reset(action);
-        actor->facing = actor->targetHeading;
-        actor->facing4 = SceneFacing_FourWay(actor->facing);
-        actor->facing8 = SceneFacing_EightWay(actor->facing);
+        Hresvelgr_SetHeading(actor, actor->targetHeading);
     }
     switch (action->state) {
         case 0:
@@ -52,7 +44,7 @@ void Hresvelgr_UpdateGroundSlam(struct HresvelgrTravelActor *actor)
             }
             Hresvelgr_SetCosineScaledVelocity(actor, 0x10, action->frame << 2);
             if (actor->pulse) {
-                SetVector(&pos, actor->position.x, 0x200, actor->position.z);
+                ContactPosition_Set(&pos, actor->position.x, 0x200, actor->position.z);
                 HresvelgrEffectPool_CreateEntry(&pos, actor->side << 6, 10, 4, 0x20);
                 Sound_PlaySong(0x3DA);
                 ActionState_SetState(action, 3);

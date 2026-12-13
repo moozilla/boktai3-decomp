@@ -185,6 +185,14 @@ default; `full=True` exposes it. UID-based knobs use the required debug compile,
 and `debug_changes_code` explicitly says whether those annotations describe the
 ordinary instruction stream. Diagnostics never overwrite production verdicts.
 
+Target references to the source unit's own strings and tables use
+`symbols/c_rodata.csv`. The evaluator and stock verifier both check the
+referenced sections against the ROM, including their ABS32 references.
+Use the original unit as the source path. An incomplete section can
+require the full translation unit, including other functions defining
+strings. Run `tools/check.py --match-only` on the complete unit for a
+separate linked check.
+
 ## Search representation
 
 Each node contains the complete C source under a frozen context. The context
@@ -454,6 +462,14 @@ build/venv/bin/python -m unittest discover -s tests -p 'test_matchsearch_*.py' -
 The executable semantic cases run through the isolated worker and skip explicitly
 when its native backend is unavailable. Signal/timeout containment tests still
 run. CPP regressions use a compiler driver and explicit input, including on macOS.
+
+On Apple Silicon, Unicorn 2.1.4 can crash at the first memory mapping
+when macOS denies its cache-line query. The same query now runs before
+the semantic check and before the seek probe. A denied or zero result
+reports the backend as unavailable. The ordinary stock comparison can
+still run. The native worker stays isolated for other failures. To run
+the small execution probe on a supported host, use
+`build/venv/bin/python tools/unicorn_runtime.py`.
 
 Real-function results and measured costs are in
 [`notes/matching-search_2026-10-29.md`](../../notes/matching-search_2026-10-29.md).

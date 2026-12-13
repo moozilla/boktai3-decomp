@@ -79,25 +79,25 @@ void PauseMenu_UpdateQuantityInput(void *);
 void MenuPrompt_UpdateDetail(struct SceneHudState *p)
 {
     Anim_Step(&p->accountAnimation, &p->accountResource);
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         if (p->valueRate == 0)
             Sound_PlaySong(0xDE);
         else {
             s32 total;
 
-            p->actionOwner->currentStatB += p->valueRate;
+            p->actionOwner->energy += p->valueRate;
             {
-                s32 *balance = &gGameState->menuRewardBalance;
+                s32 *balance = &gGameState->darkLoanBalance;
                 *balance += p->valueRate * p->selectedQuantity;
             }
-            total = gGameState->unk51C + p->valueRate * p->selectedQuantity;
+            total = gGameState->darkLoanTotal + p->valueRate * p->selectedQuantity;
             if (total < 0)
                 total = 0x7FFFFFFF;
-            gGameState->unk51C = total;
+            gGameState->darkLoanTotal = total;
             Sound_PlaySong(0xDD);
         }
         StatusPanel_BeginAnimatedTransition(p);
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0xDE);
         StatusPanel_BeginSelection(p);
     } else
@@ -123,7 +123,7 @@ void MenuPrompt_FinishDelayedChoice(struct SceneHudState *p)
     }
 }
 
- s32 MessageWindow_Clear(void);
+s32 MessageWindow_Clear(void);
 
 u32 ScrollingDialogue_ClearScript(void);
 
@@ -183,7 +183,7 @@ void MenuPrompt_PulseDisplay(struct SceneHudState *p)
 
 s32 Hud_GetScaledRetryCount(void)
 {
-    s16 v = gGameState->unk876;
+    s16 v = gGameState->sunLevel;
     s32 r;
     if (v <= 1)
         r = 9;
@@ -214,10 +214,9 @@ void MenuPrompt_ResumeChild(struct SceneHudState *p)
 
 void MenuPrompt_UpdateSelectionSprites(struct SceneHudState *p)
 {
-    Anim_LoadKeyframe(&p->accountChoices[0], &p->accountResource,
-                      p->accountSelection + 25, 1);
-    Anim_LoadKeyframe(&p->accountChoices[1], &p->accountResource,
-                      (u16)(28 - p->accountSelection), 1);
+    Anim_LoadKeyframe(&p->accountChoices[0], &p->accountResource, p->accountSelection + 25, 1);
+    Anim_LoadKeyframe(&p->accountChoices[1], &p->accountResource, (u16)(28 - p->accountSelection),
+                      1);
     p->accountCursor.position.x = 0;
     p->accountCursor.position.y = p->accountSelection << 5;
 }

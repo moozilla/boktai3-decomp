@@ -3,5 +3,5 @@
 
 void LinkPlayer_InitEnergy(struct Player *p)
 {
-    p->currentStatB = p->maximumStatB = p->derivedStats[1] * 5 + 100;
+    p->energy = p->maxEnergy = p->derivedStats[1] * 5 + 100;
 }

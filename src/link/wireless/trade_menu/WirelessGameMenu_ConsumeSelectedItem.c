@@ -8,12 +8,12 @@ void WirelessGameMenu_ConsumeSelectedItem(struct WirelessGameExchange *p)
     int item;
 
     if (save->itemSlot > 7) {
-        item = *(save->inventory + save->itemSlot);
+        item = *(save->equippedSlots + save->itemSlot);
         if (item >= 0) {
             p->extraItemMask &= ~(1 << item);
         }
     } else {
-        item = *(save->inventory + save->itemSlot);
+        item = *(save->equippedSlots + save->itemSlot);
         p->itemMask &= ~(1 << item);
     }
 }

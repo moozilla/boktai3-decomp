@@ -230,14 +230,38 @@ def low_confidence() -> tuple[int, int]:
     return sum(r["confidence"] == "low" for r in rows), len(rows)
 
 
-def data_figures(text: str) -> dict:
-    def pct(pattern):
-        m = re.search(pattern, text)
-        return float(m.group(1)) if m else None
-    return {"rom": pct(r"ROM data matched: ([\d.]+)%"),
-            "no_scripts": pct(r"Data without scripts: \*\*([\d.]+)%"),
-            "identified": pct(r"format identified[^:]*: ([\d.]+)%"),
-            "gcl": pct(r"Matched \(decompiles, recompiles byte-exact and is named\): ([\d.]+)%")}
+def data_check(units):
+    """Compare counts before rounding, using the same ranges as progress.rom_data_lines."""
+    import romdata
+
+    data = [unit for unit in units if unit["kind"] != "scripts"]
+    total, matched, identified = (sum(u[k] for u in data) for k in ("size", "matched", "identified"))
+    return ("PASS" if total and matched >= identified else "OPEN",
+            "ROM data without scripts that round-trips (symbols/data_roundtrip.csv)",
+            f"{romdata.percent(matched, total, 2)} ({matched:,} bytes)",
+            f">= identified share ({romdata.percent(identified, total, 2)}, {identified:,} bytes)")
+
+
+def script_checks(units=None):
+    """Check full integer counts without rounding the percentages printed in PROGRESS.md."""
+    import romdata
+    sc = romdata.script_figures(romdata.measure() if units is None else units)
+    body = (sc["code"] == 560840 and sc["procedures"] == 5616 and sc["main"] is not None)
+    structure = sc["linked"] == 67986 and sc["preserved"] == 0 and sc["unaccounted"] == 0
+    named = body and sc["matched"] == sc["code"] and sc["main"] == "matched"
+    return [
+        ("PASS" if body else "OPEN", "GCL recompiled from editable source (gcl/progress.csv)",
+         f"{sc['code']:,} bytes, {sc['procedures']:,} procedures, main {sc['main'] or 'missing'}",
+         "560,840 bytes, 5,616 procedures and main"),
+        ("PASS" if structure else "OPEN", "GCL directory, lengths, save signature and alignment",
+         f"{sc['linked']:,} linked, {sc['preserved']} preserved, {sc['unaccounted']} unaccounted",
+         "67,986 linked, 0 preserved, 0 unaccounted"),
+        ("PASS" if not sc["unknown"] and structure else "OPEN", "GCL bytes of unknown purpose",
+         f"{sc['unknown']:,}", "0"),
+        ("PASS" if named else "OPEN", "GCL code with evidence for all required names",
+         f"{sc['matched']:,} bytes, {sc['named']:,} procedures", "all procedures and main"),
+        ("MANUAL", "Reproduce the GCL manifest", "python3 -m tools.gclsubset check", "exact"),
+    ]
 
 
 def rom_build() -> tuple[str, str]:
@@ -272,13 +296,13 @@ def blind_counts() -> Counter:
 def checklist(lint: dict, lint_source: str) -> list[tuple[str, list[tuple[str, str, str, str]]]]:
     """[(track, [(status, item, today, target)])]"""
     progress = json.loads((ROOT / "PROGRESS.json").read_text())
-    progress_md = (ROOT / "PROGRESS.md").read_text()
+    import romdata
+    units = romdata.measure()
     summary = (ROOT / "coverage" / "SUMMARY.md").read_text()
     m = matching_figures(progress)
     t = tree_counts()
     p = port_figures(read_tsv(ROOT / "coverage" / "ledger.tsv"),
                      read_tsv(ROOT / "coverage" / "frontier.tsv"))
-    d = data_figures(progress_md)
     low, named = low_confidence()
     blind = blind_counts()
 
@@ -357,11 +381,8 @@ def checklist(lint: dict, lint_source: str) -> list[tuple[str, list[tuple[str, s
         ("DECIDE", "ROM tables still named gUnk_08...", f"{t['gunk_rom']:,}", "0, or out of scope"),
         ("INFO", "units marked (tentative); functions.csv confidence=low",
          f"{m['tentative_units']} of {m['units']}; {low:,} of {named:,}", "-"),
-        (st(d["no_scripts"] is not None and d["identified"] is not None
-            and d["no_scripts"] >= d["identified"]),
-         "ROM data without scripts that round-trips (PROGRESS.md)", f"{d['no_scripts']}%",
-         f">= identified share ({d['identified']}%)"),
-        ("DECIDE", "GCL scripts matched (needs a GCL compiler)", f"{d['gcl']}%", "100%, or out of scope"),
+        data_check(units),
+        *script_checks(units),
     ]))
     return tracks
 

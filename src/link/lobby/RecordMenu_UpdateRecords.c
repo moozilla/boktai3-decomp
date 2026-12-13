@@ -30,7 +30,7 @@ void RecordMenu_UpdateRecords(struct RecordMenu *menu)
     PaletteFade_CycleMenuColors(&menu->paletteCycle);
     if (menu->inputDelay <= 59) {
         menu->inputDelay++;
-    } else if (gPadState[1] & (A_BUTTON | B_BUTTON | START_BUTTON)) {
+    } else if (gPadState[0].pressed & (A_BUTTON | B_BUTTON | START_BUTTON)) {
         Sound_PlaySong(0xDD);
         RecordMenu_Begin(menu, RecordMenu_UpdateSelection, 1);
     }

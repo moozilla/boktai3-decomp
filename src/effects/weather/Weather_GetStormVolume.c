@@ -9,7 +9,7 @@ s32 Weather_GetStormVolume(struct WeatherState *weather)
     s32 volume;
     s32 phase;
 
-    if (gGameState->unk612 != 0)
+    if (gGameState->reverseRainnotActive != 0)
         volume = weather->stormVolume;
     else
         volume = (weather->stormVolumeScale * weather->stormVolume) >> 6;

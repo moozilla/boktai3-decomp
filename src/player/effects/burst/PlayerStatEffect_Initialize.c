@@ -16,9 +16,9 @@ s32 PlayerStatEffect_Initialize(struct PlayerOrbitEffect *p, struct Player *play
     PlayerBurst_InitializeParticles(p);
     PlayerBurst_SetStateCallback(p, PlayerOrbitEffect_UpdateIntro);
     gEngineFlags |= 1;
-    p->targetStatA = p->owner->currentStatA >> 1;
+    p->targetStatA = p->owner->life >> 1;
     if (p->targetStatA == 0)
         p->targetStatA = 1;
-    p->recoveryStep = Div(p->owner->currentStatA - p->targetStatA, 72) + 1;
+    p->recoveryStep = Div(p->owner->life - p->targetStatA, 72) + 1;
     return 0;
 }

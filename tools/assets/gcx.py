@@ -18,7 +18,9 @@ older than that quote slots.) The Python API (`disassemble`, `print_args`,
 
 Layout (loaded by sub_0821AE04): a u32 timestamp, a procedure table of u32
 words ending in 0xFFFFFFFF (slot = procedure id - 1; low 24 bits = block offset
-from the body, top byte = a flag; 0 = unused), then a section header of four
+from the body, top byte = local count). The first procedure, called by scene
+entries, starts at offset zero and has no locals. Other zero slots point to
+the same block at runtime but do not define more procedures. Next come four
 u32 offsets: body, string offsets (Text_LookupString's table), string data,
 and a fourth. The body starts with its u32 size.
 
@@ -71,7 +73,7 @@ class Image:
 
     def proc_address(self, pid):
         w = self.procs[pid]
-        return self.body + (w & 0xFFFFFF) if w else None
+        return self.body + (w & 0xFFFFFF) if w or pid == 0 else None
 
 
 def length(b, p):
@@ -343,11 +345,12 @@ def callback_names():
         with open(os.path.join(ROOT, "symbols", "functions.csv")) as f:
             for r in csv.DictReader(f):
                 fn[int(r[next(iter(r))], 16)] = r["name"]
-        _callbacks = {}
+        callbacks = {}
         with open(os.path.join(ROOT, "data", "actor_registry.csv")) as f:
             for r in csv.DictReader(f):
                 cb = int(r["callback"], 16) & ~1
-                _callbacks[int(r["key"], 16)] = fn.get(cb, f"sub_{cb:08X}")
+                callbacks[int(r["key"], 16)] = fn.get(cb, f"sub_{cb:08X}")
+        _callbacks = callbacks
     return _callbacks
 
 
@@ -360,17 +363,19 @@ def text_excerpts():
     when they exist; ROM- and translation-derived, shown only, never stored."""
     global _texts
     if _texts is None:
-        _texts = {}
+        texts = {}
         for f in ("bank.tsv", "english.tsv"):  # English overrides Japanese
             try:
-                for ln in open(os.path.join(ROOT, "build", "text", f), encoding="utf-8"):
-                    p = ln.rstrip("\n").split("\t")
-                    if len(p) > 2 and p[1] == "T" and p[0].isdigit():
-                        t = re.sub(r"<[^>]*>", "", p[2].replace("<NAME>", "Django")).replace("\\n", " ").strip()
-                        if t:
-                            _texts[int(p[0])] = t if len(t) <= 48 else t[:47] + "…"
+                with open(os.path.join(ROOT, "build", "text", f), encoding="utf-8") as bank:
+                    for ln in bank:
+                        p = ln.rstrip("\n").split("\t")
+                        if len(p) > 2 and p[1] == "T" and p[0].isdigit():
+                            t = re.sub(r"<[^>]*>", "", p[2].replace("<NAME>", "Django")).replace("\\n", " ").strip()
+                            if t:
+                                texts[int(p[0])] = t if len(t) <= 48 else t[:47] + "…"
             except OSError:
                 pass
+        _texts = texts
     return _texts
 
 
@@ -439,7 +444,7 @@ def dis_lines(img, ids=None, names=True):
         if not 0 <= slot < len(img.procs):
             continue
         lines = disassemble(img, slot, names=names)
-        if lines:
+        if img.proc_address(slot) is not None:
             out.append(f"proc {cid} (slot {slot}, flag {img.procs[slot] >> 24}):")
             out += ["    " * (d + 1) + t for d, t in lines]
     return out
@@ -450,7 +455,7 @@ def main():
     img = Image(rom)
     cmd = sys.argv[1] if len(sys.argv) > 1 else "info"
     if cmd == "info":
-        used = sum(1 for w in img.procs if w)
+        used = sum(img.proc_address(i) is not None for i in range(len(img.procs)))
         print(f"timestamp {img.timestamp:#x}; {len(img.procs)} procedure slots, {used} used; "
               f"body {img.body + ROM_BASE:08X} ({img.body_size:#x} bytes); sections "
               + ", ".join(f"{img.base + s + ROM_BASE:08X}" for s in img.sections))

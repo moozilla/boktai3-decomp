@@ -1,9 +1,9 @@
+#include "scene/collision/collision_response.h"
 #include "global.h"
 #include "monsters/statue.h"
 #include "engine/engine.h"
 
 void Statue_ApplyHitReaction(void);
-void Collider_SetBodyProperties(void *, u32, u32, u32);
 
 void Statue_InitCollider(struct Statue *statue)
 {
@@ -19,7 +19,7 @@ void Statue_InitCollider(struct Statue *statue)
     Collider_Init(collider, 0, 0x5009, 0, 0x10, &bounds, &offset);
     Collider_SetPosition(collider, &statue->sprite.position, 0);
     Collider_SetCallback(collider, Statue_ApplyHitReaction, statue);
-    Collider_SetBodyProperties(collider, 0, (u16)statue->bodyReactionFlags, (u16)statue->sparkMask);
+    Collider_SetBodyProperties(collider, 0, statue->bodyReactionFlags, statue->bodyRewardFlags);
     Collider_Refresh(collider);
     collider->flags |= 4;
 }

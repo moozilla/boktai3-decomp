@@ -240,10 +240,19 @@ void f(struct Actor *p) {
     def test_baseline_extent_counts_deleted_trailing_bytes(self):
         checker = pp.Checker.__new__(pp.Checker)
         checker.baseline = lambda path, text: (0x08000000, ["f"], b"abcd")
-        checker.compile = lambda path, text: (0x08000000, ["f"], b"ab")
+        checker.compile = lambda path, text: (0x08000000, ["f"], b"ab", None)
         verdict, detail = checker.compare(Path("fixture.c"), "base", "edit")
         self.assertEqual(verdict, "DIFF")
         self.assertIn("2 byte positions", detail)
+
+    def test_data_changes_do_not_pass_as_plain_or_become_a_control(self):
+        checker = pp.Checker.__new__(pp.Checker)
+        checker.rom = b"same"
+        checker.compile = lambda path, text: (0x08000000, ["f"], b"same", text == "good")
+        path = Path("fixture.c")
+        self.assertEqual(checker.compare(path, "good", "bad")[0], "DIFF")
+        self.assertEqual(checker.compare(path, "bad", "bad")[0], "SKIP")
+        self.assertEqual(checker.compare(path, "good", "good")[0], "PLAIN")
 
     def test_header_overlay_keeps_transitive_neighbors_and_isolates_the_edit(self):
         with tempfile.TemporaryDirectory() as tmp:

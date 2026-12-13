@@ -33,10 +33,10 @@ void Player_UpdateChargedDashAttack(struct Player *p)
             if (++p->tetherFrame > 6) {
                 p->statModifierContext.chargeTier = 0;
                 p->contactMagnitude = 0;
-                if (p->currentStatB <= 2) {
+                if (p->energy <= 2) {
                     Player_PlayLocalSong(p->slot, 0xD5);
                     Player_SetTetherMode(p, 3, 5);
-                } else if (!(p->inputKeys[0] & 2)) {
+                } else if (!(p->inputKeys->held & 2)) {
                     Player_PlayLocalSong(p->slot, 0x1F6);
                     Player_SetTetherMode(p, 3, 5);
                 } else {
@@ -50,7 +50,7 @@ void Player_UpdateChargedDashAttack(struct Player *p)
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x27), 0x40);
             if (p->tetherFrame == 6)
                 Player_PlayLocalSong(p->slot, 0x1F4);
-            if (!(p->inputKeys[0] & 2)) {
+            if (!(p->inputKeys->held & 2)) {
                 Player_PlayLocalSong(p->slot, 0x1F6);
                 Player_SetTetherMode(p, 3, 5);
             } else if (++p->tetherFrame > 59) {
@@ -65,14 +65,14 @@ void Player_UpdateChargedDashAttack(struct Player *p)
         case 4:
             Player_UpdateFacingFromInputHistory(p);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x27), 0x40);
-            if (!(p->inputKeys[0] & 2)) {
+            if (!(p->inputKeys->held & 2)) {
                 Player_PlayLocalSong(p->slot, 0x1F6);
                 Player_SetTetherMode(p, 3, 5);
             }
             break;
         case 5:
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x28), 0x40);
-            if (p->inputKeys[1] & 2)
+            if (p->inputKeys->pressed & 2)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->contactMagnitude) {
                 s32 angle;
@@ -95,7 +95,7 @@ void Player_UpdateChargedDashAttack(struct Player *p)
             break;
         case 6:
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x27), 0x40);
-            if (p->inputKeys[1] & 2)
+            if (p->inputKeys->pressed & 2)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.bufferedAttack = 0;

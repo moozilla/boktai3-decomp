@@ -8,6 +8,6 @@ void SolarBank_SetBalanceFromScript(void)
         s32 v = Script_GetValue();
         if (v > 9999)
             v = 9999;
-        gGameState->unk7B0 = v;
+        gGameState->solarBankBalance = v;
     }
 }

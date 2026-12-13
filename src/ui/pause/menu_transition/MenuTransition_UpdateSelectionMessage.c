@@ -17,7 +17,8 @@ void MenuTransition_UpdateSelectionMessage(struct SceneHudState *p)
         MessageWindow_ShowMessage(p->actionTransferBonus + 0x6e);
     }
     ++p->actionTransferDelay;
-    if (p->actionTransferDelay > 89 || (p->actionTransferDelay > 15 && (gPadState[1] & 1))) {
+    if (p->actionTransferDelay > 89 ||
+        (p->actionTransferDelay > 15 && (gPadState[0].pressed & A_BUTTON))) {
         p->categoryWidgets[p->actionSelection + 10].flags |= 1;
         MessageWindow_Clear();
         Hud_SetInteractionCallback(p, MenuTransition_UpdateSelectionFade, 1);

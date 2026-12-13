@@ -16,12 +16,12 @@ exports.carryCoffin = function* (door, opts) {
     return c && Math.abs((c.x >> 8) - cx) <= 1 && Math.abs((c.z >> 8) - cz) <= 1;
   });
   if (!session || !near) return yield* dragOnce(door, opts);
-  const root = session.snapshot(), life = player.currentStatA;
+  const root = session.snapshot(), life = player.life;
   for (let wait = 0; wait <= 144; wait += 12) {
     session.restore(root);
     if (wait) yield g.press(0, wait);
     const r = yield* dragOnce(door, opts);
-    if (exports.where().scene !== scene && player.currentStatA >= life) {
+    if (exports.where().scene !== scene && player.life >= life) {
       if (opts.trace) opts.trace({ timing: wait });
       session.restore(root);
       if (wait) yield g.press(0, wait);
@@ -92,7 +92,7 @@ function* dragOnce(door, opts) {
   const scene = exports.where().scene;
   if (!exports.dragHazards.has(scene)) exports.dragHazards.set(scene, new Set());
   const hazards = exports.dragHazards.get(scene);
-  let life = player.currentStatA;
+  let life = player.life;
   // TetherActor_UpdateSecondaryLock: the drag wears down secondaryValue; at
   // zero the coffin locks (interactionLock), shakes for 128 frames
   // (TetherActor_UpdateLockedShake) and bursts: the recovery state's
@@ -100,8 +100,8 @@ function* dragOnce(door, opts) {
   // roams. That is the coffin, not the floor: learn no hazard from it.
   const struggling = () => Boolean(coffin.interactionLock) || coffin.state === 2;
   const hurt = () => {
-    if (player.currentStatA < life && !struggling()) hazards.add(exports.cellOf(player.position.x, player.position.z).join(','));
-    life = player.currentStatA;
+    if (player.life < life && !struggling()) hazards.add(exports.cellOf(player.position.x, player.position.z).join(','));
+    life = player.life;
     return false;
   };
   g.keys = keys | g.keyMask('a');

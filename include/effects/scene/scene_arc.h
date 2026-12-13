@@ -82,5 +82,4 @@ s32 GroundEffect_InitializeManager(struct SceneGroundManager *, void *);
 struct SceneGroundManager *GroundEffect_CreateManager(void *, u32);
 s32 GroundEffect_Initialize(struct SceneGroundEffect *, const struct ScenePoolVec32 *, u32);
 u32 GroundEffect_Destroy(struct SceneGroundEffect *);
-extern struct SceneArcCamera *gSceneCamera;
 #endif

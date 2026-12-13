@@ -5,16 +5,11 @@
 #include "objects/items/collectible.h"
 #include "scene/collision/spatial_index.h"
 
-struct Camera {
-    u8 unknown0[0x44];
-    s32 screenX, screenY;
-};
-
 // Per-frame update of a pooled collectible: animates, tests proximity and handles pickup hit.
 void Collectible_UpdateEntry(struct Collectible *item)
 {
     if (item->entered) {
-        item->sprite.position.y = item->y - gSceneCamera->screenY;
+        item->sprite.position.y = item->y - gSceneCamera->scroll.y;
         item->sprite.position.z = item->z;
         item->sprite.flags &= ~1;
         SpatialIndex_SetPosition(&item->pickup, item->x, item->y - (item->z + 0x60), item->z);
@@ -23,7 +18,7 @@ void Collectible_UpdateEntry(struct Collectible *item)
         DisplaySequence_StepSprite(&item->sprite, &item->sequence);
         item->entered = 0;
     }
-    item->sprite.position.x = item->x - gSceneCamera->screenX;
+    item->sprite.position.x = item->x - gSceneCamera->scroll.x;
     if (Collectible_IsNearPlayer(item)) {
         struct SpatialEntry *body;
         u32 mask;

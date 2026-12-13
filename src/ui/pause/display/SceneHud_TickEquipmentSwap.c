@@ -22,7 +22,7 @@ void SceneHud_TickEquipmentSwap(struct SceneHudState *p)
         SceneHud_ShowEquipmentDetails(p);
         MenuDisplay_UpdateActionPrompt(p, 2);
     }
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         if (!MenuDisplay_CanSwapCategoryEntries(p, p->actionCursor, p->actionSelection, 2))
             Sound_PlaySong(0x192);
         else {
@@ -36,7 +36,7 @@ void SceneHud_TickEquipmentSwap(struct SceneHudState *p)
             MenuDisplay_BeginActionTransfer(p, 2);
             Hud_SetInteractionCallback(p, Hud_UpdateInventorySwapAnimation, 1);
         }
-    } else if (gPadState[1] & 2) {
+    } else if (gPadState[0].pressed & B_BUTTON) {
         Hud_SetInteractionCallback(p, PauseInventory_UpdateItemSwapSelection, 1);
         p->categoryWidgets[6].flags |= 1;
         Hud_RestoreGridSelection(p->actionInput);

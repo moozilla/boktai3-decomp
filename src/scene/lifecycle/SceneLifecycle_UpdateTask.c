@@ -22,7 +22,9 @@ void SunClock_Refresh(void);
 s32 SceneLifecycle_UpdateTask(struct SceneRuntimeTask *task)
 {
     if (!gSceneDialogActive) {
-        if ((gPadState[0] & 2) && (gPadState[0] & 1) && (12 & gPadState[0]) == 12) {
+        if ((gPadState[0].held & B_BUTTON) && (gPadState[0].held & A_BUTTON) &&
+            ((SELECT_BUTTON | START_BUTTON) & gPadState[0].held) ==
+                (SELECT_BUTTON | START_BUTTON)) {
             System_ShutdownAndSoftReset();
             return 0;
         }

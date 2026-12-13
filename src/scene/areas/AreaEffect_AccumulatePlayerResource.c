@@ -6,7 +6,7 @@ void AreaEffect_AccumulatePlayerResource(struct AreaEffectManager *manager, s32 
 {
     if (gEngineFlags & 0x100) {
         manager->idleFrame = 0;
-    } else if (gPadState[0]) {
+    } else if (gPadState[0].held) {
         manager->idleFrame = 0;
     } else if (manager->idleFrame <= 899) {
         manager->idleFrame++;
@@ -20,10 +20,10 @@ void AreaEffect_AccumulatePlayerResource(struct AreaEffectManager *manager, s32 
             manager->resourceFraction += 5;
         }
     } else if (mode == 2) {
-        s32 gain = gGameState->unk876 << 3;
+        s32 gain = gGameState->sunLevel << 3;
         manager->resourceFraction += gain;
     } else if (mode == 1 && manager->idleFrame <= 899) {
-        s32 gain = gGameState->unk876;
+        s32 gain = gGameState->sunLevel;
         manager->resourceFraction += gain;
     }
     if (manager->player->actionMode == 2)

@@ -10,7 +10,7 @@ void MapScreen_StepDirectionalIndicators(struct SceneHudState *);
 void MapMenu_UpdateInput(struct SceneHudState *s)
 {
     u32 changed = 0;
-    if (gPadState[0] & 1) {
+    if (gPadState[0].held & A_BUTTON) {
         changed = MapMenu_SelectDirection(s);
         if (changed) {
             Sound_PlaySong(0xdc);
@@ -25,17 +25,17 @@ void MapMenu_UpdateInput(struct SceneHudState *s)
             MenuSequence_SelectEntryMessage(s);
         }
     } else if (s->showAllMapLinks) {
-        if (gPadState[0] & 0x20) {
+        if (gPadState[0].held & DPAD_LEFT) {
             s->mapScrollX -= 2;
             changed = 1;
-        } else if (gPadState[0] & 0x10) {
+        } else if (gPadState[0].held & DPAD_RIGHT) {
             s->mapScrollX += 2;
             changed = 1;
         }
-        if (gPadState[0] & 0x40) {
+        if (gPadState[0].held & DPAD_UP) {
             s->mapScrollY -= 2;
             changed = 1;
-        } else if (gPadState[0] & 0x80) {
+        } else if (gPadState[0].held & DPAD_DOWN) {
             s->mapScrollY += 2;
             changed = 1;
         }

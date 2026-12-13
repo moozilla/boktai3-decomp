@@ -2,6 +2,8 @@
 
 #define GUARD_MIMIC_H
 
+#include "effects/particles/spark_particle_spawn.h"
+#include "player/target_registry/target_registration.h"
 #include "scene/motion/scene_actor_chase_reaction.h"
 #include "scene/actor/scene_actor_reaction.h"
 
@@ -51,16 +53,10 @@ struct Mimic {
     s32 healthThreshold;
 };
 
-static inline void MimicChase_ClearBits(u16 *field, u32 bits)
-{
-    *field &= ~bits;
-}
-
 s32 Nav_IsPositionInMesh(void *, struct ContactPosition *, struct ContactPosition *);
 
 s32 Terrain_ApplyBlocked(void *, struct ContactPosition *, struct ContactPosition *);
 
-void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 void Mimic_ResetExpiredTarget(struct ChaseActor *actor);
 u32 SceneActor_GetDirectionFlags(s32 direction);
 s32 Div(s32, s32);
@@ -72,7 +68,6 @@ extern s16 gSineTable[];
 u8 SceneActor_IsCollisionTargetUnavailable(struct ChaseActor *actor);
 s32 ActorAttachment_IsUnavailable(void *);
 u8 Sprite_BlinkUntilExpired(void *, s32, s32, s32);
-void SparkParticle_Spawn(const void *, u32, const void *, s32, s32, s32, s32, s32);
 void *Bestiary_GetEntryForActor(u32, u32);
 void Bestiary_UnlockEntry(void *);
 u8 SceneActorTarget_TrySelectNearestParticipant(struct ChaseActor *);
@@ -82,7 +77,6 @@ void Mimic_OnAttackContact(u8 *unused, struct ContactCollider *obj, struct Chase
 void Mimic_OnBodyContact(void *a, s32 b, void *actor);
 void SceneActorCollision_InitAttack(void *, void *, void *, void (*)(void), u32, void *);
 void SceneActorCollision_InitBody(void *, void *, void *, void (*)(void), void *);
-void SceneActorBehavior_CallActionScript(u8 *);
 void *SceneActorContacts_FindObjectById(u16);
 u8 SceneActor_FindNearbyActivePlayer(struct ChaseActor *p);
 void Mimic_BeginTargetResponse(struct ChaseActor *obj);
@@ -114,11 +108,9 @@ void SceneActorReaction_ResolvePlacementDamage(void);
 void SceneActorPlacement_ResetStateThree(void);
 void SceneActorReaction_BeginTargetRecovery(void);
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
-void SceneActorReaction_SetMotionMode(void);
 void SceneActorMovement_ResolveRoutePosition(void *);
 void SceneActorBehavior_InitializeShadow(void *);
 u32 Route_GetCurrentPointFacing(void *);
-s32 TargetRegistry_RegisterActor(void *, void *, void *);
 void SceneActorPlacement_HideActor(void *, s32);
 void SceneActorBehavior_InstallCallbackTables(void *);
 void SceneActorTerrain_ReadScriptParameters(void *);

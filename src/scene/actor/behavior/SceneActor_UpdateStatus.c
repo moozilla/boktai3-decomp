@@ -16,6 +16,11 @@ typedef char
     Check_secondaryMotion[(u32) & ((struct ChaseActor *)0)->base.secondaryMotion == 0x2EC ? 1 : -1];
 typedef char
     Check_particleTimer[(u32) & ((struct ChaseActor *)0)->base.particleTimer == 0x30C ? 1 : -1];
+typedef char
+    Check_particleTimerWidth[sizeof(((struct ChaseActor *)0)->base.particleTimer) == 2 ? 1 : -1];
+typedef char Check_unknown30E[(u32) & ((struct ChaseActor *)0)->base.unknown30E == 0x30E ? 1 : -1];
+typedef char
+    Check_reactionStart[(u32) & ((struct ChaseActor *)0)->base.reactionStart == 0x310 ? 1 : -1];
 typedef char Check_route[(u32) & ((struct ChaseActor *)0)->group.homeRoute == 0x448 ? 1 : -1];
 typedef char
     Check_contactNode[(u32) & ((struct ChaseActor *)0)->group.contactNode == 0x45C ? 1 : -1];
@@ -41,18 +46,6 @@ u32 TetherActor_CanStartInteraction(void);
 static inline u32 ActorStatus_HasBehaviorFlags(void *object, u32 mask)
 {
     return ActorStatus_BitsPresent(ActorStatus_BehaviorFlags(object, mask));
-}
-
-static inline void ActorStatus_SetPlacementFlags(struct SceneActorChasePlacement *placement,
-                                                 u32 bits)
-{
-    placement->flags |= bits;
-}
-static inline void ActorStatus_ClearPlacementFlags(struct SceneActorChasePlacement *placement,
-                                                   u32 bits)
-{
-    u32 mask = ~bits;
-    placement->flags &= mask;
 }
 
 static inline void ActorStatus_ResetInteractionAt(struct ChaseActor *actor,
@@ -124,16 +117,17 @@ static inline u32 ActorStatus_IsUnstable(struct ChaseActor *actor)
         result = 1;
     return result;
 }
-static inline void ActorStatus_CollisionGate(void *object)
+
+static inline void ActorStatus_UpdateTarget(void *object)
 {
     struct ChaseActor *actor = object;
     struct SceneActorChaseGroup *group = &actor->group;
     if (ActorStatus_BodyFlags(actor, 0x200)) {
         if ((ActorStatus_IsUnstable(actor) && !ActorStatus_MotionFlags(actor, 0x8000)) ||
             ActorStatus_IsDown(actor))
-            ActorStatus_SetPlacementFlags(&group->common.placement, 1);
+            MotionTarget_SetFlag(&group->common.motionTarget, MOTION_TARGET_UNAVAILABLE);
         else
-            ActorStatus_ClearPlacementFlags(&group->common.placement, 1);
+            MotionTarget_ClearFlag(&group->common.motionTarget, MOTION_TARGET_UNAVAILABLE);
     }
 }
 
@@ -362,8 +356,7 @@ static inline void ActorStatus_RecoverAndRelease(void *object)
             SceneActorAnimation_SelectDirectionalEntry(object, 0);
             SceneActorChase_SetControl(object, (void *)SceneActorReaction_RestoreAfterDelay, 0xE);
             SceneActorChase_SetState(object, 3, 1, 0);
-            SceneActorDelay_Prepare((void *)&actor->group.saved, actor->base.onAlternateEntry, 7,
-                                    60);
+            SceneActorDelay_Prepare(&actor->group.response, actor->base.onAlternateEntry, 7, 60);
             ActorStatus_SetWord(&actor->base.behaviorFlags, 0x10);
             SceneActorPlacement_ClearFlags(&actor->base.reactionFlags, (u32)(s16)0xF636);
 
@@ -387,7 +380,7 @@ s32 SceneActor_UpdateStatus(struct ChaseActor *actor)
     ActorStatus_TickRouteControl(&arg0->group.common.control);
     if (!ActorStatus_IsDown(arg0))
         ActorStatus_TickAttachment(actor);
-    ActorStatus_CollisionGate(actor);
+    ActorStatus_UpdateTarget(actor);
     ActorStatus_EffectSelector(arg0);
     ActorStatus_Palette(arg0);
     ActorStatus_Wake(actor);

@@ -22,23 +22,21 @@ void PauseMenu_BeginVitalRatioExchange(struct SceneHudState *p, u32 mode)
         p, 0, frame, p->categoryWidgets[p->actionSelection + 10].paletteBank, &from, &to, 24, 16);
     if (mode == 0) {
         p->effectActive = 1;
-        p->previousStatA = p->actionOwner->currentStatA;
-        p->previousStatB = p->actionOwner->currentStatB;
-        p->savedStatA =
-            Div(p->actionOwner->maximumStatA * p->previousStatB, p->actionOwner->maximumStatB);
+        p->previousStatA = p->actionOwner->life;
+        p->previousStatB = p->actionOwner->energy;
+        p->savedStatA = Div(p->actionOwner->maxLife * p->previousStatB, p->actionOwner->maxEnergy);
         if (!p->savedStatA && p->previousStatB)
             p->savedStatA = 1;
-        p->savedStatB =
-            Div(p->actionOwner->maximumStatB * p->previousStatA, p->actionOwner->maximumStatA);
+        p->savedStatB = Div(p->actionOwner->maxEnergy * p->previousStatA, p->actionOwner->maxLife);
         if (!p->savedStatB && p->previousStatA)
             p->savedStatB = 1;
         p->actionTransferBonus = 0;
     } else {
         p->effectActive = 2;
-        p->previousStatA = p->actionOwner->currentStatA;
-        p->previousStatB = p->actionOwner->currentStatB;
+        p->previousStatA = p->actionOwner->life;
+        p->previousStatB = p->actionOwner->energy;
         p->savedStatA = 0;
-        p->savedStatB = p->actionOwner->maximumStatB;
+        p->savedStatB = p->actionOwner->maxEnergy;
         p->actionTransferBonus = 1;
     }
     Sound_PlaySong(0x38a);

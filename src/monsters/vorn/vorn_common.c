@@ -1,5 +1,7 @@
 // Vorn: the original voncom.c (its __FILE__ string names it).
 #include "scene/actor/scene_actor_drawable_flags.h"
+#include "player/target_registry/target_registration.h"
+#include "scene/collision/scene_actor_restoration.h"
 #include "scene/motion/scene_actor_turn.h"
 #include "scene/terrain/terrain_sampling.h"
 #include "scene/motion/scene_actor_chase_shared.h"
@@ -212,7 +214,7 @@ void Vorn_BeginTargetPursuit(struct Vorn *actor)
         actor->chase.base.behaviorFlags |= mask;
     }
     actor->chase.base.field2C2 = 32;
-    SceneActorDelay_Prepare((void *)&group->saved, actor->chase.base.onAlternateEntry, 7, 60);
+    SceneActorDelay_Prepare(&group->response, actor->chase.base.onAlternateEntry, 7, 60);
     dest = group->destination;
     point = &group->homeRoute;
     dest->x = point->point->x;
@@ -269,8 +271,6 @@ void SceneActor_InitContextColliders(struct ChaseActor *p)
 
 // Tentative scene-actor family names; behavior inferred from static accesses.
 
-void SceneActorReaction_ResetResponseState(void *, const void *, u32);
-
 void SceneActorAnimation_SelectDirectionalEntry(struct RoomActor *, s32);
 
 s32 Anim_Step(void *, void *);
@@ -285,7 +285,7 @@ void SceneActor_ResetContextAnimation(struct Vorn *p)
     Memory_Clear(p->chase.group.destination, 8);
     Memory_Clear(&q->vector6E0, 8);
     Memory_Clear(&q->vector6D8, 8);
-    SceneActorReaction_ResetResponseState(&p->chase.group.saved.control, "voncom.c", 0x2F8);
+    SceneActorReaction_ResetResponseState(&p->chase.group.response, "voncom.c", 0x2F8);
     SceneActorMovement_ResolveRoutePosition(p);
     SceneActorAnimation_SelectDirectionalEntry((void *)p, 0);
     {
@@ -762,7 +762,7 @@ u32 Vorn_SelectRetreatRoute(struct ChaseActor *actor, u32 reset)
     body->field6D0 = 60;
     SceneActorChase_ClearActorFlags(actor, 0x10);
     Vorn_AdjustContextFlags(body, 0x10, 0x40);
-    SceneActorReaction_ResetResponseState(&group->saved, "voncom.c", 0x486);
+    SceneActorReaction_ResetResponseState(&group->response, "voncom.c", 0x486);
     body->retreatRequests++;
     if (actor->base.tracking.distance < body->minimumDistance) {
         old = actor->base.body.direction;
@@ -1133,7 +1133,7 @@ static inline void Vorn_Resume(struct Vorn *input, struct SceneActorChaseGroup *
     SceneActorAnimation_SelectDirectionalEntry(&actor->chase.base, 0);
     Chase_SetCtl(&actor->chase, SceneActorReaction_RestoreAfterDelay, 14);
     SceneActorChase_SetState(&actor->chase, 3, 1, 0);
-    SceneActorDelay_Prepare((void *)&group->saved, actor->chase.base.onAlternateEntry, 7, 60);
+    SceneActorDelay_Prepare(&group->response, actor->chase.base.onAlternateEntry, 7, 60);
     {
         u32 mask = 16;
         u32 *field = &actor->chase.base.behaviorFlags;
@@ -1304,7 +1304,7 @@ u8 Vorn_UpdateContactResponse(struct ChaseActor *actor)
         return 0;
     *actionFlags |= 0x80;
     SceneActorChase_ClearBits(SceneActorContact_MotionField(actor), 0x100);
-    SceneActorReaction_ResetResponseState(&actor->group.saved, "voncom.c", 0x689);
+    SceneActorReaction_ResetResponseState(&actor->group.response, "voncom.c", 0x689);
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     SceneActorChase_SetState(actor, 3, 1, 0);
     SceneActorChase_ClearBits(SceneActorContact_MotionField(actor), 0x400);
@@ -1567,7 +1567,6 @@ void Memory_Clear(void *dst, s32 bytes);
 
 void SceneActorRegistry_SetObjectContext(void *, void *, s32, s32);
 
-void SceneActorReaction_SetMotionMode(void);
 
 u32 SceneActorReaction_OnEnemyDefault(void);
 
@@ -1576,8 +1575,6 @@ void SceneActorReaction_ResolvePlacementDamage(void);
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
 u32 Route_GetCurrentPointFacing(void *);
-
-s32 TargetRegistry_RegisterActor(void *, void *, void *);
 
 void AnimData_SelectPaletteBank(void *, s32);
 
@@ -1693,7 +1690,7 @@ static inline void VornInit_InitializeBody(void *object, u32 *fill)
     }
 
     if (MonsterInit_TestMotionFlags(arg0, 0x200))
-        TargetRegistry_RegisterActor(&group->common.placement, body,
+        TargetRegistry_RegisterActor(&group->common.motionTarget, body,
                                      SceneActorReaction_SetMotionMode);
     SceneBody_SetSprite(body, MonsterInit_GetDrawableKind(arg0) == 0 ? arg0->base.drawable : 0);
     if (MonsterInit_GetCategory(arg0) == 0x15)

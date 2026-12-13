@@ -37,13 +37,13 @@ void SolarCalibration_Update(void *context)
             }
             s->pageTimer++;
             s->blinkTimer++;
-            if ((gPadState[1] & 1) && s->timer > 30) {
+            if ((gPadState[0].pressed & A_BUTTON) && s->timer > 30) {
                 s32 off = s->page * sizeof(struct SolarCalibrationWidget);
                 u8 *base = (u8 *)&s->widgets[1].sprite.flags;
                 *(u32 *)(base + off) &= ~1;
                 s->timer = 0;
                 s->state = 1;
-            } else if (gPadState[1] & 2) {
+            } else if (gPadState[0].pressed & B_BUTTON) {
                 if (gMessageMenuParameters.f == 0 && gMessageMenuParameters.c != 0) {
                     Sound_PlaySong(0xDE);
                     s->state = 5;
@@ -181,8 +181,7 @@ struct SolarCalibrationMenu *SolarCalibration_Create(void)
 {
     struct SolarCalibrationMenu *r = Task_Create(0xb, sizeof(*r));
     if (r != 0) {
-        Task_SetCallbacks(r, SolarCalibration_Update,
-                          SolarCalibration_Destroy);
+        Task_SetCallbacks(r, SolarCalibration_Update, SolarCalibration_Destroy);
         if (SolarCalibration_Initialize(r) < 0) {
             Task_Kill(r);
             return 0;

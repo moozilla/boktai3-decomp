@@ -56,7 +56,7 @@ s32 SceneActor_DispatchCommands(struct RegistryActor *p)
     p->control.attachmentOffsetY = -16;
     SetAttachmentFlags((struct RegistryActorAttachment *)&p->control.owner, 4);
     screen = (void *)&p->control.attachmentScreenX;
-    screen->x = (self->stats.position.x >> 12) - gSceneCamera->x;
+    screen->x = (self->stats.position.x >> 12) - gSceneCamera->scroll.x;
     screen->y =
         ((self->stats.position.z + (self->stats.position.y + self->stats.height)) >> 12) + 90;
     screen->z = self->stats.position.z >> 12;

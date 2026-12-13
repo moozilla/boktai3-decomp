@@ -1,8 +1,7 @@
 #include "global.h"
 #include "effects/weather/weather_state.h"
-#include "engine/video/render.h"
+#include "engine/video/bg_visibility.h"
 #include "system/game_state/game_state.h"
-#include "gba/io_reg.h"
 #include "system/game_state/game_state_flags.h"
 void Script_Call(void *, int);
 int Weather_SpawnTerrainParticles(struct WeatherState *, int, int, int);
@@ -14,16 +13,16 @@ int Weather_StormOnset(struct WeatherState *weather)
         if (weather->onStormStart)
             Script_Call(weather->onStormStart, 0);
     }
-    Bg_EnableDisplay(DISPCNT_BG1_ON);
+    Bg_ShowLayer(BG_LAYER_1);
     if (weather->phaseTimer <= 14) {
         if ((weather->phaseTimer & 3) <= 2)
-            Bg_DisableDisplay(DISPCNT_BG1_ON);
+            Bg_HideLayer(BG_LAYER_1);
     } else if (weather->phaseTimer <= 29) {
         if ((weather->phaseTimer & 3) <= 1)
-            Bg_DisableDisplay(DISPCNT_BG1_ON);
+            Bg_HideLayer(BG_LAYER_1);
     } else {
         if (!(weather->phaseTimer & 3))
-            Bg_DisableDisplay(DISPCNT_BG1_ON);
+            Bg_HideLayer(BG_LAYER_1);
     }
     Weather_SpawnTerrainParticles(weather, 3, 10, 10);
     if (weather->phaseTimer > 44) {

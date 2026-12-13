@@ -1,7 +1,8 @@
 #include "global.h"
+#include "engine/video/render.h"
 s32 Div(s32, s32);
 u16 *Hud_GetTilemapCell(s32, s32, s32);
-extern u16 gBgPaletteBank13Color12;
+
 void StatGauge_Draw(s32 style, s32 x, s32 y, s32 current, s32 maximum, s32 attr)
 {
     s32 whole;

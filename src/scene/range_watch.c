@@ -3,7 +3,7 @@
 
 void SceneRangeWatch_CheckRange(struct SceneRangeWatch *watch)
 {
-    s32 watchedValue = gGameState->unk876;
+    s32 watchedValue = gGameState->sunLevel;
     u32 inside;
     s32 values[3];
     struct ScriptUtilityArguments args;

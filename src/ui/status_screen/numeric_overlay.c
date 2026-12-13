@@ -1,7 +1,6 @@
 #include "ui/status_screen/numeric_overlay.h"
 #include "engine/video/render.h"
-// Draws the sun-clock hour and minute digits and labels into the numeric overlay tilemap; twin of StatusScreen_DrawClock, called by NumericOverlay_Refre
-// Initializer called by NumericOverlay_Create: sets the singleton, reads f/p keywords, loads map and palette, clears the tilemap and copies the palette;
+#include "ui/status_screen/clock_display.h"
 
 u16 *NumericOverlay_GetTileMapPtr(u32 bg, u32 x, s32 y)
 {
@@ -12,66 +11,7 @@ u16 *NumericOverlay_GetTileMapPtr(u32 bg, u32 x, s32 y)
 
 void NumericOverlay_DrawClock(struct NumericOverlay *unused)
 {
-    int digits[2];
-    u16 *dst;
-    int row, col, width, base;
-    u32 hours, minutes;
-    struct StatusGameState *clock = &gSunClock;
-    if (!clock)
-        return;
-    if (clock->mode == 0 || clock->mode == 4 || clock->mode == 5) {
-        dst = NumericOverlay_GetTileMapPtr(0, 4, 15);
-        hours = clock->altCounters[0];
-        minutes = clock->altCounters[1];
-    } else {
-        dst = NumericOverlay_GetTileMapPtr(0, 4, 15);
-        hours = clock->counters[0];
-        minutes = clock->counters[1];
-    }
-    for (row = 0; row < 2; row++) {
-        base = 0x6a;
-        for (col = 0; col < 4; col++)
-            dst[col] = ((row << 4) + base + col) | 0xD000;
-        dst += gBgRecords[0].width * 2;
-    }
-
-    dst = NumericOverlay_GetTileMapPtr(0, 8, 15);
-    if (clock->mode == 0 || clock->mode == 4 || clock->mode == 5) {
-        width = 2;
-        base = 0x6e;
-    } else {
-        width = 2;
-        base = 0x4e;
-    }
-    for (row = 0; row < 2; row++) {
-        for (col = 0; col < width; col++)
-            dst[col] = ((row << 4) + base + col) | 0xD000;
-        dst += gBgRecords[0].width * 2;
-    }
-
-    digits[0] = Div(hours, 10);
-    digits[1] = hours - digits[0] * 10;
-    dst = NumericOverlay_GetTileMapPtr(0, 16, 15);
-    for (row = 0; row < 2; row++) {
-        for (col = 0; col < 2; col++) {
-            u16 *out = &dst[col];
-            int tile = digits[col] + 0x60;
-            *out = ((row << 4) + tile) | 0xD000;
-        }
-        dst += gBgRecords[0].width * 2;
-    }
-
-    digits[0] = Div(minutes, 10);
-    digits[1] = minutes - digits[0] * 10;
-    dst = NumericOverlay_GetTileMapPtr(0, 22, 15);
-    for (row = 0; row < 2; row++) {
-        for (col = 0; col < 2; col++) {
-            u16 *out = &dst[col];
-            int tile = digits[col] + 0x60;
-            *out = ((row << 4) + tile) | 0xD000;
-        }
-        dst += gBgRecords[0].width * 2;
-    }
+    ClockDisplay_DrawCountdown(&gSunClock, CLOCK_OVERLAY);
 }
 
 void NumericOverlay_RefreshDisplay(struct NumericOverlay *s)

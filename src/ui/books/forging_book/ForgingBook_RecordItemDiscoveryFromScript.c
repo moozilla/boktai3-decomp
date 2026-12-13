@@ -7,8 +7,8 @@ void ForgingBook_RecordItemDiscoveryFromScript(void)
         u32 index = Script_GetValue();
 
         if (index <= 31)
-            gGameState->flags720 |= 1 << index;
+            gGameState->discoveredAccessories[0] |= 1 << index;
         else
-            gGameState->flags724 |= 1 << (index - 32);
+            gGameState->discoveredAccessories[1] |= 1 << (index - 32);
     }
 }

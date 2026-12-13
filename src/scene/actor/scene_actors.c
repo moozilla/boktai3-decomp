@@ -307,7 +307,7 @@ void SceneActors_SetEventScripts(struct StateActor *actor, u32 first, u32 second
     actor->secondEventScript = second;
 }
 
-static inline void SceneActors_RunEventScript(struct StateActor *actor, s16 *position, u32 script)
+static inline void SceneActors_RunEventScript(struct StateActor *actor, const struct ContactPosition *position, u32 script)
 {
     int args[8];
     struct ScriptUtilityArguments call;
@@ -315,9 +315,9 @@ static inline void SceneActors_RunEventScript(struct StateActor *actor, s16 *pos
         int id = script;
         if (!PlayerSlot_ReadStatus(0, 4)) {
             int i;
-            args[0] = position[0];
-            args[1] = position[1];
-            args[2] = position[2];
+            args[0] = position->x;
+            args[1] = position->y;
+            args[2] = position->z;
             for (i = 0; i < 4; i++)
                 args[i + 3] = actor->eventArguments[i];
             call.count = 7;
@@ -327,12 +327,12 @@ static inline void SceneActors_RunEventScript(struct StateActor *actor, s16 *pos
     }
 }
 
-void SceneActors_RunFirstEventScript(struct StateActor *actor, s16 *position)
+void SceneActors_RunFirstEventScript(struct StateActor *actor, const struct ContactPosition *position)
 {
     SceneActors_RunEventScript(actor, position, actor->firstEventScript);
 }
 
-void SceneActors_RunSecondEventScript(struct StateActor *actor, s16 *position)
+void SceneActors_RunSecondEventScript(struct StateActor *actor, const struct ContactPosition *position)
 {
     SceneActors_RunEventScript(actor, position, actor->secondEventScript);
 }

@@ -22,7 +22,7 @@ void SpriteTrail_BeginImpact(void *unused, struct SpriteTrail *p)
     delta = SceneTilemap_GetScrollDelta() >> 12;
     pos = &p->position;
     out = &screen.x;
-    screen.x = (pos->x >> 12) - ((struct TilemapPanel *)gSceneCamera)->scroll.x;
+    screen.x = (pos->x >> 12) - gSceneCamera->scroll.x;
     y = pos->y;
     out[1] = ((pos->z + y) >> 12) + 0x60;
     out[2] = pos->z >> 12;

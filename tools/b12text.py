@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find and dump the text and font data of a Boktai 1/2/3 ROM.
 
-  b12text.py font ROM [--sheet OUT.ppm]   font resource headers (narrow/wide glyph counts)
+  b12text.py font ROM                     font resource headers (narrow/wide glyph counts)
   b12text.py gcx ROM                      script image: string table, string data, language blocks
   b12text.py escapes ROM FUNC_ADDR        glyph escape table read by Text_DecodeGlyphEscape at FUNC_ADDR
 
@@ -10,18 +10,24 @@ u32 wide_off` where narrow_off is 0xC and wide_off is 0xC + 64 * narrow; narrow 
 are 8x16 4bpp (64 B), wide glyphs 16x16 4bpp (128 B, four 8x8 tiles). Boktai 2 and 3 only:
 Boktai 1's text engine is different.
 
-The script image (`gcx`, 0xA8D9) is {u32 timestamp, u32 procedure table ending in
-0xFFFFFFFF, four u32 section offsets}; Text_LookupString indexes a table of u32 (bit 31
-= text) at base+section[1], string data at base+section[2].
+Find the script image (gcx, 0xA8D9) through the archive directory. After
+the timestamp, B1 stores key/descriptor pairs ending in a zero pair. B2/B3
+use numbered slots ending in 0xFFFFFFFF. In all three, Text_LookupString
+indexes a table of u32 (bit 31 = text) at base+section[1]. The string data
+is at base+section[2]. A ROM argument can also be a single-image zip.
 """
 import re
 import struct
 import sys
-from pathlib import Path
+
+if __package__:
+    from .trilogy import layout
+else:
+    from trilogy import layout
 
 
 def rom(path):
-    return Path(path).read_bytes()
+    return layout.read(path)
 
 
 def find_fonts(d):
@@ -38,22 +44,8 @@ def find_fonts(d):
 
 
 def find_gcx(d):
-    n = len(d) // 4
-    w = struct.unpack_from("<%dI" % n, d)
-    out = []
-    for i in range(0x300000 // 4, n - 8):
-        t = w[i]
-        if not 0x3F000000 <= t < 0x44000000 or (w[i + 1] >> 24):
-            continue
-        j = i + 1
-        while j < min(n, i + 40000) and w[j] != 0xFFFFFFFF:
-            j += 1
-        if j >= n - 5 or j - i < 1000:
-            continue
-        s = w[j + 1 : j + 5]
-        if max(s) < 0x2000000 and sum((x & 0xFFFFFF) < 0x400000 for x in w[i + 1 : j]) > 0.98 * (j - i - 1):
-            out.append((i * 4, j * 4 + 4, s))
-    return out
+    bank = layout.scripts(d)
+    return [(bank.image, bank.base, bank.sections)]
 
 
 def strings(d, base, s):

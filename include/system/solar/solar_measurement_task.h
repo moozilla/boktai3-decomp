@@ -1,10 +1,11 @@
 #ifndef GUARD_INCLUDE_SYSTEM_SOLAR_SOLAR_MEASUREMENT_TASK_H
 #define GUARD_INCLUDE_SYSTEM_SOLAR_SOLAR_MEASUREMENT_TASK_H
 
-#include "global.h"
+#include "engine/runtime.h"
 
 struct SolarMeasurementTask {
-    u8 pad0[0x19];
+    struct RuntimeTask task;
+    u8 unk18;
     u8 state;
     u16 pad1a; /* confidence=low */
     s16 a;

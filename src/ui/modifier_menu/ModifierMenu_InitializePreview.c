@@ -30,5 +30,5 @@ void ModifierMenu_InitializePreview(struct ModifierMenu *menu)
     CharacterPreview_PositionParts(menu->previewResources, &menu->preview, &origin, 0);
     CharacterModel_SetAnimationFlags(&menu->preview, 16);
     CharacterModel_SetComponentRenderMode(&menu->preview, 1);
-    CharacterModel_InitPalettes(&menu->preview, gGameState->unk81A);
+    CharacterModel_InitPalettes(&menu->preview, gGameState->bikeColor);
 }

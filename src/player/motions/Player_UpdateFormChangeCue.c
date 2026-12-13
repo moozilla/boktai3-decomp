@@ -1,8 +1,8 @@
 #include "global.h"
+#include "player/slots.h"
 #include "player/player_status_flags.h"
 #include "engine/engine_globals.h"
 // confidence=low: motion ten toggles actionMode between zero and one and refreshes equipment.
-extern u32 gPlayerSlotStatus[4];
 u32 Player_ConsumeStateEntry(struct Player *);
 void Player_SetPendingCallback(struct Player *, void (*)(struct Player *));
 void Player_OnMotion10Exit(struct Player *);

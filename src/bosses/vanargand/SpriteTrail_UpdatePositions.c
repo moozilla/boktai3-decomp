@@ -20,7 +20,7 @@ void SpriteTrail_UpdatePositions(struct SpriteTrail *p)
     if (!(p->frame & 1)) {
         struct TrailVector *position = &p->position;
         struct ContactPosition *out = &head->position;
-        out->x = (p->position.x >> 12) - gSceneCamera->x;
+        out->x = (p->position.x >> 12) - gSceneCamera->scroll.x;
         y = position->y;
         out->y = ((position->z + y) >> 12) + 96;
         out->z = position->z >> 12;
@@ -36,7 +36,7 @@ void SpriteTrail_UpdatePositions(struct SpriteTrail *p)
     position = (struct TrailVector *)(offset + (u32)p);
     for (; i >= 0; i--, next++) {
         struct ContactPosition *out = &next->position;
-        out->x = (position->x >> 12) - gSceneCamera->x;
+        out->x = (position->x >> 12) - gSceneCamera->scroll.x;
         y = position->y;
         out->y = ((position->z + y) >> 12) + 96;
         out->z = position->z >> 12;

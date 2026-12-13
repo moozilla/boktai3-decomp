@@ -1,4 +1,5 @@
 #include "player/cues/player_cue.h"
+#include "player/equipment_flags.h"
 #include "player/cutscene/player_cue_dispatch.h"
 
 /* The embedded queue is followed by the receiver bookkeeping in Player. */
@@ -335,10 +336,11 @@ void PlayerCue_InitCollider(struct Player *player)
     offset.x = 0;
     offset.y = 120;
     offset.z = 0;
-    Collider_Init(collider, 0, PLAYER_CUE_COLLIDER_FLAGS, 0, (u16)(1U << player->movementRequestBlocked), &size,
-                  &offset);
-    Collider_SetAttackProperties(collider, Div(player->particleEmissionCount, 10), PLAYER_CUE_KNOCKBACK_POWER, 0, 0x40000,
-                                 10);
+    Collider_Init(collider, 0, PLAYER_CUE_COLLIDER_FLAGS, 0,
+                  (u16)(1U << player->movementRequestBlocked), &size, &offset);
+    /* A tenth of the accumulated damage becomes contact power. */
+    Collider_SetAttackProperties(collider, Div(player->pendingDamage, 10),
+                                 PLAYER_CUE_KNOCKBACK_POWER, 0, 0x40000, 10);
     Collider_SetCallback(collider, 0, player);
     Collider_SetPosition(collider, &player->position, 0);
     player->cueColliderPhase = 6;
@@ -365,9 +367,9 @@ s32 Player_ScaleLevelValue(u32 flags, s32 scale)
     s32 value = gGameState->level + 50;
     s32 adjustment;
     if (flags & 2)
-        adjustment = (10 - gGameState->unk876) * (value << 1);
+        adjustment = (10 - gGameState->sunLevel) * (value << 1);
     else
-        adjustment = gGameState->unk876 * (value << 1);
+        adjustment = gGameState->sunLevel * (value << 1);
     value += Div(adjustment, 100);
     value = TruncateQ6(value * scale);
     return value;
@@ -388,7 +390,7 @@ void PlayerCue_InitAttackCollider(struct Player *player, void *position, u32 fla
     Collider_Init(collider, 0, 0x2001, 0, (0x10000u << player->movementRequestBlocked) >> 16, &size,
                   &offset);
     if (gEngineFlags & 0x1000) {
-        s32 bonus = gGameState->unk874;
+        s32 bonus = gGameState->sunIntensity;
         s32 level = gGameState->level;
         bonus += 50;
         sum = level + bonus;
@@ -411,46 +413,32 @@ void Player_UpdateColliderRefreshCountdown(struct Player *player)
     }
 }
 
-static inline u32 ReadMaskedFlags(u32 mask, u32 *flags)
-{
-    u32 selected = mask;
-    selected &= *flags;
-    return selected;
-}
-
-static inline u32 PlayerCue_TestFlags(struct Player *player, u32 mask)
-{
-    if (player == 0)
-        return 0;
-    return ReadMaskedFlags(mask, &player->actionFlags);
-}
-
 void PlayerCue_ApplyColliderScale(struct Player *player, void *collider)
 {
     s32 scale = 64;
-    if (PlayerCue_TestFlags(player, 0x80000))
+    if (Player_TestEquipmentFlag(player, EQUIPMENT_SPR_DEFENSE))
         scale -= Div(player->derivedStats[1], 5);
-    if (PlayerCue_TestFlags(player, 0x40000))
+    if (Player_TestEquipmentFlag(player, EQUIPMENT_REDUCE_DAMAGE))
         scale -= 6;
-    if (PlayerCue_TestFlags(player, 0x1000000))
-        scale += Div(13 * gGameState->unk876, 10);
-    if (PlayerCue_TestFlags(player, 0x400000))
-        scale -= Div(13 * gGameState->unk876, 10);
+    if (Player_TestEquipmentFlag(player, EQUIPMENT_SOLAR_WEAKNESS))
+        scale += Div(13 * gGameState->sunLevel, 10);
+    if (Player_TestEquipmentFlag(player, EQUIPMENT_SOLAR_DEFENSE))
+        scale -= Div(13 * gGameState->sunLevel, 10);
     switch (SunClock_GetPhase()) {
         case 1:
         case 2:
         case 3:
-            if (PlayerCue_TestFlags(player, 0x100000))
+            if (Player_TestEquipmentFlag(player, EQUIPMENT_DAY_DEFENSE))
                 scale -= 13;
-            if (PlayerCue_TestFlags(player, 0x2000000))
+            if (Player_TestEquipmentFlag(player, EQUIPMENT_DAY_WEAKNESS))
                 scale += 13;
             break;
         case 0:
         case 4:
         case 5:
-            if (PlayerCue_TestFlags(player, 0x200000))
+            if (Player_TestEquipmentFlag(player, EQUIPMENT_NIGHT_DEFENSE))
                 scale -= 13;
-            if (PlayerCue_TestFlags(player, 0x4000000))
+            if (Player_TestEquipmentFlag(player, EQUIPMENT_NIGHT_WEAKNESS))
                 scale += 13;
             break;
     }

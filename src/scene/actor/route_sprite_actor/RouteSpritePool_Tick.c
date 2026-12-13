@@ -1,7 +1,7 @@
 #include "engine/engine_pause.h"
+#include "player/slots.h"
 #include "scene/motion/route_sprite_actor.h"
 #include "engine/ram.h"
-extern u32 gPlayerSlotStatus[4];
 static inline u8 Occupied(u32 *mask, s32 index)
 {
     if (*mask & (1 << index))

@@ -1,3 +1,4 @@
+#include "debug.h"
 #include "global.h"
 #include "gba/io_reg.h"
 #include "engine/video/display_sequence.h"
@@ -282,14 +283,15 @@ void TutorialOtenko_TryInteraction(struct ActorAnimController *p, struct Interac
     angle = Math_Atan2(dx, dz) - 16;
     if (a != angle >> 5 && b != angle >> 5 && c != angle >> 5)
         a = b = c = -1;
-    if (a != gGameState->unk85E && b != gGameState->unk85E && c != gGameState->unk85E)
+    if (a != gGameState->savedHeading && b != gGameState->savedHeading &&
+        c != gGameState->savedHeading)
         return;
     height = q->worldY - p->owner->position.y;
     if (height < 0)
         height = -height;
     if (height > 119)
         return;
-    if (!(gPadState[1] & A_BUTTON))
+    if (!(gPadState[0].pressed & A_BUTTON))
         return;
     if (gEnginePauseFlags & 4)
         return;
@@ -353,7 +355,8 @@ void TutorialOtenko_SelectNearestInteraction(struct ActorAnimController *p)
         angle = Math_Atan2(dx, dz) - 16;
         if (a != angle >> 5 && b != angle >> 5 && c != angle >> 5)
             a = b = c = -1;
-        if (a != gGameState->unk85E && b != gGameState->unk85E && c != gGameState->unk85E)
+        if (a != gGameState->savedHeading && b != gGameState->savedHeading &&
+            c != gGameState->savedHeading)
             continue;
         height = q->worldY - p->owner->position.y;
         if (height < 0)
@@ -404,10 +407,6 @@ void TutorialOtenko_RestoreSavedAnimationPlayback(struct ActorAnimController *p)
     p->anim.elapsed = p->savedTimer;
 }
 
-/* Tentative role: arm the idle animation transition at its resting position. */
-
-/* Provisional name: TutorialOtenko_UpdateIdleWait */
-
 void TutorialOtenko_UpdateIdleWait(struct ActorAnimController *);
 
 static inline s32 absolute(s32 x)
@@ -450,16 +449,18 @@ void TutorialOtenko_ArmRestIdleTransition(struct ActorAnimController *p)
         p->fn = 0;
 }
 
-/* Provisional name: TutorialOtenko_UpdateIdleWait */
-
-/* Gap function (gbadisasm left it as data): counts down an idle delay, then
- * saves the current phase and arms TutorialOtenko_UpdateIdlePhaseRestoration. */
-
 void TutorialOtenko_UpdateIdlePhaseRestoration(struct ActorAnimController *);
 
+/* The idle timeout tests held and pressed together in one word. */
+static inline u32 Input_HeldOrPressed(void)
+{
+    return *(u32 *)&gPadState[0];
+}
+
+/* After the idle delay, remember the current phase so input can restore it. */
 void TutorialOtenko_UpdateIdleWait(struct ActorAnimController *p)
 {
-    if (*(s32 *)gPadState) {
+    if (Input_HeldOrPressed()) {
         p->timer = 0;
         if (gSunClock.phase == SUN_PHASE_NIGHT || gSunClock.phase == SUN_PHASE_PRE_SUNRISE ||
             gSunClock.phase == SUN_PHASE_POST_SUNSET)
@@ -506,7 +507,7 @@ void ActorShadow_Enable(void *);
 
 void TutorialOtenko_UpdateIdlePhaseRestoration(struct ActorAnimController *p)
 {
-    if (*(s32 *)gPadState) {
+    if (Input_HeldOrPressed()) {
         p->interrupted = 1;
         p->count = 0;
     }
@@ -2104,196 +2105,127 @@ void Terrain_GetBoxMinPosition(u16, void *);
 u8 *Script_GetPc(void);
 s32 Region_FindContaining(void *);
 
-#define CHILD_FIELD_OFFSET(t, m) ((u32) & ((t *)0)->m)
-#define SCRIPT_CHILD_BASE(g, member)                                                               \
-    ((u8 *)(g) + CHILD_FIELD_OFFSET(struct ActorAnimController, children) +                        \
-     CHILD_FIELD_OFFSET(struct ScriptInteractionChild, member))
-#define SET_CHILD_SCRIPT(base, offset, value)                                                      \
-    do {                                                                                           \
-        *(s32 *)((offset) + (base)) = (value);                                                     \
-    } while (0)
-
-/* Save the previous mode before the scripted interaction starts. */
-static inline void InteractionChild_SetMode(struct ActorAnimController *g, u32 mode, u32 phase,
-                                            u16 *oldMode)
-{
-    *oldMode = g->mode;
-    g->mode = mode;
-    g->phase = phase;
-    if (*oldMode == 3 && g->mode == 3) {
-        g->savedFrame = g->anim.index;
-        g->savedTimer = g->anim.elapsed;
-    }
-    {
-        u8 flag = 1;
-        u8 *entry = &g->flags;
-        *entry = flag | *entry;
-    }
-}
-/* Apply the selected slot's horizontal flip to the original controller. */
-static inline void InteractionChild_Flip(struct ActorAnimController *const *owner, s32 byteOffset)
-{
-    struct ActorChildSlot *first = (*owner)->children;
-    struct ActorChildSlot *child = (struct ActorChildSlot *)((u8 *)first + byteOffset);
-    child->flags |= 4;
-}
+/* The interaction script uses the controller's child slots as region markers. */
+union InteractionController {
+    struct ActorAnimController actor;
+    struct {
+        struct Task task;
+        struct Player *owner;
+        struct ScriptInteractionChild children[16];
+    } script;
+};
 
 /* Configure the first available interaction marker using the current script. */
 void TutorialOtenko_ConfigureInteractionChildFromScript(void)
 {
     struct Vec position;
-    s32 byteOffset;
-    struct ActorAnimController *g = gScriptedActorController;
-    struct ScriptInteractionChild *children;
-    struct Vec *world;
-    u8 *orientation;
-    struct ScriptInteractionChild *slot;
-    struct InteractionChildHandler *handler;
-    s32 *regions;
-    u8 *control;
-    s32 i;
-    u16 *oldMode;
-    s32 remaining;
-    u32 interactionMode;
-    if (!g) {
-        g = TutorialOtenko_EnsureController(0xbb34, 0);
-        if (!g)
+    union InteractionController *controller =
+        (union InteractionController *)gScriptedActorController;
+    s32 i, j;
+
+    if (!controller) {
+        controller = (union InteractionController *)TutorialOtenko_EnsureController(0xBB34, 0);
+        if (!controller)
             return;
     }
 
-    children = (void *)g->children;
+    for (i = 0; i < 16; i++) {
+        struct ScriptInteractionChild *slot = &controller->script.children[i];
+        struct InteractionChildHandler *handler = &slot->handler;
+        struct DisplaySequenceSprite *selectedSprite;
 
-    i = 0;
-    oldMode = &g->oldMode;
-    byteOffset = 0;
-    regions = &children[0].handler.regions[0];
-    world = &children[0].world;
-    orientation = &children[0].handler.orientation;
-    slot = children;
-    control = &children[0].handler.control;
-    handler = &children[0].handler;
-    interactionMode = 1;
+        if (!(handler->control & 2))
+            continue;
 
-    for (; i < 16; i++) {
-        if (handler->control & 2) {
-            struct DisplaySequenceSprite *selectedSprite;
-            u8 *completionBase;
-            u8 direction;
-            handler->control = 4;
-            switch (Script_GetKeywordValue('t', 0)) {
-                case 0:
-                    handler->effect = 104;
-                    InteractionChild_SetMode(g, interactionMode, 1, oldMode);
-                    handler->fn = TutorialOtenko_OnInteractionChildUpdate;
-                    handler->control |= 1;
-                    break;
-                case 1:
-                    handler->control |= 8;
-                    handler->effect = 104;
-                    InteractionChild_SetMode(g, interactionMode, 4, oldMode);
-                    handler->fn = TutorialOtenko_OnEffectChildPaletteInit;
-                    handler->control |= 1;
-                    break;
-                case 2:
-                    handler->control |= 16;
-                    handler->effect = 107;
-                    slot->sprite.frame = 1;
-                    InteractionChild_SetMode(g, interactionMode, 1, oldMode);
-                    handler->fn = TutorialOtenko_OnInteractionChildUpdate;
-                    handler->control |= 1;
-                    break;
-            }
+        handler->control = 4;
+        switch (Script_GetKeywordValue('t', 0)) {
+            case 0:
+                handler->effect = 104;
+                TutorialOtenko_SetState(&controller->actor, 1, 1);
+                InteractionPartner_SetCallback((struct InteractionPartner *)slot,
+                                               TutorialOtenko_OnInteractionChildUpdate);
+                break;
+            case 1:
+                handler->control |= 8;
+                handler->effect = 104;
+                TutorialOtenko_SetState(&controller->actor, 1, 4);
+                InteractionPartner_SetCallback((struct InteractionPartner *)slot,
+                                               TutorialOtenko_OnEffectChildPaletteInit);
+                break;
+            case 2:
+                handler->control |= 16;
+                handler->effect = 107;
+                slot->sprite.frame = 1;
+                TutorialOtenko_SetState(&controller->actor, 1, 1);
+                InteractionPartner_SetCallback((struct InteractionPartner *)slot,
+                                               TutorialOtenko_OnInteractionChildUpdate);
+                break;
+        }
 
-            selectedSprite = &slot->sprite;
-            handler->orientation = Script_GetKeywordValue('r', 0);
-            handler->option = Script_GetKeywordValue('A', 0);
-            if (Script_SeekToKeyword('R')) {
-                Terrain_GetBoxMinPosition(Script_GetValue(), &position);
-            } else {
-                if (!Script_SeekToKeyword('p'))
-                    return;
-                position.x = Script_GetValue();
-                position.y = Script_GetValue() - 64;
-                position.z = Script_GetValue();
-            }
-            direction = *orientation;
-            if (direction) {
-                world->x = position.x;
-                selectedSprite->position.x = position.x;
-                world->y = position.y;
-                selectedSprite->position.y = position.y;
-                world->z = position.z;
-                selectedSprite->position.z = position.z - 128;
-            } else {
-                world->x = position.x;
-                selectedSprite->position.x = position.x - 128;
-                world->y = position.y;
-                selectedSprite->position.y = position.y;
-                world->z = position.z;
-                selectedSprite->position.z = position.z;
-            }
-            selectedSprite->position.x += 60;
-            selectedSprite->position.z += 60;
-            selectedSprite->position.y += 84;
-            selectedSprite->priority = 2;
-
-            if (Script_SeekToKeyword('m')) {
-                handler->regionCount = 0;
-                while (Script_GetPc()) {
-                    s32 value = Script_GetValue();
-                    s32 *region = (s32 *)((u8 *)regions + ((u32)slot->handler.regionCount << 2));
-                    *region = value;
-                    slot->handler.regionCount++;
-                }
-            } else {
-                handler->regionCount = 1;
-                handler->regions[0] = Region_FindContaining(&position);
-            }
-            /* Both script fields use the offset of the selected slot. */
-            completionBase = SCRIPT_CHILD_BASE(g, completionScript);
-            orientation = SCRIPT_CHILD_BASE(g, startScript);
-            if (Script_SeekToKeyword('C'))
-                *(s32 *)(completionBase + byteOffset) = Script_GetValue();
-            else
-                *(s32 *)(completionBase + byteOffset) = 0;
-            if (Script_SeekToKeyword('a'))
-                SET_CHILD_SCRIPT(orientation, byteOffset, Script_GetValue());
-            else
-                SET_CHILD_SCRIPT(orientation, byteOffset, 0);
-            ((struct InteractionChildHandler *)(control -
-                                                CHILD_FIELD_OFFSET(struct InteractionChildHandler,
-                                                                   control)))
-                ->variant = Script_GetKeywordValue('u', 0);
-            if (!handler->orientation) {
-                g->interactionHeading = -64;
-            } else {
-                struct ActorAnimController *controller = g;
-                InteractionChild_Flip(&controller, byteOffset);
-                g->interactionHeading = 64;
-            }
-            remaining = slot->handler.regionCount;
-            if (remaining > 0) {
-                do {
-                    remaining--;
-                } while (remaining != 0);
-            }
+        selectedSprite = &slot->sprite;
+        slot->handler.orientation = Script_GetKeywordValue('r', 0);
+        slot->handler.option = Script_GetKeywordValue('A', 0);
+        if (Script_SeekToKeyword('R')) {
+            Terrain_GetBoxMinPosition(Script_GetValue(), &position);
+        } else if (Script_SeekToKeyword('p')) {
+            position.x = Script_GetValue();
+            position.y = Script_GetValue() - 64;
+            position.z = Script_GetValue();
+        } else {
             return;
         }
-        byteOffset += sizeof(*children);
-        regions = (s32 *)((u8 *)regions + sizeof(*children));
-        world = (struct Vec *)((u8 *)world + sizeof(*children));
-        do {
-            orientation += sizeof(*children);
-            slot++;
-        } while (0);
-        control += sizeof(*children);
-        handler = (struct InteractionChildHandler *)((u8 *)handler + sizeof(*children));
+
+        if (slot->handler.orientation) {
+            selectedSprite->position.x = slot->world.x = position.x;
+            selectedSprite->position.y = slot->world.y = position.y;
+            slot->world.z = position.z;
+            selectedSprite->position.z = position.z - 128;
+        } else {
+            slot->world.x = position.x;
+            selectedSprite->position.x = position.x - 128;
+            selectedSprite->position.y = slot->world.y = position.y;
+            selectedSprite->position.z = slot->world.z = position.z;
+        }
+        selectedSprite->position.x += 60;
+        selectedSprite->position.z += 60;
+        selectedSprite->position.y += 84;
+        selectedSprite->priority = 2;
+
+        if (Script_SeekToKeyword('m')) {
+            slot->handler.regionCount = 0;
+            while (Script_GetPc()) {
+                slot->handler.regions[slot->handler.regionCount] = Script_GetValue();
+                slot->handler.regionCount++;
+            }
+        } else {
+            slot->handler.regionCount = 1;
+            slot->handler.regions[0] = Region_FindContaining(&position);
+        }
+
+        if (Script_SeekToKeyword('C'))
+            controller->script.children[i].completionScript = Script_GetValue();
+        else
+            controller->script.children[i].completionScript = 0;
+        if (Script_SeekToKeyword('a'))
+            controller->script.children[i].startScript = Script_GetValue();
+        else
+            controller->script.children[i].startScript = 0;
+        controller->script.children[i].handler.variant = Script_GetKeywordValue('u', 0);
+
+        if (!handler->orientation) {
+            controller->actor.interactionHeading = -64;
+        } else {
+            controller->script.children[i].sprite.flags |= 4;
+            controller->actor.interactionHeading = 64;
+        }
+
+        /* The ROM walks the regions again with nothing left in the body. */
+        for (j = 0; j < slot->handler.regionCount; j++) {
+            DEBUG_PRINT();
+        }
+        return;
     }
 }
-
-#undef SET_CHILD_SCRIPT
-#undef SCRIPT_CHILD_BASE
-#undef CHILD_FIELD_OFFSET
 
 // Provisional name: TutorialOtenko_ConfigureFromScript
 

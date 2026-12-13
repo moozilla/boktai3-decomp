@@ -15,6 +15,7 @@ struct SessionSave {
     u8 unknown1C[0xC];
 };
 
+/* 0x030025C0 */
 extern struct SessionSave gSessionSaveStorage;
 
 typedef char SessionSaveSizeCheck[sizeof(struct SessionSave) == 0x28 ? 1 : -1];

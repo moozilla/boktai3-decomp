@@ -98,7 +98,8 @@ u32 Player_ApplyContact(struct Player *p, struct ContactCollider *source,
             a.y = 200;
             v = gSineTable[angle] * 80;
             a.z = SceneVec_TruncateComponent(v);
-            SceneParticle_CreateDefaultPriority((struct ContactPosition *)&p->position, &a, 0, 0, 1);
+            SceneParticle_CreateDefaultPriority((struct ContactPosition *)&p->position, &a, 0, 0,
+                                                1);
         }
         amount = target->cost;
         amount <<= shift;
@@ -111,7 +112,7 @@ u32 Player_ApplyContact(struct Player *p, struct ContactCollider *source,
                 Player_RestoreEnergyFromContact(
                     Player_FindMaskedSlot((const struct PlayerSelection *)source), amount);
         }
-        p->particleEmissionCount += amount;
+        p->pendingDamage += amount;
     }
     p->lastContactFlags = source->contactFlags;
     p->lastContactRewardFlags = source->statRewardFlags;

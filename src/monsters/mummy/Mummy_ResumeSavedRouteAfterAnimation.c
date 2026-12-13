@@ -40,7 +40,7 @@ void Mummy_ResumeSavedRouteAfterAnimation(struct ChaseActor *actor, s32 frame)
         } else {
             group->destination->pad = 1;
             SceneActorChase_SetActorFlags(actor, 0x10);
-            SceneActorDelay_Prepare((void *)&group->saved, actor->base.onAlternateEntry, 7, 0x3C);
+            SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 0x3C);
         }
     }
 }

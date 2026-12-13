@@ -40,7 +40,7 @@ int Count_ApplyPendingDamage(struct Count *p)
     *specialPtr = 0;
     flaggedBit = p->overlayCollider.costFlags >> 3;
     flaggedBit &= 1;
-    if (((p->damageFlags & 1) && !p->damageGuard) && (gGameState->unk876 > 0)) {
+    if (((p->damageFlags & 1) && !p->damageGuard) && (gGameState->sunLevel > 0)) {
         p->forcedHit = 1;
         damage = p->health - (p->maxHealth / 2);
         if (damage < 0)
@@ -52,7 +52,7 @@ int Count_ApplyPendingDamage(struct Count *p)
     if (!p->effectCooldown) {
         if (!p->invulnerabilityTimer && SceneActorGraphics_GetEffectState(p)) {
             SceneActors_SpawnDestructionParticles(p);
-            damage = gGameState->unk876 * 5;
+            damage = gGameState->sunLevel * 5;
             Sound_PlaySongChecked(0x12a);
             p->effectCooldown = 60;
         }

@@ -1,5 +1,5 @@
 #include "objects/solar_bomb.h"
-#include "engine/math/monster_particle_random.h"
+#include "engine/math/random.h"
 #include "engine/math/scene_vec_polar.h"
 // Initializes the eight gather particles at random angle and radius around the bomb source
 
@@ -12,8 +12,7 @@ void SolarBomb_InitParticles(struct SolarBomb *bomb)
 {
     s32 i;
     u32 seed;
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    seed = *(const u8 *)&gRandomTable[gRandomIndex];
+    seed = (u8)Random_NextSample();
     bomb->particleResource = AnimData_FindEntry(0x1c1e);
     for (i = 0; i < 8; i++) {
         struct SolarBombParticle *particle = &bomb->particles[i];
@@ -21,13 +20,10 @@ void SolarBomb_InitParticles(struct SolarBomb *bomb)
         Effect_SetOrigin(particle, -4, -4);
         SpriteDrawable_SelectTileFrame(particle, bomb->particleResource, 7);
         Effect_SetPalette(particle, 1);
-        {
-            union RandomTableView table = {gRandomTable};
-            bomb->particles[i].angle =
-                (seed + i * 32 + (ParticleRandom_ReadDirectSample(table.samples) & 15)) & 255;
-            bomb->particles[i].radius =
-                (ParticleRandom_ReadDirectSample(table.samples) & 0x1ff) + 256;
-        }
+        bomb->particles[i].angle =
+            (seed + i * 32 + (Random_NextSample() & 15)) & 255;
+        bomb->particles[i].radius =
+            (Random_NextSample() & 0x1ff) + 256;
         particle->position.x =
             bomb->source.x +
             SceneVec_TruncateComponent(bomb->particles[i].radius *

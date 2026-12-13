@@ -257,7 +257,7 @@ void WorldMap_BlendTimedPalettes(struct WorldMapMenu *menu)
 
 void WorldMap_ProcessConfirm(struct WorldMapMenu *menu)
 {
-    if (gPadState[1] & 1) {
+    if (gPadState[0].pressed & A_BUTTON) {
         struct MenuCursor *cursor = menu->selectionCursor;
         u32 mask = 4;
         if (cursor->stateFlags & mask)

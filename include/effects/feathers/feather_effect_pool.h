@@ -2,6 +2,8 @@
 #define GUARD_FEATHER_EFFECT_POOL_H
 
 #include "engine/task.h"
+#include "engine/ram.h"
+#include "player/slots.h"
 #include "scene/collision/contact_position.h"
 #include "engine/video/display_sequence.h"
 
@@ -39,8 +41,6 @@ struct FeatherPool {
     struct Feather slots[20];
 };
 
-extern u32 gPlayerSlotStatus[4];
-
 /* The scene lock bits that hold feather effects back. */
 static inline u32 Feather_LockBits(u32 mask)
 {
@@ -70,7 +70,6 @@ static inline void Feather_SelectDirection(u16 angle, u8 *row, u8 *flip)
 
 typedef void (*FeatherStateCallback)(struct FeatherPool *, struct Feather *);
 extern FeatherStateCallback gFeatherEffectStateHandlers[4];
-extern struct FeatherPool *gFadingSpritePool;
 
 void FeatherEffectPool_NoOpState(struct FeatherPool *, struct Feather *);
 struct Feather *FeatherEffectPool_AllocEntry(struct FeatherPool *);

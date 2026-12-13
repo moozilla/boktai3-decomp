@@ -23,7 +23,7 @@ class IndexTests(unittest.TestCase):
         gcx = storymap.gcx
         image = gcx.Image(gcx.load_rom())
         self.assertEqual(set(self.data["procs"]),
-                         {i+1 for i, slot in enumerate(image.procs) if slot})
+                         {i+1 for i, slot in enumerate(image.procs) if slot or i == 0})
         self.assertEqual(len({r["at"] for r in self.rows[1:]}), len(self.rows)-1)
         for i, r in enumerate(self.rows[1:], 1):
             address = r["at"]-gcx.ROM_BASE

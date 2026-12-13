@@ -134,7 +134,8 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
                     Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     if (!o->autoActivate) {
-                        if ((gPadState[1] & 1) && !SlidingDoors_CheckActorCompatibility(self, o) &&
+                        if ((gPadState[0].pressed & A_BUTTON) &&
+                            !SlidingDoors_CheckActorCompatibility(self, o) &&
                             o->interactionScript) {
                             args.count = 4;
                             args.values = o->args.words;
@@ -257,7 +258,7 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
             case 15: {
                 struct ContactPosition delta;
                 SlidingDoors_UpdatePoseA(o);
-                if (gGameState->unk876 <= 2)
+                if (gGameState->sunLevel <= 2)
                     break;
                 delta = o->pos.signedPosition;
                 delta.x -= gGameState->positionX;
@@ -284,7 +285,8 @@ s32 SlidingDoors_UpdateController(struct SceneObjPool *self)
                 if (delta.x * delta.x + delta.z * delta.z <= 0x12CC7 &&
                     Obj1F_Abs(delta.y) <= 0xFE && !SlidingDoors_HasPrimaryId(self, o->id)) {
                     if (!o->autoActivate) {
-                        if ((gPadState[1] & 1) && !SlidingDoors_CheckActorCompatibility(self, o) &&
+                        if ((gPadState[0].pressed & A_BUTTON) &&
+                            !SlidingDoors_CheckActorCompatibility(self, o) &&
                             o->interactionScript) {
                             args.count = 4;
                             args.values = o->args.words;

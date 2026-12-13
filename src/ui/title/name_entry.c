@@ -520,9 +520,9 @@ void NameEntry_Update(struct NameEntryTask *p)
         case 0:
             p->verticalHistory <<= 1;
             p->horizontalHistory <<= 1;
-            if (gPadState[0] & (DPAD_UP | DPAD_DOWN))
+            if (gPadState[0].held & (DPAD_UP | DPAD_DOWN))
                 p->verticalHistory |= 1;
-            if (gPadState[0] & (DPAD_LEFT | DPAD_RIGHT))
+            if (gPadState[0].held & (DPAD_LEFT | DPAD_RIGHT))
                 p->horizontalHistory |= 1;
             if (p->verticalHistory == 0xFFFF)
                 p->verticalRepeat++;
@@ -532,19 +532,19 @@ void NameEntry_Update(struct NameEntryTask *p)
                 p->horizontalRepeat++;
             else
                 p->horizontalRepeat = 1;
-            if ((gPadState[1] & DPAD_UP) ||
-                (Mod(p->verticalRepeat, 5) == 0 && (gPadState[0] & DPAD_UP)))
+            if ((gPadState[0].pressed & DPAD_UP) ||
+                (Mod(p->verticalRepeat, 5) == 0 && (gPadState[0].held & DPAD_UP)))
                 NameEntry_MoveCursorUp(p);
-            if ((gPadState[1] & DPAD_DOWN) ||
-                (Mod(p->verticalRepeat, 5) == 0 && (gPadState[0] & DPAD_DOWN)))
+            if ((gPadState[0].pressed & DPAD_DOWN) ||
+                (Mod(p->verticalRepeat, 5) == 0 && (gPadState[0].held & DPAD_DOWN)))
                 NameEntry_MoveCursorDown(p);
-            if ((gPadState[1] & DPAD_RIGHT) ||
-                (Mod(p->horizontalRepeat, 5) == 0 && (gPadState[0] & DPAD_RIGHT)))
+            if ((gPadState[0].pressed & DPAD_RIGHT) ||
+                (Mod(p->horizontalRepeat, 5) == 0 && (gPadState[0].held & DPAD_RIGHT)))
                 NameEntry_MoveCursorRight(p);
-            if ((gPadState[1] & DPAD_LEFT) ||
-                (Mod(p->horizontalRepeat, 5) == 0 && (gPadState[0] & DPAD_LEFT)))
+            if ((gPadState[0].pressed & DPAD_LEFT) ||
+                (Mod(p->horizontalRepeat, 5) == 0 && (gPadState[0].held & DPAD_LEFT)))
                 NameEntry_MoveCursorLeft(p);
-            if (gPadState[1] & B_BUTTON) {
+            if (gPadState[0].pressed & B_BUTTON) {
                 Sound_PlaySong(0xDE);
                 r = NameEntry_EraseCharacter(p);
                 if (r == 1) {
@@ -561,24 +561,24 @@ void NameEntry_Update(struct NameEntryTask *p)
                     break;
                 }
                 TextEntry_DrawName(p->name);
-            } else if (gPadState[1] & SELECT_BUTTON) {
+            } else if (gPadState[0].pressed & SELECT_BUTTON) {
                 Sound_PlaySong(0xDD);
                 NameEntry_ToggleCharacterPage(p);
                 break;
-            } else if ((gPadState[1] & START_BUTTON) && p->selection != 0x56) {
+            } else if ((gPadState[0].pressed & START_BUTTON) && p->selection != 0x56) {
                 Sound_PlaySong(0xDD);
                 p->selection = 0x56;
                 NameEntry_UpdateCursor(p);
                 break;
-            } else if ((gPadState[1] & A_BUTTON) || (gPadState[1] & START_BUTTON)) {
+            } else if ((gPadState[0].pressed & A_BUTTON) || (gPadState[0].pressed & START_BUTTON)) {
                 Sound_PlaySong(0xDD);
-                if (p->selection <= 0x54 && (gPadState[1] & A_BUTTON)) {
+                if (p->selection <= 0x54 && (gPadState[0].pressed & A_BUTTON)) {
                     if (NameEntry_AppendChar(p) == 1) {
                         p->selection = 0x56;
                         NameEntry_UpdateCursor(p);
                     }
                 } else {
-                    if (p->selection == 0x55 && (gPadState[1] & A_BUTTON))
+                    if (p->selection == 0x55 && (gPadState[0].pressed & A_BUTTON))
                         NameEntry_ToggleCharacterPage(p);
                     if (p->selection == 0x56) {
                         s32 count = 0;

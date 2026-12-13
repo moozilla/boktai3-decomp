@@ -2,5 +2,5 @@
 
 u32 Inventory_GetItemOverrideFlag(u32 i)
 {
-    return *(i + gGameState->table100) & ITEM_STATE_OVERRIDE;
+    return *(i + gGameState->itemStates) & ITEM_STATE_OVERRIDE;
 }

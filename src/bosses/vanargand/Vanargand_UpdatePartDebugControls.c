@@ -16,7 +16,7 @@ void Vanargand_UpdatePartDebugControls(struct VanargandPairAttack *p)
     }
     Vanargand_NudgeWorldPositionWithA(&part->sprite.position.x);
     Vanargand_NudgeWorldPositionWithB(&part->auxiliarySprite.sprite.position.x);
-    if (gPadState[1] & R_BUTTON) {
+    if (gPadState[0].pressed & R_BUTTON) {
         VanargandPairAttack_EnterPhase(p, (p->phase + 1) % 5);
     }
     switch (p->phase) {

@@ -7,7 +7,7 @@
 #include "gba/macro.h"
 #include "gba/syscall.h"
 typedef unsigned long uintptr_t;
-#define offsetof(t,m) ((unsigned long)&((t *)0)->m)
+#include "gba/offsetof.h"
 typedef void (*IntrFunc)(void);
 #define PLAYER_NAME_LENGTH 7
 #define ARRAY_COUNT(a) (sizeof(a)/sizeof((a)[0]))

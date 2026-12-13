@@ -8,7 +8,7 @@ import { setFlagsFromString } from 'node:v8';
 import { openSession } from '../../port/agent/session.mjs';
 import { root, rom, clock, lux, holdTicks, runRom } from './lib/rom.mjs';
 import { replayAgainstRom } from './lib/rom-reference.mjs';
-import { compareSamples, readPressedKeys } from './lib/tick-samples.mjs';
+import { compareSamples, readPressedKeys, sample, sampleRegions } from './lib/tick-samples.mjs';
 
 // A wasm fault must reach the catch below so we can replay its input prefix.
 // On this host Node's signal-based bounds checks can exit with SIGBUS instead.
@@ -160,42 +160,6 @@ const result = { save: run.save, seed: run.seed, ticks: reads.length, frames: mo
 fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify(result, null, 2) + '\n');
 console.log(`${difference || fault ? 'DIFFER' : 'MATCH'} ${JSON.stringify(result)}`);
 process.exitCode = difference || fault ? 1 : 0;
-
-function sampleRegions(types) {
-  const addr = (name) => {
-    const a = types.globals[name]?.addr;
-    if (!a) throw new Error(`Missing typed global ${name}. Run port/agent/gametypes.py`);
-    return a;
-  };
-  const member = (type, name) => {
-    const f = types.types[`struct ${type}`]?.fields.find((x) => x.name === name);
-    if (!f) throw new Error(`Missing ${type}.${name} in the game type map`);
-    return f.off;
-  };
-  return [
-    { name: 'scene', address: addr('gGameState'), offset: member('GameState', 'unk5A4'), size: 4 },
-    { name: 'position', address: addr('gPlayers'), offset: member('Player', 'position'), size: 6 },
-    { name: 'life', address: addr('gPlayers'), offset: member('Player', 'currentStatA'), size: 2 },
-    { name: 'energy', address: addr('gPlayers'), offset: member('Player', 'currentStatB'), size: 2 },
-    { name: 'hudCallbacks', address: addr('gFieldHud'), offset: member('SceneHudState', 'updateCallback'), size: 8 },
-    { name: 'hudPage', address: addr('gFieldHud'), offset: member('SceneHudState', 'mode'), size: 1 },
-    { name: 'previousInput', address: addr('gPadState'), size: 6 },
-    { name: 'randomIndex', address: addr('gRandomIndex'), size: 4 },
-  ];
-}
-
-function inRam(a, n) {
-  return (a >= 0x02000000 && a + n <= 0x02040000) || (a >= 0x03000000 && a + n <= 0x03008000);
-}
-
-function sample(ram, fields) {
-  return Buffer.concat(fields.map(({ address, offset, size }) => {
-    const base = offset === undefined ? address : ram.getUint32(address, true);
-    const start = base + (offset ?? 0);
-    if (!inRam(base, 1) || !inRam(start, size)) return Buffer.alloc(size);
-    return Buffer.from(new Uint8Array(ram.buffer, start, size));
-  }));
-}
 
 function* tap(g, key, rest) {
   yield g.press(key, 2);

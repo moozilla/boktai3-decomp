@@ -11,4 +11,14 @@ static inline void ArmorPalette_BeginEffect(struct ArmorPaletteController *contr
     controller->timer = 0;
 }
 
+/* Reset and destruction clear the update before calling finish. */
+static inline void ArmorPalette_EndEffect(struct ArmorPaletteController *controller)
+{
+    controller->update = NULL;
+    if (controller->finish) {
+        Callback_InvokeActor(controller, controller->finish);
+        controller->finish = NULL;
+    }
+}
+
 #endif

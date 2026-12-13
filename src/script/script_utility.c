@@ -56,10 +56,10 @@ s32 ScriptUtility_GetRandom(void)
 u32 ScriptUtility_GetKeys(void)
 {
     if (Script_SeekToKeyword('p'))
-        return gPadState[1];
+        return gPadState[0].pressed;
     if (Script_SeekToKeyword('s'))
-        return gPadState[0];
-    return Script_SeekToKeyword('r') == 0 ? gPadState[1] : gPadState[2];
+        return gPadState[0].held;
+    return Script_SeekToKeyword('r') == 0 ? gPadState[0].pressed : gPadState[0].released;
 }
 
 s32 ScriptUtility_ReadIndexed(void)

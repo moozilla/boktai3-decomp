@@ -20,7 +20,6 @@ void MotionActor_UpdateMovementAudio(struct CoffinBike *);
 u8 LinkParticipant_IsLocallySelected(struct CoffinBike *);
 void PalFade_Start(void *, s32, u16, s32, s32, s32, s32, s32);
 s32 CharacterModel_GetPrimaryPaletteIndex(void *);
-void ChargeMarker_TickHold(void *, void *, u32);
 void CoffinBike_UpdateStopping(struct CoffinBike *);
 
 void GameState_AddBikeRecoveryCount(s32);

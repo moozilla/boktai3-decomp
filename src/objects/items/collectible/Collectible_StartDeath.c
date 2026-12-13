@@ -5,10 +5,6 @@
 #include "objects/items/collectible.h"
 #include "scene/collision/spatial_index.h"
 
-struct Camera {
-    u8 unknown0[0x44];
-    s32 screenX, screenY;
-};
 s32 Terrain_GetCellClearance(s16 *);
 void Sprite_BlinkUntilExpired(void *, u32, u32, u32);
 
@@ -58,8 +54,8 @@ void Collectible_StartDeath(struct Collectible *item)
         item->velocityY = Div(-item->velocityY * 4, 10);
         item->velocityX = Div(item->velocityY * 4, 10);
     }
-    item->sprite.position.x = item->x - gSceneCamera->screenX;
-    item->sprite.position.y = item->y - gSceneCamera->screenY;
+    item->sprite.position.x = item->x - gSceneCamera->scroll.x;
+    item->sprite.position.y = item->y - gSceneCamera->scroll.y;
     if (item->timer > 30)
         Sprite_BlinkUntilExpired(&item->sprite, item->timer, 50, 80);
     if (item->timer > 100) {

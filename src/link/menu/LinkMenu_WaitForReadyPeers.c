@@ -83,7 +83,7 @@ s32 LinkMenu_WaitForReadyPeers(struct AreaEffectLinkState *p)
                     p->peerStates[i] = 1;
                 }
             }
-        } else if (!p->cableRole && (gPadState[1] & 8)) {
+        } else if (!p->cableRole && (gPadState[0].pressed & START_BUTTON)) {
             p->startQueued = 1;
         }
     } else {
@@ -172,7 +172,7 @@ s32 LinkMenu_WaitForReadyPeers(struct AreaEffectLinkState *p)
             p->startCountdown = 40;
             if (!p->cableRole && p->participantCount == 2 && p->participantCount == readyCount &&
                 !other) {
-                if ((gPadState[1] & 8) || p->startQueued) {
+                if ((gPadState[0].pressed & START_BUTTON) || p->startQueued) {
                     u16 mode = 0x1400;
                     p->requestedMode = mode;
                     p->startQueued = 0;

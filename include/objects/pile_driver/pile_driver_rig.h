@@ -32,6 +32,14 @@ void PileDriverSubject_SetState(struct PileDriverSubject *, u32);
 extern s16 gSineTable[];
 void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 
+static inline void PileDriverRig_BeginWandering(struct PileDriverRig *rig)
+{
+    PileDriverRig_RandomizeMovement(rig);
+    rig->speed = 448;
+    rig->verticalStep = 96;
+    PileDriverRig_SetState(rig, 3);
+}
+
 /* The rig sprites' sequence step: as PlayerCue_StepSequence, but the zero-delay test masks the
  * computed delay with 255 (a constant the sprite loops hoist) instead of testing the stored byte. */
 static inline void PileDriverRig_StepSprite(struct SceneRigSprite *sprite)

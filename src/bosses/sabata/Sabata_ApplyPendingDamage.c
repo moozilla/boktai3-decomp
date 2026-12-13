@@ -1,11 +1,11 @@
 #include "global.h"
+#include "system/game_state/game_state.h"
 #include "bosses/state_actor_action_entry.h"
 #include "bosses/sabata/sabata_actor_state.h"
 
 struct Packed {
     s32 x : 16, y : 16, z : 16, pad : 16;
 };
-extern u8 *gGameState;
 u32 ActorExtension_ResetState(void *);
 s32 SceneActors_GetEffectiveTimeStep(void *);
 void Sabata_SpawnDestructionParticles(void *);
@@ -42,7 +42,7 @@ int Sabata_ApplyPendingDamage(struct SabataActorState *p)
         sound = 0x13e;
     if (p->hitstun == 0) {
         if (p->contactHoldoff == 0 && !flagsActive && SceneActors_GetEffectiveTimeStep(p)) {
-            damage = *(s16 *)(gGameState + 0x876) * 5;
+            damage = gGameState->sunLevel * 5;
             Sabata_SpawnDestructionParticles(&p->graphics.position);
             sound = 0x12a;
             Sound_PlaySong(0x57a);

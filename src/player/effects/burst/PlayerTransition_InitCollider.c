@@ -15,7 +15,7 @@ void PlayerTransition_InitCollider(struct PlayerOrbitEffect *p)
     offset.z = 0;
     Collider_Init(collider, 0, 0x3001, 0, (u16)(1 << p->owner->movementRequestBlocked), &size,
                   &offset);
-    Collider_SetAttackProperties(collider, p->owner->maximumStatA, 50, 0, 0x40000, 50);
+    Collider_SetAttackProperties(collider, p->owner->maxLife, 50, 0, 0x40000, 50);
     Collider_SetCallback(collider, 0, p);
     Collider_SetPosition(collider, &p->owner->position, 0);
 }

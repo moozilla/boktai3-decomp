@@ -82,7 +82,7 @@ struct ResultMenu {
     s8 gaugeBrightness;
     u8 step, alpha, prompt, layer;
     u8 hideLevel, hideTimer;
-    u8 equipmentSlot, consumableSlot, wideTimingWindow;
+    u8 equipmentSlot, accessorySlot, wideTimingWindow;
     u8 unknownBD[2], lastTimingGrade;
     u8 pressScore;
     u8 revealPose, unknownC2[2], finishState;

@@ -1,3 +1,4 @@
+#include "engine/math/random.h"
 #include "engine/math/monster_particle_random.h"
 #include "link/wireless/wireless_game_items_and_display.h"
 #include "engine/video/render.h"
@@ -218,9 +219,9 @@ void WirelessGame_BeginResults(void)
         WirelessGameMenu_EnterState(p, WIRELESS_MENU_RESULTS_PANEL);
 }
 
-u32 WirelessGame_GetSelectedEquipmentEffect(void)
+s32 WirelessGame_GetSelectedEquipmentEffect(s32 action)
 {
-    switch ((s16)(*(gGameState->slots88 + gGameState->selected) - 6)) {
+    switch (WirelessGame_EquipmentEffectIndex(gGameState)) {
         case 0:
             return 1;
         case 1:
@@ -975,14 +976,9 @@ void WirelessGameDisplay_UpdateRoundAnnouncement(struct WirelessGameDisplay *p)
         Sound_PlaySong(1452);
     }
     if (p->timer - 90 <= 7) {
-        union ParticleRandomTableSource source = {gRandomTable};
-        const u16 *table;
         q = p->drawings;
-        source.halves[0] = (u16)RANDOM_TABLE_ADDR;
-        source.halves[1] = RANDOM_TABLE_ADDR >> 16;
-        table = ParticleRandom_GetTable(&source);
-        q->position.coords.x = (ParticleRandom_ReadDirectSample(table) & 3) - 2;
-        q->position.coords.y = (ParticleRandom_ReadDirectSample(table) & 3) - 2;
+        q->position.coords.x = (Random_NextSample() & 3) - 2;
+        q->position.coords.y = (Random_NextSample() & 3) - 2;
     }
     if (p->timer == 98) {
         q = p->drawings;

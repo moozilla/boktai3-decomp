@@ -461,9 +461,9 @@ void PasswordMenu_Update(struct PasswordMenu *p)
         case 0:
             p->verticalHistory <<= 1;
             p->horizontalHistory <<= 1;
-            if (gPadState[0] & (DPAD_UP | DPAD_DOWN))
+            if (gPadState[0].held & (DPAD_UP | DPAD_DOWN))
                 p->verticalHistory |= 1;
-            if (gPadState[0] & (DPAD_LEFT | DPAD_RIGHT))
+            if (gPadState[0].held & (DPAD_LEFT | DPAD_RIGHT))
                 p->horizontalHistory |= 1;
             if (p->verticalHistory == 0xFFFF)
                 p->verticalRepeat++;
@@ -473,19 +473,19 @@ void PasswordMenu_Update(struct PasswordMenu *p)
                 p->horizontalRepeat++;
             else
                 p->horizontalRepeat = 1;
-            if ((gPadState[1] & DPAD_UP) ||
-                (Mod(p->verticalRepeat, 5) == 0 && (gPadState[0] & DPAD_UP)))
+            if ((gPadState[0].pressed & DPAD_UP) ||
+                (Mod(p->verticalRepeat, 5) == 0 && (gPadState[0].held & DPAD_UP)))
                 PasswordMenu_MoveCursorUp(p);
-            if ((gPadState[1] & DPAD_DOWN) ||
-                (Mod(p->verticalRepeat, 5) == 0 && (gPadState[0] & DPAD_DOWN)))
+            if ((gPadState[0].pressed & DPAD_DOWN) ||
+                (Mod(p->verticalRepeat, 5) == 0 && (gPadState[0].held & DPAD_DOWN)))
                 PasswordMenu_MoveCursorDown(p);
-            if ((gPadState[1] & DPAD_RIGHT) ||
-                (Mod(p->horizontalRepeat, 5) == 0 && (gPadState[0] & DPAD_RIGHT)))
+            if ((gPadState[0].pressed & DPAD_RIGHT) ||
+                (Mod(p->horizontalRepeat, 5) == 0 && (gPadState[0].held & DPAD_RIGHT)))
                 PasswordMenu_MoveCursorRight(p);
-            if ((gPadState[1] & DPAD_LEFT) ||
-                (Mod(p->horizontalRepeat, 5) == 0 && (gPadState[0] & DPAD_LEFT)))
+            if ((gPadState[0].pressed & DPAD_LEFT) ||
+                (Mod(p->horizontalRepeat, 5) == 0 && (gPadState[0].held & DPAD_LEFT)))
                 PasswordMenu_MoveCursorLeft(p);
-            if (gPadState[1] & A_BUTTON) {
+            if (gPadState[0].pressed & A_BUTTON) {
                 if (p->selection != 0x41) {
                     Sound_PlaySong(0xDD);
                     if (PasswordMenu_AppendSelection(p)) {
@@ -495,7 +495,7 @@ void PasswordMenu_Update(struct PasswordMenu *p)
                 } else
                     p->state = 1;
             }
-            if (gPadState[1] & B_BUTTON) {
+            if (gPadState[0].pressed & B_BUTTON) {
                 Sound_PlaySong(0xDE);
                 if (PasswordMenu_EraseSelection(p)) {
                     Menu_StartFadeOut(p->fadeShift);
@@ -503,7 +503,7 @@ void PasswordMenu_Update(struct PasswordMenu *p)
                     p->state = 2;
                 }
             }
-            if (gPadState[1] & START_BUTTON) {
+            if (gPadState[0].pressed & START_BUTTON) {
                 if (p->selection != 0x41) {
                     Sound_PlaySong(0xDC);
                     p->selection = 0x41;
@@ -511,11 +511,11 @@ void PasswordMenu_Update(struct PasswordMenu *p)
                 } else
                     p->state = 1;
             }
-            if (gPadState[1] & L_BUTTON) {
+            if (gPadState[0].pressed & L_BUTTON) {
                 if (p->position > 0)
                     p->position--;
                 Sound_PlaySong(0xDC);
-            } else if (gPadState[1] & R_BUTTON) {
+            } else if (gPadState[0].pressed & R_BUTTON) {
                 if (p->position <= 22)
                     p->position++;
                 Sound_PlaySong(0xDC);
@@ -691,7 +691,7 @@ u32 PasswordDisplay_Update(struct PasswordDisplay *p)
         case 0:
             if (p->frame <= 20 && !(p->frame & 1))
                 Sound_PlaySong(628);
-            if (p->frame > 59 && (gPadState[1] & START_BUTTON)) {
+            if (p->frame > 59 && (gPadState[0].pressed & START_BUTTON)) {
                 Sound_PlaySong(221);
                 p->state = 1;
                 Menu_StartFadeOut(p->fadeShift);

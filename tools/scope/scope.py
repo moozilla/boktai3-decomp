@@ -23,11 +23,12 @@
                                 or STRUCT's member at each offset
   scope.py FILE.c shape         the diff with low registers blanked: order and instruction differences only
   scope.py FILE.c frame         stack slots, ROM against draft, with the pseudo (C variable) in each
+  scope.py FILE.c inverse [FUNC] [--against EXACT.c]  infer priority races and missing local evictions
   scope.py FILE.c preorder      the ROM's order of PRE's spilled field addresses against gcse's hash table:
                                 the table sizes (insn counts) and pseudo renumberings that give it, and the
                                 body lines whose offsets an inline helper folds (fewer insns, same code)
   scope.py FILE.c FUNC dump PASS [--short] [--grep RE]   FUNC's RTL after one pass (dump --list: the passes);
-                                dump --diff [A.c] B.c: the first pass where two drafts' RTL differs, and how
+                                dump --diff [A.c] B.c [PASS]: the first differing pass or just PASS
   scope.py FILE.c FUNC shapes LINE|TEXT [TARGET]   a fixed catalog of meaning-preserving rewrites of one
                                 statement (swap, split/join, compound, temp, inline, separate, inner/outer
                                 declaration, for/while/do, up/down, type, branches, postinc), each scored;
@@ -72,6 +73,7 @@ Everything is kept in build/scope/FUNC/ for follow-up queries:
 import collections
 import difflib
 import glob
+from functools import lru_cache
 import json
 import os
 import pickle
@@ -96,7 +98,7 @@ def _client():
     and run here. Returns the exit code, or None to run locally."""
     argv = sys.argv[1:]
     if (os.environ.get("SCOPE_SERVER") == "0" or os.environ.get("SCOPE_IN_SERVER") or os.environ.get("SCOPE_REEXEC")
-            or (argv and argv[0] == "serve")):
+            or os.environ.get("SCOPE_AGBCC") or (argv and argv[0] == "serve")):
         return None
     if len(SOCK) > 100:  # AF_UNIX path limit
         return None
@@ -156,6 +158,9 @@ except ImportError:  # the project venv has it
     sys.exit("scope.py needs capstone (build/venv)")
 
 sys.path.insert(0, TOOLS)
+if HERE not in sys.path:  # also support python -m tools.scope.scope
+    sys.path.insert(0, HERE)
+import artifacts  # noqa: E402
 import build  # noqa: E402
 import check  # noqa: E402
 from romlib import ROOT, load_rom, off, rom_data_ranges  # noqa: E402
@@ -194,7 +199,8 @@ def write_cache(path, value):
 def cached(name, key_paths, make):
     """make() memoised in memory and on disk, keyed by the paths' mtimes and sizes
     (the ROM ELF changes only on a full build)."""
-    key = "|".join(f"{p}:{os.stat(p).st_mtime_ns}:{os.stat(p).st_size}" for p in key_paths)
+    key = "|".join(f"{p}:{st.st_ino}:{st.st_mtime_ns}:{st.st_ctime_ns}:{st.st_size}"
+                   for p in key_paths for st in [os.stat(p)])
     if _MEMO.get(name, (None,))[0] == key:
         return _MEMO[name][1]
     path = os.path.join(CACHE, name + ".pickle")
@@ -222,7 +228,7 @@ def by_dumps(*files):
             paths += [os.path.join(wd, n) for n in files if n != "*"]
             if "{pass}" in "".join(files):
                 paths = [os.path.join(wd, n.format(**{"pass": args[0]})) for n in files]
-            key = (wd, args) + tuple((st.st_mtime_ns, st.st_size) if st else None
+            key = (wd, args) + tuple((st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size) if st else None
                                      for st in (os.stat(p) if os.path.exists(p) else None for p in paths))
             if key not in memo:
                 if len(memo) > 256:
@@ -249,6 +255,37 @@ def elf_syms():
         return syms
 
     return cached("elf_symbols", [elf, ram, functions, check.__file__, __file__], resolve)
+
+
+@lru_cache(maxsize=512)
+def _unit_spans(src, func, stamp):
+    """Only infer an untracked copy's unit from a unique function-named file."""
+    if not src.startswith("src/") and func:
+        import csv
+        with open(os.path.join(ROOT, "symbols", "c_rodata.csv"), newline="") as inp:
+            rows = csv.DictReader(line for line in inp if not line.startswith("#"))
+            owners = {r["unit"] for r in rows if os.path.basename(r["unit"]) == func + ".c"}
+        if len(owners) != 1:
+            return {}
+        src = owners.pop()
+    return check.c_rodata(src)
+
+
+def owned_sections(src, func=None, rom=None):
+    """Place a unit's own strings and data exactly where check.py would."""
+    src = os.path.relpath(os.path.join(ROOT, src), ROOT)
+    path = os.path.join(ROOT, "symbols", "c_rodata.csv")
+    try:
+        st = os.stat(path)
+    except FileNotFoundError:
+        return {}
+    stamp = st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size
+    spans = _unit_spans(src, None, stamp) if src.startswith("src/") else _unit_spans("", func, stamp)
+    if not spans:
+        return {}
+    if rom is None:
+        rom = rom_bytes()
+    return {key: (a, rom[off(a):off(b)]) for key, (a, b) in spans.items()}
 
 
 def inventory():
@@ -441,6 +478,15 @@ _G_WARNED = set()
 _UNINIT_WARNED = set()
 
 
+@lru_cache(maxsize=4)
+def _address_functions(text):
+    """Syntax only. Test membership against the current inventory at every use."""
+    if "sub_" not in text:
+        return ()
+    return tuple((m[1], int(m[2], 16)) for m in re.finditer(
+        r"^[^\n;#{}]*\b(sub_([0-9A-Fa-f]{8}))\s*\([^;{]*\)\s*\{", text, re.M))
+
+
 def source_group(src, func, text=None):
     """Include address-named definitions hidden inside FUNC's inventory span.
 
@@ -456,20 +502,17 @@ def source_group(src, func, text=None):
     lo, hi = addresses[name], addresses[name] + sizes[name]
     if text is None:
         text = open(os.path.join(ROOT, src)).read()
-    for m in re.finditer(r"^[^\n;#{}]*\b(sub_([0-9A-Fa-f]{8}))\s*\([^;{]*\)\s*\{", text, re.M):
-        n, addr = m.group(1), int(m.group(2), 16)
+    for n, addr in _address_functions(text):
         if lo < addr < hi and n not in addresses and n not in own:
             own.append(n)
     return tuple(own)
 
 
 def arm_unit_exit(src, func):
-    """Scope's instrumented compiler is Thumb agbcc: an agbcc_arm unit would compile as Thumb and
-    compare against ARM bytes, a listing of nothing but differences. Stop with what to use instead."""
+    """Reject commands that assume Thumb register classes or Thumb code."""
     if os.path.basename(build.compiler_for(src)) == "agbcc_arm":
-        sys.exit(f"{func}: {src} is an ARM unit (// COMPILER: agbcc_arm); scope compiles Thumb agbcc only."
-                 " Edit the unit in src/, then tools/check.py UNIT --nonmatching gives the fuzzy score;"
-                 " compare arm-none-eabi-objdump -d of its object with tools/asmat.py for the listing")
+        sys.exit(f"{func} in {src} is an ARM unit. This command requires Thumb agbcc."
+                 " Use dump, why UID or preorder for ARM, and tools/check.py for stock validation.")
 
 
 def diagnostic_source(pre, own):
@@ -508,20 +551,57 @@ def diagnostic_source(pre, own):
 COMPILE_TIMEOUT = float(os.environ.get("SCOPE_COMPILE_TIMEOUT", 300))
 
 
-def compile_draft_g(src, func, env=None):
-    arm_unit_exit(src, func)
-    env = resolve_knobs(src, func, env)
-    wd = workdir(func)
-    pre = preprocess(src, env, func)
-    if os.environ.get("SCOPE_TRIM") != "0":
-        pre = diagnostic_source(pre, source_group(src, func)) or pre
-    open(os.path.join(wd, "u.i"), "w").write(pre)
+_WORK_COUNTS = collections.Counter()
+
+
+def _event(stage):
+    _WORK_COUNTS[stage] += 1
+
+
+def _run():
+    _WORK_COUNTS.clear()
+    try:
+        return main()
+    finally:
+        if os.environ.get("SCOPE_STATS") == "1":
+            print("scope counts " + json.dumps(dict(_WORK_COUNTS), sort_keys=True), file=sys.stderr)
+
+
+def _diagnostic_product(src, func, env, wd, pre, own, *, reusable=True, complete=False):
+    """Restore all observable compiler outputs or make a fresh set.
+    Keep the exact cpp output in the key, before any neighbor trimming."""
+    names = os.path.join(wd, "names.txt")
+    child_env = {**os.environ, "AGBCC_DUMPPRI": names, "AGBCC_CROSS_TRACE": "1", **env}
+    trim = not complete and os.environ.get("SCOPE_TRIM") != "0"
+    flags = build.cflags_for(src)
+    extra = ["-g", "-ffix-debug-line", "-dp", "-da", "-Wuninitialized", "u.i", "-o", "u.s"]
+    files = ["u.i", "u.s", "stderr.txt", "names.txt"] + ["u.i." + p for p in PASSES]
+    paths = [os.path.join(wd, name) for name in files]
+    key = None
+    if (reusable and artifacts.enabled() and artifacts.flags_safe(flags) and "AGBCC_DUMPPRI" not in env
+            and "AGBCC_SERVER" not in child_env):
+        knobs = {k: v for k, v in child_env.items() if k.startswith(("AGBCC_", "CSE_"))}
+        args = [wd, flags, extra, files, trim, func, rom_name(src, func), own]
+        key = artifacts.key("diagnostic", pre, args, knobs, [INSTR])
+        product = artifacts.store(CACHE).get(key, len(paths))
+        if product and all(data is not None for data in product[:3]):
+            for path, data in zip(paths, product):
+                if data is not None:
+                    with open(path, "wb") as output:
+                        output.write(data)
+                elif os.path.exists(path):
+                    os.remove(path)
+            _event("diagnostic_hit")
+            return product[0].decode(), 0, product[2].decode()
+    if trim:
+        pre = diagnostic_source(pre, own) or pre
+    with open(os.path.join(wd, "u.i"), "w") as stream:
+        stream.write(pre)
     for p in PASSES:
         try:
             os.remove(os.path.join(wd, "u.i." + p))
         except FileNotFoundError:
             pass
-    names = os.path.join(wd, "names.txt")  # AGBCC_DUMPPRI appends: pseudo numbers with C variable names
     if os.path.exists(names):
         os.remove(names)
     # -Wuninitialized changes no code (150 units compared); a draft reading a variable it never set
@@ -530,14 +610,74 @@ def compile_draft_g(src, func, env=None):
     # estimator undercounts some large inline line programs (dwarf2out.c:
     # size_of_line_info); its truncated unit then breaks the line reader.
     try:
-        r = subprocess.run([INSTR] + build.cflags_for(src) + ["-g", "-ffix-debug-line", "-dp", "-da", "-Wuninitialized", "u.i", "-o", "u.s"],
-                           cwd=wd, capture_output=True, text=True, timeout=COMPILE_TIMEOUT,
-                           env={**os.environ, "AGBCC_DUMPPRI": names, "AGBCC_CROSS_TRACE": "1", **(env or {})})
+        _event("diagnostic")
+        r = subprocess.run([INSTR, *flags, *extra], cwd=wd, capture_output=True, text=True,
+                           timeout=COMPILE_TIMEOUT, env=child_env)
     except subprocess.TimeoutExpired:
         sys.exit(f"COMPILE FAILED: agbcc ran past {COMPILE_TIMEOUT:.0f} s on {src} (SCOPE_COMPILE_TIMEOUT sets the limit)")
-    open(os.path.join(wd, "stderr.txt"), "w").write(r.stderr)
+    with open(os.path.join(wd, "stderr.txt"), "w") as stream:
+        stream.write(r.stderr)
+    if r.returncode or "error" in r.stderr:
+        return pre, r.returncode, r.stderr
+    # The dumps hold every function of the unit, and insn uids restart in each one: keep only FUNC's
+    # section, so uid lookups (why, insn, probe, uses) cannot land in another function.
+    for p in PASSES:
+        path = os.path.join(wd, "u.i." + p)
+        if not os.path.exists(path):
+            continue
+        with open(path) as stream:
+            dump = stream.read()
+        parts = re.split(r"(?m)^(?=;; Function \w+)", dump)
+        mine = [x for x in parts if re.match(r";; Function (\w+)", x)
+                and re.match(r";; Function (\w+)", x).group(1) in (func, rom_name(src, func))]
+        if mine and len(parts) > 2:
+            with open(path, "w") as stream:
+                stream.write(parts[0] + "".join(mine))
+    if key is not None:
+        values = []
+        for path in paths:
+            try:
+                with open(path, "rb") as stream:
+                    values.append(stream.read())
+            except FileNotFoundError:
+                values.append(None)
+        artifacts.store(CACHE).put(key, values)
+    return pre, r.returncode, r.stderr
+
+
+def _assemble_diagnostic(wd, rel, text):
+    import fast
+    asm = text + "\t.text\n\t.align\t2, 0\n"
+    with open(os.path.join(wd, "a.s"), "w") as stream:
+        stream.write(asm)
+    path = os.path.join(wd, "u.o")
+    key = None
+    if artifacts.enabled() and artifacts.assembler_safe(build.AS) and fast.self_contained(asm):
+        key = artifacts.key("diagnostic-asm", asm, [ROOT, rel, build.AS], {}, [build.AS[0]])
+        product = artifacts.store(CACHE).get(key, 1)
+        if product and product[0]:
+            with open(path, "wb") as stream:
+                stream.write(product[0])
+            _event("assembly_hit")
+            return product[0]
+    _event("assembly")
+    build.sh(build.AS + ["-o", f"{rel}/u.o", f"{rel}/a.s"])
+    with open(path, "rb") as stream:
+        obj = stream.read()
+    if key is not None:
+        artifacts.store(CACHE).put(key, [obj])
+    return obj
+
+
+def compile_draft_g(src, func, env=None, *, complete=False):
+    arm_unit_exit(src, func)
+    env = resolve_knobs(src, func, env)
+    wd = workdir(func)
+    pre = preprocess(src, env, func)
+    own = source_group(src, func)
+    pre, returncode, stderr = _diagnostic_product(src, func, env, wd, pre, own, complete=complete)
     uninit = []
-    for blk in re.split(r"(?m)^(?=.*In function `)", r.stderr):
+    for blk in re.split(r"(?m)^(?=.*In function `)", stderr):
         m = re.search(r"In function `(\w+)'", blk)
         if m and m.group(1) in (func, rom_name(src, func)):
             uninit += re.findall(r":(\d+): warning: `(\w+)' might be used uninitialized", blk)
@@ -552,8 +692,8 @@ def compile_draft_g(src, func, env=None):
                       " this binding with sp + an offset even when C initialized it. Remove the r7"
                       " binding before diagnosing this warning (agbcc gcc/thumb.h:581-600).",
                       file=sys.stderr)
-    if r.returncode or "error" in r.stderr:
-        errs = [ln.replace(ROOT + os.sep, "") for ln in r.stderr.splitlines() if ln.strip()]
+    if returncode or "error" in stderr:
+        errs = [ln.replace(ROOT + os.sep, "") for ln in stderr.splitlines() if ln.strip()]
         # the errors first: other functions' warnings would push them past the shown lines
         hard = [e for e in errs if re.search(r":\d+: (?!warning)", e)]
         if hard:
@@ -561,20 +701,8 @@ def compile_draft_g(src, func, env=None):
             errs = hard + ([f"(and {nwarn} warning(s), not shown)"] if nwarn else [])
         hint = ("\n  (agbcc is C89: in each block, declarations come before statements)"
                 if any("parse error" in e or "syntax error" in e for e in errs) else "")
-        context = neighbor_failure(src, func, r.stderr)
+        context = neighbor_failure(src, func, stderr)
         sys.exit(f"COMPILE FAILED: agbcc rejected {src}:\n" + "\n".join("  " + e for e in errs[:15]) + hint + context)
-    # The dumps hold every function of the unit, and insn uids restart in each one: keep only FUNC's
-    # section, so uid lookups (why, insn, probe, uses) cannot land in another function.
-    for p in PASSES:
-        path = os.path.join(wd, "u.i." + p)
-        if not os.path.exists(path):
-            continue
-        dump = open(path).read()
-        parts = re.split(r"(?m)^(?=;; Function \w+)", dump)
-        mine = [x for x in parts if re.match(r";; Function (\w+)", x)
-                and re.match(r";; Function (\w+)", x).group(1) in (func, rom_name(src, func))]
-        if mine and len(parts) > 2:
-            open(path, "w").write(parts[0] + "".join(mine))
     asm = open(os.path.join(wd, "u.s")).read()
     text = re.sub(r"^(\w+):\n", lambda m: f"{m.group(1)}:\n\t.global {m.group(1)}__addr\n{m.group(1)}__addr:\n"
                   if not m.group(1).startswith(".") else m.group(0), asm, flags=re.M)
@@ -595,23 +723,26 @@ def compile_draft_g(src, func, env=None):
     # earlier drafts of other sizes move: send such calls to the callee's ROM address instead, so
     # they compare like calls to outside symbols (a phantom bl difference otherwise).
     _, addr_all, _ = inventory()
-    own = source_group(src, func)
     local = set(re.findall(r"^\t\.type\t\s*(\w+),function", text, re.M)) - set(own)
     for n in sorted(local):
         a_rom = addr_all.get(n)
         if a_rom is not None and re.search(rf"^\tbl\t{n}\b", text, re.M):
             text = re.sub(rf"^(\tbl\t){n}\b", rf"\g<1>{n}__rom", text, flags=re.M)
             text += f"\t.set\t{n}__rom, 0x{a_rom | 1:08X}\n"
-    open(os.path.join(wd, "a.s"), "w").write(text + "\t.text\n\t.align\t2, 0\n")
     rel = os.path.relpath(wd, ROOT)
-    build.sh(build.AS + ["-o", f"{rel}/u.o", f"{rel}/a.s"])
+    obj = _assemble_diagnostic(wd, rel, text)
     # Place FUNC at its ROM address from the object itself (fast.py: relocations, mapping symbols and
     # DWARF lines in Python); the linker path below remains for objects it cannot resolve.
     import fast
-    obj = open(os.path.join(wd, "u.o"), "rb").read()
     _, addr_all, _ = inventory()
     a = addr_all[rom_name(src, func)]
-    code, start, funcs, missing = fast.place(obj, own, elf_syms(), a)
+    sections = owned_sections(src, func)
+    used = set()
+    code, start, funcs, missing = fast.place(obj, own, elf_syms(), a, sections, used=used)
+    if used and missing and not complete and os.environ.get("SCOPE_TRIM") != "0":
+        # Earlier function bodies can contribute strings. Restore them
+        # before trusting the offset of a later reference.
+        return compile_draft_g(src, func, env, complete=True)
     if code is not None and not missing and os.environ.get("SCOPE_LINK") != "1":  # SCOPE_LINK=1: the ld path
         names = [n for _, n in funcs]
         obj_name = next(n for n in own if n in names)
@@ -628,7 +759,16 @@ def compile_draft_g(src, func, env=None):
         a0 = addr0.get(rom_name(src, func))
         if a0 is not None:
             link_at = a0 - (want - pre_syms[0][0])
-    check.link_object(f"{rel}/u.o", f"{rel}/u.elf", syms=elf_syms(), address=link_at)
+    check.link_object(f"{rel}/u.o", f"{rel}/u.elf", syms=elf_syms(), address=link_at,
+                      rodata_at={key: sections[key][0] for key in used})
+    if used:
+        with open(os.path.join(wd, "u.elf"), "rb") as stream:
+            linked = stream.read()
+        layout = {s["name"]: s for s in fast.elf_sections(linked)}
+        for key in sorted(used):
+            sec = layout.get(key)
+            if not sec or not fast.data_matches(linked[sec["off"]:sec["off"] + sec["size"]], sections[key][1]):
+                sys.exit(f"{src}: referenced {key} differs from ROM. Check the full unit with tools/check.py.")
     build.sh(["arm-none-eabi-objcopy", "-O", "binary", "-j", ".text", f"{rel}/u.elf", f"{rel}/u.bin"])
     whole = open(os.path.join(wd, "u.bin"), "rb").read()
     syms = sorted((v, n) for n, (v, t) in symtab(os.path.join(wd, "u.o")).items() if t == "FUNC")
@@ -726,9 +866,20 @@ def is_arm(name, addr, index=None):
 
 # ---------------------------------------------------------------- decode
 
+@lru_cache(maxsize=8192)
+def _instruction(arm, addr, window):
+    """Cache disassembly only. Branch labels and pool values can change
+    between otherwise identical instructions at the same address."""
+    cs = CS_ARM if arm else CS
+    item = next(cs.disasm_lite(window, addr, count=1), None)
+    if item:
+        _, size, mnemonic, operands = item
+        return size, mnemonic, f"{mnemonic} {operands}".strip()
+
+
 def decode(code, addr, data, arm=False):
     """[(offset, size, text, key, target_offset)]; data words decode as .word. ARM=True for ARM code."""
-    cs, step, pc = (CS_ARM, 4, 8) if arm else (CS, 2, 4)
+    step, pc = (4, 8) if arm else (2, 4)
     rows, i = [], 0
     data = sorted(data)
     lo, hi = addr, addr + len(code)
@@ -744,13 +895,13 @@ def decode(code, addr, data, arm=False):
             rows.append((i, n, text, ".word ->" if tgt is not None else text, tgt))
             i += n
             continue
-        ins = next(cs.disasm(code[i:i + 4], addr + i), None)
+        ins = _instruction(arm, addr + i, bytes(code[i:i + 4]))
         if ins is None:
             v = int.from_bytes(code[i:i + step], "little")
             rows.append((i, step, f".{step}byte 0x{v:0{step * 2}X}", f".{step}byte 0x{v:0{step * 2}X}", None))
             i += step
             continue
-        text = f"{ins.mnemonic} {ins.op_str}".strip()
+        size, mnemonic, text = ins
         key, tgt = text, None
         m = re.match(r"ldr (\w+), \[pc, #(-?0x[0-9a-f]+|-?\d+)\]", text)
         if m:
@@ -762,7 +913,7 @@ def decode(code, addr, data, arm=False):
                 else:
                     key = f"ldr {m.group(1)}, =0x{v:X}"
                 text = key if tgt is None else f"ldr {m.group(1)}, =func+0x{tgt:X}"
-        elif ins.mnemonic.startswith("b") and ins.mnemonic not in ("bic", "bics"):
+        elif mnemonic.startswith("b") and mnemonic not in ("bic", "bics"):
             m = re.match(r"(\w+(?:\.\w+)?) #(0x[0-9a-f]+)$", text)
             if m:
                 t = int(m.group(2), 16)
@@ -771,8 +922,8 @@ def decode(code, addr, data, arm=False):
                     text = f"{m.group(1)} func+0x{tgt:X}"
         elif re.match(r"(add|adr) \w+, pc", text):
             key = re.sub(r"#.*", "#->", text)
-        rows.append((i, ins.size, text, key, tgt))
-        i += ins.size
+        rows.append((i, size, text, key, tgt))
+        i += size
     return rows
 
 
@@ -858,11 +1009,24 @@ def lcs_anchors(a_shape, b_shape, a_full, b_full):
     and, among those, the most identical ones: an exact LCS (numpy, a row at a time), not difflib's greedy
     longest block, which in a function of repeated blocks (four quadrants, a per-channel loop body
     written out) anchors on the wrong occurrence and pairs everything after it with unrelated code."""
+    # An exact final pair has the largest possible weight. Any alignment
+    # that used just one endpoint can replace its last pair with this one.
+    # Traceback chooses that diagonal first on a tie. The same argument
+    # does NOT hold at the beginning of a repetitive function.
+    n, m = len(a_shape), len(b_shape)
+    tail = []
+    while n and m and a_full[n - 1] == b_full[m - 1] and a_shape[n - 1] == b_shape[m - 1]:
+        n, m = n - 1, m - 1
+        tail.append((n, m))
+    if not n or not m:
+        return tail[::-1]
+    if n == m and a_shape[:n] == b_shape[:m]:
+        # A full shape match forces every diagonal, including register changes.
+        return [(i, i) for i in range(len(a_shape))]
     import numpy as np
     vocab = {}
     ids = lambda xs: np.array([vocab.setdefault(x, len(vocab)) for x in xs], dtype=np.int32)
-    A, B, Af, Bf = ids(a_shape), ids(b_shape), ids(a_full), ids(b_full)
-    n, m = len(A), len(B)
+    A, B, Af, Bf = ids(a_shape[:n]), ids(b_shape[:m]), ids(a_full[:n]), ids(b_full[:m])
     # same-shape pairs first: identical-first (the count is n + m - 2 x identical pairs, so it gives the
     # lowest count) pairs `adds r1, r5, r1` with a coincidentally identical insn of the next statement
     # instead of its twin `adds r1, r4, r1` (PaletteFade_StartFromScript): the lower count is not the
@@ -873,7 +1037,7 @@ def lcs_anchors(a_shape, b_shape, a_full, b_full):
     for i in range(1, n + 1):
         prev = L[i - 1]  # a row never falls along j, so a weight of 0 on the diagonal changes nothing
         np.maximum.accumulate(np.maximum(prev[1:], prev[:-1] + W[i - 1]), out=L[i, 1:])
-    out, i, j = [], n, m
+    out, i, j = tail, n, m
     while i > 0 and j > 0:
         v = L[i, j]
         if W[i - 1, j - 1] and v == L[i - 1, j - 1] + W[i - 1, j - 1]:
@@ -886,25 +1050,31 @@ def lcs_anchors(a_shape, b_shape, a_full, b_full):
     return out[::-1]
 
 
+@lru_cache(maxsize=4096)
+def _shape(key):
+    return re.sub(r"func\+0x[0-9A-Fa-f]+", "func+X", norm_insn(key))
+
+
 def align(rom, mine):
     pairs = []  # (rom_index|None, mine_index|None, tag)
-    shape = lambda rows: [re.sub(r"func\+0x[0-9A-Fa-f]+", "func+X", norm_insn(r[3])) for r in rows]
+    shape = lambda rows: [_shape(r[3]) for r in rows]
     if len(rom) * len(mine) <= 6_000_000 and os.environ.get("SCOPE_ALIGN") != "difflib":
         anchors = lcs_anchors(shape(rom), shape(mine), [r[3] for r in rom], [r[3] for r in mine])
         a = c = 0
         op = lambda r: re.sub(r"#-?(?:0x[0-9a-fA-F]+|\d+)|=\S+", "#N", norm_insn(r[3]))  # operation, operand form
         for x, y in anchors + [(len(rom), len(mine))]:
-            # the gap before an anchor: what is left on each side. Rows of the same operation and operand
-            # form (`sub sp, #0x1c` / `sub sp, #0x20`) pair as changed insns; the others stay one-sided
-            # (pairing `ldr` with an unrelated `adds` by position hid that the load had moved)
-            gap = difflib.SequenceMatcher(None, [op(r) for r in rom[a:x]], [op(r) for r in mine[c:y]],
-                                          autojunk=False)
-            for tag, i1, i2, j1, j2 in gap.get_opcodes():
-                if tag == "equal":
-                    pairs += [(a + i1 + k, c + j1 + k, "~") for k in range(i2 - i1)]
-                else:
-                    pairs += [(a + k, None, "-") for k in range(i1, i2)]
-                    pairs += [(None, c + k, "+") for k in range(j1, j2)]
+            if a != x or c != y:
+                # the gap before an anchor: what is left on each side. Rows of the same operation and operand
+                # form (`sub sp, #0x1c` / `sub sp, #0x20`) pair as changed insns; the others stay one-sided
+                # (pairing `ldr` with an unrelated `adds` by position hid that the load had moved)
+                gap = difflib.SequenceMatcher(None, [op(r) for r in rom[a:x]], [op(r) for r in mine[c:y]],
+                                              autojunk=False)
+                for tag, i1, i2, j1, j2 in gap.get_opcodes():
+                    if tag == "equal":
+                        pairs += [(a + i1 + k, c + j1 + k, "~") for k in range(i2 - i1)]
+                    else:
+                        pairs += [(a + k, None, "-") for k in range(i1, i2)]
+                        pairs += [(None, c + k, "+") for k in range(j1, j2)]
             if x < len(rom):
                 pairs.append((x, y, "=" if rom[x][3] == mine[y][3] else "~"))
             a, c = x + 1, y + 1
@@ -1575,10 +1745,12 @@ def dump_func(wd, func):
     the ROM symbol, so FUNC falls back to the only function recorded there."""
     path = os.path.join(wd, "names.txt")
     seen = []
-    for ln in open(path) if os.path.exists(path) else []:
-        p = ln.split()
-        if len(p) > 1 and p[0] in "GLRF" and p[1] not in seen:
-            seen.append(p[1])
+    if os.path.exists(path):
+        with open(path) as trace:
+            for ln in trace:
+                p = ln.split()
+                if len(p) > 1 and p[0] in "GLRF" and p[1] not in seen:
+                    seen.append(p[1])
     return func if func in seen or len(seen) != 1 else seen[0]
 
 
@@ -1605,6 +1777,7 @@ def uid_lines(wd):
     return {uid: location[1] for uid, location in uid_locations(wd).items()}
 
 
+@by_dumps("*")
 def uid_locations(wd):
     """insn uid -> (source file, C line), preserving inlined header provenance."""
     out = {}
@@ -1877,15 +2050,18 @@ def alloc_records(wd, func, *, global_order=False):
     out = {}
     path = os.path.join(wd, "names.txt")
     rank = 0
-    for ln in open(path) if os.path.exists(path) else []:
-        p = ln.split()
-        if p[0] == "G" and p[1] == func:
-            if out.get(int(p[2]), ("G",))[0] != "L":
-                out[int(p[2])] = ("G", rank, int(p[3]), int(p[4]), int(p[5]), int(p[6]), int(p[7]))
-            rank += 1
-        elif not global_order and p[0] == "L" and p[1] == func and int(p[10]) >= 0:
-            # local alloc runs first; a pseudo it placed also shows up in the G list, so L wins
-            out[int(p[3])] = ("L", int(p[2]), int(p[5]), int(p[6]), int(p[7]), int(p[8]), int(p[10]))
+    if not os.path.exists(path):
+        return out
+    with open(path) as trace:
+        for ln in trace:
+            p = ln.split()
+            if p[0] == "G" and p[1] == func:
+                if out.get(int(p[2]), ("G",))[0] != "L":
+                    out[int(p[2])] = ("G", rank, int(p[3]), int(p[4]), int(p[5]), int(p[6]), int(p[7]))
+                rank += 1
+            elif not global_order and p[0] == "L" and p[1] == func and int(p[10]) >= 0:
+                # local alloc runs first; a pseudo it placed also shows up in the G list, so L wins
+                out[int(p[3])] = ("L", int(p[2]), int(p[5]), int(p[6]), int(p[7]), int(p[8]), int(p[10]))
     if not global_order:
         for member, owner in local_quantity_owners(wd, func).items():
             out[member] = out[owner]
@@ -1967,16 +2143,35 @@ def small_sort_order(pris):
     return (order if n in (2, 3) else real), real
 
 
-def small_sort_note(wd, func, blk):
-    """A note when BLK has exactly three local qtys and local-alloc's hand sort (small_sort_order)
-    allocates them in a different order than their priorities give."""
+@by_dumps("names.txt")
+def small_sort_quantities(wd, func):
+    """All local heads by block and quantity number, including failed placements."""
     func = dump_func(wd, func)
     path = os.path.join(wd, "names.txt")
-    qtys = {}
-    for ln in open(path) if os.path.exists(path) else []:
-        p = ln.split()
-        if p[0] == "L" and p[1] == func and int(p[2]) == blk:
-            qtys.setdefault(int(p[4]), (int(p[3]), int(p[5]), p[11] if len(p) > 11 else "-"))
+    blocks = {}
+    if os.path.exists(path):
+        with open(path) as stream:
+            for line in stream:
+                p = line.split()
+                if len(p) >= 11 and p[0] == "L" and p[1] == func:
+                    record = int(p[3]), int(p[5]), p[11] if len(p) > 11 else "-", int(p[9])
+                    blocks.setdefault(int(p[2]), {})[int(p[4])] = record
+    return blocks
+
+
+def small_sort_ties(qtys):
+    """Strictly rising priorities put quantity 0 last. Either adjacent tie puts it first."""
+    if sorted(qtys) != [0, 1, 2] or any(v[3] for v in qtys.values()):
+        return ()
+    low, middle, high = (qtys[i][1] for i in range(3))
+    if low < middle < high:
+        return ((qtys[0][0], middle - low), (qtys[2][0], middle - high))
+    return ()
+
+
+def small_sort_note(wd, func, blk):
+    """Explain the relevant thresholds in local-alloc's two- and three-quantity sort."""
+    qtys = small_sort_quantities(wd, func).get(blk, {})
     say1 = lambda q: f"{qtys[q][0]}{'' if qtys[q][2] == '-' else ' ' + qtys[q][2]} (priority {qtys[q][1]})"
     if sorted(qtys) == [0, 1] and qtys[1][1] > qtys[0][1]:
         # Two qtys sort by priority, so qty 1 goes first. A third local value born after them with a
@@ -1988,6 +2183,11 @@ def small_sort_note(wd, func, blk):
                 f" user variable), block_alloc's hand sort allocates the first-born {qtys[0][0]} first (fact 38)")
     if len(qtys) != 3 or sorted(qtys) != [0, 1, 2]:
         return None
+    if ties := small_sort_ties(qtys):
+        changes = " or ".join(f"AGBCC_PRI={p}:{delta:+d}" for p, delta in ties)
+        return (f"    block {blk} has exactly three local quantities with rising priorities"
+                f" {say1(0)} < {say1(1)} < {say1(2)}. block_alloc allocates the last-born first."
+                f" Either adjacent tie puts {qtys[0][0]} first by the hand sort (fact 38). Try {changes}.")
     used, real = small_sort_order([qtys[q][1] for q in range(3)])
     if used == real:
         return None
@@ -2766,13 +2966,17 @@ def _sexp_end(t, i):
     return i
 
 
-def ref_mentions(wd, reg, dump="regmove"):
-    """[(uid, loop depth)] for each mention of REG in insn patterns of a dump (notes excluded). flow.c adds
+@by_dumps("u.i.{pass}")
+def _all_mentions(wd, dump):
+    """reg -> [(uid, loop depth)] for each mention in insn patterns of a dump (notes excluded). flow.c adds
     the loop depth (1 outside loops, +1 per enclosing loop) to REG_N_REFS for every use and set, so a
     mention inside a loop counts 2; combine and regmove adjust the count afterwards."""
     path = os.path.join(wd, "u.i." + dump)
-    t = open(path).read() if os.path.exists(path) else ""
-    out, depth = [], 1
+    if not os.path.exists(path):
+        return {}
+    with open(path) as stream:
+        t = stream.read()
+    out, depth = collections.defaultdict(list), 1
     for m in re.finditer(r"^\((insn|jump_insn|call_insn|note)(?:/\w)* (\d+) \d+ \d+ ", t, re.M):
         if m.group(1) == "note":
             line = t[m.start():t.find("\n", m.end())]
@@ -2782,8 +2986,13 @@ def ref_mentions(wd, reg, dump="regmove"):
         while t[i] in " \n\t":
             i += 1
         pat = t[i:_sexp_end(t, i)]
-        out += [(int(m.group(2)), depth)] * len(re.findall(r"\(reg(?:/\w)*:\w+ %d\)" % reg, pat))
+        for n in re.findall(r"\(reg(?:/\w)*:\w+ (\d+)\)", pat):
+            out[int(n)].append((int(m.group(2)), depth))
     return out
+
+
+def ref_mentions(wd, reg, dump="regmove"):
+    return list(_all_mentions(wd, dump).get(reg, ()))
 
 
 def ref_note(wd, reg, refs):
@@ -3035,6 +3244,36 @@ def macro_lines(wd, lo, lo_rec, hi, hi_rec, mentions=None, lines=None):
 _SHARED_MACROS = None
 
 
+def _statement_users(base, names, cache):
+    """Only a few header names matter. Read changed C files once and
+    retain users of these spellings, including when a new header adds one."""
+    old = {}
+    if cache:
+        try:
+            with open(cache, "rb") as stream:
+                indexed, entries = pickle.load(stream)
+            if indexed == names:
+                old = entries
+        except (OSError, ValueError, EOFError, pickle.UnpicklingError):
+            pass
+    new, callers = {}, collections.defaultdict(set)
+    for i, f in enumerate(glob.glob(os.path.join(base, "src", "**", "*.c"), recursive=True)):
+        st = os.stat(f)
+        stamp = (st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size)
+        key = os.path.relpath(f, base)
+        if old.get(key, (None,))[0] == stamp:
+            new[key] = old[key]
+        else:
+            with open(f, errors="replace") as stream:
+                new[key] = (stamp, names.intersection(re.findall(r"\b(\w+)\(", stream.read())))
+        for fn in new[key][1]:
+            callers[fn].add(i)
+    if cache and new != old:
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        write_cache(cache, (names, new))
+    return callers
+
+
 def shared_statement_macros(want_index=False, limit=3, root=None):
     """[(name, header, files, body)] for the statement macros (`do { ... } while (0)` with a body) in
     include/ that two or more src files use, directly or through a static inline of the same header: the
@@ -3044,11 +3283,10 @@ def shared_statement_macros(want_index=False, limit=3, root=None):
     found = _SHARED_MACROS if root is None else None
     if found is None:
         found, base = [], root or ROOT
-        srcs = {}
-        for f in glob.glob(os.path.join(base, "src", "**", "*.c"), recursive=True):
-            srcs[f] = open(f, errors="replace").read()
+        macros, names = [], set()
         for h in sorted(glob.glob(os.path.join(base, "include", "**", "*.h"), recursive=True)):
-            text = open(h, errors="replace").read()
+            with open(h, errors="replace") as stream:
+                text = stream.read()
             for m in re.finditer(r"#define\s+(\w+)\([^)]*\)\s*\\\n\s*do\s*\{(.*?)\}\s*while\s*\(\s*0\s*\)",
                                  text, re.S):
                 name, body = m.group(1), re.sub(r"\s*\\\n\s*", " ", m.group(2)).strip()
@@ -3056,10 +3294,16 @@ def shared_statement_macros(want_index=False, limit=3, root=None):
                     continue  # an empty one is a barrier (DEBUG_NOP), not evidence
                 users = {name} | {f.group(1) for f in re.finditer(
                     r"static inline [^;{]*?\b(\w+)\([^;{]*\)\s*\{(?:[^{}]|\{[^{}]*\})*?\b%s\(" % name, text)}
-                pat = re.compile(r"\b(?:%s)\(" % "|".join(map(re.escape, users)))
-                files = sum(1 for t in srcs.values() if pat.search(t))
-                if files >= 2:
-                    found.append((name, os.path.relpath(h, base), files, body[:60]))
+                names.update(users)
+                macros.append((name, h, users, body))
+        cache = None
+        if root is None and os.environ.get("SCOPE_REUSE") != "0":
+            cache = os.path.join(CACHE, "statement-users.pickle")
+        callers = _statement_users(base, names, cache) if names else {}
+        for name, h, users, body in macros:
+            files = len(set().union(*(callers.get(fn, ()) for fn in users)))
+            if files >= 2:
+                found.append((name, os.path.relpath(h, base), files, body[:60]))
         found.sort(key=lambda r: -r[2])
         if root is None:
             _SHARED_MACROS = found
@@ -3221,6 +3465,25 @@ def later_holders_only(holders, calls, rec, recs):
     return all(x >= 16 and recs.get(x, ("L",))[0] == "G" and recs[x][1] > rec[1] for x in holders)
 
 
+def explain_retry(attempts, got):
+    """Show the successful retry. A shared hard register in the ROM cannot prove an extra conflict."""
+    if not attempts or not attempts[-1]["retrying"] or attempts[-1]["final"] != got:
+        return
+    retry = attempts[-1]
+    free = set(range(16)) - retry["used1"]
+    reusable = free & (retry["sofar"] - retry["someone"])
+    print(f"    retry_global_alloc -> find_reg: allowed by class and conflicts {regset(free)},"
+          f" reusable in pass 0 {regset(reusable)}.")
+    if retry["first"] < 0:
+        return
+    print(f"    pass {retry['passno']} selected {rname(retry['first'])}"
+          + (f", then a preference changed it to {rname(got)}." if retry["first"] != got else "."))
+    first = next((entry for entry in attempts if not entry["retrying"] and entry["final"] >= 0), None)
+    if first and got not in first["sofar"] and got in reusable:
+        print(f"    {rname(got)} joined regs_used_so_far after the initial allocation."
+              " Check allocation order with inverse before assuming a different live range.")
+
+
 def explain_alloc(wd, func, pseudo, want, got, nm, at):
     """Why PSEUDO got hard register GOT and not WANT (the ROM's)."""
     recs, conf, hard = alloc_records(wd, func), conflicts(wd), hard_of(wd)
@@ -3284,23 +3547,9 @@ def explain_alloc(wd, func, pseudo, want, got, nm, at):
         print(f"    {nm(pseudo)} has no allocation record; it got {rname(got)}, the ROM has {rname(want)}.")
     if rec and rec[0] == "G" and rec[6] != got:
         before = "no register" if rec[6] < 0 else rname(rec[6])
-        print(f"    global alloc gave it {before}; reload then needed {before} for its own spill registers, evicted"
-              f" it and re-placed it in {rname(got)} (retry_global_alloc -> find_reg: pass 0 only reuses a register"
-              f" already in use that no conflicting pseudo prefers, pass 1 takes the first free one, r0 to r15)."
-              if rec[6] >= 0 else
-              f"    global alloc left it without a register; reload placed it in {rname(got)} afterwards"
-              f" (retry_global_alloc -> find_reg, first free register in r0 to r15 order).")
-        print(f"    so {rname(got)} vs {rname(want)} is decided by which registers are in use and free at that"
-              f" point. what-if: AGBCC_FORCE={kref(wd, func, pseudo)}:{want}")
-        rom = rom_hard(wd)
-        pc0 = conf.get(pseudo, (set(), set()))[0]
-        for x in sorted(y for y in rom if rom[y] == got and y != pseudo)[:3]:
-            if x in pc0:
-                print(f"    the ROM keeps {nm(x)} in {rname(got)} too, and the two conflict in the draft as well")
-            else:
-                print(f"    the ROM keeps {nm(x)} in {rname(got)}; in the draft {nm(x)} and {nm(pseudo)} are never live"
-                      f" at the same time, so {rname(got)} was free. In the original {nm(x)} must still be live"
-                      f" somewhere during {nm(pseudo)}'s life (`life {x}` vs `life {pseudo}`)")
+        print(f"    global allocation gave it {before}. After reload it occupies {rname(got)}.")
+        explain_retry(find_reg_view(wd, func).get(pseudo, []), got)
+        print(f"    what-if: AGBCC_FORCE={kref(wd, func, pseudo)}:{want}")
         return
     if rec and rec[0] == "G" and rec[5] and want < 4:
         print(f"    it lives across a call, so r0-r3 are unavailable to it: the ROM's value does not cross that call.")
@@ -3524,6 +3773,7 @@ def spill_word(code, nm):
     return SPILL_WORDS.get(code, code)
 
 
+@by_dumps("u.i")
 def source_lines(wd):
     """{line: text} for the compiled C file itself (not its headers), from u.i's line markers."""
     path = os.path.join(wd, "u.i")
@@ -3565,6 +3815,67 @@ def gotos_before(wd, func, uid, limit=4, src=None, lines=None):
     return hits[-limit:]
 
 
+@by_dumps("u.i.greg", "names.txt")
+def reload_order(wd, func):
+    """Include deleted placeholders so a real reload that later vanished still bounds its span."""
+    import loopdump
+    path = os.path.join(wd, "u.i.greg")
+    if not os.path.exists(path):
+        return []
+    with open(path) as f:
+        section = loopdump.function_section(f.read(), dump_func(wd, func))
+    if not section:
+        return [uid for uid, _, _ in insn_list(wd, "greg")]
+    return [int(m[1]) for m in re.finditer(
+        r"^\((?:insn|jump_insn|call_insn|note(?= .*NOTE_INSN_DELETED))(?:/\w)* (\d+) ", section, re.M)]
+
+
+@by_dumps("names.txt", "u.i.loop", "u.i.lreg", "u.i.greg")
+def deleted_reload_sets(wd, func):
+    """Choice -> (evidence for a high-register SET deleted during reload, hoisted UID or None).
+
+    An absent UID alone is insufficient. Require the deletion note, the original
+    SET, the allocator's hard register and an actual scratch choice. Only trace
+    a hoist back through a matching destination UID *and* pseudo.
+    """
+    import loopdump
+    func = dump_func(wd, func)
+    choices = reload_records(wd, func)
+    if not choices:
+        return {}
+
+    def section(p):
+        path = os.path.join(wd, "u.i." + p)
+        if not os.path.exists(path):
+            return ""
+        with open(path) as f:
+            return loopdump.function_section(f.read(), func) or ""
+
+    gone = set(map(int, re.findall(r"^\(note (\d+) .*NOTE_INSN_DELETED\)", section("greg"), re.M)))
+    if not any(uid in gone for _, uid, *_ in choices):
+        return {}
+    sets = {int(u): int(p) for u, p in re.findall(
+        r"^\(insn(?:/\w)* (\d+) \d+ \d+ \(set \(reg(?:/\w)*:\w+ (\d+)\)", section("lreg"), re.M)}
+    origins = {(int(new), int(p)): int(old) for old, p, new in re.findall(
+        r"^Insn (\d+): regno (\d+) .* moved to (\d+)\b", section("loop"), re.M)}
+    assigned = alloc_records(wd, func, global_order=True)
+    names = pseudo_names(wd, func)
+    out = {}
+    for k, uid, scratch, _, _ in choices:
+        p = sets.get(uid)
+        rec = assigned.get(p)
+        if uid not in gone or not rec or not 8 <= rec[-1] <= 12:
+            continue
+        origin = origins.get((uid, p))
+        name = f" ({names[p]})" if p in names else ""
+        detail = (f"choice #{k} took r{scratch} for insn {uid}, p{p}{name} in r{rec[-1]}. "
+                  "The set is gone in greg. Its scratch choice still counts in the rotation.")
+        if origin is not None:
+            detail += f" loop.c moved insn {origin} here. Test with AGBCC_NOMOVE={origin}."
+        out[k] = (detail, origin)
+    return out
+
+
 def explain_spill(wd, func, k, want, got, nm, at, indent="    "):
     """Why reload choice K took GOT and what gives the ROM's WANT: the spill set as the choice saw it, the
     concrete AGBCC_SPILL shift (and so which register the previous choice must have taken), or why no
@@ -3594,7 +3905,11 @@ def explain_spill(wd, func, k, want, got, nm, at, indent="    "):
         print(f"{indent}the scan starts after {rn(took)}, the register the previous choice took"
               + (" (" + "; ".join(f"#{q} {rn(g)} for {at(u)}" for q, u, g, _, _ in reversed(prev)) + ")"
                  if prev else ""))
-    pos = {u: i for i, (u, _, _) in enumerate(insn_list(wd, "greg"))}
+    erased = deleted_reload_sets(wd, func)
+    for q, *_ in reversed(prev):
+        if q in erased:
+            print(indent + erased[q][0])
+    pos = {u: i for i, u in enumerate(reload_order(wd, func))}
     lo, hi = pos.get(prev[-1][1], -1) if prev else -1, pos.get(x["uid"], 1 << 30)
     inh = [r for r in inherit_records(wd, func) if lo <= pos.get(r[0], -2) <= hi]
     if inh:
@@ -3661,7 +3976,12 @@ def explain_spill(wd, func, k, want, got, nm, at, indent="    "):
 
 
 _FAST = {}
-_ROMDEC = {}
+_PREFIX_POOL = None
+
+
+def _borrow_prefix(flags, prefix):
+    import prefix_pool
+    return prefix_pool.acquire(_PREFIX_POOL, CACHE, flags, prefix, _event)
 
 
 _PRE = {}
@@ -3738,7 +4058,8 @@ def preprocess(src, env=None, func=None):
     st = os.stat(os.path.join(ROOT, src))
     tf = (env or {}).get("SCOPE_TRANSFORM") or os.environ.get("SCOPE_TRANSFORM")
     isolated = (env or {}).get('SCOPE_NEIGHBORS_ASM', os.environ.get('SCOPE_NEIGHBORS_ASM')) == '1'
-    key = (src, st.st_mtime_ns, st.st_size, tf, func if isolated else None, isolated)
+    key = (src, st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size,
+           tf, func if isolated else None, isolated)
     if key not in _PRE:
         if len(_PRE) > 64:
             _PRE.clear()
@@ -3898,6 +4219,8 @@ def fast_preprocess(src, env=None, func=None):
 
 def inline_macros(text):
     """Inline the macros a top-level asm() includes (gas sometimes misreads the included file)."""
+    if ".include" not in text:
+        return text
     macros = open(os.path.join(ROOT, "asm", "macros.inc")).read()
     return re.sub(r'^\s*\.include\s+"asm/macros\.inc"\s*$', lambda m: macros, text, flags=re.M)
 
@@ -3938,10 +4261,8 @@ def g_sensitive(src, func):
     return _MEMO[key]
 
 
-def fast_compile(src, func, env=None, plain=None):
-    """(FUNC's bytes, address, data ranges) through scope's agbcc fork server (tools/scope/fast.py):
-    a few ms per variant, bytes only. None when the unit cannot be served (then use compile_draft).
-    PLAIN (default: when ENV sets no knob) compiles without -g, as the real build does."""
+def _fast_session(src, func, env, plain):
+    """One exact preprocessed source and one set of compiler flags."""
     import fast
     if os.path.basename(build.compiler_for(src)) == "agbcc_arm":
         return None
@@ -3962,15 +4283,37 @@ def fast_compile(src, func, env=None, plain=None):
         import atexit
         f = _FAST[key] = fast.Fast(INSTR, list(flags), build.AS, symbols, addr,
                                    os.path.join(WORK, "cache"), fixup=inline_macros)
+        f.event = _event
         atexit.register(f.close)  # stops its agbcc servers and removes their directories
         os.makedirs(os.path.join(WORK, "cache"), exist_ok=True)
     else:
         f.rom_syms = symbols
+    f.sections = owned_sections(src, func)
     knobs = {k: v for k, v in (env or {}).items() if k.startswith(("AGBCC_", "CSE_"))}
-    code, err = f.bytes(fast_preprocess(src, env, func), source_group(src, func), knobs)
+    f.acquire = None
+    if (_PREFIX_POOL is not None and artifacts.enabled() and artifacts.flags_safe(flags)
+            and os.environ.get("SCOPE_SHARE_PREFIX") != "0" and "SCOPE_PREFIX_SERVERS" not in os.environ):
+        f.acquire = _borrow_prefix
+    # The only non-source input of our assembly fixup is macros.inc.
+    f.products = None
+    if (artifacts.enabled() and artifacts.flags_safe(flags) and artifacts.assembler_safe(build.AS)
+            and "AGBCC_DUMPPRI" not in knobs and "AGBCC_SERVER" not in knobs):
+        f.products = artifacts.store(CACHE), os.path.join(ROOT, "asm", "macros.inc")
+    return f, fast_preprocess(src, env, func), source_group(src, func), knobs
+
+
+def fast_compile(src, func, env=None, plain=None):
+    """(FUNC's bytes, address, data ranges) through scope's agbcc fork server (tools/scope/fast.py):
+    a few ms per variant, bytes only. None when the unit cannot be served (then use compile_draft).
+    PLAIN (default: when ENV sets no knob) compiles without -g, as the real build does."""
+    request = _fast_session(src, func, env, plain)
+    if request is None:
+        return None
+    f, pre, own, knobs = request
+    code, err = f.bytes(pre, own, knobs)
     if code is None:
         return None
-    return code, addr, f.data
+    return code, f.address, f.data
 
 
 _ROMBYTES = []
@@ -3982,24 +4325,84 @@ def rom_bytes():
     return _ROMBYTES[0]
 
 
+@lru_cache(maxsize=16)
+def _rom_listing(name, addr, data, scan, stamp):
+    return tuple(decode(data, addr, rom_data(name, addr, data)))
+
+
+@lru_cache(maxsize=128)
+def _fast_metrics(rom, addr, mine, ranges, alignment, details=True):
+    """Aligned counts and similarities for identical placed bytes and pool boundaries."""
+    dr = decode(mine, addr, ranges)
+    pairs, _ = align(rom, dr)
+    rows = [{"tag": t} for _, _, t in pairs]
+    return (sum(1 for r in rows if r["tag"] != "="), count_text(rows),
+            shape_distance(rom, dr) if details else None, fuzzy_percent(rom, dr) if details else None)
+
+
 def fast_score(src, func, env, plain=None):
     """(differing rows, count text) through the fork server, or None if the unit cannot be served."""
     r = fast_compile(src, func, env, plain=plain)
     if r is None:
         return None
     mine, addr, mdata = r
+    n, text, fast_score.shape, fast_score.fuzzy = _measure_bytes(src, func, mine, addr, mdata)
+    return n, text
+
+
+def _measure_bytes(src, func, mine, addr, mdata, details=True):
     _, _, sizes = inventory()
-    rom_code = rom_bytes()[off(addr):off(addr) + sizes[rom_name(src, func)]]
+    name = rom_name(src, func)
+    rom_code = rom_bytes()[off(addr):off(addr) + sizes[name]]
     if mine == rom_code:
-        return 0, "MATCH"
-    if addr not in _ROMDEC:
-        _ROMDEC[addr] = decode(rom_code, addr, rom_data(rom_name(src, func), addr, rom_code))
-    dr = decode(mine, addr, mdata)
-    pairs, _ = align(_ROMDEC[addr], dr)
-    rows = [{"tag": t} for _, _, t in pairs]
-    fast_score.shape = shape_distance(_ROMDEC[addr], dr)
-    fast_score.fuzzy = fuzzy_percent(_ROMDEC[addr], dr)
-    return sum(1 for r in rows if r["tag"] != "="), count_text(rows)
+        return 0, "MATCH", 0, 100.0
+    try:
+        st = os.stat(os.path.join(ROOT, "build", "asm", "nonmatching", name + ".s"))
+        stamp = st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
+    except FileNotFoundError:
+        stamp = None
+    rom = _rom_listing(name, addr, rom_code, os.environ.get("SCOPE_POOL_SCAN"), stamp)
+    measure = _fast_metrics if os.environ.get("SCOPE_REUSE") != "0" else _fast_metrics.__wrapped__
+    return measure(rom, addr, mine, tuple(mdata), os.environ.get("SCOPE_ALIGN"), details)
+
+
+def trial_counts(src, func, env, changes):
+    """Aligned counts for independent compiler decisions on the same source.
+
+    Each (knob, value) is a numeric control from an actual trace. Prepare
+    the unit once per compile mode and overlap one fork with the previous
+    result. Keep the user-facing order and every debug sensitivity label.
+    Slow fallbacks run only after all compiler replies have been collected.
+    """
+    from contextlib import closing
+    from itertools import groupby
+
+    changes = list(changes)
+    requests = [dict(env, **{k: f"{env[k]},{v}" if env.get(k) else v}) for k, v in changes]
+    results = [None] * len(requests)
+    pure = {"CSE_NOCANON", "CSE_NOFOLLOW", "AGBCC_NOPRE", "AGBCC_NOMOVE", "AGBCC_GIV", "AGBCC_NOGIV"}
+    if (len(requests) > 1 and all(k in pure and re.fullmatch(r"\d+(?::\d+)?", v) for k, v in changes)
+            and artifacts.enabled() and os.environ.get("SCOPE_FAST") != "0"
+            and os.environ.get("SCOPE_PIPELINE") != "0" and not has_knobs(env)
+            and not has_knobs(resolve_knobs(src, func, {}))):
+        for debug, group in groupby(range(len(requests)), key=lambda i: needs_g(requests[i])):
+            indices = list(group)
+            setup = _fast_session(src, func, env, plain=not debug)
+            if not setup:
+                break
+            f, pre, own, _ = setup
+            controls = [{k: v} for k, v in (changes[i] for i in indices)]
+            label = " [-g compile]" if debug and g_sensitive(src, func) else ""
+            with closing(f.variants(pre, own, controls)) as variants:
+                for i, (code, ranges, _) in zip(indices, variants):
+                    if code is not None:
+                        n, counts, _, _ = _measure_bytes(src, func, code, f.address, ranges, details=False)
+                        results[i] = n, counts + label
+    for i, request in enumerate(requests):
+        if results[i] is None:
+            n, info = score(src, func, request)
+            results[i] = n, info.get("counts", "MATCH" if not n else str(n))
+    return results
 
 
 def fuzzy_percent(rom, mine):
@@ -4008,12 +4411,13 @@ def fuzzy_percent(rom, mine):
     return min(99.9, 100 * difflib.SequenceMatcher(None, norm(rom), norm(mine), autojunk=False).ratio())
 
 
-def score(src, func, env, full=False):
+def score(src, func, env, full=False, *, keep_bytes=False):
     """Compile with ENV and return the number of differing instructions (0 = MATCH), silently.
-    Through the fork server unless FULL (callers that read the compile's dumps or traces after)."""
+    Through the fork server unless FULL (callers that read dumps or traces) or KEEP_BYTES
+    (include the draft bytes for comparing individual corrections)."""
     import contextlib
     import io
-    if not full and os.environ.get("SCOPE_FAST") != "0":  # SCOPE_FAST=0: one-shot compiles (A/B, debugging)
+    if not full and not keep_bytes and os.environ.get("SCOPE_FAST") != "0":  # SCOPE_FAST=0: one-shot compiles (A/B, debugging)
         r = fast_score(src, func, env)
         if r is not None:
             info = {"counts": r[1], "shape": fast_score.shape if r[0] else 0,
@@ -4022,9 +4426,19 @@ def score(src, func, env, full=False):
                 info.update(g_only=True, counts=r[1] + " [-g compile]")
             return r[0], info
     mine, addr, info = compile_draft(src, func, env)
+    if keep_bytes:
+        info["code"] = mine
     _, _, sizes = inventory()
     rom_code = load_rom(verify=False)[off(addr):off(addr) + sizes[rom_name(src, func)]]
     if mine == rom_code:  # the listing can misalign a literal pool at a 2-byte offset; bytes decide
+        # A full score promises a current work directory. An earlier
+        # failure (or a successful plain listing) can have left a diff.
+        if full:
+            for artifact in ("diff.txt", "diff.json"):
+                try:
+                    os.remove(os.path.join(info["wd"], artifact))
+                except FileNotFoundError:
+                    pass
         info.update(counts="MATCH" + (" [-g compile]" if info.get("g_only") else ""), shape=0, fuzzy=100.0)
         return 0, info
     with contextlib.redirect_stdout(io.StringIO()):
@@ -4044,8 +4458,8 @@ def shape_distance(rom, mine):
     once register choice is set aside (order and instruction shape). A moved block costs twice its length."""
     # a branch's offset moves with every size difference before it (the diff shows those as moved
     # targets, not differences), so only its kind counts here
-    a = [re.sub(r"func\+0x[0-9A-Fa-f]+", "func+X", norm_insn(r[3])) for r in rom]
-    b = [re.sub(r"func\+0x[0-9A-Fa-f]+", "func+X", norm_insn(r[3])) for r in mine]
+    a = [_shape(r[3]) for r in rom]
+    b = [_shape(r[3]) for r in mine]
     return len(a) + len(b) - 2 * lcs_length(a, b)
 
 
@@ -4095,9 +4509,9 @@ def rotation_hints(src, wd, func, rel, k, d, regs, order):
     hard = hard_of(wd)
     text = open(os.path.join(ROOT, src)).read().splitlines()
     cl = sorted({lines[u] for u in span if lines.get(u)})
-    print(f"    between reload {k - 1} (line {prev[3] if prev else '?'}) and {k} (line {cur[3]}): the ROM's"
-          f" rotation is {d} step(s) on (list {' '.join('r%d' % r for r in regs)}), so it made more (or"
-          f" fewer, mod {len(regs)}) reload choices here. C lines in the span: {', '.join(map(str, cl))}")
+    print(f"    between reload {k - 1} (line {prev[3] if prev else '?'}) and {k} (line {cur[3]})"
+          f" a shift of {d} step(s) on ({' '.join('r%d' % r for r in regs)}) helped."
+          f" Check the preceding choices on C lines {', '.join(map(str, cl)) or 'unknown'}.")
     used_lines = set(lines.values())
     fl = function_lines(text, func)
     pins = [i + 1 for i, t in enumerate(text) if re.search(r"register\b[^;]*asm\s*\(", t)
@@ -4660,8 +5074,10 @@ def cmd_spill(src, func, env):
         regs = next(iter(xs.values()))["regs"]
     reg_text = ", ".join("r%d" % r for r in regs)
     diff_path = os.path.join(wd, "diff.json")
-    if not os.path.exists(diff_path):  # a match writes no diff: report the rotation and stop
+    if info["counts"].startswith("MATCH"):  # full scores on a match skip report()
         print(f"{func}: MATCH; {len(rel)} reload register choices, spill registers {reg_text}")
+        for detail, _ in deleted_reload_sets(wd, info["obj_name"]).values():
+            print("  " + detail)
         return 0
     rows = json.load(open(diff_path))
     bad = [pos[r["uid"]] for r in rows if r["tag"] != "=" and r["uid"] in pos]
@@ -4711,8 +5127,22 @@ def cmd_spill(src, func, env):
     if skipped and best:
         print(f"  over the budget, not tried: choices {', '.join('#%d' % k for k in sorted(skipped)[:12])}"
               + (" ..." if len(skipped) > 12 else ""))
-    for k, d in accepted:
-        rotation_hints(src, wd, info["obj_name"], rel, k, d, regs, order)
+    if accepted:
+        erased = deleted_reload_sets(wd, info["obj_name"])
+        spans = reload_order(wd, info["obj_name"])
+        for k, d in accepted:
+            if k - 1 in erased:
+                detail, origin = erased[k - 1]
+                print("    " + detail)
+                # A single rotation fix and a specific preceding movement
+                # make a testable prediction. Check motion independently of
+                # the rotation, respecting both the budget and caller knobs.
+                if (origin is not None and len(accepted) == 1 and not best and tried < budget
+                        and not {"AGBCC_NOMOVE", "AGBCC_MOVE", "AGBCC_SPILL"} & env.keys()):
+                    _, control = score(src, func, dict(env, AGBCC_NOMOVE=str(origin)))
+                    tried += 1
+                    print(f"    without a rotation override, AGBCC_NOMOVE={origin} gives {control['counts']}.")
+            rotation_hints(src, wd, info["obj_name"], rel, k, d, regs, spans)
     inh = inherit_records(wd, info["obj_name"])
     if inh and best:
         lines = uid_lines(wd)
@@ -4745,6 +5175,33 @@ def probe_no_improvement(tried, regressions):
     print("  Next: why (allocation), spill (reload), pre or hoist (placement and interactions).")
 
 
+def invariant_hoists(trace, fnames):
+    """Profitable loop movements, plus a scoped probe for a nested decision.
+
+    A set kept in the inner loop may move in the outer one. Suppressing
+    every move also disables a later visit to the inner loop. Older
+    compilers lack the loop field, so retain the plain UID in all cases.
+    """
+    loops, moved = {}, {}
+    for m in re.finditer(r"^move fn=(\w+) insn=(\d+) regno=(\d+) threshold=(-?\d+) savings=(\d+) lifetime=(\d+)"
+                         r" insn_count=(\d+) moved_once=(\d) already_moved=(\d)([^\n]*)", trace, re.M):
+        if m[1] not in fnames:
+            continue
+        uid, reg, t, sv, life, count, once, done = map(int, m.groups()[1:9])
+        site = re.search(r" loop=(\d+)", m[10])
+        loop = int(site[1]) if site else None
+        loops.setdefault(uid, set()).add(loop)
+        needed = count * (2 if once else 1)
+        if done or t * sv * life >= needed:
+            moved.setdefault(uid, {}).setdefault((None if done else loop), (reg, t, sv, life, needed, done))
+    for uid, locations in sorted(moved.items()):
+        if len(loops[uid]) > 1:
+            for loop, record in locations.items():
+                if loop is not None:
+                    yield f"{uid}:{loop}", uid, record
+        yield str(uid), uid, next(iter(locations.values()))
+
+
 def cmd_probe(src, func, env):
     """Which cse / gcse / loop decision is the difference? One traced compile lists the decisions: pseudos
     make_regs_eqv makes a class's canonical register (CSE_NOCANON), jumps cse follows into their
@@ -4755,6 +5212,7 @@ def cmd_probe(src, func, env):
     canon / follow / pre, inside scope's loop and with its counts)."""
     base, info = score(src, func, env, full=True)
     wd = info["wd"]
+    _event("trace")
     tr = subprocess.run([INSTR] + build.cflags_for(src) + ["-g", "u.i", "-o", "/dev/null"], cwd=wd,
                         capture_output=True, text=True,
                         env=dict(os.environ, CSE_DEBUG="1", CSE_PATH="1", AGBCC_PRE_TRACE="1", AGBCC_LOOP_TRACE="1",
@@ -4776,12 +5234,7 @@ def cmd_probe(src, func, env):
     for m in re.finditer(r"giv fn=(\w+) insn=(\d+) type=(\w+) (?:benefit=-?\d+ lifetime=\d+ )?reduce=(\w+)", tr):
         if m.group(1) in fnames:
             givs[int(m.group(2))] = (m.group(3), m.group(4) in ("1", "combined"))
-    hoists = {}  # insn uid -> (pseudo, threshold, lifetime, insns): invariants loop.c moved out of a loop
-    for m in re.finditer(r"move fn=(\w+) insn=(\d+) regno=(\d+) threshold=(-?\d+) savings=(\d+) lifetime=(\d+)"
-                         r" insn_count=(\d+) moved_once=(\d) already_moved=(\d)", tr):
-        fn, uid, reg, t, sv, life, n, once, done = m.groups()
-        if fn in fnames and (done == "1" or int(t) * int(sv) * int(life) >= int(n) * (2 if once == "1" else 1)):
-            hoists.setdefault(int(uid), (int(reg), int(t), int(life), int(n)))
+    hoists = list(invariant_hoists(tr, fnames))
     names = pseudo_names(wd, info["obj_name"])
     lines = uid_lines(wd)
     rtl = open(os.path.join(wd, "u.i.rtl")).read()
@@ -4827,8 +5280,10 @@ def cmd_probe(src, func, env):
              + [("CSE_NOFOLLOW", str(k), f"cse follow of the jump at line {ln}") for k, ln in sorted(follows.items())]
              + [("AGBCC_NOPRE", str(k), pre_text(wd, info["obj_name"], pre_of[k]) if k in pre_of
                  else f"PRE replacement {k}") for k in pres]
-             + [("AGBCC_NOMOVE", str(u), f"loop invariant hoist of {who(r)} (insn {u}, line {lines.get(u, '?')};"
-                 f" threshold {t} x lifetime {life} >= {n} insns)") for u, (r, t, life, n) in sorted(hoists.items())]
+             + [("AGBCC_NOMOVE", selector, f"loop invariant hoist of {who(r)} (insn {u}, line {lines.get(u, '?')}"
+                 + (f" in loop {selector.split(':')[1]}" if ":" in selector else "")
+                 + (" already moved)" if done else f", {t} x {sv} x {life} >= {n})"))
+                for selector, u, (r, t, sv, life, n, done) in hoists]
              + [("AGBCC_NOGIV" if red else "AGBCC_GIV", str(u),
                  f"loop strength reduction of the {'address' if t == 'addr' else 'value'} computed at line"
                  f" {lines.get(u, '?')} (insn {u}, {'reduced' if red else 'not reduced'})")
@@ -4848,13 +5303,13 @@ def cmd_probe(src, func, env):
               " [-g compile]; such a hit says what the -g compile does, not the build.")
     hits = []
     regressions = []
-    for knob, val, what in cands[:budget]:
-        prev = env.get(knob)
-        n, inf = score(src, func, dict(env, **{knob: f"{prev},{val}" if prev else val}))
+    selected = cands[:budget]
+    trials = trial_counts(src, func, env, [(k, v) for k, v, _ in selected])
+    for (knob, val, what), (n, counts) in zip(selected, trials):
         if n < (g_base if g_base is not None and knob in UID_KNOBS else base):
-            hits.append((n, knob, val, what, inf.get("counts", "MATCH")))
+            hits.append((n, knob, val, what, counts))
         elif n > (g_base if g_base is not None and knob in UID_KNOBS else base):
-            regressions.append((n, knob, val, inf.get("counts", str(n))))
+            regressions.append((n, knob, val, counts))
     fix = {"CSE_NOCANON": "cse made this value the canonical register of a copy class (it lives longer"
                           " than the value it was copied from), so later tests and uses read it. In C make"
                           " the ROM-side value the longer-lived one (one shared variable, the copy kept"
@@ -4948,6 +5403,11 @@ def why_all_issues(text):
                          f" two-address insn {operation_uid}; inspect operand order before regmove")
                 whatif = None
             elif alloc:
+                # find_reg can print a nested explanation for an intervening
+                # pseudo first. Replay the outer pair's actual priority change.
+                direct = re.search(r"^    what-if: (AGBCC_PRI=\S+)", section, re.M)
+                if direct:
+                    whatif = direct.group(1)
                 pseudo = int(alloc.group(1))
                 other = re.search(r"the ROM keeps (\d+)|went to a conflicting pseudo allocated earlier: (\d+)", section)
                 pair = tuple(sorted((pseudo, int(other.group(1) or other.group(2))))) if other else (pseudo,)
@@ -5126,7 +5586,10 @@ def parse_why_range(tok, addr):
 def why_all_details(src, func, env, rng=None):
     """why for the first differing insn (with a uid) of each hunk: every hunk in RNG (parse_why_range),
     else the first SCOPE_WHY_MAX (default 24)."""
-    n, info = score(src, func, env, full=True)
+    # The CSE observer prints every candidate in one execution. All other
+    # inputs to cmd_why (RTL, reasons, order, lines) are UID-independent.
+    trace_env = dict(env, CSE_WHY_ALL="1", CSE_DEBUG="1", CSE_PATHS="1")
+    n, info = score(src, func, trace_env, full=True)
     if n == 0:
         print(f"{func}: MATCH")
         return 0
@@ -5200,6 +5663,16 @@ def why_all_details(src, func, env, rng=None):
     else:
         chosen = spans
         cap = int(env.get("SCOPE_WHY_MAX") or os.environ.get("SCOPE_WHY_MAX", "24"))
+    prepared = None
+    path = os.path.join(wd, "stderr.txt")
+    if (not info.get("g_differs") and not env.get("CSE_WHY") and not os.environ.get("CSE_WHY")
+            and os.path.isfile(path)):
+        with open(path) as stream:
+            batch = stream.read()
+        # Older diagnostic compilers ignore CSE_WHY_ALL. Preserve the
+        # single-UID path on those and when debug and plain bytes differ.
+        if "cse_why insn " in batch:
+            prepared = info, batch
     for lo, hi in chosen[:cap]:
         diff = [i for i in range(lo, hi + 1) if rows[i]["tag"] != "="]
         print(f"hunk at ROM {next((rows[i]['rom_addr'] for i in diff if rows[i]['rom_addr']), '?')}:")
@@ -5213,7 +5686,7 @@ def why_all_details(src, func, env, rng=None):
         if u and moved and regs:
             print("  in place but in other registers (this can follow from the moves above):")
         if u:
-            cmd_why(src, func, u, env)
+            cmd_why(src, func, u, env, prepared=prepared)
             trace = os.path.join(wd, "stderr.txt")
             if os.path.exists(trace):
                 saved = os.path.join(wd, f"why-all-{u}.stderr.txt")
@@ -6042,15 +6515,26 @@ def pair_rom_only(rows, row):
     return None
 
 
-def cmd_why(src, func, uid, env, via=None):
+def select_why_trace(batch, uid):
+    """Reproduce CSE_WHY=UID, including repeated visits, both passes and path events."""
+    block = r"^cse_why insn (\d+) .*?^  \(equal cost order:[^\n]*(?:\n|\Z)"
+    return re.sub(block, lambda m: m[0] if int(m[1]) == uid else "", batch, flags=re.M | re.S)
+
+
+def cmd_why(src, func, uid, env, via=None, prepared=None):
     import contextlib
     import io
-    env = dict(env, CSE_WHY=str(uid), CSE_DEBUG="1", CSE_PATHS="1")
-    mine, addr, info = compile_draft(src, func, env)
-    _, _, sizes = inventory()
-    rom_code = load_rom(verify=False)[off(addr):off(addr) + sizes[rom_name(src, func)]]
-    with contextlib.redirect_stdout(io.StringIO()):
-        report(src, func, rom_code, addr, mine, info, 0)
+    if prepared is None:
+        env = dict(env, CSE_WHY=str(uid), CSE_DEBUG="1", CSE_PATHS="1")
+        mine, addr, info = compile_draft(src, func, env)
+        _, _, sizes = inventory()
+        rom_code = load_rom(verify=False)[off(addr):off(addr) + sizes[rom_name(src, func)]]
+        with contextlib.redirect_stdout(io.StringIO()):
+            report(src, func, rom_code, addr, mine, info, 0)
+    else:
+        info, batch = prepared
+        with open(os.path.join(info["wd"], "stderr.txt"), "w") as stream:
+            stream.write(select_why_trace(batch, uid))
     wd = info["wd"]
     names = pseudo_names(wd, info["obj_name"])
     lines = uid_lines(wd)
@@ -6077,7 +6561,7 @@ def cmd_why(src, func, uid, env, via=None):
         if v:
             print(f"insn {uid} ({row['draft']}) has the same constant value as pre-final insn {v}"
                   f" (nearest matching C line); explaining {v}:")
-            return cmd_why(src, func, v, env, dict(row, uid=v))
+            return cmd_why(src, func, v, env, dict(row, uid=v), prepared=prepared)
         if re.match(r"ldr r\d+, =", row["draft"] or ""):
             print(f"insn {uid}: constant origin is unknown (no equal-valued pre-final SET found);"
                   " retaining the emitted insn rather than guessing from its register")
@@ -6329,7 +6813,7 @@ def cmd_fastcheck(n):
             diff += 1
             print(f"  DIFFERENT: {src} {func}")
     k = max(1, same + diff)
-    print(f"{same} same, {diff} different, {skip} skipped; first compiles (server start included):"
+    print(f"{same} same, {diff} different, {skip} skipped; after the reference compile:"
           f" fast {t_fast / k * 1000:.0f} ms, full {t_full / k * 1000:.0f} ms per unit")
     return 1 if diff else 0
 
@@ -6404,8 +6888,7 @@ def cmd_rom(target):
     print(f"{target} @ {addr:08X}, {len(code)} bytes, {status.get(target, '?')}"
           + (f" ({files[target]})" if target in files else "") + (", ARM" if arm else ""))
     if arm:
-        print("  (ARM code: scope lists it, but its compiler is Thumb agbcc only; drafts of ARM units"
-              " compile with tools/check.py, without why/try)")
+        print("  (ARM code. Use dump, why UID or preorder for ARM diagnostics and tools/check.py for stock validation.)")
     for o, n, text, _, tgt in decode(code, addr, data, arm):
         note = ""
         m = re.match(r"(bl|blx|b) #0x([0-9a-f]+)$", text)
@@ -6682,18 +7165,24 @@ def rom_constant_slots(rows):
     return out
 
 
-def equiv_constants(wd):
+def equiv_constants(wd, *, early=False):
     """[(pseudo, uid, value, note text)] for each set before allocation (lreg dump) whose REG_EQUIV is a
-    constant: a const_int, or a symbol (its address from the ROM ELF)."""
+    constant: a const_int, or a symbol (its address from the ROM ELF).
+    EARLY looks for REG_EQUAL before local allocation. A second assignment
+    can invalidate the equivalence after live length was already doubled."""
+    note = "REG_EQUAL" if early else "REG_EQUIV"
     syms = elf_syms()
     out = []
-    path = os.path.join(wd, "u.i.lreg")
-    text = open(path).read() if os.path.exists(path) else ""
+    path = os.path.join(wd, "u.i.regmove" if early else "u.i.lreg")
+    if not os.path.exists(path):
+        return out
+    with open(path) as stream:
+        text = stream.read()
     for blk in re.finditer(r"^\(insn(?:/\w)* (\d+) .*?(?=^\(|\Z)", text, re.S | re.M):
         r = " ".join(blk.group(0).split())
         u = int(blk.group(1))
         m = re.match(r"\(insn(?:/\w)* \d+ \d+ \d+ \(set \(reg(?:/\w)*:SI (\d+)\)", r)
-        e = re.search(r"REG_EQUIV \((symbol_ref:SI \(\"(\w+)\"\)|const_int (-?\d+))", r)
+        e = re.search(note + r" \((symbol_ref:SI \(\"(\w+)\"\)|const_int (-?\d+))", r)
         if not (m and e):
             continue
         if e.group(3) is not None:
@@ -6998,11 +7487,8 @@ def cmd_pre(src, func, env):
                 print("    gcse.c alloc_expr_hash_table uses (real insns / 2) | 1; bucket order controls"
                       " reaching-register creation order (AGBCC_GCSE_T tests this decision).")
     differing = {r["uid"] for r in rows if r.get("uid") and r["tag"] != "="}
-    scores = {}
-    for r in recs:
-        prev = env.get("AGBCC_NOPRE")
-        m, inf = score(src, func, dict(env, AGBCC_NOPRE=f"{prev},{r['k']}" if prev else str(r["k"])))
-        scores[r["k"]] = (m, inf.get("counts", "MATCH") if m else "MATCH")
+    trials = trial_counts(src, func, env, [("AGBCC_NOPRE", str(r["k"])) for r in recs])
+    scores = {r["k"]: (m, text if m else "MATCH") for r, (m, text) in zip(recs, trials)}
     score(src, func, env, full=True)  # leave the workdir's dumps at the unmodified draft
     for e in dict.fromkeys(r["expr"] for r in recs):
         group = [r for r in recs if r["expr"] == e]
@@ -7147,19 +7633,29 @@ def dump_sections(wd, func, names):
 
 
 def cmd_dump(src, func, env, args, grep=None):
-    """FILE.c FUNC dump --list | PASS [--short] [--grep RE] | --diff [A.c] B.c (tools/scope/passdump.py)."""
+    """FILE.c FUNC dump --list | PASS [--short] [--grep RE] | --diff [A.c] B.c [PASS] (tools/scope/passdump.py)."""
+    import armdump
     import passdump
-    syntax = "FILE.c FUNC dump --list | PASS [--short] [--grep RE] | --diff [A.c] B.c"
+    arm = os.path.basename(build.compiler_for(src)) == "agbcc_arm"
+    stages = armdump.PASSES if arm else PASSES
+    if arm:
+        armdump.require_plain(env)
+    syntax = "FILE.c FUNC dump --list | PASS [--short] [--grep RE] | --diff [A.c] B.c [PASS]"
     if "--list" in args:
         print("passes, in compiler order (agbcc -d letter: what the pass decides):")
-        for p in PASSES:
+        for p in stages:
             letter, what = passdump.PASS_INFO[p]
             print(f"  {p:10} -d{letter}  {what}")
         print("loop: both loop passes are in one dump, one after the other (the second starts where the"
               " first loop's 'Loop from' line repeats). regmove's log (Could fix / Fixed) precedes its RTL.")
         return 0
     if "--diff" in args:
+        if grep:
+            cli_error(syntax, "--grep selects rows of one pass. Pipe a --diff report to grep instead.")
         files = [a for a in args if a.endswith(".c")]
+        selected = [a for a in args if not a.endswith(".c") and a != "--diff"]
+        if len(selected) > 1 or (selected and selected[0] not in stages):
+            cli_error(syntax, "name at most one pass with --diff")
         if len(files) == 1:
             files = [src] + files
         if len(files) != 2:
@@ -7167,19 +7663,40 @@ def cmd_dump(src, func, env, args, grep=None):
         files = [os.path.relpath(os.path.join(ROOT, f) if not os.path.isabs(f) else f, ROOT) for f in files]
         secs = []
         for f in files:
+            if arm:
+                sections, _ = armdump.compile_sections(sys.modules[__name__], f, func)
+                secs.append(sections)
+                print(f"{'AB'[len(secs) - 1]} = {f}: stock ARM pass dumps, no ROM comparison")
+                continue
             n, info = score(f, func, env, full=True)
             secs.append(dump_sections(info["wd"], func, (func, rom_name(f, func))))
             print(f"{'AB'[len(secs) - 1]} = {f}: {'MATCH' if n == 0 else info.get('counts', str(n) + ' differ')}")
+        if selected:
+            stage = selected[0]
+            if any(not sec.get(stage) for sec in secs):
+                cli_error(syntax, f"both drafts must emit the {stage} pass")
+            first = armdump.FIRST_PSEUDO if arm else 16
+            found = passdump.first_divergence(*secs, selected, first_pseudo=first)
+            for line in passdump.divergence_report(found, "A", "B", selected=stage):
+                print(line)
+            return 0
+        if arm:
+            for line in armdump.diff(*secs, stages):
+                print(line)
+            return 0
         found = passdump.first_divergence(secs[0], secs[1], PASSES)
         counts = [(p, k) for p, k in passdump.diff_counts(secs[0], secs[1], PASSES) if k]
         for ln in passdump.divergence_report(found, "A", "B", counts):
             print(ln)
         return 0
-    want = [a for a in args if a in PASSES]
+    want = [a for a in args if a in stages]
     if len(want) != 1:
         cli_error(syntax, "name one pass (dump --list shows them)")
-    _, _, info = compile_draft(src, func, env)
-    secs = dump_sections(info["wd"], func, (func, rom_name(src, func)))
+    if arm:
+        secs, _ = armdump.compile_sections(sys.modules[__name__], src, func)
+    else:
+        _, _, info = compile_draft(src, func, env)
+        secs = dump_sections(info["wd"], func, (func, rom_name(src, func)))
     sec = secs.get(want[0])
     if sec is None:
         sys.exit(f"no {want[0]} dump for {func}")
@@ -7332,6 +7849,7 @@ def cmd_hoist(src, func, env):
     wd = info["wd"]
     # Keep resolved overrides, but always enable the trace this diagnostic requires.
     trace_env = {**os.environ, **info["env"], "AGBCC_LOOP_TRACE": "1"}
+    _event("trace")
     tr = subprocess.run([INSTR] + build.cflags_for(src) + ["-g", "u.i", "-o", "/dev/null"], cwd=wd,
                         capture_output=True, text=True,
                         env=trace_env).stderr
@@ -7438,7 +7956,7 @@ def cmd_hoist(src, func, env):
                     quiet += 1
             if quiet:
                 print(f"    ({quiet} more used once or twice: kept, or folded into the use)")
-    print("  probe flips each hoist (AGBCC_NOMOVE=UID); a set the ROM keeps in the loop needs one of the"
+    print("  probe flips each hoist (AGBCC_NOMOVE=UID or UID:LOOP). A set the ROM keeps in the loop needs one of the"
           " 'stays' reasons in C (see probe's note).")
     if joined:
         print("  '+ equal set': combine_movables added a later set of the same invariant to this one's savings"
@@ -7657,6 +8175,11 @@ def pre_table(wd, func):
     if not os.path.exists(path):
         return None
     text = dump_section(open(path).read(), dump_func(wd, func))
+    return parse_pre_table(text)
+
+
+def parse_pre_table(text):
+    """Read expression buckets and PRE replacement registers from a single function."""
     for blk in re.split(r"(?m)^(?=Expression hash table|SET hash table|PRE GCSE of)", text):
         head = re.match(r"Expression hash table \((\d+) buckets, (\d+) entries\)", blk)
         if not head:
@@ -8585,12 +9108,19 @@ def cmd_like(target, show):
 
 def cmd_serve():
     """The resident scope: warm caches in this process, one forked child per command (children can run
-    side by side; each starts its own agbcc fork servers). Restarts itself when scope.py or fast.py
-    changes, or scope's agbcc is rebuilt; exits after SCOPE_SERVE_IDLE seconds (default 1800) without a command."""
+    side by side and borrow idle agbcc prefixes). Restarts after implementation or compiler changes.
+    Exits after SCOPE_SERVE_IDLE seconds (default 1800) without a command."""
+    global _PREFIX_POOL
     import signal
     import traceback
-    code_files = [os.path.abspath(__file__), os.path.join(HERE, "fast.py"), INSTR]  # INSTR: a rebuilt compiler
-    stamp = [os.stat(f).st_mtime_ns for f in code_files]
+    import prefix_pool
+    code_files = [os.path.abspath(__file__), os.path.join(HERE, "fast.py"),
+                  os.path.join(HERE, "artifacts.py"), os.path.join(HERE, "prefix_pool.py"), INSTR]  # INSTR: a rebuilt compiler
+    def versions():
+        return [(st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size)
+                for st in map(os.stat, code_files)]
+
+    stamp = versions()
     if os.path.exists(SOCK):
         probe_sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         try:
@@ -8610,6 +9140,13 @@ def cmd_serve():
         srv.close()
         os.remove(SOCK)
         raise
+    try:
+        _PREFIX_POOL, _ = prefix_pool.start(INSTR, CACHE, listener=srv)
+    except OSError:  # a private server per command still works
+        _PREFIX_POOL = None
+    # Import the array library once. All alignment computations remain
+    # in the command children, after the fork.
+    import numpy  # noqa: F401
     srv.settimeout(int(os.environ.get("SCOPE_SERVE_IDLE", "1800")))
     signal.signal(signal.SIGCHLD, signal.SIG_IGN)  # children are never waited for
     print(f"scope server {os.getpid()} on {SOCK}", flush=True)
@@ -8618,7 +9155,7 @@ def cmd_serve():
             conn, _ = srv.accept()
         except socket.timeout:
             break
-        if [os.stat(f).st_mtime_ns for f in code_files] != stamp:
+        if versions() != stamp:
             conn.sendall(b"\0SCOPE-EXIT RESTART\n")
             conn.close()
             srv.close()
@@ -8628,6 +9165,7 @@ def cmd_serve():
             conn.close()
             continue
         srv.close()
+        signal.signal(signal.SIGCHLD, signal.SIG_DFL)  # this command waits for its own subprocesses
         code = 1
         try:
             f = conn.makefile("rb")
@@ -8647,7 +9185,7 @@ def cmd_serve():
             sys.stderr = sys.stdout
             sys.argv = [os.path.abspath(__file__)] + req["argv"]
             try:
-                code = main() or 0
+                code = _run() or 0
             except SystemExit as e:
                 if isinstance(e.code, int) or e.code is None:
                     code = e.code or 0
@@ -8666,6 +9204,8 @@ def cmd_serve():
                 pass
             os._exit(0)
     srv.close()
+    if _PREFIX_POOL is not None:
+        _PREFIX_POOL.close()
     if os.path.exists(SOCK):
         os.remove(SOCK)
     return 0
@@ -8940,6 +9480,10 @@ def validate_cli(args):
     elif rest and rest[0] == "pins":
         if len([a for a in rest if a != "--all"]) > 2:
             cli_error("FILE.c pins [FUNC] [--all]")
+    elif "inverse" in rest:
+        words = rest[:-2] if rest[-2:-1] == ["--against"] and rest[-1].endswith(".c") else rest
+        if "inverse" not in words or len(words) > 2 or "--against" in words:
+            cli_error("FILE.c inverse [FUNC] [--against EXACT.c]")
     elif any(a in rest for a in ("probe", "shape", "frame", "preorder", "hoist", "giv", "spill", "pre", "calls")):
         if len(rest) > 2:
             cli_error("FILE.c COMMAND [FUNC]")
@@ -8964,6 +9508,15 @@ def func_first_args(args):
 
 
 def main():
+    global _SHARED_MACROS
+    # Even when a library reuses this Python process, a new command
+    # re-runs cpp to see header edits and changed include resolution.
+    _PRE.clear()
+    _HEADS.clear()
+    _SHARED_MACROS = None  # also refresh between invocations in a single Python process
+    for key in tuple(_MEMO):
+        if isinstance(key, tuple) and key and key[0] == "g":
+            _MEMO.pop(key)
     args = sys.argv[1:]
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
@@ -9140,18 +9693,38 @@ def main():
         i = rest.index("dump")
         before, after = rest[:i], rest[i + 1:]
         g = None
-        if "--grep" in args:  # its pattern is the word after --grep, not a function name
+        if "--grep" in after:  # its pattern is the word after --grep, not a function name
             g = args[args.index("--grep") + 1] if args.index("--grep") + 1 < len(args) else None
-            after = [a for a in after if a not in (g, "--grep")]
+            if g is None:
+                cli_error("FILE.c FUNC dump PASS [--short] --grep RE")
+            if "=" in g:
+                env.pop(g.split("=", 1)[0], None)
+            after.remove("--grep")
+            if g in after:
+                after.remove(g)
         func = source_function(src, before[0] if before else None)
         return cmd_dump(src, func, env, after, grep=g)
     if "hoist" in rest:  # FILE.c hoist [FUNC]: loop-invariant motion pass by pass, and why each stayed
         rest.remove("hoist")
         func = source_function(src, rest[0] if rest else None)
         return cmd_hoist(src, func, env)
-    if "preorder" in rest:  # FILE.c preorder [FUNC]: the ROM's PRE slot order against gcse's hash table
+    if "inverse" in rest:
+        import inverse
+        rest.remove("inverse")
+        against = None
+        if "--against" in rest:
+            against = rest[-1]
+            rest = rest[:-2]
+            if not os.path.isfile(os.path.join(ROOT, against)):
+                cli_error("FILE.c inverse [FUNC] [--against EXACT.c]", f"{against}: source file not found")
+        func = source_function(src, rest[0] if rest else None)
+        return inverse.run(sys.modules[__name__], src, func, env, against)
+    if "preorder" in rest:  # FILE.c preorder [FUNC]: PRE register order against gcse's hash table
         rest.remove("preorder")
         func = source_function(src, rest[0] if rest else None)
+        if os.path.basename(build.compiler_for(src)) == "agbcc_arm":
+            import arm_pre
+            return arm_pre.run(sys.modules[__name__], src, func, env)
         return cmd_preorder(src, func, env)
     if "frame" in rest:  # FILE.c frame [FUNC]: stack slots, ROM against draft, with the pseudo in each
         rest.remove("frame")
@@ -9186,6 +9759,9 @@ def main():
                 sys.exit(f"why all {why_rng}: not a range (0xLO-0xHI ROM, +0xA-+0xB offsets, A-B C lines)")
         return cmd_why_all(src, func, env, rng)
     if why_uid is not None:
+        if os.path.basename(build.compiler_for(src)) == "agbcc_arm":
+            import armdump
+            return armdump.why(sys.modules[__name__], src, func, env, why_uid)
         return cmd_why(src, func, why_uid, env)
     t0 = time.time()
     mine, addr, info = compile_draft(src, func, env)
@@ -9196,4 +9772,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(_run())

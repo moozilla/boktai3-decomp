@@ -30,6 +30,22 @@ class SmallSort(unittest.TestCase):
         self.assertEqual(used, [2, 1, 0])
         self.assertEqual(real, [2, 1, 0])
 
+    def test_rising_three_both_adjacent_ties_promote_first(self):
+        qtys = {0: (99, 3000, "game", 0), 1: (102, 10000, "-", 0), 2: (103, 13333, "-", 0)}
+        self.assertEqual(self.scope.small_sort_ties(qtys), ((99, 7000), (103, -3333)))
+        self.assertEqual(self.scope.small_sort_order([10000, 10000, 13333])[0], [0, 2, 1])
+        self.assertEqual(self.scope.small_sort_order([3000, 10000, 10000])[0], [0, 1, 2])
+        self.assertEqual(self.scope.small_sort_order([9999, 10000, 13333])[0], [2, 1, 0])
+        self.assertEqual(self.scope.small_sort_order([3000, 10000, 10001])[0], [2, 1, 0])
+        qtys[2] = (103, 13333, "-", 1)
+        self.assertFalse(self.scope.small_sort_ties(qtys))  # a physical suggestion goes first
+
+    def test_rising_note_includes_both_thresholds(self):
+        with tempfile.TemporaryDirectory() as wd:
+            Path(wd, "names.txt").write_text(BLOCK4.replace("56 1 15000", "56 1 7000"))
+            note = self.scope.small_sort_note(wd, "sub_08241714", 4)
+            self.assertIn("AGBCC_PRI=53:+2000 or AGBCC_PRI=59:-3000", note)
+
     def test_two_and_four_qtys_sort_by_priority(self):
         self.assertEqual(self.scope.small_sort_order([1, 2])[0], [1, 0])
         self.assertEqual(self.scope.small_sort_order([1, 4, 3, 2])[0], [1, 2, 3, 0])

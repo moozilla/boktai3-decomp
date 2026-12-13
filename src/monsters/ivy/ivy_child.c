@@ -1,3 +1,6 @@
+#include "monsters/sword/sword_task.h"
+#include "player/player.h"
+#include "player/defeat_rewards.h"
 #include "monsters/sword/sword_wave_component.h"
 #include "global.h"
 #include "engine/engine.h"
@@ -10,183 +13,81 @@
 #include "monsters/ivy/phase_object.h"
 #include "engine/math/monster_particle_random.h"
 
-struct IvyBurstScene {
-    u8 unknown0[0x1C];
-    u32 mode;
-};
-
-struct SwordPhase {
-    u8 flags;
-    u8 unknown1[4];
-    u8 state, phase;
-} __attribute__((packed));
-
-struct SwordMotion {
-    u8 unknown0[0x29];
-    struct SwordPhase phase;
-    u8 unknown30[0x44];
-    void *update;
-    u8 unknown78[0x2C];
-};
-
-struct SwordComponent {
-    u8 unknown0[0xF0];
-    struct SwordMotion motion;
-};
-
-struct IvyBurstPart {
-    u32 flags;
-    u8 unknown4[0x28];
-};
-
-struct IvyBurstPrefix {
-    u8 unknown0[0x60];
-    struct IvyBurstScene *scene;
-    u8 unknown64[0x22];
-    s16 lifeParameter;
-    u8 unknown88[5];
-    struct SwordPhase control;
-    u8 unknown94[0xC];
-    u8 flash, bursts, started, unknownA3;
-    u16 lifeValue;
-    u8 unknownA6[2];
-    struct IvyBurstPart parts[4];
-    u8 unknown158[0x70];
-    struct ContactCollider attack[4];
-    struct ContactCollider body[4];
-    u8 unknown468[0x54];
-    struct SwordComponent children[4];
-    u8 unknownB0C[0x5C];
-    u32 effectFlags;
-    u8 unknownB6C[2];
-    u8 direction;
-    u8 unknownB6F[0x15];
-    struct PackedContactVector position;
-    u8 unknownB8C[0x24];
-    u8 shadow[0x6C];
-    struct ContactCollider colliderA, colliderB;
-    u8 unknownCC4[0x2C];
-    void *callback;
-    u8 unknownCF4[0x3A];
-    u16 counter;
-    u8 unknownD30[0x24];
-    u8 done, bestiaryIndex;
-    u8 unknownD56[9];
-    u8 burstIndex;
-    void *lifeState;
-    u8 unknownD64[8];
-    u32 script;
-    s32 scriptArgument0, scriptArgument1;
-};
-
 extern s16 gSineTable[];
 
-void TargetMotion_UpdateFlashingExit(void);
-
-void Player_AddExperience(u32);
-
-void Player_RefreshLifeState(void *, s32);
+void TargetMotion_UpdateFlashingExit(struct SwordComponent *);
 
 void ScaledShadow_Disable(void *);
 
 s32 SparkParticle_Spawn(const void *, u8, const void *, s32, s32, s32, s32, u32);
 
-void *Bestiary_GetEntryForActor(u32, u32);
+s32 Bestiary_GetEntryForActor(u32 kind, s32 variant);
 
-void Bestiary_UnlockEntry(void *);
+void Bestiary_UnlockEntry(u32);
 
 s32 Mod(s32, s32);
 
-static inline void Ivy_ClearStart(struct SwordPhase *control, u32 bits)
+static inline u8 Sword_TakeDefeatEntry(struct SwordTask *actor)
 {
-    u32 mask = ~bits;
-    control->flags = mask & control->flags;
-}
-
-static inline void Ivy_SetFlags(struct SwordPhase *control, u8 bits)
-{
-    control->flags = bits | control->flags;
-}
-
-static inline u8 Ivy_TakeBurstStart(struct IvyBurstPrefix *actor)
-{
-    u8 mask = 1;
-    if (mask & actor->control.flags) {
-        Ivy_ClearStart(&actor->control, 1);
-        actor->started = 0;
+    u8 mask = SWORD_ENTRY_PENDING;
+    if (mask & actor->controlFlags) {
+        actor->controlFlags &= ~mask;
+        actor->entryReset = 0;
         return 1;
     }
     return 0;
 }
 
-static inline s32 Ivy_ScaleOffset(s32 value)
+static inline s32 Sword_ScaleOffset(s32 value)
 {
     return value >= 0 ? value >> 12 : -((-value) >> 12);
 }
 
-static inline void Sword_SetPhase(struct SwordPhase *phase, u8 active, u8 state)
+/* Shut down the four segments, then run six passes over five spark
+ * offsets. The color callback remains active throughout the burst. */
+void Sword_UpdateDefeatBurst(struct SwordTask *actor)
 {
-    phase->state = active;
-    phase->phase = state;
-    phase->flags |= active;
-}
-
-static inline u8 Sword_ChildIsActive(struct SwordComponent *child)
-{
-    return child->motion.phase.state;
-}
-
-static inline struct SwordPhase *Sword_ChildPhase(struct IvyBurstPrefix *actor, s32 index)
-{
-    return &actor->children[index].motion.phase;
-}
-
-void Ivy_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
-{
-    if (Ivy_TakeBurstStart(actor)) {
-        s32 i = 0;
-        struct IvyBurstPart *parts = actor->parts;
-        for (; i <= 3; i++) {
-            if (Sword_ChildIsActive(&actor->children[i])) {
-                struct SwordMotion *motion = &actor->children[i].motion;
-                Sword_SetPhase(Sword_ChildPhase(actor, i), 1, 5);
+    if (Sword_TakeDefeatEntry(actor)) {
+        s32 i;
+        for (i = 0; i < 4; i++) {
+            if (SwordComponent_IsActive(&actor->components[i])) {
+                struct SwordComponentMotion *motion = &actor->components[i].motion;
+                SwordComponent_SetAction(&actor->components[i], 1, 5);
                 motion->update = TargetMotion_UpdateFlashingExit;
             }
         }
 
-        for (i = 0; i <= 3; i++) {
-            u32 *flags;
-            flags = &parts[i].flags;
-            if (!((*flags) & 1)) {
-                *flags |= 1;
-                actor->attack[i].flags |= 4;
-                actor->body[i].flags |= 4;
+        for (i = 0; i < 4; i++) {
+            if (!(actor->segments[i].flags & 1)) {
+                actor->segments[i].flags |= 1;
+                actor->segmentAttacks[i].flags |= CONTACT_COLLIDER_DISABLED;
+                actor->segmentBodies[i].flags |= CONTACT_COLLIDER_DISABLED;
             }
         }
 
-        actor->colliderA.flags |= 4;
-        actor->colliderB.flags |= 4;
-        actor->counter = 0;
+        actor->attack.flags |= CONTACT_COLLIDER_DISABLED;
+        actor->body.flags |= CONTACT_COLLIDER_DISABLED;
+        actor->defeatFrame = 0;
         actor->burstIndex = 0;
         actor->flash = 0;
-        actor->bursts = 30;
-        Player_AddExperience(actor->lifeValue);
-        Player_RefreshLifeState(actor->lifeState, actor->lifeParameter);
-        actor->done = 1;
+        actor->burstsRemaining = 30;
+        Player_AddExperience(actor->experience);
+        Player_RefreshLifeState(actor->hitAttributes, actor->rewardParameter);
+        actor->defeated = 1;
     }
-    if (actor->callback)
-        Callback_InvokeActor(actor, actor->callback);
-    if (Mod(actor->counter, 2) == 0) {
+    if (actor->colorUpdate)
+        Callback_InvokeActor(actor, actor->colorUpdate);
+    if (Mod(actor->defeatFrame, 2) == 0) {
         struct PackedContactVector range;
-        struct PackedContactVector position;
+        struct ContactPosition position;
         struct SceneVec offset;
-        actor->effectFlags |= 1;
+        actor->sprite.flags |= 1;
         actor->flash = 0;
-        actor->bursts--;
+        actor->burstsRemaining--;
         range.x = 60;
         range.y = 60;
         range.z = 40;
-        position = actor->position;
+        position = actor->sprite.position;
         ZeroFill8(&offset);
         switch (actor->burstIndex) {
             case 0:
@@ -216,43 +117,43 @@ void Ivy_UpdateDefeatBurst(struct IvyBurstPrefix *actor)
                 break;
         }
 
-        position.x = (Ivy_ScaleOffset(offset.x * gSineTable[(actor->direction + 64) & 255]) +
-                      Ivy_ScaleOffset(offset.z * gSineTable[actor->direction])) +
-                     position.x;
-        position.z = (Ivy_ScaleOffset(-(offset.x * gSineTable[actor->direction])) +
-                      Ivy_ScaleOffset(offset.z * gSineTable[(actor->direction + 64) & 255])) +
-                     position.z;
+        position.x =
+            (Sword_ScaleOffset(offset.x * gSineTable[(actor->sprite.attribute + 64) & 255]) +
+             Sword_ScaleOffset(offset.z * gSineTable[actor->sprite.attribute])) +
+            position.x;
+        position.z =
+            (Sword_ScaleOffset(-(offset.x * gSineTable[actor->sprite.attribute])) +
+             Sword_ScaleOffset(offset.z * gSineTable[(actor->sprite.attribute + 64) & 255])) +
+            position.z;
         SparkParticle_Spawn(&position, 2, &range, 0, 0, 22, 2, 1);
-        if (!actor->bursts) {
+        if (!actor->burstsRemaining) {
             ScaledShadow_Disable(actor->shadow);
-            actor->control.state = 0;
-            actor->control.phase = 0;
-            Ivy_SetFlags(&actor->control, 1);
-            if (actor->scene->mode != 4 && actor->script) {
+            Sword_SetState(actor, 0, 0);
+            if (actor->target->kind != 4 && actor->defeatScript) {
                 s32 values[8];
                 struct ScriptUtilityArguments arguments;
-                values[0] = actor->position.x;
-                values[1] = actor->position.y;
-                values[2] = actor->position.z;
-                values[3] = actor->scriptArgument0;
-                values[4] = actor->scriptArgument1;
+                values[0] = actor->sprite.position.x;
+                values[1] = actor->sprite.position.y;
+                values[2] = actor->sprite.position.z;
+                values[3] = actor->arguments[0];
+                values[4] = actor->arguments[1];
                 values[5] = -1;
                 values[6] = -1;
                 values[7] = -1;
                 arguments.count = 8;
                 arguments.values = values;
-                Script_Call(actor->script, &arguments);
-                Bestiary_UnlockEntry(Bestiary_GetEntryForActor(11, actor->bestiaryIndex));
+                Script_Call(actor->defeatScript, &arguments);
+                Bestiary_UnlockEntry(Bestiary_GetEntryForActor(11, actor->variant));
             }
         }
     } else {
-        actor->effectFlags &= ~1;
+        actor->sprite.flags &= ~1;
         actor->flash++;
     }
-    actor->counter++;
+    actor->defeatFrame++;
 }
 
-/* Ivy_OnUpdateIdle: Empty callback at the end of the main Ivy state handlers; idle role tentative */
+/* The inactive slot in the two-state dispatcher. */
 
 void Ivy_OnUpdateIdle(void)
 {
@@ -277,11 +178,11 @@ static void (*sIvyChildStateHandlers[])() = {
     Ivy_UpdateActions,
 };
 
-void Ivy_DispatchState(struct IvyBurstPrefix *actor)
+void Ivy_DispatchState(struct SwordTask *actor)
 {
-    u32 m = 0x10;
-    if ((actor->control.flags & m) == 0)
-        Callback_InvokeActor(actor, sIvyChildStateHandlers[actor->control.state]);
+    u32 blocked = 0x10;
+    if (!(actor->controlFlags & blocked))
+        Callback_InvokeActor(actor, sIvyChildStateHandlers[actor->state]);
 }
 
 void Ivy_OnChildDestroy(void)

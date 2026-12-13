@@ -6,7 +6,7 @@
 
 void HresvelgrDebug_CycleAnimation(struct HresvelgrTravelActor *actor)
 {
-    if (gPadState[1] & R_BUTTON) {
+    if (gPadState[0].pressed & R_BUTTON) {
         s32 animation = (actor->currentAnimation + 1) % HRESVELGR_ANIMATION_COUNT;
         if (!animation)
             animation = 1;

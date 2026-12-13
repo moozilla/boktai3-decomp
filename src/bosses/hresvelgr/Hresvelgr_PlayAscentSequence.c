@@ -5,13 +5,6 @@ void Anim_SetFrameDurationScale(void *, u32);
 void Hresvelgr_SetAnimation(void *, void *, void *, u32, u32, u32);
 void Sound_PlaySong(u32);
 
-static inline void SetVector(struct SceneVec *v, s32 x, s32 y, s32 z)
-{
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 void Hresvelgr_PlayAscentSequence(struct HresvelgrTravelActor *actor)
 {
     struct BossActionState *state = &actor->action;
@@ -36,7 +29,7 @@ void Hresvelgr_PlayAscentSequence(struct HresvelgrTravelActor *actor)
                 ActionState_AdvanceState(state);
             } else {
                 s32 speed = 0x20;
-                SetVector(&actor->velocity, 0, speed, 0);
+                ContactPosition_Set(&actor->velocity, 0, speed, 0);
             }
             break;
         case 1:

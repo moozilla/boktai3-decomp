@@ -1,0 +1,37 @@
+#cues { min-width:0; font-size:13px }
+#cues .row { flex-wrap:wrap; gap:8px }
+#cues select { font:inherit; padding:5px 7px; background:var(--panel); color:var(--ink); border-radius:6px; border:1px solid var(--line) }
+#cue-body { display:flex; flex-direction:column; gap:10px }
+#cue-body label,#cue-help,#cue-status { font-size:12px; color:var(--muted) }
+#cue-status { margin:8px 0 16px; line-height:1.58 }
+#cue-time { font:12px var(--mono) }
+#cue-clock { width:100%; cursor:ew-resize }
+#cue-lanes,#cue-list { display:flex; flex-direction:column; gap:3px; max-height:188px; overflow:auto; position:relative }
+#cue-lanes { margin-bottom:6px }
+#cue-lanes button,#cue-list button { display:grid; width:100%; border-color:transparent; font-size:12px; text-align:left; justify-items:start }
+#cue-lanes button { grid-template-columns:34px 18% 1fr; padding:5px; background:var(--bg); height:44px }
+#cue-lanes strong,#cue-list strong { overflow:hidden; text-overflow:ellipsis; max-width:100% }
+#cue-lanes canvas { width:32px; height:32px; image-rendering:pixelated; object-fit:contain }
+#cue-lanes span { position:relative; width:100%; height:32px; overflow:hidden; background:repeating-linear-gradient(to right,transparent 0 calc(10% - 1px),var(--line) calc(10% - 1px) 10%) }
+#cue-lanes span::after { content:""; height:100%; width:2px; position:absolute; background:var(--ink); left:min(calc(100% - 2px),var(--playhead,0)) }
+#cue-lanes i { position:absolute; top:10px; bottom:10px; width:2px; background:var(--muted) }
+#cue-lanes .move { top:6px; bottom:6px; background:var(--accent); border-radius:3px; opacity:.4 }
+#cue-lanes [aria-pressed=true] .move { opacity:.8 }
+#cue-list { max-height:137px }
+#cue-list button { font-weight:400; grid-template-columns:1.1fr 1fr 1fr; padding:6px 9px; background:var(--panel) }
+#cue-list button span { font:12px var(--mono) }
+#cue-list button span:last-child { justify-self:end }
+#cue-lanes button[aria-pressed=true],#cue-list button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:var(--soft) }
+#cue-edit { border:1px solid var(--line); border-radius:9px; padding:12px; margin-top:3px }
+#cue-fields { display:grid; gap:8px; grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.7fr); margin:12px 0 }
+#cue-fields select,#cue-fields input { width:100%; height:32px; display:block; margin-top:4px; color:var(--ink); min-width:0 }
+#cue-help { flex:1; min-width:128px }
+#cue-apply { background:var(--accent); border-color:var(--accent); color:var(--panel) }
+#cue-apply:hover:not(:disabled) { opacity:.88 }
+#cue-trail { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:grab }
+#cue-trail:active { cursor:grabbing }
+#views:has(#view-cues:not([hidden])) { gap:7px }
+@media (max-width:500px) {
+  #cue-lanes button { grid-template-columns:32px 20% 1fr }
+  #cue-fields { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}

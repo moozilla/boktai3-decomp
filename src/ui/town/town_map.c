@@ -102,7 +102,7 @@ void TownMap_UpdateAnimations(struct RegistryChoiceMenu *menu)
 
 void TownMap_ConfirmSelection(struct RegistryChoiceMenu *menu)
 {
-    if (gPadState[1] & A_BUTTON) {
+    if (gPadState[0].pressed & A_BUTTON) {
         if (TestFlags(menu->cursor, 2) && menu->selection >= 0) {
             if (menu->selection == 1 && menu->alternateScript) {
                 Script_Call(menu->alternateScript, 0);

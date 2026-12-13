@@ -6,7 +6,7 @@ void Camera_FollowPlayerWithoutCompletion(u32);
 
 void Player_ClearMovementLock(struct Player *p)
 {
-    if (p->slot == SceneActorDamage_LocalPlayer())
+    if (p->slot == LinkSession_GetLocalPlayer())
         Camera_FollowPlayerWithoutCompletion(8);
     p->cameraOffsetActive = 0;
 }

@@ -1,7 +1,7 @@
 key,callback,name
 0101,0810031D,WoodenCrate_ClearTriggerFlagFromScript
 01A2,0820FD11,PlasmaCannon_Create
-01AB,0822E341,GameState_ResetListsFromScript
+01AB,0822E341,GameState_LoadAccessoriesFromScript
 025E,080369D5,Wireless_RequestInputResync
 0272,08227889,PlayerName_SetFromScript
 0293,08004889,PuzzleBlock_StopSelectedObject
@@ -12,7 +12,7 @@ key,callback,name
 0412,080035C1,Palette_StartSlideFromScript
 0447,081E4601,TutorialOtenko_BeginAnimationPhaseTwo
 054A,080586C1,PileDriver_BeginBackgroundBurst
-055A,08116BCD,Player_SaveCurrentHealth
+055A,08116BCD,CoffinBike_SaveRiderLife
 056E,0820A5CD,WindCannon_CreateFromScript
 058D,0822824D,Text_SetSilentCharacterFromScript
 05A5,0808E1D5,Ghoul_Create
@@ -50,7 +50,7 @@ key,callback,name
 15B3,08056D25,ScriptUtility_SetPauseLatch
 15DE,081E1AB5,GameStart_Create
 15ED,08103DCD,MovingPlatformActor_SetSpeedFromScript
-1606,0822E925,GameState_ResetUnlocksFromScript
+1606,0822E925,Frame_LoadFromScript
 162E,0804D735,Countdown_CreateFromScript
 164D,080183A9,Weather_ConfigureCooldown
 166E,081C4059,PopInSprite_Show
@@ -92,11 +92,11 @@ key,callback,name
 233F,0815AD25,Player_EnableStatGaugeFromScript
 2354,08228235,SaveData_GetCounterA
 2388,081BA5D1,WorldMap_Create
-23F4,0806F2CD,SceneState_ResetRuntimeFields
+23F4,0806F2CD,GameState_ResetBikeRecords
 24E1,08197891,Nidhoggr_CreateCutscene
 2502,08020F1D,SceneMessages_ConsumeSignal
 2571,08072831,SceneActorScript_SetManagerModeFromScript
-2572,0822E3F1,GameState_CountCollectedConsumableTypes
+2572,0822E3F1,GameState_CountCollectedAccessoryTypes
 2575,0803103D,MessageWindow_SetStringArgumentFromScript
 2593,0815D0ED,ScriptActor_BeginOddDirectionMotion
 2687,081DE5A5,NameEntry_Create
@@ -110,7 +110,7 @@ key,callback,name
 287D,08109AB1,MessagePanel_CreateFromScript
 28CB,0804DEFD,StagedEffect_CreateFromScript
 2924,0805086D,OrbitBackground_ReleaseCameraFromScript
-296E,08116BF1,Player_RestoreCurrentHealth
+296E,08116BF1,CoffinBike_RestoreRiderLife
 297E,0822E305,GameState_AddListEntryFromScript
 29EE,0816B92D,MapScreen_SuppressSpecialMarkers
 29F1,0805C615,PileDriver_BeginArrivalRamp
@@ -187,7 +187,7 @@ key,callback,name
 3F3B,08228241,SaveData_GetCounterB
 3F74,081BAC75,TownMap_Create
 3F99,080ED2F1,Octopus_Create
-4043,0822E905,GameState_AddUnlockFromScript
+4043,0822E905,Frame_AddFromScript
 4063,080575F9,CountdownTimer_CreateFromScript
 409D,0815CEBD,ScriptActor_KneelDownFromScript
 40D7,0815CEED,ScriptActor_GetUpFromScript
@@ -239,10 +239,10 @@ key,callback,name
 4FD1,08070911,SceneActorRegistry_HaltPlacementFlaggedActors
 5153,08202609,MuspellHead_CreateFromScript
 515D,0816B735,GameState_SetFloorFromScript
-5234,0811D66D,GameState_RecordChallengeScoreFromScript
+5234,0811D66D,GameState_RecordCourseTimeFromScript
 5276,081E53C5,TutorialOtenko_BeginPositionedEffect
 52BF,082116A9,CollectionMenu_Create
-5335,0815A5E9,ScriptActor_SetLevelFromScript
+5335,0815A5E9,ScriptActor_SetLifeFromScript
 5365,08228FF1,SunClock_GetSunsetSpanFromScript
 53BF,0822AEE1,Sound_PlayTrackedSongFromScript
 546D,082117C5,ForgingBook_HasDiscoveredAllWeapons
@@ -278,7 +278,7 @@ key,callback,name
 5FDA,0815A86D,ScriptActor_ClearSceneModeAndActivity
 6057,08056CF9,ScriptUtility_ClearControlFlagFromScript
 60FB,08070A41,SceneActorRegistry_SetScriptActorMovementMode
-60FD,0822ECA9,SolarFruit_AddFromScript
+60FD,0822ECA9,Lens_AddFromScript
 612E,0801E8B9,SlidingDoors_ScriptRaise
 619C,08226749,Camera_TrackActorFromScript
 61A0,081BB295,SolarBank_ApplyInterestFromScript
@@ -299,7 +299,7 @@ key,callback,name
 65EE,081EC0A9,ModeMenu_SetParametersFromScript
 661E,080635DD,Shop_CreateGariGariKunStall
 667C,081E4921,TutorialOtenko_BeginAnimationPhaseSeven
-6779,0815A629,ScriptActor_SetEnergyMaxFromScript
+6779,0815A629,ScriptActor_SetEnergyFromScript
 6790,08070F11,SceneActorRegistry_TestScriptActorPresent
 680E,0809ECC9,Lun_Create
 6866,081E1A2D,GameStart_SetParametersFromScript
@@ -321,7 +321,7 @@ key,callback,name
 71C6,0822D449,Inventory_ResetItemsFromScript
 71E7,08006E99,ChoiceMenu_ReloadFromScript
 723E,0803B6B9,WirelessResultPanel_Create
-7245,0811D359,GameState_ClearSlots7A8FromScript
+7245,0811D359,GameState_ClearBikeOptions
 727F,08030BE9,MessageWindow_SetDisplayModeFromScript
 7300,0806352D,Shop_CreateAccessoryShop
 730A,080213AD,SceneCommands_StartTask
@@ -369,7 +369,7 @@ key,callback,name
 7F5E,081BC27D,SolarBank_Create
 7F67,081E51A5,TutorialOtenko_BeginFadeAnimation
 7F87,0802C819,ActorPool_CreateManager
-7FDD,0822E9C9,GameState_HasUnlockFromScript
+7FDD,0822E9C9,Frame_HasActionFromScript
 8071,082266D5,Camera_PanToFromScript
 8089,08056841,TerrainEdgeMarker_AddRegionFromScript
 80E2,0806458D,RoamingObjectB_Create
@@ -549,7 +549,7 @@ C12D,0815CA89,ScriptActor_SetAnimationFromScript
 C15E,082267D1,Camera_PanToActorFromScript
 C1F2,080707ED,SceneActorRegistry_RestoreScriptActorFieldAA
 C233,0815D235,ScriptActor_StartAimHoldAVariant2FromScript
-C272,0811D63D,GameState_RecordChallengeRankFromScript
+C272,0811D63D,GameState_RecordCourseRankFromScript
 C281,081C5001,MoveSequence_Create
 C3A7,0815A579,ScriptActor_SetLifeEnergyFromScript
 C3BC,08091E1D,Slime_Create
@@ -700,7 +700,7 @@ F426,08204705,Statue_Create
 F5EB,0815F4F5,Player_Create
 F639,082109D9,Popbud_Create
 F661,08054C65,DisplayTrack_HideFromScript
-F6CF,0811D54D,GameState_ResetChallengeRecords
+F6CF,0811D54D,GameState_ResetCourseRecords
 F6D3,0819A65D,PaletteCycleBackground_Create
 F836,080E6815,Dog_Create
 F86E,081D75AD,OptionMenu_Create

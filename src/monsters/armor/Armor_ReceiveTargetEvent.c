@@ -1,53 +1,35 @@
-#include "global.h"
-struct ArmorActor {
-    u8 pad0[0x238];
-    u8 damageDisplay[0x244 - 0x238];
-    s32 damagePosition[4];
-    u8 pad1[0xb18 - 0x254];
-    u32 actorId;
-    s16 health;
-    s16 maxHealth;
-    u8 pad2[0xb32 - 0xb20];
-    u16 flags;
-    u8 pad3[0xb39 - 0xb34];
-    u8 direction;
-    u8 pad4[3];
-    u8 behaviorPhase;
-};
-struct ArmorTarget {
-    u8 pad[0x3c];
-    struct ArmorActor *actor;
-};
-void ActorController_SetBehavior(struct ArmorActor *, s32);
-void Armor_SetPlanarVelocity(struct ArmorActor *, s32, s32);
-void DamageNumberDisplay_Show(void *, int, int, void *, void *, int);
-void SceneHud_SetTimedState(u32, s32, s32, s32, s32, s32);
+#include "monsters/armor/scene_combat_actor.h"
 
-s32 Armor_ReceiveTargetEvent(struct ArmorTarget *target, s32 event, s32 amount)
+s32 ActorController_SetBehavior(struct SceneCombatActor *, s32);
+s32 DamageNumberDisplay_Show(void *, u32, u32, const struct ContactPosition *,
+                             const struct ContactPosition *, s32);
+void SceneHud_SetTimedState(u32, s32, u32, u32, u32, u32);
+
+s32 Armor_ReceiveTargetEvent(struct SceneActorBody *body, s32 event, s32 value)
 {
-    struct ArmorActor *p = target->actor;
-    s32 damage;
+    struct SceneCombatActor *actor = body->owner;
     if (event == 0) {
-        damage = amount;
-        p->health -= damage;
-        if (p->health <= 0) {
-            ActorController_SetBehavior(p, 18);
-            p->flags |= 0x80;
+        s32 damage = value;
+        actor->health -= damage;
+        if (actor->health <= 0) {
+            ActorController_SetBehavior(actor, 18);
+            actor->flags |= 0x80;
         } else {
-            p->behaviorPhase = 255;
-            ActorController_SetBehavior(p, 17);
+            actor->behaviorPhase = 0xFF;
+            ActorController_SetBehavior(actor, 17);
         }
-        SceneHud_SetTimedState(p->actorId, p->health, p->maxHealth, 5, 0, -1);
+        SceneHud_SetTimedState(actor->actorId, actor->health, actor->maxHealth, 5, 0, -1);
         if (damage > 0)
-            DamageNumberDisplay_Show(p->damageDisplay, damage, 0, &p->damagePosition[0],
-                                     &p->damagePosition[2], 1);
+            DamageNumberDisplay_Show(&actor->colliderGroup.colliders[2], damage, 0,
+                                     &actor->colliderGroup.colliders[2].position,
+                                     &actor->colliderGroup.colliders[2].offset, 1);
         return 1;
     }
     if (event == 1) {
-        Armor_SetPlanarVelocity(p, (p->direction + 0xa0) & 0xc0, 30);
-        if (!(p->flags & 0x80)) {
-            p->behaviorPhase = 255;
-            ActorController_SetBehavior(p, 15);
+        Armor_SetPlanarVelocity(actor, (actor->heading + 0xa0) & 0xc0, 30);
+        if (!(actor->flags & 0x80)) {
+            actor->behaviorPhase = 0xFF;
+            ActorController_SetBehavior(actor, 15);
         }
         return 1;
     }

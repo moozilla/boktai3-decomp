@@ -54,7 +54,7 @@ void Time_OnRegionListSelect(struct RegionMenu *menu)
 
     Time_CalculateSunriseSunset(menu->entries[menu->selected].latitude,
                                 menu->entries[menu->selected].longitude, 0);
-    gSunClock.pad9 = 0;
+    gSunClock.usedFallbackDate = 0;
     region = menu->selected;
     gSessionState->region = region;
     Save_WriteHeader();
@@ -96,7 +96,7 @@ void Time_HandleRegionKeypad(struct RegionMenu *menu)
     value = 1;
     switch (menu->state) {
         case 0:
-            if (gPadState[1] & 1) {
+            if (gPadState[0].pressed & A_BUTTON) {
                 Sound_PlaySong(0xdd);
                 if (gRegionMenuParameters.flag == 1)
                     menu->fadeSpeed = 3;
@@ -106,13 +106,13 @@ void Time_HandleRegionKeypad(struct RegionMenu *menu)
                 Menu_StartFadeOut(menu->fadeSpeed);
                 menu->state = 1;
                 menu->confirmed = 1;
-            } else if (gPadState[1] & 2) {
+            } else if (gPadState[0].pressed & B_BUTTON) {
                 Sound_PlaySong(0xde);
                 Menu_StartFadeOut(menu->fadeSpeed);
                 menu->state = 1;
                 menu->confirmed = 0;
             } else {
-                if (gPadState[1] & 0x100) {
+                if (gPadState[0].pressed & R_BUTTON) {
                     if (++menu->page > 13)
                         menu->page = 1;
                     Sound_PlaySong(0xdc);
@@ -121,7 +121,7 @@ void Time_HandleRegionKeypad(struct RegionMenu *menu)
                                       (u16)(menu->page + 0x18), 0);
                     Time_ShowRegionMenu(menu);
                 }
-                if (gPadState[1] & 0x200) {
+                if (gPadState[0].pressed & L_BUTTON) {
                     if (--menu->page <= 0)
                         menu->page = 13;
                     Sound_PlaySong(0xdc);
@@ -130,7 +130,7 @@ void Time_HandleRegionKeypad(struct RegionMenu *menu)
                                       (u16)(menu->page + 0x18), 0);
                     Time_ShowRegionMenu(menu);
                 }
-                if (gPadState[1] & 0x40) {
+                if (gPadState[0].pressed & DPAD_UP) {
                     old = menu->selected;
                     menu->selected = old - 1;
                     if (menu->entries[menu->selected].group != menu->page)
@@ -138,7 +138,7 @@ void Time_HandleRegionKeypad(struct RegionMenu *menu)
                     else
                         Sound_PlaySong(0xdc);
                 }
-                if (gPadState[1] & 0x80) {
+                if (gPadState[0].pressed & DPAD_DOWN) {
                     old = menu->selected;
                     menu->selected = old + 1;
                     if (menu->entries[menu->selected].group != menu->page)
@@ -339,5 +339,5 @@ void Time_OnLoadSave(void)
         region = 6;
     }
     Time_CalculateSunriseSunset(entries[region].latitude, entries[region].longitude, 0);
-    gSunClock.pad9 = 0;
+    gSunClock.usedFallbackDate = 0;
 }

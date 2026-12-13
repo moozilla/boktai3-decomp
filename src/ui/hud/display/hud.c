@@ -1,11 +1,11 @@
 #include "ui/hud/hud.h"
+#include "engine/video/render.h"
+#include "player/slots.h"
 #include "system/clock/sun_clock.h"
 #include "link/session/link_session_state.h"
 #include "engine/engine_pause.h"
 #include "engine/word_flags.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
-
-extern u16 gBgPaletteBank13Color12;
 
 void Hud_DrawHealthMeterCells(struct SceneHudState *hud, s32 mode, s32 x, s32 y, s32 cap, s32 value,
                               s32 maximum)
@@ -75,8 +75,8 @@ void Hud_DrawHealthMeterCells(struct SceneHudState *hud, s32 mode, s32 x, s32 y,
 
 void Hud_DrawHealthMeter(struct SceneHudState *hud, u32 mode, u32 x, u32 y, u32 cap)
 {
-    Hud_DrawHealthMeterCells(hud, mode, x, y, cap, hud->actionOwner->currentStatA,
-                             hud->actionOwner->maximumStatA);
+    Hud_DrawHealthMeterCells(hud, mode, x, y, cap, hud->actionOwner->life,
+                             hud->actionOwner->maxLife);
 }
 
 void Hud_DrawDefaultHealthMeter(struct SceneHudState *hud, u32 mode, u32 x, u32 y)
@@ -179,8 +179,8 @@ void Hud_DrawEnergyMeter(struct SceneHudState *hud, s32 mode, s32 x, s32 y, s32 
     if (!(gEngineFlags & 0x1000) && !(gGameState->flags868 & 0x80) && mode == 0) {
         if (HasEnergyTimerBonus(&hud->actionOwner) || HasEnergyTimerAction(&hud->actionOwner) ||
             hud->actionOwner->statModifierContext.statBOverrideMode == 7) {
-            digits[0] = Div(gGameState->unk77C, 1000);
-            remainder = gGameState->unk77C - digits[0] * 1000;
+            digits[0] = Div(gGameState->carriedSoll, 1000);
+            remainder = gGameState->carriedSoll - digits[0] * 1000;
             digits[1] = Div(remainder, 100);
             remainder -= digits[1] * 100;
             digits[2] = Div(remainder, 10);
@@ -328,9 +328,9 @@ void Hud_DrawWarningMeter(struct SceneHudState *hud, s32 mode, u32 x, u32 y)
         if (gBgPaletteBank13Color10 != pulse)
             gBgPaletteBank13Color10 = pulse;
         if (Engine_PauseBits(0x800))
-            count = SlotCount(SceneActorDamage_LocalPlayer());
+            count = SlotCount(LinkSession_GetLocalPlayer());
         else
-            count = gGameState->unk876;
+            count = gGameState->sunLevel;
         *tiles++ = 0xD45F;
         for (i = 0; i < count; i++)
             *tiles++ = 0xD05D;
@@ -352,9 +352,6 @@ void Hud_DrawWarningMeter(struct SceneHudState *hud, s32 mode, u32 x, u32 y)
         }
     }
 }
-
-
-extern u32 gPlayerSlotStatus[4];
 
 s32 Selection_GetDisplayFrame(s32);
 
@@ -560,7 +557,7 @@ void Hud_UpdateTimedStatusIcon(struct SceneHudState *hud)
         *cell++ = Hud_GetStyleTileIndex(digit, 0) | 0xD000;
         *cell = Hud_GetStyleTileIndex(value, 0) | 0xD000;
         hud->timedStatusIconVisible = 1;
-    } else if (gGameState->unk610) {
+    } else if (gGameState->rainnotActive) {
         hud->controlAnimation.flags &= ~1;
         Anim_LoadKeyframe(&hud->controlAnimation, &hud->motionResource,
                           (u16)Selection_GetDisplayFrame(0x1b), 1);
@@ -568,7 +565,7 @@ void Hud_UpdateTimedStatusIcon(struct SceneHudState *hud)
         cell[0] = 0xd000;
         cell[1] = 0xd000;
         hud->timedStatusIconVisible = 1;
-    } else if (gGameState->unk612) {
+    } else if (gGameState->reverseRainnotActive) {
         hud->controlAnimation.flags &= ~1;
         Anim_LoadKeyframe(&hud->controlAnimation, &hud->motionResource,
                           (u16)Selection_GetDisplayFrame(0x1c), 1);
@@ -750,27 +747,27 @@ void Hud_DrawCounter7B0(s32 x, s32 y)
 {
     u16 *cell = Hud_GetTilemapCell(0, x - 1, y);
     *cell = 0xF001;
-    if (gGameState->unk7B0 > 9999)
-        gGameState->unk7B0 = 9999;
-    Hud_DrawDecimalDigits(gGameState->unk7B0, 1000, x, y, 0);
+    if (gGameState->solarBankBalance > 9999)
+        gGameState->solarBankBalance = 9999;
+    Hud_DrawDecimalDigits(gGameState->solarBankBalance, 1000, x, y, 0);
 }
 
 void Hud_DrawCounter50C(s32 x, s32 y)
 {
     u16 *cell = Hud_GetTilemapCell(0, x - 1, y);
     *cell = 0xF001;
-    if (gGameState->menuRewardBalance > 9999)
-        gGameState->menuRewardBalance = 9999;
-    Hud_DrawDecimalDigits(gGameState->menuRewardBalance, 1000, x, y, 1);
+    if (gGameState->darkLoanBalance > 9999)
+        gGameState->darkLoanBalance = 9999;
+    Hud_DrawDecimalDigits(gGameState->darkLoanBalance, 1000, x, y, 1);
 }
 
 void Hud_DrawHeaderCounter(void)
 {
     u16 *cell = Hud_GetTilemapCell(0, 0x18, 1);
     *cell = 0xF001;
-    if (gGameState->unk77C > 9999)
-        gGameState->unk77C = 9999;
-    Hud_DrawDecimalDigits(gGameState->unk77C, 1000, 0x19, 1, 0);
+    if (gGameState->carriedSoll > 9999)
+        gGameState->carriedSoll = 9999;
+    Hud_DrawDecimalDigits(gGameState->carriedSoll, 1000, 0x19, 1, 0);
 }
 
 void Hud_DrawSelectedCounter(struct SceneHudState *hud)
@@ -782,8 +779,8 @@ void Hud_DrawSelectedCounter(struct SceneHudState *hud)
         *cell++ = 0xF024;
         *cell++ = 0xF09B;
         *cell = 0xF001;
-        if (gGameState->unk7B0 > 9999)
-            gGameState->unk7B0 = 9999;
+        if (gGameState->solarBankBalance > 9999)
+            gGameState->solarBankBalance = 9999;
         Hud_DrawCounter7B0(0x17, 1);
     } else if (hud->clockSelection == 1) {
         *cell++ = 0xF025;
@@ -791,8 +788,8 @@ void Hud_DrawSelectedCounter(struct SceneHudState *hud)
         *cell++ = 0xF022;
         *cell++ = 0xF09B;
         *cell = 0xF030;
-        if (gGameState->menuRewardBalance > 9999)
-            gGameState->menuRewardBalance = 9999;
+        if (gGameState->darkLoanBalance > 9999)
+            gGameState->darkLoanBalance = 9999;
         Hud_DrawCounter50C(0x17, 1);
     } else {
         *cell++ = 0xF0B9;
@@ -800,8 +797,8 @@ void Hud_DrawSelectedCounter(struct SceneHudState *hud)
         *cell++ = 0xF022;
         *cell++ = 0xF0BB;
         *cell = 0xF09B;
-        if (gGameState->unk77C > 9999)
-            gGameState->unk77C = 9999;
+        if (gGameState->carriedSoll > 9999)
+            gGameState->carriedSoll = 9999;
     }
 }
 
@@ -852,7 +849,6 @@ void Hud_DrawStatusMetersAndCounts(struct SceneHudState *hud, s32 x, s32 y)
 {
     Hud_DrawDefaultHealthMeter(hud, 1, x, y);
     y += 2;
-    Hud_DrawDefaultEnergyMeter(hud, 1, x, y, hud->actionOwner->currentStatB,
-                               hud->actionOwner->maximumStatB);
+    Hud_DrawDefaultEnergyMeter(hud, 1, x, y, hud->actionOwner->energy, hud->actionOwner->maxEnergy);
     Hud_DrawDefaultResourceCounts(8, 4, 8, 3, 0);
 }

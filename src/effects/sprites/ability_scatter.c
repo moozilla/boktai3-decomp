@@ -79,7 +79,7 @@ skip: {
     struct BurstPos *pos = &p->position;
     struct ContactPosition *dst = &p->sprite.position;
     u32 yOff = (u32)p->yOffset;
-    dst->x = (pos->x >> 12) - gSceneCamera->x;
+    dst->x = (pos->x >> 12) - gSceneCamera->scroll.x;
     dst->y = ((s32)(pos->z + (pos->y + yOff)) >> 12) + 0x60;
     dst->z = pos->z >> 12;
 }
@@ -110,7 +110,7 @@ void AbilityScatter_UpdateFalling(struct BurstEntry *p)
         struct BurstPos *pos = &p->position;
         struct ContactPosition *dst = &p->sprite.position;
         s32 yOff = p->yOffset;
-        dst->x = (pos->x >> 12) - gSceneCamera->x;
+        dst->x = (pos->x >> 12) - gSceneCamera->scroll.x;
         dst->y = ((s32)(pos->z + (pos->y + yOff)) >> 12) + 0x60;
         dst->z = pos->z >> 12;
     }

@@ -1,4 +1,5 @@
 #include "ui/save/scene_tilemap.h"
+#include "engine/video/bg_visibility.h"
 #include "gba/io_reg.h"
 
 void SaveMenu_ClearSingleton(void)
@@ -304,13 +305,13 @@ s32 TilemapPanel_Initialize(struct TilemapPanel *panel)
     }
     Bg_SetPriority(2, 3);
     REG_BG2HOFS = 0;
-    Bg_EnableDisplay(DISPCNT_BG2_ON);
+    Bg_ShowLayer(BG_LAYER_2);
     gBgRecords[2].y = 0;
     TilemapPanel_DrawRegion(panel, 0, 0, 0, 0, 8, 1, 4, 20, 0, 0);
     panel->drawnX = 0x100;
-    gSceneCamera = (struct Camera *)panel;
+    gSceneCamera = panel;
     SceneEffect_ExecuteCommandList((const s16 *)panel->tiles, panel->tileCount);
-    panel->value38 = 0xa000;
+    panel->nextPreviewTile = 0xa000;
     return 0;
 }
 
@@ -318,7 +319,7 @@ struct TilemapPanel *SceneTilemap_CreateFromScript(void)
 {
     struct TilemapPanel *panel;
     if (gSceneCamera != 0)
-        return (struct TilemapPanel *)gSceneCamera;
+        return gSceneCamera;
     panel = Task_Create(2, sizeof(struct TilemapPanel));
     if (panel != 0) {
         Task_SetCallbacks(panel, (void (*)(void *))SceneTilemap_Update,
@@ -333,15 +334,15 @@ struct TilemapPanel *SceneTilemap_CreateFromScript(void)
 
 s32 SceneTilemap_GetLayoutLength(void)
 {
-    if (!((struct TilemapPanel *)gSceneCamera))
+    if (!gSceneCamera)
         return -1;
     else
-        return ((struct TilemapPanel *)gSceneCamera)->mapSize;
+        return gSceneCamera->mapSize;
 }
 
 s32 SceneTilemap_GetScrollDelta(void)
 {
-    struct TilemapPanel *panel = (struct TilemapPanel *)gSceneCamera;
+    struct TilemapPanel *panel = gSceneCamera;
     if (!panel)
         return 0;
     else
@@ -351,13 +352,13 @@ s32 SceneTilemap_GetScrollDelta(void)
 void SceneTilemap_SetScrollSource(struct TilemapScrollSource *source)
 {
     if (SceneTilemap_IsActive())
-        ((struct TilemapPanel *)gSceneCamera)->scrollSource = source;
+        gSceneCamera->scrollSource = source;
 }
 
 void SceneTilemap_CopyScrollSourceState(struct TilemapScrollSource *dst)
 {
     if (SceneTilemap_IsActive()) {
-        *dst = *((struct TilemapPanel *)gSceneCamera)->scrollSource;
+        *dst = *gSceneCamera->scrollSource;
     }
 }
 
@@ -366,7 +367,7 @@ s32 SceneTilemap_GetScrollLimit(void)
     if (!SceneTilemap_IsActive())
         return -1;
     else
-        return ((struct TilemapPanel *)gSceneCamera)->scroll.width - 12;
+        return gSceneCamera->scroll.width - 12;
 }
 
 /* The two panel backgrounds (script keyword 'c' 0 and 1), the file's .data (08606550). Each has

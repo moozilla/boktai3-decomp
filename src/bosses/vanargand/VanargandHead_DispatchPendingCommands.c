@@ -1,6 +1,6 @@
 #include "bosses/vanargand/scene_departure_display.h"
+#include "engine/video/render.h"
 
-extern u16 gBgPaletteBank4[4][16];
 void VanargandHead_SetMotionMode(void *, u32);
 
 struct PendingCommand {

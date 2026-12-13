@@ -4,7 +4,7 @@
 #include "effects/particles/scene_debris_types.h"
 static inline void ProjectToScreen(struct ScenePoolVec32 *pos, struct SceneVec *screen)
 {
-    screen->x = (pos->x >> 12) - gSceneCamera->x;
+    screen->x = (pos->x >> 12) - gSceneCamera->scroll.x;
     {
         s32 y = pos->y;
         screen->y = ((pos->z + y) >> 12) + 96;
