@@ -9,7 +9,10 @@ import unittest
 from . import project
 
 HARNESS = project.ROOT / "tools/emu/harness"
-needs_harness = unittest.skipUnless(os.access(HARNESS, os.X_OK), "needs the local mGBA harness")
+# Each probe boots the cartridge (about 1-3 s), so these run only on request:
+# BOKTAI3_EMU_TESTS=1, or tools/test_all.py --emu.
+needs_harness = unittest.skipUnless(os.access(HARNESS, os.X_OK) and os.environ.get("BOKTAI3_EMU_TESTS"),
+                                    "needs the local mGBA harness and BOKTAI3_EMU_TESTS=1")
 
 
 def probes(image, **extra):

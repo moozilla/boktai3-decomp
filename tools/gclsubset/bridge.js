@@ -1,7 +1,12 @@
 // Compile a JSON request on stdin. Python owns the ROM, paths and placement.
 // For recovery, only the decoder sees the original bytes. The linker always
 // gets freshly compiled declarations in the order supplied by the caller.
+// An unchanged declaration's bytes may come from build/gcl/compiled/, keyed by
+// its source, the bindings and every compiler file, so a hit equals a compile.
 "use strict";
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
 const {check} = require("./model");
 const {decode} = require("./decode");
 const {parse, print} = require("./source");
@@ -226,8 +231,41 @@ function packets(source, positions, spans, symbols) {
   return items;
 }
 
+// Memoized compile of declarations that are neither inspected nor edited.
+function compiledCache(bindings) {
+  const dir = path.resolve(__dirname, "../../build");
+  if (!fs.existsSync(dir)) return null;
+  const hash = crypto.createHash("sha256");
+  for (const name of fs.readdirSync(__dirname).filter(n => n.endsWith(".js")).sort())
+    hash.update(name + "\0").update(fs.readFileSync(path.join(__dirname, name)));
+  hash.update(JSON.stringify(bindings ?? null));
+  const file = path.join(dir, "gcl/compiled", hash.digest("hex") + ".json");
+  const key = (id, source) => id + ":" + crypto.createHash("sha1").update(source).digest("hex");
+  let entries = {};
+  try { entries = JSON.parse(fs.readFileSync(file, "utf8")); } catch { /* cold */ }
+  let added = 0;
+  return {
+    get(id, source) {
+      const hit = entries[key(id, source)];
+      return hit && {locals: hit[0], bytes: Buffer.from(hit[1], "base64")};
+    },
+    put(id, source, locals, bytes) {
+      entries[key(id, source)] = [locals, bytes.toString("base64")];
+      added++;
+    },
+    save() {
+      if (!added) return;
+      fs.mkdirSync(path.dirname(file), {recursive: true});
+      const temp = file + "." + process.pid;
+      fs.writeFileSync(temp, JSON.stringify(entries));
+      fs.renameSync(temp, file);
+    },
+  };
+}
+
 function assemble({units, slots, symbols:bindings, details, placement}) {
   const symbols = new Symbols(bindings);
+  const cache = placement ? null : compiledCache(bindings);
   const requested = details ? new Set(details) : null;
   const order = [], records = [];
   let main;
@@ -236,6 +274,16 @@ function assemble({units, slots, symbols:bindings, details, placement}) {
     const want = !requested || requested.has(id);
     try {
       const input = unit.code ? Buffer.from(unit.code, "base64") : null;
+      const plain = cache && !want && !input && typeof unit.source === "string";
+      const hit = plain && cache.get(id, unit.source);
+      if (hit) {
+        if (id) order.push({id, locals:hit.locals, bytes:hit.bytes});
+        else {
+          check(!main, "duplicate main");
+          main = hit.bytes;
+        }
+        continue;
+      }
       const spans = want ? [] : null, positions = want ? [] : null;
       const edit = placement ? placePlayer(unit, symbols, placement) : null;
       const source = input ? print(decode(input, id || null, unit.locals, spans), symbols)
@@ -243,6 +291,7 @@ function assemble({units, slots, symbols:bindings, details, placement}) {
       const proc = parse(source, symbols, positions);
       check(proc.id === (id || null), "wrong declaration, expected " + (id ? "proc " + id : "main"));
       const bytes = Buffer.from(compile(proc));
+      if (plain) cache.put(id, unit.source, proc.locals, bytes);
       if (input) {
         check(proc.locals === unit.locals && bytes.equals(input), "source did not reproduce original block");
       } else if (want) {
@@ -266,6 +315,7 @@ function assemble({units, slots, symbols:bindings, details, placement}) {
       throw new Error((id ? "proc " + id : "main") + " " + error.message);
     }
   }
+  cache?.save();
   if (slots === null) return {records, directory:"", code:""}; // inspect a single edited source
   check(main, "missing main");
   const bank = link(slots, order, main);

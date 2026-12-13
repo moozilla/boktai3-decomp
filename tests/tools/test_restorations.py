@@ -13,6 +13,7 @@ from tools.trans import strings
 
 
 class Restorations(unittest.TestCase):
+    @unittest.skipUnless(restorations.REVISION.is_file(), "the local after-count rewording is not present")
     def test_new_reading_is_optional_and_respects_message_boundaries(self):
         rows = strings.edits_from_file(restorations.REVISION)
         self.assertEqual(len(rows), 32)

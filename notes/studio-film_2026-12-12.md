@@ -64,7 +64,7 @@ Assuming a read on every picture would yield 1,258 + 7,265 + 1 = 8,524.
 To calibrate this, compare six consecutive Wasm screens at each of
 18 positions against decoded mGBA video from the same inputs.
 For each input, compare its 240 × 160 RGB image to the movie picture
-and to the three neighbours on each side. Mean absolute error over
+and to the three neighbors on each side. Mean absolute error over
 all channels fell from 10.85 to 3.30 on a 0–255 scale when the current
 read was included. Compression and chroma subsampling remain. Static
 frames often tie. The actual pixel test uses the raw games.
