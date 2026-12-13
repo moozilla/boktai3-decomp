@@ -88,6 +88,22 @@ its spelling, so each one is a question, not a verdict:
   for the measured exception for the combined pause operation. Parked constants are charged
   by source uses (at least one per binding). The steering-debt subtotal sums both spellings.
   literal_params() retains the legacy definition inventory for historical comparisons.
+* `empty-loop-body`: a for/while/do loop whose body is empty or only `DEBUG_PRINT();` and whose
+  header waits on nothing outside it (no register, global or call), so it counts a local and
+  throws the count away. Busy waits, searches (`keys[j] != key`) and reductions of a value set
+  before the loop (`for (; n > 99; n -= 100);`) are ordinary C.
+
+Four more come from helper_sites(), a pass over the static inlines (and store macros) a unit can
+see, reported at each call, because the steering a match depends on sits behind the call:
+
+* `selector-param`: a constant argument for a parameter the inline only tests (`if (style ==
+  GRAB)`, `offset == 0x2D4 ? a : b`), when no call anywhere passes a runtime value there.
+* `store-helper`: a helper that only stores its argument through a pointer (`*slot = value`, a
+  cast member view, `bits |= *field; *field = bits`) or a store macro through a temporary pointer
+  (`GameState_Store`). A plain member setter (`p->duration = value`) is not one.
+* `field-address`: a helper that returns, or writes through an out-pointer, the address of a
+  member of its argument's own object (`return &actor->base.colliderA;`).
+* `single-use-predicate`: the only call of a unit's own inline that turns a condition into 0 or 1.
 
 Warnings don't lower a score. The order of work is errors to zero, then warnings to zero, adding
 none. A warning is silenced the way a linter's is, by a `concession-ok(kind): reason` comment, and
@@ -111,9 +127,11 @@ EXCUSABLE = ("debug-nop", "empty-loop", "empty-if", "single-use-macro", "volatil
 SCORED = HARD + EXCUSABLE
 COMPILER = ("dead-code", "proved-zero")  # found by tools/deadcode.py, not by sites()
 TREE = ("literal-param",)  # found by literal_params(), a pass over the whole tree, not by sites()
+# found by helper_sites(), at each call of a static inline or store macro the unit can see
+HELPER = ("selector-param", "store-helper", "field-address", "single-use-predicate")
 WARN = COMPILER + ("once-loop", "stmt-expr", "const-local", "literal-local", "addr-deref",
         "subtract-negative", "duplicate-branches", "placeholder-name", "volatile-view", "local-union",
-        "dead-local-update", "register-local") + TREE
+        "dead-local-update", "register-local", "empty-loop-body") + TREE + HELPER
 TRACKED = ("goto",)
 # words that make a concession-ok reason an admission of steering rather than a claim about the original
 ADMISSION = re.compile(
@@ -484,6 +502,50 @@ def _warn_sites(code: str, weights, loops_only=False):
     for offset in _duplicate_branches(code, source):
         yield offset, "duplicate-branches"
     yield from _once_loops(code)
+    yield from _empty_loop_bodies(code)
+
+
+_LOOP_HEAD = re.compile(r"\b(?P<kind>for|while)\s*\(")
+_NOTHING = re.compile(r"\s*(?:;|\{\s*(?:DEBUG_PRINT\s*\([^()]*\)\s*;\s*)?\})")
+# a wait for something outside the loop: a hardware register, a global an interrupt sets, a call
+_WAIT = re.compile(r"\bREG_\w+|\bg[A-Z]\w*|\bv[us](?:8|16|32)\b|\bvolatile\b|\b[A-Za-z_]\w*\s*\(")
+
+
+def _empty_loop_bodies(code: str):
+    """(offset, "empty-loop-body") for each for/while/do loop in CODE whose body is empty or only
+    `DEBUG_PRINT();` and whose header waits on nothing outside the loop (no register, global or
+    call): the loop counts a local and throws the count away. `do { } while (0)` is the scored
+    `empty-loop`. A busy wait (`while (REG_DMA3CNT_H & 0x8000) {}`), a search
+    (`for (j = 0; j < n && keys[j] != key; j++);`) and a `for` with no initializer, which reduces
+    a value set before it, are ordinary C."""
+    for m in _LOOP_HEAD.finditer(code):
+        depth, i = 1, m.end()
+        while i < len(code) and depth:
+            depth += {"(": 1, ")": -1}.get(code[i], 0)
+            i += 1
+        header = code[m.end():i - 1]
+        if m["kind"] == "while" and code[:m.start()].rstrip().endswith("}"):
+            # the tail of a do-while: its body is the block before it
+            end = len(code[:m.start()].rstrip()) - 1
+            depth, j = 0, end
+            while j >= 0:
+                depth += {"}": 1, "{": -1}.get(code[j], 0)
+                if not depth:
+                    break
+                j -= 1
+            if not re.search(r"\bdo\s*$", code[:j]) or not _NOTHING.fullmatch(code[j:end + 1]):
+                continue
+            if re.fullmatch(r"\s*0\s*", header):
+                continue  # the scored empty-loop
+            start = j
+        elif _NOTHING.match(code, i):
+            start = m.start()
+        else:
+            continue
+        if m["kind"] == "for" and (re.match(r"\s*;", header) or re.search(r"\[|&&|\|\|", header)):
+            continue  # a search (`tbl[j] != key`) or a reduction of a value set before the loop
+        if not _WAIT.search(header):
+            yield start, "empty-loop-body"
 
 
 def _once_loops(code: str):
@@ -1030,6 +1092,308 @@ def _is_constant_arg(arg):
     return bool(re.search(r"\w", arg) and _CONSTANT_ARG.fullmatch(arg))
 
 
+# --- helper kinds: steering moved behind an inline's call boundary --------------------------
+# A pass like literal_argument_sites: facts about every static inline (and statement-expression
+# macro) a unit can see, then a check of each call. See HELPER below for the kinds.
+
+# a 0-or-1 predicate: local declarations, then `if (c) return 1; return 0;` (either way round) or
+# `return c ? 1 : 0;`
+_TRUE, _FALSE = r"(?:1|TRUE)", r"(?:0|FALSE)"
+_PREDICATE = re.compile(
+    r"\{\s*(?:(?:const\s+)?(?:struct\s+)?\w+\s*\**\s*[A-Za-z_]\w*\s*(?:=[^;{}]+)?;\s*)*"
+    r"(?:if\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*\{?\s*return\s+(?:%s|%s)\s*;\s*\}?\s*return\s+(?:%s|%s)\s*;"
+    r"|return\s+[^;?]+\?\s*%s\s*:\s*%s\s*;)\s*\}" % (_TRUE, _FALSE, _FALSE, _TRUE, _TRUE, _FALSE))
+_PARAM = re.compile(r"\s*(?:const\s+)?(?:(?:struct|union|enum)\s+)?(?:unsigned\s+|signed\s+)?\w+"
+                    r"(?:\s+const)?\s*(?P<stars>(?:\*\s*(?:const\s*)?)*)(?P<name>[A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*")
+_CONDITION_HEAD = re.compile(r"\b(?:if|while|switch)\s*\(")
+_COMPARE = r"(?:==|!=|<=|>=|<|>|&(?!&))"
+# the access path of a member with constant subscripts only: `->base.colliderA`, `.slots[2]`
+_MEMBER_PATH = r"(?:\s*(?:->|\.)\s*[A-Za-z_]\w*(?:\s*\[\s*(?:" + _LITERAL_DIGITS + r"|[A-Z][A-Z0-9_]*)\s*\])*)+"
+
+
+def _parameters(params: str) -> list:
+    """[(name, pointer depth)] for a parameter list ([] for `void`); None where it can't be read."""
+    out = []
+    for param in params.split(","):
+        if param.strip() in ("", "void", "..."):
+            continue
+        m = _PARAM.fullmatch(param)
+        out.append((m["name"], m["stars"].count("*")) if m else (None, 0))
+    return out
+
+
+def _condition_spans(body: str):
+    """(start, end) of each if/while/switch condition and each `?:` test in BODY."""
+    for head in _CONDITION_HEAD.finditer(body):
+        args, end = _arguments(body, head.end())
+        if args is not None:
+            yield head.end(), end - 1
+    for q in re.finditer(r"\?", body):
+        # the test of a conditional expression runs back to the `(`, `=`, `,` or `return` before it
+        depth, i = 0, q.start() - 1
+        while i >= 0:
+            ch = body[i]
+            if ch == ")":
+                depth += 1
+            elif ch == "(":
+                if not depth:
+                    break
+                depth -= 1
+            elif not depth and (ch in ",;{}" or body[max(0, i - 5):i + 1] == "return" or ch == "=" and
+                                body[i - 1:i] not in ("=", "!", "<", ">") and body[i + 1:i + 2] != "="):
+                break
+            i -= 1
+        yield i + 1, q.start()
+
+
+def _selector_parameters(body: str, params) -> dict[int, str]:
+    """{index: name} of the scalar parameters BODY only tests: every use is in a branch condition
+    (if, while, switch, `?:`), alone, negated or compared with a constant. A caller that passes a
+    constant there picks the branch at compile time, out of the reader's sight."""
+    spans = list(_condition_spans(body))
+    out = {}
+    for index, (name, depth) in enumerate(params):
+        if not name or depth:
+            continue
+        uses = list(re.finditer(r"(?<![\w.>])%s\b" % re.escape(name), body))
+        if not uses:
+            continue
+        constant = r"(?:%s|[A-Z][A-Z0-9_]*|\(\s*[A-Z][A-Z0-9_]*(?:\s*\|\s*[A-Z][A-Z0-9_]*)*\s*\))" % _LITERAL
+        tested = re.compile(r"(?:%s\s*%s\s*|!\s*)?%s(?:\s*%s\s*%s)?" % (
+            constant, _COMPARE, re.escape(name), _COMPARE, constant))
+        for use in uses:
+            span = next(((a, b) for a, b in spans if a <= use.start() < b), None)
+            if span is None:
+                break
+            # the use with its comparison must be a whole operand of the condition
+            ok = False
+            for m in tested.finditer(body, span[0], span[1]):
+                if m.start() <= use.start() < m.end():
+                    before = body[span[0]:m.start()].rstrip()
+                    after = body[m.end():span[1]].lstrip()
+                    ok = (not before or before[-1] in "(!" or before.endswith(("&&", "||"))) and \
+                         (not after or after[0] == ")" or after.startswith(("&&", "||")))
+                    break
+            if not ok:
+                break
+        else:
+            out[index] = name
+    return out
+
+
+_STORE_TARGET = r"(?:\*\s*\(?\s*{p}\s*\)?|\(?\s*(?:\(\s*[^()]*\*\s*\)\s*)?&?\s*\(?\s*{p}" + _MEMBER_PATH + r"\s*\)?" \
+                + r"(?:\s*\)\s*->\s*\w+)?)"
+
+
+def _store_helper(body: str, params) -> bool:
+    """True when BODY is only a store of a parameter through a pointer parameter: `*slot = value;`,
+    `p->field = value;` through a cast view, or the reversed flag merge `bits |= *field; *field = bits;`.
+    The plain member setter `p->field = value;` is not one: a caller usually varies the value."""
+    body = re.sub(r"\s+", " ", body.strip().strip("{}")).strip()
+    names = [n for n, _ in params if n]
+    pointers = [n for n, d in params if n and d]
+    for p in pointers:
+        for v in names:
+            if v == p:
+                continue
+            value = r"(?:\(\s*[\w\s*]+\)\s*)?%s" % re.escape(v)
+            if re.fullmatch(r"\*\s*%s\s*=\s*%s\s*;" % (re.escape(p), value), body):
+                return True
+            # a member store written through a cast: ((struct T *)&p->x)->y = value
+            if re.fullmatch(r"\(\s*\(\s*[^()]*\*\s*\)\s*&\s*%s%s\s*\)\s*->\s*\w+\s*=\s*%s\s*;"
+                            % (re.escape(p), _MEMBER_PATH, value), body):
+                return True
+            if re.fullmatch(r"%s\s*[|&^+]=\s*\*\s*%s\s*;\s*\*\s*%s\s*=\s*%s\s*;"
+                            % (re.escape(v), re.escape(p), re.escape(p), re.escape(v)), body):
+                return True
+    return False
+
+
+_OWN_MEMBER = (r"\s*[A-Za-z_]\w*(?:\s*\[\s*(?:" + _LITERAL_DIGITS + r"|[A-Z][A-Z0-9_]*)\s*\])*"
+               r"(?:\s*\.\s*[A-Za-z_]\w*(?:\s*\[\s*(?:" + _LITERAL_DIGITS + r"|[A-Z][A-Z0-9_]*)\s*\])*)*")
+
+
+def _field_address(body: str, params) -> bool:
+    """True when the helper hands back the address of a member of a pointer parameter: it returns
+    `&p->member` (directly or through a local set to it) or stores it through a `T **` parameter.
+    The caller then reads or writes the member through the pointer instead of naming it. A
+    subscript that varies (`&p->items[i]`) is ordinary indexing, not counted."""
+    pointers = [n for n, d in params if n and d]
+    outs = [n for n, d in params if n and d >= 2]
+    for p in pointers:
+        # a member of the argument's own object: past the first `->`, only `.` and constant
+        # subscripts (`&e->target.actor->position` is a member of another object)
+        address = r"&\s*\(?\s*%s\s*->%s\s*\)?(?!\s*(?:->|\.|\[))" % (re.escape(p), _OWN_MEMBER)
+        if re.search(r"\breturn\s+%s\s*;" % address, body):
+            return True
+        for local in re.finditer(r"\*\s*([A-Za-z_]\w*)\s*=\s*%s\s*;" % address, body):
+            if re.search(r"\breturn\s+%s\s*;" % re.escape(local[1]), body):
+                return True
+        for out in outs:
+            if re.search(r"\*\s*%s\s*=\s*%s\s*;" % (re.escape(out), address), body):
+                return True
+    return False
+
+
+# a statement-expression macro that stores through a temporary pointer to its target:
+# `({ __typeof__(&x) t = &x; *t = (value); })` (GameState_Store)
+_STORE_MACRO = re.compile(r"\(\s*\{\s*[^;{}]*?\b(?P<tmp>[A-Za-z_]\w*)\s*=\s*&[^;{}]+;\s*\*\s*(?P=tmp)\s*=[^;{}]+;\s*\}\s*\)")
+
+
+def _helper_facts(text: str) -> dict:
+    """{name: (facts, excused kinds)} for the static inlines and store macros TEXT defines.
+    FACTS is {"selector": {index: name}, "store": bool, "address": bool, "predicate": bool,
+    "literal": {index} (arguments literal-param already charges)}."""
+    code = _QUOTED.sub(_blank, strip(text))
+    ok = allows(text)
+    literal = {offset: params for _, offset, params in _inline_definitions(code)}
+    out = {}
+    for m in _INLINE_DEF.finditer(code):
+        body = code[m.end() - 1:_scope_end(code, m.end()) + 1]
+        params = _parameters(m["params"])
+        line = _line(code, m.start("name"))
+        excused = {k for k in HELPER if k in ok.get(line, {})}
+        out[m["name"]] = ({"selector": _selector_parameters(body, params), "store": _store_helper(body, params),
+                           "address": _field_address(body, params), "predicate": bool(_PREDICATE.fullmatch(body.strip())),
+                           "literal": set(literal.get(m.start("name"), {})), "line": line}, excused)
+    for macro in _MACRO_DEF.finditer(code):
+        define = _FUNCTION_DEFINE.fullmatch(macro[0].replace("\\\n", " "))
+        if define and _STORE_MACRO.search(define[3]):
+            line = _line(code, macro.start())
+            out[define[1]] = ({"selector": {}, "store": True, "address": False, "predicate": False,
+                               "literal": set(), "line": line, "macro": True},
+                              {k for k in HELPER if k in ok.get(line, {})})
+    return out
+
+
+@lru_cache(maxsize=4096)
+def _header_helper_facts(path, mtime, size):
+    text = path.read_text(errors="replace")
+    return _helper_facts(text), _INCLUDE.findall(strip(text))
+
+
+_selector_cache: dict[str, set] = {}  # root -> {(name, index)} that some call passes a runtime value
+
+
+def _selector_runtime(root) -> set:
+    """{(name, index)} for each selector parameter (see _selector_parameters) of a header inline
+    that at least one call in the tree passes a runtime value: the helper then makes a real
+    decision, and a constant at another call reads like any other argument. Calls in a file that
+    defines its own inline of that name are that file's business."""
+    key = str(root)
+    if key not in _selector_cache:
+        index = _tree_index(root)
+        texts = index["texts"]
+        facts = {rel: _helper_facts(text) for rel, text in texts.items()
+                 if "inline" in text and not is_library(rel)}
+        selectors = {name for found in facts.values() for name, (f, _) in found.items() if f["selector"]}
+        runtime = set()
+        for rel, text in texts.items():
+            names = selectors & index["called"][rel]
+            if not names or is_library(rel):
+                continue
+            own = set(facts.get(rel, {}))
+            code = _QUOTED.sub(_blank, strip(text))
+            for m in re.finditer(r"\b(" + "|".join(sorted(names - own)) + r")\s*\(", code) if names - own else ():
+                args, end = _arguments(code, m.end())
+                if args is None or _BODY_START.match(code, end):
+                    continue
+                for rel2, found in facts.items():
+                    if m[1] in found and rel2.endswith(".h"):
+                        for i in found[m[1]][0]["selector"]:
+                            if i < len(args) and not _is_constant_arg(args[i]):
+                                runtime.add((m[1], i))
+        _selector_cache[key] = runtime
+    return _selector_cache[key]
+
+
+def helper_sites(path, text, root=None, *, headers=None) -> list[Site]:
+    """The helper kinds at each call in PATH (TEXT is its contents), resolving helpers in the unit
+    first, then in the project headers it includes (directly or not):
+
+    * `selector-param`: a constant argument for a parameter the inline only tests (`if (style ==
+      GRAB)`, `phase == PROBE ? 0x40 : 2`), when every call passes a constant there: each call
+      picks one path at compile time, out of the reader's sight.
+    * `store-helper`: a call to a helper that only stores its argument through a pointer
+      (`*slot = value`, a cast member view, `bits |= *field; *field = bits`) or a statement-expression
+      macro that stores through a temporary pointer (`GameState_Store`).
+    * `field-address`: a call to a helper that returns, or writes through an out-pointer, the address
+      of a member of its argument (`return &actor->base.colliderA;`).
+    * `single-use-predicate`: the only call of a unit's own static inline that just turns a
+      condition into 0 or 1 (`if (mask & flags) return 1; return 0;`, after optional locals).
+      Single-use inlines in general are not reported: about half of a sample were readable named
+      steps (notes/lint-gaps_2026-12-13.md).
+
+    A `concession-ok(kind)` at the definition excuses every call, as for literal-param."""
+    if not path or is_library(path):
+        return []
+    root = Path(root or Path(__file__).resolve().parent.parent)
+    local = _helper_facts(text)
+    definitions = {}
+    seen = {root / path}
+    headers = {} if headers is None else headers
+
+    def visit(parent, names):
+        for name in names:
+            key = parent, name
+            if key not in headers:
+                target = parent / name
+                if not target.is_file():
+                    target = root / "include" / name
+                if target.is_file():
+                    st = target.stat()
+                    headers[key] = target, _header_helper_facts(target, st.st_mtime_ns, st.st_size)
+                else:
+                    headers[key] = None
+            entry = headers[key]
+            if entry is None or entry[0] in seen:
+                continue
+            seen.add(entry[0])
+            visit(entry[0].parent, entry[1][1])
+            definitions.update(entry[1][0])
+
+    visit((root / path).parent, _INCLUDE.findall(strip(text)))
+    definitions.update(local)
+    code = _QUOTED.sub(_blank, strip(text))
+    ok = allows(text)
+    out, calls = [], {}
+    for call in _CALLED.finditer(code):
+        name = call[1]
+        if name not in definitions:
+            continue
+        start = code.rfind("\n", 0, call.start()) + 1
+        if re.match(r"\s*#\s*define\s+", code[start:call.start()]):
+            continue
+        args, end = _arguments(code, call.end())
+        if args is None or _BODY_START.match(code, end):
+            continue  # a definition
+        calls.setdefault(name, []).append((call, args))
+    for name, found in calls.items():
+        facts, excused = definitions[name]
+        single = name in local and facts["predicate"] and len(found) == 1
+        for call, args in found:
+            line = _line(code, call.start())
+            kinds = []
+            for index, param in facts["selector"].items():
+                if name not in local and (name, index) in _selector_runtime(root):
+                    continue  # a real decision: other calls pass a runtime value
+                if name in local and not all(i < len(a) and _is_constant_arg(a[i])
+                                             for i in (index,) for _, a in found):
+                    continue
+                if index < len(args) and index not in facts["literal"] and _is_constant_arg(args[index]):
+                    kinds.append(("selector-param", f"{name} argument {param}"))
+            if facts["store"]:
+                kinds.append(("store-helper", f"{name} only stores its argument"))
+            if facts["address"]:
+                kinds.append(("field-address", f"{name} hands back a member address"))
+            if single and not kinds:
+                kinds.append(("single-use-predicate", f"{name} has no other call"))
+            for kind, note in kinds:
+                out.append(Site(line, kind, kind in excused or kind in ok.get(line, {}), note,
+                                offset=call.start()))
+    return out
+
+
 def _annotation_sites(rel, text, params):
     if params is not None and "literal-param" in text and "concession-ok" in text:
         # A definition-level justification describes the helper contract even
@@ -1038,6 +1402,18 @@ def _annotation_sites(rel, text, params):
         return params + [Site(_line(code, offset), "literal-param", True)
                          for _, offset, _ in (*_inline_definitions(code), *_staged_macros(code))]
     return params
+
+
+def helper_definition_sites(text: str) -> list[Site]:
+    """Excused markers at the definition line of each helper TEXT defines, one per helper kind it
+    has, so `lint` accepts a definition-level concession-ok for a kind counted at the calls."""
+    out = []
+    for facts, _ in _helper_facts(text).values():
+        for kind, present in (("selector-param", facts["selector"]), ("store-helper", facts["store"]),
+                              ("field-address", facts["address"]), ("single-use-predicate", facts["predicate"])):
+            if present:
+                out.append(Site(facts["line"], kind, True))
+    return out
 
 
 def warnings(found) -> list[Site]:
@@ -1094,7 +1470,7 @@ def lint(text: str, path=None, *, single_use=frozenset(), compiler=None, tree=No
                 problems.append(f"{where}: {k} is never the original's C, so no comment excuses it")
             elif k not in EXCUSABLE + WARN:
                 problems.append(f"{where}: unknown concession kind {k!r} (one of {', '.join(EXCUSABLE + WARN)})")
-            elif k in COMPILER and compiler is None or k in TREE and tree is None:
+            elif k in COMPILER and compiler is None or k in TREE + HELPER and tree is None:
                 pass  # only a compile, or a pass over the tree, can say whether there is one here
             elif k not in used.get(line, set()) | used.get(line + 1, set()):
                 problems.append(f"{where}: concession-ok({k}) has no {k} on this line or the next to excuse")
@@ -1144,8 +1520,8 @@ def main(argv=None) -> int:
                  if f.suffix == ".c" and not rel.is_absolute() and not is_library(rel)]
         with ThreadPoolExecutor(args.jobs) as pool:
             events = dict(zip(units, pool.map(deadcode.unit, units)))
-    use_tree = not args.errors_only and (not args.kind or any(k in TREE for k in args.kind))
-    headers = {}
+    use_tree = not args.errors_only and (not args.kind or any(k in TREE + HELPER for k in args.kind))
+    headers, helper_headers = {}, {}
     totals: dict[str, int] = {}
     for f in files:
         text = f.read_text(errors="replace")
@@ -1157,7 +1533,8 @@ def main(argv=None) -> int:
         flags = cflags(text, rel)
         compiled = compiler_sites(rel, text, events=events.get(str(rel), ())) if use_compiler else None
         params = literal_argument_sites(rel, text, root, headers=headers) if use_tree else None
-        for s in sorted(found + (compiled or []) + (params or []), key=lambda s: (s.line, s.kind)) \
+        helpers = helper_sites(rel, text, root, headers=helper_headers) if use_tree else None
+        for s in sorted(found + (compiled or []) + (params or []) + (helpers or []), key=lambda s: (s.line, s.kind)) \
                 + ([flags] if flags else []):
             if s.excused or s.kind in TRACKED or (args.kind and s.kind not in args.kind):
                 continue
@@ -1170,7 +1547,7 @@ def main(argv=None) -> int:
                       f"{lines[s.line - 1].strip()[:100] if 0 < s.line <= len(lines) else ''}"
                       + (f"  ({s.note})" if s.note else "")
                       + (f"  ({s.weight} uses)" if s.weight > 1 else ""))
-        for problem in lint(text, rel, single_use=once or frozenset(), compiler=compiled if f.suffix == ".c" else None, tree=_annotation_sites(rel, text, params)):
+        for problem in lint(text, rel, single_use=once or frozenset(), compiler=compiled if f.suffix == ".c" else None, tree=_annotation_sites(rel, text, params) + (helpers or []) + helper_definition_sites(text) if use_tree else None):
             totals["bad-ignore"] = totals.get("bad-ignore", 0) + 1
             if not args.summary:
                 print(f"{problem.split(': ', 1)[0]}: error [bad-ignore] {problem.split(': ', 1)[1]}")

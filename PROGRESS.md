@@ -21,12 +21,17 @@ Without concessions: **99.979%**. With concessions (register pins, asm barriers 
 | `literal-local` | 1,469 (+33 excused) |
 | `duplicate-branches` | 0 (+21 excused) |
 | `local-union` | 11 (+2 excused) |
+| `empty-loop-body` | 8 |
 | `literal-param` | 2,846 (+209 excused) |
-| total | 4,405 |
+| `selector-param` | 59 |
+| `store-helper` | 155 |
+| `field-address` | 168 |
+| `single-use-predicate` | 196 |
+| total | 4,991 |
 
 Steering debt (parked constant uses and unresolved inline constant arguments): **4,388**.
 
-Source files with no warning: **4,910** of 5,972.
+Source files with no warning: **4,821** of 5,972.
 
 Nonmatching drafts (`#ifdef NONMATCHING`, not counted above): **0 functions**, 0.000% of code, mean fuzzy match 0.0%.
 
