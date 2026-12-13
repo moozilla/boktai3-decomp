@@ -73,7 +73,7 @@ u32 SceneActorTarget_TryStimulusRoute(void *object)
         u32 mask = 0x200;
         SceneActorChase_OrHalfFlags(&actor->base.motionFlags, mask);
     }
-    actor->base.field2C2 = 0x20;
+    actor->base.animationDurationScale = 0x20;
     {
         u32 mask = ROOM_ACTOR_STATUS_INTERACTING;
         actor->base.statusFlags |= mask;

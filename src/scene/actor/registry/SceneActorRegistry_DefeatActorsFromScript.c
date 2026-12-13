@@ -44,11 +44,11 @@ void SceneActorRegistry_DefeatActorsFromScript(void)
                     {
                         void (*defaultControl)(u8 *) = SceneActorControl_OnIdle;
                         u32 controlKind = 16;
-                        actor->base.field2B2 = 1;
+                        actor->base.controlEntered = 1;
                         actor->base.stepDone = 0;
                         actor->base.controlKind = controlKind;
                         actor->base.target = defaultControl;
-                        actor->base.field2C8 = 0;
+                        actor->base.controlFrame = 0;
                         {
                             u32 *pendingFlags = &actor->base.pendingControlFlags;
                             u32 mask = ~1;
@@ -59,13 +59,13 @@ void SceneActorRegistry_DefeatActorsFromScript(void)
                         actor->base.pendingControl = 0;
                         {
                             u32 state = 3;
-                            u8 *field = &actor->base.state2A8;
+                            u8 *field = &actor->base.state;
                             *field = state;
                         }
-                        actor->base.phase2A9 = 0;
-                        actor->base.behavior2AA = 0;
-                        actor->base.counter2AC = 0;
-                        actor->base.field2B1 = 1;
+                        actor->base.phase = 0;
+                        actor->base.behavior = 0;
+                        actor->base.stateTimer = 0;
+                        actor->base.stateEntered = 1;
                     }
                     SceneActorTerrain_DisableCollision(actor);
                     SceneActorRecord_RecordDefeat(actor);

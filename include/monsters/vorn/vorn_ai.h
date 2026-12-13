@@ -80,11 +80,11 @@ static inline u8 ContextFlags(u8 *p, u32 mask, u16 **out)
 
 static inline void Chase_SetState_1(struct ChaseActor *actor, u32 s, u32 p)
 {
-    actor->base.state2A8 = s;
-    actor->base.phase2A9 = p;
-    actor->base.behavior2AA = 0;
-    actor->base.counter2AC = 0;
-    actor->base.field2B1 = 1;
+    actor->base.state = s;
+    actor->base.phase = p;
+    actor->base.behavior = 0;
+    actor->base.stateTimer = 0;
+    actor->base.stateEntered = 1;
 }
 
 #endif /* GUARD_VORN_AI_H */

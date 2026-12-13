@@ -4,8 +4,8 @@
 
 void SceneActorControl_AdvancePhaseIfFlagged(struct ChaseActor *actor)
 {
-    if (actor->base.field2B1)
-        actor->base.field2B1 = 0;
+    if (actor->base.stateEntered)
+        actor->base.stateEntered = 0;
     if (SceneActorBehavior_MotionBits(2, actor))
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
 }

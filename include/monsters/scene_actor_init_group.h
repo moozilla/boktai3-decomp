@@ -54,7 +54,7 @@ static inline void MonsterInit_ReadTargeting(struct SceneActorChaseTracking *tar
     target->z = farRadius;
     target->limit = nearRadius * nearRadius;
     target->zSquared = farRadius * farRadius;
-    target->fieldEA = flags;
+    target->sightAngle = flags;
     if (MonsterInit_TestTargetingFlags(target, 4))
         target->range = target->limit;
     else

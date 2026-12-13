@@ -58,7 +58,7 @@ void SceneActorControl_ApplyRecoveryContact(struct ContactCollider *source,
     if (SceneActor_ActionsBlocked(a))
         return;
     if ((!SceneActor_ActionsBlocked(input)) && (contact.collider->contactFlags & 15)) {
-        input->base.counter304 = contact.collider->collisionId;
+        input->base.contactObjectId = contact.collider->collisionId;
         SceneActorChase_AndWordFlags(&input->base.statusFlags, ~0x1000000);
     }
     Collision_CalculateDamageResponse(source, contact.collider);

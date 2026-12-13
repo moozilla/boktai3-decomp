@@ -19,7 +19,7 @@ void SceneActorBehavior_ApplyContactReaction(struct ContactCollider *source,
         return;
     primary = &actor->colliderA;
     if (primary->responseValue) {
-        if (actor->field2E6) {
+        if (actor->hitCostFlags) {
             destination->cost = 0;
             destination->costFlags = 0;
         }
@@ -37,7 +37,7 @@ void SceneActorBehavior_ApplyContactReaction(struct ContactCollider *source,
     }
     Collision_CalculateDamageResponse(source, destination);
     destination->responseValue = source->responseValue;
-    actor->field2E6 = destination->costFlags;
+    actor->hitCostFlags = destination->costFlags;
     if ((u32)(actor->category - 18) <= 2 || actor->category == 23) {
         destination->responseParameter = source->responseParameter;
     } else if (ReadReactionFlags(0x40000, source)) {
@@ -64,7 +64,7 @@ void SceneActorBehavior_ApplyContactReaction(struct ContactCollider *source,
             destination->cost = 0;
             destination->responseParameter = 0;
             actor->reactionSoundVariant = 0;
-            actor->field2E6 = 1;
+            actor->hitCostFlags = 1;
         }
     }
     actor->reactionSoundVariant = destination->cost;

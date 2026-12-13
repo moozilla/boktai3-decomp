@@ -97,7 +97,7 @@ void SceneActorReaction_ApplyHitResponse(void *victim, s32 mode, struct ContactP
             }
             SceneActorChase_SetStatusFlags(a, 4);
             SceneActorChase_ClearWordFlags(&a->base.behaviorFlags, 0x400000);
-            state->base.field2C2 = 0x40;
+            state->base.animationDurationScale = 0x40;
             state->group.common.gate.flags = 0;
             state->group.common.gate.counter = 0;
             SceneActorChase_ClearBits(&state->base.motionFlags, 0x380);

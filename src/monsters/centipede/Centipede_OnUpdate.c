@@ -8,7 +8,7 @@ u32 Centipede_OnUpdate(void *object)
 {
     struct TentacleBody *body = object;
     Centipede_UpdatePendingVelocity(body);
-    Callback_InvokeActor(body, body->base.stateCallbacks[body->base.state2A8]);
+    Callback_InvokeActor(body, body->base.stateCallbacks[body->base.state]);
     SceneActorControl_DispatchControl(&body->base);
     Centipede_UpdateComponents(body);
     return 1;

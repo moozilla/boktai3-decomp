@@ -3,6 +3,6 @@
 
 u32 SceneBody_SetPositionTarget(struct SceneActorBody *body, u32 target)
 {
-    body->field24 = target;
+    body->positionTarget = target;
     return 1;
 }

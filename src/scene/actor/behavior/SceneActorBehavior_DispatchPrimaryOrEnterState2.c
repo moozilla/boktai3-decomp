@@ -10,6 +10,6 @@ void SceneActorBehavior_DispatchPrimaryOrEnterState2(struct ChaseActor *actor)
         SceneActorBehavior_OverrideBits(4, gPlayerSlotStatus)) {
         SceneActorTerrain_EnterState(actor, 2, 0, 1);
     } else {
-        Callback_InvokeActor(actor, actor->base.callbacks284[actor->base.behavior2AA]);
+        Callback_InvokeActor(actor, actor->base.actionCallbacks[actor->base.behavior]);
     }
 }

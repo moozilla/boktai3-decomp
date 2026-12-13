@@ -42,7 +42,7 @@ export default {
     p.caption('The Ghoul is still turning. Land one timed combo');
     yield* p.strike(opening, { combo: 3 });
     const actor = p.read(ghoul.id, 'struct RoomActor');
-    const complete = actor.health <= 0 && actor.state2A8 === 3;
+    const complete = actor.health <= 0 && actor.state === 3;
     if (complete) p.caption('Three contacts. The disc never leaves his hand');
     yield* p.wait(20);
     p.endFight(complete);

@@ -22,7 +22,7 @@ struct SceneActorBody {
     struct ContactPosition motion; /* +0x14: fourth halfword initializes to 0x10. */
     void *movementProbe;
     u16 probeExtentX, probeExtentZ;
-    u32 field24;
+    u32 positionTarget; /* followed while flags bit 2 is set (SceneBody_SetPositionTarget) */
     void *currentRoute;
     void *sprite;
     struct DisplayKeyframeState *keyframeDisplay;
@@ -50,7 +50,9 @@ struct SceneActorAttackParameters {
 struct SceneActorChaseTracking {
     struct SceneActorChaseTarget *target;
     struct ContactPosition destination;
-    u8 unknownC, heading, fieldEA, flags;
+    u8 unknownC, heading;
+    u8 sightAngle; /* half-width of the view cone a target must be inside (default 0x40) */
+    u8 flags;
     u16 x, z;
     u32 distance, range, limit, zSquared;
 };

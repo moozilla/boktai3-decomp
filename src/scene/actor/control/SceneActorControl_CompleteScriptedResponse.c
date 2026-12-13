@@ -14,7 +14,7 @@ void SceneActorControl_CompleteScriptedResponse(struct ChaseActor *actor, s32 fr
     s32 values[8];
     struct ScriptUtilityArguments arguments;
     u16 script;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 10);
         SceneActorPlacement_PlayCategoryEventSound((void *)actor);
         {
@@ -25,14 +25,14 @@ void SceneActorControl_CompleteScriptedResponse(struct ChaseActor *actor, s32 fr
     if (!Sprite_BlinkUntilExpired(actor->base.drawable, frame, 10, 30))
         return;
     actor->base.stepDone = 1;
-    script = (u16)actor->base.script1F8;
+    script = (u16)actor->base.defeatScript;
     if (script) {
         values[0] = actor->base.body.position.x;
         values[1] = actor->base.body.position.y;
         values[2] = actor->base.body.position.z;
-        values[3] = actor->base.parameters1FC[0];
-        values[4] = actor->base.parameters1FC[1];
-        values[5] = actor->base.parameters1FC[2];
+        values[3] = actor->base.scriptArguments[0];
+        values[4] = actor->base.scriptArguments[1];
+        values[5] = actor->base.scriptArguments[2];
         values[6] = actor->base.hitOwners;
         values[7] = actor->base.body.id;
         arguments.count = 8;

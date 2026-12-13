@@ -65,7 +65,7 @@ s32 SceneActorReaction_SetMotionMode(struct SceneActorBody *body, s32 mode, s32 
                                 }
                                 SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x100004);
                                 SceneActorChase_OrReactionFlags(actor, 0x400);
-                                actor->base.field2E6 = 0;
+                                actor->base.hitCostFlags = 0;
                                 {
                                     u32 mask = 0x2000;
                                     actor->base.behaviorFlags |= mask;
@@ -83,14 +83,14 @@ s32 SceneActorReaction_SetMotionMode(struct SceneActorBody *body, s32 mode, s32 
             first->responseParameter = 0;
             if (amplitude) {
                 actor->base.reactionSoundVariant = amplitude;
-                actor->base.field2E6 = 1;
+                actor->base.hitCostFlags = 1;
                 actor->base.hitOwners = 1;
                 actor->base.hitReactionFlags = 2;
                 actor->base.hitAttributes = 1;
                 SceneActorChase_OrReactionFlags(actor, 0x20);
             } else {
                 actor->base.reactionSoundVariant = 0;
-                actor->base.field2E6 = 0;
+                actor->base.hitCostFlags = 0;
                 actor->base.hitOwners = 0;
                 actor->base.hitReactionFlags = 0;
                 actor->base.hitAttributes = 0;

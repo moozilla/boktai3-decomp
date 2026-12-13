@@ -25,7 +25,7 @@ void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *actor)
                     return;
                 }
             }
-            ++actor->base.counter2AC;
+            ++actor->base.stateTimer;
         }
     }
 }

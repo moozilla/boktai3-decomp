@@ -19,7 +19,7 @@ void SceneActorReaction_UpdateRouteReturn(struct ChaseActor *actor)
         return;
     if ((u8)SceneActorReaction_BeginContactResponse(actor))
         return;
-    if ((s32)actor->base.counter2AC > 60) {
+    if ((s32)actor->base.stateTimer > 60) {
         SceneActorChase_ClearFlagComponent(
             (struct SceneActorChaseFlags16 *)&group->common.gate.flags, 6);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
@@ -29,5 +29,5 @@ void SceneActorReaction_UpdateRouteReturn(struct ChaseActor *actor)
         SceneActorChase_ArriveWithDirectFallback(actor);
         return;
     }
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }

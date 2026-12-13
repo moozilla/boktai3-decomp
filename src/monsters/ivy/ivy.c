@@ -86,7 +86,7 @@ static inline void Ivy_Hide(struct ChaseActor *actor)
 
 void Ivy_UpdateActiveState(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         ((struct IvyDrawable *)actor->base.drawable)->mode = 2;
         actor->base.colliderA.flags &= ~CONTACT_COLLIDER_DISABLED;
         actor->base.colliderA.flags |= CONTACT_COLLIDER_HIDDEN;
@@ -122,7 +122,7 @@ void Ivy_UpdateInactiveState(void)
 
 void Ivy_EnterDisabledState(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         ((struct IvyDrawable *)actor->base.drawable)->mode = 3;
         Ivy_Hide(actor);
         SceneActorAnimation_SelectDirectionalFlags(&actor->base, 20);
@@ -462,7 +462,7 @@ void SceneActorControl_UpdateAnimationTransition(struct ChaseActor *actor, s32 f
     struct DisplaySequenceState *animation =
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
 
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         SceneActorAnimation_SelectDirectionalFlags(&actor->base, 3);
         actor->base.restart = 0;
         Ivy_Hide(actor);
@@ -487,7 +487,7 @@ void SceneActorControl_UpdateAnimationTransition(struct ChaseActor *actor, s32 f
 
 void Ivy_UpdateRestartFlags(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2))
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered))
         SceneActorAnimation_SelectDirectionalFlags(&actor->base, 0x10);
     if (actor->base.restart) {
         ActorStatus_SetDrawableFlags(actor, 1);
@@ -606,7 +606,7 @@ void Ivy_UpdateGrabAttack(struct ChaseActor *actor);
 void SceneActorControl_WaitForTarget(struct ChaseActor *actor)
 {
     struct Ivy *state = actor->base.context;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         ContactCollider_ClearFlags(&actor->base.colliderA, CONTACT_COLLIDER_DISABLED);
         ContactCollider_SetFlags(&actor->base.colliderA, CONTACT_COLLIDER_HIDDEN);
         HalfwordFlags_Clear(&actor->base.placementFlags, ROOM_ACTOR_PLACEMENT_HIDDEN);
@@ -615,11 +615,11 @@ void SceneActorControl_WaitForTarget(struct ChaseActor *actor)
         state->targetMissFrames++;
     else
         state->targetMissFrames = 0;
-    if ((s32)actor->base.counter2AC > 30 && state->targetMissFrames == 0) {
+    if ((s32)actor->base.stateTimer > 30 && state->targetMissFrames == 0) {
         SceneActorChase_SetState(actor, 3, 0, 0);
         SceneActorChase_SetControl(actor, Ivy_UpdateGrabAttack, 3);
     }
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }
 
 #define SceneActorControl_UpdateDirectionalIdle Ivy_UpdateActiveState
@@ -628,7 +628,7 @@ void SceneActorControl_UpdateTargetApproachPhase(struct ChaseActor *actor)
 {
     struct Ivy *state = actor->base.context;
 
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, SceneActorReaction_PlayHiddenCue, 0x2A);
         state->targetMissFrames = 0;
     }
@@ -639,7 +639,7 @@ void SceneActorControl_UpdateTargetApproachPhase(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, Ivy_UpdateActiveState, 0x22);
         SceneActorChase_SetBehavior(actor, 2);
     }
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }
 
 /* Arm the vine's hold: Ivy_UpdateHold takes over with state 0x25. The
@@ -653,13 +653,13 @@ void Ivy_WaitForHold(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, Ivy_UpdateHold, 0x25);
         SceneActorChase_SetPhase(actor, 2, 1);
     } else
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
 }
 
 void Ivy_ClearAnimationRestartFlag(struct ChaseActor *actor)
 {
-    if (actor->base.field2B1)
-        actor->base.field2B1 = 0;
+    if (actor->base.stateEntered)
+        actor->base.stateEntered = 0;
 }
 
 /* Count frames; after 30, restart the phase (the count still advances).
@@ -669,12 +669,12 @@ void Ivy_ClearAnimationRestartFlag(struct ChaseActor *actor)
 
 void Ivy_WaitThenResetPhase(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         DEBUG_PRINT();
     }
-    if ((s32)actor->base.counter2AC > 30)
+    if ((s32)actor->base.stateTimer > 30)
         Ivy_ResetPhase((u8 *)actor);
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }
 
 void Ivy_BeginRelease(struct ChaseActor *actor);
@@ -705,25 +705,25 @@ void Ivy_WaitThenResumeActive(struct ChaseActor *actor)
 void Ivy_WaitLimitThenResetPhase(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         DEBUG_PRINT();
     }
-    if (group->common.gate.duration <= (s32)actor->base.counter2AC)
+    if (group->common.gate.duration <= (s32)actor->base.stateTimer)
         Ivy_ResetPhase((u8 *)actor);
     else
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
 }
 
 void SceneActorTerrain_DisableCollision(void *);
 
 void SceneActorControl_HideAndDisableCollision(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         ActorStatus_SetDrawableFlags(actor, 1);
         SceneActorTerrain_EnterState(actor, 3, 0, 0);
         SceneActorTerrain_DisableCollision(actor);
     }
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }
 
 void Ivy_UpdateRestartFlags(struct ChaseActor *actor);
@@ -761,9 +761,9 @@ static void *sIvyCallbacks294[] = {
 
 void Ivy_InitControlPresets(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = sIvyActionHandlers;
+    actor->base.actionCallbacks = sIvyActionHandlers;
     actor->base.behaviorCallbacks = sIvyBehaviorHandlers;
-    actor->base.callbacks294 = sIvyCallbacks294;
+    actor->base.hidingCallbacks = sIvyCallbacks294;
 }
 
 void SceneActorControl_UpdateAnimationTransition(struct ChaseActor *actor, s32 frame);
@@ -1058,7 +1058,7 @@ s32 Ivy_UpdateColliderPosition(struct ChaseActor *actor);
 s32 Ivy_Update(struct ChaseActor *actor)
 {
     Ivy_SetAuxiliaryColliderFlag(actor);
-    Callback_InvokeActor(actor, actor->base.stateCallbacks[actor->base.state2A8]);
+    Callback_InvokeActor(actor, actor->base.stateCallbacks[actor->base.state]);
     SceneActorControl_DispatchControl(actor);
     Ivy_UpdateColliderPosition(actor);
     return 1;
@@ -1187,9 +1187,9 @@ static inline void IvyInit_InitializeBody(void *object, u32 *fill)
     arg0->base.behaviorFlags = 0;
     arg0->base.statusFlags = 0;
     arg0->base.enabled = 0;
-    arg0->base.field2E8 = 8;
+    arg0->base.bounceTenths = 8;
     arg0->base.placementFlags = Script_GetKeywordValue(0x4D, 0);
-    arg0->base.field2C2 = 0x40;
+    arg0->base.animationDurationScale = 0x40;
     MonsterInit_ClearPosition(fill, &origin);
     mode = Script_GetKeywordValue(0x4E, 0);
 
@@ -1210,7 +1210,7 @@ static inline void IvyInit_InitializeBody(void *object, u32 *fill)
     if (Script_GetKeywordValue(0x62, 0))
         MonsterInit_SetStatusFlags(arg0, 0x200);
     scriptParameter = (u16)Script_GetKeywordValue(0x46, 0);
-    arg0->base.script1F0 = scriptParameter;
+    arg0->base.actionScript = scriptParameter;
     scriptParameter = (u16)Script_GetKeywordValue(0x52, 0);
     arg0->base.scriptId = scriptParameter;
 

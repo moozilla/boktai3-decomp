@@ -44,7 +44,7 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     u16 *motionFlags;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
         SceneActorContact_ResetEntry(actor);
     }
@@ -62,7 +62,7 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
             return;
         }
     }
-    if (actor->base.counter2AC == 30) {
+    if (actor->base.stateTimer == 30) {
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
         if (SceneActorChase_FlagComponentBits((struct SceneActorChaseFlags16 *)motionFlags,
                                               0x1000)) {
@@ -71,7 +71,7 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
             return;
         }
     }
-    if (((s32)actor->base.counter2AC) > 60) {
+    if (((s32)actor->base.stateTimer) > 60) {
         SceneActorTerrain_EnterState(actor, 0, 0, 7);
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         group->destination->pad = 1;
@@ -98,5 +98,5 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
             }
         }
     } else
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
 }

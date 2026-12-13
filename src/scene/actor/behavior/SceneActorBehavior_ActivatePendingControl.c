@@ -35,11 +35,11 @@ void SceneActorBehavior_ActivatePendingControl(struct RoomActor *actor)
     *flags &= clear;
     control = actor->pendingControl;
     kind = actor->pendingControlKind;
-    actor->field2B2 = 1;
+    actor->controlEntered = 1;
     actor->stepDone = 0;
     actor->controlKind = kind;
     actor->target = control;
-    actor->field2C8 = 0;
+    actor->controlFrame = 0;
     *flags &= clear;
     {
         unsigned long long offset = 0x82;

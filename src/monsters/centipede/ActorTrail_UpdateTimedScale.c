@@ -19,7 +19,7 @@ void ActorTrail_UpdateTimedScale(struct ChaseActor *actor)
     trail = actor->base.context;
     if (trail->timer > 0) {
         if (trail->timer <= CENTIPEDE_RECOVERY_FINAL_PHASE_FRAMES)
-            actor->base.field2C2 = 32;
+            actor->base.animationDurationScale = 32;
         else {
             if ((s16)actor->base.heightOffset == 0 && actor->base.secondaryMotion.y == 0) {
                 if (trail->soundDelay)
@@ -27,8 +27,8 @@ void ActorTrail_UpdateTimedScale(struct ChaseActor *actor)
                 else if (Mod(trail->timer, CENTIPEDE_RECOVERY_PULSE_PERIOD) == 0)
                     Sound_PlaySong(CENTIPEDE_RECOVERY_PULSE_SOUND);
             }
-            actor->base.field2C2 = Div(64, 3);
+            actor->base.animationDurationScale = Div(64, 3);
         }
     } else
-        actor->base.field2C2 = 64;
+        actor->base.animationDurationScale = 64;
 }

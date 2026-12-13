@@ -26,7 +26,7 @@ void Ghoul_OnAttackCollision(struct ContactCollider *unused, struct ContactColli
     int mask;
     u32 *flags;
     if ((SceneActor_ActionsBlocked(actor) == 0) && (contact->contactFlags & 0xF)) {
-        actor->base.counter304 = contact->collisionId;
+        actor->base.contactObjectId = contact->collisionId;
         flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
         *flags &= mask;
@@ -115,14 +115,14 @@ void Ghoul_UpdateAimedDiscThrow(struct ChaseActor *actor)
 
 void Ghoul_UpdateIdleState(struct ChaseActor *actor)
 {
-    if (actor->base.field2B2 != 0)
-        actor->base.field2B2 = 0;
+    if (actor->base.controlEntered != 0)
+        actor->base.controlEntered = 0;
 }
 
 void Ghoul_UpdateStandingState(struct ChaseActor *actor)
 {
-    if (actor->base.field2B2 != 0)
-        actor->base.field2B2 = 0;
+    if (actor->base.controlEntered != 0)
+        actor->base.controlEntered = 0;
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
 }
 
@@ -145,7 +145,7 @@ void Ghoul_TurnTowardRoute(struct ChaseActor *actor)
         actor->base.body.direction =
             (SceneActorTurn_Cardinal(actor->base.body.direction) << 6) - 0x40;
         direction = SceneActorTurn_Cardinal(actor->base.body.direction);
-        if (actor->base.behavior2AA != 6 && actor->base.behavior2AA != 17 &&
+        if (actor->base.behavior != 6 && actor->base.behavior != 17 &&
             !SceneActorTurn_Flags(motionFlags, 0x4480)) {
             target = (((u16)Route_GetCurrentPointFacing(route) + 0x70) >> 5) & 7;
             actor->base.nextDirection = target;

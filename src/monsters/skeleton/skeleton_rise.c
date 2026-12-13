@@ -32,9 +32,9 @@ static inline void Skeleton_BeginDelayedTurn(void *obj, u32 saved, const u16 *ra
             struct SceneActorChaseSavedControl *savedControl = &group->response.saved;
             savedControl->control = actor->base.target;
             savedControl->kind = actor->base.controlKind;
-            savedControl->state = actor->base.state2A8;
-            savedControl->phase = actor->base.phase2A9;
-            savedControl->behavior = actor->base.behavior2AA;
+            savedControl->state = actor->base.state;
+            savedControl->phase = actor->base.phase;
+            savedControl->behavior = actor->base.behavior;
         }
         group->turn.savedDirection = saved;
         SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
@@ -85,7 +85,7 @@ static inline void Skeleton_ArriveAfterDelay(void *obj)
         }
         Skeleton_BeginDelayedTurn(obj, actor->base.body.direction, randomSamples);
         SceneActorTerrain_RequestRetreatRoute(obj);
-        actor->base.field2C2 = 0x20;
+        actor->base.animationDurationScale = 0x20;
         return;
     }
     SceneActorTerrain_GetCenter(cell, &target);
@@ -151,7 +151,7 @@ void Skeleton_UpdateRiseRecovery(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
         Skeleton_ArriveAfterDelay(actor);
     } else
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
 }
 
 u8 SceneActorReaction_BeginContactResponse(struct ChaseActor *);
@@ -165,7 +165,7 @@ void Skeleton_UpdateDelayedArrival(struct ChaseActor *actor)
         return;
     if (SceneActorReaction_BeginContactResponse(actor))
         return;
-    if ((s32)actor->base.counter2AC > 60) {
+    if ((s32)actor->base.stateTimer > 60) {
         if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
             SceneActorChase_SetState(actor, 0, 0, 12);
             SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
@@ -185,7 +185,7 @@ void Skeleton_UpdateDelayedArrival(struct ChaseActor *actor)
             }
         }
     } else
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
 }
 
 static void *sSkeletonAltBehaviorHandlers[] = {

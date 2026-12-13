@@ -43,7 +43,7 @@ struct SceneActorScriptPropertiesView {
     u32 rangeSquared, rangeSquaredCopy;
     u8 unknown100[0xEC];
     u32 property1EC, property1F0, property1F4, property1F8;
-    u32 parameters1FC[5];
+    u32 scriptArguments[5];
     u8 unknown210[0x1C4];
     struct SceneActorScriptControlView control;
     u8 unknown45C[0x15A];

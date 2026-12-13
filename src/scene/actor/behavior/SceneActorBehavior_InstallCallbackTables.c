@@ -98,13 +98,13 @@ static void *sSceneActorCallbacks2A0[] = {
 void SceneActorBehavior_InstallCallbackTables(struct ChaseActor *actor)
 {
     actor->base.stateCallbacks = sSceneActorCallbacks27C;
-    actor->base.callbacks280 = sSceneActorCallbacks280;
-    actor->base.callbacks284 = sSceneActorCallbacks284;
+    actor->base.activePhaseCallbacks = sSceneActorCallbacks280;
+    actor->base.actionCallbacks = sSceneActorCallbacks284;
     actor->base.alternateBehaviorCallbacks = sSceneActorCallbacks288;
     actor->base.behaviorCallbacks = sSceneActorCallbacks28C;
-    actor->base.callbacks290 = sSceneActorCallbacks290;
-    actor->base.callbacks294 = sSceneActorCallbacks294;
-    actor->base.phaseCallbacks = sSceneActorCallbacks298;
-    actor->base.callbacks29C = sSceneActorCallbacks29C;
-    actor->base.callbacks2A0 = sSceneActorCallbacks2A0;
+    actor->base.hidingPhaseCallbacks = sSceneActorCallbacks290;
+    actor->base.hidingCallbacks = sSceneActorCallbacks294;
+    actor->base.scriptedPhaseCallbacks = sSceneActorCallbacks298;
+    actor->base.scriptedCallbacks = sSceneActorCallbacks29C;
+    actor->base.controlledPhaseCallbacks = sSceneActorCallbacks2A0;
 }

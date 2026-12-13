@@ -72,7 +72,7 @@ static inline void ActorStatus_ResetSelection(struct ChaseActor *actor)
 /* shared reset of the knockback/stun scratch state */
 static inline void ActorStatus_ResetReaction(struct ChaseActor *actor)
 {
-    actor->base.field2C2 = 0x40;
+    actor->base.animationDurationScale = 0x40;
     actor->group.common.gate.flags = 0;
     actor->group.common.gate.counter = 0;
     ActorStatus_ClearMotionFlags(actor, 0x380);
@@ -202,14 +202,14 @@ static inline void ActorStatus_Wake(struct ChaseActor *actor)
 static inline void ActorStatus_SetRecoveryDuration(struct ChaseActor *actor, u32 category)
 {
     if (category == 0x15 || category == 0x19) {
-        actor->base.field2C2 = 0x20;
+        actor->base.animationDurationScale = 0x20;
         return;
     }
     if (category - 5 <= 2) {
-        actor->base.field2C2 = 0x20;
+        actor->base.animationDurationScale = 0x20;
         return;
     }
-    actor->base.field2C2 = Div(0x40, 3);
+    actor->base.animationDurationScale = Div(0x40, 3);
 }
 
 static inline void ActorStatus_QueueRecovery(struct ChaseActor *actor)
@@ -231,7 +231,7 @@ static inline void ActorStatus_ReactionFlags(void *object)
         ActorStatus_ReleaseContact(object);
         ActorStatus_ResetInteractionAt(actor, &group->common.control);
         actor->base.motionFlags = 0x40;
-        actor->base.field2E6 = 0;
+        actor->base.hitCostFlags = 0;
         SceneActorChase_ClearBits(&actor->base.reactionFlags, 0x980);
     } else {
 
@@ -242,14 +242,14 @@ static inline void ActorStatus_ReactionFlags(void *object)
             ActorStatus_ClearTrackingFlags(&actor->base.tracking, 8);
             ActorStatus_ClearMotionFlags(actor, 0x500);
             ActorStatus_SetPendingBits(actor, 0x400);
-            actor->base.field2C2 = 0x40;
+            actor->base.animationDurationScale = 0x40;
             SceneActorChase_ClearBits(&actor->base.reactionFlags, 0x980);
         } else if (ActorStatus_MotionFlags(actor, 4)) {
             ActorStatus_ResetReaction(object);
             ActorStatus_ClearTrackingFlags(&actor->base.tracking, 8);
             ActorStatus_ClearMotionFlags(actor, 0x2500);
             ActorStatus_SetPendingBits(actor, 0x400);
-            actor->base.field2C2 = 0x40;
+            actor->base.animationDurationScale = 0x40;
             SceneActorChase_ClearBits(&actor->base.reactionFlags, 0x980);
             ActorStatus_SetWord(&actor->base.behaviorFlags, 0x2000);
         } else if (ActorStatus_MotionFlags(actor, 2)) {
@@ -263,7 +263,7 @@ static inline void ActorStatus_ReactionFlags(void *object)
             ActorStatus_ResetReaction(object);
             ActorStatus_ClearMotionFlags(actor, 0x2500);
             actor->base.attachmentTimer = 0;
-            actor->base.field2C2 = Div(0x40, 6);
+            actor->base.animationDurationScale = Div(0x40, 6);
             ActorStatus_ReleaseContact(object);
             ActorStatus_ResetInteractionAt(actor, &group->common.control);
             ActorStatus_ClearMotionFlags(actor, 0x400);
@@ -288,7 +288,7 @@ static inline void ActorStatus_ReactionFlags(void *object)
             ActorStatus_ClearMotionFlags(actor, 0x400);
             group->turn.turnsRemaining = 0xFF;
             ActorStatus_SetPendingBits(actor, 0x400);
-            actor->base.field2E6 = 0;
+            actor->base.hitCostFlags = 0;
             if (!(SceneActorChase_ReadMotionFlags(actor) & 0x10))
                 ActorStatus_SetWord(&actor->base.behaviorFlags, 0x2000);
             else
@@ -376,7 +376,7 @@ s32 SceneActor_UpdateStatus(struct ChaseActor *actor)
 {
     struct ChaseActor *arg0 = actor;
     if (ActorStatus_StatusFlags(arg0, 0x2000))
-        arg0->base.field2C2 = 0x15;
+        arg0->base.animationDurationScale = 0x15;
     ActorStatus_TickRouteControl(&arg0->group.common.control);
     if (!ActorStatus_IsDown(arg0))
         ActorStatus_TickAttachment(actor);

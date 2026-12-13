@@ -28,12 +28,12 @@ void SceneActorReaction_PlayStaggerBurst(struct ChaseActor *actor, s32 frame)
         // The state is held in a variable for the store and then reset, so the
         // random mask below takes its own 3 from the bitfield store (r4 in the ROM).
         state = 3;
-        actor->base.state2A8 = 3;
+        actor->base.state = 3;
         state = 0;
-        actor->base.phase2A9 = 0;
-        actor->base.behavior2AA = 0;
-        actor->base.counter2AC = 0;
-        actor->base.field2B1 = 1;
+        actor->base.phase = 0;
+        actor->base.behavior = 0;
+        actor->base.stateTimer = 0;
+        actor->base.stateEntered = 1;
         actor->base.restart = 0;
         HalfwordFlags_Clear(&actor->base.motionFlags, 0x20);
         SceneActorPlacement_PlayCategoryResponseSound((void *)actor);

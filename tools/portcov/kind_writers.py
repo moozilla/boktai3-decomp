@@ -1,7 +1,7 @@
 """Per-kind writer sets for an actor field (wk-dead5, notes/unreachable_2026-12-07.md).
 
 The monster state tables (Ghoul 08605C9C / 08605CF0, Bee 08605D64 / 08605D9C, ...) are installed
-into an actor's callback slots (+0x284, +0x288, +0x28C, +0x294, +0x29C) and indexed by `behavior2AA` (actor +0x2AA).
+into an actor's callback slots (+0x284, +0x288, +0x28C, +0x294, +0x29C) and indexed by `behavior` (actor +0x2AA).
 Game-wide some writer stores every value 0-24 and 64, so a row is dead only if no writer that
 can run on an actor holding that table stores its index. This module computes, for every
 function, the set of table kinds whose actor it may run on as its first argument, and attributes
@@ -35,7 +35,7 @@ Rules (each one conservative; ALL means "any actor, any kind"):
   to ALL. A store whose value is not a set of constants is UNKNOWN for its kinds, as is an
   escape of the field's address. An unknown store blocks every table of its kinds.
 * The dispatch: the table slots must be read only by REVIEWED_READERS (by hand from the matched
-  C: `callbacks284[behavior2AA]` in SceneActorBehavior_DispatchPrimaryOrEnterState2, ...); any
+  C: `actionCallbacks[behavior]` in SceneActorBehavior_DispatchPrimaryOrEnterState2, ...); any
   other load of a slot is a blocker. Callback_InvokeActor(actor, fn) is assumed (by hand, from
   its C) to call fn(actor), so a row runs with r0 = the actor that holds the table.
 
@@ -55,17 +55,17 @@ import dead_code
 ROM = 0x08000000
 ALL = 'ALL'
 FIELD = 0x2AA
-# Every callback slot of struct RoomActor the matched C indexes by behavior2AA (the others, +0x27C,
-# +0x280, +0x290, +0x298, +0x2A0, are indexed by state2A8 or phase2A9).
+# Every callback slot of struct RoomActor the matched C indexes by behavior (the others, +0x27C,
+# +0x280, +0x290, +0x298, +0x2A0, are indexed by state or phase).
 SLOTS = (0x284, 0x288, 0x28C, 0x294, 0x29C)
 # Functions that read a state-table slot. Each reviewed by hand from the matched C: the slot is
-# indexed by behavior2AA of the same actor and the row called with that actor.
+# indexed by behavior of the same actor and the row called with that actor.
 REVIEWED_READERS = {
-    'SceneActorBehavior_DispatchPrimaryOrEnterState2': 'callbacks284[behavior2AA], Callback_InvokeActor(actor, ...)',
-    'SceneActorState_DispatchTable29CState': 'callbacks29C[behavior2AA], Callback_InvokeActor(actor, ...)',
-    'SceneActorBehavior_DispatchAlternateOrEnterState2': 'alternateBehaviorCallbacks[behavior2AA] (+0x288)',
-    'SceneActorBehavior_DispatchOrEnterState2': 'behaviorCallbacks[behavior2AA] (+0x28C)',
-    'SceneActorState_InvokeBehaviorCallback': 'callbacks294[behavior2AA]',
+    'SceneActorBehavior_DispatchPrimaryOrEnterState2': 'actionCallbacks[behavior], Callback_InvokeActor(actor, ...)',
+    'SceneActorState_DispatchTable29CState': 'scriptedCallbacks[behavior], Callback_InvokeActor(actor, ...)',
+    'SceneActorBehavior_DispatchAlternateOrEnterState2': 'alternateBehaviorCallbacks[behavior] (+0x288)',
+    'SceneActorBehavior_DispatchOrEnterState2': 'behaviorCallbacks[behavior] (+0x28C)',
+    'SceneActorState_InvokeBehaviorCallback': 'hidingCallbacks[behavior]',
 }
 
 

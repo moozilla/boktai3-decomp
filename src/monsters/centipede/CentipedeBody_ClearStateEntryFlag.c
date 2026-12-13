@@ -4,6 +4,6 @@
 
 void CentipedeBody_ClearStateEntryFlag(struct RoomActor *actor)
 {
-    if (actor->field2B2)
-        actor->field2B2 = 0;
+    if (actor->controlEntered)
+        actor->controlEntered = 0;
 }

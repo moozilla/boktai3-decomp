@@ -12,7 +12,7 @@ static inline void SceneActorKnockback_ResetTurn(struct ChaseActor *actor)
 {
     struct SceneActorRegistryControl *control;
 
-    actor->base.field2C2 = 64;
+    actor->base.animationDurationScale = 64;
     actor->group.common.gate.flags = 0;
     actor->group.common.gate.counter = 0;
     ActorStatus_ClearMotionFlags(actor, 0x380);
@@ -37,9 +37,9 @@ static inline void SceneActorKnockback_ResetMotion(struct ChaseActor *actor,
     SceneActorChase_ClearMotionFlags(actor, 0x17A9);
     SceneActorKnockback_ResetTurn(actor);
 
-    /* The route reset repeats the turn reset's field2C2 and tracking writes. */
+    /* The route reset repeats the turn reset's animationDurationScale and tracking writes. */
     SceneActorChase_ClearActorFlags(actor, 0x80);
-    actor->base.field2C2 = 64;
+    actor->base.animationDurationScale = 64;
     ActorStatus_ClearTrackingFlags(&actor->base.tracking, 0x18);
     SceneActorChase_ClearStatusFlags(actor, ROOM_ACTOR_STATUS_INTERACTING);
     SceneActorReaction_ResetRouteControl(actor, &group->common.control);

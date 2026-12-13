@@ -5,5 +5,5 @@ s32 Callback_InvokeActor(void *, void *);
 
 void SceneActorState_InvokeBehaviorCallback(struct ChaseActor *actor)
 {
-    Callback_InvokeActor(actor, actor->base.callbacks294[actor->base.behavior2AA]);
+    Callback_InvokeActor(actor, actor->base.hidingCallbacks[actor->base.behavior]);
 }

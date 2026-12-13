@@ -1017,7 +1017,7 @@ exports.enemies = () => {
     const a = g.at(actor, 'struct RoomActor');
     const pos = a.body.position;
     out.push({ addr: actor, category: a.category, health: a.health, alive: a.health > 0 && !(a.statusFlags & 0x20000), hitLock: a.hitLockTimer,
-      x: pos.x, y: pos.y, z: pos.z, state: a.state2A8, view: a });
+      x: pos.x, y: pos.y, z: pos.z, state: a.state, view: a });
     node = g.u32(node);
   }
   return out;

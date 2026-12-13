@@ -9,7 +9,7 @@ void SceneActorReaction_RestoreAfterTurns(struct ChaseActor *actor, s32 frame)
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
         SceneActorChase_SetMotionFlags(actor, 0x400);
-        actor->base.field2C2 = 32;
+        actor->base.animationDurationScale = 32;
     }
     if (group->turn.turnsRemaining > 0) {
         if (frame > 60) {

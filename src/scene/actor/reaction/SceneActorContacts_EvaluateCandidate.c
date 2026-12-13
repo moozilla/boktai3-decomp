@@ -76,7 +76,7 @@ static inline u8 EvaluateSample(struct ChaseActor *base, struct SceneActorContac
     }
     facing = self->base.body.direction;
     angle = AngleSeparation(Math_Atan2(delta->x, delta->z) - facing);
-    if (angle > self->base.tracking.fieldEA)
+    if (angle > self->base.tracking.sightAngle)
         return 0;
 
     if (kind == 2) {

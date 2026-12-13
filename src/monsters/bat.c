@@ -106,7 +106,7 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0)
     arg0->base.behaviorFlags = 0;
     arg0->base.statusFlags = 0;
     arg0->base.enabled = 0;
-    arg0->base.field2E8 = 8;
+    arg0->base.bounceTenths = 8;
     arg0->base.placementFlags = MonsterInit_ReadKeywordHalfword(0x4D, 0);
     ZeroFill8(&origin);
     mode = Script_GetKeywordValue(0x4E, 0);
@@ -123,7 +123,7 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0)
 
     if (Script_GetKeywordValue(0x62, 0))
         MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.script1F0 = MonsterInit_ReadKeywordHalfword(0x46, 0);
+    arg0->base.actionScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
     arg0->base.scriptId = MonsterInit_ReadKeywordHalfword(0x52, 0);
 
     if (Script_SeekToKeyword(0x41)) {
@@ -193,7 +193,7 @@ static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb
     actor->base.sinkCallback = SceneActorReaction_SinkAndRemove;
     actor->base.onDamage = damage;
     actor->base.onContact = contact;
-    actor->base.field240 = 0;
+    actor->base.onLanding = 0;
     MonsterInit_ClearMotion(actor);
 }
 
@@ -318,7 +318,7 @@ s32 Bat_Init(void *object)
     SceneActorControl_SetDefaultPreset(actor);
     SceneActorControl_SetApproachCallbacks(actor);
     SceneActorControl_SetStoredMotionCallbacks(actor);
-    actor->base.field2E8 = 2;
+    actor->base.bounceTenths = 2;
     MonsterInit_Drawable(actor)[7] = 1;
     if (Script_GetKeywordValue(0x54, 0) == 0) {
         SceneActorControl_RestartPositionCurve(actor);

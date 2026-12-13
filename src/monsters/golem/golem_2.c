@@ -53,7 +53,7 @@ void Golem_UpdateDefeat(struct ChaseActor *actor)
     u16 script;
     struct SceneActorRegistryControl *control;
     const u16 *table;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 10);
         actor->base.restart = 0;
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
@@ -73,14 +73,14 @@ void Golem_UpdateDefeat(struct ChaseActor *actor)
         return;
     actor->base.stepDone = 1;
     SceneActorBehavior_CallTerrainScript(actor);
-    script = actor->base.script1F8;
+    script = actor->base.defeatScript;
     if (script) {
         values[0] = actor->base.body.position.x;
         values[1] = actor->base.body.position.y;
         values[2] = actor->base.body.position.z;
-        values[3] = actor->base.parameters1FC[0];
-        values[4] = actor->base.parameters1FC[1];
-        values[5] = actor->base.parameters1FC[2];
+        values[3] = actor->base.scriptArguments[0];
+        values[4] = actor->base.scriptArguments[1];
+        values[5] = actor->base.scriptArguments[2];
         values[6] = actor->base.hitOwners;
         values[7] = actor->base.body.id;
         arguments.count = 8;
@@ -130,9 +130,9 @@ void SceneActorRoute_CommitReachableDestination(void *);
 static inline void Golem_SelectState(void *object, u32 state, u32 phase, u32 behavior)
 {
     struct ChaseActor *actor = object;
-    actor->base.state2A8 = state;
-    actor->base.phase2A9 = phase;
-    actor->base.behavior2AA = behavior;
+    actor->base.state = state;
+    actor->base.phase = phase;
+    actor->base.behavior = behavior;
 }
 
 static inline u8 Golem_CoordinateFraction(s16 coordinate)
@@ -279,7 +279,7 @@ static inline u8 Golem_Arrive(void *obj)
         Golem_BeginTurn(obj, saved, randomSamples);
     }
     SceneActorTerrain_RequestRetreatRoute(obj);
-    actor->base.field2C2 = 0x20;
+    actor->base.animationDurationScale = 0x20;
     return 0;
 reroute: {
     SceneActorChase_CellCenter(cell, &target);
@@ -311,7 +311,7 @@ static inline void GolemReaction_SetBodyFlags(struct Golem *body, u32 flags)
 static inline void GolemReaction_LatchHitReact(void *object)
 {
     struct ChaseActor *actor = object;
-    if (!actor->group.hitReactionLatch && (actor->base.field2E6 & 8)) {
+    if (!actor->group.hitReactionLatch && (actor->base.hitCostFlags & 8)) {
         actor->base.hitLockTimer = 0x2D;
         actor->group.hitReactionLatch = 0x41;
         SceneActorAnimation_SelectDirectionalEntry(actor, 3);
@@ -339,7 +339,7 @@ static inline void GolemReaction_Settle(struct ChaseActor *actor)
 {
     SceneActorChase_SetTypedControl(actor, actor->base.onAlternateEntry, 1);
     Golem_SetTypedState(actor, 0, 0, 7);
-    actor->base.field2C2 = 0x20;
+    actor->base.animationDurationScale = 0x20;
 }
 
 /* Dispatch the hit-reaction state; return one when entering a state. */
@@ -395,7 +395,7 @@ s32 Golem_UpdateHitReaction(struct ChaseActor *actor)
             actor->base.hitReactionFlags |= 0x80000;
             SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x80);
             SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x1000003);
-            actor->base.field2C2 = 0x40;
+            actor->base.animationDurationScale = 0x40;
             return 1;
         }
         if (actor->base.hitReactionFlags & 0xC0000) {
@@ -451,7 +451,7 @@ s32 Golem_UpdateHitReaction(struct ChaseActor *actor)
                 return 0;
             }
         }
-        actor->base.field2C2 = 0x40;
+        actor->base.animationDurationScale = 0x40;
         if (body->responseCount <= 2)
             body->responseCount++;
         SceneActorChase_SetTypedControl(actor, SceneActorReaction_PlayAnimationBUntilComplete, 10);
@@ -479,14 +479,14 @@ s32 Golem_UpdateHitReaction(struct ChaseActor *actor)
 
 void Golem_UpdateScriptedAction(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, SceneActorReaction_PlayAnimationBUntilComplete, 10);
         SceneActorChase_StartScriptedAction(actor);
     }
     if (actor->base.stepDone) {
         Golem_ResetIdleControl((u8 *)actor);
     } else {
-        ++actor->base.counter2AC;
+        ++actor->base.stateTimer;
     }
 }
 
@@ -502,7 +502,7 @@ void Golem_ResumeDelayedRoute(struct ChaseActor *actor)
         return;
     if ((u8)SceneActorReaction_BeginContactResponse(actor))
         return;
-    if ((s32)actor->base.counter2AC > 60) {
+    if ((s32)actor->base.stateTimer > 60) {
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
         Golem_SetState(actor, 3, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
@@ -521,7 +521,7 @@ void Golem_ResumeDelayedRoute(struct ChaseActor *actor)
                 group->destination->pad = 1;
         }
     } else {
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
     }
 }
 

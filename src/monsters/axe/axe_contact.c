@@ -72,7 +72,7 @@ void Axe_OnBodyContact(struct SceneActorBehaviorContactView *source,
     SceneActorBehavior_ApplyContactReaction(source, destination, actor);
     if (actor->base.colliderA.responseValue == 0) {
         actor->base.colliderA.cost = destination->remaining;
-        actor->base.field2E6 = destination->mode;
+        actor->base.hitCostFlags = destination->mode;
         actor->base.colliderA.responseValue = Axe_ContactResponse(destination);
     }
     if ((context->flagsCAB & 2) && context->reactionCount > 2) {
@@ -206,7 +206,7 @@ void Axe_UpdateOrbitAttack(struct ChaseActor *actor, s32 frame)
     struct ContactPosition *position;
     u8 entered;
     s32 difference, absolute;
-    entered = SceneActorControl_TakeFlag(&actor->base.field2B2);
+    entered = SceneActorControl_TakeFlag(&actor->base.controlEntered);
     position = &actor->base.body.position;
     if (entered) {
         data->flagsCAB |= 2;

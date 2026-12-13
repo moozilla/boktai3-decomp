@@ -5,5 +5,5 @@ void SceneActorControl_BeginSavedHeadingPhase(struct ChaseActor *actor)
     if (SceneActorControl_TakeStateEntry(actor))
         actor->base.body.direction = actor->base.tracking.heading;
     SceneActorTerrain_EnterState(actor, 0, 2, 0);
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }

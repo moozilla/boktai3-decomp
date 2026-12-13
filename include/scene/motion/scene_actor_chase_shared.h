@@ -80,7 +80,7 @@ static inline u32 SceneActorChase_Bits32(u32 *field, u32 mask)
 static inline void SceneActorChase_InstallControl(void *object, void *callback, u32 kind)
 {
     struct ChaseActor *actor = object;
-    actor->base.field2B2 = 1;
+    actor->base.controlEntered = 1;
     actor->base.stepDone = 0;
     actor->base.controlKind = kind;
     actor->base.target = callback;
@@ -89,7 +89,7 @@ static inline void SceneActorChase_InstallControl(void *object, void *callback, 
 static inline void SceneActorChase_ResetMotionControl(void *object)
 {
     struct ChaseActor *actor = object;
-    actor->base.field2C8 = 0;
+    actor->base.controlFrame = 0;
     {
         u32 *field = &actor->base.pendingControlFlags;
         u32 mask = ~1;
@@ -108,8 +108,8 @@ static inline void SceneActorChase_SetControl(void *object, void *callback, u32 
 static inline void SceneActorChase_ResetStateEntry(void *object)
 {
     struct ChaseActor *actor = object;
-    actor->base.counter2AC = 0;
-    actor->base.field2B1 = 1;
+    actor->base.stateTimer = 0;
+    actor->base.stateEntered = 1;
 }
 
 static inline struct EngineMap *SceneActorChase_CurrentMap(void)
@@ -165,17 +165,17 @@ static inline u8 SceneActorChase_ControlKind(struct ChaseActor *actor)
 
 static inline u8 SceneActorChase_CurrentState(struct ChaseActor *actor)
 {
-    return actor->base.state2A8;
+    return actor->base.state;
 }
 
 static inline u8 SceneActorChase_CurrentPhase(struct ChaseActor *actor)
 {
-    return actor->base.phase2A9;
+    return actor->base.phase;
 }
 
 static inline u8 SceneActorChase_CurrentBehavior(struct ChaseActor *actor)
 {
-    return actor->base.behavior2AA;
+    return actor->base.behavior;
 }
 
 static inline void SceneActorChase_SaveControl(void *p, void *object)
@@ -270,11 +270,11 @@ static inline u16 *SceneActorChase_PrepareAnimationScale(struct ChaseActor *acto
 {
     u16 *scale;
     if (SceneActorChase_QueryMotionFlagComponent(actor, motionMask)) {
-        u16 *field = &actor->base.field2C2;
+        u16 *field = &actor->base.animationDurationScale;
         *field = 0x40;
         scale = field;
     } else {
-        u16 *field = &actor->base.field2C2;
+        u16 *field = &actor->base.animationDurationScale;
         u16 durationScale = *field;
         scale = field;
         if (durationScale == 0)
@@ -394,7 +394,7 @@ static inline void SceneActorChase_SetTypedControl(struct ChaseActor *actor, voi
 /* Contact animation and target selection shared by the ground-monster reactions. */
 static inline u8 SceneActorChase_BeginContactAnimation(struct ChaseActor *actor)
 {
-    if (!actor->group.hitReactionLatch && (actor->base.field2E6 & 8)) {
+    if (!actor->group.hitReactionLatch && (actor->base.hitCostFlags & 8)) {
         actor->base.hitLockTimer = 0x2D;
         actor->group.hitReactionLatch = 0x41;
         SceneActorAnimation_SelectDirectionalEntry((struct RoomActor *)actor, 3);

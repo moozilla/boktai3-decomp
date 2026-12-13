@@ -14,7 +14,7 @@ void SceneActorControl_UpdateTimedFacing(struct ChaseActor *actor)
     s32 elapsed;
     s32 now;
     s32 start;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         control->startTick = gPlayers[0]->facingChangeEffects;
         SceneActorAnimation_SelectDirectionalEntry((struct RoomActor *)actor, 1);
         control->savedDirection = actor->base.body.direction;

@@ -14,9 +14,9 @@ static inline void MonsterInit_InitializePursuitFields(struct ChaseActor *arg0)
     arg0->base.behaviorFlags = 0;
     arg0->base.statusFlags = 0;
     arg0->base.enabled = 0;
-    arg0->base.field2E8 = 8;
+    arg0->base.bounceTenths = 8;
     arg0->base.placementFlags = Script_GetKeywordValue('M', 0);
-    arg0->base.field2C2 = 0x40;
+    arg0->base.animationDurationScale = 0x40;
 }
 
 /* Load the script parameters and route using the supplied local origin. */
@@ -45,7 +45,7 @@ static inline void MonsterInit_ReadPursuitBody(struct ChaseActor *arg0,
     MonsterInit_ReadTargeting(&arg0->base.tracking);
     if (Script_GetKeywordValue('b', 0))
         MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.script1F0 = MonsterInit_ReadKeywordHalfword('F', 0);
+    arg0->base.actionScript = MonsterInit_ReadKeywordHalfword('F', 0);
     arg0->base.scriptId = MonsterInit_ReadKeywordHalfword('R', 0);
 
     if (Script_SeekToKeyword('A')) {

@@ -457,7 +457,7 @@ test('resumed combat uses the session clock while waiting for a story script', (
 });
 
 test('a permanently downed skeleton cannot return as a lock-on target', () => {
-  const view = { $addr: 8, state2A8: 3, controlKind: 0x39, update: 4 };
+  const view = { $addr: 8, state: 3, controlKind: 0x39, update: 4 };
   const skeleton = { revivalDelay: 20000, actionFlags: 0x10 };
   const g = { name: () => 'Skeleton_UpdateBehaviorCallbacks', at: () => skeleton };
   const lib = skill('world', g);

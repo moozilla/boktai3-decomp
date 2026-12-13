@@ -33,7 +33,7 @@ void SceneActorApproach_RunCategoryAction(struct ChaseActor *actor)
         SceneActorPlacement_ClearFlags(&actor->base.motionFlags, ~0x100);
         Skeleton_SelectDistanceReaction(actor);
     } else
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
 }
 
 void Skeleton_UpdateAttackWindup(void);
@@ -51,7 +51,7 @@ void SceneActorApproach_RunTimedAction(struct ChaseActor *actor)
         SceneActorPlacement_ClearFlags(&actor->base.motionFlags, ~0x100);
         Skeleton_SelectDistanceReaction(actor);
     } else
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
 }
 
 void SceneActorReaction_TickMultiHitAnimation(void);
@@ -69,7 +69,7 @@ void SceneActorApproach_RunAlternateTimedAction(struct ChaseActor *actor)
         SceneActorPlacement_ClearFlags(&actor->base.motionFlags, ~0x100);
         Skeleton_SelectDistanceReaction(actor);
     } else
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
 }
 
 void Skeleton_BeginHomingBurst(void);
@@ -88,7 +88,7 @@ void SceneActorApproach_CaptureTargetAndRunAction(struct ChaseActor *actor)
         SceneActorPlacement_ClearFlags(&actor->base.motionFlags, ~0x100);
         Skeleton_SelectDistanceReaction(actor);
     } else
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
 }
 
 void Skeleton_UpdateScriptWaitState(u8 *);
@@ -104,11 +104,11 @@ void Anim_SetFrameDurationScale(void *, u32);
 static inline void Skeleton_SetApproachState(void *object, u8 state, u8 phase, u32 behavior)
 {
     struct ChaseActor *actor = object;
-    actor->base.state2A8 = state;
-    actor->base.phase2A9 = phase;
-    actor->base.behavior2AA = behavior;
-    actor->base.counter2AC = 0;
-    actor->base.field2B1 = 1;
+    actor->base.state = state;
+    actor->base.phase = phase;
+    actor->base.behavior = behavior;
+    actor->base.stateTimer = 0;
+    actor->base.stateEntered = 1;
 }
 
 static inline void Skeleton_GetApproachCellCenter(s32 cell, struct ContactPosition *position)
@@ -166,7 +166,7 @@ static inline u8 Skeleton_ApproachTargetCell(void *obj)
         }
         SceneActorChase_BeginTurn(obj, actor->base.body.direction, randomSamples);
         SceneActorTerrain_RequestRetreatRoute(obj);
-        actor->base.field2C2 = 0x20;
+        actor->base.animationDurationScale = 0x20;
         return 0;
     }
     Skeleton_GetApproachCellCenter(cell, &target);
@@ -192,7 +192,7 @@ static inline void Skeleton_ApplyApproachMotion(struct ChaseActor *actor, struct
         u16 mask = 0x80;
         actor->base.reactionFlags = mask | actor->base.reactionFlags;
     } else
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
 }
 
 void Skeleton_UpdateTargetApproach(struct ChaseActor *actor)
@@ -219,9 +219,9 @@ void Skeleton_UpdateTargetApproach(struct ChaseActor *actor)
         angle = Math_Atan2(diff.x, diff.z);
         if (actor->base.tracking.distance < body->nearDistance) {
             angle = (angle + 0x80) & 0xFF;
-            actor->base.field2C2 = 0x20;
+            actor->base.animationDurationScale = 0x20;
         } else if (actor->base.tracking.distance > body->farDistance) {
-            actor->base.field2C2 = 0x20;
+            actor->base.animationDurationScale = 0x20;
             actor->base.body.direction = angle;
         }
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 1);

@@ -11,6 +11,6 @@ void SceneActorBehavior_DispatchAlternateOrEnterState2(struct ChaseActor *actor)
         SceneActorTerrain_EnterState(actor, 2, 0, 1);
     } else {
         Callback_InvokeActor(actor,
-                             actor->base.alternateBehaviorCallbacks[actor->base.behavior2AA]);
+                             actor->base.alternateBehaviorCallbacks[actor->base.behavior]);
     }
 }

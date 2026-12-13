@@ -9,7 +9,7 @@ u8 SceneActorReaction_BeginContactResponse(struct ChaseActor *);
 void SceneActorRoute_UpdateReturnEntry(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1))
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered))
         SceneActorTerrain_InstallControl(actor, actor->base.onEntry, 2);
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
@@ -28,5 +28,5 @@ void SceneActorRoute_UpdateReturnEntry(struct ChaseActor *actor)
             SceneActorTerrain_InstallControl(actor, actor->base.onAlternateEntry, 1);
         }
     } else
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
 }

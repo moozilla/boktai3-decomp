@@ -10,7 +10,7 @@ void SceneActorRoute_AdvanceActorPoint(void *, void *);
 void SceneActorRoute_UpdateWaitPhase(struct ChaseActor *actor)
 {
     struct SceneActorRouteCursor *route = (void *)&actor->group.homeRoute;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
     }
     if (!(u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque)) {
@@ -26,7 +26,7 @@ void SceneActorRoute_UpdateWaitPhase(struct ChaseActor *actor)
                 if (route->unknown3++ >= SceneActorRoute_GetStepDuration(route))
                     SceneActorRoute_AdvanceActorPoint(actor, route);
                 else
-                    ++actor->base.counter2AC;
+                    ++actor->base.stateTimer;
             }
         }
     }

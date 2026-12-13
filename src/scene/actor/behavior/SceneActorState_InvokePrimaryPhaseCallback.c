@@ -5,5 +5,5 @@ s32 Callback_InvokeActor(void *, void *);
 
 void SceneActorState_InvokePrimaryPhaseCallback(struct ChaseActor *actor)
 {
-    Callback_InvokeActor(actor, actor->base.callbacks280[actor->base.phase2A9]);
+    Callback_InvokeActor(actor, actor->base.activePhaseCallbacks[actor->base.phase]);
 }

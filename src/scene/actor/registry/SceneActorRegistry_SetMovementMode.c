@@ -51,7 +51,7 @@ void SceneActorRegistry_SetMovementMode(struct ChaseActor *actor, s32 mode)
                 SceneActorTerrain_EnterState(actor, 0, 0, 0);
                 SceneActorTerrain_InstallControl(actor, actor->base.onStanding, 0);
             }
-            actor->base.field2C2 = 64;
+            actor->base.animationDurationScale = 64;
             break;
         }
         case 1: {

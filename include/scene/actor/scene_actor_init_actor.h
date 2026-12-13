@@ -161,15 +161,15 @@ static inline u32 MonsterInit_GetStatusFlags(struct ChaseActor *actor)
 }
 static inline u8 MonsterInit_GetState(struct ChaseActor *actor)
 {
-    return actor->base.state2A8;
+    return actor->base.state;
 }
 static inline u8 MonsterInit_GetPhase(struct ChaseActor *actor)
 {
-    return actor->base.phase2A9;
+    return actor->base.phase;
 }
 static inline u8 MonsterInit_GetBehavior(struct ChaseActor *actor)
 {
-    return actor->base.behavior2AA;
+    return actor->base.behavior;
 }
 static inline void *MonsterInit_GetCurrentControl(struct ChaseActor *actor)
 {
@@ -243,22 +243,22 @@ static inline void MonsterInit_ClearMotion(void *object)
 }
 static inline void MonsterInit_SetControl(struct ChaseActor *actor, void *callback, u32 behavior)
 {
-    actor->base.field2B2 = 1;
+    actor->base.controlEntered = 1;
     actor->base.stepDone = 0;
     actor->base.controlKind = behavior;
     actor->base.target = callback;
-    actor->base.field2C8 = 0;
+    actor->base.controlFrame = 0;
     MonsterInit_MaskControlFlags(actor, ~1);
     actor->base.pendingControl = 0;
 }
 static inline void MonsterInit_SetState(struct ChaseActor *actor, u32 state, u32 phase,
                                         u32 behavior)
 {
-    actor->base.state2A8 = state;
-    actor->base.phase2A9 = phase;
-    actor->base.behavior2AA = behavior;
-    actor->base.counter2AC = 0;
-    actor->base.field2B1 = 1;
+    actor->base.state = state;
+    actor->base.phase = phase;
+    actor->base.behavior = behavior;
+    actor->base.stateTimer = 0;
+    actor->base.stateEntered = 1;
 }
 static inline s32 MonsterInit_ClampHealth(u16 raw)
 {
@@ -280,7 +280,7 @@ static inline void MonsterInit_InitializeHealth(struct ChaseActor *actor, u16 ra
 {
     actor->base.motionFlags = 0;
     MonsterInit_InstallIdle(actor, SceneActorControl_OnIdle);
-    actor->base.field2B2 = 1;
+    actor->base.controlEntered = 1;
     actor->base.stepDone = 0;
     actor->base.health = MonsterInit_ClampHealth(raw);
     actor->base.attachmentTimer = 0;
@@ -328,7 +328,7 @@ static inline void MonsterInit_InitializeRegion(struct ChaseActor *actor)
 }
 static inline void MonsterInit_ClearReceiver(struct ChaseActor *actor)
 {
-    actor->base.counter304 = 0;
+    actor->base.contactObjectId = 0;
 }
 static inline void MonsterInit_InitializeReceiver(struct ChaseActor *actor)
 {

@@ -25,15 +25,15 @@ void SceneActorBehavior_CallTerrainScript(struct RoomActor *actor)
         return;
     if (TerrainModifiers_FindCellOverride(actor->terrainCell, 1))
         return;
-    script = (u16)actor->script1F4;
+    script = (u16)actor->dropScript;
     if (!script)
         return;
     values[0] = actor->body.position.x;
     values[1] = actor->body.position.y;
     values[2] = actor->body.position.z;
-    values[3] = actor->parameters1FC[0];
-    values[4] = actor->parameters1FC[1];
-    values[5] = actor->parameters1FC[2];
+    values[3] = actor->scriptArguments[0];
+    values[4] = actor->scriptArguments[1];
+    values[5] = actor->scriptArguments[2];
     values[6] = -1;
     values[7] = 0;
     values[8] = actor->category;

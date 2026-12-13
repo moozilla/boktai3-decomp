@@ -27,7 +27,7 @@ void Centipede_UpdateRetraction(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeStateEntry(actor)) {
         SceneActorChase_SetControl(actor, CentipedeBody_UpdateChargeSpread, 0x23);
-        actor->base.field2E8 = 8;
+        actor->base.bounceTenths = 8;
     }
 
     (void)Centipede_RetractionDirection(actor);
@@ -39,6 +39,6 @@ void Centipede_UpdateRetraction(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         SceneActorChase_SetBehavior(actor, 2);
     } else {
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
     }
 }
