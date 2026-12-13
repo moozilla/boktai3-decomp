@@ -6,6 +6,7 @@
 #include "scene/actor/scene_actor_reaction.h"
 #include "engine/engine_globals.h"
 #include "player/player.h"
+#include "scene/actor/scene_actor_control_begin.h"
 
 void Skeleton_UpdateScriptWaitState(u8 *p);
 void SceneActorTerrain_RequestRetreatRoute(struct ChaseActor *);
@@ -35,21 +36,10 @@ static inline u8 Chase_Test(u32 value, u32 mask)
         return 1;
     return 0;
 }
-static inline void Chase_SetCtl(struct ChaseActor *actor, void *cb, u32 k)
+/* SceneActorChase_SetControl under an older name. */
+static inline void Chase_SetCtl(struct ChaseActor *actor, void *control, u32 kind)
 {
-    void *callback = cb;
-    u32 kind = k;
-    actor->base.controlEntered = 1;
-    actor->base.stepDone = 0;
-    actor->base.controlKind = kind;
-    actor->base.target = callback;
-    actor->base.controlFrame = 0;
-    {
-        u32 *field = &actor->base.pendingControlFlags;
-        u32 mask = ~1;
-        *field &= mask;
-    }
-    actor->base.pendingControl = 0;
+    SceneActorChase_SetControl(actor, control, kind);
 }
 static inline void Chase_SetState(struct ChaseActor *actor, u32 s, u32 p, u32 b)
 {

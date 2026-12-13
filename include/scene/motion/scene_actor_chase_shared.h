@@ -7,6 +7,7 @@
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
 #include "npc/manager/scene_actor_animation.h"
+#include "scene/actor/scene_actor_control_begin.h"
 
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 s32 Mod(s32, s32);
@@ -75,34 +76,6 @@ static inline u16 SceneActorChase_MotionFlags(void *object, u32 mask)
 static inline u32 SceneActorChase_Bits32(u32 *field, u32 mask)
 {
     return *field & mask;
-}
-
-static inline void SceneActorChase_InstallControl(void *object, void *callback, u32 kind)
-{
-    struct ChaseActor *actor = object;
-    actor->base.controlEntered = 1;
-    actor->base.stepDone = 0;
-    actor->base.controlKind = kind;
-    actor->base.target = callback;
-}
-
-static inline void SceneActorChase_ResetMotionControl(void *object)
-{
-    struct ChaseActor *actor = object;
-    actor->base.controlFrame = 0;
-    {
-        u32 *field = &actor->base.pendingControlFlags;
-        u32 mask = ~1;
-        *field &= mask;
-    }
-    actor->base.pendingControl = 0;
-}
-
-static inline void SceneActorChase_SetControl(void *object, void *callback, u32 kind)
-{
-    struct ChaseActor *actor = object;
-    SceneActorChase_InstallControl(actor, callback, kind);
-    SceneActorChase_ResetMotionControl(actor);
 }
 
 static inline void SceneActorChase_ResetStateEntry(void *object)
@@ -382,13 +355,6 @@ static inline void SceneActorChase_GroupSetFlags(struct SceneActorChaseGroup *ow
 static inline void SceneActorChase_GroupClearFlags(struct SceneActorChaseGroup *owner, u32 bits)
 {
     owner->common.gate.flags &= ~bits;
-}
-
-static inline void SceneActorChase_SetTypedControl(struct ChaseActor *actor, void *control,
-                                                   u32 kind)
-{
-    SceneActorChase_InstallControl(actor, control, kind);
-    SceneActorChase_ResetMotionControl(actor);
 }
 
 /* Contact animation and target selection shared by the ground-monster reactions. */
