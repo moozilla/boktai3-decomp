@@ -1,3 +1,4 @@
+#include "debug.h"
 #include "global.h"
 #include "gba/io_reg.h"
 #include "engine/video/display_sequence.h"
@@ -2218,8 +2219,9 @@ void TutorialOtenko_ConfigureInteractionChildFromScript(void)
             controller->actor.interactionHeading = 64;
         }
 
-        /* The original counts through the regions again without reading them. */
+        /* The ROM walks the regions again with nothing left in the body. */
         for (j = 0; j < slot->handler.regionCount; j++) {
+            DEBUG_PRINT();
         }
         return;
     }

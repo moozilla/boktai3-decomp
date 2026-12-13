@@ -288,7 +288,7 @@ void MeterDisplay_InitializeWidgets(struct FieldHudWidgets *widgets)
         widgets->meterWidgets[i].flags &= ~1;
         widgets->meterWidgets[i].attribute1A = 0;
     }
-    /* The background API still declares this shared pointer with an opaque Camera tag. */
+    /* The meter spans the scrolling map's length. */
     widgets->meterScale = Div(gSceneCamera->mapSize << 5, 100);
 }
 
