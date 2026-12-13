@@ -71,6 +71,8 @@ a real console.
 | N20 | `Ratatosk_InitRequestedState` | 081F63D0 | out-of-range table bound (37 admitted, 37 entries) | no (inferred) | none in shipped play |
 | N21 | `PuzzleBlock_Update` | 08005498 | break-effect table has 5 entries for 7 object types | no (inferred) | none in shipped play (a call to an unmapped address if reached) |
 | N22 | `SceneActorBehavior_IsNearParticipant` | 08078078 | player loop runs to `gPlayerCount` inclusive; with four players it would read `gPlayers[4]` | no (shipped scripts create at most slots 0 and 1; the extra pass reads a NULL slot, measured) | none |
+| N23 | `SceneCharacter_OnStateChange`, `Otenko_OnStateChange`, `Kuro_EnterRequestedState`, `StoryCharacter_EnterPendingState` | 081CC610 | four state hooks admit `nextState` equal to their table's length (96, 34, 24, 14 entries) | no (inferred: every writer passes a constant inside the table) | none in shipped play |
+| N24 | `Otenko_UpdateTransitionFade` | 081CF264 | the finish test reads the transition effect before it is created (NULL) and after it is destroyed (freed task) | no (inferred: Otenko command 10 is not in shipped scripts) | none in shipped play |
 | C1 | `SceneActorRegistry_SetMovementMode` | 08070070 | call through a bad pointer | staged only | crash and reset loop |
 | O1 | `ScriptPrompt_ResetDisplay` | 081E0818 | stack buffer overflow | no | none in shipped play (theoretical code execution) |
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
@@ -129,6 +131,7 @@ a real console.
 | D45 | `Nidhoggr_UpdateRetreat` | 08196674 | unused Nidhoggr behavior 7 | no | none |
 | D46 | `Nidhoggr_UpdatePartAnimation1E` and 3 more | 08192C18 | unused Nidhoggr part states 0x28, 0x29, 0x30, 0x31 | no | none |
 | D47 | `Nidhoggr_ApplyPartDamage` | 08193D34 | the parts' grab callback: every part target keeps flag bit 0, which the grab finders skip | no (candidate) | none |
+| D48 | `StoryCharacter_ProcessDirectionMessages` | 081C6780 | debug leftover: pressing B sends the character walking to a random point in a fixed 1024-unit square | unknown (the actor runs only in a staged recipe) | low: moves a story character off its mark |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -171,6 +174,20 @@ a real console.
 | L41 | `Collision_CalculateDamageResponse`, `Collision_CalculateElementalResponse`, `SceneActorReaction_HandleColliderContact` | 0821FF8C | "facing the same way" test compares two byte angles without the wrap at 0 | ordinary damage copy: yes, the test runs (42 compares, 21 bonuses in `pilot-axe-3998-fight`), a pair across 0 not observed; link copy: link battles only; monster copy: unknown | the back-hit bonus (+25%, link 1.5x) and a stun are missed across angle 0 |
 | L42 | GCL proc 1074 (sun bridge trigger, Ancient Tree) | 08DE14F4 | the trigger writes `$sun_bridge_active = 1` (GCL operator B6, assignment) where a test (`==`, AB) was meant, so stepping on the tile in the frame the light arrives keeps it hidden | yes (reported in mGBA from a staged room entry on retail U33J, `notes/sun_bridge_2026-12-12.md`; not rerun in review) | low: Django falls through a bridge tile |
 | L43 | GCL proc 2019 (Kid's photo count) | 08DF8665 | the counting loop uses logical AND (operator B5) on the whole photo mask and one bit, so any one photo counts as all 27 | yes (reported: 8 mGBA runs over 4 masks, `notes/photos_2026-12-12.md`; not rerun in review) | none: Kid gives the full-collection line (text 3175) too early |
+| L44 | `Collision_CalculateDamageResponse` | 0821FF8C | both arms of the "ignore defense" test (reaction flag 0x1000) load the attacker's power; the twin subtracts the defender's | yes (every ordinary hit; ROM instructions checked, defender values not measured) | none: shipped balance |
+| L45 | `Terrain_StepTowardCellBoundary` | 0821D178 | a straight step toward -x or -z stops on the cell's own low edge, so the next step never leaves the cell and the segment test reports "blocked" | yes (measured: 158 false "blocked" walks in `pilot-sabata-defeat`) | low: Sabata (and Spider, Golem) misjudge reach due -z or -x |
+| L46 | `Player_ModifyValueByMissingLife`, `Player_ModifyValueByRemainingLife` | 0813E1D8 | the missing-life ratio is an integer division taken before the multiply, so it is 0 whenever life > 0 | modifier 2: yes (weapon kind 28, ledger); modifier 3: no weapon | none: a flat +25% instead of a life-scaled bonus |
+| L47 | `Player_CalculateTotalAttackPower` | 0814A7D8 | re-applies the weapon's stat modifiers that `Player_CalculateActionStat` already applied | yes for any weapon with modifier 2 or 17 (kinds 28, 26); ownership not checked | low: HUD figure and two attack paths differ from the normal swing |
+| L48 | `Player_UpdateGrabMotion` | 0814C3A4 | the heal number for a drain that reaches max life is computed after the life was raised (always <= 0), so no number shows | yes (measured: `pilot-hresvelgr-dark-fang`, a bite heals 75 and shows nothing) | none: cosmetic |
+| L49 | `Player_UpdateSustainedSpinAttack` | 0814EEE0 | stops the "no energy" sound (0xD5) where every sibling plays it | yes if special attack 11 is used with too little energy (not replayed) | none: no buzzer |
+| L50 | `Player_UpdateAttachedAttackCharge` | 0814F328 | the second charge tier repeats the first tier's values (tier 1, recoil 30) | unknown (weapon kind 0x30) | none known |
+| L51 | `ScenePool_ApplyMotionInput` | 0811CD70 | braking sets forward speed from half the lateral speed instead of half its own | yes in the bike minigame if a cell sets bounds flag 0x400 (not established) | unknown |
+| L52 | `SceneryMotion_SteerXZ`, `SceneryMotion_SteerXY` | 081B89C0 | the arrival step's exact landing offset is overwritten by a full step, so the mover stops past its target | yes (the arrival branch runs in `bank0070-vanargand-drain`, ledger) | none: cosmetic |
+| L53 | `LootDepositCallbackPool_RefreshHealthDisplay` | 081056A0 | a hit before the player comes in range releases the two-spawn burst without setting the "burst released" flag, so every such hit spawns again | unknown (needs a hit from beyond the trigger range) | low: extra spawns |
+| L54 | `Player_UpdateTargetMotion`, `PlayerCue_UpdateTargetDash`, `PlayerCue_UpdateAlternateFormChange` | 0814B1F8 | a phase counter is advanced twice per frame, halving timeouts and skipping frame-0 setups | yes for the first (sequence 38 in action mode 2, ledger); others unknown | none known |
+| L55 | `PlayerCue_Motion7Variant7` | 0815B968 | in action modes 3-5 it runs `PlayerCue_Motion7Turn` and then overwrites what it set (missing `else` or `return`) | unknown (no coverage) | none known |
+| L56 | `ActorMotion_SetKnockback` | 0811FCB4 | all three delta components use the x difference | no (the collider that calls it is never inserted) | none |
+| L57 | `Player_BeginInterpolatedMovement` | 08159C0C | tests sequence 0x18 where the state it enters and its follow-ups use 0x19 | unknown | none known |
 
 ## Undefined return values
 
@@ -622,6 +639,34 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   still NULL. Four players never exist.
 * **Port and potential.** None known. A bounds-checked port should stop at `gPlayerCount - 1`
   (identical results whenever `gPlayers[count]` is NULL, as in all observed play).
+
+### N23. `SceneCharacter_OnStateChange` (081CC610) and three more: the state bound admits the table's length
+
+* **Code.** Four NPC state hooks install `table[nextState]` as the state callback when
+  `nextState >= 1 && nextState <= N`, with N equal to the table's entry count:
+  `SceneCharacter_OnStateChange` (`<= 0x60`, `gSceneCharacterStateEntries`, 96 entries),
+  `Otenko_OnStateChange` (081CFFAC, `<= 0x22`, 34), `Kuro_EnterRequestedState` (081D2544,
+  `<= 24`, 24) and `StoryCharacter_EnterPendingState` (081C6710, `<= 14`, 14). One template, the
+  same slip as N15-N20.
+* **GBA (from the ROM layout, bugs15 readers).** Index N reads the word after each table: for the
+  scene characters and Otenko that is `SceneCharacter_UpdateIdleState` (the next table's first
+  entry), for Kuro 081D374D (`PlayerParticleCloud_ShutdownModule`, an empty function), for the
+  story character `gSceneCharacterStateEntries[0]` (NULL, which the update NULL-checks).
+* **Reachable.** No (inferred): every writer of `nextState` found passes a constant inside the
+  table (highest: 0x5F, 0x21, 0x17, 13).
+* **Fix.** `#ifdef UBFIX`: `nextState < N`.
+
+### N24. `Otenko_UpdateTransitionFade` (081CF264): the effect is tested before it exists and after it is freed
+
+* **Code.** The state creates its transition effect at tick 30 and, whenever the animation
+  callback does not return 1, calls `Otenko_IsTransitionEffectFinished(effect->transition)` and
+  then destroys it and sets `done`. Nothing clears `transition` (not `Otenko_CreateFromScript`,
+  not the destroy), so before tick 30 on the first entry it reads through NULL (BIOS words), and
+  on any later entry, or on the frame after `done`, it reads and kills a task that was already
+  killed and freed (`Task_Kill` sets a flag at +0x12 of whatever now occupies that memory).
+* **Reachable.** No (inferred): the state is selected only by Otenko command 10, which no shipped
+  script sends (command list in `notes/staged-frontier-5_2026-12-06.md`). Not staged.
+* **Fix.** `#ifdef UBFIX`: test `effect->transition` first and set it to NULL after the destroy.
 
 ## Calls through bad pointers
 
@@ -1618,6 +1663,17 @@ do `Player_SelectNearestMotionTarget` and `TargetRegistry_FindById`; `TargetRegi
 start at three spots. Held as a candidate (ledger 22): no ROM check yet bounds every indirect call
 through the interworking veneer that could reach `onTarget`.
 
+### D48. `StoryCharacter_ProcessDirectionMessages` (081C6780): a B-button test walks the character to a random point
+
+* **Code.** After handling its direction messages (kinds 3 and 4), the function tests
+  `gPadState[0].pressed & B_BUTTON` and, if set, picks x and z in 1024..2047 from the random
+  table, y 256, and installs `Actor_UpdateWalkToPosition`. No other NPC reads the pad; it is a
+  debug walk test left in. It runs every frame from `StoryCharacter_OnUpdateDisplay`.
+* **Reachable.** Unknown. The ledger has the function only from the staged recipe
+  `staged-story-character-bd3d` (actor BD3D); which shipped scenes create this kind was not
+  checked. Inferred from the code; not measured.
+* **Fix.** `#ifdef UBFIX`: drop the B-button block.
+
 ## Logic bugs
 
 ### L1. `SunClock_TickFrame` (08228848): the clock skips the last day of the month
@@ -2448,8 +2504,8 @@ nothing happens.
   subs r1, r1, r0; cmp r1, #0; bge +0x32; movs r1, #1`: only a negative result becomes 1.
 * **Intent (bugs9).** The engine's own damage routines subtract the defender's power from the
   attacker's in the same way and floor the result with `<= 0` (`Collision_CalculateElementalResponse`,
-  `Collision_CalculateDamageResponse`, `PlayerContact_ComputeCost`: `if (dmg <= 0) dmg = 1`), so
-  an equal hit there does 1. Here the floor of 1 for a weaker hit shows the generator is meant to
+  `PlayerContact_ComputeCost`: `if (dmg <= 0) dmg = 1`; `Collision_CalculateDamageResponse` has the
+  floor but never subtracts, L44), so an equal hit there does 1. Here the floor of 1 for a weaker hit shows the generator is meant to
   charge from any hit; only the equal case is left out. The six other `< 0` sites do not decide
   it: four (`script_record.c`) scale or offset a value by a modifier, and the two contact-scale
   sites start at 64 or above and subtract 13 at most once or twice, so their clamp never runs.
@@ -2674,6 +2730,174 @@ nothing happens.
   full-collection story) instead of 3163 / 3170.
 * **Reachable.** Yes, in chapter six through 2004 and 2017 (reported; not rerun in review).
 * **Fix.** `tools.gclsubset.photos` builds the optional one-byte patch.
+
+### L44. `Collision_CalculateDamageResponse` (0821FF8C): the defense branch repeats the attack branch
+
+* **Code.** `if (reaction flag 0x1000) damage = a->power; else damage = a->power;` (collider
+  +0x3C, "base power"). Its twin `Collision_CalculateElementalResponse` (08220204) has the same
+  test with `else dmg = atk->power - def->power`, so 0x1000 reads as "ignore the defender's
+  power" and the ordinary function never subtracts it: the flag does nothing.
+* **GBA (ROM instruction check, bugs15).** 0821FFA8 `ldrh r3, [r2, #0x3c]` (r2 = a) and 0821FFAE
+  `ldrh r3, [r0, #0x3c]` after `mov r0, ip` (ip = a, saved at entry): both arms load the attacker.
+  Correction: the L37 "Intent" note below listed this function among those that subtract.
+* **Reachable.** Yes: 41 call sites (player weapons through `Player_AccumulateContactCost`, the
+  Armor, most monsters' hit reactions). The defenders' +0x3C values at the hit were not measured
+  (a probe sees registers only), so the size of the difference is unknown.
+* **Port and potential.** None: the shipped balance is tuned with it. A port keeps the ROM
+  behavior. `#ifdef UBFIX` fix: `damage = a->power - b->power` in the else arm (changes balance).
+
+### L45. `Terrain_StepTowardCellBoundary` (0821D178): a straight step toward -x or -z never leaves the cell
+
+* **Code.** The function moves a probe point from `from` to the next cell edge toward `to`. The
+  diagonal cases put a step toward -z at `z0 - 1` and toward -x at `x0 - 1` (inside the next
+  cell); the two axis cases (dx == 0 or dz == 0) put it at `z0` / `x0`, the current cell's own
+  low edge. From there the next call computes the same `z0` and returns the same point, so
+  `Terrain_IsSegmentBelowHeightLimit` (0821D4F0) spends all its steps in one cell and returns 0
+  ("blocked"). Steps toward +x and +z use `x1` / `z1` and advance.
+* **GBA (measured, bugs15).** `pilot-sabata-defeat` (battery from bank 0033, SHA-256 matches the
+  recipe) with probes at 0821D1DE (from, to), 0821D23C (axis -z branch) and 0821D4F0 (walk entry):
+  2014 walks, 165 axis -z walks, 158 of them stuck. Example, frame 3133: from (2440, 2136) to
+  (2440, 2036), 100 units straight ahead; step 1 reaches z 2048, steps 2-10 repeat (2440, 2048),
+  result 0. All 158 come from `ActorMovement_CanReachTarget` (0817A23C, Sabata: "can I reach the
+  target point"), which then falls back to another combat phase.
+* **Reachable.** Yes (measured). Other callers (`SabataImpact_FindNearbyPoint` at the cardinal
+  angles 128 and 192, the Spider, `SceneActorContacts_EvaluateCandidate`) need an exactly shared
+  x or z coordinate.
+* **Potential.** Low: Sabata and the others treat an open straight line due -x or -z as blocked.
+  `#ifdef UBFIX` fix: `p.z = z0 - 1` and `p.x = x0 - 1` in the axis branches.
+
+### L46. `Player_ModifyValueByMissingLife` (0813E1D8) and `Player_ModifyValueByRemainingLife` (0813E208): the life ratio is 0
+
+* **Code.** `b = Div(lifeMax - life, lifeMax); return n / 4 + n * b;` (modifier 2) and
+  `n + n / 10 - (n / 2) * Div(lifeMax - life, lifeMax)` (modifier 3). The integer division
+  comes before the multiply, so the ratio is 0 for any life above 0: modifier 2 is a flat +25%,
+  modifier 3 a flat +110% (it returns the whole value, which the caller adds again). The same
+  file's `Player_GetLifeRatioModifier` and `Player_CalculateTotalAttackPower` multiply first.
+* **Data (ROM table 08E6092C, bugs15).** Weapon kind 28 carries modifier 2; no kind carries 3.
+  Kind 26 carries modifier 17 (`Player_ModifyValueByEquipmentLevel`), correcting
+  `notes/staged-frontier-12_2026-12-07.md` ("17 on no weapon").
+* **Reachable.** Modifier 2 yes: the ledger lists it in `auto/lifeless-town-after-armor-outcome`
+  and `auto/b40-frost-axe-outcome`. The intent (a bonus that grows as life drops) is inferred
+  from the name and the dead ratio; not measured.
+* **Fix.** `#ifdef UBFIX`: `Div(n * (lifeMax - life), lifeMax)`.
+
+### L47. `Player_CalculateTotalAttackPower` (0814A7D8): the weapon modifiers are applied twice
+
+* **Code.** It calls `Player_CalculateBaseAttackPower`, which for action modes 0-2 returns
+  `Player_CalculateActionStat` (0814A530), which already adds each `statModifierCallbacks[i]`
+  result; it then runs the same loop again. The normal swing
+  (`Player_UpdateAttackColliderMotion`) calls `Player_CalculateActionStat` directly (once); the
+  status display (`Hud_DrawActiveStatValue`), `Player_GetAttackPower` (the weapon-cue combo
+  through `Player_InitializeActionContact`, and `Player_UpdateSelectedSpinAttack`) get it twice.
+* **Reachable.** Only with a weapon that has modifier 2 or 17 (kinds 28 and 26, L46); whether a
+  shipped save owns one was not checked. Inferred from the code.
+* **Fix.** `#ifdef UBFIX`: skip the loop when `statBOverrideEnabled <= 2`.
+
+### L48. `Player_UpdateGrabMotion` (0814C3A4): a drain that tops up life shows no number
+
+* **Code.** `life += damage; if (life >= maxLife) { damage = maxLife - life; life = maxLife; }
+  if (damage > 0) DamageNumberDisplay_Show(...)`: the difference is taken after the add, so it
+  is 0 or negative. `Player_UpdateStatARestoreAction` and `Player_RestoreHealthFromContact`
+  subtract the old life.
+* **GBA (measured, bugs15).** `pilot-hresvelgr-dark-fang` (bank 0023, SHA-256 matches), probes
+  at 0814CA08/0814CA20/0814CA28: the first bite at life 145/220 drains 120, life becomes 265,
+  clamps to 220, damage = -45: life rose by 75 and no number appeared (no call). Nine later bites
+  at full life also show nothing, correctly.
+* **Reachable.** Yes (measured). Cosmetic. `#ifdef UBFIX`: `damage = maxLife - (life - damage)`.
+
+### L49. `Player_UpdateSustainedSpinAttack` (0814EEE0): no-energy sound stopped instead of played
+
+* **Code.** When `energy < cost` (or the override mode is 6) it sets phase 5 and calls
+  `Sound_StopSong(0xD5)`. 0xD5 is the no-energy buzzer that
+  `Player_UpdateAttachedChargeTiers`, `Player_UpdateSelectedAttackCharge`,
+  `Player_UpdateAttachedAttackCharge` and `Player_SpawnSelectedAttackProjectile` play in the same
+  spot; nothing starts it before, so the stop does nothing.
+* **Reachable.** Yes when special attack 11 is selected with too little energy (it is installed
+  for kind 11 in `player_visuals.c`); the ledger has no recipe for the function. Inferred.
+* **Fix.** `#ifdef UBFIX`: `Sound_PlaySong(0xD5)`.
+
+### L50. `Player_UpdateAttachedAttackCharge` (0814F328): the second charge tier repeats the first
+
+* **Code.** Phase 2 (charge value above 1) sets `chargeTier = 1`, `contactMagnitude = 30`; phase 3
+  (above 2) sets the same `1` and `30`. Its siblings set 2 / 60 at the second tier
+  (`Player_UpdateSelectedAttackCharge`; `Player_UpdateAttachedChargeTiers` sets 60). The
+  magnitude is the recoil speed; the tier is read by the spin attacks.
+* **Reachable.** Unknown: the function handles weapon kind 0x30; no ledger recipe. Inferred.
+* **Fix.** `#ifdef UBFIX`: `chargeTier = 2; contactMagnitude = 60` in phase 3.
+
+### L51. `ScenePool_ApplyMotionInput` (0811CD70): braking copies the lateral speed into the forward speed
+
+* **Code.** Under bounds flag 0x400: `forwardSpeed = (lateralSpeed << 3) >> 4;
+  lateralSpeed = (lateralSpeed << 3) >> 4;`. The second line halves its own field; the first
+  takes the other field. The two are separate s32 speeds (`scene_pool.h`), fed by acceleration
+  and by steering; the decay code elsewhere handles each separately.
+* **Reachable.** The function runs in the bike minigame (ledger: bike race recipes); which cells
+  set 0x400 was not established. Inferred.
+* **Fix.** `#ifdef UBFIX`: `forwardSpeed = (forwardSpeed << 3) >> 4`.
+
+### L52. `SceneryMotion_SteerXZ` (081B89C0) and `SceneryMotion_SteerXY` (081B8B38): the arrival step overshoots
+
+* **Code.** Within one step of the target they compute the exact remaining offset
+  (`polar(offset, angle, sqrt(d²))`), set state 2 and result 1, then fall through to the steering
+  code, which overwrites the offset with a full `radius` step and adds it. The mover stops (state
+  2 ends `MotionTrack_Update`) up to `radius` past or beside the target.
+* **Reachable.** Yes: the ledger lists the function in `bank0070-vanargand-drain` and others; the
+  overshoot itself was not measured. Cosmetic.
+* **Fix.** `#ifdef UBFIX`: add the landing offset and return right after setting state 2.
+
+### L53. `LootDepositCallbackPool_RefreshHealthDisplay` (081056A0): early hits release the burst again and again
+
+* **Code.** Status flag 1 marks "first-sight burst released"; `LootDepositFeedback_CheckPlayerRange`
+  releases it (`LootDepositFeedback_SetState(entry, 2)`, two spawns) and sets the flag when the
+  player comes within range. This hit handler releases the same burst when the flag is clear but
+  never sets it, so each hit before the player is in range spawns two more (while
+  `spawnTarget > spawnIndex`), and the range check later spawns two again with no target check.
+* **Reachable.** Unknown: it needs a hit from outside the trigger range (378 units in the shipped
+  procedures 10799-10801; melee reach is inside it). Inferred; not replayed.
+* **Fix.** `#ifdef UBFIX`: `LootDepositPool_AddStatusFlags(entry, 1)` after the burst.
+
+### L54. `Player_UpdateTargetMotion` (0814B1F8) and two cues: a phase counter advanced twice per frame
+
+* **Code.** In the return-flight phases (4 and 6) of `Player_UpdateTargetMotion` and phase 3 of
+  `PlayerCue_UpdateTargetDash` (081561EC), the not-yet-arrived arm does `tetherFrame++` and the
+  phase end does it again. The 0x59-frame timeout fires after about 45 frames, and the
+  `if (tetherFrame == 0)` start of the return animation (0x1A4/0x1A9) can only run on the arrival
+  frame. `PlayerCue_UpdateAlternateFormChange` (08152C3C) phase 4 increments at the top and in
+  the `> 29` test (about 15 frames for 30) and restarts keyframes 0x1AB every frame in action
+  mode 2; its sibling `PlayerCue_UpdateFormChange` increments once and guards the restart.
+* **Reachable.** `Player_UpdateTargetMotion`: yes (sequence 38 in action mode 2; the ledger lists
+  b29, b37, b40 and others). The dash cue: `pilot-ratatosk-trinity-cutscene`. The form change cue:
+  unknown. The on-screen effect was not checked. Inferred.
+* **Fix.** `#ifdef UBFIX`: drop the increment in the travel arm (and the first one in the cue).
+
+### L55. `PlayerCue_Motion7Variant7` (0815B968): the action-mode 3-5 path falls through
+
+* **Code.** `if ((u8)(actionMode - 3) <= 2) PlayerCue_Motion7Turn(...);` and then, with no `else`
+  or `return`, the generic path: facing, `ActorSequence_Begin(player, 7, 7)` and
+  `PlayerCue_UpdateScaleTransition`, which replace the mode-specific sequence 7/0, facing and fade
+  callback `PlayerCue_Motion7Turn` just installed. `PlayerCue_Motion7Variant3` branches per mode.
+* **Reachable.** Unknown: only `PlayerCue_Dispatch` case 21 calls it; no ledger coverage.
+* **Fix.** `#ifdef UBFIX`: `return` after the `PlayerCue_Motion7Turn` call.
+
+### L56. `ActorMotion_SetKnockback` (0811FCB4): x difference in all three components
+
+* **Code.** `delta.x = self.x - them.x; delta.y = self.x - them.x; delta.z = self.x - them.x;`
+  then `Math_Atan2(delta.x, delta.z)`: always one of two diagonals. `Actor_ApplyKnockback` in the
+  same file uses the z difference.
+* **Reachable.** No: it is the callback of the Sabata rider's `collisionBody`, which
+  `ActorCollision_InitBounds` initializes but never inserts into the spatial index (only
+  `contactHeader` is). Inferred.
+* **Fix.** `#ifdef UBFIX`: `self.y - them.y`, `self.z - them.z`.
+
+### L57. `Player_BeginInterpolatedMovement` (08159C0C): tests sequence 0x18 for a 0x19 state
+
+* **Code.** `if (tetherMode != 0x18) Player_InitState25(p);` but `Player_InitState25` begins
+  sequence 0x19, and `Player_ApplyInterpolatedMovement` and `Player_EndState25` return -1 unless
+  the mode is 0x19. The 0x18 test matches `Player_BeginPositionRequest`, which it resembles. A
+  player already in sequence 0x18 is not moved to 0x19, and the follow-up calls fail; one already
+  in 0x19 is restarted.
+* **Reachable.** Unknown: the only caller is `Ratatosk_UpdatePlayerOrbitAttack`. Inferred.
+* **Fix.** `#ifdef UBFIX`: `!= 0x19`.
 
 ## Checked, not bugs
 
