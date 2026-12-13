@@ -919,6 +919,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/storage-equipment-slots-round9.md](../notes/storage-equipment-slots-round9.md) | Storage_RefreshEquipmentSlots |  | 1 |
 | [notes/structfamilies_2026-11-25.md](../notes/structfamilies_2026-11-25.md) | Private record recovery, 2026-11-25 | #tooling #matching #process | 6 |
 | [notes/stubtest_2026-12-09.md](../notes/stubtest_2026-12-09.md) | Stub test, 2026-12-09: measuring whether a recipe shows a function | *#scene #tooling* | 65 |
+| [notes/studio-check_2026-12-13.md](../notes/studio-check_2026-12-13.md) | Studio check: driving Play and edit, the agent link and The Missing Letter | #studio #port #mcp #play #showcase #letter #bike #smith #gear | 12 |
 | [notes/studio-film_2026-12-12.md](../notes/studio-film_2026-12-12.md) | Playing from a picture in a cartridge recording |  | 5 |
 | [notes/studio_direction_2026-12-12.md](../notes/studio_direction_2026-12-12.md) | From a mark on the screen to a dodge the player can repeat | #studio #port #vanargand #player #contact #gcl #081B28D8 #081B5D8C #081AFB94 #0815E1F0 #0815E8A4 | 6 |
 | [notes/sub_082392E8.md](../notes/sub_082392E8.md) | sub_082392E8.md | *#particles* | 1 |

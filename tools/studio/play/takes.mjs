@@ -26,9 +26,12 @@ export function readTake(bytes) {
       lastLight = light;
     }
     const scene = data.getUint32(start + 4, true);
-    const life = data.getUint16(start + 16, true);
+    // poll-log.mjs writes zeros for every player field when no player exists
+    // (a bike race, a menu, a cutscene). That is not a life change.
+    const absent = [10, 12, 14, 16].every(offset => !data.getUint16(start + offset, true));
+    const life = absent ? null : data.getUint16(start + 16, true);
     if (previous?.scene !== scene && scene) events.push({ at, scene });
-    if (previous?.scene === scene && scene && previous.life && life !== previous.life)
+    if (previous?.scene === scene && scene && previous.life && life != null && life !== previous.life)
       events.push({ at, scene, before: previous.life, after: life });
     previous = { scene, life };
   }
@@ -125,7 +128,7 @@ export function createTakes({ session, execute, run, toast, paired }) {
     const { events, frame, polls, points, last, project, parked } = current;
     el('take-count').textContent = polls.toLocaleString() + ' input reads · Frame ' + frame;
     el('take-shot').getContext('2d').drawImage(el('screen'), 0, 0);
-    el('take-life').textContent = 'Scene ' + last.scene + ' · ' + last.life + ' life';
+    el('take-life').textContent = 'Scene ' + last.scene + ' · ' + (last.life == null ? 'no player' : last.life + ' life');
     const changes = events.filter(e => e.before !== undefined);
     const loss = changes.findLast(e => e.scene === last.scene && e.before > e.after);
     el('take-event').textContent = loss ?
@@ -180,6 +183,7 @@ export function createTakes({ session, execute, run, toast, paired }) {
       const result = await execute({ action: 'try_take', id: take.id, ...(offset ? { at, offset } : { until: at }) });
       if (result.playback?.different) toast('The game read different buttons. Check in mGBA.', true);
       else if (!offset) toast('Paused before that input. Use the keyboard to take over.');
+      else if (take.last.life == null) toast('Replayed with the changed input. Scene ' + result.scene + ' at the end.');
       else toast('Life at the end · ' + take.last.life + ' originally, ' + result.life + ' this time');
     });
   }

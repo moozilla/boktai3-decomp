@@ -17,6 +17,21 @@ function rows(sequence) {
   return bytes;
 }
 
+test('a player who leaves the scene has not lost life', () => {
+  // Entering the Coffin Bike race removes the player. poll-log.mjs then writes
+  // zeros for position and life. A defeat keeps a position.
+  const bytes = rows([[0], [0], [0, 232, 0], [0, 232, 0], [0, 232, 55]]);
+  const data = new DataView(bytes.buffer, bytes.byteOffset);
+  for (const i of [0, 1, 2, 4]) data.setInt16(i * 40 + 10, 640, true);
+  const sample = readTake(bytes);
+  // Read 3 is a defeat in place, read 4 has no player, read 5 is a new one.
+  assert.deepEqual(sample.events, [{ at: 1, scene: 6165 }, { at: 3, scene: 6165, before: 460, after: 0 }]);
+  assert.equal(sample.last.life, 55);
+  const gone = readTake(rows([[0], [0, 232, 0]]));
+  assert.deepEqual(gone.events, [{ at: 1, scene: 6165 }]);
+  assert.equal(gone.last.life, null);
+});
+
 test('read the controller, sunlight and live player on the input clock', () => {
   const sequence = [[0], [0], [0x310], [0x310, 0], [0x310, 0], [0, 0, 384], [0, 0, 100, 6160]];
   const sample = readTake(rows(sequence));

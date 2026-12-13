@@ -435,7 +435,7 @@ pairs an intact Gradius with Leather Armor and selects Gram. Check **All
 affected combinations** before applying. Several recipes share the same
 upgrade order and material limit. The example affects 97 combinations of
 material and condition, 39 of which change the resulting sword. **Apply to
-draft** keeps that change in the editor. **Try in Play** stages the materials
+draft** keeps that change in the editor. **Try this recipe** stages the materials
 on a temporary copy of save 0000. Your other game stays paused.
 
 Choose **Play example** to let the agent strike the hot spots or tap a
