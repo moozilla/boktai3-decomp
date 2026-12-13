@@ -2,7 +2,7 @@
 
 Tags: #port #coverage #tooling #scripts #actors
 
-2,460 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (69; [dead_code.py](../tools/portcov/dead_code.py)).
+2,460 functions have no ROM agreement and no port entry in the ledger, or are entered on the port only and proven dead in the ROM (70; [dead_code.py](../tools/portcov/dead_code.py)).
 52 need an original body in the port build before a recipe can earn coverage.
 Each group assigns a function to one candidate recipe. Counts are potential gains and need a replay.
 A creator witness is the shortest strict replay that entered the attributed creator on both engines.
@@ -103,12 +103,12 @@ Recorded GCL procedures `1681`, `6409`, `12942`.
 Entries to check include `Hresvelgr_SelectPlayerAnimation` (0819BF34), `Hresvelgr_OnBodyContact` (0819C0D0), `Hresvelgr_UpdateTerrainManeuver` (0819D4D8), `Hresvelgr_UpdateOpeningAttackCycle` (0819DAB4).
 TSV group `near a save / Hresvelgr / C077`.
 
-### 8. Singleton Slot7 · 16 candidates
+### 8. Vanargand Head · 16 candidates
 
 Bosses / Vanargand head. Near a save.
 `auto/vanargand-head-ending-outcome` entered `VanargandHead_Create` on both engines with agreement through poll 4,169.
 Start with `bank/0070` and reach scene 6165. Route `6165`.
-Trigger `Singleton Slot7` through its native encounter and record inputs for the missing state or reaction.
+Trigger `Vanargand Head` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `6313`, `6314`, `6587`.
 Entries to check include `VanargandHead_UpdateEndingIdle` (081EEE30), `VanargandHead_UpdateFinalIdle` (081EEEBC), `VanargandHead_EnterIdleState` (081EF14C), `VanargandHead_EnterAlternateMovementState` (081EF1F4).
 TSV group `near a save / Vanargand head / 5856`.
@@ -211,12 +211,12 @@ Recorded GCL procedures `1506`, `1507`, `1508`, `9737`.
 Entries to check include `Golem_ResetCombatState` (080C4F9C), `Golem_ClearControlFlag` (080C515C), `Golem_UpdateRevivalReturn` (080C5F60), `Golem_UpdateRevival` (080C6010).
 TSV group `near a save / Golem / 98EC`.
 
-### 20. Grid Attack Actor · 11 candidates
+### 20. Nidhoggr Duel · 11 candidates
 
 Scene actors and NPCs / Grid attack actor (tentative). Near a save.
 `auto/nidhoggr-4915-deep-grid` entered `NidhoggrDuel_Create` on both engines with agreement through poll 1,580.
 Start with `bank/0046` and reach scene 4915. Route `4915`.
-Trigger `Grid Attack Actor` through its native encounter and record inputs for the missing state or reaction.
+Trigger `Nidhoggr Duel` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `4339`, `4862`, `4918`, `6425`.
 Entries to check include `NidhoggrDuel_OnBodyCollision` (08029904), `NidhoggrDuel_UpdateIdleState` (0802A758), `NidhoggrDuel_UpdateAnimationNineState` (0802A7A8), `NidhoggrDuel_UpdateRandomAnimationState` (0802A8CC).
 TSV group `near a save / Grid attack actor (tentative) / 917F`.
@@ -337,11 +337,11 @@ Trace the first missing state or caller and record the input that selects it.
 Entries to check include `TwinSpriteEffect_EmitTrail` (0812B424), `TimedEffect_UpdateVisibility` (0812B5D0), `SwooshProjectile_RemoveTrailSprites` (0812B610), `SlashEffect_UpdateColliders` (0812B77C).
 TSV group `needs real play / Pursuing actor / unattributed`.
 
-### 35. Actor Ensure Controller · 8 candidates
+### 35. Tutorial Otenko Ensure Controller · 8 candidates
 
 Scene actors and NPCs / Actor animation controller (tentative). Near a save.
 `auto/tutorial-1480-otenko-curve` entered `TutorialOtenko_EnsureController` on both engines with agreement through poll 2,244.
-Start with `bank/0086` and reach scene 6595. Route `6595`.
+Start with `bank/0000` and reach scene 2201. Route `2201`.
 Use the native menu or story trigger for registry key `8AAB` and record the inputs that select the missing path.
 Recorded GCL procedures `1482`.
 Entries to check include `TutorialOtenkoPalette_UpdateFade` (081E3550), `TutorialOtenko_OnControllerIdle` (081E5604), `TutorialOtenko_OnAnimationNoOp` (081E8370), `TutorialOtenko_UpdateFinishingAnimation` (081E9574).

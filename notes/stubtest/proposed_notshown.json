@@ -41,10 +41,10 @@
   "Spider_SelectIdleAnimation"
  ],
  "bank0007-accessory-purchase": [
-  "SceneItemValue_GetConsumableBaseValue",
-  "Shop_BeginConsumableCatalogMove",
-  "Shop_ClassifyConsumableAction",
-  "Shop_RefreshConsumableValue"
+  "SceneItemValue_GetAccessoryBaseValue",
+  "Shop_BeginAccessoryCatalogMove",
+  "Shop_ClassifyAccessoryAction",
+  "Shop_RefreshAccessoryValue"
  ],
  "bank0016-continue": [
   "TetherActor_AccumulateCharge",
@@ -193,8 +193,8 @@
   "BackgroundAnimation_Destroy",
   "Inventory_ClearItemSlot",
   "Inventory_ClearKeyItemSlot",
-  "Inventory_SetConsumableEntry",
-  "Inventory_SetFlag",
+  "Inventory_SetAccessoryEntry",
+  "Inventory_RecordAccessory",
   "PaletteCycleBackground_Create",
   "PaletteCycleBackground_Init",
   "PaletteLevels_Reset",
@@ -629,7 +629,7 @@
   "WorldMap_UpdateSelection"
  ],
  "pilot-pause-map-options-accessories": [
-  "GameState_UnequipConsumableSlot",
+  "GameState_UnequipAccessorySlot",
   "MapMenu_SelectDirection",
   "MapScreen_RefreshAreaDisplay",
   "MenuSelection_ProcessOptionInput",
@@ -721,13 +721,13 @@
   "SpriteBurst_Create"
  ],
  "pilot-san-miguel-storage-discard": [
-  "MenuPanel_SwapConsumableSlots",
-  "Storage_BeginConsumableSpecialMove",
+  "MenuPanel_SwapAccessorySlots",
+  "Storage_BeginAccessorySpecialMove",
   "Storage_BeginEquipmentSpecialMove",
   "Storage_BeginItemSpecialMove",
   "Storage_BeginSelectedItemTransition",
-  "Storage_RefreshConsumableSlots",
-  "Storage_ShowConsumableDescription"
+  "Storage_RefreshAccessorySlots",
+  "Storage_ShowAccessoryDescription"
  ],
  "pilot-screamer-mimic": [
   "SceneActorAttachment_SelectCategory10Offsets",
@@ -870,7 +870,7 @@
   "GameStart_RunInitHook",
   "GameStart_UpdateSelectionPalette",
   "GameState_ClearChallengeCompletionFlags",
-  "GameState_ResetChallengeRecords",
+  "GameState_ResetCourseRecords",
   "Heap_Free",
   "Hud_BeginSavedBlend",
   "Hud_DrawEnergyMeter",
@@ -1473,12 +1473,12 @@
   "ScriptedParticle_ReleaseSlot"
  ],
  "reachability-accessory-shop-move": [
-  "Shop_BeginConsumableSwapPair",
-  "Shop_FindConsumableAssignment"
+  "Shop_BeginAccessorySwapPair",
+  "Shop_FindAccessoryAssignment"
  ],
  "reachability-accessory-shop-transactions": [
-  "Shop_BeginConsumableRemoveMove",
-  "Shop_BeginConsumableSpecialMove"
+  "Shop_BeginAccessoryRemoveMove",
+  "Shop_BeginAccessorySpecialMove"
  ],
  "reachability-coffin-bike-fairy-tail": [
   "ProjectileEffect_InitUnsequencedSprite"
@@ -1622,7 +1622,7 @@
   "Vanargand_EmitPartTrail"
  ],
  "result-minigame-transformation": [
-  "TransformMarker_ClearVector"
+  "Transformation_ClearModifiers"
  ],
  "sabata-dream-vanargand-timeout": [
   "Player_OnChargeMotionExit",
@@ -2364,7 +2364,7 @@
    "Shop_CreateTravelingMerchant"
   ],
   "reachability-accessory-shop-move": [
-   "Shop_ClassifyConsumableMove"
+   "Shop_ClassifyAccessoryMove"
   ],
   "reachability-coffin-trap-bounce": [
    "Mummy_OnReleaseResources",
