@@ -121,7 +121,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/DATA_TRACKING.md](../docs/DATA_TRACKING.md) | Tracking ROM data like code | #data #progress #process | 26 |
 | [docs/DECISIONS.md](../docs/DECISIONS.md) | Provisional decisions (for the owner to review) | *#scripts #process* | 17 |
 | [docs/DEVLOG_2026-10-08.md](../docs/DEVLOG_2026-10-08.md) | Boktai 3 devlog for October 8 2026 | *#process* | 21 |
-| [docs/DONE.md](../docs/DONE.md) | Definition of done | #process #port #coverage #phase3 #gcl | 15 |
+| [docs/DONE.md](../docs/DONE.md) | Definition of done | #process #port #coverage #phase3 #gcl | 16 |
 | [docs/DRAFT_INVENTORY_2026-10-09.md](../docs/DRAFT_INVENTORY_2026-10-09.md) | Existing-draft inventory (October 9, 2026) | *#inventory #matching* | 12 |
 | [docs/EEPROM.md](../docs/EEPROM.md) | EEPROM SDK source matches | *#hardware #library* | 2 |
 | [docs/ENGINE.md](../docs/ENGINE.md) | How the Boktai 3 engine works |  | 47 |
@@ -511,6 +511,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/link-menus_2026-10-12.md](../notes/link-menus_2026-10-12.md) | Wireless menus and result panels | *#panel #menu #wireless* | 4 |
 | [notes/link-player-palette_2026-11-01.md](../notes/link-player-palette_2026-11-01.md) | Link player palette | *#assets* | 0 |
 | [notes/lint-errors_2026-12-09.md](../notes/lint-errors_2026-12-09.md) | Lint errors lane (2026-12-09): single-use-macro and grouping-loop | #phase3 #concessions #matching | 6 |
+| [notes/lint-gaps_2026-12-13.md](../notes/lint-gaps_2026-12-13.md) | Lint gaps: steering the linter could not see (2026-12-13) | #concessions #linter #review | 7 |
 | [notes/lint2_2026-12-09.md](../notes/lint2_2026-12-09.md) | Lint errors, second pass (2026-12-09) | #phase3 #concessions #matching | 4 |
 | [notes/lint3_2026-12-09.md](../notes/lint3_2026-12-09.md) | Lint errors, third pass (2026-12-09) | #phase3 #concessions #matching | 8 |
 | [notes/lint4_2026-12-09.md](../notes/lint4_2026-12-09.md) | Lint errors, fourth pass (2026-12-09) | #phase3 #concessions #matching | 8 |
