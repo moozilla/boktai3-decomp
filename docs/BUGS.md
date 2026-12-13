@@ -630,7 +630,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Code.** Commands 60FB (`SceneActorRegistry_SetScriptActorMovementMode`, 08070A40) and 4E22
   (`SceneActorRegistry_SetMovementModesFromScript`, 08070A90) set a movement mode; mode 1 puts a
   Bat into chase state 12, and its callback table has no entry 12.
-  `SceneActorBehavior_DispatchPrimaryOrEnterState2` (08131B40) then calls
+  `SceneActorState_DispatchActionOrYield` (08131B40) then calls
   `Callback_InvokeActor` (0824923C) with the value past the table.
 * **GBA (verified in mGBA).** `bx` to 0000000C (mode 1) or 00000004 (mode 0): the CPU runs the
   BIOS vectors in ARM state, the HLE BIOS returns into garbage, reaches the reset vector and
