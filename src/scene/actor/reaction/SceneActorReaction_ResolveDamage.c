@@ -6,6 +6,8 @@
 #include "engine/video/render.h"
 #include "scene/collision/scene_actor_damage_visibility.h"
 #include "scene/actor/scene_actor_damage_flash.h"
+#include "ui/hud/damage_number_display.h"
+#include "ui/pause/scene_hud_display.h"
 u8 SceneActorReaction_ApplyAreaDamage(void *);
 void SceneActor_ClearReactionFlags(void *);
 u8 SceneActorBehavior_DispatchFlaggedCategory(void *);
@@ -13,9 +15,7 @@ void SceneActorMovement_ProjectProbe(void *, u32, u32);
 void SceneActorBehavior_PlayReactionSound(void *);
 void SceneActorReaction_RecordDefeat(void *);
 
-void SceneHud_SetTimedState(u32, s32, u32, u32, u32, u32);
 void CpuSet(const void *, void *, u32);
-void DamageNumberDisplay_Show(void *, s32, u32, void *, void *, u32);
 void AnimData_SelectPaletteBank(void *, s32);
 
 static inline u8 HasPendingHit(struct ChaseActor *actor)
@@ -187,7 +187,7 @@ u8 SceneActorReaction_ResolveDamage(struct ChaseActor *actor)
                 SceneHud_SetTimedState(id, h, maxh, kind, mode >> 2, param);
                 ZeroFill8(&offset);
                 if (actor->base.reactionSoundVariant || (!((*flags2D8) & 0x20000)))
-                    DamageNumberDisplay_Show(&actor->base.colliderA,
+                    DamageNumberDisplay_Show((void *)&actor->base.colliderA,
                                              actor->base.reactionSoundVariant, 0,
                                              &actor->base.body.position, &offset, priority);
             }
