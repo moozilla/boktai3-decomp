@@ -77,7 +77,8 @@ port: breakpoints, call and script traces, C snippets in the live game) ·
 (`python3 tools/X.py -h`).
 
 **History and process.** [history/](history/README.md) (dated handoff entries,
-tagged) · [DEVLOG_2026-10-08](DEVLOG_2026-10-08.md) ·
+tagged) · [READABILITY](READABILITY.md) (`tools/readability.py`: every function clean, minor
+or hard for a reader, with reasons; the worklist for the source-quality finish line) · [DEVLOG_2026-10-08](DEVLOG_2026-10-08.md) ·
 [RETROSPECTIVE_2026-10-08](RETROSPECTIVE_2026-10-08.md) ·
 [MODEL_BENCHMARK](MODEL_BENCHMARK.md) · [KNIDL_PROCESS_REVIEW](KNIDL_PROCESS_REVIEW_2026-10-09.md) ·
 [PUSH20](PUSH20_2026-10-08.md) · [RESEARCH_2026-10-12](RESEARCH_2026-10-12.md) ·
@@ -161,6 +162,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/PROGRESS_CI.md](../docs/PROGRESS_CI.md) | ROM-free progress reports | *#progress* | 13 |
 | [docs/PUSH20_2026-10-08.md](../docs/PUSH20_2026-10-08.md) | Matching push toward 20% code | *#matching* | 11 |
 | [docs/RAM.md](../docs/RAM.md) | RAM objects: the inventory and shared declarations | #tooling #matching #progress | 8 |
+| [docs/READABILITY.md](../docs/READABILITY.md) | Readability census | #process #phase3 #tooling #review | 9 |
 | [docs/REGALLOC.md](../docs/REGALLOC.md) | Register allocation in agbcc, and how to steer it from C | *#matching #tooling* | 21 |
 | [docs/REPORT_SUBSYSTEMS.md](../docs/REPORT_SUBSYSTEMS.md) | Subsystem report organization | *#tooling #progress* | 10 |
 | [docs/RESEARCH_2026-10-12.md](../docs/RESEARCH_2026-10-12.md) | RESEARCH_2026-10-12.md |  | 28 |
@@ -651,6 +653,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/push20-mid.md](../notes/push20-mid.md) | Push20 mid-range worker | *#text* | 10 |
 | [notes/push20-root.md](../notes/push20-root.md) | Push toward 20%: parent matches |  | 8 |
 | [notes/raw-battery_2026-12-06.md](../notes/raw-battery_2026-12-06.md) | Raw-battery re-takes of the edited pilot recipes (wk-battery), 2026-12-06 | #port #coverage #pilot | 16 |
+| [notes/readability-census_2026-12-13.md](../notes/readability-census_2026-12-13.md) | Readability census, 2026-12-13 | #process #phase3 #review #tooling | 12 |
 | [notes/real-scene-fixtures_2026-12-02.md](../notes/real-scene-fixtures_2026-12-02.md) | Real-scene port coverage fixtures | #port #coverage #scripts #actors #menu | 44 |
 | [notes/recipes-a_2026-12-07.md](../notes/recipes-a_2026-12-07.md) | Coffin Bike recipes: samples that show each credited function's effect, 2026-12-07 | #port #coverage #audit | 11 |
 | [notes/recipes-b_2026-12-07.md](../notes/recipes-b_2026-12-07.md) | Recipe fixes for three failed re-reviews, 2026-12-07 (wk-recipes-b) | #port #coverage #audit | 8 |
