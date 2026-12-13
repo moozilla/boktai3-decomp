@@ -3,6 +3,7 @@
 #include "engine/engine.h"
 #include "scene/collision/contact_actor.h"
 #include "monsters/chase_actor.h"
+#include "engine/video/anim_sprite.h"
 /* Tentative actor-registry manager. Narrow views cover only reviewed fields. */
 /* Embedded control block beginning at actor +0x3D4. */
 struct SceneActorRegistryCallbackBlock {
@@ -15,6 +16,13 @@ struct SceneActorRegistrySequenceDrawable {
     struct ContactPosition position;
     u8 unknown24[8], animation[6];
     u16 paletteBank;
+};
+/* RoomActor.drawable when drawableKind is nonzero (0x80 bytes, e.g. Bat_Init): a keyframe
+ * sprite and the resource it plays, which Anim_Step(&sprite, &resource) advances.
+ * SceneActorRegistryTileDrawable is an older padded view of the same block. */
+struct SceneActorTileDrawable {
+    struct AnimSpriteResource resource;
+    struct AnimSprite sprite;
 };
 struct SceneActorRegistryTileDrawable {
     u8 unknown0[0x28];
@@ -63,10 +71,10 @@ struct SceneActorPaletteTransition {
     s8 deltaRed[16], deltaGreen[16], deltaBlue[16];
 };
 /* Palette transition bits of SceneActorRegistryManager.flags (provisional names). */
-#define REGISTRY_PALETTE_ACTIVE 0x2000
+#define REGISTRY_PALETTE_ACTIVE         0x2000
 #define REGISTRY_PALETTE_ADVANCED_MIMIC 0x4000 /* stepped this frame */
 #define REGISTRY_PALETTE_ADVANCED_GHOST 0x8000 /* stepped this frame */
-#define REGISTRY_PALETTE_AUXILIARY 0x20000
+#define REGISTRY_PALETTE_AUXILIARY      0x20000
 struct SceneActorRegistryManager {
     struct Task task;
     struct SceneActorRegistryMessage *messages;

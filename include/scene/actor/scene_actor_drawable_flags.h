@@ -4,13 +4,16 @@
 #include "scene/motion/scene_actor_chase_shared.h"
 #include "scene/actor/scene_actor_registry.h"
 
+/* Set or clear sprite flags (bit 0 hides it) on a room actor's drawable, whichever kind it is:
+ * a sequence sprite (drawableKind 0) or a keyframe sprite with its resource (otherwise). */
 static inline void ActorStatus_SetDrawableFlags(struct ChaseActor *actor, u32 bits)
 {
     if (actor->base.drawableKind == 0)
         ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->flags |= bits;
     else {
-        struct AnimSprite *tile = (void *)((u8 *)actor->base.drawable + 0x20);
-        tile->flags |= bits;
+        struct AnimSprite *sprite =
+            &((struct SceneActorTileDrawable *)actor->base.drawable)->sprite;
+        sprite->flags |= bits;
     }
 }
 
@@ -26,8 +29,9 @@ static inline void ActorStatus_ClearDrawableFlags(struct ChaseActor *actor, u32 
         SceneActorChase_ClearWordFlags(
             &((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->flags, bits);
     else {
-        struct AnimSprite *tile = (void *)((u8 *)actor->base.drawable + 0x20);
-        ActorStatus_ClearTileFlags(tile, bits);
+        struct AnimSprite *sprite =
+            &((struct SceneActorTileDrawable *)actor->base.drawable)->sprite;
+        ActorStatus_ClearTileFlags(sprite, bits);
     }
 }
 
