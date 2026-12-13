@@ -11,11 +11,11 @@ static inline u8 SceneActorTerrain_ExcludesCategory(u32 category)
 }
 static inline void SceneActorTerrain_InstallControl(struct ChaseActor *actor, void *sink, u8 kind)
 {
-    actor->base.field2B2 = 1;
+    actor->base.controlEntered = 1;
     actor->base.stepDone = 0;
     actor->base.controlKind = kind;
     actor->base.target = sink;
-    actor->base.field2C8 = 0;
+    actor->base.controlFrame = 0;
     {
         u32 *flags = &actor->base.pendingControlFlags;
         u32 mask = ~1;
@@ -26,11 +26,11 @@ static inline void SceneActorTerrain_InstallControl(struct ChaseActor *actor, vo
 static inline void SceneActorTerrain_EnterState(struct ChaseActor *actor, u8 state, u8 phase,
                                                 u8 behavior)
 {
-    actor->base.state2A8 = state;
-    actor->base.phase2A9 = phase;
-    actor->base.behavior2AA = behavior;
-    actor->base.counter2AC = 0;
-    actor->base.field2B1 = 1;
+    actor->base.state = state;
+    actor->base.phase = phase;
+    actor->base.behavior = behavior;
+    actor->base.stateTimer = 0;
+    actor->base.stateEntered = 1;
 }
 
 #endif

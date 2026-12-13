@@ -20,7 +20,7 @@ void AnimData_SelectPaletteBank(void *, s32);
 
 static inline u8 HasPendingHit(struct ChaseActor *actor)
 {
-    if (actor->base.field2E6 == 0)
+    if (actor->base.hitResultFlags == 0)
         return 0;
     return 1;
 }
@@ -138,7 +138,7 @@ u8 SceneActorReaction_ResolveDamage(struct ChaseActor *actor)
         updated = marked;
 
         {
-            u32 responseFlags = actor->base.field2E6 & 4u;
+            u32 responseFlags = actor->base.hitResultFlags & 4u;
             mode = 1;
             flags2D4 = motion;
             savedHealth = healthOwner.field;

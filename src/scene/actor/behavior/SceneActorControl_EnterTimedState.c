@@ -5,9 +5,9 @@
 
 void SceneActorControl_EnterTimedState(struct ChaseActor *actor)
 {
-    if (actor->base.field2B1)
-        actor->base.field2B1 = 0;
+    if (actor->base.stateEntered)
+        actor->base.stateEntered = 0;
     if (!SceneActorChase_MotionFlags(actor, 0x20))
         SceneActorChase_SetBehavior(actor, 10);
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }

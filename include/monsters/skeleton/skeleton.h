@@ -228,18 +228,18 @@ void SceneActorPlacement_HideActor(struct ChaseActor *, s32);
 void SceneActorPlacement_ShowActor(struct ChaseActor *, s32);
 static inline void Skeleton_SetState(struct ChaseActor *actor, u32 state, u32 phase, u32 behavior)
 {
-    actor->base.state2A8 = state;
-    actor->base.phase2A9 = phase;
-    actor->base.behavior2AA = behavior;
-    actor->base.counter2AC = 0;
-    actor->base.field2B1 = 1;
+    actor->base.state = state;
+    actor->base.phase = phase;
+    actor->base.behavior = behavior;
+    actor->base.stateTimer = 0;
+    actor->base.stateEntered = 1;
 }
 static inline void Skeleton_ReturnToBehavior(struct ChaseActor *actor, u32 behavior)
 {
-    actor->base.state2A8 = 0;
-    actor->base.phase2A9 = 0;
-    actor->base.behavior2AA = behavior;
-    actor->base.counter2AC = 0;
-    actor->base.field2B1 = 1;
+    actor->base.state = 0;
+    actor->base.phase = 0;
+    actor->base.behavior = behavior;
+    actor->base.stateTimer = 0;
+    actor->base.stateEntered = 1;
 }
 #endif

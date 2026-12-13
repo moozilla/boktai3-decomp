@@ -6,7 +6,7 @@ s32 SceneActorBehavior_UpdateTimersAndContacts(struct RoomActor *actor)
 {
     struct RoomActor *updateActor = actor;
     u32 inactive;
-    actor->counter304 = 0;
+    actor->spottedObjectId = 0;
     inactive = SceneActor_ActionsBlocked((void *)actor);
     if (!inactive) {
         struct SceneActorUpdateControl *control;

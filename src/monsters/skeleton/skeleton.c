@@ -41,7 +41,7 @@ u8 Skeleton_ReactToContact(struct Skeleton *actor)
         }
         SceneActorChase_SetControl(actor, actor->chase.base.onAlternateEntry, 1);
         SceneActorChase_SetBehavior(actor, 7);
-        actor->chase.base.field2C2 = Div(0x40, 3);
+        actor->chase.base.animationDurationScale = Div(0x40, 3);
         return 1;
     }
     if (SceneActorChase_QueryMotionFlags(&actor->chase, 0x8002)) {
@@ -80,7 +80,7 @@ u8 Skeleton_ReactToContact(struct Skeleton *actor)
         }
         SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
         SceneActorChase_SetBehavior(actor, 12);
-        actor->chase.base.field2C2 = 0x20;
+        actor->chase.base.animationDurationScale = 0x20;
         return 1;
     }
     if (SceneActorChase_BeginContactAnimation(&actor->chase))
@@ -100,7 +100,7 @@ u8 Skeleton_ReactToContact(struct Skeleton *actor)
     }
     SceneActorChase_SetControl(actor, actor->chase.base.onAlternateEntry, 1);
     SceneActorChase_SetBehavior(actor, 7);
-    actor->chase.base.field2C2 = 0x20;
+    actor->chase.base.animationDurationScale = 0x20;
     return 0;
 }
 
@@ -112,7 +112,7 @@ void Skeleton_UpdateProbeApproach(struct Skeleton *actor)
     struct Skeleton *control = actor->chase.base.context;
     s32 speed;
 
-    if (SceneActorControl_TakeFlag(&actor->chase.base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->chase.base.stateEntered)) {
         SceneActorChase_SetControl(actor, Skeleton_UpdateTargetTransition, 0x3B);
         {
             u32 bit = 0x200;
@@ -126,7 +126,7 @@ void Skeleton_UpdateProbeApproach(struct Skeleton *actor)
             return;
     }
     speed = Callback_InvokeActor(actor, actor->chase.base.animationQuery.opaque);
-    actor->chase.base.field2C2 = 0x20;
+    actor->chase.base.animationDurationScale = 0x20;
     SceneActorTurn_ApplyActorDuration(&actor->chase);
     if (NavMesh_ConsumeProbeEvent(nav->route)) {
         if (SceneActorBehavior_RequestDescriptorTurn(actor, nav->route, 0x20, 0x20, speed)) {
@@ -143,12 +143,12 @@ void Skeleton_UpdateProbeApproach(struct Skeleton *actor)
         }
         return;
     }
-    actor->chase.base.counter2AC++;
+    actor->chase.base.stateTimer++;
 }
 
 void Skeleton_UpdateEntryPhase(struct Skeleton *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->chase.base.field2B1))
+    if (SceneActorControl_TakeFlag(&actor->chase.base.stateEntered))
         SceneActorChase_SetControl(actor, actor->chase.base.onEntry, 2);
     if (SceneActorReaction_IsRangeReady(&actor->chase)) {
         if ((u8)Callback_InvokeActor(actor, actor->chase.base.contactQuery.opaque))
@@ -160,12 +160,12 @@ void Skeleton_UpdateEntryPhase(struct Skeleton *actor)
         Skeleton_ReturnToBehavior(&actor->chase, 15);
         SceneActorChase_SetControl(actor, actor->chase.base.onStanding, 0);
     } else
-        ++actor->chase.base.counter2AC;
+        ++actor->chase.base.stateTimer;
 }
 
 void Skeleton_UpdateEntryRecoveryPhase(struct Skeleton *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->chase.base.field2B1))
+    if (SceneActorControl_TakeFlag(&actor->chase.base.stateEntered))
         SceneActorChase_SetControl(actor, actor->chase.base.onEntry, 2);
     if (SceneActorReaction_IsRangeReady(&actor->chase)) {
         if ((u8)Callback_InvokeActor(actor, actor->chase.base.contactQuery.opaque))
@@ -177,7 +177,7 @@ void Skeleton_UpdateEntryRecoveryPhase(struct Skeleton *actor)
         SceneActorTerrain_EnterState(&actor->chase, 3, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorApproach_UpdateRange, 60);
     } else
-        ++actor->chase.base.counter2AC;
+        ++actor->chase.base.stateTimer;
 }
 void SceneActorRoute_UpdateWaitPhase(struct ChaseActor *);
 void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *);
@@ -216,7 +216,7 @@ static void *sSkeletonActionHandlers[] = {
 
 void Skeleton_SetMovementControlPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = sSkeletonActionHandlers;
+    actor->base.actionCallbacks = sSkeletonActionHandlers;
 }
 
 s32 Skeleton_Update(struct Skeleton *actor)
@@ -225,7 +225,7 @@ s32 Skeleton_Update(struct Skeleton *actor)
     SceneActorReaction_TickHiddenResponse(&actor->chase);
     m = 0x2000;
     if ((actor->chase.base.motionFlags & m) || actor->chase.base.hitLockTimer == 0) {
-        Callback_InvokeActor(actor, actor->chase.base.stateCallbacks[actor->chase.base.state2A8]);
+        Callback_InvokeActor(actor, actor->chase.base.stateCallbacks[actor->chase.base.state]);
         SceneActorControl_DispatchControl(actor);
     }
     Skeleton_UpdateActionFlags(actor);
@@ -420,7 +420,7 @@ s32 Skeleton_Init(void *object)
     MonsterInit_SetReactionGate(actor, SceneActorReaction_UpdateGate);
     group->routeRestoreCallback = Skeleton_RestorePursuitRoute;
     SkeletonInit_InstallContactDefaults(actor);
-    actor->base.field2E8 = 0;
+    actor->base.bounceTenths = 0;
     instance->healthThreshold = (s16)MonsterInit_GetHealth(actor) >> 1;
     SkeletonInit_EnableInitialFlags(actor);
     MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~1);

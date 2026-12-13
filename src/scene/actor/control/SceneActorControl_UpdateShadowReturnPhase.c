@@ -16,7 +16,7 @@ static inline void SetPolarMotion(struct ContactPosition *m, u32 angle, s32 radi
 void SceneActorControl_UpdateShadowReturnPhase(struct ChaseActor *actor)
 {
     struct SceneActorControlState *control = SceneActorControl_GetState(actor);
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorTerrain_InstallControl(actor, SceneActorControl_UpdateShadowReturn, 35);
         {
             u32 *flags = &actor->base.statusFlags;
@@ -29,5 +29,5 @@ void SceneActorControl_UpdateShadowReturnPhase(struct ChaseActor *actor)
     if (actor->base.stepDone && (s16)actor->base.heightOffset < control->returnHeight - 20)
         SceneActorControl_RestartPositionCurve(actor);
     else
-        ++actor->base.counter2AC;
+        ++actor->base.stateTimer;
 }

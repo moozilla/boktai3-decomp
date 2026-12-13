@@ -22,11 +22,11 @@ static inline void SceneActorTurn_ApplyDuration(struct ChaseActor *a, u16 *motio
     u16 *scale;
     u32 mask = 0xA02F;
     if (*motionFlags & mask) {
-        u16 *p = &a->base.field2C2;
+        u16 *p = &a->base.animationDurationScale;
         *p = 64;
         scale = p;
     } else {
-        u16 *q = &a->base.field2C2;
+        u16 *q = &a->base.animationDurationScale;
         u16 value = *q;
         scale = q;
         if (!value)
@@ -46,11 +46,11 @@ static inline void SceneActorTurn_ApplyActorDuration(struct ChaseActor *a)
     u16 *scale;
     u32 mask = 0xA02F;
     if (a->base.motionFlags & mask) {
-        u16 *p = &a->base.field2C2;
+        u16 *p = &a->base.animationDurationScale;
         *p = 64;
         scale = p;
     } else {
-        u16 *q = &a->base.field2C2;
+        u16 *q = &a->base.animationDurationScale;
         u16 value = *q;
         scale = q;
         if (!value)

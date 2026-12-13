@@ -12,7 +12,7 @@ static inline void SetFlags(struct ChaseActor *actor, u32 mask)
 }
 void SceneActorControl_UpdateCallbackTrigger(struct ChaseActor *actor)
 {
-    u32 taken = SceneActorControl_TakeFlag(&actor->base.field2B1);
+    u32 taken = SceneActorControl_TakeFlag(&actor->base.stateEntered);
     if (taken) {
         SceneActorTerrain_InstallControl(actor, actor->base.onDefeat, 0x11);
     } else if (actor->base.stepDone) {
@@ -21,6 +21,6 @@ void SceneActorControl_UpdateCallbackTrigger(struct ChaseActor *actor)
         SceneActorTerrain_EnterState(actor, 3, 0, 0);
         SetFlags(actor, 0x1000);
     } else {
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
     }
 }

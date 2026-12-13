@@ -19,7 +19,7 @@
 void SceneActorEffects_AdvanceSteps(void *, s32);
 s32 Bestiary_GetEntryForActor(u32, s32);
 void Bestiary_UnlockEntry(u32);
-void SceneActorBehavior_CallTerrainScript(struct RoomActor *actor);
+void SceneActorBehavior_CallDropScript(struct RoomActor *actor);
 void SceneActorPlacement_PlayCategoryEventSound(struct ChaseActor *actor);
 struct Projectile;
 struct Projectile *SpriteProjectile_Create(struct ContactPosition *position,
@@ -152,7 +152,7 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
         SceneActorChase_SetState(actor, 1, 0, 2);
         if (WordFlags_Has(SKELETON_ACTION_RESTORE_ARMED, actions))
             MonsterInit_SetCategory(actor, MONSTER_CATEGORY_SKELETON_ARMED);
-        SceneActorBehavior_CallTerrainScript(&actor->base);
+        SceneActorBehavior_CallDropScript(&actor->base);
         Skeleton_AwardDefeat(actor, context, motionFlags);
         SceneActor_RecordDefeatCounts(&actor->base);
         SceneActorEffects_PlayDefeatBurst(actor);

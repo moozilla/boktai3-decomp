@@ -7,8 +7,8 @@ void SceneActorControl_GetDirectionalVariant(u32, s32 *, s32 *);
 void SceneActorControl_UpdateTimedResponseAnimation(struct ChaseActor *actor, s32 time)
 {
     s32 a, b;
-    if (actor->base.field2B2)
-        actor->base.field2B2 = 0;
+    if (actor->base.controlEntered)
+        actor->base.controlEntered = 0;
     SceneActorControl_GetDirectionalVariant(actor->base.body.direction, &a, &b);
     SceneActorAnimation_SelectExplicitVariant((struct RoomActor *)actor, 11, a, b);
     if (time <= 29)

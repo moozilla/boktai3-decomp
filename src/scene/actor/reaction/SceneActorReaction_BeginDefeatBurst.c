@@ -25,7 +25,7 @@ static inline u32 Flag(struct ChaseActor *actor, u32 maskInput, u32 off)
 
 static inline void ResetMotionControl(struct ChaseActor *actor)
 {
-    actor->base.field2C8 = 0;
+    actor->base.controlFrame = 0;
     {
         u32 *field = &actor->base.pendingControlFlags;
         u32 mask = ~1;
@@ -37,7 +37,7 @@ static inline void ResetMotionControl(struct ChaseActor *actor)
 static inline void InstallIdleControl(struct ChaseActor *actor, void *callback, u32 kind,
                                       u32 prepared)
 {
-    actor->base.field2B2 = prepared;
+    actor->base.controlEntered = prepared;
     actor->base.stepDone = 0;
     actor->base.controlKind = kind;
     actor->base.target = callback;
@@ -46,15 +46,15 @@ static inline void InstallIdleControl(struct ChaseActor *actor, void *callback, 
 
 static inline void SelectState(struct ChaseActor *actor, u8 state, u8 phase, u8 behavior)
 {
-    actor->base.state2A8 = state;
-    actor->base.phase2A9 = phase;
-    actor->base.behavior2AA = behavior;
+    actor->base.state = state;
+    actor->base.phase = phase;
+    actor->base.behavior = behavior;
 }
 
 static inline void ResetStateEntry(struct ChaseActor *actor, u32 prepared)
 {
-    actor->base.counter2AC = 0;
-    actor->base.field2B1 = prepared;
+    actor->base.stateTimer = 0;
+    actor->base.stateEntered = prepared;
 }
 
 static inline u8 NextSparkCount(void)
@@ -124,14 +124,14 @@ void SceneActorReaction_BeginDefeatBurst(struct ChaseActor *actor)
     SceneActorPlacement_PlayCategoryEventSound(actor);
     if (actor->base.category == 3)
         ActorParticles_SpawnWideBurst(actor);
-    script = actor->base.script1F8;
+    script = actor->base.defeatScript;
     if (script) {
         values[0] = actor->base.body.position.x;
         values[1] = actor->base.body.position.y;
         values[2] = actor->base.body.position.z;
-        values[3] = actor->base.parameters1FC[0];
-        values[4] = actor->base.parameters1FC[1];
-        values[5] = actor->base.parameters1FC[2];
+        values[3] = actor->base.scriptArguments[0];
+        values[4] = actor->base.scriptArguments[1];
+        values[5] = actor->base.scriptArguments[2];
         values[6] = actor->base.hitOwners;
         values[7] = actor->base.body.id;
         arguments.count = 8;

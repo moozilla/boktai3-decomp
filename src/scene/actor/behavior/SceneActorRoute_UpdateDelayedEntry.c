@@ -6,14 +6,14 @@ u8 SceneActorReaction_BeginContactResponse(struct ChaseActor *);
 // confidence=low: restores saved control, then enters route behavior two after sixty ticks.
 void SceneActorRoute_UpdateDelayedEntry(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1))
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered))
         SceneActorControl_Begin(actor, actor->base.onStanding, 0);
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
     if (SceneActorReaction_BeginContactResponse(actor))
         return;
-    if ((s32)actor->base.counter2AC > 59)
+    if ((s32)actor->base.stateTimer > 59)
         SceneActorTerrain_EnterState(actor, 0, 0, 2);
     else
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
 }

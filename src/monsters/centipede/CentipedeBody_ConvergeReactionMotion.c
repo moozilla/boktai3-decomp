@@ -10,7 +10,7 @@ s32 ActorTrail_RemoveLastSegment(struct ChaseActor *);
 void CentipedeBody_ConvergeReactionMotion(struct ChaseActor *actor)
 {
     struct TentacleBody *trail = actor->base.context;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         s32 segments;
         SceneActorChase_SetMotionFlags(actor, 0x20);
         ActorStatus_ClearMotionFlags(actor, 1);
@@ -25,6 +25,6 @@ void CentipedeBody_ConvergeReactionMotion(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
         SceneActorChase_SetState(actor, 0, 0, 5);
         actor->base.body.direction = actor->base.tracking.heading;
-        actor->base.field2C2 = 64;
+        actor->base.animationDurationScale = 64;
     }
 }

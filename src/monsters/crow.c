@@ -42,7 +42,7 @@ void Crow_OnAttackContact(u8 *unused, struct ContactCollider *obj, struct ChaseA
     if (obj->contactFlags != 1)
         return;
     if ((SceneActor_ActionsBlocked(actor) == 0) && (obj->contactFlags & 0xF)) {
-        actor->base.counter304 = obj->collisionId;
+        actor->base.spottedObjectId = obj->collisionId;
         flags = &actor->base.statusFlags;
         mask = 0xFEFFFFFF;
         *flags &= mask;
@@ -71,7 +71,7 @@ void Crow_OnBodyContact(struct SceneActorBehaviorContactView *source,
 
 void Crow_OnIdleAnimation(struct ChaseActor *actor)
 {
-    SceneActorControl_TakeFlag(&actor->base.field2B2);
+    SceneActorControl_TakeFlag(&actor->base.controlEntered);
     SceneActorAnimation_SelectDirectionalEntry(actor, 1);
     Crow_PlayAnimationCue(actor);
 }
@@ -88,7 +88,7 @@ static inline u8 Crow_TestAnimationFlags(struct Crow *state, u32 mask)
 void Crow_UpdatePeriodicAnimation(struct ChaseActor *actor, s32 tick)
 {
     struct Crow *state = actor->base.context;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     } else if (!Crow_TestAnimationFlags(state, 4)) {
         if (!Mod(tick, 90)) {
@@ -103,7 +103,7 @@ void Crow_UpdatePeriodicAnimation(struct ChaseActor *actor, s32 tick)
 void Crow_UpdateAnimationSequence(struct ChaseActor *actor)
 {
     struct Crow *state = actor->base.context;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 16);
         state->sequencePhase = 0;
     }
@@ -129,7 +129,7 @@ void Crow_UpdateAnimationSequence(struct ChaseActor *actor)
 
 void Crow_PlayEntry2(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2))
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered))
         SceneActorTurn_SelectProfileAnimation((void *)actor, 2, 0, 0);
 }
 
@@ -186,7 +186,7 @@ void Crow_UpdateDirectionalPose(struct ChaseActor *actor)
     struct SceneActorProfileEntry *entry;
     struct SceneActorBody *body;
     s32 variant, flags;
-    if (!SceneActorControl_TakeFlag(&actor->base.field2B2))
+    if (!SceneActorControl_TakeFlag(&actor->base.controlEntered))
         return;
     body = &actor->base.body;
     entry = SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 2);
@@ -196,7 +196,7 @@ void Crow_UpdateDirectionalPose(struct ChaseActor *actor)
 
 void Crow_OnSpecialAnimation(struct ChaseActor *actor)
 {
-    SceneActorControl_TakeFlag(&actor->base.field2B2);
+    SceneActorControl_TakeFlag(&actor->base.controlEntered);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0xe);
 }
 
@@ -205,7 +205,7 @@ void Crow_OnSpecialAnimation(struct ChaseActor *actor)
 void Crow_RecoverFromDisplacement(struct ChaseActor *actor, s32 elapsed)
 {
     struct Crow *state = actor->base.context;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         u32 m = 0x20;
         m |= actor->base.motionFlags;
         actor->base.motionFlags = m;
@@ -234,7 +234,7 @@ void Crow_RecoverFromDisplacement(struct ChaseActor *actor, s32 elapsed)
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
         SceneActorTerrain_EnterState(actor, 0, 0, 1);
         actor->base.body.direction = actor->base.tracking.heading;
-        actor->base.field2C2 = 64;
+        actor->base.animationDurationScale = 64;
     }
 }
 
@@ -244,7 +244,7 @@ void *Bestiary_GetEntryForActor(u32, u32);
 
 void Bestiary_UnlockEntry(void *);
 
-void SceneActorBehavior_CallTerrainScript(struct RoomActor *);
+void SceneActorBehavior_CallDropScript(struct RoomActor *);
 
 void SceneActorPlacement_PlayCategoryEventSound(struct ChaseActor *);
 
@@ -255,7 +255,7 @@ void Crow_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     s32 values[8];
     struct ScriptUtilityArguments arguments;
     u16 script;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B2)) {
+    if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 10);
         SceneActorPlacement_PlayCategoryEventSound(actor);
         actor->base.colliderA.flags |= 4;
@@ -263,14 +263,14 @@ void Crow_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     if (!Sprite_BlinkUntilExpired(actor->base.drawable, frame, 10, 30))
         return;
     actor->base.stepDone = 1;
-    script = (u16)actor->base.script1F8;
+    script = (u16)actor->base.defeatScript;
     if (script) {
         values[0] = actor->base.body.position.x;
         values[1] = actor->base.body.position.y;
         values[2] = actor->base.body.position.z;
-        values[3] = actor->base.parameters1FC[0];
-        values[4] = actor->base.parameters1FC[1];
-        values[5] = actor->base.parameters1FC[2];
+        values[3] = actor->base.scriptArguments[0];
+        values[4] = actor->base.scriptArguments[1];
+        values[5] = actor->base.scriptArguments[2];
         values[6] = actor->base.hitOwners;
         values[7] = actor->base.body.id;
         arguments.count = 8;
@@ -282,7 +282,7 @@ void Crow_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         Bestiary_UnlockEntry(
             Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     if (!Flags_MaskedWord(0x400, &actor->base.behaviorFlags))
-        SceneActorBehavior_CallTerrainScript((void *)actor);
+        SceneActorBehavior_CallDropScript((void *)actor);
     actor->base.attachmentTimer = 0;
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorTerrain_EnterState(actor, 1, 0, 2);
@@ -341,7 +341,7 @@ static inline void Crow_GetCellCenter(struct ContactPosition *p, s32 cell)
 
 static inline u8 Crow_TakeHopEntry(struct ChaseActor *actor, u8 **saved)
 {
-    u8 *field = &actor->base.field2B1;
+    u8 *field = &actor->base.stateEntered;
     u32 value = *field;
     *saved = field;
     if (value) {
@@ -385,13 +385,13 @@ void Crow_HopWithinHomeCell(struct ChaseActor *actor)
         actor->base.body.position.y = ground;
         actor->base.heightOffset = ground;
         ZeroFill8(&state->vectors[2]);
-        actor->base.state2A8 = 0;
-        actor->base.phase2A9 = 0;
-        actor->base.behavior2AA = 0;
-        actor->base.counter2AC = 0;
+        actor->base.state = 0;
+        actor->base.phase = 0;
+        actor->base.behavior = 0;
+        actor->base.stateTimer = 0;
         *arrived = 1;
     } else
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
 }
 
 static inline s32 Crow_NormalizeHeading(s32 n)
@@ -438,11 +438,11 @@ void Crow_SteerAroundPlayer(struct ChaseActor *actor)
     s16 t2;
     u8 *speed;
     struct ContactPosition *out;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         ((struct ActorSprite *)actor->base.drawable)->flags |= 2;
         SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
     }
-    if (state->approachTime < ((s32)actor->base.counter2AC)) {
+    if (state->approachTime < ((s32)actor->base.stateTimer)) {
         Chase_Delta(&delta, &actor->base.body.position, (void *)&gPlayers[0]->position);
         t1 = delta.x;
         t2 = delta.z;
@@ -517,7 +517,7 @@ void Crow_SteerAroundPlayer(struct ChaseActor *actor)
     }
     if (state->turnDelay)
         state->turnDelay--;
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }
 
 static inline u32 Crow_NextWanderRandom(void)
@@ -542,10 +542,10 @@ void Crow_UpdateWanderTimer(struct ChaseActor *actor)
     if (!SceneActorPlacement_TestValue(4, context->flags)) {
         u8 result = Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
         if (!result) {
-            if ((s32)actor->base.counter2AC > context->wanderTicks && actor->base.restart) {
+            if ((s32)actor->base.stateTimer > context->wanderTicks && actor->base.restart) {
                 SceneActorChase_SetBehavior(actor, 2);
             } else {
-                actor->base.counter2AC++;
+                actor->base.stateTimer++;
             }
         }
     }
@@ -560,7 +560,7 @@ void Crow_UpdateReturnAnimation(struct ChaseActor *actor)
     if (actor->base.stepDone) {
         SceneActorTerrain_EnterState(actor, 0, 2, 1);
     } else {
-        actor->base.counter2AC++;
+        actor->base.stateTimer++;
     }
 }
 
@@ -569,13 +569,13 @@ void Crow_ApproachPlayer(struct ChaseActor *actor)
     struct Crow *state = actor->base.context;
     struct ContactPosition delta, velocity;
     s32 limit;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         struct ActorSprite *drawable = actor->base.drawable;
         drawable->flags &= ~2;
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
     }
     limit = actor->base.paletteOffset == 1 ? 0x18 : 0x28;
-    if ((s32)actor->base.counter2AC > limit) {
+    if ((s32)actor->base.stateTimer > limit) {
         if (state->orbitRange > actor->base.tracking.distance) {
             SceneActorTerrain_EnterState(actor, 0, 0, 1);
             return;
@@ -589,7 +589,7 @@ void Crow_ApproachPlayer(struct ChaseActor *actor)
     }
     Crow_MakeSteeringVelocity(&velocity, actor->base.body.direction, state->speed);
     actor->base.body.motion = velocity;
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }
 
 static void *sCrowActionHandlers[] = {
@@ -599,7 +599,7 @@ static void *sCrowActionHandlers[] = {
 
 void Crow_InitActionTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = sCrowActionHandlers;
+    actor->base.actionCallbacks = sCrowActionHandlers;
 }
 
 void Crow_BeginScriptedAction(struct ChaseActor *actor)
@@ -750,7 +750,7 @@ static u32 sCrowTimedActionDelays[] = {0x4, 0x6, 0x8, 0xA};
 
 u32 Crow_GetTimedAction(struct ChaseActor *actor)
 {
-    s32 v = (s32)actor->base.counter2AC;
+    s32 v = (s32)actor->base.stateTimer;
     s32 i = 0;
     if (v > 0x1d) {
         i = 1;
@@ -1061,7 +1061,7 @@ void Crow_UpdateKnockback(struct ChaseActor *actor)
     flags = cell->flags;
     flags &= 0x42;
     if (flags) {
-        if ((s32)actor->base.counter2AC > 20) {
+        if ((s32)actor->base.stateTimer > 20) {
             SceneActorTerrain_EnterState(actor, 0, 0, 4);
             return;
         }
@@ -1075,7 +1075,7 @@ void Crow_UpdateKnockback(struct ChaseActor *actor)
             Anim_SetFrameDurationScale(
                 &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile, *speed);
         actor->base.heightOffset += state->vectors[2].y;
-        if (Mod(actor->base.counter2AC, 4) == 0) {
+        if (Mod(actor->base.stateTimer, 4) == 0) {
             s32 v = state->vectors[2].y;
             s32 h;
             if (v >= 0)
@@ -1089,7 +1089,7 @@ void Crow_UpdateKnockback(struct ChaseActor *actor)
             return;
         }
     }
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }
 
 s32 Div(s32, s32);
@@ -1155,7 +1155,7 @@ void Crow_ApproachPlayerThenRecoil(struct ChaseActor *actor)
 {
     struct Crow *body = actor->base.context;
     struct ContactPosition delta;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         struct ContactPosition *saved;
         SceneActorChase_SetControl(actor, Crow_UpdateDirectionalPose, 0x25);
         saved = (&body->curveSubject.position);
@@ -1183,7 +1183,7 @@ void Crow_ApproachPlayerThenRecoil(struct ChaseActor *actor)
         Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
         Crow_SetAnimationSpeed(actor);
         *&actor->base.heightOffset += body->vectors[2].y;
-        if (!Mod(actor->base.counter2AC, 6))
+        if (!Mod(actor->base.stateTimer, 6))
             body->vectors[2].y = Math_ShiftTowardZero(body->vectors[2].y, 1);
         if (Crow_ApproachSavedPosition(actor, &body->curveSubject, &actor->base.body,
                                        body->distance) ||
@@ -1192,7 +1192,7 @@ void Crow_ApproachPlayerThenRecoil(struct ChaseActor *actor)
                                     body->distance * 2);
             SceneActorTerrain_EnterState(actor, 0, 2, 2);
         } else {
-            actor->base.counter2AC++;
+            actor->base.stateTimer++;
         }
     }
 }
@@ -1207,11 +1207,11 @@ void Crow_ReturnToGround(struct ChaseActor *actor)
     }
     Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
     if (SceneActorContact_MotionFlags(actor, 0xA02F)) {
-        actor->base.field2C2 = 0x40;
-        height = &actor->base.field2C2;
+        actor->base.animationDurationScale = 0x40;
+        height = &actor->base.animationDurationScale;
     } else {
-        u16 value = actor->base.field2C2;
-        height = &actor->base.field2C2;
+        u16 value = actor->base.animationDurationScale;
+        height = &actor->base.animationDurationScale;
         if (!value)
             *height = 0x40;
     }
@@ -1230,10 +1230,10 @@ void Crow_ReturnToGround(struct ChaseActor *actor)
     }
     if (delta < 0)
         delta = -delta;
-    if ((delta <= 16) && (((s32)actor->base.counter2AC) > 80)) {
+    if ((delta <= 16) && (((s32)actor->base.stateTimer) > 80)) {
         SceneActorTerrain_EnterState(actor, 0, 0, 1);
     } else {
-        ++actor->base.counter2AC;
+        ++actor->base.stateTimer;
     }
 }
 
@@ -1255,7 +1255,7 @@ u32 Crow_Update(struct ChaseActor *actor)
     u32 i;
     void **t;
     Crow_UpdatePreAction(actor);
-    i = actor->base.state2A8;
+    i = actor->base.state;
     t = actor->base.stateCallbacks;
     Callback_InvokeActor(actor, t[i]);
     SceneActorControl_DispatchControl(actor);
@@ -1351,7 +1351,7 @@ static inline void Crow_InitializeBody(struct ChaseActor *arg0, u32 *fill)
     arg0->base.behaviorFlags = 0;
     arg0->base.statusFlags = 0;
     arg0->base.enabled = 0;
-    arg0->base.field2E8 = 8;
+    arg0->base.bounceTenths = 8;
     arg0->base.placementFlags = MonsterInit_ReadKeywordHalfword(0x4D, 0);
     MonsterInit_ClearPosition(fill, &origin);
     mode = Script_GetKeywordValue(0x4E, 0);
@@ -1368,7 +1368,7 @@ static inline void Crow_InitializeBody(struct ChaseActor *arg0, u32 *fill)
 
     if (Script_GetKeywordValue(0x62, 0))
         MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.script1F0 = MonsterInit_ReadKeywordHalfword(0x46, 0);
+    arg0->base.findScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
     arg0->base.scriptId = MonsterInit_ReadKeywordHalfword(0x52, 0);
 
     if (Script_SeekToKeyword(0x41)) {
@@ -1507,7 +1507,7 @@ s32 Crow_Init(void *object)
     SceneActorBehavior_InstallCallbackTables(actor);
     Crow_InitActionTable(actor);
     Crow_SetBehaviorTable(actor);
-    actor->base.field2E8 = 2;
+    actor->base.bounceTenths = 2;
     MonsterInit_SaveControl(MonsterInit_SavedControlOf(actor), actor);
     Crow_InstallCompletionCallbacks(actor);
     if (!SceneActorRegistry_LinkActor(actor))

@@ -49,7 +49,7 @@ static inline u8 SceneActorChase_ArriveWithDirectFallback(void *obj)
     }
     SceneActorChase_BeginTurn(obj, actor->base.body.direction, randomSamples);
     SceneActorTerrain_RequestRetreatRoute(obj);
-    actor->base.field2C2 = 0x20;
+    actor->base.animationDurationScale = 0x20;
     return 0;
 reroute:
     SceneActorChase_CellCenter(cell, &target);

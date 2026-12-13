@@ -13,7 +13,7 @@ void SceneActorControl_TickRandomMotion(struct ChaseActor *actor)
     struct SceneActorControlMotionState *control = SceneActorControl_GetMotionState(actor);
     struct ContactPosition *motion;
 
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorTerrain_InstallControl(actor, actor->base.onAlternateEntry, 1);
         ZeroFill8(&control->vectors[2]);
         gRandomIndex = (gRandomIndex + 1) & 0x3FF;
@@ -23,7 +23,7 @@ void SceneActorControl_TickRandomMotion(struct ChaseActor *actor)
         actor->base.secondaryMotion.z =
             Math_ShiftTowardZero(gSineTable[(control->randomMotionAngle + 64) & 255], 7);
     }
-    if ((s32)actor->base.counter2AC <= 5) {
+    if ((s32)actor->base.stateTimer <= 5) {
         actor->base.secondaryMotion.x =
             Math_ShiftTowardZero(gSineTable[control->randomMotionAngle], 7);
         actor->base.secondaryMotion.z =
@@ -37,5 +37,5 @@ void SceneActorControl_TickRandomMotion(struct ChaseActor *actor)
             actor, (const struct ContactPosition *)&gPlayers[0]->position);
         SceneActorTerrain_EnterState(actor, 0, 2, 0);
     }
-    ++actor->base.counter2AC;
+    ++actor->base.stateTimer;
 }

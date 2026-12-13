@@ -12,5 +12,5 @@ static void *sSceneActorControlDefaultActions[] = {
 };
 void SceneActorControl_SetDefaultPreset(struct ChaseActor *actor)
 {
-    actor->base.callbacks284 = sSceneActorControlDefaultActions;
+    actor->base.actionCallbacks = sSceneActorControlDefaultActions;
 }

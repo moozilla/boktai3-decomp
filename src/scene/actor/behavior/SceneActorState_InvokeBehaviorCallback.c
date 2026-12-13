@@ -3,7 +3,7 @@
 
 s32 Callback_InvokeActor(void *, void *);
 
-void SceneActorState_InvokeBehaviorCallback(struct ChaseActor *actor)
+void SceneActorState_DispatchWithdrawnStep(struct ChaseActor *actor)
 {
-    Callback_InvokeActor(actor, actor->base.callbacks294[actor->base.behavior2AA]);
+    Callback_InvokeActor(actor, actor->base.withdrawnCallbacks[actor->base.behavior]);
 }

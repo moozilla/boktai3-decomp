@@ -30,5 +30,5 @@ void SceneActorControl_HideOffscreen(struct ChaseActor *actor)
     SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorTerrain_DisableCollision(actor);
     SetFlags(actor, 0x40);
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }

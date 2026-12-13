@@ -645,7 +645,7 @@ SPECS['registry-slimes'] = registry_spec('0047', [(22, 29334), (22, 29333), (22,
 SPECS['registry-luns'] = registry_spec('0039', [(17, 40676), (17, 40666), (17, 40656)], extra=[(6, 0)])
 SPECS['registry-octopuses'] = registry_spec('0044', [(14, 56492), (14, 56482), (14, 56472)])
 # The Bat without the movement-mode setters (60FB/4E22). Both put a non-chase actor in a chase
-# state whose callback index is past the Bat's table: SceneActorBehavior_DispatchPrimaryOrEnterState2
+# state whose callback index is past the Bat's table: SceneActorState_DispatchActionOrYield
 # calls 0000000C (mode 1) or 00000004 (mode 0), the BIOS's exception vectors. The ROM never polls
 # input again (mGBA's HLE BIOS reboots the cartridge some 25 times a frame); the port stops with
 # "call into the BIOS region" (tools/portcov/tests/bat_movement_crash.mjs).

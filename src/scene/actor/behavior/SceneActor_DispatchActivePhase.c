@@ -1,8 +1,8 @@
 #include "global.h"
 #include "scene/actor/scene_actor_reset.h"
 s32 SceneActorReaction_DispatchPendingCommands(struct ChaseActor *);
-void SceneActor_DispatchActivePhase(struct ChaseActor *actor)
+void SceneActorState_DispatchScriptedPhase(struct ChaseActor *actor)
 {
     if ((u8)SceneActorReaction_DispatchPendingCommands(actor))
-        Callback_InvokeActor(actor, actor->base.phaseCallbacks[actor->base.phase2A9]);
+        Callback_InvokeActor(actor, actor->base.scriptedPhaseCallbacks[actor->base.phase]);
 }

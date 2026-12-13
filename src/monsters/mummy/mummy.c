@@ -46,11 +46,11 @@ void Mummy_OnAttackCollision(u8 *unused, struct ContactCollider *obj, u8 *input)
             *flags &= mask;
         }
         if ((!SceneActor_ActionsBlocked((struct ChaseActor *)input)) && (obj->contactFlags & 15)) {
-            ((struct ChaseActor *)input)->base.counter304 = obj->collisionId;
+            ((struct ChaseActor *)input)->base.spottedObjectId = obj->collisionId;
             SceneActorChase_ClearWordFlags(&((struct ChaseActor *)input)->base.statusFlags,
                                            ROOM_ACTOR_STATUS_INTERACTING);
         }
-        base->base.tracking.target = SceneActorContacts_FindObjectById(base->base.counter304);
+        base->base.tracking.target = SceneActorContacts_FindObjectById(base->base.spottedObjectId);
         obj->responseFlags |= 1;
         if ((!(*((u16 *)Mummy_ResponseAddress(
                 (u32) & ((struct ChaseActor *)0)->base.colliderA.responseValue, base)))) &&
@@ -64,11 +64,11 @@ void Mummy_OnAttackCollision(u8 *unused, struct ContactCollider *obj, u8 *input)
             base->base.reactionSoundVariant = base->base.colliderA.cost;
             base->base.colliderA.responseParameter = 1;
             base->base.colliderA.responseValue = 30;
-            base->base.field2E6 = 4;
+            base->base.hitResultFlags = 4;
         }
     } else if ((!SceneActor_ActionsBlocked((struct ChaseActor *)input)) &&
                (obj->contactFlags & 15)) {
-        ((struct ChaseActor *)input)->base.counter304 = obj->collisionId;
+        ((struct ChaseActor *)input)->base.spottedObjectId = obj->collisionId;
         SceneActorChase_ClearWordFlags(&((struct ChaseActor *)input)->base.statusFlags,
                                        ROOM_ACTOR_STATUS_INTERACTING);
     }
@@ -148,8 +148,8 @@ void Mummy_UpdateWalking(struct ChaseActor *actor)
 
 void Mummy_UpdateIdle(struct ChaseActor *actor)
 {
-    if (actor->base.field2B2)
-        actor->base.field2B2 = 0;
+    if (actor->base.controlEntered)
+        actor->base.controlEntered = 0;
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
 }
 
@@ -173,7 +173,7 @@ void Mummy_TurnTowardRoute(struct ChaseActor *actor)
     if (prepared) {
         motion->direction = (SceneActorTurn_Cardinal(motion->direction) << 6) - 0x40;
         direction = SceneActorTurn_Cardinal(motion->direction);
-        if (actor->base.behavior2AA != 6 && !(SceneActorTurn_Flags(motionFlags, 0x480))) {
+        if (actor->base.behavior != 6 && !(SceneActorTurn_Flags(motionFlags, 0x480))) {
             target = (((u16)Route_GetCurrentPointFacing(motion->currentRoute) + 0x70) >> 5) & 7;
             actor->base.nextDirection = target;
         } else {
@@ -286,7 +286,7 @@ void Mummy_UpdateRecoveryWait(struct ChaseActor *actor)
         SceneActorChase_SetMotionFlags(actor, 16);
     }
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 1);
-    actor->base.field2C2 = Div(64, 6);
+    actor->base.animationDurationScale = Div(64, 6);
     if (!group->burnTimer) {
         actor->base.stepDone = 1;
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 6);
@@ -296,6 +296,6 @@ void Mummy_UpdateRecoveryWait(struct ChaseActor *actor)
         Chase_SetCtl(actor, Mummy_ResumeSavedRouteAfterAnimation, 0x13);
         SceneActorChase_ClearMotionFlagComponent(actor, 0x30);
         SceneActorChase_SetActorFlags(actor, 16);
-        actor->base.field2C2 = 64;
+        actor->base.animationDurationScale = 64;
     }
 }

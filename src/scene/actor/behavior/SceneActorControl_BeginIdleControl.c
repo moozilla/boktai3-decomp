@@ -8,5 +8,5 @@ void SceneActorControl_BeginIdleControl(struct ChaseActor *actor)
     if (SceneActorControl_TakeStateEntry(actor)) {
         SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 0x10);
     }
-    actor->base.counter2AC++;
+    actor->base.stateTimer++;
 }

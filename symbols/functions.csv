@@ -3120,8 +3120,8 @@ addr,name,mode,confidence,source,notes
 08077B1C,SceneActorPlacement_PlayCategoryResponseSound,thumb,low,src-alias,
 08077C48,SceneActorPlacement_EmitTimedParticles,thumb,low,src-alias,
 08078078,SceneActorBehavior_IsNearParticipant,thumb,low,src-alias,
-08078160,SceneActorBehavior_CallTerrainScript,thumb,low,src-alias,
-08078264,SceneActorBehavior_CallActionScript,thumb,low,src-alias,
+08078160,SceneActorBehavior_CallDropScript,thumb,low,src-alias,runs RoomActor.dropScript (keyword I; the item drop)
+08078264,SceneActorBehavior_CallFindScript,thumb,low,src-alias,runs RoomActor.findScript (keyword F) when the actor finds its target
 0807827C,SceneActorBehavior_PlayReactionSound,thumb,low,src-alias,
 0807836C,SceneActorBehavior_TickDrawableBlink,thumb,low,src-alias,
 08078430,SceneActorBehavior_AccelerateTowardDescriptor,thumb,low,src-alias,
@@ -3130,8 +3130,8 @@ addr,name,mode,confidence,source,notes
 080786E8,SceneActorBehavior_InitializeShadow,thumb,low,src-alias,
 08078700,SceneActorBehavior_UpdateColliders,thumb,low,src-alias,
 08078854,SceneActorBehavior_ApplyContactReaction,thumb,low,src-alias,
-080789EC,SceneActorBehavior_RecordDefeat,thumb,low,src-alias,
-08078B48,SceneActorBehavior_TestDefeated,thumb,low,src-alias,
+080789EC,SceneActorBehavior_RecordSpotted,thumb,low,src-alias,shows the response icon and counts gGameState->timesSpotted (the record book's Spotted) per player; once per alert
+08078B48,SceneActorBehavior_TestSpotted,thumb,low,src-alias,when spottedObjectId is set: records the spotting and sets reaction flag 0x80 and tracking flag 0x10 (low)
 08078BB4,SceneActorAttachment_ApplySlotCommand,thumb,low,src-alias,
 08078DEC,SceneActorBehavior_ActivatePendingControl,thumb,low,src-alias,
 08078EE8,SceneActor_UpdateStatus,thumb,low,src-alias,Per-actor status timers; palette/reaction recovery; contact release and target facing
@@ -5590,22 +5590,22 @@ addr,name,mode,confidence,source,notes
 0812FA0C,SceneActorReaction_UpdateRouteReturn,thumb,low,src-alias,
 081301C4,SceneActorReaction_UpdateRouteRecovery,thumb,low,src-alias,
 0813042C,SceneActorControl_EnterTimedState,thumb,low,src-alias,
-08130490,SceneActorControl_AdvancePhaseIfFlagged,thumb,low,src-alias,Clears the phase entry byte and increments the phase counter when flag 2 at offset 2D4 is set
+08130490,SceneActorControl_CountFlaggedFrames,thumb,low,src-alias,withdrawn leaf 1: counts stateTimer while motion bit 2 is set
 081304C8,SceneActorControl_HideOffscreen,thumb,low,src-alias,Moves the actor and drawable above the active field and disables collision
-081305D0,SceneActorControl_AdvancePhase,thumb,low,src-alias,Clears the phase entry byte and unconditionally increments the counter at offset 2AC
+081305D0,SceneActorControl_WaitInState,thumb,low,src-alias,scripted leaf 0: takes the state entry and counts stateTimer; changes nothing else
 081305F8,SceneActorControl_BeginIdleControl,thumb,low,src-alias,
 0813067C,SceneActorControl_UpdateSavedControlPhase,thumb,low,src-alias,
 08130714,SceneActorControl_UpdateTriggerApproach,thumb,low,src-alias,
 08130884,SceneActorControl_UpdateTriggerPhase,thumb,low,src-alias,
 08130994,SceneActorControl_UpdateCallbackTrigger,thumb,low,src-alias,Runs the callback then consumes its trigger when the controller completes
-08130AB4,SceneActorState_InvokeBehaviorCallback,thumb,low,src-alias,Invokes the callback selected by byte 0x2AA from table 0x294; table role remains tentative
-08130AD8,SceneActorState_DispatchTable29CState,thumb,low,src-alias,Invokes the callback selected by byte 0x2AA from table 0x29C; table role remains tentative
-08130AFC,SceneActorState_DispatchTable2A0State,thumb,low,src-alias,Invokes the callback selected by byte 0x2A9 from table 0x2A0; table role remains tentative
+08130AB4,SceneActorState_DispatchWithdrawnStep,thumb,low,src-alias,withdrawn phase 0: withdrawnCallbacks[behavior]
+08130AD8,SceneActorState_DispatchScriptedCommand,thumb,low,src-alias,scripted phase 0: scriptedCallbacks[behavior]
+08130AFC,SceneActorState_DispatchControlOnlyPhase,thumb,low,src-alias,stateCallbacks[3]: controlOnlyPhaseCallbacks[phase]
 08130B20,SceneActorState_OnIdle,thumb,low,src-alias,
 08130B24,SceneActor_RunControlAndFallback,thumb,low,src-alias,
-08130B58,SceneActorState_InvokePrimaryPhaseCallback,thumb,low,src-alias,Invokes the callback selected by byte 0x2A9 from table 0x280; table role remains tentative
-08130B7C,SceneActorState_InvokeSecondaryPhaseCallback,thumb,low,src-alias,Invokes the callback selected by byte 0x2A9 from table 0x290; table role remains tentative
-08130BA0,SceneActor_DispatchActivePhase,thumb,low,src-alias,
+08130B58,SceneActorState_DispatchActivePhase,thumb,low,src-alias,stateCallbacks[0]: activePhaseCallbacks[phase]
+08130B7C,SceneActorState_DispatchWithdrawnPhase,thumb,low,src-alias,stateCallbacks[1]: withdrawnPhaseCallbacks[phase]
+08130BA0,SceneActorState_DispatchScriptedPhase,thumb,low,src-alias,stateCallbacks[2]: runs pending scene-event commands; then scriptedPhaseCallbacks[phase]
 08130BD4,SceneActorRoute_UpdateTimedPhase,thumb,low,src-alias,
 08130CAC,SceneActorRoute_UpdateAdvancePhase,thumb,low,src-alias,Chooses idle or turn behavior after advancing a route descriptor
 08130E60,SceneActorRoute_UpdateWaitPhase,thumb,low,src-alias,
@@ -5616,9 +5616,9 @@ addr,name,mode,confidence,source,notes
 08131820,SceneActorControl_UpdateRouteApproach,thumb,low,src-alias,
 08131A2C,SceneActorRoute_UpdateDelayedEntry,thumb,low,src-alias,
 08131AF8,SceneActorControl_UpdateContactWait,thumb,low,src-alias,
-08131B40,SceneActorBehavior_DispatchPrimaryOrEnterState2,thumb,low,src-alias,Tentative: runs the primary behavior callback or enters state two while paused
-08131BC4,SceneActorBehavior_DispatchOrEnterState2,thumb,low,src-alias,
-08131C48,SceneActorBehavior_DispatchAlternateOrEnterState2,thumb,low,src-alias,
+08131B40,SceneActorState_DispatchActionOrYield,thumb,low,src-alias,active phase 0: actionCallbacks[behavior]; under pause bit 0x400 or the player override it yields to the scripted state (2 0 1)
+08131BC4,SceneActorState_DispatchBehaviorOrYield,thumb,low,src-alias,active phase 2: behaviorCallbacks[behavior]; or yields to the scripted state
+08131C48,SceneActorState_DispatchAlertOrYield,thumb,low,src-alias,active phase 1: alertCallbacks[behavior]; or yields to the scripted state
 08131CCC,SceneActorBehavior_InstallCallbackTables,thumb,low,src-alias,
 08131D5C,SceneActorReaction_ApplyAreaDamage,thumb,low,src-alias,
 0813214C,SceneActorReaction_ApplyStaggerDamage,thumb,low,src-alias,
@@ -10669,7 +10669,7 @@ addr,name,mode,confidence,source,notes
 08225AB4,SceneBody_Init,thumb,low,src-alias,Initializes body identity and position and registers it with its owner pointer
 08225AF0,SceneBody_SetMovementProbe,thumb,low,src-alias,Attaches a movement probe and initializes it from the body position with two parameters
 08225B18,SceneBody_ClearMovementProbe,thumb,low,src-alias,Clears the movement probe pointer previously attached to the body
-08225B20,SceneBody_SetPositionTarget,thumb,low,src-alias,Stores a position target pointer at offset 0x24 based on the caller's vector argument
+08225B20,SceneBody_SetPositionLink,thumb,low,src-alias,stores the owner's SceneActorPositionLink in the body; no reader in the shipped game
 08225B28,SceneBody_SetSprite,thumb,low,src-alias,Attaches the sprite or sequence display record used by the body
 08225B30,SceneBody_SetKeyframeDisplay,thumb,low,src-alias,Attaches the alternate display record used by keyframe animation callers
 08225B38,SceneBody_SetPositionOffset,thumb,low,src-alias,Copies a packed position offset and sets the flag enabling it; offset interpretation is tentative

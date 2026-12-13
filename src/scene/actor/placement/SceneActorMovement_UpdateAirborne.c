@@ -79,7 +79,7 @@ haveCell:
             extent.x = 0x52;
             extent.y = 0;
             extent.z = 0x52;
-            bounce = actor->base.field2E8;
+            bounce = actor->base.bounceTenths;
             if (bounce == 0) {
                 ZeroFill8(&actor->base.secondaryMotion);
                 *elevation = bounce;
@@ -87,15 +87,15 @@ haveCell:
                 s32 y;
                 actor->base.secondaryMotion.x = Div(actor->base.secondaryMotion.x * 5, 10);
                 y = abs(actor->base.secondaryMotion.y);
-                actor->base.secondaryMotion.y = Div(actor->base.field2E8 * y, 10);
+                actor->base.secondaryMotion.y = Div(actor->base.bounceTenths * y, 10);
                 actor->base.secondaryMotion.z = Div(actor->base.secondaryMotion.z * 5, 10);
             }
             if (category != 0x11 && category != 0x17 && category != 0x13 && category != 0x12 &&
                 category != 0xe && category != 0xc)
                 SceneParticleBurst_CreateWithPause(position, &actor->base.secondaryMotion, &extent,
                                                    6, 2, 4);
-            if (actor->base.field240)
-                Callback_InvokeActor(actor, actor->base.field240);
+            if (actor->base.onLanding)
+                Callback_InvokeActor(actor, actor->base.onLanding);
             actor->base.heightOffset = 0;
         }
     }

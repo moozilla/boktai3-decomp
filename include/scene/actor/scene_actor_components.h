@@ -22,7 +22,10 @@ struct SceneActorBody {
     struct ContactPosition motion; /* +0x14: fourth halfword initializes to 0x10. */
     void *movementProbe;
     u16 probeExtentX, probeExtentZ;
-    u32 field24;
+    /* A struct SceneActorPositionLink (id, &position) of the owner, set with flags bit 2 by
+     * the NPC manager (Actor_InitMotion, SceneBody_SetPositionLink); nothing in the shipped
+     * game reads it (SceneBody_UpdateRegistryTask is empty). */
+    u32 positionLink;
     void *currentRoute;
     void *sprite;
     struct DisplayKeyframeState *keyframeDisplay;
@@ -31,7 +34,7 @@ struct SceneActorBody {
     struct SceneActorBody *prev, *next; /* 0x40: body registry links */
 };
 
-/* Body flags (bit 2: the body follows its position target). */
+/* Body flags (bit 2: set with a position link; no reader found). */
 static inline void SceneActorBody_SetFlags(struct SceneActorBody *body, u32 mask)
 {
     body->flags |= mask;
@@ -50,7 +53,9 @@ struct SceneActorAttackParameters {
 struct SceneActorChaseTracking {
     struct SceneActorChaseTarget *target;
     struct ContactPosition destination;
-    u8 unknownC, heading, fieldEA, flags;
+    u8 unknownC, heading;
+    u8 sightAngle; /* half-width of the view cone a target must be inside (default 0x40) */
+    u8 flags;
     u16 x, z;
     u32 distance, range, limit, zSquared;
 };

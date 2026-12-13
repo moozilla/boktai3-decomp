@@ -20,11 +20,11 @@ void SceneActorTarget_UpdateWaitThenReturn(struct ChaseActor *actor)
         SceneActorContact_ResetEntry(actor);
     }
     if (((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque)) == 0) {
-        if (actor->base.counter2AC == 30) {
+        if (actor->base.stateTimer == 30) {
             SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
             SceneActorTarget_ClearTrackingTarget(actor, &group->common.control);
         }
-        if ((s32)actor->base.counter2AC > 60) {
+        if ((s32)actor->base.stateTimer > 60) {
             SceneActorTerrain_EnterState(actor, 0, 0, 7);
             SceneActorControl_Begin(actor, actor->base.onAlternateEntry, 1);
             group->destination->pad = 1;
@@ -46,7 +46,7 @@ void SceneActorTarget_UpdateWaitThenReturn(struct ChaseActor *actor)
                 }
             }
         } else {
-            actor->base.counter2AC++;
+            actor->base.stateTimer++;
         }
     }
 }

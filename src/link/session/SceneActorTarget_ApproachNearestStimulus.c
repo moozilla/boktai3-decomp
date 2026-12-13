@@ -158,7 +158,7 @@ u32 SceneActorTarget_ApproachNearestStimulus(struct ChaseActor *actor)
             actor->base.behaviorFlags |= mask;
         }
         SceneActorChase_OrHalfFlags(flagsp, 0x200);
-        actor->base.field2C2 = 0x20;
+        actor->base.animationDurationScale = 0x20;
         {
             u32 mask = 0x1000000;
             actor->base.statusFlags |= mask;

@@ -17,6 +17,6 @@ void SceneActorReaction_TurnBackToRoute(struct ChaseActor *actor)
                                   0, 1, 1, 30);
         SceneActorTerrain_InstallControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         SceneActorTerrain_EnterState(actor, 3, 1, 0);
-        actor->base.field2C2 = 64;
+        actor->base.animationDurationScale = 64;
     }
 }

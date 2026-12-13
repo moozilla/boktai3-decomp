@@ -2,7 +2,7 @@
 void SceneActorControl_UpdateFacingAnimation(struct ChaseActor *actor)
 {
     struct SceneActorControlState *control = SceneActorControl_GetState(actor);
-    u8 changed = SceneActorControl_TakeFlag(&actor->base.field2B2);
+    u8 changed = SceneActorControl_TakeFlag(&actor->base.controlEntered);
     if (changed) {
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 1);
         control->savedDirection = actor->base.body.direction;

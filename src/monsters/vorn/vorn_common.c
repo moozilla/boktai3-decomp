@@ -190,7 +190,7 @@ void Vorn_BeginTargetPursuit(struct Vorn *actor)
         return;
     group = &actor->chase.group;
     if (TestContext_BeginTargetPursuit(actor->chase.base.context, 0x1d)) {
-        actor->chase.base.field2C2 = 32;
+        actor->chase.base.animationDurationScale = 32;
         if (TestContext_BeginTargetPursuit(actor->chase.base.context, 4) &&
             SceneActorContact_MotionFlags(&actor->chase, 0x80)) {
             actor->chase.group.common.gate.counter += 300;
@@ -202,18 +202,18 @@ void Vorn_BeginTargetPursuit(struct Vorn *actor)
     }
     {
         u32 state = 3, phase = 1;
-        actor->chase.base.state2A8 = state;
-        actor->chase.base.phase2A9 = phase;
-        actor->chase.base.behavior2AA = 0;
-        actor->chase.base.counter2AC = 0;
-        actor->chase.base.field2B1 = 1;
+        actor->chase.base.state = state;
+        actor->chase.base.phase = phase;
+        actor->chase.base.behavior = 0;
+        actor->chase.base.stateTimer = 0;
+        actor->chase.base.stateEntered = 1;
     }
     Chase_SetCtl(&actor->chase, SceneActorReaction_RestoreAfterDelay, 14);
     {
         u32 mask = 16;
         actor->chase.base.behaviorFlags |= mask;
     }
-    actor->chase.base.field2C2 = 32;
+    actor->chase.base.animationDurationScale = 32;
     SceneActorDelay_Prepare(&group->response, actor->chase.base.onAlternateEntry, 7, 60);
     dest = group->destination;
     point = &group->homeRoute;
@@ -919,7 +919,7 @@ static inline void Vorn_ResetContext(struct Vorn *a)
     struct SceneActorChaseTracking *motion;
     struct SceneActorRegistryControl *control;
     u16 *flags;
-    a->chase.base.field2C2 = 64;
+    a->chase.base.animationDurationScale = 64;
     a->chase.group.common.gate.flags = 0;
     a->chase.group.common.gate.counter = 0;
     flags = &a->chase.base.motionFlags;
@@ -1106,7 +1106,7 @@ static inline void Vorn_Resume(struct Vorn *input, struct SceneActorChaseGroup *
     struct Vorn *actor = input;
     struct ContactPosition target;
     struct SceneActorRegistryRoute *point;
-    actor->chase.base.field2C2 = 64;
+    actor->chase.base.animationDurationScale = 64;
     actor->chase.group.common.gate.flags = 0;
     actor->chase.group.common.gate.counter = 0;
     Chase_ClearBits(&actor->chase.base.motionFlags, 0x380);
@@ -1367,7 +1367,7 @@ u8 Vorn_SelectHitRecovery(struct ChaseActor *actor)
         return 0;
     if (Test_SelectHitRecovery(context, 0x1D))
         return Vorn_BeginContactAnimation((void *)context);
-    if (actor->group.hitReactionLatch == 0 && (actor->base.field2E6 & 8)) {
+    if (actor->group.hitReactionLatch == 0 && (actor->base.hitResultFlags & 8)) {
         actor->base.hitLockTimer = 45;
         actor->group.hitReactionLatch = 65;
         SceneActorAnimation_SelectDirectionalEntry(actor, 3);
@@ -1486,25 +1486,25 @@ s32 SceneActor_TryLaunchItem13(struct Vorn *p);
 void Vorn_RestoreControlAfterItemLaunch(struct ChaseActor *s)
 {
     struct Vorn *context = s->base.context;
-    if (SceneActorControl_TakeFlag(&s->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&s->base.stateEntered)) {
         SceneActor_TryLaunchItem13(context);
         context->response = 0xFFFF;
         Trigger_ConsumePending(s->base.receiver, 1);
         Chase_SetCtl(s, s->base.onStanding, 0);
         Chase_SetState(s, 2, 0, 2);
     } else {
-        ++s->base.counter2AC;
+        ++s->base.stateTimer;
     }
 }
 
-void SceneActorControl_AdvancePhase(struct ChaseActor *);
+void SceneActorControl_WaitInState(struct ChaseActor *);
 void SceneActorControl_BeginIdleControl(struct ChaseActor *);
 void SceneActorControl_UpdateSavedControlPhase(struct ChaseActor *);
 void SceneActorControl_UpdateTriggerApproach(struct ChaseActor *);
 void SceneActorControl_UpdateTriggerPhase(struct ChaseActor *);
 void SceneActorControl_UpdateCallbackTrigger(struct ChaseActor *);
 static void (*sVornReactionHandlers[])(struct ChaseActor *) = {
-    SceneActorControl_AdvancePhase,
+    SceneActorControl_WaitInState,
     SceneActorControl_BeginIdleControl,
     SceneActorControl_UpdateSavedControlPhase,
     SceneActorControl_UpdateTriggerApproach,
@@ -1518,7 +1518,7 @@ static void (*sVornReactionHandlers[])(struct ChaseActor *) = {
 
 void Vorn_InitActionTable(struct ChaseActor *actor)
 {
-    actor->base.callbacks29C = (void **)sVornReactionHandlers;
+    actor->base.scriptedCallbacks = (void **)sVornReactionHandlers;
 }
 
 s32 Vorn_UpdateBehavior(void *);
@@ -1533,7 +1533,7 @@ s32 Vorn_OnUpdate(struct ChaseActor *actor)
     Vorn_UpdateBehavior(actor);
     m = 0x2000;
     if ((actor->base.motionFlags & m) || actor->base.hitLockTimer == 0) {
-        Callback_InvokeActor(actor, actor->base.stateCallbacks[actor->base.state2A8]);
+        Callback_InvokeActor(actor, actor->base.stateCallbacks[actor->base.state]);
         {
             struct SceneActorChaseTracking *tracking = &actor->base.tracking;
             u32 mask = ~0x20;
@@ -1630,9 +1630,9 @@ static inline void VornInit_InitializeBody(void *object, u32 *fill)
     arg0->base.behaviorFlags = 0;
     arg0->base.statusFlags = 0;
     arg0->base.enabled = 0;
-    arg0->base.field2E8 = 8;
+    arg0->base.bounceTenths = 8;
     arg0->base.placementFlags = MonsterInit_ReadKeywordHalfword('M', 0);
-    arg0->base.field2C2 = 0x40;
+    arg0->base.animationDurationScale = 0x40;
     MonsterInit_ClearPosition(fill, &origin);
     mode = Script_GetKeywordValue(0x4E, 0);
 
@@ -1652,7 +1652,7 @@ static inline void VornInit_InitializeBody(void *object, u32 *fill)
     MonsterInit_ReadTargeting(&arg0->base.tracking);
     if (Script_GetKeywordValue(0x62, 0))
         MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.script1F0 = MonsterInit_ReadKeywordHalfword(0x46, 0);
+    arg0->base.findScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
     arg0->base.scriptId = MonsterInit_ReadKeywordHalfword(0x52, 0);
 
     if (Script_SeekToKeyword(0x41)) {
@@ -1879,7 +1879,7 @@ s32 Vorn_Init(void *object)
     group->responseCallback = Vorn_OnAnimationCleanup;
     group->routeRestoreCallback = Vorn_BeginTargetPursuit;
     group->releaseControl = Vorn_ResumeReactionRoute;
-    actor->base.field2E8 = 3;
+    actor->base.bounceTenths = 3;
     VornInit_EnableInitialFlags(actor);
     SceneActorBehavior_InitializeShadow(actor);
     SceneActorTerrain_ReadScriptParameters(actor);

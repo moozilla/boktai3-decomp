@@ -8,7 +8,7 @@ void SceneActorRecovery_ResumePursuit(struct ChaseActor *object)
     struct SceneActorChaseGroup *group = &actor->group;
 
     ActorStatus_ReleaseContact(actor);
-    actor->base.field2C2 = 64;
+    actor->base.animationDurationScale = 64;
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     SceneActorChase_SetState(actor, 3, 1, 0);

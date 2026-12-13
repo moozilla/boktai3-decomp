@@ -12,7 +12,7 @@ void SceneActorControl_UpdateTriggerApproach(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     s32 speed;
-    if (SceneActorControl_TakeFlag(&actor->base.field2B1)) {
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorTerrain_InstallControl(actor, actor->base.onAlternateEntry, 1);
     } else {
         SceneActorAnimation_SelectDirectionalEntry(actor, 1);
@@ -23,7 +23,7 @@ void SceneActorControl_UpdateTriggerApproach(struct ChaseActor *actor)
             SceneActorTerrain_EnterState(actor, 2, 0, 2);
             SceneActorTerrain_InstallControl(actor, actor->base.onStanding, 0);
         } else {
-            actor->base.counter2AC++;
+            actor->base.stateTimer++;
         }
     }
 }

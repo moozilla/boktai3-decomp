@@ -11,7 +11,7 @@ static inline void SceneActorContact_ResetEntry(struct ChaseActor *actor)
     SceneActorChase_AndWordFlags(&actor->base.behaviorFlags, ~0x80);
     SceneActorChase_AndWordFlags(&actor->base.statusFlags, ~0x1000000);
     SceneActorPlacement_ClearFlags(&actor->base.motionFlags, ~0x200);
-    actor->base.field2C2 = 0x40;
+    actor->base.animationDurationScale = 0x40;
 }
 
 #endif

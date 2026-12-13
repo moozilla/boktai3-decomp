@@ -69,11 +69,11 @@ void Centipede_ResolveBlockedMovement(struct ChaseActor *actor)
                 difference = -difference;
             if (difference > 32) {
                 u32 behavior = 1;
-                actor->base.state2A8 = 0;
-                actor->base.phase2A9 = 0;
-                actor->base.behavior2AA = behavior;
-                actor->base.counter2AC = 0;
-                actor->base.field2B1 = 1;
+                actor->base.state = 0;
+                actor->base.phase = 0;
+                actor->base.behavior = behavior;
+                actor->base.stateTimer = 0;
+                actor->base.stateEntered = 1;
             }
         }
     } else

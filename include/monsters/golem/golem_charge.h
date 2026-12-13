@@ -102,11 +102,11 @@ static inline void Golem_ApplyDuration(struct ChaseActor *actor)
     u16 *scale;
     u32 mask = 0xA02F;
     if (SceneActorChase_QueryMotionFlags(actor, mask)) {
-        u16 *p = &actor->base.field2C2;
+        u16 *p = &actor->base.animationDurationScale;
         *p = 64;
         scale = p;
     } else {
-        u16 *q = &actor->base.field2C2;
+        u16 *q = &actor->base.animationDurationScale;
         u16 value = *q;
         scale = q;
         if (!value)

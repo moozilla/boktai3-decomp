@@ -23,8 +23,8 @@ struct ChaseTarget {
 
 static inline u8 Chase_TakeArrived(struct ChaseActor *actor)
 {
-    if (actor->base.field2B1) {
-        actor->base.field2B1 = 0;
+    if (actor->base.stateEntered) {
+        actor->base.stateEntered = 0;
         return 1;
     }
     return 0;
@@ -39,11 +39,11 @@ static inline void Chase_SetCtl(struct ChaseActor *actor, void *cb, u32 k)
 {
     void *callback = cb;
     u32 kind = k;
-    actor->base.field2B2 = 1;
+    actor->base.controlEntered = 1;
     actor->base.stepDone = 0;
     actor->base.controlKind = kind;
     actor->base.target = callback;
-    actor->base.field2C8 = 0;
+    actor->base.controlFrame = 0;
     {
         u32 *field = &actor->base.pendingControlFlags;
         u32 mask = ~1;
@@ -54,19 +54,19 @@ static inline void Chase_SetCtl(struct ChaseActor *actor, void *cb, u32 k)
 static inline void Chase_SetState(struct ChaseActor *actor, u32 s, u32 p, u32 b)
 {
     u32 behavior = b;
-    actor->base.state2A8 = s;
-    actor->base.phase2A9 = p;
-    actor->base.behavior2AA = behavior;
-    actor->base.counter2AC = 0;
-    actor->base.field2B1 = 1;
+    actor->base.state = s;
+    actor->base.phase = p;
+    actor->base.behavior = behavior;
+    actor->base.stateTimer = 0;
+    actor->base.stateEntered = 1;
 }
 static inline void Chase_SetBehavior(struct ChaseActor *actor, u32 b)
 {
-    actor->base.state2A8 = 0;
-    actor->base.phase2A9 = 0;
-    actor->base.behavior2AA = b;
-    actor->base.counter2AC = 0;
-    actor->base.field2B1 = 1;
+    actor->base.state = 0;
+    actor->base.phase = 0;
+    actor->base.behavior = b;
+    actor->base.stateTimer = 0;
+    actor->base.stateEntered = 1;
 }
 static inline u16 Chase_MotionFlags(struct ChaseActor *actor, u32 mask)
 {

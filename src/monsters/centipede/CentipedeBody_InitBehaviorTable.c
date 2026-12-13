@@ -29,5 +29,5 @@ static void *sCentipedeBodyActionHandlers[] = {
 };
 void CentipedeBody_InitBehaviorTable(struct RoomActor *actor)
 {
-    actor->callbacks284 = sCentipedeBodyActionHandlers;
+    actor->actionCallbacks = sCentipedeBodyActionHandlers;
 }

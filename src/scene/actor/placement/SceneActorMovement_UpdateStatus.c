@@ -28,7 +28,7 @@ static inline void SceneActorMovement_ApplyReactionFlags(struct ChaseActor *acto
         SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x2000);
     } else if (ActorStatus_IsDown(actor)) {
         actor->base.motionFlags = 0x40;
-        actor->base.field2E6 = 0;
+        actor->base.hitResultFlags = 0;
         SceneActorChase_ClearBits(&actor->base.reactionFlags, 0x980);
     } else if (ActorStatus_MotionFlags(actor, 0x803E)) {
         ActorStatus_ClearMotionFlags(actor, 0x201);
@@ -38,7 +38,7 @@ static inline void SceneActorMovement_ApplyReactionFlags(struct ChaseActor *acto
             SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x80);
         SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x100004);
         ActorStatus_SetPendingBits(actor, 0x400);
-        actor->base.field2E6 = 0;
+        actor->base.hitResultFlags = 0;
         ActorStatus_SetWord(&actor->base.behaviorFlags, 0x2000);
     } else {
         SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x2000);
