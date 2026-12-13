@@ -1273,9 +1273,11 @@ def main(argv=None):
         records = helpers
     if args.item:
         item = args.item.rstrip("/")
-        sel = [r for r in records + ([] if args.helpers else helpers)
+        sel = [r for r in records
                if r["name"] == item or r["file"] == item or r["file"].startswith(item + "/")
                or r["file"] == f"src/{item}" or r["file"].startswith(f"src/{item}/")]
+        if not args.helpers:  # a helper by name, without --helpers
+            sel += [h for h in helpers if h["name"] == item]
         if not sel:
             sys.exit(f"no function or source file matches {args.item}")
         records = sel

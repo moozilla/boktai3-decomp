@@ -205,6 +205,9 @@ SceneActorPlacement_PlayCategoryResponseSound declares `unsigned long long sound
 * **Single letters.** `s` for a string, `t` for a time, `v` for a vector are idiomatic C, and the
   census charges them. `p` is allowed. Allowing `s`, `t`, `q` and `v` too would move 276
   functions to clean and 107 more from hard to minor.
+* **Generic math operands.** `Math_ApproachEighth(a, b)`, `Vanargand_Difference(a, b)`: in a
+  two-operand arithmetic helper, `a` and `b` are arguably the right names. The census charges
+  them like any other single letter; an exception by function shape would be a judgment rule.
 * **Parked constants inherited from helpers.** `SceneActorChase_SetControl` gives 284 callers a
   minor finding. That is the rule working (a constant hidden in a helper still counts), but it
   means one helper edit decides several hundred classes.
