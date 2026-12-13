@@ -643,6 +643,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/port-differences-8_2026-12-07.md](../notes/port-differences-8_2026-12-07.md) | Port versus ROM differences, part 8 (solar schedules for every recipe, nest depth, access order), 2026-12-07 | #port #coverage #timing #solar | 16 |
 | [notes/port-differences_2026-12-06.md](../notes/port-differences_2026-12-06.md) | Port versus ROM differences, 2026-12-06 | #port #coverage #ubfix | 11 |
 | [notes/port-reachability-sample_2026-12-01.md](../notes/port-reachability-sample_2026-12-01.md) | December 1 port reachability sample | #port #coverage #tooling #scripts | 64 |
+| [notes/portcheck_2026-12-13.md](../notes/portcheck_2026-12-13.md) | Port check of batch 144 on main, 2026-12-13 | #port #coverage #verification | 8 |
 | [notes/portcov-verifier-review_2026-12-02.md](../notes/portcov-verifier-review_2026-12-02.md) | An edited battery receives ordinary coverage credit | #port #coverage #tooling | 6 |
 | [notes/projected-display_2026-10-14.md](../notes/projected-display_2026-10-14.md) | Five-entry projected display, 08045A20–08045D18 | *#animation #assets* | 4 |
 | [notes/proximity-emitter_2026-10-14.md](../notes/proximity-emitter_2026-10-14.md) | Proximity emitter, 08051A3C–08052130 | *#particles* | 3 |

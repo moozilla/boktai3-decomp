@@ -93,10 +93,10 @@
    "blob": "8afde915a592f5052be6fd6caedc6c0a83cb29fd",
    "content": "4ba019512dea085c73edd201e1237834487ebe46f7ca47ea7f3ccf25df0be1ba",
    "notShown": [
-    "SceneItemValue_GetConsumableBaseValue",
-    "Shop_BeginConsumableCatalogMove",
-    "Shop_ClassifyConsumableAction",
-    "Shop_RefreshConsumableValue"
+    "SceneItemValue_GetAccessoryBaseValue",
+    "Shop_BeginAccessoryCatalogMove",
+    "Shop_ClassifyAccessoryAction",
+    "Shop_RefreshAccessoryValue"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
@@ -824,8 +824,8 @@
     "BackgroundAnimation_Destroy",
     "Inventory_ClearItemSlot",
     "Inventory_ClearKeyItemSlot",
-    "Inventory_SetConsumableEntry",
-    "Inventory_SetFlag",
+    "Inventory_SetAccessoryEntry",
+    "Inventory_RecordAccessory",
     "PaletteCycleBackground_Create",
     "PaletteCycleBackground_Init",
     "PaletteLevels_Reset",
@@ -1820,7 +1820,7 @@
    "blob": "12e1601e759c502b488959c9b7f2defab313e896",
    "content": "336a3c5ca6ab9e4b23f267835a8d584423d8e406f176a711d4d765faff2e4e39",
    "notShown": [
-    "GameState_UnequipConsumableSlot",
+    "GameState_UnequipAccessorySlot",
     "MapMenu_SelectDirection",
     "MapScreen_RefreshAreaDisplay",
     "MenuSelection_ProcessOptionInput",
@@ -2091,13 +2091,13 @@
    "blob": "5807fd01162239f1c630b9c2dfd2b13814725580",
    "content": "93188fbdeaf101a9dc03d7e29d628b6158ea58915abaca07855adc5b3ad0f8eb",
    "notShown": [
-    "MenuPanel_SwapConsumableSlots",
-    "Storage_BeginConsumableSpecialMove",
+    "MenuPanel_SwapAccessorySlots",
+    "Storage_BeginAccessorySpecialMove",
     "Storage_BeginEquipmentSpecialMove",
     "Storage_BeginItemSpecialMove",
     "Storage_BeginSelectedItemTransition",
-    "Storage_RefreshConsumableSlots",
-    "Storage_ShowConsumableDescription"
+    "Storage_RefreshAccessorySlots",
+    "Storage_ShowAccessoryDescription"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
@@ -3014,8 +3014,8 @@
    "blob": "ba8980f61acbb0648f5c90bf0edd6049c8e9b198",
    "content": "f65b8ac9afba57f39246b23fc8d14b9e028c85e781663317245a4a47039d19eb",
    "notShown": [
-    "Shop_BeginConsumableSwapPair",
-    "Shop_FindConsumableAssignment"
+    "Shop_BeginAccessorySwapPair",
+    "Shop_FindAccessoryAssignment"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
@@ -3024,8 +3024,8 @@
    "blob": "34fbd6ed426eb7a783a01feb43d5e22163c9904a",
    "content": "37a1abe0693439d7a555091ee86aa050d352b0e482208a95fc57bf1f54178127",
    "notShown": [
-    "Shop_BeginConsumableRemoveMove",
-    "Shop_BeginConsumableSpecialMove"
+    "Shop_BeginAccessoryRemoveMove",
+    "Shop_BeginAccessorySpecialMove"
    ],
    "reason": "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ordinary play: balance at game+0x7b0 goes 5974, 5874 (buy), 5924 (sell). The +50 sale is the category-2 path (Shop_BeginConsumableSpecialMove is reached only there), whose value is SceneItemValue_CalculateConsumable (base 100 * 50 / 100), so that function is shown. Not shown: Shop_BeginConsumableSpecialMove and Shop_BeginConsumableRemoveMove (they start a 12-frame sprite move, hide the slot widget and play a sound; Shop_TickSaleTransition credits the sale when SceneInput_TickPairTransition ends, which a stale finished pair also does one frame later, and the discard changes no sampled field).",
    "verdict": "pass"

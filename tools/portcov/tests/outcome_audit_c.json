@@ -112,8 +112,8 @@
   "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ordinary play: balance at game+0x7b0 goes 5974, 5874 (buy), 5924 (sell). The +50 sale is the category-2 path (Shop_BeginConsumableSpecialMove is reached only there), whose value is SceneItemValue_CalculateConsumable (base 100 * 50 / 100), so that function is shown. Not shown: Shop_BeginConsumableSpecialMove and Shop_BeginConsumableRemoveMove (they start a 12-frame sprite move, hide the slot widget and play a sound; Shop_TickSaleTransition credits the sale when SceneInput_TickPairTransition ends, which a stale finished pair also does one frame later, and the discard changes no sampled field).",
   {
    "notShown": [
-    "Shop_BeginConsumableRemoveMove",
-    "Shop_BeginConsumableSpecialMove"
+    "Shop_BeginAccessoryRemoveMove",
+    "Shop_BeginAccessorySpecialMove"
    ]
   }
  ],
@@ -647,10 +647,10 @@
   "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
   {
    "notShown": [
-    "SceneItemValue_GetConsumableBaseValue",
-    "Shop_BeginConsumableCatalogMove",
-    "Shop_ClassifyConsumableAction",
-    "Shop_RefreshConsumableValue"
+    "SceneItemValue_GetAccessoryBaseValue",
+    "Shop_BeginAccessoryCatalogMove",
+    "Shop_ClassifyAccessoryAction",
+    "Shop_RefreshAccessoryValue"
    ]
   }
  ],
@@ -943,8 +943,8 @@
     "BackgroundAnimation_Destroy",
     "Inventory_ClearItemSlot",
     "Inventory_ClearKeyItemSlot",
-    "Inventory_SetConsumableEntry",
-    "Inventory_SetFlag",
+    "Inventory_SetAccessoryEntry",
+    "Inventory_RecordAccessory",
     "PaletteCycleBackground_Create",
     "PaletteCycleBackground_Init",
     "PaletteLevels_Reset",
@@ -1569,7 +1569,7 @@
   "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
   {
    "notShown": [
-    "GameState_UnequipConsumableSlot",
+    "GameState_UnequipAccessorySlot",
     "MapMenu_SelectDirection",
     "MapScreen_RefreshAreaDisplay",
     "MenuSelection_ProcessOptionInput",
@@ -1715,13 +1715,13 @@
   "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
   {
    "notShown": [
-    "MenuPanel_SwapConsumableSlots",
-    "Storage_BeginConsumableSpecialMove",
+    "MenuPanel_SwapAccessorySlots",
+    "Storage_BeginAccessorySpecialMove",
     "Storage_BeginEquipmentSpecialMove",
     "Storage_BeginItemSpecialMove",
     "Storage_BeginSelectedItemTransition",
-    "Storage_RefreshConsumableSlots",
-    "Storage_ShowConsumableDescription"
+    "Storage_RefreshAccessorySlots",
+    "Storage_ShowAccessoryDescription"
    ]
   }
  ],
@@ -2564,8 +2564,8 @@
   "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
   {
    "notShown": [
-    "Shop_BeginConsumableSwapPair",
-    "Shop_FindConsumableAssignment"
+    "Shop_BeginAccessorySwapPair",
+    "Shop_FindAccessoryAssignment"
    ]
   }
  ],
