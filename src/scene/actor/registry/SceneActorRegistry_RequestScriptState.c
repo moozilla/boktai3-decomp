@@ -12,8 +12,7 @@ void SceneActorRegistry_RequestScriptState(void)
         if (actor && SceneActorChase_HasPlacementFlags(actor, 0x100)) {
             SceneActorTerrain_EnterState((void *)actor, 2, 0, 0);
             if (!preserveControl) {
-                SceneActorTerrain_InstallControl((void *)actor, (void *)SceneActorControl_OnIdle,
-                                                 16);
+                SceneActorChase_SetControl((void *)actor, (void *)SceneActorControl_OnIdle, 16);
             }
             {
                 u32 mask = 0x4000;

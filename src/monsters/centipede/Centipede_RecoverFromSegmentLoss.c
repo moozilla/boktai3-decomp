@@ -52,7 +52,7 @@ u32 Centipede_RecoverFromSegmentLoss(struct ChaseActor *actor)
         count++;
     }
     ClearMotionFlags(actor, ~0x20);
-    Chase_SetCtl(actor, SceneActorControl_OnIdle, 16);
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     Chase_SetBehavior(actor, 5);
     actor->base.body.direction = actor->base.tracking.heading;
     actor->base.animationDurationScale = 64;

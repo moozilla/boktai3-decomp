@@ -38,7 +38,7 @@ s32 SceneActorReaction_SetMotionMode(struct SceneActorBody *body, s32 mode, s32 
             if (!active) {
                 second->flags |= 4;
                 first->flags |= 4;
-                Chase_SetCtl(actor, group->heldControl, 0x1F);
+                SceneActorChase_SetControl(actor, group->heldControl, 0x1F);
                 Chase_SetState(actor, 3, 0, 0);
                 {
                     u32 updated = (*motion | motionMode) | (active & motionMode);
@@ -113,7 +113,7 @@ s32 SceneActorReaction_SetMotionMode(struct SceneActorBody *body, s32 mode, s32 
             }
             actor->base.secondaryMotion.y = 4;
             Chase_SetState(actor, 3, 0, 0);
-            Chase_SetCtl(actor, group->releaseControl, 0x20);
+            SceneActorChase_SetControl(actor, group->releaseControl, 0x20);
             break;
     }
 

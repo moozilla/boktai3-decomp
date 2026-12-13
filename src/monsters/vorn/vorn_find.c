@@ -49,7 +49,7 @@ void Vorn_SelectRecoveryAction(struct Vorn *, const u8 *, u32);
 void Vorn_UpdateScriptedAction(struct ChaseActor *actor)
 {
     if (Chase_TakeArrived(actor)) {
-        Chase_SetCtl(actor, SceneActorReaction_PlayAnimationBUntilComplete, 10);
+        SceneActorChase_SetControl(actor, SceneActorReaction_PlayAnimationBUntilComplete, 10);
         actor->base.body.direction = actor->base.tracking.heading;
         SceneActorBehavior_CallFindScript(&actor->base);
     }

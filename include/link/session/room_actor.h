@@ -129,7 +129,7 @@ struct RoomActor {
     u8 unknown210[0xC];
     void (*target)(struct RoomActor *actor, s32 frame); /* the running control */
     /* State handlers (MonsterInit_InstallSequenceCallbacks): the controls the shared code
-     * switches the actor to with MonsterInit_SetControl. */
+     * switches the actor to with SceneActorChase_SetControl. */
     SceneActorAction onHidden; /* while hidden (Vorn starts in it when field68C is set) */
     SceneActorAction onEntry;  /* the two entry controls */
     SceneActorAction onAlternateEntry;
@@ -193,7 +193,7 @@ struct RoomActor {
     u8 stepDone; /* set when the current control's step finishes; cleared by a new control */
     u8 stateEntered;   /* set by a state change; the behavior's first frame takes it
                         * (SceneActorControl_TakeStateEntry) to run its one-time setup */
-    u8 controlEntered; /* set when a control is installed (MonsterInit_SetControl); the
+    u8 controlEntered; /* set when a control is installed (SceneActorChase_SetControl); the
                         * control's first frame takes it, usually to pick an animation */
     u8 restart;
     u8 enabled, controlKind, reactionDirection,

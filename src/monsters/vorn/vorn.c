@@ -357,7 +357,7 @@ void Vorn_ResumeRouteAfterDelay(struct ChaseActor *actor, s32 frame)
     if (SceneActorContact_MotionFlags(actor, 2)) {
         u32 mask;
         Chase_SetState(actor, 3, 0, 0);
-        Chase_SetCtl(actor, group->contactControl, 7);
+        SceneActorChase_SetControl(actor, group->contactControl, 7);
         mask = ~0x983;
         actor->base.reactionFlags = mask & actor->base.reactionFlags;
     } else if (ContextFlags(context, 0x1D))
@@ -375,7 +375,7 @@ void Vorn_ResumeRouteAfterDelay(struct ChaseActor *actor, s32 frame)
             Callback_InvokeActor(actor, group->fallback);
             return;
         }
-        Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
+        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         Chase_SetBehavior(actor, 7);
         actor->base.animationDurationScale = 32;
     }
@@ -876,7 +876,7 @@ s32 Vorn_TryRestorePatrolRoute(struct ChaseActor *actor)
     actor->base.animationDurationScale = 64;
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
     Chase_SetState(actor, 3, 1, 0);
-    Chase_SetCtl(actor, SceneActorReaction_RestoreAfterDelay, 14);
+    SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     MonsterInit_SetBehaviorFlags(actor, 16);
     SceneActorDelay_Prepare(&group->response, actor->base.onStanding, 9, 30);
     destination = group->destination;

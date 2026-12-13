@@ -45,7 +45,7 @@ void SceneActorControl_CompleteScriptedResponse(struct ChaseActor *actor, s32 fr
     if (!(ActorStatus_BehaviorFlags(actor, 0x400)))
         SceneActorBehavior_CallDropScript((void *)actor);
     actor->base.attachmentTimer = 0;
-    SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 16);
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorTerrain_EnterState(actor, 1, 0, 2);
     ActorShadow_Disable(actor->base.shadow);
 }

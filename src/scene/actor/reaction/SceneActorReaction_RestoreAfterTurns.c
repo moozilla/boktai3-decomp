@@ -18,7 +18,7 @@ void SceneActorReaction_RestoreAfterTurns(struct ChaseActor *actor, s32 frame)
 
             SceneActorTerrain_EnterState(actor, 3, 1, 0);
             data = actor->base.onEntry;
-            SceneActorTerrain_InstallControl(actor, (void *)data, 2);
+            SceneActorChase_SetControl(actor, (void *)data, 2);
             if (group->turn.turnsRemaining == 1) {
                 actor->base.nextDirection = ((group->turn.savedDirection >> 5) + 3) & 7;
             } else {
@@ -53,7 +53,7 @@ void SceneActorReaction_RestoreAfterTurns(struct ChaseActor *actor, s32 frame)
         group->turn.turnsRemaining = -1;
         if (frame > 30) {
             struct SceneActorChaseSavedControl *saved = &group->response.saved;
-            SceneActorTerrain_InstallControl(actor, saved->control, saved->kind);
+            SceneActorChase_SetControl(actor, saved->control, saved->kind);
             SceneActorTerrain_EnterState(actor, saved->state, saved->phase, saved->behavior);
             SceneActorChase_ClearMotionFlagComponent(actor, 0x400);
         }

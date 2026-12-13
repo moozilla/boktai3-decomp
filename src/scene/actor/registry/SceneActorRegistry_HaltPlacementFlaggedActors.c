@@ -41,7 +41,7 @@ void SceneActorRegistry_HaltPlacementFlaggedActors(void)
             if (SceneActorPlacement_TestFlags(&actor->base.placementFlags, movementMask)) {
                 SceneActorTerrain_EnterState(actor, 2, 0, 0);
                 if (!preserveControl) {
-                    SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 16);
+                    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
                 }
                 {
                     u32 mask = 0x4000;

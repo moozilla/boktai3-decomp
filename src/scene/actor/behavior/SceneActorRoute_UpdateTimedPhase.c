@@ -9,7 +9,7 @@ void SceneActorRoute_UpdateTimedPhase(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     void *route = actor->base.body.currentRoute;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
-        SceneActorTerrain_InstallControl(actor, group->routePhaseCallback, 5);
+        SceneActorChase_SetControl(actor, group->routePhaseCallback, 5);
         group->field5C6 = Route_GetCurrentPointNodeId(route);
     }
     if ((s16)group->field5C6 > 0)

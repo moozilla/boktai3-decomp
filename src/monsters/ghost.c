@@ -2192,7 +2192,7 @@ static inline void Ghost_InitializeCallbacks(struct ChaseActor *actor)
         }
         if (disabled != 1) {
             MonsterInit_SetState(actor, 0, 0, 0);
-            MonsterInit_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
+            SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
         }
     }
     if (MonsterInit_TestMotionFlags(actor, 2))

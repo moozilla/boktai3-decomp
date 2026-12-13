@@ -119,7 +119,7 @@ void SceneActorControl_ApplyRecoveryContact(struct ContactCollider *source,
     SceneActorChase_AndWordFlags(&LocalState(a)->flags3D4, ~8);
     if (TestFlags(LocalState(a), 4))
         return;
-    SceneActorTerrain_InstallControl(a, SceneActorControl_OnIdle, 16);
+    SceneActorChase_SetControl(a, SceneActorControl_OnIdle, 16);
     motion = &a->base.tracking;
     if (SceneActorChase_TrackingFlags(motion, 8)) {
         SceneActorTerrain_EnterState(a, 0, 2, 1);

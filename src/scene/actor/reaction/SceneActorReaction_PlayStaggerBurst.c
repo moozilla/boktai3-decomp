@@ -59,9 +59,9 @@ void SceneActorReaction_PlayStaggerBurst(struct ChaseActor *actor, s32 frame)
         u16 masked = HalfwordFlags_Test(2, &actor->base.motionFlags);
         if (masked) {
             SceneActorTerrain_EnterState(actor, 3, 0, 0);
-            SceneActorTerrain_InstallControl(actor, group->contactControl, 7);
+            SceneActorChase_SetControl(actor, group->contactControl, 7);
         } else {
-            SceneActorTerrain_InstallControl(actor, actor->base.onReaction, 18);
+            SceneActorChase_SetControl(actor, actor->base.onReaction, 18);
             SceneActorTerrain_EnterState(actor, 3, 0, 0);
         }
     }

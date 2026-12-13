@@ -238,11 +238,6 @@ static inline void MonsterInit_ClearMotion(void *object)
     MonsterInit_SetMotionControl(actor, 0, 0);
     actor->base.pendingControlFlags = 0;
 }
-/* SceneActorChase_SetControl under an older name. */
-static inline void MonsterInit_SetControl(struct ChaseActor *actor, void *control, u32 kind)
-{
-    SceneActorChase_SetControl(actor, control, kind);
-}
 static inline void MonsterInit_SetState(struct ChaseActor *actor, u32 state, u32 phase,
                                         u32 behavior)
 {

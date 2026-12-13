@@ -107,7 +107,7 @@ void Vorn_SelectReactionControl(struct ChaseActor *actor)
             SceneActor_DispatchContextAction(context, 0);
         else {
             Chase_SetState(actor, active, 1, active);
-            Chase_SetCtl(actor, SceneActorControl_OnIdle, 16);
+            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
         }
         SetMotion_SelectReactionControl((void *)&actor->base.tracking.target, 8);
     }
@@ -208,7 +208,7 @@ void Vorn_BeginTargetPursuit(struct Vorn *actor)
         actor->chase.base.stateTimer = 0;
         actor->chase.base.stateEntered = 1;
     }
-    Chase_SetCtl(&actor->chase, SceneActorReaction_RestoreAfterDelay, 14);
+    SceneActorChase_SetControl(&actor->chase, SceneActorReaction_RestoreAfterDelay, 14);
     {
         u32 mask = 16;
         actor->chase.base.behaviorFlags |= mask;
@@ -432,7 +432,7 @@ void Vorn_SelectRouteAwayFromTarget(struct ChaseActor *actor)
     }
     Chase_SnapToRoute_(group->destination, (void *)&group->homeRoute);
     if (!Chase_TryRoute(actor, group->route, &actor->base.body.position, group->destination)) {
-        Chase_SetCtl(actor, SceneActorControl_OnIdle, 0);
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
         Chase_SetState(actor, 3, 0, 0);
     } else {
         (group->destination)->pad = 1;
@@ -553,7 +553,7 @@ u8 Vorn_BeginPursuitRoute(struct Vorn *actor, u32 reset)
     mask = ~16;
     *field &= mask;
     Chase_SetBehavior(&actor->chase, 15);
-    Chase_SetCtl(&actor->chase, actor->chase.base.onStanding, 0);
+    SceneActorChase_SetControl(&actor->chase, actor->chase.base.onStanding, 0);
     MonsterInit_SetMotionControl(&actor->chase, Vorn_UpdatePursuitDistance, 37);
     bit = 4;
     bit |= actor->chase.group.common.gate.flags;
@@ -842,7 +842,7 @@ void SceneActor_TrySoloAction(struct Vorn *p)
         if (!q->field688)
             return;
         Chase_SetState(&p->chase, 3, 0, 0);
-        Chase_SetCtl(&p->chase, SceneActorReaction_UpdateFacingAttack, 0x2A);
+        SceneActorChase_SetControl(&p->chase, SceneActorReaction_UpdateFacingAttack, 0x2A);
     }
 }
 
@@ -1131,7 +1131,7 @@ static inline void Vorn_Resume(struct Vorn *input, struct SceneActorChaseGroup *
     actor->chase.group.turn.turnsRemaining = 255;
     SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, 0x19);
     SceneActorAnimation_SelectDirectionalEntry(&actor->chase.base, 0);
-    Chase_SetCtl(&actor->chase, SceneActorReaction_RestoreAfterDelay, 14);
+    SceneActorChase_SetControl(&actor->chase, SceneActorReaction_RestoreAfterDelay, 14);
     SceneActorChase_SetState(&actor->chase, 3, 1, 0);
     SceneActorDelay_Prepare(&group->response, actor->chase.base.onAlternateEntry, 7, 60);
     {
@@ -1352,7 +1352,7 @@ u8 Vorn_SelectHitRecovery(struct ChaseActor *actor)
         return 0;
     }
     if (actor->base.hitReactionFlags & 0xC0000) {
-        Chase_SetCtl(actor, actor->base.onReaction, 0x12);
+        SceneActorChase_SetControl(actor, actor->base.onReaction, 0x12);
         Chase_SetState(actor, 3, 0, 0);
         SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x1000000);
         return 1;
@@ -1490,7 +1490,7 @@ void Vorn_RestoreControlAfterItemLaunch(struct ChaseActor *s)
         SceneActor_TryLaunchItem13(context);
         context->response = 0xFFFF;
         Trigger_ConsumePending(s->base.receiver, 1);
-        Chase_SetCtl(s, s->base.onStanding, 0);
+        SceneActorChase_SetControl(s, s->base.onStanding, 0);
         Chase_SetState(s, 2, 0, 2);
     } else {
         ++s->base.stateTimer;
@@ -1891,7 +1891,7 @@ s32 Vorn_Init(void *object)
     }
     if (flag != 1) {
         MonsterInit_SetState(actor, 0, 0, 0);
-        MonsterInit_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
+        SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
     }
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
@@ -1919,14 +1919,14 @@ s32 Vorn_Init(void *object)
         ActorStatus_SetDrawableFlags(actor, flag);
         ActorShadow_Disable(actor->base.shadow);
         MonsterInit_SetState(actor, 3, 0, 0);
-        MonsterInit_SetControl(actor, actor->base.onHidden, 0xC);
+        SceneActorChase_SetControl(actor, actor->base.onHidden, 0xC);
     } else if ((mode = Script_GetKeywordValue(0x54, 0)) != 0) {
         if (mode == 1)
             vorn->axis = 0;
         else
             vorn->axis = 1;
         VornInit_BeginBehavior(actor, 0x12);
-        MonsterInit_SetControl(actor, actor->base.onStanding, 0);
+        SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
         MonsterInit_SetMotionControl(actor, SceneActorReaction_BeginSideStep, 0x26);
     }
     VornInit_InstallCompletionCallbacks(actor);

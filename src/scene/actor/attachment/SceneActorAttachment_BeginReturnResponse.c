@@ -63,12 +63,12 @@ void SceneActorAttachment_BeginReturnResponse(struct ChaseActor *actor)
     if (!MoveToSource(owner, actor, group, group->contactNode)) {
         SetCoordinates(&position, group);
         MoveTo(owner, actor, group, &position);
-        SceneActorTerrain_InstallControl(actor, actor->base.onAlternateEntry, 1);
+        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         SceneActorTerrain_EnterState(actor, 0, 0, 2);
     } else {
         SceneActorAttachment_ReplaceResponseSlot(owner, 0, 1, actor->base.category);
         SceneActorTerrain_EnterState(actor, 3, 1, 0);
-        SceneActorTerrain_InstallControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
+        SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 30);
         SceneActorChase_SetBehaviorFlags(actor, 0x10);
         SceneActorChase_SetMotionFlags(actor, 0x1000);

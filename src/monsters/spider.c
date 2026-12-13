@@ -267,7 +267,7 @@ void Spider_UpdateHiddenRecovery(struct ChaseActor *actor)
             ClearCollider(&actor->base.colliderB);
             ClearCollider(&actor->base.colliderA);
             SceneActorDelay_Prepare(&actor->group.response, actor->base.onStanding, 5, 20);
-            Chase_SetCtl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
+            SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
             Chase_SetState(actor, 3, 1, 0);
             ClearContext(context, ~SPIDER_HIDDEN);
         }
@@ -298,16 +298,16 @@ void Spider_SelectRecoveryRoute(struct ChaseActor *actor, s32 frame)
                                      ~SPIDER_TETHER_PENDING);
     if (actor->base.paletteOffset == 0 && SceneActorControl_CreateFromPosition(body) >= 0) {
         SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 60);
-        Chase_SetCtl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
+        SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
         Chase_SetState(actor, 3, 1, 0);
     } else {
         if (((Random_NextSample() >> 3) & 3) == 0) {
             SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 60);
-            Chase_SetCtl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
+            SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
             Chase_SetState(actor, 3, 1, 0);
         } else {
             SceneActorDelay_Prepare(&group->response, actor->base.onStanding, 5, 60);
-            Chase_SetCtl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
+            SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
             Chase_SetState(actor, 3, 1, 0);
         }
     }
@@ -333,7 +333,7 @@ static inline void Spider_BeginContact(struct ChaseActor *actor,
                                        const struct SceneActorRegistryControlGroup *group)
 {
     Chase_SetBehavior(actor, 12);
-    Chase_SetCtl(actor, group->gate.control, 26);
+    SceneActorChase_SetControl(actor, group->gate.control, 26);
     Spider_SelectRouteEntryAwayFromTarget(actor);
     SceneActorMovement_ResolveRoutePosition(actor);
     SceneActorChase_ArmGate(actor);
@@ -379,7 +379,7 @@ void SceneActorReaction_ResumeEntryTarget(struct ChaseActor *actor)
     if (group->timer418 == 0) {
         SceneActorChase_ClearMotionFlagComponent(actor, 0x80);
         Chase_SetState(actor, 0, 0, 7);
-        Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
+        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
     }
 }
 
@@ -628,7 +628,7 @@ void SceneActorControl_UpdateEntryWait(struct ChaseActor *s)
         if (result == 0) {
             if (s->base.stepDone) {
                 SceneActorChase_SetState(s, 0, 0, 7);
-                Chase_SetCtl(s, s->base.onAlternateEntry, 1);
+                SceneActorChase_SetControl(s, s->base.onAlternateEntry, 1);
             } else {
                 s->base.stateTimer++;
             }
@@ -682,14 +682,14 @@ s32 SceneActor_IsWithinTetherRange(struct ChaseActor *actor, s32 xRange, s32 zRa
 static inline void Spider_BeginRecovery(struct ChaseActor *actor, struct Spider *context)
 {
     Chase_SetState(actor, 0, 0, 15);
-    Chase_SetCtl(actor, Spider_SelectRecoveryRoute, 0x22);
+    SceneActorChase_SetControl(actor, Spider_SelectRecoveryRoute, 0x22);
     context->recoveryDelay = (Random_NextSample() & 0x7F) + 60;
 }
 
 static inline void Spider_ResumeAlternate(struct ChaseActor *actor)
 {
     Chase_SetState(actor, 0, 0, 7);
-    Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
+    SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
 }
 
 void Spider_UpdateIdleWander(struct ChaseActor *actor)
@@ -698,7 +698,7 @@ void Spider_UpdateIdleWander(struct ChaseActor *actor)
     struct Spider *context = actor->base.context;
 
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
-        Chase_SetCtl(actor, actor->base.onStanding, 0);
+        SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
         actor->base.animationDurationScale = 0x40;
     }
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque) == 0) {
@@ -709,7 +709,7 @@ void Spider_UpdateIdleWander(struct ChaseActor *actor)
                 SceneActorMovement_ResolveRoutePosition(actor);
                 context->recoveryDelay = 0;
                 Chase_SetState(actor, 0, 0, 15);
-                Chase_SetCtl(actor, Spider_SelectRecoveryRoute, 0x22);
+                SceneActorChase_SetControl(actor, Spider_SelectRecoveryRoute, 0x22);
             } else {
                 SceneActorPlacement_TriggerTetherAction(actor);
             }
@@ -902,7 +902,7 @@ void Spider_BeginPlayerPursuit(struct ChaseActor *actor)
     (*point)->pad = ready;
     actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
     Chase_SetState(actor, 0, 0, 7);
-    Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
+    SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
     terrain = *mesh;
     dest = &actor->base.tracking.target->position;
     if (!Nav_IsPositionInMesh(terrain, &actor->base.body.position, dest)) {
@@ -1024,7 +1024,7 @@ void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *actor)
             if (!SceneActorChase_TestField(flags, SPIDER_SLOWED)) {
                 SceneActorMovement_ResolveRoutePosition(actor);
                 Chase_SetBehavior(actor, 7);
-                Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
+                SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
                 {
                     u32 updated = *flags | SPIDER_SLOWED;
                     *flags = updated;
@@ -1165,7 +1165,7 @@ u8 SceneActorPlacement_SelectPlayerApproach(struct ChaseActor *actor)
         Spider_BeginContact(actor, &actor->group.common);
     else {
         Chase_SetBehavior(actor, 16);
-        Chase_SetCtl(actor, Spider_UpdateContactWindup, 3);
+        SceneActorChase_SetControl(actor, Spider_UpdateContactWindup, 3);
     }
     return 1;
 }
@@ -1310,7 +1310,7 @@ s32 SceneActorPlacement_BeginDefaultResponse(struct ChaseActor *actor)
         mask |= actor->base.motionFlags;
         actor->base.motionFlags = mask;
     }
-    Chase_SetCtl(actor, actor->base.onReaction, 18);
+    SceneActorChase_SetControl(actor, actor->base.onReaction, 18);
     Chase_SetState(actor, 3, 0, 0);
     {
         u32 *flags = &actor->base.statusFlags;
@@ -1556,7 +1556,7 @@ s32 Spider_Init(void *object)
     }
     if (flag != 1) {
         MonsterInit_SetState(actor, 0, 0, 0);
-        MonsterInit_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
+        SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
     }
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
@@ -1574,13 +1574,13 @@ s32 Spider_Init(void *object)
     if (extra != 0) {
         actor->base.heightOffset = extra;
         actor->base.bounceTenths = 2;
-        MonsterInit_SetControl(actor, Spider_UpdateHiddenRecovery, 0x23);
+        SceneActorChase_SetControl(actor, Spider_UpdateHiddenRecovery, 0x23);
         MonsterInit_SetState(actor, 3, 0, 0);
         ScaledShadow_Initialize((u8 *)actor + 0x360, &actor->base.body.position, 0x40, 0x10, 0x60,
                                 0x64, 0xA00, 1, 5, 1, 0);
         arg0->flags |= SPIDER_HIDDEN;
     } else {
-        MonsterInit_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 0xE);
+        SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 0xE);
         SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 0x3C);
     }
     arg0->tetherTimer = 300;

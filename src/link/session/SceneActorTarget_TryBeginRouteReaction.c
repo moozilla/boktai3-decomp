@@ -150,7 +150,7 @@ u32 SceneActorTarget_TryBeginRouteReaction(struct ChaseActor *actor)
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     actor->base.tracking.target = 0;
     SceneActorTerrain_EnterState(actor, 3, 1, 0);
-    SceneActorControl_Begin(actor, SceneActorReaction_RestoreAfterDelay, 14);
+    SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     SetFlags(actor, 0x10);
     SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 30);
     ResetControl(actor, ActorFlags(actor, 0x200000), flagsp);

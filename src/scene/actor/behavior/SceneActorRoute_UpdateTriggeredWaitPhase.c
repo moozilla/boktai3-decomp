@@ -11,7 +11,7 @@ void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *actor)
 
     struct SceneActorRouteCursor *route = (void *)&actor->group.homeRoute;
     if (SceneActorControl_TakeStateEntry(actor)) {
-        SceneActorTerrain_InstallControl(actor, actor->base.onEntry, 2);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
     }
     if (!(u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque)) {
         if (!SceneActorReaction_BeginContactResponse(actor)) {

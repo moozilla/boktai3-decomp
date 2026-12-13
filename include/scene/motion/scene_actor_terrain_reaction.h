@@ -10,12 +10,6 @@ static inline u8 SceneActorTerrain_ExcludesCategory(u32 category)
         return 1;
     return 0;
 }
-/* SceneActorChase_SetControl under an older name (the u8 kind is the callers' type). */
-static inline void SceneActorTerrain_InstallControl(struct ChaseActor *actor, void *control,
-                                                    u8 kind)
-{
-    SceneActorChase_SetControl(actor, control, kind);
-}
 static inline void SceneActorTerrain_EnterState(struct ChaseActor *actor, u8 state, u8 phase,
                                                 u8 behavior)
 {

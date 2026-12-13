@@ -36,11 +36,6 @@ static inline u8 Chase_Test(u32 value, u32 mask)
         return 1;
     return 0;
 }
-/* SceneActorChase_SetControl under an older name. */
-static inline void Chase_SetCtl(struct ChaseActor *actor, void *control, u32 kind)
-{
-    SceneActorChase_SetControl(actor, control, kind);
-}
 static inline void Chase_SetState(struct ChaseActor *actor, u32 s, u32 p, u32 b)
 {
     u32 behavior = b;

@@ -44,12 +44,12 @@ void SceneActorRegistry_SetMovementMode(struct ChaseActor *actor, s32 mode)
                 u32 mask = ~0xc0;
                 *savedFlags &= mask;
                 SceneActorTerrain_EnterState(actor, 0, 0, 7);
-                SceneActorTerrain_InstallControl(actor, actor->base.onAlternateEntry, 1);
+                SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
             } else {
                 u32 mask = ~0xd0;
                 *savedFlags &= mask;
                 SceneActorTerrain_EnterState(actor, 0, 0, 0);
-                SceneActorTerrain_InstallControl(actor, actor->base.onStanding, 0);
+                SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
             }
             actor->base.animationDurationScale = 64;
             break;
@@ -85,7 +85,7 @@ void SceneActorRegistry_SetMovementMode(struct ChaseActor *actor, s32 mode)
                 *motionFlags = mask;
             }
             SceneActorTerrain_EnterState(actor, 0, 0, 12);
-            SceneActorTerrain_InstallControl(actor, group->common.gate.control, 26);
+            SceneActorChase_SetControl(actor, group->common.gate.control, 26);
             break;
         }
     }

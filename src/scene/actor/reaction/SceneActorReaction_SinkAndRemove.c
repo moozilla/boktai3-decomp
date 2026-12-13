@@ -53,6 +53,6 @@ void SceneActorReaction_SinkAndRemove(struct ChaseActor *actor, s32 frame)
     SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
     SceneActorAttachment_ReplaceResponseSlot(actor, 3, 127, 0);
     SceneActorEffects_AdvanceSteps(actor, 4);
-    SceneActorTerrain_InstallControl(actor, SceneActorReaction_BeginHiddenDefeat, 23);
+    SceneActorChase_SetControl(actor, SceneActorReaction_BeginHiddenDefeat, 23);
     ActorStatus_SetDrawableFlags(actor, 1);
 }

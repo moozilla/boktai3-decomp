@@ -103,7 +103,7 @@ void SceneActorTarget_FleeAlongRoute(struct ChaseActor *actor)
     }
     Chase_SnapToRoute_(group->destination, (u8 *)&group->homeRoute);
     if (!Chase_TryRoute(actor, group->route, &actor->base.body.position, group->destination)) {
-        Chase_SetCtl(actor, SceneActorControl_OnIdle, 0);
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
         Chase_SetState(actor, 3, 0, 0);
     } else {
         group->destination->pad = 1;

@@ -36,7 +36,7 @@ void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *actor)
         if (event) {
             if (SceneActorBehavior_RequestDescriptorTurn(actor, *descriptor, 32, 32, speed)) {
                 SceneActorTerrain_EnterState(actor, 0, 0, 6);
-                SceneActorTerrain_InstallControl(actor, actor->base.onStanding, 0);
+                SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
             }
         } else if (SceneActorBehavior_AccelerateTowardDescriptor(actor, *descriptor, 32, 32,
                                                                  speed)) {
@@ -57,7 +57,7 @@ void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *actor)
             } else {
                 SceneActorTerrain_EnterState(actor, 0, 0, 5);
             }
-            SceneActorControl_Begin(actor, actor->base.onStanding, 0);
+            SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
             return;
         }
     }

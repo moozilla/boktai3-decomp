@@ -1333,7 +1333,7 @@ u32 Slime_ResolveDamageReaction(struct ChaseActor *actor)
     }
     if (actor->base.hitReactionFlags & 0x40000) {
         Slime_ClearReactions(actor, 0x980);
-        Chase_SetCtl(actor, actor->base.onReaction, 0x12);
+        SceneActorChase_SetControl(actor, actor->base.onReaction, 0x12);
         Chase_SetState(actor, 3, 0, 0);
     } else {
         if (SceneActorTurn_Flags(motionFlags, 0x100))
@@ -1341,7 +1341,7 @@ u32 Slime_ResolveDamageReaction(struct ChaseActor *actor)
         if (actor->base.health < context->halfHealth || Slime_HasContextFlag(context, 8)) {
             Slime_ReturnToIdle(actor);
         } else if (*(u32 *)&actor->base.state & 0xffffff) {
-            Chase_SetCtl(actor, actor->base.onStanding, 0);
+            SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
             Chase_SetState(actor, 0, 0, 0);
         }
     }
@@ -1685,7 +1685,7 @@ s32 Slime_Init(void *object)
     }
     if (flag != 1) {
         MonsterInit_SetState(actor, 0, 0, 0);
-        MonsterInit_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
+        SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
     }
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
@@ -1700,7 +1700,7 @@ s32 Slime_Init(void *object)
                   actor->base.drawable);
     MonsterInit_ClearReceiver(actor);
     if (Slime_TestFlags(slime, 8)) {
-        MonsterInit_SetControl(actor, SceneActorControl_OnIdle, 0x10);
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
         MonsterInit_SetState(actor, 0, 0, 2);
         MonsterInit_SetStatusFlags(actor, 0x800);
     }

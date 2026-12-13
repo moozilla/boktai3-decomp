@@ -33,7 +33,7 @@ u32 SceneActorReaction_TryBeginControl29(struct ChaseActor *actor)
             struct ContactCollider *collider;
             if (actor->base.controlKind == 29)
                 return 1;
-            SceneActorTerrain_InstallControl(actor, SceneActorReaction_UpdateTimedBurst, 29);
+            SceneActorChase_SetControl(actor, SceneActorReaction_UpdateTimedBurst, 29);
             SceneActorTerrain_EnterState(actor, 3, 0, 0);
             SceneActorTerrain_ClearCollisionTimers((void *)actor);
             {

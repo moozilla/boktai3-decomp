@@ -23,7 +23,7 @@ void SceneActorReaction_EndHitCheckDefeat(struct ChaseActor *actor)
     SceneActorTerrain_ClearCollisionTimers((void *)actor);
     actor->base.colliderA.responseValue = 0;
     ActorStatus_ClearDrawableFlags(actor, 1);
-    SceneActorTerrain_InstallControl(actor, actor->base.onDefeat, 17);
+    SceneActorChase_SetControl(actor, actor->base.onDefeat, 17);
     SceneActorTerrain_EnterState(actor, 3, 0, 0);
     actor->base.hitOwners = 32;
     SceneActorRecord_RecordDefeat(actor);

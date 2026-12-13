@@ -914,7 +914,7 @@ void Octopus_UpdateDefeat(struct ChaseActor *actor, s32 frame)
             if ((!HalfwordFlags_Test(0x4000, flags)) && (((u32)(actor->base.category - 11)) > 2))
                 Bestiary_UnlockEntry(
                     Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
-            SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 0x10);
+            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
             SceneActorChase_SetTypedState(actor, 1, 0, 2);
             {
                 struct Octopus *linked = actor->base.context;
@@ -1784,7 +1784,7 @@ s32 Octopus_Init(void *object)
     }
     if (flag != 1) {
         MonsterInit_SetState(actor, 0, 0, 0);
-        MonsterInit_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
+        SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
     }
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))

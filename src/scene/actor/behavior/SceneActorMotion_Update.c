@@ -154,9 +154,9 @@ s32 SceneActorMotion_Update(struct ChaseActor *object)
                 if (SceneActorPlacement_IsUnavailable((void *)actor))
                     goto done;
                 if (!actor->base.sinkCallback)
-                    SceneActorTerrain_InstallControl(actor, SceneActorReaction_SinkAndRemove, 0x16);
+                    SceneActorChase_SetControl(actor, SceneActorReaction_SinkAndRemove, 0x16);
                 else
-                    SceneActorTerrain_InstallControl(actor, actor->base.sinkCallback, 0x16);
+                    SceneActorChase_SetControl(actor, actor->base.sinkCallback, 0x16);
                 SceneActorTerrain_EnterState(actor, 3, 0, 0);
                 MonsterInit_SetStatusFlags(actor, 0x20000);
                 goto done;

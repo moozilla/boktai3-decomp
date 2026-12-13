@@ -55,7 +55,7 @@ void SceneActorReaction_BeginHiddenDefeat(struct ChaseActor *actor)
             Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     }
     actor->base.attachmentTimer = 0;
-    SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 16);
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorTerrain_EnterState(actor, 1, 0, 2);
     SceneActorRecord_RecordDefeat(actor);
     ActorShadow_Disable(actor->base.shadow);

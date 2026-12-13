@@ -17,7 +17,7 @@ void SceneActorRegistry_ResetCategoryControl(void)
             u32 category = actor->base.category;
             if (category == MONSTER_CATEGORY_GHOUL || category == MONSTER_CATEGORY_MUMMY ||
                 category == MONSTER_CATEGORY_GOLEM) {
-                SceneActorTerrain_InstallControl(actor, actor->group.routePhaseCallback, 5);
+                SceneActorChase_SetControl(actor, actor->group.routePhaseCallback, 5);
                 SceneActorTerrain_EnterState(actor, 0, 0, 3);
                 SceneActorChase_SetStatusFlags(actor, 0x1000);
             }

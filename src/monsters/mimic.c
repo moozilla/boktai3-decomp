@@ -1001,7 +1001,7 @@ s32 Mimic_Init(void *object)
     }
     if (flag != 1) {
         SceneActorTerrain_EnterState(actor, 0, 0, 0);
-        MonsterInit_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
+        SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
     }
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
@@ -1018,7 +1018,7 @@ s32 Mimic_Init(void *object)
     lift = Script_GetKeywordValue('f', 0);
     if (lift) {
         actor->base.heightOffset = lift;
-        MonsterInit_SetControl(actor, SceneActor_RestoreSavedTargetOnCompletion, 0x26);
+        SceneActorChase_SetControl(actor, SceneActor_RestoreSavedTargetOnCompletion, 0x26);
         SceneActorTerrain_EnterState(actor, 3, 0, 0);
     }
     SceneActorBehavior_InstallCallbackTables(actor);

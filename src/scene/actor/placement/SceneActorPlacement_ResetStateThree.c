@@ -10,7 +10,7 @@ s32 SceneActorPlacement_ResetStateThree(struct RoomActor *s)
 {
     if (s->hitReactionFlags & 0x40000)
         SetFlags(s, 0x20);
-    SceneActorTerrain_InstallControl((struct ChaseActor *)s, s->onReaction, 0x12);
+    SceneActorChase_SetControl((struct ChaseActor *)s, s->onReaction, 0x12);
     SceneActorTerrain_EnterState((struct ChaseActor *)s, 3, 0, 0);
     SceneActorChase_AndWordFlags(&s->statusFlags, 0xFEFFFFFF);
     SceneActorPlacement_ClearFlags(&s->reactionFlags, 0xFFFFF636);

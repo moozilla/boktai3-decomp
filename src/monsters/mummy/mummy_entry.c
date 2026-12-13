@@ -680,7 +680,7 @@ void Mummy_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         Bestiary_UnlockEntry(
             Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     actor->base.attachmentTimer = 0;
-    SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 16);
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorChase_SelectState(actor, 1, 0, 2);
     SceneActorChase_ResetStateEntry(actor);
     ActorStatus_SetDrawableFlags(actor, 1);
@@ -730,7 +730,7 @@ static inline void Turn(u8 saved, void *ctx, const u16 *randomSamples)
         save->behavior = actor->base.behavior;
     }
     group->turn.savedDirection = saved;
-    Chase_SetCtl(actor, group->turnControl, 0x1B);
+    SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
     Chase_SetState(actor, 3, 1, 0);
     group->turn.turnsRemaining = 6;
 }
@@ -769,10 +769,10 @@ static inline u8 Arrive(void *obj)
         flags->bits = mask & flags->bits;
     }
     if (MotionFlags(actor, 0x80)) {
-        Chase_SetCtl(actor, group->common.gate.control, 0x1A);
+        SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
         Chase_SetBehavior(actor, 12);
     } else {
-        Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
+        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         Chase_SetBehavior(actor, 5);
         Chase_SnapToRoute(group->destination, (u8 *)&group->homeRoute);
         (group->destination)->y =
@@ -841,7 +841,7 @@ void Mummy_UpdatePlayerRoute(struct ChaseActor *actor)
         mask = ~0x1400;
         field->bits = mask & field->bits;
         if (Arrive(actor)) {
-            Chase_SetCtl(actor, group->common.gate.control, 0x25);
+            SceneActorChase_SetControl(actor, group->common.gate.control, 0x25);
             Chase_SetBehavior(actor, 12);
         }
     } else
@@ -1474,11 +1474,11 @@ void Mummy_EnterIdleControl(struct ChaseActor *actor)
 {
     struct Mummy *context = actor->base.context;
     if (actor->base.tracking.distance < context->limit) {
-        SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 0x10);
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
         SceneActorChase_SelectState(actor, 0, 2, 0);
         SceneActorChase_ResetStateEntry(actor);
     } else {
-        SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 0x10);
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
         SceneActorChase_SelectState(actor, 0, 2, 1);
         SceneActorChase_ResetStateEntry(actor);
     }
@@ -3043,7 +3043,7 @@ s32 Mummy_Init(void *object)
     }
     if (flag != 1) {
         MonsterInit_SetState(&actor->chase, 0, 0, 0);
-        MonsterInit_SetControl(&actor->chase, MonsterInit_GetStandingControl(&actor->chase), 0);
+        SceneActorChase_SetControl(&actor->chase, MonsterInit_GetStandingControl(&actor->chase), 0);
     }
     MonsterInit_InitializeRegion(&actor->chase);
     if (MonsterInit_TestMotionFlags(&actor->chase, 0x40))

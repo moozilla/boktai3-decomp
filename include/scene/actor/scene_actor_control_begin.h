@@ -7,11 +7,14 @@
  * Switching a room actor to another control: the one operation every monster, boss part and
  * link actor uses to change what it runs each frame (about 700 inlined copies in the ROM).
  *
- * SceneActorChase_SetControl is the routine; Chase_SetCtl, SceneActorTerrain_InstallControl,
- * SceneActorControl_Begin and MonsterInit_SetControl are older names for it that callers still
- * use. SceneActorChase_SetTypedControl is the same code taking a typed actor pointer: three
- * units (bat_restore, golem_2, skeleton_main) only match through it, because the pointer
- * conversion inside the void * form changes agbcc's pseudo numbering and so their stack slots.
+ * SceneActorChase_SetControl is the routine; every caller uses it (the older names Chase_SetCtl,
+ * SceneActorTerrain_InstallControl, SceneActorControl_Begin and MonsterInit_SetControl are gone).
+ *
+ * MATCH STEERING, kept visible: SceneActorChase_SetTypedControl is the same code taking a typed
+ * actor pointer. It exists only because five call sites (two in bat_restore.c, one in
+ * skeleton_main.c, two in golem_2.c) match only through it: the void * to struct conversion
+ * inside SetControl changes agbcc's pseudo numbering and so those functions' stack slots. Each
+ * of those sites carries a comment; no other caller may use it.
  *
  * The routine is two steps, installing the new control and dropping any control that was
  * queued for the next frame (RoomActor.pendingControl). Every copy in the ROM keeps that
@@ -59,12 +62,6 @@ static inline void SceneActorChase_SetTypedControl(struct ChaseActor *actor, voi
 {
     SceneActorChase_InstallControl(actor, control, kind);
     SceneActorChase_ResetMotionControl(actor);
-}
-
-/* Older names for SceneActorChase_SetControl (same code; callers not renamed yet). */
-static inline void SceneActorControl_Begin(struct ChaseActor *actor, void *control, u32 kind)
-{
-    SceneActorChase_SetControl(actor, control, kind);
 }
 
 #endif

@@ -10,7 +10,7 @@ u32 SceneActorReaction_RecordDefeat(struct ChaseActor *actor)
     if (actor->base.health <= 0) {
         SceneActorChase_ClearFlagComponent(
             (struct SceneActorChaseFlags16 *)&actor->base.reactionFlags, 0x49CB);
-        SceneActorTerrain_InstallControl(actor, actor->base.onDefeat, 17);
+        SceneActorChase_SetControl(actor, actor->base.onDefeat, 17);
         SceneActorTerrain_EnterState(actor, 3, 0, 0);
         SceneActor_AwardDefeat(actor);
         return 1;

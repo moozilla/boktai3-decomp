@@ -16,7 +16,7 @@ s32 SceneActorBehavior_DispatchPendingFlags(struct ChaseActor *actor)
         }
         if (SceneActorPlacement_TestFlags(flags, 2)) {
             SceneActorTerrain_EnterState(actor, 3, 0, 0);
-            SceneActorTerrain_InstallControl(actor, group->contactControl, 7);
+            SceneActorChase_SetControl(actor, group->contactControl, 7);
             {
                 s32 value = actor->base.attachmentRestart;
                 actor->base.attachmentTimer = value;
