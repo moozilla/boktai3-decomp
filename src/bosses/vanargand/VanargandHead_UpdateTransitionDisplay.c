@@ -10,7 +10,7 @@ void VanargandHead_UpdateTransitionDisplay(struct DepartureActor *actor)
         foreground->sequenceId = 2;
         state = &actor->foreground.sequence;
         Anim_SetSequence(state, actor->sequenceResource, 2, 0, 0);
-        PlayerCue_StepSequenceEndedWithFirstFlipMask(&foreground->sprite, state, entered);
+        PlayerCue_StepSequenceEnded(&foreground->sprite, state);
     }
     if (base->actionTimer == 120) {
         struct DepartureDrawable *foreground;

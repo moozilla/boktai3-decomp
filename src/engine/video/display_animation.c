@@ -41,9 +41,8 @@ s32 DisplayAnimation_UpdatePlayback(struct DisplayAnimation *display)
         return -1;
     if (display->kind == 1) {
         if (display->resource.sequence.sequence)
-            display->finished = PlayerCue_StepSequenceEndedWithFirstFlipMask(
-                (void *)&display->resource.sequence.sprite, &display->resource.sequence.playback,
-                display->kind);
+            display->finished = PlayerCue_StepSequenceEnded(
+                (void *)&display->resource.sequence.sprite, &display->resource.sequence.playback);
     } else {
         struct AnimSpriteResource *resource = &display->resource.keyframes.resource;
         display->finished = Anim_Step(&display->resource.keyframes.sprite, resource);

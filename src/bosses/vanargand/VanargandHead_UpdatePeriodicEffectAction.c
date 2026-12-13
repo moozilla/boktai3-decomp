@@ -37,7 +37,7 @@ void VanargandHead_UpdatePeriodicEffectAction(struct DepartureActor *input, s32 
         actor->displacement = 0;
         foreground->sequenceId = 1;
         Anim_SetSequence(&foreground->sequence, actor->sequenceResource, 1, 0, 0);
-        PlayerCue_StepSequenceEndedWithFirstFlipMask(&foreground->sprite, &foreground->sequence, 1);
+        PlayerCue_StepSequenceEnded(&foreground->sprite, &foreground->sequence);
         actor->volleysFired = 0;
         actor->motionState = 0;
         actor->volleyCount = 4;

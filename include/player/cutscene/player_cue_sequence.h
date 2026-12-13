@@ -9,13 +9,7 @@
 static inline void PlayerCue_StepSequence(struct ContactSwarmSprite *sprite,
                                           struct DisplaySequenceState *state)
 {
-    const u16 *command;
-    {
-        u32 offset = state->index << 1;
-        const u16 *table;
-        table = state->commands;
-        command = (const u16 *)((u32)table + offset);
-    }
+    const u16 *command = state->commands + state->index;
     sprite->frame = *command >> 6;
     {
         union DisplaySequenceControl control;

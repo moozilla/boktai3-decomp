@@ -25,7 +25,7 @@ s32 VanargandParticle_UpdateManager(struct VanargandParticlePool *pool)
                 struct ContactSwarmSprite *target = sprite;
                 struct DisplaySequenceState *sequence = &particle->animation;
                 const u16 *command = current->animation.commands + current->animation.index;
-                ended = PlayerCue_AdvanceCommand(target, sequence, command, 1);
+                ended = PlayerCue_AdvanceCommand(target, sequence, command);
             }
             if (current->timer > current->params.lifetime || ended == 1)
                 VanargandParticle_RemoveSlot(pool, particle, i);

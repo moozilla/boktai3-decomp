@@ -7,8 +7,7 @@
 /* Auxiliary displays also report completion of a forward or reverse cycle. */
 // confidence=low: auxiliary sprite and motion field names are tentative.
 static inline u32 PlayerCue_AdvanceCommand(struct ContactSwarmSprite *owner,
-                                           struct DisplaySequenceState *state, const u16 *command,
-                                           u32 firstFlipMask)
+                                           struct DisplaySequenceState *state, const u16 *command)
 {
     u32 ended;
     owner->frame = *command >> 6;
@@ -16,7 +15,7 @@ static inline u32 PlayerCue_AdvanceCommand(struct ContactSwarmSprite *owner,
         union DisplaySequenceControl control;
         u32 bit, first;
         control.raw = state->flags;
-        bit = firstFlipMask;
+        bit = 1;
         first = (u8)(control.raw & bit);
         if (first != (((*command & 0x30) >> 4) & bit))
             owner->flags |= 4;
@@ -71,24 +70,11 @@ static inline u32 PlayerCue_AdvanceCommand(struct ContactSwarmSprite *owner,
     return ended;
 }
 
-static inline u32 PlayerCue_StepSequenceEndedWithFirstFlipMask(struct ContactSwarmSprite *owner,
-                                                               struct DisplaySequenceState *state,
-                                                               u32 firstFlipMask)
-{
-    const u16 *command;
-    {
-        u32 offset = DisplaySequence_GetIndex(state) << 1;
-        const u16 *table;
-        table = state->commands;
-        command = (const u16 *)((u32)table + offset);
-    }
-    return PlayerCue_AdvanceCommand(owner, state, command, firstFlipMask);
-}
-
 static inline u32 PlayerCue_StepSequenceEnded(struct ContactSwarmSprite *owner,
                                               struct DisplaySequenceState *state)
 {
-    return PlayerCue_StepSequenceEndedWithFirstFlipMask(owner, state, 1);
+    const u16 *command = state->commands + DisplaySequence_GetIndex(state);
+    return PlayerCue_AdvanceCommand(owner, state, command);
 }
 
 #endif

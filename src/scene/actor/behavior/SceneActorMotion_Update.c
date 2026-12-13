@@ -29,8 +29,7 @@ static inline void SceneActorMotion_SetFlags(struct ChaseActor *actor, u32 bits)
 }
 
 static inline u32 SceneActorMotion_StepSequence(struct SceneActorMotionSequence *drawable,
-                                                struct DisplaySequenceState *input,
-                                                u32 firstFlipMask)
+                                                struct DisplaySequenceState *input)
 {
     struct SceneActorMotionSequence *sprite = drawable;
     struct DisplaySequenceState *state = input;
@@ -40,8 +39,7 @@ static inline u32 SceneActorMotion_StepSequence(struct SceneActorMotionSequence 
         const u16 *table = drawable->sequence.commands;
         command = (const u16 *)((u32)table + offset);
     }
-    return PlayerCue_AdvanceCommand((struct ContactSwarmSprite *)sprite, state, command,
-                                    firstFlipMask);
+    return PlayerCue_AdvanceCommand((struct ContactSwarmSprite *)sprite, state, command);
 }
 
 static inline u16 SceneActorMotion_SequenceElapsed(struct DisplaySequenceState *s)
@@ -98,8 +96,7 @@ s32 SceneActorMotion_Update(struct ChaseActor *object)
     if (actor->base.restart != 1) {
         if (!actor->base.drawableKind) {
             struct SceneActorMotionSequence *drawable = actor->base.drawable;
-            actor->base.restart =
-                SceneActorMotion_StepSequence(drawable, &drawable->sequence, enabledBit);
+            actor->base.restart = SceneActorMotion_StepSequence(drawable, &drawable->sequence);
         } else {
             void *drawable = actor->base.drawable;
             struct DisplayKeyframeState *state = (void *)((u8 *)drawable + 0x20);

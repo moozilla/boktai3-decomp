@@ -24,7 +24,7 @@ s32 ProjectileTask_UpdateExpandingImpact(struct Task4E01Projectile *p)
         p->runtime.animation = 4;
         state = &p->runtime.sequence;
         Anim_RestartSequence(state, p->runtime.resource, 4, 0, 0);
-        PlayerCue_StepSequenceEndedWithFirstFlipMask(&p->sprite, state, ended);
+        PlayerCue_StepSequenceEnded(&p->sprite, state);
         p->runtime.restarted++;
     }
     tick = p->frame;
