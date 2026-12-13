@@ -848,7 +848,7 @@ def concession_counts(source_root):
     once = frozenset(single_use_names(Path(ROOT)))
     counts = {}
     import deadcode
-    headers = {}
+    headers, helper_headers = {}, {}
     compiled = deadcode.available()
     if compiled:
         deadcode.tree()  # compile every unit in parallel; compiler_sites below reads the cache
@@ -865,6 +865,7 @@ def concession_counts(source_root):
         if compiled and path.suffix == ".c":
             found += concessions.compiler_sites(rel, path.read_text())
         found += concessions.literal_argument_sites(rel, text, headers=headers)  # the tree pass; not in sites()
+        found += concessions.helper_sites(rel, text, headers=helper_headers)
         for s in found:
             n, ok = counts.get(s.kind, (0, 0))
             counts[s.kind] = (n + (0 if s.excused else s.weight), ok + (s.weight if s.excused else 0))

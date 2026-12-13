@@ -256,6 +256,7 @@ def added_warnings(before, after, path=None):
         found = kinds.sites(text, rel, kinds=kinds.WARN)
         if rel:  # literal-param reads its calls from the tree, with this text in the file's place
             found += kinds.literal_argument_sites(rel, text)
+            found += kinds.helper_sites(rel, text)
         for s in kinds.warnings(found):
             out[s.kind] = out.get(s.kind, 0) + s.weight
         return out
