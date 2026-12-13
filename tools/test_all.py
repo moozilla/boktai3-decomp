@@ -4,9 +4,9 @@ then each directory of node tests (`.mjs` files that import `node:test`) with `n
 
 Tests that boot the cartridge in the mGBA harness are opt-in: pass --emu (or set
 BOKTAI3_EMU_TESTS=1). Run them before a batch integration."""
+import os
 import re
 import shutil
-import os
 import subprocess
 import sys
 from pathlib import Path
