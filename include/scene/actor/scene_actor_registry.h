@@ -3,7 +3,6 @@
 #include "engine/engine.h"
 #include "scene/collision/contact_actor.h"
 #include "monsters/chase_actor.h"
-#include "engine/video/anim_sprite.h"
 /* Tentative actor-registry manager. Narrow views cover only reviewed fields. */
 /* Embedded control block beginning at actor +0x3D4. */
 struct SceneActorRegistryCallbackBlock {
@@ -17,13 +16,8 @@ struct SceneActorRegistrySequenceDrawable {
     u8 unknown24[8], animation[6];
     u16 paletteBank;
 };
-/* RoomActor.drawable when drawableKind is nonzero (0x80 bytes, e.g. Bat_Init): a keyframe
- * sprite and the resource it plays, which Anim_Step(&sprite, &resource) advances.
- * SceneActorRegistryTileDrawable is an older padded view of the same block. */
-struct SceneActorTileDrawable {
-    struct AnimSpriteResource resource;
-    struct AnimSprite sprite;
-};
+/* A padded view of struct SceneActorAnimationTileDrawable (npc/manager/scene_actor_animation.h),
+ * the 0x80-byte keyframe drawable a room actor uses when drawableKind is nonzero. */
 struct SceneActorRegistryTileDrawable {
     u8 unknown0[0x28];
     u32 flags;
