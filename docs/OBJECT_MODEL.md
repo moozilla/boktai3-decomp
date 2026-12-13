@@ -107,7 +107,8 @@ writes most of them in one call. Named from the code that calls them:
 | `targetQuery` | the shared pursuit code | `SceneActorTarget_ResolvePendingObject` |
 | `onStanding`, `onHidden`, `onEntry`, `onAlternateEntry`, `onReaction`, `onDefeat` | the state handlers `MonsterInit_SetControl` switches to | `Vorn_BeginIdle`, `Vorn_UpdateHiddenRecovery`, ... |
 | `defaultReaction`, `contactQuery`, `animationQuery` | the shared reaction and animation code | |
-| `behaviorCallbacks`, `alternateBehaviorCallbacks`, `phaseCallbacks` | tables indexed by `behavior2AA` and `phase2A9` | |
+| `stateCallbacks` and the nine phase and behavior tables | the state machine, below | `sVornBehaviorHandlers` in `behaviorCallbacks` |
+| `onLanding` | `SceneActorMovement_UpdateAirborne`, when the actor lands | `Slime_PlayPendingSound` |
 
 The slots are typed with the typedefs in `include/scene/actor/scene_actor_components.h`: `update` and
 `destroy` are `SceneActorResultCallback` (`s32 (*)(void *actor)`), the six state handlers
@@ -117,7 +118,83 @@ pointer type (`u32 Bee_Destroy(struct ChaseActor *)`) installs it with a cast to
 type, since the registry calls every class the same way. Still `void *`: `onUpdate`,
 `onDamage`, `onContact` and `targetQuery` (typing those four changes which constant
 `Axe_Init` keeps on the stack; its installer passes them in as `void *`), and
-`defaultReaction`, `routeReset`, `sinkCallback`, `reactionGate`, `field240` and the behavior and phase tables.
+`defaultReaction`, `routeReset`, `sinkCallback`, `reactionGate`, `onLanding` and the behavior and phase tables.
+
+### The state machine
+
+Every registry actor runs a three-level state machine held in the base. Each frame
+`stateCallbacks[state]` runs; with the default tables (`SceneActorBehavior_InstallCallbackTables`,
+`src/scene/actor/behavior/`) that entry calls the state's phase table at `phase`, and the
+phase entry calls a behavior table at `behavior`. A class replaces only the leaf tables it
+needs (its `sXActionHandlers`, `sXBehaviorHandlers`, `sXReactionHandlers`).
+
+| `state` | Meaning (`enum SceneActorState`) | Phase table | Leaf tables (by `behavior`) |
+|---|---|---|---|
+| 0 | active: route steps and the class's own behaviors | `activePhaseCallbacks` | phase 0 `actionCallbacks`, 1 `alternateBehaviorCallbacks`, 2 `behaviorCallbacks` |
+| 1 | hiding: leaving play after a defeat, or hiding to return (low) | `hidingPhaseCallbacks` | phase 0 `hidingCallbacks` |
+| 2 | scripted: trigger commands; a pause (`Engine_PauseBits(0x400)`) parks an active actor here | `scriptedPhaseCallbacks` | phase 0 `scriptedCallbacks` |
+| 3 | controlled: only the target control runs (hit reactions, defeat) | `controlledPhaseCallbacks` (leaf: 0 nothing, 1 a contact test) | none |
+
+Two clocks run beside it. A **state** change (`MonsterInit_SetState`, `SceneActorChase_SetState`,
+`SceneActorTerrain_EnterState`) writes `state`, `phase` and `behavior`, zeroes `stateTimer`
+and sets `stateEntered`; the behavior step takes `stateEntered` on its first frame
+(`SceneActorControl_TakeStateEntry`) to install a control, and counts `stateTimer` up on
+the others. A **control** change (`MonsterInit_SetControl`, `SceneActorChase_SetControl`)
+writes `target`, sets `controlEntered`, clears `stepDone` and zeroes `controlFrame`;
+`SceneActorControl_DispatchControl` calls `target(actor, controlFrame++)`, the control takes
+`controlEntered` on its first frame (usually to pick an animation) and sets `stepDone` when
+it finishes, which the behavior step polls to move on. A typical behavior:
+
+```c
+void Ghoul_UpdateAttackControl(struct ChaseActor *actor)
+{
+    if (SceneActorControl_TakeStateEntry(actor))          /* first frame of the state */
+        SceneActorChase_SetControl(actor, Ghoul_UpdateDisplacementRecovery, 18);
+    if (actor->base.stepDone) {                            /* the control finished */
+        Trigger_ConsumePending(actor->base.receiver, 1);
+        SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
+        SceneActorChase_SetState(actor, 2, 0, 2);
+    } else {
+        ++actor->base.stateTimer;
+    }
+}
+```
+
+### Base members named from the framework
+
+Named on 2026-12-13 (`notes/read-actorbase_2026-12-13.md` has the evidence per member).
+Offsets are in `struct RoomActor`; confidence is how sure the name is, not the offset.
+
+| Name | Offset | Type | Meaning | Set by | Read by | Confidence |
+|---|---|---|---|---|---|---|
+| `actionScript` | 0x1F0 | u32 | script run when a class reaches its scripted point (keyword `F`) | `X_Init`, `SceneActorScript_SetPropertiesFromScript` | `SceneActorBehavior_CallActionScript` (Skeleton rise, Vorn, Slime) | medium |
+| `dropScript` | 0x1F4 | u32 | item-drop script run on defeat over plain ground (keyword `I`; spawns pass proc 0x46D, a random drop) | `SceneActorScript_SetPropertiesFromScript` | `SceneActorBehavior_CallTerrainScript`, Dog, Vorn | high |
+| `defeatScript` | 0x1F8 | u32 | script run when the defeat sequence ends (keyword `D`) | `SceneActorScript_SetPropertiesFromScript` | `SceneActorReaction_BeginDefeatBurst`, `_BeginHiddenDefeat`, `SceneActorControl_CompleteScriptedResponse`, 10 classes | high |
+| `scriptArguments[5]` | 0x1FC | s32 | arguments 3..5 of `defeatScript`/`dropScript` (keyword `G`) | `SceneActorScript_SetPropertiesFromScript` | the defeat and drop script calls | high |
+| `onLanding` | 0x240 | callback | called when the actor lands from the air | Slime, Centipede (others 0) | `SceneActorMovement_UpdateAirborne` | high |
+| `activePhaseCallbacks` | 0x280 | table | state 0's phase table | `SceneActorBehavior_InstallCallbackTables` | `SceneActorState_InvokePrimaryPhaseCallback` | high |
+| `actionCallbacks` | 0x284 | table | state 0 phase 0 leaves: route steps | the same; most classes (`sXActionHandlers`), `SceneActorControl_SetDefaultPreset` | `SceneActorBehavior_DispatchPrimaryOrEnterState2` | high |
+| `hidingPhaseCallbacks` | 0x290 | table | state 1's phase table | `InstallCallbackTables` | `SceneActorState_InvokeSecondaryPhaseCallback` | high (state meaning low) |
+| `hidingCallbacks` | 0x294 | table | state 1 phase 0 leaves: wait, advance, hide offscreen | `InstallCallbackTables`; Spider, Octopus, Ivy | `SceneActorState_InvokeBehaviorCallback` | high (state meaning low) |
+| `scriptedPhaseCallbacks` | 0x298 | table | state 2's phase table (was `phaseCallbacks`) | `InstallCallbackTables` | `SceneActor_DispatchActivePhase` | high |
+| `scriptedCallbacks` | 0x29C | table | state 2 phase 0 leaves: trigger approach and commands | `InstallCallbackTables`; Ghoul, Bee, Ghost, Vorn (`sXReactionHandlers`), stored motion | `SceneActorState_DispatchTable29CState` | medium |
+| `controlledPhaseCallbacks` | 0x2A0 | table | state 3's phase table (leaves) | `InstallCallbackTables` | `SceneActorState_DispatchTable2A0State` | high |
+| `state` | 0x2A8 | u8 | `enum SceneActorState`: which phase table runs | the SetState helpers, reactions, defeat, the registry | `stateCallbacks` dispatch; tests across classes | high |
+| `phase` | 0x2A9 | u8 | index into the state's phase table | the SetState helpers | the phase dispatchers | high |
+| `behavior` | 0x2AA | u8 | index into the phase's behavior table | the SetState helpers, `SceneActorChase_SetBehavior` | the leaf dispatchers | high |
+| `stateTimer` | 0x2AC | u32 | frames in the current state | zeroed by the SetState helpers; counted up by each behavior step | behaviors' timeouts (`> 30`, `> 60`, ...) | high |
+| `stateEntered` | 0x2B1 | u8 | set by a state change, taken on the state's first frame | the SetState helpers | `SceneActorControl_TakeStateEntry`, every behavior step | high |
+| `controlEntered` | 0x2B2 | u8 | set when a control is installed, taken on its first frame | `MonsterInit_SetControl`, `SceneActorBehavior_ActivatePendingControl` | controls (`SceneActorControl_UpdateFacingAnimation`, `_OnIdle`, ...) | high |
+| `animationDurationScale` | 0x2C2 | u16 | frame-duration scale, 0x40 normal, 0x20 twice as fast | route, recovery and chase code (0x40, 0x20, 0x40/3) | `SceneActorTurn_ApplyDuration` (`Anim_SetDurationScale`) | high |
+| `controlFrame` | 0x2C8 | u16 | frames the current control has run; its frame argument | zeroed by every control install | `SceneActorControl_DispatchControl` | high |
+| `hitCostFlags` | 0x2E6 | u16 | last hit's `costFlags`, or 1 when the hit cost nothing | `SceneActorReaction_HandleColliderContact`, `SceneActorBehavior_ApplyContactReaction`; cleared by the status update | `SceneActorReaction_ResolveDamage` (bit 2), the hit-sound code, Vorn (bit 3) | medium |
+| `bounceTenths` | 0x2E8 | u16 | vertical speed kept on landing, in tenths (0 stops) | classes: 8 at init, 2 on a hit, 0 for no bounce | `SceneActorMovement_UpdateAirborne` | high |
+| `contactObjectId` | 0x304 | s32 | collision id of an object that touched the actor this frame | the classes' contact callbacks (Ghoul, Spider, Crow, Slime, Mimic, Dog, Vorn, Skeleton, Tentacle, Mummy, Golem); zeroed each frame | `SceneActorTarget_ResolvePendingObject`, `SceneActorBehavior_TestDefeated`, Spider, Mimic, Skeleton, Mummy | high |
+| `body.positionTarget` | 0x50+0x24 | u32 | what the body follows while body flag bit 2 is set | `SceneBody_SetPositionTarget`, `SceneBody_Init` | (no C reader yet) | medium |
+| `tracking.sightAngle` | 0xDC+0xE | u8 | half-width of the view cone a target must be in (default 0x40) | `MonsterInit` targeting setup (a script value) | `SceneActorContacts_EvaluateCandidate`, Dog | high |
+
+Still unnamed: `field9E`, `fieldA1`, `fieldA2`, `fieldA4` (keyword `A`/`X` values with one
+reader each), `field3CC` (only cleared), and the `unknown*` gaps.
 
 ### The category
 
