@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Run every repository test suite: each Python unittest directory in its own interpreter,
-then each directory of node tests (`.mjs` files that import `node:test`) with `node --test`."""
+then each directory of node tests (`.mjs` files that import `node:test`) with `node --test`.
+
+Tests that boot the cartridge in the mGBA harness are opt-in: pass --emu (or set
+BOKTAI3_EMU_TESTS=1). Run them before a batch integration."""
 import re
 import shutil
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -33,10 +37,14 @@ def main():
     # (docs/SOURCE_LAYOUT.md); under a bare `python3` they fail at import or re-exec badly.
     venv = root / 'build' / 'venv' / 'bin' / 'python'
     python = str(venv) if venv.exists() else sys.executable
+    args = sys.argv[1:]
+    if '--emu' in args:
+        args.remove('--emu')
+        os.environ['BOKTAI3_EMU_TESTS'] = '1'
     failed = []
     for suite in suites:
         print(f'Running unittest discovery in {suite}', flush=True)
-        result = subprocess.run([python, '-m', 'unittest', 'discover', '-s', suite, *sys.argv[1:]],
+        result = subprocess.run([python, '-m', 'unittest', 'discover', '-s', suite, *args],
                                 cwd=root)
         if result.returncode:
             failed.append(suite)

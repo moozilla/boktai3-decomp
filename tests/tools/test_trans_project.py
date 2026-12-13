@@ -148,8 +148,9 @@ class EnglishTests(unittest.TestCase):
             self.assertNotEqual(shots["snap09.ppm"], shots["snap10.ppm"])
             return shots
 
-    @unittest.skipUnless(BUILT and BATTERY.is_file() and os.access(ROOT/"tools/emu/harness", os.X_OK),
-                         "needs build, local battery and harness")
+    @unittest.skipUnless(BUILT and BATTERY.is_file() and os.access(ROOT/"tools/emu/harness", os.X_OK)
+                         and os.environ.get("BOKTAI3_EMU_TESTS"),
+                         "needs build, local battery, harness and BOKTAI3_EMU_TESTS=1 (two emulator runs)")
     def test_c_hook_navigation(self):
         fresh, _ = p.build_project(self.work)
         self.assertNotEqual(fresh, self.release)
