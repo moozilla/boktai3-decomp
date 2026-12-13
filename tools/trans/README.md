@@ -118,7 +118,10 @@ python tools/studio/serve.py
 
 Open `/play?local=after-count` with local save `0015.sav`. The recording
 starts from Continue. Choose **Play example** or step in at the house.
-The trial supplies `revisions/after-count.json` as 32 optional text edits.
+The trial supplies `build/english/revisions/after-count.json`, when present,
+as 32 optional text edits. That file is a full rewording of game dialogue,
+so like the imported translation it stays local and is not committed
+(review of 2026-12-13; the original is on the `codex/b3-dec12-review` branch).
 To read the original English, remove the `texts` list in the project and
 open it again. The four script changes can be exported without the text.
 
@@ -130,6 +133,6 @@ two pages still express her worry about how the girl will carry on.
 
 These pages are separate from the default `--revised` menu changes.
 To apply just the additional wording in an English build, pass
-`--edits tools/trans/revisions/after-count.json`. To enable the restored
+`--edits build/english/revisions/after-count.json`. To enable the restored
 story path, apply `build/restorations/after-count.ips` as well. It only
 changes the four story comparisons. Story 55 is an editorial choice.

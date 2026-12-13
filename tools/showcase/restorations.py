@@ -13,7 +13,9 @@ from tools.gclsubset import after_count, photos, project, rewards, sunbridge
 ROOT = project.ROOT
 OUT = ROOT / "build/restorations"
 SHELF = ROOT / "build/studio/projects"
-REVISION = ROOT / "tools/trans/revisions/after-count.json"
+# A full rewording of copyrighted dialogue stays local, like the imported
+# translation itself: put it in build/english/revisions/ to use it.
+REVISION = ROOT / "build/english/revisions/after-count.json"
 
 
 def conversations(*, revise=True):
@@ -25,7 +27,7 @@ def conversations(*, revise=True):
     """
     take = after_count.trial(fixed=True)
     take.update(title="When the Count withdrew", english="release")
-    if revise:
+    if revise and REVISION.is_file():
         take["texts"] = json.loads(REVISION.read_text(encoding="utf8"))
     # The short route ends with a tap of A and a wait for the first page.
     # Keep the walk and handle the entire conversation at reading speed.
