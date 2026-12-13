@@ -28,7 +28,9 @@ that only groups statements (`grouping-loop`, commit c87efa799b) and a macro use
 `single-use-macro` 18, `volatile` 2. They sit in 20 functions, which is why 20 functions now
 count as having a concession. The code did not get worse; the measure got stricter.
 
-**Update, 2026-12-12.** Both target registrations match with ordinary data reads.
+**Update, 2026-12-12.** Both target registrations match without `volatile`. The reload
+still depends on the `TargetRegistry_Prepend` call boundary: written in place, the same
+stores miss (checked 2026-12-13, notes/review/d12-gate_2026-12-13.md).
 The [registry trace](../notes/motion-target-registry_2026-12-12.md) covers the
 two alias checks responsible for the reload. This closes the two exceptions
 that DECISIONS.md row 1 used to allow. For the live list of macro and
