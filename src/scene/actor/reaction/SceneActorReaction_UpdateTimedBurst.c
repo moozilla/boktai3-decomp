@@ -94,7 +94,10 @@ void SceneActorReaction_UpdateTimedBurst(struct ChaseActor *actor)
     }
     if (actor->base.hitLockTimer <= 10)
         SceneActorChase_OrReactionFlags(actor, 0x20);
-    ActorStatus_SetBlinkTimer(actor, 65);
+    {
+        u32 timer = 65;
+        actor->base.paletteTimer = timer;
+    }
 
     if (!actor->base.hitLockTimer) {
         ContactCollider_SetFlags(&actor->base.colliderA, 0x100);

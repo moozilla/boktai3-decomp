@@ -20,7 +20,7 @@ void Otenko_UpdateProjectedMove(void *ctx, struct OtenkoActor *npc, s32 tick)
         switch (npc->animationPhase) {
             case 0:
                 if (tick >= effect->dashDuration) {
-                    OtenkoProjection_SetPosition(OtenkoActor_BeginProjection(npc, 0), &npc->target);
+                    OtenkoProjection_SetPosition(&npc->projection, &npc->target);
                     npc->animationPhase++;
                 } else {
                     struct ContactPosition position;
@@ -37,7 +37,7 @@ void Otenko_UpdateProjectedMove(void *ctx, struct OtenkoActor *npc, s32 tick)
                     npc->facing8 = SceneFacing_EightWay(angle);
                     npc->facing4 = SceneFacing_FourWay(angle);
                     Actor_PlayAnimationEntry(npc, 3, 1, 0, 4);
-                    OtenkoProjection_SetPosition(OtenkoActor_BeginProjection(npc, 0), &position);
+                    OtenkoProjection_SetPosition(&npc->projection, &position);
                 }
                 break;
             case 1:

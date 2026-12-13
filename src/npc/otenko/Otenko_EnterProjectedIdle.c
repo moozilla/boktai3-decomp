@@ -4,8 +4,9 @@ void Otenko_UpdateProjectedVisible(void *, struct OtenkoActor *);
 
 void Otenko_EnterProjectedIdle(void *unused, struct OtenkoActor *npc)
 {
-    struct OtenkoProjection *projection =
-        OtenkoActor_BeginProjection(npc, DISPLAY_SPRITE_SCREEN_SPACE);
+    struct OtenkoProjection *projection = &npc->projection;
+
+    DisplayAnimation_SetFlags(&npc->display, DISPLAY_SPRITE_SCREEN_SPACE);
 
     OtenkoProjection_SetPosition(projection, &npc->body.position);
     /* The entry path reloads body Y and writes height a second time before the ground effect. */
@@ -13,5 +14,8 @@ void Otenko_EnterProjectedIdle(void *unused, struct OtenkoActor *npc)
     GroundEffect_Initialize(&npc->groundEffect, &projection->position, 0);
 
     OtenkoActor_SetCommandState(npc, 0x22);
-    OtenkoActor_EnterUpdate(npc, (void (*)(void))Otenko_UpdateProjectedVisible, 0x1F);
+    /* Steering: without this grouping loop the projection pointer and the zero swap r4/r5. */
+    do {
+        OtenkoActor_EnterUpdate(npc, (void (*)(void))Otenko_UpdateProjectedVisible, 0x1F);
+    } while (0);
 }
