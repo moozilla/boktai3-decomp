@@ -12,7 +12,7 @@ static inline u32 SceneActor_CellAttributes(s32 cell)
 
 static inline u8 SceneActor_IsCellOpen(s32 cell, s32 level)
 {
-    if ((*SceneActorTerrain_GetCell(cell) & 15) != level ||
+    if ((SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15) != level ||
         (SceneActor_CellAttributes(cell) & 0x43))
         return 0;
     return 1;

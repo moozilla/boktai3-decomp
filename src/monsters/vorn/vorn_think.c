@@ -65,7 +65,7 @@ void Vorn_UpdateAnimationRetries(struct ChaseActor *actor)
 {
     struct Vorn *context = actor->base.context;
     if (Chase_TakeArrived(actor)) {
-        Chase_SetCtl(actor, SceneActor_UpdateDelayedAnimation, 0x24);
+        SceneActorChase_SetControl(actor, SceneActor_UpdateDelayedAnimation, 0x24);
         context->unknown696 = 0;
         context->delayedAnimationTimer = RetryDuration();
         context->delayedAnimationFlags = 0;
@@ -73,7 +73,7 @@ void Vorn_UpdateAnimationRetries(struct ChaseActor *actor)
     Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
     if (actor->base.stepDone) {
         if (context->unknown696) {
-            Chase_SetCtl(actor, SceneActor_UpdateDelayedAnimation, 0x24);
+            SceneActorChase_SetControl(actor, SceneActor_UpdateDelayedAnimation, 0x24);
             --context->unknown696;
             context->delayedAnimationTimer = RetryDuration();
             ++context->delayedAnimationFlags;
@@ -142,7 +142,7 @@ void Vorn_SelectPursuitAfterAction(struct ChaseActor *actor)
 {
     struct Vorn *context = actor->base.context;
     if (Chase_TakeArrived(actor))
-        Chase_SetCtl(actor, actor->base.onEntry, 2);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
     Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
     if (actor->base.stepDone) {
         Chase_SetBehavior(actor, 15);
@@ -236,7 +236,7 @@ void Vorn_UpdateRouteApproach(struct ChaseActor *actor)
     if ((NavMesh_ConsumeProbeEvent(group->route)) == 0) {
         if (SceneActorBehavior_AccelerateTowardDescriptor(actor, group->route, 32, 32, speed)) {
             Chase_SetBehavior(actor, 18);
-            Chase_SetCtl(actor, actor->base.onStanding, 0);
+            SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
             MonsterInit_SetMotionControl(actor, SceneActorReaction_BeginSideStep, 38);
             actor->base.animationDurationScale = 64;
             group->common.control.timer = 0;
@@ -244,7 +244,7 @@ void Vorn_UpdateRouteApproach(struct ChaseActor *actor)
         }
     } else if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, speed)) {
         Chase_SetBehavior(actor, 20);
-        Chase_SetCtl(actor, actor->base.onStanding, 0);
+        SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
     }
     actor->base.stateTimer++;
 }
@@ -257,7 +257,7 @@ void SceneActorControl_WaitForRouteResult(struct ChaseActor *actor)
 {
     u8 busy;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
-        Chase_SetCtl(actor, actor->base.onEntry, 2);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
     }
     busy = Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
     if (!busy) {
@@ -279,7 +279,7 @@ void Vorn_UpdateProbeApproach(struct ChaseActor *actor)
     s32 speed;
 
     if (SceneActorControl_TakeStateEntry(actor)) {
-        Chase_SetCtl(actor, SceneActorPhase_SelectLinkedAnimation, 0x27);
+        SceneActorChase_SetControl(actor, SceneActorPhase_SelectLinkedAnimation, 0x27);
         {
             u32 bit = 0x20;
             bit |= control->flags6D4;
@@ -300,7 +300,7 @@ void Vorn_UpdateProbeApproach(struct ChaseActor *actor)
     if (NavMesh_ConsumeProbeEvent(nav->route)) {
         if (SceneActorBehavior_RequestDescriptorTurn(actor, nav->route, 0x20, 0x20, speed)) {
             Chase_SetBehavior(actor, 22);
-            Chase_SetCtl(actor, actor->base.onStanding, 0);
+            SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
             return;
         }
     } else if (SceneActorBehavior_AccelerateTowardDescriptor(actor, nav->route, 0x20, 0x20,
@@ -322,7 +322,7 @@ void Vorn_UpdateProbeApproach(struct ChaseActor *actor)
 void SceneActorPhase_UpdateConditionalMotion(struct ChaseActor *p)
 {
     if (SceneActorControl_TakeFlag(&p->base.stateEntered)) {
-        Chase_SetCtl(p, p->base.onEntry, 2);
+        SceneActorChase_SetControl(p, p->base.onEntry, 2);
     }
     if (SceneActor_IsFacingNearbyTarget(p)) {
         if ((u8)Callback_InvokeActor(p, p->base.contactQuery.opaque))
@@ -332,7 +332,7 @@ void SceneActorPhase_UpdateConditionalMotion(struct ChaseActor *p)
     }
     if (p->base.stepDone) {
         Chase_SetBehavior(p, 0x15);
-        Chase_SetCtl(p, p->base.onStanding, 0);
+        SceneActorChase_SetControl(p, p->base.onStanding, 0);
     } else
         ++p->base.stateTimer;
 }
@@ -342,7 +342,7 @@ void Vorn_UpdateApproachRange(struct ChaseActor *);
 void SceneActorPhase_BeginTimedMotion(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered))
-        Chase_SetCtl(actor, actor->base.onEntry, 2);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
     if (SceneActor_IsFacingNearbyTarget(actor)) {
         if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
             return;
@@ -428,7 +428,7 @@ void SceneActorPhase_UpdateCooldown(struct ChaseActor *actor)
         s32 mask = 0x100;
         struct ChaseFlags40 *flags = (void *)&actor->base.motionFlags;
         flags->bits |= mask;
-        Chase_SetCtl(actor, SceneActor_UpdateTargetedAttack, 0x22);
+        SceneActorChase_SetControl(actor, SceneActor_UpdateTargetedAttack, 0x22);
         link->phaseDuration = 120;
         {
             u32 mask = 4;
@@ -465,7 +465,7 @@ void SceneActorPhase_TryBeginSpecialMotion(struct ChaseActor *actor)
         u16 *flags;
         if (!TestContext(context, 0xC, &flags) && SceneActorChase_TestField(flags, 2)) {
             Chase_SetBehavior(actor, 0x18);
-            Chase_SetCtl(actor, actor->base.onStanding, 0);
+            SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
             MonsterInit_SetMotionControl(actor, Vorn_UpdateScriptedAnimation, 0x29);
         }
     }
@@ -784,9 +784,9 @@ static inline s32 Height(struct ContactPosition *p)
     s32 cell = SceneActorTerrain_GetCellIndex(p);
     u32 kind;
     s32 height;
-    u8 *data = SceneActorTerrain_GetCell(cell);
-    kind = *data >> 4;
-    height = (*data & 15) << 8;
+    struct TerrainCell *properties = SceneActorTerrain_GetCell(cell);
+    kind = properties->shapeAndHeight >> 4;
+    height = (properties->shapeAndHeight & 15) << 8;
     if (kind == 1)
         goto slopeZ;
     if (kind == 2)
@@ -890,7 +890,7 @@ void Vorn_TryUphillRoute(struct ChaseActor *actor)
     }
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     Chase_SetState_1(actor, 3, 1);
-    Chase_SetCtl(actor, SceneActorReaction_RestoreAfterDelay, 14);
+    SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     {
         u32 duration = (((u16)Vorn_GetRandomBits(0xFFFF)) & 15) + 30;
         SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 19, duration);
@@ -905,7 +905,7 @@ void SceneActorControl_OnIdle(u8 *);
 
 void Vorn_BeginAction16(struct ChaseActor *actor)
 {
-    Chase_SetCtl(actor, SceneActorControl_OnIdle, 0x10);
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     Chase_SetState(actor, 0, 2, 0);
 }
 

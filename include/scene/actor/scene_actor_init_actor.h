@@ -3,6 +3,7 @@
 
 #include "system/game_state/game_state_flags.h"
 #include "scene/actor/scene_actor_state.h"
+#include "scene/actor/scene_actor_control_begin.h"
 #include "monsters/scene_actor_init_primitives.h"
 #include "system/game_state/game_state.h"
 
@@ -223,10 +224,6 @@ static inline u8 MonsterInit_TestMotionFlags(struct ChaseActor *actor, u32 mask)
         return 1;
     return 0;
 }
-static inline void MonsterInit_MaskControlFlags(struct ChaseActor *actor, u32 keepMask)
-{
-    actor->base.pendingControlFlags &= keepMask;
-}
 static inline void MonsterInit_SetMotionControl(struct ChaseActor *actor, void *callback, u32 kind)
 {
     actor->base.pendingControl = (u32)callback;
@@ -240,16 +237,6 @@ static inline void MonsterInit_ClearMotion(void *object)
     struct ChaseActor *actor = object;
     MonsterInit_SetMotionControl(actor, 0, 0);
     actor->base.pendingControlFlags = 0;
-}
-static inline void MonsterInit_SetControl(struct ChaseActor *actor, void *callback, u32 behavior)
-{
-    actor->base.controlEntered = 1;
-    actor->base.stepDone = 0;
-    actor->base.controlKind = behavior;
-    actor->base.target = callback;
-    actor->base.controlFrame = 0;
-    MonsterInit_MaskControlFlags(actor, ~1);
-    actor->base.pendingControl = 0;
 }
 static inline void MonsterInit_SetState(struct ChaseActor *actor, u32 state, u32 phase,
                                         u32 behavior)

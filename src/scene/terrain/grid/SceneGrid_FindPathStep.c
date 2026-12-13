@@ -21,7 +21,7 @@ s32 SceneGrid_FindPathStep(struct ContactPosition *out, const struct ContactPosi
         return 0;
     fromIndex = SceneActorTerrain_GetCellIndex(from);
     toIndex = SceneActorTerrain_GetCellIndex(to);
-    height = *SceneActorTerrain_GetCell(fromIndex) & 15;
+    height = SceneActorTerrain_GetCell(fromIndex)->shapeAndHeight & 15;
     if (height * 256 != to->y)
         return 0;
     if (fromIndex == toIndex) {

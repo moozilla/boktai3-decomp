@@ -8,7 +8,7 @@ static inline void Neighbor_GetCenter(struct ContactPosition *position, s32 cell
     s32 x = Mod(cell, SceneActorTerrain_Width());
     s32 z = Div(cell, SceneActorTerrain_Width());
     position->x = ((u32)x << 8) + 128;
-    position->y = (*SceneActorTerrain_GetCell(cell) & 15) << 8;
+    position->y = (SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15) << 8;
     position->z = ((u32)z << 8) + 128;
 }
 

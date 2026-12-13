@@ -46,8 +46,7 @@ void SceneActorRegistry_ResetEligibleCategoryState(void)
                 if (category == MONSTER_CATEGORY_GHOUL || category == MONSTER_CATEGORY_MUMMY ||
                     category == MONSTER_CATEGORY_GOLEM) {
                     if (!(*flags & reject)) {
-                        SceneActorTerrain_InstallControl(actor, (void *)SceneActorControl_OnIdle,
-                                                         16);
+                        SceneActorChase_SetControl(actor, (void *)SceneActorControl_OnIdle, 16);
                         SceneActorTerrain_EnterState(actor, 0, 1, 0);
                     }
                 }

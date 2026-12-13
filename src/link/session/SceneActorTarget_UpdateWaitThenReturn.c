@@ -16,7 +16,7 @@ void SceneActorTarget_UpdateWaitThenReturn(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     if (SceneActorControl_TakeStateEntry(actor)) {
-        SceneActorControl_Begin(actor, actor->base.onStanding, 0);
+        SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
         SceneActorContact_ResetEntry(actor);
     }
     if (((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque)) == 0) {
@@ -26,7 +26,7 @@ void SceneActorTarget_UpdateWaitThenReturn(struct ChaseActor *actor)
         }
         if ((s32)actor->base.stateTimer > 60) {
             SceneActorTerrain_EnterState(actor, 0, 0, 7);
-            SceneActorControl_Begin(actor, actor->base.onAlternateEntry, 1);
+            SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
             group->destination->pad = 1;
             if (!Chase_TryRoute(actor, group->route, &actor->base.body.position,
                                 group->destination)) {

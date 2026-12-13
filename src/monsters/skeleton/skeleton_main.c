@@ -1509,12 +1509,13 @@ void Skeleton_SelectDistanceReaction(struct Skeleton *actor)
     if (actor->chase.base.tracking.distance < context->nearDistance) {
         if (!Skeleton_TryRetreatFromTarget(&actor->chase))
             return;
-        SceneActorChase_SetTypedControl(&actor->chase, SceneActorControl_OnIdle, 0x10);
+        SceneActorChase_SetControl(&actor->chase, SceneActorControl_OnIdle, 0x10);
         SceneActorChase_SetPhase(&actor->chase, 0, 15);
     } else if (actor->chase.base.tracking.distance > context->farDistance) {
         if (!actor->chase.base.tracking.target)
             SceneActorChase_TrackPlayer(&actor->chase);
         if (SceneActorChase_Arrive(&actor->chase)) {
+            /* typed form only for the match: see scene_actor_control_begin.h */
             SceneActorChase_SetTypedControl(&actor->chase, group->common.gate.control, 0x1A);
             SceneActorChase_SetPhase(&actor->chase, 0, 12);
         }
@@ -1522,7 +1523,7 @@ void Skeleton_SelectDistanceReaction(struct Skeleton *actor)
         if (!actor->chase.base.tracking.target)
             SceneActorChase_TrackPlayer(&actor->chase);
         if (SceneActorChase_Arrive(&actor->chase)) {
-            SceneActorChase_SetTypedControl(&actor->chase, group->common.gate.control, 0x1A);
+            SceneActorChase_SetControl(&actor->chase, group->common.gate.control, 0x1A);
             SceneActorChase_SetPhase(&actor->chase, 0, 12);
         }
     }
@@ -1621,7 +1622,7 @@ static inline void SetState_TrySink(struct ChaseActor *actor, u32 state)
 u8 SceneActorReaction_TrySink(struct ChaseActor *actor)
 {
     if (actor && !Blocked(actor) && actor->base.enabled == 1) {
-        u16 cellFlags = *(u16 *)(SceneActorTerrain_GetCell(actor->base.terrainCell) + 2);
+        u16 cellFlags = SceneActorTerrain_GetCell(actor->base.terrainCell)->flags;
         if (cellFlags & 0x40 && actor->base.body.position.y + (s16)actor->base.heightOffset <=
                                     actor->base.groundHeight) {
             if (!actor->base.sinkCallback)
@@ -1942,7 +1943,7 @@ void Skeleton_UpdateHopToOpenCell(struct ChaseActor *actor)
             Skeleton_RestartGate(actor);
             SceneActorChase_SelectState(actor, 0, 0, 12);
             SceneActorChase_ResetStateEntry(actor);
-            SceneActorChase_SetTypedControl(actor, group->common.gate.control, 0x1A);
+            SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
             Skeleton_UpdateArrival(actor);
             Skeleton_SetActionFlags(actor->base.context, 0x80);
             return;
@@ -1953,7 +1954,7 @@ void Skeleton_UpdateHopToOpenCell(struct ChaseActor *actor)
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 15);
         SceneActorChase_SelectState(actor, 0, 0, 12);
         SceneActorChase_ResetStateEntry(actor);
-        SceneActorChase_SetTypedControl(actor, group->common.gate.control, 0x1A);
+        SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
         Skeleton_UpdateArrival(actor);
     }
 }

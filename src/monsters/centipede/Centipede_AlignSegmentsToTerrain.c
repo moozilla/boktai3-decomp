@@ -10,7 +10,7 @@ static inline u32 WordFlag(struct ChaseActor *p, u32 mask)
 static inline s32 Height(s32 cell, struct ContactPosition *position)
 {
     struct ContactPosition *p = position;
-    u8 attr = *SceneActorTerrain_GetCell(cell);
+    u8 attr = SceneActorTerrain_GetCell(cell)->shapeAndHeight;
     u8 kind = attr >> 4;
     u32 mask = 15;
     s32 height;

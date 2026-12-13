@@ -27,7 +27,7 @@ void SceneActorControl_HideOffscreen(struct ChaseActor *actor)
     actor->base.body.position.z = 0;
     ActorStatus_SetDrawableFlags(actor, 1);
     SceneActorTerrain_EnterState(actor, 3, 0, 0);
-    SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 16);
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorTerrain_DisableCollision(actor);
     SetFlags(actor, 0x40);
     actor->base.stateTimer++;

@@ -91,7 +91,7 @@ void SceneActorReaction_ApplyHitResponse(void *victim, s32 mode, struct ContactP
             struct ChaseActor *state = victim;
             if (a->base.controlKind != 0x15) {
                 SceneActorTerrain_EnterState(a, 3, 0, 0);
-                SceneActorTerrain_InstallControl(a, group->fadeControl, 0x15);
+                SceneActorChase_SetControl(a, group->fadeControl, 0x15);
                 a->base.hitLockTimer = 0;
                 SceneActorChase_SetStatusFlags(a, 0x20000);
             }
@@ -148,7 +148,7 @@ void SceneActorReaction_ApplyHitResponse(void *victim, s32 mode, struct ContactP
                 SceneActorAttachment_ReplaceResponseSlot(victim, 1, 0x7F, 0);
                 SceneActorAttachment_ReplaceResponseSlot(victim, 3, 0x7F, 0);
                 SceneActorEffects_AdvanceSteps((u8 *)victim, 4);
-                SceneActorTerrain_InstallControl(a, a->base.onDefeat, 0x11);
+                SceneActorChase_SetControl(a, a->base.onDefeat, 0x11);
                 SceneActorTerrain_EnterState(a, 3, 0, 0);
                 if (SceneActorDamage_ShouldShow(a))
                     ShowDamage(a);

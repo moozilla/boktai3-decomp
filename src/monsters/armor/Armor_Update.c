@@ -20,9 +20,10 @@ void SceneEffectPool_Update(void *, const struct ContactPosition *);
 
 static inline s32 Armor_GroundHeight(const struct ContactPosition *position)
 {
-    u8 *data = SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(position));
-    u32 kind = *data >> 4;
-    s32 height = (*data & 15) << 8;
+    struct TerrainCell *properties =
+        SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(position));
+    u32 kind = properties->shapeAndHeight >> 4;
+    s32 height = (properties->shapeAndHeight & 15) << 8;
     switch (kind) {
         case 1:
             height -= ((const u8 *)position)[4];

@@ -33,7 +33,7 @@ void SceneActorControl_UpdateRouteApproach(struct ChaseActor *actor)
     } else if (SceneActorBehavior_AccelerateTowardDescriptor(actor, nav->route, 0x20, 0x20,
                                                              speed)) {
         SceneActorTerrain_EnterState(actor, 0, 0, 8);
-        SceneActorTerrain_InstallControl(actor, nav->routeChoiceControl, 0x13);
+        SceneActorChase_SetControl(actor, nav->routeChoiceControl, 0x13);
         if (!SceneActorChase_Test(gEngineFlags, 0x4800)) {
             SceneActorChase_ChooseRoute(actor);
             SceneActorMovement_ResolveRoutePosition(actor);

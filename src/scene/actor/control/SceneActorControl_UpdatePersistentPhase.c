@@ -5,8 +5,7 @@ void SceneActorControl_UpdatePersistentAnimation(struct ChaseActor *);
 void SceneActorControl_UpdatePersistentPhase(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
-        SceneActorTerrain_InstallControl(actor, (void *)SceneActorControl_UpdatePersistentAnimation,
-                                         34);
+        SceneActorChase_SetControl(actor, (void *)SceneActorControl_UpdatePersistentAnimation, 34);
         ActorShadow_Disable(actor->base.shadow);
     }
     if (!((u8(*)(struct ChaseActor *))actor->base.contactQuery.opaque)(actor))

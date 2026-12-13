@@ -58,7 +58,7 @@ void ActorPhase_UpdateAcceleratingTrail(struct ChaseActor *actor, s32 frame)
     Axe_UpdateAttackColliderPositions(actor);
     if (axe->auxiliarySprite.flags & 1 && frame > 30) {
         Axe_ReleaseAuxiliarySprite(actor);
-        SceneActorTerrain_InstallControl(actor, SceneActorControl_ResetRotation, 0x34);
+        SceneActorChase_SetControl(actor, SceneActorControl_ResetRotation, 0x34);
     }
 }
 
@@ -77,7 +77,7 @@ void ActorPhase_UpdateReverseFlicker(struct ChaseActor *actor, s32 frame)
         Axe_SetAuxiliarySpriteParameters(actor, Axe_GetOriginalEffectPalette(axe), 0x13f);
     }
     if (ActorPhase_UpdateReverseFlickerTimer(&flags, frame, 10, 30)) {
-        SceneActorTerrain_InstallControl(actor, ActorPhase_UpdateReverseFlickerExit, 0x30);
+        SceneActorChase_SetControl(actor, ActorPhase_UpdateReverseFlickerExit, 0x30);
         Axe_SetAuxiliarySpriteParameters(actor, axe->blackPalette, 0x13c);
     } else if (flags & 1) {
         Axe_SetAuxiliarySpriteParameters(actor, axe->blackPalette, 0x13c);
@@ -95,7 +95,7 @@ void ActorPhase_UpdateReverseFlickerExit(struct ChaseActor *actor, s32 frame)
         axe->flagsCAB = 0;
     if (Sprite_BlinkUntilExpired(&axe->auxiliarySprite.flags, frame, 10, 30)) {
         Axe_ReleaseAuxiliarySprite(actor);
-        SceneActorTerrain_InstallControl(actor, SceneActorControl_ResetRotation, 0x34);
+        SceneActorChase_SetControl(actor, SceneActorControl_ResetRotation, 0x34);
     }
 }
 
@@ -121,7 +121,7 @@ void ActorPhase_UpdateSpriteCollapse(struct ChaseActor *actor)
         ActorShadow_Disable(actor->base.shadow);
     } else {
         ActorPhase_GetDrawable(actor)->flags = 1;
-        SceneActorTerrain_InstallControl(actor, ActorPhase_WaitBeforeRelocation, 0x24);
+        SceneActorChase_SetControl(actor, ActorPhase_WaitBeforeRelocation, 0x24);
         ActorShadow_Disable(actor->base.shadow);
         Axe_SetEffectFlags(0x40, axe);
     }
@@ -151,7 +151,7 @@ void ActorPhase_WaitBeforeRelocation(struct ChaseActor *actor, s32 frame)
     if (frame > axe->relocationDelay) {
         ActorPhase_SelectDistantWaypoint(actor, &actor->base.body.position, &gPlayers[0]->position,
                                          0x40000);
-        SceneActorTerrain_InstallControl(actor, ActorPhase_UpdateSpriteRestore, 0x25);
+        SceneActorChase_SetControl(actor, ActorPhase_UpdateSpriteRestore, 0x25);
     }
 }
 

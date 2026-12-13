@@ -23,9 +23,7 @@ void SceneActorRegistry_ApplyTerrainReactions(void)
             actor = node->actor;
             continue;
         }
-        cellFlags = ((struct SceneActorChaseTerrainCell *)SceneActorTerrain_GetCell(
-                         actor->base.terrainCell))
-                        ->flags;
+        cellFlags = SceneActorTerrain_GetCell(actor->base.terrainCell)->flags;
         if ((cellFlags & 0x40) && actor->base.body.position.y + (s16)actor->base.heightOffset <=
                                       actor->base.groundHeight) {
             if (SceneActorPlacement_IsUnavailable((void *)actor)) {
@@ -34,9 +32,9 @@ void SceneActorRegistry_ApplyTerrainReactions(void)
                 continue;
             }
             if (!actor->base.sinkCallback) {
-                SceneActorTerrain_InstallControl(actor, SceneActorReaction_SinkAndRemove, 0x16);
+                SceneActorChase_SetControl(actor, SceneActorReaction_SinkAndRemove, 0x16);
             } else {
-                SceneActorTerrain_InstallControl(actor, actor->base.sinkCallback, 0x16);
+                SceneActorChase_SetControl(actor, actor->base.sinkCallback, 0x16);
             }
 
             SceneActorTerrain_EnterState(actor, 3, 0, 0);

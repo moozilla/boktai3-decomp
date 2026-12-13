@@ -14,7 +14,7 @@ void SceneActorControl_TickRandomMotion(struct ChaseActor *actor)
     struct ContactPosition *motion;
 
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
-        SceneActorTerrain_InstallControl(actor, actor->base.onAlternateEntry, 1);
+        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         ZeroFill8(&control->vectors[2]);
         gRandomIndex = (gRandomIndex + 1) & 0x3FF;
         control->randomMotionAngle = ((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];

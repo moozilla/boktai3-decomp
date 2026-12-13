@@ -149,6 +149,7 @@ static inline void Bat_BeginDelayedRecovery(struct ChaseActor *actor)
 {
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     SceneActorChase_SetTypedState(actor, 3, 1, 0);
+    /* typed form only for the match: see scene_actor_control_begin.h */
     SceneActorChase_SetTypedControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
 }
 
@@ -180,6 +181,7 @@ void Bat_UpdateLandingRecovery(struct ChaseActor *actor, s32 frame)
     actor->base.stepDone = 1;
     if (SceneActorChase_QueryMotionFlagComponent(actor, 2)) {
         SceneActorChase_SetTypedState(actor, 3, 0, 0);
+        /* typed form only for the match: see scene_actor_control_begin.h */
         SceneActorChase_SetTypedControl(actor, group->contactControl, 7);
         HalfwordFlags_Clear(reactionFlags, 0x983);
         return;
@@ -198,7 +200,7 @@ void Bat_UpdateLandingRecovery(struct ChaseActor *actor, s32 frame)
     SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
     if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                   group->destination)) {
-        SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 0);
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
         SceneActorChase_SetTypedState(actor, 3, 0, 0);
         return;
     }

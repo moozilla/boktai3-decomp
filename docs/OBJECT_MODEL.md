@@ -105,7 +105,7 @@ writes most of them in one call. Named from the code that calls them:
 | `onDamage` | `SceneActor_UpdateActiveCallbacks`, before `onUpdate` | `SceneActorReaction_ResolvePlacementDamage` |
 | `onContact` | the shared contact tests | `SceneActorPlacement_ResetStateThree` |
 | `targetQuery` | the shared pursuit code | `SceneActorTarget_ResolvePendingObject` |
-| `onStanding`, `onHidden`, `onEntry`, `onAlternateEntry`, `onReaction`, `onDefeat` | the state handlers `MonsterInit_SetControl` switches to | `Vorn_BeginIdle`, `Vorn_UpdateHiddenRecovery`, ... |
+| `onStanding`, `onHidden`, `onEntry`, `onAlternateEntry`, `onReaction`, `onDefeat` | the state handlers `SceneActorChase_SetControl` switches to | `Vorn_BeginIdle`, `Vorn_UpdateHiddenRecovery`, ... |
 | `defaultReaction`, `contactQuery`, `animationQuery` | the shared reaction and animation code | |
 | `stateCallbacks` and the nine phase and behavior tables | the state machine, below | `sVornBehaviorHandlers` in `behaviorCallbacks` |
 | `onLanding` | `SceneActorMovement_UpdateAirborne`, when the actor lands | `Slime_PlayPendingSound` |
@@ -140,7 +140,7 @@ Two clocks run beside it. A **state** change (`MonsterInit_SetState`, `SceneActo
 `SceneActorTerrain_EnterState`) writes `state`, `phase` and `behavior`, zeroes `stateTimer`
 and sets `stateEntered`; the behavior step takes `stateEntered` on its first frame
 (`SceneActorControl_TakeStateEntry`) to install a control, and counts `stateTimer` up on
-the others. A **control** change (`MonsterInit_SetControl`, `SceneActorChase_SetControl`)
+the others. A **control** change (`SceneActorChase_SetControl`)
 writes `target`, sets `controlEntered`, clears `stepDone` and zeroes `controlFrame`;
 `SceneActorControl_DispatchControl` calls `target(actor, controlFrame++)`, the control takes
 `controlEntered` on its first frame (usually to pick an animation) and sets `stepDone` when
@@ -187,7 +187,7 @@ Offsets are in `struct RoomActor`; confidence is how sure the name is, not the o
 | `behavior` | 0x2AA | u8 | index into the phase's behavior table | the SetState helpers, `SceneActorChase_SetBehavior` | the leaf dispatchers | high |
 | `stateTimer` | 0x2AC | u32 | frames in the current state | zeroed by the SetState helpers; counted up by each behavior step | behaviors' timeouts (`> 30`, `> 60`, ...) | high |
 | `stateEntered` | 0x2B1 | u8 | set by a state change, taken on the state's first frame | the SetState helpers | `SceneActorControl_TakeStateEntry`, every behavior step | high |
-| `controlEntered` | 0x2B2 | u8 | set when a control is installed, taken on its first frame | `MonsterInit_SetControl`, `SceneActorBehavior_ActivatePendingControl` | controls (`SceneActorControl_UpdateFacingAnimation`, `_OnIdle`, ...) | high |
+| `controlEntered` | 0x2B2 | u8 | set when a control is installed, taken on its first frame | `SceneActorChase_SetControl`, `SceneActorBehavior_ActivatePendingControl` | controls (`SceneActorControl_UpdateFacingAnimation`, `_OnIdle`, ...) | high |
 | `animationDurationScale` | 0x2C2 | u16 | frame-duration scale, 0x40 normal, 0x20 twice as fast | route, recovery and chase code (0x40, 0x20, 0x40/3) | `SceneActorTurn_ApplyDuration` (`Anim_SetDurationScale`); Centipede's turn rate | high |
 | `controlFrame` | 0x2C8 | u16 | frames the current control has run; its frame argument | zeroed by every control install | `SceneActorControl_DispatchControl` | high |
 | `hitResultFlags` | 0x2E6 | u16 | nonzero while a hit resolves: the damage calculation's result (1 normal, 2 resisted, 4 effective, \| 8 from behind), or 1 for a hit that skipped it (was `field2E6`, then `hitCostFlags`) | `SceneActorReaction_HandleColliderContact`, `SceneActorBehavior_ApplyContactReaction`; cleared by the status update | `SceneActorReaction_ResolveDamage` (4: mode 4), the hit-sound code (4: no plain sound), Vorn and Golem (8: stagger) | high |

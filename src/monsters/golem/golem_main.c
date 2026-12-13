@@ -121,7 +121,7 @@ void SceneActorControl_RefreshMotionRoute(struct ChaseActor *actor)
         Golem_ResetIdleControl(actor);
     } else {
         Chase_SetState(actor, 0, 1, 0);
-        Chase_SetCtl(actor, SceneActorControl_OnIdle, 16);
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     }
     MonsterInit_SetTargetingFlags(&actor->base.tracking, 8);
 }
@@ -136,7 +136,7 @@ void Golem_RestoreRoute(struct ChaseActor *actor)
     if (SceneActorContact_QueryMotionField(actor, 0x100, &flags))
         return;
     Chase_SetState(actor, 3, 1, 0);
-    Chase_SetCtl(actor, SceneActorReaction_RestoreAfterDelay, 0xE);
+    SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 0xE);
     if (SceneActorTurn_Flags(flags, 0x80)) {
         actor->base.animationDurationScale = 0x20;
         SceneActorChase_GroupSetFlags(&actor->group, 4);
@@ -236,7 +236,7 @@ void Golem_ResetIdleControl(struct ChaseActor *actor)
     SceneActorReaction_ResetResponseState(&actor->group.response, "golemcom.c", 0x22F);
     SceneActorChase_SelectState(actor, 0, 2, 0);
     SceneActorChase_ResetStateEntry(actor);
-    Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
+    SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
 }
 
 s32 SceneActorProfiles_FindOrAdd(u32, u32);
@@ -903,7 +903,7 @@ void Golem_BeginChargeBuildup(struct ChaseActor *actor)
         Golem_SetMotionFlags(actor, 0x100);
     }
     if (actor->base.restart)
-        Chase_SetCtl(actor, Golem_UpdateChargeBuildup, 0x22);
+        SceneActorChase_SetControl(actor, Golem_UpdateChargeBuildup, 0x22);
 }
 
 struct RoomActor;
@@ -1475,7 +1475,7 @@ void Golem_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
                                       ((struct ChaseRouteProbe *)group->route)->destination.x,
                                       ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
-            SceneActorChase_SetTypedControl(actor, group->common.gate.control, 0x1A);
+            SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
             SceneActorChase_SelectState(actor, 0, 0, 12);
             SceneActorChase_ResetStateEntry(actor);
             SceneActorChase_GroupSetFlags(group, 4);
@@ -1485,7 +1485,7 @@ void Golem_ResumeSavedTarget(struct ChaseActor *actor, s32 frame)
                                       ((struct ChaseRouteProbe *)group->route)->destination.x,
                                       ((struct ChaseRouteProbe *)group->route)->destination.z);
             SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
-            SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 0x10);
+            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
             SceneActorChase_SelectState(actor, 0, 2, 0);
             SceneActorChase_ResetStateEntry(actor);
 

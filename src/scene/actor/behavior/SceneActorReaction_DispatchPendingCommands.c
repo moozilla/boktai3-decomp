@@ -36,7 +36,7 @@ static inline u8 HasGroup(struct ChaseActor *actor)
 static inline void SetBehaviorAndIdle(struct ChaseActor *actor, u32 state, u32 behavior)
 {
     SceneActorTerrain_EnterState(actor, state, 0, behavior);
-    SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 0x10);
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
 }
 /* Command payloads and attachment offsets reuse this local workspace. */
 union CommandWorkspace {

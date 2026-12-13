@@ -579,7 +579,7 @@ void Ivy_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     if (!SceneActorChase_MotionFlags(actor, 0x4000) && (u32)(actor->base.category - 11) > 2)
         Bestiary_UnlockEntry(
             Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
-    SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 16);
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorChase_SetTypedState(actor, 1, 0, 2);
     SceneActor_RecordDefeatCounts(&actor->base);
     Player_AddExperience(actor->base.experience);
@@ -1356,7 +1356,7 @@ s32 Ivy_Init(void *object)
     }
     if (startsHidden != 1) {
         MonsterInit_SetState(actor, 0, 0, 0);
-        MonsterInit_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
+        SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
     }
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
@@ -1374,7 +1374,7 @@ s32 Ivy_Init(void *object)
     SceneActor_BeginReaction22(actor);
     if (MonsterInit_TestWorldFlags(0x400)) {
         SceneActorTerrain_EnterState(actor, 0, 0, 1);
-        MonsterInit_SetControl(actor, SceneActorReaction_PlayHiddenCue, 0x2A);
+        SceneActorChase_SetControl(actor, SceneActorReaction_PlayHiddenCue, 0x2A);
         IvyInit_EnableColliderContact(&actor->base.colliderA);
         IvyInit_ClearMotionFlags(actor, ~0x800);
     }

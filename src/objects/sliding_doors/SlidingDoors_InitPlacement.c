@@ -29,7 +29,7 @@ void SlidingDoors_InitPlacement(struct SceneObjPool *mgr, struct SceneObjSlot *o
             obj->pos.position.x += 0x80;
             break;
     }
-    obj->cellHeight = *SceneActorTerrain_GetCell(obj->cellA) & 15;
+    obj->cellHeight = SceneActorTerrain_GetCell(obj->cellA)->shapeAndHeight & 15;
     TerrainModifiers_RegisterCell(obj->terrain, obj->cellA, 0, obj->cellHeight, 0xff, 0);
     sprite = &obj->sprite;
     switch (obj->type) {

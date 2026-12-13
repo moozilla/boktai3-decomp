@@ -5,7 +5,7 @@
 #include "scene/motion/scene_actor_chase.h"
 static inline s32 Height(s32 cell, struct ContactPosition *p)
 {
-    u32 attr = *SceneActorTerrain_GetCell(cell);
+    u32 attr = SceneActorTerrain_GetCell(cell)->shapeAndHeight;
     u32 kind = attr >> 4;
     u32 mask = 15;
     s32 height;
@@ -42,7 +42,7 @@ void Centipede_ResolveBlockedMovement(struct ChaseActor *actor)
     trail = actor->base.context;
     Add(&target, &actor->base.body.position, &actor->base.secondaryMotion);
     index = SceneActorTerrain_GetCellIndex(&target);
-    attributes = ((u16 *)SceneActorTerrain_GetCell(index))[1];
+    attributes = SceneActorTerrain_GetCell(index)->flags;
     height = Height(index, &target);
     if (actor->base.groundHeight < height || (attributes & 0x43)) {
         actor->base.secondaryMotion.x = 0;

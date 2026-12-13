@@ -8,7 +8,7 @@ void SceneActorControl_UpdateEntryTransition(struct ChaseActor *actor)
 {
     struct SceneActorRegistryControlGroup *group = &actor->group.common;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
-        SceneActorTerrain_InstallControl(actor, actor->base.onEntry, 2);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
     }
     if (!(u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque)) {
         if (!SceneActorReaction_BeginContactResponse(actor)) {
@@ -17,7 +17,7 @@ void SceneActorControl_UpdateEntryTransition(struct ChaseActor *actor)
                 SceneActorBehavior_WriteSelector(12, &actor->base.behavior);
                 actor->base.stateTimer = 0;
                 actor->base.stateEntered = 1;
-                SceneActorControl_Begin(actor, group->gate.control, 26);
+                SceneActorChase_SetControl(actor, group->gate.control, 26);
             } else {
                 ++actor->base.stateTimer;
             }

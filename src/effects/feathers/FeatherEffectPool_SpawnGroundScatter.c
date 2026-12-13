@@ -34,11 +34,11 @@ void FeatherEffectPool_SpawnGroundScatter(struct Feather *feather, s32 count)
         if (FeatherEffectPool_ClipScatterPath(feather, &spot, sourceCell, cell,
                                               Ghoul_QuarterDirection(direction)))
             continue;
-        if (*(data = SceneActorTerrain_GetCell(cell)) >> 4)
+        if (*(data = (const u8 *)SceneActorTerrain_GetCell(cell)) >> 4)
             continue;
-        height = *SceneActorTerrain_GetCell(sourceCell) & 15;
+        height = SceneActorTerrain_GetCell(sourceCell)->shapeAndHeight & 15;
         {
-            s32 value = *SceneActorTerrain_GetCell(cell);
+            s32 value = SceneActorTerrain_GetCell(cell)->shapeAndHeight;
             s32 mask = 15;
 
             mask &= value;

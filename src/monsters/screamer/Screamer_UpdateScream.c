@@ -26,8 +26,7 @@ s32 Screamer_UpdateScream(struct ScreamerState *screamer)
             screamer->frontCollider.flags |= 4;
             break;
         case 1:
-            if (PlayerCue_StepSequenceEndedWithFirstFlipMask(&screamer->sprite, &screamer->sequence,
-                                                             screamer->f1D6)) {
+            if (PlayerCue_StepSequenceEnded(&screamer->sprite, &screamer->sequence)) {
                 if (++screamer->f1D2 >= screamer->f1D0) {
                     Anim_RestartSequence(&screamer->sequence, screamer->f218, 0x1D,
                                          (u8)screamer->facing, 0);

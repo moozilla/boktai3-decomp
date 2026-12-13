@@ -1927,9 +1927,9 @@ void PlayerCue_UpdateSideArrival(struct Player *player)
         case 1:
             Anim_SetSequence(&player->cueCollider.sequence, player->cueCollider.sideResource, 3,
                              player->heading, player->side);
-            if (PlayerCue_StepSequenceEndedWithFirstFlipMask(
+            if (PlayerCue_StepSequenceEnded(
                     (struct ContactSwarmSprite *)&player->secondaryDrawFlags,
-                    &player->cueCollider.sequence, phase)) {
+                    &player->cueCollider.sequence)) {
                 Player_UpdateFacingSide(player);
                 ActorSequence_Begin(player, 0, 0);
                 player->triggerAnimationCallback = Player_RestartAnimationFromResource;

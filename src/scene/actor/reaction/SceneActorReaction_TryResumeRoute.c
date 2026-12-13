@@ -20,12 +20,12 @@ void SceneActorReaction_TryResumeRoute(struct ChaseActor *actor, s32 frame)
         SceneActorChase_SnapToRoute(group->destination, &group->homeRoute);
         if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                       group->destination)) {
-            SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 0);
+            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
             MonsterInit_SetState(actor, 3, 0, 0);
         } else {
             group->destination->pad = 1;
             MonsterInit_SetState(actor, 3, 1, 0);
-            SceneActorTerrain_InstallControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
+            SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
             MonsterInit_SetBehaviorFlags(actor, 0x10);
             actor->base.animationDurationScale = 64;
             SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 60);

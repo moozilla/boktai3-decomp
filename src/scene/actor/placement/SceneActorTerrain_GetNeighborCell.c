@@ -28,9 +28,9 @@ s32 SceneActorTerrain_GetNeighborCell(struct SceneActorTerrainView *actor, s32 d
             nextCell = actor->terrainCell;
             break;
     }
-    nextKind = *SceneActorTerrain_GetCell(nextCell) >> 4;
-    currentKind = *SceneActorTerrain_GetCell(actor->terrainCell) >> 4;
-    nextFlags = *(u16 *)(SceneActorTerrain_GetCell(nextCell) + 2);
+    nextKind = SceneActorTerrain_GetCell(nextCell)->shapeAndHeight >> 4;
+    currentKind = SceneActorTerrain_GetCell(actor->terrainCell)->shapeAndHeight >> 4;
+    nextFlags = SceneActorTerrain_GetCell(nextCell)->flags;
     SceneActorTerrain_GetCenter(nextCell, &center);
     nextHeight = SceneActorTerrain_GetHeight(nextCell, &center);
     SceneActorTerrain_GetCenter(actor->terrainCell, &center);

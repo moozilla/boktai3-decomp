@@ -70,7 +70,7 @@ void Axe_UpdateTrailFadeIn(struct ChaseActor *actor, s32 frame)
     if (frame > 0x3C) {
         struct AxeTrailSprite *endingSprite = actor->base.drawable;
         endingSprite->field6 = 0x14;
-        Chase_SetCtl(actor, Axe_UpdateReturningTrail, 0x28);
+        SceneActorChase_SetControl(actor, Axe_UpdateReturningTrail, 0x28);
     }
 }
 
@@ -757,7 +757,7 @@ void Axe_UpdateDamageSpin(struct ChaseActor *actor, s32 frame)
 void Axe_ReleaseAndIdle(struct ChaseActor *actor)
 {
     Axe_ReleaseAuxiliarySprite(actor);
-    Chase_SetCtl(actor, SceneActorControl_OnIdle, 0x10);
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     Chase_SetBehavior(actor, 4);
 }
 
@@ -878,7 +878,7 @@ void Axe_UpdateDefeat(struct ChaseActor *actor, s32 frame)
             Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     Bestiary_UnlockEntry(Bestiary_GetEntryForActor(actor->base.category, context->variant));
     actor->base.attachmentTimer = 0;
-    SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 16);
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorTerrain_EnterState(actor, 1, 0, 2);
 }
 
@@ -3536,7 +3536,7 @@ s32 Axe_Init(void *object)
     }
     if (flag != 1) {
         MonsterInit_SetState(actor, 0, 0, 0);
-        MonsterInit_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
+        SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
     }
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))

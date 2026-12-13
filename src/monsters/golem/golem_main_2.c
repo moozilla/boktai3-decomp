@@ -81,14 +81,14 @@ void Golem_UpdateChargeSettle(struct ChaseActor *actor)
 {
     u8 busy;
     if (Chase_TakeArrived(actor)) {
-        SceneActorChase_SetTypedControl(actor, Golem_UpdateChargeBuildup, 0x22);
+        SceneActorChase_SetControl(actor, Golem_UpdateChargeBuildup, 0x22);
         actor->base.stepDone = 0;
     }
     busy = Golem_InvokeEnabledBehavior(actor);
     if (busy)
         return;
     if (actor->base.stepDone) {
-        SceneActorChase_SetTypedControl(actor, Golem_UpdateRouteMotion, 0x23);
+        SceneActorChase_SetControl(actor, Golem_UpdateRouteMotion, 0x23);
         SceneActorChase_SetPhase(actor, 2, 1);
     } else
         actor->base.stateTimer++;
@@ -259,7 +259,7 @@ route:
                 a = a < 0 ? -a : a;
                 if (a <= 15) {
                     u32 cell = SceneActorChase_CellAt(&body->target69C);
-                    u32 height = *SceneActorTerrain_GetCell(cell) & 15;
+                    u32 height = SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15;
                     u32 direction = ((body->direction68E + 0x20) & 0xFF) >> 6;
                     if (!SceneActorTerrain_CompareNeighborHeight(cell, height, direction))
                         Skeleton_StepPosition(&body->target69C, direction);
@@ -525,7 +525,7 @@ void Golem_BeginSlideState(struct ChaseActor *actor)
     struct Golem *context = actor->base.context;
     struct SceneActorBody *body = &actor->base.body;
     if (TakeFlag(&actor->base.stateEntered)) {
-        SceneActorChase_SetTypedControl(actor, Golem_UpdateSlideImpact, 0x29);
+        SceneActorChase_SetControl(actor, Golem_UpdateSlideImpact, 0x29);
         actor->base.stepDone = 0;
         body->direction = actor->base.tracking.heading;
         context->pushSpeed = 0x200;
@@ -535,7 +535,7 @@ void Golem_BeginSlideState(struct ChaseActor *actor)
             actor->base.spottedObjectId = context->pendingEvent;
             Callback_InvokeActor(actor, actor->base.targetQuery);
         }
-        SceneActorChase_SetTypedControl(actor, Golem_UpdateChargeStop, 0x27);
+        SceneActorChase_SetControl(actor, Golem_UpdateChargeStop, 0x27);
         SceneActorChase_SetPhase(actor, 2, 3);
     } else {
         actor->base.stateTimer++;
@@ -549,7 +549,7 @@ void Golem_UpdateSettle(struct ChaseActor *actor)
     struct Golem *body = actor->base.context;
     u8 busy;
     if (Chase_TakeArrived(actor)) {
-        SceneActorChase_SetTypedControl(actor, Golem_UpdateRecoil, 0x2A);
+        SceneActorChase_SetControl(actor, Golem_UpdateRecoil, 0x2A);
         actor->base.stepDone = 0;
         SceneActorChase_SetActorFlags(actor, 0x2000);
     }
@@ -559,7 +559,7 @@ void Golem_UpdateSettle(struct ChaseActor *actor)
     if (actor->base.stepDone) {
         body->target69C = body->home694;
         Golem_AlignChargeTarget(body);
-        SceneActorChase_SetTypedControl(actor, Golem_UpdateRouteMotion, 0x23);
+        SceneActorChase_SetControl(actor, Golem_UpdateRouteMotion, 0x23);
         SceneActorChase_SetPhase(actor, 2, 1);
     } else
         actor->base.stateTimer++;
@@ -594,26 +594,26 @@ void Golem_ChargeOrReturnHome(struct ChaseActor *actor)
                 goto check;
             if (!IsDazzled(gPlayers[index]))
                 goto check;
-            SceneActorChase_SetTypedControl(actor, Golem_UpdateChargeStop, 0x27);
+            SceneActorChase_SetControl(actor, Golem_UpdateChargeStop, 0x27);
             SceneActorChase_SetPhase(actor, 2, 3);
             return;
         } else {
             if (!IsDazzled(gPlayers[0]))
                 goto check;
-            SceneActorChase_SetTypedControl(actor, Golem_UpdateChargeStop, 0x27);
+            SceneActorChase_SetControl(actor, Golem_UpdateChargeStop, 0x27);
             SceneActorChase_SetPhase(actor, 2, 3);
             return;
         }
     check:
         if (body->routeDelay <= 0) {
             if (!CanCharge(body)) {
-                SceneActorChase_SetTypedControl(actor, Golem_UpdateChargeStop, 0x27);
+                SceneActorChase_SetControl(actor, Golem_UpdateChargeStop, 0x27);
                 SceneActorChase_SetPhase(actor, 2, 3);
                 return;
             }
         } else if (!CanCharge(body))
             goto approach;
-        SceneActorChase_SetTypedControl(actor, Golem_UpdateChargeWindup, 0x28);
+        SceneActorChase_SetControl(actor, Golem_UpdateChargeWindup, 0x28);
         SceneActorChase_SetPhase(actor, 2, 4);
         return;
     approach: {
@@ -633,7 +633,7 @@ void Golem_ChargeOrReturnHome(struct ChaseActor *actor)
             actor->base.body.direction = direction;
             body->direction68E = direction;
         }
-        SceneActorChase_SetTypedControl(actor, Golem_UpdateRouteMotion, 0x23);
+        SceneActorChase_SetControl(actor, Golem_UpdateRouteMotion, 0x23);
         SceneActorChase_SetPhase(actor, 2, 1);
     }
     } else
@@ -1066,7 +1066,7 @@ s32 Golem_Init(void *object)
     }
     if (flag != 1) {
         MonsterInit_SetState(&actor->chase, 0, 0, 0);
-        MonsterInit_SetControl(&actor->chase, MonsterInit_GetStandingControl(&actor->chase), 0);
+        SceneActorChase_SetControl(&actor->chase, MonsterInit_GetStandingControl(&actor->chase), 0);
     }
     MonsterInit_InitializeRegion(&actor->chase);
     if (MonsterInit_TestMotionFlags(&actor->chase, 0x40))

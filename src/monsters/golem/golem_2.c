@@ -107,7 +107,7 @@ void Golem_UpdateDefeat(struct ChaseActor *actor)
             category == 0x18 || category == 0x19)
             Sound_PlaySong(0xE5);
     }
-    SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 16);
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorChase_SelectState(actor, 1, 0, 2);
     SceneActorChase_ResetStateEntry(actor);
     ActorShadow_Disable(actor->base.shadow);
@@ -337,6 +337,7 @@ static inline void GolemReaction_EnterCharge(struct ChaseActor *actor, s16 heigh
 
 static inline void GolemReaction_Settle(struct ChaseActor *actor)
 {
+    /* typed form only for the match: see scene_actor_control_begin.h */
     SceneActorChase_SetTypedControl(actor, actor->base.onAlternateEntry, 1);
     Golem_SetTypedState(actor, 0, 0, 7);
     actor->base.animationDurationScale = 0x20;
@@ -433,6 +434,7 @@ s32 Golem_UpdateHitReaction(struct ChaseActor *actor)
                 return 0;
             }
         }
+        /* typed form only for the match: see scene_actor_control_begin.h */
         SceneActorChase_SetTypedControl(actor, group->common.gate.control, 0x1A);
         Golem_SetTypedState(actor, 0, 0, 12);
         return 1;
@@ -454,7 +456,7 @@ s32 Golem_UpdateHitReaction(struct ChaseActor *actor)
         actor->base.animationDurationScale = 0x40;
         if (body->responseCount <= 2)
             body->responseCount++;
-        SceneActorChase_SetTypedControl(actor, SceneActorReaction_PlayAnimationBUntilComplete, 10);
+        SceneActorChase_SetControl(actor, SceneActorReaction_PlayAnimationBUntilComplete, 10);
         Golem_SetTypedState(actor, 0, 1, 1);
         SceneActorChase_SetActorFlags(actor, 0x10);
         return 1;

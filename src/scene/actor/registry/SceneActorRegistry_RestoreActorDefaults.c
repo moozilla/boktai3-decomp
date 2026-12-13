@@ -81,7 +81,7 @@ void SceneActorRegistry_RestoreActorDefaults(struct ChaseActor *actor)
 {
     SceneActorRegistry_ResetRouteAndColliders(actor);
     SceneActorTerrain_EnterState(actor, 3, 0, 0);
-    SceneActorTerrain_InstallControl(actor, SceneActorControl_OnIdle, 16);
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
 
     if (SceneActorRegistry_HasNoObject(actor)) {
         SceneActorRegistry_RestoreBase(&actor->base);

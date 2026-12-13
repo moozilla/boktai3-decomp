@@ -293,7 +293,7 @@ void Mummy_UpdateRecoveryWait(struct ChaseActor *actor)
         Mummy_ResetMotionState(actor);
         StoreHalf(actor, 64);
         Chase_SetState(actor, 3, 0, 0);
-        Chase_SetCtl(actor, Mummy_ResumeSavedRouteAfterAnimation, 0x13);
+        SceneActorChase_SetControl(actor, Mummy_ResumeSavedRouteAfterAnimation, 0x13);
         SceneActorChase_ClearMotionFlagComponent(actor, 0x30);
         SceneActorChase_SetActorFlags(actor, 16);
         actor->base.animationDurationScale = 64;

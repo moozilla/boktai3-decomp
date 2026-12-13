@@ -27,7 +27,7 @@ void MovingPlatform_ClampTetherAtBarrier(struct NamedObject *object)
         return;
     TetherActor_CopyPosition(&tether);
     cell = SceneActorTerrain_GetCellIndex(&tether);
-    attributes = ((u16 *)SceneActorTerrain_GetCell(cell))[1];
+    attributes = SceneActorTerrain_GetCell(cell)->flags;
     if (!(attributes & 0x80))
         return;
     Difference(&delta, &object->body.position, &tether);

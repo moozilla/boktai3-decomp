@@ -67,7 +67,7 @@ void SceneActorControl_WanderAroundPlayer(struct ChaseActor *actor)
     struct SceneActorControlMotionState *body = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
         struct SceneActorControlMotionState *context = actor->base.context;
-        SceneActorTerrain_InstallControl(actor, actor->base.onAlternateEntry, 1);
+        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         ZeroFill8(&context->vectors[2]);
         context->swayStep = 1;
     }
@@ -100,7 +100,7 @@ void SceneActorControl_UpdateStoredMotion(struct ChaseActor *actor)
 {
     struct SceneActorControlMotionState *body = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
-        SceneActorTerrain_InstallControl(actor, SceneActorControl_UpdateTimedFacing, 0x24);
+        SceneActorChase_SetControl(actor, SceneActorControl_UpdateTimedFacing, 0x24);
         ZeroFill8(&body->vectors[2]);
         body->swayStep = 1;
         body->waitTimer = 0;
@@ -280,7 +280,7 @@ void SceneActorControl_UpdateWanderTarget(struct ChaseActor *actor)
         context->field3E0 = 0;
         context->swayStep = 1;
         SceneActorControl_StartStoredCurve(actor);
-        SceneActorTerrain_InstallControl(actor, actor->base.onAlternateEntry, 1);
+        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         ZeroFill8(&context->vectors[2]);
         SceneActorPlacement_SetFlags(0x800, &actor->base);
     }
@@ -299,7 +299,7 @@ void SceneActorControl_UpdateWanderTarget(struct ChaseActor *actor)
 void SceneActorControl_ConsumePendingEntry(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
-        SceneActorTerrain_InstallControl(actor, actor->base.onAlternateEntry, 1);
+        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         Trigger_ConsumePending(actor->base.receiver, 1);
         SceneActorPlacement_SetFlags(0x800, &actor->base);
     }

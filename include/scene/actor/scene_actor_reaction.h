@@ -71,16 +71,6 @@ static inline void SceneActorReaction_ResetAnimation(struct ChaseActor *actor, u
     actor->base.stateTimer = 0;
     actor->base.stateEntered = 1;
 }
-static inline void SceneActorReaction_SetControl(struct ChaseActor *actor, u32 kind, void *control)
-{
-    actor->base.controlEntered = 1;
-    actor->base.stepDone = 0;
-    actor->base.controlKind = kind;
-    actor->base.target = control;
-    actor->base.controlFrame = 0;
-    actor->base.pendingControlFlags &= ~1;
-    actor->base.pendingControl = 0;
-}
 static inline u32 SceneActorReaction_TerrainHeight(struct ContactPosition *position)
 {
     s32 x = position->x >> 8, z = position->z >> 8;

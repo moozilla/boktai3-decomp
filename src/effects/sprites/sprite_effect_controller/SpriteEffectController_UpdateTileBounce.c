@@ -56,7 +56,7 @@ void SpriteEffectController_UpdateTileBounce(struct SpriteEffectControllerPool *
         s32 height;
         cell = CellAndVelocity(&tile->position, AddVelocity(&tile->position, &controller->velocity),
                                &velocity);
-        height = ((*SceneActorTerrain_GetCell(cell)) & 15) << 8;
+        height = ((SceneActorTerrain_GetCell(cell)->shapeAndHeight) & 15) << 8;
         if (tile->position.y <= height) {
             s32 y;
             s32 sum;

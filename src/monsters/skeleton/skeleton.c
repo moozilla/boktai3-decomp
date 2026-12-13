@@ -435,7 +435,7 @@ s32 Skeleton_Init(void *object)
 
     if (flag != 1) {
         MonsterInit_SetState(actor, 0, 0, 0);
-        MonsterInit_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
+        SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
     }
 
     MonsterInit_InitializeRegion(actor);
@@ -462,7 +462,7 @@ s32 Skeleton_Init(void *object)
     actor->base.saved.privateFlags = instance->actionFlags;
 
     if (SkeletonInit_TestSkeletonFlags(instance, 0x800)) {
-        MonsterInit_SetControl(actor, Skeleton_BeginKnockedFlight, 0x3D);
+        SceneActorChase_SetControl(actor, Skeleton_BeginKnockedFlight, 0x3D);
         MonsterInit_SetState(actor, 3, 0, 0);
         SkeletonInit_SetFlags(instance, 0x10);
         MonsterInit_SetMotionFlags(actor, 0x1800);
@@ -481,7 +481,7 @@ s32 Skeleton_Init(void *object)
             actor->base.body.position.y = actor->base.groundHeight;
         }
     } else if (SkeletonInit_TestSkeletonFlags(instance, 8)) {
-        MonsterInit_SetControl(actor, SceneActorReaction_TickHiddenTimeout, 0x39);
+        SceneActorChase_SetControl(actor, SceneActorReaction_TickHiddenTimeout, 0x39);
         MonsterInit_SetState(actor, 3, 0, 0);
         MonsterInit_SetMotionFlags(actor, 0x1800);
         SkeletonInit_SetFlags(instance, 0x10);
@@ -582,8 +582,8 @@ s32 SceneActorTerrain_CompareNeighborHeight(s32 cell, s32 height, s32 direction)
             slope = 1;
             break;
     }
-    nextHeight = *SceneActorTerrain_GetCell(cell) & 15;
-    kind = *SceneActorTerrain_GetCell(cell) >> 4;
+    nextHeight = SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15;
+    kind = SceneActorTerrain_GetCell(cell)->shapeAndHeight >> 4;
     flags = ((struct SceneActorChaseTerrainCell *)SceneActorTerrain_GetCell(cell))->flags;
     if (flags & 3) {
         if (nextHeight >= height)

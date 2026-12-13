@@ -1442,7 +1442,7 @@ s32 Bee_Init(void *object)
     }
     if (flag != 1) {
         SceneActorTerrain_EnterState(actor, 0, 0, 0);
-        MonsterInit_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
+        SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
     }
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
@@ -1457,7 +1457,7 @@ s32 Bee_Init(void *object)
                   actor->base.drawable);
     MonsterInit_ClearReceiver(actor);
     SceneActorTerrain_EnterState(actor, 0, 2, 0);
-    MonsterInit_SetControl(actor, actor->base.onAlternateEntry, 1);
+    SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
     SceneActorBehavior_InstallCallbackTables(actor);
     Bee_InitActionPreset(actor);
     Bee_InitBehaviorHandlers(actor);

@@ -15,8 +15,7 @@ void VanargandHead_UpdateEndingScene(struct DepartureActor *input)
         input->targetMode = 60;
         foreground->sequenceId = 2;
         Anim_SetSequence(&input->foreground.sequence, input->sequenceResource, 2, 0, 0);
-        PlayerCue_StepSequenceEndedWithFirstFlipMask(&foreground->sprite,
-                                                     &input->foreground.sequence, flag);
+        PlayerCue_StepSequenceEnded(&foreground->sprite, &input->foreground.sequence);
         VanargandHead_TransitionTo(base, SceneMover_InterpolateScreenX);
         input->endingPhase = 0;
     }
@@ -26,8 +25,7 @@ void VanargandHead_UpdateEndingScene(struct DepartureActor *input)
                 input->foreground.mode = 1;
                 input->foreground.sequenceId = 3;
                 Anim_SetSequence(&input->foreground.sequence, input->sequenceResource, 3, 0, 0);
-                PlayerCue_StepSequenceEndedWithFirstFlipMask(&input->foreground.sprite,
-                                                             &input->foreground.sequence, 1);
+                PlayerCue_StepSequenceEnded(&input->foreground.sprite, &input->foreground.sequence);
                 input->endingPhase = 1;
                 input->endingTimer = 0;
             }
@@ -67,8 +65,7 @@ void VanargandHead_UpdateEndingScene(struct DepartureActor *input)
                 input->endingFinished = 1;
                 input->foreground.sequenceId = 0;
                 Anim_SetSequence(&input->foreground.sequence, input->sequenceResource, 0, 0, 0);
-                PlayerCue_StepSequenceEndedWithFirstFlipMask(&input->foreground.sprite,
-                                                             &input->foreground.sequence, 1);
+                PlayerCue_StepSequenceEnded(&input->foreground.sprite, &input->foreground.sequence);
                 Trigger_ConsumePending(base->receiver2, 1);
             }
             break;

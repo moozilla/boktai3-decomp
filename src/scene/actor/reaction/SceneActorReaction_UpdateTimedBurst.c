@@ -105,7 +105,7 @@ void SceneActorReaction_UpdateTimedBurst(struct ChaseActor *actor)
             SceneActorEffects_SpawnContactParts(actor);
         ActorStatus_ClearMotionFlags(actor, 0x2000);
         Chase_SetState(actor, 3, 1, 0);
-        Chase_SetCtl(actor, group->routeResumeControl, 15);
+        SceneActorChase_SetControl(actor, group->routeResumeControl, 15);
         actor->base.reactionDirection =
             (DamageNumber_ProjectScale((MonsterInit_GetDirection(actor) + 128) & 255) + 7) & 7;
     } else {

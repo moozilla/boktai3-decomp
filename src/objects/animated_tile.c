@@ -88,7 +88,7 @@ void AnimatedTile_CreateFromScript(void)
     palette = Script_GetKeywordValue('c', 0);
     AnimData_SelectPaletteBank(tile->sprite.resource, palette + 0x304);
     Anim_SetSequence(&tile->animation, manager->sequences, 0, 0, tile->sequence);
-    PlayerCue_StepSequenceEndedWithFirstFlipMask(&tile->sprite, &tile->animation, 1);
+    PlayerCue_StepSequenceEnded(&tile->sprite, &tile->animation);
 }
 
 /* AnimatedTile_UpdateIdleState: Empty entry preceding an animation state handler; provisionally an idle state hook */

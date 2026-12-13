@@ -67,7 +67,7 @@ void Vorn_UpdateDefeat(struct ChaseActor *actor)
             Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     actor->base.attachmentTimer = 0;
     ActorStatus_SetDrawableFlags(actor, 1);
-    SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 16);
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     SceneActorChase_SelectState(actor, 1, 0, 2);
     SceneActorChase_ResetStateEntry(actor);
     ActorShadow_Disable(actor->base.shadow);

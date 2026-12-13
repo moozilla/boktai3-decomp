@@ -10,7 +10,7 @@ void SceneActorRoute_UpdateReturnEntry(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered))
-        SceneActorTerrain_InstallControl(actor, actor->base.onEntry, 2);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
     if (SceneActorReaction_BeginContactResponse(actor))
@@ -19,13 +19,13 @@ void SceneActorRoute_UpdateReturnEntry(struct ChaseActor *actor)
         u16 flags = SceneActorContact_MotionFlags(actor, 0x10);
         if (flags) {
             SceneActorTerrain_EnterState(actor, 0, 0, 8);
-            SceneActorControl_Begin(actor, group->routeChoiceControl, 0x13);
+            SceneActorChase_SetControl(actor, group->routeChoiceControl, 0x13);
         } else {
             if (actor->base.behaviorFlags & 0x10)
                 SceneActorTerrain_EnterState(actor, 0, 0, 7);
             else
                 SceneActorTerrain_EnterState(actor, 0, 0, 2);
-            SceneActorTerrain_InstallControl(actor, actor->base.onAlternateEntry, 1);
+            SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         }
     } else
         actor->base.stateTimer++;

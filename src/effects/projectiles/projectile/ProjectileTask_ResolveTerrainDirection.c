@@ -10,7 +10,7 @@ struct TerrainDimensions {
 
 static inline u32 AboveCell(struct ContactPosition *position, s32 cell)
 {
-    u32 height = *SceneActorTerrain_GetCell(cell) & 15;
+    u32 height = SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15;
     u32 above = 0;
     if (position->y > (height << 8))
         above = 1;
@@ -39,7 +39,7 @@ s32 ProjectileTask_ResolveTerrainDirection(struct ContactPosition *position, s32
         u32 second;
         direction = cell + 1;
         {
-            u32 height = *SceneActorTerrain_GetCell(direction) & 15;
+            u32 height = SceneActorTerrain_GetCell(direction)->shapeAndHeight & 15;
             first = 0;
             if (position->y > (height << 8))
                 first = 1;
@@ -55,7 +55,7 @@ s32 ProjectileTask_ResolveTerrainDirection(struct ContactPosition *position, s32
         u32 second;
         direction = cell - 1;
         {
-            u32 height = *SceneActorTerrain_GetCell(direction) & 15;
+            u32 height = SceneActorTerrain_GetCell(direction)->shapeAndHeight & 15;
             first = 0;
             if (position->y > (height << 8))
                 first = 1;
@@ -71,7 +71,7 @@ s32 ProjectileTask_ResolveTerrainDirection(struct ContactPosition *position, s32
         u32 second;
         direction = cell - 1;
         {
-            u32 height = *SceneActorTerrain_GetCell(direction) & 15;
+            u32 height = SceneActorTerrain_GetCell(direction)->shapeAndHeight & 15;
             first = 0;
             if (position->y > (height << 8))
                 first = 1;
@@ -87,7 +87,7 @@ s32 ProjectileTask_ResolveTerrainDirection(struct ContactPosition *position, s32
         u32 second;
         direction = cell + 1;
         {
-            u32 height = *SceneActorTerrain_GetCell(direction) & 15;
+            u32 height = SceneActorTerrain_GetCell(direction)->shapeAndHeight & 15;
             first = 0;
             if (position->y > (height << 8))
                 first = 1;

@@ -150,7 +150,7 @@ static inline void Response(struct ChaseActor *actor, struct SceneActorChaseGrou
                             u32 behavior, u32 response)
 {
     Chase_SetState(actor, 0, 2, behavior);
-    Chase_SetCtl(actor, (void *)SceneActorControl_OnIdle, 0x10);
+    SceneActorChase_SetControl(actor, (void *)SceneActorControl_OnIdle, 0x10);
     SceneActorReaction_ResetResponseState(&group->response, "dogcom.c", response);
 }
 
@@ -238,7 +238,7 @@ u8 Dog_RequestHeadingTurn(struct ChaseActor *actor, s32 heading)
         difference += 256;
     if (Absolute(difference) < actor->base.tracking.sightAngle || actor->base.controlKind == 2)
         return 0;
-    Chase_SetCtl(actor, SceneActorControl_OnIdle, 0x10);
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     if (Motion(actor, 0x80))
         Chase_SetBehavior(actor, 13);
     else
@@ -833,7 +833,7 @@ void Dog_SelectRetreatOrChase(struct ChaseActor *actor)
                 u32 saved = actor->base.body.direction;
                 actor->base.body.direction = actor->base.tracking.heading + 128;
                 if (Dog_SelectRetreatDirection(actor, saved)) {
-                    Chase_SetCtl(actor, SceneActorControl_OnIdle, 0x10);
+                    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
                     Chase_SetBehavior(actor, 17);
                 }
                 return;
@@ -857,7 +857,7 @@ void Dog_SelectRetreatOrChase(struct ChaseActor *actor)
                     return;
                 }
             }
-            Chase_SetCtl(actor, group->common.gate.control, 0x1A);
+            SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
             Chase_SetBehavior(actor, 12);
             return;
         }
@@ -871,7 +871,7 @@ void Dog_SelectRetreatOrChase(struct ChaseActor *actor)
         actor->base.stateTimer = 0;
         actor->base.stateEntered = phase;
     }
-    Chase_SetCtl(actor, SceneActorMotion_TestTargetTransition, 0x2B);
+    SceneActorChase_SetControl(actor, SceneActorMotion_TestTargetTransition, 0x2B);
 }
 
 void Dog_TickCooldown(struct Dog *dog)
@@ -1877,7 +1877,7 @@ void SceneActorControl_BeginHiddenDefeat(struct ChaseActor *actor)
             }
 
             if (!(SceneActorChase_FlagComponentBits((void *)flags, 0x4000))) {
-                SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 16);
+                SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
                 SceneActorChase_SetState(actor, 1, 0, 2);
             }
             ActorShadow_Disable(&actor->base.shadow);
@@ -1929,7 +1929,7 @@ void SceneActorControl_CompleteBlinkOut(struct ChaseActor *actor, s32 frame)
         }
 
         if (!(SceneActorChase_FlagComponentBits((void *)flags, 0x4000))) {
-            SceneActorChase_SetTypedControl(actor, SceneActorControl_OnIdle, 16);
+            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
             SceneActorChase_SetState(actor, 1, 0, 2);
         }
         ActorShadow_Disable(actor->base.shadow);
@@ -2203,7 +2203,7 @@ void Dog_ChasePlayer(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     struct ContactPosition target;
     if (Chase_TakeArrived(actor))
-        Chase_SetCtl(actor, Dog_UpdateAnimationFourteenReaction, 0x28);
+        SceneActorChase_SetControl(actor, Dog_UpdateAnimationFourteenReaction, 0x28);
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
     if (SceneActorReaction_BeginContactResponse(actor))
@@ -2235,12 +2235,12 @@ void Dog_ChasePlayer(struct ChaseActor *actor)
     if (actor->base.stepDone) {
         if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
             Chase_SetBehavior(actor, 0xC);
-            Chase_SetCtl(actor, group->common.gate.control, 0x1A);
+            SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
             SceneActorChase_GroupSetFlags(group, 4);
             return;
         }
         Chase_SnapToRoute(&target, (u8 *)&group->homeRoute);
-        Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
+        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         Chase_SetBehavior(actor, 2);
         if (!Chase_TryRoute(actor, group->route, &actor->base.body.position, &target))
             Callback_InvokeActor(actor, group->fallback);
@@ -2264,7 +2264,7 @@ void Dog_ResumeRoute(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     struct Dog *context = actor->base.context;
     if (Chase_TakeArrived(actor))
-        Chase_SetCtl(actor, Dog_UpdateArrivalAnimation, 10);
+        SceneActorChase_SetControl(actor, Dog_UpdateArrivalAnimation, 10);
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
         return;
     if (SceneActorReaction_BeginContactResponse(actor))
@@ -2277,13 +2277,13 @@ void Dog_ResumeRoute(struct ChaseActor *actor)
         }
         if (Dog_SetMotionBits(actor, 0x200)) {
             Chase_SetBehavior(actor, 12);
-            Chase_SetCtl(actor, group->common.gate.control, 0x1A);
+            SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
             SceneActorChase_GroupSetFlags(group, 4);
         } else {
             Chase_SnapToRoute(group->destination, (u8 *)&group->homeRoute);
             group->destination->pad = 0;
             SceneActorChase_SetActorFlags(actor, 0x10);
-            Chase_SetCtl(actor, actor->base.onAlternateEntry, 1);
+            SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
             Chase_SetBehavior(actor, 7);
             actor->base.animationDurationScale = 0x20;
         }
@@ -2680,7 +2680,7 @@ s32 Dog_Init(void *object)
     }
     if (flag != 1) {
         MonsterInit_SetState(actor, 0, 0, 0);
-        MonsterInit_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
+        SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
     }
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
@@ -2814,7 +2814,7 @@ void SceneActor_StartFlaggedAnimationPhase(struct Dog *actor)
         mask = 1;
         flags = (void *)&context->collider.reactionFlags;
         flags->bits |= mask;
-        Chase_SetCtl(&actor->chase, SceneActor_WaitForCategoryAttachment, 0x25);
+        SceneActorChase_SetControl(&actor->chase, SceneActor_WaitForCategoryAttachment, 0x25);
     }
     if (actor->chase.base.stepDone) {
         Chase_SetBehavior(&actor->chase, 2);
@@ -2828,7 +2828,7 @@ void SceneActor_LeapTowardTarget(void);
 void Mimic_UpdateLeapControl(struct ChaseActor *actor)
 {
     if (Chase_TakeArrived(actor))
-        Chase_SetCtl(actor, SceneActor_LeapTowardTarget, 0x23);
+        SceneActorChase_SetControl(actor, SceneActor_LeapTowardTarget, 0x23);
     if (actor->base.stepDone)
         Chase_SetBehavior(actor, 0x10);
     else {
@@ -2865,7 +2865,7 @@ void Mimic_UpdateShadowlessApproach(struct ChaseActor *actor)
     struct SceneActorChaseGroup *group = &actor->group;
     struct DogApproachContext *context = actor->base.context;
     if (Chase_TakeArrived(actor))
-        Chase_SetCtl(actor, SceneActor_EnterShadowlessPhase, 0x24);
+        SceneActorChase_SetControl(actor, SceneActor_EnterShadowlessPhase, 0x24);
     if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, 0)) {
         actor->base.secondaryMotion.x = 0;
         actor->base.secondaryMotion.z = 0;
@@ -2886,7 +2886,7 @@ void Mimic_UpdateShadowlessApproach(struct ChaseActor *actor)
                 Chase_SetBehavior(actor, 15);
         } else if (SceneActor_IsCollisionTargetUnavailable(actor)) {
             Chase_SetState(actor, 3, 0, 0);
-            Chase_SetCtl(actor, SceneActorControl_OnIdle, 16);
+            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
             group->common.gate.counter = 0;
         } else
             Chase_SetBehavior(actor, 15);

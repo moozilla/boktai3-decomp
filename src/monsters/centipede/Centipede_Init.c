@@ -258,7 +258,7 @@ s32 Centipede_Init(void *object)
     }
     if (flag != 1) {
         MonsterInit_SetState(actor, 0, 0, 0);
-        MonsterInit_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
+        SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
     }
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
@@ -273,7 +273,7 @@ s32 Centipede_Init(void *object)
     MonsterInit_ClearReceiver(actor);
     Centipede_SelectWanderRoute(actor);
     MonsterInit_SetState(actor, 0, 0, 2);
-    MonsterInit_SetControl(actor, actor->base.onAlternateEntry, 1);
+    SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
     SceneActorBehavior_InstallCallbackTables(actor);
     CentipedeBody_InitBehaviorTable(actor);
     Centipede_InitStateHandlers(actor);

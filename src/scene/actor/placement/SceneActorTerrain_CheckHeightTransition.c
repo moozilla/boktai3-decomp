@@ -6,7 +6,7 @@ u8 SceneTerrain_IsPathBlocked(struct ContactPosition *a, struct ContactPosition 
 
 static inline s32 TransitionCellHeight(s32 cell, const struct ContactPosition *position)
 {
-    u32 attributes = *SceneActorTerrain_GetCell(cell);
+    u32 attributes = SceneActorTerrain_GetCell(cell)->shapeAndHeight;
     u32 kind = attributes >> 4;
     u32 mask;
     s32 height;

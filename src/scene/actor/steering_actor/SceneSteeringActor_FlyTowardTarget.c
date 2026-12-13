@@ -52,7 +52,7 @@ void SceneSteeringActor_FlyTowardTarget(void *unused, struct SceneSteeringActor 
 
     AddPosition(&delta, &p->velocity, &p->position);
     cell = SceneActorTerrain_GetCellIndex(&delta);
-    height = (*SceneActorTerrain_GetCell(cell) & 15) << 8;
+    height = (SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15) << 8;
     if (height >= p->position.y || height == 0) {
         p->state = STEERING_DEPART;
         p->enter = 1;

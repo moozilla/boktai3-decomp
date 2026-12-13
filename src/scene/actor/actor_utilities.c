@@ -48,12 +48,12 @@ s32 SceneActorTerrain_FindReachableCell(struct ContactPosition *position, s32 di
         startCell = 0;
     else
         startCell = gTerrainMap->rows[z] + x;
-    startHeight = (*SceneActorTerrain_GetCell(startCell) & 15) << 8;
+    startHeight = (SceneActorTerrain_GetCell(startCell)->shapeAndHeight & 15) << 8;
     cell = startCell;
     switch (direction) {
         case 0:
             for (i = 0; i < maxCells; i++) {
-                if (startHeight - ((*SceneActorTerrain_GetCell(cell) & 15) << 8) < 0)
+                if (startHeight - ((SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15) << 8) < 0)
                     return cell - 1;
                 cell++;
             }
@@ -61,7 +61,7 @@ s32 SceneActorTerrain_FindReachableCell(struct ContactPosition *position, s32 di
             return cell;
         case 1:
             for (i = 0; i < maxCells; i++) {
-                if (startHeight - ((*SceneActorTerrain_GetCell(cell) & 15) << 8) < 0)
+                if (startHeight - ((SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15) << 8) < 0)
                     return cell - SceneActorTerrain_Width();
                 cell += SceneActorTerrain_Width();
             }
@@ -69,7 +69,7 @@ s32 SceneActorTerrain_FindReachableCell(struct ContactPosition *position, s32 di
             return cell;
         case 2:
             for (i = 0; i < maxCells; i++) {
-                if (startHeight - ((*SceneActorTerrain_GetCell(cell) & 15) << 8) < 0)
+                if (startHeight - ((SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15) << 8) < 0)
                     return cell + 1;
                 cell--;
             }
@@ -77,7 +77,7 @@ s32 SceneActorTerrain_FindReachableCell(struct ContactPosition *position, s32 di
             return cell;
         case 3:
             for (i = 0; i < maxCells; i++) {
-                if (startHeight - ((*SceneActorTerrain_GetCell(cell) & 15) << 8) < 0)
+                if (startHeight - ((SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15) << 8) < 0)
                     return cell + SceneActorTerrain_Width();
                 cell -= SceneActorTerrain_Width();
             }

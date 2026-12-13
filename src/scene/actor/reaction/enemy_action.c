@@ -6,7 +6,7 @@
 static inline void SceneActorReaction_RestoreIfReady(struct ChaseActor *actor, s32 frame, u32 line)
 {
     if (actor->group.response.timed.threshold <= frame) {
-        SceneActorTerrain_InstallControl(actor, actor->group.response.timed.control, 14);
+        SceneActorChase_SetControl(actor, actor->group.response.timed.control, 14);
         SceneActorTerrain_EnterState(actor, actor->group.response.timed.state,
                                      actor->group.response.timed.phase,
                                      actor->group.response.timed.behavior);

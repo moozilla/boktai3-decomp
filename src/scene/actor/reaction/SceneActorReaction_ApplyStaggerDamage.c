@@ -64,13 +64,13 @@ void SceneActorReaction_ApplyStaggerDamage(struct ChaseActor *actor)
     if (actor->base.health <= 0) {
         collider->responseValue = 0;
         ActorStatus_ClearDrawableFlags(actor, 1);
-        SceneActorTerrain_InstallControl(actor, actor->base.onDefeat, 17);
+        SceneActorChase_SetControl(actor, actor->base.onDefeat, 17);
         SceneActorTerrain_EnterState(actor, 3, 0, 0);
         actor->base.hitOwners = 32;
         SceneActorRecord_RecordDefeat(actor);
     } else {
         HalfwordFlags_Set(0x20, &actor->base.motionFlags);
-        SceneActorTerrain_InstallControl(actor, SceneActorReaction_PlayStaggerBurst, 0x21);
+        SceneActorChase_SetControl(actor, SceneActorReaction_PlayStaggerBurst, 0x21);
         SceneActorTerrain_EnterState(actor, 3, 0, 0);
     }
     SceneActorChase_SetBehaviorFlags(actor, 0x2000);
