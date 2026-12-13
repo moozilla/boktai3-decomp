@@ -21,7 +21,7 @@ void MovingPlatform_TryCapturePlayer(struct NamedObject *object)
                 (const struct ContactPosition *)&gPlayers[i]->position);
 
             if (!MovingPlatform_IsMapCellOccupied(cell)) {
-                u16 attr = ((u16 *)SceneActorTerrain_GetCell(cell))[1];
+                u16 attr = SceneActorTerrain_GetCell(cell)->flags;
 
                 if (attr & 0x80) {
                     struct ContactPosition delta;

@@ -5,7 +5,7 @@
 
 static inline u8 RecoveryRoute_CanReach(s32 cell, s32 goal, s32 y)
 {
-    u32 kind = *SceneActorTerrain_GetCell(cell) >> 4;
+    u32 kind = SceneActorTerrain_GetCell(cell)->shapeAndHeight >> 4;
     s32 total = SceneActorPath_Width() * SceneActorPath_Height();
     return SceneActorPath_CanReach(cell, goal, y, kind, total);
 }
@@ -125,7 +125,7 @@ u8 SceneActorRoute_TryRecoveryDetour(void *object)
         s32 x = Mod(routeValue, SceneActorTerrain_Width());
         result = Div(routeValue, SceneActorTerrain_Width());
         center.x = ((u32)x << 8) + 128;
-        point->y = (*SceneActorTerrain_GetCell(routeValue) & 15) << 8;
+        point->y = (SceneActorTerrain_GetCell(routeValue)->shapeAndHeight & 15) << 8;
         point->z = ((u32)result << 8) + 128;
     }
     center.y = actor->base.body.position.y;

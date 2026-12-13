@@ -23,9 +23,7 @@ void SceneActorRegistry_ApplyTerrainReactions(void)
             actor = node->actor;
             continue;
         }
-        cellFlags = ((struct SceneActorChaseTerrainCell *)SceneActorTerrain_GetCell(
-                         actor->base.terrainCell))
-                        ->flags;
+        cellFlags = SceneActorTerrain_GetCell(actor->base.terrainCell)->flags;
         if ((cellFlags & 0x40) && actor->base.body.position.y + (s16)actor->base.heightOffset <=
                                       actor->base.groundHeight) {
             if (SceneActorPlacement_IsUnavailable((void *)actor)) {

@@ -259,7 +259,7 @@ route:
                 a = a < 0 ? -a : a;
                 if (a <= 15) {
                     u32 cell = SceneActorChase_CellAt(&body->target69C);
-                    u32 height = *SceneActorTerrain_GetCell(cell) & 15;
+                    u32 height = SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15;
                     u32 direction = ((body->direction68E + 0x20) & 0xFF) >> 6;
                     if (!SceneActorTerrain_CompareNeighborHeight(cell, height, direction))
                         Skeleton_StepPosition(&body->target69C, direction);

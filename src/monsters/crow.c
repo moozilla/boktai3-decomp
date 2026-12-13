@@ -659,8 +659,9 @@ void Crow_UpdateGroundHeight(struct ChaseActor *actor)
         if (actor->base.controlKind != 0x23)
             goto adjust;
         {
-            s32 height = (*SceneActorTerrain_GetCell(
-                              (SceneActorTerrain_GetCellIndex(&actor->base.body.position))) &
+            s32 height = (SceneActorTerrain_GetCell(
+                              (SceneActorTerrain_GetCellIndex(&actor->base.body.position)))
+                              ->shapeAndHeight &
                           15)
                          << 8;
             if ((s16)actor->base.heightOffset < height + 0x118) {
@@ -790,7 +791,7 @@ void Crow_GetDirectionalFrameAndFlip(u16 heading, s32 *variant, s32 *flags)
 
 static inline s32 Crow_GetCollisionHeight(s32 cell, struct ContactPosition *p)
 {
-    u32 attr = *SceneActorTerrain_GetCell(cell);
+    u32 attr = SceneActorTerrain_GetCell(cell)->shapeAndHeight;
     u32 kind = attr >> 4;
     u32 mask = 15;
     s32 height;

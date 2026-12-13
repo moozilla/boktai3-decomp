@@ -3,6 +3,7 @@
 #include "engine/engine.h"
 #include "scene/collision/contact_actor.h"
 #include "link/session/room_actor.h"
+#include "scene/terrain/terrain_collision.h"
 /* Narrow terrain/query phase of the registered actor. */
 struct SceneActorTerrainView {
     u8 unknown0[0x59];
@@ -21,34 +22,38 @@ s32 Mod(s32, s32);
 s32 Div(s32, s32);
 static inline s32 SceneActorTerrain_Width(void)
 {
-    return *(s16 *)(gTerrainMap->cells + 4);
+    return ((struct TerrainGrid *)gTerrainMap->cells)->width;
 }
-static inline u8 *SceneActorTerrain_GetCell(s32 cell)
+/* The cell's properties: a terrain modifier's override if one covers it, else the map's. */
+static inline struct TerrainCell *SceneActorTerrain_GetCell(s32 cell)
 {
-    u8 *override = TerrainModifiers_FindCellOverride(cell, 1);
+    struct TerrainCellOverride *override = (void *)TerrainModifiers_FindCellOverride(cell, 1);
     if (override)
-        return override + 4;
-    return gTerrainMap->cells + (cell * 4 + 12);
+        return &override->cell;
+    return &((struct TerrainGrid *)gTerrainMap->cells)->cells[cell];
 }
 static inline void SceneActorTerrain_GetCenter(s32 cell, struct ContactPosition *position)
 {
     s32 x = Mod(cell, SceneActorTerrain_Width());
     s32 z = Div(cell, SceneActorTerrain_Width());
     position->x = ((u32)x << 8) + 128;
-    position->y = (*SceneActorTerrain_GetCell(cell) & 15) << 8;
+    position->y = (SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15) << 8;
     position->z = ((u32)z << 8) + 128;
 }
+/* Floor height at POSITION in CELL: the cell's level (low nibble, in 256ths), lowered across
+ * the cell for the two slope shapes (high nibble 1 slopes along z, 2 along x) by the position's
+ * offset inside the cell, which is the coordinate's low byte. */
 static inline s32 SceneActorTerrain_GetHeight(s32 cell, const struct ContactPosition *position)
 {
-    u8 *attributes = SceneActorTerrain_GetCell(cell);
-    u32 kind = *attributes >> 4;
-    s32 height = (*attributes & 15) << 8;
+    struct TerrainCell *properties = SceneActorTerrain_GetCell(cell);
+    u32 kind = properties->shapeAndHeight >> 4;
+    s32 height = (properties->shapeAndHeight & 15) << 8;
     switch (kind) {
         case 1:
-            height -= ((const u8 *)position)[4];
+            height -= *(const u8 *)&position->z;
             break;
         case 2:
-            height -= ((const u8 *)position)[0];
+            height -= *(const u8 *)&position->x;
             break;
     }
     return height;

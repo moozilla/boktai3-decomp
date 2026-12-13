@@ -147,7 +147,7 @@ s32 SceneActorMotion_Update(struct ChaseActor *object)
             goto done;
         currentCell = &actor->base.terrainCell;
         cell = *currentCell;
-        cellFlags = ((struct SceneActorChaseTerrainCell *)SceneActorTerrain_GetCell(cell))->flags;
+        cellFlags = SceneActorTerrain_GetCell(cell)->flags;
         if (*currentCell != actor->base.previousTerrainCell) {
             if ((cellFlags & 0x40) && actor->base.body.position.y + (s16)actor->base.heightOffset <=
                                           actor->base.groundHeight) {
@@ -191,9 +191,7 @@ s32 SceneActorMotion_Update(struct ChaseActor *object)
 done: {
     void *route = group->route;
     if (SceneActorMotion_TestStatus(behavior, 0x400000)) {
-        u16 cellFlags = ((struct SceneActorChaseTerrainCell *)SceneActorTerrain_GetCell(
-                             actor->base.terrainCell))
-                            ->flags;
+        u16 cellFlags = SceneActorTerrain_GetCell(actor->base.terrainCell)->flags;
         if ((cellFlags & 3) != 3 && !(cellFlags & 0x440))
             NavMesh_UpdateProbe(route, position);
     }

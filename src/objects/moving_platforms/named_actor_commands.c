@@ -258,7 +258,8 @@ static inline u32 Attributes(s32 cell)
 
 static inline u8 CanExit(s32 cell, s32 height)
 {
-    if ((*SceneActorTerrain_GetCell(cell) & 15) != height || (Attributes(cell) & 0xC3))
+    if ((SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15) != height ||
+        (Attributes(cell) & 0xC3))
         return 0;
     return 1;
 }

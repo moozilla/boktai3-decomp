@@ -29,7 +29,7 @@ void MovingPlatform_UpdateEntryTrigger(struct NamedObject *object)
             if (NamedObjectFlags_Has(8, &object->flags)) {
                 s32 cell = SceneActorTerrain_GetCellIndex(
                     (const struct ContactPosition *)&gPlayers[i]->position);
-                u16 attr = ((u16 *)SceneActorTerrain_GetCell(cell))[1];
+                u16 attr = SceneActorTerrain_GetCell(cell)->flags;
                 if (attr & 0x40) {
                     if (!MovingPlatform_IsMapCellOccupied(cell)) {
                         struct SceneVec delta;

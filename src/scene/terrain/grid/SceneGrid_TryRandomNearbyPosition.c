@@ -15,7 +15,7 @@ s32 SceneGrid_TryRandomNearbyPosition(struct ContactPosition *output, void *unus
     s32 cell = SceneActorTerrain_GetCellIndex(origin);
     s32 column = Mod(cell, SceneActorTerrain_Width());
     s32 row = Div(cell, SceneActorTerrain_Width());
-    s32 height = *SceneActorTerrain_GetCell(cell) & 15;
+    s32 height = SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15;
     s32 left = column - radius;
     s32 top = row - radius;
     s32 span = radius * 2 + 1;

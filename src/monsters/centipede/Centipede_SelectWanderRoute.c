@@ -43,7 +43,7 @@ static inline void Tentacle_CellCenter(struct ContactPosition *position, s32 cel
     s32 x = Mod(cell, Tentacle_MapWidth());
     s32 z = Div(cell, Tentacle_MapWidth());
     position->x = ((u32)x << 8) + 128;
-    position->y = (*SceneActorTerrain_GetCell(cell) & 15) << 8;
+    position->y = (SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15) << 8;
     position->z = ((u32)z << 8) + 128;
 }
 
@@ -63,7 +63,7 @@ void Centipede_SelectWanderRoute(struct ChaseActor *actor)
         cells[i] = -1;
     count = 0;
     forward = -1;
-    surface = (*SceneActorTerrain_GetCell(actor->base.terrainCell)) >> 4;
+    surface = (SceneActorTerrain_GetCell(actor->base.terrainCell)->shapeAndHeight) >> 4;
     if ((surface - 1) > 1) {
         if (state->attempts == 2)
             dir = (facing + 1) & 3;

@@ -117,7 +117,8 @@ void Slime_ResolveBodyContact(struct ContactCollider *contact, void *other,
         Slime_AddPositions(&adjusted, &actor->base.body.position, &displacement);
         {
             s32 cell = SceneActorChase_CellAt(&adjusted);
-            if (actor->base.groundHeight != (*(SceneActorTerrain_GetCell(cell)) & 15) << 8)
+            if (actor->base.groundHeight != (SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15)
+                                                << 8)
                 SceneActorMotion_ArmPrimaryCollider(actor);
             else {
                 actor->base.body.position.x += displacement.x;

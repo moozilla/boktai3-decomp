@@ -54,7 +54,7 @@ static inline s32 scale(s32 value)
 
 static inline u16 cellFlags(s32 cell)
 {
-    return ((u16 *)SceneActorTerrain_GetCell(cell))[1];
+    return SceneActorTerrain_GetCell(cell)->flags;
 }
 
 // confidence=low: true when the tether position, or a point 1 or 2 cells out in any of the four

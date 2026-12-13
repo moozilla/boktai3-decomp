@@ -1621,7 +1621,7 @@ static inline void SetState_TrySink(struct ChaseActor *actor, u32 state)
 u8 SceneActorReaction_TrySink(struct ChaseActor *actor)
 {
     if (actor && !Blocked(actor) && actor->base.enabled == 1) {
-        u16 cellFlags = *(u16 *)(SceneActorTerrain_GetCell(actor->base.terrainCell) + 2);
+        u16 cellFlags = SceneActorTerrain_GetCell(actor->base.terrainCell)->flags;
         if (cellFlags & 0x40 && actor->base.body.position.y + (s16)actor->base.heightOffset <=
                                     actor->base.groundHeight) {
             if (!actor->base.sinkCallback)

@@ -32,10 +32,10 @@ u8 FeatherEffectPool_ClipScatterPath(struct Feather *feather, struct ContactPosi
                 cell -= SceneActorTerrain_Width();
                 break;
         }
-        if (*SceneActorTerrain_GetCell(cell) >> 4)
+        if (SceneActorTerrain_GetCell(cell)->shapeAndHeight >> 4)
             return 1;
-        height = *SceneActorTerrain_GetCell(previous) & 15;
-        if (height < (*SceneActorTerrain_GetCell(cell) & 15)) {
+        height = SceneActorTerrain_GetCell(previous)->shapeAndHeight & 15;
+        if (height < (SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15)) {
             SceneActorTerrain_GetCenter(cell, &center);
             switch (direction) {
                 case 0:

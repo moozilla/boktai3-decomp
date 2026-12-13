@@ -717,7 +717,7 @@ void TetherActor_UpdateMovingEffects(struct TetherActor *actor)
         } else {
             if (!actor->effectFrame) {
                 s32 cell = SceneActorTerrain_GetCellIndex(&actor->position);
-                u32 surface = *SceneActorTerrain_GetCell(cell) >> 4;
+                u32 surface = SceneActorTerrain_GetCell(cell)->shapeAndHeight >> 4;
                 if (surface - 1 <= 1)
                     Sound_PlaySong(0xD3);
                 else if (actor->kind == 9)
@@ -896,8 +896,10 @@ void TetherActor_AdjustSlopeMovement(struct TetherActor *actor)
             neighbor = -SceneActorTerrain_Width();
         else if (octant == 7)
             neighbor = 1;
-        if ((*SceneActorTerrain_GetCell(actor->movementProbeStorage.cell) & 15) <
-            (*SceneActorTerrain_GetCell(actor->movementProbeStorage.cell + neighbor) & 15))
+        if ((SceneActorTerrain_GetCell(actor->movementProbeStorage.cell)->shapeAndHeight & 15) <
+            (SceneActorTerrain_GetCell(actor->movementProbeStorage.cell + neighbor)
+                 ->shapeAndHeight &
+             15))
             return;
         octant = (octant + 1) << 5;
         TetherActor_PushDownSlope(actor, octant);
@@ -912,8 +914,10 @@ void TetherActor_AdjustSlopeMovement(struct TetherActor *actor)
             neighbor = ~SceneActorTerrain_Width();
         else if (octant == 6)
             neighbor = -SceneActorTerrain_Width() + 1;
-        if ((*SceneActorTerrain_GetCell(actor->movementProbeStorage.cell) & 15) <
-            (*SceneActorTerrain_GetCell(actor->movementProbeStorage.cell + neighbor) & 15))
+        if ((SceneActorTerrain_GetCell(actor->movementProbeStorage.cell)->shapeAndHeight & 15) <
+            (SceneActorTerrain_GetCell(actor->movementProbeStorage.cell + neighbor)
+                 ->shapeAndHeight &
+             15))
             return;
         x = (u8)actor->position.x;
         z = (u8)actor->position.z;
@@ -938,8 +942,10 @@ void TetherActor_AdjustSlopeMovement(struct TetherActor *actor)
             else
                 neighbor = -SceneActorTerrain_Width();
         }
-        if ((*SceneActorTerrain_GetCell(actor->movementProbeStorage.cell) & 15) <
-            (*SceneActorTerrain_GetCell(actor->movementProbeStorage.cell + neighbor) & 15))
+        if ((SceneActorTerrain_GetCell(actor->movementProbeStorage.cell)->shapeAndHeight & 15) <
+            (SceneActorTerrain_GetCell(actor->movementProbeStorage.cell + neighbor)
+                 ->shapeAndHeight &
+             15))
             return;
         octant = (octant + 1) << 5;
         TetherActor_PushDownSlope(actor, octant);
@@ -1860,12 +1866,12 @@ void TetherActor_UpdateWorldPosition(struct TetherActor *actor)
         }
         Obj_StepPosition(&actor->bodyConfig);
     } else {
-        u8 *properties;
+        struct TerrainCell *properties;
         actor->movementProbeStorage.cell = SceneActorTerrain_GetCellIndex(position);
         properties = SceneActorTerrain_GetCell(actor->movementProbeStorage.cell);
-        actor->movementProbeStorage.shape = *properties >> 4;
-        actor->movementProbeStorage.height = *properties & 15;
-        actor->movementProbeStorage.flags = *(u16 *)(properties + 2);
+        actor->movementProbeStorage.shape = properties->shapeAndHeight >> 4;
+        actor->movementProbeStorage.height = properties->shapeAndHeight & 15;
+        actor->movementProbeStorage.flags = properties->flags;
     }
     actor->movementProbeStorage.previousCell = oldCell;
     actor->movementProbeStorage.previousShape = oldSlope;
@@ -1890,8 +1896,7 @@ u32 TetherActor_TestTerrainTransition(struct TetherActor *actor)
         return 0;
     if (actor->statusFlags)
         return 0;
-    attributes =
-        ((u16 *)SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(&actor->position)))[1];
+    attributes = SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(&actor->position))->flags;
     if (attributes & 64)
         return 1;
     if (actor->state == 1)
@@ -2124,7 +2129,7 @@ u32 TetherActor_TestStepPosition(struct ContactPosition *origin, struct ContactP
 {
     u32 attributes;
     s32 difference;
-    attributes = ((u16 *)SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(candidate)))[1];
+    attributes = SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(candidate))->flags;
     if (mask & attributes)
         return 0;
     if ((attributes & 128) && GameState_TestWorldFlags(16))

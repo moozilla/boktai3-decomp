@@ -26,8 +26,8 @@ static inline s32 FindNearestEligiblePlayer(struct ChaseActor *actor)
         if (player && !PlayerSlot_ReadStatus(i, 8) &&
             !Player_ReadStatusBits(&player->statusFlags, 0x20000)) {
             s32 cell = SceneActorTerrain_GetCellIndex((void *)&player->position);
-            u8 *data = SceneActorTerrain_GetCell(cell);
-            if (!Test(*(u16 *)(data + 2), 0x43)) {
+            struct TerrainCell *properties = SceneActorTerrain_GetCell(cell);
+            if (!Test(properties->flags, 0x43)) {
                 s32 distance;
                 SceneActorTerrain_Subtract(&delta, (void *)&gPlayers[i]->position,
                                            &actor->base.body.position);

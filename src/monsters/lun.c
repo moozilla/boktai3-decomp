@@ -703,7 +703,7 @@ void Lun_FollowRoute(struct ChaseActor *actor)
         p = &target;
         p->x = route->point->x;
         p->z = route->point->z;
-        attr = *SceneActorTerrain_GetCell(CellIndex(p, &saved));
+        attr = SceneActorTerrain_GetCell(CellIndex(p, &saved))->shapeAndHeight;
         kind = attr >> 4;
         mask = 15;
         mask &= attr;
@@ -1194,7 +1194,7 @@ void RouteActor_UpdateRandomDestination(struct ChaseActor *actor)
         p = &target;
         p->x = route->point->x;
         p->z = route->point->z;
-        attr = *SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(p));
+        attr = SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(p))->shapeAndHeight;
         kind = attr >> 4;
         {
             u32 mask = 15;
@@ -1223,7 +1223,7 @@ static inline u32 TestFlag_ReflectAtRaisedTerrain(struct ChaseActor *p, u32 mask
 
 static inline s32 Height(s32 cell, struct ContactPosition *p)
 {
-    u32 attr = *SceneActorTerrain_GetCell(cell);
+    u32 attr = SceneActorTerrain_GetCell(cell)->shapeAndHeight;
     u32 kind = attr >> 4;
     u32 mask = 15;
     s32 height;

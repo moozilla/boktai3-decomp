@@ -784,9 +784,9 @@ static inline s32 Height(struct ContactPosition *p)
     s32 cell = SceneActorTerrain_GetCellIndex(p);
     u32 kind;
     s32 height;
-    u8 *data = SceneActorTerrain_GetCell(cell);
-    kind = *data >> 4;
-    height = (*data & 15) << 8;
+    struct TerrainCell *properties = SceneActorTerrain_GetCell(cell);
+    kind = properties->shapeAndHeight >> 4;
+    height = (properties->shapeAndHeight & 15) << 8;
     if (kind == 1)
         goto slopeZ;
     if (kind == 2)

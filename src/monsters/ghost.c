@@ -571,7 +571,7 @@ void Ghost_FollowRoute(struct ChaseActor *actor)
             p->x = route->point->x;
             p->z = route->point->z;
             cell = Ghost_GetCellAndPosition(p, &saved);
-            attr = *SceneActorTerrain_GetCell(cell);
+            attr = SceneActorTerrain_GetCell(cell)->shapeAndHeight;
             kind = attr >> 4;
             {
                 u32 mask = 15;
@@ -1103,7 +1103,7 @@ void Ghost_UpdateRandomDestination(struct ChaseActor *actor)
         p = &target;
         p->x = route->point->x;
         p->z = route->point->z;
-        attr = *SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(p));
+        attr = SceneActorTerrain_GetCell(SceneActorTerrain_GetCellIndex(p))->shapeAndHeight;
         kind = attr >> 4;
         mask = 15;
         mask &= attr;

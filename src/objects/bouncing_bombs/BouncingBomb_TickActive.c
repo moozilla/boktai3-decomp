@@ -40,7 +40,7 @@ static inline void BouncingBomb_Blink(struct BouncingObject *obj, struct Bouncin
 }
 static inline u32 TerrainBlockingFlags(s32 cell)
 {
-    u16 flags = ((u16 *)SceneActorTerrain_GetCell(cell))[1];
+    u16 flags = SceneActorTerrain_GetCell(cell)->flags;
     return flags & 3;
 }
 static inline s32 SumVelocity(const struct ContactPosition *velocity)
@@ -109,7 +109,7 @@ void BouncingBomb_TickActive(struct BouncingPool *pool, struct BouncingObject *o
         next.z = pos->z + velocity->z;
         nextCell = SceneActorTerrain_GetCellIndex(&next);
         nextGround = SceneActorTerrain_GetHeight(nextCell, &next);
-        cellFlags = ((u16 *)SceneActorTerrain_GetCell(nextCell))[1];
+        cellFlags = SceneActorTerrain_GetCell(nextCell)->flags;
         if (cell != nextCell) {
             if (ground < nextGround || TerrainBlockingFlags(nextCell) != 0) {
                 velocity->x = -Div(5 * velocity->x, 10);

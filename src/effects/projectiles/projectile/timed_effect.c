@@ -89,9 +89,9 @@ s32 TimedEffect_UpdateTerrainTurn(void *ctx, struct Task4E01Projectile *e, s32 i
 {
     struct ContactSwarmSprite *sprite = &e->sprite;
     struct Task4E01Params *params = &e->params;
-    u8 *cell = SceneActorTerrain_GetCell(Terrain_GetCellIndex(&e->sprite.position));
+    struct TerrainCell *cell = SceneActorTerrain_GetCell(Terrain_GetCellIndex(&e->sprite.position));
     s32 type;
-    if ((u32)((*cell & 15) << 8) > (u32)sprite->position.y) {
+    if ((u32)((cell->shapeAndHeight & 15) << 8) > (u32)sprite->position.y) {
         type = params->type;
 
         if (type == 5 && e->frame != 0) {

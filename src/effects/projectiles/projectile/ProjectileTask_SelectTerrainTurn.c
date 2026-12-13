@@ -97,7 +97,8 @@ s32 ProjectileTask_SelectTerrainTurn(u16 *a, u16 *b, s32 original)
     }
     if (direction - original != 4 && original - direction != 4) {
         if (far) {
-            if ((u32)SignedCoordinate(a[1]) <= (*SceneActorTerrain_GetCell(next) & 15) << 8) {
+            if ((u32)SignedCoordinate(a[1]) <=
+                (SceneActorTerrain_GetCell(next)->shapeAndHeight & 15) << 8) {
                 direction += 4;
             }
         }

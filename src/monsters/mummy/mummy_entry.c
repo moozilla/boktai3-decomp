@@ -1550,7 +1550,7 @@ static inline u8 FindPath(struct ChaseActor *actor, s32 goal)
 {
     s32 cell = actor->base.terrainCell;
     s32 y = actor->base.body.position.y;
-    u32 kind = *SceneActorTerrain_GetCell(cell) >> 4;
+    u32 kind = SceneActorTerrain_GetCell(cell)->shapeAndHeight >> 4;
     s32 total = SceneActorPath_Width() * SceneActorPath_Height();
     return SceneActorPath_CanReach(cell, goal, y, kind, total);
 }
@@ -1620,7 +1620,7 @@ static inline u8 FindPath_FaceAndCheckStraightPath(struct ChaseActor *actor, s32
 {
     s32 cell = actor->base.terrainCell;
     s32 y = actor->base.body.position.y;
-    u32 kind = *SceneActorTerrain_GetCell(cell) >> 4;
+    u32 kind = SceneActorTerrain_GetCell(cell)->shapeAndHeight >> 4;
     s32 total = SceneActorTerrain_Width() * SceneActorTerrain_Height();
     return CanReach(cell, goal, y, kind, total);
 }

@@ -17,7 +17,7 @@ static inline void Difference(struct ContactPosition *d, const struct ContactPos
 }
 static inline u32 Attributes(s32 cell)
 {
-    return ((u16 *)SceneActorTerrain_GetCell(cell))[1];
+    return SceneActorTerrain_GetCell(cell)->flags;
 }
 void MovingPlatform_ClampTetherToPlatform(struct NamedObject *object)
 {
@@ -30,7 +30,7 @@ void MovingPlatform_ClampTetherToPlatform(struct NamedObject *object)
         return;
     TetherActor_CopyPosition(&tether);
     cell = SceneActorTerrain_GetCellIndex(&tether);
-    if (tether.y == ((*SceneActorTerrain_GetCell(cell) & 15) << 8) && !(Attributes(cell) & 0x40))
+    if (tether.y == ((SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15) << 8) && !(Attributes(cell) & 0x40))
         return;
     Difference(&delta, &object->body.position, &tether);
     if (delta.x > gMovingPlatformContactBounds.x || delta.x < -gMovingPlatformContactBounds.x || delta.y > gMovingPlatformContactBounds.y ||

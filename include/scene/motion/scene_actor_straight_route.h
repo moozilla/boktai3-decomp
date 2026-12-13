@@ -12,11 +12,11 @@ static inline s32 SceneActorTerrain_Height(void)
 }
 static inline u32 SceneActorTerrain_Attributes(s32 cell)
 {
-    return *(u16 *)(SceneActorTerrain_GetCell(cell) + 2);
+    return SceneActorTerrain_GetCell(cell)->flags;
 }
 static inline u8 SceneActorTerrain_IsLevelOpen(s32 cell, u32 level)
 {
-    if ((*SceneActorTerrain_GetCell(cell) & 15) != level ||
+    if ((SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15) != level ||
         (SceneActorTerrain_Attributes(cell) & 0x43))
         return 0;
     return 1;
@@ -52,7 +52,7 @@ static inline s32 SceneActorTerrain_LastOpenCell(struct ChaseActor *actor, s32 d
     s32 cell, i, col, total;
     u32 level;
     cell = actor->base.terrainCell;
-    level = *SceneActorTerrain_GetCell(cell) & 15;
+    level = SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15;
     total = SceneActorTerrain_Width() * SceneActorTerrain_Height();
     switch (dir) {
         case 0:

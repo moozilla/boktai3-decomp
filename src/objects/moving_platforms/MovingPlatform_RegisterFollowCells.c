@@ -43,7 +43,7 @@ void MovingPlatform_RegisterFollowCells(struct NamedObject *object)
     base = SceneActorTerrain_GetCellIndex(&object->body.position);
     cell = base + 1;
     for (i = 0; i < 4; i++) {
-        if (HasBits(&((u16 *)SceneActorTerrain_GetCell(cell))[1])) {
+        if (HasBits(&SceneActorTerrain_GetCell(cell)->flags)) {
             TerrainModifiers_RegisterCell(&object->cellRegistrations[i], cell, 0,
                                           object->body.position.y >> 8, 0xFF, 5);
             object->cellRegistered[i] = 1;
