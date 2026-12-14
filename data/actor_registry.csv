@@ -234,7 +234,7 @@ key,callback,name
 4E30,08228E95,SunClock_GetAuxiliaryState
 4E69,08020C85,SceneMessages_Create
 4EBF,081D10D9,Otenko_SetBehaviorTwoFromScript
-4EC9,081803D9,Sabata_AdvanceStepFromScript
+4EC9,081803D9,Sabata_ScriptAdvanceStage
 4ED4,0822AFD1,Sound_FadeInChannel10FromScript
 4FD1,08070911,SceneActorRegistry_HaltPlacementFlaggedActors
 5153,08202609,MuspellHead_CreateFromScript

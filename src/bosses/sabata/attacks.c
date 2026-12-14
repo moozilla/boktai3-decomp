@@ -37,7 +37,7 @@ static inline u8 ProjectileDirection(struct Sabata *actor)
     return ((direction + 5) & 7) << 5;
 }
 
-void ActorEffect_InitializeOffset(struct Sabata *actor)
+void Sabata_FireProjectile(struct Sabata *actor)
 {
     struct Sabata *volume = actor;
     struct ContactPosition pos;
@@ -68,15 +68,15 @@ void SceneActors_StartEightDirectionAnimation(void *, void *, void *, int, int, 
 
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int, int);
 
-s32 SabataPosition_TestPath(void *, void *);
+s32 Sabata_RouteTo(void *, void *);
 
-s32 Sabata_TestPlayerInAttackArea(void *);
+s32 Sabata_RouteToPlayer(void *);
 
 s32 SpriteComponent_GetCollisionStatus(void *);
 
 int Math_Atan2(int, int);
 
-void ActorEffect_SpawnAtAngle(void *, void *, int);
+void Sabata_PlaceSpinEffect(void *, void *, int);
 
 static inline void SetDirection(struct Sabata *actor, int angle)
 {
@@ -95,13 +95,13 @@ static inline void SetDirection(struct Sabata *actor, int angle)
     }
 }
 
-s32 ActorMovement_CanReachTarget(void *);
+s32 Sabata_CanSeePlayer(void *);
 
-s32 SabataImpact_TestForwardPoint(void *);
+s32 Sabata_IsPathClearAhead(void *);
 
 // confidence=low: alternates aim and projectile states, capped at three impacts
 
-void Sabata_UpdateRepeatedShot(struct Sabata *actor)
+void SabataMove_Shoot(struct Sabata *actor)
 {
     struct Sabata *volume = actor;
     if (actor->base.actionChanged) {
@@ -117,7 +117,7 @@ void Sabata_UpdateRepeatedShot(struct Sabata *actor)
     }
     switch (actor->base.reactionPhase) {
         case 0:
-            if (actor->base.reactionTimer == 0 && ActorMovement_CanReachTarget(volume) == 1)
+            if (actor->base.reactionTimer == 0 && Sabata_CanSeePlayer(volume) == 1)
                 SetDirection(actor, actor->base.playerBearings[0]);
             actor->base.reactionTimer++;
             SceneActors_StartEightDirectionAnimation(actor, &volume->graphics,
@@ -133,12 +133,12 @@ void Sabata_UpdateRepeatedShot(struct Sabata *actor)
             if (actor->base.reactionTimer == 0)
                 goto increment;
             if (actor->base.reactionTimer > 10) {
-                s32 result = SabataImpact_TestForwardPoint(actor);
+                s32 result = Sabata_IsPathClearAhead(actor);
                 if (result) {
                     u32 phase = 2;
                     actor->base.reactionPhase = phase;
                     actor->base.reactionTimer = 0;
-                    ActorEffect_InitializeOffset(volume);
+                    Sabata_FireProjectile(volume);
                 } else {
                     actor->base.actionFinished = 1;
                     actor->base.reactionPhase = 3;
@@ -180,7 +180,7 @@ void Sabata_UpdateRepeatedShot(struct Sabata *actor)
 
 // confidence=low: pursues a destination while spawning a rotating effect
 
-void Sabata_UpdatePursuitSpin(struct Sabata *actor, s32 elapsed)
+void SabataMove_Spin(struct Sabata *actor, s32 elapsed)
 {
     struct Sabata *volume = actor;
     if (actor->base.actionChanged) {
@@ -197,11 +197,11 @@ void Sabata_UpdatePursuitSpin(struct Sabata *actor, s32 elapsed)
         Sound_PlaySong(0x2E9);
     }
     if (volume->movementMode == 3) {
-        int result = SabataPosition_TestPath(volume, &volume->movementTarget);
+        int result = Sabata_RouteTo(volume, &volume->movementTarget);
         if (!result)
             volume->movementMode = result;
     } else if (volume->movementMode == 1) {
-        int result = Sabata_TestPlayerInAttackArea(volume);
+        int result = Sabata_RouteToPlayer(volume);
         if (!result)
             volume->movementMode = result;
     }
@@ -248,7 +248,7 @@ void Sabata_UpdatePursuitSpin(struct Sabata *actor, s32 elapsed)
                 }
             }
             actor->base.reactionTimer = (actor->base.reactionTimer + 16) & 255;
-            ActorEffect_SpawnAtAngle(volume->spinEffect, &actor->base.body.position, actor->base.reactionTimer);
+            Sabata_PlaceSpinEffect(volume->spinEffect, &actor->base.body.position, actor->base.reactionTimer);
             SetDirection(actor, actor->base.reactionTimer + 15);
             SceneActors_StartEightDirectionAnimation(actor, &volume->graphics,
                                                      &volume->animationResource, 0x13E, 1, 1, 1);
@@ -275,11 +275,11 @@ void Sabata_SpawnImpactDebris(void *, int);
 
 void Sabata_ConfigureAttackCollider(void *, int, int, int);
 
-void SceneActors_SetParticleControlMode(struct Sabata *, int);
+void Sabata_ShakeCamera(struct Sabata *, int);
 
 // confidence=low: decays impact speed, then plays a recovery animation
 
-void Sabata_UpdateImpactSlide(struct Sabata *actor)
+void SabataMove_Stagger(struct Sabata *actor)
 {
     struct Sabata *volume = actor;
     if (actor->base.actionChanged) {
@@ -290,7 +290,7 @@ void Sabata_UpdateImpactSlide(struct Sabata *actor)
         actor->base.reactionTimer = 0;
         Sabata_SpawnImpactDebris(actor, actor->hitDirection);
         Sabata_ConfigureAttackCollider(actor, 128, ((u8)actor->base.players[0]->unk2D + 128) & 255, 16);
-        SceneActors_SetParticleControlMode(actor, 30);
+        Sabata_ShakeCamera(actor, 30);
         Sound_PlaySong(0x50D);
     }
     Sabata_SetFlags(actor, 0x400004);
@@ -349,7 +349,7 @@ static inline void UpdateSequence(struct Sabata *actor, u32 complete)
     }
 }
 
-void ActorEffect_UpdateTimedSequence(struct Sabata *actor)
+void SabataMove_Dazed(struct Sabata *actor)
 {
     if (actor->base.actionChanged) {
         actor->base.actionChanged = 0;
@@ -404,7 +404,7 @@ static inline int TerrainHeight(struct ContactPosition *position)
 
 // confidence=low: decays impact velocity and height before landing animations
 
-void Sabata_UpdateKnockbackLanding(struct Sabata *actor, s32 elapsed)
+void SabataMove_Knockback(struct Sabata *actor, s32 elapsed)
 {
     struct Sabata *volume = actor;
     if (actor->base.actionChanged) {

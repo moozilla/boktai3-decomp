@@ -66,7 +66,7 @@ a real console.
 | N15 | `NidhoggrDuel_ApplyRequestedState` | 0802AAF4 | out-of-range table bound (18 admitted, 18 entries) | no | none |
 | N16 | `Count_StartRequestedMove` | 080283BC | out-of-range table bound (40 admitted, 40 entries) | no (inferred) | none |
 | N17 | `Count_InitFromScript`, `Count_UpdateFrame`, `Sabata_InitFromScript` | 08028F78 | overlapping target slots and out-of-range writes | no (shipped count is 1) | none |
-| N18 | `Sabata_InitStateDispatch` | 0817F444 | out-of-range table bound (17 admitted, 17 entries) | no (inferred) | none |
+| N18 | `Sabata_StartRequestedMove` | 0817F444 | out-of-range table bound (17 admitted, 17 entries) | no (inferred) | none |
 | N19 | `Hresvelgr_ApplyRequestedAction` | 081A1EA4 | out-of-range table bound (39 admitted, 39 entries) | no (inferred) | none in shipped play |
 | N20 | `Ratatosk_InitRequestedState` | 081F63D0 | out-of-range table bound (37 admitted, 37 entries) | no (inferred) | none in shipped play |
 | N21 | `PuzzleBlock_Update` | 08005498 | break-effect table has 5 entries for 7 object types | no (inferred) | none in shipped play (a call to an unmapped address if reached) |
@@ -146,7 +146,7 @@ a real console.
 | L13 | `Spider_SelectRouteEntryAwayFromTarget`, `Vorn_SelectRouteAwayFromTarget` | 080A4798 | skipping the current waypoint stalls the route scan | yes (verified, `pilot-continuous`) | none known |
 | L14 | `Golem_UpdateChargeWindup` | 080C6F58 | charge dust reuses the X component for Z | yes (inferred from an ordinary replay and control dispatch) | none: cosmetic |
 | L15 | `SceneActorControl_SelectBehaviorByTargetAngle` | 080B6BA8 | target bearing doubles as the Skeleton's attack angle limit | yes (verified, `pilot-continuous`) | none known |
-| L16 | `Sabata_UpdateHitJitter`, `Sabata_UpdatePresentation` | 0817E378 | the hit state and presentation both decrement one timer | yes (inferred from `pilot-sabata-dark-fang` and the call order) | none: visual timing |
+| L16 | `SabataMove_Flinch`, `Sabata_UpdatePresentation` | 0817E378 | the hit state and presentation both decrement one timer | yes (inferred from `pilot-sabata-dark-fang` and the call order) | none: visual timing |
 | L17 | `ActorMarker_InitMovingSprite` | 081811F0 | a defeat marker's upward velocity goes to a different particle | yes (verified, `pilot-continuous`) | none: cosmetic |
 | L18 | `Nidhoggr_CreateCutscene` | 08197890 | all three initial camera coordinates are stored in X | no (the shipped spawn omits the coordinates) | none in shipped play |
 | L19 | `Nidhoggr_UpdateOneShotAnimation15` | 0819272C | a flyby effect uses the other row's foreground sequence | yes (verified, `pilot-nidhoggr-deck-flyby` inputs) | none: cosmetic |
@@ -544,9 +544,9 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   C077 combat spawns in procedures 6409 and 12942 specify `-P 1`.
   Procedure 1681's cutscene spawn uses the default of one.
 
-### N18. `Sabata_InitStateDispatch` (0817F444): the state bound admits index 17
+### N18. `Sabata_StartRequestedMove` (0817F444): the state bound admits index 17
 
-* **Code.** `src/bosses/sabata/Sabata_InitStateDispatch.c` tests
+* **Code.** `src/bosses/sabata/Sabata_StartRequestedMove.c` tests
   `(u8)(state - 1) > 16` before loading `table[state]`. The table has
   indices 0–16, including the unused slot zero. The guard also accepts 17.
 * **GBA (ROM bytes and instruction check).** The bounds check at +0x10
@@ -1514,7 +1514,7 @@ sentinel.
 * **Code.** In `src/bosses/sabata/Sabata_UpdatePresentation.c`, expiry of
   the hit palette timer selects three alternate banks for values 0, 1
   and 2, with a fourth bank as the default. The selector
-  `ActorProperty_GetConstant34` (0817A234) in `position_search.c` returns
+  `Sabata_GetPaletteBank` (0817A234) in `position_search.c` returns
   0x34 for every actor.
 * **GBA (ROM instruction check).** The call at +0x29E returns immediate
   0x34. The comparisons at +0x2A2, +0x2C0 and +0x2D0 cannot reach their
@@ -1983,21 +1983,21 @@ nothing happens.
 * **Port and potential.** Preserve the comparison with the bearing and
   the strict inequality for faithful combat timing. No exploit is known.
 
-### L16. `Sabata_UpdateHitJitter` (0817E378) and `Sabata_UpdatePresentation` (0817F9C0): two updates spend the hit jitter timer
+### L16. `SabataMove_Flinch` (0817E378) and `Sabata_UpdatePresentation` (0817F9C0): two updates spend the hit jitter timer
 
 * **Code.** The hit-state update in `src/bosses/sabata/reactions.c` starts
   a six-tick jitter timer, draws a random offset and decrements the timer
   when nonzero. The presentation update in its namesake file checks and
   decrements the same timer after the state update in
-  `SceneActor_UpdateUnlessPaused`.
+  `Sabata_Update`.
 * **GBA (ROM instruction check).** The reaction initializes actor +0x511
   to 6 at +0x38 and decrements it at +0x6A. Presentation decrements
   actor +0x511 at +0x278. On a frame that starts the hit jitter the value
   therefore goes 6 → 5 → 4. Later frames can spend two ticks whenever the
   hit state runs and the first decrement leaves a positive value.
-* **Reachable (inferred).** `SabataPosition_BeginReaction` installs the
+* **Reachable (inferred).** `Sabata_OnDamage` installs the
   hit state for damage kind zero. The `pilot-sabata-dark-fang` replay
-  covers `Sabata_UpdateHitJitter`, and the same actor update then runs
+  covers `SabataMove_Flinch`, and the same actor update then runs
   presentation. The replay did not observe the timer or measure how
   many frames the jitter remained visible.
 * **Port and potential.** Preserve both decrements and the original RNG
@@ -2318,7 +2318,7 @@ nothing happens.
   against 90 with one increment, while each gets exactly 60 `AnimateHold` calls for its hold of
   60 (the singly counted state, the control). Proximity mine (bugs6): replays of
   `pilot-sabata-ice-lanes`, `pilot-sabata-orb-volleys` and `pilot-sabata-defeat` (checkpoint
-  0033) lay 6 mines each (`Sabata_FollowHazardPath`, delay 800, hold 60); a probe after the
+  0033) lay 6 mines each (`SabataStep_LayHazards`, delay 800, hold 60); a probe after the
   increment in `WaitForPlayer` (+0x38, 08012170) reads timer values 1, 3, 5, ... against the duration 800,
   so the mine's counter also steps by two. No mine reached its timeout: Sabata sets all of them off
   with `AnimatedHazardManager_RetractAll` (08012A88) when she picks her next action (at most 101
@@ -2690,7 +2690,7 @@ nothing happens.
   `cmp r0, #0x20`. HandleColliderContact +0xF8..+0x10A: the same. No sign-extension of the difference,
   so 0xF0 against 0x10 (32 apart) gives 224 and fails, while 0x10 against 0x30 passes. With
   eight-way facings the pair 0x00/0xE0 is the only neighbor pair refused. Elsewhere the authors wrap
-  such differences with `(s8)(a - b)` (`Sabata_UpdateTurnToAlternateDirection`,
+  such differences with `(s8)(a - b)` (`SabataMove_Turn`,
   `Ratatosk_UpdateTurnToSavedAngle`).
 * **Third copy (bugs14).** `Collision_CalculateDamageResponse` (0821FF8C, same file, 41 call sites:
   the ordinary damage formula) has the same test in a helper inlined three times (+0x84..+0x8C,
@@ -2752,11 +2752,11 @@ nothing happens.
   SHA-256 matches the recipe), probes on the walk entry 0821D4F0 and the step entry 0821D178 with
   the points read from memory: 2014 walks, 161 straight -z walks, 158 of them stuck (the other 3
   ended inside the starting cell), no straight -x, +x walks; all 158 from
-  `ActorMovement_CanReachTarget` (return address 0817A30D). Example, frame 3133: from (2440, 2136)
+  `Sabata_CanSeePlayer` (return address 0817A30D). Example, frame 3133: from (2440, 2136)
   to (2440, 2036), 100 units straight ahead; step 1 reaches z 2048, steps 2-10 repeat
   (2440, 2048), result 0. Whether the true line was open was not checked walk by walk; the
   answer is 0 whatever the terrain, since the loop never looks at the next cell.
-* **Reachable.** Yes (measured). Other callers (`SabataImpact_FindNearbyPoint` at the cardinal
+* **Reachable.** Yes (measured). Other callers (`Sabata_FindClearPointAround` at the cardinal
   angles 128 and 192, the Spider, the Golem, `SceneActorContacts_EvaluateCandidate`) need an
   exactly shared x or z coordinate.
 * **Potential.** Low: Sabata and the others treat a straight line due -x or -z as blocked.

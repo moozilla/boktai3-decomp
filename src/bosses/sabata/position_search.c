@@ -1,6 +1,6 @@
 #include "bosses/sabata/sabata_position.h"
 
-void ActorVariation_SelectRandomPair(struct Sabata *actor, u16 *out)
+void Sabata_PickRandomPathPoint(struct Sabata *actor, u16 *out)
 {
     u16 *table = gRandomTable;
     u32 index = (gRandomIndex + 1) & 1023;
@@ -18,7 +18,7 @@ static inline s32 SabataPosition_ScaleOffset(s32 v)
     return -((-v) >> 12);
 }
 
-void ActorMovement_FindQuarterTurnPoint(struct Sabata *actor, struct ContactPosition *out)
+void Sabata_FindPointBesidePlayer(struct Sabata *actor, struct ContactPosition *out)
 {
     struct ContactPosition point;
     struct ContactPosition *center = actor->base.playerPositions[0];
@@ -36,7 +36,7 @@ void ActorMovement_FindQuarterTurnPoint(struct Sabata *actor, struct ContactPosi
         coordinates->x += center->x;
         coordinates->y += center->y;
         coordinates->z += center->z;
-        if (SabataPosition_TestPath(actor, &point)) {
+        if (Sabata_RouteTo(actor, &point)) {
             *out = point;
             return;
         }
@@ -44,7 +44,7 @@ void ActorMovement_FindQuarterTurnPoint(struct Sabata *actor, struct ContactPosi
     *out = *center;
 }
 
-s32 ActorProperty_GetConstant34(void)
+s32 Sabata_GetPaletteBank(void)
 {
     return 0x34;
 }

@@ -16,21 +16,21 @@ void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32)
 void SpriteComponent_Init(void *);
 void SpriteComponent_ConfigureCollider(void *, s32, s32, s32);
 void *SabataFrost_Create(void);
-void ActorAnimation_UpdateDirectional(void);
+void SabataMove_Stand(void);
 void Sabata_ApplyPendingDamage(void);
-void Sabata_InitStateDispatch(void);
+void Sabata_StartRequestedMove(void);
 void SceneActors_SetHealthLimits(void *, s32, s32, s32);
 void SabataImpact_InitAttackCollider(struct Sabata *);
 void SabataImpact_InitBodyCollider(struct Sabata *, s32);
-void SabataImpact_InitCollider(struct Sabata *);
+void SabataImpact_InitProximityCollider(struct Sabata *);
 void SceneActors_SetEventScripts(void *, s32, s32);
-void SceneActors_InitConvergingParticles(struct Sabata *);
+void Sabata_InitChargeParticles(struct Sabata *);
 void Shadow_Initialize(void *, void *, s32);
 void ProximityVolume_InitializeCallbacks(void *);
 void ProximityVolume_SetParameter(void *, s32);
 void CameraFollow_Initialize(void *, void *, void *, s32);
 void SceneActors_SetDamageCallback(void *, void *, void *, s32);
-void SabataPosition_BeginReaction(void);
+void Sabata_OnDamage(void);
 void ProjectileTask_Destroy(void);
 void *TimedEffect_GetOrCreateManager(s32);
 
@@ -152,7 +152,7 @@ s32 Sabata_InitFromScript(struct Sabata *boss, u32 taskArgument)
     actor->base.actionPhase = 0;
     actor->base.actionTimer = 0;
     actor->base.actionEnter = 1;
-    callback = ActorAnimation_UpdateDirectional;
+    callback = SabataMove_Stand;
     actor->base.actionState = 1;
     actor->base.actionCallback = callback;
     actor->base.callbackFrame = 0;
@@ -160,12 +160,12 @@ s32 Sabata_InitFromScript(struct Sabata *boss, u32 taskArgument)
     actor->base.reactionPhase = 0;
     actor->base.reactionTimer = 0;
     BossActor_SetDamageHook(&actor->base, Sabata_ApplyPendingDamage);
-    BossActor_SetRequestHook(&actor->base, Sabata_InitStateDispatch);
+    BossActor_SetRequestHook(&actor->base, Sabata_StartRequestedMove);
 
     SceneActors_SetHealthLimits(actor, initialHealth, initialHealth, 0);
     SabataImpact_InitAttackCollider(boss);
     SabataImpact_InitBodyCollider(boss, 0);
-    SabataImpact_InitCollider(boss);
+    SabataImpact_InitProximityCollider(boss);
 
     if (Script_SeekToKeyword(0x65)) {
         cameraTarget = &actor->base.playerPositions[0];
@@ -195,7 +195,7 @@ s32 Sabata_InitFromScript(struct Sabata *boss, u32 taskArgument)
             *p++ = Script_GetValue();
     }
 
-    SceneActors_InitConvergingParticles(boss);
+    Sabata_InitChargeParticles(boss);
     Shadow_Initialize(boss->shadow, &boss->graphics.position, 0);
     ProximityVolume_InitializeCallbacks(boss->proximityVolume);
     ProximityVolume_SetParameter(boss->proximityVolume, boss->proximityVolumeParameter);
@@ -227,7 +227,7 @@ s32 Sabata_InitFromScript(struct Sabata *boss, u32 taskArgument)
     boss->unknown50C[0] = 1;
     CameraFollow_Initialize(&boss->camera, *cameraTarget, &boss->graphics.position, 1);
     CameraTracking_SetRange(&boss->camera, 0, 0x8C);
-    SceneActors_SetDamageCallback(actor, &boss->bodyCollider, SabataPosition_BeginReaction,
+    SceneActors_SetDamageCallback(actor, &boss->bodyCollider, Sabata_OnDamage,
                                   boss->defense);
     ProximityVolume_TranslateBounds(&boss->route, volumePosition);
     ProjectileTask_Destroy();

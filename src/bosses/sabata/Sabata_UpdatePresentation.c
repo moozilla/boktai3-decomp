@@ -10,22 +10,22 @@ static inline void unfade(struct AnimSprite *a)
     a->flags &= ~0x201;
 }
 void SceneActors_UpdateEffects(void *);
-void SceneActors_UpdateConvergingParticles(void *);
-u32 ActorExtension_ResetState(void *);
+void Sabata_UpdateChargeParticles(void *);
+u32 Sabata_ClearPendingHit(void *);
 void Collider_SetPosition(void *, void *, u32);
 void SpriteComponent_Resume(void *);
 void SpriteComponent_Suspend(void *);
 void ProximityVolume_DispatchUpdate(void *);
-s32 SabataPosition_SaveSelectedPoint(void *);
+s32 Sabata_TrackPlayerSighting(void *);
 void SabataFrost_StartEmission(void *, void *);
 void SabataFrost_StopEmission(void *);
 void ActorShadow_Disable(void *);
 void ActorShadow_Enable(void *);
 void Camera_RequestShake(s32);
-s32 ActorProperty_GetConstant34(void *);
+s32 Sabata_GetPaletteBank(void *);
 void Camera_SetOffset(s32, void *);
-void SceneActors_EmitRandomBursts(void *);
-void Sabata_UpdateSequencePalette(void *);
+void Sabata_EmitSparks(void *);
+void Sabata_UpdatePalette(void *);
 
 void Sabata_UpdatePresentation(struct Sabata *p)
 {
@@ -37,7 +37,7 @@ void Sabata_UpdatePresentation(struct Sabata *p)
     u32 v;
     u32 val;
     SceneActors_UpdateEffects(p);
-    SceneActors_UpdateConvergingParticles(p);
+    Sabata_UpdateChargeParticles(p);
     if (p->base.actionState == 10) {
         if (q->base.effectParameter > 0)
             q->base.effectParameter--;
@@ -52,7 +52,7 @@ void Sabata_UpdatePresentation(struct Sabata *p)
     collider = &q->bodyCollider;
     if (WordFlags_Test(flags, 4)) {
         collider->flags |= 4;
-        ActorExtension_ResetState(q);
+        Sabata_ClearPendingHit(q);
     } else {
         ContactCollider_ClearFlags(collider, 6);
         Collider_SetPosition(collider, &q->graphics.position, 0);
@@ -71,7 +71,7 @@ void Sabata_UpdatePresentation(struct Sabata *p)
     else
         SpriteComponent_Suspend(q->spinEffect);
     ProximityVolume_DispatchUpdate(q->proximityVolume);
-    q->playerSeen = SabataPosition_SaveSelectedPoint(q);
+    q->playerSeen = Sabata_TrackPlayerSighting(q);
     if (WordFlags_Test(flags, 0x200000))
         SabataFrost_StartEmission(q->frostEmitter, &p->base.body.position);
     else
@@ -117,7 +117,7 @@ void Sabata_UpdatePresentation(struct Sabata *p)
     if (q->paletteRestoreTimer > 0) {
         q->paletteRestoreTimer--;
         if (q->paletteRestoreTimer <= 0) {
-            s32 k = ActorProperty_GetConstant34(q);
+            s32 k = Sabata_GetPaletteBank(q);
             if (k == 0)
                 q->graphics.palette = q->hitPalette;
             else if (k == 1)
@@ -129,7 +129,7 @@ void Sabata_UpdatePresentation(struct Sabata *p)
             q->paletteRestoreTimer = 0;
         }
     } else if (q->paletteMode)
-        Sabata_UpdateSequencePalette(q);
+        Sabata_UpdatePalette(q);
     if (!*grounded) {
         if (p->base.actionState == 0xb)
             Camera_SetOffset(0xf, &q->graphics.position);
@@ -138,7 +138,7 @@ void Sabata_UpdatePresentation(struct Sabata *p)
     } else
         Camera_SetOffset(0x1e, &q->graphics.position);
     if (*grounded && q->emitBursts && !(p->base.effectTimer & 0xf))
-        SceneActors_EmitRandomBursts(q);
+        Sabata_EmitSparks(q);
     p->base.hitStatRewardFlags = 0;
     p->base.hitReactionFlags = 0;
     p->base.effectTimer++;

@@ -12,7 +12,7 @@ export default {
     const walk = function* (x, z) {
       return (yield* p.act('walk', { x, z, frames: 100, tolerance: 19 })).ok && p.life === 280;
     };
-    const landing = () => boss()?.tell === 'Sabata_UpdateDelayedFinish' && !(boss().flags & 4);
+    const landing = () => boss()?.tell === 'SabataMove_Frost' && !(boss().flags & 4);
     if (!continuous) p.beginSegment();
     const before = p.summary();
     p.beginFight('Sabata ice lanes');

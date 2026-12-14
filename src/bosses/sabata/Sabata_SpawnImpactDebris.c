@@ -1,7 +1,7 @@
 #include "bosses/sabata/sabata.h"
 #include "scene/collision/contact_actor.h"
 #include "engine/math/monster_particle_random.h"
-// spawns six random sprite effects fanned around the impact direction; called from Sabata_UpdateImpactSlide
+// spawns six random sprite effects fanned around the impact direction; called from SabataMove_Stagger
 struct SpriteEffectController;
 struct SpriteEffectController *SpriteEffectController_Create(const struct ContactPosition *,
                                                              const struct ContactPosition *, s32,

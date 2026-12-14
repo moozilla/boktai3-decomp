@@ -16,7 +16,7 @@ second Flare during the first hit's recovery did no further HP damage.
 
 After the dialogue, take the north lane to the first landing.
 The traps rise on the center row at z2432. Wait until
-`Sabata_UpdateDelayedFinish` starts and hit the western landing from
+`SabataMove_Frost` starts and hit the western landing from
 the side with Sol Prominence. This leaves 565 HP.
 
 Sabata moves to the northeast landing after his next circuit. Take the
@@ -29,7 +29,7 @@ When the last dialogue releases movement, step south from the northeast
 landing to z1752. Waiting at the landing exposes Django to the nearest
 orb. Stepping as far as z1788 puts him in the blast after the orb is
 thrown. Return north as the ring breaks. A touch during the timed guard
-draws the lunge. Strike as it becomes `Sabata_UpdatePursuitSpin`.
+draws the lunge. Strike as it becomes `SabataMove_Spin`.
 The active spin halves sword damage and reaches beyond the blade.
 
 Follow the east lane to z3460 while Sabata sets up the second ring in

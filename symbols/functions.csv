@@ -6980,113 +6980,113 @@ addr,name,mode,confidence,source,notes
 08179A74,MeterDisplay_UpdateOwnerMeters,thumb,low,src-alias,
 08179B04,FieldHud_UpdateWidgets,thumb,low,src-alias,
 08179B34,FieldHud_InitializeWidgets,thumb,low,src-alias,
-08179B9C,CollisionReaction_RecordImpact,thumb,low,src-alias,
-08179C38,SabataImpact_CopyContact,thumb,low,src-alias,
-08179CFC,SabataImpact_NoOp,thumb,low,cleanup,Empty attack-collider callback; tentative lifecycle role.
+08179B9C,SabataImpact_OnProximityContact,thumb,low,src-alias,
+08179C38,SabataImpact_OnBodyHit,thumb,low,src-alias,
+08179CFC,SabataImpact_OnAttackContact,thumb,low,cleanup,Empty attack-collider callback; tentative lifecycle role.
 08179D00,SabataImpact_InitAttackCollider,thumb,low,src-alias,
 08179D8C,SabataImpact_InitBodyCollider,thumb,low,src-alias,
-08179E24,SabataImpact_InitCollider,thumb,low,src-alias,
-08179EB8,ActorExtension_ResetState,thumb,low,src-alias,
-08179EE4,ActorResource_IsBelowSelectedLimit,thumb,low,src-alias,
-08179F1C,ActorResource_ClampDecrease,thumb,low,src-alias,
-08179F60,SabataImpact_TestForwardPoint,thumb,low,src-alias,
-08179FF8,SceneActors_GetEffectiveTimeStep,thumb,low,src-alias,Returns an override step of four or a conditional game-state time step
-0817A034,SabataImpact_FindNearbyPoint,thumb,low,src-alias,
-0817A0FC,ActorVariation_SelectRandomPair,thumb,low,src-alias,
-0817A16C,ActorMovement_FindQuarterTurnPoint,thumb,low,src-alias,
-0817A234,ActorProperty_GetConstant34,thumb,low,src-alias,
+08179E24,SabataImpact_InitProximityCollider,thumb,low,src-alias,
+08179EB8,Sabata_ClearPendingHit,thumb,low,src-alias,
+08179EE4,Sabata_IsBelowStageHealth,thumb,low,src-alias,
+08179F1C,Sabata_ClampDamageToStage,thumb,low,src-alias,
+08179F60,Sabata_IsPathClearAhead,thumb,low,src-alias,
+08179FF8,Sabata_GetSunlight,thumb,low,src-alias,Returns an override step of four or a conditional game-state time step
+0817A034,Sabata_FindClearPointAround,thumb,low,src-alias,
+0817A0FC,Sabata_PickRandomPathPoint,thumb,low,src-alias,
+0817A16C,Sabata_FindPointBesidePlayer,thumb,low,src-alias,
+0817A234,Sabata_GetPaletteBank,thumb,low,src-alias,
 0817A238,SceneActors_GetDefaultRadius,thumb,low,src-alias,
-0817A23C,ActorMovement_CanReachTarget,thumb,low,src-alias,
-0817A324,SabataPosition_SaveSelectedPoint,thumb,low,src-alias,
-0817A354,SabataPosition_FindTrackedPointInBounds,thumb,low,src-alias,Returns the index of the first tracked point inside the inclusive X and Z bounds or minus one
-0817A3C4,SceneActors_InitConvergingParticles,thumb,low,src-alias,Initializes four effect sprites and clears the converging particle controller
-0817A41C,SceneActors_RemoveConvergingParticles,thumb,low,src-alias,Removes the four effect sprites initialized by the paired particle setup
-0817A43C,SceneActors_UpdateConvergingParticles,thumb,low,src-alias,Moves active particles toward their shared origin and hides them on arrival
-0817A57C,SceneActors_SpawnConvergingParticle,thumb,low,src-alias,Spawns a particle at a random radial offset every fourth call
-0817A6E4,SabataPosition_SetOffsetPoint,thumb,low,src-alias,
-0817A71C,SceneActors_EmitRandomBursts,thumb,low,src-alias,Emits two bursts with randomized direction and particle count and speed
-0817A7C8,SabataPosition_BeginReaction,thumb,low,cleanup,Tentative: selects damage reaction action and facing from reaction kind
-0817A8C8,SabataPosition_TestPath,thumb,low,src-alias,
-0817A900,Sabata_TestPlayerInAttackArea,thumb,low,src-alias,
-0817A918,SabataPosition_TestRandomPointNearPlayer,thumb,low,src-alias,
-0817AA14,Sabata_FindNearbyAttackPosition,thumb,low,src-alias,
-0817AA5C,SceneActors_ConsumePendingSignal,thumb,low,src-alias,Tests and clears the pending byte at offset 0x476
-0817AA7C,Sabata_GetAttackActivity,thumb,low,src-alias,
+0817A23C,Sabata_CanSeePlayer,thumb,low,src-alias,
+0817A324,Sabata_TrackPlayerSighting,thumb,low,src-alias,
+0817A354,Sabata_FindPlayerInBox,thumb,low,src-alias,Returns the index of the first tracked point inside the inclusive X and Z bounds or minus one
+0817A3C4,Sabata_InitChargeParticles,thumb,low,src-alias,Initializes four effect sprites and clears the converging particle controller
+0817A41C,Sabata_RemoveChargeParticles,thumb,low,src-alias,Removes the four effect sprites initialized by the paired particle setup
+0817A43C,Sabata_UpdateChargeParticles,thumb,low,src-alias,Moves active particles toward their shared origin and hides them on arrival
+0817A57C,Sabata_SpawnChargeParticle,thumb,low,src-alias,Spawns a particle at a random radial offset every fourth call
+0817A6E4,Sabata_SetChargePoint,thumb,low,src-alias,
+0817A71C,Sabata_EmitSparks,thumb,low,src-alias,Emits two bursts with randomized direction and particle count and speed
+0817A7C8,Sabata_OnDamage,thumb,low,cleanup,Tentative: selects damage reaction action and facing from reaction kind
+0817A8C8,Sabata_RouteTo,thumb,low,src-alias,
+0817A900,Sabata_RouteToPlayer,thumb,low,src-alias,
+0817A918,Sabata_RouteNearPlayer,thumb,low,src-alias,
+0817AA14,Sabata_FindStimulus,thumb,low,src-alias,
+0817AA5C,Sabata_TakeFrontalContact,thumb,low,src-alias,Tests and clears the pending byte at offset 0x476
+0817AA7C,Sabata_GetHurtKind,thumb,low,src-alias,
 0817AAB8,Sabata_IsHealthDepleted,thumb,low,src-alias,
 0817AAD0,Sabata_ConfigureAttackCollider,thumb,low,src-alias,
-0817AB2C,ActorAttachment_PlayEffect,thumb,low,src-alias,
-0817ABEC,Sabata_SpawnDestructionParticles,thumb,low,src-alias,
-0817ACD0,ActorEffect_SpawnAtAngle,thumb,low,src-alias,
+0817AB2C,Sabata_ShowEmote,thumb,low,src-alias,
+0817ABEC,Sabata_SpawnHitSparks,thumb,low,src-alias,
+0817ACD0,Sabata_PlaceSpinEffect,thumb,low,src-alias,
 0817AD7C,Sabata_SpawnBobbingFormation,thumb,low,src-alias,
 0817AEC8,Sabata_SpawnImpactDebris,thumb,low,src-alias,
-0817AFE8,SceneActors_SetParticleControlMode,thumb,low,src-alias,Stores the byte preceding the particle controller tentatively interpreted as its control mode
-0817AFF4,Sabata_CanStartAttack,thumb,low,src-alias,
+0817AFE8,Sabata_ShakeCamera,thumb,low,src-alias,Stores the byte preceding the particle controller tentatively interpreted as its control mode
+0817AFF4,Sabata_CanBeStaggered,thumb,low,src-alias,
 0817B058,Sabata_TakeReachedTarget,thumb,low,src-alias,
-0817B078,Sabata_ResetAttackSequence,thumb,low,src-alias,
-0817B0B4,Sabata_UpdateSequencePalette,thumb,low,src-alias,
+0817B078,Sabata_ResetPalette,thumb,low,src-alias,
+0817B0B4,Sabata_UpdatePalette,thumb,low,src-alias,
 0817B2DC,Sabata_DispatchCommands,thumb,low,src-alias,
-0817B3EC,ActorEffect_UpdateIdleScript,thumb,low,src-alias,
-0817B4B4,SceneActors_UpdateTransitionToState14,thumb,low,src-alias,Consumes a transition request into state 14 and services the trigger and timer
-0817B504,SceneActors_UpdateTransitionToState15,thumb,low,src-alias,Consumes a transition request into state 15 and services the trigger and timer
-0817B554,SceneActors_UpdateTransitionToState16,thumb,low,src-alias,Consumes a transition request into state 16 and services the trigger and timer
-0817B5A4,SceneActors_DispatchSubtypeHandler,thumb,low,src-alias,Invokes the handler selected by the actor subtype byte at offset 0xAE
+0817B3EC,SabataScript_Stage,thumb,low,src-alias,
+0817B4B4,SabataScript_Turn,thumb,low,src-alias,Consumes a transition request into state 14 and services the trigger and timer
+0817B504,SabataScript_Charge,thumb,low,src-alias,Consumes a transition request into state 15 and services the trigger and timer
+0817B554,SabataScript_EndCharge,thumb,low,src-alias,Consumes a transition request into state 16 and services the trigger and timer
+0817B5A4,Sabata_RunScriptStep,thumb,low,src-alias,Invokes the handler selected by the actor subtype byte at offset 0xAE
 0817B5C0,Sabata_EndStep,thumb,low,src-alias,
-0817B5E4,ActorEffect_StepTurn,thumb,low,src-alias,
-0817B694,SabataState_BeginDepletedState,thumb,low,src-alias,
-0817B6F8,SabataState_UpdateDepletedState,thumb,low,src-alias,
-0817B788,SabataState_UpdateRandomAnimation,thumb,low,src-alias,
-0817B8BC,SabataState_UpdateSelectedAnimation,thumb,low,src-alias,
-0817B9EC,SabataState_BeginReverseAnimation,thumb,low,src-alias,
-0817BAA0,SabataState_UpdateRestartableAnimation,thumb,low,src-alias,
-0817BB54,Sabata_UpdateTimedAttackChoice,thumb,low,src-alias,
-0817BC64,Sabata_WaitBeforeRestart,thumb,low,src-alias,
-0817BCD4,Sabata_UpdateTurningAttackChoice,thumb,low,src-alias,
-0817BDB0,Sabata_FollowHazardPath,thumb,low,src-alias,
-0817BF10,Sabata_WaitForAttackActivity,thumb,low,src-alias,
-0817BFA4,SceneActorState_UpdateAnimationRequest,thumb,low,src-alias,
-0817C00C,Sabata_WaitForPendingAttackEvent,thumb,low,src-alias,
-0817C08C,Sabata_UpdateAttackThreshold,thumb,low,src-alias,
-0817C19C,Sabata_ClearCombatEntryTrigger,thumb,low,cleanup,Clears the entry trigger and pending completion byte; tentative.
-0817C1B8,Sabata_WaitForVariantTrigger,thumb,low,cleanup,Waits in state twelve while flag one is present then queues variant fourteen; tentative.
-0817C21C,SabataState_UpdateTrigger,thumb,low,src-alias,
-0817C29C,SabataState_UpdateConditionalTrigger,thumb,low,src-alias,
-0817C318,SabataState_HoldAnimation13,thumb,low,src-alias,
-0817C358,Sabata_UpdateFlaggedRecovery,thumb,low,src-alias,Consumes a pending flag to enter state 11 and increments the state timer; recovery identity is tentative
-0817C390,SceneActorState_WaitForFlagClear,thumb,low,src-alias,
-0817C3F4,Sabata_SelectCombatAction,thumb,low,src-alias,
-0817D530,Sabata_RunVariantCallback,thumb,low,src-alias,Invokes the callback selected by the byte at offset AE
-0817D54C,Sabata_RunGuardedPhaseCallback,thumb,low,src-alias,Dispatches by phase when unpaused and the actor status check permits it
-0817D588,Sabata_RunPhaseEntryCallback,thumb,low,src-alias,Dispatches through a phase-indexed callback table; entry role is tentative
-0817D5A4,Sabata_RunPhaseExitCallback,thumb,low,src-alias,Dispatches through a separate phase-indexed callback table; exit role is tentative
-0817D5C0,Sabata_ResetAndRunPhaseCallback,thumb,low,src-alias,Clears a control field before invoking the phase-selected callback
-0817D5E4,ActorAnimation_UpdateDirectional,thumb,low,src-alias,
-0817D67C,ActorEffect_InitializeOffset,thumb,low,src-alias,
-0817D7AC,Sabata_UpdateRepeatedShot,thumb,low,src-alias,
-0817DA1C,Sabata_UpdatePursuitSpin,thumb,low,src-alias,
-0817DDC8,Sabata_UpdateImpactSlide,thumb,low,src-alias,
-0817DF74,ActorEffect_UpdateTimedSequence,thumb,low,src-alias,
-0817E040,Sabata_UpdateKnockbackLanding,thumb,low,src-alias,
-0817E378,Sabata_UpdateHitJitter,thumb,low,cleanup,Starts the hit animation and short random jitter then invokes the actor callback; tentative.
-0817E424,Sabata_UpdateHitRecoil,thumb,low,cleanup,Decays recoil velocity and advances the settling animation to completion; tentative.
-0817E5B0,Sabata_UpdateRemovalSequence,thumb,low,src-alias,
-0817E6E0,Sabata_UpdateLungeApproach,thumb,low,src-alias,Tentative boss lunge: tracks a destination; checks projected terrain height; and snaps or advances during a sixteen-tick window.
-0817EA70,Sabata_UpdateTimedAnimation,thumb,low,src-alias,
-0817EB34,Sabata_UpdateTimedResponse,thumb,low,src-alias,
-0817EBB4,Sabata_UpdateSummonSpinSequence,thumb,low,src-alias,
-0817EF6C,Sabata_UpdateDelayedFinish,thumb,low,src-alias,
-0817F0AC,Sabata_UpdateChargePaletteSequence,thumb,low,src-alias,
-0817F21C,Sabata_UpdateSongStopTransition,thumb,low,src-alias,
-0817F330,Sabata_UpdateTurnToAlternateDirection,thumb,low,src-alias,
-0817F41C,Sabata_RunUnpausedStateCallback,thumb,low,src-alias,Clears a control field and runs the scene actor state callback when unpaused
-0817F444,Sabata_InitStateDispatch,thumb,low,src-alias,Validates states 1 through 17 and installs the corresponding dispatch entry while resetting state fields
+0817B5E4,Sabata_LookAround,thumb,low,src-alias,
+0817B694,Sabata_CheckDefeat,thumb,low,src-alias,
+0817B6F8,SabataStep_Wait,thumb,low,src-alias,
+0817B788,SabataStep_Patrol,thumb,low,src-alias,
+0817B8BC,SabataStep_Search,thumb,low,src-alias,
+0817B9EC,SabataStep_Retreat,thumb,low,src-alias,
+0817BAA0,SabataStep_Relocate,thumb,low,src-alias,
+0817BB54,SabataStep_Investigate,thumb,low,src-alias,
+0817BC64,SabataStep_Alert,thumb,low,src-alias,
+0817BCD4,SabataStep_LookAround,thumb,low,src-alias,
+0817BDB0,SabataStep_LayHazards,thumb,low,src-alias,
+0817BF10,SabataStep_Frost,thumb,low,src-alias,
+0817BFA4,SabataStep_Summon,thumb,low,src-alias,
+0817C00C,SabataStep_Shoot,thumb,low,src-alias,
+0817C08C,SabataStep_SpinAttack,thumb,low,src-alias,
+0817C19C,Sabata_ClearStepEntry,thumb,low,cleanup,Clears the entry trigger and pending completion byte; tentative.
+0817C1B8,SabataReaction_KnockbackRelocate,thumb,low,cleanup,Waits in state twelve while flag one is present then queues variant fourteen; tentative.
+0817C21C,SabataStep_Stagger,thumb,low,src-alias,
+0817C29C,SabataStep_Dazed,thumb,low,src-alias,
+0817C318,SabataReaction_Defeat,thumb,low,src-alias,
+0817C358,SabataReaction_Flinch,thumb,low,src-alias,Consumes a pending flag to enter state 11 and increments the state timer; recovery identity is tentative
+0817C390,SabataReaction_Knockback,thumb,low,src-alias,
+0817C3F4,Sabata_SelectStep,thumb,low,src-alias,
+0817D530,Sabata_RunReactionStep,thumb,low,src-alias,Invokes the callback selected by the byte at offset AE
+0817D54C,Sabata_RunAiMode,thumb,low,src-alias,Dispatches by phase when unpaused and the actor status check permits it
+0817D588,Sabata_RunReactionMode,thumb,low,src-alias,Dispatches through a phase-indexed callback table; entry role is tentative
+0817D5A4,Sabata_RunScriptMode,thumb,low,src-alias,Dispatches through a separate phase-indexed callback table; exit role is tentative
+0817D5C0,Sabata_RunController,thumb,low,src-alias,Clears a control field before invoking the phase-selected callback
+0817D5E4,SabataMove_Stand,thumb,low,src-alias,
+0817D67C,Sabata_FireProjectile,thumb,low,src-alias,
+0817D7AC,SabataMove_Shoot,thumb,low,src-alias,
+0817DA1C,SabataMove_Spin,thumb,low,src-alias,
+0817DDC8,SabataMove_Stagger,thumb,low,src-alias,
+0817DF74,SabataMove_Dazed,thumb,low,src-alias,
+0817E040,SabataMove_Knockback,thumb,low,src-alias,
+0817E378,SabataMove_Flinch,thumb,low,cleanup,Starts the hit animation and short random jitter then invokes the actor callback; tentative.
+0817E424,SabataMove_HitRecoil,thumb,low,cleanup,Decays recoil velocity and advances the settling animation to completion; tentative.
+0817E5B0,SabataMove_Defeat,thumb,low,src-alias,
+0817E6E0,SabataMove_Dash,thumb,low,src-alias,Tentative boss lunge: tracks a destination; checks projected terrain height; and snaps or advances during a sixteen-tick window.
+0817EA70,SabataMove_Emote,thumb,low,src-alias,
+0817EB34,SabataMove_Emote2,thumb,low,src-alias,
+0817EBB4,SabataMove_Summon,thumb,low,src-alias,
+0817EF6C,SabataMove_Frost,thumb,low,src-alias,
+0817F0AC,SabataMove_Charge,thumb,low,src-alias,
+0817F21C,SabataMove_EndCharge,thumb,low,src-alias,
+0817F330,SabataMove_Turn,thumb,low,src-alias,
+0817F41C,Sabata_RunMove,thumb,low,src-alias,Clears a control field and runs the scene actor state callback when unpaused
+0817F444,Sabata_StartRequestedMove,thumb,low,src-alias,Validates states 1 through 17 and installs the corresponding dispatch entry while resetting state fields
 0817F49C,Sabata_ApplyPendingDamage,thumb,low,src-alias,
 0817F734,Sabata_UpdateFrame,thumb,low,src-alias,
 0817F9C0,Sabata_UpdatePresentation,thumb,low,src-alias,
-0817FD50,SceneActor_UpdateUnlessPaused,thumb,low,src-alias,
-0817FDA0,SceneActor_DestroyComponents,thumb,low,src-alias,
+0817FD50,Sabata_Update,thumb,low,src-alias,
+0817FDA0,Sabata_Destroy,thumb,low,src-alias,
 0817FDE0,Sabata_InitFromScript,thumb,low,src-alias,
 08180380,Sabata_CreateFromScript,thumb,low,src-alias,Returns the existing singleton or creates and initializes its task from script arguments
-081803D8,Sabata_AdvanceStepFromScript,thumb,low,src-alias,
+081803D8,Sabata_ScriptAdvanceStage,thumb,low,src-alias,
 08180488,SceneActorAttachment_MarkContact,thumb,low,src-alias,
 08180490,SceneSpriteCollider_Init,thumb,low,src-alias,
 08180570,SpriteComponent_Update,thumb,low,src-alias,

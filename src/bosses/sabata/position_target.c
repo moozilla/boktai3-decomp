@@ -7,7 +7,7 @@ static inline s32 SabataPosition_CellIndex(s32 x, s32 z)
     return gTerrainMap->rows[z] + x;
 }
 
-s32 ActorMovement_CanReachTarget(struct Sabata *actor)
+s32 Sabata_CanSeePlayer(struct Sabata *actor)
 {
     s32 targetCell;
     struct ContactPosition *position;
@@ -31,10 +31,10 @@ s32 ActorMovement_CanReachTarget(struct Sabata *actor)
     return 1;
 }
 
-s32 SabataPosition_SaveSelectedPoint(struct Sabata *actor)
+s32 Sabata_TrackPlayerSighting(struct Sabata *actor)
 {
     s32 result;
-    if (!ActorMovement_CanReachTarget(actor))
+    if (!Sabata_CanSeePlayer(actor))
         result = 0;
     else {
         struct ContactPosition *source = actor->base.playerPositions[0];

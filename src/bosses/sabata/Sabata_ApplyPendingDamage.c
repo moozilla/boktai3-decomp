@@ -6,14 +6,14 @@
 struct Packed {
     s32 x : 16, y : 16, z : 16, pad : 16;
 };
-u32 ActorExtension_ResetState(void *);
-s32 SceneActors_GetEffectiveTimeStep(void *);
-void Sabata_SpawnDestructionParticles(void *);
+u32 Sabata_ClearPendingHit(void *);
+s32 Sabata_GetSunlight(void *);
+void Sabata_SpawnHitSparks(void *);
 void Sound_PlaySong(u32);
-s32 ActorResource_ClampDecrease(void *, s32);
-s32 ActorResource_IsBelowSelectedLimit(void *, s32);
+s32 Sabata_ClampDamageToStage(void *, s32);
+s32 Sabata_IsBelowStageHealth(void *, s32);
 void DamageNumberDisplay_Show(void *, int, int, void *, void *, int);
-void Sabata_UpdateRemovalSequence(void *);
+void SabataMove_Defeat(void *);
 
 int Sabata_ApplyPendingDamage(struct Sabata *p)
 {
@@ -28,7 +28,7 @@ int Sabata_ApplyPendingDamage(struct Sabata *p)
     damage = (s16)p->lastDamage;
     special = p->lightHit;
     flags = p->hitAttributes;
-    ActorExtension_ResetState(base);
+    Sabata_ClearPendingHit(base);
     p->lightHit = 0;
     flagsActive = SceneActorState_TestFlags(base, 0x100000);
     if (flagsActive) {
@@ -40,9 +40,9 @@ int Sabata_ApplyPendingDamage(struct Sabata *p)
     } else
         sound = 0x13e;
     if (p->sunDamageCooldown == 0) {
-        if (p->contactHoldoff == 0 && !flagsActive && SceneActors_GetEffectiveTimeStep(p)) {
+        if (p->contactHoldoff == 0 && !flagsActive && Sabata_GetSunlight(p)) {
             damage = gGameState->sunLevel * 5;
-            Sabata_SpawnDestructionParticles(&p->graphics.position);
+            Sabata_SpawnHitSparks(&p->graphics.position);
             sound = 0x12a;
             Sound_PlaySong(0x57a);
             p->sunDamageCooldown = 60;
@@ -53,7 +53,7 @@ int Sabata_ApplyPendingDamage(struct Sabata *p)
     if (damage > 0 || (flags & 0x40)) {
         s32 knockback = 0;
         struct Packed size;
-        damage = ActorResource_ClampDecrease(base, damage);
+        damage = Sabata_ClampDamageToStage(base, damage);
         base->health -= damage;
         Sound_PlaySong(sound);
         if (damage > 0 && base->actionState != 0xb) {
@@ -64,12 +64,12 @@ int Sabata_ApplyPendingDamage(struct Sabata *p)
             p->recentHitCount = 0;
             knockback = 1;
         }
-        if (ActorResource_IsBelowSelectedLimit(p, base->health))
+        if (Sabata_IsBelowStageHealth(p, base->health))
             knockback = 1;
         p->paletteRestoreTimer = 10;
         if (special) {
             p->graphics.palette = p->lightHitPalette;
-            Sabata_SpawnDestructionParticles(&p->graphics.position);
+            Sabata_SpawnHitSparks(&p->graphics.position);
         } else
             p->graphics.palette = p->hitPalette;
         size.x = 16;
@@ -79,13 +79,13 @@ int Sabata_ApplyPendingDamage(struct Sabata *p)
         if (base->health <= 0) {
             base->health = 0;
             SceneActorState_SetFlags(base, 2);
-            SceneActorState_EnterAction(base, Sabata_UpdateRemovalSequence, 0xd);
+            SceneActorState_EnterAction(base, SabataMove_Defeat, 0xd);
             return 1;
         }
         if (knockback) {
             base->actionFlags |= 1;
             SceneActorState_StartAction(base, 1, 0, 2);
-            SceneActorState_EnterAction(base, Sabata_UpdateKnockbackLanding, 0xc);
+            SceneActorState_EnterAction(base, SabataMove_Knockback, 0xc);
             return 1;
         }
     }

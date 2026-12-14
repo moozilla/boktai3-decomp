@@ -87,7 +87,7 @@ export function enemies(g) {
         vulnerable: !(body.flags & 4) && !combatant.hitLock,
         animation: a.animationFrame, facing: a.heading, type: a.kind });
     }
-    if (task.update === 'SceneActor_UpdateUnlessPaused') {
+    if (task.update === 'Sabata_Update') {
       const a = g.at(id, 'struct SabataActorState');
       if (a.vitality <= 0 || (a.flags & 2)) continue;
       out.set(id, { id, kind: 'Sabata', ...point(a.body.position), life: a.vitality, hitLock: a.contactHoldoff,

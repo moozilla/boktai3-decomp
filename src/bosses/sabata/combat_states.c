@@ -15,7 +15,7 @@ static inline s32 RandomValue(void)
     return *(u16 *)(offset + (u32)values);
 }
 
-void Sabata_UpdateTimedAttackChoice(struct Sabata *actor)
+void SabataStep_Investigate(struct Sabata *actor)
 {
     struct Sabata *stateData = actor;
     if (Sabata_TakeStepEntry(actor)) {
@@ -27,11 +27,11 @@ void Sabata_UpdateTimedAttackChoice(struct Sabata *actor)
     if (actor->base.actionTimer == 30) {
         stateData->movementMode = 3;
         Sabata_RequestMove(actor, 4);
-    } else if (ActorMovement_CanReachTarget(stateData))
+    } else if (Sabata_CanSeePlayer(stateData))
         Sabata_EndStep(actor, 1);
-    else if (Sabata_GetAttackActivity(actor))
+    else if (Sabata_GetHurtKind(actor))
         Sabata_EndStep(actor, 2);
-    else if (actor->base.actionTimer > 60 && Sabata_FindNearbyAttackPosition(stateData) == 1)
+    else if (actor->base.actionTimer > 60 && Sabata_FindStimulus(stateData) == 1)
         Sabata_EndStep(actor, 3);
     else if (actor->base.actionTimer > 600 || Sabata_TakeReachedTarget(stateData)) {
         Sabata_FinishStep(actor);
@@ -42,7 +42,7 @@ void Sabata_UpdateTimedAttackChoice(struct Sabata *actor)
     actor->base.actionTimer++;
 }
 
-void Sabata_WaitBeforeRestart(struct Sabata *actor)
+void SabataStep_Alert(struct Sabata *actor)
 {
     struct Sabata *stateData = actor;
     if (Sabata_TakeStepEntry(actor)) {
@@ -55,7 +55,7 @@ void Sabata_WaitBeforeRestart(struct Sabata *actor)
     actor->base.actionTimer++;
 }
 
-void Sabata_UpdateTurningAttackChoice(struct Sabata *input)
+void SabataStep_LookAround(struct Sabata *input)
 {
     struct Sabata *actor;
     u8 *trigger;
@@ -66,26 +66,26 @@ void Sabata_UpdateTurningAttackChoice(struct Sabata *input)
         actor->base.actionEnter = 0;
         input->base.actionFinished = 0;
     }
-    if (ActorMovement_CanReachTarget(actor))
+    if (Sabata_CanSeePlayer(actor))
         Sabata_EndStep(input, 1);
-    else if (Sabata_GetAttackActivity(input))
+    else if (Sabata_GetHurtKind(input))
         Sabata_EndStep(input, 2);
-    else if (input->base.actionTimer > 60 && Sabata_FindNearbyAttackPosition(actor) == 1)
+    else if (input->base.actionTimer > 60 && Sabata_FindStimulus(actor) == 1)
         Sabata_EndStep(input, 3);
     else if (input->base.actionTimer > 210) {
         Sabata_FinishStep(input);
     }
     if (actor->stage == 2)
-        result = ActorEffect_StepTurn(input, input->base.actionTimer, 30, 30, 1);
+        result = Sabata_LookAround(input, input->base.actionTimer, 30, 30, 1);
     else
-        result = ActorEffect_StepTurn(input, input->base.actionTimer, 30, 30, 0);
+        result = Sabata_LookAround(input, input->base.actionTimer, 30, 30, 0);
     if (result) {
         Sabata_RequestMove(input, 6);
     }
     input->base.actionTimer++;
 }
 
-void Sabata_FollowHazardPath(struct Sabata *actor)
+void SabataStep_LayHazards(struct Sabata *actor)
 {
     struct Sabata *path = actor;
     if (Sabata_TakeStepEntry(actor)) {
@@ -97,7 +97,7 @@ void Sabata_FollowHazardPath(struct Sabata *actor)
         Sabata_RequestMove(actor, 4);
         path->attackFlags |= 2;
     }
-    if (Sabata_GetAttackActivity(actor))
+    if (Sabata_GetHurtKind(actor))
         Sabata_EndStep(actor, 2);
     if (actor->base.actionFinished == 1) {
         if (Sabata_TakeReachedTarget(path)) {
@@ -118,13 +118,13 @@ void Sabata_FollowHazardPath(struct Sabata *actor)
     }
 }
 
-void Sabata_WaitForAttackActivity(struct Sabata *actor)
+void SabataStep_Frost(struct Sabata *actor)
 {
     struct Sabata *stateData = actor;
     if (Sabata_TakeStepEntry(actor)) {
         Sabata_RequestMove(actor, 8);
     }
-    if (Sabata_GetAttackActivity(actor)) {
+    if (Sabata_GetHurtKind(actor)) {
         Sabata_EndStep(actor, 2);
         stateData->attackFlags |= 1;
     } else if (actor->base.actionTimer > 600) {
@@ -133,7 +133,7 @@ void Sabata_WaitForAttackActivity(struct Sabata *actor)
     actor->base.actionTimer++;
 }
 
-void SceneActorState_UpdateAnimationRequest(struct Sabata *actor)
+void SabataStep_Summon(struct Sabata *actor)
 {
     if (Sabata_TakeStepEntry(actor)) {
         Sabata_RequestMove(actor, 7);
@@ -145,7 +145,7 @@ void SceneActorState_UpdateAnimationRequest(struct Sabata *actor)
     actor->base.actionTimer++;
 }
 
-void Sabata_WaitForPendingAttackEvent(struct Sabata *actor)
+void SabataStep_Shoot(struct Sabata *actor)
 {
     struct Sabata *stateData = actor;
     if (Sabata_TakeStepEntry(actor)) {
@@ -160,17 +160,17 @@ void Sabata_WaitForPendingAttackEvent(struct Sabata *actor)
     actor->base.actionTimer++;
 }
 
-void Sabata_UpdateAttackThreshold(struct Sabata *actor)
+void SabataStep_SpinAttack(struct Sabata *actor)
 {
     struct Sabata *stateData = actor;
     if (Sabata_TakeStepEntry(actor)) {
         stateData->movementMode = 3;
-        ActorMovement_FindQuarterTurnPoint(stateData, &stateData->movementTarget);
+        Sabata_FindPointBesidePlayer(stateData, &stateData->movementTarget);
         Sabata_RequestMove(actor, 4);
     } else if (actor->base.actionTimer < 60 && actor->base.playerDistances[0] > 0x10000) {
         if (actor->base.actionFinished == 1) {
             stateData->movementMode = 3;
-            ActorMovement_FindQuarterTurnPoint(stateData, &stateData->movementTarget);
+            Sabata_FindPointBesidePlayer(stateData, &stateData->movementTarget);
             Sabata_RequestMove(actor, 4);
         }
     } else if (actor->base.actionState == 3) {
@@ -184,17 +184,17 @@ void Sabata_UpdateAttackThreshold(struct Sabata *actor)
             stateData->movementMode = 1;
         Sabata_RequestMove(actor, 3);
     }
-    if (Sabata_GetAttackActivity(actor) == 2)
+    if (Sabata_GetHurtKind(actor) == 2)
         Sabata_EndStep(actor, 2);
     actor->base.actionTimer++;
 }
 
-void Sabata_ClearCombatEntryTrigger(struct Sabata *actor)
+void Sabata_ClearStepEntry(struct Sabata *actor)
 {
     Sabata_TakeStepEntry(actor);
 }
 
-void Sabata_WaitForVariantTrigger(struct Sabata *actor)
+void SabataReaction_KnockbackRelocate(struct Sabata *actor)
 {
     u32 mask;
     u32 flags;
@@ -210,12 +210,12 @@ void Sabata_WaitForVariantTrigger(struct Sabata *actor)
         actor->base.actionTimer++;
 }
 
-void SabataState_UpdateTrigger(struct Sabata *actor)
+void SabataStep_Stagger(struct Sabata *actor)
 {
     struct Sabata *actorData = actor;
     if (Sabata_TakeStepEntry(actor)) {
         Sabata_RequestMove(actor, 9);
-        ActorExtension_ResetState(actorData);
+        Sabata_ClearPendingHit(actorData);
         actorData->hitSpeed = 0x70;
     }
     if (actor->base.actionFinished) {
@@ -224,12 +224,12 @@ void SabataState_UpdateTrigger(struct Sabata *actor)
     actor->base.actionTimer++;
 }
 
-void SabataState_UpdateConditionalTrigger(struct Sabata *actor)
+void SabataStep_Dazed(struct Sabata *actor)
 {
     if (Sabata_TakeStepEntry(actor)) {
         Sabata_RequestMove(actor, 10);
     }
-    if (Sabata_GetAttackActivity(actor)) {
+    if (Sabata_GetHurtKind(actor)) {
         Sabata_EndStep(actor, 2);
     } else if (actor->base.actionFinished) {
         Sabata_FinishStep(actor);

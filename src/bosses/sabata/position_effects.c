@@ -2,7 +2,7 @@
 #include "bosses/sabata/sabata_position_effects.h"
 #include "player/player.h"
 
-void SceneActors_InitConvergingParticles(struct Sabata *actor)
+void Sabata_InitChargeParticles(struct Sabata *actor)
 {
     struct ConvergingEffectState *group = &actor->convergingParticles;
     s32 index;
@@ -18,7 +18,7 @@ void SceneActors_InitConvergingParticles(struct Sabata *actor)
     group->ticks = 0;
 }
 
-void SceneActors_RemoveConvergingParticles(struct Sabata *actor)
+void Sabata_RemoveChargeParticles(struct Sabata *actor)
 {
     s32 index;
     for (index = 0; index < 4; index++)
@@ -39,7 +39,7 @@ static inline s32 scale(s32 v)
     return -((-v) >> 12);
 }
 
-void SceneActors_UpdateConvergingParticles(struct Sabata *actor)
+void Sabata_UpdateChargeParticles(struct Sabata *actor)
 {
     s32 count, index;
     if (!actor->convergingParticles.active)
@@ -75,7 +75,7 @@ static inline s32 random_value(void)
     return *(u16 *)((u8 *)gRandomTable + (gRandomIndex << 1));
 }
 
-void SceneActors_SpawnConvergingParticle(struct Sabata *actor,
+void Sabata_SpawnChargeParticle(struct Sabata *actor,
                                          struct SceneVec *pos)
 {
     if ((++actor->convergingParticles.ticks & 3) == 0) {
@@ -104,7 +104,7 @@ void SceneActors_SpawnConvergingParticle(struct Sabata *actor,
     }
 }
 
-void SabataPosition_SetOffsetPoint(struct Sabata *actor)
+void Sabata_SetChargePoint(struct Sabata *actor)
 {
     actor->chargePoint = actor->base.body.position;
     actor->chargePoint.x -= 20;
@@ -112,7 +112,7 @@ void SabataPosition_SetOffsetPoint(struct Sabata *actor)
     actor->chargePoint.z += 60;
 }
 
-void SceneActors_EmitRandomBursts(struct Sabata *actor)
+void Sabata_EmitSparks(struct Sabata *actor)
 {
     struct AnimSprite *graphics = &actor->graphics;
     struct ContactPackedVector size;
@@ -130,7 +130,7 @@ void SceneActors_EmitRandomBursts(struct Sabata *actor)
     }
 }
 
-int SabataPosition_BeginReaction(struct Sabata *actor, int kind, int damage)
+int Sabata_OnDamage(struct Sabata *actor, int kind, int damage)
 {
     struct SceneActorBody *body = &actor->base.body;
     u32 mask;
@@ -140,7 +140,7 @@ int SabataPosition_BeginReaction(struct Sabata *actor, int kind, int damage)
             actor->lastDamage = damage;
             Sabata_EndStep(actor, 2);
             Sabata_StartStep(actor, 1, 0, 0);
-            Sabata_EnterMove(actor, Sabata_UpdateHitJitter, 0xb);
+            Sabata_EnterMove(actor, SabataMove_Flinch, 0xb);
             Sabata_RequestMove(actor, 0xb);
             break;
         case 2:
@@ -159,7 +159,7 @@ int SabataPosition_BeginReaction(struct Sabata *actor, int kind, int damage)
     return 1;
 }
 
-s32 SabataPosition_TestPath(struct Sabata *actor, struct ContactPosition *destination)
+s32 Sabata_RouteTo(struct Sabata *actor, struct ContactPosition *destination)
 {
     if (Nav_IsPositionInMesh(&actor->route, &actor->base.body.position, destination) &&
         NavMesh_FindRoute(&actor->route, &actor->base.body.position, destination))

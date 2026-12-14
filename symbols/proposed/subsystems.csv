@@ -454,7 +454,7 @@ addr,name,confidence,evidence
 08023F98,SceneActorState_ActivateTarget,low,Tentative role from matched actor layout and control flow in src/fn/sub_08023F98.c
 080247AC,SceneActorState_ResetAfterAnimation16,low,Tentative role from matched actor layout and control flow in src/fn/sub_080247AC.c
 08024AD4,SceneActorState_ResetAfterAnimation23,low,Tentative role from matched actor layout and control flow in src/fn/sub_08024AD4.c
-08024B60,SceneActorState_WaitForFlagClear,low,Tentative role from matched actor layout and control flow in src/fn/sub_08024B60.c
+08024B60,SabataReaction_Knockback,low,Tentative role from matched actor layout and control flow in src/fn/sub_08024B60.c
 08024CE0,SceneActorAnimation_StartDirectional,low,Tentative role from matched actor layout and control flow in src/fn/sub_08024CE0.c
 08024E18,SceneActorAnimation_StartEightDirection,low,Tentative role from matched actor layout and control flow in src/fn/sub_08024E18.c
 08024F2C,SceneActorAnimation_TransitionVariant,medium,Tentative descriptive role from exact C control flow; src/bosses/count/SceneActorAnimation_TransitionVariant.c

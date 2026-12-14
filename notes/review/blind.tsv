@@ -876,45 +876,45 @@ src/bosses/ratatosk/sub_081FB7D8.c	sub_081FB7D8	minor	odd-helper	`static inline 
 src/bosses/ratatosk/sub_081FB808.c	sub_081FB808	natural	naming		b97e9c85f5ed	98f22bff27
 src/bosses/ratatosk/sub_081FB80C.c	sub_081FB80C	minor	parked-constant	Writes `bit = 1; e->motionFlags |= bit;` instead of `e->motionFlags |= 1;`.	6308e0e1e53d	98f22bff27
 src/bosses/ratatosk/sub_081FB828.c	sub_081FB828	natural	naming		44b1c2fbead3	98f22bff27
-src/bosses/sabata/ActorAnimation_UpdateDirectional.c	ActorAnimation_UpdateDirectional	natural	magic-numbers		1971af96b07c	98f22bff27
-src/bosses/sabata/ActorAttachment_PlayEffect.c	ActorAttachment_PlayEffect	natural	magic-numbers		16a9bef953bb	98f22bff27
-src/bosses/sabata/ActorEffect_SpawnAtAngle.c	ActorEffect_SpawnAtAngle	natural	magic-numbers		189dc3233074	98f22bff27
-src/bosses/sabata/ActorEffect_UpdateIdleScript.c	ActorEffect_UpdateIdleScript	contrived	parked-constant,value-reuse,pointer-temp	`u32 mask = 4;` and `scriptsActor->scripts[scriptsActor->decisionMode] = busy;` park a literal and store a known-zero value through an alias of actor.	3fc3c865e805	6f936168a8
-src/bosses/sabata/SabataPosition_FindTrackedPointInBounds.c	SabataPosition_FindTrackedPointInBounds	contrived	cast-noise,odd-helper,control-flow	Reads `(u32 *)address` computed from `bytes + 0x110` and `i * 4` through the `ReadPositionReference` helper, then sets an `inside` flag and tests it instead of returning directly.	758b70949925	98f22bff27
-src/bosses/sabata/Sabata_AdvanceStepFromScript.c	Sabata_AdvanceStepFromScript	minor	parked-constant,odd-helper	`cleared = 0;` followed by `actor->locked = cleared;`, plus a one-use `BossTask_SetStep` helper next to a direct `p->requestMode = 1;`.	18199c74c10e	6f936168a8
+src/bosses/sabata/SabataMove_Stand.c	ActorAnimation_UpdateDirectional	natural	magic-numbers		1971af96b07c	98f22bff27
+src/bosses/sabata/Sabata_ShowEmote.c	ActorAttachment_PlayEffect	natural	magic-numbers		16a9bef953bb	98f22bff27
+src/bosses/sabata/Sabata_PlaceSpinEffect.c	ActorEffect_SpawnAtAngle	natural	magic-numbers		189dc3233074	98f22bff27
+src/bosses/sabata/SabataScript_Stage.c	ActorEffect_UpdateIdleScript	contrived	parked-constant,value-reuse,pointer-temp	`u32 mask = 4;` and `scriptsActor->scripts[scriptsActor->decisionMode] = busy;` park a literal and store a known-zero value through an alias of actor.	3fc3c865e805	6f936168a8
+src/bosses/sabata/Sabata_FindPlayerInBox.c	SabataPosition_FindTrackedPointInBounds	contrived	cast-noise,odd-helper,control-flow	Reads `(u32 *)address` computed from `bytes + 0x110` and `i * 4` through the `ReadPositionReference` helper, then sets an `inside` flag and tests it instead of returning directly.	758b70949925	98f22bff27
+src/bosses/sabata/Sabata_ScriptAdvanceStage.c	Sabata_AdvanceStepFromScript	minor	parked-constant,odd-helper	`cleared = 0;` followed by `actor->locked = cleared;`, plus a one-use `BossTask_SetStep` helper next to a direct `p->requestMode = 1;`.	18199c74c10e	6f936168a8
 src/bosses/sabata/Sabata_ApplyPendingDamage.c	Sabata_ApplyPendingDamage	contrived	value-reuse,cast-noise,parked-constant	`s16 clearedHealth[1];` / `clearedHealth[0] = 0;` / `*health = clearedHealth[0];` and `callback = (u32)Sabata_UpdateRemovalSequence;` shape the code only for the compiler.	2b9f2b1a7787	6f936168a8
-src/bosses/sabata/Sabata_CanStartAttack.c	Sabata_CanStartAttack	natural	magic-numbers		2860eaa4e484	98f22bff27
+src/bosses/sabata/Sabata_CanBeStaggered.c	Sabata_CanStartAttack	natural	magic-numbers		2860eaa4e484	98f22bff27
 src/bosses/sabata/Sabata_ConfigureAttackCollider.c	Sabata_ConfigureAttackCollider	minor	parked-constant	Writes `u32 mask = 0x100; collider->flags |= mask;` instead of the literal at the site.	7599e6ed0b94	98f22bff27
 src/bosses/sabata/Sabata_CreateFromScript.c	Sabata_CreateFromScript	natural	magic-numbers		7c76c941c2ca	98f22bff27
-src/bosses/sabata/Sabata_FindNearbyAttackPosition.c	Sabata_FindNearbyAttackPosition	natural			a3a73e218269	98f22bff27
-src/bosses/sabata/Sabata_GetAttackActivity.c	Sabata_GetAttackActivity	contrived	control-flow,parked-constant	`active: return 1;` is reached by `goto active;` with `mask = 1;` parked in a local.	f51751c14e20	6f936168a8
-src/bosses/sabata/Sabata_InitStateDispatch.c	Sabata_InitStateDispatch	natural	naming,magic-numbers		d58c69787174	98f22bff27
-src/bosses/sabata/Sabata_ResetAndRunPhaseCallback.c	Sabata_ResetAndRunPhaseCallback	natural	naming		5096258e5cf3	98f22bff27
-src/bosses/sabata/Sabata_ResetAttackSequence.c	Sabata_ResetAttackSequence	natural	magic-numbers		e42738a33dfd	98f22bff27
-src/bosses/sabata/Sabata_RunGuardedPhaseCallback.c	Sabata_RunGuardedPhaseCallback	natural			356f371326b3	98f22bff27
-src/bosses/sabata/Sabata_RunPhaseEntryCallback.c	Sabata_RunPhaseEntryCallback	natural			72b65c5c3ca5	66909f941e
-src/bosses/sabata/Sabata_RunPhaseExitCallback.c	Sabata_RunPhaseExitCallback	natural			ef236fea6055	66909f941e
-src/bosses/sabata/Sabata_RunUnpausedStateCallback.c	Sabata_RunUnpausedStateCallback	natural			96e8600f5ee5	98f22bff27
-src/bosses/sabata/Sabata_RunVariantCallback.c	Sabata_RunVariantCallback	natural			2a945df4c725	66909f941e
-src/bosses/sabata/Sabata_SelectCombatAction.c	Sabata_SelectCombatAction	contrived	control-flow,value-reuse,cast-noise,magic-numbers	`goto random_fallback;` jumps into another case's else block, and `zero = 0;` / `if (*(u16 *)&p->action == 0) {` with `goto callback;` into the tail.	7cbd84f4bd6e	6f936168a8
+src/bosses/sabata/Sabata_FindStimulus.c	Sabata_FindNearbyAttackPosition	natural			a3a73e218269	98f22bff27
+src/bosses/sabata/Sabata_GetHurtKind.c	Sabata_GetAttackActivity	contrived	control-flow,parked-constant	`active: return 1;` is reached by `goto active;` with `mask = 1;` parked in a local.	f51751c14e20	6f936168a8
+src/bosses/sabata/Sabata_StartRequestedMove.c	Sabata_InitStateDispatch	natural	naming,magic-numbers		d58c69787174	98f22bff27
+src/bosses/sabata/Sabata_RunController.c	Sabata_ResetAndRunPhaseCallback	natural	naming		5096258e5cf3	98f22bff27
+src/bosses/sabata/Sabata_ResetPalette.c	Sabata_ResetAttackSequence	natural	magic-numbers		e42738a33dfd	98f22bff27
+src/bosses/sabata/Sabata_RunAiMode.c	Sabata_RunGuardedPhaseCallback	natural			356f371326b3	98f22bff27
+src/bosses/sabata/Sabata_RunReactionMode.c	Sabata_RunPhaseEntryCallback	natural			72b65c5c3ca5	66909f941e
+src/bosses/sabata/Sabata_RunScriptMode.c	Sabata_RunPhaseExitCallback	natural			ef236fea6055	66909f941e
+src/bosses/sabata/Sabata_RunMove.c	Sabata_RunUnpausedStateCallback	natural			96e8600f5ee5	98f22bff27
+src/bosses/sabata/Sabata_RunReactionStep.c	Sabata_RunVariantCallback	natural			2a945df4c725	66909f941e
+src/bosses/sabata/Sabata_SelectStep.c	Sabata_SelectCombatAction	contrived	control-flow,value-reuse,cast-noise,magic-numbers	`goto random_fallback;` jumps into another case's else block, and `zero = 0;` / `if (*(u16 *)&p->action == 0) {` with `goto callback;` into the tail.	7cbd84f4bd6e	6f936168a8
 src/bosses/sabata/Sabata_SpawnBobbingFormation.c	Sabata_SpawnBobbingFormation	contrived	parked-constant,pointer-temp	`mask = 255;`, `vector = &position;` and `struct FormationActor *q = p;` are parked locals and aliases.	a587991e16c7	6f936168a8
-src/bosses/sabata/Sabata_SpawnDestructionParticles.c	Sabata_SpawnDestructionParticles	natural	magic-numbers		131725d93869	98f22bff27
+src/bosses/sabata/Sabata_SpawnHitSparks.c	Sabata_SpawnDestructionParticles	natural	magic-numbers		131725d93869	98f22bff27
 src/bosses/sabata/Sabata_TakeReachedTarget.c	Sabata_TakeReachedTarget	natural			d9d565cd6db9	98f22bff27
-src/bosses/sabata/Sabata_TestPlayerInAttackArea.c	Sabata_TestPlayerInAttackArea	natural			c30008f74632	98f22bff27
-src/bosses/sabata/Sabata_UpdateFlaggedRecovery.c	Sabata_UpdateFlaggedRecovery	natural	magic-numbers		078994fac1c9	98f22bff27
+src/bosses/sabata/Sabata_RouteToPlayer.c	Sabata_TestPlayerInAttackArea	natural			c30008f74632	98f22bff27
+src/bosses/sabata/SabataReaction_Flinch.c	Sabata_UpdateFlaggedRecovery	natural	magic-numbers		078994fac1c9	98f22bff27
 src/bosses/sabata/Sabata_UpdateFrame.c	Sabata_UpdateFrame	contrived	pointer-temp,cast-noise,decl-order,magic-numbers	`struct SabataTick *owner = p;` aliases the parameter and the body mixes `p->` and `owner->`, with `struct Sprite *base = &owner->sprite;` inside the loop and `(struct StateActor *)p` casts.	6cd95da48aca	66909f941e
 src/bosses/sabata/Sabata_UpdatePresentation.c	Sabata_UpdatePresentation	contrived	control-flow,pointer-temp	`if (val) { ActorShadow_Enable(q->shadow); ... } else { ActorShadow_Enable(q->shadow); ... }` has identical branches, and `grounded = &p->special;` is assigned in all three arms.	ab4453137206	6f936168a8
-src/bosses/sabata/Sabata_UpdateSequencePalette.c	Sabata_UpdateSequencePalette	natural	magic-numbers		8ed64c877b04	98f22bff27
-src/bosses/sabata/SceneActorState_WaitForFlagClear.c	SceneActorState_WaitForFlagClear	natural	magic-numbers		b785b059801d	98f22bff27
-src/bosses/sabata/SceneActor_DestroyComponents.c	SceneActor_DestroyComponents	natural			01849517ee93	98f22bff27
-src/bosses/sabata/SceneActor_UpdateUnlessPaused.c	SceneActor_UpdateUnlessPaused	natural			5efbab9cdf15	98f22bff27
-src/bosses/sabata/SceneActors_ConsumePendingSignal.c	SceneActors_ConsumePendingSignal	natural			4d35143a2d13	66909f941e
-src/bosses/sabata/SceneActors_DispatchSubtypeHandler.c	SceneActors_DispatchSubtypeHandler	natural			f9edd21314af	66909f941e
+src/bosses/sabata/Sabata_UpdatePalette.c	Sabata_UpdateSequencePalette	natural	magic-numbers		8ed64c877b04	98f22bff27
+src/bosses/sabata/SabataReaction_Knockback.c	SceneActorState_WaitForFlagClear	natural	magic-numbers		b785b059801d	98f22bff27
+src/bosses/sabata/Sabata_Destroy.c	SceneActor_DestroyComponents	natural			01849517ee93	98f22bff27
+src/bosses/sabata/Sabata_Update.c	SceneActor_UpdateUnlessPaused	natural			5efbab9cdf15	98f22bff27
+src/bosses/sabata/Sabata_TakeFrontalContact.c	SceneActors_ConsumePendingSignal	natural			4d35143a2d13	66909f941e
+src/bosses/sabata/Sabata_RunScriptStep.c	SceneActors_DispatchSubtypeHandler	natural			f9edd21314af	66909f941e
 src/bosses/sabata/SceneActors_GetDefaultRadius.c	SceneActors_GetDefaultRadius	natural			84c003b2038b	98f22bff27
-src/bosses/sabata/SceneActors_SetParticleControlMode.c	SceneActors_SetParticleControlMode	natural			a207eebc0092	66909f941e
-src/bosses/sabata/SceneActors_UpdateTransitionToState14.c	SceneActors_UpdateTransitionToState14	minor	parked-constant	Writes `u32 state = 0xe; actor->state = state;` instead of the literal.	d366874ca296	98f22bff27
-src/bosses/sabata/SceneActors_UpdateTransitionToState15.c	SceneActors_UpdateTransitionToState15	minor	parked-constant	Writes `u32 state = 0xF; actor->state = state;` instead of the literal.	659bc7315310	98f22bff27
-src/bosses/sabata/SceneActors_UpdateTransitionToState16.c	SceneActors_UpdateTransitionToState16	minor	parked-constant	Writes `u32 state = 0x10; actor->state = state;` instead of the literal.	732316007208	98f22bff27
+src/bosses/sabata/Sabata_ShakeCamera.c	SceneActors_SetParticleControlMode	natural			a207eebc0092	66909f941e
+src/bosses/sabata/SabataScript_Turn.c	SceneActors_UpdateTransitionToState14	minor	parked-constant	Writes `u32 state = 0xe; actor->state = state;` instead of the literal.	d366874ca296	98f22bff27
+src/bosses/sabata/SabataScript_Charge.c	SceneActors_UpdateTransitionToState15	minor	parked-constant	Writes `u32 state = 0xF; actor->state = state;` instead of the literal.	659bc7315310	98f22bff27
+src/bosses/sabata/SabataScript_EndCharge.c	SceneActors_UpdateTransitionToState16	minor	parked-constant	Writes `u32 state = 0x10; actor->state = state;` instead of the literal.	732316007208	98f22bff27
 src/bosses/sabata/attacks.c	ActorEffect_InitializeOffset	contrived	pointer-temp,cast-noise,value-reuse	Aliases `volume = actor`, builds the origin through `SetProjectileOrigin((s16 *)&pos, ...)` with `s32 zero; ... pos[3] = zero;` and recomputes `ProjectileDirection(volume)` twice.	e1d261596c33	98f22bff27
 src/bosses/sabata/attacks.c	ActorEffect_UpdateTimedSequence	contrived	value-reuse,control-flow	Passes `actor->phase` into `UpdateSequence(actor, u32 complete)` as a flag then writes `actor->timer = complete;` and tests `if (complete == 0)` around the whole body.	09c7d004a897	98f22bff27
 src/bosses/sabata/attacks.c	Sabata_UpdateImpactSlide	contrived	value-reuse,pointer-temp	Has `else { actor->speed = 0; ... }` inside `if (actor->speed)` and mixes `actor->speed` with `volume->speed` aliases; chose the harsher verdict.	d9f4ff815ccf	98f22bff27

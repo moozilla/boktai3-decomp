@@ -248,10 +248,10 @@ static inline void Sabata_EnterMovePhase(struct Sabata *sabata, u8 phase)
 }
 
 void Sabata_EndStep(struct Sabata *, s32 outcome);
-void ActorEffect_InitializeOffset(struct Sabata *);
-void ActorEffect_UpdateTimedSequence(struct Sabata *);
-void Sabata_UpdateRepeatedShot(struct Sabata *);
-void Sabata_UpdatePursuitSpin(struct Sabata *, s32);
-void Sabata_UpdateImpactSlide(struct Sabata *);
-void Sabata_UpdateKnockbackLanding(struct Sabata *, s32);
+void Sabata_FireProjectile(struct Sabata *);
+void SabataMove_Dazed(struct Sabata *);
+void SabataMove_Shoot(struct Sabata *);
+void SabataMove_Spin(struct Sabata *, s32);
+void SabataMove_Stagger(struct Sabata *);
+void SabataMove_Knockback(struct Sabata *, s32);
 #endif
