@@ -76,7 +76,7 @@ struct DepartureActor {
     s32 motionState;
     u32 endingPhase;
     s32 playerIndex;
-    u32 unknown3A4;
+    u32 backgroundResource; /* the tile layer loaded by VanargandHead_InitBackgroundAndMotion */
     u16 flashPalette[16], foregroundPalette[16], accentPalette[16];
     u16 fadeFrom[4][16], fadeTo[4][16], savedPalettes[4][16];
     s32 setting;
