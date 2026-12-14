@@ -93,6 +93,8 @@
 //                       written to OUTDIR/cov-NAME.* in addition to the totals
 //   portcov-v3 N MODE   compare N input polls to OUTDIR/portcov-expected.bin
 //                       MODE is check or trace. Trace ends at the final observation.
+//   covstage            let covcall/covblock run without portcov-v3 (no comparison; after fasttick),
+//                       to stage a recipe's scene for probes
 //   covcall TICK PROC [ARG...]   call a loaded GCL procedure on the first
 //                       scheduler entry after the zero-based input poll TICK
 //   covblock TICK ADDR HEX  write a synthesized GCL block (hex bytes) at the EWRAM
@@ -445,6 +447,7 @@ static struct {
 	long task_first, task_last;
 	unsigned task_id, task_pos, task_width, task_hp;
 	long polls;
+	int stage_only; /* "covstage": run covcall/covblock without a comparison */
 	enum CovStatus status;
 	struct CovCall {
 		long tick;
@@ -1116,7 +1119,7 @@ static bool cov_block(const struct CovCall* call, uint32_t scheduler) {
 }
 
 static void cov_scheduler(uint32_t pc) {
-	if (!cov.expected || pc != 0x0821A054 || cpu->executionMode != MODE_THUMB) return;
+	if (!(cov.expected || cov.stage_only) || pc != 0x0821A054 || cpu->executionMode != MODE_THUMB) return;
 	while (cov.applied < cov.count && cov.calls[cov.applied].tick < tick_total) {
 		const struct CovCall* call = &cov.calls[cov.applied];
 		if (call->tick + 1 != tick_total || !(call->block ? cov_block(call, pc) : cov_call(call, pc))) {
@@ -1405,10 +1408,17 @@ int main(int argc, char** argv) {
 			cov.observed = fopen(path, "wb");
 			if (!cov.expected || !cov.observed) { perror("portcov-v3"); return 1; }
 		}
+		else if (!strcmp(cmd, "covstage")) {
+			/* Staging without a port comparison: covcall/covblock lines that follow run
+			 * their procedures and blocks at their polls; nothing is compared. */
+			if (cov.expected || !fast_tick_pc) return 1;
+			cov.stage_only = 1;
+			cov.polls = LONG_MAX;
+		}
 		else if (!strcmp(cmd, "covcall")) {
 			char* end;
 			long tick = strtol(a1, &end, 10);
-			if (!cov.expected || *end || tick < 0 || tick >= cov.polls - 1 || tick_total ||
+			if (!(cov.expected || cov.stage_only) || *end || tick < 0 || tick >= cov.polls - 1 || tick_total ||
 			    (cov.count && tick < cov.calls[cov.count - 1].tick)) return 1;
 			unsigned long procedure = strtoul(a2, &end, 10);
 			if (*end || !procedure || procedure > 65535) return 1;
@@ -1432,7 +1442,7 @@ int main(int argc, char** argv) {
 		else if (!strcmp(cmd, "covblock")) {
 			char* end;
 			long tick = strtol(a1, &end, 10);
-			if (!cov.expected || *end || tick < 0 || tick >= cov.polls - 1 || tick_total ||
+			if (!(cov.expected || cov.stage_only) || *end || tick < 0 || tick >= cov.polls - 1 || tick_total ||
 			    (cov.count && tick < cov.calls[cov.count - 1].tick)) return 1;
 			unsigned long block = strtoul(a2, &end, 16);
 			if (*end || (block & 3) || block < COV_STAGE_BLOCKS || block >= COV_STAGE_BLOCKS_END) return 1;
