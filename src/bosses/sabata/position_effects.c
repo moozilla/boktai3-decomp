@@ -138,22 +138,22 @@ int Sabata_OnDamage(struct Sabata *actor, int kind, int damage)
         case 0:
             actor->base.health += damage;
             actor->lastDamage = damage;
-            Sabata_EndStep(actor, 2);
-            Sabata_StartStep(actor, 1, 0, 0);
-            Sabata_EnterMove(actor, SabataMove_Flinch, 0xb);
-            Sabata_RequestMove(actor, 0xb);
+            Sabata_EndStep(actor, SABATA_OUTCOME_HURT);
+            Sabata_StartStep(actor, SABATA_MODE_REACTION, 0, SABATA_REACTION_FLINCH);
+            Sabata_EnterMove(actor, SabataMove_Flinch, SABATA_MOVE_FLINCH);
+            Sabata_RequestMove(actor, SABATA_MOVE_FLINCH);
             break;
         case 2:
-            Sabata_StartStep(actor, 1, 0, 1);
-            Sabata_RequestMove(actor, 0xc);
+            Sabata_StartStep(actor, SABATA_MODE_REACTION, 0, SABATA_REACTION_KNOCKBACK);
+            Sabata_RequestMove(actor, SABATA_MOVE_KNOCKBACK);
             actor->hitDirection = body->direction + 0x80;
             break;
         case 1:
             actor->hitDirection = actor->base.players[0]->unk2D;
             mask = 2;
             actor->base.actionFlags |= mask;
-            Sabata_StartStep(actor, 1, 0, 3);
-            Sabata_RequestMove(actor, 0xd);
+            Sabata_StartStep(actor, SABATA_MODE_REACTION, 0, SABATA_REACTION_DEFEAT);
+            Sabata_RequestMove(actor, SABATA_MOVE_DEFEAT);
             break;
     }
     return 1;

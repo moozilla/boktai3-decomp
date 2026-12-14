@@ -79,13 +79,13 @@ int Sabata_ApplyPendingDamage(struct Sabata *p)
         if (base->health <= 0) {
             base->health = 0;
             SceneActorState_SetFlags(base, 2);
-            SceneActorState_EnterAction(base, SabataMove_Defeat, 0xd);
+            SceneActorState_EnterAction(base, SabataMove_Defeat, SABATA_MOVE_DEFEAT);
             return 1;
         }
         if (knockback) {
             base->actionFlags |= 1;
-            SceneActorState_StartAction(base, 1, 0, 2);
-            SceneActorState_EnterAction(base, SabataMove_Knockback, 0xc);
+            SceneActorState_StartAction(base, SABATA_MODE_REACTION, 0, SABATA_REACTION_KNOCKBACK_RELOCATE);
+            SceneActorState_EnterAction(base, SabataMove_Knockback, SABATA_MOVE_KNOCKBACK);
             return 1;
         }
     }

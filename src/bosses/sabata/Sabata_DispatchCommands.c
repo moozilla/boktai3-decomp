@@ -16,17 +16,17 @@ void Sabata_DispatchCommands(struct Sabata *p)
             SceneMessages_SetPendingTrigger(receiver, command);
             switch (command->opcode) {
                 case 1:
-                    Sabata_StartStep(p, 0, 0, 0);
+                    Sabata_StartStep(p, SABATA_MODE_AI, 0, SABATA_STEP_WAIT);
                     break;
                 case 5:
                     p->base.savedFacing = (command->mode + 5) << 5;
-                    Sabata_StartStep(p, 2, 0, 1);
+                    Sabata_StartStep(p, SABATA_MODE_SCRIPT, 0, SABATA_SCRIPT_TURN);
                     break;
                 case 27:
-                    Sabata_StartStep(p, 2, 0, 2);
+                    Sabata_StartStep(p, SABATA_MODE_SCRIPT, 0, SABATA_SCRIPT_CHARGE);
                     break;
                 case 28:
-                    Sabata_StartStep(p, 2, 0, 3);
+                    Sabata_StartStep(p, SABATA_MODE_SCRIPT, 0, SABATA_SCRIPT_END_CHARGE);
                     break;
             }
             i++;

@@ -93,7 +93,7 @@ void Sabata_SelectStep(struct Sabata *p)
     struct Sabata *q = p;
     u32 zero;
     if (Sabata_TakeFrontalContact(p))
-        Sabata_EndStep(p, 4);
+        Sabata_EndStep(p, SABATA_OUTCOME_FRONTAL_CONTACT);
     if (!p->stepDone && !p->stepOutcome)
         goto callback;
     switch (p->stage) {
@@ -102,7 +102,7 @@ void Sabata_SelectStep(struct Sabata *p)
                 if (*SummonAddress(p, 0)) {
                     SetSpecial(p, 1);
                     Sabata_QueueCombatAction(p, 2, 0);
-                    p->base.actionAnimation = 1;
+                    p->base.actionAnimation = SABATA_MOVE_STAND;
                 } else {
                     p->stage = 1;
                     Sabata_QueueCombatAction(p, 0, 8);
@@ -259,7 +259,7 @@ void Sabata_SelectStep(struct Sabata *p)
                 if (*SummonAddress(p, 1)) {
                     p->base.locked = 1;
                     Sabata_QueueCombatAction(p, 2, 0);
-                    p->base.actionAnimation = 1;
+                    p->base.actionAnimation = SABATA_MOVE_STAND;
                 } else {
                     p->stage = 2;
                     Sabata_QueueCombatAction(p, 0, 10);

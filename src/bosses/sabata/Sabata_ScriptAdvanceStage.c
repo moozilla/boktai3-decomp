@@ -17,13 +17,13 @@ void Sabata_ScriptAdvanceStage(void)
     if (p) {
         if (p->stage == 0) {
             p->stage = 1;
-            SceneActorState_StartAction(actor, 0, 0, 8);
+            SceneActorState_StartAction(actor, SABATA_MODE_AI, 0, SABATA_STEP_LAY_HAZARDS);
         } else if (p->stage == 1) {
             BossTask_SetStep(p, 2);
-            SceneActorState_StartAction(actor, 0, 0, 10);
+            SceneActorState_StartAction(actor, SABATA_MODE_AI, 0, SABATA_STEP_SUMMON);
         } else {
             BossTask_SetStep(p, 0);
-            SceneActorState_StartAction(actor, 0, 0, 3);
+            SceneActorState_StartAction(actor, SABATA_MODE_AI, 0, SABATA_STEP_PATROL);
         }
         cleared = 0;
         actor->locked = cleared;
