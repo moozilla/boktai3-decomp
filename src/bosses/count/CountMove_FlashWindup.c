@@ -25,7 +25,7 @@ void CountMove_FlashWindup(struct StateActor *p, int tick)
     }
     if (count->fightKind != 3)
         SceneActorState_SetFlags(p, 0x100000);
-    if (count->unknown382) {
+    if (count->windupTremble) {
         count->shakeStrength = tick >> 6;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         count->shakeAngle = *(u16 *)(RANDOM_TABLE_ADDR + (gRandomIndex << 1));

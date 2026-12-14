@@ -190,7 +190,7 @@ struct Count {
     s16 routeShotAmount, routeShotKind;    /* 0x378: script C (2nd, 3rd) */
     s16 travelShotPower, travelShotCost;   /* 0x37C: script f */
     s16 contactStatHundredths; /* 0x380: script S */
-    u8 unknown382;             /* read by the flash windup only */
+    u8 windupTremble;           /* 0x382: shakes him during the flash windup; no writer found */
     u8 trackedPlayerEscaped;   /* 0x383: set after enough facing changes in the grab */
     u8 barrierCount;           /* 0x384: 4 at start; Count_DecrementBarrierCount */
     u8 retreatFrames;          /* 0x385: the dying Count's slide back home */

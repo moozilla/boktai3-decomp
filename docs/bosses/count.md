@@ -68,8 +68,8 @@ ends, which the step reads.
 
 ## The fight (AI mode)
 
-1. `CountAi_Wait`: face the player for `recoveryTimer` frames (90 after most attacks, 30
-   after swings and the knockback; 0 when engine flag 0x1000 is set), then take the next
+1. `CountAi_Wait`: face the player for `recoveryTimer` frames (90 after most attacks, 150
+   after the impact hazard, 30 after swings, the charge slide and the knockback; measured 90 and 150; 0 when engine flag 0x1000 is set), then take the next
    pattern step (`Count_StepPatternForFight`) and pick a glide target
    (`Count_PickGlideTarget`).
 2. `CountAi_Glide`: rise if standing, glide there (`CountMove_Glide`), then
@@ -77,7 +77,7 @@ ends, which the step reads.
 3. `Count_SelectAttack`: a pending flash request goes first (`COUNT_AI_FLASH`). Otherwise the
    pattern step picks the attack. "Health ratio" is `base.healthRatio`, health * 128 / maxHealth,
    computed by the shared boss code (`SceneActors_SetHealthLimits`, `SceneActors_SetHealth`,
-   `SceneActors_UpdateTargetMetrics`); 63 or less means half health or below:
+   `SceneActors_UpdateTargetMetrics`); 63 or less means below half health (64 is exactly half):
 
 | Step | Attack |
 |---|---|
@@ -94,7 +94,7 @@ The patterns (`sCountPatternKind0` to `3`, by fight kind) hold four rows of eigh
 nothing ever writes `patternRow`, so only row 0 plays (an original-game bug, `docs/BUGS.md` L58).
 In the Lifeless Town fight (kind 0) the Count therefore repeats, for the whole fight: bat shot,
 bat shot, draw back and dash, draw back and dash, impact hazard, bat shot, impact hazard, then the
-swarm (the flash at half health or below). Measured: 48 steps over 15,000 frames, always row 0.
+swarm (the flash below half health). Measured: 48 steps over 15,000 frames, always row 0.
 
 * **Dash and grab.** `CountAi_Dash` charges for up to 160 frames (`CountMove_Dash`). With
   `grabEnabled` it scans a box ahead (`Count_FindPlayerInBox`); a player inside is seized
@@ -116,9 +116,12 @@ swarm (the flash at half health or below). Measured: 48 steps over 15,000 frames
   (`Count_QueueDamage`), and enough of that ends the swarm
   (`Count_RequestContactPoolClear`). He reappears at a position
   (`Count_ReappearAt`, `CountAi_Reappear`).
-* **Flash.** `CountAi_Flash` plays the flash windup (`CountMove_FlashWindup`): a bat layer
-  covers the screen (`BackgroundFlash_*`) and drains the player wherever he stands until the
-  windup ends or the Count is staggered. Form flag H picks the alternating flash.
+* **Flash.** `CountAi_Flash` plays the flash windup (`CountMove_FlashWindup`): from frame 10 a bat
+  layer covers the screen (`BackgroundFlash_*`, `src/effects/screen/background_flash/`), whose
+  update hits the player wherever he stands (`BackgroundFlash_EmitEffect`: a contact from the
+  effect sources `flashSourceA`/`B`, script `a`) until the windup ends after
+  `flashWindupFrames` or the Count is staggered (during the windup every damaging hit counts
+  toward `hitThreshold`). Form flag H picks the alternating flash.
 
 ## Damage and defeat
 
@@ -180,13 +183,13 @@ with life frozen, with probes on `Count_UpdateController` and `Count_StepPattern
 requested the move the tables say (wait -> face player; glide -> rise, glide; bat shot -> bat
 shot; draw back -> dash -> charge slide; vanish -> hidden for about 660 frames -> reappear).
 `COUNT_MOVE_RISE_OR_LAND` toggled `floating` and raised him 81 units or lowered him 66; the
-glide covered about 1,000 units in 67 frames; the dash went 40-55 units a frame; each draw-back
+glide covered about 1,000 units in 67 frames; the dash went about 40 units a frame; each draw-back
 moved him about 190 units opposite to the dash that followed.
 
 ## Unknowns
 
 * `COUNT_FORM_T` (script `-T`) has no reader found.
-* Base fields `unkA1`, `unknown18`, and Count fields `unknown382`, `unknown386`: no meaning yet.
+* Base fields `unkA1`, `unknown18`, and Count field `unknown386`: no meaning yet. `windupTremble` (0x382) makes the flash windup shake him, but nothing sets it.
 * The poses (`CountMove_RestPose`, `_ReleasePose`, `_SpecialPose`, `_Anchored`,
   `_Unmirrored`, `_Blink`) are only reached from scene commands; their names describe the
   code, not the cutscene moment.
