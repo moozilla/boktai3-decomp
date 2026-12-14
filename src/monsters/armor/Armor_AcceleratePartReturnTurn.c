@@ -8,7 +8,7 @@ void Armor_AcceleratePartReturnTurn(struct ArmorLaunchPart *p)
     for (i = 0; i < (s8)p->done; i++) {
         p->rotation += p->turnDirection;
         if (p->rotation == 0x80) {
-            ArmorLaunchPart_SetAction(p, 1, 1);
+            ArmorLaunchPart_SetAction(p, 1, ARMOR_PART_ACTION_ORBIT);
             return;
         }
     }

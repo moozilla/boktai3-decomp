@@ -96,9 +96,15 @@ struct ArmorLaunchGroup {
 typedef char ArmorLaunchPartSize[(sizeof(struct ArmorLaunchPart) == 0x1E4) ? 1 : -1];
 typedef char ArmorLaunchGroupSize[(sizeof(struct ArmorLaunchGroup) == 0x5C8) ? 1 : -1];
 
-enum {
-    ARMOR_PART_ACTION_ORBIT = 1,
-    ARMOR_PART_ACTION_FLASH = 5,
+/* ArmorLaunchPart.action: index into sArmorPartStateCallbacks (Armor_UpdatePart). */
+enum ArmorPartAction {
+    ARMOR_PART_ACTION_STRETCH = 0,  /* Armor_InitPartStretch: stretch out, then orbit */
+    ARMOR_PART_ACTION_ORBIT = 1,    /* Armor_StartPartOrbitMotion: circle the Armor */
+    ARMOR_PART_ACTION_SPIN = 2,     /* Armor_StartPartSpinMotion */
+    ARMOR_PART_ACTION_RETURN = 3,   /* Armor_StartPartReturnMotion */
+    ARMOR_PART_ACTION_APPROACH = 4, /* Armor_StartPartApproachMotion: fly at the player */
+    ARMOR_PART_ACTION_FLASH = 5,    /* Armor_UpdatePartFlash: blink out */
+    ARMOR_PART_ACTION_DESCENT = 6,  /* Armor_InitPartDescent: fall onto the player */
 };
 
 /* Set a part's active state and queue its next action. */

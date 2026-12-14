@@ -10,7 +10,7 @@ void SpriteColliderGroup_ResetActiveParts(struct ArmorLaunchGroup *p)
         struct ArmorLaunchState *parts = (struct ArmorLaunchState *)&p->parts[0].flags;
 
         if (parts[i].active) {
-            ArmorLaunchState_SetAction(&parts[i], 1, 5);
+            ArmorLaunchState_SetAction(&parts[i], 1, ARMOR_PART_ACTION_FLASH);
             changed = 1;
         }
     }

@@ -14,6 +14,6 @@ void Armor_UpdatePartWaveZReturn(struct ArmorLaunchPart *p)
     p->position.z = p->start.z + Div(p->delta.z * p->timer, 128) + wave;
     if (--p->timer == 0) {
         p->rotation = 0x80;
-        ArmorLaunchPart_SetAction(p, 1, 1);
+        ArmorLaunchPart_SetAction(p, 1, ARMOR_PART_ACTION_ORBIT);
     }
 }
