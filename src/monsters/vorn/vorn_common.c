@@ -552,7 +552,7 @@ u8 Vorn_BeginEvade(struct Vorn *actor, u32 reset)
     field = &actor->chase.base.behaviorFlags;
     mask = ~16;
     *field &= mask;
-    Chase_SetBehavior(&actor->chase, 15);
+    Chase_SetBehavior(&actor->chase, VORN_ACTION_RUN_ROUTE);
     SceneActorChase_SetControl(&actor->chase, actor->chase.base.onStanding, 0);
     MonsterInit_SetMotionControl(&actor->chase, Vorn_UpdateEvadeWatch, 37);
     bit = 4;
@@ -934,7 +934,7 @@ static inline void Vorn_ResetContext(struct Vorn *vorn)
     control = &vorn->chase.group.common.control;
     if (Vorn_ActorFlags(vorn, 0x200000)) {
         u32 *state = &vorn->chase.base.statusFlags;
-        s32 mask = ~0x1000000;
+        s32 mask = ~ROOM_ACTOR_STATUS_INTERACTING;
         *state = mask & (*state);
         {
             s32 mask = ~0x200;
@@ -1117,7 +1117,7 @@ static inline void Vorn_Resume(struct Vorn *input, struct SceneActorChaseGroup *
     {
         struct SceneActorRegistryControl *control = &actor->chase.group.common.control;
         if (Vorn_MaskLow(actor, 0x200000)) {
-            SceneActorChase_ClearWordFlags(flags, 0x1000000);
+            SceneActorChase_ClearWordFlags(flags, ROOM_ACTOR_STATUS_INTERACTING);
             Chase_ClearBits(&actor->chase.base.motionFlags, 0x200);
             {
                 control->mode = 0;
@@ -1353,7 +1353,7 @@ u8 Vorn_SelectHitRecovery(struct ChaseActor *actor)
     if (actor->base.hitReactionFlags & 0xC0000) {
         SceneActorChase_SetControl(actor, actor->base.onReaction, 0x12);
         Chase_SetState(actor, 3, 0, 0);
-        SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x1000000);
+        SceneActorChase_ClearWordFlags(&actor->base.statusFlags, ROOM_ACTOR_STATUS_INTERACTING);
         return 1;
     }
     {

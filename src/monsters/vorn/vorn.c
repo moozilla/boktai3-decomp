@@ -746,7 +746,7 @@ void Vorn_ResumeReactionRoute(struct ChaseActor *actor)
         ActorStatus_ClearTrackingFlags(&actor->base.tracking, 0x18);
         control = &actor->group.common.control;
         if (SceneActorTurn_ActorFlags(actor, 0x200000)) {
-            SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x1000000);
+            SceneActorChase_ClearWordFlags(&actor->base.statusFlags, ROOM_ACTOR_STATUS_INTERACTING);
             SceneActorChase_ClearFlagComponent(motion, 0x200);
             control->mode = 0;
             control->targetId = 0;
@@ -896,7 +896,7 @@ s32 Vorn_TryRestorePatrolRoute(struct ChaseActor *actor)
     restoreBits = SceneActorTurn_ActorFlags(actor, 0x200000);
     flags = &actor->base.statusFlags;
     if (restoreBits) {
-        k2 = 0x1000000;
+        k2 = ROOM_ACTOR_STATUS_INTERACTING;
         *flags &= ~k2;
         Chase_ClearBits(&actor->base.motionFlags, 0x200);
         control->mode = 0;
