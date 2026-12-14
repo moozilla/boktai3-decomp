@@ -90,7 +90,7 @@ static inline u8 Vg_TrackEnded(struct VanargandPairAttack *actor)
         ended = 1;
     return ended;
 }
-static inline void Vg_SetPosition(struct SceneVec *out, s32 x, s32 y, s32 z)
+static inline void Vg_SetPosition(struct ContactPosition *out, s32 x, s32 y, s32 z)
 {
     out->x = x;
     out->y = y;
@@ -173,7 +173,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
     struct VanargandAnimationParts *sub = (struct VanargandAnimationParts *)&p->animation;
     u8 result;
     struct ContactPosition org;
-    struct SceneVec org2;
+    struct ContactPosition org2;
     s32 radius, heading;
     s32 angle;
     u32 sequenceEnded;
@@ -190,8 +190,8 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
     if (result)
         return;
 
-    if (p->pending) {
-        p->pending = result;
+    if (p->stateEntered) {
+        p->stateEntered = result;
         PairedSceneActor_ApplyToSelectedHalves(self->pair, 3, 0x13);
         p->phase = 1;
         p->timer = result;
@@ -199,7 +199,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
 
     switch (p->phase) {
         case 0:
-            Vanargand_NudgeWorldPositionWithA(&p->position);
+            Vanargand_NudgeWorldPositionWithA(&p->body.position);
             if ((gPadState[0].pressed & R_BUTTON) == 0)
                 return;
             if (gPadState[0].held & A_BUTTON)
@@ -223,7 +223,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
                 org.x += 0x380;
                 org.y = 0x300;
                 org.z += 0x380;
-                MotionTrack_Initialize(&self->track, &p->position,
+                MotionTrack_Initialize(&self->track, &p->body.position,
                                        (const struct MotionTrackVector *)&org, 0, 4);
                 p->timer++;
                 Vanargand_StartPartAnimation(&self->part, 0, 0, 0);
@@ -251,7 +251,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
                 Vg_SetChargeOffset(&sub->sprite.offset, 0, 1);
             if (p->timer > 6)
                 VanargandPairAttack_SetFlags(p, 0x80000);
-            if (p->animationEvent) {
+            if (p->animationFinished) {
                 VanargandPairAttack_EnterPhase(p, 3);
                 return;
             }
@@ -317,15 +317,15 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
             if (p->timer == 0) {
                 SceneActors_StartUnmirroredAnimation(p, sub, sub->paired, 0xB, 2, 0);
                 Vanargand_AdvanceEffectStageOne(&self->actionSequence);
-                x = p->position.x;
-                y = p->position.y;
-                z = p->position.z;
+                x = p->body.position.x;
+                y = p->body.position.y;
+                z = p->body.position.z;
                 track = &self->track;
                 x += -0x100;
                 z += -0x100;
                 mode = 4;
                 Vg_SetPosition(&org2, x, y, z);
-                MotionTrack_Initialize(track, &p->position, (const struct MotionTrackVector *)&org2,
+                MotionTrack_Initialize(track, &p->body.position, (const struct MotionTrackVector *)&org2,
                                        0, mode);
             }
             sequenceEnded = Vg_StepSpriteFrame(&sub->sprite);
@@ -359,7 +359,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
                                                             0, 2);
                 }
                 if (p->timer & 1) {
-                    Vg_SetPosition(&p->velocity, -2, 0, -2);
+                    Vg_SetPosition(&p->body.motion, -2, 0, -2);
                 }
             }
             if (p->timer == 0x3C)
@@ -383,7 +383,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
                     p->timer++;
                 return;
             }
-            Vg_SetPosition(&p->velocity, p->timer, 0, p->timer);
+            Vg_SetPosition(&p->body.motion, p->timer, 0, p->timer);
             p->timer++;
             if (p->timer <= 0xF)
                 return;
@@ -405,7 +405,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
                 Vg_SetChargeOffset(&sub->sprite.offset, 0, 0);
             if (p->timer <= 6)
                 VanargandPairAttack_SetFlags(p, 0x80000);
-            if (p->animationEvent) {
+            if (p->animationFinished) {
                 VanargandPairAttack_EnterPhase(p, 10);
                 return;
             }

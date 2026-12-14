@@ -9,8 +9,8 @@ void ActorSoundPhase_StartAnimation15(struct VanargandPairAttack *p)
     u32 flag = 4;
     p->flags |= flag;
     Vanargand_SetPendingCue(p, 3);
-    if (p->pending) {
-        p->pending = 0;
+    if (p->stateEntered) {
+        p->stateEntered = 0;
         Vanargand_SetOscillation(p, 1, 2);
         SceneActors_StartUnmirroredAnimation(p, &p->animation, p->drawable, 15, 2, 0);
         Anim_SetFrameDurationScale(&p->animation, 0x80);

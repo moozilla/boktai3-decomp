@@ -10,8 +10,8 @@ void Vanargand_NudgeWorldPositionWithB(s16 *);
 void Vanargand_UpdatePartDebugControls(struct VanargandPairAttack *p)
 {
     struct VanargandDamagePart *part = &p->part;
-    if (p->pending) {
-        p->pending = 0;
+    if (p->stateEntered) {
+        p->stateEntered = 0;
         VanargandPairAttack_EnterPhase(p, 0);
     }
     Vanargand_NudgeWorldPositionWithA(&part->sprite.position.x);

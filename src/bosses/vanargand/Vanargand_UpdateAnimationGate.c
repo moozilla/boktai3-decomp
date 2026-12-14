@@ -9,8 +9,8 @@ void Vanargand_UpdateAnimationGate(struct VanargandPairAttack *p, s32 frame)
     u16 v;
     u32 mask;
     Vanargand_SetPendingCue(p, 3);
-    if (p->pending) {
-        p->pending = 0;
+    if (p->stateEntered) {
+        p->stateEntered = 0;
         p->delay = 16;
         p->phase = 0;
         p->timer = 0;
@@ -20,7 +20,7 @@ void Vanargand_UpdateAnimationGate(struct VanargandPairAttack *p, s32 frame)
         case 0:
             if (frame == 16)
                 SceneActors_StartUnmirroredAnimation(p, anim, p->drawable, 15, 2, 4);
-            if (frame > 16 && p->animationEvent) {
+            if (frame > 16 && p->animationFinished) {
                 p->phase = 1;
                 p->timer = phase;
                 v = 4;

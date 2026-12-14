@@ -17,8 +17,8 @@ void Vanargand_UpdatePairedAttack(struct VanargandPairAttack *p)
     callbackResult = p->callback(p);
     if ((s16)callbackResult > 0)
         return;
-    if (p->pending) {
-        p->pending = callbackResult;
+    if (p->stateEntered) {
+        p->stateEntered = callbackResult;
         p->phase = callbackResult;
         p->timer = callbackResult;
     }

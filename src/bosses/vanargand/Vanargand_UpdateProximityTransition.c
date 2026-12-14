@@ -4,7 +4,8 @@ void Vanargand_UpdateProximityTransition(void *object)
 {
     struct VanargandPairAttack *p = object;
     s32 dx, dz;
-    struct SceneVec *destination, *position;
+    struct SceneVec *destination;
+    struct ContactPosition *position;
     if (Vanargand_ConsumeActionEntry(p)) {
         if (!((struct VanargandPairAttack *)object)->variant) {
             Vanargand_EnterActionPhase(p, 4);
@@ -14,7 +15,7 @@ void Vanargand_UpdateProximityTransition(void *object)
         }
     }
     destination = p->destination;
-    position = &p->position;
+    position = &p->body.position;
     dx = destination->x - position->x;
     dz = destination->z - position->z;
     if (dx * dx + dz * dz <= 65535) {

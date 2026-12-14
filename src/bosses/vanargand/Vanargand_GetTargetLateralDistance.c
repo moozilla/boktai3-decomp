@@ -50,7 +50,7 @@ u32 Vanargand_GetTargetLateralDistance(struct VanargandPairAttack *boss)
 {
     struct SceneVec origin, target, difference, world;
 
-    Project(&origin, &boss->position);
+    Project(&origin, &boss->body.position);
     Project(&target, *(&boss->destination));
     SetVector(&difference, target.x - origin.x, 0, 0);
     Unproject(&world, &difference, 0);

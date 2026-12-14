@@ -7,5 +7,5 @@ void Vanargand_UpdateMode28(struct VanargandPairAttack *p)
     if (Vanargand_ConsumeActionEntry(p) == 1)
         Vanargand_EnterAction(p, 0x1c);
     if (p->finished)
-        Trigger_ConsumePending(p->trigger, 1);
+        Trigger_ConsumePending(&p->receiver, 1);
 }

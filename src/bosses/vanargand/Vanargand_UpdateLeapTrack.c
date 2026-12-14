@@ -39,8 +39,8 @@ void Vanargand_UpdateLeapTrack(struct VanargandPairAttack *p)
     struct VanargandDamagePart *part;
     Vanargand_UpdateAttackStatus(p, 12);
     Vanargand_SetPendingCue(p, 1);
-    if (p->pending) {
-        p->pending = 0;
+    if (p->stateEntered) {
+        p->stateEntered = 0;
         SceneActors_StartUnmirroredAnimation(p, animation, p->drawable, 4, 2, 4);
         Sound_PlaySong(0x587);
         p->delay = 0x1E;
@@ -49,14 +49,14 @@ void Vanargand_UpdateLeapTrack(struct VanargandPairAttack *p)
     switch (p->phase) {
         case 0:
             if (p->timer == 0) {
-                initialize(&p->track, &p->position, 0x280, 0x300, 0x280, 0, 4, &first);
+                initialize(&p->track, &p->body.position, 0x280, 0x300, 0x280, 0, 4, &first);
                 p->timer++;
             }
             MotionTrack_Update(&p->track);
             if (Vanargand_IsLeapTrackComplete(p)) {
                 VanargandPairAttack_EnterPhase(p, 1);
             } else
-                VanargandAfterimagePool_Spawn(p->afterimages, &p->position);
+                VanargandAfterimagePool_Spawn(p->afterimages, &p->body.position);
             break;
         case 1:
             if (p->timer == 0) {
@@ -69,7 +69,7 @@ void Vanargand_UpdateLeapTrack(struct VanargandPairAttack *p)
                 p->attackParameter5B8 = 0;
                 p->attackParameter5BA = 0;
             }
-            if (p->animationEvent) {
+            if (p->animationFinished) {
                 PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 0x19);
                 VanargandPairAttack_EnterPhase(p, 2);
             }

@@ -11,8 +11,8 @@ void ActorSoundPhase_StartFlaggedAnimation(struct VanargandPairAttack *boss)
 
     boss->flags |= flag;
     Vanargand_SetPendingCue(boss, 0);
-    if (boss->pending) {
-        boss->pending = 0;
+    if (boss->stateEntered) {
+        boss->stateEntered = 0;
         SceneActors_StartUnmirroredAnimation(boss, &boss->animation, boss->drawable, 2, 1, 4);
         PairedSceneActor_ApplyToSelectedHalves(boss->pair, 3, 2);
     }

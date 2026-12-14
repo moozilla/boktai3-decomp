@@ -64,7 +64,7 @@ void PositionedEffect_InitAttackCollider(struct VanargandPairAttack *actor)
     offset.y = 128;
     offset.z = 0;
     Collider_Init(collider, 0, 0x2001, 0, 16, &size, &offset);
-    Collider_SetPosition(collider, &actor->position, 0);
+    Collider_SetPosition(collider, &actor->body.position, 0);
     Collider_SetCallback(collider, PositionedEffect_OnAttackContact, actor);
     Collider_SetAttackProperties(collider, actor->parameter584, 80, 0, 0, 80);
 }
@@ -104,7 +104,7 @@ static inline void ClearWords(const void *src, void *dst, u32 control)
 
 void PositionedEffect_EmitParticles(struct VanargandPairAttack *actor)
 {
-    struct SceneBody *body = (struct SceneBody *)actor->bodyHeader;
+    struct SceneActorBody *body = &actor->body;
     struct PositionedParticleOffset center;
     struct PositionedParticleOffset offset;
     u32 fill;

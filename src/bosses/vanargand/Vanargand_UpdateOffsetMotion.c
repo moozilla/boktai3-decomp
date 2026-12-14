@@ -18,16 +18,16 @@ void Vanargand_UpdateOffsetMotion(struct VanargandPairAttack *p)
 {
     void *animation = &p->animation;
     Vanargand_SetPendingCue(p, 1);
-    if (p->pending) {
+    if (p->stateEntered) {
         struct MotionTrackVector origin;
         s16 *first;
         struct MotionTrack *track;
         s32 x, y, z;
-        p->pending = 0;
+        p->stateEntered = 0;
         SceneActors_StartUnmirroredAnimation(p, animation, p->drawable, 4, 3, 4);
-        x = p->position.x;
-        y = p->position.y;
-        z = p->position.z;
+        x = p->body.position.x;
+        y = p->body.position.y;
+        z = p->body.position.z;
         track = &p->track;
         x -= 0x100;
         z -= 0x100;
@@ -35,7 +35,7 @@ void Vanargand_UpdateOffsetMotion(struct VanargandPairAttack *p)
         first[0] = x;
         origin.y = y;
         origin.z = z;
-        MotionTrack_Initialize(track, &p->position, &origin, 0, 4);
+        MotionTrack_Initialize(track, &p->body.position, &origin, 0, 4);
         Sound_PlaySong(0x586);
         p->delay = 8;
     }

@@ -8,7 +8,7 @@ void DamageNumberDisplay_ShowWithDefaultScale(void *, s32, s32, void *, s32);
 void PositionedEffect_EmitParticles(void *);
 void Sound_PlaySongChecked(u32);
 
-static inline void OffsetPosition(struct SceneVec *out, struct SceneVec *in)
+static inline void OffsetPosition(struct SceneVec *out, const struct ContactPosition *in)
 {
     out->x = in->x + 128;
     out->y = in->y;
@@ -20,7 +20,7 @@ static inline void SetPosition(struct SceneVec *out, s32 x, s32 y, s32 z)
     out->y = y;
     out->z = z;
 }
-static inline void AddPosition(struct SceneVec *out, struct SceneVec *a, struct SceneVec *b)
+static inline void AddPosition(struct SceneVec *out, const struct ContactPosition *a, struct SceneVec *b)
 {
     out->x = b->x + a->x;
     out->y = b->y + a->y;
@@ -38,10 +38,10 @@ void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
     u32 mask;
     VanargandPairAttack_SetFlags(p, 12);
     Vanargand_SetPendingCue(p, 1);
-    if (p->pending) {
-        p->pending = 0;
+    if (p->stateEntered) {
+        p->stateEntered = 0;
         SetPosition(&initial, 128, 0, 128);
-        AddPosition(&initial, &p->position, &initial);
+        AddPosition(&initial, &p->body.position, &initial);
         if (Vanargand_TryCapturePlayer(gPlayers[0], &initial, 0, TRUE, 2)) {
             Vanargand_ApplyCaptureAppearance(p, &p->animation, p->drawable, 1);
             self->drainStartFrame = p->player->facingChangeEffects;
@@ -55,10 +55,10 @@ void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
     current = player->facingChangeEffects;
     start += -256;
     if (((current - start) & 255) <= 19) {
-        if (p->animationEvent) {
+        if (p->animationFinished) {
             s32 amount;
             s32 health;
-            OffsetPosition(&position, &p->position);
+            OffsetPosition(&position, &p->body.position);
             if (!Player_ReadStatusBits(&p->player->statusFlags, 0x40000)) {
                 amount = Player_BeginPositionRequest(p->player, &position, 0, 0, 0, 0, 1,
                                                      self->drainDamage, 2);
@@ -66,11 +66,11 @@ void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
                 SceneActors_SetHealth((struct StateActor *)self, health + amount);
                 if (health != self->health)
                     DamageNumberDisplay_ShowWithDefaultScale(&self->damageSource, amount, 1,
-                                                             &self->position, 1);
+                                                             &self->body.position, 1);
                 PositionedEffect_EmitParticles(self);
                 Sound_PlaySongChecked(0x225);
                 mask = 4;
-                if (!PlayerSlot_ReadStatus(0, mask) && p->action <= 4)
+                if (!PlayerSlot_ReadStatus(0, mask) && p->animationCompletions <= 4)
                     return;
             }
             p->finished = 1;

@@ -10,7 +10,7 @@ static inline void SetState(struct VanargandPairAttack *p, void (*callback)(void
     p->state = id;
     p->stateCallback = callback;
     p->callbackFrame = 0;
-    p->pending = 1;
+    p->stateEntered = 1;
     p->phase = 0;
     p->timer = 0;
 }

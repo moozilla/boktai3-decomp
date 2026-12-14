@@ -6,7 +6,7 @@ void Vanargand_UpdateIdleTransition(struct VanargandPairAttack *panel)
 {
     if (Vanargand_ConsumeActionEntry(panel)) {
         Vanargand_EnterAction(panel, 1);
-        Trigger_ConsumePending(panel->trigger, 1);
+        Trigger_ConsumePending(&panel->receiver, 1);
     }
     panel->actionTimer++;
 }

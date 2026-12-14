@@ -70,7 +70,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
     if (VanargandPairAttack_TestFlags(self, 0x200000)) {
         switch (p->pendingCue) {
             case 3:
-                Camera_SetOffset(8, &self->position);
+                Camera_SetOffset(8, &self->body.position);
                 break;
 
             case 1:
@@ -129,7 +129,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
     health = &p->attackCollider;
     if (!VanargandPairAttack_TestFlags(self, 8)) {
         s32 i;
-        Collider_SetPosition(health, &self->position, 0);
+        Collider_SetPosition(health, &self->body.position, 0);
         Collider_Refresh(health);
         for (i = 0; i < 2; i++) {
             Collider_SetPosition(&p->radialColliders[i], &p->coordinates.position, 0);
@@ -184,8 +184,8 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
         destination.x += 1024;
         destination.y += 256;
         destination.z += 1024;
-        self->position.x = ScalarApproach_StepSixteenth(self->position.x, destination.x);
-        self->position.z = ScalarApproach_StepSixteenth(self->position.z, destination.z);
+        self->body.position.x = ScalarApproach_StepSixteenth(self->body.position.x, destination.x);
+        self->body.position.z = ScalarApproach_StepSixteenth(self->body.position.z, destination.z);
     }
     ScreenPalette_UpdateState(&p->actionSequence);
 }

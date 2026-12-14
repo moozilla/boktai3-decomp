@@ -11,6 +11,6 @@ void Vanargand_UpdateMode2(struct VanargandPairAttack *boss)
         if (ScenePair_CountPositiveCounters(owner->pair) <= 1)
             Vanargand_EnterActionPhase(boss, 3);
         else
-            Trigger_ConsumePending(boss->trigger, 1);
+            Trigger_ConsumePending(&boss->receiver, 1);
     }
 }

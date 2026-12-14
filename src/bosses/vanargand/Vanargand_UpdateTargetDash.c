@@ -63,8 +63,8 @@ void Vanargand_UpdateTargetDash(struct VanargandPairAttack *p)
     if (result)
         return;
 
-    if (p->pending) {
-        p->pending = result;
+    if (p->stateEntered) {
+        p->stateEntered = result;
         p->phase = result;
         p->timer = result;
     }
@@ -75,7 +75,7 @@ void Vanargand_UpdateTargetDash(struct VanargandPairAttack *p)
                 Sound_PlaySong(0x586);
                 p->timer++;
             }
-            if (p->action > 10) {
+            if (p->animationCompletions > 10) {
                 p->phase = 1;
                 p->timer = 0;
             }
@@ -94,13 +94,13 @@ void Vanargand_UpdateTargetDash(struct VanargandPairAttack *p)
                 dx = (&center.x)[0] - target[0];
                 dz = 640 - target[2];
                 if (((dx * dx) + (dz * dz)) <= 0x100000) {
-                    MotionTrack_Initialize(track, &p->position, target, 0, 3);
+                    MotionTrack_Initialize(track, &p->body.position, target, 0, 3);
                 } else {
                     SetPolar(&destination, Math_Atan2(target[0] - (&center.x)[0], target[2] - 640),
                              1024);
                     AddVectorInPlace(&destination, &center);
                     destination.y = target[1];
-                    MotionTrack_Initialize(track, &p->position, &destination, 0, 3);
+                    MotionTrack_Initialize(track, &p->body.position, &destination, 0, 3);
                 }
                 p->timer++;
             }
@@ -110,7 +110,7 @@ void Vanargand_UpdateTargetDash(struct VanargandPairAttack *p)
                 p->phase = next;
                 p->timer = 0;
             } else {
-                VanargandAfterimagePool_Spawn(self->afterimages, &p->position);
+                VanargandAfterimagePool_Spawn(self->afterimages, &p->body.position);
             }
             break;
 

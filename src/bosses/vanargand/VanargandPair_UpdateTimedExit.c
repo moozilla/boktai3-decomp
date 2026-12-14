@@ -7,6 +7,6 @@ void VanargandPair_UpdateTimedExit(struct VanargandPairAttack *panel)
     if (Vanargand_ConsumeActionEntry(panel))
         Vanargand_EnterAction(panel, 3);
     if (panel->actionTimer > 199)
-        Trigger_ConsumePending(panel->trigger, 1);
+        Trigger_ConsumePending(&panel->receiver, 1);
     panel->actionTimer++;
 }

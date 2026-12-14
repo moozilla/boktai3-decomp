@@ -7,6 +7,6 @@ void Vanargand_UpdateActiveExitTransition(struct VanargandPairAttack *panel)
     if (Vanargand_ConsumeActionEntry(panel))
         Vanargand_EnterAction(panel, 31);
     if (panel->finished)
-        Trigger_ConsumePending(panel->trigger, 1);
+        Trigger_ConsumePending(&panel->receiver, 1);
     panel->actionTimer++;
 }

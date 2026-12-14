@@ -41,8 +41,8 @@ void Vanargand_UpdateFacingPairAttack(struct VanargandPairAttack *p)
     if (result)
         return;
     Vanargand_SetPendingCue(p, 0);
-    if (p->pending) {
-        p->pending = result;
+    if (p->stateEntered) {
+        p->stateEntered = result;
         p->phase = result;
         p->timer = result;
         Vanargand_SetPairedMotionParameter(p->pair, p->parameter);

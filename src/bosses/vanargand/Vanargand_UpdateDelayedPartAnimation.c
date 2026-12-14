@@ -7,8 +7,8 @@ void Vanargand_UpdateDelayedPartAnimation(struct VanargandPairAttack *p)
     u32 mask = 4;
     p->flags |= mask;
     Vanargand_SetPendingCue(p, 4);
-    if (p->pending) {
-        p->pending = 0;
+    if (p->stateEntered) {
+        p->stateEntered = 0;
         p->phase = 0;
         p->timer = 0;
     }

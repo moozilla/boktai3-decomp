@@ -17,8 +17,8 @@ void Vanargand_UpdateAlternatingPairAttack(struct VanargandPairAttack *p)
     u32 mask = 0x40;
     p->flags |= mask;
     Vanargand_SetPendingCue(p, 0);
-    if (p->pending) {
-        p->pending = 0;
+    if (p->stateEntered) {
+        p->stateEntered = 0;
         p->phase = 0;
         p->timer = 0;
         p->selected = (RandomValue() >> 3) % 2;

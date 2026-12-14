@@ -2,6 +2,10 @@
 #define GUARD_VANARGAND_PAIR_ATTACK_H
 
 #include "bosses/vanargand/paired_scene_actor.h"
+#include "engine/task.h"
+#include "scene/actor/scene_actor_components.h"
+#include "scene/actor/scene_event_types.h"
+#include "npc/story_character/state_actor.h"
 #include "engine/math/scene_vec.h"
 #include "bosses/vanargand/positioned_effect_coordinates.h"
 #include "bosses/vanargand/vanargand_damage_part.h"
@@ -31,46 +35,73 @@ struct VanargandActionSequence {
 
 void Vanargand_StopActionSequence(struct VanargandActionSequence *sequence);
 
+/* The Vanargand body: a task (Vanargand_Create: Task_Create(9, 0xF48)) that is also a scene
+ * actor (SceneActors_Register slot 5, SceneActors_Initialize) and so shares the scene-actor
+ * layout from 0x48 to 0x174 with every boss: the body, health, the reaction state machine
+ * (state/phase/timer, stateCallback) and the action state machine (actionMode, actionIndex,
+ * actionPhase). Its own data begins at 0x174. */
 struct VanargandPairAttack {
-    u8 pad0[0x48];
-    u32 bodyHeader[3]; /* SceneBody header preceding the world position. */
-    struct SceneVec position;
-    struct SceneVec velocity; /* 0x5C */
-    u8 pad64[0x90 - 0x64];
-    u32 callbackFrame; /* 0x90: StateActor callbackFrame. */
-    s16 health;
-    u8 pad96[6];
-    u32 flags;
-    u8 padA0;
+    struct Task task;
+    /* 0x18: no code writes these bytes after Task_Create clears the block (a store watch over
+     * the whole prologue fight saw only that clear); Nidhoggr keeps a SceneEventReceiver here. */
+    u8 unused18[0x48 - 0x18];
+    struct SceneActorBody body; /* 0x48: SceneActors_Initialize -> SceneBody_Init. */
+    /* 0x90-0x174: the scene-actor fields every boss shares with struct StateActor
+     * (npc/story_character/state_actor.h names them; SceneActors_* in scene/actor/scene_actors.c
+     * read and write them on this object). */
+    u32 callbackFrame; /* 0x90: frames stateCallback has run; its frame argument. */
+    s16 health, maxHealth; /* 0x94: SceneActors_SetHealthLimits. */
+    u16 extraHealth;
+    u8 vulnerable, registrySlot; /* 0x9A */
+    u32 flags; /* 0x9C: enum VanargandFlags; cleared each frame by SceneActors_RunStateCallback. */
+    u8 lowHealth;       /* 0xA0: healthRatio <= 63. */
     u8 modeInterrupted; /* 0xA1: cleared before the mode callback (tentative). */
-    u8 phase;
-    u8 action;
-    u32 timer;
-    u8 padA8[2];
-    u8 requestedAnimation; /* 0xAA: StateActor actionAnimation. */
-    u8 state;
-    u8 actionMode, actionIndex, actionPhase; /* 0xAC */
-    u8 finished;
-    u8 entered;
-    u8 pending;
-    u8 animationEvent;
-    u8 padB3[0xC4 - 0xB3];
-    u32 actionTimer; /* 0xC4: frames in the current action phase. */
-    s32 targetDistances[1]; /* 0xC8 */
-    u8 targetBearings[1];   /* 0xCC */
-    u8 padCD[0xE1 - 0xCD];
-    u8 healthRatio; /* 0xE1 */
-    u8 padE2[0xF0 - 0xE2];
-    u32 scriptId; /* 0xF0 */
-    u8 padF4[0x100 - 0xF4];
-    void (*stateCallback)(void *, s32);
+    u8 phase;           /* 0xA2: step inside the current state. */
+    u8 animationCompletions; /* 0xA3: times the body animation finished since it started. */
+    u32 timer;               /* 0xA4: frames in the current phase. */
+    u8 animationFacing4, animationFacing8;
+    u8 requestedAnimation; /* 0xAA: state requested for the next frame (Vanargand_ApplyRequestedMode). */
+    u8 state;              /* 0xAB: enum VanargandState, the running stateCallback. */
+    u8 actionMode, actionIndex, actionPhase; /* 0xAC: the action machine (Vanargand_RunModeCallback). */
+    u8 finished;           /* 0xAF: the current action finished this frame. */
+    u8 entered;            /* 0xB0: set on entering an action phase, taken on its first frame. */
+    u8 stateEntered;       /* 0xB1: set by Vanargand_StartReaction, taken on the state's first frame. */
+    u8 animationFinished;  /* 0xB2: SceneActors_UpdateAnimation: the animation ended this frame. */
+    u8 locked;
+    u8 shakeFrames, shakeStrength; /* 0xB4: SceneActors_SetShake. */
+    u8 animationOffset, animationMirrored;
+    u16 animationSequence, previousAnimationSequence; /* 0xB8 */
+    u8 unknownBC[0xC4 - 0xBC];
+    u32 actionTimer;        /* 0xC4: frames in the current action phase. */
+    s32 targetDistances[1]; /* 0xC8: squared planar distance to each target. */
+    u8 targetBearings[1];   /* 0xCC: angle to each target. */
+    u8 unknownCD[3];
+    struct ContactPosition targetPosition; /* 0xD0: SceneActors_UpdateTargetMetrics. */
+    s32 targetDistanceSquared, targetHeading;
+    u8 targetMetricsValid, healthRatio; /* 0xE0: healthRatio is health * 128 / maxHealth. */
+    u8 unknownE2[2];
+    u32 effectTimer;
+    u32 firstEventScript, secondEventScript; /* 0xE8: script 'c' (SceneActors_SetEventScripts). */
+    s32 eventArguments[4]; /* 0xF0: extra arguments of those scripts. */
+    void (*stateCallback)(void *, s32); /* 0x100: SceneActors_RunStateCallback calls it. */
     u8 (*callback)(struct VanargandPairAttack *);
     void *modeCallback; /* 0x108 */
     struct Player *player;
-    struct SceneVec *destination; /* 0x110 */
-    u8 pad114[0x118 - 0x114];
-    u8 trigger[0x10]; /* 0x118: scene message receiver (StateActor receiver2). */
-    u8 pad128[0x174 - 0x128];
+    struct SceneVec *destination; /* 0x110: the player's position. */
+    s8 savedFacing;
+    u8 unknown115[3];
+    struct SceneMessageReceiver receiver; /* 0x118: SceneActors_Initialize registers it. */
+    void *attachmentEffect;               /* 0x14C */
+    u16 effectParameter;
+    s16 effectDuration;
+    u8 ambientParticle, intermittentEffect, continuousEffect;
+    u8 unknown157;
+    s32 defense;                              /* 0x158 */
+    struct StateActorDamageEffect damageEffect; /* 0x15C: SceneActors_SetDamageCallback. */
+    u8 unknown164[4];
+    u8 damageReceiver[4]; /* 0x168 */
+    s32 damageKind;
+    int (*damageCallback)(void *, int, int); /* 0x170 */
     struct PositionedEffectCoordinates coordinates;
     struct VanargandBodyAnimation animation;
     u8 drawable[0x20C - 0x1EC];
@@ -266,7 +297,7 @@ static inline void Vanargand_StartReaction(struct VanargandPairAttack *p, s32 st
         p->state = state;
         p->stateCallback = callback;
         p->callbackFrame = 0;
-        p->pending = 1;
+        p->stateEntered = 1;
         p->phase = 0;
         p->timer = 0;
     }

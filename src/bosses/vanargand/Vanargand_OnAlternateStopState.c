@@ -7,8 +7,8 @@ void Vanargand_OnAlternateStopState(struct VanargandPairAttack *p)
 {
     u32 m = 4;
     p->flags |= m;
-    if (p->pending) {
-        p->pending = 0;
+    if (p->stateEntered) {
+        p->stateEntered = 0;
         p->attackParameter5B8 = 0;
         p->attackParameter5BA = 0;
         SceneActors_StartUnmirroredAnimation(p, (u8 *)p + 0x18c, (u8 *)p + 0x1ec, 0xf, 0, 4);

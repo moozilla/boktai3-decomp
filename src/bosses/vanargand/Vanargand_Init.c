@@ -78,7 +78,7 @@ u8 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *);
 u8 Vanargand_ApplyRequestedMode(struct VanargandPairAttack *);
 void *VanargandProjectilePool_Create(s32, s32);
 void *VanargandAfterimagePool_Create(void);
-static inline void SetPosition(struct SceneVec *position, s32 x, s32 y, s32 z)
+static inline void SetPosition(struct ContactPosition *position, s32 x, s32 y, s32 z)
 {
     position->x = x;
     position->y = y;
@@ -208,7 +208,7 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     if (p->variant)
         Vanargand_InitPart(p, &p->part);
     else
-        SetPosition((struct SceneVec *)&p->part.sprite.position, 0x33B, 0x100, 0x33B);
+        SetPosition(&p->part.sprite.position, 0x33B, 0x100, 0x33B);
     Vanargand_LoadStagePalette(p, p);
     SceneActors_StartUnmirroredAnimation(self, &p->animation, &p->drawable, 2, 1, 0);
     SceneActors_SetHealthLimits(self, health, health, healthParameter);
@@ -225,7 +225,7 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
             Vanargand_StartAction(self, 2, 0, 1);
             Vanargand_StartReaction(self, 26, Vanargand_OnPrimaryStopState);
             p->pair = Vanargand_CreatePartController(&p->coordinates.position, p->palettes, 0);
-            SetPosition(&self->position, 0x33B, 0x100, 0x33B);
+            SetPosition(&self->body.position, 0x33B, 0x100, 0x33B);
             p->mode = 1;
             break;
         case 2:
@@ -241,7 +241,7 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
             selection.bank = 0x82;
             // concession-ok(dead-code): the bank loader is the same switch Vanargand_LoadStagePalette expands with a variable bank (0x6F/0x7F, case 1 above); this call names bank 0x82, so its other arms cannot run here
             ApplyPaletteSelection(p, p, &selection);
-            SetPosition(&self->position, 0x33B, 0x100, 0x33B);
+            SetPosition(&self->body.position, 0x33B, 0x100, 0x33B);
             p->mode = 1;
             break;
     }

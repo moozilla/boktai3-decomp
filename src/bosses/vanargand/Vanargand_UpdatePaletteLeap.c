@@ -39,11 +39,11 @@ void Vanargand_UpdatePaletteLeap(struct VanargandPairAttack *p, s32 frame)
     animation = (u8 *)&p->animation;
     VanargandPairAttack_SetFlags(p, 4);
     Vanargand_SetPendingCue(p, 1);
-    if (p->pending) {
-        p->pending = 0;
+    if (p->stateEntered) {
+        p->stateEntered = 0;
         Vanargand_LoadStagePalette(p, self);
         SceneActors_StartUnmirroredAnimation(p, animation, animation + 0x60, 4, 3, 4);
-        StartTrack(&self->track, &p->position, 0x280, 0x300, 0x280, 0, 4, &first);
+        StartTrack(&self->track, &p->body.position, 0x280, 0x300, 0x280, 0, 4, &first);
         Sound_PlaySong(0x13E);
         self->delay = 8;
         pair = self->pair;
@@ -60,6 +60,6 @@ void Vanargand_UpdatePaletteLeap(struct VanargandPairAttack *p, s32 frame)
         p->finished = 1;
         return;
     }
-    VanargandAfterimagePool_Spawn(self->afterimages, &p->position);
+    VanargandAfterimagePool_Spawn(self->afterimages, &p->body.position);
     VanargandPairAttack_SetFlags(p, 5);
 }

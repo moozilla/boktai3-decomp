@@ -18,8 +18,8 @@ void Vanargand_UpdateChargedPairAttack(struct VanargandPairAttack *p)
     Vanargand_SetPendingCue(p, 1);
     if (Callback_InvokeActor(p, p->callback))
         return;
-    if (p->pending) {
-        p->pending = 0;
+    if (p->stateEntered) {
+        p->stateEntered = 0;
         VanargandPairAttack_EnterPhase(p, 0);
         p->repeats = 0;
     }
@@ -31,7 +31,7 @@ void Vanargand_UpdateChargedPairAttack(struct VanargandPairAttack *p)
                 p->timer++;
             }
             self->delay = 2;
-            if (p->action > 3) {
+            if (p->animationCompletions > 3) {
                 VanargandPairAttack_EnterPhase(p, 1);
             }
             break;

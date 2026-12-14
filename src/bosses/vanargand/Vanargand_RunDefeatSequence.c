@@ -55,8 +55,8 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
     u32 mask = 0xC;
     p->flags |= mask;
     Vanargand_SetPendingCue(p, 3);
-    if (p->pending) {
-        p->pending = 0;
+    if (p->stateEntered) {
+        p->stateEntered = 0;
         SceneActors_StartUnmirroredAnimation(p, animation, p->drawable, 4, 0, 4);
         advance(p, 0);
     }
@@ -64,7 +64,7 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
         case 0:
             if (++p->timer > 8 && !Player_IsSlotInActionTwelveOrThirtyEight(0)) {
                 Sound_PlaySong(0x585);
-                p->scriptId = self->part.breaks;
+                p->eventArguments[0] = self->part.breaks;
                 SceneActors_RunFirstEventScript(p, &self->coordinates.position);
                 advance(p, 1);
             }
@@ -72,7 +72,7 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
         case 1:
             if (p->timer == 0) {
                 setOrigin(&origin, 0x140, 0x400, 0x140);
-                MotionTrack_Initialize(&self->track, &p->position, &origin, 0, 4);
+                MotionTrack_Initialize(&self->track, &p->body.position, &origin, 0, 4);
                 PairedSceneActor_ApplyToSelectedHalves(self->pair, 3, 2);
                 Vanargand_SetOscillation(self, 8, 3);
             }
@@ -86,7 +86,7 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
             if (p->timer == 0) {
                 struct ContactPosition *v = &first;
                 *v = self->part.sprite.position;
-                PositionMotion_InitParameterizedApproach(&self->track, &p->position, &first, 0x20,
+                PositionMotion_InitParameterizedApproach(&self->track, &p->body.position, &first, 0x20,
                                                          0x20, 0x20, 0, 1);
                 PairedSceneActor_ApplyToSelectedHalves(self->pair, 3, 0x14);
             }
@@ -122,7 +122,7 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
             if (p->timer == 0) {
                 struct ContactPosition *v = &second;
                 *v = self->part.sprite.position;
-                PositionMotion_InitParameterizedApproach(&self->track, &p->position, &second, 0x20,
+                PositionMotion_InitParameterizedApproach(&self->track, &p->body.position, &second, 0x20,
                                                          0x20, 0x20, 0, 1);
             }
             p->timer++;
@@ -153,7 +153,7 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
                 Bestiary_UnlockEntry(0x42);
                 Bestiary_UnlockEntry(0x43);
                 Bestiary_UnlockEntry(0x52);
-                p->scriptId = p->part.breaks;
+                p->eventArguments[0] = p->part.breaks;
                 SceneActors_RunSecondEventScript(p, &p->coordinates.position);
                 p->finished = 1;
             }

@@ -18,8 +18,8 @@ void Vanargand_UpdateSynchronizedPairAttack(struct VanargandPairAttack *p)
     }
     if (Callback_InvokeActor(p, p->callback))
         return;
-    if (p->pending) {
-        p->pending = 0;
+    if (p->stateEntered) {
+        p->stateEntered = 0;
         VanargandPairAttack_EnterPhase(p, 0);
         p->repeats = 0;
         Vanargand_SetPairedMotionParameter(p->pair, p->parameter588);
