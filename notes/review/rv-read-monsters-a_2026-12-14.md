@@ -9,8 +9,8 @@ order). Reviewer B takes golem, ivy, lun, slime, ghost, octopus, spider.
 
 ## Hand-off (keep current)
 
-Done: all seven families. Next: dog, centipede; then the document test and the
-Crow/Bee claim. Method below; the measuring scripts live in `build/rv/` (not committed; recreate
+Done: all seven families, the document test, the Crow/Bee claim, the final checks (below).
+Nothing left. Method below; the measuring scripts live in `build/rv/` (not committed; recreate
 from the description if the worktree is gone).
 
 ## Method
@@ -35,8 +35,8 @@ from the description if the worktree is gone).
 | vorn | KEEP AND FIX | Run flags and actions confirmed; action 18 is the whole 240-frame side step, not its end; the theft itself not reached in play |
 | skeleton | KEEP | Contact attack, cooldown reload, down/revival and the evasive hop measured as named; the linter's -2 is an honest merge of two copies of one predicate |
 | axe | KEEP AND FIX | Every attack, control chain and flag measured as documented; the two health thresholds were named backwards (`lowHealthThreshold` is the higher one) |
-| mummy | KEEP | Leap/throw choice, bomb timers, dodge and follow flags measured as named; one doc wording fix (bomb speed uses the larger axis) |
-| dog | KEEP | Leap, breath, retreat flags and variants measured as named; the rush timer only runs on the route (doc now says so) |
+| mummy | KEEP AND FIX | Leap/throw choice, bomb timers, dodge and follow flags measured as named; one doc wording fix (bomb speed uses the larger axis) |
+| dog | KEEP AND FIX | Leap, breath, retreat flags and variants measured as named; the rush timer only runs on the route (doc now says so) |
 | centipede | KEEP AND FIX | Segment loss, retreat/pursuit and spread chain measured as named; `attackFlags` 0x4 is "airborne, landing sound pending", not hit recovery (doc and header fixed) |
 
 ## Armor
@@ -241,3 +241,41 @@ per-segment layout (0x128 at 0x3D4) gives segment 0 status at 0x4D9. One layout.
 `Centipede_InitSegmentUpdateState`, `Centipede_ShiftSegmentTrail`, `Centipede_AdvanceMotionPhase`,
 `Centipede_UpdateRecoveryPace`, `CentipedeBody_GetDirectionFrame`: readable; `ShiftSegmentTrail`
 keeps a `char mask` helper parameter, a small visible oddity.
+
+## Crow and Bee claim
+
+The worker said Crow and Bee each gained two hard functions "from renames in other families".
+TRUE. `crow.c` and `bee.c` are unchanged against origin/main. The census moves are
+Crow_UpdateDefeat, Crow_ApproachPlayer, Bee_UpdateDefeat and Bee_FollowWanderRoute (minor -> hard),
+plus Crow_DisableAttackCollision, Bee_UpdateMovementStop, Bee_DisableMovement and
+Bee_BeginMoveToPosition (clean -> minor). Each new finding is a `magic-number`: a literal
+`0`/`1`/`~4` where other files now spell `SCENE_ACTOR_STATE_ACTIVE`/`WITHDRAWN` or
+`CONTACT_COLLIDER_DISABLED` in the same role. `SCENE_ACTOR_STATE_WITHDRAWN` went from 0 users
+in src on main to 5; `CONTACT_COLLIDER_DISABLED` from 29 files to 44. The constants already
+existed. Crow and Bee did not get worse; the census now sees names they could adopt. This is
+work for whoever takes those families, not a regression.
+
+## Document test
+
+Excerpt: the shared opening (through "## Families", fixed-monster template included) plus my
+seven sections. Before = the doc at 91f60e1069; after = this branch. Eight questions, answered
+by a fresh haiku subagent each time, from the excerpt only.
+
+| # | Question | Verified answer | Before | After |
+|---|---|---|---|---|
+| 1 | Armor base and allocation | `SceneCombatActor`, `Task_Create(8, 0x1134)` | right | right |
+| 2 | guarded non-critical hit | GUARD_BLOCK, comes off `guardHealth`; breaks when it reaches 0 | "not stated" (wrong) | right |
+| 3 | Vorn action 18 | waits for the 240-frame side step, then patrol | "ends the side step" (wrong) | right |
+| 4 | Axe at 900 health: lunge / twin | 675 / 450 | right | right |
+| 5 | Mummy bomb speed | max(abs dx, abs dz) / height divisor, clamped 10..maxBombSpeed | "horizontal distance" (wrong) | right |
+| 6 | bombCooldown at fuse 180 | 210 | right | right |
+| 7 | Dog rush timer while fighting | no; only on the route | "keeps counting" (wrong) | right |
+| 8 | Centipede `attackFlags` 0x4 | airborne, cleared on landing | "hit recovery" (wrong) | right |
+
+Score: 3/8 before, 8/8 after.
+
+## Final checks
+
+Every touched unit matches (`tools/check.py`: 15 armor units, axe.c, vorn_think.c and
+vorn_common.c, all 73 centipede units after the header comment). `nice -n 10 make -j4` ends
+`build/boktai3.gba: OK`. `python3 tools/test_all.py` passes.
