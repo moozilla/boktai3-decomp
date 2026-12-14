@@ -87,10 +87,10 @@ void Armor_DecideCloud(struct ArmorChaseActor *actor)
             goto setCollision;
     }
     if (!(actor->flags & ARMOR_FLAG_ARMORED))
-        ContactCollider_ClearFlags(&actor->collision, 4);
+        ContactCollider_ClearFlags(&actor->collision, CONTACT_COLLIDER_DISABLED);
     else {
     setCollision:
-        ContactCollider_SetFlags(&actor->collision, 4);
+        ContactCollider_SetFlags(&actor->collision, CONTACT_COLLIDER_DISABLED);
     }
     if ((s16)--actor->modeTimer <= 0 && !(actor->flags & ARMOR_FLAG_ARMORED)) {
         actor->fastMode = !actor->fastMode;

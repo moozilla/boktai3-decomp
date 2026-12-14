@@ -60,7 +60,7 @@ void Armor_DecideFlame(struct SceneCombatActor *p)
         p->state.common.secondaryCooldown--;
     if (p->state.common.sequenceTimer > 0)
         p->state.common.sequenceTimer--;
-    if (p->behaviorPhase != 0xFF && p->behavior != ARMOR_BEHAVIOR_APPROACH &&
+    if (p->behaviorPhase != ARMOR_PHASE_DONE && p->behavior != ARMOR_BEHAVIOR_APPROACH &&
         p->behavior != ARMOR_BEHAVIOR_APPROACH_SCATTER && p->behavior != ARMOR_BEHAVIOR_CIRCLE &&
         p->behavior != ARMOR_BEHAVIOR_CIRCLE_SCATTER)
         return;

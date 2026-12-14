@@ -87,7 +87,7 @@ s32 Armor_Update(struct SceneCombatActor *actor)
                         ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_INTRO);
                     } else {
                         ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_IDLE_RELEASED);
-                        actor->behaviorPhase = 0xFF;
+                        actor->behaviorPhase = ARMOR_PHASE_DONE;
                     }
                     actor->colliderGroup.colliders[1].flags &= ~CONTACT_COLLIDER_DISABLED;
                     actor->colliderGroup.colliders[2].flags &= ~CONTACT_COLLIDER_DISABLED;

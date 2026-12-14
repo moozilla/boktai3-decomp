@@ -69,7 +69,7 @@ void Armor_DecideBlackKnight(struct ArmorDecisionActor *p)
             goto setCollision;
     }
     if (p->flags & ARMOR_FLAG_ARMORED)
-        ContactCollider_ClearFlags(&p->collision, 4);
+        ContactCollider_ClearFlags(&p->collision, CONTACT_COLLIDER_DISABLED);
     else {
     setCollision:
         Armor_SetCollision(&p->collision);

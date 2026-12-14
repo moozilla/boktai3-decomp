@@ -47,7 +47,7 @@ void Armor_UpdateAccumulatedBehavior(struct ArmorActor *p, s32 amount, u32 flags
     }
     if (p->triggered) {
         ActorController_SetBehavior(p, ARMOR_BEHAVIOR_IDLE_RELEASED);
-        p->behaviorPhase = 255;
+        p->behaviorPhase = ARMOR_PHASE_DONE;
     } else if (p->triggerAccumulated > 249) {
         s32 value;
         s32 scaled;

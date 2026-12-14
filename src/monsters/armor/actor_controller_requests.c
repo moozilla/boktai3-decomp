@@ -6,7 +6,7 @@ s32 DirectionalActor_TryBeginState(struct SceneCombatActor *actor, u32 state)
 {
     if (!actor->actionReady)
         return 0;
-    if (actor->action == state && actor->actionPhase != 0xff)
+    if (actor->action == state && actor->actionPhase != ARMOR_PHASE_DONE)
         return 0;
     actor->action = state;
     actor->actionPhase = 0;
@@ -95,7 +95,7 @@ u32 ActorController_StartAlternateTurn(struct SceneCombatActor *actor, u32 headi
 
 s32 ActorController_SetBehavior(struct SceneCombatActor *actor, s32 behavior)
 {
-    if (actor->behavior == behavior && actor->behaviorPhase != 0xff)
+    if (actor->behavior == behavior && actor->behaviorPhase != ARMOR_PHASE_DONE)
         return 0;
     actor->behavior = behavior;
     actor->behaviorPhase = 0;
@@ -106,7 +106,7 @@ s32 ActorController_SetBehavior(struct SceneCombatActor *actor, s32 behavior)
 u32 ActorController_SetBehaviorIfFinished(struct SceneCombatActor *actor, u32 behavior)
 {
     if (actor->behavior != behavior) {
-        if (actor->behaviorPhase == 0xff) {
+        if (actor->behaviorPhase == ARMOR_PHASE_DONE) {
             actor->behavior = behavior;
             actor->behaviorPhase = 0;
             actor->behaviorCounter = 0;
@@ -202,20 +202,20 @@ void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 mo
 
 void Armor_BehaviorApproach(struct SceneCombatActor *actor)
 {
-    ActorController_UpdateTargetMovement(actor, 0, 0);
+    ActorController_UpdateTargetMovement(actor, ARMOR_PACE_NORMAL, ARMOR_GAIT_PLAIN);
 }
 
 void Armor_BehaviorApproachFast(struct SceneCombatActor *actor)
 {
-    ActorController_UpdateTargetMovement(actor, 2, 0);
+    ActorController_UpdateTargetMovement(actor, ARMOR_PACE_FAST, ARMOR_GAIT_PLAIN);
 }
 
 void Armor_BehaviorApproachFaster(struct SceneCombatActor *actor)
 {
-    ActorController_UpdateTargetMovement(actor, 3, 0);
+    ActorController_UpdateTargetMovement(actor, ARMOR_PACE_FASTER, ARMOR_GAIT_PLAIN);
 }
 
 void Armor_BehaviorApproachSlow(struct SceneCombatActor *actor)
 {
-    ActorController_UpdateTargetMovement(actor, 1, 0);
+    ActorController_UpdateTargetMovement(actor, ARMOR_PACE_SLOW, ARMOR_GAIT_PLAIN);
 }

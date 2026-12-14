@@ -20,7 +20,7 @@ void ActorController_UpdateLayeredMidWithRestoreDelay(struct SceneCombatActor *a
             break;
         case 1:
             if (actor->animationComplete) {
-                actor->actionPhase = 0xff;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
             }
             break;

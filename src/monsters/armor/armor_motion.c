@@ -165,7 +165,7 @@ void Armor_EnterFacingAnimation(struct SceneCombatActor *p)
 {
     if (p->actionPhase == 0) {
         Armor_SetAnimationFromStart(p, &sArmorFacingAnimations[((p->heading + 0x60) >> 6) & 3]);
-        p->actionPhase = 0xff;
+        p->actionPhase = ARMOR_PHASE_DONE;
         p->actionReady = 1;
         SceneCombatActor_SelectFirstCollider(p);
         p->flags &= ~ARMOR_FLAG_MOVING;

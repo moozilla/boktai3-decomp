@@ -71,10 +71,13 @@ void Armor_InitCombatColliders(struct SceneCombatActor *actor, u32 id)
         case ARMOR_KIND_FLAME_PLUS:
         case ARMOR_KIND_DUAL:
         case ARMOR_KIND_DUAL_PLUS:
-            ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[2], 4);
+            ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[2],
+                                             CONTACT_COLLIDER_DISABLED);
             addCategory(&actor->colliderGroup.colliders[2], 8);
-            ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[0], 4);
-            ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[1], 4);
+            ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[0],
+                                             CONTACT_COLLIDER_DISABLED);
+            ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[1],
+                                             CONTACT_COLLIDER_DISABLED);
             break;
         case ARMOR_KIND_FROST:
         case ARMOR_KIND_FROST_PLUS:

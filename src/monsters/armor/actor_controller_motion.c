@@ -19,7 +19,7 @@ void ActorController_UpdateRetreatMotion(struct SceneCombatActor *actor)
         case 1:
             ActorController_SetMotion(&actor->body.motion, (actor->heading + 0x80) & 255, 20);
             if (actor->animationComplete) {
-                actor->actionPhase = 0xFF;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
             }
             break;
@@ -42,7 +42,7 @@ void ActorController_UpdateTimedMotion(struct SceneCombatActor *actor)
         } break;
         case 1:
             if (actor->actionCounter > 9) {
-                actor->actionPhase = 0xFF;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
             }
             break;

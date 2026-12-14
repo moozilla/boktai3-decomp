@@ -14,7 +14,7 @@ void ArmorActor_UpdateFixedSpeedMotion(struct SceneCombatActor *p)
     if (p->actionPhase == 0) {
         Armor_SetAnimationFromStart(
             p, &sArmorActorFixedSpeedMotionAnimations[((p->heading + 0x60) >> 6) & 3]);
-        p->actionPhase = 0xFF;
+        p->actionPhase = ARMOR_PHASE_DONE;
         p->actionReady = 1;
         p->flags |= ARMOR_FLAG_GUARDING;
         SceneCombatActor_SelectFirstCollider(p);

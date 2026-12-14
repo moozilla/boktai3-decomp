@@ -69,7 +69,7 @@ void Armor_UpdateDefeatSequence(struct SceneCombatActor *actor)
                 Sound_PlaySongChecked(0x16e);
             }
             if (actor->actionCounter > 0x1d)
-                actor->actionPhase = 0xff;
+                actor->actionPhase = ARMOR_PHASE_DONE;
             break;
     }
 }

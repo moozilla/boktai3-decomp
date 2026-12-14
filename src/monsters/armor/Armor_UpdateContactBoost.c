@@ -82,7 +82,7 @@ void Armor_UpdateContactBoost(struct ArmorActor *p, s32 amount, u32 flags)
             p->contactAccumulated = 0;
             p->contactTimer = 0;
             ActorController_SetBehavior(p, ARMOR_BEHAVIOR_IDLE_RELEASED);
-            p->behaviorPhase = 255;
+            p->behaviorPhase = ARMOR_PHASE_DONE;
             break;
     }
 }

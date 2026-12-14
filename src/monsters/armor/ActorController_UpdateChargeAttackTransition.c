@@ -72,7 +72,7 @@ void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor
             break;
         case 3:
             if (actor->animationComplete) {
-                actor->actionPhase = 0xFF;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
                 ActorPalette_Reset(actor);
             }

@@ -96,7 +96,7 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
                 Sound_PlaySongChecked(0x16E);
             }
             if (actor->actionCounter >= 30) {
-                actor->actionPhase = 0xFF;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
                 actor->colliderGroup.colliders[1].flags |= CONTACT_COLLIDER_DISABLED;
                 actor->colliderGroup.colliders[0].flags |= CONTACT_COLLIDER_DISABLED;

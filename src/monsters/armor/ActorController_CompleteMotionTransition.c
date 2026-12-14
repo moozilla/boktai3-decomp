@@ -11,7 +11,7 @@ void ActorController_CompleteMotionTransition(struct SceneCombatActor *actor)
     if (actor->actionPhase == 0) {
         Armor_SetAnimationFromStart(
             actor, &sActorControllerStopAnimations[((actor->heading + 0x60) >> 6) & 3]);
-        actor->actionPhase = 255;
+        actor->actionPhase = ARMOR_PHASE_DONE;
         actor->actionReady = 1;
         SceneCombatActor_SelectFirstCollider(actor);
         actor->flags &= ~ARMOR_FLAG_MOVING;

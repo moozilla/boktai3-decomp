@@ -36,7 +36,7 @@ void ActorController_UpdateResetMotionTransition(struct SceneCombatActor *actor,
             break;
         case 1:
             if (actor->animationComplete) {
-                actor->actionPhase = 0xFF;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
             }
             break;
@@ -85,7 +85,7 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
             break;
         case 1:
             if (actor->animationComplete != 0) {
-                actor->actionPhase = 0xFF;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
                 actor->colliderGroup.colliders[0].flags |= CONTACT_COLLIDER_DISABLED;
             }
@@ -153,7 +153,7 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
             break;
         case 1:
             if (actor->animationComplete) {
-                actor->actionPhase = 255;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
             }
             break;
@@ -333,7 +333,7 @@ void ActorController_UpdateFixedAnimationTransition(struct SceneCombatActor *act
             break;
         case 1:
             if (actor->animationComplete) {
-                actor->actionPhase = 0xff;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
                 actor->heading = 0x40;
             }
@@ -369,7 +369,7 @@ void ActorController_UpdateFadeAnimationTransition(struct SceneCombatActor *acto
                 break;
         case 2:
             if (actor->actionCounter > 7) {
-                actor->actionPhase = 0xFF;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
             }
             break;
@@ -396,7 +396,7 @@ void ActorController_UpdateSoundedAnimationTransition(struct SceneCombatActor *a
                 Armor_SetAnimationFromStart(actor,
                                             &gActorControllerSoundedTransitionFollowAnimations
                                                 [((actor->heading + 0x60) >> 6) & 3]);
-                actor->actionPhase = 0xFF;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
             }
             break;
@@ -422,7 +422,7 @@ void ActorController_UpdatePaletteAnimationTransition(struct SceneCombatActor *a
             break;
         case 1:
             if (actor->animationComplete) {
-                actor->actionPhase = 0xFF;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
             }
             break;
@@ -448,7 +448,7 @@ void ActorController_UpdateLayeredAnimationTransition(struct SceneCombatActor *a
                 Armor_SetAnimationFromStart(actor,
                                             &gActorControllerLayeredTransitionFollowAnimations
                                                 [((actor->heading + 0x60) >> 6) & 3]);
-                actor->actionPhase = 0xff;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
             }
             break;
@@ -471,7 +471,7 @@ void DirectionalActor_UpdateSequence(struct SceneCombatActor *actor)
             break;
         case 1:
             if (actor->animationComplete != 0) {
-                actor->actionPhase = 0xff;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
             }
             break;
