@@ -21,11 +21,11 @@ void Player_UpdateModifier08Drift(struct Player *p)
     const s16 *t;
 
     if (p->movementVelocityLocked) {
-        if (!Player_IsFlaggedWithGlobalModifier08(p->movementStatus)) {
+        if (!Player_IsFlaggedWithGlobalModifier08(p->surface.flags)) {
             p->lockedSoundPlayed = 0;
             p->lockedSoundTimer = 0;
             p->movementVelocityLocked = 0;
-        } else if (p->movementContactFlags & 1) {
+        } else if (p->surface.blocked & 1) {
             if (p->lockedFacing & 1) {
                 p->lockedSoundPlayed = 0;
                 p->lockedSoundTimer = 0;
@@ -44,7 +44,7 @@ void Player_UpdateModifier08Drift(struct Player *p)
                 p->lockedSoundTimer++;
             }
         }
-    } else if (Player_IsFlaggedWithGlobalModifier08(p->movementStatus)) {
+    } else if (Player_IsFlaggedWithGlobalModifier08(p->surface.flags)) {
         if ((u8)(p->tetherMode - 1) <= 1 ||
             (p->tetherMode == 6 && (s16)p->directionHistory[0] >= 0)) {
             p->movementVelocityLocked = 1;

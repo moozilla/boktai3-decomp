@@ -177,13 +177,12 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
                 size.x = 32;
                 size.y = 0;
                 size.z = 32;
-                SceneParticleBurst_CreateWithPause((const struct ContactPosition *)&p->position,
-                                                   &offset, &size, 1, 2, 4);
+                SceneParticleBurst_CreateWithPause(&p->body.position, &offset, &size, 1, 2, 4);
             }
             p->statModifierContext.contactTimer = (p->statModifierContext.contactTimer + 16) & 255;
             DirectionalSpriteEffect_PlaceOppositeAngle(p, p->statModifierContext.contactTimer,
-                                                       &p->position);
-            pos = *(struct ContactPosition *)&p->position;
+                                                       &p->body.position);
+            pos = p->body.position;
             angle = (0x1A0 - p->statModifierContext.contactTimer) & 255;
             pos.x += scale(170 * gSineTable[(angle + 64) & 255]);
             pos.y += 230;

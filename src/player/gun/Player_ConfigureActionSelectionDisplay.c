@@ -40,7 +40,7 @@ void Player_ConfigureActionSelectionDisplay(struct Player *p)
         Projectile_SetTypeAndElement(
             p->statModifierContext.actionSelectionDisplay, selection,
             Player_GetAttackElementType(p->statModifierContext.statBOverrideMode));
-    heading = gPlayers[0]->facingAngle;
+    heading = gPlayers[0]->body.direction;
     Projectile_SetFlightParams(p->statModifierContext.actionSelectionDisplay, 0, 60, heading, 24);
     Projectile_SetCollisionSize(p->statModifierContext.actionSelectionDisplay, 16, 100, 16);
 }

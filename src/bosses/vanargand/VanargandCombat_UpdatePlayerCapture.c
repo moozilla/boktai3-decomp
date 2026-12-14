@@ -14,7 +14,7 @@ static inline void SetAnimation(struct PairedSceneHalf *p, struct VanargandAttac
     Anim_SetSequence(seq, data, id, (u8)p->mode, options);
     PlayerCue_StepSequenceEnded(&p->sprite, seq);
 }
-static inline void SetVector(struct SceneVec *p, s32 x, s32 y, s32 z)
+static inline void SetVector(struct ContactPosition *p, s32 x, s32 y, s32 z)
 {
     p->x = x;
     p->y = y;
@@ -30,11 +30,11 @@ static inline u8 MotionEnded(struct PairedSceneHalf *p)
 void VanargandCombat_UpdatePlayerCapture(struct VanargandAttackPair *boss,
                                          struct PairedSceneHalf *p)
 {
-    struct SceneVec target;
-    struct SceneVec playerTarget;
+    struct ContactPosition target;
+    struct ContactPosition playerTarget;
     u32 mask = 12;
-    struct SceneVec *out;
-    struct SceneVec *position;
+    struct ContactPosition *out;
+    struct ContactPosition *position;
     typeof(mask) t1;
     p->actionFlags |= mask;
     if (p->entered) {

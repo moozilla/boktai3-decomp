@@ -8,11 +8,11 @@ void MessageWindow_Clear(void);
 void ScrollingDialogue_ClearScript(void);
 void ScrollingDialogue_RequestHide(void);
 void Sound_PlaySong(u32);
-void SceneHud_GetActionIconPosition(struct SceneVec *, s32);
+void SceneHud_GetActionIconPosition(struct ContactPosition *, s32);
 s32 Inventory_GetQuantityByStorage(u32, u32);
 s32 Selection_GetDisplayFrame(s32);
-void PauseMenu_BeginSpriteMotion(struct SceneHudState *, u32, u32, u32, struct SceneVec *,
-                                 struct SceneVec *, s32, u32);
+void PauseMenu_BeginSpriteMotion(struct SceneHudState *, u32, u32, u32, struct ContactPosition *,
+                                 struct ContactPosition *, s32, u32);
 void Hud_SetInteractionCallback(u8 *, void (*)(void), u32);
 void PauseMenu_OnCharacterSelectionUpdate(void);
 
@@ -33,8 +33,8 @@ static inline const u16 *RandomTableAddress_Get(const union RandomTableAddress *
 
 void SceneHud_LaunchActionIcon(void *owner)
 {
-    struct SceneVec pos;
-    struct SceneVec velocity;
+    struct ContactPosition pos;
+    struct ContactPosition velocity;
     struct SceneHudState *ui = owner;
     u8 *kind;
     u16 speed;

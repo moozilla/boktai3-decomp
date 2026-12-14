@@ -170,7 +170,7 @@ struct Axe {
     struct ContactPosition driftMotion; /* added to the body motion, halved every 4 frames */
     union {
         struct ContactPosition collision;
-        struct SceneVec world;
+        struct ContactPosition world;
     } target;
 };
 typedef char AxeSize[(sizeof(struct Axe) == 0xF24) ? 1 : -1];

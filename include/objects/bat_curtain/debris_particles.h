@@ -9,9 +9,9 @@ struct DebrisParticle {
     u8 pad0[8];
     u32 timer, flags; // flags bit 0: hidden
     u8 pad10[24];
-    struct SceneVec position;
+    struct ContactPosition position;
     u8 pad30[60];
-    struct SceneVec velocity;
+    struct ContactPosition velocity;
 };
 
 struct DebrisParticle *SpritePool_Allocate(void);

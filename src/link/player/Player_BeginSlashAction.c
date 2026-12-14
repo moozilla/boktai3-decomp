@@ -19,7 +19,7 @@ void Player_BeginSlashAction(struct Player *p)
     u32 power, flags;
     s32 kind;
     u16 duration;
-    q->contactOrigin = p->position;
+    q->contactOrigin = p->body.position;
     q->contactOrigin.y += 0x96;
     q->contactHeading = ((p->facing + 5) & 7) << 5;
     q->contactDestination.x =

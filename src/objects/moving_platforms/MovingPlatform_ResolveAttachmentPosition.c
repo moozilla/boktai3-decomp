@@ -1,10 +1,11 @@
 #include "objects/moving_platforms/named_object.h"
 #include "engine/math/scene_vec.h"
 #include "objects/moving_platforms/moving_platform_bounds.h"
-void MovingPlatform_ResolveAttachmentPosition(struct SceneVec *target, struct SceneVec *unused,
-                                           struct NamedObject *object)
+void MovingPlatform_ResolveAttachmentPosition(struct ContactPosition *target,
+                                              struct ContactPosition *unused,
+                                              struct NamedObject *object)
 {
-    struct SceneVec delta, bounds;
+    struct ContactPosition delta, bounds;
     delta.x = target->x - object->body.position.x;
     delta.y = target->y - object->body.position.y;
     delta.z = target->z - object->body.position.z;

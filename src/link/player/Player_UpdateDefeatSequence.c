@@ -14,8 +14,8 @@ void Player_UpdateDefeatSequence(struct Player *p)
         case 0:
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x29), 0x40);
             p->terrainRecoveryCounter = 0;
-            p->followTarget = NULL;
-            SelectionSlots_ClearValue(&p->position, p->slot);
+            p->body.movementProbe = NULL;
+            SelectionSlots_ClearValue(&p->body.position, p->slot);
             Player_PlayLocalSong(p->slot, 0x1AD);
             Player_SetTetherMode(p, 0x21, 1);
             break;

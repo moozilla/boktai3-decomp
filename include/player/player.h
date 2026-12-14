@@ -15,6 +15,8 @@
 #include "engine/task.h"
 #include "engine/video/anim_sprite.h"
 #include "scene/collision/contact_collider.h"
+#include "scene/actor/scene_actor_components.h"
+#include "scene/terrain/surface_track.h"
 
 enum {
     PLAYER_DIAGONAL_PROBE_OFFSET = 30,
@@ -74,8 +76,9 @@ struct PlayerStatModifierContext {
     u8 unknown0[0x2C];
     u8 actionPalette[0x1C]; /* owner + 0xB70: palette-bank animation data for the action (tentative) */
     struct ContactCollider attackCollider; /* owner + 0xB8C: action contact collider */
-    struct SceneVec contactDestination;   /* owner + 0xBE0: moving point of the attack motion */
-    struct SceneVec contactOrigin;         /* owner + 0xBE8 */
+    struct ContactPosition
+        contactDestination;                /* owner + 0xBE0: moving point of the attack motion */
+    struct ContactPosition contactOrigin;  /* owner + 0xBE8 */
     struct PlayerActionEntry *actionEntry; /* owner + 0xBF0: descriptor source */
     u8 actionKind;                         /* owner + 0xBF4 */
     u8 statBOverrideEnabled;               /* owner + 0xBF5 */
@@ -145,7 +148,7 @@ struct PlayerEffectCoordinates {
     u16 x, y, z, unused;
 };
 union PlayerEffectPosition {
-    struct SceneVec coordinates;
+    struct ContactPosition coordinates;
     struct PlayerEffectCoordinates unsignedCoordinates;
     u32 words[2];
 };
@@ -204,29 +207,19 @@ struct PlayerAuxiliaryDrawable {
 
 struct Player {
     struct Task task;
-    s32 slot;                  /* 0x18: compared with local link player index */
-    u32 kind;                  /* 0x1C: kind one accepts mode-0x1A position reset */
-    u32 statusFlags;           /* 0x20: busy bits, 0x100000: cannot interact (guess) */
-    u16 positionalEffectGroup; /* 0x24: forwarded to SceneStimulus_AddTagged (tentative) */
-    u8 unk26[6];
-    u8 movementRequestBlocked; /* 0x2C: gates saved movement target; also indexes player slot on teardown */
-    /* 0x2D: the facing as a byte angle, one of 8 directions (facing 0-7 at 0x3A4 as
-     * ((facing + 5) & 7) << 5, Player_SaveStateSnapshot). Bosses and NPCs read it as the way
-     * the player looks; measured in the Hresvelgr fight, it follows the walking direction. */
-    s8 facingAngle;
-    u8 unk2E[2];
-    struct SceneVec position;
-    s16 velocityX; /* 0x38: direction-derived velocity */
-    u16 unk3A;
-    s16 velocityZ;
-    u8 unk3E[2];
-    void
-        *followTarget; /* 0x40: active movement source, reset to the player's own contact object. */
-    u8 unk44[0x50 - 0x44];
-    u32 *visualState;
-    struct AnimSprite *activeAnimation;
-    u8 unk58[0x6C - 0x58];
-    u8 animationData[0x20];                     /* 0x6C: keyframe resource */
+    s32 slot;        /* 0x18: compared with local link player index */
+    u32 kind;        /* 0x1C: kind one accepts mode-0x1A position reset */
+    u32 statusFlags; /* 0x20: busy bits, 0x100000: cannot interact (guess) */
+    /* 0x24: the player's scene body, the same SceneActorBody every scene actor carries
+     * (SceneBody_Init from Player_InitBodyFromScript). For the player, body.id is the tag of its
+     * collider and stimuli, body.mode is the player index (gPlayers[body.mode] == player),
+     * body.direction the facing as a byte angle (one of 8 directions; measured in the Hresvelgr
+     * fight, it follows the walking direction), body.motion the per-frame velocity,
+     * body.movementProbe the surface track the body moves on (normally &surface; a moving
+     * platform or a named object lends its own while it carries the player), body.sprite the
+     * visual state and body.keyframeDisplay the animation drawn at the body position. */
+    struct SceneActorBody body;
+    u8 animationData[0x20];               /* 0x6C: keyframe resource */
     struct AnimSprite animation;          /* 0x8C: body sprite and its keyframe playback */
     struct AnimSprite secondaryAnimation; /* 0xEC: alternate keyframe channel */
     u32 secondaryDrawFlags;                     /* 0x14C: bit zero follows reset flag one */
@@ -234,7 +227,7 @@ struct Player {
     u8 secondaryPriority;
     u8 secondaryScaleX, secondaryScaleY; /* cue drawable scale channels */
     u8 unk156[0x12];
-    struct SceneVec colliderPosition; /* 0x168 */
+    struct ContactPosition colliderPosition; /* 0x168 */
     u8 unk170[8];
     struct PlayerVisualObject *visualObject; /* 0x178 */
     u8 unk17C[0x54];
@@ -250,19 +243,13 @@ struct Player {
     u16 positionResetValue; /* 0x274 */
     u8 resetFlags;          /* 0x276: bit one cleared by player reset */
     u8 unk277[0xD];
-    /* 0x284: bit zero enables facing-dependent movement. Its address is also the player's own
-       position source, which followTarget gets back when a named object releases the player. */
-    u8 movementContactFlags;
-    u8 unk285[3];
-    u16 storedTerrainCell;   /* 0x288 */
-    u16 recoveryTerrainCell; /* 0x28A: terrain cell used for recovery facing */
-    u8 unk28C[3];
-    u8 velocityScaleAxis; /* 0x28F: asymmetric X/Z velocity scaling */
-    u16 unk290;
-    u16 movementStatus;               /* 0x292: tested before updating tether movement. */
+    /* 0x284: the terrain cell under the player, updated as the body moves (the body's
+     * movementProbe points here). shape selects the asymmetric X/Z velocity scaling on slopes;
+     * blocked bit zero enables facing-dependent movement. */
+    struct SurfaceTrack surface;
     u16 trapProbeKind; /* 0x294: terrain probe event kind from the actor body ID */
     u8 trapProbeUnknown2, trapProbeCount;
-    struct SceneVec *trackedPosition; /* 0x298 */
+    struct ContactPosition *trackedPosition; /* 0x298 */
     u8 unk29C[0x4C];
     u8 contactListNode
         [0x10]; /* 0x2E8: a struct SceneActorContactNode (scene_actor_contacts.h; not included here, it pulls in engine.h) */
@@ -322,22 +309,22 @@ struct Player {
         tetherStatusTag; /* 0x474: compared with TetherActor statusFlags/statusTag */
     u8 terrainClampApplied, terrainClampBlocked; /* 0x478 */
     u8 terrainRecoveryPhase, terrainRecoveryActive;
-    struct SceneVec *terrainTarget;    /* 0x47C */
-    struct SceneVec terrainCellCenter; /* 0x480 */
+    struct ContactPosition *terrainTarget;    /* 0x47C */
+    struct ContactPosition terrainCellCenter; /* 0x480 */
     u8 actionPhase488, actionActive489;
     u8 unk48A[2];
     u8 movementVelocityLocked; /* 0x48C: suppresses velocity recalculation */
     u8 lockedSoundPlayed, lockedSoundTimer; /* 0x48D: cue played after one frame without contact */
-    u8 lockedFacing; /* 0x48F: facing used while movementVelocityLocked */
-    struct SceneVec lockedVelocity; /* 0x490: velocity kept while movementVelocityLocked */
-    struct SceneVec
+    u8 lockedFacing;                        /* 0x48F: facing used while movementVelocityLocked */
+    struct ContactPosition lockedVelocity;  /* 0x490: velocity kept while movementVelocityLocked */
+    struct ContactPosition
         resourceStationPosition; /* 0x498: copied by Player_BeginResourceStationInteraction */
     u16 resourceStationFacing;   /* 0x4A0 */
     u16 burstParameter;          /* 0x4A2: passed to ActionFlashBurst_Create. */
     u8 actionFourEnabled;        /* 0x4A4: permits action 4 in modes 0, 1 and 6 (tentative) */
     u8 coordinateAxis;           /* 0x4A5: 1/5 select X, other values select Z (tentative) */
     u16 unk4A6;                  /* 0x4A6: frames spent pushing toward a ledge (tentative) */
-    struct SceneVec cameraTarget;                     /* 0x4A8: blended focus position */
+    struct ContactPosition cameraTarget;              /* 0x4A8: blended focus position */
     s16 cameraOffsetX, cameraOffsetY, cameraOffsetZ;  /* 0x4B0 */
     s16 cameraOffsetActive;                           /* 0x4B6 */
     u8 cameraOffsetUpdateState, cameraInputProcessed; /* 0x4B8: tentative */
@@ -395,7 +382,8 @@ struct Player {
         contactThresholdReady; /* 0x53B: two-stage threshold event latch (tentative) */
     u8 contactCueDuration;     /* 0x53D: threshold cue duration */
     u8 unk53E[2];
-    struct SceneVec savedLinkPosition; /* 0x540: set by the linked-player initialization script */
+    struct ContactPosition
+        savedLinkPosition; /* 0x540: set by the linked-player initialization script */
     u8 savedLinkFacing;
     s8 unk549; /* 0x549: slot whose position script runs, negative when none (tentative) */
     u8 catalogSavedOption; /* 0x54A: menu option copied when scriptStatus[1] is zero (tentative) */
@@ -423,7 +411,7 @@ struct Player {
     u8 effectGroup; /* 0x5B8: scene effect group context */
     u8 movementModifierKind, unknown5BA, movementModifierActive; /* 0x5B9: tentative */
     u8 unk5BC[4];
-    struct SceneVec *visualPosition;
+    struct ContactPosition *visualPosition;
     u8 unk5C4[0x6F0 - 0x5C4];
     struct ContactPosition effectPosition; /* 0x6F0 */
     u16 resetValue6F8, resetValue6FA, resetValue6FC;
@@ -441,11 +429,11 @@ struct Player {
     u8 unk868[8];
     struct PlayerParticleSlot particleSlots[6];     /* 0x870 */
     struct ConvergingEffectState convergingEffects; /* 0x9A8 */
-    struct SceneVec actionOrigin;                   /* 0xA80: offset copy of position (tentative) */
+    struct ContactPosition actionOrigin;            /* 0xA80: offset copy of position (tentative) */
     u32 unkA88[1]; /* cue particle pool handle; array keeps existing storage users */
-    struct SceneVec movementStart, movementDestination; /* 0xA8C, 0xA94 */
-    u16 movementDuration;                               /* 0xA9C */
-    u16 cueSpeed;                                       /* 0xA9E */
+    struct ContactPosition movementStart, movementDestination; /* 0xA8C, 0xA94 */
+    u16 movementDuration;                                      /* 0xA9C */
+    u16 cueSpeed;                                              /* 0xA9E */
     u8 targetOrbitAngle; /* 0xAA0: circling angle of the target motion (tentative) */
     u8 unkAA1[0xD];
     u16 actionResetCounter;  /* 0xAAE: reset when starting a variant action (tentative) */
@@ -464,7 +452,7 @@ struct Player {
     u8 unkADE[6];
     u16 visualEffectMode;
     u8 unkAE6[2];
-    struct SceneVec movementRequestTarget; /* 0xAE8 */
+    struct ContactPosition movementRequestTarget; /* 0xAE8 */
     u8 unkAF0;
     u8 actionRequestState;   /* 0xAF1 */
     u16 visualSlowdownTimer; /* 0xAF2: also lowers the orbiting background (OrbitBackground) */

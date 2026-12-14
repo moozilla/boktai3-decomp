@@ -988,7 +988,7 @@ void Actor_UpdateTargetFacing(struct SceneActorManager *manager, struct SceneAct
             else
                 SceneActorAnimation_SetAngle(actor, actor->body.direction + diff);
         }
-        facing = (u8)manager->player->facingAngle;
+        facing = (u8)manager->player->body.direction;
     } else
         facing = 0;
     if (actor->animationEntered) {

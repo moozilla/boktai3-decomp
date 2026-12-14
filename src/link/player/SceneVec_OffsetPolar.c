@@ -7,7 +7,8 @@ static inline s32 scale(s32 product)
     return product >= 0 ? product >> 12 : -((-product) >> 12);
 }
 
-void SceneVec_OffsetPolar(struct SceneVec *out, const struct SceneVec *in, s32 angle, s32 distance)
+void SceneVec_OffsetPolar(struct ContactPosition *out, const struct ContactPosition *in, s32 angle,
+                          s32 distance)
 {
     out->x = in->x + scale(gSineTable[(angle + 64) & 255] * distance);
     out->y = in->y;

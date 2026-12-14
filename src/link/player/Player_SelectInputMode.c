@@ -76,7 +76,7 @@ u32 Player_SelectInputMode(struct Player *p)
                     break;
                 }
                 if (p->inputKeys->pressed & 1) {
-                    u8 opened = Trigger_TryOpenNearby(&p->positionalEffectGroup);
+                    u8 opened = Trigger_TryOpenNearby(&p->body);
                     mode = 7;
                     if (!opened)
                         break;

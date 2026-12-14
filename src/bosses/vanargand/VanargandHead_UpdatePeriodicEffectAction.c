@@ -8,7 +8,7 @@ extern u16 gEffectRandomSamples[];
 s32 SceneMover_ApproachScreenX(struct DepartureActor *, s32);
 s32 SceneMover_StepPastScreenX(struct DepartureActor *, s32, s32);
 s32 Player_GetHorizontalVelocity(void *);
-void Player_GetWorldPosition(s32, struct SceneVec *);
+void Player_GetWorldPosition(s32, struct ContactPosition *);
 void Anim_RestartSequence(struct DisplaySequenceState *, const void *, u16, s32, s32);
 static inline u32 RandomValue(void)
 {

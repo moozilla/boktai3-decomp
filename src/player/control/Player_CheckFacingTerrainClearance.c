@@ -13,14 +13,14 @@ static inline s32 Scale(int x)
         return x >> 12;
     return -(-x >> 12);
 }
-static inline s32 cellIndex(struct SceneVec *pos)
+static inline s32 cellIndex(struct ContactPosition *pos)
 {
     s32 x = pos->x >> 8, z = pos->z >> 8;
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
         return 0;
     return gTerrainMap->rows[z] + x;
 }
-static inline u32 groundHeight(struct SceneVec *position)
+static inline u32 groundHeight(struct ContactPosition *position)
 {
     s32 index = cellIndex(position), height;
     u8 *cell = TerrainModifiers_FindCellOverride(index, 1);
@@ -54,14 +54,14 @@ s32 Player_CheckFacingTerrainClearance(struct Player *p)
         u32 rightOfAxis = (axis + 9) & 7;
         s32 heading = (s16)p->directionHistory[0];
         if (heading == axis || heading == leftOfAxis || heading == rightOfAxis) {
-            struct SceneVec probe;
+            struct ContactPosition probe;
             u32 angle = ((p->coordinateAxis + 1) & 7) << 5;
             u32 height;
-            probe = p->position;
+            probe = p->body.position;
             probe.x -= Scale(gSineTable[(angle + 0x40) & 0xff] * 0x32);
             probe.z -= Scale(gSineTable[angle] * 0x32);
             height = groundHeight(&probe);
-            if (height >= (u32)(p->position.y + 0xc8))
+            if (height >= (u32)(p->body.position.y + 0xc8))
                 return 1;
             p->facing = (p->coordinateAxis + 4) & 7;
         } else {

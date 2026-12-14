@@ -122,9 +122,9 @@ s32 EffectManager_UpdateAll(struct EffectManager *manager)
     paused &= flags;
     if (paused && !(flags & 0x100))
         return 0;
-    actorWorld.x = manager->actor->position.x;
-    actorWorld.y = manager->actor->position.y + 128;
-    actorWorld.z = manager->actor->position.z;
+    actorWorld.x = manager->actor->body.position.x;
+    actorWorld.y = manager->actor->body.position.y + 128;
+    actorWorld.z = manager->actor->body.position.z;
     projectToScreen(&actorScreen, (struct EffectVec *)&actorWorld);
     slot = manager->effects;
     for (i = 0; i < 6; slot++, i++) {
@@ -135,13 +135,13 @@ s32 EffectManager_UpdateAll(struct EffectManager *manager)
                 context.world.y = ((struct EffectVec *)&actorWorld)->y;
                 context.world.z = ((struct EffectVec *)&actorWorld)->z;
             } else if (manager->actor->facing == 0) {
-                context.world.x = manager->actor->position.x + 24;
-                context.world.y = manager->actor->position.y + 350;
-                context.world.z = manager->actor->position.z - 24;
+                context.world.x = manager->actor->body.position.x + 24;
+                context.world.y = manager->actor->body.position.y + 350;
+                context.world.z = manager->actor->body.position.z - 24;
             } else {
-                context.world.x = manager->actor->position.x - 32;
-                context.world.y = manager->actor->position.y + 320;
-                context.world.z = manager->actor->position.z + 32;
+                context.world.x = manager->actor->body.position.x - 32;
+                context.world.y = manager->actor->body.position.y + 320;
+                context.world.z = manager->actor->body.position.z + 32;
             }
             projectToScreen(&context.lower, &context.world);
             context.upper = context.lower;

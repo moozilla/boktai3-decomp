@@ -15,7 +15,7 @@ static inline s32 scale(s32 product)
     return product >= 0 ? product >> 12 : -((-product) >> 12);
 }
 
-void Player_EmitSweepSpark(void *p, struct SceneVec *in, u32 angle, u32 side, u32 index)
+void Player_EmitSweepSpark(void *p, struct ContactPosition *in, u32 angle, u32 side, u32 index)
 {
     struct DirectionalParticleVector a, b;
     u32 t;

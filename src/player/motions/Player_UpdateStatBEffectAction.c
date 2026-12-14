@@ -5,13 +5,13 @@ s32 Player_SetAnimation(struct Player *, s32, s32, s32);
 void ActorSequence_Begin(struct Player *, s32, s32);
 u32 Player_ConsumeStateEntry(struct Player *);
 void Player_SetActionPhase(struct Player *, u8);
-void *SolarBomb_Create(struct Player *, struct SceneVec *, s32);
+void *SolarBomb_Create(struct Player *, struct ContactPosition *, s32);
 void Player_UpdateStatBEffectAction(struct Player *p)
 {
     if (Player_ConsumeStateEntry(p)) {
         if (p->energy > 1) {
             p->actionEighteenEnabled = 1;
-            SolarBomb_Create(p, &p->position, 1);
+            SolarBomb_Create(p, &p->body.position, 1);
             p->energy -= 2;
         } else
             p->actionEighteenEnabled = 0;

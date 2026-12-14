@@ -10,7 +10,7 @@ void ActorSequence_Begin(void *, s32, s32);
 s32 Player_CanRecoverResourceWhileUnflagged(void *);
 void Sound_PlaySong(u32);
 void Sound_StopSong(u32);
-void ConvergingEffects_EmitFarParticle(void *, struct SceneVec *);
+void ConvergingEffects_EmitFarParticle(void *, struct ContactPosition *);
 void Player_UpdateUnflaggedResourceRecovery(struct Player *p)
 {
     if (Player_ConsumeStateEntry(p)) {

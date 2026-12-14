@@ -7,12 +7,12 @@ void Player_SaveStateSnapshot(struct Player *p)
 {
     s32 i;
 
-    GameState_Store(positionX, p->position.x);
-    GameState_Store(positionY, p->position.y);
-    GameState_Store(positionZ, p->position.z);
+    GameState_Store(positionX, p->body.position.x);
+    GameState_Store(positionY, p->body.position.y);
+    GameState_Store(positionZ, p->body.position.z);
     GameState_Store(facing, p->facing);
     GameState_Store(savedHeading, ((p->facing + 5) & 7) << 5);
-    p->facingAngle = gGameState->savedHeading;
+    p->body.direction = gGameState->savedHeading;
     {
         s32 heading = gGameState->savedHeading;
         p->savedHeading = heading;
@@ -35,6 +35,6 @@ void Player_SaveStateSnapshot(struct Player *p)
     gPlayerPassageState = p->active;
     for (i = 0; i < 2; i++)
         gPlayerInitialSlotValues[i] = p->scriptStatus[i];
-    gPlayerSlotStatus[p->movementRequestBlocked] = p->kind;
+    gPlayerSlotStatus[p->body.mode] = p->kind;
     gPlayerAbilityLatched = p->actionRequest.latched;
 }

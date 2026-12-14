@@ -22,8 +22,8 @@ static inline s32 scale(s32 v)
         return v >> 12;
     return -((-v) >> 12);
 }
-void RecoilPuff_Spawn(struct SceneVec *);
-void SparkParticle_Spawn(struct SceneVec *, s32, s32, s32, s32, s32, s32, s32);
+void RecoilPuff_Spawn(struct ContactPosition *);
+void SparkParticle_Spawn(struct ContactPosition *, s32, s32, s32, s32, s32, s32, s32);
 void Camera_RequestShake(u32);
 static inline s32 eighth(s32 v)
 {
@@ -52,41 +52,41 @@ void Player_UpdateTerrainRecoil(struct Player *p)
     }
     if (p->directionFrame) {
         if (p->terrainClampBlocked) {
-            x = p->terrainTarget->x - p->position.x;
-            z = p->terrainTarget->z - p->position.z;
-            p->velocityX = eighth(x);
-            p->velocityZ = eighth(z);
+            x = p->terrainTarget->x - p->body.position.x;
+            z = p->terrainTarget->z - p->body.position.z;
+            p->body.motion.x = eighth(x);
+            p->body.motion.z = eighth(z);
             if (p->recoilEffectCount <= 5) {
                 if (!(p->recoilEffectCount & 1)) {
                     Sound_PlaySong(0x191);
-                    RecoilPuff_Spawn(&p->position);
+                    RecoilPuff_Spawn(&p->body.position);
                 }
                 p->recoilEffectCount++;
             }
         } else if (p->terrainRecoveryActive) {
-            x = p->terrainTarget->x - p->position.x;
-            z = p->terrainTarget->z - p->position.z;
-            p->velocityX = eighth(x);
-            p->velocityZ = eighth(z);
+            x = p->terrainTarget->x - p->body.position.x;
+            z = p->terrainTarget->z - p->body.position.z;
+            p->body.motion.x = eighth(x);
+            p->body.motion.z = eighth(z);
             if (p->recoilEffectCount <= 5) {
                 if (!(p->recoilEffectCount & 1)) {
                     Sound_PlaySong(0x191);
-                    SparkParticle_Spawn(&p->position, 1, 0, 0, 0, 12, 2, 2);
+                    SparkParticle_Spawn(&p->body.position, 1, 0, 0, 0, 12, 2, 2);
                 }
                 p->recoilEffectCount++;
             }
         } else if (p->actionActive489) {
-            x = p->terrainTarget->x - p->position.x;
-            z = p->terrainTarget->z - p->position.z;
-            p->velocityX = eighth(x);
-            p->velocityZ = eighth(z);
+            x = p->terrainTarget->x - p->body.position.x;
+            z = p->terrainTarget->z - p->body.position.z;
+            p->body.motion.x = eighth(x);
+            p->body.motion.z = eighth(z);
             p->recoilEffectCount++;
         } else {
             angle = ((p->facing + 5) & 7) << 5;
             value = gSineTable[(angle + 64) & 255] * p->directionFrame;
-            p->velocityX = -scale(value);
+            p->body.motion.x = -scale(value);
             value = gSineTable[angle] * p->directionFrame;
-            p->velocityZ = -scale(value);
+            p->body.motion.z = -scale(value);
         }
         Camera_RequestShake(p->directionFrame);
         p->directionFrame = (p->directionFrame * 3) >> 2;

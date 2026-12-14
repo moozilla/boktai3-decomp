@@ -2,7 +2,7 @@
 #include "player/player.h"
 // Configures the link player attack collider size and power by action mode or stat B override kind
 
-void Collider_Init(void *, s32, s32, s32, s32, struct SceneVec *, struct SceneVec *);
+void Collider_Init(void *, s32, s32, s32, s32, struct ContactPosition *, struct ContactPosition *);
 s32 Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 void Collider_SetCallback(void *, void *, void *);
 void Player_ApplyContactCosts(void);
@@ -12,8 +12,8 @@ void Player_ApplyContactCosts(void);
 void LinkPlayer_InitAttackCollider(struct Player *p)
 {
     struct ContactCollider *collider = &p->statModifierContext.attackCollider;
-    struct SceneVec size;
-    struct SceneVec offset;
+    struct ContactPosition size;
+    struct ContactPosition offset;
     s32 power;
     if (p->actionMode == 6) {
         size.x = 0xaa;
@@ -22,8 +22,7 @@ void LinkPlayer_InitAttackCollider(struct Player *p)
         offset.x = 0;
         offset.y = -20;
         offset.z = 0;
-        Collider_Init(collider, 0, 0x2101, 0, (u16)(1 << p->movementRequestBlocked), &size,
-                      &offset);
+        Collider_Init(collider, 0, 0x2101, 0, (u16)(1 << p->body.mode), &size, &offset);
         Collider_SetAttackProperties(collider, 0x14, 0x32, 0x10, 2, 0x1e);
         Collider_SetCallback(collider, 0, p);
         return;
@@ -76,7 +75,7 @@ void LinkPlayer_InitAttackCollider(struct Player *p)
         default:
             return;
     }
-    Collider_Init(collider, 0, 0x2101, 0, (u16)(1 << p->movementRequestBlocked), &size, &offset);
+    Collider_Init(collider, 0, 0x2101, 0, (u16)(1 << p->body.mode), &size, &offset);
     Collider_SetAttackProperties(collider, p->statModifierContext.actionPhase,
                                  p->statModifierContext.actionTimer, power, 0,
                                  p->statModifierContext.contactParameter);

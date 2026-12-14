@@ -8,7 +8,7 @@ s32 SceneMover_ApproachScreenX(struct DepartureActor *actor, s32 target)
     s32 delta = target - actor->screen.x;
     s32 limit;
     struct ScenePoolVec32 *position;
-    struct SceneVec *screen;
+    struct ContactPosition *screen;
     s32 y;
     if (delta >= -4 && delta <= 4) {
         if (!actor->displacementTimer)

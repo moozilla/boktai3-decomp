@@ -20,14 +20,14 @@ void Hresvelgr_InitializeRadialOffsets(struct HresvelgrTravelActor *actor)
     i = 0;
     radius = 128;
     for (; i <= 3; i++) {
-        struct SceneVec *position;
+        struct ContactPosition *position;
         s32 angle;
         // actor + 0 * 8 first, then the field offset: as one expression
         // (&actor->shotOffsets[i], 0x338) fold moves 0x338 into the index sum. angle as a
         // multiply (not 0 << 6) has fewer references, so position outranks
         // it in register allocation.
-        position = (struct SceneVec *)(i * 8 + (u32)actor);
-        position = (struct SceneVec *)((u8 *)position + 0x338);
+        position = (struct ContactPosition *)(i * 8 + (u32)actor);
+        position = (struct ContactPosition *)((u8 *)position + 0x338);
         angle = i * 64;
         position->x = TruncateFixed(gSineTable[(angle + 64) & 255] << 7);
         position->y = 0;

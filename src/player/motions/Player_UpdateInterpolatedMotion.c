@@ -17,7 +17,7 @@ static inline s32 ScaleStep(s32 value)
 void Player_UpdateInterpolatedMotion(struct Player *p)
 {
     if (Player_ConsumeStateEntry(p))
-        p->movementStart = p->position;
+        p->movementStart = p->body.position;
     p->actionEighteenParameter = 500;
     p->actionEighteenDuration = 32;
     Player_SetStatusBits(&p->statusFlags, 0x1100);
@@ -27,7 +27,7 @@ void Player_UpdateInterpolatedMotion(struct Player *p)
         u16 *elapsed = &p->tetherFrame;
         u32 durationValue = *duration;
         if (durationValue <= *elapsed) {
-            p->position = p->movementDestination;
+            p->body.position = p->movementDestination;
         } else {
             s32 dx = (p->movementDestination.x - p->movementStart.x) << 8;
             s32 dy = (p->movementDestination.y - p->movementStart.y) << 8;
@@ -47,9 +47,9 @@ void Player_UpdateInterpolatedMotion(struct Player *p)
             dy = ScaleStep(dy * p->tetherFrame);
 
             zstep = scale8(dz * p->tetherFrame);
-            p->position.x = p->movementStart.x + dx;
-            p->position.y = p->movementStart.y + dy;
-            p->position.z = p->movementStart.z + zstep;
+            p->body.position.x = p->movementStart.x + dx;
+            p->body.position.y = p->movementStart.y + dy;
+            p->body.position.z = p->movementStart.z + zstep;
         }
     }
     Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 49), 64, 2);

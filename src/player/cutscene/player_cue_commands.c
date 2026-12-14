@@ -35,8 +35,8 @@ void Player_EnterKindTwo(struct Player *player)
     if (player->kind != 2) {
         player->kindTwoAttachmentCounter = 0;
         player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-            player->kindTwoAttachment, &player->positionalEffectGroup,
-            player->kindTwoAttachmentDescriptor, 0x7F, 0, 0, 0, 0x50);
+            player->kindTwoAttachment, &player->body, player->kindTwoAttachmentDescriptor, 0x7F, 0,
+            0, 0, 0x50);
     }
     player->kind = 2;
     player->kindTwoState = 0;
@@ -557,11 +557,11 @@ static inline int TruncateQ12(int x)
 
 void PlayerCue_Shoot(struct Player *player, s32 projectileParameter, u32 parameter)
 {
-    struct SceneVec position;
+    struct ContactPosition position;
     u32 angle;
     s32 spriteId;
 
-    position = player->position;
+    position = player->body.position;
     angle = ((player->facing + 5) & 7) << 5;
     position.x += TruncateQ12(gSineTable[(angle + 0x40) & 0xFF] * 150);
     position.y += 0xE6;
@@ -789,7 +789,8 @@ s32 PlayerCue_FormMotion(struct Player *player, u32 parameter)
     return started;
 }
 
-u32 PlayerCue_Motion38To(struct Player *player, const struct SceneVec *destination, u32 parameter)
+u32 PlayerCue_Motion38To(struct Player *player, const struct ContactPosition *destination,
+                         u32 parameter)
 {
     u32 started;
 
@@ -835,7 +836,7 @@ u32 PlayerCue_StateMotion(struct Player *player, u32 parameter)
 
 void PlayerCue_ShakeEffect(struct Player *player, s32 effectKind)
 {
-    struct SceneVec offset;
+    struct ContactPosition offset;
 
     if (player->actionMode == 3) {
         offset.x = (randomWith(gRandomTable) & 7) - 3;
@@ -875,8 +876,8 @@ void Player_ConfigureAttachmentEffect(struct Player *player, u32 action, s32 val
             player->kindTwoAttachmentDescriptor = 0;
             player->kindTwoAttachmentCounter = 0;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                player->kindTwoAttachment, &player->positionalEffectGroup,
-                player->kindTwoAttachmentDescriptor, 1, 0, 0, 0, 80);
+                player->kindTwoAttachment, &player->body, player->kindTwoAttachmentDescriptor, 1, 0,
+                0, 0, 80);
             Sound_PlaySong(0x1B1);
             break;
 
@@ -884,8 +885,8 @@ void Player_ConfigureAttachmentEffect(struct Player *player, u32 action, s32 val
             player->kindTwoAttachmentDescriptor = 0;
             player->kindTwoAttachmentCounter = 0;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                player->kindTwoAttachment, &player->positionalEffectGroup,
-                player->kindTwoAttachmentDescriptor, 3, 0, 0, 0, 80);
+                player->kindTwoAttachment, &player->body, player->kindTwoAttachmentDescriptor, 3, 0,
+                0, 0, 80);
             Sound_PlaySong(0x1EC);
             break;
 
@@ -893,8 +894,8 @@ void Player_ConfigureAttachmentEffect(struct Player *player, u32 action, s32 val
             player->kindTwoAttachmentDescriptor = 0;
             player->kindTwoAttachmentCounter = 0;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                player->kindTwoAttachment, &player->positionalEffectGroup,
-                player->kindTwoAttachmentDescriptor, 0, 0, 0, 0, 80);
+                player->kindTwoAttachment, &player->body, player->kindTwoAttachmentDescriptor, 0, 0,
+                0, 0, 80);
             Sound_PlaySong(0x1EC);
             break;
 
@@ -902,8 +903,8 @@ void Player_ConfigureAttachmentEffect(struct Player *player, u32 action, s32 val
             player->kindTwoAttachmentDescriptor = 0;
             player->kindTwoAttachmentCounter = 0;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                player->kindTwoAttachment, &player->positionalEffectGroup,
-                player->kindTwoAttachmentDescriptor, 2, 0, 0, 0, 80);
+                player->kindTwoAttachment, &player->body, player->kindTwoAttachmentDescriptor, 2, 0,
+                0, 0, 80);
             Sound_PlaySong(0x1ED);
             break;
 
@@ -911,41 +912,39 @@ void Player_ConfigureAttachmentEffect(struct Player *player, u32 action, s32 val
             player->kindTwoAttachmentDescriptor = 1;
             player->kindTwoAttachmentCounter = value;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                player->kindTwoAttachment, &player->positionalEffectGroup,
-                player->kindTwoAttachmentDescriptor, 0, &player->kindTwoAttachmentCounter, (s16)arg,
-                150, 230);
+                player->kindTwoAttachment, &player->body, player->kindTwoAttachmentDescriptor, 0,
+                &player->kindTwoAttachmentCounter, (s16)arg, 150, 230);
             break;
 
         case 5:
             player->kindTwoAttachmentDescriptor = 3;
             player->kindTwoAttachmentCounter = value;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                player->kindTwoAttachment, &player->positionalEffectGroup,
-                player->kindTwoAttachmentDescriptor, 0, &player->kindTwoAttachmentCounter, (s16)arg,
-                150, 230);
+                player->kindTwoAttachment, &player->body, player->kindTwoAttachmentDescriptor, 0,
+                &player->kindTwoAttachmentCounter, (s16)arg, 150, 230);
             break;
 
         case 6:
             player->kindTwoAttachmentDescriptor = 5;
             player->kindTwoAttachmentCounter = 0;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                player->kindTwoAttachment, &player->positionalEffectGroup,
-                player->kindTwoAttachmentDescriptor, 0, 0, 0, 150, 230);
+                player->kindTwoAttachment, &player->body, player->kindTwoAttachmentDescriptor, 0, 0,
+                0, 150, 230);
             break;
 
         case 7:
             player->kindTwoAttachmentDescriptor = 4;
             player->kindTwoAttachmentCounter = 0;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                player->kindTwoAttachment, &player->positionalEffectGroup,
-                player->kindTwoAttachmentDescriptor, 0, 0, 0, 150, 230);
+                player->kindTwoAttachment, &player->body, player->kindTwoAttachmentDescriptor, 0, 0,
+                0, 150, 230);
             break;
 
         case 8:
             player->kindTwoAttachmentCounter = 0;
             player->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                player->kindTwoAttachment, &player->positionalEffectGroup,
-                player->kindTwoAttachmentDescriptor, 127, 0, 0, 0, 80);
+                player->kindTwoAttachment, &player->body, player->kindTwoAttachmentDescriptor, 127,
+                0, 0, 0, 80);
             break;
     }
 }

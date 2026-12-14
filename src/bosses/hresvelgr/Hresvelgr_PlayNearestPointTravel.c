@@ -1,20 +1,20 @@
 #include "global.h"
 #include "bosses/hresvelgr/hresvelgr_travel.h"
 s32 Callback_InvokeActor(void *, void *);
-void Hresvelgr_GetTravelTarget(struct HresvelgrTravelActor *, struct SceneVec *);
-s32 Hresvelgr_SetTargetPosition(struct HresvelgrTravelActor *, struct SceneVec *);
+void Hresvelgr_GetTravelTarget(struct HresvelgrTravelActor *, struct ContactPosition *);
+s32 Hresvelgr_SetTargetPosition(struct HresvelgrTravelActor *, struct ContactPosition *);
 void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, void *, void *, u32, u32, u32);
 void Sound_PlaySong(u32);
 int Hresvelgr_UpdateTravel(struct HresvelgrTravelActor *);
 #ifdef UBFIX
-int Path_SnapToNearestPoint(struct SceneVec *, struct SceneVec *, int, int);
+int Path_SnapToNearestPoint(struct ContactPosition *, struct ContactPosition *, int, int);
 #else
-int Path_SnapToNearestPoint(struct SceneVec *, struct SceneVec *, int);
+int Path_SnapToNearestPoint(struct ContactPosition *, struct ContactPosition *, int);
 #endif
 void Hresvelgr_PlayNearestPointTravel(struct HresvelgrTravelActor *body)
 {
     struct HresvelgrTravelActor *actor = body;
-    struct SceneVec target, nearest;
+    struct ContactPosition target, nearest;
     Hresvelgr_SetFlags(body, 0x200040);
     if (body->base.actionChanged) {
         body->base.actionChanged = 0;

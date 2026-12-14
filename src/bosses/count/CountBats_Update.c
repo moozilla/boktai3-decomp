@@ -17,7 +17,7 @@ u32 CountBats_Update(struct ContactSwarm *pool)
     s32 index;
     if (pool->activeMask) {
         if (gPlayers[0])
-            pool->target = *(const struct ContactPosition *)&gPlayers[0]->position;
+            pool->target = gPlayers[0]->body.position;
         if (pool->fadeActive) {
             void *first = gPaletteBankData + 0x5A60;
             void *second = gPaletteBankData + 0x5AE0;

@@ -19,9 +19,9 @@ void Player_UpdateSpiralBurst(struct Player *p)
 {
     if (p->tetherMode != 0x11) {
         if (Player_CanSpendSharedResource(p, 2)) {
-            struct SceneVec pos;
+            struct ContactPosition pos;
             s32 angle;
-            pos = p->position;
+            pos = p->body.position;
             angle = ((p->facing + 5) & 7) << 5;
             pos.x += scale(gSineTable[(angle + 64) & 255] * 150);
             pos.z += scale(gSineTable[angle] * 150);

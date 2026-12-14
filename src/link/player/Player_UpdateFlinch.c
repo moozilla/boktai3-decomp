@@ -56,16 +56,16 @@ void Player_UpdateFlinch(struct Player *p)
             u32 cell;
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x2B), 0x40);
             angle = ((p->facing + 5) & 7) << 5;
-            p->velocityX = -Truncate12(gSineTable[(angle + 0x40) & 0xFF] * p->directionFrame);
-            p->velocityZ = -Truncate12(gSineTable[angle] * p->directionFrame);
+            p->body.motion.x = -Truncate12(gSineTable[(angle + 0x40) & 0xFF] * p->directionFrame);
+            p->body.motion.z = -Truncate12(gSineTable[angle] * p->directionFrame);
             p->directionFrame = p->directionFrame * 3 >> 2;
             pos = PlayerCue_Coordinates(p)->position;
-            pos.x += p->velocityX;
-            pos.z += p->velocityZ;
+            pos.x += p->body.motion.x;
+            pos.z += p->body.motion.z;
             cell = Terrain_GetCellIndex(&pos);
             if (Player_IsFlaggedWithGlobalModifier10(cellProps(cell)->flags)) {
-                p->velocityX = 0;
-                p->velocityZ = 0;
+                p->body.motion.x = 0;
+                p->body.motion.z = 0;
             }
             if (p->terrainRecoveryCounter > 14)
                 p->terrainRecoveryCounter -= 15;
@@ -74,7 +74,7 @@ void Player_UpdateFlinch(struct Player *p)
             if (p->directionFrame <= 0x13) {
                 p->terrainRecoveryCounter = 0;
                 Player_PlayLocalSong(p->slot, 0x2A8);
-                SelectionSlots_ClearValue(&p->position, p->slot);
+                SelectionSlots_ClearValue(&p->body.position, p->slot);
                 Player_SetTetherMode(p, 0x20, 2);
             }
             break;
@@ -83,15 +83,15 @@ void Player_UpdateFlinch(struct Player *p)
             u32 angle = ((p->facing + 5) & 7) << 5;
             struct ContactPosition pos;
             u32 cell;
-            p->velocityX = -Truncate12(gSineTable[(angle + 0x40) & 0xFF] * p->directionFrame);
-            p->velocityZ = -Truncate12(gSineTable[angle] * p->directionFrame);
+            p->body.motion.x = -Truncate12(gSineTable[(angle + 0x40) & 0xFF] * p->directionFrame);
+            p->body.motion.z = -Truncate12(gSineTable[angle] * p->directionFrame);
             pos = PlayerCue_Coordinates(p)->position;
-            pos.x += p->velocityX;
-            pos.z += p->velocityZ;
+            pos.x += p->body.motion.x;
+            pos.z += p->body.motion.z;
             cell = Terrain_GetCellIndex(&pos);
             if (Player_IsFlaggedWithGlobalModifier10(cellProps(cell)->flags)) {
-                p->velocityX = 0;
-                p->velocityZ = 0;
+                p->body.motion.x = 0;
+                p->body.motion.z = 0;
             }
             if (Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x2C),
                                          0x40)) {

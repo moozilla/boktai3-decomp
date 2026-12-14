@@ -22,7 +22,7 @@ void SceneActorMovement_UpdateHeight(struct ChaseActor *actor)
     } else {
         u32 mask = 0x4000;
         if (!(actor->base.motionFlags & mask) && IsPlayerRelativeCategory(category)) {
-            actor->base.groundHeight = gPlayers[0]->position.y;
+            actor->base.groundHeight = gPlayers[0]->body.position.y;
         } else {
             actor->base.groundHeight =
                 SceneActorTerrain_GetHeight(actor->base.terrainCell, &actor->base.body.position);

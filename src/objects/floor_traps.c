@@ -57,8 +57,8 @@ struct Player;
 
 struct TileTrigger;
 
-struct Player *SceneActorQuery_FindPlayerInBounds(const struct SceneVec *, const struct SceneVec *,
-                                                  s32);
+struct Player *SceneActorQuery_FindPlayerInBounds(const struct ContactPosition *,
+                                                  const struct ContactPosition *, s32);
 
 struct ChaseActor *SceneActorQuery_FindNextInBox(const struct ContactPosition *,
                                                  const struct ContactPosition *, u32 *);
@@ -117,7 +117,7 @@ void FloorTrap_ApplyContactEffects(struct TileTrigger *self)
     tetherInRange = 0;
     for (i = 0; i < 4; i++) {
         players[i] = SceneActorQuery_FindPlayerInBounds((const void *)&self->position,
-                                                        (const struct SceneVec *)&radius, i);
+                                                        (const struct ContactPosition *)&radius, i);
         if (players[i]) {
             inRange[i] = 1;
             self->triggerFlags |= 0x80;
@@ -246,7 +246,7 @@ void FloorTrapPool_UpdateIdleState(void)
 
 void FloorTrap_TickIdle(struct TileTrigger *trigger)
 {
-    struct SceneVec radius;
+    struct ContactPosition radius;
     u32 found;
     s32 i;
     trigger->sprite.flags |= 1;

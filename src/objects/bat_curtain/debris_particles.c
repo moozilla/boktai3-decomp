@@ -5,7 +5,7 @@
 #include "engine/math/monster_particle_random.h"
 // Allocates a SpritePool slot and launches one debris fragment from a breakable barrier with random direction, speed and offset, running Debris_Update;
 
-static inline void add(struct SceneVec *d, struct SceneVec *v)
+static inline void add(struct ContactPosition *d, struct ContactPosition *v)
 {
     d->x += v->x;
     d->y += v->y;
@@ -14,7 +14,7 @@ static inline void add(struct SceneVec *d, struct SceneVec *v)
 
 int Debris_Update(void *unused, struct DebrisParticle *p)
 {
-    struct SceneVec *v = &p->velocity;
+    struct ContactPosition *v = &p->velocity;
     SpritePool_AdvanceAnimation(p);
     v->y -= 3;
     add(&p->position, v);
@@ -42,9 +42,9 @@ static inline int Debris_Scale(int n)
 s32 Debris_Spawn(void *arg0, struct BreakableBarrier *b)
 {
     struct DebrisParticle *p = SpritePool_Allocate();
-    struct SceneVec *velocity;
-    struct SceneVec pos;
-    struct SceneVec *position;
+    struct ContactPosition *velocity;
+    struct ContactPosition pos;
+    struct ContactPosition *position;
     s32 angle, speed;
     u32 sampleOrigin;
     s32 sample;

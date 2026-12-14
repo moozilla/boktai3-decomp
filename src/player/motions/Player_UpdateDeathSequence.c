@@ -18,7 +18,7 @@ void Player_UpdateDeathSequence(struct Player *p)
             p->secondaryPriority = 1;
             Player_SetActionPhase(p, 1);
             p->terrainRecoveryCounter = 0;
-            p->followTarget = NULL;
+            p->body.movementProbe = NULL;
             break;
         }
         case 1:

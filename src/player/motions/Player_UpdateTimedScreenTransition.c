@@ -20,7 +20,7 @@ void Player_UpdateTimedScreenTransition(struct Player *p)
             p->secondaryPriority = 1;
             Player_SetActionPhase(p, 1);
             p->terrainRecoveryCounter = 0;
-            p->followTarget = NULL;
+            p->body.movementProbe = NULL;
             break;
         case 1:
             if (++p->tetherFrame > 14) {
@@ -32,7 +32,7 @@ void Player_UpdateTimedScreenTransition(struct Player *p)
         case 2:
             p->terrainRecoveryCounter -= 30;
             if (++p->tetherFrame > 3) {
-                TimedHazard_Create(1, 0, 0, 30, &p->position);
+                TimedHazard_Create(1, 0, 0, 30, &p->body.position);
                 Sound_PlaySong(0x145);
                 p->life = 0;
                 Player_SetActionPhase(p, 3);

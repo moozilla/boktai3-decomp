@@ -443,7 +443,7 @@ void Crow_SteerAroundPlayer(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
     }
     if (state->approachTime < ((s32)actor->base.stateTimer)) {
-        Chase_Delta(&delta, &actor->base.body.position, (void *)&gPlayers[0]->position);
+        Chase_Delta(&delta, &actor->base.body.position, (void *)&gPlayers[0]->body.position);
         t1 = delta.x;
         t2 = delta.z;
         angle = Math_Atan2(t1, t2);
@@ -472,7 +472,7 @@ void Crow_SteerAroundPlayer(struct ChaseActor *actor)
         SceneActorTerrain_EnterState(actor, 0, 0, 4);
         return;
     } else if (state->orbitRange > actor->base.tracking.distance) {
-        Chase_Delta(&delta, (void *)&gPlayers[0]->position, &actor->base.body.position);
+        Chase_Delta(&delta, (void *)&gPlayers[0]->body.position, &actor->base.body.position);
         angle = Math_Atan2(delta.x, delta.z);
         turn = Crow_HeadingMagnitude(
             Crow_NormalizeHeading(((angle + 64) & 255) - actor->base.body.direction));
@@ -486,7 +486,7 @@ void Crow_SteerAroundPlayer(struct ChaseActor *actor)
             step = 2;
         goto clamp;
     } else {
-        Chase_Delta(&delta, &actor->base.body.position, (void *)&gPlayers[0]->position);
+        Chase_Delta(&delta, &actor->base.body.position, (void *)&gPlayers[0]->body.position);
         angle = Math_Atan2(delta.x, delta.z);
         turn = Crow_NormalizeHeading(angle - actor->base.body.direction);
         if (turn < 0)
@@ -580,7 +580,7 @@ void Crow_ApproachPlayer(struct ChaseActor *actor)
             SceneActorTerrain_EnterState(actor, 0, 0, 1);
             return;
         }
-        Chase_Delta(&delta, &actor->base.body.position, (void *)&gPlayers[0]->position);
+        Chase_Delta(&delta, &actor->base.body.position, (void *)&gPlayers[0]->body.position);
         if (Crow_HeadingMagnitude(Crow_NormalizeHeading(Math_Atan2(delta.x, delta.z) -
                                                         actor->base.body.direction)) > 0x40) {
             SceneActorTerrain_EnterState(actor, 0, 0, 1);
@@ -876,7 +876,7 @@ s32 Crow_TryActivatePlayerProximityResponse(struct ChaseActor *actor)
     struct SceneActorChaseTracking *tracking;
     if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 2))
         return 0;
-    distance = actor->base.body.position.y - gPlayers[0]->position.y;
+    distance = actor->base.body.position.y - gPlayers[0]->body.position.y;
     if (distance < 0)
         distance = -distance;
     if (distance > 0x200 || actor->base.tracking.distance >= actor->base.tracking.limit)
@@ -1160,7 +1160,7 @@ void Crow_ApproachPlayerThenRecoil(struct ChaseActor *actor)
         struct ContactPosition *saved;
         SceneActorChase_SetControl(actor, Crow_UpdateDirectionalPose, 0x25);
         saved = (&body->curveSubject.position);
-        *saved = *(struct ContactPosition *)&gPlayers[0]->position;
+        *saved = gPlayers[0]->body.position;
         ZeroFill8(&body->vectors[2]);
         Chase_Delta(&delta, &actor->base.body.position, saved);
         actor->base.body.direction = Math_Atan2(delta.x, delta.z);

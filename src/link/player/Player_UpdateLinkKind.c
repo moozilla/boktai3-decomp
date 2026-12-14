@@ -53,7 +53,7 @@ void Player_UpdateLinkKind(struct Player *p)
             Player_ProcessCameraDriftInput(p, idx);
             Callback_InvokeActor(p, (void *)gPlayerLinkFullChargeMovementHandlers[idx]);
             if (p->movementVelocityLocked)
-                *(struct SceneVec *)&p->velocityX = p->lockedVelocity;
+                *(struct ContactPosition *)&p->body.motion.x = p->lockedVelocity;
             Player_ApplySecondaryActionFlags(p);
             if (p->cameraOffsetActive != 0)
                 Player_SmoothCameraAnchor(p);
@@ -62,8 +62,8 @@ void Player_UpdateLinkKind(struct Player *p)
             if (p != NULL && IsScene5(p))
                 break;
             cond = 0;
-            if (!Player_IsFlaggedWithGlobalModifier08(p->movementStatus) && p->tetherMode == 1 &&
-                (p->movementContactFlags & p->tetherMode))
+            if (!Player_IsFlaggedWithGlobalModifier08(p->surface.flags) && p->tetherMode == 1 &&
+                (p->surface.blocked & p->tetherMode))
                 cond = (p->facing & p->tetherMode) != 0;
             if (cond) {
                 struct ContactPosition pt;
@@ -72,11 +72,11 @@ void Player_UpdateLinkKind(struct Player *p)
                 u32 flags;
                 if (++p->unk4A6 != 5)
                     break;
-                pt = *(struct ContactPosition *)&p->position;
+                pt = p->body.position;
                 ang = ((p->facing + 5) & 7) << 5;
                 pt.x += Scale(gSineTable[(ang + 0x40) & 0xff] * 0x32);
                 pt.z += Scale(gSineTable[ang] * 0x32);
-                if (Terrain_SampleHeight(&pt) < (u32)(p->position.y + 0xc8))
+                if (Terrain_SampleHeight(&pt) < (u32)(p->body.position.y + 0xc8))
                     break;
                 cell = cellProps(Terrain_GetCellIndex(&pt));
                 flags = ((struct TerrainCell *)cell)->flags;

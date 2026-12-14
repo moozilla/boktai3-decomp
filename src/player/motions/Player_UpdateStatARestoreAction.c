@@ -2,7 +2,7 @@
 #include "player/player.h"
 // confidence=low: restores the tentative health-like stat A using two stat B units.
 u32 Player_ConsumeStateEntry(struct Player *);
-void *SpiralBurst_Create(struct Player *, struct SceneVec *);
+void *SpiralBurst_Create(struct Player *, struct ContactPosition *);
 void DamageNumberDisplay_Show(void *, s32, u32, void *, void *, u32);
 void Sound_PlaySong(u32);
 s32 ActorVariant_GetTableValue(u32, s32);
@@ -23,7 +23,7 @@ void Player_UpdateStatARestoreAction(struct Player *p)
             p->side = 0;
         }
         if (p->energy > 1) {
-            struct SceneVec *position = &p->position;
+            struct ContactPosition *position = &p->body.position;
             SpiralBurst_Create(p, position);
             p->actionEighteenEnabled = 1;
             if (p->life < p->maxLife) {

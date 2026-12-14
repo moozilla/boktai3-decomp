@@ -196,7 +196,8 @@ void Trigger_UpdateShake(struct Trigger *p)
 static inline s32 inBox(struct ContactPosition *v, struct ContactPosition *proj, s16 *o,
                         struct Player *actor, s32 dy)
 {
-    if (absolute(v->y - actor->position.y) <= 127 && absolute(o[0] - proj->x) <= 14 && dy >= -24) {
+    if (absolute(v->y - actor->body.position.y) <= 127 && absolute(o[0] - proj->x) <= 14 &&
+        dy >= -24) {
         if (dy <= 4)
             return 1;
     }
@@ -480,8 +481,8 @@ s32 TriggerManager_Update(struct TriggerManager *p)
             s32 x, z, horizontal, height;
             out = (struct ContactPosition *)(offset + (u32)p);
             out = (struct ContactPosition *)((u8 *)out + 60);
-            in = &actor->position;
-            x = actor->position.x;
+            in = &actor->body.position;
+            x = actor->body.position.x;
             z = in->z;
             out->x = scale(x - z);
             horizontal = scale(x + z);
@@ -599,8 +600,8 @@ s32 TriggerManager_Initialize(struct TriggerManager *p, void *unused)
             s32 x, z, horizontal, height;
             out = (struct ContactPosition *)(offset + (u32)p);
             out = (struct ContactPosition *)((u8 *)out + 60);
-            in = &actor->position;
-            x = actor->position.x;
+            in = &actor->body.position;
+            x = actor->body.position.x;
             z = in->z;
             out->x = scale(x - z);
             horizontal = scale(x + z);

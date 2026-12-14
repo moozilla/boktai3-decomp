@@ -64,10 +64,10 @@ s32 Player_Update(struct Player *p)
     SceneActor_UpdateVisualEffects(p);
     Player_RefreshVitalsAndCollision(p);
     p->positionResetRequested = 0;
-    if (!p->movementRequestBlocked)
+    if (!p->body.mode)
         Player_SaveStateSnapshot(p);
     if (p->kind != 4) {
-        p->trackedPosition = &p->position;
+        p->trackedPosition = &p->body.position;
         Trap_UpdateProbeContacts(&p->trapProbeKind);
     }
     return 0;

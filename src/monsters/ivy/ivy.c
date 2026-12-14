@@ -124,8 +124,8 @@ void Ivy_Sink(struct ChaseActor *actor)
 
 struct Player;
 
-s32 Player_BeginPositionRequest(struct Player *, struct SceneVec *, struct SceneVec *, s32, s32,
-                                s32, s32, s32, u32);
+s32 Player_BeginPositionRequest(struct Player *, struct ContactPosition *, struct ContactPosition *,
+                                s32, s32, s32, s32, s32, u32);
 
 void SceneActorReaction_ApplyHitResponse(void *, u32, struct ContactPosition *, u32, u32, u32);
 
@@ -269,7 +269,8 @@ s32 Mod(s32, s32);
 
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 
-s32 Player_ApplyPositionRequest(struct Player *, struct SceneVec *, s32, u32, s32, s32, s32, u32);
+s32 Player_ApplyPositionRequest(struct Player *, struct ContactPosition *, s32, u32, s32, s32, s32,
+                                u32);
 
 void SceneHud_SetTimedState(u32, s32, u32, u32, u32, u32);
 
@@ -277,7 +278,7 @@ void DamageNumberDisplay_Show(void *, u32, s32, void *, void *, u32);
 
 u32 Ivy_GetAnimationStatus(struct ChaseActor *);
 
-static inline void CellCenter(struct SceneVec *out, u32 cell)
+static inline void CellCenter(struct ContactPosition *out, u32 cell)
 {
     s32 x = Mod(cell, *(s16 *)(gTerrainMap->cells + 4));
     s32 z = Div(cell, *(s16 *)(gTerrainMap->cells + 4));
@@ -350,7 +351,7 @@ void Ivy_UpdateHold(struct ChaseActor *actor, s32 frame)
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
     struct SceneActorBody *target;
     u8 quadrant, flip;
-    struct SceneVec position __attribute__((aligned(4)));
+    struct ContactPosition position __attribute__((aligned(4)));
     s32 index;
 
     if (SceneActorReaction_TakePrepared(actor)) {
@@ -433,7 +434,7 @@ void Ivy_BeginRelease(struct ChaseActor *actor)
 
     if (SceneActorReaction_TakePrepared(actor)) {
         struct SceneActorBody *target;
-        struct SceneVec position;
+        struct ContactPosition position;
         u8 angle;
 
         Ivy_Hide(actor);
@@ -788,7 +789,7 @@ void Ivy_ReleaseCapturedPlayer(struct ChaseActor *actor)
         return;
     if (Ivy_TestCaptureFlags(actor->base.context, IVY_CAPTURE_HOLDS_PLAYER)) {
         struct SceneActorBody *target;
-        struct SceneVec position;
+        struct ContactPosition position;
         s32 angle;
 
         CellCenter(&position, actor->base.terrainCell);
@@ -914,7 +915,7 @@ void *Ivy_FindNearestPlayer(struct ChaseActor *actor)
             struct Player *player = *slot;
             if (player && !(player->statusFlags & blocked) && player->positionResetValue == 0) {
                 s32 distance;
-                const struct SceneVec *position = &player->position;
+                const struct ContactPosition *position = &player->body.position;
                 delta->x = position->x - origin->x;
                 delta->y = position->y - origin->y;
                 delta->z = position->z - origin->z;

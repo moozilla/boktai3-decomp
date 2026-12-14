@@ -84,11 +84,12 @@ void Player_UpdateChargedDashAttack(struct Player *p)
                     size.x = 32;
                     size.y = 32;
                     size.z = 32;
-                    SceneParticleBurst_CreateWhilePaused(&p->position, &offset, &size, 1, 3, 4);
+                    SceneParticleBurst_CreateWhilePaused(&p->body.position, &offset, &size, 1, 3,
+                                                         4);
                 }
                 angle = ((p->facing + 5) & 7) << 5;
-                p->velocityX = -scale(p->contactMagnitude * gSineTable[(angle + 64) & 255]);
-                p->velocityZ = -scale(p->contactMagnitude * gSineTable[angle]);
+                p->body.motion.x = -scale(p->contactMagnitude * gSineTable[(angle + 64) & 255]);
+                p->body.motion.z = -scale(p->contactMagnitude * gSineTable[angle]);
                 p->contactMagnitude = (p->contactMagnitude * 3) >> 2;
             } else if (++p->tetherFrame > 4)
                 Player_SetTetherMode(p, 3, 6);

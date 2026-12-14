@@ -38,7 +38,7 @@ void LevelAdvanceDisplay_UpdateAnimation(struct LevelAdvanceManager *manager)
         if (manager->frame < 64 && !(manager->frame & 3))
             LevelAdvanceDisplay_StartParticle(&manager->particles[(manager->frame >> 2) & 7]);
         manager->frame++;
-        manager->sprite.position.world = gPlayers[0]->position;
+        manager->sprite.position.world = gPlayers[0]->body.position;
         if (manager->frame < 120) {
             {
                 struct LevelAdvanceSprite *sprite = &manager->sprite;
@@ -64,7 +64,7 @@ void LevelAdvanceDisplay_UpdateAnimation(struct LevelAdvanceManager *manager)
         }
     } else if (manager->kind == 2) {
         manager->frame++;
-        manager->sprite.position.world = gPlayers[0]->position;
+        manager->sprite.position.world = gPlayers[0]->body.position;
         if (manager->frame < 120) {
             manager->sprite.frame = 3;
             if (manager->frame < 5) {

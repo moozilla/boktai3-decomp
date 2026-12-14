@@ -5,16 +5,16 @@
 #include "engine/engine_globals.h"
 extern s16 gSineTable[];
 s32 Mod(s32, s32);
-struct SceneVec *Player_GetEffectivePosition(s32);
+struct ContactPosition *Player_GetEffectivePosition(s32);
 void Sound_PlaySong(u32);
 void GarmrStatue_WaitForPlayerApproach(void);
 void SpriteEffectController_Create(void *, void *, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32,
                                    s32, s32, u32, s32, u32, u32);
-static inline void CopyPosition(struct SceneVec *out, struct SceneVec *in)
+static inline void CopyPosition(struct ContactPosition *out, struct ContactPosition *in)
 {
     *out = *in;
 }
-static inline void Polar(struct SceneVec *v, s32 angle, s32 length)
+static inline void Polar(struct ContactPosition *v, s32 angle, s32 length)
 {
     v->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] * length, 12);
     v->y = 0;
@@ -22,8 +22,8 @@ static inline void Polar(struct SceneVec *v, s32 angle, s32 length)
 }
 u32 GarmrStatue_FireAimedVolley(struct GarmrStatue *p)
 {
-    struct SceneVec position, velocity;
-    struct SceneVec *pos, *player, *origin;
+    struct ContactPosition position, velocity;
+    struct ContactPosition *pos, *player, *origin;
     u8 angle;
     s32 half, speed, range;
     u32 effectMask = 0x400000;

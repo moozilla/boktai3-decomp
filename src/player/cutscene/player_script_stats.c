@@ -9,7 +9,7 @@ s32 Script_GetActorIndex(void)
     return 0;
 }
 
-s32 Script_ReadPositionOption(struct SceneVec *position)
+s32 Script_ReadPositionOption(struct ContactPosition *position)
 {
     if (Script_SeekToKeyword('p')) {
         position->x = Script_GetValue();
@@ -24,7 +24,7 @@ void ScriptActor_SetPositionFromScript(void)
 {
     s32 index = Script_GetActorIndex();
     struct Player *player = gPlayers[index];
-    if (player && Script_ReadPositionOption(&player->position)) {
+    if (player && Script_ReadPositionOption(&player->body.position)) {
         if (Script_SeekToKeyword('d')) {
             player->facing = Script_GetValue();
             if (player->facing > 4) {
@@ -35,7 +35,7 @@ void ScriptActor_SetPositionFromScript(void)
                 player->side = 0;
             }
         }
-        CellObject_Init(&player->movementContactFlags, &player->position);
+        CellObject_Init(&player->surface, &player->body.position);
         ActorSequence_Begin(player, 0, 0);
         Player_StopActionSounds(player);
     }
@@ -177,7 +177,7 @@ void ScriptActor_ApplyItemFromScript(void)
                 player->life = life;
             }
             if (amount > 0) {
-                DamageNumberDisplay_Show(&player->collider, amount, 1, &player->position,
+                DamageNumberDisplay_Show(&player->collider, amount, 1, &player->body.position,
                                          &player->movementRequestTarget, 0);
             }
             player->actionEighteenParameter = PLAYER_FLASH_PALETTE;

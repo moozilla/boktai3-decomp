@@ -24,7 +24,8 @@ void KeyframeActor_InitKeyframeDisplay(struct Player *p)
     if (data) {
         *(struct KeyframeResource *)p->animationData = *data;
         ResourceHeader_Relocate(p->animationData, data);
-        AnimSprite_InitLinked(&p->animation, p->animationData, 0, 0x9000, 2, 0, 60, &p->position);
+        AnimSprite_InitLinked(&p->animation, p->animationData, 0, 0x9000, 2, 0, 60,
+                              &p->body.position);
         if (Script_SeekToKeyword(0x64))
             p->savedLinkFacing = Script_GetValue();
         else
@@ -44,7 +45,7 @@ void KeyframeActor_InitKeyframeDisplay(struct Player *p)
 
 struct KeyframeAuxiliaryView {
     u8 unknown0[0x30];
-    struct SceneVec position;
+    struct ContactPosition position;
     u8 unknown38[0x114];
     struct ContactSwarmSprite sprite; /* 0x14C */
     void *spriteData;                 /* 0x178 */
@@ -96,12 +97,12 @@ void CellObject_Init(void *, void *);
 
 void SceneBody_SetMovementProbe(void *, void *, s32, s32);
 
-void SceneBody_SetPositionOffset(void *, struct SceneVec *);
+void SceneBody_SetPositionOffset(void *, struct ContactPosition *);
 
 u32 KeyframeActor_InitBodyFromScript(struct Player *p, u32 entry)
 {
     struct SceneActorBody *body;
-    struct SceneVec offset;
+    struct ContactPosition offset;
     u32 id;
 
     if (Script_SeekToKeyword('p')) {
@@ -114,14 +115,14 @@ u32 KeyframeActor_InitBodyFromScript(struct Player *p, u32 entry)
         p->savedLinkPosition.z = 0;
     }
     p->savedLinkPosition.y = Terrain_SampleHeight((struct ContactPosition *)&p->savedLinkPosition);
-    body = (void *)&p->positionalEffectGroup;
+    body = &p->body;
     SceneBody_Init(body, entry, &p->savedLinkPosition, 0, (u8)p->slot, p);
     KeyframeActor_InitKeyframeDisplay(p);
     KeyframeActor_InitAuxiliarySprite(p);
     p->unk419 = 0;
     SceneBody_SetKeyframeDisplay(body, &p->animation);
-    CellObject_Init(&p->movementContactFlags, &p->savedLinkPosition);
-    SceneBody_SetMovementProbe(body, &p->movementContactFlags, 0x1e, 0x1e);
+    CellObject_Init(&p->surface, &p->savedLinkPosition);
+    SceneBody_SetMovementProbe(body, &p->surface, 0x1e, 0x1e);
     offset.x = 0;
     offset.y = 0x12c;
     offset.z = 0;

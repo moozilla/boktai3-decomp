@@ -62,7 +62,7 @@ u32 Player_ApplyContact(struct Player *p, struct ContactCollider *source,
         Player_ApplyLinkedContactResponse(p, source, target);
     }
     if (Player_ReadStatusBits(&source->reactionFlags, 0x10))
-        LinkSession_ClearFirstPlayerKind(&p->position, p->slot);
+        LinkSession_ClearFirstPlayerKind(&p->body.position, p->slot);
     if (Player_IsInSceneMode(p, 3)) {
         target->cost = 0;
         amount = 0;
@@ -98,8 +98,7 @@ u32 Player_ApplyContact(struct Player *p, struct ContactCollider *source,
             a.y = 200;
             v = gSineTable[angle] * 80;
             a.z = SceneVec_TruncateComponent(v);
-            SceneParticle_CreateDefaultPriority((struct ContactPosition *)&p->position, &a, 0, 0,
-                                                1);
+            SceneParticle_CreateDefaultPriority(&p->body.position, &a, 0, 0, 1);
         }
         amount = target->cost;
         amount <<= shift;

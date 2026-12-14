@@ -81,11 +81,11 @@ struct Nidhoggr {
     u32 actorId;                  /* 0x4C: id used for SceneMessages/MessageQueue routing */
     void *bgScript;               /* 0x50: ScriptProc_Start handle for the background layers */
     struct NidhoggrEffectPool effectPool; /* 0x54 */
-    struct SceneVec pos;          /* 0x5404: current world position */
-    struct SceneVec basePos;      /* 0x540C: anchor/base position that sway offsets add to */
-    s16 speed;                    /* 0x5414 */
-    s16 bgScrollX;                /* 0x5416 */
-    s16 bgScrollY;                /* 0x5418 */
+    struct ContactPosition pos;           /* 0x5404: current world position */
+    struct ContactPosition basePos; /* 0x540C: anchor/base position that sway offsets add to */
+    s16 speed;                      /* 0x5414 */
+    s16 bgScrollX;                  /* 0x5416 */
+    s16 bgScrollY;                  /* 0x5418 */
     u8 unknown541A[0x541C - 0x541A];
     struct AnimSpriteResource animHdr;                /* 0x541C: shared keyframe/resource header for all part rows */
     struct AnimSprite rows[26]; /* 0x543C: one per body segment */
@@ -136,9 +136,9 @@ struct Nidhoggr {
     s16 hp[9];    /* 0x7278: per-part current hp */
     s16 groupHp[2]; /* 0x728A: the two body groups' hp, scaled from optionY */
     u8 unknown728E[0x7290 - 0x728E];
-    struct SceneVec
+    struct ContactPosition
         cameraPos; /* 0x7290: current camera position (ApproachCameraTarget eases toward cameraTarget) */
-    struct SceneVec cameraTarget; /* 0x7298: configured camera target */
+    struct ContactPosition cameraTarget; /* 0x7298: configured camera target */
     u16 targetSourceX, targetSourceY,
         targetSourceZ; /* 0x72A0: option -c (two) or -f (three) values */
     u8 targetMode;     /* 0x72A6: 0 if configured via -c, 1 via -f */

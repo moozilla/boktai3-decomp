@@ -9,8 +9,8 @@ s32 Mod(s32, s32);
 s32 Div(s32, s32);
 void Player_ClampAlternateTerrainPosition(struct Player *p)
 {
-    s32 x = p->position.x >> 8;
-    s32 z = p->position.z >> 8;
+    s32 x = p->body.position.x >> 8;
+    s32 z = p->body.position.z >> 8;
     s32 cell;
     const struct TerrainCell *properties;
     const struct TerrainCellOverride *override;
@@ -28,8 +28,8 @@ void Player_ClampAlternateTerrainPosition(struct Player *p)
         return;
     if (p->actionActive489)
         return;
-    cellX = Mod(p->storedTerrainCell, SceneActorTerrain_Width());
-    cellZ = Div(p->storedTerrainCell, SceneActorTerrain_Width());
+    cellX = Mod(p->surface.previousCell, SceneActorTerrain_Width());
+    cellZ = Div(p->surface.previousCell, SceneActorTerrain_Width());
     cellX <<= 8;
     p->terrainCellCenter.x = cellX + 128;
     cellZ <<= 8;
@@ -39,15 +39,15 @@ void Player_ClampAlternateTerrainPosition(struct Player *p)
     maxX = cellX + 255;
     minZ = cellZ + 1;
     maxZ = cellZ + 255;
-    if (p->position.x < minX)
-        p->position.x = minX;
-    else if (p->position.x > maxX)
-        p->position.x = maxX;
-    if (p->position.z < minZ)
-        p->position.z = minZ;
-    else if (p->position.z > maxZ)
-        p->position.z = maxZ;
-    p->colliderPosition = p->position;
-    p->animation.position = *(struct ContactPosition *)&p->position;
+    if (p->body.position.x < minX)
+        p->body.position.x = minX;
+    else if (p->body.position.x > maxX)
+        p->body.position.x = maxX;
+    if (p->body.position.z < minZ)
+        p->body.position.z = minZ;
+    else if (p->body.position.z > maxZ)
+        p->body.position.z = maxZ;
+    p->colliderPosition = p->body.position;
+    p->animation.position = p->body.position;
     p->actionPhase488 = 1;
 }

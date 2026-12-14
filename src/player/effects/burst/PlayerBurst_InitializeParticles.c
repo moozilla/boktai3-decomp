@@ -81,14 +81,14 @@ void PlayerBurst_InitializeParticles(struct PlayerBurstTask *p)
             s32 radius = data->radius;
             cosineTable = gSineTable;
             radius = Truncate(radius * cosineTable[(data->angle + 64) & 255]);
-            data->position.x = p->owner->position.x + radius;
+            data->position.x = p->owner->body.position.x + radius;
         }
-        data->position.y = p->owner->position.y;
+        data->position.y = p->owner->body.position.y;
         {
             s32 radius = data->radius;
             sineTable = gSineTable;
             radius = Truncate(radius * sineTable[data->angle]);
-            data->position.z = p->owner->position.z + radius;
+            data->position.z = p->owner->body.position.z + radius;
         }
         particle->priority = 2;
         data->attribute = 0xEC;

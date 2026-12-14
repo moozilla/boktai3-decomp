@@ -221,7 +221,7 @@ void Bee_UpdateFacingAnimation(struct RoomActor *actor)
 
 void SceneActorControl_ResetCollisionPhase(struct ChaseActor *);
 
-void SceneActorControl_StartPositionCurve(struct ChaseActor *, struct SceneVec *);
+void SceneActorControl_StartPositionCurve(struct ChaseActor *, struct ContactPosition *);
 
 // confidence=low: eases saved motion before returning to idle.
 
@@ -331,7 +331,7 @@ void Bee_ReturnToPlayerWhenStopped(struct ChaseActor *actor)
         Bee_DisableMovement(actor);
         ZeroFill8(motion);
         player = gPlayers[0];
-        Bee_BeginMoveToPosition(actor, (void *)&player->position);
+        Bee_BeginMoveToPosition(actor, (void *)&player->body.position);
         SceneActorTerrain_EnterState(actor, 0, 2, 0);
     }
     actor->base.stateTimer++;

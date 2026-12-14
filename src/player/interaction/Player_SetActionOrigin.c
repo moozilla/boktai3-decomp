@@ -2,7 +2,7 @@
 #include "player/player.h"
 void Player_SetActionOrigin(struct Player *p)
 {
-    p->actionOrigin = p->position;
+    p->actionOrigin = p->body.position;
     if (p->facing == 4) {
         p->actionOrigin.x -= 20;
         p->actionOrigin.y += 330;

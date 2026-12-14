@@ -157,7 +157,7 @@ struct Ghost {
     struct SceneActorMotionSubject curveTarget; /* the point on the curve it flies toward */
     u8 unknown5DC[0x10];
     struct ContactPosition start, end, motion;
-    struct SceneVec previousPlayerPosition __attribute__((aligned(4)));
+    struct ContactPosition previousPlayerPosition __attribute__((aligned(4)));
     struct GhostRouteCursor route;
     u8 unknown620[2];
     u16 giveUpDelay; /* keyword 'l': frames a pursuit lasts */

@@ -16,7 +16,8 @@ s32 Player_BeginTerrainFacingAction(struct Player *p)
     Player_SetPositionResetDuration(p, 60);
     p->contactSpecial = 0;
     p->terrainRecoveryCounter = 0;
-    angle = Math_Atan2(p->position.x - p->terrainTarget->x, p->position.z - p->terrainTarget->z);
+    angle = Math_Atan2(p->body.position.x - p->terrainTarget->x,
+                       p->body.position.z - p->terrainTarget->z);
     direction = (angle + 96) >> 6;
     mask = 3;
     mask &= direction;

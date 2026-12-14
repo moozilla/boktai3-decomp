@@ -15,7 +15,7 @@ void Sound_PlaySong(u32);
 u8 *Player_GetSpecialAttackDescriptor(s32);
 s32 ActorResponse_Apply(void *, s32);
 s32 Player_SpawnSelectedAttackProjectile(void *);
-void Projectile_SetEntryDirection(s32, s32);
+void Projectile_SetEntryDirection(s8 direction, s32 index);
 void ActorSequence_Begin(void *, s32, s32);
 s32 Player_GetAttackEffectType(u32);
 void Player_UpdateSelectedAttackCharge(struct Player *p)
@@ -71,7 +71,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
                 Player_SetActionPhase(p, 5);
                 break;
             }
-            Projectile_SetEntryDirection(p->facingAngle, p->statModifierContext.attachedEntry);
+            Projectile_SetEntryDirection(p->body.direction, p->statModifierContext.attachedEntry);
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
             if (++p->tetherFrame >= p->statModifierContext.chargeDuration) {
@@ -130,12 +130,13 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
                     spread.x = 32;
                     spread.y = 32;
                     spread.z = 32;
-                    SceneParticleBurst_CreateWhilePaused(&p->position, &origin, &spread, 1, 3, 4);
+                    SceneParticleBurst_CreateWhilePaused(&p->body.position, &origin, &spread, 1, 3,
+                                                         4);
                 }
                 ang = ((p->facing + 5) & 7) << 5;
                 n = p->contactMagnitude;
-                p->velocityX = -scale(gSineTable[(ang + 64) & 255] * n);
-                p->velocityZ = -scale(p->contactMagnitude * gSineTable[ang]);
+                p->body.motion.x = -scale(gSineTable[(ang + 64) & 255] * n);
+                p->body.motion.z = -scale(p->contactMagnitude * gSineTable[ang]);
                 p->contactMagnitude = p->contactMagnitude * 3 >> 2;
             } else {
                 if (p->statModifierContext.actionKind == 2 &&

@@ -9,11 +9,11 @@
 struct PlayerCueCoordinates {
     u8 unknown0[0x30];
     struct ContactPosition position;
-    struct SceneVec velocity;
+    struct ContactPosition velocity;
     u8 unknown40[0x6C];
     struct ContactPosition previousPosition;
     u8 unknownB4[0x58];
-    struct SceneVec alternatePosition;
+    struct ContactPosition alternatePosition;
     u8 unknown114[0x38];
     struct ContactSwarmSprite secondarySprite;
     u8 unknown178[0x418];

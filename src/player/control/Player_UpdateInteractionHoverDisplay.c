@@ -25,8 +25,8 @@ static inline s32 hoverTarget(void)
 void Player_UpdateInteractionHoverDisplay(struct Player *p)
 {
     Player_ClampInteractionVelocity(p);
-    Obj_StepPosition(&p->positionalEffectGroup);
-    Actor_EmitTowardNearbyActors(&p->positionalEffectGroup);
+    Obj_StepPosition(&p->body);
+    Actor_EmitTowardNearbyActors(&p->body);
     if (p->tetherMode <= 1) {
         if (!p->colliderHeightRetargetTimer) {
             p->colliderHeightTarget = hoverTarget();
@@ -40,12 +40,13 @@ void Player_UpdateInteractionHoverDisplay(struct Player *p)
         else
             p->colliderHeightOffset = p->colliderHeightTarget;
     }
-    p->colliderPosition.y = p->position.y + p->colliderHeightOffset + p->terrainRecoveryCounter;
+    p->colliderPosition.y =
+        p->body.position.y + p->colliderHeightOffset + p->terrainRecoveryCounter;
     if (Player_GetControlFlags(p, 8))
         p->collider.flags |= 4;
     else {
         p->collider.flags &= ~4;
-        Collider_SetPosition(&p->collider, &p->position, 0);
+        Collider_SetPosition(&p->collider, &p->body.position, 0);
     }
     if (Player_GetControlFlags(p, 1))
         p->secondaryDrawFlags |= 1;

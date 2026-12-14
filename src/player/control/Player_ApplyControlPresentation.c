@@ -19,19 +19,19 @@ void Player_ApplyControlPresentation(struct Player *p)
 {
     if (!p->tetherStatusFlags) {
         if (Player_GetControlFlags(p, 16))
-            p->followTarget = NULL;
-        else if (!p->followTarget) {
-            CellObject_Init(&p->movementContactFlags, &p->position);
-            p->followTarget = &p->movementContactFlags;
+            p->body.movementProbe = NULL;
+        else if (!p->body.movementProbe) {
+            CellObject_Init(&p->surface, &p->body.position);
+            p->body.movementProbe = &p->surface;
         }
     }
-    Obj_StepPosition(&p->positionalEffectGroup);
-    Actor_EmitTowardNearbyActors(&p->positionalEffectGroup);
+    Obj_StepPosition(&p->body);
+    Actor_EmitTowardNearbyActors(&p->body);
     if (Player_GetControlFlags(p, 8)) {
         p->collider.flags |= 4;
     } else {
         p->collider.flags &= ~4;
-        Collider_SetPosition(&p->collider, &p->position, 0);
+        Collider_SetPosition(&p->collider, &p->body.position, 0);
     }
     if (Player_GetControlFlags(p, 1))
         AnimSprite_Hide(&p->animation);
@@ -55,7 +55,7 @@ void Player_ApplyControlPresentation(struct Player *p)
                                       p->animation.palette);
     } else
         ActorDebris_Hide(p->actionDisplay);
-    p->position.y += p->actionCountdown;
+    p->body.position.y += p->actionCountdown;
     p->animation.position = PlayerCue_Coordinates(p)->position;
     p->animation.position.x += p->formCueParameterA;
     p->animation.position.y += p->terrainRecoveryCounter;

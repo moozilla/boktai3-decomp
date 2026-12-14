@@ -2,7 +2,7 @@
 #include "player/player.h"
 // confidence=low: departure variant with a camera lift and scale descent, sibling of PlayerCue_UpdateDeparture.
 void Player_AddControlFlags(void *, u32);
-void Camera_SnapToWithoutCompletion(struct SceneVec *);
+void Camera_SnapToWithoutCompletion(struct ContactPosition *);
 void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(void *, s32, s32, s32);
@@ -13,8 +13,8 @@ void PlayerCue_UpdateCameraDeparture(struct Player *p)
     Player_AddControlFlags(p, 4);
     switch (p->tetherPhase) {
         case 0: {
-            struct SceneVec pos;
-            pos = p->position;
+            struct ContactPosition pos;
+            pos = p->body.position;
             pos.y += 150;
             Camera_SnapToWithoutCompletion(&pos);
             if (p->cueVariant)

@@ -20,8 +20,8 @@ static inline s32 scale(s32 v)
 static inline void reverseMotion(struct Player *p, u16 *magnitude)
 {
     s32 angle = ((p->facing + 5) & 7) << 5;
-    p->velocityX = -scale(gSineTable[(angle + 64) & 255] * *magnitude);
-    p->velocityZ = -scale(gSineTable[angle] * p->directionFrame);
+    p->body.motion.x = -scale(gSineTable[(angle + 64) & 255] * *magnitude);
+    p->body.motion.z = -scale(gSineTable[angle] * p->directionFrame);
 }
 
 void RecoilPuff_Spawn(void *);
@@ -54,14 +54,14 @@ void Player_UpdateTetherRecoil(struct Player *p)
         u16 *magnitude = &p->directionFrame;
         if (*magnitude) {
             if (p->terrainClampBlocked) {
-                s32 dx = p->terrainTarget->x - p->position.x;
-                s32 dz = p->terrainTarget->z - p->position.z;
-                p->velocityX = scale3(dx);
-                p->velocityZ = scale3(dz);
+                s32 dx = p->terrainTarget->x - p->body.position.x;
+                s32 dz = p->terrainTarget->z - p->body.position.z;
+                p->body.motion.x = scale3(dx);
+                p->body.motion.z = scale3(dz);
                 if (p->tetherFrame <= 5) {
                     if (!(p->tetherFrame & 1)) {
                         Player_PlayLocalSong(p->slot, 0x191);
-                        RecoilPuff_Spawn(&p->position);
+                        RecoilPuff_Spawn(&p->body.position);
                     }
                     ++p->tetherFrame;
                 }

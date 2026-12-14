@@ -13,9 +13,9 @@ void Player_InitFacingDriftOffset(struct Player *p)
 {
     if (!p->cameraOffsetActive) {
         u32 angle;
-        p->cameraTarget.x = p->position.x;
-        p->cameraTarget.y = p->position.y + 150;
-        p->cameraTarget.z = p->position.z;
+        p->cameraTarget.x = p->body.position.x;
+        p->cameraTarget.y = p->body.position.y + 150;
+        p->cameraTarget.z = p->body.position.z;
         angle = ((p->coordinateAxis + 1) & 7) << 5;
         p->cameraOffsetX = -scale(gSineTable[(angle + 64) & 255] * 800);
         p->cameraOffsetY = 0;

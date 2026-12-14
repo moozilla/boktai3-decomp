@@ -17,7 +17,7 @@ s32 Player_SelectInteractionMode(struct Player *p)
         mode = 0x1D;
     else if (mode != 0x1D && mode != 0x17 && mode != 0x16 && mode != 0xD) {
         if ((p->inputKeys->pressed & 1) &&
-            (u8)Trigger_TryOpenNearby((struct TriggerOpener *)&p->positionalEffectGroup))
+            (u8)Trigger_TryOpenNearby((struct TriggerOpener *)&p->body))
             mode = 0;
         else if ((s16)p->directionHistory[0] == -1 || (p->inputKeys->held & 0x100))
             mode = 0;

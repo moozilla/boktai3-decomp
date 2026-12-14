@@ -137,12 +137,13 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
                     spread.x = 32;
                     spread.y = 32;
                     spread.z = 32;
-                    SceneParticleBurst_CreateWhilePaused(&p->position, &origin, &spread, 1, 3, 4);
+                    SceneParticleBurst_CreateWhilePaused(&p->body.position, &origin, &spread, 1, 3,
+                                                         4);
                 }
                 ang = ((p->facing + 5) & 7) << 5;
                 n = p->contactMagnitude;
-                p->velocityX = -scale(gSineTable[(ang + 64) & 255] * n);
-                p->velocityZ = -scale(p->contactMagnitude * gSineTable[ang]);
+                p->body.motion.x = -scale(gSineTable[(ang + 64) & 255] * n);
+                p->body.motion.z = -scale(p->contactMagnitude * gSineTable[ang]);
                 p->contactMagnitude = p->contactMagnitude * 3 >> 2;
             } else {
                 if (++p->tetherFrame > 4)

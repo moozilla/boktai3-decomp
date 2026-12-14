@@ -71,7 +71,7 @@ static inline u8 LootDepositCallbackPool_IsActive(u32 *mask, s32 i)
 }
 static inline void LootDepositCallbackPool_Subtract(struct ContactPosition *out,
                                                     const struct ContactPosition *b,
-                                                    const struct SceneVec *a)
+                                                    const struct ContactPosition *a)
 {
     out->x = a->x - b->x;
     out->y = a->y - b->y;

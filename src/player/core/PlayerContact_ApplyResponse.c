@@ -41,7 +41,7 @@ static inline u32 playerFlag(struct Player *p, u32 mask)
     }
 }
 union ResponsePosition {
-    struct SceneVec point;
+    struct ContactPosition point;
     struct {
         u32 x : 16, y : 16, z : 16;
     } words;
@@ -147,7 +147,7 @@ s32 PlayerContact_ApplyResponse(struct Player *p, struct ContactCollider *source
         velocity.words.x = scale(gSineTable[(angle + 64) & 255] * 80);
         velocity.words.y = 200;
         velocity.words.z = scale(gSineTable[angle] * 80);
-        SceneParticle_CreateDefaultPriority(&p->position, &velocity, 0, 0, 1);
+        SceneParticle_CreateDefaultPriority(&p->body.position, &velocity, 0, 0, 1);
     }
     if (shift >= 0)
         damage = target->cost << shift;

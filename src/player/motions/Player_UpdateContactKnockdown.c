@@ -48,9 +48,9 @@ void Player_UpdateContactKnockdown(struct Player *p)
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x2B), 0x40, 1);
             angle = ((p->facing + 5) & 7) << 5;
             value = gSineTable[(angle + 64) & 255] * p->directionFrame;
-            p->velocityX = -scale(value);
+            p->body.motion.x = -scale(value);
             value = gSineTable[angle] * p->directionFrame;
-            p->velocityZ = -scale(value);
+            p->body.motion.z = -scale(value);
             p->directionFrame = (p->directionFrame * 3) >> 2;
             if (p->tetherFrame > 3) {
                 if (p->terrainRecoveryCounter >= p->tetherFrame * 8)
@@ -68,9 +68,9 @@ void Player_UpdateContactKnockdown(struct Player *p)
         case 2:
             angle = ((p->facing + 5) & 7) << 5;
             value = gSineTable[(angle + 64) & 255] * p->directionFrame;
-            p->velocityX = -scale(value);
+            p->body.motion.x = -scale(value);
             value = gSineTable[angle] * p->directionFrame;
-            p->velocityZ = -scale(value);
+            p->body.motion.z = -scale(value);
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x2C), 0x40, 1)) {
                 p->directionFrame = 0;
                 Player_SetActionPhase(p, 3);

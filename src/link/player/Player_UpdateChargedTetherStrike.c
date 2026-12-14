@@ -89,12 +89,12 @@ void Player_UpdateChargedTetherStrike(struct Player *p)
                     bb.x = 32;
                     bb.y = 32;
                     bb.z = 32;
-                    SceneParticleBurst_CreateWhilePaused(&p->position, &ba, &bb, 1, 3, 4);
+                    SceneParticleBurst_CreateWhilePaused(&p->body.position, &ba, &bb, 1, 3, 4);
                 }
                 ang = ((p->facing + 5) & 7) << 5;
                 n = p->contactMagnitude;
-                p->velocityX = -scale(gSineTable[(ang + 0x40) & 0xFF] * n);
-                p->velocityZ = -scale(p->contactMagnitude * gSineTable[ang]);
+                p->body.motion.x = -scale(gSineTable[(ang + 0x40) & 0xFF] * n);
+                p->body.motion.z = -scale(p->contactMagnitude * gSineTable[ang]);
                 p->contactMagnitude = (p->contactMagnitude * 3) >> 2;
             } else {
                 p->tetherFrame++;

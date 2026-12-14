@@ -24,14 +24,15 @@ void Player_UpdateAttachmentCue(struct Player *p)
                 p->kindTwoAttachmentDescriptor = 0;
                 p->kindTwoAttachmentCounter = 0;
                 p->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                    p->kindTwoAttachment, &p->positionalEffectGroup, p->kindTwoAttachmentDescriptor,
-                    1, 0, 0, 0, 0x50);
+                    p->kindTwoAttachment, &p->body, p->kindTwoAttachmentDescriptor, 1, 0, 0, 0,
+                    0x50);
                 Sound_PlaySong(0x1B1);
                 if (gTetherActor) {
-                    s32 direction = ((u16)Math_Atan2(gTetherActor->position.x - p->position.x,
-                                                     gTetherActor->position.z - p->position.z) +
-                                     0x70) >>
-                                    5;
+                    s32 direction =
+                        ((u16)Math_Atan2(gTetherActor->position.x - p->body.position.x,
+                                         gTetherActor->position.z - p->body.position.z) +
+                         0x70) >>
+                        5;
                     s32 facing = 7;
                     facing &= direction;
                     p->facing = facing;

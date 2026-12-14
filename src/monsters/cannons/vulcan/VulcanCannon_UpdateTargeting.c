@@ -2,15 +2,15 @@
 #include "monsters/cannons/vulcan_cannon_worker.h"
 #include "engine/math/scene_vec.h"
 
-struct SceneVec *Player_GetEffectivePosition(s32);
+struct ContactPosition *Player_GetEffectivePosition(s32);
 u32 Anim_RestartSequence(struct DisplaySequenceState *, void *, u16, u8, u8);
 s32 VulcanCannon_HasClearShot(struct VulcanCannon *);
 s32 Math_Atan2(s32, s32);
 void VulcanCannon_UpdateFacingTurn(void);
 void VulcanCannon_UpdateFiringBurst(void);
-static inline s32 TargetDistance(struct SceneVec *player, struct ContactPosition *position)
+static inline s32 TargetDistance(struct ContactPosition *player, struct ContactPosition *position)
 {
-    struct SceneVec *a = player;
+    struct ContactPosition *a = player;
     struct ContactPosition *b = position;
     s32 dx, dz;
     dx = a->x - b->x;
@@ -21,7 +21,7 @@ s32 VulcanCannon_UpdateTargeting(struct VulcanCannon *p)
 {
     s32 facingRight = 0;
     s32 distance = TargetDistance(Player_GetEffectivePosition(0), &p->display.position);
-    struct SceneVec target;
+    struct ContactPosition target;
 
     SceneVec_Copy(&target, Player_GetEffectivePosition(0));
     if (p->delayScript) {
@@ -79,7 +79,7 @@ s32 VulcanCannon_UpdateTargeting(struct VulcanCannon *p)
     if (p->aimTimer == 119) {
         u8 angle;
         s32 facing;
-        struct SceneVec *targetPosition;
+        struct ContactPosition *targetPosition;
         struct ContactPosition *emitterPosition;
         targetPosition = Player_GetEffectivePosition(0);
         emitterPosition = &p->display.position;

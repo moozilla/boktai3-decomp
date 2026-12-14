@@ -267,8 +267,8 @@ void TutorialOtenko_TryInteraction(struct ActorAnimController *p, struct Interac
         xOffset = 128;
         zOffset = 0;
     }
-    dx = p->owner->position.x - q->worldX - xOffset;
-    dz = p->owner->position.z - q->worldZ - zOffset;
+    dx = p->owner->body.position.x - q->worldX - xOffset;
+    dz = p->owner->body.position.z - q->worldZ - zOffset;
     if (dx * dx + dz * dz >= p->speed * p->speed)
         return;
     if (q->orientation == 0) {
@@ -286,7 +286,7 @@ void TutorialOtenko_TryInteraction(struct ActorAnimController *p, struct Interac
     if (a != gGameState->savedHeading && b != gGameState->savedHeading &&
         c != gGameState->savedHeading)
         return;
-    height = q->worldY - p->owner->position.y;
+    height = q->worldY - p->owner->body.position.y;
     if (height < 0)
         height = -height;
     if (height > 119)
@@ -339,8 +339,8 @@ void TutorialOtenko_SelectNearestInteraction(struct ActorAnimController *p)
             xOffset = 128;
             zOffset = 0;
         }
-        dx = p->owner->position.x - q->worldX - xOffset;
-        dz = p->owner->position.z - q->worldZ - zOffset;
+        dx = p->owner->body.position.x - q->worldX - xOffset;
+        dz = p->owner->body.position.z - q->worldZ - zOffset;
         if (dx * dx + dz * dz >= p->speed * p->speed)
             continue;
         if (q->orientation == 0) {
@@ -358,7 +358,7 @@ void TutorialOtenko_SelectNearestInteraction(struct ActorAnimController *p)
         if (a != gGameState->savedHeading && b != gGameState->savedHeading &&
             c != gGameState->savedHeading)
             continue;
-        height = q->worldY - p->owner->position.y;
+        height = q->worldY - p->owner->body.position.y;
         if (height < 0)
             height = -height;
         if (height > 119)
@@ -739,9 +739,9 @@ void TutorialOtenko_BeginCurveToPosition(void)
         g->targetY = Script_GetValue() + 160;
         g->targetZ = Script_GetValue();
     } else {
-        g->targetX = g->owner->position.x;
-        g->targetY = g->owner->position.y + 160;
-        g->targetZ = g->owner->position.z;
+        g->targetX = g->owner->body.position.x;
+        g->targetY = g->owner->body.position.y + 160;
+        g->targetZ = g->owner->body.position.z;
     }
     g->targetFacing = Script_GetKeywordValue(0x64, -1);
     g->handle = Script_GetKeywordValue(0x70, 0);
@@ -865,9 +865,9 @@ void TutorialOtenko_BeginPositionedEffect(void)
         g->obj.position.y = Script_GetValue();
         g->obj.position.z = Script_GetValue();
     } else {
-        g->obj.position.x = g->owner->position.x;
-        g->obj.position.y = g->owner->position.y + 160;
-        g->obj.position.z = g->owner->position.z;
+        g->obj.position.x = g->owner->body.position.x;
+        g->obj.position.y = g->owner->body.position.y + 160;
+        g->obj.position.z = g->owner->body.position.z;
     }
     TutorialOtenko_SetState(g, 2, 14);
 }
@@ -2247,9 +2247,9 @@ void TutorialOtenko_ConfigureFromScript(void)
         obj->position.y = g->savedPosition.y = Script_GetValue();
         obj->position.z = g->savedPosition.z = Script_GetValue();
     } else {
-        obj->position.x = g->savedPosition.x = g->owner->position.x;
-        obj->position.y = g->savedPosition.y = g->owner->position.y;
-        obj->position.z = g->savedPosition.z = g->owner->position.z;
+        obj->position.x = g->savedPosition.x = g->owner->body.position.x;
+        obj->position.y = g->savedPosition.y = g->owner->body.position.y;
+        obj->position.z = g->savedPosition.z = g->owner->body.position.z;
     }
     if (Script_SeekToKeyword(0x63))
         g->handle = (void *)Script_GetValue();

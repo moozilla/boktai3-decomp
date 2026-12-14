@@ -17,7 +17,7 @@ void SolarRoot_RevealWhenCellVacant(struct SolarRootEntry *entry)
     s32 tetherCell = SceneActorTerrain_GetCellIndex(TetherActor_GetPosition());
     struct ContactCollider *collider = &entry->collider;
     collider->flags |= 4;
-    if (player->recoveryTerrainCell == entry->terrainCell) {
+    if (player->surface.cell == entry->terrainCell) {
         entry->sprite.flags |= 0x200;
         direction = GROWTH_HAZARD_FACING(entry->sprite.flags);
         Player_ApplyForcedFacing(player, 0x80, direction, 0x40, 0, 0);

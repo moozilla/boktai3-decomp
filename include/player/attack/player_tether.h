@@ -20,11 +20,11 @@ static inline u16 PlayerTether_BeginOrbit(struct Player *p, enum PlayerTetherSty
 {
     if (p->tetherFrame == 0) {
         if (style == PLAYER_TETHER_GRAB) {
-            p->targetOrbitAngle = p->facingAngle;
+            p->targetOrbitAngle = p->body.direction;
             Sound_PlaySong(0x4F6);
             Sound_PlaySong(0x576);
         } else {
-            p->targetOrbitAngle = PlayerTether_RoundToQuarter(p->facingAngle);
+            p->targetOrbitAngle = PlayerTether_RoundToQuarter(p->body.direction);
             Sound_PlaySong(0x4FC);
             Sound_PlaySong(0x4FA);
         }

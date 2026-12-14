@@ -78,7 +78,7 @@ void Kuro_UpdateTargetFacing(struct Context *ctx, struct Npc *p)
         else
             TaggedNpc_SetHeading(p, p->angle + diff);
         /* The target actor stores its heading in this byte. */
-        facing = (u8)ctx->targetActor->facingAngle;
+        facing = (u8)ctx->targetActor->body.direction;
     } else
         facing = 0;
     if (p->entered) {

@@ -39,22 +39,22 @@ void PlayerCue_UpdateTerrainSlide(struct Player *p)
                            &p->cueCollider.sequence);
     if (p->directionFrame != 0) {
         if (p->terrainClampBlocked) {
-            s32 dx = p->terrainTarget->x - p->position.x;
-            s32 dz = p->terrainTarget->z - p->position.z;
-            p->velocityX = Scale3(dx);
-            p->velocityZ = Scale3(dz);
+            s32 dx = p->terrainTarget->x - p->body.position.x;
+            s32 dz = p->terrainTarget->z - p->body.position.z;
+            p->body.motion.x = Scale3(dx);
+            p->body.motion.z = Scale3(dz);
             if (p->tetherFrame <= 5) {
                 if ((p->tetherFrame & 1) == 0) {
                     Player_PlayLocalSong(p->slot, 0x191);
-                    RecoilPuff_Spawn(&p->position);
+                    RecoilPuff_Spawn(&p->body.position);
                 }
                 p->tetherFrame++;
             }
         } else {
             u32 ang = ((p->facing + 5) & 7) << 5;
-            p->velocityX =
+            p->body.motion.x =
                 -VanargandProjectile_Scale(gSineTable[(ang + 0x40) & 0xff] * p->directionFrame);
-            p->velocityZ = -VanargandProjectile_Scale(gSineTable[ang] * p->directionFrame);
+            p->body.motion.z = -VanargandProjectile_Scale(gSineTable[ang] * p->directionFrame);
         }
         Camera_RequestShake(p->directionFrame);
         p->directionFrame = (p->directionFrame * 3) >> 2;

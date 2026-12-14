@@ -5,7 +5,7 @@
 void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 void Player_EmitPeriodicParticles(struct Player *p)
 {
-    struct SceneVec spread, position;
+    struct ContactPosition spread, position;
     if (gGameState->playerParticleRate) {
         if (gGameState->playerParticleRate <= 2499)
             p->particleCadenceCounter++;
@@ -18,7 +18,7 @@ void Player_EmitPeriodicParticles(struct Player *p)
                 spread.y = 32;
                 spread.z = 32;
             } else {
-                position = p->position;
+                position = p->body.position;
                 position.y += 360;
                 spread.x = 32;
                 spread.y = 32;

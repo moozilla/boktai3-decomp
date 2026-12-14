@@ -93,7 +93,7 @@ static inline u8 PlayerSuspendsArc(void)
     return 0;
 }
 
-static inline void MakeVelocity(struct SceneVec *out, s32 angle, s32 speed)
+static inline void MakeVelocity(struct ContactPosition *out, s32 angle, s32 speed)
 {
     out->x = Math_ShiftTowardZero(gSineTable[(angle + 64) & 255] << 13, 12);
     out->y = Math_ShiftTowardZero(gSineTable[angle & 255] * speed, 12);
@@ -145,7 +145,7 @@ void SceneArc_UpdateSlot(struct SceneArcManager *manager, struct SceneArcSlot *s
         u32 remaining;
         u32 interval;
         struct SceneArcPackedVector direction;
-        struct SceneVec velocity;
+        struct ContactPosition velocity;
         s32 angle;
         s32 terrain;
         s32 screenY;

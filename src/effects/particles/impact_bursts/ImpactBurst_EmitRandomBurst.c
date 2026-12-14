@@ -9,12 +9,12 @@ static inline u16 Particles_NextRandom(u32 *indexAddress, const u16 *table, u32 
     *indexAddress = (*indexAddress + 1) & limit;
     return table[*indexAddress];
 }
-void ImpactBurst_EmitRandomBurst(struct SceneVec *base, struct SceneVec *mask, s32 yaw,
-                                 s32 yawRange, s32 count, s32 type, s32 flags, s32 speed,
+void ImpactBurst_EmitRandomBurst(struct ContactPosition *base, struct ContactPosition *mask,
+                                 s32 yaw, s32 yawRange, s32 count, s32 type, s32 flags, s32 speed,
                                  s32 horizontal, s32 start, s32 decay)
 {
     struct AnimatedParticleConfig config;
-    struct SceneVec pos;
+    struct ContactPosition pos;
     s32 remaining;
     u32 *indexAddress;
     u32 limit;

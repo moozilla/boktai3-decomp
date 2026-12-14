@@ -19,9 +19,9 @@ void ActorPhase_BeginLunge(struct SwordComponent *component)
         component->motion.origin.x = component->sprite.position.x;
         component->motion.origin.y = component->sprite.position.y;
         component->motion.origin.z = component->sprite.position.z;
-        component->motion.destination.x = parent->target->position.x;
-        component->motion.destination.y = parent->target->position.y + 220;
-        component->motion.destination.z = parent->target->position.z;
+        component->motion.destination.x = parent->target->body.position.x;
+        component->motion.destination.y = parent->target->body.position.y + 220;
+        component->motion.destination.z = parent->target->body.position.z;
         component->motion.delta.x = component->motion.destination.x - component->motion.origin.x;
         component->motion.delta.y = component->motion.destination.y - component->motion.origin.y;
         component->motion.delta.z = component->motion.destination.z - component->motion.origin.z;

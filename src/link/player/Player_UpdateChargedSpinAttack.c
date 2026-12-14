@@ -124,7 +124,8 @@ void Player_UpdateChargedSpinAttack(struct Player *p)
                                                    &size, 1, 2, 4);
             }
             p->statModifierContext.contactTimer = (p->statModifierContext.contactTimer + 16) & 255;
-            DirectionalEffect_PlaceSprite(p, p->statModifierContext.contactTimer, &p->position);
+            DirectionalEffect_PlaceSprite(p, p->statModifierContext.contactTimer,
+                                          &p->body.position);
             pos = PlayerCue_Coordinates(p)->position;
             angle = (0x1A0 - p->statModifierContext.contactTimer) & 255;
             pos.x += scale(170 * gSineTable[(angle + 64) & 255]);

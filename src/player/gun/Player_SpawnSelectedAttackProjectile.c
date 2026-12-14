@@ -9,12 +9,12 @@ s32 ActorResponse_Apply(struct Player *, s32);
 u8 *Player_GetSpecialAttackDescriptor(s32);
 s32 Player_IsStatBBelow(struct Player *, s32);
 void Player_ConfigureActionSelectionDisplay(struct Player *);
-void PlayerContact_GetOffsetPosition(s32, struct SceneVec *);
+void PlayerContact_GetOffsetPosition(s32, struct ContactPosition *);
 s32 ProjectileTask_GetKind7Value(s32);
 u32 Player_GetAttackAttributeFlags(u32);
 void Projectile_SetDamageParams(void *, s32, u32, s32, s32, s32);
-s32 Projectile_CreateForOwner(void *, struct SceneVec *, s32);
-s32 Projectile_Spawn(void *, struct SceneVec *);
+s32 Projectile_CreateForOwner(void *, struct ContactPosition *, s32);
+s32 Projectile_Spawn(void *, struct ContactPosition *);
 void Player_SubtractStatB(struct Player *, s32);
 void Sound_PlaySong(u32);
 s32 Div(s32, s32);
@@ -35,7 +35,7 @@ s32 Player_SpawnSelectedAttackProjectile(struct Player *p)
     s32 size;
     s32 stat;
     u8 *descriptor;
-    struct SceneVec position;
+    struct ContactPosition position;
     if (p->actionMode == 6) {
         p->statModifierContext.statBOverrideMode = 8;
         p->statModifierContext.actionKind = 2;

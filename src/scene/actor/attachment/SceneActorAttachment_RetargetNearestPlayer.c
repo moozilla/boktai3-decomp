@@ -7,7 +7,7 @@
 void SceneActorAttachment_RetargetNearestPlayer(struct ChaseActor *actor,
                                                 const struct ContactPosition *origin)
 {
-    u16 *nearest = NULL;
+    struct SceneActorBody *nearest = NULL;
     s32 bestDistance = 0x7fffffff;
     /* Only the three named halfwords are read. Padding remains unspecified. */
     struct ContactPosition difference;
@@ -21,12 +21,11 @@ void SceneActorAttachment_RetargetNearestPlayer(struct ChaseActor *actor,
         if (player) {
             s32 distance;
 
-            SceneActorTerrain_Subtract(&difference, (struct ContactPosition *)&player->position,
-                                       origin);
+            SceneActorTerrain_Subtract(&difference, &player->body.position, origin);
             distance = difference.x * difference.x + difference.z * difference.z;
             if (bestDistance > distance) {
                 bestDistance = distance;
-                nearest = &gPlayers[i]->positionalEffectGroup;
+                nearest = &gPlayers[i]->body;
             }
         }
     }
@@ -38,6 +37,6 @@ void SceneActorAttachment_RetargetNearestPlayer(struct ChaseActor *actor,
             actor->base.motionFlags &= ~mask;
             actor->group.contactNode = 0;
         }
-        actor->base.tracking.target = nearest;
+        actor->base.tracking.target = (struct SceneActorChaseTarget *)nearest;
     }
 }

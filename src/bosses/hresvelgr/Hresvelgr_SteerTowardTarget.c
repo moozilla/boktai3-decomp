@@ -5,8 +5,9 @@ static inline s32 DotXZ(const struct ContactPosition *a, const struct ContactPos
     return a->x * b->x + a->z * b->z;
 }
 
-static inline void SubtractPositions(struct ContactPosition *out, const struct SceneVec *target,
-                                     const struct SceneVec *position)
+static inline void SubtractPositions(struct ContactPosition *out,
+                                     const struct ContactPosition *target,
+                                     const struct ContactPosition *position)
 {
     out->x = target->x - position->x;
     out->y = target->y - position->y;

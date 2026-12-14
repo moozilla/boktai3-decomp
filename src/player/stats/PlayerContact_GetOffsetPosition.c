@@ -1,7 +1,7 @@
 #include "global.h"
 #include "player/player.h"
 extern s16 gSineTable[];
-static inline void SetPosition(struct SceneVec *v, s32 x, s32 y, s32 z)
+static inline void SetPosition(struct ContactPosition *v, s32 x, s32 y, s32 z)
 {
     v->x = x;
     v->y = y;
@@ -15,15 +15,15 @@ static inline s32 Scale(s32 value)
         return value >> 12;
     return -((-value) >> 12);
 }
-void PlayerContact_GetOffsetPosition(s32 slot, struct SceneVec *out)
+void PlayerContact_GetOffsetPosition(s32 slot, struct ContactPosition *out)
 {
-    struct SceneVec pos;
+    struct ContactPosition pos;
     struct Player *p = gPlayers[slot];
     s32 angle, x, z;
     if (!p->statModifierContext.statBOverrideEnabled)
-        SetPosition(&pos, p->position.x, p->position.y + 200, p->position.z);
+        SetPosition(&pos, p->body.position.x, p->body.position.y + 200, p->body.position.z);
     else
-        SetPosition(&pos, p->position.x, p->position.y + 230, p->position.z);
+        SetPosition(&pos, p->body.position.x, p->body.position.y + 230, p->body.position.z);
     angle = ((p->facing + 5) & 7) * 32;
     x = gSineTable[(angle + 64) & 255];
     z = gSineTable[angle & 255];

@@ -18,7 +18,7 @@ void Player_RestoreEnergyFromContact(struct Player *p, s32 amount)
             p->energy += heal;
         }
         if (heal > 0)
-            DamageNumberDisplay_Show(&p->collider, heal, 1, &p->position, &p->movementRequestTarget,
-                                     p->unkAF0);
+            DamageNumberDisplay_Show(&p->collider, heal, 1, &p->body.position,
+                                     &p->movementRequestTarget, p->unkAF0);
     }
 }

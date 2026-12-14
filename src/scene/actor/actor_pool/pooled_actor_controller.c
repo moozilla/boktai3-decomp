@@ -265,9 +265,7 @@ void Actor_OnTrackingAction(struct PooledActor *actor, u32 tick)
         if (random <= 63) {
             MotionPool_InitializeParams(&params);
             MotionPool_SetLifetimeAndVelocity(&params, 0, 0xf0, actor->body.direction + 0x80, 12);
-            MotionPool_SetTracking(
-                &params, 0xb4, ((struct SceneActorBody *)&gPlayers[0]->positionalEffectGroup)->id,
-                1);
+            MotionPool_SetTracking(&params, 0xb4, gPlayers[0]->body.id, 1);
             MotionPool_SetContact(&params, 0, 0x200004, 0x64, 0x32, 0x28);
             MotionPool_SetBounds(&params, 0x10, 0x10, 0x10);
             MotionPool_SetGraphics(&params, 0x61f9, 0x29, 0x29f);
@@ -360,7 +358,7 @@ static inline void ActorController_SetDamageCallback(struct PooledActor *actor, 
 
 int Actor_InitializeControllerFromScript(struct PooledActor *actor)
 {
-    struct SceneVec size, offset, size2, offset2;
+    struct ContactPosition size, offset, size2, offset2;
     Actor_InitControllerFromScript(actor);
     DisplayAnimation_InitializeSequence(&actor->drawable, 0xd495, 0xaf44, 0,
                                         (const struct DisplayPosition *)&actor->body.position);

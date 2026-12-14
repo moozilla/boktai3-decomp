@@ -33,7 +33,7 @@ void Player_UpdateHeldEnergyBurst(struct Player *p)
                 p->facing = 4;
                 p->heading = 4;
                 p->side = 0;
-                p->actionOrigin = p->position;
+                p->actionOrigin = p->body.position;
                 p->actionOrigin.x -= 20;
                 p->actionOrigin.y += 330;
                 p->actionOrigin.z += 60;
@@ -41,7 +41,7 @@ void Player_UpdateHeldEnergyBurst(struct Player *p)
                 p->facing = 0;
                 p->heading = 0;
                 p->side = 0;
-                p->actionOrigin = p->position;
+                p->actionOrigin = p->body.position;
                 p->actionOrigin.x += 20;
                 p->actionOrigin.y += 330;
                 p->actionOrigin.z -= 20;
@@ -55,7 +55,8 @@ void Player_UpdateHeldEnergyBurst(struct Player *p)
                 Sound_PlaySong(0x128);
                 p->actionEighteenParameter = 0x16E;
                 p->actionEighteenDuration = 2;
-                ActionFlashBurst_Create(p, &p->position, &p->actionOrigin, 0, p->burstParameter);
+                ActionFlashBurst_Create(p, &p->body.position, &p->actionOrigin, 0,
+                                        p->burstParameter);
             }
             ActorSequence_Begin(p, 9, 1);
             break;

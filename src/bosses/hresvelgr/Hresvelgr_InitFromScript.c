@@ -69,7 +69,7 @@ s32 Hresvelgr_InitFromScript(struct HresvelgrTravelActor *actor, s32 id)
 
         if (player) {
             (&state->base.players[0])[i] = player;
-            (&state->base.playerPositions[0])[i] = &player->position;
+            (&state->base.playerPositions[0])[i] = &player->body.position;
         } else {
             (&state->base.players[0])[i] = NULL;
             (&state->base.playerPositions[0])[i] = NULL;

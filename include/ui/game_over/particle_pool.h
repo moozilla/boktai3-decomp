@@ -6,7 +6,7 @@
 #include "engine/engine_globals.h"
 #include "engine/math/monster_particle_random.h"
 union ParticlePoolPosition {
-    struct SceneVec signedAxis;
+    struct ContactPosition signedAxis;
     struct {
         u16 x, y, z, padding;
     } axis;
@@ -43,7 +43,7 @@ struct ParticlePoolVolumeVector {
 void SpriteDrawable_SelectTileFrame(void *, void *, u32);
 void SpiralParticles_UpdateParticle(struct ParticlePool *, struct PoolParticle *);
 void ParticlePool_UpdateLinearParticle(struct ParticlePool *, struct PoolParticle *);
-void ParticlePool_SpawnJitteredParticle(struct ParticlePool *, struct SceneVec *, s32, u32);
+void ParticlePool_SpawnJitteredParticle(struct ParticlePool *, struct ContactPosition *, s32, u32);
 void SpriteParticles_UpdateEntries(struct ParticlePool *);
 s32 ParticlePool_OnUpdate(struct ParticlePool *);
 s32 ParticlePool_OnDestroy(struct ParticlePool *);
@@ -52,5 +52,5 @@ void ParticlePool_InitParticles(struct ParticlePool *);
 s32 ParticlePool_Init(struct ParticlePool *);
 struct ParticlePool *ParticlePool_Create(void);
 void ParticlePool_Destroy(struct ParticlePool *);
-void ParticlePool_EmitTriple(struct ParticlePool *, struct SceneVec *, s32, u32);
+void ParticlePool_EmitTriple(struct ParticlePool *, struct ContactPosition *, s32, u32);
 #endif

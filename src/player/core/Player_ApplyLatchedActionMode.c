@@ -20,8 +20,8 @@ static inline void ApplyActionMode(struct Player *p, u32 mode, u32 resource)
     else
         p->updateCallback = Player_UpdateActionModeMovement;
     p->unk419 = 0;
-    p->activeAnimation = &p->animation;
-    p->visualState = 0;
+    p->body.keyframeDisplay = &p->animation;
+    p->body.sprite = 0;
     p->visualPosition = &p->animation.position;
 }
 void Player_ApplyLatchedActionMode(struct Player *p)

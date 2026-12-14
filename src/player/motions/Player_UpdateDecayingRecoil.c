@@ -29,9 +29,9 @@ void Player_UpdateDecayingRecoil(struct Player *p)
     PlayerCue_StepSequence(&PlayerCue_Graphics(p)->sprite, &p->cueCollider.sequence);
     if (p->directionFrame) {
         u32 angle = ((p->facing + 5) & 7) << 5;
-        p->velocityX =
+        p->body.motion.x =
             -VanargandProjectile_Scale(gSineTable[(angle + 64) & 255] * p->directionFrame);
-        p->velocityZ = -VanargandProjectile_Scale(gSineTable[angle] * p->directionFrame);
+        p->body.motion.z = -VanargandProjectile_Scale(gSineTable[angle] * p->directionFrame);
         p->directionFrame = (p->directionFrame * 3) >> 2;
     } else {
         p->contactSpecial = 0;

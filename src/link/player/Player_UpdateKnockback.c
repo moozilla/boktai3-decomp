@@ -46,8 +46,8 @@ void Player_UpdateKnockback(struct Player *p)
                 p->terrainRecoveryCounter = 300;
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x2B), 0x40);
             angle = ((p->facing + 5) & 7) << 5;
-            p->velocityX = -Truncate12(gSineTable[(angle + 0x40) & 0xFF] * p->directionFrame);
-            p->velocityZ = -Truncate12(gSineTable[angle] * p->directionFrame);
+            p->body.motion.x = -Truncate12(gSineTable[(angle + 0x40) & 0xFF] * p->directionFrame);
+            p->body.motion.z = -Truncate12(gSineTable[angle] * p->directionFrame);
             p->directionFrame = p->directionFrame * 3 >> 2;
             if (p->tetherFrame > 3) {
                 if (p->terrainRecoveryCounter >= p->tetherFrame << 3)
@@ -65,8 +65,8 @@ void Player_UpdateKnockback(struct Player *p)
         }
         case 2: {
             u32 angle = ((p->facing + 5) & 7) << 5;
-            p->velocityX = -Truncate12(gSineTable[(angle + 0x40) & 0xFF] * p->directionFrame);
-            p->velocityZ = -Truncate12(gSineTable[angle] * p->directionFrame);
+            p->body.motion.x = -Truncate12(gSineTable[(angle + 0x40) & 0xFF] * p->directionFrame);
+            p->body.motion.z = -Truncate12(gSineTable[angle] * p->directionFrame);
             if (Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x2C),
                                          0x40)) {
                 p->directionFrame = 0;

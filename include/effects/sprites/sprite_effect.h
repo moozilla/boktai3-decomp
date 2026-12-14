@@ -6,7 +6,7 @@
 #include "engine/math/hit_spark_random.h"
 /* Word copies and signed halfword motion share the same eight-byte vector. */
 union SpriteEffectVector {
-    struct SceneVec coordinates;
+    struct ContactPosition coordinates;
     struct {
         u32 xy, z;
     } words;

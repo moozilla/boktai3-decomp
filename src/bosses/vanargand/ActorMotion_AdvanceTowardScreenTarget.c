@@ -6,7 +6,7 @@ s32 Player_GetHorizontalVelocity(s32);
 s32 ActorMotion_AdvanceTowardScreenTarget(struct DepartureActor *actor, s32 target)
 {
     struct ScenePoolVec32 *position;
-    struct SceneVec *screen;
+    struct ContactPosition *screen;
     s32 y;
     if (target - actor->screen.x < 0 || (actor->screen.x > 60 && target <= 60))
         actor->acceleration = -128;

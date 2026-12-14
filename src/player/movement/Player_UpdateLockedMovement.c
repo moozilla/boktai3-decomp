@@ -10,11 +10,11 @@ s32 Player_SelectLockedTurnDirection(struct Player *);
 void Player_UpdateLockedMovement(struct Player *p)
 {
     if (p->movementVelocityLocked) {
-        if (!Player_IsStatusBit3ActionActive(p->movementStatus)) {
+        if (!Player_IsStatusBit3ActionActive(p->surface.flags)) {
             p->lockedSoundPlayed = 0;
             p->lockedSoundTimer = 0;
             p->movementVelocityLocked = 0;
-        } else if (p->movementContactFlags & 1) {
+        } else if (p->surface.blocked & 1) {
             if (p->lockedFacing & 1) {
                 p->lockedSoundPlayed = 0;
                 p->lockedSoundTimer = 0;
@@ -35,7 +35,7 @@ void Player_UpdateLockedMovement(struct Player *p)
                 p->lockedSoundTimer++;
             }
         }
-    } else if (Player_IsStatusBit3ActionActive(p->movementStatus)) {
+    } else if (Player_IsStatusBit3ActionActive(p->surface.flags)) {
         if ((u8)(p->tetherMode - 1) <= 1 ||
             (p->tetherMode == 6 && (s16)p->directionHistory[0] >= 0)) {
             u32 angle;

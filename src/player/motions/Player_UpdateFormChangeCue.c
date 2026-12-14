@@ -11,7 +11,7 @@ void Player_SetActionPhase(struct Player *, u8);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
 void Sound_PlaySong(u32);
-void ActorAttachment_Create(struct Player *, s32, struct SceneVec *, s32, s32, s32);
+void ActorAttachment_Create(struct Player *, s32, struct ContactPosition *, s32, s32, s32);
 void Player_EmitQueuedEffects(struct Player *);
 void Player_NotifyActionCategories(struct Player *);
 void Anim_SetKeyframes(void *, void *, s32, s32, s32);
@@ -55,7 +55,7 @@ void Player_UpdateFormChangeCue(struct Player *p)
     Player_AddStatusFlags(p, 0x100000);
     switch (p->tetherPhase) {
         case 0: {
-            struct SceneVec v;
+            struct ContactPosition v;
             if ((u8)(p->facing - 2) <= 4) {
                 p->facing = 4;
                 p->heading = 4;

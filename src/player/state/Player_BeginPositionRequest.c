@@ -6,8 +6,8 @@ void PlayerAction_BeginMode24(struct Player *);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
 s32 PlayerContact_ApplySyntheticContact(struct Player *, s32, u32, u32, u32, u32);
-s32 Player_BeginPositionRequest(struct Player *p, struct SceneVec *position,
-                                struct SceneVec *target, s32 animationOffset, s32 side,
+s32 Player_BeginPositionRequest(struct Player *p, struct ContactPosition *position,
+                                struct ContactPosition *target, s32 animationOffset, s32 side,
                                 s32 parameter, s32 immediate, s32 request, u32 option)
 {
     s32 result;
@@ -15,7 +15,7 @@ s32 Player_BeginPositionRequest(struct Player *p, struct SceneVec *position,
         return -1;
     if (p->tetherMode != 0x18)
         PlayerAction_BeginMode24(p);
-    p->position = *position;
+    p->body.position = *position;
     p->animation.position = PlayerCue_Coordinates(p)->position;
     if (immediate) {
         p->animation.flags |= 1;
@@ -33,7 +33,7 @@ s32 Player_BeginPositionRequest(struct Player *p, struct SceneVec *position,
     }
     if (request > 0) {
         result = PlayerContact_ApplySyntheticContact(p, request, 0, 0, 0, option);
-        if (!p->movementRequestBlocked && target)
+        if (!p->body.mode && target)
             p->movementRequestTarget = *target;
         return result;
     }

@@ -22,9 +22,9 @@ static inline s32 scale(s32 v)
 void ActorMotion_ApplyHeadingDrift(struct Player *p)
 {
     if (p->cameraOffsetActive == 0) {
-        p->cameraTarget.x = p->position.x;
-        p->cameraTarget.y = p->position.y + 150;
-        p->cameraTarget.z = p->position.z;
+        p->cameraTarget.x = p->body.position.x;
+        p->cameraTarget.y = p->body.position.y + 150;
+        p->cameraTarget.z = p->body.position.z;
         p->cameraOffsetX = 0;
         p->cameraOffsetY = 0;
         p->cameraOffsetZ = 0;

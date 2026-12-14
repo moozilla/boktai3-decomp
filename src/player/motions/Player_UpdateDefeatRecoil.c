@@ -40,9 +40,8 @@ void Player_UpdateDefeatRecoil(struct Player *p)
         Sound_PlaySong(0xE6);
         if (gEngineFlags & 0x1000)
             WirelessGame_NotifyPlayerDefeated();
-        p->kindTwoAttachment =
-            ActorAttachment_UpdateFromDescriptor(p->kindTwoAttachment, &p->positionalEffectGroup,
-                                                 p->kindTwoAttachmentDescriptor, 0x7F, 0, 0, 0, 0);
+        p->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
+            p->kindTwoAttachment, &p->body, p->kindTwoAttachmentDescriptor, 0x7F, 0, 0, 0, 0);
     }
     switch (p->tetherPhase) {
         case 0:
@@ -56,9 +55,9 @@ void Player_UpdateDefeatRecoil(struct Player *p)
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x2B), 0x40, 1);
             angle = ((p->facing + 5) & 7) << 5;
             value = gSineTable[(angle + 64) & 255] * p->directionFrame;
-            p->velocityX = -scale(value);
+            p->body.motion.x = -scale(value);
             value = gSineTable[angle] * p->directionFrame;
-            p->velocityZ = -scale(value);
+            p->body.motion.z = -scale(value);
             p->directionFrame = (p->directionFrame * 3) >> 2;
             if (p->terrainRecoveryCounter > 14)
                 p->terrainRecoveryCounter -= 15;
@@ -73,9 +72,9 @@ void Player_UpdateDefeatRecoil(struct Player *p)
         case 2:
             angle = ((p->facing + 5) & 7) << 5;
             value = gSineTable[(angle + 64) & 255] * p->directionFrame;
-            p->velocityX = -scale(value);
+            p->body.motion.x = -scale(value);
             value = gSineTable[angle] * p->directionFrame;
-            p->velocityZ = -scale(value);
+            p->body.motion.z = -scale(value);
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x2C), 0x40, 1)) {
                 p->directionFrame = 0;
                 if (!(gEngineFlags & 0x1000))

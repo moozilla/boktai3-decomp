@@ -25,7 +25,7 @@ void Player_UpdateSpiralAfterglow(struct Player *p)
         Sound_PlaySong(0x3A1);
     if ((p->tetherFrame & 7) >= 7 - (p->tetherFrame >> 2)) {
         Player_AddControlFlags(p, 0x41);
-        p->colliderPosition = p->position;
+        p->colliderPosition = p->body.position;
     }
     Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0), 64, 1);
     p->actionEighteenParameter = 0x16F;

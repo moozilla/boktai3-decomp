@@ -12,7 +12,7 @@ s32 HealthBurstEffect_Init(struct HealthBurstEffect *effect, struct Player *owne
 
     effect->owner = owner;
     effect->mode = mode;
-    position = *(struct ContactPosition *)&effect->owner->position;
+    position = effect->owner->body.position;
     position.y += 150;
     DamageNumber_ProjectPosition(&effect->startPosition, &position);
     HealthBurstEffect_InitIcon(effect);

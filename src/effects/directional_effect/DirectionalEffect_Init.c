@@ -17,7 +17,7 @@ void DirectionalEffect_Init(struct Player *player)
         sprite->priority = 1;
         sprite->scaleY = 127;
         sprite->scaleX = 127;
-        sprite->position = *(union DirectionalSpritePosition *)&player->position;
+        sprite->position = *(union DirectionalSpritePosition *)&player->body.position;
         player->directionalEffectCallback = Player_OnDirectionalEffectAnimationEvent;
     } else {
         AnimData_Load(resource, 0x8F5D);

@@ -20,14 +20,14 @@ void Player_UpdateChargedBurst(struct Player *p)
 {
     if (Player_ConsumeStateEntry(p)) {
         if (Player_CanSpendSharedResource(p, 0)) {
-            struct SceneVec pos;
+            struct ContactPosition pos;
             s32 angle, power;
-            pos = p->position;
+            pos = p->body.position;
             angle = ((p->facing + 5) & 7) << 5;
             pos.x += scale(gSineTable[(angle + 64) & 255] * 150);
             pos.z += scale(gSineTable[angle] * 150);
             power = gGameState->sunLevel * 60 + 120;
-            ChargedBurst_Create(&pos, 1 << p->movementRequestBlocked, power, angle, 90);
+            ChargedBurst_Create(&pos, 1 << p->body.mode, power, angle, 90);
             p->actionEighteenEnabled = 1;
         } else
             p->actionEighteenEnabled = 0;

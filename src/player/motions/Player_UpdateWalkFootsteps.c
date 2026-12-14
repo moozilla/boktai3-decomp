@@ -26,13 +26,13 @@ void Player_UpdateWalkFootsteps(struct Player *p)
     Anim_SetSequence(&p->cueCollider.sequence, p->cueCollider.sideResource, 1, p->heading, p->side);
     PlayerCue_StepSequence(&PlayerCue_Graphics(p)->sprite, &p->cueCollider.sequence);
     if (p->cueCollider.sequence.index == 2 && p->cueCollider.sequence.elapsed == 0) {
-        if (RepeatedEffect_RequestNearby(&p->position)) {
+        if (RepeatedEffect_RequestNearby(&p->body.position)) {
             if (p->footstepSide) {
                 p->footstepSide = 0;
-                Player_PlayPositionEffect(p, &p->position, 1, 1, &p->position, 0, 0x163);
+                Player_PlayPositionEffect(p, &p->body.position, 1, 1, &p->body.position, 0, 0x163);
             } else {
                 p->footstepSide = 1;
-                Player_PlayPositionEffect(p, &p->position, 1, 1, &p->position, 0, 0x162);
+                Player_PlayPositionEffect(p, &p->body.position, 1, 1, &p->body.position, 0, 0x162);
             }
         } else {
             if (p->footstepSide) {
@@ -43,7 +43,7 @@ void Player_UpdateWalkFootsteps(struct Player *p)
                 Sound_PlaySong(0xc8);
             }
             if (GameState_TestWorldFlags(1))
-                Player_PlayPositionEffect(p, &p->position, 1, 2, 0, 0, 0);
+                Player_PlayPositionEffect(p, &p->body.position, 1, 2, 0, 0, 0);
         }
     }
 }

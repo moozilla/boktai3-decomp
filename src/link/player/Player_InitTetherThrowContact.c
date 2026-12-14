@@ -9,7 +9,7 @@ void Player_InitTetherThrowContact(struct Player *p)
 {
     struct PlayerStatModifierContext *q = &p->statModifierContext;
     u32 resource, flags;
-    q->contactOrigin = p->position;
+    q->contactOrigin = p->body.position;
     q->contactOrigin.y += 230;
     q->contactHeading = ((p->facing + 5) & 7) << 5;
     resource = Player_GetConfiguredActionPower(p);

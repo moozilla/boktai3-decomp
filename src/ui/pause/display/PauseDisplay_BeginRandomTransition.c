@@ -20,7 +20,7 @@ static inline s32 Panel_RandomPercent(void)
 }
 void PauseDisplay_BeginRandomTransition(struct SceneHudState *p)
 {
-    struct SceneVec from, to;
+    struct ContactPosition from, to;
     s32 frame;
     p->categoryWidgets[p->actionSelection + 10].flags |= 1;
     SceneHud_GetActionIconPosition(&from, p->actionSelection);

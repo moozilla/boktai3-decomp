@@ -5,7 +5,7 @@
 void Hresvelgr_OnBodyContact(void);
 void Collider_SetBodyProperties(void *, s32, s32, s32);
 
-static inline void SetVector(struct SceneVec *v, s32 x, s32 y, s32 z)
+static inline void SetVector(struct ContactPosition *v, s32 x, s32 y, s32 z)
 {
     v->x = x;
     v->y = y;
@@ -15,7 +15,7 @@ static inline void SetVector(struct SceneVec *v, s32 x, s32 y, s32 z)
 void Hresvelgr_InitBodyCollider(struct HresvelgrTravelActor *actor, s32 damageShift)
 {
     struct ContactCollider *collider = &actor->bodyColliders[0];
-    struct SceneVec size;
+    struct ContactPosition size;
     struct ContactPosition offset;
     size.x = 256;
     size.y = 256;

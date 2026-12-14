@@ -10,11 +10,11 @@ void Player_SetTetherMode(struct Player *, u32, u32);
 // confidence=low: linked action camera, screen fade and timed animation phases.
 void Player_UpdateLinkedScreenTransition(struct Player *p)
 {
-    struct SceneVec position;
+    struct ContactPosition position;
     Player_SetSecondaryActionFlags(p, 4);
     switch (p->tetherPhase) {
         case 0:
-            position = p->position;
+            position = p->body.position;
             position.y += 150;
             Camera_SnapToWithoutCompletion(&position);
             if (p->cueVariant)

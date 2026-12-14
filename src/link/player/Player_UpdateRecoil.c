@@ -41,16 +41,16 @@ void Player_UpdateRecoil(struct Player *p)
             u32 angle = ((p->facing + 1) & 7) << 5;
             struct ContactPosition pos;
             u32 cell;
-            p->velocityX = Truncate12(gSineTable[(angle + 0x40) & 0xFF] * p->directionFrame);
-            p->velocityZ = Truncate12(gSineTable[angle] * p->directionFrame);
+            p->body.motion.x = Truncate12(gSineTable[(angle + 0x40) & 0xFF] * p->directionFrame);
+            p->body.motion.z = Truncate12(gSineTable[angle] * p->directionFrame);
             p->directionFrame = p->directionFrame * 3 >> 2;
             pos = PlayerCue_Coordinates(p)->position;
-            pos.x += p->velocityX;
-            pos.z += p->velocityZ;
+            pos.x += p->body.motion.x;
+            pos.z += p->body.motion.z;
             cell = Terrain_GetCellIndex(&pos);
             if (Player_IsFlaggedWithGlobalModifier10(cellProps(cell)->flags)) {
-                p->velocityX = 0;
-                p->velocityZ = 0;
+                p->body.motion.x = 0;
+                p->body.motion.z = 0;
             }
             if (p->directionFrame == 0)
                 Player_SetTetherMode(p, 0x1F, 1);
@@ -59,7 +59,7 @@ void Player_UpdateRecoil(struct Player *p)
         case 1:
             if (p->animation.frameIndex == 3 && p->animation.elapsed == 0) {
                 Player_PlayLocalSong(p->slot, 0xD1);
-                SelectionSlots_ClearValue(&p->position, p->slot);
+                SelectionSlots_ClearValue(&p->body.position, p->slot);
             }
             if (Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x2E), 0x40))
                 Player_SetTetherMode(p, 0x1F, 2);

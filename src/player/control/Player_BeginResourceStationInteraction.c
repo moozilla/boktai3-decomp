@@ -3,7 +3,8 @@
 
 void ActorSequence_Begin(struct Player *, s32, s32);
 
-void Player_BeginResourceStationInteraction(struct Player *p, struct SceneVec *position, s32 facing)
+void Player_BeginResourceStationInteraction(struct Player *p, struct ContactPosition *position,
+                                            s32 facing)
 {
     ActorSequence_Begin(p, 8, 0);
     p->terrainRecoveryCounter = 0;

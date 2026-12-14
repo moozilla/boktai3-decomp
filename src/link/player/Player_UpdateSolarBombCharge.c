@@ -3,7 +3,7 @@
 void Player_SetTetherMode(struct Player *, u32, u32);
 void Player_PlayLocalSong(s32, u32);
 u32 LinkPlayer_HasSlotValueAtLeast(struct Player *, s32);
-void *SolarBomb_Create(struct Player *, struct SceneVec *, s32);
+void *SolarBomb_Create(struct Player *, struct ContactPosition *, s32);
 s32 Player_SetAnimationIndex(struct Player *, s32, s32);
 void Player_UpdateSolarBombCharge(struct Player *p)
 {
@@ -13,7 +13,7 @@ void Player_UpdateSolarBombCharge(struct Player *p)
         } else {
             if (LinkPlayer_HasSlotValueAtLeast(p, 3)) {
                 p->actionEighteenEnabled = 1;
-                SolarBomb_Create(p, &p->position, 0);
+                SolarBomb_Create(p, &p->body.position, 0);
             } else {
                 p->actionEighteenEnabled = 0;
             }

@@ -28,7 +28,7 @@ void Player_UpdateChargeSpin(struct Player *p)
         Player_PlayLocalSong(p->slot, 0x3A1);
     if ((p->tetherFrame & 7) >= 7 - (p->tetherFrame >> 2)) {
         Player_SetSecondaryActionFlags(p, 0x41);
-        p->colliderPosition = p->position;
+        p->colliderPosition = p->body.position;
     }
     Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0), 0x40);
     p->actionEighteenParameter = 0x16F;

@@ -50,7 +50,7 @@ static inline void PlayerGrab_SetFacing(struct Player *p, s32 quarter)
 
 static inline void PlayerGrab_CopyPosition(struct Player *p)
 {
-    p->secondaryAnimation.position = *(struct ContactPosition *)&p->position;
+    p->secondaryAnimation.position = p->body.position;
 }
 
 static inline void PlayerGrab_StartFlash(struct Player *p)
@@ -74,7 +74,7 @@ void Player_UpdateGrabMotion(struct Player *p)
         p->secondaryAnimation.position = p->animation.position;
         p->secondaryAnimation.paletteBank = p->animation.paletteBank;
         p->secondaryAnimation.palette = p->animation.palette;
-        p->movementStart = p->position;
+        p->movementStart = p->body.position;
         Player_SetPendingCallback(p, Player_OnGrabMotionExit);
         if (p->unkA88[0] == 0)
             p->unkA88[0] = (u32)ParticlePool_Create();
@@ -229,7 +229,7 @@ void Player_UpdateGrabMotion(struct Player *p)
             return;
         }
         case 3: {
-            struct SceneVec vec;
+            struct ContactPosition vec;
             u16 frame = PlayerTether_BeginOrbit(p, PLAYER_TETHER_GRAB);
             if (frame > PLAYER_TETHER_PIVOT_FRAME) {
                 p->targetOrbitAngle += 18 + (frame >> 1);

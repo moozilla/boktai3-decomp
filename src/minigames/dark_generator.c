@@ -36,9 +36,9 @@ void DarkGenerator_ResetPlayerForInteractionPrompt(struct ControlPanel *panel)
     gPlayers[0]->kind = 1;
     gPlayers[0]->tetherMode = 0x25;
     gPlayers[0]->tetherPhase = 0;
-    gPlayers[0]->position.x = 0x380;
-    gPlayers[0]->position.y = 0x100;
-    gPlayers[0]->position.z = 0x580;
+    gPlayers[0]->body.position.x = 0x380;
+    gPlayers[0]->body.position.y = 0x100;
+    gPlayers[0]->body.position.z = 0x580;
     gPlayers[0]->facing = 7;
     gPlayers[0]->heading = 1;
     gPlayers[0]->side = 1;
@@ -301,9 +301,9 @@ void DarkGenerator_BeginInteraction(void)
     if (panel != 0) {
         StageIconDisplay_Create(0, 0, DarkGenerator_OnStartPromptComplete, panel);
         PlayerCue_Stand(gPlayers[0], 7);
-        gPlayers[0]->position.x = 0x380;
-        gPlayers[0]->position.y = 0x100;
-        gPlayers[0]->position.z = 0x580;
+        gPlayers[0]->body.position.x = 0x380;
+        gPlayers[0]->body.position.y = 0x100;
+        gPlayers[0]->body.position.z = 0x580;
     }
 }
 
@@ -387,11 +387,11 @@ void DarkGenerator_UpdateInteraction(struct ControlPanel *panel)
         panel->ticks++;
         DarkGenerator_UpdateGaugeIndicator(panel);
         reachedEnd = 0;
-        gPlayers[0]->position.x -= gPlayers[0]->displaySegmentCount - 3;
-        if (gPlayers[0]->position.x < 0x380) {
-            gPlayers[0]->position.x = 0x380;
-        } else if (gPlayers[0]->position.x > 0x3FF) {
-            gPlayers[0]->position.x = 0x3FF;
+        gPlayers[0]->body.position.x -= gPlayers[0]->displaySegmentCount - 3;
+        if (gPlayers[0]->body.position.x < 0x380) {
+            gPlayers[0]->body.position.x = 0x380;
+        } else if (gPlayers[0]->body.position.x > 0x3FF) {
+            gPlayers[0]->body.position.x = 0x3FF;
             reachedEnd = 1;
         }
         if (reachedEnd) {
@@ -430,9 +430,9 @@ void DarkGenerator_UpdateInteraction(struct ControlPanel *panel)
         if (player->tetherFrame > 0x1F) {
             player->tetherPhase = 4;
             gPlayers[0]->tetherFrame = 0;
-            gPlayers[0]->position.x = 0x380;
-            gPlayers[0]->position.y = 0x100;
-            gPlayers[0]->position.z = 0x580;
+            gPlayers[0]->body.position.x = 0x380;
+            gPlayers[0]->body.position.y = 0x100;
+            gPlayers[0]->body.position.z = 0x580;
             gPlayers[0]->heading = 1;
             gPlayers[0]->side = 1;
             ScreenTransition_SendCommand(0, 5, 4, 4, 4, 0x1FFF, 0);

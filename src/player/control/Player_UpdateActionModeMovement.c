@@ -105,12 +105,12 @@ static void (*sPlayerActionMovementHandlers[])(struct Player *) = {
 };
 extern s16 gSineTable[];
 union ProbePosition {
-    struct SceneVec point;
+    struct ContactPosition point;
     struct {
         u32 x : 16, y : 16, z : 16;
     } words;
 };
-static inline s32 cellIndex(struct SceneVec *pos)
+static inline s32 cellIndex(struct ContactPosition *pos)
 {
     s32 x = pos->x >> 8, z = pos->z >> 8;
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
@@ -124,7 +124,7 @@ static inline u8 *cellProperties(s32 index)
         return cell + 4;
     return gTerrainMap->cells + 12 + index * 4;
 }
-static inline s32 groundHeight(struct SceneVec *position)
+static inline s32 groundHeight(struct ContactPosition *position)
 {
     s32 index = cellIndex(position), height;
     u8 *cell = cellProperties(index);
@@ -154,7 +154,7 @@ static inline u32 specialState(struct Player *p)
         result = 1;
     return result;
 }
-static inline u32 terrainFlag(struct SceneVec *pos)
+static inline u32 terrainFlag(struct ContactPosition *pos)
 {
     u32 flags = *(u16 *)(cellProperties(cellIndex(pos)) + 2);
     return flags & 4;
@@ -184,7 +184,7 @@ void Player_UpdateActionModeMovement(struct Player *p)
                 Player_RunPendingCallback(p);
             Callback_InvokeActor(p, sPlayerActionMovementHandlers[p->tetherMode]);
             if (p->movementVelocityLocked)
-                *(struct SceneVec *)&p->velocityX = p->lockedVelocity;
+                *(struct ContactPosition *)&p->body.motion.x = p->lockedVelocity;
             else
                 Player_ApplyDirectionalForce(p);
             Player_ApplyControlPresentation(p);
@@ -203,18 +203,18 @@ void Player_UpdateActionModeMovement(struct Player *p)
                 break;
             {
                 u32 enabled = 0;
-                if (!Player_IsStatusBit3ActionActive(p->movementStatus) && p->tetherMode == 1 &&
-                    (p->movementContactFlags & 1))
+                if (!Player_IsStatusBit3ActionActive(p->surface.flags) && p->tetherMode == 1 &&
+                    (p->surface.blocked & 1))
                     if (p->facing & 1)
                         enabled = 1;
                 if (enabled) {
                     if (++p->unk4A6 == 5) {
                         s32 angle;
-                        pos.point = p->position;
+                        pos.point = p->body.position;
                         angle = ((p->facing + 5) & 7) << 5;
                         pos.words.x += scale(gSineTable[(angle + 64) & 255] * 50);
                         pos.words.z += scale(gSineTable[angle] * 50);
-                        if ((u32)groundHeight(&pos.point) < (u32)(p->position.y + 200) ||
+                        if ((u32)groundHeight(&pos.point) < (u32)(p->body.position.y + 200) ||
                             terrainFlag(&pos.point))
                             break;
                         p->coordinateAxis = p->facing;

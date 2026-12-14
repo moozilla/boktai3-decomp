@@ -76,8 +76,8 @@ s32 ScriptActor_TestFacingPointFromScript(void)
         point.x = Script_GetValue();
         point.y = Script_GetValue();
         point.z = Script_GetValue();
-        dx = (s16)point.x - actor->position.x;
-        dz = (s16)point.z - actor->position.z;
+        dx = (s16)point.x - actor->body.position.x;
+        dz = (s16)point.z - actor->body.position.z;
         actor = NULL;
         if (dx * dx + dz * dz <= 1400 * 1400) {
             direction = ((player->facing + 5) & 7) * 32;

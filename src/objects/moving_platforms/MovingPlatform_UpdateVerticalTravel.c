@@ -4,7 +4,7 @@
 #include "objects/moving_platforms/named_object_flags.h"
 #include "objects/moving_platforms/named_object.h"
 u32 Player_TestAttachmentFlags(struct Player *, u32);
-void Player_SetPositionAndSave(struct Player *, struct SceneVec *);
+void Player_SetPositionAndSave(struct Player *, struct ContactPosition *);
 static inline void StopMovementSound(struct NamedObject *object)
 {
     if (!(object->field_E0 & 4)) {
@@ -16,8 +16,8 @@ static inline void StopMovementSound(struct NamedObject *object)
         Sound_PlaySong(0x159);
     }
 }
-static inline void Difference(struct SceneVec *d, const struct ContactPosition *from,
-                              const struct SceneVec *to)
+static inline void Difference(struct ContactPosition *d, const struct ContactPosition *from,
+                              const struct ContactPosition *to)
 {
     d->x = to->x - from->x;
     d->y = to->y - from->y;
@@ -26,9 +26,9 @@ static inline void Difference(struct SceneVec *d, const struct ContactPosition *
 // confidence=low: moves vertically to the selected height limit and snaps an attached player on arrival.
 void MovingPlatform_UpdateVerticalTravel(struct NamedObject *object)
 {
-    struct SceneVec delta;
+    struct ContactPosition delta;
     Memory_Clear(&object->motion, 8);
-    Difference(&delta, &object->body.position, &gPlayers[0]->position);
+    Difference(&delta, &object->body.position, &gPlayers[0]->body.position);
     if (object->stage) {
         MovingPlatformActor_PlayMovementSound(object);
         object->stage = 0;
@@ -42,7 +42,7 @@ void MovingPlatform_UpdateVerticalTravel(struct NamedObject *object)
             return;
         object->body.position.y = object->upperHeight;
         if (Player_TestAttachmentFlags(gPlayers[0], 1)) {
-            delta = gPlayers[0]->position;
+            delta = gPlayers[0]->body.position;
             delta.y = object->body.position.y;
             Player_SetPositionAndSave(gPlayers[0], &delta);
             MovingPlatform_EnableFlags(0x100, object);
@@ -58,7 +58,7 @@ void MovingPlatform_UpdateVerticalTravel(struct NamedObject *object)
             return;
         object->body.position.y = object->lowerHeight;
         if (Player_TestAttachmentFlags(gPlayers[0], 1)) {
-            delta = gPlayers[0]->position;
+            delta = gPlayers[0]->body.position;
             delta.y = object->body.position.y;
             Player_SetPositionAndSave(gPlayers[0], &delta);
             MovingPlatform_EnableFlags(0x100, object);

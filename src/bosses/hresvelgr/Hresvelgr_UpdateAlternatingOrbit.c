@@ -2,7 +2,7 @@
 #include "bosses/hresvelgr/hresvelgr_travel.h"
 #include "engine/math/scene_vec_polar.h"
 
-static inline void AddVector(struct SceneVec *offset, struct SceneVec *out)
+static inline void AddVector(struct ContactPosition *offset, struct ContactPosition *out)
 {
     out->x += offset->x;
     out->y += offset->y;

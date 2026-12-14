@@ -381,15 +381,15 @@ void Player_InitVisualState(struct Player *p)
 }
 
 void EffectGroup_FadeFirstActive(void *);
-void EffectGroup_SpawnPart(void *, s32, struct SceneVec *, struct SceneVec *, struct SceneVec *,
-                           s32, s32);
+void EffectGroup_SpawnPart(void *, s32, struct ContactPosition *, struct ContactPosition *,
+                           struct ContactPosition *, s32, s32);
 
 void SceneActor_StartRandomizedEffect(struct Player *);
 
 void SceneActor_StartRandomizedEffect(struct Player *p)
 {
-    struct SceneVec position, velocity, scale;
-    struct SceneVec *source;
+    struct ContactPosition position, velocity, scale;
+    struct ContactPosition *source;
     const u16 *random;
     if (p->movementModifierKind == 1) {
         EffectGroup_FadeFirstActive(&p->effectGroup);
@@ -439,12 +439,12 @@ void Player_FlushQueuedEffects(struct Player *p)
     }
 }
 
-s32 EffectGroup_Spawn(void *, s32, s32, struct SceneVec *);
+s32 EffectGroup_Spawn(void *, s32, s32, struct ContactPosition *);
 
 // confidence=low: queues a randomized status particle and its sound cue.
 void Player_QueueStatusEffect(struct Player *p, s32 a)
 {
-    struct SceneVec v;
+    struct ContactPosition v;
     if (p->movementModifierActive) {
         if (p->movementModifierKind != a) {
             if (p->movementModifierKind == 3)
@@ -783,17 +783,16 @@ void SceneActor_UpdateVisualEffects(struct Player *p)
     if (p->kindTwoAttachmentCounter) {
         if (--p->kindTwoAttachmentCounter == 0)
             p->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                p->kindTwoAttachment, &p->positionalEffectGroup, p->kindTwoAttachmentDescriptor,
-                127, 0, 0, 0, 80);
+                p->kindTwoAttachment, &p->body, p->kindTwoAttachmentDescriptor, 127, 0, 0, 0, 80);
     }
     if (p->tetherMode == 38 || p->tetherMode == 12) {
         p->effectPosition.x = p->secondaryAnimation.position.x + p->resetValue6F8;
         p->effectPosition.y = p->secondaryAnimation.position.y + p->resetValue6FA;
         p->effectPosition.z = p->secondaryAnimation.position.z + p->resetValue6FC;
     } else {
-        p->effectPosition.x = p->position.x + p->resetValue6F8;
-        p->effectPosition.y = p->position.y + p->resetValue6FA;
-        p->effectPosition.z = p->position.z + p->resetValue6FC;
+        p->effectPosition.x = p->body.position.x + p->resetValue6F8;
+        p->effectPosition.y = p->body.position.y + p->resetValue6FA;
+        p->effectPosition.z = p->body.position.z + p->resetValue6FC;
     }
 }
 
@@ -1271,7 +1270,7 @@ void Player_AccumulateContactCost(void);
 // confidence=low: configures the action collider for the active descriptor or alternate mode.
 void Player_ConfigureActionCollider(struct Player *p)
 {
-    struct SceneVec size, offset;
+    struct ContactPosition size, offset;
     s32 category;
     struct ContactCollider *collider = &p->statModifierContext.attackCollider;
     if (p->actionMode != 6) {
@@ -1302,8 +1301,7 @@ void Player_ConfigureActionCollider(struct Player *p)
             default:
                 return;
         }
-        Collider_Init(collider, 0, 0x2101, 0, (u16)(1 << p->movementRequestBlocked), &size,
-                      &offset);
+        Collider_Init(collider, 0, 0x2101, 0, (u16)(1 << p->body.mode), &size, &offset);
         Collider_SetAttackProperties(collider, p->statModifierContext.actionPhase,
                                      p->statModifierContext.actionTimer, category, 0,
                                      p->statModifierContext.contactParameter);
@@ -1315,8 +1313,7 @@ void Player_ConfigureActionCollider(struct Player *p)
         offset.x = 0;
         offset.y = -20;
         offset.z = 0;
-        Collider_Init(collider, 0, 0x2101, 0, (u16)(1 << p->movementRequestBlocked), &size,
-                      &offset);
+        Collider_Init(collider, 0, 0x2101, 0, (u16)(1 << p->body.mode), &size, &offset);
         Collider_SetAttackProperties(collider, 20, 50, 16, 2, 20);
         Collider_SetCallback(collider, 0, p);
     }

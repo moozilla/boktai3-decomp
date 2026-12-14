@@ -69,7 +69,7 @@ void PileDriver_UpdateBackgroundEffect(struct PileDriver *panel, s32 tileX, s32 
                 goto hide;
             {
                 union PileDriverPosition position, velocity;
-                position.world = *(struct SceneVec *)&panel->center;
+                position.world = *(struct ContactPosition *)&panel->center;
                 position.world.x += Mod(ParticleRandom_ReadDirectSample(gRandomTable), 500) - 250;
                 position.world.y += Mod(ParticleRandom_ReadDirectSample(gRandomTable), 500) - 250;
                 position.world.z += Mod(ParticleRandom_ReadDirectSample(gRandomTable), 500) - 250;

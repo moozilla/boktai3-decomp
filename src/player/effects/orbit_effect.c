@@ -20,11 +20,11 @@ void PlayerOrbitEffect_UpdateParticle(struct PlayerOrbitEffect *effect,
                                       struct PlayerOrbitParticle *particle)
 {
     particle->motion.angle += particle->motion.angularSpeed;
-    particle->position.x = effect->owner->position.x +
+    particle->position.x = effect->owner->body.position.x +
                            TruncateOrbitOffset(particle->motion.radius *
                                                gSineTable[(particle->motion.angle + 64) & 0xFF]);
     particle->position.z =
-        effect->owner->position.z +
+        effect->owner->body.position.z +
         TruncateOrbitOffset(particle->motion.radius * gSineTable[particle->motion.angle]);
     if (effect->particleFrame >= particle->motion.expandDelay) {
         if ((effect->particleFrame & 7) == 0 && particle->motion.angularSpeed > 2)
@@ -139,7 +139,7 @@ void PlayerOrbitEffect_UpdateIntro(struct PlayerOrbitEffect *effect)
     player = gPlayers[0];
     player->animation.flags |= 1;
     effect->drawable.position.y =
-        (effect->drawable.position.y * 15 + player->position.y + 150) >> 4;
+        (effect->drawable.position.y * 15 + player->body.position.y + 150) >> 4;
     Anim_Step(&effect->drawable, &effect->animationData);
     effect->phaseFrame++;
     if (effect->phaseFrame > 59) {
@@ -163,8 +163,8 @@ void PlayerOrbitEffect_UpdateStatTransfer(struct PlayerOrbitEffect *effect)
             effect->drawable.flags |= 4;
             Anim_SetKeyframes(&effect->drawable, &effect->animationData, 0xE5, 1, 0);
         }
-        effect->drawable.position.x = effect->owner->position.x - (effect->phaseFrame << 7);
-        effect->drawable.position.z = effect->owner->position.z;
+        effect->drawable.position.x = effect->owner->body.position.x - (effect->phaseFrame << 7);
+        effect->drawable.position.z = effect->owner->body.position.z;
         PlayerOrbitEffect_SpawnParticle(effect, &effect->drawable.position, 0x80);
     } else if (effect->phaseFrame <= 23) {
         if (effect->phaseFrame == 8) {
@@ -229,12 +229,13 @@ void PlayerOrbitEffect_UpdateStatTransfer(struct PlayerOrbitEffect *effect)
             effect->drawable.flags |= 4;
             Anim_SetKeyframes(&effect->drawable, &effect->animationData, 0xE8, 1, 0);
         }
-        effect->drawable.position.x = effect->owner->position.x;
-        effect->drawable.position.z = effect->owner->position.z - ((104 - effect->phaseFrame) << 5);
-        if (effect->drawable.position.y > gPlayers[0]->position.y)
+        effect->drawable.position.x = effect->owner->body.position.x;
+        effect->drawable.position.z =
+            effect->owner->body.position.z - ((104 - effect->phaseFrame) << 5);
+        if (effect->drawable.position.y > gPlayers[0]->body.position.y)
             effect->drawable.position.y -= 10;
         else
-            effect->drawable.position.y = gPlayers[0]->position.y;
+            effect->drawable.position.y = gPlayers[0]->body.position.y;
     }
     Anim_Step(&effect->drawable, &effect->animationData);
     if (effect->owner->life > effect->targetStatA) {

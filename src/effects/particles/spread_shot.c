@@ -248,7 +248,7 @@ u8 SpreadShot_ResolveTerrain(struct SpreadShot *shot, s32 angle, u32 next)
             if (!player)
                 preferred = 0;
             else {
-                Vanargand_Difference(&delta, (struct ContactPosition *)&player->position, position);
+                Vanargand_Difference(&delta, &player->body.position, position);
                 preferred = ((Math_Atan2(delta.x, delta.z) + 0x20) & 0xFF) >> 6;
             }
             Memory_Clear(found, 4);

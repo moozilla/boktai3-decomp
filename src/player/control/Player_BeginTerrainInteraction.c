@@ -23,7 +23,7 @@ static inline u8 *cellProperties(s32 cell)
 }
 void Player_BeginTerrainInteraction(struct Player *p)
 {
-    struct SceneVec *position;
+    struct ContactPosition *position;
     u8 *properties;
     u32 surface;
     s32 height;
@@ -33,7 +33,7 @@ void Player_BeginTerrainInteraction(struct Player *p)
     }
     ActorSequence_Begin(p, 0x1C, 0);
     p->terrainRecoveryCounter = 0;
-    position = &p->position;
+    position = &p->body.position;
     properties = cellProperties(cellIndex(position->x >> 8, position->z >> 8));
     surface = *properties >> 4;
     height = (*properties & 15) << 8;
@@ -45,7 +45,7 @@ void Player_BeginTerrainInteraction(struct Player *p)
             height -= (u8)position->x;
             break;
     }
-    p->actionCountdown = p->position.y - height;
+    p->actionCountdown = p->body.position.y - height;
     if (p->facing > 4) {
         p->heading = 8 - p->facing;
         p->side = 1;

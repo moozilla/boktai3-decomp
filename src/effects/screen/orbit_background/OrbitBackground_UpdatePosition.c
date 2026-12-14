@@ -86,14 +86,14 @@ void OrbitBackground_UpdatePosition(struct OrbitBackground *background)
             if (background->blendFrame > 1) {
                 s32 denominator;
                 background->target.x =
-                    gPlayers[background->playerIndex]->position.x +
+                    gPlayers[background->playerIndex]->body.position.x +
                     VanargandProjectile_Scale(gSineTable[(background->angle + 64) & 255] *
                                               background->radius);
                 background->target.y =
                     (((128 - gPlayers[background->playerIndex]->visualSlowdownTimer) * 150) >> 7) +
-                    gPlayers[background->playerIndex]->position.y;
+                    gPlayers[background->playerIndex]->body.position.y;
                 background->target.z =
-                    (u16)gPlayers[background->playerIndex]->position.z +
+                    (u16)gPlayers[background->playerIndex]->body.position.z +
                     VanargandProjectile_Scale(gSineTable[background->angle & 255] *
                                               background->radius);
                 background->blendFrame--;
@@ -109,13 +109,13 @@ void OrbitBackground_UpdatePosition(struct OrbitBackground *background)
             } else {
                 background->blendFrame = 0;
                 background->position.x =
-                    gPlayers[background->playerIndex]->position.x +
+                    gPlayers[background->playerIndex]->body.position.x +
                     VanargandProjectile_Scale(gSineTable[(background->angle + 64) & 255] *
                                               background->radius);
                 background->position.y =
                     (((128 - gPlayers[background->playerIndex]->visualSlowdownTimer) * 150) >> 7) +
-                    gPlayers[background->playerIndex]->position.y;
-                finalZ = (u16)gPlayers[background->playerIndex]->position.z +
+                    gPlayers[background->playerIndex]->body.position.y;
+                finalZ = (u16)gPlayers[background->playerIndex]->body.position.z +
                          VanargandProjectile_Scale(gSineTable[background->angle & 255] *
                                                    background->radius);
             }

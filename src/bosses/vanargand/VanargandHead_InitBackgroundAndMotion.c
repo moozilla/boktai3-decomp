@@ -12,7 +12,7 @@ void VanargandHead_InitBackgroundAndMotion(struct DepartureActor *actor)
     struct Scratch {
         u32 fill, value;
     } scratch;
-    struct SceneVec *screen;
+    struct ContactPosition *screen;
     u32 control = 0x05000002;
     void *script;
     if (kind) {

@@ -181,7 +181,7 @@ void NidhoggrDuel_InitBodyCollider(struct NidhoggrDuel *p);
 
 void NidhoggrDuel_InitDamageCollider(struct NidhoggrDuel *p, int mode);
 
-void NidhoggrDuel_GetGridPosition(struct SceneVec *position, int x, int z);
+void NidhoggrDuel_GetGridPosition(struct ContactPosition *position, int x, int z);
 
 void NidhoggrDuel_SpawnGridContact(struct NidhoggrDuel *p, int x, int z);
 

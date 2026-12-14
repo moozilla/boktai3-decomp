@@ -25,11 +25,11 @@ static inline s32 FindNearestEligiblePlayer(struct ChaseActor *actor)
         struct Player *player = gPlayers[i];
         if (player && !PlayerSlot_ReadStatus(i, 8) &&
             !Player_ReadStatusBits(&player->statusFlags, 0x20000)) {
-            s32 cell = SceneActorTerrain_GetCellIndex((void *)&player->position);
+            s32 cell = SceneActorTerrain_GetCellIndex((void *)&player->body.position);
             struct TerrainCell *properties = SceneActorTerrain_GetCell(cell);
             if (!Test(properties->flags, 0x43)) {
                 s32 distance;
-                SceneActorTerrain_Subtract(&delta, (void *)&gPlayers[i]->position,
+                SceneActorTerrain_Subtract(&delta, (void *)&gPlayers[i]->body.position,
                                            &actor->base.body.position);
                 distance = delta.x * delta.x + delta.z * delta.z;
                 if (distance < bestDistance) {
@@ -47,7 +47,7 @@ static inline u8 MoveTo(struct ChaseActor *actor, struct SceneActorChaseGroup *g
 {
     void *shape = group->route;
     struct ContactPosition *position = &actor->base.body.position;
-    void *destination = &(*slot)->position;
+    void *destination = &(*slot)->body.position;
     if (Nav_IsPositionInMesh(shape, position, destination)) {
         s32 result = Terrain_ApplyBlocked(shape, position, destination);
         if (result) {

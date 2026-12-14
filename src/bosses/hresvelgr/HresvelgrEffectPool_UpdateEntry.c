@@ -5,7 +5,7 @@
 #include "engine/video/display_sequence_step.h"
 #include "scene/motion/contact_position_motion.h"
 
-struct SceneVec *Player_GetEffectivePosition(u32);
+struct ContactPosition *Player_GetEffectivePosition(u32);
 s32 Mod(s32, s32);
 struct MotionEntry *HresvelgrMotion_CreateConfigured(struct ContactPosition *, u32, u32, u32, u32,
                                                      u32);

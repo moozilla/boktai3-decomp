@@ -43,17 +43,16 @@ void Player_UpdateDefeatSlide(struct Player *p)
         Sound_PlaySong(0xE6);
         if (gEngineFlags & 0x1000)
             WirelessGame_NotifyPlayerDefeated();
-        p->kindTwoAttachment =
-            ActorAttachment_UpdateFromDescriptor(p->kindTwoAttachment, &p->positionalEffectGroup,
-                                                 p->kindTwoAttachmentDescriptor, 0x7F, 0, 0, 0, 0);
+        p->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
+            p->kindTwoAttachment, &p->body, p->kindTwoAttachmentDescriptor, 0x7F, 0, 0, 0, 0);
     }
     switch (p->tetherPhase) {
         case 0:
             angle = ((p->facing + 1) & 7) << 5;
             value = gSineTable[(angle + 64) & 255] * p->directionFrame;
-            p->velocityX = scale(value);
+            p->body.motion.x = scale(value);
             value = gSineTable[angle] * p->directionFrame;
-            p->velocityZ = scale(value);
+            p->body.motion.z = scale(value);
             p->directionFrame = (p->directionFrame * 3) >> 2;
             if (!p->directionFrame)
                 Player_SetActionPhase(p, 1);

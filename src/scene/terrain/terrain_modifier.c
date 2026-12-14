@@ -42,7 +42,7 @@ static inline s32 heightLevel(s32 value)
     return value;
 }
 
-static inline s32 cellIndex(struct SceneVec *pos)
+static inline s32 cellIndex(struct ContactPosition *pos)
 {
     s32 x = pos->x >> 8, z = pos->z >> 8;
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
@@ -50,7 +50,8 @@ static inline s32 cellIndex(struct SceneVec *pos)
     return gTerrainMap->rows[z] + x;
 }
 
-s32 TerrainModifiers_Create(s32 id, struct SceneVec *position, s32 kind, s32 shape, s32 flags)
+s32 TerrainModifiers_Create(s32 id, struct ContactPosition *position, s32 kind, s32 shape,
+                            s32 flags)
 {
     struct TerrainModifier *p;
     if (!gTerrainModifierManager && !TerrainModifierManager_Create(0x2153, 0))
@@ -230,7 +231,7 @@ s32 TerrainModifiers_ChangeFromScript(void)
 {
     s32 id = Script_GetKeywordValue('n', -1), shape = Script_GetKeywordValue('t', -1),
         kind = Script_GetKeywordValue('f', -1), flags = Script_GetKeywordValue('e', -1);
-    struct SceneVec position;
+    struct ContactPosition position;
     s32 cell;
     s32 height;
     if (Script_SeekToKeyword('p')) {
@@ -248,7 +249,7 @@ s32 TerrainModifiers_ChangeFromScript(void)
 
 u32 TerrainModifiers_CreateFromScript(void)
 {
-    struct SceneVec position;
+    struct ContactPosition position;
     s32 id = Script_GetKeywordValue('n', 0);
     s32 shape = Script_GetKeywordValue('t', 0);
     s32 kind = Script_GetKeywordValue('f', 0);

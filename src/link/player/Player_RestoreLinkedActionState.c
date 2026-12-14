@@ -16,10 +16,10 @@ void Player_RestoreLinkedActionState(struct Player *p)
     p->kind = 1;
     p->life = p->maxLife;
     p->energy = p->maxEnergy;
-    p->position = p->savedLinkPosition;
-    cell = &p->movementContactFlags;
-    CellObject_Init(cell, &p->position);
-    p->followTarget = cell;
+    p->body.position = p->savedLinkPosition;
+    cell = &p->surface;
+    CellObject_Init(cell, &p->body.position);
+    p->body.movementProbe = cell;
     p->collider.cost = 0;
     p->directionFrame = 0;
     p->terrainClampBlocked = 0;

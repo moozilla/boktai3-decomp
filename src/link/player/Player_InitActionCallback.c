@@ -17,8 +17,8 @@ void Player_InitActionCallback(struct Player *p)
         p->actionMode = 4;
         p->updateCallback = Player_UpdateActionPhase;
         p->unk419 = 1;
-        p->activeAnimation = NULL;
-        p->visualState = &p->secondaryDrawFlags;
+        p->body.keyframeDisplay = NULL;
+        p->body.sprite = &p->secondaryDrawFlags;
         p->visualPosition = &p->colliderPosition;
         p->savedSpriteResource = 0xFFFF;
         Player_SetTetherMode(p, 0, 0);
@@ -28,8 +28,8 @@ void Player_InitActionCallback(struct Player *p)
         p->actionMode = 1;
         p->updateCallback = Player_UpdateLinkKind;
         p->unk419 = 0;
-        p->activeAnimation = &p->animation;
-        p->visualState = 0;
+        p->body.keyframeDisplay = &p->animation;
+        p->body.sprite = 0;
         p->visualPosition = &p->animation.position;
         p->savedSpriteResource = 0xFFFF;
         p->actionEighteenParameter = 0x16F;

@@ -14,7 +14,7 @@ struct SceneMarkerSprite {
     u8 unknown8[8];
     u16 frame;
     u8 unknown12[0xA];
-    struct SceneVec position;
+    struct ContactPosition position;
     u8 unknown24[8];
 };
 

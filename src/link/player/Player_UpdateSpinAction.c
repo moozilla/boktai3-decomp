@@ -5,7 +5,7 @@ extern s16 gSineTable[];
 void Player_PlayLocalSong(s32, u32);
 void Collider_SetPosition(void *, void *, u32);
 s32 Collider_Refresh(void *);
-void Player_EmitRandomSpark(struct Player *, struct SceneVec *, u32, s32);
+void Player_EmitRandomSpark(struct Player *, struct ContactPosition *, u32, s32);
 
 static inline s32 scale(s32 product)
 {

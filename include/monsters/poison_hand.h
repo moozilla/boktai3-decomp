@@ -10,7 +10,7 @@
 struct PoisonHand {
     struct Task task;
     s32 age;
-    struct SceneVec initialPosition;
+    struct ContactPosition initialPosition;
     struct ContactSwarmSprite sprite;
     struct ContactSwarmGraphics graphics;
     struct ContactCollider collider;

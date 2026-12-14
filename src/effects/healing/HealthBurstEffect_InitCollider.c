@@ -22,7 +22,7 @@ void HealthBurstEffect_InitCollider(struct HealthBurstEffect *effect)
     offset.y = 0;
     offset.z = 0;
     if (effect->mode == 0) {
-        flags = 1 << effect->owner->movementRequestBlocked;
+        flags = 1 << effect->owner->body.mode;
         amount = effect->owner->maxLife - effect->owner->life;
         attackFlags = 0x1000;
     } else {
@@ -42,5 +42,5 @@ void HealthBurstEffect_InitCollider(struct HealthBurstEffect *effect)
     Collider_Init(collider, 0, 0x3001, 0, (u16)flags, &size, &offset);
     Collider_SetAttackProperties(collider, amount, 10, 0, attackFlags, 30);
     Collider_SetCallback(collider, 0, effect);
-    Collider_SetPosition(collider, &effect->owner->position, 0);
+    Collider_SetPosition(collider, &effect->owner->body.position, 0);
 }

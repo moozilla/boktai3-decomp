@@ -39,7 +39,7 @@ static inline void PlayerMotion_SetPolar(struct ContactPosition *out, u16 angle,
 }
 
 static inline void PlayerMotion_AddOrigin(struct ContactPosition *offset,
-                                          const struct SceneVec *origin)
+                                          const struct ContactPosition *origin)
 {
     offset->x += origin->x;
     offset->y += origin->y;
@@ -103,7 +103,7 @@ void Player_UpdateTargetMotion(struct Player *p)
         gPlayerMotionTarget = Player_SelectNearestMotionTarget(p, 1000000, 0);
         gPlayerChainStrikeQueued = 0;
         gPlayerChainInputEarly = 0;
-        p->movementStart = p->position;
+        p->movementStart = p->body.position;
         p->secondaryAnimation.position = p->animation.position;
         AnimSprite_Show(&p->secondaryAnimation);
         Player_SetPendingCallback(p, Player_OnTargetMotionExit);
@@ -321,7 +321,7 @@ void Player_UpdateTargetMotion(struct Player *p)
         case 3: {
             struct AnimSprite *animation;
             void *data;
-            struct SceneVec vec;
+            struct ContactPosition vec;
             u16 frame = PlayerTether_BeginOrbit(p, PLAYER_TETHER_DASH);
             if (frame > PLAYER_TETHER_PIVOT_FRAME) {
                 p->targetOrbitAngle += 18 + (frame >> 1);
@@ -353,16 +353,16 @@ void Player_UpdateTargetMotion(struct Player *p)
         case 4: {
             s32 dx, dy, ang;
             if (p->tetherFrame == 0) {
-                p->targetOrbitAngle = PlayerTether_RoundToQuarter(p->facingAngle);
+                p->targetOrbitAngle = PlayerTether_RoundToQuarter(p->body.direction);
                 ang = (p->targetOrbitAngle - 0x80) & 0xFF;
                 PlayerMotion_SetPolar(&p->secondaryAnimation.position, ang, 0x100);
-                PlayerMotion_AddOrigin(&p->secondaryAnimation.position, &p->position);
+                PlayerMotion_AddOrigin(&p->secondaryAnimation.position, &p->body.position);
             }
-            dx = p->position.x - p->secondaryAnimation.position.x;
-            dy = p->position.z - p->secondaryAnimation.position.z;
+            dx = p->body.position.x - p->secondaryAnimation.position.x;
+            dy = p->body.position.z - p->secondaryAnimation.position.z;
             ang = Math_Atan2(dx, dy);
             if (dx * dx + dy * dy <= 0xE0F) {
-                p->secondaryAnimation.position = *(struct ContactPosition *)&p->position;
+                p->secondaryAnimation.position = p->body.position;
                 Player_SetActionPhase(p, 7);
             } else {
                 p->secondaryAnimation.position.x +=
@@ -388,17 +388,17 @@ void Player_UpdateTargetMotion(struct Player *p)
             p->tetherFrame++;
             if (p->tetherFrame > 0x1F)
                 ActorSequence_Begin(p, 0, 0);
-            p->secondaryAnimation.position = *(struct ContactPosition *)&p->position;
+            p->secondaryAnimation.position = p->body.position;
             Player_AddStatusFlags(p, 0x4000);
             break;
         }
         case 6: {
             s32 dx, dy, ang;
-            dx = p->position.x - p->secondaryAnimation.position.x;
-            dy = p->position.z - p->secondaryAnimation.position.z;
+            dx = p->body.position.x - p->secondaryAnimation.position.x;
+            dy = p->body.position.z - p->secondaryAnimation.position.z;
             ang = Math_Atan2(dx, dy);
             if (dx * dx + dy * dy <= 0xE0F) {
-                p->secondaryAnimation.position = *(struct ContactPosition *)&p->position;
+                p->secondaryAnimation.position = p->body.position;
                 Player_SetActionPhase(p, 7);
             } else {
                 p->secondaryAnimation.position.x +=

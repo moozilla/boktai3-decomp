@@ -27,8 +27,8 @@ void Player_UpdateObjectPushRecovery(struct Player *p)
     switch (p->tetherPhase) {
         case 0: {
             s32 angle = ((p->coordinateAxis + 5) & 7) << 5;
-            p->velocityX = Scale(gSineTable[(angle + 0x40) & 255] * 4);
-            p->velocityZ = Scale(gSineTable[angle] * 4);
+            p->body.motion.x = Scale(gSineTable[(angle + 0x40) & 255] * 4);
+            p->body.motion.z = Scale(gSineTable[angle] * 4);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 6), 0x40, 1);
             if (++p->tetherFrame > 63)
                 ActorSequence_Begin(p, 5, 1);

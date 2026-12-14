@@ -5,13 +5,14 @@
 #include "player/player.h"
 #include "player/player_slot_status.h"
 
-s32 Player_BeginPositionRequest(struct Player *player, struct SceneVec *position,
-                                struct SceneVec *target, s32 animationOffset, s32 side,
+s32 Player_BeginPositionRequest(struct Player *player, struct ContactPosition *position,
+                                struct ContactPosition *target, s32 animationOffset, s32 side,
                                 s32 parameter, s32 immediate, s32 request, u32 option);
 
 // Returns whether the position request was issued.
-static inline bool32 Vanargand_TryCapturePlayer(struct Player *player, struct SceneVec *position,
-                                                s32 side, bool32 immediate, u32 contactOption)
+static inline bool32 Vanargand_TryCapturePlayer(struct Player *player,
+                                                struct ContactPosition *position, s32 side,
+                                                bool32 immediate, u32 contactOption)
 {
     if (Player_ReadStatusBits(&player->statusFlags, 0x40000))
         return FALSE;

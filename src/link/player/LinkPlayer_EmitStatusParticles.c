@@ -5,17 +5,17 @@
 
 void EffectGroup_FadeFirstActive(void *);
 void Player_PlayLocalSong(s32, u32);
-s32 EffectGroup_SpawnPart(void *, s32, struct SceneVec *, struct SceneVec *, struct SceneVec *, s32,
-                          s32);
+s32 EffectGroup_SpawnPart(void *, s32, struct ContactPosition *, struct ContactPosition *,
+                          struct ContactPosition *, s32, s32);
 
 // confidence=low: link player effect tick: fades the group or spawns a randomized particle.
 void LinkPlayer_EmitStatusParticles(struct Player *p)
 {
-    struct SceneVec position;
-    struct SceneVec velocity;
-    struct SceneVec spread;
+    struct ContactPosition position;
+    struct ContactPosition velocity;
+    struct ContactPosition spread;
     u32 kind = p->movementModifierKind;
-    const struct SceneVec *source;
+    const struct ContactPosition *source;
 
     if (kind == 1) {
         EffectGroup_FadeFirstActive(&p->effectGroup);

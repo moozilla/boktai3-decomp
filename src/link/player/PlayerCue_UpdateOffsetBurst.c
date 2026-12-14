@@ -20,7 +20,7 @@ void PlayerCue_UpdateOffsetBurst(struct Player *p)
         pt.y += 0x40;
         pt.z += VanargandProjectile_Scale(gSineTable[ang] * 64);
         Player_SetTetherMode(p, 4, 0);
-        Player_EmitPositionEffect(p, &p->position, 1, 1, &pt, 0, 0x3A1);
+        Player_EmitPositionEffect(p, &p->body.position, 1, 1, &pt, 0, 0x3A1);
     }
     Anim_SetSequence(&p->cueCollider.sequence, p->cueCollider.sideResource, 0, p->heading, p->side);
     PlayerCue_StepSequence(&PlayerCue_Coordinates(p)->secondarySprite,

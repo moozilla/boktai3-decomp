@@ -125,8 +125,7 @@ s32 Player_SelectActionSequence(struct Player *p)
             break;
         default:
             if (p && IsSceneFive(p)) {
-                if (((p->inputKeys->pressed & 1) &&
-                     (u8)Trigger_TryOpenNearby(&p->positionalEffectGroup)) ||
+                if (((p->inputKeys->pressed & 1) && (u8)Trigger_TryOpenNearby(&p->body)) ||
                     (s16)p->directionHistory[0] == -1 || (ReloadInput(p)->held & 0x100))
                     ActorSequence_Begin(p, 0, 0);
                 else
@@ -194,7 +193,7 @@ s32 Player_SelectActionSequence(struct Player *p)
                     ActorSequence_Begin(p, 6, 0);
                     break;
                 }
-                if ((u8)Trigger_TryOpenNearby(&p->positionalEffectGroup)) {
+                if ((u8)Trigger_TryOpenNearby(&p->body)) {
                     ActorSequence_Begin(p, 0, 0);
                     break;
                 }

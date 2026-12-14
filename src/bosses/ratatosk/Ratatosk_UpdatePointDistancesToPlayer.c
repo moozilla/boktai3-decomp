@@ -2,14 +2,14 @@
 #include "bosses/ratatosk/ratatosk.h"
 #include "engine/math/scene_vec.h"
 
-struct SceneVec *Player_GetEffectivePosition(s32);
+struct ContactPosition *Player_GetEffectivePosition(s32);
 
 void Ratatosk_UpdatePointDistancesToPlayer(struct Ratatosk *self)
 {
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        struct SceneVec *player = Player_GetEffectivePosition(0);
+        struct ContactPosition *player = Player_GetEffectivePosition(0);
         s32 x = self->orbPoints[i].position.x - player->x;
         s32 z = self->orbPoints[i].position.z - player->z;
 

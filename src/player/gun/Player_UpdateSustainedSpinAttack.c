@@ -94,8 +94,8 @@ void Player_UpdateSustainedSpinAttack(struct Player *p)
                     p->statModifierContext.contactTimer =
                         (p->statModifierContext.contactTimer + 16) & 255;
                     DirectionalSpriteEffect_PlaceOppositeAngle(
-                        p, p->statModifierContext.contactTimer, &p->position);
-                    pos = *(struct ContactPosition *)&p->position;
+                        p, p->statModifierContext.contactTimer, &p->body.position);
+                    pos = p->body.position;
                     angle = (416 - p->statModifierContext.contactTimer) & 255;
                     pos.x += scale(170 * gSineTable[(angle + 64) & 255]);
                     pos.y += 230;

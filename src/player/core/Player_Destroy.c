@@ -16,13 +16,13 @@ s32 Player_Destroy(struct Player *p)
     Anim_Remove(&p->secondaryAnimation);
     Sprite_Remove(p->auxiliarySprite);
     Collider_Remove(&p->collider);
-    SceneBody_Unregister(&p->positionalEffectGroup);
+    SceneBody_Unregister(&p->body);
     Player_DestroyEffects(p);
     Player_UnregisterSceneMessageReceiver(p);
     Player_StopActionSounds(p);
     gPlayerGrabTarget = NULL;
     gPlayerGrabReleasePending = 0;
-    gPlayers[p->movementRequestBlocked] = 0;
+    gPlayers[p->body.mode] = 0;
     gPlayerCount--;
     gPlayerEffectPendingCount = 0;
     gPlayerSolarActionPending = 0;

@@ -64,12 +64,12 @@ void Player_UpdateTerrainSidestep(struct Player *player)
                 delta = (direction - p->coordinateAxis) * 2 + 8;
                 direction = (p->coordinateAxis + delta) & 7;
                 direction = (direction + 1) & 7;
-                pt = *(struct ContactPosition *)&p->position;
+                pt = p->body.position;
                 pt.x -= Scale(gSineTable[(direction * 32 + 64) & 255] * 50);
                 pt.z -= Scale(gSineTable[(direction * 32) & 255] * 50);
                 index = Terrain_GetCellIndex(&pt);
                 height = Terrain_SampleHeight(&pt);
-                if (height > p->position.y - 128 && height < p->position.y + 128 &&
+                if (height > p->body.position.y - 128 && height < p->body.position.y + 128 &&
                     !Player_IsFlaggedWithGlobalModifier08(cellProps(index)->flags)) {
                     pt.x -= Scale(gSineTable[((((p->coordinateAxis + 1) & 7) * 32) + 64) & 255] *
                                   50);
@@ -85,9 +85,9 @@ void Player_UpdateTerrainSidestep(struct Player *player)
                                 if (frame == 2)
                                     speed = 6;
                             }
-                            p->velocityX =
+                            p->body.motion.x =
                                 -Scale(gSineTable[(direction * 32 + 64) & 255] * speed);
-                            p->velocityZ = -Scale(gSineTable[(direction * 32) & 255] * speed);
+                            p->body.motion.z = -Scale(gSineTable[(direction * 32) & 255] * speed);
                         }
                     }
                 }
@@ -100,7 +100,7 @@ void Player_UpdateTerrainSidestep(struct Player *player)
         case 2:
             SetFlags(&p->statusFlags, 8);
             if (Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 5), 0x40)) {
-                effect = *(struct ContactPosition *)&p->position;
+                effect = p->body.position;
                 if (p->coordinateAxis == 1) {
                     effect.x += 28;
                     effect.y += 44;
@@ -120,12 +120,12 @@ void Player_UpdateTerrainSidestep(struct Player *player)
                 }
                 { /* The object-push variant uses this position for its effect terrain test. */
                     struct ContactPosition probe;
-                    probe = *(struct ContactPosition *)&p->position;
-                    probe.x -= Scale(
-                        gSineTable[((((p->coordinateAxis + 1) & 7) << 5) + 64) & 255] * 50);
+                    probe = p->body.position;
+                    probe.x -=
+                        Scale(gSineTable[((((p->coordinateAxis + 1) & 7) << 5) + 64) & 255] * 50);
                     probe.z -= Scale(gSineTable[((p->coordinateAxis + 1) & 7) << 5] * 50);
                 }
-                Player_EmitPositionEffect(p, &p->position, 256, 1, &effect, 0, 236);
+                Player_EmitPositionEffect(p, &p->body.position, 256, 1, &effect, 0, 236);
                 Player_SetTetherMode(p, 4, 1);
             }
             break;

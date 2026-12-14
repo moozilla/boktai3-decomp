@@ -38,7 +38,7 @@ void ConvergingEffects_UpdateParticles(struct Player *player)
         player->convergingEffects.active = 0;
 }
 
-void ConvergingEffects_EmitNearParticle(struct Player *player, struct SceneVec *position)
+void ConvergingEffects_EmitNearParticle(struct Player *player, struct ContactPosition *position)
 {
     s32 step = gGameState->sunLevel;
     player->convergingEffects.ticks = step + 2 + player->convergingEffects.ticks;
@@ -70,7 +70,7 @@ void ConvergingEffects_EmitNearParticle(struct Player *player, struct SceneVec *
     }
 }
 
-void ConvergingEffects_EmitFarParticle(struct Player *player, struct SceneVec *position)
+void ConvergingEffects_EmitFarParticle(struct Player *player, struct ContactPosition *position)
 {
     if ((++player->convergingEffects.ticks & 3) == 0) {
         struct ConvergingParticle *e =

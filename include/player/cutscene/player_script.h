@@ -14,7 +14,7 @@ struct PlayerScriptPackedPoint {
 #define SCRIPT_ITEM_FLASH_DURATION 48
 extern const struct PlayerScriptItem gItemActionDefinitions[];
 s32 Script_GetActorIndex(void);
-s32 Script_ReadPositionOption(struct SceneVec *);
+s32 Script_ReadPositionOption(struct ContactPosition *);
 void CellObject_Init(void *, void *);
 void ActorSequence_Begin(struct Player *, s32, s32);
 void Player_StopActionSounds(struct Player *);

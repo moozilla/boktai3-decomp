@@ -1,7 +1,7 @@
 #include "global.h"
 #include "player/player.h"
 s32 Player_CanSpendSharedResource(struct Player *, s32);
-void *SolarBomb_Create(struct Player *, struct SceneVec *, s32);
+void *SolarBomb_Create(struct Player *, struct ContactPosition *, s32);
 void ActorSequence_Begin(struct Player *, s32, s32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
 void Sound_PlaySong(u32);
@@ -12,7 +12,7 @@ void Player_UpdateActionEighteen(struct Player *p)
             p->actionEighteenEnabled = 0;
         else if (Player_CanSpendSharedResource(p, 3)) {
             p->actionEighteenEnabled = 1;
-            SolarBomb_Create(p, &p->position, 0);
+            SolarBomb_Create(p, &p->body.position, 0);
         } else
             p->actionEighteenEnabled = 0;
         ActorSequence_Begin(p, 18, 0);

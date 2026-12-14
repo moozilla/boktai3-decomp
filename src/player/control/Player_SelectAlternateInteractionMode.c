@@ -18,7 +18,7 @@ s32 Player_SelectAlternateInteractionMode(struct Player *p)
     else if (mode != 0x1D && mode != 0x17 && mode != 0x16 && mode != 0x1C && mode != 4 &&
              mode != 0xE) {
         if (p->inputKeys->pressed & 1) {
-            if ((u8)Trigger_TryOpenNearby((struct TriggerOpener *)&p->positionalEffectGroup))
+            if ((u8)Trigger_TryOpenNearby((struct TriggerOpener *)&p->body))
                 mode = 0;
             else
                 mode = 4;
