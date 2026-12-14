@@ -116,7 +116,7 @@ a real console.
 | D30 | `TetherActor_BeginKindFourStateTen` and 3 more | 0804A0A4 | unused coffin kind 4 (warp-circle display states 9 and 10) and the no-`-k` default | no | none |
 | D31 | `ContactActor_UpdateRandomWalk`, `ContactActor_UpdateInactive` | 0804331C | unused Count contact-pool states 3 and 8 | no (inferred) | none |
 | D32 | `CountBats_UpdateIdle` | 080441CC | unused Count bat state 0 | no (inferred) | none |
-| D33 | `Vorn_UpdateAnimationRetries` | 080AFBF4 | the initialized retry count cannot become positive | no (retry branch) | none |
+| D33 | `Vorn_UpdateRestAnimation` | 080AFBF4 | the initialized retry count cannot become positive | no (retry branch) | none |
 | D34 | `Mummy_TryDirectPursuit` | 080D6608 | same-cell route request follows a same-cell early return | no (second branch) | none |
 | D35 | `SceneActorTarget_FindNearbyPlayer`, `SceneActor_FindNearbyPlayerTarget` | 080EC024 | player scan loop can only inspect slot zero | unknown (single-player: no effect; link play needs a peer) | none in single-player; link effect unknown |
 | D36 | `ActorPhase_UpdateAcceleratingTrail`, `Axe_UpdateDamageSpin` | 080F8010 | Axe trail tests for wrap before narrowing the angle | no (wrap sound branch) | none: audio |
@@ -1432,7 +1432,7 @@ Shipped scripts do not write these slots. **Reachability** inferred from the
 state and mask writers. A port can leave the entry in place as an inactive-slot
 sentinel.
 
-### D33. `Vorn_UpdateAnimationRetries` (080AFBF4): the delayed animation never retries
+### D33. `Vorn_UpdateRestAnimation` (080AFBF4): the delayed animation never retries
 
 * **Code.** In `src/monsters/vorn/vorn_think.c`, the phase starts an animation
   and sets the retry counter at context offset 0x696 to zero. Completion

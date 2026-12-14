@@ -95,7 +95,7 @@ void Vorn_SelectReactionControl(struct ChaseActor *actor)
     value &= *flags;
     *flags = value;
     if (ShouldReact(context, value)) {
-        Vorn_BeginResponsePursuit(actor, 1, "voncom.c", 0x279);
+        Vorn_BeginFleeWithItem(actor, 1, "voncom.c", 0x279);
         MarkReactionMotion((void *)&actor->base.tracking.target);
         {
             u32 mask = 0x80;
@@ -183,7 +183,7 @@ void Vorn_BeginTargetPursuit(struct Vorn *actor)
     struct SceneActorRegistryRoute *point;
     Chase_ClearBits(&((struct Vorn *)actor->chase.base.context)->runFlags, VORN_RUN_UPHILL);
     if (NeedsResponse(actor->chase.base.context)) {
-        Vorn_BeginResponsePursuit(actor, 1, "voncom.c", 0x29a);
+        Vorn_BeginFleeWithItem(actor, 1, "voncom.c", 0x29a);
         return;
     }
     if (SceneActorContact_MotionFlags(&actor->chase, 0x100))
@@ -239,7 +239,7 @@ void Vorn_OnCollisionResponse(s32, s32, struct ChaseActor *);
 
 void Vorn_OnContactEvent(u8 *, struct ContactCollider *, struct ChaseActor *);
 
-void Vorn_OnScriptActionRequest(u32, u32, struct Vorn *);
+void Vorn_OnGrabContact(u32, u32, struct Vorn *);
 
 void SceneActor_InitContextColliders(struct ChaseActor *p)
 {
@@ -266,7 +266,7 @@ void SceneActor_InitContextColliders(struct ChaseActor *p)
     offset.y = 0x80;
     offset.z = 0;
     SceneActorCollision_InitExternalAttack(p, &context->attackCollider, &size, &offset,
-                                           Vorn_OnScriptActionRequest, 1, p);
+                                           Vorn_OnGrabContact, 1, p);
 }
 
 // Tentative scene-actor family names; behavior inferred from static accesses.
@@ -439,7 +439,7 @@ void Vorn_SelectRouteAwayFromTarget(struct ChaseActor *actor)
     }
 }
 
-void Vorn_ReadPairedScriptParameters(struct ChaseActor *actor)
+void Vorn_ReadDelayedScript(struct ChaseActor *actor)
 {
     struct Vorn *ctx = (struct Vorn *)actor->base.context;
 
@@ -529,7 +529,7 @@ static inline void StartRoute(void *body, void *path, struct SceneActorChaseGrou
     SceneBody_StartRoute(body, path, routes[index], 0, 0);
 }
 
-u8 Vorn_BeginPursuitRoute(struct Vorn *actor, u32 reset)
+u8 Vorn_BeginEvade(struct Vorn *actor, u32 reset)
 {
     struct Vorn *context = actor->chase.base.context;
     struct SceneActorChaseGroup *group = &context->chase.group;
@@ -554,7 +554,7 @@ u8 Vorn_BeginPursuitRoute(struct Vorn *actor, u32 reset)
     *field &= mask;
     Chase_SetBehavior(&actor->chase, 15);
     SceneActorChase_SetControl(&actor->chase, actor->chase.base.onStanding, 0);
-    MonsterInit_SetMotionControl(&actor->chase, Vorn_UpdatePursuitDistance, 37);
+    MonsterInit_SetMotionControl(&actor->chase, Vorn_UpdateEvadeWatch, 37);
     bit = 4;
     bit |= actor->chase.group.common.gate.flags;
     actor->chase.group.common.gate.flags = bit;
@@ -806,7 +806,7 @@ s32 SceneActorRegistry_CountLiving(void);
 
 s32 SceneActorRegistry_CountLivingByCategory(s32);
 
-void SceneActorReaction_UpdateFacingAttack(void);
+void Vorn_UpdateLastActorScript(void);
 
 inline static s32 RandomByte_TrySoloAction(void)
 {
@@ -814,7 +814,7 @@ inline static s32 RandomByte_TrySoloAction(void)
     return (u8)((const u16 *)0x0203B400)[gRandomIndex];
 }
 
-void SceneActor_TrySoloAction(struct Vorn *p)
+void Vorn_TryLastActorScript(struct Vorn *p)
 {
     struct Vorn *q = p;
     s32 t1;
@@ -842,7 +842,7 @@ void SceneActor_TrySoloAction(struct Vorn *p)
         if (!q->lastActorScript)
             return;
         Chase_SetState(&p->chase, 3, 0, 0);
-        SceneActorChase_SetControl(&p->chase, SceneActorReaction_UpdateFacingAttack, 0x2A);
+        SceneActorChase_SetControl(&p->chase, Vorn_UpdateLastActorScript, 0x2A);
     }
 }
 
@@ -865,7 +865,7 @@ void Vorn_ReadHiddenStartOptions(struct Vorn *ctx)
     }
 }
 
-void Vorn_RunPendingScript(u8 *p)
+void Vorn_RunLastActorScript(u8 *p)
 {
     struct Vorn *context = (struct Vorn *)p;
     if (context->lastActorScript) {
@@ -874,7 +874,7 @@ void Vorn_RunPendingScript(u8 *p)
     }
 }
 
-void Vorn_ParseField69A(struct Vorn *ctx)
+void Vorn_ReadFleeDuration(struct Vorn *ctx)
 {
     if (Script_SeekToKeyword(0x50) != 0) {
         ctx->fleeDuration = (Script_GetPc() != 0) ? Script_GetValue() : 300;
@@ -952,7 +952,7 @@ static inline void Vorn_ResetContext(struct Vorn *a)
     a->chase.group.turn.turnsRemaining = 255;
 }
 
-void Vorn_BeginResponsePursuit(struct Vorn *a, u32 reset, const void *unused, u32 unused2)
+void Vorn_BeginFleeWithItem(struct Vorn *a, u32 reset, const void *unused, u32 unused2)
 {
     struct Vorn *ctx = a->chase.base.context;
     struct SceneActorChaseGroup *group = &ctx->chase.group;
@@ -981,7 +981,7 @@ void Vorn_BeginResponsePursuit(struct Vorn *a, u32 reset, const void *unused, u3
     }
     SceneActorChase_SetBehavior(a, 15);
     SceneActorChase_SetControl(a, a->chase.base.onStanding, 0);
-    Vorn_SetTimedMotion(a, Vorn_UpdatePursuitWait, 35);
+    Vorn_SetTimedMotion(a, Vorn_UpdateFleeRest, 35);
     Vorn_SetTrackingFlags(&a->chase.base.tracking, 8);
     {
         u32 mask = 128;
@@ -1009,7 +1009,7 @@ u8 SceneActor_IsFacingNearbyTarget(struct Vorn *p)
     return 1;
 }
 
-void Vorn_UpdateRecoveryCooldown(struct ChaseActor *p)
+void Vorn_TickGrabCooldown(struct ChaseActor *p)
 {
     struct Vorn *context = p->base.context;
     if (context->grabCooldown)
@@ -1217,7 +1217,7 @@ u8 SceneActor_DispatchContextAction(struct Vorn *q, u32 reset)
             q->fleeCooldown = 0;
             SetFlags(VORN_RUN_AT_REST, &q->runFlags);
         }
-        Vorn_BeginResponsePursuit(p, reset, "voncom.c", 0x60B);
+        Vorn_BeginFleeWithItem(p, reset, "voncom.c", 0x60B);
         return 1;
     }
     mask = VORN_RUN_EVADING;
@@ -1227,7 +1227,7 @@ u8 SceneActor_DispatchContextAction(struct Vorn *q, u32 reset)
     if (first) {
         if (reset == 1)
             q->evadeCooldown = 0;
-        Vorn_BeginPursuitRoute(p, reset);
+        Vorn_BeginEvade(p, reset);
         return 1;
     }
     if (SceneActorChase_TestField(flags, VORN_RUN_RETREATING)) {
@@ -1377,7 +1377,7 @@ u8 Vorn_SelectHitRecovery(struct ChaseActor *actor)
     foreign = context->otherVornEvading;
     if (foreign == 0) {
         context->evadeCooldown = foreign;
-        Vorn_BeginPursuitRoute(actor, 1);
+        Vorn_BeginEvade(actor, 1);
     } else {
         Vorn_SelectRetreatRoute(actor, 1);
     }
@@ -1386,30 +1386,30 @@ u8 Vorn_SelectHitRecovery(struct ChaseActor *actor)
 
 void Vorn_ResumeRouteAfterReaction(void *);
 
-void SceneActor_TickRandomReaction(struct ChaseActor *p);
+void Vorn_TryRestAnimation(struct ChaseActor *p);
 
 void Vorn_TryUphillRoute(struct ChaseActor *actor);
 
-void SceneActorPhase_TryBeginSpecialMotion(struct ChaseActor *p);
+void Vorn_TryBeginEating(struct ChaseActor *p);
 
-void SceneActor_TrySoloAction(struct Vorn *p);
+void Vorn_TryLastActorScript(struct Vorn *p);
 
 s32 Vorn_UpdateBehavior(void *p)
 {
     Vorn_ResumeRouteAfterReaction(p);
-    SceneActor_TickRandomReaction(p);
+    Vorn_TryRestAnimation(p);
     Vorn_TryUphillRoute(p);
-    SceneActorPhase_TryBeginSpecialMotion(p);
-    SceneActor_TrySoloAction(p);
+    Vorn_TryBeginEating(p);
+    Vorn_TryLastActorScript(p);
     return 1;
 }
 
-void Vorn_UpdateRecoveryCooldown(struct ChaseActor *p);
+void Vorn_TickGrabCooldown(struct ChaseActor *p);
 
 u32 Vorn_UpdateActionTimers(struct Vorn *vorn)
 {
     struct ChaseActor *actor = &vorn->chase;
-    Vorn_UpdateRecoveryCooldown(actor);
+    Vorn_TickGrabCooldown(actor);
     switch (actor->base.controlKind) {
         case 12:
         case 13:
@@ -1479,15 +1479,15 @@ void Vorn_ClearForeignPosition(struct RoomActor *actor, const u16 *message)
 
 u32 Trigger_ConsumePending(void *receiver, u32 count);
 
-s32 SceneActor_TryLaunchItem13(struct Vorn *p);
+s32 Vorn_StealSolarFruit(struct Vorn *p);
 
 // confidence=low: launches the context item, consumes the trigger and restores saved control.
 
-void Vorn_RestoreControlAfterItemLaunch(struct ChaseActor *s)
+void Vorn_ScriptedTakeSolarFruit(struct ChaseActor *s)
 {
     struct Vorn *context = s->base.context;
     if (SceneActorControl_TakeFlag(&s->base.stateEntered)) {
-        SceneActor_TryLaunchItem13(context);
+        Vorn_StealSolarFruit(context);
         context->stolenSlot = 0xFFFF;
         Trigger_ConsumePending(s->base.receiver, 1);
         SceneActorChase_SetControl(s, s->base.onStanding, 0);
@@ -1513,7 +1513,7 @@ static void (*sVornReactionHandlers[])(struct ChaseActor *) = {
     NULL,
     NULL,
     NULL,
-    Vorn_RestoreControlAfterItemLaunch,
+    Vorn_ScriptedTakeSolarFruit,
 };
 
 void Vorn_InitActionTable(struct ChaseActor *actor)
@@ -1781,15 +1781,15 @@ static inline void VornInit_InstallCompletionCallbacks(struct ChaseActor *arg0)
     arg0->base.destroy = (SceneActorResultCallback)Vorn_OnDestroy;
 }
 
-void Vorn_ReadPairedScriptParameters(struct ChaseActor *actor);
+void Vorn_ReadDelayedScript(struct ChaseActor *actor);
 
-void Vorn_InitScriptCallback(struct Vorn *p);
+void Vorn_InitStolenItem(struct Vorn *p);
 
 void Vorn_InitActionCooldown(struct Vorn *);
 
 void Vorn_InitTimedAction(struct Vorn *p);
 
-void Vorn_ParseField69A(struct Vorn *ctx);
+void Vorn_ReadFleeDuration(struct Vorn *ctx);
 
 void Vorn_ResetRecoveryMode(u8 *p);
 
@@ -1809,7 +1809,7 @@ void ActorShadow_Disable(void *);
 
 s32 Vorn_TryRestorePatrolRoute(void *);
 
-void Vorn_UpdateKnockbackRecovery(void);
+void Vorn_UpdateKnockback(void);
 
 void SceneActorReaction_ResumeOrRunScript(void);
 
@@ -1831,11 +1831,11 @@ s32 Vorn_Init(void *object)
     SceneActorRegistry_SetObjectContext(actor, actor, 1, 1);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_VORN);
     Vorn_InitActorProfile(actor);
-    Vorn_ReadPairedScriptParameters(actor);
-    Vorn_InitScriptCallback(actor);
+    Vorn_ReadDelayedScript(actor);
+    Vorn_InitStolenItem(actor);
     Vorn_InitActionCooldown(actor);
     Vorn_InitTimedAction(vorn);
-    Vorn_ParseField69A(actor);
+    Vorn_ReadFleeDuration(actor);
     Vorn_ResetRecoveryMode(actor);
     Vorn_InitMotionLimits(vorn);
     Vorn_ReadHiddenStartOptions(actor);
@@ -1874,7 +1874,7 @@ s32 Vorn_Init(void *object)
     MonsterInit_SetReactionGate(actor, Vorn_SelectReactionControl);
     MonsterInit_SetContactCallback(actor, Vorn_SelectHitRecovery);
     VornInit_SetReactionTable(actor, sVornScriptCommands);
-    group->contactControl = Vorn_UpdateKnockbackRecovery;
+    group->contactControl = Vorn_UpdateKnockback;
     group->animationEndControl = SceneActorReaction_ResumeOrRunScript;
     group->responseCallback = Vorn_OnAnimationCleanup;
     group->routeRestoreCallback = Vorn_BeginTargetPursuit;
@@ -1927,7 +1927,7 @@ s32 Vorn_Init(void *object)
             vorn->axis = 1;
         VornInit_BeginBehavior(actor, 0x12);
         SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
-        MonsterInit_SetMotionControl(actor, SceneActorReaction_BeginSideStep, 0x26);
+        MonsterInit_SetMotionControl(actor, Vorn_UpdateSideStep, 0x26);
     }
     VornInit_InstallCompletionCallbacks(actor);
     if (!SceneActorRegistry_LinkActor(actor))
@@ -1960,7 +1960,7 @@ static inline u8 Test_HasActiveResponse(struct Vorn *actor, u32 mask)
 
 // confidence=low: reports whether a response flag or nonnegative response distance is present.
 
-u8 Vorn_HasActiveResponse(struct Vorn *context)
+u8 Vorn_HasStolenItem(struct Vorn *context)
 {
     if (!Test_HasActiveResponse(context, VORN_RUN_WITH_ITEM) && context->stolenSlot < 0)
         return 0;

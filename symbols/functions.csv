@@ -3680,64 +3680,64 @@ addr,name,mode,confidence,source,notes
 080ACBE0,SceneActor_AimArcAtPlayer,thumb,low,src-alias,
 080ACCD4,Centipede_SetSegmentPosition,thumb,low,src-alias,
 080ACCF0,Vorn_OnContactEvent,thumb,low,src-alias,Records the contact event value and clears a reaction flag when processing is allowed
-080ACD5C,Vorn_OnScriptActionRequest,thumb,low,src-alias,Checks shared action availability and starts action 0x4A through the registered callback
+080ACD5C,Vorn_OnGrabContact,thumb,low,src-alias,The grab collider's callback: steals a random item from the bag; spoiled food sets eatPending; then the Vorn flees
 080ACD9C,Vorn_OnCollisionResponse,thumb,low,src-alias,Runs the shared collision response and conditionally sets an additional actor flag; interpretation tentative
-080ACDC4,SceneActor_UpdateTargetedAttack,thumb,low,src-alias,
-080ACE68,Vorn_UpdateScriptedAnimation,thumb,low,src-alias,
+080ACDC4,Vorn_UpdateGrabSwing,thumb,low,src-alias,Control 0x22: faces the target; places the grab collider on frames 3-4
+080ACE68,Vorn_UpdateEating,thumb,low,src-alias,Control 0x29: eating animation; eats the stolen item on frame 3
 080ACED0,Vorn_ResetStateEntry,thumb,low,src-alias,Clears the pending state entry latch in a registered behavior callback
-080ACEE8,SceneActor_UpdateDelayedAnimation,thumb,low,src-alias,
+080ACEE8,Vorn_PlayDelayedRestAnimation,thumb,low,src-alias,Control 0x24: wait restAnimationDelay frames; then play animation 14
 080ACF84,Vorn_BeginIdle,thumb,low,src-alias,Clears the state entry latch and selects directional animation zero; idle interpretation tentative
 080ACFA8,Vorn_UpdateIdleFacing,thumb,low,src-alias,
 080AD10C,Vorn_OnReactionNoOp,thumb,low,src-alias,Provides an empty callback in the reaction handler table
 080AD110,Vorn_OnUnusedNoOp,thumb,low,src-alias,
-080AD114,SceneActorReaction_UpdateFacingAttack,thumb,low,src-alias,
+080AD114,Vorn_UpdateLastActorScript,thumb,low,src-alias,Control 0x2A: faces the player; runs lastActorScript on frame 14; evades after 60 frames
 080AD1C0,Vorn_UpdateHiddenRecovery,thumb,low,src-alias,Hides the sprite and shadow on entry then starts recovery after the timer threshold; interpretation tentative
 080AD270,Vorn_RestoreSavedState,thumb,low,src-alias,Restores visibility and saved behavior fields then resets transient reaction state
 080AD40C,SceneActorReaction_ResumeSavedTarget,thumb,low,src-alias,
 080AD530,Vorn_ResumeRouteAfterDelay,thumb,low,src-alias,
 080AD75C,Vorn_UpdateStaggerRecovery,thumb,low,src-alias,
-080ADB90,Vorn_UpdatePursuitWait,thumb,low,src-alias,
-080ADCC0,Vorn_UpdatePursuitDistance,thumb,low,src-alias,
-080AE120,SceneActorReaction_BeginSideStep,thumb,low,src-alias,
-080AE1C4,Vorn_UpdateKnockbackRecovery,thumb,low,src-alias,
+080ADB90,Vorn_UpdateFleeRest,thumb,low,src-alias,Control 0x23: at the flee route's end; wait for the player to come near or 120 frames; then run again
+080ADCC0,Vorn_UpdateEvadeWatch,thumb,low,src-alias,Control 0x25: at the route's end; watch the player and run again when it comes near or stays far
+080AE120,Vorn_UpdateSideStep,thumb,low,src-alias,Control 0x26: walk 160 units along x (axis) for sideStepDuration frames
+080AE1C4,Vorn_UpdateKnockback,thumb,low,src-alias,
 080AE5E4,SceneActorReaction_ResumeOrRunScript,thumb,low,src-alias,
 080AE6F0,Vorn_ResumeReactionRoute,thumb,low,src-alias,
-080AE940,Vorn_UpdateApproachRange,thumb,low,src-alias,
+080AE940,Vorn_UpdateHoldRange,thumb,low,src-alias,Control 40: stay between minimumDistance and maximumDistance; run in when the grab is possible
 080AEA80,SceneActorPhase_SelectLinkedAnimation,thumb,low,src-alias,
 080AEB74,Vorn_TryRestorePatrolRoute,thumb,low,src-alias,
 080AEE08,Vorn_UpdateDefeat,thumb,low,src-alias,ordinary C: complete 984-byte match
 080AF1E0,Vorn_UpdateScriptedAction,thumb,low,src-alias,
 080AF2BC,Vorn_QueueDelayedResponse,thumb,low,src-alias,"after the wait, queue pursuit, the home route or a short wait"
 080AFBE4,Vorn_InitSpecialActionTable,thumb,low,src-alias,Installs the action table at actor offset 0x288; special action role is tentative
-080AFBF4,Vorn_UpdateAnimationRetries,thumb,low,src-alias,
-080AFD88,Vorn_UpdateDescriptorPursuit,thumb,low,src-alias,
-080AFEF0,Vorn_SelectPursuitAfterAction,thumb,low,src-alias,
-080B0038,Vorn_RestoreRouteMovement,thumb,low,src-alias,
-080B01A4,Vorn_UpdateRouteApproach,thumb,low,src-alias,
-080B03BC,SceneActorControl_WaitForRouteResult,thumb,low,src-alias,
-080B04F4,Vorn_UpdateProbeApproach,thumb,low,src-alias,
-080B0728,SceneActorPhase_UpdateConditionalMotion,thumb,low,src-alias,
-080B0850,SceneActorPhase_BeginTimedMotion,thumb,low,src-alias,
-080B0994,Vorn_UpdateActionCompletion,thumb,low,src-alias,Clears the entry latch and dispatches completed actions or increments the state timer
+080AFBF4,Vorn_UpdateRestAnimation,thumb,low,src-alias,Action 17: play the rest animation after a random delay; then flee again
+080AFD88,Vorn_UpdateRunRoute,thumb,low,src-alias,Action 15: run along the route; at the end set VORN_RUN_AT_REST; on a corner action 16
+080AFEF0,Vorn_UpdateRunTurn,thumb,low,src-alias,Action 16: turn at a corner; then back to action 15
+080B0038,Vorn_UpdateSideStepEnd,thumb,low,src-alias,Action 18: when the side step ends; clear VORN_RUN_UPHILL and return to the patrol route
+080B01A4,Vorn_UpdateUphillRun,thumb,low,src-alias,Action 19: run to the uphill detour's point; then side-step (action 18)
+080B03BC,Vorn_UpdateUphillTurn,thumb,low,src-alias,Action 20: turn at a corner of the uphill detour; then back to action 19
+080B04F4,Vorn_UpdateRetreatRun,thumb,low,src-alias,Action 21: run to the retreat cell; on a corner action 22
+080B0728,Vorn_UpdateRetreatTurn,thumb,low,src-alias,Action 22: turn at a corner; then back to action 21
+080B0850,Vorn_UpdateFaceAfterRetreat,thumb,low,src-alias,Action 23: turn toward the player; then hold range (Vorn_UpdateHoldRange)
+080B0994,Vorn_UpdateAfterEating,thumb,low,src-alias,Action 24: when the eating control ends; choose evade; grab or retreat
 080B09E8,Vorn_InitAttackActionTable,thumb,low,src-alias,Installs the action table at actor offset 0x284; attack role is tentative
-080B09F8,SceneActorPhase_UpdateCooldown,thumb,low,src-alias,
+080B09F8,Vorn_UpdateGrab,thumb,low,src-alias,Behavior table entry 0: runs the grab swing; arms a 120-frame grab cooldown; then retreats
 080B0AD8,Vorn_InitReactionActionTable,thumb,low,src-alias,Installs the action table at actor offset 0x28C; reaction role is tentative
-080B0AE8,SceneActorPhase_TryBeginSpecialMotion,thumb,low,src-alias,
-080B0C38,Vorn_InitScriptCallback,thumb,low,src-alias,Resets callback argument fields and reads the script procedure from keyword d
-080B0C80,SceneActor_RunPositionScript,thumb,low,src-alias,
-080B0D28,SceneActor_CallContextScriptB,thumb,low,src-alias,
-080B0E04,Vorn_FindSlotByValue,thumb,low,src-alias,
-080B0E5C,SceneActor_TryLaunchItem13,thumb,low,src-alias,
-080B0F4C,SceneActor_TryLaunchSelectedItem,thumb,low,src-alias,
-080B1038,SceneActor_UpdateForwardCollider,thumb,low,src-alias,
+080B0AE8,Vorn_TryBeginEating,thumb,low,src-alias,Each frame: after stealing spoiled food and once at rest; start eating (action 24 with control 0x29)
+080B0C38,Vorn_InitStolenItem,thumb,low,src-alias,No stolen item; reads the eat script (keyword d)
+080B0C80,Vorn_EatStolenItem,thumb,low,src-alias,Runs the eat script (keyword d) with the position and item id; forgets the stolen item; plays sound 0xD6
+080B0D28,Vorn_CallDropScript,thumb,low,src-alias,Runs the drop script with position; arguments; the stolen item id (-1 none); category; palette; hit attributes
+080B0E04,Vorn_FindItemSlot,thumb,low,src-alias,Finds the bag slot holding an item id; returns slot; id and packed state
+080B0E5C,Vorn_StealSolarFruit,thumb,low,src-alias,As Vorn_StealRandomItem but takes the Solar Fruit (item 13) if the bag holds one
+080B0F4C,Vorn_StealRandomItem,thumb,low,src-alias,Picks a random bag slot; flies the item from the player to the Vorn; clears the slot; 0 for spoiled food (items 2; 5; 14); 1 otherwise; -1 if nothing taken
+080B1038,Vorn_PlaceGrabCollider,thumb,low,src-alias,Places the grab collider 180 units in front of the Vorn
 080B1158,Vorn_InitActionCooldown,thumb,low,src-alias,Sets the current and reload cooldown counters to 120 frames
-080B1170,SceneActor_TickRandomReaction,thumb,low,src-alias,
+080B1170,Vorn_TryRestAnimation,thumb,low,src-alias,While resting with an item: every 120 frames; 66/256 chance of action 17
 080B126C,Vorn_InitTimedAction,thumb,low,src-alias,Initializes three timing values and reads keyword h; action interpretation tentative
 080B12AC,Vorn_ClearRouteResumeFlag,thumb,low,src-alias,Clears shared flag bit three during route restoration; flag meaning is tentative
 080B12C0,SceneActor_SelectDistantRoutePoint,thumb,low,src-alias,
 080B13E8,Vorn_SelectUphillTurn,thumb,low,src-alias,
 080B162C,Vorn_TryUphillRoute,thumb,low,src-alias,
-080B18AC,Vorn_BeginAction16,thumb,low,src-alias,Queues action 16 and resets its callback and animation counters; specific action meaning is tentative
+080B18AC,Vorn_BeginGrab,thumb,low,src-alias,Starts the grab: control OnIdle (16); state 0 phase 2 (the class behavior table; Vorn_UpdateGrab)
 080B1938,Vorn_SelectRecoveryAction,thumb,low,src-alias,Selects one of three actions using the recovery mode and eligibility test; recovery interpretation is tentative
 080B197C,Vorn_SelectReactionControl,thumb,low,src-alias,
 080B1A98,Vorn_BeginTargetPursuit,thumb,low,src-alias,
@@ -3748,19 +3748,19 @@ addr,name,mode,confidence,source,notes
 080B1F10,Vorn_GetAnimationEvent,thumb,low,src-alias,Returns a table value for the current animation frame when its countdown expires and marks an event flag
 080B1F48,Vorn_SelectRandomBehavior,thumb,low,src-alias,
 080B1FA8,Vorn_SelectRouteAwayFromTarget,thumb,low,src-alias,"first route point on the far side from the target, else a random one"
-080B22D4,Vorn_ReadPairedScriptParameters,thumb,low,src-alias,
+080B22D4,Vorn_ReadDelayedScript,thumb,low,src-alias,Keyword x: a script and the frames before it runs
 080B2354,Vorn_UpdateDelayedScript,thumb,low,src-alias,
-080B23A0,Vorn_BeginPursuitRoute,thumb,low,src-alias,
+080B23A0,Vorn_BeginEvade,thumb,low,src-alias,After a hit: run away along a route and watch the player (action 15; control Vorn_UpdateEvadeWatch)
 080B2558,Vorn_InitMotionLimits,thumb,low,src-alias,Initializes three extended fields to zero and fixed-point limits; motion interpretation is tentative
 080B2580,Vorn_SelectReachableEscapeCell,thumb,low,src-alias,
 080B2858,Vorn_SelectRetreatRoute,thumb,low,src-alias,
-080B2EEC,SceneActor_TrySoloAction,thumb,low,src-alias,
+080B2EEC,Vorn_TryLastActorScript,thumb,low,src-alias,When the evading Vorn is the only living actor: every 240 frames; 96/256 chance to run lastActorScript (control 0x2A)
 080B303C,Vorn_ReadHiddenStartOptions,thumb,low,src-alias,
-080B309C,Vorn_RunPendingScript,thumb,low,src-alias,Calls the stored script procedure once and clears its identifier
-080B30BC,Vorn_ParseField69A,thumb,low,src-alias,
-080B3110,Vorn_BeginResponsePursuit,thumb,low,src-alias,
+080B309C,Vorn_RunLastActorScript,thumb,low,src-alias,Calls lastActorScript once
+080B30BC,Vorn_ReadFleeDuration,thumb,low,src-alias,Keyword P: flee duration (default 300)
+080B3110,Vorn_BeginFleeWithItem,thumb,low,src-alias,Starts fleeing with the stolen item along a route away from the player (action 15; control Vorn_UpdateFleeRest)
 080B335C,SceneActor_IsFacingNearbyTarget,thumb,low,src-alias,
-080B33D8,Vorn_UpdateRecoveryCooldown,thumb,low,src-alias,Decrements the extended-state cooldown without underflow; recovery interpretation follows its action eligibility use
+080B33D8,Vorn_TickGrabCooldown,thumb,low,src-alias,Counts the grab cooldown down
 080B33F8,Vorn_ResetRecoveryMode,thumb,low,src-alias,Clears the mode byte used to choose recovery actions; mode meaning is tentative
 080B3404,Vorn_TickSound,thumb,low,src-alias,
 080B3464,Vorn_ResumeRouteAfterReaction,thumb,low,src-alias,
@@ -3774,14 +3774,14 @@ addr,name,mode,confidence,source,notes
 080B416C,Vorn_BroadcastPosition,thumb,low,src-alias,Sends message 6 with the actor position to category 25 and records that it was sent
 080B41A0,Vorn_LatchForeignPosition,thumb,low,src-alias,
 080B4200,Vorn_ClearForeignPosition,thumb,low,src-alias,
-080B4260,Vorn_RestoreControlAfterItemLaunch,thumb,low,src-alias,
+080B4260,Vorn_ScriptedTakeSolarFruit,thumb,low,src-alias,Scripted command 9: take the Solar Fruit from the bag; then return to the script
 080B4330,Vorn_InitActionTable,thumb,low,src-alias,Installs the ROM table at actor offset 0x29C; action table interpretation is tentative
 080B4340,Vorn_OnUpdate,thumb,low,src-alias,
 080B43A4,Vorn_OnRender,thumb,low,src-alias,Callback delegates to the shared actor rendering helper and returns zero; rendering role is tentative
 080B43B0,Vorn_OnDestroy,thumb,low,src-alias,Destruction callback releases scene actor effect resources and returns zero
 080B43BC,Vorn_Init,thumb,medium,gcl-name,name from GCL key DFDC ヴォーン (Vorn); loader called by Vorn_Create
 080B54A8,Vorn_Create,thumb,medium,gcl-name,name from GCL key DFDC ヴォーン (Vorn); registry callback
-080B54DC,Vorn_HasActiveResponse,thumb,low,src-alias,
+080B54DC,Vorn_HasStolenItem,thumb,low,src-alias,Fleeing with an item; or holding one
 080B551C,Skeleton_RerouteToTarget,thumb,low,src-alias,
 080B5724,SceneActorControl_RestartBehavior57,thumb,low,src-alias,
 080B57C0,Skeleton_BeginStationaryPursuit,thumb,low,src-alias,

@@ -3530,7 +3530,7 @@
   {
    "notShown": [
     "SceneActorRegistry_CountLiving",
-    "Vorn_RunPendingScript"
+    "Vorn_RunLastActorScript"
    ]
   }
  ],

@@ -32,7 +32,7 @@ DDCF,s,position,"x,y,z",08008820 Trigger_CreateContainerFromScript reads positio
 DDCF,I,reward,"category,item",08008820 Trigger_CreateContainerFromScript forwards the pair to Inventory_CanReceiveItem
 DFDC,h,uphill_path,,Vorn reads the uphillRouteId keyword in vorn_think.c
 DFDC,T,start_axis,,080B43BC Vorn_Init selects an axis and starts a side step for nonzero T
-DFDC,s,hidden_start,"mode,on_reveal",080B303C Vorn_ReadHiddenStartOptions reads mode one for hidden or saves a pending script for Vorn_RunPendingScript
+DFDC,s,hidden_start,"mode,on_reveal",080B303C Vorn_ReadHiddenStartOptions reads mode one for hidden or saves a pending script for Vorn_RunLastActorScript
 F024,s,material_slots,"sword_slot,accessory_slot",0801CF6C reads equipmentSlot then consumableSlot. 2123 passes the values from 2120 in order
 3F74,p,destinations,"violet,exit,accessories,items,bikes,ennio,bank,zazie,lady,swords,smith","2554 gives the eleven targets, 2555 through 2565 select the buildings or the exit. 081BAA6C calls the selected entry"
 BB34,p,position,"x,y,z",8804 inserts Terrain_GetFloorHeight between X and Z
