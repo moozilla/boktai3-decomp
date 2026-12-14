@@ -3,8 +3,8 @@
 #include "bosses/sabata/sabata_actor_state.h"
 #include "engine/engine.h"
 u8 Terrain_IsSegmentBelowHeightLimit(void *, void *, u32, u32);
-s32 ActorMovement_CanReachTarget(struct SabataActorState *);
+s32 ActorMovement_CanReachTarget(struct Sabata *);
 s32 Mod(s32, s32);
 s32 Path_GetPointPositionById(u16 *, u32, u32);
-s32 SabataPosition_TestPath(struct SabataActorState *, struct ContactPosition *);
+s32 SabataPosition_TestPath(struct Sabata *, struct ContactPosition *);
 #endif

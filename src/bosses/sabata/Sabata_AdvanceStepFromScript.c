@@ -2,7 +2,7 @@
 #include "bosses/state_actor_action_entry.h"
 #include "scene/actor/scene_actors.h"
 
-static inline void BossTask_SetStep(struct SabataActorState *p, u32 step)
+static inline void BossTask_SetStep(struct Sabata *p, u32 step)
 {
     p->requestMode = step;
 }
@@ -12,7 +12,7 @@ static inline void BossTask_SetStep(struct SabataActorState *p, u32 step)
 void Sabata_AdvanceStepFromScript(void)
 {
     struct StateActor *actor = SceneActors_GetBySlot(2);
-    struct SabataActorState *p = (struct SabataActorState *)actor;
+    struct Sabata *p = (struct Sabata *)actor;
     u8 cleared;
     if (p) {
         if (p->requestMode == 0) {

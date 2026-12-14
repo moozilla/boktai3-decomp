@@ -11,7 +11,7 @@ static void *sSabataSubtypeHandlers[] = {
     SceneActors_UpdateTransitionToState16,
 };
 s32 Callback_InvokeActor(void *, void *);
-void SceneActors_DispatchSubtypeHandler(struct SabataActorState *p)
+void SceneActors_DispatchSubtypeHandler(struct Sabata *p)
 {
-    Callback_InvokeActor(p, sSabataSubtypeHandlers[p->variant]);
+    Callback_InvokeActor(p, sSabataSubtypeHandlers[p->base.actionPhase]);
 }

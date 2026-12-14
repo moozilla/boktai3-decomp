@@ -60,7 +60,7 @@ struct BossActor {
     u32 actionTimer;        /* 0xC4: frames in the controller step */
     /* 0xC8: squared distance and bearing to each tracked player. There is room for one: a
      * second entry would overlap the next member. */
-    s32 playerDistances[1];
+    u32 playerDistances[1];
     u8 playerBearings[1];   /* 0xCC: StateActor's requestedAngle */
     u8 unknownCD[3];
     struct ContactPosition targetPosition; /* 0xD0 */
@@ -83,7 +83,7 @@ struct BossActor {
     u8 unknown115[3];
     struct SceneMessageReceiver messages;   /* 0x118: SceneMessages_RegisterReceiver */
     void *attachmentEffect;                 /* 0x14C */
-    u16 effectParameter;                    /* 0x150 */
+    s16 effectParameter; /* 0x150: the attached effect counts it; Sabata counts it down in move 10 */
     s16 effectDuration;
     u8 ambientParticle, intermittentEffect, continuousEffect; /* 0x154 */
     u8 unknown157;

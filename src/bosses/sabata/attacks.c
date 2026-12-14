@@ -275,7 +275,7 @@ void Sabata_SpawnImpactDebris(void *, int);
 
 void Sabata_ConfigureAttackCollider(void *, int, int, int);
 
-void SceneActors_SetParticleControlMode(struct SabataActorState *, int);
+void SceneActors_SetParticleControlMode(struct Sabata *, int);
 
 // confidence=low: decays impact speed, then plays a recovery animation
 

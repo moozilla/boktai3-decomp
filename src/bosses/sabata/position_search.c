@@ -1,14 +1,14 @@
 #include "bosses/sabata/sabata_position.h"
 
-void ActorVariation_SelectRandomPair(struct SabataActorState *actor, u16 *out)
+void ActorVariation_SelectRandomPair(struct Sabata *actor, u16 *out)
 {
     u16 *table = gRandomTable;
     u32 index = (gRandomIndex + 1) & 1023;
     s32 sample = table[index];
-    actor->animationIndex = (sample >> 8) & 3;
+    actor->pathId = (sample >> 8) & 3;
     gRandomIndex = (index + 1) & 1023;
-    actor->animationDetail = Mod(table[gRandomIndex], 5);
-    Path_GetPointPositionById(out, actor->animationIndex, actor->animationDetail);
+    actor->pointId = Mod(table[gRandomIndex], 5);
+    Path_GetPointPositionById(out, actor->pathId, actor->pointId);
 }
 
 static inline s32 SabataPosition_ScaleOffset(s32 v)
@@ -18,11 +18,11 @@ static inline s32 SabataPosition_ScaleOffset(s32 v)
     return -((-v) >> 12);
 }
 
-void ActorMovement_FindQuarterTurnPoint(struct SabataActorState *actor, struct ContactPosition *out)
+void ActorMovement_FindQuarterTurnPoint(struct Sabata *actor, struct ContactPosition *out)
 {
     struct ContactPosition point;
-    struct ContactPosition *center = actor->selectedPoint;
-    u32 start = actor->body.direction;
+    struct ContactPosition *center = actor->base.playerPositions[0];
+    u32 start = actor->base.body.direction;
     s32 quarterTurn = 0;
     u32 mask = 255;
     u32 speed = 128;

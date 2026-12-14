@@ -45,19 +45,19 @@ s32 Sabata_CanStartAttack(void *);
 void SceneSteeringActor_RequestRemovalAll(void);
 u8 Callback_InvokeActor(void *, void *);
 void SabataState_UpdateDepletedState(struct SabataActorStateOwner *);
-void Sabata_WaitForPendingAttackEvent(struct SabataActorState *);
-void Sabata_UpdateAttackThreshold(struct SabataActorState *);
+void Sabata_WaitForPendingAttackEvent(struct Sabata *);
+void Sabata_UpdateAttackThreshold(struct Sabata *);
 void SabataState_UpdateRandomAnimation(struct SabataActorStateOwner *);
 void SabataState_UpdateSelectedAnimation(struct SabataActorStateOwner *);
-void Sabata_UpdateTimedAttackChoice(struct SabataActorState *);
-void Sabata_WaitBeforeRestart(struct SabataActorState *);
+void Sabata_UpdateTimedAttackChoice(struct Sabata *);
+void Sabata_WaitBeforeRestart(struct Sabata *);
 void Sabata_UpdateTurningAttackChoice(struct SabataActorStateOwner *);
-void Sabata_FollowHazardPath(struct SabataActorState *);
-void Sabata_WaitForAttackActivity(struct SabataActorState *);
-void SceneActorState_UpdateAnimationRequest(struct SabataActorState *);
+void Sabata_FollowHazardPath(struct Sabata *);
+void Sabata_WaitForAttackActivity(struct Sabata *);
+void SceneActorState_UpdateAnimationRequest(struct Sabata *);
 void SabataState_BeginReverseAnimation(struct SabataActorStateOwner *);
-void SabataState_UpdateTrigger(struct SabataActorState *);
-void SabataState_UpdateConditionalTrigger(struct SabataActorState *);
+void SabataState_UpdateTrigger(struct Sabata *);
+void SabataState_UpdateConditionalTrigger(struct Sabata *);
 void SabataState_UpdateRestartableAnimation(struct SabataActorStateOwner *);
 static void *sSabataCombatActions[] = {
     SabataState_UpdateDepletedState,
