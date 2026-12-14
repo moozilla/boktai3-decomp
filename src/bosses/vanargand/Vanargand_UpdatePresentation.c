@@ -41,17 +41,17 @@ static inline void ClearColliderFlag(u32 mask, struct ContactCollider *c)
 {
     c->flags &= ~mask;
 }
-static inline void SetAnimationFlag(struct VanargandBodyAnimation *a)
+static inline void SetAnimationFlag(struct AnimSprite *a)
 {
-    a->renderFlags |= 1;
+    a->flags |= 1;
 }
-static inline void ClearAnimationFlag(struct VanargandBodyAnimation *a)
+static inline void ClearAnimationFlag(struct AnimSprite *a)
 {
-    a->renderFlags &= ~1;
+    a->flags &= ~1;
 }
 static inline void ClearActorFlag(u32 mask, struct VanargandPairAttack *p)
 {
-    p->flags &= ~mask;
+    p->base.actionFlags &= ~mask;
 }
 void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
 {
@@ -67,21 +67,21 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
             p->debugValue++;
         }
     }
-    if (VanargandPairAttack_TestFlags(self, 0x200000)) {
+    if (VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_CAMERA_CUE)) {
         switch (p->pendingCue) {
             case 3:
-                Camera_SetOffset(8, &self->position);
+                Camera_SetOffset(8, &self->base.body.position);
                 break;
 
             case 1:
-                Camera_BlendOffset(self->destination, &p->effectOrigin, 128);
+                Camera_BlendOffset(self->base.playerPositions[0], &p->head.position, 128);
                 break;
 
             case 2:
                 if (p->selectedHalf & 1)
-                    Camera_BlendOffset(self->destination, &p->pair->halves[0].sprite.position, 128);
+                    Camera_BlendOffset(self->base.playerPositions[0], &p->pair->halves[0].sprite.position, 128);
                 else if (p->selectedHalf & 2)
-                    Camera_BlendOffset(self->destination, &p->pair->halves[1].sprite.position, 128);
+                    Camera_BlendOffset(self->base.playerPositions[0], &p->pair->halves[1].sprite.position, 128);
                 break;
 
             case 4:
@@ -91,7 +91,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
             case 0:
 
             default:
-                Camera_BlendOffset(self->destination, &p->part.sprite.position, 128);
+                Camera_BlendOffset(self->base.playerPositions[0], &p->part.sprite.position, 128);
                 break;
         }
     }
@@ -101,38 +101,38 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
     }
     if (p->hitDuration > 0) {
         u32 mask = 4;
-        self->flags |= mask;
+        self->base.actionFlags |= mask;
         p->hitDuration--;
     }
-    if (VanargandPairAttack_TestFlags(self, 16)) {
-        SetAnimationFlag(&p->animation);
+    if (VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_HIDE_HEAD)) {
+        SetAnimationFlag(&p->head.animation);
         ClearActorFlag(0x80000, self);
     } else {
-        ClearAnimationFlag(&p->animation);
+        ClearAnimationFlag(&p->head.animation);
     }
-    if (VanargandPairAttack_TestFlags(self, 0x80000))
-        p->actionSequence.spriteFlags &= ~1;
+    if (VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_SHOW_CHARGE))
+        p->head.chargeSprite.sprite.flags &= ~1;
     else
-        p->actionSequence.spriteFlags |= 1;
+        p->head.chargeSprite.sprite.flags |= 1;
     if (p->impactShake) {
         Camera_RequestShake(12);
         p->impactShake--;
     }
     health = &p->damageSource;
-    if (VanargandPairAttack_TestFlags(self, 4)) {
+    if (VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_INVULNERABLE)) {
         p->damage = 0;
         health->flags |= 4;
     } else {
         ClearColliderFlag(4, health);
-        Collider_SetPosition(health, &p->animation.position, 0);
+        Collider_SetPosition(health, &p->head.animation.position, 0);
     }
     health = &p->attackCollider;
-    if (!VanargandPairAttack_TestFlags(self, 8)) {
+    if (!VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_COLLIDERS_PARKED)) {
         s32 i;
-        Collider_SetPosition(health, &self->position, 0);
+        Collider_SetPosition(health, &self->base.body.position, 0);
         Collider_Refresh(health);
         for (i = 0; i < 2; i++) {
-            Collider_SetPosition(&p->radialColliders[i], &p->coordinates.position, 0);
+            Collider_SetPosition(&p->radialColliders[i], &p->backdrop.position, 0);
             Collider_Refresh(&p->radialColliders[i]);
         }
     }
@@ -145,7 +145,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
                 case 0x6F: {
                     CpuSet(gPaletteBankData + 0xDE0, p->palettes, 0x4000020);
                     CpuSet(p->fadeA, gBgPaletteBuffer, 0x4000068);
-                    Vanargand_SetStageColors(p->transition);
+                    Vanargand_SetStageColors(p->stage);
                     break;
                 }
 
@@ -172,20 +172,20 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
     if (p->delay > 0) {
         u32 angle = RandomValue();
         s32 product = gSineTable[(angle + 64) & 255] * (p->delay << 3);
-        p->animation.position.x += Scale(product);
-        p->animation.position.z += Scale(gSineTable[angle & 255] * (p->delay << 3));
+        p->head.animation.position.x += Scale(product);
+        p->head.animation.position.z += Scale(gSineTable[angle & 255] * (p->delay << 3));
         p->delay--;
     }
-    if (p->mode == 1)
+    if (p->lowered == 1)
         p->part.flags |= 1;
-    if (VanargandPairAttack_TestFlags(self, 0x40000)) {
+    if (VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_CIRCLE_PLAYER)) {
         struct ContactPosition destination;
-        Direction(&destination, self->targetBearings[0], 128);
+        Direction(&destination, self->base.playerBearings[0], 128);
         destination.x += 1024;
         destination.y += 256;
         destination.z += 1024;
-        self->position.x = ScalarApproach_StepSixteenth(self->position.x, destination.x);
-        self->position.z = ScalarApproach_StepSixteenth(self->position.z, destination.z);
+        self->base.body.position.x = ScalarApproach_StepSixteenth(self->base.body.position.x, destination.x);
+        self->base.body.position.z = ScalarApproach_StepSixteenth(self->base.body.position.z, destination.z);
     }
-    ScreenPalette_UpdateState(&p->actionSequence);
+    ScreenPalette_UpdateState(&p->head.backdropFade);
 }

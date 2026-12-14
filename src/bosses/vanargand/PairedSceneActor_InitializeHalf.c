@@ -29,11 +29,11 @@ void PairedSceneActor_InitializeHalf(struct PairedSceneHalf *half, void *origin,
     else
         half->heading = 0;
     half->scale = 1024;
-    half->fieldB0 = 3;
+    half->burstKind = 3;
     half->active = 1;
     VanargandCombat_InitializeCollider(half, 30, 128, 60);
     VanargandCombat_InitializeBodyCollider(half);
-    half->field188 = 0;
+    half->damageShift = 0;
     half->state = 0;
     half->requestedState = 0;
     MotionTrack_Reset(&half->motion);
@@ -48,9 +48,9 @@ void PairedSceneActor_InitializeHalf(struct PairedSceneHalf *half, void *origin,
     half->specialDamage = 0;
     half->hiddenTimer = 0;
     half->flashTimer = 0;
-    half->field187 = 0;
+    half->hitBearing = 0;
     half->shake = 0;
-    half->fieldB2 = 1;
+    half->trailEnabled = 1;
     half->maxHealth = 300;
     half->health = 0;
 }

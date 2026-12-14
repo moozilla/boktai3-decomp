@@ -52,7 +52,8 @@ receivers and commands) · [MGS_GCL_MATCHING](MGS_GCL_MATCHING.md) (the matched 
 routes, checkpoint comparisons).
 
 **Subsystems** (one doc per matched family; the title carries the address
-range). Scene actors: `SCENE_ACTOR_*`, [ACTOR_ATTACHMENT](ACTOR_ATTACHMENT.md),
+range). Bosses: [bosses/VANARGAND](bosses/vanargand.md) (objects, both state machines,
+attack choice, damage and defeat). Scene actors: `SCENE_ACTOR_*`, [ACTOR_ATTACHMENT](ACTOR_ATTACHMENT.md),
 [ACTOR_ATTACHMENT_MANAGER](ACTOR_ATTACHMENT_MANAGER.md),
 [STACKED_ACTOR](STACKED_ACTOR.md), [ROUTE_SPRITE_ACTOR](ROUTE_SPRITE_ACTOR.md),
 [HIT_SWITCH](HIT_SWITCH.md), [BOUNCING_OBJECTS](BOUNCING_OBJECTS.md). Scene
@@ -235,6 +236,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/bosses/count.md](../docs/bosses/count.md) | The Count (Lifeless Town vampire boss) | #bosses #count #actors | 13 |
 | [docs/bosses/hresvelgr.md](../docs/bosses/hresvelgr.md) | Hresvelgr | #bosses #hresvelgr | 11 |
 | [docs/bosses/ratatosk.md](../docs/bosses/ratatosk.md) | Ratatosk | #bosses #ratatosk | 12 |
+| [docs/bosses/vanargand.md](../docs/bosses/vanargand.md) | Vanargand (`src/bosses/vanargand/`) | #bosses #vanargand #actors #scene-actors | 18 |
 | [docs/history/2026-10-12.md](../docs/history/2026-10-12.md) | Handoff history: 2026-10-12 | #actors #animation #assets #hardware #inventory #library #menu #panel #particles #scene #scripts #sound #text #tooling #wireless | 49 |
 | [docs/history/2026-10-13.md](../docs/history/2026-10-13.md) | Handoff history: 2026-10-13 | #actors #assets #inventory #menu #particles #scene #scripts #text #tooling #wireless | 13 |
 | [docs/history/2026-10-14.md](../docs/history/2026-10-14.md) | Handoff history: 2026-10-14 | #actors #animation #assets #hud #inventory #library #menu #panel #particles #scene #scripts #sound #tether #text #tooling #wireless | 83 |
@@ -313,6 +315,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/bk.md](../notes/bk.md) | bk notes (backlog retry, 45 matches) |  | 5 |
 | [notes/boss-count-sabata-nidhoggr_2026-12-13.md](../notes/boss-count-sabata-nidhoggr_2026-12-13.md) | Boss lane: Count, Sabata, Nidhoggr (2026-12-13) | #readability #bosses #count #sabata #nidhoggr | 9 |
 | [notes/boss-ratatosk-hresvelgr_2026-12-13.md](../notes/boss-ratatosk-hresvelgr_2026-12-13.md) | boss-ratatosk-hresvelgr lane, 2026-12-13 | #bosses #ratatosk #hresvelgr | 5 |
+| [notes/boss-vanargand_2026-12-13.md](../notes/boss-vanargand_2026-12-13.md) | boss-vanargand: structures, names and the fight doc for `src/bosses/vanargand/` | #bosses #vanargand #structs #naming #cleanup | 6 |
 | [notes/bouncing-object-active-round9.md](../notes/bouncing-object-active-round9.md) | BouncingBomb_TickActive | #matching #round9b #bouncing-object | 1 |
 | [notes/breakable-prop_2026-10-14.md](../notes/breakable-prop_2026-10-14.md) | Breakable prop, 080515C0–08051A3C | *#particles* | 2 |
 | [notes/bugs10_2026-12-10.md](../notes/bugs10_2026-12-10.md) | bugs10: independent check of L38; queue rows 414-495; first src/player/ units | #bugs #review | 8 |

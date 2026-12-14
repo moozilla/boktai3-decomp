@@ -9,7 +9,7 @@ struct ActorReactionEvent {
 void ActorReaction_MarkSequenceHit(struct DepartureActor *actor, struct ActorReactionEvent *event)
 {
     actor->unknown58C = 1;
-    if (actor->callback == (void (*)(void *))VanargandHead_UpdateHitSensitiveDeparture &&
+    if (actor->base.actionCallback == (void (*)(void *, int))VanargandHead_UpdateHitSensitiveDeparture &&
         event->sequence == actor->playerIndex + 1) {
         actor->hit = 1;
         actor->velocity >>= 1;

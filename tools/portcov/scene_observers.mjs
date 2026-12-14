@@ -1149,10 +1149,10 @@ export const sceneObservers = {
     ...[['animation', 0xa8], ['action', 0xac], ['actionTimer', 0xc4], ['actionCallback', 0x100]]
       .map(([name, offset]) => ({ name, chain: [0x020005ac, offset], bytes: 4, read: 'readUInt32LE' })),
   ],
-  // Vanargand's action state (the list-9 task whose destroy callback is SceneComposite_Destroy
+  // Vanargand's action state (the list-9 task whose destroy callback is Vanargand_Destroy
   // 081ADD9C, Vanargand_Create; struct VanargandPairAttack): health (+0x94), the action words
   // (+0xac: mode, index, phase, finished; +0xb0: entered, pending) and the action timer (+0xc4),
-  // which action updates such as Vanargand_UpdateMode24Transition consume and count; with
+  // which action updates such as VanargandAction_Bitten consume and count; with
   // Django's life.
   'vanargand-action-panel-v1': [
     scene,

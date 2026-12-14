@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { compare, loadMovie, playPort, playRom, verifySamples } from './movie.mjs';
 
-const SWEEP = 0x081aa788; // Vanargand_UpdateSweepingProjectileAttack
+const SWEEP = 0x081aa788; // Vanargand_UpdateVolley
 const SPAWN = 0x081b71d4; // VanargandProjectile_CreateWithSource
 const FIND_SLOT = 0x081b6810; // VanargandProjectilePool_FindFreeSlot
 const RESPONSE = 0x0815e1f0; // PlayerContact_ApplyResponse

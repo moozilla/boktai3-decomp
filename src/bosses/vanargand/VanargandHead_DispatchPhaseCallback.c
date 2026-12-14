@@ -23,5 +23,5 @@ static void *sVanargandHeadPhaseHandlers[] = {
 
 void VanargandHead_DispatchPhaseCallback(struct DepartureActor *actor)
 {
-    Callback_InvokeActor(actor, (void *)sVanargandHeadPhaseHandlers[actor->statePhase]);
+    Callback_InvokeActor(actor, (void *)sVanargandHeadPhaseHandlers[actor->base.actionPhase]);
 }

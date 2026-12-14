@@ -1,9 +1,9 @@
 #include "bosses/vanargand/sprite_trail.h"
 
-void Vector3_AddComponents(struct TrailVector *destination, struct TrailVector *a,
-                           struct TrailVector *b)
+void Vector3_AddComponents(struct TrailVector *destination, struct TrailVector *left,
+                           struct TrailVector *right)
 {
-    destination->x = a->x + b->x;
-    destination->y = a->y + b->y;
-    destination->z = a->z + b->z;
+    destination->x = left->x + right->x;
+    destination->y = left->y + right->y;
+    destination->z = left->z + right->z;
 }

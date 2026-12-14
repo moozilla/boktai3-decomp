@@ -42,7 +42,7 @@ void PositionedEffect_InitContactCollider(struct VanargandPairAttack *actor)
     offset.y = 128;
     offset.z = 0;
     Collider_Init(collider, 0, 0x5001, 0, 16, &size, &offset);
-    Collider_SetPosition(collider, &actor->animation.position, 0);
+    Collider_SetPosition(collider, &actor->head.animation.position, 0);
     Collider_SetCallback(collider, PositionedEffect_ReceiveContact, actor);
     Collider_SetBodyProperties(collider, 10, 2048, 0);
     direction = 32;
@@ -64,9 +64,9 @@ void PositionedEffect_InitAttackCollider(struct VanargandPairAttack *actor)
     offset.y = 128;
     offset.z = 0;
     Collider_Init(collider, 0, 0x2001, 0, 16, &size, &offset);
-    Collider_SetPosition(collider, &actor->position, 0);
+    Collider_SetPosition(collider, &actor->base.body.position, 0);
     Collider_SetCallback(collider, PositionedEffect_OnAttackContact, actor);
-    Collider_SetAttackProperties(collider, actor->parameter584, 80, 0, 0, 80);
+    Collider_SetAttackProperties(collider, actor->bodyAttack, 80, 0, 0, 80);
 }
 
 extern s16 gSineTable[];
@@ -87,7 +87,7 @@ void PositionedEffect_InitRadialAttackColliders(struct VanargandPairAttack *acto
         Vanargand_MakeRadialVector(&offset, (240 + i * 96) & 255, 416);
         Collider_Init(collider, 0, 0x2001, 0, 16, &size, &offset);
         Collider_SetCallback(collider, PositionedEffect_OnAttackContact, actor);
-        Collider_SetAttackProperties(collider, actor->parameter584, 80, 0, 0, 30);
+        Collider_SetAttackProperties(collider, actor->bodyAttack, 80, 0, 0, 30);
         collider++;
     }
 }
@@ -104,7 +104,7 @@ static inline void ClearWords(const void *src, void *dst, u32 control)
 
 void PositionedEffect_EmitParticles(struct VanargandPairAttack *actor)
 {
-    struct SceneBody *body = (struct SceneBody *)actor->bodyHeader;
+    struct SceneActorBody *body = &actor->base.body;
     struct PositionedParticleOffset center;
     struct PositionedParticleOffset offset;
     u32 fill;
@@ -194,7 +194,7 @@ void ScreenPalette_ProjectPosition(u32 layer, struct ContactPosition *pos, s32 x
     BgGfx_LoadTilemapAtPosition(layer, d.x + xOff, d.y + yOff);
 }
 
-void ScreenPalette_ProjectPositionAt88(struct PositionedEffectCoordinates *obj)
+void ScreenPalette_ProjectPositionAt88(struct VanargandBackdrop *obj)
 {
     struct ContactPosition d;
     Project(&d, &obj->position);
@@ -212,17 +212,18 @@ static inline void AddVector(struct ContactPosition *p, struct ContactPosition *
     p->z = a->z + b->z;
 }
 
-static inline void UpdateAnimation(struct PositionedEffectAnimation *a,
-                                   struct PositionedVectorEffect *p)
+static inline void UpdateChargeSprite(struct VanargandChargeSprite *charge)
 {
-    AddVector(&a->sprite.position, a->offset, &p->base);
+    AddVector(&charge->sprite.position, charge->anchor, &charge->offset);
 }
 
-void PositionedEffect_UpdateVectors(struct PositionedVectorEffect *p)
+/* Each frame: the head sprite follows its anchor, the arc ends 160 units up-left of it and the
+ * charge sprite sits at its offset from the anchor. */
+void PositionedEffect_UpdateVectors(struct VanargandHeadSprite *head)
 {
-    p->position = p->source;
-    Vanargand_SetVector(&p->shifted, p->source.x - 160, p->source.y, p->source.z - 160);
-    UpdateAnimation(&p->animation, p);
+    head->animation.position = head->position;
+    Vanargand_SetVector(&head->arcEnd, head->position.x - 160, head->position.y, head->position.z - 160);
+    UpdateChargeSprite(&head->chargeSprite);
 }
 
 s32 __divsi3(s32, s32);
@@ -230,7 +231,7 @@ s32 __divsi3(s32, s32);
 void PositionedEffect_InterpolateArcNodes(struct PositionedArc *effect)
 {
     struct ContactPosition diff;
-    struct ContactSwarmSprite *node;
+    struct DisplaySequenceSprite *node;
     s32 i;
 
     Vanargand_Difference(&diff, effect->end, effect->start);
@@ -244,7 +245,7 @@ void PositionedEffect_InterpolateArcNodes(struct PositionedArc *effect)
     }
 }
 
-void PositionedEffect_SetHalfScaleCoordinates(struct PositionedEffectCoordinates *out,
+void PositionedEffect_SetHalfScaleCoordinates(struct VanargandBackdrop *out,
                                               struct ContactPosition *source)
 {
     out->position.x = MonsterInit_Half(source->x - 640) + 512;
@@ -253,11 +254,11 @@ void PositionedEffect_SetHalfScaleCoordinates(struct PositionedEffectCoordinates
 
 void PositionedEffect_UpdateOscillatingCoordinates(struct VanargandPairAttack *effect, s32 phase)
 {
-    struct PositionedEffectCoordinates *coordinates = &effect->coordinates;
-    PositionedEffect_SetHalfScaleCoordinates(coordinates, &effect->effectOrigin);
+    struct VanargandBackdrop *coordinates = &effect->backdrop;
+    PositionedEffect_SetHalfScaleCoordinates(coordinates, &effect->head.position);
     coordinates->position.y =
-        Vanargand_TruncateScale(gSineTable[(effect->attackParameter5B8 * phase) & 255]
-                                << effect->attackParameter5BA) +
+        Vanargand_TruncateScale(gSineTable[(effect->bobFrequency * phase) & 255]
+                                << effect->bobShift) +
         256;
     Vanargand_SetVector(&coordinates->shifted, coordinates->position.x - 256,
                         coordinates->position.y, coordinates->position.z - 256);

@@ -91,11 +91,11 @@ void VanargandHead_UpdatePresentation(struct DepartureActor *actor)
     s32 i;
     if (actor->invincibilityTimer) {
         u32 mask = 4;
-        actor->actorFlags = mask | actor->actorFlags;
+        actor->base.actionFlags = mask | actor->base.actionFlags;
         actor->invincibilityTimer--;
         if (actor->invincibilityTimer == 0) {
             u32 mask = ~4;
-            actor->actorFlags = mask & actor->actorFlags;
+            actor->base.actionFlags = mask & actor->base.actionFlags;
         }
     }
     if (gSceneCamera) {
@@ -107,14 +107,14 @@ void VanargandHead_UpdatePresentation(struct DepartureActor *actor)
         Collider_SetFixedPositionWithYOffset(&actor->secondaryFlags, &actor->position, 0);
         SpatialIndex_InsertEntry(&actor->secondaryFlags);
     }
-    if (IsSceneHidden() == 1 && base->motionMode == 0)
+    if (IsSceneHidden() == 1 && base->base.locked == 0)
         actor->primaryFlags |= 1;
     else {
         u32 *flags = &actor->primaryFlags;
         u32 mask = ~1;
         *flags = mask & *flags;
     }
-    if (base->motionMode) {
+    if (base->base.locked) {
         if (actor->slowdownTimer > 0) {
             UPDATE_FLASH_PALETTE(actor, writeRow);
         } else {
@@ -159,11 +159,11 @@ void VanargandHead_UpdatePresentation(struct DepartureActor *actor)
     } else if (actor->slowdownTimer > 0) {
         UPDATE_FLASH_PALETTE(actor, writeRow);
     }
-    if (base->motionMode) {
+    if (base->base.locked) {
         ScreenLayers_SelectRandomVariant(base);
         ActorDisplay_RefreshScreenLayer(base);
         if (actor->burstTimer > 0) {
-            u32 remainder = Mod(base->stateTimer, 6);
+            u32 remainder = Mod(base->base.callbackFrame, 6);
             if (!remainder) {
                 u32 params[0x34 / sizeof(u32)];
                 struct ContactPackedVector position;
@@ -209,7 +209,7 @@ void VanargandHead_UpdatePresentation(struct DepartureActor *actor)
         Sprite_BlinkUntilExpired(&actor->accent, actor->blinkFrame, 45, 90);
     }
     if (actor->pendingDamage > 0 || actor->slowdownTimer == 0) {
-        base->health -= actor->pendingDamage;
+        base->base.health -= actor->pendingDamage;
         if (actor->pendingDamage > 0) {
             struct ContactPackedVector offset;
             offset.x = 32;
@@ -223,7 +223,7 @@ void VanargandHead_UpdatePresentation(struct DepartureActor *actor)
             else
                 Sound_PlaySong(0x13E);
         }
-        if (base->health <= 0 && actor->phaseTimer2 == 0 && base->motionMode == 1) {
+        if (base->base.health <= 0 && actor->phaseTimer2 == 0 && base->base.locked == 1) {
             RESTORE_BACKGROUND_PALETTES(actor, i, writeRow);
             Script_Call(actor->setting, 0);
             actor->phaseTimer2 = 1;
@@ -231,13 +231,13 @@ void VanargandHead_UpdatePresentation(struct DepartureActor *actor)
     }
     if (actor->damageTimer)
         actor->damageTimer--;
-    if (base->motionMode == 0 && actor->contactTimer) {
+    if (base->base.locked == 0 && actor->contactTimer) {
         actor->contactTimer--;
         if (actor->contactTimer == 0)
             actor->contactActive = 0;
     }
     actor->pendingDamage = 0;
-    base->ticks++;
-    base->motionRequest = 0;
-    base->effectRequest = 0;
+    base->base.effectTimer++;
+    base->base.hitStatRewardFlags = 0;
+    base->base.hitReactionFlags = 0;
 }

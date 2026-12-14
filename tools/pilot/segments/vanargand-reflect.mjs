@@ -5,7 +5,7 @@ import { lookaheadFight } from '../tactics/lookahead.mjs';
 
 // Bank 0070 on the unchanged battery, as vanargand-defeat: the opening break and the left
 // claw with the sword, then Dark Trance. Once Black Django's bites have taken both claws,
-// Vanargand_UpdateSweepingProjectileAttack fires its sweep projectiles from
+// Vanargand_UpdateVolley fires its sweep projectiles from
 // VanargandProjectile_Create with no targetSource. A sword hit on one
 // (VanargandProjectile_OnContact: the attacking collider's statRewardFlags & 1, set only
 // by Django's sword colliders) puts it in state 1, VanargandProjectile_UpdateApproachLaunch,

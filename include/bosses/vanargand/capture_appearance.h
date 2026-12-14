@@ -8,14 +8,14 @@
 const void *Player_GetCollisionData(void);
 
 static inline void Vanargand_ApplyCaptureAppearance(struct VanargandPairAttack *p,
-                                                    struct VanargandBodyAnimation *animation,
+                                                    struct AnimSprite *animation,
                                                     u8 *drawable, s32 speed)
 {
     struct StateActor *actor = (struct StateActor *)p;
-    struct AnimSprite *sprite = (struct AnimSprite *)animation;
+    struct AnimSprite *sprite = animation;
     s32 resource = (s32)drawable;
 
-    switch (p->player->actionMode) {
+    switch (p->base.players[0]->actionMode) {
         case 0:
             SceneActors_StartUnmirroredAnimation(actor, sprite, resource, 12, speed, 0);
             CpuSet(Player_GetCollisionData(), p->palettes[5], 0x4000008);

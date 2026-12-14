@@ -12,7 +12,7 @@ s32 VanargandCombat_BeginTimedState(struct ContactCollider *collider, s32 cancel
         if (status->mode == 0)
             duration = status->health;
         else
-            duration -= status->unknown18A;
+            duration -= status->specialDefense;
         if (duration > 0) {
             u32 mask = 0x100;
             if (!(status->actionFlags & mask)) {

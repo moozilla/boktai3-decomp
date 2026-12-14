@@ -1,15 +1,12 @@
 #include "global.h"
+#include "bosses/vanargand/paired_scene_actor.h"
 #include "engine/video/render.h"
 
-struct VanargandTrailPart {
-    u8 unknown0[0x2C];
-    u8 trailOrigin[0x86];
-    s16 trailActive;
-};
 void TransientSprite_Spawn(void *, void *, s32, s32, s32, s32);
 
-void Vanargand_EmitPartTrail(struct VanargandTrailPart *p)
+/* Leave an afterimage of the half's sprite while its trail is on. */
+void Vanargand_EmitPartTrail(struct PairedSceneHalf *p)
 {
-    if (gEnginePauseFlags <= 0 && p->trailActive)
-        TransientSprite_Spawn(p, p->trailOrigin, 8, 0x200, -1, 0);
+    if (gEnginePauseFlags <= 0 && p->trailEnabled)
+        TransientSprite_Spawn(p, &p->graphics, 8, 0x200, -1, 0);
 }

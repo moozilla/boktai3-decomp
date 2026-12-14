@@ -17,13 +17,13 @@ void VanargandHead_InitBackgroundAndMotion(struct DepartureActor *actor)
     void *script;
     if (kind) {
         Bg_ClearTilemap(1);
-        actor->unknown3A4 = (u32)(script = ScriptProc_Start(0xC091, 0x42FF));
+        actor->backgroundResource = (u32)(script = ScriptProc_Start(0xC091, 0x42FF));
         scratch.value = 0;
         Bg_SetupLayers(3, 0, script, 0, 0, 1, &scratch.value);
         BgGfx_LoadTilemapSimple(1, 0, 0, 0, 0x60);
     } else {
         Bg_ClearTilemap(3);
-        actor->unknown3A4 = (u32)(script = ScriptProc_Start(0xC091, 0x42FF));
+        actor->backgroundResource = (u32)(script = ScriptProc_Start(0xC091, 0x42FF));
         scratch.value = kind;
         Bg_SetupLayers(2, 0, script, 0, kind, 1, &scratch.value);
         Bg_SetPriority(3, 2);

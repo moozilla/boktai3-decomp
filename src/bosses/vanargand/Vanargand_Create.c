@@ -3,7 +3,7 @@
 #include "engine/ram.h"
 void *SceneActors_GetBySlot(u32);
 void Vanargand_Update(void *);
-void SceneComposite_Destroy(void *);
+void Vanargand_Destroy(void *);
 s32 Vanargand_Init(void *, void *);
 /* Registry routine 7C56: creates the Vanargand task once; -t (default 5) is
    passed to SceneActors_GetBySlot, which can supply an existing one. */
@@ -17,7 +17,7 @@ void *Vanargand_Create(void *arg)
         return p;
     p = Task_Create(9, 0xf48);
     if (p) {
-        Task_SetCallbacks(p, Vanargand_Update, SceneComposite_Destroy);
+        Task_SetCallbacks(p, Vanargand_Update, Vanargand_Destroy);
         if (Vanargand_Init(p, arg) < 0) {
             Task_Kill(p);
             return 0;

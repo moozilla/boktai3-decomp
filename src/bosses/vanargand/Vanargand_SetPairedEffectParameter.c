@@ -3,6 +3,6 @@
 
 void Vanargand_SetPairedEffectParameter(struct VanargandAttackPair *pair, u32 value)
 {
-    pair->halves[1].unknown18A = value;
-    pair->halves[0].unknown18A = value;
+    pair->halves[1].specialDefense = value;
+    pair->halves[0].specialDefense = value;
 }

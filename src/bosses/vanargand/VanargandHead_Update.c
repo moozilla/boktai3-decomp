@@ -32,24 +32,24 @@ static inline u8 PlayerHasFlag(void)
     return 0;
 }
 
-static inline void (*VanargandHead_GetCallback(struct DepartureActor *owner))(void *)
+static inline void (*VanargandHead_GetCallback(struct DepartureActor *owner))(void *, int)
 {
-    return owner->callback;
+    return owner->base.actionCallback;
 }
 s32 VanargandHead_Update(void *arg)
 {
     struct DepartureActor *actor = arg;
     struct DepartureActor *p = actor;
     struct VanargandHeadScroll scroll[2];
-    if (actor->motionMode == 0) {
+    if (actor->base.locked == 0) {
         u32 flagged = PlayerHasFlag();
         if (flagged == 1 &&
-            VanargandHead_GetCallback(p) != (void (*)(void *))VanargandHead_UpdateIdleDisplay) {
-            p->callback = (void (*)(void *))VanargandHead_UpdateIdleDisplay;
-            p->stateTimer = 0;
-            p->entered = flagged;
-            p->phase = 0;
-            p->phaseTimer = 0;
+            VanargandHead_GetCallback(p) != (void (*)(void *, int))VanargandHead_UpdateIdleDisplay) {
+            p->base.actionCallback = (void (*)(void *, int))VanargandHead_UpdateIdleDisplay;
+            p->base.callbackFrame = 0;
+            p->base.actionChanged = flagged;
+            p->base.reactionPhase = 0;
+            p->base.reactionTimer = 0;
             Sound_StopSong(0x590);
         }
         Player_GetWorldPosition(actor->playerIndex, actor->unknown2A4);
@@ -61,9 +61,9 @@ s32 VanargandHead_Update(void *arg)
     VanargandHead_ResetDisplayState(actor);
     VanargandHead_DispatchUpdateCallback(actor);
     VanargandHead_TickStateCallback(actor);
-    if (p->motionMode) {
+    if (p->base.locked) {
         u32 mask = 0x40;
-        u32 *fp = &p->actorFlags;
+        u32 *fp = &p->base.actionFlags;
         *fp |= mask;
     }
     SceneActors_UpdateEffects(p);

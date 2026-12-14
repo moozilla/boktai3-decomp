@@ -17,7 +17,7 @@ void VanargandCombat_InitializeContact(struct ContactCollider *input, struct Con
     u32 value;
     Collision_CalculateDamageResponse(input, other);
     strength = other->cost;
-    shift = status->field188;
+    shift = status->damageShift;
     if (strength >= 0)
         scaled = strength >> shift;
     else
@@ -32,8 +32,8 @@ void VanargandCombat_InitializeContact(struct ContactCollider *input, struct Con
             status->damage = status->health;
     }
     if (ContactCollider_TestFlags(input, 0x100))
-        status->field187 = input->direction;
+        status->hitBearing = input->direction;
     else
-        status->field187 = Math_Atan2(other->x - input->x, other->z - input->z);
+        status->hitBearing = Math_Atan2(other->x - input->x, other->z - input->z);
     PlayerStats_AddContactHundredths(input, other, 5);
 }
