@@ -41,8 +41,9 @@
 enum GhostFlag {
     GHOST_FLAG_SWOOP_AWAY = 0x4, /* Ghost_Swoop flies away from the player, then idles; no
                                   * setter in this file (the saved flags only) */
-    /* The Ghost noticed the player moving (Ghost_ReactToPlayerMovement) and is after them;
-     * Ghost_TickGiveUpPursuit ends it when giveUpTimer runs out. */
+    /* The Ghost noticed the player moving (Ghost_ReactToPlayerMovement) and is after them: it
+     * circles them and swoops at each move; Ghost_TickGiveUpPursuit ends it when giveUpTimer
+     * runs out (each swoop renews it). */
     GHOST_FLAG_PURSUING = 0x10,
     GHOST_FLAG_APPEARING = 0x20, /* fading in: Ghost_TickVisibilityTransition flickers, then shows */
     GHOST_FLAG_VANISHING = 0x40, /* fading out: the same, then hides */
@@ -132,9 +133,10 @@ struct Ghost {
     u16 nextAfterimage, afterimageInterval;
     u32 flags;            /* enum GhostFlag */
     u32 approachDistance; /* Ghost_Swoop: a quarter of the squared distance; no reader */
-    /* keyword 'P': energy is drained every drainInterval frames until the player's
-     * facingChangeEffects counter has moved drainDuration steps (Ghost_UpdateDrainControl;
-     * read as struggling free, low confidence); the third value is particleStyle. */
+    /* keyword 'P': energy is drained every drainInterval updates until the player has changed
+     * facing more than drainDuration times (facingChangeEffects, counted in drainElapsed;
+     * measured) or has no energy left (Ghost_UpdateDrainControl, Ghost_DrainPlayer); the third
+     * value is particleStyle. */
     u8 drainInterval, drainDuration;
     u16 drainCounter;
     u16 baseHeight;  /* ground height at the placement (keyword 'p') */

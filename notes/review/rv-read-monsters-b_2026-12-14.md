@@ -10,7 +10,7 @@ code in `src/monsters/ivy/`. Reviewer A's note: `notes/review/rv-read-monsters-a
 
 ## Hand-off (keep current)
 
-Done: golem, ivy (+ the Sword placement), lun. Next: slime. Method below; the scripts live in `build/rv/` (not committed):
+Done: golem, ivy (+ the Sword placement), lun, ghost. Slime measured (leap, split, wait loop) but its color enum is wrong (offset 4 is the red Slime on screen; Monster Book: 1 green, 2 purple, 4 red, 5 blue); waiting on a t77 run (build/rv/t77) for the color of variant 3, the one the code treats specially. Next: octopus, spider. Method below; the scripts live in `build/rv/` (not committed):
 `conv.py` (recipe -> harness script with `probemem` lines), `ana.py` (per-actor rows where a
 watched column changes), `lint.sh` + `lintcmp.py` (linter per family, origin/main export in
 `build/rv/main` vs this tree), `cencmp.py` (census by address).
@@ -34,6 +34,7 @@ watched column changes), `lint.sh` + `lintcmp.py` (linter per family, origin/mai
 | golem | KEEP AND FIX | Roll, turn, slide, recenter, dash windup and dash measured as named; the doc had the roll's exits wrong (a reached cell leads to behavior 7, not 2) |
 | ivy | KEEP AND FIX | Grab, hold, squeeze interval and escape presses measured as named; an escape goes to action COOL_DOWN, which the code spelled `IVY_BEHAVIOR_RELEASE` (wrong enum, same value) |
 | lun | KEEP | Alert, chase, latch, drain steps, shake-off, throw and recovery measured as named; doc gained a measured run and the update-rate caveat |
+| ghost | KEEP AND FIX | Fade-in, route flight, pursuit, circle, swoop, drain and recoil measured as named; the doc had the pursuit order wrong (first CIRCLE, then SWOOP) and missed the energy-0 end of the drain |
 
 ## Golem
 
@@ -162,3 +163,40 @@ the four that moved to clean: `Lun_UpdateLatched` (clean to a person, with a com
 states the mechanic; keeps a visible `u32 mask = 0x20; mask |= ...` idiom), `Lun_GetFacingFrame`,
 `Lun_Create` (clean), `Lun_UpdateChaseTimer` (readable; a hand-copied terrain-height switch and
 a `{ u32 mask = 15; ... }` block remain, visible).
+
+## Ghost
+
+**Structure.** `probemem` on `Ghost_OnActorUpdate` read `flags` (0x558), `drainInterval` /
+`drainDuration` / `drainCounter` (0x560), `particleStyle` / `drainElapsed` / `drainStart`
+(0x5BC), `curveIndex` / `visibilityTimer` (0x5B0) and `giveUpTimer` (0x624) at agbcc's offsets;
+script values land where named (`P` = 3, 10, `l` = 300). One layout.
+
+**Measured** (`bank0029-axe-contact`, two Ghosts; the run cut at poll 12,700 and continued with
+a turn every 153 frames):
+
+| Name | Result | Evidence |
+|---|---|---|
+| `GHOST_FLAG_APPEARING`, `visibilityTimer` | TRUE | flag 0x20 at creation, the timer to 31, then the flag clears |
+| `GHOST_ACTION_FLY`, `TURN` | TRUE | route flight between points |
+| `GHOST_FLAG_PURSUING`, `giveUpTimer` = `giveUpDelay` | TRUE | set on the player's first move; 300 |
+| `GHOST_BEHAVIOR_CIRCLE` | TRUE | entered first on pursuit (the doc said SWOOP) and after each swoop |
+| `GHOST_ACTION_SWOOP` | TRUE | at each later move of the player while pursuing |
+| `GHOST_BEHAVIOR_DRAIN`, `GHOST_CONTROL_DRAIN`, `GHOST_FLAG_SLOWING_PLAYER` | TRUE | a swoop that touched the player: phase 2 behavior 0 under 0x23, flags 0x90 |
+| `drainElapsed`, `drainStart` (facing changes since the grab) | TRUE | +1 at each of my turns, 153 frames apart; the "struggle" reading of `facingChangeEffects` holds |
+| drain end (doc: after `drainDuration` steps) | INCOMPLETE | it ended at the player's energy reaching 0 (4 of 10 turns): `Ghost_DrainPlayer` also ends on energy 0 |
+| `GHOST_ACTION_RECOIL`, `GHOST_CONTROL_RECOIL` | TRUE | action 3 under 0x24, slowdown flag cleared, then TURN/FLY |
+
+Fixed: the doc's flow (first sighting -> CIRCLE, later moves -> SWOOP, swoop -> CIRCLE; the drain
+also ends at energy 0; give-up counted from the last swoop) and a measured paragraph; the
+literal `1` in `Ghost_ReactToPlayerMovement` is `GHOST_BEHAVIOR_CIRCLE`, and its "confidence=low"
+comment now states the measured rule; the `drainInterval` and `GHOST_FLAG_PURSUING` comments in
+`ghost.h`. `ghost.c` matches. Not reached: hits and CHASE, giving up, sunlight, the scripted
+table, the variant-1 status timer.
+
+**Linter**: 113 -> 113, same count per file and kind.
+
+**Census**: hard 18 -> 15, minor 21 -> 19; hard->clean 1, minor->clean 4, hard->minor 2. Read
+the five that moved to clean: `Ghost_GetDirectionalFrame`, `Ghost_SetAfterimagePaletteWord`,
+`Ghost_TickAttachmentTimer`, `Ghost_Create` (clean to a person); `Ghost_TickGiveUpPursuit`
+(readable, but clears the timer with `state->giveUpTimer = ready;`, the tested flag's value 0
+standing in for a literal: steering the census does not see).

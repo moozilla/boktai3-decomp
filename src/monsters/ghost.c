@@ -1089,7 +1089,9 @@ static inline void Ghost_SetPlayerReactionState(struct ChaseActor *actor, u8 sta
     actor->base.stateEntered = 1;
 }
 
-// confidence=low: reacts to player motion within range, with separate drain and approach transitions.
+/* When the player moves within reach: the first time, start pursuing and circle the player
+ * (phase 2, GHOST_BEHAVIOR_CIRCLE); while pursuing, swoop at them (GHOST_ACTION_SWOOP, ten
+ * updates later at the earliest). Measured (docs/subsystems/monsters.md, Ghost). */
 
 void Ghost_ReactToPlayerMovement(struct ChaseActor *actor)
 {
@@ -1141,7 +1143,7 @@ void Ghost_ReactToPlayerMovement(struct ChaseActor *actor)
         state->giveUpTimer = state->giveUpDelay;
     } else {
         WordFlags_Set(0x10, savedFlags);
-        Ghost_SetPlayerReactionState(actor, active, 2, 1, active);
+        Ghost_SetPlayerReactionState(actor, active, 2, GHOST_BEHAVIOR_CIRCLE, active);
         state->giveUpTimer = state->giveUpDelay;
         state->reactionDelay = 10;
     }

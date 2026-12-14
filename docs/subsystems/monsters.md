@@ -1406,16 +1406,31 @@ Script commands: entry 6 `Ghost_CommandReleasePlayer`, entry 7 `Ghost_RequestVis
 | 2 | behaviorCallbacks (`Ghost_InstallBehaviorTable`) | 0 DRAIN `Ghost_DrainPlayer` · 1 CIRCLE `Ghost_CirclePlayer` · 2 CHASE `Ghost_ChasePlayer` |
 | state 2 | scriptedCallbacks (`Ghost_InstallScriptedTable`, keyword `d` only) | `Ghost_UpdateFacingTrigger` then shared trigger controls |
 
-Flow: idle → wander (TURN, FLY) until `Ghost_ReactToPlayerMovement` sees the player move and
-sets `GHOST_FLAG_PURSUING` → SWOOP. Body contact (`Ghost_OnBodyContact`,
-`Ghost_GrabPlayerOnContact`) enters phase 2 DRAIN with control `GHOST_CONTROL_DRAIN` (0x23):
-the player's `movementSpeedReduction` rises by `GHOST_SLOWDOWN` (3) and
-`Ghost_HoverAbovePlayer` holds it `GHOST_HOVER_HEIGHT` (220; 100 while crouching) above the
-player without bobbing. The drain ends after `drainDuration` steps of the player's
-`facingChangeEffects` counter (read as struggling free, low confidence) → RECOIL with control
-`GHOST_CONTROL_RECOIL` (0x24), `Ghost_EndPlayerSlowdown`. A hit (`Ghost_UpdateHitStagger`,
-sound 0x12A) enters CHASE. `Ghost_TickGiveUpPursuit` drops the pursuit after `giveUpDelay`
-frames and flies to a random route point (`Ghost_EndPursuit`, `Ghost_ReleasePlayer`).
+Flow: idle → wander (TURN, FLY). When `Ghost_ReactToPlayerMovement` first sees the player move
+within reach it sets `GHOST_FLAG_PURSUING` and enters phase 2 CIRCLE (it loops around the
+player, each loop slower). While pursuing, each later move of the player starts a SWOOP (phase
+0 action 4, a nine-point curve onto the player), and a swoop that ends without contact goes
+back to CIRCLE. Body contact (`Ghost_OnBodyContact`, `Ghost_GrabPlayerOnContact`) enters phase
+2 DRAIN with control `GHOST_CONTROL_DRAIN` (0x23): the player's `movementSpeedReduction` rises
+by `GHOST_SLOWDOWN` (3) and `Ghost_HoverAbovePlayer` holds it `GHOST_HOVER_HEIGHT` (220; 100
+while crouching) above the player without bobbing; energy is drained every `drainInterval`
+updates. The drain ends when the player has changed facing more than `drainDuration` times
+(`facingChangeEffects`, counted from the grab in `drainElapsed`) or when the player's energy
+is 0 → RECOIL with control `GHOST_CONTROL_RECOIL` (0x24), `Ghost_EndPlayerSlowdown`. A hit
+(`Ghost_UpdateHitStagger`, sound 0x12A) enters CHASE. `Ghost_TickGiveUpPursuit` drops the
+pursuit after `giveUpDelay` updates without a swoop (each swoop renews it) and flies to a
+random route point (`Ghost_EndPursuit`, `Ghost_ReleasePlayer`).
+
+**Measured** (`bank0029-axe-contact`, two Ghosts in White Forest, `P` = 3, 10, `l` = 300;
+`probemem` on `Ghost_OnActorUpdate`; the run cut at poll 12,700 and continued with a turn left
+or right every 153 frames): each Ghost faded in (`GHOST_FLAG_APPEARING`, `visibilityTimer` to
+31), flew its route, then on the player's first move went to CIRCLE with `PURSUING` set and
+`giveUpTimer` 300; every later move started a SWOOP, and each swoop ended in CIRCLE. One swoop
+touched the player: DRAIN under 0x23 with `GHOST_FLAG_SLOWING_PLAYER`; `drainElapsed` went up
+by one at each of the player's turns (1, 2, 3, 4, 153 frames apart, exactly the input), and the
+drain ended at the player's energy reaching 0, not at `drainDuration` (10): RECOIL (control
+0x24), the slowdown flag cleared, then TURN, FLY. Not reached: a hit, the CHASE behavior,
+giving up, sunlight, the scripted table.
 
 #### Visibility (`Ghost_UpdateVisibility`, `Ghost_TickVisibilityTransition`)
 
@@ -1443,7 +1458,8 @@ Sun level > 0 (or world flag 0x20 with `g`) sets `GHOST_FLAG_VANISHING`; otherwi
   `Ghost_ReleasePlayer` but never read here.
 * `approachDistance` is written by `Ghost_Swoop` and never read.
 * `unknown5B1`, `unknown5BF`, `unknown5C2`, `unknown5DC`, `unknown620`, `unknown626`.
-* The `facingChangeEffects` counter as the struggle measure is a guess.
+* The variant-1 Ghost's status timer (`Player_StartStatusTimer(player, 1, 900)` while draining)
+  was not seen.
 
 ### Octopus
 
