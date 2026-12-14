@@ -1,16 +1,14 @@
 #ifndef GUARD_SCENE_ACTOR_PALETTE_H
 #define GUARD_SCENE_ACTOR_PALETTE_H
 #include "scene/actor/scene_actor_registry.h"
+#include "npc/manager/scene_actor_animation.h"
+/* The palette members of a sequence drawable (struct SceneActorAnimationSequenceDrawable:
+ * paletteOffset is graphics.paletteKey, palette is graphics.palette). Scene code uses the
+ * drawable type; this view stays only for src/monsters/axe/axe.c. */
 struct SceneActorPaletteSequenceView {
     u8 unknown0[0x32];
     u16 paletteOffset;
     u8 unknown34[4];
-    const u16 *palette;
-};
-struct SceneActorPaletteTileView {
-    u8 unknown0[0x5A];
-    u16 paletteOffset;
-    u8 unknown5C[0xC];
     const u16 *palette;
 };
 struct ChaseActor *SceneActorRegistry_FindLiving(u32);

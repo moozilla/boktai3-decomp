@@ -3,6 +3,7 @@
 
 #include "scene/motion/scene_actor_chase_types.h"
 #include "player/player.h"
+#include "player/player_scene_body.h"
 #include "engine/engine.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
@@ -371,7 +372,7 @@ static inline u8 SceneActorChase_BeginContactAnimation(struct ChaseActor *actor)
 
 static inline void SceneActorChase_TrackPlayer(struct ChaseActor *actor)
 {
-    actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
+    actor->base.tracking.target = &((struct PlayerSceneBody *)gPlayers[0])->scene.target;
 }
 
 static inline void SceneActorChase_ClearActorFlags(void *object, u32 bits)

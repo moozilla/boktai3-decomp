@@ -11,11 +11,16 @@ struct SceneActorChaseFlags16 {
     u16 value;
 } __attribute__((packed, aligned(2)));
 
+/* The player's struct SurfaceTrack (Player.followTarget): index is SurfaceTrack.cell, the
+ * terrain cell the player stands on. */
 struct SceneActorChasePlayerCell {
     u16 unknown0[3];
     u16 index;
 };
 
+/* The head of struct Player as the monster units read it: target is the scene body at 0x24
+ * (struct PlayerSceneBody.scene.target) and cell is Player.followTarget. Scene code uses
+ * PlayerSceneBody and Player directly; this view stays for src/monsters/. */
 struct SceneActorChasePlayer {
     u8 unknown0[0x20];
     u32 flags;

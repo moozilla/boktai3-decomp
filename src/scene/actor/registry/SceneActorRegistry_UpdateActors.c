@@ -71,10 +71,11 @@ static inline void UpdateActorPalette(struct SceneActorRegistryManager *manager,
         return;
     if (!ActorStatus_BehaviorFlags(actor, 0x02008000)) {
         if (actor->base.drawableKind == 0) {
-            struct SceneActorPaletteSequenceView *sequence = actor->base.drawable;
-            sequence->paletteOffset = actor->base.paletteBank;
+            struct SceneActorAnimationSequenceDrawable *sequence = actor->base.drawable;
+            sequence->graphics.paletteKey = actor->base.paletteBank;
         } else {
-            struct AnimSprite *tile = actor->base.drawable + 0x20;
+            struct AnimSprite *tile =
+                &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile;
             tile->paletteBank = actor->base.paletteOffset;
         }
     }
