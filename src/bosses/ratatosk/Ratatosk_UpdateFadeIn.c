@@ -1,10 +1,5 @@
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
-struct RatatoskAnimation {
-    u32 unknown[2];
-    u32 flags;
-    u8 padC[0x20 - 12];
-};
 s32 Ratatosk_GetSelectedPointIndex(void);
 void ScaledShadow_Disable(void *);
 void ScaledShadow_Enable(void *);
@@ -12,8 +7,8 @@ void SceneActors_StartUnmirroredAnimation(void *, void *, void *, int, int, int)
 void SlotController_SetSlotFlag2(s32);
 void Ratatosk_UpdateFadeIn(struct Ratatosk *p, s32 timer)
 {
-    struct RatatoskAnimation *animation;
-    struct RatatoskAnimation *faded;
+    struct AnimSprite *animation;
+    struct AnimSprite *faded;
     if (p->actionChanged) {
         p->actionChanged = 0;
         ScaledShadow_Disable(&p->shadow);

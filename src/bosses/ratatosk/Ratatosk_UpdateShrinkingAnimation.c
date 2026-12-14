@@ -1,18 +1,13 @@
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
 
-/* Ratatosk field and state interpretations are provisional (low confidence). */
-struct ActorAnimationChannel {
-    u8 pad[8];
-    u32 flags;
-};
 s32 Ratatosk_GetSelectedPointIndex(void);
 void ScaledShadow_Disable(void *);
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, int, int, int);
 void SlotController_SetSlotFlag2(s32);
 void Ratatosk_UpdateShrinkingAnimation(struct Ratatosk *p, s32 frame)
 {
-    struct ActorAnimationChannel *animation;
+    struct AnimSprite *animation;
     if (p->actionChanged) {
         p->actionChanged = 0;
         ScaledShadow_Disable(&p->shadow);

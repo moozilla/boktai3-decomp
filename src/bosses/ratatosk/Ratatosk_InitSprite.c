@@ -1,21 +1,19 @@
 #include "global.h"
-struct SceneResourceSprite {
-    u8 pad0[8];
-    u32 flags;
-};
-struct SceneResourceObject {
-    u8 pad0[0x32C];
-    u8 resource[32];
-    struct SceneResourceSprite sprite;
-};
+#include "bosses/ratatosk/ratatosk.h"
 void *ScriptProc_Start(u16, u16);
 s32 ResourceHeader_Relocate(void *, void *);
-void AnimSprite_InitLinked(void *, void *, int, int, int, int, int, void *);
-u32 Ratatosk_InitSprite(struct SceneResourceObject *p)
+s32 AnimSprite_InitLinked(void *, void *, int, int, int, int, int, void *);
+
+/* Load sprite resource FB81 into animationResource and start the body sprite on it with sprite
+ * flag 1 set. Returns AnimSprite_InitLinked's result (Ratatosk_InitializeFromScript ignores
+ * it). */
+u32 Ratatosk_InitSprite(struct Ratatosk *p)
 {
     void *source = ScriptProc_Start(0xCB05, 0xFB81);
-    void *resource = p->resource;
+    void *resource = &p->animationResource;
+    s32 result;
     ResourceHeader_Relocate(resource, source);
-    AnimSprite_InitLinked(&p->sprite, resource, 0, 0, 2, 0, 0, 0);
-    p->sprite.flags |= 1;
+    result = AnimSprite_InitLinked(&p->animation, resource, 0, 0, 2, 0, 0, 0);
+    p->animation.flags |= 1;
+    return result;
 }
