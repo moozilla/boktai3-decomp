@@ -16,7 +16,7 @@ void SceneActorReaction_TurnBackToRoute(struct ChaseActor *actor)
         SceneActorDelay_Configure(&group->response, SceneActorReaction_PlayAnimationBUntilComplete,
                                   0, 1, 1, 30);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-        SceneActorTerrain_EnterState(actor, 3, 1, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
         actor->base.animationDurationScale = 64;
     }
 }

@@ -28,9 +28,9 @@ void ActorAttachment_ReleaseAll(void)
                 manager->occupiedMask &= ~(1 << id);
                 kind = slot->resourceKind;
                 if (kind <= 1 || kind == 4 || kind == 5 || kind == 6) {
-                    if (slot->active48) {
+                    if (slot->spriteLinked) {
                         Sprite_Remove(sprite);
-                        slot->active48 = 0;
+                        slot->spriteLinked = 0;
                     }
                 } else {
                     s32 j;

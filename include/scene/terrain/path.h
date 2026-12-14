@@ -22,7 +22,7 @@ struct SceneActorRouteDefinition *Path_GetDefinition(u32 id);
 struct SceneActorRoutePoint *Path_GetPointData(struct SceneActorRouteDefinition *definition);
 void Path_GetPointPosition(struct Pos16 *out, struct SceneActorRoutePoint *points, u32 index);
 u32 Path_GetPointFacing(struct SceneActorRoutePoint *points, u32 index);
-u32 Path_GetPointNodeId(struct SceneActorRoutePoint *points, u32 index);
+u32 Path_GetPointWait(struct SceneActorRoutePoint *points, u32 index);
 s32 Path_GetPointPositionById(struct Pos16 *out, u32 path, u32 point);
 s32 Path_PickRandomPoint(struct Pos16 *out, u32 path);
 s32 Path_SnapToNearestPoint(struct Pos16 *out, struct Pos16 *reference, u32 path,

@@ -11,37 +11,37 @@ void Camera_NotifyMoveComplete(struct SceneCameraController *);
 
 u32 Camera_UpdateShake(struct SceneCameraController *camera)
 {
-    if (camera->field84) {
-        if (camera->unknown8A) {
-            camera->field86 =
-                Div(camera->field86 * camera->unknown8A + camera->field88, camera->unknown8A + 1);
-            camera->field7E = camera->field86;
-            camera->unknown8A--;
-            if (camera->unknown8A == 0) {
-                if (camera->field85) {
-                    camera->field84 = 0;
-                    camera->field85 = 0;
-                    camera->field86 = 0;
-                    camera->field88 = 0;
+    if (camera->quakeActive) {
+        if (camera->quakeRampFrames) {
+            camera->quakeStrength =
+                Div(camera->quakeStrength * camera->quakeRampFrames + camera->quakeTargetStrength, camera->quakeRampFrames + 1);
+            camera->shakeStrength = camera->quakeStrength;
+            camera->quakeRampFrames--;
+            if (camera->quakeRampFrames == 0) {
+                if (camera->quakeStopsAtTarget) {
+                    camera->quakeActive = 0;
+                    camera->quakeStopsAtTarget = 0;
+                    camera->quakeStrength = 0;
+                    camera->quakeTargetStrength = 0;
                 } else
-                    camera->field86 = camera->field88;
+                    camera->quakeStrength = camera->quakeTargetStrength;
                 Camera_NotifyMoveComplete(camera);
             }
         } else
-            camera->field7E = camera->field86;
+            camera->shakeStrength = camera->quakeStrength;
     }
-    if (camera->field7E) {
-        camera->field80 =
-            DivArmMod(camera->field7E, ParticleRandom_ReadDirectSample(gRandomTable)) -
-            (camera->field7E >> 1);
-        camera->field82 =
-            DivArmMod(camera->field7E, ParticleRandom_ReadDirectSample(gRandomTable)) -
-            (camera->field7E >> 1);
-        gCamera.position.x += camera->field80;
-        gCamera.position.z += camera->field82;
-        camera->field7E = 0;
+    if (camera->shakeStrength) {
+        camera->shakeOffsetX =
+            DivArmMod(camera->shakeStrength, ParticleRandom_ReadDirectSample(gRandomTable)) -
+            (camera->shakeStrength >> 1);
+        camera->shakeOffsetZ =
+            DivArmMod(camera->shakeStrength, ParticleRandom_ReadDirectSample(gRandomTable)) -
+            (camera->shakeStrength >> 1);
+        gCamera.position.x += camera->shakeOffsetX;
+        gCamera.position.z += camera->shakeOffsetZ;
+        camera->shakeStrength = 0;
     } else {
-        camera->field80 = 0;
-        camera->field82 = 0;
+        camera->shakeOffsetX = 0;
+        camera->shakeOffsetZ = 0;
     }
 }

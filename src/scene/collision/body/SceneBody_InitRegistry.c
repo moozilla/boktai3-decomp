@@ -1,9 +1,9 @@
 #include "global.h"
 #include "scene/collision/scene_body_registry.h"
-u32 SceneBody_InitRegistry(struct SceneBodyRegistry *p)
+u32 SceneBody_InitRegistry(struct SceneBodyRegistry *registry)
 {
-    gSceneBodyRegistry = p;
-    p->first = 0;
-    p->last = 0;
+    gSceneBodyRegistry = registry;
+    registry->first = 0;
+    registry->last = 0;
     return 0;
 }

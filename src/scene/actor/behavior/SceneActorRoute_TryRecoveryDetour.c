@@ -133,7 +133,7 @@ u8 SceneActorRoute_TryRecoveryDetour(void *object)
     if (result)
         goto routed;
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
-    SceneActorChase_SetState(actor, 3, 0, 0);
+    SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
     return 0;
 routed: {
     u32 mask = 2;

@@ -39,7 +39,7 @@ s32 SceneActorReaction_SetMotionMode(struct SceneActorBody *body, s32 mode, s32 
                 second->flags |= CONTACT_COLLIDER_DISABLED;
                 first->flags |= CONTACT_COLLIDER_DISABLED;
                 SceneActorChase_SetControl(actor, group->heldControl, 0x1F);
-                Chase_SetState(actor, 3, 0, 0);
+                Chase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
                 {
                     u32 updated = (*motion | motionMode) | (active & motionMode);
                     *motion = updated;
@@ -113,7 +113,7 @@ s32 SceneActorReaction_SetMotionMode(struct SceneActorBody *body, s32 mode, s32 
                 motion->z = Math_ShiftTowardZero(gSineTable[direction] * amplitude, 12);
             }
             actor->base.secondaryMotion.y = 4;
-            Chase_SetState(actor, 3, 0, 0);
+            Chase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
             SceneActorChase_SetControl(actor, group->releaseControl, 0x20);
             break;
     }

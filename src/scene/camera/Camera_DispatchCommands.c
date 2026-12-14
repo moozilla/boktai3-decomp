@@ -7,7 +7,7 @@ void Camera_Reset(void);
 void Camera_SnapTo(struct SceneCameraVector *);
 void Camera_PanTo(s32, struct SceneCameraVector *);
 void Camera_ReturnToDefault(s32);
-void Camera_SetSway(s32, s32, s32);
+void Camera_SetQuake(s32, s32, s32);
 void Camera_FollowPlayer(s32);
 
 void Camera_DispatchCommands(struct SceneCameraController *camera)
@@ -54,7 +54,7 @@ void Camera_DispatchCommands(struct SceneCameraController *camera)
                     break;
                 case 4:
                     Camera_SetMessageCompletionMode(camera);
-                    Camera_SetSway((s16)packet[4], (s16)packet[5], (s16)packet[6]);
+                    Camera_SetQuake((s16)packet[4], (s16)packet[5], (s16)packet[6]);
                     break;
                 case 5:
                     Camera_SetMessageCompletionMode(camera);

@@ -80,7 +80,7 @@ static inline void SceneActorRegistry_ResetResponse(struct SceneActorChaseGroup 
 void SceneActorRegistry_RestoreActorDefaults(struct ChaseActor *actor)
 {
     SceneActorRegistry_ResetRouteAndColliders(actor);
-    SceneActorTerrain_EnterState(actor, 3, 0, 0);
+    SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
 
     if (SceneActorRegistry_HasNoObject(actor)) {

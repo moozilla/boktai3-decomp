@@ -4,11 +4,11 @@
 #include "engine/math/monster_particle_random.h"
 extern s16 gSineTable[];
 void DebrisMote_Create(struct ContactPosition *, struct ContactPosition *, s32, s32);
-static inline s32 Truncate(s32 v)
+static inline s32 Truncate(s32 value)
 {
-    if (v >= 0)
-        return v >> 12;
-    return -((-v) >> 12);
+    if (value >= 0)
+        return value >> 12;
+    return -((-value) >> 12);
 }
 void SceneSteeringActor_EmitRandomParticle(struct ContactPosition *position)
 {

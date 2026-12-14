@@ -15,7 +15,7 @@ static inline void *ActorAttachment_GetSpriteGraphics(struct ActorAttachmentMana
     }
 }
 struct ActorAttachmentSlotView *
-ActorAttachment_CreateSpriteSlot(u8 frame, struct ContactPosition *anchor, void *update, s32 y,
+ActorAttachment_CreateSpriteSlot(u8 frame, struct ContactPosition *anchor, void *ownerId, s32 y,
                                  s32 z, u32 action, void *source,
                                  struct ActorAttachmentFollowView *follow)
 {
@@ -40,13 +40,13 @@ ActorAttachment_CreateSpriteSlot(u8 frame, struct ContactPosition *anchor, void 
         return NULL;
     slot->followActor = follow;
     slot->frame = frame;
-    slot->flags31 = 1;
+    slot->inUse = 1;
     slot->kind = 0;
     slot->action = action;
-    slot->unknown34 = 0;
-    slot->update = update;
-    slot->position.y = y;
-    slot->position.z = z;
+    slot->heightDrift = 0;
+    slot->ownerId = ownerId;
+    slot->height.rest = y;
+    slot->height.start = z;
     slot->status[0] = 1;
     slot->timer = 10;
     // concession-ok(literal-param): the shared world flag predicate, asked about one feature bit
@@ -54,7 +54,7 @@ ActorAttachment_CreateSpriteSlot(u8 frame, struct ContactPosition *anchor, void 
         slot->resourceKind = 6;
     else
         slot->resourceKind = 0;
-    slot->active48 = 1;
+    slot->spriteLinked = 1;
     slot->anchor = anchor;
     slot->source = source;
     zOffset = 0;
@@ -96,6 +96,6 @@ ActorAttachment_CreateSpriteSlot(u8 frame, struct ContactPosition *anchor, void 
     Anim_SetSequence(&slot->sequences[0], sequence, slot->frame, 0, 0);
     sprite = &slot->sprite;
     sprite->position = *anchor;
-    slot->active48 = 1;
+    slot->spriteLinked = 1;
     return slot;
 }

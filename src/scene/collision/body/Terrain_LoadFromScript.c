@@ -28,34 +28,34 @@ void sub_0821964C(void);
    origin; another -v value installs the alternative set with offset 0. */
 void Terrain_LoadFromScript(void)
 {
-    s32 grid, t, r, z, hp;
-    struct Grid *g;
+    s32 gridId, boxes, paths, navMeshes, hp;
+    struct Grid *grid;
     Script_GetKeywordValue('n', 0);
-    grid = Script_GetKeywordValue('h', 0);
-    t = Script_GetKeywordValue('t', 0);
-    r = Script_GetKeywordValue('r', 0);
-    z = Script_GetKeywordValue('z', 0);
+    gridId = Script_GetKeywordValue('h', 0);
+    boxes = Script_GetKeywordValue('t', 0);
+    paths = Script_GetKeywordValue('r', 0);
+    navMeshes = Script_GetKeywordValue('z', 0);
     hp = Script_GetKeywordValue('p', 0);
     if (hp)
         Terrain_LoadHP(hp);
     else {
-        if (grid)
-            Terrain_LoadGridResource(grid);
-        if (t)
-            Terrain_LoadBoxesResource(t);
-        if (r)
-            Terrain_LoadPathsResource(r);
-        if (z)
-            NavMesh_LoadResource(z);
+        if (gridId)
+            Terrain_LoadGridResource(gridId);
+        if (boxes)
+            Terrain_LoadBoxesResource(boxes);
+        if (paths)
+            Terrain_LoadPathsResource(paths);
+        if (navMeshes)
+            NavMesh_LoadResource(navMeshes);
     }
-    g = ResourceRegistry_GetResource(0x56C2)->grid;
+    grid = ResourceRegistry_GetResource(0x56C2)->grid;
     if (Script_SeekToKeyword('v')) {
         s32 mode = Script_GetValue();
         if (mode == 0) {
             Video_SetRenderCallbacks(0, SpriteOam_QueueProjectedSprites, Sprite_RenderScaledList,
                                      sub_08219624);
-            gCamera.offsetX = g->originX >> 4;
-            gCamera.offsetY = g->originY >> 4;
+            gCamera.offsetX = grid->originX >> 4;
+            gCamera.offsetY = grid->originY >> 4;
         } else {
             Video_SetRenderCallbacks(mode, SpriteOam_QueueCameraRelativeSprites,
                                      Sprite_RenderCameraRelativeList, sub_0821964C);

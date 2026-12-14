@@ -2785,8 +2785,8 @@ addr,name,mode,confidence,source,notes
 08064D40,ActorAttachment_BeginPartJitter,thumb,low,src-alias,
 08064DF8,ActorAttachment_TickDetachedParts,thumb,low,src-alias,
 08065260,ActorAttachment_TickRisingPart,thumb,low,src-alias,
-080654AC,ActorAttachment_TickDescendingSprite,thumb,low,src-alias,
-080656D4,ActorAttachment_TickAscendingSprite,thumb,low,src-alias,
+080654AC,ActorAttachment_TickRisingSprite,thumb,low,src-alias,
+080656D4,ActorAttachment_TickSinkingSprite,thumb,low,src-alias,
 08065904,ActorAttachment_UpdateValueFrame,thumb,low,src-alias,
 080659C4,ActorAttachment_TickValueFrame,thumb,low,src-alias,
 08065A70,ActorAttachment_TickLandingBounce,thumb,low,src-alias,
@@ -3090,7 +3090,7 @@ addr,name,mode,confidence,source,notes
 08074CD4,SceneActorCollision_InitExternalBody,thumb,low,src-alias,
 08074D34,SceneActorCollision_InitAttack,thumb,low,src-alias,
 08074DC0,SceneActorCollision_InitExternalAttack,thumb,low,src-alias,
-08074E38,SceneActorCollision_InitExternalAttackWithField34,thumb,low,src-alias,
+08074E38,SceneActorCollision_InitExternalAttackWithRewardFlags,thumb,low,src-alias,
 08074EB0,SceneActorMovement_UpdateAnimationAndTerrain,thumb,low,src-alias,
 08075508,SceneActorMovement_ProjectProbe,thumb,low,src-alias,
 08075588,SceneActorMovement_UpdateStatus,thumb,low,src-alias,
@@ -10391,15 +10391,15 @@ addr,name,mode,confidence,source,notes
 0821E76C,Path_GetPointData,thumb,low,src-alias,Resolves a path definition's point offset relative to the terrain path resource
 0821E780,Path_GetPointPosition,thumb,low,src-alias,Copies an indexed point's XZ coordinates and computes terrain height for Y
 0821E7A0,Path_GetPointFacing,thumb,low,src-alias,Returns the point parameter byte used to derive actor facing
-0821E7AC,Path_GetPointNodeId,thumb,low,src-alias,Returns the point parameter byte stored as the actor's node ID
+0821E7AC,Path_GetPointWait,thumb,low,src-alias,The point's wait in frames (low byte); an NPC counts it down before advancing (SceneCharacter_UpdatePathWaitState)
 0821E7B4,Path_GetPointHeightOffset,thumb,low,decomp,Read low attribute nibble as fixed-point height offset
 0821E7C4,Path_GetPointActionKind,thumb,low,decomp,Read high attribute nibble selecting arrival behavior
 0821E7D0,Route_GetCurrentPointXZ,thumb,low,decomp,Copy current point X/Z coordinates
 0821E7DC,Route_GetCurrentPointFacing,thumb,low,src-alias,Reads the facing parameter from the route's current point
-0821E7E4,Route_GetCurrentPointNodeId,thumb,low,src-alias,Reads the node ID parameter from the route's current point
+0821E7E4,Route_GetCurrentPointWait,thumb,low,src-alias,The current point's wait in frames (low byte of nodeAndFacing; route followers wait this long at the point)
 0821E7EC,Path_GetPointPositionById,thumb,low,src-alias,Resolves a path ID and point index into XYZ or clears XYZ on failure
 0821E820,Path_GetPointFacingById,thumb,low,decomp,Resolve path and point IDs to facing
-0821E840,Path_GetPointNodeIdById,thumb,low,decomp,Resolve path and point IDs to node ID
+0821E840,Path_GetPointWaitById,thumb,low,decomp,Resolve path and point IDs to the point's wait (frames)
 0821E860,Path_GetPointFromScript,thumb,low,gcl-behavior,"registry 3DB8; looks up point B of path A (sub_0821E748/E76C/E780) and stores x, y, z into three script variables"
 0821E8C8,SceneActorRoute_IsOutsidePointBounds,thumb,low,src-alias,
 0821E920,Path_PickRandomPoint,thumb,low,src-alias,
@@ -10708,8 +10708,8 @@ addr,name,mode,confidence,source,notes
 082264D0,Camera_FollowPlayer,thumb,low,src-alias,"camera cmd 5 (frames): mode 6 over frames, or follow at once"
 08226508,Camera_FollowPlayerWithoutCompletion,thumb,low,src-alias,Clears completion handling before starting player following
 08226528,Camera_FollowExternalPosition,thumb,low,src-alias,
-08226558,Camera_SetSway,thumb,low,src-alias,"camera cmd 4 (a, b, mode): +0x84..+0x8A; (0, 1) clears it; guess from the fields only"
-082265D8,Camera_SetSwayWithoutCompletion,thumb,low,src-alias,
+08226558,Camera_SetQuake,thumb,medium,src-alias,"camera cmd 4 (target, frames, mode): ramps the sustained shake strength to target over frames; mode 1 with 0 frames stops it, mode 1 also ends it when the ramp completes"
+082265D8,Camera_SetQuakeWithoutCompletion,thumb,low,src-alias,
 082265F8,Camera_ReadMoveRate,thumb,low,src-alias,
 08226658,Camera_ResetFromScript,thumb,low,src-alias,Reads scripted movement settings and resets the camera
 08226670,Camera_SnapToFromScript,thumb,low,src-alias,Reads the p position argument and movement settings before snapping the camera
@@ -10718,10 +10718,10 @@ addr,name,mode,confidence,source,notes
 082267D0,Camera_PanToActorFromScript,thumb,low,src-alias,
 08226868,Camera_ReturnToDefaultFromScript,thumb,low,src-alias,Reads the frame count and movement settings before requesting the default camera mode
 08226894,Camera_FollowPlayerFromScript,thumb,low,src-alias,Reads the frame count and movement settings before starting player following
-082268C0,Camera_SetFollowFromScript,thumb,low,src-alias,
+082268C0,Camera_SetQuakeFromScript,thumb,low,src-alias,
 08226918,Camera_SetMessageCompletionMode,thumb,low,src-alias,Selects completion mode two so camera movement completion acknowledges the pending message
 08226920,Camera_ConsumePendingMessage,thumb,low,src-alias,Consumes the pending trigger message in the camera receiver
-08226930,Camera_DispatchCommands,thumb,low,src-alias,"kind 6 (camera) cutscene receiver: 0 reset, 1 snap_to, 2 pan_to, 3 sub_08226474, 4 Camera_SetSway, 5 follow_player"
+08226930,Camera_DispatchCommands,thumb,low,src-alias,"kind 6 (camera) cutscene receiver: 0 reset, 1 snap_to, 2 pan_to, 3 sub_08226474, 4 Camera_SetQuake, 5 follow_player"
 08226A7C,Camera_RunCompletionScript,thumb,low,src-alias,Clears the stored completion script and invokes it through the selected script execution path
 08226AAC,Camera_NotifyMoveComplete,thumb,low,src-alias,Dispatches the pending script or trigger notification according to the camera notification mode
 08226AC8,Camera_ClearSwayCounter,thumb,low,src-alias,Clears the active camera field at offset 0x8C tentatively interpreted as a sway counter

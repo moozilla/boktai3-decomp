@@ -1,6 +1,6 @@
 #include "scene/motion/scene_steering_actor.h"
-void SceneSteeringActor_RequestDeparture(u32 a, u32 b, struct SceneSteeringActor *p)
+void SceneSteeringActor_RequestDeparture(u32 collider, u32 other, struct SceneSteeringActor *actor)
 {
-    p->state = STEERING_DEPART;
-    p->enter = 1;
+    actor->state = STEERING_DEPART;
+    actor->enter = 1;
 }

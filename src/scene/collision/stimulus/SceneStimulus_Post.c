@@ -7,25 +7,25 @@ u8 SceneStimulus_IsSuppressedAt(struct ContactPosition *);
    point lies in a suppression box (SceneStimulus_IsSuppressedAt). Flag 4 marks it fresh. */
 void SceneStimulus_Post(u16 x, u16 z, u16 id, u16 range, u8 flags, u16 tag)
 {
-    struct SceneStimulusState *ctx = gSceneStimulusState;
-    struct ContactPosition pos;
-    struct SceneStimulus *s;
+    struct SceneStimulusState *state = gSceneStimulusState;
+    struct ContactPosition position;
+    struct SceneStimulus *slot;
     s32 i;
-    if (ctx != NULL) {
-        pos.x = x;
-        pos.y = 0;
-        pos.z = z;
-        if (!SceneStimulus_IsSuppressedAt(&pos)) {
+    if (state != NULL) {
+        position.x = x;
+        position.y = 0;
+        position.z = z;
+        if (!SceneStimulus_IsSuppressedAt(&position)) {
             for (i = 0; i < 8; i++) {
-                s = &ctx->stimuli[i];
-                if ((s16)s->id < 0) {
-                    s->x = x;
-                    s->y = 0;
-                    s->z = z;
-                    s->tag = tag;
-                    s->id = id;
-                    s->range = range;
-                    s->flags = flags | 4;
+                slot = &state->stimuli[i];
+                if ((s16)slot->id < 0) {
+                    slot->x = x;
+                    slot->y = 0;
+                    slot->z = z;
+                    slot->tag = tag;
+                    slot->id = id;
+                    slot->range = range;
+                    slot->flags = flags | 4;
                     break;
                 }
             }

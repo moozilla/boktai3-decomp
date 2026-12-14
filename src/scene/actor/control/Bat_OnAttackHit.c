@@ -114,12 +114,12 @@ void Bat_OnAttackHit(struct ContactCollider *source, struct ContactCollider *inp
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     motion = &actor->base.tracking;
     if (SceneActorChase_TrackingFlags(motion, 8)) {
-        SceneActorTerrain_EnterState(actor, 0, 2, 1);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, 1);
         Bat_SetFlags(actor->base.context, BAT_FLAG_RETREATING);
     } else {
         SetMotion(motion, 8);
         SceneActorChase_SetMotionFlags(actor, 0x100);
-        SceneActorTerrain_EnterState(actor, 0, 0, 3);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 3);
         Bat_ResumeFlight(actor);
     }
 }

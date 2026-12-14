@@ -1,15 +1,16 @@
 #include "scene/areas/area_effect.h"
 #include "engine/engine.h"
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
-void AreaEffect_InitializeEntry(struct AreaEffectEntry *, s32, struct SceneVec *, s32, u32);
-static inline s32 AreaEffect_GetCellIndex(struct SceneVec *pos)
+void AreaEffect_InitializeEntry(struct AreaEffectEntry *, s32, struct ContactPosition *, s32,
+                                u32);
+static inline s32 AreaEffect_GetCellIndex(struct ContactPosition *pos)
 {
     s32 x = pos->x >> 8, z = pos->z >> 8;
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
         return 0;
     return gTerrainMap->rows[z] + x;
 }
-static inline s32 AreaEffect_GetGroundHeight(struct SceneVec *position)
+static inline s32 AreaEffect_GetGroundHeight(struct ContactPosition *position)
 {
     s32 index = AreaEffect_GetCellIndex(position), height;
     u8 *cell = TerrainModifiers_FindCellOverride(index, 1);
@@ -33,7 +34,7 @@ static inline s32 AreaEffect_GetGroundHeight(struct SceneVec *position)
 void AreaEffect_AddSpriteFromScript(void)
 {
     struct AreaEffectManager *manager = gAreaEffectManager;
-    struct SceneVec position;
+    struct ContactPosition position;
     u32 kind, rotated;
     if (manager == NULL || manager->count > 15)
         return;
@@ -63,6 +64,6 @@ void AreaEffect_AddSpriteFromScript(void)
                                manager->graphicsId);
     manager->entries[manager->count].enabled = 1;
     if (!manager->visible)
-        manager->entries[manager->count].spriteFlags |= 1;
+        manager->entries[manager->count].sprite.flags |= 1;
     manager->count++;
 }

@@ -15,7 +15,7 @@ static inline void *ActorAttachment_GetSpriteGraphics(struct ActorAttachmentMana
     }
 }
 struct ActorAttachmentSlotView *
-ActorAttachment_CreateFixedSpriteSlot(struct ContactPosition *anchor, void *update, s32 y, s32 z,
+ActorAttachment_CreateFixedSpriteSlot(struct ContactPosition *anchor, void *ownerId, s32 y, s32 z,
                                       u32 action, void *source,
                                       struct ActorAttachmentFollowView *follow)
 {
@@ -40,14 +40,14 @@ ActorAttachment_CreateFixedSpriteSlot(struct ContactPosition *anchor, void *upda
     if (!slot)
         return NULL;
     slot->frame = 5;
-    slot->flags31 = 1;
-    slot->position.y = y;
+    slot->inUse = 1;
+    slot->height.rest = y;
     slot->action = action;
-    slot->position.z = z;
-    slot->position.pad = z;
-    slot->active48 = 1;
-    slot->unknown34 = 0;
-    slot->update = update;
+    slot->height.start = z;
+    slot->height.current = z;
+    slot->spriteLinked = 1;
+    slot->heightDrift = 0;
+    slot->ownerId = ownerId;
     slot->resourceKind = 4;
     slot->kind = 4;
     slot->anchor = anchor;
@@ -92,6 +92,6 @@ ActorAttachment_CreateFixedSpriteSlot(struct ContactPosition *anchor, void *upda
     Anim_SetSequence(&slot->sequences[0], sequence, slot->frame, 0, 0);
     sprite = &slot->sprite;
     sprite->position = *anchor;
-    slot->active48 = 1;
+    slot->spriteLinked = 1;
     return slot;
 }

@@ -3,7 +3,7 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/actor/scene_actor_control_phase.h"
 s32 Callback_InvokeActor(void *arg, void *function);
-s32 Route_GetCurrentPointNodeId(void *);
+s32 Route_GetCurrentPointWait(void *);
 u8 SceneActorReaction_BeginContactResponse(void *);
 void SceneActorRoute_AdvanceActorPoint(void *, void *);
 void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *actor)
@@ -20,7 +20,7 @@ void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *actor)
             if (finished)
                 SceneActorBehavior_SetWordFlags(flags, 0x20);
             if (SceneActorChase_Bits32(flags, 0x20)) {
-                if (route->unknown3++ >= Route_GetCurrentPointNodeId(route)) {
+                if (route->waitTimer++ >= Route_GetCurrentPointWait(route)) {
                     SceneActorRoute_AdvanceActorPoint(actor, route);
                     return;
                 }

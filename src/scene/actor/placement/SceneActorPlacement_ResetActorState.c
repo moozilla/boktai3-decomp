@@ -33,7 +33,7 @@ void SceneActorPlacement_ResetActorState(struct ChaseActor *actor, const u16 *ar
         }
             SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 3);
             SceneActorRegistry_ResetRouteAndColliders(actor);
-            MonsterInit_SetState(actor, 3, 0, 0);
+            MonsterInit_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
             SceneActorChase_SetControl(actor, actor->base.onHidden, 12);
             break;
         case 1:
@@ -41,7 +41,7 @@ void SceneActorPlacement_ResetActorState(struct ChaseActor *actor, const u16 *ar
                 return;
             SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 3);
             SceneActorRegistry_ResetRoute(actor);
-            MonsterInit_SetState(actor, 3, 0, 0);
+            MonsterInit_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
             SceneActorChase_SetControl(actor, actor->base.onHidden, 12);
             break;
         default: {

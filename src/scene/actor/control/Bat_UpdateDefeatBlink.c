@@ -46,6 +46,6 @@ void Bat_UpdateDefeatBlink(struct ChaseActor *actor, s32 frame)
         SceneActorBehavior_CallDropScript((void *)actor);
     actor->base.attachmentTimer = 0;
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-    SceneActorTerrain_EnterState(actor, 1, 0, 2);
+    SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, 2);
     ActorShadow_Disable(actor->base.shadow);
 }

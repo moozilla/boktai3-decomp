@@ -19,7 +19,7 @@ u32 SceneActorReaction_DefeatRecordStats(struct ChaseActor *actor)
         if (SceneActorChase_HasPlacementFlags(actor, 0x200))
             MotionTarget_SetFlag(&group->common.motionTarget, MOTION_TARGET_UNAVAILABLE);
         SceneActorChase_SetControl(actor, actor->base.onDefeat, 17);
-        SceneActorTerrain_EnterState(actor, 3, 0, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         SceneActor_AwardDefeat(actor);
         return 1;
     }

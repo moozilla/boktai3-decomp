@@ -44,7 +44,7 @@ void SceneActorReaction_UpdateContactRouteRecovery(struct ChaseActor *actor)
         SceneActorHealth_Set(actor, 0);
         SceneActorChase_SetMotionFlags(actor, 8);
         SceneActorChase_SetControl(actor, actor->base.onDefeat, 0x11);
-        SceneActorTerrain_EnterState(actor, 3, 0, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         return;
     }
 
@@ -54,10 +54,10 @@ void SceneActorReaction_UpdateContactRouteRecovery(struct ChaseActor *actor)
     Chase_SnapToRoute(group->destination, (u8 *)&group->homeRoute);
     if (!Chase_TryRoute(actor, group->route, &actor->base.body.position, group->destination)) {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
-        SceneActorTerrain_EnterState(actor, 3, 0, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
     } else {
         group->destination->pad = 1;
-        SceneActorTerrain_EnterState(actor, 3, 1, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         SceneActorChase_SetBehaviorFlags(actor, 0x10);
         actor->base.animationDurationScale = 0x40;

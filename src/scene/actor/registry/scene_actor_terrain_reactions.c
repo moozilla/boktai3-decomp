@@ -37,7 +37,7 @@ void SceneActorRegistry_ApplyTerrainReactions(void)
                 SceneActorChase_SetControl(actor, actor->base.sinkCallback, 0x16);
             }
 
-            SceneActorTerrain_EnterState(actor, 3, 0, 0);
+            SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
             MonsterInit_SetStatusFlags(actor, 0x20000);
         } else if ((cellFlags & 0x80) && MonsterInit_TestWorldFlags(0x10)) {
             struct ContactCollider *collider = &actor->base.colliderA;

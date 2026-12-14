@@ -45,9 +45,9 @@ BB01,e,,,"0815CDAC: read by sub_0815CA08, default 0; stored at actor +0x5A4"
 8B67,n,name,name,SlidingDoors_ScriptActivate receives the door id
 9769,p,position,position,Camera_SnapToFromScript reads the target point
 BBAA,f,frames,frames,Camera_ReturnToDefaultFromScript
-CAEE,w,target,target,Camera_SetFollowFromScript reads target
-CAEE,f,frames,frames,Camera_SetFollowFromScript reads frames
-CAEE,N,mode,mode,Camera_SetFollowFromScript reads mode
+CAEE,w,target,target,Camera_SetQuakeFromScript reads target
+CAEE,f,frames,frames,Camera_SetQuakeFromScript reads frames
+CAEE,N,mode,mode,Camera_SetQuakeFromScript reads mode
 D6F7,n,name,name,SlidingDoors_ScriptDeactivate receives the door id
 E6F2,f,fade,fade frames,Sound_FadeOutChannel12FromScript
 E7CA,i,id,song,Sound_PlayTrackedSongFromScriptAlternate

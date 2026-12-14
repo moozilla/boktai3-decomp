@@ -24,7 +24,7 @@ void Bat_RestartFlight(struct ChaseActor *actor)
     OrTrackingFlags(&actor->base.tracking, 8);
     WordFlags_Set(0x100000, &actor->base.statusFlags);
     SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
-    SceneActorTerrain_EnterState(actor, 0, 2, 0);
+    SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, 0);
     ActorShadow_Enable(actor->base.shadow);
     Bat_StartCurve(actor, (const struct ContactPosition *)&gPlayers[0]->position);
 }

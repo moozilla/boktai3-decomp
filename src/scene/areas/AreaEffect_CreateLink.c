@@ -7,15 +7,15 @@ void AreaEffect_TickLink(void);
 void AreaEffect_DestroyLink(void);
 s32 AreaEffect_InitializeLink(void *, s32, s32);
 
-void *AreaEffect_CreateLink(s32 a, s32 b)
+void *AreaEffect_CreateLink(s32 ignoredA, s32 ignoredB)
 {
-    void *p = Task_Create(9, 0xAB4);
-    if (p) {
-        Task_SetCallbacks(p, AreaEffect_TickLink, AreaEffect_DestroyLink);
-        if (AreaEffect_InitializeLink(p, a, b) < 0) {
-            Task_Kill(p);
+    void *manager = Task_Create(9, 0xAB4);
+    if (manager) {
+        Task_SetCallbacks(manager, AreaEffect_TickLink, AreaEffect_DestroyLink);
+        if (AreaEffect_InitializeLink(manager, ignoredA, ignoredB) < 0) {
+            Task_Kill(manager);
             return 0;
         }
     }
-    return p;
+    return manager;
 }

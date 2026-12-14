@@ -25,7 +25,7 @@ void SceneActorReaction_SinkAndRemove(struct ChaseActor *actor, s32 frame)
         }
         collider->flags |= CONTACT_COLLIDER_DISABLED;
         ActorStatus_ClearDrawableFlags(actor, 1);
-        SceneActorTerrain_EnterState(actor, 3, 0, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         actor->base.attachmentTimer = 0;
         actor->base.restart = 0;
         collider->responseValue = 0;

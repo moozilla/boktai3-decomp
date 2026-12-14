@@ -12,10 +12,11 @@ static inline void SceneActorDamage_Flash(struct ChaseActor *actor)
 {
     u16 bank = actor->base.paletteAlternateBank;
     if (actor->base.drawableKind == 0)
-        AnimData_SelectPaletteBank((u8 *)actor->base.drawable + 0x2C, bank);
+        AnimData_SelectPaletteBank(
+            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->graphics, bank);
     else
-        ((struct SceneActorPaletteTileView *)actor->base.drawable)->palette =
-            (const u16 *)(gPaletteBankData + bank * 32);
+        ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.palette =
+            (u16 *)(gPaletteBankData + bank * 32);
     {
         u32 frames = 8;
         actor->base.flashTimer = frames;

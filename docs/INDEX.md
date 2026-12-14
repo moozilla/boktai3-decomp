@@ -105,7 +105,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 
 | File | Title | Tags | KB |
 |---|---|---|---:|
-| [docs/ACTOR_ATTACHMENT.md](../docs/ACTOR_ATTACHMENT.md) | Actor attachment state and offsets | *#actors* | 9 |
+| [docs/ACTOR_ATTACHMENT.md](../docs/ACTOR_ATTACHMENT.md) | Actor attachment state and offsets | *#actors* | 10 |
 | [docs/ACTOR_ATTACHMENT_MANAGER.md](../docs/ACTOR_ATTACHMENT_MANAGER.md) | Attachment manager lifecycle and scene actor pool prefix | *#actors #scene #assets* | 8 |
 | [docs/AGBCC_RULES.md](../docs/AGBCC_RULES.md) | agbcc rules: why the compiler wrote it that way | #matching #regalloc #tooling | 4 |
 | [docs/AGBCC_TIPS.md](../docs/AGBCC_TIPS.md) | agbcc matching tips (pre-scope playbook) | #matching | 8 |
@@ -245,7 +245,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/bosses/vanargand.md](../docs/bosses/vanargand.md) | Vanargand (`src/bosses/vanargand/`) | #bosses #vanargand #actors #scene-actors | 18 |
 | [docs/subsystems/npc.md](../docs/subsystems/npc.md) | NPCs: the scene actor, story characters, Kuro and Otenko | #npc #actors #scene #scripts #animation #subsystems | 14 |
 | [docs/subsystems/monsters.md](../docs/subsystems/monsters.md) | Monsters: how the game builds and runs its enemies | #monsters #actors #structs #readability | 102 |
-| [docs/subsystems/scene.md](../docs/subsystems/scene.md) | The scene: room actors, collision, terrain and the managers every room runs | #scene #scene-actors #collision #terrain #subsystems | 20 |
+| [docs/subsystems/scene.md](../docs/subsystems/scene.md) | The scene: room actors, collision, terrain and the managers every room runs | #scene #scene-actors #collision #terrain #subsystems | 26 |
 | [docs/history/2026-10-12.md](../docs/history/2026-10-12.md) | Handoff history: 2026-10-12 | #actors #animation #assets #hardware #inventory #library #menu #panel #particles #scene #scripts #sound #text #tooling #wireless | 49 |
 | [docs/history/2026-10-13.md](../docs/history/2026-10-13.md) | Handoff history: 2026-10-13 | #actors #assets #inventory #menu #particles #scene #scripts #text #tooling #wireless | 13 |
 | [docs/history/2026-10-14.md](../docs/history/2026-10-14.md) | Handoff history: 2026-10-14 | #actors #animation #assets #hud #inventory #library #menu #panel #particles #scene #scripts #sound #tether #text #tooling #wireless | 83 |
@@ -679,6 +679,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/read-actorbase_2026-12-13.md](../notes/read-actorbase_2026-12-13.md) | Readability lane read-actorbase: the scene actor base members, 2026-12-13 | #readability #scene-actors #monsters #bosses #structs | 14 |
 | [notes/read-helpers_2026-12-13.md](../notes/read-helpers_2026-12-13.md) | Readability lane read-helpers, 2026-12-13 | #readability #phase3 #helpers | 11 |
 | [notes/read-monsters_2026-12-13.md](../notes/read-monsters_2026-12-13.md) | Readability lane read-monsters (`src/monsters/`), 2026-12-13 | #readability #monsters #structs #armor | 69 |
+| [notes/read-scene2_2026-12-14.md](../notes/read-scene2_2026-12-14.md) | Lane read-scene2, 2026-12-14 | *#scene* | 5 |
 | [notes/read-scene_2026-12-13.md](../notes/read-scene_2026-12-13.md) | Lane read-scene, 2026-12-13 | *#scene* | 6 |
 | [notes/readability-census_2026-12-13.md](../notes/readability-census_2026-12-13.md) | Readability census, 2026-12-13 | #process #phase3 #review #tooling | 12 |
 | [notes/real-scene-fixtures_2026-12-02.md](../notes/real-scene-fixtures_2026-12-02.md) | Real-scene port coverage fixtures | #port #coverage #scripts #actors #menu | 44 |

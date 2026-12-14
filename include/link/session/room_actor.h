@@ -82,8 +82,10 @@ struct RoomActor {
     u8 unknown99;
     u16 hudLabel; /* keyword 'V' (0xFFFF when absent); the HUD's label parameter (low) */
     s16 health;
-    /* keyword 'A': field9E, the defense, the contact reward, then fieldA2 and fieldA4
-     * (no other readers found); keyword 'X' sets fieldA1 with the experience */
+    /* keyword 'A': field9E, the defense, the contact reward, then fieldA2 and fieldA4;
+     * keyword 'X' sets fieldA1 with the experience. field9E, fieldA2 and fieldA4 are the
+     * body collider's power, reaction flags and reward flags (SceneActorCollision_InitBody
+     * passes them to Collider_SetBodyProperties); renaming them touches every monster init. */
     u8 field9E;
     u8 defense;       /* subtracted from a hit's power */
     u8 contactReward; /* added to the player's contact stat (PlayerStats_AddContactHundredths) */

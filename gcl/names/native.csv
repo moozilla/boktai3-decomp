@@ -186,7 +186,7 @@ C5BD,LinkPanel_SetTime,LinkPanel_SetTimeFromScript,high,0810BDB4 1275 passes the
 C6AA,Hud_SetMode,Hud_SetModeFromScript,high,"0817809C passes -m to the HUD manager; paired with the message window in 1019 and 1025"
 C913,TileAnimation_Configure,TileAnimation_Configure,high,08019840 Sets frame sources destinations and durations per channel. 2591 creates three independent channels
 CA7D,Palette_ReplaceResource,Palette_ReplaceResourceFromScript,high,08003540 reads set slot resource and flags before replacing one palette resource
-CAEE,Camera_SetFollow,Camera_SetFollowFromScript,high,"082268C0 receives target and frames and optional mode during both scale cutscenes"
+CAEE,Camera_Quake,Camera_SetQuakeFromScript,high,"082268C0 receives target strength, frames and optional mode; measured in proc 4412 (a door rumble): the camera shakes at 32 until -N 1 ends it"
 CB19,Player_FillActionGauge,Player_InitField42C,high,0815A6F4 Sets player zero statHundredths to 1000. Player_SaveStateSnapshot records this at GameState 608
 CC28,Hud,Hud_Create,high,08179298 Hud_Create. The link setup 1273 requests HUD mode eight
 CC36,Bike_MarkCourseCleared,GameState_SetChallengeCompletionFlagFromScript,high,0811DB54 Sets the indexed challenge completion flag. 6355 marks slots one through four before advancing the story

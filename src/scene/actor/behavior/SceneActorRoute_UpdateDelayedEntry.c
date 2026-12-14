@@ -13,7 +13,7 @@ void SceneActorRoute_UpdateDelayedEntry(struct ChaseActor *actor)
     if (SceneActorReaction_BeginContactResponse(actor))
         return;
     if ((s32)actor->base.stateTimer > 59)
-        SceneActorTerrain_EnterState(actor, 0, 0, 2);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 2);
     else
         actor->base.stateTimer++;
 }

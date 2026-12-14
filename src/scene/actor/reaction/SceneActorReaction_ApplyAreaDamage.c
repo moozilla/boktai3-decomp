@@ -76,22 +76,22 @@ u8 SceneActorReaction_ApplyAreaDamage(struct ChaseActor *actor)
     actor->base.reactionSoundVariant = gain;
     {
         u32 damage = collider->cost;
-        s16 *h = &actor->base.health;
+        s16 *current = &actor->base.health;
         u32 result;
-        *h -= damage;
+        *current -= damage;
         result = actor->base.hitAttributes & 0x20000;
-        health = h;
+        health = current;
         flags2D8 = &actor->base.hitAttributes;
         if (!result) {
             SceneActorDamage_Flash(actor);
             SceneActorDamage_MarkFlashing(flags2CC);
             if (SceneActorDamage_ShouldShow(actor)) {
                 struct ContactPosition offset;
-                s32 h = *health;
+                s32 remaining = *health;
                 u32 max = *maxHealth;
                 s32 kind = (s16)actor->base.hudKind;
                 s32 param = (s16)actor->base.hudLabel;
-                SceneHud_SetTimedState(actor->base.body.id, h, max, kind, 0, param);
+                SceneHud_SetTimedState(actor->base.body.id, remaining, max, kind, 0, param);
                 ZeroFill8(&offset);
                 if (actor->base.reactionSoundVariant || (!((*flags2D8) & 0x20000)))
                     DamageNumberDisplay_Show(displayCollider, actor->base.reactionSoundVariant, 0,
@@ -110,13 +110,13 @@ u8 SceneActorReaction_ApplyAreaDamage(struct ChaseActor *actor)
         collider->responseValue = 0;
         ActorStatus_ClearDrawableFlags(actor, 1);
         SceneActorChase_SetControl(actor, actor->base.onDefeat, 17);
-        SceneActorTerrain_EnterState(actor, 3, 0, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         actor->base.hitOwners = 32;
         SceneActorRecord_RecordDefeat(actor);
     } else {
         SetHitFlags(0x20, (void *)&actor->base.motionFlags);
         SceneActorChase_SetControl(actor, actor->base.onReaction, 0x12);
-        SceneActorTerrain_EnterState(actor, 3, 0, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
     }
     {
         u32 mask = 0x2000;

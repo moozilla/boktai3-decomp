@@ -2,17 +2,17 @@
 #include "global.h"
 #include "engine/ram.h"
 void Camera_NotifyMoveComplete(struct SceneCameraController *);
-void Camera_ReturnToDefault(s32 n)
+void Camera_ReturnToDefault(s32 duration)
 {
-    struct SceneCameraController *p = gActiveCamera;
-    if (p) {
-        p->moving = 1;
-        if (n <= 1) {
-            p->positionMode = 0;
-            Camera_NotifyMoveComplete(p);
+    struct SceneCameraController *camera = gActiveCamera;
+    if (camera) {
+        camera->moving = 1;
+        if (duration <= 1) {
+            camera->positionMode = 0;
+            Camera_NotifyMoveComplete(camera);
         } else {
-            p->positionTimer = n;
-            p->positionMode = 5;
+            camera->positionTimer = duration;
+            camera->positionMode = 5;
         }
     }
 }

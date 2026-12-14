@@ -568,7 +568,6 @@ void PositionList_UpdateTranslatedCoordinates(struct ContactCollider **first,
 }
 
 s32 Box_Overlaps(struct ContactCollider *, struct ContactCollider *);
-s32 sub_08249240(void *, void *, void *);
 
 void Collision_ProcessPairs(struct ContactCollider **listA, struct ContactCollider **listB)
 {

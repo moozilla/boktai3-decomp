@@ -2,13 +2,14 @@
 
 extern u32 *gEventBytecodePtrs[];
 
-u32 SceneMessages_GetEventMessage(u32 a, u32 b, u32 c)
+/* The demo manager's event table: per scene, per step, a null-ended list of messages. */
+u32 SceneMessages_GetEventMessage(u32 scene, u32 step, u32 index)
 {
-    u32 *t = gEventBytecodePtrs[a];
-    if (t != 0) {
-        u32 *u = (u32 *)t[b];
-        if (u != 0)
-            return u[c];
+    u32 *steps = gEventBytecodePtrs[scene];
+    if (steps != 0) {
+        u32 *messages = (u32 *)steps[step];
+        if (messages != 0)
+            return messages[index];
     }
     return 0;
 }

@@ -2,7 +2,7 @@
 #include "scene/actor/scene_actor_components.h"
 #include "engine/word_flags.h"
 
-void MotionPool_FinishOnResourceContact(void *a, void *b, struct MotionPoolSlot *slot)
+void MotionPool_FinishOnResourceContact(void *collider, void *other, struct MotionPoolSlot *slot)
 {
     slot->frame = slot->params.endFrame;
 }

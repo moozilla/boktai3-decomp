@@ -5,16 +5,16 @@ s32 Script_GetValue(void);
 void Camera_SetCenteredBounds(void *, void *);
 void Camera_SetCenteredBoundsFromScript(void)
 {
-    struct SceneCameraVector a, b;
-    if (Script_SeekToKeyword(0x49)) {
-        a.x = Script_GetValue();
-        a.y = Script_GetValue();
-        a.z = Script_GetValue();
-        if (Script_SeekToKeyword(0x41)) {
-            b.x = Script_GetValue();
-            b.y = Script_GetValue();
-            b.z = Script_GetValue();
-            Camera_SetCenteredBounds(&a, &b);
+    struct SceneCameraVector low, high;
+    if (Script_SeekToKeyword('I')) {
+        low.x = Script_GetValue();
+        low.y = Script_GetValue();
+        low.z = Script_GetValue();
+        if (Script_SeekToKeyword('A')) {
+            high.x = Script_GetValue();
+            high.y = Script_GetValue();
+            high.z = Script_GetValue();
+            Camera_SetCenteredBounds(&low, &high);
         }
     }
 }

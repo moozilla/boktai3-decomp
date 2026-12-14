@@ -12,7 +12,7 @@ void AreaEffect_DisableEntryFromScript(void)
             if (manager->entries[i].tag && manager->entries[i].tag == tag) {
                 manager->entries[i].enabled = 0;
                 if (manager->entries[i].hasSprite)
-                    manager->entries[i].spriteFlags |= 1;
+                    manager->entries[i].sprite.flags |= 1;
                 break;
             }
         }

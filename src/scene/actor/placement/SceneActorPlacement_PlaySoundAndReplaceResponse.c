@@ -6,16 +6,16 @@
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 void Sound_PlaySong(u32);
 
-static inline void SetFlags(struct RoomActor *s, u16 mask)
+static inline void SetFlags(struct RoomActor *actor, u16 mask)
 {
-    s->motionFlags = mask | s->motionFlags;
+    actor->motionFlags = mask | actor->motionFlags;
 }
-s32 SceneActorPlacement_PlaySoundAndReplaceResponse(struct RoomActor *s)
+s32 SceneActorPlacement_PlaySoundAndReplaceResponse(struct RoomActor *actor)
 {
-    SetFlags(s, 0x20);
-    SceneActorAttachment_ReplaceResponseSlot(s, 3, 0, s->category);
-    ActorStatus_ClearTrackingFlags(&s->tracking, 8);
-    SceneActorChase_AndWordFlags(&s->statusFlags, ~ROOM_ACTOR_STATUS_INTERACTING);
+    SetFlags(actor, 0x20);
+    SceneActorAttachment_ReplaceResponseSlot(actor, 3, 0, actor->category);
+    ActorStatus_ClearTrackingFlags(&actor->tracking, 8);
+    SceneActorChase_AndWordFlags(&actor->statusFlags, ~ROOM_ACTOR_STATUS_INTERACTING);
     Sound_PlaySong(0x13e);
     return 1;
 }

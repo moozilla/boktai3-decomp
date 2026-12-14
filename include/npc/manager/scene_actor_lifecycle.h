@@ -191,7 +191,7 @@ struct SceneActor {
     s16 radiusA, radiusB;
     int radiusA32, radiusB32, radiusASquared, radiusBSquared;
     int speed, speedSquared; /* distance per walking step (script -M, cutscene walk and run) */
-    u16 routeMode, nodeId, routePoint;
+    u16 routeMode, pointWait, routePoint;
     u8 soundEnabled, routeStepFinished, shadowKind, savedAngle;
     u8 registered, controlled;
     int targetInterruptRange, targetProximityRange;

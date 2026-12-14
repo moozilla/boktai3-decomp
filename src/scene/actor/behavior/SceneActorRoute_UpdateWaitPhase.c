@@ -1,10 +1,9 @@
 #include "scene/motion/scene_actor_route.h"
 #include "scene/motion/scene_actor_chase_shared.h"
-#define SceneActorRoute_GetStepDuration Route_GetCurrentPointNodeId
 #include "global.h"
 #include "scene/actor/scene_actor_control_phase.h"
 #include "scene/motion/scene_actor_chase.h"
-s32 SceneActorRoute_GetStepDuration(void *);
+s32 Route_GetCurrentPointWait(void *);
 u8 SceneActorReaction_BeginContactResponse(void *);
 void SceneActorRoute_AdvanceActorPoint(void *, void *);
 void SceneActorRoute_UpdateWaitPhase(struct ChaseActor *actor)
@@ -23,7 +22,7 @@ void SceneActorRoute_UpdateWaitPhase(struct ChaseActor *actor)
                     *flags &= mask;
                 }
             } else {
-                if (route->unknown3++ >= SceneActorRoute_GetStepDuration(route))
+                if (route->waitTimer++ >= Route_GetCurrentPointWait(route))
                     SceneActorRoute_AdvanceActorPoint(actor, route);
                 else
                     ++actor->base.stateTimer;

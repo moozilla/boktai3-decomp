@@ -7,15 +7,15 @@
 void Camera_ApplyPositionBounds(struct SceneCameraController *, struct CameraPosition *);
 /* Camera mode 2 with limits from two ranges {start, ?, end} (+0x8E..+0x94),
    then Camera_ApplyPositionBounds (tentative). */
-void Camera_SetBounds(struct SceneCameraVector *a, struct SceneCameraVector *b)
+void Camera_SetBounds(struct SceneCameraVector *low, struct SceneCameraVector *high)
 {
-    struct SceneCameraController *c = gActiveCamera;
-    if (c) {
-        c->minBounds[0] = a->z - a->x;
-        c->minBounds[1] = a->z + a->x - a->y;
-        c->maxBounds[0] = b->z - b->x;
-        c->maxBounds[1] = b->z + b->x - b->y;
-        c->boundsMode = 2;
-        Camera_ApplyPositionBounds(c, &gCamera.position);
+    struct SceneCameraController *camera = gActiveCamera;
+    if (camera) {
+        camera->minBounds[0] = low->z - low->x;
+        camera->minBounds[1] = low->z + low->x - low->y;
+        camera->maxBounds[0] = high->z - high->x;
+        camera->maxBounds[1] = high->z + high->x - high->y;
+        camera->boundsMode = 2;
+        Camera_ApplyPositionBounds(camera, &gCamera.position);
     }
 }

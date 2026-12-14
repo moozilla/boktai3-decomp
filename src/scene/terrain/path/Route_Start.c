@@ -27,7 +27,7 @@ u32 Route_Start(struct SceneActorRouteCursor *state, u32 routeId, u32 parameterB
     state->routeId = routeId;
     state->parameterB = parameterB;
     state->pointIndex = point;
-    state->unknown3 = 0;
+    state->waitTimer = 0;
     state->definition = definition;
     state->point = &record.points[state->pointIndex];
     return 1;

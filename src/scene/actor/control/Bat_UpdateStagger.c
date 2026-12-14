@@ -35,12 +35,12 @@ void Bat_UpdateStagger(struct ChaseActor *actor)
         if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
             SceneActorChase_SetMotionFlags(actor, 0x100);
             Bat_StartCurve(actor, (const struct ContactPosition *)&gPlayers[0]->position);
-            SceneActorTerrain_EnterState(actor, 0, 2, 0);
+            SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, 0);
             Bat_ResumeFlight(actor);
         } else {
             OrTrackingFlags(&actor->base.tracking, 8);
             SceneActorChase_SetMotionFlags(actor, 0x100);
-            SceneActorTerrain_EnterState(actor, 0, 0, 3);
+            SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 3);
             Bat_ResumeFlight(actor);
         }
     }

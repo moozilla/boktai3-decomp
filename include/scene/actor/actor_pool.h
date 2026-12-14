@@ -39,9 +39,12 @@ struct PooledActor {
     s8 targetIndex;
     u8 targetCount, updateSlot;
     s32 maxHealth;
-    u32 bodyProperty;
-    u32 attackProperty0, attackProperty1, attackProperty2, attackProperty3, attackProperty4;
-    u32 bodyProperty1, bodyProperty2;
+    /* keyword 'S', in this order (defaults 10, 50, 20, 10, 0, 0, 0, 0): the body and hit-sensor
+     * colliders' Collider_SetBodyProperties / Collider_SetAttackProperties arguments */
+    u32 bodyPower;
+    u32 attackPower, attackKnockback, attackInvincibilityFrames, attackRewardFlags;
+    u32 attackReactionFlags;
+    u32 bodyReactionFlags, bodyRewardFlags;
     u32 action;
     u32 actionParameters[4];
     u8 facing4, facing8;

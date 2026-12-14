@@ -2,6 +2,7 @@
 #include "scene/actor/scene_actor_control_helpers.h"
 #include "engine/engine.h"
 #include "player/player.h"
+#include "player/player_scene_body.h"
 #include "engine/ram.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
@@ -159,7 +160,7 @@ void Bat_UpdateRetreat(struct ChaseActor *actor)
         }
     }
     if (actor->base.stepDone) {
-        SceneActorTerrain_EnterState(actor, 0, 0, 4);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 4);
     } else {
         actor->base.stateTimer++;
     }
@@ -348,7 +349,7 @@ void SceneActor_UpdateActiveCallbacks(u8 *);
 
 u32 Bat_Update(struct RoomActor *p)
 {
-    p->tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
+    p->tracking.target = &((struct PlayerSceneBody *)gPlayers[0])->scene.target;
     SceneActor_UpdateActiveCallbacks((void *)p);
     return 0;
 }

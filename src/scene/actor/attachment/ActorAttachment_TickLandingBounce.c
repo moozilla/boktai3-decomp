@@ -10,16 +10,16 @@ void ActorAttachment_TickLandingBounce(struct ActorAttachmentSlotView *slot)
         if (slot->anchor) {
             sprite->position = *slot->anchor;
             if (slot->counters[0] <= 3) {
-                slot->unknown34 += 20;
-                slot->position.pad = slot->unknown34 + (slot->anchor->y + slot->position.z);
-                sprite->position.y = slot->position.pad;
+                slot->heightDrift += 20;
+                slot->height.current = slot->heightDrift + (slot->anchor->y + slot->height.start);
+                sprite->position.y = slot->height.current;
             } else if (slot->counters[0] <= 9) {
                 slot->timer = 1;
-                sprite->position.y = slot->unknown34 + (slot->anchor->y + slot->position.z);
+                sprite->position.y = slot->heightDrift + (slot->anchor->y + slot->height.start);
                 slot->status[0] |= 1;
                 ActorAttachment_TickWideShake(manager, slot);
             } else {
-                s32 y = slot->anchor->y + slot->position.z + (s16)slot->unknown34;
+                s32 y = slot->anchor->y + slot->height.start + (s16)slot->heightDrift;
                 s32 wave = gSineTable[slot->phase[0]];
                 sprite->position.y = y + (wave >> 8);
                 slot->phase[0] += 4;

@@ -1240,7 +1240,7 @@ int Path_GetPointFacing(struct SceneActorRoutePoint *, int);
 int Actor_SelectPathNodeAction(struct SceneActor *actor, struct SceneActorRoutePoint *node)
 {
     int kind = node->attributes >> 4;
-    actor->nodeId = Path_GetPointNodeId(node, 0);
+    actor->pointWait = Path_GetPointWait(node, 0);
     switch (kind) {
         case 1: {
             int angle = (u16)Path_GetPointFacing(node, 0);
@@ -1455,11 +1455,11 @@ void SceneCharacter_UpdatePathWaitState(struct SceneActorManager *manager, struc
         return;
     }
     if (actor->routeId >= 0) {
-        if (!actor->nodeId) {
+        if (!actor->pointWait) {
             Route_AdvancePoint(route);
             SceneCharacter_EnterState(actor, SceneCharacter_GetPathNodeState(actor));
         } else {
-            actor->nodeId--;
+            actor->pointWait--;
         }
     }
     actor->ticks++;

@@ -83,15 +83,22 @@ ten tables; a separate "control" (`RoomActor.target`) runs beside it and does th
 animating. OBJECT_MODEL "The state machine" has the full description and a worked example.
 The defaults installed by `SceneActorBehavior_InstallCallbackTables`:
 
-| `state` (`enum SceneActorState`) | Phase table | Default leaves |
+| `state` (`enum SceneActorState`, `include/link/session/room_actor.h`) | Phase table | Default leaves |
 |---|---|---|
-| 0 active | `sDefaultActivePhaseCallbacks`: `SceneActorState_DispatchActionOrYield`, `_DispatchAlertOrYield`, `_DispatchBehaviorOrYield` | phase 0 `sDefaultActionCallbacks`: the fifteen route steps (`SceneActorRoute_UpdateWaitPhase`, `_UpdateAdvancePhase`, ...); phases 1 and 2 empty (classes fill them) |
-| 1 withdrawn | `SceneActorState_DispatchWithdrawnStep` | `SceneActorControl_EnterTimedState`, `_CountFlaggedFrames`, `_HideOffscreen` |
-| 2 scripted | `SceneActorState_DispatchScriptedCommand` | `SceneActorControl_WaitInState`, `_BeginIdleControl`, `_UpdateSavedControlPhase`, `_UpdateTriggerApproach`, `_UpdateTriggerPhase`, `_UpdateCallbackTrigger` |
-| 3 control only | `SceneActorState_OnIdle`, `SceneActor_RunControlAndFallback` | none |
+| 0 `SCENE_ACTOR_STATE_ACTIVE` | `sDefaultActivePhaseCallbacks`: `SceneActorState_DispatchActionOrYield`, `_DispatchAlertOrYield`, `_DispatchBehaviorOrYield` | phase 0 `sDefaultActionCallbacks`: the fifteen route steps (`SceneActorRoute_UpdateWaitPhase`, `_UpdateAdvancePhase`, ...); phases 1 and 2 empty (classes fill them) |
+| 1 `SCENE_ACTOR_STATE_WITHDRAWN` | `SceneActorState_DispatchWithdrawnStep` | `SceneActorControl_EnterTimedState`, `_CountFlaggedFrames`, `_HideOffscreen` |
+| 2 `SCENE_ACTOR_STATE_SCRIPTED` | `SceneActorState_DispatchScriptedCommand` | `SceneActorControl_WaitInState`, `_BeginIdleControl`, `_UpdateSavedControlPhase`, `_UpdateTriggerApproach`, `_UpdateTriggerPhase`, `_UpdateCallbackTrigger` |
+| 3 `SCENE_ACTOR_STATE_CONTROL_ONLY` | `SceneActorState_OnIdle`, `SceneActor_RunControlAndFallback` | none |
 
 "OrYield" means the active dispatchers move the actor to state 2 when the game pauses
 actors (`Engine_PauseBits(0x400)`) or the player override is on.
+
+**Ending a hit reaction.** The reaction handlers that hand the actor back
+(`SceneActorPlacement_ResetStateThree`, `_PlayResponseAndResetState`) all do the same four
+steps (after setting `motionFlags` 0x20 when `hitReactionFlags` has 0x40000): install `onReaction` as control kind 0x12 (`SceneActorChase_SetControl`), enter
+(`SCENE_ACTOR_STATE_CONTROL_ONLY`, 0, 0), clear `ROOM_ACTOR_STATUS_INTERACTING` (0x1000000)
+from `statusFlags`, and clear reaction flags 0x9C9 (`& 0xFFFFF636`). The control then runs
+alone until it puts the actor back into state 0.
 
 ### The Bat, a whole class read end to end
 
@@ -245,11 +252,67 @@ terrain (`TerrainOverlay_QueueAddActor` from `SceneActorRegistry_LinkActor`);
   sprite slots placed by script (`SceneActorControl_CreateFromScript`, keyword `p` position,
   `r` flip), each run by kind (0 nothing, 1 `SceneActorControl_TickActive`, 2
   `SceneActorControl_TickDeparture`). Their purpose in play is not known yet.
+* **The camera** (`scene/camera/`, `struct SceneCameraController`, `gActiveCamera`): the
+  kind 6 cutscene receiver (`Camera_DispatchCommands`: reset, snap_to, pan_to, quake,
+  follow_player). Two kinds of shaking, both applied by `Camera_UpdateShake` every frame: a
+  **shake** (`Camera_RequestShake(strength)` keeps the largest request in `shakeStrength`;
+  `Camera_UpdateShake` turns it into `shakeOffsetX/Z = random % strength - strength / 2`, so
+  -16..+15 units at strength 32, adds them to `gCamera.position` and clears `shakeStrength`, so
+  a shake lasts one frame unless it is requested again; measured in the prologue's Vanargand
+  fight, strengths 10, 20 and 50) and a **quake**, a sustained shake (`Camera_SetQuake(target,
+  frames, mode)`; from a script, command CAEE `Camera_SetQuakeFromScript` with `-w` target,
+  `-f` frames (default 1), `-N` mode (default 0); from a cutscene, camera command 4). Each frame
+  `quakeStrength` moves toward `quakeTargetStrength` (`(strength * frames + target) / (frames +
+  1)`) while `quakeRampFrames` counts down, and it feeds `shakeStrength`. When the ramp ends,
+  mode 0 holds the target and keeps shaking; mode 1 (`quakeStopsAtTarget`) ends the quake and
+  zeroes it. `-f 0 -N 1` stops a quake at once. Measured (proc 4412, a door opening in scene
+  4408): `-w 32 -f 16` ramps 0 -> 32 over 16 frames, the offsets jitter within +-16, and 160
+  frames later `-w 32 -f 15 -N 1` runs 15 more frames and clears every quake member. Bounds commands take two
+  ranges, keyword `I` (low) and `A` (high), stored as diagonal limits
+  (`Camera_ClampDiagonalPosition`).
+* **Pooled actors** (`scene/actor/pooled_actor_*`): the `S` script keyword sets the eight
+  collider stats, body power, attack power, knockback, invincibility frames and the reward
+  and reaction flags (defaults 10, 50, 20, 10, 0, 0, 0, 0), in the order
+  `Actor_InitHitSensor` / `Actor_InitBodyCollider` pass them to the collider setters. No
+  script creates this controller (no `chara` command uses `Actor_CreateControllerFromScript`),
+  so the keyword is never read in play. "Reward flags" is the tree's name for collider
+  `statRewardFlags` (0x34); its readers treat it as the attack's kind bits (the player's
+  swing passes 1, the spin attack 0x10; quest barriers break on 0x200; it is the defender's
+  weakness in the damage formula), so the name is weak.
+* **Attachments** (`ActorAttachment_*`, `docs/ACTOR_ATTACHMENT.md`): a manager of eight
+  slots (`struct ActorAttachmentManagerView`, `occupiedMask`). A slot's `inUse` byte is 1 from
+  its creator until it is released (cleared with its `occupiedMask` bit by
+  `ActorAttachment_TickRemoval`, the end of `_TickRisingSprite` / `_TickSinkingSprite`
+  and the part tickers); `ActorAttachment_IsUnavailable` tests it, and
+  `ActorAttachment_TickManager` uses it as the index of the per-frame handler (0
+  `ActorAttachment_NoOp`, 1 `ActorAttachment_UpdateFollowingOffset`). `ownerId` is the owner's
+  body id, the key `ActorAttachment_ReleaseResource` matches (measured: the White Forest
+  hounds' names, 0x331D and 0x331E). Sprite heights are world heights (y up) above the
+  anchor: `ActorAttachment_TickRisingSprite` draws the sprite at anchor y + `start` +
+  `heightDrift` (+25 or +10 a frame) until it stops at anchor y + `rest`;
+  `ActorAttachment_TickSinkingSprite` drifts one down by 4 or 3 a frame. Measured: a hound's
+  red alert mark (rest 390, start 310) pops up from 591 to 646 in three frames and stays;
+  `spriteLinked` is 1 while it is drawn.
+  `ActorAttachment_NotifySourceState` plays the source's voice by monster category (ghoul
+  song 0xEE, mummy 0xFF unless resource kind 3, golem its variant event sound).
+* **Routes** (`struct SceneActorRouteCursor`, `struct SceneActorRoutePoint`): a point is 8
+  bytes, x and z (s16), `waitAndFacing` (low byte: the wait in frames, high byte: the facing),
+  `attributes` (high nibble: the arrival kind, low nibble: a height offset). The wait phases
+  (`SceneActorRoute_UpdateWaitPhase`, `_UpdateTriggeredWaitPhase`) count the cursor's
+  `waitTimer` up each frame and call `SceneActorRoute_AdvanceActorPoint` once
+  `waitTimer++ >= Route_GetCurrentPointWait`, so a monster stands wait + 1 frames; a point
+  whose arrival kind is 1 skips the wait. `Route_AdvancePoint` wraps to point 0 after the last
+  point (routes loop) and resets `waitTimer`. Measured: a White Forest hound (scene 4006,
+  spawned with proc 1521 on path 0) stood 61 frames at each point of wait 60 and 1 frame at
+  a point of wait 0. NPCs read the same byte (`Path_GetPointWait`) and count it down
+  (`SceneCharacter_UpdatePathWaitState`); moving platforms and light fixtures use it too.
+* **Sunlit area entries** carry a `ContactPosition` and a `DisplaySequenceSprite` (frame =
+  the entry's kind, priority 3).
 
 ## Unknowns
 
 * `flags868` bits (game state): bit 1 is read here as "the room is open to the sun" from two
-  readers; bit 2 gates the spawn-pair record; bit 4 a terrain rule. Not measured.
+  readers; bit 2 gates the spawn-pair record. Bit 0x10 (below) is measured.
 * `ContactCollider.unknown3C` is the attack power and `unknown8`, `unknown47` are not named
   yet: renaming them touches monster and boss units owned by other lanes.
 * `Bat.unknown3DB`, `unknown3ED`, `unknown404[0x18]` and `clearedPosition` (only ever
@@ -261,3 +324,13 @@ terrain (`TerrainOverlay_QueueAddActor` from `SceneActorRegistry_LinkActor`);
 * `Bat_UpdateRetreatAnimation` measures time in ticks of `gPlayers[0]->facingChangeEffects`, a
   player byte whose meaning is open.
 * What the script markers at 0x08066F90 are in the game.
+* `flags868` bit 0x10 (`GameState_TestWorldFlags(0x10)`, which `MonsterInit_TestWorldFlags`
+  wraps) makes terrain cells with flag 0x80 hazardous: `Terrain_AreCellsConnected` refuses a
+  step from a ramp onto one, a monster standing on one takes a hit equal to its health
+  (`SceneActorMotion_Update`, `SceneActorMovement_UpdateAnimationAndTerrain`), and the
+  player's recoil is not allowed to push it onto one (`Player_UpdateRecoil`,
+  `Player_UpdateFlinch`). What the cells are in the game is not known. The bit is set by
+  script: `scene_set_mode` (proc 864) writes `4 | mode` to `flags868`, and sixteen scene
+  procedures pass mode 16 (3938, 3955, 3967, 3972, 3992, 4057, 4100, 4105, 4172, 4212, 4243,
+  5227, 5237, 5247, 5577, 5717). Measured: `flags868` is 0x34 in scene 3955 and 0x2C in scene
+  4006.
