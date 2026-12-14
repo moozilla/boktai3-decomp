@@ -6,9 +6,9 @@ void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, void *, void *, u32, 
 
 static inline void SetHeading(struct HresvelgrTravelActor *actor, s32 angle)
 {
-    actor->facing = angle;
-    actor->facing4 = SceneFacing_FourWay(actor->facing);
-    actor->facing8 = SceneFacing_EightWay(actor->facing);
+    actor->body.direction = angle;
+    actor->facing4 = SceneFacing_FourWay(actor->body.direction);
+    actor->facing8 = SceneFacing_EightWay(actor->body.direction);
 }
 
 static inline void RestoreHeading(struct HresvelgrTravelActor *actor)

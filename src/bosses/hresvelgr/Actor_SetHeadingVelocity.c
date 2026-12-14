@@ -3,5 +3,5 @@
 
 void Actor_SetHeadingVelocity(struct HresvelgrTravelActor *actor, s32 speed)
 {
-    ContactPosition_SetPolarOffset(&actor->velocity, actor->facing, speed);
+    ContactPosition_SetPolarOffset(&actor->body.motion, actor->body.direction, speed);
 }

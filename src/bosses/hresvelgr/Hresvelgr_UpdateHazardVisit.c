@@ -20,7 +20,7 @@ void Hresvelgr_UpdateHazardVisit(struct HresvelgrTravelActor *actor)
     if (actor->changed) {
         actor->changed = 0;
         gHresvelgrHazardIndex =
-            SolarRoot_FindNearestActiveEntry(actor->hazards, &actor->position, &actor->target);
+            SolarRoot_FindNearestActiveEntry(actor->hazards, &actor->body.position, &actor->target);
         if (gHresvelgrHazardIndex >= 0) {
             Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 4);
             ColliderActor_SetTargetPosition(actor, &actor->target);

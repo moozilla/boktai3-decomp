@@ -13,9 +13,9 @@ void Hresvelgr_UpdateTargetMotion(struct HresvelgrTravelActor *actor)
     if (actor->changed) {
         actor->changed = 0;
         ZeroFill8(&actor->delta);
-        actor->facing = actor->targetHeading;
-        actor->facing4 = SceneFacing_FourWay(actor->facing);
-        actor->facing8 = SceneFacing_EightWay(actor->facing);
+        actor->body.direction = actor->targetHeading;
+        actor->facing4 = SceneFacing_FourWay(actor->body.direction);
+        actor->facing8 = SceneFacing_EightWay(actor->body.direction);
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 0);
         Hresvelgr_SetRandomTravelTarget(actor);
     }

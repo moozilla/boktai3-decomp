@@ -7,7 +7,7 @@ void Actor_SetHeadingVelocity(struct HresvelgrTravelActor *, u32);
 static inline u8 OutsideBoundary(struct HresvelgrTravelActor *actor)
 {
     u8 outside = 0;
-    if (actor->position.x > 0x2000 || actor->position.z > 0x2000)
+    if (actor->body.position.x > 0x2000 || actor->body.position.z > 0x2000)
         outside = 1;
     return outside;
 }

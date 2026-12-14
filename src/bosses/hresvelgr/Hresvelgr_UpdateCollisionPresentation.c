@@ -124,11 +124,11 @@ void Hresvelgr_UpdateCollisionPresentation(struct HresvelgrTravelActor *actor)
             ColliderActor_UpdateCameraOffset(actor);
             goto cameraDone;
         }
-        Camera_SetOffset(8, &p2->position);
+        Camera_SetOffset(8, &p2->body.position);
     } else {
     defaultCamera:
         if (test(flags, 2)) {
-            Camera_SetOffset(8, &p2->position);
+            Camera_SetOffset(8, &p2->body.position);
         } else {
             actor->cameraState = 0;
             Camera_ResetOffset(8);

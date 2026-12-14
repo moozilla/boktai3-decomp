@@ -36,7 +36,7 @@ void ActorAction_PlayDescentSequence(struct HresvelgrTravelActor *actor)
                 Hresvelgr_SetActionAnimation(self, 1);
             }
             action->frame++;
-            if (self->position.y <= 0x340)
+            if (self->body.position.y <= 0x340)
                 ActionState_SetState(action, 4);
             break;
         case 4:

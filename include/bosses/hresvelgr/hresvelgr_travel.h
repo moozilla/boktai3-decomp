@@ -2,6 +2,8 @@
 #define GUARD_HRESVELGR_TRAVEL_H
 
 #include "engine/math/scene_vec.h"
+#include "engine/task.h"
+#include "scene/actor/scene_actor_components.h"
 #include "bosses/hresvelgr/boss_action_state.h"
 #include "engine/video/anim_sprite.h"
 #include "scene/collision/contact_collider.h"
@@ -10,12 +12,12 @@
 #define HRESVELGR_ANIMATION_COUNT 39 /* animations 1 and up are real */
 
 struct HresvelgrTravelActor {
-    u8 pad0[0x51];
-    u8 facing;
-    u8 pad52[2];
-    struct SceneVec position;
-    struct ContactPosition velocity; /* 0x5C: SceneActorBody.motion. */
-    u8 pad64[0x90 - 0x64];
+    struct Task task;
+    /* 0x18: no reader or writer found (the same gap as Ratatosk's). */
+    u8 unknown18[0x30];
+    /* 0x48: the scene-actor framework's body; direction (0x51) is the facing, motion (0x5C)
+     * the velocity. */
+    struct SceneActorBody body;
     u32 tick; /* 0x90: frames in the current behavior (read by the travel phases). */
     s16 health; /* 0x94 */
     u8 pad96[0x9A - 0x96];
@@ -41,7 +43,7 @@ struct HresvelgrTravelActor {
     void *callback;
     void *actionRequestCallback; /* 0x108 */
     struct Player *player;
-    struct SceneVec *origin;
+    struct ContactPosition *origin;
     s8 savedHeading;
     u8 pad115[0x5F];
     struct AnimSpriteResource animationData;
@@ -80,9 +82,9 @@ struct HresvelgrTravelActor {
     s16 travel;
     struct ContactPosition bodyOffset; /* 0x38C */
     struct SceneVec bodyRotation; /* 0x394 */
-    struct SceneVec target;
+    struct ContactPosition target; /* 0x39C */
     struct ContactPosition delta; /* 0x3A4: applied to velocity by the motion phases. */
-    struct SceneVec savedPosition; /* 0x3AC */
+    struct ContactPosition savedPosition; /* 0x3AC */
     u8 scaledShadow[0x6C];
     void *hazards; /* 0x420: growth hazard list visited by Hresvelgr_UpdateHazardVisit. */
     u16 normalPalette[16][16]; /* 0x424: copied from bank 0x2F0 at initialization. */
@@ -95,9 +97,9 @@ typedef char HresvelgrTravelActorSizeCheck[sizeof(struct HresvelgrTravelActor) =
 
 static inline void Hresvelgr_SetHeading(struct HresvelgrTravelActor *actor, u16 heading)
 {
-    actor->facing = heading;
-    actor->facing4 = SceneFacing_FourWay(actor->facing);
-    actor->facing8 = SceneFacing_EightWay(actor->facing);
+    actor->body.direction = heading;
+    actor->facing4 = SceneFacing_FourWay(actor->body.direction);
+    actor->facing8 = SceneFacing_EightWay(actor->body.direction);
 }
 
 static inline void Hresvelgr_ClearMotion(struct HresvelgrTravelActor *actor)

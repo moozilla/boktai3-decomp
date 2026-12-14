@@ -8,17 +8,18 @@ static inline void SetTravelTime(struct HresvelgrTravelActor *actor, u32 time)
     if ((u16)time <= 1)
         actor->travel = 2;
 }
-s32 ColliderActor_SetTargetPosition(struct HresvelgrTravelActor *actor, struct SceneVec *target)
+s32 ColliderActor_SetTargetPosition(struct HresvelgrTravelActor *actor,
+                                    struct ContactPosition *target)
 {
-    struct SceneVec delta;
-    struct SceneVec *out;
-    struct SceneVec *position;
+    struct ContactPosition delta;
+    struct ContactPosition *out;
+    struct ContactPosition *position;
     actor->target = *target;
-    actor->facing = (actor->side << 6) | 0x80u;
-    actor->facing4 = SceneFacing_FourWay(actor->facing);
-    actor->facing8 = SceneFacing_EightWay(actor->facing);
+    actor->body.direction = (actor->side << 6) | 0x80u;
+    actor->facing4 = SceneFacing_FourWay(actor->body.direction);
+    actor->facing8 = SceneFacing_EightWay(actor->body.direction);
     out = &delta;
-    position = &actor->position;
+    position = &actor->body.position;
     delta.x = target->x - position->x;
     out->y = target->y - position->y;
     out->z = target->z - position->z;

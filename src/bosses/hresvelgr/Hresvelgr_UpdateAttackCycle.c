@@ -130,7 +130,7 @@ void Hresvelgr_UpdateAttackCycle(struct HresvelgrTravelActor *actor)
                 Hresvelgr_SetActionAnimation(self, 1);
                 action->frame++;
             }
-            if (self->position.y <= 832)
+            if (self->body.position.y <= 832)
                 ActionState_SetState(action, 14);
             break;
         case 14:

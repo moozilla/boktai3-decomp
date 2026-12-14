@@ -14,8 +14,8 @@ void Hresvelgr_PlayDelayedReposition(struct HresvelgrTravelActor *actor)
         case 0:
             if (++action->frame > 119) {
                 Hresvelgr_RefreshTarget(actor);
-                actor->position = actor->target;
-                actor->position.y = 0x2000;
+                actor->body.position = actor->target;
+                actor->body.position.y = 0x2000;
                 ActionState_AdvanceState(action);
             }
             break;

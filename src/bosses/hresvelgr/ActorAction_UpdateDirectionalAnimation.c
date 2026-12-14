@@ -7,9 +7,9 @@ void Sound_PlaySong(u32);
 s32 Callback_InvokeActor(void *, void *);
 void ActorAction_UpdateDirectionalAnimation(struct HresvelgrTravelActor *actor)
 {
-    actor->facing = actor->targetHeading;
-    actor->facing4 = SceneFacing_FourWay(actor->facing);
-    actor->facing8 = SceneFacing_EightWay(actor->facing);
+    actor->body.direction = actor->targetHeading;
+    actor->facing4 = SceneFacing_FourWay(actor->body.direction);
+    actor->facing8 = SceneFacing_EightWay(actor->body.direction);
     Hresvelgr_SetFlags(actor, 0x200040);
     if (actor->changed) {
         actor->changed = 0;
