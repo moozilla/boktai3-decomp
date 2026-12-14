@@ -173,8 +173,11 @@ flags:
 `Count_DispatchCommands` reads the scene's queued commands (`struct CountCommand`) and maps
 command ids to script steps: for example the rematch's command 21 to `COUNT_SCRIPT_SPECIAL_POSE`,
 command 10 to `COUNT_SCRIPT_ANCHORED` and command 18 to `COUNT_SCRIPT_BLINK`
-(`tools/pilot/segments/ancient-tree-count-rematch.mjs`). `Count_TriggerBackgroundFlash`,
-`Count_QueueDefaultCommand` and `Count_TryQueueCommand` are script and link entry points.
+(`tools/pilot/segments/ancient-tree-count-rematch.mjs`). Scripts also drive the background
+flash directly: `Count_TriggerBackgroundFlash` starts, alternates (keyword `h`) or stops (`s`)
+it at once, while `Count_ScriptRequestFlash` (script command D968, same keywords) and
+`Count_TryRequestFlash` (a wireless-game item) only set `flashRequest`, which
+`Count_SelectAttack` serves before the next attack.
 
 ## Measured
 

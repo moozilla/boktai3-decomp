@@ -5,7 +5,7 @@
 struct Count *SceneActors_GetBySlot(int);
 int Script_GetKeywordValue(int, int);
 
-void Count_QueueDefaultCommand(void)
+void Count_ScriptRequestFlash(void)
 {
     struct Count *count = SceneActors_GetBySlot(0);
     if (count && count->backgroundFlash) {

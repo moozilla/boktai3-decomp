@@ -595,7 +595,7 @@ class ClassTests(unittest.TestCase):
         self._via_link('SceneMenu_UpdateRecords', 'ClockPanel_CaptureTime')
 
     def test_count_try_queue_command(self):
-        self._via_link('WirelessGameItems_PublishPendingEffects', 'Count_TryQueueCommand')
+        self._via_link('WirelessGameItems_PublishPendingEffects', 'Count_TryRequestFlash')
 
     def test_port_replaced_reads_port_units_and_skips_statics(self):
         with tempfile.TemporaryDirectory() as folder:

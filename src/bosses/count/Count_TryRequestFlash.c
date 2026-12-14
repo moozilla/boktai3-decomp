@@ -4,7 +4,7 @@
 
 struct Count *SceneActors_GetBySlot(int);
 
-int Count_TryQueueCommand(int value)
+int Count_TryRequestFlash(int value)
 {
     struct Count *count = SceneActors_GetBySlot(0);
     if (count && count->backgroundFlash && !count->flashRequest &&

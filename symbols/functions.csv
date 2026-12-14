@@ -1012,8 +1012,8 @@ addr,name,mode,confidence,source,notes
 08028DDC,Count_DecrementBarrierCount,thumb,low,src-alias,Called from breakable_barrier's timer-expiry path to tick down a per-vampire counter at the shared actor's offset 0x384
 08028DFC,Count_GetBarrierCount,thumb,low,src-alias,
 08028E18,Count_TriggerBackgroundFlash,thumb,low,src-alias,Reads two script keywords to pick immediately between three BackgroundFlash_* effects on the vampire's handle
-08028E6C,Count_TryQueueCommand,thumb,low,src-alias,"Queues command 1 with a caller-supplied argument on the idle vampire task, gated by a frame-rate throttle; returns success"
-08028EC0,Count_QueueDefaultCommand,thumb,low,src-alias,Picks command 3/1/2 from the same two script keywords as Count_TriggerBackgroundFlash but defers it via the command/argument fields instead of actin
+08028E6C,Count_TryRequestFlash,thumb,low,src-alias,"Asks the Count for the alternating background flash (flashRequest 1) of the given length, unless one is pending or the engine is paused; called by a wireless-game item effect; returns success"
+08028EC0,Count_ScriptRequestFlash,thumb,low,src-alias,"Script command D968: asks the Count to stop (keyword s, flashRequest 3), alternate (h, 1) or start (2) the background flash, unless a request is pending"
 08028F24,Count_Update,thumb,low,src-alias,Init callback wired up by Count_Create via Task_SetCallbacks; runs the vampire's sprite/anim/collider setup helpers
 08028F48,Count_Destroy,thumb,low,src-alias,"Destroy callback wired up by Count_Create via Task_SetCallbacks; tears down the vampire's collider, anim and scene-actor entry"
 08028F78,Count_InitFromScript,thumb,low,src-alias,
