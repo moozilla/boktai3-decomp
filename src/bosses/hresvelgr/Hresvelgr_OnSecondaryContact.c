@@ -1,54 +1,37 @@
 #include "global.h"
 #include "scene/collision/contact_actor.h"
 #include "scene/motion/scene_actor_turn.h"
-struct Hresvelgr {
-    u8 unknown0[0xBC];
-    u32 contactMask, contactFlags;
-    u8 unknownC4[0x1E];
-    u8 contactCue;
-    u8 unknownE3[0x231];
-    u16 responseValue;
-    u8 unknown316[2];
-    u16 contactBlocked;
-    u8 unknown31A[2];
-    u16 bodyContactMagnitude, contactMagnitude;
-    u16 bodyResponseFlags, responseFlags;
-    u8 unknown324[2];
-    u16 contactPending;
-    u8 contactSpecial, unknown329, contactDirection;
-    u8 unknown32B[0x4B];
-    s16 contactShift, bodyContactShift, contactParameter;
-};
+#include "bosses/hresvelgr/hresvelgr_travel.h"
 void Collision_CalculateDamageResponse(void *, void *);
 void PlayerStats_AddContactHundredths(void *, void *, u32);
 s32 Math_Atan2(s32, s32);
 void Hresvelgr_OnSecondaryContact(struct ContactCollider *a, struct ContactCollider *b,
-                                  struct Hresvelgr *actor)
+                                  struct HresvelgrTravelActor *actor)
 {
-    struct Hresvelgr *saved = actor;
+    struct HresvelgrTravelActor *saved = actor;
     u32 mask;
     u32 flags;
-    if (actor->contactBlocked == 0) {
+    if (actor->recoveryFrames == 0) {
         s32 magnitude, shift;
         u32 mask;
         Collision_CalculateDamageResponse(a, b);
         magnitude = b->cost;
-        shift = actor->contactShift;
-        actor->contactMagnitude = magnitude >= 0 ? magnitude >> shift : -(-magnitude >> shift);
-        actor->responseFlags = a->reactionFlags;
+        shift = actor->lowerBodyDamageShift;
+        actor->lowerBodyHitDamage = magnitude >= 0 ? magnitude >> shift : -(-magnitude >> shift);
+        actor->lowerBodyHitFlags = a->reactionFlags;
         if (SceneActorTurn_Flags(&a->flags, 0x100))
-            actor->contactDirection = a->direction;
+            actor->hitDirection = a->direction;
         else
-            actor->contactDirection = Math_Atan2(b->x - a->x, b->z - a->z);
+            actor->hitDirection = Math_Atan2(b->x - a->x, b->z - a->z);
         mask = a->statRewardFlags;
-        saved->contactMask = mask;
+        saved->base.hitStatRewardFlags = mask;
         flags = a->reactionFlags;
-        saved->contactFlags = flags;
-        PlayerStats_AddContactHundredths(a, b, saved->contactCue);
+        saved->base.hitReactionFlags = flags;
+        PlayerStats_AddContactHundredths(a, b, saved->base.contactHundredths);
         mask = 0x20;
         if (a->reactionFlags & mask)
-            actor->contactSpecial = 1;
-        actor->responseValue = a->responseValue;
-        PlayerStats_AddContactHundredths(a, b, actor->contactParameter);
+            actor->sparksPending = 1;
+        actor->invulnerabilityTimer = a->responseValue;
+        PlayerStats_AddContactHundredths(a, b, actor->hitContactHundredths);
     }
 }

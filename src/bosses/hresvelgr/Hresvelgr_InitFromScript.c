@@ -110,9 +110,9 @@ s32 Hresvelgr_InitFromScript(struct HresvelgrTravelActor *actor, s32 id)
     }
 
     if (Script_SeekToKeyword(0x61)) {
-        actor->unknown358 = Script_GetValue();
-        actor->unknown35A = Script_GetValue();
-        actor->unknown35C = Script_GetValue();
+        actor->attackPower = Script_GetValue();
+        actor->attackKnockback = Script_GetValue();
+        actor->attackInvincibility = Script_GetValue();
         actor->shotCount = Script_GetValue();
         actor->shotRange = Script_GetValue();
         actor->shotSpeed = Script_GetValue();
@@ -125,9 +125,9 @@ s32 Hresvelgr_InitFromScript(struct HresvelgrTravelActor *actor, s32 id)
         actor->releaseHeight = Script_GetValue();
         actor->backgroundState = Script_GetValue();
     } else {
-        actor->unknown358 = 50;
-        actor->unknown35A = 80;
-        actor->unknown35C = 60;
+        actor->attackPower = 50;
+        actor->attackKnockback = 80;
+        actor->attackInvincibility = 60;
         actor->shotCount = 8;
         actor->shotRange = 40;
         actor->shotSpeed = 15;

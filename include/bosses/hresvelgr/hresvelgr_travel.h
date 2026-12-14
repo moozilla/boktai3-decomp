@@ -123,8 +123,8 @@ struct HresvelgrTravelActor {
      * right by bodyDamageShift / lowerBodyDamageShift) and the hit's reaction flags.
      * Hresvelgr_ApplyContactDamage takes the body's, else the lower body's, and clears all
      * four. */
-    s16 bodyHitDamage, lowerBodyHitDamage;
-    s16 bodyHitFlags, lowerBodyHitFlags;
+    u16 bodyHitDamage, lowerBodyHitDamage;
+    u16 bodyHitFlags, lowerBodyHitFlags;
     /* 0x324: damage taken since the last flinch; a hit that takes it past flinchThreshold sets
      * flag 1 (Hresvelgr_ApplyContactDamage), which starts HRESVELGR_MOVE_FLINCH. Cleared when
      * Hresvelgr_SelectNextBehavior starts a table over. */
@@ -144,27 +144,33 @@ struct HresvelgrTravelActor {
     s16 turn; /* 0x334: signed heading change of the turning charge, chosen on contact. */
     u16 burstCount;
     struct SceneVec shotOffsets[4];
-    u16 unknown358, unknown35A, unknown35C;
+    /* 0x358: script keyword 'a' first three values (default 50, 80, 60): the attack
+     * collider's power, knockback power and invincibility frames
+     * (Hresvelgr_InitializeCollider, Collider_SetAttackProperties). */
+    s16 attackPower, attackKnockback, attackInvincibility;
     s16 shotCount, shotRange, shotSpeed; /* 0x35E: shot pool setup values */
     s16 effectCount, effectRange, effectLifetime;
     s16 projectileCount, projectileRange, projectileLifetime;
     s16 releaseHeight; /* 0x370: height passed to the released player's position request. */
     u16 backgroundState;
-    u16 flinchThreshold; /* 0x374: script keyword 's' fourth value (default 100); see flinchDamage. */
+    s16 flinchThreshold; /* 0x374: script keyword 's' fourth value (default 100); see flinchDamage. */
     /* 0x376: script keyword 's' second and third values: a hit on the lower body or the body
      * does its cost shifted right by this much (also given to Collider_SetBodyProperties,
      * and the lower body's as SceneActors_SetHealthLimits's extra health). */
     s16 lowerBodyDamageShift, bodyDamageShift;
     /* 0x37A: script keyword 's' sixth value: hundredths added to the hitting player's
      * contact statistics on a body hit, after base.contactHundredths. */
-    u16 hitContactHundredths;
+    s16 hitContactHundredths;
     u16 playerCount;
     u16 unknown37E, unknown380;
     u8 cameraState;
     u8 behaviorFinished;
     void *savedCallback;
     u8 savedPhase, savedAnimation;
-    s16 travel;
+    /* 0x38A: speed of a travel to `target`: the distance / 40.8 (at least 2), so a travel
+     * takes about 41 frames (Hresvelgr_SetTargetPosition, _RefreshTarget); also the
+     * arrival radius of Hresvelgr_UpdateTravel. */
+    u16 travelSpeed;
     struct ContactPosition bodyOffset;    /* 0x38C */
     struct SceneVec bodyRotation;         /* 0x394 */
     struct ContactPosition target;        /* 0x39C */

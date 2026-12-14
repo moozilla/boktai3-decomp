@@ -1,23 +1,18 @@
 #include "global.h"
 #include "engine/engine.h"
 #include "engine/math/scene_vec.h"
-struct Hresvelgr {
-    u8 unknown0[0x54];
-    struct SceneVec position;
-    u8 unknown5C[0x32B - 0x5C];
-    u8 side;
-};
+#include "bosses/hresvelgr/hresvelgr_travel.h"
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
-static inline s32 cellIndex(struct SceneVec *pos)
+static inline s32 cellIndex(const struct ContactPosition *pos)
 {
     s32 x = pos->x >> 8, z = pos->z >> 8;
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
         return 0;
     return gTerrainMap->rows[z] + x;
 }
-s32 Hresvelgr_HasAdjacentOverride(struct Hresvelgr *actor)
+s32 Hresvelgr_HasAdjacentOverride(struct HresvelgrTravelActor *actor)
 {
-    s32 cell = cellIndex(&actor->position);
+    s32 cell = cellIndex(&actor->base.body.position);
     s32 i;
     if (TerrainModifiers_FindCellOverride(cell, 0))
         return 1;

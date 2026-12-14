@@ -40,6 +40,6 @@ s32 Hresvelgr_RefreshTarget(struct HresvelgrTravelActor *p)
     obj->base.animationFacing4 = SceneFacing_FourWay(obj->base.body.direction);
     obj->base.animationFacing8 = SceneFacing_EightWay(obj->base.body.direction);
     Subtract(&v, &obj->base.body.position);
-    p->travel = Sqrt(v.x * v.x + v.z * v.z) * 0x274 / 0x6400;
+    p->travelSpeed = Sqrt(v.x * v.x + v.z * v.z) * 0x274 / 0x6400;
     /* The four travel-state calls discard the return register. */
 }

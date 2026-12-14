@@ -12,7 +12,7 @@ static inline void SetVector(struct SceneVec *v, s32 x, s32 y, s32 z)
     v->z = z;
 }
 
-void Hresvelgr_InitBodyCollider(struct HresvelgrTravelActor *actor, s32 mode)
+void Hresvelgr_InitBodyCollider(struct HresvelgrTravelActor *actor, s32 damageShift)
 {
     struct ContactCollider *collider = &actor->bodyColliders[0];
     struct SceneVec size;
@@ -28,6 +28,6 @@ void Hresvelgr_InitBodyCollider(struct HresvelgrTravelActor *actor, s32 mode)
     Collider_Init(collider, 0, 0x5101, 0, 16, &size, &offset);
     Collider_SetPosition(collider, &actor->base.body.position, 0);
     Collider_SetCallback(collider, Hresvelgr_OnBodyContact, actor);
-    Collider_SetBodyProperties(collider, mode, 0x810, 32);
+    Collider_SetBodyProperties(collider, damageShift, 0x810, 32);
     Collider_Refresh(collider);
 }

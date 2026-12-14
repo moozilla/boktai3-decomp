@@ -1,48 +1,33 @@
 #include "global.h"
+#include "bosses/hresvelgr/hresvelgr_travel.h"
 
-struct MotionPosition {
-    s16 x, y, z, pad;
-};
-struct Hresvelgr {
-    u8 unknown0[0xe4];
-    u32 unknownE4;
-    u8 unknownE8[0x22c];
-    u16 unknown314, unknown316, unknown318, unknown31A;
-    u8 unknown31C[8];
-    u16 unknown324, unknown326;
-    u8 unknown328[0xc];
-    u16 unknown334, unknown336;
-    struct MotionPosition radial[4];
-    u8 unknown358[0x2c];
-    u32 unknown384;
-};
 extern s16 gSineTable[];
 static inline s32 TruncateFixed(s32 value)
 {
     return value >= 0 ? value >> 12 : -(-value >> 12);
 }
-void Hresvelgr_InitializeRadialOffsets(struct Hresvelgr *actor)
+void Hresvelgr_InitializeRadialOffsets(struct HresvelgrTravelActor *actor)
 {
     s32 i;
     s32 radius;
-    actor->unknown334 = 0;
-    actor->unknown316 = 0;
-    actor->unknown384 = 0;
-    actor->unknown324 = 0;
-    actor->unknownE4 = 0;
-    actor->unknown314 = 0;
-    actor->unknown31A = 0;
+    actor->turn = 0;
+    actor->verticalSway = 0;
+    actor->savedCallback = 0;
+    actor->flinchDamage = 0;
+    actor->base.effectTimer = 0;
+    actor->invulnerabilityTimer = 0;
+    actor->sunlightCooldown = 0;
     i = 0;
     radius = 128;
     for (; i <= 3; i++) {
-        struct MotionPosition *position;
+        struct SceneVec *position;
         s32 angle;
         // actor + 0 * 8 first, then the field offset: as one expression
-        // (&actor->radial[0]) fold moves 0x338 into the index sum. angle as a
+        // (&actor->shotOffsets[i], 0x338) fold moves 0x338 into the index sum. angle as a
         // multiply (not 0 << 6) has fewer references, so position outranks
         // it in register allocation.
-        position = (struct MotionPosition *)(i * 8 + (u32)actor);
-        position = (struct MotionPosition *)((u8 *)position + 0x338);
+        position = (struct SceneVec *)(i * 8 + (u32)actor);
+        position = (struct SceneVec *)((u8 *)position + 0x338);
         angle = i * 64;
         position->x = TruncateFixed(gSineTable[(angle + 64) & 255] << 7);
         position->y = 0;
