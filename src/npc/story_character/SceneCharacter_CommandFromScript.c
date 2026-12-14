@@ -36,7 +36,7 @@ s32 SceneCharacter_CommandFromScript(void)
     s32 sound = 0x34;
     struct SceneActor *npc;
     struct SceneActorBody *body;
-    s32 speed;
+    s32 height;
     if (!gSceneActorListManager ||
         !(npc = Actor_FindById(gSceneActorListManager, Script_GetKeywordValue('n', 0))))
         return -1;
@@ -58,9 +58,9 @@ s32 SceneCharacter_CommandFromScript(void)
         x->bankA = sound;
         x->tag = 0;
         body = &npc->body;
-        speed = 400;
+        height = SCENE_CHARACTER_HEIGHT_DEFAULT;
         body->positionOffset.x = 0;
-        body->positionOffset.y = speed;
+        body->positionOffset.y = height;
         body->positionOffset.z = 0;
     }
     switch (Script_GetKeywordValue('i', 0)) {
@@ -95,9 +95,9 @@ s32 SceneCharacter_CommandFromScript(void)
                 npc->work.effects.tag = 1;
                 body = &npc->body;
                 {
-                    s32 speed = 0x210;
+                    s32 height = SCENE_CHARACTER_HEIGHT_FLOATING;
                     body->positionOffset.x = 0;
-                    body->positionOffset.y = speed;
+                    body->positionOffset.y = height;
                     body->positionOffset.z = 0;
                 }
                 SceneCharacter_SetCommandState(npc, 0x62);
@@ -117,9 +117,9 @@ s32 SceneCharacter_CommandFromScript(void)
                 npc->work.effects.tag = 1;
                 body = &npc->body;
                 {
-                    s32 speed = 0x210;
+                    s32 height = SCENE_CHARACTER_HEIGHT_FLOATING;
                     body->positionOffset.x = 0;
-                    body->positionOffset.y = speed;
+                    body->positionOffset.y = height;
                     body->positionOffset.z = 0;
                 }
                 SceneCharacter_SetCommandState(npc, 0x61);

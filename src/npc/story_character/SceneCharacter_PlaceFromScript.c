@@ -45,7 +45,7 @@ void SceneCharacter_PlaceFromScript(void)
     s32 k, palette, key, flags, behavior;
     s32 angle;
     struct DisplayAnimationKeyframes *keyframes;
-    s32 speed;
+    s32 height;
 
     struct SceneActor *npc;
     struct PackedContactVector position;
@@ -170,9 +170,9 @@ void SceneCharacter_PlaceFromScript(void)
                 struct SceneActorBody *body;
                 npc->work.effects.tag = 1;
                 body = &npc->body;
-                speed = 0x210;
+                height = SCENE_CHARACTER_HEIGHT_FLOATING;
                 body->positionOffset.x = 0;
-                body->positionOffset.y = speed;
+                body->positionOffset.y = height;
                 body->positionOffset.z = 0;
                 SceneCharacter_SetCommandState(npc, 0x62);
                 SceneCharacter_StartMotion(npc, SceneCharacter_IdleFaceTarget, 0x5E);
@@ -191,9 +191,9 @@ void SceneCharacter_PlaceFromScript(void)
                 npc->work.effects.tag = 1;
                 body = &npc->body;
                 {
-                    s32 speed = 0x210;
+                    s32 height = SCENE_CHARACTER_HEIGHT_FLOATING;
                     body->positionOffset.x = 0;
-                    body->positionOffset.y = speed;
+                    body->positionOffset.y = height;
                     body->positionOffset.z = 0;
                 }
                 SceneCharacter_SetCommandState(npc, 0x61);

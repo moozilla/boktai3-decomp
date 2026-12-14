@@ -5,7 +5,10 @@ Tags: #npc #actors #scene #scripts #animation #subsystems
 Code: `src/npc/` (431 functions). Read from the matched C on 2026-12-13/14. **Measured** means
 checked against the game: the cutscene scripts (`tools/assets/cutscenes.py`, who speaks
 before and after each command), the GCL place procs (`build/gcl/src`), or a render of the
-sprite animation (`tools/assets/sprites.py anims HASH OUT.png N...`). Everything else is a
+sprite animation (`tools/assets/sprites.py anims HASH OUT.png N...`). **Played** means seen in
+the emulator by the review (`notes/review/rv-read-npc_2026-12-14.md`): a probe on
+`SceneCharacter_UpdateDisplay` logged each character's kind, command state, motion handler,
+flags and position while a bank save or port-coverage recipe ran. Everything else is a
 reading of the code and says (low) where it is a guess.
 
 ## What lives where
@@ -22,7 +25,10 @@ reading of the code and says (low) where it is a guess.
 All four NPC families use one object, `struct SceneActor` (0x384 bytes,
 `include/npc/manager/scene_actor_lifecycle.h`). The bytes at 0x20..0x3F are a per-family
 work area, `union SceneActorWork`: `effects` (Phantom Sabata and Carmilla), `trinity`
-(Trinity's `dropHeight` and sun `orb`), `kuro` (Kuro's moves).
+(Trinity's `dropHeight` at 0x22 and sun `orb` at 0x24), `kuro` (Kuro's moves). The same
+bytes mean different things per family (0x24 is Trinity's orb pointer, Phantom Sabata's
+`orbId`, Kuro's `phase`); every reader first checks the kind or belongs to that family's
+motion table, so two meanings never meet on one actor.
 
 ## Scene characters
 
@@ -53,7 +59,7 @@ Trinity, 43), 528 floating (9 Carmilla; 29 Phantom Sabata while floating), else 
 | 5 | 0x12, `SceneCharacter_IdleTalkable` | talkable idle |
 | 6 | 0x62, `SceneCharacter_IdleFaceTarget` for Phantom Sabata, else 6 | |
 | 7 | 0x61, `SceneCharacter_IdleTalkablePose` for Phantom Sabata, else 0x12 | |
-| 8 | Zazie: 0x2A `Zazie_Doze`; Trinity: 0x4E `Trinity_LieFallen` | |
+| 8 | Zazie: 0x2A `Zazie_Doze`; Trinity: 0x4E `Trinity_LieFallen` | played: Zazie asleep on an inn bar stool (a Z every 64 frames, talkable without a cue); Trinity lying on the floor after the Count |
 
 `StoryCharacter_CreateFromScript` (key BD3D, model E02E only) is a second creator that no
 shipped script calls (measured: BD3D appears only as a `set_stage_palette` argument).
@@ -61,7 +67,12 @@ shipped script calls (measured: BD3D appears only as a `set_stage_palette` argum
 ### Kinds (enum SceneCharacterKind), measured
 
 Identities come from the speakers of the talk proc each place proc reaches, cutscene
-speech, and sprite renders.
+speech, and sprite renders. **Played** in San Miguel (bank saves 0017 and 0066, each building
+entered from the town map): the kind byte of every character on screen, checked against the
+speaker name when talked to (Lady, Marcello, Violet, Coffin Shopkeeper, Coach) or against who
+stands there (the shop clerks, Smith at the smithy, Ennio in the clock tower, Zazie asleep in
+the inn, the coffin bike in the garage). Where they stand: item shop 4, accessory shop 7,
+weapon shop 6, smithy 15, clock tower 25, inn 5/16/26, home 19/22, garage 24/43, library 8.
 
 | Kind | Character | Sprite | Placed by |
 |---|---|---|---|
@@ -81,7 +92,7 @@ speech, and sprite renders.
 | 28 | Trinity tied up | 35E3 variant 1 | 3592, 4339, 4914 |
 | 29 | Phantom Sabata (Django's sprite) | DE23 | 1731, 6172, 6587 |
 | 30-42 | unnamed townsfolk | DFCE | |
-| 43 | sequence figure | 2499 | |
+| 43 | the coffin bike parked in the San Miguel garage (played; drawn lying, height 200) | 2499 | |
 | 14, 17, 21, 23 | never placed (`SCENE_CHARACTER_UNPLACED_*`, named by sprite) | | |
 
 ### Two state machines
@@ -123,8 +134,8 @@ REPEAT (`Trinity_CommandFallAndLand`: motion 60, then 61).
 | 30 | by kind | `Carmilla_GestureSequence` (22), clerk 31 | | cs47 |
 | 65, 66, 67 | 20, 21, 22 | blinks 17, 18, 19 (continuous, slowing, accelerating) | Carmilla, Phantom Sabata, Otenko | |
 | 70 | 55 | `Trinity_TalkGesture` (53) | Trinity 19 uses | while she talks |
-| 71 | 56 | `Trinity_RaiseWhip` (54) | | cs26 "I'm gonna defeat you!" |
-| 72 | 57 | `Trinity_RunToTarget` (55) | | cs54, cs107 |
+| 71 | 56 | `Trinity_RaiseWhip` (54): anim 19 once, then she holds the whip up | | cs26 "I'm gonna defeat you!"; cs107 after the crack (played) |
+| 72 | 57 | `Trinity_RunToTarget` (55): runs at the target | | cs54, cs107 "Stop, Trinity!" (played) |
 | 73 | 58 | `Trinity_CrackWhip` (56) | | |
 | 74 | 59 / 82 | `Trinity_FallOnBackside` (57) / `TrinityBound_DropToGround` (78) | | |
 | 75 | 60 | `Trinity_KnockedDown` (58) | 17 uses | cs26 after the Count's blow |
@@ -163,7 +174,7 @@ package. Entries 0-3 are idle and walk in every table. Trinity (35E3), measured 
 | 4, 5 | 7, 8 | turn the head, hold the look | `Trinity_TurnToLook`, `_HoldLook` |
 | 6-8 | 11-13 | arm gesture loop | `Trinity_TalkGesture` |
 | 9 | 17 | run cycle | `Trinity_RunToTarget` |
-| 10-12 | 19-21 | draw and crack the whip | `Trinity_RaiseWhip`, `_CrackWhip` |
+| 10-12 | 19-21 | raise and crack the whip | `Trinity_RaiseWhip`, `_CrackWhip` |
 | 13-15 | 25-27 | fall onto her backside, sitting | `Trinity_FallOnBackside`, `_KnockedDown`, `_RecoverFromFall`, `_LieFallen` |
 | 16, 17 | 31, 32 | arms flailing in the air | `Trinity_FallFromSky`, `_LandFromFall`, `_DriftUp`, `_AscendInLight` |
 | 18-20 | 35-37 | crouched, rising | `Trinity_ComeTo`, `_StandUp` |
@@ -178,22 +189,24 @@ Phantom Sabata (DE23 variant 2): entries 4/5 = anims 472/471 (scarf held, scarf 
 
 `Actor_TickCallbacks` clears `flags` each frame; motions set them again.
 
-| Flag | Effect | Reader |
-|---|---|---|
-| 0x100 HIDDEN | drawable and shadow hidden this frame (the blinks) | `scene_actor_animation.c` |
-| 0x400 FREE_HEIGHT | height not snapped to the terrain (floating, falling) | `Actor_UpdateMovementAnimationAndEffects` |
-| 0x800 TALKABLE | the nearest scripted actor with it shows a cue; A runs its script | `scene_actor_animation.c` talk loop |
-| 0x1000 SOLID | bodies within 100 units are pushed out | `Actor_EmitTowardNearbyActors` |
-| 0x2000 NO_TALK_CUE | talkable without the cue | talk loop |
+| Flag | Effect | Reader | Played |
+|---|---|---|---|
+| 0x100 HIDDEN | drawable and shadow hidden this frame (the blinks) | `scene_actor_animation.c` | set by hidden idle, Carmilla's blink, `Trinity_AscendInLight` as she fades out |
+| 0x400 FREE_HEIGHT | height not snapped to the terrain (floating, falling) | `Actor_UpdateMovementAnimationAndEffects` | set while `Trinity_KnockedDown` throws her up (y 256 to 556) and `Trinity_DriftUp` lifts her |
+| 0x800 TALKABLE | the nearest scripted actor with it shows a cue; A runs its script | `scene_actor_animation.c` talk loop | set only near the character; a bubble appears and A opens its dialogue (Coach, Marcello, Lady, Violet) |
+| 0x1000 SOLID | bodies within 100 units are pushed out | `Actor_EmitTowardNearbyActors` | set by every idle townsperson; walking at the Lady stops 102 units from her |
+| 0x2000 NO_TALK_CUE | talkable without the cue | talk loop | set by `Zazie_Doze` (with TALKABLE) |
 
-`SceneCharacter_IdleTalkable` (motion 15) sets SOLID, and TALKABLE when
-`SceneCharacter_IsTargetNearAndFacing` holds and the `query` callback does not refuse.
+`SceneCharacter_IdleTalkable` (motion 15) sets SOLID every frame, and TALKABLE when
+`SceneCharacter_IsTargetNearAndFacing` holds and the `query` callback does not refuse. Every
+caller passes `checkAngle` 0, so only the distance box counts (`interactionRange` in x and z,
+255 in y); the facing test in that function is never used.
 
 ## Numbers a modder can change
 
 | Number | Where | Effect |
 |---|---|---|
-| 240 / 200 / 400 / 528 | `SceneCharacter_SetBodyHeight` (`SCENE_CHARACTER_HEIGHT_*`) | display height: child, lying, default, floating |
+| 240 / 200 / 400 / 528 | `SceneCharacter_SetBodyHeight` (`SCENE_CHARACTER_HEIGHT_*`) | display height: child, lying, default, floating. Phantom Sabata's floating height is also written directly by `SceneCharacter_PlaceFromScript` and `_CommandFromScript` (`-i 6`/`7`) and by command 103 in `SceneCharacter_DispatchCutsceneCommands`, all with the same constants |
 | 0x34 | `SceneCharacter_PlaceFromScript` | Phantom Sabata's default sound bank (`-C`) |
 | 0x400, 0x1000 | `StoryCharacter_CreateFromScriptEntry` | interrupt and proximity ranges of the unused BD3D character |
 | 8 per frame | `SceneCharacter_IdleFaceTarget` | turn speed toward the target |
@@ -206,7 +219,11 @@ Phantom Sabata (DE23 variant 2): entries 4/5 = anims 472/471 (scarf held, scarf 
 
 * The clerk, Zazie, Violet and Smith motions (motions 23-50) and the commands that reach
   them: no cutscene uses them; their renders are too small to read a gesture.
-* Bound Trinity's anims 44-48 (motions 75-78) are named from the code's shape only.
-* `Trinity_Wave` and the chart motions are readings of a render, not of play.
+* Bound Trinity's anims 44-48 (motions 75-78) are named from the code's shape only: no bank
+  save or recipe reached cutscenes 34, 36 or 89, where bound Trinity appears.
+* The chart motions (cutscene 81, started by proc 4311) were not played either; the object is
+  a reading of a render. `Trinity_Wave` was played (Nidhoggr and White Forest scenes): a
+  one-arm gesture to the side, not clearly a wave. `Trinity_CrouchBriefly` is a short dip.
+* Kind 26 (Luis) was only seen, not talked to: the man in the black hat in the inn.
 * Kuro, Otenko and the Sabata rider were not re-read in this pass; Kuro's private views were
   folded into `struct KuroMoveWork` (`animationGroup` 0 or 1 from its two creators).

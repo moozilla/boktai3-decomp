@@ -56,7 +56,7 @@ void SceneCharacter_DispatchCutsceneCommands(struct SceneActor *npc)
     struct SceneEventReceiver *receiver = &npc->receiver.queue;
     s32 i = 0;
     struct SceneActorBody *body;
-    s32 speed;
+    s32 height;
     if (i < receiver->count[gSceneEventDispatchState->phase])
         do {
             const struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
@@ -388,15 +388,15 @@ void SceneCharacter_DispatchCutsceneCommands(struct SceneActor *npc)
                         setState(npc, 93);
                         npc->commandEntered = 1;
                         body = &npc->body;
-                        speed = 528;
+                        height = SCENE_CHARACTER_HEIGHT_FLOATING;
                         body->positionOffset.x = 0;
-                        body->positionOffset.y = speed;
+                        body->positionOffset.y = height;
                         body->positionOffset.z = 0;
                     } else {
                         body = &npc->body;
-                        speed = 400;
+                        height = SCENE_CHARACTER_HEIGHT_DEFAULT;
                         body->positionOffset.x = 0;
-                        body->positionOffset.y = speed;
+                        body->positionOffset.y = height;
                         body->positionOffset.z = 0;
                     }
                     Trigger_ConsumePending(&npc->receiver.queue, 1);
