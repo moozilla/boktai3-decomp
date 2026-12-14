@@ -1,7 +1,13 @@
-"""One human-selected game tab and one outstanding command.
+"""One game tab and one outstanding command.
 
 The tab long-polls Studio while paired. A separate secret for local tools is
 only written to a private file in build/. Neither secret appears in a URL.
+
+A pairing outlives a reload of its tab: the page suspends it on pagehide and
+resumes it with the same tab key (kept in that tab's sessionStorage) once the
+game is running again. Studio keeps both keys in a second private file, so a
+restarted server accepts the same tab and client. A suspended pairing that
+nobody resumes expires after LIFETIME seconds, like a silent one.
 """
 import hmac
 import json
@@ -11,10 +17,12 @@ import secrets
 import threading
 import time
 
-SESSION = Path(__file__).resolve().parents[3] / "build/studio/play/session.json"
+# STUDIO_SESSION moves the client key file, so a test server never takes over a real pairing.
+SESSION = Path(os.environ.get("STUDIO_SESSION") or Path(__file__).resolve().parents[3] / "build/studio/play/session.json")
 LIFETIME = 35
 WAIT = 12
 TIMEOUT = 35
+OWNERS = ("person", "agent")
 
 
 class BridgeError(Exception):
@@ -25,22 +33,53 @@ def matches(expected, actual):
     return bool(expected and isinstance(actual, str) and actual.isascii() and hmac.compare_digest(expected, actual))
 
 
+def private_write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix("." + secrets.token_hex(6))
+    try:
+        with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
+            json.dump(data, f)
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 class Bridge:
     def __init__(self, port, path=SESSION):
         self.port = port
         self.path = path
+        self.state = path.with_name("bridge.json")
         self.lock = threading.Condition()
         self.tab = self.client = self.pending = None
+        self.owner = None
+        self.suspended = False
         self.seen = 0
+        self._restore()
+
+    def _restore(self):
+        """Adopt the pairing a previous server on this port left behind."""
+        try:
+            saved = json.loads(self.state.read_text())
+            client = json.loads(self.path.read_text())
+        except (FileNotFoundError, ValueError):
+            return
+        if (saved.get("port") == self.port == client.get("port") and saved.get("client") == client.get("key")
+                and isinstance(saved.get("tab"), str) and saved.get("owner") in OWNERS):
+            self.client, self.tab, self.owner = client["key"], saved["tab"], saved["owner"]
+            # The tab has to come back (resume) within the usual lifetime.
+            self.suspended = True
+            self.seen = time.monotonic()
 
     def _disconnect(self):
-        if self.client:
-            try:
-                if json.loads(self.path.read_text()).get("key") == self.client:
-                    self.path.unlink()
-            except (FileNotFoundError, ValueError):
-                pass
-        self.tab = self.client = self.pending = None
+        for path, field in ((self.path, "key"), (self.state, "client")):
+            if self.client:
+                try:
+                    if json.loads(path.read_text()).get(field) == self.client:
+                        path.unlink()
+                except (FileNotFoundError, ValueError):
+                    pass
+        self.tab = self.client = self.pending = self.owner = None
+        self.suspended = False
         self.lock.notify_all()
 
     def _require(self, expected, key):
@@ -50,30 +89,37 @@ class Bridge:
             self._disconnect()
             raise BridgeError("Pairing expired. Reconnect the game tab.")
 
-    def pair(self):
+    def _abandon(self, reason):
+        """Fail a command a vanished page had already received."""
+        if self.pending and self.pending["sent"] and "result" not in self.pending:
+            self.pending["result"] = {"error": reason}
+            self.lock.notify_all()
+
+    def pair(self, owner="person"):
+        if owner not in OWNERS:
+            raise BridgeError("Unknown pairing owner")
         with self.lock:
             self._disconnect()
-            self.path.parent.mkdir(parents=True, exist_ok=True)
             client = secrets.token_hex(32)
-            tmp = self.path.with_suffix("." + secrets.token_hex(6))
-            try:
-                with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
-                    json.dump({"port": self.port, "key": client}, f)
-                tmp.replace(self.path)
-            finally:
-                tmp.unlink(missing_ok=True)
-            self.client = client
-            self.tab = secrets.token_hex(32)
+            tab = secrets.token_hex(32)
+            private_write(self.path, {"port": self.port, "key": client})
+            private_write(self.state, {"port": self.port, "client": client, "tab": tab, "owner": owner})
+            self.client, self.tab, self.owner = client, tab, owner
             self.seen = time.monotonic()
             return {"key": self.tab}
 
     def poll(self, key):
         with self.lock:
             self._require(self.tab, key)
+            if self.suspended:
+                return {"resume": True}
             self.seen = time.monotonic()
-            self.lock.wait_for(lambda: self.tab != key or (self.pending and not self.pending["sent"]), WAIT)
+            self.lock.wait_for(lambda: self.tab != key or self.suspended
+                               or (self.pending and not self.pending["sent"]), WAIT)
             self._require(self.tab, key)
             self.seen = time.monotonic()
+            if self.suspended:
+                return {"resume": True}
             if not self.pending or self.pending["sent"]:
                 return {}
             self.pending["sent"] = True
@@ -88,6 +134,31 @@ class Bridge:
             self.pending["result"] = response
             self.lock.notify_all()
             return {}
+
+    def suspend(self, key):
+        """The page is unloading. Keep the pairing for a reload of the same tab."""
+        with self.lock:
+            self._require(self.tab, key)
+            self.suspended = True
+            self.seen = time.monotonic()
+            self._abandon("The game tab reloaded during this command. Check the game before retrying a change.")
+            self.lock.notify_all()
+            return {}
+
+    def resume(self, key):
+        with self.lock:
+            self._require(self.tab, key)
+            self.suspended = False
+            self.seen = time.monotonic()
+            self._abandon("The game tab reconnected during this command. Check the game before retrying a change.")
+            self.lock.notify_all()
+            return {"owner": self.owner}
+
+    def status(self, key):
+        with self.lock:
+            self._require(self.client, key)
+            return {"paired": True, "owner": self.owner, "suspended": self.suspended,
+                    "idle": round(time.monotonic() - self.seen, 1)}
 
     def call(self, key, command):
         with self.lock:
@@ -117,10 +188,18 @@ class Bridge:
         with self.lock:
             self._disconnect()
 
+    def shutdown(self):
+        """Studio is stopping. Keep the keys so a restarted server can adopt the pairing.
+
+        A waiting poll is left alone: it ends with the process, and the page
+        resumes once a new server answers."""
+        with self.lock:
+            self._abandon("Studio stopped during this command. Check the game before retrying a change.")
+
 
 def route(h, local_page):
     op = h.path.rsplit("/", 1)[-1]
-    if op == "call":
+    if op in ("call", "status"):
         # The CLI sends a secret, never browser cookies. No cross-origin
         # access, local-page token or arbitrary HTTP method is accepted.
         if (h.headers.get("Host") != f"127.0.0.1:{h.server.server_port}"
@@ -138,15 +217,21 @@ def route(h, local_page):
         key = body.get("key")
         b = h.server.play_bridge
         if op == "pair":
-            response = b.pair()
+            response = b.pair(body.get("owner", "person"))
         elif op == "poll":
             response = b.poll(key)
         elif op == "result":
             response = b.result(key, body["id"], body["result"])
+        elif op == "suspend":
+            response = b.suspend(key)
+        elif op == "resume":
+            response = b.resume(key)
         elif op == "leave":
             response = b.leave(key)
         elif op == "call":
             response = b.call(key, body["command"])
+        elif op == "status":
+            response = b.status(key)
         else:
             return h.send(404, {"error": "Unknown agent request"})
         h.send(200, response)

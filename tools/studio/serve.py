@@ -787,7 +787,7 @@ def main():
     try:
         srv.serve_forever()
     finally:
-        srv.play_bridge.close()
+        srv.play_bridge.shutdown()
 
 
 if __name__ == "__main__":

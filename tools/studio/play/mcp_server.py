@@ -1,19 +1,28 @@
-"""Drive the currently paired Studio tab over local MCP stdio.
+"""Drive a Studio game tab over local MCP stdio.
 
     build/venv/bin/python tools/studio/play/mcp_server.py
     build/venv/bin/python tools/studio/play/mcp_server.py call '{"action":"view"}'
+    build/venv/bin/python tools/studio/play/mcp_server.py start [SAVE]
 
 The browser supplies all game data and screenshots. The transport exposes
 named game operations only. Installing scripts can change the running game.
 JavaScript mods run in a separate Wasm guest with game controls and JSON data.
 The tools cannot run shell commands, browse arbitrary files or edit a battery save.
+
+With no paired tab the first tool call opens one itself (agent_session.py):
+Studio on STUDIO_PORT (default 8642, started if nothing answers) and a
+headless Chrome tab on Play and edit, paired without a click. Set
+STUDIO_AUTOSTART=0 to require a person's tab instead.
 """
+import atexit
 import http.client
 import json
+import os
 from pathlib import Path
 import sys
 
-SESSION = Path(__file__).resolve().parents[3] / "build/studio/play/session.json"
+# STUDIO_SESSION moves the client key file, so a test server never takes over a real pairing.
+SESSION = Path(os.environ.get("STUDIO_SESSION") or Path(__file__).resolve().parents[3] / "build/studio/play/session.json")
 PROTOCOLS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 
 
@@ -41,6 +50,13 @@ POINT = {"type": "array", "minItems": 2, "maxItems": 2, "items": NUMBER}
 CUE = schema({"actor": TEXT, "at": NUMBER, "to": POINT, "over": NUMBER, "pose": TEXT,
               "visible": BOOL, "flip": BOOL, "remove": BOOL}, ["actor", "at"])
 TOOLS = {
+    "studio_session": ("Start, inspect, show or stop the game session without a person. start opens Studio and a "
+                       "headless Play tab (optionally at a save such as 0070.sav) and pairs it. A person's paired tab "
+                       "is used as is. prepare builds the browser port once (about 4 minutes). show replays the "
+                       "current take in a visible window a person can watch and play, still paired. Any other tool "
+                       "starts a session on first use.",
+                       schema({"action": choice("status", "start", "show", "stop"), "save": TEXT,
+                               "visible": BOOL, "prepare": BOOL, "fresh": BOOL}, ["action"]), "session"),
     "studio_course": ("Read one Coffin Bike layout and its trial scripts. IDs 2193..2213 odd and 2218. "
                       "Columns select 32-pixel terrain pages, events use 8-pixel cells.",
                       schema({"id": NUMBER}, ["id"]), "course"),
@@ -285,22 +301,97 @@ TOOLS = {
 }
 
 
-def command(body):
+class NotPaired(ValueError):
+    pass
+
+
+def request(op, body):
     try:
         info = json.loads(SESSION.read_text())
         client = http.client.HTTPConnection("127.0.0.1", int(info["port"]), timeout=42)
         try:
-            payload = json.dumps({"key": info["key"], "command": body}, allow_nan=False)
-            client.request("POST", "/api/play/agent/call", payload, {"Content-Type": "application/json"})
+            payload = json.dumps({"key": info["key"], **body}, allow_nan=False)
+            client.request("POST", "/api/play/agent/" + op, payload, {"Content-Type": "application/json"})
             reply = client.getresponse()
             result = json.loads(reply.read(1024 * 1024))
         finally:
             client.close()
     except (OSError, KeyError, http.client.HTTPException, ValueError) as exc:
-        raise ValueError("Open Studio → Live → Play and edit, then click Connect agent.") from exc
+        raise NotPaired("Open Studio → Live → Play and edit, then click Connect agent, "
+                        "or call studio_session with action start.") from exc
     if "error" in result:
-        raise ValueError(result["error"])
+        error = result["error"]
+        if error.startswith(("No paired game", "Pairing expired")):
+            raise NotPaired(error)
+        raise ValueError(error)
     return result
+
+
+def command(body):
+    return request("call", {"command": body})
+
+
+_session = None
+
+
+def agent_session():
+    global _session
+    if _session is None:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from agent_session import Session
+        _session = Session()
+        atexit.register(_session.exit)
+    return _session
+
+
+def status():
+    try:
+        return request("status", {})
+    except NotPaired as exc:
+        return {"paired": False, "message": str(exc)}
+
+
+def session_tool(arguments):
+    action = arguments["action"]
+    if action == "status":
+        return status()
+    session = agent_session()
+    if action == "stop":
+        return session.stop()
+    if action == "show":
+        # The take (save, inputs, script edits) replays in the window, as studio_try_take does.
+        project = command({"action": "take", "project": True}).get("project")
+        if not project:
+            raise ValueError("This game has no take to hand over. Open a checkpoint first.")
+        session.window(project.get("save") or "fresh")
+        command({"action": "try_project", "project": project, "discard": True})
+        played = command({"action": "demonstrate", "fast": True})
+        session.close_browser(False)
+        return {**status(), "browser": "visible", "inputs": played.get("recording"),
+                "different": (played.get("playback") or {}).get("different"),
+                "note": "A person can watch and play in the window. Live RAM edits and kept frames stay behind."}
+    current = status()
+    if current.get("paired") and not current.get("suspended") and not arguments.get("save") \
+            and not arguments.get("fresh"):
+        return {**current, "ready": True, "message": "Already paired. Use studio_view."}
+    result = session.start(save=arguments.get("save"), visible=bool(arguments.get("visible")),
+                           prepare=bool(arguments.get("prepare")), fresh=bool(arguments.get("fresh")))
+    if result.get("ready"):
+        command({"action": "pause"})
+    return result
+
+
+def forward(body):
+    """Send a command, opening an agent-owned session first when nothing is paired."""
+    try:
+        return command(body)
+    except NotPaired:
+        if os.environ.get("STUDIO_AUTOSTART") == "0":
+            raise
+    started = session_tool({"action": "start"})
+    if not started.get("ready"):
+        raise ValueError(started.get("message", "Studio could not start a game"))
+    return command(body)
 
 
 def call_tool(name, arguments):
@@ -315,7 +406,10 @@ def call_tool(name, arguments):
         action = arguments["action"]
         if action not in spec["properties"]["action"]["enum"]:
             raise ValueError("Unknown action")
-    result = command({**arguments, "action": action})
+    if action == "session":
+        result = session_tool(arguments)
+    else:
+        result = forward({**arguments, "action": action})
     image = result.pop("image", None)
     blocks = [{"type": "text", "text": json.dumps(result, ensure_ascii=False, separators=(",", ":"))}]
     if image:
@@ -358,10 +452,14 @@ def error(request_id, code, text):
 
 def main():
     if len(sys.argv) > 1:
-        if len(sys.argv) != 3 or sys.argv[1] != "call":
-            sys.exit(__doc__)
         try:
-            print(json.dumps(command(json.loads(sys.argv[2])), ensure_ascii=False))
+            if sys.argv[1] == "call" and len(sys.argv) == 3:
+                print(json.dumps(forward(json.loads(sys.argv[2])), ensure_ascii=False))
+            elif sys.argv[1] == "start" and len(sys.argv) <= 3:
+                args = {"action": "start", **({"save": sys.argv[2]} if len(sys.argv) == 3 else {})}
+                print(json.dumps(session_tool(args), ensure_ascii=False))
+            else:
+                sys.exit(__doc__)
         except ValueError as exc:
             sys.exit(str(exc))
         return

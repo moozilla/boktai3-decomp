@@ -641,7 +641,10 @@ async function main() {
   const incoming = new URL(location.href).searchParams.get('project');
   const pick = requested === 'fresh' ? null : requested || catalog.checkpoints.find(c => c.name === '0070.sav')?.name || catalog.checkpoints[0]?.name;
   await execute({ action: 'open', save: pick });
-  window.studioGame = { command: execute, get frame() { return session.frame; } };
+  // Browser tests and the MCP server's own session pair through this, not a click.
+  window.studioGame = { command: execute, connect, get frame() { return session.frame; },
+    get paired() { return !!pairing; } };
+  await reconnect();
   const local = new URL(location.href).searchParams.get('local');
   run(async () => {
     const { projects } = await execute({ action: 'library' });
@@ -725,7 +728,7 @@ const agentLabels = {
 };
 async function bridge(action, payload) {
   const r = await fetch('/api/play/agent/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload), keepalive: action === 'leave' });
+    body: JSON.stringify(payload), keepalive: action === 'leave' || action === 'suspend' });
   const body = await r.json();
   if (!r.ok) throw new Error(body.error || 'Could not reach Studio');
   return body;
@@ -738,12 +741,37 @@ function showPairing(key) {
   $('connect').lastChild.textContent = key ? 'Agent connected' : 'Connect agent';
   $('activity-text').textContent = 'Ready for a command';
 }
+const PAIRED = 'studio-agent-key';
 async function disconnect() {
   const key = pairing;
   if (!key) return;
+  sessionStorage.removeItem(PAIRED);
   showPairing(null);
   if (session.ready) session.command({ action: 'pause' }).catch(() => {});
   await bridge('leave', { key }).catch(() => {});
+}
+// A reload of this tab, or a Studio restart, keeps the pairing: the page
+// suspends it on pagehide and resumes it with the key this tab keeps.
+async function connect(owner = 'person') {
+  const { key } = await bridge('pair', { owner });
+  sessionStorage.setItem(PAIRED, key);
+  showPairing(key);
+  listen(key);
+  return { paired: true, owner };
+}
+async function reconnect() {
+  const key = sessionStorage.getItem(PAIRED);
+  if (!key || pairing) return false;
+  try {
+    await bridge('resume', { key });
+  } catch (e) {
+    sessionStorage.removeItem(PAIRED);
+    if (!(e instanceof TypeError)) toast(e.message + '. Reconnect to share this tab.', true);
+    return false;
+  }
+  showPairing(key);
+  listen(key);
+  return true;
 }
 async function agentCommand(cmd) {
   if (!cmd || !Object.hasOwn(agentLabels, cmd.action)) throw new Error('Unknown Studio action');
@@ -779,7 +807,8 @@ async function agentCommand(cmd) {
 async function listen(key) {
   try {
     while (pairing === key) {
-      const { id, command } = await bridge('poll', { key });
+      const { id, command, resume } = await bridge('poll', { key });
+      if (resume && pairing === key) await bridge('resume', { key });
       if (!id || pairing !== key) continue;
       let result;
       try { result = await agentCommand(command); }
@@ -787,7 +816,17 @@ async function listen(key) {
       if (pairing === key) await bridge('result', { key, id, result });
     }
   } catch (e) {
+    if (pairing !== key) return;
+    // Studio itself went away (a restart): wait for it and resume.
+    for (let i = 0; e instanceof TypeError && i < 60 && pairing === key; i++) {
+      await new Promise(done => setTimeout(done, 1000));
+      try {
+        await bridge('resume', { key });
+        return listen(key);
+      } catch (again) { e = again; }
+    }
     if (pairing === key) {
+      sessionStorage.removeItem(PAIRED);
       showPairing(null);
       toast(e.message + '. Reconnect to share this tab.', true);
     }
@@ -803,11 +842,14 @@ $('copy').onclick = run(async () => {
   $('copy').textContent = 'Copied';
 });
 $('allow').onclick = run(async () => {
-  const { key } = await bridge('pair', {});
+  await connect('person');
   $('pair').close();
-  showPairing(key);
-  listen(key);
 });
 $('takeover').onclick = run(disconnect);
-addEventListener('pagehide', disconnect);
+addEventListener('pagehide', () => {
+  if (pairing) bridge('suspend', { key: pairing }).catch(() => {});
+});
+addEventListener('pageshow', e => {
+  if (e.persisted && pairing) bridge('resume', { key: pairing }).catch(() => {});
+});
 main().catch(report);
