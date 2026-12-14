@@ -398,7 +398,7 @@ instructions in runs of 8 or more: start from that C (`relatives.py ADDR --c`).
 | `0809D044`  | 44 | `SceneActorControl_ResetCollisionPhase` | 59% | 16 |
 | `081EC7D8`  | 200 | `sub_081E8374` | 59% | 118 |
 | `08148608`  | 195 | `NidhoggrDuelMinion_UpdateActive` | 59% | 115 |
-| `08152A5C`  | 221 | `TutorialOtenko_MoveAlongScriptedCurve` | 59% | 80 |
+| `08152A5C`  | 221 | `TutorialOtenko_FlyToPoint` | 59% | 80 |
 | `08241350`  | 196 | `NidhoggrDuelMinion_UpdateActive` | 59% | 115 |
 | `08155008`  | 783 | `NidhoggrDuelMinion_UpdateActive` | 59% | 116 |
 | `080D6114`  | 128 | `SceneActorReaction_PlayStaggerBurst` | 59% | 29 |
@@ -416,7 +416,7 @@ instructions in runs of 8 or more: start from that C (`relatives.py ADDR --c`).
 | `0808F1C4`  | 93 | `SceneActorControl_CompleteScriptedResponse` | 58% | 42 |
 | `081CC64C`  | 31 | `sub_081C674C` | 58% | 10 |
 | `080BD1F0`  | 2991 | `sub_08201388` | 58% | 44 |
-| `08154AF0`  | 224 | `TutorialOtenko_MoveAlongScriptedCurve` | 58% | 80 |
+| `08154AF0`  | 224 | `TutorialOtenko_FlyToPoint` | 58% | 80 |
 | `08098660`  | 57 | `SceneActorControl_RequestVisibility` | 58% | 33 |
 | `080ED3FC`  | 57 | `SceneActorReaction_BeginFadedState` | 58% | 21 |
 | `080C2F3C`  | 135 | `sub_080E1D48` | 58% | 21 |
@@ -487,8 +487,8 @@ instructions in runs of 8 or more: start from that C (`relatives.py ADDR --c`).
 | `0817A23C`  | 102 | `TetherActor_BlockPlayerAcrossTerrain` | 55% | 28 |
 | `081DA0B4`  | 82 | `MotionPool_InitializeSlot` | 55% | 16 |
 | `082384C8`  | 31 | `sub_0813B154` | 55% | 17 |
-| `081B5454`  | 228 | `TutorialOtenko_MoveAlongScriptedCurve` | 55% | 59 |
-| `081E728C`  | 703 | `TutorialOtenko_MoveAlongCurveToRest` | 55% | 125 |
+| `081B5454`  | 228 | `TutorialOtenko_FlyToPoint` | 55% | 59 |
+| `081E728C`  | 703 | `TutorialOtenko_FlyToRest` | 55% | 125 |
 | `0809F174`  | 234 | `SceneActorControl_ConvergeSavedMotion` | 55% | 81 |
 | `080B8D14`  | 64 | `SceneActorControl_TickHiddenResponse` | 55% | 25 |
 | `080A0158`  | 236 | `AnimatedHazard_CreateProximity` | 55% | 86 |

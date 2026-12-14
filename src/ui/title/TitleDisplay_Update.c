@@ -23,8 +23,8 @@ void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 void Palette_InterpolateBanks(void *, void *, void *, s32, s32);
 s32 Mod(s32, s32);
 void TimeDisplay_SetSelectionKeyframe(void *);
-void TutorialOtenko_HideAuxiliarySprites(void *);
-void TutorialOtenko_UpdatePairedSpriteAnimation(void *);
+void TimeDisplay_ShowPairedSprites(void *);
+void TimeDisplay_UpdatePairedSprites(void *);
 void Anim_LoadKeyframe(void *, void *, u16, s32);
 void TimeDisplay_HideAnimatedObjects(void *);
 void Script_Call(void *, void *);
@@ -204,7 +204,7 @@ void TitleDisplay_Update(struct Display *p)
                 p->state = 8;
                 p->widgets[2].flags &= ~1;
                 TimeDisplay_SetSelectionKeyframe(p);
-                TutorialOtenko_HideAuxiliarySprites(p);
+                TimeDisplay_ShowPairedSprites(p);
             } else if (Mod(p->stateTimer, 4) == 0) {
                 if (p->widgets[2].flags & 1)
                     p->widgets[2].flags &= ~1;
@@ -258,7 +258,7 @@ void TitleDisplay_Update(struct Display *p)
                     break;
                 }
             }
-            TutorialOtenko_UpdatePairedSpriteAnimation(p);
+            TimeDisplay_UpdatePairedSprites(p);
             p->idleTimer++;
             break;
         case 9:
@@ -269,7 +269,7 @@ void TitleDisplay_Update(struct Display *p)
             p->state = 10;
             break;
         case 10:
-            TutorialOtenko_UpdatePairedSpriteAnimation(p);
+            TimeDisplay_UpdatePairedSprites(p);
             if (p->stateTimer <= 4) {
                 Anim_LoadKeyframe(&p->widgets[5], p->keyframes, 6, 0);
             }
@@ -292,7 +292,7 @@ void TitleDisplay_Update(struct Display *p)
             p->state = 12;
             break;
         case 12:
-            TutorialOtenko_UpdatePairedSpriteAnimation(p);
+            TimeDisplay_UpdatePairedSprites(p);
             if (p->stateTimer <= 4) {
                 Anim_LoadKeyframe(&p->widgets[4], p->keyframes, 10, 0);
             }

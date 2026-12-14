@@ -171,22 +171,22 @@ SPECS['save-request'] = {
 }
 
 # The scripted Otenko controller in the field: the first command creates it
-# (TutorialOtenko_EnsureController), each later one sets its mode and phase, checked
+# (TutorialOtenko_GetOrCreate), each later one sets its mode and phase, checked
 # one and fifteen polls later through staged-otenko-v1.
 _OTENKO = [  # key, function, positional operands, keywords
-    (0xB50D, 'TutorialOtenko_GetFacingDirection', (), {}),
-    (0x69CD, 'TutorialOtenko_SetFacingAndIdle', (0xBB34,), {'d': 3}),
-    (0x225B, 'TutorialOtenko_BeginAnimationPhaseFour', (), {}),
-    (0x3E17, 'TutorialOtenko_BeginAnimationPhaseEight', (), {}),
-    (0xAB9C, 'TutorialOtenko_BeginScriptedAnimationPhaseNine', (), {'s': 1}),
-    (0x48B3, 'TutorialOtenko_SetSpritePriorityFromScript', (), {'p': 1}),
-    (0x3D17, 'TutorialOtenko_BeginCurveToPosition', (0xBB34,), {'t': [100, 0, 100]}),
-    (0xD0CE, 'TutorialOtenko_BeginCurveToRest', (0xBB34,), {}),
-    (0x7F67, 'TutorialOtenko_BeginFadeAnimation', (0xBB34,), {}),
-    (0x7F44, 'TutorialOtenko_BeginReverseFadeAnimation', (0xBB34,), {}),
-    (0x5276, 'TutorialOtenko_BeginPositionedEffect', (), {}),
-    (0xD169, 'TutorialOtenko_BeginRadialBurst', (), {}),
-    (0xA3B3, 'TutorialOtenko_BeginHide', (), {}),
+    (0xB50D, 'TutorialOtenko_GetFacingFromScript', (), {}),
+    (0x69CD, 'TutorialOtenko_HoverFacingFromScript', (0xBB34,), {'d': 3}),
+    (0x225B, 'TutorialOtenko_SternFromScript', (), {}),
+    (0x3E17, 'TutorialOtenko_SurpriseFromScript', (), {}),
+    (0xAB9C, 'TutorialOtenko_VanishFromScript', (), {'s': 1}),
+    (0x48B3, 'TutorialOtenko_SetPriorityFromScript', (), {'p': 1}),
+    (0x3D17, 'TutorialOtenko_WalkToFromScript', (0xBB34,), {'t': [100, 0, 100]}),
+    (0xD0CE, 'TutorialOtenko_FlyToRestFromScript', (0xBB34,), {}),
+    (0x7F67, 'TutorialOtenko_PaletteFadeFromScript', (0xBB34,), {}),
+    (0x7F44, 'TutorialOtenko_PaletteFadeBackFromScript', (0xBB34,), {}),
+    (0x5276, 'TutorialOtenko_GlowAtFromScript', (), {}),
+    (0xD169, 'TutorialOtenko_BurstFromScript', (), {}),
+    (0xA3B3, 'TutorialOtenko_HideFromScript', (), {}),
 ]
 
 SPECS['otenko-controller'] = {
@@ -259,7 +259,7 @@ SPECS['absent-object-commands-b'] = {
 
 # An Otenko interaction child (A3AA) placed in front of the player (probed at
 # 1664, 256, 3206 in scene 5846): the controller enters mode 1 phase 1 (modePhase 0x11) and
-# runs the child each frame. A presses in front of it did not pass TutorialOtenko_TryInteraction.
+# runs the child each frame. A presses in front of it did not pass TutorialOtenkoMarker_TryActivate.
 _PLAYER = (1664, 256, 3206)
 SPECS['otenko-interaction'] = {
     'checkpoint': QUIET,
@@ -273,7 +273,7 @@ SPECS['otenko-interaction'] = {
 }
 
 # The same child with input after the player takes input (settle 800): a one-frame tap of each
-# direction (the facing TutorialOtenko_TryInteraction compares with gGameState+0x85E), then A.
+# direction (the facing TutorialOtenkoMarker_TryActivate compares with gGameState+0x85E), then A.
 SPECS['otenko-interaction-input'] = {
     **SPECS['otenko-interaction'], 'settle': 800,
     'steps': [{**SPECS['otenko-interaction']['steps'][0], 'observe': [1, 30, 100, 200, 300]}],
@@ -804,9 +804,9 @@ SPECS['npc-kuro-states'] = npc_spec('0000', [
     (KURO, 37), (KURO, 39), (KURO, 42, 1344, 192, 1100), (KURO, 43, 1344, 256, 1100, 1400, 256, 1000, 40),
     (KURO, 44), (KURO, 45), (KURO, 36, 1300, 256, 1000)], create=[cmd(0xD774, n=KURO, p=[1376, 256, 1024], d=64, i=0)])
 
-# The scripted Otenko controller's motion phases (TutorialOtenko_UpdateMotionPhase, table
+# The scripted Otenko controller's motion phases (TutorialOtenko_UpdateMotion, table
 # 08613CF4, mode 2) that the 'otenko-controller' recipe did not reach:
-# TutorialOtenko_ConfigureFromScript (5B01, the boot tutorial's settings: resource 9D13,
+# TutorialOtenko_SetupFromScript (5B01, the boot tutorial's settings: resource 9D13,
 # -p 60,140,0) with -s 1, 2, 3 and 4 selects phases 1 (appearance), 2 (compact entry),
 # 3 (projected entry) and 5 (shadowed rest); a reverse fade (7F44) left to finish its fifty
 # updates moves to phase 13 (notifying).

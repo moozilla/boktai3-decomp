@@ -610,8 +610,8 @@
   "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
   {
    "notShown": [
-    "TutorialOtenko_BeginAnimationPhaseSeven",
-    "TutorialOtenko_UpdateRotatingAnimation8"
+    "TutorialOtenko_DismayFromScript",
+    "TutorialOtenko_Dismay"
    ]
   }
  ],
@@ -2184,8 +2184,8 @@
     "TimedEffect_UpdateManager",
     "TimedPresentation_Destroy",
     "TitleDisplay_Destroy",
-    "TutorialOtenko_HideAuxiliarySprites",
-    "TutorialOtenko_UpdatePairedSpriteAnimation",
+    "TimeDisplay_ShowPairedSprites",
+    "TimeDisplay_UpdatePairedSprites",
     "VanargandAfterimagePool_FindFreeSlot",
     "VanargandAfterimagePool_ReleaseSlot",
     "VanargandPair_InitAuxiliarySprite",
@@ -3154,13 +3154,13 @@
    "notShown": [
     "TutorialOtenkoPalette_BeginFade",
     "TutorialOtenkoPalette_UpdateFadeAndNotify",
-    "TutorialOtenko_BeginScriptedAnimationPhaseNine",
-    "TutorialOtenko_InitPaletteEffectPose",
-    "TutorialOtenko_SetSpritePriorityFromScript",
-    "TutorialOtenko_UpdateBlinkBurstDisappearance",
-    "TutorialOtenko_UpdateFadeAnimation",
-    "TutorialOtenko_UpdateRotatingAnimation5",
-    "TutorialOtenko_UpdateRotatingAnimation9"
+    "TutorialOtenko_VanishFromScript",
+    "TutorialOtenko_Glow",
+    "TutorialOtenko_SetPriorityFromScript",
+    "TutorialOtenko_BlinkAndBurst",
+    "TutorialOtenko_PaletteFade",
+    "TutorialOtenko_Stern",
+    "TutorialOtenko_Surprise"
    ]
   }
  ],
@@ -3169,9 +3169,9 @@
   "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
   {
    "notShown": [
-    "TutorialOtenko_BeginInteractionSoundSequence",
-    "TutorialOtenko_InitInteractionSoundDelay",
-    "TutorialOtenko_UpdateInteractionSoundDelay"
+    "TutorialOtenko_StartJingle",
+    "TutorialOtenko_StartJingleDelay",
+    "TutorialOtenko_UpdateJingleDelay"
    ]
   }
  ],
@@ -3180,7 +3180,7 @@
   "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
   {
    "notShown": [
-    "TutorialOtenko_UpdateNotifyingAnimation"
+    "TutorialOtenko_Signal"
    ]
   }
  ],

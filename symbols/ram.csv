@@ -150,7 +150,7 @@ addr,name,size,kind,decl,header,confidence,notes
 02000388,gScriptPromptSettings,14,object,extern struct ScriptPromptSettings gScriptPromptSettings;,include/engine/ram.h,low,
 020003A0,gListMenuParameters,1C,object,extern struct ListMenuParameters gListMenuParameters;,include/ui/menu_parameters.h,low,provisional list-menu parameters; script keyword fields retained
 020003C0,gSoundTestParameters,8,object,extern struct SoundTestParameters gSoundTestParameters;,include/ui/menu_parameters.h,low,sound-test text script and confirmation callback
-020003C8,gScriptedActorController,4,object,extern struct ActorAnimController *gScriptedActorController;,include/engine/ram.h,low,provisional: singleton scripted actor animation controller
+020003C8,gTutorialOtenko,4,object,extern struct TutorialOtenko *gTutorialOtenko;,include/engine/ram.h,medium,the title-tutorial Otenko task (measured: 020021C4 during the title demo)
 020003D0,gTimeDisplayParameters,28,object,extern struct TimeDisplayParameters gTimeDisplayParameters;,include/ui/menu_parameters.h,low,time display parameters; signed timeout and silent follow ROM ldrsh; fade names merged
 020003F8,gScreenTextParameters,28,object,extern struct ScreenTextParameters gScreenTextParameters;,include/engine/ram.h,low,
 02000420,gScreenDelayParameters,8,object,extern struct ScreenDelayParameters gScreenDelayParameters;,include/engine/ram.h,low,

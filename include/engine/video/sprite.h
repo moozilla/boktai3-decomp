@@ -4,6 +4,8 @@
 /* Legacy palette/paletteVariant names hold signed X/Y scales in the renderer.
  * unknown4 stores linked/visible; unknownA[0] selects the owning list. */
 /* DisplaySequenceSprite.flags */
+#define DISPLAY_SPRITE_HIDDEN 1   /* not drawn (tutorial Otenko blinks by toggling it) */
+#define DISPLAY_SPRITE_MIRRORED 4 /* drawn flipped left-right (set from Anim_SetSequence's flip) */
 #define DISPLAY_SPRITE_HIDE_ODD_PHASE 0x200  /* not drawn on odd scene effect palette phases */
 #define DISPLAY_SPRITE_HIDE_EVEN_PHASE 0x400 /* not drawn on even scene effect palette phases */
 #define DISPLAY_SPRITE_SCREEN_SPACE 0x10 /* the position is not projected through the camera */

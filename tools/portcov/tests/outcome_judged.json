@@ -56,8 +56,8 @@
    "blob": "442e3c280bbba9ce419230ec96b616c921b85194",
    "content": "2872ab5d25e6222787634da00f1545f6670866f6c046c6a2933340697d4119b5",
    "notShown": [
-    "TutorialOtenko_BeginAnimationPhaseSeven",
-    "TutorialOtenko_UpdateRotatingAnimation8"
+    "TutorialOtenko_DismayFromScript",
+    "TutorialOtenko_Dismay"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
@@ -2589,8 +2589,8 @@
     "TimedEffect_UpdateManager",
     "TimedPresentation_Destroy",
     "TitleDisplay_Destroy",
-    "TutorialOtenko_HideAuxiliarySprites",
-    "TutorialOtenko_UpdatePairedSpriteAnimation",
+    "TimeDisplay_ShowPairedSprites",
+    "TimeDisplay_UpdatePairedSprites",
     "VanargandAfterimagePool_FindFreeSlot",
     "VanargandAfterimagePool_ReleaseSlot",
     "VanargandPair_InitAuxiliarySprite",
@@ -3830,13 +3830,13 @@
    "notShown": [
     "TutorialOtenkoPalette_BeginFade",
     "TutorialOtenkoPalette_UpdateFadeAndNotify",
-    "TutorialOtenko_BeginScriptedAnimationPhaseNine",
-    "TutorialOtenko_InitPaletteEffectPose",
-    "TutorialOtenko_SetSpritePriorityFromScript",
-    "TutorialOtenko_UpdateBlinkBurstDisappearance",
-    "TutorialOtenko_UpdateFadeAnimation",
-    "TutorialOtenko_UpdateRotatingAnimation5",
-    "TutorialOtenko_UpdateRotatingAnimation9"
+    "TutorialOtenko_VanishFromScript",
+    "TutorialOtenko_Glow",
+    "TutorialOtenko_SetPriorityFromScript",
+    "TutorialOtenko_BlinkAndBurst",
+    "TutorialOtenko_PaletteFade",
+    "TutorialOtenko_Stern",
+    "TutorialOtenko_Surprise"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
@@ -3845,9 +3845,9 @@
    "blob": "c53028add0a6b705d514d7b90682c068267baca0",
    "content": "daeb8cbcd0310a6e590752868302d1389583514ff4e8bc944638ff6ced53a07b",
    "notShown": [
-    "TutorialOtenko_BeginInteractionSoundSequence",
-    "TutorialOtenko_InitInteractionSoundDelay",
-    "TutorialOtenko_UpdateInteractionSoundDelay"
+    "TutorialOtenko_StartJingle",
+    "TutorialOtenko_StartJingleDelay",
+    "TutorialOtenko_UpdateJingleDelay"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
@@ -3856,7 +3856,7 @@
    "blob": "d5d58a6627a38c9a9f248c2c3a2687a0788164b5",
    "content": "d93f28c6a40efbb7c51b6cf6400fd40365d279b6126d06a14b8d8c004ffad2f1",
    "notShown": [
-    "TutorialOtenko_UpdateNotifyingAnimation"
+    "TutorialOtenko_Signal"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"

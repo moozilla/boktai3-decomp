@@ -9241,96 +9241,96 @@ addr,name,mode,confidence,source,notes
 081E3354,Presentation_ConfigureFrameRange,thumb,low,src-alias,
 081E3400,Presentation_Initialize,thumb,low,src-alias,
 081E3484,Presentation_Create,thumb,low,src-alias,Allocates the presentation task and installs its update and destroy callbacks before initialization
-081E34C4,Actor_ClearSingletonInstance,thumb,low,src-alias,
+081E34C4,TutorialOtenko_ClearInstance,thumb,low,src-alias,
 081E34D0,TutorialOtenkoPalette_BeginFade,thumb,low,src-alias,
 081E3550,TutorialOtenkoPalette_UpdateFade,thumb,low,src-alias,
 081E36FC,TutorialOtenkoPalette_UpdateFadeAndNotify,thumb,low,src-alias,
 081E38C4,TutorialOtenkoPalette_BeginReverseFade,thumb,low,src-alias,
 081E394C,TutorialOtenkoPalette_UpdateReverseFade,thumb,low,src-alias,
 081E3B6C,TutorialOtenko_ProjectAndClampToScreen,thumb,low,src-alias,
-081E3C60,TutorialOtenko_TryInteraction,thumb,low,src-alias,
-081E3F38,TutorialOtenko_SelectNearestInteraction,thumb,low,src-alias,
-081E4174,TutorialOtenko_SetInteractionControlFlag,thumb,low,src-alias,Passes the actor's stored control selector to ScriptUtility_SetControlFlag
-081E4188,TutorialOtenko_RestoreSavedAnimationPlayback,thumb,low,src-alias,Restores the saved animation frame and playback timer
-081E41B0,TutorialOtenko_UpdateScaleGrowth,thumb,low,src-alias,Scale callback that increases both axes toward 127 and clears itself on completion
-081E41EC,TutorialOtenko_ArmRestIdleTransition,thumb,low,src-alias,Arms the idle callback and delay at the resting position and optionally starts scale growth
-081E42C4,TutorialOtenko_UpdateIdleWait,thumb,low,src-alias,
-081E43E8,TutorialOtenko_UpdateIdlePhaseRestoration,thumb,low,src-alias,Idle interruption callback that restores the saved phase when the interruption finishes
-081E44D4,TutorialOtenko_BeginInteractionSoundSequence,thumb,low,src-alias,Plays sound 0x11E and installs the interaction sound delay initializer
-081E44F8,TutorialOtenko_InitInteractionSoundDelay,thumb,low,src-alias,Interaction sound callback that starts a twelve-tick delay and installs its updater
-081E4518,TutorialOtenko_UpdateInteractionSoundDelay,thumb,low,src-alias,Interaction sound callback that counts down and performs the time-dependent completion action
-081E4560,TutorialOtenko_BeginAnimationPhaseOne,thumb,low,src-alias,Ensures the controller exists and requests mode three phase one with playback preservation
-081E4600,TutorialOtenko_BeginAnimationPhaseTwo,thumb,low,src-alias,Ensures the controller exists and requests mode three phase two with playback preservation
-081E46A0,TutorialOtenko_BeginAnimationPhaseThree,thumb,low,src-alias,Ensures the controller exists and requests mode three phase three with playback preservation
-081E4740,TutorialOtenko_BeginAnimationPhaseFour,thumb,low,src-alias,Ensures the controller exists and requests mode three phase four with playback preservation
-081E47E0,TutorialOtenko_BeginAnimationPhaseFive,thumb,low,src-alias,Ensures the controller exists and requests mode three phase five with playback preservation
-081E4880,TutorialOtenko_BeginAnimationPhaseSix,thumb,low,src-alias,Ensures the controller exists and requests mode three phase six with playback preservation
-081E4920,TutorialOtenko_BeginAnimationPhaseSeven,thumb,low,src-alias,Ensures the controller exists and requests mode three phase seven with playback preservation
-081E49C0,TutorialOtenko_BeginAnimationPhaseEight,thumb,low,src-alias,Ensures the controller exists and requests mode three phase eight with playback preservation
-081E4A60,TutorialOtenko_BeginScriptedAnimationPhaseNine,thumb,low,src-alias,Reads script keyword p and requests phase nine when the sprite flag permits it
-081E4B0C,TutorialOtenko_SetAnimationPhase,thumb,low,src-alias,
-081E4BD4,TutorialOtenko_BeginAnimationPhaseTen,thumb,low,src-alias,
-081E4C74,TutorialOtenko_BeginAnimationPhaseEleven,thumb,low,src-alias,
-081E4D14,TutorialOtenko_BeginCompletionAnimation,thumb,low,src-alias,
-081E4DB4,TutorialOtenko_BeginCurveToPosition,thumb,low,src-alias,Tentatively starts phase 10 movement toward a scripted position with direction and completion parameters
-081E4EDC,TutorialOtenko_BeginCurveToRest,thumb,low,src-alias,Projects the actor and selects the phase handled by TutorialOtenko_MoveAlongCurveToRest
-081E4FB0,TutorialOtenko_BeginScriptedCurve,thumb,low,src-alias,Reads curve parameters and selects the phase handled by TutorialOtenko_MoveAlongScriptedCurve
-081E5098,TutorialOtenko_SetFacingAndIdle,thumb,low,src-alias,Sets eight-way facing and mirrored animation then enters phase zero
-081E51A4,TutorialOtenko_BeginFadeAnimation,thumb,low,src-alias,Reads a resource and callback then selects phase 11 whose handler begins palette fading
-081E5264,TutorialOtenko_BeginReverseFadeAnimation,thumb,low,src-alias,Reads a resource and callback then selects phase 12 whose handler begins reverse palette fading
-081E5324,TutorialOtenko_BeginHide,thumb,low,src-alias,Selects phase seven whose handler hides the sprite and resets active children
-081E53C4,TutorialOtenko_BeginPositionedEffect,thumb,low,src-alias,Sets the sprite position and selects phase 14 for the sequence 12 palette effect
-081E54C0,TutorialOtenko_BeginRadialBurst,thumb,low,src-alias,Selects phase 15 whose handler blinks and emits effects and radial particles
-081E5560,TutorialOtenko_GetFacingDirection,thumb,low,src-alias,Returns the stored eight-way facing direction or zero when no controller exists
-081E5594,TutorialOtenko_SetSpritePriorityFromScript,thumb,low,src-alias,Writes script keyword p into the embedded sprite priority byte
-081E55CC,TutorialOtenko_SetPreviousAnimationStateFromScript,thumb,low,src-alias,Tentatively sets the saved animation state byte from script keyword r
-081E5604,TutorialOtenko_OnControllerIdle,thumb,low,src-alias,Empty callback installed during controller initialization
-081E5608,TutorialOtenko_OnInteractionChildUpdate,thumb,low,src-alias,Child callback clears its entry flag and checks whether the actor can interact
-081E5648,TutorialOtenko_OnInteractionChildDelay,thumb,low,src-alias,Interaction child callback waits ten ticks before requesting actor phase four
-081E574C,TutorialOtenko_OnInteractionChildRelease,thumb,low,src-alias,Interaction child callback invokes the pending script and restores the interaction update callback
-081E57A8,TutorialOtenko_OnEffectChildPaletteInit,thumb,low,src-alias,Effect child callback selects its palette bank on entry and clears the hidden flag
-081E57EC,TutorialOtenko_UpdateRotatingAnimation,thumb,low,src-alias,Updates oscillating sprite rotation and advances packed animation frames and timing
-081E59CC,TutorialOtenko_UpdateAppearanceAnimation,thumb,low,src-alias,Tentatively plays an appearance sequence with sound and palette setup then restores idle animation and invokes completion
-081E5C4C,TutorialOtenko_UpdateCompactEntryAnimation,thumb,low,src-alias,Plays sequence 1 at scale 64 with sound and resumes the pending script on completion; entry role tentative
-081E5ED4,TutorialOtenko_UpdateProjectedEntryAnimation,thumb,low,src-alias,Projects the actor onto the screen and plays sequence 1 with sound before switching to phase 8
-081E6150,TutorialOtenko_UpdateSilentProjectedEntryAnimation,thumb,low,src-alias,Projects the actor and plays sequence 1 without sound before switching to phase 8
-081E63C4,TutorialOtenko_UpdateShadowedRestAnimation,thumb,low,src-alias,Restores scale 64 and shadow visibility then advances sequence 0 in reverse and resumes the pending script
-081E6604,TutorialOtenko_UpdateLargeRestAnimation,thumb,low,src-alias,Restores scale 127 with the shadow disabled then advances sequence 0 in reverse and resumes the pending script
-081E682C,TutorialOtenko_HideAndResetChildren,thumb,low,src-alias,Hides the actor and shadow then assigns reset callbacks to all active children
-081E692C,TutorialOtenko_MoveAlongCurveToRest,thumb,low,src-alias,
-081E6E0C,TutorialOtenko_MoveAlongScriptedCurve,thumb,low,src-alias,
-081E728C,TutorialOtenko_MoveTowardTarget,thumb,low,matching,Advances the animated actor to its target position and final facing
-081E78F4,TutorialOtenko_UpdateFadeAnimation,thumb,low,src-alias,Advances sequence 11 while invoking the palette fade callback and returns to frame 1 on completion
-081E7AA0,TutorialOtenko_UpdateReverseFadeAnimation,thumb,low,src-alias,Advances sequence 19 while invoking the reverse palette fade callback
-081E7C3C,TutorialOtenko_UpdateNotifyingAnimation,thumb,low,src-alias,Advances sequence 18 with the existing callback and resumes the pending script when playback completes
-081E7DFC,TutorialOtenko_InitPaletteEffectPose,thumb,low,src-alias,Selects sequence 12 and palette bank 346 then advances one animation step and shows the sprite
-081E7F80,TutorialOtenko_UpdateBlinkBurstDisappearance,thumb,low,src-alias,Blinks at accelerating intervals then emits particle bursts and hides the actor while resetting active children
-081E8370,TutorialOtenko_OnAnimationNoOp,thumb,low,src-alias,
-081E8374,TutorialOtenko_UpdateRotatingAnimation2,thumb,low,src-alias,Advances sequence 2 with periodic rotation and an optional callback after arming the resting-position transition
-081E85B8,TutorialOtenko_UpdateRotatingAnimation3,thumb,low,src-alias,Advances sequence 3 with periodic rotation and an optional callback after arming the resting-position transition
-081E87FC,TutorialOtenko_UpdateRotatingAnimation4,thumb,low,src-alias,Advances sequence 4 with periodic rotation and an optional callback after arming the resting-position transition
-081E8A40,TutorialOtenko_UpdateRotatingAnimation5,thumb,low,src-alias,Advances sequence 5 with periodic rotation and an optional callback after arming the resting-position transition
-081E8C84,TutorialOtenko_UpdateRotatingAnimation6,thumb,low,src-alias,Advances sequence 6 with periodic rotation and an optional callback without arming the resting-position transition
-081E8EA8,TutorialOtenko_UpdateRotatingAnimation7,thumb,low,src-alias,Advances sequence 7 with periodic rotation and an optional callback after arming the resting-position transition
-081E90EC,TutorialOtenko_UpdateRotatingAnimation8,thumb,low,src-alias,Advances sequence 8 with periodic rotation and an optional callback after arming the resting-position transition
-081E9330,TutorialOtenko_UpdateRotatingAnimation9,thumb,low,src-alias,Advances sequence 9 with periodic rotation and an optional callback after arming the resting-position transition
-081E9574,TutorialOtenko_UpdateFinishingAnimation,thumb,low,src-alias,Plays sequence 10 then hides the actor and resets active child callbacks on completion
-081E97D4,TutorialOtenko_UpdateRotatingGrowth,thumb,low,src-alias,Rotates the sprite while increasing both scale components toward 127
-081E98E0,TutorialOtenko_UpdateRotatingShrink,thumb,low,src-alias,Rotates the sprite while decreasing both scale components toward 64
-081E99EC,TutorialOtenko_UpdateShadowlessFadeAnimation,thumb,low,src-alias,
-081E9BA0,TutorialOtenko_UpdateInactiveAnimation,thumb,low,src-alias,
-081E9BA4,TutorialOtenko_UpdateRegionChildren,thumb,low,src-alias,Refresh child visibility from the current player region; decrement active visible child timers; and invoke their callbacks.
-081E9C9C,TutorialOtenko_UpdateMotionPhase,thumb,low,src-alias,Saves the current position before dispatching the motion phase callback
-081E9CEC,TutorialOtenko_DispatchAnimationPhase,thumb,low,src-alias,Dispatches the callback selected by the upper phase bits of the packed mode field
-081E9D10,TutorialOtenko_UpdateInteractionMode,thumb,low,src-alias,Selects the nearest interaction before dispatching the current mode callback
-081E9D3C,TutorialOtenko_CheckResourceLifetime,thumb,low,src-alias,Kills the actor task when any referenced resource value becomes zero
-081E9D84,TutorialOtenko_UpdateController,thumb,low,src-alias,Controller task callback that checks resources and updates mode and optional callbacks
-081E9DE4,TutorialOtenko_DestroyController,thumb,low,src-alias,Controller destruction callback that removes sprites and releases associated resources
-081E9E44,TutorialOtenko_ConfigureInteractionChildFromScript,thumb,low,src-alias,Configures the first available actor interaction child from script keywords; including position; region filters and callbacks.
-081EA1C0,TutorialOtenko_ConfigureFromScript,thumb,low,src-alias,
-081EA4DC,TutorialOtenko_InitializeController,thumb,low,src-alias,Initialize the singleton actor controller; main sprite and shadow; palette banks; sixteen child sprites; and optional scene body.
-081EA71C,TutorialOtenko_RequestControllerRemoval,thumb,low,src-alias,Requests termination of the global actor controller task
-081EA730,TutorialOtenko_EnsureController,thumb,low,src-alias,Returns the existing controller or creates and initializes its task and callbacks
+081E3C60,TutorialOtenkoMarker_TryActivate,thumb,low,src-alias,
+081E3F38,TutorialOtenko_HighlightNearestMarker,thumb,low,src-alias,
+081E4174,TutorialOtenko_SetControlFlag,thumb,low,src-alias,Passes the actor's stored control selector to ScriptUtility_SetControlFlag
+081E4188,TutorialOtenko_RestorePlayback,thumb,low,src-alias,Restores the saved animation frame and playback timer
+081E41B0,TutorialOtenko_GrowToFullSize,thumb,low,src-alias,Scale callback that increases both axes toward 127 and clears itself on completion
+081E41EC,TutorialOtenko_StartIdleWaitAtRest,thumb,low,src-alias,Arms the idle callback and delay at the resting position and optionally starts scale growth
+081E42C4,TutorialOtenko_WaitIdle,thumb,low,src-alias,
+081E43E8,TutorialOtenko_DozeUntilInput,thumb,low,src-alias,Idle interruption callback that restores the saved phase when the interruption finishes
+081E44D4,TutorialOtenko_StartJingle,thumb,low,src-alias,Plays sound 0x11E and installs the interaction sound delay initializer
+081E44F8,TutorialOtenko_StartJingleDelay,thumb,low,src-alias,Interaction sound callback that starts a twelve-tick delay and installs its updater
+081E4518,TutorialOtenko_UpdateJingleDelay,thumb,low,src-alias,Interaction sound callback that counts down and performs the time-dependent completion action
+081E4560,TutorialOtenko_SmileFromScript,thumb,low,src-alias,Ensures the controller exists and requests mode three phase one with playback preservation
+081E4600,TutorialOtenko_TalkFromScript,thumb,low,src-alias,Ensures the controller exists and requests mode three phase two with playback preservation
+081E46A0,TutorialOtenko_GrinFromScript,thumb,low,src-alias,Ensures the controller exists and requests mode three phase three with playback preservation
+081E4740,TutorialOtenko_SternFromScript,thumb,low,src-alias,Ensures the controller exists and requests mode three phase four with playback preservation
+081E47E0,TutorialOtenko_DozeFromScript,thumb,low,src-alias,Ensures the controller exists and requests mode three phase five with playback preservation
+081E4880,TutorialOtenko_WorryFromScript,thumb,low,src-alias,Ensures the controller exists and requests mode three phase six with playback preservation
+081E4920,TutorialOtenko_DismayFromScript,thumb,low,src-alias,Ensures the controller exists and requests mode three phase seven with playback preservation
+081E49C0,TutorialOtenko_SurpriseFromScript,thumb,low,src-alias,Ensures the controller exists and requests mode three phase eight with playback preservation
+081E4A60,TutorialOtenko_VanishFromScript,thumb,low,src-alias,Reads script keyword p and requests phase nine when the sprite flag permits it
+081E4B0C,TutorialOtenko_SetExpression,thumb,low,src-alias,
+081E4BD4,TutorialOtenko_GrowFromScript,thumb,low,src-alias,
+081E4C74,TutorialOtenko_ShrinkFromScript,thumb,low,src-alias,
+081E4D14,TutorialOtenko_FadeFromScript,thumb,low,src-alias,
+081E4DB4,TutorialOtenko_WalkToFromScript,thumb,low,src-alias,Tentatively starts phase 10 movement toward a scripted position with direction and completion parameters
+081E4EDC,TutorialOtenko_FlyToRestFromScript,thumb,low,src-alias,Projects the actor and selects the phase handled by TutorialOtenko_FlyToRest
+081E4FB0,TutorialOtenko_FlyToFromScript,thumb,low,src-alias,Reads curve parameters and selects the phase handled by TutorialOtenko_FlyToPoint
+081E5098,TutorialOtenko_HoverFacingFromScript,thumb,low,src-alias,Sets eight-way facing and mirrored animation then enters phase zero
+081E51A4,TutorialOtenko_PaletteFadeFromScript,thumb,low,src-alias,Reads a resource and callback then selects phase 11 whose handler begins palette fading
+081E5264,TutorialOtenko_PaletteFadeBackFromScript,thumb,low,src-alias,Reads a resource and callback then selects phase 12 whose handler begins reverse palette fading
+081E5324,TutorialOtenko_HideFromScript,thumb,low,src-alias,Selects phase seven whose handler hides the sprite and resets active children
+081E53C4,TutorialOtenko_GlowAtFromScript,thumb,low,src-alias,Sets the sprite position and selects phase 14 for the sequence 12 palette effect
+081E54C0,TutorialOtenko_BurstFromScript,thumb,low,src-alias,Selects phase 15 whose handler blinks and emits effects and radial particles
+081E5560,TutorialOtenko_GetFacingFromScript,thumb,low,src-alias,Returns the stored eight-way facing direction or zero when no controller exists
+081E5594,TutorialOtenko_SetPriorityFromScript,thumb,low,src-alias,Writes script keyword p into the embedded sprite priority byte
+081E55CC,TutorialOtenko_SetMirroredFromScript,thumb,low,src-alias,Tentatively sets the saved animation state byte from script keyword r
+081E5604,TutorialOtenkoMarker_Idle,thumb,low,src-alias,Empty callback installed during controller initialization
+081E5608,TutorialOtenkoMarker_WaitForPlayer,thumb,low,src-alias,Child callback clears its entry flag and checks whether the actor can interact
+081E5648,TutorialOtenkoMarker_DelayAppearance,thumb,low,src-alias,Interaction child callback waits ten ticks before requesting actor phase four
+081E574C,TutorialOtenkoMarker_Release,thumb,low,src-alias,Interaction child callback invokes the pending script and restores the interaction update callback
+081E57A8,TutorialOtenkoMarker_Glow,thumb,low,src-alias,Effect child callback selects its palette bank on entry and clears the hidden flag
+081E57EC,TutorialOtenko_Hover,thumb,low,src-alias,Updates oscillating sprite rotation and advances packed animation frames and timing
+081E59CC,TutorialOtenko_AppearInField,thumb,low,src-alias,Tentatively plays an appearance sequence with sound and palette setup then restores idle animation and invokes completion
+081E5C4C,TutorialOtenko_AppearOnScreen,thumb,low,src-alias,Plays sequence 1 at scale 64 with sound and resumes the pending script on completion; entry role tentative
+081E5ED4,TutorialOtenko_AppearAtMarker,thumb,low,src-alias,Projects the actor onto the screen and plays sequence 1 with sound before switching to phase 8
+081E6150,TutorialOtenko_AppearAtMarkerQuietly,thumb,low,src-alias,Projects the actor and plays sequence 1 without sound before switching to phase 8
+081E63C4,TutorialOtenko_ShowInField,thumb,low,src-alias,Restores scale 64 and shadow visibility then advances sequence 0 in reverse and resumes the pending script
+081E6604,TutorialOtenko_ShowAtRest,thumb,low,src-alias,Restores scale 127 with the shadow disabled then advances sequence 0 in reverse and resumes the pending script
+081E682C,TutorialOtenko_Hide,thumb,low,src-alias,Hides the actor and shadow then assigns reset callbacks to all active children
+081E692C,TutorialOtenko_FlyToRest,thumb,low,src-alias,
+081E6E0C,TutorialOtenko_FlyToPoint,thumb,low,src-alias,
+081E728C,TutorialOtenko_WalkToTarget,thumb,low,matching,Advances the animated actor to its target position and final facing
+081E78F4,TutorialOtenko_PaletteFade,thumb,low,src-alias,Advances sequence 11 while invoking the palette fade callback and returns to frame 1 on completion
+081E7AA0,TutorialOtenko_PaletteFadeBack,thumb,low,src-alias,Advances sequence 19 while invoking the reverse palette fade callback
+081E7C3C,TutorialOtenko_Signal,thumb,low,src-alias,Advances sequence 18 with the existing callback and resumes the pending script when playback completes
+081E7DFC,TutorialOtenko_Glow,thumb,low,src-alias,Selects sequence 12 and palette bank 346 then advances one animation step and shows the sprite
+081E7F80,TutorialOtenko_BlinkAndBurst,thumb,low,src-alias,Blinks at accelerating intervals then emits particle bursts and hides the actor while resetting active children
+081E8370,TutorialOtenko_ExpressionNone,thumb,low,src-alias,
+081E8374,TutorialOtenko_Smile,thumb,low,src-alias,Advances sequence 2 with periodic rotation and an optional callback after arming the resting-position transition
+081E85B8,TutorialOtenko_Talk,thumb,low,src-alias,Advances sequence 3 with periodic rotation and an optional callback after arming the resting-position transition
+081E87FC,TutorialOtenko_Grin,thumb,low,src-alias,Advances sequence 4 with periodic rotation and an optional callback after arming the resting-position transition
+081E8A40,TutorialOtenko_Stern,thumb,low,src-alias,Advances sequence 5 with periodic rotation and an optional callback after arming the resting-position transition
+081E8C84,TutorialOtenko_Doze,thumb,low,src-alias,Advances sequence 6 with periodic rotation and an optional callback without arming the resting-position transition
+081E8EA8,TutorialOtenko_Worry,thumb,low,src-alias,Advances sequence 7 with periodic rotation and an optional callback after arming the resting-position transition
+081E90EC,TutorialOtenko_Dismay,thumb,low,src-alias,Advances sequence 8 with periodic rotation and an optional callback after arming the resting-position transition
+081E9330,TutorialOtenko_Surprise,thumb,low,src-alias,Advances sequence 9 with periodic rotation and an optional callback after arming the resting-position transition
+081E9574,TutorialOtenko_Vanish,thumb,low,src-alias,Plays sequence 10 then hides the actor and resets active child callbacks on completion
+081E97D4,TutorialOtenko_Grow,thumb,low,src-alias,Rotates the sprite while increasing both scale components toward 127
+081E98E0,TutorialOtenko_Shrink,thumb,low,src-alias,Rotates the sprite while decreasing both scale components toward 64
+081E99EC,TutorialOtenko_FadeExpression,thumb,low,src-alias,
+081E9BA0,TutorialOtenko_UpdateInactive,thumb,low,src-alias,
+081E9BA4,TutorialOtenko_UpdateMarkers,thumb,low,src-alias,Refresh child visibility from the current player region; decrement active visible child timers; and invoke their callbacks.
+081E9C9C,TutorialOtenko_UpdateMotion,thumb,low,src-alias,Saves the current position before dispatching the motion phase callback
+081E9CEC,TutorialOtenko_UpdateExpression,thumb,low,src-alias,Dispatches the callback selected by the upper phase bits of the packed mode field
+081E9D10,TutorialOtenko_UpdateMode,thumb,low,src-alias,Selects the nearest interaction before dispatching the current mode callback
+081E9D3C,TutorialOtenko_HandleMessages,thumb,low,src-alias,Kills the actor task when any referenced resource value becomes zero
+081E9D84,TutorialOtenko_Update,thumb,low,src-alias,Controller task callback that checks resources and updates mode and optional callbacks
+081E9DE4,TutorialOtenko_Destroy,thumb,low,src-alias,Controller destruction callback that removes sprites and releases associated resources
+081E9E44,TutorialOtenko_PlaceMarkerFromScript,thumb,low,src-alias,Configures the first available actor interaction child from script keywords; including position; region filters and callbacks.
+081EA1C0,TutorialOtenko_SetupFromScript,thumb,low,src-alias,
+081EA4DC,TutorialOtenko_Init,thumb,low,src-alias,Initialize the singleton actor controller; main sprite and shadow; palette banks; sixteen child sprites; and optional scene body.
+081EA71C,TutorialOtenko_RemoveFromScript,thumb,low,src-alias,Requests termination of the global actor controller task
+081EA730,TutorialOtenko_GetOrCreate,thumb,low,src-alias,Returns the existing controller or creates and initializes its task and callbacks
 081EA78C,TimeDisplay_GetLightPhaseGroup,thumb,low,src-alias,Provisionally groups solar phases into two display variants with minus one for unknown phases
 081EA7CC,TimeDisplay_GetCurrentMonth,thumb,low,src-alias,Decodes the packed current date and returns its month component
 081EA7F0,TimeDisplay_InitBackgrounds,thumb,low,src-alias,Initializes display background layers and copies the palette from resource data
@@ -9338,8 +9338,8 @@ addr,name,mode,confidence,source,notes
 081EA9B4,TimeDisplay_HideAnimatedObjects,thumb,low,src-alias,Sets the hidden flag on all nine animated display objects
 081EAA20,TimeDisplay_RemoveAnimatedObjects,thumb,low,src-alias,Removes all nine animated display objects during cleanup
 081EAA80,TimeDisplay_SetSelectionKeyframe,thumb,low,src-alias,Loads a keyframe offset by twelve from the stored selection value into the display object
-081EAAAC,TutorialOtenko_HideAuxiliarySprites,thumb,low,src-alias,Clears visibility bit 0 on four embedded sprite records starting at offset 0x238.
-081EAAE4,TutorialOtenko_UpdatePairedSpriteAnimation,thumb,low,src-alias,Advances a four-step paired keyframe sequence every ten ticks for the sprites at offsets 0x238 and 0x2C0.
+081EAAAC,TimeDisplay_ShowPairedSprites,thumb,low,src-alias,Clears visibility bit 0 on four embedded sprite records starting at offset 0x238.
+081EAAE4,TimeDisplay_UpdatePairedSprites,thumb,low,src-alias,Advances a four-step paired keyframe sequence every ten ticks for the sprites at offsets 0x238 and 0x2C0.
 081EAB64,TitleDisplay_Update,thumb,low,src-alias,
 081EB598,TitleDisplay_Destroy,thumb,low,src-alias,Task destructor releases nine animations and clears background layer 2
 081EB5A8,TitleDisplay_Initialize,thumb,low,src-alias,

@@ -288,13 +288,13 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [gcl/examples/vanargand.md](../gcl/examples/vanargand.md) | Change the arrival point in Vanargand's arena | *#scripts #scene* | 3 |
 | [gcl/examples/wanted.md](../gcl/examples/wanted.md) | Make a White Forest hunt pay out a fixed accessory |  | 4 |
 | [notes/actor-contact-target-draft.md](../notes/actor-contact-target-draft.md) | Contact target and damage update | #scene-actors #matching | 1 |
-| [notes/actor-controller-init-round9.md](../notes/actor-controller-init-round9.md) | TutorialOtenko_InitializeController | *#assets* | 0 |
+| [notes/actor-controller-init-round9.md](../notes/actor-controller-init-round9.md) | TutorialOtenko_Init | *#assets* | 0 |
 | [notes/actor-damage-particle-bursts.md](../notes/actor-damage-particle-bursts.md) | Hit reaction particle bursts | #scene-actors #matching | 1 |
 | [notes/actor-glyph-trail_2026-11-01.md](../notes/actor-glyph-trail_2026-11-01.md) | Actor glyph trail | *#actors* | 0 |
-| [notes/actor-interaction-child-recovery.md](../notes/actor-interaction-child-recovery.md) | TutorialOtenko_ConfigureInteractionChildFromScript | *#scripts #assets* | 1 |
+| [notes/actor-interaction-child-recovery.md](../notes/actor-interaction-child-recovery.md) | TutorialOtenko_PlaceMarkerFromScript | *#scripts #assets* | 1 |
 | [notes/actor-marker-launch-fragments_2026-11-01.md](../notes/actor-marker-launch-fragments_2026-11-01.md) | ActorMarker_LaunchFragments (08181514) | #matching #actor-marker #compiler | 1 |
-| [notes/actor-move-toward-target-round9.md](../notes/actor-move-toward-target-round9.md) | TutorialOtenko_MoveTowardTarget | *#animation #assets* | 0 |
-| [notes/actor-region-children-round9.md](../notes/actor-region-children-round9.md) | TutorialOtenko_UpdateRegionChildren | *#assets* | 0 |
+| [notes/actor-move-toward-target-round9.md](../notes/actor-move-toward-target-round9.md) | TutorialOtenko_WalkToTarget | *#animation #assets* | 0 |
+| [notes/actor-region-children-round9.md](../notes/actor-region-children-round9.md) | TutorialOtenko_UpdateMarkers | *#assets* | 0 |
 | [notes/actor_animation_controller.md](../notes/actor_animation_controller.md) | Actor animation controller (081E34D0-081EAB64) | *#actors #animation #assets #tooling* | 8 |
 | [notes/actor_graphics_and_basic_states.md](../notes/actor_graphics_and_basic_states.md) | Actor graphics and basic states (08021EA8-08024F2C) | #actors #animation | 8 |
 | [notes/after_count_2026-12-12.md](../notes/after_count_2026-12-12.md) | The conversations after the Count retreats | *#scripts #text* | 6 |

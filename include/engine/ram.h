@@ -12,7 +12,7 @@ struct RecordMenu;
 struct SceneCameraController;
 struct ContactColliderManager;
 struct SelectionPanel;
-struct ActorAnimController;
+struct TutorialOtenko;
 struct MarkerPool;
 struct NameEntryParams;
 struct WorldMapMenu;
@@ -22,7 +22,7 @@ struct AttackParticleEffect;
 struct SolarController;
 
 struct SelectionPanel;
-struct ActorAnimController;
+struct TutorialOtenko;
 struct MarkerPool;
 struct NameEntryParams;
 struct WorldMapMenu;
@@ -386,8 +386,8 @@ extern struct F3E4Actor *gRegistryF3E4Actor; /* provisional: registry F3E4 singl
 extern u16
     gSceneNpcBlendPalette[16]; /* sixteen-color output palette blended by Kuro_BlendPalette */
 /* 0x020003C8 */
-extern struct ActorAnimController
-    *gScriptedActorController; /* provisional: singleton scripted actor animation controller */
+extern struct TutorialOtenko
+    *gTutorialOtenko; /* the title-tutorial Otenko task, NULL when none (ui/title/tutorial_otenko.h) */
 /* 0x02000448 */
 extern struct ScriptSectionBases
     gScriptSectionBases; /* four resolved section bases from the loaded script header */
