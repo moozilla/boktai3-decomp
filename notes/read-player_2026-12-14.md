@@ -101,6 +101,12 @@ ContactPosition only). Also bosses, monsters, objects, effects, ui, scene, link,
 `player->position` -> `player->body.position` and the type rename (see the first commit's file
 list), and `PileDriverInteractionPlayer.tetherMode` -> `state`.
 
+## Final checks
+
+`make -j4`: build/boktai3.gba OK at every commit. `tools/test_all.py` passes, after a fix:
+the Studio experiments named `gPlayers[0]->position`, now `->body.position` (tools/studio/experiments,
+tools/recorder/README.md, tests/tools/test_studio_experiments.py). `portcov/judged.py --check` passes.
+
 ## Could not name
 
 * `movementMode46B` (0x46B): passed to the cue effect calls in `player_cue_actions.c` and compared
