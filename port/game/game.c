@@ -377,6 +377,17 @@ int port_game_resume(void)
     return 0;
 }
 
+/* Hot reload (port/hot_build.py, port/web/worker.js). The host stops the running
+ * instance at the exit of TaskSystem_RunFrame, back in AgbMain's endless loop, and
+ * instantiates a rebuilt module on the same memory: every game and port variable is
+ * already there, only the wasm call stack is gone. The new instance re-enters the loop. */
+void TaskSystem_RunFrame(void);
+void port_game_continue(void)
+{
+    for (;;)
+        TaskSystem_RunFrame();
+}
+
 /* 0 = bright sunlight .. 255 = dark (the cartridge's light sensor). */
 void port_game_set_solar(uint32_t level)
 {

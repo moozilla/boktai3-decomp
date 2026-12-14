@@ -233,6 +233,25 @@ TOOLS = {
                                     "when": choice("next", "entrance", "here", "call"), "from": NUMBER, "preview": BOOL}, ["id"]), "apply_script"),
     "studio_revert_script": ("Return one procedure to its original code, optionally replaying the entrance.",
                              schema({"id": NUMBER, "when": choice("next", "entrance", "here", "call"), "from": NUMBER}, ["id"]), "revert_script"),
+    "studio_c": ("Read a game C function (by name) or a src/ C file as the running game has it, including C edits "
+                 "already applied in this game.",
+                 schema({"name": TEXT, "file": TEXT}), "c_source"),
+    "studio_apply_c": ("Change game C and run it in this game without a reload: give a function name (or a src/ file) and "
+                       "either its complete new source or find/replace (find must occur once). Only the edited unit is "
+                       "rebuilt; the running game swaps to the new code at the end of the current frame and continues "
+                       "from that same frame, memory intact. Returns stage timings, matchesRom (tools/check.py: true "
+                       "means decomp work that still matches, false a mod) and an undo frame. src/ is not changed. "
+                       "A change to a struct, a global, a string or a signature needs a full reload and is refused. "
+                       "preview builds and checks without swapping.",
+                       schema({"name": TEXT, "file": TEXT, "source": TEXT, "find": TEXT, "replace": TEXT,
+                               "preview": BOOL}), "apply_c"),
+    "studio_revert_c": ("Undo C edits at the current frame: with no arguments swap back the code from before the last "
+                        "studio_apply_c, or give a function name or file to drop just its edit. The game continues from "
+                        "the same frame. Restoring an earlier frame (studio_history) also restores that frame's code.",
+                        schema({"name": TEXT, "file": TEXT}), "revert_c"),
+    "studio_export_c": ("Write the C edits of this game as a patch under build/studio/play/c-exports/. keep also writes "
+                        "them into src/ and rechecks them against the ROM; only do that when asked to keep the change.",
+                        schema({"keep": BOOL}), "export_c"),
     "studio_export_ips": ("Build an IPS from scripts, dialogue, art, courses and equipment. dataOnly excludes scripts. Use rewardsOnly or coursesOnly to export just reward or course edits. "
                           "For a release without staging, pass inPlace=[procedure IDs] to export only those "
                           "applied edits at their original addresses. Requires unchanged sizes, local counts and no new procedures. "

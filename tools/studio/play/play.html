@@ -111,7 +111,7 @@
     <aside id="details" aria-label="Explore the current scene">
       <div id="live"><span class="indicator"></span><strong id="mode">Loading</strong><span id="counter"></span>
         <a id="script" title="Open this scene's GCL in Studio" hidden></a></div>
-      <div id="views"><button id="view-actors" aria-pressed="true">Actors</button><button id="view-room" aria-pressed="false">Room</button><button id="view-script" aria-pressed="false">Scripts <span id="edit-count"></span></button><button id="view-cues" aria-pressed="false" hidden>Motion</button><button id="view-words" aria-pressed="false">Text</button><button id="view-trace" aria-pressed="false">Trace</button><button id="view-mods" aria-pressed="false">Live mods <span id="mod-dot"></span></button></div>
+      <div id="views"><button id="view-actors" aria-pressed="true">Actors</button><button id="view-room" aria-pressed="false">Room</button><button id="view-script" aria-pressed="false">Scripts <span id="edit-count"></span></button><button id="view-c" aria-pressed="false" title="Edit a C function and run it in this game">C</button><button id="view-cues" aria-pressed="false" hidden>Motion</button><button id="view-words" aria-pressed="false">Text</button><button id="view-trace" aria-pressed="false">Trace</button><button id="view-mods" aria-pressed="false">Live mods <span id="mod-dot"></span></button></div>
       <div id="objects">
       <div class="pad">
         <div class="row"><h2>In this scene</h2><button id="tasks" class="link" aria-pressed="false">All tasks</button></div>
@@ -305,6 +305,23 @@
           <button id="patch-one" class="link" hidden title="Export just this applied script, at its original address. Excludes all other changes.">This script only</button>
           <button id="patch" class="link">Export IPS</button>
         </div>
+      </section>
+      <section id="c-code" class="pad" hidden>
+        <form id="c-open" class="row">
+          <input id="c-name" aria-label="C function name" placeholder="C function, e.g. Player_GetMovementSpeed" autocomplete="off" spellcheck="false" required>
+          <button>Open</button>
+        </form>
+        <div id="c-fields" hidden>
+          <div class="row"><h2 id="c-function"></h2><span id="c-file" class="muted"></span></div>
+          <textarea id="c-source" wrap="off" rows="18" aria-label="Editable C function" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          <div class="row">
+            <button id="c-apply" title="Rebuild this unit and run it in this game from the current frame">Apply in this game</button>
+            <button id="c-undo" class="link" title="Swap the code before the last C edit back in, at the current frame">Undo C edit</button>
+            <button id="c-export" class="link" title="Write a patch of the C edits. src/ is not changed.">Export patch</button>
+          </div>
+        </div>
+        <p id="c-status" role="status"></p>
+        <p class="muted">The edit runs in this game only. Studio checks it against the ROM: a matching edit is decomp work, anything else is a mod.</p>
       </section>
       <section id="mods" class="pad" hidden>
         <div class="row"><h2>Live JavaScript</h2><button id="mod-help" class="link">How to write a mod</button></div>

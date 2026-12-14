@@ -5,12 +5,12 @@ and reads only what the build extracted from your own `baserom.gba`. Its
 pages browse the game: **Atlas** (actors, bosses, story, gear), **Code**
 (every function's C), **Scripts** (GCL), **World**, **Gfx**, **Sound** and
 **Text**. **Play and edit** runs the decompiled C as WebAssembly: the game
-plays in a tab, and you or an agent edit scripts, rooms, text, rewards and
-actors while it runs, rewind, and check the result against the original
-cartridge in mGBA.
+plays in a tab, and you or an agent edit scripts, rooms, text, rewards,
+actors and the C itself while it runs, rewind, and check the result against
+the original cartridge in mGBA.
 
 The agent is the main way in. Its MCP server is
-[`play/mcp_server.py`](play/mcp_server.py) (50 tools named `studio_*`). The
+[`play/mcp_server.py`](play/mcp_server.py) (54 tools named `studio_*`). The
 agent doesn't need a browser tab: its first call starts Studio and a headless
 Chrome tab and pairs with it.
 
@@ -44,7 +44,7 @@ The working directory must be the project root.
 * To share your own tab instead, choose **Connect agent → Connect this tab**
   in Play and edit. Reloading the tab or restarting Studio keeps the pairing.
 
-## 3. Five things to try
+## 3. Six things to try
 
 Each line is a request an agent can act on. The tools it will use follow.
 
@@ -60,9 +60,43 @@ Each line is a request an agent can act on. The tools it will use follow.
 5. *List the text the game just looked up, then reword the line on screen
    and replay it in place.* `studio_lines`, `studio_rewrite` (`expect` the old
    text, `preview` first, then `when: "here"`).
+6. *Make the player walk faster: in `Player_GetMovementSpeed` change the 12
+   to 16, show me, then undo it.* `studio_c` (read the function),
+   `studio_apply_c` (`name`, `find`/`replace`), `studio_play` (walk),
+   `studio_revert_c`. See [the C loop](#the-c-loop).
 
 A full run of 2 and 3 with no person takes about 15 seconds; the
 [test](../../tests/tools/test_studio_pair.py) does it on every `--emu` run.
+
+## The C loop
+
+A C edit runs in the game that is already playing, from the frame you are on,
+in about 1 to 3 seconds. Nothing reloads: RAM, VRAM, the port's hardware
+state, kept frames and the rewind history stay.
+
+1. `studio_c {"name": "Player_GetMovementSpeed"}` returns the function as the
+   running game has it (with any C edits already applied).
+2. `studio_apply_c` with the function `name` and either its whole new `source`
+   or `find`/`replace`. Studio rebuilds only that unit
+   ([`port/hot_build.py`](../../port/hot_build.py)), relinks the port, and the
+   game swaps to the new code at the end of the frame
+   ([`port/web/hot-swap.mjs`](../../port/web/hot-swap.mjs)), then goes back to
+   the frame you saw. The answer has `matchesRom` from `tools/check.py`:
+   `true` means the C still compiles to the ROM's bytes (decomp work), `false`
+   means you are making a mod. It also has `timings` for every stage and an
+   `undo` frame.
+3. Play it (`studio_play`, or the keyboard in a visible window).
+4. `studio_revert_c` swaps the previous code back at the current frame.
+   Restoring any kept frame (`studio_history`) brings back the code that frame
+   ran, so rewinding to the `undo` frame is the other way back.
+5. `studio_export_c` writes a patch under `build/studio/play/c-exports/`.
+   Edits never touch `src/` unless you pass `keep: true`.
+
+A change to a struct, a global, a string literal or a function's signature
+changes memory layout or other units, so Studio refuses it and says a full
+reload is needed (`port/build_game.py`, then open the game again). In the
+page the same loop is the **C** tab of Play and edit. A full run of the loop
+with no person is [a test](../../tests/tools/test_studio_hotreload.py).
 
 ## Where next
 

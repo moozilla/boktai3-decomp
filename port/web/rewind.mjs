@@ -141,7 +141,7 @@ export function createRewind(ex, { bytes = 80 * 1024 * 1024, limit = 160, marks 
     return record.meta;
   }
   function publicInfo(r) {
-    return { id: r.id, name: r.name, automatic: r.automatic, frame: r.meta.frame, scene: r.meta.scene, life: r.meta.life };
+    return { id: r.id, name: r.name, automatic: r.automatic, frame: r.meta.frame, scene: r.meta.scene, life: r.meta.life, code: r.meta.code };
   }
   function list() {
     return { bytes: used, budget: bytes, past: timeline.map(publicInfo), marks: [...bookmarks.values()].map(publicInfo) };
