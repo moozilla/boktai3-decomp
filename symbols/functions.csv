@@ -3544,45 +3544,45 @@ addr,name,mode,confidence,source,notes
 080A1440,Crow_Init,thumb,high,gcl-name,name from GCL key 9E8D クロウ (Crow); loader called by Crow_Create
 080A2010,Crow_Create,thumb,high,gcl-name,name from GCL key 9E8D クロウ (Crow); registry callback
 080A2048,Spider_OnAttackCollision,thumb,low,src-alias,Attack collider callback records the contacted object identifier and clears a contact-related flag
-080A20B4,SceneActorContact_ApplyWithinBounds,thumb,low,src-alias,
-080A21A4,Spider_SelectActiveAnimation,thumb,low,src-alias,Animation callback clears the entry flag and selects directional animation entry one
-080A21C8,Spider_SelectIdleAnimation,thumb,low,src-alias,Animation callback clears the entry flag and selects directional animation entry zero
-080A21EC,Spider_AdvanceTurnAnimation,thumb,low,src-alias,
-080A24D0,Spider_UpdateHiddenRecovery,thumb,low,src-alias,
-080A2634,Spider_SelectRecoveryRoute,thumb,low,src-alias,
+080A20B4,Spider_OnBodyContact,thumb,low,src-alias,
+080A21A4,Spider_OnWalk,thumb,low,src-alias,Animation callback clears the entry flag and selects directional animation entry one
+080A21C8,Spider_OnStand,thumb,low,src-alias,Animation callback clears the entry flag and selects directional animation entry zero
+080A21EC,Spider_OnTurn,thumb,low,src-alias,
+080A24D0,Spider_UpdateDrop,thumb,low,src-alias,
+080A2634,Spider_Pause,thumb,low,src-alias,
 080A28A0,Spider_OnSecondaryColliderContact,thumb,low,src-alias,Empty callback tentatively associated with the secondary collider initialized by Spider_Init
 080A28A4,Spider_OnActionEvent,thumb,low,src-alias,Empty action-event callback installed by Spider_Init
-080A28A8,Spider_UpdateContactWindup,thumb,low,src-alias,Plays a frame-triggered cue; then begins contact pursuit after the windup.
-080A2A38,SceneActorReaction_ResumeEntryTarget,thumb,low,src-alias,
-080A2AEC,Spider_UpdateLandingMotion,thumb,low,src-alias,
+080A28A8,Spider_UpdateShotWindup,thumb,low,src-alias,Plays a frame-triggered cue; then begins contact pursuit after the windup.
+080A2A38,Spider_WaitForRetreatGate,thumb,low,src-alias,
+080A2AEC,Spider_UpdateHitKnockback,thumb,low,src-alias,
 080A2CEC,Spider_UpdateDefeat,thumb,low,src-alias,
 080A2F04,Spider_UpdatePreAction,thumb,low,src-alias,Runs three Spider update helpers and emits timed particles before action dispatch
-080A2F28,Spider_WaitForContactWindup,thumb,low,src-alias,No-op behavior 16 while the contact windup control advances the animation.
-080A2F2C,Spider_ApproachRouteProbe,thumb,low,src-alias,
+080A2F28,Spider_WaitForShot,thumb,low,src-alias,No-op behavior 16 while the contact windup control advances the animation.
+080A2F2C,Spider_UpdateRetreat,thumb,low,src-alias,
 080A30C0,Spider_UpdateProbeNavigation,thumb,low,src-alias,
-080A32A4,SceneActorControl_UpdateEntryWait,thumb,low,src-alias,
-080A33A4,SceneActorControl_UpdateRouteResponse,thumb,low,src-alias,
+080A32A4,Spider_WaitForNavigateTurn,thumb,low,src-alias,
+080A33A4,Spider_WaitForRetreatTurn,thumb,low,src-alias,
 080A34BC,Spider_UpdateIdleWander,thumb,low,src-alias,
 080A37C8,Spider_TickActionUntilComplete,thumb,low,src-alias,Clears the queued flag and increments the action timer while the action callback reports incomplete
 080A3804,Spider_TickActionTimer,thumb,low,src-alias,
-080A382C,Spider_SetBehaviorTables,thumb,low,src-alias,Installs two Spider-specific behavior tables at offsets 0x284 and 0x294
+080A382C,Spider_InstallBehaviorTables,thumb,low,src-alias,Installs two Spider-specific behavior tables at offsets 0x284 and 0x294
 080A384C,Spider_InitColliders,thumb,low,src-alias,Initializes the spider body and attack colliders with their collision callbacks
-080A38E8,SceneActorRoute_ResetStep,thumb,low,src-alias,
+080A38E8,Spider_ResetRoute,thumb,low,src-alias,
 080A3A14,Spider_InitProfile,thumb,low,src-alias,Stores the shared type 2 actor profile during spider initialization
 080A3A30,Spider_BeginPlayerPursuit,thumb,low,src-alias,
-080A3C00,Spider_ClearGroupFlag,thumb,low,src-alias,Conditionally clears group flag 2 when the spider is eligible and the global state is negative
-080A3C78,SceneActor_IsWithinTetherRange,thumb,low,src-alias,
-080A3CD8,SceneActorPlacement_TriggerTetherAction,thumb,low,src-alias,
-080A3E28,SceneActorPlacement_UpdateTetherTimer,thumb,low,src-alias,
-080A3EBC,SceneActorPlacement_UpdateMovementSlowdown,thumb,low,src-alias,
+080A3C00,Spider_UpdatePursuitFlag,thumb,low,src-alias,Conditionally clears group flag 2 when the spider is eligible and the global state is negative
+080A3C78,Spider_IsNearCoffin,thumb,low,src-alias,
+080A3CD8,Spider_TryRouteToCoffin,thumb,low,src-alias,
+080A3E28,Spider_UpdateCoffinTimer,thumb,low,src-alias,
+080A3EBC,Spider_UpdateLightSlowdown,thumb,low,src-alias,
 080A4018,Spider_UpdateWanderGoal,thumb,low,src-alias,
-080A4260,SceneActorPlacement_BeginContactRoute,thumb,low,src-alias,
-080A4334,SceneActorPlacement_SelectPlayerApproach,thumb,low,src-alias,
-080A45C8,SceneActorPlacement_BeginNearbyPlayerContact,thumb,low,src-alias,
+080A4260,Spider_RetreatFromSpotted,thumb,low,src-alias,
+080A4334,Spider_WatchForPlayerAhead,thumb,low,src-alias,
+080A45C8,Spider_WatchForNearbyPlayer,thumb,low,src-alias,
 080A4798,Spider_SelectRouteEntryAwayFromTarget,thumb,low,src-alias,
 080A48E0,Spider_SelectRandomEntry,thumb,low,src-alias,Selects a different random table entry and resets its playback cursor
 080A4940,Spider_GetAnimationEvent,thumb,low,src-alias,Animation callback that returns a parity-selected event when the animation counter reaches zero
-080A497C,SceneActorPlacement_BeginDefaultResponse,thumb,low,src-alias,
+080A497C,Spider_OnHit,thumb,low,src-alias,
 080A4A60,Spider_OnUpdate,thumb,low,src-alias,Spider update callback that runs common processing and dispatches its current behavior
 080A4A94,Spider_OnSecondaryUpdate,thumb,low,src-alias,Secondary spider callback that invokes a shared helper and returns zero; phase interpretation is tentative
 080A4AA0,Spider_Destroy,thumb,low,src-alias,Destruction callback that releases graphics and removes collision and registry links

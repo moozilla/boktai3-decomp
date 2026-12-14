@@ -350,7 +350,7 @@ r0 = 08041453), `SceneMessages_Enqueue` (080209D0, r0 = the receiver; no caller 
 ### N3. `Spider_SelectRouteEntryAwayFromTarget` (080A4798): spider with no target
 
 * **Code.** Aims away from `tracking.target`, which is NULL when it runs from
-  `Spider_ApproachRouteProbe` (080A2F2C) or `Spider_UpdateLandingMotion` (080A2AEC).
+  `Spider_UpdateRetreat` (080A2F2C) or `Spider_UpdateHitKnockback` (080A2AEC).
 * **GBA (verified).** `target->position.x` and `.z` read 0000000C and 00000010: 0xC002 both
   (low half of E55EC002), every time, in a harness probe of room 3498's spiders. The spider
   therefore aims away from the fixed point (-16382, -16382), not from the player.
@@ -899,7 +899,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   tick 23000 (its natural call chain otherwise: Spider update, behavior dispatch,
   `SceneActorReaction_UpdateRouteRecovery`), a probe at `SceneActorAttachment_ReplaceResponseSlot`
   +0x10E (the loads of the two locals for `ActorAttachment_CreateSpriteSlot`) read y = 0xAC and
-  z = 0x080A4689, a return address into `SceneActorPlacement_BeginNearbyPlayerContact`; the other
+  z = 0x080A4689, a return address into `Spider_WatchForNearbyPlayer`; the other
   Spider in a second run read y = 0x60, same z. The slot is created (0x02010680). With the category
   byte (+0x98) poked to 4 for the same frame the probe reads the Ghoul's 0x190 and 0x140. The
   listed categories in ordinary replays: the `pilot-axe-3998-fight`, `pilot-white-forest-ghoul` and
@@ -1860,7 +1860,7 @@ nothing happens.
   initializer), the dead `SetParameter(slot->index)` above (slot indices 0-7) and
   `ClearUnusedParameters(-1)`; no script value reaches it. `TetherActor_UpdateFollowingState`
   itself runs (state table entry); only its `parameter >= 0` branch is dead. The spider's
-  `SceneActorPlacement_UpdateTetherTimer` reads the same parameter with `!= -1`, which supports
+  `Spider_UpdateCoffinTimer` reads the same parameter with `!= -1`, which supports
   `== -1` as the intended test here.
 
 ### L11. `Bee_BuildMovementCurve` (0809345C) and `Ghost_BuildMovementCurve` (08098344): the Z tangent also offsets X
@@ -1933,7 +1933,7 @@ nothing happens.
   has the current waypoint's x and z, `continue` advances the loop index and
   skips the pointer advance. Every remaining iteration tests that same point.
 * **GBA (verified).** In the power-on `pilot-continuous` replay, a probe on
-  harness frame 396,570 saw `Spider_ApproachRouteProbe` call the scan at
+  harness frame 396,570 saw `Spider_UpdateRetreat` call the scan at
   position (2919, 2416). All five iterations checked waypoint 0 at
   (2944, 2432) and got a dot product of −266. At 080A4896, the equality
   branch bypasses the pointer step at 080A48A8. The scan then called

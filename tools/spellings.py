@@ -1403,7 +1403,7 @@ def sp_symbol_literal(fn):
 
 def sp_outline_store(fn):
     """L op= E / L = E  ->  H(&L, E) with static inline void H(T *a, u32 v) { *a op= v; }  (the
-    helpers of Player_UpdateStatusVisuals, SceneActorControl_UpdateEntryWait, SceneHud_InitFromScript:
+    helpers of Player_UpdateStatusVisuals, Spider_WaitForNavigateTurn, SceneHud_InitFromScript:
     an inline helper's arguments are evaluated before its body, so the address comes first)."""
     ops = ("=", "|=", "&=", "+=", "-=", "^=")
     pred = lambda n, p, s: (isinstance(n, ca.Assignment) and n.op in ops and isinstance(p, ca.Compound)

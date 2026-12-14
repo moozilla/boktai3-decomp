@@ -8,7 +8,7 @@ Single-function files often carry their own copy of a helper (`static inline Set
 merge_unit.py reports as a conflict. For each conflict this tries the first file's version
 in the later file: if the later file still matches (tools/check.py), the copy is dropped
 and the merge keeps one helper. Otherwise the later file's helper is renamed after the
-function that uses it (`SetControl` in Spider_SelectRecoveryRoute becomes
+function that uses it (`SetControl` in Spider_Pause becomes
 `SetControl_SelectRecoveryRoute`), so the two can sit in one unit; a later cleanup can
 still unify them. A prototype that disagrees with the definition takes the header's or the
 definition's signature (with forward declarations of the definition's struct tags), or a
