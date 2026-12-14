@@ -4242,7 +4242,7 @@
     "SceneActorControl_OnContact",
     "Ivy_RiseFromHiding",
     "ScenePool_StateBrakeThenAccelerate",
-    "Slime_RollGreenHitFlags",
+    "Slime_RollGrayHitFlags",
     "SpriteProjectile_InitCollider",
     "Statue_ReadScriptValueList",
     "Vorn_TryRestorePatrolRoute"

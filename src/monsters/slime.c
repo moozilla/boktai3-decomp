@@ -50,8 +50,8 @@ void Slime_ApplyBodyHit(struct ContactCollider *target, struct ContactCollider *
                         *field &= mask;
                     }
                 }
-                if (actor->base.paletteOffset == SLIME_COLOR_GREEN) {
-                    target->reactionFlags = Slime_RollGreenHitFlags(actor);
+                if (actor->base.paletteOffset == SLIME_COLOR_GRAY) {
+                    target->reactionFlags = Slime_RollGrayHitFlags(actor);
                 }
         }
     }
@@ -980,16 +980,16 @@ void Slime_Split(struct ChaseActor *actor)
     }
 }
 
-u32 Slime_RollGreenHitFlags(struct ChaseActor *actor)
+u32 Slime_RollGrayHitFlags(struct ChaseActor *actor)
 {
     s32 roll;
     u32 hitFlags;
-    if (actor->base.paletteOffset != SLIME_COLOR_GREEN)
+    if (actor->base.paletteOffset != SLIME_COLOR_GRAY)
         return 0;
     roll = (u8)ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR);
-    hitFlags = SLIME_GREEN_HIT_FLAGS_RARE;
+    hitFlags = SLIME_GRAY_HIT_FLAGS_RARE;
     if (roll <= 0xb3)
-        hitFlags = SLIME_GREEN_HIT_FLAGS_COMMON;
+        hitFlags = SLIME_GRAY_HIT_FLAGS_COMMON;
     return hitFlags;
 }
 
@@ -1114,7 +1114,7 @@ void Slime_EmitTargetedReactionBurst(struct ChaseActor *input)
     struct ChaseActor *actor = input;
     struct ContactPosition velocity;
     s32 angle;
-    u32 variant = Slime_RollGreenHitFlags(actor);
+    u32 variant = Slime_RollGrayHitFlags(actor);
     s16 jitter = Slime_TargetBurstRandom() & 15;
     Chase_Delta(&velocity, &actor->base.body.position, &actor->base.tracking.target->position);
     angle = Math_Atan2(velocity.x, velocity.z);
@@ -1221,7 +1221,7 @@ void Slime_EmitScatteredReactionBurst(struct ChaseActor *input)
     struct ChaseActor *actor = input;
     struct ContactPosition velocity;
     s32 angle;
-    u32 variant = Slime_RollGreenHitFlags(actor);
+    u32 variant = Slime_RollGrayHitFlags(actor);
     s32 jitter = Slime_RandomSample() & 15;
     Chase_Delta(&velocity, &actor->base.body.position, &actor->base.tracking.target->position);
     angle = Slime_RandomSample() & 255;
@@ -1326,7 +1326,7 @@ u32 Slime_OnHit(struct ChaseActor *actor)
         Sound_PlaySong(0x211);
     else
         Sound_PlaySong(0x3bf);
-    if (actor->base.paletteOffset == SLIME_COLOR_GREEN)
+    if (actor->base.paletteOffset == SLIME_COLOR_GRAY)
         Slime_EmitTargetedReactionBurst(actor);
     HalfwordFlags_Clear(&actor->base.motionFlags, 0x20);
     context->launchCharge += 80;

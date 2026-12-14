@@ -11,24 +11,26 @@
 #include "scene/motion/scene_actor_motion.h"
 #include "link/session/room_actor.h"
 
-/* RoomActor.paletteOffset of a Slime: script keyword 'C', the color variant. The Monster Book
- * entry follows it (Bestiary_GetEntryForActor(category, paletteOffset)); the order of the four
- * book names (tools/assets/actors.py, text 9909-9912) gives the colors (medium confidence). Only
- * the green Slime behaves differently: it spits blobs when hit and its contacts carry a random
- * hit-flag set (Slime_RollGreenHitFlags). */
+/* RoomActor.paletteOffset of a Slime: script keyword 'C', the color variant; the palette is
+ * bank 0xCC + offset. Colors read from those palette banks in the emulator; the Monster Book
+ * entry follows the variant (Bestiary_GetEntryForActor: 1 GREEN SLIME, 2 PURPLE, 4 RED, 5 BLUE;
+ * 0 and 3 have no entry). Only the gray Slime behaves differently: it spits blobs when hit and
+ * its contacts carry a random hit-flag set (Slime_RollGrayHitFlags). */
 enum SlimeColor {
-    SLIME_COLOR_RED = 0,
-    SLIME_COLOR_BLUE = 1,
+    SLIME_COLOR_YELLOW = 0,
+    SLIME_COLOR_GREEN = 1,
     SLIME_COLOR_PURPLE = 2,
-    SLIME_COLOR_GREEN = 3,
+    SLIME_COLOR_GRAY = 3, /* gray-silver; no Monster Book entry */
+    SLIME_COLOR_RED = 4,
+    SLIME_COLOR_BLUE = 5,
 };
 
-/* The two hit-flag sets a green Slime's attack contact and blobs carry, rolled per hit
- * (Slime_RollGreenHitFlags: 180 of 256 rolls the common set). They are ContactCollider
+/* The two hit-flag sets a gray Slime's attack contact and blobs carry, rolled per hit
+ * (Slime_RollGrayHitFlags: 180 of 256 rolls the common set). They are ContactCollider
  * reactionFlags values; what the bits do to the player is not named yet. */
 enum {
-    SLIME_GREEN_HIT_FLAGS_COMMON = 0x400008,
-    SLIME_GREEN_HIT_FLAGS_RARE = 0x200004,
+    SLIME_GRAY_HIT_FLAGS_COMMON = 0x400008,
+    SLIME_GRAY_HIT_FLAGS_RARE = 0x200004,
 };
 
 /* Slime.flags. */
@@ -133,7 +135,7 @@ void Slime_FollowPlayer(struct ChaseActor *actor);
 void Slime_OnInterrupt(struct ChaseActor *actor);
 void Slime_ReadSplitScript(struct ChaseActor *actor);
 void Slime_Split(struct ChaseActor *actor);
-u32 Slime_RollGreenHitFlags(struct ChaseActor *actor);
+u32 Slime_RollGrayHitFlags(struct ChaseActor *actor);
 void Slime_EmitDeathDebris(struct ChaseActor *actor);
 void Slime_EmitTargetedReactionBurst(struct ChaseActor *input);
 void Slime_EmitScatteredReactionBurst(struct ChaseActor *input);

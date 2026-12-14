@@ -3297,7 +3297,7 @@ addr,name,mode,confidence,source,notes
 0808D1CC,Ghoul_Destroy,thumb,low,src-alias,Destruction callback releasing scene actor effect resources
 0808D1D8,Ghoul_Init,thumb,low,src-alias,Ghoul initializer: installs its callback table and state handlers; loader called by its Create function
 0808E1D4,Ghoul_Create,thumb,low,src-alias,Allocates and initializes the actor with cleanup on failure; species identification is tentative
-0808E208,Slime_ApplyBodyHit,thumb,low,src-alias,Attack-collider callback: a type-1 hit records the hit and clears status 0x1000000; a green Slime adds Slime_RollGreenHitFlags
+0808E208,Slime_ApplyBodyHit,thumb,low,src-alias,Attack-collider callback: a type-1 hit records the hit and clears status 0x1000000; a gray Slime (color 3) adds Slime_RollGrayHitFlags
 0808E2CC,Slime_ResolveBodyContact,thumb,low,src-alias,Body-collider callback; a puzzle block (collider flag 0x800) pushes the Slime one cell or crushes it (Slime_TakeCrushHit)
 0808E54C,Slime_ResetAnimation,thumb,low,src-alias,Animation callback clearing the transition flag and selecting profile entry 1
 0808E570,Slime_PlayIdleLoop,thumb,low,src-alias,"Control 0x29: plays profile entry 1, then rolls Slime_Jiggle (24/32) or itself again"
@@ -3331,13 +3331,13 @@ addr,name,mode,confidence,source,notes
 0808FE64,Slime_OnInterrupt,thumb,low,src-alias,"Starts the wait (Slime_BeginWait, action 15) unless a wait control is already running"
 0808FF00,Slime_ReadSplitScript,thumb,low,src-alias,Reads the script and parameter later passed by Slime_Split. Name tentative.
 0808FF68,Slime_Split,thumb,low,src-alias,Runs the split script (keyword s) and marks the Slime SLIME_FLAG_SPLIT
-08090118,Slime_RollGreenHitFlags,thumb,low,src-alias,Green Slime only: one of two hit-flag sets (180/256 common); zero for other colors
+08090118,Slime_RollGrayHitFlags,thumb,low,src-alias,Gray Slime (color 3) only: one of two hit-flag sets (180/256 common); zero for other colors
 08090160,Slime_EmitDeathDebris,thumb,low,src-alias,
 080903D4,Slime_EmitTargetedReactionBurst,thumb,low,src-alias,
 08090724,Slime_EmitScatteredReactionBurst,thumb,low,src-alias,
 08090A98,Slime_PlayPendingSound,thumb,low,src-alias,Callback playing song 0x3C2 once when the linked object's sound flag is set
 08090AE0,Slime_TakeCrushHit,thumb,low,src-alias,Arms a hit for all remaining health (a block or rising floor that cannot move the Slime)
-08090B4C,Slime_OnHit,thumb,low,src-alias,"onContact: hit sound, green blob burst, launchCharge += 80, may split, then knockback or stand/wander"
+08090B4C,Slime_OnHit,thumb,low,src-alias,"onContact: hit sound, gray (color 3) blob burst, launchCharge += 80, may split, then knockback or stand/wander"
 08090E1C,Slime_ConsumeWaitRequest,thumb,low,src-alias,Consumes reaction request 0x100 and starts the wait (Slime_OnInterrupt)
 08090E60,Slime_CheckRisingGround,thumb,low,src-alias,Crushes the Slime when its ground rises by 2+ height steps under a terrain override
 08090F04,Slime_OnUpdate,thumb,low,src-alias,"onUpdate: wait request, state callbacks, control dispatch, rising-ground check"

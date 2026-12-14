@@ -1304,7 +1304,7 @@ step is `Slime_OnUpdate`.
 | `n v` | attack collider `responseValue` |
 | `f h` | `heightOffset` (drops in); sets `LANDING_SOUND` |
 | `s script param` | split script (`Slime_ReadSplitScript`) |
-| `C` | color, through `Slime_ReadPalette` → `paletteOffset` (`enum SlimeColor`: 0 red, 1 blue, 2 purple, 3 green; colors from the Monster Book name order, medium confidence) |
+| `C` | color, through `Slime_ReadPalette` → `paletteOffset` (`enum SlimeColor`: 0 yellow, 1 green, 2 purple, 3 gray, 4 red, 5 blue; palette bank 0xCC + color, colors read from those banks in the emulator; the Monster Book has entries for 1, 2, 4 and 5 only) |
 | `S` | spawn hidden |
 
 `halfHealth` = starting health / 2; `launchThreshold` = 600 (`SLIME_LAUNCH_THRESHOLD`).
@@ -1347,14 +1347,14 @@ at `launchCharge >= launchThreshold` it enters 0x2A in state 3. Charge: +1 per i
 while weakened, +80 per hit (`Slime_OnHit`).
 
 **Hits** (`Slime_OnHit`, the `onContact` after `SceneActorReaction_ResolveDamage`): sound 0x211
-(0x3BF for a sound variant), a green Slime throws a blob burst at the target
+(0x3BF for a sound variant), a gray Slime throws a blob burst at the target
 (`Slime_EmitTargetedReactionBurst`), +80 charge. With a split script and a hit whose bits miss
 `colliderA.statRewardFlags & 0x7F`: split always when weakened, else 25/256. `Slime_Split` calls
 the script with 10 values (x, y, z, health, push x, 24, push z, color, parameter, starting health),
 throws three blobs (`Slime_EmitDeathDebris`) and marks itself `SPLIT`. Hit flag 0x40000 → knockback.
 
-**Green Slime.** Its attack contact (`Slime_ApplyBodyHit`) and blobs carry
-`Slime_RollGreenHitFlags`: 0x400008 (180/256) or 0x200004.
+**Gray Slime** (color 3). Its attack contact (`Slime_ApplyBodyHit`) and blobs carry
+`Slime_RollGrayHitFlags`: 0x400008 (180/256) or 0x200004.
 
 **Crush.** `Slime_TakeCrushHit` arms a hit for all health from player 1: a puzzle block that
 cannot push it to a same-height cell (`Slime_ResolveBodyContact`, collider flag 0x800), or ground
@@ -1364,11 +1364,22 @@ that rises 2+ steps under a terrain override (`Slime_CheckRisingGround`).
 the defeat script (x, y, z, three script arguments, hit owners, body id), the Monster Book entry
 for (category, color), the drop script; withdrawn.
 
+**Measured** (`pilot-pirate-island-coffin`, save 0047; `probemem` on `Slime_Update`): healthy
+Slimes near the player ran the wait loop (action 15; controls 0x26 → 0x22 → 0x23 → 0x24, hold
+64-127 updates) with the WAIT request (0x100) set. `halfHealth` was 66 (health 133),
+`launchThreshold` 600. A hit took one from 133 to 5 and split it (+80 charge); the piece started
+with health 5 and flags `SPLIT` | `LANDING_SOUND` in WANDER. Defeat: state 1 behavior 2. With
+its health poked to 30 while waiting, a Slime stayed in action 15 (the reach check still holds)
+with the CHASE request (0x80) set and `launchCharge` +1 per update; at 599 → 600 it entered
+state 3 under 0x2A (charge reset), 0x2B after 31 updates, 0x2C after 40 more, then WANDER after
+27. The Slime on screen there is red and has color 4 (`Bestiary_GetEntryForActor` gives RED
+SLIME for 4); the six palette banks at 0xCC are yellow, green, purple, gray, red, blue.
+
 **Modder numbers** live in `Slime_Init` (600 threshold, collider sizes), `Slime_OnHit` (80, 25/256),
 `Slime_CheckTargetInReach` (0x200 reach height), `Slime_ShakeBeforeLeap` (30 frames),
 `Slime_UpdateLeap` (0x12, 0x28), `Slime_HoldWait` (64–127), `sSlimeMovePulses` (walk pulse per frame).
 
-**Unknowns.** `unknown3DC`, `unknown3F4` (never touched in slime.c); what the green hit-flag bits do
+**Unknowns.** `unknown3DC`, `unknown3F4` (never touched in slime.c); what the gray Slime's hit-flag bits do
 to the player; withdrawn behavior 2 after defeat; the animation profile entry numbers (1, 3, 10,
 14–18) have no names; `SLIME_FLAG_FOUND_TARGET` is never read.
 

@@ -10,7 +10,7 @@ code in `src/monsters/ivy/`. Reviewer A's note: `notes/review/rv-read-monsters-a
 
 ## Hand-off (keep current)
 
-Done: golem, ivy (+ the Sword placement), lun, ghost, octopus, spider. Slime measured (leap, split, wait loop) but its color enum is wrong (offset 4 is the red Slime on screen; Monster Book: 1 green, 2 purple, 4 red, 5 blue); waiting on a t77 run (build/rv/t77) for the color of variant 3, the one the code treats specially. Next: slime colors, FixedMonsterBase, document test, final checks. Method below; the scripts live in `build/rv/` (not committed):
+Done: golem, ivy (+ the Sword placement), lun, slime, ghost, octopus, spider, FixedMonsterBase. Next: document test (before scored 1/8), final checks.
 `conv.py` (recipe -> harness script with `probemem` lines), `ana.py` (per-actor rows where a
 watched column changes), `lint.sh` + `lintcmp.py` (linter per family, origin/main export in
 `build/rv/main` vs this tree), `cencmp.py` (census by address).
@@ -34,6 +34,7 @@ watched column changes), `lint.sh` + `lintcmp.py` (linter per family, origin/mai
 | golem | KEEP AND FIX | Roll, turn, slide, recenter, dash windup and dash measured as named; the doc had the roll's exits wrong (a reached cell leads to behavior 7, not 2) |
 | ivy | KEEP AND FIX | Grab, hold, squeeze interval and escape presses measured as named; an escape goes to action COOL_DOWN, which the code spelled `IVY_BEHAVIOR_RELEASE` (wrong enum, same value) |
 | lun | KEEP | Alert, chase, latch, drain steps, shake-off, throw and recovery measured as named; doc gained a measured run and the update-rate caveat |
+| slime | KEEP AND FIX | Wait loop, split, charge and leap measured as named; the color enum was wrong (red is 4; the special color 3 is gray, not green): renamed |
 | ghost | KEEP AND FIX | Fade-in, route flight, pursuit, circle, swoop, drain and recoil measured as named; the doc had the pursuit order wrong (first CIRCLE, then SWOOP) and missed the energy-0 end of the drain |
 | octopus | KEEP AND FIX | Watch, shot, emerge, hold 180, throw, slam 120, sink measured as named; behavior 0 (GRAB) never runs, as the Ivy's; doc order of the shot and the 30-update grab wait fixed |
 | spider | KEEP AND FIX | Walk, idle, pause, delayed restore and retreat measured as named; IDLE row incomplete; inline `Spider_BeginRecovery` renamed `Spider_BeginPause` |
@@ -268,3 +269,58 @@ matches. Not reached: shots, hits, defeat, the drop, coffin, slowdown, pursuit.
 the three that moved to clean: `Spider_OnBodyContact`, `Spider_Create` (clean);
 `Spider_InitColliders` sets the collider offsets through a union word (`offset.words[0] =
 0x800000`), a type pun the census does not see.
+
+## The `FixedMonsterBase` proposal (notes/read-monsters_2026-12-13.md)
+
+Checked with `tools/struct_views.py` (agbcc's layout) on all seven "exact" classes. **Every offset
+holds**: task 0x00, age 0x18, initialPosition 0x1C, sprite 0x24, graphics 0x50, collider 0x6C,
+body 0xC0, update 0x108, sequence 0x10C, class members from 0x11C. The types do not agree yet,
+so a shared header would first need them unified:
+
+| Offset | AxeArmor | DragonPuppy | PoisonHand | Statue | PinkSpineState | GarmrStatue | OrangeSpineActor |
+|---|---|---|---|---|---|---|---|
+| 0x18 | `s32 timer` | `u32 ticks` | `s32 age` | `s32 timer` | `u32 age` | `u32 age` | `u32 age` |
+| 0x1C | `ContactPosition` | `ContactPosition` | `SceneVec` | `ContactPosition` | `ContactPosition` | `SceneVec` | `SceneVec` |
+| 0x24 | `DisplaySequenceSprite` | `ContactSwarmSprite` | `ContactSwarmSprite` | `ContactSwarmSprite` | `ContactSwarmSprite` | union | union |
+| 0x50 | `ContactSwarmGraphics` | same | same | same | same | `u8 [0x1C]` | `u8 [0x1C]` |
+| 0xC0 | `SceneActorBody body` | `u8 terrainBody[0x48]` | same | same | `u8 body[0x48]` | `u8 terrainBody[0x48]` | `u8 unknownC0[0x48]` (passed to `SceneBody_Init`: it is the body) |
+| 0x108 | `s32 (*)(struct AxeArmor *)` | `void *` | `void *` | `void *` | `void *` | `void (*)(void)` | `void *` |
+
+Variants confirmed: Ooze and PollenFlower start `initialPosition` at 0x18 (no age); VulcanCannon
+has the body at 0x1C; `FanCannon` has `age` at 0; `ScreamerState` has three colliders
+(0x6C, 0xC0, 0x114) and its body at 0x168; `MuspellHead` two colliders (0x6C, 0xC0). Verdict:
+the proposal's offsets are right; doing it means typing the body (`struct SceneActorBody` in
+six classes), the sprite and graphics members, and choosing one name and signedness for 0x18.
+Not done here (outside my families).
+
+## Slime
+
+**Structure.** `probemem` on `Slime_Update` read `launchCharge` / `launchThreshold` (0x3D4 /
+0x3D6), `previousGround` / `halfHealth` (0x3D8 / 0x3DA), `waitTimer` / `flags` (0x408 / 0x40A) and
+`paletteOffset` (0x1E6) at agbcc's offsets; `halfHealth` 66 for health 133, threshold 600. One
+layout.
+
+**Measured** (`pilot-pirate-island-coffin`, save 0047; also cut at poll 1300 with health poked):
+
+| Name | Result | Evidence |
+|---|---|---|
+| wait loop 0x26 -> 0x22 -> 0x23 -> 0x24, hold 64-127, WAIT request 0x100 | TRUE | healthy Slimes near the player |
+| split (+80 charge, piece with `SPLIT` / `LANDING_SOUND` in WANDER) | TRUE | 133 -> 5, piece health 5, flags 0x18 |
+| `launchCharge` +1 per in-reach update while weakened, CHASE request 0x80 | TRUE | 0 -> 599 |
+| leap: 0x2A (30) -> 0x2B -> 0x2C -> WANDER | TRUE | state 3; 31, 40, 27 updates |
+| `enum SlimeColor` (0 red, 1 blue, 2 purple, 3 green) | WRONG | the red Slime on screen has color 4; the palette banks 0xCC + color read from RAM are 0 yellow, 1 green, 2 purple, 3 gray, 4 red, 5 blue; the Monster Book (`Bestiary_GetEntryForActor`, text 9838 + entry) gives 1 GREEN, 2 PURPLE, 4 RED, 5 BLUE |
+
+Fixed: `enum SlimeColor` rewritten (six colors); the special color 3 is gray, so
+`SLIME_COLOR_GREEN` (3) -> `SLIME_COLOR_GRAY`, `Slime_RollGreenHitFlags` -> `Slime_RollGrayHitFlags`
+(`symbols/functions.csv`, two portcov test lists), `SLIME_GREEN_HIT_FLAGS_*` ->
+`SLIME_GRAY_HIT_FLAGS_*`; the doc's `C` row, "Gray Slime", the hits paragraph and a measured
+paragraph. `slime.c` matches. The t77 run, the only recipe that reached the gray Slime's code,
+did not reach it again under the harness (a long erased-save recipe); the color came from the
+palette instead. Not reached: crush, the gray Slime's hit flags, the idle loop 0x29.
+
+**Linter**: 77 -> 77.
+
+**Census**: hard 18 -> 13, minor 18 -> 19, clean 12 -> 16. Read the five that moved to clean:
+`Slime_InitColliders`, `Slime_RollGrayHitFlags`, `Slime_OnUpdate`, `Slime_Create` (clean);
+`Slime_TakeCrushHit` (readable; it stores health into `reactionSoundVariant`, which is what the
+ROM does, not steering).
