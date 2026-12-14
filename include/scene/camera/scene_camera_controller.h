@@ -17,9 +17,14 @@ struct SceneCameraController {
     struct CameraPosition position;
     struct CameraPosition offset;
     u16 targetId;
-    u16 field7E, field80, field82;
-    u8 field84, field85;
-    u16 field86, field88, unknown8A;
+    /* This frame's shake: Camera_RequestShake raises shakeStrength, Camera_UpdateShake turns
+     * it into a random XZ offset of up to +-strength/2 and clears it. */
+    u16 shakeStrength, shakeOffsetX, shakeOffsetZ;
+    /* A sustained shake (Camera_SetQuake, camera command 4): quakeStrength moves toward
+     * quakeTargetStrength over quakeRampFrames and feeds shakeStrength every frame; with
+     * quakeStopsAtTarget it ends when the ramp does. */
+    u8 quakeActive, quakeStopsAtTarget;
+    u16 quakeStrength, quakeTargetStrength, quakeRampFrames;
     u16 boundsMode;
     /* X and Z in centered mode, difference and sum in diagonal mode. */
     s16 minBounds[2], maxBounds[2];

@@ -45,13 +45,13 @@ s32 Camera_Initialize(struct SceneCameraController *c, u32 id)
     gCamera.position.y = c->saved.y;
     gCamera.position.z = c->saved.z;
     updateScroll();
-    c->field84 = 0;
-    c->field85 = 0;
-    c->field86 = 0;
-    c->field88 = 0;
-    c->field7E = 0;
-    c->field80 = 0;
-    c->field82 = 0;
+    c->quakeActive = 0;
+    c->quakeStopsAtTarget = 0;
+    c->quakeStrength = 0;
+    c->quakeTargetStrength = 0;
+    c->shakeStrength = 0;
+    c->shakeOffsetX = 0;
+    c->shakeOffsetZ = 0;
     c->rate = 0;
     updateScroll();
     if (!(gEngineFlags & 0x800))

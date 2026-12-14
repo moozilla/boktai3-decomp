@@ -2,9 +2,9 @@
 #include "engine/engine.h"
 #include "engine/ram.h"
 void Camera_ReadMoveRate(struct SceneCameraController *);
-void Camera_SetSway(s32 target, s32 frames, s32 mode);
+void Camera_SetQuake(s32 target, s32 frames, s32 mode);
 /* Script: -w target, -f (default 1), -N (default 0); stops the current camera
-   move and hands the three values to Camera_SetSway (tentative: camera follow). */
+   move and hands the three values to Camera_SetQuake (tentative: camera follow). */
 void Camera_SetFollowFromScript(void)
 {
     s32 target, frames, mode;
@@ -19,6 +19,6 @@ void Camera_SetFollowFromScript(void)
         else
             mode = 0;
         Camera_ReadMoveRate(gActiveCamera);
-        Camera_SetSway(target, frames, mode);
+        Camera_SetQuake(target, frames, mode);
     }
 }

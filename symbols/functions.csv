@@ -10708,8 +10708,8 @@ addr,name,mode,confidence,source,notes
 082264D0,Camera_FollowPlayer,thumb,low,src-alias,"camera cmd 5 (frames): mode 6 over frames, or follow at once"
 08226508,Camera_FollowPlayerWithoutCompletion,thumb,low,src-alias,Clears completion handling before starting player following
 08226528,Camera_FollowExternalPosition,thumb,low,src-alias,
-08226558,Camera_SetSway,thumb,low,src-alias,"camera cmd 4 (a, b, mode): +0x84..+0x8A; (0, 1) clears it; guess from the fields only"
-082265D8,Camera_SetSwayWithoutCompletion,thumb,low,src-alias,
+08226558,Camera_SetQuake,thumb,medium,src-alias,"camera cmd 4 (target, frames, mode): ramps the sustained shake strength to target over frames; mode 1 with 0 frames stops it, mode 1 also ends it when the ramp completes"
+082265D8,Camera_SetQuakeWithoutCompletion,thumb,low,src-alias,
 082265F8,Camera_ReadMoveRate,thumb,low,src-alias,
 08226658,Camera_ResetFromScript,thumb,low,src-alias,Reads scripted movement settings and resets the camera
 08226670,Camera_SnapToFromScript,thumb,low,src-alias,Reads the p position argument and movement settings before snapping the camera
@@ -10721,7 +10721,7 @@ addr,name,mode,confidence,source,notes
 082268C0,Camera_SetFollowFromScript,thumb,low,src-alias,
 08226918,Camera_SetMessageCompletionMode,thumb,low,src-alias,Selects completion mode two so camera movement completion acknowledges the pending message
 08226920,Camera_ConsumePendingMessage,thumb,low,src-alias,Consumes the pending trigger message in the camera receiver
-08226930,Camera_DispatchCommands,thumb,low,src-alias,"kind 6 (camera) cutscene receiver: 0 reset, 1 snap_to, 2 pan_to, 3 sub_08226474, 4 Camera_SetSway, 5 follow_player"
+08226930,Camera_DispatchCommands,thumb,low,src-alias,"kind 6 (camera) cutscene receiver: 0 reset, 1 snap_to, 2 pan_to, 3 sub_08226474, 4 Camera_SetQuake, 5 follow_player"
 08226A7C,Camera_RunCompletionScript,thumb,low,src-alias,Clears the stored completion script and invokes it through the selected script execution path
 08226AAC,Camera_NotifyMoveComplete,thumb,low,src-alias,Dispatches the pending script or trigger notification according to the camera notification mode
 08226AC8,Camera_ClearSwayCounter,thumb,low,src-alias,Clears the active camera field at offset 0x8C tentatively interpreted as a sway counter
