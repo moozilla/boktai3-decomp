@@ -5,10 +5,16 @@ Tags: #readability #bosses #count #sabata #nidhoggr
 ## Hand-off
 
 * Branch `claude/wk-boss-count-sabata-nidhoggr` (pushed after every step).
-* **Done:** Count structure (one `struct Count` over the new `struct BossActor`).
-* **In progress:** Count names (moves enum, controller steps, functions), then
-  `docs/bosses/count.md`.
-* **Next:** Sabata, then Nidhoggr (same recipe: embed `struct BossActor`, name, doc).
+* **Done:** Count structure (one `struct Count` over the new `struct BossActor`); Count names
+  (`CountMove_*` by move slot, `CountAi_*`/`CountReaction_*`/`CountScript_*` controller steps,
+  `Count_*` helpers; enums `CountMove`, `CountControllerMode`, `CountAiStep`,
+  `CountReactionStep`, `CountScriptStep` in count.h; unit files renamed, the controller unit is
+  `count_controller.c`); `docs/bosses/count.md` (indexed: `tools/docindex.py` now globs
+  `docs/bosses/*.md`).
+* **Count left:** view casts `(struct StateActor *)count` remain because the shared inlines
+  take `struct StateActor *` (see "Needs a change outside my slice"); `(int)&count->animationResource`
+  casts follow `SceneActors_StartDirectionalAnimation`'s shared `int` parameter.
+* **In progress / next:** Sabata, then Nidhoggr (same recipe: embed `struct BossActor`, name, doc).
 
 ## The boss base
 
