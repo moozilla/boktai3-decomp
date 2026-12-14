@@ -87,8 +87,7 @@ int Count_ApplyPendingDamage(struct Count *p)
             s16 health = Count_GetHealthFloor();
             *hp = health;
             SceneActorState_SetFlags((struct StateActor *)base, 2);
-            SceneActorState_EnterAction((struct StateActor *)base, CountMove_Defeat,
-                                        25);
+            SceneActorState_EnterAction((struct StateActor *)base, CountMove_Defeat, COUNT_MOVE_DEFEAT);
             return 1;
         }
         if (!p->guardBreakHit) {

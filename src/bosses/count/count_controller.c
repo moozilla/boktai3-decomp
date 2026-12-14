@@ -273,7 +273,7 @@ void Count_RequestGroundMove(struct StateActor *p, u32 move)
 
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int, int);
 
-void Count_StartVanishing(struct StateActorPos *position)
+void Count_ReappearAt(struct StateActorPos *position)
 {
     struct StateActor *p = SceneActors_GetBySlot(0);
     if (p) {

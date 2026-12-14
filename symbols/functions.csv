@@ -896,7 +896,7 @@ addr,name,mode,confidence,source,notes
 08022468,Count_GetSunlight,thumb,low,src-alias,"returns 4 if a global suspend flag is set, 0 if the sub-check at p+0x54 fails, else a table-driven status value"
 080224A4,Count_RequestFloatingMove,thumb,low,src-alias,"sets p->a to v, forcing 3 when the p->b flag is clear (0)"
 080224C4,Count_RequestGroundMove,thumb,low,src-alias,"sets p->a to v, forcing 3 when the p->b flag is set (1); mirrors SceneActorState_SetValueClampedWhenInactive's complementary check"
-080224E4,Count_StartVanishing,thumb,low,src-alias,configures the active actor's animation/position for a disappear sequence and plays its cue sounds; called by ContactActorPool_HideSlots
+080224E4,Count_ReappearAt,thumb,low,src-alias,configures the active actor's animation/position for a disappear sequence and plays its cue sounds; called by ContactActorPool_HideSlots
 08022590,Count_RequestContactPoolClear,thumb,low,src-alias,requests a clear of the active actor's contact pool (p->contactPool) if one is set
 080225B4,Count_QueueDamage,thumb,low,src-alias,
 08022600,Count_QueueHeal,thumb,low,src-alias,

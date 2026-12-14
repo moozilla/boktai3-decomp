@@ -173,7 +173,7 @@ s32 ContactActor_HideSlot(struct ContactActorPool *unused, struct ContactActor *
 
 s32 ContactActor_HideSlot(struct ContactActorPool *, struct ContactActor *, s32);
 
-void Count_StartVanishing(void *);
+void Count_ReappearAt(void *);
 
 void ContactActorPool_HideSlots(struct ContactActorPool *pool)
 {
@@ -181,7 +181,7 @@ void ContactActorPool_HideSlots(struct ContactActorPool *pool)
     s32 i;
     for (i = 0; i < 16; i++, slot++)
         ContactActor_HideSlot(pool, slot, i);
-    Count_StartVanishing(&pool->retreatCenter);
+    Count_ReappearAt(&pool->retreatCenter);
     pool->state = 0;
 }
 
