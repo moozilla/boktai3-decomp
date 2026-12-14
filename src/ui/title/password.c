@@ -38,87 +38,90 @@ int Text_CopyWithoutTags(u8 *dst, u8 *src, int limit)
     return count;
 }
 
-s32 GlyphTable_FindPair(u8 *p, u32 a, u32 b)
+/* Index (0-63) of the two-byte glyph FIRST, SECOND in a 64-entry password alphabet, or -1. */
+s32 GlyphTable_FindPair(u8 *table, u32 first, u32 second)
 {
     s32 i;
-    for (i = 0; i < 64; i++, p += 2) {
-        if (p[0] == a && p[1] == b)
+    for (i = 0; i < 64; i++, table += 2) {
+        if (table[0] == first && table[1] == second)
             return i;
     }
     return -1;
 }
 
-s32 Password_EncodeSymbols(struct PasswordEntry *s)
+/* Turn the 24 two-byte characters of the password into 6-bit codes; -1 on a character outside
+ * the alphabet. */
+s32 Password_EncodeSymbols(struct PasswordEntry *entry)
 {
-    u8 *in = s->text;
+    u8 *in = entry->text;
     s32 k = 2;
     s32 i;
     for (i = 0; i <= 0x17; i++, in += k) {
-        u32 a = in[0];
-        u32 b = in[1];
-        u32 r = GlyphTable_FindPair(s->table, a, b);
-        if (r > 0x3f)
+        u32 first = in[0];
+        u32 second = in[1];
+        u32 code = GlyphTable_FindPair(entry->table, first, second);
+        if (code > 0x3f)
             return -1;
-        s->codes[i] = r;
+        entry->codes[i] = code;
     }
     return 0;
 }
 
-int Password_ValidateNameGlyphs(struct PasswordEntry *e)
+int Password_ValidateNameGlyphs(struct PasswordEntry *entry)
 {
     int i;
     for (i = 0; i < 5; i++) {
-        if (e->decoded.name[i] != 0) {
+        if (entry->decoded.name[i] != 0) {
             int found = 0;
             int t;
             for (t = 0; t < 2; t++) {
-                u8 *glyphs = Text_LookupString(Script_ParseStringRef((void *)e->script) + t);
+                u8 *glyphs = Text_LookupString(Script_ParseStringRef((void *)entry->script) + t);
                 for (; *glyphs; glyphs += 2) {
-                    if (glyphs[1] == e->decoded.name[i]) {
+                    if (glyphs[1] == entry->decoded.name[i]) {
                         found = 1;
                         break;
                     }
                 }
             }
             if (found == 0) {
-                if (e->decoded.name[i] != 0xFF)
+                if (entry->decoded.name[i] != 0xFF)
                     return 1;
-                e->decoded.name[i] = 0xF0;
+                entry->decoded.name[i] = 0xF0;
             }
         }
     }
     return 0;
 }
 
-int NameEntry_DecodeAndValidate(struct PasswordEntry *m)
+int NameEntry_DecodeAndValidate(struct PasswordEntry *entry)
 {
-    struct EncodedAlternateRecordFields *decoded = &m->decoded;
+    struct EncodedAlternateRecordFields *decoded = &entry->decoded;
     u32 pos = 0;
-    m->checksum = EncodedRecord_ReadBits(m->codes, &pos, 16, 6);
-    EncodedRecord_ReadBits(m->codes, &pos, 2, 6);
-    m->version = EncodedRecord_ReadBits(m->codes, &pos, 3, 6);
-    m->key = EncodedRecord_ReadBits(m->codes, &pos, 3, 6);
-    if ((Crc_ComputeCcitt16(m, 3, 24) & 65535) != m->checksum)
+    entry->checksum = EncodedRecord_ReadBits(entry->codes, &pos, 16, 6);
+    EncodedRecord_ReadBits(entry->codes, &pos, 2, 6);
+    entry->version = EncodedRecord_ReadBits(entry->codes, &pos, 3, 6);
+    entry->key = EncodedRecord_ReadBits(entry->codes, &pos, 3, 6);
+    if ((Crc_ComputeCcitt16(entry, 3, 24) & 65535) != entry->checksum)
         return -1;
-    EncodedRecord_DecodeAlternateFields(decoded, m->codes, m->key);
-    if (m->version != 1)
+    EncodedRecord_DecodeAlternateFields(decoded, entry->codes, entry->key);
+    if (entry->version != 1)
         return -2;
-    if (!m->decoded.name[0] || Password_ValidateNameGlyphs(m))
+    if (!entry->decoded.name[0] || Password_ValidateNameGlyphs(entry))
         return -3;
     return 0;
 }
 
-void Password_ApplyDecoded(struct PasswordEntry *m, u8 *output)
+void Password_ApplyDecoded(struct PasswordEntry *entry, u8 *output)
 {
-    struct EncodedAlternateRecordFields *decoded = &m->decoded;
-    u8 *name = m->decoded.name;
+    struct EncodedAlternateRecordFields *decoded = &entry->decoded;
+    u8 *name = entry->decoded.name;
     u8 *out = output;
     int i = 0;
     while (i < 5 && *name) {
         if (*name == 240) {
-            u8 *s = Text_LookupString(Script_ParseStringRef((void *)m->script));
-            out[0] = s[160];
-            out[1] = s[161];
+            u8 *glyphs = Text_LookupString(Script_ParseStringRef((void *)entry->script));
+            out[0] = glyphs[160];
+            out[1] = glyphs[161];
         } else {
             out[0] = 128;
             out[1] = *name;
@@ -143,48 +146,48 @@ void Password_ApplyDecoded(struct PasswordEntry *m, u8 *output)
 
 s32 Password_DecodeEntry(u8 *src, s32 tableRef, s32 script, u8 *output)
 {
-    struct PasswordEntry *e = Heap_Alloc(sizeof(*e));
+    struct PasswordEntry *entry = Heap_Alloc(sizeof(*entry));
     s32 result;
-    if (e)
+    if (entry)
         goto initialize;
     return -1;
 invalidLength:
     result = -1;
     goto release;
 initialize:
-    Memory_Clear(e, sizeof(*e));
-    e->table = Text_LookupString(Script_ParseStringRef((void *)tableRef));
-    e->script = script;
-    PASSWORD_REQUIRE(Text_CopyWithoutTags(e->text, src, sizeof(e->text)) == sizeof(e->text),
+    Memory_Clear(entry, sizeof(*entry));
+    entry->table = Text_LookupString(Script_ParseStringRef((void *)tableRef));
+    entry->script = script;
+    PASSWORD_REQUIRE(Text_CopyWithoutTags(entry->text, src, sizeof(entry->text)) == sizeof(entry->text),
                      goto invalidLength);
-    result = Password_EncodeSymbols(e);
+    result = Password_EncodeSymbols(entry);
     if (result < 0)
         goto release;
-    result = NameEntry_DecodeAndValidate(e);
+    result = NameEntry_DecodeAndValidate(entry);
     if (result < 0)
         goto release;
-    Password_ApplyDecoded(e, output);
+    Password_ApplyDecoded(entry, output);
 release:
-    Heap_Free(e);
+    Heap_Free(entry);
     return result;
 }
 
 void Password_DecodeWordList(void)
 {
-    u8 *a, *b, *c;
+    u8 *alphabet, *nameGlyphs, *passwords;
     s32 i;
     PASSWORD_REQUIRE(Script_SeekToKeyword('c'), return);
-    a = Script_GetPc();
+    alphabet = Script_GetPc();
     PASSWORD_REQUIRE(Script_SeekToKeyword('n'), return);
-    b = Script_GetPc();
-    PASSWORD_REQUIRE(b != 0, return);
+    nameGlyphs = Script_GetPc();
+    PASSWORD_REQUIRE(nameGlyphs != 0, return);
     PASSWORD_REQUIRE(Script_SeekToKeyword('d'), return);
-    c = Script_GetPc();
-    PASSWORD_REQUIRE(c != 0, return);
+    passwords = Script_GetPc();
+    PASSWORD_REQUIRE(passwords != 0, return);
     i = 0;
     do {
-        u8 *r = Text_LookupString(Script_ParseStringRef(c) + i);
-        Password_DecodeEntry(r, (s32)a, (s32)b, gGameState->playerName);
+        u8 *password = Text_LookupString(Script_ParseStringRef(passwords) + i);
+        Password_DecodeEntry(password, (s32)alphabet, (s32)nameGlyphs, gGameState->playerName);
         i++;
     } while (i <= 0x1e49);
 }
