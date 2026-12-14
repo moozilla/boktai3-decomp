@@ -3949,7 +3949,7 @@
    "content": "102fb31087f3c3b65b5bc85e411c739ead89fb8efaee97a0929d52a76150ae3d",
    "notShown": [
     "Ghost_RequestVisibility",
-    "SceneActor_BeginLinkedIdleReaction"
+    "Ghost_CommandReleasePlayer"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"

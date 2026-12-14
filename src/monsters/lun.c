@@ -897,7 +897,7 @@ void Lun_InitMotionPreset(struct ChaseActor *actor)
     actor->base.actionCallbacks = sLunActionHandlers;
 }
 
-/* Lun_BeginLinkedIdleReaction: SceneActor_BeginLinkedIdleReaction variant with other offsets/flags and without the collider flag clear (provisional name) */
+/* Lun_BeginLinkedIdleReaction: Ghost_CommandReleasePlayer variant with other offsets/flags and without the collider flag clear (provisional name) */
 
 static inline u8 LinkedFlag(struct Lun *p)
 {

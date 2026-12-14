@@ -102,17 +102,17 @@ static inline s32 Ghost_TerrainCell(s32 x, s32 z)
 
 void Ghost_NoOp(void);
 
-void Ghost_BeginContactReaction(void *unused, struct ContactCollider *contact,
+void Ghost_GrabPlayerOnContact(void *unused, struct ContactCollider *contact,
                                 struct ChaseActor *input);
 
-void SceneActorBehavior_OnContactForward(struct ContactCollider *source, void *destination,
+void Ghost_OnBodyContact(struct ContactCollider *source, void *destination,
                                          struct ChaseActor *actor);
 
-void Ghost_UpdateEnergyDrainAnimation(struct RoomActor *actor);
+void Ghost_UpdateDrainControl(struct RoomActor *actor);
 
 void Ghost_UpdateDirectionalPose(struct RoomActor *actor);
 
-void Ghost_UpdateDirectionalPoseB(struct RoomActor *actor);
+void Ghost_UpdateMovingPose(struct RoomActor *actor);
 
 void Ghost_TurnTowardHeading(struct ChaseActor *actor);
 
@@ -124,31 +124,31 @@ void Ghost_UpdateHitStagger(struct ChaseActor *actor, s32 tick);
 
 void Ghost_UpdateDefeat(struct ChaseActor *actor);
 
-void Ghost_FollowRoute(struct ChaseActor *actor);
+void Ghost_FlyToDestination(struct ChaseActor *actor);
 
-void Ghost_DecelerateMovement(struct ChaseActor *a);
+void Ghost_TurnToDestination(struct ChaseActor *a);
 
-void Ghost_ChooseRouteDestination(struct ChaseActor *actor);
+void Ghost_IdleThenWander(struct ChaseActor *actor);
 
-void Ghost_RecoilTowardEndpoint(struct ChaseActor *actor);
+void Ghost_Recoil(struct ChaseActor *actor);
 
-void Ghost_AdvanceApproachRoute(struct ChaseActor *actor);
+void Ghost_Swoop(struct ChaseActor *actor);
 
-void Ghost_InitMotionPreset(struct ChaseActor *p);
+void Ghost_InstallActionTable(struct ChaseActor *p);
 
-void SceneActor_BeginLinkedIdleReaction(struct ChaseActor *s);
+void Ghost_CommandReleasePlayer(struct ChaseActor *s);
 
 void Ghost_RequestVisibility(struct ChaseActor *input, const u16 *inputRequest);
 
-void SceneActor_EasePlayerHeight(struct ChaseActor *actor);
+void Ghost_HoverAbovePlayer(struct ChaseActor *actor);
 
 void Ghost_UpdateCurveSway(struct ChaseActor *p);
 
-u8 Ghost_SelectRandomRouteEntry(struct SceneActorRouteCursor *p);
+u8 Ghost_PickRandomRoutePoint(struct SceneActorRouteCursor *p);
 
-void SceneActor_InitLinkedReactionColliders(struct ChaseActor *actor);
+void Ghost_InitColliders(struct ChaseActor *actor);
 
-s32 Ghost_GetBehaviorCode(void);
+s32 Ghost_GetMoveSpeed(void);
 
 void Ghost_SetMovementEndpoints(struct ChaseActor *p, struct ContactPosition *q);
 
@@ -158,15 +158,15 @@ void Ghost_InitActorProfile(struct ChaseActor *p);
 
 void Ghost_ResetMovementState(struct ChaseActor *actor);
 
-void SceneActor_EndLinkedReaction(struct ChaseActor *actor);
+void Ghost_ReleasePlayer(struct ChaseActor *actor);
 
 void Ghost_GetDirectionalFrame(u16 heading, s32 *variant, s32 *flags);
 
 void Ghost_StartMovementToPosition(struct ChaseActor *s, struct ContactPosition *v);
 
-void Ghost_ClearActionFlags(struct ChaseActor *s);
+void Ghost_EndPursuit(struct ChaseActor *s);
 
-void Ghost_UpdateRandomDestination(struct ChaseActor *actor);
+void Ghost_TickGiveUpPursuit(struct ChaseActor *actor);
 
 void Ghost_ReactToPlayerMovement(struct ChaseActor *actor);
 
@@ -176,47 +176,47 @@ void Ghost_OnControlCleanup(void);
 
 void Ghost_SetAfterimagePaletteWord(struct ChaseActor *p, u32 value);
 
-void SceneActor_InitLinkedSprites(struct ChaseActor *actor);
+void Ghost_InitAfterimages(struct ChaseActor *actor);
 
 void Ghost_EmitAfterimage(struct ChaseActor *actor);
 
-void ActorContact_TickAuxiliaryTimers(struct ChaseActor *actor);
+void Ghost_TickAfterimages(struct ChaseActor *actor);
 
-void Ghost_RemoveAuxiliarySprites(struct Ghost *p);
+void Ghost_RemoveAfterimages(struct Ghost *p);
 
 void Ghost_BuildMovementCurve(struct ChaseActor *actor, struct ContactPosition *target);
 
 void Ghost_TickVisibilityTransition(struct ChaseActor *input);
 
-void ActorVisibility_TickRevealDelay(struct ChaseActor *a);
+void Ghost_TickTouchReveal(struct ChaseActor *a);
 
 void Ghost_EndPlayerSlowdown(struct ChaseActor *s);
 
-void ActorTick_DecrementCounterAA(struct ChaseActor *actor);
+void Ghost_TickAttachmentTimer(struct ChaseActor *actor);
 
 u32 Ghost_UpdateVisibility(struct ChaseActor *a);
 
-u32 ActorContact_UpdateColliderPositions(struct RoomActor *a);
+u32 Ghost_UpdateColliderPositions(struct RoomActor *a);
 
-void Ghost_FollowDrainedPlayer(struct ChaseActor *actor);
+void Ghost_DrainPlayer(struct ChaseActor *actor);
 
-void Ghost_FollowPlayerLoop(struct ChaseActor *actor);
+void Ghost_CirclePlayer(struct ChaseActor *actor);
 
-void Ghost_PursuePlayerLoop(struct ChaseActor *actor);
+void Ghost_ChasePlayer(struct ChaseActor *actor);
 
-void Ghost_InitActionTable(struct ChaseActor *p);
+void Ghost_InstallBehaviorTable(struct ChaseActor *p);
 
 void Ghost_ApproachPlayer(struct ChaseActor *actor);
 
-void Ghost_ChooseMovementDestination(struct ChaseActor *actor);
+void Ghost_WanderAfterLosingTarget(struct ChaseActor *actor);
 
-void Ghost_InitReactionTable(struct ChaseActor *p);
+void Ghost_InstallAlertTable(struct ChaseActor *p);
 
 void Ghost_UpdateFacingTrigger(struct ChaseActor *actor);
 
 void Ghost_UpdateTriggerControl(struct ChaseActor *actor);
 
-void Ghost_InitEffectTable(struct ChaseActor *p);
+void Ghost_InstallScriptedTable(struct ChaseActor *p);
 
 u32 Ghost_OnBehaviorUpdate(struct ChaseActor *p);
 

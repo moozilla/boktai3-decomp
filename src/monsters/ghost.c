@@ -109,7 +109,7 @@ static inline void Ghost_AdjustPlayerSlowdown(struct Player *player, s32 adjustm
 
 // confidence=low: contact type 1 interrupts control and starts a linked-player reaction.
 
-void Ghost_BeginContactReaction(void *unused, struct ContactCollider *contact,
+void Ghost_GrabPlayerOnContact(void *unused, struct ContactCollider *contact,
                                 struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor) &&
@@ -130,11 +130,11 @@ void Ghost_BeginContactReaction(void *unused, struct ContactCollider *contact,
     }
 }
 
-/* SceneActorBehavior_OnContactForward: forwards the contact unless the actor is unavailable or flagged */
+/* Ghost_OnBodyContact: forwards the contact unless the actor is unavailable or flagged */
 
 void SceneActorBehavior_ApplyContactReaction(void *, void *, struct ChaseActor *);
 
-void SceneActorBehavior_OnContactForward(struct ContactCollider *source, void *destination,
+void Ghost_OnBodyContact(struct ContactCollider *source, void *destination,
                                          struct ChaseActor *actor)
 {
     if (SceneActor_ActionsBlocked(actor))
@@ -219,7 +219,7 @@ static inline s32 Ghost_UnwrapProgressCounter(s32 n)
 
 // confidence=low: drains player energy while tracking the player's wrapping progress counter.
 
-void Ghost_UpdateEnergyDrainAnimation(struct RoomActor *actor)
+void Ghost_UpdateDrainControl(struct RoomActor *actor)
 {
     struct Ghost *body = actor->context;
     struct SceneActorProfileEntry *entry =
@@ -268,7 +268,7 @@ void Ghost_UpdateDirectionalPose(struct RoomActor *actor)
     Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
 }
 
-void Ghost_UpdateDirectionalPoseB(struct RoomActor *actor)
+void Ghost_UpdateMovingPose(struct RoomActor *actor)
 {
     struct SceneActorProfileEntry *entry;
     u32 variant, flags;
@@ -384,8 +384,8 @@ void Ghost_UpdateHitStagger(struct ChaseActor *actor, s32 tick)
     struct Ghost *context = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         SceneActorStagger_Begin(actor);
-        Ghost_ClearActionFlags(actor);
-        SceneActor_EndLinkedReaction(actor);
+        Ghost_EndPursuit(actor);
+        Ghost_ReleasePlayer(actor);
         if (SceneActorChase_MotionFlags(actor, 8))
             Sound_PlaySong(0x12A);
     }
@@ -397,7 +397,7 @@ void Ghost_UpdateHitStagger(struct ChaseActor *actor, s32 tick)
         SceneActorChase_ClearMotionFlags(actor, 0x28);
         SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x80);
         MonsterInit_SetStatusFlags(actor, 0x100000);
-        SceneActor_EndLinkedReaction(actor);
+        Ghost_ReleasePlayer(actor);
         Ghost_SetFlags(context, 0x10);
         context->delay = context->delayDuration;
         SceneActorTerrain_EnterState(actor, 0, 2, 2);
@@ -542,7 +542,7 @@ static inline s32 Ghost_GetCellAndPosition(const struct ContactPosition *positio
 
 // confidence=low: follows saved route points and renews a destination after arrival.
 
-void Ghost_FollowRoute(struct ChaseActor *actor)
+void Ghost_FlyToDestination(struct ChaseActor *actor)
 {
     struct Ghost *body = actor->base.context;
     s32 speed;
@@ -561,7 +561,7 @@ void Ghost_FollowRoute(struct ChaseActor *actor)
         struct SceneActorRouteCursor *route;
         Ghost_MakePolarMotion(&body->motion, actor->base.body.direction, speed);
         route = &body->route.cursor;
-        if (Ghost_SelectRandomRouteEntry(route)) {
+        if (Ghost_PickRandomRoutePoint(route)) {
             struct ContactPosition *p;
             struct ContactPosition *saved;
             s32 cell, height;
@@ -595,7 +595,7 @@ void Ghost_FollowRoute(struct ChaseActor *actor)
 
 // confidence=low: decays saved horizontal route motion before returning to pursuit or rest.
 
-void Ghost_DecelerateMovement(struct ChaseActor *actor)
+void Ghost_TurnToDestination(struct ChaseActor *actor)
 {
     struct Ghost *context = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered))
@@ -616,7 +616,7 @@ void Ghost_DecelerateMovement(struct ChaseActor *actor)
         actor->base.stateTimer++;
 }
 
-void Ghost_ChooseRouteDestination(struct ChaseActor *actor)
+void Ghost_IdleThenWander(struct ChaseActor *actor)
 {
     struct Ghost *state = actor->base.context;
     struct ContactPosition destination;
@@ -631,7 +631,7 @@ void Ghost_ChooseRouteDestination(struct ChaseActor *actor)
         struct SceneActorRouteCursor *route;
 
         route = &state->route.cursor;
-        Ghost_SelectRandomRouteEntry(route);
+        Ghost_PickRandomRoutePoint(route);
         target = &destination;
         target->x = route->point->x;
         target->z = route->point->z;
@@ -667,7 +667,7 @@ static inline void Ghost_GetRouteEndpoint(struct GhostRouteCursor *path,
 
 // confidence=low: starts a random recoil then returns to the stored terrain endpoint.
 
-void Ghost_RecoilTowardEndpoint(struct ChaseActor *actor)
+void Ghost_Recoil(struct ChaseActor *actor)
 {
     struct Ghost *context = actor->base.context;
     struct ContactPosition pos;
@@ -684,11 +684,11 @@ void Ghost_RecoilTowardEndpoint(struct ChaseActor *actor)
             Math_Atan2(actor->base.secondaryMotion.x, actor->base.secondaryMotion.z) - 128;
     }
     if (actor->base.stepDone) {
-        Ghost_ClearActionFlags(actor);
+        Ghost_EndPursuit(actor);
         ZeroFill8(&actor->base.secondaryMotion);
         MonsterInit_SetState(actor, 0, 0, 2);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-        Ghost_SelectRandomRouteEntry(&context->route.cursor);
+        Ghost_PickRandomRoutePoint(&context->route.cursor);
         Ghost_GetRouteEndpoint(&context->route, &pos);
         Ghost_StartMovementToPosition(actor, &pos);
     } else
@@ -724,7 +724,7 @@ static inline void Ghost_AddPosition(struct ContactPosition *out,
 
 // confidence=low: follows a finite curved route toward or away from the player.
 
-void Ghost_AdvanceApproachRoute(struct ChaseActor *actor)
+void Ghost_Swoop(struct ChaseActor *actor)
 {
     struct Ghost *route = actor->base.context;
     struct ContactPosition target;
@@ -783,16 +783,16 @@ void Ghost_AdvanceApproachRoute(struct ChaseActor *actor)
 }
 
 static void *sGhostActionHandlers[] = {
-    Ghost_ChooseRouteDestination, Ghost_DecelerateMovement,   Ghost_FollowRoute,
-    Ghost_RecoilTowardEndpoint,   Ghost_AdvanceApproachRoute,
+    Ghost_IdleThenWander, Ghost_TurnToDestination,   Ghost_FlyToDestination,
+    Ghost_Recoil,   Ghost_Swoop,
 };
 
-void Ghost_InitMotionPreset(struct ChaseActor *actor)
+void Ghost_InstallActionTable(struct ChaseActor *actor)
 {
     actor->base.actionCallbacks = sGhostActionHandlers;
 }
 
-void SceneActor_BeginLinkedIdleReaction(struct ChaseActor *actor)
+void Ghost_CommandReleasePlayer(struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor) && Ghost_TestFlags(actor->base.context, 0x80)) {
         SceneActorTerrain_EnterState(actor, 0, 0, 3);
@@ -868,7 +868,7 @@ static inline void Ghost_EaseHeight(s32 target, s16 *height)
     *height += Div(target - *height, 10);
 }
 
-void SceneActor_EasePlayerHeight(struct ChaseActor *actor)
+void Ghost_HoverAbovePlayer(struct ChaseActor *actor)
 {
     struct Ghost *state = actor->base.context;
     u32 active = gPlayerPassageState;
@@ -907,7 +907,7 @@ void Ghost_UpdateCurveSway(struct ChaseActor *actor)
 
 u8 *Path_GetPointData(u8 *);
 
-u8 Ghost_SelectRandomRouteEntry(struct SceneActorRouteCursor *cursor)
+u8 Ghost_PickRandomRoutePoint(struct SceneActorRouteCursor *cursor)
 {
     struct SceneActorRouteCursor *result = cursor;
     u8 pointIndex;
@@ -929,7 +929,7 @@ void SceneActorCollision_InitBody(struct ChaseActor *, void *, void *, void *, v
 
 void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 
-void SceneActor_InitLinkedReactionColliders(struct ChaseActor *actor)
+void Ghost_InitColliders(struct ChaseActor *actor)
 {
     union GhostColliderVector size, offset;
     u32 flags;
@@ -939,7 +939,7 @@ void SceneActor_InitLinkedReactionColliders(struct ChaseActor *actor)
     offset.packed.x = 0;
     offset.packed.y = 0;
     offset.packed.z = 0;
-    SceneActorCollision_InitBody(actor, &size, &offset, SceneActorBehavior_OnContactForward, actor);
+    SceneActorCollision_InitBody(actor, &size, &offset, Ghost_OnBodyContact, actor);
     size.position.x = 24;
     size.position.y = 64;
     size.position.z = 24;
@@ -950,10 +950,10 @@ void SceneActor_InitLinkedReactionColliders(struct ChaseActor *actor)
     Collider_Init(&actor->base.colliderB, actor->base.body.id, flags, 0, 16, &size, &offset);
     Collider_SetAttackProperties(&actor->base.colliderB, 0, 0, 0, 0, 0);
     Collider_SetPosition(&actor->base.colliderB, &actor->base.body.position, 0);
-    Collider_SetCallback(&actor->base.colliderB, Ghost_BeginContactReaction, actor);
+    Collider_SetCallback(&actor->base.colliderB, Ghost_GrabPlayerOnContact, actor);
 }
 
-s32 Ghost_GetBehaviorCode(void)
+s32 Ghost_GetMoveSpeed(void)
 {
     return 4;
 }
@@ -1008,7 +1008,7 @@ void Ghost_ResetMovementState(struct ChaseActor *actor)
     }
 }
 
-void SceneActor_EndLinkedReaction(struct ChaseActor *actor)
+void Ghost_ReleasePlayer(struct ChaseActor *actor)
 {
     struct Ghost *state = actor->base.context;
     MonsterInit_SetStatusFlags(actor, 0x100000);
@@ -1053,7 +1053,7 @@ void Ghost_StartMovementToPosition(struct ChaseActor *actor, struct ContactPosit
     ZeroFill8(&context->motion);
 }
 
-void Ghost_ClearActionFlags(struct ChaseActor *actor)
+void Ghost_EndPursuit(struct ChaseActor *actor)
 {
     struct Ghost *context = actor->base.context;
     u32 *actionFlags;
@@ -1078,7 +1078,7 @@ static inline u16 Ghost_TestDestinationFlags(struct ChaseActor *actor, u32 mask)
     return mask;
 }
 
-void Ghost_UpdateRandomDestination(struct ChaseActor *actor)
+void Ghost_TickGiveUpPursuit(struct ChaseActor *actor)
 {
     struct Ghost *state = actor->base.context;
     u8 ready;
@@ -1099,7 +1099,7 @@ void Ghost_UpdateRandomDestination(struct ChaseActor *actor)
         u16 attr;
         u32 kind;
         s32 height;
-        Ghost_SelectRandomRouteEntry(route);
+        Ghost_PickRandomRoutePoint(route);
         p = &target;
         p->x = route->point->x;
         p->z = route->point->z;
@@ -1118,8 +1118,8 @@ void Ghost_UpdateRandomDestination(struct ChaseActor *actor)
         }
         p->y = height;
         Ghost_StartMovementToPosition(actor, &target);
-        Ghost_ClearActionFlags(actor);
-        SceneActor_EndLinkedReaction(actor);
+        Ghost_EndPursuit(actor);
+        Ghost_ReleasePlayer(actor);
         SceneActorChase_SetState(actor, 0, 0, 2);
     }
 }
@@ -1224,7 +1224,7 @@ void Ghost_SetAfterimagePaletteWord(struct ChaseActor *actor, u32 value)
         g->visuals[i].sequence.animation.paletteWord = value;
 }
 
-void SceneActor_InitLinkedSprites(struct ChaseActor *actor)
+void Ghost_InitAfterimages(struct ChaseActor *actor)
 {
     struct Ghost *state = actor->base.context;
     struct GhostVisualSequence *animation = &state->visuals[0].sequence;
@@ -1345,7 +1345,7 @@ void Ghost_EmitAfterimage(struct ChaseActor *actor)
     }
 }
 
-void ActorContact_TickAuxiliaryTimers(struct ChaseActor *actor)
+void Ghost_TickAfterimages(struct ChaseActor *actor)
 {
     struct Ghost *context = actor->base.context;
     s32 i;
@@ -1357,7 +1357,7 @@ void ActorContact_TickAuxiliaryTimers(struct ChaseActor *actor)
     }
 }
 
-void Ghost_RemoveAuxiliarySprites(struct Ghost *context)
+void Ghost_RemoveAfterimages(struct Ghost *context)
 {
     s32 i;
     for (i = 0; i < 4; i++)
@@ -1503,7 +1503,7 @@ void Ghost_TickVisibilityTransition(struct ChaseActor *actor)
     state->visibilityTimer++;
 }
 
-void ActorVisibility_TickRevealDelay(struct ChaseActor *actor)
+void Ghost_TickTouchReveal(struct ChaseActor *actor)
 {
     struct Ghost *context = actor->base.context;
     if (SceneActor_ActionsBlocked(actor))
@@ -1530,7 +1530,7 @@ void Ghost_EndPlayerSlowdown(struct ChaseActor *actor)
     }
 }
 
-void ActorTick_DecrementCounterAA(struct ChaseActor *actor)
+void Ghost_TickAttachmentTimer(struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor)) {
         s16 v = actor->base.attachmentTimer;
@@ -1589,9 +1589,9 @@ u32 Ghost_UpdateVisibility(struct ChaseActor *actor)
             }
         } else
             Ghost_TickVisibilityTransition(actor);
-        ActorTick_DecrementCounterAA(actor);
+        Ghost_TickAttachmentTimer(actor);
         {
-            SceneActor_EasePlayerHeight(actor);
+            Ghost_HoverAbovePlayer(actor);
 
             return 1;
         }
@@ -1638,20 +1638,20 @@ u32 Ghost_UpdateVisibility(struct ChaseActor *actor)
         }
     }
     Ghost_TickVisibilityTransition(actor);
-    ActorVisibility_TickRevealDelay(actor);
-    Ghost_UpdateRandomDestination(actor);
+    Ghost_TickTouchReveal(actor);
+    Ghost_TickGiveUpPursuit(actor);
     Ghost_ReactToPlayerMovement(actor);
-    SceneActor_EasePlayerHeight(actor);
+    Ghost_HoverAbovePlayer(actor);
 
     return 1;
 }
 
 u8 SceneActorBehavior_IsNearParticipant(struct ChaseActor *);
 
-u32 ActorContact_UpdateColliderPositions(struct RoomActor *actor)
+u32 Ghost_UpdateColliderPositions(struct RoomActor *actor)
 {
     struct ContactPosition *position;
-    ActorContact_TickAuxiliaryTimers(actor);
+    Ghost_TickAfterimages(actor);
     {
         u32 mask = 0x20;
 
@@ -1707,7 +1707,7 @@ static inline u16 *Ghost_BeginPlayerFollow(struct ChaseActor *actor, struct Ghos
 {
     u8 taken = SceneActorControl_TakeFlag(&actor->base.stateEntered);
     if (taken) {
-        SceneActorChase_SetControl(actor, Ghost_UpdateEnergyDrainAnimation, 0x23);
+        SceneActorChase_SetControl(actor, Ghost_UpdateDrainControl, 0x23);
         Ghost_SavePlayerPosition(&context->start, gPlayers);
         SceneActorChase_OrHalfFlags(&actor->base.motionFlags, 0x100);
         SceneActorChase_SetActorFlags(actor, 0x2000000);
@@ -1716,7 +1716,7 @@ static inline u16 *Ghost_BeginPlayerFollow(struct ChaseActor *actor, struct Ghos
     return &actor->base.motionFlags;
 }
 
-void Ghost_FollowDrainedPlayer(struct ChaseActor *actor)
+void Ghost_DrainPlayer(struct ChaseActor *actor)
 {
     struct Ghost *context = actor->base.context;
     struct ContactPosition delta;
@@ -1741,7 +1741,7 @@ void Ghost_FollowDrainedPlayer(struct ChaseActor *actor)
 
 // confidence=low: follows nine stored route points and retargets around the player; action role tentative.
 
-void Ghost_FollowPlayerLoop(struct ChaseActor *actor)
+void Ghost_CirclePlayer(struct ChaseActor *actor)
 {
     struct Ghost *route = actor->base.context;
     struct ContactPosition delta, target;
@@ -1796,7 +1796,7 @@ void Ghost_FollowPlayerLoop(struct ChaseActor *actor)
 
 // confidence=low: follows nine stored route points and retargets around the player; action role tentative.
 
-void Ghost_PursuePlayerLoop(struct ChaseActor *actor)
+void Ghost_ChasePlayer(struct ChaseActor *actor)
 {
     struct Ghost *route = actor->base.context;
     struct ContactPosition delta, target;
@@ -1844,12 +1844,12 @@ void Ghost_PursuePlayerLoop(struct ChaseActor *actor)
 }
 
 static void *sGhostBehaviorHandlers[] = {
-    Ghost_FollowDrainedPlayer,
-    Ghost_FollowPlayerLoop,
-    Ghost_PursuePlayerLoop,
+    Ghost_DrainPlayer,
+    Ghost_CirclePlayer,
+    Ghost_ChasePlayer,
 };
 
-void Ghost_InitActionTable(struct ChaseActor *actor)
+void Ghost_InstallBehaviorTable(struct ChaseActor *actor)
 {
     actor->base.behaviorCallbacks = sGhostBehaviorHandlers;
 }
@@ -1868,7 +1868,7 @@ void Ghost_ApproachPlayer(struct ChaseActor *actor)
         actor->base.stateTimer++;
 }
 
-void Ghost_ChooseMovementDestination(struct ChaseActor *actor)
+void Ghost_WanderAfterLosingTarget(struct ChaseActor *actor)
 {
     struct Ghost *state = actor->base.context;
     struct ContactPosition destination;
@@ -1882,7 +1882,7 @@ void Ghost_ChooseMovementDestination(struct ChaseActor *actor)
         struct SceneActorRouteCursor *route;
 
         route = &state->route.cursor;
-        Ghost_SelectRandomRouteEntry(route);
+        Ghost_PickRandomRoutePoint(route);
         target = &destination;
         target->x = route->point->x;
         target->z = route->point->z;
@@ -1910,10 +1910,10 @@ void Ghost_ChooseMovementDestination(struct ChaseActor *actor)
 
 static void *sGhostAltBehaviorHandlers[] = {
     Ghost_ApproachPlayer,
-    Ghost_ChooseMovementDestination,
+    Ghost_WanderAfterLosingTarget,
 };
 
-void Ghost_InitReactionTable(struct ChaseActor *actor)
+void Ghost_InstallAlertTable(struct ChaseActor *actor)
 {
     actor->base.alertCallbacks = sGhostAltBehaviorHandlers;
 }
@@ -1973,7 +1973,7 @@ static void *sGhostReactionHandlers[] = {
     SceneActorControl_UpdateCallbackTrigger,
 };
 
-void Ghost_InitEffectTable(struct ChaseActor *actor)
+void Ghost_InstallScriptedTable(struct ChaseActor *actor)
 {
     actor->base.scriptedCallbacks = sGhostReactionHandlers;
 }
@@ -1989,7 +1989,7 @@ u32 Ghost_OnBehaviorUpdate(struct ChaseActor *actor)
     t = actor->base.stateCallbacks;
     Callback_InvokeActor(actor, t[i]);
     SceneActorControl_DispatchControl(actor);
-    ActorContact_UpdateColliderPositions(actor);
+    Ghost_UpdateColliderPositions(actor);
     return 1;
 }
 
@@ -2020,7 +2020,7 @@ u32 Ghost_Destroy(struct ChaseActor *actor)
 {
     u8 *drawable;
 
-    Ghost_RemoveAuxiliarySprites(actor);
+    Ghost_RemoveAfterimages(actor);
     drawable = actor->base.drawable;
     if (actor->base.drawableKind == 0)
         Sprite_Remove(drawable);
@@ -2075,7 +2075,7 @@ static void (*sGhostScriptCommands[])() = {
     SceneActorPlacement_ResumeResetControl,
     SceneActorScript_ApplyRouteStartCommand,
     SceneActorScript_ApplyTargetResetCommand,
-    SceneActor_BeginLinkedIdleReaction,
+    Ghost_CommandReleasePlayer,
     Ghost_RequestVisibility,
 };
 
@@ -2169,10 +2169,10 @@ static inline void Ghost_InstallPrimaryCallbacks(struct ChaseActor *actor, void 
 
 static inline void Ghost_InitializeCallbacks(struct ChaseActor *actor)
 {
-    SceneActor_InitLinkedReactionColliders(actor);
+    Ghost_InitColliders(actor);
     Ghost_InstallPrimaryCallbacks(
-        actor, Ghost_OnBehaviorUpdate, Ghost_GetBehaviorCode, Ghost_TurnTowardHeading,
-        Ghost_UpdateDirectionalPose, Ghost_UpdateDirectionalPoseB, 0, Ghost_UpdateHitStagger,
+        actor, Ghost_OnBehaviorUpdate, Ghost_GetMoveSpeed, Ghost_TurnTowardHeading,
+        Ghost_UpdateDirectionalPose, Ghost_UpdateMovingPose, 0, Ghost_UpdateHitStagger,
         Ghost_UpdateDefeat, SceneActorReaction_OnEnemyDefault, 0, SceneActorReaction_ResolveDamage,
         SceneActorPlacement_PlayResponseAndResetState);
     actor->base.routeReset = Ghost_ResetMovementState;
@@ -2424,18 +2424,18 @@ s32 Ghost_Init(void *object)
                   a->base.drawable);
     MonsterInit_InitializeReceiver(a);
     SceneActorBehavior_InstallCallbackTables(a);
-    Ghost_InitMotionPreset(a);
-    Ghost_InitActionTable(a);
-    Ghost_InitReactionTable(a);
+    Ghost_InstallActionTable(a);
+    Ghost_InstallBehaviorTable(a);
+    Ghost_InstallAlertTable(a);
     if (arg0->effectScript) {
-        Ghost_InitEffectTable(a);
+        Ghost_InstallScriptedTable(a);
         MonsterInit_SetStatusFlags(a, 8);
     }
     profile = SceneActorProfiles_GetEntryAddress(a->base.profileId, a->base.profileMode, 1);
     Ghost_GetDirectionalFrame(a->base.body.direction, &row, &frameFlags);
     Ghost_SelectAnimation(a, profile->value, row, frameFlags);
     a->base.bounceTenths = 2;
-    SceneActor_InitLinkedSprites(a);
+    Ghost_InitAfterimages(a);
     MonsterInit_SaveControl(MonsterInit_SavedControlOf(a), a);
     a->base.saved.privateFlags = arg0->flags;
     Ghost_InstallCompletion(a);

@@ -3273,7 +3273,7 @@
   {
    "notShown": [
     "Ghost_RequestVisibility",
-    "SceneActor_BeginLinkedIdleReaction"
+    "Ghost_CommandReleasePlayer"
    ]
   }
  ],
