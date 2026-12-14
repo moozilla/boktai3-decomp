@@ -9,7 +9,7 @@ order). Reviewer B takes golem, ivy, lun, slime, ghost, octopus, spider.
 
 ## Hand-off (keep current)
 
-Done: armor. Next: vorn, skeleton, axe, mummy, dog, centipede; then the document test and the
+Done: armor, vorn. Next: skeleton, axe, mummy, dog, centipede; then the document test and the
 Crow/Bee claim. Method below; the measuring scripts live in `build/rv/` (not committed; recreate
 from the description if the worktree is gone).
 
@@ -32,6 +32,7 @@ from the description if the worktree is gone).
 | Family | Verdict | One line |
 |---|---|---|
 | armor | KEEP AND FIX | Layout confirmed by a fight log; 3 behaviors and 3 actions renamed from measurement; the Hits section missed the guard-depletion break |
+| vorn | KEEP AND FIX | Run flags and actions confirmed; action 18 is the whole 240-frame side step, not its end; the theft itself not reached in play |
 
 ## Armor
 
@@ -72,3 +73,36 @@ that moved to clean: `Armor_DispatchBehaviorUpdate`, `Armor_BehaviorScriptedVisi
 as plain code through named members now (they were private views with byte-offset names).
 `Armor_BehaviorScriptedVisibility` makes the reported bug visible: it decrements
 `behaviorCounter` and the dispatcher increments it after every call (left in Unknowns, not run).
+
+## Vorn
+
+**Structure.** `probemem` on `Vorn_OnRender` (the update the class installs) read the RoomActor
+state/phase/behavior (0x2A8), `controlKind` (0x2B5), `health`, `tracking.distance`, `runFlags`
+(0x6D4), `stolenSlot`/`stolenItem` (0x67C) and `grabCooldown` (0x6E8) at agbcc's offsets; all
+take values consistent with their names (flags bits switch with the named events; the item stays
+-1 with no theft). `field6D6`, `vector6E0` and the `unknown*` pads stay unnamed, as the worker
+said; the `ChaseFlags40` / `VornResponseFlags` / `VornRetreatFlags` views of the flag words remain
+(the worker records them as kept for the match; still counted).
+
+**Measured** (`pilot-white-forest-vorn-dark-fang` cut at the Vorn's appearance in 4043, then 4,000
+still frames; `pilot-vorn-3984-fight` for hits):
+
+| Name | Result | Evidence |
+|---|---|---|
+| `VORN_RUN_UPHILL`, `VORN_ACTION_UPHILL_RUN`/`_TURN` | TRUE (detour), "uphill" unproven | flag 8 with behaviors 19/20 twice, 330-370 frames, x 1,961 -> 2,769; y stayed 256 |
+| `VORN_ACTION_SIDE_STEP_END`, `Vorn_UpdateSideStepEnd` | RENAME -> `VORN_ACTION_SIDE_STEP`, `Vorn_WaitForSideStep` | the behavior lasts the whole 242-frame side step (control 0x26) and only then returns to patrol |
+| `sideStepDuration` (240) | TRUE | 242 frames |
+| "side step 160 units" (doc) | WRONG as stated | position unchanged during the step; the 160-unit destination is set, not travelled |
+| `VORN_RUN_EVADING`, `VORN_ACTION_RUN_ROUTE`/`RUN_TURN`, control 0x25 `Vorn_UpdateEvadeWatch` | TRUE | set on the hit's frame, behaviors 15/16 |
+| `VORN_RUN_AT_REST` | TRUE | added at the route's end (runFlags 6) |
+| theft (`Vorn_BeginGrab`, `stolenItem`, `eatPending`) | not measured | no grab in either run (the player was never tracked while still) |
+| `Vorn_LatchForeignPosition` / `Vorn_ClearForeignPosition` | RENAME -> `Vorn_OnOtherVornEvading` / `Vorn_OnOtherVornEvadeEnd` | read: they only set and clear `otherVornEvading` on messages 6 and 7 |
+
+**Linter** 194 -> 194 per file and kind; the 63 changed lines are enum spellings and renamed
+predicates (`LinkActive` -> `RetreatArrived`, ...), none removed.
+
+**Census** (by address): hard->clean 9, minor->clean 11, hard->minor 8, minor->hard 1, hard
+stays 36. Read five that moved to clean: `Vorn_EatStolenItem`, `Vorn_TickSound`,
+`Vorn_ReadFleeDuration`, `Vorn_UpdateGrabSwing`, `Vorn_OnOtherVornEvading`: readable; the
+first still clears its flag through a `mask` local and a pointer (`*flags = mask & *flags`),
+which the census does not flag but a person would not write.
