@@ -51,6 +51,13 @@ enum {
     SCENE_CHARACTER_HEIGHT_FLOATING = 528
 };
 
+/* Palette banks Phantom Sabata's pulse motions blend between. */
+enum {
+    SCENE_CHARACTER_PULSE_BASE_BANK = 0x34,
+    SCENE_CHARACTER_PULSE_BANK = 0x174,
+    SCENE_CHARACTER_PULSE_ALTERNATE_BANK = 0x16F
+};
+
 /* Select a command state: restart the stage and the command timer and mark the command entered. */
 static inline void SceneCharacter_SetCommandState(struct SceneActor *actor, u8 state)
 {

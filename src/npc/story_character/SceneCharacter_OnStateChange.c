@@ -1,4 +1,4 @@
-#include "npc/story_character/state_actor.h"
+#include "npc/story_character/scene_character.h"
 
 void Actor_OnHiddenIdleUpdate(void *unused, void *);
 void Actor_OnIdleUpdate(void *unused, void *);
@@ -19,7 +19,7 @@ void SceneCharacter_FaceSceneTarget(void *a, void *b);
 void SceneCharacter_UpdateContinuousBlink(void *context, void *);
 void SceneCharacter_UpdateSlowingBlink(void *context, void *);
 void SceneCharacter_UpdateAcceleratingBlink(void *context, void *, u32 tick);
-void StoryCharacter_StartKind9Or10Animation4(u32 ctx, struct StateActor *p);
+void StoryCharacter_StartKind9Or10Animation4(u32 ctx, struct SceneActor *p);
 void StoryCharacter_StartKind9Or10Animation2(u32 ctx, void *);
 void StoryCharacter_StartKind9Animation6Then5(u32 ctx, void *);
 void Actor_UpdateKindNineteenEntryFour(u32 a, void *);
@@ -39,7 +39,7 @@ void Actor_UpdateKindFiveEntryFourFlagsSix(u32 a, void *);
 void Actor_UpdateKindFiveEntryFive(u32 a, void *);
 void StoryCharacter_StartKind5Animation6Then7(u32 ctx, void *);
 void Actor_UpdateKindFiveEntryEight(u32 a, void *);
-void StoryCharacter_StartKind5Animation9AndAttach(struct StateActorTargetContext *ctx, void *,
+void StoryCharacter_StartKind5Animation9AndAttach(struct SceneActorManager *ctx, void *,
                                                   u32 a2);
 void Actor_UpdateKindFiveEntryTen(u32 a, void *);
 void StoryCharacter_UpdateEightWayBurst(u32 context, void *, s32 tick);
@@ -82,11 +82,11 @@ void StoryCharacter_UpdateDescendingDash(void *ctx, void *, s32 tick);
 void StoryCharacter_UpdateHoverBob(u32 context, void *, u32 ticks);
 void StoryCharacter_UpdateRiseToTerrain(void *context, void *, s32 tick);
 void StoryCharacter_UpdateKind29AttackEffect(u32 a, void *, u32 c);
-void StoryCharacter_UpdateParticleDeparture(void *ctx, struct StateActor *npc, s32 tick);
+void StoryCharacter_UpdateParticleDeparture(void *ctx, struct SceneActor *npc, s32 tick);
 void StoryCharacter_UpdateFacingAnimation(u32 a, void *, u32 c);
 void SceneCharacter_UpdateAnimationThirteen(u32 a, void *);
-void SceneCharacter_UpdatePalettePulse(void *context, struct StateActor *actor);
-void SceneCharacter_UpdateAlternatePalettePulse(void *context, struct StateActor *actor);
+void SceneCharacter_UpdatePalettePulse(void *context, struct SceneActor *actor);
+void SceneCharacter_UpdateAlternatePalettePulse(void *context, struct SceneActor *actor);
 void SceneCharacter_UpdateMoveToTarget(void *unused, void *);
 void SceneCharacter_UpdateParticleDissolve(void *context, void *, s32 frame);
 void SceneCharacter_StartAnimationEleven(void *unused, void *);
@@ -94,7 +94,7 @@ void SceneCharacter_UpdateAnimationSeven(u32 a, void *);
 void StoryCharacter_UpdateDelayedAttackEffect(u8 *context, void *, s32 frame);
 void SceneCharacter_UpdateAnimationTen(u32 a, void *);
 void StoryCharacter_StartAnimStep(void *context, void *);
-void StoryCharacter_UpdateTargetTurn(struct StateActorTargetContext *ctx, struct StateActor *p);
+void StoryCharacter_UpdateTargetTurn(struct SceneActorManager *ctx, struct SceneActor *p);
 void SceneCharacter_StartAnimationThree(void *context, void *);
 void *gSceneCharacterStateEntries[] = {
     NULL,
@@ -195,16 +195,16 @@ void *gSceneCharacterStateEntries[] = {
     SceneCharacter_StartAnimationThree,
 };
 
-s32 SceneCharacter_OnStateChange(struct StateActor *p)
+s32 SceneCharacter_OnStateChange(struct SceneActor *p)
 {
     s32 result;
-    if (p->nextState >= 1 && p->nextState <= 0x60) {
-        void (*callback)(void) = (void (*)(void))gSceneCharacterStateEntries[p->nextState];
-        p->prevState = p->nextState;
-        p->stateCallback.raw = callback;
+    if (p->requestedMotion >= 1 && p->requestedMotion <= 0x60) {
+        void (*callback)(void) = (void (*)(void))gSceneCharacterStateEntries[p->requestedMotion];
+        p->motion = p->requestedMotion;
+        p->motionCallback = callback;
         p->stateFrame = 0;
-        p->enter = 1;
-        p->phase = 0;
+        p->animationEntered = 1;
+        p->animationPhase = 0;
         result = 1;
     } else {
         result = 0;

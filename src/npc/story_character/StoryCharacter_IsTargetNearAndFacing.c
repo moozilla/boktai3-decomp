@@ -1,13 +1,13 @@
 #include "global.h"
-#include "npc/story_character/state_actor.h"
+#include "npc/story_character/scene_character.h"
 #include "player/player.h"
 // returns 1 when the target is near and (if checkAngle) the target faces the actor within 63 and the actor faces the target within 31
 
 s32 Math_Atan2(s32 x, s32 z); // include/objects/directional_controller.h
 
-static inline s32 near(struct StateActor *p, struct StateActorPos *a, struct StateActorPos *b)
+static inline s32 near(struct SceneActor *p, struct ContactPosition *a, struct ContactPosition *b)
 {
-    s32 limit = p->overlayDrawable[0].horizontalRange;
+    s32 limit = p->interactionRange;
     s32 x, y, z;
     x = b->x - a->x;
     if (x < 0)
@@ -27,23 +27,23 @@ static inline s32 near(struct StateActor *p, struct StateActorPos *a, struct Sta
     return 0;
 }
 
-s32 StoryCharacter_IsTargetNearAndFacing(struct StateActorTargetContext *ctx, struct StateActor *p,
+s32 StoryCharacter_IsTargetNearAndFacing(struct SceneActorManager *ctx, struct SceneActor *p,
                                          s32 checkAngle)
 {
     s32 facing;
     if (ctx->target)
-        facing = (u8)ctx->targetPlayer->facingAngle;
+        facing = (u8)ctx->player->facingAngle;
     else
         facing = 0;
-    if (near(p, &p->position, ctx->target)) {
+    if (near(p, &p->body.position, ctx->target)) {
         if (checkAngle) {
-            struct StateActorPos *a = &p->position;
-            struct StateActorPos *target = ctx->target;
+            struct ContactPosition *a = &p->body.position;
+            struct ContactPosition *target = ctx->target;
             u16 diff1;
             u8 diff2;
             s32 d1, d2, behind;
             diff1 = facing - ((s8)Math_Atan2(a->x - target->x, a->z - target->z));
-            behind = p->angle + 0x80;
+            behind = p->body.direction + 0x80;
             diff2 = facing - behind;
             d1 = __builtin_abs((s8)diff1);
             if (d1 > 0x3f)

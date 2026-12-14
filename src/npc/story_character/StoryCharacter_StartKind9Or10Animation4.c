@@ -1,15 +1,14 @@
 #include "global.h"
-#include "npc/story_character/state_actor.h"
+#include "npc/story_character/scene_character.h"
 
-void Actor_PlayAnimationEntry(void *, u32, u32, u32, u32);
 
-void StoryCharacter_StartKind9Or10Animation4(u32 ctx, struct StateActor *p)
+void StoryCharacter_StartKind9Or10Animation4(u32 ctx, struct SceneActor *p)
 {
     u32 r;
-    if (p->enter == 0)
+    if (p->animationEntered == 0)
         return;
-    p->enter = 0;
-    p->done = 0;
+    p->animationEntered = 0;
+    p->finished = 0;
     if (p->kind == 9) {
         switch (p->kind) {
             case 9:
@@ -81,5 +80,5 @@ void StoryCharacter_StartKind9Or10Animation4(u32 ctx, struct StateActor *p)
         }
         Actor_PlayAnimationEntry(p, r, 1, 0, 4);
     }
-    p->done = 1;
+    p->finished = 1;
 }

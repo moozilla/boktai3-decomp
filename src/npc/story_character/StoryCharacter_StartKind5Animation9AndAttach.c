@@ -1,13 +1,13 @@
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 #include "global.h"
-#include "npc/story_character/state_actor.h"
+#include "npc/story_character/scene_character.h"
 
 void *ActorAttachment_UpdateFromDescriptor(void *, void *, u32, u32, u32, u32, u32, u32);
-s32 StoryCharacter_IsTargetNearAndFacing(struct StateActorTargetContext *, struct SceneActor *,
+s32 StoryCharacter_IsTargetNearAndFacing(struct SceneActorManager *, struct SceneActor *,
                                          s32);
 
-void StoryCharacter_StartKind5Animation9AndAttach(struct StateActorTargetContext *ctx,
+void StoryCharacter_StartKind5Animation9AndAttach(struct SceneActorManager *ctx,
                                                   struct SceneActor *p, u32 a2)
 {
     u32 r;

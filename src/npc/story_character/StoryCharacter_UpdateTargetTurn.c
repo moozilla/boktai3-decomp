@@ -2,13 +2,13 @@
 #include "scene/motion/scene_facing.h"
 #include "player/player.h"
 #include "engine/engine.h"
-#include "npc/story_character/state_actor.h"
+#include "npc/story_character/scene_character.h"
 
 s32 Math_Atan2(s32, s32);
 void Actor_SetAttachmentEffect(void *, u32, s32, s32);
 
 struct ContactPosition *TetherActor_GetPosition(void);
-s32 StoryCharacter_IsTargetNearAndFacing(struct StateActorTargetContext *, struct StateActor *,
+s32 StoryCharacter_IsTargetNearAndFacing(struct SceneActorManager *, struct SceneActor *,
                                          s32);
 static inline u32 Flag(u32 *p, u32 mask)
 {
@@ -32,16 +32,16 @@ static inline s32 PlayerAllowsFacing(struct Player *p)
     }
 }
 
-static inline void SetHeading(struct StateActor *p, s32 heading)
+static inline void SetHeading(struct SceneActor *p, s32 heading)
 {
-    p->angle = heading;
+    p->body.direction = heading;
     p->facing8 = SceneFacing_EightWay(heading);
     p->facing4 = SceneFacing_FourWay(heading);
 }
 
-static inline u32 PlayerIsTethered(struct StateActorTargetContext *ctx)
+static inline u32 PlayerIsTethered(struct SceneActorManager *ctx)
 {
-    if (ctx->targetPlayer->tetherMode == 6) {
+    if (ctx->player->tetherMode == 6) {
         void *position = TetherActor_GetPosition();
         if (position)
             return 1;
@@ -97,35 +97,35 @@ static inline u32 TurnAnimation(u8 kind)
     return r;
 }
 
-static inline void SetDisplayFlag(struct StateActor *p, u32 mask)
+static inline void SetDisplayFlag(struct SceneActor *p, u32 mask)
 {
-    p->displayFlags = mask | p->displayFlags;
+    p->flags = mask | p->flags;
 }
 
 /* Turn toward the tracked player and select the attachment on state entry. */
-void StoryCharacter_UpdateTargetTurn(struct StateActorTargetContext *ctx, struct StateActor *p)
+void StoryCharacter_UpdateTargetTurn(struct SceneActorManager *ctx, struct SceneActor *p)
 {
     if (ctx->target) {
-        struct StateActorPos *position = &p->position;
+        struct ContactPosition *position = &p->body.position;
         s32 desired = Math_Atan2(ctx->target->x - position->x, ctx->target->z - position->z);
-        if (*p->animationTable) {
-            s32 diff = (s8)(desired - p->angle);
+        if (p->animationEntries->kind) {
+            s32 diff = (s8)(desired - p->body.direction);
             if (diff > 8)
-                SetHeading(p, p->angle + 8);
+                SetHeading(p, p->body.direction + 8);
             else if (diff < -8)
-                SetHeading(p, p->angle - 8);
+                SetHeading(p, p->body.direction - 8);
             else
-                SetHeading(p, p->angle + diff);
+                SetHeading(p, p->body.direction + diff);
         }
     }
-    if (p->enter) {
-        p->enter = 0;
-        p->done = 0;
+    if (p->animationEntered) {
+        p->animationEntered = 0;
+        p->finished = 0;
         Actor_PlayAnimationEntry(p, TurnAnimation(p->kind), 1, 0, 4);
-        p->overlayDrawable[0].animationStarted = 1;
-        p->overlayDrawable[0].savedAngle = p->angle;
-        if (ctx->targetPlayer && !PlayerAllowsFacing(ctx->targetPlayer) &&
-            !(gEngineFlags & 0x200) && p->attachmentEnabled) {
+        p->routeProgress = 1;
+        p->savedAnimationAngle = p->body.direction;
+        if (ctx->player && !PlayerAllowsFacing(ctx->player) &&
+            !(gEngineFlags & 0x200) && p->enabled) {
             if (PlayerIsTethered(ctx) || HasPlayerEvent(4))
                 Actor_SetAttachmentEffect(p, 0, 0, 0);
             else
@@ -135,7 +135,7 @@ void StoryCharacter_UpdateTargetTurn(struct StateActorTargetContext *ctx, struct
         Actor_PlayAnimationEntry(p, TurnAnimation(p->kind), 1, 0, 1);
     }
     SetDisplayFlag(p, 0x1000);
-    if ((u8)Callback_InvokeActor(p, p->animationCallback) != 1 &&
+    if ((u8)Callback_InvokeActor(p, p->query) != 1 &&
         StoryCharacter_IsTargetNearAndFacing(ctx, p, 0)) {
         SetDisplayFlag(p, 0x800);
     }
