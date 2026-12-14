@@ -2117,10 +2117,10 @@ void Dog_UpdateLeapAttack(struct ChaseActor *actor)
         Dog_ClearAttackFlags(actor->base.context, DOG_FLAG_BREATH);
         {
             void *collider = &context->collider;
-            u32 damage = actor->base.attacks.first[1];
-            u32 response = actor->base.attacks.second[1];
-            u32 power = actor->base.attacks.flags[1];
-            u32 extra = actor->base.attacks.parameter[1];
+            u32 damage = actor->base.attacks.power[1];
+            u32 response = actor->base.attacks.knockback[1];
+            u32 power = actor->base.attacks.attributes[1];
+            u32 extra = actor->base.attacks.invincibilityFrames[1];
             Collider_SetAttackProperties(collider, damage, response, 0, power, extra);
         }
         context->retreatCount = 0;
@@ -2155,10 +2155,10 @@ void Dog_UpdateBreathAttack(struct ChaseActor *actor)
         Dog_SetContextFlags(actor->base.context, DOG_FLAG_BREATH);
         {
             void *collider = &context->collider;
-            u32 damage = actor->base.attacks.first[2];
-            u32 response = actor->base.attacks.second[2];
-            u32 power = actor->base.attacks.flags[2];
-            u32 extra = actor->base.attacks.parameter[2];
+            u32 damage = actor->base.attacks.power[2];
+            u32 response = actor->base.attacks.knockback[2];
+            u32 power = actor->base.attacks.attributes[2];
+            u32 extra = actor->base.attacks.invincibilityFrames[2];
             Collider_SetAttackProperties(collider, damage, response, 0, power, extra);
         }
         context->retreatCount = 0;
@@ -2407,7 +2407,7 @@ void Dog_TurnTowardTarget(struct ChaseActor *actor)
             return;
     }
     if (actor->base.stepDone) {
-        SceneActorTerrain_EnterState(actor, 3, 1, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
         SceneActorChase_SetControl(actor, Dog_WaitUntilAttackReady, DOG_CONTROL_WAIT_TO_ATTACK);
     } else
         ++actor->base.stateTimer;
@@ -2735,165 +2735,4 @@ void Dog_Create(void)
             Heap_Free(dog);
         }
     }
-}
-
-/* From here to the end of the unit: five of the Mimic's route behaviors (sMimicActionHandlers
- * in mimic.c), which the ROM places after the Dog. They take the Mimic, not the Dog:
- * DogApproachContext and the `struct Dog *` parameter below read struct Mimic's originCell
- * (0x658) and reactionFlags (0x65C). struct Mimic cannot be named here because mimic.h's
- * prototypes conflict with this unit's. */
-
-static inline void clearRouteFlag(u32 *flags)
-{
-    u32 mask = ~0x1000000;
-    *flags &= mask;
-}
-
-void Mimic_ResetIdleControl(struct ChaseActor *actor)
-{
-    u32 mask;
-    if (Chase_TakeArrived(actor)) {
-        struct SceneActorChaseTracking *tracking;
-        struct SceneActorRegistryControl *control;
-        u16 *flags;
-        actor->base.animationDurationScale = 0x40;
-        actor->group.common.gate.flags = 0;
-        actor->group.common.gate.counter = 0;
-        flags = &actor->base.motionFlags;
-        mask = ~0x380;
-        mask &= *flags;
-        *flags = mask;
-        tracking = &actor->base.tracking;
-        {
-            s32 mask = ~0x18;
-            mask &= tracking->flags;
-            tracking->flags = mask;
-        }
-        control = &actor->group.common.control;
-        if (SceneActorTurn_ActorFlags(actor, 0x200000)) {
-            clearRouteFlag(&actor->base.statusFlags);
-            {
-                u32 mask = ~0x200;
-                mask &= *flags;
-                *flags = mask;
-            }
-            control->mode = 0;
-            control->targetId = 0;
-            control->timer = 0;
-        }
-        {
-            u32 mask = ~0x400;
-            mask &= *flags;
-            *flags = mask;
-        }
-        actor->group.turn.turnsRemaining = 0xFF;
-
-        tracking->target = NULL;
-        SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
-    }
-    Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
-}
-
-void SceneActor_UpdateAlternateEntryPhase(struct ChaseActor *actor)
-{
-    if (SceneActorControl_TakeStateEntry(actor)) {
-        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-    }
-    if (actor->base.stepDone)
-        Chase_SetBehavior(actor, 15);
-    else
-        Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
-}
-
-void SceneActor_WaitForCategoryAttachment(void);
-
-void SceneActor_StartFlaggedAnimationPhase(struct Dog *actor)
-{
-    u16 mask;
-    struct ChaseFlags40 *flags;
-    if (Chase_TakeArrived(&actor->chase)) {
-        struct Dog *context;
-        actor->chase.base.tracking.target = NULL;
-        context = actor->chase.base.context;
-        mask = 1;
-        flags = (void *)&context->collider.reactionFlags;
-        flags->bits |= mask;
-        SceneActorChase_SetControl(&actor->chase, SceneActor_WaitForCategoryAttachment, 0x25);
-    }
-    if (actor->chase.base.stepDone) {
-        Chase_SetBehavior(&actor->chase, 2);
-    } else {
-        Callback_InvokeActor(actor, actor->chase.base.contactQuery.opaque);
-    }
-}
-
-void SceneActor_LeapTowardTarget(void);
-
-void Mimic_UpdateLeapControl(struct ChaseActor *actor)
-{
-    if (Chase_TakeArrived(actor))
-        SceneActorChase_SetControl(actor, SceneActor_LeapTowardTarget, 0x23);
-    if (actor->base.stepDone)
-        Chase_SetBehavior(actor, 0x10);
-    else {
-        Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
-        SceneActorChase_SetActorFlags(actor, 0x2000);
-    }
-}
-
-// confidence=low: resolves the shadowless approach against the saved context position.
-
-void SceneActor_EnterShadowlessPhase(void);
-
-u8 SceneActor_IsCollisionTargetUnavailable(void *);
-
-struct DogApproachContext {
-    u8 unknown0[0x658];
-    u16 terrainCell;
-    u8 unknown65A[2];
-    u16 flags;
-};
-
-static inline u8 Dog_TestApproachFlag(struct DogApproachContext *context, u32 mask, u16 **flags)
-{
-    u16 *field = &context->flags;
-    u32 value = *field & mask;
-    *flags = field;
-    if (value)
-        return 1;
-    return 0;
-}
-
-void Mimic_UpdateShadowlessApproach(struct ChaseActor *actor)
-{
-    struct SceneActorChaseGroup *group = &actor->group;
-    struct DogApproachContext *context = actor->base.context;
-    if (Chase_TakeArrived(actor))
-        SceneActorChase_SetControl(actor, SceneActor_EnterShadowlessPhase, 0x24);
-    if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, 0)) {
-        actor->base.secondaryMotion.x = 0;
-        actor->base.secondaryMotion.z = 0;
-    }
-    if (actor->base.stepDone) {
-        u16 *flags;
-        if (Dog_TestApproachFlag(context, 1, &flags)) {
-            if (context->terrainCell == actor->base.terrainCell) {
-                u32 bit = 1;
-
-                ((struct ChaseFlags40 *)flags)->bits &= ~bit;
-                actor->base.state = 0;
-                actor->base.phase = 0;
-                actor->base.behavior = 0;
-                actor->base.stateTimer = 0;
-                actor->base.stateEntered = 1;
-            } else
-                Chase_SetBehavior(actor, 15);
-        } else if (SceneActor_IsCollisionTargetUnavailable(actor)) {
-            Chase_SetState(actor, 3, 0, 0);
-            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-            group->common.gate.counter = 0;
-        } else
-            Chase_SetBehavior(actor, 15);
-    } else
-        Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
 }

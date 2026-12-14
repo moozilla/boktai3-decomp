@@ -9,7 +9,7 @@
 extern s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 s32 Div(s32, s32);
-void ActorPhase_AccelerateTurn(struct SwordComponent *);
+void Sword_AccelerateTurn(struct SwordComponent *);
 
 void Sword_BeginTargetOrbit(struct SwordComponent *component)
 {
@@ -40,5 +40,5 @@ void Sword_BeginTargetOrbit(struct SwordComponent *component)
     component->motion.delta.x = component->motion.destination.x - component->motion.origin.x;
     component->motion.delta.y = component->motion.destination.y - component->motion.origin.y;
     component->motion.delta.z = component->motion.destination.z - component->motion.origin.z;
-    component->motion.thrustUpdate = ActorPhase_AccelerateTurn;
+    component->motion.thrustUpdate = Sword_AccelerateTurn;
 }

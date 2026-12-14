@@ -552,7 +552,7 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 08047F68 `src/bosses/nidhoggr/duel_bursts.c`
 - 08084F44 `src/monsters/bat.c`
 - 08085D58 `src/monsters/ghoul_states.c`
-- 08086C1C `src/monsters/bat_restore.c`
+- 08086C1C `src/monsters/ghoul_reactions.c`
 - 08089168 `src/monsters/ghoul.c`
 - 0808E208 `src/monsters/slime.c`
 - 08091E54 `src/monsters/bee.c`

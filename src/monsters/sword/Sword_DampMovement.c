@@ -2,7 +2,7 @@
 #include "global.h"
 #include "scene/actor/scene_actor_init_actor.h"
 void Sword_UpdateThrustRetraction(struct SwordComponent *);
-void ActorPhase_DampMovement(struct SwordComponent *p)
+void Sword_DampMovement(struct SwordComponent *p)
 {
     struct SwordTask *parent = p->motion.parent;
     p->sprite.attribute += 20;

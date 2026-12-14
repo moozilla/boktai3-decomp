@@ -1,5 +1,5 @@
 #include "monsters/sword/sword_task.h"
-void IvyChild_UpdateAfterBob(struct SwordComponent *);
+void Sword_UpdateAfterBob(struct SwordComponent *);
 
 void Sword_AccelerateReturnTurn(struct SwordComponent *component)
 {
@@ -9,7 +9,7 @@ void Sword_AccelerateReturnTurn(struct SwordComponent *component)
         component->sprite.attribute += (u8)component->motion.orbitDirection;
         if (component->sprite.attribute == 128) {
             SwordComponent_SetAction(component, 1, 1);
-            component->motion.update = IvyChild_UpdateAfterBob;
+            component->motion.update = Sword_UpdateAfterBob;
             return;
         }
     }

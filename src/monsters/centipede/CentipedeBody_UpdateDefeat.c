@@ -121,6 +121,6 @@ void CentipedeBody_UpdateDefeat(struct ChaseActor *actor, s32 frame)
             Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
     actor->base.attachmentTimer = 0;
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-    SceneActorTerrain_EnterState(actor, 1, 0, 2);
+    SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, SCENE_ACTOR_WITHDRAWN_HIDE_OFFSCREEN);
     ActorShadow_Disable(actor->base.shadow);
 }

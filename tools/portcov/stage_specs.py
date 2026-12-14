@@ -659,7 +659,7 @@ SPECS['registry-bat-movement'] = registry_spec('0019', [(18, 64990)], extra=[(6,
 # were GBA-aligned and member offsets wrapped (port/core/align.py, notes/port-differences-3).
 _CROWS = [(19, 15497), (19, 15495), (19, 15494)]
 SPECS['registry-crows'] = registry_spec('0042', _CROWS, 'pirate-island-guarded-skeleton-outcome', 3875,
-                                        extra=[(6, 0)])  # 6: Crow_BeginScriptedAction
+                                        extra=[(6, 0)])  # 6: Crow_ScriptTakeOff
 SPECS['registry-skeleton-variants'] = registry_spec(  # Pirate Island 4695: armed (7) and guard (6)
     '0042', [(7, 38642), (6, 43762)], 'pirate-island-guarded-skeleton-outcome', 4195, extra=[(6,), (7,), (8, 0), (8, 1)])
 SPECS['registry-vorn'] = registry_spec(           # White Forest 4095: Vorn and two Mummies

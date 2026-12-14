@@ -3050,7 +3050,7 @@ addr,name,mode,confidence,source,notes
 08072774,SceneActorScript_SetFlagFromScript,thumb,low,src-alias,
 080727C4,SceneActorScript_SetManagerFlagsFromScript,thumb,low,src-alias,
 080727EC,SceneActorScript_ClearManagerFlagsFromScript,thumb,low,src-alias,
-08072814,SceneActorScript_GetManagerField62,thumb,low,src-alias,
+08072814,SceneActorRegistry_GetTotalLinks,thumb,low,src-alias,the registry manager's totalLinks (0 without a manager); the tile-drawable monsters (drawable kind 1) set their widget palette index from it; minus 0x5FFF (low)
 08072830,SceneActorScript_SetManagerModeFromScript,thumb,low,src-alias,
 08072854,SceneActorRegistry_ApplyTerrainReactions,thumb,low,src-alias,
 08072B44,SceneActorRegistry_GetManager,thumb,low,src-alias,
@@ -3250,16 +3250,16 @@ addr,name,mode,confidence,source,notes
 080863C4,Ghoul_UpdateIdleState,thumb,low,src-alias,Idle state callback consumes the pending state entry flag
 080863DC,Ghoul_UpdateStandingState,thumb,low,src-alias,Standing state callback clears the entry flag and selects directional animation zero
 08086400,Ghoul_TurnTowardRoute,thumb,low,src-alias,Turns in octants toward the current route facing then resumes waiting control
-08086A2C,Ghoul_UpdateDyingState,thumb,low,src-alias,Plays animation eight and periodic effects before entering the final death state when its timer expires
-08086AFC,Ghoul_UpdateDeathAnimation,thumb,low,src-alias,Death state callback selects animation seven and marks completion after the animation and delay
-08086B6C,Ghoul_UpdateHiddenRecovery,thumb,low,src-alias,Recovery callback hides the drawable and shadow before switching to animation nine after a delay
-08086C1C,Bat_RestoreSavedState,thumb,low,src-alias,
-08086DD0,Bat_UpdateAnimationRequest,thumb,low,src-alias,
-08086E2C,Bat_ResumeSavedTarget,thumb,low,src-alias,
-08087018,Bat_UpdateLandingRecovery,thumb,low,src-alias,"resumes the suspended landing reaction, then queues pursuit or the home route"
-08087A70,Bat_UpdateRecoilRecovery,thumb,low,src-alias,"eases the recoil displacement, then picks route or pursuit recovery"
-08088C24,Bat_UpdateProbeReaction,thumb,low,src-alias,
-08088CD4,Bat_UpdateDefeat,thumb,low,src-alias,
+08086A2C,Ghoul_UpdateDowned,thumb,low,src-alias,the chase group downed slot: downed animation; a bubble every 60 frames; when the down timer runs out; get up (control 6)
+08086AFC,Ghoul_GetUp,thumb,low,src-alias,control 6: the get-up animation; reaction flag 0x10 at frame 40; done after 120 frames
+08086B6C,Ghoul_RiseAfterHiding,thumb,low,src-alias,the hidden slot: body bit 1 and no shadow; then after 26 frames the rise animation and the revival (control 0xD); low confidence; not measured
+08086C1C,Ghoul_Revive,thumb,low,src-alias,control 0xD after the hidden recovery: the revival animation (sound 0xEE); then the state saved before the downing and full health (RoomActor.defaultHealth)
+08086DD0,Ghoul_OnGroupAnimate,thumb,low,src-alias,the chase group's animate slot: animation slot 5; cels 2-7 looping (low confidence)
+08086E2C,Ghoul_ReturnToRoute,thumb,low,src-alias,the chase group's returnToRoute slot: animation 12 for 60 frames; then the gate pursuit (action 12) or the walk back on the route (action 7)
+08087018,Ghoul_RecoverFromLanding,thumb,low,src-alias,control 0x14 after a knockback that left it airborne: hit animation; then the contact route; the gate pursuit or the walk home
+08087A70,Ghoul_RecoverFromHit,thumb,low,src-alias,onReaction: the stagger recoil with sparks; then landing recovery; gate pursuit or pursuit of the player
+08088C24,Ghoul_StartRetreat,thumb,low,src-alias,control 0x24 after a disc throw: with GHOUL_DISC_RETREAT_READY; pick a retreat point behind the target and run to it (action 15)
+08088CD4,Ghoul_UpdateDefeat,thumb,low,src-alias,onDefeat: sparks every 12 frames; a six-spark burst; the defeat script; then idle; measured 60 frames
 08089168,Ghoul_UpdateDisplacementRecovery,thumb,low,src-alias,
 08089340,Ghoul_UpdateDiscThrow,thumb,low,src-alias,
 08089800,Ghoul_UpdateScriptedAction,thumb,low,src-alias,starts scripted action once then idles when done; sets control flag 4
@@ -3278,13 +3278,13 @@ addr,name,mode,confidence,source,notes
 0808ACD4,Ghoul_ResetRouteState,thumb,low,src-alias,
 0808AE40,Ghoul_OnLifecycleEvent,thumb,low,src-alias,Empty callback registered by the ghoul initializer; precise lifecycle event is uncertain
 0808AE44,Ghoul_BindProfile,thumb,low,src-alias,Finds or adds actor profile category four and stores its handle
-0808AE60,Bat_LookupAnimationEntry,thumb,low,src-alias,
+0808AE60,Ghoul_GetAnimationEvent,thumb,low,src-alias,animation query: on the first frame of cels 0-3 and 10-13; the sound code from sGhoulAnimationCodes
 0808AEB8,Ghoul_TickCooldown,thumb,low,src-alias,Decrements the owner context countdown at offset 0x63C without underflow; cooldown purpose is tentative
 0808AED8,Ghoul_SelectRandomRoutePoint,thumb,low,src-alias,Chooses a route point different from the current point and resets its progress
 0808AF38,Ghoul_SelectRetreatRoutePoint,thumb,low,src-alias,Selects a route point behind the tracked target or a random fallback and requests a path
 0808B264,Ghoul_BeginAlternateRoute,thumb,low,src-alias,Sets owner context flag bits and starts the route group alternate route in behavior 15
 0808B320,Ghoul_ReadDelayedScript,thumb,low,src-alias,Reads the script and delay from keyword x and clears the elapsed counter. Name tentative.
-0808B3A0,Bat_TickDelayedScript,thumb,low,src-alias,
+0808B3A0,Ghoul_TickDelayedScript,thumb,low,src-alias,counts scriptElapsed up to scriptDelay; then runs delayedScript (keyword 'x')
 0808B3EC,Ghoul_ReactToContact,thumb,low,src-alias,
 0808CC48,Ghoul_ResumePendingRoute,thumb,low,src-alias,
 0808CE44,Ghoul_UpdateCooldown,thumb,low,src-alias,Per-update helper ticks the ghoul countdown and returns success
@@ -3349,8 +3349,8 @@ addr,name,mode,confidence,source,notes
 08091E58,Bee_ApplyContactReaction,thumb,low,src-alias,Forwards body contact reaction and randomizes its power with a floor of 20.
 08091F04,Bee_UpdateTurnAnimation,thumb,low,src-alias,
 080921B0,Bee_ResetIdleAnimation,thumb,low,src-alias,Animation callback clearing the transition flag and selecting directional entry 0; idle role is tentative
-080921D4,Bee_ResetReactionAnimation,thumb,low,src-alias,State animation callback clearing the transition flag and selecting directional entry 14; reaction role is tentative
-080921F8,Bee_UpdateRecoveryAnimation,thumb,low,src-alias,Tentative recovery animation callback selects directional entry 5 on entry and marks completion
+080921D4,Bee_PlayWindUp,thumb,low,src-alias,control 0x25: animation 14 (the wind-up before the dive)
+080921F8,Bee_PlayDive,thumb,low,src-alias,control 0x26: animation 5; the dive ends with it (stepDone)
 08092240,Bee_UpdateFacingAnimation,thumb,low,src-alias,
 080924EC,Bee_UpdateMovementStop,thumb,low,src-alias,
 08092670,Bee_UpdateDefeat,thumb,low,src-alias,
@@ -3377,16 +3377,16 @@ addr,name,mode,confidence,source,notes
 080937D0,Bee_TickActionCooldown,thumb,low,src-alias,Decrements the saturating action cooldown byte at actor offset 0x42B
 080937E8,Bee_UpdateGroundHeight,thumb,low,src-alias,Wraps the Bee ground-height adjustment routine and returns success
 080937F4,Bee_UpdateTimersAndContacts,thumb,low,src-alias,Updates both cooldowns and the intervening contact-related state
-08093810,Bee_FollowWanderRoute,thumb,low,src-alias,
-08093D18,SceneActorControl_TickPendingTarget,thumb,low,src-alias,
-08093E04,Bee_UpdateReactionPhase,thumb,low,src-alias,
-08093EE4,Bee_ApproachSavedPlayerPosition,thumb,low,src-alias,
-080940A0,Bee_UpdateWanderPause,thumb,low,src-alias,
+08093810,Bee_Wander,thumb,low,src-alias,behavior 0 (measured): flies a nine-point curve in a random direction; once the player is detected; the wind-up (2); or the hover (1) while behaviorCooldown runs; route flag 8 makes the next curve point away from the player
+08093D18,Bee_HoverBeforeFleeing,thumb,low,src-alias,behavior 1 (measured; 32 frames): hovers facing the player for 30 frames; then wanders with route flag 8 (away) and routeCooldown 60
+08093E04,Bee_WindUpDive,thumb,low,src-alias,behavior 2 (measured; 48 frames under control 0x25): animation 14 for 40 frames; then the dive (3)
+08093EE4,Bee_DiveAtPlayer,thumb,low,src-alias,behavior 3 (measured; 9 frames under control 0x26): sound 0x3C8; flies at the player's position at speed 24 until animation 5 ends; then the recoil (4); arms behaviorCooldown
+080940A0,Bee_RecoilFromDive,thumb,low,src-alias,behavior 4 (measured; 31 frames under control 0x27): drifts back away from the player for 30 frames; then wanders
 080941F4,Bee_FollowAnchorRoute,thumb,low,src-alias,Follows a nine-point curve toward an anchor and retargets at its end.
 0809465C,Bee_InitBehaviorHandlers,thumb,low,src-alias,Installs the Bee behavior state handler table at actor offset 0x28C
 0809466C,Bee_InitReactionHandlers,thumb,low,src-alias,Tentatively installs the shared reaction handler table with a Bee-specific final handler
 0809467C,Bee_OnUpdate,thumb,low,src-alias,Actor update callback adjusts height then dispatches behavior and updates shared state and timers
-080946B4,Bee_OnPlayerInteraction,thumb,low,src-alias,Tentative interaction callback assigns the player as target and invokes shared interaction handling
+080946B4,Bee_Update,thumb,low,src-alias,the registry update (RoomActor.update): tracks the player and runs the active callbacks
 080946D0,Bee_Destroy,thumb,low,src-alias,Destructor callback releases graphics and auxiliary resources then removes colliders and registry membership
 08094764,Bee_Init,thumb,high,gcl-name,name from GCL key E131 ビー (Bee); loader called by Bee_Create
 08095540,Bee_Create,thumb,high,gcl-name,name from GCL key E131 ビー (Bee); registry callback
@@ -3505,41 +3505,41 @@ addr,name,mode,confidence,source,notes
 0809ECC8,Lun_Create,thumb,low,gcl-behavior,"registry 680E spawner for enemy kinds 26-28; its sprite D28E is a small flame in three variants, matching the -lun spirits クロロホルルン/モエルルン/ヒエルルン (KLOROFOLUN/BURRNUN/CHILLUN)"
 0809ED00,Crow_OnAttackContact,thumb,low,cleanup,Records type-one attack contact and clears the pending-hit status bit.
 0809ED70,Crow_OnBodyContact,thumb,low,src-alias,
-0809EE00,Crow_OnIdleAnimation,thumb,low,src-alias,Animation callback selects directional entry 1 and checks the frame-triggered crow sound
-0809EE2C,Crow_UpdatePeriodicAnimation,thumb,low,cleanup,Advances the Crow periodic animation phase and handles completion.
-0809EEBC,Crow_UpdateAnimationSequence,thumb,low,cleanup,Selects Crow animation entries from its private sequence phase.
-0809EF50,Crow_PlayEntry2,thumb,low,src-alias,
-0809F024,Crow_UpdateDirectionalPose,thumb,low,src-alias,
-0809F150,Crow_OnSpecialAnimation,thumb,low,src-alias,Special-state animation callback clears the entry flag and selects directional entry 14
+0809EE00,Crow_PlayFlightAnimation,thumb,low,src-alias,onAlternateEntry; control 1: the flying flap animation (entry 1) with its wing sound; measured during action 4 and the climb
+0809EE2C,Crow_PlayStandingAnimation,thumb,low,cleanup,onStanding; control 0: standing animation; a peck (entry 15) every 90 frames that adds 40 to the ground wait; measured on the ground
+0809EEBC,Crow_PlayTakeOffAnimation,thumb,low,cleanup,control 0x23: five wing beats (entry 14); then stepDone; measured during action 3 while the crow rises 280
+0809EF50,Crow_PlayTurnAnimation,thumb,low,src-alias,onEntry; control 2: profile entry 2 while the crow turns in circling flight (action 1; measured)
+0809F024,Crow_PlayDiveAnimation,thumb,low,src-alias,control 0x25: the dive pose for the heading (five frames plus mirroring); measured during behavior 1
+0809F150,Crow_PlayRiseAnimation,thumb,low,src-alias,control 0x26: entry 14 while the crow rises before a dive (behavior 0; measured)
 0809F174,Crow_RecoverFromDisplacement,thumb,low,src-alias,
 0809F368,Crow_UpdateDefeat,thumb,low,cleanup,"Blinks the defeated Crow, runs its script and event updates, then installs idle control."
 0809F510,Crow_HopWithinHomeCell,thumb,low,src-alias,
 0809F84C,Crow_SteerAroundPlayer,thumb,low,src-alias,
-0809FC74,Crow_UpdateWanderTimer,thumb,low,src-alias,
-0809FDAC,Crow_UpdateReturnAnimation,thumb,low,src-alias,
-0809FE78,Crow_ApproachPlayer,thumb,low,src-alias,
-080A0044,Crow_InitActionTable,thumb,low,src-alias,Installs the five-entry Crow action callback table at offset 0x284
-080A0054,Crow_BeginScriptedAction,thumb,low,src-alias,Script-command handler queues action 0x10 and resets action counters and movement flags
+0809FC74,Crow_WaitOnGround,thumb,low,src-alias,action 0: stands for groundWaitTime (20-147) frames; then hops; frozen while CROW_FLAG_WAIT_FOR_SCRIPT; measured
+0809FDAC,Crow_TakeOff,thumb,low,src-alias,action 3: the take-off animation; then behavior 1 (dive); measured
+0809FE78,Crow_FlyStraight,thumb,low,src-alias,action 4: flies straight ahead for 24 (variant 1) or 40 frames; then circles again inside the circle range or off heading; measured
+080A0044,Crow_InstallActionTable,thumb,low,src-alias,installs sCrowActionHandlers
+080A0054,Crow_ScriptTakeOff,thumb,low,src-alias,script command 6: take off (action 3); clear CROW_FLAG_WAIT_FOR_SCRIPT; mark the player found
 080A0158,Crow_ResetGroundState,thumb,low,src-alias,
-080A0364,Crow_UpdateGroundHeight,thumb,low,src-alias,
+080A0364,Crow_UpdateHeight,thumb,low,src-alias,places the crow at heightOffset; rises during the take-off; holds 280 above the ground while flying; bobs the sprite for controls 1 and 2
 080A05A0,Crow_InitColliders,thumb,low,src-alias,Initializes body and attack collision volumes with their Crow callbacks
-080A0634,Crow_GetTimedAction,thumb,low,src-alias,Selector callback returns one of four table values according to elapsed action time
+080A0634,Crow_GetRouteSpeed,thumb,low,src-alias,animationQuery: route speed 4; 6; 8; 10 by frames in the state (under 30; 50; 70; more)
 080A0664,Crow_InitProfile,thumb,low,src-alias,Assigns the shared actor profile for Crow type 0x13
-080A0680,Crow_DisableAttackCollision,thumb,low,src-alias,Sets an actor state flag and clears control and collider flags tentatively ending an attack
+080A0680,Crow_EnableAttackCollider,thumb,low,src-alias,clears the attack collider's CONTACT_COLLIDER_DISABLED bit and sets status 0x100000 (flying); after a hit
 080A06C0,Crow_GetDirectionalFrameAndFlip,thumb,low,src-alias,Maps an angle to one of five mirrored directional frames and a flip flag
 080A06E8,Crow_StopAtRaisedTerrain,thumb,low,src-alias,
 080A0874,Crow_PlayAnimationCue,thumb,low,src-alias,Plays sound 0xF6 at the start of animation frame five
-080A0894,Crow_TryActivatePlayerProximityResponse,thumb,low,src-alias,Tentatively activates response flags when near the player and the tracked value is below its threshold
-080A090C,Crow_BeginReaction,thumb,low,src-alias,Reaction callback resets action state and queues action 0x10 unless already active or disabled
+080A0894,Crow_TryNoticePlayer,thumb,low,src-alias,contactQuery: the player in sight; within 0x200 vertically and under tracking.limit: reaction flag 0x80 and tracking flag 0x10
+080A090C,Crow_TakeOffOnNotice,thumb,low,src-alias,reactionGate: unless already found (tracking flag 8); take off (action 3) and mark found
 080A09DC,Crow_ReadSpawnScript,thumb,low,src-alias,
-080A0C04,Crow_UpdatePreAction,thumb,low,src-alias,Wraps the pre-dispatch update helper and reports success
-080A0C10,Crow_UpdatePostAction,thumb,low,src-alias,Wraps the post-dispatch update helper and reports success
-080A0C1C,Crow_UpdateKnockback,thumb,low,src-alias,
-080A0E00,Crow_ApproachPlayerThenRecoil,thumb,low,src-alias,
-080A11F4,Crow_ReturnToGround,thumb,low,cleanup,Eases the Crow height offset back toward terrain and exits the return state.
-080A1348,Crow_SetBehaviorTable,thumb,low,src-alias,Installs the Crow-specific table at actor offset 0x28C
-080A1358,Crow_Update,thumb,low,src-alias,Main update callback runs preparation then the current action and shared processing
-080A1390,Crow_InitPlayerTarget,thumb,low,src-alias,Callback sets the target pointer to the player position and initializes target processing
+080A0C04,Crow_PreUpdate,thumb,low,src-alias,runs Crow_UpdateHeight before the state callback
+080A0C10,Crow_PostUpdate,thumb,low,src-alias,runs Crow_StopAtRaisedTerrain after the control
+080A0C1C,Crow_RiseBeforeDive,thumb,low,src-alias,behavior 0: rises (30 a frame; halved every 4) under control 0x26; then dives (behavior 1); flies straight instead under cell flags 0x42; measured
+080A0E00,Crow_Dive,thumb,low,src-alias,behavior 1: dives at where the player stood (diveSpeed a frame); then pulls up (behavior 2) on arrival or at raised terrain; measured
+080A11F4,Crow_ClimbAfterDive,thumb,low,cleanup,behavior 2: turns around and climbs back to 280 above the ground; at least 80 frames; then circles (action 1); measured
+080A1348,Crow_InstallBehaviorTable,thumb,low,src-alias,installs sCrowBehaviorHandlers
+080A1358,Crow_OnUpdate,thumb,low,src-alias,onUpdate; every frame: the height; the state callback; the control; the terrain check
+080A1390,Crow_Update,thumb,low,src-alias,the registry update (RoomActor.update); every frame: targets the player; then SceneActor_UpdateActiveCallbacks (which runs onUpdate)
 080A13AC,Crow_Destroy,thumb,low,src-alias,Destruction callback frees graphics and removes collision and registry resources
 080A1440,Crow_Init,thumb,high,gcl-name,name from GCL key 9E8D クロウ (Crow); loader called by Crow_Create
 080A2010,Crow_Create,thumb,high,gcl-name,name from GCL key 9E8D クロウ (Crow); registry callback
@@ -4078,45 +4078,45 @@ addr,name,mode,confidence,source,notes
 080E5738,Dog_ReleaseResources,thumb,low,src-alias,Releases actor effect resources during dog cleanup and failed creation
 080E5744,Dog_Init,thumb,low,src-alias,Initializes a Dog actor and installs its behavior and resource callbacks.
 080E6814,Dog_Create,thumb,low,src-alias,Allocates and initializes the dog actor registered under GCL key F836
-080E6848,Mimic_ResetIdleControl,thumb,low,src-alias,Mimic primary action 0 resets pursuit and selects idle control.
-080E696C,SceneActor_UpdateAlternateEntryPhase,thumb,low,src-alias,
-080E6A34,SceneActor_StartFlaggedAnimationPhase,thumb,low,src-alias,
-080E6B1C,Mimic_UpdateLeapControl,thumb,low,src-alias,Mimic primary action 15 drives the leap control.
-080E6BE4,Mimic_UpdateShadowlessApproach,thumb,low,src-alias,Mimic primary action 16 advances the shadowless approach.
-080E6E08,Mimic_UpdateHitRecovery,thumb,low,src-alias,
-080E70B0,Mimic_InitBehaviorTable,thumb,low,src-alias,Installs the behavior callback table at actor offset 0x284
-080E70C0,Mimic_UpdateReactionState,thumb,low,src-alias,Runs the reaction state helper and returns success
-080E70CC,SceneActor_EnterFlaggedEntryPhase,thumb,low,src-alias,
-080E7134,SceneActor_LeapTowardTarget,thumb,low,src-alias,
-080E74C4,SceneActor_EnterShadowlessPhase,thumb,low,src-alias,
-080E7544,SceneActor_RestoreSavedTargetOnCompletion,thumb,low,src-alias,
-080E7620,Mimic_OnAnimationStateChanged,thumb,low,src-alias,Consumes the animation change flag and selects an entry based on facing
-080E766C,SceneActor_WaitForCategoryAttachment,thumb,low,src-alias,
-080E76F0,Mimic_UpdateDefeatBlink,thumb,low,src-alias,
-080E7908,Mimic_ConvergeAndTurn,thumb,low,src-alias,
-080E7B68,Mimic_ResetPursuitDrawable,thumb,low,src-alias,
+080E6848,Mimic_WaitClosed,thumb,low,src-alias,action 0: a closed chest (control 0; Mimic_PlayClosed) looking for the player each frame; measured
+080E696C,Mimic_Open,thumb,low,src-alias,action 2: the opening animation (control 1); then a leap (action 15); measured 18 frames
+080E6A34,Mimic_GiveUpChase,thumb,low,src-alias,action 17: drop the target; close (control 0x25); show the gave-up bubble; then open and leap home
+080E6B1C,Mimic_Leap,thumb,low,src-alias,action 15: control 0x23 (Mimic_PlayLeap) until it lands; then action 16; measured 24 frames
+080E6BE4,Mimic_Land,thumb,low,src-alias,action 16: control 0x24 (Mimic_PlayLanding); then home and closed (returning); state 3 (target gone) or another leap; measured 18 frames
+080E6E08,Mimic_ReturnAfterHit,thumb,low,src-alias,action 8: after 30 frames; the gave-up bubble and a delayed return home (state 3 phase 1); not measured
+080E70B0,Mimic_InstallActionTable,thumb,low,src-alias,installs sMimicActionHandlers
+080E70C0,Mimic_PostUpdate,thumb,low,src-alias,after the control: Mimic_GiveUpWhenGateExpires
+080E70CC,Mimic_PlayOpen,thumb,low,src-alias,onAlternateEntry; control 1: animation slot 16 with the attack collider on; done when the animation ends
+080E7134,Mimic_PlayLeap,thumb,low,src-alias,control 0x23: one leap toward the route goal (target or home); speed leapSpeed-2..+1; up 24; sound 0x1B2; done on landing
+080E74C4,Mimic_PlayLanding,thumb,low,src-alias,control 0x24: landing animation (slot 15 if the target is gone; else 16); no shadow; done when the animation ends
+080E7544,Mimic_PlayDrop,thumb,low,src-alias,control 0x26 (keyword 'f'): falls closed from heightOffset with the body collider off; then stands
+080E7620,Mimic_PlayClosed,thumb,low,src-alias,onStanding; control 0: animation slot 0 (closed) with the attack collider off
+080E766C,Mimic_PlayGiveUp,thumb,low,src-alias,control 0x25: closed; at frame 160 the gave-up bubble (event 2); done when the bubble ends
+080E76F0,Mimic_UpdateDefeat,thumb,low,src-alias,onDefeat: defeat animation; sparks and sound 0x16E every 4 frames from frame 20; blink 10/30; then withdrawn; drop script; defeat script; Monster Book
+080E7908,Mimic_RecoverFromHit,thumb,low,src-alias,onReaction: hit animation while the knockback plays; then target the nearest player and open again (action 2)
+080E7B68,Mimic_OnRouteReset,thumb,low,src-alias,routeReset: clears timer and flags; closed animation; in link play also moves the home to where it stands
 080E7D08,Mimic_OnAttackContact,thumb,low,src-alias,Attack collider callback that records the contacted object ID and clears a reaction flag
 080E7D74,Mimic_OnBodyContact,thumb,low,src-alias,Body collider callback that delegates to the shared collision response
 080E7D80,Mimic_InitProfile,thumb,low,src-alias,Finds or adds the actor profile and stores its index
-080E7D9C,Mimic_ResetExpiredTarget,thumb,low,src-alias,
-080E7EC8,SceneActor_InitializeReactionColliders,thumb,low,src-alias,
-080E7F54,SceneActor_FindNearbyActivePlayer,thumb,low,src-alias,
-080E7FF4,Mimic_TryTargetRoute,thumb,low,decomp,Tests the tracked target and attempts navigation toward it
-080E80BC,Mimic_TryPursuitRoute,thumb,low,src-alias,
-080E8158,Mimic_BeginTargetResponse,thumb,low,decomp,Faces the tracked heading and starts the attachment response and action script
-080E81CC,SceneActor_GetDirectionFlags,thumb,low,src-alias,
+080E7D9C,Mimic_GiveUpWhenGateExpires,thumb,low,src-alias,when the chase gate (keyword 'l' third value) runs out: drop the target and give up (action 17)
+080E7EC8,Mimic_InitColliders,thumb,low,src-alias,attack collider 50x30x50 raised 40; body collider 80x120x80 raised 120
+080E7F54,Mimic_FindPlayerOpening,thumb,low,src-alias,a player within 96 pressing A (trying to open the chest) becomes the target
+080E7FF4,Mimic_RouteToTarget,thumb,low,decomp,route toward the target (in link play only a present player)
+080E80BC,Mimic_RouteHome,thumb,low,src-alias,route toward the home position; if none; give up (action 17)
+080E8158,Mimic_StartChase,thumb,low,decomp,the shared find reaction; and no longer returning home
+080E81CC,Mimic_GetFlipForDirection,thumb,low,src-alias,sprite flip for a heading: 1 for the two side quarters; 0 for front and back
 080E81FC,Mimic_UpdateIdleState,thumb,low,decomp,Empty idle-state callback; role is tentative
-080E8200,SceneActor_AcquireCollisionTarget,thumb,low,src-alias,
-080E8340,SceneActor_PrepareStationaryReaction,thumb,low,src-alias,
-080E8444,SceneActor_IsCollisionTargetUnavailable,thumb,low,src-alias,
+080E8200,Mimic_LookForPlayer,thumb,low,src-alias,contactQuery: a player that touched the attack collider; or one opening the chest; or (tracking flag 8) a reachable target in range
+080E8340,Mimic_OnNotice,thumb,low,src-alias,reactionGate: on the ground and still; enter the alert phase (phase 1); which opens the chest
+080E8444,Mimic_IsTargetGone,thumb,low,src-alias,no target; or its player is out (status 0x20000 or slot flag 8)
 080E848C,Mimic_OnBehaviorComplete,thumb,low,src-alias,Installed behavior callback that returns zero without changing state; completion role tentative
-080E8490,SceneActor_ResetCollisionReaction,thumb,low,src-alias,
-080E85A0,Mimic_StartHitReaction,thumb,low,src-alias,
-080E86FC,Mimic_BeginActionResponse,thumb,low,src-alias,
-080E8768,Mimic_InitActionTable,thumb,low,src-alias,Installs the action callback table at actor offset 0x288
-080E8778,Mimic_UpdateBehavior,thumb,low,src-alias,Dispatches the indexed behavior callback then performs shared and Mimic reaction updates
-080E87AC,Mimic_OnUpdate,thumb,low,src-alias,Actor update callback that invokes the shared behavior update routine
-080E87B8,Mimic_ReleaseResources,thumb,low,src-alias,Cleanup callback that releases actor effect resources
+080E8490,Mimic_AbandonTarget,thumb,low,src-alias,give up (action 17) with no target
+080E85A0,Mimic_OnHit,thumb,low,src-alias,per-hit callback: sound; knockback hits (0xC0000) enter the reaction; otherwise wake once health is below half or while returning home
+080E86FC,Mimic_WakeOnAlert,thumb,low,src-alias,alert phase 0: start the chase and open (action 2)
+080E8768,Mimic_InstallAlertTable,thumb,low,src-alias,installs sMimicAlertHandlers
+080E8778,Mimic_OnUpdate,thumb,low,src-alias,onUpdate; every frame: the state callback; the control; Mimic_GiveUpWhenGateExpires
+080E87AC,Mimic_Update,thumb,low,src-alias,the registry update (RoomActor.update): runs SceneActor_UpdateBehaviorCallbacks; which calls Mimic_OnUpdate
+080E87B8,Mimic_Destroy,thumb,low,src-alias,releases the shared effects
 080E87C4,Mimic_Init,thumb,high,gcl-name,name from GCL key BEF5 ミミック (Mimic); loader called by Mimic_Create
 080E986C,Mimic_Create,thumb,high,gcl-name,name from GCL key BEF5 ミミック (Mimic); registry callback
 080E98A4,Octopus_OnBodyContact,thumb,low,src-alias,Body collider callback that applies the shared contact reaction
@@ -4206,97 +4206,97 @@ addr,name,mode,confidence,source,notes
 080F0B8C,Ivy_Destroy,thumb,low,src-alias,Destructor callback releases drawable resources and removes collision and registry entries
 080F0C20,Ivy_Init,thumb,low,src-alias,Ivy initializer: installs its callback table and state handlers; loader called by its Create function
 080F1BD4,Ivy_Create,thumb,medium,gcl-behavior,"registry 1744, enemy kind 50; proc 3278 places 'ivy as destroyed remains' with this family's sprite D638"
-080F1C08,Ivy_InitColorTransition,thumb,low,src-alias,Extracts green and blue channels from the packed color and installs the next color callback
-080F1C48,SceneActor_RampColorRed,thumb,low,src-alias,
-080F1CC4,SceneActor_RampColorRedHigh,thumb,low,src-alias,
-080F1D44,Ivy_UpdateRedBrightening,thumb,low,src-alias,Interpolates red from 24 to 31 and selects the next color callback
-080F1E00,SceneActor_LowerColorRedPeak,thumb,low,src-alias,
-080F1E84,ColorPulse_FadeRed,thumb,low,src-alias,
-080F1F08,ColorPulse_FinishRedFade,thumb,low,src-alias,
-080F1FBC,Ivy_WaitForColorRelease,thumb,low,src-alias,Waits for the color hold flag to clear before restoring the transition callback
-080F1FE8,ColorPulse_UnpackColor,thumb,low,src-alias,
-080F2028,Armor_PlacePrimaryCollider,thumb,low,src-alias,
-080F20AC,Armor_UpdateOrbitingColliders,thumb,low,src-alias,
-080F2260,Ivy_UpdatePartColliders,thumb,low,src-alias,
-080F231C,Ivy_OnDestroy,thumb,low,src-alias,Empty lifecycle callback installed by the Ivy initializer; destruction role tentative
-080F2320,ColorPulse_ApplyContact,thumb,low,src-alias,
-080F2450,Ivy_InitBobbing,thumb,low,src-alias,Resets motion fields and initializes the alternating bobbing timer
-080F2480,Ivy_UpdateBobbing,thumb,low,src-alias,Periodically adjusts vertical velocity and reverses acceleration to produce bobbing
-080F24D8,Ivy_UpdateGroundHeight,thumb,low,src-alias,Refreshes cached terrain height at the object position after its initial frames
-080F2508,Ivy_WaitForRetarget,thumb,low,src-alias,Counts down before switching to the callback that samples the target position
-080F2538,Ivy_UpdateAnchorApproach,thumb,low,src-alias,
-080F26B0,Ivy_WaitForPrimaryActionCompletion,thumb,low,src-alias,Advances after the primary action callback reports completion twice
-080F2700,ColorPulse_PrepareTargetDash,thumb,low,src-alias,
-080F2858,ColorPulse_AlignTargetHeading,thumb,low,src-alias,
-080F2960,ColorPulse_BeginNearApproach,thumb,low,src-alias,
-080F29C4,Ivy_UpdatePositionTransition,thumb,low,src-alias,Interpolates three position coordinates then snaps to the destination and enables four elements
-080F2AAC,PhaseObject_TickEntryReset,thumb,low,src-alias,
-080F2B94,Ivy_WaitForSecondaryActionCompletion,thumb,low,src-alias,Advances after the secondary action callback reports completion twice
-080F2BE4,PhaseObject_GrowCountdown,thumb,low,src-alias,Grow the countdown every fourth tick until its limit; then queue PhaseObject_TickCountdown.
-080F2C34,PhaseObject_TickCountdown,thumb,low,src-alias,
-080F2D00,PhaseObject_WaitForActionCompletions,thumb,low,src-alias,
-080F2D50,PhaseObject_ApproachTarget,thumb,low,src-alias,
-080F2E6C,PhaseObject_EndApproachPause,thumb,low,src-alias,
-080F2F24,PhaseObject_QueueScatterAfterActions,thumb,low,src-alias,Count completed phase actions and queue the scatter transition after two completions.
-080F2F7C,PhaseObject_UpdateEntryScatter,thumb,low,src-alias,Tentative: fades four entries then chooses a target-relative scatter origin
-080F31AC,PhaseObject_BeginEntryMotion,thumb,low,src-alias,
-080F3230,PhaseObject_ConvergeEntries,thumb,low,src-alias,
-080F33BC,ChildGroup_AdvanceLaunchCycle,thumb,low,src-alias,
-080F3420,ChildGroup_LaunchNextInactiveMember,thumb,low,src-alias,Tentative: launches one inactive member per delay interval; then waits for completion
-080F34C8,ChildGroup_WaitForInactiveMembers,thumb,low,src-alias,
-080F3560,ChildGroup_ShowDamageNumber,thumb,low,src-alias,
-080F360C,Ivy_InitPaletteBuffers,thumb,low,src-alias,Clears sixteen working colors and copies sixteen source colors into the adjacent buffer
-080F3638,Ivy_SetSegmentFlags,thumb,low,src-alias,
-080F3650,Ivy_SetSegmentProperties,thumb,low,src-alias,Assigns the same halfword and word properties to each of four segment records
-080F3674,ChildGroup_ReadScriptParameters,thumb,low,src-alias,
-080F3728,ChildGroup_ProcessEvent,thumb,low,src-alias,
-080F3848,ChildGroup_UpdateTimedOscillation,thumb,low,src-alias,
-080F38E0,ChildGroup_UpdateTransitionJitter,thumb,low,src-alias,
-080F3ABC,ChildGroup_BeginInactiveState,thumb,low,src-alias,
-080F3B30,ChildGroup_WaitForTrailingMembers,thumb,low,src-alias,
-080F3B60,ChildGroup_UpdateTrailingMembers,thumb,low,src-alias,
-080F3CC4,ChildGroup_UpdateOrbitingMembers,thumb,low,src-alias,
-080F3F48,ChildGroup_UpdateLandingState,thumb,low,src-alias,
-080F40C8,ChildGroup_UpdateAlternatingCallbacks,thumb,low,src-alias,
+080F1C08,Sword_InitColorTransition,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F1C48,Sword_RampColorRed,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was SceneActor_
+080F1CC4,Sword_RampColorRedHigh,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was SceneActor_
+080F1D44,Sword_UpdateRedBrightening,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F1E00,Sword_LowerColorRedPeak,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was SceneActor_
+080F1E84,Sword_FadeRed,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ColorPulse_
+080F1F08,Sword_FinishRedFade,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ColorPulse_
+080F1FBC,Sword_WaitForColorRelease,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F1FE8,Sword_UnpackColor,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ColorPulse_
+080F2028,Sword_PlacePrimaryCollider,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Armor_
+080F20AC,Sword_UpdateOrbitingColliders,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Armor_
+080F2260,Sword_UpdatePartColliders,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F231C,Sword_OnDestroy,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F2320,Sword_ApplyContact,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ColorPulse_
+080F2450,Sword_InitBobbing,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F2480,Sword_UpdateBobbing,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F24D8,Sword_UpdateGroundHeight,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F2508,Sword_WaitForRetarget,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F2538,Sword_UpdateAnchorApproach,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F26B0,Sword_WaitForPrimaryActionCompletion,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F2700,Sword_PrepareTargetDash,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ColorPulse_
+080F2858,Sword_AlignTargetHeading,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ColorPulse_
+080F2960,Sword_BeginNearApproach,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ColorPulse_
+080F29C4,Sword_UpdatePositionTransition,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F2AAC,Sword_TickEntryReset,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F2B94,Sword_WaitForSecondaryActionCompletion,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F2BE4,Sword_GrowCountdown,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F2C34,Sword_TickCountdown,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F2D00,Sword_WaitForActionCompletions,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F2D50,Sword_ApproachTarget,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F2E6C,Sword_EndApproachPause,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F2F24,Sword_QueueScatterAfterActions,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F2F7C,Sword_UpdateEntryScatter,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F31AC,Sword_BeginEntryMotion,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F3230,Sword_ConvergeEntries,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F33BC,Sword_AdvanceLaunchCycle,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3420,Sword_LaunchNextInactiveMember,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F34C8,Sword_WaitForInactiveMembers,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3560,Sword_ShowDamageNumber,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F360C,Sword_InitPaletteBuffers,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F3638,Sword_SetSegmentFlags,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F3650,Sword_SetSegmentProperties,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F3674,Sword_ReadChildScriptParameters,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3728,Sword_ProcessChildEvent,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3848,Sword_UpdateTimedOscillation,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F38E0,Sword_UpdateTransitionJitter,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3ABC,Sword_BeginInactiveState,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3B30,Sword_WaitForTrailingMembers,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3B60,Sword_UpdateTrailingMembers,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3CC4,Sword_UpdateOrbitingMembers,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3F48,Sword_UpdateLandingState,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F40C8,Sword_UpdateAlternatingCallbacks,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
 080F421C,Sword_UpdateDefeatBurst,thumb,low,src-alias,Sword_UpdateDamage installs this burst on defeat. Uses Sword components and bestiary kind 11.
-080F469C,Ivy_OnUpdateIdle,thumb,low,src-alias,
-080F46A0,Ivy_UpdateActions,thumb,low,src-alias,Dispatches the primary and optional secondary action callbacks then refreshes ground height
-080F46D8,Ivy_DispatchState,thumb,low,src-alias,Invokes the state-indexed callback unless flag 0x10 suppresses dispatch
-080F4704,Ivy_OnChildDestroy,thumb,low,src-alias,Empty lifecycle callback installed during Ivy setup; child destruction role tentative
-080F4708,Ivy_OnChildContact,thumb,low,src-alias,
-080F49BC,Ivy_UpdateChildBobbing,thumb,low,src-alias,Applies alternating vertical acceleration to the smaller child object layout
-080F4A0C,Ivy_BeginChildPulse,thumb,low,src-alias,Initializes two changing visual parameters and their rates then installs the pulse callback and plays a sound
-080F4A4C,Ivy_ApproachChildBlend,thumb,low,src-alias,
-080F4AB4,ActorPhase_ApproachNeutral,thumb,low,src-alias,
-080F4B54,Ivy_BeginChildRandomDelay,thumb,low,src-alias,Selects a delay of 30 or 94 from the random table and installs the next child callback
-080F4B94,ActorPhase_OrbitParent,thumb,low,src-alias,
+080F469C,Sword_OnUpdateIdle,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F46A0,Sword_UpdateActions,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F46D8,Sword_DispatchState,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F4704,Sword_OnChildDestroy,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F4708,Sword_OnChildContact,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F49BC,Sword_UpdateChildBobbing,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F4A0C,Sword_BeginChildPulse,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F4A4C,Sword_ApproachChildBlend,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F4AB4,Sword_ApproachNeutral,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ActorPhase_
+080F4B54,Sword_BeginChildRandomDelay,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F4B94,Sword_OrbitParent,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ActorPhase_
 080F4CC4,Sword_InitWaveAttack,thumb,low,src-alias,Initializes the wave attack callback and saves the sword component position; attack interpretation tentative
-080F4CFC,ActorPhase_BeginLunge,thumb,low,src-alias,
+080F4CFC,Sword_BeginLunge,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ActorPhase_
 080F4E30,Sword_UpdateHorizontalWaveFlight,thumb,low,src-alias,Flight callback interpolates position over 128 ticks with a sinusoidal X offset and rotation
 080F4EEC,Sword_UpdateDepthWaveFlight,thumb,low,src-alias,Flight callback interpolates position over 128 ticks with a sinusoidal Z offset and rotation
 080F4FA8,Sword_UpdateHorizontalWaveReturn,thumb,low,src-alias,
 080F508C,Sword_UpdateDepthWaveReturn,thumb,low,src-alias,
 080F5170,Sword_DecelerateReturn,thumb,low,src-alias,
 080F52C0,Sword_BeginTargetOrbit,thumb,low,src-alias,
-080F542C,ActorPhase_AccelerateTurn,thumb,low,src-alias,
+080F542C,Sword_AccelerateTurn,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ActorPhase_
 080F54D4,Sword_UpdateThrustDelay,thumb,low,src-alias,Delay callback starts the outward movement and plays its sound when the countdown expires
 080F5504,Sword_UpdateThrustExtension,thumb,low,src-alias,Movement callback advances toward the endpoint over 20 ticks before switching to retraction
 080F558C,Sword_UpdateThrustRetraction,thumb,low,src-alias,Movement callback reverses the interpolation and marks completion upon reaching the starting position
 080F5620,Sword_AccelerateReturnTurn,thumb,low,src-alias,
-080F56D8,ActorPhase_DampMovement,thumb,low,src-alias,
+080F56D8,Sword_DampMovement,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ActorPhase_
 080F57E8,Sword_InitSpinningLunge,thumb,low,src-alias,Initializes a spinning attack trajectory 800 units toward the player; lunge interpretation tentative
 080F5964,Sword_UpdateLungeSpinup,thumb,low,src-alias,Spinup callback accelerates rotation to magnitude 15 before starting the lunge
 080F59E0,Sword_UpdateSpinningLunge,thumb,low,src-alias,Flight callback advances the spinning component over 100 ticks then prepares its return trajectory
-080F5B68,TargetMotion_AdvanceFollowSegment,thumb,low,src-alias,
+080F5B68,Sword_AdvanceFollowSegment,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was TargetMotion_
 080F5C9C,Sword_DampTargetReturn,thumb,low,src-alias,
 080F5E74,Sword_UpdateComponentPaletteRestore,thumb,low,src-alias,Timed component callback restores the parent palette bank and palette data pointer
 080F5EBC,Sword_SetTrajectoryFromCurrentPosition,thumb,low,src-alias,Uses the current position as the trajectory endpoint and recomputes displacement from the saved start
 080F5F24,Sword_BeginRestOrbit,thumb,low,src-alias,
-080F60B8,IvyChild_UpdateAfterBob,thumb,low,src-alias,
+080F60B8,Sword_UpdateAfterBob,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was IvyChild_
 080F6118,Sword_UpdateWaveAttack,thumb,low,src-alias,Attack callback initializes the wave state on a consumed trigger then dispatches its active state handler
 080F6170,Sword_UpdateThrustAttack,thumb,low,src-alias,Attack callback initializes the thrust state on a consumed trigger then dispatches its active state handler
 080F61C8,Sword_UpdateSpinningLungeAttack,thumb,low,src-alias,Attack callback initializes the spinning lunge on a consumed trigger then dispatches its active state handler
-080F6220,TargetMotion_UpdateFlashingExit,thumb,low,src-alias,
+080F6220,Sword_UpdateFlashingExit,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was TargetMotion_
 080F636C,Sword_UpdateInactiveComponent,thumb,low,src-alias,No-op dispatch for an allocated Sword component while inactive.
 080F6370,Sword_UpdateComponentControl,thumb,low,src-alias,
 080F63C4,Sword_UpdateComponents,thumb,low,src-alias,Iterates the active sword components and invokes the handler selected by each component state

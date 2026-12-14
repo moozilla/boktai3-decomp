@@ -1339,7 +1339,7 @@ SEQUENCE_SOURCES = ('Player_SelectRequestedActionMode',)
 # Stores that overlap the byte but are made to other structures (matched C, by type):
 SEQUENCE_OTHER_STRUCTS = {
     'MessageMenu_LoadBackground': 'struct MessageMenu: m->map (word at 0x454)',
-    'Bee_ApproachSavedPlayerPosition': 'struct Bee: body->curveSubject.position (word at 0x454)',
+    'Bee_DiveAtPlayer': 'struct Bee: body->curveSubject.position (word at 0x454)',
     'PlayStats_SetState': 'struct PlayStatsScreen: screen->callback (word at 0x454)',
 }
 

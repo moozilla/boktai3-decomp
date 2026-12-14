@@ -197,13 +197,13 @@ void Lun_UpdateLatched(struct ChaseActor *actor)
     if (Mod(actor->base.frameCounter, lun->drainPeriod) == 0) {
         u32 variant = actor->base.paletteOffset;
         if (variant == LUN_VARIANT_KLOROFOLUN) {
-            u32 first = actor->base.attacks.first[0];
-            u32 second = actor->base.attacks.second[0];
-            u32 flags = actor->base.attacks.flags[0];
+            u32 first = actor->base.attacks.power[0];
+            u32 second = actor->base.attacks.knockback[0];
+            u32 flags = actor->base.attacks.attributes[0];
             PlayerContact_ApplySyntheticContact(gPlayers[0], first, second, 0, variant, flags);
         } else {
             {
-                u32 increment = actor->base.attacks.first[0];
+                u32 increment = actor->base.attacks.power[0];
                 lun->effectBuildup += increment;
             }
             if (lun->effectBuildup > 100) {
@@ -573,7 +573,7 @@ void Lun_UpdateDefeat(struct ChaseActor *actor)
             Bestiary_UnlockEntry(
                 Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-        MonsterInit_SetState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, 2);
+        MonsterInit_SetState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, SCENE_ACTOR_WITHDRAWN_HIDE_OFFSCREEN);
     }
 }
 
@@ -1692,11 +1692,11 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *actor)
 
     if (Script_SeekToKeyword('A')) {
         actor->base.defaultHealth = MonsterInit_ReadHalfword(0);
-        actor->base.field9E = MonsterInit_ReadByte(0);
+        actor->base.bodyPower = MonsterInit_ReadByte(0);
         actor->base.defense = MonsterInit_ReadByte(0);
         actor->base.contactReward = MonsterInit_ReadByte(0);
-        actor->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        actor->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        actor->base.bodyAttributes = MonsterInit_ReadHalfword(0);
+        actor->base.bodyWeakness = MonsterInit_ReadHalfword(0);
     }
 
     initialHealth = MonsterInit_GetInitialHealth(actor);
@@ -1749,7 +1749,7 @@ static inline void Lun_ReadPalette(struct ChaseActor *actor, u16 base, u16 alter
     if (MonsterInit_GetDrawableKind(actor) == 1)
         MonsterInit_SetWidgetPalette(
             &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile,
-            SceneActorScript_GetManagerField62() - 0x5FFF);
+            SceneActorRegistry_GetTotalLinks() - 0x5FFF);
 }
 
 static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb0,

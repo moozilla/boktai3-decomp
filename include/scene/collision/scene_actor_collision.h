@@ -3,37 +3,22 @@
 #include "scene/actor/scene_actor_registry.h"
 void Collider_SetBodyProperties(void *, u16, u32, u32);
 void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
-/* Keyword 'A' gives the body collider its power (RoomActor.field9E), reaction flags
- * (fieldA2) and reward flags (fieldA4); keyword 'a' gives the four attack records
- * (RoomActor.attacks: power, knockback power, reaction flags, invincibility frames).
- * Scene's SceneActorCollision_Init* read the members directly. These readers keep the old
- * names (numbered after the collider offsets they fill) for src/monsters/axe/axe.c only. */
-static inline u16 SceneActorCollision_ReadBodyField3C(struct ChaseActor *actor)
+/* The body stats from keyword 'A' (RoomActor.bodyPower, bodyAttributes, bodyWeakness), which
+ * SceneActorCollision_InitBody gives colliderA. Only the Axe reads them through these
+ * accessors, for its two extra body colliders (Axe_InitColliders): written there as plain
+ * member reads, or as locals in either order, the unit no longer matches (agbcc assigns the
+ * loop's spill slots in another order), so the accessors stay, visible here. Its attack
+ * colliders read RoomActor.attacks directly. */
+static inline u16 SceneActorCollision_BodyPower(struct ChaseActor *actor)
 {
-    return actor->base.field9E;
+    return actor->base.bodyPower;
 }
-static inline u32 SceneActorCollision_ReadBodyReactionFlags(struct ChaseActor *actor)
+static inline u32 SceneActorCollision_BodyAttributes(struct ChaseActor *actor)
 {
-    return actor->base.fieldA2;
+    return actor->base.bodyAttributes;
 }
-static inline u32 SceneActorCollision_ReadBodyField34(struct ChaseActor *actor)
+static inline u32 SceneActorCollision_BodyWeakness(struct ChaseActor *actor)
 {
-    return actor->base.fieldA4;
-}
-static inline u16 SceneActorCollision_ReadAttackField3C(struct ChaseActor *actor, u32 index)
-{
-    return actor->base.attacks.first[index];
-}
-static inline u16 SceneActorCollision_ReadAttackField40(struct ChaseActor *actor, u32 index)
-{
-    return actor->base.attacks.second[index];
-}
-static inline u32 SceneActorCollision_ReadAttackReactionFlags(struct ChaseActor *actor, u32 index)
-{
-    return actor->base.attacks.flags[index];
-}
-static inline u16 SceneActorCollision_ReadAttackField44(struct ChaseActor *actor, u32 index)
-{
-    return actor->base.attacks.parameter[index];
+    return actor->base.bodyWeakness;
 }
 #endif

@@ -43,7 +43,7 @@ a real console.
 | ID | Function | Address | Class | Reachable in shipped play | Exploit potential |
 |---|---|---|---|---|---|
 | U1 | `TetherRing_IsTetherNearby` | 08051B70 | undefined return | yes | low: square activation zone instead of a circle (unverified on screen) |
-| U2 | `Ivy_InitColorTransition` | 080F1C08 | undefined return | yes (inferred; measured staged) | none known: it is the shipped timing |
+| U2 | `Sword_InitColorTransition` | 080F1C08 | undefined return | yes (inferred; measured staged) | none known: it is the shipped timing |
 | U3 | `FeatherEffectPool_ClipScatterPath` | 08128D24 | undefined return | yes (inferred) | none: cosmetic |
 | U4 | `MessageWindow_SetBounds` and 12 more script commands | 08030F20 | undefined return | yes, result never read | none |
 | U5 | `Hresvelgr_InitializeProjectilePool` and ~40 creators | 081A4DF0 | undefined return | yes, harmless on GBA | none (desync risk for other engines) |
@@ -216,19 +216,19 @@ decomp keeps the original form and writes the value the GBA leaves under `#ifdef
   the tether at about (100, 100) from a ring emitter and probe r0 at 08051BCE (expect a 0200xxxx
   pointer, not 1). Source: `notes/unintended-behavior-catalog.md`.
 
-### U2. `Ivy_InitColorTransition` (080F1C08): the first color step counts as a whole pulse
+### U2. `Sword_InitColorTransition` (080F1C08): the first color step counts as a whole pulse
 
 * **Code.** A color-phase callback that sets up the color ramp and installs the next phase; it
   never writes a return value.
 * **GBA.** r0 is still its argument `p` (0200F224 in the measured run).
-  `Ivy_WaitForPrimaryActionCompletion` (080F26B0) tests the low byte (0x24), nonzero, so the
+  `Sword_WaitForPrimaryActionCompletion` (080F26B0) tests the low byte (0x24), nonzero, so the
   first step already reports the pulse complete.
 * **Effect.** The Sword monster's warning pulse is half as long as the code intends: on the
   ROM its dash starts 40 polls earlier than with a clean 0 (`notes/ledger-rebuild-3_2026-12-06.md`
   section 2, harness `watch 200ff74:4`, frame 1940, `strb` at 080F26D4).
 * **Reachable.** Yes, every time (deterministic). Measured on `staged/DB8D` (Sword created by a
   staged block); the Sword is created in shipped play by scene 4649. The Ivy child objects
-  (`src/monsters/ivy/child_group.c`) install the same callback; their effect was not traced.
+  (`src/monsters/sword/sword_child_group.c`) install the same callback; their effect was not traced.
 * **Potential.** None known: this is the timing every player has seen.
 
 ### U3. `FeatherEffectPool_ClipScatterPath` (08128D24): feather scatter test
@@ -2680,7 +2680,7 @@ nothing happens.
   and `Obj_StepPosition` ran; the 3 where it had changed were each monster's first update (previous
   position still 0,0) and got neither the step nor the terrain checks. 93 calls of
   `RepeatedEffect_RequestNearby` came from that copy, all on standing frames: the Ghoul's animation
-  keyframes set status bit 0x10000 (`Bat_LookupAnimationEntry`), and the standing bit lets the
+  keyframes set status bit 0x10000 (`Ghoul_GetAnimationEvent`), and the standing bit lets the
   footstep request through, which the other copy only does for a moving monster. That room has no
   repeated-effect manager (all 155 requests in the run, the player's included, returned at the NULL
   check), so nothing visible followed; the four rooms that create repeated effects (procedures 3274,

@@ -1,8 +1,8 @@
 #include "monsters/sword/sword_task.h"
 
 s32 Div(s32, s32);
-void IvyChild_UpdateAfterBob(struct SwordComponent *);
-void TargetMotion_AdvanceFollowSegment(struct SwordComponent *component)
+void Sword_UpdateAfterBob(struct SwordComponent *);
+void Sword_AdvanceFollowSegment(struct SwordComponent *component)
 {
     struct ContactPosition correction;
     correction.x = component->motion.target->x - component->motion.targetSnapshot.x;
@@ -20,6 +20,6 @@ void TargetMotion_AdvanceFollowSegment(struct SwordComponent *component)
         component->motion.turnSteps = 1;
         component->sprite.attribute = 128;
         SwordComponent_SetAction(component, 1, 1);
-        component->motion.update = IvyChild_UpdateAfterBob;
+        component->motion.update = Sword_UpdateAfterBob;
     }
 }

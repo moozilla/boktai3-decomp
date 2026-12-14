@@ -22,16 +22,16 @@ Without concessions: **99.979%**. With concessions (register pins, asm barriers 
 | `duplicate-branches` | 0 (+21 excused) |
 | `local-union` | 11 (+2 excused) |
 | `empty-loop-body` | 8 |
-| `literal-param` | 2,847 (+211 excused) |
+| `literal-param` | 2,848 (+211 excused) |
 | `selector-param` | 59 |
 | `store-helper` | 155 |
 | `field-address` | 189 |
-| `single-use-predicate` | 196 |
-| total | 5,006 |
+| `single-use-predicate` | 194 |
+| total | 5,005 |
 
-Steering debt (parked constant uses and unresolved inline constant arguments): **4,382**.
+Steering debt (parked constant uses and unresolved inline constant arguments): **4,383**.
 
-Source files with no warning: **4,822** of 5,972.
+Source files with no warning: **4,823** of 5,973.
 
 Nonmatching drafts (`#ifdef NONMATCHING`, not counted above): **0 functions**, 0.000% of code, mean fuzzy match 0.0%.
 
@@ -90,10 +90,10 @@ Matched here means without concessions, as on decomp.dev.
 |---|---:|---:|---|
 | **Gameplay** | 6012/6013 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Player | 717/717 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Monsters | 1483/1483 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Monsters | 1532/1532 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Bosses | 861/861 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Field objects and hazards | 1065/1065 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Scene actors and NPCs | 1769/1770 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Scene actors and NPCs | 1720/1721 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Minigames | 117/117 | 100.0% | `████████████████████` |
 | **Presentation and UI** | 3667/3669 | 99.9% | `████████████████████` |
 | &nbsp;&nbsp;Effects and presentation | 1634/1634 | 100.0% | `████████████████████` |
@@ -113,9 +113,9 @@ Matched here means without concessions, as on decomp.dev.
 | Family / unit | Functions | Bytes matched | |
 |---|---:|---:|---|
 | **Player** | 717/717 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Player | 511/511 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Player | 513/513 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Player cue | 125/125 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Player contact | 8/8 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Player contact | 6/6 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Player burst | 25/25 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Player attack effect | 15/15 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Player particle cloud | 13/13 | 100.0% | `████████████████████` |
@@ -123,34 +123,33 @@ Matched here means without concessions, as on decomp.dev.
 
 </details>
 
-<details><summary><b>Monsters</b>: 1483/1483 functions, 100.0% of bytes</summary>
+<details><summary><b>Monsters</b>: 1532/1532 functions, 100.0% of bytes</summary>
 
 | Family / unit | Functions | Bytes matched | |
 |---|---:|---:|---|
 | Skeleton | 94/94 | 100.0% | `████████████████████` |
 | Mummy | 71/71 | 100.0% | `████████████████████` |
 | Golem | 63/63 | 100.0% | `████████████████████` |
-| Armor | 170/170 | 100.0% | `████████████████████` |
+| Armor | 187/187 | 100.0% | `████████████████████` |
 | **Axe** | 122/122 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Axe | 110/110 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Axe armor | 12/12 | 100.0% | `████████████████████` |
 | Dog | 68/68 | 100.0% | `████████████████████` |
 | Vorn | 103/103 | 100.0% | `████████████████████` |
+| Ghoul | 53/53 | 100.0% | `████████████████████` |
 | **Centipede** | 91/91 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Centipede body | 37/37 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Centipede | 54/54 | 100.0% | `████████████████████` |
-| Ghoul | 46/46 | 100.0% | `████████████████████` |
-| Ivy | 72/72 | 100.0% | `████████████████████` |
+| Sword | 102/102 | 100.0% | `████████████████████` |
 | Ghost | 63/63 | 100.0% | `████████████████████` |
+| Ivy | 41/41 | 100.0% | `████████████████████` |
 | Lun | 50/50 | 100.0% | `████████████████████` |
 | Slime | 48/48 | 100.0% | `████████████████████` |
 | Spider | 45/45 | 100.0% | `████████████████████` |
 | Octopus | 46/46 | 100.0% | `████████████████████` |
 | Bee | 45/45 | 100.0% | `████████████████████` |
-| Bat | 9/9 | 100.0% | `████████████████████` |
 | Crow | 40/40 | 100.0% | `████████████████████` |
 | Mimic | 41/41 | 100.0% | `████████████████████` |
-| Sword | 39/39 | 100.0% | `████████████████████` |
 | **Wind** | 23/23 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Wind cannon | 13/13 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Wind cannon manager | 10/10 | 100.0% | `████████████████████` |
@@ -162,6 +161,7 @@ Matched here means without concessions, as on decomp.dev.
 | Plasma cannon | 11/11 | 100.0% | `████████████████████` |
 | Statue | 12/12 | 100.0% | `████████████████████` |
 | Garmr statue | 10/10 | 100.0% | `████████████████████` |
+| Bat | 2/2 | 100.0% | `████████████████████` |
 | Popbud | 11/11 | 100.0% | `████████████████████` |
 | Ooze | 10/10 | 100.0% | `████████████████████` |
 | Enemy attack particle | 17/17 | 100.0% | `████████████████████` |
@@ -268,11 +268,11 @@ Matched here means without concessions, as on decomp.dev.
 
 </details>
 
-<details><summary><b>Scene actors and NPCs</b>: 1769/1770 functions, 100.0% of bytes</summary>
+<details><summary><b>Scene actors and NPCs</b>: 1720/1721 functions, 100.0% of bytes</summary>
 
 | Family / unit | Functions | Bytes matched | |
 |---|---:|---:|---|
-| **Scene** | 607/607 | 100.0% | `████████████████████` |
+| **Scene** | 594/594 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene object controller (tentative) | 43/43 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene actor resources and lifecycle (tentative) | 20/20 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene actor animation and scripted actions (tentative) | 52/52 | 100.0% | `████████████████████` |
@@ -300,15 +300,15 @@ Matched here means without concessions, as on decomp.dev.
 | &nbsp;&nbsp;Scene actor control phases | 34/34 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene actor visibility and stored motion | 13/13 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene actor style | 24/24 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Scene actor route | 47/47 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Scene actor control | 17/17 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Scene actor target | 25/25 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Scene actor control | 21/21 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Scene actor route | 14/14 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene actor reaction | 15/15 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene actor placement | 11/11 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Scene actor target | 13/13 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Scene combat actor | 11/11 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Scene combat actor | 15/15 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene actor sequence | 21/21 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene character | 12/12 | 100.0% | `████████████████████` |
-| **Actor** | 392/392 | 100.0% | `████████████████████` |
+| **Actor** | 388/388 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor graphics and basic states (tentative) | 82/82 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor animation and action controllers (tentative) | 18/18 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor projectile and reaction controllers (tentative) | 22/22 | 100.0% | `████████████████████` |
@@ -317,8 +317,8 @@ Matched here means without concessions, as on decomp.dev.
 | &nbsp;&nbsp;Actor particles | 9/9 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor emitter | 9/9 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor ability | 16/16 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Actor marker | 7/7 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Actor palette | 24/24 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Actor mode | 17/17 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Actor palette | 10/10 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor controller | 32/32 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor animation controller (tentative) | 103/103 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor glyph trail | 14/14 | 100.0% | `████████████████████` |
@@ -340,9 +340,7 @@ Matched here means without concessions, as on decomp.dev.
 | &nbsp;&nbsp;Pooled actor manager | 9/9 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Pooled actor shared helpers (tentative) | 17/17 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Pooled actor controllers (tentative) | 28/28 | 100.0% | `████████████████████` |
-| Child group | 17/17 | 100.0% | `████████████████████` |
 | Scripted message actor 08612344 (tentative) | 88/88 | 100.0% | `████████████████████` |
-| Phase object | 15/15 | 100.0% | `████████████████████` |
 | Sequence contact actor pool (tentative) | 22/22 | 100.0% | `████████████████████` |
 | Common scene actor controller | 27/27 | 100.0% | `████████████████████` |
 | Paired scene actor | 19/19 | 100.0% | `████████████████████` |

@@ -213,8 +213,15 @@ Offsets are in `struct RoomActor`; confidence is how sure the name is, not the o
 | `body.positionLink` | 0x50+0x24 | u32 | the owner's `SceneActorPositionLink` (id, &position), set with body flag bit 2 (was `field24`, then `positionTarget`) | `SceneBody_SetPositionLink` (NPC manager's `Actor_InitMotion`), `SceneBody_Init` | none in the shipped game (`SceneBody_UpdateRegistryTask` is empty) | high (what it holds; its use is unknown) |
 | `tracking.sightAngle` | 0xDC+0xE | u8 | half-width of the view cone a target must be in (default 0x40) | `MonsterInit` targeting setup (a script value) | `SceneActorContacts_EvaluateCandidate`, Dog | high |
 
-Still unnamed: `field9E`, `fieldA1`, `fieldA2`, `fieldA4` (keyword `A`/`X` values with one
-reader each), `field3CC` (only cleared), and the `unknown*` gaps.
+Keyword `A` also gives the body collider's stats: `bodyPower` (0x9E), `bodyAttributes` (0xA2)
+and `bodyWeakness` (0xA4), the collider's power, `reactionFlags` and `statRewardFlags`
+(`SceneActorCollision_InitBody`; the damage formula reads them, `docs/subsystems/scene.md`).
+Keyword `a` fills `attacks`: four records of `power`, `knockback`, `attributes` and
+`invincibilityFrames` for the attack collider (`SceneActorCollision_InitAttack`). Measured on a
+Crow: body 0, 0x90, 0x20; attack record 0 power 7, knockback 12, invincibility 50.
+
+Still unnamed: `fieldA1` (keyword `X`, one reader), `field3CC` (only cleared), and the
+`unknown*` gaps.
 
 ### The category
 

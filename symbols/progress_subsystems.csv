@@ -175,11 +175,9 @@ Scene actor reaction callbacks,0808005C,08082648,,,docs/SCENE_ACTOR_REACTION_STA
 Scene actor control phases,08082648,08084280,,symbols/proposed/report-subsystems.csv,docs/SCENE_ACTOR_CONTROL_PHASE.md; docs/SCENE_ACTOR_CONTROL_MOTION.md; docs/SCENE_ACTOR_CONTROL_HELPERS.md; shared control context and interpolation helpers
 Scene actor visibility and stored motion,08084280,08084F44,,,docs/SCENE_ACTOR_VISIBILITY.md; reviewed control-context visibility oscillation stored-position and entry callbacks
 Bat,08084F44,08085D58,,,auto: 2 of 2 functions named Bat_*
-Ghoul,08085D58,08086C1C,,,auto: 9 of 9 functions named Ghoul_*
-Bat,08086C1C,08089168,,,auto: 7 of 7 functions named Bat_*
-Ghoul,08089168,0808E208,,,auto: 34 of 37 functions named Ghoul_*
+Ghoul,08085D58,0808E208,,,auto: 52 of 53 functions named Ghoul_*
 Slime,0808E208,08091E54,,,auto: 48 of 48 functions named Slime_*
-Bee,08091E54,08095574,,,auto: 43 of 45 functions named Bee_*
+Bee,08091E54,08095574,,,auto: 44 of 45 functions named Bee_*
 Ghost,08095574,0809AE0C,,,auto: 63 of 63 functions named Ghost_*
 Lun,0809AE0C,0809ED00,,,auto: 50 of 50 functions named Lun_*
 Crow,0809ED00,080A2048,,,auto: 40 of 40 functions named Crow_*
@@ -191,13 +189,10 @@ Skeleton,080B551C,080C47B8,,,auto: 91 of 94 functions named Skeleton_*
 Golem,080C47B8,080D0C30,,,auto: 63 of 63 functions named Golem_*
 Mummy,080D0C30,080DDD28,,,auto: 70 of 71 functions named Mummy_*
 Dog,080DDD28,080E6848,,,auto: 67 of 68 functions named Dog_*
-Mimic,080E6848,080E98A4,,,auto: 27 of 41 functions named Mimic_*
+Mimic,080E6848,080E98A4,,,auto: 41 of 41 functions named Mimic_*
 Octopus,080E98A4,080ED328,,,auto: 46 of 46 functions named Octopus_*
-Ivy,080ED328,080F2700,,,auto: 52 of 61 functions named Ivy_*
-Phase object,080F2700,080F33BC,,,auto: 10 of 15 functions named PhaseObject_*; also ColorPulse_*
-Child group,080F33BC,080F421C,,,auto: 14 of 17 functions named ChildGroup_*
-Ivy,080F421C,080F4B94,,,auto: 9 of 11 functions named Ivy_*
-Sword,080F4B94,080F757C,,,auto: 32 of 39 functions named Sword_*
+Ivy,080ED328,080F1C08,,,auto: 41 of 41 functions named Ivy_*
+Sword,080F1C08,080F757C,,,auto: 102 of 102 functions named Sword_*
 Axe,080F757C,080FF78C,,,auto: 110 of 110 functions named Axe_*
 Wooden crate,080FF78C,0810033C,,,auto: 24 of 25 functions named WoodenCrate_*
 Floor switch,0810033C,08100A64,,,auto: 12 of 13 functions named FloorSwitch_*
@@ -260,8 +255,9 @@ Pursuing actor,0812B3A8,0812C310,,,auto: 11 of 23 functions named PursuingActor_
 Fragment effect,0812C310,0812CE30,,,auto: 14 of 15 functions named FragmentEffect_*
 Large fragment effect,0812CE30,0812D58C,,,auto: 8 of 18 functions named LargeFragmentEffect_*; also FragmentSpritePool_*
 Linear mote,0812D58C,0812DA2C,,,auto: 6 of 16 functions named LinearMote_*; also ParticleEffectPool_* ScriptedColliderPool_*
-Scene actor route,0812DA2C,0813042C,,,auto: 2 of 33 functions named SceneActorRoute_*
-Scene actor control,0813042C,08130BD4,,,auto: 9 of 17 functions named SceneActorControl_*; also SceneActorState_*
+Actor mode,0812DA2C,0812E7EC,,,auto: 1 of 17 functions named ActorMode_*
+Scene actor target,0812E7EC,0812F5D4,,,auto: 4 of 12 functions named SceneActorTarget_*
+Scene actor control,0812F5D4,08130BD4,,,auto: 10 of 21 functions named SceneActorControl_*; also SceneActorState_*
 Scene actor route,08130BD4,08131D5C,,,auto: 8 of 14 functions named SceneActorRoute_*; also SceneActorState_*
 Scene actor reaction,08131D5C,081369C8,,,auto: 12 of 15 functions named SceneActorReaction_*
 Scene actor placement,081369C8,08136F48,,,auto: 6 of 11 functions named SceneActorPlacement_*; also SceneActorScript_*
@@ -271,18 +267,18 @@ Ballistic trail,08138A8C,08138FE0,,,auto: 5 of 6 functions named BallisticTrail_
 Ballistic sprite effect,08138FE0,081395D4,,,auto: 5 of 9 functions named BallisticSpriteEffect_*; also SceneProcSprites_*
 Ability scatter,081395D4,08139FA0,,,auto: 6 of 14 functions named AbilityScatter_*
 Following sprite effect,08139FA0,0813ADC4,,,auto: 7 of 36 functions named FollowingSpriteEffect_*; also ActorMarker_* PositionLinkedSprite_* SpriteParticle_*
-Player,0813ADC4,0813C040,,,auto: 35 of 44 functions named Player_*
+Player,0813ADC4,0813C040,,,auto: 36 of 44 functions named Player_*
 Directional sprite effect (tentative),0813C040,0813C2EC,,,docs/REPORT_SUBSYSTEMS.md; shared sprite7FC and sequence840 orbit/directional effect consumers
 Four-effect center controller (tentative),0813C2EC,0813C798,,,docs/REPORT_SUBSYSTEMS.md; shared four-effect array9A8 and center coordinatesA80/A84
 Player,0813C798,0814F804,,,auto: 221 of 234 functions named Player_*
 Player cue,0814F804,08156BBC,,,auto: 36 of 53 functions named PlayerCue_*
-Player,08156BBC,0815A400,,,auto: 80 of 86 functions named Player_*
+Player,08156BBC,0815A400,,,auto: 81 of 86 functions named Player_*
 Script actor,0815A400,0815AD24,,,auto: 26 of 34 functions named ScriptActor_*
 Player cue,0815AD24,0815C9EC,,,auto: 59 of 64 functions named PlayerCue_*
 Script actor,0815C9EC,0815D688,,,auto: 47 of 47 functions named ScriptActor_*
 Player cue,0815D688,0815DEC4,,,auto: 3 of 8 functions named PlayerCue_*
-Player contact,0815DEC4,0815EBB8,,,auto: 5 of 8 functions named PlayerContact_*
-Player,0815EBB8,0815F7E0,,,auto: 12 of 22 functions named Player_*; also TargetRegistry_*
+Player contact,0815DEC4,0815E790,,,auto: 4 of 6 functions named PlayerContact_*
+Player,0815E790,0815F7E0,,,auto: 14 of 24 functions named Player_*; also TargetRegistry_*
 Player burst,0815F7E0,0816065C,,,auto: 7 of 25 functions named PlayerBurst_*; also ActorDebris_* FrameDisplay_*
 Player attack effect,0816065C,08162780,,,auto: 14 of 15 functions named PlayerAttackEffect_*
 Pile trap,08162780,08162E00,,,auto: 10 of 11 functions named PileTrap_*
@@ -318,10 +314,10 @@ Sabata,0817C318,0817D5E4,,,auto: 6 of 9 functions named Sabata_*; also SabataRea
 Sabata move,0817D5E4,0817F49C,,,auto: 17 of 20 functions named SabataMove_*
 Sabata,0817F49C,08180488,,,auto: 8 of 8 functions named Sabata_*
 Sprite component,08180488,08180898,,,auto: 8 of 21 functions named SpriteComponent_*; also ProximityVolume_*
-Scene combat actor,08180898,08181134,,,auto: 5 of 11 functions named SceneCombatActor_*
-Actor marker,08181134,08181634,,,auto: 5 of 7 functions named ActorMarker_*
-Actor palette,08181634,08182454,,,auto: 11 of 24 functions named ActorPalette_*
-Armor,08182454,08182F60,,,auto: 28 of 30 functions named Armor_*; also ActorController_*
+Scene combat actor,08180898,081814C0,,,auto: 5 of 15 functions named SceneCombatActor_*; also ActorMarker_*
+Armor,081814C0,081819E0,,,auto: 4 of 8 functions named Armor_*
+Actor palette,081819E0,08182088,,,auto: 7 of 10 functions named ActorPalette_*
+Armor,08182088,08182F60,,,auto: 34 of 39 functions named Armor_*; also ActorController_* ActorPalette_*
 Actor controller,08182F60,08184FE8,,,auto: 29 of 32 functions named ActorController_*
 Armor,08184FE8,0818D754,,,auto: 111 of 119 functions named Armor_*
 Spinning approach motion (tentative),0818D754,0818DC50,,symbols/proposed/subsystems.csv,docs/MOTION_0818.md contiguous four-callback movement chain

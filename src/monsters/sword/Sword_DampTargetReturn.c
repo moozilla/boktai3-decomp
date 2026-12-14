@@ -3,7 +3,7 @@
 #include "scene/actor/scene_actor_init_actor.h"
 
 s32 Mod(s32, s32);
-void TargetMotion_AdvanceFollowSegment(struct SwordComponent *);
+void Sword_AdvanceFollowSegment(struct SwordComponent *);
 void Sword_DampTargetReturn(struct SwordComponent *p)
 {
     p->sprite.attribute += 20;
@@ -34,7 +34,7 @@ void Sword_DampTargetReturn(struct SwordComponent *p)
             p->motion.targetSnapshot.z = p->motion.target->z;
             p->motion.orbitDirection = -p->motion.orbitDirection;
             p->motion.rotationStep = -15;
-            p->motion.lungeUpdate = TargetMotion_AdvanceFollowSegment;
+            p->motion.lungeUpdate = Sword_AdvanceFollowSegment;
         }
         p->motion.velocityX = MonsterInit_Half(p->motion.velocityX);
         p->motion.velocityZ = MonsterInit_Half(p->motion.velocityZ);

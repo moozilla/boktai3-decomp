@@ -1,14 +1,14 @@
-#include "monsters/ivy/phase_object.h"
+#include "monsters/sword/phase_object.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
 #include "engine/math/movement_curve.h"
 
 extern s16 gSineTable[];
 s32 Div(s32, s32);
-void PhaseObject_BeginEntryMotion(struct PhaseObject *);
+void Sword_BeginEntryMotion(struct PhaseObject *);
 
 // confidence=low: steps the four entry weights and, on a timer, re-aims the pulse at the target.
-void PhaseObject_UpdateEntryScatter(struct PhaseObject *p)
+void Sword_UpdateEntryScatter(struct PhaseObject *p)
 {
     s32 i;
 
@@ -49,7 +49,7 @@ void PhaseObject_UpdateEntryScatter(struct PhaseObject *p)
             }
             p->rotation = 0x80;
             p->scatterDelay = 30;
-            p->scatterTransition = PhaseObject_BeginEntryMotion;
+            p->scatterTransition = Sword_BeginEntryMotion;
         }
     }
 }

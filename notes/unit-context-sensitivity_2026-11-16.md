@@ -93,7 +93,7 @@ never does.
 
 With the selectors gone, 16 of the 17 held-out functions joined units, as predicted:
 
-* Bat: 08087018, 08087A70 and bat_defeat.c into `src/monsters/bat_restore.c`.
+* Bat: 08087018, 08087A70 and bat_defeat.c into `src/monsters/ghoul_reactions.c`.
 * Vorn: 080B2580 joins vorn_main.c and vorn_main_2.c.
 * Golem: 080CBF24 into golem_2.c (with golem_3.c); 080CF3E4 into golem_main_2.c (with
   golem_main_3.c).

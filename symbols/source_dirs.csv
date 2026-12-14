@@ -21,7 +21,7 @@ src/actors/actor_projectile_and_reaction_controllers,src/bosses/count,"the Count
 src/actors/actor_recoil,src/minigames/coffin_bike,A 6274 ride hits the crates and executes the named recoil functions. The same state at idle does not enter the recoil code. ActorParticles_SpawnImpactBurst runs at frame 2276.
 src/actors/actor_state,src/bosses/sabata,Sabata state commands (0817B5C0); merge:src/actors/actor_decision src/actors/actor_impact src/actors/actor_position src/actors/scene_event_actor src/bosses/boss_slot_2 src/field/scene_volume
 src/actors/actor_status,src/bosses/vanargand,"timed status, contact and collider states of Vanargand's parts (081AFA28, between Vanargand blocks; called by Vanargand); merge:src/actors/paired_scene_actor src/bosses/vanargand src/bosses/vanargand_projectile src/effects/positioned_effect"
-src/actors/child_group,src/monsters/ivy,"child sprites of Ivy and Sword (called by Ivy, Sword, phase object); merge:src/actors/phase_object src/monsters/ivy"
+src/actors/child_group,src/monsters/sword,"the Sword's child sprites (only the Sword task installs them); merge:src/actors/phase_object src/monsters/sword"
 src/actors/common_scene_actor_controller,src/scene/actor/scene_actors.c,"shared controller for large combat actors: health, damage, animation setup (used by every boss, vampire, coffin, sun orb)"
 src/actors/contact_actor_pool_setup_and_display,src/bosses/count,"the Count (identity worker: the Lifeless Town Vampire, Book #77)"
 src/actors/contact_actor_pool_states_and_lifecycle,src/bosses/count,"the Count (identity worker: the Lifeless Town Vampire, Book #77)"
@@ -34,7 +34,7 @@ src/actors/orbit_contact_actor,src/bosses/nidhoggr,GCL key 917F. Dialogue in sce
 src/actors/orbit_motion,src/scene/actor/motion_track.c,"orbit and timed position interpolation (used by Vanargand, vampire status, transitions)"
 src/actors/paired_scene_actor,src/bosses/vanargand,Vanargand's paired parts (PairedSceneActor + VanargandEffect); merge:src/actors/actor_status src/bosses/vanargand src/bosses/vanargand_projectile src/effects/positioned_effect
 src/actors/parameterized_motion_pool,src/scene/actor/actor_pool,sixteen configurable moving slots used by the pooled actor controllers; merge:src/actors/pooled_actor_controllers src/actors/pooled_actor_manager src/actors/pooled_actor_shared_helpers
-src/actors/phase_object,src/monsters/ivy,"Ivy's color-pulse phase object (080F2700, between the two Ivy blocks); merge:src/actors/child_group src/monsters/ivy"
+src/actors/phase_object,src/monsters/sword,"the Sword task (080F2700; PhaseObject is a second view of SwordTask); merge:src/actors/child_group src/monsters/sword"
 src/actors/pooled_actor_controllers,src/scene/actor/actor_pool,controllers for the pooled actor list; merge:src/actors/parameterized_motion_pool src/actors/pooled_actor_manager src/actors/pooled_actor_shared_helpers
 src/actors/pooled_actor_manager,src/scene/actor/actor_pool,intrusive pooled actor list (ActorPool); merge:src/actors/parameterized_motion_pool src/actors/pooled_actor_controllers src/actors/pooled_actor_shared_helpers
 src/actors/pooled_actor_shared_helpers,src/scene/actor/actor_pool,"facing, health and target helpers for pooled actors; merge:src/actors/parameterized_motion_pool src/actors/pooled_actor_controllers src/actors/pooled_actor_manager"
@@ -409,7 +409,7 @@ src/monsters/ghoul,src/monsters,Ghoul family (ボク/グール) (two files)
 src/monsters/glove,src/minigames/coffin_bike,GCL 6275 calls 1277 to spawn bike key E881. R accelerates and UP steers visibly through Lifeless Town’s ride. The stock non-bike world map (2569) executes none of this unit. A two-core Back Street match also runs CoffinBike_UpdateTask on both bikes. See link-peer/play-3-0.png and play-3-1.png.
 src/monsters/golem,src/monsters/golem,Golem (ゴーレム)
 src/monsters/growth_hazard,src/objects/solar_roots,Hresvelgr setup 3594 and rematch 6397 place key 1FBA. The Earth shot makes the flat vegetation grow after AnimatedMarker_BeginActive at frame 2042. The comparison Sol shots hit without producing growth. Text #1817 and #9052 name Solar Roots.
-src/monsters/ivy,src/monsters/ivy,Ivy; merge:src/actors/child_group src/actors/phase_object
+src/monsters/ivy,src/monsters/ivy,Ivy (080ED328..080F1C08)
 src/monsters/lun,src/monsters/lun.c,Lun
 src/monsters/mimic,src/monsters/mimic.c,Mimic (ミミック)
 src/monsters/mummy,src/monsters/mummy,Mummy (マミー)
@@ -422,7 +422,7 @@ src/monsters/screamer,src/monsters/screamer,Screamer
 src/monsters/skeleton,src/monsters/skeleton,Skeleton (スケルトン)
 src/monsters/slime,src/monsters/slime.c,Slime (スライム)
 src/monsters/spider,src/monsters/spider.c,Spider (スパイダー)
-src/monsters/sword,src/monsters/sword,Sword (ソード)
+src/monsters/sword,src/monsters/sword,Sword (ソード); merge:src/actors/child_group src/actors/phase_object
 src/monsters/tentacle_actor,src/monsters/centipede,"Proc 4075 calls 1574 and 1576 to create 0AC7. The visible category-9 actor maps to Monster Book entry 13, text #9851, Centipede. The replay executes its constructor, component update and the shared body windup and spread callbacks."
 src/monsters/tentacle_body,src/monsters/centipede,"Proc 4075 calls 1574 and 1576 to create 0AC7. The visible category-9 actor maps to Monster Book entry 13, text #9851, Centipede. The replay executes its constructor, component update and the shared body windup and spread callbacks."
 src/monsters/vorn,src/monsters/vorn,Vorn (ヴォーン)

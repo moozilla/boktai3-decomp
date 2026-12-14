@@ -1877,7 +1877,7 @@ export const sceneObservers = {
   // The Sword of 4649 (recipe pilot-pirate-sword-exit; list 8, Sword_DestroyTask, a SwordTask that
   // is also the PhaseObject of src/monsters/ivy): live task count (0 once the scene change has run
   // the destroy callback), health, the main update (+0xcc8), the phase transition (+0xcd8:
-  // ColorPulse_BeginNearApproach, Ivy_UpdatePositionTransition, ...), attack update (+0xce8),
+  // Sword_BeginNearApproach, Sword_UpdatePositionTransition, ...), attack update (+0xce8),
   // phase action (+0xcf0), action completions (+0xd53), turn frames (+0x4b4), the hilt's
   // position (+0xb84), tick count (+0xd80), the four blades' updates (+0x4bc + i*0x194 + 0x164);
   // Django's life and the Sword-beaten flag r708[0x14a].

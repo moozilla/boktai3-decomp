@@ -1,10 +1,10 @@
-#include "monsters/ivy/phase_object.h"
+#include "monsters/sword/phase_object.h"
 #include "engine/math/math_shift.h"
 
 extern s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
-void PhaseObject_EndApproachPause(struct PhaseObject *);
-void PhaseObject_ApproachTarget(struct PhaseObject *p)
+void Sword_EndApproachPause(struct PhaseObject *);
+void Sword_ApproachTarget(struct PhaseObject *p)
 {
     s32 vx, vz;
 
@@ -23,6 +23,6 @@ void PhaseObject_ApproachTarget(struct PhaseObject *p)
     p->position.z += p->offsetZ;
     if (!(p->frame & 3)) {
         if (++p->countdown == 0x50)
-            p->secondaryTransition = PhaseObject_EndApproachPause;
+            p->secondaryTransition = Sword_EndApproachPause;
     }
 }

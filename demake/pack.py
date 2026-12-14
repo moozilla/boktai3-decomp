@@ -181,7 +181,7 @@ def enemy_constants():
     return {
         "lunge_speed": literal(skeleton, "Skeleton_TickDecayingLunge", r"context\[0x6D1\] = (0x[0-9A-Fa-f]+)"),
         "lunge_period": literal(skeleton, "Skeleton_TickDecayingLunge", r"Mod\(tick, (\d+)\)"),
-        "death_mark": literal(states, "Ghoul_UpdateDeathAnimation", r"frame == (\w+)"),
-        "death_end": literal(states, "Ghoul_UpdateDeathAnimation", r"frame > (\w+)") + 1,
+        "death_mark": literal(states, "Ghoul_GetUp", r"frame == (\w+)"),
+        "death_end": literal(states, "Ghoul_GetUp", r"frame > (\w+)") + 1,
         "delay_end": literal(chase, "Ghoul_ResumeDelayedChase", r"stateTimer <= (\w+)") + 1,
     }

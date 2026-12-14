@@ -1,10 +1,10 @@
-#include "monsters/ivy/phase_object.h"
+#include "monsters/sword/phase_object.h"
 
-void Ivy_InitBobbing(struct PhaseObject *);
-void PhaseObject_ConvergeEntries(struct PhaseObject *);
+void Sword_InitBobbing(struct PhaseObject *);
+void Sword_ConvergeEntries(struct PhaseObject *);
 void Sound_PlaySong(u32);
 
-void PhaseObject_BeginEntryMotion(struct PhaseObject *p)
+void Sword_BeginEntryMotion(struct PhaseObject *p)
 {
     if (--p->scatterDelay == 0) {
         s32 i;
@@ -13,10 +13,10 @@ void PhaseObject_BeginEntryMotion(struct PhaseObject *p)
             p->entries[i].presentation.y = p->goal.y;
             p->entries[i].flags &= ~1;
         }
-        Ivy_InitBobbing(p);
+        Sword_InitBobbing(p);
         p->scatterDelay = 15;
         p->bobbingTimer = 20;
-        p->scatterTransition = PhaseObject_ConvergeEntries;
+        p->scatterTransition = Sword_ConvergeEntries;
         p->rotation = 0x80;
         Sound_PlaySong(0x16c);
     }

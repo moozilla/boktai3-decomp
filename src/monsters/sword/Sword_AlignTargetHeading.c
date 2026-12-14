@@ -1,9 +1,9 @@
-#include "monsters/ivy/phase_object.h"
+#include "monsters/sword/phase_object.h"
 
-void ColorPulse_BeginNearApproach(struct PhaseObject *);
-void PhaseObject_TickEntryReset(struct PhaseObject *);
+void Sword_BeginNearApproach(struct PhaseObject *);
+void Sword_TickEntryReset(struct PhaseObject *);
 void Sound_PlaySong(u32);
-void ColorPulse_AlignTargetHeading(struct PhaseObject *p)
+void Sword_AlignTargetHeading(struct PhaseObject *p)
 {
     s32 i;
     p->rotationTimer += p->turnSpeed;
@@ -18,12 +18,12 @@ void ColorPulse_AlignTargetHeading(struct PhaseObject *p)
             p->turnFrames = 0;
             p->turnSpeed = 0;
             if (p->delta.x * p->delta.x + p->delta.z * p->delta.z < 1000000) {
-                p->transition = ColorPulse_BeginNearApproach;
+                p->transition = Sword_BeginNearApproach;
             } else {
                 s32 j;
                 for (j = 0; j < 4; j++)
                     p->entries[j].flags |= 1;
-                p->transition = PhaseObject_TickEntryReset;
+                p->transition = Sword_TickEntryReset;
             }
             return;
         }

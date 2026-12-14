@@ -10,12 +10,12 @@
 #include "engine/ram.h"
 #include "engine/engine_globals.h"
 #include "scene/collision/packed_contact_vector.h"
-#include "monsters/ivy/phase_object.h"
+#include "monsters/sword/phase_object.h"
 #include "engine/math/monster_particle_random.h"
 
 extern s16 gSineTable[];
 
-void TargetMotion_UpdateFlashingExit(struct SwordComponent *);
+void Sword_UpdateFlashingExit(struct SwordComponent *);
 
 void ScaledShadow_Disable(void *);
 
@@ -53,7 +53,7 @@ void Sword_UpdateDefeatBurst(struct SwordTask *actor)
             if (SwordComponent_IsActive(&actor->components[i])) {
                 struct SwordComponentMotion *motion = &actor->components[i].motion;
                 SwordComponent_SetAction(&actor->components[i], 1, 5);
-                motion->update = TargetMotion_UpdateFlashingExit;
+                motion->update = Sword_UpdateFlashingExit;
             }
         }
 
@@ -155,37 +155,37 @@ void Sword_UpdateDefeatBurst(struct SwordTask *actor)
 
 /* The inactive slot in the two-state dispatcher. */
 
-void Ivy_OnUpdateIdle(void)
+void Sword_OnUpdateIdle(void)
 {
 }
 
 s32 Callback_InvokeActor(void *, void *);
 
-void Ivy_UpdateGroundHeight(void *);
+void Sword_UpdateGroundHeight(void *);
 
-void Ivy_UpdateActions(struct PhaseObject *p)
+void Sword_UpdateActions(struct PhaseObject *p)
 {
     if (p->update) {
         Callback_InvokeActor(p, p->update);
         if (p->secondaryUpdate)
             Callback_InvokeActor(p, p->secondaryUpdate);
-        Ivy_UpdateGroundHeight(p);
+        Sword_UpdateGroundHeight(p);
     }
 }
 
 static void (*sIvyChildStateHandlers[])() = {
-    Ivy_OnUpdateIdle,
-    Ivy_UpdateActions,
+    Sword_OnUpdateIdle,
+    Sword_UpdateActions,
 };
 
-void Ivy_DispatchState(struct SwordTask *actor)
+void Sword_DispatchState(struct SwordTask *actor)
 {
     u32 blocked = 0x10;
     if (!(actor->controlFlags & blocked))
         Callback_InvokeActor(actor, sIvyChildStateHandlers[actor->state]);
 }
 
-void Ivy_OnChildDestroy(void)
+void Sword_OnChildDestroy(void)
 {
 }
 
@@ -271,9 +271,9 @@ void Sword_UpdateSpinningLunge(void);
 
 void Sword_DampTargetReturn(void);
 
-void ActorPhase_DampMovement(void);
+void Sword_DampMovement(void);
 
-void TargetMotion_AdvanceFollowSegment(void);
+void Sword_AdvanceFollowSegment(void);
 
 static inline u32 Sword_ContactFlags(struct SwordContact *contact, u32 mask)
 {
@@ -313,14 +313,14 @@ static inline void Sword_BeginContactReturn(struct SwordComponentOnChildContact 
         child->returnUpdate = Sword_DecelerateReturn;
     } else if (phase == 3) {
         child->timer = 0x14;
-        child->thrustUpdate = ActorPhase_DampMovement;
+        child->thrustUpdate = Sword_DampMovement;
     } else if (phase == 4) {
         child->timer = 0x64;
         child->lungeUpdate = Sword_DampTargetReturn;
     }
 }
 
-void Ivy_OnChildContact(struct SwordContact *source, struct SwordContact *target,
+void Sword_OnChildContact(struct SwordContact *source, struct SwordContact *target,
                         struct SwordComponentOnChildContact *child)
 {
     struct ContactPosition displacement;
@@ -347,7 +347,7 @@ void Ivy_OnChildContact(struct SwordContact *source, struct SwordContact *target
         PlayerStats_AddContactHundredths(source, target, owner->contactHundredths);
         if (*health <= 0) {
             Sword_SetChildState(child, 1, 5);
-            child->update = TargetMotion_UpdateFlashingExit;
+            child->update = Sword_UpdateFlashingExit;
             Sound_PlaySong(0x13E);
             return;
         }
@@ -359,7 +359,7 @@ void Ivy_OnChildContact(struct SwordContact *source, struct SwordContact *target
                                 child->thrustUpdate == Sword_UpdateThrustExtension)) ||
         (phaseSnapshot == 4 && (child->lungeUpdate == Sword_UpdateLungeSpinup ||
                                 child->lungeUpdate == Sword_UpdateSpinningLunge ||
-                                child->lungeUpdate == TargetMotion_AdvanceFollowSegment))) {
+                                child->lungeUpdate == Sword_AdvanceFollowSegment))) {
         Sword_SetTrajectoryFromCurrentPosition(child);
         Sword_BeginContactReturn(child, phase);
 
@@ -431,7 +431,7 @@ struct IvyChildPulse {
 
 typedef char IvyChildPulseSizeCheck[sizeof(struct IvyChildPulse) == 0x190 ? 1 : -1];
 
-void Ivy_UpdateChildBobbing(struct IvyChildPulse *s)
+void Sword_UpdateChildBobbing(struct IvyChildPulse *s)
 {
     if ((s->bobTicks & 3) == 0)
         s->verticalVelocity += s->verticalAcceleration;
@@ -444,22 +444,22 @@ void Ivy_UpdateChildBobbing(struct IvyChildPulse *s)
 
 void Sound_PlaySong(u32 song); /* m4aSongNumStart, remembering the song per track unless muted */
 
-void Ivy_ApproachChildBlend(struct IvyChildPulse *p);
+void Sword_ApproachChildBlend(struct IvyChildPulse *p);
 
-void Ivy_BeginChildPulse(struct IvyChildPulse *p)
+void Sword_BeginChildPulse(struct IvyChildPulse *p)
 {
     p->rotation = 0x80;
     p->blendLow = 0x7f;
     p->blendHigh = 1;
     p->blendLowStep = -8;
     p->blendHighStep = 0x10;
-    p->blendUpdate = Ivy_ApproachChildBlend;
+    p->blendUpdate = Sword_ApproachChildBlend;
     Sound_PlaySong(0x16d);
 }
 
-void ActorPhase_ApproachNeutral(struct IvyChildPulse *p);
+void Sword_ApproachNeutral(struct IvyChildPulse *p);
 
-void Ivy_ApproachChildBlend(struct IvyChildPulse *p)
+void Sword_ApproachChildBlend(struct IvyChildPulse *p)
 {
     s32 a = p->blendLow, b = p->blendHigh;
     if (a > 64) {
@@ -477,15 +477,15 @@ void Ivy_ApproachChildBlend(struct IvyChildPulse *p)
     if (b == 127) {
         p->blendLow = 64;
         p->blendHighStep = -16;
-        p->blendUpdate = ActorPhase_ApproachNeutral;
+        p->blendUpdate = Sword_ApproachNeutral;
     }
 }
 
-void Ivy_BeginChildPulse(struct IvyChildPulse *p);
+void Sword_BeginChildPulse(struct IvyChildPulse *p);
 
-void IvyChild_UpdateAfterBob(void);
+void Sword_UpdateAfterBob(void);
 
-void ActorPhase_ApproachNeutral(struct IvyChildPulse *p)
+void Sword_ApproachNeutral(struct IvyChildPulse *p)
 {
     s32 phase = p->blendHigh;
     if (phase > 64) {
@@ -496,23 +496,23 @@ void ActorPhase_ApproachNeutral(struct IvyChildPulse *p)
     p->blendHigh = phase;
     if (phase == 64) {
         u32 random;
-        p->blendUpdate = Ivy_BeginChildPulse;
+        p->blendUpdate = Sword_BeginChildPulse;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         random = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
         random &= 1;
         p->orbitDirection = random ? 1 : -1;
         SwordWaveComponent_SetAction((void *)p, 1, 1);
-        p->update = IvyChild_UpdateAfterBob;
+        p->update = Sword_UpdateAfterBob;
     }
 }
 
-void ActorPhase_OrbitParent(void);
+void Sword_OrbitParent(void);
 
-void Ivy_BeginChildRandomDelay(struct IvyChildPulse *p)
+void Sword_BeginChildRandomDelay(struct IvyChildPulse *p)
 {
     u32 v;
     gRandomIndex = (gRandomIndex + 1) & 0x3ff;
     v = *(gRandomTable + gRandomIndex);
     p->orbitDelay = (v & 0x40) + 0x1e;
-    p->orbitUpdate = ActorPhase_OrbitParent;
+    p->orbitUpdate = Sword_OrbitParent;
 }

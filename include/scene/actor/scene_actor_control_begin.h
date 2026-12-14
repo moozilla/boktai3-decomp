@@ -11,7 +11,7 @@
  * SceneActorTerrain_InstallControl, SceneActorControl_Begin and MonsterInit_SetControl are gone).
  *
  * MATCH STEERING, kept visible: SceneActorChase_SetTypedControl is the same code taking a typed
- * actor pointer. It exists only because five call sites (two in bat_restore.c, one in
+ * actor pointer. It exists only because five call sites (two in ghoul_reactions.c, one in
  * skeleton_main.c, two in golem_2.c) match only through it: the void * to struct conversion
  * inside SetControl changes agbcc's pseudo numbering and so those functions' stack slots. Each
  * of those sites carries a comment; no other caller may use it.

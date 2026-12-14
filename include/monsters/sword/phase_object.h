@@ -34,6 +34,19 @@ struct PhaseSegment {
     u8 unknown10[0xC];
 };
 
+/* groupMode.mode (SwordTask.phase): what the four swords are doing, set with each new
+ * PhaseObject.update. Measured on Pirate Island (pirate-island-sword): 0 for 441 frames, 4 for 142,
+ * then 5; the others are read from the code (low confidence). */
+enum SwordTaskMode {
+    SWORD_MODE_BOB = 0,      /* Sword_UpdateTimedOscillation: bob in place for 150 frames */
+    SWORD_MODE_INACTIVE = 1, /* every member inactive (Sword_BeginInactiveState) */
+    SWORD_MODE_APPROACH = 2, /* after the approach pause or the countdown */
+    SWORD_MODE_ORBIT = 3,    /* Sword_UpdateOrbitingMembers */
+    SWORD_MODE_LAND = 4,     /* Sword_UpdateLandingState */
+    SWORD_MODE_ATTACK = 5,   /* Sword_UpdateAlternatingCallbacks: the swords attack in turn */
+    SWORD_MODE_JITTER = 7,   /* Sword_UpdateTransitionJitter, after a hit that did not flash */
+};
+
 struct PhaseObjectMode {
     u8 flags;
     u8 unknown8E[4];

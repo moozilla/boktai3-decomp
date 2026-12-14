@@ -1,3 +1,4 @@
+#include "monsters/ghoul_states.h"
 #include "monsters/ghoul_disc.h"
 #include "monsters/ghoul.h"
 
@@ -53,7 +54,7 @@ void Ghoul_UpdateAimedDiscThrow(struct ChaseActor *actor)
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
     if (SceneActorReaction_TakePrepared(actor)) {
         actor->base.body.direction = (((actor->base.tracking.heading + 32) & 255) >> 6) << 6;
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 5);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, GHOUL_ANIMATION_THROW);
         if (Ghoul_TestDiscFlags(context, 4)) {
             sequence->index = 2;
             sequence->elapsed = 0;
@@ -100,12 +101,12 @@ void Ghoul_UpdateAimedDiscThrow(struct ChaseActor *actor)
         origin = actor->base.body.position;
         origin.y += 220;
         {
-            u32 first = actor->base.attacks.first[1];
-            u32 second = actor->base.attacks.second[1];
-            u32 flags = actor->base.attacks.flags[1];
-            u32 parameter = actor->base.attacks.parameter[1];
+            u32 first = actor->base.attacks.power[1];
+            u32 second = actor->base.attacks.knockback[1];
+            u32 flags = actor->base.attacks.attributes[1];
+            u32 parameter = actor->base.attacks.invincibilityFrames[1];
             SunDiscPool_SpawnDisc(&origin, &context->discTargets[1], first, second, flags,
-                                  parameter, context->discKind, 30, -20);
+                                  parameter, context->discGroundTime, 30, -20);
         }
         Sound_PlaySong(0xD6);
     }
@@ -123,7 +124,7 @@ void Ghoul_UpdateStandingState(struct ChaseActor *actor)
 {
     if (actor->base.controlEntered != 0)
         actor->base.controlEntered = 0;
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry((void *)actor, GHOUL_ANIMATION_STAND);
 }
 
 u32 Route_GetCurrentPointFacing(void *);
@@ -155,11 +156,11 @@ void Ghoul_TurnTowardRoute(struct ChaseActor *actor)
         if (direction == (target >> 1)) {
             actor->base.stepDone = 1;
             if (SceneActorTurn_Flags(motionFlags, 0x400)) {
-                SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
-                SceneActorChase_SetState(actor, 3, 1, 0);
+                SceneActorAnimation_SelectDirectionalEntry((void *)actor, GHOUL_ANIMATION_STAND);
+                SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
                 SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
             } else {
-                SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+                SceneActorAnimation_SelectDirectionalEntry((void *)actor, GHOUL_ANIMATION_STAND);
             }
             return;
         }
@@ -226,26 +227,26 @@ void Ghoul_TurnTowardRoute(struct ChaseActor *actor)
             actor->base.stepDone = 1;
             actor->base.body.direction =
                 (SceneActorTurn_Cardinal(actor->base.body.direction) << 6) - 0x40;
-            SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+            SceneActorAnimation_SelectDirectionalEntry((void *)actor, GHOUL_ANIMATION_STAND);
             if (SceneActorTurn_Flags(motionFlags, 0x400)) {
-                SceneActorChase_SetState(actor, 3, 1, 0);
+                SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
                 SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
             }
         } else {
-            SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
+            SceneActorChase_SetControl(actor, actor->base.onEntry, GHOUL_CONTROL_TURN);
         }
     }
 }
 
 void SceneActorAttachment_ReplaceResponseSlot(void *, s32, s32, u32);
 
-void Ghoul_UpdateDyingState(struct ChaseActor *actor, s32 frame)
+void Ghoul_UpdateDowned(struct ChaseActor *actor, s32 frame)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     u32 mask;
     if (SceneActorReaction_TakePrepared(actor)) {
         u32 test;
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 8);
+        SceneActorAnimation_SelectDirectionalEntry((void *)actor, GHOUL_ANIMATION_DOWNED);
         test = 2;
         test &= actor->base.motionFlags;
         if (test == 0) {
@@ -260,15 +261,15 @@ void Ghoul_UpdateDyingState(struct ChaseActor *actor, s32 frame)
     if ((s16)group->field5C6 <= 0) {
         mask = 0x1000;
         if ((actor->base.statusFlags & mask) == 0) {
-            SceneActorChase_SetControl(actor, Ghoul_UpdateDeathAnimation, 6);
+            SceneActorChase_SetControl(actor, Ghoul_GetUp, GHOUL_CONTROL_GET_UP);
         }
     }
 }
 
-void Ghoul_UpdateDeathAnimation(struct ChaseActor *actor, s32 frame)
+void Ghoul_GetUp(struct ChaseActor *actor, s32 frame)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 7);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, GHOUL_ANIMATION_GET_UP);
         SceneActorChase_ClearMotionFlagComponent(actor, 1);
     }
     if (frame == 0x28)
@@ -277,16 +278,16 @@ void Ghoul_UpdateDeathAnimation(struct ChaseActor *actor, s32 frame)
         actor->base.stepDone = 1;
 }
 
-void Bat_RestoreSavedState(struct ChaseActor *);
+void Ghoul_Revive(struct ChaseActor *);
 
-void Ghoul_UpdateHiddenRecovery(struct ChaseActor *actor, s32 frame, u32 unused)
+void Ghoul_RiseAfterHiding(struct ChaseActor *actor, s32 frame, u32 unused)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
         ActorStatus_SetBodyBit(actor, 1);
         ActorShadow_Disable(actor->base.shadow);
     } else if (frame > 0x1A) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 9);
-        SceneActorChase_SetControl(actor, Bat_RestoreSavedState, 0xD);
+        SceneActorAnimation_SelectDirectionalEntry((void *)actor, GHOUL_ANIMATION_RISE);
+        SceneActorChase_SetControl(actor, Ghoul_Revive, GHOUL_CONTROL_REVIVE);
     } else {
         actor->base.restart = 0;
     }

@@ -399,7 +399,7 @@ NATIVE_KEYS = {
 DEFEAT_FACTORIES = {
     0x01A2: ('PlasmaCannon_Create', 'PlasmaCannon_RecordDefeat'),
     0x056E: ('WindCannon_CreateFromScript', 'CombatActor_RecordDefeat'),
-    0x05A5: ('Ghoul_Create', 'Bat_UpdateDefeat'),
+    0x05A5: ('Ghoul_Create', 'Ghoul_UpdateDefeat'),
     0x3D38: ('DragonPuppy_Create', 'DragonPuppy_HandleDefeat'),
     0x4CD8: ('GarmrStatue_Create', 'GarmrStatue_HandleDefeat'),
     0x5153: ('MuspellHead_CreateFromScript', 'MuspellHead_RecordDefeat'),

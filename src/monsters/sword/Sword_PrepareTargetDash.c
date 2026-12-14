@@ -1,8 +1,8 @@
-#include "monsters/ivy/phase_object.h"
-void ColorPulse_AlignTargetHeading(struct PhaseObject *);
+#include "monsters/sword/phase_object.h"
+void Sword_AlignTargetHeading(struct PhaseObject *);
 s32 Math_Atan2(s32, s32);
 void Sound_PlaySong(u32);
-void ColorPulse_PrepareTargetDash(struct PhaseObject *p)
+void Sword_PrepareTargetDash(struct PhaseObject *p)
 {
     p->rotationTimer += p->turnSpeed;
     if (p->rotationTimer > 255) {
@@ -27,6 +27,6 @@ void ColorPulse_PrepareTargetDash(struct PhaseObject *p)
         p->delta.y = p->goal.y - p->position.y;
         p->delta.z = p->goal.z - p->position.z;
         p->turnFrames = 0;
-        p->transition = ColorPulse_AlignTargetHeading;
+        p->transition = Sword_AlignTargetHeading;
     }
 }
