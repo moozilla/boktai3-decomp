@@ -19,9 +19,9 @@ void SceneCharacter_UpdatePhaseReactionState(u8 *a, void *);
 void SceneCharacter_UpdatePhaseTransitionState(void *, void *);
 void SceneCharacter_UpdatePhaseWindowWaitState(void *, void *);
 void SceneCharacter_UpdatePathResumeState(void *, void *);
-void SceneCharacter_WaitForState0EAndResume(void *ctx, struct StateActor *p);
+void SceneCharacter_CommandMoveToPosition(void *ctx, struct StateActor *p);
 void SceneCharacter_SetWalkTargetToCurrentPosition(void *ctx, struct StateActor *p);
-void MessageActor_StartState0F(void *ctx, struct StateActor *p);
+void SceneCharacter_CommandIdleTalkable(void *ctx, struct StateActor *p);
 void SceneCharacter_CommandFaceSceneTarget(void *ctx, struct StateActor *p);
 void SceneCharacter_CommandContinuousBlink(void *ctx, struct StateActor *p);
 void SceneCharacter_CommandSlowingBlink(void *ctx, struct StateActor *p);
@@ -120,9 +120,9 @@ void *gSceneCharacterCommandStates[] = {
     SceneCharacter_UpdatePhaseTransitionState,
     SceneCharacter_UpdatePhaseWindowWaitState,
     SceneCharacter_UpdatePathResumeState,
-    SceneCharacter_WaitForState0EAndResume,
+    SceneCharacter_CommandMoveToPosition,
     SceneCharacter_SetWalkTargetToCurrentPosition,
-    MessageActor_StartState0F,
+    SceneCharacter_CommandIdleTalkable,
     SceneCharacter_CommandFaceSceneTarget,
     SceneCharacter_CommandContinuousBlink,
     SceneCharacter_CommandSlowingBlink,
@@ -211,7 +211,7 @@ void SceneMessages_RegisterReceiver(u8 *, u32, u32);
 void SceneCharacter_DispatchCommandState(void *ctx, struct StateActor *p);
 void SceneCharacter_UpdateCommands(void *ctx, struct StateActor *p);
 
-void SceneCharacter_WaitForState0EAndResume(void *ctx, struct StateActor *p)
+void SceneCharacter_CommandMoveToPosition(void *ctx, struct StateActor *p)
 {
     if (p->enterCommand) {
         p->enterCommand = 0;
@@ -345,7 +345,7 @@ STATE_COMMAND_WAIT(PhantomSabata_CommandSpin, 0x5c)
 STATE_COMMAND_WAIT(MessageActor_WaitForState5D, 0x5d)
 STATE_COMMAND_WAIT(MessageActor_WaitForState5E, 0x5e)
 STATE_COMMAND_GO(SceneCharacter_CommandStartWalkAnimation, 0x5f)
-STATE_COMMAND_GO(MessageActor_StartState0F, 0x0f)
+STATE_COMMAND_GO(SceneCharacter_CommandIdleTalkable, 0x0f)
 STATE_COMMAND_GO(SceneCharacter_CommandFaceSceneTarget, 0x10)
 STATE_COMMAND_GO(SceneCharacter_CommandContinuousBlink, 0x11)
 STATE_COMMAND_GO(SceneCharacter_CommandSlowingBlink, 0x12)

@@ -12,7 +12,7 @@ void SceneCharacter_UpdateFloatBob(void *context, struct SceneActor *actor)
         SceneActor_SetFlags(actor, 0x400);
         ((struct ContactPosition *)actor->drawable.sequence.position)->y +=
             0x80 + (Math_ShiftTowardZero(gSineTable[(actor->stateFrame << 2) & 0xff] << 4, 12));
-        if (actor->kind == 0x1d && actor->state == 1) {
+        if (actor->kind == SCENE_CHARACTER_PHANTOM_SABATA && actor->state == 1) {
             u32 animation;
             switch (actor->kind) {
                 case SCENE_CHARACTER_PHANTOM_SABATA:

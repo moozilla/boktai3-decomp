@@ -3798,7 +3798,7 @@
    "blob": "06f0bf2d6a031db0e8f8678ce6dbedd839967fbf",
    "content": "6fc36fb5c534b766ddc450aef13a7ff935e1313e716614721c5204968c0c8cef",
    "notShown": [
-    "MessageActor_StartState0F",
+    "SceneCharacter_CommandIdleTalkable",
     "MessageActor_WaitForState5E",
     "SceneCharacter_IdleTalkable",
     "SceneCharacter_IdleFaceTarget"

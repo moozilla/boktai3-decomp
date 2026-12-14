@@ -57,7 +57,7 @@ void SceneCharacter_PlaceFromScript(void)
     }
     name = Script_GetKeywordValue('n', 0);
     kind = Script_GetKeywordValue('k', 9);
-    k = kind - 4;
+    k = kind - SCENE_CHARACTER_FIRST_KIND;
     if (Script_SeekToKeyword('p')) {
         position.x = Script_GetValue();
         position.y = Script_GetValue();
@@ -75,7 +75,7 @@ void SceneCharacter_PlaceFromScript(void)
     model = SceneCharacter_GetModelId(k);
     palette = SceneCharacter_GetPaletteIndex(k);
     extra = SceneCharacter_GetResourceVariant(k);
-    if (kind == 0x2B) {
+    if (kind == SCENE_CHARACTER_SEQUENCE_FIGURE) {
         flags = 1;
         key = 0x3D95;
     } else {
@@ -93,7 +93,7 @@ void SceneCharacter_PlaceFromScript(void)
         return;
     }
     if (palette >= 0) {
-        if (k == 0x19) {
+        if (k == SCENE_CHARACTER_PHANTOM_SABATA - SCENE_CHARACTER_FIRST_KIND) {
             CpuSet(gPaletteBankData + palette * 32, npc->workPalette, 0x04000008);
             npc->defaultPaletteBank = palette;
             npc->paletteBank = palette;
@@ -104,7 +104,7 @@ void SceneCharacter_PlaceFromScript(void)
             Actor_SetDefaultPaletteBank(npc, palette);
         }
     }
-    if (k == 0x19) {
+    if (k == SCENE_CHARACTER_PHANTOM_SABATA - SCENE_CHARACTER_FIRST_KIND) {
         struct SceneCharacterEffects *x = &npc->work.effects;
         x->particleHandle = ParticlePool_Create();
         x->fadeCounter = 0;
@@ -118,7 +118,7 @@ void SceneCharacter_PlaceFromScript(void)
             sound = 0x34;
         }
         x->bankA = sound;
-    } else if (k == 5) {
+    } else if (k == SCENE_CHARACTER_CARMILLA - SCENE_CHARACTER_FIRST_KIND) {
         struct SceneCharacterEffects *x = &npc->work.effects;
         x->tag = 1;
         x->fadeCounter = 0;
@@ -166,7 +166,7 @@ void SceneCharacter_PlaceFromScript(void)
             SceneCharacter_StartMotion(npc, Actor_OnConfiguredAnimationUpdate, 7);
             break;
         case 6:
-            if (npc->kind == 0x1D) {
+            if (npc->kind == SCENE_CHARACTER_PHANTOM_SABATA) {
                 struct SceneActorBody *body;
                 npc->work.effects.tag = 1;
                 body = &npc->body;
@@ -186,7 +186,7 @@ void SceneCharacter_PlaceFromScript(void)
             SceneCharacter_StartMotion(npc, SceneCharacter_IdleTalkable, 0xF);
             break;
         case 7:
-            if (npc->kind == 0x1D) {
+            if (npc->kind == SCENE_CHARACTER_PHANTOM_SABATA) {
                 struct SceneActorBody *body;
                 npc->work.effects.tag = 1;
                 body = &npc->body;
@@ -207,7 +207,7 @@ void SceneCharacter_PlaceFromScript(void)
             if (npc->kind == SCENE_CHARACTER_ZAZIE) {
                 SceneCharacter_SetCommandState(npc, 0x2A);
                 SceneCharacter_StartMotion(npc, StoryCharacter_StartKind5Animation9AndAttach, 0x28);
-            } else if (npc->kind == 0x1B) {
+            } else if (npc->kind == SCENE_CHARACTER_TRINITY) {
                 SceneCharacter_SetCommandState(npc, 0x4E);
                 SceneCharacter_StartMotion(npc, Trinity_LieFallen, 0x4A);
             }

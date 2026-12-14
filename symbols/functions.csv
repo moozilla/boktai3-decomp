@@ -8696,7 +8696,7 @@ addr,name,mode,confidence,source,notes
 081CC5C8,SceneCharacter_UpdateContinuousBlink,thumb,low,src-alias,State callback alternates display flag 0x100 in repeating 16-frame phases
 081CC610,SceneCharacter_OnStateChange,thumb,low,src-alias,Placement-installed callback selects the requested state handler and resets its entry flag and frame counter
 081CC64C,Actor_TickCallbacks,thumb,low,src-alias,
-081CC690,SceneCharacter_WaitForState0EAndResume,thumb,low,src-alias,Selects state 0x0E and returns to command state 1 on completion while counting frames
+081CC690,SceneCharacter_CommandMoveToPosition,thumb,low,src-alias,command state 16 (cutscene commands 4 and 5; Trinity's walk_to: 108 uses): requests motion 14 (Actor_UpdateRunToPosition); then returns to state 1
 081CC6CC,SceneCharacter_SetWalkTargetToCurrentPosition,thumb,low,src-alias,Copies the current position into the walk target and immediately acknowledges the command
 081CC700,Carmilla_CommandStartGesture,thumb,low,src-alias,command state: requests motion 20 (Carmilla_StartGesture)
 081CC72C,Carmilla_CommandGestureOnce,thumb,low,src-alias,command state: requests motion 21 (Carmilla_GestureOnce) and waits for it to finish
@@ -8775,7 +8775,7 @@ addr,name,mode,confidence,source,notes
 081CD314,MessageActor_WaitForState5D,thumb,low,src-alias,Selects state 0x5D on entry and consumes the pending message when done
 081CD33C,MessageActor_WaitForState5E,thumb,low,src-alias,Selects state 0x5E on entry and consumes the pending message when done
 081CD364,SceneCharacter_CommandStartWalkAnimation,thumb,low,src-alias,command state: requests motion 95 (SceneCharacter_StartWalkAnimation)
-081CD388,MessageActor_StartState0F,thumb,low,src-alias,Selects state 0x0F and immediately consumes the pending message on entry
+081CD388,SceneCharacter_CommandIdleTalkable,thumb,low,src-alias,command state 18: requests motion 15 (SceneCharacter_IdleTalkable) and consumes the message at once
 081CD3AC,SceneCharacter_CommandFaceSceneTarget,thumb,low,src-alias,command state: requests motion 16 (SceneCharacter_FaceSceneTarget)
 081CD3D0,SceneCharacter_CommandContinuousBlink,thumb,low,src-alias,command state: requests motion 17 (SceneCharacter_UpdateContinuousBlink)
 081CD3F4,SceneCharacter_CommandSlowingBlink,thumb,low,src-alias,command state: requests motion 18 (SceneCharacter_UpdateSlowingBlink)

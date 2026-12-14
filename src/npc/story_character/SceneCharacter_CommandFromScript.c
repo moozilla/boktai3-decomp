@@ -44,7 +44,7 @@ s32 SceneCharacter_CommandFromScript(void)
         tag = Script_GetValue();
         sound = Script_GetValue();
     }
-    if (npc->kind == 0x1D) {
+    if (npc->kind == SCENE_CHARACTER_PHANTOM_SABATA) {
         struct SceneCharacterEffects *x = &npc->work.effects;
         x->fadeCounter = 0;
         x->fadeMode = tag;
@@ -90,7 +90,7 @@ s32 SceneCharacter_CommandFromScript(void)
             SceneCharacter_StartMotion(npc, Actor_OnConfiguredAnimationUpdate, 7);
             break;
         case 6:
-            if (npc->kind == 0x1D) {
+            if (npc->kind == SCENE_CHARACTER_PHANTOM_SABATA) {
                 struct SceneActorBody *body;
                 npc->work.effects.tag = 1;
                 body = &npc->body;
@@ -112,7 +112,7 @@ s32 SceneCharacter_CommandFromScript(void)
             SceneCharacter_StartMotion(npc, SceneCharacter_IdleTalkable, 0xF);
             break;
         case 7:
-            if (npc->kind == 0x1D) {
+            if (npc->kind == SCENE_CHARACTER_PHANTOM_SABATA) {
                 struct SceneActorBody *body;
                 npc->work.effects.tag = 1;
                 body = &npc->body;
@@ -133,7 +133,7 @@ s32 SceneCharacter_CommandFromScript(void)
             if (npc->kind == SCENE_CHARACTER_ZAZIE) {
                 SceneCharacter_SetCommandState(npc, 0x2A);
                 SceneCharacter_StartMotion(npc, StoryCharacter_StartKind5Animation9AndAttach, 0x28);
-            } else if (npc->kind == 0x1B) {
+            } else if (npc->kind == SCENE_CHARACTER_TRINITY) {
                 SceneCharacter_SetCommandState(npc, 0x4E);
                 SceneCharacter_StartMotion(npc, Trinity_LieFallen, 0x4A);
             }
