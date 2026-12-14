@@ -133,7 +133,7 @@ The controller has three modes:
 * **Reaction.** The steps are `BITTEN`, `RELEASED`, `STAGGER` and `DEFEAT`.
   `NidhoggrDuel_OnDamage` is his target-registry callback, called by the player's Dark Fang
   grab: kind 0 (a bite that leaves him alive) starts `BITTEN`, which drains his life while
-  held (measured 1198 to 1039); kind 2 (the player lets go) starts `RELEASED` (20 frames, then
+  held (measured 1198 to 1039); kind 2 (the player lets go) starts `RELEASED` (its animation, 20 frames measured, then
   a 30-frame wait); kind 1 (a killing bite) the defeat. He does not move while bitten.
   `NidhoggrDuel_ApplyPendingDamage` subtracts health, shows the damage, gives 15 frames of hit
   invulnerability and adds to `staggerDamage`. Reaching `staggerThreshold` (194 in the
