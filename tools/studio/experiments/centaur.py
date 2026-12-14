@@ -83,7 +83,7 @@ def import_recording(identifier):
         "continue": False,
         "duration": total,
         "sample_every": max(1, (total + 59) // 60),
-        "observe": ["gPlayers[0]->position.x", "gPlayers[0]->position.z", "gGameState->life"],
+        "observe": ["gPlayers[0]->body.position.x", "gPlayers[0]->body.position.z", "gGameState->life"],
         "probe": ["Player_Update", "Terrain_SampleSurface"],
         "trials": [
             {"id": "recorded", "label": "Recorded input", "input": "\n".join(lines)},
