@@ -41,7 +41,7 @@ void Ratatosk_UpdateSunOrbRelocation(struct Ratatosk *p)
     }
     switch (p->sequence) {
         case 0:
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 s32 slot = Ratatosk_GetSelectedPointIndex();
                 if (slot >= 0) {
                     if (!SunOrb_IsFadingOut(slot)) {
@@ -61,7 +61,7 @@ void Ratatosk_UpdateSunOrbRelocation(struct Ratatosk *p)
             break;
         case 1:
             SlotController_SetSlotFlag2(Ratatosk_GetSelectedPointIndex());
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 p->sequence = 2;
                 p->waitTimer = 0;
             }
@@ -93,9 +93,9 @@ void Ratatosk_UpdateSunOrbRelocation(struct Ratatosk *p)
         }
         case 3:
             SlotController_SetSlotFlag2(Ratatosk_GetSelectedPointIndex());
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 OrbitEffect_ContractSlot(p->sunOrbs, p->previousOrb);
-                p->body.position = *(struct ContactPosition *)SunOrb_GetPositionFromManager(
+                p->base.body.position = *(struct ContactPosition *)SunOrb_GetPositionFromManager(
                     p->sunOrbs, p->selectedPoint);
                 Ratatosk_SetAnimation(q, RATATOSK_MOVE_APPEAR);
                 p->sequence = 4;
@@ -103,7 +103,7 @@ void Ratatosk_UpdateSunOrbRelocation(struct Ratatosk *p)
             break;
         case 4:
             SlotController_SetSlotFlag2(Ratatosk_GetSelectedPointIndex());
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 Ratatosk_GetPlayerOffsetNearestSelf(p, &near);
                 p->destination = near;
                 Ratatosk_SetAnimation(q, RATATOSK_MOVE_DASH);
@@ -111,7 +111,7 @@ void Ratatosk_UpdateSunOrbRelocation(struct Ratatosk *p)
             }
             break;
         case 5:
-            if (q->actionFinished)
+            if (q->base.actionFinished)
                 p->sequenceDone = 1;
             break;
     }

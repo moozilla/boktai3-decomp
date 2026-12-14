@@ -6,10 +6,10 @@ void SceneActors_StartEightDirectionAnimation(void *, void *, void *, int, int, 
 void Ratatosk_UpdateEightDirectionAnimation(struct Ratatosk *p, s32 frame)
 {
     struct Ratatosk *q = p;
-    if (p->actionChanged) {
-        p->actionChanged = 0;
-        if (p->locked) {
-            Ratatosk_SetFacing(p, p->savedAngle);
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
+        if (p->base.locked) {
+            Ratatosk_SetFacing(p, p->base.savedFacing);
         }
         SceneActors_StartEightDirectionAnimation(p, &p->animation, &p->animationResource, 2, 1, 1,
                                                  4);
@@ -20,9 +20,9 @@ void Ratatosk_UpdateEightDirectionAnimation(struct Ratatosk *p, s32 frame)
     q->scaleZ = 1440;
     q->scaleMode = 1;
     Ratatosk_SetFlags(p, 0x100000);
-    if (!(u8)Callback_InvokeActor(p, p->actionTryUpdate)) {
+    if (!(u8)Callback_InvokeActor(p, p->base.actionTryUpdate)) {
         Ratatosk_SetFlags(p, 0x40);
-        if (frame >= q->interval && !p->locked)
-            p->actionFinished = 1;
+        if (frame >= q->interval && !p->base.locked)
+            p->base.actionFinished = 1;
     }
 }

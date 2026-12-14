@@ -6,5 +6,5 @@ void *SceneActors_GetBySlot(u32);
 struct ContactPosition *Ratatosk_GetPosition(void)
 {
     struct Ratatosk *actor = SceneActors_GetBySlot(4);
-    return &actor->body.position;
+    return &actor->base.body.position;
 }

@@ -34,7 +34,7 @@ static inline void Palette_SelectResource(struct Ratatosk *p, u32 id)
 void Ratatosk_DispatchSceneCommands(struct Ratatosk *p)
 {
     struct Ratatosk *actor = p;
-    struct SceneEventReceiver *receiver = &p->receiver.queue;
+    struct SceneEventReceiver *receiver = &p->base.messages.queue;
     struct ContactPosition position;
     s32 i;
     i = 0;
@@ -48,16 +48,16 @@ void Ratatosk_DispatchSceneCommands(struct Ratatosk *p)
                     Ratatosk_StartAction(actor, RATATOSK_MODE_SCRIPTED, 0, RATATOSK_SCRIPTED_STAND);
                     break;
                 case 1:
-                    actor->savedAngle = (command->args[0] + 5) << 5;
+                    actor->base.savedFacing = (command->args[0] + 5) << 5;
                     Ratatosk_StartAction(actor, RATATOSK_MODE_SCRIPTED, 0, RATATOSK_SCRIPTED_IDLE);
                     break;
                 case 3:
-                    actor->savedAngle = (command->args[0] + 5) << 5;
+                    actor->base.savedFacing = (command->args[0] + 5) << 5;
                     Ratatosk_StartAction(actor, RATATOSK_MODE_SCRIPTED, 0,
                                          RATATOSK_SCRIPTED_IDLE_EIGHT_WAY);
                     break;
                 case 4:
-                    actor->savedAngle = (command->args[0] + 5) << 5;
+                    actor->base.savedFacing = (command->args[0] + 5) << 5;
                     Ratatosk_StartAction(actor, RATATOSK_MODE_SCRIPTED, 0,
                                          RATATOSK_SCRIPTED_STRETCH);
                     break;
@@ -126,7 +126,7 @@ void Ratatosk_DispatchSceneCommands(struct Ratatosk *p)
                         else
                             Ratatosk_SetPaletteEffect(p, 3, 500, 5);
                     }
-                    Trigger_ConsumePending(&actor->receiver, 1);
+                    Trigger_ConsumePending(&actor->base.messages, 1);
                     break;
                 }
                 case 16: {
@@ -140,24 +140,24 @@ void Ratatosk_DispatchSceneCommands(struct Ratatosk *p)
                         else
                             Ratatosk_SetPaletteEffect(p, 2, 500, 5);
                     }
-                    Trigger_ConsumePending(&actor->receiver, 1);
+                    Trigger_ConsumePending(&actor->base.messages, 1);
                     break;
                 }
                 case 9:
                     Ratatosk_PlayAttachmentEffect(actor, command->args[0], 180, 180, 250, 100);
-                    Trigger_ConsumePending(&actor->receiver, 1);
+                    Trigger_ConsumePending(&actor->base.messages, 1);
                     break;
                 case 2:
-                    actor->body.position.x = command->args[0];
-                    actor->body.position.y = command->args[1];
-                    actor->body.position.z = command->args[2];
-                    p->animation.position.x = actor->body.position.x;
-                    p->animation.position.y = actor->body.position.y + p->distance;
-                    p->animation.position.z = actor->body.position.z;
-                    Trigger_ConsumePending(&actor->receiver, 1);
+                    actor->base.body.position.x = command->args[0];
+                    actor->base.body.position.y = command->args[1];
+                    actor->base.body.position.z = command->args[2];
+                    p->animation.position.x = actor->base.body.position.x;
+                    p->animation.position.y = actor->base.body.position.y + p->distance;
+                    p->animation.position.z = actor->base.body.position.z;
+                    Trigger_ConsumePending(&actor->base.messages, 1);
                     break;
                 case 5:
-                    actor->savedAngle = (command->args[0] + 5) << 5;
+                    actor->base.savedFacing = (command->args[0] + 5) << 5;
                     Ratatosk_StartAction(actor, RATATOSK_MODE_SCRIPTED, 0, RATATOSK_SCRIPTED_TURN);
                     break;
                 case 7:
@@ -181,24 +181,24 @@ void Ratatosk_DispatchSceneCommands(struct Ratatosk *p)
                                          RATATOSK_SCRIPTED_HURT_POSE);
                     break;
                 case 47:
-                    position.x = actor->body.position.x;
-                    position.y = actor->body.position.y;
-                    position.z = actor->body.position.z;
+                    position.x = actor->base.body.position.x;
+                    position.y = actor->base.body.position.y;
+                    position.z = actor->base.body.position.z;
                     Ratatosk_FireTrackingShot(p, &position, command->args[0]);
-                    Trigger_ConsumePending(&actor->receiver, 1);
+                    Trigger_ConsumePending(&actor->base.messages, 1);
                     break;
                 case 48:
-                    position.x = actor->body.position.x;
-                    position.y = actor->body.position.y;
-                    position.z = actor->body.position.z;
+                    position.x = actor->base.body.position.x;
+                    position.y = actor->base.body.position.y;
+                    position.z = actor->base.body.position.z;
                     Ratatosk_FireTrackingShotSpread(p, &position, command->args[0]);
-                    Trigger_ConsumePending(&actor->receiver, 1);
+                    Trigger_ConsumePending(&actor->base.messages, 1);
                     break;
                 case 49:
                     p->shotTarget.x = command->args[0];
                     p->shotTarget.y = command->args[1];
                     p->shotTarget.z = command->args[2];
-                    Trigger_ConsumePending(&actor->receiver, 1);
+                    Trigger_ConsumePending(&actor->base.messages, 1);
                     break;
                 case 50:
                     Ratatosk_StartAction(actor, RATATOSK_MODE_SCRIPTED, 0,

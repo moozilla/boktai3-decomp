@@ -39,30 +39,30 @@ void Ratatosk_UpdateShadowPuppeteer(struct Ratatosk *p)
     }
     switch (p->sequence) {
         case 0:
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 p->sequence = 1;
                 Ratatosk_SetAnimation(q, RATATOSK_MOVE_SUMMON_LASH);
             }
             break;
         case 1:
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 p->sequence = 2;
                 Ratatosk_SetAnimation(q, RATATOSK_MOVE_DASH);
                 p->cloneTimer = 0;
             }
             break;
         case 2:
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 if (++p->repeat > 5) {
                     p->sequence = 3;
                     Ratatosk_SetAnimation(q, RATATOSK_MOVE_RAISE_RING_FLASH);
                     p->duration = 128;
                     x = 1060;
                     x += RandomModulo(2230);
-                    p->body.position.x = x;
+                    p->base.body.position.x = x;
                     z = 1320;
                     z += RandomModulo(1710);
-                    p->body.position.z = z;
+                    p->base.body.position.z = z;
                 } else {
                     p->duration = 32;
                     p->destination = *(Mod(RANDOM_NEXT(), 9) + p->points);

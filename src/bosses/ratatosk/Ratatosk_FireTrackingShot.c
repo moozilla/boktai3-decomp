@@ -27,7 +27,7 @@ void Ratatosk_FireTrackingShot(struct Ratatosk *p, struct Vec *position, u32 par
     struct Ratatosk *p2 = p;
     s8 k2 = 5;
     s32 direction = 0;
-    switch (p2->facing) {
+    switch (p2->base.animationFacing4) {
         case 0:
             break;
         case 1:
@@ -44,7 +44,7 @@ void Ratatosk_FireTrackingShot(struct Ratatosk *p, struct Vec *position, u32 par
     Projectile_SetScriptProcedure(params, 0x4363, 3);
     Projectile_SetTrackingTarget(params, &p->shotTarget);
     Projectile_SetBehaviorMode(params, 0);
-    switch (p2->facing) {
+    switch (p2->base.animationFacing4) {
         case 0:
             offset.x = 96;
             offset.y = 0;

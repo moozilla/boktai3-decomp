@@ -23,8 +23,8 @@ void Ratatosk_UpdateArenaCheckedSequence(struct Ratatosk *p)
     }
     switch (p->sequence) {
         case 0:
-            if (q->actionFinished) {
-                if (Ratatosk_IsPositionOutsideArena(&q->body.position)) {
+            if (q->base.actionFinished) {
+                if (Ratatosk_IsPositionOutsideArena(&q->base.body.position)) {
                     Ratatosk_EnterPhase(q, RATATOSK_ATTACK_REPEATED_RETREAT);
                 } else {
                     Ratatosk_SetAnimation(q, RATATOSK_MOVE_SUN_ORB_SUMMON);
@@ -33,13 +33,13 @@ void Ratatosk_UpdateArenaCheckedSequence(struct Ratatosk *p)
             }
             break;
         case 1:
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 Ratatosk_SetAnimation(q, RATATOSK_MOVE_SUN_ORB_RAISE);
                 p->sequence = 2;
             }
             break;
         case 2:
-            if (q->actionFinished)
+            if (q->base.actionFinished)
                 p->sequenceDone = 1;
             p->repeat++;
             break;

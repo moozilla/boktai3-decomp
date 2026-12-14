@@ -17,17 +17,17 @@ static inline void polar(struct ContactPosition *v, s32 angle, s32 radius)
 
 void Ratatosk_UpdateDecayingShake(struct Ratatosk *p, int tick)
 {
-    struct SceneActorBody *body = &p->body;
-    if (p->actionChanged) {
-        p->actionChanged = 0;
+    struct SceneActorBody *body = &p->base.body;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         Ratatosk_SetFlags(p, 16);
-        p->targetPosition = body->position;
+        p->base.targetPosition = body->position;
     }
     Ratatosk_SetFlags(p, 0x0200000C);
-    if (!(u8)Callback_InvokeActor(p, p->actionReset)) {
-        body->position = p->targetPosition;
+    if (!(u8)Callback_InvokeActor(p, p->base.actionReset)) {
+        body->position = p->base.targetPosition;
         if (tick > 31)
-            p->actionFinished = 1;
+            p->base.actionFinished = 1;
         else {
             polar(&body->motion, (3 & ~tick) << 6, (32 - tick) << 3);
         }

@@ -73,14 +73,14 @@ void Ratatosk_UpdatePuppeteer(struct Ratatosk *p)
     }
     switch (p->sequence) {
         case 0:
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 if (p->hitTimer > 0) {
                     struct Player *player;
                     p->sequence = 1;
-                    difference(&p->center, Player_GetEffectivePosition(0), &q->body.position);
-                    p->center.x = q->body.position.x + Div(p->center.x, 2);
-                    p->center.y = q->body.position.y;
-                    p->center.z = q->body.position.z + Div(p->center.z, 2);
+                    difference(&p->center, Player_GetEffectivePosition(0), &q->base.body.position);
+                    p->center.x = q->base.body.position.x + Div(p->center.x, 2);
+                    p->center.y = q->base.body.position.y;
+                    p->center.z = q->base.body.position.z + Div(p->center.z, 2);
                     p->duration = 128;
                     polar(&offsetVector, ((((((u8)randomB()) + 0x60) >> 6) & 3) * 64) + 64, 512);
                     sum_081F7FD0(&p->destination, &offsetVector, &p->center);
@@ -123,8 +123,9 @@ void Ratatosk_UpdatePuppeteer(struct Ratatosk *p)
                 if (sample < 8 && !p->particleTimer)
                     p->particleTimer = 10;
                 if (p->particleTimer > 0) {
-                    s32 step = Mod(q->callbackFrame, 32);
-                    difference(&deltaVector, &q->body.position, Player_GetEffectivePosition(0));
+                    s32 step = Mod(q->base.callbackFrame, 32);
+                    difference(&deltaVector, &q->base.body.position,
+                               Player_GetEffectivePosition(0));
                     if (!step) {
                         ClearVector(&deltaVector, &scratch.zero);
                     } else {
@@ -140,7 +141,7 @@ void Ratatosk_UpdatePuppeteer(struct Ratatosk *p)
                     p->particleTimer--;
                 }
             }
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 Ratatosk_SetAnimation(q, RATATOSK_MOVE_WHIP);
                 p->waitTimer = 0;
                 p->sequence = 2;
@@ -153,11 +154,11 @@ void Ratatosk_UpdatePuppeteer(struct Ratatosk *p)
             if ((p->waitTimer == 13) && (!p->ended)) {
                 struct Player *player = gPlayers[0];
                 if (flag(player, 0x40000) != 1)
-                    Player_ApplyInterpolatedMovement(player, &p->center, 30, q->requestedAngle, 0,
-                                                     42, 30, 0);
+                    Player_ApplyInterpolatedMovement(player, &p->center, 30,
+                                                     q->base.playerBearings[0], 0, 42, 30, 0);
                 Sound_StopSong(0x569);
             }
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 p->duration = 64;
                 p->sequenceDone = 1;
             }
@@ -165,7 +166,7 @@ void Ratatosk_UpdatePuppeteer(struct Ratatosk *p)
             break;
 
         case 3:
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 Ratatosk_SetAnimation(q, RATATOSK_MOVE_VOLLEY);
                 p->sequence = 0;
                 p->repeat = 0;

@@ -8,10 +8,10 @@ void Ratatosk_CommandGesture(struct Ratatosk *actor)
     struct Ratatosk *p = (struct Ratatosk *)actor;
     if (Ratatosk_ConsumeActionEntry(actor))
         Ratatosk_SetAnimation(actor, RATATOSK_MOVE_GESTURE);
-    if (actor->actionFinished) {
+    if (actor->base.actionFinished) {
         if (p->stateParameter == 0)
             Ratatosk_SetAnimation(actor, RATATOSK_MOVE_IDLE);
-        Trigger_ConsumePending(&actor->receiver, 1);
+        Trigger_ConsumePending(&actor->base.messages, 1);
     } else
-        actor->actionTimer++;
+        actor->base.actionTimer++;
 }

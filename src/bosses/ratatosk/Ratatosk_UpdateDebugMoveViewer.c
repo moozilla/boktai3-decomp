@@ -13,13 +13,13 @@ void Ratatosk_UpdateDebugMoveViewer(struct Ratatosk *p)
         if (++p->animationIndex > 36)
             p->animationIndex = 0;
         p->actionCounter = 0;
-        p->actionAnimation = p->animationIndex;
+        p->base.actionAnimation = p->animationIndex;
     }
     if (gPadState[0].pressed & L_BUTTON) {
         q->duration = 128;
         q->destination = *(Mod(RANDOM_NEXT(), 9) + q->points);
         Ratatosk_EnterPhase(p, RATATOSK_ATTACK_RELOCATE);
     }
-    if (p->actionFinished == 1 && q->actionState != RATATOSK_MOVE_STRETCH)
-        p->actionAnimation = RATATOSK_MOVE_IDLE;
+    if (p->base.actionFinished == 1 && q->base.actionState != RATATOSK_MOVE_STRETCH)
+        p->base.actionAnimation = RATATOSK_MOVE_IDLE;
 }

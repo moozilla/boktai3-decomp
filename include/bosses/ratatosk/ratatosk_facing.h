@@ -8,15 +8,15 @@
         __typeof__(actor_) facingActor = (actor_);                                                 \
         s32 shifted;                                                                               \
         u32 value;                                                                                 \
-        facingActor->body.direction = (heading_);                                                  \
-        shifted = (facingActor->body.direction + 0x60) >> 6;                                       \
+        facingActor->base.body.direction = (heading_);                                             \
+        shifted = (facingActor->base.body.direction + 0x60) >> 6;                                  \
         value = 3;                                                                                 \
         value &= shifted;                                                                          \
-        facingActor->facing = value;                                                               \
-        shifted = (facingActor->body.direction + 0x70) >> 5;                                       \
+        facingActor->base.animationFacing4 = value;                                                \
+        shifted = (facingActor->base.body.direction + 0x70) >> 5;                                  \
         value = 7;                                                                                 \
         value &= shifted;                                                                          \
-        facingActor->facing8 = value;                                                              \
+        facingActor->base.animationFacing8 = value;                                                \
     } while (0)
 
 #endif

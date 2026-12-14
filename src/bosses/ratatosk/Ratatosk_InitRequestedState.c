@@ -1,7 +1,6 @@
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
 
-void Ratatosk_UpdateDirectionalAnimation(struct Ratatosk *, s32);
 void Ratatosk_UpdateEightDirectionAnimation(struct Ratatosk *, s32);
 void Ratatosk_MoveStretch(struct Ratatosk *, s32);
 void Ratatosk_MoveDash(struct Ratatosk *, int);
@@ -15,10 +14,6 @@ void Ratatosk_UpdateSunOrbSummon(struct Ratatosk *, s32);
 void Ratatosk_UpdatePointEffectAnimation(struct Ratatosk *, s32);
 void Ratatosk_UpdateShrinkingAnimation(struct Ratatosk *, s32);
 void Ratatosk_UpdateFadeIn(struct Ratatosk *, s32);
-void Ratatosk_UpdateDefeatSequence(struct Ratatosk *, s32);
-void Ratatosk_BeginDirectionalReaction(void);
-void Ratatosk_UpdateDirectionalRecovery(void);
-void Ratatosk_UpdateKnockbackRecovery(struct Ratatosk *, s32);
 void Ratatosk_UpdateOrbitingParticlePose(struct Ratatosk *);
 void Ratatosk_UpdateLongTimedPose(struct Ratatosk *, s32);
 void Ratatosk_UpdateTimedPose(struct Ratatosk *, s32);
@@ -79,8 +74,9 @@ static void (*sRatatoskReactionHandlers[])() = {
 
 u32 Ratatosk_InitRequestedState(struct Ratatosk *p)
 {
-    if ((u8)(p->actionAnimation - 1) > 0x24)
+    if ((u8)(p->base.actionAnimation - 1) > 0x24)
         return FALSE;
-    Ratatosk_StartReaction(p, sRatatoskReactionHandlers[p->actionAnimation], p->actionAnimation);
+    Ratatosk_StartReaction(p, sRatatoskReactionHandlers[p->base.actionAnimation],
+                           p->base.actionAnimation);
     return TRUE;
 }

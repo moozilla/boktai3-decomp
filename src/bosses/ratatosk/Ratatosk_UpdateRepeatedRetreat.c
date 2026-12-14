@@ -14,7 +14,7 @@ void Ratatosk_UpdateRepeatedRetreat(struct Ratatosk *p)
     }
     switch (p->sequence) {
         case 0:
-            if (actor->actionFinished) {
+            if (actor->base.actionFinished) {
                 if (++p->waitTimer > 1) {
                     struct ContactPosition candidate, best;
                     s32 maximum = 0;
@@ -49,34 +49,34 @@ void Ratatosk_UpdateRepeatedRetreat(struct Ratatosk *p)
                     }
                     p->destination = best;
                     p->duration = 16;
-                    actor->actionAnimation = RATATOSK_MOVE_DASH;
+                    actor->base.actionAnimation = RATATOSK_MOVE_DASH;
                     p->sequence = 1;
                 } else
                     Ratatosk_SetAnimation(actor, RATATOSK_MOVE_CHAKRAM);
             }
             break;
         case 1:
-            if (actor->actionFinished) {
+            if (actor->base.actionFinished) {
                 p->interval = 20;
                 Ratatosk_SetAnimation(actor, RATATOSK_MOVE_IDLE);
                 p->sequence = 2;
             }
             break;
         case 2:
-            if (actor->actionFinished) {
+            if (actor->base.actionFinished) {
                 Ratatosk_SetAnimation(actor, RATATOSK_MOVE_WHIP);
                 p->sequence = 3;
             }
             break;
         case 3:
-            if (actor->actionFinished) {
+            if (actor->base.actionFinished) {
                 p->interval = 120;
                 Ratatosk_SetAnimation(actor, RATATOSK_MOVE_IDLE);
                 p->sequence = 4;
             }
             break;
         case 4:
-            if (actor->actionFinished) {
+            if (actor->base.actionFinished) {
                 struct ContactPosition *point = Ratatosk_GetRandomMovementPoint(p);
                 if (point) {
                     p->destination = *point;
@@ -87,9 +87,9 @@ void Ratatosk_UpdateRepeatedRetreat(struct Ratatosk *p)
             }
             break;
         case 5:
-            if (actor->actionFinished)
+            if (actor->base.actionFinished)
                 p->sequenceDone = 1;
             break;
     }
-    actor->actionTimer++;
+    actor->base.actionTimer++;
 }

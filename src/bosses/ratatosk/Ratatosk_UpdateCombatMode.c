@@ -12,6 +12,6 @@ void Ratatosk_UpdateCombatMode(struct Ratatosk *p)
 {
     if (!PlayerSlot_ReadStatus(0, 4)) {
         if (Ratatosk_ProcessDefeatState(p) == 0)
-            Callback_InvokeActor(p, sRatatoskCombatModeHandlers[p->actionIndex]);
+            Callback_InvokeActor(p, sRatatoskCombatModeHandlers[p->base.actionIndex]);
     }
 }

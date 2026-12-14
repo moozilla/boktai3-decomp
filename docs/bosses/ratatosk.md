@@ -5,7 +5,8 @@ Tags: #bosses #ratatosk
 Ratatosk is the whip-and-chakram boss; his cutscene appearances use the same
 object in scripted mode. Code:
 `src/bosses/ratatosk/` (ROM 081F2DE8-081FC4xx), structure `struct Ratatosk` in
-`include/bosses/ratatosk/ratatosk.h` (0xF30 bytes), sprite resource FB81 (36
+`include/bosses/ratatosk/ratatosk.h` (0xF30 bytes; its first 0x174 bytes are the boss
+base, `struct BossActor base`, see `include/bosses/boss_actor.h`), sprite resource FB81 (36
 sequences). The game's own hint text (script 979, texts 1872-1886) names three
 attacks, Puppeteer, Shadow Puppeteer and Chakram, gives his element as Flame and
 his weakness as Frost.
@@ -14,9 +15,9 @@ his weakness as Frost.
 
 | Object | Created by | Notes |
 |---|---|---|
-| `struct Ratatosk` | `Ratatosk_Create` (Task_Create(8, 0xF30)), from the GCL actor registry | Registers itself as scene-actor slot 4 (`SceneActors_GetBySlot(4)` finds it). Script proc 5968 creates the fighting boss (`-l(health,40)` and the other keyword arguments read by `Ratatosk_InitializeFromScript`); proc 1687 creates the cutscene one with `-i 1` (`locked`). |
+| `struct Ratatosk` | `Ratatosk_Create` (Task_Create(8, 0xF30)), from the GCL actor registry | Registers itself as scene-actor slot 4 (`SceneActors_GetBySlot(4)` finds it). Script proc 5968 creates the fighting boss (`-l(health,40)` and the other keyword arguments read by `Ratatosk_InitializeFromScript`); proc 1687 creates the cutscene one with `-i 1` (`base.locked`). |
 | Sprite | `Ratatosk_InitSprite`, `Ratatosk_InitializeFromScript` | `animationResource` (0x32C) + `animation` (0x34C, `struct AnimSprite`); the palette is copied to `paletteBase`/`paletteNormal`/`paletteAlternate*` for the flash effects (`Ratatosk_RefreshPalette`). |
-| Colliders | `Ratatosk_InitHurtCollider`, `Ratatosk_InitWideBodyCollider`, `Ratatosk_InitFrontCollider` and siblings | Five `ContactCollider`s. The wide body collider's callback `Ratatosk_ReflectShot` removes a player projectile that hits it and fires a new one back at the player. The front collider's callback `Ratatosk_OnFrontCollision` sets `frontContact`. `Ratatosk_UpdateCollidersAndPalette` arms and disarms them from `flags` each frame. |
+| Colliders | `Ratatosk_InitHurtCollider`, `Ratatosk_InitWideBodyCollider`, `Ratatosk_InitFrontCollider` and siblings | Five `ContactCollider`s. The wide body collider's callback `Ratatosk_ReflectShot` removes a player projectile that hits it and fires a new one back at the player. The front collider's callback `Ratatosk_OnFrontCollision` sets `frontContact`. `Ratatosk_UpdateCollidersAndPalette` arms and disarms them from `base.actionFlags` each frame. |
 | Shadow | `ScaledShadow` member `shadow` | hidden by flag 0x2000000. |
 | Particle pools | `Ratatosk_CreateParticlePool` (24 slots), `Ratatosk_CreateAnimatedParticlePool` | sparks, the whip-spin particles (`Ratatosk_SpawnAnimatedParticle`, `Ratatosk_ReleaseAnimatedParticle`). |
 | Sun-orb points | `orbPoints[9]`, `targets[4]`, `sunOrbs` | Nine fixed arena points; `Ratatosk_UpdateOrbPointDistancesToSelf`, `Ratatosk_UpdateSunOrbDistancesToSelf` and `Ratatosk_UpdateSunOrbDistancesToPlayer` refresh squared ground distances every 30 frames (`Ratatosk_UpdateAnimatedPosition`). `Ratatosk_ClearOrbPointActive` and `Ratatosk_ClearTargetActive` (called from `OrbitEffect_RemoveSlot`) free a slot. |
@@ -27,7 +28,9 @@ callback.
 
 ## State machine
 
-Three levels, in `struct Ratatosk`:
+Three levels, all members of the boss base (`p->base`, `struct BossActor`), which the
+shared boss code in `src/scene/actor/scene_actors.c` also runs for the Count, Hresvelgr,
+Sabata, Nidhoggr's duel actor and Vanargand:
 
 1. `actionMode` (`enum RatatoskMode`) picks a table in `Ratatosk_UpdateBehavior`:
    combat (`Ratatosk_UpdateCombatMode`), inactive (`Ratatosk_UpdateInactiveMode`)
@@ -75,13 +78,13 @@ after one).
 
 ### Scripted (`actionMode` 2): `Ratatosk_DispatchSceneCommands`
 
-Scene commands arrive through `receiver` (0x118). Most set a scripted phase whose
+Scene commands arrive through `base.messages` (0x118). Most set a scripted phase whose
 handler (`Ratatosk_Command*`) plays one move and acknowledges the command:
 
 | Command | Phase / action | Command | Phase / action |
 |---|---|---|---|
 | 0 | STAND (`Ratatosk_CommandStand`) | 12 | DASH (`Ratatosk_CommandDash`, x, y, z) |
-| 1 | IDLE (`savedAngle`) | 10 | KNOCKBACK |
+| 1 | IDLE (`base.savedFacing`) | 10 | KNOCKBACK |
 | 3 | IDLE_EIGHT_WAY | 11 | DEFEAT |
 | 4 | STRETCH | 19 | POSE |
 | 38 | LASH | 37 / 39 | RAISE_RING (`paletteToggle` 0 / 1) |
@@ -114,7 +117,7 @@ that run the Puppeteer throws all missed, so the attack was three VOLLEY and DAS
 
 ## Damage and defeat
 
-* `flags` (0x9C) is per-frame: `Ratatosk_RunStateCallback` (the framework's
+* `base.actionFlags` (0x9C) is per-frame: `Ratatosk_RunStateCallback` (the framework's
   `SceneActors_RunStateCallback`) clears it before the running move, which sets the
   bits it needs again. So flag 1 (held/knocked back) lasts as long as the KNOCKBACK
   move keeps setting it.
@@ -138,7 +141,7 @@ that run the Puppeteer throws all missed, so the attack was three VOLLEY and DAS
   the DEFEAT move (15, `Ratatosk_UpdateDefeatSequence`) is started directly and
   `Bestiary_UnlockEntry(1)` runs; no damage number. Then the defeat move: on its first
   frame the particle task is killed and the first event script runs (the fighting
-  boss only; a `locked` one turns to `savedAngle`), sequence 26 and song 0x560 start,
+  boss only; a `locked` one turns to `base.savedFacing`), sequence 26 and song 0x560 start,
   clones are released (`PlayerClone_BeginActiveReactions`), sun orbs fade
   (`SunOrb_FadeOutAll`) and the battle songs stop. Sparks fly every 16 frames and
   every frame from 136 to 150; at frame 140 song 0x33A and sequence 28. Later frames
@@ -152,17 +155,15 @@ that run the Puppeteer throws all missed, so the attack was three VOLLEY and DAS
 
 ## Unknowns
 
-* `unknown18[0x30]` after the task header: no access found, and on the ROM nothing
+* `base.unknown18` after the task header: no access found, and on the ROM nothing
   stores to it except `Task_Create`'s `Memory_Clear` (watched over a full battle, the
   Trinity cutscene, a Dark Fang fight and a 7,000-tick bank run; review note
   `notes/review/rv-boss-ratatosk-hresvelgr_2026-12-13.md`).
-* `unknownB2`, `unknownCD`, `unknownE3`, `unknown154`, `unknown174`,
+* In the base: `unkA1` (cleared before every behavior step, no nonzero writer found),
+  `unknownCD`, `unknownE3`, `unknown157`. Ratatosk's own: `unknown174`,
   `unknown498`, `unknown4A0`, `unknownCBC` (only cleared), `attackEA8`,
   `unknownE71`.
 * Flags 0x20, 0x80000, 0x100000 (set while a sun orb is up) are not settled.
-* The head 0x48-0x174 is the scene-actor framework's (`struct StateActor` in
-  `include/npc/story_character/state_actor.h`; `src/scene/actor/scene_actors.c`
-  touches nothing past `damageCallback` at 0x170). Count, Sabata, Hresvelgr and
-  Vanargand share it; from 0x174 each boss has its own data (Count's `playerCount`,
-  Hresvelgr's sprite resource, Vanargand's effect coordinates). A shared boss-head
-  structure would replace the duplicated member lists.
+* The shared code still writes the base through `struct StateActor`
+  (`include/npc/story_character/state_actor.h`), whose 0x48-0x174 has the same members;
+  the Ratatosk units pass `struct Ratatosk *` where it expects one.

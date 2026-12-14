@@ -18,7 +18,7 @@ void Ratatosk_UpdateHomingRingAttack(struct Ratatosk *p)
     sequence = &p->sequence;
     switch (*sequence) {
         case 0:
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 if (p->healthPhase > 0) {
                     Ratatosk_SetAnimation(q, RATATOSK_MOVE_CHAKRAM);
                     p->sequence = 1;
@@ -29,13 +29,13 @@ void Ratatosk_UpdateHomingRingAttack(struct Ratatosk *p)
             }
             break;
         case 1:
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 *sequence = 2;
                 Ratatosk_SetAnimation(q, RATATOSK_MOVE_RAISE_RING_FLASH);
             }
             break;
         case 2:
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 p->duration = 128;
                 p->destination = *(Mod(RANDOM_NEXT(), 9) + p->points);
             }
