@@ -50,7 +50,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
     }
     if (p->flags & ARMOR_FLAG_GUARDING) {
         if (contact->costFlags & 8) {
-            ActorController_SetBehavior(p, ARMOR_BEHAVIOR_RESET_FAST);
+            ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FLINCH_CRITICAL);
             ActorPalette_Reset(p);
             if (contact->costFlags & 4)
                 ActorMarker_EmitRingEffects(p);
@@ -63,7 +63,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
                 broken = 1;
                 sound = 3;
             } else {
-                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD_SLOW);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD_BLOCK);
                 ActorPalette_Reset(p);
                 sound = 2;
             }
@@ -176,9 +176,9 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
             knockback = 0;
         } else {
             if (critical)
-                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_RESET_FAST);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FLINCH_CRITICAL);
             else
-                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_RESET);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FLINCH);
             ActorPalette_Reset(p);
         }
     }

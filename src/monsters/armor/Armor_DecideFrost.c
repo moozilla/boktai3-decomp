@@ -136,7 +136,7 @@ void Armor_DecideFrost(void *arg0)
                 a->attackCooldown = 0x168;
                 return;
             case 3:
-                if ((u8)(a->behavior - 10) > 1 && a->behavior != ARMOR_BEHAVIOR_GUARD_SLOW) {
+                if ((u8)(a->behavior - 10) > 1 && a->behavior != ARMOR_BEHAVIOR_GUARD_BLOCK) {
                     ActorController_SetBehavior(a, ARMOR_BEHAVIOR_GUARD_HOLD);
                     return;
                 }

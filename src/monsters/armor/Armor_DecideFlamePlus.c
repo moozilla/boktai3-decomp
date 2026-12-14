@@ -121,12 +121,12 @@ void Armor_DecideFlamePlus(struct SceneCombatActor *p)
                         p->state.common.sequenceTimer = 120;
                         return;
                     }
-                    if (p->behavior == ARMOR_BEHAVIOR_RESET) {
+                    if (p->behavior == ARMOR_BEHAVIOR_FLINCH) {
                         ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD);
                         p->state.common.sequenceTimer = 0x78;
                         return;
                     }
-                    if ((u8)(p->behavior - 10) <= 1 || p->behavior == ARMOR_BEHAVIOR_GUARD_SLOW) {
+                    if ((u8)(p->behavior - 10) <= 1 || p->behavior == ARMOR_BEHAVIOR_GUARD_BLOCK) {
                         if (p->state.common.sequenceTimer > 0)
                             return;
                     }

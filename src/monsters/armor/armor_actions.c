@@ -273,11 +273,11 @@ void Armor_BehaviorGuardSilent(struct SceneCombatActor *actor)
     }
 }
 
-void Armor_BehaviorGuardSlow(struct SceneCombatActor *actor)
+void Armor_BehaviorGuardBlock(struct SceneCombatActor *actor)
 {
     switch (actor->behaviorPhase) {
         case 0:
-            ActorController_ForceAction(actor, ARMOR_ACTION_GUARD_SLOW);
+            ActorController_ForceAction(actor, ARMOR_ACTION_GUARD_BLOCK);
             actor->behaviorPhase = 1;
             break;
         case 1:
@@ -301,11 +301,11 @@ void Armor_BehaviorBreakArmor(struct SceneCombatActor *actor)
     }
 }
 
-void Armor_BehaviorReset(struct SceneCombatActor *actor)
+void Armor_BehaviorFlinch(struct SceneCombatActor *actor)
 {
     switch (actor->behaviorPhase) {
         case 0:
-            ActorController_ForceAction(actor, ARMOR_ACTION_RESET);
+            ActorController_ForceAction(actor, ARMOR_ACTION_FLINCH);
             actor->behaviorPhase = 1;
             break;
         case 1:
@@ -315,11 +315,11 @@ void Armor_BehaviorReset(struct SceneCombatActor *actor)
     }
 }
 
-void Armor_BehaviorResetFast(struct SceneCombatActor *actor)
+void Armor_BehaviorFlinchCritical(struct SceneCombatActor *actor)
 {
     switch (actor->behaviorPhase) {
         case 0:
-            ActorController_ForceAction(actor, ARMOR_ACTION_RESET_FAST);
+            ActorController_ForceAction(actor, ARMOR_ACTION_FLINCH_CRITICAL);
             actor->behaviorPhase = 1;
             break;
         case 1:
@@ -333,7 +333,7 @@ void Armor_BehaviorResetFast(struct SceneCombatActor *actor)
 void Armor_BehaviorKnocked(struct SceneCombatActor *actor)
 {
     if (actor->behaviorPhase == 0) {
-        ActorController_ForceAction(actor, ARMOR_ACTION_RESET);
+        ActorController_ForceAction(actor, ARMOR_ACTION_FLINCH);
         actor->behaviorPhase = 1;
     }
 }
@@ -378,7 +378,7 @@ void Armor_BehaviorDefeat(struct SceneCombatActor *actor)
 {
     switch (actor->behaviorPhase) {
         case 0:
-            ActorController_ForceAction(actor, ARMOR_ACTION_RESET);
+            ActorController_ForceAction(actor, ARMOR_ACTION_FLINCH);
             actor->behaviorPhase = 1;
             break;
         case 1:

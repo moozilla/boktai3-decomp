@@ -155,8 +155,8 @@ Behaviors (`enum ArmorBehavior`, handlers `Armor_Behavior*`):
 | face and strike | FACE_AND_SWING, FACE_AND_SLAM, FACE_AND_SLAM_FORWARD, SPIN, CHARGE, GLIDE | turn to the cardinal direction of the player, then the attack action |
 | run | FACE_AND_RUN(_SCATTER), FACE_RUN_AND_SLIDE, AXIS_CHASE(_FAST), SIDESTEP, RETREAT | `Armor_FaceAndRun` runs until `ARMOR_FLAG_BLOCKED`; `Armor_ChaseAlongAxes` runs along x or z and turns when 0x200 past |
 | parts | LAUNCH_PARTS, DROP_PARTS, PROJECTILE_PAIR, SCRIPTED_ATTACK | pose with a flash, then `SpriteColliderGroup_ActivateParts`, `Armor_QueueFallingParts`, `Armor_SpawnPairedProjectiles` or `attackScript` |
-| guard | GUARD, GUARD_HOLD, GUARD_SILENT, GUARD_SLOW | raise the guard (`ARMOR_FLAG_GUARDING`, guard health refilled) |
-| hit, defeat | RESET(_FAST), KNOCKED, BREAK_ARMOR, DEFEAT, DEFEAT_BREAK_APART | recoil; shed the armor (clears `ARMOR_FLAG_ARMORED`); `Armor_FinalizeDefeat` |
+| guard | GUARD, GUARD_HOLD, GUARD_SILENT, GUARD_BLOCK | raise the guard (`ARMOR_FLAG_GUARDING`, guard health refilled); GUARD_BLOCK is a hit taken on the guard, then GUARD_HOLD |
+| hit, defeat | FLINCH, FLINCH_CRITICAL, KNOCKED, BREAK_ARMOR, DEFEAT, DEFEAT_BREAK_APART | flinch from an unguarded (or critical) hit; shed the armor (clears `ARMOR_FLAG_ARMORED`); `Armor_FinalizeDefeat` |
 | scene | SCRIPTED_TURN, SCRIPTED_VISIBILITY, FORM_CHANGE | scene commands 1 and 13; the Dual switch |
 
 Actions (`enum ArmorAction`, 51 entries) are walks and turns at four paces (normal 2/3, slow
@@ -167,11 +167,24 @@ animations by `((heading + 0x60) >> 6) & 3`.
 
 #### Hits
 
-`Armor_ReceiveColliderContact` turns the Armor toward the hit, applies the element table and
-guard, subtracts health and picks the reaction: `ARMOR_BEHAVIOR_DEFEAT` at 0 health, otherwise
-`ARMOR_BEHAVIOR_BREAK_ARMOR` when an armored Armor drops below `guardThreshold`, then
-`Armor_UpdateBehaviorAfterContact`. `Armor_TrySidestepOnContact` (a collider callback) sidesteps
-the Cloud Armors (unarmored) and the Black Knight (armored), at most every 300 frames.
+`Armor_ReceiveColliderContact` turns the Armor toward the hit and picks the reaction. While
+`ARMOR_FLAG_GUARDING`: a critical hit gives `ARMOR_BEHAVIOR_FLINCH_CRITICAL`; any other hit comes
+off `guardHealth` first (`ARMOR_BEHAVIOR_GUARD_BLOCK`, health takes half, or the element table of
+the "+" kinds decides), and when `guardHealth` reaches 0 the armor breaks
+(`ARMOR_BEHAVIOR_BREAK_ARMOR`). Unguarded, it flinches (`ARMOR_BEHAVIOR_FLINCH`, or
+`_CRITICAL`). Then health drops: `ARMOR_BEHAVIOR_DEFEAT` at 0; an armored Armor whose health falls
+below `guardThreshold` also breaks; then `Armor_UpdateBehaviorAfterContact`.
+`Armor_TrySidestepOnContact` (a collider callback) sidesteps the Cloud Armors (unarmored) and the
+Black Knight (armored), at most every 300 frames.
+
+Measured (Bronze Armor, recipe `pilot-sealed-prison-bronze-armor`, 360 health, guard 180): the
+fight ran INTRO_HOLD (flags `ARMORED | SCRIPTED`) -> INTRO -> APPROACH (walk from 2,170 units to
+380) -> FACE_AND_SLAM; the first sword hit gave FLINCH (23 frames, `ARMOR_FLAG_RECOIL`), then
+GUARD; eleven hits on the guard each gave GUARD_BLOCK (10 frames, health -8, guard -16) and
+GUARD_HOLD; the hit that took the guard below 0 gave BREAK_ARMOR (`ARMOR_FLAG_ARMOR_BROKE` set,
+`ARMORED` cleared) at 240 health, above the threshold. Unarmored it alternated APPROACH,
+FACE_AND_SWING and FACE_AND_SLAM_FORWARD, losing 16 per hit, and at 0 ran DEFEAT
+(`ARMOR_FLAG_DEFEATED`) for 70 frames before the task ended.
 
 #### Parts
 

@@ -168,7 +168,7 @@ void Armor_DecideBlackKnight(struct ArmorDecisionActor *p)
                     ActorController_SetBehavior(p, ARMOR_BEHAVIOR_CIRCLE_FAST);
                 break;
             case 2:
-                if (p->behavior == ARMOR_BEHAVIOR_RESET) {
+                if (p->behavior == ARMOR_BEHAVIOR_FLINCH) {
                     ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SWING);
                     break;
                 }

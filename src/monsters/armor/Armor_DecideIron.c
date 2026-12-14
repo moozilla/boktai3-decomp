@@ -109,7 +109,7 @@ void Armor_DecideIron(struct ArmorDecisionActor *p)
                     p->decision = 0;
                 break;
             aligned:
-                if ((u8)(p->behavior - 10) > 1 && p->behavior != ARMOR_BEHAVIOR_GUARD_SLOW &&
+                if ((u8)(p->behavior - 10) > 1 && p->behavior != ARMOR_BEHAVIOR_GUARD_BLOCK &&
                     p->behavior != ARMOR_BEHAVIOR_GLIDE) {
                     ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD);
                     break;

@@ -7240,10 +7240,10 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 081859E8	081859E8	original	src/monsters/armor/armor_actions.c	Armor_BehaviorGuardHold	none
 08185A10	08185A10	original	src/monsters/armor/armor_actions.c	Armor_BehaviorGlide	none
 08185AA8	08185AA8	original	src/monsters/armor/armor_actions.c	Armor_BehaviorGuardSilent	none
-08185AE4	08185AE4	original	src/monsters/armor/armor_actions.c	Armor_BehaviorGuardSlow	none
+08185AE4	08185AE4	original	src/monsters/armor/armor_actions.c	Armor_BehaviorGuardBlock	none
 08185B24	08185B24	original	src/monsters/armor/armor_actions.c	Armor_BehaviorBreakArmor	none
-08185B5C	08185B5C	original	src/monsters/armor/armor_actions.c	Armor_BehaviorReset	none
-08185B94	08185B94	original	src/monsters/armor/armor_actions.c	Armor_BehaviorResetFast	none
+08185B5C	08185B5C	original	src/monsters/armor/armor_actions.c	Armor_BehaviorFlinch	none
+08185B94	08185B94	original	src/monsters/armor/armor_actions.c	Armor_BehaviorFlinchCritical	none
 08185BCC	08185BCC	original	src/monsters/armor/armor_actions.c	Armor_BehaviorKnocked	none
 08185BF0	08185BF0	original	src/monsters/armor/armor_actions.c	Armor_FinalizeDefeat	none
 08185D7C	08185D7C	original	src/monsters/armor/armor_actions.c	Armor_BehaviorDefeat	none

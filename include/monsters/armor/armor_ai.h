@@ -78,8 +78,8 @@ enum ArmorAction {
     ARMOR_ACTION_WALK = 1,
     ARMOR_ACTION_TURN_POSITIVE = 2, /* heading increases */
     ARMOR_ACTION_TURN_NEGATIVE = 3,
-    ARMOR_ACTION_RESET = 4, /* ActorController_UpdateResetMotion */
-    ARMOR_ACTION_RESET_FAST = 5,
+    ARMOR_ACTION_FLINCH = 4, /* ActorController_UpdateResetMotion */
+    ARMOR_ACTION_FLINCH_CRITICAL = 5,
     ARMOR_ACTION_SWING = 6, /* collider out on frames 4 and 5 */
     ARMOR_ACTION_SPIN = 7,  /* ActorController_UpdateHeavyAttackCollider: collider circles */
     ARMOR_ACTION_FACE_DOWN =
@@ -91,7 +91,7 @@ enum ArmorAction {
     ARMOR_ACTION_GUARD = 13,        /* ActorController_UpdateLayeredMid: refills guardHealth */
     ARMOR_ACTION_GUARD_HOLD = 14,   /* ActorController_UpdateLayeredEnd */
     ARMOR_ACTION_GUARD_SILENT = 15, /* ActorController_UpdateLayeredMidNoSound */
-    ARMOR_ACTION_GUARD_SLOW = 16,   /* ActorController_UpdateLayeredMidWithRestoreDelay */
+    ARMOR_ACTION_GUARD_BLOCK = 16,   /* ActorController_UpdateLayeredMidWithRestoreDelay */
     ARMOR_ACTION_SHED_ARMOR =
         17,                   /* ActorController_UpdateBounceParticle: clears ARMOR_FLAG_ARMORED */
     ARMOR_ACTION_DEFEAT = 18, /* Armor_UpdateDefeatSequence */
@@ -146,10 +146,13 @@ enum ArmorBehavior {
     ARMOR_BEHAVIOR_GUARD = 10, /* then ARMOR_BEHAVIOR_GUARD_HOLD */
     ARMOR_BEHAVIOR_GUARD_HOLD = 11,
     ARMOR_BEHAVIOR_GUARD_SILENT = 12,
-    ARMOR_BEHAVIOR_GUARD_SLOW = 13, /* then ARMOR_BEHAVIOR_GUARD_HOLD */
+    /* A hit landed on the raised guard (guardHealth still above 0); then ARMOR_BEHAVIOR_GUARD_HOLD.
+     * Measured on the Bronze Armor: ten frames per blocked sword hit. */
+    ARMOR_BEHAVIOR_GUARD_BLOCK = 13,
     ARMOR_BEHAVIOR_BREAK_ARMOR = 14,
-    ARMOR_BEHAVIOR_RESET = 15,
-    ARMOR_BEHAVIOR_RESET_FAST = 16,
+    /* Armor_ReceiveColliderContact: an unguarded hit (measured: 23 frames, ARMOR_FLAG_RECOIL set) */
+    ARMOR_BEHAVIOR_FLINCH = 15,
+    ARMOR_BEHAVIOR_FLINCH_CRITICAL = 16, /* the same for a critical hit, guarded or not */
     ARMOR_BEHAVIOR_KNOCKED = 17, /* Armor_ReceiveTargetEvent's damage event */
     ARMOR_BEHAVIOR_DEFEAT = 18,
     ARMOR_BEHAVIOR_APPROACH_FAST = 19,

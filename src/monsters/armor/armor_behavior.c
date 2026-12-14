@@ -335,10 +335,10 @@ void Armor_BehaviorScriptedAttack(struct SceneCombatActor *);
 void Armor_BehaviorGuard(struct SceneCombatActor *);
 void Armor_BehaviorGuardHold(struct SceneCombatActor *);
 void Armor_BehaviorGuardSilent(struct SceneCombatActor *);
-void Armor_BehaviorGuardSlow(struct SceneCombatActor *);
+void Armor_BehaviorGuardBlock(struct SceneCombatActor *);
 void Armor_BehaviorBreakArmor(struct SceneCombatActor *);
-void Armor_BehaviorReset(struct SceneCombatActor *);
-void Armor_BehaviorResetFast(struct SceneCombatActor *);
+void Armor_BehaviorFlinch(struct SceneCombatActor *);
+void Armor_BehaviorFlinchCritical(struct SceneCombatActor *);
 void Armor_BehaviorKnocked(struct SceneCombatActor *);
 void Armor_BehaviorDefeat(struct SceneCombatActor *);
 void Armor_BehaviorApproachFast(struct SceneCombatActor *);
@@ -374,10 +374,10 @@ static void *const sArmorBehaviorCallbacks[] = {
     Armor_BehaviorGuard,
     Armor_BehaviorGuardHold,
     Armor_BehaviorGuardSilent,
-    Armor_BehaviorGuardSlow,
+    Armor_BehaviorGuardBlock,
     Armor_BehaviorBreakArmor,
-    Armor_BehaviorReset,
-    Armor_BehaviorResetFast,
+    Armor_BehaviorFlinch,
+    Armor_BehaviorFlinchCritical,
     Armor_BehaviorKnocked,
     Armor_BehaviorDefeat,
     Armor_BehaviorApproachFast,

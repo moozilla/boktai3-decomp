@@ -98,7 +98,7 @@ void Armor_DecideBronze(struct ArmorSelection *p)
                     *decision = 0;
                 else {
                     if ((((u8)(p->behavior - 10)) > 1) &&
-                        (p->behavior != ARMOR_BEHAVIOR_GUARD_SLOW))
+                        (p->behavior != ARMOR_BEHAVIOR_GUARD_BLOCK))
                         ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD);
                 }
                 break;

@@ -29,7 +29,7 @@ s32 Armor_ReceiveTargetEvent(struct SceneActorBody *body, s32 event, s32 value)
         Armor_SetPlanarVelocity(actor, (actor->heading + 0xa0) & 0xc0, 30);
         if (!(actor->flags & ARMOR_FLAG_DEFEATED)) {
             actor->behaviorPhase = ARMOR_PHASE_DONE;
-            ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_RESET);
+            ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FLINCH);
         }
         return 1;
     }

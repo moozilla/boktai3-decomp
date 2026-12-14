@@ -7242,10 +7242,10 @@ addr,name,mode,confidence,source,notes
 081859E8,Armor_BehaviorGuardHold,thumb,low,src-alias,Retries selecting action 14 until accepted then marks the state complete
 08185A10,Armor_BehaviorGlide,thumb,low,src-alias,
 08185AA8,Armor_BehaviorGuardSilent,thumb,low,src-alias,Selects action 15 and waits for completion
-08185AE4,Armor_BehaviorGuardSlow,thumb,low,src-alias,Forces action 16 then switches the behavior state to 11 when it finishes
+08185AE4,Armor_BehaviorGuardBlock,thumb,low,src-alias,A hit absorbed by the raised guard: forces action 16 then switches to the guard hold (11); measured on the Bronze Armor
 08185B24,Armor_BehaviorBreakArmor,thumb,low,src-alias,Forces action 17 and waits for completion
-08185B5C,Armor_BehaviorReset,thumb,low,src-alias,Forces action 4 and waits for completion
-08185B94,Armor_BehaviorResetFast,thumb,low,src-alias,Forces action 5 and waits for completion
+08185B5C,Armor_BehaviorFlinch,thumb,low,src-alias,The flinch after an unguarded hit: forces action 4 and waits for completion; measured on the Bronze Armor
+08185B94,Armor_BehaviorFlinchCritical,thumb,low,src-alias,The flinch after a critical hit: forces action 5 and waits for completion
 08185BCC,Armor_BehaviorKnocked,thumb,low,src-alias,Forces action 4 once and advances the local state without waiting
 08185BF0,Armor_FinalizeDefeat,thumb,low,src-alias,
 08185D7C,Armor_BehaviorDefeat,thumb,low,src-alias,Tentative death sequence plays actions 4 and 18 then invokes defeat bookkeeping

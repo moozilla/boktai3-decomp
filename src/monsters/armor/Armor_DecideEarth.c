@@ -167,7 +167,7 @@ void Armor_DecideEarth(struct ArmorDecisionActor *p)
                 break;
 
             case 2:
-                if ((u8)(p->behavior - 10) > 1 && p->behavior != ARMOR_BEHAVIOR_GUARD_SLOW)
+                if ((u8)(p->behavior - 10) > 1 && p->behavior != ARMOR_BEHAVIOR_GUARD_BLOCK)
                     ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD);
                 if (p->attackCooldown > 0)
                     break;

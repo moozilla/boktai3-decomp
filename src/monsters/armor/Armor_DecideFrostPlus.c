@@ -148,7 +148,7 @@ void Armor_DecideFrostPlus(struct ArmorFacingActor *actor)
                 return;
             case 3:
                 if ((u8)(actor->behavior - 10) > 1 &&
-                    actor->behavior != ARMOR_BEHAVIOR_GUARD_SLOW) {
+                    actor->behavior != ARMOR_BEHAVIOR_GUARD_BLOCK) {
                     ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_GUARD_HOLD);
                     return;
                 }

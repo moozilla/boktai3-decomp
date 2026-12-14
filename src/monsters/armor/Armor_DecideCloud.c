@@ -167,7 +167,7 @@ void Armor_DecideCloud(struct ArmorChaseActor *actor)
                 ActorController_SetBehaviorIfFinished(actor, ARMOR_BEHAVIOR_CIRCLE_FAST);
                 break;
             case 2:
-                if (actor->behavior == ARMOR_BEHAVIOR_RESET) {
+                if (actor->behavior == ARMOR_BEHAVIOR_FLINCH) {
                     ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_SWING);
                     break;
                 }
@@ -176,7 +176,7 @@ void Armor_DecideCloud(struct ArmorChaseActor *actor)
                 actor->attackCooldown = 180;
                 break;
             case 3:
-                if ((u8)(actor->behavior - 10) > 1 && actor->behavior != ARMOR_BEHAVIOR_GUARD_SLOW)
+                if ((u8)(actor->behavior - 10) > 1 && actor->behavior != ARMOR_BEHAVIOR_GUARD_BLOCK)
                     ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_GUARD);
                 if ((s16)actor->attackCooldown > 0)
                     break;
@@ -283,7 +283,7 @@ void Armor_DecideCloud(struct ArmorChaseActor *actor)
                     ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_CIRCLE_FAST);
                 break;
             case 2:
-                if (actor->behavior == ARMOR_BEHAVIOR_RESET) {
+                if (actor->behavior == ARMOR_BEHAVIOR_FLINCH) {
                     ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_SWING);
                     break;
                 }
