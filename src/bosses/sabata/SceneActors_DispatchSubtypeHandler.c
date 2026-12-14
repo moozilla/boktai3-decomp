@@ -1,5 +1,5 @@
 #include "global.h"
-#include "bosses/sabata/sabata_actor_state.h"
+#include "bosses/sabata/sabata.h"
 void ActorEffect_UpdateIdleScript(void *);
 void SceneActors_UpdateTransitionToState14(void *);
 void SceneActors_UpdateTransitionToState15(void *);

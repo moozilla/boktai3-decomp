@@ -1,9 +1,10 @@
 #include "engine/math/random.h"
 #include "bosses/sabata/sabata_position_effects.h"
+#include "player/player.h"
 
 void SceneActors_InitConvergingParticles(struct Sabata *actor)
 {
-    struct ConvergingParticleGroup *group = &actor->convergingParticles;
+    struct ConvergingEffectState *group = &actor->convergingParticles;
     s32 index;
     group->graphics = AnimData_FindEntry(0x1C1E);
     for (index = 0; index < 4; index++) {
@@ -11,7 +12,7 @@ void SceneActors_InitConvergingParticles(struct Sabata *actor)
         ParticleSprite_Initialize(particle, group->graphics, 1);
         Effect_SetOrigin(particle, -4, -4);
         Effect_SetPalette(particle, 1);
-        particle->priority = 2;
+        particle->renderMode = 2;
     }
     group->next = 0;
     group->ticks = 0;
@@ -48,15 +49,15 @@ void SceneActors_UpdateConvergingParticles(struct Sabata *actor)
         struct ConvergingParticle *particle = &actor->convergingParticles.particles[index];
         if (particle->active) {
             struct ConvergingParticle *draw = particle;
-            if (magnitude(particle->dx) <= 15 && magnitude(particle->dy) <= 15) {
+            if (magnitude(particle->offsetX) <= 15 && magnitude(particle->offsetZ) <= 15) {
                 particle->flags |= 1;
                 particle->active = 0;
             } else {
-                s32 angle = Math_Atan2(particle->dx, particle->dy);
-                particle->dx -= scale(particle->speed * gSineTable[(angle + 64) & 255]);
-                particle->dy -= scale(particle->speed * gSineTable[angle & 255]);
-                draw->position.x = actor->offsetPoint.x + particle->dx;
-                draw->position.y = actor->offsetPoint.z + particle->dy;
+                s32 angle = Math_Atan2(particle->offsetX, particle->offsetZ);
+                particle->offsetX -= scale(particle->speed * gSineTable[(angle + 64) & 255]);
+                particle->offsetZ -= scale(particle->speed * gSineTable[angle & 255]);
+                draw->position.x = actor->chargePoint.x + particle->offsetX;
+                draw->position.z = actor->chargePoint.z + particle->offsetZ;
                 if (++particle->ticks == 4)
                     SpriteDrawable_SelectTileFrame(draw, actor->convergingParticles.graphics,
                                                    particle->kind + 1);
@@ -75,7 +76,7 @@ static inline s32 random_value(void)
 }
 
 void SceneActors_SpawnConvergingParticle(struct Sabata *actor,
-                                         struct ConvergingParticlePoint *pos)
+                                         struct SceneVec *pos)
 {
     if ((++actor->convergingParticles.ticks & 3) == 0) {
         struct ConvergingParticle *particle =
@@ -88,11 +89,11 @@ void SceneActors_SpawnConvergingParticle(struct Sabata *actor,
         SpriteDrawable_SelectTileFrame(particle, actor->convergingParticles.graphics, 4);
         angle = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
         radius = (u16)ParticleRandom_ReadDirectSample(gRandomTable) % 128 + 256;
-        particle->dx = scale(radius * gSineTable[(angle + 64) & 255]);
-        particle->dy = scale(radius * gSineTable[angle]);
+        particle->offsetX = scale(radius * gSineTable[(angle + 64) & 255]);
+        particle->offsetZ = scale(radius * gSineTable[angle]);
         draw->position = *pos;
-        draw->position.x += particle->dx;
-        draw->position.y += particle->dy;
+        draw->position.x += particle->offsetX;
+        draw->position.z += particle->offsetZ;
         particle->speed = (random_value() & 7) + 28;
         particle->ticks = 0;
         particle->active = 1;
@@ -105,10 +106,10 @@ void SceneActors_SpawnConvergingParticle(struct Sabata *actor,
 
 void SabataPosition_SetOffsetPoint(struct Sabata *actor)
 {
-    actor->offsetPoint = actor->base.body.position;
-    actor->offsetPoint.x -= 20;
-    actor->offsetPoint.y += 330;
-    actor->offsetPoint.z += 60;
+    actor->chargePoint = actor->base.body.position;
+    actor->chargePoint.x -= 20;
+    actor->chargePoint.y += 330;
+    actor->chargePoint.z += 60;
 }
 
 void SceneActors_EmitRandomBursts(struct Sabata *actor)
@@ -137,22 +138,22 @@ int SabataPosition_BeginReaction(struct Sabata *actor, int kind, int damage)
         case 0:
             actor->base.health += damage;
             actor->lastDamage = damage;
-            Sabata_BeginCombatPhase(actor, 2);
-            Sabata_TriggerVariant(actor, 1, 0, 0);
-            Sabata_SetControl(actor, Sabata_UpdateHitJitter, 0xb);
-            Sabata_SetState(actor, 0xb);
+            Sabata_EndStep(actor, 2);
+            Sabata_StartStep(actor, 1, 0, 0);
+            Sabata_EnterMove(actor, Sabata_UpdateHitJitter, 0xb);
+            Sabata_RequestMove(actor, 0xb);
             break;
         case 2:
-            Sabata_TriggerVariant(actor, 1, 0, 1);
-            Sabata_SetState(actor, 0xc);
-            actor->direction = body->direction + 0x80;
+            Sabata_StartStep(actor, 1, 0, 1);
+            Sabata_RequestMove(actor, 0xc);
+            actor->hitDirection = body->direction + 0x80;
             break;
         case 1:
-            actor->direction = ((struct ActorDamageSource *)actor->base.players[0])->direction;
+            actor->hitDirection = actor->base.players[0]->unk2D;
             mask = 2;
             actor->base.actionFlags |= mask;
-            Sabata_TriggerVariant(actor, 1, 0, 3);
-            Sabata_SetState(actor, 0xd);
+            Sabata_StartStep(actor, 1, 0, 3);
+            Sabata_RequestMove(actor, 0xd);
             break;
     }
     return 1;
@@ -160,8 +161,8 @@ int SabataPosition_BeginReaction(struct Sabata *actor, int kind, int damage)
 
 s32 SabataPosition_TestPath(struct Sabata *actor, struct ContactPosition *destination)
 {
-    if (Nav_IsPositionInMesh(actor->bounds, &actor->base.body.position, destination) &&
-        NavMesh_FindRoute(actor->bounds, &actor->base.body.position, destination))
+    if (Nav_IsPositionInMesh(&actor->route, &actor->base.body.position, destination) &&
+        NavMesh_FindRoute(&actor->route, &actor->base.body.position, destination))
         return 1;
     return 0;
 }

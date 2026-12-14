@@ -1,4 +1,4 @@
-#include "bosses/sabata/sabata_actor_state.h"
+#include "bosses/sabata/sabata.h"
 #include "engine/word_flags.h"
 
 static inline void fade(struct AnimSprite *a)
@@ -67,11 +67,11 @@ void Sabata_UpdatePresentation(struct Sabata *p)
         q->proximityCollider.direction = sprite->direction;
     }
     if (WordFlags_Test(flags, 0x100000))
-        SpriteComponent_Resume(q->effect);
+        SpriteComponent_Resume(q->spinEffect);
     else
-        SpriteComponent_Suspend(q->effect);
+        SpriteComponent_Suspend(q->spinEffect);
     ProximityVolume_DispatchUpdate(q->proximityVolume);
-    q->transitionBlocked = SabataPosition_SaveSelectedPoint(q);
+    q->playerSeen = SabataPosition_SaveSelectedPoint(q);
     if (WordFlags_Test(flags, 0x200000))
         SabataFrost_StartEmission(q->frostEmitter, &p->base.body.position);
     else
@@ -106,12 +106,12 @@ void Sabata_UpdatePresentation(struct Sabata *p)
         } else
             ContactCollider_ClearFlags(&q->bodyCollider, 8);
     }
-    if (q->shakeTimer) {
-        Camera_RequestShake((q->shakeTimer * q->shakeTimer) >> 2);
-        q->shakeTimer--;
+    if (q->cameraShakeFrames) {
+        Camera_RequestShake((q->cameraShakeFrames * q->cameraShakeFrames) >> 2);
+        q->cameraShakeFrames--;
     }
-    if (q->jitterTicks) {
-        q->jitterTicks--;
+    if (q->shakeStrength) {
+        q->shakeStrength--;
         WordFlags_Set(0x20000, flags);
     }
     if (q->paletteRestoreTimer > 0) {
@@ -119,13 +119,13 @@ void Sabata_UpdatePresentation(struct Sabata *p)
         if (q->paletteRestoreTimer <= 0) {
             s32 k = ActorProperty_GetConstant34(q);
             if (k == 0)
-                q->graphics.palette = q->effectPalettes[1];
+                q->graphics.palette = q->hitPalette;
             else if (k == 1)
-                q->graphics.palette = q->effectPalettes[2];
+                q->graphics.palette = q->lightHitPalette;
             else if (k == 2)
-                q->graphics.palette = q->paletteData;
+                q->graphics.palette = q->blendPalette;
             else
-                q->graphics.palette = q->effectPalettes[0];
+                q->graphics.palette = q->normalPalette;
             q->paletteRestoreTimer = 0;
         }
     } else if (q->paletteMode)

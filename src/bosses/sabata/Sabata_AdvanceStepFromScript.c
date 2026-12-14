@@ -1,10 +1,10 @@
-#include "bosses/sabata/sabata_actor_state.h"
+#include "bosses/sabata/sabata.h"
 #include "bosses/state_actor_action_entry.h"
 #include "scene/actor/scene_actors.h"
 
 static inline void BossTask_SetStep(struct Sabata *p, u32 step)
 {
-    p->requestMode = step;
+    p->stage = step;
 }
 
 /* Registry routine 4EC9: cycles the singleton in slot 2 through steps 0-2
@@ -15,10 +15,10 @@ void Sabata_AdvanceStepFromScript(void)
     struct Sabata *p = (struct Sabata *)actor;
     u8 cleared;
     if (p) {
-        if (p->requestMode == 0) {
-            p->requestMode = 1;
+        if (p->stage == 0) {
+            p->stage = 1;
             SceneActorState_StartAction(actor, 0, 0, 8);
-        } else if (p->requestMode == 1) {
+        } else if (p->stage == 1) {
             BossTask_SetStep(p, 2);
             SceneActorState_StartAction(actor, 0, 0, 10);
         } else {
@@ -27,7 +27,7 @@ void Sabata_AdvanceStepFromScript(void)
         }
         cleared = 0;
         actor->locked = cleared;
-        p->requestPhase = 0;
-        p->request = 0;
+        p->stepOutcome = 0;
+        p->stepDone = 0;
     }
 }

@@ -1,5 +1,5 @@
 #include "global.h"
-#include "bosses/sabata/sabata_actor_state.h"
+#include "bosses/sabata/sabata.h"
 void Sabata_UpdateFlaggedRecovery(void *);
 void SceneActorState_WaitForFlagClear(void *);
 void Sabata_WaitForVariantTrigger(struct Sabata *actor);

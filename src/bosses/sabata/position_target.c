@@ -38,7 +38,7 @@ s32 SabataPosition_SaveSelectedPoint(struct Sabata *actor)
         result = 0;
     else {
         struct ContactPosition *source = actor->base.playerPositions[0];
-        actor->savedPosition = *source;
+        actor->lastSeenPlayerPosition = *source;
         result = 1;
     }
     return result;

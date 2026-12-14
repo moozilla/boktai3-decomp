@@ -1,10 +1,10 @@
 #include "bosses/sabata/sabata_state_commands.h"
 #include "scene/motion/scene_facing.h"
 
-void Sabata_BeginCombatPhase(struct Sabata *volume, s32 phase)
+void Sabata_EndStep(struct Sabata *volume, s32 phase)
 {
-    volume->requestedVariant = volume->base.actionPhase;
-    volume->requestPhase = phase;
+    volume->lastStep = volume->base.actionPhase;
+    volume->stepOutcome = phase;
 }
 
 static inline void update_facing(struct Sabata *actor, u8 *facingDirection)
@@ -58,7 +58,7 @@ s32 ActorEffect_StepTurn(struct Sabata *actor, s32 frame, s32 start, s32 period,
             break;
         }
     }
-    Sabata_SetState(actor, 1);
+    Sabata_RequestMove(actor, 1);
     return 0;
 }
 
@@ -70,33 +70,33 @@ s32 SabataState_BeginDepletedState(struct Sabata *actor)
     if (actor->base.health <= 0) {
         u32 mask = 2;
         actor->base.actionFlags |= mask;
-        Sabata_SetState(actor, 13);
+        Sabata_RequestMove(actor, 13);
     }
     actor->base.vulnerable = 0;
     mask = 2;
     if (!(actor->base.actionFlags & mask))
         result = 0;
     else {
-        Sabata_TriggerVariant(actor, 1, 0, 3);
+        Sabata_StartStep(actor, 1, 0, 3);
         result = 1;
     }
     return result;
 }
 
-void SabataState_UpdateDepletedState(struct SabataActorStateOwner *owner)
+void SabataState_UpdateDepletedState(struct Sabata *owner)
 {
-    struct Sabata *actor = &owner->actor;
-    if (SabataState_TakeEntryTrigger(&owner->actor)) {
-        Sabata_SetState(&owner->actor, 1);
+    struct Sabata *actor = owner;
+    if (Sabata_TakeStepEntry(owner)) {
+        Sabata_RequestMove(owner, 1);
     }
     if (ActorMovement_CanReachTarget(actor))
-        Sabata_BeginCombatPhase(&owner->actor, 1);
-    else if (Sabata_GetAttackActivity(&owner->actor))
-        Sabata_BeginCombatPhase(&owner->actor, 2);
-    else if (owner->actor.base.actionTimer > 60) {
-        Sabata_RequestRestart(&owner->actor);
+        Sabata_EndStep(owner, 1);
+    else if (Sabata_GetAttackActivity(owner))
+        Sabata_EndStep(owner, 2);
+    else if (owner->base.actionTimer > 60) {
+        Sabata_FinishStep(owner);
     }
-    owner->actor.base.actionTimer++;
+    owner->base.actionTimer++;
 }
 
 static inline s32 RandomValue(void)
@@ -107,113 +107,113 @@ static inline s32 RandomValue(void)
     return *(u16 *)(offset + (u32)gRandomTable);
 }
 
-void SabataState_UpdateRandomAnimation(struct SabataActorStateOwner *owner)
+void SabataState_UpdateRandomAnimation(struct Sabata *owner)
 {
-    struct Sabata *actor = &owner->actor;
+    struct Sabata *actor = owner;
     s32 duration;
     s32 result;
     u32 state;
-    if (SabataState_TakeEntryTrigger(actor)) {
+    if (Sabata_TakeStepEntry(actor)) {
         actor->pathId = (RandomValue() >> 8) & 3;
         if (Path_PickRandomPoint(&actor->movementTarget, actor->pathId) >= 0)
             actor->movementMode = 3;
         state = 4;
-        owner->actor.base.actionAnimation = state;
+        owner->base.actionAnimation = state;
     }
-    duration = actor->mode == 1 ? 20 : 60;
+    duration = actor->quickTurn == 1 ? 20 : 60;
     if (ActorMovement_CanReachTarget(actor))
-        Sabata_BeginCombatPhase(&owner->actor, 1);
-    else if (Sabata_GetAttackActivity(&owner->actor))
-        Sabata_BeginCombatPhase(&owner->actor, 2);
+        Sabata_EndStep(owner, 1);
+    else if (Sabata_GetAttackActivity(owner))
+        Sabata_EndStep(owner, 2);
     else if (Sabata_FindNearbyAttackPosition(actor) == 1)
-        Sabata_BeginCombatPhase(&owner->actor, 3);
-    if (actor->requestMode == 2)
-        result = ActorEffect_StepTurn(&owner->actor, owner->actor.base.actionTimer, duration, duration, 1);
+        Sabata_EndStep(owner, 3);
+    if (actor->stage == 2)
+        result = ActorEffect_StepTurn(owner, owner->base.actionTimer, duration, duration, 1);
     else
-        result = ActorEffect_StepTurn(&owner->actor, owner->actor.base.actionTimer, duration, duration, 0);
+        result = ActorEffect_StepTurn(owner, owner->base.actionTimer, duration, duration, 0);
     if (result) {
-        Sabata_RequestRestart(&owner->actor);
+        Sabata_FinishStep(owner);
     }
-    owner->actor.base.actionTimer++;
+    owner->base.actionTimer++;
 }
 
-void SabataState_UpdateSelectedAnimation(struct SabataActorStateOwner *owner)
+void SabataState_UpdateSelectedAnimation(struct Sabata *owner)
 {
-    struct Sabata *actor = &owner->actor;
+    struct Sabata *actor = owner;
     s32 result;
     u32 state;
-    if (SabataState_TakeEntryTrigger(&owner->actor)) {
-        if (!SabataPosition_TestPath(actor, &actor->savedPosition)) {
-            Sabata_RequestRestart(&owner->actor);
-            owner->actor.base.actionAnimation = 1;
+    if (Sabata_TakeStepEntry(owner)) {
+        if (!SabataPosition_TestPath(actor, &actor->lastSeenPlayerPosition)) {
+            Sabata_FinishStep(owner);
+            owner->base.actionAnimation = 1;
             return;
         }
         actor->movementMode = 3;
-        actor->movementTarget = actor->savedPosition;
+        actor->movementTarget = actor->lastSeenPlayerPosition;
         state = 4;
-        owner->actor.base.actionAnimation = state;
+        owner->base.actionAnimation = state;
     }
     if (ActorMovement_CanReachTarget(actor))
-        Sabata_BeginCombatPhase(&owner->actor, 1);
-    else if (Sabata_GetAttackActivity(&owner->actor))
-        Sabata_BeginCombatPhase(&owner->actor, 2);
-    else if (owner->actor.base.actionTimer > 60 && Sabata_FindNearbyAttackPosition(actor) == 1)
-        Sabata_BeginCombatPhase(&owner->actor, 3);
-    if (actor->requestMode == 2)
-        result = ActorEffect_StepTurn(&owner->actor, owner->actor.base.actionTimer, 30, 10, 1);
+        Sabata_EndStep(owner, 1);
+    else if (Sabata_GetAttackActivity(owner))
+        Sabata_EndStep(owner, 2);
+    else if (owner->base.actionTimer > 60 && Sabata_FindNearbyAttackPosition(actor) == 1)
+        Sabata_EndStep(owner, 3);
+    if (actor->stage == 2)
+        result = ActorEffect_StepTurn(owner, owner->base.actionTimer, 30, 10, 1);
     else
-        result = ActorEffect_StepTurn(&owner->actor, owner->actor.base.actionTimer, 30, 10, 0);
+        result = ActorEffect_StepTurn(owner, owner->base.actionTimer, 30, 10, 0);
     if (result) {
-        Sabata_RequestRestart(&owner->actor);
+        Sabata_FinishStep(owner);
     }
-    owner->actor.base.actionTimer++;
+    owner->base.actionTimer++;
 }
 
-void SabataState_BeginReverseAnimation(struct SabataActorStateOwner *owner)
+void SabataState_BeginReverseAnimation(struct Sabata *owner)
 {
-    struct Sabata *actor = &owner->actor;
+    struct Sabata *actor = owner;
     u32 state;
-    if (SabataState_TakeEntryTrigger(&owner->actor)) {
+    if (Sabata_TakeStepEntry(owner)) {
         actor->movementMode = 3;
-        SabataImpact_FindNearbyPoint(actor, &actor->movementTarget, (actor->direction + 128) & 255);
+        SabataImpact_FindNearbyPoint(actor, &actor->movementTarget, (actor->hitDirection + 128) & 255);
         state = 4;
-        owner->actor.base.actionAnimation = state;
+        owner->base.actionAnimation = state;
     }
     if (Sabata_TakeReachedTarget(actor)) {
-        Sabata_RequestRestart(&owner->actor);
-        owner->actor.base.actionAnimation = 1;
-    } else if (owner->actor.base.actionFinished) {
-        Sabata_RequestRestart(&owner->actor);
-        owner->actor.base.actionAnimation = 1;
+        Sabata_FinishStep(owner);
+        owner->base.actionAnimation = 1;
+    } else if (owner->base.actionFinished) {
+        Sabata_FinishStep(owner);
+        owner->base.actionAnimation = 1;
     }
 }
 
-void SabataState_UpdateRestartableAnimation(struct SabataActorStateOwner *owner)
+void SabataState_UpdateRestartableAnimation(struct Sabata *owner)
 {
-    struct Sabata *actor = &owner->actor;
+    struct Sabata *actor = owner;
     u32 nextState;
     u32 state;
-    u8 *request;
-    if (SabataState_TakeEntryTrigger(&owner->actor)) {
+    u8 *done;
+    if (Sabata_TakeStepEntry(owner)) {
         actor->movementMode = 3;
         ActorVariation_SelectRandomPair(actor, &actor->movementTarget);
         actor->targetReached = 0;
         state = 4;
-        owner->actor.base.actionAnimation = state;
+        owner->base.actionAnimation = state;
     }
-    if (Sabata_GetAttackActivity(&owner->actor))
-        Sabata_BeginCombatPhase(&owner->actor, 2);
+    if (Sabata_GetAttackActivity(owner))
+        Sabata_EndStep(owner, 2);
     else if (Sabata_TakeReachedTarget(actor)) {
-        owner->actor.requestedVariant = owner->actor.base.actionPhase;
-        request = &owner->actor.request;
+        owner->lastStep = owner->base.actionPhase;
+        done = &owner->stepDone;
         nextState = 1;
-        *request = 1;
-        owner->actor.requestPhase = 0;
+        *done = 1;
+        owner->stepOutcome = 0;
         goto setState;
-    } else if (owner->actor.base.actionFinished) {
+    } else if (owner->base.actionFinished) {
         actor->movementMode = 3;
         nextState = 4;
     setState:
-        owner->actor.base.actionAnimation = nextState;
+        owner->base.actionAnimation = nextState;
     }
 }

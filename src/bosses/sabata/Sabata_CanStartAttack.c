@@ -1,14 +1,16 @@
-#include "bosses/sabata/sabata_attack_state.h"
+#include "bosses/sabata/sabata.h"
+#include "engine/engine.h"
+#include "player/player.h"
 
-s32 Sabata_CanStartAttack(struct SabataAttackActor *volume)
+s32 Sabata_CanStartAttack(struct Sabata *volume)
 {
-    if (!(volume->previousChoice == 2 || volume->previousChoice == 10))
+    if (!(volume->lastStep == 2 || volume->lastStep == 10))
         return 0;
-    if (volume->decisionIndex != 4)
+    if (volume->stepOutcome != 4)
         return 0;
-    if (!(volume->effectFlags & 7))
+    if (!(volume->proximityRewardFlags & 7))
         return 0;
-    if (volume->target->actionMode)
+    if (volume->base.players[0]->actionMode)
         return 0;
     if (volume->impactCount)
         return 0;

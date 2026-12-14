@@ -1,64 +1,27 @@
 #include "global.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
-#include "bosses/sabata/sabata_actor_state.h"
-// confidence=low: phase-dependent combat selection inferred from state and distance tests
-struct DecisionBytes {
-    u8 transition, previousChoice, mode, index;
-};
-union DecisionControl {
-    u32 word;
-    struct DecisionBytes bytes;
-};
-struct DecisionThresholds {
-    u32 unknown;
-    u16 values[2];
-};
-struct DecisionSummons {
-    u32 unknown;
-    u32 actors[2];
-};
-struct DecisionActor {
-    u8 pad0[0x51];
-    u8 direction;
-    u8 pad52[0x42];
-    s16 vitality;
-    u8 pad96[0x12];
-    u8 direction4, direction8, state, padAB, action, subaction, choice, pending, queued, restart,
-        finished, special;
-    u8 padB4[0x10];
-    u32 timer, distance;
-    u8 requestedDirection;
-    u8 padCD[0x270 - 0xCD];
-    struct DecisionThresholds thresholds;
-    u8 pad278[0x1B0];
-    u8 latch[0xC0];
-    union DecisionControl control;
-    u8 pad4EC[0xC5C - 0x4EC];
-    struct DecisionSummons summons;
-};
+#include "bosses/sabata/sabata.h"
 s32 SceneActors_ConsumePendingSignal(void *);
-void Sabata_BeginCombatPhase(void *, int);
 void ProximityVolume_ClearLatch(void *);
 void AnimatedHazardManager_RetractAll(void);
 s32 Sabata_CanStartAttack(void *);
 void SceneSteeringActor_RequestRemovalAll(void);
-u8 Callback_InvokeActor(void *, void *);
-void SabataState_UpdateDepletedState(struct SabataActorStateOwner *);
+void SabataState_UpdateDepletedState(struct Sabata *);
 void Sabata_WaitForPendingAttackEvent(struct Sabata *);
 void Sabata_UpdateAttackThreshold(struct Sabata *);
-void SabataState_UpdateRandomAnimation(struct SabataActorStateOwner *);
-void SabataState_UpdateSelectedAnimation(struct SabataActorStateOwner *);
+void SabataState_UpdateRandomAnimation(struct Sabata *);
+void SabataState_UpdateSelectedAnimation(struct Sabata *);
 void Sabata_UpdateTimedAttackChoice(struct Sabata *);
 void Sabata_WaitBeforeRestart(struct Sabata *);
-void Sabata_UpdateTurningAttackChoice(struct SabataActorStateOwner *);
+void Sabata_UpdateTurningAttackChoice(struct Sabata *);
 void Sabata_FollowHazardPath(struct Sabata *);
 void Sabata_WaitForAttackActivity(struct Sabata *);
 void SceneActorState_UpdateAnimationRequest(struct Sabata *);
-void SabataState_BeginReverseAnimation(struct SabataActorStateOwner *);
+void SabataState_BeginReverseAnimation(struct Sabata *);
 void SabataState_UpdateTrigger(struct Sabata *);
 void SabataState_UpdateConditionalTrigger(struct Sabata *);
-void SabataState_UpdateRestartableAnimation(struct SabataActorStateOwner *);
+void SabataState_UpdateRestartableAnimation(struct Sabata *);
 static void *sSabataCombatActions[] = {
     SabataState_UpdateDepletedState,
     Sabata_WaitForPendingAttackEvent,
@@ -83,78 +46,75 @@ static inline s32 RandomValue(void)
     offset = gRandomIndex * 2;
     return *(u16 *)(offset + RANDOM_TABLE_ADDR);
 }
-static inline void Sabata_QueueCombatAction(struct DecisionActor *actor, u32 action,
+static inline void Sabata_QueueCombatAction(struct Sabata *actor, u32 action,
                                            u32 variant)
 {
-    actor->action = action;
-    actor->subaction = 0;
-    actor->choice = variant;
-    actor->timer = 0;
-    actor->queued = 1;
+    actor->base.actionMode = action;
+    actor->base.actionIndex = 0;
+    actor->base.actionPhase = variant;
+    actor->base.actionTimer = 0;
+    actor->base.actionEnter = 1;
 }
-static inline void FaceTarget(struct DecisionActor *p)
+static inline void FaceTarget(struct Sabata *p)
 {
-    p->direction = p->requestedDirection;
+    p->base.body.direction = p->base.playerBearings[0];
     {
-        s32 d = (p->direction + 96) >> 6;
+        s32 d = (p->base.body.direction + 96) >> 6;
         u32 mask = 3;
         mask &= d;
-        p->direction4 = mask;
+        p->base.animationFacing4 = mask;
     }
     {
-        s32 d = (p->direction + 112) >> 5;
+        s32 d = (p->base.body.direction + 112) >> 5;
         u32 mask = 7;
         mask &= d;
-        p->direction8 = mask;
+        p->base.animationFacing8 = mask;
     }
 }
-static inline u8 *IndexAddress(struct DecisionActor *p)
+static inline u8 *IndexAddress(struct Sabata *p)
 {
-    struct DecisionBytes *bytes = &p->control.bytes;
-    return &bytes->index;
+    return &p->stepOutcome;
 }
-static inline void SetSpecial(struct DecisionActor *p, u32 value)
+static inline void SetSpecial(struct Sabata *p, u32 value)
 {
-    p->special = value;
+    p->base.locked = value;
 }
-static inline u16 *ThresholdAddress(struct DecisionActor *p, u32 phase)
+static inline u16 *ThresholdAddress(struct Sabata *p, u32 phase)
 {
-    struct DecisionThresholds *limits = &p->thresholds;
-    return &limits->values[phase];
+    return &p->stageHealth[phase];
 }
-static inline u32 *SummonAddress(struct DecisionActor *p, u32 phase)
+static inline u32 *SummonAddress(struct Sabata *p, u32 phase)
 {
-    struct DecisionSummons *summons = &p->summons;
-    return &summons->actors[phase];
+    return &p->stageScripts[phase];
 }
 // confidence=low: selects phase-dependent attacks from the preceding choice and event index
-void Sabata_SelectCombatAction(struct DecisionActor *p)
+void Sabata_SelectCombatAction(struct Sabata *p)
 {
-    struct DecisionActor *q = p;
+    struct Sabata *q = p;
     u32 zero;
     if (SceneActors_ConsumePendingSignal(p))
-        Sabata_BeginCombatPhase(p, 4);
-    if (!(p->control.word & 0xFF0000FF))
+        Sabata_EndStep(p, 4);
+    if (!p->stepDone && !p->stepOutcome)
         goto callback;
-    switch (p->control.bytes.mode) {
+    switch (p->stage) {
         case 0:
-            if (p->vitality < *ThresholdAddress(p, 0)) {
+            if (p->base.health < *ThresholdAddress(p, 0)) {
                 if (*SummonAddress(p, 0)) {
                     SetSpecial(p, 1);
                     Sabata_QueueCombatAction(p, 2, 0);
-                    p->state = 1;
+                    p->base.actionAnimation = 1;
                 } else {
-                    p->control.bytes.mode = 1;
+                    p->stage = 1;
                     Sabata_QueueCombatAction(p, 0, 8);
                 }
             } else {
-                switch (p->control.bytes.previousChoice) {
+                switch (p->lastStep) {
                     case 0: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
                             Sabata_QueueCombatAction(p, 0, 11);
                         } else if (index == 1) {
-                            if (p->distance <= 0x23FFF) {
+                            if (p->base.playerDistances[0] <= 0x23FFF) {
                                 Sabata_QueueCombatAction(p, 0, 2);
                             } else {
                                 Sabata_QueueCombatAction(p, 0, 1);
@@ -211,7 +171,7 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                         if (index == 4) {
                             Sabata_QueueCombatAction(p, 0, 11);
                         } else if ((u8)(index - 1) <= 1) {
-                            if (p->distance <= 0x23FFF) {
+                            if (p->base.playerDistances[0] <= 0x23FFF) {
                                 Sabata_QueueCombatAction(p, 0, 2);
                             } else {
                                 Sabata_QueueCombatAction(p, 0, 1);
@@ -239,7 +199,7 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                         if (index == 4) {
                             Sabata_QueueCombatAction(p, 0, 11);
                         } else {
-                            if (p->distance <= 0x23FFF) {
+                            if (p->base.playerDistances[0] <= 0x23FFF) {
                                 Sabata_QueueCombatAction(p, 0, 2);
                             } else {
                                 Sabata_QueueCombatAction(p, 0, 1);
@@ -262,7 +222,7 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                         }
                     } break;
                     case 11: {
-                        if (p->distance <= 0x23FFF) {
+                        if (p->base.playerDistances[0] <= 0x23FFF) {
                             Sabata_QueueCombatAction(p, 0, 2);
                         } else {
                             Sabata_QueueCombatAction(p, 0, 1);
@@ -280,7 +240,7 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                     case 14: {
                         u32 index = *IndexAddress(q);
                         if (index == 2) {
-                            if (p->distance <= 0x23FFF) {
+                            if (p->base.playerDistances[0] <= 0x23FFF) {
                                 Sabata_QueueCombatAction(p, 0, 2);
                             } else {
                                 Sabata_QueueCombatAction(p, 0, 1);
@@ -293,19 +253,19 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
             }
             break;
         case 1:
-            if (p->vitality < *ThresholdAddress(p, 1)) {
-                ProximityVolume_ClearLatch(p->latch);
+            if (p->base.health < *ThresholdAddress(p, 1)) {
+                ProximityVolume_ClearLatch(p->proximityVolume);
                 AnimatedHazardManager_RetractAll();
                 if (*SummonAddress(p, 1)) {
-                    p->special = 1;
+                    p->base.locked = 1;
                     Sabata_QueueCombatAction(p, 2, 0);
-                    p->state = 1;
+                    p->base.actionAnimation = 1;
                 } else {
-                    p->control.bytes.mode = 2;
+                    p->stage = 2;
                     Sabata_QueueCombatAction(p, 0, 10);
                 }
             } else {
-                switch (p->control.bytes.previousChoice) {
+                switch (p->lastStep) {
                     case 0:
                     case 1:
                     case 3:
@@ -335,12 +295,12 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                     case 8: {
                         u32 index = *IndexAddress(q);
                         if (index == 2) {
-                            if (p->distance <= 0x23FFF) {
+                            if (p->base.playerDistances[0] <= 0x23FFF) {
                                 Sabata_QueueCombatAction(p, 0, 2);
                             } else {
                                 Sabata_QueueCombatAction(p, 0, 1);
                             }
-                            ProximityVolume_ClearLatch(q->latch);
+                            ProximityVolume_ClearLatch(q->proximityVolume);
                             AnimatedHazardManager_RetractAll();
                         } else {
                             Sabata_QueueCombatAction(p, 0, 9);
@@ -353,11 +313,11 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                         } else {
                             Sabata_QueueCombatAction(p, 0, 8);
                         }
-                        ProximityVolume_ClearLatch(q->latch);
+                        ProximityVolume_ClearLatch(q->proximityVolume);
                         AnimatedHazardManager_RetractAll();
                     } break;
                     case 11: {
-                        if (p->distance <= 0x23FFF) {
+                        if (p->base.playerDistances[0] <= 0x23FFF) {
                             Sabata_QueueCombatAction(p, 0, 2);
                         } else {
                             Sabata_QueueCombatAction(p, 0, 1);
@@ -369,7 +329,7 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                     case 14: {
                         u32 index = *IndexAddress(q);
                         if (index == 2) {
-                            if (p->distance <= 0x23FFF) {
+                            if (p->base.playerDistances[0] <= 0x23FFF) {
                                 Sabata_QueueCombatAction(p, 0, 2);
                             } else {
                                 Sabata_QueueCombatAction(p, 0, 1);
@@ -382,11 +342,11 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
             }
             break;
         case 2:
-            switch (p->control.bytes.previousChoice) {
+            switch (p->lastStep) {
                 case 0: {
                     u32 index = *IndexAddress(q);
                     if (index == 1) {
-                        if (p->distance <= 0x23FFF) {
+                        if (p->base.playerDistances[0] <= 0x23FFF) {
                             Sabata_QueueCombatAction(p, 0, 2);
                         } else {
                             Sabata_QueueCombatAction(p, 0, 1);
@@ -448,7 +408,7 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                     if (index == 4) {
                         Sabata_QueueCombatAction(p, 0, 11);
                     } else if ((u8)(index - 1) <= 1) {
-                        if (p->distance <= 0x23FFF) {
+                        if (p->base.playerDistances[0] <= 0x23FFF) {
                             Sabata_QueueCombatAction(p, 0, 2);
                         } else {
                             Sabata_QueueCombatAction(p, 0, 1);
@@ -476,7 +436,7 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                     if (index == 4) {
                         Sabata_QueueCombatAction(p, 0, 11);
                     } else {
-                        if (p->distance <= 0x23FFF) {
+                        if (p->base.playerDistances[0] <= 0x23FFF) {
                             Sabata_QueueCombatAction(p, 0, 2);
                         } else {
                             Sabata_QueueCombatAction(p, 0, 1);
@@ -499,7 +459,7 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                     }
                 } break;
                 case 11: {
-                    if (p->distance <= 0x23FFF) {
+                    if (p->base.playerDistances[0] <= 0x23FFF) {
                         Sabata_QueueCombatAction(p, 0, 2);
                     } else {
                         Sabata_QueueCombatAction(p, 0, 1);
@@ -528,7 +488,7 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
                 case 14: {
                     u32 index = *IndexAddress(q);
                     if (index == 2) {
-                        if (p->distance <= 0x23FFF) {
+                        if (p->base.playerDistances[0] <= 0x23FFF) {
                             Sabata_QueueCombatAction(p, 0, 2);
                         } else {
                             Sabata_QueueCombatAction(p, 0, 1);
@@ -549,9 +509,9 @@ void Sabata_SelectCombatAction(struct DecisionActor *p)
     }
     zero = 0;
     *IndexAddress(q) = 0;
-    q->control.bytes.transition = zero;
-    if (p->action == 0 && p->subaction == 0) {
+    q->stepDone = zero;
+    if (p->base.actionMode == 0 && p->base.actionIndex == 0) {
     callback:
-        Callback_InvokeActor(p, sSabataCombatActions[p->choice]);
+        Callback_InvokeActor(p, sSabataCombatActions[p->base.actionPhase]);
     }
 }

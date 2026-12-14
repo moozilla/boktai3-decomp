@@ -7030,7 +7030,7 @@ addr,name,mode,confidence,source,notes
 0817B504,SceneActors_UpdateTransitionToState15,thumb,low,src-alias,Consumes a transition request into state 15 and services the trigger and timer
 0817B554,SceneActors_UpdateTransitionToState16,thumb,low,src-alias,Consumes a transition request into state 16 and services the trigger and timer
 0817B5A4,SceneActors_DispatchSubtypeHandler,thumb,low,src-alias,Invokes the handler selected by the actor subtype byte at offset 0xAE
-0817B5C0,Sabata_BeginCombatPhase,thumb,low,src-alias,
+0817B5C0,Sabata_EndStep,thumb,low,src-alias,
 0817B5E4,ActorEffect_StepTurn,thumb,low,src-alias,
 0817B694,SabataState_BeginDepletedState,thumb,low,src-alias,
 0817B6F8,SabataState_UpdateDepletedState,thumb,low,src-alias,

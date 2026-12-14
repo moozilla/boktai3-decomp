@@ -1,5 +1,5 @@
 #include "global.h"
-#include "bosses/sabata/sabata_actor_state.h"
+#include "bosses/sabata/sabata.h"
 void Sabata_RunVariantCallback(struct Sabata *p);
 static void *sSabataPhaseEntryHandlers[] = {
     Sabata_RunVariantCallback,

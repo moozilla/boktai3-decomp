@@ -1,12 +1,14 @@
-#include "bosses/sabata/sabata_attack_state.h"
+#include "bosses/sabata/sabata.h"
+#include "engine/engine.h"
+#include "player/player.h"
 
-s32 Sabata_TakeReachedTarget(struct SabataAttackActor *volume)
+s32 Sabata_TakeReachedTarget(struct Sabata *volume)
 {
     s32 result;
-    if (volume->reached != 1) {
+    if (volume->targetReached != 1) {
         result = 0;
     } else {
-        volume->reached = 0;
+        volume->targetReached = 0;
         result = 1;
     }
     return result;
