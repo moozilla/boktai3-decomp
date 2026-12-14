@@ -335,7 +335,10 @@ void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor);
 
 void SceneActorMovement_ResolveRoutePosition(void *);
 
-static inline void Spider_BeginContact(struct ChaseActor *actor,
+/* Retreat: run (behavior SPIDER_BEHAVIOR_RETREAT) to the first home-route waypoint that lies
+ * away from the target, with the gate control installed and armed (SceneActorChase_ArmGate);
+ * Spider_WaitForRetreatGate returns to navigation when the gate counter runs out. */
+static inline void Spider_BeginRetreat(struct ChaseActor *actor,
                                        const struct SceneActorRegistryControlGroup *group)
 {
     Chase_SetBehavior(actor, SPIDER_BEHAVIOR_RETREAT);
@@ -345,45 +348,46 @@ static inline void Spider_BeginContact(struct ChaseActor *actor,
     SceneActorChase_ArmGate(actor);
 }
 
-// confidence=low: windup emits a contact cue before entering the pursuit phase.
-
+/* The shot control (Spider_WatchForPlayerAhead, a player seen far ahead): play the windup
+ * animation; on its sequence frame 3 play sound 0x114 and fire an aimed collider effect at the
+ * target with attack set 1; after 60 frames and the animation's end, retreat. */
 void Spider_UpdateShotWindup(struct ChaseActor *actor, s32 frame)
 {
-    struct DisplaySequenceState *anim =
+    struct DisplaySequenceState *sequence =
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
-    struct SceneActorRegistryControlGroup *nav = &actor->group.common;
-    struct Spider *context = actor->base.context;
-    struct SceneActorBody *transform = &actor->base.body;
+    struct SceneActorRegistryControlGroup *group = &actor->group.common;
+    struct Spider *spider = actor->base.context;
+    struct SceneActorBody *body = &actor->base.body;
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         SceneActorChase_SetMotionFlags(actor, 0x100);
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, SPIDER_ANIM_SHOOT);
         SceneActorChase_ClearActorFlags(actor, 0x4000);
-        context->shotTarget = actor->base.tracking.target;
+        spider->shotTarget = actor->base.tracking.target;
     }
-    if (anim->index == 3 && anim->elapsed == 0) {
+    if (sequence->index == 3 && sequence->elapsed == 0) {
         Sound_PlaySong(0x114);
-        if (context->shotTarget)
+        if (spider->shotTarget)
             SceneColliderEffect_SpawnAimedSprite(
-                transform, context->shotTarget, actor->base.attacks.first[1],
+                body, spider->shotTarget, actor->base.attacks.first[1],
                 actor->base.attacks.second[1], actor->base.attacks.parameter[1]);
     }
     if (actor->base.restart && frame > 60) {
         ActorStatus_ClearMotionFlags(actor, 0x100);
-        Spider_BeginContact(actor, nav);
+        Spider_BeginRetreat(actor, group);
     }
 }
 
-/* Spider_WaitForRetreatGate: tentative */
-
+/* The gate control of a retreat (group.common.gate.control): walk until the gate counter that
+ * Spider_BeginRetreat armed reaches 0, then navigate again. */
 void Spider_WaitForRetreatGate(struct ChaseActor *actor)
 {
-    struct SceneActorReactionGroup *group = (void *)&actor->group.common;
+    struct SceneActorRegistryControlGroup *group = &actor->group.common;
     if (SceneActorReaction_TakePrepared(actor)) {
         DEBUG_PRINT();
     }
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, SPIDER_ANIM_WALK);
-    if (group->timer418 == 0) {
-        SceneActorChase_ClearMotionFlagComponent(actor, 0x80);
+    if (group->gate.counter == 0) {
+        SceneActorChase_ClearMotionFlagComponent(actor, SCENE_ACTOR_MOTION_GATE_CONTROL);
         Chase_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, SPIDER_BEHAVIOR_NAVIGATE);
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, SPIDER_CONTROL_WALK);
     }
@@ -408,7 +412,7 @@ void Spider_UpdateHitKnockback(struct ChaseActor *actor, s32 frame)
     if (SceneActorDisplacement_Step(&actor->base)) {
         struct SceneActorRegistryControlGroup *group = &actor->group.common;
         actor->base.stepDone = 1;
-        Spider_BeginContact(actor, group);
+        Spider_BeginRetreat(actor, group);
         ActorStatus_ClearMotionFlags(actor, 0x20);
         actor->base.body.direction = actor->base.tracking.heading;
         SceneActorChase_SetBehaviorFlags(actor, 0x10);
@@ -1106,7 +1110,7 @@ u8 Spider_RetreatFromSpotted(struct ChaseActor *actor)
         group = &actor->group.common;
         actor->base.tracking.target =
             SceneActorContacts_FindObjectById(actor->base.spottedObjectId);
-        Spider_BeginContact(actor, group);
+        Spider_BeginRetreat(actor, group);
         result = 1;
     }
     return result;
@@ -1167,7 +1171,7 @@ u8 Spider_WatchForPlayerAhead(struct ChaseActor *actor)
         return 0;
     actor->base.tracking.target = &player->target;
     if ((s32)distance <= 0x3fff)
-        Spider_BeginContact(actor, &actor->group.common);
+        Spider_BeginRetreat(actor, &actor->group.common);
     else {
         Chase_SetBehavior(actor, SPIDER_BEHAVIOR_SHOOT);
         SceneActorChase_SetControl(actor, Spider_UpdateShotWindup, SPIDER_CONTROL_SHOT_WINDUP);
@@ -1207,7 +1211,7 @@ u8 Spider_WatchForNearbyPlayer(struct ChaseActor *actor)
             256))
         return 0;
     SceneActorChase_TrackPlayer(actor);
-    Spider_BeginContact(actor, &group->common);
+    Spider_BeginRetreat(actor, &group->common);
     return 1;
 }
 
