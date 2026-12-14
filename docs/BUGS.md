@@ -1645,7 +1645,7 @@ and 15 (`Armor_UpdateSecondaryBehaviorByInverseFlag`) never run. **Verified** by
 
 Behavior 7 of gNidhoggrBehaviorCallbacks (0824F5C0). The behavior byte (+0x7249) is stored only by
 `Nidhoggr_SetBehavior`, and every call of it passes a constant: 0-6 and 10-18. Entries 8 and 9
-(`NIDHOGGR_BEHAVIOR_EFFECT_ATTACK_8`/`_9`) are never selected either, but they share
+(NIDHOGGR_BEHAVIOR_EFFECT_ATTACK_8 and _9) are never selected either, but they share
 `Nidhoggr_UpdateEffectAttack` with entry 10, so no code is lost; the part-damage and part-sequence
 switches still group 8 with the first part phase and 9 with the second. **Verified** by group
 "nidhoggr behavior 7" (data check `nidhoggr_behavior_7`; ledger 22, proposed by play28).
