@@ -25,7 +25,8 @@ enum CentipedeRecoveryTiming {
 struct TentacleBody {
     struct RoomActor base;
     struct TentacleAnimationSegment segments[4];
-    u8 unknown874, spin;
+    u8 trailShiftPeriod; /* frames between shifts of the segment targets (Centipede_ShiftSegmentTrail) */
+    u8 spin;
     u8 unknown876[2];
     u8 routeHistoryIndex;
     u8 blockedFrameCount;
