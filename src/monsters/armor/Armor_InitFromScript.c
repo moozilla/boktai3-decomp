@@ -63,7 +63,7 @@ s32 Armor_InitFromScript(struct SceneCombatActor *actor, u32 actorId, u32 unused
     actor->rewardId = Script_GetKeywordValue('E', 0);
     actor->contactHundredths = Script_GetKeywordValue('S', 0);
     actor->contactCooldown = 0;
-    actor->fieldB45 = 0;
+    actor->circleDelay = 0;
     if (Script_SeekToKeyword('i'))
         actor->flags |= 0x800;
 
@@ -97,76 +97,76 @@ s32 Armor_InitFromScript(struct SceneCombatActor *actor, u32 actorId, u32 unused
 
     partCount = 0;
     switch (actor->kind) {
-        case 0:
-        case 1:
-            actor->state.common.phase = 0;
-            actor->state.common.counter = 0;
-            actor->state.common.timer = -0x8000;
-            actor->state.common.value6 = -0x8000;
-            actor->state.common.value8 = -0x8000;
+        case ARMOR_KIND_BRONZE:
+        case ARMOR_KIND_IRON:
+            actor->state.anchor.step = 0;
+            actor->state.anchor.attackCooldown = 0;
+            actor->state.anchor.savedPosition.x = -0x8000; /* no position saved yet */
+            actor->state.anchor.savedPosition.y = -0x8000;
+            actor->state.anchor.savedPosition.z = -0x8000;
             break;
         case 2:
         case 3:
-            actor->state.common.phase = 0;
-            actor->state.common.counter = 0;
-            actor->state.common.timer = 0;
-            actor->state.common.value6 = 0;
+            actor->state.common.step = 0;
+            actor->state.common.attackCooldown = 0;
+            actor->state.common.secondaryCooldown = 0;
+            actor->state.common.sequenceTimer = 0;
             partCount = actor->kind == 2 ? 1 : 3;
             break;
         case 4:
         case 5:
-            actor->state.common.phase = 0;
-            actor->state.common.counter = 0;
+            actor->state.common.step = 0;
+            actor->state.common.attackCooldown = 0;
             actor->state.common.mode = 0;
-            actor->state.common.timer = 0;
-            actor->state.common.value6 = 0;
-            actor->state.common.value8 = 0;
+            actor->state.common.secondaryCooldown = 0;
+            actor->state.common.sequenceTimer = 0;
+            actor->state.common.modeTimer = 0;
             partCount = actor->kind == 4 ? 1 : 2;
             break;
         case 6:
         case 7:
         case 12:
         case 13:
-            actor->state.common.phase = 0;
-            actor->state.common.counter = 0;
-            actor->state.common.timer = 0;
-            actor->state.common.value6 = 0;
-            actor->state.common.value8 = 0;
-            actor->state.common.valueA = 0;
+            actor->state.common.step = 0;
+            actor->state.common.attackCooldown = 0;
+            actor->state.common.secondaryCooldown = 0;
+            actor->state.common.sequenceTimer = 0;
+            actor->state.common.modeTimer = 0;
+            actor->state.common.stepTimer = 0;
             actor->state.common.savedAttack = actor->attack;
             actor->state.common.savedDefense = actor->defense;
-            actor->state.value10 = 0;
+            actor->state.full.cycleTimer = 0;
             partCount = 3;
             break;
         case 8:
         case 9:
         case 14:
         case 15:
-            actor->state.common.phase = 0;
+            actor->state.common.step = 0;
             actor->state.common.mode = 0;
-            actor->state.common.counter = 0;
-            actor->state.common.timer = 0x1A4;
-            actor->state.common.value6 = 0;
-            actor->state.common.value8 = 0;
-            actor->state.common.valueA = 0;
+            actor->state.common.attackCooldown = 0;
+            actor->state.common.secondaryCooldown = 0x1A4;
+            actor->state.common.sequenceTimer = 0;
+            actor->state.common.modeTimer = 0;
+            actor->state.common.stepTimer = 0;
             actor->state.common.savedAttack = actor->attack;
             actor->state.common.savedDefense = actor->defense;
             partCount = 3;
             break;
         case 10:
-            actor->state.common.phase = 0;
-            actor->state.common.counter = 0;
-            actor->state.common.timer = 0;
-            actor->state.common.value6 = 0;
+            actor->state.common.step = 0;
+            actor->state.common.attackCooldown = 0;
+            actor->state.common.secondaryCooldown = 0;
+            actor->state.common.sequenceTimer = 0;
             partCount = 3;
             break;
         case 11:
-            actor->state.common.phase = 0;
+            actor->state.common.step = 0;
             actor->state.common.mode = 0;
-            actor->state.common.counter = 0;
-            actor->state.common.timer = 0;
-            actor->state.common.value6 = 0;
-            actor->state.common.value8 = 0;
+            actor->state.common.attackCooldown = 0;
+            actor->state.common.secondaryCooldown = 0;
+            actor->state.common.sequenceTimer = 0;
+            actor->state.common.modeTimer = 0;
             partCount = 2;
             break;
     }

@@ -12,8 +12,8 @@ s32 Math_Atan2(s32, s32);
 static inline void Armor_BeginCharge(struct SceneCombatActor *p)
 {
     u16 damage;
-    p->state.common.phase = 5;
-    p->state.common.counter = 0x12C;
+    p->state.common.step = 5;
+    p->state.common.attackCooldown = 0x12C;
     p->attack = p->state.common.savedAttack;
     damage = p->state.common.savedDefense;
     p->defense = damage;
@@ -38,13 +38,13 @@ static inline void Armor_AimAtPlayer(struct SceneCombatActor *p, s32 ax, s32 az,
         return;
     }
     if (timed) {
-        if (p->state.value10 > 0x12C && Armor_IsSequenceIncomplete(&p->parts)) {
+        if (p->state.full.cycleTimer > 0x12C && Armor_IsSequenceIncomplete(&p->parts)) {
             ActorController_SetBehavior(p, 0x1F);
-            p->state.value10 = 0;
+            p->state.full.cycleTimer = 0;
             return;
         }
     }
-    if (p->state.common.timer <= 0)
+    if (p->state.common.secondaryCooldown <= 0)
         ActorController_SetBehaviorIfFinished(p, 0x1C);
     else
         ActorController_SetBehaviorIfFinished(p, 0x1B);
@@ -54,12 +54,12 @@ static inline void Armor_AimAtPlayer(struct SceneCombatActor *p, s32 ax, s32 az,
 void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
 {
     s32 dx, dz, ax, az;
-    if (p->state.common.counter > 0)
-        p->state.common.counter--;
-    if (p->state.common.timer > 0)
-        p->state.common.timer--;
-    if (p->state.common.value6 > 0)
-        p->state.common.value6--;
+    if (p->state.common.attackCooldown > 0)
+        p->state.common.attackCooldown--;
+    if (p->state.common.secondaryCooldown > 0)
+        p->state.common.secondaryCooldown--;
+    if (p->state.common.sequenceTimer > 0)
+        p->state.common.sequenceTimer--;
     if (p->behaviorPhase != 0xFF && p->behavior != 2 && p->behavior != 0x1A &&
         p->behavior != 0x1B && p->behavior != 0x1C)
         return;
@@ -75,7 +75,7 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
         az = -dz;
 
     if (p->flags & 1) {
-        switch (p->state.common.phase) {
+        switch (p->state.common.step) {
             case 0:
                 if (p->flags & 2) {
                     ActorController_SetBehavior(p, 0xC);
@@ -109,39 +109,39 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
                     ActorController_SetBehaviorIfFinished(p, 2);
                 return;
             case 1:
-                if (p->state.common.counter <= 0) {
+                if (p->state.common.attackCooldown <= 0) {
                     ActorController_SetBehavior(p, 2);
-                    p->state.common.phase = 0;
-                    p->state.common.value8 = 0;
-                    p->state.common.valueA = 0;
+                    p->state.common.step = 0;
+                    p->state.common.modeTimer = 0;
+                    p->state.common.stepTimer = 0;
                     return;
                 } else {
                     if (p->behavior == 3) {
                         ActorController_SetBehavior(p, 10);
-                        p->state.common.value6 = 120;
+                        p->state.common.sequenceTimer = 120;
                         return;
                     }
                     if (p->behavior == 15) {
                         ActorController_SetBehavior(p, 0xA);
-                        p->state.common.value6 = 0x78;
+                        p->state.common.sequenceTimer = 0x78;
                         return;
                     }
                     if ((u8)(p->behavior - 10) <= 1 || p->behavior == 0xD) {
-                        if (p->state.common.value6 > 0)
+                        if (p->state.common.sequenceTimer > 0)
                             return;
                     }
                     Armor_AimAtPlayer(p, ax, az, 0);
                     return;
                 }
             case 2:
-                if (p->state.common.counter <= 0) {
+                if (p->state.common.attackCooldown <= 0) {
                     ActorController_SetBehavior(p, 6);
-                    p->state.common.phase = 0;
+                    p->state.common.step = 0;
                 } else
                     ActorController_SetBehaviorIfFinished(p, 5);
                 return;
             case 3:
-                if (p->state.common.timer <= 0)
+                if (p->state.common.secondaryCooldown <= 0)
                     Armor_BeginCharge(p);
                 else {
                     if (p->flags & 2) {
@@ -177,15 +177,15 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
                 }
                 return;
             case 4:
-                if (p->state.common.counter <= 0) {
+                if (p->state.common.attackCooldown <= 0) {
                     ActorController_SetBehavior(p, 6);
-                    p->state.common.phase = 3;
+                    p->state.common.step = 3;
                 } else
                     ActorController_SetBehaviorIfFinished(p, 5);
                 return;
             case 5:
-                if (p->state.common.counter <= 0)
-                    p->state.common.phase = 0;
+                if (p->state.common.attackCooldown <= 0)
+                    p->state.common.step = 0;
                 else
                     ActorController_SetBehaviorIfFinished(p, 0x1D);
                 return;
@@ -195,7 +195,7 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
             ActorController_SetBehavior(p, 0x29);
             return;
         }
-        switch (p->state.common.phase) {
+        switch (p->state.common.step) {
             case 0:
                 if (p->flags & 2) {
                     ActorController_SetBehavior(p, 0xC);
@@ -230,10 +230,10 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
                     ActorController_SetBehaviorIfFinished(p, 2);
                 return;
             case 1:
-                if (p->state.common.counter <= 0) {
-                    p->state.common.phase = 0;
-                    p->state.common.value8 = 0;
-                    p->state.common.valueA = 0;
+                if (p->state.common.attackCooldown <= 0) {
+                    p->state.common.step = 0;
+                    p->state.common.modeTimer = 0;
+                    p->state.common.stepTimer = 0;
                     return;
                 } else {
                     if (p->behavior == 3) {
@@ -244,14 +244,14 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
                     return;
                 }
             case 2:
-                if (p->state.common.counter <= 0) {
+                if (p->state.common.attackCooldown <= 0) {
                     ActorController_SetBehavior(p, 6);
-                    p->state.common.phase = 0;
+                    p->state.common.step = 0;
                 } else
                     ActorController_SetBehaviorIfFinished(p, 5);
                 return;
             case 3:
-                if (p->state.common.timer <= 0)
+                if (p->state.common.secondaryCooldown <= 0)
                     Armor_BeginCharge(p);
                 else {
                     if (dx == 0) {
@@ -284,15 +284,15 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
                 }
                 return;
             case 4:
-                if (p->state.common.counter <= 0) {
+                if (p->state.common.attackCooldown <= 0) {
                     ActorController_SetBehavior(p, 6);
-                    p->state.common.phase = 3;
+                    p->state.common.step = 3;
                 } else
                     ActorController_SetBehaviorIfFinished(p, 5);
                 return;
             case 5:
-                if (p->state.common.counter <= 0)
-                    p->state.common.phase = 0;
+                if (p->state.common.attackCooldown <= 0)
+                    p->state.common.step = 0;
                 else
                     ActorController_SetBehaviorIfFinished(p, 0x1D);
                 return;

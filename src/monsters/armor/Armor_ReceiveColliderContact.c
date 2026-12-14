@@ -48,7 +48,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
         direction = (p->heading + ARMOR_CONTACT_REVERSE_FACING_BIAS) &
                     (ARMOR_CONTACT_FULL_TURN - ARMOR_CONTACT_CARDINAL_STEP);
     }
-    if (p->flags & SCENE_COMBAT_ACTOR_GUARDING) {
+    if (p->flags & ARMOR_FLAG_GUARDING) {
         if (contact->costFlags & 8) {
             ActorController_SetBehavior(p, 16);
             ActorPalette_Reset(p);
@@ -172,7 +172,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
         }
         if (contact->costFlags & 4)
             ActorMarker_EmitRingEffects(p);
-        if ((u8)(p->kind - 2) <= 1 && p->state.common.phase == 16) {
+        if ((u8)(p->kind - 2) <= 1 && p->state.common.step == 16) {
             knockback = 0;
         } else {
             if (critical)

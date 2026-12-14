@@ -29,17 +29,17 @@ static inline void SetAttackCategories(struct ContactCollider *c)
 
 void SceneCombatActor_ResetAttackMode(struct SceneCombatActor *actor)
 {
-    struct SceneCombatState saved = actor->state;
+    union SceneCombatState saved = actor->state;
     struct ContactCollider *a, *b;
     actor->state.common.savedAttack = saved.common.savedAttack;
     actor->state.common.savedDefense = saved.common.savedDefense;
-    actor->state.common.phase = 0;
-    actor->state.common.value6 = 0;
-    actor->state.common.value8 = 0;
+    actor->state.common.step = 0;
+    actor->state.common.sequenceTimer = 0;
+    actor->state.common.modeTimer = 0;
     actor->state.common.mode = 0;
-    actor->state.common.counter = 0;
-    actor->state.common.timer = 420;
-    actor->state.common.valueA = 0;
+    actor->state.common.attackCooldown = 0;
+    actor->state.common.secondaryCooldown = 420;
+    actor->state.common.stepTimer = 0;
     actor->attack = actor->state.common.savedAttack;
     actor->defense = actor->state.common.savedDefense;
     actor->colliderGroup.colliders[2].unknown3C = actor->defense;
@@ -72,12 +72,12 @@ void SceneCombatActor_ResetDefenseMode(struct SceneCombatActor *actor)
     struct ContactCollider *a, *b;
     actor->state.common.savedAttack = saved.savedAttack;
     actor->state.common.savedDefense = saved.savedDefense;
-    actor->state.common.phase = 0;
-    actor->state.common.value8 = 0;
-    actor->state.common.valueA = 0;
-    actor->state.common.counter = 0;
-    actor->state.common.timer = 0;
-    actor->state.common.value6 = 0;
+    actor->state.common.step = 0;
+    actor->state.common.modeTimer = 0;
+    actor->state.common.stepTimer = 0;
+    actor->state.common.attackCooldown = 0;
+    actor->state.common.secondaryCooldown = 0;
+    actor->state.common.sequenceTimer = 0;
     actor->attack = actor->state.common.savedAttack;
     actor->defense = actor->state.common.savedDefense;
     actor->colliderGroup.colliders[2].unknown3C = actor->defense;
