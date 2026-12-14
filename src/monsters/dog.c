@@ -906,17 +906,6 @@ static inline void Dog_ClearResponseFlags(void *object)
     actor->base.hitReactionFlags = 0;
 }
 
-static inline u32 *Dog_ResponseField(void *object, s16 offset)
-{
-    return (u32 *)((u8 *)object + offset);
-}
-
-static inline void Dog_WriteResponseWords(struct ChaseActor *actor, s32 value)
-{
-    *Dog_ResponseField(actor, (u32) & ((struct ChaseActor *)0)->base.hitAttributes) = value;
-    *Dog_ResponseField(actor, (u32) & ((struct ChaseActor *)0)->base.hitReactionFlags) = value;
-}
-
 static inline void Dog_CopyContactCost(struct ContactCollider *collider, struct ChaseActor *actor)
 {
     collider->cost = actor->base.reactionSoundVariant;
@@ -972,7 +961,8 @@ void Dog_OnItemContact(void *unused, struct ContactCollider *contact, struct Cha
     actor->base.hitOwners = 1;
     Dog_ClearResponseFlags(actor);
     responseValue = 0;
-    Dog_WriteResponseWords(actor, responseValue);
+    actor->base.hitAttributes = responseValue;
+    actor->base.hitReactionFlags = responseValue;
     Dog_CopyContactCost(&actor->base.colliderA, actor);
     actor->base.colliderA.responseParameter = 1;
     actor->base.colliderA.responseValue = 30;
