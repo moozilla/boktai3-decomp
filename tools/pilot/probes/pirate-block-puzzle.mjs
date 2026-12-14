@@ -192,11 +192,11 @@ export default {
           r = JSON.stringify(yield* clearRoom(p, { frames: n, done: q => !mine(q).length, target: q => nearest(q, mine(q)) }));
         } else if (b === 'bait') {
           // Walk up to the nearest foe of category c until its control is the close swing
-          // (SceneActorReaction_TickQueuedContact), then d = retreat (walk 600 away for 40
+          // (Skeleton_TickArmedContactAttack), then d = retreat (walk 600 away for 40
           // frames: the swing misses) or take (stand: the swing lands).
           const [, , , cat, how = 'retreat'] = op.split(':');
           const armed = q => nearest(q, foes(q).filter(e => (q.u16(e.id + 0x98) & 0xff) === Number(cat)));
-          const swinging = q => armed(q)?.tell === 'SceneActorReaction_TickQueuedContact';
+          const swinging = q => armed(q)?.tell === 'Skeleton_TickArmedContactAttack';
           // Close in only on steps the lookahead finds clear (no attack of Django's own).
           const got = yield* lookaheadFight(p, { target: () => null, frames: n, horizon: 40, done: swinging,
             approach: q => { const f = armed(q); return f && q.position && Math.hypot(f.x - q.position.x, f.z - q.position.z) > 200 ? toward(q.position, f) : null; } });

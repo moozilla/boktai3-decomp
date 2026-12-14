@@ -401,7 +401,7 @@ export const sceneObservers = {
   // the actor) and the player's life: the entry's behavior index (+0x2AA, behavior, indexes
   // behaviorCallbacks), position x and z (body.position, +0x5C and +0x60) and health (+0x9C).
   // In the 3998 Axe room the Axe is the only entry: behavior 0 is the fade-out attack, 1 the
-  // wait for its relocation (ActorGroup_ResetActivePhase), 3 the pursuit it resets to.
+  // wait for its relocation (Axe_EndSpinAttack), 3 the pursuit it resets to.
   'registry-actor-phase-v1': [
     scene,
     { name: 'playerLife', base: PLAYER0, offset: 0x424, bytes: 2, read: 'readUInt16LE' },

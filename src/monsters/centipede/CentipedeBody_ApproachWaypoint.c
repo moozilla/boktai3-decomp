@@ -28,7 +28,6 @@ void Anim_SetDurationScale(void *, u32);
 void Anim_SetFrameDurationScale(void *, u32);
 void Centipede_SelectWanderRoute(void *);
 void Centipede_AdvanceMotionPhase(void *, s32);
-void Centipede_UpdateSegmentPositions(void *, s32, s32);
 void Centipede_UpdateOscillation(void *, s32, s32);
 static inline u8 Approach(struct ChaseActor *actor, struct CentipedeRoute *route, s32 speed)
 {

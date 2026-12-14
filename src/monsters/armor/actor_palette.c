@@ -1,3 +1,4 @@
+#include "monsters/armor/armor_ai.h"
 #include "monsters/armor/actor_palette.h"
 
 void ArmorPalette_CopyKindBanks(struct ArmorPaletteController *controller, void *data, u32 first,
@@ -63,7 +64,7 @@ void Armor_BindPaletteBanks(struct SceneCombatActor *actor)
     u32 tag;
     u32 bank, otherBank;
 
-    if (actor->flags & 0x200)
+    if (actor->flags & ARMOR_FLAG_SECOND_FORM)
         index += 4;
     if (sArmorKindPaletteScripts[index] != 0) {
         struct ActorPaletteSource *asset =
@@ -76,7 +77,7 @@ void Armor_BindPaletteBanks(struct SceneCombatActor *actor)
     }
     bank = sArmorKindPaletteBanks[index];
     otherBank = sArmorKindAccentPaletteBanks[index];
-    if (actor->kind == 5) {
+    if (actor->kind == ARMOR_KIND_CLOUD_PLUS) {
         controller->bank = 6;
         controller->otherBank = 0xc;
     } else {
@@ -93,12 +94,12 @@ void Armor_BindPaletteBanks(struct SceneCombatActor *actor)
     actor->particleAnimation.paletteId = controller->bank + tag + 2;
     actor->particleAnimation.palette = controller->working[controller->bank + 2];
     switch (actor->kind) {
-        case 3:
-        case 5:
-        case 7:
-        case 9:
-        case 0xd:
-        case 0xf:
+        case ARMOR_KIND_EARTH_PLUS:
+        case ARMOR_KIND_CLOUD_PLUS:
+        case ARMOR_KIND_FLAME_PLUS:
+        case ARMOR_KIND_FROST_PLUS:
+        case ARMOR_KIND_DUAL_PLUS:
+        case ARMOR_KIND_DUAL_PLUS_REVERSED:
             actor->markerAnimation.paletteId = controller->otherBank + tag;
             actor->markerAnimation.palette = controller->working[controller->otherBank];
             break;
@@ -114,12 +115,12 @@ void Armor_InitPaletteController(struct SceneCombatActor *actor)
     struct ArmorPaletteController *controller;
     Armor_BindPaletteBanks(actor);
     switch (actor->kind) {
-        case 3:
-        case 5:
-        case 7:
-        case 9:
-        case 0xd:
-        case 0xf:
+        case ARMOR_KIND_EARTH_PLUS:
+        case ARMOR_KIND_CLOUD_PLUS:
+        case ARMOR_KIND_FLAME_PLUS:
+        case ARMOR_KIND_FROST_PLUS:
+        case ARMOR_KIND_DUAL_PLUS:
+        case ARMOR_KIND_DUAL_PLUS_REVERSED:
             ActorPalette_LoadScriptBanks(actor);
             break;
         default:
@@ -383,12 +384,12 @@ void Armor_StartAccentPaletteFade(struct SceneCombatActor *actor)
 {
     struct ArmorPaletteController *palette = &actor->paletteController;
     switch (actor->kind) {
-        case 3:
-        case 5:
-        case 7:
-        case 9:
-        case 0xd:
-        case 0xf:
+        case ARMOR_KIND_EARTH_PLUS:
+        case ARMOR_KIND_CLOUD_PLUS:
+        case ARMOR_KIND_FLAME_PLUS:
+        case ARMOR_KIND_FROST_PLUS:
+        case ARMOR_KIND_DUAL_PLUS:
+        case ARMOR_KIND_DUAL_PLUS_REVERSED:
             if (palette->update == 0) {
                 ArmorPalette_BeginEffect(palette, Palette_UpdatePulseFade, NULL);
             }

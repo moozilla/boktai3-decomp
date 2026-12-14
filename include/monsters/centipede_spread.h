@@ -6,7 +6,7 @@
 
 extern s16 gSineTable[];
 s32 Div(s32, s32);
-void Centipede_UpdateSegmentPositions(void *, s32, s32);
+void Centipede_UpdateSegmentPositions(struct ChaseActor *actor, s32 divisor, s32 threshold);
 static inline u8 CentipedeSpread_Take(u8 *p)
 {
     if (*p) {

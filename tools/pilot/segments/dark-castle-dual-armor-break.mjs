@@ -6,7 +6,7 @@ const type = armorType(12);
 // Bank 0062: the Dual Armor (kind 12, 2,256 HP, guard threshold 1,128). Sword contacts
 // under the lookahead take it below half, which breaks the plating (behavior 14, action 17
 // clears bit 0 of +0xB32); the broken kind 12 runs the white fade (behavior 41,
-// `Armor_UpdateWhiteFadeSequence`) and its second attack set, then falls to the sword.
+// `Armor_BehaviorFormChange`) and its second attack set, then falls to the sword.
 export default {
   id: 'dark-castle-dual-armor-break',
   title: 'Dark Castle - Dual Armor broken and defeated',

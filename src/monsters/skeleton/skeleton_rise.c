@@ -166,7 +166,7 @@ void Skeleton_UpdateDelayedArrival(struct ChaseActor *actor)
     if (SceneActorReaction_BeginContactResponse(actor))
         return;
     if ((s32)actor->base.stateTimer > 60) {
-        if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
+        if (SceneActorChase_QueryMotionFlags(actor, SCENE_ACTOR_MOTION_GATE_CONTROL)) {
             SceneActorChase_SetState(actor, 0, 0, 12);
             SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
             SceneActorChase_ArriveWithDirectFallback(actor);

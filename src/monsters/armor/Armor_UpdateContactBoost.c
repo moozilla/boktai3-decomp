@@ -1,3 +1,4 @@
+#include "monsters/armor/armor_ai.h"
 #include "global.h"
 #include "scene/collision/contact_collider.h"
 
@@ -80,8 +81,8 @@ void Armor_UpdateContactBoost(struct ArmorActor *p, s32 amount, u32 flags)
             p->timer = 90;
             p->contactAccumulated = 0;
             p->contactTimer = 0;
-            ActorController_SetBehavior(p, 1);
-            p->behaviorPhase = 255;
+            ActorController_SetBehavior(p, ARMOR_BEHAVIOR_IDLE_RELEASED);
+            p->behaviorPhase = ARMOR_PHASE_DONE;
             break;
     }
 }

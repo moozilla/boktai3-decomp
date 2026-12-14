@@ -25,10 +25,10 @@ static inline s32 Armor_GroundHeight(const struct ContactPosition *position)
     u32 kind = properties->shapeAndHeight >> 4;
     s32 height = (properties->shapeAndHeight & 15) << 8;
     switch (kind) {
-        case 1:
+        case ARMOR_KIND_IRON:
             height -= ((const u8 *)position)[4];
             break;
-        case 2:
+        case ARMOR_KIND_EARTH:
             height -= ((const u8 *)position)[0];
             break;
     }
@@ -80,77 +80,78 @@ s32 Armor_Update(struct SceneCombatActor *actor)
     while (count > 0) {
         switch (*(u16 *)message->data) {
             case 0:
-                if (actor->flags & 0x8000) {
-                    actor->flags &= 0x73FF;
-                    if (actor->behavior == 0x2C) {
-                        ActorController_SetBehavior(actor, 0x2D);
+                if (actor->flags & ARMOR_FLAG_SCRIPTED) {
+                    actor->flags &=
+                        ~(ARMOR_FLAG_SPRITE_MODE | ARMOR_FLAG_HIDDEN | ARMOR_FLAG_SCRIPTED);
+                    if (actor->behavior == ARMOR_BEHAVIOR_INTRO_HOLD) {
+                        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_INTRO);
                     } else {
-                        ActorController_SetBehavior(actor, 1);
-                        actor->behaviorPhase = 0xFF;
+                        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_IDLE_RELEASED);
+                        actor->behaviorPhase = ARMOR_PHASE_DONE;
                     }
-                    actor->colliderGroup.colliders[1].flags &= 0xFFFB;
-                    actor->colliderGroup.colliders[2].flags &= 0xFFFB;
+                    actor->colliderGroup.colliders[1].flags &= ~CONTACT_COLLIDER_DISABLED;
+                    actor->colliderGroup.colliders[2].flags &= ~CONTACT_COLLIDER_DISABLED;
                     MotionTarget_ClearFlag(&actor->colliderGroup.motionTarget,
                                            MOTION_TARGET_UNAVAILABLE);
                 }
                 break;
             case 1:
-                if (!(actor->flags & 0x8000)) {
-                    actor->flags |= 0x8000;
-                    ActorController_SetBehavior(actor, 0);
-                    actor->colliderGroup.colliders[1].flags |= 4;
-                    actor->colliderGroup.colliders[2].flags |= 4;
+                if (!(actor->flags & ARMOR_FLAG_SCRIPTED)) {
+                    actor->flags |= ARMOR_FLAG_SCRIPTED;
+                    ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_IDLE);
+                    actor->colliderGroup.colliders[1].flags |= CONTACT_COLLIDER_DISABLED;
+                    actor->colliderGroup.colliders[2].flags |= CONTACT_COLLIDER_DISABLED;
                     MotionTarget_SetFlag(&actor->colliderGroup.motionTarget,
                                          MOTION_TARGET_UNAVAILABLE);
                 }
                 break;
             case 2:
-                if (actor->flags & 0x8000) {
-                    actor->flags &= 0xF3FF;
-                    if (actor->behavior == 0x2C)
-                        ActorController_SetBehavior(actor, 0x2D);
+                if (actor->flags & ARMOR_FLAG_SCRIPTED) {
+                    actor->flags &= ~(ARMOR_FLAG_SPRITE_MODE | ARMOR_FLAG_HIDDEN);
+                    if (actor->behavior == ARMOR_BEHAVIOR_INTRO_HOLD)
+                        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_INTRO);
                 }
                 break;
             case 3:
-                if (!(actor->flags & 0x1000)) {
-                    actor->flags |= 0x1000;
-                    actor->colliderGroup.colliders[1].flags |= 4;
-                    actor->colliderGroup.colliders[2].flags |= 4;
+                if (!(actor->flags & ARMOR_FLAG_FROZEN)) {
+                    actor->flags |= ARMOR_FLAG_FROZEN;
+                    actor->colliderGroup.colliders[1].flags |= CONTACT_COLLIDER_DISABLED;
+                    actor->colliderGroup.colliders[2].flags |= CONTACT_COLLIDER_DISABLED;
                     MotionTarget_SetFlag(&actor->colliderGroup.motionTarget,
                                          MOTION_TARGET_UNAVAILABLE);
                 }
                 break;
             case 4:
-                if (actor->flags & 0x1000)
-                    actor->flags &= 0xEFFF;
+                if (actor->flags & ARMOR_FLAG_FROZEN)
+                    actor->flags &= ~ARMOR_FLAG_FROZEN;
                 break;
         }
         count--;
         message++;
     }
 
-    if (actor->flags & 0x1000)
+    if (actor->flags & ARMOR_FLAG_FROZEN)
         return 0;
 
     if (actor->contactCooldown > 0)
         actor->contactCooldown--;
-    if (actor->flags & 0x8000)
+    if (actor->flags & ARMOR_FLAG_SCRIPTED)
         Armor_ApplySceneCommands(actor);
     else
         Armor_DispatchTypeUpdate(actor);
     Armor_DispatchBehaviorUpdate(actor);
     ActorController_UpdateAnimation(actor);
 
-    if (actor->flags & 0x40) {
+    if (actor->flags & ARMOR_FLAG_RECOIL) {
         actor->body.motion.x += actor->recoil.x;
         actor->body.motion.z += actor->recoil.z;
         Armor_Decay(&actor->recoil.x);
         Armor_Decay(&actor->recoil.z);
         if (actor->recoil.x == 0 && actor->recoil.z == 0)
-            actor->flags &= 0xFFBF;
+            actor->flags &= ~ARMOR_FLAG_RECOIL;
     }
 
-    if (actor->flags & 0x60) {
+    if (actor->flags & (ARMOR_FLAG_MOVING | ARMOR_FLAG_RECOIL)) {
         if (Armor_MovementProbe(&actor->body) == NULL)
             SceneBody_SetMovementProbe(&actor->body, &actor->probeFlags, 0x40, 0x40);
     } else if (Armor_MovementProbe(&actor->body) != NULL) {
@@ -165,11 +166,11 @@ s32 Armor_Update(struct SceneCombatActor *actor)
 
     if (Armor_MovementProbe(&actor->body) != NULL) {
         if (actor->probeFlags & 1)
-            actor->flags |= 0x10;
+            actor->flags |= ARMOR_FLAG_BLOCKED;
         else
-            actor->flags &= 0xFFEF;
+            actor->flags &= ~ARMOR_FLAG_BLOCKED;
     } else {
-        actor->flags &= 0xFFEF;
+        actor->flags &= ~ARMOR_FLAG_BLOCKED;
     }
 
     if (Armor_MovementProbe(&actor->body) == NULL) {

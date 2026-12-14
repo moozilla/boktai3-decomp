@@ -11,18 +11,18 @@ void ActorController_CompleteMotionTransition(struct SceneCombatActor *actor)
     if (actor->actionPhase == 0) {
         Armor_SetAnimationFromStart(
             actor, &sActorControllerStopAnimations[((actor->heading + 0x60) >> 6) & 3]);
-        actor->actionPhase = 255;
+        actor->actionPhase = ARMOR_PHASE_DONE;
         actor->actionReady = 1;
         SceneCombatActor_SelectFirstCollider(actor);
-        actor->flags &= ~0x20;
+        actor->flags &= ~ARMOR_FLAG_MOVING;
 
         switch (actor->kind) {
-            case 3:
-            case 5:
-            case 7:
-            case 9:
-            case 13:
-            case 15:
+            case ARMOR_KIND_EARTH_PLUS:
+            case ARMOR_KIND_CLOUD_PLUS:
+            case ARMOR_KIND_FLAME_PLUS:
+            case ARMOR_KIND_FROST_PLUS:
+            case ARMOR_KIND_DUAL_PLUS:
+            case ARMOR_KIND_DUAL_PLUS_REVERSED:
                 ActorPalette_DisableCallbacks((void *)actor);
                 break;
         }

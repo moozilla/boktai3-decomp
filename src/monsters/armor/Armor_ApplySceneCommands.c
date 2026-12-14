@@ -1,3 +1,4 @@
+#include "monsters/armor/armor_ai.h"
 #include "scene/actor/scene_event_dispatch.h"
 // confidence=low: applies queued scene commands to the armor actor (behavior, attachments, flags).
 
@@ -31,26 +32,26 @@ void Armor_ApplySceneCommands(u8 *arg)
         s16 *m = (void *)command;
         SceneMessages_SetPendingTrigger(q, command);
         switch (command->kind) {
-            case 1:
-                ActorController_SetBehavior(arg, 0x2a);
+            case ARMOR_KIND_IRON:
+                ActorController_SetBehavior(arg, ARMOR_BEHAVIOR_SCRIPTED_TURN);
                 {
                     u32 v = (((u8)m[4] + 5) & 7) << 5;
                     *(arg + 0xB3A) = v & 0xc0;
                 }
                 break;
-            case 2:
-                ActorController_SetBehavior(arg, 0);
+            case ARMOR_KIND_EARTH:
+                ActorController_SetBehavior(arg, ARMOR_BEHAVIOR_IDLE);
                 {
                     u32 v = (((u8)m[4] + 5) & 7) << 5;
                     *(arg + 0xB39) = v & 0xc0;
                 }
                 Trigger_ConsumePending((arg + 0xADC), 1);
                 break;
-            case 14:
-                ActorController_SetBehavior(arg, 0x2d);
+            case ARMOR_KIND_DUAL_REVERSED:
+                ActorController_SetBehavior(arg, ARMOR_BEHAVIOR_INTRO);
                 Trigger_ConsumePending((arg + 0xADC), 1);
                 break;
-            case 3: {
+            case ARMOR_KIND_EARTH_PLUS: {
                 s32 a = m[4];
                 s32 b = m[5];
                 s32 c = m[6];
@@ -94,15 +95,15 @@ void Armor_ApplySceneCommands(u8 *arg)
                 Trigger_ConsumePending((arg + 0xADC), 1);
                 break;
             }
-            case 12:
+            case ARMOR_KIND_DUAL:
                 if (m[4] != 0)
                     SETF(arg);
                 else
                     *(u16 *)(arg + 0xB32) &= 0xFBFF;
                 Trigger_ConsumePending((arg + 0xADC), 1);
                 break;
-            case 13:
-                ActorController_SetBehavior(arg, 0x2b);
+            case ARMOR_KIND_DUAL_PLUS:
+                ActorController_SetBehavior(arg, ARMOR_BEHAVIOR_SCRIPTED_VISIBILITY);
                 if (m[4] != 0) {
                     {
                         u32 *w = (u32 *)(arg + 0xB4);
@@ -122,7 +123,7 @@ void Armor_ApplySceneCommands(u8 *arg)
                     *(arg + 0xB3E) = v;
                 }
                 break;
-            case 15: {
+            case ARMOR_KIND_DUAL_PLUS_REVERSED: {
                 u16 v = m[4];
                 *(u16 *)(arg + 0x48) = v;
             }

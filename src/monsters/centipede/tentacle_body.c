@@ -88,7 +88,7 @@ void CentipedeBody_UpdateHiddenTransition(struct ChaseActor *actor, s32 frame, u
         ActorShadow_Disable(actor->base.shadow);
     } else if (frame > 0x1A) {
         SceneActorAnimation_SelectDirectionalEntry(actor, 9);
-        SceneActorChase_SetControl(actor, ActorTrail_RestoreSavedState, 13);
+        SceneActorChase_SetControl(actor, Centipede_UpdateReappear, 13);
     } else {
         actor->base.restart = 0;
     }
@@ -103,7 +103,7 @@ static inline u8 CentipedeBody_IsAnimationReady(struct ChaseActor *actor)
     return actor->base.restart;
 }
 
-void ActorTrail_RestoreSavedState(struct ChaseActor *actor)
+void Centipede_UpdateReappear(struct ChaseActor *actor)
 {
     s32 health;
     struct DisplaySequenceState *sequence;
@@ -117,7 +117,7 @@ void ActorTrail_RestoreSavedState(struct ChaseActor *actor)
         Sound_PlaySong(0xEE);
     if (!CentipedeBody_IsAnimationReady(actor))
         return;
-    ActorTrail_ResetAtSavedPosition(actor);
+    Centipede_ResetAtSavedPosition(actor);
     actor->base.behaviorFlags = actor->base.saved.behaviorFlags;
     actor->base.statusFlags = actor->base.saved.statusFlags;
     actor->base.body.direction = actor->base.saved.direction;
@@ -183,7 +183,7 @@ void CentipedeBody_UpdateSpreadWindup(struct ChaseActor *actor)
     }
     ZeroFill8(&actor->base.secondaryMotion);
     {
-        u32 count = body->spreadStage;
+        u32 count = body->remainingSegments;
         threshold = 200;
         if (count > 3)
             threshold = 300;
@@ -210,28 +210,28 @@ void CentipedeBody_UpdateSpreadWindup(struct ChaseActor *actor)
                 !CentipedeSpread_Test(&body->segments[segmentIndex], 5)) {
                 switch (activeSegment) {
                     case 0:
-                        body->segments[segmentIndex].position.x =
+                        body->segments[segmentIndex].sprite.position.x =
                             actor->base.body.position.x -
                             SceneRoute_ScaleComponent(
                                 gSineTable[(actor->base.body.direction + 64) & 255] * 54);
-                        body->segments[segmentIndex].position.z =
+                        body->segments[segmentIndex].sprite.position.z =
                             actor->base.body.position.z -
                             SceneRoute_ScaleComponent(gSineTable[actor->base.body.direction] *
                                                       54);
                         break;
                     case 1:
-                        body->segments[segmentIndex].position.x =
+                        body->segments[segmentIndex].sprite.position.x =
                             actor->base.body.position.x -
                             SceneRoute_ScaleComponent(
                                 gSineTable[(actor->base.body.direction + 64) & 255] * 20);
-                        body->segments[segmentIndex].position.z =
+                        body->segments[segmentIndex].sprite.position.z =
                             actor->base.body.position.z -
                             SceneRoute_ScaleComponent(gSineTable[actor->base.body.direction] *
                                                       20);
                         break;
                     default:
-                        body->segments[segmentIndex].position.x = actor->base.body.position.x;
-                        body->segments[segmentIndex].position.z = actor->base.body.position.z;
+                        body->segments[segmentIndex].sprite.position.x = actor->base.body.position.x;
+                        body->segments[segmentIndex].sprite.position.z = actor->base.body.position.z;
                         break;
                 }
                 activeSegment++;
@@ -274,24 +274,24 @@ void CentipedeBody_UpdateSpreadRelease(struct ChaseActor *actor, s32 frame)
                                         actor->base.body.motion, segmentIndex + 1);
             switch (activeSegment) {
                 case 0:
-                    body->segments[segmentIndex].position.x =
+                    body->segments[segmentIndex].sprite.position.x =
                         actor->base.body.position.x -
                         SceneRoute_ScaleComponent(gSineTable[(*direction + 64) & 255] * 54);
-                    body->segments[segmentIndex].position.z =
+                    body->segments[segmentIndex].sprite.position.z =
                         actor->base.body.position.z -
                         SceneRoute_ScaleComponent(gSineTable[*direction] * 54);
                     break;
                 case 1:
-                    body->segments[segmentIndex].position.x =
+                    body->segments[segmentIndex].sprite.position.x =
                         actor->base.body.position.x -
                         SceneRoute_ScaleComponent(gSineTable[(*direction + 64) & 255] * 20);
-                    body->segments[segmentIndex].position.z =
+                    body->segments[segmentIndex].sprite.position.z =
                         actor->base.body.position.z -
                         SceneRoute_ScaleComponent(gSineTable[*direction] * 20);
                     break;
                 default:
-                    body->segments[segmentIndex].position.x = actor->base.body.position.x;
-                    body->segments[segmentIndex].position.z = actor->base.body.position.z;
+                    body->segments[segmentIndex].sprite.position.x = actor->base.body.position.x;
+                    body->segments[segmentIndex].sprite.position.z = actor->base.body.position.z;
                     break;
             }
             activeSegment++;
@@ -334,7 +334,7 @@ void CentipedeBody_UpdateSpreadPreparation(struct ChaseActor *actor)
         SceneRoute_ScaleComponent(gSineTable[(angle + 64) & 255] * speed);
     actor->base.body.motion.z += SceneRoute_ScaleComponent(gSineTable[angle] * speed);
     Centipede_UpdateSegmentPositions(actor, 10, 0x1000);
-    ActorTrail_ApplyAngularOffsets(actor, 20, 24, 0);
+    Centipede_SwaySegments(actor, 20, 24, 0);
 }
 
 // confidence=low: spreads the body's segments out from the actor's position, then attacks.
@@ -372,24 +372,24 @@ void CentipedeBody_UpdateChargeSpread(struct ChaseActor *actor, s32 frame)
                                         actor->base.body.motion, segmentIndex + 1);
             switch (activeSegment) {
                 case 0:
-                    body->segments[segmentIndex].position.x =
+                    body->segments[segmentIndex].sprite.position.x =
                         (u16)actor->base.body.position.x -
                         SceneRoute_ScaleComponent(gSineTable[(*direction + 64) & 255] * 54);
-                    body->segments[segmentIndex].position.z =
+                    body->segments[segmentIndex].sprite.position.z =
                         (u16)actor->base.body.position.z -
                         SceneRoute_ScaleComponent(gSineTable[*direction] * 54);
                     break;
                 case 1:
-                    body->segments[segmentIndex].position.x =
+                    body->segments[segmentIndex].sprite.position.x =
                         (u16)actor->base.body.position.x -
                         SceneRoute_ScaleComponent(gSineTable[(*direction + 64) & 255] * 20);
-                    body->segments[segmentIndex].position.z =
+                    body->segments[segmentIndex].sprite.position.z =
                         (u16)actor->base.body.position.z -
                         SceneRoute_ScaleComponent(gSineTable[*direction] * 20);
                     break;
                 default:
-                    body->segments[segmentIndex].position.x = (u16)actor->base.body.position.x;
-                    body->segments[segmentIndex].position.z = (u16)actor->base.body.position.z;
+                    body->segments[segmentIndex].sprite.position.x = (u16)actor->base.body.position.x;
+                    body->segments[segmentIndex].sprite.position.z = (u16)actor->base.body.position.z;
                     break;
             }
             activeSegment++;
@@ -428,7 +428,7 @@ void CentipedeBody_BeginDirectedAttack(struct ChaseActor *actor)
     }
     CentipedeBody_GetDirectionFrame(*direction, &variant, &flags);
     CentipedeBody_SelectAnimation((void *)actor, entry[14].value, variant, flags);
-    ActorTrail_ApplyAngularOffsets(actor, 18, 6, 0);
+    Centipede_SwaySegments(actor, 18, 6, 0);
     CentipedeBody_RefreshDirectionalAnimations(actor->base.context, 15);
     mask = 16;
     if ((*attackFlags) & mask) {

@@ -1,17 +1,15 @@
 #include "global.h"
 #include "engine/engine.h"
+#include "monsters/armor/armor_part_queue.h"
 
-struct ArmorSpriteColliderPart {
-    u8 sprite[0x9C];
-    u8 collider[0x1E4 - 0x9C];
-};
-
-void Armor_DestroySpriteColliders(struct ArmorSpriteColliderPart *parts)
+/* Remove each part's sprite and body collider. The attack collider at 0x48 is not removed
+ * here. */
+void Armor_DestroySpriteColliders(struct ArmorLaunchGroup *group)
 {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        Sprite_Remove(parts[i].sprite);
-        Collider_Remove(parts[i].collider);
+        Sprite_Remove(&group->parts[i]);
+        Collider_Remove(&group->parts[i].bodyCollider);
     }
 }

@@ -14,12 +14,12 @@ void ActorController_UpdateRetreatMotion(struct SceneCombatActor *actor)
             actor->actionReady = 0;
             actor->anim.durationScale = 12;
             SceneCombatActor_SelectFirstCollider(actor);
-            actor->flags |= 0x20;
+            actor->flags |= ARMOR_FLAG_MOVING;
             /* fall through */
         case 1:
             ActorController_SetMotion(&actor->body.motion, (actor->heading + 0x80) & 255, 20);
             if (actor->animationComplete) {
-                actor->actionPhase = 0xFF;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
             }
             break;
@@ -38,11 +38,11 @@ void ActorController_UpdateTimedMotion(struct SceneCombatActor *actor)
             actor->actionReady = 0;
             ActorController_SelectDefenseColliders(actor);
             MotionTarget_SetFlag(&actor->colliderGroup.motionTarget, MOTION_TARGET_UNAVAILABLE);
-            actor->flags |= 0x20;
+            actor->flags |= ARMOR_FLAG_MOVING;
         } break;
         case 1:
             if (actor->actionCounter > 9) {
-                actor->actionPhase = 0xFF;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
             }
             break;

@@ -5,8 +5,8 @@ import path from 'node:path';
 import { compare, loadMovie, playPort, playRom, verifySamples } from './movie.mjs';
 
 const DEFEAT = 0x080bd1f0; // Skeleton_UpdateDefeat
-const HIDDEN = 0x080bb7bc; // SceneActorReaction_TickHiddenTimeout
-const RESTORE = 0x080bb924; // Actor_RestoreSnapshot
+const HIDDEN = 0x080bb7bc; // Skeleton_UpdateDownedWait
+const RESTORE = 0x080bb924; // Skeleton_RestoreAfterHurt
 const RESET = 0x080772c0; // SceneActorPlacement_ResetActorState
 const ANIMATION = 0x08076034; // SceneActorAnimation_SelectDirectionalEntry
 const ANIMATION_RETURNS = [0x080bd235, 0x080bb823, 0x080bb969];

@@ -22,7 +22,7 @@ void Centipede_TargetMarkedSegment(struct ChaseActor *actor)
     if (found != 0xff) {
         u32 mask = 1;
         if (SceneActorChase_TestField(&context->attackFlags, mask)) {
-            context->markedSegmentBody.position = context->segments[found].position;
+            context->markedSegmentBody.position = context->segments[found].sprite.position;
             context->markedSegmentBody.sprite = &context->segments[found];
         }
     }
