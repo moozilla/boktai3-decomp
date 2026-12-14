@@ -40,19 +40,19 @@ enum LunFlag {
  * Lun_TryLatchOnPlayer latches only when the gap to the player is within LUN_LATCH_REACH of it.
  * The low height is used while Lun_IsPlayerLow (interaction mode 5 during a passage) or the
  * player's action mode is 4; what those stances are on screen was not checked. */
-#define LUN_HOVER_HEIGHT 0x104
+#define LUN_HOVER_HEIGHT     0x104
 #define LUN_HOVER_HEIGHT_LOW 0x3C
-#define LUN_LATCH_REACH 0x20
+#define LUN_LATCH_REACH      0x20
 /* The height a Lun waits at before it starts to wander (Lun_WaitThenWander). */
 #define LUN_WANDER_HEIGHT 240
 
 /* State 0, phase 0 (RoomActor.actionCallbacks = sLunActionHandlers). */
 enum LunAction {
-    LUN_ACTION_WAIT = 0,      /* Lun_WaitThenWander: rise, wait a second, pick a route point */
-    LUN_ACTION_TURN = 1,      /* Lun_TurnToDestination: turn, then wander or chase */
-    LUN_ACTION_WANDER = 2,    /* Lun_Wander: float along a curve between route points */
-    LUN_ACTION_THROWN = 3,    /* Lun_UpdateThrownOff: flung off the player */
-    LUN_ACTION_RECOVER = 4,   /* Lun_UpdateRecovery: blink on the ground, then rise again */
+    LUN_ACTION_WAIT = 0,    /* Lun_WaitThenWander: rise, wait a second, pick a route point */
+    LUN_ACTION_TURN = 1,    /* Lun_TurnToDestination: turn, then wander or chase */
+    LUN_ACTION_WANDER = 2,  /* Lun_Wander: float along a curve between route points */
+    LUN_ACTION_THROWN = 3,  /* Lun_UpdateThrownOff: flung off the player */
+    LUN_ACTION_RECOVER = 4, /* Lun_UpdateRecovery: blink on the ground, then rise again */
 };
 
 /* State 0, phase 1: the alert reaction (RoomActor.alertCallbacks = sLunAlertHandlers). */
@@ -80,21 +80,21 @@ enum LunAnimationSlot {
 
 /* The kind argument of SceneActorChase_SetControl for Lun's own controls. */
 enum LunControlKind {
-    LUN_CONTROL_DRIFT = 1,           /* onAlternateEntry, Lun_UpdateDriftPose */
-    LUN_CONTROL_TURN = 2,            /* onEntry, Lun_TurnTowardNextDirection */
-    LUN_CONTROL_ALERT = 10,          /* Lun_UpdateAlertPose */
-    LUN_CONTROL_HIT_RECOVERY = 20,   /* Lun_RecoverFromHit */
-    LUN_CONTROL_LATCHED = 0x23,      /* Lun_UpdateLatched */
-    LUN_CONTROL_THROWN = 0x24,       /* Lun_ShowThrownPose */
+    LUN_CONTROL_DRIFT = 1,         /* onAlternateEntry, Lun_UpdateDriftPose */
+    LUN_CONTROL_TURN = 2,          /* onEntry, Lun_TurnTowardNextDirection */
+    LUN_CONTROL_ALERT = 10,        /* Lun_UpdateAlertPose */
+    LUN_CONTROL_HIT_RECOVERY = 20, /* Lun_RecoverFromHit */
+    LUN_CONTROL_LATCHED = 0x23,    /* Lun_UpdateLatched */
+    LUN_CONTROL_THROWN = 0x24,     /* Lun_ShowThrownPose */
 };
 
 /* Lun's class fields past the room actor (Lun_Create allocates 0x44C bytes). */
 struct Lun {
     struct RoomActor base;
-    u32 flags;         /* enum LunFlag */
-    u8 drainPeriod;    /* keyword 'P' byte 0: frames between drains while latched */
-    u8 shakeOffTurns;  /* keyword 'P' byte 1: facing changes that shake it off */
-    u16 effectBuildup; /* Burrnun/Chillun: buildup to the next status effect (over 100) */
+    u32 flags;             /* enum LunFlag */
+    u8 drainPeriod;        /* keyword 'P' byte 0: frames between drains while latched */
+    u8 shakeOffTurns;      /* keyword 'P' byte 1: facing changes that shake it off */
+    u16 effectBuildup;     /* Burrnun/Chillun: buildup to the next status effect (over 100) */
     u16 spawnGroundHeight; /* ground height under keyword 'p' (written, never read) */
     u8 unknown3DE[2];
     u16 curveTime; /* 0-1024 along the current curve, in steps of 128 */

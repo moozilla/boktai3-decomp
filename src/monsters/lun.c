@@ -56,8 +56,8 @@ static inline void Lun_SetState(struct ChaseActor *actor, u32 state, u8 phase, u
 
 static inline u32 Lun_TestFlags(struct ChaseActor *actor, u8 mask)
 {
-    struct Lun *context = actor->base.context;
-    return SceneActorPlacement_TestValue(context->flags, mask);
+    struct Lun *lun = actor->base.context;
+    return SceneActorPlacement_TestValue(lun->flags, mask);
 }
 
 /* The player stance that lowers the hover (see LUN_HOVER_HEIGHT_LOW). */
@@ -500,12 +500,12 @@ void Lun_UpdateHitKnockback(struct ChaseActor *actor, s32 frame)
             if (actor->base.motionFlags & strongHit) {
                 MonsterInit_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
                 SceneActorChase_SetControl(actor, Lun_RecoverFromHit, LUN_CONTROL_HIT_RECOVERY);
-                Lun_KeepMotionFlags((struct SceneActorReactionMotionFlags *)&actor->base.motionFlags,
-                                    ~8);
+                Lun_KeepMotionFlags(
+                    (struct SceneActorReactionMotionFlags *)&actor->base.motionFlags, ~8);
                 actor->base.animationDurationScale = 64;
             } else if (lun->chaseTimer) {
-                Lun_SetMotionFlags(0x100,
-                                   (struct SceneActorReactionMotionFlags *)&actor->base.motionFlags);
+                Lun_SetMotionFlags(
+                    0x100, (struct SceneActorReactionMotionFlags *)&actor->base.motionFlags);
                 lun->chaseTimer = lun->chaseDuration;
                 Lun_BeginCurveTo(actor, &gPlayers[0]->position);
                 MonsterInit_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, LUN_BEHAVIOR_CHASE);
@@ -841,8 +841,8 @@ void Lun_UpdateThrownOff(struct ChaseActor *actor)
 }
 
 static void *sLunActionHandlers[] = {
-    [LUN_ACTION_WAIT] = Lun_WaitThenWander,     [LUN_ACTION_TURN] = Lun_TurnToDestination,
-    [LUN_ACTION_WANDER] = Lun_Wander,           [LUN_ACTION_THROWN] = Lun_UpdateThrownOff,
+    [LUN_ACTION_WAIT] = Lun_WaitThenWander,    [LUN_ACTION_TURN] = Lun_TurnToDestination,
+    [LUN_ACTION_WANDER] = Lun_Wander,          [LUN_ACTION_THROWN] = Lun_UpdateThrownOff,
     [LUN_ACTION_RECOVER] = Lun_UpdateRecovery,
 };
 
@@ -890,7 +890,8 @@ void Lun_UpdateHoverHeight(struct ChaseActor *actor)
         if (SceneActorPlacement_TestValue(lun->flags, mask))
             return;
     }
-    if ((u8)(actor->base.controlKind - LUN_CONTROL_LATCHED) <= LUN_CONTROL_THROWN - LUN_CONTROL_LATCHED) {
+    if ((u8)(actor->base.controlKind - LUN_CONTROL_LATCHED) <=
+        LUN_CONTROL_THROWN - LUN_CONTROL_LATCHED) {
         Lun_SetHeightFromGround(actor);
         return;
     }
@@ -1654,92 +1655,95 @@ u32 Route_GetCurrentPointFacing(void *);
 
 void Lun_InstallAlertTable(struct ChaseActor *actor);
 
-#define SV(d) MonsterInit_ReadWord(d)
-
-static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0)
+static inline void MonsterInit_InitializeBody(struct ChaseActor *actor)
 {
-    struct SceneActorBody *body = &arg0->base.body;
+    struct SceneActorBody *body = &actor->base.body;
     struct ContactPosition origin;
-    s32 mode, r4v, r6v, r3v;
+    s32 mode, attachmentRestart, attachmentLimit, restart;
     s32 initialHealth, scriptVariant;
-    arg0->base.behaviorFlags = 0;
-    arg0->base.statusFlags = 0;
-    arg0->base.enabled = 0;
-    arg0->base.bounceTenths = 8;
-    arg0->base.placementFlags = Script_GetKeywordValue(0x4D, 0);
+    actor->base.behaviorFlags = 0;
+    actor->base.statusFlags = 0;
+    actor->base.enabled = 0;
+    actor->base.bounceTenths = 8;
+    actor->base.placementFlags = Script_GetKeywordValue('M', 0);
     ZeroFill8(&origin);
-    mode = Script_GetKeywordValue(0x4E, 0);
+    mode = Script_GetKeywordValue('N', 0);
 
-    MonsterInit_ReadTargeting(&MonsterInit_ReadAttacks(arg0)->base.tracking);
+    MonsterInit_ReadTargeting(&MonsterInit_ReadAttacks(actor)->base.tracking);
 
-    if (Script_SeekToKeyword(0x6C)) {
-        r6v = MonsterInit_ReadWord(0x12C);
-        r4v = MonsterInit_ReadWord(0x12C);
+    if (Script_SeekToKeyword('l')) {
+        attachmentLimit = MonsterInit_ReadWord(0x12C);
+        attachmentRestart = MonsterInit_ReadWord(0x12C);
     } else {
-        r6v = 0;
-        r4v = 0;
+        attachmentLimit = 0;
+        attachmentRestart = 0;
     }
 
-    if (Script_GetKeywordValue(0x62, 0))
-        MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.findScript = (u16)Script_GetKeywordValue(0x46, 0);
-    arg0->base.scriptId = (u16)Script_GetKeywordValue(0x52, 0);
+    if (Script_GetKeywordValue('b', 0))
+        MonsterInit_SetStatusFlags(actor, 0x200);
+    actor->base.findScript = (u16)Script_GetKeywordValue('F', 0);
+    actor->base.scriptId = (u16)Script_GetKeywordValue('R', 0);
 
-    if (Script_SeekToKeyword(0x41)) {
-        arg0->base.defaultHealth = MonsterInit_ReadHalfword(0);
-        arg0->base.field9E = MonsterInit_ReadByte(0);
-        arg0->base.defense = MonsterInit_ReadByte(0);
-        arg0->base.contactReward = MonsterInit_ReadByte(0);
-        arg0->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        arg0->base.fieldA4 = MonsterInit_ReadHalfword(0);
+    if (Script_SeekToKeyword('A')) {
+        actor->base.defaultHealth = MonsterInit_ReadHalfword(0);
+        actor->base.field9E = MonsterInit_ReadByte(0);
+        actor->base.defense = MonsterInit_ReadByte(0);
+        actor->base.contactReward = MonsterInit_ReadByte(0);
+        actor->base.fieldA2 = MonsterInit_ReadHalfword(0);
+        actor->base.fieldA4 = MonsterInit_ReadHalfword(0);
     }
 
-    initialHealth = MonsterInit_GetInitialHealth(arg0);
-    r3v = r4v;
-    arg0->base.motionFlags = 0;
-    arg0->base.target = SceneActorControl_OnIdle;
-    arg0->base.controlEntered = 1;
-    arg0->base.stepDone = 0;
-    arg0->base.health = MonsterInit_ClampHealth(initialHealth);
-    arg0->base.attachmentTimer = 0;
-    if (r3v <= 0)
-        r3v = r6v;
-    arg0->base.attachmentLimit = r6v;
-    arg0->base.attachmentRestart = r3v;
-    arg0->base.regionId = 0;
+    initialHealth = MonsterInit_GetInitialHealth(actor);
+    restart = attachmentRestart;
+    actor->base.motionFlags = 0;
+    actor->base.target = SceneActorControl_OnIdle;
+    actor->base.controlEntered = 1;
+    actor->base.stepDone = 0;
+    actor->base.health = MonsterInit_ClampHealth(initialHealth);
+    actor->base.attachmentTimer = 0;
+    if (restart <= 0)
+        restart = attachmentLimit;
+    actor->base.attachmentLimit = attachmentLimit;
+    actor->base.attachmentRestart = restart;
+    actor->base.regionId = 0;
 
-    if (Script_SeekToKeyword(0x58)) {
-        arg0->base.experience = MonsterInit_ReadWord(0);
-        arg0->base.fieldA1 = MonsterInit_ReadByte(0);
+    if (Script_SeekToKeyword('X')) {
+        actor->base.experience = MonsterInit_ReadWord(0);
+        actor->base.fieldA1 = MonsterInit_ReadByte(0);
     }
-    MonsterInit_WriteHalfword(&arg0->base.hudKind, Script_GetKeywordValue(0x4B, 2));
-    scriptVariant = (s16)Script_GetKeywordValue(0x56, -1);
+    MonsterInit_WriteHalfword(&actor->base.hudKind, Script_GetKeywordValue('K', 2));
+    scriptVariant = (s16)Script_GetKeywordValue('V', -1);
     if ((s16)scriptVariant < 0)
         scriptVariant = 0xFFFF;
-    MonsterInit_WriteHalfword(&arg0->base.hudLabel, scriptVariant);
-    if (Script_GetKeywordValue(0x48, 0))
-        MonsterInit_SetStatusFlags(arg0, 0x800);
+    MonsterInit_WriteHalfword(&actor->base.hudLabel, scriptVariant);
+    if (Script_GetKeywordValue('H', 0))
+        MonsterInit_SetStatusFlags(actor, 0x800);
 
-    SceneBody_Init(body, mode, &origin, 0, 4, arg0);
-    SceneBody_SetSprite(body, arg0->base.drawableKind ? 0 : arg0->base.drawable);
-    SceneBody_SetMovementProbe(body, arg0->base.movementProbe, 0x40, 0x40);
+    SceneBody_Init(body, mode, &origin, 0, 4, actor);
+    SceneBody_SetSprite(body, actor->base.drawableKind ? 0 : actor->base.drawable);
+    SceneBody_SetMovementProbe(body, actor->base.movementProbe, 0x40, 0x40);
 }
 
+/* Keyword 'C' is the variant (LunVariant); each has its own palette after base. */
 static inline void Lun_ReadPalette(struct ChaseActor *actor, u16 base, u16 alternate)
 {
-    s32 r1v;
-    actor->base.paletteOffset = Script_GetKeywordValue(0x43, 0);
+    s32 palette;
+    actor->base.paletteOffset = Script_GetKeywordValue('C', 0);
     actor->base.basePaletteBank = base;
     actor->base.paletteAlternateBank = alternate;
     MonsterInit_SetAlternatePaletteOffset(actor, MonsterInit_GetPaletteOffset(actor) + 0x91);
-    r1v = MonsterInit_GetPaletteBase(actor) + MonsterInit_GetPaletteOffset(actor);
+    palette = MonsterInit_GetPaletteBase(actor) + MonsterInit_GetPaletteOffset(actor);
     if (MonsterInit_GetDrawableKind(actor) == 0)
-        AnimData_SelectPaletteBank(actor->base.drawable + 0x2C, r1v);
+        AnimData_SelectPaletteBank(
+            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->graphics,
+            palette);
     else
-        *(u8 **)(actor->base.drawable + 0x68) = gPaletteBankData + (r1v << 5);
+        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->palette =
+            gPaletteBankData + (palette << 5);
     if (MonsterInit_GetDrawableKind(actor) == 1)
-        MonsterInit_SetWidgetPalette((void *)(actor->base.drawable + 0x20),
-                                     SceneActorScript_GetManagerField62() - 0x5FFF);
+        MonsterInit_SetWidgetPalette(
+            &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile,
+            SceneActorScript_GetManagerField62() - 0x5FFF);
 }
 
 static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb0,
@@ -1837,8 +1841,8 @@ s32 Lun_Init(void *object)
 {
     struct Lun *lun = object;
     struct ChaseActor *actor = object;
-    struct ContactPosition tmp;
-    u32 flag;
+    struct ContactPosition origin;
+    u32 hidden;
     lun->flags = 0;
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 0);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_LUN);
@@ -1849,20 +1853,21 @@ s32 Lun_Init(void *object)
         Memory_Clear(actor->base.drawable, 0x5C);
         heap = MonsterInit_Drawable(actor);
         MonsterInit_InitializeSprite(heap, 0xD28E, 0x9607);
-        if (actor->base.category == 0x11 || actor->base.category == 0x17)
+        if (actor->base.category == MONSTER_CATEGORY_LUN || actor->base.category == 0x17)
             heap[7] = 1;
         actor->base.body.direction = 0;
     } else {
         u8 *heap;
-        void *res;
+        void *resource;
         actor->base.drawable = Heap_Alloc(0x80);
         Memory_Clear(actor->base.drawable, 0x80);
         heap = MonsterInit_Drawable(actor);
-        ZeroFill8(&tmp);
-        res = ScriptProc_Start(0xCB05, 0xD28E);
-        *(struct DisplayResourceHeader *)heap = *(struct DisplayResourceHeader *)res;
-        ResourceHeader_Relocate(heap, res);
-        AnimSprite_InitLinked(heap + 0x20, heap, 0, 0, 2, 2, 0x3C, &tmp);
+        ZeroFill8(&origin);
+        resource = ScriptProc_Start(0xCB05, 0xD28E);
+        *(struct DisplayResourceHeader *)heap = *(struct DisplayResourceHeader *)resource;
+        ResourceHeader_Relocate(heap, resource);
+        AnimSprite_InitLinked(&((struct SceneActorAnimationTileDrawable *)heap)->tile, heap, 0, 0,
+                              2, 2, 0x3C, &origin);
         actor->base.animationIndex = 0xFF;
     }
     MonsterInit_InitializeBody(actor);
@@ -1875,17 +1880,18 @@ s32 Lun_Init(void *object)
         }
     }
     Lun_ReadPosition(actor, lun);
+    /* 'P': drain or build-up period in frames, then the facing changes that shake it off. */
     if (Script_SeekToKeyword('P')) {
         lun->drainPeriod = MonsterInit_ReadByte(0);
         lun->shakeOffTurns = MonsterInit_ReadByte(0);
     }
+    /* The first value of 'l', which MonsterInit_InitializeBody also reads as attachmentLimit. */
     lun->chaseDuration = Script_GetKeywordValue('l', 0);
     Lun_ReadPalette(actor, 0x8C, 0x192);
 
     Lun_InitColliders(actor);
-    MonsterInit_InstallPrimary(actor, Lun_OnUpdate, Lun_GetCurveSpeed,
-                               Lun_TurnTowardNextDirection, Lun_UpdateDriftPose,
-                               Lun_UpdateHoverPose, 0, Lun_UpdateHitKnockback,
+    MonsterInit_InstallPrimary(actor, Lun_OnUpdate, Lun_GetCurveSpeed, Lun_TurnTowardNextDirection,
+                               Lun_UpdateDriftPose, Lun_UpdateHoverPose, 0, Lun_UpdateHitKnockback,
                                Lun_UpdateDefeat, SceneActorReaction_OnEnemyDefault, 0,
                                SceneActorReaction_ResolveDamage, Lun_OnHit);
     Lun_InstallRoutes(actor);
@@ -1896,25 +1902,26 @@ s32 Lun_Init(void *object)
         MonsterInit_SetStatusFlags(actor, 8);
     SceneActorBehavior_InitializeShadow(actor);
     SceneActorTerrain_ReadScriptParameters(actor);
-    flag = 0;
+    hidden = 0;
     if (MonsterInit_TestMotionFlags(actor, 4)) {
         MonsterInit_SetStatusFlags(actor, 0x2000);
-        flag = 1;
+        hidden = 1;
     }
-    if (flag != 1) {
-        MonsterInit_SetState(actor, 0, 0, 0);
+    if (hidden != 1) {
+        MonsterInit_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, LUN_ACTION_WAIT);
         SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
     }
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
-    if (Script_GetKeywordValue(0x53, 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
+    if (Script_GetKeywordValue('S', 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
-    SceneActorAnimation_SelectDirectionalEntry(actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(actor, LUN_ANIMATION_HOVER);
     if (actor->base.drawableKind == 0)
         DisplaySequence_Step(actor->base.drawable);
     else
-        Anim_Step(actor->base.drawable + 0x20, actor->base.drawable);
+        Anim_Step(&((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile,
+                  actor->base.drawable);
     MonsterInit_ClearReceiver(actor);
     SceneActorBehavior_InstallCallbackTables(actor);
     Lun_InstallActionTable(actor);
@@ -1932,12 +1939,12 @@ s32 Lun_Init(void *);
 
 void Lun_Create(void)
 {
-    void *m = Heap_Alloc(sizeof(struct Lun));
-    if (m != 0) {
-        Memory_Clear(m, sizeof(struct Lun));
-        if (Lun_Init(m) < 0) {
-            Lun_Destroy(m);
-            Heap_Free(m);
+    void *lun = Heap_Alloc(sizeof(struct Lun));
+    if (lun != 0) {
+        Memory_Clear(lun, sizeof(struct Lun));
+        if (Lun_Init(lun) < 0) {
+            Lun_Destroy(lun);
+            Heap_Free(lun);
         }
     }
 }
