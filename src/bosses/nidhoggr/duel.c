@@ -1548,13 +1548,13 @@ s32 NidhoggrDuel_InitFromScript(struct NidhoggrDuel *p, u32 ctx)
 
     if (Script_SeekToKeyword(0x73)) {
         health = Script_GetValue();
-        p->bodyMode = Script_GetValue();
+        p->defense = Script_GetValue();
         p->staggerThreshold = Script_GetValue();
         p->gridAttackDelay = Script_GetValue();
         p->swarmLimit = Script_GetValue();
     } else {
         health = 1000;
-        p->bodyMode = 20;
+        p->defense = 20;
         p->staggerThreshold = 60;
         p->gridAttackDelay = 300;
         p->swarmLimit = 2;
@@ -1622,9 +1622,9 @@ s32 NidhoggrDuel_InitFromScript(struct NidhoggrDuel *p, u32 ctx)
 
     *tryUpdate = (void *)NidhoggrDuel_ApplyPendingDamage;
     *reset = (void *)NidhoggrDuel_StartRequestedMove;
-    SceneActors_SetHealthLimits(actor, health, health, p->bodyMode);
+    SceneActors_SetHealthLimits(actor, health, health, p->defense);
     NidhoggrDuel_InitBodyCollider(p);
-    NidhoggrDuel_InitDamageCollider(p, p->bodyMode);
+    NidhoggrDuel_InitDamageCollider(p, p->defense);
 
     if (Script_SeekToKeyword(0x63)) {
         s32 first = Script_GetValue();

@@ -93,7 +93,7 @@ struct NidhoggrDuel {
     s16 hitFlashFrames;          /* 0x18C */
     u16 hitInvulnerableFrames;           /* 0x18E */
     u16 actionDuration; /* 0x190 */
-    u16 bodyMode;       /* 0x192 */
+    u16 defense;        /* 0x192: script s; the damage collider's body property, also passed to SceneActors_SetHealthLimits */
     u8 shakeAngle;      /* 0x194 */
     u8 shake;           /* 0x195 */
     u8 unknown196[0x1];
