@@ -632,18 +632,18 @@ void Spider_UpdateProbeNavigation(struct ChaseActor *actor)
 
 /* Spider_WaitForNavigateTurn: tentative */
 
-void Spider_WaitForNavigateTurn(struct ChaseActor *s)
+void Spider_WaitForNavigateTurn(struct ChaseActor *actor)
 {
-    if (Chase_TakeArrived(s)) {
-        SceneActorChase_SetControl(s, s->base.onEntry, SPIDER_CONTROL_TURN);
+    if (Chase_TakeArrived(actor)) {
+        SceneActorChase_SetControl(actor, actor->base.onEntry, SPIDER_CONTROL_TURN);
     } else {
-        u8 result = Callback_InvokeActor(s, s->base.contactQuery.opaque);
+        u8 result = Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
         if (result == 0) {
-            if (s->base.stepDone) {
-                SceneActorChase_SetState(s, SCENE_ACTOR_STATE_ACTIVE, 0, SPIDER_BEHAVIOR_NAVIGATE);
-                SceneActorChase_SetControl(s, s->base.onAlternateEntry, SPIDER_CONTROL_WALK);
+            if (actor->base.stepDone) {
+                SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, SPIDER_BEHAVIOR_NAVIGATE);
+                SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, SPIDER_CONTROL_WALK);
             } else {
-                s->base.stateTimer++;
+                actor->base.stateTimer++;
             }
         }
     }
@@ -684,7 +684,7 @@ void Spider_WaitForRetreatTurn(struct ChaseActor *actor)
 
 // confidence=low: spider action tick; restores entry state, picks a route or delayed recovery each frame.
 
-void Spider_SelectRandomEntry(struct SceneActorRegistryRoute *p);
+void Spider_SelectRandomEntry(struct SceneActorRegistryRoute *route);
 
 s32 Spider_TryRouteToCoffin(struct ChaseActor *a);
 
@@ -997,23 +997,23 @@ u32 TetherActor_IsStateOne(void);
 
 void Spider_UpdateCoffinTimer(struct ChaseActor *actor)
 {
-    struct Spider *s;
+    struct Spider *spider;
     if (actor->base.paletteOffset == 1)
         return;
-    s = actor->base.context;
+    spider = actor->base.context;
     if (TetherActor_GetParameter() != -1 || !TetherActor_IsStateOne()) {
-        s->coffinTimer = 300;
+        spider->coffinTimer = 300;
         {
-            u16 *flags = &s->flags;
+            u16 *flags = &spider->flags;
             s32 mask = ~SPIDER_TETHER_PENDING;
             mask &= *flags;
             *flags = mask;
         }
-    } else if (s->coffinTimer) {
-        s->coffinTimer--;
+    } else if (spider->coffinTimer) {
+        spider->coffinTimer--;
     } else {
-        s->coffinTimer = 300;
-        if (!Spider_HasFlag(s, SPIDER_TETHER_PENDING))
+        spider->coffinTimer = 300;
+        if (!Spider_HasFlag(spider, SPIDER_TETHER_PENDING))
             Spider_TryRouteToCoffin(actor);
     }
 }
@@ -1205,7 +1205,7 @@ u8 Spider_WatchForNearbyPlayer(struct ChaseActor *actor)
     player = (struct SceneActorChasePlayer *)gPlayers[0];
     if (SceneActorChase_Bits32(&player->flags, 0x20000))
         return 0;
-    if (SceneActorChase_MotionFlags(actor, 0x80))
+    if (SceneActorChase_MotionFlags(actor, SCENE_ACTOR_MOTION_GATE_CONTROL))
         return 0;
     if (actor->base.tracking.distance > actor->base.tracking.limit)
         return 0;
@@ -1269,8 +1269,8 @@ void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor)
         delta.x = (u16)entry->x - actor->base.body.position.x;
         delta.z = (u16)entry->z - actor->base.body.position.z;
         if (Dot(&dir, &delta) < 0) {
-            u32 w = *((u32 *)entry);
-            if (w == *(u32 *)group->homeRoute.point)
+            u32 position = *((u32 *)entry);
+            if (position == *(u32 *)group->homeRoute.point)
                 continue;
             selected = i;
             found = 1;
@@ -1290,28 +1290,29 @@ void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor)
 
 s32 Mod(s32, s32);
 
-void Spider_SelectRandomEntry(struct SceneActorRegistryRoute *p)
+/* Moves the route to a random waypoint other than the current one. */
+void Spider_SelectRandomEntry(struct SceneActorRegistryRoute *current)
 {
-    struct SceneActorRegistryRoute *q = p;
+    struct SceneActorRegistryRoute *route = current;
     struct SceneActorRoutePoint *points;
-    u8 n;
-    n = Mod(Random_NextSample(), p->definition->pointCount);
-    if (n == p->pointIndex)
-        n = Mod(n + 1, p->definition->pointCount);
-    q->pointIndex = n;
-    q->pointPhase = 0;
-    points = Path_GetPointData(q->definition);
-    q->point = (void *)(points + q->pointIndex);
+    u8 index;
+    index = Mod(Random_NextSample(), current->definition->pointCount);
+    if (index == current->pointIndex)
+        index = Mod(index + 1, current->definition->pointCount);
+    route->pointIndex = index;
+    route->pointPhase = 0;
+    points = Path_GetPointData(route->definition);
+    route->point = (void *)(points + route->pointIndex);
 }
 
 static u16 sSpiderAnimationEvents[] = {0x1E6, 0x1E6};
 
-s32 Spider_GetAnimationEvent(struct ChaseActor *s)
+s32 Spider_GetAnimationEvent(struct ChaseActor *actor)
 {
     struct DisplaySequenceState *sequence =
-        &((struct SceneActorAnimationSequenceDrawable *)s->base.drawable)->sequence;
+        &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
     if (sequence->elapsed == 0) {
-        MonsterInit_SetStatusFlags(s, 0x10000);
+        MonsterInit_SetStatusFlags(actor, 0x10000);
         return sSpiderAnimationEvents[sequence->index & 1];
     }
     return 0;
@@ -1612,12 +1613,12 @@ s32 Spider_Init(void *);
 
 void Spider_Create(void)
 {
-    void *m = Heap_Alloc(sizeof(struct Spider));
-    if (m != 0) {
-        Memory_Clear(m, sizeof(struct Spider));
-        if (Spider_Init(m) < 0) {
-            Spider_Destroy(m);
-            Heap_Free(m);
+    void *spider = Heap_Alloc(sizeof(struct Spider));
+    if (spider != 0) {
+        Memory_Clear(spider, sizeof(struct Spider));
+        if (Spider_Init(spider) < 0) {
+            Spider_Destroy(spider);
+            Heap_Free(spider);
         }
     }
 }
