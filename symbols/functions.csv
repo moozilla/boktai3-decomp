@@ -10391,7 +10391,7 @@ addr,name,mode,confidence,source,notes
 0821E76C,Path_GetPointData,thumb,low,src-alias,Resolves a path definition's point offset relative to the terrain path resource
 0821E780,Path_GetPointPosition,thumb,low,src-alias,Copies an indexed point's XZ coordinates and computes terrain height for Y
 0821E7A0,Path_GetPointFacing,thumb,low,src-alias,Returns the point parameter byte used to derive actor facing
-0821E7AC,Path_GetPointNodeId,thumb,low,src-alias,Returns the point parameter byte stored as the actor's node ID
+0821E7AC,Path_GetPointWait,thumb,low,src-alias,The point's wait in frames (low byte); an NPC counts it down before advancing (SceneCharacter_UpdatePathWaitState)
 0821E7B4,Path_GetPointHeightOffset,thumb,low,decomp,Read low attribute nibble as fixed-point height offset
 0821E7C4,Path_GetPointActionKind,thumb,low,decomp,Read high attribute nibble selecting arrival behavior
 0821E7D0,Route_GetCurrentPointXZ,thumb,low,decomp,Copy current point X/Z coordinates
@@ -10399,7 +10399,7 @@ addr,name,mode,confidence,source,notes
 0821E7E4,Route_GetCurrentPointWait,thumb,low,src-alias,The current point's wait in frames (low byte of nodeAndFacing; route followers wait this long at the point)
 0821E7EC,Path_GetPointPositionById,thumb,low,src-alias,Resolves a path ID and point index into XYZ or clears XYZ on failure
 0821E820,Path_GetPointFacingById,thumb,low,decomp,Resolve path and point IDs to facing
-0821E840,Path_GetPointNodeIdById,thumb,low,decomp,Resolve path and point IDs to node ID
+0821E840,Path_GetPointWaitById,thumb,low,decomp,Resolve path and point IDs to the point's wait (frames)
 0821E860,Path_GetPointFromScript,thumb,low,gcl-behavior,"registry 3DB8; looks up point B of path A (sub_0821E748/E76C/E780) and stores x, y, z into three script variables"
 0821E8C8,SceneActorRoute_IsOutsidePointBounds,thumb,low,src-alias,
 0821E920,Path_PickRandomPoint,thumb,low,src-alias,
@@ -10718,7 +10718,7 @@ addr,name,mode,confidence,source,notes
 082267D0,Camera_PanToActorFromScript,thumb,low,src-alias,
 08226868,Camera_ReturnToDefaultFromScript,thumb,low,src-alias,Reads the frame count and movement settings before requesting the default camera mode
 08226894,Camera_FollowPlayerFromScript,thumb,low,src-alias,Reads the frame count and movement settings before starting player following
-082268C0,Camera_SetFollowFromScript,thumb,low,src-alias,
+082268C0,Camera_SetQuakeFromScript,thumb,low,src-alias,
 08226918,Camera_SetMessageCompletionMode,thumb,low,src-alias,Selects completion mode two so camera movement completion acknowledges the pending message
 08226920,Camera_ConsumePendingMessage,thumb,low,src-alias,Consumes the pending trigger message in the camera receiver
 08226930,Camera_DispatchCommands,thumb,low,src-alias,"kind 6 (camera) cutscene receiver: 0 reset, 1 snap_to, 2 pan_to, 3 sub_08226474, 4 Camera_SetQuake, 5 follow_player"

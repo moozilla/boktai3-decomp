@@ -7,7 +7,7 @@ u32 Route_AdvancePoint(struct SceneActorRouteCursor *cursor)
     cursor->pointIndex++;
     if (cursor->pointIndex >= cursor->definition->pointCount)
         cursor->pointIndex = 0;
-    cursor->unknown3 = 0;
+    cursor->waitTimer = 0;
     bank = gTerrainMap->routes;
     cursor->point =
         (struct SceneActorRoutePoint *)(bank + cursor->definition->pointOffset +

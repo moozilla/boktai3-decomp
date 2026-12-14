@@ -81,12 +81,12 @@ void Path_GetPointPosition(struct Pos16 *out, struct SceneActorRoutePoint *point
 
 u32 Path_GetPointFacing(struct SceneActorRoutePoint *points, u32 index)
 {
-    return points[index].nodeAndFacing >> 8;
+    return points[index].waitAndFacing >> 8;
 }
 
-u32 Path_GetPointNodeId(struct SceneActorRoutePoint *points, u32 index)
+u32 Path_GetPointWait(struct SceneActorRoutePoint *points, u32 index)
 {
-    return points[index].nodeAndFacing & 255;
+    return points[index].waitAndFacing & 255;
 }
 
 /* Path_GetPointHeightOffset: Extracts the point's low attribute nibble as a fixed-point height offset tentatively */
@@ -112,12 +112,12 @@ void Route_GetCurrentPointXZ(struct Pos16 *destination, struct SceneActorRouteCu
 
 u32 Route_GetCurrentPointFacing(struct SceneActorRouteCursor *cursor)
 {
-    return cursor->point->nodeAndFacing >> 8;
+    return cursor->point->waitAndFacing >> 8;
 }
 
 u32 Route_GetCurrentPointWait(struct SceneActorRouteCursor *cursor)
 {
-    return cursor->point->nodeAndFacing & 255;
+    return cursor->point->waitAndFacing & 255;
 }
 
 s32 Path_GetPointPositionById(struct Pos16 *out, u32 path, u32 point)
@@ -147,12 +147,12 @@ s32 Path_GetPointFacingById(s32 path, s32 point)
     return result;
 }
 
-s32 Path_GetPointNodeIdById(s32 path, s32 point)
+s32 Path_GetPointWaitById(s32 path, s32 point)
 {
     void *data = Path_GetPointData(Path_GetDefinition(path));
     s32 result;
     if (data != NULL)
-        result = Path_GetPointNodeId(data, point);
+        result = Path_GetPointWait(data, point);
     else
         result = 0;
     return result;

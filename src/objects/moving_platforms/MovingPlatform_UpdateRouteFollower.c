@@ -35,7 +35,7 @@ void MovingPlatform_UpdateRouteFollower(struct NamedObject *object)
     managerSlot = &gNamedActorManager;
     if (!MovingPlatform_IsMovementBlockedByTether(object)) {
         route = &object->route;
-        if (route->unknown3++ >= Route_GetCurrentPointWait(route)) {
+        if (route->waitTimer++ >= Route_GetCurrentPointWait(route)) {
             Route_AdvancePoint(route);
             if ((u8)SceneActorRoute_IsOutsidePointBounds(route, &object->body.position, 16, 16)) {
                 object->state = 1;

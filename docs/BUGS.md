@@ -424,7 +424,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 ### N8. `SceneActorRoute_UpdateWaitPhase` (08130E60) and `Route_GetCurrentPointWait` (0821E7E4): actor without a home route
 
 * **GBA (verified, staged).** With `homeRoute.point` NULL they read `point->attributes`
-  (address 6) and `point->nodeAndFacing & 255` (address 4); the ROM loads 02 (probe 0821E7E8)
+  (address 6) and `point->waitAndFacing & 255` (address 4); the ROM loads 02 (probe 0821E7E8)
   and waits two frames before advancing the route.
 * **Trigger.** A Mummy created by a staged block with no home route (staged 6913).
 * **Reachable.** Staged only. **Potential.** Unknown. Source:

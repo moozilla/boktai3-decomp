@@ -881,7 +881,7 @@ u8 Ghost_PickRandomRoutePoint(struct SceneActorRouteCursor *cursor)
     if (pointIndex == cursor->pointIndex)
         pointIndex = Mod(pointIndex + 1, cursor->definition->pointCount);
     result->pointIndex = pointIndex;
-    result->unknown3 = 0;
+    result->waitTimer = 0;
     result->point = (void *)(Path_GetPointData((void *)result->definition) +
                              result->pointIndex * sizeof(*result->point));
     return 1;

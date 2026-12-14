@@ -335,7 +335,7 @@ void Vorn_SelectRandomBehavior(struct ChaseActor *actor)
     if (n == p->pointIndex)
         n = Mod(n + 1, p->definition->pointCount);
     q->pointIndex = n;
-    q->unknown3 = 0;
+    q->waitTimer = 0;
     q->point = (struct SceneActorRoutePoint *)Path_GetPointData(q->definition) + q->pointIndex;
 }
 
@@ -358,7 +358,7 @@ static inline void Route_SelectRandom(struct SceneActorRouteCursor *cursor)
     if (n == p->pointIndex)
         n = Mod(n + 1, p->definition->pointCount);
     q->pointIndex = n;
-    q->unknown3 = 0;
+    q->waitTimer = 0;
     q->point =
         (struct SceneActorRoutePoint *)Path_GetPointData((void *)q->definition) + q->pointIndex;
 }
@@ -427,7 +427,7 @@ void Vorn_SelectRouteAwayFromTarget(struct ChaseActor *actor)
         Route_SelectRandom((void *)&group->homeRoute);
     } else {
         route->pointIndex = selected;
-        route->unknown3 = 0;
+        route->waitTimer = 0;
         route->point = entry;
     }
     Chase_SnapToRoute_(group->destination, (void *)&group->homeRoute);

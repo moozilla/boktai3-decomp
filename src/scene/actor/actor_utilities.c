@@ -222,7 +222,7 @@ void SceneActorRoute_SelectRandomNextPoint(struct SceneActorRandomRoute *route)
     }
     route->previousIndex = previous;
     route->cursor.pointIndex = next;
-    route->cursor.unknown3 = 0;
+    route->cursor.waitTimer = 0;
     route->cursor.point = Path_GetPointData(route->cursor.definition) + route->cursor.pointIndex;
 }
 
