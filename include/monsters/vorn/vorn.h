@@ -18,6 +18,23 @@ enum VornRunFlag {
     VORN_RUN_ANY_MODE = VORN_RUN_WITH_ITEM | VORN_RUN_EVADING | VORN_RUN_UPHILL | VORN_RUN_RETREATING,
 };
 
+/* Vorn's action (behavior) table, sVornActionHandlers: entries 0-14 are the shared route
+ * handlers, 15-24 are Vorn's own. Chase_SetBehavior and SceneActorChase_SetBehavior take these. */
+enum VornAction {
+    VORN_ACTION_ROUTE_ADVANCE = 2,    /* SceneActorRoute_UpdateAdvancePhase */
+    VORN_ACTION_ROUTE_COMPLETION = 7, /* SceneActorRoute_UpdateRouteCompletion: back on patrol */
+    VORN_ACTION_RUN_ROUTE = 15,       /* Vorn_UpdateRunRoute: flee or evade along a route */
+    VORN_ACTION_RUN_TURN,             /* Vorn_UpdateRunTurn */
+    VORN_ACTION_REST_ANIMATION,       /* Vorn_UpdateRestAnimation */
+    VORN_ACTION_SIDE_STEP_END,        /* Vorn_UpdateSideStepEnd */
+    VORN_ACTION_UPHILL_RUN,           /* Vorn_UpdateUphillRun */
+    VORN_ACTION_UPHILL_TURN,          /* Vorn_UpdateUphillTurn */
+    VORN_ACTION_RETREAT_RUN,          /* Vorn_UpdateRetreatRun */
+    VORN_ACTION_RETREAT_TURN,         /* Vorn_UpdateRetreatTurn */
+    VORN_ACTION_FACE_AFTER_RETREAT,   /* Vorn_UpdateFaceAfterRetreat */
+    VORN_ACTION_AFTER_EATING,         /* Vorn_UpdateAfterEating */
+};
+
 /* Script item ids the Vorn's theft code tests (data/items.csv). */
 enum VornItem {
     VORN_ITEM_ROTTEN_FRUIT = 2,
