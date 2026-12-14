@@ -51,16 +51,16 @@ static inline s32 randomByte(void)
 }
 static inline void snapshot(struct Ratatosk *p, struct Ratatosk *q)
 {
-    p->savedPhase = p->actionCounter;
-    p->savedTime = q->callbackFrame;
-    p->savedState = q->actionPhase;
+    p->savedCounter = p->actionCounter;
+    p->savedFrame = q->callbackFrame;
+    p->savedAttack = q->actionPhase;
     p->savedSequence = p->sequence;
 }
-static inline void snapshotWithState(struct Ratatosk *p, struct Ratatosk *q, u32 *savedState)
+static inline void snapshotWithState(struct Ratatosk *p, struct Ratatosk *q, u32 *savedAttack)
 {
-    p->savedPhase = p->actionCounter;
-    p->savedTime = q->callbackFrame;
-    *savedState = q->actionPhase;
+    p->savedCounter = p->actionCounter;
+    p->savedFrame = q->callbackFrame;
+    *savedAttack = q->actionPhase;
     p->savedSequence = p->sequence;
 }
 static inline void choose(struct Ratatosk *p, struct Ratatosk *q, struct ChoiceTable *choices)
@@ -78,7 +78,7 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
 {
     struct Ratatosk *q = p;
     struct ChoiceTable choices;
-    u32 *savedState;
+    u32 *savedAttack;
     Callback_InvokeActor(p, sRatatoskAttackHandlers[p->actionPhase]);
     if (flags(p, 0x100000) && p->actionPhase == RATATOSK_ATTACK_SUN_ORB && !p->interruptLock) {
         struct ContactPosition *player = Player_GetEffectivePosition(0);
@@ -120,8 +120,8 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
             } else if (q->actionPhase == RATATOSK_ATTACK_FACE_PLAYER) {
                 if (p->interval != 60)
                     p->duration = 32;
-                if (randomByte() > 128 && p->savedState != RATATOSK_ATTACK_HOMING_RING)
-                    Ratatosk_EnterPhase(q, p->savedState);
+                if (randomByte() > 128 && p->savedAttack != RATATOSK_ATTACK_HOMING_RING)
+                    Ratatosk_EnterPhase(q, p->savedAttack);
                 else {
                     p->destination = *Ratatosk_GetRandomMovementPoint(p);
                     Ratatosk_EnterPhase(q, RATATOSK_ATTACK_RELOCATE);
@@ -137,9 +137,9 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
             if (q->actionPhase == RATATOSK_ATTACK_RELOCATE) {
                 choices = sRatatoskAttackChoicesB;
                 choose(p, q, &choices);
-            } else if ((u8)(q->actionPhase - 8) <= 2 && *(savedState = &p->savedState) == 6 &&
+            } else if ((u8)(q->actionPhase - 8) <= 2 && *(savedAttack = &p->savedAttack) == 6 &&
                        p->hasOrb == 0) {
-                snapshotWithState(p, q, savedState);
+                snapshotWithState(p, q, savedAttack);
                 Ratatosk_EnterPhase(q, RATATOSK_ATTACK_SUN_ORB);
             } else {
                 SunOrb_FadeOutAll(p->sunOrbs);
@@ -152,7 +152,7 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
                     } else {
                         p->duration = 32;
                         if (randomByte() > 128)
-                            Ratatosk_EnterPhase(q, p->savedState);
+                            Ratatosk_EnterPhase(q, p->savedAttack);
                         else {
                             p->destination = *Ratatosk_GetRandomMovementPoint(p);
                             Ratatosk_EnterPhase(q, RATATOSK_ATTACK_RELOCATE);
@@ -170,9 +170,9 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
             if (q->actionPhase == RATATOSK_ATTACK_RELOCATE) {
                 choices = sRatatoskAttackChoicesC;
                 choose(p, q, &choices);
-            } else if ((u8)(q->actionPhase - 8) <= 2 && *(savedState = &p->savedState) == 6 &&
+            } else if ((u8)(q->actionPhase - 8) <= 2 && *(savedAttack = &p->savedAttack) == 6 &&
                        p->hasOrb == 0) {
-                snapshotWithState(p, q, savedState);
+                snapshotWithState(p, q, savedAttack);
                 Ratatosk_EnterPhase(q, RATATOSK_ATTACK_SUN_ORB);
             } else if (q->actionPhase == RATATOSK_ATTACK_FACE_PLAYER) {
                 if (p->pendingAttack) {
@@ -182,9 +182,9 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
                     p->pendingAttack = 0;
                 } else {
                     p->duration = 32;
-                    savedState = &p->savedState;
-                    Ratatosk_EnterPhase(q, *savedState);
-                    snapshotWithState(p, q, savedState);
+                    savedAttack = &p->savedAttack;
+                    Ratatosk_EnterPhase(q, *savedAttack);
+                    snapshotWithState(p, q, savedAttack);
                 }
             } else {
                 SunOrb_FadeOutAll(p->sunOrbs);

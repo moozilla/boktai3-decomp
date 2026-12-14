@@ -257,9 +257,9 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
         facing = (u8)(((Script_GetValue() << 29) + 0xA0000000u) >> 24);
     }
     if (Script_SeekToKeyword(0x58)) {
-        actor->parameterED2 = Script_GetValue();
+        actor->experienceReward = Script_GetValue();
     } else {
-        actor->parameterED2 = 1000;
+        actor->experienceReward = 1000;
     }
     if (Script_SeekToKeyword(0x74)) {
         actor->contactValue = Script_GetValue();
@@ -339,7 +339,7 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
     actor->projectileCount = 3;
     actor->cloneCount = 3;
     actor->duration = 64;
-    actor->savedState = RATATOSK_ATTACK_RELOCATE;
+    actor->savedAttack = RATATOSK_ATTACK_RELOCATE;
     actor->duration = 128;
     gRandomIndex = (gRandomIndex + 1) & 0x3FF;
     actor->destination = *(Mod(((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex], 9) + actor->points);

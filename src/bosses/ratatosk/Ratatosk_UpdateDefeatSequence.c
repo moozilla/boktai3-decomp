@@ -143,7 +143,7 @@ void Ratatosk_UpdateDefeatSequence(struct Ratatosk *p, s32 tick)
     if (tick == 440) {
         if (!p->locked) {
             SceneActors_RunSecondEventScript(p, &p2->animation.position);
-            Player_AddExperience(p2->parameterED2);
+            Player_AddExperience(p2->experienceReward);
             Bestiary_UnlockEntry(0x51);
             EnemyDefeats_RecordTotals();
             EnemyDefeats_RecordType(0x800, &gGameState->defeats.counter55E);

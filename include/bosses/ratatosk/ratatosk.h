@@ -80,7 +80,7 @@ struct Ratatosk {
     s32 playerDistance;              /* 0xC8: squared distance to playerPosition. */
     u8 requestedAngle;               /* 0xCC: the heading toward the player. */
     u8 unknownCD[3];
-    struct ContactPosition targetPosition; /* 0xD0 */
+    struct ContactPosition targetPosition;    /* 0xD0 */
     s32 targetDistanceSquared, targetHeading; /* 0xD8: SceneActors_UpdateTargetMetrics. */
     u8 targetMetricsValid;
     u8 healthRatio;       /* 0xE1: health * 128 / maxHealth. */
@@ -90,9 +90,9 @@ struct Ratatosk {
     u32 firstEventScript, secondEventScript; /* 0xE8: script keyword 'e'. */
     s32 eventArguments[4];                   /* 0xF0 */
     void (*actionCallback)(void);            /* 0x100: the running move. */
-    void *actionTryUpdate; /* 0x104: called through Callback_InvokeActor. */
-    void *actionReset;     /* 0x108 */
-    struct Player *player; /* 0x10C: the target player. */
+    void *actionTryUpdate;                   /* 0x104: called through Callback_InvokeActor. */
+    void *actionReset;                       /* 0x108 */
+    struct Player *player;                   /* 0x10C: the target player. */
     const struct ContactPosition *playerPosition;
     s8 savedAngle; /* 0x114 */
     u8 unknown115[3];
@@ -109,11 +109,11 @@ struct Ratatosk {
     s32 actionCounter; /* 0x17C: frames or events counted by the current action. */
     s32 sequence;      /* 0x180: step of the current action's sequence. */
     u32 sequenceDone; /* 0x184: the current attack finished; the attack selection picks the next. */
-    struct ContactCollider hurtCollider;     /* 0x188: Ratatosk_InitHurtCollider. */
-    struct ContactCollider bodyCollider;     /* 0x1DC: Ratatosk_InitBodyCollider. */
-    struct ContactCollider frontCollider;    /* 0x230: Ratatosk_InitFrontCollider. */
-    struct ContactCollider outerCollider;    /* 0x284: Ratatosk_InitOuterCollider. */
-    struct ContactCollider wideBodyCollider; /* 0x2D8: Ratatosk_InitWideBodyCollider. */
+    struct ContactCollider hurtCollider;         /* 0x188: Ratatosk_InitHurtCollider. */
+    struct ContactCollider bodyCollider;         /* 0x1DC: Ratatosk_InitBodyCollider. */
+    struct ContactCollider frontCollider;        /* 0x230: Ratatosk_InitFrontCollider. */
+    struct ContactCollider outerCollider;        /* 0x284: Ratatosk_InitOuterCollider. */
+    struct ContactCollider wideBodyCollider;     /* 0x2D8: Ratatosk_InitWideBodyCollider. */
     struct AnimSpriteResource animationResource; /* 0x32C: sprite resource FB81. */
     /* 0x34C: the body sprite. Its position is where the colliders, shadow and effects are
      * placed (the body position raised by `distance`). */
@@ -189,7 +189,7 @@ struct Ratatosk {
     s16 secondaryAttack[3];  /* 0xEBA */
     s16 alternateAttack[3];  /* 0xEC0 */
     s16 cloneAttack[6];      /* 0xEC6 */
-    u16 parameterED2;
+    u16 experienceReward; /* 0xED2: script keyword X (default 1000), Player_AddExperience at defeat. */
     u16 invulnerability; /* 0xED4 */
     s16 damageTimer;     /* 0xED6: shows the hurt palette while positive. */
     u16 fade;            /* 0xED8 */
@@ -200,8 +200,11 @@ struct Ratatosk {
     s16 orbReady;      /* 0xEE2 */
     s16 paletteToggle; /* 0xEE4 */
     s16 angleLimit;
-    u32 savedPhase, savedTime, savedState, savedSequence; /* 0xEE8 */
-    s16 pendingAttack;                                    /* 0xEF8 */
+    /* 0xEE8: the interrupted attack (actionPhase) with its actionCounter, callbackFrame and
+     * sequence, kept by Ratatosk_BeginInterruptState and the knockback; savedAttack also steers
+     * the next attack choice. */
+    u32 savedCounter, savedFrame, savedAttack, savedSequence;
+    s16 pendingAttack; /* 0xEF8 */
     s16 gate;
     u16 range[3]; /* 0xEFC */
     u8 unknownF02[2];

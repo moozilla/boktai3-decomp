@@ -15,7 +15,7 @@ s32 Ratatosk_Update(struct Ratatosk *p)
     SceneActors_UpdateTargetMetrics(p);
     if (previous != p->lowHealth) {
         p->destination = *Ratatosk_GetRandomMovementPoint(p);
-        p->savedState = RATATOSK_ATTACK_RELOCATE;
+        p->savedAttack = RATATOSK_ATTACK_RELOCATE;
     }
     Ratatosk_UpdateAnimatedPosition(p);
     Ratatosk_UpdateBehavior(p);

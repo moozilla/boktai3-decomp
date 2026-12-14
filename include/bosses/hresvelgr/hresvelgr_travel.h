@@ -15,61 +15,61 @@
  * (Hresvelgr_ApplyRequestedAction). Named after their handlers; confidence=low. */
 enum HresvelgrMove {
     HRESVELGR_MOVE_NONE,
-    HRESVELGR_MOVE_TARGET_MOTION,            /* Hresvelgr_UpdateTargetMotion */
-    HRESVELGR_MOVE_ALTERNATING_MOTION,       /* Hresvelgr_UpdateAlternatingMotion */
-    HRESVELGR_MOVE_DIRECTIONAL,              /* Hresvelgr_MoveDirectionalAnimation */
-    HRESVELGR_MOVE_RECOIL_BURST,             /* Hresvelgr_UpdateRecoilBurstPhase */
-    HRESVELGR_MOVE_BURST,                    /* Hresvelgr_UpdateBurstPhase */
-    HRESVELGR_MOVE_ADJACENT_RECOIL_BURST,    /* Hresvelgr_UpdateAdjacentRecoilBurstPhase */
-    HRESVELGR_MOVE_ADJACENT_BURST,           /* Hresvelgr_UpdateAdjacentBurstPhase */
-    HRESVELGR_MOVE_RANDOM_BURST,             /* Hresvelgr_UpdateRandomBurstPhase */
-    HRESVELGR_MOVE_ADJACENT_RANDOM_BURST,    /* Hresvelgr_UpdateAdjacentRandomBurstPhase */
-    HRESVELGR_MOVE_RANDOM_VOLLEY,            /* Hresvelgr_UpdateRandomVolleyPhase */
-    HRESVELGR_MOVE_ALTERNATING_VOLLEY,       /* Hresvelgr_UpdateAlternatingVolley */
-    HRESVELGR_MOVE_RECOVERY,                 /* Hresvelgr_UpdateRecoveryPhase */
-    HRESVELGR_MOVE_FACING_ACTION,            /* Hresvelgr_UpdateFacingActionPhase */
-    HRESVELGR_MOVE_SIDE_TARGET,              /* Hresvelgr_PlaySideTargetSequence */
-    HRESVELGR_MOVE_TARGET_SEQUENCE,          /* Hresvelgr_MoveTargetSequence */
-    HRESVELGR_MOVE_TURNING_CHARGE,           /* Hresvelgr_UpdateTurningCharge */
-    HRESVELGR_MOVE_PLAYER_RELEASE,           /* Hresvelgr_UpdatePlayerRelease: Shrike Drop's slam */
-    HRESVELGR_MOVE_BOUNDARY_SEQUENCE,        /* Hresvelgr_MoveBoundarySequence */
-    HRESVELGR_MOVE_DELAYED_REPOSITION,       /* Hresvelgr_PlayDelayedReposition */
-    HRESVELGR_MOVE_ALTERNATING_ORBIT,        /* Hresvelgr_UpdateAlternatingOrbit */
-    HRESVELGR_MOVE_ASCENT,                   /* Hresvelgr_PlayAscentSequence */
-    HRESVELGR_MOVE_BOUNDARY_BARRAGE,         /* Hresvelgr_UpdateBoundaryBarrage */
-    HRESVELGR_MOVE_DESCENT,                  /* Hresvelgr_PlayDescent */
-    HRESVELGR_MOVE_TARGETED_TRAVEL,          /* Hresvelgr_PlayTargetedTravel */
-    HRESVELGR_MOVE_NEAREST_POINT_TRAVEL,     /* Hresvelgr_PlayNearestPointTravel */
-    HRESVELGR_MOVE_GROUND_SLAM,              /* Hresvelgr_UpdateGroundSlam */
-    HRESVELGR_MOVE_HAZARD_VISIT,             /* Hresvelgr_UpdateHazardVisit: the Solar Roots */
-    HRESVELGR_MOVE_HOLD_STILL,               /* Hresvelgr_MoveHoldStill */
-    HRESVELGR_MOVE_REST,                     /* Hresvelgr_BeginRestAnimation */
-    HRESVELGR_MOVE_RANDOM_ANIMATION,         /* Hresvelgr_UpdateRandomAnimation */
-    HRESVELGR_MOVE_RISING_PROJECTILE,        /* Hresvelgr_UpdateRisingProjectile */
-    HRESVELGR_MOVE_MOTION_PHASE,             /* Hresvelgr_UpdateMotionPhase */
-    HRESVELGR_MOVE_RANDOM_MOTION_BURST,      /* Hresvelgr_EmitRandomMotionBurst */
-    HRESVELGR_MOVE_FLINCH,                   /* Hresvelgr_UpdateFlinch: knocked back after flinchDamage */
-    HRESVELGR_MOVE_TIMED_POSE,               /* Hresvelgr_UpdateTimedPose */
-    HRESVELGR_MOVE_COLLISION_REACTION,       /* Hresvelgr_MoveCollisionReaction */
-    HRESVELGR_MOVE_FLAGGED_MOTION_BURST,     /* Hresvelgr_UpdateFlaggedMotionBurst */
-    HRESVELGR_MOVE_DEFEAT,                   /* Hresvelgr_PlayDefeatSequence */
+    HRESVELGR_MOVE_TARGET_MOTION,         /* Hresvelgr_UpdateTargetMotion */
+    HRESVELGR_MOVE_ALTERNATING_MOTION,    /* Hresvelgr_UpdateAlternatingMotion */
+    HRESVELGR_MOVE_DIRECTIONAL,           /* Hresvelgr_MoveDirectionalAnimation */
+    HRESVELGR_MOVE_RECOIL_BURST,          /* Hresvelgr_UpdateRecoilBurstPhase */
+    HRESVELGR_MOVE_BURST,                 /* Hresvelgr_UpdateBurstPhase */
+    HRESVELGR_MOVE_ADJACENT_RECOIL_BURST, /* Hresvelgr_UpdateAdjacentRecoilBurstPhase */
+    HRESVELGR_MOVE_ADJACENT_BURST,        /* Hresvelgr_UpdateAdjacentBurstPhase */
+    HRESVELGR_MOVE_RANDOM_BURST,          /* Hresvelgr_UpdateRandomBurstPhase */
+    HRESVELGR_MOVE_ADJACENT_RANDOM_BURST, /* Hresvelgr_UpdateAdjacentRandomBurstPhase */
+    HRESVELGR_MOVE_RANDOM_VOLLEY,         /* Hresvelgr_UpdateRandomVolleyPhase */
+    HRESVELGR_MOVE_ALTERNATING_VOLLEY,    /* Hresvelgr_UpdateAlternatingVolley */
+    HRESVELGR_MOVE_RECOVERY,              /* Hresvelgr_UpdateRecoveryPhase */
+    HRESVELGR_MOVE_FACING_ACTION,         /* Hresvelgr_UpdateFacingActionPhase */
+    HRESVELGR_MOVE_SIDE_TARGET,           /* Hresvelgr_PlaySideTargetSequence */
+    HRESVELGR_MOVE_TARGET_SEQUENCE,       /* Hresvelgr_MoveTargetSequence */
+    HRESVELGR_MOVE_TURNING_CHARGE,        /* Hresvelgr_UpdateTurningCharge */
+    HRESVELGR_MOVE_PLAYER_RELEASE,        /* Hresvelgr_UpdatePlayerRelease: Shrike Drop's slam */
+    HRESVELGR_MOVE_BOUNDARY_SEQUENCE,     /* Hresvelgr_MoveBoundarySequence */
+    HRESVELGR_MOVE_DELAYED_REPOSITION,    /* Hresvelgr_PlayDelayedReposition */
+    HRESVELGR_MOVE_ALTERNATING_ORBIT,     /* Hresvelgr_UpdateAlternatingOrbit */
+    HRESVELGR_MOVE_ASCENT,                /* Hresvelgr_PlayAscentSequence */
+    HRESVELGR_MOVE_BOUNDARY_BARRAGE,      /* Hresvelgr_UpdateBoundaryBarrage */
+    HRESVELGR_MOVE_DESCENT,               /* Hresvelgr_PlayDescent */
+    HRESVELGR_MOVE_TARGETED_TRAVEL,       /* Hresvelgr_PlayTargetedTravel */
+    HRESVELGR_MOVE_NEAREST_POINT_TRAVEL,  /* Hresvelgr_PlayNearestPointTravel */
+    HRESVELGR_MOVE_GROUND_SLAM,           /* Hresvelgr_UpdateGroundSlam */
+    HRESVELGR_MOVE_HAZARD_VISIT,          /* Hresvelgr_UpdateHazardVisit: the Solar Roots */
+    HRESVELGR_MOVE_HOLD_STILL,            /* Hresvelgr_MoveHoldStill */
+    HRESVELGR_MOVE_REST,                  /* Hresvelgr_BeginRestAnimation */
+    HRESVELGR_MOVE_RANDOM_ANIMATION,      /* Hresvelgr_UpdateRandomAnimation */
+    HRESVELGR_MOVE_RISING_PROJECTILE,     /* Hresvelgr_UpdateRisingProjectile */
+    HRESVELGR_MOVE_MOTION_PHASE,          /* Hresvelgr_UpdateMotionPhase */
+    HRESVELGR_MOVE_RANDOM_MOTION_BURST,   /* Hresvelgr_EmitRandomMotionBurst */
+    HRESVELGR_MOVE_FLINCH,             /* Hresvelgr_UpdateFlinch: knocked back after flinchDamage */
+    HRESVELGR_MOVE_TIMED_POSE,         /* Hresvelgr_UpdateTimedPose */
+    HRESVELGR_MOVE_COLLISION_REACTION, /* Hresvelgr_MoveCollisionReaction */
+    HRESVELGR_MOVE_FLAGGED_MOTION_BURST, /* Hresvelgr_UpdateFlaggedMotionBurst */
+    HRESVELGR_MOVE_DEFEAT,               /* Hresvelgr_PlayDefeatSequence */
 };
 
 /* actionPhase in active mode: the behaviors of sHresvelgrPrimaryBehaviorHandlers
  * (Hresvelgr_UpdatePrimaryBehavior), named after their handlers. */
 enum HresvelgrBehavior {
-    HRESVELGR_BEHAVIOR_HOVER_UNTIL_FACING,    /* Hresvelgr_UpdateHoverUntilFacing */
-    HRESVELGR_BEHAVIOR_ALTERNATING_HOVER,     /* Hresvelgr_UpdateAlternatingHover */
-    HRESVELGR_BEHAVIOR_TRAVEL_VOLLEY,         /* Hresvelgr_UpdateTravelVolley */
-    HRESVELGR_BEHAVIOR_TRAVEL_BURST_SEQUENCE, /* Hresvelgr_UpdateTravelBurstSequence */
-    HRESVELGR_BEHAVIOR_TERRAIN_MANEUVER,      /* Hresvelgr_UpdateTerrainManeuver */
+    HRESVELGR_BEHAVIOR_HOVER_UNTIL_FACING,     /* Hresvelgr_UpdateHoverUntilFacing */
+    HRESVELGR_BEHAVIOR_ALTERNATING_HOVER,      /* Hresvelgr_UpdateAlternatingHover */
+    HRESVELGR_BEHAVIOR_TRAVEL_VOLLEY,          /* Hresvelgr_UpdateTravelVolley */
+    HRESVELGR_BEHAVIOR_TRAVEL_BURST_SEQUENCE,  /* Hresvelgr_UpdateTravelBurstSequence */
+    HRESVELGR_BEHAVIOR_TERRAIN_MANEUVER,       /* Hresvelgr_UpdateTerrainManeuver */
     HRESVELGR_BEHAVIOR_REPEATED_TRAVEL_VOLLEY, /* Hresvelgr_UpdateRepeatedTravelVolley */
-    HRESVELGR_BEHAVIOR_ASCENT_BARRAGE,        /* Hresvelgr_UpdateAscentBarrage */
-    HRESVELGR_BEHAVIOR_TETHER_SEQUENCE,       /* Hresvelgr_UpdateTetherSequence */
-    HRESVELGR_BEHAVIOR_REPEATED_CHARGE,       /* Hresvelgr_UpdateRepeatedCharge */
-    HRESVELGR_BEHAVIOR_OPENING_ATTACK_CYCLE,  /* Hresvelgr_UpdateOpeningAttackCycle */
-    HRESVELGR_BEHAVIOR_ATTACK_CYCLE,          /* Hresvelgr_UpdateAttackCycle */
-    HRESVELGR_BEHAVIOR_HAZARD_VISIT,          /* Hresvelgr_UpdateHazardVisitBehavior */
+    HRESVELGR_BEHAVIOR_ASCENT_BARRAGE,         /* Hresvelgr_UpdateAscentBarrage */
+    HRESVELGR_BEHAVIOR_TETHER_SEQUENCE,        /* Hresvelgr_UpdateTetherSequence */
+    HRESVELGR_BEHAVIOR_REPEATED_CHARGE,        /* Hresvelgr_UpdateRepeatedCharge */
+    HRESVELGR_BEHAVIOR_OPENING_ATTACK_CYCLE,   /* Hresvelgr_UpdateOpeningAttackCycle */
+    HRESVELGR_BEHAVIOR_ATTACK_CYCLE,           /* Hresvelgr_UpdateAttackCycle */
+    HRESVELGR_BEHAVIOR_HAZARD_VISIT,           /* Hresvelgr_UpdateHazardVisitBehavior */
 };
 
 /* behaviorTable: which list Hresvelgr_SelectNextBehavior walks. "Wounded" is below half
@@ -90,7 +90,7 @@ struct HresvelgrTravelActor {
     /* 0x48: the scene-actor framework's body; direction (0x51) is the facing, motion (0x5C)
      * the velocity. */
     struct SceneActorBody body;
-    u32 tick; /* 0x90: frames in the current behavior (read by the travel phases). */
+    u32 tick;              /* 0x90: frames in the current behavior (read by the travel phases). */
     s16 health, maxHealth; /* 0x94: SceneActors_SetHealthLimits. */
     u8 pad98[0x9A - 0x98];
     u8 vulnerable;
@@ -104,13 +104,13 @@ struct HresvelgrTravelActor {
     u8 actionEnter, changed, pulse;
     u8 padB3[0xBC - 0xB3];
     u32 contactFlags, contactAttributes;
-    u32 actionTimer; /* 0xC4: StateActor actionTimer. */
+    u32 actionTimer;    /* 0xC4: StateActor actionTimer. */
     u32 targetDistance; /* 0xC8 */
     u8 targetHeading;
     u8 padCD[0xE4 - 0xCD];
     u8 swayAngle;
     u8 padE5[0xF0 - 0xE5];
-    u32 eventScripts[4]; /* 0xF0 */
+    u32 eventScripts[4];  /* 0xF0 */
     void *actionCallback; /* 0x100: StateActor actionCallback. */
     void *callback;
     void *actionRequestCallback; /* 0x108 */
@@ -160,17 +160,17 @@ struct HresvelgrTravelActor {
     void *savedCallback;
     u8 savedPhase, savedAnimation;
     s16 travel;
-    struct ContactPosition bodyOffset; /* 0x38C */
-    struct SceneVec bodyRotation; /* 0x394 */
-    struct ContactPosition target; /* 0x39C */
-    struct ContactPosition delta; /* 0x3A4: applied to velocity by the motion phases. */
+    struct ContactPosition bodyOffset;    /* 0x38C */
+    struct SceneVec bodyRotation;         /* 0x394 */
+    struct ContactPosition target;        /* 0x39C */
+    struct ContactPosition delta;         /* 0x3A4: applied to velocity by the motion phases. */
     struct ContactPosition savedPosition; /* 0x3AC */
     u8 scaledShadow[0x6C];
     void *hazards; /* 0x420: growth hazard list visited by Hresvelgr_UpdateHazardVisit. */
     u16 normalPalette[16][16]; /* 0x424: copied from bank 0x2F0 at initialization. */
     u8 pad624[0x704 - 0x624];
     u16 flashPalette[7][16]; /* 0x704: initialized to RGB555 gray. */
-    s32 experienceReward; /* 0x7E4: -E, awarded on defeat. */
+    s32 experienceReward;    /* 0x7E4: -E, awarded on defeat. */
 };
 
 typedef char HresvelgrTravelActorSizeCheck[sizeof(struct HresvelgrTravelActor) == 0x7E8 ? 1 : -1];

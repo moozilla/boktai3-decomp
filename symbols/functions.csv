@@ -7722,10 +7722,10 @@ addr,name,mode,confidence,source,notes
 0819DAB4,Hresvelgr_UpdateOpeningAttackCycle,thumb,low,src-alias,
 0819DD44,Hresvelgr_UpdateAttackCycle,thumb,low,src-alias,
 0819E028,Hresvelgr_UpdateHazardVisitBehavior,thumb,low,src-alias,Requests action twenty seven on phase entry and sets the behavior advance flag when the phase completes
-0819E078,Hresvelgr_UpdateActionTwentyEightRequest,thumb,low,src-alias,Requests action twenty eight and consumes pending triggers on entry while incrementing the phase timer
-0819E0BC,Hresvelgr_UpdateActionTwentyNineRequest,thumb,low,src-alias,Requests action twenty nine and consumes pending triggers on phase entry
-0819E0F4,Hresvelgr_UpdateActionThirtyRequest,thumb,low,src-alias,Requests action thirty and consumes pending triggers on phase entry
-0819E12C,Hresvelgr_UpdateActionThirtyOneRequest,thumb,low,src-alias,Requests action thirty one on entry and consumes pending triggers after phase completion
+0819E078,Hresvelgr_CommandHoldStill,thumb,low,src-alias,Requests action twenty eight and consumes pending triggers on entry while incrementing the phase timer
+0819E0BC,Hresvelgr_CommandRest,thumb,low,src-alias,Requests action twenty nine and consumes pending triggers on phase entry
+0819E0F4,Hresvelgr_CommandRandomAnimation,thumb,low,src-alias,Requests action thirty and consumes pending triggers on phase entry
+0819E12C,Hresvelgr_CommandRisingProjectile,thumb,low,src-alias,Requests action thirty one on entry and consumes pending triggers after phase completion
 0819E170,Hresvelgr_WaitThenChangeBehavior,thumb,low,src-alias,
 0819E1EC,Hresvelgr_UpdateFlaggedBurstThenResume,thumb,low,src-alias,
 0819E25C,Hresvelgr_UpdateRecoveryBurstThenResume,thumb,low,src-alias,
