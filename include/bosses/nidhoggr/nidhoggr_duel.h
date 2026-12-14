@@ -86,8 +86,8 @@ struct NidhoggrDuel {
     u8 lightHit;      /* 0x17C: the hit was a light (solar) hit */
     u8 unknown17D[0x1];
     u8 damageAngle; /* 0x17E */
-    u8 stage;       /* 0x17F */
-    u32 counter;    /* 0x180 */
+    u8 movePhase;   /* 0x17F: the orb attack's and the defeat's own phase */
+    u32 moveFrames; /* 0x180: frames in movePhase (orb attack) */
     s16 height;     /* 0x184 */
     u8 unknown186[6];
     s16 hitFlashFrames;          /* 0x18C */

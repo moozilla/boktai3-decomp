@@ -91,7 +91,10 @@ struct Nidhoggr {
     u8 state;  /* 0x724A: sub-state within the current behavior */
     u8 bgMode; /* 0x724B: Nidhoggr_SetBackgroundMode's current mode */
     u8 flags[9];        /* 0x724C: per-part misc flags (meaning mostly unconfirmed) */
-    u8 dead[9];         /* 0x7255: per-part defeated latch */
+    /* 0x7255: each part's attack sequence (Nidhoggr_UpdatePartSequences): 0 idle, 1 reveal, then
+     * fire and hold steps, 8-9 hide. Destroying the part resets it to 0. Measured
+     * (pilot-nidhoggr-full-battle): steps 2-9 run while the part keeps its hp. */
+    u8 partSequence[9];
     u8 shuffleCursor;   /* 0x725E: Nidhoggr_GetNextShuffledPart index */
     u8 shuffleOrder[9]; /* 0x725F */
     u8 unknown7268[0x7268 - 0x7268];

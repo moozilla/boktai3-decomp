@@ -398,8 +398,8 @@ void NidhoggrDuelMove_OrbAttack(struct NidhoggrDuel *p)
         p->base.actionChanged = 0;
         NidhoggrDuel_SetFacing(p, p->base.playerBearings[0]);
         NidhoggrDuel_SetAnimation(p, 3, 1, 8);
-        p->stage = 0;
-        p->counter = 0;
+        p->movePhase = 0;
+        p->moveFrames = 0;
         NidhoggrDuel_ResetAttackAnimations(p);
         Sound_PlaySongChecked(955);
     }
@@ -409,68 +409,68 @@ void NidhoggrDuelMove_OrbAttack(struct NidhoggrDuel *p)
     NidhoggrDuel_AddFlags(p, 12);
     if (p->base.actionReset(p))
         return;
-    switch (p->stage) {
+    switch (p->movePhase) {
         case 0:
-            p->counter++;
-            ProjectedDisplay_SetHeight(p->projectedDisplay, p->counter * 4);
-            if (p->counter > 31) {
-                p->stage++;
-                p->counter = 0;
+            p->moveFrames++;
+            ProjectedDisplay_SetHeight(p->projectedDisplay, p->moveFrames * 4);
+            if (p->moveFrames > 31) {
+                p->movePhase++;
+                p->moveFrames = 0;
                 NidhoggrDuelOrb_BeginExpansion(p->orbs);
             }
             break;
         case 1:
-            p->counter++;
-            if (p->counter > 3) {
-                p->stage++;
-                p->counter = 0;
+            p->moveFrames++;
+            if (p->moveFrames > 3) {
+                p->movePhase++;
+                p->moveFrames = 0;
             }
             break;
         case 2:
-            if (p->counter == 10)
+            if (p->moveFrames == 10)
                 Sound_PlaySongChecked(1358);
-            if (p->counter > 129) {
-                p->stage++;
-                p->counter = 0;
+            if (p->moveFrames > 129) {
+                p->movePhase++;
+                p->moveFrames = 0;
                 NidhoggrDuel_SetAnimation(p, 3, 1, 12);
             }
             break;
         case 3:
-            if (p->counter == 6)
+            if (p->moveFrames == 6)
                 NidhoggrDuel_SpawnGridPattern(p);
         case 4:
         case 5:
         case 6:
-            if (p->counter > 5) {
-                p->stage++;
-                p->counter = 0;
+            if (p->moveFrames > 5) {
+                p->movePhase++;
+                p->moveFrames = 0;
                 NidhoggrDuel_SetAnimation(p, NidhoggrDuel_PickAttackAnimation(p), 1, 8);
             }
             break;
         case 7:
-            if (p->counter > 9) {
-                p->stage++;
-                p->counter = 0;
+            if (p->moveFrames > 9) {
+                p->movePhase++;
+                p->moveFrames = 0;
                 Sound_PlaySongChecked(955);
             }
             break;
         case 8:
-            p->counter++;
-            ProjectedDisplay_SetHeight(p->projectedDisplay, (32 - p->counter) * 4);
-            if (p->counter > 31) {
-                p->stage++;
-                p->counter = 0;
+            p->moveFrames++;
+            ProjectedDisplay_SetHeight(p->projectedDisplay, (32 - p->moveFrames) * 4);
+            if (p->moveFrames > 31) {
+                p->movePhase++;
+                p->moveFrames = 0;
             }
             break;
         case 9:
-            if (p->counter > 9) {
-                p->stage++;
-                p->counter = 0;
+            if (p->moveFrames > 9) {
+                p->movePhase++;
+                p->moveFrames = 0;
                 base->base.actionFinished = 1;
             }
             break;
     }
-    p->counter++;
+    p->moveFrames++;
 }
 
 extern u16 gEffectRandomSamples[];
@@ -566,14 +566,14 @@ void NidhoggrDuelMove_Defeat(struct NidhoggrDuel *p)
         SceneActors_RunFirstEventScript(p, &p->drawable.position);
         NidhoggrDuelMinionPool_BeginAllDeaths(p->minionPool);
         NidhoggrDuel_SetDeathEffect(p, 2, 349, 1);
-        base->stage = 0;
-        base->counter = 0;
+        base->movePhase = 0;
+        base->moveFrames = 0;
         Sound_PlaySongChecked(958);
     }
-    if (p->base.animationFinished && !base->stage) {
+    if (p->base.animationFinished && !base->movePhase) {
         Bestiary_UnlockEntry(80);
         SceneActors_RunSecondEventScript(p, &base->drawable.position);
-        base->stage++;
+        base->movePhase++;
     }
     NidhoggrDuel_AddFlags(p, 13);
 }
