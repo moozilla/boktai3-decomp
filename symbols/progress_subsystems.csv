@@ -187,16 +187,16 @@ Spider,080A2048,080A5B8C,,,auto: 32 of 45 functions named Spider_*
 Centipede body,080A5B8C,080A9688,,,auto: 32 of 39 functions named CentipedeBody_*
 Centipede,080A9688,080ACCF0,,,auto: 41 of 52 functions named Centipede_*
 Vorn,080ACCF0,080B551C,,,auto: 79 of 103 functions named Vorn_*
-Skeleton,080B551C,080C47B8,,,auto: 57 of 94 functions named Skeleton_*; also SceneActorApproach_*
+Skeleton,080B551C,080C47B8,,,auto: 56 of 94 functions named Skeleton_*; also SceneActorApproach_*
 Golem,080C47B8,080D0C30,,,auto: 54 of 63 functions named Golem_*
 Mummy,080D0C30,080DDD28,,,auto: 59 of 71 functions named Mummy_*
-Dog,080DDD28,080E6848,,,auto: 55 of 68 functions named Dog_*
-Mimic,080E6848,080E98A4,,,auto: 27 of 41 functions named Mimic_*
-Octopus,080E98A4,080ED328,,,auto: 33 of 46 functions named Octopus_*
+Dog,080DDD28,080E6E08,,,auto: 58 of 73 functions named Dog_*
+Mimic,080E6E08,080E98A4,,,auto: 24 of 36 functions named Mimic_*
+Octopus,080E98A4,080ED328,,,auto: 32 of 46 functions named Octopus_*
 Ivy,080ED328,080F2700,,,auto: 43 of 61 functions named Ivy_*
 Phase object,080F2700,080F33BC,,,auto: 10 of 15 functions named PhaseObject_*; also ColorPulse_*
 Child group,080F33BC,080F421C,,,auto: 14 of 17 functions named ChildGroup_*
-Ivy,080F421C,080F4B94,,,auto: 9 of 11 functions named Ivy_*
+Ivy,080F421C,080F4B94,,,auto: 10 of 11 functions named Ivy_*
 Sword,080F4B94,080F757C,,,auto: 32 of 39 functions named Sword_*
 Axe,080F757C,080F8010,,,auto: 5 of 7 functions named Axe_*
 Actor phase,080F8010,080F85B0,,,auto: 6 of 6 functions named ActorPhase_*
@@ -232,10 +232,10 @@ Projectile effect,08113644,08114CA0,,,auto: 19 of 27 functions named ProjectileE
 Projectile mote,08114CA0,0811525C,,,auto: 10 of 13 functions named ProjectileMote_*
 Collectible,0811525C,08115D58,,,auto: 11 of 15 functions named Collectible_*
 Sprite drop,08115D58,08116280,,,auto: 6 of 9 functions named SpriteDrop_*
-Coffin bike,08116280,0811ABC0,,,auto: 35 of 45 functions named CoffinBike_*
+Coffin bike,08116280,0811ABC0,,,auto: 33 of 45 functions named CoffinBike_*
 Terrain,0811ABC0,0811B048,,,auto: 11 of 11 functions named Terrain_*
-Spatial index,0811B048,0811B774,,,auto: 5 of 20 functions named SpatialIndex_*; also Collider_*
-Script object pool,0811B774,0811BCBC,,,auto: 10 of 21 functions named ScriptObjectPool_*; also GameState_*
+Spatial index,0811B048,0811B498,,,auto: 5 of 13 functions named SpatialIndex_*
+Script object pool,0811B498,0811BCBC,,,auto: 10 of 28 functions named ScriptObjectPool_*; also GameState_*
 Actor particles,0811BCBC,0811C5F8,,,auto: 4 of 9 functions named ActorParticles_*
 Character model,0811C5F8,0811D14C,,,auto: 13 of 30 functions named CharacterModel_*; also Character_*
 Scene actor style,0811D14C,0811D6C8,,,auto: 2 of 24 functions named SceneActorStyle_*; also ActorStats_* GameState_*
@@ -264,7 +264,7 @@ Large fragment effect,0812CE30,0812D58C,,,auto: 8 of 18 functions named LargeFra
 Linear mote,0812D58C,0812DA2C,,,auto: 6 of 16 functions named LinearMote_*; also ParticleEffectPool_* ScriptedColliderPool_*
 Scene actor route,0812DA2C,0813042C,,,auto: 2 of 33 functions named SceneActorRoute_*
 Scene actor control,0813042C,08130BD4,,,auto: 9 of 17 functions named SceneActorControl_*; also SceneActorState_*
-Scene actor route,08130BD4,08131D5C,,,auto: 8 of 14 functions named SceneActorRoute_*; also SceneActorState_*
+Scene actor route,08130BD4,08131D5C,,,auto: 8 of 14 functions named SceneActorRoute_*; also SceneActorBehavior_*
 Scene actor reaction,08131D5C,081369C8,,,auto: 12 of 15 functions named SceneActorReaction_*
 Scene actor placement,081369C8,08136F1C,,,auto: 6 of 9 functions named SceneActorPlacement_*
 Scene actor target,08136F1C,08138154,,,auto: 13 of 15 functions named SceneActorTarget_*
@@ -313,12 +313,12 @@ Status options,08174F14,0817597C,,,auto: 8 of 15 functions named StatusOptions_*
 Selection panel,0817597C,0817635C,,,auto: 8 of 19 functions named SelectionPanel_*; also MenuSelection_*
 Scene dialog,0817635C,08176B00,,,auto: 8 of 13 functions named SceneDialog_*
 HUD,08176B00,081792F8,,,auto: 42 of 59 functions named Hud_*
-Field HUD,081792F8,08179EB8,,,auto: 10 of 22 functions named FieldHud_*; also SabataImpact_*
-Sabata,08179EB8,0817B5C0,,,auto: 39 of 44 functions named Sabata_*; also SabataScript_*
-Sabata step,0817B5C0,0817C318,,,auto: 15 of 20 functions named SabataStep_*
-Sabata,0817C318,0817D5E4,,,auto: 6 of 9 functions named Sabata_*; also SabataReaction_*
-Sabata move,0817D5E4,0817F49C,,,auto: 17 of 20 functions named SabataMove_*
-Sabata,0817F49C,08180488,,,auto: 8 of 8 functions named Sabata_*
+Field HUD,081792F8,08179B9C,,,auto: 10 of 16 functions named FieldHud_*
+Sabata impact,08179B9C,0817A0FC,,,auto: 7 of 12 functions named SabataImpact_*
+Sabata position,0817A0FC,0817AA14,,,auto: 6 of 17 functions named SabataPosition_*; also ActorMovement_*
+Sabata,0817AA14,0817B5C0,,,auto: 12 of 21 functions named Sabata_*; also SceneActors_*
+Sabata state,0817B5C0,0817BB54,,,auto: 6 of 8 functions named SabataState_*
+Sabata,0817BB54,08180488,,,auto: 39 of 49 functions named Sabata_*
 Sprite component,08180488,08180898,,,auto: 8 of 21 functions named SpriteComponent_*; also ProximityVolume_*
 Scene combat actor,08180898,08181134,,,auto: 5 of 11 functions named SceneCombatActor_*
 Actor marker,08181134,08181634,,,auto: 5 of 7 functions named ActorMarker_*
@@ -338,16 +338,15 @@ Scene effect queue,08199094,08199B04,,,auto: 8 of 11 functions named SceneEffect
 Deck cannon,08199B04,0819A698,,,auto: 17 of 27 functions named DeckCannon_*; also CallbackSlot_* PaletteCycleBackground_* ScriptValues_*
 Link effect,0819A698,0819AEBC,,,auto: 3 of 31 functions named LinkEffect_*; also ActionState_* SceneBurstEmitter_* SceneOrbitHazard_*
 Math,0819AEBC,0819B794,,,auto: 28 of 30 functions named Math_*
-Hresvelgr,0819B794,081A37E0,,,auto: 130 of 141 functions named Hresvelgr_*; also DirectionBurst_*
+Hresvelgr,0819B794,081A37E0,,,auto: 102 of 141 functions named Hresvelgr_*; also DirectionBurst_* HresvelgrState_*
 Hresvelgr effect pool,081A37E0,081A4020,,,auto: 10 of 14 functions named HresvelgrEffectPool_*
 Hresvelgr motion,081A4020,081A492C,,,auto: 8 of 16 functions named HresvelgrMotion_*; also EffectSpritePool_* Hresvelgr_*
 Hresvelgr,081A492C,081A5360,,,auto: 21 of 22 functions named Hresvelgr_*
 Vanargand,081A5360,081A6104,,,auto: 7 of 8 functions named Vanargand_*
 Positioned effect,081A6104,081A681C,,,auto: 10 of 14 functions named PositionedEffect_*
-Vanargand,081A681C,081A7828,,,auto: 16 of 33 functions named Vanargand_*; also ScreenPalette_* VanargandScript_*
-Vanargand attack,081A7828,081A7C94,,,auto: 4 of 5 functions named VanargandAttack_*
-Vanargand action,081A7C94,081A8C9C,,,auto: 32 of 34 functions named VanargandAction_*
-Vanargand,081A8C9C,081AFA28,,,auto: 58 of 62 functions named Vanargand_*
+Vanargand,081A681C,081A7828,,,auto: 26 of 33 functions named Vanargand_*
+Vanargand pair,081A7828,081A8100,,,auto: 9 of 11 functions named VanargandPair_*
+Vanargand,081A8100,081AFA28,,,auto: 75 of 90 functions named Vanargand_*
 Vanargand combat,081AFA28,081B1E24,,,auto: 12 of 19 functions named VanargandCombat_*
 Vanargand,081B1E24,081B61E0,,,auto: 23 of 26 functions named Vanargand_*
 Paired scene actor,081B61E0,081B6810,,,auto: 7 of 19 functions named PairedSceneActor_*; also VanargandEffect_*
@@ -374,7 +373,7 @@ Challenge menu,081C542C,081C5EF0,,,auto: 27 of 27 functions named ChallengeMenu_
 Time result,081C5EF0,081C66F8,,,auto: 22 of 26 functions named TimeResult_*
 State actor kind 086121C4 (tentative),081C66F8,081CC690,,symbols/proposed/state-actors.csv,96-state table gUnk_086121C4 (first 16 shared with 0x0802FD60-0x08030658); helpers 081C66F8-081C6B84 precede the handlers; include/npc/story_character/state_actor.h
 Scripted message actor 08612344 (tentative),081CC690,081CD484,,symbols/proposed/state-actors.csv,state table gUnk_08612344 and dispatcher 081CD43C; command states wait on scene messages; src/npc/story_character/message_actor_08612344.c
-Scene character,081CD484,081CE9A8,,,auto: 12 of 12 functions named SceneCharacter_*
+Scene character,081CD484,081CE9A8,,,auto: 9 of 12 functions named SceneCharacter_*
 Otenko,081CE9A8,081D16EC,,,auto: 70 of 71 functions named Otenko_*
 Kuro,081D16EC,081D2D34,,,auto: 39 of 39 functions named Kuro_*
 Sabata frost,081D2D34,081D31E0,,,auto: 12 of 13 functions named SabataFrost_*
@@ -383,11 +382,10 @@ Palette transition,081D396C,081D4E2C,,,auto: 16 of 36 functions named PaletteTra
 Bestiary,081D4E2C,081D5444,,,auto: 17 of 18 functions named Bestiary_*
 Monster book,081D5444,081D70C4,,,auto: 22 of 22 functions named MonsterBook_*
 Text sequence,081D70C4,081D75E8,,,auto: 10 of 15 functions named TextSequence_*; also OptionMenu_*
-Projectile task,081D75E8,081D8FC8,,,auto: 23 of 26 functions named ProjectileTask_*
-Timed effect,081D8FC8,081D9470,,,auto: 4 of 9 functions named TimedEffect_*
-Projectile task,081D9470,081D9B6C,,,auto: 3 of 3 functions named ProjectileTask_*
+Projectile task,081D75E8,081D9B6C,,,auto: 26 of 38 functions named ProjectileTask_*
 Projectile,081D9B6C,081DA048,,,auto: 6 of 6 functions named Projectile_*
-Timed effect,081DA048,081DAF50,,,auto: 10 of 31 functions named TimedEffect_*; also Projectile_* ProjectileTask_*
+Timed effect,081DA048,081DA810,,,auto: 9 of 10 functions named TimedEffect_*
+Projectile,081DA810,081DAF50,,,auto: 15 of 21 functions named Projectile_*; also ProjectileTask_*
 Explosion,081DAF50,081DB474,,,auto: 12 of 12 functions named Explosion_*
 Options,081DB474,081DBB4C,,,auto: 6 of 6 functions named Options_*
 Solar calibration,081DBB4C,081DC208,,,auto: 5 of 12 functions named SolarCalibration_*; also Menu_*
@@ -403,10 +401,10 @@ Timed presentation,081E270C,081E2898,,symbols/proposed/entry-animation.csv,docs/
 Scripted presentation,081E2898,081E34D0,,symbols/proposed/entry-animation.csv,docs/ENTRY_AND_MENUS.md allocation through global callback cleanup
 Actor animation controller (tentative),081E34D0,081EB81C,,symbols/proposed/entry-animation.csv,docs/ANIMATION_081E.md and docs/ENTRY_AND_MENUS.md shared actor layout and command/callback chain
 Mode menu,081EB81C,081EC380,,,auto: 7 of 12 functions named ModeMenu_*; also ResultScreen_*
-Vanargand head 1,081EC380,081EEE30,,,auto: 19 of 30 functions named VanargandHead_*
+Vanargand head 1,081EC380,081EEE30,,,auto: 17 of 30 functions named VanargandHead_*
 Vanargand head,081EEE30,081F2190,,,"Vanargand head runtime, animation states and transitions"
-Sprite trail,081F2190,081F2CD4,,,auto: 11 of 25 functions named SpriteTrail_*; also VanargandHead_*
-Ratatosk,081F2CD4,081FC66C,,,auto: 164 of 172 functions named Ratatosk_*; also RatatoskParticle_*
+Sprite trail,081F2190,081F2CD4,,,auto: 9 of 25 functions named SpriteTrail_*; also VanargandHead_*
+Ratatosk,081F2CD4,081FC66C,,,auto: 112 of 172 functions named Ratatosk_*; also RatatoskParticle_*
 Scene projectile,081FC66C,081FCFE8,,,auto: 12 of 13 functions named SceneProjectile_*
 Projectile,081FCFE8,081FD53C,,,auto: 14 of 15 functions named Projectile_*
 Orbit effect,081FD53C,081FE68C,,,auto: 20 of 22 functions named OrbitEffect_*
@@ -469,8 +467,8 @@ Music player slots (tentative),0822AE7C,0822B5D0,,,Sound_PlaySong/StopSong wrapp
 Scene stimulus,0822B5D0,0822BAD0,,,auto: 21 of 21 functions named SceneStimulus_*
 Save,0822BAD0,0822C110,,,auto: 22 of 31 functions named Save_*; also Region_* SavedVariables_*
 Solar,0822C110,0822CCC8,,,auto: 27 of 27 functions named Solar_*
-Inventory,0822CCC8,0822E5F4,,,auto: 73 of 99 functions named Inventory_*; also GameState_*
-Frame,0822E5F4,0822ED64,,,auto: 12 of 22 functions named Frame_*; also Lens_*
+Inventory,0822CCC8,0822E224,,,auto: 73 of 82 functions named Inventory_*
+Game state,0822E224,0822ED64,,,auto: 28 of 39 functions named GameState_*; also SolarFruit_*
 Save,0822ED64,0822F1B4,,,auto: 9 of 9 functions named Save_*
 Effect part,08231448,08231EF8,,,auto: 6 of 16 functions named EffectPart_*; also EffectGroup_*
 Effect group,08231EF8,08232370,,,auto: 3 of 9 functions named EffectGroup_*; also SceneActorEffects_*
