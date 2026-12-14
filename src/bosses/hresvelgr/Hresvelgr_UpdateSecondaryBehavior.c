@@ -1,5 +1,5 @@
 #include "global.h"
-#include "bosses/hresvelgr/offset_actor_layout.h"
+#include "bosses/hresvelgr/hresvelgr_travel.h"
 void Hresvelgr_UpdateRecoveryBurstThenResume(void *);
 void Hresvelgr_UpdateTimedPoseThenResume(void *);
 void Hresvelgr_UpdateRestart(void *);
@@ -15,8 +15,8 @@ static void *sHresvelgrSecondaryBehaviorHandlers[] = {
     Hresvelgr_BeginDefeatAnimation,
 };
 s32 Callback_InvokeActor(void *, void *);
-void Hresvelgr_UpdateSecondaryBehavior(struct OffsetActor *p)
+void Hresvelgr_UpdateSecondaryBehavior(struct HresvelgrTravelActor *p)
 {
-    p->ready = 0;
-    Callback_InvokeActor(p, sHresvelgrSecondaryBehaviorHandlers[p->behavior]);
+    p->behaviorFinished = 0;
+    Callback_InvokeActor(p, sHresvelgrSecondaryBehaviorHandlers[p->actionPhase]);
 }

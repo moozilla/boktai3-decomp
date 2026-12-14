@@ -7740,7 +7740,7 @@ addr,name,mode,confidence,source,notes
 0819E6A0,Hresvelgr_UpdateSecondaryMode,thumb,low,src-alias,Dispatches secondary behavior and then evaluates behavior transitions
 0819E6C8,Hresvelgr_UpdateTriggerMode,thumb,low,src-alias,Dispatches the trigger behavior selected by the current mode phase
 0819E6E4,Hresvelgr_UpdateBehaviorMode,thumb,low,src-alias,Clears the per-frame flag and dispatches one of three behavior modes
-0819E708,Hresvelgr_ResetSequence,thumb,low,src-alias,
+0819E708,Hresvelgr_ResetBehaviorSelection,thumb,low,src-alias,
 0819E754,Hresvelgr_SetHeadingVelocity,thumb,low,src-alias,
 0819E7B0,Hresvelgr_ResetAnimationAndRunCallback,thumb,low,src-alias,
 0819E7F0,Hresvelgr_UpdateGroundSlam,thumb,low,src-alias,
@@ -7778,7 +7778,7 @@ addr,name,mode,confidence,source,notes
 081A0B20,Hresvelgr_PlayNearestPointTravel,thumb,low,src-alias,
 081A0BC8,Hresvelgr_UpdateBoundaryBarrage,thumb,low,src-alias,
 081A0EA4,Hresvelgr_EmitRandomMotionBurst,thumb,low,src-alias,
-081A0FF0,Hresvelgr_UpdateOscillatingMotionBurst,thumb,low,src-alias,
+081A0FF0,Hresvelgr_UpdateFlinch,thumb,low,src-alias,
 081A1138,Hresvelgr_MoveHoldStill,thumb,low,src-alias,Action twenty eight callback clears completion and four halfword fields then enables flags 0x1C
 081A117C,Hresvelgr_UpdateRandomAnimation,thumb,low,src-alias,
 081A1244,Hresvelgr_BeginRestAnimation,thumb,low,src-alias,

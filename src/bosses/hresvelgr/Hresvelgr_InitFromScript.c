@@ -27,7 +27,7 @@ void Hresvelgr_InitLowerBodyCollider(struct HresvelgrTravelActor *, s32);
 void SceneActors_SetEventScripts(struct HresvelgrTravelActor *, s32, s32);
 void SceneActors_SetDamageCallback(struct HresvelgrTravelActor *, void *, void *, s32);
 void Hresvelgr_InitializeRadialOffsets(struct HresvelgrTravelActor *);
-void Hresvelgr_ResetSequence(struct HresvelgrTravelActor *);
+void Hresvelgr_ResetBehaviorSelection(struct HresvelgrTravelActor *);
 void ScaledShadow_Initialize(void *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void ScaledShadow_SetGraphic(void *, s32, s32);
 void Hresvelgr_ApplyContactDamage(void);
@@ -97,14 +97,14 @@ s32 Hresvelgr_InitFromScript(struct HresvelgrTravelActor *actor, s32 id)
         health = Script_GetValue();
         actor->lowerBodyDamage = Script_GetValue();
         actor->bodyDamage = Script_GetValue();
-        actor->attackDamage = Script_GetValue();
+        actor->flinchThreshold = Script_GetValue();
         damageKind = Script_GetValue();
         actor->unknown37A = Script_GetValue();
     } else {
         health = 1;
         actor->lowerBodyDamage = 0;
         actor->bodyDamage = 0;
-        actor->attackDamage = 100;
+        actor->flinchThreshold = 100;
         damageKind = 0;
         actor->unknown37A = 0;
     }
@@ -185,7 +185,7 @@ s32 Hresvelgr_InitFromScript(struct HresvelgrTravelActor *actor, s32 id)
     SceneActors_SetDamageCallback(state, &actor->bodyColliders[0], Hresvelgr_BeginDamageReaction,
                                   damageKind);
     Hresvelgr_InitializeRadialOffsets(actor);
-    Hresvelgr_ResetSequence(actor);
+    Hresvelgr_ResetBehaviorSelection(actor);
     actor->hazards = NULL;
 
     if (Script_SeekToKeyword(0x44)) {

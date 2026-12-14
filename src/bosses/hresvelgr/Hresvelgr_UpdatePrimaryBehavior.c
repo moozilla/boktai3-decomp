@@ -1,5 +1,5 @@
 #include "global.h"
-#include "bosses/hresvelgr/offset_actor_layout.h"
+#include "bosses/hresvelgr/hresvelgr_travel.h"
 void Hresvelgr_UpdateHoverUntilFacing(void *);
 void Hresvelgr_UpdateAlternatingHover(void *);
 void Hresvelgr_UpdateTravelVolley(void *);
@@ -21,10 +21,10 @@ static void *sHresvelgrPrimaryBehaviorHandlers[] = {
     Hresvelgr_UpdateAttackCycle,      Hresvelgr_UpdateHazardVisitBehavior,
 };
 s32 Callback_InvokeActor(void *, void *);
-void Hresvelgr_SelectNextBehavior(void *);
-void Hresvelgr_UpdatePrimaryBehavior(struct OffsetActor *p)
+void Hresvelgr_SelectNextBehavior(struct HresvelgrTravelActor *);
+void Hresvelgr_UpdatePrimaryBehavior(struct HresvelgrTravelActor *p)
 {
-    p->ready = 0;
-    Callback_InvokeActor(p, sHresvelgrPrimaryBehaviorHandlers[p->behavior]);
+    p->behaviorFinished = 0;
+    Callback_InvokeActor(p, sHresvelgrPrimaryBehaviorHandlers[p->actionPhase]);
     Hresvelgr_SelectNextBehavior(p);
 }

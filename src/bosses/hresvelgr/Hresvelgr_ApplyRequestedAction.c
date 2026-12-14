@@ -35,7 +35,7 @@ void Hresvelgr_UpdateRandomAnimation(struct HresvelgrTravelActor *, u32);
 void Hresvelgr_UpdateRisingProjectile(struct HresvelgrTravelActor *);
 void Hresvelgr_UpdateMotionPhase(void *);
 void Hresvelgr_EmitRandomMotionBurst(struct HresvelgrTravelActor *);
-void Hresvelgr_UpdateOscillatingMotionBurst(struct StateActor *, s32);
+void Hresvelgr_UpdateFlinch(struct StateActor *, s32);
 void Hresvelgr_UpdateTimedPose(struct StateActor *);
 void Hresvelgr_MoveCollisionReaction(struct HresvelgrTravelActor *);
 void Hresvelgr_UpdateFlaggedMotionBurst(struct StateActor *, s32);
@@ -75,7 +75,7 @@ static void (*sHresvelgrReactionHandlers[])() = {
     Hresvelgr_UpdateRisingProjectile,
     Hresvelgr_UpdateMotionPhase,
     Hresvelgr_EmitRandomMotionBurst,
-    Hresvelgr_UpdateOscillatingMotionBurst,
+    Hresvelgr_UpdateFlinch,
     Hresvelgr_UpdateTimedPose,
     Hresvelgr_MoveCollisionReaction,
     Hresvelgr_UpdateFlaggedMotionBurst,

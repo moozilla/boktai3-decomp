@@ -48,11 +48,39 @@ enum HresvelgrMove {
     HRESVELGR_MOVE_RISING_PROJECTILE,        /* Hresvelgr_UpdateRisingProjectile */
     HRESVELGR_MOVE_MOTION_PHASE,             /* Hresvelgr_UpdateMotionPhase */
     HRESVELGR_MOVE_RANDOM_MOTION_BURST,      /* Hresvelgr_EmitRandomMotionBurst */
-    HRESVELGR_MOVE_OSCILLATING_MOTION_BURST, /* Hresvelgr_UpdateOscillatingMotionBurst */
+    HRESVELGR_MOVE_FLINCH,                   /* Hresvelgr_UpdateFlinch: knocked back after flinchDamage */
     HRESVELGR_MOVE_TIMED_POSE,               /* Hresvelgr_UpdateTimedPose */
     HRESVELGR_MOVE_COLLISION_REACTION,       /* Hresvelgr_MoveCollisionReaction */
     HRESVELGR_MOVE_FLAGGED_MOTION_BURST,     /* Hresvelgr_UpdateFlaggedMotionBurst */
     HRESVELGR_MOVE_DEFEAT,                   /* Hresvelgr_PlayDefeatSequence */
+};
+
+/* actionPhase in active mode: the behaviors of sHresvelgrPrimaryBehaviorHandlers
+ * (Hresvelgr_UpdatePrimaryBehavior), named after their handlers. */
+enum HresvelgrBehavior {
+    HRESVELGR_BEHAVIOR_HOVER_UNTIL_FACING,    /* Hresvelgr_UpdateHoverUntilFacing */
+    HRESVELGR_BEHAVIOR_ALTERNATING_HOVER,     /* Hresvelgr_UpdateAlternatingHover */
+    HRESVELGR_BEHAVIOR_TRAVEL_VOLLEY,         /* Hresvelgr_UpdateTravelVolley */
+    HRESVELGR_BEHAVIOR_TRAVEL_BURST_SEQUENCE, /* Hresvelgr_UpdateTravelBurstSequence */
+    HRESVELGR_BEHAVIOR_TERRAIN_MANEUVER,      /* Hresvelgr_UpdateTerrainManeuver */
+    HRESVELGR_BEHAVIOR_REPEATED_TRAVEL_VOLLEY, /* Hresvelgr_UpdateRepeatedTravelVolley */
+    HRESVELGR_BEHAVIOR_ASCENT_BARRAGE,        /* Hresvelgr_UpdateAscentBarrage */
+    HRESVELGR_BEHAVIOR_TETHER_SEQUENCE,       /* Hresvelgr_UpdateTetherSequence */
+    HRESVELGR_BEHAVIOR_REPEATED_CHARGE,       /* Hresvelgr_UpdateRepeatedCharge */
+    HRESVELGR_BEHAVIOR_OPENING_ATTACK_CYCLE,  /* Hresvelgr_UpdateOpeningAttackCycle */
+    HRESVELGR_BEHAVIOR_ATTACK_CYCLE,          /* Hresvelgr_UpdateAttackCycle */
+    HRESVELGR_BEHAVIOR_HAZARD_VISIT,          /* Hresvelgr_UpdateHazardVisitBehavior */
+};
+
+/* behaviorTable: which list Hresvelgr_SelectNextBehavior walks. "Wounded" is below half
+ * health; the post-flinch tables run once when recoveryFrames is still counting at the end of a
+ * behavior, then hand back to the plain table. Measured in the full battle
+ * (tools/portcov/recipes/pilot-hresvelgr-full-battle.json, notes/review/rv-boss-ratatosk-hresvelgr_2026-12-13.md). */
+enum HresvelgrBehaviorTable {
+    HRESVELGR_TABLE_HEALTHY,
+    HRESVELGR_TABLE_WOUNDED,
+    HRESVELGR_TABLE_HEALTHY_AFTER_FLINCH,
+    HRESVELGR_TABLE_WOUNDED_AFTER_FLINCH,
 };
 
 struct HresvelgrTravelActor {
@@ -63,8 +91,8 @@ struct HresvelgrTravelActor {
      * the velocity. */
     struct SceneActorBody body;
     u32 tick; /* 0x90: frames in the current behavior (read by the travel phases). */
-    s16 health; /* 0x94 */
-    u8 pad96[0x9A - 0x96];
+    s16 health, maxHealth; /* 0x94: SceneActors_SetHealthLimits. */
+    u8 pad98[0x9A - 0x98];
     u8 vulnerable;
     u8 pad9B;
     u32 flags;
@@ -97,12 +125,20 @@ struct HresvelgrTravelActor {
     u16 reactionStage; /* 0x310: set 6 by Hresvelgr_MoveCollisionReaction (tentative). */
     s16 paletteRestoreTimer;
     u16 invulnerabilityTimer, verticalSway;
+    /* 0x318: 60 frames after a flinch (Hresvelgr_UpdateRecoveryBurstThenResume): colliders off,
+     * the sprite flickers; nonzero at the next behavior choice picks a post-flinch table. */
     u16 recoveryFrames;
     u8 pad31A[2];
     s16 motionX, motionY, motionZ, motionW;
-    u8 pad324[7];
+    /* 0x324: damage taken since the last flinch; a hit that takes it past flinchThreshold sets
+     * flag 1 (Hresvelgr_ApplyContactDamage), which starts HRESVELGR_MOVE_FLINCH. Cleared when
+     * Hresvelgr_SelectNextBehavior starts a table over. */
+    u16 flinchDamage;
+    u8 pad326[5];
     u8 side;
-    u16 sequence, sequenceStep; /* 0x32C: position in the action sequence. */
+    /* 0x32C: which of the four behavior tables Hresvelgr_SelectNextBehavior walks
+     * (enum HresvelgrBehaviorTable) and the position in it. */
+    u16 behaviorTable, behaviorIndex;
     u16 chargeCount;
     u8 pad332[2];
     s16 turn; /* 0x334: signed heading change of the turning charge, chosen on contact. */
@@ -114,7 +150,7 @@ struct HresvelgrTravelActor {
     s16 projectileCount, projectileRange, projectileLifetime;
     s16 releaseHeight; /* 0x370: height passed to the released player's position request. */
     u16 backgroundState;
-    u16 attackDamage; /* 0x374 */
+    u16 flinchThreshold; /* 0x374: script keyword 's' fourth value (default 100); see flinchDamage. */
     s16 lowerBodyDamage, bodyDamage;
     u16 unknown37A;
     u16 playerCount;

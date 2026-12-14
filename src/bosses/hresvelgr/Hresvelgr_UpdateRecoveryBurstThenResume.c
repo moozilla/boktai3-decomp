@@ -5,7 +5,7 @@ void Hresvelgr_UpdateRecoveryBurstThenResume(struct HresvelgrTravelActor *actor)
 {
     struct HresvelgrTravelActor *self = actor;
     if (Hresvelgr_ConsumeActionEntry(actor))
-        Hresvelgr_SetActionAnimation(actor, HRESVELGR_MOVE_OSCILLATING_MOTION_BURST);
+        Hresvelgr_SetActionAnimation(actor, HRESVELGR_MOVE_FLINCH);
     if (actor->finished) {
         Hresvelgr_StartAction(actor, 0, 0, self->savedPhase);
         self->behaviorFinished = 1;
