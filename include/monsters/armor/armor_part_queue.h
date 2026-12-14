@@ -33,7 +33,11 @@ struct ArmorLaunchPart {
     struct PackedContactVector attackPosition;
     u8 unk_74[0x28];
     struct ContactCollider bodyCollider;
-    u8 unk_F0[0x10];
+    u8 unk_F0[2];
+    s16 velocityY; /* the rebound's vertical speed (30 on landing) */
+    u8 unk_F4[6];
+    u16 unknownFA; /* 1 at creation; the spin and stretch starters read it */
+    u8 unk_FC[4];
     s16 velocityX; /* per-update displacement while the part drifts back */
     u16 unk_102;
     s16 velocityZ;
@@ -59,7 +63,7 @@ struct ArmorLaunchPart {
     u8 shadow[0x6C];
     void (*paletteCallback)(struct ArmorLaunchPart *);
     void (*update)(struct ArmorLaunchPart *);
-    u8 unk_1D4[2];
+    u16 frameCounter; /* 20 at creation; the bobbing acts every fourth value */
     s16 timer;
     u8 targetRotation;
     u8 angle;
