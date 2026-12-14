@@ -33,6 +33,6 @@ void Centipede_ResetAtSavedPosition(struct ChaseActor *actor)
     Centipede_ResetRouteHistory(actor);
     Centipede_ResetSegmentPositions(trail, &actor->base.body.position);
     Centipede_SelectWanderRoute(actor);
-    SceneActorTerrain_EnterState(actor, 0, 0, 2);
+    SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 2);
     SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
 }

@@ -475,7 +475,7 @@ void Ghost_UpdateDefeat(struct ChaseActor *actor)
         masked = SceneActor_MaskedHalfword(0x4000, flags);
         if (!masked) {
             SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
-            SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, 2);
+            SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, SCENE_ACTOR_WITHDRAWN_HIDE_OFFSCREEN);
         }
     }
 }
@@ -2167,7 +2167,7 @@ static inline void Ghost_ReadPalette(struct ChaseActor *actor, u32 base, u32 alt
     if (MonsterInit_GetDrawableKind(actor) == 1)
         MonsterInit_SetWidgetScriptPalette(
             &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile,
-            SceneActorScript_GetManagerField62());
+            SceneActorRegistry_GetTotalLinks());
     actor->base.alternatePalette = MonsterInit_GetPaletteBase(actor);
     actor->base.paletteBank = MonsterInit_GetPaletteBase(actor) + 2;
     actor->base.paletteTimer = 0x1EE;

@@ -112,7 +112,7 @@ static inline void Tentacle_ReadPalette(struct ChaseActor *actor, u16 base, u16 
         *(u8 **)(actor->base.drawable + 0x68) = gPaletteBankData + (palette << 5);
     if (MonsterInit_GetDrawableKind(actor) == 1)
         MonsterInit_SetWidgetPalette((void *)(actor->base.drawable + 0x20),
-                                     SceneActorScript_GetManagerField62() - 0x5FFF);
+                                     SceneActorRegistry_GetTotalLinks() - 0x5FFF);
 }
 
 static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb0,

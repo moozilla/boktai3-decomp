@@ -67,7 +67,7 @@ The class sections below name each family's tables as enums in the family header
 
 ## Families
 
-Sections in order of how many hard functions each family had. Families not yet taken: Crow,
+Sections in order of how many hard functions each family had. The second pass (after Spider) added Crow. Families not yet taken:
 Mimic (its last five routines live at the end of `dog.c`), Ghoul, Bee, Bat, Sword, and the
 fixed task monsters.
 
@@ -1685,3 +1685,94 @@ Retreat gate control `Spider_WaitForRetreatGate` (`group.common.gate.control`).
 * `RoomActor.unknown2BA` (random byte, then 1) written by `Spider_UpdateDefeat`.
 * Body-contact flag 0x1000 in `Spider_OnBodyContact` and attack flags 0x4000/0x100/0x20 are unnamed.
 * Bug N3/L13 (`docs/BUGS.md`): `Spider_SelectRouteEntryAwayFromTarget` with no target.
+
+### Crow (`src/monsters/crow.c`, `include/monsters/crow.h`)
+
+The Crow (category `MONSTER_CATEGORY_CROW` 0x13, sprite 0x5A6E) is a registry monster:
+`struct Crow` (0x43C bytes, `Crow_Create`) is `RoomActor` plus the members in `crow.h`. It
+stands and pecks on the ground, hops inside its home cell, takes off when it notices the
+player, then circles the player and dives at them over and over. It never lands again until the
+room resets it (`Crow_ResetGroundState`). Code 0809ED00–080A2048.
+
+#### Creation and script keywords (`Crow_Init`, `Crow_ReadSpawnScript`)
+| Keyword | Effect |
+|---|---|
+| `'P'` | five values: `circleRange` (stored squared), `speed`, `diveSpeed` (at least 26), `circleTime` (plus 0–63 at random), and a nonzero fifth value sets `CROW_FLAG_WAIT_FOR_SCRIPT` |
+| `'d'` | the heading |
+| `'p'` | the home position (`storedPosition`, `homeCell`, `groundHeight`); the crow starts on the ground below it |
+| `'C'` | the variant (`RoomActor.paletteOffset`, palette base 0x1CB) |
+| `'S'` | hidden on creation |
+
+Profile `SceneActorProfiles_FindOrAdd(MONSTER_CATEGORY_CROW, 0)` (`Crow_InitProfile`). Body
+collider 0x2A×0x80×0x2A, attack collider 0x10×0x5C×0x10 with attack record 0
+(`Crow_InitColliders`). It starts in action 0 under control 0 (standing). Variant 1 flies
+straight for 24 frames instead of 40 and turns every 2 frames instead of 4.
+
+#### Actions (state 0, phase 0: `sCrowActionHandlers`, `enum CrowAction`)
+| # | Name | Function | What happens |
+|---|---|---|---|
+| 0 | WAIT_ON_GROUND | `Crow_WaitOnGround` | stand (control 0, `Crow_PlayStandingAnimation` pecks every 90 frames, +40 frames each) for `groundWaitTime` 20–147 frames, then hop; each frame `Crow_TryNoticePlayer` |
+| 1 | CIRCLE | `Crow_SteerAroundPlayer` | fly at `speed`, turning every `turnDelay` frames: sideways inside `circleRange`, toward the player outside; after `circleTime`, line up and dive (behavior 0) |
+| 2 | HOP | `Crow_HopWithinHomeCell` | one hop (speed 1–8, up 14, gravity 2) inside the home cell, then action 0 |
+| 3 | TAKE_OFF | `Crow_TakeOff` | control 0x23 (`Crow_PlayTakeOffAnimation`, a jump and wing beats with sound) while `Crow_UpdateHeight` lifts it `CROW_FLIGHT_HEIGHT` (0x118); then the dive |
+| 4 | FLY_STRAIGHT | `Crow_FlyStraight` | fly ahead 40 (or 24) frames, then circle |
+
+Taking off: `Crow_TryNoticePlayer` (the `contactQuery`; player in sight, within 0x200
+vertically, nearer than `tracking.limit`) raises reaction flag 0x80; the shared code then calls
+`Crow_TakeOffOnNotice` (the `reactionGate`), which enters action 3 with status 0x100000
+(flying). Script command 6 (`Crow_ScriptTakeOff`) does the same at once and clears
+`CROW_FLAG_WAIT_FOR_SCRIPT`.
+
+#### The dive (state 0, phase 2: `sCrowBehaviorHandlers`, `enum CrowBehavior`)
+| # | Name | Function | What happens |
+|---|---|---|---|
+| 0 | RISE_BEFORE_DIVE | `Crow_RiseBeforeDive` | control 0x26; rise 30 a frame, halved every 4 frames, then dive. Over a cell with flags 0x42 it does not rise and flies straight after 20 frames |
+| 1 | DIVE | `Crow_Dive` | control 0x25; aim at where the player stands now (`curveSubject`), horizontal speed `diveSpeed`, sound 247; within 32 of the target, or blocked (`CROW_FLAG_BLOCKED`), pull up at twice `diveSpeed` |
+| 2 | CLIMB | `Crow_ClimbAfterDive` | control 1; turn around, climb back to flight height; after 80 frames and within 16 of it, circle (action 1) |
+
+Every frame `Crow_OnUpdate` runs `Crow_UpdateHeight` (take-off sine rise, ±2 a frame
+correction toward 0x118 above the ground, wing-beat bob), the state callback, the control and
+`Crow_StopAtRaisedTerrain` (a dive that would enter higher ground stops and sets
+`CROW_FLAG_BLOCKED`). While circling, the sprite is drawn affine, rotated to the heading
+(`DISPLAY_SPRITE_AFFINE`).
+
+#### Controls (`enum CrowControlKind`) and animation slots (`enum CrowAnimationSlot`)
+Controls: 0 stand, 1 fly, 2 turn, 0x23 take-off, 0x25 dive, 0x26 rise. Animation slots: 0 stand,
+1 fly, 2 turn, 3 hit, 10 defeat, 14 flap, 15 peck, 16 take-off.
+
+#### Hits and defeat (read, not measured: low confidence)
+`Crow_RecoverFromDisplacement` (the hit reaction): hit animation for the knockback, at least 30
+frames, then 10 more frames of immunity, the attack collider back on, circle again.
+`Crow_OnBodyContact` lowers the power of what touches the body by 0–15, to at least 20.
+`Crow_UpdateDefeat`: defeat animation, body collider off, blink 10/30, `defeatScript` with 8
+values, Monster Book entry, drop script, then withdrawn (state 1, behavior 2).
+
+#### Measured
+`staged-registry-crows` (save 0042, `probemem` on `Crow_OnUpdate`, four crows, variant 1, health
+38, `'P'` = 512, 24, 30, 107). Action 0 alternated with 15-frame hops (action 2) after waits of
+40–180 frames. Take-off (action 3, control 16 then 0x23) lasted 118–119 frames and raised
+`heightOffset` from 768 to 1049 (+0x118). The dive (behavior 1, control 0x25) brought the crow to
+about 0x22 from its target; the climb (behavior 2, control 1) lasted 81 frames, then action 1
+(control 2) and action 4 (control 1, 25–26 frames), repeating. Behavior 0 was entered six
+times, each over a 0x42 cell: 21 frames, then action 4; the rise-then-dive path was not seen.
+`field3EE`/`field3EF` stayed 0. Not reached: hits, defeat (the staged script set health to 0),
+script command 6, `CROW_FLAG_WAIT_FOR_SCRIPT`.
+
+#### Numbers a modder would change
+| Number | Where |
+|---|---|
+| flight height 0x118, ±2 a frame correction past 16 | `CROW_FLIGHT_HEIGHT`, `Crow_UpdateHeight` |
+| wait 20–147 frames, peck every 90 adds 40 | `Crow_WaitOnGround`, `Crow_PlayStandingAnimation` |
+| straight flight 40 frames (variant 1: 24) | `Crow_FlyStraight` |
+| line-up tolerance 11, give up after 20 steps, too-close 0x7D00 squared | `Crow_SteerAroundPlayer` |
+| rise 30, halved every 4 frames; dive minimum speed 26; pull-up 2× | `Crow_RiseBeforeDive`, `Crow_ReadSpawnScript`, `Crow_Dive` |
+| climb at least 80 frames | `Crow_ClimbAfterDive` |
+| noticing: 0x200 vertical | `Crow_TryNoticePlayer` |
+
+#### Unknowns
+* `field3EE`, `field3EF` (only zeroed; the Bat, also 0x43C bytes, keeps `fadeFrame` there),
+  `unknown3E5`, `unknown404`; `curveStart`/`curveEnd` are zeroed and never read.
+* `CROW_FLAG_UNUSED_1`: cleared, never set.
+* Cell flag 2 in the 0x42 test of `Crow_RiseBeforeDive` (0x40 is `TERRAIN_CELL_BLOCKS_MOVEMENT`).
+* `Crow_Update` reaches the player's target through a raw view of `Player` (the player lane's
+  struct).

@@ -29,6 +29,14 @@ enum SceneActorState {
     SCENE_ACTOR_STATE_CONTROL_ONLY = 3,
 };
 
+/* The shared state 1 phase 0 leaves (sDefaultWithdrawnCallbacks; Octopus and Ivy install their
+ * own). */
+enum SceneActorWithdrawnStep {
+    SCENE_ACTOR_WITHDRAWN_TIMED = 0,          /* SceneActorControl_EnterTimedState */
+    SCENE_ACTOR_WITHDRAWN_COUNT_FRAMES = 1,   /* SceneActorControl_CountFlaggedFrames */
+    SCENE_ACTOR_WITHDRAWN_HIDE_OFFSCREEN = 2, /* SceneActorControl_HideOffscreen: after a defeat */
+};
+
 /* Bits of RoomActor.motionFlags. */
 enum RoomActorMotionFlag {
     ROOM_ACTOR_MOTION_HOLDS_CONTACT = 0x1000, /* group.contactNode is held and must be released */

@@ -168,7 +168,7 @@ static inline void MonsterInit_ReadBatPalette(struct ChaseActor *actor, u16 base
         *(u8 **)(actor->base.drawable + 0x68) = gPaletteBankData + (r1v << 5);
     if (MonsterInit_GetDrawableKind(actor) == 1)
         MonsterInit_SetWidgetPalette((void *)(actor->base.drawable + 0x20),
-                                     SceneActorScript_GetManagerField62() - 0x5FFF);
+                                     SceneActorRegistry_GetTotalLinks() - 0x5FFF);
 }
 
 static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb0, void *cb1,

@@ -3050,7 +3050,7 @@ addr,name,mode,confidence,source,notes
 08072774,SceneActorScript_SetFlagFromScript,thumb,low,src-alias,
 080727C4,SceneActorScript_SetManagerFlagsFromScript,thumb,low,src-alias,
 080727EC,SceneActorScript_ClearManagerFlagsFromScript,thumb,low,src-alias,
-08072814,SceneActorScript_GetManagerField62,thumb,low,src-alias,
+08072814,SceneActorRegistry_GetTotalLinks,thumb,low,src-alias,the registry manager's totalLinks (0 without a manager); the tile-drawable monsters (drawable kind 1) set their widget palette index from it; minus 0x5FFF (low)
 08072830,SceneActorScript_SetManagerModeFromScript,thumb,low,src-alias,
 08072854,SceneActorRegistry_ApplyTerrainReactions,thumb,low,src-alias,
 08072B44,SceneActorRegistry_GetManager,thumb,low,src-alias,
@@ -3505,41 +3505,41 @@ addr,name,mode,confidence,source,notes
 0809ECC8,Lun_Create,thumb,low,gcl-behavior,"registry 680E spawner for enemy kinds 26-28; its sprite D28E is a small flame in three variants, matching the -lun spirits クロロホルルン/モエルルン/ヒエルルン (KLOROFOLUN/BURRNUN/CHILLUN)"
 0809ED00,Crow_OnAttackContact,thumb,low,cleanup,Records type-one attack contact and clears the pending-hit status bit.
 0809ED70,Crow_OnBodyContact,thumb,low,src-alias,
-0809EE00,Crow_OnIdleAnimation,thumb,low,src-alias,Animation callback selects directional entry 1 and checks the frame-triggered crow sound
-0809EE2C,Crow_UpdatePeriodicAnimation,thumb,low,cleanup,Advances the Crow periodic animation phase and handles completion.
-0809EEBC,Crow_UpdateAnimationSequence,thumb,low,cleanup,Selects Crow animation entries from its private sequence phase.
-0809EF50,Crow_PlayEntry2,thumb,low,src-alias,
-0809F024,Crow_UpdateDirectionalPose,thumb,low,src-alias,
-0809F150,Crow_OnSpecialAnimation,thumb,low,src-alias,Special-state animation callback clears the entry flag and selects directional entry 14
+0809EE00,Crow_PlayFlightAnimation,thumb,low,src-alias,onAlternateEntry; control 1: the flying flap animation (entry 1) with its wing sound; measured during action 4 and the climb
+0809EE2C,Crow_PlayStandingAnimation,thumb,low,cleanup,onStanding; control 0: standing animation; a peck (entry 15) every 90 frames that adds 40 to the ground wait; measured on the ground
+0809EEBC,Crow_PlayTakeOffAnimation,thumb,low,cleanup,control 0x23: five wing beats (entry 14); then stepDone; measured during action 3 while the crow rises 280
+0809EF50,Crow_PlayTurnAnimation,thumb,low,src-alias,onEntry; control 2: profile entry 2 while the crow turns in circling flight (action 1; measured)
+0809F024,Crow_PlayDiveAnimation,thumb,low,src-alias,control 0x25: the dive pose for the heading (five frames plus mirroring); measured during behavior 1
+0809F150,Crow_PlayRiseAnimation,thumb,low,src-alias,control 0x26: entry 14 while the crow rises before a dive (behavior 0; measured)
 0809F174,Crow_RecoverFromDisplacement,thumb,low,src-alias,
 0809F368,Crow_UpdateDefeat,thumb,low,cleanup,"Blinks the defeated Crow, runs its script and event updates, then installs idle control."
 0809F510,Crow_HopWithinHomeCell,thumb,low,src-alias,
 0809F84C,Crow_SteerAroundPlayer,thumb,low,src-alias,
-0809FC74,Crow_UpdateWanderTimer,thumb,low,src-alias,
-0809FDAC,Crow_UpdateReturnAnimation,thumb,low,src-alias,
-0809FE78,Crow_ApproachPlayer,thumb,low,src-alias,
-080A0044,Crow_InitActionTable,thumb,low,src-alias,Installs the five-entry Crow action callback table at offset 0x284
-080A0054,Crow_BeginScriptedAction,thumb,low,src-alias,Script-command handler queues action 0x10 and resets action counters and movement flags
+0809FC74,Crow_WaitOnGround,thumb,low,src-alias,action 0: stands for groundWaitTime (20-147) frames; then hops; frozen while CROW_FLAG_WAIT_FOR_SCRIPT; measured
+0809FDAC,Crow_TakeOff,thumb,low,src-alias,action 3: the take-off animation; then behavior 1 (dive); measured
+0809FE78,Crow_FlyStraight,thumb,low,src-alias,action 4: flies straight ahead for 24 (variant 1) or 40 frames; then circles again inside the circle range or off heading; measured
+080A0044,Crow_InstallActionTable,thumb,low,src-alias,installs sCrowActionHandlers
+080A0054,Crow_ScriptTakeOff,thumb,low,src-alias,script command 6: take off (action 3); clear CROW_FLAG_WAIT_FOR_SCRIPT; mark the player found
 080A0158,Crow_ResetGroundState,thumb,low,src-alias,
-080A0364,Crow_UpdateGroundHeight,thumb,low,src-alias,
+080A0364,Crow_UpdateHeight,thumb,low,src-alias,places the crow at heightOffset; rises during the take-off; holds 280 above the ground while flying; bobs the sprite for controls 1 and 2
 080A05A0,Crow_InitColliders,thumb,low,src-alias,Initializes body and attack collision volumes with their Crow callbacks
-080A0634,Crow_GetTimedAction,thumb,low,src-alias,Selector callback returns one of four table values according to elapsed action time
+080A0634,Crow_GetRouteSpeed,thumb,low,src-alias,animationQuery: route speed 4; 6; 8; 10 by frames in the state (under 30; 50; 70; more)
 080A0664,Crow_InitProfile,thumb,low,src-alias,Assigns the shared actor profile for Crow type 0x13
-080A0680,Crow_DisableAttackCollision,thumb,low,src-alias,Sets an actor state flag and clears control and collider flags tentatively ending an attack
+080A0680,Crow_EnableAttackCollider,thumb,low,src-alias,clears the attack collider's CONTACT_COLLIDER_DISABLED bit and sets status 0x100000 (flying); after a hit
 080A06C0,Crow_GetDirectionalFrameAndFlip,thumb,low,src-alias,Maps an angle to one of five mirrored directional frames and a flip flag
 080A06E8,Crow_StopAtRaisedTerrain,thumb,low,src-alias,
 080A0874,Crow_PlayAnimationCue,thumb,low,src-alias,Plays sound 0xF6 at the start of animation frame five
-080A0894,Crow_TryActivatePlayerProximityResponse,thumb,low,src-alias,Tentatively activates response flags when near the player and the tracked value is below its threshold
-080A090C,Crow_BeginReaction,thumb,low,src-alias,Reaction callback resets action state and queues action 0x10 unless already active or disabled
+080A0894,Crow_TryNoticePlayer,thumb,low,src-alias,contactQuery: the player in sight; within 0x200 vertically and under tracking.limit: reaction flag 0x80 and tracking flag 0x10
+080A090C,Crow_TakeOffOnNotice,thumb,low,src-alias,reactionGate: unless already found (tracking flag 8); take off (action 3) and mark found
 080A09DC,Crow_ReadSpawnScript,thumb,low,src-alias,
-080A0C04,Crow_UpdatePreAction,thumb,low,src-alias,Wraps the pre-dispatch update helper and reports success
-080A0C10,Crow_UpdatePostAction,thumb,low,src-alias,Wraps the post-dispatch update helper and reports success
-080A0C1C,Crow_UpdateKnockback,thumb,low,src-alias,
-080A0E00,Crow_ApproachPlayerThenRecoil,thumb,low,src-alias,
-080A11F4,Crow_ReturnToGround,thumb,low,cleanup,Eases the Crow height offset back toward terrain and exits the return state.
-080A1348,Crow_SetBehaviorTable,thumb,low,src-alias,Installs the Crow-specific table at actor offset 0x28C
-080A1358,Crow_Update,thumb,low,src-alias,Main update callback runs preparation then the current action and shared processing
-080A1390,Crow_InitPlayerTarget,thumb,low,src-alias,Callback sets the target pointer to the player position and initializes target processing
+080A0C04,Crow_PreUpdate,thumb,low,src-alias,runs Crow_UpdateHeight before the state callback
+080A0C10,Crow_PostUpdate,thumb,low,src-alias,runs Crow_StopAtRaisedTerrain after the control
+080A0C1C,Crow_RiseBeforeDive,thumb,low,src-alias,behavior 0: rises (30 a frame; halved every 4) under control 0x26; then dives (behavior 1); flies straight instead under cell flags 0x42; measured
+080A0E00,Crow_Dive,thumb,low,src-alias,behavior 1: dives at where the player stood (diveSpeed a frame); then pulls up (behavior 2) on arrival or at raised terrain; measured
+080A11F4,Crow_ClimbAfterDive,thumb,low,cleanup,behavior 2: turns around and climbs back to 280 above the ground; at least 80 frames; then circles (action 1); measured
+080A1348,Crow_InstallBehaviorTable,thumb,low,src-alias,installs sCrowBehaviorHandlers
+080A1358,Crow_OnUpdate,thumb,low,src-alias,onUpdate; every frame: the height; the state callback; the control; the terrain check
+080A1390,Crow_Update,thumb,low,src-alias,the registry update (RoomActor.update); every frame: targets the player; then SceneActor_UpdateActiveCallbacks (which runs onUpdate)
 080A13AC,Crow_Destroy,thumb,low,src-alias,Destruction callback frees graphics and removes collision and registry resources
 080A1440,Crow_Init,thumb,high,gcl-name,name from GCL key 9E8D クロウ (Crow); loader called by Crow_Create
 080A2010,Crow_Create,thumb,high,gcl-name,name from GCL key 9E8D クロウ (Crow); registry callback

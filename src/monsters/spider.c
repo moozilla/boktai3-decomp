@@ -471,7 +471,7 @@ void Spider_UpdateDefeat(struct ChaseActor *actor, s32 frame)
             }
         }
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, SPIDER_CONTROL_DEFEATED);
-        MonsterInit_SetState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, 2);
+        MonsterInit_SetState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, SCENE_ACTOR_WITHDRAWN_HIDE_OFFSCREEN);
     } else if (SceneActorVisibility_IsHidden(actor)) {
         ActorShadow_Disable(actor->base.shadow);
     } else {

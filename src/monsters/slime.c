@@ -535,7 +535,7 @@ void Slime_RunDefeatScript(struct ChaseActor *actor, s32 frame)
         if (!(SceneActorChase_Bits32(stateFlags, 0x400)))
             SceneActorBehavior_CallDropScript((void *)actor);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, SLIME_CONTROL_IDLE);
-        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, 2);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, SCENE_ACTOR_WITHDRAWN_HIDE_OFFSCREEN);
     } else {
         if (SceneActorVisibility_IsHidden(actor))
             ActorShadow_Disable(actor->base.shadow);
@@ -1544,7 +1544,7 @@ static inline void Slime_ReadPalette(struct ChaseActor *actor, u16 base, u16 alt
     if (MonsterInit_GetDrawableKind(actor) == 1)
         MonsterInit_SetWidgetPalette(
             &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile,
-            SceneActorScript_GetManagerField62() - 0x5FFF);
+            SceneActorRegistry_GetTotalLinks() - 0x5FFF);
 }
 
 static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *onUpdate,

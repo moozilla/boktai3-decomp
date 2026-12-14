@@ -573,7 +573,7 @@ void Lun_UpdateDefeat(struct ChaseActor *actor)
             Bestiary_UnlockEntry(
                 Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-        MonsterInit_SetState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, 2);
+        MonsterInit_SetState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, SCENE_ACTOR_WITHDRAWN_HIDE_OFFSCREEN);
     }
 }
 
@@ -1749,7 +1749,7 @@ static inline void Lun_ReadPalette(struct ChaseActor *actor, u16 base, u16 alter
     if (MonsterInit_GetDrawableKind(actor) == 1)
         MonsterInit_SetWidgetPalette(
             &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile,
-            SceneActorScript_GetManagerField62() - 0x5FFF);
+            SceneActorRegistry_GetTotalLinks() - 0x5FFF);
 }
 
 static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb0,
