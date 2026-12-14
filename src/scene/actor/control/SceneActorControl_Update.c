@@ -11,18 +11,16 @@ static void (*sSceneActorControlKindHandlers[])(struct SceneActorControlManager 
     SceneActorControl_TickDeparture,
 };
 void SceneActorControl_ClearUnusedParameters(struct SceneActorControlManager *);
-s32 SceneActorControl_Update(struct SceneActorControlManager *p)
+s32 SceneActorControl_Update(struct SceneActorControlManager *manager)
 {
-    struct SceneActorControlSlot *slots = p->slots;
-    if (p->used) {
+    struct SceneActorControlSlot *slots = manager->slots;
+    if (manager->used) {
         s32 i;
         for (i = 0; i < 8; i++) {
-            if (SceneActorControl_IsUsed(p, i)) {
-                struct SceneActorControlSlot *s = (void *)(i * sizeof(*slots) + (u32)slots);
-                sub_08249240(p, s, sSceneActorControlKindHandlers[s->kind]);
-            }
+            if (SceneActorControl_IsUsed(manager, i))
+                sSceneActorControlKindHandlers[slots[i].kind](manager, &slots[i]);
         }
-        SceneActorControl_ClearUnusedParameters(p);
+        SceneActorControl_ClearUnusedParameters(manager);
     }
     return 0;
 }
