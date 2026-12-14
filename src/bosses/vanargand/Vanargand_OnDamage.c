@@ -20,7 +20,7 @@ s32 Vanargand_OnDamage(struct VanargandPairAttack *p, s32 kind, s32 damage)
         case 0:
             if (damage > 0)
                 DamageNumberDisplay_ShowWithDefaultScale(&p->damageSource, damage, 0,
-                                                         &p->animation.position, 1);
+                                                         &p->head.animation.position, 1);
             Vanargand_StartAction(p, VANARGAND_MODE_REACTION, 0, VANARGAND_REACT_FLINCH);
             SetState(p, Vanargand_UpdateFlinch, 24);
             break;

@@ -13,7 +13,7 @@ void VanargandAction_ChargeBeam(void *object)
     struct VanargandPairAttack *p = object;
     u32 consumed = Vanargand_ConsumeActionEntry(p);
     if (consumed) {
-        ((struct VanargandPairAttack *)object)->backdropFade.paletteSet =
+        ((struct VanargandPairAttack *)object)->head.backdropFade.paletteSet =
             Vanargand_IsPlayerReadyMode(p->players[0]->actionMode);
         Vanargand_RequestState(p, VANARGAND_STATE_CHARGE_BEAM);
     } else if (p->finished) {

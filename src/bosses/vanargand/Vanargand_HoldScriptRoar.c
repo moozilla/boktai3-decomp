@@ -13,7 +13,7 @@ void Vanargand_HoldScriptRoar(struct VanargandPairAttack *p)
         p->stateEntered = 0;
         p->bobFrequency = 4;
         p->bobShift = flag;
-        SceneActors_StartUnmirroredAnimation(p, &p->animation, p->animationResource, 4, 1, 0);
+        SceneActors_StartUnmirroredAnimation(p, &p->head.animation, p->head.resource, 4, 1, 0);
         Sound_PlaySong(0x586);
     }
     p->delay = 2;

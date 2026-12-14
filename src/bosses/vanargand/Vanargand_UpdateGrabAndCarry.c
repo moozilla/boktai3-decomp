@@ -20,7 +20,7 @@ static inline void SetVector(struct MotionTrackVector *v, s32 x, s32 y, s32 z)
     v->y = y;
     v->z = z;
 }
-static inline void AddReferenceOffset(const struct MotionTrackVector *base,
+static inline void AddReferenceOffset(const struct ContactPosition *base,
                                       struct MotionTrackVector *v)
 {
     v->x = v->x + base->x;

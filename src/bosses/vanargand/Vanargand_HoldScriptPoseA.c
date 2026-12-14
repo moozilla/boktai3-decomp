@@ -13,6 +13,6 @@ void Vanargand_HoldScriptPoseA(struct VanargandPairAttack *p)
         p->stateEntered = 0;
         p->bobFrequency = 0;
         p->bobShift = 0;
-        SceneActors_StartUnmirroredAnimation(p, &p->animation, p->animationResource, 0xf, 0, 0);
+        SceneActors_StartUnmirroredAnimation(p, &p->head.animation, p->head.resource, 0xf, 0, 0);
     }
 }

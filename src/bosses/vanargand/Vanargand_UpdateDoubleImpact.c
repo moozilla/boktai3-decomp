@@ -26,7 +26,7 @@ void Vanargand_UpdateDoubleImpact(struct VanargandPairAttack *p)
     switch (p->phase) {
         case 0:
             if (p->timer == 0) {
-                SceneActors_StartUnmirroredAnimation(p, &self->animation, self->animationResource, 4, 1, 0);
+                SceneActors_StartUnmirroredAnimation(p, &self->head.animation, self->head.resource, 4, 1, 0);
                 Sound_PlaySong(0x586);
                 p->timer++;
             }

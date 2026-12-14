@@ -42,7 +42,7 @@ void PositionedEffect_InitContactCollider(struct VanargandPairAttack *actor)
     offset.y = 128;
     offset.z = 0;
     Collider_Init(collider, 0, 0x5001, 0, 16, &size, &offset);
-    Collider_SetPosition(collider, &actor->animation.position, 0);
+    Collider_SetPosition(collider, &actor->head.animation.position, 0);
     Collider_SetCallback(collider, PositionedEffect_ReceiveContact, actor);
     Collider_SetBodyProperties(collider, 10, 2048, 0);
     direction = 32;
@@ -212,17 +212,18 @@ static inline void AddVector(struct ContactPosition *p, struct ContactPosition *
     p->z = a->z + b->z;
 }
 
-static inline void UpdateAnimation(struct PositionedEffectAnimation *a,
-                                   struct PositionedVectorEffect *p)
+static inline void UpdateChargeSprite(struct VanargandChargeSprite *charge)
 {
-    AddVector(&a->sprite.position, a->offset, &p->base);
+    AddVector(&charge->sprite.position, charge->anchor, &charge->offset);
 }
 
-void PositionedEffect_UpdateVectors(struct PositionedVectorEffect *p)
+/* Each frame: the head sprite follows its anchor, the arc ends 160 units up-left of it and the
+ * charge sprite sits at its offset from the anchor. */
+void PositionedEffect_UpdateVectors(struct VanargandHeadSprite *head)
 {
-    p->position = p->source;
-    Vanargand_SetVector(&p->shifted, p->source.x - 160, p->source.y, p->source.z - 160);
-    UpdateAnimation(&p->animation, p);
+    head->animation.position = head->position;
+    Vanargand_SetVector(&head->arcEnd, head->position.x - 160, head->position.y, head->position.z - 160);
+    UpdateChargeSprite(&head->chargeSprite);
 }
 
 s32 __divsi3(s32, s32);
@@ -254,7 +255,7 @@ void PositionedEffect_SetHalfScaleCoordinates(struct VanargandBackdrop *out,
 void PositionedEffect_UpdateOscillatingCoordinates(struct VanargandPairAttack *effect, s32 phase)
 {
     struct VanargandBackdrop *coordinates = &effect->backdrop;
-    PositionedEffect_SetHalfScaleCoordinates(coordinates, &effect->spritePosition);
+    PositionedEffect_SetHalfScaleCoordinates(coordinates, &effect->head.position);
     coordinates->position.y =
         Vanargand_TruncateScale(gSineTable[(effect->bobFrequency * phase) & 255]
                                 << effect->bobShift) +

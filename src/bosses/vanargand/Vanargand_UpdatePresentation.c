@@ -74,7 +74,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
                 break;
 
             case 1:
-                Camera_BlendOffset(self->playerPositions[0], &p->spritePosition, 128);
+                Camera_BlendOffset(self->playerPositions[0], &p->head.position, 128);
                 break;
 
             case 2:
@@ -105,15 +105,15 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
         p->hitDuration--;
     }
     if (VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_HIDE_HEAD)) {
-        SetAnimationFlag(&p->animation);
+        SetAnimationFlag(&p->head.animation);
         ClearActorFlag(0x80000, self);
     } else {
-        ClearAnimationFlag(&p->animation);
+        ClearAnimationFlag(&p->head.animation);
     }
     if (VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_SHOW_CHARGE))
-        p->chargeSprite.sprite.flags &= ~1;
+        p->head.chargeSprite.sprite.flags &= ~1;
     else
-        p->chargeSprite.sprite.flags |= 1;
+        p->head.chargeSprite.sprite.flags |= 1;
     if (p->impactShake) {
         Camera_RequestShake(12);
         p->impactShake--;
@@ -124,7 +124,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
         health->flags |= 4;
     } else {
         ClearColliderFlag(4, health);
-        Collider_SetPosition(health, &p->animation.position, 0);
+        Collider_SetPosition(health, &p->head.animation.position, 0);
     }
     health = &p->attackCollider;
     if (!VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_COLLIDERS_PARKED)) {
@@ -172,8 +172,8 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
     if (p->delay > 0) {
         u32 angle = RandomValue();
         s32 product = gSineTable[(angle + 64) & 255] * (p->delay << 3);
-        p->animation.position.x += Scale(product);
-        p->animation.position.z += Scale(gSineTable[angle & 255] * (p->delay << 3));
+        p->head.animation.position.x += Scale(product);
+        p->head.animation.position.z += Scale(gSineTable[angle & 255] * (p->delay << 3));
         p->delay--;
     }
     if (p->lowered == 1)
@@ -187,5 +187,5 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
         self->body.position.x = ScalarApproach_StepSixteenth(self->body.position.x, destination.x);
         self->body.position.z = ScalarApproach_StepSixteenth(self->body.position.z, destination.z);
     }
-    ScreenPalette_UpdateState(&p->backdropFade);
+    ScreenPalette_UpdateState(&p->head.backdropFade);
 }

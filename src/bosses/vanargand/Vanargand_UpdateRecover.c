@@ -4,7 +4,7 @@ void SceneActors_StartUnmirroredAnimation(void *, void *, void *, int, int, int)
 void Vanargand_SetPendingCue(void *, u16);
 void Vanargand_UpdateRecover(struct VanargandPairAttack *p, s32 frame)
 {
-    struct AnimSprite *anim = &p->animation;
+    struct AnimSprite *anim = &p->head.animation;
     u8 phase;
     u16 v;
     u32 mask;
@@ -19,7 +19,7 @@ void Vanargand_UpdateRecover(struct VanargandPairAttack *p, s32 frame)
     switch (phase) {
         case 0:
             if (frame == 16)
-                SceneActors_StartUnmirroredAnimation(p, anim, p->animationResource, 15, 2, 4);
+                SceneActors_StartUnmirroredAnimation(p, anim, p->head.resource, 15, 2, 4);
             if (frame > 16 && p->animationFinished) {
                 p->phase = 1;
                 p->timer = phase;

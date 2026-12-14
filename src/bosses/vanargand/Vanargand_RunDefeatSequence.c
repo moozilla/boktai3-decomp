@@ -49,7 +49,7 @@ static inline void advance(struct VanargandPairAttack *p, u8 phase)
 void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
-    void *animation = &p->animation;
+    void *animation = &p->head.animation;
     struct MotionTrackVector origin;
     struct ContactPosition first, second;
     u32 mask = 0xC;
@@ -57,7 +57,7 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
     Vanargand_SetPendingCue(p, 3);
     if (p->stateEntered) {
         p->stateEntered = 0;
-        SceneActors_StartUnmirroredAnimation(p, animation, p->animationResource, 4, 0, 4);
+        SceneActors_StartUnmirroredAnimation(p, animation, p->head.resource, 4, 0, 4);
         advance(p, 0);
     }
     switch (p->phase) {

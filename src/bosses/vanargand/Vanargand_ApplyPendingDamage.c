@@ -48,7 +48,7 @@ s32 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *p)
     if (damage > 0 || special) {
         p->health -= damage;
         self->accumulatedDamage += damage;
-        DamageNumberDisplay_ShowWithDefaultScale(display, damage, 0, &self->animation.position, 1);
+        DamageNumberDisplay_ShowWithDefaultScale(display, damage, 0, &self->head.animation.position, 1);
         self->flashTimer = 15;
         CpuSet(gPaletteBankData + 0x3240, self->palettes, 0x04000008);
         Vanargand_ResetPaletteTransition(self);

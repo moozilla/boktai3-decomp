@@ -23,8 +23,8 @@ struct VanargandChargeSprite {
     u8 sequence[0x10];
     void *resource;
     u32 unknown78;
-    u32 argument;
-    struct ContactPosition offset;
+    struct ContactPosition *anchor; /* the head's anchor (VanargandHeadSprite.position) */
+    struct ContactPosition offset;  /* the sprite sits at anchor + offset (PositionedEffect_UpdateVectors) */
     u32 unknown88;
 };
 
@@ -167,6 +167,23 @@ enum VanargandFlags {
     VANARGAND_FLAG_ANIMATION_PAUSED = 1 << 26 /* the head animation does not step */
 };
 
+/* The head sprite and what hangs off its anchor (0x18C in the body). Vanargand_InitAnimatedAttachment
+ * gets a pointer to it and reaches every member from that pointer. */
+struct VanargandHeadSprite {
+    struct AnimSprite animation;                 /* the head (Vanargand_InitAnimatedAttachment) */
+    u8 resource[0x20];                           /* +0x60: its relocated resource header */
+    struct ContactPosition position;             /* +0x80: the sprite's anchor, copied from body.position */
+    struct ContactPosition arcEnd;               /* +0x88: where the arc of sprites ends */
+    struct ScreenPaletteTransition backdropFade; /* +0x90: BG layer 1's palette fade */
+    struct VanargandChargeSprite chargeSprite;   /* +0xA8 */
+    u8 unknown134[0x10];
+};
+
+struct VanargandPairAttack;
+void Vanargand_InitAnimatedAttachment(struct VanargandPairAttack *, struct VanargandHeadSprite *);
+void Vanargand_InitBackgroundAttachment(struct VanargandPairAttack *, struct ScreenPaletteTransition *, void *);
+void Vanargand_InitChargeSprite(struct VanargandPairAttack *, struct VanargandChargeSprite *, struct ContactPosition *);
+
 /* The Vanargand body: a task (Vanargand_Create: Task_Create(9, 0xF48)) that is also a scene
  * actor (SceneActors_Register slot 5, SceneActors_Initialize) and so shares the scene-actor
  * layout from 0x48 to 0x174 with every boss: the body, health, the reaction state machine
@@ -235,13 +252,7 @@ struct VanargandPairAttack {
     s32 damageKind;
     int (*damageCallback)(void *, int, int); /* 0x170 */
     struct VanargandBackdrop backdrop;  /* 0x174: the BG layer that draws the body. */
-    struct AnimSprite animation;        /* 0x18C: the body's head sprite (Vanargand_InitAnimatedAttachment). */
-    u8 animationResource[0x20];         /* 0x1EC: its relocated resource header. */
-    struct ContactPosition spritePosition; /* 0x20C: the sprite's anchor, copied from body.position. */
-    struct ContactPosition arcEnd;         /* 0x214: where the arc of sprites ends. */
-    struct ScreenPaletteTransition backdropFade; /* 0x21C: BG layer 1's palette fade. */
-    struct VanargandChargeSprite chargeSprite;   /* 0x234 */
-    u8 unknown2C0[0x10];
+    struct VanargandHeadSprite head;    /* 0x18C */
     struct PositionedArc arc; /* 0x2D0: six sprites strung from backdrop.shifted to arcEnd. */
     struct VanargandDamagePart part;
     struct MotionTrack track;
@@ -258,7 +269,8 @@ struct VanargandPairAttack {
     u16 drainDamage;
     u16 projectileAttack; /* 0x58C */
     u16 contactForce;    /* 0x58E (tentative) */
-    u8 pad590[0x598 - 0x590];
+    u16 damageCallbackArgument; /* 0x590: passed to SceneActors_SetDamageCallback; nothing writes it, so 0 */
+    u8 unknown592[6];
     u16 partThresholds[3]; /* 0x598: script 'S' */
     u16 phaseThresholds[3]; /* script 'V': accumulated damage that ends each phase */
     u32 hitFlags;
@@ -346,7 +358,7 @@ static inline void Vanargand_SetRequestedState(struct VanargandPairAttack *owner
 
 static inline void Vanargand_RequestState(struct VanargandPairAttack *owner, u32 state)
 {
-    Vanargand_StopBackdropFade(&owner->backdropFade);
+    Vanargand_StopBackdropFade(&owner->head.backdropFade);
     owner->requestedState = state;
 }
 
@@ -416,7 +428,7 @@ static inline void Vanargand_RestoreStagePalette(struct VanargandPairAttack *p,
                                                  struct VanargandPairAttack *self)
 {
     Vanargand_LoadStagePalette(p, self);
-    Vanargand_StopBackdropFade(&self->backdropFade);
+    Vanargand_StopBackdropFade(&self->head.backdropFade);
 }
 
 /* SceneActorState_EnterAction on the body, restoring the palette when it leaves state 3. */

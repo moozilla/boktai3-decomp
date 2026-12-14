@@ -1,7 +1,7 @@
 #include "global.h"
 #include "bosses/vanargand/vanargand_pair_attack.h"
 void VanargandAttack_AdvanceRow(struct VanargandPairAttack *);
-void VanargandAttack_PickFromRow(struct VanargandPairAttack *boss, const u8 table[][3])
+void VanargandAttack_PickFromRow(struct VanargandPairAttack *boss, u8 table[][3])
 {
     do {
         boss->attackChoice = table[boss->attackRow][boss->attackColumn];

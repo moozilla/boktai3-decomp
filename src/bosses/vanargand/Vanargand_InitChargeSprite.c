@@ -38,7 +38,8 @@ static inline void SetFrame(struct DisplaySequenceSprite *sprite, u16 frame)
     sprite->frame = frame;
 }
 
-void Vanargand_InitChargeSprite(struct VanargandPairAttack *parent, struct VanargandChargeSprite *child, u32 argument)
+void Vanargand_InitChargeSprite(struct VanargandPairAttack *parent, struct VanargandChargeSprite *child,
+                                struct ContactPosition *anchor)
 {
     u8 *animation = child->animation;
     AnimData_Load(animation, 0x89CA);
@@ -49,7 +50,7 @@ void Vanargand_InitChargeSprite(struct VanargandPairAttack *parent, struct Vanar
     child->sprite.priority = 2;
     child->resource = ScriptProc_Start(0x922E, 0x572B);
     child->sprite.flags |= 1;
-    child->argument = argument;
+    child->anchor = anchor;
     child->unknown88 = 0;
     child->unknown78 = 0;
     SetOffset(&child->offset, 0, 0);

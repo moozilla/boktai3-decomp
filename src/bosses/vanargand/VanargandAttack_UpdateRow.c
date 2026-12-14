@@ -21,7 +21,7 @@ static u8 sVanargandAttackRows[][3] = {
     { VANARGAND_ATTACK_RISE, VANARGAND_ATTACK_REGROW, VANARGAND_ATTACK_NONE }, /* 12: still no halves after row 2 or 6 */
 };
 s32 __divsi3(s32, s32);
-void VanargandAttack_PickFromRow(void *, const u8 table[][3]);
+void VanargandAttack_PickFromRow(void *, u8 table[][3]);
 
 /* Choose the next attack (attackChoice) at the end of a fight phase. The health level is
  * 3 - healthRatio / 43 (healthRatio is health * 128 / maxHealth). */

@@ -36,7 +36,7 @@ void Vanargand_UpdateHitLeap(struct VanargandPairAttack *p, s32 frame)
     struct MotionTrackVector first;
     struct VanargandAttackPair *pair;
     u8 alpha;
-    animation = (u8 *)&p->animation;
+    animation = (u8 *)&p->head.animation;
     VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_INVULNERABLE);
     Vanargand_SetPendingCue(p, 1);
     if (p->stateEntered) {

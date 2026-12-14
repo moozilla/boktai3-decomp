@@ -35,7 +35,7 @@ void Vanargand_UpdateRise(struct VanargandPairAttack *p)
     Vanargand_SetPendingCue(p, 1);
     if (p->stateEntered) {
         p->stateEntered = 0;
-        SceneActors_StartUnmirroredAnimation(p, &p->animation, p->animationResource, 2, 1, 4);
+        SceneActors_StartUnmirroredAnimation(p, &p->head.animation, p->head.resource, 2, 1, 4);
         vector(target, 8, 8, 8);
         initialize(&p->track, &p->body.position, 0x280, 0x300, 0x280, target, 5);
         PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 0x13);

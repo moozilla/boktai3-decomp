@@ -170,7 +170,7 @@ static inline u32 Vg_StepSpriteFrame(struct VanargandSprite *owner)
 void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
-    struct VanargandAnimationParts *sub = (struct VanargandAnimationParts *)&p->animation;
+    struct VanargandAnimationParts *sub = (struct VanargandAnimationParts *)&p->head.animation;
     u8 result;
     struct ContactPosition org;
     struct ContactPosition org2;
@@ -233,7 +233,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
                 VanargandPairAttack_EnterPhase(p, 2);
                 return;
             }
-            VanargandAfterimagePool_Spawn(self->afterimages, &self->animation.position);
+            VanargandAfterimagePool_Spawn(self->afterimages, &self->head.animation.position);
             return;
         case 2:
             if (p->timer == 0) {
@@ -299,7 +299,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
                 Anim_SetSequence(&sprite->sequence, sprite->resource, 5, 0, 0);
                 Vg_SetChargeOffset(&sub->sprite.offset, 0, 3);
                 sequenceEnded = Vg_StepSpriteFrame(&sub->sprite);
-                Vanargand_StartBackdropFade(&self->backdropFade);
+                Vanargand_StartBackdropFade(&self->head.backdropFade);
                 Vanargand_CreateTransientEffect(&sub->sprite.sprite.position, sub->side);
                 Sound_PlaySong(0x584);
             }
@@ -307,7 +307,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
             if (p->timer <= 0x3C)
                 return;
             VanargandPairAttack_EnterPhase(p, 6);
-            if (self->backdropFade.paletteSet == 0)
+            if (self->head.backdropFade.paletteSet == 0)
                 ScreenTransition_SendCommand(0, 3, 0x1F, 0x1F, 0x1F, 0xFFFF, 0);
             else
                 ScreenTransition_SendCommand(0, 3, 4, 4, 4, 0xFFFF, 0);
@@ -316,7 +316,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
             VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->timer == 0) {
                 SceneActors_StartUnmirroredAnimation(p, sub, sub->paired, 0xB, 2, 0);
-                Vanargand_FadeInBackdrop(&self->backdropFade);
+                Vanargand_FadeInBackdrop(&self->head.backdropFade);
                 x = p->body.position.x;
                 y = p->body.position.y;
                 z = p->body.position.z;
@@ -330,7 +330,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
             }
             sequenceEnded = Vg_StepSpriteFrame(&sub->sprite);
             if (Vanargand_TestProjectedHorizontalRange(p)) {
-                if (self->backdropFade.paletteSet == 0)
+                if (self->head.backdropFade.paletteSet == 0)
                     PlayerContact_ApplySyntheticContact(p->players[0], self->contactForce, 2, 0x20, 0,
                                                         1);
                 else
@@ -338,7 +338,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
                                                         2);
             }
             MotionTrack_Update(&self->track);
-            if (self->backdropFade.stage == 3) {
+            if (self->head.backdropFade.stage == 3) {
                 VanargandPairAttack_EnterPhase(p, 7);
                 return;
             }
@@ -351,7 +351,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
             sequenceEnded = Vg_StepSpriteFrame(&sub->sprite);
             if (p->timer <= 0x3B) {
                 if (Vanargand_TestProjectedHorizontalRange(p)) {
-                    if (self->backdropFade.paletteSet == 0)
+                    if (self->head.backdropFade.paletteSet == 0)
                         PlayerContact_ApplySyntheticContact(p->players[0], self->contactForce, 2, 0x20,
                                                             0, 1);
                     else
@@ -363,8 +363,8 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
                 }
             }
             if (p->timer == 0x3C)
-                Vanargand_FadeOutBackdrop(&self->backdropFade);
-            if (self->backdropFade.stage == 0) {
+                Vanargand_FadeOutBackdrop(&self->head.backdropFade);
+            if (self->head.backdropFade.stage == 0) {
                 VanargandPairAttack_EnterPhase(p, 8);
                 return;
             }

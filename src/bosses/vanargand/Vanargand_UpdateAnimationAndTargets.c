@@ -10,7 +10,6 @@ void SceneActors_UpdateAnimation(void *, void *, void *);
 void PositionedEffect_UpdateOscillatingCoordinates(void *, u32);
 void ScreenPalette_ProjectPositionAt88(void *);
 void PositionedEffect_InterpolateArcNodes(void *);
-void PositionedEffect_UpdateVectors(void *);
 void SceneActors_UpdateTargetMetrics(void *);
 s32 Math_Atan2(s32, s32);
 static inline u32 TestGlobal(u32 mask, u32 *flags)
@@ -30,15 +29,15 @@ void Vanargand_UpdateAnimationAndTargets(struct VanargandPairAttack *p)
     Vanargand_UpdatePartAnimation(p, &p->part);
     Obj_StepPosition(body);
     if (!VanargandPairAttack_TestFlags(p, VANARGAND_FLAG_ANIMATION_PAUSED))
-        SceneActors_UpdateAnimation(p, &p->animation, p->animationResource);
-    p->spritePosition.x = body->position.x;
-    p->spritePosition.y = body->position.y;
-    p->spritePosition.z = body->position.z;
+        SceneActors_UpdateAnimation(p, &p->head.animation, p->head.resource);
+    p->head.position.x = body->position.x;
+    p->head.position.y = body->position.y;
+    p->head.position.z = body->position.z;
     if (!VanargandPairAttack_TestFlags(p, VANARGAND_FLAG_BOB_STOPPED) && !TestGlobal(4, gPlayerSlotStatus))
         PositionedEffect_UpdateOscillatingCoordinates(p, p->frameCounter);
     ScreenPalette_ProjectPositionAt88(&p->backdrop);
     PositionedEffect_InterpolateArcNodes(&p->arc);
-    PositionedEffect_UpdateVectors(&p->animation);
+    PositionedEffect_UpdateVectors(&p->head);
     SceneActors_UpdateTargetMetrics(self);
     for (i = 0; i < p->targetCount; i++) {
         struct SceneActorBody *base = &self->body;

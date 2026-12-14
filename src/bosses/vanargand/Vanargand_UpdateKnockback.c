@@ -16,7 +16,7 @@ static inline u8 MotionComplete(struct VanargandPairAttack *p)
 
 void Vanargand_UpdateKnockback(struct VanargandPairAttack *p)
 {
-    void *animation = &p->animation;
+    void *animation = &p->head.animation;
     Vanargand_SetPendingCue(p, 1);
     if (p->stateEntered) {
         struct MotionTrackVector origin;
@@ -24,7 +24,7 @@ void Vanargand_UpdateKnockback(struct VanargandPairAttack *p)
         struct MotionTrack *track;
         s32 x, y, z;
         p->stateEntered = 0;
-        SceneActors_StartUnmirroredAnimation(p, animation, p->animationResource, 4, 3, 4);
+        SceneActors_StartUnmirroredAnimation(p, animation, p->head.resource, 4, 3, 4);
         x = p->body.position.x;
         y = p->body.position.y;
         z = p->body.position.z;

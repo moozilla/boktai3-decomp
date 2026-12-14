@@ -101,7 +101,7 @@ static inline void initialize(struct MotionTrack *track, const void *data, s16 x
 
 void Vanargand_UpdateDescendTrack(struct VanargandPairAttack *p)
 {
-    void *animation = &p->animation;
+    void *animation = &p->head.animation;
     u32 mask = 4;
     struct MotionTrackVector first, second;
     p->flags |= VANARGAND_FLAG_INVULNERABLE;
@@ -110,7 +110,7 @@ void Vanargand_UpdateDescendTrack(struct VanargandPairAttack *p)
         p->stateEntered = 0;
         p->phase = 0;
         p->timer = 0;
-        SceneActors_StartUnmirroredAnimation(p, animation, p->animationResource, 2, 1, 4);
+        SceneActors_StartUnmirroredAnimation(p, animation, p->head.resource, 2, 1, 4);
         Anim_SetFrameDurationScale(animation, 0x20);
     }
     switch (p->phase) {
@@ -160,7 +160,7 @@ static inline s16 *vector(s16 *p, s16 x, s16 y, s16 z)
 
 void Vanargand_UpdateMotionReturn(struct VanargandPairAttack *p)
 {
-    void *animation = &p->animation;
+    void *animation = &p->head.animation;
     u8 result;
     struct MotionTrackVector origin;
     Vanargand_SetPendingCue(p, 1);
@@ -169,7 +169,7 @@ void Vanargand_UpdateMotionReturn(struct VanargandPairAttack *p)
         return;
     if (p->stateEntered) {
         p->stateEntered = result;
-        SceneActors_StartUnmirroredAnimation(p, animation, p->animationResource, 2, 1, 4);
+        SceneActors_StartUnmirroredAnimation(p, animation, p->head.resource, 2, 1, 4);
         vector(&origin.x, 0x300, 0x200, 0x300);
         MotionTrack_Initialize(&p->track, &p->body.position, &origin, 0, 4);
     }
@@ -182,7 +182,7 @@ void Sound_PlaySong(u32);
 
 void Vanargand_UpdateLongHold(struct VanargandPairAttack *p)
 {
-    struct AnimSprite *animation = &p->animation;
+    struct AnimSprite *animation = &p->head.animation;
     u32 mask = 0x40;
     u32 *flags = &p->flags;
     u32 value;
@@ -193,7 +193,7 @@ void Vanargand_UpdateLongHold(struct VanargandPairAttack *p)
         return;
     if (p->stateEntered) {
         p->stateEntered = 0;
-        SceneActors_StartUnmirroredAnimation(p, animation, p->animationResource, 15, 2, 2);
+        SceneActors_StartUnmirroredAnimation(p, animation, p->head.resource, 15, 2, 2);
         Anim_SetFrameDurationScale(animation, 0x100);
         Vanargand_SetOscillation(p, 1, 5);
         PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 0x13);
@@ -356,7 +356,7 @@ static inline void SpawnFreeProjectile(struct VanargandPairAttack *owner, struct
 void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
-    u8 *object = (u8 *)&p->animation;
+    u8 *object = (u8 *)&p->head.animation;
     struct VanargandDamagePart *part;
     u8 band;
     s32 mask;

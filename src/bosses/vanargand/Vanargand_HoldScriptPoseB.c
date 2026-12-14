@@ -12,7 +12,7 @@ void Vanargand_HoldScriptPoseB(struct VanargandPairAttack *p)
     if (p->stateEntered) {
         p->stateEntered = 0;
         Vanargand_SetOscillation(p, 1, 2);
-        SceneActors_StartUnmirroredAnimation(p, &p->animation, p->animationResource, 15, 2, 0);
-        Anim_SetFrameDurationScale(&p->animation, 0x80);
+        SceneActors_StartUnmirroredAnimation(p, &p->head.animation, p->head.resource, 15, 2, 0);
+        Anim_SetFrameDurationScale(&p->head.animation, 0x80);
     }
 }

@@ -34,14 +34,14 @@ static inline void Vanargand_UpdateAttackStatus(struct VanargandPairAttack *p, u
 
 void Vanargand_UpdateStaggerLeap(struct VanargandPairAttack *p)
 {
-    void *animation = &p->animation;
+    void *animation = &p->head.animation;
     struct MotionTrackVector first;
     struct VanargandDamagePart *part;
     Vanargand_UpdateAttackStatus(p, 12);
     Vanargand_SetPendingCue(p, 1);
     if (p->stateEntered) {
         p->stateEntered = 0;
-        SceneActors_StartUnmirroredAnimation(p, animation, p->animationResource, 4, 2, 4);
+        SceneActors_StartUnmirroredAnimation(p, animation, p->head.resource, 4, 2, 4);
         Sound_PlaySong(0x587);
         p->delay = 0x1E;
         VanargandPairAttack_EnterPhase(p, 0);
@@ -60,7 +60,7 @@ void Vanargand_UpdateStaggerLeap(struct VanargandPairAttack *p)
             break;
         case 1:
             if (p->timer == 0) {
-                SceneActors_StartUnmirroredAnimation(p, animation, p->animationResource, 0xF, 2, 2);
+                SceneActors_StartUnmirroredAnimation(p, animation, p->head.resource, 0xF, 2, 2);
                 Anim_SetFrameDurationScale(animation, 0x80);
                 p->timer++;
                 part = &p->part;

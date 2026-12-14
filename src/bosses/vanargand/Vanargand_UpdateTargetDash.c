@@ -71,7 +71,7 @@ void Vanargand_UpdateTargetDash(struct VanargandPairAttack *p)
     switch (p->phase) {
         case 0:
             if (p->timer == 0) {
-                SceneActors_StartUnmirroredAnimation(p, &p->animation, p->animationResource, 4, 1, 0);
+                SceneActors_StartUnmirroredAnimation(p, &p->head.animation, p->head.resource, 4, 1, 0);
                 Sound_PlaySong(0x586);
                 p->timer++;
             }
@@ -84,22 +84,22 @@ void Vanargand_UpdateTargetDash(struct VanargandPairAttack *p)
         case 1:
             if (p->timer == 0) {
                 void *track = &p->track;
-                s16 *target = p->playerPositions[0];
+                struct SceneVec *target = p->playerPositions[0];
                 struct Vector center;
                 struct Vector destination;
                 s32 dx;
                 s32 dz;
                 SetVector(&center, 640, 768, 640);
 
-                dx = (&center.x)[0] - target[0];
-                dz = 640 - target[2];
+                dx = (&center.x)[0] - target->x;
+                dz = 640 - target->z;
                 if (((dx * dx) + (dz * dz)) <= 0x100000) {
                     MotionTrack_Initialize(track, &p->body.position, target, 0, 3);
                 } else {
-                    SetPolar(&destination, Math_Atan2(target[0] - (&center.x)[0], target[2] - 640),
+                    SetPolar(&destination, Math_Atan2(target->x - (&center.x)[0], target->z - 640),
                              1024);
                     AddVectorInPlace(&destination, &center);
-                    destination.y = target[1];
+                    destination.y = target->y;
                     MotionTrack_Initialize(track, &p->body.position, &destination, 0, 3);
                 }
                 p->timer++;

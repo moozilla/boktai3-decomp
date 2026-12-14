@@ -58,7 +58,6 @@ void SceneActors_SetEventScripts(void *, s32, s32);
 void SceneActors_Initialize(void *, void *, s32, void *, s32);
 u8 *ScriptProc_Start(u32, u32);
 void SceneBackdrop_Initialize(void *, void *);
-void Vanargand_InitAnimatedAttachment(void *, void *);
 void Vanargand_InitSpriteGroup(void *, void *, void *, void *);
 void Vanargand_InitPart(void *, void *);
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32);
@@ -202,14 +201,14 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     CpuSet(ScriptProc_Start(0x92B3, 0xEEE9) + 0x14, p->fadeB, 0x04000080);
     CpuSet(ScriptProc_Start(0x92B3, 0xF392) + 0x14, p->fadeC, 0x04000080);
     SceneBackdrop_Initialize(p, &p->backdrop);
-    Vanargand_InitAnimatedAttachment(p, &p->animation);
-    Vanargand_InitSpriteGroup(p, &p->arc, &p->backdrop.shifted, &p->arcEnd);
+    Vanargand_InitAnimatedAttachment(p, &p->head);
+    Vanargand_InitSpriteGroup(p, &p->arc, &p->backdrop.shifted, &p->head.arcEnd);
     if (p->variant)
         Vanargand_InitPart(p, &p->part);
     else
         SetPosition(&p->part.sprite.position, 0x33B, 0x100, 0x33B);
     Vanargand_LoadStagePalette(p, p);
-    SceneActors_StartUnmirroredAnimation(self, &p->animation, &p->animationResource, 2, 1, 0);
+    SceneActors_StartUnmirroredAnimation(self, &p->head.animation, &p->head.resource, 2, 1, 0);
     SceneActors_SetHealthLimits(self, health, health, healthParameter);
     PositionedEffect_InitAttackCollider(p);
     PositionedEffect_InitRadialAttackColliders(p);

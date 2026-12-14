@@ -43,7 +43,7 @@ void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
         SetPosition(&initial, 128, 0, 128);
         AddPosition(&initial, &p->body.position, &initial);
         if (Vanargand_TryCapturePlayer(gPlayers[0], &initial, 0, TRUE, 2)) {
-            Vanargand_ApplyCaptureAppearance(p, &p->animation, p->animationResource, 1);
+            Vanargand_ApplyCaptureAppearance(p, &p->head.animation, p->head.resource, 1);
             self->drainStartFrame = p->players[0]->facingChangeEffects;
         } else {
             p->finished = 1;
