@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "boktai-studio": {
+      "command": "build/venv/bin/python",
+      "args": ["tools/studio/play/mcp_server.py"],
+      "env": {
+        "STUDIO_PORT": "8642"
+      }
+    }
+  }
+}

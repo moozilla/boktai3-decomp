@@ -439,11 +439,37 @@ def loader_of(cb):
     return None
 
 
+def offset_literals(addr):
+    """Literal values the function only adds to a pointer it then dereferences
+    (`ldr r2, =0x5A2; adds r0, r6, r2; strh r1, [r0]`): structure offsets, not
+    resource hashes. A small hash can share a value with a large struct's offset
+    (Vanargand_Init stores at +0x5A2; sprite 05A2 is a stone slab)."""
+    lines = [ln.split("@")[0].strip() for ln in code()[0].get(addr, {}).get("lines", [])]
+    vals = code()[0].get(addr, {}).get("lines", [])
+    out = set()
+    for i, ln in enumerate(lines):
+        m = re.match(r"ldr (r\d+), _[0-9A-F]+$", ln)
+        lit = re.search(r"@ =0x([0-9A-F]{8})", vals[i])
+        if not m or not lit or i + 1 >= len(lines):
+            continue
+        reg = m.group(1)
+        add = re.match(r"adds? (r\d+), (r\d+)(?:, (r\d+))?$", lines[i + 1])
+        if not add or reg not in add.groups()[1:]:
+            continue
+        base = add.group(1)
+        # the sum is a base address within the next few instructions (labels skipped)
+        after = [x for x in lines[i + 2:i + 8] if x and not x.endswith(":")][:4]
+        if any(re.search(rf"\[{base}(?:[,\]])", x) for x in after):
+            out.add(int(lit.group(1), 16))
+    return out
+
+
 def sprites_of(funcs):
     hs, out = sprite_hashes(), []
     for a in funcs:
+        offsets = offset_literals(a)
         for v in literals(a):
-            if v in hs and f"{v:04X}" not in [o["hash"] for o in out]:
+            if v in hs and v not in offsets and f"{v:04X}" not in [o["hash"] for o in out]:
                 out.append({"hash": f"{v:04X}", "kind": hs[v], "in": code()[0][a]["name"]})
     return out
 

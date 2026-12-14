@@ -108,7 +108,7 @@ function checkpointName(item) {
   return label?.place ? label.place + ' · ' + item.scene : item.scene ? 'Scene ' + item.scene : 'Title screen';
 }
 const codeUrl = a => '/code#' + (a & ~1).toString(16).padStart(8, '0').toUpperCase();
-for (const id of ['source', 'script']) $(id).onclick = e => { e.preventDefault(); peek($(id).href); };
+for (const id of ['source', 'script', 'art']) $(id).onclick = e => { e.preventDefault(); peek($(id).href); };
 
 async function fetchCatalog() {
   const r = await fetch('/api/play');
@@ -279,6 +279,25 @@ function numberField(name, value, path, ref) {
   return label;
 }
 
+// The object whose code runs this update: Atlas lists its sprites, palettes
+// and, for a boss drawn on a background layer, the maps it loads.
+const atlasEntries = new Map();
+function atlasEntry(name) {
+  if (!atlasEntries.has(name))
+    atlasEntries.set(name, fetch('/api/codemap/fn/' + encodeURIComponent(name))
+      .then(r => r.ok ? r.json() : { game: [] })
+      .then(d => (d.game.find(g => g.kind === 'actor' && g.direct) || d.game.find(g => g.kind === 'actor'))?.id || null)
+      .catch(() => null));
+  return atlasEntries.get(name);
+}
+async function showArt(a) {
+  $('art').hidden = true;
+  const id = a?.name && await atlasEntry(a.name);
+  if (!id || active !== a.ref) return;
+  $('art').href = '/atlas#' + id;
+  $('art').hidden = false;
+}
+
 async function inspect(force = false) {
   if (!force && $('inspector').contains(document.activeElement)) return;
   const a = diagram.find(t => t.ref === active);
@@ -286,6 +305,7 @@ async function inspect(force = false) {
   $('selection').textContent = a ? pretty(a.name) : 'Inspect an actor';
   $('source').hidden = !a?.address;
   if (a?.address) $('source').href = codeUrl(a.address);
+  showArt(a);
   $('hint').textContent = a ? a.name : 'Select an actor to inspect its state.';
   $('move').hidden = !a?.position;
   $('properties').hidden = !a?.editable;
@@ -641,7 +661,10 @@ async function main() {
   const incoming = new URL(location.href).searchParams.get('project');
   const pick = requested === 'fresh' ? null : requested || catalog.checkpoints.find(c => c.name === '0070.sav')?.name || catalog.checkpoints[0]?.name;
   await execute({ action: 'open', save: pick });
-  window.studioGame = { command: execute, get frame() { return session.frame; } };
+  // Browser tests and the MCP server's own session pair through this, not a click.
+  window.studioGame = { command: execute, connect, get frame() { return session.frame; },
+    get paired() { return !!pairing; } };
+  await reconnect();
   const local = new URL(location.href).searchParams.get('local');
   run(async () => {
     const { projects } = await execute({ action: 'library' });
@@ -725,7 +748,7 @@ const agentLabels = {
 };
 async function bridge(action, payload) {
   const r = await fetch('/api/play/agent/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload), keepalive: action === 'leave' });
+    body: JSON.stringify(payload), keepalive: action === 'leave' || action === 'suspend' });
   const body = await r.json();
   if (!r.ok) throw new Error(body.error || 'Could not reach Studio');
   return body;
@@ -738,12 +761,37 @@ function showPairing(key) {
   $('connect').lastChild.textContent = key ? 'Agent connected' : 'Connect agent';
   $('activity-text').textContent = 'Ready for a command';
 }
+const PAIRED = 'studio-agent-key';
 async function disconnect() {
   const key = pairing;
   if (!key) return;
+  sessionStorage.removeItem(PAIRED);
   showPairing(null);
   if (session.ready) session.command({ action: 'pause' }).catch(() => {});
   await bridge('leave', { key }).catch(() => {});
+}
+// A reload of this tab, or a Studio restart, keeps the pairing: the page
+// suspends it on pagehide and resumes it with the key this tab keeps.
+async function connect(owner = 'person') {
+  const { key } = await bridge('pair', { owner });
+  sessionStorage.setItem(PAIRED, key);
+  showPairing(key);
+  listen(key);
+  return { paired: true, owner };
+}
+async function reconnect() {
+  const key = sessionStorage.getItem(PAIRED);
+  if (!key || pairing) return false;
+  try {
+    await bridge('resume', { key });
+  } catch (e) {
+    sessionStorage.removeItem(PAIRED);
+    if (!(e instanceof TypeError)) toast(e.message + '. Reconnect to share this tab.', true);
+    return false;
+  }
+  showPairing(key);
+  listen(key);
+  return true;
 }
 async function agentCommand(cmd) {
   if (!cmd || !Object.hasOwn(agentLabels, cmd.action)) throw new Error('Unknown Studio action');
@@ -766,6 +814,11 @@ async function agentCommand(cmd) {
     if (cmd.image !== false) result.image = screen.toDataURL('image/png').split(',')[1];
   }
   if (cmd.action === 'inspect' && session.paused && diagram.some(a => a.ref === cmd.ref)) await select(cmd.ref);
+  if (cmd.action === 'inspect') {
+    const name = diagram.find(a => a.ref === cmd.ref)?.name;
+    const id = name && await atlasEntry(name);
+    if (id) result.atlas = '/atlas#' + id;
+  }
   if (result.changes?.length && !result.preview) {
     const change = result.changes[0];
     await select(change.ref);
@@ -779,7 +832,8 @@ async function agentCommand(cmd) {
 async function listen(key) {
   try {
     while (pairing === key) {
-      const { id, command } = await bridge('poll', { key });
+      const { id, command, resume } = await bridge('poll', { key });
+      if (resume && pairing === key) await bridge('resume', { key });
       if (!id || pairing !== key) continue;
       let result;
       try { result = await agentCommand(command); }
@@ -787,7 +841,17 @@ async function listen(key) {
       if (pairing === key) await bridge('result', { key, id, result });
     }
   } catch (e) {
+    if (pairing !== key) return;
+    // Studio itself went away (a restart): wait for it and resume.
+    for (let i = 0; e instanceof TypeError && i < 60 && pairing === key; i++) {
+      await new Promise(done => setTimeout(done, 1000));
+      try {
+        await bridge('resume', { key });
+        return listen(key);
+      } catch (again) { e = again; }
+    }
     if (pairing === key) {
+      sessionStorage.removeItem(PAIRED);
       showPairing(null);
       toast(e.message + '. Reconnect to share this tab.', true);
     }
@@ -803,11 +867,14 @@ $('copy').onclick = run(async () => {
   $('copy').textContent = 'Copied';
 });
 $('allow').onclick = run(async () => {
-  const { key } = await bridge('pair', {});
+  await connect('person');
   $('pair').close();
-  showPairing(key);
-  listen(key);
 });
 $('takeover').onclick = run(disconnect);
-addEventListener('pagehide', disconnect);
+addEventListener('pagehide', () => {
+  if (pairing) bridge('suspend', { key: pairing }).catch(() => {});
+});
+addEventListener('pageshow', e => {
+  if (e.persisted && pairing) bridge('resume', { key: pairing }).catch(() => {});
+});
 main().catch(report);

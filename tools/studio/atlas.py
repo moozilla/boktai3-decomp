@@ -611,19 +611,24 @@ def build():
     # sprite packages, maps, tilesets, palettes, animations (bosses drawn as
     # background layers load maps and tilesets)
     RES = {0xCB05: "packages", 0xC091: "maps", 0xCEEF: "tilesets", 0x92B3: "palettes", 0x922E: "animations"}
+    # wrappers that take the hash alone (Vanargand's body: BgGfx_LoadMapCached(0xA96A))
+    WRAPPERS = {"BgGfx_LoadMapCached": "maps"}
     for f, rec in paltrace.program().items():
         fams_f = sorted(paltrace.family_of().get(f, ()))
         for t, st in rec["calls"]:
-            if t != "sub_0821A520" or not st.get("r0") or st["r0"][0] != "c" or st["r0"][1] not in RES:
+            if t in WRAPPERS:
+                kind, arg = WRAPPERS[t], st.get("r0")
+            elif t == "sub_0821A520" and st.get("r0") and st["r0"][0] == "c" and st["r0"][1] in RES:
+                kind, arg = RES[st["r0"][1]], st.get("r1")
+            else:
                 continue
-            kind = RES[st["r0"][1]]
             for fam in fams_f:
                 k2, key = ents.get(fam, (None, None))
                 e = E.get(f"actor:{key}") if k2 == "registry" else None
                 if e is None:
                     continue
                 try:
-                    hs = {v[0] & 0xFFFF for v, _ in paltrace.Tracer(fam).joint([st.get("r1")], f)}
+                    hs = {v[0] & 0xFFFF for v, _ in paltrace.Tracer(fam).joint([arg], f)}
                 except paltrace.Why:
                     continue
                 if len(hs) > 12:

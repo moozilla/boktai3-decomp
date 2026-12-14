@@ -74,7 +74,8 @@ main { width:min(100% - 56px, 1280px); margin:0 auto }
 .actor.on, .checkpoint.on, .actor.on:hover:not(:disabled) { border-color:var(--accent); background:var(--sel) }
 #inspector { border-top:1px solid var(--line); display:flex; flex:1; flex-direction:column; min-height:280px }
 #selection { overflow-wrap:anywhere }
-#source { flex:none; font-size:12px }
+#source, #art { flex:none; font-size:12px }
+#art { margin-left:auto; margin-right:10px }
 #hint { color:var(--muted); margin:2px 0 12px; font:11px/1.45 var(--mono); overflow-wrap:anywhere }
 #axes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
 #axes label, #fields label { font:12px/1.2 var(--mono); display:flex; gap:8px; align-items:center }

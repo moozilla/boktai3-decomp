@@ -18,6 +18,18 @@ inputs in each save. Search for a scene number, place, save name or running
 function. For example, a search for `Vanargand_Update` goes straight to saves
 where that actor is present. Some arrivals are cutscenes.
 
+## Contents
+
+New here? [The quick start](../README.md) has the five-minute version. An agent needs no browser tab: its first tool call opens and pairs one ([Direct an agent](#direct-an-agent)).
+
+* **Start and connect:** [Direct an agent](#direct-an-agent) · [Share an editable scene with your agent](#share-an-editable-scene-with-your-agent) · [Take over from a movie](#take-over-from-a-movie) · [Take over](#take-over)
+* **Point, retry and reproduce:** [Point at what you mean](#point-at-what-you-mean) · [Replay what you just played](#replay-what-you-just-played) · [Replaying a one-poll mistake](#replaying-a-one-poll-mistake) · [Reproduce and test](#reproduce-and-test)
+* **Rooms and placements:** [Try another room without losing your place](#try-another-room-without-losing-your-place) · [Send someone to an entrance](#send-someone-to-an-entrance) · [Find a playable entrance](#find-a-playable-entrance) · [Check the port in many rooms](#check-the-port-in-many-rooms) · [Change a room while playing](#change-a-room-while-playing) · [Find out what changing an item would affect](#find-out-what-changing-an-item-would-affect) · [Direct the same change from an agent](#direct-the-same-change-from-an-agent) · [Edit the action that put a sprite on screen](#edit-the-action-that-put-a-sprite-on-screen) · [Make a drag permanent](#make-a-drag-permanent) · [Change the prize in a chest](#change-the-prize-in-a-chest)
+* **From the game to C:** [Follow a change back to C](#follow-a-change-back-to-c) · [Replay a single procedure](#replay-a-single-procedure)
+* **Text, story and cutscenes:** [Rewrite the line on the screen](#rewrite-the-line-on-the-screen) · [Direct a story from an agent](#direct-a-story-from-an-agent) · [Turn a paused screen into a scene](#turn-a-paused-screen-into-a-scene) · [Change an actor's path in a cutscene](#change-an-actors-path-in-a-cutscene) · [Score a scene](#score-a-scene)
+* **Gear and the Coffin Bike:** [Race a course without changing the parked game](#race-a-course-without-changing-the-parked-game) · [Give the starting sword a different upgrade](#give-the-starting-sword-a-different-upgrade) · [Try equipment together](#try-equipment-together)
+* **Patches and mods:** [Keep working on a patch](#keep-working-on-a-patch) · [Check the patch on the cartridge game](#check-the-patch-on-the-cartridge-game) · [Try a live JavaScript mod](#try-a-live-javascript-mod)
+
 ## Share an editable scene with your agent
 
 Put a version 1 project with a title in `build/studio/projects/`.
@@ -90,13 +102,30 @@ a few seconds to replay. Request `studio_view` before changing an actor.
 
 ## Direct an agent
 
-Open **Connect agent** in the game and pair the tab. Configure an MCP stdio
-server with the repository as working directory, the command
-`build/venv/bin/python` and the single argument
-`tools/studio/play/mcp_server.py`. A client that runs shell commands can
-use the same tool directly without installing an MCP server.
+Configure an MCP stdio server with the repository as working directory, the
+command `build/venv/bin/python` and the single argument
+`tools/studio/play/mcp_server.py` ([example](../mcp.example.json)). A client
+that runs shell commands can use the same tool directly without installing an
+MCP server.
+
+No tab is needed. With nothing paired, the agent's first call starts Studio
+if nothing answers on `STUDIO_PORT` (default 8642), opens Play and edit in
+headless Chrome ([agent_session.py](agent_session.py)) and pairs that tab
+itself. `studio_session` does the same on purpose: `start` with an optional
+`save`, `status`, `stop`, and `show`, which replays the current take (save,
+inputs and script edits) in a visible window that stays paired, for a person
+to watch and take the keys. Live RAM edits and kept frames stay behind.
+Start with `visible: true` to have the window from the beginning. If the port
+isn't built yet, `start` with `prepare: true` runs **Prepare the game**.
+
+To share your own tab instead, open **Connect agent** in the game and pair
+it. The agent then drives your tab. A pairing survives a reload of its tab,
+a project or bike test ride that reopens Play in the same tab, and a restart
+of Studio. Closing the tab or **Disconnect** ends it. Set
+`STUDIO_AUTOSTART=0` to make the tools wait for your tab.
 
 ```sh
+build/venv/bin/python tools/studio/play/mcp_server.py start 0070.sav
 build/venv/bin/python tools/studio/play/mcp_server.py call '{"action":"view","image":false}'
 build/venv/bin/python tools/studio/play/mcp_server.py call '{"action":"mark","name":"Before the dodge"}'
 build/venv/bin/python tools/studio/play/mcp_server.py call '{"action":"step","steps":[{"keys":"left","frames":14},{"keys":"up","frames":9},{"frames":6}]}'
