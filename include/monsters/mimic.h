@@ -39,68 +39,73 @@
 
 #include "script/script_utility.h"
 #include "monsters/chase_actor.h"
+#include "monsters/mimic_states.h"
 
-/* Complete 0x664 allocation, with the common actor prefix kept flat. */
-
+/* The Mimic (MONSTER_CATEGORY_MIMIC): a treasure chest that wakes once a hit takes its health
+ * below half, or when a player presses A next to it, then leaps after the target and leaps
+ * home when it gives up (docs/subsystems/monsters.md, "Mimic"). A ChaseActor plus a route
+ * probe; 0x664 bytes (Mimic_Create). */
 struct Mimic {
     struct ChaseActor chase;
     struct ChaseRouteProbe routeProbe;
-    struct ContactPosition destination;
-    struct ContactPosition origin;
-    u16 originCell, timer;
-    u16 reactionFlags;
-    u8 leapSpeed, unknown65F;
-    s32 healthThreshold;
+    struct ContactPosition destination; /* the route probe's goal buffer */
+    struct ContactPosition origin;      /* home: the keyword 'p' position */
+    u16 originCell;                     /* home terrain cell */
+    u16 timer;                          /* only zeroed (Mimic_OnRouteReset); low confidence */
+    u16 flags;                          /* enum MimicFlag */
+    u8 leapSpeed;                       /* keyword 's' (default 10): leap speed is 2 less to 1 more */
+    u8 unknown65F;
+    s32 wakeHealth;                     /* half the starting health: a hit below it wakes the chest */
 };
 
 s32 Nav_IsPositionInMesh(void *, struct ContactPosition *, struct ContactPosition *);
 
 s32 Terrain_ApplyBlocked(void *, struct ContactPosition *, struct ContactPosition *);
 
-void Mimic_ResetExpiredTarget(struct ChaseActor *actor);
-u32 SceneActor_GetDirectionFlags(s32 direction);
+void Mimic_GiveUpWhenGateExpires(struct ChaseActor *actor);
+u32 Mimic_GetFlipForDirection(s32 direction);
 s32 Div(s32, s32);
 s32 Mod(s32, s32);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
-u8 Mimic_TryTargetRoute(struct ChaseActor *actor);
-u8 Mimic_TryPursuitRoute(struct Mimic *mimic);
+u8 Mimic_RouteToTarget(struct ChaseActor *actor);
+u8 Mimic_RouteHome(struct Mimic *mimic);
 extern s16 gSineTable[];
-u8 SceneActor_IsCollisionTargetUnavailable(struct ChaseActor *actor);
+u8 Mimic_IsTargetGone(struct ChaseActor *actor);
 s32 ActorAttachment_IsUnavailable(void *);
 u8 Sprite_BlinkUntilExpired(void *, s32, s32, s32);
 void *Bestiary_GetEntryForActor(u32, u32);
 void Bestiary_UnlockEntry(void *);
 u8 SceneActorTarget_TrySelectNearestParticipant(struct ChaseActor *);
-void SceneActor_ResetCollisionReaction(struct ChaseActor *actor);
+void Mimic_AbandonTarget(struct ChaseActor *actor);
 void SceneActorReaction_HandleColliderContact(void *, s32, void *);
 void Mimic_OnAttackContact(u8 *unused, struct ContactCollider *obj, struct ChaseActor *ctx);
 void Mimic_OnBodyContact(void *a, s32 b, void *actor);
 void SceneActorCollision_InitAttack(void *, void *, void *, void (*)(void), u32, void *);
 void SceneActorCollision_InitBody(void *, void *, void *, void (*)(void), void *);
 void *SceneActorContacts_FindObjectById(u16);
-u8 SceneActor_FindNearbyActivePlayer(struct ChaseActor *p);
-void Mimic_BeginTargetResponse(struct ChaseActor *obj);
+u8 Mimic_FindPlayerOpening(struct ChaseActor *p);
+void Mimic_StartChase(struct ChaseActor *obj);
 void SceneActorControl_DispatchControl(void *);
-s32 Mimic_UpdateReactionState(struct ChaseActor *actor);
+s32 Mimic_PostUpdate(struct ChaseActor *actor);
 void SceneActor_UpdateBehaviorCallbacks(struct ChaseActor *);
 void SceneActorEffects_ReleaseResources(struct ChaseActor *);
 void Mimic_InitProfile(struct ChaseActor *actor);
-void SceneActor_InitializeReactionColliders(void *p);
-s32 Mimic_UpdateBehavior(struct ChaseActor *actor);
-void SceneActor_EnterFlaggedEntryPhase(struct ChaseActor *p);
-void Mimic_OnAnimationStateChanged(struct ChaseActor *p);
-void Mimic_ConvergeAndTurn(struct ChaseActor *actor);
-void Mimic_UpdateDefeatBlink(struct ChaseActor *actor, s32 frame);
-s32 SceneActor_AcquireCollisionTarget(struct ChaseActor *actor);
-u8 Mimic_StartHitReaction(struct ChaseActor *actor);
-s32 Mimic_OnBehaviorComplete(void);
-void Mimic_ResetPursuitDrawable(struct ChaseActor *actor);
-void SceneActor_PrepareStationaryReaction(struct ChaseActor *actor);
-void SceneActor_RestoreSavedTargetOnCompletion(struct ChaseActor *p);
-void Mimic_InitBehaviorTable(struct ChaseActor *actor);
-void Mimic_InitActionTable(struct ChaseActor *actor);
+void Mimic_InitColliders(void *p);
 s32 Mimic_OnUpdate(struct ChaseActor *actor);
-s32 Mimic_ReleaseResources(struct ChaseActor *actor);
+void Mimic_PlayOpen(struct ChaseActor *p);
+void Mimic_PlayClosed(struct ChaseActor *p);
+void Mimic_RecoverFromHit(struct ChaseActor *actor);
+void Mimic_UpdateDefeat(struct ChaseActor *actor, s32 frame);
+s32 Mimic_LookForPlayer(struct ChaseActor *actor);
+u8 Mimic_OnHit(struct ChaseActor *actor);
+s32 Mimic_OnBehaviorComplete(void);
+void Mimic_OnRouteReset(struct ChaseActor *actor);
+void Mimic_OnNotice(struct ChaseActor *actor);
+void Mimic_PlayDrop(struct ChaseActor *p);
+void Mimic_InstallActionTable(struct ChaseActor *actor);
+void Mimic_InstallAlertTable(struct ChaseActor *actor);
+s32 Mimic_Update(struct ChaseActor *actor);
+s32 Mimic_Destroy(struct ChaseActor *actor);
 void SceneActorReaction_OnEnemyDefault(void);
 u8 SceneActorTarget_UpdateTrackedContact(void *);
 void SceneActorTarget_ResolvePendingObject(void);
@@ -117,11 +122,11 @@ void SceneActorTerrain_ReadScriptParameters(void *);
 void SceneActorRegistry_SetObjectContext(void *, void *, s32, s32);
 u8 SceneActorRegistry_LinkActor(void *);
 s32 Mimic_Init(void *object);
-void Mimic_UpdateHitRecovery(struct ChaseActor *actor);
-void SceneActor_LeapTowardTarget(struct ChaseActor *actor);
-void SceneActor_EnterShadowlessPhase(struct ChaseActor *p);
-void SceneActor_WaitForCategoryAttachment(struct ChaseActor *p, s32 frame);
+void Mimic_ReturnAfterHit(struct ChaseActor *actor);
+void Mimic_PlayLeap(struct ChaseActor *actor);
+void Mimic_PlayLanding(struct ChaseActor *p);
+void Mimic_PlayGiveUp(struct ChaseActor *p, s32 frame);
 void Mimic_UpdateIdleState(void);
-void Mimic_BeginActionResponse(struct ChaseActor *actor);
+void Mimic_WakeOnAlert(struct ChaseActor *actor);
 void Mimic_Create(void);
 #endif

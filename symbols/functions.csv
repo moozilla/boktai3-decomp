@@ -4078,45 +4078,45 @@ addr,name,mode,confidence,source,notes
 080E5738,Dog_ReleaseResources,thumb,low,src-alias,Releases actor effect resources during dog cleanup and failed creation
 080E5744,Dog_Init,thumb,low,src-alias,Initializes a Dog actor and installs its behavior and resource callbacks.
 080E6814,Dog_Create,thumb,low,src-alias,Allocates and initializes the dog actor registered under GCL key F836
-080E6848,Mimic_ResetIdleControl,thumb,low,src-alias,Mimic primary action 0 resets pursuit and selects idle control.
-080E696C,SceneActor_UpdateAlternateEntryPhase,thumb,low,src-alias,
-080E6A34,SceneActor_StartFlaggedAnimationPhase,thumb,low,src-alias,
-080E6B1C,Mimic_UpdateLeapControl,thumb,low,src-alias,Mimic primary action 15 drives the leap control.
-080E6BE4,Mimic_UpdateShadowlessApproach,thumb,low,src-alias,Mimic primary action 16 advances the shadowless approach.
-080E6E08,Mimic_UpdateHitRecovery,thumb,low,src-alias,
-080E70B0,Mimic_InitBehaviorTable,thumb,low,src-alias,Installs the behavior callback table at actor offset 0x284
-080E70C0,Mimic_UpdateReactionState,thumb,low,src-alias,Runs the reaction state helper and returns success
-080E70CC,SceneActor_EnterFlaggedEntryPhase,thumb,low,src-alias,
-080E7134,SceneActor_LeapTowardTarget,thumb,low,src-alias,
-080E74C4,SceneActor_EnterShadowlessPhase,thumb,low,src-alias,
-080E7544,SceneActor_RestoreSavedTargetOnCompletion,thumb,low,src-alias,
-080E7620,Mimic_OnAnimationStateChanged,thumb,low,src-alias,Consumes the animation change flag and selects an entry based on facing
-080E766C,SceneActor_WaitForCategoryAttachment,thumb,low,src-alias,
-080E76F0,Mimic_UpdateDefeatBlink,thumb,low,src-alias,
-080E7908,Mimic_ConvergeAndTurn,thumb,low,src-alias,
-080E7B68,Mimic_ResetPursuitDrawable,thumb,low,src-alias,
+080E6848,Mimic_WaitClosed,thumb,low,src-alias,action 0: a closed chest (control 0; Mimic_PlayClosed) looking for the player each frame; measured
+080E696C,Mimic_Open,thumb,low,src-alias,action 2: the opening animation (control 1); then a leap (action 15); measured 18 frames
+080E6A34,Mimic_GiveUpChase,thumb,low,src-alias,action 17: drop the target; close (control 0x25); show the gave-up bubble; then open and leap home
+080E6B1C,Mimic_Leap,thumb,low,src-alias,action 15: control 0x23 (Mimic_PlayLeap) until it lands; then action 16; measured 24 frames
+080E6BE4,Mimic_Land,thumb,low,src-alias,action 16: control 0x24 (Mimic_PlayLanding); then home and closed (returning); state 3 (target gone) or another leap; measured 18 frames
+080E6E08,Mimic_ReturnAfterHit,thumb,low,src-alias,action 8: after 30 frames; the gave-up bubble and a delayed return home (state 3 phase 1); not measured
+080E70B0,Mimic_InstallActionTable,thumb,low,src-alias,installs sMimicActionHandlers
+080E70C0,Mimic_PostUpdate,thumb,low,src-alias,after the control: Mimic_GiveUpWhenGateExpires
+080E70CC,Mimic_PlayOpen,thumb,low,src-alias,onAlternateEntry; control 1: animation slot 16 with the attack collider on; done when the animation ends
+080E7134,Mimic_PlayLeap,thumb,low,src-alias,control 0x23: one leap toward the route goal (target or home); speed leapSpeed-2..+1; up 24; sound 0x1B2; done on landing
+080E74C4,Mimic_PlayLanding,thumb,low,src-alias,control 0x24: landing animation (slot 15 if the target is gone; else 16); no shadow; done when the animation ends
+080E7544,Mimic_PlayDrop,thumb,low,src-alias,control 0x26 (keyword 'f'): falls closed from heightOffset with the body collider off; then stands
+080E7620,Mimic_PlayClosed,thumb,low,src-alias,onStanding; control 0: animation slot 0 (closed) with the attack collider off
+080E766C,Mimic_PlayGiveUp,thumb,low,src-alias,control 0x25: closed; at frame 160 the gave-up bubble (event 2); done when the bubble ends
+080E76F0,Mimic_UpdateDefeat,thumb,low,src-alias,onDefeat: defeat animation; sparks and sound 0x16E every 4 frames from frame 20; blink 10/30; then withdrawn; drop script; defeat script; Monster Book
+080E7908,Mimic_RecoverFromHit,thumb,low,src-alias,onReaction: hit animation while the knockback plays; then target the nearest player and open again (action 2)
+080E7B68,Mimic_OnRouteReset,thumb,low,src-alias,routeReset: clears timer and flags; closed animation; in link play also moves the home to where it stands
 080E7D08,Mimic_OnAttackContact,thumb,low,src-alias,Attack collider callback that records the contacted object ID and clears a reaction flag
 080E7D74,Mimic_OnBodyContact,thumb,low,src-alias,Body collider callback that delegates to the shared collision response
 080E7D80,Mimic_InitProfile,thumb,low,src-alias,Finds or adds the actor profile and stores its index
-080E7D9C,Mimic_ResetExpiredTarget,thumb,low,src-alias,
-080E7EC8,SceneActor_InitializeReactionColliders,thumb,low,src-alias,
-080E7F54,SceneActor_FindNearbyActivePlayer,thumb,low,src-alias,
-080E7FF4,Mimic_TryTargetRoute,thumb,low,decomp,Tests the tracked target and attempts navigation toward it
-080E80BC,Mimic_TryPursuitRoute,thumb,low,src-alias,
-080E8158,Mimic_BeginTargetResponse,thumb,low,decomp,Faces the tracked heading and starts the attachment response and action script
-080E81CC,SceneActor_GetDirectionFlags,thumb,low,src-alias,
+080E7D9C,Mimic_GiveUpWhenGateExpires,thumb,low,src-alias,when the chase gate (keyword 'l' third value) runs out: drop the target and give up (action 17)
+080E7EC8,Mimic_InitColliders,thumb,low,src-alias,attack collider 50x30x50 raised 40; body collider 80x120x80 raised 120
+080E7F54,Mimic_FindPlayerOpening,thumb,low,src-alias,a player within 96 pressing A (trying to open the chest) becomes the target
+080E7FF4,Mimic_RouteToTarget,thumb,low,decomp,route toward the target (in link play only a present player)
+080E80BC,Mimic_RouteHome,thumb,low,src-alias,route toward the home position; if none; give up (action 17)
+080E8158,Mimic_StartChase,thumb,low,decomp,the shared find reaction; and no longer returning home
+080E81CC,Mimic_GetFlipForDirection,thumb,low,src-alias,sprite flip for a heading: 1 for the two side quarters; 0 for front and back
 080E81FC,Mimic_UpdateIdleState,thumb,low,decomp,Empty idle-state callback; role is tentative
-080E8200,SceneActor_AcquireCollisionTarget,thumb,low,src-alias,
-080E8340,SceneActor_PrepareStationaryReaction,thumb,low,src-alias,
-080E8444,SceneActor_IsCollisionTargetUnavailable,thumb,low,src-alias,
+080E8200,Mimic_LookForPlayer,thumb,low,src-alias,contactQuery: a player that touched the attack collider; or one opening the chest; or (tracking flag 8) a reachable target in range
+080E8340,Mimic_OnNotice,thumb,low,src-alias,reactionGate: on the ground and still; enter the alert phase (phase 1); which opens the chest
+080E8444,Mimic_IsTargetGone,thumb,low,src-alias,no target; or its player is out (status 0x20000 or slot flag 8)
 080E848C,Mimic_OnBehaviorComplete,thumb,low,src-alias,Installed behavior callback that returns zero without changing state; completion role tentative
-080E8490,SceneActor_ResetCollisionReaction,thumb,low,src-alias,
-080E85A0,Mimic_StartHitReaction,thumb,low,src-alias,
-080E86FC,Mimic_BeginActionResponse,thumb,low,src-alias,
-080E8768,Mimic_InitActionTable,thumb,low,src-alias,Installs the action callback table at actor offset 0x288
-080E8778,Mimic_UpdateBehavior,thumb,low,src-alias,Dispatches the indexed behavior callback then performs shared and Mimic reaction updates
-080E87AC,Mimic_OnUpdate,thumb,low,src-alias,Actor update callback that invokes the shared behavior update routine
-080E87B8,Mimic_ReleaseResources,thumb,low,src-alias,Cleanup callback that releases actor effect resources
+080E8490,Mimic_AbandonTarget,thumb,low,src-alias,give up (action 17) with no target
+080E85A0,Mimic_OnHit,thumb,low,src-alias,per-hit callback: sound; knockback hits (0xC0000) enter the reaction; otherwise wake once health is below half or while returning home
+080E86FC,Mimic_WakeOnAlert,thumb,low,src-alias,alert phase 0: start the chase and open (action 2)
+080E8768,Mimic_InstallAlertTable,thumb,low,src-alias,installs sMimicAlertHandlers
+080E8778,Mimic_OnUpdate,thumb,low,src-alias,onUpdate; every frame: the state callback; the control; Mimic_GiveUpWhenGateExpires
+080E87AC,Mimic_Update,thumb,low,src-alias,the registry update (RoomActor.update): runs SceneActor_UpdateBehaviorCallbacks; which calls Mimic_OnUpdate
+080E87B8,Mimic_Destroy,thumb,low,src-alias,releases the shared effects
 080E87C4,Mimic_Init,thumb,high,gcl-name,name from GCL key BEF5 ミミック (Mimic); loader called by Mimic_Create
 080E986C,Mimic_Create,thumb,high,gcl-name,name from GCL key BEF5 ミミック (Mimic); registry callback
 080E98A4,Octopus_OnBodyContact,thumb,low,src-alias,Body collider callback that applies the shared contact reaction

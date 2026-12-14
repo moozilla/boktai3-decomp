@@ -16,12 +16,15 @@ Slice: the monster families the first pass left: Crow, Mimic, Ghoul, Bee, Bat, S
       `Axe_InitColliders`; why is in `scene_actor_collision.h`.
     * Route `unknown3` already had a name: `waitTimer`, from commit 1b084e725e.
   * Crow: measured, named, documented.
+  * Mimic: measured, named, documented. Its flags, actions, controls and animation slots
+    live in `include/monsters/mimic_states.h`, because the five Mimic actions at the end of
+    `dog.c` cannot include `mimic.h`.
   * Shared changes:
     * `SceneActorRegistry_GetTotalLinks`, formerly `SceneActorScript_GetManagerField62`.
     * `enum SceneActorWithdrawnStep`.
     * `DISPLAY_SPRITE_AFFINE`.
   * Harness: a new `covstage` command runs a recipe's staging without a port comparison.
-* Next: Mimic, Ghoul, Bee, Bat, Sword, in that order.
+* Next: Ghoul, Bee, Bat, Sword, in that order.
 * How I measured:
   1. Convert a portcov recipe to a harness script with `covstage` and a `probemem` line on
      the family's `X_OnUpdate`. The helpers are in `build/rm2` (`conv.py`, `ana.py`; not
@@ -35,10 +38,12 @@ Slice: the monster families the first pass left: Crow, Mimic, Ghoul, Bee, Bat, S
 
 `tools/readability.py --list --class all src/monsters` and `tools/concessions.py --summary`.
 
-| | Before (session start) | After Crow |
+| | Before (session start) | Now |
 |---|---|---|
 | crow.c | 11 clean / 14 minor / 15 hard | 18 / 13 / 9 |
 | crow + axe + centipede (touched by the attack renames) | 102 / 80 / 69 | 111 / 78 / 62 |
+| mimic.c | 16 / 8 / 12 | 20 / 5 / 11 |
+| dog.c (with the five Mimic actions) | 25 / 15 / 33 | 24 / 18 / 31 |
 | Linter | 3 errors, 5,006 warnings | 3 errors, 5,005 warnings |
 
 Moves in those three families: hard to clean 1, hard to minor 6, minor to clean 8, none
@@ -49,11 +54,17 @@ hard functions are rated hard only because a constant control kind is parked in 
 
 ## Measured
 
+* Mimic: `pilot-screamer-mimic` (wake and leaps) and `staged-registry-mimic` (defeat), save
+  0042, `probemem` on `Mimic_OnUpdate`. The give-up and the return home were not reached.
+
 * Crow: `staged-registry-crows`, save 0042, `probemem` on `Crow_OnUpdate`. Full results are
   in the doc's Crow "Measured" section. Hits and defeat were not reached: the staged script
   zeroes health.
 
 ## Could not name
+
+* `Mimic.timer` (only zeroed) and `unknown65F`; who enters Mimic action 8.
+* Status bit 0x10, which the Mimic and the Spider read as "landed", is not named in `RoomActor`.
 
 * `Crow.field3EE` and `field3EF`: only zeroed. The Bat, which is also 0x43C bytes, keeps
   `fadeFrame` at that offset.
@@ -62,12 +73,25 @@ hard functions are rated hard only because a constant control kind is parked in 
 
 ## Needs a change outside my slice
 
+* `SceneActorChase_ResetMotionControl` (`include/scene/actor/scene_actor_control_begin.h`)
+  parks `~1` in a local, and the census charges that literal-local to every caller of
+  `SceneActorChase_SetControl`. One fix in the shared header would move several functions
+  in every family from hard to minor.
 * `Crow_Update` (like the Ghoul and Bat recoveries) reaches `Player` +0x24 through
   `struct SceneActorChasePlayer` and a raw offset. That is the player lane's struct.
 * `Crow_Dive` copies the player position through a `(struct ContactPosition *)` view:
   `Player.position` is a `SceneVec`, and a field-by-field copy does not match.
 
 ## For the Fable list
+
+* The Mimic's parked constants (`Mimic_IsReturningHome`, `Mimic_PlayLeap`, `Mimic_PlayDrop`,
+  `Mimic_ReturnAfterHit`, `Mimic_GiveUpWhenGateExpires`, `Mimic_IsTargetGone`,
+  `Mimic_RouteToTarget`): each plain form was tried alone and none matches (the ROM loads the
+  constant first).
+* `tools/readability.py` "magic-number" counts every enum anywhere in a unit's include
+  closure, wherever it is included. Including `mimic_states.h` just above the Mimic part of
+  `dog.c` marks `Dog_UpdateGetUp`'s `ClearBits(&motionFlags, 1)` as
+  `MIMIC_FLAG_RETURN_HOME` (clean to minor). The fix is position-aware includes in the facts.
 
 * `Crow_UpdateHeight` keeps a `goto`: the goto-free form shares a different tail and does not
   match.

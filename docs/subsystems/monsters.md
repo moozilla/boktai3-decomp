@@ -67,8 +67,8 @@ The class sections below name each family's tables as enums in the family header
 
 ## Families
 
-Sections in order of how many hard functions each family had. The second pass (after Spider) added Crow. Families not yet taken:
-Mimic (its last five routines live at the end of `dog.c`), Ghoul, Bee, Bat, Sword, and the
+Sections in order of how many hard functions each family had. The second pass (after Spider) added Crow and Mimic. Families not yet taken:
+Ghoul, Bee, Bat, Sword, and the
 fixed task monsters.
 
 
@@ -818,7 +818,7 @@ breathed.
 * `unknown6AA[2]`; what `turnClockwise` and `turnDelay` steer beyond `Dog_TickTurnDelay`.
 * The 0x75/0x82/0x87 line numbers passed to the response state ("dogcom.c").
 * Variant names rest on list order in `actors.py`; confirm in game.
-* Five Mimic route behaviors sit at the end of dog.c (ROM order); they belong in the Mimic's section.
+* Five Mimic actions sit at the end of dog.c (ROM order); the Mimic section covers them.
 
 ### Centipede (Tentacle)
 
@@ -1776,3 +1776,100 @@ script command 6, `CROW_FLAG_WAIT_FOR_SCRIPT`.
 * Cell flag 2 in the 0x42 test of `Crow_RiseBeforeDive` (0x40 is `TERRAIN_CELL_BLOCKS_MOVEMENT`).
 * `Crow_Update` reaches the player's target through a raw view of `Player` (the player lane's
   struct).
+
+### Mimic (`src/monsters/mimic.c`, the end of `src/monsters/dog.c`, `include/monsters/mimic.h`, `mimic_states.h`)
+
+The Mimic (category `MONSTER_CATEGORY_MIMIC` 10, sprite 0x3876) is a treasure chest. It sits
+closed until a hit takes its health below half or a player presses A next to it. Then it
+leaps after its target, again and again. When it gives up, it shows the "gave up" bubble,
+leaps home and closes. `struct Mimic` (0x664 bytes, `Mimic_Create`) is a `ChaseActor` with a
+route probe, plus `origin`/`originCell` (home), `flags` (`enum MimicFlag`), `leapSpeed` and
+`wakeHealth`. Code 080E6848–080E98A4. The first five actions sit at the end of `dog.c`:
+the ROM places them after the Dog. Its init is a copy of the Dog's (`MimicInit_InitializeBody`
+even keeps the Dog's movement-probe size test). Its action table uses the Dog's slots for the
+shared route steps.
+
+#### Creation and script keywords (`Mimic_Init`)
+Besides the shared MonsterInit keywords (`'A'` health and body stats, `'l'` limits and chase
+gate, `'M'`, `'N'`, `'F'`, `'R'`, `'X'`, `'K'`, `'V'`, `'H'`, `'L'`, `'b'`):
+
+| Keyword | Effect |
+|---|---|
+| `'d'` | heading |
+| `'s'` | `leapSpeed` (default 10) |
+| `'p'` | home position (`origin`, `originCell`), on the ground |
+| `'C'` | variant (palette base 0x304, bank 0x306) |
+| `'S'` | hidden on creation |
+| `'f'` | drop height: it starts in the air, falling closed (state 3, control 0x26 `Mimic_PlayDrop`) |
+
+`wakeHealth` = half the starting health. Attack collider 50×30×50 raised 40 (the lid); body
+80×120×80 raised 120 (`Mimic_InitColliders`). It starts closed: action 0, control 0.
+
+#### Actions (state 0, phase 0: `sMimicActionHandlers`, `enum MimicAction`)
+| # | Name | Function | What happens |
+|---|---|---|---|
+| 0 | WAIT_CLOSED | `Mimic_WaitClosed` | closed (control 0, `Mimic_PlayClosed`, attack collider off); each frame `Mimic_LookForPlayer` |
+| 2 | OPEN | `Mimic_Open` | open (control 1, `Mimic_PlayOpen`, attack collider on), then leap |
+| 8 | RETURN_AFTER_HIT | `Mimic_ReturnAfterHit` | after 30 frames: the bubble, mark the way home, delayed restore (low confidence) |
+| 15 | LEAP | `Mimic_Leap` | one leap (control 0x23, `Mimic_PlayLeap`), then land |
+| 16 | LAND | `Mimic_Land` | land (control 0x24, `Mimic_PlayLanding`); home and returning: close (action 0); target gone: state 3; else leap |
+| 17 | GIVE_UP | `Mimic_GiveUpChase` | drop the target, mark the way home, close, the "gave up" bubble at frame 160 (control 0x25, `Mimic_PlayGiveUp`), then open and leap home |
+
+Entries 1, 3, 5–7, 9 and 10 are the shared route steps. Entries 4 and 11–14 are empty. Alert
+phase 0 is `Mimic_WakeOnAlert` (start the chase, open).
+
+#### Waking and the chase
+* **Noticing** (`Mimic_LookForPlayer`, the `contactQuery`): the lid touched something
+  (`Mimic_OnAttackContact` stored its id), or a present player within 96 is pressing A
+  (`Mimic_FindPlayerOpening`; in single play only within 0x200 vertically), or, after the
+  first notice, a reachable target nearer than `tracking.limit`. Any of these raises reaction
+  flag 0x80. The reactionGate `Mimic_OnNotice` then enters the alert phase (phase 1) when
+  still and on the ground, or starts the chase at once.
+* **Hits** (`Mimic_OnHit`): sound 0x211 (or 0x13E). A knockback hit (hit flags 0xC0000) plays
+  `Mimic_RecoverFromHit` (control 0x12: hit animation, then face the player and open). Any
+  other hit wakes it (reaction flag 0x80) once health is below `wakeHealth`, or while it is
+  returning home.
+* **The leap** (`Mimic_PlayLeap`): a route to the target (`Mimic_RouteToTarget`), or home while
+  `MIMIC_FLAG_RETURN_HOME` is set (`Mimic_RouteHome`). Off the middle of its cell by more than
+  0x40 across the heading, it first hops at speed 4 toward the middle. Otherwise it leaps toward
+  the route goal at `leapSpeed` − 2 plus 0–3, 24 up, sound 0x1B2.
+* **Giving up** (`Mimic_GiveUpWhenGateExpires`, after every control): when the chase gate
+  (keyword `'l'` third value) runs out, it drops the target and goes to action 17. So does
+  `Mimic_RouteHome` when no route exists, and so does `Mimic_AbandonTarget`.
+* **Defeat** (`Mimic_UpdateDefeat`): the defeat animation, sparks every 2 frames and sound 0x16E
+  every 4 from frame 20, a 10/30 blink, then withdrawn and hidden (state 1, behavior 2), the
+  drop script, the defeat script with 8 values, and the Monster Book entry.
+
+#### Controls and animation slots (`mimic_states.h`)
+Controls: 0 closed, 1 open, 0x23 leap, 0x24 land, 0x25 give up, 0x26 drop; 0x12 is the shared
+hit reaction. Animation slots: 0 closed, 3 hit, 10 defeat, 14 leap, 15 land shut, 16 open (15
+and 16 low confidence).
+
+#### Measured
+* `pilot-screamer-mimic` (save 0042, room 4776, `probemem` on `Mimic_OnUpdate`, health 570,
+  `wakeHealth` 0x11D = 285, `leapSpeed` 16). Three sword hits took health to 445, 316 and 204.
+  The first two left it closed in action 0. After the third it spent one frame in phase 1
+  (control 0x10), 18 frames in action 2 (control 1), then alternated action 15 (control 0x23,
+  24 frames) and action 16 (control 0x24, 18 frames) until the run ended.
+* `staged-registry-mimic`: scripted controls 12 and 7 in state 3, then health 0 under control
+  0x11, then withdrawn (1, 0, 2) 63 frames later.
+* Not reached: the give-up, the return home, the A-button wake, knockback hits, the drop, link
+  play.
+
+#### Numbers a modder would change
+| Number | Where |
+|---|---|
+| wake below half health (`wakeHealth`) | `Mimic_Init`, `Mimic_OnHit` |
+| A-press wake radius 96 (squared 0x2400) | `Mimic_FindPlayerOpening` |
+| leap speed `'s'` − 2 + 0..3, height 24 | `Mimic_PlayLeap` |
+| re-centering hop over 0x40 off the cell middle, speed 4 | `Mimic_PlayLeap` |
+| gave-up bubble at frame 160 | `Mimic_PlayGiveUp` |
+| defeat sparks from frame 20 | `Mimic_UpdateDefeat` |
+
+#### Unknowns
+* `Mimic.timer` (only zeroed) and `unknown65F`.
+* Who enters action 8 (`Mimic_ReturnAfterHit`); `Mimic_UpdateIdleState` is empty and never
+  installed.
+* Status bit 0x10 (landed), read by `Mimic_PlayLeap` and `Mimic_PlayDrop`, is not named in
+  `RoomActor`.
+* `Mimic_FindPlayerOpening` reaches `Player` +0x24 through a raw view (player lane).
