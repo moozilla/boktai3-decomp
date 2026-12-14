@@ -131,7 +131,8 @@ that run the Puppeteer throws all missed, so the attack was three VOLLEY and DAS
   (thresholds 2,777 and 1,388 for 4,040).
 * Hidden (flag 0x10) or with `interruptLock` set, a hit is tripled (unless the
   player is in action 12 or 38) and capped near 500, and starts the KNOCKBACK
-  move with flag 1 (`Ratatosk_UpdateKnockbackRecovery`); `savedCounter`,
+  move with flag 1 (`Ratatosk_UpdateKnockbackRecovery`; a lethal hit takes the defeat
+  branch instead); `savedCounter`,
   `savedFrame`, `savedAttack` and `savedSequence` keep the interrupted attack.
 * Defeat, in order. `Ratatosk_ApplyQueuedDamage`: health clamps to 0, flag 2 is set,
   the DEFEAT move (15, `Ratatosk_UpdateDefeatSequence`) is started directly and
@@ -143,7 +144,8 @@ that run the Puppeteer throws all missed, so the attack was three VOLLEY and DAS
   every frame from 136 to 150; at frame 140 song 0x33A and sequence 28. Later frames
   At frame 440 the fighting boss runs the second event script, awards
   `experienceReward` (script keyword X, default 1000) with `Player_AddExperience`,
-  unlocks bestiary entry 0x51 and records the defeat (`EnemyDefeats_RecordTotals`);
+  unlocks bestiary entry 0x51 and records the defeat (`EnemyDefeats_RecordTotals`,
+  `EnemyDefeats_RecordType`);
   then `actionFinished`.
 * The flag bits that the colliders read: 4 hurt collider off, 8 no body collider,
   0x10 hidden, 0x40000 translucent, 0x800000 wide colliders, 0x2000000 no shadow.

@@ -68,8 +68,13 @@ starts the move's handler, and the running move is `currentAnimation`.
 * WOUNDED_AFTER_FLINCH: 11, 1, 7, 10, 0, 5, 1, 6, then back to WOUNDED.
 
 A post-flinch list starts when a behavior ends while `recoveryFrames` is still
-counting (the 60 frames after a flinch). Each time a list starts over at index 0,
-`flinchDamage` is cleared. Measured in the full battle: 0, 2, 7, 3, 1, 2, 0, then the
+counting (the 60 frames after a flinch). In practice that is at once:
+`Hresvelgr_UpdateRecoveryBurstThenResume` sets `behaviorFinished` and
+`recoveryFrames = 60` when the flinch ends, and `Hresvelgr_UpdateSecondaryMode` calls
+`Hresvelgr_SelectNextBehavior` in the same frame, so the post-flinch list replaces the
+`savedPhase` it had just restored. `flinchDamage` is cleared at each flinch and each
+time a list starts over at index 0; the attack cycles (behaviors 9 and 10) clear
+`recoveryFrames` when they start. Measured in the full battle: 0, 2, 7, 3, 1, 2, 0, then the
 flinch at 819 HP and 1, 7, 6, 8; back to the healthy list; below 509 HP the wounded
 list, and after the flinch at 419 HP 11, 1, 7, 10, 0, 5, 1, 6.
 
@@ -83,7 +88,7 @@ flag 0x10000000 (phase 1: TIMED_POSE, three hits during move 33), flag 0x100000
 
 | Phase | Handler | What it does |
 |---|---|---|
-| 0 | `Hresvelgr_UpdateRecoveryBurstThenResume` | plays FLINCH, then resumes `savedPhase` and sets `recoveryFrames = 60` |
+| 0 | `Hresvelgr_UpdateRecoveryBurstThenResume` | plays FLINCH, then restores `savedPhase`, sets `recoveryFrames = 60` and `behaviorFinished` (so the post-flinch list starts) |
 | 1 | `Hresvelgr_UpdateTimedPoseThenResume` | plays TIMED_POSE, then resumes `savedPhase` |
 | 2 | `Hresvelgr_UpdateRestart` | when the move ends, restores `savedPhase`, `savedCallback` and `savedAnimation` |
 | 3 | `Hresvelgr_WaitThenChangeBehavior` | COLLISION_REACTION for 60 frames, then phase 4 |
@@ -122,7 +127,8 @@ tick on the ROM; 22 of the 38 moves occur):
 | DEFEAT (38) | starts at 0 HP |
 
 Shrike Drop: TURNING_CHARGE (`Hresvelgr_UpdateTurningCharge`) sets flag 0x20000000
-when it reaches the player; the attack cycle (behaviors 9 and 10) then plays
+when it comes within 0x3FFF (squared distance) of a player who can be caught (status
+flag 0x40000 clear); the attack cycle (behaviors 9 and 10) then plays
 PLAYER_RELEASE (`Hresvelgr_UpdatePlayerRelease`), which carries the caught player,
 slams them down, shakes the camera and sets them down with
 `Player_ApplyPositionRequest`.
