@@ -1172,23 +1172,23 @@ u8 SceneActorRegistry_LinkActor(void *);
 
 static inline void IvyInit_InitializeBody(void *object, u32 *fill)
 {
-    struct ChaseActor *arg0 = object;
-    struct SceneActorChaseGroup *group = &arg0->group;
-    struct SceneActorBody *body = &arg0->base.body;
+    struct ChaseActor *actor = object;
+    struct SceneActorChaseGroup *group = &actor->group;
+    struct SceneActorBody *body = &actor->base.body;
     struct ContactPosition origin;
     s32 mode, firstLimit, secondLimit, gateDuration, statValue;
     u16 scriptParameter;
     struct SceneActorRegistryRoute *rt;
-    arg0->base.behaviorFlags = 0;
-    arg0->base.statusFlags = 0;
-    arg0->base.enabled = 0;
-    arg0->base.bounceTenths = 8;
-    arg0->base.placementFlags = Script_GetKeywordValue(0x4D, 0);
-    arg0->base.animationDurationScale = 0x40;
+    actor->base.behaviorFlags = 0;
+    actor->base.statusFlags = 0;
+    actor->base.enabled = 0;
+    actor->base.bounceTenths = 8;
+    actor->base.placementFlags = Script_GetKeywordValue(0x4D, 0);
+    actor->base.animationDurationScale = 0x40;
     MonsterInit_ClearPosition(fill, &origin);
     mode = Script_GetKeywordValue(0x4E, 0);
 
-    MonsterInit_ReadAttacks(arg0);
+    MonsterInit_ReadAttacks(actor);
 
     if (Script_SeekToKeyword(0x6C)) {
         firstLimit = MonsterInit_ReadWord(0x12C);
@@ -1201,66 +1201,66 @@ static inline void IvyInit_InitializeBody(void *object, u32 *fill)
     }
     MonsterInit_InitializeGate(&group->common.gate, gateDuration);
     MonsterInit_ReadRange(&group->common.control);
-    MonsterInit_ReadTargeting(&arg0->base.tracking);
+    MonsterInit_ReadTargeting(&actor->base.tracking);
     if (Script_GetKeywordValue(0x62, 0))
-        MonsterInit_SetStatusFlags(arg0, 0x200);
+        MonsterInit_SetStatusFlags(actor, 0x200);
     scriptParameter = (u16)Script_GetKeywordValue(0x46, 0);
-    arg0->base.findScript = scriptParameter;
+    actor->base.findScript = scriptParameter;
     scriptParameter = (u16)Script_GetKeywordValue(0x52, 0);
-    arg0->base.scriptId = scriptParameter;
+    actor->base.scriptId = scriptParameter;
 
     if (Script_SeekToKeyword(0x41)) {
-        MonsterInit_SetInitialHealth(arg0, MonsterInit_ReadHalfword(0));
-        group->halfHealth = MonsterInit_Half(MonsterInit_GetInitialHealth(arg0));
-        arg0->base.field9E = MonsterInit_ReadByte(0);
-        arg0->base.defense = MonsterInit_ReadByte(0);
-        arg0->base.contactReward = MonsterInit_ReadByte(0);
-        arg0->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        arg0->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        MonsterInit_SetInitialHealth(actor, MonsterInit_ReadHalfword(0));
+        group->halfHealth = MonsterInit_Half(MonsterInit_GetInitialHealth(actor));
+        actor->base.field9E = MonsterInit_ReadByte(0);
+        actor->base.defense = MonsterInit_ReadByte(0);
+        actor->base.contactReward = MonsterInit_ReadByte(0);
+        actor->base.fieldA2 = MonsterInit_ReadHalfword(0);
+        actor->base.fieldA4 = MonsterInit_ReadHalfword(0);
     }
 
-    MonsterInit_InitializeHealth(arg0, MonsterInit_GetInitialHealth(arg0), firstLimit, secondLimit);
+    MonsterInit_InitializeHealth(actor, MonsterInit_GetInitialHealth(actor), firstLimit, secondLimit);
 
     if (Script_SeekToKeyword(0x58)) {
-        arg0->base.experience = MonsterInit_ReadWord(0);
-        arg0->base.fieldA1 = MonsterInit_ReadByte(0);
+        actor->base.experience = MonsterInit_ReadWord(0);
+        actor->base.fieldA1 = MonsterInit_ReadByte(0);
     }
-    arg0->base.hudKind = Script_GetKeywordValue(0x4B, 2);
+    actor->base.hudKind = Script_GetKeywordValue(0x4B, 2);
     statValue = (s16)Script_GetKeywordValue(0x56, -1);
     if (statValue < 0)
         statValue = 0xFFFF;
-    arg0->base.hudLabel = statValue;
+    actor->base.hudLabel = statValue;
     if (Script_GetKeywordValue(0x48, 0))
-        MonsterInit_SetStatusFlags(arg0, 0x800);
+        MonsterInit_SetStatusFlags(actor, 0x800);
     if (Script_GetKeywordValue(0x4C, 0))
-        MonsterInit_SetStatusFlags(arg0, 0x8000);
+        MonsterInit_SetStatusFlags(actor, 0x8000);
 
-    SceneBody_Init(body, mode, &origin, 0, 4, arg0);
+    SceneBody_Init(body, mode, &origin, 0, 4, actor);
     rt = &group->homeRoute;
-    if (MonsterInit_ReadRoute(arg0, group, rt)) {
-        MonsterInit_SnapToRoute(&arg0->base.body.position, rt);
-        MonsterInit_DrawablePosition(arg0);
-        arg0->base.body.direction = Route_GetCurrentPointFacing(rt);
+    if (MonsterInit_ReadRoute(actor, group, rt)) {
+        MonsterInit_SnapToRoute(&actor->base.body.position, rt);
+        MonsterInit_DrawablePosition(actor);
+        actor->base.body.direction = Route_GetCurrentPointFacing(rt);
     }
 
-    if (MonsterInit_TestMotionFlags(arg0, 0x200))
+    if (MonsterInit_TestMotionFlags(actor, 0x200))
         TargetRegistry_RegisterActor(&group->common.motionTarget, body,
                                      SceneActorReaction_SetMotionMode);
-    SceneBody_SetSprite(body, MonsterInit_GetDrawableKind(arg0) == 0 ? arg0->base.drawable : 0);
-    if (MonsterInit_GetCategory(arg0) == 0x15)
-        SceneBody_SetMovementProbe(body, arg0->base.movementProbe, 0x3C, 0x3C);
+    SceneBody_SetSprite(body, MonsterInit_GetDrawableKind(actor) == 0 ? actor->base.drawable : 0);
+    if (MonsterInit_GetCategory(actor) == 0x15)
+        SceneBody_SetMovementProbe(body, actor->base.movementProbe, 0x3C, 0x3C);
     else
-        SceneBody_SetMovementProbe(body, arg0->base.movementProbe, 0x40, 0x40);
+        SceneBody_SetMovementProbe(body, actor->base.movementProbe, 0x40, 0x40);
 
-    group->common.bodyId = arg0->base.body.id;
-    group->common.bodyPosition = &arg0->base.body.position;
+    group->common.bodyId = actor->base.body.id;
+    group->common.bodyPosition = &actor->base.body.position;
 }
 
-static inline void IvyInit_InstallCompletionCallbacks(struct ChaseActor *arg0)
+static inline void IvyInit_InstallCompletionCallbacks(struct ChaseActor *actor)
 {
-    arg0->base.onMessage = SceneActorScript_OnCommand;
-    arg0->base.update = (SceneActorResultCallback)Ivy_UpdateInteraction;
-    arg0->base.destroy = (SceneActorResultCallback)Ivy_Destroy;
+    actor->base.onMessage = SceneActorScript_OnCommand;
+    actor->base.update = (SceneActorResultCallback)Ivy_UpdateInteraction;
+    actor->base.destroy = (SceneActorResultCallback)Ivy_Destroy;
 }
 
 static inline void IvyInit_InstallRoutes(struct ChaseActor *actor)
@@ -1291,15 +1291,15 @@ static inline void IvyInit_ClearMotionFlags(struct ChaseActor *actor, u32 mask)
 
 s32 Ivy_Init(void *object)
 {
-    struct ChaseActor *arg0 = object;
+    struct Ivy *ivy = object;
     struct ChaseActor *actor = object;
-    struct SceneActorChaseGroup *group = &arg0->group;
+    struct SceneActorChaseGroup *group = &ivy->chase.group;
     // concession-ok(const-local): Both CpuSet fills read the same fixed source word.
     u32 zero;
     struct ContactPosition origin;
     u32 startsHidden;
 
-    IvyInit_ResetCapture(arg0);
+    IvyInit_ResetCapture(&ivy->chase);
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 1);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_IVY);
     Ivy_InitProfileId(actor);
@@ -1323,11 +1323,11 @@ s32 Ivy_Init(void *object)
     }
     IvyInit_InitializeBody(actor, &zero);
     if (Script_SeekToKeyword('P')) {
-        ((struct Ivy *)arg0)->unusedHoldValue = MonsterInit_ReadHalfword(0);
-        ((struct Ivy *)arg0)->interval = MonsterInit_ReadByte(0);
-        ((struct Ivy *)arg0)->escapePresses = MonsterInit_ReadByte(0);
+        ivy->unusedHoldValue = MonsterInit_ReadHalfword(0);
+        ivy->interval = MonsterInit_ReadByte(0);
+        ivy->escapePresses = MonsterInit_ReadByte(0);
     }
-    ((struct Ivy *)arg0)->retreatScript = Script_GetKeywordValue('d', 0);
+    ivy->retreatScript = Script_GetKeywordValue('d', 0);
     actor->base.body.position.x += 0x20;
     actor->base.body.position.z += 0x20;
     MonsterInit_DrawablePosition(actor);
