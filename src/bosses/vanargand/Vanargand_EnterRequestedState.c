@@ -81,7 +81,7 @@ s32 Vanargand_EnterRequestedState(struct VanargandPairAttack *p)
         p->bobFrequency = a;
         p->bobShift = b;
     }
-    Vanargand_SetPairedMotionParameter(p->pair, p->parameter584);
+    Vanargand_SetPairedMotionParameter(p->pair, p->bodyAttack);
     callback = sVanargandRequestedModeHandlers[p->requestedState];
     Vanargand_EnterState(p, p->requestedState, callback);
     return 1;

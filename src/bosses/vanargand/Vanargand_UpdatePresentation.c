@@ -145,7 +145,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
                 case 0x6F: {
                     CpuSet(gPaletteBankData + 0xDE0, p->palettes, 0x4000020);
                     CpuSet(p->fadeA, gBgPaletteBuffer, 0x4000068);
-                    Vanargand_SetStageColors(p->transition);
+                    Vanargand_SetStageColors(p->stage);
                     break;
                 }
 

@@ -45,7 +45,7 @@ void Vanargand_UpdateSideStrike(struct VanargandPairAttack *p)
         p->stateEntered = result;
         p->phase = result;
         p->timer = result;
-        Vanargand_SetPairedMotionParameter(p->pair, p->parameter);
+        Vanargand_SetPairedMotionParameter(p->pair, p->strikeAttack);
     }
     phase = p->phase;
     switch (phase) {
@@ -96,7 +96,7 @@ void Vanargand_UpdateSideStrike(struct VanargandPairAttack *p)
                 p->timer++;
             }
             if (PairedSceneActor_AreSelectedHalvesFinished(self->pair)) {
-                Vanargand_SetPairedMotionParameter(self->pair, self->parameter584);
+                Vanargand_SetPairedMotionParameter(self->pair, self->bodyAttack);
                 next = 2;
                 p->phase = next;
                 p->timer = 0;

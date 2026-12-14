@@ -22,7 +22,7 @@ static inline void ApplyPaletteBank(struct VanargandPairAttack *p, struct Vanarg
         case 0x6F: {
             CpuSet(gPaletteBankData + 0xDE0, p->palettes, 0x04000020);
             CpuSet(p->fadeA, gBgPaletteBuffer, 0x04000068);
-            Vanargand_SetStageColors(p->transition);
+            Vanargand_SetStageColors(p->stage);
             break;
         }
         case 0x82:
@@ -122,16 +122,16 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     } else
         healthParameter = 100;
     if (Script_SeekToKeyword('a')) {
-        p->parameter584 = ReadScriptHalfword();
-        p->parameter = ReadScriptHalfword();
-        p->parameter588 = ReadScriptHalfword();
+        p->bodyAttack = ReadScriptHalfword();
+        p->strikeAttack = ReadScriptHalfword();
+        p->pincerAttack = ReadScriptHalfword();
         p->drainDamage = ReadScriptHalfword();
         p->projectileAttack = ReadScriptHalfword();
         p->contactForce = ReadScriptHalfword();
     } else {
-        p->parameter584 = 1;
-        p->parameter = 2;
-        p->parameter588 = 4;
+        p->bodyAttack = 1;
+        p->strikeAttack = 2;
+        p->pincerAttack = 4;
         p->drainDamage = 8;
         p->projectileAttack = 16;
         p->contactForce = 32;
@@ -153,10 +153,10 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     }
     if (Script_SeekToKeyword('V')) {
         for (i = 0; i < 3; i++)
-            p->thresholds[i] = ReadScriptHalfword();
+            p->phaseThresholds[i] = ReadScriptHalfword();
     } else {
         for (i = 0; i < 3; i++)
-            p->thresholds[i] = 200;
+            p->phaseThresholds[i] = 200;
     }
     if (Script_SeekToKeyword('W')) {
         Script_GetValue();
@@ -185,10 +185,10 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     mode = Script_GetKeywordValue('D', 0);
     if (Script_SeekToKeyword('e')) {
         for (i = 0; i < 3; i++)
-            p->stageQueued[i] = Script_GetValue();
+            p->phaseScripts[i] = Script_GetValue();
     } else {
         for (i = 0; i < 3; i++)
-            p->stageQueued[i] = 0;
+            p->phaseScripts[i] = 0;
     }
     if (Script_SeekToKeyword('c')) {
         s32 a = Script_GetValue();
@@ -247,10 +247,10 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     if (!p->pair)
         return -1;
     if (p->variant == 1) {
-        PairedSceneActor_InitHalves(p->pair, 0x60, 0x400, 300, p->parameter584, 0x80, 60, 0, 3);
+        PairedSceneActor_InitHalves(p->pair, 0x60, 0x400, 300, p->bodyAttack, 0x80, 60, 0, 3);
         Vanargand_SetPartAnimationParameter(p->pair, 1);
     } else {
-        PairedSceneActor_InitHalves(p->pair, 0x60, 0x400, 300, p->parameter584, 0x80, 60, 0, 1);
+        PairedSceneActor_InitHalves(p->pair, 0x60, 0x400, 300, p->bodyAttack, 0x80, 60, 0, 1);
         Vanargand_SetPartAnimationParameter(p->pair, 0);
     }
     PairedSceneActor_SetResetValues(p->pair, limitA, limitB);
@@ -284,7 +284,7 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     p->healthLevel = 3 - __divsi3(self->healthRatio, 43);
     p->lowered = 0;
     p->unknown5BE = 0;
-    p->transition = 0;
+    p->stage = 0;
     p->debugValue = 1;
     return 0;
 }

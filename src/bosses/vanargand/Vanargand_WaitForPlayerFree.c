@@ -11,7 +11,7 @@ void Vanargand_WaitForPlayerFree(struct VanargandPairAttack *p)
     Vanargand_SetPendingCue(p, 3);
     if (p->stateEntered) {
         p->stateEntered = 0;
-        if (p->transition <= 2) {
+        if (p->stage <= 2) {
             u16 delay = 6;
             p->paletteSelector = 0;
             p->paletteMode = 6;

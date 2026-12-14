@@ -22,7 +22,7 @@ void Vanargand_UpdateAlternatingPairAttack(struct VanargandPairAttack *p)
         p->phase = 0;
         p->timer = 0;
         p->selected = (RandomValue() >> 3) % 2;
-        Vanargand_SetPairedMotionParameter(p->pair, p->parameter);
+        Vanargand_SetPairedMotionParameter(p->pair, p->strikeAttack);
     }
     if (Callback_InvokeActor(p, p->callback))
         return;

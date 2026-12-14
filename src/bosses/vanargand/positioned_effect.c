@@ -66,7 +66,7 @@ void PositionedEffect_InitAttackCollider(struct VanargandPairAttack *actor)
     Collider_Init(collider, 0, 0x2001, 0, 16, &size, &offset);
     Collider_SetPosition(collider, &actor->body.position, 0);
     Collider_SetCallback(collider, PositionedEffect_OnAttackContact, actor);
-    Collider_SetAttackProperties(collider, actor->parameter584, 80, 0, 0, 80);
+    Collider_SetAttackProperties(collider, actor->bodyAttack, 80, 0, 0, 80);
 }
 
 extern s16 gSineTable[];
@@ -87,7 +87,7 @@ void PositionedEffect_InitRadialAttackColliders(struct VanargandPairAttack *acto
         Vanargand_MakeRadialVector(&offset, (240 + i * 96) & 255, 416);
         Collider_Init(collider, 0, 0x2001, 0, 16, &size, &offset);
         Collider_SetCallback(collider, PositionedEffect_OnAttackContact, actor);
-        Collider_SetAttackProperties(collider, actor->parameter584, 80, 0, 0, 30);
+        Collider_SetAttackProperties(collider, actor->bodyAttack, 80, 0, 0, 30);
         collider++;
     }
 }

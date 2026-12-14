@@ -29,5 +29,5 @@ void Vanargand_InitPart(struct VanargandPairAttack *boss, struct VanargandDamage
     part->flags = 0;
     part->breaks = 0;
     part->thresholds = boss->partThresholds;
-    part->mode = &boss->transition;
+    part->mode = &boss->stage;
 }

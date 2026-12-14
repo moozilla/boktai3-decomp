@@ -251,15 +251,16 @@ struct VanargandPairAttack {
     u32 impactShake;      /* 0x578 */
     void *projectilePool; /* 0x57C */
     u32 selected;
-    u16 parameter584;
-    u16 parameter;
-    u16 parameter588;
+    /* 0x584: script 'a' (attack_parameters). */
+    u16 bodyAttack;   /* attack of the body's colliders and the halves' default */
+    u16 strikeAttack; /* the halves' attack in the strikes and a lone pincer */
+    u16 pincerAttack; /* the halves' attack in a pincer with both halves */
     u16 drainDamage;
     u16 projectileAttack; /* 0x58C */
     u16 contactForce;    /* 0x58E (tentative) */
     u8 pad590[0x598 - 0x590];
-    u16 partThresholds[3];
-    u16 thresholds[3];
+    u16 partThresholds[3]; /* 0x598: script 'S' */
+    u16 phaseThresholds[3]; /* script 'V': accumulated damage that ends each phase */
     u32 hitFlags;
     s16 damage;
     s16 hitDuration;
@@ -289,9 +290,8 @@ struct VanargandPairAttack {
     u16 paletteMode;     /* 0xF20 */
     u16 paletteShift;    /* 0xF22 */
     u32 variant;
-    u32 stageQueued
-        [3]; /* 0xF28: per stage (indexed by transition), tested by the queued action state. */
-    s32 transition;
+    u32 phaseScripts[3]; /* 0xF28: script 'e': run as each phase ends (VanargandScript_RunStageEvent). */
+    s32 stage; /* 0xF34: 0-3, advanced as each phase script runs; picks phaseThresholds and the stage colors. */
     s32 experienceReward; /* 0xF38: -E, awarded on defeat. */
     u16 flash;
     u16 pendingCue;
@@ -392,7 +392,7 @@ static inline void Vanargand_LoadStagePalette(struct VanargandPairAttack *p,
 
             CpuSet(gPaletteBankData + 0xDE0, p->palettes, 0x04000020);
             CpuSet(p->fadeA, gBgPaletteBuffer, 0x04000068);
-            Vanargand_SetStageColors(p->transition);
+            Vanargand_SetStageColors(p->stage);
             break;
         }
         case 0x82:

@@ -22,7 +22,7 @@ void Vanargand_UpdateRepeatedPincer(struct VanargandPairAttack *p)
         p->stateEntered = 0;
         VanargandPairAttack_EnterPhase(p, 0);
         p->repeats = 0;
-        Vanargand_SetPairedMotionParameter(p->pair, p->parameter588);
+        Vanargand_SetPairedMotionParameter(p->pair, p->pincerAttack);
     }
     switch (p->phase) {
         case 0:
@@ -44,9 +44,9 @@ void Vanargand_UpdateRepeatedPincer(struct VanargandPairAttack *p)
         case 2:
             if (p->timer == 0) {
                 if (ScenePair_CountPositiveCounters(self->pair) == 2)
-                    Vanargand_SetPairedMotionParameter(self->pair, self->parameter588);
+                    Vanargand_SetPairedMotionParameter(self->pair, self->pincerAttack);
                 else
-                    Vanargand_SetPairedMotionParameter(self->pair, self->parameter);
+                    Vanargand_SetPairedMotionParameter(self->pair, self->strikeAttack);
                 PairedSceneActor_ApplyToSelectedHalves(self->pair, 3, 5);
                 p->timer++;
             } else if (PairedSceneActor_AreSelectedHalvesFinished(self->pair)) {
@@ -79,7 +79,7 @@ void Vanargand_UpdateRepeatedPincer(struct VanargandPairAttack *p)
                     PairedSceneActor_ApplyToSelectedHalves(self->pair, 1, 6);
                 if (self->pair->halves[1].requestedState == 5)
                     PairedSceneActor_ApplyToSelectedHalves(self->pair, 2, 6);
-                Vanargand_SetPairedMotionParameter(self->pair, self->parameter584);
+                Vanargand_SetPairedMotionParameter(self->pair, self->bodyAttack);
                 p->timer++;
             } else if (PairedSceneActor_AreSelectedHalvesFinished(self->pair)) {
                 VanargandPairAttack_EnterPhase(p, 5);

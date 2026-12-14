@@ -59,10 +59,10 @@ s32 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *p)
             return 1;
         }
         accumulated = ReadAccumulatedDamage(self, &hitTotal);
-        transition = self->transition;
+        transition = self->stage;
         if (transition > 2)
             transition = 2;
-        if (accumulated >= self->thresholds[transition]) {
+        if (accumulated >= self->phaseThresholds[transition]) {
             s32 count = ScenePair_CountPositiveCounters(self->pair);
             if (count == 0) {
                 mask = 1;
@@ -70,10 +70,10 @@ s32 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *p)
                 *hitTotal = count;
                 return 1;
             } else {
-                s32 transition = self->transition;
+                s32 transition = self->stage;
                 if (transition > 2)
                     transition = 2;
-                *hitTotal = self->thresholds[transition] - 1;
+                *hitTotal = self->phaseThresholds[transition] - 1;
             }
         } else {
             self->delay += 6;

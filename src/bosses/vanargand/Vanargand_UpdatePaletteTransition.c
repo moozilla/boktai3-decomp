@@ -127,9 +127,9 @@ void Vanargand_UpdatePaletteTransition(struct VanargandPairAttack *p)
         case 6:
             if (p->paletteFrame < (1 << p->paletteShift)) {
                 p->paletteFrame++;
-                BlendStageColors(p->paletteFrame, p->transition, 1 << p->paletteShift);
+                BlendStageColors(p->paletteFrame, p->stage, 1 << p->paletteShift);
             } else {
-                Vanargand_SetStageColors(p->transition + 1);
+                Vanargand_SetStageColors(p->stage + 1);
                 Vanargand_ResetPaletteTransition(p);
             }
             break;

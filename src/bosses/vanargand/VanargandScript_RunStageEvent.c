@@ -13,8 +13,8 @@ void VanargandScript_RunStageEvent(struct VanargandPairAttack *boss)
         self->requestedState = animation;
     }
     if (self->finished) {
-        Script_Call(boss->stageQueued[boss->transition], 0);
-        if (boss->transition <= 2)
-            boss->transition++;
+        Script_Call(boss->phaseScripts[boss->stage], 0);
+        if (boss->stage <= 2)
+            boss->stage++;
     }
 }

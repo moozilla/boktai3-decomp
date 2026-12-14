@@ -30,7 +30,7 @@ void Vanargand_UpdateStrikeFlurry(struct VanargandPairAttack *p)
         p->phase = callbackResult;
         p->timer = callbackResult;
         p->repeats = callbackResult;
-        Vanargand_SetPairedMotionParameter((u8 *)p->pair, p->parameter);
+        Vanargand_SetPairedMotionParameter((u8 *)p->pair, p->strikeAttack);
     }
     phase = p->phase;
     switch (phase) {
