@@ -33,10 +33,12 @@ struct ActorAttachmentSlotView {
     /* the owner's body id (the follow actor's identity), the key ActorAttachment_ReleaseResource
      * matches; measured: the White Forest hounds' names 0x331D/0x331E */
     void *ownerId;
-    /* Heights relative to the anchor's y, for sprites that fall onto it or rise off it
-     * (ActorAttachment_TickDescendingSprite / _TickAscendingSprite / _TickLandingBounce):
-     * a falling sprite is drawn at anchor y + start + heightDrift until it reaches anchor y
-     * + rest; a rising one starts from anchor y + start + rest. current is the drawn height. */
+    /* World heights (y up) relative to the anchor's y (ActorAttachment_TickRisingSprite /
+     * _TickSinkingSprite / _TickLandingBounce). A rising sprite is drawn at anchor y + start +
+     * heightDrift (drift += 25 or 10 a frame) until it stops at anchor y + rest; a sinking one
+     * starts from anchor y + start + rest and drifts down (-4 or -3) to rest - 16. current is the
+     * drawn height. Measured: a White Forest hound's alert mark (rest 390, start 310) pops up
+     * from 591 to 646 over three frames and stays there. */
     struct {
         s16 unused, rest, start, current;
     } height;
@@ -46,7 +48,7 @@ struct ActorAttachmentSlotView {
      * ActorAttachment_UpdateFollowingOffset, 0 nothing (ActorAttachment_TickManager) */
     u8 inUse;
     u8 flags, action;
-    u16 heightDrift; /* signed: accumulated rise (-) or fall (+) since the sprite appeared */
+    u16 heightDrift; /* signed: accumulated climb (+) or drop (-) since the sprite appeared */
     u8 status[3], phase[3];
     u8 partMask;
     s8 slotId;

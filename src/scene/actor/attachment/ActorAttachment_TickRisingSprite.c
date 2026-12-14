@@ -2,7 +2,7 @@
 #include "engine/engine.h"
 
 void ActorAttachment_TickWideShake(void *, struct ActorAttachmentSlotView *);
-void ActorAttachment_TickDescendingSprite(struct ActorAttachmentSlotView *slot)
+void ActorAttachment_TickRisingSprite(struct ActorAttachmentSlotView *slot)
 {
     if (gActorAttachmentManager) {
         struct ActorAttachmentManagerView *manager = gActorAttachmentManager;

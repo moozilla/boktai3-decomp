@@ -2,7 +2,7 @@
 #include "engine/engine.h"
 
 void ActorAttachment_TickNarrowShake(void *, struct ActorAttachmentSlotView *);
-void ActorAttachment_TickAscendingSprite(struct ActorAttachmentSlotView *slot)
+void ActorAttachment_TickSinkingSprite(struct ActorAttachmentSlotView *slot)
 {
     if (gActorAttachmentManager) {
         struct ActorAttachmentManagerView *manager = gActorAttachmentManager;
