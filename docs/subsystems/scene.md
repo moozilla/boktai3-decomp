@@ -111,7 +111,7 @@ further along its facing), `g` two bytes `attackInterval`
 | Table | Installed by | Entries |
 |---|---|---|
 | state 0 phase 0 (`actionCallbacks`) | `Bat_InstallActionCallbacks` | 0 `Bat_UpdateRoost`, 1 `Bat_TurnToHeading`, 2 none, 3 `Bat_UpdateTakeOff`, 4 `Bat_UpdateRandomDrift` |
-| state 0 phase 2 (`behaviorCallbacks`) | `Bat_InstallFlightBehaviors` | 0 `Bat_CirclePlayer`, 1 `Bat_UpdateAttackRun` |
+| state 0 phase 2 (`behaviorCallbacks`) | `Bat_InstallFlightBehaviors` | 0 `Bat_CirclePlayer`, 1 `Bat_UpdateRetreat` |
 | state 2 (`scriptedCallbacks`) | `Bat_InstallScriptedCallbacks` | 0 `SceneActorControl_WaitInState`, 2 `Bat_BeginScriptedWait`, 3 `Bat_UpdateScriptedReturn` |
 
 **The life of a bat:**
@@ -119,14 +119,14 @@ further along its facing), `g` two bytes `attackInterval`
 | Step | Function | What happens |
 |---|---|---|
 | roost | `Bat_UpdateRoost` (0,0,0) | hangs (control `Bat_UpdateRoostAnimation`, animation 15) with the shadow off until `contactQuery` (`Bat_TryNoticePlayer`) says the player is within `tracking.limit` and 0x200 vertically |
-| wake | `Bat_WakeFromRoost`, `Bat_LeaveRoost` | clear `BAT_FLAG_ROOSTING`, set tracking flag 8, go to (0,0,3) |
-| take off | `Bat_UpdateTakeOff` (0,0,3) | animation 17 (`Bat_UpdateTakeOffAnimation`), drift outward 4 and up 10 per frame; when the animation ends below `height - 20`, `Bat_RestartFlight` |
-| fly | `Bat_RestartFlight`, `Bat_StartCurve` | a curve from the bat to the player (`Bat_SetCurveEndpoints`, `Bat_AdvanceCurve`), state (0,2,0) |
-| circle | `Bat_CirclePlayer` (0,2,0) | steer at `curve.position` at the speed `Bat_GetFlightSpeed` gives; at each curve end pick a new point at a random angle, 1/16 of the sine radius (`>> 4`) from the player |
-| attack run | `Bat_UpdateAttackRun` (0,2,1) | curve to a point near the player (`>> 3`); after a 30-frame wait dive straight at the player (`BAT_FLAG_DIVING`); ends when `Bat_UpdateTimedFacing` sets `stepDone`, then (0,0,4) |
-| drift | `Bat_UpdateRandomDrift` (0,0,4) | fly in a random direction until the motion dies out, then curve to the player again |
+| wake | `Bat_WakeFromRoost` (`reactionGate`) | `Bat_TryNoticePlayer` set reaction flag 0x80; `SceneActorBehavior_DispatchPendingFlags` runs the gate, which sets tracking flag 8 and, if still roosting, goes to (0,0,3). `BAT_FLAG_ROOSTING` stays set until the take-off ends. Script command 6 (`Bat_LeaveRoost`) wakes it from a script instead and clears the flag at once |
+| take off | `Bat_UpdateTakeOff` (0,0,3) | animation 17 (`Bat_UpdateTakeOffAnimation`), drift outward 4 and up 10 per frame; when the animation ends below `height - 20`, `Bat_RestartFlight` (clears `BAT_FLAG_ROOSTING`). Measured: 14 frames |
+| fly | `Bat_RestartFlight`, `Bat_StartCurve` | a curve from the bat to the player (`Bat_SetCurveEndpoints`, `Bat_AdvanceCurve`). Every new curve goes through (0,0,1) (`Bat_TurnToHeading`: face `tracking.heading`) for one frame, then (0,2,0) |
+| circle | `Bat_CirclePlayer` (0,2,0) | steer at `curve.position` at the speed `Bat_GetFlightSpeed` gives; at each curve end pick a new point at a random angle 256 units from the player (`gSineTable` is 4096 = 1.0, `>> 4`) |
+| retreat | `Bat_UpdateRetreat` (0,2,1), entered only from `Bat_OnAttackHit` | after a bite: back off along curves to random points 512 units from the player (`>> 3`), the attack collider re-armed every `attackInterval` frames (`Bat_UpdateRetreatAnimation`). Once the squared distance `tracking.distance` passes 0xFDE8 (about 255 units), `Bat_ResumeFlight` clears `BAT_FLAG_RETREATING`, the bat hovers 30 frames (`waitTimer`), then dives straight at the player (`Bat_StartCurve`, `BAT_FLAG_DIVING`) and circles again. Other exit: `Bat_UpdateRetreatAnimation` sets `stepDone` after `maxElapsed` ticks of the player's `facingChangeEffects`, then (0,0,4) |
+| drift | `Bat_UpdateRandomDrift` (0,0,4) | fly in a random direction until the motion dies out, then curve to the player again (not seen in the measured run) |
 | hit | `Bat_OnBodyHit` (body collider) | the shared contact reaction, then the knockback power is randomized down to at least 20; diving stops |
-| its bite lands | `Bat_OnAttackHit` (attack collider) | for palette variants 1 and 12..15 the bat **heals** by the damage dealt (capped at `defaultHealth`) and shows the number; then it recoils (`BAT_FLAG_RECOILING`) or, if it was not yet pursuing, takes off again |
+| its bite lands | `Bat_OnAttackHit` (attack collider) | for palette variants 1 and 12..15 the bat **heals** by the damage dealt (capped at `defaultHealth`) and shows the number; then the attack collider goes off and diving stops; a bat already pursuing (tracking flag 8) retreats ((0,2,1), `BAT_FLAG_RETREATING`; bites during the retreat are ignored), otherwise it takes off again |
 | stagger | `Bat_UpdateStagger` (`onReaction`) | `SceneActorStagger_Begin`, attack collider off; when the displacement ends, curve back to the player |
 | defeat | `Bat_UpdateDefeatBlink` (`onDefeat`) | animation 10, blink 30 frames, run `defeatScript`, unlock the bestiary entry, run the drop script, state (1,0,2) |
 | reset | `Bat_ResetToHome` (`routeReset`) | back to `initialPosition` with the flight state cleared |
@@ -137,15 +137,28 @@ further along its facing), `g` two bytes `attackInterval`
 260 above the ground, absorbing steps in the floor through `previousGround`), the state
 table, the control.
 
+**Measured** (2026-12-14, scene 4148, four bats placed by `place_bat` with keyword 'T': warp
+with `tests/scenarios/bat_room.txt`, then `tools/emu/harness` probes on `Bat_OnUpdate` for 1,800
+frames with the player standing among them, then swinging): every bat roosted at height offset
+220 with `flags` 2; on noticing the player it went (0,0,0) -> (0,0,3) -> (0,0,1) -> (0,2,0) and
+cleared `BAT_FLAG_ROOSTING` at the end of the take-off; in flight the height offset settled at
+264, `bobPhase` cycled 0..72 in steps of 8, `sway` stayed within -136..308 and `curveProgress`
+ran up to 1024 before each new curve. 31 bites landed; each set `BAT_FLAG_RETREATING` and
+(0,2,1); 29 ended with `waitTimer` 30 and a dive (`flags` 8), none through (0,0,4). Each of three sword
+swings took a bat from 25 health to -116 at once; the defeat ran 62 frames in (3,0,0), then
+(1,0,2). `BAT_FLAG_GROUNDED` was never
+set.
+
 **Numbers a modder would change** (all in `src/scene/actor/control/`):
 
 | Value | Where | Meaning |
 |---|---|---|
-| `{2, 3, 4, 6, 7, 9, 10, 12}`, +6 | `sSceneActorControlTravelProfiles`, `Bat_GetFlightSpeed` | flight speed by curve progress (`curveProgress >> 7`), +6 while diving |
+| `{2, 3, 4, 6, 7, 9, 10, 12}`, +6 | `sBatFlightSpeeds`, `Bat_GetFlightSpeed` | flight speed by curve progress (`curveProgress >> 7`), +6 while diving |
 | 256 + random byte | `Bat_AdvanceCurve` | curve progress per frame (out of 1024) |
 | 320, 12 | `Bat_TickSway` | sway limit and step (how far the curve bends) |
 | 32 | `Bat_SteerToward` (`bat_flight.c`) | "arrived" distance on x and z |
-| 0xFDE8 | `Bat_UpdateAttackRun` | tracking distance past which the bat gives up and waits 30 frames |
+| 0xFDE8, 30 | `Bat_UpdateRetreat` | squared distance (about 255 units) at which a retreating bat stops, and the frames it hovers before diving |
+| `>> 4`, `>> 3` | `Bat_CirclePlayer`, `Bat_UpdateRetreat` | radius of the points it circles (256) and retreats to (512) |
 | 20 | `Bat_OnBodyHit` | lowest knockback power after the random reduction (`& 15`) |
 | 0x20 x 0x52 x 0x20, 0x20 x 0x2A x 0x20 | `Bat_InitColliders` | body and attack collider sizes |
 | 0x200 | `Bat_TryNoticePlayer` | vertical range for noticing the player |
@@ -178,9 +191,9 @@ resistance (`reactionFlags & 63`, ignored when the attacker has 0x2000):
 
 Both colliders carrying flag 0x100 and facing within 32/256 of a turn of each other (struck
 from behind) adds a quarter (`ApplyBackAttackBonus`, `costFlags |= 8`). Then
-`ApplyDamageScales`: an attacker whose `statRewardFlags` is exactly 16 adds
-`2 * damage * sunLevel / 100` (a solar weapon), otherwise its `damageScale` (64 = x1) scales
-it; the defender's `damageScale` scales it again; the result is at least 1. The attacker-bit-0x40
+`ApplyDamageScales`: when the attacker's `damageScale` is not 64 (x1), an attacker whose
+`statRewardFlags` is exactly 16 adds `2 * damage * sunLevel / 100` (a solar weapon) and any
+other is scaled by its `damageScale`; the defender's `damageScale` scales it again; the result is at least 1. The attacker-bit-0x40
 case skips the scales and stays at 0.
 `Collision_CalculateElementalResponse` is a second formula (seven bits, x1.25 / x0.75 / x1.5,
 power minus the defender's power) used by other callers.
@@ -241,7 +254,10 @@ terrain (`TerrainOverlay_QueueAddActor` from `SceneActorRegistry_LinkActor`);
   yet: renaming them touches monster and boss units owned by other lanes.
 * `Bat.unknown3DB`, `unknown3ED`, `unknown404[0x18]` and `clearedPosition` (only ever
   zeroed): no reader in the Bat's code.
-* `BAT_FLAG_GROUNDED` has a reader (`Bat_UpdateHoverHeight`) but no writer found.
-* `Bat_UpdateTimedFacing` measures time in ticks of `gPlayers[0]->facingChangeEffects`, a
+* `BAT_FLAG_GROUNDED` has a reader (`Bat_UpdateHoverHeight`) but no writer found, and was never
+  set in the measured run.
+* The retreat's second exit (`Bat_UpdateRetreatAnimation` -> `stepDone` -> drift (0,0,4)) and
+  the fades were not seen in play.
+* `Bat_UpdateRetreatAnimation` measures time in ticks of `gPlayers[0]->facingChangeEffects`, a
   player byte whose meaning is open.
 * What the script markers at 0x08066F90 are in the game.

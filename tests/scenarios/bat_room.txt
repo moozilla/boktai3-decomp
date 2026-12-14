@@ -1,0 +1,10 @@
+# A room with four roosting bats (scene 4148, place_bat with keyword T); the player stands among them.
+# Run: SCENARIO=tests/scenarios/bat_room.txt tools/mgba/headless.sh tools/mgba/scenario.lua
+# The state it writes (build/centaur/scenarios/bat_room/bat_room.ss) loads in tools/emu/harness.
+from field
+warp 4148 7
+wait 120
+pos 1024 256 1280
+wait 5
+state bat_room
+quit
