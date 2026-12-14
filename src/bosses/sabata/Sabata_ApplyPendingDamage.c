@@ -56,7 +56,7 @@ int Sabata_ApplyPendingDamage(struct Sabata *sabata)
         damage = Sabata_ClampDamageToStage(base, damage);
         base->health -= damage;
         Sound_PlaySong(sound);
-        if (damage > 0 && base->actionState != 0xb) {
+        if (damage > 0 && base->actionState != SABATA_MOVE_BITTEN) {
             sabata->framesSinceHit = 0;
             sabata->recentHitCount++;
         }

@@ -6,7 +6,7 @@ static inline u16 RandomSample(void)
     return *(const u16 *)(gRandomIndex * 2 + (u32)gRandomTable);
 }
 
-void SabataMove_Flinch(struct Sabata *sabata)
+void SabataMove_Bitten(struct Sabata *sabata)
 {
     u32 flags;
     if (sabata->base.actionChanged) {

@@ -1038,8 +1038,8 @@ addr,name,mode,confidence,source,notes
 0802A0B8,NidhoggrDuelMove_GridAttack,thumb,low,src-alias,Updates a grid attack that spawns contacts at tick eight and cycles attack animations
 0802A188,NidhoggrDuelMove_OrbAttack,thumb,low,src-alias,Runs a staged attack that raises the display expands orbit contacts spawns a grid pattern and descends
 0802A400,NidhoggrDuelMove_Bomb,thumb,low,src-alias,Updates a single attack that invokes a target-position attack helper at tick eight
-0802A4F4,NidhoggrDuelMove_Flinch,thumb,low,src-alias,Damage state callback that starts sequence eight and continually suppresses movement
-0802A53C,NidhoggrDuelMove_Knockback,thumb,low,src-alias,Damage recovery callback that starts sequence eight and finishes after twenty ticks when permitted
+0802A4F4,NidhoggrDuelMove_Bitten,thumb,low,src-alias,"Held by Dark Fang (NidhoggrDuel_OnDamage kind 0): hurt sequence 8, flags 12 and 64 each frame; measured in pilot-nidhoggr-duel-burst-bite (rv-boss-sabata-nidhoggr)"
+0802A53C,NidhoggrDuelMove_Released,thumb,low,src-alias,"Dark Fang let go (NidhoggrDuel_OnDamage kind 2): hurt sequence 8, finishes after 20 frames; measured"
 0802A5A0,NidhoggrDuelMove_Stagger,thumb,low,src-alias,Damage reaction callback plays animation 8 and clears contact sequences before returning to idle
 0802A63C,NidhoggrDuelMove_Defeat,thumb,low,src-alias,Death callback plays animation 10 and runs event scripts before setting event flag 80
 0802A714,NidhoggrDuelMove_Hidden,thumb,low,src-alias,State callback suppresses damage and sets visibility flags before invoking the actor update hook
@@ -1071,8 +1071,8 @@ addr,name,mode,confidence,source,notes
 0802B440,NidhoggrDuelStep_GridAttack,thumb,low,src-alias,Requests animation 2 and returns to idle with a 60-frame delay when it finishes
 0802B4B8,NidhoggrDuelStep_OrbAttack,thumb,low,src-alias,Requests animation 3 selected by the death flag then resets the action with a 60-frame delay
 0802B530,NidhoggrDuelStep_Bomb,thumb,low,src-alias,Requests animation 4 then returns to idle using one of two configured delays; attack role tentative
-0802B5C0,NidhoggrDuelReaction_Flinch,thumb,low,src-alias,Consumes the entry flag to request animation 5 and advances the action timer
-0802B5F8,NidhoggrDuelReaction_Knockback,thumb,low,src-alias,Requests animation 6 then returns to idle with a 30-frame delay; recovery role tentative
+0802B5C0,NidhoggrDuelReaction_Bitten,thumb,low,src-alias,Reaction step while held by Dark Fang: requests move 5 (bitten) and counts frames
+0802B5F8,NidhoggrDuelReaction_Released,thumb,low,src-alias,"Reaction step after Dark Fang lets go: requests move 6, then back to the wait step"
 0802B660,NidhoggrDuelReaction_Stagger,thumb,low,src-alias,Requests animation 7 and sets a follow-up flag then returns to idle when the damage flag clears
 0802B6D4,NidhoggrDuelReaction_Defeat,thumb,low,src-alias,Clears entry and completion flags on entry and advances the action timer
 0802B6F8,NidhoggrDuel_RunAiStep,thumb,low,src-alias,Dispatches the action index through the four-entry normal-action table
@@ -7051,7 +7051,7 @@ addr,name,mode,confidence,source,notes
 0817C21C,SabataStep_Stagger,thumb,low,src-alias,
 0817C29C,SabataStep_Dazed,thumb,low,src-alias,
 0817C318,SabataReaction_Defeat,thumb,low,src-alias,
-0817C358,SabataReaction_Flinch,thumb,low,src-alias,Consumes a pending flag to enter state 11 and increments the state timer; recovery identity is tentative
+0817C358,SabataReaction_Bitten,thumb,low,src-alias,Reaction step while held by Dark Fang: requests move 11 (bitten) and counts frames; measured in pilot-sabata-dark-fang
 0817C390,SabataReaction_Knockback,thumb,low,src-alias,
 0817C3F4,Sabata_SelectStep,thumb,low,src-alias,
 0817D530,Sabata_RunReactionStep,thumb,low,src-alias,Invokes the callback selected by the byte at offset AE
@@ -7066,7 +7066,7 @@ addr,name,mode,confidence,source,notes
 0817DDC8,SabataMove_Stagger,thumb,low,src-alias,
 0817DF74,SabataMove_Dazed,thumb,low,src-alias,
 0817E040,SabataMove_Knockback,thumb,low,src-alias,
-0817E378,SabataMove_Flinch,thumb,low,cleanup,Starts the hit animation and short random jitter then invokes the actor callback; tentative.
+0817E378,SabataMove_Bitten,thumb,low,cleanup,Held by Dark Fang (Sabata_OnDamage kind 0): hit sequence with a short random shake; the drained life is applied later by Sabata_ApplyPendingDamage
 0817E424,SabataMove_HitRecoil,thumb,low,cleanup,Decays recoil velocity and advances the settling animation to completion; tentative.
 0817E5B0,SabataMove_Defeat,thumb,low,src-alias,
 0817E6E0,SabataMove_Dash,thumb,low,src-alias,Tentative boss lunge: tracks a destination; checks projected terrain height; and snaps or advances during a sixteen-tick window.

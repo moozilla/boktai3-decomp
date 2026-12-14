@@ -8,7 +8,7 @@ void Effect_SetOrigin(void *, s32, s32);
 void Effect_SetPalette(void *, u32);
 void SpriteDrawable_SelectTileFrame(void *, void *, s32);
 void SparkParticle_Spawn(const void *, int, const void *, int, int, int, int, int);
-void SabataMove_Flinch(void *);
+void SabataMove_Bitten(void *);
 s32 Nav_IsPositionInMesh(void *, struct ContactPosition *, struct ContactPosition *);
 u32 NavMesh_FindRoute(void *, void *, void *);
 #endif

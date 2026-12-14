@@ -16,8 +16,8 @@ import { toward } from '../pilot.mjs';
 //   Player_UpdateGrabMotion phase 1). With the burst down the boss carries 0x40 again until
 //   the next grid attack's minions appear, long enough for the 60-frame trance and a bite:
 //   SceneActors_ApplyDamage -> NidhoggrDuel_OnDamage kind 0 (reaction action 0, state 5
-//   NidhoggrDuelMove_Flinch), and at the release kind 2 (reaction action 1, state 6
-//   NidhoggrDuelMove_Knockback).
+//   NidhoggrDuelMove_Bitten), and at the release kind 2 (reaction action 1, state 6
+//   NidhoggrDuelMove_Released).
 // * The lookahead keeps Django clear throughout; the burst strike and the trance and bite are
 //   each a trial played only when it works with no damage.
 // Reviewed: observer nidhoggr-burst-v1 at the start, at the first input poll that sees the

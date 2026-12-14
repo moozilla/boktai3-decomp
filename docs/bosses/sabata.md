@@ -56,7 +56,7 @@ As with the other bosses on `struct BossActor`, there are two machines:
 | Mode | Runner | Steps |
 |---|---|---|
 | `SABATA_MODE_AI` | `Sabata_RunAiMode` → `Sabata_SelectStep` | 15 `SabataStep_*` (`enum SabataStep`) |
-| `SABATA_MODE_REACTION` | `Sabata_RunReactionMode` → `Sabata_RunReactionStep` | `SabataReaction_Flinch`, `_Knockback`, `_KnockbackRelocate`, `_Defeat` |
+| `SABATA_MODE_REACTION` | `Sabata_RunReactionMode` → `Sabata_RunReactionStep` | `SabataReaction_Bitten`, `_Knockback`, `_KnockbackRelocate`, `_Defeat` |
 | `SABATA_MODE_SCRIPT` | `Sabata_RunScriptMode` → `Sabata_RunScriptStep` | `SabataScript_Stage`, `_Turn`, `_Charge`, `_EndCharge` |
 
 A step ends in one of two ways. `Sabata_FinishStep` sets `stepDone`. `Sabata_EndStep` records

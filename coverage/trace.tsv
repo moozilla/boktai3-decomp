@@ -1036,8 +1036,8 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 0802A0B8	0802A0B8	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelMove_GridAttack	none
 0802A188	0802A188	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelMove_OrbAttack	none
 0802A400	0802A400	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelMove_Bomb	none
-0802A4F4	0802A4F4	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelMove_Flinch	none
-0802A53C	0802A53C	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelMove_Knockback	none
+0802A4F4	0802A4F4	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelMove_Bitten	none
+0802A53C	0802A53C	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelMove_Released	none
 0802A5A0	0802A5A0	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelMove_Stagger	none
 0802A63C	0802A63C	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelMove_Defeat	none
 0802A714	0802A714	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelMove_Hidden	none
@@ -1069,8 +1069,8 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 0802B440	0802B440	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelStep_GridAttack	none
 0802B4B8	0802B4B8	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelStep_OrbAttack	none
 0802B530	0802B530	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelStep_Bomb	none
-0802B5C0	0802B5C0	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelReaction_Flinch	none
-0802B5F8	0802B5F8	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelReaction_Knockback	none
+0802B5C0	0802B5C0	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelReaction_Bitten	none
+0802B5F8	0802B5F8	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelReaction_Released	none
 0802B660	0802B660	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelReaction_Stagger	none
 0802B6D4	0802B6D4	original	src/bosses/nidhoggr/duel.c	NidhoggrDuelReaction_Defeat	none
 0802B6F8	0802B6F8	original	src/bosses/nidhoggr/duel.c	NidhoggrDuel_RunAiStep	none
@@ -7049,7 +7049,7 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 0817C21C	0817C21C	original	src/bosses/sabata/combat_states.c	SabataStep_Stagger	none
 0817C29C	0817C29C	original	src/bosses/sabata/combat_states.c	SabataStep_Dazed	none
 0817C318	0817C318	original	src/bosses/sabata/SabataReaction_Defeat.c	SabataReaction_Defeat	none
-0817C358	0817C358	original	src/bosses/sabata/SabataReaction_Flinch.c	SabataReaction_Flinch	none
+0817C358	0817C358	original	src/bosses/sabata/SabataReaction_Bitten.c	SabataReaction_Bitten	none
 0817C390	0817C390	original	src/bosses/sabata/SabataReaction_Knockback.c	SabataReaction_Knockback	none
 0817C3F4	0817C3F4	original	src/bosses/sabata/Sabata_SelectStep.c	Sabata_SelectStep	none
 0817D530	0817D530	original	src/bosses/sabata/Sabata_RunReactionStep.c	Sabata_RunReactionStep	none
@@ -7064,7 +7064,7 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 0817DDC8	0817DDC8	original	src/bosses/sabata/attacks.c	SabataMove_Stagger	none
 0817DF74	0817DF74	original	src/bosses/sabata/attacks.c	SabataMove_Dazed	none
 0817E040	0817E040	original	src/bosses/sabata/attacks.c	SabataMove_Knockback	none
-0817E378	0817E378	original	src/bosses/sabata/reactions.c	SabataMove_Flinch	none
+0817E378	0817E378	original	src/bosses/sabata/reactions.c	SabataMove_Bitten	none
 0817E424	0817E424	original	src/bosses/sabata/reactions.c	SabataMove_HitRecoil	none
 0817E5B0	0817E5B0	original	src/bosses/sabata/reactions.c	SabataMove_Defeat	none
 0817E6E0	0817E6E0	original	src/bosses/sabata/reactions.c	SabataMove_Dash	none

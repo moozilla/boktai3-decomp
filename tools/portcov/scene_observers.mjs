@@ -769,7 +769,7 @@ export const sceneObservers = {
   ],
   // The interior Nidhoggr (list 8, destroy NidhoggrDuel_Destroy 0802BF88): health (+0x94),
   // flags (+0x9C; 4 closes the damage collider, 0x40 lets Dark Fang take hold), requested
-  // (+0xAA), state (+0xAB: 5 NidhoggrDuelMove_Flinch, 6 UpdateDamageRecovery), active
+  // (+0xAA), state (+0xAB: 5 NidhoggrDuelMove_Bitten, 6 UpdateDamageRecovery), active
   // (+0xAC, the controller: 1 runs the reaction actions) and action (+0xAE); his burst
   // (NidhoggrDuelBurst_Create: list 8, destroy NidhoggrDuelBurst_Destroy 0804822C) enabled
   // (+0x18) and contactTimer (+0x1A, NidhoggrDuelBurst_OnContact sets 18); the minion pool

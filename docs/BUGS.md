@@ -147,7 +147,7 @@ a real console.
 | L13 | `Spider_SelectRouteEntryAwayFromTarget`, `Vorn_SelectRouteAwayFromTarget` | 080A4798 | skipping the current waypoint stalls the route scan | yes (verified, `pilot-continuous`) | none known |
 | L14 | `Golem_UpdateChargeWindup` | 080C6F58 | charge dust reuses the X component for Z | yes (inferred from an ordinary replay and control dispatch) | none: cosmetic |
 | L15 | `SceneActorControl_SelectBehaviorByTargetAngle` | 080B6BA8 | target bearing doubles as the Skeleton's attack angle limit | yes (verified, `pilot-continuous`) | none known |
-| L16 | `SabataMove_Flinch`, `Sabata_UpdatePresentation` | 0817E378 | the hit state and presentation both decrement one timer | yes (inferred from `pilot-sabata-dark-fang` and the call order) | none: visual timing |
+| L16 | `SabataMove_Bitten`, `Sabata_UpdatePresentation` | 0817E378 | the hit state and presentation both decrement one timer | yes (inferred from `pilot-sabata-dark-fang` and the call order) | none: visual timing |
 | L17 | `ActorMarker_InitMovingSprite` | 081811F0 | a defeat marker's upward velocity goes to a different particle | yes (verified, `pilot-continuous`) | none: cosmetic |
 | L18 | `Nidhoggr_CreateCutscene` | 08197890 | all three initial camera coordinates are stored in X | no (the shipped spawn omits the coordinates) | none in shipped play |
 | L19 | `Nidhoggr_UpdateOneShotAnimation15` | 0819272C | a flyby effect uses the other row's foreground sequence | yes (verified, `pilot-nidhoggr-deck-flyby` inputs) | none: cosmetic |
@@ -1996,7 +1996,7 @@ nothing happens.
 * **Port and potential.** Preserve the comparison with the bearing and
   the strict inequality for faithful combat timing. No exploit is known.
 
-### L16. `SabataMove_Flinch` (0817E378) and `Sabata_UpdatePresentation` (0817F9C0): two updates spend the hit jitter timer
+### L16. `SabataMove_Bitten` (0817E378) and `Sabata_UpdatePresentation` (0817F9C0): two updates spend the hit jitter timer
 
 * **Code.** The hit-state update in `src/bosses/sabata/reactions.c` starts
   a six-tick jitter timer, draws a random offset and decrements the timer
@@ -2010,7 +2010,7 @@ nothing happens.
   hit state runs and the first decrement leaves a positive value.
 * **Reachable (inferred).** `Sabata_OnDamage` installs the
   hit state for damage kind zero. The `pilot-sabata-dark-fang` replay
-  covers `SabataMove_Flinch`, and the same actor update then runs
+  covers `SabataMove_Bitten`, and the same actor update then runs
   presentation. The replay did not observe the timer or measure how
   many frames the jitter remained visible.
 * **Port and potential.** Preserve both decrements and the original RNG

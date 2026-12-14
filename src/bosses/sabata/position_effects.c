@@ -130,6 +130,10 @@ void Sabata_EmitSparks(struct Sabata *sabata)
     }
 }
 
+/* The target-registry callback (base.damageCallback), called by SceneActors_ApplyDamage when the
+ * player's Dark Fang acts on him (Player_UpdateGrabMotion): kind 0 a bite that left him alive,
+ * 1 a bite that killed him, 2 the release. A bite gives the life back at once and keeps it in
+ * lastDamage; Sabata_ApplyPendingDamage takes it off later, clamped at the stage threshold. */
 int Sabata_OnDamage(struct Sabata *sabata, int kind, int damage)
 {
     struct SceneActorBody *body = &sabata->base.body;
@@ -139,9 +143,9 @@ int Sabata_OnDamage(struct Sabata *sabata, int kind, int damage)
             sabata->base.health += damage;
             sabata->lastDamage = damage;
             Sabata_EndStep(sabata, SABATA_OUTCOME_HURT);
-            Sabata_StartStep(sabata, SABATA_MODE_REACTION, 0, SABATA_REACTION_FLINCH);
-            Sabata_EnterMove(sabata, SabataMove_Flinch, SABATA_MOVE_FLINCH);
-            Sabata_RequestMove(sabata, SABATA_MOVE_FLINCH);
+            Sabata_StartStep(sabata, SABATA_MODE_REACTION, 0, SABATA_REACTION_BITTEN);
+            Sabata_EnterMove(sabata, SabataMove_Bitten, SABATA_MOVE_BITTEN);
+            Sabata_RequestMove(sabata, SABATA_MOVE_BITTEN);
             break;
         case 2:
             Sabata_StartStep(sabata, SABATA_MODE_REACTION, 0, SABATA_REACTION_KNOCKBACK);

@@ -26,8 +26,9 @@ enum SabataMove {
     SABATA_MOVE_FROST,      /* 8: crouch, then breathe frost for 120 frames */
     SABATA_MOVE_STAGGER,    /* 9: slide back along hitDirection at hitSpeed */
     SABATA_MOVE_DAZED,      /* 10: the base's timed status effect, 180 frames */
-    SABATA_MOVE_FLINCH,     /* 11: ordinary hit reaction (SabataReaction_Flinch) */
-    SABATA_MOVE_KNOCKBACK,  /* 12: thrown into the air and landing */
+    SABATA_MOVE_BITTEN,     /* 11: held by Dark Fang (Sabata_OnDamage kind 0), shaking */
+    SABATA_MOVE_KNOCKBACK,  /* 12: thrown into the air and landing (Dark Fang release, 3 quick hits,
+                             * a stage threshold) */
     SABATA_MOVE_DEFEAT,     /* 13 */
     SABATA_MOVE_TURN,       /* 14: turn to savedFacing (scene command) */
     SABATA_MOVE_CHARGE,     /* 15: palette pulse and converging particles (scene command) */
@@ -73,7 +74,7 @@ enum SabataStepOutcome {
 
 /* Reaction steps (SABATA_MODE_REACTION; table sSabataReactionSteps). */
 enum SabataReactionStep {
-    SABATA_REACTION_FLINCH,             /* move 11 */
+    SABATA_REACTION_BITTEN,             /* move 11 */
     SABATA_REACTION_KNOCKBACK,          /* move 12, then back to SABATA_STEP_WAIT */
     SABATA_REACTION_KNOCKBACK_RELOCATE, /* move 12, then SABATA_STEP_RELOCATE */
     SABATA_REACTION_DEFEAT,             /* move 13 */

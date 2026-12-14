@@ -24,8 +24,8 @@ enum NidhoggrDuelMove {
     NIDHOGGR_DUEL_MOVE_GRID_ATTACK,  /* 2: swing, raising contacts on a grid pattern */
     NIDHOGGR_DUEL_MOVE_ORB_ATTACK,   /* 3: rise and expand the orbiting orbs */
     NIDHOGGR_DUEL_MOVE_BOMB,         /* 4: swing, dropping a bouncing bomb on the player */
-    NIDHOGGR_DUEL_MOVE_FLINCH,       /* 5: held hurt pose */
-    NIDHOGGR_DUEL_MOVE_KNOCKBACK,    /* 6: hurt pose for 20 frames */
+    NIDHOGGR_DUEL_MOVE_BITTEN,       /* 5: held by Dark Fang (NidhoggrDuel_OnDamage kind 0): hurt pose */
+    NIDHOGGR_DUEL_MOVE_RELEASED,     /* 6: Dark Fang let go (kind 2): hurt pose for 20 frames */
     NIDHOGGR_DUEL_MOVE_STAGGER,      /* 7: the minions die; back to standing */
     NIDHOGGR_DUEL_MOVE_DEFEAT,       /* 8 */
     NIDHOGGR_DUEL_MOVE_HIDDEN,       /* 9: not drawn, not hit */
@@ -56,8 +56,8 @@ enum NidhoggrDuelStep {
 
 /* Reaction steps (NIDHOGGR_DUEL_MODE_REACTION; NidhoggrDuelReaction_*). */
 enum NidhoggrDuelReactionStep {
-    NIDHOGGR_DUEL_REACTION_FLINCH,
-    NIDHOGGR_DUEL_REACTION_KNOCKBACK,
+    NIDHOGGR_DUEL_REACTION_BITTEN,
+    NIDHOGGR_DUEL_REACTION_RELEASED,
     NIDHOGGR_DUEL_REACTION_STAGGER,
     NIDHOGGR_DUEL_REACTION_DEFEAT,
 };
@@ -207,9 +207,9 @@ void NidhoggrDuelMove_OrbAttack(struct NidhoggrDuel *p);
 
 void NidhoggrDuelMove_Bomb(struct NidhoggrDuel *p, int tick);
 
-void NidhoggrDuelMove_Flinch(struct NidhoggrDuel *p);
+void NidhoggrDuelMove_Bitten(struct NidhoggrDuel *p);
 
-void NidhoggrDuelMove_Knockback(struct NidhoggrDuel *p, int tick);
+void NidhoggrDuelMove_Released(struct NidhoggrDuel *p, int tick);
 
 void NidhoggrDuelMove_Stagger(struct NidhoggrDuel *p);
 
@@ -271,9 +271,9 @@ void NidhoggrDuelStep_OrbAttack(struct NidhoggrDuel *p);
 
 void NidhoggrDuelStep_Bomb(struct NidhoggrDuel *p);
 
-void NidhoggrDuelReaction_Flinch(struct NidhoggrDuel *p);
+void NidhoggrDuelReaction_Bitten(struct NidhoggrDuel *p);
 
-void NidhoggrDuelReaction_Knockback(struct NidhoggrDuel *p);
+void NidhoggrDuelReaction_Released(struct NidhoggrDuel *p);
 
 void NidhoggrDuelReaction_Stagger(struct NidhoggrDuel *p);
 

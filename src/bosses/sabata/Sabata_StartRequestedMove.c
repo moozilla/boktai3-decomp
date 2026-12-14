@@ -5,7 +5,7 @@ void SabataMove_Emote(void *, s32 tick);
 void SabataMove_Emote2(void *, s32 tick);
 void SabataMove_Summon(void *);
 void SabataMove_Frost(void *);
-void SabataMove_Flinch(void *);
+void SabataMove_Bitten(void *);
 void SabataMove_Defeat(void *);
 void SabataMove_Turn(void *);
 void SabataMove_Charge(void *);
@@ -24,7 +24,7 @@ static void *sSabataMoves[] = {
     SabataMove_Frost,
     SabataMove_Stagger,
     SabataMove_Dazed,
-    SabataMove_Flinch,
+    SabataMove_Bitten,
     SabataMove_Knockback,
     SabataMove_Defeat,
     SabataMove_Turn,

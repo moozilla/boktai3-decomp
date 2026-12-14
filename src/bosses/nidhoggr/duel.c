@@ -236,12 +236,12 @@ int NidhoggrDuel_OnDamage(struct NidhoggrDuel *p, int kind, int damage)
                 DamageNumberDisplay_Show(&p->damageCollider, damage, 0, &position->position, &size,
                                          1);
             }
-            SceneActorState_StartAction((struct StateActor *)p, NIDHOGGR_DUEL_MODE_REACTION, 0, NIDHOGGR_DUEL_REACTION_FLINCH);
-            NidhoggrDuel_SetState(p, NidhoggrDuelMove_Flinch, NIDHOGGR_DUEL_MOVE_FLINCH);
+            SceneActorState_StartAction((struct StateActor *)p, NIDHOGGR_DUEL_MODE_REACTION, 0, NIDHOGGR_DUEL_REACTION_BITTEN);
+            NidhoggrDuel_SetState(p, NidhoggrDuelMove_Bitten, NIDHOGGR_DUEL_MOVE_BITTEN);
             break;
         case 2:
-            SceneActorState_StartAction((struct StateActor *)p, NIDHOGGR_DUEL_MODE_REACTION, 0, NIDHOGGR_DUEL_REACTION_KNOCKBACK);
-            NidhoggrDuel_SetState(p, NidhoggrDuelMove_Knockback, NIDHOGGR_DUEL_MOVE_KNOCKBACK);
+            SceneActorState_StartAction((struct StateActor *)p, NIDHOGGR_DUEL_MODE_REACTION, 0, NIDHOGGR_DUEL_REACTION_RELEASED);
+            NidhoggrDuel_SetState(p, NidhoggrDuelMove_Released, NIDHOGGR_DUEL_MOVE_RELEASED);
             p->damageAngle = position->direction;
             break;
         case 1: {
@@ -501,7 +501,7 @@ void NidhoggrDuelMove_Bomb(struct NidhoggrDuel *p, int tick)
         p->base.actionFinished = 1;
 }
 
-void NidhoggrDuelMove_Flinch(struct NidhoggrDuel *p)
+void NidhoggrDuelMove_Bitten(struct NidhoggrDuel *p)
 {
     if (p->base.actionChanged) {
         p->base.actionChanged = 0;
@@ -513,7 +513,7 @@ void NidhoggrDuelMove_Flinch(struct NidhoggrDuel *p)
     p->base.actionFlags |= 64;
 }
 
-void NidhoggrDuelMove_Knockback(struct NidhoggrDuel *p, int tick)
+void NidhoggrDuelMove_Released(struct NidhoggrDuel *p, int tick)
 {
     if (p->base.actionChanged) {
         p->base.actionChanged = 0;
@@ -722,8 +722,8 @@ static void (*sNidhoggrDuelMoves[])() = {
     NidhoggrDuelMove_GridAttack,
     NidhoggrDuelMove_OrbAttack,
     NidhoggrDuelMove_Bomb,
-    NidhoggrDuelMove_Flinch,
-    NidhoggrDuelMove_Knockback,
+    NidhoggrDuelMove_Bitten,
+    NidhoggrDuelMove_Released,
     NidhoggrDuelMove_Stagger,
     NidhoggrDuelMove_Defeat,
     NidhoggrDuelMove_Hidden,
@@ -1144,19 +1144,19 @@ void NidhoggrDuelStep_Bomb(struct NidhoggrDuel *p)
         p->base.actionTimer++;
 }
 
-void NidhoggrDuelReaction_Flinch(struct NidhoggrDuel *p)
+void NidhoggrDuelReaction_Bitten(struct NidhoggrDuel *p)
 {
     if (NidhoggrDuel_TakeActionEntry(p)) {
-        NidhoggrDuel_RequestAnimation(p, NIDHOGGR_DUEL_MOVE_FLINCH);
+        NidhoggrDuel_RequestAnimation(p, NIDHOGGR_DUEL_MOVE_BITTEN);
     }
     p->base.actionTimer++;
 }
 
-void NidhoggrDuelReaction_Knockback(struct NidhoggrDuel *p)
+void NidhoggrDuelReaction_Released(struct NidhoggrDuel *p)
 {
     struct NidhoggrDuel *base = p;
     if (NidhoggrDuel_TakeActionEntryBool(p)) {
-        NidhoggrDuel_RequestAnimation(p, NIDHOGGR_DUEL_MOVE_KNOCKBACK);
+        NidhoggrDuel_RequestAnimation(p, NIDHOGGR_DUEL_MOVE_RELEASED);
     }
     if (p->base.actionFinished) {
         NidhoggrDuel_BeginIdleWait(base, 30);
@@ -1199,8 +1199,8 @@ void NidhoggrDuel_RunAiStep(struct NidhoggrDuel *p)
 }
 
 static void (*sNidhoggrDuelReactionSteps[])() = {
-    NidhoggrDuelReaction_Flinch,
-    NidhoggrDuelReaction_Knockback,
+    NidhoggrDuelReaction_Bitten,
+    NidhoggrDuelReaction_Released,
     NidhoggrDuelReaction_Stagger,
     NidhoggrDuelReaction_Defeat,
 };
