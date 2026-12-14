@@ -15,7 +15,7 @@ void Hresvelgr_UpdateRepeatedTravelVolley(struct HresvelgrTravelActor *actor)
             if (!action->frame) {
                 Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_TARGETED_TRAVEL);
                 action->frame++;
-            } else if (self->finished)
+            } else if (self->base.actionFinished)
                 ActionState_SetState(action, 1);
             break;
         case 1:
@@ -26,7 +26,7 @@ void Hresvelgr_UpdateRepeatedTravelVolley(struct HresvelgrTravelActor *actor)
                     Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_RANDOM_VOLLEY);
                     action->frame++;
                 }
-            } else if (self->finished) {
+            } else if (self->base.actionFinished) {
                 if (++gOffsetActorAnimationRepeats > 4)
                     ActionState_SetState(action, 3);
                 else
@@ -37,7 +37,7 @@ void Hresvelgr_UpdateRepeatedTravelVolley(struct HresvelgrTravelActor *actor)
             if (!action->frame) {
                 Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_NEAREST_POINT_TRAVEL);
                 action->frame++;
-            } else if (self->finished)
+            } else if (self->base.actionFinished)
                 ActionState_SetState(action, 1);
             break;
         case 3:

@@ -210,7 +210,10 @@ struct Player {
     u16 positionalEffectGroup; /* 0x24: forwarded to SceneStimulus_AddTagged (tentative) */
     u8 unk26[6];
     u8 movementRequestBlocked; /* 0x2C: gates saved movement target; also indexes player slot on teardown */
-    s8 unk2D;                  /* forwarded to indexed scene-entry update */
+    /* 0x2D: the facing as a byte angle, one of 8 directions (facing 0-7 at 0x3A4 as
+     * ((facing + 5) & 7) << 5, Player_SaveStateSnapshot). Bosses and NPCs read it as the way
+     * the player looks; measured in the Hresvelgr fight, it follows the walking direction. */
+    s8 facingAngle;
     u8 unk2E[2];
     struct SceneVec position;
     s16 velocityX; /* 0x38: direction-derived velocity */

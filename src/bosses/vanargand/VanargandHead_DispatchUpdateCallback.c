@@ -10,6 +10,6 @@ static void *sVanargandHeadUpdateHandlers[] = {
 
 void VanargandHead_DispatchUpdateCallback(struct DepartureActor *actor)
 {
-    actor->base.unkA1 = 0;
+    actor->base.stepFlags = 0;
     Callback_InvokeActor(actor, (void *)sVanargandHeadUpdateHandlers[actor->base.actionMode]);
 }

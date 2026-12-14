@@ -1,16 +1,12 @@
 #include "global.h"
+#include "bosses/hresvelgr/hresvelgr_travel.h"
 
-/* Tentative angle gate: the two modes select overlapping half-circle ranges. */
-struct DirectionGate {
-    u8 unknown0[0xCC];
-    u8 angle;
-    u8 unknownCD[0x25E];
-    u8 mode;
-};
-u32 Hresvelgr_IsAngleInModeRange(struct DirectionGate *gate)
+/* Whether the bearing to the player lies in the half circle of Hresvelgr's side: side 0 takes
+ * bearings 0x41-0xBF, side 1 0x81-0xFF. */
+u32 Hresvelgr_IsAngleInModeRange(struct HresvelgrTravelActor *actor)
 {
-    u32 angle = gate->angle;
-    switch (gate->mode) {
+    u32 angle = actor->base.playerBearings[0];
+    switch (actor->side) {
         case 0:
             if (angle - 0x41 <= 0x7E)
                 return 1;

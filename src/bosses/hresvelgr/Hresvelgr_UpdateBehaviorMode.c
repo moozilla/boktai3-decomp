@@ -11,6 +11,6 @@ static void (*sHresvelgrBehaviorModeHandlers[])(struct HresvelgrTravelActor *) =
 
 void Hresvelgr_UpdateBehaviorMode(struct HresvelgrTravelActor *actor)
 {
-    actor->behaviorFlags = 0;
-    sHresvelgrBehaviorModeHandlers[actor->actionMode](actor);
+    actor->base.stepFlags = 0;
+    sHresvelgrBehaviorModeHandlers[actor->base.actionMode](actor);
 }

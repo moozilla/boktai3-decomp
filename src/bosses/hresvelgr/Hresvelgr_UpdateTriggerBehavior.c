@@ -14,5 +14,5 @@ static void (*sHresvelgrTriggerBehaviorHandlers[])() = {
 
 void Hresvelgr_UpdateTriggerBehavior(struct HresvelgrTravelActor *actor)
 {
-    sHresvelgrTriggerBehaviorHandlers[actor->actionPhase](actor);
+    sHresvelgrTriggerBehaviorHandlers[actor->base.actionPhase](actor);
 }

@@ -16,8 +16,8 @@ void Hresvelgr_PlayNearestPointTravel(struct HresvelgrTravelActor *body)
     struct HresvelgrTravelActor *actor = body;
     struct SceneVec target, nearest;
     Hresvelgr_SetFlags(body, 0x200040);
-    if (body->changed) {
-        body->changed = 0;
+    if (body->base.actionChanged) {
+        body->base.actionChanged = 0;
         Hresvelgr_GetTravelTarget(body, &target);
 #ifdef UBFIX
         // r3 is left over from Hresvelgr_GetTravelTarget; Path_SnapToNearestPoint never reads it
@@ -25,17 +25,17 @@ void Hresvelgr_PlayNearestPointTravel(struct HresvelgrTravelActor *body)
 #else
         if (Path_SnapToNearestPoint(&nearest, &target, 0) < 0) {
 #endif
-            body->finished = 1;
+            body->base.actionFinished = 1;
             return;
         }
         Hresvelgr_SetTargetPosition(body, &nearest);
         Hresvelgr_SetAnimation(body, &body->animation, &body->animationData, 0, 1, 0);
     }
-    if (!(u8)Callback_InvokeActor(body, body->callback)) {
-        if (body->pulse)
+    if (!(u8)Callback_InvokeActor(body, body->base.actionTryUpdate)) {
+        if (body->base.animationFinished)
             Sound_PlaySong(0x3d9);
-        if (Hresvelgr_UpdateTravel(actor) || body->tick > 128) {
-            body->finished = 1;
+        if (Hresvelgr_UpdateTravel(actor) || body->base.callbackFrame > 128) {
+            body->base.actionFinished = 1;
         }
     }
 }

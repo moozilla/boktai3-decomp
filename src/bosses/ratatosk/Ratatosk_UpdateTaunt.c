@@ -8,6 +8,6 @@ void Ratatosk_UpdateTaunt(struct Ratatosk *p)
         Ratatosk_SetAnimation(actor, RATATOSK_MOVE_WHIP_SPIN);
         Sound_PlaySong(0x559);
     }
-    if (actor->actionFinished)
+    if (actor->base.actionFinished)
         p->sequenceDone = 1;
 }

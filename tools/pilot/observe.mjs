@@ -119,7 +119,7 @@ export function enemies(g) {
     if (task.update === 'Ratatosk_Update' &&
         id === g.u32(g.addr('gSceneActorRegistry') + 4 * 4)) {
       const a = g.at(id, 'struct Ratatosk');
-      if (a.health <= 0 || (a.flags & 2)) continue;
+      if (a.base.health <= 0 || (a.base.actionFlags & 2)) continue;
       // sRatatoskAttackHandlers is a static table of Ratatosk_UpdateAttackSelection.c (no
       // symbol on the port): its entries by name, in source order.
       const handlers = ['Ratatosk_UpdateDebugMoveViewer', 'Ratatosk_UpdateFacePlayer',
@@ -128,13 +128,13 @@ export function enemies(g) {
         'Ratatosk_UpdateSunOrbPlacement', 'Ratatosk_UpdateChakramAttack',
         'Ratatosk_UpdateSunOrbRelocation', 'Ratatosk_UpdateTaunt',
         'Ratatosk_UpdateRetreatSequence', 'Ratatosk_UpdateRepeatedRetreat'];
-      const callback = a.actionState === 18 || a.actionPhase >= 17 ? a.actionCallback :
-        handlers[a.actionPhase] ? g.addr(handlers[a.actionPhase]) : 0;
-      out.set(id, { id, kind: 'Ratatosk', ...point(a.hurtCollider.position), life: a.health,
-        maxLife: a.maxHealth, facing: a.facing8, mode: a.actionState, phase: a.actionPhase,
-        phaseFrame: a.callbackFrame, sequence: a.sequence, healthPhase: a.healthPhase,
-        vulnerable: !(a.hurtCollider.flags & 4) && !(a.flags & 0x80000),
-        interruptible: Boolean(a.flags & 16) || a.interruptLock > 0, flags: a.flags,
+      const callback = a.base.actionState === 18 || a.base.actionPhase >= 17 ? a.base.actionCallback :
+        handlers[a.base.actionPhase] ? g.addr(handlers[a.base.actionPhase]) : 0;
+      out.set(id, { id, kind: 'Ratatosk', ...point(a.hurtCollider.position), life: a.base.health,
+        maxLife: a.base.maxHealth, facing: a.base.animationFacing8, mode: a.base.actionState,
+        phase: a.base.actionPhase, phaseFrame: a.base.callbackFrame, sequence: a.sequence, healthPhase: a.healthPhase,
+        vulnerable: !(a.hurtCollider.flags & 4) && !(a.base.actionFlags & 0x80000),
+        interruptible: Boolean(a.base.actionFlags & 16) || a.interruptLock > 0, flags: a.base.actionFlags,
         tell: name(g, callback) });
     }
     if (task.update === 'Sword_UpdateTask') {
@@ -184,10 +184,11 @@ export function enemies(g) {
         solarWeak: a.solarWeak }) });
   }
   const h = view(g, 'gHresvelgr', 'HresvelgrTravelActor');
-  if (h && h.health > 0 && !(h.flags & 2)) {
-    out.set(h.$addr, { id: h.$addr, kind: 'Hresvelgr', ...point(h.position), life: h.health,
-      facing: h.facing8, mode: h.currentAnimation, phase: h.action.state, phaseFrame: h.action.frame,
-      behavior: h.behavior.state, tell: name(g, h.actionCallback), flags: h.flags, hitLock: h.invulnerabilityTimer,
+  if (h && h.base.health > 0 && !(h.base.actionFlags & 2)) {
+    out.set(h.$addr, { id: h.$addr, kind: 'Hresvelgr', ...point(h.base.body.position), life: h.base.health,
+      facing: h.base.animationFacing8, mode: h.base.actionState, phase: h.action.state, phaseFrame: h.action.frame,
+      behavior: h.behavior.state, tell: name(g, h.base.actionCallback), flags: h.base.actionFlags,
+      hitLock: h.invulnerabilityTimer,
       trinityHits: g.lib.hresvelgrTrinityHits() });
   }
   return [...out.values()];

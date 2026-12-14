@@ -5,10 +5,10 @@ void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int
 void Ratatosk_MoveStretch(struct Ratatosk *p, s32 tick)
 {
     struct Ratatosk *q = p;
-    if (p->actionChanged) {
-        p->actionChanged = 0;
-        if (p->locked) {
-            Ratatosk_SetFacing(p, p->savedAngle);
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
+        if (p->base.locked) {
+            Ratatosk_SetFacing(p, p->base.savedFacing);
         }
         if (q->scaleMode == 0) {
             q->scaleMode = 1;
@@ -22,7 +22,7 @@ void Ratatosk_MoveStretch(struct Ratatosk *p, s32 tick)
                                                      1, 4);
         }
     }
-    if ((u8)Callback_InvokeActor(p, p->actionTryUpdate))
+    if ((u8)Callback_InvokeActor(p, p->base.actionTryUpdate))
         return;
     if (q->scaleMode == 0) {
         q->scaleX = q->scaleX * 3 >> 2;
@@ -53,6 +53,6 @@ void Ratatosk_MoveStretch(struct Ratatosk *p, s32 tick)
             q->scaleX = 960;
             q->scaleZ = 1440;
         }
-        p->actionFinished = 1;
+        p->base.actionFinished = 1;
     }
 }

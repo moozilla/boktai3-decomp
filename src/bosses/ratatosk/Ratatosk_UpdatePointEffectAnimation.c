@@ -11,8 +11,8 @@ void SlotController_RequestReset(s32);
 void SlotController_SetSlotFlag2(s32);
 void Ratatosk_UpdatePointEffectAnimation(struct Ratatosk *p, s32 frame)
 {
-    if (p->actionChanged) {
-        p->actionChanged = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         SceneActors_StartUnmirroredAnimation(p, &p->animation, &p->animationResource, 16, 1, 4);
         p->actionCounter = 0;
         RisingActorManager_BeginRaise(Ratatosk_GetSelectedPointIndex());
@@ -25,8 +25,8 @@ void Ratatosk_UpdatePointEffectAnimation(struct Ratatosk *p, s32 frame)
         SlotController_SetSlotFlag2(Ratatosk_GetSelectedPointIndex());
     if (p->timer > 240) {
         p->actionCounter = 0;
-        p->actionFinished = 1;
+        p->base.actionFinished = 1;
         Sound_StopSong(0x570);
     }
-    Callback_InvokeActor(p, p->actionTryUpdate);
+    Callback_InvokeActor(p, p->base.actionTryUpdate);
 }

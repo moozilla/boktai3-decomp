@@ -15,6 +15,6 @@ static void *sSabataControllerModes[] = {
 /* The controller, once a frame: run the current mode's step. */
 void Sabata_RunController(struct Sabata *sabata)
 {
-    sabata->base.unkA1 = 0;
+    sabata->base.stepFlags = 0;
     Callback_InvokeActor(sabata, sSabataControllerModes[sabata->base.actionMode]);
 }

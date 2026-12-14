@@ -6,9 +6,9 @@ s32 Callback_InvokeActor(void *, void *);
 
 void Hresvelgr_ResetAnimationAndRunCallback(struct HresvelgrTravelActor *actor)
 {
-    if (actor->changed != 0) {
-        actor->changed = 0;
+    if (actor->base.actionChanged != 0) {
+        actor->base.actionChanged = 0;
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 0);
     }
-    Callback_InvokeActor(actor, actor->callback);
+    Callback_InvokeActor(actor, actor->base.actionTryUpdate);
 }

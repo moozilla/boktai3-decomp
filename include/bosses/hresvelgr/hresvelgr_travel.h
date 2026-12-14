@@ -3,6 +3,7 @@
 
 #include "engine/math/scene_vec.h"
 #include "engine/task.h"
+#include "bosses/boss_actor.h"
 #include "scene/actor/scene_actor_components.h"
 #include "bosses/hresvelgr/boss_action_state.h"
 #include "engine/video/anim_sprite.h"
@@ -11,7 +12,7 @@
 
 #define HRESVELGR_ANIMATION_COUNT 39 /* animations 1 and up are real */
 
-/* requestedAnimation / currentAnimation: the moves of sHresvelgrReactionHandlers
+/* base.actionAnimation / actionState: the moves of sHresvelgrReactionHandlers
  * (Hresvelgr_ApplyRequestedAction). Named after their handlers; confidence=low. */
 enum HresvelgrMove {
     HRESVELGR_MOVE_NONE,
@@ -83,58 +84,77 @@ enum HresvelgrBehaviorTable {
     HRESVELGR_TABLE_WOUNDED_AFTER_FLINCH,
 };
 
+/* base.stepFlags: requests for the rest of this frame, cleared before each behavior step
+ * (Hresvelgr_UpdateBehaviorMode). Measured in the full battle and the Dark Fang fight: COUNTER in
+ * behavior HRESVELGR_BEHAVIOR_ATTACK_CYCLE during moves TARGET_SEQUENCE and DIRECTIONAL,
+ * CENTER_CAMERA with it during DIRECTIONAL and during COLLISION_REACTION. */
+enum HresvelgrStepFlags {
+    /* Hresvelgr_UpdateRestart has put back the saved move: Hresvelgr_RunStateCallback marks it
+     * finished for this frame instead of running it. */
+    HRESVELGR_STEP_SKIP_MOVE = 1,
+    /* A hit whose statRewardFlags are exactly 16 sets action flag 0x04000000 instead of doing
+     * damage (Hresvelgr_ApplyContactDamage); the attack cycles answer it with the turning
+     * charge. */
+    HRESVELGR_STEP_COUNTER = 2,
+    /* With action flag 0x200000, camera slot 8 is put on the boss itself instead of between
+     * the player and the boss (Hresvelgr_UpdateCollisionPresentation). */
+    HRESVELGR_STEP_CENTER_CAMERA = 4,
+};
+
+/* The Hresvelgr boss: one task block (Hresvelgr_Create), registered as boss slot 1 and kept in
+ * gHresvelgr. The first 0x174 bytes are the boss base (struct BossActor, bosses/boss_actor.h),
+ * run by the shared boss code in src/scene/actor/scene_actors.c. How Hresvelgr uses its members:
+ *  - base.body: direction (0x51) is the facing (Hresvelgr_SetHeading), motion (0x5C) the
+ *    velocity;
+ *  - base.callbackFrame: frames in the current move (read by the travel phases);
+ *  - base.actionFlags: per-frame bits (1 flinch, 2 defeated, 4 and 8 colliders off);
+ *  - base.stepFlags: enum HresvelgrStepFlags, cleared before each behavior step;
+ *  - base.actionAnimation / actionState: enum HresvelgrMove;
+ *  - base.actionMode, actionIndex, actionPhase: the behavior (enum HresvelgrBehavior in active
+ *    mode);
+ *  - base.effectTimer: its low byte is the sway angle, a sine index
+ *    (Hresvelgr_UpdateAnimationAndTargets);
+ *  - base.eventArguments: the script's event arguments (keyword 'A').
+ * Past 0x174 the layout is Hresvelgr's own. */
 struct HresvelgrTravelActor {
-    struct Task task;
-    /* 0x18: no reader or writer found (the same gap as Ratatosk's). */
-    u8 unknown18[0x30];
-    /* 0x48: the scene-actor framework's body; direction (0x51) is the facing, motion (0x5C)
-     * the velocity. */
-    struct SceneActorBody body;
-    u32 tick;              /* 0x90: frames in the current behavior (read by the travel phases). */
-    s16 health, maxHealth; /* 0x94: SceneActors_SetHealthLimits. */
-    u8 pad98[0x9A - 0x98];
-    u8 vulnerable;
-    u8 pad9B;
-    u32 flags;
-    u8 padA0, behaviorFlags;
-    u8 phase, animationCompletions;
-    u32 phaseFrame;
-    u8 facing4, facing8, requestedAnimation, currentAnimation;
-    u8 actionMode, actionIndex, actionPhase, finished;
-    u8 actionEnter, changed, pulse;
-    u8 padB3[0xBC - 0xB3];
-    u32 contactFlags, contactAttributes;
-    u32 actionTimer;    /* 0xC4: StateActor actionTimer. */
-    u32 targetDistance; /* 0xC8 */
-    u8 targetHeading;
-    u8 padCD[0xE4 - 0xCD];
-    u8 swayAngle;
-    u8 padE5[0xF0 - 0xE5];
-    u32 eventScripts[4];  /* 0xF0 */
-    void *actionCallback; /* 0x100: StateActor actionCallback. */
-    void *callback;
-    void *actionRequestCallback; /* 0x108 */
-    struct Player *player;
-    struct ContactPosition *origin;
-    s8 savedHeading;
-    u8 pad115[0x5F];
+    struct BossActor base;
     struct AnimSpriteResource animationData;
     struct AnimSprite animation;
     struct ContactCollider attackCollider, bodyColliders[2];
     struct BossActionState action, behavior; /* 0x2F0, 0x300 */
-    u16 reactionStage; /* 0x310: set 6 by Hresvelgr_MoveCollisionReaction (tentative). */
-    s16 paletteRestoreTimer;
-    u16 invulnerabilityTimer, verticalSway;
+    /* 0x310: frames of render shake: Hresvelgr_UpdateAnimationAndTargets jitters the sprite
+     * around the body while it counts down. Set 15 by a hit that throws debris
+     * (Hresvelgr_ApplyContactDamage), 8 by Hresvelgr_StartMotionBurst (FLINCH,
+     * RANDOM_MOTION_BURST, FLAGGED_MOTION_BURST) and 6 by Hresvelgr_MoveCollisionReaction;
+     * measured 8 and 6. */
+    u16 renderShake;
+    s16 paletteRestoreTimer; /* 0x312: 10 after a hit; the normal palette returns at 0. */
+    /* 0x314: set from the hitting collider's responseValue by the body colliders; counted
+     * down by Hresvelgr_UpdateCollisionPresentation; no sunlight damage while set. */
+    u16 invulnerabilityTimer;
+    u16 verticalSway;
     /* 0x318: 60 frames after a flinch (Hresvelgr_UpdateRecoveryBurstThenResume): colliders off,
      * the sprite flickers; nonzero at the next behavior choice picks a post-flinch table. */
     u16 recoveryFrames;
-    u8 pad31A[2];
-    s16 motionX, motionY, motionZ, motionW;
+    u16 sunlightCooldown; /* 0x31A: 60 frames between two sunlight hits. */
+    /* 0x31C: the hits of this frame on the body collider (Hresvelgr_OnBodyContact) and the
+     * lower body collider (Hresvelgr_OnSecondaryContact): damage (the hit's cost shifted
+     * right by bodyDamageShift / lowerBodyDamageShift) and the hit's reaction flags.
+     * Hresvelgr_ApplyContactDamage takes the body's, else the lower body's, and clears all
+     * four. Named from the code only: in four recorded fights (full battle, slam loop, Dark
+     * Fang, shot contact) neither callback ran; all his damage came from sunlight or the bite. */
+    u16 bodyHitDamage, lowerBodyHitDamage;
+    u16 bodyHitFlags, lowerBodyHitFlags;
     /* 0x324: damage taken since the last flinch; a hit that takes it past flinchThreshold sets
      * flag 1 (Hresvelgr_ApplyContactDamage), which starts HRESVELGR_MOVE_FLINCH. Cleared when
      * Hresvelgr_SelectNextBehavior starts a table over. */
     u16 flinchDamage;
-    u8 pad326[5];
+    /* 0x326: requests for Hresvelgr_ApplyContactDamage, which clears them: debris (set by a
+     * body hit), sparks (a hit with reaction flag 0x20) and a forced flinch (no writer
+     * found). */
+    u16 debrisPending;
+    u8 sparksPending, flinchPending;
+    u8 hitDirection; /* 0x32A: the heading of the last body hit */
     u8 side;
     /* 0x32C: which of the four behavior tables Hresvelgr_SelectNextBehavior walks
      * (enum HresvelgrBehaviorTable) and the position in it. */
@@ -144,22 +164,34 @@ struct HresvelgrTravelActor {
     s16 turn; /* 0x334: signed heading change of the turning charge, chosen on contact. */
     u16 burstCount;
     struct SceneVec shotOffsets[4];
-    u16 unknown358, unknown35A, unknown35C;
+    /* 0x358: script keyword 'a' first three values (default 50, 80, 60): the attack
+     * collider's power, knockback power and invincibility frames
+     * (Hresvelgr_InitializeCollider, Collider_SetAttackProperties). */
+    s16 attackPower, attackKnockback, attackInvincibility;
     s16 shotCount, shotRange, shotSpeed; /* 0x35E: shot pool setup values */
     s16 effectCount, effectRange, effectLifetime;
     s16 projectileCount, projectileRange, projectileLifetime;
     s16 releaseHeight; /* 0x370: height passed to the released player's position request. */
     u16 backgroundState;
-    u16 flinchThreshold; /* 0x374: script keyword 's' fourth value (default 100); see flinchDamage. */
-    s16 lowerBodyDamage, bodyDamage;
-    u16 unknown37A;
+    s16 flinchThreshold; /* 0x374: script keyword 's' fourth value (default 100); see flinchDamage. */
+    /* 0x376: script keyword 's' second and third values: a hit on the lower body or the body
+     * does its cost shifted right by this much (also given to Collider_SetBodyProperties,
+     * and the lower body's as SceneActors_SetHealthLimits's extra health). */
+    s16 lowerBodyDamageShift, bodyDamageShift;
+    /* 0x37A: script keyword 's' sixth value: hundredths added to the hitting player's
+     * contact statistics on a body hit, after base.contactHundredths. */
+    s16 hitContactHundredths;
     u16 playerCount;
     u16 unknown37E, unknown380;
     u8 cameraState;
     u8 behaviorFinished;
     void *savedCallback;
     u8 savedPhase, savedAnimation;
-    s16 travel;
+    /* 0x38A: speed of a travel to `target`: the distance / 40.8 (at least 2), so a straight
+     * travel takes about 41 frames (Hresvelgr_SetTargetPosition, _RefreshTarget; measured
+     * distance / speed 41-49 when set, arrival after 42-129 frames with the turning); also the
+     * arrival radius of Hresvelgr_UpdateTravel. */
+    u16 travelSpeed;
     struct ContactPosition bodyOffset;    /* 0x38C */
     struct SceneVec bodyRotation;         /* 0x394 */
     struct ContactPosition target;        /* 0x39C */
@@ -177,17 +209,18 @@ typedef char HresvelgrTravelActorSizeCheck[sizeof(struct HresvelgrTravelActor) =
 
 static inline void Hresvelgr_SetHeading(struct HresvelgrTravelActor *actor, u16 heading)
 {
-    actor->body.direction = heading;
-    actor->facing4 = SceneFacing_FourWay(actor->body.direction);
-    actor->facing8 = SceneFacing_EightWay(actor->body.direction);
+    actor->base.body.direction = heading;
+    actor->base.animationFacing4 = SceneFacing_FourWay(actor->base.body.direction);
+    actor->base.animationFacing8 = SceneFacing_EightWay(actor->base.body.direction);
 }
 
-static inline void Hresvelgr_ClearMotion(struct HresvelgrTravelActor *actor)
+/* Drop the hits of this frame (bodyHitDamage and the three after it). */
+static inline void Hresvelgr_ClearPendingHits(struct HresvelgrTravelActor *actor)
 {
-    actor->motionX = 0;
-    actor->motionY = 0;
-    actor->motionZ = 0;
-    actor->motionW = 0;
+    actor->bodyHitDamage = 0;
+    actor->lowerBodyHitDamage = 0;
+    actor->bodyHitFlags = 0;
+    actor->lowerBodyHitFlags = 0;
 }
 
 static inline void Hresvelgr_SetTravelVector(struct SceneVec *vector, s32 x, s32 y, s32 z)
@@ -200,9 +233,9 @@ static inline void Hresvelgr_SetTravelVector(struct SceneVec *vector, s32 x, s32
 /* StateActor_ConsumeActionEntry on this type. */
 static inline u8 Hresvelgr_ConsumeActionEntry(struct HresvelgrTravelActor *actor)
 {
-    if (actor->actionEnter) {
-        actor->actionEnter = 0;
-        actor->finished = 0;
+    if (actor->base.actionEnter) {
+        actor->base.actionEnter = 0;
+        actor->base.actionFinished = 0;
         return TRUE;
     }
     return FALSE;
@@ -210,34 +243,33 @@ static inline u8 Hresvelgr_ConsumeActionEntry(struct HresvelgrTravelActor *actor
 
 static inline u8 Hresvelgr_EnterVulnerableBehavior(struct HresvelgrTravelActor *actor)
 {
-    actor->vulnerable = 1;
+    actor->base.vulnerable = 1;
     return Hresvelgr_ConsumeActionEntry(actor);
 }
 
 static inline u32 Hresvelgr_TestFlags(const struct HresvelgrTravelActor *actor, u32 mask)
 {
-    return actor->flags & mask;
+    return actor->base.actionFlags & mask;
 }
 
 static inline void Hresvelgr_SetFlags(struct HresvelgrTravelActor *actor, u32 flags)
 {
-    actor->flags |= flags;
+    actor->base.actionFlags |= flags;
 }
 
-/* SceneActorState_SetAnimation on this type: requestedAnimation is the StateActor's
- * actionAnimation (0xAA). */
+/* SceneActorState_SetAnimation on this type: request move ANIMATION (enum HresvelgrMove). */
 static inline void Hresvelgr_SetActionAnimation(struct HresvelgrTravelActor *actor, u32 animation)
 {
-    actor->requestedAnimation = animation;
+    actor->base.actionAnimation = animation;
 }
 
 /* Select an action (mode, index, phase) without restarting it. */
 static inline void Hresvelgr_SetAction(struct HresvelgrTravelActor *actor, u32 mode, u32 index,
                                        u32 phase)
 {
-    actor->actionMode = mode;
-    actor->actionIndex = index;
-    actor->actionPhase = phase;
+    actor->base.actionMode = mode;
+    actor->base.actionIndex = index;
+    actor->base.actionPhase = phase;
 }
 
 /* SceneActorState_StartAction on this type. */
@@ -245,35 +277,34 @@ static inline void Hresvelgr_StartAction(struct HresvelgrTravelActor *actor, u32
                                          u32 phase)
 {
     Hresvelgr_SetAction(actor, mode, index, phase);
-    actor->actionTimer = 0;
-    actor->actionEnter = 1;
+    actor->base.actionTimer = 0;
+    actor->base.actionEnter = 1;
 }
 
 /* Install a reaction callback and its state without restarting it. */
 static inline void Hresvelgr_SetReaction(struct HresvelgrTravelActor *actor,
                                          void (*callback)(void *), int state)
 {
-    actor->currentAnimation = state;
-    actor->actionCallback = callback;
+    actor->base.actionState = state;
+    actor->base.actionCallback = (void (*)(void *, int))callback;
 }
 
-/* SceneActorState_EnterAction on this type: hand the actor to a reaction callback
- * as reaction state STATE (tick, currentAnimation, phase and phaseFrame are the
- * StateActor's callbackFrame, actionState, reactionPhase and reactionTimer). */
+/* SceneActorState_EnterAction on this type: hand the actor to move CALLBACK as move STATE
+ * (enum HresvelgrMove), with its frame count and reaction phase reset. */
 static inline void Hresvelgr_StartReaction(struct HresvelgrTravelActor *actor,
                                            void (*callback)(void *), int state)
 {
     Hresvelgr_SetReaction(actor, callback, state);
-    actor->tick = 0;
-    actor->changed = 1;
-    actor->phase = 0;
-    actor->phaseFrame = 0;
+    actor->base.callbackFrame = 0;
+    actor->base.actionChanged = 1;
+    actor->base.reactionPhase = 0;
+    actor->base.reactionTimer = 0;
 }
 
 static inline void Hresvelgr_EnterPhase(struct HresvelgrTravelActor *actor, u32 phase)
 {
-    actor->phase = phase;
-    actor->phaseFrame = 0;
+    actor->base.reactionPhase = phase;
+    actor->base.reactionTimer = 0;
 }
 
 s32 Hresvelgr_RefreshTarget(struct HresvelgrTravelActor *);

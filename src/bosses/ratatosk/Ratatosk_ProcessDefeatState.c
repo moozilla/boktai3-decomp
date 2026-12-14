@@ -4,17 +4,16 @@
 struct PackedVec {
     s32 x : 16, y : 16, z : 16, pad : 16;
 };
-void Ratatosk_UpdateDefeatSequence(struct Ratatosk *, s32);
 s32 Ratatosk_ProcessDefeatState(struct Ratatosk *p)
 {
-    if (p->health <= 0 && p->vulnerable) {
+    if (p->base.health <= 0 && p->base.vulnerable) {
         Ratatosk_SetFlags(p, 2);
-        Ratatosk_StartReaction(p, (void (*)(void))Ratatosk_UpdateDefeatSequence, 15);
+        Ratatosk_StartReaction(p, Ratatosk_UpdateDefeatSequence, 15);
     }
-    p->vulnerable = 0;
+    p->base.vulnerable = 0;
     if (Ratatosk_TestFlags(p, 2)) {
         Ratatosk_StartAction(p, RATATOSK_MODE_INACTIVE, 0, RATATOSK_INACTIVE_WAIT);
-    } else if (p->flags & 1) {
+    } else if (p->base.actionFlags & 1) {
         Ratatosk_StartAction(p, RATATOSK_MODE_INACTIVE, 0, RATATOSK_INACTIVE_HELD);
     } else {
         return 0;

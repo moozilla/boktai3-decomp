@@ -25,6 +25,6 @@ void Hresvelgr_SelectNextBehavior(struct HresvelgrTravelActor *);
 void Hresvelgr_UpdatePrimaryBehavior(struct HresvelgrTravelActor *p)
 {
     p->behaviorFinished = 0;
-    Callback_InvokeActor(p, sHresvelgrPrimaryBehaviorHandlers[p->actionPhase]);
+    Callback_InvokeActor(p, sHresvelgrPrimaryBehaviorHandlers[p->base.actionPhase]);
     Hresvelgr_SelectNextBehavior(p);
 }

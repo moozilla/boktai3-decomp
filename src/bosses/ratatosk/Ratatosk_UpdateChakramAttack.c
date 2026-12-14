@@ -14,17 +14,17 @@ void Ratatosk_UpdateChakramAttack(struct Ratatosk *p)
     }
     switch (p->sequence) {
         case 0:
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 p->sequence = 1;
                 Ratatosk_SetAnimation(q, RATATOSK_MOVE_CHAKRAM);
                 Sound_PlaySong(0x55d);
             }
             break;
         case 1:
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 if (++p->waitTimer > 2) {
                     p->sequence++;
-                    q->actionAnimation = RATATOSK_MOVE_IDLE;
+                    q->base.actionAnimation = RATATOSK_MOVE_IDLE;
                 } else
                     Ratatosk_SetAnimation(q, RATATOSK_MOVE_CHAKRAM);
             }

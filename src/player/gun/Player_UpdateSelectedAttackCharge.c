@@ -71,7 +71,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
                 Player_SetActionPhase(p, 5);
                 break;
             }
-            Projectile_SetEntryDirection(p->unk2D, p->statModifierContext.attachedEntry);
+            Projectile_SetEntryDirection(p->facingAngle, p->statModifierContext.attachedEntry);
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
             if (++p->tetherFrame >= p->statModifierContext.chargeDuration) {

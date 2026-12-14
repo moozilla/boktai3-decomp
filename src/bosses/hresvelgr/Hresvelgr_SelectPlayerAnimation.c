@@ -1,39 +1,35 @@
 #include "global.h"
 #include "player/player.h"
-struct Hresvelgr {
-    u8 unknown0[0x10C];
-    struct Player *player;
-    u8 unknown110[0x64];
-    u8 animationData[0x20];
-    u8 animation[0x430];
-    u8 palette2[0x20], palette1[0x20], palette0[0x20];
-};
+#include "bosses/hresvelgr/hresvelgr_travel.h"
 struct HresvelgrAnimationPresets {
     u32 sequence[3][3];
 };
 static const struct HresvelgrAnimationPresets sHresvelgrPlayerAnimationPresets = {
     {{3, 4, 5}, {6, 7, 8}, {9, 0xA, 0xB}}};
-void Hresvelgr_SetAnimation(struct Hresvelgr *, void *, void *, u32, u32, u32);
+void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, void *, void *, u32, u32, u32);
 const void *Player_GetCollisionData(void);
-void Hresvelgr_SelectPlayerAnimation(struct Hresvelgr *actor, u32 variant)
+/* Play sequence 3-11, chosen by the player's actionMode (0-2) and VARIANT (0-2), and copy the
+ * palette Player_GetCollisionData returns into the boss's palette 15, 14 or 13 (one per
+ * actionMode). */
+void Hresvelgr_SelectPlayerAnimation(struct HresvelgrTravelActor *actor, u32 variant)
 {
     struct HresvelgrAnimationPresets presets = sHresvelgrPlayerAnimationPresets;
     if (variant <= 2) {
-        switch (actor->player->actionMode) {
+        switch (actor->base.players[0]->actionMode) {
             case 0:
-                Hresvelgr_SetAnimation(actor, actor->animation, actor->animationData,
+                Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData,
                                        presets.sequence[0][variant], 2, 0);
-                CpuSet(Player_GetCollisionData(), actor->palette0, 0x04000008);
+                CpuSet(Player_GetCollisionData(), actor->normalPalette[15], 0x04000008);
                 break;
             case 1:
-                Hresvelgr_SetAnimation(actor, actor->animation, actor->animationData,
+                Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData,
                                        presets.sequence[1][variant], 2, 0);
-                CpuSet(Player_GetCollisionData(), actor->palette1, 0x04000008);
+                CpuSet(Player_GetCollisionData(), actor->normalPalette[14], 0x04000008);
                 break;
             case 2:
-                Hresvelgr_SetAnimation(actor, actor->animation, actor->animationData,
+                Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData,
                                        presets.sequence[2][variant], 2, 0);
-                CpuSet(Player_GetCollisionData(), actor->palette2, 0x04000008);
+                CpuSet(Player_GetCollisionData(), actor->normalPalette[13], 0x04000008);
                 break;
         }
     }

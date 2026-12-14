@@ -4,5 +4,5 @@
 void Ratatosk_UpdateInactiveWait(struct Ratatosk *p)
 {
     Ratatosk_ConsumeActionEntry(p);
-    p->actionTimer++;
+    p->base.actionTimer++;
 }

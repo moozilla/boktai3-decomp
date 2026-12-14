@@ -6,11 +6,11 @@ void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, void *, void *, u32, 
 void Hresvelgr_MoveCollisionReaction(struct HresvelgrTravelActor *actor)
 {
     Hresvelgr_SetFlags(actor, 0x20000C);
-    actor->flags |= 0x40;
-    actor->behaviorFlags |= 4;
-    if (actor->changed) {
-        actor->changed = 0;
+    actor->base.actionFlags |= 0x40;
+    actor->base.stepFlags |= HRESVELGR_STEP_CENTER_CAMERA;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 15, 1, 0);
-        actor->reactionStage = 6;
+        actor->renderShake = 6;
     }
 }

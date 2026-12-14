@@ -32,7 +32,7 @@ s32 StoryCharacter_IsTargetNearAndFacing(struct StateActorTargetContext *ctx, st
 {
     s32 facing;
     if (ctx->target)
-        facing = (u8)ctx->targetPlayer->unk2D;
+        facing = (u8)ctx->targetPlayer->facingAngle;
     else
         facing = 0;
     if (near(p, &p->position, ctx->target)) {

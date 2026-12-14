@@ -7,9 +7,9 @@ void Player_ClearScriptToggle(void);
 void Ratatosk_MoveRaiseRingFlash(struct Ratatosk *p, s32 frame)
 {
     struct Ratatosk *q = p;
-    Ratatosk_SetFacing(p, p->requestedAngle);
-    if (p->actionChanged) {
-        p->actionChanged = 0;
+    Ratatosk_SetFacing(p, p->base.playerBearings[0]);
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         SceneActors_StartDirectionalAnimation(p, &p->animation, &p->animationResource, 8, 1, 3, 4);
         Ratatosk_SetPaletteEffect(p, 4, 500, 5);
         q->scaleX = 0;
@@ -20,17 +20,17 @@ void Ratatosk_MoveRaiseRingFlash(struct Ratatosk *p, s32 frame)
     } else if (frame <= 299)
         goto updateFlags;
 
-    p->actionFinished = 1;
+    p->base.actionFinished = 1;
     Ratatosk_RefreshPalette(q);
 updateFlags:
-    if (p->actionPhase == RATATOSK_ATTACK_SHADOW_PUPPETEER) {
+    if (p->base.actionPhase == RATATOSK_ATTACK_SHADOW_PUPPETEER) {
         Player_ClearScriptToggle();
         Ratatosk_SetFlags(p, 8);
-        p->flags |= 16;
+        p->base.actionFlags |= 16;
     }
     Ratatosk_SetFlags(p, 0x100000);
-    if (p->actionPhase != RATATOSK_ATTACK_SHADOW_PUPPETEER)
-        p->flags |= 64;
+    if (p->base.actionPhase != RATATOSK_ATTACK_SHADOW_PUPPETEER)
+        p->base.actionFlags |= 64;
     Ratatosk_SetFlags(p, 0x1000000);
-    Callback_InvokeActor(p, p->actionTryUpdate);
+    Callback_InvokeActor(p, p->base.actionTryUpdate);
 }

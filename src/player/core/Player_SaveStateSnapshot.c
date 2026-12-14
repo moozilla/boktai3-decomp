@@ -12,7 +12,7 @@ void Player_SaveStateSnapshot(struct Player *p)
     GameState_Store(positionZ, p->position.z);
     GameState_Store(facing, p->facing);
     GameState_Store(savedHeading, ((p->facing + 5) & 7) << 5);
-    p->unk2D = gGameState->savedHeading;
+    p->facingAngle = gGameState->savedHeading;
     {
         s32 heading = gGameState->savedHeading;
         p->savedHeading = heading;

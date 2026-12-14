@@ -148,6 +148,6 @@ void Hresvelgr_PlayDefeatSequence(struct StateActor *state, int tick)
             break;
     }
 
-    Hresvelgr_ClearMotion(actor);
+    Hresvelgr_ClearPendingHits(actor);
     SceneActorState_SetFlags(state, 14);
 }
