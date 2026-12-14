@@ -9421,7 +9421,7 @@ addr,name,mode,confidence,source,notes
 081F0208,VanargandHead_DispatchUpdateCallback,thumb,low,src-alias,Clears the per-update flag and invokes the callback selected by the state byte at offset 0xAC
 081F022C,ScreenPhase_DampenMotion,thumb,low,src-alias,
 081F029C,ActorReaction_MarkSequenceHit,thumb,low,src-alias,
-081F02EC,VanargandHead_BeginScaledCooldown,thumb,low,src-alias,
+081F02EC,VanargandHead_ReceiveHit,thumb,low,src-alias,contact callback: queues healthSeventh damage; raised by the sun level; then 30 frames of immunity
 081F0384,VanargandHead_InitCollider,thumb,low,src-alias,
 081F0464,VanargandHead_InitSecondaryCollider,thumb,low,src-alias,
 081F053C,VanargandHead_InitContactCollider,thumb,low,src-alias,
