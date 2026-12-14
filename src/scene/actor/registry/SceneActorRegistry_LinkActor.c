@@ -39,6 +39,6 @@ u8 SceneActorRegistry_LinkActor(struct ChaseActor *actor)
         TerrainOverlay_QueueAddActor(&actor->base.body.id);
     SceneActorRegistry_EnsureActorSubsystems(manager, actor);
     manager->linkedCount++;
-    manager->linkCount++;
+    manager->totalLinks++;
     return 1;
 }

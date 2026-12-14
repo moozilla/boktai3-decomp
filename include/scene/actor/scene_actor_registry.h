@@ -90,7 +90,7 @@ struct SceneActorRegistryManager {
     u16 controlTaskId, variantTaskId, attachmentTaskId;
     u8 unknown5A[6];
     u16 category14TaskId;
-    u16 linkCount; /* links since the manager started (never decremented) */
+    u16 totalLinks; /* links since the manager started (never decremented) */
     struct SceneActorPaletteTransition category10, category23;
     u8 unknown1CC[0xB4];
     u32 subsystem[2];
