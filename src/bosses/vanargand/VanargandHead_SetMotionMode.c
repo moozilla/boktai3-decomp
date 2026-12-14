@@ -6,9 +6,9 @@ s32 Player_GetHorizontalVelocity(s32);
 
 void VanargandHead_SetMotionMode(struct DepartureActor *actor, u32 mode)
 {
-    if (actor->motionMode == 1)
+    if (actor->base.locked == 1)
         actor->position.x = (actor->screen.x + gSceneCamera->scroll.x) << 12;
-    actor->motionMode = mode;
+    actor->base.locked = mode;
     if (mode == 0) {
         actor->targetX = actor->screen.x;
         actor->velocity = Player_GetHorizontalVelocity(actor->playerIndex);

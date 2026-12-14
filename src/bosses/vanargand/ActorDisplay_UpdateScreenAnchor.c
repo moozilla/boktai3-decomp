@@ -7,13 +7,13 @@ void BgGfx_LoadTilemapAtPosition(u32, u32, u32);
 void ActorDisplay_UpdateScreenAnchor(struct DepartureActor *actor)
 {
     s32 y;
-    if (!actor->motionMode) {
+    if (!actor->base.locked) {
         struct ScenePoolVec32 *position = &actor->position;
         struct SceneVec *screen;
         s32 threshold = 0;
         s32 limit = (actor->screenLimit - 180) << 12;
         if (limit)
-            threshold = actor->callback != (void (*)(void *))VanargandHead_UpdateDelayedMovement;
+            threshold = actor->base.actionCallback != (void (*)(void *, int))VanargandHead_UpdateDelayedMovement;
         if (position->x < threshold)
             position->x = limit;
         screen = &actor->screen;

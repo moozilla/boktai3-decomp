@@ -10,7 +10,7 @@ void VanargandHead_InitSecondaryCollider(struct DepartureActor *actor)
 {
     void *collider = &actor->primaryFlags;
     struct PackedContactVector position, size, offset;
-    if (actor->motionMode != 2) {
+    if (actor->base.locked != 2) {
         position.x = actor->position.x >> 12;
         position.y = actor->position.x >> 12;
         position.z = actor->position.x >> 12;

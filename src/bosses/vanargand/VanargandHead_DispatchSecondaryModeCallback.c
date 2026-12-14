@@ -8,5 +8,5 @@ static void *sVanargandHeadSecondaryModeHandlers[] = {
 
 void VanargandHead_DispatchSecondaryModeCallback(struct DepartureActor *actor)
 {
-    Callback_InvokeActor(actor, (void *)sVanargandHeadSecondaryModeHandlers[actor->substate]);
+    Callback_InvokeActor(actor, (void *)sVanargandHeadSecondaryModeHandlers[actor->base.actionIndex]);
 }

@@ -20,8 +20,8 @@ void VanargandHead_UpdatePaletteDispersal(struct DepartureActor *input)
     s32 i;
     u8 *left;
     u8 *right;
-    if (input->entered) {
-        input->entered = 0;
+    if (input->base.actionChanged) {
+        input->base.actionChanged = 0;
         input->unknown394 |= 0x20000;
         input->fadeFrame = 0;
         input->fadeShift = 6;
@@ -89,7 +89,7 @@ void VanargandHead_UpdatePaletteDispersal(struct DepartureActor *input)
             break;
         }
         case 3:
-            actor->finished = 1;
+            actor->base.actionFinished = 1;
             break;
     }
     ActorDisplay_UpdateScreenAnchor(input);

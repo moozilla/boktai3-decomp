@@ -26,8 +26,8 @@ static inline u32 ReadDepartureJitter(const union DepartureJitterSource *source)
 void VanargandHead_UpdateShakingDeparture(struct DepartureActor *input, s32 frame)
 {
     struct DepartureActor *actor = input;
-    if (input->entered) {
-        input->entered = 0;
+    if (input->base.actionChanged) {
+        input->base.actionChanged = 0;
         input->foreground.mode = 1;
         input->accent.mode = 1;
         Sound_PlaySong(0x596);
@@ -78,5 +78,5 @@ void VanargandHead_UpdateShakingDeparture(struct DepartureActor *input, s32 fram
     if (actor->dispersalTimer >= 60)
         actor->dispersalTimer = 60;
     if (frame > 90 && Sprite_BlinkUntilExpired(&actor->foreground, frame - 90, 45, 90))
-        input->finished = 1;
+        input->base.actionFinished = 1;
 }

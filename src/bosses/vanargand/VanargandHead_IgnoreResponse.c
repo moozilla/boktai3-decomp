@@ -1,6 +1,8 @@
 #include "global.h"
-// Response callback registered by VanargandHead_InitFromScript that returns 0
-s32 VanargandHead_IgnoreResponse(void)
+
+/* The head's damage hook (BossActor.actionTryUpdate, installed by VanargandHead_InitFromScript):
+ * no hit reaction ever takes over the head's behavior. */
+u8 VanargandHead_IgnoreResponse(void *actor)
 {
     return 0;
 }

@@ -16,10 +16,10 @@ static inline u32 RandomValue(void)
 void VanargandHead_UpdateHitSensitiveDeparture(struct DepartureActor *input, s32 time)
 {
     struct DepartureActor *actor = input;
-    if (input->entered) {
+    if (input->base.actionChanged) {
         struct DepartureDrawable *layer;
         struct DisplaySequenceState *state;
-        input->entered = 0;
+        input->base.actionChanged = 0;
         layer = &input->foreground;
         input->displacementTimer = 0;
         input->displacement = 0;
@@ -116,7 +116,7 @@ void VanargandHead_UpdateHitSensitiveDeparture(struct DepartureActor *input, s32
             VanargandHead_EmitPeriodicParticles(input, time);
             if (actor->foreground.ended) {
                 actor->foreground.sequence.flags &= ~4;
-                input->finished = 1;
+                input->base.actionFinished = 1;
             }
             break;
     }

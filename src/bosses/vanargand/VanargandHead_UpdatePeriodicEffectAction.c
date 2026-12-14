@@ -29,9 +29,9 @@ void VanargandHead_UpdatePeriodicEffectAction(struct DepartureActor *input, s32 
 {
     struct DepartureActor *actor = input;
     input->jitter = RandomValue() & 1;
-    if (input->entered) {
+    if (input->base.actionChanged) {
         struct DepartureDrawable *foreground;
-        input->entered = 0;
+        input->base.actionChanged = 0;
         foreground = &input->foreground;
         actor->displacementTimer = 0;
         actor->displacement = 0;
@@ -88,7 +88,7 @@ void VanargandHead_UpdatePeriodicEffectAction(struct DepartureActor *input, s32 
             Update(input, time);
             if (actor->foreground.ended) {
                 actor->foreground.sequence.flags &= ~4;
-                input->finished = 1;
+                input->base.actionFinished = 1;
             }
             break;
     }

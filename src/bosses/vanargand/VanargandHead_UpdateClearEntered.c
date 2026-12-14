@@ -3,6 +3,6 @@
 
 void VanargandHead_UpdateClearEntered(struct DepartureActor *actor)
 {
-    if (actor->entered)
-        actor->entered = 0;
+    if (actor->base.actionChanged)
+        actor->base.actionChanged = 0;
 }

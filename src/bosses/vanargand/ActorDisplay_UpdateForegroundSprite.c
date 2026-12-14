@@ -10,8 +10,8 @@ void ActorDisplay_UpdateForegroundSprite(struct DepartureActor *actor)
         actor->screen.x + DEPARTURE_FOREGROUND_X + actor->shakeStrength + actor->shakeX;
     draw->sprite.position.y = actor->jitter + (actor->displacement + DEPARTURE_FOREGROUND_Y) +
                               actor->dispersalTimer + actor->shakeStrength + actor->shakeZ;
-    if (actor->statePhase != 9) {
-        if (actor->motionMode && actor->alternateLayer)
+    if (actor->base.actionPhase != 9) {
+        if (actor->base.locked && actor->alternateLayer)
             draw->sprite.flags |= 1;
         else
             draw->sprite.flags &= ~1;

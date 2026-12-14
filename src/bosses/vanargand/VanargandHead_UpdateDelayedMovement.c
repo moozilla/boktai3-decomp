@@ -20,7 +20,7 @@ void VanargandHead_UpdateDelayedMovement(struct DepartureActor *input, s32 time)
     ActorDisplay_UpdateAccentSprite(input);
     VanargandHead_EmitPeriodicParticles(input, time);
     if (completed) {
-        input->finished = 1;
+        input->base.actionFinished = 1;
         actor->acceleration = 16;
     }
 }

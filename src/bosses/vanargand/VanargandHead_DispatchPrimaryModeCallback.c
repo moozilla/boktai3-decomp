@@ -8,5 +8,5 @@ static void *sVanargandHeadPrimaryModeHandlers[] = {
 
 void VanargandHead_DispatchPrimaryModeCallback(struct DepartureActor *actor)
 {
-    Callback_InvokeActor(actor, (void *)sVanargandHeadPrimaryModeHandlers[actor->substate]);
+    Callback_InvokeActor(actor, (void *)sVanargandHeadPrimaryModeHandlers[actor->base.actionIndex]);
 }

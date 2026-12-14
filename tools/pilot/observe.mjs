@@ -92,7 +92,7 @@ export function enemies(g) {
       if (a.vitality <= 0 || (a.flags & 2)) continue;
       out.set(id, { id, kind: 'Sabata', ...point(a.body.position), life: a.vitality, hitLock: a.contactHoldoff,
         mode: a.state, phase: a.phase, phaseFrame: a.timer, animation: a.animationIndex, facing: a.facing8,
-        flags: a.flags, tell: name(g, a.stateCallback) });
+        flags: a.flags, tell: name(g, a.base.actionCallback) });
     }
     if (task.update === 'Nidhoggr_Update') {
       const a = g.at(id, 'struct Nidhoggr');
@@ -147,7 +147,7 @@ export function enemies(g) {
     }
     if (task.update === 'Vanargand_Update') {
       const a = g.at(id, 'struct VanargandPairAttack');
-      if (a.health <= 0 || (a.flags & 2)) continue;
+      if (a.base.health <= 0 || (a.base.actionFlags & 2)) continue;
       const part = a.part, center = part.collider;
       const targets = [];
       if (a.pair) for (let side = 0; side < 2; side++) {
@@ -157,11 +157,11 @@ export function enemies(g) {
           vulnerable: !(c.flags & 4), state: half.requestedState, stateFrame: half.stateTimer,
           phase: half.actionCounters[0], phaseFrame: half.actionCounters[1] });
       }
-      out.set(id, { id, kind: 'Vanargand', ...point(center.position), life: a.health,
-        mode: a.mode, phase: a.actionPhase, phaseFrame: a.actionTimer, state: a.state, stateFrame: a.callbackFrame,
-        flags: a.flags, vulnerable: !(center.flags & 4), hitLock: part.contactCooldown,
+      out.set(id, { id, kind: 'Vanargand', ...point(center.position), life: a.base.health,
+        mode: a.base.actionMode, phase: a.base.actionPhase, phaseFrame: a.base.actionTimer, state: a.base.actionState,
+        stateFrame: a.base.callbackFrame, flags: a.base.actionFlags, vulnerable: !(center.flags & 4), hitLock: part.contactCooldown,
         breaks: part.breaks, targets,
-        tell: name(g, a.stateCallback) });
+        tell: name(g, a.base.actionCallback) });
     }
     if (task.update === 'MuspellHead_UpdateState') {
       const a = g.at(id, 'struct MuspellHead');
