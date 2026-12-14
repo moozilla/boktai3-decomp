@@ -3,6 +3,12 @@
 
 #include "global.h"
 
+/* Ratatosk_SetFacing (ratatosk.h) as a statement macro, for the three units where the inline
+ * does not match. The do-while(0) is load-bearing, not only the macro idiom: the same body in
+ * a plain block does not match Ratatosk_UpdateTurnToSavedAngle, inside do { } while (0) it
+ * does. Written in a function body that loop would be a counted grouping-loop; the linter
+ * does not look inside macros, so this steering is not counted (notes/review/
+ * rv-boss-base_2026-12-13.md). */
 #define RATATOSK_SET_FACING(actor_, heading_)                                                      \
     do {                                                                                           \
         __typeof__(actor_) facingActor = (actor_);                                                 \
