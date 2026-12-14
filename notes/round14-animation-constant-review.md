@@ -19,7 +19,7 @@ settings changed. The parent integration task owns the full-ROM build gate.
 | `src/bosses/count/count_controller.c` | 16 → 10 | 12,420 | `0f429931e` |
 | `src/monsters/armor/actor_controller_transitions.c` | 13 → 6 | 3,404 | `88e29c2bf` |
 | `src/bosses/sabata/reactions.c` | 14 → 2 | 4,024 | `0bb3db59d` |
-| `src/scene/actor/control/scene_actor_stored_motion.c` | 6 → 5 | 3,268 | `9e798c993` |
+| `src/scene/actor/control/bat_flight.c` | 6 → 5 | 3,268 | `9e798c993` |
 
 All six combined units total **65,016 exact bytes**. Their final concession scan
 has 0 errors and 70 warnings: 67 const-local, 2 once-loop and 1 local-union. It
