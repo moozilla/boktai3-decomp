@@ -12,9 +12,9 @@ void Vanargand_UpdateDoubleImpact(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
     if (p->lowered == 1) {
-        VanargandPairAttack_SetFlags(p, 0x40000);
+        VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_CIRCLE_PLAYER);
     }
-    VanargandPairAttack_SetFlags(p, 0x40);
+    VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_NO_DAMAGE);
     Vanargand_SetPendingCue(p, 1);
     if (Callback_InvokeActor(p, p->callback))
         return;

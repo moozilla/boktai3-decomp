@@ -30,7 +30,7 @@ void Vanargand_UpdateCaptureRelease(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *q = p;
     struct SceneVec position;
-    VanargandPairAttack_SetFlags(p, 4);
+    VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_INVULNERABLE);
     Vanargand_SetPendingCue(p, 0);
     if (Vanargand_TakeCaptureRequest(p)) {
         Vanargand_SetCapturePosition(&position, 128, 0, 128);

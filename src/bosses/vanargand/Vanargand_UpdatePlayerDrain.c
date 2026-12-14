@@ -36,7 +36,7 @@ void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
     s32 start;
     s32 current;
     u32 mask;
-    VanargandPairAttack_SetFlags(p, 12);
+    VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_INVULNERABLE | VANARGAND_FLAG_COLLIDERS_PARKED);
     Vanargand_SetPendingCue(p, 1);
     if (p->stateEntered) {
         p->stateEntered = 0;

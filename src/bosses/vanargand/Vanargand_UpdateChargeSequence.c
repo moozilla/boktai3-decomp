@@ -184,7 +184,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
     struct MotionTrack *track;
     u32 mode;
 
-    VanargandPairAttack_SetFlags(p, 8);
+    VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_COLLIDERS_PARKED);
     Vanargand_SetPendingCue(p, 1);
     result = Callback_InvokeActor(p, p->callback);
     if (result)
@@ -250,7 +250,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
             } else if (p->timer == 0xA)
                 Vg_SetChargeOffset(&sub->sprite.offset, 0, 1);
             if (p->timer > 6)
-                VanargandPairAttack_SetFlags(p, 0x80000);
+                VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->animationFinished) {
                 VanargandPairAttack_EnterPhase(p, 3);
                 return;
@@ -258,7 +258,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
             p->timer++;
             return;
         case 3:
-            VanargandPairAttack_SetFlags(p, 0x80000);
+            VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->timer == 0) {
                 struct VanargandSprite *sprite = &sub->sprite;
                 Anim_SetSequence(&sprite->sequence, sprite->resource, 3, 0, 0);
@@ -276,7 +276,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
             VanargandPairAttack_EnterPhase(p, 4);
             return;
         case 4:
-            VanargandPairAttack_SetFlags(p, 0x80000);
+            VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->timer == 0) {
                 struct VanargandSprite *sprite = &sub->sprite;
                 Anim_SetSequence(&sprite->sequence, sprite->resource, 4, 0, 0);
@@ -292,7 +292,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
             p->timer++;
             return;
         case 5:
-            VanargandPairAttack_SetFlags(p, 0x80000);
+            VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->timer == 0) {
                 SceneActors_StartUnmirroredAnimation(p, sub, sub->paired, 0xB, 2, 0);
                 sprite = &sub->sprite;
@@ -313,7 +313,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
                 ScreenTransition_SendCommand(0, 3, 4, 4, 4, 0xFFFF, 0);
             return;
         case 6:
-            VanargandPairAttack_SetFlags(p, 0x80000);
+            VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->timer == 0) {
                 SceneActors_StartUnmirroredAnimation(p, sub, sub->paired, 0xB, 2, 0);
                 Vanargand_FadeInBackdrop(&self->backdropFade);
@@ -345,7 +345,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
             p->timer++;
             return;
         case 7:
-            VanargandPairAttack_SetFlags(p, 0x80000);
+            VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->timer == 0)
                 SceneActors_StartUnmirroredAnimation(p, sub, sub->paired, 0xB, 2, 0);
             sequenceEnded = Vg_StepSpriteFrame(&sub->sprite);
@@ -371,7 +371,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
             p->timer++;
             return;
         case 8:
-            VanargandPairAttack_SetFlags(p, 0x80000);
+            VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->timer == 0) {
                 struct VanargandSprite *sprite = &sub->sprite;
                 Anim_SetSequence(&sprite->sequence, sprite->resource, 6, 0, 0);
@@ -404,7 +404,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
             if (p->timer == 3)
                 Vg_SetChargeOffset(&sub->sprite.offset, 0, 0);
             if (p->timer <= 6)
-                VanargandPairAttack_SetFlags(p, 0x80000);
+                VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->animationFinished) {
                 VanargandPairAttack_EnterPhase(p, 10);
                 return;

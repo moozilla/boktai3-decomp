@@ -7,11 +7,11 @@ s32 VanargandAction_CheckInterrupts(struct VanargandPairAttack *boss)
         Vanargand_StartAction(boss, VANARGAND_MODE_REACTION, 0, VANARGAND_REACT_DEFEAT);
         return 1;
     }
-    if (boss->flags & 0x10000) {
+    if (boss->flags & VANARGAND_FLAG_PART_LEAP) {
         Vanargand_StartAction(boss, VANARGAND_MODE_REACTION, 0, VANARGAND_REACT_PART_LEAP);
         return 1;
     }
-    if (boss->flags & 1) {
+    if (boss->flags & VANARGAND_FLAG_STAGGER) {
         if (ScenePair_CountPositiveCounters(boss->pair) == 0)
             Vanargand_StartAction(boss, VANARGAND_MODE_REACTION, 0, VANARGAND_REACT_STAGGER_EXPOSED);
         else
@@ -23,7 +23,8 @@ s32 VanargandAction_CheckInterrupts(struct VanargandPairAttack *boss)
         return 1;
     }
     if (ScenePair_CountPositiveCounters(boss->pair) == 0 && boss->lowered != 1 &&
-        boss->actionPhase != 11 && boss->actionPhase != 14 && boss->actionPhase != 1) {
+        boss->actionPhase != VANARGAND_FIGHT_DESCEND && boss->actionPhase != VANARGAND_FIGHT_RISE &&
+        boss->actionPhase != VANARGAND_FIGHT_REGROW_HALVES) {
         Vanargand_StartAction(boss, VANARGAND_MODE_FIGHT, 0, VANARGAND_FIGHT_DESCEND);
         return 1;
     }

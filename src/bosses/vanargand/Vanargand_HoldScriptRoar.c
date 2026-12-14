@@ -7,7 +7,7 @@ void Sound_PlaySong(u32);
 void Vanargand_HoldScriptRoar(struct VanargandPairAttack *p)
 {
     u32 flag = 4;
-    p->flags |= 4;
+    p->flags |= VANARGAND_FLAG_INVULNERABLE;
     Vanargand_SetPendingCue(p, 3);
     if (p->stateEntered) {
         p->stateEntered = 0;

@@ -34,7 +34,7 @@ void Vanargand_UpdateGrabAndCarry(struct VanargandPairAttack *p)
     s32 result;
     s32 phase;
     u32 timer;
-    p->flags |= 0x40;
+    p->flags |= VANARGAND_FLAG_NO_DAMAGE;
     Vanargand_SetPendingCue(p, 0);
     result = p->callback(p);
     if ((s16)result > 0)

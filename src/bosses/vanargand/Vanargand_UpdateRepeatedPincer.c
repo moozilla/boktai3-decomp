@@ -11,10 +11,10 @@ void Sound_PlaySong(u32);
 void Vanargand_UpdateRepeatedPincer(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
-    VanargandPairAttack_SetFlags(p, 0x40);
+    VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_NO_DAMAGE);
     Vanargand_SetPendingCue(p, 0);
     if (p->lowered == 1) {
-        VanargandPairAttack_SetFlags(p, 0x40000);
+        VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_CIRCLE_PLAYER);
     }
     if (Callback_InvokeActor(p, p->callback))
         return;

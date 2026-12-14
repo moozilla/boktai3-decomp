@@ -43,5 +43,5 @@ void Vanargand_UpdateKnockback(struct VanargandPairAttack *p)
     if (MotionComplete(p))
         p->finished = 1;
     else
-        VanargandPairAttack_SetFlags(p, 5);
+        VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_STAGGER | VANARGAND_FLAG_INVULNERABLE);
 }

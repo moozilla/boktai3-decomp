@@ -104,7 +104,7 @@ void Vanargand_UpdateDescendTrack(struct VanargandPairAttack *p)
     void *animation = &p->animation;
     u32 mask = 4;
     struct MotionTrackVector first, second;
-    p->flags |= 4;
+    p->flags |= VANARGAND_FLAG_INVULNERABLE;
     Vanargand_SetPendingCue(p, 1);
     if (p->stateEntered) {
         p->stateEntered = 0;
@@ -368,7 +368,7 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
     s32 sideOffset;
     u8 result;
 
-    VanargandPairAttack_SetFlags(p, 0x40);
+    VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_NO_DAMAGE);
     Vanargand_SetPendingCue(p, 0);
     result = Callback_InvokeActor(p, p->callback);
     if (result)
@@ -401,7 +401,7 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
             }
             break;
         case 2:
-            VanargandPairAttack_SetFlags(p, 0x80000);
+            VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->timer <= 3)
                 self->delay = 8;
             p->timer++;
@@ -414,7 +414,7 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
             }
             break;
         case 3:
-            VanargandPairAttack_SetFlags(p, 0x180000);
+            VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE | VANARGAND_FLAG_BOB_STOPPED);
             if (p->timer == 0) {
                 s16 backward[4];
                 s16 origin[4];
@@ -492,7 +492,7 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
             }
             break;
         case 4:
-            VanargandPairAttack_SetFlags(p, 0x180000);
+            VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE | VANARGAND_FLAG_BOB_STOPPED);
             if (p->timer == 0) {
                 struct ContactPosition forward;
                 SetPosition((s16 *)&forward, p->body.position.x + 0x100, p->body.position.y,

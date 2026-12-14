@@ -67,7 +67,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
             p->debugValue++;
         }
     }
-    if (VanargandPairAttack_TestFlags(self, 0x200000)) {
+    if (VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_CAMERA_CUE)) {
         switch (p->pendingCue) {
             case 3:
                 Camera_SetOffset(8, &self->body.position);
@@ -104,13 +104,13 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
         self->flags |= mask;
         p->hitDuration--;
     }
-    if (VanargandPairAttack_TestFlags(self, 16)) {
+    if (VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_HIDE_HEAD)) {
         SetAnimationFlag(&p->animation);
         ClearActorFlag(0x80000, self);
     } else {
         ClearAnimationFlag(&p->animation);
     }
-    if (VanargandPairAttack_TestFlags(self, 0x80000))
+    if (VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_SHOW_CHARGE))
         p->chargeSprite.sprite.flags &= ~1;
     else
         p->chargeSprite.sprite.flags |= 1;
@@ -119,7 +119,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
         p->impactShake--;
     }
     health = &p->damageSource;
-    if (VanargandPairAttack_TestFlags(self, 4)) {
+    if (VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_INVULNERABLE)) {
         p->damage = 0;
         health->flags |= 4;
     } else {
@@ -127,7 +127,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
         Collider_SetPosition(health, &p->animation.position, 0);
     }
     health = &p->attackCollider;
-    if (!VanargandPairAttack_TestFlags(self, 8)) {
+    if (!VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_COLLIDERS_PARKED)) {
         s32 i;
         Collider_SetPosition(health, &self->body.position, 0);
         Collider_Refresh(health);
@@ -178,7 +178,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
     }
     if (p->lowered == 1)
         p->part.flags |= 1;
-    if (VanargandPairAttack_TestFlags(self, 0x40000)) {
+    if (VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_CIRCLE_PLAYER)) {
         struct ContactPosition destination;
         Direction(&destination, self->targetBearings[0], 128);
         destination.x += 1024;

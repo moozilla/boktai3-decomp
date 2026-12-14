@@ -37,7 +37,7 @@ void Vanargand_UpdateHitLeap(struct VanargandPairAttack *p, s32 frame)
     struct VanargandAttackPair *pair;
     u8 alpha;
     animation = (u8 *)&p->animation;
-    VanargandPairAttack_SetFlags(p, 4);
+    VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_INVULNERABLE);
     Vanargand_SetPendingCue(p, 1);
     if (p->stateEntered) {
         p->stateEntered = 0;
@@ -61,5 +61,5 @@ void Vanargand_UpdateHitLeap(struct VanargandPairAttack *p, s32 frame)
         return;
     }
     VanargandAfterimagePool_Spawn(self->afterimages, &p->body.position);
-    VanargandPairAttack_SetFlags(p, 5);
+    VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_STAGGER | VANARGAND_FLAG_INVULNERABLE);
 }

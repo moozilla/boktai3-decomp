@@ -55,7 +55,7 @@ s32 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *p)
         Sound_PlaySong(special ? 0x211 : 0x13E);
         if (p->health <= 0) {
             p->health = 0;
-            VanargandPairAttack_SetFlags(p, 2);
+            VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_DEFEATED);
             return 1;
         }
         accumulated = ReadAccumulatedDamage(self, &hitTotal);
@@ -86,7 +86,7 @@ s32 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *p)
                     self->part.sprite.position.z + 64);
         DamageNumberDisplay_ShowWithDefaultScale(&self->part.collider, partDamage, 0, &pos, 1);
         if (p->health <= 0) {
-            VanargandPairAttack_SetFlags(p, 2);
+            VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_DEFEATED);
         } else if (self->part.flags & 4) {
             Vanargand_EnterState(p, VANARGAND_STATE_HIT_LEAP, Vanargand_UpdateHitLeap);
             mask = 0x10000;
