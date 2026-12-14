@@ -145,7 +145,7 @@ a real console.
 | L11 | `Bee_BuildMovementCurve`, `Ghost_BuildMovementCurve` (and `RouteSpriteActor_PlanWanderPath`) | 0809345C | the Z tangent also offsets X | yes (inferred from ordinary movement; callers replayed; the third copy measured in Crossover Battle 2) | none known |
 | L12 | `Ghost_UpdateFacingTrigger` | 080997F8 | dialogue facing check rejects adjacent octants 7 and 0 | yes (inferred from shipped scene and terrain) | none known |
 | L13 | `Spider_SelectRouteEntryAwayFromTarget`, `Vorn_SelectRouteAwayFromTarget` | 080A4798 | skipping the current waypoint stalls the route scan | yes (verified, `pilot-continuous`) | none known |
-| L14 | `Golem_UpdateChargeWindup` | 080C6F58 | charge dust reuses the X component for Z | yes (inferred from an ordinary replay and control dispatch) | none: cosmetic |
+| L14 | `Golem_UpdateDashWindup` | 080C6F58 | charge dust reuses the X component for Z | yes (inferred from an ordinary replay and control dispatch) | none: cosmetic |
 | L15 | `Skeleton_SelectAttackByTargetAngle` | 080B6BA8 | target bearing doubles as the Skeleton's attack angle limit | yes (verified, `pilot-continuous`) | none known |
 | L16 | `SabataMove_Bitten`, `Sabata_UpdatePresentation` | 0817E378 | the hit state and presentation both decrement one timer | yes (inferred from `pilot-sabata-dark-fang` and the call order) | none: visual timing |
 | L17 | `ActorMarker_InitMovingSprite` | 081811F0 | a defeat marker's upward velocity goes to a different particle | yes (verified, `pilot-continuous`) | none: cosmetic |
@@ -1958,7 +1958,7 @@ nothing happens.
   the scan stalls. The wrong waypoint can change the Spider's movement.
   No exploit is known.
 
-### L14. `Golem_UpdateChargeWindup` (080C6F58): charge dust moves along a fixed diagonal
+### L14. `Golem_UpdateDashWindup` (080C6F58): charge dust moves along a fixed diagonal
 
 * **Code.** In `src/monsters/golem/golem_main.c`, the charge windup draws a
   random heading for its dust burst. Both horizontal components use the
@@ -1969,7 +1969,7 @@ nothing happens.
   truncation toward zero. The burst call at 080C71B6 receives that vector
   and a separate horizontal spread of 48 on each axis.
 * **Reachable.** The ordinary `pilot-continuous` replay covers the windup.
-  `Golem_ChargeOrApproach` installs this control with frame counter zero,
+  `Golem_DashOrRoll` installs this control with frame counter zero,
   and the burst emits on frame zero and every fourth frame thereafter.
   The component error affects the dust. The Golem's movement uses its
   own charge state.

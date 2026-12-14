@@ -2,28 +2,11 @@
 #define GUARD_GOLEM_CHARGE_H
 
 #include "scene/motion/scene_actor_chase_reaction.h"
+#include "monsters/golem/golem.h"
 
 extern u16 gGolemMirrorFlags[];
 void Anim_SetDurationScale(void *, u32);
 void Anim_SetFrameDurationScale(void *, u32);
-
-/* The context-owned charge state spans 0x680..0x6A3. Its layout is
- * distinct from the canonical actor animation record at the same offsets. */
-struct GolemChargeState {
-    u16 mode;
-    s16 speed;
-    u16 durationSpeed, field686, field688, field68A;
-    u8 quadrant, phase, routeDirection, settleFrames, savedDirection, motionDirection;
-    u16 field692;
-    struct ContactPosition routePosition, stopPosition;
-};
-
-struct GolemChargeContext {
-    u8 unknown0[0x634];
-    u16 pendingHits;
-    u8 unknown636[0x680 - 0x636];
-    struct GolemChargeState charge;
-};
 
 static inline void Golem_SetMotionFlags(struct ChaseActor *actor, u16 mask)
 {

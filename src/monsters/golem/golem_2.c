@@ -54,7 +54,7 @@ void Golem_UpdateDefeat(struct ChaseActor *actor)
     struct SceneActorRegistryControl *control;
     const u16 *table;
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 10);
+        SceneActorAnimation_SelectDirectionalEntry((void *)actor, GOLEM_ANIMATION_DEFEAT);
         actor->base.restart = 0;
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
         SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
@@ -123,7 +123,7 @@ void Golem_UpdateDefeat(struct ChaseActor *actor)
     SceneActorPlacement_PlayCategoryEventSound(actor);
 }
 
-void SceneActorRoute_CommitReachableDestination(void *);
+void Golem_StoreTargetDestination(void *);
 
 /* This class's own copies of the shared chase inlines it compiles differently. */
 
@@ -305,7 +305,7 @@ static inline void Golem_SetTypedState(struct ChaseActor *actor, u32 state, u32 
 
 static inline void GolemReaction_SetBodyFlags(struct Golem *body, u32 flags)
 {
-    body->flags628 |= flags;
+    body->golemFlags |= flags;
 }
 
 static inline void GolemReaction_LatchHitReact(void *object)
@@ -314,7 +314,7 @@ static inline void GolemReaction_LatchHitReact(void *object)
     if (!actor->group.hitReactionLatch && (actor->base.hitResultFlags & 8)) {
         actor->base.hitLockTimer = 0x2D;
         actor->group.hitReactionLatch = 0x41;
-        SceneActorAnimation_SelectDirectionalEntry(actor, 3);
+        SceneActorAnimation_SelectDirectionalEntry(actor, GOLEM_ANIMATION_HIT);
     }
 }
 
@@ -363,7 +363,7 @@ s32 Golem_UpdateHitReaction(struct ChaseActor *actor)
 
     if (SceneActorChase_QueryMotionFlags(actor, 0x2000)) {
         actor->base.body.direction = actor->base.reactionDirection + 0x80;
-        SceneActorAnimation_SelectDirectionalEntry(actor, 0);
+        SceneActorAnimation_SelectDirectionalEntry(actor, GOLEM_ANIMATION_STAND);
         SceneActorChase_ClearMotionFlags(actor, 0x2020);
         SceneActorChase_SetActorFlags(actor, 0x10);
         group->destination->pad = 0;
@@ -405,8 +405,8 @@ s32 Golem_UpdateHitReaction(struct ChaseActor *actor)
             return 1;
         }
         if (actor->base.tracking.target) {
-            SceneActorRoute_CommitReachableDestination(actor);
-            body->routeDelay = 120;
+            Golem_StoreTargetDestination(actor);
+            body->stamina = 120;
         }
         SceneActorChase_ClearMotionFlags(actor, 0x20);
         return 0;
@@ -534,9 +534,9 @@ static void *sGolemAltBehaviorHandlers[] = {
 
 void Camera_RequestShake(u32);
 
-void Skeleton_TryTriggerAction(void *);
+void Golem_TrackTargetDestination(void *);
 
-void Skeleton_ClearPendingFlag(void *);
+void Golem_ClearDestinationFlag(void *);
 
 void Golem_UpdateAttackProperties(void *);
 
@@ -545,21 +545,21 @@ void Golem_InitActionHandlers(struct Golem *actor)
     actor->chase.base.alertCallbacks = sGolemAltBehaviorHandlers;
 }
 
-s32 Golem_TickFacingQuadrant(struct Golem *a)
+s32 Golem_TickFacingQuadrant(struct Golem *golem)
 {
-    struct SceneActorBody *body = &a->chase.base.body;
-    struct Golem *state = a->chase.base.context;
+    struct SceneActorBody *body = &golem->chase.base.body;
+    struct Golem *state = golem->chase.base.context;
     u32 quadrant;
     u32 mask;
-    if (!SceneActor_ActionsBlocked(a)) {
-        if (state->countdown626)
-            state->countdown626--;
+    if (!SceneActor_ActionsBlocked(golem)) {
+        if (state->countdown)
+            state->countdown--;
     }
     quadrant = (body->direction + 0x60) >> 6;
     mask = 3;
     mask &= quadrant;
-    a->field68C = mask;
-    a->savedDirection690 = a->direction68E;
+    golem->facingQuadrant = mask;
+    golem->previousHeading = golem->rollHeading;
     return 1;
 }
 
@@ -572,8 +572,8 @@ s32 Golem_UpdateEffectsAndContacts(struct Golem *actor)
             state->shakeTimer--;
         }
     }
-    Skeleton_TryTriggerAction(actor);
-    Skeleton_ClearPendingFlag(actor);
+    Golem_TrackTargetDestination(actor);
+    Golem_ClearDestinationFlag(actor);
     Golem_UpdateAttackProperties(actor);
     return 1;
 }
