@@ -18,7 +18,7 @@ static inline s32 Truncate12(s32 v)
 u32 Player_IsFlaggedWithGlobalModifier10(u32);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimationIndex(struct Player *, s32, s32);
-void Player_SetTetherMode(struct Player *, s32, s32);
+void Player_SetState(struct Player *, s32, s32);
 void Player_PlayLocalSong(s32, s32);
 void Player_SetSecondaryActionFlags(struct Player *, u32);
 void SelectionSlots_ClearValue(void *, s32);
@@ -27,7 +27,7 @@ void Player_UpdateActionFacingSide(struct Player *);
 
 void Player_UpdateFlinch(struct Player *p)
 {
-    if (p->tetherMode != 0x20) {
+    if (p->state != 0x20) {
         if (p->facing > 4) {
             p->heading = (8 - p->facing) >> 1;
             p->side = 1;
@@ -40,13 +40,13 @@ void Player_UpdateFlinch(struct Player *p)
         else
             Player_PlayLocalSong(p->slot, 0xE7);
         Player_PlayLocalSong(p->slot, 0xE6);
-        Player_SetTetherMode(p, 0x20, 0);
+        Player_SetState(p, 0x20, 0);
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x29), 0x40);
-            if (++p->tetherFrame > 3) {
-                Player_SetTetherMode(p, 0x20, 1);
+            if (++p->stateFrame > 3) {
+                Player_SetState(p, 0x20, 1);
                 p->terrainRecoveryCounter = 300;
             }
             break;
@@ -75,7 +75,7 @@ void Player_UpdateFlinch(struct Player *p)
                 p->terrainRecoveryCounter = 0;
                 Player_PlayLocalSong(p->slot, 0x2A8);
                 SelectionSlots_ClearValue(&p->body.position, p->slot);
-                Player_SetTetherMode(p, 0x20, 2);
+                Player_SetState(p, 0x20, 2);
             }
             break;
         }
@@ -96,18 +96,18 @@ void Player_UpdateFlinch(struct Player *p)
             if (Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x2C),
                                          0x40)) {
                 p->directionFrame = 0;
-                Player_SetTetherMode(p, 0x20, 3);
+                Player_SetState(p, 0x20, 3);
             }
             break;
         }
         case 3:
-            if (++p->tetherFrame > 0xF)
-                Player_SetTetherMode(p, 0x20, 4);
+            if (++p->stateFrame > 0xF)
+                Player_SetState(p, 0x20, 4);
             break;
         case 4:
-            if ((p->tetherFrame & 7) >= 7 - (p->tetherFrame >> 3))
+            if ((p->stateFrame & 7) >= 7 - (p->stateFrame >> 3))
                 Player_SetSecondaryActionFlags(p, 5);
-            if (++p->tetherFrame > 0x37)
+            if (++p->stateFrame > 0x37)
                 Player_RestoreLinkedActionState(p);
             break;
     }

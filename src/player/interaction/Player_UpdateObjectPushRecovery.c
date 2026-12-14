@@ -24,13 +24,13 @@ static inline u8 IsTwo(struct Player *p)
 }
 void Player_UpdateObjectPushRecovery(struct Player *p)
 {
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0: {
             s32 angle = ((p->coordinateAxis + 5) & 7) << 5;
             p->body.motion.x = Scale(gSineTable[(angle + 0x40) & 255] * 4);
             p->body.motion.z = Scale(gSineTable[angle] * 4);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 6), 0x40, 1);
-            if (++p->tetherFrame > 63)
+            if (++p->stateFrame > 63)
                 ActorSequence_Begin(p, 5, 1);
             break;
         }

@@ -45,8 +45,7 @@ void Player_UpdateModifier08Drift(struct Player *p)
             }
         }
     } else if (Player_IsFlaggedWithGlobalModifier08(p->surface.flags)) {
-        if ((u8)(p->tetherMode - 1) <= 1 ||
-            (p->tetherMode == 6 && (s16)p->directionHistory[0] >= 0)) {
+        if ((u8)(p->state - 1) <= 1 || (p->state == 6 && (s16)p->directionHistory[0] >= 0)) {
             p->movementVelocityLocked = 1;
             p->lockedFacing = p->facing;
             angle = ((p->lockedFacing + 5) & 7) * 32;

@@ -34,7 +34,7 @@ void Player_UpdateChargedBurst(struct Player *p)
         Sound_PlaySong(0x306);
         Player_SetActionPhase(p, 0);
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (p->actionEighteenEnabled) {
                 p->actionEighteenParameter = 0x171;
@@ -51,14 +51,14 @@ void Player_UpdateChargedBurst(struct Player *p)
             p->actionEighteenParameter = 0x171;
             p->actionEighteenDuration = 32;
             Player_SetAnimation(p, 0, 64, 1);
-            if (++p->tetherFrame > 31)
+            if (++p->stateFrame > 31)
                 Player_SetActionPhase(p, 3);
             break;
         case 2:
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 Sound_PlaySong(0x192);
             Player_SetAnimation(p, 0, 64, 1);
-            if (++p->tetherFrame > 15)
+            if (++p->stateFrame > 15)
                 Player_SetActionPhase(p, 3);
             break;
         case 3:

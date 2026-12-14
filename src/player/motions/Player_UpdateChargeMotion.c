@@ -25,7 +25,7 @@ void Player_UpdateChargeMotion(struct Player *p)
     }
     if (p->positionResetCounter == 1 && p->positionResetState == 1 && !(gEngineFlags & 0x1000))
         Player_SetPositionResetDuration(p, 90);
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x31), 0x40, 1)) {
                 Player_SetActionPhase(p, 1);

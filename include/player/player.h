@@ -289,10 +289,15 @@ struct Player {
     u32 actionStateFlags; /* 0x44C: bit 4 marks mode three (tentative) */
     u8 cueDefenses[6];    /* 0x450: six contact-category reductions (tentative) */
     u8 unk456;
-    u8 tetherMode;  /* 0x457: mode six selects forced cue parameter */
-    u8 tetherPhase; /* 0x458: mode-nine palette/callback gate (tentative) */
+    /* 0x457: the action state, its phase and the frames spent in it (Player_SetState).
+     * Measured (ShinBok2 save, field): 0 standing, 1 walking, 3 a B swing (phases 0-5; held B
+     * stays in phase 1 until release), 7 after tapping A (phases 1-4), 0x0A while holding R
+     * (phases 1, 2, 4), 0x0C while holding A in actionMode 1 (phases 0-5). State 6 selects a
+     * forced cue parameter. */
+    u8 state;
+    u8 statePhase;
     u8 unk459;
-    u16 tetherFrame; /* 0x45A: reset on mode/phase change (tentative) */
+    u16 stateFrame;
     u8 unk45C;
     u8 statGaugeFull;           /* 0x45D: value 1 forces ten filled gauge cells (081647A4). */
     u8 movementStatTimer;       /* 0x45E: cycles through 0..60 */

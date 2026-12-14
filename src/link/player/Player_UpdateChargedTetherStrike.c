@@ -8,7 +8,7 @@ extern s16 gSineTable[];
 void SceneParticleBurst_CreateWhilePaused(void *, void *, void *, u32, u32, u32);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimationIndex(struct Player *, s32, s32);
-void Player_SetTetherMode(struct Player *, s32, s32);
+void Player_SetState(struct Player *, s32, s32);
 void Player_PlayLocalSong(s32 a, u32 b);
 s32 Player_UpdateFacingFromInputHistory(struct Player *p);
 void Player_SpawnActionSpark(struct Player *p);
@@ -18,54 +18,54 @@ void Player_UpdateChargedTetherStrike(struct Player *p)
     struct ContactPackedVector ba;
     struct ContactPackedVector bb;
 
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x23), 0x40))
-                Player_SetTetherMode(p, 3, 1);
+                Player_SetState(p, 3, 1);
             break;
         case 1:
-            if (p->tetherFrame == 0)
+            if (p->stateFrame == 0)
                 Player_PlayLocalSong(p->slot, 0x1F7);
             Player_UpdateFacingFromInputHistory(p);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 0x40);
-            p->tetherFrame++;
-            if (p->tetherFrame <= 6)
+            p->stateFrame++;
+            if (p->stateFrame <= 6)
                 break;
             p->statModifierContext.chargeTier = 0;
             p->contactMagnitude = 0;
             if (p->energy <= 0x18) {
                 Player_PlayLocalSong(p->slot, 0xD5);
-                Player_SetTetherMode(p, 3, 5);
+                Player_SetState(p, 3, 5);
                 break;
             }
             p->statModifierContext.chargeSparkTimer = 0xF;
             if (p->inputKeys->held & 2) {
-                Player_SetTetherMode(p, 3, 2);
+                Player_SetState(p, 3, 2);
                 break;
             }
             Player_PlayLocalSong(p->slot, 0xCD);
-            Player_SetTetherMode(p, 3, 5);
+            Player_SetState(p, 3, 5);
             break;
         case 2:
             Player_UpdateFacingFromInputHistory(p);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 0x40);
             p->statModifierContext.chargeSparkTimer++;
-            if (p->tetherFrame == 6)
+            if (p->stateFrame == 6)
                 Player_PlayLocalSong(p->slot, 0x1F8);
             if (!(p->inputKeys->held & 2)) {
                 Player_PlayLocalSong(p->slot, 0xCD);
-                Player_SetTetherMode(p, 3, 5);
+                Player_SetState(p, 3, 5);
                 break;
             }
-            p->tetherFrame++;
-            if (p->tetherFrame <= 0x3B)
+            p->stateFrame++;
+            if (p->stateFrame <= 0x3B)
                 break;
             p->statModifierContext.chargeTier = 1;
             p->contactMagnitude = 0x1E;
             p->actionEighteenParameter = 0x16E;
             p->actionEighteenDuration = 0x24;
             Player_PlayLocalSong(p->slot, 0x1F9);
-            Player_SetTetherMode(p, 3, 4);
+            Player_SetState(p, 3, 4);
             break;
         case 4:
             Player_UpdateFacingFromInputHistory(p);
@@ -74,7 +74,7 @@ void Player_UpdateChargedTetherStrike(struct Player *p)
             if (p->inputKeys->held & 2)
                 break;
             Player_PlayLocalSong(p->slot, 0xCD);
-            Player_SetTetherMode(p, 3, 5);
+            Player_SetState(p, 3, 5);
             break;
         case 5: {
             s32 ang, n;
@@ -97,9 +97,9 @@ void Player_UpdateChargedTetherStrike(struct Player *p)
                 p->body.motion.z = -scale(p->contactMagnitude * gSineTable[ang]);
                 p->contactMagnitude = (p->contactMagnitude * 3) >> 2;
             } else {
-                p->tetherFrame++;
-                if (p->tetherFrame > 4)
-                    Player_SetTetherMode(p, 3, 6);
+                p->stateFrame++;
+                if (p->stateFrame > 4)
+                    Player_SetState(p, 3, 6);
             }
             break;
         }
@@ -109,20 +109,20 @@ void Player_UpdateChargedTetherStrike(struct Player *p)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.bufferedAttack = 0;
-                p->tetherPhase = 1;
+                p->statePhase = 1;
                 break;
             }
-            p->tetherFrame++;
-            if (p->tetherFrame > 0xE) {
+            p->stateFrame++;
+            if (p->stateFrame > 0xE) {
                 p->statModifierContext.bufferedAttack = 0;
-                Player_SetTetherMode(p, 3, 7);
+                Player_SetState(p, 3, 7);
             }
             break;
         case 7:
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x23), 0x40);
-            p->tetherFrame++;
-            if (p->tetherFrame > 4)
-                Player_SetTetherMode(p, 0, 0);
+            p->stateFrame++;
+            if (p->stateFrame > 4)
+                Player_SetState(p, 0, 0);
             break;
         default:
             break;

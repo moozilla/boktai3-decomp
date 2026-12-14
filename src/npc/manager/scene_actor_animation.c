@@ -384,7 +384,7 @@ s32 Scene_CanOpenMenu(void);
 
 static inline s32 PlayerKind(void)
 {
-    return gPlayers[0]->tetherMode;
+    return gPlayers[0]->state;
 }
 
 // confidence=low: highlights the nearest eligible actor and invokes its script on input.
@@ -397,7 +397,7 @@ static inline s32 TargetAllowsInteraction(struct Player *p)
         return 0;
     if (p->active && (u16)(p->sceneMode - 5) <= 1)
         return 0;
-    if (p->tetherMode > 1 && p->tetherMode != 7)
+    if (p->state > 1 && p->state != 7)
         return 0;
     return 1;
 }
@@ -1000,7 +1000,7 @@ void Actor_UpdateTargetFacing(struct SceneActorManager *manager, struct SceneAct
         if (manager->player && !TargetAllowsInteraction(manager->player) &&
             !(gEngineFlags & 0x200) && actor->enabled) {
             u8 tether;
-            if (manager->player->tetherMode == 6 && TetherActor_GetPosition())
+            if (manager->player->state == 6 && TetherActor_GetPosition())
                 tether = 1;
             else
                 tether = 0;

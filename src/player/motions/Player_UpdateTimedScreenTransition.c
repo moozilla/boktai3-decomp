@@ -13,7 +13,7 @@ void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 void Player_UpdateTimedScreenTransition(struct Player *p)
 {
     Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SHADOW);
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 41), 64, 1);
             Sound_PlaySong(0x1AD);
@@ -23,7 +23,7 @@ void Player_UpdateTimedScreenTransition(struct Player *p)
             p->body.movementProbe = NULL;
             break;
         case 1:
-            if (++p->tetherFrame > 14) {
+            if (++p->stateFrame > 14) {
                 Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE);
                 Sound_PlaySong(0x1AE);
                 Player_SetActionPhase(p, 2);
@@ -31,7 +31,7 @@ void Player_UpdateTimedScreenTransition(struct Player *p)
             break;
         case 2:
             p->terrainRecoveryCounter -= 30;
-            if (++p->tetherFrame > 3) {
+            if (++p->stateFrame > 3) {
                 TimedHazard_Create(1, 0, 0, 30, &p->body.position);
                 Sound_PlaySong(0x145);
                 p->life = 0;
@@ -40,14 +40,14 @@ void Player_UpdateTimedScreenTransition(struct Player *p)
             break;
         case 3:
             Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE);
-            if (++p->tetherFrame > 29) {
+            if (++p->stateFrame > 29) {
                 ScreenTransition_SendCommand(3, 5, 4, 4, 4, 0x1FFF, 2);
                 Player_SetActionPhase(p, 4);
             }
             break;
         case 4:
             Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE);
-            if (++p->tetherFrame > 29) {
+            if (++p->stateFrame > 29) {
                 Player_SetActionPhase(p, 5);
                 gEngineFlags |= 0x400;
             }

@@ -12,7 +12,7 @@ void Sound_PlaySong(u32);
 void Player_UpdatePoseRecovery(struct Player *p)
 {
     Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             p->facing |= 1;
             if (p->facing > 4) {
@@ -28,7 +28,7 @@ void Player_UpdatePoseRecovery(struct Player *p)
             if (p->actionCountdown <= 30) {
                 p->actionCountdown = 0;
                 Sound_PlaySong(0x1B0);
-                p->tetherPhase = 1;
+                p->statePhase = 1;
             } else
                 p->actionCountdown -= 30;
             break;

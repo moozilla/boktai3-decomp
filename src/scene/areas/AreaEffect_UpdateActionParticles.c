@@ -22,8 +22,8 @@ void AreaEffect_UpdateActionParticles(struct AreaEffectManager *manager)
     }
     if (active) {
         struct Player *player = manager->player;
-        if (player->tetherMode == 7 && player->tetherPhase <= 3) {
-            if ((u8)(player->tetherPhase - 2) <= 1 && manager->actionFrame <= 62) {
+        if (player->state == 7 && player->statePhase <= 3) {
+            if ((u8)(player->statePhase - 2) <= 1 && manager->actionFrame <= 62) {
                 if ((manager->actionFrame & 7) == 0) {
                     struct ContactPosition position, size;
                     position = player->body.position;

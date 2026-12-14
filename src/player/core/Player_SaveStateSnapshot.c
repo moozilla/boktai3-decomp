@@ -18,7 +18,7 @@ void Player_SaveStateSnapshot(struct Player *p)
         p->savedHeading = heading;
     }
     GameState_Store(form, p->actionMode);
-    GameState_Store(savedTetherMode, p->tetherMode);
+    GameState_Store(savedTetherMode, p->state);
     if (p->actionMode == 6) {
         GameState_Store(alternateLife, p->life);
         GameState_Store(alternateEnergy, p->energy);

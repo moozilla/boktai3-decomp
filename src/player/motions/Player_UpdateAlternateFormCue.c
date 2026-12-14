@@ -81,7 +81,7 @@ void Player_UpdateAlternateFormCue(struct Player *p)
         p->auxiliarySprite[0].sprite.position.x = gGameState->positionX - 6;
         p->auxiliarySprite[0].sprite.position.z = gGameState->positionZ + 6;
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0: {
             struct ContactPosition v;
             p->facing = 4;
@@ -120,7 +120,7 @@ void Player_UpdateAlternateFormCue(struct Player *p)
             }
             break;
         case 2:
-            if ((p->tetherFrame & 7) < 7 - (p->tetherFrame >> 2))
+            if ((p->stateFrame & 7) < 7 - (p->stateFrame >> 2))
                 Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 10), 64, 1);
             else if (p->actionMode != 2)
                 Player_SetAnimation(p, ActorVariant_GetTableValue(2, 10), 64, 1);
@@ -129,7 +129,7 @@ void Player_UpdateAlternateFormCue(struct Player *p)
             if ((p->actionEighteenDuration += 3) > 32)
                 p->actionEighteenDuration = 32;
             p->effectOffsetZ = 30;
-            if (++p->tetherFrame > 9) {
+            if (++p->stateFrame > 9) {
                 if (p->actionMode != 2) {
                     p->actionMode = 2;
                     Player_SetTimedCue(1, 1800);
@@ -147,17 +147,17 @@ void Player_UpdateAlternateFormCue(struct Player *p)
             }
             break;
         case 3:
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 Sound_PlaySong(0x192);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 10), 64, 1);
             p->effectOffsetZ = 30;
-            if (++p->tetherFrame > 15)
+            if (++p->stateFrame > 15)
                 Player_SetActionPhase(p, 4);
             gPlayerEffectPendingCount = 0;
             break;
         case 4:
             p->effectOffsetZ = 15;
-            p->tetherFrame++;
+            p->stateFrame++;
             if (p->actionMode == 2) {
                 p->formCueParameterA = 6;
                 p->formCueParameterB = 18;
@@ -185,7 +185,7 @@ void Player_UpdateAlternateFormCue(struct Player *p)
             Player_InitVisualResources(p);
             p->savedSpriteResource = 0xFFFF;
             p->actionEighteenDuration = 0;
-            if (++p->tetherFrame > 29) {
+            if (++p->stateFrame > 29) {
                 Player_UpdateFacingSide(p);
                 if (p->kind != 2)
                     ActorSequence_Begin(p, 0, 0);

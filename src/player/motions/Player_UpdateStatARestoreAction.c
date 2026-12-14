@@ -40,7 +40,7 @@ void Player_UpdateStatARestoreAction(struct Player *p)
             p->actionEighteenEnabled = 0;
         Sound_PlaySong(0x306);
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (p->actionEighteenEnabled) {
                 p->actionEighteenParameter = 0x173;
@@ -57,14 +57,14 @@ void Player_UpdateStatARestoreAction(struct Player *p)
             p->actionEighteenParameter = 0x173;
             p->actionEighteenDuration = 32;
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 9), 64, 1);
-            if (++p->tetherFrame > 23)
+            if (++p->stateFrame > 23)
                 Player_SetActionPhase(p, 3);
             break;
         case 2:
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 Sound_PlaySong(0x192);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 10), 64, 1);
-            if (++p->tetherFrame > 15)
+            if (++p->stateFrame > 15)
                 Player_SetActionPhase(p, 3);
             break;
         case 3:

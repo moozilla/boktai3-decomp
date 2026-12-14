@@ -21,7 +21,7 @@ s32 Player_TryStartStun(struct Player *p, s32 duration, s32 force)
         gPlayerGrabTarget = NULL;
         gPlayerGrabReleasePending = 0;
     }
-    if (p->kind == 1 && p->tetherMode != 0x1A) {
+    if (p->kind == 1 && p->state != 0x1A) {
         if (!p->positionResetTimer) {
             p->positionResetTimer = duration;
             p->positionResetRequested = 1;

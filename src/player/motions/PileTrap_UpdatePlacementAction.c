@@ -18,7 +18,7 @@ void PileTrap_UpdatePlacementAction(struct Player *p)
             p->actionEighteenEnabled = 0;
         Player_SetActionPhase(p, 0);
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (Player_SetAnimation(p, 0x8B, 64, 1)) {
                 if (!PileTrap_TryPlace(p->actionRequestEffect, &p->body.position))
@@ -31,7 +31,7 @@ void PileTrap_UpdatePlacementAction(struct Player *p)
             }
             break;
         case 1:
-            if (++p->tetherFrame > 11)
+            if (++p->stateFrame > 11)
                 Player_SetActionPhase(p, 3);
             break;
         case 3:

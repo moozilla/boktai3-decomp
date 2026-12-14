@@ -4,7 +4,7 @@
 #include "scene/terrain/terrain_cell_probe.h"
 #include "scene/terrain/terrain_sampling.h"
 
-void Player_SetTetherMode(void *, s32, s32);
+void Player_SetState(void *, s32, s32);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimationIndex(void *, s32, s32);
 void Player_PlayLocalSong(s32, u32);
@@ -32,10 +32,10 @@ void Player_UpdateTerrainSidestep(struct Player *player)
     struct ContactPosition effect;
     s32 anim, direction, a, b;
     s32 height, index, speed, frame, delta;
-    player->tetherMode = 4;
-    if (p->tetherPhase == 1 && player->inputKeys->pressed & 1)
-        Player_SetTetherMode(p, 4, 2);
-    switch (p->tetherPhase) {
+    player->state = 4;
+    if (p->statePhase == 1 && player->inputKeys->pressed & 1)
+        Player_SetState(p, 4, 2);
+    switch (p->statePhase) {
         case 0:
             SetFlags(&p->statusFlags, 4);
             anim = ActorVariant_GetTableValue(p->actionMode, 2);
@@ -51,7 +51,7 @@ void Player_UpdateTerrainSidestep(struct Player *player)
                 }
             }
             if (Player_SetAnimationIndex(p, anim, 0x40))
-                Player_SetTetherMode(p, 4, 1);
+                Player_SetState(p, 4, 1);
             break;
         case 1:
             SetFlags(&p->statusFlags, 8);
@@ -126,7 +126,7 @@ void Player_UpdateTerrainSidestep(struct Player *player)
                     probe.z -= Scale(gSineTable[((p->coordinateAxis + 1) & 7) << 5] * 50);
                 }
                 Player_EmitPositionEffect(p, &p->body.position, 256, 1, &effect, 0, 236);
-                Player_SetTetherMode(p, 4, 1);
+                Player_SetState(p, 4, 1);
             }
             break;
     }

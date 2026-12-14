@@ -13,7 +13,7 @@ s32 Player_BeginPositionRequest(struct Player *p, struct ContactPosition *positi
     s32 result;
     if (p->kind != 1 || Player_ReadStatusBits(&p->statusFlags, 0x40000))
         return -1;
-    if (p->tetherMode != 0x18)
+    if (p->state != 0x18)
         PlayerAction_BeginMode24(p);
     p->body.position = *position;
     p->animation.position = PlayerCue_Coordinates(p)->position;

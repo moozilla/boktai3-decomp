@@ -59,7 +59,7 @@ s32 PlayerContact_ApplyTerrainDamage(struct Player *player)
     player->movementRequestTarget.z = 0;
 
     /* Judgment revives the player automatically. */
-    if (player->tetherMode != 0x18 && !player->life) {
+    if (player->state != 0x18 && !player->life) {
         if (gEngineFlags & 0x1000)
             return 1;
         if (!Inventory_HasItem(CONSUMABLE_TAROT_JUDGMENT))

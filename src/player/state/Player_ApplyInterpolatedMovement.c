@@ -7,7 +7,7 @@ s32 Player_ApplyInterpolatedMovement(struct Player *p, struct ContactPosition *p
                                      u32 option)
 {
     s32 result;
-    if (p->kind != 1 || p->tetherMode != 0x19)
+    if (p->kind != 1 || p->state != 0x19)
         return -1;
     p->actionEighteenParameter = 42;
     p->movementRequestScale = 0x40;

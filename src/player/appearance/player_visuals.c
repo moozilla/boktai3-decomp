@@ -618,7 +618,7 @@ s32 Player_SelectTimedVisualMode(struct Player *p, s32 mode)
                 } else if (p->scriptStatus[0]) {
                     if (p->kind & 1) {
                         p->scriptStatus[0]--;
-                        if ((p->inputKeys->held & 0xF0) || p->tetherMode == 2)
+                        if ((p->inputKeys->held & 0xF0) || p->state == 2)
                             PaletteLevels_Configure(2, 1, 30, p->effectModes, p->effectCounters,
                                                     p->effectLimits);
                     }
@@ -767,7 +767,7 @@ void SceneActor_UpdateVisualEffects(struct Player *p)
     mode = Player_SelectTimedVisualMode(p, 0);
     mode = SceneActor_SelectEffectDisplayMode(p, mode);
     mode = Player_SelectFlashingVisualMode(p, mode);
-    if (p->kind == 2 && p->tetherMode != 10 && p->tetherMode != 11)
+    if (p->kind == 2 && p->state != 10 && p->state != 11)
         Player_UpdateAlternateVisualPalette(p, mode);
     else
         Player_UpdateVisualPalette(p, mode);
@@ -785,7 +785,7 @@ void SceneActor_UpdateVisualEffects(struct Player *p)
             p->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
                 p->kindTwoAttachment, &p->body, p->kindTwoAttachmentDescriptor, 127, 0, 0, 0, 80);
     }
-    if (p->tetherMode == 38 || p->tetherMode == 12) {
+    if (p->state == 38 || p->state == 12) {
         p->effectPosition.x = p->secondaryAnimation.position.x + p->effectOffsetX;
         p->effectPosition.y = p->secondaryAnimation.position.y + p->effectOffsetY;
         p->effectPosition.z = p->secondaryAnimation.position.z + p->effectOffsetZ;
@@ -1368,7 +1368,7 @@ void Player_BeginDescriptorAction(struct Player *p, struct PlayerActionEntry *en
         p->actionCallback = Player_UpdateWeaponCueCombo;
     p->actionResetCounter = 0;
     Player_ConfigureActionCollider(p);
-    if (p->tetherMode == 3)
+    if (p->state == 3)
         ActorSequence_Begin(p, 0, 0);
     if (p->statModifierContext.actionKind != 0x30)
         VariantSprite_SelectAnimation(
@@ -1411,7 +1411,7 @@ void Player_BeginIndexedAction(struct Player *p, s32 action)
     else
         p->actionCallback = Player_UpdateSelectedAttackCharge;
     Player_ConfigureActionCollider(p);
-    if (p->tetherMode == 3)
+    if (p->state == 3)
         ActorSequence_Begin(p, 0, 0);
 }
 
@@ -1933,36 +1933,36 @@ s32 Player_SelectRequestedActionMode(struct Player *p)
     struct PlayerActionRequest *request = &p->actionRequest;
 
     if (request->kind < 0 || !request->enabled || request->blocked)
-        return p->tetherMode;
-    if (p->tetherMode > 1)
-        return p->tetherMode;
+        return p->state;
+    if (p->state > 1)
+        return p->state;
     switch (request->kind) {
         case 3:
             if (gEngineFlags & 0x1000)
-                return p->tetherMode;
+                return p->state;
             return 19;
         case 2:
             if (p->actionRequestRestricted == 1) {
                 Sound_PlaySong(0x192);
-                return p->tetherMode;
+                return p->state;
             }
             if (gEngineFlags & 0x1000)
-                return p->tetherMode;
+                return p->state;
             return 10;
         case 1:
             if (p->actionRequestRestricted == 1) {
                 Sound_PlaySong(0x192);
-                return p->tetherMode;
+                return p->state;
             }
             if (gEngineFlags & 0x1000)
-                return p->tetherMode;
+                return p->state;
             return 11;
         case 0:
             if (p->actionMode == 0 || p->actionMode == 6)
                 return 2;
-            return p->tetherMode;
+            return p->state;
     }
-    return p->tetherMode;
+    return p->state;
 }
 
 void Player_SetActionRequest(struct Player *p, s32 kind)

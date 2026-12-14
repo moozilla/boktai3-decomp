@@ -22,7 +22,7 @@ static inline s32 scale(s32 v)
 /* Approach the solar stand, charge the player, then release the interaction. */
 void Player_UpdateHeldInteraction(struct Player *p)
 {
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0: {
             s32 x = p->resourceStationPosition.x - p->body.position.x;
             s32 z = p->resourceStationPosition.z - p->body.position.z;

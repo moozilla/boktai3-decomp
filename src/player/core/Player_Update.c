@@ -39,7 +39,7 @@ s32 Player_Update(struct Player *p)
         }
         if (PlayerContact_ApplyTerrainDamage(p))
             Player_EnterKindFour(p);
-        else if (p->tetherMode != 0x26) {
+        else if (p->state != 0x26) {
             Player_UpdateResetBlink(p);
             PlayerContact_UpdateThresholdEvent(p);
         }

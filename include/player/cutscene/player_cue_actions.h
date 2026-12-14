@@ -24,7 +24,7 @@ void Camera_SnapToWithoutCompletion(struct ContactPosition *);
 void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 void DirectionalSpriteEffect_LaunchFromFacing(void *, u32, struct ContactPosition *);
 void ActorGlyphTrail_Create(struct Player *, s32, s32);
-void Player_SetTetherMode(struct Player *, s32, s32);
+void Player_SetState(struct Player *, s32, s32);
 void Player_RestartAnimationFromSetup(struct Player *player);
 s32 Player_ConsumeStateEntry(void *);
 void Player_SetActionPhase(void *, s32);

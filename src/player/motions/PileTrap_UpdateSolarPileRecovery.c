@@ -21,7 +21,7 @@ void PileTrap_UpdateSolarPileRecovery(struct Player *p)
     if (Player_ConsumeStateEntry(p)) {
         Player_SetPendingCallback(p, Player_OnRecoveryActionEnd);
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             PileTrap_TryActivate(p->actionRequestEffect);
             Sound_PlaySong(0x128);
@@ -30,7 +30,7 @@ void PileTrap_UpdateSolarPileRecovery(struct Player *p)
             break;
         case 1:
             PileTrap_TryActivate(p->actionRequestEffect);
-            if (p->tetherFrame == 0) {
+            if (p->stateFrame == 0) {
                 if ((u8)(p->facing - 2) <= 4) {
                     p->facing = 4;
                     p->heading = 1;
@@ -41,7 +41,7 @@ void PileTrap_UpdateSolarPileRecovery(struct Player *p)
                     p->side = 0;
                 }
                 Player_SetActionOrigin(p);
-                ++p->tetherFrame;
+                ++p->stateFrame;
             }
             p->effectOffsetZ = 15;
             if (!Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 8), 64, 1)) {

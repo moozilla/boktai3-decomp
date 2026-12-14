@@ -277,7 +277,7 @@ void Hud_DrawWarningMeter(struct SceneHudState *hud, s32 mode, u32 x, u32 y)
     u32 pulse;
     s32 count;
 
-    if (hud->actionOwner->tetherMode == 0x23 && hud->controlMode != 8)
+    if (hud->actionOwner->state == 0x23 && hud->controlMode != 8)
         goto blank;
     if (gGameState->playerParticleRate > 0x9C3 && hud->controlMode != 8) {
         u32 bit = (hud->warningBlinkTimer >> 4) & 1;

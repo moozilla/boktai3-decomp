@@ -3,7 +3,7 @@
 void Player_SetActionPhase(struct Player *, u8);
 s32 Player_ResetModePosition(struct Player *p, const struct ContactPosition *position, s32 value)
 {
-    if (p->kind == 1 && p->tetherMode == 0x1A) {
+    if (p->kind == 1 && p->state == 0x1A) {
         p->body.position = *position;
         Player_SetActionPhase(p, 2);
         p->positionResetValue = value;

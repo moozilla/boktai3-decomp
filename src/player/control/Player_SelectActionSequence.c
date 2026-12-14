@@ -43,29 +43,29 @@ static inline u32 IsSceneFive(struct Player *p)
 s32 Player_SelectActionSequence(struct Player *p)
 {
     u32 mode;
-    if ((gEngineFlags & 0x1000) && (p->tetherMode == 10 || p->tetherMode == 11))
-        return p->tetherMode;
-    if (p->tetherMode != 0x17 && p->controlSlot >= 0 && p->tetherMode != 0x26) {
+    if ((gEngineFlags & 0x1000) && (p->state == 10 || p->state == 11))
+        return p->state;
+    if (p->state != 0x17 && p->controlSlot >= 0 && p->state != 0x26) {
         p->interactionResetCounter = 0;
         p->directionFrame = 0;
         p->terrainRecoveryCounter = 0;
         ActorSequence_Begin(p, 0x17, 0);
     }
-    if (p->tetherMode != 4 && p->gateCount)
+    if (p->state != 4 && p->gateCount)
         Player_BeginDirectionSequence(p, p->coordinateAxis);
-    mode = p->tetherMode;
+    mode = p->state;
     if (!p->statGaugeFull && (p->actionMode == 1 || p->actionMode == 2)) {
         if (!p->statusValue) {
             if (p->contactSpecial && mode != 0x1E)
                 ActorSequence_Begin(p, 0x1E, 0);
             Player_StopMovementEffects(p);
-            switch (p->tetherMode) {
+            switch (p->state) {
                 default:
                     if (p->actionMode == 2) {
-                        if (p->tetherMode != 11)
+                        if (p->state != 11)
                             ActorSequence_Begin(p, 11, 0);
                     } else if (p->actionMode == 1) {
-                        if (p->tetherMode != 10)
+                        if (p->state != 10)
                             ActorSequence_Begin(p, 10, 0);
                     }
                 case 4:
@@ -81,7 +81,7 @@ s32 Player_SelectActionSequence(struct Player *p)
             p->statusValue = 0;
             p->unk432[0] = 0;
             p->unk432[1] = 1;
-            return p->tetherMode;
+            return p->state;
         }
         if ((HasActionFlag(p, 0x8000) && p->actionMode == 1) ||
             (HasActionFlag(p, 0x10000) && p->actionMode == 2))
@@ -94,7 +94,7 @@ s32 Player_SelectActionSequence(struct Player *p)
         else
             p->statusValue = 0;
     }
-    if (p->tetherMode == 0x26)
+    if (p->state == 0x26)
         return 0;
     if (p->directionFrame) {
         if (p->unk432[1]) {
@@ -103,7 +103,7 @@ s32 Player_SelectActionSequence(struct Player *p)
             p->unk432[1] = 0;
         }
         if (p->contactSpecial) {
-            if (p->tetherMode != 0x1E)
+            if (p->state != 0x1E)
                 ActorSequence_Begin(p, 0x1E, 0);
         } else
             ActorSequence_Begin(p, 0x1D, 0);

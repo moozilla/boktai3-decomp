@@ -33,11 +33,11 @@ s32 Player_TryStepForward(struct Player *p)
                 return 1;
             p->facing = (p->coordinateAxis + 4) & 7;
             Player_UpdateActionFacingSide(p);
-            p->tetherMode = 0;
+            p->state = 0;
         } else {
             p->facing = (axis + 4) & 7;
             Player_UpdateActionFacingSide(p);
-            p->tetherMode = 0;
+            p->state = 0;
         }
     }
     return 0;

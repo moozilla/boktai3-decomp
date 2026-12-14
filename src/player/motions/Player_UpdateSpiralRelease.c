@@ -22,9 +22,9 @@ void Player_UpdateSpiralRelease(struct Player *p)
         SpiralTrail_CreateWithParticles(p, 1, 0, 32, 56);
     }
     Player_AddStatusFlags(p, 0x100000);
-    if (p->tetherFrame == 16)
+    if (p->stateFrame == 16)
         Sound_PlaySong(0x3A0);
-    if ((p->tetherFrame & 7) < 7 - (p->tetherFrame >> 2)) {
+    if ((p->stateFrame & 7) < 7 - (p->stateFrame >> 2)) {
         if (p->facing > 4) {
             p->heading = 8 - p->facing;
             p->side = 1;
@@ -52,7 +52,7 @@ void Player_UpdateSpiralRelease(struct Player *p)
                      p->side);
     PlayerCue_StepSequence(&PlayerCue_Graphics(p)->sprite, &p->cueCollider.sequence);
     AnimData_SelectPaletteBank(p->visualObject, 0x2DD);
-    if (++p->tetherFrame > 31) {
+    if (++p->stateFrame > 31) {
         p->modeChangePending = 1;
         p->pendingActionMode = 3;
         ActorSequence_Begin(p, 0, 0);

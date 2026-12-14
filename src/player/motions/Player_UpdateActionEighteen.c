@@ -7,7 +7,7 @@ s32 Player_SetAnimation(struct Player *, s32, s32, s32);
 void Sound_PlaySong(u32);
 void Player_UpdateActionEighteen(struct Player *p)
 {
-    if (p->tetherMode != 18) {
+    if (p->state != 18) {
         if (p->tetherStatusFlags)
             p->actionEighteenEnabled = 0;
         else if (Player_CanSpendSharedResource(p, 3)) {
@@ -17,7 +17,7 @@ void Player_UpdateActionEighteen(struct Player *p)
             p->actionEighteenEnabled = 0;
         ActorSequence_Begin(p, 18, 0);
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (p->actionEighteenEnabled) {
                 p->actionEighteenParameter = 0x170;
@@ -35,14 +35,14 @@ void Player_UpdateActionEighteen(struct Player *p)
                 p->actionEighteenParameter = 0x170;
                 p->actionEighteenDuration = 32;
             }
-            if (++p->tetherFrame > 11)
+            if (++p->stateFrame > 11)
                 ActorSequence_Begin(p, 18, 3);
             break;
         case 2:
-            if (p->tetherFrame == 0)
+            if (p->stateFrame == 0)
                 Sound_PlaySong(0x192);
             Player_SetAnimation(p, 0x95, 64, 1);
-            if (++p->tetherFrame > 11)
+            if (++p->stateFrame > 11)
                 ActorSequence_Begin(p, 18, 3);
             break;
         case 3:

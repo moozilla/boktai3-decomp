@@ -12,7 +12,7 @@ s32 Player_BeginDirectionalCue(struct Player *p, s32 mode)
         ActorSequence_Begin(p, 0x21, 0);
         return 0;
     }
-    if (p->tetherMode == 6) {
+    if (p->state == 6) {
         result = 1;
         PlayerCue_BeginMode27(p, p->facing, 1, 0);
     } else {

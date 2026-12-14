@@ -20,12 +20,12 @@ void Player_UpdateStatBAction(struct Player *p)
             Player_SetActionPhase(p, 1);
         }
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
-            if (++p->tetherFrame > 15) {
+            if (++p->stateFrame > 15) {
                 ActorSequence_Begin(p, 0, 0);
             } else {
-                if (p->tetherFrame <= 7) {
+                if (p->stateFrame <= 7) {
                     p->actionEighteenParameter = 0x172;
                     p->actionEighteenDuration = 0x20;
                 }
@@ -37,7 +37,7 @@ void Player_UpdateStatBAction(struct Player *p)
             break;
         case 1:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0), 0x40, 1);
-            if (++p->tetherFrame > 7)
+            if (++p->stateFrame > 7)
                 ActorSequence_Begin(p, 0, 0);
             break;
     }

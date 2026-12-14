@@ -23,7 +23,7 @@ void Player_ApplyLinkedContactResponse(struct Player *p, struct ContactCollider 
         p->facing = ContactCollider_GetImpactDirection(source, target);
         return;
     }
-    if (p->tetherMode == 5) {
+    if (p->state == 5) {
         target->flags |= 4;
         target->responseParameter = 0;
         return;

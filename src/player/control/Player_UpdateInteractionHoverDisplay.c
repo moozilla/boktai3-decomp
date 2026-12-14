@@ -27,7 +27,7 @@ void Player_UpdateInteractionHoverDisplay(struct Player *p)
     Player_ClampInteractionVelocity(p);
     Obj_StepPosition(&p->body);
     Actor_EmitTowardNearbyActors(&p->body);
-    if (p->tetherMode <= 1) {
+    if (p->state <= 1) {
         if (!p->colliderHeightRetargetTimer) {
             p->colliderHeightTarget = hoverTarget();
             p->colliderHeightRetargetTimer = 16;

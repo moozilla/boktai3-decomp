@@ -2,7 +2,7 @@
 #include "player/player.h"
 void Player_UpdateActionPhase(struct Player *);
 void Player_UpdateLinkKind(struct Player *);
-void Player_SetTetherMode(struct Player *, u32, u32);
+void Player_SetState(struct Player *, u32, u32);
 s32 Player_GetActionIndex(struct Player *);
 u32 LinkPlayer_IsAbilityIdValid(struct Player *, s32);
 void Player_InitActionCallback(struct Player *p)
@@ -21,7 +21,7 @@ void Player_InitActionCallback(struct Player *p)
         p->body.sprite = &p->secondaryDrawFlags;
         p->visualPosition = &p->colliderPosition;
         p->savedSpriteResource = 0xFFFF;
-        Player_SetTetherMode(p, 0, 0);
+        Player_SetState(p, 0, 0);
         p->actionEighteenParameter = 0x16F;
         p->actionEighteenDuration = 0x20;
     } else {

@@ -21,7 +21,7 @@ void Player_UpdateEnergyBurst(struct Player *p)
             p->actionEighteenEnabled = 0;
         ActorSequence_Begin(p, 9, 0);
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if ((u8)(p->facing - 2) <= 4) {
                 p->facing = 4;
@@ -73,11 +73,11 @@ void Player_UpdateEnergyBurst(struct Player *p)
                 p->actionEighteenParameter = 0x16F;
                 if ((p->actionEighteenDuration += 3) > 32)
                     p->actionEighteenDuration = 32;
-            } else if (!p->tetherFrame)
+            } else if (!p->stateFrame)
                 Sound_PlaySong(0x192);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 10), 64, 1);
             p->effectOffsetZ = 30;
-            if (++p->tetherFrame > 23)
+            if (++p->stateFrame > 23)
                 ActorSequence_Begin(p, 9, 3);
             break;
         case 3:

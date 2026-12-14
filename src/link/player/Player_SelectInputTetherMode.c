@@ -6,7 +6,7 @@ s32 Trigger_TryOpenNearby(struct TriggerOpener *);
 u32 Player_GetTetherMode(struct Player *);
 s32 Player_SelectInputTetherMode(struct Player *p)
 {
-    s32 mode = p->tetherMode;
+    s32 mode = p->state;
     if (p->inputKeys->pressed & 0x200)
         mode = Player_GetTetherMode(p);
     if (p->directionFrame != 0)

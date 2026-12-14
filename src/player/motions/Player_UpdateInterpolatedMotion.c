@@ -24,7 +24,7 @@ void Player_UpdateInterpolatedMotion(struct Player *p)
     Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
     {
         u16 *duration = &p->movementDuration;
-        u16 *elapsed = &p->tetherFrame;
+        u16 *elapsed = &p->stateFrame;
         u32 durationValue = *duration;
         if (durationValue <= *elapsed) {
             p->body.position = p->movementDestination;
@@ -44,14 +44,14 @@ void Player_UpdateInterpolatedMotion(struct Player *p)
 
             dx = ScaleStep(dx * *elapsed);
 
-            dy = ScaleStep(dy * p->tetherFrame);
+            dy = ScaleStep(dy * p->stateFrame);
 
-            zstep = scale8(dz * p->tetherFrame);
+            zstep = scale8(dz * p->stateFrame);
             p->body.position.x = p->movementStart.x + dx;
             p->body.position.y = p->movementStart.y + dy;
             p->body.position.z = p->movementStart.z + zstep;
         }
     }
     Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 49), 64, 2);
-    ++p->tetherFrame;
+    ++p->stateFrame;
 }

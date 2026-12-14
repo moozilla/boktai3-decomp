@@ -6,13 +6,13 @@ void ActorSequence_Begin(struct Player *, s32, s32);
 s32 Player_SelectInteractionMode(struct Player *p)
 {
     s32 mode;
-    if (p->tetherMode != 0x17 && p->controlSlot >= 0) {
+    if (p->state != 0x17 && p->controlSlot >= 0) {
         p->interactionResetCounter = 0;
         p->directionFrame = 0;
         p->terrainRecoveryCounter = 0;
         ActorSequence_Begin(p, 0x17, 0);
     }
-    mode = p->tetherMode;
+    mode = p->state;
     if (p->directionFrame != 0)
         mode = 0x1D;
     else if (mode != 0x1D && mode != 0x17 && mode != 0x16 && mode != 0xD) {

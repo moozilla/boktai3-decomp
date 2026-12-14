@@ -17,7 +17,7 @@ static inline s32 scale(s32 v)
 // confidence=low: creates a spiral burst ahead of the player when two shared resource units are available.
 void Player_UpdateSpiralBurst(struct Player *p)
 {
-    if (p->tetherMode != 0x11) {
+    if (p->state != 0x11) {
         if (Player_CanSpendSharedResource(p, 2)) {
             struct ContactPosition pos;
             s32 angle;
@@ -32,7 +32,7 @@ void Player_UpdateSpiralBurst(struct Player *p)
         Sound_PlaySong(0x306);
         ActorSequence_Begin(p, 0x11, 0);
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (p->actionEighteenEnabled) {
                 p->actionEighteenParameter = 0x173;
@@ -49,14 +49,14 @@ void Player_UpdateSpiralBurst(struct Player *p)
             p->actionEighteenParameter = 0x173;
             p->actionEighteenDuration = 32;
             Player_SetAnimation(p, 0, 64, 1);
-            if (++p->tetherFrame > 31)
+            if (++p->stateFrame > 31)
                 ActorSequence_Begin(p, 0x11, 3);
             break;
         case 2:
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 Sound_PlaySong(0x192);
             Player_SetAnimation(p, 0, 64, 1);
-            if (++p->tetherFrame > 15)
+            if (++p->stateFrame > 15)
                 ActorSequence_Begin(p, 0x11, 3);
             break;
         case 3:

@@ -43,7 +43,7 @@ static inline s32 AllowsFacing(struct Player *p)
     if (p->active && (u16)(p->sceneMode - 5) <= 1)
         return 0;
     {
-        u8 mode = p->tetherMode;
+        u8 mode = p->state;
         u8 allow = 1;
         if (mode > 1 && mode != 7)
             allow = 0;

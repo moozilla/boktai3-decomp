@@ -10,7 +10,7 @@ void Sound_PlaySong(u32);
 void Player_UpdateCountdownAnimation(struct Player *p)
 {
     Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (p->animationIndex != 0x2C) {
                 p->facing |= 1;

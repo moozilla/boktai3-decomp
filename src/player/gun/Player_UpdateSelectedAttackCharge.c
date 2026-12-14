@@ -24,7 +24,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
     struct ContactPackedVector spread;
     if (Player_ConsumeStateEntry(p))
         p->statModifierContext.contactTimer = 0;
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (Player_SetAnimation(
                     p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_READY), 64,
@@ -35,14 +35,14 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
             }
             break;
         case 1:
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 Sound_PlaySong(SOUND_PLAYER_CHARGE_START);
             if (p->inputKeys->held & 2) {
                 Player_UpdateAttackFacing(p);
                 Player_SetAnimation(
                     p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
             }
-            if (++p->tetherFrame > 6) {
+            if (++p->stateFrame > 6) {
                 s32 cost = Player_GetSpecialAttackDescriptor(p->statModifierContext.actionKind)[2];
                 cost = ActorResponse_Apply(p, cost);
                 p->statModifierContext.chargeTier = 0;
@@ -65,7 +65,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
             break;
         case 2:
             p->statModifierContext.chargeSparkTimer++;
-            if (p->tetherFrame == 6)
+            if (p->stateFrame == 6)
                 Sound_PlaySong(SOUND_PLAYER_CHARGE_BUILD);
             if (!(p->inputKeys->held & 2)) {
                 Player_SetActionPhase(p, 5);
@@ -74,7 +74,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
             Projectile_SetEntryDirection(p->body.direction, p->statModifierContext.attachedEntry);
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
-            if (++p->tetherFrame >= p->statModifierContext.chargeDuration) {
+            if (++p->stateFrame >= p->statModifierContext.chargeDuration) {
                 p->statModifierContext.chargeTier = 1;
                 p->contactMagnitude = 30;
                 p->actionEighteenParameter = PLAYER_FLASH_PALETTE;
@@ -92,7 +92,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
             Player_UpdateAttackFacing(p);
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
-            if (++p->tetherFrame >= p->statModifierContext.chargeDuration) {
+            if (++p->stateFrame >= p->statModifierContext.chargeDuration) {
                 p->statModifierContext.chargeTier = 2;
                 p->contactMagnitude = 60;
                 p->actionEighteenParameter = PLAYER_FLASH_PALETTE;
@@ -112,7 +112,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
             break;
         case 5:
-            if (!p->tetherFrame) {
+            if (!p->stateFrame) {
                 if (!Player_SpawnSelectedAttackProjectile(p))
                     Player_SetActionPhase(p, 6);
                 p->statModifierContext.contactTimer++;
@@ -141,10 +141,10 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
             } else {
                 if (p->statModifierContext.actionKind == 2 &&
                     p->statModifierContext.contactTimer <= 4) {
-                    if (++p->tetherFrame > 8) {
+                    if (++p->stateFrame > 8) {
                         Player_SetActionPhase(p, 4);
                     }
-                } else if (++p->tetherFrame > 4)
+                } else if (++p->stateFrame > 4)
                     Player_SetActionPhase(p, 6);
             }
             break;
@@ -155,8 +155,8 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.bufferedAttack = 0;
-                p->tetherPhase = 1;
-            } else if (++p->tetherFrame > 14) {
+                p->statePhase = 1;
+            } else if (++p->stateFrame > 14) {
                 p->statModifierContext.bufferedAttack = 0;
                 Player_SetActionPhase(p, 7);
             }
@@ -164,7 +164,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
         case 7:
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_READY), 64, 1);
-            if (++p->tetherFrame > 4)
+            if (++p->stateFrame > 4)
                 ActorSequence_Begin(p, 0, 0);
             break;
     }

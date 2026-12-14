@@ -179,10 +179,10 @@ void Player_UpdateActionModeMovement(struct Player *p)
             }
             Player_UpdateDirectionHistory(p);
             Player_SelectActionSequence(p);
-            Player_UpdateCameraInput(p, p->tetherMode);
+            Player_UpdateCameraInput(p, p->state);
             if (p->unk45C == 1)
                 Player_RunPendingCallback(p);
-            Callback_InvokeActor(p, sPlayerActionMovementHandlers[p->tetherMode]);
+            Callback_InvokeActor(p, sPlayerActionMovementHandlers[p->state]);
             if (p->movementVelocityLocked)
                 *(struct ContactPosition *)&p->body.motion.x = p->lockedVelocity;
             else
@@ -203,7 +203,7 @@ void Player_UpdateActionModeMovement(struct Player *p)
                 break;
             {
                 u32 enabled = 0;
-                if (!Player_IsStatusBit3ActionActive(p->surface.flags) && p->tetherMode == 1 &&
+                if (!Player_IsStatusBit3ActionActive(p->surface.flags) && p->state == 1 &&
                     (p->surface.blocked & 1))
                     if (p->facing & 1)
                         enabled = 1;
@@ -228,7 +228,7 @@ void Player_UpdateActionModeMovement(struct Player *p)
         case 4:
             p->statusFlags |= 0x40000;
             Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
-            if ((u8)(p->tetherMode - 0x1F) > 5) {
+            if ((u8)(p->state - 0x1F) > 5) {
                 if (p->contactSpecial)
                     ActorSequence_Begin(p, 0x20, 0);
                 else
@@ -236,7 +236,7 @@ void Player_UpdateActionModeMovement(struct Player *p)
             }
             if (p->unk45C == 1)
                 Player_RunPendingCallback(p);
-            Callback_InvokeActor(p, sPlayerActionMovementHandlers[p->tetherMode]);
+            Callback_InvokeActor(p, sPlayerActionMovementHandlers[p->state]);
             Player_ApplyControlPresentation(p);
             break;
         case 2:

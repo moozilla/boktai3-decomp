@@ -71,7 +71,7 @@ s32 ScriptActor_TestFacingPointFromScript(void)
     s32 index = Script_GetActorIndex();
     actor = gPlayers[index];
     player = actor;
-    if (actor != NULL && actor->tetherMode == 12 && Script_SeekToKeyword('p')) {
+    if (actor != NULL && actor->state == 12 && Script_SeekToKeyword('p')) {
         s32 dx, dz, direction, angle;
         point.x = Script_GetValue();
         point.y = Script_GetValue();

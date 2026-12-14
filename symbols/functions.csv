@@ -11397,7 +11397,7 @@ addr,name,mode,confidence,source,notes
 08238238,Player_UpdateActionFacingSide,thumb,low,src-alias,
 08238280,Player_SetAnimationIndex,thumb,low,src-alias,
 08238300,LinkPlayer_SetScaledDirectionalVelocity,thumb,low,src-alias,
-082383D4,Player_SetTetherMode,thumb,low,src-alias,
+082383D4,Player_SetState,thumb,medium,src-alias,"Sets Player.state, statePhase and clears stateFrame (measured: 0 idle, 1 walking, 3 sword swing with phases 0-5)"
 082383FC,Player_ResetActionState,thumb,low,src-alias,
 08238450,Player_SetSecondaryActionFlags,thumb,low,src-alias,Sets requested bits in the player flag field at offset 0x41A
 08238460,Player_GetSecondaryActionFlags,thumb,low,src-alias,Returns the requested mask of player flags at offset 0x41A

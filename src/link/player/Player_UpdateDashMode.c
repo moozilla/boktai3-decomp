@@ -6,7 +6,7 @@
 s32 Player_GetLinkedSmoothedDirection(struct Player *);
 s32 LinkPlayer_HasSlotValueAtLeast(struct Player *, s32);
 void Player_PlayLocalSong(s32, u32);
-void Player_SetTetherMode(struct Player *, s32, s32);
+void Player_SetState(struct Player *, s32, s32);
 s32 Div(s32, s32);
 void LinkPlayer_SetScaledDirectionalVelocity(struct Player *, s32);
 void Player_PlayActionCueSound(struct Player *, u32);
@@ -25,26 +25,26 @@ static inline u8 LinkPlayer_GetSlotValue(struct Player *p)
 
 void Player_UpdateDashMode(struct Player *p)
 {
-    if (p->tetherMode != 2) {
+    if (p->state != 2) {
         if (LinkPlayer_HasSlotValueAtLeast(p, 1)) {
             Player_PlayLocalSong(p->slot, 0x392);
             p->dashSpeed = LinkPlayer_GetSlotValue(p) * 2 + 14;
             if (p->dashSpeed > 0x20)
                 p->dashSpeed = 0x20;
             p->dashDuration = Div(0x200, p->dashSpeed);
-            Player_SetTetherMode(p, 2, 0);
+            Player_SetState(p, 2, 0);
         } else {
             Player_PlayLocalSong(p->slot, 0x192);
-            Player_SetTetherMode(p, 2, 1);
+            Player_SetState(p, 2, 1);
         }
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
-            if (++p->tetherFrame >= p->dashDuration) {
-                Player_SetTetherMode(p, 0, 0);
+            if (++p->stateFrame >= p->dashDuration) {
+                Player_SetState(p, 0, 0);
                 break;
             }
-            if (p->tetherFrame < p->dashDuration - 8) {
+            if (p->stateFrame < p->dashDuration - 8) {
                 p->actionEighteenParameter = 0x172;
                 p->actionEighteenDuration = 0x20;
             }
@@ -57,9 +57,9 @@ void Player_UpdateDashMode(struct Player *p)
             break;
         case 1:
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0), 0x40);
-            p->tetherFrame++;
-            if (p->tetherFrame > 7)
-                Player_SetTetherMode(p, 0, 0);
+            p->stateFrame++;
+            if (p->stateFrame > 7)
+                Player_SetState(p, 0, 0);
             break;
     }
 }

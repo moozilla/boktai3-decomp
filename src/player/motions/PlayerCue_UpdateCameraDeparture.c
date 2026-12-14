@@ -11,7 +11,7 @@ void ActorSequence_Begin(void *, s32, s32);
 void PlayerCue_UpdateCameraDeparture(struct Player *p)
 {
     Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SHADOW);
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0: {
             struct ContactPosition pos;
             pos = p->body.position;
@@ -35,7 +35,7 @@ void PlayerCue_UpdateCameraDeparture(struct Player *p)
             break;
         }
         case 1:
-            if (++p->tetherFrame > 5) {
+            if (++p->stateFrame > 5) {
                 ActorSequence_Begin(p, 0x1B, 2);
                 p->terrainRecoveryCounter = 0;
                 p->secondaryPriority = 1;
@@ -45,13 +45,13 @@ void PlayerCue_UpdateCameraDeparture(struct Player *p)
         case 2:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x12), 64, 1);
             p->terrainRecoveryCounter -= 60;
-            if (p->tetherFrame == 4) {
+            if (p->stateFrame == 4) {
                 if (p->actionMode == 6)
                     Sound_PlaySong(0x2ED);
                 else
                     Sound_PlaySong(0x305);
             }
-            if (++p->tetherFrame > 29)
+            if (++p->stateFrame > 29)
                 ActorSequence_Begin(p, 0x1B, 3);
             break;
         case 3:

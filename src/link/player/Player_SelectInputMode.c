@@ -16,7 +16,7 @@ static inline s32 IsScene5(struct Player *p)
 
 u32 Player_SelectInputMode(struct Player *p)
 {
-    u32 mode = p->tetherMode;
+    u32 mode = p->state;
     if (p == NULL || !IsScene5(p)) {
         if (p->inputKeys->pressed & 0x200)
             mode = Player_GetTetherMode(p);

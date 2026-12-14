@@ -4,7 +4,7 @@
 #include "player/player.h"
 // confidence=low: charge phases and orbiting attack collider identify a spinning attack.
 extern s16 gSineTable[];
-void Player_SetTetherMode(void *, u32, u32);
+void Player_SetState(void *, u32, u32);
 u32 ActorVariant_GetTableValue(u32, u32);
 u32 Player_SetAnimationIndex(void *, u32, u32);
 u32 Player_UpdateFacingFromInputHistory(void *);
@@ -27,45 +27,45 @@ static inline s32 scale(s32 v)
 }
 void Player_UpdateChargedSpinAttack(struct Player *p)
 {
-    if (p->tetherMode != 3)
-        Player_SetTetherMode(p, 3, 0);
-    switch (p->tetherPhase) {
+    if (p->state != 3)
+        Player_SetState(p, 3, 0);
+    switch (p->statePhase) {
         case 0:
             if (Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x23),
                                          0x40)) {
-                Player_SetTetherMode(p, 3, 1);
+                Player_SetState(p, 3, 1);
             }
             break;
         case 1:
             Player_UpdateFacingFromInputHistory(p);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 0x40);
-            if (++p->tetherFrame > 6) {
+            if (++p->stateFrame > 6) {
                 p->statModifierContext.chargeTier = 0;
                 if (p->energy <= 9) {
                     Player_PlayLocalSong(p->slot, 0xD5);
-                    Player_SetTetherMode(p, 3, 5);
+                    Player_SetState(p, 3, 5);
                 } else if (p->inputKeys->held & 2) {
-                    Player_SetTetherMode(p, 3, 2);
+                    Player_SetState(p, 3, 2);
                 } else {
                     Player_PlayLocalSong(p->slot, 0x203);
-                    Player_SetTetherMode(p, 3, 5);
+                    Player_SetState(p, 3, 5);
                 }
             }
             break;
         case 2:
             Player_UpdateFacingFromInputHistory(p);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 0x40);
-            if (p->tetherFrame == 6)
+            if (p->stateFrame == 6)
                 Player_PlayLocalSong(p->slot, 0x1F8);
             if (!(p->inputKeys->held & 2)) {
                 Player_PlayLocalSong(p->slot, 0x203);
-                Player_SetTetherMode(p, 3, 5);
-            } else if (++p->tetherFrame > 29) {
+                Player_SetState(p, 3, 5);
+            } else if (++p->stateFrame > 29) {
                 p->statModifierContext.chargeTier = 1;
                 p->actionEighteenParameter = 0x16F;
                 p->actionEighteenDuration = 0x24;
                 Player_PlayLocalSong(p->slot, 0x1F9);
-                Player_SetTetherMode(p, 3, 4);
+                Player_SetState(p, 3, 4);
             }
             break;
         case 4:
@@ -79,15 +79,15 @@ void Player_UpdateChargedSpinAttack(struct Player *p)
                 Collider_SetAttackProperties(&p->statModifierContext.attackCollider, power, 0x20,
                                              0x10, 2, 30);
                 Player_PlayLocalSong(p->slot, 0x202);
-                Player_SetTetherMode(p, 3, 8);
+                Player_SetState(p, 3, 8);
             }
             break;
         case 5:
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x25), 0x40);
             if (p->inputKeys->pressed & 2)
                 p->statModifierContext.bufferedAttack = 1;
-            if (++p->tetherFrame > 4)
-                Player_SetTetherMode(p, 3, 6);
+            if (++p->stateFrame > 4)
+                Player_SetState(p, 3, 6);
             break;
         case 6:
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 0x40);
@@ -95,16 +95,16 @@ void Player_UpdateChargedSpinAttack(struct Player *p)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.bufferedAttack = 0;
-                p->tetherPhase = 1;
-            } else if (++p->tetherFrame > 14) {
+                p->statePhase = 1;
+            } else if (++p->stateFrame > 14) {
                 p->statModifierContext.bufferedAttack = 0;
-                Player_SetTetherMode(p, 3, 7);
+                Player_SetState(p, 3, 7);
             }
             break;
         case 7:
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x23), 0x40);
-            if (++p->tetherFrame > 4)
-                Player_SetTetherMode(p, 0, 0);
+            if (++p->stateFrame > 4)
+                Player_SetState(p, 0, 0);
             break;
         case 8: {
             struct ContactPosition offset, size;
@@ -113,7 +113,7 @@ void Player_UpdateChargedSpinAttack(struct Player *p)
             p->cameraInputProcessed = 0;
             if (Player_UpdateFacingFromInputHistory(p))
                 LinkPlayer_SetScaledDirectionalVelocity(p, 6);
-            if (!(p->tetherFrame & 3)) {
+            if (!(p->stateFrame & 3)) {
                 offset.x = 0;
                 offset.y = 0;
                 offset.z = 0;
@@ -137,11 +137,11 @@ void Player_UpdateChargedSpinAttack(struct Player *p)
             p->facing = ((0x10F - p->statModifierContext.contactTimer) & 255) >> 5;
             Player_UpdateActionFacingSide(p);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x25), 0x40);
-            if (!(p->tetherFrame & 15))
+            if (!(p->stateFrame & 15))
                 Player_PlayLocalSong(p->slot, 0x204);
-            if (++p->tetherFrame >= (p->statModifierContext.chargeTier << 5)) {
+            if (++p->stateFrame >= (p->statModifierContext.chargeTier << 5)) {
                 Player_StopLocalSong(p->slot, 0x202);
-                Player_SetTetherMode(p, 3, 6);
+                Player_SetState(p, 3, 6);
             }
             break;
         }

@@ -24,7 +24,7 @@ void OrbitBackground_UpdatePosition(struct OrbitBackground *background)
         }
     } else {
         if (gPlayers[background->playerIndex]->cameraOffsetActive) {
-            if (gPlayers[background->playerIndex]->tetherMode == 4)
+            if (gPlayers[background->playerIndex]->state == 4)
                 background->angle = (gGameState->savedHeading + 128) & 255;
             else
                 background->angle = gGameState->savedHeading;

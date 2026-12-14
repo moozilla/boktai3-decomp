@@ -111,7 +111,7 @@ void SceneProjectile_RespondToContact(void *unused, struct ContactCollider *cont
     if (projectile->params.mode == 1 && contact->contactFlags == 1)
         gSceneProjectilePool->hitEvent = 1;
     if (projectile->params.mode == 0) {
-        if (gPlayers[0]->tetherMode != 26 && gPlayers[0]->positionResetTimer == 0) {
+        if (gPlayers[0]->state != 26 && gPlayers[0]->positionResetTimer == 0) {
             if (Player_StartForcedStun((u8 *)gPlayers[0], 90) == 1)
                 Sound_PlaySong(1400);
         }

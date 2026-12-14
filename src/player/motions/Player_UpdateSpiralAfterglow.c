@@ -21,9 +21,9 @@ void Player_UpdateSpiralAfterglow(struct Player *p)
         SpiralTrail_CreateWithParticles(p, 1, 0, 32, 56);
     }
     Player_AddStatusFlags(p, 0x100000);
-    if (p->tetherFrame == 16)
+    if (p->stateFrame == 16)
         Sound_PlaySong(0x3A1);
-    if ((p->tetherFrame & 7) >= 7 - (p->tetherFrame >> 2)) {
+    if ((p->stateFrame & 7) >= 7 - (p->stateFrame >> 2)) {
         Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_SHOW_SECONDARY);
         p->colliderPosition = p->body.position;
     }
@@ -34,7 +34,7 @@ void Player_UpdateSpiralAfterglow(struct Player *p)
     Anim_SetSequence(&p->cueCollider.sequence, p->cueCollider.sideResource, 0, p->heading, p->side);
     PlayerCue_StepSequence(&PlayerCue_Graphics(p)->sprite, &p->cueCollider.sequence);
     AnimData_SelectPaletteBank(p->visualObject, 0x16F);
-    if (++p->tetherFrame > 31) {
+    if (++p->stateFrame > 31) {
         p->modeChangePending = 1;
         p->pendingActionMode = 4;
         ActorSequence_Begin(p, 0, 0);

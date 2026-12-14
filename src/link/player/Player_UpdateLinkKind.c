@@ -62,9 +62,9 @@ void Player_UpdateLinkKind(struct Player *p)
             if (p != NULL && IsScene5(p))
                 break;
             cond = 0;
-            if (!Player_IsFlaggedWithGlobalModifier08(p->surface.flags) && p->tetherMode == 1 &&
-                (p->surface.blocked & p->tetherMode))
-                cond = (p->facing & p->tetherMode) != 0;
+            if (!Player_IsFlaggedWithGlobalModifier08(p->surface.flags) && p->state == 1 &&
+                (p->surface.blocked & p->state))
+                cond = (p->facing & p->state) != 0;
             if (cond) {
                 struct ContactPosition pt;
                 u32 ang;
@@ -85,8 +85,8 @@ void Player_UpdateLinkKind(struct Player *p)
                     break;
                 p->coordinateAxis = p->facing;
                 p->actionFourEnabled = flags;
-                p->tetherMode = 4;
-                p->tetherPhase = flags;
+                p->state = 4;
+                p->statePhase = flags;
             } else {
                 p->unk4A6 = cond;
             }
@@ -94,8 +94,8 @@ void Player_UpdateLinkKind(struct Player *p)
         }
         case 8:
             Player_SetSecondaryActionFlags(p, 8);
-            if (p->tetherMode == 0x21) {
-                idx = p->tetherMode;
+            if (p->state == 0x21) {
+                idx = p->state;
             } else {
                 u32 special = p->contactSpecial;
                 idx = 0x1f;

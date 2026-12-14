@@ -102,7 +102,7 @@ s32 PlayerContact_ApplyResponse(struct Player *p, struct ContactCollider *source
         }
         if (!p->positionResetRequested && p->positionResetTimer)
             p->positionResetTimer = 0;
-        if (p->tetherMode == 0x16 && !(ContactCollider_TestReactionFlags(source, 0x4000))) {
+        if (p->state == 0x16 && !(ContactCollider_TestReactionFlags(source, 0x4000))) {
             Player_EmitQueuedEffects(p);
             shift++;
         }
@@ -117,7 +117,7 @@ s32 PlayerContact_ApplyResponse(struct Player *p, struct ContactCollider *source
             Player_EmitQueuedEffects(p);
         goto done;
     }
-    if (specialState(p, 5) || p->tetherMode == 2 || p->actionMode == 3 || p->actionMode == 4)
+    if (specialState(p, 5) || p->state == 2 || p->actionMode == 3 || p->actionMode == 4)
         shift++;
     if (ContactCollider_TestReactionFlags(source, 0x200000)) {
         if (!(target->costFlags & 2)) {

@@ -97,9 +97,9 @@ void Player_UpdateObjectPush(struct Player *p)
         ActorSequence_Begin(p, 0, 0);
         return;
     }
-    if ((p->tetherPhase == 1) && (p->inputKeys->pressed & 1))
+    if ((p->statePhase == 1) && (p->inputKeys->pressed & 1))
         Player_SetActionPhase(p, 2);
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             Player_SetStatusBits(&p->statusFlags, 4);
             animation = ActorVariant_GetTableValue(p->actionMode, 2);

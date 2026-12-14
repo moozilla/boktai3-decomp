@@ -7,7 +7,7 @@ s32 Player_ApplyPositionRequest(struct Player *p, struct ContactPosition *positi
                                 u32 option)
 {
     s32 result;
-    if (p->kind != 1 || p->tetherMode != 0x18)
+    if (p->kind != 1 || p->state != 0x18)
         return -1;
     if (parameter > 0) {
         p->movementRequestParameter = parameter;

@@ -6,13 +6,13 @@ void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 void Player_PlayLocalSong(u32, u32);
 u32 ActorVariant_GetTableValue(u32, u32);
 void Player_SetAnimationIndex(struct Player *, u32, u32);
-void Player_SetTetherMode(struct Player *, u32, u32);
+void Player_SetState(struct Player *, u32, u32);
 // confidence=low: linked action camera, screen fade and timed animation phases.
 void Player_UpdateLinkedScreenTransition(struct Player *p)
 {
     struct ContactPosition position;
     Player_SetSecondaryActionFlags(p, 4);
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             position = p->body.position;
             position.y += 150;
@@ -30,12 +30,12 @@ void Player_UpdateLinkedScreenTransition(struct Player *p)
                 p->side = 0;
             }
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x29), 64);
-            Player_SetTetherMode(p, 0x1B, 1);
+            Player_SetState(p, 0x1B, 1);
             p->terrainRecoveryCounter = 0;
             break;
         case 1:
-            if (++p->tetherFrame > 5) {
-                Player_SetTetherMode(p, 0x1B, 2);
+            if (++p->stateFrame > 5) {
+                Player_SetState(p, 0x1B, 2);
                 p->terrainRecoveryCounter = 0;
                 p->secondaryPriority = 1;
                 Player_PlayLocalSong(p->slot, 0x1AE);
@@ -44,14 +44,14 @@ void Player_UpdateLinkedScreenTransition(struct Player *p)
         case 2:
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x12), 64);
             p->terrainRecoveryCounter -= 60;
-            if (p->tetherFrame == 4) {
+            if (p->stateFrame == 4) {
                 if (p->actionMode == 6)
                     Player_PlayLocalSong(p->slot, 0x2ED);
                 else
                     Player_PlayLocalSong(p->slot, 0x305);
             }
-            if (++p->tetherFrame > 29)
-                Player_SetTetherMode(p, 0x1B, 3);
+            if (++p->stateFrame > 29)
+                Player_SetState(p, 0x1B, 3);
             break;
         case 3:
             p->terrainRecoveryCounter = 0;

@@ -17,11 +17,11 @@ s32 Countdown_Tick(struct CountdownTask *task)
         } else {
             done = 1;
         }
-        if (done && gPlayers[0]->tetherMode != 0x18) {
+        if (done && gPlayers[0]->state != 0x18) {
             Player_EnterKindFour(gPlayers[0]);
-            gPlayers[0]->tetherMode = 0x24;
-            gPlayers[0]->tetherPhase = 0;
-            gPlayers[0]->tetherFrame = 0;
+            gPlayers[0]->state = 0x24;
+            gPlayers[0]->statePhase = 0;
+            gPlayers[0]->stateFrame = 0;
             Task_Kill(task);
         }
     }

@@ -16,7 +16,7 @@ void Player_UpdateStatBEffectAction(struct Player *p)
         } else
             p->actionEighteenEnabled = 0;
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (p->actionEighteenEnabled) {
                 p->actionEighteenParameter = 0x170;
@@ -34,14 +34,14 @@ void Player_UpdateStatBEffectAction(struct Player *p)
                 p->actionEighteenParameter = 0x170;
                 p->actionEighteenDuration = 0x20;
             }
-            if (++p->tetherFrame > 11)
+            if (++p->stateFrame > 11)
                 Player_SetActionPhase(p, 3);
             break;
         case 2:
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 Sound_PlaySong(0x192);
             Player_SetAnimation(p, 0x95, 0x40, 1);
-            if (++p->tetherFrame > 11)
+            if (++p->stateFrame > 11)
                 Player_SetActionPhase(p, 3);
             break;
         case 3:

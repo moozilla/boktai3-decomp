@@ -18,7 +18,7 @@ void Player_ApplyDirectionalForce(struct Player *p)
 {
     s32 x, direction;
     s32 z;
-    if (p->tetherMode == 4)
+    if (p->state == 4)
         return;
     if (Player_IsActiveInSceneFive(p))
         return;

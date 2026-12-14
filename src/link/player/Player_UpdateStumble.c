@@ -1,6 +1,6 @@
 #include "global.h"
 #include "player/player.h"
-void Player_SetTetherMode(struct Player *, u32, u32);
+void Player_SetState(struct Player *, u32, u32);
 void Player_PlayLocalSong(s32, u32);
 void Player_SetSecondaryActionFlags(struct Player *, u32);
 void LinkPlayer_SetScaledDirectionalVelocity(struct Player *, s32);
@@ -9,18 +9,18 @@ s32 ActorVariant_GetTableValue(u32, s32);
 void Player_SetAnimationIndex(struct Player *, s32, s32);
 void Player_UpdateStumble(struct Player *p)
 {
-    if (p->tetherMode != 2) {
-        Player_SetTetherMode(p, 2, 0);
+    if (p->state != 2) {
+        Player_SetState(p, 2, 0);
         Player_PlayLocalSong(p->slot, 0x344);
     }
     Player_SetSecondaryActionFlags(p, 8);
-    p->tetherFrame++;
-    if (p->tetherFrame > 0xF) {
-        Player_SetTetherMode(p, 0, 0);
+    p->stateFrame++;
+    if (p->stateFrame > 0xF) {
+        Player_SetState(p, 0, 0);
         return;
     }
     Player_SetSecondaryActionFlags(p, 2);
-    if (p->tetherFrame >= 5 && p->tetherFrame <= 12)
+    if (p->stateFrame >= 5 && p->stateFrame <= 12)
         Player_SetSecondaryActionFlags(p, 1);
     Player_SetSecondaryActionFlags(p, 4);
     p->actionEighteenParameter = 0x174;

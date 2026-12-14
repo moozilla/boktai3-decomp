@@ -8,12 +8,12 @@ s32 Player_GetAdjustedMovementInterval(struct Player *);
 void LinkPlayer_SetScaledDirectionalVelocity(struct Player *, s32);
 void Player_UpdateActionFacingSide(struct Player *);
 void Player_PlayLocalSong(u32, s32);
-void Player_SetTetherMode(struct Player *, s32, s32);
+void Player_SetState(struct Player *, s32, s32);
 void Player_BeginWalk(struct Player *p)
 {
-    if (p->tetherMode != 1) {
+    if (p->state != 1) {
         p->footstepSide = 0;
-        Player_SetTetherMode(p, 1, 0);
+        Player_SetState(p, 1, 0);
     }
     p->statusFlags &= ~1;
     p->facing = Player_GetLinkedSmoothedDirection(p);

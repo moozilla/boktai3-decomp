@@ -19,11 +19,11 @@ void Player_UpdateScaleTransition(struct Player *p)
     p->statusFlags |= 0x1100;
     Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SHADOW | PLAYER_CONTROL_SUSPEND_COLLIDER |
                                   PLAYER_CONTROL_IGNORE_TERRAIN);
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
-            if (p->tetherFrame <= 63) {
-                sprite->scaleY = sprite->scaleX = 64 - p->tetherFrame;
-                p->tetherFrame++;
+            if (p->stateFrame <= 63) {
+                sprite->scaleY = sprite->scaleX = 64 - p->stateFrame;
+                p->stateFrame++;
             } else
                 Player_SetActionPhase(p, 1);
             break;
@@ -32,8 +32,8 @@ void Player_UpdateScaleTransition(struct Player *p)
             break;
         case 2:
             sprite->flags &= ~1;
-            if (++p->tetherFrame < 64) {
-                sprite->scaleY = sprite->scaleX = p->tetherFrame;
+            if (++p->stateFrame < 64) {
+                sprite->scaleY = sprite->scaleX = p->stateFrame;
             } else {
                 sprite->flags &= ~2;
                 ActorSequence_Begin(p, 0, 0);

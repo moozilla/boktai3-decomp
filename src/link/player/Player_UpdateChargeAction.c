@@ -3,7 +3,7 @@
 
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimationIndex(struct Player *, s32, s32);
-void Player_SetTetherMode(struct Player *, s32, s32);
+void Player_SetState(struct Player *, s32, s32);
 s32 Player_IsFlaggedBelowResourceLimit(struct Player *);
 void LinkPlayer_SetFacingActionOrigin(struct Player *);
 void Player_PlayLocalSong(s32, u32);
@@ -12,17 +12,17 @@ void LinkPlayer_EmitConvergingParticle(struct Player *, void *);
 
 void Player_UpdateChargeAction(struct Player *p)
 {
-    if (p->tetherMode != 7) {
-        Player_SetTetherMode(p, 7, 0);
+    if (p->state != 7) {
+        Player_SetState(p, 7, 0);
         p->actionVariant = 0;
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0), 0x40);
-            Player_SetTetherMode(p, 7, 1);
+            Player_SetState(p, 7, 1);
             break;
         case 1:
-            if (p->tetherFrame == 0) {
+            if (p->stateFrame == 0) {
                 if ((u8)(p->facing - 2) <= 4) {
                     p->facing = 4;
                     p->heading = 1;
@@ -33,21 +33,21 @@ void Player_UpdateChargeAction(struct Player *p)
                     p->side = 0;
                 }
                 LinkPlayer_SetFacingActionOrigin(p);
-                p->tetherFrame++;
+                p->stateFrame++;
             }
             p->effectOffsetZ = 15;
             if (Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 8), 0x40)) {
                 Player_PlayLocalSong(p->slot, 0xCB);
                 if (!(p->inputKeys->held & 1)) {
-                    Player_SetTetherMode(p, 7, 4);
+                    Player_SetState(p, 7, 4);
                 } else if (Player_IsFlaggedBelowResourceLimit(p)) {
                     Player_PlayLocalSong(p->slot, 0xD8);
                     p->chargeSoundActive = 1;
                     p->chargeCounter = 0;
-                    Player_SetTetherMode(p, 7, 2);
+                    Player_SetState(p, 7, 2);
                 } else {
                     p->chargeCounter = 0;
-                    Player_SetTetherMode(p, 7, 3);
+                    Player_SetState(p, 7, 3);
                 }
             }
             break;
@@ -69,11 +69,11 @@ void Player_UpdateChargeAction(struct Player *p)
             if (!(p->inputKeys->held & 1)) {
                 Player_StopLocalSong(p->slot, 0xD8);
                 p->chargeSoundActive = 0;
-                Player_SetTetherMode(p, 7, 4);
+                Player_SetState(p, 7, 4);
             } else if (!Player_IsFlaggedBelowResourceLimit(p)) {
                 Player_StopLocalSong(p->slot, 0xD8);
                 p->chargeSoundActive = 0;
-                Player_SetTetherMode(p, 7, 3);
+                Player_SetState(p, 7, 3);
             }
             break;
         case 3:
@@ -81,12 +81,12 @@ void Player_UpdateChargeAction(struct Player *p)
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 10), 0x40);
             p->effectOffsetZ = 30;
             if (!(p->inputKeys->held & 1)) {
-                Player_SetTetherMode(p, 7, 4);
+                Player_SetState(p, 7, 4);
             } else if (Player_IsFlaggedBelowResourceLimit(p)) {
                 Player_PlayLocalSong(p->slot, 0xD8);
                 p->chargeSoundActive = 1;
                 p->chargeCounter = 0;
-                Player_SetTetherMode(p, 7, 2);
+                Player_SetState(p, 7, 2);
             }
             break;
         case 4:
@@ -94,7 +94,7 @@ void Player_UpdateChargeAction(struct Player *p)
             if (Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 11), 0x40)) {
                 p->heading = p->facing;
                 p->side = 0;
-                Player_SetTetherMode(p, 0, 0);
+                Player_SetState(p, 0, 0);
             }
             break;
     }

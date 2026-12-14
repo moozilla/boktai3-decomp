@@ -32,8 +32,8 @@ void LinkPlayer_ResetToIdleState(struct Player *p)
         p->side = 0;
     }
     p->kind = 8;
-    p->tetherPhase = 0;
-    p->tetherFrame = 0;
+    p->statePhase = 0;
+    p->stateFrame = 0;
     p->positionResetValue = 0;
     p->actionRequest.latched = 0;
     LinkPlayer_FlushPendingEffects(p);

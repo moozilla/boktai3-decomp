@@ -437,7 +437,7 @@ void TetherActor_UpdateSegments(struct TetherActor *actor)
     u32 angle;
     s32 depthOffset;
     s32 i;
-    if ((*gPlayers)->tetherMode != 6) {
+    if ((*gPlayers)->state != 6) {
         for (i = 0, segment = actor->segments; i < 7; i++, segment++)
             segment->flags |= 1;
         return;
@@ -1923,19 +1923,19 @@ u32 TetherActor_SelectNextState(struct TetherActor *p)
         case 0:
         case 3:
         case 4:
-            if (gPlayers[0]->tetherMode == 6)
+            if (gPlayers[0]->state == 6)
                 return 1;
             return p->state;
         case 1:
-            if (gPlayers[0]->tetherMode == 6)
+            if (gPlayers[0]->state == 6)
                 return 1;
             return 0;
         case 0x10:
-            if (gPlayers[0]->tetherMode == 6)
+            if (gPlayers[0]->state == 6)
                 return 0x11;
             return p->state;
         case 0x11:
-            if (gPlayers[0]->tetherMode == 6)
+            if (gPlayers[0]->state == 6)
                 return 0x11;
             return 0x10;
     }
@@ -2798,11 +2798,11 @@ s32 TetherActor_Tick(struct TetherActor *actor)
         return 0;
     }
     if (actor->kind == 9 && actor->requestMode == 0 && actor->onActionScriptId == 0 &&
-        gPlayers[0] && gPlayers[0]->kind == 1 && gPlayers[0]->tetherMode != 24) {
+        gPlayers[0] && gPlayers[0]->kind == 1 && gPlayers[0]->state != 24) {
         Player_EnterKindFour(gPlayers[0]);
-        gPlayers[0]->tetherMode = 36;
-        gPlayers[0]->tetherPhase = 0;
-        gPlayers[0]->tetherFrame = 0;
+        gPlayers[0]->state = 36;
+        gPlayers[0]->statePhase = 0;
+        gPlayers[0]->stateFrame = 0;
     }
     actor->shakeX = 0;
     actor->shakeZ = 0;

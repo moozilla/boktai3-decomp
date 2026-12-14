@@ -21,8 +21,8 @@ void Player_EnterKindFour(struct Player *p)
         p->side = 0;
     }
     p->kind = 4;
-    p->tetherPhase = 0;
-    p->tetherFrame = 0;
+    p->statePhase = 0;
+    p->stateFrame = 0;
     p->positionResetValue = 0;
     p->actionRequest.latched = 0;
     gPlayerSolarActionPending = 0;

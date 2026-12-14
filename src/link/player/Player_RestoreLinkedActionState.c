@@ -6,7 +6,7 @@ void CellObject_Init(void *, void *);
 void Player_UpdateActionFacingSide(void *);
 u32 ActorVariant_GetTableValue(u32, u32);
 void Player_SetAnimationIndex(void *, u32, u32);
-void Player_SetTetherMode(void *, u32, u32);
+void Player_SetState(void *, u32, u32);
 // confidence=low: restores saved position and resource values while resetting the linked action state.
 void Player_RestoreLinkedActionState(struct Player *p)
 {
@@ -29,5 +29,5 @@ void Player_RestoreLinkedActionState(struct Player *p)
     p->facing = p->savedLinkFacing;
     Player_UpdateActionFacingSide(p);
     Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0), 64);
-    Player_SetTetherMode(p, 0, 0);
+    Player_SetState(p, 0, 0);
 }

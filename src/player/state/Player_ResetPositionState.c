@@ -8,7 +8,7 @@ s32 Player_ResetPositionState(struct Player *p, struct ContactPosition *position
 {
     if (p->kind != 1 || Player_ReadStatusBits(&p->statusFlags, 0x40000))
         return 0;
-    if (p->tetherMode != 0x1A)
+    if (p->state != 0x1A)
         ActorSequence_Begin(p, 0x1A, 0);
     p->body.position = *position;
     Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);

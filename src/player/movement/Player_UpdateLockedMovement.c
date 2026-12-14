@@ -36,15 +36,14 @@ void Player_UpdateLockedMovement(struct Player *p)
             }
         }
     } else if (Player_IsStatusBit3ActionActive(p->surface.flags)) {
-        if ((u8)(p->tetherMode - 1) <= 1 ||
-            (p->tetherMode == 6 && (s16)p->directionHistory[0] >= 0)) {
+        if ((u8)(p->state - 1) <= 1 || (p->state == 6 && (s16)p->directionHistory[0] >= 0)) {
             u32 angle;
             p->movementVelocityLocked = 1;
             p->lockedFacing = p->facing;
             angle = ((p->lockedFacing + 5) & 7) * 32;
             p->lockedVelocity.x = VanargandProjectile_Scale(gSineTable[(angle + 64) & 255] * 10);
             p->lockedVelocity.z = VanargandProjectile_Scale(gSineTable[angle] * 10);
-        } else if (p->tetherMode == 3 && p->tetherPhase == 5 && p->contactMagnitude) {
+        } else if (p->state == 3 && p->statePhase == 5 && p->contactMagnitude) {
             u32 angle;
             p->movementVelocityLocked = 1;
             p->lockedFacing = (p->facing + 4) & 7;

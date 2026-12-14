@@ -1203,12 +1203,12 @@ Source: `notes/staged-frontier-13_2026-12-07.md`, `notes/unreachable_2026-12-07.
 
 The three player movement updates (`Player_UpdateActionModeMovement`,
 `Player_UpdateInteractionMovement`, `Player_UpdateLinkModeMovement`) run
-`TABLE[player->tetherMode]` from the sequence tables 08610B70, 08610C0C and 08610D88. Row 16 is
+`TABLE[player->state]` from the sequence tables 08610B70, 08610C0C and 08610D88. Row 16 is
 `Player_UpdateChargedBurst` in the first and third (null in the second); it creates the charged
 burst effect (`ChargedBurst_Create` and its eleven callbacks and helpers). No code ever sets
-`tetherMode` (byte `Player + 0x457`) to 16: the 375 calls of `ActorSequence_Begin` and
-`Player_SetTetherMode` pass constants 0-15 and 17-38 (one passes the result of
-`Player_SelectRequestedActionMode`, which returns 2, 10, 11, 19 or `tetherMode` itself), and the
+`state` (byte `Player + 0x457`) to 16: the 375 calls of `ActorSequence_Begin` and
+`Player_SetState` pass constants 0-15 and 17-38 (one passes the result of
+`Player_SelectRequestedActionMode`, which returns 2, 10, 11, 19 or `state` itself), and the
 direct stores (`Countdown_Tick`, `TetherActor_Tick`, the dark generator, the link movement code,
 ...) store 0, 1, 4, 36 or 37. So the burst never appears on hardware; the effect looks like a cut
 attack (the tables keep its row). **Verified** by `tools/portcov/dead_code.py` group "player
@@ -2425,7 +2425,7 @@ nothing happens.
 
 * **Code.** `src/objects/coffin/tether_actor.c`, coffin state 17 (Django holds the coffin while it
   tries to walk away after the Pile Driver lets go: `PileDriver_WaitRigIdle` ->
-  `TetherActor_BeginDirectedState` -> states 15, 16, and 17 while `tetherMode == 6`). It does
+  `TetherActor_BeginDirectedState` -> states 15, 16, and 17 while `state == 6`). It does
   `actor->position = actor->targetPosition;` and then sets `moving` if `position` and
   `targetPosition` differ by more than 2 in x or z, which they cannot. Its twin for the ordinary
   drag, `TetherActor_UpdateFollowingState` (state 1), runs the same test first and copies x and z
@@ -2900,9 +2900,9 @@ nothing happens.
 ### L54. `Player_UpdateTargetMotion` (0814B1F8) and two cues: a phase counter advanced twice per frame
 
 * **Code.** In the return-flight phases (4 and 6) of `Player_UpdateTargetMotion` and phase 3 of
-  `PlayerCue_UpdateTargetDash` (081561EC), the not-yet-arrived arm does `tetherFrame++` and the
+  `PlayerCue_UpdateTargetDash` (081561EC), the not-yet-arrived arm does `stateFrame++` and the
   phase end does it again. The 0x59-frame timeout fires after about 45 frames, and the
-  `if (tetherFrame == 0)` start of the return animation (0x1A4/0x1A9) can only run on the arrival
+  `if (stateFrame == 0)` start of the return animation (0x1A4/0x1A9) can only run on the arrival
   frame. `PlayerCue_UpdateAlternateFormChange` (08152C3C) phase 4 increments at the top and in
   the `> 29` test (about 15 frames for 30) and restarts keyframes 0x1AB every frame in action
   mode 2; its sibling `PlayerCue_UpdateFormChange` increments once and guards the restart.
@@ -2934,7 +2934,7 @@ nothing happens.
 
 ### L57. `Player_BeginInterpolatedMovement` (08159C0C): tests sequence 0x18 for a 0x19 state
 
-* **Code.** `if (tetherMode != 0x18) Player_InitState25(p);` but `Player_InitState25` begins
+* **Code.** `if (state != 0x18) Player_InitState25(p);` but `Player_InitState25` begins
   sequence 0x19, and `Player_ApplyInterpolatedMovement` and `Player_EndState25` return -1 unless
   the mode is 0x19. The 0x18 test matches `Player_BeginPositionRequest`, which it resembles. A
   player already in sequence 0x18 is not moved to 0x19, and the follow-up calls fail; one already

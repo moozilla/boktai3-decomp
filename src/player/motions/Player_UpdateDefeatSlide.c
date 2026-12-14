@@ -46,7 +46,7 @@ void Player_UpdateDefeatSlide(struct Player *p)
         p->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
             p->kindTwoAttachment, &p->body, p->kindTwoAttachmentDescriptor, 0x7F, 0, 0, 0, 0);
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             angle = ((p->facing + 1) & 7) << 5;
             value = gSineTable[(angle + 64) & 255] * p->directionFrame;
@@ -68,19 +68,19 @@ void Player_UpdateDefeatSlide(struct Player *p)
             }
             break;
         case 2:
-            if (++p->tetherFrame > 15) {
+            if (++p->stateFrame > 15) {
                 gEngineFlags |= 0x400;
                 Player_SetActionPhase(p, 3);
             }
             break;
         case 3:
-            if (++p->tetherFrame > 15)
+            if (++p->stateFrame > 15)
                 p->animation.attribute1A = 1;
             break;
         case 4:
-            if ((p->tetherFrame & 7) >= 7 - (p->tetherFrame >> 3))
+            if ((p->stateFrame & 7) >= 7 - (p->stateFrame >> 3))
                 Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_HIDE_SHADOW);
-            if (++p->tetherFrame > 55)
+            if (++p->stateFrame > 55)
                 Player_SetActionPhase(p, 5);
             break;
         case 5:

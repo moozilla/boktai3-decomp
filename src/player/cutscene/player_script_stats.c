@@ -48,7 +48,7 @@ s32 ScriptActor_GetFacingFromScript(void)
     struct Player *player = actor;
     if (actor == NULL)
         return gGameState->facing;
-    if (actor->tetherMode == 4 || actor->tetherMode == 5)
+    if (actor->state == 4 || actor->state == 5)
         return (player->coordinateAxis + 4) & 7;
     return actor->facing;
 }

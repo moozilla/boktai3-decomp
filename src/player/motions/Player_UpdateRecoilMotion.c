@@ -46,25 +46,25 @@ void Player_UpdateRecoilMotion(struct Player *p)
     if (p->directionFrame) {
         if (p->terrainClampBlocked) {
             ApproachTerrainTarget(p);
-            if (p->tetherFrame <= 5) {
-                if (!(p->tetherFrame & 1)) {
+            if (p->stateFrame <= 5) {
+                if (!(p->stateFrame & 1)) {
                     Sound_PlaySong(0x191);
                     RecoilPuff_Spawn(&p->body.position);
                 }
-                p->tetherFrame++;
+                p->stateFrame++;
             }
         } else if (p->terrainRecoveryActive) {
             ApproachTerrainTarget(p);
-            if (p->tetherFrame <= 5) {
-                if (!(p->tetherFrame & 1)) {
+            if (p->stateFrame <= 5) {
+                if (!(p->stateFrame & 1)) {
                     Sound_PlaySong(0x191);
                     SparkParticle_Spawn(&p->body.position, 1, 0, 0, 0, 12, 2, 2);
                 }
-                p->tetherFrame++;
+                p->stateFrame++;
             }
         } else if (p->actionActive489) {
             ApproachTerrainTarget(p);
-            p->tetherFrame++;
+            p->stateFrame++;
         } else {
             s32 angle = ((p->facing + 5) & 7) << 5;
             p->body.motion.x =

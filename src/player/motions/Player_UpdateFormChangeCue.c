@@ -53,7 +53,7 @@ void Player_UpdateFormChangeCue(struct Player *p)
     if (gEngineFlags & 0x1000)
         Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
     Player_AddStatusFlags(p, 0x100000);
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0: {
             struct ContactPosition v;
             if ((u8)(p->facing - 2) <= 4) {
@@ -99,7 +99,7 @@ void Player_UpdateFormChangeCue(struct Player *p)
             }
             break;
         case 2:
-            if ((p->tetherFrame & 7) < 7 - (p->tetherFrame >> 2))
+            if ((p->stateFrame & 7) < 7 - (p->stateFrame >> 2))
                 Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 10), 64, 1);
             else if (p->actionMode != 1) {
                 Anim_SetKeyframes(&p->animation, p->animationData, 0xE4, 0, 0);
@@ -109,7 +109,7 @@ void Player_UpdateFormChangeCue(struct Player *p)
             if ((p->actionEighteenDuration += 3) > 32)
                 p->actionEighteenDuration = 32;
             p->effectOffsetZ = 30;
-            if (++p->tetherFrame > 19) {
+            if (++p->stateFrame > 19) {
                 if (p->actionMode != 1) {
                     p->actionMode = 1;
                     p->statHundredths = 0;
@@ -123,11 +123,11 @@ void Player_UpdateFormChangeCue(struct Player *p)
             }
             break;
         case 3:
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 Sound_PlaySong(0x192);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 10), 64, 1);
             p->effectOffsetZ = 30;
-            if (++p->tetherFrame > 15)
+            if (++p->stateFrame > 15)
                 Player_SetActionPhase(p, 4);
             break;
         case 4:
@@ -145,10 +145,10 @@ void Player_UpdateFormChangeCue(struct Player *p)
                     }
                 }
             } else {
-                if (!p->tetherFrame)
+                if (!p->stateFrame)
                     Anim_SetKeyframes(&p->animation, p->animationData, 0xE4, 1, 0);
                 Anim_Step(&p->animation, p->animationData);
-                if (++p->tetherFrame > 29) {
+                if (++p->stateFrame > 29) {
                     Player_UpdateFacingSide(p);
                     ActorSequence_Begin(p, 0, 0);
                     if (p->kind == 2) {

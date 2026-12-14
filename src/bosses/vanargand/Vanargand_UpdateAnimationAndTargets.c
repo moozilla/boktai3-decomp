@@ -49,7 +49,7 @@ void Vanargand_UpdateAnimationAndTargets(struct VanargandPairAttack *p)
         }
     }
     if ((u32)p->base.playerDistances[0] <= 0x3FFFF) {
-        if (p->base.players[0]->tetherMode != 24)
+        if (p->base.players[0]->state != 24)
             p->proximityTimer++;
     } else {
         p->proximityTimer = 0;

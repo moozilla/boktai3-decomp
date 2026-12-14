@@ -50,7 +50,7 @@ u32 Player_ApplyContact(struct Player *p, struct ContactCollider *source,
         p->contactActionTag = 0;
     } else {
         p->contactActionTag = 0xE6;
-        if (p->actionMode == 4 && p->tetherMode == 0xE) {
+        if (p->actionMode == 4 && p->state == 0xE) {
             p->modeChangePending = 1;
             p->pendingActionMode = 1;
         }
@@ -69,7 +69,7 @@ u32 Player_ApplyContact(struct Player *p, struct ContactCollider *source,
         if (Player_ReadStatusBits(&source->reactionFlags, 0x40000))
             LinkPlayer_FlushPendingEffects(p);
     } else {
-        if ((Player_IsInSceneMode(p, 5)) || p->tetherMode == 2 || p->actionMode == 4)
+        if ((Player_IsInSceneMode(p, 5)) || p->state == 2 || p->actionMode == 4)
             shift++;
         if (Player_ReadStatusBits(&source->reactionFlags, 4)) {
             if (!(target->costFlags & 2)) {

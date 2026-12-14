@@ -84,9 +84,9 @@ void Player_SetDirectionalVelocity(struct Player *player, s32 speed)
 void ActorSequence_Begin(struct Player *actor, u32 sequence, u32 variant)
 {
     actor->unk45C = 1;
-    actor->tetherMode = sequence;
-    actor->tetherPhase = variant;
-    actor->tetherFrame = 0;
+    actor->state = sequence;
+    actor->statePhase = variant;
+    actor->stateFrame = 0;
 }
 
 u32 Player_ConsumeStateEntry(struct Player *player)
@@ -100,8 +100,8 @@ u32 Player_ConsumeStateEntry(struct Player *player)
 
 void Player_SetActionPhase(struct Player *player, u8 phase)
 {
-    player->tetherPhase = phase;
-    player->tetherFrame = 0;
+    player->statePhase = phase;
+    player->stateFrame = 0;
 }
 
 void Player_SetPendingCallback(struct Player *player, void (*callback)(struct Player *))
@@ -200,7 +200,7 @@ void Player_ApplyContactResponse(struct Player *player, struct ContactCollider *
         player->facing = ActorDirection_ComputeRelativeCardinal(source, target);
         return;
     }
-    if (player->tetherMode == 5) {
+    if (player->state == 5) {
         target->flags |= 4;
         target->responseParameter = 0;
         return;

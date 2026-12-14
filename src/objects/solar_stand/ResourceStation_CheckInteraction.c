@@ -31,7 +31,7 @@ void ResourceStation_CheckInteraction(struct ResourceStation *station)
             if (station->player->actionMode == 5)
                 return;
             if (station->player->modeChangePending || !(station->player->inputKeys->pressed & 1) ||
-                station->player->tetherMode != 7)
+                station->player->state != 7)
                 return;
             Player_BeginResourceStationInteraction(station->player, (void *)&station->triggerPosition,
                                                    station->interactionVariant);

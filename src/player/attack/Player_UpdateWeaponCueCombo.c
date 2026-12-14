@@ -37,15 +37,15 @@ void Player_UpdateWeaponCueCombo(struct Player *p)
     ActionRecord_CopyFromEntry(p->statModifierContext.actionEntry, &info);
     record = &gWeaponCueRecords[info.cueIndex];
     Player_AddControlFlags(p, PLAYER_CONTROL_SHOW_ACTION_DISPLAY);
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0: {
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 Player_SelectActionVariant(p);
             if (Player_SetAnimation(p, Player_SelectActionCue(p), record->speed, 2)) {
                 p->actionResetCounter = 0;
                 Player_SetActionPhase(p, 1);
             }
-            p->tetherFrame++;
+            p->stateFrame++;
             FrameDisplay_UpdateSprite(p->actionDisplay);
             break;
         }
@@ -57,13 +57,13 @@ void Player_UpdateWeaponCueCombo(struct Player *p)
                 Player_InitializeActionContact(p);
                 Player_SetActionPhase(p, 2);
             } else
-                p->tetherFrame++;
+                p->stateFrame++;
             break;
 
         case 2:
             phase = &record->phases[p->actionResetCounter];
             Player_SetAnimation(p, Player_SelectActionCue(p), record->speed, 2);
-            if (++p->tetherFrame > phase->delay) {
+            if (++p->stateFrame > phase->delay) {
                 InvalidatePreviousAnimation(p);
                 Player_SetActionPhase(p, 3);
             }
@@ -74,14 +74,14 @@ void Player_UpdateWeaponCueCombo(struct Player *p)
 
         case 3: {
             phase = &record->phases[p->actionResetCounter];
-            if (!p->tetherFrame) {
+            if (!p->stateFrame) {
                 s32 cost = Player_UpdateStatThreshold(p);
                 if (p->energy <= cost)
                     p->energy = 0;
                 else
                     p->energy -= cost;
             }
-            p->tetherFrame++;
+            p->stateFrame++;
             p->statModifierContext.contactParameter = 10;
             if (p->inputKeys->pressed & 2)
                 p->statModifierContext.bufferedAttack = 1;
@@ -102,16 +102,16 @@ void Player_UpdateWeaponCueCombo(struct Player *p)
 
         case 4:
             phase = &record->phases[p->actionResetCounter];
-            p->tetherFrame++;
+            p->stateFrame++;
             Player_SetAnimation(p, Player_SelectActionCue(p), phase->speed, 2);
-            if (p->tetherFrame > phase->releaseDuration)
+            if (p->stateFrame > phase->releaseDuration)
                 Player_SetActionPhase(p, 5);
             break;
 
         case 5:
             p->statModifierContext.bufferedAttack = 0;
             if (Player_SetAnimation(p, Player_SelectActionCue(p), record->speed, 2) ||
-                p->tetherFrame > 30) {
+                p->stateFrame > 30) {
                 ActorSequence_Begin(p, 0, 0);
                 p->actionResetCounter = 0;
             }

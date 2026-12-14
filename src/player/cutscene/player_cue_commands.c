@@ -224,7 +224,7 @@ void PlayerCue_Motion7(struct Player *player, u32 variant, u32 parameter)
 
 void PlayerCue_Motion7End(struct Player *player, u32 parameter)
 {
-    if (player->kind == 2 && player->tetherMode == 7 && player->tetherPhase != 0) {
+    if (player->kind == 2 && player->state == 7 && player->statePhase != 0) {
         player->cueParameter = parameter;
         Player_EnterKindTwo(player);
         ActorSequence_Begin(player, 7, 3);
@@ -363,9 +363,9 @@ void PlayerCue_Motion30(struct Player *player, s32 facing, u32 speed, u32 varian
 
 void PlayerCue_Motion30End(struct Player *player, u32 parameter)
 {
-    if (player->kind == 2 && player->tetherMode == 0x1e && player->tetherPhase == 5) {
+    if (player->kind == 2 && player->state == 0x1e && player->statePhase == 5) {
         player->cueParameter = parameter;
-        player->tetherPhase = 4;
+        player->statePhase = 4;
         Player_EnterKindTwo(player);
     }
 }
@@ -606,24 +606,24 @@ void PlayerCue_BeginModeSeven(struct Player *player, s32 mode)
         player->targetFacing = 1;
         Player_UpdateFacingSide(player);
         player->heading--;
-        player->tetherPhase = 0;
+        player->statePhase = 0;
     } else if (mode == 1) {
         player->targetFacing = 5;
         Player_UpdateFacingSide(player);
         player->heading--;
-        player->tetherPhase = 0;
+        player->statePhase = 0;
     } else if (mode == 2) {
         player->cuePhase = 0;
-        player->tetherPhase = 5;
+        player->statePhase = 5;
     } else if (mode == 3) {
         player->targetFacing = 3;
         Player_UpdateFacingSide(player);
         player->heading--;
-        player->tetherPhase = 0;
+        player->statePhase = 0;
     } else
         return;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 7, player->tetherPhase);
+    ActorSequence_Begin(player, 7, player->statePhase);
     player->triggerAnimationCallback = PlayerCue_UpdateTurningPalette;
 }
 
@@ -951,10 +951,10 @@ void Player_ConfigureAttachmentEffect(struct Player *player, u32 action, s32 val
 
 void PlayerCue_ReleaseControl(struct Player *player)
 {
-    if (player->tetherMode != 6)
-        player->tetherMode = 0;
-    player->tetherPhase = 0;
-    player->tetherFrame = 0;
+    if (player->state != 6)
+        player->state = 0;
+    player->statePhase = 0;
+    player->stateFrame = 0;
     if (player->kindTwoEntered != 0)
         player->kindTwoEntered = 0;
     player->kind = 1;

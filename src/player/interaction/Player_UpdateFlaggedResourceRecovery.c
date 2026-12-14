@@ -16,13 +16,13 @@ void Player_UpdateFlaggedResourceRecovery(struct Player *p)
     if (Player_ConsumeStateEntry(p)) {
         p->actionVariant = 0;
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0), 64, 1);
             Player_SetActionPhase(p, 1);
             break;
         case 1:
-            if (p->tetherFrame == 0) {
+            if (p->stateFrame == 0) {
                 if ((u8)(p->facing - 2) <= 4) {
                     p->facing = 4;
                     p->heading = 1;
@@ -33,7 +33,7 @@ void Player_UpdateFlaggedResourceRecovery(struct Player *p)
                     p->side = 0;
                 }
                 Player_SetActionOrigin(p);
-                ++p->tetherFrame;
+                ++p->stateFrame;
             }
             p->effectOffsetZ = 15;
             if (!Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 8), 64, 1)) {

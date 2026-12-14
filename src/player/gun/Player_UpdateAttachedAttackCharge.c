@@ -43,7 +43,7 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
         p->statModifierContext.attachedEntry = -1;
         Player_SetPendingCallback(p, Player_ReleaseActionEffectOnExit);
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x26), 64, 1)) {
                 p->statModifierContext.chargeDuration = 60;
@@ -52,13 +52,13 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
             }
             break;
         case 1:
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 Sound_PlaySong(0x1F7);
             if (p->inputKeys->held & 2) {
                 Player_UpdateAttackFacing(p);
                 Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x27), 64, 1);
             }
-            if (++p->tetherFrame > 6) {
+            if (++p->stateFrame > 6) {
                 p->statModifierContext.chargeTier = 0;
                 p->contactMagnitude = 0;
                 if (p->energy <= 2) {
@@ -83,7 +83,7 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
             Player_UpdateAttachedEntryPosition(p);
             break;
         case 2:
-            if (++p->tetherFrame == 6)
+            if (++p->stateFrame == 6)
                 Sound_PlaySong(0x1F4);
             if (!(p->inputKeys->held & 2))
                 FireCharge(p);
@@ -146,7 +146,7 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
                 p->body.motion.x = -scale(gSineTable[(ang + 64) & 255] * n);
                 p->body.motion.z = -scale(p->contactMagnitude * gSineTable[ang]);
                 p->contactMagnitude = p->contactMagnitude * 3 >> 2;
-            } else if (++p->tetherFrame > 4)
+            } else if (++p->stateFrame > 4)
                 Player_SetActionPhase(p, 6);
             break;
         case 6:
@@ -156,15 +156,15 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.attachedEntry = -1;
                 p->statModifierContext.bufferedAttack = 0;
-                p->tetherPhase = 1;
-            } else if (++p->tetherFrame > 14) {
+                p->statePhase = 1;
+            } else if (++p->stateFrame > 14) {
                 p->statModifierContext.bufferedAttack = 0;
                 Player_SetActionPhase(p, 7);
             }
             break;
         case 7:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x26), 64, 1);
-            if (++p->tetherFrame > 4)
+            if (++p->stateFrame > 4)
                 ActorSequence_Begin(p, 0, 0);
             break;
     }

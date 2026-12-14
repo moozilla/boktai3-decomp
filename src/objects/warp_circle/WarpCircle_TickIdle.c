@@ -13,8 +13,8 @@ void WarpCircle_TickIdle(struct WarpCircle *actor)
         actor->interactionDelay++;
     if (WarpCircle_IsPlayerNearby(actor)) {
         if (!actor->interactionEnabled) {
-            if (Flags_MaskedWord(1, gPlayerSlotStatus) && gPlayers[0]->tetherMode != 0x1D &&
-                gPlayers[0]->tetherMode != 0x1E && (gPadState[0].pressed & A_BUTTON))
+            if (Flags_MaskedWord(1, gPlayerSlotStatus) && gPlayers[0]->state != 0x1D &&
+                gPlayers[0]->state != 0x1E && (gPadState[0].pressed & A_BUTTON))
                 Sound_PlaySong(0x124);
         } else {
             if (actor->proximityState != 1) {
