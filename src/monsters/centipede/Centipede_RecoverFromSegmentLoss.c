@@ -43,7 +43,7 @@ u32 Centipede_RecoverFromSegmentLoss(struct ChaseActor *actor)
         u16 value = actor->base.colliderA.responseValue + 30;
         actor->base.colliderA.responseValue = value;
     }
-    body->unknown8F4 = 16;
+    body->pulseSoundDelay = 16;
     ClearWord(&actor->base.statusFlags, ~0x100000);
     ClearHalf(MotionFlags(actor), ~1);
     count = Div(actor->base.health, body->healthPerSegment);

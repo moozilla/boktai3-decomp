@@ -46,7 +46,7 @@ struct TentacleBody {
     u8 wanderAttempts, wanderDirection, spreadStage, healthPerSegment;
     s32 pendingImpulse;
     struct TentacleAnimationSegment *impulseSegment;
-    u16 unknown8F4;
+    u16 pulseSoundDelay; /* frames before the recovery pulse sound starts (ActorTrail_UpdateTimedScale) */
     u8 unknown8F6[2];
     struct CentipedeRoute route; /* +8f8 */
     u8 unknown90C[0x18];
@@ -67,7 +67,7 @@ void SceneActorPalette_ClearCompletedTransitions(void);
 void CentipedeBody_RestartSegmentAnimations(struct TentacleBody *body, s32 kind, s32 row, s32 mirrored);
 void CentipedeBody_UpdateSpreadRelease(struct ChaseActor *actor, s32 frame);
 void CentipedeBody_UpdateChargeSpread(struct ChaseActor *actor, s32 frame);
-void ActorTrail_ApplyAngularOffsets(void *, s32, s32, s32);
+void ActorTrail_ApplyAngularOffsets(struct ChaseActor *actor, s32 magnitude, s32 angleStep, s32 mode);
 void CentipedeBody_BeginDirectedAttack(struct ChaseActor *actor);
 void CentipedeBody_UpdateAttackRecovery(struct ChaseActor *actor, s32 frame);
 void SceneActor_AimArcAtPlayer(void *);

@@ -45,7 +45,7 @@ void CentipedeBody_InitSegmentAnimations(struct ChaseActor *actor, s32 animId, u
         }
         segment->owner = body;
         if (first == 0) {
-            segment->startPhase = i * 0x18;
+            segment->swayAngle = i * 0x18;
             {
                 u32 status = 2;
                 status |= segment->animation.status;

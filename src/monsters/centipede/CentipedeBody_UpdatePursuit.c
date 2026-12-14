@@ -22,9 +22,6 @@ static inline u8 Take(u8 *p)
     return 0;
 }
 
-struct SavedPair {
-    u32 x, z;
-};
 void Centipede_ResetOscillation(void *);
 s32 Callback_InvokeActor(void *, void *);
 void Anim_SetDurationScale(void *, u32);

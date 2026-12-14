@@ -27,7 +27,7 @@ struct TentacleAnimationSegment {
     struct TentacleSegmentAnimation animation;
     u8 impulseHeading;
     u8 wavePhase;  /* sine index of the sideways wave (Centipede_UpdateSegmentWave) */
-    u8 startPhase; /* written i * 0x18 at creation (CentipedeBody_InitSegmentAnimations); no reader found */
+    u8 swayAngle;  /* sine index of the sway (ActorTrail_ApplyAngularOffsets); 0x18 apart at creation */
     u8 unknown10B[9];
     struct ContactPosition targetPosition;
     struct ContactPosition offset;
