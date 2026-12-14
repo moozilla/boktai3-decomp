@@ -115,7 +115,7 @@ u32 Route_GetCurrentPointFacing(struct SceneActorRouteCursor *cursor)
     return cursor->point->nodeAndFacing >> 8;
 }
 
-u32 Route_GetCurrentPointNodeId(struct SceneActorRouteCursor *cursor)
+u32 Route_GetCurrentPointWait(struct SceneActorRouteCursor *cursor)
 {
     return cursor->point->nodeAndFacing & 255;
 }

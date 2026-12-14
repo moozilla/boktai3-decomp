@@ -2,7 +2,6 @@
 #include "scene/actor/scene_actor_status.h"
 #include "global.h"
 #include "scene/actor/scene_actor_control_phase.h"
-u16 SceneActorRoute_GetStepDuration(void *);
 void SceneActorRoute_AdvanceActorPoint(void *, void *);
 void SceneActorRoute_UpdateTimedPhase(struct ChaseActor *actor)
 {
@@ -10,7 +9,7 @@ void SceneActorRoute_UpdateTimedPhase(struct ChaseActor *actor)
     void *route = actor->base.body.currentRoute;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, group->routePhaseCallback, 5);
-        group->field5C6 = Route_GetCurrentPointNodeId(route);
+        group->field5C6 = Route_GetCurrentPointWait(route);
     }
     if ((s16)group->field5C6 > 0)
         group->field5C6--;

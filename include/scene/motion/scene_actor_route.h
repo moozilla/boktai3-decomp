@@ -9,10 +9,14 @@ struct SceneActorRouteDefinition {
 };
 struct SceneActorRoutePoint {
     s16 x, z;
-    u16 nodeAndFacing; /* low byte: node ID; high byte: facing */
+    /* low byte: frames a route follower waits at the point (Route_GetCurrentPointWait; NPC
+     * code reads it as a node id); high byte: facing */
+    u16 nodeAndFacing;
     u8 attributes, unknown7;
 };
 struct SceneActorRouteCursor {
+    /* unknown3: frames waited at the current point, counted up to Route_GetCurrentPointWait
+     * and reset by Route_Start/Route_AdvancePoint (renaming it touches the monster units) */
     u8 routeId, parameterB, pointIndex, unknown3;
     struct SceneActorRouteDefinition *definition;
     struct SceneActorRoutePoint *point;

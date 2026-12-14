@@ -10396,7 +10396,7 @@ addr,name,mode,confidence,source,notes
 0821E7C4,Path_GetPointActionKind,thumb,low,decomp,Read high attribute nibble selecting arrival behavior
 0821E7D0,Route_GetCurrentPointXZ,thumb,low,decomp,Copy current point X/Z coordinates
 0821E7DC,Route_GetCurrentPointFacing,thumb,low,src-alias,Reads the facing parameter from the route's current point
-0821E7E4,Route_GetCurrentPointNodeId,thumb,low,src-alias,Reads the node ID parameter from the route's current point
+0821E7E4,Route_GetCurrentPointWait,thumb,low,src-alias,The current point's wait in frames (low byte of nodeAndFacing; route followers wait this long at the point)
 0821E7EC,Path_GetPointPositionById,thumb,low,src-alias,Resolves a path ID and point index into XYZ or clears XYZ on failure
 0821E820,Path_GetPointFacingById,thumb,low,decomp,Resolve path and point IDs to facing
 0821E840,Path_GetPointNodeIdById,thumb,low,decomp,Resolve path and point IDs to node ID

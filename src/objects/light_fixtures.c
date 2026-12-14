@@ -184,7 +184,7 @@ void LightFixture_UpdateRouteMotion(struct PooledInteractable *slot)
                                                       slot->range, slot->speed);
         if (arrived) {
             Route_AdvancePoint(route);
-            slot->delay = Route_GetCurrentPointNodeId(route);
+            slot->delay = Route_GetCurrentPointWait(route);
         }
         position->x += step.x;
         slot->drawable.position.z += step.z;
@@ -321,7 +321,7 @@ s32 LightFixture_ScriptCreate(void)
         if (!Route_Start(&slot->route, route, point, mode))
             return -1;
         slot->motion = 1;
-        slot->delay = Route_GetCurrentPointNodeId(&slot->route);
+        slot->delay = Route_GetCurrentPointWait(&slot->route);
         slot->speed = Script_GetValue();
         slot->range = Script_GetValue();
         Path_GetPointPosition(&position, slot->route.current, 0);
