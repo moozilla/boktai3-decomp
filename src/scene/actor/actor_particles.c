@@ -20,13 +20,13 @@ void Actor_ClampMovementSpeed(struct ActorStats *actor)
 
 static s8 sActorSpriteDepthOffsets[] = {-4, 2, -2, -6};
 
-void Actor_SetSpriteDepthOffsets(struct CharacterPreviewModel *model, s32 d)
+void Actor_SetSpriteDepthOffsets(struct CharacterPreviewModel *model, s32 depth)
 {
     s32 i;
     for (i = 0; i < 3; i++)
-        model->view.parts[i].z = sActorSpriteDepthOffsets[i] + d;
-    model->view.parts[3].z = sActorSpriteDepthOffsets[3] + d;
-    model->view.parts[4].z = sActorSpriteDepthOffsets[3] + d;
+        model->view.parts[i].z = sActorSpriteDepthOffsets[i] + depth;
+    model->view.parts[3].z = sActorSpriteDepthOffsets[3] + depth;
+    model->view.parts[4].z = sActorSpriteDepthOffsets[3] + depth;
 }
 
 /* tentative: positions sprite parts, easing two toward terrain clearance */
@@ -160,10 +160,13 @@ void ActorParticles_EmitOffsetBurst(void *actor)
 
 /* tentative: spawns a jittered pair of particles moving left and right */
 
+/* The coffin bike's motion (struct CoffinBikeMotion): these two bytes are its
+ * style.adjustedC and style.parameterD; layer and animationOffset say only how this function
+ * uses them (low confidence). */
 struct SideBurstActor {
     u8 pad0[0x4a];
-    u8 field4A;
-    u8 field4B;
+    u8 layer;
+    u8 animationOffset;
 };
 
 u32 ActorEffect_SpawnAtActorPos(struct SideBurstActor *, struct ContactPackedVector *,
@@ -173,24 +176,24 @@ u32 ActorEffect_SpawnAtActorPos(struct SideBurstActor *, struct ContactPackedVec
 /* Spawns two 0x3D99 particles from the actor: a shared jittered base offset
    (y = -32) and two velocity offsets, one leftward then one rightward (tentative). */
 
-void ActorParticles_SpawnSideBurst(struct SideBurstActor *p)
+void ActorParticles_SpawnSideBurst(struct SideBurstActor *actor)
 {
-    struct ContactPackedVector a, b;
-    u32 anim = p->field4B + 0x378;
+    struct ContactPackedVector offset, velocity;
+    u32 anim = actor->animationOffset + 0x378;
     u8 layer;
-    a.x = (ActorParticles_NextRandom() & 31) - 7;
-    a.y = -32;
-    a.z = 0;
-    b.x = -(ActorParticles_NextRandom() & 3) - 3;
-    b.y = -(ActorParticles_NextRandom() & 7) - 3;
-    b.z = (ActorParticles_NextRandom() & 7) - 3;
-    layer = p->field4A;
-    ActorEffect_SpawnAtActorPos(p, &a, &b, 0x3d99, 0, layer, 1, 0, 0, anim, 0x30, 1, 0, 2, 6);
-    b.x = (ActorParticles_NextRandom() & 3) + 2;
-    b.y = -(ActorParticles_NextRandom() & 7) - 2;
-    b.z = (ActorParticles_NextRandom() & 7) - 3;
-    layer = p->field4A;
-    ActorEffect_SpawnAtActorPos(p, &a, &b, 0x3d99, 0, layer, 1, 0, 0, anim, 0x30, 1, 0, 2, 6);
+    offset.x = (ActorParticles_NextRandom() & 31) - 7;
+    offset.y = -32;
+    offset.z = 0;
+    velocity.x = -(ActorParticles_NextRandom() & 3) - 3;
+    velocity.y = -(ActorParticles_NextRandom() & 7) - 3;
+    velocity.z = (ActorParticles_NextRandom() & 7) - 3;
+    layer = actor->layer;
+    ActorEffect_SpawnAtActorPos(actor, &offset, &velocity, 0x3d99, 0, layer, 1, 0, 0, anim, 0x30, 1, 0, 2, 6);
+    velocity.x = (ActorParticles_NextRandom() & 3) + 2;
+    velocity.y = -(ActorParticles_NextRandom() & 7) - 2;
+    velocity.z = (ActorParticles_NextRandom() & 7) - 3;
+    layer = actor->layer;
+    ActorEffect_SpawnAtActorPos(actor, &offset, &velocity, 0x3d99, 0, layer, 1, 0, 0, anim, 0x30, 1, 0, 2, 6);
 }
 
 struct ActorParticleEmitter {
@@ -235,20 +238,20 @@ struct LowResourceColorEffect {
     u8 interval, unknown1, speed, enabled;
 };
 
-void Character_SetLowResourceColorEffect(struct LowResourceColorEffect *effect, struct State *s)
+void Character_SetLowResourceColorEffect(struct LowResourceColorEffect *effect, struct State *resource)
 {
-    s32 highThreshold = Div(s->limit * 6, 10);
-    s32 middleThreshold = Div(s->limit * 4, 10);
-    s32 lowThreshold = Div(s->limit * 2, 10);
-    if (s->value <= lowThreshold) {
+    s32 highThreshold = Div(resource->limit * 6, 10);
+    s32 middleThreshold = Div(resource->limit * 4, 10);
+    s32 lowThreshold = Div(resource->limit * 2, 10);
+    if (resource->value <= lowThreshold) {
         effect->interval = 20;
         effect->speed = 2;
         effect->enabled = 1;
-    } else if (s->value <= middleThreshold) {
+    } else if (resource->value <= middleThreshold) {
         effect->interval = 40;
         effect->speed = 2;
         effect->enabled = 1;
-    } else if (s->value <= highThreshold) {
+    } else if (resource->value <= highThreshold) {
         effect->interval = 60;
         effect->speed = 1;
         effect->enabled = 1;
