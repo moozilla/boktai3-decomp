@@ -65,7 +65,7 @@ Effects: [SPRITE_EFFECT_*](SPRITE_EFFECT_CONTROLLER.md),
 [MOTION_0818](MOTION_0818.md), [ANIMATION_081E](ANIMATION_081E.md),
 [BACKGROUND_CONTROLLERS](BACKGROUND_CONTROLLERS.md). Report grouping of all of
 these: [REPORT_SUBSYSTEMS](REPORT_SUBSYSTEMS.md). Bosses (`docs/bosses/`, one per boss: objects,
-state machine, attacks, damage): [Ratatosk](bosses/ratatosk.md).
+state machine, attacks, damage): [Ratatosk](bosses/ratatosk.md), [Hresvelgr](bosses/hresvelgr.md).
 
 **Assets and data.** [ASSETS](ASSETS.md) (resource archives, sprites, stages,
 enemies, areas and the Studio World page) · [DATA](DATA.md) (decoded data

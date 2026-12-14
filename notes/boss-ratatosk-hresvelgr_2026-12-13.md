@@ -22,6 +22,19 @@ Done for Ratatosk:
 * Census `src/bosses/ratatosk`: before 26 clean / 123 minor / 23 hard; now
   123 / 38 / 11.
 
+Done for Hresvelgr:
+
+* `struct HresvelgrTravelActor` opens with `struct Task`, the 0x30 gap and the
+  `SceneActorBody` (was `pad0[0x51]` plus loose facing/position/velocity);
+  `target`, `savedPosition`, `origin` are `ContactPosition` like the body's.
+* `enum HresvelgrMove` (38 moves) used at every request; 32 functions renamed
+  (numbered and borrowed-prefix names).
+* `docs/bosses/hresvelgr.md` written and listed in `docs/INDEX.md`.
+* Census `src/bosses/hresvelgr`: before 81 / 120 / 33; now 145 / 62 / 27.
+
+Linter (whole tree, `tools/concessions.py --summary`): 3 errors, 4,989 warnings
+before and after (no rise).
+
 Not done:
 
 * Ratatosk: 11 hard functions left (`tools/readability.py --list
@@ -33,13 +46,19 @@ Not done:
   `proximity_*`, `scene_distance_entry_layout.h`, ...) still want folding into
   `struct Ratatosk`.
 * No RatatoskFlags enum yet: bit meanings are in the doc's damage section.
-* Hresvelgr not started: `HresvelgrTravelActor` (`include/bosses/hresvelgr/
-  hresvelgr_travel.h`) opens with `pad0[0x51]`; from the offsets it is a Task
-  (0x18), a gap, then the SceneActorBody (direction 0x51, position 0x54,
-  velocity 0x5C), the same head as Ratatosk. Start there.
+* Hresvelgr: no behavior enum yet (the doc's behavior table has the 12
+  behaviors; `Hresvelgr_SelectNextBehavior`'s tables would use it, but that unit
+  sees the boss as `struct OffsetActor`). Fold the views
+  (`offset_actor_layout.h`, `struct StateActor`, `struct ColliderActor`,
+  `struct SceneMover`, `struct ActorReaction`) into `struct HresvelgrTravelActor`;
+  27 hard functions remain. Move names follow the handler names, not the sprite
+  sequences.
+* The shared helpers in `src/bosses/hresvelgr/` (`Math_Approach*`,
+  `ScalarApproach_*`, `ActionState_*`, `DirectionBurst_*`, `EffectSpritePool_*`,
+  `DamageNumberDisplay_*`) keep their names: they are not Hresvelgr's own.
 
-Next step: Hresvelgr's head (same recipe as Ratatosk's commit 2d07dd2980), then
-its enums and names, then `docs/bosses/hresvelgr.md`.
+Next step: Hresvelgr's views into the struct (start with offset_actor_layout.h),
+then a behavior enum, then the hard functions of both bosses in ROM order.
 
 ## Needs a change outside my slice
 
