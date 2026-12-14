@@ -189,7 +189,7 @@ struct HresvelgrTravelActor {
     u8 savedPhase, savedAnimation;
     /* 0x38A: speed of a travel to `target`: the distance / 40.8 (at least 2), so a straight
      * travel takes about 41 frames (Hresvelgr_SetTargetPosition, _RefreshTarget; measured
-     * distance / speed 41-44 when set, arrival after 43-117 frames with the turning); also the
+     * distance / speed 41-49 when set, arrival after 42-129 frames with the turning); also the
      * arrival radius of Hresvelgr_UpdateTravel. */
     u16 travelSpeed;
     struct ContactPosition bodyOffset;    /* 0x38C */

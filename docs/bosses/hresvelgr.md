@@ -146,7 +146,7 @@ tick on the ROM; 22 of the 38 moves occur):
 | GROUND_SLAM (26) | the sprite rises about 145 units above the hover height and drops below it |
 | RECOIL_BURST (4), ADJACENT_RECOIL_BURST (6) | each steps back 50 units while firing |
 | TARGET_MOTION (1) | the low hover where most sunlight hits landed |
-| TARGETED_TRAVEL (24), NEAREST_POINT_TRAVEL (25) | fly to `target` at `travelSpeed`, set to the distance / 40.8 (`Hresvelgr_SetTargetPosition`; measured 41-44); straight travels arrive in about 43 frames, longer ones when he must first turn (2 angle units a frame) |
+| TARGETED_TRAVEL (24), NEAREST_POINT_TRAVEL (25) | fly to `target` at `travelSpeed`, set to the distance / 40.8 (`Hresvelgr_SetTargetPosition`; measured 41-49 over 21 travels, higher for short ones where the speed is rounded down); straight travels arrive in about 43 frames, longer ones when he must first turn (2 angle units a frame) |
 | DEFEAT (38) | starts at 0 HP |
 
 Shrike Drop: TURNING_CHARGE (`Hresvelgr_UpdateTurningCharge`) sets flag 0x20000000
