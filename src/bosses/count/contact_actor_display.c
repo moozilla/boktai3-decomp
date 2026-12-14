@@ -1,4 +1,4 @@
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 #include "scene/collision/contact_actor.h"
 #include "player/player.h"
 #include "scene/motion/scene_actor_charge_offset.h"
@@ -10,7 +10,7 @@ void Collision_CalculateDamageResponse(void *, void *);
 
 void PlayerStats_AddContactHundredths(void *, void *, u32);
 
-struct SceneGraphicsActor *SceneActors_GetBySlot(s32);
+struct Count *SceneActors_GetBySlot(s32);
 
 void DamageNumberDisplay_Show(void *, u32, s32, void *, const struct ContactPackedVector *, u32);
 
@@ -26,7 +26,7 @@ void ContactActor_ApplyHealthContact(struct ContactCollider *source, struct Cont
     struct ContactPackedVector size;
     u32 directionMask;
     u32 mode;
-    struct SceneGraphicsActor *actor;
+    struct Count *count;
     u32 state;
     directionMask = 0x100;
     if (source->flags & directionMask)
@@ -40,10 +40,10 @@ void ContactActor_ApplyHealthContact(struct ContactCollider *source, struct Cont
     }
     Collision_CalculateDamageResponse(source, other);
     PlayerStats_AddContactHundredths(source, other, 2);
-    actor = SceneActors_GetBySlot(0);
-    if (actor) {
+    count = SceneActors_GetBySlot(0);
+    if (count) {
         u32 playerMode = gPlayers[0]->actionMode;
-        if ((actor->graphics.stepTableKind == 1) && (playerMode != 2)) {
+        if ((count->fightKind == 1) && (playerMode != 2)) {
             other->cost = 0;
         }
     }
@@ -82,7 +82,6 @@ void ContactActor_ApplyResourceContact(void *source, struct ContactCollider *oth
     SceneActors_AddResourceCost(other->cost);
 }
 
-void Shadow_Initialize(void *, void *, s32);
 
 void ContactActor_ApplyHealthContact(struct ContactCollider *, struct ContactCollider *,
                                      struct ContactActor *);
@@ -152,7 +151,6 @@ u32 ContactActor_InitializeSlot(struct ContactActorPool *pool, struct ContactAct
 
 void Collider_Remove(void *);
 
-void Shadow_Destroy(void *);
 
 u32 ContactActor_DestroySlot(struct ContactActorPool *unused, struct ContactActor *slot)
 {

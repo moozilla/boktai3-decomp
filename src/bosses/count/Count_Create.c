@@ -1,23 +1,23 @@
 #include "bosses/count/count.h"
-void *SceneActors_GetBySlot(int);
-void *Task_Create(int, int);
-void Task_SetCallbacks(void *, void *, void *);
-int Count_Update(void *);
-int Count_Destroy(void *);
-int Count_InitFromScript(void *, void *);
-void Task_Kill(void *);
-void *Count_Create(void *arg)
+#include "scene/actor/scene_actors.h"
+
+int Count_Update(struct Count *count);
+int Count_Destroy(struct Count *count);
+int Count_InitFromScript(struct Count *count, u32 id);
+
+/* Script command: create the Count unless boss slot 0 already holds one. */
+void *Count_Create(u32 id)
 {
-    void *p = SceneActors_GetBySlot(0);
-    if (p)
-        return p;
-    p = Task_Create(8, sizeof(struct Count));
-    if (p) {
-        Task_SetCallbacks(p, Count_Update, Count_Destroy);
-        if (Count_InitFromScript(p, arg) < 0) {
-            Task_Kill(p);
+    void *count = SceneActors_GetBySlot(0);
+    if (count)
+        return count;
+    count = Task_Create(8, sizeof(struct Count));
+    if (count) {
+        Task_SetCallbacks(count, Count_Update, Count_Destroy);
+        if (Count_InitFromScript(count, id) < 0) {
+            Task_Kill(count);
             return 0;
         }
     }
-    return p;
+    return count;
 }

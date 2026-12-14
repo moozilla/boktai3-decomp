@@ -1,5 +1,5 @@
 #include "scene/actor/scene_actors.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
 
@@ -8,41 +8,41 @@ void BackgroundFlash_BeginAppearance(void *);
 
 void SceneActorAnimation_UpdateFlashWindup(struct StateActor *p, int tick)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
+    struct Count *count = (struct Count *)p;
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = 26;
         else
             sequence = 64;
-        SceneActors_StartDirectionalAnimation(p, &actor->animation, (int)&actor->animationResource,
+        SceneActors_StartDirectionalAnimation(p, &count->animation, (int)&count->animationResource,
                                               sequence, 2, 1, 4);
-        SceneActorGraphics_SetEffect(actor, 1, 826, 5);
-        actor->graphics.unk3A8 = 0;
+        Count_StartPaletteBlend(count, 1, 826, 5);
+        count->hitCount = 0;
         Sound_PlaySongChecked(851);
         Sound_PlaySongChecked(887);
     }
-    if (actor->graphics.stepTableKind != 3)
+    if (count->fightKind != 3)
         SceneActorState_SetFlags(p, 0x100000);
-    if (actor->graphics.unk382) {
-        actor->graphics.shakeStrength = tick >> 6;
+    if (count->unknown382) {
+        count->shakeStrength = tick >> 6;
         gRandomIndex = (gRandomIndex + 1) & 1023;
-        actor->graphics.shakeAngle = *(u16 *)(RANDOM_TABLE_ADDR + (gRandomIndex << 1));
+        count->shakeAngle = *(u16 *)(RANDOM_TABLE_ADDR + (gRandomIndex << 1));
     }
-    if (actor->animation.frameIndex == 5)
-        actor->animation.elapsed = 0;
+    if (count->animation.frameIndex == 5)
+        count->animation.elapsed = 0;
     if (p->actionTryUpdate(p)) {
-        SceneActorGraphics_SetEffect(actor, 2, 826, 5);
-        SceneActors_StopBackgroundFlash(actor);
+        Count_StartPaletteBlend(count, 2, 826, 5);
+        SceneActors_StopBackgroundFlash(count);
     } else {
         SceneActorState_SetFlags(p, 0x40);
         if (!p->actionReset(p)) {
             if (tick == 10)
-                BackgroundFlash_BeginAppearance(actor->graphics.backgroundFlash);
-            if (actor->animation.frameIndex == 2 && !actor->animation.elapsed)
+                BackgroundFlash_BeginAppearance(count->backgroundFlash);
+            if (count->animation.frameIndex == 2 && !count->animation.elapsed)
                 Sound_PlaySongChecked(849);
-            if (tick > actor->graphics.flashWindupFrames)
+            if (tick > count->flashWindupFrames)
                 p->actionFinished = 1;
         }
     }

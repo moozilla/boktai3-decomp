@@ -1,12 +1,12 @@
 #include "scene/actor/scene_actors.h"
 #include "scene/motion/scene_actor_charge_offset.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 
 int Math_Atan2(int, int);
 void SceneActorAnimation_UpdateLungeAttack(struct StateActor *p, int tick)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
-    struct SceneActorBody *body = &actor->body;
+    struct Count *count = (struct Count *)p;
+    struct SceneActorBody *body = &count->base.body;
     if (!p->locked)
         SceneActors_SetFacing(p, p->requestedAngle);
     if (p->actionChanged) {
@@ -14,38 +14,38 @@ void SceneActorAnimation_UpdateLungeAttack(struct StateActor *p, int tick)
         p->actionChanged = 0;
         if (p->locked) {
             struct ContactPosition *position = &p->target;
-            struct ContactPosition *snap = &actor->graphics.snapPosition;
+            struct ContactPosition *snap = &count->snapPosition;
             p->savedFacing = Math_Atan2(snap->x - body->position.x, snap->z - position->z);
             SceneActors_SetFacing(p, p->savedFacing);
         } else {
-            if (actor->graphics.stepTableValuePrev == 2)
+            if (count->previousPatternStep == 2)
                 Sound_PlaySongChecked(889);
             else
                 Sound_PlaySongChecked(888);
         }
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = 13;
         else
             sequence = 51;
-        SceneActors_StartDirectionalAnimation(p, &actor->animation, (int)&actor->animationResource,
+        SceneActors_StartDirectionalAnimation(p, &count->animation, (int)&count->animationResource,
                                               sequence, 2, 3, 4);
     } else {
         int sequence;
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = 13;
         else
             sequence = 51;
-        SceneActors_StartDirectionalAnimation(p, &actor->animation, (int)&actor->animationResource,
+        SceneActors_StartDirectionalAnimation(p, &count->animation, (int)&count->animationResource,
                                               sequence, 2, 3, 1);
     }
-    if (actor->graphics.scaleMin > 23)
-        actor->graphics.scaleMin -= 24;
+    if (count->hoverMin > 23)
+        count->hoverMin -= 24;
     else
-        actor->graphics.scaleMin = 0;
-    if (actor->graphics.scaleMax > 23)
-        actor->graphics.scaleMax -= 24;
+        count->hoverMin = 0;
+    if (count->hoverMax > 23)
+        count->hoverMax -= 24;
     else
-        actor->graphics.scaleMax = 0;
+        count->hoverMax = 0;
     if (!p->actionTryUpdate(p)) {
         SceneActorState_SetFlags(p, 0x40);
         if (!p->actionReset(p)) {

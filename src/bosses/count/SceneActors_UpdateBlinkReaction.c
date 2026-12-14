@@ -1,21 +1,21 @@
 #include "scene/actor/scene_actors.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 
 u8 Sprite_BlinkUntilExpired(int *, int, int, int);
 void SceneActors_UpdateBlinkReaction(struct StateActor *p, int tick)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
-    struct SceneActorBody *body = &actor->body;
+    struct Count *count = (struct Count *)p;
+    struct SceneActorBody *body = &count->base.body;
     int done;
 
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = 32;
         else
             sequence = 70;
-        SceneActors_StartUnmirroredAnimation(p, &actor->animation, (int)&actor->animationResource,
+        SceneActors_StartUnmirroredAnimation(p, &count->animation, (int)&count->animationResource,
                                              sequence, 1, 4);
         p->targetPosition = body->position;
     }
@@ -24,7 +24,7 @@ void SceneActors_UpdateBlinkReaction(struct StateActor *p, int tick)
         SceneActorState_SetFlags(p, 16);
     else if (done)
         SceneActorState_SetFlags(p, 16);
-    SceneGraphicsActor_ClearPendingDamage(actor);
+    Count_ClearPendingDamage(count);
     SceneActorState_SetFlags(p, 12);
     if (!p->actionReset(p) && tick > 59)
         p->actionFinished = 1;

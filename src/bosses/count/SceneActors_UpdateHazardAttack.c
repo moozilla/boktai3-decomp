@@ -1,18 +1,18 @@
 #include "scene/actor/scene_actors.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 
 void AnimatedHazard_Create(void *, int, int);
 void SceneActors_UpdateHazardAttack(struct StateActor *p, int tick)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
+    struct Count *count = (struct Count *)p;
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = 26;
         else
             sequence = 64;
-        SceneActors_StartDirectionalAnimation(p, &actor->animation, (int)&actor->animationResource,
+        SceneActors_StartDirectionalAnimation(p, &count->animation, (int)&count->animationResource,
                                               sequence, 2, 1, 4);
         Sound_PlaySongChecked(856);
     }
@@ -21,7 +21,7 @@ void SceneActors_UpdateHazardAttack(struct StateActor *p, int tick)
             AnimatedHazard_Create(&p->targetPosition, 1, 60);
             Sound_PlaySongChecked(849);
         }
-        if (actor->animation.status & 2)
+        if (count->animation.status & 2)
             p->actionFinished = 1;
     }
 }

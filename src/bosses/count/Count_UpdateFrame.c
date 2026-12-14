@@ -5,7 +5,7 @@
 #include "engine/ram.h"
 #include "scene/actor/scene_actors.h"
 #include "scene/motion/scene_actor_charge_offset.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 // confidence=low: Count per-frame update: animation, scale wobble, shake, cached target bearings.
 void Obj_StepPosition(void *);
 void SceneActors_DispatchCommands(void *);
@@ -14,44 +14,44 @@ s32 Math_Atan2(s32, s32);
 
 void Count_UpdateFrame(struct StateActor *p)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
-    struct SceneGraphicsActor *owner = (struct SceneGraphicsActor *)p;
-    struct SceneActorBody *body = &actor->body;
+    struct Count *count = (struct Count *)p;
+    struct Count *owner = (struct Count *)p;
+    struct SceneActorBody *body = &count->base.body;
     s32 i;
-    SceneActors_DispatchCommands(actor);
+    SceneActors_DispatchCommands(count);
     Obj_StepPosition(body);
-    SceneActors_UpdateAnimation((struct StateActor *)owner, &actor->animation,
-                                &actor->animationResource);
+    SceneActors_UpdateAnimation((struct StateActor *)owner, &count->animation,
+                                &count->animationResource);
     SceneActorGraphics_OscillateScale(owner);
-    body->position.y = actor->graphics.recoveryGroundHeight + (actor->graphics.scale >> 4);
-    actor->animation.position.y = body->position.y;
-    actor->animation.position.x = body->position.x;
-    actor->animation.position.z = body->position.z;
+    body->position.y = count->groundHeight + (count->hoverHeight >> 4);
+    count->animation.position.y = body->position.y;
+    count->animation.position.x = body->position.x;
+    count->animation.position.z = body->position.z;
     if (SceneActorState_TestFlags((struct StateActor *)owner, 0x20000)) {
-        actor->animation.position.x +=
-            SceneActor_ChargeComponent(gSineTable[(actor->graphics.shakeAngle + 64) & 255] *
-                                       (actor->graphics.shakeStrength << 2));
-        actor->animation.position.z += SceneActor_ChargeComponent(
-            gSineTable[actor->graphics.shakeAngle] * (actor->graphics.shakeStrength << 2));
+        count->animation.position.x +=
+            SceneActor_ChargeComponent(gSineTable[(count->shakeAngle + 64) & 255] *
+                                       (count->shakeStrength << 2));
+        count->animation.position.z += SceneActor_ChargeComponent(
+            gSineTable[count->shakeAngle] * (count->shakeStrength << 2));
     }
-    if (actor->graphics.reactionDelay) {
+    if (count->reactionDelay) {
         u32 angle;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         angle = *(u16 *)(RANDOM_TABLE_ADDR + (gRandomIndex << 1));
-        actor->animation.position.x += SceneActor_ChargeComponent(
-            gSineTable[(angle + 64) & 255] * (actor->graphics.reactionDelay << 2));
-        actor->animation.position.z += SceneActor_ChargeComponent(
-            gSineTable[angle & 255] * (actor->graphics.reactionDelay << 2));
-        actor->graphics.reactionDelay--;
+        count->animation.position.x += SceneActor_ChargeComponent(
+            gSineTable[(angle + 64) & 255] * (count->reactionDelay << 2));
+        count->animation.position.z += SceneActor_ChargeComponent(
+            gSineTable[angle & 255] * (count->reactionDelay << 2));
+        count->reactionDelay--;
     }
     SceneActors_UpdateTargetMetrics((struct StateActor *)owner);
-    for (i = 0; i < actor->playerCount; i++) {
-        struct SceneActorBody *base = &owner->body;
-        if (owner->playerPositions[i]) {
-            s32 x = owner->playerPositions[i]->x - base->position.x;
-            s32 z = owner->playerPositions[i]->z - base->position.z;
-            owner->playerBearings[i] = Math_Atan2(x, z);
-            owner->playerDistances[i] = x * x + z * z;
+    for (i = 0; i < count->playerCount; i++) {
+        struct SceneActorBody *base = &owner->base.body;
+        if (owner->base.playerPositions[i]) {
+            s32 x = owner->base.playerPositions[i]->x - base->position.x;
+            s32 z = owner->base.playerPositions[i]->z - base->position.z;
+            owner->base.playerBearings[i] = Math_Atan2(x, z);
+            owner->base.playerDistances[i] = x * x + z * z;
         }
     }
 }

@@ -2,7 +2,7 @@
 #include "player/player.h"
 #include "player/player_slot_status.h"
 #include "scene/actor/scene_actors.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 
 s32 Player_BeginPositionRequest(void *, void *, u32, u32, u32, u32, u32, u32, u32);
 s32 Player_ApplyPositionRequest(void *, void *, u32, u32, u32, u32, u32, u32);
@@ -16,9 +16,9 @@ struct PackedOffset {
 };
 
 /* The tracked slot read back through an unsigned byte. */
-static inline u8 SceneGraphicsActor_GetTrackedPlayer(struct SceneGraphicsActor *actor)
+static inline u8 SceneGraphicsActor_GetTrackedPlayer(struct Count *count)
 {
-    return actor->graphics.trackedPlayer;
+    return count->trackedPlayer;
 }
 
 /* How far a facing cue has advanced past the value seen at the grab. */
@@ -38,7 +38,7 @@ static inline u8 SceneGraphicsActor_DirectionToAngle(u8 direction)
 // changes facing often enough or time runs out.
 void SceneActorAnimation_UpdatePlayerGrab(struct StateActor *p, int tick)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
+    struct Count *count = (struct Count *)p;
     s32 slot;
     s32 alternate;
     s32 normal;
@@ -61,7 +61,7 @@ void SceneActorAnimation_UpdatePlayerGrab(struct StateActor *p, int tick)
 
     if (p->actionChanged) {
         p->actionChanged = 0;
-        slot = actor->graphics.trackedPlayer;
+        slot = count->trackedPlayer;
         switch (gPlayers[slot]->actionMode) {
             case 0:
             default:
@@ -77,11 +77,11 @@ void SceneActorAnimation_UpdatePlayerGrab(struct StateActor *p, int tick)
                 normal = 58;
                 break;
         }
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = alternate;
         else
             sequence = normal;
-        SceneActors_StartAnimation(p, &actor->animation, (int)&actor->animationResource, sequence,
+        SceneActors_StartAnimation(p, &count->animation, (int)&count->animationResource, sequence,
                                    1, 4);
         facing4 = &p->animationFacing4;
         if (*facing4 <= 1) {
@@ -99,35 +99,34 @@ void SceneActorAnimation_UpdatePlayerGrab(struct StateActor *p, int tick)
         facing8 &= shifted;
         out = &p->animationFacing8;
         *out = facing8;
-        position = actor->playerPositions[((s8)SceneGraphicsActor_GetTrackedPlayer(actor))];
-        actor->graphics.grabPosition = *position;
-        slot = (s8)SceneGraphicsActor_GetTrackedPlayer(actor);
-        Player_BeginPositionRequest(gPlayers[slot], &actor->animation.position, 0, 0, 0, 0, 1, 0,
+        position = count->base.playerPositions[((s8)SceneGraphicsActor_GetTrackedPlayer(count))];
+        count->grabPosition = *position;
+        slot = (s8)SceneGraphicsActor_GetTrackedPlayer(count);
+        Player_BeginPositionRequest(gPlayers[slot], &count->animation.position, 0, 0, 0, 0, 1, 0,
                                     2);
-        if (actor->graphics.trackedPlayer >= 0) {
-            u32 facing = ((struct SceneGraphicsActor *)p)
-                             ->players[actor->graphics.trackedPlayer]
-                             ->facingChangeEffects;
-            actor->graphics.grabStartFacing = facing;
-            actor->graphics.grabLastFacing = facing;
+        if (count->trackedPlayer >= 0) {
+            u32 facing =
+                ((struct Count *)p)->base.players[count->trackedPlayer]->facingChangeEffects;
+            count->grabStartFacing = facing;
+            count->grabLastFacing = facing;
         }
-        actor->graphics.shakeStrength = 0;
-        actor->graphics.grabFacingChanges = 0;
+        count->shakeStrength = 0;
+        count->grabFacingChanges = 0;
     }
 
     updated = p->actionTryUpdate(p);
     if (updated) {
-        slot = actor->graphics.trackedPlayer;
-        Player_ApplyPositionRequest(gPlayers[slot], &actor->graphics.grabPosition, 50,
-                                    actor->body.direction, 50, 0, 0, 0);
+        slot = count->trackedPlayer;
+        Player_ApplyPositionRequest(gPlayers[slot], &count->grabPosition, 50,
+                                    count->base.body.direction, 50, 0, 0, 0);
         return;
     }
 
     reset = p->actionReset(p);
     if (reset) {
-        slot = actor->graphics.trackedPlayer;
-        Player_ApplyPositionRequest(gPlayers[slot], &actor->graphics.grabPosition, 50,
-                                    actor->body.direction, 50, 0, 0, 0);
+        slot = count->trackedPlayer;
+        Player_ApplyPositionRequest(gPlayers[slot], &count->grabPosition, 50,
+                                    count->base.body.direction, 50, 0, 0, 0);
         return;
     }
 
@@ -136,47 +135,47 @@ void SceneActorAnimation_UpdatePlayerGrab(struct StateActor *p, int tick)
         u32 last;
         struct Player **players;
         struct Player *player;
-        s8 *tracked = &actor->graphics.trackedPlayer;
+        s8 *tracked = &count->trackedPlayer;
         offset = (*tracked) * 4;
-        list = ((struct SceneGraphicsActor *)p)->players;
+        list = ((struct Count *)p)->base.players;
         player = *(struct Player **)((u8 *)list + offset);
         facing = player->facingChangeEffects;
-        last = actor->graphics.grabLastFacing;
+        last = count->grabLastFacing;
         players = list;
         if (last != facing) {
-            actor->graphics.grabLastFacing = facing;
-            actor->graphics.grabFacingChanges++;
+            count->grabLastFacing = facing;
+            count->grabFacingChanges++;
         }
-        if (actor->graphics.grabFacingChanges > 3) {
-            actor->graphics.shakeAngle =
+        if (count->grabFacingChanges > 3) {
+            count->shakeAngle =
                 SceneGraphicsActor_DirectionToAngle(Player_GetInputDirection(player));
-            actor->graphics.shakeStrength = 16;
-            actor->graphics.grabFacingChanges = reset;
+            count->shakeStrength = 16;
+            count->grabFacingChanges = reset;
         }
-        if (actor->animation.frameIndex == 3 && actor->animation.elapsed == 0) {
+        if (count->animation.frameIndex == 3 && count->animation.elapsed == 0) {
             slot = *tracked;
-            amount = Player_BeginPositionRequest(gPlayers[slot], &actor->animation.position, 0, 0,
-                                                 0, 0, 1, actor->graphics.grabHealthAmount, 2);
-            health = actor->health;
-            SceneActors_SetHealth((struct StateActor *)actor, health + amount);
-            if (health != actor->health) {
-                struct ContactCollider *contact = &actor->overlayCollider;
+            amount = Player_BeginPositionRequest(gPlayers[slot], &count->animation.position, 0, 0,
+                                                 0, 0, 1, count->grabHealthAmount, 2);
+            health = count->base.health;
+            SceneActors_SetHealth((struct StateActor *)count, health + amount);
+            if (health != count->base.health) {
+                struct ContactCollider *contact = &count->hitCollider;
                 struct PackedOffset offset;
                 offset.x = 24;
                 offset.y = 0;
                 offset.z = 24;
-                DamageNumberDisplay_Show(contact, amount, 1, &actor->body.position, &offset, 1);
+                DamageNumberDisplay_Show(contact, amount, 1, &count->base.body.position, &offset, 1);
             }
-            SceneActors_SpawnGrabParticles(actor);
+            SceneActors_SpawnGrabParticles(count);
             Sound_PlaySongChecked(844);
         }
 
-        target = players[actor->graphics.trackedPlayer];
-        previous = actor->graphics.grabStartFacing;
+        target = players[count->trackedPlayer];
+        previous = count->grabStartFacing;
         if (SceneGraphicsActor_FacingDelta(target->facingChangeEffects, previous) > 15)
-            actor->graphics.trackedPlayerEscaped = 1;
-        if (actor->animation.status & 2) {
-            if (PlayerSlot_ReadStatus(0, 4) || actor->graphics.trackedPlayerEscaped || tick > 120)
+            count->trackedPlayerEscaped = 1;
+        if (count->animation.status & 2) {
+            if (PlayerSlot_ReadStatus(0, 4) || count->trackedPlayerEscaped || tick > 120)
                 p->actionFinished = 1;
         }
     }

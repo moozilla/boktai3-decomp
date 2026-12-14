@@ -1,9 +1,9 @@
 #include "global.h"
 #include "engine/math/monster_particle_random.h"
 #include "scene/collision/packed_contact_vector.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 void SparkParticle_Spawn(const void *, int, const void *, int, int, int, int, int);
-void SceneActors_SpawnDestructionParticles(struct SceneGraphicsActor *actor)
+void SceneActors_SpawnDestructionParticles(struct Count *actor)
 {
     struct PackedContactVector size;
     int angle;

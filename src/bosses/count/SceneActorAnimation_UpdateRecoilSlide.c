@@ -1,10 +1,10 @@
 #include "scene/actor/scene_actors.h"
 #include "scene/motion/scene_actor_charge_offset.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 
 void SceneActorAnimation_UpdateRecoilSlide(struct StateActor *p, int tick)
 {
-    struct SceneActorBody *body = &((struct SceneGraphicsActor *)p)->body;
+    struct SceneActorBody *body = &((struct Count *)p)->base.body;
     if (p->actionChanged)
         p->actionChanged = 0;
     SceneActorState_SetFlags(p, 0x40000);

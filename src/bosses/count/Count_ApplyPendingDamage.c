@@ -20,8 +20,8 @@ int Count_ApplyPendingDamage(struct Count *p)
 {
     int special;
     struct Count *base = p;
-    struct SceneActorBody *body = &p->body;
-    struct ContactCollider *collider = &p->overlayCollider;
+    struct SceneActorBody *body = &p->base.body;
+    struct ContactCollider *collider = &p->hitCollider;
     int damage;
     int trigger;
     int flaggedBit;
@@ -33,36 +33,36 @@ int Count_ApplyPendingDamage(struct Count *p)
     int forced;
     damagePtr = &p->pendingDamage;
     damage = *damagePtr;
-    specialPtr = &p->pendingSpecial;
+    specialPtr = &p->pendingSpecialHit;
     special = *specialPtr;
     *damagePtr = 0;
-    p->forcedHit = 0;
+    p->guardBreakHit = 0;
     *specialPtr = 0;
-    flaggedBit = p->overlayCollider.costFlags >> 3;
+    flaggedBit = p->hitCollider.costFlags >> 3;
     flaggedBit &= 1;
-    if (((p->damageFlags & 1) && !p->damageGuard) && (gGameState->sunLevel > 0)) {
-        p->forcedHit = 1;
-        damage = p->health - (p->maxHealth / 2);
+    if (((p->formFlags & 1) && !p->barrierCount) && (gGameState->sunLevel > 0)) {
+        p->guardBreakHit = 1;
+        damage = p->base.health - (p->base.maxHealth / 2);
         if (damage < 0)
             damage = 0;
     }
-    if (SceneActorState_TestFlags((struct StateActor *)base, 0x100000) && !p->forcedHit &&
+    if (SceneActorState_TestFlags((struct StateActor *)base, 0x100000) && !p->guardBreakHit &&
         damage > 0)
         p->hitCount++;
-    if (!p->effectCooldown) {
-        if (!p->invulnerabilityTimer && SceneActorGraphics_GetEffectState(p)) {
+    if (!p->sunBurnCooldown) {
+        if (!p->invulnerableFrames && SceneActorGraphics_GetEffectState(p)) {
             SceneActors_SpawnDestructionParticles(p);
             damage = gGameState->sunLevel * 5;
             Sound_PlaySongChecked(0x12a);
-            p->effectCooldown = 60;
+            p->sunBurnCooldown = 60;
         }
     } else {
-        p->effectCooldown--;
+        p->sunBurnCooldown--;
     }
-    if ((damage > 0) || p->forcedHit) {
-        h = &base->health;
+    if ((damage > 0) || p->guardBreakHit) {
+        h = &base->base.health;
         *h -= damage;
-        forced = p->forcedHit;
+        forced = p->guardBreakHit;
         hp = h;
         if (forced) {
             trigger = 1;
@@ -91,20 +91,20 @@ int Count_ApplyPendingDamage(struct Count *p)
                                         25);
             return 1;
         }
-        if (!p->forcedHit) {
+        if (!p->guardBreakHit) {
             if (special) {
                 SceneActorState_SetFlags((struct StateActor *)base, 0x80000);
             }
             Sound_PlaySongChecked(0x13e);
         }
-        if (p->graphicsKind == 3)
+        if (p->fightKind == 3)
             trigger = flaggedBit;
         if (trigger) {
             SceneActorState_SetFlags((struct StateActor *)base, 1);
             SceneActorState_EnterAction((struct StateActor *)base, Count_UpdateSwayReaction, 24);
             return 1;
         }
-        p->shakeAmplitude = 8;
+        p->shakeStrength = 8;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         p->shakeAngle = *(u16 *)(RANDOM_TABLE_ADDR + (gRandomIndex << 1));
     }

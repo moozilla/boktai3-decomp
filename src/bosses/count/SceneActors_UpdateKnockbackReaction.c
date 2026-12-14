@@ -1,39 +1,39 @@
 #include "scene/actor/scene_actors.h"
 #include "scene/motion/scene_actor_charge_offset.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 
 void SceneActorGraphics_SelectResource(void *);
 
 void SceneActors_UpdateKnockbackReaction(struct StateActor *p, int tick)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
-    struct SceneActorBody *body = &actor->body;
+    struct Count *count = (struct Count *)p;
+    struct SceneActorBody *body = &count->base.body;
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = 11;
         else
             sequence = 49;
-        SceneActors_StartDirectionalAnimation(p, &actor->animation, (int)&actor->animationResource,
+        SceneActors_StartDirectionalAnimation(p, &count->animation, (int)&count->animationResource,
                                               sequence, 2, 1, 4);
     }
-    SceneGraphicsActor_ClearPendingDamage(actor);
+    Count_ClearPendingDamage(count);
     SceneActorState_SetFlags(p, 12);
-    if (actor->graphics.scaleMin > 23)
-        actor->graphics.scaleMin -= 24;
+    if (count->hoverMin > 23)
+        count->hoverMin -= 24;
     else
-        actor->graphics.scaleMin = 0;
-    if (actor->graphics.scaleMax > 23)
-        actor->graphics.scaleMax -= 24;
+        count->hoverMin = 0;
+    if (count->hoverMax > 23)
+        count->hoverMax -= 24;
     else
-        actor->graphics.scaleMax = 0;
+        count->hoverMax = 0;
     if (!p->actionReset(p)) {
         if (tick <= 9)
-            SceneActor_SetChargeOffset(actor->hitAngle, &body->motion, 24);
+            SceneActor_SetChargeOffset(count->hitAngle, &body->motion, 24);
         if (tick > 19) {
             p->actionFinished = 1;
-            actor->variant = 0;
+            count->floating = 0;
         }
     }
 }

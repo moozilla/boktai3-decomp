@@ -1,5 +1,5 @@
 #include "scene/actor/scene_actors.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 #include "scene/motion/scene_actor_charge_offset.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
@@ -14,18 +14,18 @@ static inline void ContactPosition_Add(struct ContactPosition *dst,
 
 void SceneActors_UpdateSwarmAttack(struct StateActor *p, int tick)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
-    struct SceneActorBody *body = &actor->body;
+    struct Count *count = (struct Count *)p;
+    struct SceneActorBody *body = &count->base.body;
     struct ContactPosition spawn;
 
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = 30;
         else
             sequence = 68;
-        SceneActors_StartDirectionalAnimation(p, &actor->animation, (int)&actor->animationResource,
+        SceneActors_StartDirectionalAnimation(p, &count->animation, (int)&count->animationResource,
                                               sequence, 2, 1, 4);
         Sound_PlaySongChecked(860);
     }
@@ -42,15 +42,15 @@ void SceneActors_UpdateSwarmAttack(struct StateActor *p, int tick)
             SceneActor_SetChargeOffset(p->animationFacing4 * 64 - 64, &spawn, 110);
         ContactPosition_Add(&spawn, &body->position);
         spawn.y += 300;
-        direction = actor->graphics.projectileDirection;
+        direction = count->swarmDirection;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         random = ((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
         direction -= 8;
         direction += random & 15;
-        CountBats_SpawnCharge(actor->graphics.batPool, &spawn, direction, 20, 0, 0, 0);
+        CountBats_SpawnCharge(count->bats, &spawn, direction, 20, 0, 0, 0);
         Sound_PlaySongChecked(234);
     }
-    if (actor->animation.status & 2) {
+    if (count->animation.status & 2) {
         if (tick > 40)
             p->actionFinished = 1;
     }

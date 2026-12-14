@@ -1,6 +1,6 @@
 #include "scene/actor/scene_actors.h"
 #include "scene/motion/scene_actor_charge_offset.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 
 void RouteSpriteActor_Create(void *, void *, int, int, int, int, int, int, int, int, int, int);
 
@@ -13,17 +13,17 @@ static inline void add(struct ContactPosition *a, struct ContactPosition *b)
 
 void SceneActors_UpdateRouteProjectileAttack(struct StateActor *p, int tick)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
+    struct Count *count = (struct Count *)p;
     struct ContactPosition spawn;
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
         SceneActors_SetFacing(p, p->requestedAngle);
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = 26;
         else
             sequence = 64;
-        SceneActors_StartAnimation(p, &actor->animation, (int)&actor->animationResource, sequence,
+        SceneActors_StartAnimation(p, &count->animation, (int)&count->animationResource, sequence,
                                    2, 4);
         Sound_PlaySongChecked(890);
     }
@@ -36,10 +36,10 @@ void SceneActors_UpdateRouteProjectileAttack(struct StateActor *p, int tick)
                 spawn.y = 256;
                 add(&spawn, (struct ContactPosition *)&p->target);
                 RouteSpriteActor_Create(&spawn, p->playerPositions[0], 6, 6,
-                                        actor->graphics.routeProjectileAmount,
-                                        actor->graphics.routeProjectileKind, 0, 20, 20, 0, 0, 3);
+                                        count->routeShotAmount,
+                                        count->routeShotKind, 0, 20, 20, 0, 0, 3);
             }
-            if (actor->animation.status & 2)
+            if (count->animation.status & 2)
                 p->actionFinished = 1;
         }
     }

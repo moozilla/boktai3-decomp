@@ -1,11 +1,11 @@
 #include "scene/actor/scene_actors.h"
 #include "scene/motion/scene_actor_charge_offset.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 
 void SceneActors_UpdateExpandingShake(struct StateActor *p, int time)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
-    struct SceneActorBody *body = &actor->body;
+    struct Count *count = (struct Count *)p;
+    struct SceneActorBody *body = &count->base.body;
     int direction;
     struct ContactPosition *velocity;
     int angle;
@@ -14,15 +14,15 @@ void SceneActors_UpdateExpandingShake(struct StateActor *p, int time)
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = 5;
         else
             sequence = 43;
-        SceneActors_StartDirectionalAnimation(p, &actor->animation, (int)&actor->animationResource,
+        SceneActors_StartDirectionalAnimation(p, &count->animation, (int)&count->animationResource,
                                               sequence, 1, 1, 4);
         p->targetPosition = body->position;
     }
-    SceneGraphicsActor_ClearPendingDamage(actor);
+    Count_ClearPendingDamage(count);
     SceneActorState_SetFlags(p, 0x1000c);
     if (!p->actionReset(p)) {
         body->position = p->targetPosition;

@@ -1,5 +1,5 @@
 #include "scene/actor/scene_actors.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 #include "scene/terrain/terrain_cell_probe.h"
 
 #include "player/player.h"
@@ -43,13 +43,13 @@ static inline void Impact_AddPosition(struct Pos16 *out, const struct Pos16 *a,
 /* Play the impact cues and create a hazard at a nearby point on the same terrain level. */
 void SceneActorAnimation_UpdateImpactHazard(struct StateActor *p, s32 tick)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
+    struct Count *count = (struct Count *)p;
 
     if (p->actionChanged) {
         s32 sequence;
         p->actionChanged = 0;
-        sequence = (actor->graphics.animationFlags & 1) ? 26 : 64;
-        SceneActors_StartDirectionalAnimation(p, &actor->animation, (int)&actor->animationResource,
+        sequence = (count->formFlags & 1) ? 26 : 64;
+        SceneActors_StartDirectionalAnimation(p, &count->animation, (int)&count->animationResource,
                                               sequence, 2, 1, 4);
         Sound_PlaySongChecked(858);
     }
@@ -78,10 +78,10 @@ void SceneActorAnimation_UpdateImpactHazard(struct StateActor *p, s32 tick)
         delta->z = s08025FFC_Trunc12(gSineTable[angle] * distance);
         Impact_AddPosition(&d, &d, &target);
         if (Impact_GetTerrainHeight(&d) == target.y)
-            AnimatedHazard_Create(&d, actor->graphics.impactHazardResource, 60);
+            AnimatedHazard_Create(&d, count->impactHazardResource, 60);
         else
-            AnimatedHazard_Create(&target, actor->graphics.impactHazardResource, 60);
+            AnimatedHazard_Create(&target, count->impactHazardResource, 60);
     }
-    if (actor->animation.status & 2)
+    if (count->animation.status & 2)
         p->actionFinished = 1;
 }

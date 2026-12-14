@@ -1,5 +1,5 @@
 #include "scene/actor/scene_actors.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 #include "engine/video/render.h"
 
 void PolarInterpolation_SetCurrentFromPoint(void *, void *);
@@ -10,32 +10,32 @@ void TemporaryAnimationPool_CreateEntry(void *, int, int, int, void *);
 
 void SceneActorAnimation_UpdateChargeApproach(struct StateActor *p, int tick)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
-    struct SceneActorBody *body = &actor->body;
+    struct Count *count = (struct Count *)p;
+    struct SceneActorBody *body = &count->base.body;
     SceneActors_SetFacing(p, p->requestedAngle);
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = 0;
         else
             sequence = 38;
-        SceneActors_StartEightDirectionAnimation(p, &actor->animation, &actor->animationResource,
+        SceneActors_StartEightDirectionAnimation(p, &count->animation, &count->animationResource,
                                                  sequence, 1, 1, 4);
-        PolarInterpolation_SetCurrentFromPoint(actor->approachMotion, &body->position);
-        PolarInterpolation_SetTarget(actor->approachMotion, &actor->graphics.snapPosition,
-                     actor->graphics.approachFrames);
-        if (actor->graphics.approachFrames <= 64)
+        PolarInterpolation_SetCurrentFromPoint(&count->motion, &body->position);
+        PolarInterpolation_SetTarget(&count->motion, &count->snapPosition,
+                     count->approachFrames);
+        if (count->approachFrames <= 64)
             Sound_PlaySongChecked(840);
         else
             Sound_PlaySongChecked(841);
     } else {
         int sequence;
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = 0;
         else
             sequence = 38;
-        SceneActors_StartEightDirectionAnimation(p, &actor->animation, &actor->animationResource,
+        SceneActors_StartEightDirectionAnimation(p, &count->animation, &count->animationResource,
                                                  sequence, 1, 1, 1);
     }
     if (!p->actionTryUpdate(p)) {
@@ -43,9 +43,9 @@ void SceneActorAnimation_UpdateChargeApproach(struct StateActor *p, int tick)
         if (!p->actionReset(p)) {
             if (!(tick & 3))
                 TemporaryAnimationPool_CreateEntry(
-                    &actor->animation, 8, 0x200, 0x9000,
-                    gPaletteBankData + SceneActorGraphics_GetResourceId(actor) * 32);
-            if (Interp_Step(actor->approachMotion, &body->position))
+                    &count->animation, 8, 0x200, 0x9000,
+                    gPaletteBankData + SceneActorGraphics_GetResourceId(count) * 32);
+            if (Interp_Step(&count->motion, &body->position))
                 p->actionFinished = 1;
         }
     }

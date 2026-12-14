@@ -1,24 +1,24 @@
 #include "global.h"
 #include "engine/video/render.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 
-struct SceneGraphicsActor *SceneActors_GetBySlot(int);
+struct Count *SceneActors_GetBySlot(int);
 int Script_GetKeywordValue(int, int);
 
 void Count_QueueDefaultCommand(void)
 {
-    struct SceneGraphicsActor *actor = SceneActors_GetBySlot(0);
-    if (actor && actor->graphics.backgroundFlash) {
+    struct Count *count = SceneActors_GetBySlot(0);
+    if (count && count->backgroundFlash) {
         int stop = Script_GetKeywordValue('s', 0);
         int alternate = Script_GetKeywordValue('h', 0);
-        if (!actor->graphics.flashPhase) {
+        if (!count->flashRequest) {
             if (stop)
-                actor->graphics.flashPhase = 3;
+                count->flashRequest = 3;
             else if (alternate)
-                actor->graphics.flashPhase = 1;
+                count->flashRequest = 1;
             else
-                actor->graphics.flashPhase = 2;
-            actor->graphics.initialFlashFlag = 0;
+                count->flashRequest = 2;
+            count->queuedFlashFrames = 0;
         }
     }
 }

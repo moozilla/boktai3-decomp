@@ -1,24 +1,24 @@
 #include "scene/actor/scene_actors.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 
 void SceneActors_UpdateAnchoredReaction(struct StateActor *p)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
-    struct SceneActorBody *body = &actor->body;
+    struct Count *count = (struct Count *)p;
+    struct SceneActorBody *body = &count->base.body;
 
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = 11;
         else
             sequence = 49;
-        SceneActors_StartDirectionalAnimation(p, &actor->animation, (int)&actor->animationResource,
+        SceneActors_StartDirectionalAnimation(p, &count->animation, (int)&count->animationResource,
                                               sequence, 2, 1, 4);
         p->targetPosition = body->position;
     }
-    SceneGraphicsActor_ClearPendingDamage(actor);
+    Count_ClearPendingDamage(count);
     SceneActorState_SetFlags(p, 12);
     if (!p->actionReset(p))
-        actor->graphics.reactionDelay = 6;
+        count->reactionDelay = 6;
 }

@@ -1,6 +1,6 @@
 #include "scene/actor/scene_actors.h"
 #include "scene/motion/scene_actor_charge_offset.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
 
@@ -23,17 +23,17 @@ static inline int clampTurn(int delta)
 
 void SceneActorAnimation_UpdateChargeShotRelease(struct StateActor *p, int tick)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
-    struct SceneActorBody *body = &actor->body;
+    struct Count *count = (struct Count *)p;
+    struct SceneActorBody *body = &count->base.body;
     struct ContactPosition spawn;
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = 30;
         else
             sequence = 68;
-        SceneActors_StartDirectionalAnimation(p, &actor->animation, (int)&actor->animationResource,
+        SceneActors_StartDirectionalAnimation(p, &count->animation, (int)&count->animationResource,
                                               sequence, 2, 1, 4);
         Sound_PlaySongChecked(860);
     }
@@ -50,7 +50,7 @@ void SceneActorAnimation_UpdateChargeShotRelease(struct StateActor *p, int tick)
             SceneActor_SetChargeOffset((p->animationFacing4 * 64) - 64, &spawn, 110);
         add(&spawn, &body->position);
         spawn.y += 300;
-        power = actor->graphics.chargeShotPower;
+        power = count->chargeShotPower;
         direction = body->direction + clampTurn(p->requestedAngle - body->direction);
         gRandomIndex = (gRandomIndex + 1) & 1023;
         {
@@ -59,10 +59,10 @@ void SceneActorAnimation_UpdateChargeShotRelease(struct StateActor *p, int tick)
             random &= 15;
             direction += random;
         }
-        CountBats_SpawnCharge(actor->graphics.batPool, &spawn, direction, 20, power, 30, 8);
+        CountBats_SpawnCharge(count->bats, &spawn, direction, 20, power, 30, 8);
         Sound_PlaySongChecked(234);
     }
-    if (actor->animation.status & 2) {
+    if (count->animation.status & 2) {
         if (tick > 40)
             p->actionFinished = 1;
     }

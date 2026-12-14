@@ -1,5 +1,5 @@
 #include "scene/actor/scene_actors.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 
 /* SceneActors_SetFacing with one local per cue, as this handler compiled it. */
 static inline void setFacing(struct StateActor *p, int angle)
@@ -20,28 +20,28 @@ static inline void setFacing(struct StateActor *p, int angle)
 }
 void SceneActors_UpdateDirectionalTurn(struct StateActor *p)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
-    struct SceneActorBody *body = &actor->body;
+    struct Count *count = (struct Count *)p;
+    struct SceneActorBody *body = &count->base.body;
 
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = 5;
         else
             sequence = 43;
-        SceneActors_StartDirectionalAnimation(p, &actor->animation, (int)&actor->animationResource,
+        SceneActors_StartDirectionalAnimation(p, &count->animation, (int)&count->animationResource,
                                               sequence, 1, 1, 4);
     } else {
         int sequence;
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = 5;
         else
             sequence = 43;
-        SceneActors_StartDirectionalAnimation(p, &actor->animation, (int)&actor->animationResource,
+        SceneActors_StartDirectionalAnimation(p, &count->animation, (int)&count->animationResource,
                                               sequence, 1, 1, 1);
     }
-    SceneGraphicsActor_ClearPendingDamage(actor);
+    Count_ClearPendingDamage(count);
     SceneActorState_SetFlags(p, 12);
     if (!p->actionReset(p)) {
         int delta = (s8)(body->direction - p->savedFacing);
@@ -56,8 +56,8 @@ void SceneActors_UpdateDirectionalTurn(struct StateActor *p)
                 angle = body->direction - 8;
             setFacing(p, angle);
         }
-        actor->graphics.scaleMin = 0;
-        actor->graphics.scaleMax = 0;
-        actor->variant = 0;
+        count->hoverMin = 0;
+        count->hoverMax = 0;
+        count->floating = 0;
     }
 }

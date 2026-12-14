@@ -1,23 +1,23 @@
 #include "scene/actor/scene_actors.h"
 #include "scene/motion/scene_actor_charge_offset.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 
 void SceneSteeringActor_CreateTravelActor(void *, void *, int, int, int, int, int, int, int, int,
                                           int, int, int);
 
 void SceneActors_UpdateTravelProjectileAttack(struct StateActor *p, int tick)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
+    struct Count *count = (struct Count *)p;
     struct ContactPosition spawn;
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
         SceneActors_SetFacing(p, p->requestedAngle);
-        if (actor->graphics.animationFlags & 1)
+        if (count->formFlags & 1)
             sequence = 26;
         else
             sequence = 64;
-        SceneActors_StartAnimation(p, &actor->animation, (int)&actor->animationResource, sequence,
+        SceneActors_StartAnimation(p, &count->animation, (int)&count->animationResource, sequence,
                                    2, 4);
         Sound_PlaySongChecked(859);
     }
@@ -37,9 +37,9 @@ void SceneActors_UpdateTravelProjectileAttack(struct StateActor *p, int tick)
                 spawn.y += 300;
                 SceneSteeringActor_CreateTravelActor(
                     &spawn, p->playerPositions[0], 2, p->requestedAngle, 90, 4, 20, 3, 25,
-                    actor->graphics.travelColliderA, actor->graphics.travelColliderB, 0x40000, 30);
+                    count->travelShotPower, count->travelShotCost, 0x40000, 30);
             }
-            if (actor->animation.status & 2)
+            if (count->animation.status & 2)
                 p->actionFinished = 1;
         }
     }

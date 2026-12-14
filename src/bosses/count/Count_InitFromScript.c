@@ -1,4 +1,6 @@
 #include "global.h"
+#include "bosses/count/count.h"
+#include "bosses/state_actor_action_entry.h"
 #include "system/game_state/game_state.h"
 #include "player/player.h"
 #include "engine/video/render.h"
@@ -9,12 +11,6 @@
 /* confidence=low: Initialize the Count actor from script options and create its visual and contact objects. */
 
 static const struct ContactPosition sBodyPositionOffset = {0, 0x2C0, 0};
-void *ScriptProc_Start(u32, u32);
-void ResourceHeader_Relocate(void *, void *);
-u32 Script_SeekToKeyword(u32);
-u32 Script_GetValue(void);
-u32 Script_GetKeywordValue(u32, u32);
-u32 Script_GetPc(void);
 void SceneActors_Register(void *, u32);
 void SceneActors_Initialize(void *, u32, u32, void *, u32);
 void SceneBody_SetPositionOffset(void *, const void *);
@@ -40,140 +36,14 @@ void SceneActorAnimation_UpdateEightDirectionCallback(void);
 void SceneActors_UpdateStationaryReaction(void);
 void SceneActors_HandleDamageReaction(void);
 
-struct CountResourceHeader {
-    u32 words[8];
-};
-
-struct CountInitCamera {
-    u8 pad0[0x10];
-    u32 angle;
-    u32 distance;
-    u8 pad18[0xc];
-};
-struct CountInitBase {
-    u8 pad0[0x48];
-    u8 sprite[0x48];
-    u32 timer;
-    u8 pad94[0xe];
-    u8 reset;
-    u8 padA3;
-    u32 pending;
-    u8 padA8[3];
-    u8 state;
-    u8 animationMode;
-    u8 animationPhase;
-    u8 animationEntry;
-    u8 padAF;
-    u8 animationChanged;
-    u8 changed;
-    u8 padB2;
-    u8 ambientMode;
-    u8 padB4[0x10];
-    u32 animationTimer;
-    u8 padC8[0x28];
-    u32 scriptValues[4];
-    void *callback;
-    void *damageCallback;
-    void *requestedStateCallback;
-    void *targetWords[26];
-    u8 targetCount;
-    u8 pad175;
-    u16 colliderExtra;
-    u8 body[0x54];
-    u8 overlay[0x54];
-    struct CountResourceHeader resource;
-    u8 animation[0x20];
-    struct ContactSampleVector position;
-    u8 pad268[0x20];
-    void *palette;
-    u8 pad28C[0x14];
-    u8 shadow[0x6c];
-    u8 motion[0x46];
-    s16 initialHeight;
-    u8 pad354[4];
-    s32 kind;
-};
-struct CountInit {
-    struct CountInitBase base;
-    s16 tuning[12];
-    u16 reactionLength;
-    s16 hitThreshold;
-    u16 flashOn, flashOff;
-    u16 fadeOn, fadeOff;
-    u16 effectId;
-    u8 pad382[2];
-    u8 damageGuard;
-    u8 pad385[3];
-    u32 eventMode;
-    u8 blendAmount;
-    u8 blendDescending;
-    u8 blendMode;
-    u8 blendShift;
-    u32 blendResource;
-    u8 trackingEnabled;
-    u8 pad395[0x17];
-    u32 damageFlags;
-    u8 pad3B0[9];
-    u8 flashState;
-    u8 pad3BA[2];
-    u32 flashPeriod;
-    u32 flashFrames;
-    u8 paletteDefault[0x200];
-    u8 paletteNormal[0x200];
-    u8 paletteSpecial[0x200];
-    u8 pad9C4[0x10];
-    void *contactSwarm;
-    void *contactPool;
-    void *backgroundFlash;
-    struct CountInitCamera camera;
-};
-
-static inline void CountInit_ConfigureAnimation(struct CountInitBase *p, u8 mode, u8 entry)
-{
-    p->animationMode = mode;
-    p->animationPhase = 0;
-    p->animationEntry = entry;
-    p->animationTimer = 0;
-    p->animationChanged = 1;
-}
-static inline void CountInit_SetState(struct CountInitBase *p, void *callback, int state)
-{
-    p->state = state;
-    p->callback = callback;
-    p->timer = 0;
-    p->changed = 1;
-    p->reset = 0;
-    p->pending = 0;
-}
-
-static inline void CountInit_SetDamageHandler(struct CountInitBase *p, void *callback)
-{
-    p->damageCallback = callback;
-}
-static inline void CountInit_SetRequestedStateHandler(struct CountInitBase *p, void *callback)
-{
-    p->requestedStateCallback = callback;
-}
-
-static inline void CountInit_SetCameraOrbit(struct CountInitCamera *camera, u32 angle, u32 distance)
-{
-    camera->angle = angle;
-    camera->distance = distance;
-}
-
-static inline u32 CountInit_ForcedDamageFlag(u32 flags)
-{
-    return flags & 1;
-}
-
-int Count_InitFromScript(struct CountInit *s, u32 id)
+int Count_InitFromScript(struct Count *count, u32 id)
 {
     u8 **bank;
     u32 off;
-    struct CountInitBase *base = &s->base;
+    struct BossActor *base = &count->base;
     u32 actorType;
     s32 i, n;
-    struct CountResourceHeader *resource;
+    struct AnimSpriteResource *resource;
     u32 *dst;
     const u8 *palette;
     struct ContactSampleVector pos;
@@ -190,15 +60,16 @@ int Count_InitFromScript(struct CountInit *s, u32 id)
     if (actorType)
         return -1;
     SceneActors_Register(base, 0);
-    base->kind = Script_GetKeywordValue('B', 0);
-    base->ambientMode = Script_GetKeywordValue('i', 0);
+    count->fightKind = Script_GetKeywordValue('B', 0);
+    base->locked = Script_GetKeywordValue('i', 0);
     n = Script_GetKeywordValue('P', 1);
-    base->targetCount = n;
+    count->playerCount = n;
     i = 0;
     if (i < n) {
-        u8 *count = &base->targetCount;
-        void **dst = base->targetWords;
-        /* Each entry advances one word; its position pointer shares the next slot. */
+        u8 *playerCount = &count->playerCount;
+        void **dst = (void **)base->players;
+        /* Each entry advances one word and its position goes one word later, so a second player
+         * would overwrite the first one's position: the base has room for one player. */
         do {
             if (gPlayers[i]) {
                 dst[0] = gPlayers[i];
@@ -209,14 +80,14 @@ int Count_InitFromScript(struct CountInit *s, u32 id)
             }
             dst++;
             i++;
-        } while (i < *count);
+        } while (i < *playerCount);
     }
 
     resource = ScriptProc_Start(0xCB05, 0xF761);
     if (!resource)
         return -1;
-    s->base.resource = *resource;
-    ResourceHeader_Relocate(&s->base.resource, resource);
+    count->animationResource = *resource;
+    ResourceHeader_Relocate(&count->animationResource, resource);
 
     if (Script_SeekToKeyword('p')) {
         pos.x = Script_GetValue();
@@ -230,7 +101,7 @@ int Count_InitFromScript(struct CountInit *s, u32 id)
         pos.z = cfg->positionZ;
         facing = 0x40;
     }
-    s->base.initialHeight = pos.y;
+    count->groundHeight = pos.y;
 
     if (Script_SeekToKeyword('r')) {
         pos2.x = Script_GetValue();
@@ -241,171 +112,171 @@ int Count_InitFromScript(struct CountInit *s, u32 id)
         pos2.y = 0x100;
         pos2.z = 0x600;
     }
-    pos2.y = s->base.initialHeight;
-    Math_SetMotionPosition(s->base.motion, &pos2);
+    pos2.y = count->groundHeight;
+    Math_SetMotionPosition(&count->motion, &pos2);
 
     if (Script_SeekToKeyword('s')) {
         health = Script_GetValue();
-        s->base.colliderExtra = Script_GetValue();
-        s->reactionLength = Script_GetValue();
-        s->hitThreshold = Script_GetValue();
+        count->contactPower = Script_GetValue();
+        count->flashWindupFrames = Script_GetValue();
+        count->hitThreshold = Script_GetValue();
     } else {
         health = 0x3E8;
-        s->base.colliderExtra = 0x14;
-        s->reactionLength = 0x1A4;
-        s->hitThreshold = 5;
+        count->contactPower = 0x14;
+        count->flashWindupFrames = 0x1A4;
+        count->hitThreshold = 5;
     }
 
     if (Script_SeekToKeyword('a')) {
-        s->tuning[0] = Script_GetValue();
-        s->tuning[1] = Script_GetValue();
-        s->tuning[2] = Script_GetValue();
-        s->tuning[3] = Script_GetValue();
-        s->tuning[4] = Script_GetValue();
-        s->tuning[5] = Script_GetValue();
-        s->tuning[6] = Script_GetValue();
-        s->tuning[7] = Script_GetValue();
-        s->tuning[8] = Script_GetValue();
-        s->tuning[9] = Script_GetValue();
-        s->tuning[10] = Script_GetValue();
-        s->tuning[11] = Script_GetValue();
+        count->attackWidth0 = Script_GetValue();
+        count->attackHeight0 = Script_GetValue();
+        count->attackDepth0 = Script_GetValue();
+        count->attackWidth1 = Script_GetValue();
+        count->attackHeight1 = Script_GetValue();
+        count->attackDepth1 = Script_GetValue();
+        count->grabHealthAmount = Script_GetValue();
+        count->impactHazardResource = Script_GetValue();
+        count->chargeShotPower = Script_GetValue();
+        count->contactPoolResource = Script_GetValue();
+        count->flashSourceA = Script_GetValue();
+        count->flashSourceB = Script_GetValue();
     } else {
-        s->tuning[0] = 40;
-        s->tuning[1] = 50;
-        s->tuning[2] = 60;
-        s->tuning[3] = 90;
-        s->tuning[4] = 80;
-        s->tuning[5] = 60;
-        s->tuning[6] = 60;
-        s->tuning[7] = 80;
-        s->tuning[8] = 50;
-        s->tuning[9] = 45;
-        s->tuning[10] = 1;
-        s->tuning[11] = 15;
+        count->attackWidth0 = 40;
+        count->attackHeight0 = 50;
+        count->attackDepth0 = 60;
+        count->attackWidth1 = 90;
+        count->attackHeight1 = 80;
+        count->attackDepth1 = 60;
+        count->grabHealthAmount = 60;
+        count->impactHazardResource = 80;
+        count->chargeShotPower = 50;
+        count->contactPoolResource = 45;
+        count->flashSourceA = 1;
+        count->flashSourceB = 15;
     }
 
     SceneActors_Initialize(base, id, actorType, &pos, facing);
-    SceneBody_SetPositionOffset(base->sprite, &sBodyPositionOffset);
-    AnimSprite_InitLinked(s->base.animation, &s->base.resource, 0, 0, 2, 0, 60, &pos);
+    SceneBody_SetPositionOffset(&base->body, &sBodyPositionOffset);
+    AnimSprite_InitLinked(&count->animation, &count->animationResource, 0, 0, 2, 0, 60, &pos);
 
-    SceneActors_StartUnmirroredAnimation(base, s->base.animation, &s->base.resource, 5, 1, 0);
+    SceneActors_StartUnmirroredAnimation(base, &count->animation, &count->animationResource, 5, 1, 0);
 
-    if (base->ambientMode) {
+    if (base->locked) {
         mode = Script_GetKeywordValue('D', 0);
         switch (mode) {
             case 0:
-                CountInit_ConfigureAnimation(base, 2, 1);
-                CountInit_SetState(base, SceneActorAnimation_UpdateDirectionalCallback, 1);
+                SceneActorState_StartAction((struct StateActor *)base, 2, 0, 1);
+                SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))SceneActorAnimation_UpdateDirectionalCallback, 1);
                 break;
             case 1:
-                CountInit_ConfigureAnimation(base, 2, 2);
-                CountInit_SetState(base, SceneActorAnimation_UpdateEightDirectionCallback, 2);
+                SceneActorState_StartAction((struct StateActor *)base, 2, 0, 2);
+                SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))SceneActorAnimation_UpdateEightDirectionCallback, 2);
                 break;
             case 2:
-                CountInit_ConfigureAnimation(base, 2, 0);
-                CountInit_SetState(base, SceneActors_UpdateStationaryReaction, 26);
+                SceneActorState_StartAction((struct StateActor *)base, 2, 0, 0);
+                SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))SceneActors_UpdateStationaryReaction, 26);
                 break;
         }
     } else {
-        CountInit_ConfigureAnimation(base, 0, 0);
-        CountInit_SetState(base, SceneActorAnimation_UpdateDirectionalCallback, 1);
+        SceneActorState_StartAction((struct StateActor *)base, 0, 0, 0);
+        SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))SceneActorAnimation_UpdateDirectionalCallback, 1);
     }
 
-    CountInit_SetDamageHandler(base, Count_ApplyPendingDamage);
-    CountInit_SetRequestedStateHandler(base, SceneActors_TryApplyRequestedState);
-    SceneActors_SetHealthLimits(base, health, health, s->base.colliderExtra);
-    SceneActorGraphics_InitializeBody(s);
-    SceneActorGraphics_InitializeOverlay(s, s->base.colliderExtra);
+    BossActor_SetDamageHook(base, Count_ApplyPendingDamage);
+    BossActor_SetRequestHook(base, SceneActors_TryApplyRequestedState);
+    SceneActors_SetHealthLimits(base, health, health, count->contactPower);
+    SceneActorGraphics_InitializeBody(count);
+    SceneActorGraphics_InitializeOverlay(count, count->contactPower);
 
     if (Script_SeekToKeyword('c')) {
         u32 a = Script_GetValue();
         u32 b = Script_GetValue();
         SceneActors_SetEventScripts(base, a, b);
-        s->eventMode = Script_GetValue();
+        count->guardBreakScript = Script_GetValue();
     } else {
         SceneActors_SetEventScripts(base, 0, 0);
-        s->eventMode = 0;
+        count->guardBreakScript = 0;
     }
 
     if (Script_SeekToKeyword('A')) {
         for (i = 0; i <= 3 && Script_GetPc(); i++) {
-            base->scriptValues[i] = Script_GetValue();
+            base->eventArguments[i] = Script_GetValue();
         }
     }
 
     if (Script_SeekToKeyword('C')) {
-        s->flashPeriod = Script_GetValue();
-        s->flashOn = Script_GetValue();
-        s->flashOff = Script_GetValue();
+        count->queuedFlashFrames = Script_GetValue();
+        count->routeShotAmount = Script_GetValue();
+        count->routeShotKind = Script_GetValue();
     } else {
-        s->flashPeriod = 0x258;
-        s->flashOn = 0x32;
-        s->flashOff = 0x32;
+        count->queuedFlashFrames = 0x258;
+        count->routeShotAmount = 0x32;
+        count->routeShotKind = 0x32;
     }
-    s->flashFrames = 0;
-    s->flashState = 0;
+    count->flashTimer = 0;
+    count->flashRequest = 0;
 
     if (Script_SeekToKeyword('f')) {
-        s->fadeOn = Script_GetValue();
-        s->fadeOff = Script_GetValue();
+        count->travelShotPower = Script_GetValue();
+        count->travelShotCost = Script_GetValue();
     } else {
-        s->fadeOn = 0x1E;
-        s->fadeOff = 0x1E;
+        count->travelShotPower = 0x1E;
+        count->travelShotCost = 0x1E;
     }
 
-    s->effectId = Script_GetKeywordValue('S', 0);
-    s->damageFlags = 0;
+    count->contactStatHundredths = Script_GetKeywordValue('S', 0);
+    count->formFlags = 0;
     initialDamageFlag = Script_GetKeywordValue('M', 1) != 0;
-    s->damageFlags = initialDamageFlag;
-    enabledFlags = CountInit_ForcedDamageFlag(s->damageFlags);
-    s->damageFlags = Script_GetKeywordValue('T', 1) ? (2 | enabledFlags) : initialDamageFlag;
-    flags = &s->damageFlags;
+    count->formFlags = initialDamageFlag;
+    enabledFlags = count->formFlags & COUNT_FORM_GUARDED;
+    count->formFlags = Script_GetKeywordValue('T', 1) ? (2 | enabledFlags) : initialDamageFlag;
+    flags = &count->formFlags;
     v = *flags;
     *flags = Script_GetKeywordValue('H', 0) ? (4 | v) : v;
 
-    ScaledShadow_Initialize(s->base.shadow, &s->base.position, 0x40, 0x40, 0x40, 0x40, 0x1900, 1, 6,
+    ScaledShadow_Initialize(&count->shadow, &count->animation.position, 0x40, 0x40, 0x40, 0x40, 0x1900, 1, 6,
                             1, 0);
-    ScaledShadow_SetGraphic(s->base.shadow, 0x1C1B, 7);
+    ScaledShadow_SetGraphic(&count->shadow, 0x1C1B, 7);
 
     bank = &gPaletteBankData;
-    for (dst = (u32 *)(s->paletteDefault), off = 0x66A0, i = 15; i >= 0;
+    for (dst = (u32 *)count->paletteDefault, off = 0x66A0, i = 15; i >= 0;
          dst += 8, off += 0x20, i--) {
         palette = *bank + off;
         CpuSet(palette, dst, 0x04000008);
     }
     palette = gPaletteBankData + 0x6720;
-    dst = (u32 *)s->paletteNormal;
+    dst = (u32 *)count->paletteNormal;
     for (i = 0; i < 16; i++) {
         CpuSet(palette, dst, 0x04000008);
         dst += 8;
     }
     palette = gPaletteBankData + 0x6700;
-    dst = (u32 *)s->paletteSpecial;
+    dst = (u32 *)count->paletteSpecial;
     for (i = 0; i < 16; i++) {
         CpuSet(palette, dst, 0x04000008);
         dst += 8;
     }
 
-    s->base.palette = s->paletteDefault;
-    s->blendMode = 0;
-    s->blendResource = 0x335;
-    s->blendAmount = 0;
-    s->blendShift = 5;
+    count->animation.palette = count->paletteDefault;
+    count->blend.mode = 0;
+    count->blend.resource = 0x335;
+    count->blend.amount = 0;
+    count->blend.shift = 5;
 
-    s->backgroundFlash = BackgroundFlash_Create(s->tuning[10], s->tuning[11]);
-    if (!s->backgroundFlash)
+    count->backgroundFlash = BackgroundFlash_Create(count->flashSourceA, count->flashSourceB);
+    if (!count->backgroundFlash)
         return -1;
-    s->contactSwarm = CountBats_Create();
-    if (!s->contactSwarm)
+    count->bats = CountBats_Create();
+    if (!count->bats)
         return -1;
-    s->contactPool = ContactActorPool_Create(s->base.targetCount, s->tuning[9], 0x64);
-    if (!s->contactPool)
+    count->contactPool = ContactActorPool_Create(count->playerCount, count->contactPoolResource, 0x64);
+    if (!count->contactPool)
         return -1;
 
-    s->trackingEnabled = 1;
-    s->damageGuard = 4;
-    CameraFollow_Initialize(&s->camera, base->targetWords[1], &s->base.position, 1);
-    CountInit_SetCameraOrbit(&s->camera, 0, 0x8C);
-    SceneActors_SetDamageCallback(base, s->base.overlay, SceneActors_HandleDamageReaction, 0);
+    count->grabEnabled = 1;
+    count->barrierCount = 4;
+    CameraFollow_Initialize(&count->camera, base->playerPositions[0], &count->animation.position, 1);
+    CameraTracking_SetRange(&count->camera, 0, 0x8C);
+    SceneActors_SetDamageCallback(base, &count->hitCollider, SceneActors_HandleDamageReaction, 0);
     return 0;
 }

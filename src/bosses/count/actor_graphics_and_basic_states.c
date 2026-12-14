@@ -1,6 +1,7 @@
 #include "global.h"
 #include "link/wireless/wireless_equipment.h"
 #include "scene/actor/scene_event_state.h"
+#include "bosses/count/count.h"
 #include "bosses/count/count_graphics.h"
 #include "scene/collision/contact_actor.h"
 #include "engine/video/render.h"
@@ -44,24 +45,24 @@ int SceneActorGraphics_GetResourceId(struct StateActor *);
 
 void CpuSet(const void *, void *, u32);
 
-static inline void SceneActorGraphics_SelectPalette(struct SceneGraphicsActor *actor, s32 bank)
+static inline void SceneActorGraphics_SelectPalette(struct Count *actor, s32 bank)
 {
     if (bank == 0)
-        actor->animation.palette = (u16 *)actor->graphics.paletteBank1;
+        actor->animation.palette = (u16 *)actor->paletteNormal;
     else if (bank == 1)
-        actor->animation.palette = (u16 *)actor->graphics.paletteBank2;
+        actor->animation.palette = (u16 *)actor->paletteSpecial;
     else {
-        CpuSet(gPaletteBankData + bank * 32, actor->graphics.paletteBank0, 0x04000008);
-        actor->animation.palette = (u16 *)actor->graphics.paletteBank0;
+        CpuSet(gPaletteBankData + bank * 32, actor->paletteDefault, 0x04000008);
+        actor->animation.palette = (u16 *)actor->paletteDefault;
     }
 }
 
-void SceneActorGraphics_SelectResource(struct SceneGraphicsActor *actor)
+void SceneActorGraphics_SelectResource(struct Count *actor)
 {
-    if (actor->graphics.effectMode) {
-        actor->graphics.effectScale = 0;
-        actor->graphics.effectMode = 0;
-        actor->graphics.resourceId = SceneActorGraphics_GetResourceId((struct StateActor *)actor);
+    if (actor->blend.mode) {
+        actor->blend.amount = 0;
+        actor->blend.mode = 0;
+        actor->blend.resource = SceneActorGraphics_GetResourceId((struct StateActor *)actor);
         SceneActorGraphics_SelectPalette(
             actor, SceneActorGraphics_GetResourceId((struct StateActor *)actor));
     }
@@ -77,25 +78,25 @@ void WirelessGame_AddItem(void *, s32);
 void SceneActorGraphics_OnDamageContact(struct ContactCollider *source,
                                         struct ContactCollider *contact, void *owner)
 {
-    struct SceneGraphicsActor *actor = owner;
-    struct SceneGraphicsActor *victim = owner;
-    struct SceneActorBody *body = &actor->body;
+    struct Count *actor = owner;
+    struct Count *victim = owner;
+    struct SceneActorBody *body = &actor->base.body;
     u32 mode;
     u32 flags;
     struct ContactReactionVector size;
-    if (actor->graphics.hitImmunityFrames)
+    if (actor->invulnerableFrames)
         return;
     mode = gPlayers[0]->actionMode;
     Collision_CalculateDamageResponse(source, contact);
-    if (actor->graphics.stepTableKind == 1 && mode != 2)
+    if (actor->fightKind == 1 && mode != 2)
         contact->cost = 0;
     if (!(gEngineFlags & 0x1000))
-        PlayerStats_AddContactHundredths(source, contact, actor->graphics.contactStatHundredths);
+        PlayerStats_AddContactHundredths(source, contact, actor->contactStatHundredths);
     actor->pendingDamage = contact->cost;
     if (contact->cost == 0) {
         Sound_PlaySongChecked(0x211);
-        actor->graphics.paletteFlashFrames = 10;
-        actor->animation.palette = (u16 *)actor->graphics.paletteBank1;
+        actor->paletteRestoreTimer = 10;
+        actor->animation.palette = (u16 *)actor->paletteNormal;
         size.x = 16;
         size.y = 0;
         size.z = 16;
@@ -106,13 +107,13 @@ void SceneActorGraphics_OnDamageContact(struct ContactCollider *source,
     else
         actor->hitAngle = Math_Atan2(contact->x - source->x, contact->z - source->z);
     flags = source->statRewardFlags;
-    victim->hitStatRewardFlags = flags;
+    victim->base.hitStatRewardFlags = flags;
     flags = source->reactionFlags;
-    victim->hitReactionFlags = flags;
-    actor->graphics.hitImmunityFrames = source->responseValue;
-    PlayerStats_AddContactHundredths(source, contact, victim->contactHundredths);
+    victim->base.hitReactionFlags = flags;
+    actor->invulnerableFrames = source->responseValue;
+    PlayerStats_AddContactHundredths(source, contact, victim->base.contactHundredths);
     if (actor->pendingDamage > 0 && ContactCollider_TestReactionFlags(source, 1))
-        actor->damagePending = 1;
+        actor->pendingSpecialHit = 1;
     if (!(gEngineFlags & 0x1000))
         return;
     if (mode == 1 || mode == 2) {
@@ -159,7 +160,7 @@ void SceneActorGraphics_InitBodyNoOp(void);
 
 void SceneActorGraphics_InitializeBody(struct StateActor *p)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
+    struct Count *actor = (struct Count *)p;
     Vec scale, rotation;
     void *drawable = p->bodyDrawable;
     int flags;
@@ -176,9 +177,9 @@ void SceneActorGraphics_InitializeBody(struct StateActor *p)
         flags = 0x40800;
     else
         flags = 0;
-    Collider_SetAttackProperties(drawable, actor->graphics.attackWidth0,
-                                 actor->graphics.attackHeight0, 0, flags,
-                                 actor->graphics.attackDepth0);
+    Collider_SetAttackProperties(drawable, actor->attackWidth0,
+                                 actor->attackHeight0, 0, flags,
+                                 actor->attackDepth0);
 }
 void SceneActorGraphics_OnDamageContact(struct ContactCollider *, struct ContactCollider *, void *);
 
@@ -199,42 +200,42 @@ void SceneActorGraphics_InitializeOverlay(struct StateActor *p, int resource)
     Collider_Refresh(drawable);
 }
 
-void SceneActorGraphics_UpdateVariant(struct SceneGraphicsActor *actor)
+void SceneActorGraphics_UpdateVariant(struct Count *actor)
 {
-    struct ContactCollider *drawable = &actor->bodyCollider;
+    struct ContactCollider *drawable = &actor->attackCollider;
     if (SceneActorState_TestFlags((struct StateActor *)actor, 0x40000))
-        actor->graphics.variantToggle = 1;
+        actor->attackColliderFloating = 1;
     else
-        actor->graphics.variantToggle = 0;
-    if (actor->graphics.variantToggle != actor->graphics.variantTogglePrev) {
-        switch (actor->graphics.variantToggle) {
+        actor->attackColliderFloating = 0;
+    if (actor->attackColliderFloating != actor->previousAttackColliderFloating) {
+        switch (actor->attackColliderFloating) {
             case 0:
-                Collider_SetAttackProperties(drawable, actor->graphics.attackWidth0,
-                                             actor->graphics.attackHeight0, 0, 0,
-                                             actor->graphics.attackDepth0);
+                Collider_SetAttackProperties(drawable, actor->attackWidth0,
+                                             actor->attackHeight0, 0, 0,
+                                             actor->attackDepth0);
                 break;
             case 1:
-                Collider_SetAttackProperties(drawable, actor->graphics.attackWidth1,
-                                             actor->graphics.attackHeight1, 0, 0x60000,
-                                             actor->graphics.attackDepth1);
+                Collider_SetAttackProperties(drawable, actor->attackWidth1,
+                                             actor->attackHeight1, 0, 0x60000,
+                                             actor->attackDepth1);
                 break;
         }
-        actor->graphics.variantTogglePrev = actor->graphics.variantToggle;
+        actor->previousAttackColliderFloating = actor->attackColliderFloating;
     }
 }
 
-void SceneActorGraphics_OscillateScale(struct SceneGraphicsActor *actor)
+void SceneActorGraphics_OscillateScale(struct Count *actor)
 {
-    actor->graphics.scale += actor->graphics.scaleStep;
-    if (actor->graphics.scaleStep > 0) {
-        if (actor->graphics.scale >= actor->graphics.scaleMax) {
-            actor->graphics.scale = actor->graphics.scaleMax;
-            actor->graphics.scaleStep = -32;
+    actor->hoverHeight += actor->hoverStep;
+    if (actor->hoverStep > 0) {
+        if (actor->hoverHeight >= actor->hoverMax) {
+            actor->hoverHeight = actor->hoverMax;
+            actor->hoverStep = -32;
         }
     } else {
-        if (actor->graphics.scale <= actor->graphics.scaleMin) {
-            actor->graphics.scale = actor->graphics.scaleMin;
-            actor->graphics.scaleStep = 32;
+        if (actor->hoverHeight <= actor->hoverMin) {
+            actor->hoverHeight = actor->hoverMin;
+            actor->hoverStep = 32;
         }
     }
 }
@@ -272,12 +273,12 @@ void SceneActors_StartDisappearEffect(struct StateActorPos *position)
 {
     struct StateActor *p = SceneActors_GetBySlot(0);
     if (p) {
-        struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
+        struct Count *actor = (struct Count *)p;
         int sequence;
         SceneActorState_StartAction(p, 0, 0, 13);
         p->target = *position;
         SceneActors_SetFacing(p, p->requestedAngle);
-        sequence = (actor->graphics.animationFlags & 1) ? 24 : 62;
+        sequence = (actor->formFlags & 1) ? 24 : 62;
         SceneActors_StartDirectionalAnimation(p, &actor->animation, &actor->animationResource,
                                               sequence, 1, 1, 6);
         Sound_PlaySongChecked(839);
@@ -288,27 +289,27 @@ void ContactActorPool_RequestClear(struct ContactActorPool *);
 
 void SceneActors_RequestContactPoolClear(void)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)SceneActors_GetBySlot(0);
-    if (actor && actor->graphics.contactPool)
-        ContactActorPool_RequestClear(actor->graphics.contactPool);
+    struct Count *actor = (struct Count *)SceneActors_GetBySlot(0);
+    if (actor && actor->contactPool)
+        ContactActorPool_RequestClear(actor->contactPool);
 }
 void SceneActors_RequestContactPoolClear(void);
 
 void SceneActors_AddHealthCost(int amount)
 {
     struct StateActor *p;
-    struct SceneGraphicsActor *actor;
+    struct Count *actor;
     int remaining, diff;
     if (amount <= 0)
         return;
     p = SceneActors_GetBySlot(0);
     if (!p)
         return;
-    actor = (struct SceneGraphicsActor *)p;
-    actor->graphics.healthCostAccumulator += amount;
-    remaining = p->health - actor->graphics.healthCostAccumulator;
+    actor = (struct Count *)p;
+    actor->queuedDamage += amount;
+    remaining = p->health - actor->queuedDamage;
     if (remaining > 1) {
-        diff = remaining - actor->graphics.healthCostBaseline;
+        diff = remaining - actor->healthAtContactPool;
         if (diff < 0)
             diff = -diff;
         if (diff < 50)
@@ -318,26 +319,26 @@ void SceneActors_AddHealthCost(int amount)
 }
 void SceneActors_AddResourceCost(int amount)
 {
-    struct SceneGraphicsActor *actor;
+    struct Count *actor;
     if (amount > 0) {
-        actor = (struct SceneGraphicsActor *)SceneActors_GetBySlot(0);
+        actor = (struct Count *)SceneActors_GetBySlot(0);
         if (actor)
-            actor->graphics.resourceCostAccumulator += amount;
+            actor->queuedHeal += amount;
     }
 }
 // confidence=low: index of the first of the count tracked positions at 0x110 that lies inside
 // the box min..max on x and z, or -1.
-static inline s32 SceneGraphicsActor_GetPlayerPosition(struct SceneGraphicsActor *actor, s32 index,
+static inline s32 SceneGraphicsActor_GetPlayerPosition(struct Count *actor, s32 index,
                                                        struct ContactPosition **out)
 {
-    *out = actor->playerPositions[index];
+    *out = actor->base.playerPositions[index];
     return *out != NULL;
 }
 
 s32 SceneActors_FindPlayerInBox(void *owner, s32 count, struct ContactPosition *min,
                                 struct ContactPosition *max)
 {
-    struct SceneGraphicsActor *actor = owner;
+    struct Count *actor = owner;
     s32 i;
     for (i = 0; i < count; i++) {
         struct ContactPosition *pos;
@@ -365,7 +366,7 @@ s32 SceneParticle_CreateParticles(const void *anchor, const ParticleOffset *offs
 void SceneActors_SpawnGrabParticles(void *owner)
 {
     struct StateActor *p = owner;
-    struct SceneActorBody *body = &((struct SceneGraphicsActor *)owner)->body;
+    struct SceneActorBody *body = &((struct Count *)owner)->base.body;
     ParticleOffset center;
     ParticleOffset offset;
     s32 i;
@@ -483,7 +484,7 @@ void SceneActors_SpawnRadialBurst(BurstVec *p)
 
 void SceneActors_SpawnAmbientParticlePair(struct StateActor *p)
 {
-    struct AnimSprite *animation = &((struct SceneGraphicsActor *)p)->animation;
+    struct AnimSprite *animation = &((struct Count *)p)->animation;
     struct PackedContactVector size;
     int i;
     for (i = 0; i < 2; i++) {
@@ -505,10 +506,10 @@ void SceneActors_SpawnAmbientParticlePair(struct StateActor *p)
         SparkParticle_Spawn(&animation->position, table, &size, angle, count, speed, 2, 2);
     }
 }
-void SceneActors_StopBackgroundFlash(struct SceneGraphicsActor *actor)
+void SceneActors_StopBackgroundFlash(struct Count *actor)
 {
-    BackgroundFlash_BeginDisappearance(actor->graphics.backgroundFlash);
-    actor->graphics.backgroundFlashFlag = 0;
+    BackgroundFlash_BeginDisappearance(actor->backgroundFlash);
+    actor->flashTimer = 0;
 }
 void SceneActors_UpdateShrinkingReaction(void *, int);
 void SceneActors_UpdateKnockbackReaction(void *, int);
@@ -519,13 +520,13 @@ void WirelessGame_AddItem(void *, s32);
 // (wireless games may award an item when hit from the front), 2 starts a knockback, 1 a death.
 s32 SceneActors_HandleDamageReaction(struct StateActor *p, s32 kind, s32 damage)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
-    struct SceneActorBody *body = &actor->body;
+    struct Count *actor = (struct Count *)p;
+    struct SceneActorBody *body = &actor->base.body;
     s32 result = 1;
     switch (kind) {
         case 0: {
             s32 shown = damage;
-            if (actor->graphics.stepTableKind == 1 && gPlayers[0]->actionMode != 2) {
+            if (actor->fightKind == 1 && gPlayers[0]->actionMode != 2) {
                 shown = 0;
                 result = 0;
             }
@@ -534,7 +535,7 @@ s32 SceneActors_HandleDamageReaction(struct StateActor *p, s32 kind, s32 damage)
                 size.x = 0x20;
                 size.y = 0;
                 size.z = 0x20;
-                DamageNumberDisplay_Show(&actor->overlayCollider, shown, 0, &body->position, &size,
+                DamageNumberDisplay_Show(&actor->hitCollider, shown, 0, &body->position, &size,
                                          1);
             }
             if (SceneActorState_TestFlags(p, 0x100000))
@@ -543,7 +544,7 @@ s32 SceneActors_HandleDamageReaction(struct StateActor *p, s32 kind, s32 damage)
             SceneActorState_EnterAction(p, SceneActors_UpdateShrinkingReaction, 0x16);
             if (gEngineFlags & 0x1000) {
                 if (WirelessGame_TryAddCyclingItem(&body->position)) {
-                    s32 difference = actor->overlayCollider.direction -
+                    s32 difference = actor->hitCollider.direction -
                                      Math_Atan2(body->position.x - gGameState->positionX,
                                                 body->position.z - gGameState->positionZ);
                     if (difference < 0)
@@ -560,7 +561,7 @@ s32 SceneActors_HandleDamageReaction(struct StateActor *p, s32 kind, s32 damage)
             actor->hitAngle = body->direction + 0x80;
             break;
         case 1:
-            actor->hitAngle = actor->players[0]->unk2D;
+            actor->hitAngle = actor->base.players[0]->unk2D;
             SceneActorState_SetFlags(p, 2);
             SceneActorState_StartAction(p, 1, 0, 3);
             SceneActorState_EnterAction(p, SceneActors_UpdateDeathReaction, 0x19);
@@ -570,13 +571,13 @@ s32 SceneActors_HandleDamageReaction(struct StateActor *p, s32 kind, s32 damage)
 }
 void SceneActorState_StepTableByte(struct StateActor *p, const u8 *tbl)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
-    actor->graphics.stepTableValuePrev = actor->graphics.stepTableValue;
-    actor->graphics.stepTableValue =
-        *(tbl + actor->graphics.stepTableRow * 8 + actor->graphics.stepTableCol);
-    actor->graphics.stepTableCol++;
-    if (actor->graphics.stepTableCol > 7)
-        actor->graphics.stepTableCol = 0;
+    struct Count *actor = (struct Count *)p;
+    actor->previousPatternStep = actor->patternStep;
+    actor->patternStep =
+        *(tbl + actor->patternRow * 8 + actor->patternColumn);
+    actor->patternColumn++;
+    if (actor->patternColumn > 7)
+        actor->patternColumn = 0;
 }
 static u8 sSceneActorStepTableKind0[] = {
     0, 0, 2, 2, 1, 0, 1, 4, 1, 1, 4, 0, 0, 2, 2, 0, 0, 1, 2, 2, 1, 0, 4, 1, 0, 0, 2, 2, 1, 1, 4, 0,
@@ -595,7 +596,7 @@ void SceneActorState_StepTableByte(struct StateActor *p, const u8 *tbl);
 
 int SceneActorState_StepTableByKind(struct StateActor *p)
 {
-    switch (((struct SceneGraphicsActor *)p)->graphics.stepTableKind) {
+    switch (((struct Count *)p)->fightKind) {
         case 0:
             SceneActorState_StepTableByte(p, sSceneActorStepTableKind0);
             return 1;
@@ -618,23 +619,23 @@ static inline s32 SceneActorState_GetHealthRatio(const struct StateActor *actor)
     return ratio;
 }
 
-void SceneActorState_SelectReactionPhase(struct SceneGraphicsActor *actor)
+void SceneActorState_SelectReactionPhase(struct Count *actor)
 {
     struct StateActor *state = (struct StateActor *)actor;
-    if (actor->graphics.stepTableKind == 3) {
-        if (actor->graphics.flashPhase) {
+    if (actor->fightKind == 3) {
+        if (actor->flashRequest) {
             SceneActorState_EnterPhase(state, 14);
             return;
         }
     } else {
-        if (actor->graphics.flashPhase == 3)
+        if (actor->flashRequest == 3)
             SceneActors_StopBackgroundFlash(actor);
-        else if (actor->graphics.flashPhase) {
+        else if (actor->flashRequest) {
             SceneActorState_EnterPhase(state, 14);
             return;
         }
     }
-    switch (actor->graphics.stepTableValue) {
+    switch (actor->patternStep) {
         case 0:
             SceneActorState_EnterPhase(state, 9);
             return;
@@ -642,10 +643,10 @@ void SceneActorState_SelectReactionPhase(struct SceneGraphicsActor *actor)
             SceneActorState_EnterPhase(state, 10);
             return;
         case 2:
-            if (actor->graphics.stepTableKind != 3 && SceneActorState_GetHealthRatio(state) <= 63)
-                actor->graphics.particleFlag = 1;
+            if (actor->fightKind != 3 && SceneActorState_GetHealthRatio(state) <= 63)
+                actor->grabEnabled = 1;
             else
-                actor->graphics.particleFlag = 0;
+                actor->grabEnabled = 0;
             SceneActorState_EnterPhase(state, 2);
             return;
         case 3:
@@ -667,50 +668,50 @@ void SceneActorState_SelectReactionPhase(struct SceneGraphicsActor *actor)
 }
 // confidence=low: reaction-kind selector controls the far-point mode and motion timer.
 void Path_SnapToRandomFarPoint(void *, void *, u32, u32);
-void SceneActorState_SnapReactionPosition(struct SceneGraphicsActor *actor,
+void SceneActorState_SnapReactionPosition(struct Count *actor,
                                           struct ContactPosition *position)
 {
-    struct SceneActorBody *body = &actor->body;
-    switch (actor->graphics.stepTableValue) {
+    struct SceneActorBody *body = &actor->base.body;
+    switch (actor->patternStep) {
         case 0:
             Path_SnapToRandomFarPoint(position, &body->position, 0, 65536);
-            actor->graphics.approachFrames = 64;
+            actor->approachFrames = 64;
             return;
         case 1:
             Path_SnapToRandomFarPoint(position, &body->position, 2, 65536);
-            actor->graphics.approachFrames = 64;
+            actor->approachFrames = 64;
             return;
         case 2:
             Path_SnapToRandomFarPoint(position, &body->position, 1, 65536);
-            actor->graphics.approachFrames = 32;
+            actor->approachFrames = 32;
             return;
         case 3:
             Path_SnapToRandomFarPoint(position, &body->position, 3, 65536);
-            actor->graphics.approachFrames = 64;
+            actor->approachFrames = 64;
             return;
         case 4:
             Path_SnapToRandomFarPoint(position, &body->position, 3, 65536);
-            actor->graphics.approachFrames = 64;
+            actor->approachFrames = 64;
             return;
         case 5:
             Path_SnapToRandomFarPoint(position, &body->position, 3, 65536);
-            actor->graphics.approachFrames = 64;
+            actor->approachFrames = 64;
             return;
         case 6:
             Path_SnapToRandomFarPoint(position, &body->position, 2, 65536);
-            actor->graphics.approachFrames = 64;
+            actor->approachFrames = 64;
             return;
         default:
             *position = *(struct ContactPosition *)&((struct StateActor *)actor)->target;
             break;
     }
-    actor->graphics.approachFrames = 64;
+    actor->approachFrames = 64;
 }
 /* Scene commands set actor states, positions, graphics variants and background flashes. */
 
 void SceneActors_DispatchCommands(struct StateActor *p)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
+    struct Count *actor = (struct Count *)p;
     struct SceneEventReceiver *receiver = (struct SceneEventReceiver *)p->receiver2;
     s32 i;
 
@@ -718,8 +719,8 @@ void SceneActors_DispatchCommands(struct StateActor *p)
     if (i < receiver->count[gSceneEventDispatchState->phase])
         do {
             const struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
-            struct SceneGraphicsCommand *command =
-                (struct SceneGraphicsCommand *)receiver->pending[dispatch->phase][i];
+            struct CountCommand *command =
+                (struct CountCommand *)receiver->pending[dispatch->phase][i];
             SceneMessages_SetPendingTrigger(receiver, command);
             switch (command->kind) {
                 case 0:
@@ -758,9 +759,9 @@ void SceneActors_DispatchCommands(struct StateActor *p)
                     SceneActorState_StartAction(p, 2, 0, 9);
                     break;
                 case 12:
-                    actor->graphics.snapPosition.x = command->arguments[0];
-                    actor->graphics.snapPosition.y = command->arguments[1];
-                    actor->graphics.snapPosition.z = command->arguments[2];
+                    actor->snapPosition.x = command->arguments[0];
+                    actor->snapPosition.y = command->arguments[1];
+                    actor->snapPosition.z = command->arguments[2];
                     SceneActorState_StartAction(p, 2, 0, 10);
                     break;
                 case 19:
@@ -782,9 +783,9 @@ void SceneActors_DispatchCommands(struct StateActor *p)
                     if (command->arguments[0])
                         SceneActors_StopBackgroundFlash(actor);
                     else if (command->arguments[1])
-                        BackgroundFlash_BeginAlternating(actor->graphics.backgroundFlash);
+                        BackgroundFlash_BeginAlternating(actor->backgroundFlash);
                     else
-                        BackgroundFlash_BeginAppearance(actor->graphics.backgroundFlash);
+                        BackgroundFlash_BeginAppearance(actor->backgroundFlash);
                     break;
                 case 13:
                     SceneActorState_StartAction(p, 2, 0, 16);
@@ -803,26 +804,26 @@ void SceneActors_DispatchCommands(struct StateActor *p)
                     break;
                 case 15:
                     if (command->arguments[0] == 0) {
-                        actor->graphics.effectScale = 0;
-                        actor->graphics.effectMode = 0;
-                        actor->graphics.resourceId =
+                        actor->blend.amount = 0;
+                        actor->blend.mode = 0;
+                        actor->blend.resource =
                             SceneActorGraphics_GetResourceId((struct StateActor *)actor);
                         SceneActorGraphics_SelectPalette(
                             actor, SceneActorGraphics_GetResourceId((struct StateActor *)actor));
                     } else if (command->arguments[1] == 0) {
-                        SceneActorGraphics_SetEffect(actor, 3, 0x338, 5);
+                        Count_StartPaletteBlend(actor, 3, 0x338, 5);
                     } else {
-                        SceneActorGraphics_SetEffect(actor, 3, 0x33A, 5);
+                        Count_StartPaletteBlend(actor, 3, 0x33A, 5);
                     }
                     Trigger_ConsumePending(p->receiver2, 1);
                     break;
                 case 16:
                     if (command->arguments[0] == 0)
-                        SceneActorGraphics_SetEffect(actor, 1, 0x335, 5);
+                        Count_StartPaletteBlend(actor, 1, 0x335, 5);
                     else if (command->arguments[1] == 0)
-                        SceneActorGraphics_SetEffect(actor, 2, 0x338, 5);
+                        Count_StartPaletteBlend(actor, 2, 0x338, 5);
                     else
-                        SceneActorGraphics_SetEffect(actor, 2, 0x33A, 5);
+                        Count_StartPaletteBlend(actor, 2, 0x33A, 5);
                     Trigger_ConsumePending(p->receiver2, 1);
                     break;
                 case 9:
@@ -830,7 +831,7 @@ void SceneActors_DispatchCommands(struct StateActor *p)
                     Trigger_ConsumePending(p->receiver2, 1);
                     break;
                 case 17:
-                    actor->graphics.unk3B8 = command->arguments[0];
+                    actor->ambientParticles = command->arguments[0];
                     Trigger_ConsumePending(p->receiver2, 1);
                     break;
                 case 2:
@@ -838,12 +839,12 @@ void SceneActors_DispatchCommands(struct StateActor *p)
                     p->target.y = command->arguments[1];
                     p->target.z = command->arguments[2];
                     actor->animation.position.x = p->target.x;
-                    actor->animation.position.y = p->target.y + actor->graphics.scale;
+                    actor->animation.position.y = p->target.y + actor->hoverHeight;
                     actor->animation.position.z = p->target.z;
                     Trigger_ConsumePending(p->receiver2, 1);
                     break;
                 case 66:
-                    actor->graphics.projectileDirection = command->arguments[0];
+                    actor->swarmDirection = command->arguments[0];
                     SceneActorState_StartAction(p, 2, 0, 21);
                     break;
             }
@@ -955,10 +956,10 @@ void SceneActorState_AdvanceToState24(struct StateActor *p)
 
 void SceneActorState_AdvanceToState06(struct StateActor *p)
 {
-    struct SceneGraphicsActor *graphicsActor = (struct SceneGraphicsActor *)p;
+    struct Count *graphicsActor = (struct Count *)p;
     if (StateActor_ConsumeActionEntry(p)) {
         SceneActorState_SetAnimation(p, 6);
-        graphicsActor->graphics.particleFlag = 0;
+        graphicsActor->grabEnabled = 0;
     }
     if (p->actionFinished)
         Trigger_ConsumePending(p->receiver2, 1);
@@ -1127,31 +1128,31 @@ int SceneActorState_TryStartDeathOrFlaggedAction(struct StateActor *p)
 
 void SceneActorState_WaitForDelayedAction(struct StateActor *p)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
+    struct Count *actor = (struct Count *)p;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p) == TRUE) {
-        if (actor->variant == 0)
+        if (actor->floating == 0)
             p->actionAnimation = 1;
         else
             SceneActorState_SetAnimation(p, 2);
     }
-    if (p->actionTimer > actor->graphics.recoveryTimer &&
+    if (p->actionTimer > actor->recoveryTimer &&
         SceneActorState_StepTableByKind((struct StateActor *)actor)) {
-        SceneActorState_SnapReactionPosition(actor, &actor->graphics.snapPosition);
+        SceneActorState_SnapReactionPosition(actor, &actor->snapPosition);
         SceneActorState_EnterPhase(p, 1);
     } else
         p->actionTimer++;
 }
-void SceneActorState_UpdateVariantActionPlayback(struct SceneGraphicsActor *actor)
+void SceneActorState_UpdateVariantActionPlayback(struct Count *actor)
 {
     struct StateActor *p = (struct StateActor *)actor;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
         SceneActorState_SetValueClampedWhenInactive(actor, 4);
     if (p->actionFinished) {
-        if (actor->actionState != 3) {
+        if (actor->base.actionState != 3) {
             SceneActorState_SelectReactionPhase(actor);
-            actor->graphics.recoveryTimer = 60;
+            actor->recoveryTimer = 60;
             return;
         }
         SceneActorState_SetAnimation((struct StateActor *)actor, 4);
@@ -1172,13 +1173,13 @@ void SceneActorState_PlayAnimation5ThenAdvance(struct StateActor *p)
 
 void SceneActorState_EnterPhase6AndResetAnimation(struct StateActor *p)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
+    struct Count *actor = (struct Count *)p;
     SceneActorState_EnterPhase(p, 6);
     SceneActorState_SetAnimation(p, 9);
     p->actionReset(p);
     p->actionAnimation = 0;
     SceneActorState_ClearFlags(p, 0x40);
-    actor->graphics.trackedPlayerEscaped = 0;
+    actor->trackedPlayerEscaped = 0;
 }
 
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
@@ -1233,10 +1234,10 @@ static inline bool32 ProbeHeightOutOfRange(s32 height, s32 referenceHeight, s32 
 }
 
 static inline bool32
-SceneActorGraphics_IsForwardGroundOutOfRange(const struct SceneGraphicsActor *actor, s32 distance)
+SceneActorGraphics_IsForwardGroundOutOfRange(const struct Count *actor, s32 distance)
 {
     struct ContactPosition pos;
-    const struct SceneActorBody *body = &actor->body;
+    const struct SceneActorBody *body = &actor->base.body;
     u8 *props;
     struct ContactPosition *at;
     u32 type;
@@ -1255,19 +1256,19 @@ SceneActorGraphics_IsForwardGroundOutOfRange(const struct SceneGraphicsActor *ac
             h -= (u8)at->x;
             break;
     }
-    return ProbeHeightOutOfRange(h, actor->graphics.recoveryGroundHeight, -0x1ff, 0xff);
+    return ProbeHeightOutOfRange(h, actor->groundHeight, -0x1ff, 0xff);
 }
 
 // confidence=low: grab a player in reach, or advance when the animation ends or the
 // forward terrain height is outside the permitted interval.
 void SceneActorState_ScanForPlayerAhead(struct StateActor *p)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
-    struct SceneActorBody *body = &actor->body;
+    struct Count *actor = (struct Count *)p;
+    struct SceneActorBody *body = &actor->base.body;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
         SceneActorState_SetAnimation(p, 6);
-    if (actor->graphics.particleFlag == 1) {
+    if (actor->grabEnabled == 1) {
         struct ContactPosition off, min, max;
         s32 r;
         ProbeProject(&off, body->direction, 0x80);
@@ -1281,7 +1282,7 @@ void SceneActorState_ScanForPlayerAhead(struct StateActor *p)
         r = SceneActors_FindPlayerInBox(actor, actor->playerCount, &min, &max);
         if (r >= 0) {
             if (!SceneActorState_TestPlayerFlags(gPlayers[r], 0x40000)) {
-                actor->graphics.trackedPlayer = r;
+                actor->trackedPlayer = r;
                 SceneActorState_EnterPhase6AndResetAnimation(p);
                 return;
             }
@@ -1293,16 +1294,16 @@ void SceneActorState_ScanForPlayerAhead(struct StateActor *p)
         p->actionTimer++;
 }
 
-static inline void SceneActorState_StartRecovery(struct SceneGraphicsActor *actor, u32 duration)
+static inline void SceneActorState_StartRecovery(struct Count *actor, u32 duration)
 {
     SceneActorState_StartAction((struct StateActor *)actor, 0, 0, 0);
     if (gEngineFlags & 0x1000)
-        actor->graphics.recoveryTimer = 0;
+        actor->recoveryTimer = 0;
     else
-        actor->graphics.recoveryTimer = duration;
+        actor->recoveryTimer = duration;
 }
 
-void SceneActorState_PlayAnimation7ThenRecover(struct SceneGraphicsActor *actor)
+void SceneActorState_PlayAnimation7ThenRecover(struct Count *actor)
 {
     struct StateActor *p = (struct StateActor *)actor;
     p->vulnerable = 1;
@@ -1314,7 +1315,7 @@ void SceneActorState_PlayAnimation7ThenRecover(struct SceneGraphicsActor *actor)
         p->actionTimer++;
 }
 
-void SceneActorState_PlayAnimation8ThenRecover(struct SceneGraphicsActor *actor)
+void SceneActorState_PlayAnimation8ThenRecover(struct Count *actor)
 {
     struct StateActor *p = (struct StateActor *)actor;
     p->vulnerable = 1;
@@ -1328,13 +1329,13 @@ void SceneActorState_PlayAnimation8ThenRecover(struct SceneGraphicsActor *actor)
 // confidence=low: the tracked player escaping selects the next recovery phase.
 void SceneActorState_WaitThenCheckEscape(struct StateActor *p)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
+    struct Count *actor = (struct Count *)p;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p)) {
         DEBUG_PRINT();
     }
     if (p->actionFinished) {
-        if (actor->graphics.trackedPlayerEscaped)
+        if (actor->trackedPlayerEscaped)
             SceneActorState_EnterPhase(p, 8);
         else
             SceneActorState_EnterPhase(p, 7);
@@ -1343,7 +1344,7 @@ void SceneActorState_WaitThenCheckEscape(struct StateActor *p)
     }
 }
 
-void SceneActorState_PlayAnimation10ThenRecover(struct SceneGraphicsActor *actor)
+void SceneActorState_PlayAnimation10ThenRecover(struct Count *actor)
 {
     struct StateActor *p = (struct StateActor *)actor;
     p->vulnerable = 1;
@@ -1355,7 +1356,7 @@ void SceneActorState_PlayAnimation10ThenRecover(struct SceneGraphicsActor *actor
         p->actionTimer++;
 }
 
-void SceneActorState_PlayAnimation11ThenRecover(struct SceneGraphicsActor *actor)
+void SceneActorState_PlayAnimation11ThenRecover(struct Count *actor)
 {
     struct StateActor *p = (struct StateActor *)actor;
     p->vulnerable = 1;
@@ -1367,7 +1368,7 @@ void SceneActorState_PlayAnimation11ThenRecover(struct SceneGraphicsActor *actor
         p->actionTimer++;
 }
 
-void SceneActorState_PlayVariantAnimation12ThenRecover(struct SceneGraphicsActor *actor)
+void SceneActorState_PlayVariantAnimation12ThenRecover(struct Count *actor)
 {
     struct StateActor *p = (struct StateActor *)actor;
     p->vulnerable = 1;
@@ -1383,14 +1384,14 @@ void SceneActorState_PlayVariantAnimation12ThenRecover(struct SceneGraphicsActor
     }
     p->actionTimer++;
 }
-void SceneActorState_PlayVariantAnimation13ThenRecover(struct SceneGraphicsActor *actor)
+void SceneActorState_PlayVariantAnimation13ThenRecover(struct Count *actor)
 {
     struct StateActor *p = (struct StateActor *)actor;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
         SceneActorState_SetValueClampedWhenActive(actor, 13);
     if (p->actionFinished) {
-        if (actor->actionState == 3) {
+        if (actor->base.actionState == 3) {
             SceneActorState_SetAnimation((struct StateActor *)actor, 13);
         } else {
             SceneActorState_StartRecovery(actor, 150);
@@ -1401,10 +1402,10 @@ void SceneActorState_PlayVariantAnimation13ThenRecover(struct SceneGraphicsActor
 }
 void ContactActorPool_Start();
 
-void SceneActorState_StartContactPool(struct SceneGraphicsActor *actor)
+void SceneActorState_StartContactPool(struct Count *actor)
 {
     struct StateActor *p = (struct StateActor *)actor;
-    struct SceneActorBody *body = &actor->body;
+    struct SceneActorBody *body = &actor->base.body;
     struct ContactPosition pos;
     struct ContactPosition pos2;
 
@@ -1419,9 +1420,9 @@ void SceneActorState_StartContactPool(struct SceneGraphicsActor *actor)
         spread = &pos2;
         pos2 = pos;
         health = p->health;
-        actor->graphics.healthCostBaseline = health;
-        if (actor->graphics.contactPool)
-            ContactActorPool_Start(actor->graphics.contactPool, center, spread, 10, 10);
+        actor->healthAtContactPool = health;
+        if (actor->contactPool)
+            ContactActorPool_Start(actor->contactPool, center, spread, 10, 10);
         SceneActorState_EnterPhase(p, 12);
     } else
         p->actionTimer++;
@@ -1432,7 +1433,7 @@ void SceneActorState_HoldAnimation15(struct StateActor *p)
         SceneActorState_SetAnimation(p, 15);
     p->actionTimer++;
 }
-void SceneActorState_UpdateLongRecovery(struct SceneGraphicsActor *actor)
+void SceneActorState_UpdateLongRecovery(struct Count *actor)
 {
     struct StateActor *p = (struct StateActor *)actor;
     if (StateActor_ConsumeActionEntry(p))
@@ -1443,23 +1444,23 @@ void SceneActorState_UpdateLongRecovery(struct SceneGraphicsActor *actor)
         p->actionTimer++;
 }
 // confidence=low: variant-dependent recovery animations and timed return to the default action.
-void SceneActorState_UpdateVariantRecovery(struct SceneGraphicsActor *actor)
+void SceneActorState_UpdateVariantRecovery(struct Count *actor)
 {
     struct StateActor *p = (struct StateActor *)actor;
     if (StateActor_ConsumeActionEntry(p)) {
-        if (actor->graphics.stepTableKind == 3 && actor->graphics.flashPhase)
+        if (actor->fightKind == 3 && actor->flashRequest)
             SceneActorState_SetValueClampedWhenActive(actor, 38);
         else
             SceneActorState_SetValueClampedWhenActive(actor, 17);
     }
     if (p->actionFinished) {
-        if (actor->actionState == COUNT_ACTION_REPEAT_PLAYBACK) {
-            if (actor->graphics.stepTableKind == 3 && actor->graphics.flashPhase)
+        if (actor->base.actionState == COUNT_MOVE_RISE_OR_LAND) {
+            if (actor->fightKind == 3 && actor->flashRequest)
                 SceneActorState_SetAnimation((struct StateActor *)actor, 38);
             else
                 SceneActorState_SetAnimation((struct StateActor *)actor, 17);
-        } else if (p->actionState == COUNT_ACTION_SELECT_RECOVERY_VARIANT) {
-            if (actor->graphics.animationFlags & 4)
+        } else if (p->actionState == COUNT_MOVE_FLASH_WINDUP) {
+            if (actor->formFlags & 4)
                 SceneActorState_SetAnimation(p, 19);
             else
                 SceneActorState_SetAnimation(p, 18);
@@ -1471,14 +1472,14 @@ void SceneActorState_UpdateVariantRecovery(struct SceneGraphicsActor *actor)
     p->actionTimer++;
 }
 
-void SceneActorState_UpdateAction20Recovery(struct SceneGraphicsActor *actor)
+void SceneActorState_UpdateAction20Recovery(struct Count *actor)
 {
     struct StateActor *p = (struct StateActor *)actor;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
         SceneActorState_SetValueClampedWhenActive(actor, 20);
     if (p->actionFinished) {
-        if (actor->actionState == COUNT_ACTION_REPEAT_PLAYBACK) {
+        if (actor->base.actionState == COUNT_MOVE_RISE_OR_LAND) {
             SceneActorState_SetAnimation((struct StateActor *)actor, 20);
         } else {
             SceneActorState_StartRecovery(actor, 90);
@@ -1487,14 +1488,14 @@ void SceneActorState_UpdateAction20Recovery(struct SceneGraphicsActor *actor)
     }
     p->actionTimer++;
 }
-void SceneActorState_UpdateAction21Recovery(struct SceneGraphicsActor *actor)
+void SceneActorState_UpdateAction21Recovery(struct Count *actor)
 {
     struct StateActor *p = (struct StateActor *)actor;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
         SceneActorState_SetValueClampedWhenActive(actor, 21);
     if (p->actionFinished) {
-        if (actor->actionState == COUNT_ACTION_REPEAT_PLAYBACK) {
+        if (actor->base.actionState == COUNT_MOVE_RISE_OR_LAND) {
             SceneActorState_SetAnimation((struct StateActor *)actor, 21);
         } else {
             SceneActorState_StartRecovery(actor, 90);
@@ -1509,7 +1510,7 @@ void SceneActorState_UpdateAction22(struct StateActor *p)
         SceneActorState_SetAnimation(p, 22);
     p->actionTimer++;
 }
-void SceneActorState_UpdateShortRecovery(struct SceneGraphicsActor *actor)
+void SceneActorState_UpdateShortRecovery(struct Count *actor)
 {
     struct StateActor *p = (struct StateActor *)actor;
     if (StateActor_ConsumeActionEntry(p))
@@ -1518,7 +1519,7 @@ void SceneActorState_UpdateShortRecovery(struct SceneGraphicsActor *actor)
         SceneActorState_StartRecovery(actor, 30);
     p->actionTimer++;
 }
-void SceneActorState_WaitForFlagRelease(struct SceneGraphicsActor *actor)
+void SceneActorState_WaitForFlagRelease(struct Count *actor)
 {
     struct StateActor *p = (struct StateActor *)actor;
     if (StateActor_ConsumeActionEntry(p))
@@ -1618,7 +1619,7 @@ void SceneActorState_UpdateActionController(struct StateActor *p)
 
 void SceneActorAnimation_UpdateDirectionalCallback(struct StateActor *p)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
+    struct Count *actor = (struct Count *)p;
     int sequence;
     if (!p->locked)
         SceneActors_SetFacing(p, p->requestedAngle);
@@ -1626,17 +1627,17 @@ void SceneActorAnimation_UpdateDirectionalCallback(struct StateActor *p)
         p->actionChanged = 0;
         if (p->locked)
             SceneActors_SetFacing(p, p->savedFacing);
-        sequence = (actor->graphics.animationFlags & 1) ? 5 : 43;
+        sequence = (actor->formFlags & 1) ? 5 : 43;
         SceneActors_StartDirectionalAnimation(p, &actor->animation, &actor->animationResource,
                                               sequence, 1, 1, 4);
     } else {
-        sequence = (actor->graphics.animationFlags & 1) ? 5 : 43;
+        sequence = (actor->formFlags & 1) ? 5 : 43;
         SceneActors_StartDirectionalAnimation(p, &actor->animation, &actor->animationResource,
                                               sequence, 1, 1, 1);
     }
-    actor->graphics.scaleMin = 0;
-    actor->graphics.scaleMax = 0;
-    actor->variant = 0;
+    actor->hoverMin = 0;
+    actor->hoverMax = 0;
+    actor->floating = 0;
     if (!p->actionTryUpdate(p)) {
         SceneActorState_SetFlags(p, 0x40);
         p->actionReset(p);
@@ -1646,7 +1647,7 @@ void SceneActors_StartEightDirectionAnimation(void *, void *, void *, int, int, 
 
 void SceneActorAnimation_UpdateEightDirectionCallback(struct StateActor *p)
 {
-    struct SceneGraphicsActor *actor = (struct SceneGraphicsActor *)p;
+    struct Count *actor = (struct Count *)p;
     int sequence;
     if (!p->locked)
         SceneActors_SetFacing(p, p->requestedAngle);
@@ -1654,14 +1655,14 @@ void SceneActorAnimation_UpdateEightDirectionCallback(struct StateActor *p)
         p->actionChanged = 0;
         if (p->locked)
             SceneActors_SetFacing(p, p->savedFacing);
-        if (actor->graphics.animationFlags & 1)
+        if (actor->formFlags & 1)
             sequence = 0;
         else
             sequence = 38;
         SceneActors_StartEightDirectionAnimation(p, &actor->animation, &actor->animationResource,
                                                  sequence, 1, 1, 4);
     } else {
-        if (actor->graphics.animationFlags & 1)
+        if (actor->formFlags & 1)
             sequence = 0;
         else
             sequence = 38;
