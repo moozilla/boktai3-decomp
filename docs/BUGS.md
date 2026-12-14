@@ -187,6 +187,7 @@ a real console.
 | L55 | `PlayerCue_Motion7Variant7` | 0815B968 | in action modes 3-5 it runs `PlayerCue_Motion7Turn` and then overwrites what it set (missing `else` or `return`) | unknown (from the code only; no coverage) | none known |
 | L56 | `ActorMotion_SetKnockback` | 0811FCB4 | all three delta components use the x difference | no (from the code only: the collider that calls it is never inserted) | none |
 | L57 | `Player_BeginInterpolatedMovement` | 08159C0C | tests sequence 0x18 where the state it enters and its follow-ups use 0x19 | the function yes; the wrong case not seen (measured: three Ratatosk replays enter it in sequence 0x1D, where the test does no harm) | none known |
+| L58 | `Count_StepPattern` | 08022D24 | the Count's attack patterns have four rows of eight steps, but the row index is never written, so only row 0 runs | yes (measured: fight kind 0, 48 steps in Lifeless Town, always row 0) | none: rows 1-3 never play |
 
 ## Undefined return values
 
@@ -2930,6 +2931,25 @@ nothing happens.
   seen.
 * **Reachable.** The function yes; the faulty case unknown (measured as above).
 * **Fix.** `#ifdef UBFIX`: `!= 0x19`.
+
+### L58. `Count_StepPattern` (08022D24): only the first row of each attack pattern runs
+
+* **Code.** `Count_StepPattern` reads `table[patternRow * 8 + patternColumn]` and advances only
+  the column, wrapping it at 8. The four tables `Count_StepPatternForFight` chooses from (one per
+  fight kind, script `B`) each hold 32 entries, four rows of eight. Nothing writes `patternRow`
+  (Count +0x3B0): no Count unit stores it, and `Task_Create`'s clear leaves it 0. So the Count
+  repeats the first eight steps of his table for the whole fight; for fight kind 0 that is bat
+  shot, bat shot, draw back and dash, draw back and dash, impact hazard, bat shot, impact hazard,
+  then the swarm or the flash. Rows 1 to 3 (with, for kind 0, other orders of the same attacks)
+  never play.
+* **GBA (measured).** Bank 0013, the movie of `pilot-lifeless-town-count` up to the arena, then the
+  player idle with life frozen: a probe on `Count_StepPattern` saw 48 steps over 15,000 frames,
+  row 0 every time, the column cycling 0 to 7, the steps 0, 0, 2, 2, 1, 0, 1, 4. A `watch` on
+  +0x3B0 saw only the BIOS clears when the task block was allocated. Fight kinds 1 to 3 (other
+  Count fights) were not run; the code is the same for them.
+* **Reachable.** Yes, every Count fight.
+* **Fix.** Unknown: the code does not say how the row was meant to be chosen (health, a timer or
+  at random). The tables' later rows are the evidence that one was.
 
 ## Checked, not bugs
 
