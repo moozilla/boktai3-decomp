@@ -117,8 +117,8 @@ export function createCPanel({ session, execute, toast, pane }) {
   $('c-undo').onclick = run(async () => {
     status('Swapping the previous code back…');
     const result = await execute({ action: 'revert_c' });
-    report(result);
     if (current) await open(current.function);
+    report(result);
   });
   $('c-export').onclick = run(async () => {
     const result = await execute({ action: 'export_c' });

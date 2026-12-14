@@ -325,5 +325,7 @@ dd { margin:0 }
 #take #take-note { font-size:12px }
 #take .take-choose + #take-return { padding-bottom:15px; border-bottom:1px solid var(--line) }
 #take-here, #take-here:hover:enabled { color:var(--panel); background:var(--ink); border-color:var(--ink) }
-#c-source { width:100%; min-height:300px; padding:10px; font:12px/19px var(--mono); tab-size:4; white-space:pre; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:8px; resize:vertical }
+#c-source { box-sizing:border-box; width:100%; min-height:300px; padding:10px; font:12px/19px var(--mono); tab-size:4; white-space:pre; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:8px; resize:vertical }
 #c-status.bad { color:var(--accent) }
+#c-file { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; direction:rtl }
+#c-open input { flex:1; min-width:0 }

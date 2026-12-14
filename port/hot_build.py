@@ -82,6 +82,10 @@ class HotBuilder:
         with self._lock:
             return self._build(dict(sorted(edits.items())))
 
+    def version(self, ctx, edits):
+        tools = [hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest() for m in (sys.modules[__name__], wasm_layout)]
+        return hashlib.sha256(json.dumps([ctx['wasm_sha256'], tools, dict(sorted(edits.items()))]).encode()).hexdigest()[:16]
+
     def _build(self, edits):
         timings = {}
         t0 = time.monotonic()
@@ -90,8 +94,7 @@ class HotBuilder:
         for name in edits:
             if ctx['game'].get(name) is not True or not name.startswith('src/'):
                 raise ValueError(f'{name} is not a game C file of this build')
-        tools = [hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest() for m in (sys.modules[__name__], wasm_layout)]
-        version = hashlib.sha256(json.dumps([ctx['wasm_sha256'], tools, edits]).encode()).hexdigest()[:16]
+        version = self.version(ctx, edits)
         public = version if edits else 'base'
         out = HOT / version
         wasm = out / 'game.wasm'
@@ -242,8 +245,26 @@ def prune(keep):
         old.rmdir()
 
 
+def serve():
+    """Builds for one Studio, one JSON line in ({"edits": {...}}) and one out
+    ({"record": ...} or {"error": text, "full": bool}). A process of its own keeps the
+    build off the Studio's interpreter lock, which its startup indexing holds for a
+    while (a build there took 9 s instead of 0.6 s)."""
+    builder = HotBuilder()
+    for line in sys.stdin:
+        try:
+            reply = {'record': builder.build(json.loads(line)['edits'])}
+        except NeedsFullBuild as exc:
+            reply = {'error': str(exc), 'full': True}
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            reply = {'error': str(exc), 'full': False}
+        print(json.dumps(reply), flush=True)
+
+
 def main():
     import argparse
+    if sys.argv[1:] == ['--serve']:
+        return serve()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('unit', help='a src/ C file of the game')
     ap.add_argument('edited', type=Path, help='the edited copy to build in its place')

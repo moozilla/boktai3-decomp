@@ -11,6 +11,7 @@ matching) or making a mod. "keep" is the one action that writes to src/.
 """
 import concurrent.futures
 import difflib
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -25,10 +26,35 @@ sys.path.insert(0, str(ROOT / "tools"))
 import hot_build  # noqa: E402
 
 EXPORTS = ROOT / "build/studio/play/c-exports"
-_builder = hot_build.HotBuilder()
 _lock = threading.Lock()
 _pool = concurrent.futures.ThreadPoolExecutor(4)
 NAME = re.compile(r"[A-Za-z_]\w{0,80}")
+
+
+class Builder:
+    """port/hot_build.py --serve in a process of its own, started on first use."""
+
+    def __init__(self):
+        self.proc = None
+        self.lock = threading.Lock()
+
+    def build(self, edits):
+        with self.lock:
+            if self.proc is None or self.proc.poll() is not None:
+                self.proc = subprocess.Popen([sys.executable, str(ROOT / "port/hot_build.py"), "--serve"], cwd=ROOT,
+                                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+            self.proc.stdin.write(json.dumps({"edits": edits}) + "\n")
+            self.proc.stdin.flush()
+            line = self.proc.stdout.readline()
+        if not line:
+            raise ValueError("The C builder stopped")
+        reply = json.loads(line)
+        if "error" in reply:
+            raise (hot_build.NeedsFullBuild if reply["full"] else ValueError)(reply["error"])
+        return reply["record"]
+
+
+_builder = Builder()
 
 
 def function_span(text, name):
@@ -158,8 +184,6 @@ def build(data):
             raise ValueError(f"Full reload needed: {exc}. Hot reload swaps code only; reload the page after a "
                              "full port build to run this change.") from exc
         results = [c.result() for c in checks]
-        if edits:
-            _pool.submit(_builder.build, {})  # the unedited game, for undo, ready before it is asked for
         if not record["compatible"]:
             raise ValueError("Full reload needed: the rebuilt game lays out its memory differently ("
                              + "; ".join(record["reasons"]) + "). Hot reload swaps code only.")
@@ -202,14 +226,10 @@ def export(data):
 
 def wasm_path(version):
     """The module for /play/hot/VERSION.wasm ('base' is built on first use)."""
-    if version == "base":
-        return ROOT / _builder.build({})["wasm"]
-    edits = hot_build.edits_of(version)
-    return ROOT / _builder.build(edits)["wasm"]
+    return ROOT / _builder.build(hot_build.edits_of(version))["wasm"]
 
 
 def route(h, local_page):
-    import json
     if not local_page(h):
         return h.send(403, {"error": "Use a local Studio page"})
     try:
