@@ -5,7 +5,7 @@ void VanargandAction_Stagger(void *object);
 void VanargandAction_StaggerExposed(void *object);
 void VanargandAction_Recover(struct VanargandPairAttack *p);
 void VanargandAction_PartLeap(struct VanargandPairAttack *p);
-void VanargandAction_Flinch(struct VanargandPairAttack *panel);
+void VanargandAction_Flinch(struct VanargandPairAttack *boss);
 void VanargandAction_Knockback(struct VanargandPairAttack *p);
 void VanargandAction_Defeat(struct VanargandPairAttack *p);
 static void *sVanargandSecondaryPhaseHandlers[] = {

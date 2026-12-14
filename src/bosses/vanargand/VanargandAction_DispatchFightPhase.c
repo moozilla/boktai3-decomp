@@ -13,7 +13,7 @@ void VanargandAction_RepeatedPincer(void *object);
 void VanargandAction_Shockwave(struct VanargandPairAttack *p);
 void VanargandAction_Grab(void *object);
 void VanargandAction_Descend(struct VanargandPairAttack *p);
-void VanargandAction_ReturnThenVolley(struct VanargandPairAttack *panel);
+void VanargandAction_ReturnThenVolley(struct VanargandPairAttack *boss);
 void VanargandAction_Reposition(struct VanargandPairAttack *p);
 void VanargandAction_Rise(struct VanargandPairAttack *object);
 void VanargandAction_LongHold(struct VanargandPairAttack *p);

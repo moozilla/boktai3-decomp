@@ -13,7 +13,7 @@ void Vanargand_UpdateRepeatedPincer(struct VanargandPairAttack *p)
     struct VanargandPairAttack *self = p;
     VanargandPairAttack_SetFlags(p, 0x40);
     Vanargand_SetPendingCue(p, 0);
-    if (p->mode == 1) {
+    if (p->lowered == 1) {
         VanargandPairAttack_SetFlags(p, 0x40000);
     }
     if (Callback_InvokeActor(p, p->callback))

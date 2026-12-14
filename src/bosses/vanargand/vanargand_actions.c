@@ -135,7 +135,7 @@ void Vanargand_UpdateDescendTrack(struct VanargandPairAttack *p)
                 struct VanargandDamagePart *part = &p->part;
                 part->sprite.frame = 7;
                 p->part.animation = 0;
-                p->mode = 1;
+                p->lowered = 1;
                 p->finished = 1;
                 p->phase = 2;
                 p->timer = 0;
@@ -405,7 +405,7 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
             if (p->timer <= 3)
                 self->delay = 8;
             p->timer++;
-            band = self->pairLevel;
+            band = self->healthLevel;
             mask = 0x10;
             if (band > 1)
                 mask = 8;
@@ -438,7 +438,7 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
                 span[2] = SpanHalf(-x + y);
                 poolOwner = p;
                 halves = sHalfOrder;
-                if (p->pairLevel > 1)
+                if (p->healthLevel > 1)
                     sideOffset = RandomOffset(0x14);
                 else
                     sideOffset = RandomOffset(0xC);
@@ -497,7 +497,7 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
                 struct ContactPosition forward;
                 SetPosition((s16 *)&forward, p->body.position.x + 0x100, p->body.position.y,
                             p->body.position.z + 0x100);
-                if (self->pairLevel > 1)
+                if (self->healthLevel > 1)
                     MotionTrack_Initialize(&self->track, &p->body.position,
                                            (const struct MotionTrackVector *)&forward, 0, 2);
                 else

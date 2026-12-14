@@ -5,12 +5,12 @@ void VanargandAttack_Start(void *);
 
 void VanargandAction_IdleWait(void *object)
 {
-    struct VanargandPairAttack *panel = object;
-    if (Vanargand_ConsumeActionEntry(panel))
-        Vanargand_RequestState(panel, VANARGAND_STATE_IDLE);
-    if (panel->actionTimer > 128) {
+    struct VanargandPairAttack *boss = object;
+    if (Vanargand_ConsumeActionEntry(boss))
+        Vanargand_RequestState(boss, VANARGAND_STATE_IDLE);
+    if (boss->actionTimer > 128) {
         VanargandAttack_UpdateRow(object);
         VanargandAttack_Start(object);
     }
-    panel->actionTimer++;
+    boss->actionTimer++;
 }

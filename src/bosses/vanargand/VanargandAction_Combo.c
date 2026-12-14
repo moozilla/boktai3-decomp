@@ -8,7 +8,7 @@ void VanargandAction_Combo(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *q = p;
     if (Vanargand_ConsumeActionEntry(p)) {
-        if (p->mode == 1)
+        if (p->lowered == 1)
             Vanargand_RequestState(q, VANARGAND_STATE_RISE);
         else
             Vanargand_RequestState(q, VANARGAND_STATE_DOUBLE_IMPACT);

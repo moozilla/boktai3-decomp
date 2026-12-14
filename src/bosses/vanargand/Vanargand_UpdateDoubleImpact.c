@@ -11,7 +11,7 @@ void Sound_PlaySong(u32);
 void Vanargand_UpdateDoubleImpact(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
-    if (p->mode == 1) {
+    if (p->lowered == 1) {
         VanargandPairAttack_SetFlags(p, 0x40000);
     }
     VanargandPairAttack_SetFlags(p, 0x40);

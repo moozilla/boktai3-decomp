@@ -43,7 +43,7 @@ void Vanargand_UpdateRise(struct VanargandPairAttack *p)
         MotionTrack_Update(&p->track);
     if (complete(p2)) {
         if (PairedSceneActor_AreSelectedHalvesFinished(p2->pair)) {
-            p2->mode = 0;
+            p2->lowered = 0;
             p->finished = 1;
         }
     }

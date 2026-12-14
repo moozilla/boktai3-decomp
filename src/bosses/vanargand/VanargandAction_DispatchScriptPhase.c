@@ -1,17 +1,17 @@
 #include "global.h"
 #include "bosses/vanargand/vanargand_pair_attack.h"
 
-void VanargandScript_Idle(struct VanargandPairAttack *panel);
+void VanargandScript_Idle(struct VanargandPairAttack *boss);
 void VanargandScript_PoseA(struct VanargandPairAttack *p);
 void VanargandScript_PoseB(struct VanargandPairAttack *p);
 void VanargandScript_Regrow(struct VanargandPairAttack *boss);
 void VanargandScript_Rise(struct VanargandPairAttack *p);
 void VanargandScript_Descend(struct VanargandPairAttack *p);
 void VanargandScript_Roar(struct VanargandPairAttack *p);
-void VanargandScript_Beam(struct VanargandPairAttack *panel);
+void VanargandScript_Beam(struct VanargandPairAttack *boss);
 void VanargandScript_RunStageEvent(struct VanargandPairAttack *boss);
-void VanargandScript_PoseC(struct VanargandPairAttack *panel);
-void VanargandScript_PartReveal(struct VanargandPairAttack *panel);
+void VanargandScript_PoseC(struct VanargandPairAttack *boss);
+void VanargandScript_PartReveal(struct VanargandPairAttack *boss);
 static void *sVanargandPrimaryStateHandlers[] = {
     VanargandScript_Idle,
     VanargandScript_PoseA,

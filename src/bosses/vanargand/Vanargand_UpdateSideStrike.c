@@ -31,7 +31,7 @@ void Vanargand_UpdateSideStrike(struct VanargandPairAttack *p)
     u8 result;
     u32 mask;
     u8 next;
-    if (p->mode == 1) {
+    if (p->lowered == 1) {
         u32 mask = 0x40000;
         p->flags |= mask;
     }

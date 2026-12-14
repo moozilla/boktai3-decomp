@@ -5,12 +5,12 @@ void VanargandAttack_Start(void *);
 
 void VanargandAction_RepeatedPincer(void *object)
 {
-    struct VanargandPairAttack *panel = object;
-    if (Vanargand_ConsumeActionEntry(panel)) {
-        Vanargand_RequestState(panel, VANARGAND_STATE_REPEATED_PINCER);
-        panel->actionTimer = 0;
+    struct VanargandPairAttack *boss = object;
+    if (Vanargand_ConsumeActionEntry(boss)) {
+        Vanargand_RequestState(boss, VANARGAND_STATE_REPEATED_PINCER);
+        boss->actionTimer = 0;
     }
-    if (panel->finished) {
+    if (boss->finished) {
         VanargandAttack_UpdateRow(object);
         VanargandAttack_Start(object);
     }

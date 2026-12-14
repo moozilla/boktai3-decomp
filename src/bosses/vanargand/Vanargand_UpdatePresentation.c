@@ -176,7 +176,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
         p->animation.position.z += Scale(gSineTable[angle & 255] * (p->delay << 3));
         p->delay--;
     }
-    if (p->mode == 1)
+    if (p->lowered == 1)
         p->part.flags |= 1;
     if (VanargandPairAttack_TestFlags(self, 0x40000)) {
         struct ContactPosition destination;

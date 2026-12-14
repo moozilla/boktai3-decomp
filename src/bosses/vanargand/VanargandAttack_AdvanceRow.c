@@ -1,12 +1,12 @@
 #include "global.h"
-#include "bosses/vanargand/vanargand_pair_state_layout.h"
+#include "bosses/vanargand/vanargand_pair_attack.h"
 
 void VanargandAttack_NextRowHigh(void *);
 void VanargandAttack_NextRowLow(void *);
 
-void VanargandAttack_AdvanceRow(struct VanargandPairState *p)
+void VanargandAttack_AdvanceRow(struct VanargandPairAttack *p)
 {
-    switch (p->level) {
+    switch (p->healthLevel) {
         case 1:
             VanargandAttack_NextRowHigh(p);
             break;

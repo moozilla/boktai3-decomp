@@ -104,6 +104,22 @@ enum VanargandFightPhase {
     VANARGAND_FIGHT_DASH             /* VanargandAction_Dash */
 };
 
+/* The attack the fight picks next (attackChoice): VanargandAttack_PickFromRow reads it from a
+ * row of sVanargandAttackRows, VanargandAttack_Start turns it into a fight phase. */
+enum VanargandAttack {
+    VANARGAND_ATTACK_NONE,
+    VANARGAND_ATTACK_STRIKE,     /* side strike, alternate slam or combo, by halves and health */
+    VANARGAND_ATTACK_VOLLEY,     /* projectile volley (returning to the middle first when raised) */
+    VANARGAND_ATTACK_PINCER,     /* pincer, repeated below full health */
+    VANARGAND_ATTACK_SHOCKWAVE,
+    VANARGAND_ATTACK_GRAB,       /* grab and carry, or the dash when no half is left */
+    VANARGAND_ATTACK_REPOSITION,
+    VANARGAND_ATTACK_BEAM,       /* the charge beam */
+    VANARGAND_ATTACK_LONG_HOLD,
+    VANARGAND_ATTACK_REGROW,     /* bring the halves back */
+    VANARGAND_ATTACK_RISE
+};
+
 /* Mode 1: reactions to damage (VanargandAction_CheckInterrupts, Vanargand_OnDamage). */
 enum VanargandReactionPhase {
     VANARGAND_REACT_STAGGER,         /* VanargandAction_Stagger: halves still up */
@@ -256,12 +272,12 @@ struct VanargandPairAttack {
     u16 bobFrequency, bobShift; /* 0x5B8: the backdrop bob (Vanargand_SetOscillation). */
     u8 pad5BC[2];
     u16 unknown5BE;
-    u16 proximityTimer; /* 0x5C0: frames the player has stayed within 512 units. */
-    s16 mode;
-    u8 pairState;      /* 0x5C4: row of the pair transition table (tentative). */
-    u8 pairCursor;     /* 0x5C5: column of that row. */
-    u8 pairTransition; /* 0x5C6: the chosen transition. */
-    u8 pairLevel;      /* 0x5C7 */
+    s16 proximityTimer; /* 0x5C0: frames the player has stayed within 512 units. */
+    s16 lowered; /* 0x5C2: 1 while the body is down at ground height (set by the descend state, cleared by the rise). */
+    u8 attackRow;    /* 0x5C4: row of sVanargandAttackRows the next attack comes from. */
+    u8 attackColumn; /* 0x5C5: next column of that row. */
+    u8 attackChoice; /* 0x5C6: the chosen attack (VanargandAttack_Start). */
+    u8 healthLevel;  /* 0x5C7: 1 above 2/3 health, 2 above 1/3, 3 below. */
     struct ContactCollider attackCollider, radialColliders[2];
     struct ContactCollider damageSource; /* Contact collider also identifies damage numbers. */
     u16 palettes[16][16];

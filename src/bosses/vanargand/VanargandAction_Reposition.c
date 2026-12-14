@@ -8,7 +8,7 @@ void VanargandAction_Reposition(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *q = p;
     if (Vanargand_ConsumeActionEntry(p)) {
-        if (q->mode == 0)
+        if (q->lowered == 0)
             Vanargand_RequestState(p, VANARGAND_STATE_RISE);
         else
             Vanargand_RequestState(p, VANARGAND_STATE_DESCEND);

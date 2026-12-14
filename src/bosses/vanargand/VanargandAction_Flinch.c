@@ -1,8 +1,8 @@
 #include "bosses/vanargand/vanargand_pair_attack.h"
 
-void VanargandAction_Flinch(struct VanargandPairAttack *panel)
+void VanargandAction_Flinch(struct VanargandPairAttack *boss)
 {
-    if (Vanargand_ConsumeActionEntry(panel))
-        Vanargand_RequestState(panel, VANARGAND_STATE_FLINCH);
-    panel->actionTimer++;
+    if (Vanargand_ConsumeActionEntry(boss))
+        Vanargand_RequestState(boss, VANARGAND_STATE_FLINCH);
+    boss->actionTimer++;
 }

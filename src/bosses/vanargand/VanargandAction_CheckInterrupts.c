@@ -1,30 +1,30 @@
 #include "bosses/vanargand/vanargand_pair_attack.h"
 u32 VanargandPair_AnyHalfRequestsBeam(void *);
-s32 VanargandAction_CheckInterrupts(struct VanargandPairAttack *panel)
+s32 VanargandAction_CheckInterrupts(struct VanargandPairAttack *boss)
 {
     u32 two = 2;
-    if (panel->flags & two) {
-        Vanargand_StartAction(panel, VANARGAND_MODE_REACTION, 0, VANARGAND_REACT_DEFEAT);
+    if (boss->flags & two) {
+        Vanargand_StartAction(boss, VANARGAND_MODE_REACTION, 0, VANARGAND_REACT_DEFEAT);
         return 1;
     }
-    if (panel->flags & 0x10000) {
-        Vanargand_StartAction(panel, VANARGAND_MODE_REACTION, 0, VANARGAND_REACT_PART_LEAP);
+    if (boss->flags & 0x10000) {
+        Vanargand_StartAction(boss, VANARGAND_MODE_REACTION, 0, VANARGAND_REACT_PART_LEAP);
         return 1;
     }
-    if (panel->flags & 1) {
-        if (ScenePair_CountPositiveCounters(panel->pair) == 0)
-            Vanargand_StartAction(panel, VANARGAND_MODE_REACTION, 0, VANARGAND_REACT_STAGGER_EXPOSED);
+    if (boss->flags & 1) {
+        if (ScenePair_CountPositiveCounters(boss->pair) == 0)
+            Vanargand_StartAction(boss, VANARGAND_MODE_REACTION, 0, VANARGAND_REACT_STAGGER_EXPOSED);
         else
-            Vanargand_StartAction(panel, VANARGAND_MODE_REACTION, 0, VANARGAND_REACT_STAGGER);
+            Vanargand_StartAction(boss, VANARGAND_MODE_REACTION, 0, VANARGAND_REACT_STAGGER);
         return 1;
     }
-    if (VanargandPair_AnyHalfRequestsBeam(panel->pair)) {
-        Vanargand_StartAction(panel, VANARGAND_MODE_FIGHT, 0, VANARGAND_FIGHT_CHARGE_BEAM);
+    if (VanargandPair_AnyHalfRequestsBeam(boss->pair)) {
+        Vanargand_StartAction(boss, VANARGAND_MODE_FIGHT, 0, VANARGAND_FIGHT_CHARGE_BEAM);
         return 1;
     }
-    if (ScenePair_CountPositiveCounters(panel->pair) == 0 && panel->mode != 1 &&
-        panel->actionPhase != 11 && panel->actionPhase != 14 && panel->actionPhase != 1) {
-        Vanargand_StartAction(panel, VANARGAND_MODE_FIGHT, 0, VANARGAND_FIGHT_DESCEND);
+    if (ScenePair_CountPositiveCounters(boss->pair) == 0 && boss->lowered != 1 &&
+        boss->actionPhase != 11 && boss->actionPhase != 14 && boss->actionPhase != 1) {
+        Vanargand_StartAction(boss, VANARGAND_MODE_FIGHT, 0, VANARGAND_FIGHT_DESCEND);
         return 1;
     }
     return 0;

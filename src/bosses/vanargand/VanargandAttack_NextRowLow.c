@@ -1,54 +1,53 @@
 #include "global.h"
-#include "bosses/vanargand/vanargand_pair_state_layout.h"
+#include "bosses/vanargand/vanargand_pair_attack.h"
 
-s32 ScenePair_CountPositiveCounters(void *);
-void VanargandAttack_NextRowLow(struct VanargandPairState *panel)
+void VanargandAttack_NextRowLow(struct VanargandPairAttack *boss)
 {
     s32 count;
     s32 t;
-    switch (panel->state) {
+    switch (boss->attackRow) {
         case 3:
-            count = ScenePair_CountPositiveCounters(panel->pair);
+            count = ScenePair_CountPositiveCounters(boss->pair);
             if (count == 2)
-                panel->state = 4;
+                boss->attackRow = 4;
             else if (count == 0)
-                panel->state = 6;
+                boss->attackRow = 6;
             break;
         case 4:
-            if (ScenePair_CountPositiveCounters(panel->pair) != 2) {
-                panel->state = 3;
+            if (ScenePair_CountPositiveCounters(boss->pair) != 2) {
+                boss->attackRow = 3;
                 break;
             }
-            t = panel->gauge;
+            t = boss->healthRatio;
             if (t <= 42)
-                panel->state = 8;
+                boss->attackRow = 8;
             else
-                panel->state = 7;
+                boss->attackRow = 7;
             break;
         case 6:
-            if (ScenePair_CountPositiveCounters(panel->pair)) {
-                panel->state = 3;
+            if (ScenePair_CountPositiveCounters(boss->pair)) {
+                boss->attackRow = 3;
                 break;
             }
-            panel->state = 12;
+            boss->attackRow = 12;
             break;
         case 7:
         case 8:
-            if (ScenePair_CountPositiveCounters(panel->pair) != 2) {
-                panel->state = 3;
+            if (ScenePair_CountPositiveCounters(boss->pair) != 2) {
+                boss->attackRow = 3;
                 break;
             }
-            panel->state = 5;
+            boss->attackRow = 5;
             break;
         case 11:
-            panel->state = 6;
+            boss->attackRow = 6;
             break;
         case 5:
         case 9:
         case 10:
         case 12:
         default:
-            panel->state = 3;
+            boss->attackRow = 3;
             break;
     }
 }

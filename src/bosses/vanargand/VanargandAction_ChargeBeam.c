@@ -17,7 +17,7 @@ void VanargandAction_ChargeBeam(void *object)
             Vanargand_IsPlayerReadyMode(p->players[0]->actionMode);
         Vanargand_RequestState(p, VANARGAND_STATE_CHARGE_BEAM);
     } else if (p->finished) {
-        if (((struct VanargandPairAttack *)object)->mode == 0)
+        if (((struct VanargandPairAttack *)object)->lowered == 0)
             Vanargand_EnterActionPhase(p, VANARGAND_FIGHT_RISE);
         else
             Vanargand_EnterActionPhase(p, VANARGAND_FIGHT_DESCEND);

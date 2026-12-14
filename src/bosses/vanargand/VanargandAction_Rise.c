@@ -5,11 +5,11 @@ void VanargandAttack_Start(void *);
 
 void VanargandAction_Rise(struct VanargandPairAttack *object)
 {
-    struct VanargandPairAttack *panel = object;
-    if (Vanargand_ConsumeActionEntry(panel))
-        Vanargand_RequestState(panel, VANARGAND_STATE_RISE);
-    if (panel->finished) {
-        object->mode = 0;
+    struct VanargandPairAttack *boss = object;
+    if (Vanargand_ConsumeActionEntry(boss))
+        Vanargand_RequestState(boss, VANARGAND_STATE_RISE);
+    if (boss->finished) {
+        object->lowered = 0;
         VanargandAttack_UpdateRow(object);
         VanargandAttack_Start(object);
     }

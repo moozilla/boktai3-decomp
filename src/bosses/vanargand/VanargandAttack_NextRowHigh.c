@@ -1,27 +1,26 @@
 #include "global.h"
-#include "bosses/vanargand/vanargand_pair_state_layout.h"
+#include "bosses/vanargand/vanargand_pair_attack.h"
 /* Paired Vanargand actor. Field names follow observed state and sprite operations. */
-s32 ScenePair_CountPositiveCounters(void *);
-void VanargandAttack_NextRowHigh(struct VanargandPairState *panel)
+void VanargandAttack_NextRowHigh(struct VanargandPairAttack *boss)
 {
     s32 count;
-    switch (panel->state) {
+    switch (boss->attackRow) {
         case 0:
-            count = ScenePair_CountPositiveCounters(panel->pair);
+            count = ScenePair_CountPositiveCounters(boss->pair);
             if (count == 2)
-                panel->state = 1;
+                boss->attackRow = 1;
             else if (count == 0)
-                panel->state = 2;
+                boss->attackRow = 2;
             break;
         case 2:
-            count = ScenePair_CountPositiveCounters(panel->pair);
+            count = ScenePair_CountPositiveCounters(boss->pair);
             if (count == 0)
-                panel->state = 12;
+                boss->attackRow = 12;
             else
-                panel->state = 0;
+                boss->attackRow = 0;
             break;
         case 11:
-            panel->state = 2;
+            boss->attackRow = 2;
             break;
         case 1:
         case 3:
@@ -34,7 +33,7 @@ void VanargandAttack_NextRowHigh(struct VanargandPairState *panel)
         case 10:
         case 12:
         default:
-            panel->state = 0;
+            boss->attackRow = 0;
             break;
     }
 }
