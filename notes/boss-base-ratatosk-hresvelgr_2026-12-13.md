@@ -12,10 +12,11 @@ Done: `struct Ratatosk` and `struct HresvelgrTravelActor` embed `struct BossActo
 rewritten from the compiler's "no member named" errors with the member maps of
 `notes/review/rv-boss-count-sabata-nidhoggr_2026-12-13.md`, so none was guessed. Hresvelgr's
 eighteen private views of the boss are folded into `struct HresvelgrTravelActor`, and what they
-knew is now named in the header. All 173 Ratatosk and 237 Hresvelgr units match
+knew is now named in the header. All 168 Ratatosk and 228 Hresvelgr units match
 (`tools/check.py`; `Hresvelgr_PlayDefeatSequence` cannot be linked alone by check.py,
 `__umodsi3`, and is checked by the ROM build). `make -j4` ends `build/boktai3.gba: OK`;
-`tools/test_all.py` passes (see the end). No compiler diagnostic was added in either directory
+`tools/test_all.py` passes (after updating the autopilot test fakes to the base shape).
+No compiler diagnostic was added in either directory
 (compared unit by unit with origin/main).
 
 Next step for a successor: rename `BossActor.unkA1` to `stepFlags` (and StateActor's) with the
