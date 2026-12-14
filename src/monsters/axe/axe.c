@@ -377,18 +377,13 @@ static inline s32 Axe_ShiftSigned(s32 v)
     return v >= 0 ? v >> 6 : -(-v >> 6);
 }
 
-struct AxeLungePlayer {
-    u8 unknown0[0x30];
-    struct ContactPosition position;
-};
-
-static inline void Axe_DeltaFromPlayer(u8 **player, struct ContactPosition *v,
-                                       struct ContactPosition *b)
+static inline void Axe_DeltaFromPlayer(struct Player **players, struct ContactPosition *delta,
+                                       struct ContactPosition *position)
 {
-    struct ContactPosition *a = &((struct AxeLungePlayer *)*player)->position;
-    v->x = a->x - b->x;
-    v->y = a->y - b->y;
-    v->z = a->z - b->z;
+    struct SceneVec *player = &(*players)->position;
+    delta->x = player->x - position->x;
+    delta->y = player->y - position->y;
+    delta->z = player->z - position->z;
 }
 
 void Axe_UpdateTargetLunge(struct ChaseActor *actor, s32 frame)
@@ -402,7 +397,7 @@ void Axe_UpdateTargetLunge(struct ChaseActor *actor, s32 frame)
         struct ContactPosition delta;
         sprite->flags |= 2;
         state->acceleration = 2;
-        Axe_DeltaFromPlayer(&gPlayers, &delta, &actor->base.body.position);
+        Axe_DeltaFromPlayer(gPlayers, &delta, &actor->base.body.position);
         if (actor->base.health <= (state->healthThreshold)) {
             actor->base.secondaryMotion.x = Div(delta.x, 44);
             actor->base.secondaryMotion.y = 44;
@@ -900,19 +895,20 @@ static inline s32 Eighth(s32 x)
     return result;
 }
 
-static inline void FromPlayer(u8 **player, struct ContactPosition *out, struct ChaseActor *owner)
+static inline void FromPlayer(struct Player **players, struct ContactPosition *out,
+                              struct ChaseActor *owner)
 {
-    const struct ContactPosition *target = (void *)(*player + 0x30);
+    const struct SceneVec *target = &(*players)->position;
     const struct ContactPosition *actor = &owner->base.body.position;
     out->x = actor->x - target->x;
     out->y = actor->y - target->y;
     out->z = actor->z - target->z;
 }
 
-static inline void ToPlayer(u8 **player, struct ContactPosition *out,
+static inline void ToPlayer(struct Player **players, struct ContactPosition *out,
                             const struct ContactPosition *actor)
 {
-    const struct ContactPosition *target = (void *)(*player + 0x30);
+    const struct SceneVec *target = &(*players)->position;
     out->x = target->x - actor->x;
     out->y = target->y - actor->y;
     out->z = target->z - actor->z;
@@ -932,7 +928,7 @@ void Axe_UpdatePursuit(struct ChaseActor *actor)
     Axe_EmitMotionTrail(actor);
     if (context->distance > actor->base.tracking.distance) {
         s32 difference;
-        FromPlayer(&gPlayers, &delta, actor);
+        FromPlayer(gPlayers, &delta, actor);
         angle = Math_Atan2(delta.x, delta.z);
         difference = Normalize(((angle + 64) & 255) - actor->base.body.direction);
         if (difference < 0)
@@ -947,7 +943,7 @@ void Axe_UpdatePursuit(struct ChaseActor *actor)
             step = 2;
     } else {
         s32 difference, magnitude;
-        ToPlayer(&gPlayers, &delta, &actor->base.body.position);
+        ToPlayer(gPlayers, &delta, &actor->base.body.position);
         angle = Math_Atan2(delta.x, delta.z);
         magnitude = Abs(Normalize(angle - actor->base.body.direction));
         {
