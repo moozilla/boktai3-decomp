@@ -1,8 +1,7 @@
 #include "global.h"
 #include "monsters/centipede/centipede_body.h"
 
-struct TentacleActor;
-void Centipede_UpdateSegmentColliders(struct TentacleActor *);
+void Centipede_UpdateSegmentColliders(struct RoomActor *);
 void Tentacle_FireSecondaryAttack(struct ChaseActor *);
 void ActorTrail_UpdateTimedScale(struct ChaseActor *);
 void SpritePool_FlagEntries(struct TentacleBody *);
