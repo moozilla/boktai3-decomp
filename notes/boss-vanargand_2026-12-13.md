@@ -29,12 +29,13 @@ Branch `claude/wk-boss-vanargand` (pushed, no PR). Every unit in the slice match
 
 Next, in order:
 
-1. The rest of the partial types: `VanargandTrailPart`, `VanargandPartSpriteSlot`,
-   `PendingCommand`, and `VanargandCameraActor`/`ColliderActor`
+1. The rest of the partial types: `PendingCommand`, and `VanargandCameraActor`/`ColliderActor`
    (`Vanargand_UpdateCameraOffset`, `Camera_UpdatePlayerBlendOffset`: no C caller, and no known
    struct has members at 0x418 or 0xC8, so their owner is open). Done: `VanargandSpriteGroup` is
    `PositionedArc`, `SceneBackdrop` is `VanargandBackdrop`, `ScreenLayerPair` and the
-   `VanargandHead*` views are `DepartureActor` and `ContactCollider`.
+   `VanargandHead*` views are `DepartureActor` and `ContactCollider`; `SceneComposite`,
+   `VanargandAnimatedPart`, `VanargandPartSpriteSlot` and `VanargandTrailPart` are the body,
+   head sprite, arc and half.
 2. `vanargand_parts.c` (46 agbcc pointer warnings, many `fieldB0`-era casts) and the
    `VanargandCombat_*` half handlers, which carry most of the remaining hard functions.
 3. Placeholder locals (`q`, `v`, `a`, `b`) in the hard list
@@ -52,7 +53,7 @@ plus `git mv`), `flags.py`. Moving a unit file needs its path updated in
 
 | | before | after |
 | --- | ---: | ---: |
-| clean / minor / hard (373 functions, `tools/readability.py --list`) | 115 / 175 / 83 | 208 / 112 / 53 |
+| clean / minor / hard (373 functions, `tools/readability.py --list`) | 115 / 175 / 83 | 212 / 108 / 53 |
 | `tools/concessions.py --summary` | 3 errors, 4,989 warnings | 3 errors, 4,989 warnings |
 
 No steering local was renamed or moved; the census moved because views were folded into
@@ -87,7 +88,7 @@ real structures, numbered and placeholder names were replaced, and raw offsets b
   `unknown157`, `unknown164[4]`, the head's `unknown134[0x10]`, `unknown592[6]`.
 * `VanargandFlags` bits 0x20 and 0x80 (set in `vanargand_parts.c`; 0x80 is read by the halves).
 * `modeCallback` (0x108).
-* The half's `unknownB2` (only `Vanargand_SetPartAnimationParameter` writes it) and the
-  collider's `unknown3C` (shared `ContactCollider`).
+* The collider's `unknown3C` (shared `ContactCollider`), written by
+  `Vanargand_SetPairedMotionParameter`.
 * Half action flag 0x10, named "grabbing" with low confidence (`VanargandPair_FindGrabbingHalf`).
 * The charge sprite's `unknown78` and `unknown88` (zeroed at init, no reader found).
