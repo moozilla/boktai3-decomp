@@ -36,7 +36,7 @@ s32 Player_SpawnSelectedAttackProjectile(struct Player *p)
     s32 stat;
     u8 *descriptor;
     struct ContactPosition position;
-    if (p->actionMode == 6) {
+    if (p->actionMode == PLAYER_MODE_SABATA) {
         p->statModifierContext.statBOverrideMode = 8;
         p->statModifierContext.actionKind = 2;
     }
@@ -55,7 +55,7 @@ s32 Player_SpawnSelectedAttackProjectile(struct Player *p)
         cost = ActorResponse_Apply(p, cost);
     }
     if (Player_IsStatBBelow(p, cost) && !(gEngineFlags & 0x1000)) {
-        if (p->statModifierContext.statBOverrideEnabled && p->actionMode != 6)
+        if (p->statModifierContext.statBOverrideEnabled && p->actionMode != PLAYER_MODE_SABATA)
             Sound_PlaySong(0xD5);
         return 0;
     }
@@ -141,7 +141,7 @@ s32 Player_SpawnSelectedAttackProjectile(struct Player *p)
         cost > 0)
         p->statModifierContext.attachedEntry = -1;
     else {
-        if (p->actionMode == 6)
+        if (p->actionMode == PLAYER_MODE_SABATA)
             p->statModifierContext.attachedEntry = Projectile_CreateForOwner(
                 p->statModifierContext.actionSelectionDisplay, &position, 1);
         else

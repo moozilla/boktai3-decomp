@@ -472,7 +472,7 @@ void PlayerCue_UpdateScaleTransition(struct Player *player)
                 Player_EnterState(player, 7, 2);
             break;
         case 2:
-            if (player->actionMode == 6 && !player->stateFrame)
+            if (player->actionMode == PLAYER_MODE_SABATA && !player->stateFrame)
                 Sound_PlaySong(0x327);
             player->effectOffsetZ = 30;
             player->animation.flags |= 2;
@@ -497,7 +497,7 @@ void PlayerCue_UpdateScaleTransition(struct Player *player)
             }
             break;
         case 4:
-            if (player->actionMode == 6 && !player->stateFrame)
+            if (player->actionMode == PLAYER_MODE_SABATA && !player->stateFrame)
                 Sound_PlaySong(0x201);
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0), 64, 1);
             Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SHADOW);
@@ -533,7 +533,7 @@ void PlayerCue_UpdateScaleTransition(struct Player *player)
             }
             break;
         case 7:
-            if (player->actionMode == 6 && !player->stateFrame)
+            if (player->actionMode == PLAYER_MODE_SABATA && !player->stateFrame)
                 Sound_PlaySong(0x327);
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0), 64, 1);
             player->animation.flags |= 2;
@@ -634,7 +634,7 @@ void PlayerCue_UpdateDeparture(struct Player *player)
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x29), 64,
                                 1);
             Sound_PlaySong(0x1AD);
-            if (player->actionMode == 6)
+            if (player->actionMode == PLAYER_MODE_SABATA)
                 Sound_PlaySong(0x2ED);
             else
                 Sound_PlaySong(0x305);
@@ -839,7 +839,7 @@ void PlayerCue_UpdateRecoilRecovery(struct Player *player)
                 }
                 Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x29),
                                     0x40, 1);
-                if (player->actionMode != 6)
+                if (player->actionMode != PLAYER_MODE_SABATA)
                     Sound_PlaySong(0xE7);
             }
             angle = ((player->facing + 5) & 7) << 5;
@@ -921,7 +921,7 @@ void PlayerCue_UpdateAimHoldB(void)
 
 void Player_UpdateSixPhaseAction(struct Player *player)
 {
-    if (player->actionMode == 6)
+    if (player->actionMode == PLAYER_MODE_SABATA)
         player->actionVariant = 9;
     else
         player->actionVariant = 8;

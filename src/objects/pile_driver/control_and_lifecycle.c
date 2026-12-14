@@ -313,7 +313,7 @@ void PileDriver_WaitTetherReturn(struct PileDriver *input)
         s32 x = sourceX - player->position.x;
         s32 z = gTetherActor->position.z - player->position.z;
         s32 direction;
-        if (player->actionMode <= 1 || player->actionMode == 6) {
+        if (player->actionMode <= 1 || player->actionMode == PLAYER_MODE_SABATA) {
             direction = (((u16)Math_Atan2(x, z) + 112) >> 5) & 7;
             PlayerCue_Face(player, direction, 0);
         } else {

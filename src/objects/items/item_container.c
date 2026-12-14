@@ -290,7 +290,7 @@ s32 Trigger_TryOpenNearby(struct TriggerOpener *actor)
             continue;
         }
         state = gPlayers[index];
-        if (state && state->actionMode == 6 && p->condition == 1) {
+        if (state && state->actionMode == PLAYER_MODE_SABATA && p->condition == 1) {
             if (!manager->soundDelay) {
                 Sound_PlaySong(402);
                 manager->soundDelay = 15;

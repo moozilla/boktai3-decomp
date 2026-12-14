@@ -110,7 +110,7 @@ u32 SceneHud_CanApplySelectedAction(u32 action)
     }
     if (action == 41)
         return 0;
-    if (action == 13 && p->actionMode == 6)
+    if (action == 13 && p->actionMode == PLAYER_MODE_SABATA)
         return 1;
     switch (Inventory_GetItemUseCondition(action)) {
         case 2:
@@ -217,7 +217,7 @@ void PauseMenu_ApplyItemSlot(struct SceneHudState *p, u32 slot)
     }
     a = gItemActionDefinitions[item].effectValueA;
     b = gItemActionDefinitions[item].effectValueB;
-    if (p->actionOwner->actionMode == 6 && item == 13)
+    if (p->actionOwner->actionMode == PLAYER_MODE_SABATA && item == 13)
         a = -a;
     if (p->actionOwner && WordFlags_Test(&p->actionOwner->statBonusFlags, 0x20000)) {
         if (item == 1 || item == 13 || item == 2 || item == 14) {

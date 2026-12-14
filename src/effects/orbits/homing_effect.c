@@ -210,7 +210,7 @@ s32 EffectManager_Init(struct EffectManager *manager, void *unused)
     manager->actor = actor;
     if (!actor)
         return -1;
-    if (actor->actionMode == 6)
+    if (actor->actionMode == PLAYER_MODE_SABATA)
         manager->mode = 1;
     else
         manager->mode = 0;

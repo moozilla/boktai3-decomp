@@ -11,7 +11,7 @@ void Player_SetState(void *, u32, u32);
 void Player_RestoreLinkedActionState(struct Player *p)
 {
     void *cell;
-    if (p->actionMode != 6)
+    if (p->actionMode != PLAYER_MODE_SABATA)
         Player_InitializeActionState(p, gLinkPlayerDefaultActionState);
     p->kind = PLAYER_KIND_CONTROLLED;
     p->life = p->maxLife;

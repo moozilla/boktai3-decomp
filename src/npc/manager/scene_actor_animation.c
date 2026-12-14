@@ -415,7 +415,7 @@ void Actor_UpdateInteractionCue(struct SceneActorManager *manager)
             kind = 0;
         else if (manager->player->actionMode == PLAYER_MODE_DARK_TRANCE)
             kind = 1;
-        else if (manager->player->actionMode == 6)
+        else if (manager->player->actionMode == PLAYER_MODE_SABATA)
             kind = 2;
         else
             kind = 3;

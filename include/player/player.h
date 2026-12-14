@@ -23,11 +23,6 @@ enum {
     PLAYER_TURN_PROBE_DISTANCE = 100
 };
 
-/* Player.actionMode, copied from gGameState->form when the player is created
- * (Player_InitActionMode). Measured: pressing L with a full trance gauge (tranceCharge 1000)
- * enters state 0x0A and then mode 1, Black Django's form (screenshots), with tranceTime 4000
- * falling by 3 a frame; mode 2 is the Sol Trance (notes/ledger12_2026-12-09.md, cutscene 39).
- * Modes 3 to 6 are not measured; 5 shows the dark portrait on the save screen. */
 /* Who drives the player (kind, 0x1C). Measured: 1 in the field, 2 in a story cutscene
  * (bank save 0009), 4 after a defeat (bank save 0012). */
 enum PlayerKind {
@@ -36,10 +31,22 @@ enum PlayerKind {
     PLAYER_KIND_DEFEATED = 4,
 };
 
+/* Player.actionMode: who the player is and which trance is active. Set from the scene script's
+ * 'k' value or gGameState->form when the player is created (Player_InitActionMode), later
+ * through the modeChangePending latch. Measured (ShinBok2): L with a full trance gauge and
+ * actionRequest.kind 2 enters state 0x0A, then mode 1 (Black Django, screenshots); with
+ * actionRequest.kind 1 it enters state 0x0B, then mode 2 (Sol Django, screenshots). Mode 6 is
+ * Sabata: the dialogue speaker for PLAYER is SABATA in that form (TextState_GetPlayerSpeakerLabel),
+ * and bank save 0001 (the intro after Vanargand) plays him with actionMode 6.
+ * Modes 3, 4 and 5 are tested by objects and cues but never installed in single player: states
+ * 0x0D and 0x0E request 3 and 4, and Player_ApplyLatchedActionMode installs 1 for any request
+ * above 2 (measured: requests 3, 4 and 5 all gave mode 1); only link play installs 4
+ * (Player_InitActionCallback). They are left as numbers. */
 enum PlayerActionMode {
     PLAYER_MODE_NORMAL = 0,
     PLAYER_MODE_DARK_TRANCE = 1,
-    PLAYER_MODE_SOL_TRANCE = 2
+    PLAYER_MODE_SOL_TRANCE = 2,
+    PLAYER_MODE_SABATA = 6
 };
 
 /* Player.controlFlags: cleared every frame by Player_ResetStatus, set by the current state
@@ -63,6 +70,9 @@ enum PlayerControlFlag {
  * across src/ (partial views in src/fn/*.c); unknown ranges are u8 unkXXX[N]. Names are
  * provisional.
  */
+/* The L-button action selected in the pause menu (Player_SelectRequestedActionMode): kind 0
+ * dashes (state 2), 1 starts the Sol Trance (state 0x0B), 2 the Dark Trance (state 0x0A),
+ * 3 places a pile trap (state 0x13). Kinds 1 and 2 measured (ShinBok2 holds 2). */
 struct PlayerActionRequest {
     s8 kind;
     u8 enabled, latched, duration, blocked;
@@ -291,7 +301,7 @@ struct Player {
     u8 unk3A5[2];
     u8 cueColliderPhase;                  /* 0x3A7: collider setup phase (tentative) */
     struct PlayerCueCollider cueCollider; /* 0x3A8 */
-    u8 actionMode; /* 6: alternate effect mode / locked containers refuse to open (guess) */
+    u8 actionMode; /* 0x418: enum PlayerActionMode */
     u8 unk419;
     u16 controlFlags;    /* 0x41A: enum PlayerControlFlag, rebuilt every frame */
     u16 derivedStats[3]; /* 0x41C: capped at 120 by 0813B4C8 */
@@ -314,8 +324,9 @@ struct Player {
     u8 unk456;
     /* 0x457: the action state, its phase and the frames spent in it (Player_SetState).
      * Measured (ShinBok2 save, field): 0 standing, 1 walking, 3 a B swing (phases 0-5; held B
-     * stays in phase 1 until release), 7 after tapping A (phases 1-4), 0x0A while holding R
-     * (phases 1, 2, 4), 0x0C while holding A in actionMode 1 (phases 0-5). State 6 selects a
+     * stays in phase 1 until release), 7 after tapping A (phases 1-4), 0x0A after L (Dark Trance;
+     * phases 1, 2, 4), 0x0B after L with the Sol Trance selected (phases 1, 2, 4), 0x0C after B in
+     * actionMode 1 (phases 0-5). State 6 selects a
      * forced cue parameter. */
     u8 state;
     u8 statePhase;

@@ -8,7 +8,7 @@ void PauseMenu_InitHeaderTilemap(struct SceneHudState *);
 
 void SelectionPanel_UpdateBlink(struct SceneHudState *p)
 {
-    if (p->actionOwner->actionMode != 6) {
+    if (p->actionOwner->actionMode != PLAYER_MODE_SABATA) {
         if (gGameState->unspentStatPoints > 0) {
             if (p->pageTransitions[1] <= 29)
                 PlayerPanel_ClearNoticeTiles(p);

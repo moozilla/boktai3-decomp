@@ -48,7 +48,7 @@ void LinkPlayer_ResetToIdleState(struct Player *p)
     for (i = 0; i < 2; i++)
         p->scriptStatus[i] = 0;
     p->catalogSavedOption = p->actionConfig->catalogOption;
-    if (p->actionMode != 6) {
+    if (p->actionMode != PLAYER_MODE_SABATA) {
         if (p->unk549 >= 0)
             LinkSession_CallPositionScript(&p->body.position, p->unk549);
         p->unk549 = -1;

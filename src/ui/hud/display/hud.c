@@ -137,7 +137,7 @@ void Hud_DrawEnergyMeter(struct SceneHudState *hud, s32 mode, s32 x, s32 y, s32 
     player = hud->actionOwner;
     actionMode = player->actionMode;
     color = 0x1f;
-    if (actionMode != 6)
+    if (actionMode != PLAYER_MODE_SABATA)
         color = 0x35f;
     if (mode == 0) {
         fullTile = 0x53;

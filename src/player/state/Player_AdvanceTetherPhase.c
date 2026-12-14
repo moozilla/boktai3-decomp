@@ -10,7 +10,7 @@ void Player_AdvanceTetherPhase(struct Player *p)
         if (p->statePhase == 4)
             Player_SetActionPhase(p, 5);
     } else if (p->state == 0x24) {
-        if (p->actionMode == 6) {
+        if (p->actionMode == PLAYER_MODE_SABATA) {
             if (p->statePhase == 3)
                 Player_SetActionPhase(p, 4);
         } else {

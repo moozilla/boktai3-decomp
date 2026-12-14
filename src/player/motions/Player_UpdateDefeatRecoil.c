@@ -33,7 +33,7 @@ void Player_UpdateDefeatRecoil(struct Player *p)
             p->heading = p->facing >> 1;
             p->side = 0;
         }
-        if (p->actionMode == 6)
+        if (p->actionMode == PLAYER_MODE_SABATA)
             Sound_PlaySong(0x2EB);
         else
             Sound_PlaySong(0xE7);

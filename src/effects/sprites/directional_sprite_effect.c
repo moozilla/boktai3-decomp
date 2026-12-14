@@ -67,7 +67,7 @@ void DirectionalSpriteEffect_InitSprite(struct Player *player)
     AnimData_Load(resource, 0x2110);
     Sprite_Init(sprite, resource, 67);
     sprite->frame = 4;
-    if (player->actionMode == 6)
+    if (player->actionMode == PLAYER_MODE_SABATA)
         AnimData_SelectPaletteBank(resource, 81);
     else
         AnimData_SelectPaletteBank(resource, 75);

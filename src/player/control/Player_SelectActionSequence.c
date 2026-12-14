@@ -134,7 +134,7 @@ s32 Player_SelectActionSequence(struct Player *p)
                 break;
             }
             if (p->inputKeys->pressed & 0x200) {
-                if (p->actionMode == 6) {
+                if (p->actionMode == PLAYER_MODE_SABATA) {
                     Player_EnterState(p, 2, 0);
                     break;
                 }

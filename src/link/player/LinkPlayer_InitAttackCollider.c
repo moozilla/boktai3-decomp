@@ -15,7 +15,7 @@ void LinkPlayer_InitAttackCollider(struct Player *p)
     struct ContactPosition size;
     struct ContactPosition offset;
     s32 power;
-    if (p->actionMode == 6) {
+    if (p->actionMode == PLAYER_MODE_SABATA) {
         size.x = 0xaa;
         size.y = 0x32;
         size.z = 0xaa;

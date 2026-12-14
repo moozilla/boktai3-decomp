@@ -57,7 +57,7 @@ void Player_UpdateHeldInteraction(struct Player *p)
                 Sound_PlaySong(0xCB);
                 if (!(p->inputKeys->held & 1)) {
                     Player_EnterState(p, 8, 4);
-                } else if (p->actionMode == 6) {
+                } else if (p->actionMode == PLAYER_MODE_SABATA) {
                     Sound_PlaySong(0x124);
                     Player_EnterState(p, 8, 3);
                 } else if (p->energy >= p->maxEnergy) {

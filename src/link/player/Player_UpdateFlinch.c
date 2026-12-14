@@ -35,7 +35,7 @@ void Player_UpdateFlinch(struct Player *p)
             p->heading = p->facing >> 1;
             p->side = 0;
         }
-        if (p->actionMode == 6)
+        if (p->actionMode == PLAYER_MODE_SABATA)
             Player_PlayLocalSong(p->slot, 0x2EB);
         else
             Player_PlayLocalSong(p->slot, 0xE7);

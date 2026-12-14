@@ -140,7 +140,7 @@ static inline u8 IsBackQuadrant(u32 quadrant)
 
 void PlayerCue_StandVariant3(struct Player *player, s32 facing, u32 parameter)
 {
-    if (player->actionMode == 6) {
+    if (player->actionMode == PLAYER_MODE_SABATA) {
         if (player->heading > 1)
             player->heading--;
     } else {
@@ -566,7 +566,7 @@ void PlayerCue_Shoot(struct Player *player, s32 projectileParameter, u32 paramet
     position.x += TruncateQ12(gSineTable[(angle + 0x40) & 0xFF] * 150);
     position.y += 0xE6;
     position.z += TruncateQ12(gSineTable[angle] * 150);
-    if (player->actionMode == 6) {
+    if (player->actionMode == PLAYER_MODE_SABATA) {
         Sound_PlaySong(0x203);
         spriteId = 0x51;
     } else {
@@ -812,7 +812,7 @@ u32 PlayerCue_Motion38To(struct Player *player, const struct ContactPosition *de
 u32 PlayerCue_StateMotion(struct Player *player, u32 parameter)
 {
     player->cueParameter = parameter;
-    if (player->actionMode <= 1 || player->actionMode == 6)
+    if (player->actionMode <= 1 || player->actionMode == PLAYER_MODE_SABATA)
         return 0;
     if (player->actionMode == 3) {
         Player_BeginScriptedControl(player);

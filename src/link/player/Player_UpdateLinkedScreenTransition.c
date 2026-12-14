@@ -45,7 +45,7 @@ void Player_UpdateLinkedScreenTransition(struct Player *p)
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x12), 64);
             p->terrainRecoveryCounter -= 60;
             if (p->stateFrame == 4) {
-                if (p->actionMode == 6)
+                if (p->actionMode == PLAYER_MODE_SABATA)
                     Player_PlayLocalSong(p->slot, 0x2ED);
                 else
                     Player_PlayLocalSong(p->slot, 0x305);

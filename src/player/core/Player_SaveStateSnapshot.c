@@ -19,7 +19,7 @@ void Player_SaveStateSnapshot(struct Player *p)
     }
     GameState_Store(form, p->actionMode);
     GameState_Store(savedTetherMode, p->state);
-    if (p->actionMode == 6) {
+    if (p->actionMode == PLAYER_MODE_SABATA) {
         GameState_Store(alternateLife, p->life);
         GameState_Store(alternateEnergy, p->energy);
     } else {

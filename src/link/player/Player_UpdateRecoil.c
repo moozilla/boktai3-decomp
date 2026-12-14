@@ -29,7 +29,7 @@ void Player_UpdateRecoil(struct Player *p)
     if (p->state != 0x1F) {
         Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x29), 0x40);
         p->interactionResetCounter = 0;
-        if (p->actionMode == 6)
+        if (p->actionMode == PLAYER_MODE_SABATA)
             Player_PlayLocalSong(p->slot, 0x2EB);
         else
             Player_PlayLocalSong(p->slot, 0xE7);

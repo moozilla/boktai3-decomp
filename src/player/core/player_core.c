@@ -147,7 +147,7 @@ u16 Player_GetControlFlags(struct Player *player, u16 mask)
 
 void Player_StopActionSounds(struct Player *player)
 {
-    if (player->actionMode != 6) {
+    if (player->actionMode != PLAYER_MODE_SABATA) {
         Sound_StopSong(0xd8);
     } else {
         Sound_StopSong(0x239);
@@ -348,7 +348,7 @@ static inline void RecalculateBaseStats(struct Player *player)
 void Player_RecalculateDerivedStats(struct Player *player)
 {
     s32 i;
-    if (player->actionMode != 6) {
+    if (player->actionMode != PLAYER_MODE_SABATA) {
         RecalculateBaseStats(player);
     } else {
         s32 level = gGameState->level + 10;
@@ -424,7 +424,7 @@ void Player_InitializeStatsFromScript(struct Player *player)
     player->maxLife = Player_GetMaxLife(player);
     if (Script_GetKeywordValue('l', 0))
         player->life = player->maxLife;
-    else if (player->actionMode == 6)
+    else if (player->actionMode == PLAYER_MODE_SABATA)
         player->life = gGameState->alternateLife;
     else
         player->life = gGameState->life;
@@ -435,7 +435,7 @@ void Player_InitializeStatsFromScript(struct Player *player)
     player->maxEnergy = Player_GetMaxEnergy(player);
     if (Script_GetKeywordValue('e', 0))
         player->energy = player->maxEnergy;
-    else if (player->actionMode == 6)
+    else if (player->actionMode == PLAYER_MODE_SABATA)
         player->energy = gGameState->alternateEnergy;
     else
         player->energy = gGameState->energy;
@@ -467,7 +467,7 @@ void Player_RefreshBodyCollision(struct Player *player)
     /* The level and defense caps also occur in Boktai 2's player defense routine.
      * This version assigns zero defense to every form and passes zero to the collider. */
     s32 defense;
-    if (player->actionMode == 6) {
+    if (player->actionMode == PLAYER_MODE_SABATA) {
         s32 level = gGameState->level + 10;
         if (level > 99)
             level = 99;

@@ -31,7 +31,7 @@ void Player_UpdateDeathSequence(struct Player *p)
             break;
         case 2:
             if (p->stateFrame == 9) {
-                if (p->actionMode == 6)
+                if (p->actionMode == PLAYER_MODE_SABATA)
                     Sound_PlaySong(0x2EC);
                 else
                     Sound_PlaySong(0x304);

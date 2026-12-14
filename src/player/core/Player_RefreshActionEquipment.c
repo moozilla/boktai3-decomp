@@ -9,7 +9,7 @@ s32 Frame_GetAction(s32);
 s32 Lens_GetInventorySlot(s32);
 void Player_RefreshActionEquipment(struct Player *p)
 {
-    if (p->actionMode != 6 && p->slot == 0) {
+    if (p->actionMode != PLAYER_MODE_SABATA && p->slot == 0) {
         if (gGameState->itemSlot <= 7) {
             if (*(gGameState->equippedSlots + gGameState->itemSlot) >= 0)
                 Player_BeginDescriptorAction(

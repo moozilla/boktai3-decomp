@@ -20,7 +20,7 @@ void PauseMenu_UpdateSelectedEquipmentIcons(struct SceneHudState *p)
 {
     struct Player *owner = p->actionOwner;
     s32 i;
-    if (owner->actionMode == 6) {
+    if (owner->actionMode == PLAYER_MODE_SABATA) {
         PauseMenu_LoadAttributeIconFrame(p, p->primaryWidgets, 4);
         show(p->secondaryWidgets);
         PauseMenu_LoadEquipmentIconFrame(p, p->secondaryWidgets, 13);

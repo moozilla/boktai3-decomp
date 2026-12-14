@@ -28,7 +28,7 @@ void HealthBurstEffect_InitCollider(struct HealthBurstEffect *effect)
     } else {
         s32 level;
 
-        if (effect->owner->actionMode == 6) {
+        if (effect->owner->actionMode == PLAYER_MODE_SABATA) {
             level = gGameState->level + 10;
             if (level > 99)
                 level = 99;

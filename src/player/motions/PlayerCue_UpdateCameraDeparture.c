@@ -46,7 +46,7 @@ void PlayerCue_UpdateCameraDeparture(struct Player *p)
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x12), 64, 1);
             p->terrainRecoveryCounter -= 60;
             if (p->stateFrame == 4) {
-                if (p->actionMode == 6)
+                if (p->actionMode == PLAYER_MODE_SABATA)
                     Sound_PlaySong(0x2ED);
                 else
                     Sound_PlaySong(0x305);

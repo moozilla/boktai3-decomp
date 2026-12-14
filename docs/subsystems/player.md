@@ -64,15 +64,23 @@ The member list of the rest is in the header; the parts a reader needs are below
 |---|---|---|
 | 0 `PLAYER_MODE_NORMAL` | Django | the start value in every save tried |
 | 1 `PLAYER_MODE_DARK_TRANCE` | Black Django | **measured**: holding L with a full gauge (ShinBok2) entered state 0x0A, then mode 1; screenshots show the winged red-and-black form |
-| 2 `PLAYER_MODE_SOL_TRANCE` | the Sol Trance | `notes/ledger12_2026-12-09.md` (cutscene 39 in the Count fight sets 2); the Count only takes damage in mode 2 (`docs/bosses/count.md`) |
-| 3, 4, 5, 6 | not measured | 4 doubles damage taken (`Player_ApplyContact`); 5 shows the dark portrait on the save screen (`GameStart_DrawSaveInfo`); 6 is tested in 55 places, uses the level-based collider category (`Player_RefreshBodyCollision`) and lets the player keep items in view (low) |
+| 2 `PLAYER_MODE_SOL_TRANCE` | Sol Django, the Sol Trance | **measured** (review): with the L action set to the Sol Trance (`actionRequest.kind` 1, poked in ShinBok2) L entered state 0x0B, then mode 2; screenshots show the golden, flame-haired form; `tranceTime` 4000 falling by 4 a frame. The Count only takes damage in mode 2 (`docs/bosses/count.md`) |
+| 3, 4, 5 | never installed in single player | states 0x0D and 0x0E (`Player_UpdateSpiralRelease`, `Player_UpdateSpiralAfterglow`) request 3 and 4, but `Player_ApplyLatchedActionMode` installs 1 for any request above 2 (**measured**: requests 3, 4, 5 each gave mode 1); only link play installs 4 (`Player_InitActionCallback`: drawn with the secondary drawable). Objects and cues still test them: 3 and 4 pass passage barriers, 3 does not press floor switches, 4 doubles damage taken (`Player_ApplyContact`), 5 shows the dark portrait on the save screen. Left as numbers |
+| 6 `PLAYER_MODE_SABATA` | Sabata | **measured**: bank save 0001 (the intro after Vanargand) has `actionMode` 6 and the player is Sabata (screenshot: "黒衣の少年", Sabata's portrait); the dialogue tag PLAYER resolves to the SABATA speaker in this form (`TextState_GetPlayerSpeakerLabel`); also bank saves 0077 and 0085 (ending, part 4). L dashes (state 2) instead of a trance (`Player_SelectActionSequence`); fixed equipment in the pause menu (`alternateEquipment`), its own gun shot (`PlayerCue_Shoot`: glyph 0x51, sound 0x203), `Player_UpdateInteractionMovement` as the update |
 
-The mode is `gGameState->form` at creation. It is usually changed through the latch
-(`modeChangePending`, `pendingActionMode`; some link-play code such as
-`Player_InitActionCallback` writes `actionMode` 4 directly), which `Player_BeginTerrainFacingAction`, the form
-cues (`Player_UpdateFormChangeCue`, `Player_UpdateAlternateFormCue`) and the script cues set.
-`Player_ApplyLatchedActionMode` installs mode 0, 1 or 2 with its palette resource (0x2A, 0x16F,
-0x39) and turns any other value into 1.
+The mode comes from the scene script's `k` value or `gGameState->form` at creation
+(`Player_InitActionMode`; a scripted 1 or 2 sets `tranceUnlimited`). It is changed through the
+latch (`modeChangePending`, `pendingActionMode`), which the trance states, the script cues and
+`Player_BeginTerrainFacingAction` set; link-play code (`Player_InitActionCallback`) writes
+`actionMode` 4 directly. `Player_ApplyLatchedActionMode` installs mode 0, 1 or 2 with its palette
+resource (0x2A, 0x16F, 0x39) and turns any other value into 1.
+
+**The L button** (`Player_SelectActionSequence`, `Player_SelectRequestedActionMode`): Sabata
+dashes; otherwise the L action chosen in the pause menu, `actionRequest.kind`, decides: 0 dash
+(state 2), 1 Sol Trance (state 0x0B), 2 Dark Trance (state 0x0A), 3 place a pile trap (state
+0x13). The trance states run `Player_UpdateFormChangeCue` (0x0A: mode 1) and
+`Player_UpdateAlternateFormCue` (0x0B: mode 2); the same states, entered in a trance, end it
+(mode 0). When `tranceTime` runs out, `Player_SelectActionSequence` enters them to end the trance.
 
 ## The trance gauge (TRC)
 
@@ -88,7 +96,8 @@ cues (`Player_UpdateFormChangeCue`, `Player_UpdateAlternateFormCue`) and the scr
   to 0 then (measured, frames 1851-1883).
 * **Draining**: `Player_SelectActionSequence` calls `Player_DrainTranceTime(p, 4)` each frame,
   or 3 when action flag 0x8000 (Dark) or 0x10000 (Sol) is set (code); ShinBok2 drained 3 a frame,
-  so a full trance lasts about 1333 frames there (measured 0xF37 -> 0xE83 in 60 frames).
+  so a full trance lasts about 1333 frames there (measured 0xF37 -> 0xE83 in 60 frames); the Sol Trance
+  drained 4 a frame in the same save (measured by the review), about 1000 frames.
 * **Charging**: being hit adds `cost * 50 / maxLife` (`PlayerContact_ApplyStatReward`,
   `PlayerStats_AddContactHundredths` -> `Player_AddTranceCharge`), doubled with action flag
   0x2000 and halved with 0x4000, capped at 1000, only outside a trance (code, not measured).
@@ -105,8 +114,9 @@ state numbers measured in ShinBok2's field (Django, mode 0 unless noted):
 | 1 | holding a direction (`Player_BeginWalk`) | 0 |
 | 3 | B: a sword swing | 0..5 in 19 frames; holding B stays in phase 1 until B is released |
 | 7 | tapping A | 1..4 (18 frames) |
-| 0x0A | holding L with a full trance gauge: the transformation | 1, 2, 4 |
-| 0x0C | holding A in the Dark Trance | 0..5 |
+| 0x0A | L with a full trance gauge and the Dark Trance selected: the transformation (`Player_UpdateFormChangeCue`) | 1, 2, 4 |
+| 0x0B | L with the Sol Trance selected (`Player_UpdateAlternateFormCue`; measured by the review) | 1, 2, 4 |
+| 0x0C | B in the Dark Trance (re-measured by the review: B, not A; `Player_SelectActionSequence` tests B) | 0..5 |
 | 0x1F | defeat: `Player_BeginDefeat` sets `kind` 4; GAME OVER follows | 1, 2, 3 (measured in bank 0012) |
 
 States set by name in the code (not measured): 2 (`Player_UpdateDashMode`, `Player_UpdateStumble`),
@@ -140,7 +150,7 @@ Cleared every frame by `Player_ResetStatus`, set by the running state with
 |---|---|
 | `PLAYER_CONTROL_HIDE_SPRITE` 0x1 | body animation hidden |
 | `PLAYER_CONTROL_BLINK` 0x2 | the sprite skips odd palette phases (flicker) |
-| `PLAYER_CONTROL_HIDE_SHADOW` 0x4 | no shadow; the shadow is also off while `shadowEnabled` is 0 (`Player_DisableShadow`, used by Ratatosk's shadow puppeteer) |
+| `PLAYER_CONTROL_HIDE_SHADOW` 0x4 | no shadow; the shadow is also off while `shadowEnabled` is 0 (`Player_DisableShadow`, used by Ratatosk while its player clones are out; measured: poking `shadowEnabled` 0 removed the shadow under the player, 1 brought it back) |
 | `PLAYER_CONTROL_SUSPEND_COLLIDER` 0x8 | the body collider gets flag 4 and is not moved |
 | `PLAYER_CONTROL_IGNORE_TERRAIN` 0x10 | no terrain probe |
 | `PLAYER_CONTROL_SHOW_SECONDARY` 0x40 | the secondary drawable is shown |
@@ -192,7 +202,7 @@ with `TERRAIN_CELL_BLOCKS_MOVEMENT` (state 0x21, or 0x22 with world flag 0x4000)
 
 ## Unknowns
 
-* Action modes 3 to 6 and most state numbers (above) are not measured.
+* What modes 3, 4 and 5 were meant to be (above); most state numbers are not measured.
 * `movementModifierKind` (0x5B9), `movementMode46B`, `actionPhase488`/`actionActive489` (a
   terrain recovery path: `Player_BeginTerrainFacingAction`, `Player_ClampAlternateTerrainPosition`),
   `scriptStatus[1]` (shows the orbiting effect) are read, not understood.

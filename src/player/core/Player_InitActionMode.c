@@ -35,7 +35,7 @@ s32 Player_InitActionMode(struct Player *p)
     } else {
         p->actionMode = gGameState->form;
     }
-    if (p->actionMode == 6)
+    if (p->actionMode == PLAYER_MODE_SABATA)
         p->timedEventSlot = 1;
     else
         p->timedEventSlot = 0;

@@ -11,7 +11,7 @@ void Player_UpdateTimedCuePhase(struct Player *p)
         case 0:
             if (p->stateFrame == 0) {
                 Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x29), 0x40, 1);
-                if (p->actionMode == 6)
+                if (p->actionMode == PLAYER_MODE_SABATA)
                     Sound_PlaySong(0x2EE);
                 else
                     Sound_PlaySong(0x301);

@@ -63,7 +63,7 @@ void Player_UpdateInputCadenceCue(struct Player *p)
             Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SHADOW);
             if (++p->stateFrame > 5) {
                 Sound_PlaySong(0x1AE);
-                if (p->actionMode == 6)
+                if (p->actionMode == PLAYER_MODE_SABATA)
                     Sound_PlaySong(0x2EC);
                 else
                     Sound_PlaySong(0x304);

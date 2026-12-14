@@ -1275,7 +1275,7 @@ void Player_ConfigureActionCollider(struct Player *p)
     struct ContactPosition size, offset;
     s32 category;
     struct ContactCollider *collider = &p->statModifierContext.attackCollider;
-    if (p->actionMode != 6) {
+    if (p->actionMode != PLAYER_MODE_SABATA) {
         switch (p->statModifierContext.statBOverrideEnabled) {
             case 0:
                 size.x = 90;
@@ -1349,7 +1349,7 @@ void VariantSprite_SelectAnimation(void *, u32);
 void Player_BeginDescriptorAction(struct Player *p, struct PlayerActionEntry *entry)
 {
     struct PlayerActionDescriptor descriptor;
-    if (p->actionMode != 6) {
+    if (p->actionMode != PLAYER_MODE_SABATA) {
         Player_SetWeaponInstance(p, entry);
         if (p->statModifierContext.actionEntry == NULL)
             ItemDescriptor_Reset(&descriptor);
@@ -1397,14 +1397,14 @@ void Player_BeginIndexedAction(struct Player *p, s32 action)
         for (i = 0; i <= 6; i++)
             ClearFlag(p, i);
     }
-    if (p->actionMode != 6)
+    if (p->actionMode != PLAYER_MODE_SABATA)
         descriptor = &gSpecialAttackEntries[index];
     else
         descriptor = &gSpecialAttackEntries[index];
     p->statModifierContext.actionKind = action;
     p->statModifierContext.actionDuration = descriptor->duration;
     p->statModifierContext.statBOverrideEnabled = 4;
-    if (p->actionMode == 6)
+    if (p->actionMode == PLAYER_MODE_SABATA)
         p->actionCallback = Player_UpdateSelectedSpinAttack;
     else if (p->statModifierContext.actionKind == 11)
         p->actionCallback = Player_UpdateSustainedSpinAttack;
@@ -1433,7 +1433,7 @@ void Player_ApplySwordWear(struct Player *p)
     struct ContactCollider *collider;
     struct ContactCollider *hit;
 
-    if (p->actionMode == 6)
+    if (p->actionMode == PLAYER_MODE_SABATA)
         return;
     collider = &p->statModifierContext.attackCollider;
     cost = collider->cost;
@@ -1495,7 +1495,7 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
         for (bit = 7; bit <= 67; bit++)
             ClearFlag(p, bit);
     }
-    if (p && (p->actionMode == 6 || p->slot)) {
+    if (p && (p->actionMode == PLAYER_MODE_SABATA || p->slot)) {
         Player_InitVisualResources(p);
         p->savedSpriteResource = -1;
         return;
@@ -1960,7 +1960,7 @@ s32 Player_SelectRequestedActionMode(struct Player *p)
                 return p->state;
             return 11;
         case 0:
-            if (p->actionMode == PLAYER_MODE_NORMAL || p->actionMode == 6)
+            if (p->actionMode == PLAYER_MODE_NORMAL || p->actionMode == PLAYER_MODE_SABATA)
                 return 2;
             return p->state;
     }
@@ -2004,7 +2004,7 @@ void Player_SetActionRequest(struct Player *p, s32 kind)
 
 s32 Player_GetSelectedAbility(struct Player *p)
 {
-    if (p->actionMode != 6)
+    if (p->actionMode != PLAYER_MODE_SABATA)
         return GameState_SelectedEquipmentId(gGameState);
     gPlayerAbilityLatched = 0;
     if (gGameState->abilityVariant == 0)

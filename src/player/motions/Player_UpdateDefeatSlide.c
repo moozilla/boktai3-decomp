@@ -36,7 +36,7 @@ void Player_UpdateDefeatSlide(struct Player *p)
             p->side = 0;
         }
         Player_SetActionPhase(p, 0);
-        if (p->actionMode == 6)
+        if (p->actionMode == PLAYER_MODE_SABATA)
             Sound_PlaySong(0x2EB);
         else
             Sound_PlaySong(0xE7);
