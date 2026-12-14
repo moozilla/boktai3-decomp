@@ -694,20 +694,21 @@ void SceneActorCollision_InitAttack(u8 *, struct ContactPackedVector *,
 
 void Slime_InitColliders(struct ChaseActor *actor)
 {
-    struct ContactPackedVector s1, s2;
-    s1.x = 0x40;
-    s1.y = 0x80;
-    s1.z = 0x40;
-    *(u32 *)&s2 = 0x800000;
-    ((u32 *)&s2)[1] &= 0xFFFF0000;
-    SceneActorCollision_InitBody(actor, &s1, &s2, Slime_ResolveBodyContact, actor);
-    s1.x = 0x40;
-    s1.y = 0x64;
-    s1.z = 0x40;
-    s2.x = 0;
-    s2.y = 0x80;
-    s2.z = 0;
-    SceneActorCollision_InitAttack(actor, &s1, &s2, Slime_ApplyBodyHit, 0, actor);
+    struct ContactPackedVector size, offset;
+    size.x = 0x40;
+    size.y = 0x80;
+    size.z = 0x40;
+    offset.x = 0;
+    offset.y = 0x80;
+    offset.z = 0;
+    SceneActorCollision_InitBody(actor, &size, &offset, Slime_ResolveBodyContact, actor);
+    size.x = 0x40;
+    size.y = 0x64;
+    size.z = 0x40;
+    offset.x = 0;
+    offset.y = 0x80;
+    offset.z = 0;
+    SceneActorCollision_InitAttack(actor, &size, &offset, Slime_ApplyBodyHit, 0, actor);
 }
 
 // confidence=low: clears context timers, selects idle animation, and advances its first frame.
@@ -1615,33 +1616,33 @@ s32 Slime_Init(void *object)
     u32 zero; // concession-ok(const-local): CpuSet reads this source word when filling the initial positions.
     struct ContactPosition origin;
     u32 flag;
-    s32 j;
+    s32 splitPiece;
     s32 health;
     slime->flags = 0;
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 0);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_SLIME);
     Slime_InitProfile(actor);
     if (MonsterInit_GetDrawableKind(actor) == 0) {
-        u8 *heap;
+        u8 *drawable;
         actor->base.drawable = Heap_Alloc(0x5C);
         Memory_Clear(actor->base.drawable, 0x5C);
-        heap = MonsterInit_Drawable(actor);
-        MonsterInit_InitializeSprite(heap, 0xB96C, 0xA929);
+        drawable = MonsterInit_Drawable(actor);
+        MonsterInit_InitializeSprite(drawable, 0xB96C, 0xA929);
         if (MonsterInit_GetCategory(actor) == 0x11 || MonsterInit_GetCategory(actor) == 0x17)
-            heap[7] = 1;
+            drawable[7] = 1;
         actor->base.body.direction = 0;
     } else {
-        u8 *heap;
-        void *res;
+        u8 *drawable;
+        void *resource;
         actor->base.drawable = Heap_Alloc(0x80);
         Memory_Clear(actor->base.drawable, 0x80);
-        heap = actor->base.drawable;
+        drawable = actor->base.drawable;
         MonsterInit_ClearPosition(&zero, &origin);
-        res = ScriptProc_Start(0xCB05, 0xB96C);
-        *(struct DisplayResourceHeader *)heap = *(struct DisplayResourceHeader *)res;
-        ResourceHeader_Relocate(heap, res);
-        AnimSprite_InitLinked((void *)&((struct SceneActorAnimationTileDrawable *)heap)->tile, heap,
-                              0, 0, 2, 2, 0x3C, &origin);
+        resource = ScriptProc_Start(0xCB05, 0xB96C);
+        *(struct DisplayResourceHeader *)drawable = *(struct DisplayResourceHeader *)resource;
+        ResourceHeader_Relocate(drawable, resource);
+        AnimSprite_InitLinked((void *)&((struct SceneActorAnimationTileDrawable *)drawable)->tile,
+                              drawable, 0, 0, 2, 2, 0x3C, &origin);
         actor->base.animationIndex = 0xFF;
     }
     MonsterInit_InitializeBody(actor, &zero);
@@ -1661,8 +1662,8 @@ s32 Slime_Init(void *object)
             ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
                 actor->base.body.position;
     }
-    j = Script_SeekToKeyword('j');
-    if (j) {
+    splitPiece = Script_SeekToKeyword('j');
+    if (splitPiece) {
         actor->base.secondaryMotion.x = MonsterInit_ReadHalfword(0);
         actor->base.secondaryMotion.y = MonsterInit_ReadHalfword(0);
         actor->base.secondaryMotion.z = MonsterInit_ReadHalfword(0);
@@ -1672,7 +1673,7 @@ s32 Slime_Init(void *object)
             actor->base.defaultHealth = health;
         actor->base.bounceTenths = 1;
     } else {
-        actor->base.bounceTenths = j;
+        actor->base.bounceTenths = splitPiece;
     }
     actor->base.colliderA.responseValue = MonsterInit_ReadKeywordHalfword('n', 0);
     slime->launchThreshold = SLIME_LAUNCH_THRESHOLD;
@@ -1704,7 +1705,7 @@ s32 Slime_Init(void *object)
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
-    if (Script_GetKeywordValue(0x53, 0) || !MonsterInit_IsInCurrentRegion(actor))
+    if (Script_GetKeywordValue('S', 0) || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     if (MonsterInit_GetDrawableKind(actor) == 0)
