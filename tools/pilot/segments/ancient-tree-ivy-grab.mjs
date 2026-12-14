@@ -4,7 +4,7 @@ import { readObserver } from '../observer_read.mjs';
 // Bank 0019 (Ancient Tree 3363, story 66) on the unchanged battery, one take:
 // * 3363 -> 3373 (up the root) -> CD23 -> 3377, ancient-tree-ivy's route.
 // * Django walks to the cell beside the nearest of 3377's three Ivies and stands. Its
-//   SceneActorControl_WaitForTarget sees him adjacent for 30 frames and switches to
+//   Ivy_WaitForAdjacentTarget sees him adjacent for 30 frames and switches to
 //   Ivy_UpdateGrabAttack; the vine catches him (Ivy_UpdateHold, capture flag 2): every 10
 //   frames (the Ivy's interval, +0x63e) it drains 3 life and places him at the vine's frame
 //   offset (Ivy_GetAnimationStatus picks his held animation each frame).

@@ -246,7 +246,7 @@ Monsters / Ivy. Near a save.
 Start with `auto/b26` and reach scene 3377 (Ivy tutorial passage). Route `3377`.
 Trigger `Ivy` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1588`.
-Entries to check include `Ivy_OnSecondaryContact` (080ED39C), `Ivy_BeginRelease` (080EDEA8), `Ivy_UpdateRestartFlags` (080EE148), `Ivy_WaitForHold` (080EFEA0).
+Entries to check include `Ivy_OnSecondaryContact` (080ED39C), `Ivy_BeginRelease` (080EDEA8), `Ivy_Wither` (080EE148), `Ivy_WaitForHold` (080EFEA0).
 TSV group `near a save / Ivy / 1744`.
 
 ### 24. Mummy · 10 candidates

@@ -4168,37 +4168,37 @@ address	function	category	unit	port_recipes	rom_agreement_through_tick	blocks_ru
 080ED328	Ivy_OnPrimaryContact	Monsters	Ivy	actor/1744,auto/pilot-continuous,auto/t77,staged/1744	auto/pilot-continuous@430181	4	6	no	yes	yes	play,port-only,staged-on-both	play
 080ED39C	Ivy_OnSecondaryContact	Monsters	Ivy						yes	yes		none
 080ED3A0	Ivy_UpdateActiveState	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26,staged/1744	auto/pilot-ancient-tree-ivy-grab@5103	3	3	no	yes	yes	play,port-only,staged-on-both	play
-080ED3FC	SceneActorReaction_PlayHiddenCue	Monsters	Ivy	actor/1744,auto/pilot-continuous,auto/t77	auto/pilot-continuous@430181	5	5	no	yes	yes	play,port-only	play
+080ED3FC	Ivy_Rise	Monsters	Ivy	actor/1744,auto/pilot-continuous,auto/t77	auto/pilot-continuous@430181	5	5	no	yes	yes	play,port-only	play
 080ED480	Ivy_UpdateInactiveState	Monsters	Ivy						yes	yes		none
-080ED484	Ivy_EnterDisabledState	Monsters	Ivy						yes	yes		none
+080ED484	Ivy_Sink	Monsters	Ivy						yes	yes		none
 080ED4E0	Ivy_UpdateGrabAttack	Monsters	Ivy	auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26	auto/pilot-ancient-tree-ivy-grab@5103	22	26	no	yes	yes	play,staged-on-both	play
-080ED838	SceneActorReaction_FinishAnimation17	Monsters	Ivy	auto/b26,auto/pilot-continuous,auto/t77,auto/v26	auto/pilot-continuous@430181	5	5	no	yes	yes	play,staged-on-both	play
+080ED838	Ivy_RetractAfterGrab	Monsters	Ivy	auto/b26,auto/pilot-continuous,auto/t77,auto/v26	auto/pilot-continuous@430181	5	5	no	yes	yes	play,staged-on-both	play
 080ED914	Ivy_UpdateHold	Monsters	Ivy	auto/pilot-ancient-tree-ivy-grab,auto/t77	auto/pilot-ancient-tree-ivy-grab@5103	30	38	no	yes	yes	play	play
 080EDEA8	Ivy_BeginRelease	Monsters	Ivy						yes	yes		none
-080EE000	SceneActorControl_UpdateAnimationTransition	Monsters	Ivy	actor/1744,auto/pilot-continuous,auto/t77	auto/pilot-continuous@430181	11	11	no	yes	yes	play,port-only	play
-080EE148	Ivy_UpdateRestartFlags	Monsters	Ivy						yes	yes		none
+080EE000	Ivy_UpdateHitRecoil	Monsters	Ivy	actor/1744,auto/pilot-continuous,auto/t77	auto/pilot-continuous@430181	11	11	no	yes	yes	play,port-only	play
+080EE148	Ivy_Wither	Monsters	Ivy						yes	yes		none
 080EE1B0	Ivy_UpdateDefeat	Monsters	Ivy	actor/1744,auto/pilot-continuous,auto/t77,staged/1744	auto/pilot-continuous@430181	11	21	no	yes	yes	play,port-only,staged-on-both	play
 080EFC2C	Ivy_SetAuxiliaryColliderFlag	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26,staged/1744	auto/pilot-ancient-tree-ivy-grab@5103	1	1	no	yes	yes	play,port-only,staged-on-both	play
 080EFC40	Ivy_UpdateColliderPosition	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26,staged/1744	auto/pilot-ancient-tree-ivy-grab@5103	1	1	no	yes	yes	play,port-only,staged-on-both	play
-080EFC58	SceneActorControl_WaitForTarget	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26,staged/1744	auto/pilot-ancient-tree-ivy-grab@5103	9	9	no	yes	yes	play,port-only,staged-on-both	play
-080EFD60	SceneActorControl_UpdateTargetApproachPhase	Monsters	Ivy	actor/1744,auto/pilot-continuous,auto/t77		5	5	no	yes	yes	play,port-only	none
+080EFC58	Ivy_WaitForAdjacentTarget	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26,staged/1744	auto/pilot-ancient-tree-ivy-grab@5103	9	9	no	yes	yes	play,port-only,staged-on-both	play
+080EFD60	Ivy_RiseFromHiding	Monsters	Ivy	actor/1744,auto/pilot-continuous,auto/t77		5	5	no	yes	yes	play,port-only	none
 080EFEA0	Ivy_WaitForHold	Monsters	Ivy						yes	yes		none
-080EFF54	Ivy_ClearAnimationRestartFlag	Monsters	Ivy	auto/b26,auto/pilot-continuous,auto/t77,auto/v26	auto/pilot-continuous@430181	3	3	no	yes	yes	play,staged-on-both	play
+080EFF54	Ivy_StayReleased	Monsters	Ivy	auto/b26,auto/pilot-continuous,auto/t77,auto/v26	auto/pilot-continuous@430181	3	3	no	yes	yes	play,staged-on-both	play
 080EFF6C	Ivy_WaitThenResetPhase	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26	auto/pilot-ancient-tree-ivy-grab@5103	5	5	no	yes	yes	play,port-only,staged-on-both	play
 080EFFC0	Ivy_WaitThenBeginRelease	Monsters	Ivy	auto/pilot-ancient-tree-ivy-grab,auto/t77		2	3	no	yes	yes	play	none
 080F0064	Ivy_WaitThenResumeActive	Monsters	Ivy						yes	yes		none
 080F0108	Ivy_WaitLimitThenResetPhase	Monsters	Ivy						yes	yes		none
-080F0164	SceneActorControl_HideAndDisableCollision	Monsters	Ivy						yes	yes		none
-080F01E8	Ivy_UpdateIdle	Monsters	Ivy						yes	yes		none
+080F0164	Ivy_HideAfterDefeat	Monsters	Ivy						yes	yes		none
+080F01E8	Ivy_UpdateWithering	Monsters	Ivy						yes	yes		none
 080F02F4	Ivy_InitControlPresets	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26,staged/1744	auto/pilot-ancient-tree-ivy-grab@5103	1	1	no	yes	yes	play,port-only,staged-on-both	play
-080F0324	SceneActorControl_BeginSoundTransition	Monsters	Ivy	actor/1744,auto/pilot-continuous,auto/t77	auto/pilot-continuous@430181	5	7	no	yes	yes	play,port-only	play
+080F0324	Ivy_OnDamage	Monsters	Ivy	actor/1744,auto/pilot-continuous,auto/t77	auto/pilot-continuous@430181	5	7	no	yes	yes	play,port-only	play
 080F03DC	Ivy_ReleaseCapturedPlayer	Monsters	Ivy						yes	yes		none
 080F05B4	Ivy_NotifyGroup	Monsters	Ivy						yes	yes		none
 080F05CC	Ivy_InitProfileId	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26,staged/1744	auto/pilot-ancient-tree-ivy-grab@5103	1	1	no	yes	yes	play,port-only,staged-on-both	play
-080F05E8	Ivy_TickDrawable	Monsters	Ivy						yes	yes		none
+080F05E8	Ivy_ResetPlacement	Monsters	Ivy						yes	yes		none
 080F0738	Ivy_InitializeContactColliders	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26,staged/1744	auto/pilot-ancient-tree-ivy-grab@5103	1	1	no	yes	yes	play,port-only,staged-on-both	play
-080F07BC	SceneActor_BeginReaction22	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26,staged/1744	auto/pilot-ancient-tree-ivy-grab@5103	1	1	no	yes	yes	play,port-only,staged-on-both	play
-080F0840	SceneActor_FindNearbyPlayerTarget	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26,staged/1744	auto/pilot-ancient-tree-ivy-grab@5103	16	17	no	yes	yes	play,port-only,staged-on-both	play
+080F07BC	Ivy_EnterActiveState	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26,staged/1744	auto/pilot-ancient-tree-ivy-grab@5103	1	1	no	yes	yes	play,port-only,staged-on-both	play
+080F0840	Ivy_FindNearestPlayer	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26,staged/1744	auto/pilot-ancient-tree-ivy-grab@5103	16	17	no	yes	yes	play,port-only,staged-on-both	play
 080F0910	Ivy_FindAdjacentTarget	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26,staged/1744	auto/pilot-ancient-tree-ivy-grab@5103	36	39	no	yes	yes	play,port-only,staged-on-both	play
 080F0B28	Ivy_GetAnimationStatus	Monsters	Ivy	auto/pilot-ancient-tree-ivy-grab,auto/t77	auto/pilot-ancient-tree-ivy-grab@5103	6	6	no	yes	yes	play	play
 080F0B48	Ivy_Update	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26,staged/1744	auto/pilot-ancient-tree-ivy-grab@5103	1	1	no	yes	yes	play,port-only,staged-on-both	play
