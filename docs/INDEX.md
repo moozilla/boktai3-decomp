@@ -236,7 +236,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/bosses/count.md](../docs/bosses/count.md) | The Count (Lifeless Town vampire boss) | #bosses #count #actors | 13 |
 | [docs/bosses/hresvelgr.md](../docs/bosses/hresvelgr.md) | Hresvelgr | #bosses #hresvelgr | 11 |
 | [docs/bosses/ratatosk.md](../docs/bosses/ratatosk.md) | Ratatosk | #bosses #ratatosk | 12 |
-| [docs/bosses/vanargand.md](../docs/bosses/vanargand.md) | Vanargand (`src/bosses/vanargand/`) | #bosses #vanargand #actors #scene-actors | 11 |
+| [docs/bosses/vanargand.md](../docs/bosses/vanargand.md) | Vanargand (`src/bosses/vanargand/`) | #bosses #vanargand #actors #scene-actors | 18 |
 | [docs/history/2026-10-12.md](../docs/history/2026-10-12.md) | Handoff history: 2026-10-12 | #actors #animation #assets #hardware #inventory #library #menu #panel #particles #scene #scripts #sound #text #tooling #wireless | 49 |
 | [docs/history/2026-10-13.md](../docs/history/2026-10-13.md) | Handoff history: 2026-10-13 | #actors #assets #inventory #menu #particles #scene #scripts #text #tooling #wireless | 13 |
 | [docs/history/2026-10-14.md](../docs/history/2026-10-14.md) | Handoff history: 2026-10-14 | #actors #animation #assets #hud #inventory #library #menu #panel #particles #scene #scripts #sound #tether #text #tooling #wireless | 83 |
