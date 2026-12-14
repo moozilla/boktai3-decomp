@@ -22,12 +22,15 @@ Slice: the monster families the first pass left: Crow, Mimic, Ghoul, Bee, Bat, S
   * Ghoul: measured, named, documented. `bat_restore.c` was Ghoul code (only the Ghoul
     installs its functions). It is now `ghoul_reactions.c`, with its `Bat_*` functions and
     `Bat_LookupAnimationEntry` / `Bat_TickDelayedScript` renamed to `Ghoul_*`.
+  * Bat: `bat.c` (only `Bat_Init` and `Bat_Create`) finished: keyword letters, named locals and
+    categories, and `enum BatAction`. Measured with `staged-registry-bat`. The section points
+    to scene.md, where the class is read end to end.
   * Shared changes:
     * `SceneActorRegistry_GetTotalLinks`, formerly `SceneActorScript_GetManagerField62`.
     * `enum SceneActorWithdrawnStep`.
     * `DISPLAY_SPRITE_AFFINE`.
   * Harness: a new `covstage` command runs a recipe's staging without a port comparison.
-* Next: Bee, Bat, Sword, in that order.
+* Next: Bee, Sword.
 * How I measured:
   1. Convert a portcov recipe to a harness script with `covstage` and a `probemem` line on
      the family's `X_OnUpdate`. The helpers are in `build/rm2` (`conv.py`, `ana.py`; not
@@ -47,6 +50,7 @@ Slice: the monster families the first pass left: Crow, Mimic, Ghoul, Bee, Bat, S
 | crow + axe + centipede (touched by the attack renames) | 102 / 80 / 69 | 111 / 78 / 62 |
 | mimic.c | 16 / 8 / 12 | 20 / 5 / 11 |
 | dog.c (with the five Mimic actions) | 25 / 15 / 33 | 24 / 18 / 31 |
+| bat.c | 0 / 1 / 1 | 1 / 0 / 1 (Bat_Init: steering warnings and the raw palette offsets; the typed drawable headers clash with bat.c's local prototypes) |
 | ghoul (ghoul.c, ghoul_states.c, ghoul_reactions.c formerly bat_restore.c) | 19 / 14 / 20 | 20 / 13 / 20 |
 | Linter | 3 errors, 5,006 warnings | 3 errors, 5,005 warnings |
 

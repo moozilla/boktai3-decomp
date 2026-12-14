@@ -67,8 +67,8 @@ The class sections below name each family's tables as enums in the family header
 
 ## Families
 
-Sections in order of how many hard functions each family had. The second pass (after Spider) added Crow, Mimic and Ghoul. Families not yet taken:
-Bee, Bat, Sword, and the
+Sections in order of how many hard functions each family had. The second pass (after Spider) added Crow, Mimic, Ghoul and Bat. Families not yet taken:
+Bee, Sword, and the
 fixed task monsters.
 
 
@@ -1963,3 +1963,32 @@ Not reached: the retreat, the downed and get-up sequence, the revival, the delay
 * `discKind`, `routeDelay`, `unknown62A`, `unknown641`; `group.field5C6` (the down timer).
 * `Ghoul_OnGroupAnimate` (animation 5, cels 2–7 looping) and animation 12 (low confidence).
 * Raw `Player` views in `Ghoul_UpdateAimedDiscThrow` and the recoveries (player lane).
+
+### Bat (`src/monsters/bat.c`; the rest in `src/scene/actor/control/`)
+
+The Bat (category `MONSTER_CATEGORY_BAT` 0x12, sprite 0xDA6D, `struct Bat` in
+`include/monsters/bat.h`, 0x43C bytes) is read end to end in
+[scene.md, "The Bat, a whole class read end to end"](scene.md): its flags (`enum BatFlags`),
+tables, roost, take-off, curve flight, bite, retreat, dive, fades and script commands. Only
+`Bat_Init` and `Bat_Create` live in `src/monsters/bat.c`.
+* `Bat_Init` reads the shared keywords (`'M'`, `'N'`, `'A'`, `'l'`, `'b'`, `'F'`, `'R'`, `'X'`,
+  `'K'`, `'V'`, `'H'`) and its own:
+  * `'g'`: `attackInterval` (default 60) and `maxElapsed` (default 3).
+  * `'E'`: faces 0x40 instead of 0.
+  * `'p'`: home position, plus 0x80 along the facing.
+  * `'C'`: palette (0x2D2).
+  * `'S'`: hidden. `'T'`: start roosting (`BAT_FLAG_ROOSTING`, no shadow).
+* Without `'T'` it starts flying (`Bat_RestartFlight`). The actions are `enum BatAction`
+  (`bat.h`): 0 roost, 1 turn to heading, 3 take off, 4 random drift.
+* `Bat_Update` / `Bat_OnUpdate` are the registry update and the per-frame update. The
+  `Bat_*` functions that used to sit in `bat_restore.c` were Ghoul code (see "Ghoul").
+
+**Measured (this pass).** `staged-registry-bat` (save 0019, room 3363, `probemem` on
+`Bat_OnUpdate`, `attackInterval` 180):
+1. Scripted states (2, 0, 3) and (2, 0, 2) under control 1.
+2. State 3 under control 12 for 382 frames.
+3. One frame of action 1, then the curve flight (0, 2, 0) under control 1, for 457 frames,
+   until the staged script set health to 0.
+
+The scene pass measured scene 4148 (roost, take-off 14 frames, bites and retreats; see
+scene.md).
