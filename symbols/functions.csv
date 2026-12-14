@@ -3453,53 +3453,53 @@ addr,name,mode,confidence,source,notes
 08099AAC,Ghost_Destroy,thumb,low,src-alias,
 08099B44,Ghost_Init,thumb,high,gcl-name,name from GCL key CCD3 ゴースト (Ghost); loader called by Ghost_Create
 0809ADD4,Ghost_Create,thumb,high,gcl-name,name from GCL key CCD3 ゴースト (Ghost); registry callback
-0809AE0C,Lun_HandlePlayerContact,thumb,low,src-alias,
+0809AE0C,Lun_TryLatchOnPlayer,thumb,low,src-alias,"colliderB callback: latches onto the player when the hover gap is within reach; Klorofolun slows, Burrnun/Chillun queue burn/freeze"
 0809B000,Lun_OnBodyContact,thumb,low,src-alias,Lun body collision callback delegates to the common contact reaction
-0809B00C,ActorBehavior_TickParticipantProgress,thumb,low,src-alias,
-0809B178,Lun_UpdateDirectionalPoseNoSelect,thumb,low,src-alias,
-0809B29C,Lun_OnSpecialAnimation,thumb,low,src-alias,Lun state callback consumes the preparation flag and selects animation profile entry 15
-0809B2CC,Lun_UpdateDirectionalPose,thumb,low,src-alias,
-0809B3F8,Lun_TurnTowardSavedDirection,thumb,low,src-alias,
-0809B6AC,Lun_UpdateWaitingAnimation,thumb,low,src-alias,
-0809B7FC,Lun_ResumeAfterLiftPenalty,thumb,low,src-alias,
-0809B94C,Lun_ApproachMovementTarget,thumb,low,src-alias,
+0809B00C,Lun_UpdateLatched,thumb,low,src-alias,control while latched: drains (Klorofolun) or builds up the status effect every drainPeriod frames; ends after shakeOffTurns facing changes
+0809B178,Lun_UpdateDriftPose,thumb,low,src-alias,onAlternateEntry control: directional drift pose
+0809B29C,Lun_ShowThrownPose,thumb,low,src-alias,control while thrown off the player: animation slot 15
+0809B2CC,Lun_UpdateHoverPose,thumb,low,src-alias,onStanding control: directional hover pose
+0809B3F8,Lun_TurnTowardNextDirection,thumb,low,src-alias,onEntry control: turns one octant per animation step toward nextDirection
+0809B6AC,Lun_UpdateAlertPose,thumb,low,src-alias,"alert control: blinks for 30 frames, done after 60"
+0809B7FC,Lun_RecoverFromHit,thumb,low,src-alias,"control after a knockback with motion flag 8: releases the player, then chases or waits after 30 frames"
+0809B94C,Lun_UpdateHitKnockback,thumb,low,src-alias,"onReaction control: knockback displacement with sparks, then recovers, chases or waits"
 0809BCE8,Lun_UpdateDefeat,thumb,low,src-alias,
-0809BE98,Lun_FollowRoute,thumb,low,src-alias,
-0809C174,Lun_DecayRouteMotion,thumb,low,src-alias,
-0809C2D8,Lun_ChooseMovementDestination,thumb,low,src-alias,
-0809C4D8,Lun_UpdateTimedRecovery,thumb,low,src-alias,
-0809C630,Lun_UpdateLaunchedReaction,thumb,low,src-alias,
-0809C824,Lun_InitMotionPreset,thumb,low,src-alias,Installs the motion preset used by the Lun initializer
-0809C834,Lun_BeginLinkedIdleReaction,thumb,low,src-alias,
+0809BE98,Lun_Wander,thumb,low,src-alias,action 2: floats along curves between random route points
+0809C174,Lun_TurnToDestination,thumb,low,src-alias,"action 1: turns with carried drift motion, then wanders or chases"
+0809C2D8,Lun_WaitThenWander,thumb,low,src-alias,"action 0: waits until risen to 240 and 60 frames passed, then heads for a random route point"
+0809C4D8,Lun_UpdateRecovery,thumb,low,src-alias,"action 4: blinks on the ground after being thrown off, rises again after 60 frames"
+0809C630,Lun_UpdateThrownOff,thumb,low,src-alias,action 3: flung off the player in a random direction until it lands
+0809C824,Lun_InstallActionTable,thumb,low,src-alias,installs sLunActionHandlers (state 0 phase 0)
+0809C834,Lun_ScriptThrowOff,thumb,low,src-alias,script command 6: throws a latched Lun off the player
 0809C91C,Lun_UpdateHoverHeight,thumb,low,src-alias,
 0809CAF8,Lun_UpdateSway,thumb,low,src-alias,Advances sway by twelve units and reverses direction beyond either 320-unit bound
 0809CB58,Lun_SelectRandomRouteEntry,thumb,low,src-alias,Selects an eight-byte entry while avoiding the previous index and resetting its cursor; route role is tentative
-0809CBB8,ActorContact_InitializeBodyAndSecondary,thumb,low,src-alias,
-0809CC8C,Lun_GetRouteProgressRate,thumb,low,src-alias,
-0809CCB8,Lun_SetMovementEndpoints,thumb,low,src-alias,Copies current and destination positions into movement state and resets its counter
-0809CCF4,Lun_StepCurveMotion,thumb,low,src-alias,
+0809CBB8,Lun_InitColliders,thumb,low,src-alias,"body collider and the latch collider (colliderB, Lun_TryLatchOnPlayer)"
+0809CC8C,Lun_GetCurveSpeed,thumb,low,src-alias,animationQuery: speed 2..12 from curveTime
+0809CCB8,Lun_SetCurveEndpoints,thumb,low,src-alias,copies the current position and the target into the curve and resets curveTime
+0809CCF4,Lun_StepCurve,thumb,low,src-alias,advances the curve by 128 of 1024; 1 when finished
 0809CEA0,Lun_InitProfile,thumb,low,src-alias,Assigns the shared actor profile for Lun type 0x11
-0809CEBC,Lun_ResetMovementState,thumb,low,src-alias,
-0809D044,SceneActorControl_ResetCollisionFlags,thumb,low,src-alias,
-0809D0A0,Lun_GetDirectionalFrame,thumb,low,src-alias,Folds eight angle sectors into five directional frames and a mirror flag
-0809D0C8,Lun_BeginMoveToPosition,thumb,low,src-alias,Stores movement endpoints and resets action state while facing the destination
-0809D16C,SceneActorControl_ResetTargetFlags,thumb,low,src-alias,
-0809D1AC,RouteActor_UpdateRandomDestination,thumb,low,src-alias,
-0809D2A8,RouteActor_ReflectAtRaisedTerrain,thumb,low,src-alias,
-0809D3A4,Lun_OnTargetCheck,thumb,low,src-alias,Target-check callback tests vertical proximity and range before setting targeting flags
-0809D424,Lun_EnterIdleOrCopyCell,thumb,low,src-alias,When flag 0x100 is set copies a word from the owner object; otherwise installs the idle control and sets bit 8 in the motion flags
-0809D4EC,SceneActorControl_ConsumeLiftFlagPenalty,thumb,low,src-alias,
-0809D550,Lun_UpdateMovement,thumb,low,src-alias,Runs movement logic and waypoint handling before the main action callback
+0809CEBC,Lun_ResetRoute,thumb,low,src-alias,"routeReset: clears the curve, hover and latch state"
+0809D044,Lun_ResumeHover,thumb,low,src-alias,"re-enables the colliders, clears LUN_FLAG_GROUNDED and the hidden placement flag"
+0809D0A0,Lun_GetFacingFrame,thumb,low,src-alias,folds eight facing sectors into five frames and a mirror flag
+0809D0C8,Lun_BeginCurveTo,thumb,low,src-alias,starts a curve to a point and the turn action toward it
+0809D16C,Lun_StopChase,thumb,low,src-alias,clears the chase motion flag and chaseTimer
+0809D1AC,Lun_UpdateChaseTimer,thumb,low,src-alias,counts chaseTimer down while chasing; at 0 heads for a random route point
+0809D2A8,Lun_BounceOffRaisedTerrain,thumb,low,src-alias,reverses secondaryMotion when it would enter higher ground
+0809D3A4,Lun_CheckPlayerInReach,thumb,low,src-alias,contactQuery: the found player is within 0x200 vertically and in sight range
+0809D424,Lun_StartOrRenewChase,thumb,low,src-alias,"reactionGate: renews chaseTimer while chasing, otherwise starts the found alert"
+0809D4EC,Lun_ReleasePlayer,thumb,low,src-alias,ends a latch: removes the Klorofolun slow and LUN_FLAG_LATCHED
+0809D550,Lun_UpdateHoverAndChase,thumb,low,src-alias,per-frame hover height and chase timer
 0809D568,Lun_UpdateTerrainBounce,thumb,low,src-alias,Invokes terrain checking that reverses horizontal movement at raised ground
-0809D574,Lun_RenewPlayerRoute,thumb,low,src-alias,
-0809D7C4,Lun_FollowParticipantDisplacement,thumb,low,src-alias,
-0809D938,Lun_InitSecondaryActionTable,thumb,low,src-alias,Installs the two-entry secondary action callback table at offset 0x28C
-0809D948,RouteActor_UpdatePlayerDestinationPhase,thumb,low,src-alias,
-0809DA14,Lun_ChooseDelayedDestination,thumb,low,src-alias,
-0809DB9C,Lun_InitReactionTable,thumb,low,src-alias,Installs the two-entry callback table at offset 0x288 tentatively interpreted as reactions
-0809DBAC,Lun_PlayResponseAndResetState,thumb,low,src-alias,Plays a response sound by whether field 2E4 is set; marks the flag-0x20 reaction and resets control to code 0x12 then returns 1
+0809D574,Lun_ChasePlayer,thumb,low,src-alias,"behavior 1: follows curves toward the player, renewing the endpoint at each arrival"
+0809D7C4,Lun_RideOnPlayer,thumb,low,src-alias,behavior 0: moves with the player while latched; thrown off when the control ends
+0809D938,Lun_InstallBehaviorTable,thumb,low,src-alias,installs sLunBehaviorHandlers (state 0 phase 2)
+0809D948,Lun_AlertStartChase,thumb,low,src-alias,"alert 0: alert pose, then starts a chase toward the player"
+0809DA14,Lun_AlertWanderAway,thumb,low,src-alias,alert 1: after 60 frames heads for a random route point
+0809DB9C,Lun_InstallAlertTable,thumb,low,src-alias,installs sLunAlertHandlers (state 0 phase 1)
+0809DBAC,Lun_OnHit,thumb,low,src-alias,"onContact: hit sound by reactionSoundVariant, then the onReaction control in state 3"
 0809DC90,Lun_OnUpdate,thumb,low,src-alias,Actor update callback runs movement then dispatches the current action and checks terrain
-0809DCC8,Lun_OnPlayerTargetInit,thumb,low,src-alias,Initialization callback assigns the player position as target and invokes shared target setup
+0809DCC8,Lun_Update,thumb,low,src-alias,update: targets player 0 and runs the shared active callbacks
 0809DCE4,Lun_Destroy,thumb,low,src-alias,Removes graphics and collision resources then unlinks the actor from the registry
 0809DD78,Lun_Init,thumb,low,src-alias,Lun initializer: installs its callback table and state handlers; loader called by its Create function
 0809ECC8,Lun_Create,thumb,low,gcl-behavior,"registry 680E spawner for enemy kinds 26-28; its sprite D28E is a small flame in three variants, matching the -lun spirits クロロホルルン/モエルルン/ヒエルルン (KLOROFOLUN/BURRNUN/CHILLUN)"

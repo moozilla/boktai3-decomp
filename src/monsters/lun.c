@@ -58,7 +58,7 @@ static inline void Lun_SetState(struct ChaseActor *actor, u32 state, u8 phase, u
 static inline u32 Lun_ReadContextFlags(struct ChaseActor *actor, u8 mask)
 {
     struct Lun *context = actor->base.context;
-    return SceneActorPlacement_TestValue(context->flags3D4, mask);
+    return SceneActorPlacement_TestValue(context->flags, mask);
 }
 
 static inline u8 Lun_IsPlayerFast(void)
@@ -85,7 +85,7 @@ static inline void Lun_ClearReactionFlags(struct ChaseActor *actor, u32 bits)
 
 static inline void Lun_SetContextFlags(struct Lun *context, const u32 *mask)
 {
-    context->flags3D4 |= *mask;
+    context->flags |= *mask;
 }
 
 static inline void Lun_ApplyContactFlag(struct Lun *context)
@@ -104,7 +104,7 @@ static inline u32 Lun_CapturePalette(struct ChaseActor *actor, u16 **entry)
 
 /* Applies the palette-dependent player effect after a vertical contact check. */
 
-void Lun_HandlePlayerContact(void *unused, struct ContactCollider *other, void *object)
+void Lun_TryLatchOnPlayer(void *unused, struct ContactCollider *other, void *object)
 {
     struct ChaseActor *actor;
     u16 *palette;
@@ -169,16 +169,16 @@ static inline s32 WrapCounter(s32 n)
     return n - 256;
 }
 
-void ActorBehavior_TickParticipantProgress(struct ChaseActor *actor)
+void Lun_UpdateLatched(struct ChaseActor *actor)
 {
     struct Lun *context = actor->base.context;
     s32 delta;
     if (SceneActorReaction_TakePrepared(actor)) {
-        context->participantStart = gPlayers[0]->facingChangeEffects;
-        context->participantProgress = 0;
+        context->shakeCounterStart = gPlayers[0]->facingChangeEffects;
+        context->effectBuildup = 0;
     }
     SceneActorAnimation_SelectProfileEntry(&actor->base, 14);
-    if (Mod(actor->base.frameCounter, context->parameter3D8) == 0) {
+    if (Mod(actor->base.frameCounter, context->drainPeriod) == 0) {
         u32 value = actor->base.paletteOffset;
         if (!value) {
             u32 first = actor->base.attacks.first[0];
@@ -188,37 +188,37 @@ void ActorBehavior_TickParticipantProgress(struct ChaseActor *actor)
         } else {
             {
                 u32 increment = actor->base.attacks.first[0];
-                context->participantProgress += increment;
+                context->effectBuildup += increment;
             }
-            if (context->participantProgress > 100) {
+            if (context->effectBuildup > 100) {
                 if (actor->base.paletteOffset == 1)
                     Player_QueueStatusEffect((*(u8 **)gPlayers), 1);
                 else
                     Player_QueueStatusEffect((*(u8 **)gPlayers), 2);
-                context->participantProgress = 0;
+                context->effectBuildup = 0;
             }
         }
     }
     {
-        s32 start = context->participantStart;
+        s32 start = context->shakeCounterStart;
         if (gPlayers[0]->facingChangeEffects < start) {
             delta = gPlayers[0]->facingChangeEffects - (WrapCounter(start));
         } else
             delta = gPlayers[0]->facingChangeEffects - start;
     }
-    if (context->participantElapsed != delta) {
-        if (Mod(context->participantElapsed, 4) == 0) {
+    if (context->shakeCount != delta) {
+        if (Mod(context->shakeCount, 4) == 0) {
             u32 mask = 0x20;
             mask |= actor->base.reactionFlags;
             actor->base.reactionFlags = mask;
         }
-        context->participantElapsed = delta;
+        context->shakeCount = delta;
     }
-    if (context->participantElapsed > context->parameter3D9)
+    if (context->shakeCount > context->shakeOffTurns)
         actor->base.stepDone = 1;
 }
 
-void Lun_GetDirectionalFrame(u16 a, s32 *b, s32 *c);
+void Lun_GetFacingFrame(u16 a, s32 *b, s32 *c);
 
 static inline void Lun_SelectDirectionalAnimation(struct RoomActor *actor, u32 selection,
                                                   u32 variant, u32 flags)
@@ -268,13 +268,13 @@ static inline void Lun_SelectDirectionalAnimation(struct RoomActor *actor, u32 s
     *restart = 0;
 }
 
-void Lun_UpdateDirectionalPoseNoSelect(struct RoomActor *actor)
+void Lun_UpdateDriftPose(struct RoomActor *actor)
 {
     struct SceneActorProfileEntry *entry =
         SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
     u32 variant, flags;
     SceneActorControl_TakeFlag(&actor->controlEntered);
-    Lun_GetDirectionalFrame(actor->body.direction, &variant, &flags);
+    Lun_GetFacingFrame(actor->body.direction, &variant, &flags);
     Lun_SelectDirectionalAnimation(actor, entry->value, variant, flags);
 }
 
@@ -291,20 +291,20 @@ static inline u8 TakeFlag(u8 *flag)
     return FALSE;
 }
 
-void Lun_OnSpecialAnimation(struct ChaseActor *actor)
+void Lun_ShowThrownPose(struct ChaseActor *actor)
 {
     if (TakeFlag(&actor->base.controlEntered))
         SceneActorAnimation_SelectProfileEntry(actor, 15);
 }
 
-void Lun_UpdateDirectionalPose(struct RoomActor *actor)
+void Lun_UpdateHoverPose(struct RoomActor *actor)
 {
     struct SceneActorProfileEntry *entry =
         SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
     u32 variant, flags;
     SceneActorControl_TakeFlag(&actor->controlEntered);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
-    Lun_GetDirectionalFrame(actor->body.direction, &variant, &flags);
+    Lun_GetFacingFrame(actor->body.direction, &variant, &flags);
     Lun_SelectDirectionalAnimation(actor, entry->value, variant, flags);
 }
 
@@ -332,7 +332,7 @@ void Player_StartStatusTimer(void *, u32, u32);
 
 // confidence=low: turns one octant at animation events until reaching the requested heading.
 
-void Lun_TurnTowardSavedDirection(struct ChaseActor *actor)
+void Lun_TurnTowardNextDirection(struct ChaseActor *actor)
 {
     struct SceneActorBody *motion = &actor->base.body;
     struct DisplaySequenceState *sequence;
@@ -382,7 +382,7 @@ void Lun_TurnTowardSavedDirection(struct ChaseActor *actor)
             motion->direction += 32;
         else
             motion->direction -= 32;
-        Lun_GetDirectionalFrame(motion->direction, &variant, &flags);
+        Lun_GetFacingFrame(motion->direction, &variant, &flags);
         sequence->frameCount = 0;
         Lun_SelectDirectionalAnimation((void *)actor, entry->value, variant, flags);
     }
@@ -396,14 +396,14 @@ static inline u16 Flag(struct RoomActor *actor, u16 mask)
 
 // confidence=low: selects Lun's waiting animation and marks the wait complete after 60 ticks.
 
-void Lun_UpdateWaitingAnimation(struct RoomActor *actor, s32 frame)
+void Lun_UpdateAlertPose(struct RoomActor *actor, s32 frame)
 {
     struct SceneActorProfileEntry *entry =
         SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 11);
     u32 variant, flags;
     if (actor->controlEntered)
         actor->controlEntered = 0;
-    Lun_GetDirectionalFrame(actor->body.direction, &variant, &flags);
+    Lun_GetFacingFrame(actor->body.direction, &variant, &flags);
     Lun_SelectDirectionalAnimation(actor, entry->value, variant, flags);
     if (frame <= 29)
         Flag(actor, 32);
@@ -413,30 +413,30 @@ void Lun_UpdateWaitingAnimation(struct RoomActor *actor, s32 frame)
 
 // confidence=low: resumes pursuit or waiting after the lifted-player penalty window.
 
-void SceneActorControl_ConsumeLiftFlagPenalty(struct ChaseActor *input);
+void Lun_ReleasePlayer(struct ChaseActor *input);
 
-void SceneActorControl_ResetCollisionFlags(struct ChaseActor *input);
+void Lun_ResumeHover(struct ChaseActor *input);
 
-void Lun_BeginMoveToPosition(struct ChaseActor *actor, struct ContactPosition *target);
+void Lun_BeginCurveTo(struct ChaseActor *actor, struct ContactPosition *target);
 
-void Lun_UpdateWaitingAnimation(struct RoomActor *actor, s32 frame);
+void Lun_UpdateAlertPose(struct RoomActor *actor, s32 frame);
 
-void Lun_ResumeAfterLiftPenalty(struct ChaseActor *actor, s32 frame)
+void Lun_RecoverFromHit(struct ChaseActor *actor, s32 frame)
 {
     if (TakeFlag(&actor->base.controlEntered))
-        SceneActorControl_ConsumeLiftFlagPenalty(actor);
+        Lun_ReleasePlayer(actor);
     SceneActorChase_OrReactionFlags(actor, 0x10);
     MonsterInit_SetStatusFlags(actor, 0x100000);
     if (frame > 30) {
         struct Lun *context = actor->base.context;
-        SceneActorControl_ResetCollisionFlags(actor);
-        if (context->routeDelay) {
+        Lun_ResumeHover(actor);
+        if (context->chaseTimer) {
             SceneActorChase_SetMotionFlags(actor, 0x100);
-            context->routeDelay = context->field442;
-            Lun_BeginMoveToPosition(actor, &gPlayers[0]->position);
+            context->chaseTimer = context->chaseDuration;
+            Lun_BeginCurveTo(actor, &gPlayers[0]->position);
             SceneActorChase_SetPhase(actor, 2, 1);
         } else {
-            SceneActorChase_SetControl(actor, Lun_UpdateWaitingAnimation, 10);
+            SceneActorChase_SetControl(actor, Lun_UpdateAlertPose, 10);
             SceneActorChase_SetPhase(actor, 1, 1);
             actor->base.body.direction = actor->base.tracking.heading;
             actor->base.animationDurationScale = 64;
@@ -446,7 +446,7 @@ void Lun_ResumeAfterLiftPenalty(struct ChaseActor *actor, s32 frame)
 
 void SparkParticle_Spawn(const void *, u32, const void *, s32, s32, s32, s32, s32);
 
-void Lun_ResumeAfterLiftPenalty(struct ChaseActor *input, s32 elapsed);
+void Lun_RecoverFromHit(struct ChaseActor *input, s32 elapsed);
 
 static inline s32 SetFlag(u16 mask, struct SceneActorReactionMotionFlags *p)
 {
@@ -484,7 +484,7 @@ inline static u16 SetAnimationFlags(struct ChaseActor *actor, u32 mask)
     return *p = mask | (*p);
 }
 
-void Lun_ApproachMovementTarget(struct ChaseActor *actor, s32 frame)
+void Lun_UpdateHitKnockback(struct ChaseActor *actor, s32 frame)
 {
     struct Lun *context = actor->base.context;
     if (TakeFlag(&actor->base.controlEntered)) {
@@ -522,22 +522,22 @@ void Lun_ApproachMovementTarget(struct ChaseActor *actor, s32 frame)
             u16 liftFlag = 8;
             if (actor->base.motionFlags & liftFlag) {
                 MonsterInit_SetState(actor, 3, 0, 0);
-                SceneActorChase_SetControl(actor, Lun_ResumeAfterLiftPenalty, 20);
+                SceneActorChase_SetControl(actor, Lun_RecoverFromHit, 20);
                 ClearFlag((struct SceneActorReactionMotionFlags *)&actor->base.motionFlags, ~8);
                 actor->base.animationDurationScale = 64;
-            } else if (context->routeDelay) {
+            } else if (context->chaseTimer) {
                 SetFlag(0x100, (struct SceneActorReactionMotionFlags *)&actor->base.motionFlags);
-                context->routeDelay = context->field442;
-                Lun_BeginMoveToPosition(actor, &gPlayers[0]->position);
+                context->chaseTimer = context->chaseDuration;
+                Lun_BeginCurveTo(actor, &gPlayers[0]->position);
                 MonsterInit_SetState(actor, 0, 2, 1);
-                SceneActorControl_ResetCollisionFlags(actor);
+                Lun_ResumeHover(actor);
             } else {
                 actor->base.body.direction = actor->base.tracking.heading;
-                SceneActorChase_SetControl(actor, Lun_UpdateWaitingAnimation, 10);
+                SceneActorChase_SetControl(actor, Lun_UpdateAlertPose, 10);
                 MonsterInit_SetState(actor, 0, 1, 1);
                 actor->base.body.direction = actor->base.tracking.heading;
                 actor->base.animationDurationScale = 64;
-                SceneActorControl_ResetCollisionFlags(actor);
+                Lun_ResumeHover(actor);
             }
         }
     }
@@ -569,7 +569,7 @@ void Lun_UpdateDefeat(struct ChaseActor *actor)
             (&actor->base.colliderA)->flags |= 4;
         }
         MonsterInit_SetMotionFlags(actor, 0x800);
-        SceneActorControl_ConsumeLiftFlagPenalty(actor);
+        Lun_ReleasePlayer(actor);
     }
     if (actor->base.restart) {
         actor->base.stepDone = 1;
@@ -660,7 +660,7 @@ void Lun_UpdateSway(struct ChaseActor *actor);
 
 void Lun_SelectRandomRouteEntry(struct SceneActorRouteCursor *p);
 
-u8 Lun_StepCurveMotion(struct ChaseActor *actor);
+u8 Lun_StepCurve(struct ChaseActor *actor);
 
 static inline s32 CellIndex(const struct ContactPosition *position, struct ContactPosition **saved)
 {
@@ -674,7 +674,7 @@ static inline s32 CellIndex(const struct ContactPosition *position, struct Conta
 
 // confidence=low: follows saved route points and renews a destination after arrival.
 
-void Lun_FollowRoute(struct ChaseActor *actor)
+void Lun_Wander(struct ChaseActor *actor)
 {
     struct Lun *body = actor->base.context;
     s32 speed;
@@ -682,7 +682,7 @@ void Lun_FollowRoute(struct ChaseActor *actor)
     u32 mask;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-        ZeroFill8(&body->routeMotion);
+        ZeroFill8(&body->driftMotion);
         body->swayStep = 1;
     }
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque))
@@ -690,14 +690,14 @@ void Lun_FollowRoute(struct ChaseActor *actor)
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     Lun_UpdateRouteAnimationScale(actor);
     Lun_UpdateSway(actor);
-    if (Approach(actor, &body->curveSubject, speed) && Lun_StepCurveMotion(actor)) {
+    if (Approach(actor, &body->curveSubject, speed) && Lun_StepCurve(actor)) {
         struct SceneActorRouteCursor *route;
         struct ContactPosition *p;
         struct ContactPosition *saved;
         s32 height;
         u32 kind;
         u16 attr;
-        Polar(&body->routeMotion, actor->base.body.direction, speed);
+        Polar(&body->driftMotion, actor->base.body.direction, speed);
         route = &body->route.cursor;
         Lun_SelectRandomRouteEntry(route);
         p = &target;
@@ -717,23 +717,23 @@ void Lun_FollowRoute(struct ChaseActor *actor)
                 break;
         }
         p->y = height;
-        Lun_BeginMoveToPosition(actor, saved);
+        Lun_BeginCurveTo(actor, saved);
     }
     actor->base.stateTimer++;
 }
 
 // confidence=low: decays saved horizontal route motion before returning to pursuit or rest.
 
-void Lun_DecayRouteMotion(struct ChaseActor *a)
+void Lun_TurnToDestination(struct ChaseActor *a)
 {
     struct Lun *ctx = a->base.context;
     if (TakeFlag(&a->base.stateEntered))
         SceneActorChase_SetControl(a, a->base.onEntry, 2);
-    a->base.body.motion.x += ctx->routeMotion.x;
-    a->base.body.motion.z += ctx->routeMotion.z;
+    a->base.body.motion.x += ctx->driftMotion.x;
+    a->base.body.motion.z += ctx->driftMotion.z;
     if (Mod(a->base.stateTimer, 4) == 0) {
-        ctx->routeMotion.x >>= 1;
-        ctx->routeMotion.z >>= 1;
+        ctx->driftMotion.x >>= 1;
+        ctx->driftMotion.z >>= 1;
     }
     if (a->base.stepDone) {
         u16 flags = SceneActorChase_QueryMotionFlagComponent(a, 0x100);
@@ -745,9 +745,9 @@ void Lun_DecayRouteMotion(struct ChaseActor *a)
         a->base.stateTimer++;
 }
 
-void Lun_SetMovementEndpoints(struct ChaseActor *, struct ContactPosition *);
+void Lun_SetCurveEndpoints(struct ChaseActor *, struct ContactPosition *);
 
-void Lun_ChooseMovementDestination(struct ChaseActor *actor)
+void Lun_WaitThenWander(struct ChaseActor *actor)
 {
     struct Lun *state = actor->base.context;
     struct ContactPosition destination;
@@ -775,8 +775,8 @@ void Lun_ChooseMovementDestination(struct ChaseActor *actor)
             target->y = Chase_HeightAt(Chase_CellIndex(cellX, cellZ), target);
         }
 
-        Lun_SetMovementEndpoints(actor, endpoint);
-        Lun_StepCurveMotion(actor);
+        Lun_SetCurveEndpoints(actor, endpoint);
+        Lun_StepCurve(actor);
         SceneActorTerrain_EnterState(actor, 0, 0, 1);
         position = &actor->base.body.position;
         target = &destination;
@@ -785,7 +785,7 @@ void Lun_ChooseMovementDestination(struct ChaseActor *actor)
         endpoint->z -= position->z;
 
         actor->base.nextDirection = Math_Atan2(target->x, endpoint->z);
-        ZeroFill8(&state->routeMotion);
+        ZeroFill8(&state->driftMotion);
     }
     actor->base.stateTimer++;
 }
@@ -805,13 +805,13 @@ static inline void DisableCollider(struct ContactCollider *collider)
 
 // confidence=low: flashes at increasing frequency, then resets collision and movement state.
 
-void Lun_UpdateTimedRecovery(struct ChaseActor *actor)
+void Lun_UpdateRecovery(struct ChaseActor *actor)
 {
     struct Lun *lun = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
         SceneActorAnimation_SelectProfileEntry((void *)actor, 16);
-        lun->flags3D4 |= 1;
+        lun->flags |= 1;
         DisableCollider(&actor->base.colliderB);
         DisableCollider(&actor->base.colliderA);
         {
@@ -828,13 +828,13 @@ void Lun_UpdateTimedRecovery(struct ChaseActor *actor)
         Blink(actor);
     if ((s32)actor->base.stateTimer > 60) {
         actor->base.heightOffset += actor->base.body.position.y - actor->base.groundHeight;
-        SceneActorControl_ResetCollisionFlags(actor);
+        Lun_ResumeHover(actor);
         SceneActorTerrain_EnterState(actor, 0, 0, 0);
     }
     actor->base.stateTimer++;
 }
 
-void Lun_OnSpecialAnimation(struct ChaseActor *actor);
+void Lun_ShowThrownPose(struct ChaseActor *actor);
 
 static inline u32 Random(void)
 {
@@ -859,7 +859,7 @@ static inline s32 Scale12(s32 n)
 
 // confidence=low: initializes a random launch vector and ends the action on motion flag 0x10.
 
-void Lun_UpdateLaunchedReaction(struct ChaseActor *actor)
+void Lun_UpdateThrownOff(struct ChaseActor *actor)
 {
     struct Lun *state = actor->base.context;
     u8 entered = SceneActorControl_TakeFlag(&actor->base.stateEntered);
@@ -867,10 +867,10 @@ void Lun_UpdateLaunchedReaction(struct ChaseActor *actor)
     u32 mask;
     if (entered) {
         u8 angle;
-        SceneActorChase_SetControl(actor, Lun_OnSpecialAnimation, 0x24);
-        SceneActorControl_ConsumeLiftFlagPenalty(actor);
+        SceneActorChase_SetControl(actor, Lun_ShowThrownPose, 0x24);
+        Lun_ReleasePlayer(actor);
         angle = Random() & 255;
-        ZeroFill8(&state->routeMotion);
+        ZeroFill8(&state->driftMotion);
         actor->base.secondaryMotion.x = Scale12(gSineTable[angle] * 12);
         actor->base.secondaryMotion.y = 10;
         actor->base.secondaryMotion.z = Scale12(gSineTable[(angle + 64) & 255] * 12);
@@ -888,26 +888,26 @@ void Lun_UpdateLaunchedReaction(struct ChaseActor *actor)
 }
 
 static void *sLunActionHandlers[] = {
-    Lun_ChooseMovementDestination, Lun_DecayRouteMotion,    Lun_FollowRoute,
-    Lun_UpdateLaunchedReaction,    Lun_UpdateTimedRecovery,
+    Lun_WaitThenWander, Lun_TurnToDestination,    Lun_Wander,
+    Lun_UpdateThrownOff,    Lun_UpdateRecovery,
 };
 
-void Lun_InitMotionPreset(struct ChaseActor *actor)
+void Lun_InstallActionTable(struct ChaseActor *actor)
 {
     actor->base.actionCallbacks = sLunActionHandlers;
 }
 
-/* Lun_BeginLinkedIdleReaction: SceneActor_BeginLinkedIdleReaction variant with other offsets/flags and without the collider flag clear (provisional name) */
+/* Lun_ScriptThrowOff: SceneActor_BeginLinkedIdleReaction variant with other offsets/flags and without the collider flag clear (provisional name) */
 
 static inline u8 LinkedFlag(struct Lun *p)
 {
     u32 mask = 0x2;
-    if (p->flags3D4 & mask)
+    if (p->flags & mask)
         return 1;
     return 0;
 }
 
-void Lun_BeginLinkedIdleReaction(struct ChaseActor *actor)
+void Lun_ScriptThrowOff(struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor) && LinkedFlag(actor->base.context)) {
         SceneActorTerrain_EnterState(actor, 0, 0, 3);
@@ -933,7 +933,7 @@ void Lun_UpdateHoverHeight(struct ChaseActor *actor)
         return;
     {
         u32 mask = 1;
-        if (SceneActorPlacement_TestValue(state->flags3D4, mask))
+        if (SceneActorPlacement_TestValue(state->flags, mask))
             return;
     }
     if ((u8)(actor->base.controlKind - 0x23) <= 1) {
@@ -1000,7 +1000,7 @@ void Lun_SelectRandomRouteEntry(struct SceneActorRouteCursor *p)
 
 void Lun_OnBodyContact(void *, void *, void *);
 
-void Lun_HandlePlayerContact(void *unused, struct ContactCollider *other, void *object);
+void Lun_TryLatchOnPlayer(void *unused, struct ContactCollider *other, void *object);
 
 void SceneActorCollision_InitBody(void *, void *, void *, void *, void *);
 
@@ -1012,7 +1012,7 @@ void Collider_SetPosition(void *, void *, u32);
 
 void Collider_SetCallback(void *, void *, void *);
 
-void ActorContact_InitializeBodyAndSecondary(struct ChaseActor *actor)
+void Lun_InitColliders(struct ChaseActor *actor)
 {
     struct ContactPackedVector bodySize, bodyOffset, secondarySize, secondaryOffset;
     bodySize.x = 0x10;
@@ -1035,12 +1035,12 @@ void ActorContact_InitializeBodyAndSecondary(struct ChaseActor *actor)
     }
     Collider_SetAttackProperties(&actor->base.colliderB, 0, 0, 0, 0, 0);
     Collider_SetPosition(&actor->base.colliderB, &actor->base.body.position, 0);
-    Collider_SetCallback(&actor->base.colliderB, Lun_HandlePlayerContact, actor);
+    Collider_SetCallback(&actor->base.colliderB, Lun_TryLatchOnPlayer, actor);
 }
 
 static u32 sLunRouteProgressRates[8] = {2, 3, 4, 6, 8, 9, 0xA, 0xC};
 
-u32 Lun_GetRouteProgressRate(void *actor)
+u32 Lun_GetCurveSpeed(void *actor)
 {
     struct ChaseActor *chase = actor;
     struct Lun *state = chase->base.context;
@@ -1051,7 +1051,7 @@ u32 Lun_GetRouteProgressRate(void *actor)
     return sLunRouteProgressRates[index];
 }
 
-void Lun_SetMovementEndpoints(struct ChaseActor *actor, struct ContactPosition *target)
+void Lun_SetCurveEndpoints(struct ChaseActor *actor, struct ContactPosition *target)
 {
     struct Lun *context = actor->base.context;
     context->curveStart.route = actor->base.body.position;
@@ -1059,7 +1059,7 @@ void Lun_SetMovementEndpoints(struct ChaseActor *actor, struct ContactPosition *
     context->curveTime = 0;
 }
 
-u8 Lun_StepCurveMotion(struct ChaseActor *actor)
+u8 Lun_StepCurve(struct ChaseActor *actor)
 {
     struct Lun *ctx = actor->base.context;
     struct ContactPosition start, end;
@@ -1084,19 +1084,19 @@ void Lun_InitProfile(struct ChaseActor *actor)
 
 // confidence=low: resets movement interpolation and starts the directional animation.
 
-void Lun_ResetMovementState(struct ChaseActor *actor)
+void Lun_ResetRoute(struct ChaseActor *actor)
 {
     struct Lun *context = actor->base.context;
     context->curveTime = 0;
     context->hoverPhase = 0;
     context->swayStep = 1;
     context->sway = 0;
-    context->participantElapsed = 0;
-    context->participantStart = 0;
-    context->flags3D4 = 0;
+    context->shakeCount = 0;
+    context->shakeCounterStart = 0;
+    context->flags = 0;
     ZeroFill8(&context->curveStart);
     ZeroFill8(&context->curveEnd);
-    ZeroFill8(&context->routeMotion);
+    ZeroFill8(&context->driftMotion);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     {
         struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;
@@ -1104,13 +1104,13 @@ void Lun_ResetMovementState(struct ChaseActor *actor)
     }
 }
 
-void SceneActorControl_ResetCollisionFlags(struct ChaseActor *input)
+void Lun_ResumeHover(struct ChaseActor *input)
 {
     struct Lun *state = input->base.context;
     u32 mask = 0x100000;
     struct ContactCollider *colliderA;
     input->base.statusFlags |= mask;
-    SceneActorChase_ClearWordFlags(&state->flags3D4, 1);
+    SceneActorChase_ClearWordFlags(&state->flags, 1);
     {
         struct ContactCollider *colliderB = &input->base.colliderB;
         u32 mask;
@@ -1128,7 +1128,7 @@ void SceneActorControl_ResetCollisionFlags(struct ChaseActor *input)
     }
 }
 
-void Lun_GetDirectionalFrame(u16 a, s32 *b, s32 *c)
+void Lun_GetFacingFrame(u16 a, s32 *b, s32 *c)
 {
     s32 t = ((a + 0x70) >> 5) & 7;
     if (t > 4) {
@@ -1140,19 +1140,19 @@ void Lun_GetDirectionalFrame(u16 a, s32 *b, s32 *c)
     }
 }
 
-void Lun_BeginMoveToPosition(struct ChaseActor *actor, struct ContactPosition *target)
+void Lun_BeginCurveTo(struct ChaseActor *actor, struct ContactPosition *target)
 {
     struct Lun *context = actor->base.context;
     struct ContactPosition delta;
-    Lun_SetMovementEndpoints(actor, target);
-    Lun_StepCurveMotion(actor);
+    Lun_SetCurveEndpoints(actor, target);
+    Lun_StepCurve(actor);
     SceneActorTerrain_EnterState(actor, 0, 0, 1);
     Chase_Delta(&delta, &actor->base.body.position, target);
     actor->base.nextDirection = Math_Atan2(delta.x, delta.z);
-    ZeroFill8(&context->routeMotion);
+    ZeroFill8(&context->driftMotion);
 }
 
-void SceneActorControl_ResetTargetFlags(struct ChaseActor *actor)
+void Lun_StopChase(struct ChaseActor *actor)
 {
     struct Lun *context = actor->base.context;
     struct SceneActorChaseTracking *tracking;
@@ -1161,14 +1161,10 @@ void SceneActorControl_ResetTargetFlags(struct ChaseActor *actor)
     tracking = &actor->base.tracking;
     mask = ~8;
     tracking->flags &= mask;
-    context->routeDelay = 0;
+    context->chaseTimer = 0;
 }
 
-#define RouteCursor_SelectRandomPoint Lun_SelectRandomRouteEntry
-
-#define RouteActor_SetDestination Lun_BeginMoveToPosition
-
-void SceneActorControl_ResetTargetFlags(struct ChaseActor *input);
+void Lun_StopChase(struct ChaseActor *input);
 
 static inline u16 TestFlag(struct ChaseActor *p, u32 mask)
 {
@@ -1176,13 +1172,13 @@ static inline u16 TestFlag(struct ChaseActor *p, u32 mask)
     return mask;
 }
 
-void RouteActor_UpdateRandomDestination(struct ChaseActor *actor)
+void Lun_UpdateChaseTimer(struct ChaseActor *actor)
 {
     struct Lun *state = actor->base.context;
     if (!TestFlag(actor, 0x100)) {
-        state->routeDelay = 0;
-    } else if (state->routeDelay) {
-        state->routeDelay--;
+        state->chaseTimer = 0;
+    } else if (state->chaseTimer) {
+        state->chaseTimer--;
     } else {
         struct ContactPosition target;
         struct ContactPosition *p;
@@ -1210,8 +1206,8 @@ void RouteActor_UpdateRandomDestination(struct ChaseActor *actor)
                 break;
         }
         p->y = height;
-        Lun_BeginMoveToPosition(actor, &target);
-        SceneActorControl_ResetTargetFlags(actor);
+        Lun_BeginCurveTo(actor, &target);
+        Lun_StopChase(actor);
     }
 }
 
@@ -1240,7 +1236,7 @@ static inline s32 Height(s32 cell, struct ContactPosition *p)
     return height;
 }
 
-void RouteActor_ReflectAtRaisedTerrain(struct ChaseActor *actor)
+void Lun_BounceOffRaisedTerrain(struct ChaseActor *actor)
 {
     struct ContactPosition target;
     if (TestFlag_ReflectAtRaisedTerrain(actor, 0x2000)) {
@@ -1264,7 +1260,7 @@ void RouteActor_ReflectAtRaisedTerrain(struct ChaseActor *actor)
     }
 }
 
-u32 Lun_OnTargetCheck(struct ChaseActor *actor)
+u32 Lun_CheckPlayerInReach(struct ChaseActor *actor)
 {
     struct SceneActorChaseTracking *p;
     s32 distance;
@@ -1302,14 +1298,14 @@ one: {
     return 1;
 }
 
-void Lun_EnterIdleOrCopyCell(struct ChaseActor *actor)
+void Lun_StartOrRenewChase(struct ChaseActor *actor)
 {
     struct Lun *lun = actor->base.context;
     u32 mask = 0x100;
     u16 flags = actor->base.motionFlags;
     u16 playerRoute = flags & mask;
     if (playerRoute) {
-        lun->routeDelay = lun->field442;
+        lun->chaseTimer = lun->chaseDuration;
     } else {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
         SceneActorChase_SetPhase(actor, 1, 0);
@@ -1325,10 +1321,10 @@ void Lun_EnterIdleOrCopyCell(struct ChaseActor *actor)
 static inline u8 LiftFlag(struct Lun *state)
 {
     u32 mask = 2;
-    return Test(state->flags3D4, mask);
+    return Test(state->flags, mask);
 }
 
-void SceneActorControl_ConsumeLiftFlagPenalty(struct ChaseActor *actor)
+void Lun_ReleasePlayer(struct ChaseActor *actor)
 {
     if (!LiftFlag(actor->base.context))
         return;
@@ -1336,7 +1332,7 @@ void SceneActorControl_ConsumeLiftFlagPenalty(struct ChaseActor *actor)
         gPlayers[0]->movementSpeedReduction--;
     }
     {
-        u32 *flags = &((struct Lun *)actor->base.context)->flags3D4;
+        u32 *flags = &((struct Lun *)actor->base.context)->flags;
         u32 clearMask = ~2;
         *flags &= clearMask;
     }
@@ -1344,42 +1340,42 @@ void SceneActorControl_ConsumeLiftFlagPenalty(struct ChaseActor *actor)
 
 void Lun_UpdateHoverHeight(struct ChaseActor *actor);
 
-void RouteActor_UpdateRandomDestination(struct ChaseActor *actor);
+void Lun_UpdateChaseTimer(struct ChaseActor *actor);
 
-u32 Lun_UpdateMovement(struct ChaseActor *actor)
+u32 Lun_UpdateHoverAndChase(struct ChaseActor *actor)
 {
     Lun_UpdateHoverHeight(actor);
-    RouteActor_UpdateRandomDestination(actor);
+    Lun_UpdateChaseTimer(actor);
     return 1;
 }
 
-void RouteActor_ReflectAtRaisedTerrain(struct ChaseActor *actor);
+void Lun_BounceOffRaisedTerrain(struct ChaseActor *actor);
 
 u32 Lun_UpdateTerrainBounce(struct ChaseActor *actor)
 {
-    RouteActor_ReflectAtRaisedTerrain(actor);
+    Lun_BounceOffRaisedTerrain(actor);
     return 1;
 }
 
 // confidence=low: follows the current route segment and renews its endpoint at the player.
 
-void Lun_RenewPlayerRoute(struct ChaseActor *actor)
+void Lun_ChasePlayer(struct ChaseActor *actor)
 {
     struct Lun *body = actor->base.context;
     s32 speed;
     struct ContactPosition delta;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-        ZeroFill8(&body->routeMotion);
+        ZeroFill8(&body->driftMotion);
         body->swayStep = 1;
     }
     Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     Lun_UpdateRouteAnimationScale(actor);
     Lun_UpdateSway(actor);
-    if (Approach(actor, &body->curveSubject, speed) && Lun_StepCurveMotion(actor)) {
-        Lun_SetMovementEndpoints(actor, &gPlayers[0]->position);
-        Lun_StepCurveMotion(actor);
+    if (Approach(actor, &body->curveSubject, speed) && Lun_StepCurve(actor)) {
+        Lun_SetCurveEndpoints(actor, &gPlayers[0]->position);
+        Lun_StepCurve(actor);
         SceneActorTerrain_EnterState(actor, 0, 0, 1);
         Chase_Delta(&delta, &actor->base.body.position, (void *)(((u8 **)gPlayers)[0] + 0x30));
         actor->base.nextDirection = Math_Atan2(delta.x, delta.z);
@@ -1389,21 +1385,21 @@ void Lun_RenewPlayerRoute(struct ChaseActor *actor)
 
 // confidence=low: follows player displacement while the participant-progress control runs.
 
-void ActorBehavior_TickParticipantProgress(struct ChaseActor *a);
+void Lun_UpdateLatched(struct ChaseActor *a);
 
-void Lun_FollowParticipantDisplacement(struct ChaseActor *actor)
+void Lun_RideOnPlayer(struct ChaseActor *actor)
 {
     struct Lun *context = actor->base.context;
     struct ContactPosition delta;
     if (TakeFlag(&actor->base.stateEntered)) {
-        SceneActorChase_SetControl(actor, ActorBehavior_TickParticipantProgress, 0x23);
-        context->curveStart.participant = gPlayers[0]->position;
-        SceneActorControl_ResetTargetFlags(actor);
+        SceneActorChase_SetControl(actor, Lun_UpdateLatched, 0x23);
+        context->curveStart.player = gPlayers[0]->position;
+        Lun_StopChase(actor);
     }
     Chase_Delta(&delta, &context->curveStart.route, (void *)&gPlayers[0]->position);
     actor->base.body.motion.x += delta.x;
     actor->base.body.motion.z += delta.z;
-    context->curveStart.participant = gPlayers[0]->position;
+    context->curveStart.player = gPlayers[0]->position;
     if (actor->base.stepDone) {
         SceneActorChase_SetBehavior(actor, 3);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
@@ -1413,11 +1409,11 @@ void Lun_FollowParticipantDisplacement(struct ChaseActor *actor)
 }
 
 static void *sLunBehaviorHandlers[] = {
-    Lun_FollowParticipantDisplacement,
-    Lun_RenewPlayerRoute,
+    Lun_RideOnPlayer,
+    Lun_ChasePlayer,
 };
 
-void Lun_InitSecondaryActionTable(struct ChaseActor *actor)
+void Lun_InstallBehaviorTable(struct ChaseActor *actor)
 {
     actor->base.behaviorCallbacks = sLunBehaviorHandlers;
 }
@@ -1428,21 +1424,21 @@ static inline u16 SetFlag_UpdatePlayerDestinationPhase(struct ChaseActor *actor,
     return *flags = mask | *flags;
 }
 
-void RouteActor_UpdatePlayerDestinationPhase(struct ChaseActor *actor)
+void Lun_AlertStartChase(struct ChaseActor *actor)
 {
     if (TakeFlag(&actor->base.stateEntered)) {
         struct Lun *state = actor->base.context;
-        SceneActorChase_SetControl(actor, Lun_UpdateWaitingAnimation, 10);
+        SceneActorChase_SetControl(actor, Lun_UpdateAlertPose, 10);
         SetFlag_UpdatePlayerDestinationPhase(actor, 0x100);
-        state->routeDelay = state->field442;
+        state->chaseTimer = state->chaseDuration;
     }
     if (actor->base.stepDone)
-        Lun_BeginMoveToPosition(actor, &gPlayers[0]->position);
+        Lun_BeginCurveTo(actor, &gPlayers[0]->position);
     else
         actor->base.stateTimer++;
 }
 
-void Lun_ChooseDelayedDestination(struct ChaseActor *actor)
+void Lun_AlertWanderAway(struct ChaseActor *actor)
 {
     struct Lun *state = actor->base.context;
     struct ContactPosition destination;
@@ -1467,8 +1463,8 @@ void Lun_ChooseDelayedDestination(struct ChaseActor *actor)
             target->y = Chase_HeightAt(Chase_CellIndex(cellX, cellZ), target);
         }
 
-        Lun_SetMovementEndpoints(actor, endpoint);
-        Lun_StepCurveMotion(actor);
+        Lun_SetCurveEndpoints(actor, endpoint);
+        Lun_StepCurve(actor);
         SceneActorTerrain_EnterState(actor, 0, 0, 1);
         position = &actor->base.body.position;
         target = &destination;
@@ -1477,17 +1473,17 @@ void Lun_ChooseDelayedDestination(struct ChaseActor *actor)
         endpoint->z -= position->z;
 
         actor->base.nextDirection = Math_Atan2(target->x, endpoint->z);
-        ZeroFill8(&state->routeMotion);
+        ZeroFill8(&state->driftMotion);
     } else
         actor->base.stateTimer++;
 }
 
 static void *sLunAltBehaviorHandlers[] = {
-    RouteActor_UpdatePlayerDestinationPhase,
-    Lun_ChooseDelayedDestination,
+    Lun_AlertStartChase,
+    Lun_AlertWanderAway,
 };
 
-void Lun_InitReactionTable(struct ChaseActor *actor)
+void Lun_InstallAlertTable(struct ChaseActor *actor)
 {
     actor->base.alertCallbacks = sLunAltBehaviorHandlers;
 }
@@ -1497,7 +1493,7 @@ static inline void SetFlags(struct RoomActor *s, u16 mask)
     s->motionFlags = mask | s->motionFlags;
 }
 
-s32 Lun_PlayResponseAndResetState(struct RoomActor *actor)
+s32 Lun_OnHit(struct RoomActor *actor)
 {
     if (!actor->reactionSoundVariant)
         Sound_PlaySong(0x211);
@@ -1514,7 +1510,7 @@ s32 Lun_PlayResponseAndResetState(struct RoomActor *actor)
     return 1;
 }
 
-u32 Lun_UpdateMovement(struct ChaseActor *);
+u32 Lun_UpdateHoverAndChase(struct ChaseActor *);
 
 void SceneActorControl_DispatchControl(void *);
 
@@ -1522,7 +1518,7 @@ u32 Lun_UpdateTerrainBounce(struct ChaseActor *);
 
 u32 Lun_OnUpdate(struct ChaseActor *actor)
 {
-    Lun_UpdateMovement(actor);
+    Lun_UpdateHoverAndChase(actor);
     Callback_InvokeActor(actor, actor->base.stateCallbacks[actor->base.state]);
     SceneActorControl_DispatchControl(actor);
     Lun_UpdateTerrainBounce(actor);
@@ -1531,7 +1527,7 @@ u32 Lun_OnUpdate(struct ChaseActor *actor)
 
 s32 SceneActor_UpdateActiveCallbacks(void *);
 
-s32 Lun_OnPlayerTargetInit(void *object)
+s32 Lun_Update(void *object)
 {
     struct RoomActor *actor = object;
     struct SceneActorChaseTracking *tracking = &actor->tracking;
@@ -1593,17 +1589,17 @@ void Lun_InitProfile(struct ChaseActor *actor);
 
 u32 Lun_OnUpdate(struct ChaseActor *actor);
 
-u32 Lun_GetRouteProgressRate(void *);
+u32 Lun_GetCurveSpeed(void *);
 
-void Lun_TurnTowardSavedDirection(struct ChaseActor *actor);
+void Lun_TurnTowardNextDirection(struct ChaseActor *actor);
 
 void Lun_ReadSpawnScript(void *);
 
-void Lun_UpdateDirectionalPoseNoSelect(struct RoomActor *actor);
+void Lun_UpdateDriftPose(struct RoomActor *actor);
 
-void Lun_UpdateDirectionalPose(struct RoomActor *actor);
+void Lun_UpdateHoverPose(struct RoomActor *actor);
 
-void Lun_ApproachMovementTarget(struct ChaseActor *a, s32 frame);
+void Lun_UpdateHitKnockback(struct ChaseActor *a, s32 frame);
 
 void Lun_UpdateDefeat(struct ChaseActor *actor);
 
@@ -1611,25 +1607,25 @@ void SceneActorReaction_OnEnemyDefault(void);
 
 void SceneActorReaction_ResolveDamage(void);
 
-s32 Lun_PlayResponseAndResetState(struct RoomActor *s);
+s32 Lun_OnHit(struct RoomActor *s);
 
 void SceneActorReaction_SinkAndRemove(void);
 
-void Lun_ResetMovementState(struct ChaseActor *actor);
+void Lun_ResetRoute(struct ChaseActor *actor);
 
-void Lun_EnterIdleOrCopyCell(struct ChaseActor *s);
+void Lun_StartOrRenewChase(struct ChaseActor *s);
 
-u32 Lun_OnTargetCheck(struct ChaseActor *actor);
+u32 Lun_CheckPlayerInReach(struct ChaseActor *actor);
 
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
-s32 Lun_OnPlayerTargetInit(void *object);
+s32 Lun_Update(void *object);
 
 u32 Lun_Destroy(struct ChaseActor *s);
 
 void AnimData_SelectPaletteBank(void *, s32);
 
-void ActorContact_InitializeBodyAndSecondary(struct ChaseActor *a);
+void Lun_InitColliders(struct ChaseActor *a);
 
 void SceneActorPlacement_HideActor(void *, s32);
 
@@ -1639,9 +1635,9 @@ s32 Anim_Step(void *, void *);
 
 void SceneActorBehavior_InstallCallbackTables(void *);
 
-void Lun_InitMotionPreset(struct ChaseActor *actor);
+void Lun_InstallActionTable(struct ChaseActor *actor);
 
-void Lun_InitSecondaryActionTable(struct ChaseActor *actor);
+void Lun_InstallBehaviorTable(struct ChaseActor *actor);
 
 void SceneActorControl_SetStoredMotionCallbacks(void *);
 
@@ -1667,14 +1663,14 @@ static void (*sLunScriptCommands[])() = {
     SceneActorPlacement_ResumeResetControl,
     SceneActorScript_ApplyRouteStartCommand,
     SceneActorScript_ApplyTargetResetCommand,
-    Lun_BeginLinkedIdleReaction,
+    Lun_ScriptThrowOff,
 };
 
 extern MonsterInitCommandHandler gMonsterBaseScriptCommands[];
 
 u32 Route_GetCurrentPointFacing(void *);
 
-void Lun_InitReactionTable(struct ChaseActor *actor);
+void Lun_InstallAlertTable(struct ChaseActor *actor);
 
 #define SV(d) MonsterInit_ReadWord(d)
 
@@ -1794,16 +1790,16 @@ static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb
 static inline void Lun_InstallCompletionCallbacks(struct ChaseActor *actor)
 {
     actor->base.onMessage = SceneActorScript_OnCommand;
-    actor->base.update = Lun_OnPlayerTargetInit;
+    actor->base.update = Lun_Update;
     actor->base.destroy = (SceneActorResultCallback)Lun_Destroy;
 }
 
 static inline void Lun_InstallRoutes(struct ChaseActor *actor)
 {
     MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, sLunScriptCommands);
-    actor->base.routeReset = Lun_ResetMovementState;
-    actor->base.reactionGate = Lun_EnterIdleOrCopyCell;
-    MonsterInit_WriteCallback(&actor->base.contactQuery.opaque, Lun_OnTargetCheck);
+    actor->base.routeReset = Lun_ResetRoute;
+    actor->base.reactionGate = Lun_StartOrRenewChase;
+    MonsterInit_WriteCallback(&actor->base.contactQuery.opaque, Lun_CheckPlayerInReach);
 }
 
 static inline u32 Lun_ReadRoute(struct ChaseActor *actor, struct Lun *lun,
@@ -1850,7 +1846,7 @@ static inline void Lun_ReadPosition(struct ChaseActor *actor, struct Lun *lun)
         ground = MonsterInit_TerrainHeight(MonsterInit_GetTerrainCell(actor),
                                            &actor->base.body.position);
         actor->base.groundHeight = ground;
-        lun->ground3DC = ground;
+        lun->spawnGroundHeight = ground;
         MonsterInit_DrawablePosition(actor);
     }
 }
@@ -1861,7 +1857,7 @@ s32 Lun_Init(void *object)
     struct ChaseActor *actor = object;
     struct ContactPosition tmp;
     u32 flag;
-    lun->flags3D4 = 0;
+    lun->flags = 0;
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 0);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_LUN);
     Lun_InitProfile(actor);
@@ -1898,18 +1894,18 @@ s32 Lun_Init(void *object)
     }
     Lun_ReadPosition(actor, lun);
     if (Script_SeekToKeyword('P')) {
-        lun->parameter3D8 = MonsterInit_ReadByte(0);
-        lun->parameter3D9 = MonsterInit_ReadByte(0);
+        lun->drainPeriod = MonsterInit_ReadByte(0);
+        lun->shakeOffTurns = MonsterInit_ReadByte(0);
     }
-    lun->field442 = Script_GetKeywordValue('l', 0);
+    lun->chaseDuration = Script_GetKeywordValue('l', 0);
     Lun_ReadPalette(actor, 0x8C, 0x192);
 
-    ActorContact_InitializeBodyAndSecondary(actor);
-    MonsterInit_InstallPrimary(actor, Lun_OnUpdate, Lun_GetRouteProgressRate,
-                               Lun_TurnTowardSavedDirection, Lun_UpdateDirectionalPoseNoSelect,
-                               Lun_UpdateDirectionalPose, 0, Lun_ApproachMovementTarget,
+    Lun_InitColliders(actor);
+    MonsterInit_InstallPrimary(actor, Lun_OnUpdate, Lun_GetCurveSpeed,
+                               Lun_TurnTowardNextDirection, Lun_UpdateDriftPose,
+                               Lun_UpdateHoverPose, 0, Lun_UpdateHitKnockback,
                                Lun_UpdateDefeat, SceneActorReaction_OnEnemyDefault, 0,
-                               SceneActorReaction_ResolveDamage, Lun_PlayResponseAndResetState);
+                               SceneActorReaction_ResolveDamage, Lun_OnHit);
     Lun_InstallRoutes(actor);
     MonsterInit_SetMotionFlags(actor, 0x60);
     MonsterInit_SetBehaviorFlags(actor, 0x200);
@@ -1939,9 +1935,9 @@ s32 Lun_Init(void *object)
         Anim_Step(actor->base.drawable + 0x20, actor->base.drawable);
     MonsterInit_ClearReceiver(actor);
     SceneActorBehavior_InstallCallbackTables(actor);
-    Lun_InitMotionPreset(actor);
-    Lun_InitSecondaryActionTable(actor);
-    Lun_InitReactionTable(actor);
+    Lun_InstallActionTable(actor);
+    Lun_InstallBehaviorTable(actor);
+    Lun_InstallAlertTable(actor);
     actor->base.bounceTenths = 2;
     MonsterInit_SaveControl(MonsterInit_SavedControlOf(actor), actor);
     Lun_InstallCompletionCallbacks(actor);
