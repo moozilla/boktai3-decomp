@@ -20,7 +20,7 @@ void Bat_RestartFlight(struct ChaseActor *actor)
     bat->bobPhase = 0;
     ZeroFill8(&actor->base.secondaryMotion);
     SceneActorChase_AndWordFlags(&bat->flags,
-                                 ~(BAT_FLAG_GROUNDED | BAT_FLAG_ROOSTING | BAT_FLAG_RECOILING));
+                                 ~(BAT_FLAG_GROUNDED | BAT_FLAG_ROOSTING | BAT_FLAG_RETREATING));
     OrTrackingFlags(&actor->base.tracking, 8);
     WordFlags_Set(0x100000, &actor->base.statusFlags);
     SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);

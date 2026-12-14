@@ -1,6 +1,5 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "global.h"
-// confidence=low: contact healing updates health feedback and selects a recovery phase.
 #include "scene/actor/scene_actor_control_phase.h"
 #include "scene/actor/scene_actor_reaction.h"
 #include "scene/areas/area_effect_link.h"
@@ -30,6 +29,11 @@ static inline void SetMotion(struct SceneActorChaseTracking *motion, u32 mask)
     value |= motion->flags;
     motion->flags = value;
 }
+/*
+ * The bat's attack collider touched something. Palette variants 1 and 12..15 heal by the damage
+ * dealt. The attack collider goes off; a bat already pursuing (tracking flag 8) retreats
+ * (Bat_UpdateRetreat), otherwise it takes off again.
+ */
 void Bat_OnAttackHit(struct ContactCollider *source, struct ContactCollider *inputHit,
                      struct ChaseActor *input)
 {
@@ -105,13 +109,13 @@ void Bat_OnAttackHit(struct ContactCollider *source, struct ContactCollider *inp
         attackCollider->flags |= CONTACT_COLLIDER_DISABLED;
     }
     SceneActorChase_AndWordFlags(&((struct Bat *)actor->base.context)->flags, ~BAT_FLAG_DIVING);
-    if (Bat_TestFlags(actor->base.context, BAT_FLAG_RECOILING))
+    if (Bat_TestFlags(actor->base.context, BAT_FLAG_RETREATING))
         return;
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     motion = &actor->base.tracking;
     if (SceneActorChase_TrackingFlags(motion, 8)) {
         SceneActorTerrain_EnterState(actor, 0, 2, 1);
-        Bat_SetFlags(actor->base.context, BAT_FLAG_RECOILING);
+        Bat_SetFlags(actor->base.context, BAT_FLAG_RETREATING);
     } else {
         SetMotion(motion, 8);
         SceneActorChase_SetMotionFlags(actor, 0x100);

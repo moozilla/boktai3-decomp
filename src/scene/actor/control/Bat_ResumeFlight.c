@@ -7,7 +7,7 @@ void Bat_ResumeFlight(struct ChaseActor *actor)
     struct Bat *bat = actor->base.context;
     WordFlags_Set(0x100000, &actor->base.statusFlags);
     SceneActorChase_ClearWordFlags(&bat->flags,
-                                   BAT_FLAG_GROUNDED | BAT_FLAG_ROOSTING | BAT_FLAG_RECOILING);
+                                   BAT_FLAG_GROUNDED | BAT_FLAG_ROOSTING | BAT_FLAG_RETREATING);
     {
         struct ContactCollider *collider = &actor->base.colliderB;
         u32 mask;

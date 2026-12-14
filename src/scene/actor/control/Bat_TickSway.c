@@ -1,6 +1,6 @@
 #include "scene/actor/scene_actor_control_motion.h"
 #include "monsters/bat.h"
-void SceneActorControl_TickSway(struct ChaseActor *actor)
+void Bat_TickSway(struct ChaseActor *actor)
 {
     struct Bat *bat = actor->base.context;
     if (bat->sway > 320) {

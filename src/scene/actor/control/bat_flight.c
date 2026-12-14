@@ -61,7 +61,11 @@ static inline void Bat_ClearFlags(struct Bat *bat, u32 mask)
     bat->flags &= ~mask;
 }
 
-// confidence=low: homes on a stored point, then picks a new point around the player.
+/*
+ * State (0,2,0): fly the curve to curve.position; at its end pick a new point at a random angle
+ * 256 units from the player (sine >> 4) and curve there. Measured in scene 4148: every new
+ * curve passes through (0,0,1) (Bat_StartCurve, Bat_TurnToHeading) for one frame.
+ */
 
 void Bat_CirclePlayer(struct ChaseActor *actor)
 {
@@ -73,7 +77,7 @@ void Bat_CirclePlayer(struct ChaseActor *actor)
         ZeroFill8(&entering->clearedPosition);
         entering->swayStep = 1;
     }
-    SceneActorControl_TickSway(actor);
+    Bat_TickSway(actor);
     if (Bat_SteerToward(actor, &bat->curve,
                         Callback_InvokeActor(actor, actor->base.animationQuery.opaque))) {
         if ((u8)Bat_AdvanceCurve(actor)) {
@@ -92,17 +96,24 @@ void Bat_CirclePlayer(struct ChaseActor *actor)
     }
 }
 
-void Bat_UpdateTimedFacing(struct ChaseActor *);
+void Bat_UpdateRetreatAnimation(struct ChaseActor *);
 
 void Bat_ResumeFlight(struct ChaseActor *);
 
-// confidence=low: waits a timed interval, homes on a stored point, then picks a new point.
+/*
+ * State (0,2,1), entered from Bat_OnAttackHit when a bite lands while the bat is pursuing: back
+ * off along curves to points 512 units from the player (sine >> 3). Once the squared distance
+ * passes 0xFDE8 (about 255 units) hover for 30 frames (waitTimer), then dive straight at the
+ * player (BAT_FLAG_DIVING) and go back to circling. Measured in scene 4148: 29 of 29 retreats
+ * ended in the dive; the other exit, Bat_UpdateRetreatAnimation's stepDone -> (0,0,4), never
+ * happened.
+ */
 
-void Bat_UpdateAttackRun(struct ChaseActor *actor)
+void Bat_UpdateRetreat(struct ChaseActor *actor)
 {
     struct Bat *bat = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
-        SceneActorChase_SetControl(actor, Bat_UpdateTimedFacing, 0x24);
+        SceneActorChase_SetControl(actor, Bat_UpdateRetreatAnimation, 0x24);
         ZeroFill8(&bat->clearedPosition);
         bat->swayStep = 1;
         bat->waitTimer = 0;
@@ -125,7 +136,7 @@ void Bat_UpdateAttackRun(struct ChaseActor *actor)
             Bat_SetFlags(bat, BAT_FLAG_DIVING);
         }
     } else {
-        SceneActorControl_TickSway(actor);
+        Bat_TickSway(actor);
         if (Bat_SteerToward(actor, &bat->curve,
                             Callback_InvokeActor(actor, actor->base.animationQuery.opaque))) {
             if ((u8)Bat_AdvanceCurve(actor)) {
@@ -154,14 +165,14 @@ void Bat_UpdateAttackRun(struct ChaseActor *actor)
     }
 }
 
-static void *sSceneActorControlApproachBehaviors[] = {
+static void *sBatFlightBehaviors[] = {
     Bat_CirclePlayer,
-    Bat_UpdateAttackRun,
+    Bat_UpdateRetreat,
 };
 
 void Bat_InstallFlightBehaviors(struct RoomActor *actor)
 {
-    actor->behaviorCallbacks = sSceneActorControlApproachBehaviors;
+    actor->behaviorCallbacks = sBatFlightBehaviors;
 }
 
 static inline void SetDrawableAndShadow(struct ChaseActor *actor, u32 visible)
@@ -271,7 +282,7 @@ void Bat_OnVisibilityCommand(struct ChaseActor *actor, const u16 *request)
 
 u32 Trigger_ConsumePending(void *, u32);
 
-// confidence=low: homes on a stored point, then consumes a pending trigger and restarts.
+/* Scripted state (2,0,3): fly back to where the bat was, then report done to the script. */
 
 void Bat_UpdateScriptedReturn(struct ChaseActor *actor)
 {
@@ -286,7 +297,7 @@ void Bat_UpdateScriptedReturn(struct ChaseActor *actor)
         ZeroFill8(&entering->clearedPosition);
         SceneActorPlacement_SetFlags(ROOM_ACTOR_PLACEMENT_HIDDEN, &actor->base);
     }
-    SceneActorControl_TickSway(actor);
+    Bat_TickSway(actor);
     if (Bat_SteerToward(actor, &bat->curve,
                         Callback_InvokeActor(actor, actor->base.animationQuery.opaque))) {
         if ((u8)Bat_AdvanceCurve(actor)) {
@@ -309,7 +320,7 @@ void Bat_BeginScriptedWait(struct ChaseActor *actor)
 }
 
 void SceneActorControl_WaitInState(struct ChaseActor *);
-static void *sSceneActorControlStoredMotionReactions[] = {
+static void *sBatScriptedCallbacks[] = {
     SceneActorControl_WaitInState,
     NULL,
     Bat_BeginScriptedWait,
@@ -318,7 +329,7 @@ static void *sSceneActorControlStoredMotionReactions[] = {
 
 void Bat_InstallScriptedCallbacks(struct RoomActor *actor)
 {
-    actor->scriptedCallbacks = sSceneActorControlStoredMotionReactions;
+    actor->scriptedCallbacks = sBatScriptedCallbacks;
 }
 
 void Bat_UpdateVisibilityAndHeight(u8 *);
@@ -368,7 +379,7 @@ u32 Bat_Destroy(struct RoomActor *actor)
     if (actor->drawableKind == 0)
         Sprite_Remove(drawable);
     else
-        Anim_Remove(drawable + 0x20);
+        Anim_Remove(&((struct SceneActorAnimationTileDrawable *)drawable)->tile);
     Heap_Free(drawable);
     mask = 0x100;
     if (SceneActorChase_TestField(&actor->placementFlags, mask))

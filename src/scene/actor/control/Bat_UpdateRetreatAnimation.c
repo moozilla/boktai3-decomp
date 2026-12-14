@@ -9,7 +9,12 @@ static inline s32 SceneActorControl_TicksSince(s32 now, s32 start)
     return now - start;
 }
 
-void Bat_UpdateTimedFacing(struct ChaseActor *actor)
+/*
+ * The control during a retreat (installed by Bat_UpdateRetreat): re-arm the attack collider every
+ * attackInterval frames, pick the directional animation when the body turns, and end the step
+ * once more than maxElapsed ticks of the player's facingChangeEffects have passed.
+ */
+void Bat_UpdateRetreatAnimation(struct ChaseActor *actor)
 {
     struct Bat *bat = actor->base.context;
     s32 elapsed;

@@ -5,5 +5,5 @@
 void Bat_InstallActionCallbacks(struct ChaseActor *);
 void Bat_LeaveRoost(struct ChaseActor *);
 void Bat_UpdateHoverHeight(struct ChaseActor *);
-void SceneActorControl_TickSway(struct ChaseActor *);
+void Bat_TickSway(struct ChaseActor *);
 #endif

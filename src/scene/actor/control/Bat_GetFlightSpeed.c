@@ -1,7 +1,7 @@
 #include "engine/math/math_shift.h"
 #include "scene/actor/scene_actor_control_helpers.h"
 #include "monsters/bat.h"
-static u32 sSceneActorControlTravelProfiles[8] = {0x2, 0x3, 0x4, 0x6, 0x7, 0x9, 0xA, 0xC};
+static u32 sBatFlightSpeeds[8] = {0x2, 0x3, 0x4, 0x6, 0x7, 0x9, 0xA, 0xC};
 
 u32 Bat_GetFlightSpeed(struct ChaseActor *actor)
 {
@@ -15,7 +15,7 @@ u32 Bat_GetFlightSpeed(struct ChaseActor *actor)
     {
         u32 mask = BAT_FLAG_DIVING;
         if (SceneActorControl_TestFlags(bat->flags, mask))
-            return sSceneActorControlTravelProfiles[index] + 6;
-        return sSceneActorControlTravelProfiles[index];
+            return sBatFlightSpeeds[index] + 6;
+        return sBatFlightSpeeds[index];
     }
 }

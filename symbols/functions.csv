@@ -3197,7 +3197,7 @@ addr,name,mode,confidence,source,notes
 08082444,SceneActorReaction_RestoreAfterTurns,thumb,low,src-alias,
 08082648,Bat_OnAttackHit,thumb,low,src-alias,
 080829C0,Bat_OnBodyHit,thumb,low,src-alias,
-08082A6C,Bat_UpdateTimedFacing,thumb,low,src-alias,
+08082A6C,Bat_UpdateRetreatAnimation,thumb,low,src-alias,
 08082B78,Bat_UpdateFacingAnimation,thumb,low,src-alias,
 08082BF0,Bat_UpdateDirectionalAnimation,thumb,low,src-alias,
 08082C68,Bat_UpdateRoostAnimation,thumb,low,src-alias,
@@ -3214,7 +3214,7 @@ addr,name,mode,confidence,source,notes
 08083560,Bat_ResetToHome,thumb,low,src-alias,
 080837D4,Bat_LeaveRoost,thumb,low,src-alias,
 080838AC,Bat_UpdateHoverHeight,thumb,low,src-alias,
-08083A8C,SceneActorControl_TickSway,thumb,low,src-alias,
+08083A8C,Bat_TickSway,thumb,low,src-alias,
 08083AEC,Bat_InitColliders,thumb,low,src-alias,Initializes the actor body and external attack colliders with their contact callbacks.
 08083B90,Bat_GetFlightSpeed,thumb,low,src-alias,
 08083BFC,Bat_SetCurveEndpoints,thumb,low,src-alias,Copies the current position and destination into control context endpoints and resets interpolation progress.
@@ -3231,7 +3231,7 @@ addr,name,mode,confidence,source,notes
 08084210,Bat_UpdateVisibilityAndHeight,thumb,low,src-alias,
 08084280,Bat_ReturnTrue,thumb,low,src-alias,
 08084284,Bat_CirclePlayer,thumb,low,src-alias,
-080844B8,Bat_UpdateAttackRun,thumb,low,src-alias,
+080844B8,Bat_UpdateRetreat,thumb,low,src-alias,
 0808483C,Bat_InstallFlightBehaviors,thumb,low,src-alias,Installs the two callbacks that approach a target and choose nearby player positions
 0808484C,Bat_UpdateFade,thumb,low,src-alias,
 080849DC,Bat_StartReturnCurve,thumb,low,src-alias,

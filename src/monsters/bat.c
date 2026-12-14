@@ -323,7 +323,7 @@ s32 Bat_Init(void *object)
     if (Script_GetKeywordValue(0x54, 0) == 0) {
         Bat_RestartFlight(actor);
     } else {
-        bat->flags |= 2;
+        bat->flags |= BAT_FLAG_ROOSTING;
         ActorShadow_Disable(actor->base.shadow);
     }
     MonsterInit_SaveControl(MonsterInit_SavedControlOf(actor), actor);
