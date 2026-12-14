@@ -10,7 +10,7 @@ code in `src/monsters/ivy/`. Reviewer A's note: `notes/review/rv-read-monsters-a
 
 ## Hand-off (keep current)
 
-Done: golem, ivy (+ the Sword placement), lun, slime, ghost, octopus, spider, FixedMonsterBase. Next: document test (before scored 1/8), final checks.
+Done: all seven families, the Sword placement, FixedMonsterBase, the document test (1/8 -> 8/8), the final checks.
 `conv.py` (recipe -> harness script with `probemem` lines), `ana.py` (per-actor rows where a
 watched column changes), `lint.sh` + `lintcmp.py` (linter per family, origin/main export in
 `build/rv/main` vs this tree), `cencmp.py` (census by address).
@@ -324,3 +324,30 @@ palette instead. Not reached: crush, the gray Slime's hit flags, the idle loop 0
 `Slime_InitColliders`, `Slime_RollGrayHitFlags`, `Slime_OnUpdate`, `Slime_Create` (clean);
 `Slime_TakeCrushHit` (readable; it stores health into `reactionSoundVariant`, which is what the
 ROM does, not steering).
+
+## Document test
+
+Excerpt: the shared opening (through "## Families", fixed-monster template included) plus my
+seven sections (`build/rv/excerpt.py`, not committed). Before = the doc at 91f60e1069 (as
+reviewer A); after = this branch. Eight questions, answered by a fresh haiku subagent each time
+from the excerpt only.
+
+| # | Question | Verified answer | Before | After |
+|---|---|---|---|---|
+| 1 | Golem reaches its cell: next behavior, control, stamina | behavior 7 under 0x2B, 30 + 30 | "behavior 2", cost not stated (wrong) | right |
+| 2 | Ivy after a player breaks free | action COOL_DOWN (30 frames in the code; 32 updates measured), then WAIT | "RELEASE behavior" (wrong) | right |
+| 3 | Lun `drainPeriod` 10 in White Forest | 1/3 s: timers count updates, 30 Hz there | "0.17 s at 60 fps" (wrong) | right |
+| 4 | Slime leap controls | 0x2A, 0x2B, 0x2C, then WANDER | right | right |
+| 5 | red Slime's `paletteOffset` | 4 | "0" (wrong) | right |
+| 6 | Ghost's first sighting; other drain end | phase 2 CIRCLE; the player's energy reaching 0 | "SWOOP"; "a hit" (wrong) | right |
+| 7 | Octopus grab's state; behavior 0 used? | state 3 CONTROL_ONLY; never | not stated (wrong) | right |
+| 8 | variant-0 Spider idle 60 frames, no coffin | random home waypoint; pause 3 in 4, else walk | "only near the coffin" (wrong) | right (a side remark misread the sprite-placement rule) |
+
+Score: 1/8 before, 8/8 after.
+
+## Final checks
+
+Every touched unit matches (`tools/check.py`: golem_main_2.c, ivy.c, ghost.c, octopus.c,
+spider.c, slime.c; 0 differing bytes). `nice -n 10 make -j4` ends `build/boktai3.gba: OK`.
+`python3 tools/test_all.py` passes (an earlier run failed one portcov test only because this
+worktree's `build/asm` predated the branch's Dog rename; `make` regenerated it).
