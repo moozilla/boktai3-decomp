@@ -70,7 +70,10 @@ state machine, attacks, damage): [Ratatosk](bosses/ratatosk.md), [Hresvelgr](bos
 Code subsystems (`docs/subsystems/`, one per source directory: objects, creation, state
 machines, tunable numbers): [scene](subsystems/scene.md) (room actors, the Bat, collision,
 damage formula, terrain and navigation), [npc](subsystems/npc.md) (the scene actor, story
-characters and their cutscene commands, Trinity's and Phantom Sabata's motions, Kuro, Otenko), [player](subsystems/player.md) (Django's actor: states, action modes and the trance gauge, movement, damage and defeat).
+characters and their cutscene commands, Trinity's and Phantom Sabata's motions, Kuro, Otenko),
+[player](subsystems/player.md) (Django's actor: states, action modes and the trance gauge,
+movement, damage and defeat), [ui](subsystems/ui.md) (how a menu screen is built and driven;
+the shop, the title demo's Otenko, passwords).
 
 **Assets and data.** [ASSETS](ASSETS.md) (resource archives, sprites, stages,
 enemies, areas and the Studio World page) · [DATA](DATA.md) (decoded data
@@ -247,6 +250,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/subsystems/npc.md](../docs/subsystems/npc.md) | NPCs: the scene actor, story characters, Kuro and Otenko | #npc #actors #scene #scripts #animation #subsystems | 16 |
 | [docs/subsystems/player.md](../docs/subsystems/player.md) | The player: Django's actor, movement, attacks, damage and the trance gauge | #player #actors #structs #trance #subsystems | 16 |
 | [docs/subsystems/scene.md](../docs/subsystems/scene.md) | The scene: room actors, collision, terrain and the managers every room runs | #scene #scene-actors #collision #terrain #subsystems | 26 |
+| [docs/subsystems/ui.md](../docs/subsystems/ui.md) | UI: how a menu screen is built and driven | #ui #menus #shop #title #structs #subsystems #modding | 10 |
 | [docs/history/2026-10-12.md](../docs/history/2026-10-12.md) | Handoff history: 2026-10-12 | #actors #animation #assets #hardware #inventory #library #menu #panel #particles #scene #scripts #sound #text #tooling #wireless | 49 |
 | [docs/history/2026-10-13.md](../docs/history/2026-10-13.md) | Handoff history: 2026-10-13 | #actors #assets #inventory #menu #particles #scene #scripts #text #tooling #wireless | 13 |
 | [docs/history/2026-10-14.md](../docs/history/2026-10-14.md) | Handoff history: 2026-10-14 | #actors #animation #assets #hud #inventory #library #menu #panel #particles #scene #scripts #sound #tether #text #tooling #wireless | 83 |
@@ -686,6 +690,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/read-player_2026-12-14.md](../notes/read-player_2026-12-14.md) | read-player, 2026-12-14 | *#scene #tooling* | 10 |
 | [notes/read-scene2_2026-12-14.md](../notes/read-scene2_2026-12-14.md) | Lane read-scene2, 2026-12-14 | *#scene* | 5 |
 | [notes/read-scene_2026-12-13.md](../notes/read-scene_2026-12-13.md) | Lane read-scene, 2026-12-13 | *#scene* | 6 |
+| [notes/read-ui_2026-12-14.md](../notes/read-ui_2026-12-14.md) | read-ui: structures, names and a subsystem doc for src/ui (2026-12-14) | #readability #ui #shop #title #structs | 5 |
 | [notes/readability-census_2026-12-13.md](../notes/readability-census_2026-12-13.md) | Readability census, 2026-12-13 | #process #phase3 #review #tooling | 12 |
 | [notes/real-scene-fixtures_2026-12-02.md](../notes/real-scene-fixtures_2026-12-02.md) | Real-scene port coverage fixtures | #port #coverage #scripts #actors #menu | 44 |
 | [notes/recipes-a_2026-12-07.md](../notes/recipes-a_2026-12-07.md) | Coffin Bike recipes: samples that show each credited function's effect, 2026-12-07 | #port #coverage #audit | 11 |

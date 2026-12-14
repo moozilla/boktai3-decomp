@@ -1,5 +1,5 @@
 #include "ui/widgets/scene_input_navigation.h"
-void SceneInput_SaveSelection(struct SceneInputGridView *grid)
+void SceneInput_SaveSelection(struct SceneInputGrid *grid)
 {
     grid->savedX = grid->cursorX;
     grid->savedY = grid->cursorY;

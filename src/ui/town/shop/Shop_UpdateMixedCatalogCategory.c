@@ -1,5 +1,5 @@
 #include "ui/town/shop_control.h"
-u32 Shop_UpdateMixedCatalogCategory(struct ShopControlView *panel)
+u32 Shop_UpdateMixedCatalogCategory(struct Shop *panel)
 {
     if (panel->catalogMode == 3) {
         if (panel->page < panel->itemPageCount)

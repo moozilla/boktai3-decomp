@@ -1,5 +1,5 @@
 #include "ui/town/shop_control.h"
-void Shop_SelectActionDestination(struct ShopControlView *panel)
+void Shop_SelectActionDestination(struct Shop *panel)
 {
     short destination = panel->destination;
     u32 column;

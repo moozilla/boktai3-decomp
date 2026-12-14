@@ -1,5 +1,5 @@
 #include "ui/town/shop_control.h"
-s32 Shop_ClassifySelectedAction(struct ShopControlView *panel)
+s32 Shop_ClassifySelectedAction(struct Shop *panel)
 {
     switch (panel->category) {
         case 0:

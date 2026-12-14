@@ -1,5 +1,5 @@
 #include "ui/town/shop_states.h"
-void Shop_BeginRemovalConfirmation(struct ShopControlView *panel)
+void Shop_BeginRemovalConfirmation(struct Shop *panel)
 {
     SceneInput_SaveSelection(&panel->grid);
     panel->interactionFlags = 4;
@@ -15,7 +15,8 @@ void Shop_BeginRemovalConfirmation(struct ShopControlView *panel)
             break;
     }
     Shop_UpdateModePrompt(panel, 2);
-    SceneInput_BeginChoice(&panel->display.prompt, &panel->display.widgetResource,
-                           &panel->choiceValue, 0, &panel->choiceBlink);
+    SceneInput_BeginChoice(&panel->display.sprites[SCENE_PANEL_PROMPT],
+                           &panel->display.widgetResource, &panel->choiceSelection, 0,
+                           &panel->choiceBlink);
     Shop_SetControllerCallback(panel, Shop_TickDiscardConfirmation);
 }

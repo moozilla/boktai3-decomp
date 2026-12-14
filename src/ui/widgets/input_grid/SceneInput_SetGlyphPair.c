@@ -1,5 +1,5 @@
 #include "ui/widgets/scene_input.h"
-void SceneInput_SetGlyphPair(struct SceneInputPair *pair, s32 first, s32 second)
+void SceneInput_SetGlyphPair(struct SceneInputGlyphPair *pair, s32 first, s32 second)
 {
     if (first >= 0) {
         u32 glyph;

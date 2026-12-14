@@ -6,27 +6,27 @@ void SceneInputPanel_PositionModeCursor(struct SceneInputPanel *panel, u32 mode)
     switch (mode) {
         case 4:
         case 5:
-            AnimSprite_Show(&base->modeCursor);
-            base->modeCursor.position.x = 216;
-            base->modeCursor.position.y = 32;
+            AnimSprite_Show(&base->sprites[SCENE_PANEL_MODE_CURSOR]);
+            base->sprites[SCENE_PANEL_MODE_CURSOR].position.x = 216;
+            base->sprites[SCENE_PANEL_MODE_CURSOR].position.y = 32;
             break;
         case 1:
-            AnimSprite_Show(&base->modeCursor);
-            base->modeCursor.position.x = 216;
-            base->modeCursor.position.y = 56;
+            AnimSprite_Show(&base->sprites[SCENE_PANEL_MODE_CURSOR]);
+            base->sprites[SCENE_PANEL_MODE_CURSOR].position.x = 216;
+            base->sprites[SCENE_PANEL_MODE_CURSOR].position.y = 56;
             break;
         case 3:
-            AnimSprite_Show(&base->modeCursor);
-            base->modeCursor.position.x = 216;
-            base->modeCursor.position.y = 80;
+            AnimSprite_Show(&base->sprites[SCENE_PANEL_MODE_CURSOR]);
+            base->sprites[SCENE_PANEL_MODE_CURSOR].position.x = 216;
+            base->sprites[SCENE_PANEL_MODE_CURSOR].position.y = 80;
             break;
         case 2:
-            AnimSprite_Show(&base->modeCursor);
-            base->modeCursor.position.x = 216;
-            base->modeCursor.position.y = 104;
+            AnimSprite_Show(&base->sprites[SCENE_PANEL_MODE_CURSOR]);
+            base->sprites[SCENE_PANEL_MODE_CURSOR].position.x = 216;
+            base->sprites[SCENE_PANEL_MODE_CURSOR].position.y = 104;
             break;
         default:
-            AnimSprite_Hide(&panel->modeCursor);
+            AnimSprite_Hide(&panel->sprites[SCENE_PANEL_MODE_CURSOR]);
             break;
     }
 }

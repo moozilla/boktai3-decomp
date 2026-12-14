@@ -218,7 +218,7 @@
  ],
  "reachability-weapon-shop-transactions": [
   "pass",
-  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ordinary play: balance 5974, 5874, 5774 (buys), 5854 (sale) by 2605. Not shown: Shop_BeginExitConfirmation and Shop_TickResetConfirmation (the sort prompt, mode 3, used after the last balance change at 2652-3020; its effect is the inventory order, which no sample reads, and exit by B at 3020/3050 reaches scene 1928 either way). Stub test 2026-12-09 (ledger9): notShown set from measurement (0 withheld; lifted, shown by a stub: Shop_BeginExitConfirmation, Shop_TickResetConfirmation)."
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ordinary play: balance 5974, 5874, 5774 (buys), 5854 (sale) by 2605. Not shown: Shop_BeginSortConfirmation and Shop_TickSortConfirmation (the sort prompt, mode 3, used after the last balance change at 2652-3020; its effect is the inventory order, which no sample reads, and exit by B at 3020/3050 reaches scene 1928 either way). Stub test 2026-12-09 (ledger9): notShown set from measurement (0 withheld; lifted, shown by a stub: Shop_BeginSortConfirmation, Shop_TickSortConfirmation)."
  ],
  "result-minigame-opening": [
   "pass",
@@ -561,7 +561,7 @@
  ],
  "pilot-item-shop-sort": [
   "pass",
-  "Re-review 8 2026-12-09 (wk-rereview8): new pilot movie (tools/pilot/segments/item-shop-sort.mjs), keys only from bank 0017. Bag slots 0/5 go 1/13 (entry), 3/13 (after a move), 1/3 (after Sort + Yes), 1/3 back in the entry room. Stub runs on the port (stub_patch.py + stub_check.mjs, stock agrees with the ROM samples): Shop_BeginExitConfirmation emptied or Shop_TickResetConfirmation returning 0 leaves 3/13 at 2726 and 2850 (the TickReset stub also leaves the player in the shop, scene 1996). Both functions shown."
+  "Re-review 8 2026-12-09 (wk-rereview8): new pilot movie (tools/pilot/segments/item-shop-sort.mjs), keys only from bank 0017. Bag slots 0/5 go 1/13 (entry), 3/13 (after a move), 1/3 (after Sort + Yes), 1/3 back in the entry room. Stub runs on the port (stub_patch.py + stub_check.mjs, stock agrees with the ROM samples): Shop_BeginSortConfirmation emptied or Shop_TickSortConfirmation returning 0 leaves 3/13 at 2726 and 2850 (the TickReset stub also leaves the player in the shop, scene 1996). Both functions shown."
  ],
  "item-shop-sale-move": [
   "pass",
@@ -610,8 +610,8 @@
   "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
   {
    "notShown": [
-    "TutorialOtenko_BeginAnimationPhaseSeven",
-    "TutorialOtenko_UpdateRotatingAnimation8"
+    "TutorialOtenko_DismayFromScript",
+    "TutorialOtenko_Dismay"
    ]
   }
  ],
@@ -2184,8 +2184,8 @@
     "TimedEffect_UpdateManager",
     "TimedPresentation_Destroy",
     "TitleDisplay_Destroy",
-    "TutorialOtenko_HideAuxiliarySprites",
-    "TutorialOtenko_UpdatePairedSpriteAnimation",
+    "TimeDisplay_ShowPairedSprites",
+    "TimeDisplay_UpdatePairedSprites",
     "VanargandAfterimagePool_FindFreeSlot",
     "VanargandAfterimagePool_ReleaseSlot",
     "VanargandPair_InitAuxiliarySprite",
@@ -3154,13 +3154,13 @@
    "notShown": [
     "TutorialOtenkoPalette_BeginFade",
     "TutorialOtenkoPalette_UpdateFadeAndNotify",
-    "TutorialOtenko_BeginScriptedAnimationPhaseNine",
-    "TutorialOtenko_InitPaletteEffectPose",
-    "TutorialOtenko_SetSpritePriorityFromScript",
-    "TutorialOtenko_UpdateBlinkBurstDisappearance",
-    "TutorialOtenko_UpdateFadeAnimation",
-    "TutorialOtenko_UpdateRotatingAnimation5",
-    "TutorialOtenko_UpdateRotatingAnimation9"
+    "TutorialOtenko_VanishFromScript",
+    "TutorialOtenko_Glow",
+    "TutorialOtenko_SetPriorityFromScript",
+    "TutorialOtenko_BlinkAndBurst",
+    "TutorialOtenko_PaletteFade",
+    "TutorialOtenko_Stern",
+    "TutorialOtenko_Surprise"
    ]
   }
  ],
@@ -3169,9 +3169,9 @@
   "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
   {
    "notShown": [
-    "TutorialOtenko_BeginInteractionSoundSequence",
-    "TutorialOtenko_InitInteractionSoundDelay",
-    "TutorialOtenko_UpdateInteractionSoundDelay"
+    "TutorialOtenko_StartJingle",
+    "TutorialOtenko_StartJingleDelay",
+    "TutorialOtenko_UpdateJingleDelay"
    ]
   }
  ],
@@ -3180,7 +3180,7 @@
   "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
   {
    "notShown": [
-    "TutorialOtenko_UpdateNotifyingAnimation"
+    "TutorialOtenko_Signal"
    ]
   }
  ],

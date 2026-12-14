@@ -1,5 +1,5 @@
 #include "ui/town/shop_states.h"
-void Shop_BeginCatalogTransition(struct ShopControlView *panel)
+void Shop_BeginCatalogTransition(struct Shop *panel)
 {
     panel->interactionFlags = 0x80;
     SceneInput_SaveSelection(&panel->grid);

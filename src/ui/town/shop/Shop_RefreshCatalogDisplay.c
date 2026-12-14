@@ -1,17 +1,13 @@
 #include "ui/town/shop_tail.h"
 #include "ui/town/shop_panel.h"
-struct ShopPageView {
-    u8 unknown0[0x1AB0];
-    u8 page, pageCount;
-};
 void SceneInputPanel_SetMeterGlyph(struct SceneInputPanel *, u32, u32);
-void Shop_PopulateEquipmentGrid(struct ShopPanel *);
-void Shop_PopulateItemGrid(struct ShopPanel *);
-void Shop_PopulateAccessoryGrid(struct ShopPanel *);
-void Shop_RefreshCatalogDisplay(struct ShopTail *p)
+void Shop_PopulateEquipmentGrid(struct Shop *);
+void Shop_PopulateItemGrid(struct Shop *);
+void Shop_PopulateAccessoryGrid(struct Shop *);
+void Shop_RefreshCatalogDisplay(struct Shop *p)
 {
-    struct ShopPanel *display = (struct ShopPanel *)p;
-    struct ShopPageView *pages = (struct ShopPageView *)p;
+    struct Shop *display = p;
+    struct Shop *pages = p;
     Shop_BeginBrowse(p);
     SceneInputPanel_SetMeterGlyph(&p->display, pages->page, pages->pageCount);
     switch (p->category) {
@@ -25,9 +21,12 @@ void Shop_RefreshCatalogDisplay(struct ShopTail *p)
             Shop_PopulateAccessoryGrid(display);
             break;
     }
-    SceneInputPanel_ShowItemComparison(display->comparison[0], display->comparison[1],
+    SceneInputPanel_ShowItemComparison(&display->display.sprites[SCENE_PANEL_COMPARISON],
+                                       &display->display.sprites[SCENE_PANEL_COMPARISON + 1 * 3],
                                        &display->display.widgetResource, 0, -1);
-    SceneInputPanel_ShowAttributeComparison(display->comparison[2], display->comparison[3],
-                                            display->comparison[4],
-                                            &display->display.widgetResource, -1);
+    SceneInputPanel_ShowAttributeComparison(
+        &display->display.sprites[SCENE_PANEL_COMPARISON + 2 * 3],
+        &display->display.sprites[SCENE_PANEL_COMPARISON + 3 * 3],
+        &display->display.sprites[SCENE_PANEL_COMPARISON + 4 * 3], &display->display.widgetResource,
+        -1);
 }

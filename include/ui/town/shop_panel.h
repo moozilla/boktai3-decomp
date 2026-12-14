@@ -1,23 +1,9 @@
 #ifndef GUARD_SHOP_PANEL_H
 #define GUARD_SHOP_PANEL_H
+#include "ui/town/shop.h"
 #include "system/inventory/accessory.h"
 #include "ui/widgets/scene_input_panel.h"
 #include "ui/town/shop_item_values.h"
-struct ShopPanel {
-    struct SceneInputPanel display;
-    struct AnimSprite comparison[5][3];
-    u32 unknown1A88;
-    const void *equipmentText;
-    const void *unknown1A90;
-    const void *itemText;
-    const void *accessoryText;
-    u8 descriptionState[0x14];
-    u8 page;
-    u8 unknown1AB1[2];
-    /* Phase workspace: overlaps the transition pair at 0x1AF0..0x1BE4. */
-    s8 catalog[0x134];
-    u8 selection;
-};
 
 /* Description banner frames and the item description string layout (provisional names). */
 #define SHOP_BANNER_NO_ITEM      393
@@ -43,10 +29,6 @@ void SceneInputPanel_ShowAttributeComparison(struct AnimSprite *, struct AnimSpr
 struct ShopWidgetFlags {
     u32 flags;
     u8 unknown4[0x5C];
-};
-struct ShopFlagsView {
-    u8 unknown0[0xB0];
-    struct ShopWidgetFlags widgets[54];
 };
 u32 Selection_GetDisplayFrame(s32);
 s32 GameState_IsAccessorySlotEquipped(u32);

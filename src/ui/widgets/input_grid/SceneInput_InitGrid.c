@@ -1,5 +1,5 @@
 #include "ui/widgets/scene_input_navigation.h"
-void SceneInput_InitGrid(struct SceneInputGridView *grid, u32 kind, u32 x, u32 y, u32 flags)
+void SceneInput_InitGrid(struct SceneInputGrid *grid, u32 kind, u32 x, u32 y, u32 flags)
 {
     grid->kind = kind;
     SceneInput_SetGridFlags(grid, flags);

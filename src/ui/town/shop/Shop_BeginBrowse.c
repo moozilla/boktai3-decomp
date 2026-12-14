@@ -1,5 +1,5 @@
 #include "ui/town/shop_states.h"
-void Shop_BeginBrowse(struct ShopControlView *panel)
+void Shop_BeginBrowse(struct Shop *panel)
 {
     panel->interactionFlags = SHOP_UI_REDRAW_GRID;
     if (panel->pageCount > 1)

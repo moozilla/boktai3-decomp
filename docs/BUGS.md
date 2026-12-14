@@ -61,7 +61,7 @@ a real console.
 | N10 | `ProximityVolume_TranslateBounds` | 0821FD3C | wild writes | staged only | none: stores land in BIOS or unmapped space |
 | N11 | `Otenko_EnterProjectedIdle` | 081D07D8 | NULL read | staged only | none |
 | N12 | `BgGfx_LoadTilemap`, `FloorTrapPool_FindByName` | 08216584 | BIOS word used as pointer | staged only | none |
-| N13 | `TutorialOtenko_BeginFadeAnimation` | 081E51A4 | NULL script cursor | staged only | none |
+| N13 | `TutorialOtenko_PaletteFadeFromScript` | 081E51A4 | NULL script cursor | staged only | none |
 | N14 | `PaletteTransition_UpdateChainWave` | 081D3C90 | out-of-range read | unknown | none: the GBA reads zeros |
 | N15 | `NidhoggrDuel_StartRequestedMove` | 0802AAF4 | out-of-range table bound (18 admitted, 18 entries) | no | none |
 | N16 | `Count_StartRequestedMove` | 080283BC | out-of-range table bound (40 admitted, 40 entries) | no (inferred) | none |
@@ -462,9 +462,9 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Reachable.** Staged only (`staged-effect-object-destroys`, `staged-scene-queries`).
   **Potential.** None.
 
-### N13. `TutorialOtenko_BeginFadeAnimation` (081E51A4): a missing script operand
+### N13. `TutorialOtenko_PaletteFadeFromScript` (081E51A4): a missing script operand
 
-* **GBA (verified, staged).** Commands 7F67 and 7F44 (`TutorialOtenko_BeginReverseFadeAnimation`,
+* **GBA (verified, staged).** Commands 7F67 and 7F44 (`TutorialOtenko_PaletteFadeBackFromScript`,
   081E5264) read a positional operand; without one `Script_GetPc` (0821AB18) returns 0 and
   `Script_DecodeOperand` (0821A6F0) decodes the BIOS at 00000000 (resource 32).
 * **Reachable.** Staged only: shipped scripts pass the resource, and replays of seven long

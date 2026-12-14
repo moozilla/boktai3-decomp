@@ -1,6 +1,6 @@
 #include "gba/io_reg.h"
 #include "ui/town/shop_tail.h"
-s32 Shop_TickActionSelection(struct ShopTail *p)
+s32 Shop_TickActionSelection(struct Shop *p)
 {
     SceneInputPanel_HighlightCompare(&p->display, p->highlight.colors);
     if (Shop_HandleClockShortcut(p))
@@ -25,7 +25,7 @@ s32 Shop_TickActionSelection(struct ShopTail *p)
                 break;
         }
     } else if (SceneInput_NavigateGrid(&p->grid)) {
-        p->interactionFlags |= 0x80;
+        p->interactionFlags |= SHOP_UI_REDRAW_INFO;
         Shop_UpdateModePrompt(p, 1);
     }
     return 0;

@@ -1,6 +1,6 @@
 #include "system/inventory/accessory.h"
 #include "ui/town/shop_panel.h"
-void Shop_PopulateAccessoryGrid(struct ShopPanel *panel)
+void Shop_PopulateAccessoryGrid(struct Shop *panel)
 {
     s32 row;
     struct ShopWidgetFlags *flagsBase;
@@ -10,9 +10,11 @@ void Shop_PopulateAccessoryGrid(struct ShopPanel *panel)
     s32 column;
     s32 slot;
     s32 kind;
-    AnimSprite_SelectGlyph(&panel->display.heading, &panel->display.widgetResource, 0x66);
+    AnimSprite_SelectGlyph(&panel->display.sprites[SCENE_PANEL_HEADING],
+                           &panel->display.widgetResource, 0x66);
     row = 0;
-    flagsBase = ((struct ShopFlagsView *)(void *)panel)->widgets;
+    /* The flags word of each panel sprite, stepped as an array of sprite-sized records. */
+    flagsBase = (void *)&panel->display.sprites[0].flags;
     for (; row <= 3; row++) {
         rowSlot = row * 4;
         for (column = 0; column <= 3; column++) {
@@ -21,7 +23,7 @@ void Shop_PopulateAccessoryGrid(struct ShopPanel *panel)
             slot = rowSlot + column;
             flagIndex = slot + 5;
             kind = *(gGameState->accessoryIds + slot);
-            animSprite = &panel->display.primary[slot];
+            animSprite = &panel->display.sprites[SCENE_PANEL_INVENTORY + slot];
             if ((s16)kind >= 0) {
                 flagsBase[flagIndex].flags &= ~1;
                 Anim_LoadKeyframe(animSprite, &panel->display.gridResource, (u16)(kind + 289), 1);
@@ -45,7 +47,7 @@ void Shop_PopulateAccessoryGrid(struct ShopPanel *panel)
         flagIndex = cursor + 21;
         offset = ((row << 3) + cursor) << 5;
         {
-            struct AnimSprite *base = panel->display.secondary;
+            struct AnimSprite *base = &panel->display.sprites[SCENE_PANEL_CATALOG];
             animSprite = (void *)(offset + (u32)base);
         }
         entry = (void *)(flagIndex * 0x60 + (u32)flagsBase);
@@ -69,7 +71,8 @@ void Shop_PopulateAccessoryGrid(struct ShopPanel *panel)
     }
     {
         struct GameState *state = gGameState;
-        struct ContactPosition *position = &panel->display.digits[0].position;
+        struct ContactPosition *position =
+            &panel->display.sprites[SCENE_PANEL_EQUIPPED_MARKS].position;
         struct ShopWidgetFlags *entry = &flagsBase[41];
         const s16 *equippedSlots = state->equippedAccessorySlots;
         for (slot = 0; slot < 4; slot++) {

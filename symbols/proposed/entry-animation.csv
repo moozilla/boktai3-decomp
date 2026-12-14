@@ -28,10 +28,10 @@ addr,name,confidence,evidence
 081E38C4,TutorialOtenkoPalette_BeginReverseFade,medium,Initialize the reverse palette transition.
 081E394C,TutorialOtenkoPalette_UpdateReverseFade,medium,Interpolate backward and enter the next controller phase.
 081E3B6C,TutorialOtenko_ProjectAndClampToScreen,medium,Project world coordinates and clamp to the display.
-081E3C60,TutorialOtenko_TryInteraction,medium,"Tentative: accept an interaction gated by facing, distance, height and input."
-081E3F38,TutorialOtenko_SelectNearestInteraction,medium,Select the closest eligible partner and update selection markers.
-081E692C,TutorialOtenko_MoveAlongCurveToRest,medium,Move to a rest point with a curved vertical component and advance animation.
-081E6E0C,TutorialOtenko_MoveAlongScriptedCurve,medium,Move toward the configured target with curved interpolation and animation.
-081EA1C0,TutorialOtenko_ConfigureFromScript,medium,"Read script options, position and initial animation mode."
+081E3C60,TutorialOtenkoMarker_TryActivate,medium,"Tentative: accept an interaction gated by facing, distance, height and input."
+081E3F38,TutorialOtenko_HighlightNearestMarker,medium,Select the closest eligible partner and update selection markers.
+081E692C,TutorialOtenko_FlyToRest,medium,Move to a rest point with a curved vertical component and advance animation.
+081E6E0C,TutorialOtenko_FlyToPoint,medium,Move toward the configured target with curved interpolation and animation.
+081EA1C0,TutorialOtenko_SetupFromScript,medium,"Read script options, position and initial animation mode."
 08213D10,InterruptsAndVideo_Initialize,medium,"Install IRQ handlers and clear video, sprite and palette memory."
 0821B084,GameState_SelectRamBase,medium,Select timer-jittered game-state storage and assign its region pointers.

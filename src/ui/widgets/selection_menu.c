@@ -96,20 +96,20 @@ u8 *SelectionMenu_GetIconPalette(s32 i)
     return gPaletteBankData + (i + 0x373) * 0x20;
 }
 
-void Presentation_SetActorIconFrame(struct SelectionMenu *p, struct AnimSprite *q, u8 *r)
+void Presentation_SetActorIconFrame(struct SelectionMenu *p, struct AnimSprite *sprite, u8 *entry)
 {
-    Anim_LoadKeyframe(q, &p->iconResource, *r + 0xf0, 0);
-    q->flags &= ~1;
+    Anim_LoadKeyframe(sprite, &p->iconResource, *entry + 0xf0, 0);
+    sprite->flags &= ~1;
 }
 
-void SelectionMenu_SetActorIcon(struct SelectionMenu *p, struct AnimSprite *q, u32 c)
+void SelectionMenu_SetActorIcon(struct SelectionMenu *p, struct AnimSprite *sprite, u32 slot)
 {
-    u8 *r = Inventory_GetEquipmentEntry(c);
-    if (*r != 0xff) {
-        Presentation_SetActorIconFrame(p, q, r);
-        q->flags &= ~1;
+    u8 *entry = Inventory_GetEquipmentEntry(slot);
+    if (*entry != 0xff) {
+        Presentation_SetActorIconFrame(p, sprite, entry);
+        sprite->flags &= ~1;
     } else {
-        q->flags |= 1;
+        sprite->flags |= 1;
     }
 }
 
@@ -251,23 +251,25 @@ void SelectionMenu_HandleHorizontalInput(struct SelectionMenu *p)
     }
 }
 
-void SelectionMenu_InitPanel(struct SelectionMenu *m)
+void SelectionMenu_InitPanel(struct SelectionMenu *menu)
 {
-    struct DisplaySequenceState a;
+    struct DisplaySequenceState sequence;
     struct ContactPosition position;
     void *res;
     ZeroFill8(&position);
-    AnimSprite_InitLinked(&m->panels[0], &m->panelResource, 0xB4, 0x10, 0, 0, 0x3C, &position);
-    AnimSprite_InitLinked(&m->panels[1], &m->panelResource, 0xB5, 0x10, 0, 0, 0x3C, &position);
+    AnimSprite_InitLinked(&menu->panels[0], &menu->panelResource, 0xB4, 0x10, 0, 0, 0x3C,
+                          &position);
+    AnimSprite_InitLinked(&menu->panels[1], &menu->panelResource, 0xB5, 0x10, 0, 0, 0x3C,
+                          &position);
     res = ScriptProc_Start(0x922E, 0x4BBF);
-    AnimData_Load(m->panelGraphics, 0x593A);
-    AnimData_SelectPaletteBank(m->panelGraphics, 0x1F7);
-    Sprite_Init(&m->panel, m->panelGraphics, 0x30);
-    Anim_RestartSequence(&a, res, 6, 0, 0);
-    DisplaySequence_StepSprite(&m->panel, &a);
-    m->panel.priority = 0;
-    m->panel.position.x = 8;
-    m->panel.position.y = 0x50;
+    AnimData_Load(menu->panelGraphics, 0x593A);
+    AnimData_SelectPaletteBank(menu->panelGraphics, 0x1F7);
+    Sprite_Init(&menu->panel, menu->panelGraphics, 0x30);
+    Anim_RestartSequence(&sequence, res, 6, 0, 0);
+    DisplaySequence_StepSprite(&menu->panel, &sequence);
+    menu->panel.priority = 0;
+    menu->panel.position.x = 8;
+    menu->panel.position.y = 0x50;
 }
 
 void SelectionMenu_InitCursors(struct SelectionMenu *p)
@@ -476,22 +478,22 @@ void SelectionMenu_StartAnimateChoice(struct SelectionMenu *p)
 
 void SelectionMenu_Back(struct SelectionMenu *p)
 {
-    struct AnimSprite *g = &p->cursors[1];
+    struct AnimSprite *cursor = &p->cursors[1];
     if (p->choiceCount) {
-        Sound_PlaySong(0xde);
-        Anim_LoadKeyframe(g, &p->panelResource, 0x4d, 0);
+        Sound_PlaySong(SE_MENU_CANCEL);
+        Anim_LoadKeyframe(cursor, &p->panelResource, 0x4d, 0);
         p->choiceCount--;
         AnimSprite_Hide(&p->icons[16 + p->choiceCount]);
         if (!p->choiceCount)
-            g->position.x = 16;
+            cursor->position.x = 16;
         else
-            g->position.x = 64;
-        g->position.y = 40;
+            cursor->position.x = 64;
+        cursor->position.y = 40;
         MessageWindow_SetBounds(2, 16, 30, 2);
         Presentation_UpdateActorGraphic(p, 0);
         SelectionMenu_SetCallback(p, SelectionMenu_Choose);
     } else {
-        Sound_PlaySong(0xde);
+        Sound_PlaySong(SE_MENU_CANCEL);
         SelectionMenu_SetCallback(p, SelectionMenu_Close);
     }
 }
@@ -516,8 +518,8 @@ void SelectionMenu_DrawStatistics(struct SelectionMenu *p)
 {
     s16 k2 = 10;
     int value;
-    int a;
-    int b;
+    int primaryValue;
+    int secondaryValue;
     SceneHud_DrawClock(p->statisticsPage);
     SceneHud_DrawNumericStatus(p->statisticsPage);
     value = gGameState->level;
@@ -527,16 +529,16 @@ void SelectionMenu_DrawStatistics(struct SelectionMenu *p)
         value = 0;
     }
     Text_DrawNumber(0, k2, 9, value, 33, 2, 15);
-    a = 0;
-    b = 0;
-    SceneInputPanel_GetEquippedValues(&a, &b, 0, 0);
-    if (b > 0) {
-        Text_DrawNumber(0, 9, 10, b, 33, 3, 15);
+    primaryValue = 0;
+    secondaryValue = 0;
+    SceneInputPanel_GetEquippedValues(&primaryValue, &secondaryValue, 0, 0);
+    if (secondaryValue > 0) {
+        Text_DrawNumber(0, 9, 10, secondaryValue, 33, 3, 15);
     } else {
         SceneHud_FillEmptyDigitRow(9, 10, 3);
     }
-    if (a > 0) {
-        Text_DrawNumber(0, 9, 11, a, 33, 3, 15);
+    if (primaryValue > 0) {
+        Text_DrawNumber(0, 9, 11, primaryValue, 33, 3, 15);
     } else {
         SceneHud_FillEmptyDigitRow(9, 11, 3);
     }

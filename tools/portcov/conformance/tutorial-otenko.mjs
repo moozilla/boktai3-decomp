@@ -4,18 +4,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { compare, loadMovie, playPort, playRom, verifySamples } from './movie.mjs';
 
-const CONTROLLER = 0x020003c8; // gScriptedActorController
+const CONTROLLER = 0x020003c8; // gTutorialOtenko
 const POSITION_FIELDS = [0xdf8, 0xdfa, 0xed0, 0xed2, 0xf5a]; // Sprite X/Y, target X/Y, packed mode/phase.
 const FIELDS = [...POSITION_FIELDS.map(offset => [offset, 2, CONTROLLER]), [0xf50, 4, CONTROLLER]];
-const CURVE = 0x081e6e0c; // TutorialOtenko_MoveAlongScriptedCurve
+const CURVE = 0x081e6e0c; // TutorialOtenko_FlyToPoint
 const SCRIPT_CALL = 0x0821ad08;
 const CURVE_RETURN = 0x081e70fd; // Thumb return from the curve's completion script call.
 const EVENTS = [
-  ['create', 0x081ea730], // TutorialOtenko_EnsureController
-  ['start', 0x081e4fb0], // TutorialOtenko_BeginScriptedCurve
+  ['create', 0x081ea730], // TutorialOtenko_GetOrCreate
+  ['start', 0x081e4fb0], // TutorialOtenko_FlyToFromScript
   ['curve', CURVE],
-  ['land', 0x081e46a0], // TutorialOtenko_BeginAnimationPhaseThree
-  ['destroy', 0x081e9de4], // TutorialOtenko_DestroyController
+  ['land', 0x081e46a0], // TutorialOtenko_GrinFromScript
+  ['destroy', 0x081e9de4], // TutorialOtenko_Destroy
 ];
 
 function describeCurve(events, watch) {

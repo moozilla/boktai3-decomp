@@ -1,5 +1,5 @@
 #include "ui/town/shop_states.h"
-void Shop_BeginPurchaseConfirmation(struct ShopControlView *panel)
+void Shop_BeginPurchaseConfirmation(struct Shop *panel)
 {
     SceneInput_SaveSelection(&panel->grid);
     panel->interactionFlags = 0x14;
@@ -11,21 +11,20 @@ void Shop_BeginPurchaseConfirmation(struct ShopControlView *panel)
             const void *message = panel->itemText;
             SceneInputPanel_ShowDescription(
                 panel, 0, message,
-                ((struct ShopCatalogView *)panel)
-                    ->entries[panel->grid.savedSelection - 16 + panel->page * 8]);
+                panel->catalog[panel->grid.savedSelection - 16 + panel->page * 8]);
             break;
         }
         case 2: {
             const void *message = panel->accessoryText;
             SceneInputPanel_ShowDescription(
                 panel, 0, message,
-                ((struct ShopCatalogView *)panel)
-                    ->entries[panel->grid.savedSelection - 16 + panel->page * 8]);
+                panel->catalog[panel->grid.savedSelection - 16 + panel->page * 8]);
             break;
         }
     }
     Shop_UpdateModePrompt(panel, 2);
-    SceneInput_BeginChoice(&panel->display.prompt, &panel->display.widgetResource,
-                           &panel->choiceValue, 1, &panel->choiceBlink);
+    SceneInput_BeginChoice(&panel->display.sprites[SCENE_PANEL_PROMPT],
+                           &panel->display.widgetResource, &panel->choiceSelection, 1,
+                           &panel->choiceBlink);
     Shop_SetControllerCallback(panel, Shop_TickPurchaseConfirmation);
 }

@@ -1,12 +1,12 @@
 #include "ui/town/shop_lifecycle.h"
 s32 SceneInputPanel_AdjustSlidingY(struct AnimSprite *, s32, u16);
-void Shop_BeginAlternateAccessorySelection(struct ShopTail *);
-s32 Shop_TickDiscardFeedback(struct ShopTail *p)
+void Shop_ResumeDiscardSelection(struct Shop *);
+s32 Shop_TickDiscardFeedback(struct Shop *p)
 {
     SceneInputPanel_ResetHighlights(&p->display, &p->highlight);
     if (p->frame == 0)
         Sound_PlaySong(270);
-    if (SceneInputPanel_AdjustSlidingY(&p->display.buttons[3], 104, p->frame))
-        Shop_BeginAlternateAccessorySelection(p);
+    if (SceneInputPanel_AdjustSlidingY(&p->display.sprites[SCENE_PANEL_BUTTONS + 3], 104, p->frame))
+        Shop_ResumeDiscardSelection(p);
     return 0;
 }

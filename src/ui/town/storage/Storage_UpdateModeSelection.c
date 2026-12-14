@@ -14,7 +14,7 @@ struct StorageCategoryMenu {
     u8 category;
     u8 unknown1755[3];
     u8 categoryKinds[8];
-    struct SceneInputGridView grid;
+    struct SceneInputGrid grid;
     u8 unknown1790[0x38];
     u16 colors[16];
 };
@@ -22,9 +22,9 @@ void Storage_SetInteractionMode(struct StorageCategoryMenu *, u8);
 void Sound_PlaySong(u32);
 void Storage_SetCategoryPalette(struct StorageCategoryMenu *, u16 *);
 void Storage_BeginCategoryMode(struct StorageCategoryMenu *, u32);
-u32 SceneInput_NavigateGrid(struct SceneInputGridView *);
+u32 SceneInput_NavigateGrid(struct SceneInputGrid *);
 void Storage_RefreshCategoryWidgets(struct StorageCategoryMenu *);
-void Storage_UpdateCursorPosition(struct SceneInputGridView *, void *);
+void Storage_UpdateCursorPosition(struct SceneInputGrid *, void *);
 void Storage_UpdateModeSelection(struct StorageCategoryMenu *p)
 {
     Storage_SetInteractionMode(p, 1);

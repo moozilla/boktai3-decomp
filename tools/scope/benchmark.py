@@ -17,7 +17,7 @@ import tempfile
 import time
 
 
-TUTORIAL = "TutorialOtenko_ConfigureInteractionChildFromScript"
+TUTORIAL = "TutorialOtenko_PlaceMarkerFromScript"
 COMMANDS = {"diff": [], "inverse": ["inverse"], "probe": ["probe"], "why": ["why", "all"]}
 
 

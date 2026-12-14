@@ -1,7 +1,7 @@
 #include "global.h"
 #include "ui/widgets/scene_input_navigation.h"
-void Storage_SetGridFlags(struct SceneInputGridView *, u32);
-void Storage_InitSelectionGrid(struct SceneInputGridView *grid, u32 kind, u32 x, u32 y, u32 flags)
+void Storage_SetGridFlags(struct SceneInputGrid *, u32);
+void Storage_InitSelectionGrid(struct SceneInputGrid *grid, u32 kind, u32 x, u32 y, u32 flags)
 {
     grid->kind = kind;
     Storage_SetGridFlags(grid, flags);

@@ -455,7 +455,7 @@ void PasswordMenu_Update(struct PasswordMenu *p)
     u8 *nameByte;
     s32 i;
     s32 code;
-    u32 a, b;
+    u32 alphabet, nameGlyphs;
     s32 playerValue;
     switch (p->state) {
         case 0:
@@ -527,10 +527,10 @@ void PasswordMenu_Update(struct PasswordMenu *p)
         case 1:
             PasswordMenu_BuildLabels(p);
             PasswordMenu_JoinTextRows(&p->text, text);
-            a = gSelectionMenuParameters.PBlock;
-            b = gSelectionMenuParameters.NBlock;
+            alphabet = gSelectionMenuParameters.PBlock;
+            nameGlyphs = gSelectionMenuParameters.NBlock;
             name = PlayerName_GetBuffer();
-            code = Password_DecodeEntry(text, a, b, name);
+            code = Password_DecodeEntry(text, alphabet, nameGlyphs, name);
             nameByte = PlayerName_GetBuffer();
             for (i = 0; i < 10; nameByte++, i++) {
                 if (*nameByte == 0 && i <= 8)
@@ -586,21 +586,21 @@ void PasswordMenu_Destroy(struct PasswordMenu *p)
     Anim_Remove(&p->widgets[0].sprite);
 }
 
-s32 PasswordMenu_Initialize(struct PasswordMenu *s)
+s32 PasswordMenu_Initialize(struct PasswordMenu *menu)
 {
     u32 layer;
     void *resource, *background;
     void *palette;
-    s->selection = 0;
-    s->unknown348 = 0;
-    s->position = 0;
-    s->verticalHistory = 0;
-    s->horizontalHistory = 0;
-    s->verticalRepeat = s->horizontalRepeat = 1;
-    s->state = 0;
-    PasswordMenu_LoadSelections(s);
+    menu->selection = 0;
+    menu->unknown348 = 0;
+    menu->position = 0;
+    menu->verticalHistory = 0;
+    menu->horizontalHistory = 0;
+    menu->verticalRepeat = menu->horizontalRepeat = 1;
+    menu->state = 0;
+    PasswordMenu_LoadSelections(menu);
     if (gSelectionMenuParameters.S)
-        s->selection = 0x41;
+        menu->selection = 0x41;
     Bg_ClearTilemap(0);
     BgGfx_LoadTilemapSimple(0, 0, 0, 0, 0);
     Bg_ClearTilemap(2);
@@ -608,41 +608,41 @@ s32 PasswordMenu_Initialize(struct PasswordMenu *s)
     Bg_ClearTilemap(3);
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     background = ScriptProc_Start(0xC091, 0x3536);
-    s->background = background;
+    menu->background = background;
     layer = 8;
     Bg_SetupLayers(2, 0, background, 0, 0, 1, &layer);
     BgGfx_LoadTilemapSimple(3, 0, 0, 0, 0);
     palette = ((struct PasswordMenuPalette *)ScriptProc_Start(0x92B3, 0x204))->colors;
     CpuSet(palette, gBgPaletteBuffer, 0x100);
     resource = ScriptProc_Start(0xCB05, 0xE2AB);
-    ResourceHeader_Relocate(&s->widgets[0].resource, resource);
-    AnimSprite_InitLinked(&s->widgets[0].sprite, &s->widgets[0].resource, 0x39, 0x10, 0, 0, 0, 0);
-    ResourceHeader_Relocate(&s->widgets[1].resource, resource);
-    AnimSprite_InitLinked(&s->widgets[1].sprite, &s->widgets[1].resource, 0x16, 0x10, 0, 0, 0, 0);
-    ResourceHeader_Relocate(&s->widgets[2].resource, resource);
-    AnimSprite_InitLinked(&s->widgets[2].sprite, &s->widgets[2].resource, 0x18, 0x10, 0, 0, 0, 0);
-    ResourceHeader_Relocate(&s->widgets[3].resource, resource);
-    AnimSprite_InitLinked(&s->widgets[3].sprite, &s->widgets[3].resource, 0x32, 0x10, 0, 0, 0, 0);
-    s->savedKeyPalette = s->widgets[1].sprite.palette;
-    CpuSet(s->savedKeyPalette, s->keyColors, 0x10);
-    s->widgets[1].sprite.palette = s->keyColors;
-    s->widgets[2].sprite.palette = s->keyColors;
-    s->widgets[1].sprite.paletteBank = 0xE000;
-    s->widgets[2].sprite.paletteBank = 0xE002;
+    ResourceHeader_Relocate(&menu->widgets[0].resource, resource);
+    AnimSprite_InitLinked(&menu->widgets[0].sprite, &menu->widgets[0].resource, 0x39, 0x10, 0, 0, 0, 0);
+    ResourceHeader_Relocate(&menu->widgets[1].resource, resource);
+    AnimSprite_InitLinked(&menu->widgets[1].sprite, &menu->widgets[1].resource, 0x16, 0x10, 0, 0, 0, 0);
+    ResourceHeader_Relocate(&menu->widgets[2].resource, resource);
+    AnimSprite_InitLinked(&menu->widgets[2].sprite, &menu->widgets[2].resource, 0x18, 0x10, 0, 0, 0, 0);
+    ResourceHeader_Relocate(&menu->widgets[3].resource, resource);
+    AnimSprite_InitLinked(&menu->widgets[3].sprite, &menu->widgets[3].resource, 0x32, 0x10, 0, 0, 0, 0);
+    menu->savedKeyPalette = menu->widgets[1].sprite.palette;
+    CpuSet(menu->savedKeyPalette, menu->keyColors, 0x10);
+    menu->widgets[1].sprite.palette = menu->keyColors;
+    menu->widgets[2].sprite.palette = menu->keyColors;
+    menu->widgets[1].sprite.paletteBank = 0xE000;
+    menu->widgets[2].sprite.paletteBank = 0xE002;
     resource = ScriptProc_Start(0xCB05, 0x530D);
-    ResourceHeader_Relocate(&s->widgets[4].resource, resource);
-    AnimSprite_InitLinked(&s->widgets[4].sprite, &s->widgets[4].resource, 0x8C, 0x10, 1, 0, 0, 0);
-    ResourceHeader_Relocate(&s->widgets[5].resource, resource);
-    AnimSprite_InitLinked(&s->widgets[5].sprite, &s->widgets[5].resource, 0x8D, 0x10, 0, 0, 0, 0);
-    s->widgets[4].sprite.flags &= ~1;
-    s->widgets[5].sprite.flags |= 1;
-    s->savedCursorPalette = s->widgets[5].sprite.palette;
-    CpuSet(s->savedCursorPalette, s->cursorColors, 0x10);
-    s->widgets[5].sprite.palette = s->cursorColors;
-    s->widgets[5].sprite.paletteBank = 0xE010;
-    Menu_StartFadeIn(s->fadeShift = 0);
-    PasswordMenu_UpdateKeyboardCursor(s);
-    PasswordMenu_BuildLabels(s);
+    ResourceHeader_Relocate(&menu->widgets[4].resource, resource);
+    AnimSprite_InitLinked(&menu->widgets[4].sprite, &menu->widgets[4].resource, 0x8C, 0x10, 1, 0, 0, 0);
+    ResourceHeader_Relocate(&menu->widgets[5].resource, resource);
+    AnimSprite_InitLinked(&menu->widgets[5].sprite, &menu->widgets[5].resource, 0x8D, 0x10, 0, 0, 0, 0);
+    menu->widgets[4].sprite.flags &= ~1;
+    menu->widgets[5].sprite.flags |= 1;
+    menu->savedCursorPalette = menu->widgets[5].sprite.palette;
+    CpuSet(menu->savedCursorPalette, menu->cursorColors, 0x10);
+    menu->widgets[5].sprite.palette = menu->cursorColors;
+    menu->widgets[5].sprite.paletteBank = 0xE010;
+    Menu_StartFadeIn(menu->fadeShift = 0);
+    PasswordMenu_UpdateKeyboardCursor(menu);
+    PasswordMenu_BuildLabels(menu);
     return 0;
 }
 
@@ -670,15 +670,15 @@ void PasswordMenu_SetParametersFromScript(void)
 
 void *PasswordMenu_Create(void)
 {
-    void *r = Task_Create(0xb, sizeof(struct PasswordMenu));
-    if (r != 0) {
-        Task_SetCallbacks(r, PasswordMenu_Update, PasswordMenu_Destroy);
-        if (PasswordMenu_Initialize(r) < 0) {
-            Task_Kill(r);
+    void *task = Task_Create(0xb, sizeof(struct PasswordMenu));
+    if (task != 0) {
+        Task_SetCallbacks(task, PasswordMenu_Update, PasswordMenu_Destroy);
+        if (PasswordMenu_Initialize(task) < 0) {
+            Task_Kill(task);
             return 0;
         }
     }
-    return r;
+    return task;
 }
 
 // Names are tentative, based on the static state transitions and memory writes.

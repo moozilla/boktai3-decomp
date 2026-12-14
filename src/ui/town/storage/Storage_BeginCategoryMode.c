@@ -16,15 +16,15 @@ struct StorageCategoryMenu {
     u8 category;
     u8 unknown1755[3];
     u8 categoryKinds[8];
-    struct SceneInputGridView grid;
+    struct SceneInputGrid grid;
     u8 unknown1790[0x38];
     u16 colors[16];
 };
 void Storage_InitSlotMapping(struct StorageCategoryMenu *, s32);
 void Storage_RefreshCategoryWidgets(struct StorageCategoryMenu *);
 void Storage_RefreshSelectedItemDetails(struct StorageCategoryMenu *);
-void Storage_InitSelectionGrid(struct SceneInputGridView *, u32, u32, u32, u32);
-void Storage_UpdateCursorPosition(struct SceneInputGridView *, void *);
+void Storage_InitSelectionGrid(struct SceneInputGrid *, u32, u32, u32, u32);
+void Storage_UpdateCursorPosition(struct SceneInputGrid *, void *);
 void Storage_BeginCategoryBrowse(struct StorageCategoryMenu *);
 void Sound_PlaySong(u32);
 void MenuPanel_ShowDescription(struct StorageCategoryMenu *, s32, const void *, s32);

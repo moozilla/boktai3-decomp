@@ -11,7 +11,9 @@ struct StorageScreen {
     struct AnimSprite categorySlots[8];
     struct AnimSprite labels[3];
     struct AnimSpriteResource commonResource, storageResource;
-    struct SceneInputPair markers, glyphs;
+    struct SceneInputPair markers;
+    struct SceneInputGlyphPair glyphs;
+    u8 unknown172C[0x14];
     const void *text; /* message table */
     u8 unknown1744[8];
     u8 interactionMode, choiceState;

@@ -455,3 +455,24 @@ GROUP_OBJECTS_H,GUARD_EFFECTS_BAT_FLOCK_H,identifier,,Reviewed in-game owner,inc
 POOLED_INTERACTABLE_H,GUARD_OBJECTS_BREAKABLE_H,identifier,,Reviewed in-game owner,include/objects/breakable.h
 DIRECTIONAL_INTERACTION_H,GUARD_OBJECTS_DIRECTIONAL_CONTROLLER_H,identifier,,Reviewed in-game owner,include/objects/directional_controller.h
 EFFECT_EMITTER_H,GUARD_OBJECTS_STRIKE_CRYSTAL_H,identifier,,Reviewed in-game owner,include/objects/strike_crystal.h
+ShopActionView,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopTransitionView,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopActionFlagsView,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopScriptCatalog,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopControlView,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopCatalogView,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopHighlightView,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopCallbackView,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopLifecycleView,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopLifecycle,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopPanel,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopFlagsView,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopTail,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopRestoreView,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopCleanupView,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopInitTransitions,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopPageView,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopSwapView,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+ShopSaleView,Shop,struct,,"One layout for the shop task (0x1D24 bytes), recovered from every reader; the per-phase views overlapped only through a 0x134-byte catalog that is really 56 bytes.",src/ui/town/shop/
+SceneInputGridView,SceneInputGrid,struct,,"The same 48-byte selection grid: cursor names from the view, cells[9][4] from the grid (9 columns of 4 cells).",src/ui/
+SceneInputPanel.primary/secondary/...,SceneInputPanel.sprites,field,,"One array of 69 sprites indexed by enum SceneInputPanelSprite; the shop indexes it as sprites[5 + slot], which named arrays do not compile to.",src/ui/town/shop/

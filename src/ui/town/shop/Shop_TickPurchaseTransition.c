@@ -6,22 +6,18 @@ struct ShopPurchaseDescriptor {
     u32 prefix[3];
     u8 modifierA, unknownD[3], modifierB, unknown11[3], modifierC, unknown15[11];
 };
-struct ShopSwapView {
-    u8 unknown0[0x1AF0];
-    struct SceneInputPair pair;
-};
 s32 SceneInput_TickPairTransition(struct SceneInputPair *);
-void Shop_PrepareEquipmentDescriptor(struct ShopTail *, struct ShopPurchaseDescriptor *);
+void Shop_PrepareEquipmentDescriptor(struct Shop *, struct ShopPurchaseDescriptor *);
 void Inventory_SetEquipmentEntry(u32, struct ShopPurchaseDescriptor *);
 void Inventory_SetItemId(u32, s32);
 void Inventory_SetAccessoryEntry(u32, s32);
-s32 Shop_TickPurchaseTransition(struct ShopTail *p)
+s32 Shop_TickPurchaseTransition(struct Shop *p)
 {
     struct ShopPurchaseDescriptor descriptor;
-    struct ShopScriptCatalog *catalog = (struct ShopScriptCatalog *)p;
+    struct Shop *catalog = p;
     s32 category;
     SceneInputPanel_ResetHighlights(&p->display, &p->highlight);
-    if (SceneInput_TickPairTransition(&((struct ShopSwapView *)p)->pair)) {
+    if (SceneInput_TickPairTransition(&p->transition)) {
         category = p->category;
         switch (category) {
             case 0: {
@@ -60,7 +56,7 @@ s32 Shop_TickPurchaseTransition(struct ShopTail *p)
         }
         p->purchased = 1;
         Sound_PlaySong(0x111);
-        Shop_BeginAlternateSelection(p);
+        Shop_ResumeTradeSelection(p);
     }
     return 0;
 }

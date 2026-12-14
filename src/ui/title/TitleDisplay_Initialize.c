@@ -12,7 +12,7 @@ struct Params3D0Gfx {
 void TimeDisplay_InitBackgrounds(struct Display *);
 void TimeDisplay_InitAnimatedObjects(struct Display *);
 void TimeDisplay_SetSelectionKeyframe(struct Display *);
-void TutorialOtenko_HideAuxiliarySprites(struct Display *);
+void TimeDisplay_ShowPairedSprites(struct Display *);
 void BgGfx_LoadTilemapAtPosition(s32, s32, s32);
 void Menu_StartFadeIn(s32);
 
@@ -34,7 +34,7 @@ s32 TitleDisplay_Initialize(struct Display *p)
         BgGfx_LoadTilemapAtPosition(2, 0, 0);
         p->state = p->lastState = 8;
         TimeDisplay_SetSelectionKeyframe(p);
-        TutorialOtenko_HideAuxiliarySprites(p);
+        TimeDisplay_ShowPairedSprites(p);
     } else {
         p->selection = 0;
         p->state = p->lastState = 0;
