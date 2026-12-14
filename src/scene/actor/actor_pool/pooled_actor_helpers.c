@@ -65,24 +65,24 @@ void Actor_ClearPendingHit(struct PooledActor *actor)
     actor->attackFlags = 0;
 }
 
-void Actor_InitHitSensor(struct PooledActor *actor, void *a, void *b, void *fn)
+void Actor_InitHitSensor(struct PooledActor *actor, void *size, void *offset, void *callback)
 {
-    Collider_Init(&actor->hitSensor, 0, 0x2001, 0, 16, a, b);
+    Collider_Init(&actor->hitSensor, 0, 0x2001, 0, 16, size, offset);
     Collider_SetPosition(&actor->hitSensor, &actor->body.position, 0);
-    Collider_SetCallback(&actor->hitSensor, fn, actor);
-    Collider_SetAttackProperties(&actor->hitSensor, actor->attackProperty0, actor->attackProperty1,
-                                 actor->attackProperty3, actor->attackProperty4,
-                                 actor->attackProperty2);
+    Collider_SetCallback(&actor->hitSensor, callback, actor);
+    Collider_SetAttackProperties(&actor->hitSensor, actor->attackPower, actor->attackKnockback,
+                                 actor->attackRewardFlags, actor->attackReactionFlags,
+                                 actor->attackInvincibilityFrames);
     PooledActor_SetFlags(actor, 4);
 }
 
-void Actor_InitBodyCollider(struct PooledActor *actor, void *a, void *b, void *fn)
+void Actor_InitBodyCollider(struct PooledActor *actor, void *size, void *offset, void *callback)
 {
-    Collider_Init(&actor->bodyCollider, 0, 0x4001, 0, 16, a, b);
+    Collider_Init(&actor->bodyCollider, 0, 0x4001, 0, 16, size, offset);
     Collider_SetPosition(&actor->bodyCollider, &actor->body.position, 0);
-    Collider_SetCallback(&actor->bodyCollider, fn, actor);
-    Collider_SetBodyProperties(&actor->bodyCollider, actor->bodyProperty, actor->bodyProperty1,
-                               actor->bodyProperty2);
+    Collider_SetCallback(&actor->bodyCollider, callback, actor);
+    Collider_SetBodyProperties(&actor->bodyCollider, actor->bodyPower, actor->bodyReactionFlags,
+                               actor->bodyRewardFlags);
     Collider_Refresh(&actor->bodyCollider);
     PooledActor_SetFlags(actor, 8);
 }
@@ -155,9 +155,9 @@ void Actor_RefreshTarget(struct PooledActor *actor)
 
 void Actor_UpdateSelectedTarget(struct PooledActor *actor)
 {
-    struct ActorPoolManager *m = ActorPool_GetManager();
+    struct ActorPoolManager *manager = ActorPool_GetManager();
     int selected = 0;
-    if (m->updateSlot == actor->updateSlot)
+    if (manager->updateSlot == actor->updateSlot)
         selected = 1;
     if (selected) {
         if (actor->targetIndex >= 0)
