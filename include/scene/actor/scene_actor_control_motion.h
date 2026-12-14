@@ -29,14 +29,6 @@ struct SceneActorControlMotionState {
     struct ContactPosition vectors[3];
     struct ContactPosition storedPosition;
 };
-struct SceneActorControlPresetView {
-    u8 unknown0[0x284];
-    const void *preset284;
-};
-struct SceneActorControlGroundView {
-    u8 unknown0[0x2BE];
-    u16 ground;
-};
 static inline struct SceneActorControlMotionState *
 SceneActorControl_GetMotionState(struct ChaseActor *actor)
 {
