@@ -23,7 +23,7 @@ void Hresvelgr_UpdateAlternatingVolley(struct StateActor *state)
         struct ContactPosition pos;
         s32 i;
 
-        Hresvelgr_SetVolleyOrigin(&pos, &actor->position, &actor->shotOffsets[actor->side]);
+        Hresvelgr_SetVolleyOrigin(&pos, &actor->body.position, &actor->shotOffsets[actor->side]);
         Sound_PlaySong(0x3E2);
         for (i = 0; i < 4; i++) {
             s32 sample = Random_NextSample();

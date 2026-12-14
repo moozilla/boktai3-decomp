@@ -4,8 +4,6 @@
 
 extern s16 gSineTable[];
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, s32, s32, s32, s32);
-void Sound_PlaySong(u32);
-u8 Callback_InvokeActor(void *, void *);
 s32 Math_Atan2(s32, s32);
 static inline s32 Fixed_Truncate12(s32 v)
 {
@@ -45,30 +43,30 @@ void Ratatosk_UpdateProjectileVolley(struct Ratatosk *p, s32 tick)
     if (p->actionChanged) {
         p->actionChanged = 0;
         Ratatosk_SetFacing(p, p->requestedAngle);
-        SceneActors_StartDirectionalAnimation(p, p->animationData, p->animation, 17, 1, 4, 4);
+        SceneActors_StartDirectionalAnimation(p, &p->animation, &p->animationResource, 17, 1, 4, 4);
         p->actionCounter = 0;
     }
     switch (p->actionCounter) {
         case 0:
             if (tick > 9) {
-                SceneActors_StartDirectionalAnimation(p, p2->animationData, p2->animation, 18, 1, 4,
-                                                      4);
+                SceneActors_StartDirectionalAnimation(p, &p2->animation, &p2->animationResource, 18,
+                                                      1, 4, 4);
                 p2->actionCounter++;
             }
             break;
 
         case 1:
             if (tick > 33) {
-                SceneActors_StartDirectionalAnimation(p, p2->animationData, p2->animation, 19, 1, 4,
-                                                      4);
+                SceneActors_StartDirectionalAnimation(p, &p2->animation, &p2->animationResource, 19,
+                                                      1, 4, 4);
                 p2->actionCounter++;
             }
             break;
 
         case 2:
             if (tick > 36) {
-                SceneActors_StartDirectionalAnimation(p, p2->animationData, p2->animation, 20, 1, 4,
-                                                      4);
+                SceneActors_StartDirectionalAnimation(p, &p2->animation, &p2->animationResource, 20,
+                                                      1, 4, 4);
                 p2->actionCounter++;
             }
             break;
@@ -76,7 +74,7 @@ void Ratatosk_UpdateProjectileVolley(struct Ratatosk *p, s32 tick)
         case 3:
             if (tick > 42) {
                 struct ContactPosition *target = Player_GetEffectivePosition(0);
-                struct ContactPosition *anchor = &p2->anchor;
+                struct ContactPosition *anchor = &p2->animation.position;
                 u8 angle = Math_Atan2(target->x - anchor->x, target->z - anchor->z);
                 u8 facingAngle = (p->facing << 6) - 64;
                 s32 difference = facingAngle - angle;
@@ -93,7 +91,7 @@ void Ratatosk_UpdateProjectileVolley(struct Ratatosk *p, s32 tick)
                     angle |= facingAngle;
                 }
                 Vec_SetPolar(&delta, (u8)((p->facing << 6) - 64), 180);
-                Vec_Add(&spawn, &delta, &p2->anchor);
+                Vec_Add(&spawn, &delta, &p2->animation.position);
                 spawn.y += 200;
                 angle -= angleStep;
                 Sound_PlaySong(0x568);

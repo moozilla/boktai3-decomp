@@ -1,7 +1,6 @@
 #include "bosses/hresvelgr/hresvelgr_travel.h"
-#include "bosses/hresvelgr/offset_actor_layout.h"
 
-void Hresvelgr_UpdateSecondaryBehavior(struct OffsetActor *);
+void Hresvelgr_UpdateSecondaryBehavior(struct HresvelgrTravelActor *);
 static void (*sHresvelgrSecondaryModeHandlers[])() = {
     Hresvelgr_UpdateSecondaryBehavior,
 };

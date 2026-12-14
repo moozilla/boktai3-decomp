@@ -29,9 +29,9 @@ void Hresvelgr_UpdateRisingProjectile(struct HresvelgrTravelActor *actor)
         struct ContactPosition position;
         struct SceneVec delta;
         actor->changed = 0;
-        actor->facing = actor->targetHeading;
-        actor->facing4 = SceneFacing_FourWay(actor->facing);
-        actor->facing8 = SceneFacing_EightWay(actor->facing);
+        actor->body.direction = actor->targetHeading;
+        actor->facing4 = SceneFacing_FourWay(actor->body.direction);
+        actor->facing8 = SceneFacing_EightWay(actor->body.direction);
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 25, 2, 4);
         Anim_SetFrameDurationScale(&actor->animation, 112);
         CopyVector(&position, &actor->animation.position);
@@ -50,14 +50,15 @@ void Hresvelgr_UpdateRisingProjectile(struct HresvelgrTravelActor *actor)
             break;
         case 1:
             if (!action->frame) {
-                SetVector(&actor->target, saved->position.x, 832, saved->position.z);
+                SetVector(&actor->target, saved->body.position.x, 832, saved->body.position.z);
                 Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 4);
                 action->frame++;
             }
-            if (saved->position.y == actor->target.y)
+            if (saved->body.position.y == actor->target.y)
                 saved->finished = 1;
             else
-                saved->position.y = Math_StepTowardTarget(saved->position.y, actor->target.y, 4);
+                saved->body.position.y =
+                    Math_StepTowardTarget(saved->body.position.y, actor->target.y, 4);
             if (saved->pulse)
                 Sound_PlaySong(0x3d9);
             Hresvelgr_SetFlags(saved, 0x8000000);

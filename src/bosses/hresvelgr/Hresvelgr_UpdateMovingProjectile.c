@@ -6,9 +6,10 @@ struct HresvelgrFallingHandlers {
 };
 void Hresvelgr_ResetMotionState(struct HresvelgrFallingActor *);
 void Hresvelgr_UpdateFallingMotion(struct HresvelgrFallingActor *);
-void TimedEffect_UpdateShutdown(struct HresvelgrFallingActor *);
+void HresvelgrFallingActor_UpdateShutdown(struct HresvelgrFallingActor *);
 static const struct HresvelgrFallingHandlers sHresvelgrFallingHandlers = {
-    {Hresvelgr_ResetMotionState, Hresvelgr_UpdateFallingMotion, TimedEffect_UpdateShutdown}};
+    {Hresvelgr_ResetMotionState, Hresvelgr_UpdateFallingMotion,
+     HresvelgrFallingActor_UpdateShutdown}};
 
 void Hresvelgr_UpdateMovingProjectile(struct HresvelgrFallingActor *actor)
 {

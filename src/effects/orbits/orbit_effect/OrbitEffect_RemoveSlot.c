@@ -3,7 +3,7 @@
 #include "objects/sun_orb/sun_orb_effect.h"
 
 void Sound_StopSong(u32);
-void SceneDistance_ClearLinkedEntry(s32);
+void Ratatosk_ClearTargetActive(s32);
 void OrbitEffect_RemoveTrailSprites(struct OrbitEffect *);
 
 void OrbitEffect_RemoveSlot(struct OrbitEffectManager *manager, struct OrbitEffect *effect,
@@ -13,7 +13,7 @@ void OrbitEffect_RemoveSlot(struct OrbitEffectManager *manager, struct OrbitEffe
 
     manager->unk_EEC--;
     Sound_StopSong(0x564);
-    SceneDistance_ClearLinkedEntry(index);
+    Ratatosk_ClearTargetActive(index);
     OrbitEffect_RemoveTrailSprites(effect);
     effect->params.kind = 0;
     collider = &effect->collider;

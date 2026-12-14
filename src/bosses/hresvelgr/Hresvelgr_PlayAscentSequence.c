@@ -24,12 +24,12 @@ void Hresvelgr_PlayAscentSequence(struct HresvelgrTravelActor *actor)
                 Anim_SetFrameDurationScale(&actor->animation, 0x80);
                 state->frame = 1;
             }
-            if (actor->position.y > 0x1fff) {
+            if (actor->body.position.y > 0x1fff) {
                 Anim_SetFrameDurationScale(&actor->animation, 0x40);
                 ActionState_AdvanceState(state);
             } else {
                 s32 speed = 0x20;
-                ContactPosition_Set(&actor->velocity, 0, speed, 0);
+                ContactPosition_Set(&actor->body.motion, 0, speed, 0);
             }
             break;
         case 1:

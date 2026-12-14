@@ -2,11 +2,11 @@
 #include "bosses/ratatosk/ratatosk_particle.h"
 
 void Sprite_Remove(void *);
-void Ratatosk_ReleaseAnimatedParticle(struct RatatoskParticlePool *a, struct RatatoskParticle *b,
-                                      u32 n)
+void Ratatosk_ReleaseAnimatedParticle(struct RatatoskParticlePool *pool,
+                                      struct RatatoskParticle *particle, u32 slot)
 {
-    a->activeCount--;
-    b->sprite.flags |= 1;
-    Sprite_Remove(&b->sprite);
-    a->mask &= ~(1 << n);
+    pool->activeCount--;
+    particle->sprite.flags |= 1;
+    Sprite_Remove(&particle->sprite);
+    pool->mask &= ~(1 << slot);
 }

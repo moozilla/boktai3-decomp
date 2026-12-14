@@ -17,7 +17,7 @@ void Ratatosk_UpdateSunOrbRelocation(struct Ratatosk *p)
     struct ContactPosition far, near;
     if (Ratatosk_ConsumeActionEntry(p) == 1) {
         if (p->hasOrb == 1) {
-            Ratatosk_SetAnimation(q, 10);
+            Ratatosk_SetAnimation(q, RATATOSK_MOVE_CHAKRAM);
             p->sequence = 0;
             p->repeat = 0;
             p->waitTimer = 0;
@@ -27,7 +27,7 @@ void Ratatosk_UpdateSunOrbRelocation(struct Ratatosk *p)
                 if (!SunOrb_IsFadingOut(slot)) {
                     p->destination = *(struct ContactPosition *)SunOrb_GetPosition(slot);
                     p->duration = 32;
-                    Ratatosk_SetAnimation(q, 4);
+                    Ratatosk_SetAnimation(q, RATATOSK_MOVE_DASH);
                     p->sequence = 1;
                 } else {
                     p->sequenceDone = 1;
@@ -47,7 +47,7 @@ void Ratatosk_UpdateSunOrbRelocation(struct Ratatosk *p)
                     if (!SunOrb_IsFadingOut(slot)) {
                         p->destination = *(struct ContactPosition *)SunOrb_GetPosition(slot);
                         p->duration = 32;
-                        Ratatosk_SetAnimation(q, 4);
+                        Ratatosk_SetAnimation(q, RATATOSK_MOVE_DASH);
                         p->sequence = 1;
                     } else {
                         p->sequenceDone = 1;
@@ -69,7 +69,7 @@ void Ratatosk_UpdateSunOrbRelocation(struct Ratatosk *p)
         case 2: {
             s32 slot = Ratatosk_GetSelectedPointIndex();
             if (SunOrb_GetSlotState(slot) > 60) {
-                Ratatosk_SetAnimation(q, 13);
+                Ratatosk_SetAnimation(q, RATATOSK_MOVE_VANISH);
                 p->sequence = 3;
                 p->previousOrb = slot;
                 p->selectedPoint = -1;
@@ -97,7 +97,7 @@ void Ratatosk_UpdateSunOrbRelocation(struct Ratatosk *p)
                 OrbitEffect_ContractSlot(p->sunOrbs, p->previousOrb);
                 p->body.position = *(struct ContactPosition *)SunOrb_GetPositionFromManager(
                     p->sunOrbs, p->selectedPoint);
-                Ratatosk_SetAnimation(q, 14);
+                Ratatosk_SetAnimation(q, RATATOSK_MOVE_APPEAR);
                 p->sequence = 4;
             }
             break;
@@ -106,7 +106,7 @@ void Ratatosk_UpdateSunOrbRelocation(struct Ratatosk *p)
             if (q->actionFinished) {
                 Ratatosk_GetPlayerOffsetNearestSelf(p, &near);
                 p->destination = near;
-                Ratatosk_SetAnimation(q, 4);
+                Ratatosk_SetAnimation(q, RATATOSK_MOVE_DASH);
                 p->sequence = 5;
             }
             break;

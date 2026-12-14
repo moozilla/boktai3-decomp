@@ -18,18 +18,18 @@ s32 Ratatosk_ApplyDamageReaction(struct Ratatosk *p, s32 kind, s32 damage)
                 size.z = 32;
                 DamageNumberDisplay_Show(&p->hurtCollider, damage, 0, &p->body.position, &size, 1);
             }
-            Ratatosk_StartAction(p, 1, 0, 2);
+            Ratatosk_StartAction(p, RATATOSK_MODE_INACTIVE, 0, RATATOSK_INACTIVE_FLINCH);
             Ratatosk_StartReaction(p, Ratatosk_BeginDirectionalReaction, 16);
             break;
         case 2:
-            Ratatosk_StartAction(p, 1, 0, 3);
+            Ratatosk_StartAction(p, RATATOSK_MODE_INACTIVE, 0, RATATOSK_INACTIVE_FLINCH_RECOVERY);
             Ratatosk_StartReaction(p, Ratatosk_UpdateDirectionalRecovery, 17);
             p->targetAngle = body->direction;
             break;
         case 1:
             p->targetAngle = p->player->unk2D;
             Ratatosk_SetFlags(p, 2);
-            Ratatosk_StartAction(p, 1, 0, 1);
+            Ratatosk_StartAction(p, RATATOSK_MODE_INACTIVE, 0, RATATOSK_INACTIVE_WAIT);
             Ratatosk_StartReaction(p, Ratatosk_UpdateDefeatSequence, 15);
             break;
     }

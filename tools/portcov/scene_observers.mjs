@@ -998,7 +998,7 @@ export const sceneObservers = {
       { name: `shot${i}Flags`, chain: [0x020001e8, 0x24 + 0x1c0 * i], bytes: 4, read: 'readUInt32LE' },
     ]),
   ],
-  // Ratatosk's orbit attack (attack phase 5, Ratatosk_UpdatePlayerOrbitAttack) with Django caught
+  // Ratatosk's orbit attack (attack phase 5, Ratatosk_UpdatePuppeteer) with Django caught
   // (pilot ratatosk-orbit-struggle): Ratatosk's phase (+0xae), sequence (+0x180), health (+0x94),
   // hitTimer (+0xe74), previousAngle (+0xe8a), ended (+0xe8c), waitTimer (+0xede) and orbit center
   // (+0xe64/+0xe68); Django's life, x/z, tether mode and phase (+0x457/+0x458, 0x19 while held,
@@ -1020,7 +1020,7 @@ export const sceneObservers = {
   ],
   // Ratatosk's damage reactions under Dark Fang bites (pilot ratatosk-dark-fang-reaction): the
   // behavior mode (+0xac: 1 inactive after a bite, Ratatosk_ApplyDamageReaction), its state index
-  // (+0xad) and phase (+0xae: inactive 2 is Ratatosk_UpdateTimedState16), the requested reaction
+  // (+0xad) and phase (+0xae: inactive 2 is Ratatosk_UpdateFlinch), the requested reaction
   // (+0xaa), reaction state (+0xab), finished (+0xaf), action entry (+0xb0), changed (+0xb1),
   // reaction phase and timer (+0xa2, +0xa4), callback frame (+0x90), action timer (+0xc4),
   // health (+0x94) and flags (+0x9c); Django's life, tether mode and phase.
@@ -1141,7 +1141,7 @@ export const sceneObservers = {
   // Hresvelgr's action state (gHresvelgr, EWRAM pointer 0x020005ac; struct HresvelgrTravelActor):
   // health (+0x94), the words at +0xa8 (facings, requested and current animation) and +0xac
   // (action mode, index, phase, finished), the action timer (+0xc4) and callback (+0x100), which
-  // the action updates such as ActorAction_WaitThenChangeBehavior write; with Django's life.
+  // the action updates such as Hresvelgr_WaitThenChangeBehavior write; with Django's life.
   'hresvelgr-action-v1': [
     scene,
     { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },

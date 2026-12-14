@@ -23,7 +23,8 @@ void Hresvelgr_UpdateRandomVolleyPhase(struct HresvelgrTravelActor *actor, s32 f
             s32 duration;
             s32 index = actor->phaseFrame >> 2;
 
-            Hresvelgr_SetVolleyOrigin(&pos, &actor->position, &actor->shotOffsets[actor->side]);
+            Hresvelgr_SetVolleyOrigin(&pos, &actor->body.position,
+                                      &actor->shotOffsets[actor->side]);
             pos.y = actor->origin->y + 128;
 
             spacing = (Random_NextSample() >> 3) % 32 + 64;

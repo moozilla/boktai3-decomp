@@ -8,7 +8,7 @@ void Hresvelgr_SetAnimation(void *, void *, void *, s32, s32, s32);
 void Sound_PlaySong(u32);
 s32 Callback_InvokeActor(void *, void *);
 s32 SolarRoot_FindNearestActiveEntry(void *, struct SceneVec *, struct SceneVec *);
-s32 ColliderActor_SetTargetPosition(struct HresvelgrTravelActor *, struct SceneVec *);
+s32 Hresvelgr_SetTargetPosition(struct HresvelgrTravelActor *, struct SceneVec *);
 s32 Hresvelgr_UpdateTravel(struct HresvelgrTravelActor *);
 void Anim_SetFrameDurationScale(void *, u32);
 void SolarRoot_ResetEntryCooldown(void *, s32);
@@ -20,10 +20,10 @@ void Hresvelgr_UpdateHazardVisit(struct HresvelgrTravelActor *actor)
     if (actor->changed) {
         actor->changed = 0;
         gHresvelgrHazardIndex =
-            SolarRoot_FindNearestActiveEntry(actor->hazards, &actor->position, &actor->target);
+            SolarRoot_FindNearestActiveEntry(actor->hazards, &actor->body.position, &actor->target);
         if (gHresvelgrHazardIndex >= 0) {
             Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 4);
-            ColliderActor_SetTargetPosition(actor, &actor->target);
+            Hresvelgr_SetTargetPosition(actor, &actor->target);
             actor->phase = 0;
             actor->phaseFrame = 0;
         } else {

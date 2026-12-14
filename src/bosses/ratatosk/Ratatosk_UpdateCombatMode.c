@@ -7,7 +7,6 @@ static void (*sRatatoskCombatModeHandlers[])(struct Ratatosk *) = {
     Ratatosk_UpdateAttackSelection,
 };
 s32 Ratatosk_ProcessDefeatState(struct Ratatosk *);
-s32 Callback_InvokeActor(void *, void *);
 
 void Ratatosk_UpdateCombatMode(struct Ratatosk *p)
 {

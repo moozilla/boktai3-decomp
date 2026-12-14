@@ -1531,7 +1531,7 @@
    "blob": "9a80b67aeccf495f5c2cbb4362ab6f321157f615",
    "content": "744ef2187d7521a4be5f5c0e6087c4088c62a9325d9d966d819698f518a9620a",
    "notShown": [
-    "ActorAction_WaitThenChangeBehavior"
+    "Hresvelgr_WaitThenChangeBehavior"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
@@ -1539,13 +1539,13 @@
   "pilot-hresvelgr-dark-fang-actions": {
    "blob": "e985048b3cf23c07c30564eb907555724be61ed3",
    "content": "70e3f41eb37af138e5d6acd462fedadd70e2d166eb32c6de9beeba0d8b5eda60",
-   "reason": "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,172 agreed. Bank 0023: the first 1,206 polls of pilot-hresvelgr-dark-fang's input (replayed() prefix) with observer hresvelgr-action-v1. Damage 0, no life gain: the prefix ends before the bite's drain (+75 at 1207). Accepted under row 23's prefix rule: the prefix passes every rule by itself, and what it cuts off is a connected bite's drain, which row 23 (b) would allow anyway. Partial: pass, ROM match, 1,172 agreed; 1 newly agreed. Stub: ActorAction_WaitThenChangeBehavior shown (outcome:animation@1175, 16 hits).",
+   "reason": "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,172 agreed. Bank 0023: the first 1,206 polls of pilot-hresvelgr-dark-fang's input (replayed() prefix) with observer hresvelgr-action-v1. Damage 0, no life gain: the prefix ends before the bite's drain (+75 at 1207). Accepted under row 23's prefix rule: the prefix passes every rule by itself, and what it cuts off is a connected bite's drain, which row 23 (b) would allow anyway. Partial: pass, ROM match, 1,172 agreed; 1 newly agreed. Stub: Hresvelgr_WaitThenChangeBehavior shown (outcome:animation@1175, 16 hits).",
    "verdict": "pass"
   },
   "pilot-hresvelgr-first-gust": {
    "blob": "c013618452abdc756a0b0114d0c0edf6a6da0254",
    "content": "6ed95b670d74696aeb9d93d93ccbb44646f0d4700d2cc06eab546df0924b7683",
-   "reason": "Re-review 7 2026-12-09 (wk-rereview7), sample audit of a recipe never judged before. Both samples are identical (scene 3588, player life 145, Hresvelgr HP 1019); the claim is that play avoids damage through the first gust. That differs from the no-input control, so the play matters, but a boss that never travels or releases its gust gives the same samples. None of the four functions this recipe alone credits (Hresvelgr travel to the nearest point, its effect release, path snapping, the extended animation sequence) has a sampled effect; Hresvelgr position is not sampled. All four are withheld. Stub test 2026-12-09 (ledger9): notShown set from measurement (0 withheld; lifted, shown by a stub: Hresvelgr_PlayNearestPointTravel, Hresvelgr_ReleaseEffect, OffsetActor_UpdateExtendedAnimationSequence, Path_SnapToNearestPoint).",
+   "reason": "Re-review 7 2026-12-09 (wk-rereview7), sample audit of a recipe never judged before. Both samples are identical (scene 3588, player life 145, Hresvelgr HP 1019); the claim is that play avoids damage through the first gust. That differs from the no-input control, so the play matters, but a boss that never travels or releases its gust gives the same samples. None of the four functions this recipe alone credits (Hresvelgr travel to the nearest point, its effect release, path snapping, the extended animation sequence) has a sampled effect; Hresvelgr position is not sampled. All four are withheld. Stub test 2026-12-09 (ledger9): notShown set from measurement (0 withheld; lifted, shown by a stub: Hresvelgr_PlayNearestPointTravel, Hresvelgr_ReleaseEffect, Hresvelgr_UpdateTravelBurstSequence, Path_SnapToNearestPoint).",
    "verdict": "pass"
   },
   "pilot-item-shop-move-and-discard": {
@@ -1984,7 +1984,7 @@
    "blob": "c2438146010f084c123de1aae06e5f3f334b6741",
    "content": "5172ee350b226b29f4cf8896c12993f05b555a2dd6bdc2abafa314c2edff6168",
    "notShown": [
-    "Ratatosk_UpdateTimedState16"
+    "Ratatosk_UpdateFlinch"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
@@ -1992,7 +1992,7 @@
   "pilot-ratatosk-dark-fang-reaction": {
    "blob": "664e2389ea90b078333558e800476a6f24c9cdc6",
    "content": "887ce94f80a93a992159c428e36fe3d73739008da2dd1d579f3935293af51747",
-   "reason": "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,316 agreed. Bank 0065 on the unchanged battery: the first volley, transformWhenSafe, Dark Fang via lookaheadFight until three bites put Ratatosk in inactive state 2. Damage 0. Policy drain 3 / +129 under row 23 (b): the take has 1 drain gain (+38, life capped at 410) against 3 connected Dark Fang strikes; no other class. 9 strikes, 9 connected. Partial: pass, ROM match, 1,316 agreed; 1 newly agreed. Stub: Ratatosk_UpdateTimedState16 shown (outcome:animation@2055, 492 hits).",
+   "reason": "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,316 agreed. Bank 0065 on the unchanged battery: the first volley, transformWhenSafe, Dark Fang via lookaheadFight until three bites put Ratatosk in inactive state 2. Damage 0. Policy drain 3 / +129 under row 23 (b): the take has 1 drain gain (+38, life capped at 410) against 3 connected Dark Fang strikes; no other class. 9 strikes, 9 connected. Partial: pass, ROM match, 1,316 agreed; 1 newly agreed. Stub: Ratatosk_UpdateFlinch shown (outcome:animation@2055, 492 hits).",
    "verdict": "pass"
   },
   "pilot-ratatosk-first-volley": {
@@ -2029,10 +2029,10 @@
     "DisplayAnimation_SetPalette",
     "Projectile_SetTrackingTarget",
     "Ratatosk_FireTrackingShot",
-    "SceneActors_FireTrackingProjectileSpread",
+    "Ratatosk_FireTrackingShotSpread",
     "SunOrb_CreatePlayerTargeted"
    ],
-   "reason": "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: not measurable, the running copy's ROM schedule does not settle on this long run (the port's solar syncs leave the ROM's late; the comparison stops at the lag-VBlank schedule before any sample); the recipe chooses no clock setting, so row 17 itself does not apply. Bank 0061 on the unchanged battery; button input only (to CD23, A at each message) through cutscene 107 back to 5994 at story 168. Damage 0, no life gain. Cutscene 107's two Player.motion38_to dashes are set apart as scripted strikes (frames 4633 and 5034, gEngineFlags 0x200, no B/R/L read in the 30 frames before: row 23 (a)). Partial ledger: pass, ROM match, 1,511 entries, 1,472 agreed; 26 newly agreed (17 none, 9 staged). Stubs rerun for all 26: 21 shown (all state), 5 not shown: DisplayAnimation_SetPalette, Projectile_SetTrackingTarget, Ratatosk_FireTrackingShot, SceneActors_FireTrackingProjectileSpread, SunOrb_CreatePlayerTargeted (the shot and spread end in a failed scene projectile pool, play27 section 2). Withheld: those 5.",
+   "reason": "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: not measurable, the running copy's ROM schedule does not settle on this long run (the port's solar syncs leave the ROM's late; the comparison stops at the lag-VBlank schedule before any sample); the recipe chooses no clock setting, so row 17 itself does not apply. Bank 0061 on the unchanged battery; button input only (to CD23, A at each message) through cutscene 107 back to 5994 at story 168. Damage 0, no life gain. Cutscene 107's two Player.motion38_to dashes are set apart as scripted strikes (frames 4633 and 5034, gEngineFlags 0x200, no B/R/L read in the 30 frames before: row 23 (a)). Partial ledger: pass, ROM match, 1,511 entries, 1,472 agreed; 26 newly agreed (17 none, 9 staged). Stubs rerun for all 26: 21 shown (all state), 5 not shown: DisplayAnimation_SetPalette, Projectile_SetTrackingTarget, Ratatosk_FireTrackingShot, Ratatosk_FireTrackingShotSpread, SunOrb_CreatePlayerTargeted (the shot and spread end in a failed scene projectile pool, play27 section 2). Withheld: those 5.",
    "verdict": "pass"
   },
   "pilot-sabata-dark-fang": {
@@ -3195,9 +3195,9 @@
    "blob": "d94e0f2f0802a79a9319947edf12fd44649297ee",
    "content": "f9b3a13f3a5a6d851b2e23880ca247e471754c56956c7842333a03faf0cd13f1",
    "notShown": [
-    "Collider_IgnoreCallback"
+    "Hresvelgr_IgnoreContact"
    ],
-   "reason": "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs and vblanks), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Hresvelgr HP and player life change by ordinary play (hp 1019 to 1011, life 220 to 215). Not shown: Collider_IgnoreCallback (empty; only that it is called could be shown, per re-review 2).",
+   "reason": "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs and vblanks), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Hresvelgr HP and player life change by ordinary play (hp 1019 to 1011, life 220 to 215). Not shown: Hresvelgr_IgnoreContact (empty; only that it is called could be shown, per re-review 2).",
    "verdict": "pass"
   },
   "reachability-item-shop-transactions": {
@@ -3900,26 +3900,26 @@
     "Ratatosk_FireTrackingShot",
     "Ratatosk_PlayAttachmentEffect",
     "Ratatosk_UpdateDecayingShake",
-    "Ratatosk_UpdateTriggerState35",
-    "SceneActor_BeginConditionalAnimation8",
-    "SceneActor_UpdateAnimation15Cycle",
-    "SceneActor_UpdateAnimation7Timer",
-    "SceneActor_UpdateAnimationDTimer",
-    "SceneActor_UpdateState13Then29Command",
-    "SceneActor_UpdateState15Command",
-    "SceneActor_UpdateState26Command",
-    "SceneActor_UpdateState27Command",
-    "SceneActor_UpdateState28AndReturnCommand",
-    "SceneActor_UpdateState2Command",
-    "SceneActor_UpdateState30AndRestartCommand",
-    "SceneActor_UpdateState32Command",
-    "SceneActor_UpdateState33Command",
-    "SceneActor_UpdateState34Command",
-    "SceneActor_UpdateState3Command",
-    "SceneActors_FireTrackingProjectileSpread",
-    "SceneActors_UpdateOrbitingParticleAnimation",
-    "SceneActors_UpdateTimedAnimationReset",
-    "SceneActors_UpdateTimedDirectionalAnimation"
+    "Ratatosk_CommandWhipSpin",
+    "Ratatosk_MoveRaiseRing",
+    "Ratatosk_MoveTwirl",
+    "Ratatosk_MoveLash",
+    "Ratatosk_MoveChakramPoseShort",
+    "Ratatosk_CommandVanishThenStand",
+    "Ratatosk_CommandDefeat",
+    "Ratatosk_CommandLash",
+    "Ratatosk_CommandRaiseRing",
+    "Ratatosk_CommandTwirlThenIdle",
+    "Ratatosk_CommandIdleEightWay",
+    "Ratatosk_CommandFadeShakeThenIdle",
+    "Ratatosk_CommandChakramPose",
+    "Ratatosk_CommandHurtPose",
+    "Ratatosk_CommandChakramPoseShort",
+    "Ratatosk_CommandStretch",
+    "Ratatosk_FireTrackingShotSpread",
+    "Ratatosk_MoveWhipSpinCutscene",
+    "Ratatosk_MoveHurtPose",
+    "Ratatosk_MoveChakramPose"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"

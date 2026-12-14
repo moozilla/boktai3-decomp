@@ -122,7 +122,7 @@ a real console.
 | D36 | `ActorPhase_UpdateAcceleratingTrail`, `Axe_UpdateDamageSpin` | 080F8010 | Axe trail tests for wrap before narrowing the angle | no (wrap sound branch) | none: audio |
 | D37 | `Sabata_UpdatePresentation` | 0817F9C0 | constant palette selector makes three restore branches unreachable | no (three alternative banks) | none: cosmetic |
 | D38 | `Armor_UpdatePartOrbit` | 0818CB30 | the orbit timer can only select the lunge | no (wave and spinning transitions) | none |
-| D39 | `ActorAction_PlayTetherSequence` | 0819D84C | the tether action skips the animation in state 3 | no (state 3) | none |
+| D39 | `Hresvelgr_UpdateTetherSequence` | 0819D84C | the tether action skips the animation in state 3 | no (state 3) | none |
 | D40 | `Vanargand_Init` | 081AE0C0 | the two intro modes' field assignments are overwritten | no (initial value 1 has no surviving use) | none |
 | D41 | `Vanargand_UpdatePartPairedStrike` | 081B1F74 | the paired strike bypasses three retained phases | no (verified in scene 6165) | none |
 | D42 | `WarpCircle_RaiseLift` and 3 more | 08052660 | unused warp circle raise, disabled and retract states | no | none |
@@ -404,7 +404,7 @@ that model the port agrees with the ROM everywhere these run.
 | `m4aMPlayStop` (and `MPlayStart`, `m4aSongNumStop`) | 082307A8 | ld 00000000, 00000034 | all 38 |
 | reverse-resistance code in `src/player/player_visuals.c` | | ld and st 00000452-55 | 21 recipes |
 | `Task_Kill` | 0821A0C0 | ld and st 00000012 | t77 poll 514 |
-| `SceneDistance_ClearLinkedEntry` | 081F33F0 | st 00000DF0 | ratatosk-pile-driver poll 13654 |
+| `Ratatosk_ClearTargetActive` | 081F33F0 | st 00000DF0 | ratatosk-pile-driver poll 13654 |
 | `FrameDisplay_GetCompactFrameIndex` | 08160380 | ld 00000000 | ratatosk-pile-driver poll 2068 |
 | `Shadow_UpdateTerrain` (with ShadowTerrain_CellIndex) | 08013458 | ld 00000000-04 | t77 poll 634468 |
 | `ActorSprite_InitPartDrawings` | 0811C9F8 | ld 00000044 | b29 poll 12751 |
@@ -585,10 +585,10 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   has 37 entries (0 reserved, 1 through 36).
 * **GBA (ROM instruction and data check).** The guard at +0x10 is `cmp r0, #0x24; bhi`. The
   table is at 08613E14; entry 37 is the next word, 081F71D9, the first entry of the following
-  table (`SceneActor_UpdateState29Command`, 081F71D8, in `sRatatoskScriptedStateHandlers`).
+  table (`Ratatosk_CommandStand`, 081F71D8, in `sRatatoskScriptedStateHandlers`).
   Request 37 would install that scripted-state handler as the reaction callback.
 * **Reachable.** Latent. Every writer of `actionAnimation` (+0xAA) in `src/bosses/ratatosk/`
-  stores a constant from 0 to 0x13, and the debug key cycle in `AnimationActor_ProcessKeys`
+  stores a constant from 0 to 0x13, and the debug key cycle in `Ratatosk_UpdateDebugMoveViewer`
   (081F7AA4) wraps after 36, which shows the authors' own bound.
 * **Port and potential.** Reject 37 (`> 0x23`) in a port that wants the fix; nothing shipped
   sends it. Same family as N15, N16, N18, N19.
@@ -1543,9 +1543,9 @@ sentinel.
   the separate falling-part action. No shipped effect from the unused
   selector cases is known.
 
-### D39. `ActorAction_PlayTetherSequence` (0819D84C): the tether action skips its fourth animation
+### D39. `Hresvelgr_UpdateTetherSequence` (0819D84C): the tether action skips its fourth animation
 
-* **Code.** `src/bosses/hresvelgr/ActorAction_PlayTetherSequence.c`
+* **Code.** `src/bosses/hresvelgr/Hresvelgr_UpdateTetherSequence.c`
   resets its behavior state to 0 on entry. States 0 and 1 advance
   to 1 and 2. When animation 0xD ends or a tether request is pending,
   state 2 goes directly to terminal state 4. State 3 would request
@@ -2924,7 +2924,7 @@ nothing happens.
   player already in sequence 0x18 is not moved to 0x19, and the follow-up calls fail; one already
   in 0x19 is restarted.
 * **GBA (measured, bugs16).** The ROM compares +0x457 with 0x18 (+0x2E). The only caller is
-  `Ratatosk_UpdatePlayerOrbitAttack`; in `pilot-ratatosk-orbit-struggle`,
+  `Ratatosk_UpdatePuppeteer`; in `pilot-ratatosk-orbit-struggle`,
   `bank0064-ratatosk-live` and `ratatosk-defeat` it runs once each with the player in sequence
   0x1D, so `Player_InitState25` runs, and the follow-ups (`Player_ApplyInterpolatedMovement`,
   `Player_EndState25`) find 0x19 as they need. A player already in 0x18 at that moment was not

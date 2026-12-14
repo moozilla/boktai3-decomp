@@ -2,7 +2,6 @@
 #include "bosses/ratatosk/ratatosk.h"
 #include "ui/hud/scene_indicator.h"
 
-void Sound_PlaySong(u32);
 s32 Math_Atan2(s32, s32);
 void Collision_CalculateDamageResponse(struct ContactCollider *, struct ContactCollider *);
 void PlayerStats_AddContactHundredths(struct ContactCollider *, struct ContactCollider *, s32);
@@ -51,7 +50,7 @@ void Ratatosk_OnDamageCollision(struct ContactCollider *hit, struct ContactColli
         p->contactAttack = hit->statRewardFlags;
         contactFlags = hit->reactionFlags;
         p->contactFlags = contactFlags;
-        PlayerStats_AddContactHundredths(hit, response, p->healthRatio);
+        PlayerStats_AddContactHundredths(hit, response, p->contactHundredths);
         if (ContactCollider_TestReactionFlags(hit, 8))
             owner->motionFlag = 1;
         if (hit->reactionFlags & 64) {
