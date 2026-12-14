@@ -33,7 +33,7 @@ struct TentacleBody {
     u16 returnCell;
     u16 routeHistory[6];
     struct SceneActorBody markedSegmentBody;
-    u16 attackFlags;
+    u16 attackFlags; /* 1 marked segment body live, 2 spread wind-up, 4 airborne: landing plays sound 0x3D4 */
     u8 wavePhase;
     u8 trailDelay; /* confidence=low: frames until the segment positions shift again */
     s8 oscillationDirection;

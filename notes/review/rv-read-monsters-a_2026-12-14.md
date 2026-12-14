@@ -9,7 +9,7 @@ order). Reviewer B takes golem, ivy, lun, slime, ghost, octopus, spider.
 
 ## Hand-off (keep current)
 
-Done: armor, vorn, skeleton, axe, mummy, dog. Next: dog, centipede; then the document test and the
+Done: all seven families. Next: dog, centipede; then the document test and the
 Crow/Bee claim. Method below; the measuring scripts live in `build/rv/` (not committed; recreate
 from the description if the worktree is gone).
 
@@ -37,6 +37,7 @@ from the description if the worktree is gone).
 | axe | KEEP AND FIX | Every attack, control chain and flag measured as documented; the two health thresholds were named backwards (`lowHealthThreshold` is the higher one) |
 | mummy | KEEP | Leap/throw choice, bomb timers, dodge and follow flags measured as named; one doc wording fix (bomb speed uses the larger axis) |
 | dog | KEEP | Leap, breath, retreat flags and variants measured as named; the rush timer only runs on the route (doc now says so) |
+| centipede | KEEP AND FIX | Segment loss, retreat/pursuit and spread chain measured as named; `attackFlags` 0x4 is "airborne, landing sound pending", not hit recovery (doc and header fixed) |
 
 ## Armor
 
@@ -216,3 +217,27 @@ renamed `zero` (`Dog_SelectRunProfile`): the same steering, still counted, under
 33 -> 33 is right: this family moved little). Read: `Dog_IsAttackReady`, `Dog_UpdateLeapLanding`,
 `Dog_UpdateRun`, `Dog_PlayWalkAnimation`, `Dog_OnBodyCollision`: readable; the walk and stand
 players keep `if (controlEntered != 0) controlEntered = 0;`, visible steering.
+
+## Centipede
+
+**Structure.** `probemem` on `Centipede_OnUpdate`: `attackFlags` (0x8D0), `hitReactionTimer`
+(0x8D6), `remainingSegments`/`healthPerSegment` (0x8EA/0x8EB) at agbcc's offsets; the
+per-segment layout (0x128 at 0x3D4) gives segment 0 status at 0x4D9. One layout.
+
+**Measured** (`pilot-white-forest-tarot-card`, `bank0029-axe-contact`):
+
+| Name | Result | Evidence |
+|---|---|---|
+| `Centipede_RecoverFromSegmentLoss`, `hitReactionTimer` 240 | TRUE | each hit: behavior 5, timer 240 |
+| `remainingSegments` = health / `healthPerSegment`, never below 2 | TRUE | 4 -> 3 (155/48) -> 2 (115), stays 2 at 75 and 35 |
+| behaviors 7 `UpdateRetreat`, 8 `UpdatePursuit`, 6 `UpdateSpreadWander` | TRUE | 7 then 8 after each hit; 6 before every spread |
+| controls 38 `SpreadWindup` (0x2), 39 `SpreadRelease`, 35/36/37 | TRUE | 38 for 30 frames with 0x2; 35 -> 36 -> 37 in phase 2 |
+| `attackFlags` 0x4 "hit recovery" | WRONG -> airborne | set at the lunge launch with no hit (`hitReactionTimer` 0) and on knockback; cleared on landing by `Centipede_ScatterSegmentOffsets` with sound 0x3D4 |
+
+**Linter** 119 -> 119, same kinds per file; the 28 changed lines spell segment statuses with
+`enum TentacleSegmentStatus` names.
+
+**Census**: hard->clean 3, minor->clean 3, hard->minor 5, minor->hard 2, clean->minor 1. Read:
+`Centipede_InitSegmentUpdateState`, `Centipede_ShiftSegmentTrail`, `Centipede_AdvanceMotionPhase`,
+`Centipede_UpdateRecoveryPace`, `CentipedeBody_GetDirectionFrame`: readable; `ShiftSegmentTrail`
+keeps a `char mask` helper parameter, a small visible oddity.

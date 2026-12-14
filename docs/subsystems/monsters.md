@@ -914,7 +914,21 @@ speed with sound 984 every 24 frames, 1/2 in the last 59 (Centipede_UpdateRecove
 Defeat removes every segment with a spark burst (Centipede_RemoveAllSegments).
 
 `attackFlags`: 0x1 marked segment body live (Centipede_ActivateMarkedSegment /
-Centipede_ReleaseMarkedSegmentBody), 0x2 spread attack (cleared by Centipede_ResetAtSavedPosition), 0x4 hit recovery.
+Centipede_ReleaseMarkedSegmentBody), 0x2 spread wind-up (set by CentipedeBody_UpdateSpreadWindup,
+cleared by the lunge, a hit or Centipede_ResetAtSavedPosition), 0x4 airborne: set when the lunge
+launches (CentipedeBody_BeginDirectedAttack) or a hit knocks it back, cleared on landing by
+Centipede_ScatterSegmentOffsets with sound 0x3D4. It is not the hit recovery, which is
+`hitReactionTimer`.
+
+#### Measured
+
+`pilot-white-forest-tarot-card` (240 health, 48 per segment) and `bank0029-axe-contact` (224,
+44); `probemem` on `Centipede_OnUpdate`. Each hit: behavior 5, `hitReactionTimer` 240, 0x4 for
+about 31 frames until the landing; `remainingSegments` 4 -> 3 at 155 health, 2 at 115, and still
+2 at 75 and 35 (never below 2). Between hits behaviors 7 (retreat) and 8 (pursuit). The spread:
+behavior 6, control 38 with 0x2 for 30 frames, 39; then either phase 2 controls 35 -> 36 (0x2
+replaced by 0x4 at launch, 0x4 cleared on landing) -> 37, or 39 held 182 frames and back to the
+route.
 
 #### Modder numbers
 
