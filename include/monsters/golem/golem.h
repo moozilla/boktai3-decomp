@@ -77,8 +77,9 @@ struct Golem {
     u16 pursuitFrames; /* frames spent rolling (written only) */
     /* Dash meter, 0 to 400: fills while an undazzled target is in view, faster the closer it is
      * (Golem_FillDashMeter); 400 (variant 0) or 200 (other variants) allows a dash
-     * (Golem_CanDash). A player touching it mid-roll adds 200 head-on or fills it from the
-     * side (Golem_OnAttackCollision). */
+     * (Golem_CanDash). A player contact adds 200 (head-on, during a dash, or when not
+     * rolling); a side contact mid-roll by an undazzled player fills it
+     * (Golem_OnAttackCollision). */
     u16 dashMeter;
     u16 windupFrames;   /* how long the roll windup lasts (Golem_UpdateRollWindup) */
     u8 facingQuadrant;  /* body direction in quarters, refreshed each frame */
