@@ -1,38 +1,38 @@
 #include "scene/actor/actor_attachment.h"
 
-void ActorAttachment_GetAction4Offset(s32 k, s32 *a, s32 *b, s32 d)
+void ActorAttachment_GetAction4Offset(s32 kind, s32 *x, s32 *y, s32 direction)
 {
-    switch (k) {
+    switch (kind) {
         case 0:
-            if (d == 0) {
-                *a = -12;
-                *b = 0;
+            if (direction == 0) {
+                *x = -12;
+                *y = 0;
             } else {
-                *a = 0;
-                *b = 0;
+                *x = 0;
+                *y = 0;
             }
             break;
         case 1:
-            if (d <= 3) {
-                if (d >= 0) {
-                    *a = -16;
-                    *b = -8;
+            if (direction <= 3) {
+                if (direction >= 0) {
+                    *x = -16;
+                    *y = -8;
                 }
             }
             break;
         case 2:
-            if (d == 0 || d == 3)
-                *a = 0;
+            if (direction == 0 || direction == 3)
+                *x = 0;
             else
-                *a = -8;
-            *b = -4;
+                *x = -8;
+            *y = -4;
             break;
         case 3:
-            if (d == 0 || d == 3)
-                *a = 0;
+            if (direction == 0 || direction == 3)
+                *x = 0;
             else
-                *a = -8;
-            *b = -4;
+                *x = -8;
+            *y = -4;
             break;
     }
 }
