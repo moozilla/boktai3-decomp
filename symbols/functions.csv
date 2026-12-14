@@ -4121,47 +4121,47 @@ addr,name,mode,confidence,source,notes
 080E986C,Mimic_Create,thumb,high,gcl-name,name from GCL key BEF5 ミミック (Mimic); registry callback
 080E98A4,Octopus_OnBodyContact,thumb,low,src-alias,Body collider callback that applies the shared contact reaction
 080E98B0,Octopus_OnAttackContact,thumb,low,src-alias,Attack collider callback with an empty implementation
-080E98B4,Octopus_UpdateActiveCollider,thumb,low,src-alias,
-080E990C,SceneActor_BeginReactionAnimation,thumb,low,src-alias,
+080E98B4,Octopus_UpdateActiveState,thumb,low,src-alias,
+080E990C,Octopus_Emerge,thumb,low,src-alias,
 080E99F4,Octopus_UpdateIdleState,thumb,low,src-alias,
-080E99F8,Octopus_ApplyHeldTargetDamage,thumb,low,src-alias,Octopus await-target control applies its held-player damage effect.
-080E9B8C,SceneActor_EndReactionAnimation,thumb,low,src-alias,
-080E9C20,Octopus_UpdateCaptureAttack,thumb,low,src-alias,
-080E9F88,SceneActorReaction_PlayEntry17,thumb,low,src-alias,
+080E99F8,Octopus_ShootAtTarget,thumb,low,src-alias,Octopus await-target control applies its held-player damage effect.
+080E9B8C,Octopus_Submerge,thumb,low,src-alias,
+080E9C20,Octopus_UpdateGrabAttack,thumb,low,src-alias,
+080E9F88,Octopus_RetractAfterGrab,thumb,low,src-alias,
 080EA064,Octopus_UpdateHold,thumb,low,src-alias,
 080EA410,Octopus_ThrowCapturedTarget,thumb,low,src-alias,
-080EA65C,Octopus_ReleaseCapturedTarget,thumb,low,src-alias,
+080EA65C,Octopus_SlamCapturedTarget,thumb,low,src-alias,
 080EAA48,Octopus_ReturnToRoutePoint,thumb,low,src-alias,
 080EAC7C,Octopus_UpdateStagger,thumb,low,src-alias,
 080EADD0,Octopus_UpdateDefeat,thumb,low,src-alias,
-080EB13C,Octopus_SetAnimationRefreshFlag,thumb,low,src-alias,Sets bit 4 in the animation component flags before behavior dispatch
+080EB13C,Octopus_DisableAttackCollider,thumb,low,src-alias,Sets bit 4 in the animation component flags before behavior dispatch
 080EB150,Octopus_UpdateBodyColliderPosition,thumb,low,src-alias,Positions the body collider from the actor position
-080EB168,SceneActorReaction_WaitHiddenForAdjacentTarget,thumb,low,src-alias,
-080EB298,SceneActorReaction_ReacquireAdjacentTarget,thumb,low,src-alias,
-080EB450,SceneActorReaction_AwaitTargetControl,thumb,low,src-alias,
-080EB58C,SceneActorReaction_WaitForAdjacentTarget,thumb,low,src-alias,
-080EB6E4,SceneActorReaction_RestoreAfterControl,thumb,low,src-alias,
-080EB800,Octopus_StartHoldControl,thumb,low,src-alias,
-080EB8B4,Octopus_ClearStateChangedFlag,thumb,low,src-alias,Clears the state change byte at offset 0x2B1 when set
+080EB168,Octopus_WaitHiddenForTarget,thumb,low,src-alias,
+080EB298,Octopus_EmergeThenGrab,thumb,low,src-alias,
+080EB450,Octopus_WatchForNearbyPlayer,thumb,low,src-alias,
+080EB58C,Octopus_WaitForAdjacentTarget,thumb,low,src-alias,
+080EB6E4,Octopus_SinkThenRest,thumb,low,src-alias,
+080EB800,Octopus_WaitForHold,thumb,low,src-alias,
+080EB8B4,Octopus_StayRetracted,thumb,low,src-alias,Clears the state change byte at offset 0x2B1 when set
 080EB8CC,Octopus_WaitThenResetPhase,thumb,low,src-alias,
-080EB920,Octopus_EnterThrowPhase,thumb,low,src-alias,
-080EB9C4,Octopus_EnterReleasePhase,thumb,low,src-alias,
-080EBA6C,Octopus_ClearAnimationRestartFlag,thumb,low,src-alias,Clears the pending animation restart byte at offset 0x2B1
+080EB920,Octopus_WaitThenThrow,thumb,low,src-alias,
+080EB9C4,Octopus_WaitThenSlam,thumb,low,src-alias,
+080EBA6C,Octopus_StayUntilIdle,thumb,low,src-alias,Clears the pending animation restart byte at offset 0x2B1
 080EBA84,Octopus_WaitLimitThenResetPhase,thumb,low,src-alias,
-080EBAE4,SceneActorReaction_ReturnToIdle,thumb,low,src-alias,
-080EBB84,SceneActorReaction_BeginHiddenCollisionless,thumb,low,src-alias,
-080EBC08,Octopus_InitControlPresets,thumb,low,src-alias,Installs three control preset pointers during Octopus initialization
-080EBC38,Octopus_PlayReactionAndBeginTransition,thumb,low,src-alias,
+080EBAE4,Octopus_WithdrawWhenDone,thumb,low,src-alias,
+080EBB84,Octopus_HideWithoutCollision,thumb,low,src-alias,
+080EBC08,Octopus_InstallStateTables,thumb,low,src-alias,Installs three control preset pointers during Octopus initialization
+080EBC38,Octopus_OnDamage,thumb,low,src-alias,
 080EBCF0,Octopus_InitProfileId,thumb,low,src-alias,Finds or adds the default actor profile and stores its identifier
-080EBD0C,Octopus_UpdateCaptureMotion,thumb,low,src-alias,
-080EBE5C,SceneActorCollision_InitCompactBody,thumb,low,src-alias,
+080EBD0C,Octopus_ResetPlacement,thumb,low,src-alias,
+080EBE5C,Octopus_InitColliders,thumb,low,src-alias,
 080EBEE0,Octopus_BeginReturnToRoutePoint,thumb,low,src-alias,
 080EBF8C,Octopus_BeginIdleAnimation,thumb,low,src-alias,
-080EC024,SceneActorTarget_FindNearbyPlayer,thumb,low,src-alias,
-080EC0E8,SceneActorReaction_FindAdjacentTarget,thumb,low,src-alias,
-080EC300,Octopus_GetAnimationStatus,thumb,low,src-alias,Reads drawable sequence status with status 3 mapped to 1 and 4 to 0
+080EC024,Octopus_FindNearbyPlayer,thumb,low,src-alias,
+080EC0E8,Octopus_FindAdjacentTarget,thumb,low,src-alias,
+080EC300,Octopus_GetHeldPose,thumb,low,src-alias,Reads drawable sequence status with status 3 mapped to 1 and 4 to 0
 080EC320,Octopus_Update,thumb,low,src-alias,Main update callback dispatches the current state and synchronizes collision position
-080EC358,Octopus_UpdateInteraction,thumb,low,src-alias,Secondary callback invokes shared actor interaction processing; interpretation tentative
+080EC358,Octopus_UpdateCallbacks,thumb,low,src-alias,Secondary callback invokes shared actor interaction processing; interpretation tentative
 080EC364,Octopus_Destroy,thumb,low,src-alias,Destructor callback releases drawable resources and removes collision and registry entries
 080EC3F8,Octopus_Init,thumb,medium,gcl-name,name from GCL key 3F99 オクトパス (Octopus); loader called by Octopus_Create
 080ED2F0,Octopus_Create,thumb,medium,gcl-name,name from GCL key 3F99 オクトパス (Octopus); registry callback
