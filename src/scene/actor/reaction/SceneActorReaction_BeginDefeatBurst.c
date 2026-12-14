@@ -117,14 +117,16 @@ void SceneActorReaction_BeginDefeatBurst(struct ChaseActor *actor)
     range.y = 60;
     range.z = 60;
     SpawnDefeatSparks(actor, &range, sparkHeight, sparkKind, sparkPriority);
-    if (actor->base.category == 4 || actor->base.category == MONSTER_CATEGORY_MUMMY ||
+    if (actor->base.category == MONSTER_CATEGORY_GHOUL ||
+        actor->base.category == MONSTER_CATEGORY_MUMMY ||
         actor->base.category == MONSTER_CATEGORY_SKELETON ||
         actor->base.category == MONSTER_CATEGORY_SKELETON_ARMED ||
-        actor->base.category == MONSTER_CATEGORY_SKELETON_GUARD || actor->base.category == 24 ||
-        actor->base.category == 25)
+        actor->base.category == MONSTER_CATEGORY_SKELETON_GUARD ||
+        actor->base.category == MONSTER_CATEGORY_IVY ||
+        actor->base.category == MONSTER_CATEGORY_VORN)
         Sound_PlaySong(229);
     SceneActorPlacement_PlayCategoryEventSound(actor);
-    if (actor->base.category == 3)
+    if (actor->base.category == MONSTER_CATEGORY_GOLEM)
         ActorParticles_SpawnWideBurst(actor);
     script = actor->base.defeatScript;
     if (script) {

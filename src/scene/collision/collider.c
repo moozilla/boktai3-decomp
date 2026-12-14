@@ -39,7 +39,7 @@ void Collider_InsertPriorityList(struct ContactCollider *node)
 void Collider_Refresh(struct ContactCollider *collider)
 {
     if (collider->flags & 0x2000) {
-        if ((collider->flags & 4) == 0)
+        if ((collider->flags & CONTACT_COLLIDER_DISABLED) == 0)
             Collider_InsertPriorityList(collider);
     } else
         Collider_Register(collider);
@@ -65,13 +65,12 @@ void Collider_Remove(struct ContactCollider *n)
     }
 }
 
-void Collider_Init(struct ContactCollider *collider, u16 id, u32 flags, u32 attributes,
-                   u32 contactFlags, const struct ContactPosition *size,
-                   const struct ContactPosition *offset)
+void Collider_Init(struct ContactCollider *collider, u16 id, u32 flags, u32 value, u32 contactFlags,
+                   const struct ContactPosition *size, const struct ContactPosition *offset)
 {
     collider->flags = flags;
     collider->collisionId = id;
-    collider->unknown8 = attributes;
+    collider->unknown8 = value;
     collider->contactFlags = contactFlags;
     if (size != NULL)
         collider->bounds = *size;
@@ -164,30 +163,32 @@ static inline s32 ScaleSigned(s32 value)
     return value;
 }
 
-static inline void ApplyDamageScales(struct ContactCollider *a, struct ContactCollider *b)
+static inline void ApplyDamageScales(struct ContactCollider *attacker,
+                                     struct ContactCollider *defender)
 {
-    if (a->damageScale != 64) {
-        if (a->statRewardFlags == 16) {
+    if (attacker->damageScale != 64) {
+        if (attacker->statRewardFlags == 16) {
             s32 factor = gGameState->sunLevel;
-            b->cost += Div((b->cost << 1) * factor, 100);
+            defender->cost += Div((defender->cost << 1) * factor, 100);
         } else
-            b->cost = ScaleSigned(b->cost * a->damageScale);
+            defender->cost = ScaleSigned(defender->cost * attacker->damageScale);
     }
-    if (b->damageScale != 64)
-        b->cost = ScaleSigned(b->cost * b->damageScale);
-    if (!b->cost)
-        b->cost = 1;
+    if (defender->damageScale != 64)
+        defender->cost = ScaleSigned(defender->cost * defender->damageScale);
+    if (!defender->cost)
+        defender->cost = 1;
 }
 
-static inline void ApplyBackAttackBonus(struct ContactCollider *a, struct ContactCollider *b, u32 amount)
+static inline void ApplyBackAttackBonus(struct ContactCollider *attacker,
+                                        struct ContactCollider *defender, u32 amount)
 {
-    if ((b->flags & 0x100) && (a->flags & 0x100)) {
-        s32 delta = b->direction - a->direction;
+    if ((defender->flags & 0x100) && (attacker->flags & 0x100)) {
+        s32 delta = defender->direction - attacker->direction;
         if (delta < 0)
             delta = -delta;
         if (delta <= 32) {
-            b->cost += amount >> 2;
-            b->costFlags |= 8;
+            defender->cost += amount >> 2;
+            defender->costFlags |= 8;
         }
     }
 }
@@ -217,12 +218,12 @@ void Collision_CalculateDamageResponse(struct ContactCollider *attacker,
         ApplyBackAttackBonus(attacker, defender, defender->cost);
     } else if (attack & 63) {
         if (kind & attack) {
-            u32 fifth = (damage * 5) >> 5;
-            defender->cost = damage + fifth * 5;
+            u32 step = (damage * 5) >> 5; /* 5/32 of the power */
+            defender->cost = damage + step * 5;
             defender->costFlags = 4;
         } else if (defense & attack) {
-            u32 fifth = (damage * 5) >> 5;
-            defender->cost = damage - fifth * 5;
+            u32 step = (damage * 5) >> 5;
+            defender->cost = damage - step * 5;
             defender->costFlags = 2;
         } else {
             defender->cost = damage + ((damage * 5) >> 5);
@@ -558,7 +559,7 @@ void PositionList_UpdateTranslatedCoordinates(struct ContactCollider **first,
     while (otherNext) {
         other = otherNext;
         otherNext = otherNext->next;
-        if (!(other->flags & 4)) {
+        if (!(other->flags & CONTACT_COLLIDER_DISABLED)) {
             other->x = other->position.x + other->offset.x;
             other->y = other->position.y + other->offset.y;
             other->z = other->position.z + other->offset.z;
@@ -590,7 +591,7 @@ void Collision_ProcessPairs(struct ContactCollider **listA, struct ContactCollid
                 nextTarget = other->next;
                 if ((source->contactFlags & other->contactFlags) != 0)
                     continue;
-                if ((other->flags & 4) != 0)
+                if ((other->flags & CONTACT_COLLIDER_DISABLED) != 0)
                     continue;
                 if (other->collisionId != 0 && other->collisionId == source->collisionId)
                     continue;
