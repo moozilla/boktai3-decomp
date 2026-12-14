@@ -3566,7 +3566,7 @@
     "SceneActorControl_OnContact",
     "Ivy_RiseFromHiding",
     "ScenePool_StateBrakeThenAccelerate",
-    "Slime_GetRandomVariantFlags",
+    "Slime_RollGreenHitFlags",
     "SpriteProjectile_InitCollider",
     "Statue_ReadScriptValueList",
     "Vorn_TryRestorePatrolRoute"
