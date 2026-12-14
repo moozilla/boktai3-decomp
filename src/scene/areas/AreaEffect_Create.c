@@ -7,15 +7,15 @@ void AreaEffect_Tick(void);
 void AreaEffect_Destroy(void);
 s32 AreaEffect_Initialize(void *, s32, s32);
 
-void *AreaEffect_Create(s32 a, s32 b)
+void *AreaEffect_Create(s32 ignoredA, s32 ignoredB)
 {
-    void *p = Task_Create(9, 0xAB4);
-    if (p) {
-        Task_SetCallbacks(p, AreaEffect_Tick, AreaEffect_Destroy);
-        if (AreaEffect_Initialize(p, a, b) < 0) {
-            Task_Kill(p);
+    void *manager = Task_Create(9, 0xAB4);
+    if (manager) {
+        Task_SetCallbacks(manager, AreaEffect_Tick, AreaEffect_Destroy);
+        if (AreaEffect_Initialize(manager, ignoredA, ignoredB) < 0) {
+            Task_Kill(manager);
             return 0;
         }
     }
-    return p;
+    return manager;
 }
