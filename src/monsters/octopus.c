@@ -1192,7 +1192,7 @@ void Octopus_InitControlPresets(struct ChaseActor *actor)
     actor->base.withdrawnCallbacks = sOctopusCallbacks294;
 }
 
-/* Octopus_PlayReactionAndBeginTransition: SceneActorControl_BeginSoundTransition with other constants (ported by relatives.py + repair.py; provisional name) */
+/* Octopus_PlayReactionAndBeginTransition: Ivy_OnDamage with other constants (ported by relatives.py + repair.py; provisional name) */
 
 void Octopus_UpdateStagger(struct ChaseActor *, s32);
 
