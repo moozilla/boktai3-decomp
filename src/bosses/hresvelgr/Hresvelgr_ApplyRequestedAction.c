@@ -4,7 +4,7 @@ struct StateActor;
 
 void Hresvelgr_UpdateTargetMotion(struct HresvelgrTravelActor *);
 void Hresvelgr_UpdateAlternatingMotion(struct HresvelgrTravelActor *, s32);
-void ActorAction_UpdateDirectionalAnimation(struct HresvelgrTravelActor *);
+void Hresvelgr_MoveDirectionalAnimation(struct HresvelgrTravelActor *);
 void Hresvelgr_UpdateRecoilBurstPhase(struct HresvelgrTravelActor *, s32);
 void Hresvelgr_UpdateBurstPhase(struct HresvelgrTravelActor *, s32);
 void Hresvelgr_UpdateAdjacentRecoilBurstPhase(struct HresvelgrTravelActor *, s32);
@@ -16,10 +16,10 @@ void Hresvelgr_UpdateAlternatingVolley(struct StateActor *);
 void Hresvelgr_UpdateRecoveryPhase(struct HresvelgrTravelActor *);
 void Hresvelgr_UpdateFacingActionPhase(struct HresvelgrTravelActor *);
 void Hresvelgr_PlaySideTargetSequence(struct HresvelgrTravelActor *);
-void OffsetActor_PlayTargetSequence(struct HresvelgrTravelActor *);
+void Hresvelgr_MoveTargetSequence(struct HresvelgrTravelActor *);
 void Hresvelgr_UpdateTurningCharge(struct HresvelgrTravelActor *);
 void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *, u32);
-void OffsetActor_PlayBoundarySequence(struct HresvelgrTravelActor *);
+void Hresvelgr_MoveBoundarySequence(struct HresvelgrTravelActor *);
 void Hresvelgr_PlayDelayedReposition(struct HresvelgrTravelActor *);
 void Hresvelgr_UpdateAlternatingOrbit(struct HresvelgrTravelActor *, int);
 void Hresvelgr_PlayAscentSequence(struct HresvelgrTravelActor *);
@@ -29,7 +29,7 @@ void Hresvelgr_PlayTargetedTravel(struct HresvelgrTravelActor *);
 void Hresvelgr_PlayNearestPointTravel(struct HresvelgrTravelActor *);
 void Hresvelgr_UpdateGroundSlam(struct HresvelgrTravelActor *);
 void Hresvelgr_UpdateHazardVisit(struct HresvelgrTravelActor *);
-void Hresvelgr_OnActionTwentyEight(void *);
+void Hresvelgr_MoveHoldStill(void *);
 void Hresvelgr_BeginRestAnimation(void *);
 void Hresvelgr_UpdateRandomAnimation(struct HresvelgrTravelActor *, u32);
 void Hresvelgr_UpdateRisingProjectile(struct HresvelgrTravelActor *);
@@ -37,14 +37,14 @@ void Hresvelgr_UpdateMotionPhase(void *);
 void Hresvelgr_EmitRandomMotionBurst(struct HresvelgrTravelActor *);
 void Hresvelgr_UpdateOscillatingMotionBurst(struct StateActor *, s32);
 void Hresvelgr_UpdateTimedPose(struct StateActor *);
-void ActorReaction_BeginCollisionPhase(struct HresvelgrTravelActor *);
+void Hresvelgr_MoveCollisionReaction(struct HresvelgrTravelActor *);
 void Hresvelgr_UpdateFlaggedMotionBurst(struct StateActor *, s32);
 void Hresvelgr_PlayDefeatSequence(struct StateActor *, int);
 static void (*sHresvelgrReactionHandlers[])() = {
     NULL,
     Hresvelgr_UpdateTargetMotion,
     Hresvelgr_UpdateAlternatingMotion,
-    ActorAction_UpdateDirectionalAnimation,
+    Hresvelgr_MoveDirectionalAnimation,
     Hresvelgr_UpdateRecoilBurstPhase,
     Hresvelgr_UpdateBurstPhase,
     Hresvelgr_UpdateAdjacentRecoilBurstPhase,
@@ -56,10 +56,10 @@ static void (*sHresvelgrReactionHandlers[])() = {
     Hresvelgr_UpdateRecoveryPhase,
     Hresvelgr_UpdateFacingActionPhase,
     Hresvelgr_PlaySideTargetSequence,
-    OffsetActor_PlayTargetSequence,
+    Hresvelgr_MoveTargetSequence,
     Hresvelgr_UpdateTurningCharge,
     Hresvelgr_UpdatePlayerRelease,
-    OffsetActor_PlayBoundarySequence,
+    Hresvelgr_MoveBoundarySequence,
     Hresvelgr_PlayDelayedReposition,
     Hresvelgr_UpdateAlternatingOrbit,
     Hresvelgr_PlayAscentSequence,
@@ -69,7 +69,7 @@ static void (*sHresvelgrReactionHandlers[])() = {
     Hresvelgr_PlayNearestPointTravel,
     Hresvelgr_UpdateGroundSlam,
     Hresvelgr_UpdateHazardVisit,
-    Hresvelgr_OnActionTwentyEight,
+    Hresvelgr_MoveHoldStill,
     Hresvelgr_BeginRestAnimation,
     Hresvelgr_UpdateRandomAnimation,
     Hresvelgr_UpdateRisingProjectile,
@@ -77,7 +77,7 @@ static void (*sHresvelgrReactionHandlers[])() = {
     Hresvelgr_EmitRandomMotionBurst,
     Hresvelgr_UpdateOscillatingMotionBurst,
     Hresvelgr_UpdateTimedPose,
-    ActorReaction_BeginCollisionPhase,
+    Hresvelgr_MoveCollisionReaction,
     Hresvelgr_UpdateFlaggedMotionBurst,
     Hresvelgr_PlayDefeatSequence,
 };

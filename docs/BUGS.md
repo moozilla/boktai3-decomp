@@ -122,7 +122,7 @@ a real console.
 | D36 | `ActorPhase_UpdateAcceleratingTrail`, `Axe_UpdateDamageSpin` | 080F8010 | Axe trail tests for wrap before narrowing the angle | no (wrap sound branch) | none: audio |
 | D37 | `Sabata_UpdatePresentation` | 0817F9C0 | constant palette selector makes three restore branches unreachable | no (three alternative banks) | none: cosmetic |
 | D38 | `Armor_UpdatePartOrbit` | 0818CB30 | the orbit timer can only select the lunge | no (wave and spinning transitions) | none |
-| D39 | `ActorAction_PlayTetherSequence` | 0819D84C | the tether action skips the animation in state 3 | no (state 3) | none |
+| D39 | `Hresvelgr_UpdateTetherSequence` | 0819D84C | the tether action skips the animation in state 3 | no (state 3) | none |
 | D40 | `Vanargand_Init` | 081AE0C0 | the two intro modes' field assignments are overwritten | no (initial value 1 has no surviving use) | none |
 | D41 | `Vanargand_UpdatePartPairedStrike` | 081B1F74 | the paired strike bypasses three retained phases | no (verified in scene 6165) | none |
 | D42 | `WarpCircle_RaiseLift` and 3 more | 08052660 | unused warp circle raise, disabled and retract states | no | none |
@@ -1542,9 +1542,9 @@ sentinel.
   the separate falling-part action. No shipped effect from the unused
   selector cases is known.
 
-### D39. `ActorAction_PlayTetherSequence` (0819D84C): the tether action skips its fourth animation
+### D39. `Hresvelgr_UpdateTetherSequence` (0819D84C): the tether action skips its fourth animation
 
-* **Code.** `src/bosses/hresvelgr/ActorAction_PlayTetherSequence.c`
+* **Code.** `src/bosses/hresvelgr/Hresvelgr_UpdateTetherSequence.c`
   resets its behavior state to 0 on entry. States 0 and 1 advance
   to 1 and 2. When animation 0xD ends or a tether request is pending,
   state 2 goes directly to terminal state 4. State 3 would request

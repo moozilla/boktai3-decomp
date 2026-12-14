@@ -2,7 +2,7 @@
 
 void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, void *, void *, u32, u32, u32);
 void Anim_SetFrameDurationScale(void *, u32);
-void OffsetActor_StepTowardTarget(struct HresvelgrTravelActor *);
+void Hresvelgr_StepTowardTarget(struct HresvelgrTravelActor *);
 void Sound_PlaySong(u32);
 /* Returns TRUE once the actor has reached the landing height. */
 static inline s32 Hresvelgr_Descend(struct HresvelgrTravelActor *actor)
@@ -19,7 +19,7 @@ static inline s32 Hresvelgr_Descend(struct HresvelgrTravelActor *actor)
     }
     if (actor->pulse)
         Sound_PlaySong(0x3d9);
-    OffsetActor_StepTowardTarget(actor);
+    Hresvelgr_StepTowardTarget(actor);
     if (actor->body.position.y > 0x340)
         return 0;
     actor->body.position.y = 0x340;

@@ -1,14 +1,18 @@
 #include "global.h"
 #include "bosses/hresvelgr/offset_actor_layout.h"
-void ActorAction_FinishRecoveryAnimation(void *);
-void HresvelgrState_Hold35(void *);
-void HresvelgrState_Restart(void *);
-void ActorAction_WaitThenChangeBehavior(void *);
-void HresvelgrState_Hold37(void *);
+void Hresvelgr_UpdateRecoveryBurstThenResume(void *);
+void Hresvelgr_UpdateTimedPoseThenResume(void *);
+void Hresvelgr_UpdateRestart(void *);
+void Hresvelgr_WaitThenChangeBehavior(void *);
+void Hresvelgr_UpdateFlaggedBurstThenResume(void *);
 void Hresvelgr_BeginDefeatAnimation(void *);
 static void *sHresvelgrSecondaryBehaviorHandlers[] = {
-    ActorAction_FinishRecoveryAnimation, HresvelgrState_Hold35, HresvelgrState_Restart,
-    ActorAction_WaitThenChangeBehavior,  HresvelgrState_Hold37, Hresvelgr_BeginDefeatAnimation,
+    Hresvelgr_UpdateRecoveryBurstThenResume,
+    Hresvelgr_UpdateTimedPoseThenResume,
+    Hresvelgr_UpdateRestart,
+    Hresvelgr_WaitThenChangeBehavior,
+    Hresvelgr_UpdateFlaggedBurstThenResume,
+    Hresvelgr_BeginDefeatAnimation,
 };
 s32 Callback_InvokeActor(void *, void *);
 void Hresvelgr_UpdateSecondaryBehavior(struct OffsetActor *p)

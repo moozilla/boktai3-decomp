@@ -9,7 +9,7 @@
 void Hresvelgr_SetAnimation(void *, void *, void *, u32, u32, u32);
 void Sound_PlaySong(u32);
 s32 Callback_InvokeActor(void *, void *);
-void Actor_SetHeadingVelocity(void *, u32);
+void Hresvelgr_SetHeadingVelocity(void *, u32);
 s32 Math_StepTowardTarget(s32, s32, s32);
 static inline void SetHeading(struct HresvelgrTravelActor *actor, s32 heading)
 {
@@ -63,7 +63,7 @@ void Hresvelgr_UpdateTurningCharge(struct HresvelgrTravelActor *actor)
                     Hresvelgr_SetAnimation(p, &p->animation, &p->animationData, 2, 1, 0);
                     action->frame = 1;
                 } else {
-                    Actor_SetHeadingVelocity(p, 32);
+                    Hresvelgr_SetHeadingVelocity(p, 32);
                     if (!p->turn) {
                         u32 side = p->side;
                         struct SceneVec *target = p->origin;

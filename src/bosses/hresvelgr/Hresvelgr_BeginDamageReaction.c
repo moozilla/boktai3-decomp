@@ -1,7 +1,7 @@
 #include "bosses/hresvelgr/hresvelgr_travel.h"
 
 void DamageNumberDisplay_Show(void *, int, int, void *, void *, int);
-void ActorReaction_BeginCollisionPhase(void *);
+void Hresvelgr_MoveCollisionReaction(void *);
 void Hresvelgr_UpdateFlaggedMotionBurst(void *);
 void Hresvelgr_PlayDefeatSequence(void *);
 
@@ -19,7 +19,7 @@ int Hresvelgr_BeginDamageReaction(struct HresvelgrTravelActor *p, int kind, int 
             }
             p->savedPhase = p->actionPhase;
             Hresvelgr_StartAction(p, 1, 0, 3);
-            Hresvelgr_StartReaction(p, ActorReaction_BeginCollisionPhase, 0x24);
+            Hresvelgr_StartReaction(p, Hresvelgr_MoveCollisionReaction, 0x24);
             break;
         case 2:
             Hresvelgr_StartAction(p, 1, 0, 4);

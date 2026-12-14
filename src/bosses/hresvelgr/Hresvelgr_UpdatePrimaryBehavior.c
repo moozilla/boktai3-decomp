@@ -1,24 +1,24 @@
 #include "global.h"
 #include "bosses/hresvelgr/offset_actor_layout.h"
-void OffsetActor_UpdateFacingWait(void *);
-void Hresvelgr_UpdateActionTwoRequest(void *);
-void OffsetActor_UpdateAnimationSequence(void *);
-void OffsetActor_UpdateExtendedAnimationSequence(void *);
+void Hresvelgr_UpdateHoverUntilFacing(void *);
+void Hresvelgr_UpdateAlternatingHover(void *);
+void Hresvelgr_UpdateTravelVolley(void *);
+void Hresvelgr_UpdateTravelBurstSequence(void *);
 void Hresvelgr_UpdateTerrainManeuver(void *);
-void OffsetActor_UpdateRepeatedAnimation(void *);
-void ActorAction_PlayDescentSequence(void *);
-void ActorAction_PlayTetherSequence(void *);
+void Hresvelgr_UpdateRepeatedTravelVolley(void *);
+void Hresvelgr_UpdateAscentBarrage(void *);
+void Hresvelgr_UpdateTetherSequence(void *);
 void Hresvelgr_UpdateRepeatedCharge(void *);
 void Hresvelgr_UpdateOpeningAttackCycle(void *);
 void Hresvelgr_UpdateAttackCycle(void *);
-void Hresvelgr_UpdateActionTwentySevenRequest(void *);
+void Hresvelgr_UpdateHazardVisitBehavior(void *);
 static void *sHresvelgrPrimaryBehaviorHandlers[] = {
-    OffsetActor_UpdateFacingWait,        Hresvelgr_UpdateActionTwoRequest,
-    OffsetActor_UpdateAnimationSequence, OffsetActor_UpdateExtendedAnimationSequence,
-    Hresvelgr_UpdateTerrainManeuver,     OffsetActor_UpdateRepeatedAnimation,
-    ActorAction_PlayDescentSequence,     ActorAction_PlayTetherSequence,
-    Hresvelgr_UpdateRepeatedCharge,      Hresvelgr_UpdateOpeningAttackCycle,
-    Hresvelgr_UpdateAttackCycle,         Hresvelgr_UpdateActionTwentySevenRequest,
+    Hresvelgr_UpdateHoverUntilFacing, Hresvelgr_UpdateAlternatingHover,
+    Hresvelgr_UpdateTravelVolley,     Hresvelgr_UpdateTravelBurstSequence,
+    Hresvelgr_UpdateTerrainManeuver,  Hresvelgr_UpdateRepeatedTravelVolley,
+    Hresvelgr_UpdateAscentBarrage,    Hresvelgr_UpdateTetherSequence,
+    Hresvelgr_UpdateRepeatedCharge,   Hresvelgr_UpdateOpeningAttackCycle,
+    Hresvelgr_UpdateAttackCycle,      Hresvelgr_UpdateHazardVisitBehavior,
 };
 s32 Callback_InvokeActor(void *, void *);
 void Hresvelgr_SelectNextBehavior(void *);

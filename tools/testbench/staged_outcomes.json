@@ -3953,7 +3953,7 @@
      "destroy": "081A2C3D",
      "dead": 0,
      "names": [
-      "ActorReaction_Tick",
+      "Hresvelgr_Update",
       "Hresvelgr_Destroy"
      ]
     },
@@ -3964,7 +3964,7 @@
      "destroy": "081A2C3D",
      "dead": 0,
      "names": [
-      "ActorReaction_Tick",
+      "Hresvelgr_Update",
       "Hresvelgr_Destroy"
      ]
     },

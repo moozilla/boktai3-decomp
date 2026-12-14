@@ -12,7 +12,7 @@ void Collider_Refresh(void *);
 void ScaledShadow_Disable(void *);
 void ScaledShadow_Enable(void *);
 void Sound_PauseChannel12(s32);
-void ColliderActor_UpdateCameraOffset(void *);
+void Hresvelgr_UpdateCameraOffset(void *);
 void Camera_SetOffset(s32, void *);
 void Camera_ResetOffset(s32);
 static inline u32 test(u32 *actor, u32 mask)
@@ -121,7 +121,7 @@ void Hresvelgr_UpdateCollisionPresentation(struct HresvelgrTravelActor *actor)
         if (gPlayerSlotStatus[0] & cameraMask)
             goto defaultCamera;
         if (!(p2->behaviorFlags & cameraMask)) {
-            ColliderActor_UpdateCameraOffset(actor);
+            Hresvelgr_UpdateCameraOffset(actor);
             goto cameraDone;
         }
         Camera_SetOffset(8, &p2->body.position);

@@ -167,10 +167,10 @@
  ],
  "reachability-hresvelgr-collider-contact": [
   "pass",
-  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs and vblanks), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Hresvelgr HP and player life change by ordinary play (hp 1019 to 1011, life 220 to 215). Not shown: Collider_IgnoreCallback (empty; only that it is called could be shown, per re-review 2).",
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs and vblanks), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Hresvelgr HP and player life change by ordinary play (hp 1019 to 1011, life 220 to 215). Not shown: Hresvelgr_IgnoreContact (empty; only that it is called could be shown, per re-review 2).",
   {
    "notShown": [
-    "Collider_IgnoreCallback"
+    "Hresvelgr_IgnoreContact"
    ]
   }
  ],
@@ -548,7 +548,7 @@
  ],
  "pilot-hresvelgr-first-gust": [
   "pass",
-  "Re-review 7 2026-12-09 (wk-rereview7), sample audit of a recipe never judged before. Both samples are identical (scene 3588, player life 145, Hresvelgr HP 1019); the claim is that play avoids damage through the first gust. That differs from the no-input control, so the play matters, but a boss that never travels or releases its gust gives the same samples. None of the four functions this recipe alone credits (Hresvelgr travel to the nearest point, its effect release, path snapping, the extended animation sequence) has a sampled effect; Hresvelgr position is not sampled. All four are withheld. Stub test 2026-12-09 (ledger9): notShown set from measurement (0 withheld; lifted, shown by a stub: Hresvelgr_PlayNearestPointTravel, Hresvelgr_ReleaseEffect, OffsetActor_UpdateExtendedAnimationSequence, Path_SnapToNearestPoint)."
+  "Re-review 7 2026-12-09 (wk-rereview7), sample audit of a recipe never judged before. Both samples are identical (scene 3588, player life 145, Hresvelgr HP 1019); the claim is that play avoids damage through the first gust. That differs from the no-input control, so the play matters, but a boss that never travels or releases its gust gives the same samples. None of the four functions this recipe alone credits (Hresvelgr travel to the nearest point, its effect release, path snapping, the extended animation sequence) has a sampled effect; Hresvelgr position is not sampled. All four are withheld. Stub test 2026-12-09 (ledger9): notShown set from measurement (0 withheld; lifted, shown by a stub: Hresvelgr_PlayNearestPointTravel, Hresvelgr_ReleaseEffect, Hresvelgr_UpdateTravelBurstSequence, Path_SnapToNearestPoint)."
  ],
  "reachability-solarsmith-second-status": [
   "pass",
@@ -1440,7 +1440,7 @@
   "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
   {
    "notShown": [
-    "ActorAction_WaitThenChangeBehavior"
+    "Hresvelgr_WaitThenChangeBehavior"
    ]
   }
  ],
@@ -4564,7 +4564,7 @@
  ],
  "pilot-hresvelgr-dark-fang-actions": [
   "pass",
-  "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,172 agreed. Bank 0023: the first 1,206 polls of pilot-hresvelgr-dark-fang's input (replayed() prefix) with observer hresvelgr-action-v1. Damage 0, no life gain: the prefix ends before the bite's drain (+75 at 1207). Accepted under row 23's prefix rule: the prefix passes every rule by itself, and what it cuts off is a connected bite's drain, which row 23 (b) would allow anyway. Partial: pass, ROM match, 1,172 agreed; 1 newly agreed. Stub: ActorAction_WaitThenChangeBehavior shown (outcome:animation@1175, 16 hits).",
+  "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,172 agreed. Bank 0023: the first 1,206 polls of pilot-hresvelgr-dark-fang's input (replayed() prefix) with observer hresvelgr-action-v1. Damage 0, no life gain: the prefix ends before the bite's drain (+75 at 1207). Accepted under row 23's prefix rule: the prefix passes every rule by itself, and what it cuts off is a connected bite's drain, which row 23 (b) would allow anyway. Partial: pass, ROM match, 1,172 agreed; 1 newly agreed. Stub: Hresvelgr_WaitThenChangeBehavior shown (outcome:animation@1175, 16 hits).",
   {
    "notShown": []
   }

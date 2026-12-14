@@ -7,7 +7,7 @@ export function* firstGust(pilot) {
   const boss = () => pilot.observe().enemies.find(e => e.kind === 'Hresvelgr');
   const tell = yield* pilot.until(() => {
     const actor = boss();
-    return actor?.tell === 'ActorAction_UpdateDirectionalAnimation' && actor.behavior === 1;
+    return actor?.tell === 'Hresvelgr_MoveDirectionalAnimation' && actor.behavior === 1;
   }, 1150);
   if (!tell) return false;
   const trinity = pilot.observe().coffin;

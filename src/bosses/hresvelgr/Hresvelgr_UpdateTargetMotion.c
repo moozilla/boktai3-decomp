@@ -6,7 +6,7 @@ void Sound_PlaySong(u32);
 s32 Callback_InvokeActor(void *, void *);
 void Hresvelgr_SetRandomTravelTarget(struct HresvelgrTravelActor *);
 void Hresvelgr_SteerTowardTarget(struct HresvelgrTravelActor *);
-s32 SceneMover_IsNearTarget(void *, s32);
+s32 Hresvelgr_IsNearTarget(void *, s32);
 void Hresvelgr_UpdateTargetMotion(struct HresvelgrTravelActor *actor)
 {
     Hresvelgr_SetFlags(actor, 0x400040);
@@ -23,7 +23,7 @@ void Hresvelgr_UpdateTargetMotion(struct HresvelgrTravelActor *actor)
         return;
     if (actor->pulse)
         Sound_PlaySong(0x3d9);
-    if (!SceneMover_IsNearTarget(actor, 4)) {
+    if (!Hresvelgr_IsNearTarget(actor, 4)) {
         Hresvelgr_SteerTowardTarget(actor);
         if (++actor->phaseFrame > 0x40) {
             actor->phaseFrame = 1;

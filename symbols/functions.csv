@@ -7688,49 +7688,49 @@ addr,name,mode,confidence,source,notes
 0819BCB8,Hresvelgr_EmitFacingMotion,thumb,low,src-alias,
 0819BE28,Hresvelgr_SetPartApproachMotion,thumb,low,src-alias,
 0819BF34,Hresvelgr_SelectPlayerAnimation,thumb,low,src-alias,
-0819C024,Collider_IgnoreCallback,thumb,low,src-alias,
+0819C024,Hresvelgr_IgnoreContact,thumb,low,src-alias,
 0819C028,Hresvelgr_InitializeCollider,thumb,low,src-alias,
 0819C0D0,Hresvelgr_OnBodyContact,thumb,low,src-alias,
 0819C1B8,Hresvelgr_OnSecondaryContact,thumb,low,src-alias,
 0819C29C,Hresvelgr_BeginDamageReaction,thumb,low,src-alias,
-0819C3D0,ColliderActor_InitBodyCollider,thumb,low,src-alias,
-0819C484,ColliderActor_InitLowerBodyCollider,thumb,low,src-alias,
-0819C51C,ColliderActor_UpdateCameraOffset,thumb,low,src-alias,
+0819C3D0,Hresvelgr_InitBodyCollider,thumb,low,src-alias,
+0819C484,Hresvelgr_InitLowerBodyCollider,thumb,low,src-alias,
+0819C51C,Hresvelgr_UpdateCameraOffset,thumb,low,src-alias,
 0819C5D4,Hresvelgr_GetTravelTarget,thumb,low,src-alias,
 0819C6AC,Hresvelgr_SetRandomTravelTarget,thumb,low,src-alias,
-0819C794,SceneMover_SetSideTarget,thumb,low,src-alias,
-0819C7E4,SceneMover_IsNearTarget,thumb,low,src-alias,
-0819C83C,DirectionGate_IsAngleInModeRange,thumb,low,src-alias,
+0819C794,Hresvelgr_SetSideTarget,thumb,low,src-alias,
+0819C7E4,Hresvelgr_IsNearTarget,thumb,low,src-alias,
+0819C83C,Hresvelgr_IsAngleInModeRange,thumb,low,src-alias,
 0819C870,Hresvelgr_SetSineScaledVelocity,thumb,low,src-alias,
 0819C8F8,Hresvelgr_SetCosineScaledVelocity,thumb,low,src-alias,
-0819C980,ColliderActor_SetTargetPosition,thumb,low,src-alias,
+0819C980,Hresvelgr_SetTargetPosition,thumb,low,src-alias,
 0819CA38,Hresvelgr_RefreshTarget,thumb,low,src-alias,
 0819CB7C,Hresvelgr_UpdateTravel,thumb,low,src-alias,
-0819CCEC,OffsetActor_StepTowardTarget,thumb,low,src-alias,
+0819CCEC,Hresvelgr_StepTowardTarget,thumb,low,src-alias,
 0819CD60,Hresvelgr_SteerTowardTarget,thumb,low,src-alias,
 0819CFEC,Hresvelgr_TryStartReaction,thumb,low,src-alias,
 0819D190,HresvelgrDebug_CycleAnimation,thumb,low,src-alias,
-0819D1D0,OffsetActor_UpdateRepeatedAnimation,thumb,low,src-alias,
-0819D2C0,OffsetActor_UpdateAnimationSequence,thumb,low,src-alias,
-0819D394,OffsetActor_UpdateExtendedAnimationSequence,thumb,low,src-alias,
+0819D1D0,Hresvelgr_UpdateRepeatedTravelVolley,thumb,low,src-alias,
+0819D2C0,Hresvelgr_UpdateTravelVolley,thumb,low,src-alias,
+0819D394,Hresvelgr_UpdateTravelBurstSequence,thumb,low,src-alias,
 0819D4D8,Hresvelgr_UpdateTerrainManeuver,thumb,low,src-alias,
-0819D660,OffsetActor_UpdateFacingWait,thumb,low,src-alias,
-0819D718,Hresvelgr_UpdateActionTwoRequest,thumb,low,src-alias,Requests action two on phase entry and sets the behavior advance flag when the phase completes
-0819D768,ActorAction_PlayDescentSequence,thumb,low,src-alias,
-0819D84C,ActorAction_PlayTetherSequence,thumb,low,src-alias,
+0819D660,Hresvelgr_UpdateHoverUntilFacing,thumb,low,src-alias,
+0819D718,Hresvelgr_UpdateAlternatingHover,thumb,low,src-alias,Requests action two on phase entry and sets the behavior advance flag when the phase completes
+0819D768,Hresvelgr_UpdateAscentBarrage,thumb,low,src-alias,
+0819D84C,Hresvelgr_UpdateTetherSequence,thumb,low,src-alias,
 0819D928,Hresvelgr_UpdateRepeatedCharge,thumb,low,src-alias,
 0819DAB4,Hresvelgr_UpdateOpeningAttackCycle,thumb,low,src-alias,
 0819DD44,Hresvelgr_UpdateAttackCycle,thumb,low,src-alias,
-0819E028,Hresvelgr_UpdateActionTwentySevenRequest,thumb,low,src-alias,Requests action twenty seven on phase entry and sets the behavior advance flag when the phase completes
+0819E028,Hresvelgr_UpdateHazardVisitBehavior,thumb,low,src-alias,Requests action twenty seven on phase entry and sets the behavior advance flag when the phase completes
 0819E078,Hresvelgr_UpdateActionTwentyEightRequest,thumb,low,src-alias,Requests action twenty eight and consumes pending triggers on entry while incrementing the phase timer
 0819E0BC,Hresvelgr_UpdateActionTwentyNineRequest,thumb,low,src-alias,Requests action twenty nine and consumes pending triggers on phase entry
 0819E0F4,Hresvelgr_UpdateActionThirtyRequest,thumb,low,src-alias,Requests action thirty and consumes pending triggers on phase entry
 0819E12C,Hresvelgr_UpdateActionThirtyOneRequest,thumb,low,src-alias,Requests action thirty one on entry and consumes pending triggers after phase completion
-0819E170,ActorAction_WaitThenChangeBehavior,thumb,low,src-alias,
-0819E1EC,HresvelgrState_Hold37,thumb,low,src-alias,
-0819E25C,ActorAction_FinishRecoveryAnimation,thumb,low,src-alias,
-0819E2D4,HresvelgrState_Hold35,thumb,low,src-alias,
-0819E344,HresvelgrState_Restart,thumb,low,src-alias,
+0819E170,Hresvelgr_WaitThenChangeBehavior,thumb,low,src-alias,
+0819E1EC,Hresvelgr_UpdateFlaggedBurstThenResume,thumb,low,src-alias,
+0819E25C,Hresvelgr_UpdateRecoveryBurstThenResume,thumb,low,src-alias,
+0819E2D4,Hresvelgr_UpdateTimedPoseThenResume,thumb,low,src-alias,
+0819E344,Hresvelgr_UpdateRestart,thumb,low,src-alias,
 0819E3B4,Hresvelgr_BeginDefeatAnimation,thumb,medium,src-alias,Requests animation 38 unless already playing and grants the scripted experience reward on entry
 0819E408,Hresvelgr_SelectNextBehavior,thumb,low,src-alias,
 0819E5EC,Hresvelgr_UpdatePrimaryBehavior,thumb,low,src-alias,Clears the advance flag and dispatches the primary behavior phase before evaluating behavior transitions
@@ -7740,12 +7740,12 @@ addr,name,mode,confidence,source,notes
 0819E6A0,Hresvelgr_UpdateSecondaryMode,thumb,low,src-alias,Dispatches secondary behavior and then evaluates behavior transitions
 0819E6C8,Hresvelgr_UpdateTriggerMode,thumb,low,src-alias,Dispatches the trigger behavior selected by the current mode phase
 0819E6E4,Hresvelgr_UpdateBehaviorMode,thumb,low,src-alias,Clears the per-frame flag and dispatches one of three behavior modes
-0819E708,ActorAnimation_ResetSequence,thumb,low,src-alias,
-0819E754,Actor_SetHeadingVelocity,thumb,low,src-alias,
+0819E708,Hresvelgr_ResetSequence,thumb,low,src-alias,
+0819E754,Hresvelgr_SetHeadingVelocity,thumb,low,src-alias,
 0819E7B0,Hresvelgr_ResetAnimationAndRunCallback,thumb,low,src-alias,
 0819E7F0,Hresvelgr_UpdateGroundSlam,thumb,low,src-alias,
 0819E978,Hresvelgr_UpdateHazardVisit,thumb,low,src-alias,
-0819EAE4,ActorAction_UpdateDirectionalAnimation,thumb,low,src-alias,
+0819EAE4,Hresvelgr_MoveDirectionalAnimation,thumb,low,src-alias,
 0819EB84,DirectionBurst_EmitCenteredFan,thumb,low,src-alias,
 0819EBD0,DirectionBurst_EmitFan,thumb,low,src-alias,
 0819EC08,Hresvelgr_UpdateRecoilBurstPhase,thumb,low,src-alias,
@@ -7763,10 +7763,10 @@ addr,name,mode,confidence,source,notes
 0819F954,Hresvelgr_UpdateRecoveryPhase,thumb,low,src-alias,
 0819F9FC,Hresvelgr_UpdateFacingActionPhase,thumb,low,src-alias,
 0819FADC,Hresvelgr_UpdateMotionPhase,thumb,low,src-alias,
-0819FB4C,OffsetActor_PlayTargetSequence,thumb,low,src-alias,
+0819FB4C,Hresvelgr_MoveTargetSequence,thumb,low,src-alias,
 0819FC34,Hresvelgr_UpdateTurningCharge,thumb,low,src-alias,
 0819FE9C,Hresvelgr_UpdatePlayerRelease,thumb,low,src-alias,
-081A04B8,OffsetActor_PlayBoundarySequence,thumb,low,src-alias,
+081A04B8,Hresvelgr_MoveBoundarySequence,thumb,low,src-alias,
 081A0558,Hresvelgr_UpdateTargetMotion,thumb,low,src-alias,
 081A063C,Hresvelgr_UpdateAlternatingMotion,thumb,low,src-alias,
 081A06E4,Hresvelgr_PlaySideTargetSequence,thumb,low,src-alias,
@@ -7779,15 +7779,15 @@ addr,name,mode,confidence,source,notes
 081A0BC8,Hresvelgr_UpdateBoundaryBarrage,thumb,low,src-alias,
 081A0EA4,Hresvelgr_EmitRandomMotionBurst,thumb,low,src-alias,
 081A0FF0,Hresvelgr_UpdateOscillatingMotionBurst,thumb,low,src-alias,
-081A1138,Hresvelgr_OnActionTwentyEight,thumb,low,src-alias,Action twenty eight callback clears completion and four halfword fields then enables flags 0x1C
+081A1138,Hresvelgr_MoveHoldStill,thumb,low,src-alias,Action twenty eight callback clears completion and four halfword fields then enables flags 0x1C
 081A117C,Hresvelgr_UpdateRandomAnimation,thumb,low,src-alias,
 081A1244,Hresvelgr_BeginRestAnimation,thumb,low,src-alias,
 081A12DC,Hresvelgr_UpdateRisingProjectile,thumb,low,src-alias,
 081A14FC,Hresvelgr_PlayDefeatSequence,thumb,low,src-alias,
 081A1BE0,Hresvelgr_UpdateTimedPose,thumb,low,src-alias,
-081A1CBC,ActorReaction_BeginCollisionPhase,thumb,low,src-alias,
+081A1CBC,Hresvelgr_MoveCollisionReaction,thumb,low,src-alias,
 081A1D18,Hresvelgr_UpdateFlaggedMotionBurst,thumb,low,src-alias,
-081A1E5C,ActorReaction_UpdateCallbackGate,thumb,low,src-alias,
+081A1E5C,Hresvelgr_RunStateCallback,thumb,low,src-alias,
 081A1EA4,Hresvelgr_ApplyRequestedAction,thumb,low,src-alias,Installs the requested action callback for valid action IDs and resets action execution fields
 081A1EFC,Hresvelgr_ApplyContactDamage,thumb,low,src-alias,Consumes queued contact hits; applies environmental damage; and selects health; reaction; sound and particle effects.
 081A2378,Hresvelgr_InitializeRadialOffsets,thumb,low,src-alias,
@@ -7795,7 +7795,7 @@ addr,name,mode,confidence,source,notes
 081A26D8,Hresvelgr_UpdateAnimationAndTargets,thumb,low,src-alias,
 081A2858,Hresvelgr_UpdateCollisionPresentation,thumb,low,src-alias,
 081A2BBC,Hresvelgr_CopyUpdateTable,thumb,low,src-alias,Copies a twelve-byte ROM table to a temporary; update helper has no observable effect
-081A2BD4,ActorReaction_Tick,thumb,low,src-alias,
+081A2BD4,Hresvelgr_Update,thumb,low,src-alias,
 081A2C3C,Hresvelgr_Destroy,thumb,low,src-alias,Destruction callback removes actor resources and colliders and clears the singleton
 081A2C80,Hresvelgr_InitFromScript,thumb,low,src-alias,
 081A3270,Hresvelgr_Create,thumb,medium,gcl-name,name from GCL key C077 フレスベルグ (Hresvelgr); registry callback
@@ -7862,7 +7862,7 @@ addr,name,mode,confidence,source,notes
 081A4F48,Hresvelgr_SpawnProjectile,thumb,low,src-alias,Ensures the projectile pool exists and initializes a projectile entry
 081A4F78,Hresvelgr_ResetMotionState,thumb,low,src-alias,
 081A4FE8,Hresvelgr_UpdateFallingMotion,thumb,low,src-alias,
-081A5100,TimedEffect_UpdateShutdown,thumb,low,src-alias,
+081A5100,HresvelgrFallingActor_UpdateShutdown,thumb,low,src-alias,
 081A516C,Hresvelgr_UpdateMovingProjectile,thumb,low,src-alias,Task update callback dispatches a projectile handler selected by its state index
 081A5198,Hresvelgr_DestroyMovingProjectile,thumb,low,src-alias,Task destruction callback removes the projectile sprite shadow and collider
 081A51B8,Hresvelgr_InitializeMotionCollider,thumb,low,src-alias,

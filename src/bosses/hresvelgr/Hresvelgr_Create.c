@@ -3,7 +3,7 @@
 #include "engine/ram.h"
 #include "bosses/hresvelgr/hresvelgr_travel.h"
 void *SceneActors_GetBySlot(u32);
-void ActorReaction_Tick(void *);
+void Hresvelgr_Update(void *);
 void Hresvelgr_Destroy(void *);
 s32 Hresvelgr_InitFromScript(void *, void *);
 /* Registry routine C077: returns the singleton in slot -t (default 1), or
@@ -15,7 +15,7 @@ void *Hresvelgr_Create(void *arg)
         return p;
     p = Task_Create(9, sizeof(struct HresvelgrTravelActor));
     if (p) {
-        Task_SetCallbacks(p, ActorReaction_Tick, Hresvelgr_Destroy);
+        Task_SetCallbacks(p, Hresvelgr_Update, Hresvelgr_Destroy);
         if (Hresvelgr_InitFromScript(p, arg) < 0) {
             Task_Kill(p);
             return 0;

@@ -5,7 +5,7 @@
 
 void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, struct AnimSprite *,
                             struct AnimSpriteResource *, u32, u32, u32);
-void Actor_SetHeadingVelocity(struct HresvelgrTravelActor *, s32);
+void Hresvelgr_SetHeadingVelocity(struct HresvelgrTravelActor *, s32);
 void Hresvelgr_SpawnProjectile(void *, u32, u32);
 
 static inline void SetPaletteBank(struct HresvelgrTravelActor *actor, u16 bank)
@@ -50,7 +50,7 @@ void Hresvelgr_UpdateBoundaryBarrage(struct HresvelgrTravelActor *actor, u32 tic
                 Sound_PlaySong(0x4D0);
             } else {
                 u32 direction;
-                Actor_SetHeadingVelocity(actor, 32);
+                Hresvelgr_SetHeadingVelocity(actor, 32);
                 if (!(tick & 1))
                     Hresvelgr_SetFlags(actor, 16);
                 if (!(tick & 7)) {

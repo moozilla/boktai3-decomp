@@ -1141,7 +1141,7 @@ export const sceneObservers = {
   // Hresvelgr's action state (gHresvelgr, EWRAM pointer 0x020005ac; struct HresvelgrTravelActor):
   // health (+0x94), the words at +0xa8 (facings, requested and current animation) and +0xac
   // (action mode, index, phase, finished), the action timer (+0xc4) and callback (+0x100), which
-  // the action updates such as ActorAction_WaitThenChangeBehavior write; with Django's life.
+  // the action updates such as Hresvelgr_WaitThenChangeBehavior write; with Django's life.
   'hresvelgr-action-v1': [
     scene,
     { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },

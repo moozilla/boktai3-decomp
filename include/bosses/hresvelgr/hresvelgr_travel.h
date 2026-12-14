@@ -11,6 +11,50 @@
 
 #define HRESVELGR_ANIMATION_COUNT 39 /* animations 1 and up are real */
 
+/* requestedAnimation / currentAnimation: the moves of sHresvelgrReactionHandlers
+ * (Hresvelgr_ApplyRequestedAction). Named after their handlers; confidence=low. */
+enum HresvelgrMove {
+    HRESVELGR_MOVE_NONE,
+    HRESVELGR_MOVE_TARGET_MOTION,            /* Hresvelgr_UpdateTargetMotion */
+    HRESVELGR_MOVE_ALTERNATING_MOTION,       /* Hresvelgr_UpdateAlternatingMotion */
+    HRESVELGR_MOVE_DIRECTIONAL,              /* Hresvelgr_MoveDirectionalAnimation */
+    HRESVELGR_MOVE_RECOIL_BURST,             /* Hresvelgr_UpdateRecoilBurstPhase */
+    HRESVELGR_MOVE_BURST,                    /* Hresvelgr_UpdateBurstPhase */
+    HRESVELGR_MOVE_ADJACENT_RECOIL_BURST,    /* Hresvelgr_UpdateAdjacentRecoilBurstPhase */
+    HRESVELGR_MOVE_ADJACENT_BURST,           /* Hresvelgr_UpdateAdjacentBurstPhase */
+    HRESVELGR_MOVE_RANDOM_BURST,             /* Hresvelgr_UpdateRandomBurstPhase */
+    HRESVELGR_MOVE_ADJACENT_RANDOM_BURST,    /* Hresvelgr_UpdateAdjacentRandomBurstPhase */
+    HRESVELGR_MOVE_RANDOM_VOLLEY,            /* Hresvelgr_UpdateRandomVolleyPhase */
+    HRESVELGR_MOVE_ALTERNATING_VOLLEY,       /* Hresvelgr_UpdateAlternatingVolley */
+    HRESVELGR_MOVE_RECOVERY,                 /* Hresvelgr_UpdateRecoveryPhase */
+    HRESVELGR_MOVE_FACING_ACTION,            /* Hresvelgr_UpdateFacingActionPhase */
+    HRESVELGR_MOVE_SIDE_TARGET,              /* Hresvelgr_PlaySideTargetSequence */
+    HRESVELGR_MOVE_TARGET_SEQUENCE,          /* Hresvelgr_MoveTargetSequence */
+    HRESVELGR_MOVE_TURNING_CHARGE,           /* Hresvelgr_UpdateTurningCharge */
+    HRESVELGR_MOVE_PLAYER_RELEASE,           /* Hresvelgr_UpdatePlayerRelease: Shrike Drop's slam */
+    HRESVELGR_MOVE_BOUNDARY_SEQUENCE,        /* Hresvelgr_MoveBoundarySequence */
+    HRESVELGR_MOVE_DELAYED_REPOSITION,       /* Hresvelgr_PlayDelayedReposition */
+    HRESVELGR_MOVE_ALTERNATING_ORBIT,        /* Hresvelgr_UpdateAlternatingOrbit */
+    HRESVELGR_MOVE_ASCENT,                   /* Hresvelgr_PlayAscentSequence */
+    HRESVELGR_MOVE_BOUNDARY_BARRAGE,         /* Hresvelgr_UpdateBoundaryBarrage */
+    HRESVELGR_MOVE_DESCENT,                  /* Hresvelgr_PlayDescent */
+    HRESVELGR_MOVE_TARGETED_TRAVEL,          /* Hresvelgr_PlayTargetedTravel */
+    HRESVELGR_MOVE_NEAREST_POINT_TRAVEL,     /* Hresvelgr_PlayNearestPointTravel */
+    HRESVELGR_MOVE_GROUND_SLAM,              /* Hresvelgr_UpdateGroundSlam */
+    HRESVELGR_MOVE_HAZARD_VISIT,             /* Hresvelgr_UpdateHazardVisit: the Solar Roots */
+    HRESVELGR_MOVE_HOLD_STILL,               /* Hresvelgr_MoveHoldStill */
+    HRESVELGR_MOVE_REST,                     /* Hresvelgr_BeginRestAnimation */
+    HRESVELGR_MOVE_RANDOM_ANIMATION,         /* Hresvelgr_UpdateRandomAnimation */
+    HRESVELGR_MOVE_RISING_PROJECTILE,        /* Hresvelgr_UpdateRisingProjectile */
+    HRESVELGR_MOVE_MOTION_PHASE,             /* Hresvelgr_UpdateMotionPhase */
+    HRESVELGR_MOVE_RANDOM_MOTION_BURST,      /* Hresvelgr_EmitRandomMotionBurst */
+    HRESVELGR_MOVE_OSCILLATING_MOTION_BURST, /* Hresvelgr_UpdateOscillatingMotionBurst */
+    HRESVELGR_MOVE_TIMED_POSE,               /* Hresvelgr_UpdateTimedPose */
+    HRESVELGR_MOVE_COLLISION_REACTION,       /* Hresvelgr_MoveCollisionReaction */
+    HRESVELGR_MOVE_FLAGGED_MOTION_BURST,     /* Hresvelgr_UpdateFlaggedMotionBurst */
+    HRESVELGR_MOVE_DEFEAT,                   /* Hresvelgr_PlayDefeatSequence */
+};
+
 struct HresvelgrTravelActor {
     struct Task task;
     /* 0x18: no reader or writer found (the same gap as Ratatosk's). */
@@ -50,7 +94,7 @@ struct HresvelgrTravelActor {
     struct AnimSprite animation;
     struct ContactCollider attackCollider, bodyColliders[2];
     struct BossActionState action, behavior; /* 0x2F0, 0x300 */
-    u16 reactionStage; /* 0x310: set 6 by ActorReaction_BeginCollisionPhase (tentative). */
+    u16 reactionStage; /* 0x310: set 6 by Hresvelgr_MoveCollisionReaction (tentative). */
     s16 paletteRestoreTimer;
     u16 invulnerabilityTimer, verticalSway;
     u16 recoveryFrames;

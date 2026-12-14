@@ -12,7 +12,7 @@ s32 Hresvelgr_TryStartReaction(struct HresvelgrTravelActor *p)
     struct HresvelgrTravelActor *q = p;
     if (p->health <= 0 && p->vulnerable) {
         Hresvelgr_SetFlags(p, 2);
-        Hresvelgr_SetActionAnimation(p, 38);
+        Hresvelgr_SetActionAnimation(p, HRESVELGR_MOVE_DEFEAT);
     }
     p->vulnerable = 0;
     if (Hresvelgr_TestFlags(p, 2)) {

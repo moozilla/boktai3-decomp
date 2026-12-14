@@ -53,7 +53,7 @@ struct Hresvelgr {
 };
 void SceneMessages_SetPendingTrigger(void *, void *);
 void Trigger_ConsumePending(void *, s32);
-void Hresvelgr_OnActionTwentyEight(void *);
+void Hresvelgr_MoveHoldStill(void *);
 void Hresvelgr_BeginRestAnimation(void *);
 void Hresvelgr_UpdateRandomAnimation(void *);
 void Hresvelgr_UpdateRisingProjectile(void *);
@@ -90,7 +90,7 @@ void Hresvelgr_DispatchSceneMessages(struct Hresvelgr *p)
             switch (message->command) {
                 case 0:
                     SetMode(p, 2, 0, 0);
-                    SetAction(p, Hresvelgr_OnActionTwentyEight, 0x1c);
+                    SetAction(p, Hresvelgr_MoveHoldStill, 0x1c);
                     break;
 
                 case 1:
