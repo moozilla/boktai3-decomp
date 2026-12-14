@@ -499,7 +499,11 @@ void clear(void) {
             "    h(&mask);\n    mask = 0x7C00;\n    g(mask);\n",
         ):
             with self.subTest(body=body):
-                self.assertEqual(warns("void f(u32 a) {\n    u32 mask;\n" + body + "}\n"), [])
+                # not a literal-local; the first body is a literal-first (tests/test_lint_gaps2.py)
+                self.assertEqual([k for k in warns("void f(u32 a) {\n    u32 mask;\n" + body + "}\n")
+                                  if k != "literal-first"], [])
+        self.assertEqual(warns("void f(u32 a) {\n    u32 mask;\n    mask = 0x7C00;\n    mask &= a;\n    g(mask);\n}\n"),
+                         ["literal-first"])
 
     def test_literal_assignment_expression_requires_an_unread_local(self):
         source = """u32 f(u32 sample)
