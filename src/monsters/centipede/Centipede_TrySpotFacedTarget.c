@@ -7,7 +7,7 @@ s32 Math_Atan2(s32, s32);
 struct ActorReactionDelta {
     s16 x, y, z;
 };
-s32 SceneActor_TryRequestFacingReaction(struct ChaseActor *actor)
+s32 Centipede_TrySpotFacedTarget(struct ChaseActor *actor)
 {
     u32 range;
     struct ActorReactionDelta delta;

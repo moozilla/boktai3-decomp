@@ -5,7 +5,7 @@
 #include "scene/motion/scene_actor_chase_shared.h"
 s32 Div(s32, s32);
 s32 Mod(s32, s32);
-void ActorTrail_UpdateTimedScale(struct ChaseActor *actor)
+void Centipede_UpdateRecoveryPace(struct ChaseActor *actor)
 {
     struct TentacleBody *trail;
     if (SceneActor_ActionsBlocked(actor))

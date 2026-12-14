@@ -23,7 +23,7 @@ static inline s32 fixedMultiply(s32 a, s32 b)
         return product >> 12;
     return -((-product) >> 12);
 }
-void ActorTrail_ApplyAngularOffsets(struct ChaseActor *actor, s32 magnitude, s32 angleStep,
+void Centipede_SwaySegments(struct ChaseActor *actor, s32 magnitude, s32 angleStep,
                                     s32 mode)
 {
     struct TentacleBody *trail = actor->base.context;

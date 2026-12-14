@@ -8,7 +8,7 @@ static inline u8 TestMask(u8 flags, u32 mask)
     return FALSE;
 }
 
-void SpritePool_FlagEntries(struct TentacleBody *g)
+void Centipede_HideRemovedSegments(struct TentacleBody *g)
 {
     s32 i = 0;
     if (i < g->segmentCount) {

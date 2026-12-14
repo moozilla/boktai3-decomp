@@ -9,7 +9,7 @@ static inline u8 isRemoved(struct TentacleAnimationSegment *segment)
         return 1;
     return 0;
 }
-void ActorTrail_RemoveAllSegments(struct ChaseActor *actor)
+void Centipede_RemoveAllSegments(struct ChaseActor *actor)
 {
     struct TentacleBody *trail = actor->base.context;
     struct TentacleAnimationSegment *segments = trail->segments;

@@ -514,7 +514,7 @@ address	function	category	unit	nearest_reached_caller	hops	evidence_path	creator
 080AA240	Centipede_UpdateSegmentWave	Monsters	Centipede											never called	available		never called / Centipede / unattributed	460
 080AA4B8	Centipede_ClearAlternateTrailFollowers	Monsters	Centipede											never called	available		never called / Centipede / unattributed	460
 080AA688	Centipede_RemoveSegmentColliders	Monsters	Centipede											never called	available		never called / Centipede / unattributed	460
-080AB57C	SceneActor_ResetQueuedState	Monsters	Centipede	080ABDCC Centipede_Init	1	code address load → 080AB57C	actor	Centipede [0AC7]	1576	3466,3634,3938,4076,4381,4625,5697,5722,5726,5780	bank/0021	3466	actor/0AC7	near a save	available	auto/pilot-ancient-tree-coffin-wander@3404	near a save / Centipede / 0AC7	106
+080AB57C	Centipede_EnterReactionIdle	Monsters	Centipede	080ABDCC Centipede_Init	1	code address load → 080AB57C	actor	Centipede [0AC7]	1576	3466,3634,3938,4076,4381,4625,5697,5722,5726,5780	bank/0021	3466	actor/0AC7	near a save	available	auto/pilot-ancient-tree-coffin-wander@3404	near a save / Centipede / 0AC7	106
 080ACCD4	Centipede_SetSegmentPosition	Monsters	Centipede											never called	available		never called / Centipede / unattributed	460
 080AD10C	Vorn_OnReactionNoOp	Monsters	Vorn	080B43BC Vorn_Init	1	code address load → 080AD10C	actor	Vorn [DFDC]	1529,1530,1688	2755,3136,3192,3377,3559,3606,3634,3984,4043,4095,4559,4733,5186,5550,5559,5583,5688,5780,5826,5854	auto/axe-3998-sword-and-orbit	3984	actor/DFDC	near a save	available	auto/pilot-white-forest-vorn-dark-fang@2295	near a save / Vorn / DFDC	48
 080AD110	Vorn_OnUnusedNoOp	Monsters	Vorn											never called	available		never called / Vorn / unattributed	517

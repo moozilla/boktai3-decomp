@@ -5,7 +5,7 @@
 #include "scene/motion/scene_actor_displacement.h"
 #include "scene/motion/scene_actor_stagger.h"
 
-s32 ActorTrail_RemoveLastSegment(struct ChaseActor *);
+s32 Centipede_RemoveLastSegment(struct ChaseActor *);
 
 void CentipedeBody_ConvergeReactionMotion(struct ChaseActor *actor)
 {
@@ -16,7 +16,7 @@ void CentipedeBody_ConvergeReactionMotion(struct ChaseActor *actor)
         ActorStatus_ClearMotionFlags(actor, 1);
         segments = Div(actor->base.health, trail->healthPerSegment);
         for (; segments < trail->spreadStage; segments++)
-            ActorTrail_RemoveLastSegment(actor);
+            Centipede_RemoveLastSegment(actor);
     }
     SceneActorStagger_EnableMovementEffects(actor);
     if (SceneActorDisplacement_Step(&actor->base)) {

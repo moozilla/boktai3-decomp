@@ -3,8 +3,8 @@
 
 void Centipede_UpdateSegmentColliders(struct RoomActor *);
 void Tentacle_FireSecondaryAttack(struct ChaseActor *);
-void ActorTrail_UpdateTimedScale(struct ChaseActor *);
-void SpritePool_FlagEntries(struct TentacleBody *);
+void Centipede_UpdateRecoveryPace(struct ChaseActor *);
+void Centipede_HideRemovedSegments(struct TentacleBody *);
 void Centipede_ShiftSegmentTrail(struct ChaseActor *);
 void Centipede_UpdateSegmentImpulses(struct ChaseActor *);
 void Centipede_AlignSegmentsToTerrain(struct ChaseActor *);
@@ -14,8 +14,8 @@ s32 Centipede_UpdateComponents(struct TentacleBody *body)
 {
     Centipede_UpdateSegmentColliders((void *)body);
     Tentacle_FireSecondaryAttack((void *)body);
-    ActorTrail_UpdateTimedScale((void *)body);
-    SpritePool_FlagEntries(body);
+    Centipede_UpdateRecoveryPace((void *)body);
+    Centipede_HideRemovedSegments(body);
     Centipede_ShiftSegmentTrail((void *)body);
     Centipede_UpdateSegmentImpulses((void *)body);
     Centipede_AlignSegmentsToTerrain((void *)body);

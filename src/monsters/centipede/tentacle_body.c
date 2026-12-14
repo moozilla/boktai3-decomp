@@ -88,7 +88,7 @@ void CentipedeBody_UpdateHiddenTransition(struct ChaseActor *actor, s32 frame, u
         ActorShadow_Disable(actor->base.shadow);
     } else if (frame > 0x1A) {
         SceneActorAnimation_SelectDirectionalEntry(actor, 9);
-        SceneActorChase_SetControl(actor, ActorTrail_RestoreSavedState, 13);
+        SceneActorChase_SetControl(actor, Centipede_UpdateReappear, 13);
     } else {
         actor->base.restart = 0;
     }
@@ -103,7 +103,7 @@ static inline u8 CentipedeBody_IsAnimationReady(struct ChaseActor *actor)
     return actor->base.restart;
 }
 
-void ActorTrail_RestoreSavedState(struct ChaseActor *actor)
+void Centipede_UpdateReappear(struct ChaseActor *actor)
 {
     s32 health;
     struct DisplaySequenceState *sequence;
@@ -117,7 +117,7 @@ void ActorTrail_RestoreSavedState(struct ChaseActor *actor)
         Sound_PlaySong(0xEE);
     if (!CentipedeBody_IsAnimationReady(actor))
         return;
-    ActorTrail_ResetAtSavedPosition(actor);
+    Centipede_ResetAtSavedPosition(actor);
     actor->base.behaviorFlags = actor->base.saved.behaviorFlags;
     actor->base.statusFlags = actor->base.saved.statusFlags;
     actor->base.body.direction = actor->base.saved.direction;
@@ -334,7 +334,7 @@ void CentipedeBody_UpdateSpreadPreparation(struct ChaseActor *actor)
         SceneRoute_ScaleComponent(gSineTable[(angle + 64) & 255] * speed);
     actor->base.body.motion.z += SceneRoute_ScaleComponent(gSineTable[angle] * speed);
     Centipede_UpdateSegmentPositions(actor, 10, 0x1000);
-    ActorTrail_ApplyAngularOffsets(actor, 20, 24, 0);
+    Centipede_SwaySegments(actor, 20, 24, 0);
 }
 
 // confidence=low: spreads the body's segments out from the actor's position, then attacks.
@@ -428,7 +428,7 @@ void CentipedeBody_BeginDirectedAttack(struct ChaseActor *actor)
     }
     CentipedeBody_GetDirectionFrame(*direction, &variant, &flags);
     CentipedeBody_SelectAnimation((void *)actor, entry[14].value, variant, flags);
-    ActorTrail_ApplyAngularOffsets(actor, 18, 6, 0);
+    Centipede_SwaySegments(actor, 18, 6, 0);
     CentipedeBody_RefreshDirectionalAnimations(actor->base.context, 15);
     mask = 16;
     if ((*attackFlags) & mask) {

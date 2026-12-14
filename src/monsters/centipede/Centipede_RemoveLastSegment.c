@@ -13,7 +13,7 @@ static inline void setFlag(struct TentacleAnimationSegment *segment, u8 mask)
 {
     segment->animation.status |= mask;
 }
-s32 ActorTrail_RemoveLastSegment(struct ChaseActor *actor)
+s32 Centipede_RemoveLastSegment(struct ChaseActor *actor)
 {
     struct TentacleBody *trail = actor->base.context;
     struct TentacleAnimationSegment *segments = trail->segments;

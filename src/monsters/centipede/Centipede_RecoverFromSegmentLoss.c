@@ -3,7 +3,7 @@
 #include "scene/actor/scene_actor_reset.h"
 #include "scene/motion/scene_actor_chase.h"
 void Sound_PlaySong(u32);
-u8 ActorTrail_RemoveLastSegment(void *);
+u8 Centipede_RemoveLastSegment(void *);
 // confidence=low: removes excess segments after damage and restores idle control.
 static inline void ClearHalf(u16 *p, u32 mask)
 {
@@ -48,7 +48,7 @@ u32 Centipede_RecoverFromSegmentLoss(struct ChaseActor *actor)
     ClearHalf(MotionFlags(actor), ~1);
     count = Div(actor->base.health, body->healthPerSegment);
     while (count < body->spreadStage) {
-        ActorTrail_RemoveLastSegment(actor);
+        Centipede_RemoveLastSegment(actor);
         count++;
     }
     ClearMotionFlags(actor, ~0x20);

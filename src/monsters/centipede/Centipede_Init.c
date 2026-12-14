@@ -26,8 +26,8 @@ u32 Centipede_OnResolveVariantValue(void *);
 void CentipedeBody_ConvergeReactionMotion(void *);
 void CentipedeBody_UpdateDefeat(void *);
 void Centipede_RecoverFromSegmentLoss(void *);
-void SceneActor_ResetQueuedState(void *);
-s32 SceneActor_TryRequestFacingReaction(void *);
+void Centipede_EnterReactionIdle(void *);
+s32 Centipede_TrySpotFacedTarget(void *);
 void Centipede_ScatterSegmentOffsets(void *);
 void Centipede_InitPlayerReference(void *);
 void CentipedeBody_Destroy(void *);
@@ -150,10 +150,10 @@ static inline void Tentacle_InstallCompletionCallbacks(struct ChaseActor *actor)
 
 static inline void Tentacle_InstallRoutes(struct ChaseActor *actor)
 {
-    actor->base.routeReset = ActorTrail_ResetAtSavedPosition;
-    actor->base.reactionGate = SceneActor_ResetQueuedState;
+    actor->base.routeReset = Centipede_ResetAtSavedPosition;
+    actor->base.reactionGate = Centipede_EnterReactionIdle;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque,
-                              SceneActor_TryRequestFacingReaction);
+                              Centipede_TrySpotFacedTarget);
     actor->base.onLanding = Centipede_ScatterSegmentOffsets;
 }
 
