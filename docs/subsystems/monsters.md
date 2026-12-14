@@ -1249,6 +1249,20 @@ gives up when it reaches 0.
 `effectBuildup` and re-apply the effect past 100. Each player facing change counts; past
 `shakeOffTurns` it is thrown off. `Lun_ReleasePlayer` undoes the Klorofolun slow.
 
+All the Lun's timers count its own updates (`RoomActor.frameCounter`, `stateTimer`), not
+screen frames: in the busy White Forest rooms the game updates at 30 Hz, so a 10-update
+`drainPeriod` is a third of a second.
+
+**Measured** (`bank0029-axe-contact`, four Luns with `P` = 10, 10 and `chaseDuration` 600;
+`probemem` on `Lun_OnUpdate`): a Lun sighted the player, ran alert FOUND for 60 updates
+(`chaseTimer` set to 600 and counting down), turned, chased (phase 2 behavior 1; `chaseTimer`
+renewed to 600 at each sighting) and latched: phase 2 behavior LATCHED under control 0x23,
+`LUN_FLAG_LATCHED` set, `effectBuildup` +3 (its attack record's power) every 10 updates (a
+Burrnun or Chillun; it never reached 100). The player turned; when `shakeCount` reached 11 (past
+`shakeOffTurns` 10) it was thrown (action THROWN, control 0x24, 29 updates in the air), lay in
+RECOVER with `LUN_FLAG_GROUNDED` for 61 updates, rose to WAIT and sighted the player again.
+Not reached: a Klorofolun's drain, the effect at 100, hits and defeat.
+
 #### Hits and defeat
 
 `Lun_OnHit`: sound 0x211 (0x13E with `reactionSoundVariant`), then `Lun_UpdateHitKnockback`
@@ -1269,7 +1283,7 @@ blink 40/60 (`Lun_UpdateRecovery`); effect threshold 100 (`Lun_UpdateLatched`); 
 What `Lun_IsPlayerLow` (passage state with interaction mode 5) and action mode 4 are on screen;
 `unknown3DE`, `unknown3FC` (0x18), `unknown440`, `unknown446`; `spawnGroundHeight` is
 written but never read; status bit 0x100000 (read here as "hovering") and motion flag 8
-("strong hit") are shared RoomActor bits not confirmed elsewhere. Not checked in an emulator.
+("strong hit") are shared RoomActor bits not confirmed elsewhere. Hits, defeat and the hover bits were not measured.
 
 ### Slime (`src/monsters/slime.c`, `include/monsters/slime.h`)
 

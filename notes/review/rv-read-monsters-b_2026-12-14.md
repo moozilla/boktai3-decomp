@@ -10,7 +10,7 @@ code in `src/monsters/ivy/`. Reviewer A's note: `notes/review/rv-read-monsters-a
 
 ## Hand-off (keep current)
 
-Done: golem, ivy (+ the Sword placement). Next: lun. Method below; the scripts live in `build/rv/` (not committed):
+Done: golem, ivy (+ the Sword placement), lun. Next: slime. Method below; the scripts live in `build/rv/` (not committed):
 `conv.py` (recipe -> harness script with `probemem` lines), `ana.py` (per-actor rows where a
 watched column changes), `lint.sh` + `lintcmp.py` (linter per family, origin/main export in
 `build/rv/main` vs this tree), `cencmp.py` (census by address).
@@ -33,6 +33,7 @@ watched column changes), `lint.sh` + `lintcmp.py` (linter per family, origin/mai
 |---|---|---|
 | golem | KEEP AND FIX | Roll, turn, slide, recenter, dash windup and dash measured as named; the doc had the roll's exits wrong (a reached cell leads to behavior 7, not 2) |
 | ivy | KEEP AND FIX | Grab, hold, squeeze interval and escape presses measured as named; an escape goes to action COOL_DOWN, which the code spelled `IVY_BEHAVIOR_RELEASE` (wrong enum, same value) |
+| lun | KEEP | Alert, chase, latch, drain steps, shake-off, throw and recovery measured as named; doc gained a measured run and the update-rate caveat |
 
 ## Golem
 
@@ -115,7 +116,7 @@ not move.
 ## The Sword code in `src/monsters/ivy/`
 
 It belongs in `src/monsters/sword/`, in front of `ActorPhase_OrbitParent.c` (080F4B94). The
-Sword's code is one contiguous run 080F1C08-080F7600: the tail of `ivy.c` from
+Sword's code is one contiguous run from 080F1C08 to `Sword_Create` (080F752C): the tail of `ivy.c` from
 `Ivy_InitColorTransition` (080F1C08, right after `Ivy_Create` 080F1BD4) to 080F26B0, then
 `ColorPulse_*.c`, `Ivy_UpdatePositionTransition.c`, `Ivy_WaitForSecondaryActionCompletion.c`,
 `PhaseObject_*.c` (080F2700-080F3230), `child_group.c` (080F33BC-080F40C8) and `ivy_child.c`
@@ -129,3 +130,35 @@ retire `phase_object.h` / `ivy_phase.h`, and rename the misprefixed functions (`
 080F1C08, `PhaseObject_*`, `ColorPulse_*`, `ChildGroup_*`, `IvyChild_*`) to `Sword_*`. It is a
 layout and naming change with no ROM effect; the worker left it for the Sword owner and so do I
 (the Sword family is not in either review's slice).
+
+## Lun
+
+**Structure.** `probemem` on `Lun_OnUpdate` read `flags` (0x3D4), `drainPeriod` /
+`shakeOffTurns` / `effectBuildup` (0x3D8), `sway` / `shakeCount` / `shakeCounterStart` (0x3E4)
+and `chaseDuration` / `chaseTimer` (0x440, 0x444) at agbcc's offsets; script values land where
+named (`P` = 10, 10; `l` = 600 in `chaseDuration`, which confirms the worker's open question
+that `Lun_Init` takes the `l` keyword's first value as the chase length). One layout.
+
+**Measured** (`bank0029-axe-contact`, four Luns in White Forest). The room runs at 30 Hz, so
+counts below are the Lun's own updates.
+
+| Name | Result | Evidence |
+|---|---|---|
+| `LUN_ALERT_FOUND`, `LUN_CONTROL_ALERT`, `chaseTimer = chaseDuration` | TRUE | control 0x10 then 0x0A for 61 updates; `chaseTimer` 600 counting down one per update |
+| `LUN_ACTION_TURN`, `LUN_BEHAVIOR_CHASE`, `Lun_StartOrRenewChase` | TRUE | after the alert, phase 0 action 1, then phase 2 behavior 1; `chaseTimer` back to 600 at each sighting |
+| `LUN_BEHAVIOR_LATCHED`, `LUN_CONTROL_LATCHED` (0x23), `LUN_FLAG_LATCHED` | TRUE | flag 2 for the whole latch |
+| `drainPeriod`, `effectBuildup` | TRUE | +3 (attack record 0's power) every 10 updates, eight steps |
+| `shakeCount`, `shakeCounterStart`, `shakeOffTurns` | TRUE | the count followed the player's turns (0, 1, 4, 9, 11); at 11 > 10 the Lun let go |
+| `LUN_ACTION_THROWN` (control 0x24), `LUN_ACTION_RECOVER`, `LUN_FLAG_GROUNDED` | TRUE | 29 updates in the air, then flag 1 and 61 updates on the ground, then WAIT |
+
+Doc: a paragraph saying the timers count updates (30 Hz in these rooms) and a measured
+paragraph; "Not checked in an emulator" in Unknowns narrowed to what was not reached (a
+Klorofolun's drain, the effect at 100, hits, defeat, the hover bits). No name changed.
+
+**Linter**: 62 -> 62, same count per file and kind.
+
+**Census**: hard 19 -> 10, minor 12 -> 17; hard->clean 2, minor->clean 2, hard->minor 7. Read
+the four that moved to clean: `Lun_UpdateLatched` (clean to a person, with a comment that
+states the mechanic; keeps a visible `u32 mask = 0x20; mask |= ...` idiom), `Lun_GetFacingFrame`,
+`Lun_Create` (clean), `Lun_UpdateChaseTimer` (readable; a hand-copied terrain-height switch and
+a `{ u32 mask = 15; ... }` block remain, visible).
