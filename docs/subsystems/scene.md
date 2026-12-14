@@ -95,7 +95,7 @@ actors (`Engine_PauseBits(0x400)`) or the player override is on.
 
 **Ending a hit reaction.** The reaction handlers that hand the actor back
 (`SceneActorPlacement_ResetStateThree`, `_PlayResponseAndResetState`) all do the same four
-steps: install `onReaction` as control kind 0x12 (`SceneActorChase_SetControl`), enter
+steps (after setting `motionFlags` 0x20 when `hitReactionFlags` has 0x40000): install `onReaction` as control kind 0x12 (`SceneActorChase_SetControl`), enter
 (`SCENE_ACTOR_STATE_CONTROL_ONLY`, 0, 0), clear `ROOM_ACTOR_STATUS_INTERACTING` (0x1000000)
 from `statusFlags`, and clear reaction flags 0x9C9 (`& 0xFFFFF636`). The control then runs
 alone until it puts the actor back into state 0.
@@ -282,7 +282,7 @@ terrain (`TerrainOverlay_QueueAddActor` from `SceneActorRegistry_LinkActor`);
 * **Attachments** (`ActorAttachment_*`, `docs/ACTOR_ATTACHMENT.md`): a manager of eight
   slots (`struct ActorAttachmentManagerView`, `occupiedMask`). A slot's `inUse` byte is 1 from
   its creator until it is released (cleared with its `occupiedMask` bit by
-  `ActorAttachment_TickRemoval`, the end of `_TickAscendingSprite` / `_TickDescendingSprite`
+  `ActorAttachment_TickRemoval`, the end of `_TickRisingSprite` / `_TickSinkingSprite`
   and the part tickers); `ActorAttachment_IsUnavailable` tests it, and
   `ActorAttachment_TickManager` uses it as the index of the per-frame handler (0
   `ActorAttachment_NoOp`, 1 `ActorAttachment_UpdateFollowingOffset`). `ownerId` is the owner's
