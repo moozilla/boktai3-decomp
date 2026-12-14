@@ -5,7 +5,7 @@ void CountMove_FacePlayer(struct StateActor *);
 void CountMove_FacePlayer8(struct StateActor *);
 void CountMove_RiseOrLand(struct StateActor *, int);
 void CountMove_Glide(struct StateActor *, int);
-void CountMove_Lunge(struct StateActor *, int);
+void CountMove_DrawBack(struct StateActor *, int);
 void CountMove_Dash(struct StateActor *, int);
 void CountMove_RecoilSlide(struct StateActor *, int);
 void CountMove_ChargeSlide(struct StateActor *, int);
@@ -46,7 +46,7 @@ static void (*sCountMoveHandlers[])() = {
     CountMove_FacePlayer8,
     CountMove_RiseOrLand,
     CountMove_Glide,
-    CountMove_Lunge,
+    CountMove_DrawBack,
     CountMove_Dash,
     CountMove_RecoilSlide,
     CountMove_ChargeSlide,

@@ -938,7 +938,7 @@ addr,name,mode,confidence,source,notes
 08023D78,Count_TryStartReaction,thumb,low,src-alias,Checks depleted health and actor flags to start death or another flagged action
 08023E24,CountAi_Wait,thumb,low,src-alias,Selects a variant idle animation then starts an eligible action after the actor delay
 08023EC0,CountAi_Glide,thumb,low,src-alias,Selects variant animation 3 or 4 and handles completion with a 60 tick delay
-08023F34,CountAi_Lunge,thumb,low,src-alias,Plays animation 5 then resets the timer and enters phase 3
+08023F34,CountAi_DrawBack,thumb,low,src-alias,Requests move 5 (draw back) then enters the dash step
 08023F98,CountAi_BeginGrab,thumb,low,src-alias,Enters phase 6 and invokes the actor callback with animation 9 before clearing animation and action flags
 08023FE8,CountAi_Dash,thumb,low,src-alias,
 0802429C,CountAi_RecoilSlide,thumb,low,src-alias,Plays animation 7 while vulnerable then resets to idle with a conditional 90 tick delay
@@ -968,7 +968,7 @@ addr,name,mode,confidence,source,notes
 08024E18,CountMove_FacePlayer8,thumb,low,src-alias,Animation callback that updates facing and eight-direction sequences 38 or 0 then invokes update or reset callbacks
 08024F2C,CountMove_RiseOrLand,thumb,low,src-alias,
 080251C4,CountMove_Glide,thumb,low,src-alias,"Moves actor toward locked target using position/velocity helpers and picks a charge sound by distance, spawning trailing pool frames every 4 ticks."
-0802533C,CountMove_Lunge,thumb,low,src-alias,"Locks facing to the target via atan2 then decelerates a forward dash over 64 ticks while decaying min/max scale, matching the reusable decel pattern n"
+0802533C,CountMove_DrawBack,thumb,low,src-alias,Faces the player and slides backward for 64 frames (the wind-up before the dash; measured in the Lifeless Town fight)
 08025550,CountMove_Dash,thumb,low,src-alias,"Drives a constant-speed approach toward the locked dest, snapping to it and finishing early if within range, else timing out at tick 159."
 08025714,CountMove_RecoilSlide,thumb,low,src-alias,"Minimal tick-only handler that decelerates a short forward slide over 10 ticks with no animation/sound setup, the lightweight half of the shared decel"
 080257D0,CountMove_ChargeSlide,thumb,low,src-alias,"Starts a directional charge anim, decelerates over 20 ticks, and periodically spawns trailing pool frames until finishing at tick 60."

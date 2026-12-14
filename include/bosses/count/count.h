@@ -28,7 +28,7 @@ enum CountMove {
     COUNT_MOVE_FACE_PLAYER_8,       /* 2: the same in eight directions */
     COUNT_MOVE_RISE_OR_LAND,        /* 3: toggle `floating` */
     COUNT_MOVE_GLIDE,               /* 4: glide to snapPosition along `motion` */
-    COUNT_MOVE_LUNGE,               /* 5 */
+    COUNT_MOVE_DRAW_BACK,           /* 5: face the player and back away for 64 frames, before the dash */
     COUNT_MOVE_DASH,                /* 6: charge straight ahead for up to 160 frames */
     COUNT_MOVE_RECOIL_SLIDE,        /* 7 */
     COUNT_MOVE_CHARGE_SLIDE,        /* 8: the slide that ends a dash */
@@ -76,7 +76,7 @@ enum CountControllerMode {
 enum CountAiStep {
     COUNT_AI_WAIT,               /* idle recoveryTimer frames, then pick a glide target */
     COUNT_AI_GLIDE,              /* glide there, then Count_SelectAttack */
-    COUNT_AI_LUNGE,
+    COUNT_AI_DRAW_BACK,
     COUNT_AI_DASH,               /* may seize a player into COUNT_AI_GRAB */
     COUNT_AI_RECOIL_SLIDE,
     COUNT_AI_CHARGE_SLIDE,

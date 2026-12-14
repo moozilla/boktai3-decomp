@@ -3,7 +3,7 @@
 #include "bosses/count/count.h"
 
 int Math_Atan2(int, int);
-void CountMove_Lunge(struct StateActor *p, int tick)
+void CountMove_DrawBack(struct StateActor *p, int tick)
 {
     struct Count *count = (struct Count *)p;
     struct SceneActorBody *body = &count->base.body;

@@ -651,7 +651,7 @@ void Count_SelectAttack(struct Count *count)
                 count->grabEnabled = 1;
             else
                 count->grabEnabled = 0;
-            SceneActorState_EnterPhase(state, COUNT_AI_LUNGE);
+            SceneActorState_EnterPhase(state, COUNT_AI_DRAW_BACK);
             return;
         case 3:
             SceneActorState_EnterPhase(state, COUNT_AI_VANISH_INTO_SWARM);
@@ -1164,11 +1164,11 @@ void CountAi_Glide(struct Count *count)
     p->actionTimer++;
 }
 
-void CountAi_Lunge(struct StateActor *p)
+void CountAi_DrawBack(struct StateActor *p)
 {
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, COUNT_MOVE_LUNGE);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_DRAW_BACK);
     if (p->actionFinished)
         SceneActorState_EnterPhase(p, COUNT_AI_DASH);
     else
@@ -1544,7 +1544,7 @@ void CountReaction_Defeat(struct StateActor *p)
 static void (*sCountAiSteps[])() = {
     CountAi_Wait,
     CountAi_Glide,
-    CountAi_Lunge,
+    CountAi_DrawBack,
     CountAi_Dash,
     CountAi_RecoilSlide,
     CountAi_ChargeSlide,

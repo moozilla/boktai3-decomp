@@ -53,7 +53,7 @@ hit flash restore, ambient particles, shadow).
 
 | Mode | Table | Steps |
 |---|---|---|
-| `COUNT_MODE_AI` | `sCountAiSteps` | `CountAi_*`: wait, glide, lunge, dash, recoil slide, charge slide, grab, light and heavy swing, bat shot, impact hazard, vanish into swarm, hidden, reappear, flash, route shot, travel shot |
+| `COUNT_MODE_AI` | `sCountAiSteps` | `CountAi_*`: wait, glide, draw back, dash, recoil slide, charge slide, grab, light and heavy swing, bat shot, impact hazard, vanish into swarm, hidden, reappear, flash, route shot, travel shot |
 | `COUNT_MODE_REACTION` | `sCountReactionSteps` | `CountReaction_*`: shrink, knockback, sway, defeat |
 | `COUNT_MODE_SCRIPT` | `sCountScriptSteps` | `CountScript_*`: play one move for a scene command, then consume it |
 
@@ -81,7 +81,7 @@ ends, which the step reads.
 |---|---|
 | 0 | bat shot (`CountAi_BatShot`, `CountBats`) |
 | 1 | impact hazard |
-| 2 | lunge, then a dash; at health ratio 63 or less (and fight kind not 3) the dash can grab |
+| 2 | draw back (`CountMove_DrawBack`: he faces the player and slides backward for 64 frames), then a dash; at health ratio 63 or less (and fight kind not 3) the dash can grab |
 | 3 | vanish into the bat swarm |
 | 4 | at health ratio 63 or less the flash, else the swarm |
 | 5 | route shot |
