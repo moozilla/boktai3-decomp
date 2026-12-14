@@ -1467,12 +1467,16 @@ Sun level > 0 (or world flag 0x20 with `g`) sets `GHOST_FLAG_VANISHING`; otherwi
 `struct ChaseActor` with 0x18 bytes of its own (`struct Octopus`, 0x63C; `Octopus_Create`).
 
 **In the game:** it sits in one terrain cell. Someone who steps onto the cell next to it makes it
-rise (`Octopus_WaitHiddenForTarget`). It then grabs (`Octopus_UpdateGrabAttack`) and holds and
-squeezes the target (`Octopus_UpdateHold`). Mashing the d-pad frees a player, as with the Ivy.
-Otherwise it lifts the target over its head (`Octopus_ThrowCapturedTarget`), slams it twice
-(`Octopus_SlamCapturedTarget`) and sinks. From hiding it also shoots at a player further off
-(`Octopus_WatchForNearbyPlayer` → `Octopus_ShootAtTarget`). The code is the Ivy's with other
-animations and the extra throw and slam.
+rise (`Octopus_WaitHiddenForTarget`) and, 30 updates later, grab. With no one next to it for 60
+updates it watches instead (behavior 5) and shoots at a player in range
+(`Octopus_WatchForNearbyPlayer` → `Octopus_ShootAtTarget`); after the shot it rises
+(`Octopus_EmergeThenGrab`) and grabs anyone on the cell in front. The grab
+(`Octopus_UpdateGrabAttack`) runs in state 3 (`SCENE_ACTOR_STATE_CONTROL_ONLY`); a grab that
+connects goes straight to the hold (`Octopus_UpdateHold`), which squeezes the target every
+`interval` updates. Changing facing more than `escapePresses` times frees a player, as with the
+Ivy. Otherwise, after 180 updates it lifts the target over its head
+(`Octopus_ThrowCapturedTarget`), slams it twice (`Octopus_SlamCapturedTarget`) and sinks. The
+code is the Ivy's with other animations and the extra throw and slam.
 
 **Creation:** `Octopus_Init` reads the script keywords below. It also sets palette 0x248/0x192,
 sprite 0xD291/0xDCEB (widget 0xCB05) and colliders (`Octopus_InitColliders`: body 64×256×64,
@@ -1511,11 +1515,24 @@ its control's `stepDone`, then installs the next control.
 
 | # | handler | next |
 |---|---|---|
-| 0 | `Octopus_WaitForHold` | hold |
+| 0 | `Octopus_WaitForHold` | hold; nothing selects behavior 0 (the grab runs in state 3 and a grab that connects selects HOLD itself) |
 | 1 | `Octopus_WaitThenThrow` | throw |
 | 2 | `Octopus_WaitThenSlam` | slam |
 | 3 / 4 | `Octopus_StayRetracted` / `Octopus_StayUntilIdle` | control drives it |
 | 5 | `Octopus_WatchForNearbyPlayer` | shot, or action 1 after 300 frames |
+
+**Measured** (`octopus-4855-capture-throw` and `octopus-grab-release`, three Octopuses in bank
+0044 with `P` = 180, 8, 10; `probemem` on `Octopus_Update`): each started in action 1, went to
+WATCH after 60 updates and back to action 1 after 300; from WATCH a shot (state 3, control
+0x2D) of 61 updates, then action 4 under 0x29 (emerge). One grabbed (state 3, control 3), held
+under 0x25 in phase 2 HOLD (`startPresses` = the player's counter at the start, 2 to 4) and
+threw after 183 updates (behavior 2 under 0x26), then slammed for 121 (behavior 4 under 0x28),
+waited 61 under the delay control (0x0E) in state 3 and went back to action 1. One with no one
+in front stayed up 181 updates, sank (action 0 under 0x23) and rested 30. Someone adjacent while
+hidden: action 2 under 0x29, then the grab. One hold ended after 153 updates in action 0, the
+release branch of `Octopus_UpdateHold` (escape or a dead player). `captureFlags` stayed 0
+throughout; behavior 0 never ran. Not reached: hits, defeat, script command 9, the withdrawn
+steps.
 
 **State 1 (`enum OctopusWithdrawnStep`, `sOctopusWithdrawnHandlers`):**
 - 0 waits the `l` gate duration, then action 1.

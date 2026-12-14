@@ -10,7 +10,7 @@ code in `src/monsters/ivy/`. Reviewer A's note: `notes/review/rv-read-monsters-a
 
 ## Hand-off (keep current)
 
-Done: golem, ivy (+ the Sword placement), lun, ghost. Slime measured (leap, split, wait loop) but its color enum is wrong (offset 4 is the red Slime on screen; Monster Book: 1 green, 2 purple, 4 red, 5 blue); waiting on a t77 run (build/rv/t77) for the color of variant 3, the one the code treats specially. Next: octopus, spider. Method below; the scripts live in `build/rv/` (not committed):
+Done: golem, ivy (+ the Sword placement), lun, ghost, octopus. Slime measured (leap, split, wait loop) but its color enum is wrong (offset 4 is the red Slime on screen; Monster Book: 1 green, 2 purple, 4 red, 5 blue); waiting on a t77 run (build/rv/t77) for the color of variant 3, the one the code treats specially. Next: spider, then slime colors. Method below; the scripts live in `build/rv/` (not committed):
 `conv.py` (recipe -> harness script with `probemem` lines), `ana.py` (per-actor rows where a
 watched column changes), `lint.sh` + `lintcmp.py` (linter per family, origin/main export in
 `build/rv/main` vs this tree), `cencmp.py` (census by address).
@@ -35,6 +35,7 @@ watched column changes), `lint.sh` + `lintcmp.py` (linter per family, origin/mai
 | ivy | KEEP AND FIX | Grab, hold, squeeze interval and escape presses measured as named; an escape goes to action COOL_DOWN, which the code spelled `IVY_BEHAVIOR_RELEASE` (wrong enum, same value) |
 | lun | KEEP | Alert, chase, latch, drain steps, shake-off, throw and recovery measured as named; doc gained a measured run and the update-rate caveat |
 | ghost | KEEP AND FIX | Fade-in, route flight, pursuit, circle, swoop, drain and recoil measured as named; the doc had the pursuit order wrong (first CIRCLE, then SWOOP) and missed the energy-0 end of the drain |
+| octopus | KEEP AND FIX | Watch, shot, emerge, hold 180, throw, slam 120, sink measured as named; behavior 0 (GRAB) never runs, as the Ivy's; doc order of the shot and the 30-update grab wait fixed |
 
 ## Golem
 
@@ -200,3 +201,41 @@ the five that moved to clean: `Ghost_GetDirectionalFrame`, `Ghost_SetAfterimageP
 `Ghost_TickAttachmentTimer`, `Ghost_Create` (clean to a person); `Ghost_TickGiveUpPursuit`
 (readable, but clears the timer with `state->giveUpTimer = ready;`, the tested flag's value 0
 standing in for a literal: steering the census does not see).
+
+## Octopus
+
+**Structure.** `struct_views` gives `captureFlags` 0x62C, `targetMissFrames` / `targetMissLimit`
+0x634 / 0x636, `startPresses` / `escapePresses` / `interval` 0x638-0x63A; the emulator read
+`P` = 180, 8, 10 into limit, interval and escapePresses at those offsets, and `startPresses`
+took the player's counter at each hold. One layout.
+
+**Measured** (`octopus-4855-capture-throw`, `octopus-grab-release`, +1500 polls; three Octopuses):
+
+| Name | Result | Evidence |
+|---|---|---|
+| `OCTOPUS_ACTION_WAIT_HIDDEN` -> `OCTOPUS_BEHAVIOR_WATCH` after 60, back after 300 | TRUE | 62 / 302 updates |
+| `OCTOPUS_CONTROL_SHOOT` then `OCTOPUS_ACTION_EMERGE_THEN_GRAB` | TRUE | state 3 under 0x2D for 61, then action 4 under 0x29 |
+| `OCTOPUS_ACTION_WAIT_ADJACENT` | TRUE | someone adjacent while hidden: action 2 under 0x29 |
+| `OCTOPUS_BEHAVIOR_GRAB` (`Octopus_WaitForHold`) | NEVER RUNS | the grab is state 3 under control 3; contact selects HOLD directly (as the Ivy's GRAB) |
+| `OCTOPUS_BEHAVIOR_HOLD`, `OCTOPUS_CONTROL_HOLD`, 180 | TRUE | 183 updates |
+| `OCTOPUS_BEHAVIOR_THROW` / `FINISHING`, `SLAM` 120 | TRUE | behavior 2 under 0x26, behavior 4 under 0x28 for 121 |
+| `OCTOPUS_ACTION_SINK` (rest 30), action 4 "up 180" | TRUE | 30; 181 |
+| hold release | TRUE (branch) | one hold ended at 153 updates in SINK |
+| `captureFlags` "only cleared" | TRUE | 0 throughout |
+
+Fixed: the doc's "In the game" (the 30-update wait before the grab, the shot leading to
+emerge-and-grab, the grab in state 3, escape by facing changes, 180 updates), behavior 0's
+table row, a measured paragraph; the `OCTOPUS_BEHAVIOR_GRAB` and `startPresses` comments in
+`octopus.h`. `octopus.c` matches.
+
+**Linter**: 49 -> 47. literal-local 11 -> 8: the defeat's two hand-written drawable-flag blocks
+(`u32 bit = 1`, `mask = ~2` twice) became the shared inline `ActorStatus_SetDrawableFlags(actor, 1)`
+/ `ActorStatus_ClearDrawableFlags(actor, 2)` from `include/scene/actor/scene_actor_drawable_flags.h`
+(on main before this work, used by five scene units), and `u32 bit = 0x800` was respelled
+`u32 hidden = ROOM_ACTOR_PLACEMENT_HIDDEN` (still counted). literal-param 24 -> 25: the new
+`SetDrawableFlags(actor, 1)` call is counted; the rest are respellings (0x800 named, `arg0` ->
+`actor`). Nothing hidden.
+
+**Census**: hard 17 -> 15, minor 13 -> 14, clean 16 -> 17 (hard->minor 2, minor->clean 2,
+clean->minor 1: `Octopus_Submerge` now has two view casts). Read the two that moved to clean:
+`Octopus_DisableAttackCollider`, `Octopus_GetHeldPose`; both clean to a person. (Only two moved.)

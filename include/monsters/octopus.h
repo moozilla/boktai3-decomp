@@ -49,7 +49,9 @@ enum OctopusAction {
 
 /* State 0 phase 2 (sOctopusBehaviorHandlers): one capture, each step waiting for its control. */
 enum OctopusBehavior {
-    OCTOPUS_BEHAVIOR_GRAB = 0,      /* Octopus_WaitForHold: the grab runs, then the hold */
+    /* Octopus_WaitForHold: nothing selects it; the grab runs in state 3 (CONTROL_ONLY) and a
+     * grab that connects selects OCTOPUS_BEHAVIOR_HOLD itself (measured). */
+    OCTOPUS_BEHAVIOR_GRAB = 0,
     OCTOPUS_BEHAVIOR_HOLD = 1,      /* Octopus_WaitThenThrow: the hold runs, then the throw */
     OCTOPUS_BEHAVIOR_THROW = 2,     /* Octopus_WaitThenSlam: the throw runs, then the slam */
     /* 3 and 4 only take the state entry: the installed control drives the Octopus. */
@@ -83,8 +85,8 @@ struct Octopus {
     u32 holderActorId;    /* sent message 8 when it dies; nothing in this file sets it (low) */
     s16 targetMissFrames; /* frames Octopus_WaitForAdjacentTarget found no one next to it */
     s16 targetMissLimit;  /* keyword 'P' value 1: misses before it gives up and sinks */
-    /* The player's d-pad press counter (facingChangeEffects) when the hold began: mashing the
-     * d-pad breaks free, as from the Ivy. */
+    /* The player's facing-change counter (facingChangeEffects) when the hold began: changing
+     * facing more than escapePresses times breaks free, as from the Ivy. */
     u8 startPresses;
     u8 escapePresses; /* keyword 'P' value 3: presses that free a held player */
     u8 interval;      /* keyword 'P' value 2: frames between squeezes (damage) */
