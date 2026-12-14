@@ -48,7 +48,7 @@ Three levels, in `struct Ratatosk`:
 | RELOCATE | `Ratatosk_UpdateRelocate` | STRETCH, DASH | grow tall, dash to `destination` |
 | HOMING_RING | `Ratatosk_UpdateHomingRingAttack` | SUMMON_LASH, CHAKRAM, RAISE_RING_FLASH | a ring of homing projectiles around the player; waits for `HomingProjectile_GetActiveCount() == 0` |
 | SHADOW_PUPPETEER | `Ratatosk_UpdateShadowPuppeteer` | SUMMON_LASH (clone branch), RAISE_RING_FLASH | player clones; Ratatosk hides (flags 8, 0x10: no body collider, invisible) |
-| PUPPETEER | `Ratatosk_UpdatePuppeteer` | WHIP | pulls the player in; rotating the pad past `angleLimit` (script keyword G) breaks free; otherwise the Dark Whip connects (`Player_ApplyInterpolatedMovement` at frame 13) |
+| PUPPETEER | `Ratatosk_UpdatePuppeteer` | VOLLEY, DASH_FOUR_WAY, WHIP (DASH on a miss) | throws a projectile (VOLLEY, `Ratatosk_UpdateProjectileVolley`); if it hit the player (`hitTimer` set to 120 by `SceneProjectile_ConsumeHitEvent`), pulls the player toward the midpoint (`Player_BeginInterpolatedMovement`); rotating the pad past `angleLimit` (script keyword G) breaks free (`Player_EndState25`); otherwise the Dark Whip connects (`Player_ApplyInterpolatedMovement` at `waitTimer` 13). On a miss he dashes to a random path point and throws again, three throws at most. |
 | SUN_ORB | `Ratatosk_UpdateSunOrbPlacement` | SUN_ORB_SUMMON, SUN_ORB_RAISE | raise a sun orb at the orb point nearest the player (`hasOrb`) |
 | CHAKRAM | `Ratatosk_UpdateChakramAttack` | CHAKRAM x3 | three homing chakram throws (`Ratatosk_UpdateHomingShot`) |
 | SUN_ORB_RELOCATION | `Ratatosk_UpdateSunOrbRelocation` | | move the orb |
@@ -56,9 +56,10 @@ Three levels, in `struct Ratatosk`:
 | RETREAT | `Ratatosk_UpdateRetreatSequence` | | entered when flag 0x400000 is set |
 | REPEATED_RETREAT | `Ratatosk_UpdateRepeatedRetreat` | | |
 
-After RELOCATE, `Ratatosk_UpdateAttackSelection` chooses from a table by
+`Ratatosk_UpdateAttackSelection` runs the handler of `actionPhase`, then, when the
+handler has set `sequenceDone`, picks the next attack. After RELOCATE it chooses from a table by
 `healthPhase`: {HOMING_RING, PUPPETEER}, then {SHADOW_PUPPETEER, CHAKRAM}, then
-{REPEATED_RETREAT, REPEATED_RETREAT, SUN_ORB}. `savedState` holds the previous
+{REPEATED_RETREAT, REPEATED_RETREAT, SUN_ORB}. `savedAttack` holds the previous
 attack and steers the next choice (for example, no second HOMING_RING straight
 after one).
 
@@ -104,29 +105,62 @@ interpolation to `destination` over `duration`, afterimages, invulnerable when
 `duration <= 32`; `Ratatosk_UpdateRadialSummonAttack`: at frame 57 the homing
 ring or the clones).
 
+Measured over a full battle on the ROM (`tools/portcov/recipes/pilot-ratatosk-full-battle.json`,
+the struct dumped every tick): STRETCH sets `scaleMode` 1 for the dashes that follow it;
+DASH moves him 1,000 to 2,000 units in 33, 65 or 130 frames (`duration` 32, 64, 128);
+KNOCKBACK pushes him back about 150 units with flag 1; SUN_ORB_SUMMON is what he plays
+during the sun-orb attack, alternating with SUN_ORB_RELOCATION; DEFEAT starts at 0 HP. In
+that run the Puppeteer throws all missed, so the attack was three VOLLEY and DASH pairs.
+
 ## Damage and defeat
 
+* `flags` (0x9C) is per-frame: `Ratatosk_RunStateCallback` (the framework's
+  `SceneActors_RunStateCallback`) clears it before the running move, which sets the
+  bits it needs again. So flag 1 (held/knocked back) lasts as long as the KNOCKBACK
+  move keeps setting it.
+* Half health: `SceneActors_UpdateTargetMetrics` (called first in `Ratatosk_Update`)
+  recomputes `healthRatio` = health * 128 / maxHealth and sets `lowHealth` when it is
+  63 or less. When `lowHealth` changes, `Ratatosk_Update` picks a new `destination`
+  (`Ratatosk_GetRandomMovementPoint`) and sets `savedAttack` to RELOCATE. Measured:
+  `lowHealth` became 1 at 1,937 of 4,040 HP (ratio 61).
 * Hits reach `Ratatosk_OnDamageCollision` (the hurt collider's callback), which
   adds to `frameDamage`; `Ratatosk_ApplyQueuedDamage` applies it once a frame.
-* `healthPhase` rises to 1 below 11/16 of `maxHealth` and to 2 below 11/32; each
-  rise picks a new `destination` and makes the next attack RELOCATE.
+* `healthPhase` (the attack pattern) rises to 1 below 11/16 of `maxHealth` and to 2
+  below 11/32 (`Ratatosk_ApplyQueuedDamage`); each rise picks a new `destination` and
+  sets `savedAttack` to RELOCATE. Measured: phase 1 at 2,681 HP, phase 2 at 1,337 HP
+  (thresholds 2,777 and 1,388 for 4,040).
 * Hidden (flag 0x10) or with `interruptLock` set, a hit is tripled (unless the
   player is in action 12 or 38) and capped near 500, and starts the KNOCKBACK
-  move with flag 1 (`Ratatosk_UpdateKnockbackRecovery`); `savedPhase`,
-  `savedTime`, `savedState` and `savedSequence` keep the interrupted attack.
-* At 0 health: flag 2, move DEFEAT (`Ratatosk_UpdateDefeatSequence`), and
-  `Bestiary_UnlockEntry(1)`.
+  move with flag 1 (`Ratatosk_UpdateKnockbackRecovery`); `savedCounter`,
+  `savedFrame`, `savedAttack` and `savedSequence` keep the interrupted attack.
+* Defeat, in order. `Ratatosk_ApplyQueuedDamage`: health clamps to 0, flag 2 is set,
+  the DEFEAT move (15, `Ratatosk_UpdateDefeatSequence`) is started directly and
+  `Bestiary_UnlockEntry(1)` runs; no damage number. Then the defeat move: on its first
+  frame the particle task is killed and the first event script runs (the fighting
+  boss only; a `locked` one turns to `savedAngle`), sequence 26 and song 0x560 start,
+  clones are released (`PlayerClone_BeginActiveReactions`), sun orbs fade
+  (`SunOrb_FadeOutAll`) and the battle songs stop. Sparks fly every 16 frames and
+  every frame from 136 to 150; at frame 140 song 0x33A and sequence 28. Later frames
+  At frame 440 the fighting boss runs the second event script, awards
+  `experienceReward` (script keyword X, default 1000) with `Player_AddExperience`,
+  unlocks bestiary entry 0x51 and records the defeat (`EnemyDefeats_RecordTotals`);
+  then `actionFinished`.
 * The flag bits that the colliders read: 4 hurt collider off, 8 no body collider,
   0x10 hidden, 0x40000 translucent, 0x800000 wide colliders, 0x2000000 no shadow.
 
 ## Unknowns
 
-* `unknown18[0x30]` after the task header: no access found.
+* `unknown18[0x30]` after the task header: no access found, and on the ROM nothing
+  stores to it except `Task_Create`'s `Memory_Clear` (watched over a full battle, the
+  Trinity cutscene, a Dark Fang fight and a 7,000-tick bank run; review note
+  `notes/review/rv-boss-ratatosk-hresvelgr_2026-12-13.md`).
 * `unknownB2`, `unknownCD`, `unknownE3`, `unknown154`, `unknown174`,
   `unknown498`, `unknown4A0`, `unknownCBC` (only cleared), `attackEA8`,
-  `parameterED2` (script keyword X, default 1000), `unknownE71`.
+  `unknownE71`.
 * Flags 0x20, 0x80000, 0x100000 (set while a sun orb is up) are not settled.
-* The head 0x48-0x178 is the scene-actor framework's (`struct StateActor` in
-  `include/npc/story_character/state_actor.h`); Count, Sabata, Hresvelgr and
-  Vanargand share it. A shared boss-head structure would replace the duplicated
-  member lists.
+* The head 0x48-0x174 is the scene-actor framework's (`struct StateActor` in
+  `include/npc/story_character/state_actor.h`; `src/scene/actor/scene_actors.c`
+  touches nothing past `damageCallback` at 0x170). Count, Sabata, Hresvelgr and
+  Vanargand share it; from 0x174 each boss has its own data (Count's `playerCount`,
+  Hresvelgr's sprite resource, Vanargand's effect coordinates). A shared boss-head
+  structure would replace the duplicated member lists.
