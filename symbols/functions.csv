@@ -4015,64 +4015,64 @@ addr,name,mode,confidence,source,notes
 080DDEC8,Dog_RestoreRoute,thumb,low,src-alias,
 080DE128,Dog_SelectTargetAction,thumb,low,src-alias,
 080DE42C,Dog_RequestHeadingTurn,thumb,low,src-alias,
-080DE550,SceneActor_RefreshLivingCountAndProfile,thumb,low,src-alias,
+080DE550,Dog_RefreshProfile,thumb,low,src-alias,
 080DE57C,Dog_ResetActionState,thumb,low,src-alias,
 080DE6CC,Dog_OnClearActivityFlag,thumb,low,src-alias,Dog initialization registers this callback to clear actor flag 2
-080DE6E0,Dog_UpdateItemDrop,thumb,low,src-alias,
-080DE92C,SceneActor_ConfigureSecondaryProfileEntry,thumb,low,src-alias,
-080DE990,SceneActorCollision_InitGateColliders,thumb,low,src-alias,
+080DE6E0,Dog_GetStepSpeed,thumb,low,src-alias,
+080DE92C,Dog_SelectRunProfile,thumb,low,src-alias,
+080DE990,Dog_InitColliders,thumb,low,src-alias,
 080DEA7C,Dog_UpdateCollisionBounds,thumb,low,src-alias,
-080DED24,Dog_UpdateActionTimers,thumb,low,src-alias,Decrements the paired timers used to gate dog actions
+080DED24,Dog_TickAttackCooldowns,thumb,low,src-alias,Decrements the paired timers used to gate dog actions
 080DED54,Dog_UpdateActionCooldown,thumb,low,src-alias,Decrements the separate dog cooldown at state offset 0x696
-080DED74,SceneActorControl_TickActionCooldown,thumb,low,src-alias,
-080DEE98,SceneActorControl_CallContextScript,thumb,low,src-alias,
+080DED74,Dog_TickRushTimer,thumb,low,src-alias,
+080DEE98,Dog_RunDropScript,thumb,low,src-alias,
 080DEF78,Dog_SelectRetreatDirection,thumb,low,src-alias,
-080DF298,Dog_IsActionTimerExpired,thumb,low,src-alias,Tests timer expiration using actor state to select the applicable paired timer
+080DF298,Dog_IsAttackReady,thumb,low,src-alias,Tests timer expiration using actor state to select the applicable paired timer
 080DF2E0,Dog_ResolvePendingObject,thumb,low,src-alias,
 080DF400,Dog_SelectRetreatOrChase,thumb,low,src-alias,
-080DF6D4,Dog_TickCooldown,thumb,low,src-alias,Decrements the byte at 0x6A8 while nonzero; cooldown purpose is tentative
+080DF6D4,Dog_TickTurnDelay,thumb,low,src-alias,Decrements the byte at 0x6A8 while nonzero; cooldown purpose is tentative
 080DF6EC,Dog_OnItemContact,thumb,low,src-alias,
-080DF908,SceneActorAnimation_SpawnTrailAtPosition,thumb,low,src-alias,
+080DF908,Dog_SpawnBreathMote,thumb,low,src-alias,
 080DF9F0,Dog_OnSensorContact,thumb,low,src-alias,Contact callback records the contacting object's identifier and clears flag 0x01000000 unless blocked
 080DFA5C,Dog_OnAttackContact,thumb,low,src-alias,
 080DFBCC,Dog_OnBodyCollision,thumb,low,src-alias,Body collision callback forwards collision handling unless object flag 0x800 disables it
-080DFBEC,Dog_SelectAnimationOne,thumb,low,src-alias,Resets the animation entry flag and selects directional animation 1
-080DFC10,Dog_SelectAnimationZero,thumb,low,src-alias,Resets the animation entry flag and selects directional animation 0
+080DFBEC,Dog_PlayWalkAnimation,thumb,low,src-alias,Resets the animation entry flag and selects directional animation 1
+080DFC10,Dog_PlayStandAnimation,thumb,low,src-alias,Resets the animation entry flag and selects directional animation 0
 080DFC34,Dog_UpdateCardinalTurn,thumb,low,src-alias,
-080E038C,Dog_OnReactionCleanup,thumb,low,src-alias,Empty reaction callback installed during initialization; cleanup role is tentative
-080E0390,Dog_UpdateDefeatDelay,thumb,low,src-alias,Plays animation 6 and periodically emits an effect before entering the final defeat phase; interpretation is tentative
-080E0460,Dog_UpdateDefeatFinish,thumb,low,src-alias,Plays animation 7 and sets timed completion flags before ending the reaction; defeat interpretation is tentative
-080E04D0,Dog_UpdateArrivalAnimation,thumb,low,src-alias,
+080E038C,Dog_OnHidden,thumb,low,src-alias,Empty reaction callback installed during initialization; cleanup role is tentative
+080E0390,Dog_UpdateDowned,thumb,low,src-alias,Plays animation 6 and periodically emits an effect before entering the final defeat phase; interpretation is tentative
+080E0460,Dog_UpdateGetUp,thumb,low,src-alias,Plays animation 7 and sets timed completion flags before ending the reaction; defeat interpretation is tentative
+080E04D0,Dog_UpdateAlertPose,thumb,low,src-alias,
 080E059C,Dog_ResumeAfterReaction,thumb,low,src-alias,
 080E0750,Dog_UpdateContactRecovery,thumb,low,src-alias,"eases the contact displacement, then resumes pursuit or the home route"
-080E17D8,SceneActorAnimation_EmitDirectionalTrail,thumb,low,src-alias,
-080E18F4,SceneActorAnimation_RefreshTimedAttackCollider,thumb,low,src-alias,
+080E17D8,Dog_UpdateBreathCharge,thumb,low,src-alias,
+080E18F4,Dog_UpdateBreathBlast,thumb,low,src-alias,
 080E1984,Dog_UpdateLeapWindup,thumb,low,src-alias,
 080E1A28,Dog_LeapTowardTarget,thumb,low,src-alias,
-080E1CB8,Dog_UpdateAnimationSixteenReaction,thumb,low,src-alias,Reaction callback selects animation 16 on entry and completes when animation playback finishes
-080E1D00,Dog_UpdateAnimationFourteenReaction,thumb,low,src-alias,Reaction callback selects animation 14 on entry and completes when animation playback finishes
+080E1CB8,Dog_UpdateLeapLanding,thumb,low,src-alias,Reaction callback selects animation 16 on entry and completes when animation playback finishes
+080E1D00,Dog_UpdateRun,thumb,low,src-alias,Reaction callback selects animation 14 on entry and completes when animation playback finishes
 080E1D48,Dog_UpdateTurnSequence,thumb,low,src-alias,Runs a counted sequence of direction changes and then restores the saved behavior packet
 080E1F4C,Dog_OnSecondaryReactionCleanup,thumb,low,src-alias,Empty secondary reaction callback installed during initialization; cleanup role is tentative
-080E1F50,SceneActorMotion_TestTargetTransition,thumb,low,src-alias,
-080E2064,SceneActorMotion_UpdateTargetTransition,thumb,low,src-alias,
-080E21AC,SceneActorControl_BeginHiddenDefeat,thumb,low,src-alias,
-080E2428,SceneActorControl_CompleteBlinkOut,thumb,low,src-alias,
+080E1F50,Dog_WaitUntilAttackReady,thumb,low,src-alias,
+080E2064,Dog_UpdateRetreatRun,thumb,low,src-alias,
+080E21AC,Dog_UpdateDefeat,thumb,low,src-alias,
+080E2428,Dog_UpdateDefeatBlink,thumb,low,src-alias,
 080E25FC,Dog_ChooseReactionBehavior,thumb,low,src-alias,
-080E3790,Dog_UpdateScriptedAction,thumb,low,src-alias,Starts action callback 10 and calls the action script before advancing or finishing the behavior
-080E3874,Dog_UpdateDelayedPursuit,thumb,low,src-alias,
-080E41AC,Dog_SetPrimaryBehaviorPreset,thumb,low,src-alias,Assigns the fixed table at 0x08606204 to field 0x288; preset role is tentative
+080E3790,Dog_ReactToFoundTarget,thumb,low,src-alias,Starts action callback 10 and calls the action script before advancing or finishing the behavior
+080E3874,Dog_WaitAfterLosingTarget,thumb,low,src-alias,
+080E41AC,Dog_InstallAlertTable,thumb,low,src-alias,Assigns the fixed table at 0x08606204 to field 0x288; preset role is tentative
 080E41BC,Dog_PrepareFrame,thumb,low,src-alias,Runs two shared preparation helpers before state dispatch in the update callback
 080E41D4,Dog_FinishFrame,thumb,low,src-alias,Runs shared update helpers and decrements timers after state dispatch
 080E41F8,Dog_UpdateLeapAttack,thumb,low,src-alias,
-080E4330,Dog_UpdateTrailAttack,thumb,low,src-alias,
-080E4458,Dog_SetSecondaryBehaviorPreset,thumb,low,src-alias,Assigns the fixed table at 0x0860620C to field 0x28C; preset role is tentative
-080E4468,Dog_ChasePlayer,thumb,low,src-alias,
-080E4834,Dog_ResumeRoute,thumb,low,src-alias,
+080E4330,Dog_UpdateBreathAttack,thumb,low,src-alias,
+080E4458,Dog_InstallAttackTable,thumb,low,src-alias,Assigns the fixed table at 0x0860620C to field 0x28C; preset role is tentative
+080E4468,Dog_RushPlayer,thumb,low,src-alias,
+080E4834,Dog_RouteToMarkedPosition,thumb,low,src-alias,
 080E4B34,Dog_BeginDelayedRouteRecovery,thumb,low,src-alias,
-080E52EC,Dog_UpdateProbeApproach,thumb,low,src-alias,
-080E54C8,Dog_UpdateActionPhase,thumb,low,src-alias,
-080E55AC,Dog_UpdateEntryRecovery,thumb,low,src-alias,
-080E56D8,Dog_SetControlPreset,thumb,low,src-alias,Assigns the fixed table at 0x08606214 to the established control preset field at 0x284
+080E52EC,Dog_RunRetreat,thumb,low,src-alias,
+080E54C8,Dog_TurnThenRetreat,thumb,low,src-alias,
+080E55AC,Dog_TurnTowardTarget,thumb,low,src-alias,
+080E56D8,Dog_InstallActionTable,thumb,low,src-alias,Assigns the fixed table at 0x08606214 to the established control preset field at 0x284
 080E56E8,Dog_Update,thumb,low,src-alias,Prepares the frame and dispatches the current state when enabled before finishing frame maintenance
 080E572C,Dog_OnAuxiliaryUpdate,thumb,low,src-alias,Auxiliary callback delegates to a shared actor update helper and returns zero; precise role is tentative
 080E5738,Dog_ReleaseResources,thumb,low,src-alias,Releases actor effect resources during dog cleanup and failed creation

@@ -797,9 +797,9 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   vertical extent at `sp+0xA`. The ROM makes no assignment to that
   halfword. Collision processing uses the signed vertical extent in its
   overlap test. The stack value and its hit outcome have not been measured.
-* **Reachable.** `Dog_UpdateTrailAttack` sets the wide-box flag. On each
+* **Reachable.** `Dog_UpdateBreathAttack` sets the wide-box flag. On each
   update, `Dog_FinishFrame` rebuilds the bounds. The trail attack schedules
-  `SceneActorAnimation_RefreshTimedAttackCollider`, which refreshes the
+  `Dog_UpdateBreathBlast`, which refreshes the
   wide collider on animation ticks 13 through 23. The ordinary
   `white-forest-axe-defeat` replay covers both trail controls.
 * **Port and potential.** The vertical extent can affect whether the trail
