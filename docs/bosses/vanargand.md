@@ -65,8 +65,9 @@ and the colliders (`PositionedEffect_Init*Collider`), installs the two hooks
 2. `Vanargand_RunAction`: the controller (below).
 3. `Vanargand_StartRequestedMove`: if the controller asked for a move (`base.actionAnimation`,
    1-32), install its handler from `sVanargandMoveHandlers` (`Vanargand_EnterMove`).
-4. `Vanargand_RunMove`: clears `base.actionFinished` and `base.actionFlags`, then runs the move's
-   handler (`base.actionCallback`) unless the player slot is paused.
+4. `Vanargand_RunMove`: clears `base.actionFinished`, then (unless the player slot is paused)
+   calls the shared `SceneActors_RunStateCallback` (`src/scene/actor/scene_actors.c`), which
+   clears `base.actionFlags` and runs the move's handler (`base.actionCallback`).
 5. `Vanargand_UpdatePresentation`: backdrop, charge sprite, fades and screen shake.
 
 `base.actionFlags` (enum `VanargandFlags`) is a per-frame request word: a move sets the bits it
@@ -165,7 +166,8 @@ To change the attack order, edit `sVanargandAttackRows` and the row rules in
 `Vanargand_OnDamage` is the body's `base.damageCallback`. The shared `SceneActors_ApplyDamage`
 calls it when the player's Dark Fang acts on the body (`Player_UpdateGrabMotion`,
 `PlayerGrab_Hit`): kind 0 is a bite that leaves the body alive (health is already reduced; the
-number is shown), kind 1 a bite that kills (health 0, reaction 6), kind 2 the release. Ordinary
+number is shown), kind 1 a bite that kills (health 0, reaction 6; it installs move 20 at once and the defeat
+step then asks for move 21), kind 2 the release. Ordinary
 hits do not come through it; they go through the colliders and the damage hook (below).
 
 ### Scripted (mode 2)
@@ -201,8 +203,9 @@ no longer held; move 31 (`Vanargand_UpdatePartReveal`) shows the part.
   `VanargandPair_FindGrabbingHalf`); the body then carries the player up and sets
   `VANARGAND_FLAG_PLAYER_CAUGHT`, and `VanargandAction_Grab` goes to the drain. In
   `Vanargand_UpdateDrain`, once per finished animation loop (at most five), the player takes
-  `drainDamage` (`Player_BeginPositionRequest`) and the body gains the life the player lost
-  (`SceneActors_SetHealth(health + amount)`). A missed grab goes on to the next attack.
+  `drainDamage` (`Player_BeginPositionRequest`, which applies the player's own damage rules and
+  returns what was taken: 44 requested became 56 in the measured fight; not traced further) and
+  the body gains that amount (`SceneActors_SetHealth(health + amount)`, capped at its maximum). A missed grab goes on to the next attack.
 * **Defeat.** `VanargandAction_Defeat` asks for move 21 and gives `experienceReward`
   (`Player_AddExperience`). `Vanargand_UpdateDefeat` runs the first event script with the part's
   break count as its argument, rises along a motion track while the arms play their last cues,
