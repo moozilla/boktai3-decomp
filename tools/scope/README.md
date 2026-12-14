@@ -1332,7 +1332,7 @@ Each was read from the compiler source and confirmed on a live draft.
    try this first.
 26. **A statement macro doubles the refs inside it.** flow adds the loop depth to REG_N_REFS
    per mention, and a `do { ... } while (0)` with a body emits loop notes, so every mention
-   inside counts twice. Armor_UpdateAlignedAttackDecision's pins on dz (r5) and az (r2) were a
+   inside counts twice. Armor_DecideEarthPlus's pins on dz (r5) and az (r2) were a
    priority swap (dz 12 refs/131 lost r5 to the mode bit's 10/76); one macro around the
    delta, grid rounding and magnitude statements gave dz 18 and az 8 refs and matched. `why`
    now names the narrowest line run that would flip such a swap ("a statement macro ...

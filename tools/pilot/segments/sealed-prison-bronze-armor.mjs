@@ -39,7 +39,7 @@ export default {
     if (!boss || boss.life !== 360 || p.life !== 98) return false;
     p.review('actor', { scene: 2803, playerLife: 98, boss: { type: armorType, hp: 360 } });
     p.beginFight('Bronze Armor');
-    // Kind 0 (Armor_SelectAlignedAttack) lines up on an axis before it
+    // Kind 0 (Armor_DecideBronze) lines up on an axis before it
     // swings. Each swing is taken only when a trial shows it connecting with
     // a safe 60-frame continuation; otherwise wait or step out of line.
     p.caption('Swing only when the blade lands and the reply misses');

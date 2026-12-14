@@ -30,7 +30,7 @@ void ActorController_SetBehaviorIfFinished(void *, s32);
 s32 Armor_IsSequenceIncomplete(void *);
 s32 Math_Atan2(s32, s32);
 // confidence=low: coordinates approach, aligned strike and recovery decisions.
-void Armor_SelectTimedAttack(struct ArmorDecisionActor *p)
+void Armor_DecideIron(struct ArmorDecisionActor *p)
 {
     s32 dx, dy, dz, ax, ay, az;
     u32 mode;

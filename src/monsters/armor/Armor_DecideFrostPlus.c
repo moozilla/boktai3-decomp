@@ -44,7 +44,7 @@ struct ArmorTargetPosition {
 };
 
 // Tentative field meanings: armor pursuit and close-range attack decisions.
-void Armor_UpdateFacingDecision(struct ArmorFacingActor *actor)
+void Armor_DecideFrostPlus(struct ArmorFacingActor *actor)
 {
     struct ArmorTargetPosition *player;
     s32 playerX, playerZ, actorX, actorZ;

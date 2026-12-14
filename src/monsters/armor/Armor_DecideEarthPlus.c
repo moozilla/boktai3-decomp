@@ -32,7 +32,7 @@ void ActorController_SetBehaviorIfFinished(void *, s32);
 s32 Armor_IsSequenceIncomplete(void *);
 
 // confidence=low: selects attacks when player and armor share a horizontal grid axis.
-void Armor_UpdateAlignedAttackDecision(struct ArmorDecisionActor *p)
+void Armor_DecideEarthPlus(struct ArmorDecisionActor *p)
 {
     s32 dx;
     s32 dy;

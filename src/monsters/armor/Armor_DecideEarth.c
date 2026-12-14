@@ -57,7 +57,7 @@ static inline void Armor_MarkAttack(u8 *decision)
 }
 
 /* Choose the Armor behavior from the player's direction and grid distance. */
-void Armor_UpdateAxisAttackDecision(struct ArmorDecisionActor *p)
+void Armor_DecideEarth(struct ArmorDecisionActor *p)
 {
     u32 mode;
     s32 dx;

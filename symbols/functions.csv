@@ -7277,22 +7277,22 @@ addr,name,mode,confidence,source,notes
 08186BF8,Armor_DispatchBehaviorUpdate,thumb,low,src-alias,Calls the current behavior table entry then clears its timer for most behaviors and increments its frame counter
 08186C50,Armor_IsNearSavedPosition,thumb,low,src-alias,Tests whether current X and Z are each within 0xBF units of the saved position
 08186C98,Armor_SaveCurrentPosition,thumb,low,src-alias,Copies the current three-coordinate position into the saved position fields
-08186CC8,Armor_SelectAlignedAttack,thumb,low,src-alias,
-08186EB4,Armor_SelectTimedAttack,thumb,low,src-alias,
-08187230,Armor_UpdateAxisAttackDecision,thumb,low,src-alias,
-081875EC,Armor_UpdateAlignedAttackDecision,thumb,low,src-alias,
-081879A8,Armor_UpdateMeleeDecision,thumb,low,src-alias,
-08187F44,Armor_UpdateCloseCombatDecision,thumb,low,src-alias,
-081885BC,Armor_UpdateAlignedChargeWithRecovery,thumb,low,src-alias,Selects aligned attacks and charge phases with a timed incomplete-part-sequence recovery
-08188B7C,Armor_UpdateAlignedChargeWithDistantStrike,thumb,low,src-alias,Selects aligned strikes and charge phases and can request a distant strike
-0818911C,Armor_UpdateTimedAttackMode,thumb,low,src-alias,Selects timed close and aligned attacks under alternate attack mode
-081896D0,Armor_UpdateFacingDecision,thumb,low,src-alias,
-08189C54,Armor_UpdatePrimaryBehaviorByFlag,thumb,low,src-alias,Selects the primary behavior updater using flag 0x200; its gameplay meaning remains tentative
-08189C80,Armor_UpdateSecondaryBehaviorByFlag,thumb,low,src-alias,Selects the secondary behavior updater using flag 0x200; its gameplay meaning remains tentative
-08189CAC,Armor_UpdatePrimaryBehaviorByInverseFlag,thumb,low,src-alias,Selects the same primary behavior pair with the flag 0x200 mapping reversed
-08189CD8,Armor_UpdateSecondaryBehaviorByInverseFlag,thumb,low,src-alias,Selects the same secondary behavior pair with the flag 0x200 mapping reversed
-08189D04,Armor_UpdateAlignedStrikeDecision,thumb,low,src-alias,
-08189FF8,Armor_UpdateModeAttackDecision,thumb,low,src-alias,
+08186CC8,Armor_DecideBronze,thumb,low,src-alias,
+08186EB4,Armor_DecideIron,thumb,low,src-alias,
+08187230,Armor_DecideEarth,thumb,low,src-alias,
+081875EC,Armor_DecideEarthPlus,thumb,low,src-alias,
+081879A8,Armor_DecideCloud,thumb,low,src-alias,
+08187F44,Armor_DecideCloudPlus,thumb,low,src-alias,
+081885BC,Armor_DecideFlame,thumb,low,src-alias,Selects aligned attacks and charge phases with a timed incomplete-part-sequence recovery
+08188B7C,Armor_DecideFlamePlus,thumb,low,src-alias,Selects aligned strikes and charge phases and can request a distant strike
+0818911C,Armor_DecideFrost,thumb,low,src-alias,Selects timed close and aligned attacks under alternate attack mode
+081896D0,Armor_DecideFrostPlus,thumb,low,src-alias,
+08189C54,Armor_DecideDual,thumb,low,src-alias,Selects the primary behavior updater using flag 0x200; its gameplay meaning remains tentative
+08189C80,Armor_DecideDualPlus,thumb,low,src-alias,Selects the secondary behavior updater using flag 0x200; its gameplay meaning remains tentative
+08189CAC,Armor_DecideDualReversed,thumb,low,src-alias,Selects the same primary behavior pair with the flag 0x200 mapping reversed
+08189CD8,Armor_DecideDualPlusReversed,thumb,low,src-alias,Selects the same secondary behavior pair with the flag 0x200 mapping reversed
+08189D04,Armor_DecideBlackKnightUnused,thumb,low,src-alias,
+08189FF8,Armor_DecideBlackKnight,thumb,low,src-alias,
 0818A4C8,Armor_DispatchTypeUpdate,thumb,low,src-alias,Calls the update handler indexed by armor type unless flag 0x80 suppresses it
 0818A500,Armor_ApplySceneCommands,thumb,low,src-alias,
 0818A820,Armor_Update,thumb,low,src-alias,

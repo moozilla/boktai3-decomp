@@ -29,7 +29,7 @@ export function* enterIronArmorHall(p) {
   return p.scene === 3095 && (yield* takeControl(p, q => ironArmor(q), 100));
 }
 
-// Kind 1 (Armor_SelectTimedAttack) walks in, guards while Django stands
+// Kind 1 (Armor_DecideIron) walks in, guards while Django stands
 // on its axis within a cell, and charges along the axis when it is
 // lined up farther away. The sword lookahead swings only when a trial
 // connects and keeps the verified neutral follow-through, closes in while

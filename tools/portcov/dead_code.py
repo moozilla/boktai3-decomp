@@ -230,8 +230,8 @@ GROUPS = {
         {'HitSwitch_InitEntryFromScript': 2}, 'hit_switch_static'),
     # ledger22, proposed by play29 (notes/ledger22_2026-12-10.md section 4).
     'armor kinds 10, 14 and 15': (
-        ('Armor_UpdateAlignedStrikeDecision', 'Armor_UpdatePrimaryBehaviorByInverseFlag',
-         'Armor_UpdateSecondaryBehaviorByInverseFlag'),
+        ('Armor_DecideBlackKnightUnused', 'Armor_DecideDualReversed',
+         'Armor_DecideDualPlusReversed'),
         # Entries 10 and 14-15 of sArmorTypeUpdateCallbacks (0824F0CC); Armor_DispatchTypeUpdate
         # loads the base and indexes it by SceneCombatActor.kind (+0xB38).
         ((0x0824F0F4, 0x0824F0F8), (0x0824F104, 0x0824F10C)),

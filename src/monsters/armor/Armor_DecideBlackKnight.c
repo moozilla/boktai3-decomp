@@ -48,7 +48,7 @@ static inline u8 Armor_FacingValue(struct ArmorDecisionActor *actor)
 }
 
 // Selects axis attacks and recovery behavior while updating the current mode timers.
-void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
+void Armor_DecideBlackKnight(struct ArmorDecisionActor *p)
 {
     s32 playerX, actorX, playerZ;
     s32 dx, dz, absX, absZ, distance, direction;

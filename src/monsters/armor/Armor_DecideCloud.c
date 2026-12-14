@@ -2,7 +2,7 @@
 #include "global.h"
 #include "monsters/armor/armor_part_queue.h"
 #include "scene/collision/contact_collider.h"
-// sibling of Armor_UpdateMeleeDecision that picks a random axis attack via Armor_PickAxisAttack when aligned; name used in earlier notes
+// close-range armor decision state machine (approach 19/33 then melee 32/34 and aligned strike 24/36) with fast-mode toggling; name used in earlier reco
 
 #include "engine/engine.h"
 #include "system/game_state/game_state.h"
@@ -38,22 +38,6 @@ static inline u8 Armor_FacingValue(struct ArmorChaseActor *actor)
     return actor->facing;
 }
 
-static inline u16 Armor_NextRandom(void)
-{
-    u32 offset;
-    gRandomIndex = (gRandomIndex + 1) & 1023;
-    offset = gRandomIndex * 2;
-    return *(const u16 *)(offset + RANDOM_TABLE_ADDR);
-}
-static inline void Armor_PickAxisAttack(struct ArmorChaseActor *actor)
-{
-    if (Armor_NextRandom() & 4)
-        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_RUN_AND_SLIDE);
-    else
-        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_RUN);
-    actor->attackCooldown = 180;
-}
-
 // Player-relative deltas, x and z rounded to 256-unit grid cells, and their magnitudes.
 #define ARMOR_PLAYER_DELTAS(actor, px, ax, pz, az, dx, dy, dz, absX, absY, absZ)                   \
     do {                                                                                           \
@@ -78,7 +62,7 @@ static inline void Armor_PickAxisAttack(struct ArmorChaseActor *actor)
     } while (0)
 
 // confidence=low: steers toward the player and selects aligned attacks.
-void Armor_UpdateCloseCombatDecision(struct ArmorChaseActor *actor)
+void Armor_DecideCloud(struct ArmorChaseActor *actor)
 {
     s32 playerX, actorX, playerZ, actorZ, deltaY, distance, absZ, direction;
     s32 absX;
@@ -160,7 +144,8 @@ void Armor_UpdateCloseCombatDecision(struct ArmorChaseActor *actor)
                             break;
                         }
                     alignHighZ:
-                        Armor_PickAxisAttack(actor);
+                        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_RUN);
+                        actor->attackCooldown = 180;
                         break;
                     } else if (deltaZ == 0) {
                         if (deltaX < 0) {
@@ -174,7 +159,8 @@ void Armor_UpdateCloseCombatDecision(struct ArmorChaseActor *actor)
                             break;
                         }
                     alignHighX:
-                        Armor_PickAxisAttack(actor);
+                        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_RUN);
+                        actor->attackCooldown = 180;
                         break;
                     }
                 }
@@ -274,7 +260,8 @@ void Armor_UpdateCloseCombatDecision(struct ArmorChaseActor *actor)
                             goto alignLowZ;
                         goto idleLow;
                     alignLowZ:
-                        Armor_PickAxisAttack(actor);
+                        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_RUN);
+                        actor->attackCooldown = 180;
                         break;
                     } else if (deltaZ == 0) {
                         if (deltaX < 0) {
@@ -284,7 +271,8 @@ void Armor_UpdateCloseCombatDecision(struct ArmorChaseActor *actor)
                             goto alignLowX;
                         goto idleLow;
                     alignLowX:
-                        Armor_PickAxisAttack(actor);
+                        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_RUN);
+                        actor->attackCooldown = 180;
                         break;
                     }
                 }

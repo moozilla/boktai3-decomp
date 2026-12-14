@@ -5,6 +5,7 @@
 
 void ActorController_SetBehavior(void *, s32);
 void ActorController_SetBehaviorIfFinished(void *, s32);
+s32 Armor_IsSequenceIncomplete(void *);
 s32 Math_Atan2(s32, s32);
 
 /* Prepare a charge and clear the body and attack-part flags. */
@@ -21,9 +22,8 @@ static inline void Armor_BeginCharge(struct SceneCombatActor *p)
     ContactCollider_ClearReactionFlags(&p->colliderGroup.colliders[0], 0x200004);
 }
 
-/* Select a close strike or a more distant aligned attack. */
-static inline void Armor_AimAtPlayer(struct SceneCombatActor *p, s32 ax, s32 az,
-                                     s32 allowDistantAttack)
+/* Select an aligned strike, then handle the timed fallback. */
+static inline void Armor_AimAtPlayer(struct SceneCombatActor *p, s32 ax, s32 az, s32 timed)
 {
     struct GameState *tgt;
     s32 dx, dz, dir;
@@ -33,13 +33,14 @@ static inline void Armor_AimAtPlayer(struct SceneCombatActor *p, s32 ax, s32 az,
     dz = tgt->positionZ - p->body.position.z;
     dir = Math_Atan2(dx, dz);
     dir = (dir + 0x20) & 0xC0;
-    if (p->heading == dir) {
-        if (ax + az <= 2) {
-            ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SWING);
-            return;
-        }
-        if (allowDistantAttack && ax + az > 4) {
-            ActorController_SetBehavior(p, ARMOR_BEHAVIOR_SCRIPTED_ATTACK);
+    if (p->heading == dir && ax + az <= 2) {
+        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SWING);
+        return;
+    }
+    if (timed) {
+        if (p->state.full.cycleTimer > 0x12C && Armor_IsSequenceIncomplete(&p->parts)) {
+            ActorController_SetBehavior(p, ARMOR_BEHAVIOR_DROP_PARTS);
+            p->state.full.cycleTimer = 0;
             return;
         }
     }
@@ -50,7 +51,7 @@ static inline void Armor_AimAtPlayer(struct SceneCombatActor *p, s32 ax, s32 az,
 }
 
 // confidence=low: manages aligned strikes, recovery and charge preparation.
-void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
+void Armor_DecideFlame(struct SceneCombatActor *p)
 {
     s32 dx, dz, ax, az;
     if (p->state.common.attackCooldown > 0)
@@ -190,11 +191,11 @@ void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
                 if (p->state.common.attackCooldown <= 0)
                     p->state.common.step = 0;
                 else
-                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_STOP);
+                    ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_STOP);
                 return;
         }
     } else {
-        if (p->kind == ARMOR_KIND_DUAL_PLUS) {
+        if (p->kind == ARMOR_KIND_DUAL) {
             ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FORM_CHANGE);
             return;
         }
@@ -300,7 +301,7 @@ void Armor_UpdateAlignedChargeWithDistantStrike(struct SceneCombatActor *p)
                 if (p->state.common.attackCooldown <= 0)
                     p->state.common.step = 0;
                 else
-                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_STOP);
+                    ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_STOP);
                 return;
         }
     }

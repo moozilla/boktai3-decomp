@@ -1,0 +1,10 @@
+#include "monsters/armor/scene_combat_actor.h"
+void Armor_DecideFlame(void *);
+void Armor_DecideFrost(void *);
+void Armor_DecideDual(struct SceneCombatActor *actor)
+{
+    if ((actor->flags & ARMOR_FLAG_SECOND_FORM) == 0)
+        Armor_DecideFlame(actor);
+    else
+        Armor_DecideFrost(actor);
+}

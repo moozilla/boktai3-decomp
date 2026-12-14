@@ -680,7 +680,7 @@ agree at both polls.
 
 Bank 0004 starts in 2799 at story 23 with Django at 98/100 life, the
 starter sword and Sol lens. After the arrival lines he takes CD23 to
-2803. The Bronze Armor (kind 0, `Armor_SelectAlignedAttack`, 360 HP)
+2803. The Bronze Armor (kind 0, `Armor_DecideBronze`, 360 HP)
 lines up on an axis before swinging. Each sword swing is taken only
 when a lookahead trial shows it connecting with a safe 60-frame
 continuation; otherwise Django waits or steps out of line. Twenty-eight

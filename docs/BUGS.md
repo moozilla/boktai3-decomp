@@ -89,7 +89,7 @@ a real console.
 | D3 | 750 functions never called | | dead code | no | none |
 | D4 | `LinearMote_Create` | 0812D7D0 | dead code (a self-contained pool) | no | none |
 | D5 | `Clock_CheckRtcDate` | 082290F4 | dead retry (`Clock_WaitCycles` never runs) | no | none |
-| D6 | `Armor_UpdateAlignedStrikeDecision` | 08189D04 | unused enemy kinds (Armor kinds 10, 14, 15) | no | none |
+| D6 | `Armor_DecideBlackKnightUnused` | 08189D04 | unused enemy kinds (Armor kinds 10, 14, 15) | no | none |
 | D7 | `StatusPanel_BeginAccountSelection` | 0816A578 | dead code (16 functions: an account quantity panel) | no | none |
 | D8 | `SceneHud_DispatchSelectedAction` | 0816FB0C | unused item action kinds 10-14 (38 functions, with the Health burst effect) | no | none |
 | D9 | `SpreadShot_Create` and 956 more | 08125928 | dead code (no reference chain from the entry or any data word) | no | none |
@@ -127,7 +127,7 @@ a real console.
 | D41 | `Vanargand_UpdatePartPairedStrike` | 081B1F74 | the paired strike bypasses three retained phases | no (verified in scene 6165) | none |
 | D42 | `WarpCircle_RaiseLift` and 3 more | 08052660 | unused warp circle raise, disabled and retract states | no | none |
 | D43 | `HitSwitch_UpdateBobbing` and 2 more | 08054410 | unused bobbing hit switch (`-t` always 0) | no | none |
-| D44 | `Armor_UpdateAlignedStrikeDecision` and 2 more | 08189D04 | the D6 Armor kinds 10, 14, 15, verified as a group | no | none |
+| D44 | `Armor_DecideBlackKnightUnused` and 2 more | 08189D04 | the D6 Armor kinds 10, 14, 15, verified as a group | no | none |
 | D45 | `Nidhoggr_UpdateRetreat` | 08196674 | unused Nidhoggr behavior 7 | no | none |
 | D46 | `Nidhoggr_UpdatePartAnimation1E` and 3 more | 08192C18 | unused Nidhoggr part states 0x28, 0x29, 0x30, 0x31 | no | none |
 | D47 | `Nidhoggr_ApplyPartDamage` | 08193D34 | the parts' grab callback: every part target keeps flag bit 0, which the grab finders skip | no (candidate) | none |
@@ -994,17 +994,17 @@ bit and returns 1 on both branches, so a power failure is not reported either.
 `Clock_WaitCycles`. The lock argument is **inferred** from the code. Source:
 `notes/port-differences-6_2026-12-06.md`.
 
-### D6. `Armor_UpdateAlignedStrikeDecision` (08189D04): three Armor kinds nothing creates
+### D6. `Armor_DecideBlackKnightUnused` (08189D04): three Armor kinds nothing creates
 
 The Armor (`Armor_Create`, registry key E043) picks its decision function from the 16-entry
 kind table at 0824F0CC by the kind byte `+0xB38`, which `Armor_InitFromScript` reads from
 script keyword `t` and nothing writes afterwards. The thirteen script procedures that spawn an
 Armor (1628 to 1639 and 7698; `tools/assets/actors.py`) pass the constant kinds 0 to 9, 11, 12
-and 13 only, so kind 10 (`Armor_UpdateAlignedStrikeDecision`), kind 14
-(`Armor_UpdatePrimaryBehaviorByInverseFlag`, 08189CAC) and kind 15
-(`Armor_UpdateSecondaryBehaviorByInverseFlag`, 08189CD8) never run, along with the kind-10,
+and 13 only, so kind 10 (`Armor_DecideBlackKnightUnused`), kind 14
+(`Armor_DecideDualReversed`, 08189CAC) and kind 15
+(`Armor_DecideDualPlusReversed`, 08189CD8) never run, along with the kind-10,
 14 and 15 branches elsewhere (`Armor_ReceiveColliderContact`'s element table,
-`Armor_InitParts`, the kind-14 white fade in `Armor_UpdateTimedAttackMode`). Kinds 3, 5, 7, 9
+`Armor_InitParts`, the kind-14 white fade in `Armor_DecideFrost`). Kinds 3, 5, 7, 9
 and 13 are the odd-loop variants (`proc_7699`: `gs[0x59e]` odd and `gs[0x5ac] != 8`), so they
 are reachable. **Inferred** from the script image and the C; not a reviewed dead-code group
 because the three functions are live entries of a table whose other entries run.
@@ -1627,7 +1627,7 @@ nonzero; the kind is read only there. The only `command 1E98` (procedure 1090, s
 from it and the completed branch. **Verified** by group "hit switch bobbing" (data check
 `hit_switch_static`; ledger 17, proposed by play20).
 
-### D44. `Armor_UpdateAlignedStrikeDecision` (08189D04) and two more: Armor kinds 10, 14 and 15 are unused
+### D44. `Armor_DecideBlackKnightUnused` (08189D04) and two more: Armor kinds 10, 14 and 15 are unused
 
 The same finding as D6 (kept there with the kinds' other branches); this entry records its
 verification as a dead group.
@@ -1637,8 +1637,8 @@ verification as a dead group.
 `Armor_Create` calls, which only `chara E043`'s registry row creates. The 13 E043 spawns (procedures
 1628-1639, 7698) pass constant `-t` 0-9, 11, 12 and 13; no procedure passes it as an argument. The
 other store at +0xB38 in the code (`ScriptActor_SetActionFlagsFromScript`) writes a `struct Player`.
-So entries 10 (`Armor_UpdateAlignedStrikeDecision`), 14 (`Armor_UpdatePrimaryBehaviorByInverseFlag`)
-and 15 (`Armor_UpdateSecondaryBehaviorByInverseFlag`) never run. **Verified** by group "armor kinds
+So entries 10 (`Armor_DecideBlackKnightUnused`), 14 (`Armor_DecideDualReversed`)
+and 15 (`Armor_DecideDualPlusReversed`) never run. **Verified** by group "armor kinds
 10, 14 and 15" (data check `armor_kinds`; ledger 22, proposed by play29).
 
 ### D45. `Nidhoggr_UpdateRetreat` (08196674): Nidhoggr behavior 7 is unused

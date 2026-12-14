@@ -33,7 +33,7 @@ void ActorController_SetBehavior(void *, s32);
 void ActorController_SetBehaviorIfFinished(void *, s32);
 s32 Armor_IsSequenceIncomplete(void *);
 // Tentative field meanings: aligned strike and recovery decisions.
-void Armor_UpdateAlignedStrikeDecision(struct ArmorDecisionActor *actor)
+void Armor_DecideBlackKnightUnused(struct ArmorDecisionActor *actor)
 {
     s32 deltaX;
     s32 deltaY;

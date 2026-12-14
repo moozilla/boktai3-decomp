@@ -16,7 +16,7 @@ function* takeControl(p, ready, limit = 400) {
 }
 
 // Bank 0021 continues in 3466 facing the Earth Armor (kind 2, decision
-// Armor_UpdateAxisAttackDecision, 836 HP). Played on the unchanged bank
+// Armor_DecideEarth, 836 HP). Played on the unchanged bank
 // battery (`rawBattery`), so the recipe needs no sensor-baseline edit.
 // In its grid mode the Armor drops its parts (behavior 10, then 11/12) when
 // it ends a walk lined up with Django two or three cells away; stepping

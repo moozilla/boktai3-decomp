@@ -30,7 +30,7 @@ export function* enterFrostArmorRoom(p) {
   return yield* clearDialogue(p, room => room.player?.x && !(room.player.flags & 0x40000) && frostArmor(p));
 }
 
-// The kind-8 decision (Armor_UpdateTimedAttackMode) walks in, strafes within
+// The kind-8 decision (Armor_DecideFrost) walks in, strafes within
 // four cells and charges along a world axis once its 360-frame cooldown has
 // run out. A Bomber grenade lands about two cells ahead, so the take shoots
 // only when a trial shows the grenade connecting and Django staying out of

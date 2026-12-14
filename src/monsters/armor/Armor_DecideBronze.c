@@ -22,7 +22,7 @@ struct ArmorSelection {
 void ActorController_SetBehavior(void *, s32), ActorController_SetBehaviorIfFinished(void *, s32);
 u32 Armor_IsNearSavedPosition(void *);
 void Armor_SaveCurrentPosition(void *);
-void Armor_SelectAlignedAttack(struct ArmorSelection *p)
+void Armor_DecideBronze(struct ArmorSelection *p)
 {
     s32 x;
     s32 y;
