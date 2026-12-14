@@ -45,7 +45,7 @@ void SceneCharacter_WaitForState24AndResume(void *ctx, struct StateActor *p);
 void SceneCharacter_WaitForState25(void *ctx, struct StateActor *p);
 void SceneCharacter_WaitForState26(void *ctx, struct StateActor *p);
 void MessageActor_OnState27ReturnToIdle(void *ctx, struct StateActor *p);
-void Zazie_CommandIdleTalkableAttached(void *ctx, struct StateActor *p);
+void Zazie_CommandDoze(void *ctx, struct StateActor *p);
 void MessageActor_OnState29WaitForCompletion(void *ctx, struct StateActor *p);
 void MessageActor_OnState2AAdvanceAndWait(void *ctx, struct StateActor *p);
 void MessageActor_OnState2BAdvanceMessage(void *ctx, struct StateActor *p);
@@ -59,7 +59,7 @@ void MessageActor_OnState32WaitForCompletion(void *ctx, struct StateActor *p);
 void Trinity_CommandTurnToLook(void *ctx, struct StateActor *p);
 void Trinity_CommandHoldLook(void *ctx, struct StateActor *p);
 void Trinity_CommandTalkGesture(void *ctx, struct StateActor *p);
-void Trinity_CommandDrawWhip(void *ctx, struct StateActor *p);
+void Trinity_CommandRaiseWhip(void *ctx, struct StateActor *p);
 void Trinity_CommandRunToTarget(void *ctx, struct StateActor *p);
 void Trinity_CommandCrackWhip(void *ctx, struct StateActor *p);
 void Trinity_CommandFallOnBackside(void *ctx, struct StateActor *p);
@@ -146,7 +146,7 @@ void *gSceneCharacterCommandStates[] = {
     SceneCharacter_WaitForState25,
     SceneCharacter_WaitForState26,
     MessageActor_OnState27ReturnToIdle,
-    Zazie_CommandIdleTalkableAttached,
+    Zazie_CommandDoze,
     MessageActor_OnState29WaitForCompletion,
     MessageActor_OnState2AAdvanceAndWait,
     MessageActor_OnState2BAdvanceMessage,
@@ -160,7 +160,7 @@ void *gSceneCharacterCommandStates[] = {
     Trinity_CommandTurnToLook,
     Trinity_CommandHoldLook,
     Trinity_CommandTalkGesture,
-    Trinity_CommandDrawWhip,
+    Trinity_CommandRaiseWhip,
     Trinity_CommandRunToTarget,
     Trinity_CommandCrackWhip,
     Trinity_CommandFallOnBackside,
@@ -257,7 +257,7 @@ STATE_COMMAND_RESTART(SceneCharacter_WaitForState24AndResume, 0x24)
 STATE_COMMAND_WAIT(SceneCharacter_WaitForState25, 0x25)
 STATE_COMMAND_WAIT(SceneCharacter_WaitForState26, 0x26)
 STATE_COMMAND_RESTART(MessageActor_OnState27ReturnToIdle, 0x27)
-STATE_COMMAND_GO(Zazie_CommandIdleTalkableAttached, 0x28)
+STATE_COMMAND_GO(Zazie_CommandDoze, 0x28)
 STATE_COMMAND_WAIT(MessageActor_OnState29WaitForCompletion, 0x29)
 void MessageActor_OnState2AAdvanceAndWait(void *ctx, struct StateActor *p)
 {
@@ -282,7 +282,7 @@ STATE_COMMAND_WAIT(MessageActor_OnState32WaitForCompletion, 0x32)
 STATE_COMMAND_WAIT(Trinity_CommandTurnToLook, 0x33)
 STATE_COMMAND_WAIT(Trinity_CommandHoldLook, 0x34)
 STATE_COMMAND_WAIT(Trinity_CommandTalkGesture, 0x35)
-STATE_COMMAND_WAIT(Trinity_CommandDrawWhip, 0x36)
+STATE_COMMAND_WAIT(Trinity_CommandRaiseWhip, 0x36)
 STATE_COMMAND_WAIT(Trinity_CommandRunToTarget, 0x37)
 STATE_COMMAND_WAIT(Trinity_CommandCrackWhip, 0x38)
 STATE_COMMAND_GO(Trinity_CommandFallOnBackside, 0x39)

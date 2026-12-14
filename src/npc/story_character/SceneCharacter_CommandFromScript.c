@@ -24,7 +24,7 @@ void Actor_OnConfiguredAnimationUpdate(void);
 void SceneCharacter_IdleTalkable(void);
 void SceneCharacter_IdleFaceTarget(void);
 void SceneCharacter_IdleTalkablePose(void);
-void Zazie_IdleTalkableAttached(void);
+void Zazie_Doze(void);
 void Trinity_LieFallen(void);
 /* Registry routine F9D7: commands the scene character named -n. For kind 29,
    -C sets its tag and sound choice (as in place_character) and resets its
@@ -132,7 +132,7 @@ s32 SceneCharacter_CommandFromScript(void)
         case 8:
             if (npc->kind == SCENE_CHARACTER_ZAZIE) {
                 SceneCharacter_SetCommandState(npc, 0x2A);
-                SceneCharacter_StartMotion(npc, Zazie_IdleTalkableAttached, 0x28);
+                SceneCharacter_StartMotion(npc, Zazie_Doze, 0x28);
             } else if (npc->kind == SCENE_CHARACTER_TRINITY) {
                 SceneCharacter_SetCommandState(npc, 0x4E);
                 SceneCharacter_StartMotion(npc, Trinity_LieFallen, 0x4A);

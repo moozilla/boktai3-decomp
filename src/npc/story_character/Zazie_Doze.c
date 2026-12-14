@@ -1,14 +1,16 @@
-#include "npc/manager/scene_actor_lifecycle.h"
-s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 #include "global.h"
+#include "npc/manager/scene_actor_lifecycle.h"
 #include "npc/story_character/scene_character.h"
+
+s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 
 void *ActorAttachment_UpdateFromDescriptor(void *, void *, u32, u32, u32, u32, u32, u32);
 s32 SceneCharacter_IsTargetNearAndFacing(struct SceneActorManager *, struct SceneActor *,
                                          s32);
 
-void Zazie_IdleTalkableAttached(struct SceneActorManager *ctx,
-                                                  struct SceneActor *p, u32 a2)
+/* Motion 40: Zazie asleep on a bar stool at the inn (measured): her entry 9, a "Z" attachment
+ * every 64 frames, talkable without a cue over her head. */
+void Zazie_Doze(struct SceneActorManager *ctx, struct SceneActor *p, u32 frame)
 {
     u32 entry;
     u32 mask;
@@ -106,7 +108,7 @@ void Zazie_IdleTalkableAttached(struct SceneActorManager *ctx,
         SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_TALKABLE | SCENE_ACTOR_FLAG_NO_TALK_CUE);
     SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_SOLID);
 
-    mask = a2 & 0x3f;
+    mask = frame & 0x3f;
     if (mask == 0)
         p->attachment = ActorAttachment_UpdateFromDescriptor(p->attachment, &p->body, 2, 0, mask,
                                                              mask, 0xfa, 0xfa);

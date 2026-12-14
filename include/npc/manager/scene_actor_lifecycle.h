@@ -80,12 +80,13 @@ struct SceneActorNavigationProbe {
     struct ContactPosition target;
 };
 
-/* Phantom Sabata's particle pool, palette fade and float (kind SCENE_CHARACTER_PHANTOM_SABATA),
- * and Zazie's hover (SCENE_CHARACTER_ZAZIE). */
+/* Phantom Sabata's particle pool, palette fade and float (kind SCENE_CHARACTER_PHANTOM_SABATA);
+ * Carmilla (SCENE_CHARACTER_CARMILLA) uses the fade members. Only code that has checked one of
+ * those two kinds reads it (SceneCharacter_PlaceFromScript, _UpdateDisplay, _OnDestroy). */
 struct SceneCharacterEffects {
     u32 particleHandle;
     u16 orbId;
-    s16 tag; /* 1: hovering (Zazie, Phantom Sabata); see SceneCharacter_SetBodyHeight */
+    s16 tag; /* 1: hovering (Phantom Sabata: placement -i 6/7, command 103); see SceneCharacter_SetBodyHeight */
     struct ContactPosition orbOrigin;
     s16 fadeMode, fadeCounter;
     u32 bankB, bankA; /* palette banks the fade blends between */
@@ -106,12 +107,15 @@ struct KuroMoveWork {
     s16 velocity;
     u16 duration;
     u16 startX, startY, startZ;
-    u16 attachmentEnabled; /* set to 1 by Kuro command states 21 and 26 */
+    u16 attachmentEnabled; /* cutscene commands 37-41 (Kuro_DispatchCutsceneCommands) set 0 or 1 */
     void *attachment;
     s32 paletteBlendFrames;
 };
 
-/* 0x20 bytes each kind of actor uses its own way. */
+/* 0x20 bytes each family uses its own way: the scene characters' Phantom Sabata and Carmilla
+ * (`effects`), Trinity and bound Trinity (`trinity`), and Kuro (`kuro`). Every reader first
+ * checks the kind or runs only in that family's motion table, so the views never meet on one
+ * object. */
 union SceneActorWork {
     struct SceneCharacterEffects effects;
     struct SceneCharacterTrinityWork trinity;

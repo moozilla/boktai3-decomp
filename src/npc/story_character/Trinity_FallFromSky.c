@@ -28,7 +28,6 @@ void Trinity_FallFromSky(void *context, struct SceneActor *p)
 {
     s32 height;
     u32 entry;
-    u16 mask;
 
     if (p->animationEntered) {
         p->animationEntered = 0;
@@ -67,13 +66,9 @@ void Trinity_FallFromSky(void *context, struct SceneActor *p)
                 break;
         }
         Actor_PlayAnimationEntry(p, entry, 1, 0, 4);
-        mask = 0x80 << 1;
-        p->flags |= mask;
+        SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_HIDDEN);
     }
-    {
-        u16 mask = 0x80 << 3;
-        p->flags |= mask;
-    }
+    SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_FREE_HEIGHT);
 
     height = GetGroundHeight(&p->body.position);
     if (p->body.position.y <= height) {

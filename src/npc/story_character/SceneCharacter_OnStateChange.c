@@ -39,7 +39,7 @@ void Actor_UpdateKindFiveEntryFourFlagsSix(u32 a, void *);
 void Actor_UpdateKindFiveEntryFive(u32 a, void *);
 void StoryCharacter_StartKind5Animation6Then7(u32 ctx, void *);
 void Actor_UpdateKindFiveEntryEight(u32 a, void *);
-void Zazie_IdleTalkableAttached(struct SceneActorManager *ctx, void *,
+void Zazie_Doze(struct SceneActorManager *ctx, void *,
                                                   u32 a2);
 void Actor_UpdateKindFiveEntryTen(u32 a, void *);
 void StoryCharacter_UpdateEightWayBurst(u32 context, void *, s32 tick);
@@ -54,7 +54,7 @@ void SceneCharacter_UpdateAnimationFiveToIdle(u32 a, void *);
 void Trinity_TurnToLook(u32 a, void *);
 void Trinity_HoldLook(u32 a, void *);
 void Trinity_TalkGesture(u32 a, void *);
-void Trinity_DrawWhip(u32 a, void *);
+void Trinity_RaiseWhip(u32 a, void *);
 void Trinity_RunToTarget(void *unused, void *);
 void Trinity_CrackWhip(u32 a, void *);
 void Trinity_FallOnBackside(u32 a, void *);
@@ -137,7 +137,7 @@ void *gSceneCharacterStateEntries[] = {
     Actor_UpdateKindFiveEntryFive,
     StoryCharacter_StartKind5Animation6Then7,
     Actor_UpdateKindFiveEntryEight,
-    Zazie_IdleTalkableAttached,
+    Zazie_Doze,
     Actor_UpdateKindFiveEntryTen,
     StoryCharacter_UpdateEightWayBurst,
     Actor_BeginKindFifteenEntryNine,
@@ -151,7 +151,7 @@ void *gSceneCharacterStateEntries[] = {
     Trinity_TurnToLook,
     Trinity_HoldLook,
     Trinity_TalkGesture,
-    Trinity_DrawWhip,
+    Trinity_RaiseWhip,
     Trinity_RunToTarget,
     Trinity_CrackWhip,
     Trinity_FallOnBackside,

@@ -53,7 +53,7 @@ Trinity, 43), 528 floating (9 Carmilla; 29 Phantom Sabata while floating), else 
 | 5 | 0x12, `SceneCharacter_IdleTalkable` | talkable idle |
 | 6 | 0x62, `SceneCharacter_IdleFaceTarget` for Phantom Sabata, else 6 | |
 | 7 | 0x61, `SceneCharacter_IdleTalkablePose` for Phantom Sabata, else 0x12 | |
-| 8 | Zazie: 0x2A `Zazie_IdleTalkableAttached`; Trinity: 0x4E `Trinity_LieFallen` | |
+| 8 | Zazie: 0x2A `Zazie_Doze`; Trinity: 0x4E `Trinity_LieFallen` | |
 
 `StoryCharacter_CreateFromScript` (key BD3D, model E02E only) is a second creator that no
 shipped script calls (measured: BD3D appears only as a `set_stage_palette` argument).
@@ -123,7 +123,7 @@ REPEAT (`Trinity_CommandFallAndLand`: motion 60, then 61).
 | 30 | by kind | `Carmilla_GestureSequence` (22), clerk 31 | | cs47 |
 | 65, 66, 67 | 20, 21, 22 | blinks 17, 18, 19 (continuous, slowing, accelerating) | Carmilla, Phantom Sabata, Otenko | |
 | 70 | 55 | `Trinity_TalkGesture` (53) | Trinity 19 uses | while she talks |
-| 71 | 56 | `Trinity_DrawWhip` (54) | | cs26 "I'm gonna defeat you!" |
+| 71 | 56 | `Trinity_RaiseWhip` (54) | | cs26 "I'm gonna defeat you!" |
 | 72 | 57 | `Trinity_RunToTarget` (55) | | cs54, cs107 |
 | 73 | 58 | `Trinity_CrackWhip` (56) | | |
 | 74 | 59 / 82 | `Trinity_FallOnBackside` (57) / `TrinityBound_DropToGround` (78) | | |
@@ -163,7 +163,7 @@ package. Entries 0-3 are idle and walk in every table. Trinity (35E3), measured 
 | 4, 5 | 7, 8 | turn the head, hold the look | `Trinity_TurnToLook`, `_HoldLook` |
 | 6-8 | 11-13 | arm gesture loop | `Trinity_TalkGesture` |
 | 9 | 17 | run cycle | `Trinity_RunToTarget` |
-| 10-12 | 19-21 | draw and crack the whip | `Trinity_DrawWhip`, `_CrackWhip` |
+| 10-12 | 19-21 | draw and crack the whip | `Trinity_RaiseWhip`, `_CrackWhip` |
 | 13-15 | 25-27 | fall onto her backside, sitting | `Trinity_FallOnBackside`, `_KnockedDown`, `_RecoverFromFall`, `_LieFallen` |
 | 16, 17 | 31, 32 | arms flailing in the air | `Trinity_FallFromSky`, `_LandFromFall`, `_DriftUp`, `_AscendInLight` |
 | 18-20 | 35-37 | crouched, rising | `Trinity_ComeTo`, `_StandUp` |

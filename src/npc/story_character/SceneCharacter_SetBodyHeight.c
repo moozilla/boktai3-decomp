@@ -10,7 +10,7 @@ void SceneCharacter_SetBodyHeight(struct SceneActor *p, s32 kind)
             height = SCENE_CHARACTER_HEIGHT_CHILD;
             break;
         case SCENE_CHARACTER_TRINITY_BOUND:
-        case SCENE_CHARACTER_SEQUENCE_FIGURE:
+        case SCENE_CHARACTER_COFFIN_BIKE:
             height = SCENE_CHARACTER_HEIGHT_LYING;
             break;
         case SCENE_CHARACTER_PHANTOM_SABATA:

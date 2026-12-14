@@ -1,7 +1,7 @@
 #include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
-void Trinity_DrawWhip(void *context, struct SceneActor *p)
+void Trinity_RaiseWhip(void *context, struct SceneActor *p)
 {
     u32 entry;
     if (p->animationEntered) {

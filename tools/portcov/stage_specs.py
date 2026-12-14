@@ -847,7 +847,7 @@ SPECS['npc-story-kinds'] = {
 
 # The same characters restarted by SceneCharacter_CommandFromScript (F9D7 -n NAME -i behavior,
 # shipped twice): -i 5 SceneCharacter_IdleTalkable (kind 28), -i 6 SceneCharacter_IdleFaceTarget
-# (kind 29 only), -i 8 Zazie_IdleTalkableAttached (kind 5) and
+# (kind 29 only), -i 8 Zazie_Doze (kind 5) and
 # Trinity_LieFallen (kind 27), -i 4 Actor_OnConfiguredAnimationUpdate (kind 15).
 SPECS['npc-story-restarts'] = {
     **SPECS['npc-story-kinds'],

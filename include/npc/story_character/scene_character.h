@@ -40,7 +40,7 @@ enum SceneCharacterKind {
     SCENE_CHARACTER_TRINITY_BOUND = 28,        /* Trinity tied up (sprite 35E3 variant 1) */
     SCENE_CHARACTER_PHANTOM_SABATA = 29,       /* Sabata's phantom (Django's sprite, DE23) */
     SCENE_CHARACTER_LAST_TOWNSPERSON = 42,     /* 30-42 share sprite DFCE; unnamed */
-    SCENE_CHARACTER_SEQUENCE_FIGURE = 43       /* sprite 2499, a sequence display; unnamed */
+    SCENE_CHARACTER_COFFIN_BIKE = 43          /* the coffin bike parked in the San Miguel garage (sprite 2499, a sequence display) */
 };
 
 /* The first kind the model, palette and resource tables (SceneCharacter_GetModelId, ...) cover. */

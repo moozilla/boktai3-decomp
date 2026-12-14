@@ -52,7 +52,7 @@ void Trinity_TalkGesture(void *context, struct SceneActor *p)
             if (DisplayAnimation_TestFinished(&p->drawable.common) == 0)
                 break;
             p->animationPhase++;
-            p->stateFrame = state;
+            p->stateFrame = 0;
             switch (p->kind) {
                 case SCENE_CHARACTER_TRINITY:
                     entry = 7;
