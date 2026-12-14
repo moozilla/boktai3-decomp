@@ -38,7 +38,7 @@ The opening of the struct is the same as every scene actor's:
 | 0x18 | `slot` | player slot, compared with the local link player |
 | 0x1C | `kind` (`enum PlayerKind`) | 1 = controlled by the pad; 4 = defeated (`Player_BeginDefeat`, measured); 2 = scripted, entered through `Player_BeginScriptedControl` (measured: kind 2 in bank 0009's entrance cutscene, where holding a direction did not move him; kind 1 in ShinBok2's field) |
 | 0x20 | `statusFlags` | busy bits |
-| 0x24 | `body` | `struct SceneActorBody`: `body.id` tags the collider and stimuli; `body.mode` is the player index (`gPlayers[body.mode] == player`; objects use 7); `body.direction` the facing as a byte angle; `body.position` (x, y, z: y is height, measured rising on stairs); `body.motion` the velocity of this frame; `body.movementProbe` points at `surface` |
+| 0x24 | `body` | `struct SceneActorBody` (`include/scene/actor/scene_actor_components.h`): `body.id` tags the collider and stimuli; `body.mode` is the player index (`gPlayers[body.mode] == player`; objects use 7); `body.direction` the facing as a byte angle; `body.position` (at 0x30 = 0x24 + 0xC; a `struct ContactPosition`, four `s16`: x, y, z, pad, `include/scene/collision/contact_position.h`; y is height, measured rising on stairs; this is the player's world position, the same type as every other position in the game); `body.motion` the velocity of this frame; `body.movementProbe` points at `surface` |
 | 0x284 | `surface` | `struct SurfaceTrack`: the cell under the player and the one before (`previousCell`, `cell`), `shape` (1 or 2 for slopes, below) |
 
 The member list of the rest is in the header; the parts a reader needs are below.
@@ -76,7 +76,7 @@ latch (`modeChangePending`, `pendingActionMode`), which the trance states, the s
 resource (0x2A, 0x16F, 0x39) and turns any other value into 1.
 
 **The L button** (`Player_SelectActionSequence`, `Player_SelectRequestedActionMode`): Sabata
-dashes; otherwise the L action chosen in the pause menu, `actionRequest.kind`, decides: 0 dash
+dashes; otherwise the L action chosen in the pause menu, `actionRequest.kind` (set from `Player_GetSelectedAbility` by `Player_InitActionRequest`, changed by `Player_SetActionRequest`), decides: 0 dash
 (state 2), 1 Sol Trance (state 0x0B), 2 Dark Trance (state 0x0A), 3 place a pile trap (state
 0x13). The trance states run `Player_UpdateFormChangeCue` (0x0A: mode 1) and
 `Player_UpdateAlternateFormCue` (0x0B: mode 2); the same states, entered in a trance, end it
@@ -88,7 +88,7 @@ dashes; otherwise the L action chosen in the pause menu, `actionRequest.kind`, d
 |---|---|
 | `tranceCharge` (0x42C) | 0..1000; 1000 in the save. Saved as `gGameState->tranceCharge` |
 | `tranceCells` (0x42E) | 0..10 gauge cells shown outside a trance (10 in the save) |
-| `tranceTime` (0x430) | set to 4000 when the trance starts; falls by 3 a frame; the HUD draws `tranceTime / 400` cells (`Hud_DrawPlayerGauge`) |
+| `tranceTime` (0x430) | set to 4000 when the trance starts; falls by 3 a frame in the Dark Trance as measured (4 without action flag 0x8000, and 4 measured in the Sol Trance); the HUD draws `tranceTime / 400` cells (`Hud_DrawPlayerGauge`) |
 | `tranceUnlimited` (0x45D) | 1 keeps `tranceTime` at 4000 and the gauge full (code) |
 
 * **Entering**: holding L with a full gauge enters state 0x0A (phases 1, 2, 4 over about 60
@@ -116,7 +116,7 @@ state numbers measured in ShinBok2's field (Django, mode 0 unless noted):
 | 7 | tapping A | 1..4 (18 frames) |
 | 0x0A | L with a full trance gauge and the Dark Trance selected: the transformation (`Player_UpdateFormChangeCue`) | 1, 2, 4 |
 | 0x0B | L with the Sol Trance selected (`Player_UpdateAlternateFormCue`; measured by the review) | 1, 2, 4 |
-| 0x0C | B in the Dark Trance (re-measured by the review: B, not A; `Player_SelectActionSequence` tests B) | 0..5 |
+| 0x0C | an attack in the Dark Trance: B enters it at phase 0, A at phase 3 (`Player_SelectActionSequence`; re-measured by the review: B ran phases 0..5, A phases 3..4) | 0..5 |
 | 0x1F | defeat: `Player_BeginDefeat` sets `kind` 4; GAME OVER follows | 1, 2, 3 (measured in bank 0012) |
 
 States set by name in the code (not measured): 2 (`Player_UpdateDashMode`, `Player_UpdateStumble`),
@@ -150,7 +150,7 @@ Cleared every frame by `Player_ResetStatus`, set by the running state with
 |---|---|
 | `PLAYER_CONTROL_HIDE_SPRITE` 0x1 | body animation hidden |
 | `PLAYER_CONTROL_BLINK` 0x2 | the sprite skips odd palette phases (flicker) |
-| `PLAYER_CONTROL_HIDE_SHADOW` 0x4 | no shadow; the shadow is also off while `shadowEnabled` is 0 (`Player_DisableShadow`, used by Ratatosk while its player clones are out; measured: poking `shadowEnabled` 0 removed the shadow under the player, 1 brought it back) |
+| `PLAYER_CONTROL_HIDE_SHADOW` 0x4 | no shadow; the shadow is also off while `shadowEnabled` is 0 (`Player_DisableShadow` sets it to 0, `Player_EnableShadow` to 1; their only callers are in the Ratatosk boss, `src/bosses/ratatosk/Ratatosk_UpdateShadowPuppeteer.c` and `Ratatosk_MoveRaiseRingFlash.c`, which turn the shadow off while its player clones are out; measured: poking `shadowEnabled` 0 removed the shadow under the player, 1 brought it back) |
 | `PLAYER_CONTROL_SUSPEND_COLLIDER` 0x8 | the body collider gets flag 4 and is not moved |
 | `PLAYER_CONTROL_IGNORE_TERRAIN` 0x10 | no terrain probe |
 | `PLAYER_CONTROL_SHOW_SECONDARY` 0x40 | the secondary drawable is shown |

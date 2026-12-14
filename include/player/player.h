@@ -325,8 +325,8 @@ struct Player {
     /* 0x457: the action state, its phase and the frames spent in it (Player_SetState).
      * Measured (ShinBok2 save, field): 0 standing, 1 walking, 3 a B swing (phases 0-5; held B
      * stays in phase 1 until release), 7 after tapping A (phases 1-4), 0x0A after L (Dark Trance;
-     * phases 1, 2, 4), 0x0B after L with the Sol Trance selected (phases 1, 2, 4), 0x0C after B in
-     * actionMode 1 (phases 0-5). State 6 selects a
+     * phases 1, 2, 4), 0x0B after L with the Sol Trance selected (phases 1, 2, 4), 0x0C after B (phases 0-5) or
+     * A (phases 3-4) in actionMode 1. State 6 selects a
      * forced cue parameter. */
     u8 state;
     u8 statePhase;
