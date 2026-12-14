@@ -15,7 +15,7 @@ s32 Player_SelectActionCue(struct Player *p)
     record = &gWeaponCueRecords[descriptor.comboRecord];
     phase = &record->phases[p->actionResetCounter];
     cue = -1;
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (phase->kind == 1)
                 cue = 0x15;
@@ -29,7 +29,7 @@ s32 Player_SelectActionCue(struct Player *p)
         case 4:
         case 5:
             if (phase->kind == 1) {
-                if (p->tetherPhase == 4)
+                if (p->statePhase == 4)
                     cue = 0x17;
                 else
                     cue = 0x16;

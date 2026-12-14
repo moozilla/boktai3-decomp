@@ -23,7 +23,7 @@ void TerrainModifiers_RegisterCell(void *, s32, s32, s32, s32, s32);
 void SceneBody_Init(void *, void *, void *, u32, u32, void *);
 void SceneBody_SetSprite(void *, void *);
 void TerrainOverlay_QueueAddActor(void *);
-static inline s32 AxeArmor_CellIndex(struct SceneVec *v)
+static inline s32 AxeArmor_CellIndex(struct ContactPosition *v)
 {
     s32 x = (s16)v->x >> 8, z = (s16)v->z >> 8;
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
@@ -228,8 +228,9 @@ s32 AxeArmor_InitializeFromScript(struct AxeArmor *p, void *parent)
     if ((*((s16 *)&p->initialDead)) == 0)
         AxeArmor_InitCollider(p);
     if (p->terrainEnabled && p->initialDead == 0) {
-        TerrainModifiers_RegisterCell(&p->terrain, AxeArmor_CellIndex((struct SceneVec *)position),
-                                      0, p->sprite.position.y >> 8, 0, 1);
+        TerrainModifiers_RegisterCell(&p->terrain,
+                                      AxeArmor_CellIndex((struct ContactPosition *)position), 0,
+                                      p->sprite.position.y >> 8, 0, 1);
     }
     if (p->bodyEnabled) {
         SceneBody_Init(&p->body, p->parent, position, 0, 4, p);

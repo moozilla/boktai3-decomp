@@ -21,7 +21,7 @@ void Player_ClampPositionToStoredTerrainCell(struct Player *);
 void Player_UpdateLockedMovement(struct Player *);
 s32 Player_IsStatusBit3ActionActive(u16);
 void Player_AddControlFlags(struct Player *, u16);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void PlayerCue_UpdatePeriodicParticles(struct Player *);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 void Player_BeginVariantAction(struct Player *);
@@ -105,12 +105,12 @@ static void (*sPlayerActionMovementHandlers[])(struct Player *) = {
 };
 extern s16 gSineTable[];
 union ProbePosition {
-    struct SceneVec point;
+    struct ContactPosition point;
     struct {
         u32 x : 16, y : 16, z : 16;
     } words;
 };
-static inline s32 cellIndex(struct SceneVec *pos)
+static inline s32 cellIndex(struct ContactPosition *pos)
 {
     s32 x = pos->x >> 8, z = pos->z >> 8;
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
@@ -124,7 +124,7 @@ static inline u8 *cellProperties(s32 index)
         return cell + 4;
     return gTerrainMap->cells + 12 + index * 4;
 }
-static inline s32 groundHeight(struct SceneVec *position)
+static inline s32 groundHeight(struct ContactPosition *position)
 {
     s32 index = cellIndex(position), height;
     u8 *cell = cellProperties(index);
@@ -154,7 +154,7 @@ static inline u32 specialState(struct Player *p)
         result = 1;
     return result;
 }
-static inline u32 terrainFlag(struct SceneVec *pos)
+static inline u32 terrainFlag(struct ContactPosition *pos)
 {
     u32 flags = *(u16 *)(cellProperties(cellIndex(pos)) + 2);
     return flags & 4;
@@ -166,10 +166,11 @@ void Player_UpdateActionModeMovement(struct Player *p)
     switch (p->kind) {
         case 1:
             Player_EmitPeriodicParticles(p);
-            if (p->actionMode == 0 || p->actionMode == 2) {
+            if (p->actionMode == PLAYER_MODE_NORMAL || p->actionMode == PLAYER_MODE_SOL_TRANCE) {
                 if (Player_CanUseSceneFeature(p))
                     Player_UpdateTimedScriptEvent(p);
-            } else if (p->actionMode == 1 && !Player_IsSlotInActionTwelveOrThirtyEight(0)) {
+            } else if (p->actionMode == PLAYER_MODE_DARK_TRANCE &&
+                       !Player_IsSlotInActionTwelveOrThirtyEight(0)) {
                 if (p->statusFlags & 0x10)
                     Player_AccumulateAction(p, gGameState->sunLevel);
                 if (Player_CanUseSceneFeature(p)) {
@@ -179,47 +180,47 @@ void Player_UpdateActionModeMovement(struct Player *p)
             }
             Player_UpdateDirectionHistory(p);
             Player_SelectActionSequence(p);
-            Player_UpdateCameraInput(p, p->tetherMode);
-            if (p->unk45C == 1)
+            Player_UpdateCameraInput(p, p->state);
+            if (p->stateEntered == 1)
                 Player_RunPendingCallback(p);
-            Callback_InvokeActor(p, sPlayerActionMovementHandlers[p->tetherMode]);
+            Callback_InvokeActor(p, sPlayerActionMovementHandlers[p->state]);
             if (p->movementVelocityLocked)
-                *(struct SceneVec *)&p->velocityX = p->lockedVelocity;
+                *(struct ContactPosition *)&p->body.motion.x = p->lockedVelocity;
             else
                 Player_ApplyDirectionalForce(p);
             Player_ApplyControlPresentation(p);
             if (p->cameraOffsetActive)
                 Player_BlendCameraTarget(p);
             Player_ClampPositionToStoredTerrainCell(p);
-            if (p->actionMode == 1)
+            if (p->actionMode == PLAYER_MODE_DARK_TRANCE)
                 Player_RequestNearbyEffectTarget(p);
             Player_ClampAlternateTerrainPosition(p);
             Player_UpdateLockedMovement(p);
             if (p && specialState(p))
                 break;
-            if (p->actionMode == 2)
+            if (p->actionMode == PLAYER_MODE_SOL_TRANCE)
                 break;
-            if (p->actionMode == 1)
+            if (p->actionMode == PLAYER_MODE_DARK_TRANCE)
                 break;
             {
                 u32 enabled = 0;
-                if (!Player_IsStatusBit3ActionActive(p->movementStatus) && p->tetherMode == 1 &&
-                    (p->movementContactFlags & 1))
+                if (!Player_IsStatusBit3ActionActive(p->surface.flags) && p->state == 1 &&
+                    (p->surface.blocked & 1))
                     if (p->facing & 1)
                         enabled = 1;
                 if (enabled) {
                     if (++p->unk4A6 == 5) {
                         s32 angle;
-                        pos.point = p->position;
+                        pos.point = p->body.position;
                         angle = ((p->facing + 5) & 7) << 5;
                         pos.words.x += scale(gSineTable[(angle + 64) & 255] * 50);
                         pos.words.z += scale(gSineTable[angle] * 50);
-                        if ((u32)groundHeight(&pos.point) < (u32)(p->position.y + 200) ||
+                        if ((u32)groundHeight(&pos.point) < (u32)(p->body.position.y + 200) ||
                             terrainFlag(&pos.point))
                             break;
                         p->coordinateAxis = p->facing;
                         p->actionFourEnabled = 0;
-                        ActorSequence_Begin(p, 4, 0);
+                        Player_EnterState(p, 4, 0);
                     }
                 } else
                     p->unk4A6 = enabled;
@@ -227,22 +228,22 @@ void Player_UpdateActionModeMovement(struct Player *p)
             break;
         case 4:
             p->statusFlags |= 0x40000;
-            Player_AddControlFlags(p, 8);
-            if ((u8)(p->tetherMode - 0x1F) > 5) {
+            Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
+            if ((u8)(p->state - 0x1F) > 5) {
                 if (p->contactSpecial)
-                    ActorSequence_Begin(p, 0x20, 0);
+                    Player_EnterState(p, 0x20, 0);
                 else
-                    ActorSequence_Begin(p, 0x1F, 0);
+                    Player_EnterState(p, 0x1F, 0);
             }
-            if (p->unk45C == 1)
+            if (p->stateEntered == 1)
                 Player_RunPendingCallback(p);
-            Callback_InvokeActor(p, sPlayerActionMovementHandlers[p->tetherMode]);
+            Callback_InvokeActor(p, sPlayerActionMovementHandlers[p->state]);
             Player_ApplyControlPresentation(p);
             break;
         case 2:
             p->statusFlags |= 0x40000;
-            Player_AddControlFlags(p, 8);
-            if (p->unk45C == 1)
+            Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
+            if (p->stateEntered == 1)
                 Player_RunPendingCallback(p);
             Callback_InvokeActor(p, p->triggerAnimationCallback);
             Player_ApplyControlPresentation(p);

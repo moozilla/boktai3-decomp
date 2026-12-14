@@ -5,5 +5,5 @@
 
 u8 *Player_GetBasePosition(s32 i)
 {
-    return (u8 *)&gPlayers[i]->positionalEffectGroup;
+    return (u8 *)&gPlayers[i]->body.id;
 }

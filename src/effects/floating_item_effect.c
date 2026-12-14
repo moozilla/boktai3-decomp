@@ -222,7 +222,7 @@ void FloatingItemEffect_UpdateFlight(struct LinkedWidgetSet *manager, struct Flo
         u32 targetIndex = effect->index;
         struct Player *target = gPlayers[targetIndex];
 
-        FloatingEffect_ProjectVec(&to, (void *)&target->position);
+        FloatingEffect_ProjectVec(&to, (void *)&target->body.position);
     } else
         FloatingEffect_ProjectVec(&to, effect->target);
     FloatingEffect_ProjectVec(&from, &effect->position);

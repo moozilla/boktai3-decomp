@@ -12,7 +12,7 @@ void SceneHud_RebuildPrimaryOptions(struct SceneHudState *p)
     struct SceneHudPrimaryOption *option;
 
     p->primarySelection = -1;
-    if (p->actionOwner->actionMode != 6) {
+    if (p->actionOwner->actionMode != PLAYER_MODE_SABATA) {
         p->primarySelectionOutput = &gGameState->selectedEquipmentSlot;
         for (i = 0; i < 4; i++) {
             if (gGameState->equipmentIds[i] >= 0) {

@@ -7,7 +7,7 @@ static inline void Armor_SetDescentBodyBounds(struct ContactCollider *collider)
     collider->bounds = sPartDescentVector;
 }
 
-s32 ScaledShadow_Initialize(void *, struct SceneVec *, s32, s32, s32, s32, s32, s32, s32,
+s32 ScaledShadow_Initialize(void *, struct ContactPosition *, s32, s32, s32, s32, s32, s32, s32,
                             s32, s32);
 void Armor_UpdatePartDescent(struct ArmorLaunchPart *);
 void Armor_InitPartDescent(struct ArmorLaunchPart *part)

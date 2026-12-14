@@ -7,19 +7,19 @@ void Player_SaveStateSnapshot(struct Player *p)
 {
     s32 i;
 
-    GameState_Store(positionX, p->position.x);
-    GameState_Store(positionY, p->position.y);
-    GameState_Store(positionZ, p->position.z);
+    GameState_Store(positionX, p->body.position.x);
+    GameState_Store(positionY, p->body.position.y);
+    GameState_Store(positionZ, p->body.position.z);
     GameState_Store(facing, p->facing);
     GameState_Store(savedHeading, ((p->facing + 5) & 7) << 5);
-    p->facingAngle = gGameState->savedHeading;
+    p->body.direction = gGameState->savedHeading;
     {
         s32 heading = gGameState->savedHeading;
         p->savedHeading = heading;
     }
     GameState_Store(form, p->actionMode);
-    GameState_Store(savedTetherMode, p->tetherMode);
-    if (p->actionMode == 6) {
+    GameState_Store(savedTetherMode, p->state);
+    if (p->actionMode == PLAYER_MODE_SABATA) {
         GameState_Store(alternateLife, p->life);
         GameState_Store(alternateEnergy, p->energy);
     } else {
@@ -28,13 +28,13 @@ void Player_SaveStateSnapshot(struct Player *p)
     }
     GameState_Store(lifeMax, p->maxLife);
     GameState_Store(energyMax, p->maxEnergy);
-    GameState_Store(statHundredths, p->statHundredths);
+    GameState_Store(tranceCharge, p->tranceCharge);
     GameState_Store(playerStatusValue, 0);
     gPlayerInteractionMode = p->sceneMode;
     gPlayerScriptState = p->unk536;
     gPlayerPassageState = p->active;
     for (i = 0; i < 2; i++)
         gPlayerInitialSlotValues[i] = p->scriptStatus[i];
-    gPlayerSlotStatus[p->movementRequestBlocked] = p->kind;
+    gPlayerSlotStatus[p->body.mode] = p->kind;
     gPlayerAbilityLatched = p->actionRequest.latched;
 }

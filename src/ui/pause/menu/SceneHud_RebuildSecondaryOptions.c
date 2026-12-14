@@ -16,7 +16,7 @@ void SceneHud_RebuildSecondaryOptions(struct SceneHudState *p)
     i = 0xf4d;
     *(u8 *)((u8 *)p + i) = count;
     p->selection = -1;
-    if (p->actionOwner->actionMode != 6) {
+    if (p->actionOwner->actionMode != PLAYER_MODE_SABATA) {
         struct GameState **state;
         u8 *equipmentCount;
         u32 equipmentType;

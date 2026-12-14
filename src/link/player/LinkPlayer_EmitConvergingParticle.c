@@ -26,7 +26,7 @@ static inline u16 linkValue(s32 index)
     return link->playerValues[index];
 }
 // confidence=low: spawns a converging particle at a rate scaled by the link player's value.
-void LinkPlayer_EmitConvergingParticle(struct Player *p, struct SceneVec *position)
+void LinkPlayer_EmitConvergingParticle(struct Player *p, struct ContactPosition *position)
 {
     u32 step = linkValue(p->slot);
     p->convergingEffects.ticks += step + 2;

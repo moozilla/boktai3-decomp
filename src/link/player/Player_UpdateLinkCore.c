@@ -16,7 +16,7 @@ void Trap_UpdateProbeContacts(void *);
 s32 Player_UpdateLinkCore(struct Player *p)
 {
     Player_ResetActionState(p);
-    if (p->kind == 1) {
+    if (p->kind == PLAYER_KIND_CONTROLLED) {
         if (Player_ApplyTerrainDamage(p))
             LinkPlayer_ResetToIdleState(p);
         else
@@ -36,7 +36,7 @@ s32 Player_UpdateLinkCore(struct Player *p)
     p->lastContactFlags = 0;
     p->lastContactRewardFlags = 0;
     if (p->kind != 8) {
-        p->trackedPosition = &p->position;
+        p->trackedPosition = &p->body.position;
         Trap_UpdateProbeContacts(&p->trapProbeKind);
     }
     return 0;

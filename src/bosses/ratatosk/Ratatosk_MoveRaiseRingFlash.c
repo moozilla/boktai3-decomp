@@ -3,7 +3,7 @@
 
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int, int);
 void Ratatosk_RefreshPalette(void *);
-void Player_ClearScriptToggle(void);
+void Player_DisableShadow(void);
 void Ratatosk_MoveRaiseRingFlash(struct Ratatosk *p, s32 frame)
 {
     struct Ratatosk *q = p;
@@ -24,7 +24,7 @@ void Ratatosk_MoveRaiseRingFlash(struct Ratatosk *p, s32 frame)
     Ratatosk_RefreshPalette(q);
 updateFlags:
     if (p->base.actionPhase == RATATOSK_ATTACK_SHADOW_PUPPETEER) {
-        Player_ClearScriptToggle();
+        Player_DisableShadow();
         Ratatosk_SetFlags(p, 8);
         p->base.actionFlags |= 16;
     }

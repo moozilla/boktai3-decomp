@@ -2,7 +2,7 @@
 #include "player/player.h"
 #include "engine/ram.h"
 s32 Path_GetPointPositionById(void *, u32, u32);
-static inline void Bounds_Subtract(struct ContactPosition *out, const struct SceneVec *a,
+static inline void Bounds_Subtract(struct ContactPosition *out, const struct ContactPosition *a,
                                    const struct ContactPosition *b)
 {
     out->x = a->x - b->x;
@@ -29,7 +29,7 @@ u32 SceneActorRegistry_TestNearestPlayerBounds(struct ChaseActor *actor,
         struct Player *player = gPlayers[i];
         if (player) {
             s32 distance;
-            Bounds_Subtract(&difference, &player->position, &origin);
+            Bounds_Subtract(&difference, &player->body.position, &origin);
             distance = difference.x * difference.x + difference.z * difference.z;
             if (nearestDistance > distance) {
                 nearestDistance = distance;

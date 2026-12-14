@@ -12,7 +12,7 @@ struct BurstVelocity {
     s32 y : 16;
     s32 z : 16;
 };
-static inline void PoisonHand_CopyPosition(struct SceneVec *dst, struct SceneVec *src)
+static inline void PoisonHand_CopyPosition(struct ContactPosition *dst, struct ContactPosition *src)
 {
     *dst = *src;
 }
@@ -38,12 +38,12 @@ static inline s32 Distance(struct ContactPosition *a, struct ContactPosition *b)
 }
 s32 PoisonHand_UpdateEmergence(struct PoisonHand *hand)
 {
-    struct SceneVec position;
+    struct ContactPosition position;
     struct ContactPosition velocity;
     s32 angle;
     u32 attributes;
     u32 palette;
-    PoisonHand_CopyPosition(&position, (struct SceneVec *)&hand->sprite.position);
+    PoisonHand_CopyPosition(&position, (struct ContactPosition *)&hand->sprite.position);
     position.y += 0x80;
     angle = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
     Polar(&velocity, angle,

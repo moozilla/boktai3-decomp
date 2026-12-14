@@ -118,7 +118,7 @@ enum {
 };
 
 union PileDriverPosition {
-    struct SceneVec world;
+    struct ContactPosition world;
     u32 words[2];
 };
 struct PileDriverParticle {

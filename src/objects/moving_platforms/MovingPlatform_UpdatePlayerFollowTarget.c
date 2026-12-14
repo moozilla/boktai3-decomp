@@ -12,9 +12,9 @@ void MovingPlatform_UpdatePlayerFollowTarget(struct NamedObject *object)
 
         if (player && object->name == manager->followName) {
             if (object->state == 3 || object->state == 4)
-                player->followTarget = &player->movementContactFlags;
+                player->body.movementProbe = &player->surface;
             else
-                player->followTarget = NULL;
+                player->body.movementProbe = NULL;
         }
     }
 }

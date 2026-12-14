@@ -18,7 +18,8 @@ u32 BreakableBarrier_ConsumeEntered(struct BreakableBarrier *p)
 }
 
 struct BreakableBarrier *BreakableBarrier_SetPosition(struct BreakableBarrier *input,
-                                                      struct SceneVec *position, int orientation)
+                                                      struct ContactPosition *position,
+                                                      int orientation)
 {
     // No return statement: the ROM leaves the caller's r0 in place, and the implicit use of the
     // return register keeps it live, so `p` is a second pseudo that cse prefers (fact 95).
@@ -42,8 +43,8 @@ void BreakableBarrier_OnColliderHit(u32 a, u32 b, struct BreakableBarrier *p)
     }
 }
 
-struct BreakableBarrier *BreakableBarrier_SetPosition(struct BreakableBarrier *, struct SceneVec *,
-                                                      int);
+struct BreakableBarrier *BreakableBarrier_SetPosition(struct BreakableBarrier *,
+                                                      struct ContactPosition *, int);
 
 void BreakableBarrier_OnColliderHit(u32, u32, struct BreakableBarrier *);
 

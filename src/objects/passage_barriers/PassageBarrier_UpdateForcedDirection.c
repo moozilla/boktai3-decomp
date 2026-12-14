@@ -16,7 +16,7 @@ void PassageBarrier_UpdateForcedDirection(struct CellGate *gate)
                 gate->registered = 0;
             }
             PassageBarrier_ClampPlayerEdge(gate, 40);
-            if (gPlayers[0]->tetherMode != 4 && !PassageBarrier_IsSpecialMode()) {
+            if (gPlayers[0]->state != 4 && !PassageBarrier_IsSpecialMode()) {
                 struct Player *player = gPlayers[0];
                 if (player->actionMode == 3)
                     return;

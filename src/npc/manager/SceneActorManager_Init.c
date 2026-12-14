@@ -12,7 +12,7 @@ int SceneActorManager_Init(struct SceneActorManager *m)
     player = gPlayers[0];
     m->player = player;
     if (player)
-        m->target = &player->position;
+        m->target = &player->body.position;
     else
         m->target = 0;
     return 0;

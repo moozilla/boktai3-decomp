@@ -49,7 +49,7 @@ void Ratatosk_UpdateSunOrbPlayerTransfer(struct Ratatosk *p)
             if (nearest < 0)
                 nearest = Ratatosk_GetSelectedTargetIndex();
             player = gPlayers[0];
-            if (player->tetherMode == 26) {
+            if (player->state == 26) {
                 Player_ResetModePosition(player, SunOrb_GetPositionFromManager(p->sunOrbs, nearest),
                                          150);
                 Sound_PlaySong(0x573);

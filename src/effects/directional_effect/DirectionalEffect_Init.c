@@ -9,7 +9,7 @@ void DirectionalEffect_Init(struct Player *player)
     struct DirectionalSprite *sprite = &player->directionalEffect[0].sprite;
     u8 *resource = player->directionalEffect[0].resourceHeader;
 
-    if (player->actionMode == 6) {
+    if (player->actionMode == PLAYER_MODE_SABATA) {
         AnimData_Load(resource, 0x2110);
         Sprite_Init(sprite, resource, 67);
         sprite->frame = 4;
@@ -17,7 +17,7 @@ void DirectionalEffect_Init(struct Player *player)
         sprite->priority = 1;
         sprite->scaleY = 127;
         sprite->scaleX = 127;
-        sprite->position = *(union DirectionalSpritePosition *)&player->position;
+        sprite->position = *(union DirectionalSpritePosition *)&player->body.position;
         player->directionalEffectCallback = Player_OnDirectionalEffectAnimationEvent;
     } else {
         AnimData_Load(resource, 0x8F5D);

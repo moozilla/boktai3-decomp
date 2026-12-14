@@ -30,7 +30,7 @@ void WirelessObj_ApplyKnockback(void *owner, struct SpatialEntry *contact)
         struct ScenePoolVec32 self;
         struct ScenePoolVec32 delta;
     } positions;
-    struct SceneVec velocity;
+    struct ContactPosition velocity;
     s32 angle;
     s32 durationScale;
 

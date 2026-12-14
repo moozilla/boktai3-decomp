@@ -7,7 +7,7 @@ void Hresvelgr_PlayDefeatSequence(void *);
 
 int Hresvelgr_BeginDamageReaction(struct HresvelgrTravelActor *p, int kind, int damage)
 {
-    struct SceneVec size;
+    struct ContactPosition size;
     switch (kind) {
         case 0:
             if (damage > 0) {

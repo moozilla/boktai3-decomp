@@ -10,19 +10,20 @@ void DamageNumberDisplay_ShowWithDefaultScale(void *, s32, s32, void *, s32);
 void PositionedEffect_EmitParticles(void *);
 void Sound_PlaySongChecked(u32);
 
-static inline void OffsetPosition(struct SceneVec *out, const struct ContactPosition *in)
+static inline void OffsetPosition(struct ContactPosition *out, const struct ContactPosition *in)
 {
     out->x = in->x + 128;
     out->y = in->y;
     out->z = in->z + 128;
 }
-static inline void SetPosition(struct SceneVec *out, s32 x, s32 y, s32 z)
+static inline void SetPosition(struct ContactPosition *out, s32 x, s32 y, s32 z)
 {
     out->x = x;
     out->y = y;
     out->z = z;
 }
-static inline void AddPosition(struct SceneVec *out, const struct ContactPosition *a, struct SceneVec *b)
+static inline void AddPosition(struct ContactPosition *out, const struct ContactPosition *a,
+                               struct ContactPosition *b)
 {
     out->x = b->x + a->x;
     out->y = b->y + a->y;
@@ -32,8 +33,8 @@ static inline void AddPosition(struct SceneVec *out, const struct ContactPositio
 void Vanargand_UpdateDrain(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
-    struct SceneVec initial;
-    struct SceneVec position;
+    struct ContactPosition initial;
+    struct ContactPosition position;
     struct Player *player;
     s32 start;
     s32 current;

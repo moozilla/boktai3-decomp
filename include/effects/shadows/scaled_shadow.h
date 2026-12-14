@@ -12,14 +12,14 @@ u32 ScaledShadowManager_UpdateAll(struct ScaledShadowManager *);
 void ScaledShadowManager_OnTaskDestroy(void);
 s32 ScaledShadowManager_Init(struct ScaledShadowManager *, void *);
 struct ScaledShadowManager *ScaledShadowManager_Create(void *, s32);
-s32 ScaledShadow_Initialize(struct ScaledShadow *, struct SceneVec *, s32, s32, s32, s32, s32, s32,
-                            s32, s32, s32);
-u32 ScaledShadow_InitializeDefault(struct ScaledShadow *, struct SceneVec *);
-u32 ScaledShadow_InitializeDefaultSmall(struct ScaledShadow *, struct SceneVec *);
-u32 ScaledShadow_InitializeDefaultLarge(struct ScaledShadow *, struct SceneVec *);
-u32 ScaledShadow_InitializeRange(struct ScaledShadow *, struct SceneVec *, s32, s32);
-u32 ScaledShadow_InitializeSmallRange(struct ScaledShadow *, struct SceneVec *, s32, s32);
-u32 ScaledShadow_InitializeLargeRange(struct ScaledShadow *, struct SceneVec *, s32, s32);
+s32 ScaledShadow_Initialize(struct ScaledShadow *, struct ContactPosition *, s32, s32, s32, s32,
+                            s32, s32, s32, s32, s32);
+u32 ScaledShadow_InitializeDefault(struct ScaledShadow *, struct ContactPosition *);
+u32 ScaledShadow_InitializeDefaultSmall(struct ScaledShadow *, struct ContactPosition *);
+u32 ScaledShadow_InitializeDefaultLarge(struct ScaledShadow *, struct ContactPosition *);
+u32 ScaledShadow_InitializeRange(struct ScaledShadow *, struct ContactPosition *, s32, s32);
+u32 ScaledShadow_InitializeSmallRange(struct ScaledShadow *, struct ContactPosition *, s32, s32);
+u32 ScaledShadow_InitializeLargeRange(struct ScaledShadow *, struct ContactPosition *, s32, s32);
 u32 ScaledShadow_Destroy(struct ScaledShadow *);
 u32 ScaledShadow_SetGraphic(struct ScaledShadow *, u32, u32);
 u32 ScaledShadow_SetFlag(struct ScaledShadow *, u32);

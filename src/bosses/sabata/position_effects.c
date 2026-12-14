@@ -75,8 +75,7 @@ static inline s32 random_value(void)
     return *(u16 *)((u8 *)gRandomTable + (gRandomIndex << 1));
 }
 
-void Sabata_SpawnChargeParticle(struct Sabata *sabata,
-                                         struct SceneVec *pos)
+void Sabata_SpawnChargeParticle(struct Sabata *sabata, struct ContactPosition *pos)
 {
     if ((++sabata->convergingParticles.ticks & 3) == 0) {
         struct ConvergingParticle *particle =
@@ -153,7 +152,7 @@ int Sabata_OnDamage(struct Sabata *sabata, int kind, int damage)
             sabata->hitDirection = body->direction + 0x80;
             break;
         case 1:
-            sabata->hitDirection = sabata->base.players[0]->facingAngle;
+            sabata->hitDirection = sabata->base.players[0]->body.direction;
             mask = 2;
             sabata->base.actionFlags |= mask;
             Sabata_StartStep(sabata, SABATA_MODE_REACTION, 0, SABATA_REACTION_DEFEAT);

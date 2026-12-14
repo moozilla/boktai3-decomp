@@ -5,12 +5,14 @@
 void Player_EmitQueuedEffects(struct Player *);
 void Player_StopActionSounds(struct Player *);
 void Player_RestoreCameraFollow(struct Player *);
-void Player_EnterKindFour(struct Player *p)
+/* The player is defeated: kind 4 and the collapse state 0x1F, which ends in GAME OVER
+ * (measured: life 0 in bank save 0012). Modes 3, 4 and 5 are changed to mode 1. */
+void Player_BeginDefeat(struct Player *p)
 {
     s32 i;
     if (p->actionMode == 3 || p->actionMode == 4 || p->actionMode == 5) {
-        p->actionLatch464 = 1;
-        p->actionLatch465 = 1;
+        p->modeChangePending = 1;
+        p->pendingActionMode = 1;
     }
     p->facing |= 1;
     if (p->facing > 4) {
@@ -20,9 +22,9 @@ void Player_EnterKindFour(struct Player *p)
         p->heading = p->facing >> 1;
         p->side = 0;
     }
-    p->kind = 4;
-    p->tetherPhase = 0;
-    p->tetherFrame = 0;
+    p->kind = PLAYER_KIND_DEFEATED;
+    p->statePhase = 0;
+    p->stateFrame = 0;
     p->positionResetValue = 0;
     p->actionRequest.latched = 0;
     gPlayerSolarActionPending = 0;

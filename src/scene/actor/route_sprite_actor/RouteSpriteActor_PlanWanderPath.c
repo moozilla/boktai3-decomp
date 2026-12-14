@@ -34,9 +34,9 @@ void RouteSpriteActor_PlanWanderPath(struct RouteSpriteActor *actor)
         (const struct RouteSpriteRoutePoint *)Path_GetPointData((u8 *)route->resource) +
         route->index;
 
-    MovementCurve_SubtractPositions(&delta, (void *)&gPlayers[0]->position,
+    MovementCurve_SubtractPositions(&delta, (void *)&gPlayers[0]->body.position,
                                     &actor->sprite.position);
-    actor->elevatedPosition = *(struct ContactPosition *)&gPlayers[0]->position;
+    actor->elevatedPosition = gPlayers[0]->body.position;
     actor->prepared = 0;
 
     angle = ParticleRandom_ReadSample(gRandomTable) & 255;

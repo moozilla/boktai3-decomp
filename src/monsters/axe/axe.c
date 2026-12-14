@@ -153,7 +153,7 @@ void Axe_UpdateReturningTrail(struct ChaseActor *actor, s32 frame)
         Axe_EmitTrailSprite(actor, &trail->trailPosition, trail->trailAngle);
         Advance(&trail->trailPosition, &trail->trailVelocity);
         trail->trailAngle -= trail->trailAngleDecay;
-        Vanargand_Difference(&delta, (void *)&gPlayers[0]->position, &trail->trailPosition);
+        Vanargand_Difference(&delta, (void *)&gPlayers[0]->body.position, &trail->trailPosition);
         if (Absolute(AngleDifference(Math_Atan2(delta.x, delta.z), trail->trailHeading)) > 32)
             trail->trailHeading += 4;
         Velocity(&trail->trailVelocity, trail->trailHeading, trail->returningTrailSpeed);
@@ -333,7 +333,7 @@ void Axe_UpdateTargetWindup(struct ChaseActor *actor, s32 elapsed)
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         drawable->flags |= 2;
         state->savedAngle = actor->base.tracking.heading;
-        state->target.world = gPlayers[0]->position;
+        state->target.world = gPlayers[0]->body.position;
         state->flashStartRequest = 1;
         Sound_PlaySong(0x16F);
     }
@@ -380,7 +380,7 @@ static inline s32 Axe_ShiftSigned(s32 v)
 static inline void Axe_DeltaFromPlayer(struct Player **players, struct ContactPosition *delta,
                                        struct ContactPosition *position)
 {
-    struct SceneVec *player = &(*players)->position;
+    struct ContactPosition *player = &(*players)->body.position;
     delta->x = player->x - position->x;
     delta->y = player->y - position->y;
     delta->z = player->z - position->z;
@@ -898,7 +898,7 @@ static inline s32 Eighth(s32 x)
 static inline void FromPlayer(struct Player **players, struct ContactPosition *out,
                               struct ChaseActor *owner)
 {
-    const struct SceneVec *target = &(*players)->position;
+    const struct ContactPosition *target = &(*players)->body.position;
     const struct ContactPosition *actor = &owner->base.body.position;
     out->x = actor->x - target->x;
     out->y = actor->y - target->y;
@@ -908,7 +908,7 @@ static inline void FromPlayer(struct Player **players, struct ContactPosition *o
 static inline void ToPlayer(struct Player **players, struct ContactPosition *out,
                             const struct ContactPosition *actor)
 {
-    const struct SceneVec *target = &(*players)->position;
+    const struct ContactPosition *target = &(*players)->body.position;
     out->x = target->x - actor->x;
     out->y = target->y - actor->y;
     out->z = target->z - actor->z;
@@ -1078,7 +1078,7 @@ void Axe_UpdateHoverHeight(struct ChaseActor *actor)
     struct Axe *context = actor->base.context;
     if (!(SceneActorChase_QueryMotionFlags(actor, 0x8000))) {
         u32 y = (Scale(gSineTable[context->hoverPhase] << 5)) + 220;
-        y += (u16)gPlayers[0]->position.y;
+        y += (u16)gPlayers[0]->body.position.y;
         actor->base.body.position.y = y;
         context->twinSprite.position.y = y;
         context->hoverPhase += 2;
@@ -1211,7 +1211,7 @@ void Axe_InitHoverState(struct ChaseActor *actor)
     context->hoverEnabled = 1;
     context->curve = 0;
     context->flags = actor->base.saved.privateFlags;
-    context->target.world = gPlayers[0]->position;
+    context->target.world = gPlayers[0]->body.position;
     MonsterInit_ClearPosition(&zero, &context->curveStart);
     MonsterInit_ClearPosition(&zero, &context->curveEnd);
     MonsterInit_ClearPosition(&zero, &context->driftMotion);
@@ -1494,7 +1494,7 @@ s32 Axe_CanAdvanceHover(struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor)) {
         struct Axe *context = actor->base.context;
-        context->target.collision = *(struct ContactPosition *)&gPlayers[0]->position;
+        context->target.collision = gPlayers[0]->body.position;
         if (!(SceneActorChase_QueryMotionFlags(actor, 0x100)) &&
             actor->base.tracking.distance < actor->base.tracking.limit)
             goto one;
@@ -3409,7 +3409,7 @@ s32 Axe_Init(void *object)
     }
     axe->routeId = Script_GetKeywordValue('w', -1);
     Axe_ReadScriptOptions(actor);
-    axe->target.collision = *(const struct ContactPosition *)&gPlayers[0]->position;
+    axe->target.collision = gPlayers[0]->body.position;
     MonsterInit_ReadPalette(actor, 0x2BD, 0x192);
     AxeInit_InitializePaletteRange(actor, 0, 2);
     Axe_InitEffectPalettes(actor);

@@ -384,7 +384,7 @@ s32 Scene_CanOpenMenu(void);
 
 static inline s32 PlayerKind(void)
 {
-    return gPlayers[0]->tetherMode;
+    return gPlayers[0]->state;
 }
 
 // confidence=low: highlights the nearest eligible actor and invokes its script on input.
@@ -397,7 +397,7 @@ static inline s32 TargetAllowsInteraction(struct Player *p)
         return 0;
     if (p->active && (u16)(p->sceneMode - 5) <= 1)
         return 0;
-    if (p->tetherMode > 1 && p->tetherMode != 7)
+    if (p->state > 1 && p->state != 7)
         return 0;
     return 1;
 }
@@ -411,11 +411,11 @@ void Actor_UpdateInteractionCue(struct SceneActorManager *manager)
     if (PlayerKind() == 10 || PlayerKind() == 11)
         pressed = 0;
     if (manager->player && TargetAllowsInteraction(manager->player)) {
-        if (manager->player->actionMode == 0)
+        if (manager->player->actionMode == PLAYER_MODE_NORMAL)
             kind = 0;
-        else if (manager->player->actionMode == 1)
+        else if (manager->player->actionMode == PLAYER_MODE_DARK_TRANCE)
             kind = 1;
-        else if (manager->player->actionMode == 6)
+        else if (manager->player->actionMode == PLAYER_MODE_SABATA)
             kind = 2;
         else
             kind = 3;
@@ -988,7 +988,7 @@ void Actor_UpdateTargetFacing(struct SceneActorManager *manager, struct SceneAct
             else
                 SceneActorAnimation_SetAngle(actor, actor->body.direction + diff);
         }
-        facing = (u8)manager->player->facingAngle;
+        facing = (u8)manager->player->body.direction;
     } else
         facing = 0;
     if (actor->animationEntered) {
@@ -1000,7 +1000,7 @@ void Actor_UpdateTargetFacing(struct SceneActorManager *manager, struct SceneAct
         if (manager->player && !TargetAllowsInteraction(manager->player) &&
             !(gEngineFlags & 0x200) && actor->enabled) {
             u8 tether;
-            if (manager->player->tetherMode == 6 && TetherActor_GetPosition())
+            if (manager->player->state == 6 && TetherActor_GetPosition())
                 tether = 1;
             else
                 tether = 0;

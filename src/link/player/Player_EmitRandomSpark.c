@@ -15,7 +15,7 @@ static inline s32 scale(s32 product)
     return product >= 0 ? product >> 12 : -((-product) >> 12);
 }
 
-void Player_EmitRandomSpark(void *p, struct SceneVec *in, u32 angle, u32 extra)
+void Player_EmitRandomSpark(void *p, struct ContactPosition *in, u32 angle, u32 extra)
 {
     struct DirectionalParticleVector a, b;
     s32 k;

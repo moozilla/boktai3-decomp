@@ -8,7 +8,7 @@ void Player_TickDamageBlink(struct Player *p)
     n = p->positionResetValue;
     if (n > 0) {
         Player_SetSecondaryActionFlags(p, 8);
-        if (p->directionFrame == 0 && p->tetherMode != 0x1D && p->tetherMode != 0x1E) {
+        if (p->directionFrame == 0 && p->state != 0x1D && p->state != 0x1E) {
             q = p;
             n--;
             if (n != 0 && ((n >> 2) & 1) != 0)

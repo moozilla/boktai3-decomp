@@ -14,7 +14,7 @@ static inline u8 *LinkSession_GetData(struct AreaEffectLinkState *p)
         return NULL;
     return p->sessionData;
 }
-void LinkSession_CallPositionScript(struct SceneVec *position, s32 value)
+void LinkSession_CallPositionScript(struct ContactPosition *position, s32 value)
 {
     s32 values[6];
     struct LinkScriptArgs args;

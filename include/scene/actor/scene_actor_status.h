@@ -410,7 +410,7 @@ static inline void ActorStatus_Particles(struct ChaseActor *actor)
 static inline void ActorStatus_FaceTarget(struct ChaseActor *actor)
 {
     if (ActorStatus_BodyFlags(actor, 2)) {
-        actor->base.tracking.target = (u32)&gPlayers[0]->positionalEffectGroup;
+        actor->base.tracking.target = (u32)&gPlayers[0]->body.id;
     } else if (actor->base.tracking.target == 0) {
         return;
     }

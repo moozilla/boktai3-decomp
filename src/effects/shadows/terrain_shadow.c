@@ -54,8 +54,8 @@ void ActorShadow_UpdateNone(struct TerrainShadow *shadow)
 void Shadow_UpdateTerrain(struct TerrainShadow *shadow)
 {
     u32 *flags = &shadow->sprite.flags;
-    struct SceneVec *ground = &shadow->sprite.position;
-    struct SceneVec *source = shadow->source;
+    struct ContactPosition *ground = &shadow->sprite.position;
+    struct ContactPosition *source = shadow->source;
     int index = ShadowTerrain_CellIndex(source);
     if (shadow->flags & 1)
         ground->y = source->y;
@@ -117,7 +117,7 @@ struct TerrainShadowManager *ShadowTask_Create(void *argument, s32 unused)
     return manager;
 }
 
-s32 Shadow_Initialize(struct TerrainShadow *shadow, struct SceneVec *source, s32 mode)
+s32 Shadow_Initialize(struct TerrainShadow *shadow, struct ContactPosition *source, s32 mode)
 {
     struct ShadowTileResource *resource;
     if (!gShadowManager && !ShadowTask_Create(0, 0))

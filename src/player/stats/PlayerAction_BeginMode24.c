@@ -3,11 +3,11 @@
 #include "engine/ram.h"
 #include "player/player_slot_status.h"
 void Player_EmitQueuedEffects(struct Player *);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void PlayerAction_BeginMode24(struct Player *p)
 {
     Player_SetStatusBits(&p->statusFlags, 0x1000);
-    p->actionLatch464 = 0;
+    p->modeChangePending = 0;
     p->heading = 0;
     Player_EmitQueuedEffects(p);
     p->collider.flags |= 4;
@@ -19,5 +19,5 @@ void PlayerAction_BeginMode24(struct Player *p)
     p->pendingDamage = 0;
     gPlayerGrabTarget = NULL;
     gPlayerGrabReleasePending = 0;
-    ActorSequence_Begin(p, 0x18, 0);
+    Player_EnterState(p, 0x18, 0);
 }

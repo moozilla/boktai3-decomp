@@ -289,7 +289,8 @@ void SabataMove_Stagger(struct Sabata *sabata)
         sabata->base.reactionPhase = 0;
         sabata->base.reactionTimer = 0;
         Sabata_SpawnImpactDebris(sabata, sabata->hitDirection);
-        Sabata_ConfigureAttackCollider(sabata, 128, ((u8)sabata->base.players[0]->facingAngle + 128) & 255, 16);
+        Sabata_ConfigureAttackCollider(
+            sabata, 128, ((u8)sabata->base.players[0]->body.direction + 128) & 255, 16);
         Sabata_ShakeCamera(sabata, 30);
         Sound_PlaySong(0x50D);
     }

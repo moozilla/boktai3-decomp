@@ -9,7 +9,7 @@ s32 Script_GetActorIndex(void)
     return 0;
 }
 
-s32 Script_ReadPositionOption(struct SceneVec *position)
+s32 Script_ReadPositionOption(struct ContactPosition *position)
 {
     if (Script_SeekToKeyword('p')) {
         position->x = Script_GetValue();
@@ -24,7 +24,7 @@ void ScriptActor_SetPositionFromScript(void)
 {
     s32 index = Script_GetActorIndex();
     struct Player *player = gPlayers[index];
-    if (player && Script_ReadPositionOption(&player->position)) {
+    if (player && Script_ReadPositionOption(&player->body.position)) {
         if (Script_SeekToKeyword('d')) {
             player->facing = Script_GetValue();
             if (player->facing > 4) {
@@ -35,8 +35,8 @@ void ScriptActor_SetPositionFromScript(void)
                 player->side = 0;
             }
         }
-        CellObject_Init(&player->movementContactFlags, &player->position);
-        ActorSequence_Begin(player, 0, 0);
+        CellObject_Init(&player->surface, &player->body.position);
+        Player_EnterState(player, 0, 0);
         Player_StopActionSounds(player);
     }
 }
@@ -48,14 +48,14 @@ s32 ScriptActor_GetFacingFromScript(void)
     struct Player *player = actor;
     if (actor == NULL)
         return gGameState->facing;
-    if (actor->tetherMode == 4 || actor->tetherMode == 5)
+    if (actor->state == 4 || actor->state == 5)
         return (player->coordinateAxis + 4) & 7;
     return actor->facing;
 }
 
 u32 PlayerCue_IsStateFour(void)
 {
-    if (gPlayers[0] == NULL || gPlayers[0]->kind != 4)
+    if (gPlayers[0] == NULL || gPlayers[0]->kind != PLAYER_KIND_DEFEATED)
         return 0;
     return 1;
 }
@@ -142,7 +142,7 @@ void Player_InitField42C(void)
 {
     struct Player *player = gPlayers[0];
     if (player)
-        player->statHundredths = 1000;
+        player->tranceCharge = 1000;
 }
 
 void Player_SetStatScaleFromScript(void)
@@ -177,7 +177,7 @@ void ScriptActor_ApplyItemFromScript(void)
                 player->life = life;
             }
             if (amount > 0) {
-                DamageNumberDisplay_Show(&player->collider, amount, 1, &player->position,
+                DamageNumberDisplay_Show(&player->collider, amount, 1, &player->body.position,
                                          &player->movementRequestTarget, 0);
             }
             player->actionEighteenParameter = PLAYER_FLASH_PALETTE;

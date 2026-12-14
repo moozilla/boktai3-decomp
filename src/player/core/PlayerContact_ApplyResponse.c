@@ -41,7 +41,7 @@ static inline u32 playerFlag(struct Player *p, u32 mask)
     }
 }
 union ResponsePosition {
-    struct SceneVec point;
+    struct ContactPosition point;
     struct {
         u32 x : 16, y : 16, z : 16;
     } words;
@@ -102,12 +102,12 @@ s32 PlayerContact_ApplyResponse(struct Player *p, struct ContactCollider *source
         }
         if (!p->positionResetRequested && p->positionResetTimer)
             p->positionResetTimer = 0;
-        if (p->tetherMode == 0x16 && !(ContactCollider_TestReactionFlags(source, 0x4000))) {
+        if (p->state == 0x16 && !(ContactCollider_TestReactionFlags(source, 0x4000))) {
             Player_EmitQueuedEffects(p);
             shift++;
         }
         Player_ApplyContactResponse(p, source, target);
-        if (p->actionMode == 1)
+        if (p->actionMode == PLAYER_MODE_DARK_TRANCE)
             p->contactThresholdPending = 1;
     }
     if (specialState(p, 3)) {
@@ -117,7 +117,7 @@ s32 PlayerContact_ApplyResponse(struct Player *p, struct ContactCollider *source
             Player_EmitQueuedEffects(p);
         goto done;
     }
-    if (specialState(p, 5) || p->tetherMode == 2 || p->actionMode == 3 || p->actionMode == 4)
+    if (specialState(p, 5) || p->state == 2 || p->actionMode == 3 || p->actionMode == 4)
         shift++;
     if (ContactCollider_TestReactionFlags(source, 0x200000)) {
         if (!(target->costFlags & 2)) {
@@ -147,7 +147,7 @@ s32 PlayerContact_ApplyResponse(struct Player *p, struct ContactCollider *source
         velocity.words.x = scale(gSineTable[(angle + 64) & 255] * 80);
         velocity.words.y = 200;
         velocity.words.z = scale(gSineTable[angle] * 80);
-        SceneParticle_CreateDefaultPriority(&p->position, &velocity, 0, 0, 1);
+        SceneParticle_CreateDefaultPriority(&p->body.position, &velocity, 0, 0, 1);
     }
     if (shift >= 0)
         damage = target->cost << shift;

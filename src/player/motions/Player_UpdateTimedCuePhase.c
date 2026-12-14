@@ -7,16 +7,16 @@ void Player_SetActionPhase(struct Player *, u8);
 void Player_CallEventScript(struct Player *, u32);
 void Player_UpdateTimedCuePhase(struct Player *p)
 {
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
-            if (p->tetherFrame == 0) {
+            if (p->stateFrame == 0) {
                 Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x29), 0x40, 1);
-                if (p->actionMode == 6)
+                if (p->actionMode == PLAYER_MODE_SABATA)
                     Sound_PlaySong(0x2EE);
                 else
                     Sound_PlaySong(0x301);
             }
-            if (++p->tetherFrame > 5)
+            if (++p->stateFrame > 5)
                 Player_SetActionPhase(p, 1);
             break;
         case 1:
@@ -26,7 +26,7 @@ void Player_UpdateTimedCuePhase(struct Player *p)
                 Player_SetActionPhase(p, 2);
             break;
         case 2:
-            if (++p->tetherFrame > 15) {
+            if (++p->stateFrame > 15) {
                 Player_SetActionPhase(p, 3);
                 Player_CallEventScript(p, 1);
             }

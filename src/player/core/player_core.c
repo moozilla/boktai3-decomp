@@ -66,33 +66,33 @@ static inline s32 scale12(s32 v)
 void Player_SetDirectionalVelocity(struct Player *player, s32 speed)
 {
     s32 angle = ((player->facing + 5) & 7) << 5;
-    player->velocityX = scale12(gSineTable[(angle + 64) & 255] * speed);
-    player->velocityZ = scale12(gSineTable[angle] * speed);
-    if (player->velocityScaleAxis == 1) {
-        if (player->velocityZ < 0)
-            player->velocityZ = Ghoul_QuarterDirection(player->velocityZ * 40);
+    player->body.motion.x = scale12(gSineTable[(angle + 64) & 255] * speed);
+    player->body.motion.z = scale12(gSineTable[angle] * speed);
+    if (player->surface.shape == 1) {
+        if (player->body.motion.z < 0)
+            player->body.motion.z = Ghoul_QuarterDirection(player->body.motion.z * 40);
         else
-            player->velocityZ = Ghoul_QuarterDirection(player->velocityZ * 52);
-    } else if (player->velocityScaleAxis == 2) {
-        if (player->velocityX < 0)
-            player->velocityX = Ghoul_QuarterDirection(player->velocityX * 40);
+            player->body.motion.z = Ghoul_QuarterDirection(player->body.motion.z * 52);
+    } else if (player->surface.shape == 2) {
+        if (player->body.motion.x < 0)
+            player->body.motion.x = Ghoul_QuarterDirection(player->body.motion.x * 40);
         else
-            player->velocityX = Ghoul_QuarterDirection(player->velocityX * 52);
+            player->body.motion.x = Ghoul_QuarterDirection(player->body.motion.x * 52);
     }
 }
 
-void ActorSequence_Begin(struct Player *actor, u32 sequence, u32 variant)
+void Player_EnterState(struct Player *actor, u32 sequence, u32 variant)
 {
-    actor->unk45C = 1;
-    actor->tetherMode = sequence;
-    actor->tetherPhase = variant;
-    actor->tetherFrame = 0;
+    actor->stateEntered = 1;
+    actor->state = sequence;
+    actor->statePhase = variant;
+    actor->stateFrame = 0;
 }
 
 u32 Player_ConsumeStateEntry(struct Player *player)
 {
-    if (player->unk45C) {
-        player->unk45C = 0;
+    if (player->stateEntered) {
+        player->stateEntered = 0;
         return 1;
     }
     return 0;
@@ -100,8 +100,8 @@ u32 Player_ConsumeStateEntry(struct Player *player)
 
 void Player_SetActionPhase(struct Player *player, u8 phase)
 {
-    player->tetherPhase = phase;
-    player->tetherFrame = 0;
+    player->statePhase = phase;
+    player->stateFrame = 0;
 }
 
 void Player_SetPendingCallback(struct Player *player, void (*callback)(struct Player *))
@@ -127,27 +127,27 @@ void Player_ResetStatus(struct Player *player)
         Player_SetStatusBits(&player->statusFlags, 0x10);
     if (player && Player_ReadStatusBits(&player->statBonusFlags, 0x2000))
         Player_SetStatusBits(&player->statusFlags, 0x10000);
-    player->resetValue6F8 = 0;
-    player->resetValue6FA = 0;
-    player->resetValue6FC = 0;
-    player->resetValue41A = 0;
-    player->resetState740 = 1;
+    player->effectOffsetX = 0;
+    player->effectOffsetY = 0;
+    player->effectOffsetZ = 0;
+    player->controlFlags = 0;
+    player->shadowEnabled = 1;
     player->resetFlags &= ~2;
 }
 
 void Player_AddControlFlags(struct Player *player, u32 flags)
 {
-    player->resetValue41A |= flags;
+    player->controlFlags |= flags;
 }
 
 u16 Player_GetControlFlags(struct Player *player, u16 mask)
 {
-    return player->resetValue41A & mask;
+    return player->controlFlags & mask;
 }
 
 void Player_StopActionSounds(struct Player *player)
 {
-    if (player->actionMode != 6) {
+    if (player->actionMode != PLAYER_MODE_SABATA) {
         Sound_StopSong(0xd8);
     } else {
         Sound_StopSong(0x239);
@@ -200,7 +200,7 @@ void Player_ApplyContactResponse(struct Player *player, struct ContactCollider *
         player->facing = ActorDirection_ComputeRelativeCardinal(source, target);
         return;
     }
-    if (player->tetherMode == 5) {
+    if (player->state == 5) {
         target->flags |= 4;
         target->responseParameter = 0;
         return;
@@ -348,7 +348,7 @@ static inline void RecalculateBaseStats(struct Player *player)
 void Player_RecalculateDerivedStats(struct Player *player)
 {
     s32 i;
-    if (player->actionMode != 6) {
+    if (player->actionMode != PLAYER_MODE_SABATA) {
         RecalculateBaseStats(player);
     } else {
         s32 level = gGameState->level + 10;
@@ -415,8 +415,8 @@ void Player_ClampStatsAndSyncStatus(struct Player *player)
     player->maxEnergy = v;
     if (player->energy > (u16)v)
         player->energy = v;
-    player->statWhole = Div(player->statHundredths, 100);
-    gGameState->playerStatusValue = player->statusValue;
+    player->tranceCells = Div(player->tranceCharge, 100);
+    gGameState->playerStatusValue = player->tranceTime;
 }
 
 void Player_InitializeStatsFromScript(struct Player *player)
@@ -424,7 +424,7 @@ void Player_InitializeStatsFromScript(struct Player *player)
     player->maxLife = Player_GetMaxLife(player);
     if (Script_GetKeywordValue('l', 0))
         player->life = player->maxLife;
-    else if (player->actionMode == 6)
+    else if (player->actionMode == PLAYER_MODE_SABATA)
         player->life = gGameState->alternateLife;
     else
         player->life = gGameState->life;
@@ -435,17 +435,17 @@ void Player_InitializeStatsFromScript(struct Player *player)
     player->maxEnergy = Player_GetMaxEnergy(player);
     if (Script_GetKeywordValue('e', 0))
         player->energy = player->maxEnergy;
-    else if (player->actionMode == 6)
+    else if (player->actionMode == PLAYER_MODE_SABATA)
         player->energy = gGameState->alternateEnergy;
     else
         player->energy = gGameState->energy;
     if (player->energy > player->maxEnergy)
         player->energy = player->maxEnergy;
     if (Script_GetKeywordValue('t', 0))
-        player->statHundredths = 1000;
+        player->tranceCharge = 1000;
     else
-        player->statHundredths = gGameState->statHundredths;
-    player->statusValue = 0;
+        player->tranceCharge = gGameState->tranceCharge;
+    player->tranceTime = 0;
     player->statScale = 64;
 }
 
@@ -467,14 +467,14 @@ void Player_RefreshBodyCollision(struct Player *player)
     /* The level and defense caps also occur in Boktai 2's player defense routine.
      * This version assigns zero defense to every form and passes zero to the collider. */
     s32 defense;
-    if (player->actionMode == 6) {
+    if (player->actionMode == PLAYER_MODE_SABATA) {
         s32 level = gGameState->level + 10;
         if (level > 99)
             level = 99;
         defense = PLAYER_BODY_DEFENSE;
         flags = player->equipmentState.collisionFlags | 2;
         category = 1;
-    } else if (player->actionMode == 0) {
+    } else if (player->actionMode == PLAYER_MODE_NORMAL) {
         defense = PLAYER_BODY_DEFENSE;
         flags = player->equipmentState.collisionFlags | 1;
         category = 2;
@@ -513,14 +513,14 @@ void Player_RefreshStatsAndVitals(struct Player *player)
 void SceneActor_SpawnModeParticles(struct Player *player)
 {
     struct SceneExtent extent;
-    struct SceneVec position;
+    struct ContactPosition position;
     if (player->actionMode == 3 || player->actionMode == 4) {
         position = player->colliderPosition;
         extent.x = 32;
         extent.y = 32;
         extent.z = 32;
     } else {
-        position = player->position;
+        position = player->body.position;
         position.y += 80;
         extent.x = 64;
         extent.y = 60;
@@ -534,45 +534,46 @@ void SceneActor_SpawnModeParticles(struct Player *player)
 
 void Player_UpdateTimedEffect(struct Player *player)
 {
-    if (player->visualEffects748[0].active) {
-        if (++player->visualEffects748[0].ticks > 5) {
-            player->visualEffects748[0].sprite.flags |= 1;
-            player->visualEffects748[0].active = 0;
+    if (player->timedEffect.active) {
+        if (++player->timedEffect.ticks > 5) {
+            player->timedEffect.sprite.flags |= 1;
+            player->timedEffect.active = 0;
         } else
-            SpriteDrawable_SelectTileFrame(
-                &player->visualEffects748[0].sprite, player->timedEffectGraphics,
-                player->visualEffects748[0].baseFrame + (player->visualEffects748[0].ticks >> 2));
+            SpriteDrawable_SelectTileFrame(&player->timedEffect.sprite, player->timedEffectGraphics,
+                                           player->timedEffect.baseFrame +
+                                               (player->timedEffect.ticks >> 2));
     }
 }
 
-void HiddenEffect_StartAtPosition(struct Player *player, struct SceneVec *position, s32 alternate)
+void HiddenEffect_StartAtPosition(struct Player *player, struct ContactPosition *position,
+                                  s32 alternate)
 {
-    struct PlayerEffectSprite *sprite = &player->visualEffects748[0].sprite;
+    struct PlayerEffectSprite *sprite = &player->timedEffect.sprite;
     if (alternate)
-        player->visualEffects748[0].baseFrame = 0x48;
+        player->timedEffect.baseFrame = 0x48;
     else
-        player->visualEffects748[0].baseFrame = 4;
+        player->timedEffect.baseFrame = 4;
     SpriteDrawable_SelectTileFrame(sprite, player->timedEffectGraphics,
-                                   player->visualEffects748[0].baseFrame);
+                                   player->timedEffect.baseFrame);
     sprite->position.coordinates = *position;
     sprite->flags &= ~1;
-    player->visualEffects748[0].active = 1;
-    player->visualEffects748[0].ticks = 0;
+    player->timedEffect.active = 1;
+    player->timedEffect.ticks = 0;
 }
 
 void Player_InitTimedEffect(struct Player *player)
 {
     struct PlayerEffectSprite *sprite;
     player->timedEffectGraphics = AnimData_FindEntry(0x1c1c);
-    sprite = &player->visualEffects748[0].sprite;
+    sprite = &player->timedEffect.sprite;
     ParticleSprite_Initialize(sprite, player->timedEffectGraphics, 0);
     Effect_SetOrigin(sprite, -4, -4);
     SpriteDrawable_SelectTileFrame(sprite, player->timedEffectGraphics, 4);
     sprite->flags |= 1;
     sprite->mode = 1;
     sprite->size = 20;
-    player->visualEffects748[0].active = 0;
-    player->visualEffects748[0].ticks = 0;
+    player->timedEffect.active = 0;
+    player->timedEffect.ticks = 0;
 }
 static struct DirectionalEffectFrame sPlayerDirectionalEffectFrames[] = {
     {0x4A}, {0x4B}, {0x4C}, {0x4B, 0, 1}, {0x4A, 0, 1}, {0x4B, 1, 1}, {0x4C, 1}, {0x4B, 1}};
@@ -601,14 +602,16 @@ static inline s32 ScaleProjection(s32 value)
     return v;
 }
 
-static inline void AddEffectOffset(struct SceneVec *out, struct SceneVec *a, struct SceneVec *b)
+static inline void AddEffectOffset(struct ContactPosition *out, struct ContactPosition *a,
+                                   struct ContactPosition *b)
 {
     out->x = (u16)a->x + (u16)b->x;
     out->y = (u16)a->y + (u16)b->y;
     out->z = (u16)a->z + (u16)b->z;
 }
 
-inline static void ProjectEffectPosition(struct SceneVec *screen, struct ContactPackedVector *world)
+inline static void ProjectEffectPosition(struct ContactPosition *screen,
+                                         struct ContactPackedVector *world)
 {
     s32 x = world->x;
     s32 z = world->z;
@@ -620,12 +623,13 @@ inline static void ProjectEffectPosition(struct SceneVec *screen, struct Contact
     height = ScaleProjection(world->y);
     y = depth - height;
     zscreen = depth + height;
-    screen->x = (((u16)screen->x) - ((u16)(*(struct SceneVec *)gCameraOrigin).x)) + 120;
-    screen->y = ((y) - ((u16)(*(struct SceneVec *)gCameraOrigin).y)) + 80;
-    screen->z = (zscreen) - ((u16)(*(struct SceneVec *)gCameraOrigin).z);
+    screen->x = (((u16)screen->x) - ((u16)(*(struct ContactPosition *)gCameraOrigin).x)) + 120;
+    screen->y = ((y) - ((u16)(*(struct ContactPosition *)gCameraOrigin).y)) + 80;
+    screen->z = (zscreen) - ((u16)(*(struct ContactPosition *)gCameraOrigin).z);
 }
 
-inline static struct SceneVec *SetEffectOffset(struct SceneVec *v, s32 x, s32 y, s32 z)
+inline static struct ContactPosition *SetEffectOffset(struct ContactPosition *v, s32 x, s32 y,
+                                                      s32 z)
 {
     v->x = x;
     v->y = y;
@@ -638,142 +642,141 @@ inline static struct SceneVec *SetEffectOffset(struct SceneVec *v, s32 x, s32 y,
 
 void Player_UpdateDirectionalEffectPair(struct Player *player)
 {
-    struct SceneVec offsets[2];
+    struct ContactPosition offsets[2];
     struct ContactPackedVector position;
-    struct SceneVec projected;
+    struct ContactPosition projected;
     s32 direction;
-    if (player->visualEffects7A0[0].pending != 1) {
-        player->visualEffects778[0].flags |= 1;
-        player->visualEffects7A0[0].sprite.flags |= 1;
+    if (player->directionalPairRequested != 1) {
+        player->directionalPair[0].flags |= 1;
+        player->directionalPair[1].flags |= 1;
         return;
     }
-    player->visualEffects7A0[0].pending = 0;
-    player->visualEffects778[0].flags &= ~1;
-    player->visualEffects7A0[0].sprite.flags &= ~1;
-    direction = (((u8)player->facingAngle + 0x70) >> 5) & 7;
+    player->directionalPairRequested = 0;
+    player->directionalPair[0].flags &= ~1;
+    player->directionalPair[1].flags &= ~1;
+    direction = (((u8)player->body.direction + 0x70) >> 5) & 7;
     switch (direction) {
         case 1:
-            Player_SetDirectionalEffectFrame(&player->visualEffects778[0],
-                                             player->visualEffects748[0].pairedGraphics,
+            Player_SetDirectionalEffectFrame(&player->directionalPair[0],
+                                             player->directionalPairGraphics,
                                              15 - ((s16)gGameState->values08[4]));
-            Player_SetDirectionalEffectFrame(&player->visualEffects7A0[0].sprite,
-                                             player->visualEffects748[0].pairedGraphics,
+            Player_SetDirectionalEffectFrame(&player->directionalPair[1],
+                                             player->directionalPairGraphics,
                                              13 - ((s16)gGameState->values08[4]));
             SetEffectOffset(&offsets[0], -28, -44, 0);
             SetEffectOffset(&offsets[1], 12, -4, 0);
             break;
 
         case 3:
-            Player_SetDirectionalEffectFrame(&player->visualEffects778[0],
-                                             player->visualEffects748[0].pairedGraphics,
+            Player_SetDirectionalEffectFrame(&player->directionalPair[0],
+                                             player->directionalPairGraphics,
                                              9 - ((s16)gGameState->values08[4]));
-            Player_SetDirectionalEffectFrame(&player->visualEffects7A0[0].sprite,
-                                             player->visualEffects748[0].pairedGraphics,
+            Player_SetDirectionalEffectFrame(&player->directionalPair[1],
+                                             player->directionalPairGraphics,
                                              15 - ((s16)gGameState->values08[4]));
             SetEffectOffset(&offsets[0], 16, -32, 0);
             SetEffectOffset(&offsets[1], -24, 8, 0);
             break;
 
         case 5:
-            Player_SetDirectionalEffectFrame(&player->visualEffects778[0],
-                                             player->visualEffects748[0].pairedGraphics,
+            Player_SetDirectionalEffectFrame(&player->directionalPair[0],
+                                             player->directionalPairGraphics,
                                              11 - ((s16)gGameState->values08[4]));
-            Player_SetDirectionalEffectFrame(&player->visualEffects7A0[0].sprite,
-                                             player->visualEffects748[0].pairedGraphics,
+            Player_SetDirectionalEffectFrame(&player->directionalPair[1],
+                                             player->directionalPairGraphics,
                                              9 - ((s16)gGameState->values08[4]));
             SetEffectOffset(&offsets[0], 16, 8, 0);
             SetEffectOffset(&offsets[1], -24, -32, 0);
             break;
 
         case 7:
-            Player_SetDirectionalEffectFrame(&player->visualEffects778[0],
-                                             player->visualEffects748[0].pairedGraphics,
+            Player_SetDirectionalEffectFrame(&player->directionalPair[0],
+                                             player->directionalPairGraphics,
                                              13 - ((s16)gGameState->values08[4]));
-            Player_SetDirectionalEffectFrame(&player->visualEffects7A0[0].sprite,
-                                             player->visualEffects748[0].pairedGraphics,
+            Player_SetDirectionalEffectFrame(&player->directionalPair[1],
+                                             player->directionalPairGraphics,
                                              11 - ((s16)gGameState->values08[4]));
             SetEffectOffset(&offsets[0], -20, -4, 0);
             SetEffectOffset(&offsets[1], 20, -44, 0);
             break;
 
         default:
-            player->visualEffects778[0].flags |= 1;
-            player->visualEffects7A0[0].sprite.flags |= 1;
+            player->directionalPair[0].flags |= 1;
+            player->directionalPair[1].flags |= 1;
             return;
     }
 
-    position.x = player->position.x;
-    position.z = player->position.z;
-    position.y = player->position.y;
+    position.x = player->body.position.x;
+    position.z = player->body.position.z;
+    position.y = player->body.position.y;
     ProjectEffectPosition(&projected, &position);
     offsets[0].x -= 4;
     offsets[0].y -= 4;
     offsets[1].x -= 4;
     offsets[1].y -= 4;
-    AddEffectOffset(&player->visualEffects778[0].position.coordinates, &projected, &offsets[0]);
-    AddEffectOffset(&player->visualEffects7A0[0].sprite.position.coordinates, &projected,
-                    &offsets[1]);
+    AddEffectOffset(&player->directionalPair[0].position.coordinates, &projected, &offsets[0]);
+    AddEffectOffset(&player->directionalPair[1].position.coordinates, &projected, &offsets[1]);
 }
 
 void Player_InitDirectionalEffectPair(struct Player *player)
 {
     struct PlayerEffectSprite *sprite;
     s32 i;
-    player->visualEffects748[0].pairedGraphics = AnimData_FindEntry(0x1c1c);
-    sprite = &player->visualEffects778[0];
+    player->directionalPairGraphics = AnimData_FindEntry(0x1c1c);
+    sprite = &player->directionalPair[0];
     for (i = 1; i >= 0; sprite++, i--) {
-        ParticleSprite_Initialize(sprite, player->visualEffects748[0].pairedGraphics, 17);
+        ParticleSprite_Initialize(sprite, player->directionalPairGraphics, 17);
         Effect_SetOrigin(sprite, 4, 4);
         SpriteDrawable_SelectTileFrame(sprite, player->timedEffectGraphics, 74);
         sprite->mode = 1;
         sprite->size = 20;
     }
-    player->visualEffects7A0[0].pending = 0;
-    player->visualEffects7A0[0].ticks = 0;
+    player->directionalPairRequested = 0;
+    player->directionalPairTicks = 0;
 }
 
 void Player_UpdateOrbitingEffect(struct Player *player)
 {
-    if (player->visualEffects7D0[0].active) {
+    if (player->orbitingEffect.active) {
         s32 angle;
-        if (player->kind != 1 || !player->scriptStatus[1]) {
-            player->visualEffects7D0[0].sprite.flags |= 1;
-            player->visualEffects7D0[0].active = 0;
+        if (player->kind != PLAYER_KIND_CONTROLLED || !player->scriptStatus[1]) {
+            player->orbitingEffect.sprite.flags |= 1;
+            player->orbitingEffect.active = 0;
             return;
         }
-        angle = (player->visualEffects7D0[0].ticks * 5) & 255;
-        player->visualEffects7D0[0].sprite.position.coordinates.x =
-            player->position.x + scale12(56 * gSineTable[(angle + 64) & 255]);
-        player->visualEffects7D0[0].sprite.position.unsignedCoordinates.y =
-            scale12(70 * gSineTable[angle]) + 350 + (u16)player->position.y;
-        player->visualEffects7D0[0].sprite.position.coordinates.z =
-            player->position.z - scale12(56 * gSineTable[(angle + 64) & 255]);
-        player->visualEffects7D0[0].ticks++;
-    } else if (player->kind == 1 && player->scriptStatus[1]) {
-        player->visualEffects7D0[0].sprite.position.coordinates = player->position;
-        player->visualEffects7D0[0].sprite.position.coordinates.x += 56;
-        player->visualEffects7D0[0].sprite.position.coordinates.y += 350;
-        player->visualEffects7D0[0].sprite.flags &= ~1;
-        SpriteDrawable_SelectTileFrame(&player->visualEffects7D0[0].sprite,
-                                       player->visualEffects7A0[0].orbitGraphics, 16);
-        player->visualEffects7D0[0].ticks = 0;
-        player->visualEffects7D0[0].active = 1;
+        angle = (player->orbitingEffect.ticks * 5) & 255;
+        player->orbitingEffect.sprite.position.coordinates.x =
+            player->body.position.x + scale12(56 * gSineTable[(angle + 64) & 255]);
+        player->orbitingEffect.sprite.position.unsignedCoordinates.y =
+            scale12(70 * gSineTable[angle]) + 350 + (u16)player->body.position.y;
+        player->orbitingEffect.sprite.position.coordinates.z =
+            player->body.position.z - scale12(56 * gSineTable[(angle + 64) & 255]);
+        player->orbitingEffect.ticks++;
+    } else if (player->kind == PLAYER_KIND_CONTROLLED && player->scriptStatus[1]) {
+        player->orbitingEffect.sprite.position.coordinates = player->body.position;
+        player->orbitingEffect.sprite.position.coordinates.x += 56;
+        player->orbitingEffect.sprite.position.coordinates.y += 350;
+        player->orbitingEffect.sprite.flags &= ~1;
+        SpriteDrawable_SelectTileFrame(&player->orbitingEffect.sprite,
+                                       player->orbitingEffectGraphics, 16);
+        player->orbitingEffect.ticks = 0;
+        player->orbitingEffect.active = 1;
     }
 }
 
 void Player_InitOrbitingEffect(struct Player *player)
 {
     struct PlayerEffectSprite *sprite;
-    player->visualEffects7A0[0].orbitGraphics = AnimData_FindEntry(0x1c1c);
-    sprite = &player->visualEffects7D0[0].sprite;
-    ParticleSprite_Initialize(sprite, player->visualEffects7A0[0].orbitGraphics, 0);
+    player->orbitingEffectGraphics = AnimData_FindEntry(0x1c1c);
+    sprite = &player->orbitingEffect.sprite;
+    ParticleSprite_Initialize(sprite, player->orbitingEffectGraphics, 0);
     Effect_SetOrigin(sprite, -4, -4);
-    SpriteDrawable_SelectTileFrame(sprite, player->visualEffects7A0[0].orbitGraphics, 16);
+    SpriteDrawable_SelectTileFrame(sprite, player->orbitingEffectGraphics, 16);
     sprite->flags |= 1;
     sprite->mode = 1;
     sprite->size = 20;
-    player->visualEffects7D0[0].active = 0;
-    player->visualEffects7D0[0].ticks = 0;
+    player->orbitingEffect.active = 0;
+    player->orbitingEffect.ticks = 0;
 }
 
 void Player_OnOrbitingEffectIdle(struct PlayerDirectionalEffect *effect)

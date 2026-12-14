@@ -6,7 +6,7 @@
 #include "engine/math/monster_particle_random.h"
 #include "ui/pause/scene_hud_display.h"
 
-static inline void SetVector(struct SceneVec *v, s32 x, s32 y, s32 z, s32 pad)
+static inline void SetVector(struct ContactPosition *v, s32 x, s32 y, s32 z, s32 pad)
 {
     v->x = x;
     v->y = y;
@@ -15,9 +15,9 @@ static inline void SetVector(struct SceneVec *v, s32 x, s32 y, s32 z, s32 pad)
 }
 
 s32 Mod(s32, s32);
-void *SpriteEffectController_Create(const struct SceneVec *, const struct SceneVec *, u32, u32, u32,
-                                    u32, u32, u32, u32, u32, u32, u32, s32, s32, s32, s32, s32,
-                                    s32);
+void *SpriteEffectController_Create(const struct ContactPosition *, const struct ContactPosition *,
+                                    u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, s32, s32, s32,
+                                    s32, s32, s32);
 void Hud_DrawAlternateMeterLabel(struct SceneHudState *, s32, s32);
 void Hud_DrawPlayerGauge(struct SceneHudState *, s32, s32);
 void Hud_RefreshActivePanel(struct SceneHudState *);
@@ -28,14 +28,14 @@ void Sound_PlaySong(u32);
 // Tentative role: updates the HUD prompt before equipment selection.
 void Hud_UpdateEquipmentPrompt(struct SceneHudState *hud)
 {
-    struct SceneVec velocity;
-    struct SceneVec position;
+    struct ContactPosition velocity;
+    struct ContactPosition position;
     u32 effectType = 0x1C1E;
     u32 resource = 0xD43F;
     if (hud->messageDisplayTimer) {
         if (hud->messageDisplayTimer > 30) {
             s32 x, y, z;
-            struct SceneVec *v;
+            struct ContactPosition *v;
             s32 zero;
             x = ((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 4) & 1;
             y = ((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 4) & 1;

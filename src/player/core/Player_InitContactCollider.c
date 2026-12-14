@@ -4,11 +4,11 @@
 // initializes the player body collider with action-mode body properties and PlayerContact_ApplyStatReward callback then refreshes modifiers
 
 // confidence=low: sets up the player body collider that grants stat rewards on contact.
-void Collider_Init(struct PlayerCollider *, s32, s32, s32, s32, struct ContactPosition *,
+void Collider_Init(struct PlayerCollider *, u16 id, s32, s32, s32, struct ContactPosition *,
                    struct ContactPosition *);
 void Collider_SetBodyProperties(struct PlayerCollider *, s32, s32, s32);
 void Collider_SetCallback(struct PlayerCollider *, void *, struct Player *);
-void Collider_SetPosition(struct PlayerCollider *, struct SceneVec *, s32);
+void Collider_SetPosition(struct PlayerCollider *, struct ContactPosition *, s32);
 void PlayerContact_ApplyStatReward(void);
 void PlayerAction_RefreshModifiers(struct Player *);
 s32 Collider_Refresh(struct PlayerCollider *);
@@ -24,8 +24,7 @@ void Player_InitContactCollider(struct Player *p)
     position.x = 0;
     position.y = 127;
     position.z = 0;
-    Collider_Init(collider, p->positionalEffectGroup, 0x5001, 0, (u16)(1 << p->slot), &scale,
-                  &position);
+    Collider_Init(collider, p->body.id, 0x5001, 0, (u16)(1 << p->slot), &scale, &position);
     switch (p->actionMode) {
         case 0:
         case 2:

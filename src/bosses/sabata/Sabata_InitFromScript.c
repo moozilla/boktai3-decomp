@@ -81,7 +81,7 @@ s32 Sabata_InitFromScript(struct Sabata *sabata, u32 taskArgument)
             struct Player *player = *src;
             if (player) {
                 dst[0] = (u32)player;
-                dst[1] = (u32)&player->position;
+                dst[1] = (u32)&player->body.position;
             } else {
                 dst[0] = 0;
                 dst[1] = 0;

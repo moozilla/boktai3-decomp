@@ -27,7 +27,7 @@ void Player_UpdateMoveMode(struct Player *p)
 {
     s32 delay;
 
-    p->tetherMode = 1;
+    p->state = 1;
     p->statusFlags &= ~1;
     p->facing = Player_GetLinkedSmoothedDirection(p);
     if (p->movementVelocityLocked == 0) {

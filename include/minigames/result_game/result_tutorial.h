@@ -54,8 +54,8 @@ enum ResultGameTargetWidth {
 
 struct ResultMenu {
     struct Task task;
-    struct SceneVec cameraPosition, initialCameraPosition;
-    struct SceneVec revealStart, revealEnd;
+    struct ContactPosition cameraPosition, initialCameraPosition;
+    struct ContactPosition revealStart, revealEnd;
     u8 phaseStart;
     u8 unknown39[3];
     u32 phaseFrame;

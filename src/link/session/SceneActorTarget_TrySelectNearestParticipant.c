@@ -1,4 +1,4 @@
-#include "player/player_scene_body.h"
+#include "player/player.h"
 #include "global.h"
 #include "player/player.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
@@ -10,7 +10,7 @@ u8 SceneActorTarget_TrySelectNearestParticipant(struct ChaseActor *actor)
     s32 player = SceneActorTarget_FindNearestEligiblePlayer(&actor->base.body.position);
     u8 found;
     if (player >= 0) {
-        actor->base.tracking.target = &((struct PlayerSceneBody *)gPlayers[player])->scene.target;
+        actor->base.tracking.target = (struct SceneActorChaseTarget *)&gPlayers[player]->body;
         found = 1;
     } else {
         Callback_InvokeActor(actor, actor->group.fallback);

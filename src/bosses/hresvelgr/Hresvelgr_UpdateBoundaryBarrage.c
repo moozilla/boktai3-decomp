@@ -17,7 +17,7 @@ static inline void SetPaletteBank(struct HresvelgrTravelActor *actor, u16 bank)
 void Hresvelgr_UpdateBoundaryBarrage(struct HresvelgrTravelActor *actor, u32 tick)
 {
     struct BossActionState *action = &actor->action;
-    const struct SceneVec *target = actor->base.playerPositions[0];
+    const struct ContactPosition *target = actor->base.playerPositions[0];
 
     if (actor->base.actionChanged) {
         actor->base.actionChanged = 0;

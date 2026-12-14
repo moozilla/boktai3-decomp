@@ -2,7 +2,7 @@
 #include "player/player.h"
 #include "player/cutscene/player_cue_sequence.h"
 u32 Player_ConsumeStateEntry(struct Player *);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 // confidence=low: drains the action timer and waits for the movement animation gate.
 void Player_UpdateTimedMovementRecovery(struct Player *p)
 {
@@ -17,5 +17,5 @@ void Player_UpdateTimedMovementRecovery(struct Player *p)
                      p->side);
     PlayerCue_StepSequence(&PlayerCue_Graphics(p)->sprite, &p->cueCollider.sequence);
     if (!p->movementModifierActive)
-        ActorSequence_Begin(p, 0, 0);
+        Player_EnterState(p, 0, 0);
 }

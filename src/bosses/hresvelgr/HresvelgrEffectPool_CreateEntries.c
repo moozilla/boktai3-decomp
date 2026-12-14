@@ -18,8 +18,8 @@ s32 HresvelgrEffectPool_CreateEntries(struct HresvelgrEffectManager *pool)
         entry->sprite.flags |= 1;
 
         shadow = &entry->shadow;
-        ScaledShadow_Initialize(shadow, (struct SceneVec *)&entry->sprite.position, 64, 64, 64, 64,
-                                512, 1, 3, 1, 0);
+        ScaledShadow_Initialize(shadow, (struct ContactPosition *)&entry->sprite.position, 64, 64,
+                                64, 64, 512, 1, 3, 1, 0);
         ScaledShadow_SetGraphic(shadow, 0x1C1B, 7);
         ScaledShadow_Disable(shadow);
 

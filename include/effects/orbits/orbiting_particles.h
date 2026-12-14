@@ -8,7 +8,7 @@ struct OrbitingParticleSprite {
     u32 flags;                 /* bit 0 hides the effect */
     u8 unknown4[11], priority; /* priority interpretation tentative */
     u8 unknown10[8];
-    struct SceneVec position;
+    struct ContactPosition position;
     u8 unknown20[8];
 };
 struct OrbitingParticle {
@@ -21,7 +21,7 @@ struct OrbitingParticles {
     s32 time, duration;
     u16 speed, limit, count, frame;
     void *resource;
-    struct SceneVec position;
+    struct ContactPosition position;
     struct OrbitingParticle orbs[8];
 };
 u32 OrbitingParticles_HasActiveOrb(struct OrbitingParticles *);
@@ -29,8 +29,9 @@ void OrbitingParticles_SpawnOrb(struct OrbitingParticles *, struct OrbitingParti
 void OrbitingParticles_Advance(struct OrbitingParticles *, struct OrbitingParticle *);
 s32 OrbitingParticles_Update(struct OrbitingParticles *);
 u32 OrbitingParticles_Destroy(struct OrbitingParticles *);
-s32 OrbitingParticles_Initialize(struct OrbitingParticles *, struct SceneVec *, s32, s32, s32, s32);
-struct OrbitingParticles *OrbitingParticles_Create(struct SceneVec *, s32, s32, s32, s32);
+s32 OrbitingParticles_Initialize(struct OrbitingParticles *, struct ContactPosition *, s32, s32,
+                                 s32, s32);
+struct OrbitingParticles *OrbitingParticles_Create(struct ContactPosition *, s32, s32, s32, s32);
 struct OrbitingParticles *OrbitingParticles_CreateFromScript(void);
 void OrbitingParticles_Stop(struct OrbitingParticles *);
 

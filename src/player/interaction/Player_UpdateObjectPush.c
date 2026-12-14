@@ -23,11 +23,12 @@ extern s16 gSineTable[];
 void Sound_PlaySong(u32 song);
 s32 PuzzleBlock_TryPushNeighborByIndex(const struct ContactPosition *, u32);
 s32 Player_SetAnimation(void *, s32, s32, s32);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 void Player_SetActionPhase(void *p, u8 v);
 u32 Player_IsStatusBit3ActionActive(u32 x);
 s32 ActorVariant_GetTableValue(u32, s32);
-void Player_PlayPositionEffect(struct Player *, struct SceneVec *, s16, u32, void *, s32, u32);
+void Player_PlayPositionEffect(struct Player *, struct ContactPosition *, s16, u32, void *, s32,
+                               u32);
 s32 SlidingDoors_HasTypeTwoResource(s32);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 s32 Player_IsWithinCoordinateBand(void *);
@@ -93,12 +94,12 @@ void Player_UpdateObjectPush(struct Player *p)
     struct PackedVec b;
     struct PackedVec c;
     if (!Player_CheckFacingTerrainClearance(p)) {
-        ActorSequence_Begin(p, 0, 0);
+        Player_EnterState(p, 0, 0);
         return;
     }
-    if ((p->tetherPhase == 1) && (p->inputKeys->pressed & 1))
+    if ((p->statePhase == 1) && (p->inputKeys->pressed & A_BUTTON))
         Player_SetActionPhase(p, 2);
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             Player_SetStatusBits(&p->statusFlags, 4);
             animation = ActorVariant_GetTableValue(p->actionMode, 2);
@@ -130,14 +131,14 @@ void Player_UpdateObjectPush(struct Player *p)
             previousDirection = (p->coordinateAxis + 7) & 7;
             nextDirection = (p->coordinateAxis + 1) & 7;
             animation = ActorVariant_GetTableValue(p->actionMode, 3);
-            p->visualEffects7A0[0].pending = 1;
+            p->directionalPairRequested = 1;
             if ((t != previousDirection) && (t != nextDirection)) {
                 if (Player_IsWithinCoordinateBand(p)) {
                     if (PuzzleBlock_TryPushNeighborByIndex(&PlayerCue_Coordinates(p)->position, p->facing) > 0) {
                         if ((p != 0) && isTwo(p)) {
-                            ActorSequence_Begin(p, 0, 0);
+                            Player_EnterState(p, 0, 0);
                         } else {
-                            ActorSequence_Begin(p, 5, 0);
+                            Player_EnterState(p, 5, 0);
                             p->actionFourEnabled = 0;
                         }
                     }
@@ -154,7 +155,7 @@ void Player_UpdateObjectPush(struct Player *p)
                 d &= 7;
                 t = d + 1;
                 t &= 7;
-                v = *(struct PackedVec *)&p->position;
+                v = *(struct PackedVec *)&p->body.position;
                 v.x -= scale(gSineTable[((t << 5) + 0x40) & 0xff] * 50);
                 angle = t << 5;
                 scaled = gSineTable[angle & 0xff] * 50;
@@ -165,7 +166,8 @@ void Player_UpdateObjectPush(struct Player *p)
                     struct PackedVec *probe = &v;
                     height = heightAt(probe, tileIndex(probe));
                 }
-                if ((height > (p->position.y - 0x80)) && (height < (p->position.y + 0x80))) {
+                if ((height > (p->body.position.y - 0x80)) &&
+                    (height < (p->body.position.y + 0x80))) {
                     if (!Player_IsStatusBit3ActionActive(
                             ((struct TerrainCell *)cell(idx))->flags)) {
                         v.x -= scale(
@@ -189,8 +191,8 @@ void Player_UpdateObjectPush(struct Player *p)
                                     if (q == 2)
                                         m = 6;
                                 }
-                                p->velocityX = -scale(gSineTable[(s + 0x40) & 0xff] * m);
-                                p->velocityZ = -scale(gSineTable[s & 0xff] * m);
+                                p->body.motion.x = -scale(gSineTable[(s + 0x40) & 0xff] * m);
+                                p->body.motion.z = -scale(gSineTable[s & 0xff] * m);
                             }
                         }
                     }
@@ -207,11 +209,11 @@ void Player_UpdateObjectPush(struct Player *p)
         case 2: {
             int d;
             Player_SetStatusBits(&p->statusFlags, 8);
-            p->visualEffects7A0[0].pending = 1;
+            p->directionalPairRequested = 1;
             if (!Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 5), 0x40, 1))
                 return;
-            a = *(struct PackedVec *)&p->position;
-            b = *(struct PackedVec *)&p->position;
+            a = *(struct PackedVec *)&p->body.position;
+            b = *(struct PackedVec *)&p->body.position;
             d = p->coordinateAxis;
             if (d == 1) {
                 a.x += 0x1c;
@@ -238,13 +240,13 @@ void Player_UpdateObjectPush(struct Player *p)
                 b.x -= 0x80;
                 b.z += 0x40;
             }
-            c = *(struct PackedVec *)&p->position;
+            c = *(struct PackedVec *)&p->body.position;
             c.x -= scale(gSineTable[((((p->coordinateAxis + 1) & 7) << 5) + 0x40) & 0xff] * 50);
             c.z -= scale(gSineTable[((p->coordinateAxis + 1) & 7) << 5] * 50);
             if (CellHasFlag(((struct TerrainCell *)cell(tileIndex(&c)))->flags, 0x100))
-                Player_PlayPositionEffect(p, &p->position, 0x100, 1, &a, 1, 0xeb);
+                Player_PlayPositionEffect(p, &p->body.position, 0x100, 1, &a, 1, 0xeb);
             else
-                Player_PlayPositionEffect(p, &p->position, 0x100, 1, &a, 0, 0xec);
+                Player_PlayPositionEffect(p, &p->body.position, 0x100, 1, &a, 0, 0xec);
             if (SlidingDoors_HasTypeTwoResource(tileIndex(&b)))
                 Sound_PlaySong(0x184);
             Player_SetActionPhase(p, 1);

@@ -22,7 +22,7 @@ void Sword_BeginRestOrbit(struct SwordComponent *component)
         component->sprite.position.x =
             parent->sprite.position.x +
             Div(gSineTable[(component->motion.orbitAngle + 64) & 255] * 200, 4096);
-        component->sprite.position.y = parent->target->position.y + 220;
+        component->sprite.position.y = parent->target->body.position.y + 220;
         component->sprite.position.z =
             parent->sprite.position.z + Div(gSineTable[component->motion.orbitAngle] * 200, 4096);
         component->sprite.flags &= ~1;

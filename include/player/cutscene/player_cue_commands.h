@@ -16,7 +16,7 @@ void Player_RestoreCameraFollow(struct Player *);
 
 void Player_AddControlFlags(struct Player *, u32);
 
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 
 void PlayerCue_UpdateHidden(struct Player *);
 
@@ -74,7 +74,7 @@ void PlayerCue_UpdateAimHoldB(struct Player *);
 
 void Player_UpdateSixPhaseAction(struct Player *);
 
-void MovingGlyph_Create(struct SceneVec *, s32, s32, s32, s32, s32, s32);
+void MovingGlyph_Create(struct ContactPosition *, s32, s32, s32, s32, s32, s32);
 
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
 
@@ -110,14 +110,14 @@ void PlayerCue_UpdateSpiralRecovery(struct Player *);
 
 void Player_UpdateStateMotionCue(struct Player *);
 
-s32 EffectGroup_Spawn(void *, s32, s32, struct SceneVec *);
+s32 EffectGroup_Spawn(void *, s32, s32, struct ContactPosition *);
 
 void Player_EmitQueuedEffects(struct Player *);
 
 s32 Player_EnableStatGaugeFromScript(void);
 s32 Player_EnableStatGaugeAndHistoryFromScript(void);
 s32 Player_RestrictActionRequestsFromScript(void);
-void Player_EnterKindTwo(struct Player *player);
+void Player_BeginScriptedControl(struct Player *player);
 void PlayerCue_OverlaySet(struct Player *player, s32 parameter);
 void PlayerCue_OverlayOn(struct Player *player, s32 parameter);
 void PlayerCue_OverlayOff(struct Player *player);
@@ -175,7 +175,8 @@ void PlayerCue_FaceSide(struct Player *player, u32 backSide);
 s32 PlayerCue_Motion11(struct Player *player, u32 parameter);
 s32 PlayerCue_Motion10(struct Player *player, u32 parameter);
 s32 PlayerCue_FormMotion(struct Player *player, u32 parameter);
-u32 PlayerCue_Motion38To(struct Player *player, const struct SceneVec *destination, u32 parameter);
+u32 PlayerCue_Motion38To(struct Player *player, const struct ContactPosition *destination,
+                         u32 parameter);
 u32 PlayerCue_StateMotion(struct Player *player, u32 parameter);
 void PlayerCue_ShakeEffect(struct Player *player, s32 effectKind);
 void PlayerCue_Refresh(struct Player *player);

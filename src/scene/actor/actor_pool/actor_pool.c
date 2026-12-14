@@ -33,7 +33,7 @@ void ActorPool_RefreshTargets(struct ActorPoolManager *manager)
     int i;
     for (i = 0; i < 4; i++) {
         struct Player *player = gPlayers[i];
-        manager->targets[i] = player ? (struct SceneActorBody *)&player->positionalEffectGroup : 0;
+        manager->targets[i] = player ? &player->body : 0;
     }
 }
 

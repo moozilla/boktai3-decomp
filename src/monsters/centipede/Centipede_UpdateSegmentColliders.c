@@ -72,13 +72,13 @@ void Centipede_UpdateSegmentColliders(struct RoomActor *actor)
         if (!SegmentFlagSet(1, flags)) {
             struct Player *player;
             const struct ContactPosition *origin;
-            const struct SceneVec *source;
+            const struct ContactPosition *source;
             s32 xSquare, zSquare, range;
             Collider_SetPosition(contactCollider, position, 0);
             Collider_Refresh(contactCollider);
             player = gPlayers[0];
             origin = (void *)position;
-            source = &player->position;
+            source = &player->body.position;
             distance->x = (u16)source->x - (u16)origin->x;
             distance->y = (u16)source->y - (u16)origin->y;
             distance->z = (u16)source->z - (u16)origin->z;

@@ -26,7 +26,7 @@ the player's word at `0x1C` remain tentative.
 | `0x134A` | optional transition sound |
 
 Subjects expose state byte `0xD3` and a changed/request byte at `0xF0`.
-The local player view keeps `actionMode` at `0x418` distinct from `tetherMode`
+The local player view keeps `actionMode` at `0x418` distinct from `state`
 at `0x457`. The existing tether view supplies position `0x50`, state `0x255`,
 and heading `0x260`.
 
@@ -37,8 +37,8 @@ values. Unsigned arithmetic before signed comparison preserves the original
 multiplication/addition without signed-overflow undefined behavior.
 
 Acquisition requires a nonnull tether, player word `0x1C` equal to one,
-`tetherMode` six, and tether/center distance at most 70. Player acceptance
-requires that same word equal one, `actionMode` outside 3–5, `tetherMode`
+`state` six, and tether/center distance at most 70. Player acceptance
+requires that same word equal one, `actionMode` outside 3–5, `state`
 seven, and player/approach distance at most 100. The distant-tether predicate
 negates the radius-800 test and assumes the tether is present. The settled
 predicate requires every subject to have state two; an empty set passes.
@@ -88,7 +88,7 @@ State five submits the component-wise low sixteen bits of
 zero, sound 407 and state six; nonzero mode selects argument one, sound five,
 callback `080581A0` and state seven. State six requests active subjects' state
 five at frame thirty, performs its second event at ninety, and after 105 waits
-for player `tetherMode` zero before state three/script two.
+for player `state` zero before state three/script two.
 
 State seven caps its main counter at seventy and sends script argument three
 when reaching that value. Its optional second counter caps at sixty and sends

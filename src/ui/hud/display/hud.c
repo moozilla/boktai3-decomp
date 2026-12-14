@@ -137,7 +137,7 @@ void Hud_DrawEnergyMeter(struct SceneHudState *hud, s32 mode, s32 x, s32 y, s32 
     player = hud->actionOwner;
     actionMode = player->actionMode;
     color = 0x1f;
-    if (actionMode != 6)
+    if (actionMode != PLAYER_MODE_SABATA)
         color = 0x35f;
     if (mode == 0) {
         fullTile = 0x53;
@@ -239,13 +239,14 @@ void Hud_DrawPlayerGauge(struct SceneHudState *hud, s32 x, s32 y)
         for (i = 0; i < 14; i++)
             *tiles++ = 0xD000;
     } else {
-        if (hud->actionOwner->actionMode == 1 || hud->actionOwner->actionMode == 2) {
-            if (hud->actionOwner->statGaugeFull == 1)
+        if (hud->actionOwner->actionMode == PLAYER_MODE_DARK_TRANCE ||
+            hud->actionOwner->actionMode == PLAYER_MODE_SOL_TRANCE) {
+            if (hud->actionOwner->tranceUnlimited == 1)
                 filled = 10;
             else
-                filled = Div(hud->actionOwner->statusValue, 400);
+                filled = Div(hud->actionOwner->tranceTime, 400);
         } else {
-            filled = hud->actionOwner->statWhole;
+            filled = hud->actionOwner->tranceCells;
         }
         tiles = Hud_GetTilemapCell(0, x, y);
         for (i = 0; i < filled; i++)
@@ -277,7 +278,7 @@ void Hud_DrawWarningMeter(struct SceneHudState *hud, s32 mode, u32 x, u32 y)
     u32 pulse;
     s32 count;
 
-    if (hud->actionOwner->tetherMode == 0x23 && hud->controlMode != 8)
+    if (hud->actionOwner->state == 0x23 && hud->controlMode != 8)
         goto blank;
     if (gGameState->playerParticleRate > 0x9C3 && hud->controlMode != 8) {
         u32 bit = (hud->warningBlinkTimer >> 4) & 1;

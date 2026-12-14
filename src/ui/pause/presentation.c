@@ -143,7 +143,7 @@ void SceneHud_RefreshEquipmentPreview(struct SceneHudState *p)
 {
     struct SceneValueEquipment *equipment;
     if (p->actionCursor <= 15) {
-        if (p->actionOwner->actionMode == 6)
+        if (p->actionOwner->actionMode == PLAYER_MODE_SABATA)
             equipment = &p->alternateEquipment;
         else
             equipment = Inventory_GetEquipmentEntry(p->actionCursor);
@@ -185,7 +185,7 @@ void SceneHud_RefreshEquipmentValues(struct SceneHudState *p)
     /* categoryWidgets[62 + i] and motionWidgets[2 + i] are overlapping HUD views. */
     for (i = 0; i < 6; i++)
         p->categoryWidgets[i + 62].flags |= 1;
-    if (p->actionOwner->actionMode == 6) {
+    if (p->actionOwner->actionMode == PLAYER_MODE_SABATA) {
         s32 tileX, tileY;
         for (i = 0; i < 4; i++) {
             tileX = (i & 1) * 6 + 5;
@@ -296,7 +296,7 @@ void SceneHud_RefreshEquipmentAvailability(struct SceneHudState *owner)
 {
     s32 i;
 
-    if (owner->actionOwner->actionMode == 6) {
+    if (owner->actionOwner->actionMode == PLAYER_MODE_SABATA) {
         owner->categoryWidgets[10].flags &= ~1;
         Anim_LoadKeyframe(&owner->categoryWidgets[10], &owner->motionResource, 0x2F, 1);
         PauseMenu_SetSpritePalette(&owner->categoryWidgets[10], 0x373);
@@ -488,7 +488,7 @@ void Presentation_CommitListValues(struct SceneHudState *panel)
 void Presentation_InitListValues(struct SceneHudState *panel)
 {
     s32 i;
-    if (panel->actionOwner->actionMode != 6) {
+    if (panel->actionOwner->actionMode != PLAYER_MODE_SABATA) {
         if (gGameState->unspentStatPoints > 196)
             gGameState->unspentStatPoints = 0;
         panel->entryCount = gGameState->unspentStatPoints;

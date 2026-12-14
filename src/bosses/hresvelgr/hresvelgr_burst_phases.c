@@ -6,8 +6,8 @@
 
 void DirectionBurst_Emit(const void *, u32, u32, u32);
 
-static inline struct SceneVec *AddReactionVector(struct SceneVec *out, struct SceneVec *b,
-                                                 struct SceneVec *a)
+static inline struct ContactPosition *
+AddReactionVector(struct ContactPosition *out, struct ContactPosition *b, struct ContactPosition *a)
 {
     out->x = b->x + a->x;
     out->y = b->y + a->y;
@@ -18,7 +18,7 @@ static inline struct SceneVec *AddReactionVector(struct SceneVec *out, struct Sc
 void Hresvelgr_UpdateRecoilBurstPhase(struct HresvelgrTravelActor *actor, s32 frame)
 {
     struct HresvelgrBurstPair sequences;
-    struct SceneVec offset;
+    struct ContactPosition offset;
     sequences = gHresvelgrBurstSequences;
     if (actor->base.actionChanged) {
         actor->base.actionChanged = 0;
@@ -31,7 +31,7 @@ void Hresvelgr_UpdateRecoilBurstPhase(struct HresvelgrTravelActor *actor, s32 fr
         Sound_PlaySong(0x3E2);
     if (frame >= 16 && frame <= 20) {
         u32 angle;
-        struct SceneVec *origin;
+        struct ContactPosition *origin;
         origin = AddReactionVector(&offset, &actor->shotOffsets[actor->side + 1],
                                    &actor->base.body.position);
         origin->y = actor->base.playerPositions[0]->y + 0x80;
@@ -48,7 +48,7 @@ void Hresvelgr_UpdateRecoilBurstPhase(struct HresvelgrTravelActor *actor, s32 fr
 void Hresvelgr_UpdateBurstPhase(struct HresvelgrTravelActor *actor, s32 frame)
 {
     struct HresvelgrBurstPair sequences;
-    struct SceneVec offset;
+    struct ContactPosition offset;
     sequences = gHresvelgrBurstSequences;
     if (actor->base.actionChanged) {
         actor->base.actionChanged = 0;
@@ -61,7 +61,7 @@ void Hresvelgr_UpdateBurstPhase(struct HresvelgrTravelActor *actor, s32 frame)
         Sound_PlaySong(0x3E2);
     if (frame >= 16 && frame <= 19) {
         u32 angle;
-        struct SceneVec *origin;
+        struct ContactPosition *origin;
         origin = AddReactionVector(&offset, &actor->shotOffsets[actor->side + 1],
                                    &actor->base.body.position);
         origin->y = actor->base.playerPositions[0]->y + 0x80;
@@ -78,7 +78,7 @@ void Hresvelgr_UpdateBurstPhase(struct HresvelgrTravelActor *actor, s32 frame)
 void Hresvelgr_UpdateAdjacentRecoilBurstPhase(struct HresvelgrTravelActor *actor, s32 frame)
 {
     struct HresvelgrBurstPair sequences;
-    struct SceneVec offset;
+    struct ContactPosition offset;
     sequences = gHresvelgrAdjacentBurstSequences;
     if (actor->base.actionChanged) {
         actor->base.actionChanged = 0;
@@ -91,7 +91,7 @@ void Hresvelgr_UpdateAdjacentRecoilBurstPhase(struct HresvelgrTravelActor *actor
         Sound_PlaySong(0x3E2);
     if (frame >= 16 && frame <= 20) {
         u32 angle;
-        struct SceneVec *origin;
+        struct ContactPosition *origin;
         origin = AddReactionVector(&offset, &actor->shotOffsets[(actor->side - 1) & 3],
                                    &actor->base.body.position);
         origin->y = actor->base.playerPositions[0]->y + 0x80;
@@ -108,7 +108,7 @@ void Hresvelgr_UpdateAdjacentRecoilBurstPhase(struct HresvelgrTravelActor *actor
 void Hresvelgr_UpdateAdjacentBurstPhase(struct HresvelgrTravelActor *actor, s32 frame)
 {
     struct HresvelgrBurstPair sequences;
-    struct SceneVec offset;
+    struct ContactPosition offset;
     sequences = gHresvelgrAdjacentBurstSequences;
     if (actor->base.actionChanged) {
         actor->base.actionChanged = 0;
@@ -121,7 +121,7 @@ void Hresvelgr_UpdateAdjacentBurstPhase(struct HresvelgrTravelActor *actor, s32 
         Sound_PlaySong(0x3E2);
     if (frame >= 16 && frame <= 19) {
         u32 angle;
-        struct SceneVec *origin;
+        struct ContactPosition *origin;
         origin = AddReactionVector(&offset, &actor->shotOffsets[(actor->side - 1) & 3],
                                    &actor->base.body.position);
         origin->y = actor->base.playerPositions[0]->y + 0x80;
@@ -141,7 +141,8 @@ const struct HresvelgrBurstPair gHresvelgrAdjacentBurstSequences = {{0x12, 0x11}
 
 static const struct HresvelgrBurstPair sRandomBurstAngles = {{0x40, 0x80}};
 
-static inline void AddVectors(struct SceneVec *dst, struct SceneVec *a, struct SceneVec *b)
+static inline void AddVectors(struct ContactPosition *dst, struct ContactPosition *a,
+                              struct ContactPosition *b)
 {
     dst->x = b->x + a->x;
     dst->y = b->y + a->y;
@@ -152,7 +153,7 @@ void Hresvelgr_UpdateRandomBurstPhase(struct HresvelgrTravelActor *actor, s32 fr
 {
     struct HresvelgrBurstPair ids;
     struct HresvelgrBurstPair angles;
-    struct SceneVec pos;
+    struct ContactPosition pos;
     struct HresvelgrTravelActor *self;
     u8 side;
     ids = gHresvelgrBurstSequences;
@@ -200,7 +201,7 @@ void Hresvelgr_UpdateAdjacentRandomBurstPhase(struct HresvelgrTravelActor *actor
 {
     struct HresvelgrBurstPair ids;
     struct HresvelgrBurstPair angles;
-    struct SceneVec pos;
+    struct ContactPosition pos;
     struct HresvelgrTravelActor *self;
     u8 side;
     ids = gHresvelgrAdjacentBurstSequences;

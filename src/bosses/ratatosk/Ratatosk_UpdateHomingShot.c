@@ -46,7 +46,7 @@ void Ratatosk_UpdateHomingShot(struct Ratatosk *p, s32 tick)
         }
         Projectile_InitParameters(params);
         Projectile_SetLaunchParameters(params, 0, 180, (direction + 5) << 5, 24);
-        Projectile_SetHomingParameters(params, 180, &gPlayers[0]->position, 4);
+        Projectile_SetHomingParameters(params, 180, &gPlayers[0]->body.position, 4);
         Projectile_SetSpriteParameters(params, 0x8e5a, 0, 499);
         Projectile_SetScriptProcedure(params, 0x4363, 3);
         Projectile_SetCollisionParameters(params, 0, 0x80000, p2->wideAttack[0], p2->wideAttack[1],

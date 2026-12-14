@@ -10,7 +10,7 @@ struct ScaledShadowSprite {
     u16 frame;
     u8 frameIndex, elapsed, width, height, originX, originY;
     u32 attributes;
-    struct SceneVec position;
+    struct ContactPosition position;
     struct ScaledShadowSprite *previous, *next;
 };
 struct ShadowAnimationResource {
@@ -23,7 +23,7 @@ struct ShadowAnimationResource {
 struct ScaledShadow {
     u8 active, flags;
     u16 unknown2, unknown4, unknown6;
-    struct SceneVec *source;
+    struct ContactPosition *source;
     struct ScaledShadowSprite sprite;
     struct ShadowAnimationResource resource;
     s8 scale;

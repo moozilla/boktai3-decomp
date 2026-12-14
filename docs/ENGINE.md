@@ -51,7 +51,7 @@ Companion documents:
   a small state machine, and a destroy callback.
 * Managers are **singletons** or **fixed pools** owned by one task. A pool slot is
   a struct with an `active` byte, and the manager's update loops over the slots.
-* Coordinates are 16-bit integers (`struct SceneVec`, `include/engine/math/scene_vec.h`). The
+* Coordinates are 16-bit integers (`struct ContactPosition`, `include/scene/collision/contact_position.h`). The
   units are not established in code *(guess: sub-tile fixed point)*; angles use
   1/256 of a turn (`Math_Atan2`, `include/engine/engine.h`).
 
@@ -522,9 +522,9 @@ known offset and not proven. Use the header as the authoritative list.
 [`include/player/player.h`](../include/player/player.h). `gUnk_02000580[4]` holds four
 pointers to player-like objects. Slot 0 is the local player. The other slots
 are used by the multiplayer code *(guess)*. Known fields: `statusFlags`
-(`+0x20`, bit `0x100000` = cannot interact, *guess*), `position` (`+0x30`,
-`struct SceneVec`), `facing` (`+0x3A4`), `actionMode` (`+0x418`; 6 = alternate
-effect mode, *guess*), `actionFlags` (`+0x448`, bit 4 = items always visible,
+(`+0x20`, bit `0x100000` = cannot interact, *guess*), `body` (`+0x24`, the scene body every actor has: `body.position` at `+0x30`), `facing`
+(`+0x3A4`), `actionMode` (`+0x418`; 2 = the Sol Trance, measured; see
+`docs/subsystems/player.md`), `actionFlags` (`+0x448`, bit 4 = items always visible,
 *guess*), `sceneMode` (`+0x534`).
 
 Several units cast `gUnk_02000580` to their own partial views of the player
@@ -814,7 +814,7 @@ These show up across units. Learn them once and the code reads quickly.
 * **Double buffers.** The message queue alternates between two 0x188-byte
   buffers, flipped once per frame.
 * **Random table and sine table.** Section 8.
-* **Fixed-point positions.** `s16` coordinates in `struct SceneVec`, angles in
+* **Fixed-point positions.** `s16` coordinates in `struct ContactPosition`, angles in
   1/256 turns, and fractional blend values (0..64 in the palette slides).
 * **Hardware through fixed addresses.** DMA through `0x040000D4`, timers and
   interrupts through the usual I/O registers. Some functions also carry

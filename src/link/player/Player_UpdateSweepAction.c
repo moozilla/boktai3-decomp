@@ -5,7 +5,7 @@ extern s16 gSineTable[];
 void Player_PlayLocalSong(s32, u32);
 void Collider_SetPosition(void *, void *, u32);
 s32 Collider_Refresh(void *);
-void Player_EmitSweepSpark(struct Player *, struct SceneVec *, s32, u32, s32);
+void Player_EmitSweepSpark(struct Player *, struct ContactPosition *, s32, u32, s32);
 
 static inline s32 scale(s32 product)
 {
@@ -17,7 +17,7 @@ s32 Player_UpdateSweepAction(struct Player *p)
     s32 angle;
     struct PlayerStatModifierContext *q = &p->statModifierContext;
     if (q->contactTimer == 0) {
-        if (p->actionMode == 0)
+        if (p->actionMode == PLAYER_MODE_NORMAL)
             Player_PlayLocalSong(p->slot, 0x38C);
         else
             Player_PlayLocalSong(p->slot, 0x38B);

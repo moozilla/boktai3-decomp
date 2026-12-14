@@ -10,17 +10,17 @@
 #include "engine/engine_pause.h"
 #include "engine/message_queue.h"
 
-const struct SceneVec gNidhoggrBodyRowOffsets[] = {
+const struct ContactPosition gNidhoggrBodyRowOffsets[] = {
     {2677, 256, 757},  {2677, 256, 501},   {2677, 256, 245},   {2677, 256, -10},
     {2677, 256, -778}, {2677, 256, -1034}, {2677, 256, -1290}, {2677, 256, -1546}};
 
-const struct SceneVec gNidhoggrTailRowOffsets[] = {{2368, 256, 373}, {2368, 256, -1162}};
+const struct ContactPosition gNidhoggrTailRowOffsets[] = {{2368, 256, 373}, {2368, 256, -1162}};
 
-const struct SceneVec gNidhoggrRow21Offset[] = {{-992, 256, 288}};
+const struct ContactPosition gNidhoggrRow21Offset[] = {{-992, 256, 288}};
 
-const struct SceneVec gNidhoggrRow20Offset[] = {{-992, 256, 288}};
+const struct ContactPosition gNidhoggrRow20Offset[] = {{-992, 256, 288}};
 
-const struct SceneVec gNidhoggrRootRowOffset[] = {{-992, 256, 288}};
+const struct ContactPosition gNidhoggrRootRowOffset[] = {{-992, 256, 288}};
 
 static const struct Pair sFiveEffectOffset = {0x00800180, 0x40};
 
@@ -945,7 +945,7 @@ void Nidhoggr_UpdatePartMotion(struct Nidhoggr *t)
     s32 i;
     s32 j;
     struct ContactPosition *row21, *row20;
-    struct SceneVec *root, *origin, *anchor;
+    struct ContactPosition *root, *origin, *anchor;
     for (i = 0; i <= 25; i++) {
         if (gNidhoggrPartStateCallbacks[t->partState[i]] == 0) {
             t->rows[i].flags |= 1;
@@ -1124,7 +1124,7 @@ static inline s32 Shift5(s32 x)
     return r;
 }
 
-static inline void Project(struct SceneVec *out, struct SceneVec *v)
+static inline void Project(struct ContactPosition *out, struct ContactPosition *v)
 {
     s32 s, h;
     s32 x, z;
@@ -1139,7 +1139,7 @@ static inline void Project(struct SceneVec *out, struct SceneVec *v)
 
 void Nidhoggr_UpdateBackgroundScroll(struct Nidhoggr *t)
 {
-    struct SceneVec d;
+    struct ContactPosition d;
     Project(&d, &t->pos);
     d.x = gCameraOrigin[0] - d.x;
     d.y = gCameraOrigin[1] + 10 - d.y;
@@ -1169,7 +1169,7 @@ void Nidhoggr_SetBackgroundMode(struct Nidhoggr *t, u32 mode)
     }
 }
 
-extern const struct SceneVec gNidhoggrTerrainCellPositions[];
+extern const struct ContactPosition gNidhoggrTerrainCellPositions[];
 
 void TerrainModifiers_RegisterCell(void *, u32, u32, s32, u32, u32);
 
@@ -1195,7 +1195,8 @@ void Nidhoggr_RegisterTerrainCells(struct Nidhoggr *t)
     }
 }
 
-const struct SceneVec gNidhoggrTerrainCellPositions[] = {{3328, 256, 2816}, {3584, 256, 2816}};
+const struct ContactPosition gNidhoggrTerrainCellPositions[] = {{3328, 256, 2816},
+                                                                {3584, 256, 2816}};
 
 void TerrainModifiers_UnregisterCell(void *);
 
@@ -1216,9 +1217,9 @@ void Nidhoggr_SetTerrainCellFlag40(struct Nidhoggr *p)
 
 extern const struct ContactPosition gNidhoggrSparkSpread;
 
-void SparkParticle_Spawn(struct SceneVec *, u32, const void *, u32, u32, u32, u32, u32);
+void SparkParticle_Spawn(struct ContactPosition *, u32, const void *, u32, u32, u32, u32, u32);
 
-void Nidhoggr_EmitSparks(struct SceneVec *pos)
+void Nidhoggr_EmitSparks(struct ContactPosition *pos)
 {
     SparkParticle_Spawn(pos, 1, &gNidhoggrSparkSpread, 0x20, 3, 8, 2, 2);
 }
@@ -1314,7 +1315,7 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
             else
                 Sound_PlaySongChecked(0x13E);
             if (c->costFlags & 4)
-                Nidhoggr_EmitSparks((struct SceneVec *)&c->x);
+                Nidhoggr_EmitSparks((struct ContactPosition *)&c->x);
         } else {
             if (slot)
                 t->flags[2] |= 8;
@@ -1399,7 +1400,7 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
         else
             Sound_PlaySongChecked(0x13E);
         if (c->costFlags & 4)
-            Nidhoggr_EmitSparks((struct SceneVec *)&c->x);
+            Nidhoggr_EmitSparks((struct ContactPosition *)&c->x);
     }
     t->life -= dmg;
     if (t->life < total)
@@ -2128,9 +2129,9 @@ static inline s32 Random2(void)
     return gEffectRandomSamples[gEffectRandomTableIndex];
 }
 
-void Nidhoggr_PlayNearbyRandomSound(struct SceneVec *pos)
+void Nidhoggr_PlayNearbyRandomSound(struct ContactPosition *pos)
 {
-    struct SceneVec d;
+    struct ContactPosition d;
     d.x = pos->x - gGameState->positionX;
     d.z = pos->z - gGameState->positionZ;
     if (d.x < 0)
@@ -2211,7 +2212,7 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
                     t->flags[5]--;
                 } else {
                     Nidhoggr_SelectRandomPart22Animation(t);
-                    Nidhoggr_PlayNearbyRandomSound((struct SceneVec *)&t->colliders[0].x);
+                    Nidhoggr_PlayNearbyRandomSound((struct ContactPosition *)&t->colliders[0].x);
                     t->flags[5] = gNidhoggrPartAnimationDelays[t->flags[3]];
                 }
                 break;
@@ -2239,7 +2240,7 @@ void Nidhoggr_UpdateDamageFlashAndPartAnimations(struct Nidhoggr *t)
                     t->flags[6]--;
                 } else {
                     Nidhoggr_SelectRandomPart23Animation(t);
-                    Nidhoggr_PlayNearbyRandomSound((struct SceneVec *)&t->colliders[1].x);
+                    Nidhoggr_PlayNearbyRandomSound((struct ContactPosition *)&t->colliders[1].x);
                     t->flags[6] = gNidhoggrPartAnimationDelays[t->flags[4]];
                 }
                 break;
@@ -2340,7 +2341,7 @@ void Nidhoggr_UpdateWideSway(struct Nidhoggr *t)
     t->pos.z = (z >> 8) + t->basePos.z;
 }
 
-extern const struct SceneVec gNidhoggrBasePosition, gNidhoggrEffectAttackPositionA,
+extern const struct ContactPosition gNidhoggrBasePosition, gNidhoggrEffectAttackPositionA,
     gNidhoggrEffectAttackPositionB, gNidhoggrEffectAttackPositionC;
 
 void Nidhoggr_TrackPlayerDepth(struct Nidhoggr *t)
@@ -3230,11 +3231,11 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
     }
 }
 
-const struct SceneVec gNidhoggrBasePosition = {-1664, 0, 128};
+const struct ContactPosition gNidhoggrBasePosition = {-1664, 0, 128};
 const struct ContactPosition gNidhoggrEffectAttackOffset = {4992, 384, -192};
-const struct SceneVec gNidhoggrEffectAttackPositionA = {-1536, 0, 3968};
-const struct SceneVec gNidhoggrEffectAttackPositionB = {-1536, 0, 2432};
-const struct SceneVec gNidhoggrEffectAttackPositionC = {-1568, 0, 1280};
+const struct ContactPosition gNidhoggrEffectAttackPositionA = {-1536, 0, 3968};
+const struct ContactPosition gNidhoggrEffectAttackPositionB = {-1536, 0, 2432};
+const struct ContactPosition gNidhoggrEffectAttackPositionC = {-1568, 0, 1280};
 
 /* Tentative: disable the part colliders and retreat left before selecting the
  * offscreen pose behavior. The alternate collider range begins at slot one. */

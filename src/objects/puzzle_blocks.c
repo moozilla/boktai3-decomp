@@ -14,10 +14,10 @@ static inline void scatter(u16 *coordinate, const u16 *sample)
     *coordinate = value + noise;
 }
 
-void PuzzleBlock_SpawnEdgeParticles(struct SceneVec *position, s32 offset)
+void PuzzleBlock_SpawnEdgeParticles(struct ContactPosition *position, s32 offset)
 {
     struct ContactPosition size;
-    struct SceneVec point;
+    struct ContactPosition point;
     u16 *p;
     s32 i;
     size.x = 32;
@@ -164,7 +164,7 @@ void PuzzleBlock_PlayMovementEffect(struct SceneObject *object)
 
 void PuzzleBlock_PlayNeighborMovementEffect(struct SceneObject *object)
 {
-    struct SceneVec position;
+    struct ContactPosition position;
     s32 angle;
     if (PuzzleBlock_CheckNeighborHeight(object, object->cellRef.index, object->direction)) {
         position = object->center;
@@ -213,7 +213,7 @@ void PuzzleBlock_PlayPushSound(s32 type)
     }
 }
 
-void ImpactBurst_EmitBurst(struct SceneVec *, s32, s32, s32, s32, s32, s32, s32);
+void ImpactBurst_EmitBurst(struct ContactPosition *, s32, s32, s32, s32, s32, s32, s32);
 
 void PuzzleBlock_ApplyTerrainInteraction(struct SceneCollider *contact, void *unused, void *context)
 {
@@ -425,8 +425,8 @@ s32 PuzzleBlock_DestroyObjectsByScriptId(void)
     return 0;
 }
 
-void ImpactFragmentGroup_SpawnRadial(u32, u32, struct SceneVec *, u32, u32, u32, u32, u32, u32, u32,
-                                     u32, u32);
+void ImpactFragmentGroup_SpawnRadial(u32, u32, struct ContactPosition *, u32, u32, u32, u32, u32,
+                                     u32, u32, u32, u32);
 
 void ImpactParticleGroup_SpawnBouncing(u32, u32, struct SceneExtent *, struct SceneExtent *,
                                        struct SceneExtent *, u32, u32);
@@ -436,7 +436,7 @@ void PuzzleBlock_PlayObjectBreakEffect(struct SceneObject *p)
     struct SceneExtent a;
     struct SceneExtent b;
     struct SceneExtent c;
-    struct SceneVec *q;
+    struct ContactPosition *q;
     Sound_PlaySong(0x15B);
     q = &p->body.position;
     ImpactFragmentGroup_SpawnRadial(3, 2, q, 0x3c, 0x1e, 0x10, 8, 8, 0, 0x100, 0x18, 0x10);
@@ -458,7 +458,7 @@ void PuzzleBlock_PlayObjectSplashEffect(struct SceneObject *p)
     struct SceneExtent a;
     struct SceneExtent b;
     struct SceneExtent c;
-    struct SceneVec *q;
+    struct ContactPosition *q;
     Sound_PlaySong(0x135);
     q = &p->body.position;
     ImpactFragmentGroup_SpawnRadial(4, 0, q, 0x3c, 0x1e, 0x14, 8, 8, 0, 0x100, 0x18, 0x10);
@@ -476,7 +476,7 @@ void PuzzleBlock_PlayObjectSplashEffect(struct SceneObject *p)
 
 void PuzzleBlock_PlayObjectImpactEffect(struct SceneObject *object)
 {
-    struct SceneVec *p;
+    struct ContactPosition *p;
     Sound_PlaySong(0x150);
     p = &object->body.position;
     ImpactFragmentGroup_SpawnRadial(3, 1, p, 0x3c, 0x1e, 0x10, 8, 8, 0, 0x100, 0x18, 0x10);
@@ -509,12 +509,12 @@ void PuzzleBlock_SpawnDirectionalDust(struct SceneObject *actor)
     // Dust updates x and z separately while preserving y and the padding halfword.
     // concession-ok(local-union): PuzzleBlock_SpawnEdgeParticles copies this same two-word position.
     union DustPoint {
-        struct SceneVec position;
+        struct ContactPosition position;
         struct {
             u32 xy, zAndPad;
         } words;
     } point;
-    struct SceneVec *particle;
+    struct ContactPosition *particle;
     s32 i;
     const u16 *table;
     u32 *cursor;
@@ -1158,11 +1158,12 @@ struct SceneObject *PuzzleBlock_FindByScriptId(struct SceneObjectManager *manage
     return 0;
 }
 
-void SceneBody_Init(struct SceneBody *, u32, struct SceneVec *, s32, s32, struct SceneObject *);
+void SceneBody_Init(struct SceneBody *, u32, struct ContactPosition *, s32, s32,
+                    struct SceneObject *);
 
 void SceneBody_SetSprite(struct SceneBody *, struct SceneDraw *);
 
-u32 Region_FindContaining(struct SceneVec *);
+u32 Region_FindContaining(struct ContactPosition *);
 
 u32 TerrainModifiers_RegisterCell(void *, u32, u32, u32, u32, u32);
 
@@ -1176,7 +1177,7 @@ static inline void setStepFlags(struct SceneCollider *c)
     c->contactFlags2 = 0;
 }
 
-s32 PuzzleBlock_CreateObject(u32 id, s32 type, u32 flags, struct SceneVec *position,
+s32 PuzzleBlock_CreateObject(u32 id, s32 type, u32 flags, struct ContactPosition *position,
                              u32 animationResource, s32 drawMode, s32 health, s32 basePalette,
                              s32 animation, u32 script)
 {
@@ -1184,7 +1185,7 @@ s32 PuzzleBlock_CreateObject(u32 id, s32 type, u32 flags, struct SceneVec *posit
     struct SceneObjectManager *manager = gSceneObjectManager;
     struct SceneObject *p;
     struct SceneDraw *draw;
-    struct SceneVec *pos;
+    struct ContactPosition *pos;
     s32 x, z, index, height;
     struct SceneCell *cell;
     UpdateFn *slot;
@@ -1358,8 +1359,8 @@ s32 PuzzleBlock_CreateFromScript(void)
         initial = Script_GetKeywordValue('d', -1);
     animation = 0x192;
     script = Script_GetKeywordValue('b', 0);
-    PuzzleBlock_CreateObject(id, type, flags, (struct SceneVec *)&position, resource, drawMode,
-                             health, initial, animation, script);
+    PuzzleBlock_CreateObject(id, type, flags, (struct ContactPosition *)&position, resource,
+                             drawMode, health, initial, animation, script);
     return 0;
 }
 

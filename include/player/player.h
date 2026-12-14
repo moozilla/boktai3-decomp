@@ -15,10 +15,50 @@
 #include "engine/task.h"
 #include "engine/video/anim_sprite.h"
 #include "scene/collision/contact_collider.h"
+#include "scene/actor/scene_actor_components.h"
+#include "scene/terrain/surface_track.h"
 
 enum {
     PLAYER_DIAGONAL_PROBE_OFFSET = 30,
     PLAYER_TURN_PROBE_DISTANCE = 100
+};
+
+/* Who drives the player (kind, 0x1C). Measured: 1 in the field, 2 in a story cutscene
+ * (bank save 0009), 4 after a defeat (bank save 0012). */
+enum PlayerKind {
+    PLAYER_KIND_CONTROLLED = 1,
+    PLAYER_KIND_SCRIPTED = 2,
+    PLAYER_KIND_DEFEATED = 4,
+};
+
+/* Player.actionMode: who the player is and which trance is active. Set from the scene script's
+ * 'k' value or gGameState->form when the player is created (Player_InitActionMode), later
+ * through the modeChangePending latch. Measured (ShinBok2): L with a full trance gauge and
+ * actionRequest.kind 2 enters state 0x0A, then mode 1 (Black Django, screenshots); with
+ * actionRequest.kind 1 it enters state 0x0B, then mode 2 (Sol Django, screenshots). Mode 6 is
+ * Sabata: the dialogue speaker for PLAYER is SABATA in that form (TextState_GetPlayerSpeakerLabel),
+ * and bank save 0001 (the intro after Vanargand) plays him with actionMode 6.
+ * Modes 3, 4 and 5 are tested by objects and cues but never installed in single player: states
+ * 0x0D and 0x0E request 3 and 4, and Player_ApplyLatchedActionMode installs 1 for any request
+ * above 2 (measured: requests 3, 4 and 5 all gave mode 1); only link play installs 4
+ * (Player_InitActionCallback). They are left as numbers. */
+enum PlayerActionMode {
+    PLAYER_MODE_NORMAL = 0,
+    PLAYER_MODE_DARK_TRANCE = 1,
+    PLAYER_MODE_SOL_TRANCE = 2,
+    PLAYER_MODE_SABATA = 6
+};
+
+/* Player.controlFlags: cleared every frame by Player_ResetStatus, set by the current state
+ * (Player_AddControlFlags) and applied by Player_ApplyControlPresentation. */
+enum PlayerControlFlag {
+    PLAYER_CONTROL_HIDE_SPRITE = 0x1,      /* the body animation is hidden */
+    PLAYER_CONTROL_BLINK = 0x2,            /* the body sprite skips odd palette phases (flicker) */
+    PLAYER_CONTROL_HIDE_SHADOW = 0x4,      /* no actor shadow (also hidden while !shadowEnabled) */
+    PLAYER_CONTROL_SUSPEND_COLLIDER = 0x8, /* body collider flag 4 set and left where it was */
+    PLAYER_CONTROL_IGNORE_TERRAIN = 0x10,  /* the body moves without a terrain probe */
+    PLAYER_CONTROL_SHOW_SECONDARY = 0x40, /* the secondary drawable (secondaryDrawFlags) is shown */
+    PLAYER_CONTROL_SHOW_ACTION_DISPLAY = 0x100 /* the action display sprite is shown */
 };
 
 /* Body colliders use a fixed defense in both setup and hit resolution. */
@@ -30,6 +70,9 @@ enum {
  * across src/ (partial views in src/fn/*.c); unknown ranges are u8 unkXXX[N]. Names are
  * provisional.
  */
+/* The L-button action selected in the pause menu (Player_SelectRequestedActionMode): kind 0
+ * dashes (state 2), 1 starts the Sol Trance (state 0x0B), 2 the Dark Trance (state 0x0A),
+ * 3 places a pile trap (state 0x13). Kinds 1 and 2 measured (ShinBok2 holds 2). */
 struct PlayerActionRequest {
     s8 kind;
     u8 enabled, latched, duration, blocked;
@@ -74,8 +117,9 @@ struct PlayerStatModifierContext {
     u8 unknown0[0x2C];
     u8 actionPalette[0x1C]; /* owner + 0xB70: palette-bank animation data for the action (tentative) */
     struct ContactCollider attackCollider; /* owner + 0xB8C: action contact collider */
-    struct SceneVec contactDestination;   /* owner + 0xBE0: moving point of the attack motion */
-    struct SceneVec contactOrigin;         /* owner + 0xBE8 */
+    struct ContactPosition
+        contactDestination;                /* owner + 0xBE0: moving point of the attack motion */
+    struct ContactPosition contactOrigin;  /* owner + 0xBE8 */
     struct PlayerActionEntry *actionEntry; /* owner + 0xBF0: descriptor source */
     u8 actionKind;                         /* owner + 0xBF4 */
     u8 statBOverrideEnabled;               /* owner + 0xBF5 */
@@ -145,7 +189,7 @@ struct PlayerEffectCoordinates {
     u16 x, y, z, unused;
 };
 union PlayerEffectPosition {
-    struct SceneVec coordinates;
+    struct ContactPosition coordinates;
     struct PlayerEffectCoordinates unsignedCoordinates;
     u32 words[2];
 };
@@ -162,13 +206,6 @@ struct PlayerEffectSprite {
 struct PlayerTimedEffect {
     struct PlayerEffectSprite sprite;
     u8 active, ticks, baseFrame, unknown2b;
-    void *pairedGraphics;
-};
-struct PlayerPairedEffectTail {
-    struct PlayerEffectSprite sprite;
-    u8 pending, ticks;
-    u8 unknown2a[2];
-    void *orbitGraphics;
 };
 struct PlayerOrbitingSpriteState {
     struct PlayerEffectSprite sprite;
@@ -204,29 +241,19 @@ struct PlayerAuxiliaryDrawable {
 
 struct Player {
     struct Task task;
-    s32 slot;                  /* 0x18: compared with local link player index */
-    u32 kind;                  /* 0x1C: kind one accepts mode-0x1A position reset */
-    u32 statusFlags;           /* 0x20: busy bits, 0x100000: cannot interact (guess) */
-    u16 positionalEffectGroup; /* 0x24: forwarded to SceneStimulus_AddTagged (tentative) */
-    u8 unk26[6];
-    u8 movementRequestBlocked; /* 0x2C: gates saved movement target; also indexes player slot on teardown */
-    /* 0x2D: the facing as a byte angle, one of 8 directions (facing 0-7 at 0x3A4 as
-     * ((facing + 5) & 7) << 5, Player_SaveStateSnapshot). Bosses and NPCs read it as the way
-     * the player looks; measured in the Hresvelgr fight, it follows the walking direction. */
-    s8 facingAngle;
-    u8 unk2E[2];
-    struct SceneVec position;
-    s16 velocityX; /* 0x38: direction-derived velocity */
-    u16 unk3A;
-    s16 velocityZ;
-    u8 unk3E[2];
-    void
-        *followTarget; /* 0x40: active movement source, reset to the player's own contact object. */
-    u8 unk44[0x50 - 0x44];
-    u32 *visualState;
-    struct AnimSprite *activeAnimation;
-    u8 unk58[0x6C - 0x58];
-    u8 animationData[0x20];                     /* 0x6C: keyframe resource */
+    s32 slot;        /* 0x18: compared with local link player index */
+    u32 kind;        /* 0x1C: enum PlayerKind */
+    u32 statusFlags; /* 0x20: busy bits, 0x100000: cannot interact (guess) */
+    /* 0x24: the player's scene body, the same SceneActorBody every scene actor carries
+     * (SceneBody_Init from Player_InitBodyFromScript). For the player, body.id is the tag of its
+     * collider and stimuli, body.mode is the player index (gPlayers[body.mode] == player),
+     * body.direction the facing as a byte angle (one of 8 directions; measured in the Hresvelgr
+     * fight, it follows the walking direction), body.motion the per-frame velocity,
+     * body.movementProbe the surface track the body moves on (normally &surface; a moving
+     * platform or a named object lends its own while it carries the player), body.sprite the
+     * visual state and body.keyframeDisplay the animation drawn at the body position. */
+    struct SceneActorBody body;
+    u8 animationData[0x20];               /* 0x6C: keyframe resource */
     struct AnimSprite animation;          /* 0x8C: body sprite and its keyframe playback */
     struct AnimSprite secondaryAnimation; /* 0xEC: alternate keyframe channel */
     u32 secondaryDrawFlags;                     /* 0x14C: bit zero follows reset flag one */
@@ -234,7 +261,7 @@ struct Player {
     u8 secondaryPriority;
     u8 secondaryScaleX, secondaryScaleY; /* cue drawable scale channels */
     u8 unk156[0x12];
-    struct SceneVec colliderPosition; /* 0x168 */
+    struct ContactPosition colliderPosition; /* 0x168 */
     u8 unk170[8];
     struct PlayerVisualObject *visualObject; /* 0x178 */
     u8 unk17C[0x54];
@@ -250,19 +277,13 @@ struct Player {
     u16 positionResetValue; /* 0x274 */
     u8 resetFlags;          /* 0x276: bit one cleared by player reset */
     u8 unk277[0xD];
-    /* 0x284: bit zero enables facing-dependent movement. Its address is also the player's own
-       position source, which followTarget gets back when a named object releases the player. */
-    u8 movementContactFlags;
-    u8 unk285[3];
-    u16 storedTerrainCell;   /* 0x288 */
-    u16 recoveryTerrainCell; /* 0x28A: terrain cell used for recovery facing */
-    u8 unk28C[3];
-    u8 velocityScaleAxis; /* 0x28F: asymmetric X/Z velocity scaling */
-    u16 unk290;
-    u16 movementStatus;               /* 0x292: tested before updating tether movement. */
+    /* 0x284: the terrain cell under the player, updated as the body moves (the body's
+     * movementProbe points here). shape selects the asymmetric X/Z velocity scaling on slopes;
+     * blocked bit zero enables facing-dependent movement. */
+    struct SurfaceTrack surface;
     u16 trapProbeKind; /* 0x294: terrain probe event kind from the actor body ID */
     u8 trapProbeUnknown2, trapProbeCount;
-    struct SceneVec *trackedPosition; /* 0x298 */
+    struct ContactPosition *trackedPosition; /* 0x298 */
     u8 unk29C[0x4C];
     u8 contactListNode
         [0x10]; /* 0x2E8: a struct SceneActorContactNode (scene_actor_contacts.h; not included here, it pulls in engine.h) */
@@ -280,14 +301,18 @@ struct Player {
     u8 unk3A5[2];
     u8 cueColliderPhase;                  /* 0x3A7: collider setup phase (tentative) */
     struct PlayerCueCollider cueCollider; /* 0x3A8 */
-    u8 actionMode; /* 6: alternate effect mode / locked containers refuse to open (guess) */
+    u8 actionMode; /* 0x418: enum PlayerActionMode */
     u8 unk419;
-    u16 resetValue41A;
+    u16 controlFlags;    /* 0x41A: enum PlayerControlFlag, rebuilt every frame */
     u16 derivedStats[3]; /* 0x41C: capped at 120 by 0813B4C8 */
     u8 unk422[2];
     u16 life, maxLife;     /* 0x424 */
     u16 energy, maxEnergy; /* 0x428 */
-    u16 statHundredths, statWhole, statusValue; /* 0x42C */
+    /* 0x42C: the trance gauge (TRC). tranceCharge counts to 1000 outside a trance and tranceCells
+     * is the number of the ten gauge cells it fills; entering a trance (L) empties both and sets
+     * tranceTime to 4000, which falls by 3 a frame while the HUD shows tranceTime / 400 cells
+     * (measured, ShinBok2). */
+    u16 tranceCharge, tranceCells, tranceTime;
     u8 unk432[2];  /* 0x432: pending action mode and its valid flag, consumed by 08156FE0. */
     u16 statScale; /* 0x434: initialized to 64 by 0813B67C */
     u8 unk436[0xC];
@@ -297,18 +322,26 @@ struct Player {
     u32 actionStateFlags; /* 0x44C: bit 4 marks mode three (tentative) */
     u8 cueDefenses[6];    /* 0x450: six contact-category reductions (tentative) */
     u8 unk456;
-    u8 tetherMode;  /* 0x457: mode six selects forced cue parameter */
-    u8 tetherPhase; /* 0x458: mode-nine palette/callback gate (tentative) */
+    /* 0x457: the action state, its phase and the frames spent in it (Player_SetState).
+     * Measured (ShinBok2 save, field): 0 standing, 1 walking, 3 a B swing (phases 0-5; held B
+     * stays in phase 1 until release), 7 after tapping A (phases 1-4), 0x0A after L (Dark Trance;
+     * phases 1, 2, 4), 0x0B after L with the Sol Trance selected (phases 1, 2, 4), 0x0C after B (phases 0-5) or
+     * A (phases 3-4) in actionMode 1. State 6 selects a
+     * forced cue parameter. */
+    u8 state;
+    u8 statePhase;
     u8 unk459;
-    u16 tetherFrame; /* 0x45A: reset on mode/phase change (tentative) */
-    u8 unk45C;
-    u8 statGaugeFull;           /* 0x45D: value 1 forces ten filled gauge cells (081647A4). */
+    u16 stateFrame;
+    u8 stateEntered; /* 0x45C: set by Player_EnterState, cleared by Player_ConsumeStateEntry */
+    u8 tranceUnlimited;         /* 0x45D: 1 keeps tranceTime at 4000 and the gauge full */
     u8 movementStatTimer;       /* 0x45E: cycles through 0..60 */
     u8 historyDirectionMode;    /* 0x45F: 1 selects direction from history */
     u8 actionRequestRestricted; /* 0x460: rejects action requests one and two */
     u8 recoilEffectCount; /* 0x461: frames of terrain recoil effects (provisional) */
     u8 unk462[2];
-    u8 actionLatch464, actionLatch465;
+    /* 0x464: a requested change of actionMode, applied on the next update by
+     * Player_ApplyLatchedActionMode (measured: poking 1, 1 set actionMode to 1 two frames later). */
+    u8 modeChangePending, pendingActionMode;
     u8 colliderHeightOffset; /* 0x466: added to the spiral collider Y position. */
     u8 colliderHeightTarget,
         colliderHeightRetargetTimer; /* 0x467: hover target and frames until resampling */
@@ -322,22 +355,22 @@ struct Player {
         tetherStatusTag; /* 0x474: compared with TetherActor statusFlags/statusTag */
     u8 terrainClampApplied, terrainClampBlocked; /* 0x478 */
     u8 terrainRecoveryPhase, terrainRecoveryActive;
-    struct SceneVec *terrainTarget;    /* 0x47C */
-    struct SceneVec terrainCellCenter; /* 0x480 */
+    struct ContactPosition *terrainTarget;    /* 0x47C */
+    struct ContactPosition terrainCellCenter; /* 0x480 */
     u8 actionPhase488, actionActive489;
     u8 unk48A[2];
     u8 movementVelocityLocked; /* 0x48C: suppresses velocity recalculation */
     u8 lockedSoundPlayed, lockedSoundTimer; /* 0x48D: cue played after one frame without contact */
-    u8 lockedFacing; /* 0x48F: facing used while movementVelocityLocked */
-    struct SceneVec lockedVelocity; /* 0x490: velocity kept while movementVelocityLocked */
-    struct SceneVec
+    u8 lockedFacing;                        /* 0x48F: facing used while movementVelocityLocked */
+    struct ContactPosition lockedVelocity;  /* 0x490: velocity kept while movementVelocityLocked */
+    struct ContactPosition
         resourceStationPosition; /* 0x498: copied by Player_BeginResourceStationInteraction */
     u16 resourceStationFacing;   /* 0x4A0 */
     u16 burstParameter;          /* 0x4A2: passed to ActionFlashBurst_Create. */
     u8 actionFourEnabled;        /* 0x4A4: permits action 4 in modes 0, 1 and 6 (tentative) */
     u8 coordinateAxis;           /* 0x4A5: 1/5 select X, other values select Z (tentative) */
     u16 unk4A6;                  /* 0x4A6: frames spent pushing toward a ledge (tentative) */
-    struct SceneVec cameraTarget;                     /* 0x4A8: blended focus position */
+    struct ContactPosition cameraTarget;              /* 0x4A8: blended focus position */
     s16 cameraOffsetX, cameraOffsetY, cameraOffsetZ;  /* 0x4B0 */
     s16 cameraOffsetActive;                           /* 0x4B6 */
     u8 cameraOffsetUpdateState, cameraInputProcessed; /* 0x4B8: tentative */
@@ -395,7 +428,8 @@ struct Player {
         contactThresholdReady; /* 0x53B: two-stage threshold event latch (tentative) */
     u8 contactCueDuration;     /* 0x53D: threshold cue duration */
     u8 unk53E[2];
-    struct SceneVec savedLinkPosition; /* 0x540: set by the linked-player initialization script */
+    struct ContactPosition
+        savedLinkPosition; /* 0x540: set by the linked-player initialization script */
     u8 savedLinkFacing;
     s8 unk549; /* 0x549: slot whose position script runs, negative when none (tentative) */
     u8 catalogSavedOption; /* 0x54A: menu option copied when scriptStatus[1] is zero (tentative) */
@@ -411,9 +445,9 @@ struct Player {
     u16 recoilSpeed;             /* 0x598: decays by three quarters per update */
     u8 animationBranchRequested; /* 0x59A: selects phase one in 081502AC */
     u8 cuePhase;                 /* 0x59B: reset by cue-seven mode two (tentative) */
-    u8 kindTwoEntered;           /* 0x59C: set by 0815AD78, tentative */
+    u8 scriptedEntered;          /* 0x59C: set by Player_BeginScriptedControl */
     s8 targetFacing;             /* 0x59D: shortest-turn target in 0814FA10 */
-    u8 kindTwoState;             /* 0x59E: cue completion kind; also cleared by 0815AD78 */
+    u8 scriptedCueResult; /* 0x59E: cue completion kind; also cleared by Player_BeginScriptedControl */
     u8 cueAcknowledgementPending;
     u8 unk5A0;
     u8 cueParticlesEnabled, cueParticleFrame;
@@ -423,29 +457,38 @@ struct Player {
     u8 effectGroup; /* 0x5B8: scene effect group context */
     u8 movementModifierKind, unknown5BA, movementModifierActive; /* 0x5B9: tentative */
     u8 unk5BC[4];
-    struct SceneVec *visualPosition;
+    struct ContactPosition *visualPosition;
     u8 unk5C4[0x6F0 - 0x5C4];
     struct ContactPosition effectPosition; /* 0x6F0 */
-    u16 resetValue6F8, resetValue6FA, resetValue6FC;
+    u16 effectOffsetX, effectOffsetY,
+        effectOffsetZ; /* 0x6F8: effectPosition = body position + offset */
     u8 unk6FE[2];
     u8 shadow[0x40];  /* 0x700: actor shadow state */
-    u8 resetState740; /* 0x740: set to one by 0813B080 */
+    u8 shadowEnabled; /* 0x740: Player_EnableShadow / Player_DisableShadow (Ratatosk); 1 after reset */
     u8 unk741[3];
-    void *timedEffectGraphics;
-    struct PlayerTimedEffect visualEffects748[1];
-    struct PlayerEffectSprite visualEffects778[1];
-    struct PlayerPairedEffectTail visualEffects7A0[1];
-    struct PlayerOrbitingSpriteState visualEffects7D0[1];
+    /* Three small sprite effects, each after the graphics it draws from:
+     * the timed effect (Player_InitTimedEffect, HiddenEffect_StartAtPosition), the pair of
+     * direction-dependent sprites shown on frames that request them (Player_UpdateObjectPush sets
+     * directionalPairRequested; Player_UpdateDirectionalEffectPair) and the effect that circles the
+     * player while scriptStatus[1] is set (Player_UpdateOrbitingEffect). */
+    void *timedEffectGraphics;                    /* 0x744 */
+    struct PlayerTimedEffect timedEffect;         /* 0x748 */
+    void *directionalPairGraphics;                /* 0x774 */
+    struct PlayerEffectSprite directionalPair[2]; /* 0x778 */
+    u8 directionalPairRequested, directionalPairTicks;
+    u8 unk7CA[2];
+    void *orbitingEffectGraphics;                        /* 0x7CC */
+    struct PlayerOrbitingSpriteState orbitingEffect;     /* 0x7D0 */
     struct DirectionalSpriteEffect directionalEffect[1]; /* 0x7FC */
     void *directionalEffectCallback;                     /* 0x864 */
     u8 unk868[8];
     struct PlayerParticleSlot particleSlots[6];     /* 0x870 */
     struct ConvergingEffectState convergingEffects; /* 0x9A8 */
-    struct SceneVec actionOrigin;                   /* 0xA80: offset copy of position (tentative) */
+    struct ContactPosition actionOrigin;            /* 0xA80: offset copy of position (tentative) */
     u32 unkA88[1]; /* cue particle pool handle; array keeps existing storage users */
-    struct SceneVec movementStart, movementDestination; /* 0xA8C, 0xA94 */
-    u16 movementDuration;                               /* 0xA9C */
-    u16 cueSpeed;                                       /* 0xA9E */
+    struct ContactPosition movementStart, movementDestination; /* 0xA8C, 0xA94 */
+    u16 movementDuration;                                      /* 0xA9C */
+    u16 cueSpeed;                                              /* 0xA9E */
     u8 targetOrbitAngle; /* 0xAA0: circling angle of the target motion (tentative) */
     u8 unkAA1[0xD];
     u16 actionResetCounter;  /* 0xAAE: reset when starting a variant action (tentative) */
@@ -464,16 +507,16 @@ struct Player {
     u8 unkADE[6];
     u16 visualEffectMode;
     u8 unkAE6[2];
-    struct SceneVec movementRequestTarget; /* 0xAE8 */
+    struct ContactPosition movementRequestTarget; /* 0xAE8 */
     u8 unkAF0;
     u8 actionRequestState;   /* 0xAF1 */
     u16 visualSlowdownTimer; /* 0xAF2: also lowers the orbiting background (OrbitBackground) */
     u8 effectModes[4], effectCounters[4]; /* 0xAF4: per-channel effect reset state */
     u16 effectLimits[4];
-    void *kindTwoAttachment;        /* 0xB04: descriptor-driven attachment, tentative */
-    u8 kindTwoAttachmentDescriptor; /* 0xB08 */
+    void *scriptedAttachment;        /* 0xB04: descriptor-driven attachment, tentative */
+    u8 scriptedAttachmentDescriptor; /* 0xB08 */
     u8 unkB09;
-    u16 kindTwoAttachmentCounter; /* 0xB0A */
+    u16 scriptedAttachmentCounter; /* 0xB0A */
     struct PlayerCuePacket cuePacket;
     u16 eventFlags; /* +0xB34 */
     u8 unkB36[2];

@@ -10,13 +10,13 @@ void Player_InitPrimaryAuraEffect(struct Player *p)
 {
     struct PlayerEffectSprite *sprite;
     p->timedEffectGraphics = AnimData_FindEntry(0x1c1c);
-    sprite = &p->visualEffects748[0].sprite;
+    sprite = &p->timedEffect.sprite;
     ParticleSprite_Initialize(sprite, p->timedEffectGraphics, 0);
     Effect_SetOrigin(sprite, -4, -4);
     SpriteDrawable_SelectTileFrame(sprite, p->timedEffectGraphics, 4);
     sprite->flags |= 1;
     sprite->mode = 1;
     sprite->size = 20;
-    p->visualEffects748[0].active = 0;
-    p->visualEffects748[0].ticks = 0;
+    p->timedEffect.active = 0;
+    p->timedEffect.ticks = 0;
 }

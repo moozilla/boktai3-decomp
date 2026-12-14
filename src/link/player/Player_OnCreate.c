@@ -27,7 +27,7 @@ s32 Player_OnCreate(struct Player *p, void *script)
     if (p->slot == LinkSession_GetLocalPlayer()) {
         Player_SavePositionAndFacing(p);
     }
-    gPlayers[p->movementRequestBlocked] = p;
+    gPlayers[p->body.mode] = p;
     gPlayerCount++;
     return 0;
 }

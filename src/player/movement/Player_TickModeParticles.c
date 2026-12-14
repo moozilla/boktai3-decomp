@@ -6,7 +6,7 @@ void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s3
 void Player_TickModeParticles(struct Player *p)
 {
     struct SceneExtent extent;
-    struct SceneVec position;
+    struct ContactPosition position;
     if (Player_IsInActionTwelveOrThirtyEight(p))
         return;
     if (++p->particleIntervalCounter <= 14)
@@ -17,7 +17,7 @@ void Player_TickModeParticles(struct Player *p)
         extent.y = 32;
         extent.z = 32;
     } else {
-        position = p->position;
+        position = p->body.position;
         position.y += 160;
         extent.x = 64;
         extent.y = 60;

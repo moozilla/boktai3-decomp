@@ -6,7 +6,7 @@
 // confidence=low: provisional action interpretation from retained C and assembly.
 u32 Player_ConsumeStateEntry(struct Player *);
 void Player_UpdateFacingSide(struct Player *);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void Sound_PlaySong(u32);
 void RecoilPuff_Spawn(void *);
 void SparkParticle_Spawn(void *, s32, s32, s32, s32, s32, s32, s32);
@@ -14,16 +14,16 @@ void Camera_RequestShake(u32);
 extern s16 gSineTable[];
 static inline void ApproachTerrainTarget(struct Player *p)
 {
-    s32 x = p->terrainTarget->x - p->position.x;
-    s32 z = p->terrainTarget->z - p->position.z;
+    s32 x = p->terrainTarget->x - p->body.position.x;
+    s32 z = p->terrainTarget->z - p->body.position.z;
     if (x >= 0)
-        p->velocityX = x >> 3;
+        p->body.motion.x = x >> 3;
     else
-        p->velocityX = -(-x >> 3);
+        p->body.motion.x = -(-x >> 3);
     if (z >= 0)
-        p->velocityZ = z >> 3;
+        p->body.motion.z = z >> 3;
     else
-        p->velocityZ = -(-z >> 3);
+        p->body.motion.z = -(-z >> 3);
 }
 // confidence=low: moves toward a saved effect position or recoils while shake decays.
 void Player_UpdateRecoilMotion(struct Player *p)
@@ -46,30 +46,30 @@ void Player_UpdateRecoilMotion(struct Player *p)
     if (p->directionFrame) {
         if (p->terrainClampBlocked) {
             ApproachTerrainTarget(p);
-            if (p->tetherFrame <= 5) {
-                if (!(p->tetherFrame & 1)) {
+            if (p->stateFrame <= 5) {
+                if (!(p->stateFrame & 1)) {
                     Sound_PlaySong(0x191);
-                    RecoilPuff_Spawn(&p->position);
+                    RecoilPuff_Spawn(&p->body.position);
                 }
-                p->tetherFrame++;
+                p->stateFrame++;
             }
         } else if (p->terrainRecoveryActive) {
             ApproachTerrainTarget(p);
-            if (p->tetherFrame <= 5) {
-                if (!(p->tetherFrame & 1)) {
+            if (p->stateFrame <= 5) {
+                if (!(p->stateFrame & 1)) {
                     Sound_PlaySong(0x191);
-                    SparkParticle_Spawn(&p->position, 1, 0, 0, 0, 12, 2, 2);
+                    SparkParticle_Spawn(&p->body.position, 1, 0, 0, 0, 12, 2, 2);
                 }
-                p->tetherFrame++;
+                p->stateFrame++;
             }
         } else if (p->actionActive489) {
             ApproachTerrainTarget(p);
-            p->tetherFrame++;
+            p->stateFrame++;
         } else {
             s32 angle = ((p->facing + 5) & 7) << 5;
-            p->velocityX =
+            p->body.motion.x =
                 -VanargandProjectile_Scale(gSineTable[(angle + 64) & 255] * p->directionFrame);
-            p->velocityZ = -VanargandProjectile_Scale(gSineTable[angle] * p->directionFrame);
+            p->body.motion.z = -VanargandProjectile_Scale(gSineTable[angle] * p->directionFrame);
         }
         Camera_RequestShake(p->directionFrame);
         p->directionFrame = p->directionFrame * 3 >> 2;
@@ -80,10 +80,10 @@ void Player_UpdateRecoilMotion(struct Player *p)
         p->actionActive489 = 0;
         p->contactSpecial = 0;
         if (p->movementModifierKind == 3 && p->movementModifierActive)
-            ActorSequence_Begin(p, 22, 0);
+            Player_EnterState(p, 22, 0);
         else {
             Player_UpdateFacingSide(p);
-            ActorSequence_Begin(p, 0, 0);
+            Player_EnterState(p, 0, 0);
         }
     }
 }

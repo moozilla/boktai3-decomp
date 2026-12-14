@@ -20,7 +20,7 @@ void PauseMenu_UpdateSelectedEquipmentIcons(struct SceneHudState *p)
 {
     struct Player *owner = p->actionOwner;
     s32 i;
-    if (owner->actionMode == 6) {
+    if (owner->actionMode == PLAYER_MODE_SABATA) {
         PauseMenu_LoadAttributeIconFrame(p, p->primaryWidgets, 4);
         show(p->secondaryWidgets);
         PauseMenu_LoadEquipmentIconFrame(p, p->secondaryWidgets, 13);
@@ -29,9 +29,9 @@ void PauseMenu_UpdateSelectedEquipmentIcons(struct SceneHudState *p)
         return;
     }
     if (owner->historyDirectionMode == 1) {
-        if (owner->actionMode == 2)
+        if (owner->actionMode == PLAYER_MODE_SOL_TRANCE)
             PauseMenu_LoadAttributeIconFrame(p, p->primaryWidgets, 1);
-        else if (owner->actionMode == 1)
+        else if (owner->actionMode == PLAYER_MODE_DARK_TRANCE)
             PauseMenu_LoadAttributeIconFrame(p, p->primaryWidgets, 2);
     } else if (owner->actionRequest.kind >= 0) {
         s8 *icon = (s8 *)p + p->primarySelection * 4 + 0xC79;

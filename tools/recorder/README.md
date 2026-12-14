@@ -11,7 +11,7 @@ python3 port/agent/gametypes.py              # build/port/agent/types.json (type
 P=build/venv/bin/python
 $P -m tools.recorder record field --save tests/saves/ShinBok2.sav --script my.js
 $P -m tools.recorder verify field                          # write log complete?
-$P -m tools.recorder history field 'gPlayers[0]->position.x' --changes
+$P -m tools.recorder history field 'gPlayers[0]->body.position.x' --changes
 $P -m tools.recorder who-wrote field gSolarMeasurement 470
 $P -m tools.recorder why t1 gSolarMeasurement 470 --check
 $P -m tools.recorder serve field                           # the Recorder page, :8765 (also /recorder in the Studio)

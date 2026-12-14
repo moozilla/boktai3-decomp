@@ -34,7 +34,7 @@ void Bat_UpdateStagger(struct ChaseActor *actor)
         bat->bobPhase = 0;
         if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
             SceneActorChase_SetMotionFlags(actor, 0x100);
-            Bat_StartCurve(actor, (const struct ContactPosition *)&gPlayers[0]->position);
+            Bat_StartCurve(actor, &gPlayers[0]->body.position);
             SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, 0);
             Bat_ResumeFlight(actor);
         } else {

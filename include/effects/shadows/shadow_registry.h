@@ -5,7 +5,7 @@
 struct ShadowRegistryEntry {
     u16 id;
     u8 mode, unknown3;
-    struct SceneVec position;
+    struct ContactPosition position;
     struct TerrainShadow shadow;
     struct ShadowRegistryEntry *previous, *next;
 };
@@ -25,13 +25,13 @@ u32 ShadowRegistry_OnUpdate(void);
 u32 ShadowRegistry_OnDestroy(struct ShadowRegistry *);
 s32 ShadowRegistry_InitTask(struct ShadowRegistry *);
 struct ShadowRegistry *ShadowRegistry_CreateTask(void);
-s32 ShadowRegistry_Create(s32, s32, struct SceneVec *);
+s32 ShadowRegistry_Create(s32, s32, struct ContactPosition *);
 s32 ShadowRegistry_CreateFromScript(void);
 s32 ShadowRegistry_Remove(s32);
 s32 ShadowRegistry_RemoveFromScript(void);
 s32 ShadowRegistry_SetEntryMode(u32, u32);
 s32 ShadowRegistry_SetModeFromScript(void);
-s32 ShadowRegistry_SetEntryPosition(u32, struct SceneVec *);
+s32 ShadowRegistry_SetEntryPosition(u32, struct ContactPosition *);
 s32 ShadowRegistry_SetPositionFromScript(void);
 void ParticleManager_ClearTaskPtr(void);
 #endif

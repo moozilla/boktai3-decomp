@@ -16,9 +16,9 @@ static inline s32 Scale(s32 v)
 void Player_UpdateCameraOffset(struct Player *p)
 {
     if (!p->cameraOffsetActive) {
-        p->cameraOffsetX = gCamera.position.x - p->position.x;
-        p->cameraOffsetY = gCamera.position.y - p->position.y - 150;
-        p->cameraOffsetZ = gCamera.position.z - p->position.z;
+        p->cameraOffsetX = gCamera.position.x - p->body.position.x;
+        p->cameraOffsetY = gCamera.position.y - p->body.position.y - 150;
+        p->cameraOffsetZ = gCamera.position.z - p->body.position.z;
         p->cameraOffsetActive = 1;
         p->cameraOffsetUpdateState = 1;
         Player_ClampCameraOffsets(p);

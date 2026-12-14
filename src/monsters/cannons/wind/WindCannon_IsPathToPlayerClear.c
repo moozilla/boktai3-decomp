@@ -7,12 +7,12 @@
 /* Tentative cannon view: distance controls sampling at one-cell intervals. */
 struct FanCannon {
     u8 unknown0[0x2c];
-    struct SceneVec position;
+    struct ContactPosition position;
     u8 unknown34[0xd4];
     s32 distance;
 };
 union FanCannonSample {
-    struct SceneVec position;
+    struct ContactPosition position;
     struct {
         u32 x : 16;
         u32 y : 16;
@@ -20,18 +20,19 @@ union FanCannonSample {
     } packed;
 };
 s32 Div(s32, s32);
-struct SceneVec *Player_GetEffectivePosition(s32);
+struct ContactPosition *Player_GetEffectivePosition(s32);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 
-static inline void WindCannon_SubtractPositions(struct SceneVec *out, const struct SceneVec *a,
-                                                const struct SceneVec *b)
+static inline void WindCannon_SubtractPositions(struct ContactPosition *out,
+                                                const struct ContactPosition *a,
+                                                const struct ContactPosition *b)
 {
     out->x = a->x - b->x;
     out->y = a->y - b->y;
     out->z = a->z - b->z;
 }
 
-static inline s32 WindCannon_GetCellIndex(struct SceneVec *position)
+static inline s32 WindCannon_GetCellIndex(struct ContactPosition *position)
 {
     s32 x = position->x >> 8;
     s32 z = position->z >> 8;
@@ -42,7 +43,7 @@ static inline s32 WindCannon_GetCellIndex(struct SceneVec *position)
 
 s32 WindCannon_IsPathToPlayerClear(struct FanCannon *cannon)
 {
-    struct SceneVec delta;
+    struct ContactPosition delta;
     union FanCannonSample sample;
     s32 steps, i;
     steps = Div(cannon->distance, 0x100);

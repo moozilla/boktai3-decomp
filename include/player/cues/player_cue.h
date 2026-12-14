@@ -43,7 +43,7 @@ struct PlayerCueAuxiliary {
 
 struct PlayerCueMotion {
     u8 unknown0[0x590];
-    struct SceneVec destination;
+    struct ContactPosition destination;
     u8 unknown598[0x4F0];
     u32 particlePool;
     u8 unknownA8C[0x12];

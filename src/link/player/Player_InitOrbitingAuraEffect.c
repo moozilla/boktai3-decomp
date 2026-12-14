@@ -9,14 +9,14 @@ void SpriteDrawable_SelectTileFrame(struct PlayerEffectSprite *, void *, s32);
 void Player_InitOrbitingAuraEffect(struct Player *p)
 {
     struct PlayerEffectSprite *sprite;
-    p->visualEffects7A0[0].orbitGraphics = AnimData_FindEntry(0x1c1c);
-    sprite = &p->visualEffects7D0[0].sprite;
-    ParticleSprite_Initialize(sprite, p->visualEffects7A0[0].orbitGraphics, 0);
+    p->orbitingEffectGraphics = AnimData_FindEntry(0x1c1c);
+    sprite = &p->orbitingEffect.sprite;
+    ParticleSprite_Initialize(sprite, p->orbitingEffectGraphics, 0);
     Effect_SetOrigin(sprite, -4, -4);
-    SpriteDrawable_SelectTileFrame(sprite, p->visualEffects7A0[0].orbitGraphics, 16);
+    SpriteDrawable_SelectTileFrame(sprite, p->orbitingEffectGraphics, 16);
     sprite->flags |= 1;
     sprite->mode = 1;
     sprite->size = 20;
-    p->visualEffects7D0[0].active = 0;
-    p->visualEffects7D0[0].ticks = 0;
+    p->orbitingEffect.active = 0;
+    p->orbitingEffect.ticks = 0;
 }

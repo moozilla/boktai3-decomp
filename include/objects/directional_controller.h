@@ -28,7 +28,7 @@ struct DirectionalController {
     u16 startScript, endScript;
     u32 distance; /* squared trigger distance */
     s16 arguments[4];
-    struct SceneVec position;
+    struct ContactPosition position;
     struct DisplaySequenceSprite drawable;
     struct SpriteRenderResource graphics;
 };
@@ -42,7 +42,7 @@ struct DirectionalManager {
     u32 enabled; /* bit mask of slots in use */
     struct DirectionalController *slots;
     struct Player *actor;
-    struct SceneVec position; /* copy of the actor's position */
+    struct ContactPosition position; /* copy of the actor's position */
 };
 
 /* 0x02000038 */
@@ -53,7 +53,7 @@ s32 Script_GetKeywordValue(u32, s32);
 s32 Script_SeekToKeyword(u32);
 u8 *Script_GetPc(void);
 s32 Script_GetValue(void);
-s32 Region_FindContaining(struct SceneVec *);
+s32 Region_FindContaining(struct ContactPosition *);
 s32 Math_Atan2(s32, s32);
 s32 AnimData_Load(void *, u32);
 void Sprite_Init(void *, void *, u32);
@@ -76,7 +76,7 @@ struct DirectionalController *InteractionPrompt_FindByScriptId(struct Directiona
                                                                    s32 *);
 u32 InteractionPrompt_SetMarkerFadeLevel(struct DirectionalController *, u32);
 u32 InteractionPrompt_SetPosition(struct DirectionalManager *, struct DirectionalController *,
-                                      const struct SceneVec *);
+                                  const struct ContactPosition *);
 void LevelController_Update(struct DirectionalManager *, struct DirectionalController *);
 s32 Actor_CanInteractWithController(struct DirectionalManager *, struct DirectionalController *);
 void LevelController_RunScript(struct DirectionalManager *, struct DirectionalController *, u32);

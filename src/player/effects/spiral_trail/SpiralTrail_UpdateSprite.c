@@ -6,7 +6,7 @@
 void SpiralTrail_UpdateSprite(struct SpiralTrailTask *p)
 {
     if (p->sprite.active) {
-        if (p->timer < p->fadeLimit && p->parentMode != p->parent->tetherMode)
+        if (p->timer < p->fadeLimit && p->parentMode != p->parent->state)
             p->timer = p->fadeLimit;
         if (++p->timer < p->fadeLimit) {
             SpiralTrail_AdvanceFrame(&p->sprite);

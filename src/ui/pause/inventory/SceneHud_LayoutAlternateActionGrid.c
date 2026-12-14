@@ -4,7 +4,7 @@ void PauseMenu_SetSpritePalette(struct AnimSprite *, u16);
 void PauseInventory_RefreshAccessoryIcons(void *);
 void SceneHud_LayoutAlternateActionGrid(struct SceneHudState *s)
 {
-    struct SceneVec pos;
+    struct ContactPosition pos;
     s32 i;
 
     {

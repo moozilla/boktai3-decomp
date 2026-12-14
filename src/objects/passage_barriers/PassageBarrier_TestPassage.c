@@ -3,7 +3,7 @@ s32 PassageBarrier_TestPassage(struct CellGate *gate)
 {
     struct Player *player = gPlayers[0];
 
-    if (player->tetherMode == 4) {
+    if (player->state == 4) {
         u32 axis = player->coordinateAxis;
 
         if (axis == 1 && (gate->flags & 0x10))

@@ -19,7 +19,7 @@ void Player_BeginSlashAction(struct Player *p)
     u32 power, flags;
     s32 kind;
     u16 duration;
-    q->contactOrigin = p->position;
+    q->contactOrigin = p->body.position;
     q->contactOrigin.y += 0x96;
     q->contactHeading = ((p->facing + 5) & 7) << 5;
     q->contactDestination.x =
@@ -28,7 +28,7 @@ void Player_BeginSlashAction(struct Player *p)
     q->contactDestination.z = q->contactOrigin.z + scale(gSineTable[q->contactHeading] * 0xCC);
     power = Player_GetConfiguredActionPower(p);
     flags = Player_CollectCallbackFlags(p);
-    if (p->actionMode == 1)
+    if (p->actionMode == PLAYER_MODE_DARK_TRANCE)
         flags |= 0x40000;
     duration = q->actionTimer;
     kind = Terrain_ClassifyOffsetHeight(&q->contactOrigin, q->contactHeading, 0xE0);

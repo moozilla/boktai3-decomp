@@ -1,7 +1,7 @@
 #include "global.h"
 #include "scene/areas/area_effect.h"
 
-s32 AreaEffect_IsPositionCovered(struct SceneVec *position)
+s32 AreaEffect_IsPositionCovered(struct ContactPosition *position)
 {
     struct AreaEffectManager *manager = gAreaEffectManager;
     s32 i;

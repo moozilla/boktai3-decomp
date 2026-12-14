@@ -12,8 +12,8 @@ void LinkPlayer_RemoveAuxiliaryResources(struct Player *p)
 {
     SceneActorEffects_DestroyGroup(&p->effectGroup);
     Shadow_Destroy(p->shadow);
-    Effect_Remove(p->visualEffects748);
-    Effect_Remove(p->visualEffects7D0);
+    Effect_Remove(&p->timedEffect);
+    Effect_Remove(&p->orbitingEffect);
     Player_DestroySixParticleEffects(p);
     Player_DestroyConvergingParticles(p);
     Player_DestroyDirectionalEffect(p);

@@ -7,12 +7,12 @@
 s32 Player_GetTerrainCellByIndex(s32 i)
 {
     struct Player *player = gPlayers[i];
-    struct SurfaceTrack *track = player->followTarget;
+    struct SurfaceTrack *track = player->body.movementProbe;
     s32 x, y;
     if (track != NULL)
         return track->cell;
-    x = player->position.x >> 8;
-    y = player->position.z >> 8;
+    x = player->body.position.x >> 8;
+    y = player->body.position.z >> 8;
     if (x < 0 || y < 0 || x >= gTerrainWidth || y >= gTerrainHeight)
         return 0;
     return gTerrainMap->rows[y] + x;

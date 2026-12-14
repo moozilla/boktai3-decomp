@@ -542,7 +542,7 @@ u8 Mimic_FindPlayerOpening(struct ChaseActor *actor)
         u32 indexOffset = i << 2;
         struct Player *player = *cursor;
         if (player && !(*(u32 *)((u32)gPlayerSlotStatus + indexOffset) & excluded)) {
-            struct SceneVec *source = &player->position;
+            struct ContactPosition *source = &player->body.position;
             s32 x;
             s16 deltaZ;
             delta->x = (u16)source->x - (u16)position->x;
@@ -694,7 +694,7 @@ s32 Mimic_LookForPlayer(struct ChaseActor *actor)
         if (Mimic_IsTargetGone(actor))
             return 0;
     } else {
-        height = actor->base.body.position.y - gPlayers[0]->position.y;
+        height = actor->base.body.position.y - gPlayers[0]->body.position.y;
         if (height < 0)
             height = -height;
         if (height > 0x200)

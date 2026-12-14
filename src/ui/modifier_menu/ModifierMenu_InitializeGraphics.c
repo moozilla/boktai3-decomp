@@ -5,7 +5,7 @@ void Palette_CopyBank(void *, void *);
 s32 ModifierMenu_InitializeGraphics(struct ModifierMenu *menu)
 {
     struct ModifierGraphicsResource *resource;
-    struct SceneVec origin;
+    struct ContactPosition origin;
     struct ModifierDisplayObject *object;
     s32 i;
     resource = ScriptProc_Start(0xcb05, 0x530d);

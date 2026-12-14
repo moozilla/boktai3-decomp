@@ -80,7 +80,7 @@ void Sword_UpdateDefeatBurst(struct SwordTask *actor)
     if (Mod(actor->defeatFrame, 2) == 0) {
         struct PackedContactVector range;
         struct ContactPosition position;
-        struct SceneVec offset;
+        struct ContactPosition offset;
         actor->sprite.flags |= 1;
         actor->flash = 0;
         actor->burstsRemaining--;
@@ -288,8 +288,9 @@ static inline void Sword_SetChildState(struct SwordComponentOnChildContact *chil
     child->flags |= active;
 }
 
-static inline void Sword_ContactDisplacement(struct SceneVec *out, const struct SceneVec *target,
-                                             const struct SceneVec *source)
+static inline void Sword_ContactDisplacement(struct ContactPosition *out,
+                                             const struct ContactPosition *target,
+                                             const struct ContactPosition *source)
 {
     out->x = source->x - target->x;
     out->y = source->y - target->y;
@@ -322,7 +323,7 @@ static inline void Sword_BeginContactReturn(struct SwordComponentOnChildContact 
 void Sword_OnChildContact(struct SwordContact *source, struct SwordContact *target,
                         struct SwordComponentOnChildContact *child)
 {
-    struct SceneVec displacement;
+    struct ContactPosition displacement;
     s16 *health;
     struct SwordContactOwner *owner;
     u32 phaseSnapshot;

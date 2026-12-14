@@ -6,7 +6,7 @@ void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 void Player_InitializeActionContact(struct Player *p)
 {
     s32 kind, flags, parameter;
-    p->statModifierContext.contactOrigin = p->position;
+    p->statModifierContext.contactOrigin = p->body.position;
     p->statModifierContext.contactOrigin.y += 200;
     p->statModifierContext.contactHeading = ((p->facing + 5) & 7) << 5;
     kind = Player_GetAttackPower(p);

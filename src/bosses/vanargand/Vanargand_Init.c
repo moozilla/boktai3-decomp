@@ -8,7 +8,6 @@
 #include "bosses/vanargand/vanargand_stage_colors.h"
 #include "bosses/vanargand/vanargand_part_layout.h"
 
-
 s32 __divsi3(s32, s32);
 
 struct VanargandPaletteSelection {
@@ -88,7 +87,7 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
 {
     struct Player **targets;
     struct VanargandPairAttack *self = p;
-    struct SceneVec position;
+    struct ContactPosition position;
     s32 healthParameter;
     s32 type = Script_GetKeywordValue('t', 5);
     s32 health;
@@ -108,7 +107,7 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
         struct Player *value = gPlayers[i];
         if (value) {
             targets[i] = value;
-            p->base.playerPositions[i] = &value->position;
+            p->base.playerPositions[i] = &value->body.position;
         } else {
             targets[i] = 0;
             p->base.playerPositions[i] = 0;

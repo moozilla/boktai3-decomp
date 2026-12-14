@@ -18,8 +18,8 @@ void LinkPlayer_ResetToIdleState(struct Player *p)
         p->actionMode = 1;
         p->updateCallback = Player_UpdateLinkKind;
         p->unk419 = 0;
-        p->activeAnimation = &p->animation;
-        p->visualState = 0;
+        p->body.keyframeDisplay = &p->animation;
+        p->body.sprite = 0;
         p->visualPosition = &p->animation.position;
         p->savedSpriteResource = 0xFFFF;
     }
@@ -32,8 +32,8 @@ void LinkPlayer_ResetToIdleState(struct Player *p)
         p->side = 0;
     }
     p->kind = 8;
-    p->tetherPhase = 0;
-    p->tetherFrame = 0;
+    p->statePhase = 0;
+    p->stateFrame = 0;
     p->positionResetValue = 0;
     p->actionRequest.latched = 0;
     LinkPlayer_FlushPendingEffects(p);
@@ -48,9 +48,9 @@ void LinkPlayer_ResetToIdleState(struct Player *p)
     for (i = 0; i < 2; i++)
         p->scriptStatus[i] = 0;
     p->catalogSavedOption = p->actionConfig->catalogOption;
-    if (p->actionMode != 6) {
+    if (p->actionMode != PLAYER_MODE_SABATA) {
         if (p->unk549 >= 0)
-            LinkSession_CallPositionScript(&p->position, p->unk549);
+            LinkSession_CallPositionScript(&p->body.position, p->unk549);
         p->unk549 = -1;
     }
     LinkSession_IncrementAlternateCounter(p->slot);

@@ -17,7 +17,7 @@ static inline s32 scale(s32 v)
         return v >> 12;
     return -((-v) >> 12);
 }
-void Player_EmitConvergingParticle(struct Player *p, struct SceneVec *position)
+void Player_EmitConvergingParticle(struct Player *p, struct ContactPosition *position)
 {
     if ((++p->convergingEffects.ticks & 3) == 0) {
         struct ConvergingParticle *e = &p->convergingEffects.particles[p->convergingEffects.next];

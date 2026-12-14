@@ -10,8 +10,9 @@ void Sword_InitSpinningLunge(struct SwordComponent *component)
 {
     struct SwordTask *parent = component->motion.parent;
 
-    component->motion.angle = Math_Atan2(parent->target->position.x - component->sprite.position.x,
-                                         parent->target->position.z - component->sprite.position.z);
+    component->motion.angle =
+        Math_Atan2(parent->target->body.position.x - component->sprite.position.x,
+                   parent->target->body.position.z - component->sprite.position.z);
     component->motion.rotationStep = 0;
     component->motion.lungeUpdate = Sword_UpdateLungeSpinup;
     component->motion.targetSnapshot.x = 0;
@@ -26,7 +27,7 @@ void Sword_InitSpinningLunge(struct SwordComponent *component)
     component->motion.destination.x =
         component->sprite.position.x +
         Div(800 * gSineTable[(component->motion.angle + 64) & 255], 4096);
-    component->motion.destination.y = parent->target->position.y + 220;
+    component->motion.destination.y = parent->target->body.position.y + 220;
     component->motion.destination.z =
         component->sprite.position.z + Div(800 * gSineTable[component->motion.angle], 4096);
     component->motion.delta.x = component->motion.destination.x - component->motion.origin.x;

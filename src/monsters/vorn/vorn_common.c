@@ -1027,7 +1027,7 @@ void Vorn_TickSound(struct ChaseActor *actor)
     struct Vorn *ctx = actor->base.context;
 
     if (ctx->evadeCallTimer == 0) {
-        struct SceneVec *vec;
+        struct ContactPosition *vec;
 
         ctx->evadeCallTimer = 60;
         Sound_PlaySong(0x1CF);
@@ -1569,7 +1569,6 @@ void *Heap_Alloc(s32 size);
 void Memory_Clear(void *dst, s32 bytes);
 
 void SceneActorRegistry_SetObjectContext(void *, void *, s32, s32);
-
 
 u32 SceneActorReaction_OnEnemyDefault(void);
 

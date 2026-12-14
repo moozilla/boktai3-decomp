@@ -7,8 +7,8 @@
 void Hresvelgr_SetAnimation(void *, void *, void *, s32, s32, s32);
 void Sound_PlaySong(u32);
 s32 Callback_InvokeActor(void *, void *);
-s32 SolarRoot_FindNearestActiveEntry(void *, struct SceneVec *, struct SceneVec *);
-s32 Hresvelgr_SetTargetPosition(struct HresvelgrTravelActor *, struct SceneVec *);
+s32 SolarRoot_FindNearestActiveEntry(void *, struct ContactPosition *, struct ContactPosition *);
+s32 Hresvelgr_SetTargetPosition(struct HresvelgrTravelActor *, struct ContactPosition *);
 s32 Hresvelgr_UpdateTravel(struct HresvelgrTravelActor *);
 void Anim_SetFrameDurationScale(void *, u32);
 void SolarRoot_ResetEntryCooldown(void *, s32);

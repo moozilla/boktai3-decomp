@@ -30,7 +30,7 @@ void MovingPlatform_RegisterFollowCells(struct NamedObject *object)
         MovingPlatform_ReleaseMember(object);
         return;
     }
-    if (gPlayers[0]->tetherMode != 6) {
+    if (gPlayers[0]->state != 6) {
         MovingPlatform_ReleaseMember(object);
         return;
     }

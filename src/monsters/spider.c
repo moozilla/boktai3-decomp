@@ -914,8 +914,7 @@ void Spider_BeginPlayerPursuit(struct ChaseActor *actor)
     if (ready)
         return;
     mesh = &group->route;
-    if (!Nav_IsPositionInMesh(*mesh, &actor->base.body.position,
-                              (struct ContactPosition *)&gPlayers[0]->position))
+    if (!Nav_IsPositionInMesh(*mesh, &actor->base.body.position, &gPlayers[0]->body.position))
         return;
     motionMask = 0x200;
     point = &group->destination;

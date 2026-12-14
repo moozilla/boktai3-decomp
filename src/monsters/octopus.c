@@ -177,8 +177,8 @@ void Octopus_Submerge(struct ChaseActor *actor)
 
 struct Player;
 
-s32 Player_BeginPositionRequest(struct Player *, struct SceneVec *, struct SceneVec *, s32, s32,
-                                s32, s32, s32, u32);
+s32 Player_BeginPositionRequest(struct Player *, struct ContactPosition *, struct ContactPosition *,
+                                s32, s32, s32, s32, s32, u32);
 
 void SceneActorReaction_ApplyHitResponse(void *, u32, struct ContactPosition *, u32, u32, u32);
 
@@ -335,7 +335,8 @@ s32 Mod(s32, s32);
 
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 
-s32 Player_ApplyPositionRequest(struct Player *, struct SceneVec *, s32, u32, s32, s32, s32, u32);
+s32 Player_ApplyPositionRequest(struct Player *, struct ContactPosition *, s32, u32, s32, s32, s32,
+                                u32);
 
 void SceneHud_SetTimedState(u32, s32, u32, u32, u32, u32);
 
@@ -343,14 +344,12 @@ void DamageNumberDisplay_Show(void *, u32, s32, void *, void *, u32);
 
 u32 Octopus_GetHeldPose(struct ChaseActor *);
 
-
-
 /* Row stride of the current terrain map, in cells (SceneActorTerrain_Width, which as an inline
  * call orders the switch's tails differently). */
 #define MAP_WIDTH (((struct TerrainGrid *)gTerrainMap->cells)->width)
 
 /* The center of a terrain cell, on its floor. */
-static inline void CellCenter(struct SceneVec *out, u32 cell)
+static inline void CellCenter(struct ContactPosition *out, u32 cell)
 {
     s32 x = Mod(cell, MAP_WIDTH);
     s32 z = Div(cell, MAP_WIDTH);
@@ -473,8 +472,8 @@ void Octopus_UpdateHold(struct ChaseActor *actor, s32 frame)
             release:
                 FacingAngle(actor, &quadrant);
                 CellCenter((void *)&position, actor->base.terrainCell);
-                Player_ApplyPositionRequest(player, (struct SceneVec *)&position, 0x40, quadrant,
-                                            0x3C, 0, 0, 0);
+                Player_ApplyPositionRequest(player, (struct ContactPosition *)&position, 0x40,
+                                            quadrant, 0x3C, 0, 0, 0);
                 MonsterInit_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, OCTOPUS_ACTION_SINK);
                 SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, OCTOPUS_CONTROL_IDLE);
                 return;
@@ -483,11 +482,11 @@ void Octopus_UpdateHold(struct ChaseActor *actor, s32 frame)
                 u32 status = Octopus_GetHeldPose(actor);
                 u32 request = actor->base.attacks.power[1];
                 u32 option = actor->base.attacks.attributes[1];
-                Player_BeginPositionRequest(player, (struct SceneVec *)&position, 0, status, flip,
+                Player_BeginPositionRequest(player, (struct ContactPosition *)&position, 0, status, flip,
                                             0, 0, request, option);
             }
         } else {
-            Player_BeginPositionRequest(player, (struct SceneVec *)&position, 0,
+            Player_BeginPositionRequest(player, (struct ContactPosition *)&position, 0,
                                         Octopus_GetHeldPose(actor), flip, 0, 0, 0, 0);
         }
     }
@@ -1335,7 +1334,7 @@ union ScenePlayerSlot {
     struct SceneActorChasePlayer *tracking;
 };
 
-static inline void SubtractPosition(s16 *delta, const struct SceneVec *from,
+static inline void SubtractPosition(s16 *delta, const struct ContactPosition *from,
                                     const struct ContactPosition *to)
 {
     delta[0] = from->x - to->x;
@@ -1376,7 +1375,7 @@ void *Octopus_FindNearbyPlayer(struct ChaseActor *actor)
     for (count = 0; count >= 0; count--) {
         if (players->player && !(players->player->statusFlags & excluded)) {
             s32 distance;
-            SubtractPosition(difference, &players->player->position, position);
+            SubtractPosition(difference, &players->player->body.position, position);
             distance = difference[0] * difference[0] + difference[2] * difference[2];
             if (limit > distance) {
                 limit = distance;

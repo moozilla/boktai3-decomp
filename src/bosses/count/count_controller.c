@@ -530,7 +530,7 @@ s32 Count_OnDamage(struct StateActor *p, s32 kind, s32 damage)
     switch (kind) {
         case 0: {
             s32 shown = damage;
-            if (count->fightKind == 1 && gPlayers[0]->actionMode != 2) {
+            if (count->fightKind == 1 && gPlayers[0]->actionMode != PLAYER_MODE_SOL_TRANCE) {
                 shown = 0;
                 result = 0;
             }
@@ -565,7 +565,7 @@ s32 Count_OnDamage(struct StateActor *p, s32 kind, s32 damage)
             count->hitAngle = body->direction + 0x80;
             break;
         case 1:
-            count->hitAngle = count->base.players[0]->facingAngle;
+            count->hitAngle = count->base.players[0]->body.direction;
             SceneActorState_SetFlags(p, 2);
             SceneActorState_StartAction(p, COUNT_MODE_REACTION, 0, COUNT_REACTION_DEFEAT);
             SceneActorState_EnterAction(p, CountMove_Defeat, COUNT_MOVE_DEFEAT);

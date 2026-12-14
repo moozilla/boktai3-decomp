@@ -13,7 +13,7 @@ void AreaEffect_AccumulatePlayerResource(struct AreaEffectManager *manager, s32 
     }
     if (((gEngineFlags & 0x300) == 0x200) || Flags_MaskedWord(4, gPlayerSlotStatus))
         return;
-    if (manager->player->actionMode == 6) {
+    if (manager->player->actionMode == PLAYER_MODE_SABATA) {
         if (mode == 2) {
             manager->resourceFraction += 40;
         } else if (mode == 0 && manager->idleFrame <= 899) {
@@ -26,7 +26,7 @@ void AreaEffect_AccumulatePlayerResource(struct AreaEffectManager *manager, s32 
         s32 gain = gGameState->sunLevel;
         manager->resourceFraction += gain;
     }
-    if (manager->player->actionMode == 2)
+    if (manager->player->actionMode == PLAYER_MODE_SOL_TRANCE)
         manager->resourceFraction <<= 2;
     {
         s32 amount = 0;

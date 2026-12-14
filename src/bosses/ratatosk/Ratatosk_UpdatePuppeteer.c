@@ -5,7 +5,7 @@
 #include "engine/ram.h"
 
 extern s16 gSineTable[];
-struct SceneVec *Player_GetEffectivePosition(s32);
+struct ContactPosition *Player_GetEffectivePosition(s32);
 s32 Div(s32, s32);
 s32 Mod(s32, s32);
 void Sound_StopSong(u32);
@@ -25,14 +25,15 @@ static inline s32 trunc12(s32 v)
 {
     return v >= 0 ? v >> 12 : -((-v) >> 12);
 }
-static inline void polar(struct SceneVec *v, s32 angle, s32 radius)
+static inline void polar(struct ContactPosition *v, s32 angle, s32 radius)
 {
     s32 x = trunc12(gSineTable[(angle + 64) & 255] * radius);
     v->x = x;
     v->y = 0;
     v->z = trunc12(gSineTable[angle & 255] * radius);
 }
-static inline void difference(struct SceneVec *d, struct SceneVec *a, struct SceneVec *b)
+static inline void difference(struct ContactPosition *d, struct ContactPosition *a,
+                              struct ContactPosition *b)
 {
     d->x = a->x - b->x;
     d->y = a->y - b->y;
@@ -42,13 +43,14 @@ static inline u32 flag(struct Player *p, u32 mask)
 {
     return p->statusFlags & mask;
 }
-static inline void ClearVector(struct SceneVec *vector, u32 *zero)
+static inline void ClearVector(struct ContactPosition *vector, u32 *zero)
 {
     *zero = 0;
     CpuSet(zero, vector, 0x05000002);
 }
 // confidence=low: draws the player into a midpoint orbit before releasing movement.
-inline static void sum_081F7FD0(struct SceneVec *d, struct SceneVec *a, struct SceneVec *b)
+inline static void sum_081F7FD0(struct ContactPosition *d, struct ContactPosition *a,
+                                struct ContactPosition *b)
 {
     d->x = b->x + a->x;
     d->y = b->y + a->y;
@@ -62,7 +64,7 @@ void Ratatosk_UpdatePuppeteer(struct Ratatosk *p)
         u32 zero;
         u32 config[6];
     } scratch;
-    struct SceneVec offsetVector, deltaVector, positionVector;
+    struct ContactPosition offsetVector, deltaVector, positionVector;
     if (Ratatosk_ConsumeActionEntry(p)) {
         Ratatosk_SetAnimation(q, RATATOSK_MOVE_VOLLEY);
         p->sequence = 0;

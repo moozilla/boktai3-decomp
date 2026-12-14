@@ -10,7 +10,7 @@
 /* Names and field interpretations are tentative. */
 
 /* Per-axis spread of the sparks a hit throws. */
-static const struct SceneVec sSparkSpread = {0x20, 0x20, 0x20};
+static const struct ContactPosition sSparkSpread = {0x20, 0x20, 0x20};
 void Sound_PlaySong(u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
 void SceneHud_SetTimedState(void *, s32, s32, s32, s32, s32);
@@ -40,11 +40,11 @@ void MuspellHead_ApplyHitReaction(struct ContactCollider *source, struct Contact
             PlayerStats_AddContactHundredths(source, hit, 0);
         if (source->reactionFlags & head->bodyRewardFlags) {
             struct {
-                struct SceneVec position, velocity;
+                struct ContactPosition position, velocity;
             } frame;
             s32 i;
-            struct SceneVec *vel = &frame.velocity;
-            struct SceneVec *pos = &frame.position;
+            struct ContactPosition *vel = &frame.velocity;
+            struct ContactPosition *pos = &frame.position;
             u32 *index = &gRandomIndex;
             u32 limit = 0x3ff;
             u32 mask = 0x7f;
@@ -54,7 +54,7 @@ void MuspellHead_ApplyHitReaction(struct ContactCollider *source, struct Contact
                 u32 sample;
                 u32 x;
                 frame.velocity = sSparkSpread;
-                frame.position = *(struct SceneVec *)&head->sprite.position;
+                frame.position = *(struct ContactPosition *)&head->sprite.position;
                 value = (u32)gRandomTable;
                 random = HitSpark_NextIndex(*index, limit);
                 sample = HitSpark_Sample(value, random);

@@ -19,7 +19,7 @@ void Collider_SetPosition(void *, void *, u32);
 void Collider_Refresh(void *);
 u32 Player_GetAttackAttributeFlags(u32);
 void Player_UpdateFacingSide(void *);
-void ActorSequence_Begin(void *, u32, u32);
+void Player_EnterState(void *, u32, u32);
 u32 Player_GetAttackEffectType(u32);
 void AnimData_SelectPaletteBank(void *, u32);
 static inline s32 scale(s32 v)
@@ -34,7 +34,7 @@ void Player_UpdateSustainedSpinAttack(struct Player *p)
         Player_SetActionPhase(p, 0);
         Player_SetPendingCallback(p, Player_StopActionSongOnExit);
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x23), 64, 1)) {
                 s32 cost;
@@ -55,18 +55,18 @@ void Player_UpdateSustainedSpinAttack(struct Player *p)
             }
             break;
         case 1:
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 Sound_PlaySong(0x1F7);
             Player_UpdateAttackFacing(p);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 64, 1);
-            if (++p->tetherFrame > 6) {
+            if (++p->stateFrame > 6) {
                 s32 enough;
                 u8 *desc;
                 s32 power;
                 p->statModifierContext.chargeTier = 0;
                 enough = 0;
                 desc = Player_GetSpecialAttackDescriptor(p->statModifierContext.actionKind);
-                if (!(p->tetherFrame & 1)) {
+                if (!(p->stateFrame & 1)) {
                     s32 cost;
                     if (p->statModifierContext.statBOverrideMode == 1)
                         cost = 0;
@@ -83,19 +83,19 @@ void Player_UpdateSustainedSpinAttack(struct Player *p)
                 } else
                     enough = 1;
                 power = gGameState->level + desc[1];
-                if (!(p->inputKeys->held & 2) || !enough) {
+                if (!(p->inputKeys->held & B_BUTTON) || !enough) {
                     Sound_StopSong(0xCC);
                     Player_SetActionPhase(p, 6);
                 } else {
                     s32 angle;
                     struct ContactCollider *collider;
-                    if (p->tetherFrame == 8)
+                    if (p->stateFrame == 8)
                         Sound_PlaySong(0xCC);
                     p->statModifierContext.contactTimer =
                         (p->statModifierContext.contactTimer + 16) & 255;
                     DirectionalSpriteEffect_PlaceOppositeAngle(
-                        p, p->statModifierContext.contactTimer, &p->position);
-                    pos = *(struct ContactPosition *)&p->position;
+                        p, p->statModifierContext.contactTimer, &p->body.position);
+                    pos = p->body.position;
                     angle = (416 - p->statModifierContext.contactTimer) & 255;
                     pos.x += scale(170 * gSineTable[(angle + 64) & 255]);
                     pos.y += 230;
@@ -115,12 +115,12 @@ void Player_UpdateSustainedSpinAttack(struct Player *p)
             break;
         case 5:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x25), 64, 1);
-            if (++p->tetherFrame > 4)
+            if (++p->stateFrame > 4)
                 Player_SetActionPhase(p, 6);
             break;
         case 6:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 64, 1);
-            if (++p->tetherFrame > 14) {
+            if (++p->stateFrame > 14) {
                 Sound_StopSong(0xCC);
                 p->statModifierContext.bufferedAttack = 0;
                 Player_SetActionPhase(p, 7);
@@ -128,8 +128,8 @@ void Player_UpdateSustainedSpinAttack(struct Player *p)
             break;
         case 7:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x23), 64, 1);
-            if (++p->tetherFrame > 4)
-                ActorSequence_Begin(p, 0, 0);
+            if (++p->stateFrame > 4)
+                Player_EnterState(p, 0, 0);
             break;
     }
     p->actionVariant = Player_GetAttackEffectType(p->statModifierContext.statBOverrideMode);

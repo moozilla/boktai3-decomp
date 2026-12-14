@@ -84,7 +84,7 @@ s32 PoisonHand_InitializeFromScript(struct PoisonHand *hand, void *parent)
     hand->hud = parent;
     AnimData_Load(&hand->graphics, 0x7e7d);
     Sprite_Init(&hand->sprite, &hand->graphics, 1);
-    *(struct SceneVec *)&hand->sprite.position = hand->initialPosition;
+    *(struct ContactPosition *)&hand->sprite.position = hand->initialPosition;
     AnimData_SelectPaletteBank(&hand->graphics, 0x1c5);
     resource = ScriptProc_Start(0x922e, 0x5184);
     hand->animationResource = resource;

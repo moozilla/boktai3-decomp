@@ -7,8 +7,8 @@ void Player_ResetStatus(void *);
 void Player_RecordInputTicks(void *);
 void Player_ApplySwordWear(void *);
 void Player_UpdateColliderRefreshCountdown(void *);
-s32 PlayerContact_ApplyTerrainDamage(void *);
-void Player_EnterKindFour(void *);
+s32 Player_ApplyFrameDamage(void *);
+void Player_BeginDefeat(void *);
 void Player_UpdateResetBlink(void *);
 void PlayerContact_UpdateThresholdEvent(void *);
 void Player_ClearDirectionHistory(void *);
@@ -23,7 +23,7 @@ s32 Player_Update(struct Player *p)
 {
     PlayerCue_Dispatch(p);
     Player_ResetStatus(p);
-    if (p->kind == 1) {
+    if (p->kind == PLAYER_KIND_CONTROLLED) {
         Player_RecordInputTicks(p);
         Player_ApplySwordWear(p);
         Player_UpdateColliderRefreshCountdown(p);
@@ -37,13 +37,13 @@ s32 Player_Update(struct Player *p)
             else
                 gPlayerActionPending = 0;
         }
-        if (PlayerContact_ApplyTerrainDamage(p))
-            Player_EnterKindFour(p);
-        else if (p->tetherMode != 0x26) {
+        if (Player_ApplyFrameDamage(p))
+            Player_BeginDefeat(p);
+        else if (p->state != 0x26) {
             Player_UpdateResetBlink(p);
             PlayerContact_UpdateThresholdEvent(p);
         }
-    } else if (p->kind == 2) {
+    } else if (p->kind == PLAYER_KIND_SCRIPTED) {
         Player_ClearDirectionHistory(p);
         if (p->life == 0)
             p->life = 1;
@@ -64,10 +64,10 @@ s32 Player_Update(struct Player *p)
     SceneActor_UpdateVisualEffects(p);
     Player_RefreshVitalsAndCollision(p);
     p->positionResetRequested = 0;
-    if (!p->movementRequestBlocked)
+    if (!p->body.mode)
         Player_SaveStateSnapshot(p);
-    if (p->kind != 4) {
-        p->trackedPosition = &p->position;
+    if (p->kind != PLAYER_KIND_DEFEATED) {
+        p->trackedPosition = &p->body.position;
         Trap_UpdateProbeContacts(&p->trapProbeKind);
     }
     return 0;

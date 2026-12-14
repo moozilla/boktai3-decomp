@@ -34,11 +34,11 @@ void DarkGenerator_ClearPlayerInputHistory(void)
 void DarkGenerator_ResetPlayerForInteractionPrompt(struct ControlPanel *panel)
 {
     gPlayers[0]->kind = 1;
-    gPlayers[0]->tetherMode = 0x25;
-    gPlayers[0]->tetherPhase = 0;
-    gPlayers[0]->position.x = 0x380;
-    gPlayers[0]->position.y = 0x100;
-    gPlayers[0]->position.z = 0x580;
+    gPlayers[0]->state = 0x25;
+    gPlayers[0]->statePhase = 0;
+    gPlayers[0]->body.position.x = 0x380;
+    gPlayers[0]->body.position.y = 0x100;
+    gPlayers[0]->body.position.z = 0x580;
     gPlayers[0]->facing = 7;
     gPlayers[0]->heading = 1;
     gPlayers[0]->side = 1;
@@ -301,9 +301,9 @@ void DarkGenerator_BeginInteraction(void)
     if (panel != 0) {
         StageIconDisplay_Create(0, 0, DarkGenerator_OnStartPromptComplete, panel);
         PlayerCue_Stand(gPlayers[0], 7);
-        gPlayers[0]->position.x = 0x380;
-        gPlayers[0]->position.y = 0x100;
-        gPlayers[0]->position.z = 0x580;
+        gPlayers[0]->body.position.x = 0x380;
+        gPlayers[0]->body.position.y = 0x100;
+        gPlayers[0]->body.position.z = 0x580;
     }
 }
 
@@ -363,8 +363,8 @@ void DarkGenerator_BeginIdle(struct ControlPanel *panel, u32 flag)
     DarkGenerator_HideInteractionDisplay(panel);
 
     gPlayers[0]->kind = 2;
-    gPlayers[0]->tetherMode = 0;
-    gPlayers[0]->tetherPhase = 0;
+    gPlayers[0]->state = 0;
+    gPlayers[0]->statePhase = 0;
 
     if (flag == 0) {
         StageIconDisplay_Create(1, 0, (void (*)(void *))DarkGenerator_CallEndScript, panel);
@@ -379,7 +379,7 @@ void DarkGenerator_UpdateInteraction(struct ControlPanel *panel)
 {
     struct Player *player = gPlayers[0];
 
-    if (player->tetherPhase == 0) {
+    if (player->statePhase == 0) {
         s32 reachedEnd;
         s32 cost;
         s32 total;
@@ -387,15 +387,15 @@ void DarkGenerator_UpdateInteraction(struct ControlPanel *panel)
         panel->ticks++;
         DarkGenerator_UpdateGaugeIndicator(panel);
         reachedEnd = 0;
-        gPlayers[0]->position.x -= gPlayers[0]->displaySegmentCount - 3;
-        if (gPlayers[0]->position.x < 0x380) {
-            gPlayers[0]->position.x = 0x380;
-        } else if (gPlayers[0]->position.x > 0x3FF) {
-            gPlayers[0]->position.x = 0x3FF;
+        gPlayers[0]->body.position.x -= gPlayers[0]->displaySegmentCount - 3;
+        if (gPlayers[0]->body.position.x < 0x380) {
+            gPlayers[0]->body.position.x = 0x380;
+        } else if (gPlayers[0]->body.position.x > 0x3FF) {
+            gPlayers[0]->body.position.x = 0x3FF;
             reachedEnd = 1;
         }
         if (reachedEnd) {
-            gPlayers[0]->tetherPhase = 1;
+            gPlayers[0]->statePhase = 1;
             panel->selection++;
             Sound_StopSong(0x23A);
             Sound_StopSong(0x23B);
@@ -424,23 +424,23 @@ void DarkGenerator_UpdateInteraction(struct ControlPanel *panel)
         DarkGenerator_ShowRewardBalanceDigits(panel);
         if (panel->multiplier > 1)
             Camera_RequestShake(panel->multiplier * 4);
-    } else if (player->tetherPhase == 2 && player->tetherFrame == 1) {
+    } else if (player->statePhase == 2 && player->stateFrame == 1) {
         ScreenTransition_SendCommand(1, 5, 4, 4, 4, 0x1FFF, 0);
-    } else if (player->tetherPhase == 3) {
-        if (player->tetherFrame > 0x1F) {
-            player->tetherPhase = 4;
-            gPlayers[0]->tetherFrame = 0;
-            gPlayers[0]->position.x = 0x380;
-            gPlayers[0]->position.y = 0x100;
-            gPlayers[0]->position.z = 0x580;
+    } else if (player->statePhase == 3) {
+        if (player->stateFrame > 0x1F) {
+            player->statePhase = 4;
+            gPlayers[0]->stateFrame = 0;
+            gPlayers[0]->body.position.x = 0x380;
+            gPlayers[0]->body.position.y = 0x100;
+            gPlayers[0]->body.position.z = 0x580;
             gPlayers[0]->heading = 1;
             gPlayers[0]->side = 1;
             ScreenTransition_SendCommand(0, 5, 4, 4, 4, 0x1FFF, 0);
         }
-    } else if (player->tetherPhase == 4) {
-        if (player->tetherFrame > 0x1F) {
-            player->tetherPhase = 0;
-            gPlayers[0]->tetherFrame = 0;
+    } else if (player->statePhase == 4) {
+        if (player->stateFrame > 0x1F) {
+            player->statePhase = 0;
+            gPlayers[0]->stateFrame = 0;
             panel->sustainedInput = 0;
         }
     }

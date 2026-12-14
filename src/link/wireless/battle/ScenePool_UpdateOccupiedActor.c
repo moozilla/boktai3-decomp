@@ -253,7 +253,7 @@ void ScenePool_UpdateOccupiedActor(struct ScenePoolManager *pool, struct ScenePo
         if (heading < 0) {
             SpatialIndex_SetPosition(&actor->hitCollider, pos.x, pos.y, pos.z);
         } else {
-            struct SceneVec off;
+            struct ContactPosition off;
             SceneVec_SetPolarXZ(&off, (s16)*ph, 20);
             SpatialIndex_SetPosition(&actor->hitCollider, pos.x + off.x, pos.y, pos.z + off.z);
         }

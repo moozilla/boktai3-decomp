@@ -29,7 +29,7 @@ void PlayerCue_InitAttackCollider(void *, void *, s32, s32);
 s32 Div(s32, s32);
 void *TemporaryAnimationPool_CreateEntry(void *, u32, u32, s32, const void *);
 void Player_UpdateFacingSide(void *);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 
 static inline void PlayerMotion_SetPolar(struct ContactPosition *out, u16 angle, s32 magnitude)
 {
@@ -39,7 +39,7 @@ static inline void PlayerMotion_SetPolar(struct ContactPosition *out, u16 angle,
 }
 
 static inline void PlayerMotion_AddOrigin(struct ContactPosition *offset,
-                                          const struct SceneVec *origin)
+                                          const struct ContactPosition *origin)
 {
     offset->x += origin->x;
     offset->y += origin->y;
@@ -103,7 +103,7 @@ void Player_UpdateTargetMotion(struct Player *p)
         gPlayerMotionTarget = Player_SelectNearestMotionTarget(p, 1000000, 0);
         gPlayerChainStrikeQueued = 0;
         gPlayerChainInputEarly = 0;
-        p->movementStart = p->position;
+        p->movementStart = p->body.position;
         p->secondaryAnimation.position = p->animation.position;
         AnimSprite_Show(&p->secondaryAnimation);
         Player_SetPendingCallback(p, Player_OnTargetMotionExit);
@@ -115,10 +115,10 @@ void Player_UpdateTargetMotion(struct Player *p)
 
     p->secondaryAnimation.paletteBank = p->animation.paletteBank;
     p->secondaryAnimation.palette = p->animation.palette;
-    Player_AddControlFlags(p, 9);
+    Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_SUSPEND_COLLIDER);
     p->statusFlags = Player_ReadStatusBits(&p->statusFlags, ~0x4000) | 0x60000;
 
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0: {
             s32 dx, dy;
             s32 frame;
@@ -127,7 +127,7 @@ void Player_UpdateTargetMotion(struct Player *p)
                 Player_SetActionPhase(p, 5);
                 break;
             }
-            frame = p->tetherFrame;
+            frame = p->stateFrame;
             if (frame == 0) {
                 dx = MotionTarget_GetPosition(gPlayerMotionTarget)->x -
                      p->secondaryAnimation.position.x;
@@ -150,8 +150,8 @@ void Player_UpdateTargetMotion(struct Player *p)
                 }
             }
             Anim_Step(&p->secondaryAnimation, p->animationData);
-            p->tetherFrame++;
-            if (p->tetherFrame > 10)
+            p->stateFrame++;
+            if (p->stateFrame > 10)
                 Player_SetActionPhase(p, 1);
             break;
         }
@@ -167,7 +167,7 @@ void Player_UpdateTargetMotion(struct Player *p)
             ang = Math_Atan2(dx, dy);
             ParticlePool_EmitTriple((void *)p->unkA88[0], &p->secondaryAnimation.position,
                                     (ang + 0x80) & 0xFF, 0);
-            count.value = p->tetherFrame;
+            count.value = p->stateFrame;
             frame = count.value;
             animation = &p->secondaryAnimation;
             if (frame == 0) {
@@ -222,7 +222,7 @@ void Player_UpdateTargetMotion(struct Player *p)
                         SceneVec_TruncateComponent(gSineTable[ang & 0xFF] * speed);
                 }
                 p->facing = (((ang + 0x20) & 0xFF) >> 6) * 2 + 3 & 7;
-                if (Div(p->movementDuration, 2) < p->tetherFrame) {
+                if (Div(p->movementDuration, 2) < p->stateFrame) {
                     p->secondaryAnimation.position.y -= 0x50;
                     if (p->secondaryAnimation.position.y <
                         MotionTarget_GetPosition(gPlayerMotionTarget)->y)
@@ -243,20 +243,20 @@ void Player_UpdateTargetMotion(struct Player *p)
                     p->heading = q;
                     p->side = 0;
                 }
-                p->tetherFrame++;
-                if (p->tetherFrame > 0x59)
+                p->stateFrame++;
+                if (p->stateFrame > 0x59)
                     Player_SetActionPhase(p, 6);
             }
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 gPlayerChainInputEarly = 1;
-            if (p->historyDirectionMode == 1 && (p->inputKeys->pressed & 1))
+            if (p->historyDirectionMode == 1 && (p->inputKeys->pressed & A_BUTTON))
                 gPlayerChainInputEarly = 1;
             PlayerCue_InitAttackCollider(p, &p->secondaryAnimation.position, 1, 0x60);
             break;
         }
         case 2: {
             s32 dx, dy, ang, r0, r1;
-            if (p->tetherFrame == 0) {
+            if (p->stateFrame == 0) {
                 Sound_PlaySong(0x4FB);
                 dx = MotionTarget_GetPosition(gPlayerMotionTarget)->x -
                      p->secondaryAnimation.position.x;
@@ -274,9 +274,9 @@ void Player_UpdateTargetMotion(struct Player *p)
                 }
                 gPlayerChainStrikeQueued = 0;
             }
-            if (p->tetherFrame == 5)
+            if (p->stateFrame == 5)
                 PLAYER_START_ANIM(0x1A3, 0x1A8, 2, 0);
-            if ((p->tetherFrame & 1) == 0) {
+            if ((p->stateFrame & 1) == 0) {
                 struct ContactPosition *velocity;
                 r0 = Random_NextSample() & 0xFF;
                 {
@@ -297,9 +297,10 @@ void Player_UpdateTargetMotion(struct Player *p)
                     DebrisMote_Create(&particlePosition2.value, &vel2.value, 60, 1);
                 }
             }
-            p->tetherFrame++;
-            if (p->tetherFrame > 0x19) {
-                if (gPlayerChainStrikeQueued != 0 && gPlayerChainInputEarly == 0 && p->statusValue != 0) {
+            p->stateFrame++;
+            if (p->stateFrame > 0x19) {
+                if (gPlayerChainStrikeQueued != 0 && gPlayerChainInputEarly == 0 &&
+                    p->tranceTime != 0) {
                     gPlayerMotionTarget = Player_SelectNearestMotionTarget(p, 1000000, 0);
                     if (gPlayerMotionTarget != 0) {
                         p->cueSpeed += 0x32;
@@ -312,16 +313,16 @@ void Player_UpdateTargetMotion(struct Player *p)
                 Player_SetActionPhase(p, 6);
                 break;
             }
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 gPlayerChainStrikeQueued = 1;
-            if (p->historyDirectionMode == 1 && (p->inputKeys->pressed & 1))
+            if (p->historyDirectionMode == 1 && (p->inputKeys->pressed & A_BUTTON))
                 gPlayerChainStrikeQueued = 1;
             break;
         }
         case 3: {
             struct AnimSprite *animation;
             void *data;
-            struct SceneVec vec;
+            struct ContactPosition vec;
             u16 frame = PlayerTether_BeginOrbit(p, PLAYER_TETHER_DASH);
             if (frame > PLAYER_TETHER_PIVOT_FRAME) {
                 p->targetOrbitAngle += 18 + (frame >> 1);
@@ -341,42 +342,42 @@ void Player_UpdateTargetMotion(struct Player *p)
             Player_SetFacingFromAngle(p, p->targetOrbitAngle);
             PLAYER_START_ANIM_SHARED(0x1A2, 0x1A7, 1, 1);
             Anim_Step(animation, data);
-            if ((p->tetherFrame & 3) == 0)
+            if ((p->stateFrame & 3) == 0)
                 TemporaryAnimationPool_CreateEntry(animation, 0x10, 0x200, p->menuStatusValues[0],
                                                    0);
             PlayerCue_InitAttackCollider(p, &p->secondaryAnimation.position, 1, 0x20);
-            p->tetherFrame++;
-            if (p->tetherFrame > 0x1D)
+            p->stateFrame++;
+            if (p->stateFrame > 0x1D)
                 Player_SetActionPhase(p, 4);
             break;
         }
         case 4: {
             s32 dx, dy, ang;
-            if (p->tetherFrame == 0) {
-                p->targetOrbitAngle = PlayerTether_RoundToQuarter(p->facingAngle);
+            if (p->stateFrame == 0) {
+                p->targetOrbitAngle = PlayerTether_RoundToQuarter(p->body.direction);
                 ang = (p->targetOrbitAngle - 0x80) & 0xFF;
                 PlayerMotion_SetPolar(&p->secondaryAnimation.position, ang, 0x100);
-                PlayerMotion_AddOrigin(&p->secondaryAnimation.position, &p->position);
+                PlayerMotion_AddOrigin(&p->secondaryAnimation.position, &p->body.position);
             }
-            dx = p->position.x - p->secondaryAnimation.position.x;
-            dy = p->position.z - p->secondaryAnimation.position.z;
+            dx = p->body.position.x - p->secondaryAnimation.position.x;
+            dy = p->body.position.z - p->secondaryAnimation.position.z;
             ang = Math_Atan2(dx, dy);
             if (dx * dx + dy * dy <= 0xE0F) {
-                p->secondaryAnimation.position = *(struct ContactPosition *)&p->position;
+                p->secondaryAnimation.position = p->body.position;
                 Player_SetActionPhase(p, 7);
             } else {
                 p->secondaryAnimation.position.x +=
                     SceneVec_TruncateComponent(gSineTable[(ang + 0x40) & 0xFF] * 20);
                 p->secondaryAnimation.position.z +=
                     SceneVec_TruncateComponent(gSineTable[ang & 0xFF] * 20);
-                p->tetherFrame++;
-                if (p->tetherFrame > 0x59)
+                p->stateFrame++;
+                if (p->stateFrame > 0x59)
                     Player_SetActionPhase(p, 7);
             }
-            if (p->tetherFrame == 0)
+            if (p->stateFrame == 0)
                 PLAYER_START_ANIM(0x1A4, 0x1A9, 2, 0);
             Anim_Step(&p->secondaryAnimation, p->animationData);
-            p->tetherFrame++;
+            p->stateFrame++;
             break;
         }
         case 5: {
@@ -385,40 +386,40 @@ void Player_UpdateTargetMotion(struct Player *p)
             PLAYER_START_ANIM_SHARED(0x1A1, 0x1A6, 1, 0);
             Anim_Step(animation, data);
             Player_UpdateFacingSide(p);
-            p->tetherFrame++;
-            if (p->tetherFrame > 0x1F)
-                ActorSequence_Begin(p, 0, 0);
-            p->secondaryAnimation.position = *(struct ContactPosition *)&p->position;
+            p->stateFrame++;
+            if (p->stateFrame > 0x1F)
+                Player_EnterState(p, 0, 0);
+            p->secondaryAnimation.position = p->body.position;
             Player_AddStatusFlags(p, 0x4000);
             break;
         }
         case 6: {
             s32 dx, dy, ang;
-            dx = p->position.x - p->secondaryAnimation.position.x;
-            dy = p->position.z - p->secondaryAnimation.position.z;
+            dx = p->body.position.x - p->secondaryAnimation.position.x;
+            dy = p->body.position.z - p->secondaryAnimation.position.z;
             ang = Math_Atan2(dx, dy);
             if (dx * dx + dy * dy <= 0xE0F) {
-                p->secondaryAnimation.position = *(struct ContactPosition *)&p->position;
+                p->secondaryAnimation.position = p->body.position;
                 Player_SetActionPhase(p, 7);
             } else {
                 p->secondaryAnimation.position.x +=
                     SceneVec_TruncateComponent(gSineTable[(ang + 0x40) & 0xFF] * 0x32);
                 p->secondaryAnimation.position.z +=
                     SceneVec_TruncateComponent(gSineTable[ang & 0xFF] * 0x32);
-                p->tetherFrame++;
-                if (p->tetherFrame > 0x59)
+                p->stateFrame++;
+                if (p->stateFrame > 0x59)
                     Player_SetActionPhase(p, 7);
             }
-            if (p->tetherFrame == 0)
+            if (p->stateFrame == 0)
                 PLAYER_START_ANIM(0x1A4, 0x1A9, 2, 0);
             Anim_Step(&p->secondaryAnimation, p->animationData);
-            p->tetherFrame++;
+            p->stateFrame++;
             break;
         }
         case 7: {
             struct AnimSprite *animation;
             u16 frame;
-            frame = p->tetherFrame;
+            frame = p->stateFrame;
             animation = &p->secondaryAnimation;
             if (frame == 0) {
                 animation = &p->secondaryAnimation;
@@ -432,9 +433,9 @@ void Player_UpdateTargetMotion(struct Player *p)
                     animation->flags &= ~4;
             }
             Anim_Step(animation, p->animationData);
-            if (p->tetherFrame > 10)
-                ActorSequence_Begin(p, 0, 0);
-            p->tetherFrame++;
+            if (p->stateFrame > 10)
+                Player_EnterState(p, 0, 0);
+            p->stateFrame++;
             break;
         }
     }

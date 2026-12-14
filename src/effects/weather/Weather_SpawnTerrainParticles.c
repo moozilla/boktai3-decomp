@@ -38,15 +38,15 @@ s32 Weather_SpawnTerrainParticles(struct WeatherState *weather, s32 count, s32 d
                 particle->endpoint = 0;
                 table = gRandomTable;
                 particle->positions[0].x = (ParticleRandom_ReadDirectSample(table) & 0xFFF) +
-                                           (u16)player->position.x - 0x800;
+                                           (u16)player->body.position.x - 0x800;
                 particle->positions[0].z = (ParticleRandom_ReadDirectSample(table) & 0xFFF) +
-                                           (u16)player->position.z - 0x800;
+                                           (u16)player->body.position.z - 0x800;
                 particle->positions[0].y = Terrain_SampleHeight(&particle->positions[0]);
                 table = gRandomTable;
                 particle->positions[1].x = (ParticleRandom_ReadDirectSample(table) & 0xFFF) +
-                                           (u16)player->position.x - 0x800;
+                                           (u16)player->body.position.x - 0x800;
                 particle->positions[1].z = (ParticleRandom_ReadDirectSample(table) & 0xFFF) +
-                                           (u16)player->position.z - 0x800;
+                                           (u16)player->body.position.z - 0x800;
                 particle->positions[1].y = Terrain_SampleHeight(&particle->positions[1]);
                 sprite = &particle->sprite;
                 sprite->position = *(particle->positions + particle->endpoint);

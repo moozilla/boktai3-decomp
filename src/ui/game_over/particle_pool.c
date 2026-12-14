@@ -82,7 +82,7 @@ void ParticlePool_UpdateLinearParticle(struct ParticlePool *pool, struct PoolPar
     }
 }
 
-void ParticlePool_SpawnJitteredParticle(struct ParticlePool *pool, struct SceneVec *position,
+void ParticlePool_SpawnJitteredParticle(struct ParticlePool *pool, struct ContactPosition *position,
                                         s32 angle, u32 kind)
 {
     s32 i;
@@ -308,7 +308,7 @@ void ParticlePool_Destroy(struct ParticlePool *p)
     Task_Kill(p);
 }
 
-void ParticlePool_EmitTriple(struct ParticlePool *pool, struct SceneVec *position, s32 angle,
+void ParticlePool_EmitTriple(struct ParticlePool *pool, struct ContactPosition *position, s32 angle,
                              u32 kind)
 {
     struct ParticlePool *self = pool;

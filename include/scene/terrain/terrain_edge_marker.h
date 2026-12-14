@@ -3,7 +3,7 @@
 #include "objects/scene_object.h"
 #include "engine/task.h"
 union TerrainMarkerPosition {
-    struct SceneVec world;
+    struct ContactPosition world;
     u32 words[2];
     struct {
         u32 x : 16;

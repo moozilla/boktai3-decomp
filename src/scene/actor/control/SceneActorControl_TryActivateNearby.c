@@ -37,7 +37,7 @@ void SceneActorControl_TryActivateNearby(struct SceneActorControlSlot *slot)
     struct Player *player = *location;
     struct ContactPosition delta;
     if (player) {
-        Chase_Delta(&delta, &slot->savedPosition, (const struct ContactPosition *)&player->position);
+        Chase_Delta(&delta, &slot->savedPosition, &player->body.position);
         if (abs(delta.y) <= 31 && (u16)(delta.x + 64) <= 224 && delta.z <= 160 && delta.z >= -58 &&
             TryPlayer(slot, player, location))
             return;

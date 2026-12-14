@@ -11,7 +11,7 @@ void SceneMenuPanel_FinishResultMotion(struct SceneHudState *);
 // confidence=low: mode zero exchanges the proportions of two current vitals.
 void PauseMenu_BeginVitalRatioExchange(struct SceneHudState *p, u32 mode)
 {
-    struct SceneVec from, to;
+    struct ContactPosition from, to;
     s32 frame;
     p->categoryWidgets[p->actionSelection + 10].flags |= 1;
     SceneHud_GetActionIconPosition(&from, p->actionSelection);
