@@ -3,10 +3,10 @@ s32 SceneInput_TickPairTransition(struct SceneInputPair *);
 void Inventory_SwapEquipmentEntries(u32, u32);
 void Inventory_SwapConsumableSlots(u32, u32);
 void Inventory_SwapAccessorySlots(u32, u32);
-s32 Shop_TickSwapTransition(struct ShopTail *p)
+s32 Shop_TickSwapTransition(struct Shop *p)
 {
     SceneInputPanel_ResetHighlights(&p->display, &p->highlight);
-    if (SceneInput_TickPairTransition(&p->pair)) {
+    if (SceneInput_TickPairTransition(&p->transition)) {
         switch (p->category) {
             case 0:
                 Inventory_SwapEquipmentEntries(p->grid.savedSelection, p->grid.selection);

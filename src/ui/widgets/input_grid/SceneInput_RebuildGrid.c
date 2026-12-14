@@ -18,7 +18,7 @@ void SceneInput_RebuildGrid(struct SceneInputGrid *grid)
             if (SceneInput_TestGridFlags(grid, 0x20)) {
                 for (column = 0; column < 4; column++)
                     for (row = 0; row < 4; row++)
-                        grid->cells[row][column] = grid->fallback;
+                        grid->cells[row][column] = grid->savedSelection;
             } else {
                 for (column = 0; column < 2; column++)
                     for (row = 0; row < 4; row++)

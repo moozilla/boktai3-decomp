@@ -1,5 +1,5 @@
 #include "ui/town/shop_states.h"
-void Shop_BeginExitConfirmation(struct ShopControlView *panel)
+void Shop_BeginExitConfirmation(struct Shop *panel)
 {
     panel->interactionFlags = 0;
     switch (panel->category) {
@@ -14,7 +14,8 @@ void Shop_BeginExitConfirmation(struct ShopControlView *panel)
             break;
     }
     Shop_UpdateModePrompt(panel, 3);
-    SceneInput_BeginChoice(&panel->display.prompt, &panel->display.widgetResource,
-                           &panel->choiceValue, 1, &panel->choiceBlink);
+    SceneInput_BeginChoice(&panel->display.sprites[SCENE_PANEL_PROMPT],
+                           &panel->display.widgetResource, &panel->choiceSelection, 1,
+                           &panel->choiceBlink);
     Shop_SetControllerCallback(panel, Shop_TickResetConfirmation);
 }

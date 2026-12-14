@@ -1,5 +1,5 @@
 #include "ui/town/shop_states.h"
-void Shop_BeginAccessorySelection(struct ShopControlView *panel)
+void Shop_BeginAccessorySelection(struct Shop *panel)
 {
     Shop_BeginActionSelection(panel, 1);
     SceneInput_SetGridFlags(&panel->grid, SCENE_GRID_NO_CATALOG | SCENE_GRID_NO_BUTTONS);

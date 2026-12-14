@@ -1,14 +1,14 @@
 #include "ui/town/shop_control.h"
 #include "ui/menu_sounds.h"
 #include "gba/io_reg.h"
-static inline s32 Shop_TurnPage(struct ShopControlView *panel)
+static inline s32 Shop_TurnPage(struct Shop *panel)
 {
     Sound_PlaySong(SE_MENU_PAGE);
     panel->interactionFlags |= SHOP_UI_REDRAW_GRID;
     Shop_UpdateMixedCatalogCategory(panel);
     return 1;
 }
-s32 Shop_HandlePageKeys(struct ShopControlView *panel)
+s32 Shop_HandlePageKeys(struct Shop *panel)
 {
     if (panel->interactionFlags & SHOP_UI_PAGING) {
         if (gPadState[0].pressed & L_BUTTON) {

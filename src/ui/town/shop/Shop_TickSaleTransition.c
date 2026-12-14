@@ -1,9 +1,5 @@
 #include "ui/town/shop_tail.h"
 #include "ui/town/shop_item_values.h"
-struct ShopSaleView {
-    u8 unknown0[0x1AF0];
-    struct SceneInputPair pair;
-};
 s32 SceneInput_TickPairTransition(struct SceneInputPair *);
 s32 SceneItemValue_CalculateEquipment(u32);
 s32 SceneItemValue_CalculateItem(u32);
@@ -11,11 +7,11 @@ s32 SceneItemValue_CalculateAccessory(u32);
 void Inventory_RemoveEquipmentEntry(u32);
 void Inventory_ClearItemSlot(u32);
 void GameState_ClearAccessorySlot(u32);
-s32 Shop_TickSaleFeedback(struct ShopTail *);
-s32 Shop_TickSaleTransition(struct ShopTail *p)
+s32 Shop_TickSaleFeedback(struct Shop *);
+s32 Shop_TickSaleTransition(struct Shop *p)
 {
     SceneInputPanel_ResetHighlights(&p->display, &p->highlight);
-    if (SceneInput_TickPairTransition(&((struct ShopSaleView *)p)->pair)) {
+    if (SceneInput_TickPairTransition(&p->transition)) {
         u32 selection = p->grid.savedSelection;
         s32 category = p->category;
         s32 value;

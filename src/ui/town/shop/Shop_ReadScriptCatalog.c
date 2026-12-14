@@ -1,5 +1,5 @@
 #include "ui/town/shop_catalog.h"
-void Shop_ReadScriptCatalog(struct ShopScriptCatalog *p)
+void Shop_ReadScriptCatalog(struct Shop *p)
 {
     s32 n;
     p->page = 0;

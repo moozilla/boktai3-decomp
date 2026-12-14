@@ -1,7 +1,7 @@
 #include "ui/town/shop_control.h"
 #include "ui/menu_sounds.h"
 #include "gba/io_reg.h"
-s32 Shop_HandleClockShortcut(struct ShopControlView *panel)
+s32 Shop_HandleClockShortcut(struct Shop *panel)
 {
     if (gPadState[0].held & SELECT_BUTTON) {
         panel->interactionFlags |= SHOP_UI_CLOCK;

@@ -160,14 +160,14 @@ void SceneHud_ShowFourDigits(struct SceneInputPanel *parent, const struct Contac
                              s32 value, u32 label)
 {
     void *resource = &parent->widgetResource;
-    struct AnimSprite *animSprite = &parent->numericLabel;
+    struct AnimSprite *animSprite = &parent->sprites[SCENE_PANEL_NUMBER_LABEL];
     s32 digits[4];
     s32 i;
 
     animSprite->flags &= ~1;
     animSprite->position = *position;
     Anim_LoadKeyframe(animSprite, resource, (u16)(label + 0xA8), 1);
-    animSprite = parent->smallDigits;
+    animSprite = &parent->sprites[SCENE_PANEL_NUMBER_DIGITS];
     digits[0] = Div(value, 1000);
     value -= digits[0] * 1000;
     digits[1] = Div(value, 100);
@@ -186,7 +186,7 @@ void SceneHud_ShowFourDigits(struct SceneInputPanel *parent, const struct Contac
 
 void SceneHud_HideFourDigits(struct SceneInputPanel *parent)
 {
-    struct AnimSprite *animSprite = &parent->numericLabel;
+    struct AnimSprite *animSprite = &parent->sprites[SCENE_PANEL_NUMBER_LABEL];
     s32 i;
 
     for (i = 0; i < 5; i++) {

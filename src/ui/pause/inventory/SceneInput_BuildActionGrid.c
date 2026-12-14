@@ -1,6 +1,6 @@
 #include "global.h"
 #include "ui/widgets/scene_input_navigation.h"
-void SceneInput_BuildActionGrid(struct SceneInputGridView *grid, u32 flags)
+void SceneInput_BuildActionGrid(struct SceneInputGrid *grid, u32 flags)
 {
     s32 row, col;
     u8 *cells;

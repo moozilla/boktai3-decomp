@@ -1,12 +1,12 @@
 #include "ui/town/shop_lifecycle.h"
 #include "engine/engine.h"
-struct ShopLifecycleView *Shop_CreateTravelingMerchant(void)
+struct Shop *Shop_CreateTravelingMerchant(void)
 {
-    struct ShopLifecycleView *owner = Task_Create(11, 0x1D24);
+    struct Shop *owner = Task_Create(11, 0x1D24);
     if (owner) {
         Task_SetCallbacks(owner, (void (*)(void *))Shop_TickController,
                           (void (*)(void *))Shop_DestroyController);
-        owner->presentation = 3;
+        owner->catalogMode = 3;
         owner->category = 1;
         if (Shop_InitializeController(owner) < 0) {
             Task_Kill(owner);

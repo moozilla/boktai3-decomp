@@ -3,14 +3,14 @@
 /* The mode menu's cursor order: up and down step through it, wrapping. */
 static const u8 sModeOrder[] = {4, 1, 3, 2};
 
-s32 Shop_TickModeMenu(struct ShopControlView *panel)
+s32 Shop_TickModeMenu(struct Shop *panel)
 {
-    SceneInputPanel_PositionModeCursor((void *)panel, panel->mode);
+    SceneInputPanel_PositionModeCursor(&panel->display, panel->mode);
     if (panel->mode == 3)
-        SceneInput_SetGlyphPair(&panel->prompt, 0, 4);
+        SceneInput_SetGlyphPair(&panel->modeGlyphs, 0, 4);
     else
-        SceneInput_SetGlyphPair(&panel->prompt, 0, -1);
-    SceneInputPanel_HighlightMode((void *)panel, ((struct ShopHighlightView *)panel)->colors);
+        SceneInput_SetGlyphPair(&panel->modeGlyphs, 0, -1);
+    SceneInputPanel_HighlightMode(&panel->display, panel->highlight.colors);
     if (Shop_HandleClockShortcut(panel) || Shop_HandlePageKeys(panel))
         return 0;
     if (gPadState[0].pressed & B_BUTTON)

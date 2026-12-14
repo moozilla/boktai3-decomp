@@ -1,5 +1,5 @@
 #include "ui/town/shop_tail.h"
-s32 Shop_TickMoveSelection(struct ShopTail *p)
+s32 Shop_TickMoveSelection(struct Shop *p)
 {
     s32 result;
     SceneInputPanel_HighlightCompare(&p->display, p->highlight.colors);
@@ -44,7 +44,7 @@ s32 Shop_TickMoveSelection(struct ShopTail *p)
                 break;
         }
     } else if (SceneInput_NavigateGrid(&p->grid)) {
-        p->interactionFlags |= 0x80;
+        p->interactionFlags |= SHOP_UI_REDRAW_INFO;
     }
     return 0;
 }
