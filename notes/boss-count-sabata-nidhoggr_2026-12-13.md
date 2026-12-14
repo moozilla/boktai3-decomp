@@ -4,17 +4,57 @@ Tags: #readability #bosses #count #sabata #nidhoggr
 
 ## Hand-off
 
-* Branch `claude/wk-boss-count-sabata-nidhoggr` (pushed after every step).
-* **Done:** Count structure (one `struct Count` over the new `struct BossActor`); Count names
-  (`CountMove_*` by move slot, `CountAi_*`/`CountReaction_*`/`CountScript_*` controller steps,
-  `Count_*` helpers; enums `CountMove`, `CountControllerMode`, `CountAiStep`,
-  `CountReactionStep`, `CountScriptStep` in count.h; unit files renamed, the controller unit is
-  `count_controller.c`); `docs/bosses/count.md` (indexed: `tools/docindex.py` now globs
-  `docs/bosses/*.md`).
-* **Count left:** view casts `(struct StateActor *)count` remain because the shared inlines
-  take `struct StateActor *` (see "Needs a change outside my slice"); `(int)&count->animationResource`
-  casts follow `SceneActors_StartDirectionalAnimation`'s shared `int` parameter.
-* **In progress / next:** Sabata, then Nidhoggr (same recipe: embed `struct BossActor`, name, doc).
+* Branch `claude/wk-boss-count-sabata-nidhoggr` (pushed after every step). All units in the
+  slice match; the ROM builds `build/boktai3.gba: OK`.
+* **Count: done.** One `struct Count` over the new `struct BossActor`; names (`CountMove_*` by
+  move slot, `CountAi_*`/`CountReaction_*`/`CountScript_*` controller steps, `Count_*` helpers;
+  enums `CountMove`, `CountControllerMode`, `CountAiStep`, `CountReactionStep`,
+  `CountScriptStep`, `COUNT_FORM_*` in count.h); unit files renamed, the controller unit is
+  `count_controller.c`; `docs/bosses/count.md` (indexed: `tools/docindex.py` now globs
+  `docs/bosses/*.md`). Left: `(struct StateActor *)count` casts (the shared inlines take
+  `struct StateActor *`, outside the slice) and `(int)&count->animationResource` (the shared
+  `SceneActors_StartDirectionalAnimation` prototype takes `int`).
+* **Sabata: structure started.** `SabataActorState` is now `struct Sabata` = `struct BossActor`
+  + tail (0x174-0xC68). The 0x4E2 byte fieldlab flagged is `targetReached` (set when a path
+  point is reached in attacks.c, taken by `Sabata_TakeReachedTarget`, cleared/set by the
+  reactions); 0x4E0/0x4E3/0x4E4 are `movementMode`, `pathId`, `pointId` (combat_commands.c picks
+  `pathId` at random and sets `movementMode` 3).
+  **Next:** fold `struct SabataAttackActor` (sabata_attack_state.h, 14 files) into `struct
+  Sabata` with the table below, then `SabataActorImpact` (impact.c), `SabataActorStateOwner`
+  (a one-member wrapper: replace `owner->actor.X` by `sabata->X`) and
+  `SabataAttackPositionSearch`; then names and `docs/bosses/sabata.md`.
+  `build/lane/conv_sabata.py` (not committed; worktree-local) shows the per-function rewrite
+  recipe: a member map applied to every pointer declared with the old type in that function.
+* **Nidhoggr: structure started.** `GridAttackActor` is now `struct NidhoggrDuel` = `struct
+  BossActor` + its own 0x174-0x924. Its 0xE1 (`attackRange`) was the base's `healthRatio`.
+  **Next:** the duel's tail names, the other Nidhoggr views (nidhoggr_animation.h, the pools),
+  function names (`NidhoggrDuel_UpdateAnimationNineState` and friends need the move table like
+  Count's), `docs/bosses/nidhoggr.md`.
+* `DepartureActor` (named in the brief) belongs to Vanargand (`include/bosses/vanargand/`), not
+  this slice.
+
+### SabataAttackActor -> struct Sabata (offsets checked with tools/struct_views.py)
+
+| Old | New | | Old | New |
+|---|---|---|---|---|
+| `direction` 0x51 | `base.body.direction` | | `position[4]` 0x54 | `base.body.position` (x y z) |
+| `velocity[4]` 0x5C | `base.body.motion` | | `flags` | `base.actionFlags` |
+| `phase` 0xA2 | `base.reactionPhase` | | `timer` 0xA4 | `base.reactionTimer` |
+| `direction4/8` | `base.animationFacing4/8` | | `state` 0xAA | `base.actionAnimation` |
+| `action`, `subaction`, `choice` | `base.actionMode`, `actionIndex`, `actionPhase` | | `pending`, `queued`, `restart` | `base.actionFinished`, `actionEnter`, `actionChanged` |
+| `finished`, `special` | `base.animationFinished`, `base.locked` | | `actionTimer` | `base.actionTimer` |
+| `requestedDirection` | `base.playerBearings[0]` | | `callback` 0x104 | `base.actionTryUpdate` |
+| `target` | `base.players[0]` | | `positionSource` | `base.playerPositions[0]` |
+| `alternateDirection` | `base.savedFacing` | | `receiver` (PileDriverReceiver) 0x118 | `base.messages.queue` (types differ: PileDriverCommand vs SceneEventCommand) |
+| `collider` 0x178 | `attackCollider` | | `destination` s16[4] | `destination` (ContactPosition) |
+| `animationState[0x20]` 0x2AC | `animationResource` | | `animation` 0x2CC | `graphics` |
+| `effect[0x138]` 0x32C | `effect`, `shadow`, ... | | `activityTimer` 0x46A | `lastDamage` (decide) |
+| `impactDirection`, `speed` | `direction`, `hitParameter` (decide) | | `projectileParameters` 0x488 | new member over `unknown488` |
+| `transition`, `previousChoice`, `decisionMode`, `decisionIndex` 0x4E8 | `request`, `requestedVariant`, `requestMode`, `requestPhase` (decide) | | `activity` 0x4F0 | `hitstun` (decide) |
+| `projectilePower` 0x4F8 | new member | | `parameter` 0x4FC | `hazardParameter` |
+| `sequenceTimer/Mode/Shift` 0x504 | `paletteTimer/Mode/Shift` | | `sequenceLength` 0x508 | new member |
+| `sequenceBuffer[0x600]` | `effectPalettes[3][256]` | | `palette[16]` 0xC00 | `paletteData` |
+| `pathPosition[8]` 0xC20 | `movementTarget` | | `scripts[1]` 0xC60 | `summons` (decide; indexed by `decisionMode`) |
 
 ## The boss base
 
@@ -47,7 +87,12 @@ reading of the Count); see "Needs a change outside my slice".
 
 ## Could not name
 
-(filled in as the lane goes)
+* Boss base: `unknown18` (0x18-0x48, no reader), `unkA1` (cleared each frame by the controllers),
+  `unknownCD`, `unknownE3`, `unknown115`, `unknown157`, `unknown164`.
+* Count: `unknown175`, `unknown382`, `unknown386`, `unknown3BB`, `COUNT_FORM_T` (script `-T`, no
+  reader), `patternRow` (read, never written: only the first 8 steps of each pattern run).
+* Count moves named from their code only: `CountMove_RestPose`, `_ReleasePose`, `_SpecialPose`,
+  `_Anchored`, `_Unmirrored`, `_Blink`, `_FlashAlternating2`, `_ImpactHazard`, `_HazardAttack`.
 
 ## Needs a change outside my slice
 
@@ -65,4 +110,9 @@ reading of the Count); see "Needs a change outside my slice".
 
 ## For the Fable list
 
-(none yet)
+* StateActor should stop describing the boss base (and its old Count tail); the framework
+  (`scene_actors.c`, `state_actor_action_entry.h`) should take `struct BossActor *`. That touches
+  every boss lane at once, so it needs one owner.
+* BossActor 0xB6/0xB7: the framework calls them `animationOffset`/`animationMirrored`; the
+  Nidhoggr duel passes them to `Anim_SetSequence` as mode and speed. Both may be true (offset
+  into the sequence table, mirrored flag); kept the framework's names.
