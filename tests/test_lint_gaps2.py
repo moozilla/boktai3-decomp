@@ -195,6 +195,26 @@ void Ok(struct S *p)
 """
         self.assertEqual(self.facts(unit, "Ok"), {})
 
+    def test_a_value_chosen_by_branches_is_a_selection(self):
+        # PhantomSabata_FacingGesture: one assignment per case, one read
+        unit = """\
+struct S { u8 kind; };
+void Pick(struct S *p)
+{
+    u32 anim;
+    switch (p->kind) {
+        case 0:
+            anim = 3;
+            break;
+        default:
+            anim = 4;
+            break;
+    }
+    Play(p, anim);
+}
+"""
+        self.assertEqual(self.facts(unit, "Pick"), {})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -38,10 +38,10 @@ statement); they get the token-level findings and an `unparsed` note.
 |---|---|---|
 | `placeholder-name` | 2, 6 | a local, parameter or struct tag with a placeholder name: `arg0`, `sp10`, `var_4`, `temp`, `tmp2`, `unk`, `value1`, `struct A`, a single letter other than a loop counter, `x`/`y`/`z`, `n` or `p`, or a parameter called `unused` that is used |
 | `placeholder-field` | 2, 6 | a member named by its offset: `unk1C`, `field_0x20`, `field2B1`, `pad`, `unknown3C`, `w13c` |
-| `raw-offset` | 3, 6 | a constant byte offset through a pointer cast (`(u8 *)p + 0x1C`, `((u8 *)p)[8]`, `((u16 *)p)[1]`), or a cast to a view struct that opens with padding to reach one member (`((struct ShopSaleView *)p)->pair`) |
+| `raw-offset` | 3, 6 | a constant byte offset through a pointer cast (`(u8 *)p + 0x1C`, `((u8 *)p)[8]`, `((u16 *)p)[1]`), or a cast to a view struct that opens with padding to reach one member (`((struct ShopSaleView *)p)->pair`), or a byte-pointer local initialized from a member plus a constant (`u8 *drawable = actor->drawable; ... drawable + 0x20`, Bat_Destroy) |
 | `address-name` | 3, 6 | a callee or global named by its address (`sub_08249240`, `gUnknown_03005260`) |
 | `steering` | 3, 6 | a linter error or strong warning inside the function (`tools/concessions.py`: const-local, local-union, proved-zero, grouping-loop, ...) |
-| `parked-constant` | 2, 4 | the linter's `literal-local`: `u32 mask = 4; p->flags \|= mask;` |
+| `parked-constant` | 2, 4 | the linter's `literal-local`: `u32 mask = 4; p->flags \|= mask;`; also a scalar local assigned two or more times, always a literal or literal expression, and read only as a bit operand or call argument (`mask = 0x100; ... mask = 0x2000000;`, `mask = 0x80 << 1`), which `literal-local` (one assignment) does not see. A flag read by a condition (`found = 1; if (found)`) is not one |
 | `partial-type` | 1, 1 | the function's types include one that opens with unknown bytes (`u8 unk00[0x18]`), so part of the object has no members |
 | `offset-field` | 1, 2 | a member whose name carries its offset: `counter2AC`, `flags6D4` |
 | `view-cast` | 1, 2 | a cast to another struct type than the value has, a struct passed as `(u8 *)`, a pointer passed as an integer (`(int)&a->resource`, `(u32)Callback`) |
@@ -49,6 +49,7 @@ statement); they get the token-level findings and an `unparsed` note.
 | `numbered-name` | 2, 2 | the function itself is named by an index: `UpdateState26Command`, `KindFiveEntryFour`, `StrippedLoop48B` |
 | `numbered-callee` | 1, 1 | it calls or reads something named that way |
 | `goto` | 1 each, 3 | a goto |
+| `case-value` | 1, 2 | inside `case K:` of `switch (v)`, `v` copied where `K` is meant (`p->stateFrame = state;` in `case 0:`): a known constant written as a variable (Trinity_TalkGesture) |
 | `unparsed` | 1, 1 | see above |
 | `constant-argument` | 0 | the linter's `literal-param`: reported, no weight (the call reads as ordinary C) |
 
@@ -80,6 +81,28 @@ ask for names nobody has chosen yet.
   `partial-type`; with a cast it is a `raw-offset`.
 * Struct tags are resolved through each file's include closure: a private copy of `struct Player`
   in one unit does not change what `struct Player` means in another.
+
+## Review gaps closed (2026-12-14)
+
+Thirteen reviews read functions the census had moved to clean and found what it missed
+([notes/lint-gaps2_2026-12-14.md](../notes/lint-gaps2_2026-12-14.md)). Besides the census rows
+above, three linter warnings now feed `steering`: `alias-local` (`struct A *self = actor;`, two
+names for one value), `literal-first` (`mask = ~0x100; mask &= *flags;`) and `macro-steering`
+(a statement macro whose body, less its outer `do { } while (0)`, holds a counted kind, or that
+is the twin of a static inline of the same name, like `RATATOSK_SET_FACING`). Macro steering is
+charged **at each use**, not at the definition, so every function that expands it pays, the way a
+helper's hidden steering already does. The census's linter cache is keyed on the linter's source,
+so a new kind reruns it everywhere.
+
+**A literal that gains a visible name is a finding, and that is right.** When a header a unit
+already includes starts to define a constant for a value the unit writes as a literal in the same
+role (Crow and Bee after `SCENE_ACTOR_STATE_WITHDRAWN` and `CONTACT_COLLIDER_DISABLED` came into
+use; `Dog_UpdateGetUp` when `dog.c` included the Mimic enums), the function moves toward hard
+without a change of its own. The literal really is the enum in each case reviewed (the same member,
+the same value), so the census is right to ask for it; the class moved because the census learned
+a name the code could adopt, not because the code got worse. The rule stays. The one wrong move
+was Dog's, and it came from a false dependency (Mimic functions sitting in `dog.c`), fixed by
+moving them, not by the census.
 
 ## Signals considered and dropped
 

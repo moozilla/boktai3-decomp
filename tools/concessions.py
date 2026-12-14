@@ -96,7 +96,7 @@ its spelling, so each one is a question, not a verdict:
 * `alias-local`: a local initialized to a parameter of the same type (`struct A *self = actor;`)
   when neither is changed afterwards and both are still read: two names for one value, which
   only steers allocation or cse (VanargandHead_UpdateMotionPhase, Hresvelgr_UpdateFlinch).
-* `literal-first`: a local assigned a literal and combined with the runtime value in the very
+* `literal-first`: a local assigned a literal and masked with the runtime value (`&=`) in the very
   next statement (`u32 mask = ~0x100; mask &= *flags;`, `zero = 1; zero &= flags;`), where
   `x & ~0x100` is what a person writes; the literal goes first only to fix the operand order.
 
@@ -528,9 +528,10 @@ def _warn_sites(code: str, weights, loops_only=False):
         yield m.start("name"), "literal-first"
 
 
-# `mask = ~0x100; mask &= *flags;`: a literal staged in a local, then combined with the value
+# `mask = ~0x100; mask &= *flags;`: a mask staged in a local, then combined with the value (only
+# `&=`: `sum = 0; sum += a;` and `bits = 0; bits |= f;` are an accumulator's start)
 _LITERAL_FIRST = re.compile(r"(?<![\w.>])(?P<name>[A-Za-z_]\w*)\s*=\s*(?:\(\s*\w+\s*\)\s*)?" + _LITERAL
-                            + r"\s*;\s*(?P=name)\s*(?:[-+*&|^]|<<|>>)=(?!=)")
+                            + r"\s*;\s*(?P=name)\s*&=")
 _ALIAS_DECL = re.compile(r"(?m)^[ \t]+(?:const\s+)?(?P<type>(?:struct\s+|union\s+)?\w+)\s*(?P<star>\**)\s*"
                          r"(?P<name>[A-Za-z_]\w*)\s*=\s*(?P<source>[A-Za-z_]\w*)\s*;")
 

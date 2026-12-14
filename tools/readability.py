@@ -69,7 +69,7 @@ except ImportError:  # the project venv has it
         os.execv(str(_VENV), [str(_VENV), *sys.argv])
     sys.exit("readability.py needs pycparser (build/venv: sh tools/setup.sh)")
 
-VERSION = 12 # bump when pass-1 facts change: invalidates the per-file cache
+VERSION = 14 # bump when pass-1 facts change: invalidates the per-file cache
 CACHE = ROOT / "build" / "readability"
 
 # --------------------------------------------------------------------------------------------
@@ -749,8 +749,8 @@ _OPERAND_OPS = {"&", "|", "^", "&=", "|=", "^="}
 
 def _parked_reassigned(body, decls, loop_vars, ln):
     """[('parked-constant', line, detail)] for a scalar local assigned two or more times, always a
-    literal or a literal expression (`mask = 0x100; ... mask = 0x2000000;`), and read only as a
-    bit operand or a call argument: a constant parked in a local, which the linter's
+    literal or a literal expression (`mask = 0x100; ... mask = 0x2000000;`), read only as a
+    bit operand or a call argument and at least once per assignment: a constant parked in a local, which the linter's
     literal-local (one assignment) does not see. A flag like `found = 1` read by a condition is
     not one."""
     parents = {}
@@ -761,13 +761,16 @@ def _parked_reassigned(body, decls, loop_vars, ln):
             parents[id(child)] = n
             stack.append(child)
     values, bad, reads, first = {}, set(), {}, {}
+    declared, assigned = set(), set()
     for n in _walk(body):
         if isinstance(n, c_ast.Decl) and n.name in decls and n.init is not None:
             values.setdefault(n.name, []).append(n.init)
+            declared.add(n.name)
             first[n.name] = min(first.get(n.name, 1 << 30), ln(n))
         elif isinstance(n, c_ast.Assignment) and isinstance(n.lvalue, c_ast.ID):
             if n.op == "=":
                 values.setdefault(n.lvalue.name, []).append(n.rvalue)
+                assigned.add(n.lvalue.name)
                 first[n.lvalue.name] = min(first.get(n.lvalue.name, 1 << 30), ln(n))
             else:
                 bad.add(n.lvalue.name)
@@ -785,9 +788,12 @@ def _parked_reassigned(body, decls, loop_vars, ln):
     out = []
     for name, vals in values.items():
         t = decls.get(name, "")
-        if name in bad or name in loop_vars or len(vals) < 2 or t not in INT_TYPES:
+        # only initializers (`{ u32 clear = ~2; ... }` per block) are the linter's literal-local
+        if name in bad or name in loop_vars or len(vals) < 2 or t not in INT_TYPES or name not in assigned:
             continue
-        if all(_constant_expr(v) for v in vals) and reads.get(name) and all(reads[name]):
+        # a value chosen by branches (`case A: anim = 3; break; ...` then one call) has more
+        # assignments than reads: that is a selection, not a parked constant
+        if all(_constant_expr(v) for v in vals) and len(reads.get(name, ())) >= len(vals) and all(reads[name]):
             out.append(("parked-constant", first[name], f"{name} holds only literals ({len(vals)} assignments)"))
     return out
 
