@@ -20,7 +20,7 @@ void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *actor)
             if (finished)
                 SceneActorBehavior_SetWordFlags(flags, 0x20);
             if (SceneActorChase_Bits32(flags, 0x20)) {
-                if (route->unknown3++ >= Route_GetCurrentPointWait(route)) {
+                if (route->waitTimer++ >= Route_GetCurrentPointWait(route)) {
                     SceneActorRoute_AdvanceActorPoint(actor, route);
                     return;
                 }

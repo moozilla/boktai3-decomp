@@ -64,7 +64,7 @@ void SceneActorAttachment_BeginReturnResponse(struct ChaseActor *actor)
         SetCoordinates(&position, group);
         MoveTo(owner, actor, group, &position);
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-        SceneActorTerrain_EnterState(actor, 0, 0, 2);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 2);
     } else {
         SceneActorAttachment_ReplaceResponseSlot(owner, 0, 1, actor->base.category);
         SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);

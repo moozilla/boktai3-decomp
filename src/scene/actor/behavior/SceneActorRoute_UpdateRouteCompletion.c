@@ -35,7 +35,7 @@ void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *actor)
         event = NavMesh_ConsumeProbeEvent(*descriptor);
         if (event) {
             if (SceneActorBehavior_RequestDescriptorTurn(actor, *descriptor, 32, 32, speed)) {
-                SceneActorTerrain_EnterState(actor, 0, 0, 6);
+                SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 6);
                 SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
             }
         } else if (SceneActorBehavior_AccelerateTowardDescriptor(actor, *descriptor, 32, 32,
@@ -43,7 +43,7 @@ void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *actor)
             group->common.control.timer = 0;
             if (group->destination->pad != 0) {
                 struct SceneActorRegistryControl *control;
-                SceneActorTerrain_EnterState(actor, 0, 0, 2);
+                SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 2);
                 SceneActorMovement_ResolveRoutePosition(actor);
                 control = &group->common.control;
                 {
@@ -55,7 +55,7 @@ void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *actor)
                 actor->base.animationDurationScale = 64;
                 Memory_Clear(group->destination, 8);
             } else {
-                SceneActorTerrain_EnterState(actor, 0, 0, 5);
+                SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 5);
             }
             SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
             return;

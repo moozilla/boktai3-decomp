@@ -259,7 +259,7 @@ u8 SceneActorTarget_UpdateTrackedContact(struct ChaseActor *actor)
     SceneActorChase_ClearBits(motionFlags, 0x100);
     SceneActorReaction_ResetResponseState(&actor->group.response, "eneex.c", 0x682);
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
-    SceneActorChase_SetState(actor, 3, 1, 0);
+    SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
     SceneActorChase_ClearBits(savedFlags, 0x400);
     actor->group.turn.turnsRemaining = -1;
     SceneActorAnimation_SelectDirectionalEntry((void *)SceneActorContact_ActorFromWork(&work), 0);

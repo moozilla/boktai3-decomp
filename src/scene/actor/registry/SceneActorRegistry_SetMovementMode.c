@@ -43,12 +43,12 @@ void SceneActorRegistry_SetMovementMode(struct ChaseActor *actor, s32 mode)
             if (!SceneActorAttachment_TestPositionWindow(actor, &target, 32, 32)) {
                 u32 mask = ~0xc0;
                 *savedFlags &= mask;
-                SceneActorTerrain_EnterState(actor, 0, 0, 7);
+                SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 7);
                 SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
             } else {
                 u32 mask = ~0xd0;
                 *savedFlags &= mask;
-                SceneActorTerrain_EnterState(actor, 0, 0, 0);
+                SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 0);
                 SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
             }
             actor->base.animationDurationScale = 64;
@@ -84,7 +84,7 @@ void SceneActorRegistry_SetMovementMode(struct ChaseActor *actor, s32 mode)
                 mask &= *motionFlags;
                 *motionFlags = mask;
             }
-            SceneActorTerrain_EnterState(actor, 0, 0, 12);
+            SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 12);
             SceneActorChase_SetControl(actor, group->common.gate.control, 26);
             break;
         }

@@ -25,7 +25,7 @@ void SceneActorReaction_UpdateRouteReturn(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12,
                                 group->common.gate.field41A);
-        SceneActorChase_SetState(actor, 3, 1, 0);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
         SceneActorChase_ArriveWithDirectFallback(actor);
         return;
     }

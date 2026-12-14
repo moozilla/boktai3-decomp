@@ -160,7 +160,7 @@ void Bat_UpdateRetreat(struct ChaseActor *actor)
         }
     }
     if (actor->base.stepDone) {
-        SceneActorTerrain_EnterState(actor, 0, 0, 4);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 4);
     } else {
         actor->base.stateTimer++;
     }

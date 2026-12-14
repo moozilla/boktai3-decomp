@@ -47,7 +47,7 @@ void SceneActorRegistry_ResetEligibleCategoryState(void)
                     category == MONSTER_CATEGORY_GOLEM) {
                     if (!(*flags & reject)) {
                         SceneActorChase_SetControl(actor, (void *)SceneActorControl_OnIdle, 16);
-                        SceneActorTerrain_EnterState(actor, 0, 1, 0);
+                        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 1, 0);
                     }
                 }
             }

@@ -22,7 +22,7 @@ void SceneActorRoute_UpdateWaitPhase(struct ChaseActor *actor)
                     *flags &= mask;
                 }
             } else {
-                if (route->unknown3++ >= Route_GetCurrentPointWait(route))
+                if (route->waitTimer++ >= Route_GetCurrentPointWait(route))
                     SceneActorRoute_AdvanceActorPoint(actor, route);
                 else
                     ++actor->base.stateTimer;
