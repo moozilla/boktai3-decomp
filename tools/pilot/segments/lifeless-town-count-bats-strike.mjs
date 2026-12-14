@@ -13,10 +13,10 @@ import { toward } from '../pilot.mjs';
 //   healthCostAccumulator after each trial, which the Count drains the same frame, and so saw
 //   no hit.)
 // * A struck bat: ContactActor_ApplyHealthContact puts it in state 5 (ContactActor_UpdateReaction,
-//   20 frames of recoil) and passes the cost to SceneActors_AddHealthCost, which adds it to the
+//   20 frames of recoil) and passes the cost to Count_QueueDamage, which adds it to the
 //   Count's healthCostAccumulator (+0x3A0) and, once his health less the accumulated cost is
 //   50 or more from the baseline he had when the bats flew out (+0x3A4), calls
-//   SceneActors_RequestContactPoolClear -> ContactActorPool_RequestClear (lifetime 600: the
+//   Count_RequestContactPoolClear -> ContactActorPool_RequestClear (lifetime 600: the
 //   pool sets clearRequested and the bats retreat, state 6).
 // * Per round Django trials a swing at the nearest flying bat and plays it when a bat enters
 //   state 5 and he takes no damage; otherwise the lookahead keeps him clear for 8 frames.

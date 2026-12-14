@@ -460,7 +460,7 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 
 ## Units swept in ROM order
 
-- 08021EA8 `src/bosses/count/actor_graphics_and_basic_states.c`
+- 08021EA8 `src/bosses/count/count_controller.c`
 - 08024F2C `src/bosses/count/SceneActorAnimation_TransitionVariant.c`
 - 080251C4 `src/bosses/count/SceneActorAnimation_UpdateChargeApproach.c`
 - 0802533C `src/bosses/count/SceneActorAnimation_UpdateLungeAttack.c`

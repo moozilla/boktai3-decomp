@@ -5,8 +5,6 @@
 #include "scene/collision/contact_actor.h"
 #include "effects/screen/background_flash.h"
 
-#include "bosses/count/scene_graphics_actor.h"
-
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, s32, s32, s32, s32);
 void SceneActors_StartEightDirectionAnimation(void *, void *, void *, s32, s32, s32, s32);
 struct StateActor *SceneActors_GetBySlot(s32);

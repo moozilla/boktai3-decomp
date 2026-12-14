@@ -96,7 +96,7 @@ struct StateActor {
      * (confidence=low); several bytes are only pinned by neighbouring
      * confirmed fields and are not independently read anywhere yet. */
     u32 callbackFrame;
-    s16 health, maxHealth; /* 0x94: SceneActors_AddHealthCost, _TryStartDeathOrFlaggedAction. */
+    s16 health, maxHealth; /* 0x94: Count_QueueDamage, _TryStartDeathOrFlaggedAction. */
     u16 extraHealth;
     u8 vulnerable; /* 0x9A: set 1 by recovery states; the death/flag check clears it. */
     u8 registrySlot;
@@ -109,7 +109,7 @@ struct StateActor {
     u8 animationFacing4, animationFacing8;
     u8 actionAnimation; /* 0xAA: requested sub-animation id for the recovery pipeline. */
     u8 actionState;     /* 0xAB: checked for value 3 by the variant-recovery handlers. */
-    u8 actionMode;      /* 0xAC: index into SceneActorState_UpdateActionController's table. */
+    u8 actionMode;      /* 0xAC: index into Count_UpdateController's table. */
     u8 actionIndex;     /* 0xAD: index into the Active/Secondary/Passive action tables. */
     u8 actionPhase;     /* 0xAE: index into the phase/primary/secondary action tables. */
     u8 actionFinished;  /* 0xAF */
@@ -153,12 +153,12 @@ struct StateActor {
     s32 damageKind;
     int (*damageCallback)(void *, int, int);
     u32 unk174;
-    u8 bodyDrawable[0x1CC - 0x178];              /* 0x178: SceneActorGraphics_InitializeBody. */
-    struct StateActorOverlay overlayDrawable[1]; /* 0x1CC: SceneActorGraphics_InitializeOverlay. */
+    u8 bodyDrawable[0x1CC - 0x178];              /* 0x178: Count_InitAttackCollider. */
+    struct StateActorOverlay overlayDrawable[1]; /* 0x1CC: Count_InitHitCollider. */
     struct StateActorPos
         worldPosition; /* 0x260: render/collider position (distinct from `position`). */
     u8 unk268[0x20];
-    void *palette; /* 0x288: active palette bank, picked by SceneActorGraphics_SelectResource. */
+    void *palette; /* 0x288: active palette bank, picked by Count_ResetPaletteBlend. */
     u8 unk28C[0x2B8 - 0x28C];
     const u8 *animationTable; /* The leading byte enables facing updates. */
     u8 unk2BC[0x2CC - 0x2BC];

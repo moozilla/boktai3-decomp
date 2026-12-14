@@ -50,7 +50,7 @@ KINDS = {
     1: ("director", "SceneMessages_Initialize", "SceneMessages_Dispatch"),
     2: ("player", "Player_RegisterSceneMessageReceiver", "PlayerCue_Dispatch"),
     3: ("registry actor", "SceneActorRegistry_RegisterCategoryReceiver", None),
-    4: ("scene actor", "SceneActors_Initialize", "SceneActors_DispatchCommands"),
+    4: ("scene actor", "SceneActors_Initialize", "Count_DispatchCommands"),
     5: ("npc", "Otenko_CreateFromScript", "Otenko_DispatchCommands"),
     6: ("camera", "Camera_Initialize", "Camera_DispatchCommands"),
     7: ("screen", "SceneCommands_TaskInit", "SceneCommands_Dispatch"),
@@ -79,7 +79,7 @@ COMMANDS = {
         40: "stand_diagonal_b", 41: "motion17", 42: "motion17_v2", 43: "shake_effect",
         44: "refresh", 45: "flag_5a1_on", 46: "flag_5a1_off", 47: "overlay_on",
         48: "overlay_set", 49: "overlay_off", 50: "overlay_set_17a", 51: "motion38_to"},
-    # scene actors (SceneActors_DispatchCommands): most commands only set a sub-state
+    # scene actors (Count_DispatchCommands): most commands only set a sub-state
     4: {2: "place", 9: "effect", 25: "flash"},
     # npc (Otenko_DispatchCommands), the same shapes as the player's
     5: {1: "stand", 3: "face", 4: "walk_to", 5: "run_to", 25: "pose", 26: "pose_end",

@@ -231,6 +231,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/tasks/m4a.md](../docs/tasks/m4a.md) | Task: lift the MP2K (m4a) sound library from pokeemerald | *#sound #library* | 3 |
 | [docs/tasks/relatives.md](../docs/tasks/relatives.md) | Unmatched functions with matched relatives | *#tooling* | 35 |
 | [docs/tasks/script_targets.md](../docs/tasks/script_targets.md) | Decomp targets: the code the scripts call | *#scripts #assets #tooling* | 2 |
+| [docs/bosses/count.md](../docs/bosses/count.md) | The Count (Lifeless Town vampire boss) | #bosses #count #actors | 8 |
 | [docs/history/2026-10-12.md](../docs/history/2026-10-12.md) | Handoff history: 2026-10-12 | #actors #animation #assets #hardware #inventory #library #menu #panel #particles #scene #scripts #sound #text #tooling #wireless | 49 |
 | [docs/history/2026-10-13.md](../docs/history/2026-10-13.md) | Handoff history: 2026-10-13 | #actors #assets #inventory #menu #particles #scene #scripts #text #tooling #wireless | 13 |
 | [docs/history/2026-10-14.md](../docs/history/2026-10-14.md) | Handoff history: 2026-10-14 | #actors #animation #assets #hud #inventory #library #menu #panel #particles #scene #scripts #sound #tether #text #tooling #wireless | 83 |
@@ -307,6 +308,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/bee-cleanup_2026-11-13.md](../notes/bee-cleanup_2026-11-13.md) | Bee cleanup draft | #monsters #cleanup #bee #volatile | 2 |
 | [notes/bg-layer-arguments_2026-12-12.md](../notes/bg-layer-arguments_2026-12-12.md) | Recovering single-layer display operations | #compiler #matching #phase3 #tooling | 4 |
 | [notes/bk.md](../notes/bk.md) | bk notes (backlog retry, 45 matches) |  | 5 |
+| [notes/boss-count-sabata-nidhoggr_2026-12-13.md](../notes/boss-count-sabata-nidhoggr_2026-12-13.md) | Boss lane: Count, Sabata, Nidhoggr (2026-12-13) | #readability #bosses #count #sabata #nidhoggr | 4 |
 | [notes/bouncing-object-active-round9.md](../notes/bouncing-object-active-round9.md) | BouncingBomb_TickActive | #matching #round9b #bouncing-object | 1 |
 | [notes/breakable-prop_2026-10-14.md](../notes/breakable-prop_2026-10-14.md) | Breakable prop, 080515C0–08051A3C | *#particles* | 2 |
 | [notes/bugs10_2026-12-10.md](../notes/bugs10_2026-12-10.md) | bugs10: independent check of L38; queue rows 414-495; first src/player/ units | #bugs #review | 8 |

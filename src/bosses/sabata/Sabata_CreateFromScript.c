@@ -13,7 +13,7 @@ u8 *Sabata_CreateFromScript(u32 a)
     p = SceneActors_GetBySlot(Script_GetKeywordValue(0x74, 2));
     if (p != 0)
         return p;
-    p = Task_Create(9, sizeof(struct SabataActorState));
+    p = Task_Create(9, sizeof(struct Sabata));
     if (p != 0) {
         Task_SetCallbacks(p, SceneActor_UpdateUnlessPaused, SceneActor_DestroyComponents);
         if (Sabata_InitFromScript(p, a) < 0) {

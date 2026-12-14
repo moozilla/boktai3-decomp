@@ -1,7 +1,7 @@
 #include "engine/math/random.h"
 #include "bosses/sabata/sabata_position_effects.h"
 
-void SceneActors_InitConvergingParticles(struct SabataActorState *actor)
+void SceneActors_InitConvergingParticles(struct Sabata *actor)
 {
     struct ConvergingParticleGroup *group = &actor->convergingParticles;
     s32 index;
@@ -17,7 +17,7 @@ void SceneActors_InitConvergingParticles(struct SabataActorState *actor)
     group->ticks = 0;
 }
 
-void SceneActors_RemoveConvergingParticles(struct SabataActorState *actor)
+void SceneActors_RemoveConvergingParticles(struct Sabata *actor)
 {
     s32 index;
     for (index = 0; index < 4; index++)
@@ -38,7 +38,7 @@ static inline s32 scale(s32 v)
     return -((-v) >> 12);
 }
 
-void SceneActors_UpdateConvergingParticles(struct SabataActorState *actor)
+void SceneActors_UpdateConvergingParticles(struct Sabata *actor)
 {
     s32 count, index;
     if (!actor->convergingParticles.active)
@@ -74,7 +74,7 @@ static inline s32 random_value(void)
     return *(u16 *)((u8 *)gRandomTable + (gRandomIndex << 1));
 }
 
-void SceneActors_SpawnConvergingParticle(struct SabataActorState *actor,
+void SceneActors_SpawnConvergingParticle(struct Sabata *actor,
                                          struct ConvergingParticlePoint *pos)
 {
     if ((++actor->convergingParticles.ticks & 3) == 0) {
@@ -103,15 +103,15 @@ void SceneActors_SpawnConvergingParticle(struct SabataActorState *actor,
     }
 }
 
-void SabataPosition_SetOffsetPoint(struct SabataActorState *actor)
+void SabataPosition_SetOffsetPoint(struct Sabata *actor)
 {
-    actor->offsetPoint = actor->body.position;
+    actor->offsetPoint = actor->base.body.position;
     actor->offsetPoint.x -= 20;
     actor->offsetPoint.y += 330;
     actor->offsetPoint.z += 60;
 }
 
-void SceneActors_EmitRandomBursts(struct SabataActorState *actor)
+void SceneActors_EmitRandomBursts(struct Sabata *actor)
 {
     struct AnimSprite *graphics = &actor->graphics;
     struct ContactPackedVector size;
@@ -129,13 +129,13 @@ void SceneActors_EmitRandomBursts(struct SabataActorState *actor)
     }
 }
 
-int SabataPosition_BeginReaction(struct SabataActorState *actor, int kind, int damage)
+int SabataPosition_BeginReaction(struct Sabata *actor, int kind, int damage)
 {
-    struct SceneActorBody *body = &actor->body;
+    struct SceneActorBody *body = &actor->base.body;
     u32 mask;
     switch (kind) {
         case 0:
-            actor->vitality += damage;
+            actor->base.health += damage;
             actor->lastDamage = damage;
             Sabata_BeginCombatPhase(actor, 2);
             Sabata_TriggerVariant(actor, 1, 0, 0);
@@ -148,9 +148,9 @@ int SabataPosition_BeginReaction(struct SabataActorState *actor, int kind, int d
             actor->direction = body->direction + 0x80;
             break;
         case 1:
-            actor->direction = ((struct ActorDamageSource *)actor->damageTarget)->direction;
+            actor->direction = ((struct ActorDamageSource *)actor->base.players[0])->direction;
             mask = 2;
-            actor->flags |= mask;
+            actor->base.actionFlags |= mask;
             Sabata_TriggerVariant(actor, 1, 0, 3);
             Sabata_SetState(actor, 0xd);
             break;
@@ -158,10 +158,10 @@ int SabataPosition_BeginReaction(struct SabataActorState *actor, int kind, int d
     return 1;
 }
 
-s32 SabataPosition_TestPath(struct SabataActorState *actor, struct ContactPosition *destination)
+s32 SabataPosition_TestPath(struct Sabata *actor, struct ContactPosition *destination)
 {
-    if (Nav_IsPositionInMesh(actor->bounds, &actor->body.position, destination) &&
-        NavMesh_FindRoute(actor->bounds, &actor->body.position, destination))
+    if (Nav_IsPositionInMesh(actor->bounds, &actor->base.body.position, destination) &&
+        NavMesh_FindRoute(actor->bounds, &actor->base.body.position, destination))
         return 1;
     return 0;
 }

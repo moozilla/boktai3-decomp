@@ -884,136 +884,136 @@ addr,name,mode,confidence,source,notes
 08021BF8,SceneActors_ConfigureEffect,thumb,low,src-alias,
 08021D8C,SceneActors_SpawnAmbientParticle,thumb,low,src-alias,
 08021E38,SceneActors_ScriptSetEffects,thumb,low,src-alias,
-08021EA8,SceneActorGraphics_GetResourceId,thumb,low,src-alias,
-08021EB8,SceneActorGraphics_GetDefaultResourceId,thumb,low,src-alias,returns the constant fallback resource id 0x335 used when no dynamic id applies
-08021EC0,SceneActorGraphics_SelectResource,thumb,low,src-alias,
-08021F4C,SceneActorGraphics_OnDamageContact,thumb,low,src-alias,
-080221D8,SceneActorGraphics_InitBodyNoOp,thumb,low,src-alias,empty callback installed in the body-init table for variants that need no setup
-080221DC,SceneActorGraphics_InitializeBody,thumb,low,src-alias,
-0802229C,SceneActorGraphics_InitializeOverlay,thumb,low,src-alias,
-08022330,SceneActorGraphics_UpdateVariant,thumb,low,src-alias,
-08022404,SceneActorGraphics_OscillateScale,thumb,low,src-alias,
-08022468,SceneActorGraphics_GetEffectState,thumb,low,src-alias,"returns 4 if a global suspend flag is set, 0 if the sub-check at p+0x54 fails, else a table-driven status value"
-080224A4,SceneActorState_SetValueClampedWhenInactive,thumb,low,src-alias,"sets p->a to v, forcing 3 when the p->b flag is clear (0)"
-080224C4,SceneActorState_SetValueClampedWhenActive,thumb,low,src-alias,"sets p->a to v, forcing 3 when the p->b flag is set (1); mirrors SceneActorState_SetValueClampedWhenInactive's complementary check"
-080224E4,SceneActors_StartDisappearEffect,thumb,low,src-alias,configures the active actor's animation/position for a disappear sequence and plays its cue sounds; called by ContactActorPool_HideSlots
-08022590,SceneActors_RequestContactPoolClear,thumb,low,src-alias,requests a clear of the active actor's contact pool (p->contactPool) if one is set
-080225B4,SceneActors_AddHealthCost,thumb,low,src-alias,
-08022600,SceneActors_AddResourceCost,thumb,low,src-alias,
-08022624,SceneActors_FindPlayerInBox,thumb,low,src-alias,
-08022694,SceneActors_SpawnGrabParticles,thumb,low,src-alias,
-08022790,SceneActors_SpawnSparkBurst,thumb,low,src-alias,
-08022878,SceneActors_SpawnRadialBurst,thumb,low,src-alias,
-08022A48,SceneActors_SpawnAmbientParticlePair,thumb,low,src-alias,"spawns two ambient particles with angle/count/speed drawn from the shared RNG table, mirroring SceneActors_SpawnAmbientParticle"
-08022AF4,SceneActors_StopBackgroundFlash,thumb,low,src-alias,ends the actor's background flash effect (p->a) and clears its active flag (p->b); called from many actor command handlers
-08022B18,SceneActors_HandleDamageReaction,thumb,low,src-alias,
-08022D24,SceneActorState_StepTableByte,thumb,low,src-alias,
-08022D68,SceneActorState_StepTableByKind,thumb,low,src-alias,
-08022DBC,SceneActorState_SelectReactionPhase,thumb,low,src-alias,
-08022EA4,SceneActorState_SnapReactionPosition,thumb,low,src-alias,
-08022F88,SceneActors_DispatchCommands,thumb,low,src-alias,"kind 4 (scene actor) cutscene receiver: commands set state 2 with a sub-state, 2 places, 9 effect, 15/16 graphics variant, 25 background flash"
-080235F4,SceneActorState_AdvanceToState1A,thumb,low,src-alias,"flag-take state step: on TakeFlag sets state 0x1a and signals the pending trigger, else increments the wait counter"
-08023638,SceneActorState_AdvanceToState01,thumb,low,src-alias,"state step: when chk(p) returns 1 sets state 1 and signals the pending trigger, else increments the wait counter"
-0802367C,SceneActorState_AdvanceToState02,thumb,low,src-alias,"flag-take state step: on TakeFlag sets state 2 and signals the pending trigger, else increments the wait counter"
-080236C0,SceneActorState_Acknowledge,thumb,low,src-alias,
-08023720,SceneActorState_AdvanceToState1B,thumb,low,src-alias,"state step: on chk(p) sets state 0x1b, then signals the pending trigger if p->af else increments the wait counter"
-08023770,SceneActorState_AdvanceToState1C,thumb,low,src-alias,"state step: on chk(p) sets state 0x1c, then signals the pending trigger if p->af else increments the wait counter"
-080237C0,SceneActorState_Resume,thumb,low,src-alias,
-0802383C,SceneActorState_AdvanceToState1E,thumb,low,src-alias,"state step: on chk(p) sets state 0x1e and resets several fields, then signals the pending trigger if p->af else increments the wait counter"
-080238A8,SceneActorState_AdvanceToState23,thumb,low,src-alias,"state step: on chk(p) sets state 0x23, then signals the pending trigger if p->af else increments the wait counter"
-080238F8,SceneActorState_AdvanceToState24,thumb,low,src-alias,"state step: on chk(p) sets state 0x24, then signals the pending trigger if p->af else increments the wait counter"
-08023948,SceneActorState_AdvanceToState06,thumb,low,src-alias,"state step: on chk(p) sets state 6 and clears p->particle, then signals the pending trigger if p->af else increments the wait counter"
-080239A8,SceneActorState_AdvanceToState20,thumb,low,src-alias,"state step: on chk(p) sets state 0x20, then signals the pending trigger if p->af else increments the wait counter"
-080239F8,SceneActorState_AdvanceToState21,thumb,low,src-alias,"state step: on chk(p) sets state 0x21, then signals the pending trigger if p->af else increments the wait counter"
-08023A48,SceneActorState_Hold,thumb,low,src-alias,
-08023A98,SceneActorState_PlayAnimation17AndConsumeTrigger,thumb,low,src-alias,Plays animation 17 on entry and consumes the pending trigger when playback finishes
-08023AE8,SceneActorState_PlayAnimation19AndConsumeTrigger,thumb,low,src-alias,Plays animation 19 on entry and consumes the pending trigger when playback finishes
-08023B38,SceneActorState_PlayAnimation14ThenAdvance,thumb,low,src-alias,Plays animation 14 then enters phase 17 and consumes the pending trigger
-08023BA0,SceneActorState_PlayAnimation15AndConsumeTrigger,thumb,low,src-alias,Sets animation 15 and consumes the pending trigger on state entry
-08023BE4,SceneActorState_ResumeAfterAction,thumb,low,src-alias,
-08023C50,SceneActorState_PlayAnimation31AndConsumeTrigger,thumb,low,src-alias,Plays animation 31 on entry and consumes the pending trigger when playback finishes
-08023CA0,SceneActorState_PlayAnimation37ThenResume,thumb,low,src-alias,Plays animation 37 then resets the state to mode 2 and consumes the pending trigger
-08023D0C,SceneActorState_PlayAnimation39AndConsumeTrigger,thumb,low,src-alias,Plays animation 39 on entry and consumes the pending trigger when playback finishes
-08023D5C,SceneActorState_DispatchPhaseHandler,thumb,low,src-alias,Invokes the handler selected by the actor phase byte through a function table
-08023D78,SceneActorState_TryStartDeathOrFlaggedAction,thumb,low,src-alias,Checks depleted health and actor flags to start death or another flagged action
-08023E24,SceneActorState_WaitForDelayedAction,thumb,low,src-alias,Selects a variant idle animation then starts an eligible action after the actor delay
-08023EC0,SceneActorState_UpdateVariantActionPlayback,thumb,low,src-alias,Selects variant animation 3 or 4 and handles completion with a 60 tick delay
-08023F34,SceneActorState_PlayAnimation5ThenAdvance,thumb,low,src-alias,Plays animation 5 then resets the timer and enters phase 3
-08023F98,SceneActorState_EnterPhase6AndResetAnimation,thumb,low,src-alias,Enters phase 6 and invokes the actor callback with animation 9 before clearing animation and action flags
-08023FE8,SceneActorState_ScanForPlayerAhead,thumb,low,src-alias,
-0802429C,SceneActorState_PlayAnimation7ThenRecover,thumb,low,src-alias,Plays animation 7 while vulnerable then resets to idle with a conditional 90 tick delay
-08024334,SceneActorState_PlayAnimation8ThenRecover,thumb,low,src-alias,Plays animation 8 while vulnerable then resets to idle with a conditional 30 tick delay
-080243CC,SceneActorState_WaitThenCheckEscape,thumb,low,src-alias,
-08024440,SceneActorState_PlayAnimation10ThenRecover,thumb,low,src-alias,Plays animation 10 while vulnerable then resets to idle with a conditional 30 tick delay
-080244D8,SceneActorState_PlayAnimation11ThenRecover,thumb,low,src-alias,Plays animation 11 while vulnerable then resets to idle with a conditional 30 tick delay
-08024570,SceneActorState_PlayVariantAnimation12ThenRecover,thumb,low,src-alias,Selects animation 3 or 12 and either holds state 3 playback or returns to idle with a conditional 90 tick delay
-0802461C,SceneActorState_PlayVariantAnimation13ThenRecover,thumb,low,src-alias,Selects animation 3 or 13 and either holds state 3 playback or returns to idle with a conditional 150 tick delay
-080246C8,SceneActorState_StartContactPool,thumb,low,src-alias,
-08024774,SceneActorState_HoldAnimation15,thumb,low,src-alias,Sets animation 15 on entry and advances the elapsed counter without a completion transition
-080247AC,SceneActorState_UpdateLongRecovery,thumb,low,src-alias,Selects animation state 16 on entry and resets completed actions with a conditional 90-frame recovery timer; tentative recovery identity
-0802483C,SceneActorState_UpdateVariantRecovery,thumb,low,src-alias,
-08024944,SceneActorState_UpdateAction20Recovery,thumb,low,src-alias,Enables health checking and selects animation state 20; completion either retains that state or resets with a conditional 90-frame timer
-080249F0,SceneActorState_UpdateAction21Recovery,thumb,low,src-alias,Enables health checking and selects animation state 21; completion either retains that state or resets with a conditional 90-frame timer
-08024A9C,SceneActorState_UpdateAction22,thumb,low,src-alias,Consumes the action-entry flag to select animation state 22 and advances the action timer
-08024AD4,SceneActorState_UpdateShortRecovery,thumb,low,src-alias,Selects animation state 23 and resets completed actions with a conditional 30-frame recovery timer; tentative recovery identity
-08024B60,SceneActorState_WaitForFlagRelease,thumb,low,src-alias,Selects animation state 24 and resets the action with a conditional 30-frame timer when actor flag bit zero clears
-08024BEC,SceneActorState_UpdatePassiveAction,thumb,low,src-alias,Clears entry and completion flags on entry and advances the action timer without selecting an animation
-08024C10,SceneActorState_DispatchPrimaryAction,thumb,low,src-alias,Calls the primary action handler indexed by the actor action field at offset 0xAE
-08024C2C,SceneActorState_DispatchSecondaryAction,thumb,low,src-alias,Calls the alternate four-entry action table indexed by offset 0xAE; secondary is a tentative table identity
-08024C48,SceneActorState_UpdateActiveActions,thumb,low,src-alias,Dispatches primary actions unless the global pause bit or the actor death and interruption checks block them
-08024C84,SceneActorState_UpdateSecondaryActions,thumb,low,src-alias,Dispatches the action-reset stage that selects the secondary action table
-08024CA0,SceneActorState_UpdatePassiveActions,thumb,low,src-alias,Dispatches the action-reset stage that selects the third action table; passive is a tentative mode identity
-08024CBC,SceneActorState_UpdateActionController,thumb,low,src-alias,Clears the controller reset byte and dispatches one of three action modes using offset 0xAC
-08024CE0,SceneActorAnimation_UpdateDirectionalCallback,thumb,low,src-alias,Animation callback that updates facing and sequences 43 or 5 then clears variant scaling and invokes update or reset callbacks
-08024E18,SceneActorAnimation_UpdateEightDirectionCallback,thumb,low,src-alias,Animation callback that updates facing and eight-direction sequences 38 or 0 then invokes update or reset callbacks
-08024F2C,SceneActorAnimation_TransitionVariant,thumb,low,src-alias,
-080251C4,SceneActorAnimation_UpdateChargeApproach,thumb,low,src-alias,"Moves actor toward locked target using position/velocity helpers and picks a charge sound by distance, spawning trailing pool frames every 4 ticks."
-0802533C,SceneActorAnimation_UpdateLungeAttack,thumb,low,src-alias,"Locks facing to the target via atan2 then decelerates a forward dash over 64 ticks while decaying min/max scale, matching the reusable decel pattern n"
-08025550,SceneActorAnimation_UpdateHomingLunge,thumb,low,src-alias,"Drives a constant-speed approach toward the locked dest, snapping to it and finishing early if within range, else timing out at tick 159."
-08025714,SceneActorAnimation_UpdateRecoilSlide,thumb,low,src-alias,"Minimal tick-only handler that decelerates a short forward slide over 10 ticks with no animation/sound setup, the lightweight half of the shared decel"
-080257D0,SceneActorAnimation_UpdateChargeSlide,thumb,low,src-alias,"Starts a directional charge anim, decelerates over 20 ticks, and periodically spawns trailing pool frames until finishing at tick 60."
-0802592C,SceneActorAnimation_UpdatePlayerGrab,thumb,low,src-alias,Tentative: holds the tracked player; applies periodic health changes; and finishes after enough player facing changes
-08025CD4,SceneActorAnimation_UpdateSwingLight,thumb,low,src-alias,Plays a plain (non-directional) animation variant and finishes once the animation-done flag at +0x25d is set; pairs with the adjacent heavier swing ha
-08025D60,SceneActorAnimation_UpdateSwingHeavy,thumb,low,src-alias,"Same structure as the adjacent light-swing handler but selects the next sequence pair (61/23), finishing on the same animation-done flag."
-08025DEC,SceneActorAnimation_UpdateChargeShotRelease,thumb,low,src-alias,"Plays the charge animation then periodically spawns a ContactSwarm projectile with randomized spread direction, finishing after tick 40."
-08025FFC,SceneActorAnimation_UpdateImpactHazard,thumb,low,src-alias,Tentative: plays the impact cues and spawns a hazard on the source terrain level
-08026248,SceneActorAnimation_UpdateImpactFinish,thumb,low,src-alias,"Plays the hit animation with an effect/sound pair, clears per-action counters, and on completion resets scale and variant to end the action."
-0802634C,SceneActorAnimation_ResetActionState,thumb,low,src-alias,"No-tick cleanup entry that clears the action's counters and flag bits and calls reset(), used to drop back to a neutral state."
-08026398,SceneActorAnimation_UpdateImpactRelease,thumb,low,src-alias,"Variant of the impact finisher with no tick param: resets scale/variant up front, spawns its effect, and finishes once the animation-done flag is set."
-08026488,SceneActorAnimation_UpdateFlashWindup,thumb,low,src-alias,"Starts the flash-attack animation, randomizes a per-tick index while active, and triggers BackgroundFlash_BeginAppearance at tick 10 before finishing "
-0802667C,SceneActorAnimation_UpdateFlashPulse,thumb,low,src-alias,"Short handler that starts the directional anim, immediately re-applies it and spawns the flash effect, finishing after tick 30."
-08026780,SceneActorAnimation_UpdateFlashAlternating,thumb,low,src-alias,"Starts the flash animation and BackgroundFlash_BeginAlternating, spawning the flash effect once around the switchover tick and finishing on the animat"
-08026908,SceneActorAnimation_UpdateFlashAlternatingRepeat,thumb,low,src-alias,Near-duplicate of the alternating-flash handler that additionally recopies a saved field into +0x3c0 and clears +0x3b9 on restart.
-08026AA4,SceneActors_UpdateRouteProjectileAttack,thumb,low,src-alias,Plays an attack animation and periodically spawns route sprite projectiles ahead of the actor
-08026C38,SceneActors_UpdateTravelProjectileAttack,thumb,low,src-alias,Plays an attack animation and repeatedly launches steering travel actors toward the requested angle
-08026DE0,SceneActors_UpdateShrinkingReaction,thumb,low,src-alias,Reaction callback that selects directional graphics and reduces both scale bounds toward zero
-08026EB4,SceneActors_UpdateKnockbackReaction,thumb,low,src-alias,Reaction callback that reduces scale bounds and applies brief directional movement before finishing
-08026FF0,Count_UpdateSwayReaction,thumb,low,src-alias,Tentative: applies a timed hit sway and restores the directional callback
-08027214,SceneActors_UpdateDeathReaction,thumb,low,src-alias,
-080277B8,SceneActors_UpdateStationaryReaction,thumb,low,src-alias,Reaction callback that clears movement fields and resets scale bounds and variant
-08027824,SceneActors_UpdateDirectionalTurn,thumb,low,src-alias,Turns toward the saved angle in eight-unit steps while maintaining a directional animation
-0802797C,SceneActors_UpdateEightDirectionTurn,thumb,low,src-alias,Turns toward the saved angle while maintaining an eight-direction animation
-08027AD4,SceneActors_UpdateContractingShake,thumb,low,src-alias,Restores an anchor position and cycles cardinal velocities with decreasing amplitude for 32 ticks
-08027BF0,SceneActors_UpdateExpandingShake,thumb,low,src-alias,Restores an anchor position and cycles cardinal velocities with increasing amplitude for 32 ticks
-08027CF8,SceneActors_UpdateHazardAttack,thumb,low,src-alias,Plays an attack animation and creates an animated hazard at tick 16
-08027DAC,SceneActors_UpdateRestPose,thumb,low,src-alias,Maintains animation 37 facing the saved angle; rest pose interpretation is tentative
-08027E44,SceneActors_UpdateReleasePose,thumb,low,src-alias,Maintains directional animation 72 then switches to animation 5 when the release flag is set
-08027F08,SceneActors_UpdateSpecialPose,thumb,low,src-alias,Maintains animation 71 facing the saved angle; specific pose meaning remains tentative
-08027FA0,SceneActors_UpdateAnchoredReaction,thumb,low,src-alias,Saves the actor position on entry and maintains a directional reaction with reaction marker 6
-08028040,SceneActors_UpdateUnmirroredReaction,thumb,low,src-alias,Maintains an unmirrored reaction animation and sets reaction marker 8
-080280CC,SceneActors_UpdateSwarmAttack,thumb,low,src-alias,Periodically spawns contact swarm charges with randomized directions during an attack animation
-080282BC,SceneActors_UpdateBlinkReaction,thumb,low,src-alias,Runs an unmirrored reaction with a timed flag pattern and finishes after 60 ticks; blinking is tentative
-08028394,SceneActors_RunUnpausedState,thumb,low,src-alias,Clears the leading actor field and runs its state callback when global flag 4 is clear
-080283BC,SceneActors_TryApplyRequestedState,thumb,low,src-alias,State transition callback that validates state 1 through 40 and installs its handler while resetting execution fields
-08028414,SceneActors_SpawnDestructionParticles,thumb,low,src-alias,Emits two randomized particle bursts from the actor drawable; destruction role follows its surrounding controller
+08021EA8,Count_GetPaletteBank,thumb,low,src-alias,
+08021EB8,Count_GetDefaultPaletteBank,thumb,low,src-alias,returns the constant fallback resource id 0x335 used when no dynamic id applies
+08021EC0,Count_ResetPaletteBlend,thumb,low,src-alias,
+08021F4C,Count_OnHit,thumb,low,src-alias,
+080221D8,Count_OnAttackContact,thumb,low,src-alias,empty callback installed in the body-init table for variants that need no setup
+080221DC,Count_InitAttackCollider,thumb,low,src-alias,
+0802229C,Count_InitHitCollider,thumb,low,src-alias,
+08022330,Count_UpdateAttackColliderSize,thumb,low,src-alias,
+08022404,Count_UpdateHover,thumb,low,src-alias,
+08022468,Count_GetSunlight,thumb,low,src-alias,"returns 4 if a global suspend flag is set, 0 if the sub-check at p+0x54 fails, else a table-driven status value"
+080224A4,Count_RequestFloatingMove,thumb,low,src-alias,"sets p->a to v, forcing 3 when the p->b flag is clear (0)"
+080224C4,Count_RequestGroundMove,thumb,low,src-alias,"sets p->a to v, forcing 3 when the p->b flag is set (1); mirrors SceneActorState_SetValueClampedWhenInactive's complementary check"
+080224E4,Count_ReappearAt,thumb,low,src-alias,configures the active actor's animation/position for a disappear sequence and plays its cue sounds; called by ContactActorPool_HideSlots
+08022590,Count_RequestContactPoolClear,thumb,low,src-alias,requests a clear of the active actor's contact pool (p->contactPool) if one is set
+080225B4,Count_QueueDamage,thumb,low,src-alias,
+08022600,Count_QueueHeal,thumb,low,src-alias,
+08022624,Count_FindPlayerInBox,thumb,low,src-alias,
+08022694,Count_SpawnGrabParticles,thumb,low,src-alias,
+08022790,Count_SpawnSparkBurst,thumb,low,src-alias,
+08022878,Count_SpawnRadialBurst,thumb,low,src-alias,
+08022A48,Count_SpawnAmbientParticles,thumb,low,src-alias,"spawns two ambient particles with angle/count/speed drawn from the shared RNG table, mirroring SceneActors_SpawnAmbientParticle"
+08022AF4,Count_StopBackgroundFlash,thumb,low,src-alias,ends the actor's background flash effect (p->a) and clears its active flag (p->b); called from many actor command handlers
+08022B18,Count_OnDamage,thumb,low,src-alias,
+08022D24,Count_StepPattern,thumb,low,src-alias,
+08022D68,Count_StepPatternForFight,thumb,low,src-alias,
+08022DBC,Count_SelectAttack,thumb,low,src-alias,
+08022EA4,Count_PickGlideTarget,thumb,low,src-alias,
+08022F88,Count_DispatchCommands,thumb,low,src-alias,"kind 4 (scene actor) cutscene receiver: commands set state 2 with a sub-state, 2 places, 9 effect, 15/16 graphics variant, 25 background flash"
+080235F4,CountScript_Absent,thumb,low,src-alias,"flag-take state step: on TakeFlag sets state 0x1a and signals the pending trigger, else increments the wait counter"
+08023638,CountScript_FacePlayer,thumb,low,src-alias,"state step: when chk(p) returns 1 sets state 1 and signals the pending trigger, else increments the wait counter"
+0802367C,CountScript_FacePlayer8,thumb,low,src-alias,"flag-take state step: on TakeFlag sets state 2 and signals the pending trigger, else increments the wait counter"
+080236C0,CountScript_RiseOrLand,thumb,low,src-alias,
+08023720,CountScript_Turn,thumb,low,src-alias,"state step: on chk(p) sets state 0x1b, then signals the pending trigger if p->af else increments the wait counter"
+08023770,CountScript_Turn8,thumb,low,src-alias,"state step: on chk(p) sets state 0x1c, then signals the pending trigger if p->af else increments the wait counter"
+080237C0,CountScript_ShakeContract,thumb,low,src-alias,
+0802383C,CountScript_ShakeExpand,thumb,low,src-alias,"state step: on chk(p) sets state 0x1e and resets several fields, then signals the pending trigger if p->af else increments the wait counter"
+080238A8,CountScript_Anchored,thumb,low,src-alias,"state step: on chk(p) sets state 0x23, then signals the pending trigger if p->af else increments the wait counter"
+080238F8,CountScript_Unmirrored,thumb,low,src-alias,"state step: on chk(p) sets state 0x24, then signals the pending trigger if p->af else increments the wait counter"
+08023948,CountScript_Dash,thumb,low,src-alias,"state step: on chk(p) sets state 6 and clears p->particle, then signals the pending trigger if p->af else increments the wait counter"
+080239A8,CountScript_RestPose,thumb,low,src-alias,"state step: on chk(p) sets state 0x20, then signals the pending trigger if p->af else increments the wait counter"
+080239F8,CountScript_ReleasePose,thumb,low,src-alias,"state step: on chk(p) sets state 0x21, then signals the pending trigger if p->af else increments the wait counter"
+08023A48,CountScript_SpecialPose,thumb,low,src-alias,
+08023A98,CountScript_FlashWindup,thumb,low,src-alias,Plays animation 17 on entry and consumes the pending trigger when playback finishes
+08023AE8,CountScript_FlashAlternating,thumb,low,src-alias,Plays animation 19 on entry and consumes the pending trigger when playback finishes
+08023B38,CountScript_Vanish,thumb,low,src-alias,Plays animation 14 then enters phase 17 and consumes the pending trigger
+08023BA0,CountScript_Hidden,thumb,low,src-alias,Sets animation 15 and consumes the pending trigger on state entry
+08023BE4,CountScript_Reappear,thumb,low,src-alias,
+08023C50,CountScript_HazardAttack,thumb,low,src-alias,Plays animation 31 on entry and consumes the pending trigger when playback finishes
+08023CA0,CountScript_Blink,thumb,low,src-alias,Plays animation 37 then resets the state to mode 2 and consumes the pending trigger
+08023D0C,CountScript_SwarmAttack,thumb,low,src-alias,Plays animation 39 on entry and consumes the pending trigger when playback finishes
+08023D5C,CountScript_Dispatch,thumb,low,src-alias,Invokes the handler selected by the actor phase byte through a function table
+08023D78,Count_TryStartReaction,thumb,low,src-alias,Checks depleted health and actor flags to start death or another flagged action
+08023E24,CountAi_Wait,thumb,low,src-alias,Selects a variant idle animation then starts an eligible action after the actor delay
+08023EC0,CountAi_Glide,thumb,low,src-alias,Selects variant animation 3 or 4 and handles completion with a 60 tick delay
+08023F34,CountAi_DrawBack,thumb,low,src-alias,Requests move 5 (draw back) then enters the dash step
+08023F98,CountAi_BeginGrab,thumb,low,src-alias,Enters phase 6 and invokes the actor callback with animation 9 before clearing animation and action flags
+08023FE8,CountAi_Dash,thumb,low,src-alias,
+0802429C,CountAi_RecoilSlide,thumb,low,src-alias,Plays animation 7 while vulnerable then resets to idle with a conditional 90 tick delay
+08024334,CountAi_ChargeSlide,thumb,low,src-alias,Plays animation 8 while vulnerable then resets to idle with a conditional 30 tick delay
+080243CC,CountAi_Grab,thumb,low,src-alias,
+08024440,CountAi_SwingLight,thumb,low,src-alias,Plays animation 10 while vulnerable then resets to idle with a conditional 30 tick delay
+080244D8,CountAi_SwingHeavy,thumb,low,src-alias,Plays animation 11 while vulnerable then resets to idle with a conditional 30 tick delay
+08024570,CountAi_BatShot,thumb,low,src-alias,Selects animation 3 or 12 and either holds state 3 playback or returns to idle with a conditional 90 tick delay
+0802461C,CountAi_ImpactHazard,thumb,low,src-alias,Selects animation 3 or 13 and either holds state 3 playback or returns to idle with a conditional 150 tick delay
+080246C8,CountAi_VanishIntoSwarm,thumb,low,src-alias,
+08024774,CountAi_Hidden,thumb,low,src-alias,Sets animation 15 on entry and advances the elapsed counter without a completion transition
+080247AC,CountAi_Reappear,thumb,low,src-alias,Selects animation state 16 on entry and resets completed actions with a conditional 90-frame recovery timer; tentative recovery identity
+0802483C,CountAi_Flash,thumb,low,src-alias,
+08024944,CountAi_RouteShot,thumb,low,src-alias,Enables health checking and selects animation state 20; completion either retains that state or resets with a conditional 90-frame timer
+080249F0,CountAi_TravelShot,thumb,low,src-alias,Enables health checking and selects animation state 21; completion either retains that state or resets with a conditional 90-frame timer
+08024A9C,CountReaction_Shrink,thumb,low,src-alias,Consumes the action-entry flag to select animation state 22 and advances the action timer
+08024AD4,CountReaction_Knockback,thumb,low,src-alias,Selects animation state 23 and resets completed actions with a conditional 30-frame recovery timer; tentative recovery identity
+08024B60,CountReaction_Sway,thumb,low,src-alias,Selects animation state 24 and resets the action with a conditional 30-frame timer when actor flag bit zero clears
+08024BEC,CountReaction_Defeat,thumb,low,src-alias,Clears entry and completion flags on entry and advances the action timer without selecting an animation
+08024C10,CountAi_Dispatch,thumb,low,src-alias,Calls the primary action handler indexed by the actor action field at offset 0xAE
+08024C2C,CountReaction_Dispatch,thumb,low,src-alias,Calls the alternate four-entry action table indexed by offset 0xAE; secondary is a tentative table identity
+08024C48,Count_UpdateAiMode,thumb,low,src-alias,Dispatches primary actions unless the global pause bit or the actor death and interruption checks block them
+08024C84,Count_UpdateReactionMode,thumb,low,src-alias,Dispatches the action-reset stage that selects the secondary action table
+08024CA0,Count_UpdateScriptMode,thumb,low,src-alias,Dispatches the action-reset stage that selects the third action table; passive is a tentative mode identity
+08024CBC,Count_UpdateController,thumb,low,src-alias,Clears the controller reset byte and dispatches one of three action modes using offset 0xAC
+08024CE0,CountMove_FacePlayer,thumb,low,src-alias,Animation callback that updates facing and sequences 43 or 5 then clears variant scaling and invokes update or reset callbacks
+08024E18,CountMove_FacePlayer8,thumb,low,src-alias,Animation callback that updates facing and eight-direction sequences 38 or 0 then invokes update or reset callbacks
+08024F2C,CountMove_RiseOrLand,thumb,low,src-alias,
+080251C4,CountMove_Glide,thumb,low,src-alias,"Moves actor toward locked target using position/velocity helpers and picks a charge sound by distance, spawning trailing pool frames every 4 ticks."
+0802533C,CountMove_DrawBack,thumb,low,src-alias,Faces the player and slides backward for 64 frames (the wind-up before the dash; measured in the Lifeless Town fight)
+08025550,CountMove_Dash,thumb,low,src-alias,"Drives a constant-speed approach toward the locked dest, snapping to it and finishing early if within range, else timing out at tick 159."
+08025714,CountMove_RecoilSlide,thumb,low,src-alias,"Minimal tick-only handler that decelerates a short forward slide over 10 ticks with no animation/sound setup, the lightweight half of the shared decel"
+080257D0,CountMove_ChargeSlide,thumb,low,src-alias,"Starts a directional charge anim, decelerates over 20 ticks, and periodically spawns trailing pool frames until finishing at tick 60."
+0802592C,CountMove_Grab,thumb,low,src-alias,Tentative: holds the tracked player; applies periodic health changes; and finishes after enough player facing changes
+08025CD4,CountMove_SwingLight,thumb,low,src-alias,Plays a plain (non-directional) animation variant and finishes once the animation-done flag at +0x25d is set; pairs with the adjacent heavier swing ha
+08025D60,CountMove_SwingHeavy,thumb,low,src-alias,"Same structure as the adjacent light-swing handler but selects the next sequence pair (61/23), finishing on the same animation-done flag."
+08025DEC,CountMove_BatShot,thumb,low,src-alias,"Plays the charge animation then periodically spawns a ContactSwarm projectile with randomized spread direction, finishing after tick 40."
+08025FFC,CountMove_ImpactHazard,thumb,low,src-alias,Tentative: plays the impact cues and spawns a hazard on the source terrain level
+08026248,CountMove_Vanish,thumb,low,src-alias,"Plays the hit animation with an effect/sound pair, clears per-action counters, and on completion resets scale and variant to end the action."
+0802634C,CountMove_Hidden,thumb,low,src-alias,"No-tick cleanup entry that clears the action's counters and flag bits and calls reset(), used to drop back to a neutral state."
+08026398,CountMove_Reappear,thumb,low,src-alias,"Variant of the impact finisher with no tick param: resets scale/variant up front, spawns its effect, and finishes once the animation-done flag is set."
+08026488,CountMove_FlashWindup,thumb,low,src-alias,"Starts the flash-attack animation, randomizes a per-tick index while active, and triggers BackgroundFlash_BeginAppearance at tick 10 before finishing "
+0802667C,CountMove_FlashPulse,thumb,low,src-alias,"Short handler that starts the directional anim, immediately re-applies it and spawns the flash effect, finishing after tick 30."
+08026780,CountMove_FlashAlternating,thumb,low,src-alias,"Starts the flash animation and BackgroundFlash_BeginAlternating, spawning the flash effect once around the switchover tick and finishing on the animat"
+08026908,CountMove_FlashAlternating2,thumb,low,src-alias,Near-duplicate of the alternating-flash handler that additionally recopies a saved field into +0x3c0 and clears +0x3b9 on restart.
+08026AA4,CountMove_RouteShot,thumb,low,src-alias,Plays an attack animation and periodically spawns route sprite projectiles ahead of the actor
+08026C38,CountMove_TravelShot,thumb,low,src-alias,Plays an attack animation and repeatedly launches steering travel actors toward the requested angle
+08026DE0,CountMove_HitShrink,thumb,low,src-alias,Reaction callback that selects directional graphics and reduces both scale bounds toward zero
+08026EB4,CountMove_HitKnockback,thumb,low,src-alias,Reaction callback that reduces scale bounds and applies brief directional movement before finishing
+08026FF0,CountMove_HitSway,thumb,low,src-alias,Tentative: applies a timed hit sway and restores the directional callback
+08027214,CountMove_Defeat,thumb,low,src-alias,
+080277B8,CountMove_Absent,thumb,low,src-alias,Reaction callback that clears movement fields and resets scale bounds and variant
+08027824,CountMove_Turn,thumb,low,src-alias,Turns toward the saved angle in eight-unit steps while maintaining a directional animation
+0802797C,CountMove_Turn8,thumb,low,src-alias,Turns toward the saved angle while maintaining an eight-direction animation
+08027AD4,CountMove_ShakeContract,thumb,low,src-alias,Restores an anchor position and cycles cardinal velocities with decreasing amplitude for 32 ticks
+08027BF0,CountMove_ShakeExpand,thumb,low,src-alias,Restores an anchor position and cycles cardinal velocities with increasing amplitude for 32 ticks
+08027CF8,CountMove_HazardAttack,thumb,low,src-alias,Plays an attack animation and creates an animated hazard at tick 16
+08027DAC,CountMove_RestPose,thumb,low,src-alias,Maintains animation 37 facing the saved angle; rest pose interpretation is tentative
+08027E44,CountMove_ReleasePose,thumb,low,src-alias,Maintains directional animation 72 then switches to animation 5 when the release flag is set
+08027F08,CountMove_SpecialPose,thumb,low,src-alias,Maintains animation 71 facing the saved angle; specific pose meaning remains tentative
+08027FA0,CountMove_Anchored,thumb,low,src-alias,Saves the actor position on entry and maintains a directional reaction with reaction marker 6
+08028040,CountMove_Unmirrored,thumb,low,src-alias,Maintains an unmirrored reaction animation and sets reaction marker 8
+080280CC,CountMove_SwarmAttack,thumb,low,src-alias,Periodically spawns contact swarm charges with randomized directions during an attack animation
+080282BC,CountMove_Blink,thumb,low,src-alias,Runs an unmirrored reaction with a timed flag pattern and finishes after 60 ticks; blinking is tentative
+08028394,Count_RunMove,thumb,low,src-alias,Clears the leading actor field and runs its state callback when global flag 4 is clear
+080283BC,Count_StartRequestedMove,thumb,low,src-alias,State transition callback that validates state 1 through 40 and installs its handler while resetting execution fields
+08028414,Count_SpawnHitSparks,thumb,low,src-alias,Emits two randomized particle bursts from the actor drawable; destruction role follows its surrounding controller
 080284FC,Count_ApplyPendingDamage,thumb,low,src-alias,
 080287DC,Count_UpdateFrame,thumb,low,src-alias,
 080289FC,Count_UpdatePresentation,thumb,low,src-alias,Tentative: updates colliders; palette blending; visibility; camera tracking and ambient effects
 08028DDC,Count_DecrementBarrierCount,thumb,low,src-alias,Called from breakable_barrier's timer-expiry path to tick down a per-vampire counter at the shared actor's offset 0x384
 08028DFC,Count_GetBarrierCount,thumb,low,src-alias,
 08028E18,Count_TriggerBackgroundFlash,thumb,low,src-alias,Reads two script keywords to pick immediately between three BackgroundFlash_* effects on the vampire's handle
-08028E6C,Count_TryQueueCommand,thumb,low,src-alias,"Queues command 1 with a caller-supplied argument on the idle vampire task, gated by a frame-rate throttle; returns success"
-08028EC0,Count_QueueDefaultCommand,thumb,low,src-alias,Picks command 3/1/2 from the same two script keywords as Count_TriggerBackgroundFlash but defers it via the command/argument fields instead of actin
+08028E6C,Count_TryRequestFlash,thumb,low,src-alias,"Asks the Count for the alternating background flash (flashRequest 1) of the given length, unless one is pending or the engine is paused; called by a wireless-game item effect; returns success"
+08028EC0,Count_ScriptRequestFlash,thumb,low,src-alias,"Script command D968: asks the Count to stop (keyword s, flashRequest 3), alternate (h, 1) or start (2) the background flash, unless a request is pending"
 08028F24,Count_Update,thumb,low,src-alias,Init callback wired up by Count_Create via Task_SetCallbacks; runs the vampire's sprite/anim/collider setup helpers
 08028F48,Count_Destroy,thumb,low,src-alias,"Destroy callback wired up by Count_Create via Task_SetCallbacks; tears down the vampire's collider, anim and scene-actor entry"
 08028F78,Count_InitFromScript,thumb,low,src-alias,

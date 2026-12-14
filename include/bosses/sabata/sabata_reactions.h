@@ -5,10 +5,10 @@
 #include "engine/ram.h"
 
 /* Each event sequence step begins with a fresh frame counter. */
-static inline void Sabata_EnterSequenceStep(struct SabataActorState *actor, u8 step)
+static inline void Sabata_EnterSequenceStep(struct Sabata *actor, u8 step)
 {
-    actor->stateReset = step;
-    actor->pendingAction = 0;
+    actor->base.reactionPhase = step;
+    actor->base.reactionTimer = 0;
 }
 
 void SceneActors_StartEightDirectionAnimation(void *, void *, void *, int, int, int, int);

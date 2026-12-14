@@ -413,10 +413,10 @@
     "RouteSpriteActor_TickWandering",
     "RouteSpritePool_AllocateSlot",
     "RouteSpritePool_TryAllocateSlot",
-    "SceneActorState_UpdateAction20Recovery",
-    "SceneActorState_UpdateAction21Recovery",
-    "SceneActors_UpdateRouteProjectileAttack",
-    "SceneActors_UpdateTravelProjectileAttack",
+    "CountAi_RouteShot",
+    "CountAi_TravelShot",
+    "CountMove_RouteShot",
+    "CountMove_TravelShot",
     "SpriteGroup_Release",
     "SpritePool4_UpdateActive"
    ],
@@ -537,7 +537,7 @@
    "blob": "e6fd3d0432d043c3de531ce17b4620f5f5023f80",
    "content": "c4fc884bdc059e5f8ee473fc6b5bcda0f30c56ef50e2a1e443c9033f34833357",
    "linkCredited": [
-    "SceneActorAnimation_UpdateFlashAlternatingRepeat",
+    "CountMove_FlashAlternating2",
     "WirelessGameMenu_UpdateActiveRound"
    ],
    "reason": "Ledger 21 2026-12-10 (wk-ledger21): Linked play, scripted peer (DECISIONS row 21), credited only in that class (linkCredited). Rerun here (ROM OK, fresh port and stub builds, bank 0086): (a) port/include/rfu_peer.h, rfu_peer_exchange(peer, kind, sent) sees only the SIO32 word and answers as the adapter with the modeled EXE6 child (rfu-crossover-timeout); no RAM. (b) the same header in tools/emu/harness.c and port/include/hw.h. Replay on both engines matches (the restored build after the mutations). (c) without cablePeer: port 4174 of 4274 polls; first reviewed sample 2512 differs (scene 1656->1486, controllerActive 1->0, controllerOperation 23->0); with the peer all 63 samples match. (d) 3 stubs rerun here (3 shown, 0 stall, 0 not shown; the link lane's pairs all agree). (e) port-only BuildPeerRosterPacket: outcome-failed 2512 (rosterHeader); UpdateResultsDelay `> 120`: projection differs 3816; restored: match. Credited: 2 whose path and sampled effect rest on the local console, the adapter, presence, protocol acknowledgements or timing. Needs two consoles (row 21): 1, reasons in needsTwoConsoles. The not shown earn nothing.",
@@ -1278,11 +1278,11 @@
     "PlayerCue_Motion29B",
     "PlayerCue_StandVariant3",
     "PopInSprite_OnTaskDestroy",
-    "SceneActorState_AdvanceToState02",
-    "SceneActorState_HoldAnimation15",
-    "SceneActors_SpawnAmbientParticlePair"
+    "CountScript_FacePlayer8",
+    "CountAi_Hidden",
+    "Count_SpawnAmbientParticles"
    ],
-   "reason": "Ledger 12 2026-12-09 (wk-ledger12): bank 0026 (story 86, 6211) on the unchanged battery, button input only: into CD22 (trap, proc 6212) -> cutscene 38, story 87 in 6231; the Count's first half, which the story only lets Django lose (proc 6231 at story < 88: from frame 780 a check every 6 frames of life < max / 5, then the kneel and cutscene 39; the Count is placed by proc 6226 with -B 1, so SceneActorGraphics_OnDamageContact zeroes contact damage unless actionMode is 2, the Sol Trance learned in cutscene 39); cutscenes 39-40 (story 90; cutscene 40 step 4 command 21: phase 13 SceneActorState_Hold); the rematch with the Sol Trance (Count health 1000 -> 0 in six hits), cutscene 41 in 6211 (command 10: phase 8 AdvanceToState23; command 18: phase 20 PlayAnimation37ThenResume), story 92. Probe of the replay (port): through the first half the Count's kind is 1, actionMode 0, damageGuard 4, gPlayerEffectPendingCount 0, no area effect, health 1000; actionMode becomes 2 only at poll 7984 (cutscene 39). The play standard's storyLoss rule is accepted with an evidence table and a per-frame guard (DECISIONS row 16). Observer count-action-v1 reads the Count's task (list 8, destroy Count_Destroy 08028F48) live: health +0x94, actionAnimation +0xAA, mode +0xAC, index +0xAD, phase +0xAE, timer +0xC4, sequence +0xB8, plus scene, story and the cutscene step through the script-locals pointer; the mid-cutscene samples are fixed polls chosen from the unstubbed recording. Partial ledger: pass, ROM match, 1644 entries, 1,603 agreed; 29 new against the committed ledger. Stubs re-measured on a fresh stub build and cache (21 shown, all as the author reported: the three phase handlers outcome:animation@8546/13805/14469, the three reactions outcome:sequence@8557/13816/14480, PlayerCue_Motion11 projection@8345, ImpactFinish and StartContactPool @11687, the twelve bat-attack functions @12499 (the Count's height 512 -> 514 as he rises after the attack, both engines), SpawnDestructionParticles @12854); not shown (8, as reported): AdvanceToState02, HoldAnimation15, ContactActor_HideSlot, SetDirectionalSequence, UpdateDisplay, UpdateAwaitHide, SpawnAmbientParticlePair, PlayerCue_StandVariant3. The recipe would also move PlayerCue_Motion29B and PopInSprite_OnTaskDestroy from staged to ordinary; neither stub shows anything here (1 hit each), so they are withheld too.",
+   "reason": "Ledger 12 2026-12-09 (wk-ledger12): bank 0026 (story 86, 6211) on the unchanged battery, button input only: into CD22 (trap, proc 6212) -> cutscene 38, story 87 in 6231; the Count's first half, which the story only lets Django lose (proc 6231 at story < 88: from frame 780 a check every 6 frames of life < max / 5, then the kneel and cutscene 39; the Count is placed by proc 6226 with -B 1, so Count_OnHit zeroes contact damage unless actionMode is 2, the Sol Trance learned in cutscene 39); cutscenes 39-40 (story 90; cutscene 40 step 4 command 21: phase 13 CountScript_SpecialPose); the rematch with the Sol Trance (Count health 1000 -> 0 in six hits), cutscene 41 in 6211 (command 10: phase 8 AdvanceToState23; command 18: phase 20 PlayAnimation37ThenResume), story 92. Probe of the replay (port): through the first half the Count's kind is 1, actionMode 0, damageGuard 4, gPlayerEffectPendingCount 0, no area effect, health 1000; actionMode becomes 2 only at poll 7984 (cutscene 39). The play standard's storyLoss rule is accepted with an evidence table and a per-frame guard (DECISIONS row 16). Observer count-action-v1 reads the Count's task (list 8, destroy Count_Destroy 08028F48) live: health +0x94, actionAnimation +0xAA, mode +0xAC, index +0xAD, phase +0xAE, timer +0xC4, sequence +0xB8, plus scene, story and the cutscene step through the script-locals pointer; the mid-cutscene samples are fixed polls chosen from the unstubbed recording. Partial ledger: pass, ROM match, 1644 entries, 1,603 agreed; 29 new against the committed ledger. Stubs re-measured on a fresh stub build and cache (21 shown, all as the author reported: the three phase handlers outcome:animation@8546/13805/14469, the three reactions outcome:sequence@8557/13816/14480, PlayerCue_Motion11 projection@8345, ImpactFinish and StartContactPool @11687, the twelve bat-attack functions @12499 (the Count's height 512 -> 514 as he rises after the attack, both engines), SpawnDestructionParticles @12854); not shown (8, as reported): AdvanceToState02, HoldAnimation15, ContactActor_HideSlot, SetDirectionalSequence, UpdateDisplay, UpdateAwaitHide, SpawnAmbientParticlePair, PlayerCue_StandVariant3. The recipe would also move PlayerCue_Motion29B and PopInSprite_OnTaskDestroy from staged to ordinary; neither stub shows anything here (1 hit each), so they are withheld too.",
    "verdict": "pass"
   },
   "pilot-ancient-tree-earth-armor": {
@@ -1396,7 +1396,7 @@
     "RepeatedEffect_HandleContact",
     "SceneActorControl_UpdateTargetApproachPhase",
     "SceneActorPlacement_PlayVariantEventSound",
-    "SceneActorState_UpdateAction22",
+    "CountReaction_Shrink",
     "SceneArc_DestroyManager",
     "SceneArc_DestroySlot",
     "SceneArc_HandleCollision",
@@ -1602,9 +1602,9 @@
     "ContactActor_HideSlot",
     "ContactActor_SetDirectionalSequence",
     "ContactActor_UpdateAwaitHide",
-    "SceneActorState_HoldAnimation15"
+    "CountAi_Hidden"
    ],
-   "reason": "Ledger 13 2026-12-09 (wk-ledger13): bank 0013 (3238, story 53) on the unchanged battery, button input only, into 3247; the Count (step table kind 0, no story loss) starts his bat contact pool (SceneActorState_StartContactPool -> ContactActorPool_Start) while Django keeps clear; one bite (9 life, within the room budget: ContactActor_ApplyResourceContact -> SceneActors_AddResourceCost), the bats retreat, the Count is defeated (story 55). The bats' health side (ApplyHealthContact, AddHealthCost, RequestContactPoolClear) is not reached and not credited. Observer count-bats-v1 reads the Count task (list 8, destroy Count_Destroy 08028F48: health +0x94, resourceCostAccumulator +0x39C, healthCostAccumulator +0x3A0, healthCostBaseline +0x3A4, include/bosses/count/scene_graphics_actor.h) and the pool task (list 8, destroy ContactActorPool_Destroy 08043C24: state +0x18, clearRequested +0x1E, struct ContactActorPool) live. Samples 2178, 7820 (pool state 1, baseline 503), 7989 (resourceCost 9), 11378. Partial ledger: pass, ROM match, 1712 entries; against ledger 12 it newly credits 7 (the rematch recipe credits the other 13 of the author's 20). All 20 author stub claims reproduce on a fresh stub build and cache: 16 shown (AddResourceCost and ApplyResourceContact outcome:resourceCost@7989; StartContactPool and UpdateImpactFinish projection@7821; ContactActorPool_Start and the five ContactActor updates projection@7990; StartDisappearEffect, UpdateLongRecovery, ResetActionState, UpdateImpactRelease, HideSlots, UpdateRetreat projection@8609); not shown, withheld: HoldAnimation15 (697 hits), ContactActor_HideSlot (16), SetDirectionalSequence (11100), UpdateAwaitHide (283). ContactActor_UpdateDisplay is shown here (projection@7990) although the rematch withholds it.",
+   "reason": "Ledger 13 2026-12-09 (wk-ledger13): bank 0013 (3238, story 53) on the unchanged battery, button input only, into 3247; the Count (step table kind 0, no story loss) starts his bat contact pool (CountAi_VanishIntoSwarm -> ContactActorPool_Start) while Django keeps clear; one bite (9 life, within the room budget: ContactActor_ApplyResourceContact -> Count_QueueHeal), the bats retreat, the Count is defeated (story 55). The bats' health side (ApplyHealthContact, AddHealthCost, RequestContactPoolClear) is not reached and not credited. Observer count-bats-v1 reads the Count task (list 8, destroy Count_Destroy 08028F48: health +0x94, resourceCostAccumulator +0x39C, healthCostAccumulator +0x3A0, healthCostBaseline +0x3A4, include/bosses/count/scene_graphics_actor.h) and the pool task (list 8, destroy ContactActorPool_Destroy 08043C24: state +0x18, clearRequested +0x1E, struct ContactActorPool) live. Samples 2178, 7820 (pool state 1, baseline 503), 7989 (resourceCost 9), 11378. Partial ledger: pass, ROM match, 1712 entries; against ledger 12 it newly credits 7 (the rematch recipe credits the other 13 of the author's 20). All 20 author stub claims reproduce on a fresh stub build and cache: 16 shown (AddResourceCost and ApplyResourceContact outcome:resourceCost@7989; StartContactPool and UpdateImpactFinish projection@7821; ContactActorPool_Start and the five ContactActor updates projection@7990; StartDisappearEffect, UpdateLongRecovery, ResetActionState, UpdateImpactRelease, HideSlots, UpdateRetreat projection@8609); not shown, withheld: HoldAnimation15 (697 hits), ContactActor_HideSlot (16), SetDirectionalSequence (11100), UpdateAwaitHide (283). ContactActor_UpdateDisplay is shown here (projection@7990) although the rematch withholds it.",
    "verdict": "pass"
   },
   "pilot-lifeless-town-count-bats-strike": {
@@ -1614,9 +1614,9 @@
     "ContactActor_HideSlot",
     "ContactActor_SetDirectionalSequence",
     "ContactActor_UpdateAwaitHide",
-    "SceneActorState_HoldAnimation15"
+    "CountAi_Hidden"
    ],
-   "reason": "Ledger 14 2026-12-09 (wk-ledger14): bank 0013 (3238, story 53) on the unchanged battery, button input only, into 3247; Django swings at the Count's bats while the pool flies (ContactActor_ApplyHealthContact -> SceneActors_AddHealthCost; ContactActor_UpdateReaction puts a struck bat in state 5), the Count calls the bats back (SceneActors_RequestContactPoolClear -> ContactActorPool_RequestClear, lifetime 600), and is defeated (story 55). Observer count-bats-v2 reads the Count task (list 8, destroy Count_Destroy 08028F48: health +0x94, healthCost +0x3A0, baseline +0x3A4) and the pool task (list 8, destroy ContactActorPool_Destroy 08043C24: state +0x18, clearRequested +0x1E, lifetime +0x24, bat state +1 at stride 0x16C from +0x3C, struct ContactActorPool / ContactActor) live. Partial ledger: pass, ROM match, 1700 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: ApplyHealthContact and AddHealthCost (projection@7901), RequestContactPoolClear and ContactActorPool_RequestClear (projection@7999), UpdateReaction (projection@7996). The other 14 play16 listed are already credited by pilot-lifeless-town-count-bats (ledger 13). Not shown: SceneActorState_HoldAnimation15 (236 hits), ContactActor_HideSlot (16), SetDirectionalSequence (3776), UpdateAwaitHide (305): withheld, as in the two earlier bats recipes.",
+   "reason": "Ledger 14 2026-12-09 (wk-ledger14): bank 0013 (3238, story 53) on the unchanged battery, button input only, into 3247; Django swings at the Count's bats while the pool flies (ContactActor_ApplyHealthContact -> Count_QueueDamage; ContactActor_UpdateReaction puts a struck bat in state 5), the Count calls the bats back (Count_RequestContactPoolClear -> ContactActorPool_RequestClear, lifetime 600), and is defeated (story 55). Observer count-bats-v2 reads the Count task (list 8, destroy Count_Destroy 08028F48: health +0x94, healthCost +0x3A0, baseline +0x3A4) and the pool task (list 8, destroy ContactActorPool_Destroy 08043C24: state +0x18, clearRequested +0x1E, lifetime +0x24, bat state +1 at stride 0x16C from +0x3C, struct ContactActorPool / ContactActor) live. Partial ledger: pass, ROM match, 1700 entries. Fresh take of the segment: kept, quality pass, 0 damage, ROM replay match, input and observer samples identical to the recipe. Stubs on a fresh stub build with an empty stubtest cache reproduce every author claim exactly. Shown: ApplyHealthContact and AddHealthCost (projection@7901), RequestContactPoolClear and ContactActorPool_RequestClear (projection@7999), UpdateReaction (projection@7996). The other 14 play16 listed are already credited by pilot-lifeless-town-count-bats (ledger 13). Not shown: CountAi_Hidden (236 hits), ContactActor_HideSlot (16), SetDirectionalSequence (3776), UpdateAwaitHide (305): withheld, as in the two earlier bats recipes.",
    "verdict": "pass"
   },
   "pilot-lifeless-town-ghosts-in-sunlight": {
@@ -3170,7 +3170,7 @@
    "blob": "4e4c5fda7ad7943c81cb772c27ef466ad1e41e10",
    "content": "d7df859a6d2b5e92424c7ec6260f1d6c989d6e272654c245121c825afbb9ac19",
    "notShown": [
-    "SceneActorState_AdvanceToState02"
+    "CountScript_FacePlayer8"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"

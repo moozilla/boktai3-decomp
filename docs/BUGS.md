@@ -64,7 +64,7 @@ a real console.
 | N13 | `TutorialOtenko_BeginFadeAnimation` | 081E51A4 | NULL script cursor | staged only | none |
 | N14 | `PaletteTransition_UpdateChainWave` | 081D3C90 | out-of-range read | unknown | none: the GBA reads zeros |
 | N15 | `NidhoggrDuel_ApplyRequestedState` | 0802AAF4 | out-of-range table bound (18 admitted, 18 entries) | no | none |
-| N16 | `SceneActors_TryApplyRequestedState` | 080283BC | out-of-range table bound (40 admitted, 40 entries) | no (inferred) | none |
+| N16 | `Count_StartRequestedMove` | 080283BC | out-of-range table bound (40 admitted, 40 entries) | no (inferred) | none |
 | N17 | `Count_InitFromScript`, `Count_UpdateFrame`, `Sabata_InitFromScript` | 08028F78 | overlapping target slots and out-of-range writes | no (shipped count is 1) | none |
 | N18 | `Sabata_InitStateDispatch` | 0817F444 | out-of-range table bound (17 admitted, 17 entries) | no (inferred) | none |
 | N19 | `Hresvelgr_ApplyRequestedAction` | 081A1EA4 | out-of-range table bound (39 admitted, 39 entries) | no (inferred) | none in shipped play |
@@ -78,7 +78,7 @@ a real console.
 | A1 | `ActorController_UpdateDecayingVelocity` | 0818351C | shift of 32 or more | yes (verified) | none on GBA; desync on hosts that mask shifts |
 | A2 | `Kuro_UpdateJumpToTarget` | 081D1E78 | division by zero | staged only | none in shipped play (freeze on a real BIOS, inferred) |
 | I1 | `Sword_InitAttackComponents`, `Otenko_CreateFromScript`, `Mummy_InitCollision`, `AnimSprite_InitLinked` | 080F6F90 | uninitialized struct padding | yes | none: no reader |
-| I2 | `SceneActorState_ScanForPlayerAhead` | 08023FE8 | uninitialized grab-box heights | yes (inferred) | none: only x and z are compared |
+| I2 | `CountAi_Dash` | 08023FE8 | uninitialized grab-box heights | yes (inferred) | none: only x and z are compared |
 | I3 | `Dog_UpdateCollisionBounds` | 080DEA7C | wide attack collider has an uninitialized vertical extent | yes (inferred from the trail attack replay) | unknown |
 | I4 | `ActorPhase_UpdateTimedFlicker`, `ActorPhase_UpdateReverseFlicker` | 080F7868 | Axe flicker toggles an uninitialized flag | yes (inferred from ordinary forward flicker) | none: palette only |
 | I5 | `VanargandHead_InitFromScript` | 081F1C2C | the registered body copies unset stack coordinates | yes (verified in scene 6322) | target metrics use inherited coordinates |
@@ -187,6 +187,7 @@ a real console.
 | L55 | `PlayerCue_Motion7Variant7` | 0815B968 | in action modes 3-5 it runs `PlayerCue_Motion7Turn` and then overwrites what it set (missing `else` or `return`) | unknown (from the code only; no coverage) | none known |
 | L56 | `ActorMotion_SetKnockback` | 0811FCB4 | all three delta components use the x difference | no (from the code only: the collider that calls it is never inserted) | none |
 | L57 | `Player_BeginInterpolatedMovement` | 08159C0C | tests sequence 0x18 where the state it enters and its follow-ups use 0x19 | the function yes; the wrong case not seen (measured: three Ratatosk replays enter it in sequence 0x1D, where the test does no harm) | none known |
+| L58 | `Count_StepPattern` | 08022D24 | the Count's attack patterns have four rows of eight steps, but the row index is never written, so only row 0 runs | yes (measured: fight kind 0, 48 steps in Lifeless Town, always row 0) | none: rows 1-3 never play |
 
 ## Undefined return values
 
@@ -491,9 +492,9 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Reachable.** No: every writer of `requested` (the inline request helper and the direct
   stores in duel.c) passes a constant from 1 to 17. **Potential.** None.
 
-### N16. `SceneActors_TryApplyRequestedState` (080283BC): the Count's bound admits animation 40
+### N16. `Count_StartRequestedMove` (080283BC): the Count's bound admits animation 40
 
-* **Code.** In `src/bosses/count/SceneActors_TryApplyRequestedState.c`, the unsigned byte
+* **Code.** In `src/bosses/count/Count_StartRequestedMove.c`, the unsigned byte
   check `(u8)(actionAnimation - 1) <= 39` admits values 1 through 40. The table at 08604F08
   has 40 entries, including the unused index 0. The ROM subtracts 1 for the test, then
   indexes with the original byte.
@@ -766,14 +767,14 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Reachable.** Yes, at every creation. **Potential.** None: no reader of those halfwords was
   found, and patching them on the port changed nothing downstream.
 
-### I2. `SceneActorState_ScanForPlayerAhead` (08023FE8): grab-box heights are uninitialized
+### I2. `CountAi_Dash` (08023FE8): grab-box heights are uninitialized
 
-* **Code.** In `src/bosses/count/actor_graphics_and_basic_states.c`, the Count's grab scan
+* **Code.** In `src/bosses/count/count_controller.c`, the Count's grab scan
   initializes only the x and z of its local `min` and `max` bounds. The inlined
   `ProbeAdd` also reads and adds their y components.
 * **GBA (ROM instructions).** The loads at 080240BE and 080240EC read the uninitialized
   height halfwords. The sums stay in the stack boxes. Their only consumer,
-  `SceneActors_FindPlayerInBox` (08022624), compares x and z at offsets 0 and 4.
+  `Count_FindPlayerInBox` (08022624), compares x and z at offsets 0 and 4.
 * **Reachable (inferred).** Entry 3 of the Count's primary-action table runs the scan,
   and the branch needs `particleFlag == 1`. The reaction picker sets that flag when
   a kind other than 3 selects step value 2 at half health or lower. The kind-0 step
@@ -1868,14 +1869,14 @@ nothing happens.
   waypoint itself.
 * **Third copy (bugs10).** `RouteSpriteActor_PlanWanderPath` (0806D438,
   `src/scene/actor/route_sprite_actor/`), the wander path of the Count's route projectiles
-  (`RouteSpriteActor_Create`, called only from `SceneActors_UpdateRouteProjectileAttack`), builds
+  (`RouteSpriteActor_Create`, called only from `CountMove_RouteShot`), builds
   its 12 waypoints with the same curve: in the ROM loop the product at +0x220 (`h10 * tz`, tz =
   `target.z << 7`) and the unscaled `t3 - t2` at [sp+0x48] are added to x, y and z (+0x244/+0x248,
   +0x286/+0x28A, +0x2C0/+0x2C4), and tx multiplies the zero-filled start offset (+0x236). Its
   tangent is a radius-24 vector at a random angle (`RouteSpriteActor_TickWandering`), so near
   t = 1/3 x carries up to about 455 units of z's tangent and lacks up to 455 of its own.
   **Reachable: yes, only in Crossover Battle 2** (bugs11). The attack is the Count's action 20,
-  entered from phase 15, which `SceneActorState_SelectReactionPhase` picks for step value 5; only
+  entered from phase 15, which `Count_SelectAttack` picks for step value 5; only
   the kind-3 step table holds a 5, and only GCL 1656 (the wireless crossover round, `-B 3`)
   creates a kind-3 Count. The story Counts are `-B 0` or `-B 1`, which is why the three Count
   replays above never enter the planner. Measured with
@@ -2305,7 +2306,7 @@ nothing happens.
   frame 45 rather than 90. The proximity mine fires after `duration / 2` frames when the player
   stays away (Sabata's `delay 800`: 400 frames).
 * **Reachable.** Yes (verified for the warning). `AnimatedHazard_Create` (warning state) is
-  called by the Count boss (`SceneActors_UpdateHazardAttack`, `SceneActorAnimation_UpdateImpactHazard`)
+  called by the Count boss (`CountMove_HazardAttack`, `CountMove_ImpactHazard`)
   and `PileDriver_TickHazardSpawner` (the Count's purification only: the other vampires'
   pile drivers schedule other actions, `PileDriver_InitScheduledAction`);
   `AnimatedHazard_CreateProximity` by Sabata's combat state (`combat_states.c`, delay 800) and
@@ -2930,6 +2931,25 @@ nothing happens.
   seen.
 * **Reachable.** The function yes; the faulty case unknown (measured as above).
 * **Fix.** `#ifdef UBFIX`: `!= 0x19`.
+
+### L58. `Count_StepPattern` (08022D24): only the first row of each attack pattern runs
+
+* **Code.** `Count_StepPattern` reads `table[patternRow * 8 + patternColumn]` and advances only
+  the column, wrapping it at 8. The four tables `Count_StepPatternForFight` chooses from (one per
+  fight kind, script `B`) each hold 32 entries, four rows of eight. Nothing writes `patternRow`
+  (Count +0x3B0): no Count unit stores it, and `Task_Create`'s clear leaves it 0. So the Count
+  repeats the first eight steps of his table for the whole fight; for fight kind 0 that is bat
+  shot, bat shot, draw back and dash, draw back and dash, impact hazard, bat shot, impact hazard,
+  then the swarm or the flash. Rows 1 to 3 (with, for kind 0, other orders of the same attacks)
+  never play.
+* **GBA (measured).** Bank 0013, the movie of `pilot-lifeless-town-count` up to the arena, then the
+  player idle with life frozen: a probe on `Count_StepPattern` saw 48 steps over 15,000 frames,
+  row 0 every time, the column cycling 0 to 7, the steps 0, 0, 2, 2, 1, 0, 1, 4. A `watch` on
+  +0x3B0 saw only the BIOS clears when the task block was allocated. Fight kinds 1 to 3 (other
+  Count fights) were not run; the code is the same for them.
+* **Reachable.** Yes, every Count fight.
+* **Fix.** Unknown: the code does not say how the row was meant to be chosen (health, a timer or
+  at random). The tables' later rows are the evidence that one was.
 
 ## Checked, not bugs
 

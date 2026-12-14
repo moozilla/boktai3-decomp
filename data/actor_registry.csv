@@ -607,7 +607,7 @@ D852,08056A21,TerrainEdgeMarker_CreateManager
 D854,08073BA1,SceneActorContacts_Create
 D916,0822DC25,Inventory_SetEntryFromScript
 D935,08036911,Wireless_CreateController
-D968,08028EC1,Count_QueueDefaultCommand
+D968,08028EC1,Count_ScriptRequestFlash
 D972,08029799,Count_Create
 D9AE,08005779,PuzzleBlock_CreateTask
 D9B7,0815AA7D,ScriptActor_ClearTimedEventCounter
