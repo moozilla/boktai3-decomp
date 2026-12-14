@@ -980,26 +980,36 @@ destination is held by `GOLEM_FLAG_DESTINATION_SET`), `Golem_ClearDestinationFla
 
 | # | Behavior | Control installed | Leaves to |
 |---|---|---|---|
-| 0 | `Golem_BeginRoll` | `Golem_BeginRollWindup` (0x25) | stamina 120, align, then 1 |
-| 1 | `Golem_Roll` | `Golem_UpdateRolling` (0x23) | 2 at each cell; 3 when stamina is 0 or the target is lost/dazzled |
-| 2 | `Golem_DashOrRoll` | `Golem_UpdateDashWindup` (0x28) or rolling | 4 if `Golem_CanDash`, else 1 |
+| 0 | `Golem_BeginRoll` | `Golem_BeginRollWindup` (0x25), which goes on to `Golem_UpdateRollWindup` (0x22) | stamina 120, align, then 1 |
+| 1 | `Golem_Roll` | `Golem_UpdateRolling` (0x23); speed ramps up by 10 a frame | 7 on reaching the cell it rolls to, or when the target is dazzled (`Golem_BeginSlideStop`: slide 0x2B, −30 stamina); 2 after turning more than 31 off the roll line (`Golem_TurnAway`: 0x26, −10; 3 instead if that empties stamina); out of stamina mid-roll: state 3, phase 1 (chase or route) directly |
+| 2 | `Golem_DashOrRoll` | entered under `Golem_UpdateTurnStop` (0x26); then the dash windup (0x28) or rolling | 4 if `Golem_CanDash`, else 1 |
 | 3 | `Golem_EndRoll` | `Golem_UpdateRollStop` (0x27) | chase/route (state 3, phase 1) |
-| 4 | `Golem_WaitDashWindup` | dash windup | 5 after 120 frames |
-| 5 | `Golem_RunDash` | `Golem_UpdateDash` (0x29), speed 0x200 | 3 after 31 frames or on arrival; reports `dashHitId` to `targetQuery` |
-| 6 | `Golem_WindUpThenRoll` | windup | 1 |
-| 7 | `Golem_DashOrRecenter` | dash or recenter on the cell; costs 30 stamina | 4 / 1 |
-| 8 | `Golem_RecoilThenRoll` | `Golem_UpdateRecoil` | 1 |
+| 4 | `Golem_WaitDashWindup` | `Golem_UpdateDashWindup` (0x28) | 5 after 120 frames |
+| 5 | `Golem_RunDash` | `Golem_UpdateDash` (0x29), speed 0x200 | 3 after 31 frames or when the control ends (a hit ends it); reports `dashHitId` to `targetQuery` |
+| 6 | `Golem_WindUpThenRoll` | windup (0x22) | 1 |
+| 7 | `Golem_DashOrRecenter` | entered under `Golem_UpdateSlideToStop` (0x2B); costs another 30 stamina | 3 if the target is dazzled, or out of stamina with no dash; 4 if `Golem_CanDash`; 6 when within the cell's center; else roll to the center (1) |
+| 8 | `Golem_RecoilThenRoll` | `Golem_UpdateRecoil` (0x2A) | 1 |
 | 9 | `Golem_ArriveAndRestore` | arrival | chase route |
 
-Turning while rolling: a heading change of more than 31 from `previousHeading` costs 10
-stamina (`Golem_Roll`); a slide to a stop (`Golem_UpdateSlideToStop`) costs 30. Stop moves
-(`Golem_UpdateRollStop`, `Golem_UpdateTurnStop`) run `stopPhase` 0 slow down, 1 center on the
-cell, 2 wait `settleFrames`. The first zero-speed frame after arriving at a cell plays variant
-event sound 4 (`stopSoundPending`).
+So reaching a cell costs 60 stamina in all (30 for the slide, 30 in behavior 7) and a turn 10;
+from 120 a Golem rolls two cells, then dashes if its meter allows, else stops (behavior 3).
+Stop moves (`Golem_UpdateRollStop`, `Golem_UpdateTurnStop`) run `stopPhase` 0 slow down, 1
+center on the cell, 2 wait `settleFrames` (15 frames for the turn stop); the slide
+(`Golem_UpdateSlideToStop`) loses 0x10 speed a frame and ends 12 frames after stopping. The
+first zero-speed frame after arriving at a cell plays variant event sound 4
+(`stopSoundPending`).
+
+**Measured** (`pilot-ancient-tree-ivy-grab` cut at poll 4050, then 4,000 polls standing still;
+two Golems, variant 0; `probemem` on `Golem_OnUpdate`): roll 120 → turn 110 (behavior 2,
+control 0x26) → roll → cell reached (behavior 7 under 0x2B: 80, then 50) → windup (6) → roll →
+cell reached (20, then −10) with the meter at 400 → dash windup (4) for 121 frames → dash (5,
+0x29, speed 0x200) ended after 17 frames by contact with the player (meter +200, `dashHitId`
+set) → behavior 3 (0x27) → chase. `GOLEM_FLAG_HIT` was set by each hit and cleared by the next
+roll windup, which then lasted 3 frames instead of 69.
 
 #### Dash meter
 
-`Golem_FillDashMeter` (each cell of a roll, and in behavior 7): while the target (the partner
+`Golem_FillDashMeter` (behaviors 2 and 7: after each turn and each cell reached): while the target (the partner
 slot in co-op, `gEngineFlags & 0x4800`, else player 0) is not dazzled (status 0x20000) and
 motion flag 0x80 is set, add `(0x400000 - distance) >> 16`, capped at 400. Contacts
 (`Golem_OnAttackCollision`): head-on, during a dash (control 0x29) or when not rolling add 200
@@ -1018,7 +1028,7 @@ collapse), `Golem_UpdateDeath` / `Golem_UpdateRevival*` (animation 7, reform).
 | What | Value | Where |
 |---|---|---|
 | Starting / per-roll stamina | 0xA0 / 0x78 | `Golem_Init`, `Golem_BeginRoll`, `Golem_UpdateHitReaction` |
-| Turn / slide stamina cost | 10 / 30 | `Golem_Roll`, `Golem_UpdateSlideToStop`, `Golem_DashOrRecenter` |
+| Turn / cell-reached stamina cost | 10 / 30 + 30 | `Golem_TurnAway` and `Golem_BeginSlideStop` (inlines in `Golem_Roll`), `Golem_DashOrRecenter` |
 | Dash threshold | 400 (variant 0), 200 | `Golem_CanDash` |
 | Meter cap, contact gain | 400, +200 | `Golem_FillDashMeter`, `Golem_AddDashImpact` |
 | Dash speed, length | 0x200, 31 frames | `Golem_RunDash` |

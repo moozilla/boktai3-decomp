@@ -160,7 +160,9 @@ static inline void Golem_TurnAway(struct Golem *body)
     Golem_SetBehavior(body, GOLEM_BEHAVIOR_DASH_OR_ROLL);
 }
 
-static inline void Golem_Recover(struct Golem *body)
+/* Slide to a stop (control 0x2B) for 30 stamina, then decide in behavior 7. */
+
+static inline void Golem_BeginSlideStop(struct Golem *body)
 {
     body->stamina -= 30;
     body->slideDirection = body->previousHeading;
@@ -194,10 +196,10 @@ static inline s32 Golem_DifferenceHeading(const struct ContactPosition *v)
     return Math_Atan2(v->x, v->z);
 }
 
-/* Charge pursuit (tentative): slide back to recover when the target player is dazzled or the
- * charge reaches its end; turning more than 31 off the charge heading costs stamina
- * (Golem_TurnAway); out of stamina, restore control after a delay and chase the player or walk
- * back along the route. */
+/* Roll along the cell grid at the target. Reaching the cell it rolls to, or a dazzled target,
+ * ends in a slide (Golem_BeginSlideStop, behavior 7); turning more than 31 off the roll line
+ * costs 10 stamina (Golem_TurnAway, behavior 2); out of stamina, restore control after a delay
+ * and chase the player or walk back along the route. Measured (docs/subsystems/monsters.md). */
 
 void Golem_Roll(struct ChaseActor *actor)
 {
@@ -223,13 +225,13 @@ void Golem_Roll(struct ChaseActor *actor)
             goto route;
         if (IsDazzled(gPlayers[index])) {
             if (!(Golem_HasRouteFlag(body, 0x80000))) {
-                Golem_Recover(body);
+                Golem_BeginSlideStop(body);
                 return;
             }
         }
     } else if (IsDazzled(gPlayers[0])) {
         if (!(Golem_HasRouteFlag(body, 0x80000))) {
-            Golem_Recover(body);
+            Golem_BeginSlideStop(body);
             return;
         }
     }
@@ -250,7 +252,7 @@ route:
             if (headingError < 0)
                 headingError = -headingError;
             if (headingError <= 15 && distance <= 0xFFFE && body->speed > 199) {
-                Golem_Recover(body);
+                Golem_BeginSlideStop(body);
                 return;
             }
             {
@@ -292,7 +294,7 @@ route:
                 }
             }
         recover:
-            Golem_Recover(body);
+            Golem_BeginSlideStop(body);
             return;
         }
         Golem_Retarget(actor, body);
