@@ -1,5 +1,5 @@
 #include "ui/town/shop_control.h"
-void Shop_UpdateActionPrompt(struct ShopControlView *panel)
+void Shop_UpdateActionPrompt(struct Shop *panel)
 {
     switch (panel->mode) {
         case 4:
@@ -11,10 +11,10 @@ void Shop_UpdateActionPrompt(struct ShopControlView *panel)
                     default:
                         break;
                     case 1:
-                        SceneInput_SetGlyphPair(&panel->prompt, 0, 7);
+                        SceneInput_SetGlyphPair(&panel->modeGlyphs, 0, 7);
                         return;
                     case -1:
-                        SceneInput_SetGlyphPair(&panel->prompt, 0, 6);
+                        SceneInput_SetGlyphPair(&panel->modeGlyphs, 0, 6);
                         return;
                 }
             }
@@ -24,8 +24,8 @@ void Shop_UpdateActionPrompt(struct ShopControlView *panel)
         default:
             break;
         case 1:
-            SceneInput_SetGlyphPair(&panel->prompt, 0, 3);
+            SceneInput_SetGlyphPair(&panel->modeGlyphs, 0, 3);
             return;
     }
-    SceneInput_SetGlyphPair(&panel->prompt, 0, -1);
+    SceneInput_SetGlyphPair(&panel->modeGlyphs, 0, -1);
 }

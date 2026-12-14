@@ -1,5 +1,5 @@
 #include "ui/widgets/scene_input_navigation.h"
-u32 SceneInput_GetNavigationKeys(struct SceneInputGridView *grid)
+u32 SceneInput_GetNavigationKeys(struct SceneInputGrid *grid)
 {
     u32 pressed = gPadState[0].pressed & DPAD_ANY;
     if (pressed) {

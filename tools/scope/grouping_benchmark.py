@@ -35,7 +35,7 @@ CASES = [
     ("Otenko_EnterProjectedIdle", "npc/otenko/Otenko_EnterProjectedIdle", [32]),
     ("PileDriverRig_TickRise", "objects/pile_driver/PileDriverRig_TickRise", [26]),
     ("SceneActorRegistry_UpdateActors", "scene/actor/registry/SceneActorRegistry_UpdateActors", [33]),
-    ("TutorialOtenko_ConfigureInteractionChildFromScript", "ui/title/tutorial_otenko", [2288]),
+    ("TutorialOtenko_PlaceMarkerFromScript", "ui/title/tutorial_otenko", [2288]),
     ("DarkLoan_CreateHiddenDisplay", "ui/town/dark_loan", [726]),
 ]
 

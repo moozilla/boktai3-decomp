@@ -1,5 +1,5 @@
 #include "ui/town/shop_states.h"
-void Shop_BeginThirdSelection(struct ShopControlView *panel)
+void Shop_ResumeRearrangeAfterSwap(struct Shop *panel)
 {
     Shop_BeginActionSelection(panel, 3);
     panel->interactionFlags |= SHOP_UI_REDRAW_INFO;

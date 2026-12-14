@@ -5961,7 +5961,7 @@ def explain_regmove(wd, uid, gone, new, nm, at):
                   f" `u8` local (`u8 one = {kept[1]}; p->flags |= one; ... q->flags |= one;`): a promoted"
                   " variable, so the narrowed byte op reads its SImode register directly and cse leaves it a"
                   " register, while the byte load is a subreg regmove does not tie (README fact 54;"
-                  " TutorialOtenko_TryInteraction).")
+                  " TutorialOtenkoMarker_TryActivate).")
     # the same tie in other inlined copies of this code: same pattern up to register numbers
     shape = lambda r: re.sub(r"\(reg(/\w)*:(\w+) \d+\)", r"(reg:\2)", r or "")
     rowline = {}

@@ -1,5 +1,5 @@
 #include "ui/town/shop_control.h"
-void Shop_ConfirmAccessoryAction(struct ShopControlView *s)
+void Shop_ConfirmAccessoryAction(struct Shop *s)
 {
     switch (s->mode) {
         case 4:

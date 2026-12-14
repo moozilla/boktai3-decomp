@@ -2,12 +2,13 @@
 void Inventory_SortEquipment(u32);
 void Inventory_SortConsumables(u32);
 void GameState_SortAccessorySlots(u32);
-s32 Shop_TickResetConfirmation(struct ShopTail *p)
+s32 Shop_TickSortConfirmation(struct Shop *p)
 {
     s32 result;
     SceneInputPanel_HighlightPrompt(&p->display, p->highlight.colors);
-    result = SceneInput_TickChoice(&p->display.prompt, &p->display.widgetResource, &p->choiceState,
-                                   &p->choiceRepeat);
+    result =
+        SceneInput_TickChoice(&p->display.sprites[SCENE_PANEL_PROMPT], &p->display.widgetResource,
+                              &p->choiceSelection, &p->choiceBlink);
     if (result == 1) {
         Sound_PlaySong(0xDD);
         switch (p->category) {

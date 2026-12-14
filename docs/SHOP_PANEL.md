@@ -7,13 +7,17 @@ coverage have not been established.
 
 ## Layout and ownership
 
-`ShopPanel` embeds the input display prefix through `0x14E8`, then five
-groups of three comparison widgets with stride `0x120`. Text pointers appear at
-`1A8C` (equipment), `1A94` (items), and `1A98` (consumables). Page is at `1AB0`,
-the signed catalog view begins at `1AB3`, and selection is at `1BE7`.
-The catalog is a phase workspace: it overlaps the transition pair at
-`1AF0–1BE4`. Separate local views express the two uses; these are not independent
-simultaneously owned objects.
+One structure, `struct Shop` (`include/ui/town/shop.h`, 0x1D24 bytes, the task),
+holds the whole screen; it replaced nineteen per-phase views on 2026-12-14
+(see [subsystems/ui.md](subsystems/ui.md#shop)). `display` is a `SceneInputPanel`: the task
+header, resources, the drawable, and one array of 69 sprites indexed by
+`enum SceneInputPanelSprite` (inventory cells from 5, catalog cells from 21, equipped marks from
+41, comparison digits from 54). Text pointers are at `1A88`–`1A98`, the page at `1AB0`, the
+catalog (seven pages of eight signed ids) at `1AB3`, `destination` at `1AEC`, the flying pair at
+`1AF0`, the selection grid at `1BE4` (selection at `1BE7`), the mode glyph pair at `1C14`, and
+the script and callbacks at `1CF4`. The earlier note that the catalog overlaps the
+transition pair came from a 0x134-byte catalog; every reader indexes `page * 8 + 0..7`, so the
+catalog ends at `1AEB` and nothing overlaps.
 
 The first sixteen selections address owned slots. The next eight select the
 current catalog page. Grid rendering uses four columns, two catalog rows, and

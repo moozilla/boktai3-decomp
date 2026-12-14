@@ -1,11 +1,11 @@
 #include "global.h"
 #include "ui/widgets/scene_input_navigation.h"
 
-u32 Hud_MoveGridUp(struct SceneInputGridView *);
-u32 Hud_MoveGridDown(struct SceneInputGridView *);
-u32 Hud_MoveGridLeft(struct SceneInputGridView *);
-u32 Hud_MoveGridRight(struct SceneInputGridView *);
-u32 SceneInput_NavigateGridKeys(struct SceneInputGridView *grid, u32 keys)
+u32 Hud_MoveGridUp(struct SceneInputGrid *);
+u32 Hud_MoveGridDown(struct SceneInputGrid *);
+u32 Hud_MoveGridLeft(struct SceneInputGrid *);
+u32 Hud_MoveGridRight(struct SceneInputGrid *);
+u32 SceneInput_NavigateGridKeys(struct SceneInputGrid *grid, u32 keys)
 {
     u32 allowed = SceneInput_ReadRepeatingDirections(grid);
     if ((allowed & 0x40) && (keys & 0x40))

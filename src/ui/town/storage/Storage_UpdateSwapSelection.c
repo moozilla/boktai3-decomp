@@ -7,18 +7,18 @@ struct MenuPanel {
     u32 mode;
     u8 unknown1754[0xA];
     u8 clockMode, unknown175F;
-    struct SceneInputGridView grid;
+    struct SceneInputGrid grid;
 };
 s32 Anim_LoadKeyframe(void *, void *, u32, u32);
 s32 MenuPanel_FindEmptyOppositeHalf(struct MenuPanel *, u32);
 s32 MenuPanel_IsEntryAvailable(struct MenuPanel *, s32);
 s32 MenuPanel_IsEntryEmpty(struct MenuPanel *, s32);
-u32 SceneInput_NavigateGrid(struct SceneInputGridView *);
+u32 SceneInput_NavigateGrid(struct SceneInputGrid *);
 void Storage_BeginCategoryBrowse(struct MenuPanel *);
 void Storage_SetState(struct MenuPanel *, void (*)(struct MenuPanel *), u32);
 void Sound_PlaySong(u32);
 void Storage_RefreshSelectedItemDetails(struct MenuPanel *);
-void Storage_UpdateCursorPosition(struct SceneInputGridView *, void *);
+void Storage_UpdateCursorPosition(struct SceneInputGrid *, void *);
 void Storage_BeginSwapTransition(struct MenuPanel *);
 void Storage_UpdateItemTransition(struct MenuPanel *);
 static inline u8 distinctInventorySlots(s32 source, s32 destination)

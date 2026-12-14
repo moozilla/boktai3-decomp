@@ -1800,12 +1800,12 @@ Each was read from the compiler source and confirmed on a live draft.
    register alone. The byte load is a subreg there, which regmove does not tie, so the or copies
    `one` (fact 41's backward pass) and the second or ties into it. With the callback stored through
    a local in between (`void (*fn)(void *, void *) = F; q->fn = fn;`, whose literal then loads
-   first), TutorialOtenko_TryInteraction matched as `u8 one = 1; p->flags |= one; ...; q->flags |= one;`,
+   first), TutorialOtenkoMarker_TryActivate matched as `u8 one = 1; p->flags |= one; ...; q->flags |= one;`,
    and so did seven more 0xf5a state changes in src/ui/title/tutorial_otenko.c whose
    `register s32 mask asm("r0") = 1` flag pins went. The original's inline had the same spelling.
    `why` on such a tie prints this lever when the op's other operand is a small constant that is read
    again later. A related form: `lsls #24; ands #0x07000000; lsrs #24` is a masked u8 local,
-   `u8 d = value; d &= 7;` (TutorialOtenko_SetFacingAndIdle, where a pin on the shifted value went).
+   `u8 d = value; d &= 7;` (TutorialOtenko_HoverFacingFromScript, where a pin on the shifted value went).
 
 55. **cse does not merge a field address computed in an inline with the same address in the body.**
    The body reaches gcse with `(plus (reg p) (reg K))` for a large offset, but integrate.c folds the
@@ -1814,9 +1814,9 @@ Each was read from the compiler source and confirmed on a live draft.
    the reverse) computes `p + K` twice, as the ROM may show (`ldr r1, =0xF5A; adds r0, r4, r1`, then
    later `ldr r0, =0xF5A; adds r2, r4, r0`). Written out in the body, the second use reads the
    first address, which stays live in a low register between them, so reload takes another spill
-   register and later literal reloads rotate (TutorialOtenko_UpdateIdleWait: r3 joined the spill set, 24
+   register and later literal reloads rotate (TutorialOtenko_WaitIdle: r3 joined the spill set, 24
    insns). `p->savedPhase = p->phase; Actor_SetPhase(p, 5);` matched. The same inline also
-   reorders global allocation: in TutorialOtenko_BeginScriptedAnimationPhaseNine the body's address pseudo
+   reorders global allocation: in TutorialOtenko_VanishFromScript the body's address pseudo
    (7 refs over 26 insns) outranked the controller g for r4, and with `Actor_SetState(g, 3, 9)` it
    did not.
 
@@ -1969,7 +1969,7 @@ Each was read from the compiler source and confirmed on a live draft.
    writes the constant's register (`ands r0, r1; strb r0`). Reading through the union
    (`control.raw = c->control; ... c->control = control.raw & ~mask;`) keeps the result in the
    constant's register, with no other change. Type and operand-order sweeps of the plain local
-   don't. It matched child_take (four callers) and TutorialOtenko_HideAndResetChildren's
+   don't. It matched child_take (four callers) and TutorialOtenko_Hide's
    `child->flags = reset | control.raw` (src/ui/title/tutorial_otenko.c), both pins removed.
 
 67. **The reverse of fact 61: a `u16 x[] = {0}` set first keeps the SI zero for a later byte
@@ -1979,7 +1979,7 @@ Each was read from the compiler source and confirmed on a live draft.
    long-lived zero first (r4) and the halfword's zero second (r2). Declaring
    `u16 initialPhase[] = {0};` first (a one-element u16 array is an HImode register) gives the
    halfword store its own HImode zero, and the byte store keeps the SI one. This matched
-   TutorialOtenko_UpdateProjectedEntryAnimation and its Silent twin without pins. Declaring the array
+   TutorialOtenko_AppearAtMarker and its Silent twin without pins. Declaring the array
    second doesn't help, and neither does a u8 array.
 68. **cse's `(set REG0 REG1)` rewrite, and how a Thumb two-operand subtract undoes it.** When an
    insn copies REG1 into REG0 and REG0 is the head of its equivalence class, cse.c (about line

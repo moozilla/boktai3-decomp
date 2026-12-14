@@ -1,5 +1,5 @@
 #include "ui/town/shop_control.h"
-void Shop_BeginActionSelection(struct ShopControlView *panel, s32 mode)
+void Shop_BeginActionSelection(struct Shop *panel, s32 mode)
 {
     panel->interactionFlags = SHOP_UI_REDRAW_GRID | SHOP_UI_DESCRIPTION | SHOP_UI_CURSOR;
     switch (mode) {

@@ -1,6 +1,6 @@
 #include "ui/widgets/scene_input_navigation.h"
 
-u32 SceneInput_ReadRepeatingDirections(struct SceneInputGridView *s)
+u32 SceneInput_ReadRepeatingDirections(struct SceneInputGrid *s)
 {
     if (gPadState[0].pressed & DPAD_ANY) {
         s->repeatTimer = 0;

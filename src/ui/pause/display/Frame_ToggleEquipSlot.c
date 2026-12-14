@@ -8,7 +8,7 @@ s32 Frame_GetAction(s32);
 s32 Frame_IsInventorySlotEquipped(s32);
 void Sound_PlaySong(u32);
 
-s32 Frame_ToggleEquipSlot(struct SceneInputGridView *grid)
+s32 Frame_ToggleEquipSlot(struct SceneInputGrid *grid)
 {
     s32 buf[8];
     s32 slot, i, n, sel;

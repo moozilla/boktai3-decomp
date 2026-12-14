@@ -1,9 +1,9 @@
 #include "global.h"
 #include "ui/widgets/scene_input_navigation.h"
 
-s8 Hud_GetGridSelection(struct SceneInputGridView *);
+s8 Hud_GetGridSelection(struct SceneInputGrid *);
 
-void Hud_SetGridPosition(struct SceneInputGridView *grid, u8 x, u8 y)
+void Hud_SetGridPosition(struct SceneInputGrid *grid, u8 x, u8 y)
 {
     grid->cursorX = x;
     grid->cursorY = y;

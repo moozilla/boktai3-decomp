@@ -2,7 +2,7 @@
 // map; pick the item shop (R twice), walk to the counter and talk to Lita. In the
 // shop, the move icon (second in the mode column) swaps the first and fourth bag items
 // (Shop_ClassifyItemMove, Shop_BeginItemSwapPair), B backs out of a picked slot
-// (Shop_BeginAlternateItemSelection), and the discard icon (fourth) throws the
+// (Shop_ResumeRearrangeSelection), and the discard icon (fourth) throws the
 // first item away (Shop_BeginItemRemoveMove). Then B leaves the shop.
 // Reviewed: the first bag slot (observer san-miguel-storage-v1, GameState +0xA0 and
 // +0xCE) in the shop's entry room before and after.

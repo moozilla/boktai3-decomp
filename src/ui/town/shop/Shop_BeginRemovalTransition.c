@@ -1,5 +1,5 @@
 #include "ui/town/shop_states.h"
-void Shop_BeginRemovalTransition(struct ShopControlView *panel)
+void Shop_BeginRemovalTransition(struct Shop *panel)
 {
     panel->interactionFlags = 0x80;
     switch (panel->category) {

@@ -8,7 +8,7 @@ s32 Lens_GetInventorySlot(s32);
 s32 Lens_IsInventorySlotEquipped(s32);
 void Sound_PlaySong(u32);
 
-void Lens_ToggleEquipSlot(struct SceneInputGridView *grid)
+void Lens_ToggleEquipSlot(struct SceneInputGrid *grid)
 {
     s32 buf[8];
     s32 slot, i, n, sel;

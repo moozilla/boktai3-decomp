@@ -1,5 +1,5 @@
 #include "ui/widgets/scene_input_navigation.h"
-u32 SceneInput_NavigateGrid(struct SceneInputGridView *grid)
+u32 SceneInput_NavigateGrid(struct SceneInputGrid *grid)
 {
     u32 keys = SceneInput_GetNavigationKeys(grid);
     switch (keys & 0xC0) {

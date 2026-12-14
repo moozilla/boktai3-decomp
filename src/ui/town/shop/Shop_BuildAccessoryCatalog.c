@@ -1,7 +1,7 @@
 #include "ui/town/shop_catalog.h"
 static const s8 sShopAccessoryCatalogKinds[] = {0,  1,  11, 14, 15, 16, 17, -1,
                                                 27, 28, 29, 30, 38, 39, 40, 41};
-void Shop_BuildAccessoryCatalog(struct ShopScriptCatalog *p)
+void Shop_BuildAccessoryCatalog(struct Shop *p)
 {
     s32 page;
     s32 i;

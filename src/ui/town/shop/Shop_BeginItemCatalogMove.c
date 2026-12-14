@@ -1,16 +1,16 @@
 #include "ui/town/shop_actions.h"
 #include "system/game_state/game_state.h"
 u32 Selection_GetDisplayFrame(s32);
-void Shop_BeginItemCatalogMove(struct ShopActionView *panel)
+void Shop_BeginItemCatalogMove(struct Shop *panel)
 {
     struct ContactPosition starts[2], targets[2];
     u32 enabled[2], frames[2], attributes[2];
     enabled[0] = 1;
-    frames[0] =
-        Selection_GetDisplayFrame(panel->catalog[panel->savedSelection - 16 + panel->page * 8]);
+    frames[0] = Selection_GetDisplayFrame(
+        panel->catalog[panel->grid.savedSelection - 16 + panel->page * 8]);
     attributes[0] = 0x373;
-    SceneInput_GetGridPosition(&starts[0], panel->savedSelection);
-    SceneInput_GetGridPosition(&targets[0], panel->selection);
+    SceneInput_GetGridPosition(&starts[0], panel->grid.savedSelection);
+    SceneInput_GetGridPosition(&targets[0], panel->grid.selection);
     enabled[1] = 0;
     frames[1] = 0x151;
     attributes[1] = 0x373;
@@ -20,7 +20,7 @@ void Shop_BeginItemCatalogMove(struct ShopActionView *panel)
     targets[1].x = 0;
     targets[1].y = 0;
     targets[1].z = 0;
-    SceneInput_BeginPairTransition(&((struct ShopTransitionView *)panel)->pair, enabled, starts,
-                                   targets, frames, attributes, 12);
+    SceneInput_BeginPairTransition(&panel->transition, enabled, starts, targets, frames, attributes,
+                                   12);
     Sound_PlaySong(0x38A);
 }

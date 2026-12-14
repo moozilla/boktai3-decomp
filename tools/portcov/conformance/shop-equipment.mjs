@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { compare, loadMovie, playPort, playRom, verifySamples } from './movie.mjs';
 
-const SELECT = 0x0806158c; // Shop_BeginMoveSelection
+const SELECT = 0x0806158c; // Shop_BeginTradeSelection
 const PURCHASE = 0x080607b0; // Shop_BeginEquipmentCatalogMove
 const SALE = 0x08060660; // Shop_BeginEquipmentSpecialMove
 const PAIR = 0x0805e484; // SceneInput_BeginPairTransition

@@ -1,13 +1,12 @@
 #include "ui/town/shop_control.h"
-s32 Shop_ClassifyEquipmentAction(struct ShopControlView *panel)
+s32 Shop_ClassifyEquipmentAction(struct Shop *panel)
 {
     s32 result;
     if (panel->grid.selection > 15) {
         s32 entry;
         result = 1;
         {
-            u8 raw = ((struct ShopCatalogView *)panel)
-                         ->entries[panel->grid.selection - 16 + (panel->page << 3)];
+            u8 raw = panel->catalog[panel->grid.selection - 16 + (panel->page << 3)];
             entry = (s8)raw;
         }
         if (entry == 255 || entry < 0 ||

@@ -14,7 +14,7 @@ struct StorageBrowse {
     u8 category;
     u8 unknown1755[3];
     u8 categoryKinds[8];
-    struct SceneInputGridView grid;
+    struct SceneInputGrid grid;
     u8 slots[32];
     u8 unknown17B0[0x14];
     u8 choiceRepeat;

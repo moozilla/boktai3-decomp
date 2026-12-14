@@ -73,7 +73,7 @@ def main():
                        env=env, input=json.dumps(recipe), text=True, check=True, timeout=60)
         result = json.loads((out / 'measurement.json').read_bytes())
         assert result['kind'] == 'staged-on-both' and result['rom']['status'] == 'match'
-        assert 0x081E9D84 in result['rom']['entries']  # TutorialOtenko_UpdateController
+        assert 0x081E9D84 in result['rom']['entries']  # TutorialOtenko_Update
         rom = out / 'rom'
         check_body_intersection(result, manifest, rom)
         expected = (rom / 'portcov-expected.bin').read_bytes()

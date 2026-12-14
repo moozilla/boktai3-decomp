@@ -1,5 +1,5 @@
 #include "ui/widgets/scene_input.h"
-void SceneInput_InitGlyphPair(struct SceneInputPair *pair)
+void SceneInput_InitGlyphPair(struct SceneInputGlyphPair *pair)
 {
     struct ContactPosition position;
     struct AnimSpriteResource *resource = ScriptProc_Start(0xCB05, 0x530D);

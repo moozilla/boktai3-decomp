@@ -1,5 +1,5 @@
 #include "ui/town/shop_panel.h"
-void Shop_PopulateEquipmentGrid(struct ShopPanel *panel)
+void Shop_PopulateEquipmentGrid(struct Shop *panel)
 {
     s32 column;
     s32 nextRow;
@@ -9,9 +9,11 @@ void Shop_PopulateEquipmentGrid(struct ShopPanel *panel)
     s32 row;
     s32 slot;
     s32 kind;
-    AnimSprite_SelectGlyph(&panel->display.heading, &panel->display.widgetResource, 0x65);
+    AnimSprite_SelectGlyph(&panel->display.sprites[SCENE_PANEL_HEADING],
+                           &panel->display.widgetResource, 0x65);
     row = 0;
-    flagsBase = ((struct ShopFlagsView *)(void *)panel)->widgets;
+    /* The flags word of each panel sprite, stepped as an array of sprite-sized records. */
+    flagsBase = (void *)&panel->display.sprites[0].flags;
     rowBytes = 0;
     do {
         struct AnimSprite *animSprite;
@@ -19,7 +21,7 @@ void Shop_PopulateEquipmentGrid(struct ShopPanel *panel)
         column = 0;
         rowSlot = row * 4;
         {
-            struct AnimSprite *base = panel->display.primary;
+            struct AnimSprite *base = &panel->display.sprites[SCENE_PANEL_INVENTORY];
             animSprite = (void *)(rowBytes + (u32)base);
         }
         flagIndex = rowSlot + 5;
@@ -51,7 +53,7 @@ void Shop_PopulateEquipmentGrid(struct ShopPanel *panel)
         flagIndex = rowSlot + 21;
         offset = ((row << 3) + rowSlot) << 5;
         {
-            struct AnimSprite *base = panel->display.secondary;
+            struct AnimSprite *base = &panel->display.sprites[SCENE_PANEL_CATALOG];
             animSprite = (void *)(offset + (u32)base);
         }
         do {
@@ -74,7 +76,8 @@ void Shop_PopulateEquipmentGrid(struct ShopPanel *panel)
     }
     {
         const s16 *materials = gGameState->equippedSlots;
-        struct ContactPosition *position = &panel->display.digits[0].position;
+        struct ContactPosition *position =
+            &panel->display.sprites[SCENE_PANEL_EQUIPPED_MARKS].position;
         struct ShopWidgetFlags *entry = &flagsBase[41];
         s32 i;
         for (i = 0; i < 8; i++) {

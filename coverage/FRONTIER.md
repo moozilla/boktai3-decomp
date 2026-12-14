@@ -340,11 +340,11 @@ TSV group `needs real play / Pursuing actor / unattributed`.
 ### 35. Tutorial Otenko Ensure Controller · 8 candidates
 
 Scene actors and NPCs / Actor animation controller (tentative). Near a save.
-`auto/tutorial-1480-otenko-curve` entered `TutorialOtenko_EnsureController` on both engines with agreement through poll 2,244.
+`auto/tutorial-1480-otenko-curve` entered `TutorialOtenko_GetOrCreate` on both engines with agreement through poll 2,244.
 Start with `bank/0000` and reach scene 2201. Route `2201`.
 Use the native menu or story trigger for registry key `8AAB` and record the inputs that select the missing path.
 Recorded GCL procedures `1482`.
-Entries to check include `TutorialOtenkoPalette_UpdateFade` (081E3550), `TutorialOtenko_OnControllerIdle` (081E5604), `TutorialOtenko_OnAnimationNoOp` (081E8370), `TutorialOtenko_UpdateFinishingAnimation` (081E9574).
+Entries to check include `TutorialOtenkoPalette_UpdateFade` (081E3550), `TutorialOtenkoMarker_Idle` (081E5604), `TutorialOtenko_ExpressionNone` (081E8370), `TutorialOtenko_Vanish` (081E9574).
 TSV group `near a save / Actor animation controller (tentative) / 8AAB`.
 
 ### 36. Ratatosk · 8 candidates
