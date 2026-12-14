@@ -57,7 +57,7 @@ static inline u8 TestContext(struct Vorn *context, u32 mask, u16 **out)
 
 static inline u8 active(struct Vorn *p)
 {
-    u32 mask = 1;
+    u32 mask = VORN_RUN_WITH_ITEM;
     if (p->runFlags & mask)
         return 1;
     return 0;
@@ -68,9 +68,9 @@ static inline u32 blocked(struct ChaseActor *p)
     return SceneActorContact_MotionFlags(p, 0xe33f);
 }
 
-static inline u8 ContextFlags(u8 *p, u32 mask, u16 **out)
+static inline u8 ContextFlags(struct Vorn *p, u32 mask, u16 **out)
 {
-    u16 *field = (void *)(p + 0x6D4);
+    u16 *field = &p->runFlags;
     u32 value = *field & mask;
     *out = field;
     if (value)
