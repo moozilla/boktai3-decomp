@@ -16,7 +16,7 @@ void CentipedeBody_InitSegmentAnimations(struct ChaseActor *actor, s32 animId, u
     s32 first, i, phase;
 
     body->segmentCount = 4;
-    body->spreadStage = body->segmentCount;
+    body->remainingSegments = body->segmentCount;
     body->pendingImpulse = 0x7fffffff;
     body->healthPerSegment = Div((s16)actor->base.health, body->segmentCount + 1);
     first = 0;

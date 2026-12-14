@@ -15,7 +15,7 @@ void CentipedeBody_ConvergeReactionMotion(struct ChaseActor *actor)
         SceneActorChase_SetMotionFlags(actor, 0x20);
         ActorStatus_ClearMotionFlags(actor, 1);
         segments = Div(actor->base.health, trail->healthPerSegment);
-        for (; segments < trail->spreadStage; segments++)
+        for (; segments < trail->remainingSegments; segments++)
             Centipede_RemoveLastSegment(actor);
     }
     SceneActorStagger_EnableMovementEffects(actor);

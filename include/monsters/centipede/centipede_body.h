@@ -44,7 +44,7 @@ struct TentacleBody {
     u8 unknown8DC[8];
     u16 routeMotionTimer;
     u16 releaseFrame;
-    u8 wanderAttempts, wanderDirection, spreadStage, healthPerSegment;
+    u8 wanderAttempts, wanderDirection, remainingSegments, healthPerSegment;
     s32 pendingImpulse;
     struct TentacleAnimationSegment *impulseSegment;
     u16 pulseSoundDelay; /* frames before the recovery pulse sound starts (Centipede_UpdateRecoveryPace) */

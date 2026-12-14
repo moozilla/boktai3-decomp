@@ -14,13 +14,13 @@ void Centipede_RemoveAllSegments(struct ChaseActor *actor)
     struct TentacleBody *trail = actor->base.context;
     struct TentacleAnimationSegment *segments = trail->segments;
     s32 i;
-    if (trail->spreadStage) {
+    if (trail->remainingSegments) {
         for (i = trail->segmentCount - 1; i >= 0; i--) {
             if (!isRemoved(&segments[i])) {
                 struct TentacleAnimationSegment *segment = &segments[i];
                 Collider_Remove(&segment->bodyCollider);
                 segment->animation.status |= TENTACLE_SEGMENT_REMOVED;
-                trail->spreadStage--;
+                trail->remainingSegments--;
                 Centipede_SpawnSparkBurst(&segment->sprite.position);
             }
         }

@@ -183,7 +183,7 @@ void CentipedeBody_UpdateSpreadWindup(struct ChaseActor *actor)
     }
     ZeroFill8(&actor->base.secondaryMotion);
     {
-        u32 count = body->spreadStage;
+        u32 count = body->remainingSegments;
         threshold = 200;
         if (count > 3)
             threshold = 300;

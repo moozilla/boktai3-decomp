@@ -47,7 +47,7 @@ u32 Centipede_RecoverFromSegmentLoss(struct ChaseActor *actor)
     ClearWord(&actor->base.statusFlags, ~0x100000);
     ClearHalf(MotionFlags(actor), ~1);
     count = Div(actor->base.health, body->healthPerSegment);
-    while (count < body->spreadStage) {
+    while (count < body->remainingSegments) {
         Centipede_RemoveLastSegment(actor);
         count++;
     }
