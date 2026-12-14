@@ -1,5 +1,6 @@
 #include "global.h"
 #include "monsters/skeleton/skeleton.h"
+#include "scene/motion/scene_actor_gate.h"
 #include "player/player.h"
 #include "scene/actor/scene_actor_reaction.h"
 #include "scene/actor/scene_actor_control_phase.h"
@@ -9,25 +10,25 @@
 #include "scene/terrain/terrain_collision.h"
 #include "scene/motion/scene_actor_chase.h"
 
-void SceneActorReaction_TickQueuedContact(void);
+void Skeleton_TickArmedContactAttack(void);
 
-void SceneActorReaction_TickContactAnimation(void);
+void Skeleton_TickContactAttack(void);
 
 void Skeleton_SetForwardAttackProperties(struct ChaseActor *, s32);
 
 void Skeleton_SelectDistanceReaction(struct ChaseActor *);
 
-void SceneActorApproach_RunCategoryAction(struct ChaseActor *actor)
+void Skeleton_RunContactAttack(struct ChaseActor *actor)
 {
     struct Skeleton *context = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
         if (actor->base.category == MONSTER_CATEGORY_SKELETON_ARMED)
-            SceneActorChase_SetControl(actor, SceneActorReaction_TickQueuedContact, 3);
+            SceneActorChase_SetControl(actor, Skeleton_TickArmedContactAttack, 3);
         else
-            SceneActorChase_SetControl(actor, SceneActorReaction_TickContactAnimation, 3);
+            SceneActorChase_SetControl(actor, Skeleton_TickContactAttack, 3);
         Skeleton_SetForwardAttackProperties(actor, 1);
-        context->pursuitTimer = context->parameters6F8[0];
+        context->contactAttackCooldown = context->attackCooldownFrames[0];
     }
     if (actor->base.stepDone) {
         SceneActorPlacement_ClearFlags(&actor->base.motionFlags, ~0x100);
@@ -38,13 +39,13 @@ void SceneActorApproach_RunCategoryAction(struct ChaseActor *actor)
 
 void Skeleton_UpdateAttackWindup(void);
 
-void SceneActorApproach_RunTimedAction(struct ChaseActor *actor)
+void Skeleton_RunWindupAttack(struct ChaseActor *actor)
 {
     struct Skeleton *context = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
         SceneActorChase_SetControl(actor, Skeleton_UpdateAttackWindup, 0x27);
-        context->timer6F2 = context->parameters6F8[1];
+        context->windupAttackCooldown = context->attackCooldownFrames[1];
         Skeleton_SetForwardAttackProperties(actor, 2);
     }
     if (actor->base.stepDone) {
@@ -54,15 +55,15 @@ void SceneActorApproach_RunTimedAction(struct ChaseActor *actor)
         actor->base.stateTimer++;
 }
 
-void SceneActorReaction_TickMultiHitAnimation(void);
+void Skeleton_TickMultiHitAttack(void);
 
-void SceneActorApproach_RunAlternateTimedAction(struct ChaseActor *actor)
+void Skeleton_RunMultiHitAttack(struct ChaseActor *actor)
 {
     struct Skeleton *context = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
-        SceneActorChase_SetControl(actor, SceneActorReaction_TickMultiHitAnimation, 0x2B);
-        context->timer6F4 = context->parameters6F8[2];
+        SceneActorChase_SetControl(actor, Skeleton_TickMultiHitAttack, 0x2B);
+        context->multiHitAttackCooldown = context->attackCooldownFrames[2];
         Skeleton_SetForwardAttackProperties(actor, 3);
     }
     if (actor->base.stepDone) {
@@ -74,14 +75,14 @@ void SceneActorApproach_RunAlternateTimedAction(struct ChaseActor *actor)
 
 void Skeleton_BeginHomingBurst(void);
 
-void SceneActorApproach_CaptureTargetAndRunAction(struct ChaseActor *actor)
+void Skeleton_RunHomingBurst(struct ChaseActor *actor)
 {
     struct Skeleton *context = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
         SceneActorChase_SetControl(actor, Skeleton_BeginHomingBurst, 0x2C);
         context->capturedTargetPosition = actor->base.tracking.target->position;
-        context->timer6F2 = context->parameters6F8[1];
+        context->windupAttackCooldown = context->attackCooldownFrames[1];
         Skeleton_SetForwardAttackProperties(actor, 2);
     }
     if (actor->base.stepDone) {
@@ -153,7 +154,7 @@ static inline u8 Skeleton_ApproachTargetCell(void *obj)
             u32 bits = 4;
             group->common.gate.flags &= ~bits;
         }
-        if (SceneActorChase_MotionFlags(actor, 0x80)) {
+        if (SceneActorChase_MotionFlags(actor, SCENE_ACTOR_MOTION_GATE_CONTROL)) {
             SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
             SceneActorChase_SetBehavior(actor, 12);
         } else {
@@ -224,18 +225,15 @@ void Skeleton_UpdateTargetApproach(struct ChaseActor *actor)
             actor->base.animationDurationScale = 0x20;
             actor->base.body.direction = angle;
         }
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 1);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, SKELETON_PROFILE_WALK);
         Skeleton_ApplyApproachMotion(
             actor, body, angle, Callback_InvokeActor(actor, actor->base.animationQuery.opaque));
     }
 }
 
 static void *sSkeletonBehaviorHandlers[] = {
-    SceneActorApproach_RunCategoryAction,
-    SceneActorApproach_RunTimedAction,
-    SceneActorApproach_RunAlternateTimedAction,
-    SceneActorApproach_CaptureTargetAndRunAction,
-    Skeleton_UpdateTargetApproach,
+    Skeleton_RunContactAttack, Skeleton_RunWindupAttack,      Skeleton_RunMultiHitAttack,
+    Skeleton_RunHomingBurst,   Skeleton_UpdateTargetApproach,
 };
 
 void Skeleton_SetReactionControlTable(void *object)
