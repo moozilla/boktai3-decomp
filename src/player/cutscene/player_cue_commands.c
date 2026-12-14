@@ -79,7 +79,7 @@ void PlayerCue_SetPosition(struct Player *player, const struct ContactPosition *
 void PlayerCue_Hide(struct Player *player)
 {
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0, 0);
+    Player_EnterState(player, 0, 0);
     player->animation.flags |= 1;
     player->triggerAnimationCallback = PlayerCue_UpdateHidden;
 }
@@ -91,7 +91,7 @@ void PlayerCue_Stand(struct Player *player, s32 facing)
     Player_UpdateFacingSide(player);
     player->triggerAnimationCallback = Player_UpdateTriggerAnimation;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0, 0);
+    Player_EnterState(player, 0, 0);
 }
 
 void PlayerCue_Face(struct Player *player, u32 targetFacing, u32 parameter)
@@ -100,7 +100,7 @@ void PlayerCue_Face(struct Player *player, u32 targetFacing, u32 parameter)
     player->cueParameter = parameter;
     player->triggerAnimationCallback = Player_TurnTowardTargetFacing;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0, 0);
+    Player_EnterState(player, 0, 0);
 }
 
 void PlayerCue_Idle(struct Player *player, s32 facing)
@@ -109,7 +109,7 @@ void PlayerCue_Idle(struct Player *player, s32 facing)
         player->facing = facing;
     Player_UpdateFacingSide(player);
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0, 1);
+    Player_EnterState(player, 0, 1);
     player->triggerAnimationCallback = Player_UpdateTriggerAnimation;
 }
 
@@ -120,7 +120,7 @@ void PlayerCue_StandVariant2(struct Player *player, s32 facing, u32 parameter)
     Player_UpdateFacingSide(player);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0, 2);
+    Player_EnterState(player, 0, 2);
     player->triggerAnimationCallback = Player_UpdateTriggerAnimation;
 }
 
@@ -153,7 +153,7 @@ void PlayerCue_StandVariant3(struct Player *player, s32 facing, u32 parameter)
     }
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0, 3);
+    Player_EnterState(player, 0, 3);
     player->triggerAnimationCallback = Player_UpdateTriggerAnimation;
 }
 
@@ -177,7 +177,7 @@ void PlayerCue_WalkTo(struct Player *player, const struct ContactPosition *desti
         player->triggerAnimationCallback = Player_AdvanceScriptDestination;
     }
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 1, 0);
+    Player_EnterState(player, 1, 0);
 }
 
 void PlayerCue_MoveTo(struct Player *player, const struct ContactPosition *position, s32 facing,
@@ -193,7 +193,7 @@ void PlayerCue_MoveTo(struct Player *player, const struct ContactPosition *posit
     player->targetFacing = facing;
     player->cuePhase = 0x96;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 6, 0);
+    Player_EnterState(player, 6, 0);
     player->triggerAnimationCallback = PlayerCue_UpdateMoveDestination;
 }
 
@@ -206,7 +206,7 @@ void PlayerCue_Motion7Front(struct Player *player, u32 variant, u32 parameter)
     player->heading = 1;
     player->side = 0;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 7, 0);
+    Player_EnterState(player, 7, 0);
     player->triggerAnimationCallback = Player_UpdateSongCueAnimation;
 }
 
@@ -218,7 +218,7 @@ void PlayerCue_Motion7(struct Player *player, u32 variant, u32 parameter)
     player->heading = 0;
     player->side = 0;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 7, 0);
+    Player_EnterState(player, 7, 0);
     player->triggerAnimationCallback = Player_UpdateSongCueAnimation;
 }
 
@@ -227,7 +227,7 @@ void PlayerCue_Motion7End(struct Player *player, u32 parameter)
     if (player->kind == 2 && player->state == 7 && player->statePhase != 0) {
         player->cueParameter = parameter;
         Player_EnterKindTwo(player);
-        ActorSequence_Begin(player, 7, 3);
+        Player_EnterState(player, 7, 3);
         player->triggerAnimationCallback = Player_UpdateSongCueAnimation;
     }
 }
@@ -240,7 +240,7 @@ void PlayerCue_Kneel(struct Player *player, s32 facing, u32 parameter)
     Player_UpdateFacingSide(player);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0x15, 0);
+    Player_EnterState(player, 0x15, 0);
     player->triggerAnimationCallback = Player_UpdateTimedCueAnimation;
 }
 
@@ -252,7 +252,7 @@ void PlayerCue_KneelGasp(struct Player *player, s32 facing)
     Player_UpdateFacingSide(player);
     Sound_PlaySong(0xC6);
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0x15, 2);
+    Player_EnterState(player, 0x15, 2);
     player->triggerAnimationCallback = Player_UpdateTimedCueAnimation;
 }
 
@@ -263,7 +263,7 @@ void PlayerCue_KneelDown(struct Player *player, s32 facing)
         player->facing = facing;
     Player_UpdateFacingSide(player);
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0x15, 1);
+    Player_EnterState(player, 0x15, 1);
     player->triggerAnimationCallback = Player_UpdateTimedCueAnimation;
 }
 
@@ -274,7 +274,7 @@ void PlayerCue_GetUp(struct Player *player, s32 facing, u32 parameter)
     Player_UpdateFacingSide(player);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0x15, 3);
+    Player_EnterState(player, 0x15, 3);
     player->triggerAnimationCallback = Player_UpdateTimedCueAnimation;
 }
 
@@ -287,7 +287,7 @@ void PlayerCue_BeginMode27(struct Player *player, s32 facing, s32 variant, u32 p
     player->animationBranchRequested = variant;
     player->cueVariant = variant;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0x1B, 0);
+    Player_EnterState(player, 0x1B, 0);
     if (player->actionMode == 4) {
         player->triggerAnimationCallback = PlayerCue_UpdateSideDeparture;
     } else {
@@ -307,7 +307,7 @@ void PlayerCue_BeginMode28(struct Player *player, s32 facing, s32 variant, u32 p
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
     player->terrainRecoveryCounter = variant;
-    ActorSequence_Begin(player, 0x1C, 0);
+    Player_EnterState(player, 0x1C, 0);
     if (player->actionMode == 4) {
         player->triggerAnimationCallback = PlayerCue_UpdateSideArrival;
     } else {
@@ -339,7 +339,7 @@ void PlayerCue_Motion29(struct Player *player, s32 facing, u32 speed, u32 parame
     player->recoilSpeed = speed;
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0x1D, 0);
+    Player_EnterState(player, 0x1D, 0);
     if (player->actionMode == 3)
         player->triggerAnimationCallback = PlayerCue_UpdateRecoilSlide;
     else if (player->actionMode == 4)
@@ -357,7 +357,7 @@ void PlayerCue_Motion30(struct Player *player, s32 facing, u32 speed, u32 varian
     player->animationBranchRequested = variant;
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0x1E, 0);
+    Player_EnterState(player, 0x1E, 0);
     player->triggerAnimationCallback = PlayerCue_UpdateKnockdownRecovery;
 }
 
@@ -378,7 +378,7 @@ void PlayerCue_Motion29B(struct Player *player, s32 facing, u32 speed, u32 param
     player->recoilSpeed = speed;
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0x1D, 0);
+    Player_EnterState(player, 0x1D, 0);
     player->triggerAnimationCallback = PlayerCue_UpdateRecoilRecovery;
 }
 
@@ -396,7 +396,7 @@ void PlayerCue_BeginOddDirection(struct Player *player, s32 direction)
         player->animation.flags |= 4;
     else
         player->animation.flags &= ~4;
-    ActorSequence_Begin(player, 0x1d, 2);
+    Player_EnterState(player, 0x1d, 2);
     player->triggerAnimationCallback = PlayerCue_UpdateRecoilRecovery;
 }
 
@@ -413,7 +413,7 @@ void PlayerCue_Motion7Turn(struct Player *player, s32 facing, u32 parameter)
         player->facing = facing;
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 7, 0);
+    Player_EnterState(player, 7, 0);
     if (player->actionMode == 3) {
         SetOddSideFacing(player);
         player->triggerAnimationCallback = PlayerCue_UpdateMotionFade;
@@ -442,7 +442,7 @@ void PlayerCue_Motion7Variant7(struct Player *player, s32 facing, u32 parameter)
     Player_UpdateFacingSide(player);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 7, 7);
+    Player_EnterState(player, 7, 7);
     player->triggerAnimationCallback = PlayerCue_UpdateScaleTransition;
 }
 
@@ -454,18 +454,18 @@ void PlayerCue_Motion7Variant3(struct Player *player, s32 facing, u32 parameter)
     Player_EnterKindTwo(player);
     if (player->actionMode == 3) {
         SetOddSideFacing(player);
-        ActorSequence_Begin(player, 7, 3);
+        Player_EnterState(player, 7, 3);
         player->triggerAnimationCallback = PlayerCue_UpdateMotionFade;
     } else {
         Player_UpdateFacingSide(player);
         if (player->actionMode == 4) {
-            ActorSequence_Begin(player, 7, 3);
+            Player_EnterState(player, 7, 3);
             player->triggerAnimationCallback = PlayerCue_UpdateSideFade;
         } else if (player->actionMode == 5) {
-            ActorSequence_Begin(player, 7, 3);
+            Player_EnterState(player, 7, 3);
             player->triggerAnimationCallback = PlayerCue_UpdateAlternateFade;
         } else {
-            ActorSequence_Begin(player, 7, 4);
+            Player_EnterState(player, 7, 4);
             player->triggerAnimationCallback = PlayerCue_UpdateScaleTransition;
         }
     }
@@ -478,7 +478,7 @@ void PlayerCue_AimDraw(struct Player *player, s32 facing, u32 parameter)
     Player_UpdateFacingSide(player);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 3, 0);
+    Player_EnterState(player, 3, 0);
     player->triggerAnimationCallback = Player_UpdateFourPhaseAction;
 }
 
@@ -489,7 +489,7 @@ void PlayerCue_AimDrawVariant2(struct Player *player, s32 facing, u32 parameter)
     Player_UpdateFacingSide(player);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 3, 2);
+    Player_EnterState(player, 3, 2);
     player->triggerAnimationCallback = Player_UpdateFourPhaseAction;
 }
 
@@ -500,7 +500,7 @@ void PlayerCue_AimSteady(struct Player *player, s32 facing, u32 parameter)
     Player_UpdateFacingSide(player);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 3, 0);
+    Player_EnterState(player, 3, 0);
     player->triggerAnimationCallback = PlayerCue_UpdateAimHoldA;
 }
 
@@ -511,7 +511,7 @@ void PlayerCue_AimSteadyVariant2(struct Player *player, s32 facing, u32 paramete
     Player_UpdateFacingSide(player);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 3, 2);
+    Player_EnterState(player, 3, 2);
     player->triggerAnimationCallback = PlayerCue_UpdateAimHoldA;
 }
 
@@ -522,7 +522,7 @@ void PlayerCue_SetAimPose(struct Player *player, s32 facing, u32 parameter)
     Player_UpdateFacingSide(player);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 3, 0);
+    Player_EnterState(player, 3, 0);
     player->triggerAnimationCallback = PlayerCue_UpdateAimHoldB;
 }
 
@@ -533,7 +533,7 @@ void PlayerCue_SetFiringPose(struct Player *player, s32 facing, u32 parameter)
     Player_UpdateFacingSide(player);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 3, 2);
+    Player_EnterState(player, 3, 2);
     player->triggerAnimationCallback = PlayerCue_UpdateAimHoldB;
 }
 
@@ -544,7 +544,7 @@ void PlayerCue_Aim(struct Player *player, s32 facing, u32 parameter)
     Player_UpdateFacingSide(player);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 3, 0);
+    Player_EnterState(player, 3, 0);
     player->triggerAnimationCallback = Player_UpdateSixPhaseAction;
 }
 
@@ -576,7 +576,7 @@ void PlayerCue_Shoot(struct Player *player, s32 projectileParameter, u32 paramet
     MovingGlyph_Create(&position, spriteId, 0, player->facing, 0x20, 0, projectileParameter);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 3, 2);
+    Player_EnterState(player, 3, 2);
     player->triggerAnimationCallback = Player_UpdateSixPhaseAction;
 }
 
@@ -588,7 +588,7 @@ void PlayerCue_AimHold(struct Player *player, s32 facing, u32 phase, u32 paramet
     player->cueParameter = parameter;
     player->cuePhase = phase;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 3, 0);
+    Player_EnterState(player, 3, 0);
     player->triggerAnimationCallback = PlayerCue_UpdateAim;
 }
 
@@ -596,7 +596,7 @@ void PlayerCue_AimEnd(struct Player *player, u32 parameter)
 {
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 3, 5);
+    Player_EnterState(player, 3, 5);
     player->triggerAnimationCallback = PlayerCue_UpdateAim;
 }
 
@@ -623,7 +623,7 @@ void PlayerCue_BeginModeSeven(struct Player *player, s32 mode)
     } else
         return;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 7, player->statePhase);
+    Player_EnterState(player, 7, player->statePhase);
     player->triggerAnimationCallback = PlayerCue_UpdateTurningPalette;
 }
 
@@ -634,7 +634,7 @@ void PlayerCue_RunTo(struct Player *player, const struct ContactPosition *destin
     player->cueParameter = parameter;
     player->targetFacing = targetFacing;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 2, 0);
+    Player_EnterState(player, 2, 0);
     player->triggerAnimationCallback = PlayerCue_UpdateRunTo;
 }
 
@@ -645,7 +645,7 @@ void PlayerCue_Run(struct Player *player, s32 facing)
     Player_UpdateFacingSide(player);
     Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 1), 0x20, 1);
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 2, 0);
+    Player_EnterState(player, 2, 0);
     player->triggerAnimationCallback = PlayerCue_UpdateRunOverlay;
 }
 
@@ -655,7 +655,7 @@ void PlayerCue_Motion17(struct Player *player, s32 unused)
     player->facing = 1;
     player->heading = 0;
     player->side = 0;
-    ActorSequence_Begin(player, 0x11, 0);
+    Player_EnterState(player, 0x11, 0);
     player->triggerAnimationCallback = Player_UpdateThreePhaseBaseAnimationAction;
 }
 
@@ -665,7 +665,7 @@ void PlayerCue_Motion17Variant2(struct Player *player, s32 unused)
     player->facing = 1;
     player->heading = 0;
     player->side = 0;
-    ActorSequence_Begin(player, 0x11, 2);
+    Player_EnterState(player, 0x11, 2);
     player->triggerAnimationCallback = Player_UpdateThreePhaseBaseAnimationAction;
 }
 
@@ -687,7 +687,7 @@ void PlayerCue_Windblown(struct Player *player, s32 backSide, u32 parameter)
     PlayerCue_SetSideFacing(player, backSide);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0, 0);
+    Player_EnterState(player, 0, 0);
     player->triggerAnimationCallback = Player_UpdateTransitionAnimation;
 }
 
@@ -696,7 +696,7 @@ void PlayerCue_WindblownVariant3(struct Player *player, s32 backSide, u32 parame
     PlayerCue_SetSideFacing(player, backSide);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0, 3);
+    Player_EnterState(player, 0, 3);
     player->triggerAnimationCallback = Player_UpdateTransitionAnimation;
 }
 
@@ -705,7 +705,7 @@ void PlayerCue_WindblownVariant4(struct Player *player, s32 backSide, u32 parame
     PlayerCue_SetSideFacing(player, backSide);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0, 4);
+    Player_EnterState(player, 0, 4);
     player->triggerAnimationCallback = Player_UpdateTransitionAnimation;
 }
 
@@ -714,7 +714,7 @@ void PlayerCue_WindblownVariant2(struct Player *player, s32 backSide, u32 parame
     PlayerCue_SetSideFacing(player, backSide);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0, 2);
+    Player_EnterState(player, 0, 2);
     player->triggerAnimationCallback = Player_UpdateTransitionAnimation;
 }
 
@@ -725,7 +725,7 @@ void PlayerCue_StandDiagonal(struct Player *player, s32 facing, u32 parameter)
     SetOddSideFacing(player);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0, 0);
+    Player_EnterState(player, 0, 0);
     player->triggerAnimationCallback = PlayerCue_UpdateStandDiagonal;
 }
 
@@ -736,7 +736,7 @@ void PlayerCue_StandDiagonalB(struct Player *player, s32 facing, u32 parameter)
     SetOddSideFacing(player);
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0, 0);
+    Player_EnterState(player, 0, 0);
     player->triggerAnimationCallback = PlayerCue_UpdateStandDiagonalB;
 }
 
@@ -747,7 +747,7 @@ void PlayerCue_FaceSide(struct Player *player, u32 backSide)
 {
     PlayerCue_SetSideFacing(player, backSide);
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0, 0);
+    Player_EnterState(player, 0, 0);
     player->triggerAnimationCallback = PlayerCue_UpdateFaceSide;
 }
 
@@ -755,7 +755,7 @@ s32 PlayerCue_Motion11(struct Player *player, u32 parameter)
 {
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0xb, 0);
+    Player_EnterState(player, 0xb, 0);
     player->triggerAnimationCallback = Player_UpdateAlternateFormCue;
     return 1;
 }
@@ -764,7 +764,7 @@ s32 PlayerCue_Motion10(struct Player *player, u32 parameter)
 {
     player->cueParameter = parameter;
     Player_EnterKindTwo(player);
-    ActorSequence_Begin(player, 0xa, 0);
+    Player_EnterState(player, 0xa, 0);
     player->triggerAnimationCallback = Player_UpdateFormChangeCue;
     return 1;
 }
@@ -778,10 +778,10 @@ s32 PlayerCue_FormMotion(struct Player *player, u32 parameter)
     } else {
         Player_EnterKindTwo(player);
         if (player->actionMode == PLAYER_MODE_DARK_TRANCE) {
-            ActorSequence_Begin(player, 0xa, 0);
+            Player_EnterState(player, 0xa, 0);
             player->triggerAnimationCallback = PlayerCue_UpdateFormChange;
         } else if (player->actionMode == PLAYER_MODE_SOL_TRANCE) {
-            ActorSequence_Begin(player, 0xb, 0);
+            Player_EnterState(player, 0xb, 0);
             player->triggerAnimationCallback = Player_UpdateAlternateFormCue;
         }
         started = 1;
@@ -797,7 +797,7 @@ u32 PlayerCue_Motion38To(struct Player *player, const struct ContactPosition *de
     player->cueParameter = parameter;
     if (player->actionMode == PLAYER_MODE_SOL_TRANCE) {
         Player_EnterKindTwo(player);
-        ActorSequence_Begin(player, 0x26, 0);
+        Player_EnterState(player, 0x26, 0);
         player->triggerAnimationCallback = PlayerCue_UpdateTargetDash;
         player->cueDestination.x = destination->x;
         player->cueDestination.y = destination->y;
@@ -816,17 +816,17 @@ u32 PlayerCue_StateMotion(struct Player *player, u32 parameter)
         return 0;
     if (player->actionMode == 3) {
         Player_EnterKindTwo(player);
-        ActorSequence_Begin(player, 0xD, 0);
+        Player_EnterState(player, 0xD, 0);
         player->triggerAnimationCallback = PlayerCue_UpdateSpiralMotion;
     } else if (player->actionMode == 4) {
         Player_EnterKindTwo(player);
-        ActorSequence_Begin(player, 0xE, 0);
+        Player_EnterState(player, 0xE, 0);
         player->triggerAnimationCallback = PlayerCue_UpdateSpiralRecovery;
     } else if (player->actionMode == 5) {
         player->facing = 4;
         Player_UpdateFacingSide(player);
         Player_EnterKindTwo(player);
-        ActorSequence_Begin(player, 0xF, 0);
+        Player_EnterState(player, 0xF, 0);
         player->triggerAnimationCallback = Player_UpdateStateMotionCue;
     } else {
         return 0;

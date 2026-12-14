@@ -167,7 +167,7 @@ void DisplayAnimation_ClearFlags(struct DisplayAnimation *, u32);
 
 s32 DisplayAnimation_SetPalette(struct DisplayAnimation *, u32, u32, u32);
 
-void Player_EnterKindFour(struct Player *);
+void Player_BeginDefeat(struct Player *);
 
 void Trap_UpdateProbeContacts(void *);
 
@@ -2799,7 +2799,7 @@ s32 TetherActor_Tick(struct TetherActor *actor)
     }
     if (actor->kind == 9 && actor->requestMode == 0 && actor->onActionScriptId == 0 &&
         gPlayers[0] && gPlayers[0]->kind == 1 && gPlayers[0]->state != 24) {
-        Player_EnterKindFour(gPlayers[0]);
+        Player_BeginDefeat(gPlayers[0]);
         gPlayers[0]->state = 36;
         gPlayers[0]->statePhase = 0;
         gPlayers[0]->stateFrame = 0;

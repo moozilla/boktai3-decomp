@@ -5750,7 +5750,7 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 0813AE18	0813AE18	original	src/player/core/player_core.c	Player_SetAnimation	none
 0813AEA0	0813AEA0	original	src/player/core/player_core.c	PlayerAnimation_SelectSecondaryKeyframes	none
 0813AF18	0813AF18	original	src/player/core/player_core.c	Player_SetDirectionalVelocity	none
-0813AFEC	0813AFEC	original	src/player/core/player_core.c	ActorSequence_Begin	none
+0813AFEC	0813AFEC	original	src/player/core/player_core.c	Player_EnterState	none
 0813B01C	0813B01C	original	src/player/core/player_core.c	Player_ConsumeStateEntry	none
 0813B03C	0813B03C	original	src/player/core/player_core.c	Player_SetActionPhase	none
 0813B054	0813B054	original	src/player/core/player_core.c	Player_SetPendingCallback	none
@@ -6331,8 +6331,8 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 0815E1F0	0815E1F0	original	src/player/core/PlayerContact_ApplyResponse.c	PlayerContact_ApplyResponse	none
 0815E63C	0815E63C	original	src/player/core/PlayerContact_ApplyStatReward.c	PlayerContact_ApplyStatReward	none
 0815E710	0815E710	original	src/player/core/PlayerContact_ApplySyntheticContact.c	PlayerContact_ApplySyntheticContact	none
-0815E790	0815E790	original	src/player/core/Player_EnterKindFour.c	Player_EnterKindFour	none
-0815E8A4	0815E8A4	original	src/player/core/PlayerContact_ApplyTerrainDamage.c	PlayerContact_ApplyTerrainDamage	none
+0815E790	0815E790	original	src/player/core/Player_BeginDefeat.c	Player_BeginDefeat	none
+0815E8A4	0815E8A4	original	src/player/core/Player_ApplyFrameDamage.c	Player_ApplyFrameDamage	none
 0815EBB8	0815EBB8	original	src/player/core/Player_UpdateResetBlink.c	Player_UpdateResetBlink	none
 0815EC14	0815EC14	original	src/player/core/Player_SaveStateSnapshot.c	Player_SaveStateSnapshot	none
 0815ED78	0815ED78	original	src/player/core/Player_ApplyLatchedActionMode.c	Player_ApplyLatchedActionMode	none

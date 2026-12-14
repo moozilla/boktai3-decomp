@@ -21,7 +21,7 @@ s32 Player_UpdateStatThreshold(void *);
 s32 Player_IsActionCueReady(void *);
 s32 Player_HasWeaponComboEntry(void *);
 void Player_UpdateAttackColliderMotion(void *, s32);
-void ActorSequence_Begin(void *, u32, u32);
+void Player_EnterState(void *, u32, u32);
 static inline void InvalidatePreviousAnimation(struct Player *p)
 {
     s16 *field = &p->statModifierContext.previousAnimation;
@@ -112,13 +112,13 @@ void Player_UpdateWeaponCueCombo(struct Player *p)
             p->statModifierContext.bufferedAttack = 0;
             if (Player_SetAnimation(p, Player_SelectActionCue(p), record->speed, 2) ||
                 p->stateFrame > 30) {
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
                 p->actionResetCounter = 0;
             }
             break;
 
         default:
-            ActorSequence_Begin(p, 0, 0);
+            Player_EnterState(p, 0, 0);
             break;
     }
 }

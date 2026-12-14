@@ -2,7 +2,7 @@
 #include "player/player.h"
 void Sound_PlaySong(u32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 u32 Player_ConsumeStateEntry(struct Player *);
 void Player_SetActionPhase(struct Player *, u8);
 void *SolarBomb_Create(struct Player *, struct ContactPosition *, s32);
@@ -46,7 +46,7 @@ void Player_UpdateStatBEffectAction(struct Player *p)
             break;
         case 3:
             if (Player_SetAnimation(p, 0x90, 0x40, 1))
-                ActorSequence_Begin(p, 0, 1);
+                Player_EnterState(p, 0, 1);
             break;
     }
 }

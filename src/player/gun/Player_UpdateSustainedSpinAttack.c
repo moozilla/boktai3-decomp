@@ -19,7 +19,7 @@ void Collider_SetPosition(void *, void *, u32);
 void Collider_Refresh(void *);
 u32 Player_GetAttackAttributeFlags(u32);
 void Player_UpdateFacingSide(void *);
-void ActorSequence_Begin(void *, u32, u32);
+void Player_EnterState(void *, u32, u32);
 u32 Player_GetAttackEffectType(u32);
 void AnimData_SelectPaletteBank(void *, u32);
 static inline s32 scale(s32 v)
@@ -129,7 +129,7 @@ void Player_UpdateSustainedSpinAttack(struct Player *p)
         case 7:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x23), 64, 1);
             if (++p->stateFrame > 4)
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             break;
     }
     p->actionVariant = Player_GetAttackEffectType(p->statModifierContext.statBOverrideMode);

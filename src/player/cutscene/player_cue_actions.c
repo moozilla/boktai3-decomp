@@ -29,7 +29,7 @@
 
 void PlayerCue_EnterStandUpdate(struct Player *player)
 {
-    ActorSequence_Begin(player, 0, 0);
+    Player_EnterState(player, 0, 0);
     player->triggerAnimationCallback = Player_UpdateTriggerAnimation;
 }
 
@@ -171,7 +171,7 @@ void Player_UpdateTransitionAnimation(struct Player *player)
                 Player_AddControlFlags(player,
                                        PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_HIDE_SHADOW);
             if (++player->stateFrame > 55) {
-                ActorSequence_Begin(player, 0, 1);
+                Player_EnterState(player, 0, 1);
                 PlayerCue_CompleteAction(player);
             }
             break;
@@ -181,7 +181,7 @@ void Player_UpdateTransitionAnimation(struct Player *player)
                 Player_AddControlFlags(player,
                                        PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_HIDE_SHADOW);
             if (++player->stateFrame > 55) {
-                ActorSequence_Begin(player, 0, 0);
+                Player_EnterState(player, 0, 0);
                 player->triggerAnimationCallback = PlayerCue_UpdateHidden;
                 PlayerCue_CompleteAction(player);
             }
@@ -463,13 +463,13 @@ void PlayerCue_UpdateScaleTransition(struct Player *player)
             player->effectOffsetZ = 15;
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 8), 64,
                                     1))
-                ActorSequence_Begin(player, 7, 1);
+                Player_EnterState(player, 7, 1);
             break;
         case 1:
             player->effectOffsetZ = 30;
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 10), 64, 1);
             if (++player->stateFrame > 15)
-                ActorSequence_Begin(player, 7, 2);
+                Player_EnterState(player, 7, 2);
             break;
         case 2:
             if (player->actionMode == 6 && !player->stateFrame)
@@ -483,7 +483,7 @@ void PlayerCue_UpdateScaleTransition(struct Player *player)
                 Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SHADOW);
             }
             if (++player->stateFrame > 15)
-                ActorSequence_Begin(player, 7, 3);
+                Player_EnterState(player, 7, 3);
             break;
 
         case 3:
@@ -491,7 +491,7 @@ void PlayerCue_UpdateScaleTransition(struct Player *player)
             player->terrainRecoveryCounter = player->stateFrame * 200 + 160;
             if (++player->stateFrame > 7) {
                 Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SPRITE);
-                ActorSequence_Begin(player, 0, 0);
+                Player_EnterState(player, 0, 0);
                 player->triggerAnimationCallback = PlayerCue_UpdateHidden;
                 PlayerCue_CompleteAction(player);
             }
@@ -506,7 +506,7 @@ void PlayerCue_UpdateScaleTransition(struct Player *player)
             player->animation.scaleY = 120;
             player->terrainRecoveryCounter = (8 - player->stateFrame) * 200 + 160;
             if (++player->stateFrame > 7)
-                ActorSequence_Begin(player, 7, 5);
+                Player_EnterState(player, 7, 5);
             break;
         case 5:
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0), 64, 1);
@@ -521,7 +521,7 @@ void PlayerCue_UpdateScaleTransition(struct Player *player)
                 Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SHADOW);
             }
             if (++player->stateFrame > 15)
-                ActorSequence_Begin(player, 7, 6);
+                Player_EnterState(player, 7, 6);
             break;
         case 6:
             player->animation.flags &= ~2;
@@ -544,7 +544,7 @@ void PlayerCue_UpdateScaleTransition(struct Player *player)
                 Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SHADOW);
             }
             if (++player->stateFrame > 15)
-                ActorSequence_Begin(player, 7, 3);
+                Player_EnterState(player, 7, 3);
             break;
         case 8:
             Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SHADOW);
@@ -552,7 +552,7 @@ void PlayerCue_UpdateScaleTransition(struct Player *player)
             player->terrainRecoveryCounter = player->stateFrame * 200 + 160;
             if (++player->stateFrame > 7) {
                 Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SPRITE);
-                ActorSequence_Begin(player, 0, 0);
+                Player_EnterState(player, 0, 0);
                 player->triggerAnimationCallback = PlayerCue_UpdateHidden;
                 PlayerCue_CompleteAction(player);
             }
@@ -571,7 +571,7 @@ void Player_UpdateTimedCueAnimation(struct Player *player)
             player->stateFrame++;
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x31),
                                     0x40, 1)) {
-                ActorSequence_Begin(player, 21, 1);
+                Player_EnterState(player, 21, 1);
                 goto dispatch;
             }
             break;
@@ -599,7 +599,7 @@ void Player_UpdateTimedCueAnimation(struct Player *player)
                 Player_AddControlFlags(player,
                                        PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_HIDE_SHADOW);
             if (++player->stateFrame > 55)
-                ActorSequence_Begin(player, 21, 5);
+                Player_EnterState(player, 21, 5);
             break;
         case 5:
             Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_HIDE_SHADOW);
@@ -639,7 +639,7 @@ void PlayerCue_UpdateDeparture(struct Player *player)
             else
                 Sound_PlaySong(0x305);
             player->terrainRecoveryCounter = 0;
-            ActorSequence_Begin(player, 0x1B, 1);
+            Player_EnterState(player, 0x1B, 1);
             break;
         }
         case 1:
@@ -648,7 +648,7 @@ void PlayerCue_UpdateDeparture(struct Player *player)
                 player->terrainRecoveryCounter = 0;
                 player->animation.attribute1A = 1;
                 Sound_PlaySong(0x1AE);
-                ActorSequence_Begin(player, 0x1B, 2);
+                Player_EnterState(player, 0x1B, 2);
             }
             break;
         case 2:
@@ -659,7 +659,7 @@ void PlayerCue_UpdateDeparture(struct Player *player)
             if (++player->stateFrame > 29) {
                 Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SPRITE);
                 player->terrainRecoveryCounter = 0;
-                ActorSequence_Begin(player, 0x1B, 3);
+                Player_EnterState(player, 0x1B, 3);
                 PlayerCue_CompleteAction(player);
             }
             break;
@@ -690,7 +690,7 @@ void Player_UpdateTimedDirectionAction(struct Player *player)
             else {
                 player->terrainRecoveryCounter = 0;
                 Sound_PlaySong(0x1B0);
-                ActorSequence_Begin(player, 0x1C, 1);
+                Player_EnterState(player, 0x1C, 1);
             }
             break;
         case 1:
@@ -735,7 +735,7 @@ void Player_UpdateRecoilAction(struct Player *player)
             player->body.motion.z = -TruncateQ12(value);
             player->recoilSpeed = (player->recoilSpeed * 3) >> 2;
             if (!player->recoilSpeed)
-                ActorSequence_Begin(player, 0x1D, 1);
+                Player_EnterState(player, 0x1D, 1);
             break;
         case 1:
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x2A),
@@ -758,7 +758,7 @@ void PlayerCue_UpdateKnockdownRecovery(struct Player *player)
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x29), 0x40,
                                 1);
             if (++player->stateFrame > 2)
-                ActorSequence_Begin(player, 0x1E, 1);
+                Player_EnterState(player, 0x1E, 1);
             break;
         case 1:
             if (!player->stateFrame)
@@ -781,7 +781,7 @@ void PlayerCue_UpdateKnockdownRecovery(struct Player *player)
             if (player->recoilSpeed <= 19 && player->terrainRecoveryCounter == 0) {
                 player->terrainRecoveryCounter = 0;
                 Sound_PlaySong(0x2A8);
-                ActorSequence_Begin(player, 0x1E, 2);
+                Player_EnterState(player, 0x1E, 2);
             }
             break;
         case 2:
@@ -793,17 +793,17 @@ void PlayerCue_UpdateKnockdownRecovery(struct Player *player)
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x2C),
                                     0x40, 1)) {
                 player->recoilSpeed = 0;
-                ActorSequence_Begin(player, 0x1E, 3);
+                Player_EnterState(player, 0x1E, 3);
             }
             break;
         case 3:
             if (++player->stateFrame > 19) {
                 if (player->animationBranchRequested) {
                     player->animationBranchRequested = 0;
-                    ActorSequence_Begin(player, 0x1E, 5);
+                    Player_EnterState(player, 0x1E, 5);
                     PlayerCue_CompleteAction(player);
                 } else
-                    ActorSequence_Begin(player, 0x1E, 4);
+                    Player_EnterState(player, 0x1E, 4);
             }
             break;
         case 4:
@@ -849,14 +849,14 @@ void PlayerCue_UpdateRecoilRecovery(struct Player *player)
             player->body.motion.z = -TruncateQ12(value);
             player->recoilSpeed = (player->recoilSpeed * 3) >> 2;
             if (!player->recoilSpeed)
-                ActorSequence_Begin(player, 0x1D, 1);
+                Player_EnterState(player, 0x1D, 1);
             break;
         case 1:
             if (player->animation.frameIndex == 3 && player->animation.elapsed == 0)
                 Sound_PlaySong(0xD1);
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x2E),
                                     0x40, 1)) {
-                ActorSequence_Begin(player, 0x1D, 2);
+                Player_EnterState(player, 0x1D, 2);
                 PlayerCue_CompleteAction(player);
             }
             break;
@@ -877,7 +877,7 @@ void Player_UpdateFourPhaseAction(struct Player *player)
         case 0:
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x15),
                                     speed, 1)) {
-                ActorSequence_Begin(player, 3, 1);
+                Player_EnterState(player, 3, 1);
                 PlayerCue_CompleteAction(player);
             }
             break;
@@ -900,7 +900,7 @@ void Player_UpdateFourPhaseAction(struct Player *player)
                 DirectionalSpriteEffect_LaunchFromFacing(player, player->facing,
                                                          &player->body.position);
             if (result)
-                ActorSequence_Begin(player, 3, 3);
+                Player_EnterState(player, 3, 3);
             break;
         case 3:
             if (++player->stateFrame > 3) {
@@ -930,7 +930,7 @@ void Player_UpdateSixPhaseAction(struct Player *player)
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x23),
                                     0x40, 1)) {
                 Sound_PlaySong(0x1F7);
-                ActorSequence_Begin(player, 3, 1);
+                Player_EnterState(player, 3, 1);
                 PlayerCue_CompleteAction(player);
             }
             break;
@@ -941,18 +941,18 @@ void Player_UpdateSixPhaseAction(struct Player *player)
         case 2:
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x24),
                                     0x40, 1))
-                ActorSequence_Begin(player, 3, 3);
+                Player_EnterState(player, 3, 3);
             break;
         case 3:
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x25),
                                     0x40, 1))
-                ActorSequence_Begin(player, 3, 4);
+                Player_EnterState(player, 3, 4);
             break;
         case 4:
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x24), 0x40,
                                 1);
             if (++player->stateFrame > 14)
-                ActorSequence_Begin(player, 3, 5);
+                Player_EnterState(player, 3, 5);
             break;
         case 5:
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x23),
@@ -974,7 +974,7 @@ void PlayerCue_UpdateAim(struct Player *player)
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x26),
                                     0x40, 1)) {
                 Sound_PlaySong(0x1F7);
-                ActorSequence_Begin(player, 3, 1);
+                Player_EnterState(player, 3, 1);
                 PlayerCue_CompleteAction(player);
             }
             break;
@@ -983,7 +983,7 @@ void PlayerCue_UpdateAim(struct Player *player)
                                 1);
             player->stateFrame++;
             if (player->stateFrame > 5) {
-                ActorSequence_Begin(player, 3, 2);
+                Player_EnterState(player, 3, 2);
                 ActorGlyphTrail_Create(player, 0x20, player->cuePhase);
             }
             break;
@@ -995,7 +995,7 @@ void PlayerCue_UpdateAim(struct Player *player)
             player->stateFrame++;
             if (player->stateFrame > 0x3b) {
                 Sound_PlaySong(0x278);
-                ActorSequence_Begin(player, 3, 3);
+                Player_EnterState(player, 3, 3);
             }
             break;
         case 3:
@@ -1003,7 +1003,7 @@ void PlayerCue_UpdateAim(struct Player *player)
                                 1);
             player->stateFrame++;
             if (player->stateFrame > 7) {
-                ActorSequence_Begin(player, 3, 4);
+                Player_EnterState(player, 3, 4);
                 PlayerCue_CompleteAction(player);
             }
             break;
@@ -1018,14 +1018,14 @@ void PlayerCue_UpdateAim(struct Player *player)
             }
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x28),
                                     0x40, 1))
-                ActorSequence_Begin(player, 3, 6);
+                Player_EnterState(player, 3, 6);
             break;
         case 6:
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x27), 0x40,
                                 1);
             player->stateFrame++;
             if (player->stateFrame > 0xe)
-                ActorSequence_Begin(player, 3, 7);
+                Player_EnterState(player, 3, 7);
             break;
         case 7:
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0x26),
@@ -1124,7 +1124,7 @@ void Player_UpdateThreePhaseBaseAnimationAction(struct Player *player)
     switch (player->statePhase) {
         case 0:
             if (Player_SetAnimation(player, 0, 0x40, 1))
-                ActorSequence_Begin(player, 0x11, 1);
+                Player_EnterState(player, 0x11, 1);
             break;
         case 1:
             Player_SetAnimation(player, 0, 0x40, 1);
@@ -1300,7 +1300,7 @@ void PlayerCue_UpdateWalkTarget(struct Player *player)
             player->heading = player->facing >> 1;
             player->side = 0;
         }
-        ActorSequence_Begin(player, 0, 0);
+        Player_EnterState(player, 0, 0);
         player->triggerAnimationCallback = Player_RestartAnimationFromSetup;
         PlayerCue_CompleteAction(player);
     } else {
@@ -1338,7 +1338,7 @@ void PlayerCue_UpdateMotionFade(struct Player *player)
             PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             if (++player->stateFrame > 27)
-                ActorSequence_Begin(player, 7, 1);
+                Player_EnterState(player, 7, 1);
             break;
 
         case 1:
@@ -1354,7 +1354,7 @@ void PlayerCue_UpdateMotionFade(struct Player *player)
                 Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SHADOW);
             }
             if (++player->stateFrame > 15)
-                ActorSequence_Begin(player, 7, 2);
+                Player_EnterState(player, 7, 2);
             break;
 
         case 2:
@@ -1366,7 +1366,7 @@ void PlayerCue_UpdateMotionFade(struct Player *player)
             player->terrainRecoveryCounter = player->stateFrame * 200 + 160;
             if (++player->stateFrame > 7) {
                 Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SPRITE);
-                ActorSequence_Begin(player, 0, 0);
+                Player_EnterState(player, 0, 0);
                 player->triggerAnimationCallback = PlayerCue_UpdateHidden;
                 PlayerCue_CompleteAction(player);
             }
@@ -1383,7 +1383,7 @@ void PlayerCue_UpdateMotionFade(struct Player *player)
             player->secondaryScaleY = 120;
             player->terrainRecoveryCounter = (8 - player->stateFrame) * 200 + 160;
             if (++player->stateFrame > 7)
-                ActorSequence_Begin(player, 7, 4);
+                Player_EnterState(player, 7, 4);
             break;
 
         case 4:
@@ -1402,7 +1402,7 @@ void PlayerCue_UpdateMotionFade(struct Player *player)
                 Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SHADOW);
             }
             if (++player->stateFrame > 15)
-                ActorSequence_Begin(player, 7, 5);
+                Player_EnterState(player, 7, 5);
             break;
 
         case 5:
@@ -1444,7 +1444,7 @@ void PlayerCue_UpdateRecoilSlide(struct Player *player)
         player->recoilSpeed = (player->recoilSpeed * 3) >> 2;
     } else {
         player->recoilSpeed = 0;
-        ActorSequence_Begin(player, 0, 0);
+        Player_EnterState(player, 0, 0);
         player->triggerAnimationCallback = Player_RestartAnimationFromSetup;
         PlayerCue_CompleteAction(player);
     }
@@ -1558,7 +1558,7 @@ void PlayerCue_UpdateAlternateFormChange(struct Player *player)
                 if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 11),
                                         64, 1)) {
                     Player_UpdateFacingSide(player);
-                    ActorSequence_Begin(player, 0, 0);
+                    Player_EnterState(player, 0, 0);
                     break;
                 }
             } else {
@@ -1670,7 +1670,7 @@ void PlayerCue_UpdateFormChange(struct Player *player)
                 if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 11),
                                         64, 1)) {
                     Player_UpdateFacingSide(player);
-                    ActorSequence_Begin(player, 0, 0);
+                    Player_EnterState(player, 0, 0);
                     Player_UpdateFacingSide(player);
                     player->modeChangePending = 1;
                     player->pendingActionMode = 0;
@@ -1684,7 +1684,7 @@ void PlayerCue_UpdateFormChange(struct Player *player)
                 Anim_Step(&player->animation, player->animationData);
                 if (++player->stateFrame > 29) {
                     Player_UpdateFacingSide(player);
-                    ActorSequence_Begin(player, 0, 0);
+                    Player_EnterState(player, 0, 0);
                     Player_UpdateFacingSide(player);
                     player->modeChangePending = 1;
                     player->pendingActionMode = 1;
@@ -1806,7 +1806,7 @@ void PlayerCue_UpdateSideWalkTarget(struct Player *player)
                          player->heading, player->side);
         PlayerCue_StepSequence((struct ContactSwarmSprite *)&player->secondaryDrawFlags,
                                &player->cueCollider.sequence);
-        ActorSequence_Begin(player, 0, 0);
+        Player_EnterState(player, 0, 0);
         player->triggerAnimationCallback = Player_RestartAnimationFromResource;
         PlayerCue_CompleteAction(player);
     } else {
@@ -1875,7 +1875,7 @@ void PlayerCue_UpdateSideDeparture(struct Player *player)
             PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             Sound_PlaySong(0x1AD);
-            ActorSequence_Begin(player, 0x1B, 1);
+            Player_EnterState(player, 0x1B, 1);
             player->terrainRecoveryCounter = 0;
             break;
         }
@@ -1885,7 +1885,7 @@ void PlayerCue_UpdateSideDeparture(struct Player *player)
                 player->terrainRecoveryCounter = 0;
                 player->secondaryPriority = 1;
                 Sound_PlaySong(0x1AE);
-                ActorSequence_Begin(player, 0x1B, 2);
+                Player_EnterState(player, 0x1B, 2);
             }
             break;
         case 2:
@@ -1893,7 +1893,7 @@ void PlayerCue_UpdateSideDeparture(struct Player *player)
             player->terrainRecoveryCounter -= 60;
             if (++player->stateFrame > 29) {
                 Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SPRITE);
-                ActorSequence_Begin(player, 0x1B, 3);
+                Player_EnterState(player, 0x1B, 3);
                 PlayerCue_CompleteAction(player);
             }
             break;
@@ -1925,7 +1925,7 @@ void PlayerCue_UpdateSideArrival(struct Player *player)
             else {
                 player->terrainRecoveryCounter = 0;
                 Sound_PlaySong(0x1B0);
-                ActorSequence_Begin(player, 0x1C, 1);
+                Player_EnterState(player, 0x1C, 1);
             }
             break;
         case 1:
@@ -1935,7 +1935,7 @@ void PlayerCue_UpdateSideArrival(struct Player *player)
                     (struct ContactSwarmSprite *)&player->secondaryDrawFlags,
                     &player->cueCollider.sequence)) {
                 Player_UpdateFacingSide(player);
-                ActorSequence_Begin(player, 0, 0);
+                Player_EnterState(player, 0, 0);
                 player->triggerAnimationCallback = Player_RestartAnimationFromResource;
                 PlayerCue_CompleteAction(player);
             }
@@ -1958,7 +1958,7 @@ void PlayerCue_UpdateSideFade(struct Player *player)
             PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             if (++player->stateFrame > 27)
-                ActorSequence_Begin(player, 7, 1);
+                Player_EnterState(player, 7, 1);
             break;
 
         case 1:
@@ -1970,7 +1970,7 @@ void PlayerCue_UpdateSideFade(struct Player *player)
                 Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SHADOW);
             }
             if (++player->stateFrame > 15)
-                ActorSequence_Begin(player, 7, 2);
+                Player_EnterState(player, 7, 2);
             break;
 
         case 2:
@@ -1978,7 +1978,7 @@ void PlayerCue_UpdateSideFade(struct Player *player)
             player->terrainRecoveryCounter = player->stateFrame * 200 + 160;
             if (++player->stateFrame > 7) {
                 Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SPRITE);
-                ActorSequence_Begin(player, 0, 0);
+                Player_EnterState(player, 0, 0);
                 player->triggerAnimationCallback = PlayerCue_UpdateHidden;
                 PlayerCue_CompleteAction(player);
             }
@@ -1999,7 +1999,7 @@ void PlayerCue_UpdateSideFade(struct Player *player)
             player->secondaryScaleY = 120;
             player->terrainRecoveryCounter = (8 - player->stateFrame) * 200 + 160;
             if (++player->stateFrame > 7)
-                ActorSequence_Begin(player, 7, 4);
+                Player_EnterState(player, 7, 4);
             break;
 
         case 4:
@@ -2018,7 +2018,7 @@ void PlayerCue_UpdateSideFade(struct Player *player)
                 Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SHADOW);
             }
             if (++player->stateFrame > 15)
-                ActorSequence_Begin(player, 7, 5);
+                Player_EnterState(player, 7, 5);
             break;
 
         case 5:
@@ -2058,7 +2058,7 @@ void PlayerCue_UpdateSideRecoil(struct Player *player)
     } else {
         player->recoilSpeed = 0;
         Player_UpdateFacingSide(player);
-        ActorSequence_Begin(player, 0, 0);
+        Player_EnterState(player, 0, 0);
         player->triggerAnimationCallback = Player_RestartAnimationFromResource;
         PlayerCue_CompleteAction(player);
     }
@@ -2122,7 +2122,7 @@ void PlayerCue_UpdateAlternateFade(struct Player *player)
             PlayerCue_StepSequence(&PlayerCue_Graphics(player)->sprite,
                                    &player->cueCollider.sequence);
             if (++player->stateFrame > 27)
-                ActorSequence_Begin(player, 7, 1);
+                Player_EnterState(player, 7, 1);
             break;
 
         case 1:
@@ -2134,7 +2134,7 @@ void PlayerCue_UpdateAlternateFade(struct Player *player)
                 Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SHADOW);
             }
             if (++player->stateFrame > 15)
-                ActorSequence_Begin(player, 7, 2);
+                Player_EnterState(player, 7, 2);
             break;
 
         case 2:
@@ -2142,7 +2142,7 @@ void PlayerCue_UpdateAlternateFade(struct Player *player)
             player->terrainRecoveryCounter = player->stateFrame * 200 + 160;
             if (++player->stateFrame > 7) {
                 Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SPRITE);
-                ActorSequence_Begin(player, 0, 0);
+                Player_EnterState(player, 0, 0);
                 player->triggerAnimationCallback = PlayerCue_UpdateHidden;
                 PlayerCue_CompleteAction(player);
             }
@@ -2163,7 +2163,7 @@ void PlayerCue_UpdateAlternateFade(struct Player *player)
             player->secondaryScaleY = 120;
             player->terrainRecoveryCounter = (8 - player->stateFrame) * 200 + 160;
             if (++player->stateFrame > 7)
-                ActorSequence_Begin(player, 7, 4);
+                Player_EnterState(player, 7, 4);
             break;
 
         case 4:
@@ -2182,7 +2182,7 @@ void PlayerCue_UpdateAlternateFade(struct Player *player)
                 Player_AddControlFlags(player, PLAYER_CONTROL_HIDE_SHADOW);
             }
             if (++player->stateFrame > 15)
-                ActorSequence_Begin(player, 7, 5);
+                Player_EnterState(player, 7, 5);
             break;
 
         case 5:
@@ -2254,7 +2254,7 @@ void Player_UpdateTimedChargeAction(struct Player *player)
         case 0:
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0), 64, 1);
             if (player->inputKeys->pressed & 1)
-                ActorSequence_Begin(player, 7, 1);
+                Player_EnterState(player, 7, 1);
             break;
 
         case 1:
@@ -2271,18 +2271,18 @@ void Player_UpdateTimedChargeAction(struct Player *player)
                 break;
             Sound_PlaySong(203);
             if (!(player->inputKeys->held & 1)) {
-                ActorSequence_Begin(player, 7, 4);
+                Player_EnterState(player, 7, 4);
                 break;
             }
             if (Player_ReadStatusBits(&player->statusFlags, 16)) {
                 Sound_PlaySong(216);
                 player->chargeSoundActive = 1;
                 player->chargeCounter = 0;
-                ActorSequence_Begin(player, 7, 2);
+                Player_EnterState(player, 7, 2);
                 break;
             }
             player->chargeCounter = 0;
-            ActorSequence_Begin(player, 7, 3);
+            Player_EnterState(player, 7, 3);
             break;
 
         case 2:
@@ -2297,13 +2297,13 @@ void Player_UpdateTimedChargeAction(struct Player *player)
             if (!(player->inputKeys->held & 1)) {
                 Sound_StopSong(216);
                 player->chargeSoundActive = 0;
-                ActorSequence_Begin(player, 7, 4);
+                Player_EnterState(player, 7, 4);
                 break;
             }
             if (!Player_ReadStatusBits(&player->statusFlags, 16)) {
                 Sound_StopSong(216);
                 player->chargeSoundActive = 0;
-                ActorSequence_Begin(player, 7, 3);
+                Player_EnterState(player, 7, 3);
                 break;
             }
             {
@@ -2312,7 +2312,7 @@ void Player_UpdateTimedChargeAction(struct Player *player)
             }
             if (player->cueElapsed >= player->cueRequired) {
                 Hud_ClearTimer();
-                ActorSequence_Begin(player, 7, 5);
+                Player_EnterState(player, 7, 5);
                 if (player->cueParameter) {
                     u32 script = player->cueParameter;
                     s32 value;
@@ -2331,14 +2331,14 @@ void Player_UpdateTimedChargeAction(struct Player *player)
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 10), 64, 1);
             player->effectOffsetZ = 30;
             if (!(player->inputKeys->held & 1)) {
-                ActorSequence_Begin(player, 7, 4);
+                Player_EnterState(player, 7, 4);
                 break;
             }
             if (Player_ReadStatusBits(&player->statusFlags, 16)) {
                 Sound_PlaySong(216);
                 player->chargeSoundActive = 1;
                 player->chargeCounter = 0;
-                ActorSequence_Begin(player, 7, 2);
+                Player_EnterState(player, 7, 2);
             }
             break;
 
@@ -2347,7 +2347,7 @@ void Player_UpdateTimedChargeAction(struct Player *player)
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 11), 64,
                                     1)) {
                 Player_UpdateFacingSide(player);
-                ActorSequence_Begin(player, 7, 0);
+                Player_EnterState(player, 7, 0);
             }
             break;
 
@@ -2389,7 +2389,7 @@ void PlayerCue_UpdateTimedChargePulse(struct Player *player)
         case 0:
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0), 64, 1);
             if (player->inputKeys->pressed & 1)
-                ActorSequence_Begin(player, 7, 1);
+                Player_EnterState(player, 7, 1);
             break;
 
         case 1:
@@ -2406,18 +2406,18 @@ void PlayerCue_UpdateTimedChargePulse(struct Player *player)
                 break;
             Sound_PlaySong(0xCB);
             if (!(player->inputKeys->held & 1)) {
-                ActorSequence_Begin(player, 7, 4);
+                Player_EnterState(player, 7, 4);
                 break;
             }
             if (!Player_ReadStatusBits(&player->statusFlags, 16)) {
                 Sound_PlaySong(0x2E4);
                 player->chargeSoundActive = 1;
                 player->chargeCounter = 0;
-                ActorSequence_Begin(player, 7, 2);
+                Player_EnterState(player, 7, 2);
                 break;
             }
             player->chargeCounter = 0;
-            ActorSequence_Begin(player, 7, 3);
+            Player_EnterState(player, 7, 3);
             break;
 
         case 2:
@@ -2439,13 +2439,13 @@ void PlayerCue_UpdateTimedChargePulse(struct Player *player)
             if (!(player->inputKeys->held & 1)) {
                 Sound_StopSong(0x239);
                 player->chargeSoundActive = 0;
-                ActorSequence_Begin(player, 7, 4);
+                Player_EnterState(player, 7, 4);
                 break;
             }
             if (Player_ReadStatusBits(&player->statusFlags, 16)) {
                 Sound_StopSong(0x239);
                 player->chargeSoundActive = 0;
-                ActorSequence_Begin(player, 7, 3);
+                Player_EnterState(player, 7, 3);
                 break;
             }
             if ((player->cueElapsed += 4) >= player->cueRequired) {
@@ -2469,14 +2469,14 @@ void PlayerCue_UpdateTimedChargePulse(struct Player *player)
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 10), 64, 1);
             player->effectOffsetZ = 30;
             if (!(player->inputKeys->held & 1)) {
-                ActorSequence_Begin(player, 7, 4);
+                Player_EnterState(player, 7, 4);
                 break;
             }
             if (!Player_ReadStatusBits(&player->statusFlags, 16)) {
                 Sound_PlaySong(0x239);
                 player->chargeSoundActive = 1;
                 player->chargeCounter = 0;
-                ActorSequence_Begin(player, 7, 2);
+                Player_EnterState(player, 7, 2);
             }
             break;
 
@@ -2485,7 +2485,7 @@ void PlayerCue_UpdateTimedChargePulse(struct Player *player)
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 11), 64,
                                     1)) {
                 Player_UpdateFacingSide(player);
-                ActorSequence_Begin(player, 7, 0);
+                Player_EnterState(player, 7, 0);
             }
             break;
 
@@ -2808,7 +2808,7 @@ void PlayerCue_UpdateTargetDash(struct Player *player)
                 TargetDash_StartAnimation(player, anim, data, 0x1A4, 0x1A9, 1);
             Anim_Step(anim, data);
             if (player->stateFrame > 10) {
-                ActorSequence_Begin(player, 0, 0);
+                Player_EnterState(player, 0, 0);
                 Player_UpdateFacingSide(player);
                 PlayerCue_EnterStandUpdate(player);
                 PlayerCue_CompleteAction(player);

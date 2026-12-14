@@ -18,7 +18,7 @@ void Anim_SetKeyframes(void *, void *, s32, s32, s32);
 void Anim_Step(void *, void *);
 void Player_InitVisualResources(struct Player *);
 void Player_UpdateFacingSide(struct Player *);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void PlayerCue_EnterStandUpdate(struct Player *);
 static inline u32 TestModeFlags(u32 mask)
 {
@@ -135,7 +135,7 @@ void Player_UpdateFormChangeCue(struct Player *p)
             if (p->actionMode != PLAYER_MODE_DARK_TRANCE) {
                 if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 11), 64, 1)) {
                     Player_UpdateFacingSide(p);
-                    ActorSequence_Begin(p, 0, 0);
+                    Player_EnterState(p, 0, 0);
                     if (p->kind == 2) {
                         p->modeChangePending = 1;
                         p->pendingActionMode = 1;
@@ -150,7 +150,7 @@ void Player_UpdateFormChangeCue(struct Player *p)
                 Anim_Step(&p->animation, p->animationData);
                 if (++p->stateFrame > 29) {
                     Player_UpdateFacingSide(p);
-                    ActorSequence_Begin(p, 0, 0);
+                    Player_EnterState(p, 0, 0);
                     if (p->kind == 2) {
                         p->modeChangePending = 1;
                         p->pendingActionMode = 1;

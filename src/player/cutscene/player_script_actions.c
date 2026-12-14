@@ -47,7 +47,7 @@ void ScriptActor_EnterKindFourFromScript(void)
     s32 index = Script_GetActorIndex();
     struct Player *actor = gPlayers[index];
     if (actor != NULL)
-        Player_EnterKindFour(actor);
+        Player_BeginDefeat(actor);
 }
 
 void ScriptActor_PlayKindFourSequenceFromScript(void)
@@ -56,11 +56,11 @@ void ScriptActor_PlayKindFourSequenceFromScript(void)
     struct Player *actor = gPlayers[index];
     struct Player *player = actor;
     if (actor != NULL) {
-        Player_EnterKindFour(actor);
+        Player_BeginDefeat(actor);
         if (Script_SeekToKeyword('d'))
             actor->facing = Script_GetValue();
         Player_UpdateFacingSide(player);
-        ActorSequence_Begin(player, 0x24, 0);
+        Player_EnterState(player, 0x24, 0);
     }
 }
 

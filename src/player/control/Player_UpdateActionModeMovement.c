@@ -21,7 +21,7 @@ void Player_ClampPositionToStoredTerrainCell(struct Player *);
 void Player_UpdateLockedMovement(struct Player *);
 s32 Player_IsStatusBit3ActionActive(u16);
 void Player_AddControlFlags(struct Player *, u16);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void PlayerCue_UpdatePeriodicParticles(struct Player *);
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 void Player_BeginVariantAction(struct Player *);
@@ -181,7 +181,7 @@ void Player_UpdateActionModeMovement(struct Player *p)
             Player_UpdateDirectionHistory(p);
             Player_SelectActionSequence(p);
             Player_UpdateCameraInput(p, p->state);
-            if (p->unk45C == 1)
+            if (p->stateEntered == 1)
                 Player_RunPendingCallback(p);
             Callback_InvokeActor(p, sPlayerActionMovementHandlers[p->state]);
             if (p->movementVelocityLocked)
@@ -220,7 +220,7 @@ void Player_UpdateActionModeMovement(struct Player *p)
                             break;
                         p->coordinateAxis = p->facing;
                         p->actionFourEnabled = 0;
-                        ActorSequence_Begin(p, 4, 0);
+                        Player_EnterState(p, 4, 0);
                     }
                 } else
                     p->unk4A6 = enabled;
@@ -231,11 +231,11 @@ void Player_UpdateActionModeMovement(struct Player *p)
             Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
             if ((u8)(p->state - 0x1F) > 5) {
                 if (p->contactSpecial)
-                    ActorSequence_Begin(p, 0x20, 0);
+                    Player_EnterState(p, 0x20, 0);
                 else
-                    ActorSequence_Begin(p, 0x1F, 0);
+                    Player_EnterState(p, 0x1F, 0);
             }
-            if (p->unk45C == 1)
+            if (p->stateEntered == 1)
                 Player_RunPendingCallback(p);
             Callback_InvokeActor(p, sPlayerActionMovementHandlers[p->state]);
             Player_ApplyControlPresentation(p);
@@ -243,7 +243,7 @@ void Player_UpdateActionModeMovement(struct Player *p)
         case 2:
             p->statusFlags |= 0x40000;
             Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
-            if (p->unk45C == 1)
+            if (p->stateEntered == 1)
                 Player_RunPendingCallback(p);
             Callback_InvokeActor(p, p->triggerAnimationCallback);
             Player_ApplyControlPresentation(p);

@@ -656,7 +656,7 @@ void ScriptActor_StartTimedChargeFromScript(void)
         actor->facing = 4;
         Player_UpdateFacingSide(actor);
         Player_EnterKindTwo(actor);
-        ActorSequence_Begin(actor, PLAYER_SEQUENCE_TIMED_CHARGE, 0);
+        Player_EnterState(actor, PLAYER_SEQUENCE_TIMED_CHARGE, 0);
         if (actor->actionMode == PLAYER_ACTION_MODE_PULSE_CHARGE)
             actor->triggerAnimationCallback = PlayerCue_UpdateTimedChargePulse;
         else

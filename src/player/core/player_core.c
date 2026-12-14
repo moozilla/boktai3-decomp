@@ -81,9 +81,9 @@ void Player_SetDirectionalVelocity(struct Player *player, s32 speed)
     }
 }
 
-void ActorSequence_Begin(struct Player *actor, u32 sequence, u32 variant)
+void Player_EnterState(struct Player *actor, u32 sequence, u32 variant)
 {
-    actor->unk45C = 1;
+    actor->stateEntered = 1;
     actor->state = sequence;
     actor->statePhase = variant;
     actor->stateFrame = 0;
@@ -91,8 +91,8 @@ void ActorSequence_Begin(struct Player *actor, u32 sequence, u32 variant)
 
 u32 Player_ConsumeStateEntry(struct Player *player)
 {
-    if (player->unk45C) {
-        player->unk45C = 0;
+    if (player->stateEntered) {
+        player->stateEntered = 0;
         return 1;
     }
     return 0;

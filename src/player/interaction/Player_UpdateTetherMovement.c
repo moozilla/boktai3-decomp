@@ -8,7 +8,7 @@
 // confidence=low: updates movement and step cues while constraining the tether target.
 extern s16 gSineTable[];
 s32 Player_ConsumeStateEntry(void *);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 s32 ActorVariant_GetTableValue(u32, u32);
 s32 Player_CalculateMovementSpeed(void *);
 u32 Player_GetSmoothedDirection(void *);
@@ -53,7 +53,7 @@ void Player_UpdateTetherMovement(struct Player *p)
 {
     s32 animation, rate, moving, cosine, sine, angle, speed;
     if (Player_ConsumeStateEntry(p))
-        ActorSequence_Begin(p, 6, 0);
+        Player_EnterState(p, 6, 0);
     p->statusFlags &= ~1;
     if ((s16)p->directionHistory[0] < 0 || p->cameraOffsetActive != 0) {
         animation = ActorVariant_GetTableValue(p->actionMode, 16);

@@ -2,7 +2,7 @@
 #include "player/player.h"
 struct TriggerOpener;
 s32 Trigger_TryOpenNearby(struct TriggerOpener *);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 s32 Player_SelectInteractionMode(struct Player *p)
 {
     s32 mode;
@@ -10,7 +10,7 @@ s32 Player_SelectInteractionMode(struct Player *p)
         p->interactionResetCounter = 0;
         p->directionFrame = 0;
         p->terrainRecoveryCounter = 0;
-        ActorSequence_Begin(p, 0x17, 0);
+        Player_EnterState(p, 0x17, 0);
     }
     mode = p->state;
     if (p->directionFrame != 0)

@@ -15,7 +15,7 @@ void Sound_PlaySong(u32);
 void SpiralTrail_CreateWithParticles(struct Player *, s32, s32, s32, s32);
 void Player_AddControlFlags(struct Player *, s32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 // confidence=low: provisional action interpretation from retained C and assembly.
 void Player_UpdateSpiralTrailAction(struct Player *p)
 {
@@ -42,6 +42,6 @@ void Player_UpdateSpiralTrailAction(struct Player *p)
     if (++p->stateFrame > 31) {
         p->modeChangePending = 1;
         p->pendingActionMode = 1;
-        ActorSequence_Begin(p, 0, 0);
+        Player_EnterState(p, 0, 0);
     }
 }

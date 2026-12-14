@@ -13,7 +13,7 @@ s32 Player_CalculateTotalAttackPower(struct Player *player, s32 adjustment)
             power += player->statModifierContext.statModifierCallbacks[i](
                 &player->statModifierContext, power);
     }
-    /* The drain uses the same flag in PlayerContact_ApplyTerrainDamage. */
+    /* The drain uses the same flag in Player_ApplyFrameDamage. */
     if (Player_TestEquipmentFlag(player, EQUIPMENT_LIFE_POWER))
         power += Div(player->life * 20, player->maxLife);
     return power;

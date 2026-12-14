@@ -6,7 +6,7 @@
 #include "script/script_utility.h"
 #include "scene/actor/scene_event_dispatch.h"
 
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void Player_UpdateTriggerAnimation(struct Player *player);
 void ScriptActor_CallCompletionScript(struct Player *player);
 void PlayerCue_AcknowledgePendingTrigger(struct Player *player);

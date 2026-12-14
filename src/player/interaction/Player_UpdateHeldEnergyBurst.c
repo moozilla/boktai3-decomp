@@ -5,7 +5,7 @@
 // confidence=low: energy-gated burst sequence with a held middle animation.
 s32 Player_ConsumeStateEntry(void *);
 s32 Player_HasRequiredEnergy(void *, s32);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 s32 ActorVariant_GetTableValue(u32, u32);
 s32 Player_SetAnimation(void *, s32, s32, s32);
 void Player_UpdateFacingSide(void *);
@@ -25,7 +25,7 @@ void Player_UpdateHeldEnergyBurst(struct Player *p)
             p->actionEighteenEnabled = 1;
         else
             p->actionEighteenEnabled = 0;
-        ActorSequence_Begin(p, 9, 0);
+        Player_EnterState(p, 9, 0);
     }
     switch (p->statePhase) {
         case 0:
@@ -58,7 +58,7 @@ void Player_UpdateHeldEnergyBurst(struct Player *p)
                 ActionFlashBurst_Create(p, &p->body.position, &p->actionOrigin, 0,
                                         p->burstParameter);
             }
-            ActorSequence_Begin(p, 9, 1);
+            Player_EnterState(p, 9, 1);
             break;
         case 1:
             if (p->actionEighteenEnabled)
@@ -68,7 +68,7 @@ void Player_UpdateHeldEnergyBurst(struct Player *p)
                 Sound_PlaySong(0xCB);
                 if (p->actionEighteenEnabled && !p->burstParameter)
                     gPlayerSolarActionPending = 1;
-                ActorSequence_Begin(p, 9, 2);
+                Player_EnterState(p, 9, 2);
             }
             break;
         case 2:
@@ -79,13 +79,13 @@ void Player_UpdateHeldEnergyBurst(struct Player *p)
             p->effectOffsetZ = 30;
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 10), 64, 1);
             if (++p->stateFrame > 23)
-                ActorSequence_Begin(p, 9, 3);
+                Player_EnterState(p, 9, 3);
             break;
         case 3:
             p->effectOffsetZ = 15;
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 11), 64, 1)) {
                 Player_UpdateFacingSide(p);
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             }
             break;
     }

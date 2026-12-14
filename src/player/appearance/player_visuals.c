@@ -1342,7 +1342,7 @@ void Player_UpdateAttachedAttackCharge(void);
 
 void Player_UpdateWeaponCueCombo(void);
 
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 
 void VariantSprite_SelectAnimation(void *, u32);
 
@@ -1371,7 +1371,7 @@ void Player_BeginDescriptorAction(struct Player *p, struct PlayerActionEntry *en
     p->actionResetCounter = 0;
     Player_ConfigureActionCollider(p);
     if (p->state == 3)
-        ActorSequence_Begin(p, 0, 0);
+        Player_EnterState(p, 0, 0);
     if (p->statModifierContext.actionKind != 0x30)
         VariantSprite_SelectAnimation(
             p->actionDisplay,
@@ -1414,7 +1414,7 @@ void Player_BeginIndexedAction(struct Player *p, s32 action)
         p->actionCallback = Player_UpdateSelectedAttackCharge;
     Player_ConfigureActionCollider(p);
     if (p->state == 3)
-        ActorSequence_Begin(p, 0, 0);
+        Player_EnterState(p, 0, 0);
 }
 
 void Player_SetWeaponMode(struct Player *p, u8 v)

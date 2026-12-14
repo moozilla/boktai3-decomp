@@ -1206,7 +1206,7 @@ The three player movement updates (`Player_UpdateActionModeMovement`,
 `TABLE[player->state]` from the sequence tables 08610B70, 08610C0C and 08610D88. Row 16 is
 `Player_UpdateChargedBurst` in the first and third (null in the second); it creates the charged
 burst effect (`ChargedBurst_Create` and its eleven callbacks and helpers). No code ever sets
-`state` (byte `Player + 0x457`) to 16: the 375 calls of `ActorSequence_Begin` and
+`state` (byte `Player + 0x457`) to 16: the 375 calls of `Player_EnterState` and
 `Player_SetState` pass constants 0-15 and 17-38 (one passes the result of
 `Player_SelectRequestedActionMode`, which returns 2, 10, 11, 19 or `state` itself), and the
 direct stores (`Countdown_Tick`, `TetherActor_Tick`, the dark generator, the link movement code,
@@ -2915,7 +2915,7 @@ nothing happens.
 ### L55. `PlayerCue_Motion7Variant7` (0815B968): the action-mode 3-5 path falls through
 
 * **Code.** `if ((u8)(actionMode - 3) <= 2) PlayerCue_Motion7Turn(...);` and then, with no `else`
-  or `return`, the generic path: facing, `ActorSequence_Begin(player, 7, 7)` and
+  or `return`, the generic path: facing, `Player_EnterState(player, 7, 7)` and
   `PlayerCue_UpdateScaleTransition`, which replace the mode-specific sequence 7/0, facing and fade
   callback `PlayerCue_Motion7Turn` just installed. `PlayerCue_Motion7Variant3` branches per mode.
 * **Reachable.** Unknown, from the code only: only `PlayerCue_Dispatch` case 21 calls it; no

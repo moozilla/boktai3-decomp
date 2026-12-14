@@ -17,7 +17,7 @@ void Player_EmitQueuedEffects(struct Player *);
 void Player_NotifyActionCategories(struct Player *);
 void Player_InitVisualResources(struct Player *);
 void Player_UpdateFacingSide(struct Player *);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void PlayerCue_EnterStandUpdate(struct Player *);
 void PlayerCue_AcknowledgePendingTrigger(struct Player *);
 void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
@@ -167,7 +167,7 @@ void Player_UpdateAlternateFormCue(struct Player *p)
                 if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 11), 64, 1)) {
                     Player_UpdateFacingSide(p);
                     if (p->kind != 2) {
-                        ActorSequence_Begin(p, 0, 0);
+                        Player_EnterState(p, 0, 0);
                     } else {
                         p->modeChangePending = 1;
                         if (p->actionMode == PLAYER_MODE_SOL_TRANCE)
@@ -188,7 +188,7 @@ void Player_UpdateAlternateFormCue(struct Player *p)
             if (++p->stateFrame > 29) {
                 Player_UpdateFacingSide(p);
                 if (p->kind != 2)
-                    ActorSequence_Begin(p, 0, 0);
+                    Player_EnterState(p, 0, 0);
                 else {
                     p->modeChangePending = 1;
                     if (p->actionMode == PLAYER_MODE_SOL_TRANCE)

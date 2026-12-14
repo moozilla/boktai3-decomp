@@ -16,7 +16,7 @@ void Player_RestoreCameraFollow(struct Player *);
 
 void Player_AddControlFlags(struct Player *, u32);
 
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 
 void PlayerCue_UpdateHidden(struct Player *);
 

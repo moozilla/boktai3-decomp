@@ -2,7 +2,7 @@
 #include "player/player.h"
 #include "engine/engine.h"
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 static inline s32 cellIndex(s32 x, s32 z)
 {
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
@@ -31,7 +31,7 @@ void Player_BeginTerrainInteraction(struct Player *p)
         p->modeChangePending = 1;
         p->pendingActionMode = 1;
     }
-    ActorSequence_Begin(p, 0x1C, 0);
+    Player_EnterState(p, 0x1C, 0);
     p->terrainRecoveryCounter = 0;
     position = &p->body.position;
     properties = cellProperties(cellIndex(position->x >> 8, position->z >> 8));

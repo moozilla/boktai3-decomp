@@ -16,7 +16,7 @@ u8 *Player_GetSpecialAttackDescriptor(s32);
 s32 ActorResponse_Apply(void *, s32);
 s32 Player_SpawnSelectedAttackProjectile(void *);
 void Projectile_SetEntryDirection(s32, s32);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 s32 Player_GetAttackEffectType(u32);
 void Player_OnChargedAttackExit(void *);
 void Player_SetPendingCallback(void *, void (*)(void *));
@@ -168,7 +168,7 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_READY), 64, 1);
             if (++p->stateFrame > 4)
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             break;
     }
     p->actionVariant = Player_GetAttackEffectType(p->statModifierContext.statBOverrideMode);

@@ -5,7 +5,7 @@
 void Sound_PlaySong(u32);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(void *, s32, s32, s32);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 void Player_SetActionPhase(struct Player *, u8);
 u32 Player_ConsumeStateEntry(struct Player *);
 void WirelessGame_NotifyPlayerDefeated(void);
@@ -97,15 +97,15 @@ void Player_UpdateTerrainRecoil(struct Player *p)
         p->actionActive489 = 0;
         if (p->movementModifierKind == 3 && p->movementModifierActive) {
             p->recoilEffectCount = 0;
-            ActorSequence_Begin(p, 0x16, 0);
+            Player_EnterState(p, 0x16, 0);
         } else if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x2A), 64, 1)) {
             Player_UpdateFacingSide(p);
             if (p->positionResetTimer && !(gEngineFlags & 0x1000)) {
                 p->recoilEffectCount = 0;
-                ActorSequence_Begin(p, 0x15, 0);
+                Player_EnterState(p, 0x15, 0);
             } else {
                 p->recoilEffectCount = 0;
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             }
         }
     }

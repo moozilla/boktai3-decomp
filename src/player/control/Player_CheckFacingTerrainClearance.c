@@ -4,7 +4,7 @@
 #include "scene/collision/contact_actor.h"
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 void Player_UpdateFacingSide(struct Player *);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 extern s16 gSineTable[];
 
 static inline s32 Scale(int x)
@@ -69,6 +69,6 @@ s32 Player_CheckFacingTerrainClearance(struct Player *p)
         }
     }
     Player_UpdateFacingSide(p);
-    ActorSequence_Begin(p, 0, 0);
+    Player_EnterState(p, 0, 0);
     return 0;
 }

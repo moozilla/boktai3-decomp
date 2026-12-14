@@ -313,7 +313,7 @@ struct Player {
     u8 statePhase;
     u8 unk459;
     u16 stateFrame;
-    u8 unk45C;
+    u8 stateEntered; /* 0x45C: set by Player_EnterState, cleared by Player_ConsumeStateEntry */
     u8 tranceUnlimited;         /* 0x45D: 1 keeps tranceTime at 4000 and the gauge full */
     u8 movementStatTimer;       /* 0x45E: cycles through 0..60 */
     u8 historyDirectionMode;    /* 0x45F: 1 selects direction from history */

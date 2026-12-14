@@ -10,7 +10,7 @@ struct CountdownTask {
 };
 
 void Hud_UpdateCountdownDisplay(s32 remaining, s32 total, u32 update);
-void Player_EnterKindFour(struct Player *player);
+void Player_BeginDefeat(struct Player *player);
 s32 Countdown_Tick(struct CountdownTask *task);
 u32 Countdown_Destroy(void);
 s32 Countdown_InitializeFromScript(struct CountdownTask *task, u32 script, u32 context);

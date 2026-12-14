@@ -29,7 +29,7 @@ void PlayerCue_InitAttackCollider(void *, void *, s32, s32);
 s32 Div(s32, s32);
 void *TemporaryAnimationPool_CreateEntry(void *, u32, u32, s32, const void *);
 void Player_UpdateFacingSide(void *);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 
 static inline void PlayerMotion_SetPolar(struct ContactPosition *out, u16 angle, s32 magnitude)
 {
@@ -388,7 +388,7 @@ void Player_UpdateTargetMotion(struct Player *p)
             Player_UpdateFacingSide(p);
             p->stateFrame++;
             if (p->stateFrame > 0x1F)
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             p->secondaryAnimation.position = p->body.position;
             Player_AddStatusFlags(p, 0x4000);
             break;
@@ -434,7 +434,7 @@ void Player_UpdateTargetMotion(struct Player *p)
             }
             Anim_Step(animation, p->animationData);
             if (p->stateFrame > 10)
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             p->stateFrame++;
             break;
         }

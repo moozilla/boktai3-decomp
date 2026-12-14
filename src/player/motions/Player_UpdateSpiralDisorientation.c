@@ -11,7 +11,7 @@ void Player_NotifyActionCategories(struct Player *);
 void SpiralTrail_CreateWithParticles(struct Player *, s32, s32, s32, s32);
 void Player_AddControlFlags(struct Player *, u32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void Player_UpdateFacingSide(struct Player *);
 void Sound_PlaySong(u32);
 void Player_UpdateSpiralDisorientation(struct Player *p)
@@ -60,6 +60,6 @@ void Player_UpdateSpiralDisorientation(struct Player *p)
         p->modeChangePending = 1;
         p->pendingActionMode = 1;
         Player_UpdateFacingSide(p);
-        ActorSequence_Begin(p, 0, 0);
+        Player_EnterState(p, 0, 0);
     }
 }

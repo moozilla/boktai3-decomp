@@ -16,7 +16,7 @@ u32 TetherActor_GetStatusFlags(void);
 u32 Player_IsStatusBit4ActionActive(u32);
 struct ContactPosition *TetherActor_GetPosition(void);
 void Sound_PlaySong(u32);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 static inline const struct TerrainCell *properties(struct ContactPosition *position)
 {
     s32 x = position->x >> 8, z = position->z >> 8;
@@ -71,7 +71,7 @@ u32 Player_TestTetherTarget(struct Player *actor, struct ContactPosition *candid
         if (absolute(target->x - actor->body.position.x) > 255 ||
             absolute(target->z - actor->body.position.z) > 255) {
             Sound_PlaySong(0xDA);
-            ActorSequence_Begin(actor, 0, 0);
+            Player_EnterState(actor, 0, 0);
         }
         *candidate = *target;
     }

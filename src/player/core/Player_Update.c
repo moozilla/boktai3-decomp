@@ -7,8 +7,8 @@ void Player_ResetStatus(void *);
 void Player_RecordInputTicks(void *);
 void Player_ApplySwordWear(void *);
 void Player_UpdateColliderRefreshCountdown(void *);
-s32 PlayerContact_ApplyTerrainDamage(void *);
-void Player_EnterKindFour(void *);
+s32 Player_ApplyFrameDamage(void *);
+void Player_BeginDefeat(void *);
 void Player_UpdateResetBlink(void *);
 void PlayerContact_UpdateThresholdEvent(void *);
 void Player_ClearDirectionHistory(void *);
@@ -37,8 +37,8 @@ s32 Player_Update(struct Player *p)
             else
                 gPlayerActionPending = 0;
         }
-        if (PlayerContact_ApplyTerrainDamage(p))
-            Player_EnterKindFour(p);
+        if (Player_ApplyFrameDamage(p))
+            Player_BeginDefeat(p);
         else if (p->state != 0x26) {
             Player_UpdateResetBlink(p);
             PlayerContact_UpdateThresholdEvent(p);

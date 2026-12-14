@@ -6,7 +6,7 @@
 extern s16 gSineTable[];
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(void *, s32, s32, s32);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 s32 PuzzleBlock_TryPushNeighborByIndex(const struct ContactPosition *, u32);
 static inline s32 Scale(s32 v)
 {
@@ -31,7 +31,7 @@ void Player_UpdateObjectPushRecovery(struct Player *p)
             p->body.motion.z = Scale(gSineTable[angle] * 4);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 6), 0x40, 1);
             if (++p->stateFrame > 63)
-                ActorSequence_Begin(p, 5, 1);
+                Player_EnterState(p, 5, 1);
             break;
         }
         case 1:
@@ -39,15 +39,15 @@ void Player_UpdateObjectPushRecovery(struct Player *p)
             if ((s16)p->directionHistory[0] == p->coordinateAxis &&
                 PuzzleBlock_TryPushNeighborByIndex(&PlayerCue_Coordinates(p)->position, p->facing) > 0) {
                 if (p && IsTwo(p))
-                    ActorSequence_Begin(p, 0, 0);
+                    Player_EnterState(p, 0, 0);
                 else
-                    ActorSequence_Begin(p, 5, 0);
+                    Player_EnterState(p, 5, 0);
             } else
-                ActorSequence_Begin(p, 5, 2);
+                Player_EnterState(p, 5, 2);
             break;
         case 2:
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 7), 0x40, 1)) {
-                ActorSequence_Begin(p, 4, 1);
+                Player_EnterState(p, 4, 1);
                 p->actionFourEnabled = 0;
             }
             break;

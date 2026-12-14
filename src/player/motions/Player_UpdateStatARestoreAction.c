@@ -9,7 +9,7 @@ s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
 void Player_SetActionPhase(struct Player *, u8);
 void Player_UpdateFacingSide(struct Player *);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void Player_UpdateStatARestoreAction(struct Player *p)
 {
     if (Player_ConsumeStateEntry(p)) {
@@ -70,7 +70,7 @@ void Player_UpdateStatARestoreAction(struct Player *p)
         case 3:
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 11), 64, 1)) {
                 Player_UpdateFacingSide(p);
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             }
             break;
     }

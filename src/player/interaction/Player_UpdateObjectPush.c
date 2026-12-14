@@ -23,7 +23,7 @@ extern s16 gSineTable[];
 void Sound_PlaySong(u32 song);
 s32 PuzzleBlock_TryPushNeighborByIndex(const struct ContactPosition *, u32);
 s32 Player_SetAnimation(void *, s32, s32, s32);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 void Player_SetActionPhase(void *p, u8 v);
 u32 Player_IsStatusBit3ActionActive(u32 x);
 s32 ActorVariant_GetTableValue(u32, s32);
@@ -94,7 +94,7 @@ void Player_UpdateObjectPush(struct Player *p)
     struct PackedVec b;
     struct PackedVec c;
     if (!Player_CheckFacingTerrainClearance(p)) {
-        ActorSequence_Begin(p, 0, 0);
+        Player_EnterState(p, 0, 0);
         return;
     }
     if ((p->statePhase == 1) && (p->inputKeys->pressed & 1))
@@ -136,9 +136,9 @@ void Player_UpdateObjectPush(struct Player *p)
                 if (Player_IsWithinCoordinateBand(p)) {
                     if (PuzzleBlock_TryPushNeighborByIndex(&PlayerCue_Coordinates(p)->position, p->facing) > 0) {
                         if ((p != 0) && isTwo(p)) {
-                            ActorSequence_Begin(p, 0, 0);
+                            Player_EnterState(p, 0, 0);
                         } else {
-                            ActorSequence_Begin(p, 5, 0);
+                            Player_EnterState(p, 5, 0);
                             p->actionFourEnabled = 0;
                         }
                     }

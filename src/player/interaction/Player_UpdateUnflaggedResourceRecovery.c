@@ -6,7 +6,7 @@ s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(void *, s32, s32, s32);
 void Player_SetActionPhase(void *, u8);
 void Player_SetActionOrigin(void *);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 s32 Player_CanRecoverResourceWhileUnflagged(void *);
 void Sound_PlaySong(u32);
 void Sound_StopSong(u32);
@@ -108,7 +108,7 @@ void Player_UpdateUnflaggedResourceRecovery(struct Player *p)
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 11), 64, 1)) {
                 p->heading = p->facing;
                 p->side = 0;
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             }
             break;
     }

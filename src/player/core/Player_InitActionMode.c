@@ -19,7 +19,7 @@ static void (*sPlayerActionModeUpdates[])(struct Player *) = {
 };
 
 void Player_UpdateLinkModeMovement(struct Player *);
-void ActorSequence_Begin(struct Player *, u32, u32);
+void Player_EnterState(struct Player *, u32, u32);
 void Player_ClearDirectionHistory(struct Player *);
 
 s32 Player_InitActionMode(struct Player *p)
@@ -47,8 +47,8 @@ s32 Player_InitActionMode(struct Player *p)
     } else {
         p->updateCallback = sPlayerActionModeUpdates[p->actionMode];
     }
-    p->unk45C = 1;
-    ActorSequence_Begin(p, 0, 0);
+    p->stateEntered = 1;
+    Player_EnterState(p, 0, 0);
     p->pendingCallback = NULL;
     p->inputKeys = &gPadState[p->slot];
     Player_ClearDirectionHistory(p);

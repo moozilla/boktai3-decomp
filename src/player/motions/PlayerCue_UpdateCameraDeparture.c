@@ -7,7 +7,7 @@ void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(void *, s32, s32, s32);
 void Sound_PlaySong(u32);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 void PlayerCue_UpdateCameraDeparture(struct Player *p)
 {
     Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SHADOW);
@@ -30,13 +30,13 @@ void PlayerCue_UpdateCameraDeparture(struct Player *p)
                 p->side = 0;
             }
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x29), 64, 1);
-            ActorSequence_Begin(p, 0x1B, 1);
+            Player_EnterState(p, 0x1B, 1);
             p->terrainRecoveryCounter = 0;
             break;
         }
         case 1:
             if (++p->stateFrame > 5) {
-                ActorSequence_Begin(p, 0x1B, 2);
+                Player_EnterState(p, 0x1B, 2);
                 p->terrainRecoveryCounter = 0;
                 p->secondaryPriority = 1;
                 Sound_PlaySong(0x1AE);
@@ -52,7 +52,7 @@ void PlayerCue_UpdateCameraDeparture(struct Player *p)
                     Sound_PlaySong(0x305);
             }
             if (++p->stateFrame > 29)
-                ActorSequence_Begin(p, 0x1B, 3);
+                Player_EnterState(p, 0x1B, 3);
             break;
         case 3:
             p->terrainRecoveryCounter = 0;

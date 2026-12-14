@@ -5752,7 +5752,7 @@ addr,name,mode,confidence,source,notes
 0813AE18,Player_SetAnimation,thumb,low,src-alias,
 0813AEA0,PlayerAnimation_SelectSecondaryKeyframes,thumb,low,src-alias,
 0813AF18,Player_SetDirectionalVelocity,thumb,low,src-alias,
-0813AFEC,ActorSequence_Begin,thumb,low,src-alias,
+0813AFEC,Player_EnterState,thumb,medium,src-alias,"Sets state and phase, clears stateFrame and raises stateEntered (consumed once by Player_ConsumeStateEntry)"
 0813B01C,Player_ConsumeStateEntry,thumb,low,src-alias,returns and clears a pending state entry flag; interpretation is tentative
 0813B03C,Player_SetActionPhase,thumb,low,src-alias,sets the action phase byte and resets its timer
 0813B054,Player_SetPendingCallback,thumb,low,src-alias,stores a callback for deferred execution
@@ -6333,8 +6333,8 @@ addr,name,mode,confidence,source,notes
 0815E1F0,PlayerContact_ApplyResponse,thumb,low,src-alias,
 0815E63C,PlayerContact_ApplyStatReward,thumb,low,src-alias,
 0815E710,PlayerContact_ApplySyntheticContact,thumb,low,src-alias,
-0815E790,Player_EnterKindFour,thumb,low,src-alias,
-0815E8A4,PlayerContact_ApplyTerrainDamage,thumb,low,src-alias,
+0815E790,Player_BeginDefeat,thumb,medium,src-alias,"Defeat: kind 4, state 0x1F, then GAME OVER (measured: life 1 + 5 pending damage in bank 0012)"
+0815E8A4,Player_ApplyFrameDamage,thumb,medium,src-alias,"Applies the frame's pending, terrain and life-power damage; returns 1 on a fall or at 0 life unless the Judgment tarot revives (both measured)"
 0815EBB8,Player_UpdateResetBlink,thumb,low,src-alias,
 0815EC14,Player_SaveStateSnapshot,thumb,low,src-alias,
 0815ED78,Player_ApplyLatchedActionMode,thumb,low,src-alias,

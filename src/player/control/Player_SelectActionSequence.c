@@ -5,7 +5,7 @@
 #include "engine/ram.h"
 #include "player/cutscene/player_cue_commands.h"
 // confidence=low: action-mode gates and input select the player's next sequence.
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void Player_BeginDirectionSequence(struct Player *, u32);
 void Player_StopMovementEffects(struct Player *);
 void Player_DrainTranceTime(struct Player *, s32);
@@ -49,7 +49,7 @@ s32 Player_SelectActionSequence(struct Player *p)
         p->interactionResetCounter = 0;
         p->directionFrame = 0;
         p->terrainRecoveryCounter = 0;
-        ActorSequence_Begin(p, 0x17, 0);
+        Player_EnterState(p, 0x17, 0);
     }
     if (p->state != 4 && p->gateCount)
         Player_BeginDirectionSequence(p, p->coordinateAxis);
@@ -58,16 +58,16 @@ s32 Player_SelectActionSequence(struct Player *p)
         (p->actionMode == PLAYER_MODE_DARK_TRANCE || p->actionMode == PLAYER_MODE_SOL_TRANCE)) {
         if (!p->tranceTime) {
             if (p->contactSpecial && mode != 0x1E)
-                ActorSequence_Begin(p, 0x1E, 0);
+                Player_EnterState(p, 0x1E, 0);
             Player_StopMovementEffects(p);
             switch (p->state) {
                 default:
                     if (p->actionMode == PLAYER_MODE_SOL_TRANCE) {
                         if (p->state != 11)
-                            ActorSequence_Begin(p, 11, 0);
+                            Player_EnterState(p, 11, 0);
                     } else if (p->actionMode == PLAYER_MODE_DARK_TRANCE) {
                         if (p->state != 10)
-                            ActorSequence_Begin(p, 10, 0);
+                            Player_EnterState(p, 10, 0);
                     }
                 case 4:
                 case 12:
@@ -105,16 +105,16 @@ s32 Player_SelectActionSequence(struct Player *p)
         }
         if (p->contactSpecial) {
             if (p->state != 0x1E)
-                ActorSequence_Begin(p, 0x1E, 0);
+                Player_EnterState(p, 0x1E, 0);
         } else
-            ActorSequence_Begin(p, 0x1D, 0);
+            Player_EnterState(p, 0x1D, 0);
         PlayerGrab_ReleasePending();
         Player_StopMovementEffects(p);
         return 0;
     }
     if (mode - 0x1D > 1 && mode != 0x1B && mode != 0x1C && mode != 0x18 && mode != 0x17 &&
         mode != 0x16 && mode != 0x15 && mode != 0x1A && p->positionResetTimer) {
-        ActorSequence_Begin(p, 0x15, 0);
+        Player_EnterState(p, 0x15, 0);
         return 0;
     }
     switch (mode) {
@@ -122,20 +122,20 @@ s32 Player_SelectActionSequence(struct Player *p)
             if (Player_TestTetherActionInput(p))
                 break;
             Sound_PlaySong(218);
-            ActorSequence_Begin(p, 0, 0);
+            Player_EnterState(p, 0, 0);
             break;
         default:
             if (p && IsSceneFive(p)) {
                 if (((p->inputKeys->pressed & 1) && (u8)Trigger_TryOpenNearby(&p->body)) ||
                     (s16)p->directionHistory[0] == -1 || (ReloadInput(p)->held & 0x100))
-                    ActorSequence_Begin(p, 0, 0);
+                    Player_EnterState(p, 0, 0);
                 else
-                    ActorSequence_Begin(p, 1, 0);
+                    Player_EnterState(p, 1, 0);
                 break;
             }
             if (p->inputKeys->pressed & 0x200) {
                 if (p->actionMode == 6) {
-                    ActorSequence_Begin(p, 2, 0);
+                    Player_EnterState(p, 2, 0);
                     break;
                 }
                 if (p->tranceUnlimited && (p->actionMode == PLAYER_MODE_DARK_TRANCE ||
@@ -149,16 +149,16 @@ s32 Player_SelectActionSequence(struct Player *p)
                     break;
                 }
                 mode = Player_SelectRequestedActionMode(p);
-                ActorSequence_Begin(p, mode, 0);
+                Player_EnterState(p, mode, 0);
                 break;
             }
             if (p->inputKeys->pressed & 2) {
                 if (p->actionMode == PLAYER_MODE_SOL_TRANCE) {
-                    ActorSequence_Begin(p, 38, 0);
+                    Player_EnterState(p, 38, 0);
                     break;
                 }
                 if (p->actionMode == PLAYER_MODE_DARK_TRANCE) {
-                    ActorSequence_Begin(p, 12, 0);
+                    Player_EnterState(p, 12, 0);
                     break;
                 }
                 if (Player_GetEventFlags(p, 0x4000))
@@ -166,52 +166,52 @@ s32 Player_SelectActionSequence(struct Player *p)
                 if (Player_GetEventFlags(p, 1)) {
                     if (p->statModifierContext.statBOverrideEnabled != 3) {
                     cancel:
-                        ActorSequence_Begin(p, 0, 0);
+                        Player_EnterState(p, 0, 0);
                         Player_CallCompletionScript(p);
                         break;
                     }
-                    ActorSequence_Begin(p, 3, 0);
+                    Player_EnterState(p, 3, 0);
                     break;
                 }
-                ActorSequence_Begin(p, 3, 0);
+                Player_EnterState(p, 3, 0);
                 break;
             }
             if (p->inputKeys->pressed & 1) {
                 if (p->actionMode == PLAYER_MODE_SOL_TRANCE) {
                     if (p->historyDirectionMode == 1)
-                        ActorSequence_Begin(p, 38, 0);
+                        Player_EnterState(p, 38, 0);
                     else
-                        ActorSequence_Begin(p, 38, 3);
+                        Player_EnterState(p, 38, 3);
                     break;
                 }
                 if (p->actionMode == PLAYER_MODE_DARK_TRANCE) {
                     if (p->historyDirectionMode == 1)
-                        ActorSequence_Begin(p, 12, 0);
+                        Player_EnterState(p, 12, 0);
                     else
-                        ActorSequence_Begin(p, 12, 3);
+                        Player_EnterState(p, 12, 3);
                     break;
                 }
                 if (p->actionMode == PLAYER_MODE_NORMAL && Player_TestNearbyInteraction(p)) {
                     Sound_PlaySong(218);
-                    ActorSequence_Begin(p, 6, 0);
+                    Player_EnterState(p, 6, 0);
                     break;
                 }
                 if ((u8)Trigger_TryOpenNearby(&p->body)) {
-                    ActorSequence_Begin(p, 0, 0);
+                    Player_EnterState(p, 0, 0);
                     break;
                 }
                 if (!p->actionMode && PileTrap_IsActive(p->actionRequestEffect)) {
-                    ActorSequence_Begin(p, 20, 0);
+                    Player_EnterState(p, 20, 0);
                     break;
                 }
-                ActorSequence_Begin(p, 7, 0);
+                Player_EnterState(p, 7, 0);
                 break;
             }
             if ((s16)p->directionHistory[0] == -1 || (p->inputKeys->held & 0x100) ||
                 p->historyDirectionMode == 1) {
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             } else
-                ActorSequence_Begin(p, 1, 0);
+                Player_EnterState(p, 1, 0);
             break;
         case 2:
         case 3:

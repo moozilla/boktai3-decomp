@@ -7,7 +7,7 @@ void Player_SetPendingCallback(struct Player *, void (*)(struct Player *));
 void Player_OnFadeMotionExit(struct Player *);
 void Player_AddControlFlags(struct Player *, s32);
 void Player_SetActionPhase(struct Player *, u8);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void Player_UpdateScaleTransition(struct Player *p)
 {
     struct AnimSprite *sprite;
@@ -36,7 +36,7 @@ void Player_UpdateScaleTransition(struct Player *p)
                 sprite->scaleY = sprite->scaleX = p->stateFrame;
             } else {
                 sprite->flags &= ~2;
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             }
             break;
     }

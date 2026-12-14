@@ -36,7 +36,7 @@ void ScriptActor_SetPositionFromScript(void)
             }
         }
         CellObject_Init(&player->surface, &player->body.position);
-        ActorSequence_Begin(player, 0, 0);
+        Player_EnterState(player, 0, 0);
         Player_StopActionSounds(player);
     }
 }

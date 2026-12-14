@@ -27,7 +27,7 @@ void SceneParticle_CreateDefaultPriority(void *, void *, u32, u32, u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, u32);
 void TemporaryAnimationPool_CreateEntry(void *, u32, u32, u32, u32);
 void PlayerCue_InitAttackCollider(struct Player *, void *, u32, u32);
-void ActorSequence_Begin(struct Player *, u32, u32);
+void Player_EnterState(struct Player *, u32, u32);
 u32 Sqrt(u32);
 s32 Div(s32, s32);
 s32 Player_ScaleLevelValue(s32, s32);
@@ -271,7 +271,7 @@ void Player_UpdateGrabMotion(struct Player *p)
             return;
         }
         case 4:
-            ActorSequence_Begin(p, 0, 0);
+            Player_EnterState(p, 0, 0);
             return;
         case 5:
             PlayerGrab_StartFlash(p);
@@ -279,7 +279,7 @@ void Player_UpdateGrabMotion(struct Player *p)
             PlayerAnimation_SelectSecondaryKeyframes(p, 0xE9, 0x40);
             p->stateFrame++;
             if (p->stateFrame > 0x1F)
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             PlayerGrab_CopyPosition(p);
             Player_AddStatusFlags(p, 0x4000);
             return;
@@ -314,7 +314,7 @@ void Player_UpdateGrabMotion(struct Player *p)
         }
         case 7:
             if (PlayerAnimation_SelectSecondaryKeyframes(p, 0xDA, 0x40))
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             return;
     }
 }

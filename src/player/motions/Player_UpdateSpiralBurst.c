@@ -6,7 +6,7 @@ void *SpiralBurst_Create(struct Player *, void *);
 void Sound_PlaySong(u32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
 void Player_SetActionPhase(struct Player *, u8);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 extern s16 gSineTable[];
 static inline s32 scale(s32 v)
 {
@@ -30,7 +30,7 @@ void Player_UpdateSpiralBurst(struct Player *p)
         } else
             p->actionEighteenEnabled = 0;
         Sound_PlaySong(0x306);
-        ActorSequence_Begin(p, 0x11, 0);
+        Player_EnterState(p, 0x11, 0);
     }
     switch (p->statePhase) {
         case 0:
@@ -40,9 +40,9 @@ void Player_UpdateSpiralBurst(struct Player *p)
             }
             if (Player_SetAnimation(p, 0, 64, 1)) {
                 if (p->actionEighteenEnabled)
-                    ActorSequence_Begin(p, 0x11, 1);
+                    Player_EnterState(p, 0x11, 1);
                 else
-                    ActorSequence_Begin(p, 0x11, 2);
+                    Player_EnterState(p, 0x11, 2);
             }
             break;
         case 1:
@@ -50,18 +50,18 @@ void Player_UpdateSpiralBurst(struct Player *p)
             p->actionEighteenDuration = 32;
             Player_SetAnimation(p, 0, 64, 1);
             if (++p->stateFrame > 31)
-                ActorSequence_Begin(p, 0x11, 3);
+                Player_EnterState(p, 0x11, 3);
             break;
         case 2:
             if (!p->stateFrame)
                 Sound_PlaySong(0x192);
             Player_SetAnimation(p, 0, 64, 1);
             if (++p->stateFrame > 15)
-                ActorSequence_Begin(p, 0x11, 3);
+                Player_EnterState(p, 0x11, 3);
             break;
         case 3:
             if (Player_SetAnimation(p, 0, 64, 1))
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             break;
     }
 }

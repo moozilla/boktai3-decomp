@@ -4,7 +4,7 @@ void Player_PlayPositionEffect(struct Player *, struct ContactPosition *, s32, s
 void Player_UpdateFacingSide(struct Player *);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void Player_UpdateMovementFacing(struct Player *p)
 {
     if ((s16)p->directionHistory[0] >= 0 && p->facing != (s16)p->directionHistory[0]) {
@@ -19,5 +19,5 @@ void Player_UpdateMovementFacing(struct Player *p)
     }
     Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0), 64, 1);
     if (p->controlSlot < 0)
-        ActorSequence_Begin(p, 0, 0);
+        Player_EnterState(p, 0, 0);
 }

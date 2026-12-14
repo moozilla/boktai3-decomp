@@ -6,7 +6,7 @@ s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
 void Sound_PlaySong(u32);
 void Player_AddControlFlags(struct Player *, s32);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void Player_UpdateInputCadenceCue(struct Player *p)
 {
     Player_ConsumeStateEntry(p);
@@ -67,7 +67,7 @@ void Player_UpdateInputCadenceCue(struct Player *p)
                     Sound_PlaySong(0x2EC);
                 else
                     Sound_PlaySong(0x304);
-                ActorSequence_Begin(p, 0x25, 2);
+                Player_EnterState(p, 0x25, 2);
             }
             break;
         case 2:
@@ -77,7 +77,7 @@ void Player_UpdateInputCadenceCue(struct Player *p)
             if (++p->stateFrame > 29) {
                 Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE);
                 p->terrainRecoveryCounter = 1500;
-                ActorSequence_Begin(p, 0x25, 3);
+                Player_EnterState(p, 0x25, 3);
             }
             break;
         case 3:

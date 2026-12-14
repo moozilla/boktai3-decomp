@@ -36,7 +36,7 @@ void Player_SetDirectionalVelocity(void *, u32);
 void Player_UpdateFacingSide(void *);
 void DirectionalSpriteEffect_PlaceOppositeAngle(void *, u32, void *);
 void Player_SpawnSelectedAttackProjectile(void *);
-void ActorSequence_Begin(void *, u32, u32);
+void Player_EnterState(void *, u32, u32);
 void Sound_PlaySong(u32);
 // confidence=low: charge stages precede the selected weapon's orbiting spin collider.
 /* Charge tiers while B is held, the shot, and the released spin. */
@@ -161,7 +161,7 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_READY), 0x40, 1);
             if (++p->stateFrame > 4)
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             break;
         case SPIN_ATTACK_SPIN: {
             struct ContactPosition offset, size;

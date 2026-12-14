@@ -6,7 +6,7 @@
 u32 Player_ConsumeStateEntry(struct Player *);
 void Player_AddControlFlags(struct Player *, u32);
 void Player_UpdateFacingSide(struct Player *);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void Sound_PlaySong(u32);
 // confidence=low: decays the stored recovery amount before playing the finishing pose.
 void Player_UpdatePoseRecovery(struct Player *p)
@@ -38,7 +38,7 @@ void Player_UpdatePoseRecovery(struct Player *p)
             if (PlayerCue_StepSequenceEnded(&PlayerCue_Graphics(p)->sprite,
                                             &p->cueCollider.sequence)) {
                 Player_UpdateFacingSide(p);
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             }
             break;
     }

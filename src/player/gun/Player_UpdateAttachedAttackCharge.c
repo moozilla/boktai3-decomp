@@ -15,7 +15,7 @@ u8 *Player_GetSpecialAttackDescriptor(s32);
 s32 ActorResponse_Apply(void *, s32);
 s32 Player_SpawnSelectedAttackProjectile(void *);
 void Projectile_SetEntryDirection(s32, s32);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 s32 Player_GetAttackEffectType(u32);
 
 static inline void FireCharge(struct Player *p)
@@ -165,7 +165,7 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
         case 7:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x26), 64, 1);
             if (++p->stateFrame > 4)
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             break;
     }
     p->actionVariant = 4;

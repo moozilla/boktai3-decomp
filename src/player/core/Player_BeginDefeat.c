@@ -5,7 +5,9 @@
 void Player_EmitQueuedEffects(struct Player *);
 void Player_StopActionSounds(struct Player *);
 void Player_RestoreCameraFollow(struct Player *);
-void Player_EnterKindFour(struct Player *p)
+/* The player is defeated: kind 4 and the collapse state 0x1F, which ends in GAME OVER
+ * (measured: life 0 in bank save 0012). Modes 3, 4 and 5 are changed to mode 1. */
+void Player_BeginDefeat(struct Player *p)
 {
     s32 i;
     if (p->actionMode == 3 || p->actionMode == 4 || p->actionMode == 5) {

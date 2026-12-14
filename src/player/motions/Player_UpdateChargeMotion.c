@@ -9,7 +9,7 @@ void Player_SetActionPhase(struct Player *, u8);
 u32 Player_ConsumeStateEntry(struct Player *);
 void Player_StopActionSounds(struct Player *);
 void Player_SetPendingCallback(struct Player *, void (*)(void));
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 void Player_OnChargeMotionExit(void);
 void Player_UpdateChargeMotion(struct Player *p)
 {
@@ -56,7 +56,7 @@ void Player_UpdateChargeMotion(struct Player *p)
         }
         case 2:
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x33), 0x40, 1))
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             break;
     }
 }
