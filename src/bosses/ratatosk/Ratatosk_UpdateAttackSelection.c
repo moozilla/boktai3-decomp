@@ -36,7 +36,7 @@ static void (*sRatatoskAttackHandlers[])(struct Ratatosk *) = {
 struct ContactPosition *Player_GetEffectivePosition(s32);
 void Ratatosk_BeginInterruptState(void *);
 void Sound_StopSong(u32);
-void PaletteEffect_RefreshPalette(void *);
+void Ratatosk_RefreshPalette(void *);
 struct ContactPosition *Ratatosk_GetRandomMovementPoint(void *);
 void Ratatosk_GetPlayerOffsetFarthestFromSelf(void *, void *);
 void SunOrb_FadeOutAll(s32);
@@ -111,7 +111,7 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
         }
     }
     if (p->sequenceDone) {
-        PaletteEffect_RefreshPalette(p);
+        Ratatosk_RefreshPalette(p);
         p->gate = 0;
         if (p->healthPhase == 0) {
             if (q->actionPhase == RATATOSK_ATTACK_RELOCATE) {

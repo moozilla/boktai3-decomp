@@ -114,7 +114,7 @@ export function enemies(g) {
           phase: a.state, phaseFrame: a.stateFrame, animation: a.sequence.index, hitLock: a.cooldown });
       }
     }
-    if (task.update === 'SceneDistance_UpdateActor' &&
+    if (task.update === 'Ratatosk_Update' &&
         id === g.u32(g.addr('gSceneActorRegistry') + 4 * 4)) {
       const a = g.at(id, 'struct Ratatosk');
       if (a.health <= 0 || (a.flags & 2)) continue;

@@ -9,7 +9,7 @@ void Ratatosk_UpdateBehavior(void *);
 u32 Ratatosk_InitRequestedState(void *);
 void Ratatosk_RunStateCallback(void *);
 void Ratatosk_UpdateCollidersAndPalette(void *);
-s32 SceneDistance_UpdateActor(struct Ratatosk *p)
+s32 Ratatosk_Update(struct Ratatosk *p)
 {
     u8 previous = p->lowHealth;
     SceneActors_UpdateTargetMetrics(p);

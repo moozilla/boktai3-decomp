@@ -11,7 +11,7 @@ void SceneActors_Initialize(void *, u32, s32, void *, s32);
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32);
 void SceneActors_SetHealthLimits(void *, s32, s32, s32);
 void SceneActors_SetDamageCallback(void *, void *, void *, s32);
-void SceneResource_InitializeHiddenSprite(void *);
+void Ratatosk_InitSprite(void *);
 void Math_SetMotionPosition(void *, void *);
 void *Path_GetDefinition(s32);
 void *Path_GetPointData(void *);
@@ -270,7 +270,7 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
     SceneActors_Initialize(self, id, 4, &sizes, facing);
     self->savedAngle = facing;
     actor->displayResource = 0xFB81;
-    SceneResource_InitializeHiddenSprite(actor);
+    Ratatosk_InitSprite(actor);
     SceneActors_StartUnmirroredAnimation(self, &actor->animation, &actor->animationResource, 7, 1,
                                          0);
 

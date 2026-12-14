@@ -8,7 +8,7 @@ import { readObserver } from '../observer_read.mjs';
 //   reaction 26), 40 (state 10, Ratatosk_CommandTwirlThenIdle), 44 (state 18,
 //   Ratatosk_CommandChakramPose -> reaction 32), 45 (state 20, Ratatosk_CommandChakramPoseShort
 //   -> reaction 34), 46 (state 19, Ratatosk_CommandHurtPose -> reaction 33), 47
-//   (Ratatosk_FireTrackingShot) and 48 (SceneActors_FireTrackingProjectileSpread), with 49 setting
+//   (Ratatosk_FireTrackingShot) and 48 (Ratatosk_FireTrackingShotSpread), with 49 setting
 //   the shot target (Ratatosk_DispatchSceneCommands).
 // * Django presses A at each message; the cutscene ends back in 5994 at story 168.
 // Probe: tools/pilot/probes/ratatosk-cutscene.mjs.

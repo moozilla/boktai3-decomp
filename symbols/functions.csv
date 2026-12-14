@@ -9467,14 +9467,14 @@ addr,name,mode,confidence,source,notes
 081F2C0C,VanargandHead_InitImpactSprite,thumb,low,src-alias,Loads resource 0x8639 and initializes a positioned sprite with the requested palette variant
 081F2C64,TimedSprite_Init,thumb,low,src-alias,
 081F2C8C,VanargandHead_CreateImpactSprite,thumb,low,src-alias,Creates the brief rising sprite effect spawned during an effect state transition; impact identity tentative
-081F2CD4,ActorResource_GetFixedId,thumb,low,src-alias,
+081F2CD4,Ratatosk_GetBasePaletteBank,thumb,low,src-alias,
 081F2CE4,Ratatosk_GetDefaultPaletteIndex,thumb,low,src-alias,Returns palette index 0x1F2 for Ratatosk graphics; palette role tentative
-081F2CEC,PaletteEffect_RefreshPalette,thumb,low,src-alias,
+081F2CEC,Ratatosk_RefreshPalette,thumb,low,src-alias,
 081F2D80,Ratatosk_OscillateScale,thumb,low,src-alias,Advances scale between configured bounds and reverses its step at each limit
-081F2DE8,ActorProximity_UpdateSquaredDistances,thumb,low,src-alias,
+081F2DE8,Ratatosk_UpdateOrbPointDistancesToSelf,thumb,low,src-alias,
 081F2E34,Ratatosk_UpdatePointDistancesToPlayer,thumb,low,src-alias,
-081F2E88,SceneDistance_UpdateLinkedDistances,thumb,low,src-alias,
-081F2EE0,SceneDistance_UpdateLinkedTargetDistances,thumb,low,src-alias,
+081F2E88,Ratatosk_UpdateSunOrbDistancesToSelf,thumb,low,src-alias,
+081F2EE0,Ratatosk_UpdateSunOrbDistancesToPlayer,thumb,low,src-alias,
 081F2F38,Ratatosk_FindPointNearestPlayer,thumb,low,src-alias,Selects the last of nine points with minimum cached squared distance to the player
 081F2F64,Ratatosk_FindPointNearestReference,thumb,low,src-alias,Selects the last of nine points with minimum cached squared distance to the stored reference position
 081F2F90,Ratatosk_FindPointFarthestFromPlayer,thumb,low,src-alias,
@@ -9491,7 +9491,7 @@ addr,name,mode,confidence,source,notes
 081F336C,Ratatosk_FindActiveTargetFarthestFromPlayer,thumb,low,src-alias,
 081F339C,Ratatosk_FindActiveTargetFarthestFromReference,thumb,low,src-alias,
 081F33CC,Ratatosk_ClearOrbPointActive,thumb,low,src-alias,
-081F33F0,SceneDistance_ClearLinkedEntry,thumb,low,src-alias,
+081F33F0,Ratatosk_ClearTargetActive,thumb,low,src-alias,
 081F3414,Ratatosk_FindNearestPointExcept,thumb,low,src-alias,
 081F3450,Ratatosk_FindPointNearestReferenceExcept,thumb,low,src-alias,Selects the last minimum-distance point among nine cached reference distances; excluding one index; returns -1 if slot 4 is absent.
 081F348C,Ratatosk_GetOrbPointPosition,thumb,low,src-alias,
@@ -9505,7 +9505,7 @@ addr,name,mode,confidence,source,notes
 081F3AE4,Ratatosk_MoveDashFourWay,thumb,low,src-alias,
 081F3C68,Ratatosk_UpdateRadialSummonAttack,thumb,low,src-alias,
 081F4184,Ratatosk_UpdateTimedAttack,thumb,low,src-alias,
-081F423C,ActorMotion_UpdateTimedPaletteAnimation,thumb,low,src-alias,
+081F423C,Ratatosk_MoveRaiseRingFlash,thumb,low,src-alias,
 081F4378,Ratatosk_UpdateProjectileVolley,thumb,low,src-alias,
 081F467C,Ratatosk_UpdateHomingShot,thumb,low,src-alias,
 081F48AC,Ratatosk_UpdateSunOrbSummon,thumb,low,src-alias,
@@ -9537,7 +9537,7 @@ addr,name,mode,confidence,source,notes
 081F63C4,Ratatosk_RunStateCallback,thumb,low,src-alias,Delegates Ratatosk state execution to SceneActors_RunStateCallback
 081F63D0,Ratatosk_InitRequestedState,thumb,low,src-alias,Validates the requested state and installs its table callback while resetting state entry fields
 081F6428,Ratatosk_ApplyQueuedDamage,thumb,low,src-alias,
-081F6748,SceneActors_FireTrackingProjectileSpread,thumb,low,src-alias,
+081F6748,Ratatosk_FireTrackingShotSpread,thumb,low,src-alias,
 081F6894,Ratatosk_FireTrackingShot,thumb,low,src-alias,
 081F6A14,Ratatosk_PlayAttachmentEffect,thumb,low,src-alias,
 081F6B90,Ratatosk_DispatchSceneCommands,thumb,low,src-alias,
@@ -9595,7 +9595,7 @@ addr,name,mode,confidence,source,notes
 081F9E0C,Ratatosk_OnBodyCollision,thumb,low,src-alias,Empty callback registered for the collider at 0x1DC; body designation tentative
 081F9E10,Ratatosk_OnFrontCollision,thumb,low,src-alias,Sets the collision flag at 0xCC0 from the directionally offset collider callback; front designation tentative
 081F9E1C,Ratatosk_OnOuterCollision,thumb,low,src-alias,Empty callback registered for the wider collider at 0x284; outer designation tentative
-081F9E20,PreviewActor_ReplaceProjectileTowardPlayer,thumb,low,src-alias,
+081F9E20,Ratatosk_ReflectShot,thumb,low,src-alias,
 081F9F10,Ratatosk_ApplyDamageReaction,thumb,low,src-alias,
 081FA070,Ratatosk_InitBodyCollider,thumb,low,src-alias,
 081FA11C,Ratatosk_InitHurtCollider,thumb,low,src-alias,
@@ -9603,11 +9603,11 @@ addr,name,mode,confidence,source,notes
 081FA2DC,Ratatosk_InitOuterCollider,thumb,low,src-alias,
 081FA388,Ratatosk_InitWideBodyCollider,thumb,low,src-alias,
 081FA418,Ratatosk_UpdateSunOrbPlayerTransfer,thumb,low,src-alias,
-081FA5D0,SceneResource_InitializeHiddenSprite,thumb,low,src-alias,
+081FA5D0,Ratatosk_InitSprite,thumb,low,src-alias,
 081FA628,Ratatosk_RemoveAnimation,thumb,low,src-alias,Removes the animation object embedded at offset 0x34C during destruction
 081FA638,Ratatosk_UpdateAnimatedPosition,thumb,low,src-alias,
 081FA718,Ratatosk_UpdateCollidersAndPalette,thumb,low,src-alias,
-081FAD14,SceneDistance_UpdateActor,thumb,low,src-alias,
+081FAD14,Ratatosk_Update,thumb,low,src-alias,
 081FAD74,Ratatosk_Destroy,thumb,low,src-alias,
 081FAE0C,Ratatosk_InitializeFromScript,thumb,low,src-alias,
 081FB788,Ratatosk_Create,thumb,medium,gcl-name,name from GCL key 1E93 ラタトスク (Ratatosk); registry callback

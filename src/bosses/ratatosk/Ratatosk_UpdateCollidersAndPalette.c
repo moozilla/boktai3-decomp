@@ -9,7 +9,7 @@ void Camera_FollowPlayerWithoutCompletion(s32);
 void AnimData_SelectPaletteBank(void *, s32);
 s32 Ratatosk_GetDefaultPaletteIndex(void *);
 void Palette_InterpolateBanks(void *, void *, void *, s32, s32);
-void PaletteEffect_RefreshPalette(void *);
+void Ratatosk_RefreshPalette(void *);
 static inline s32 scale(s32 v)
 {
     return v >= 0 ? v >> 12 : -((-v) >> 12);
@@ -163,7 +163,7 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
                 Palette_InterpolateBanks(palette, gPaletteBankData + base * 32,
                                          gPaletteBankData + bank * 32, p->blendStep, p->blendShift);
             } else
-                PaletteEffect_RefreshPalette(p);
+                Ratatosk_RefreshPalette(p);
         } else if (p->blendMode == 3) {
             Palette_InterpolateBanks(palette, gPaletteBankData + base * 32,
                                      gPaletteBankData + bank * 32, p->blendStep, p->blendShift);

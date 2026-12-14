@@ -8,8 +8,7 @@ struct PreviewProjectileOwner {
 };
 struct ContactPosition *Player_GetEffectivePosition(u32);
 s32 Math_Atan2(s32, s32);
-void PreviewActor_ReplaceProjectileTowardPlayer(struct ContactCollider *contact, void *unused,
-                                                struct Ratatosk *actor)
+void Ratatosk_ReflectShot(struct ContactCollider *contact, void *unused, struct Ratatosk *actor)
 {
     struct Task4E01Params params;
     struct ContactPosition origin, target;

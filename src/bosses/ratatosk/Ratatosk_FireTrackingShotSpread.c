@@ -29,8 +29,8 @@ static inline void polar(struct ContactPosition *v, s32 angle, s32 radius)
     v->z = trunc12(gSineTable[angle & 255] * radius);
 }
 
-void SceneActors_FireTrackingProjectileSpread(struct Ratatosk *p, struct ContactPosition *position,
-                                              u32 parameter)
+void Ratatosk_FireTrackingShotSpread(struct Ratatosk *p, struct ContactPosition *position,
+                                     u32 parameter)
 {
     u8 projectile[0x58];
     struct ContactPosition delta;

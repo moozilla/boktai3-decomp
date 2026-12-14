@@ -52,7 +52,7 @@ struct Ratatosk {
     u8 registrySlot;            /* 0x9B: 4, the scene-actor slot (SceneActors_Initialize). */
     u32 flags;                  /* 0x9C: enum RatatoskFlags. */
     /* 0xA0: health at or below half (healthRatio <= 63), set by SceneActors_UpdateTargetMetrics;
-     * SceneDistance_UpdateActor picks a new destination when it changes. */
+     * Ratatosk_Update picks a new destination when it changes. */
     u8 lowHealth;
     u8 behaviorFlag;  /* 0xA1: cleared before each Ratatosk_UpdateBehavior dispatch. */
     u8 reactionPhase; /* 0xA2: step of the current move. */

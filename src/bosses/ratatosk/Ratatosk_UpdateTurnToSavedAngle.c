@@ -20,20 +20,20 @@ void Ratatosk_UpdateTurnToSavedAngle(struct Ratatosk *p)
     }
     Ratatosk_SetFlags(p2, 0xc);
     if ((u8)Callback_InvokeActor(p2, p2->actionReset) == 0) {
-        int d = (s8)(body->direction - p2->savedAngle);
-        int ad = d;
-        if (ad < 0)
-            ad = -ad;
-        if (ad <= 7) {
+        int difference = (s8)(body->direction - p2->savedAngle);
+        int distance = difference;
+        if (distance < 0)
+            distance = -distance;
+        if (distance <= 7) {
             SetFacing(p2, p2->savedAngle);
             p2->actionFinished = 1;
         } else {
-            int a;
-            if (d < 0)
-                a = body->direction + 8;
+            int angle;
+            if (difference < 0)
+                angle = body->direction + 8;
             else
-                a = body->direction - 8;
-            SetFacing(p2, a);
+                angle = body->direction - 8;
+            SetFacing(p2, angle);
         }
         p->scaleX = 0;
         p->scaleZ = 0;

@@ -5,7 +5,7 @@
 
 struct SceneVec *Player_GetEffectivePosition(s32);
 
-void SceneDistance_UpdateLinkedTargetDistances(struct Ratatosk *self)
+void Ratatosk_UpdateSunOrbDistancesToPlayer(struct Ratatosk *self)
 {
     s32 i;
 

@@ -1,7 +1,10 @@
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
 
-void Ratatosk_OnFrontCollision(u32 a, u32 b, struct Ratatosk *owner)
+/* The front collider's contact callback (Ratatosk_InitFrontCollider): note the touch for this
+ * frame; the collider update clears it. */
+void Ratatosk_OnFrontCollision(struct ContactCollider *hit, struct ContactCollider *other,
+                               struct Ratatosk *owner)
 {
     owner->frontContact = 1;
 }

@@ -5,10 +5,10 @@ s32 Mod(s32, s32);
 void Ratatosk_OscillateScale(struct Ratatosk *);
 s32 SceneActors_UpdateAnimation(void *, void *, s32);
 void Obj_StepPosition(void *);
-void ActorProximity_UpdateSquaredDistances(struct Ratatosk *);
+void Ratatosk_UpdateOrbPointDistancesToSelf(struct Ratatosk *);
 void Ratatosk_UpdatePointDistancesToPlayer(struct Ratatosk *);
-void SceneDistance_UpdateLinkedDistances(struct Ratatosk *);
-void SceneDistance_UpdateLinkedTargetDistances(struct Ratatosk *);
+void Ratatosk_UpdateSunOrbDistancesToSelf(struct Ratatosk *);
+void Ratatosk_UpdateSunOrbDistancesToPlayer(struct Ratatosk *);
 void Ratatosk_DispatchSceneCommands(struct Ratatosk *);
 void Ratatosk_UpdateSunOrbPlayerTransfer(struct Ratatosk *);
 void Ratatosk_UpdateAnimatedPosition(struct Ratatosk *p)
@@ -19,12 +19,12 @@ void Ratatosk_UpdateAnimatedPosition(struct Ratatosk *p)
     Ratatosk_DispatchSceneCommands(p);
     Obj_StepPosition(body);
     if (Mod(p->callbackFrame, 30) == 0) {
-        ActorProximity_UpdateSquaredDistances(p);
-        SceneDistance_UpdateLinkedDistances(p);
+        Ratatosk_UpdateOrbPointDistancesToSelf(p);
+        Ratatosk_UpdateSunOrbDistancesToSelf(p);
     }
     if (Mod(p->callbackFrame, 30) == 15) {
         Ratatosk_UpdatePointDistancesToPlayer(p);
-        SceneDistance_UpdateLinkedTargetDistances(p);
+        Ratatosk_UpdateSunOrbDistancesToPlayer(p);
     }
     Ratatosk_UpdateSunOrbPlayerTransfer(actor);
     SceneActors_UpdateAnimation(actor, &actor->animation, (s32)&actor->animationResource);

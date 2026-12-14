@@ -8,7 +8,7 @@ void Ratatosk_MoveDash(struct Ratatosk *, int);
 void Ratatosk_MoveDashFourWay(struct Ratatosk *, int);
 void Ratatosk_UpdateRadialSummonAttack(struct Ratatosk *, s32);
 void Ratatosk_UpdateTimedAttack(struct Ratatosk *, s32);
-void ActorMotion_UpdateTimedPaletteAnimation(struct Ratatosk *, s32);
+void Ratatosk_MoveRaiseRingFlash(struct Ratatosk *, s32);
 void Ratatosk_UpdateProjectileVolley(struct Ratatosk *, s32);
 void Ratatosk_UpdateHomingShot(struct Ratatosk *, s32);
 void Ratatosk_UpdateSunOrbSummon(struct Ratatosk *, s32);
@@ -46,7 +46,7 @@ static void (*sRatatoskReactionHandlers[])() = {
     Ratatosk_MoveDashFourWay,
     Ratatosk_UpdateRadialSummonAttack,
     Ratatosk_UpdateTimedAttack,
-    ActorMotion_UpdateTimedPaletteAnimation,
+    Ratatosk_MoveRaiseRingFlash,
     Ratatosk_UpdateProjectileVolley,
     Ratatosk_UpdateHomingShot,
     Ratatosk_UpdateSunOrbSummon,

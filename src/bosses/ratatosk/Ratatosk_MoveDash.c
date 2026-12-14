@@ -6,7 +6,7 @@ void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int
 void PolarInterpolation_SetCurrentFromPoint(void *, void *);
 void PolarInterpolation_SetTarget(void *, void *, int);
 int Interp_Step(void *, void *);
-int ActorResource_GetFixedId(void *);
+int Ratatosk_GetBasePaletteBank(void *);
 void TemporaryAnimationPool_CreateEntry(void *, int, int, int, void *);
 void Ratatosk_MoveDash(struct Ratatosk *p, int tick)
 {
@@ -29,7 +29,7 @@ void Ratatosk_MoveDash(struct Ratatosk *p, int tick)
     }
     if (!(u8)Callback_InvokeActor(p, p->actionTryUpdate)) {
         if (!(tick & 3)) {
-            int id = ActorResource_GetFixedId(p2);
+            int id = Ratatosk_GetBasePaletteBank(p2);
             u8 *data = gPaletteBankData + id * 32;
             TemporaryAnimationPool_CreateEntry(&p2->animation, 8, 0x200, 0xe011, data);
         }

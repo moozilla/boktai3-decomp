@@ -11,7 +11,7 @@ struct SceneResourceObject {
 void *ScriptProc_Start(u16, u16);
 s32 ResourceHeader_Relocate(void *, void *);
 void AnimSprite_InitLinked(void *, void *, int, int, int, int, int, void *);
-u32 SceneResource_InitializeHiddenSprite(struct SceneResourceObject *p)
+u32 Ratatosk_InitSprite(struct SceneResourceObject *p)
 {
     void *source = ScriptProc_Start(0xCB05, 0xFB81);
     void *resource = p->resource;

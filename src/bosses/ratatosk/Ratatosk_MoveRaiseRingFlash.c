@@ -2,9 +2,9 @@
 #include "bosses/ratatosk/ratatosk.h"
 
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int, int);
-void PaletteEffect_RefreshPalette(void *);
+void Ratatosk_RefreshPalette(void *);
 void Player_ClearScriptToggle(void);
-void ActorMotion_UpdateTimedPaletteAnimation(struct Ratatosk *p, s32 frame)
+void Ratatosk_MoveRaiseRingFlash(struct Ratatosk *p, s32 frame)
 {
     struct Ratatosk *q = p;
     Ratatosk_SetFacing(p, p->requestedAngle);
@@ -21,7 +21,7 @@ void ActorMotion_UpdateTimedPaletteAnimation(struct Ratatosk *p, s32 frame)
         goto updateFlags;
 
     p->actionFinished = 1;
-    PaletteEffect_RefreshPalette(q);
+    Ratatosk_RefreshPalette(q);
 updateFlags:
     if (p->actionPhase == RATATOSK_ATTACK_SHADOW_PUPPETEER) {
         Player_ClearScriptToggle();

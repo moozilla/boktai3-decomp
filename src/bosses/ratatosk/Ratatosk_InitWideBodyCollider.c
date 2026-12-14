@@ -5,7 +5,7 @@ void Collider_Init(void *, u16, u32, u32, u32, const void *, const void *);
 void Collider_SetCallback(void *, void *, void *);
 void Collider_SetBodyProperties(void *, s32, s32, s32);
 s32 Collider_Refresh(void *);
-void PreviewActor_ReplaceProjectileTowardPlayer(void);
+void Ratatosk_ReflectShot(void);
 void Ratatosk_InitWideBodyCollider(struct Ratatosk *p)
 {
     struct PackedContactVector size, offset;
@@ -18,7 +18,7 @@ void Ratatosk_InitWideBodyCollider(struct Ratatosk *p)
     offset.z = 0;
     Collider_Init(collider, 0, 0x4005, 0, 16, &size, &offset);
     Collider_SetPosition(collider, &p->animation.position, 0);
-    Collider_SetCallback(collider, PreviewActor_ReplaceProjectileTowardPlayer, p);
+    Collider_SetCallback(collider, Ratatosk_ReflectShot, p);
     Collider_SetBodyProperties(collider, 0, 0x804, 8);
     Collider_Refresh(collider);
 }

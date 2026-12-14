@@ -403,7 +403,7 @@ that model the port agrees with the ROM everywhere these run.
 | `m4aMPlayStop` (and `MPlayStart`, `m4aSongNumStop`) | 082307A8 | ld 00000000, 00000034 | all 38 |
 | reverse-resistance code in `src/player/player_visuals.c` | | ld and st 00000452-55 | 21 recipes |
 | `Task_Kill` | 0821A0C0 | ld and st 00000012 | t77 poll 514 |
-| `SceneDistance_ClearLinkedEntry` | 081F33F0 | st 00000DF0 | ratatosk-pile-driver poll 13654 |
+| `Ratatosk_ClearTargetActive` | 081F33F0 | st 00000DF0 | ratatosk-pile-driver poll 13654 |
 | `FrameDisplay_GetCompactFrameIndex` | 08160380 | ld 00000000 | ratatosk-pile-driver poll 2068 |
 | `Shadow_UpdateTerrain` (with ShadowTerrain_CellIndex) | 08013458 | ld 00000000-04 | t77 poll 634468 |
 | `ActorSprite_InitPartDrawings` | 0811C9F8 | ld 00000044 | b29 poll 12751 |

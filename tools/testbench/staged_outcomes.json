@@ -566,7 +566,7 @@
      "destroy": "081FAD75",
      "dead": 0,
      "names": [
-      "SceneDistance_UpdateActor",
+      "Ratatosk_Update",
       "Ratatosk_Destroy"
      ],
      "position": [
@@ -583,7 +583,7 @@
      "destroy": "081FAD75",
      "dead": 0,
      "names": [
-      "SceneDistance_UpdateActor",
+      "Ratatosk_Update",
       "Ratatosk_Destroy"
      ],
      "position": [

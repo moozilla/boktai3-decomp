@@ -2,13 +2,13 @@
 #include "engine/video/render.h"
 #include "scene/actor/scene_event_dispatch.h"
 
-u32 ActorResource_GetFixedId(void *);
+u32 Ratatosk_GetBasePaletteBank(void *);
 void CpuSet(const void *, void *, u32);
-void PaletteEffect_RefreshPalette(void *);
+void Ratatosk_RefreshPalette(void *);
 void ScaledShadow_Enable(void *);
 void Ratatosk_PlayAttachmentEffect(void *, s32, s32, s32, s32, s32);
 void Ratatosk_FireTrackingShot(void *, void *, s32);
-void SceneActors_FireTrackingProjectileSpread(void *, void *, s32);
+void Ratatosk_FireTrackingShotSpread(void *, void *, s32);
 
 /* A scene event command with its s16 arguments (SceneEventCommand::value onwards). */
 struct RatatoskCommand {
@@ -117,8 +117,8 @@ void Ratatosk_DispatchSceneCommands(struct Ratatosk *p)
                     if (command->args[0] == 0) {
                         p->blendStep = 0;
                         p->blendMode = 0;
-                        p->blendBank = ActorResource_GetFixedId(p);
-                        Palette_SelectResource(p, ActorResource_GetFixedId(p));
+                        p->blendBank = Ratatosk_GetBasePaletteBank(p);
+                        Palette_SelectResource(p, Ratatosk_GetBasePaletteBank(p));
                     } else {
                         paletteValue = command->args[1];
                         if (paletteValue == 0)
@@ -191,7 +191,7 @@ void Ratatosk_DispatchSceneCommands(struct Ratatosk *p)
                     position.x = actor->body.position.x;
                     position.y = actor->body.position.y;
                     position.z = actor->body.position.z;
-                    SceneActors_FireTrackingProjectileSpread(p, &position, command->args[0]);
+                    Ratatosk_FireTrackingShotSpread(p, &position, command->args[0]);
                     Trigger_ConsumePending(&actor->receiver, 1);
                     break;
                 case 49:
@@ -205,7 +205,7 @@ void Ratatosk_DispatchSceneCommands(struct Ratatosk *p)
                                          RATATOSK_SCRIPTED_WHIP_SPIN);
                     break;
             }
-            PaletteEffect_RefreshPalette(p);
+            Ratatosk_RefreshPalette(p);
             AnimSprite_Show(&p->animation);
             ScaledShadow_Enable(&p->shadow);
         } while (++i < receiver->count[gSceneEventDispatchState->phase]);

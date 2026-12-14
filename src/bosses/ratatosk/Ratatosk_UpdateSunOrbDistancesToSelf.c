@@ -3,7 +3,7 @@
 #include "engine/math/scene_vec.h"
 #include "objects/sun_orb/sun_orb_effect.h"
 
-void SceneDistance_UpdateLinkedDistances(struct Ratatosk *self)
+void Ratatosk_UpdateSunOrbDistancesToSelf(struct Ratatosk *self)
 {
     s32 i = 0;
     const struct ContactPosition *anchor = &self->animation.position;
