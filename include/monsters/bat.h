@@ -18,7 +18,8 @@ enum BatFlags {
      * (Bat_LeaveRoost) */
     BAT_FLAG_ROOSTING = 1 << 1,
     /* its bite landed while it was already pursuing (Bat_OnAttackHit): it backs off
-     * (Bat_UpdateRetreat) and further bites are ignored until Bat_ResumeFlight */
+     * (Bat_UpdateRetreat); a further bite still deals damage but does not restart the retreat.
+     * Cleared by Bat_ResumeFlight */
     BAT_FLAG_RETREATING = 1 << 2,
     /* flying straight at the player after a retreat (Bat_UpdateRetreat); Bat_GetFlightSpeed
      * adds 6 */
