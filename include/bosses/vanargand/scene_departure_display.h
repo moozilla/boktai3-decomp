@@ -8,6 +8,8 @@
 #include "scene/actor/scene_event_dispatch.h"
 #include "ui/hud/damage_number_display.h"
 #include "bosses/state_actor_action_entry.h"
+#include "engine/task.h"
+#include "scene/actor/scene_actor_components.h"
 
 /* Screen offsets of the head's foreground sprite from the actor's screen position. */
 #define DEPARTURE_FOREGROUND_X 42
@@ -21,8 +23,13 @@ struct DepartureDrawable {
     u32 mode;
 };
 
+/* The Vanargand head: a task (VanargandHead_Create: Task_Create(8, 0x630)) that is also scene
+ * actor slot 7 (VanargandHead_InitFromScript), laid out like the body (struct
+ * VanargandPairAttack) up to 0x174. */
 struct DepartureActor {
-    u8 unknown0[0x90];
+    struct Task task;
+    u8 unused18[0x48 - 0x18]; /* no reader known; on the body nothing writes these bytes */
+    struct SceneActorBody body; /* 0x48: SceneActors_Initialize -> SceneBody_Init. */
     s32 stateTimer;
     s16 health;
     u8 unknown96[6];
