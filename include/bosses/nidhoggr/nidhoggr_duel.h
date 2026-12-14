@@ -3,6 +3,7 @@
 #define GUARD_BOSSES_NIDHOGGR_NIDHOGGR_DUEL_H
 
 #include "engine/engine.h"
+#include "bosses/boss_actor.h"
 
 #include "engine/math/scene_vec.h"
 #include "engine/video/sprite.h"
@@ -12,67 +13,15 @@
 #include "scene/collision/contact_actor.h"
 #include "scene/actor/scene_event_dispatch.h"
 
-/* Grid attack actor (tentative), allocation size 0x924. Unknown spans are
+/* The Nidhoggr duel actor, allocation size 0x924, boss slot 3: the boss base, then its own. Unknown spans are
  * retained; behavioral field names are provisional. */
 
 struct GridAttackPacked {
     s32 x : 16, y : 16, z : 16, pad : 16;
 };
 
-struct GridAttackActor {
-    u8 unknown0[0x48];
-    struct SceneActorBody transform; /* 0x48 */
-    u32 timer;     /* 0x90 */
-    s16 health;    /* 0x94 */
-    s16 maxHealth; /* 0x96 */
-    u8 unknown98[0x2];
-    u8 healthCheck; /* 0x9A */
-    u8 unknown9B[0x1];
-    u32 flags; /* 0x9C */
-    u8 unknownA0[0x1];
-    u8 controllerReset; /* 0xA1 */
-    u8 stateReset;      /* 0xA2 */
-    u8 unknownA3[0x1];
-    u32 pending;       /* 0xA4 */
-    u8 facing;         /* 0xA8 */
-    u8 facing8;        /* 0xA9 */
-    u8 requested;      /* 0xAA */
-    u8 state;          /* 0xAB */
-    u8 active;         /* 0xAC */
-    u8 actionReset;    /* 0xAD */
-    u8 action;         /* 0xAE */
-    u8 finished;       /* 0xAF */
-    u8 entered;        /* 0xB0 */
-    u8 changed;        /* 0xB1 */
-    u8 animationEnded; /* 0xB2 */
-    u8 locked;         /* 0xB3 */
-    u8 unknownB4[0x2];
-    u8 animationMode;  /* 0xB6 */
-    u8 animationSpeed; /* 0xB7 */
-    u8 unknownB8[4];
-    s32 contactSource;      /* 0xBC */
-    u32 contactFlags;       /* 0xC0 */
-    u32 actionTimer;        /* 0xC4 */
-    u32 targetDistances[1]; /* 0xC8 */
-    u8 requestedAngles[1];  /* 0xCC */
-    u8 unknownCD[0x3];
-    struct ContactPosition savedPosition; /* 0xD0 */
-    u8 unknownD8[0x9];
-    u8 attackRange;            /* 0xE1 */
-    u8 contactRewardParameter; /* 0xE2 */
-    u8 unknownE3;
-    u32 effectTimer; /* 0xE4 */
-    u8 unknownE8[8];
-    u32 scriptArgs[4];                   /* 0xF0 */
-    void (*callback)(void *);            /* 0x100 */
-    u8 (*tryUpdate)(void *);             /* 0x104 */
-    u8 (*reset)(void *);                 /* 0x108 */
-    struct Player *players[1];           /* 0x10C */
-    struct SceneVec *targetPositions[1]; /* 0x110 */
-    s8 savedAngle;                       /* 0x114 */
-    u8 unknown115[0x3];
-    struct SceneEventReceiver receiver; /* 0x118 */
-    u8 unknown140[0x34];
+struct NidhoggrDuel {
+    struct BossActor base; /* 0x00: boss slot 3 */
     u32 targetCount; /* 0x174 */
     s32 damage;      /* 0x178 */
     u8 special;      /* 0x17C */
@@ -137,154 +86,154 @@ struct GridAttackActor {
     u8 unknown920[0x4];
 };
 
-typedef char GridAttackActorSizeCheck[sizeof(struct GridAttackActor) == 0x924 ? 1 : -1];
+typedef char NidhoggrDuelSizeCheck[sizeof(struct NidhoggrDuel) == 0x924 ? 1 : -1];
 
 /* The action flags at 0x9C, as the common scene actor controller keeps them. */
-static inline void NidhoggrDuel_AddFlags(struct GridAttackActor *p, u32 mask)
+static inline void NidhoggrDuel_AddFlags(struct NidhoggrDuel *p, u32 mask)
 {
-    p->flags |= mask;
+    p->base.actionFlags |= mask;
 }
 
-static inline void NidhoggrDuel_ClearFlags(struct GridAttackActor *p, u32 mask)
+static inline void NidhoggrDuel_ClearFlags(struct NidhoggrDuel *p, u32 mask)
 {
-    p->flags &= ~mask;
+    p->base.actionFlags &= ~mask;
 }
 
 /* Request the action animation (0xAA) the recovery pipeline plays next. */
-static inline void NidhoggrDuel_RequestAnimation(struct GridAttackActor *p, u32 animation)
+static inline void NidhoggrDuel_RequestAnimation(struct NidhoggrDuel *p, u32 animation)
 {
-    p->requested = animation;
+    p->base.actionAnimation = animation;
 }
 
-static inline u32 NidhoggrDuel_TestFlags(struct GridAttackActor *actor, u32 mask)
+static inline u32 NidhoggrDuel_TestFlags(struct NidhoggrDuel *actor, u32 mask)
 {
-    return actor->flags & mask;
+    return actor->base.actionFlags & mask;
 }
 
-void NidhoggrDuel_RemoveSprite(struct GridAttackActor *p);
+void NidhoggrDuel_RemoveSprite(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_SetAnimation(struct GridAttackActor *p, int sequence, int start, int speed);
+void NidhoggrDuel_SetAnimation(struct NidhoggrDuel *p, int sequence, int start, int speed);
 
 void NidhoggrDuel_OnBodyCollision(void);
 
-void NidhoggrDuel_InitBodyCollider(struct GridAttackActor *p);
+void NidhoggrDuel_InitBodyCollider(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_InitDamageCollider(struct GridAttackActor *p, int mode);
+void NidhoggrDuel_InitDamageCollider(struct NidhoggrDuel *p, int mode);
 
 void NidhoggrDuel_GetGridPosition(struct SceneVec *position, int x, int z);
 
-void NidhoggrDuel_SpawnGridContact(struct GridAttackActor *p, int x, int z);
+void NidhoggrDuel_SpawnGridContact(struct NidhoggrDuel *p, int x, int z);
 
-void NidhoggrDuel_SpawnGridPattern(struct GridAttackActor *p);
+void NidhoggrDuel_SpawnGridPattern(struct NidhoggrDuel *p);
 
-int NidhoggrDuel_OnDamage(struct GridAttackActor *p, int kind, int damage);
+int NidhoggrDuel_OnDamage(struct NidhoggrDuel *p, int kind, int damage);
 
-void NidhoggrDuel_ResetAttackAnimationHistory(struct GridAttackActor *p);
+void NidhoggrDuel_ResetAttackAnimationHistory(struct NidhoggrDuel *p);
 
-int NidhoggrDuel_SelectAttackAnimation(struct GridAttackActor *p);
+int NidhoggrDuel_SelectAttackAnimation(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_EmitSpriteParticles(struct GridAttackActor *p);
+void NidhoggrDuel_EmitSpriteParticles(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_RequestLinkedActorState(struct GridAttackActor *p);
+void NidhoggrDuel_RequestLinkedActorState(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_NotifyLinkedActorLatePhase(struct GridAttackActor *p);
+void NidhoggrDuel_NotifyLinkedActorLatePhase(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateIdle(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateIdle(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateGridAttack(struct GridAttackActor *p, int tick);
+void NidhoggrDuel_UpdateGridAttack(struct NidhoggrDuel *p, int tick);
 
-void NidhoggrDuel_UpdateElevatedGridAttack(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateElevatedGridAttack(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateTargetedAttack(struct GridAttackActor *p, int tick);
+void NidhoggrDuel_UpdateTargetedAttack(struct NidhoggrDuel *p, int tick);
 
-void NidhoggrDuel_UpdateDamageHold(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateDamageHold(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateDamageRecovery(struct GridAttackActor *p, int tick);
+void NidhoggrDuel_UpdateDamageRecovery(struct NidhoggrDuel *p, int tick);
 
-void NidhoggrDuel_UpdateStaggerState(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateStaggerState(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateDeathState(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateDeathState(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateHiddenState(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateHiddenState(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateIdleState(struct GridAttackActor *s);
+void NidhoggrDuel_UpdateIdleState(struct NidhoggrDuel *s);
 
-void NidhoggrDuel_UpdateAnimationNineState(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateAnimationNineState(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateAnimationElevenState(struct GridAttackActor *s);
+void NidhoggrDuel_UpdateAnimationElevenState(struct NidhoggrDuel *s);
 
-void NidhoggrDuel_UpdateAlternateIdleState(struct GridAttackActor *s);
+void NidhoggrDuel_UpdateAlternateIdleState(struct NidhoggrDuel *s);
 
-void NidhoggrDuel_UpdateRandomAnimationState(struct GridAttackActor *p, int tick);
+void NidhoggrDuel_UpdateRandomAnimationState(struct NidhoggrDuel *p, int tick);
 
-void NidhoggrDuel_UpdateAnimationThreeState(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateAnimationThreeState(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateFastAnimationThreeState(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateFastAnimationThreeState(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateTimedHideState(struct GridAttackActor *p, int tick);
+void NidhoggrDuel_UpdateTimedHideState(struct NidhoggrDuel *p, int tick);
 
 void NidhoggrDuel_RunStateIfUnpaused(u32 a);
 
-u32 NidhoggrDuel_ApplyRequestedState(struct GridAttackActor *p);
+u32 NidhoggrDuel_ApplyRequestedState(struct NidhoggrDuel *p);
 
-int NidhoggrDuel_ApplyPendingDamage(struct GridAttackActor *p);
+int NidhoggrDuel_ApplyPendingDamage(struct NidhoggrDuel *p);
 
-int NidhoggrDuel_SelectNextAction(struct GridAttackActor *p);
+int NidhoggrDuel_SelectNextAction(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateStateNineAction(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateStateNineAction(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateIdleAction(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateIdleAction(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateStateElevenAction(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateStateElevenAction(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateStateTwelveAction(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateStateTwelveAction(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateStateThirteenAction(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateStateThirteenAction(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateAnimationFourteen(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateAnimationFourteen(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateAnimationFifteen(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateAnimationFifteen(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateAnimationSixteen(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateAnimationSixteen(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateAnimationSeventeen(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateAnimationSeventeen(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_DispatchSpecialAnimation(struct GridAttackActor *p);
+void NidhoggrDuel_DispatchSpecialAnimation(struct NidhoggrDuel *p);
 
-int NidhoggrDuel_TryStartDamageReaction(struct GridAttackActor *p);
+int NidhoggrDuel_TryStartDamageReaction(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateWaitAction(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateWaitAction(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateActionTwo(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateActionTwo(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateDeathAction(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateDeathAction(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateAttackAction(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateAttackAction(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateAnimationFive(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateAnimationFive(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateRecoveryAction(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateRecoveryAction(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateDamageAction(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateDamageAction(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdatePassiveAction(struct GridAttackActor *p);
+void NidhoggrDuel_UpdatePassiveAction(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_DispatchNormalAction(struct GridAttackActor *p);
+void NidhoggrDuel_DispatchNormalAction(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_DispatchReactionAction(struct GridAttackActor *p);
+void NidhoggrDuel_DispatchReactionAction(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateNormalActions(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateNormalActions(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateReactionActions(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateReactionActions(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateSpecialActions(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateSpecialActions(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateActionController(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateActionController(struct NidhoggrDuel *p);
 
-int NidhoggrDuel_Update(struct GridAttackActor *p);
+int NidhoggrDuel_Update(struct NidhoggrDuel *p);
 
-u32 NidhoggrDuel_Destroy(struct GridAttackActor *p);
+u32 NidhoggrDuel_Destroy(struct NidhoggrDuel *p);
 
-struct GridAttackActor *NidhoggrDuel_Create(u32 a);
+struct NidhoggrDuel *NidhoggrDuel_Create(u32 a);
 
 #endif

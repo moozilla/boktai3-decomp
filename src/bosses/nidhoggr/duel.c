@@ -8,7 +8,7 @@
 #include "bosses/nidhoggr/nidhoggr_duel_burst.h"
 #include "effects/sprites/projected_display.h"
 
-void NidhoggrDuel_RemoveSprite(struct GridAttackActor *p)
+void NidhoggrDuel_RemoveSprite(struct NidhoggrDuel *p)
 {
     Sprite_Remove(&p->drawable);
 }
@@ -20,7 +20,7 @@ void Collider_SetAttackProperties(void *, int, int, int, int, int);
 void Collider_SetBodyProperties(void *, int, int, int);
 
 void NidhoggrDuel_OnDamageCollision(struct ContactCollider *, struct ContactCollider *,
-                                    struct GridAttackActor *);
+                                    struct NidhoggrDuel *);
 
 void NidhoggrDuelMinionPool_SpawnActor(void *, void *, int);
 
@@ -32,7 +32,7 @@ void SparkParticle_Spawn(const void *, int, const void *, int, int, int, int, in
 
 void NidhoggrDuelOrb_BeginExpansion(void *);
 
-void NidhoggrDuel_SpawnTargetedProjectile(struct GridAttackActor *, struct ContactPosition *, int);
+void NidhoggrDuel_SpawnTargetedProjectile(struct NidhoggrDuel *, struct ContactPosition *, int);
 
 void NidhoggrDuelMinionPool_BeginAllDeaths(void *);
 
@@ -48,37 +48,37 @@ void SceneActors_RunStateCallback(u32);
 
 int NidhoggrDuelMinionPool_GetActiveCount(void *);
 
-void NidhoggrDuel_ProcessMessages(struct GridAttackActor *p);
-void NidhoggrDuel_UpdateAnimationAndTargets(struct GridAttackActor *p);
+void NidhoggrDuel_ProcessMessages(struct NidhoggrDuel *p);
+void NidhoggrDuel_UpdateAnimationAndTargets(struct NidhoggrDuel *p);
 
-void NidhoggrDuel_UpdateCollidersAndPalette(struct GridAttackActor *p);
+void NidhoggrDuel_UpdateCollidersAndPalette(struct NidhoggrDuel *p);
 
-void SceneActors_Destroy(struct GridAttackActor *);
+void SceneActors_Destroy(struct NidhoggrDuel *);
 
-struct GridAttackActor *SceneActors_GetBySlot(u32);
+struct NidhoggrDuel *SceneActors_GetBySlot(u32);
 
-s32 NidhoggrDuel_Initialize(struct GridAttackActor *, u32);
+s32 NidhoggrDuel_Initialize(struct NidhoggrDuel *, u32);
 
-void NidhoggrDuel_SetAnimation(struct GridAttackActor *p, int sequence, int start, int speed)
+void NidhoggrDuel_SetAnimation(struct NidhoggrDuel *p, int sequence, int start, int speed)
 {
-    p->animationMode = 0;
-    p->animationSpeed = speed;
+    p->base.animationOffset = 0;
+    p->base.animationMirrored = speed;
     if (start) {
-        Anim_RestartSequence(&p->animation, p->resource, (u16)sequence, p->animationMode,
-                             p->animationSpeed);
-        p->animationEnded = 0;
+        Anim_RestartSequence(&p->animation, p->resource, (u16)sequence, p->base.animationOffset,
+                             p->base.animationMirrored);
+        p->base.animationFinished = 0;
     } else
-        Anim_SetSequence(&p->animation, p->resource, (u16)sequence, p->animationMode,
-                         p->animationSpeed);
+        Anim_SetSequence(&p->animation, p->resource, (u16)sequence, p->base.animationOffset,
+                         p->base.animationMirrored);
 }
 
 void Collision_CalculateDamageResponse(void *, void *);
 void PlayerStats_AddContactHundredths(struct ContactCollider *, struct ContactCollider *, s32);
 
 void NidhoggrDuel_OnDamageCollision(struct ContactCollider *source, struct ContactCollider *other,
-                                    struct GridAttackActor *p)
+                                    struct NidhoggrDuel *p)
 {
-    struct GridAttackActor *base = p;
+    struct NidhoggrDuel *base = p;
     u32 value;
     Collision_CalculateDamageResponse(source, other);
     PlayerStats_AddContactHundredths(source, other, p->contactReward);
@@ -88,10 +88,10 @@ void NidhoggrDuel_OnDamageCollision(struct ContactCollider *source, struct Conta
     else
         p->damageAngle = Math_Atan2(other->x - source->x, other->z - source->z);
     value = source->statRewardFlags;
-    base->contactSource = value;
+    base->base.hitStatRewardFlags = value;
     value = source->reactionFlags;
-    base->contactFlags = value;
-    PlayerStats_AddContactHundredths(source, other, base->contactRewardParameter);
+    base->base.hitReactionFlags = value;
+    PlayerStats_AddContactHundredths(source, other, base->base.contactHundredths);
     if (ContactCollider_TestReactionFlags(source, 4))
         p->special = 1;
 }
@@ -100,7 +100,7 @@ void NidhoggrDuel_OnBodyCollision(void)
 {
 }
 
-void NidhoggrDuel_InitBodyCollider(struct GridAttackActor *p)
+void NidhoggrDuel_InitBodyCollider(struct NidhoggrDuel *p)
 {
     void *collider = &p->bodyCollider;
     struct GridAttackPacked size, offset;
@@ -116,7 +116,7 @@ void NidhoggrDuel_InitBodyCollider(struct GridAttackActor *p)
     Collider_SetAttackProperties(collider, p->attackPower, p->attackKind, 0, 0, p->attackParameter);
 }
 
-void NidhoggrDuel_InitDamageCollider(struct GridAttackActor *p, int mode)
+void NidhoggrDuel_InitDamageCollider(struct NidhoggrDuel *p, int mode)
 {
     void *collider = &p->damageCollider;
     struct GridAttackPacked size, offset;
@@ -142,7 +142,7 @@ void NidhoggrDuel_GetGridPosition(struct SceneVec *position, int x, int z)
     }
 }
 
-void NidhoggrDuel_SpawnGridContact(struct GridAttackActor *p, int x, int z)
+void NidhoggrDuel_SpawnGridContact(struct NidhoggrDuel *p, int x, int z)
 {
     struct SceneVec pos;
     NidhoggrDuel_GetGridPosition(&pos, x, z);
@@ -155,9 +155,9 @@ static inline int NidhoggrDuel_RandomColumn(u16 *table)
     return sub_08249350(table[gRandomIndex], 3);
 }
 
-void NidhoggrDuel_SpawnGridPattern(struct GridAttackActor *p)
+void NidhoggrDuel_SpawnGridPattern(struct NidhoggrDuel *p)
 {
-    if (p->targetPositions[0]->z < 0xc00) {
+    if (p->base.playerPositions[0]->z < 0xc00) {
         NidhoggrDuel_SpawnGridContact(p, 0, 0);
         NidhoggrDuel_SpawnGridContact(p, 2, 0);
         NidhoggrDuel_SpawnGridContact(p, 0, 1);
@@ -176,14 +176,14 @@ void NidhoggrDuel_SpawnGridPattern(struct GridAttackActor *p)
     }
 }
 
-static inline void NidhoggrDuel_SetState(struct GridAttackActor *p, void (*fn)(void *), int id)
+static inline void NidhoggrDuel_SetState(struct NidhoggrDuel *p, void (*fn)(void *), int id)
 {
-    p->state = id;
-    p->callback = fn;
-    p->timer = 0;
-    p->changed = 1;
-    p->stateReset = 0;
-    p->pending = 0;
+    p->base.actionState = id;
+    p->base.actionCallback = fn;
+    p->base.callbackFrame = 0;
+    p->base.actionChanged = 1;
+    p->base.reactionPhase = 0;
+    p->base.reactionTimer = 0;
 }
 
 void *BouncingBomb_Spawn(void *, void *, void *, s32, s32, s32, s32);
@@ -201,7 +201,7 @@ static inline void NidhoggrDuel_OffsetCoordinate(volatile s16 *coordinate, u32 r
     u8 center = 128;
     *coordinate = (rounded + ((random & 63) + center)) - 32;
 }
-void NidhoggrDuel_SpawnTargetedProjectile(struct GridAttackActor *actor,
+void NidhoggrDuel_SpawnTargetedProjectile(struct NidhoggrDuel *actor,
                                           struct ContactPosition *point, int kind)
 {
     struct ContactPosition velocity;
@@ -222,10 +222,10 @@ void NidhoggrDuel_SpawnTargetedProjectile(struct GridAttackActor *actor,
     BouncingBomb_Spawn(&position, &velocity, dest, actor->projectileDamage, 50, kind, 0);
 }
 
-int NidhoggrDuel_OnDamage(struct GridAttackActor *p, int kind, int damage)
+int NidhoggrDuel_OnDamage(struct NidhoggrDuel *p, int kind, int damage)
 {
     /* Keep the transform base live: direct actor fields change register allocation. */
-    struct SceneActorBody *position = &p->transform;
+    struct SceneActorBody *position = &p->base.body;
     struct GridAttackPacked size;
     switch (kind) {
         case 0:
@@ -245,7 +245,7 @@ int NidhoggrDuel_OnDamage(struct GridAttackActor *p, int kind, int damage)
             p->damageAngle = position->direction;
             break;
         case 1: {
-            p->damageAngle = p->players[0]->unk2D;
+            p->damageAngle = p->base.players[0]->unk2D;
             NidhoggrDuel_AddFlags(p, 2);
             SceneActorState_StartAction((struct StateActor *)p, 1, 0, 3);
             NidhoggrDuel_SetState(p, NidhoggrDuel_UpdateDeathState, 8);
@@ -254,12 +254,12 @@ int NidhoggrDuel_OnDamage(struct GridAttackActor *p, int kind, int damage)
     return 1;
 }
 
-void NidhoggrDuel_ResetAttackAnimationHistory(struct GridAttackActor *p)
+void NidhoggrDuel_ResetAttackAnimationHistory(struct NidhoggrDuel *p)
 {
     p->attackAnimationHistory = 0;
 }
 
-int NidhoggrDuel_SelectAttackAnimation(struct GridAttackActor *p)
+int NidhoggrDuel_SelectAttackAnimation(struct NidhoggrDuel *p)
 {
     int i, index;
     int value;
@@ -278,7 +278,7 @@ int NidhoggrDuel_SelectAttackAnimation(struct GridAttackActor *p)
     return index + 4;
 }
 
-void NidhoggrDuel_EmitSpriteParticles(struct GridAttackActor *p)
+void NidhoggrDuel_EmitSpriteParticles(struct NidhoggrDuel *p)
 {
     struct ContactSwarmSprite *graphics = &p->drawable;
     struct GridAttackPacked size;
@@ -306,7 +306,7 @@ void NidhoggrDuel_EmitSpriteParticles(struct GridAttackActor *p)
     }
 }
 
-void NidhoggrDuel_RequestLinkedActorState(struct GridAttackActor *p)
+void NidhoggrDuel_RequestLinkedActorState(struct NidhoggrDuel *p)
 {
     struct SceneEventCommand *packet = &p->packet;
     if (p->linkedActorId && p->linkedActorPhase != 0) {
@@ -322,7 +322,7 @@ void NidhoggrDuel_RequestLinkedActorState(struct GridAttackActor *p)
     }
 }
 
-void NidhoggrDuel_NotifyLinkedActorLatePhase(struct GridAttackActor *p)
+void NidhoggrDuel_NotifyLinkedActorLatePhase(struct NidhoggrDuel *p)
 {
     struct SceneEventCommand *packet = &p->packet;
     if (p->linkedActorId && p->linkedActorPhase != 1) {
@@ -337,66 +337,66 @@ void NidhoggrDuel_NotifyLinkedActorLatePhase(struct GridAttackActor *p)
     }
 }
 
-static inline void NidhoggrDuel_SetFacing(struct GridAttackActor *p, int angle)
+static inline void NidhoggrDuel_SetFacing(struct NidhoggrDuel *p, int angle)
 {
     u32 value;
     s32 shifted;
-    p->transform.direction = angle;
-    shifted = (p->transform.direction + 96) >> 6;
+    p->base.body.direction = angle;
+    shifted = (p->base.body.direction + 96) >> 6;
     value = 3;
     value &= shifted;
-    p->facing = value;
-    shifted = (p->transform.direction + 112) >> 5;
+    p->base.animationFacing4 = value;
+    shifted = (p->base.body.direction + 112) >> 5;
     value = 7;
     value &= shifted;
-    p->facing8 = value;
+    p->base.animationFacing8 = value;
 }
 
-void NidhoggrDuel_UpdateIdle(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateIdle(struct NidhoggrDuel *p)
 {
-    if (!p->locked)
-        NidhoggrDuel_SetFacing(p, p->requestedAngles[0]);
-    if (p->changed) {
-        p->changed = 0;
-        if (p->locked)
-            NidhoggrDuel_SetFacing(p, p->savedAngle);
+    if (!p->base.locked)
+        NidhoggrDuel_SetFacing(p, p->base.playerBearings[0]);
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
+        if (p->base.locked)
+            NidhoggrDuel_SetFacing(p, p->base.savedFacing);
         NidhoggrDuel_SetAnimation(p, 2, 1, 0);
     }
-    if (!p->tryUpdate(p)) {
+    if (!p->base.actionTryUpdate(p)) {
         NidhoggrDuel_AddFlags(p, 64);
-        p->reset(p);
+        p->base.actionReset(p);
     }
 }
 
-void NidhoggrDuel_UpdateGridAttack(struct GridAttackActor *p, int tick)
+void NidhoggrDuel_UpdateGridAttack(struct NidhoggrDuel *p, int tick)
 {
-    if (p->changed) {
-        p->changed = 0;
-        NidhoggrDuel_SetFacing(p, p->requestedAngles[0]);
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
+        NidhoggrDuel_SetFacing(p, p->base.playerBearings[0]);
         NidhoggrDuel_ResetAttackAnimationHistory(p);
         NidhoggrDuel_SetAnimation(p, NidhoggrDuel_SelectAttackAnimation(p), 1, 8);
         Sound_PlaySongChecked(1355);
     }
-    if (p->tryUpdate(p))
+    if (p->base.actionTryUpdate(p))
         return;
     NidhoggrDuel_AddFlags(p, 64);
-    if (p->reset(p))
+    if (p->base.actionReset(p))
         return;
     if (tick == 8)
         NidhoggrDuel_SpawnGridPattern(p);
-    if (p->animationEnded) {
+    if (p->base.animationFinished) {
         NidhoggrDuel_SetAnimation(p, NidhoggrDuel_SelectAttackAnimation(p), 1, 8);
         if (tick > 31)
-            p->finished = 1;
+            p->base.actionFinished = 1;
     }
 }
 
-void NidhoggrDuel_UpdateElevatedGridAttack(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateElevatedGridAttack(struct NidhoggrDuel *p)
 {
-    struct GridAttackActor *base = p;
-    if (p->changed) {
-        p->changed = 0;
-        NidhoggrDuel_SetFacing(p, p->requestedAngles[0]);
+    struct NidhoggrDuel *base = p;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
+        NidhoggrDuel_SetFacing(p, p->base.playerBearings[0]);
         NidhoggrDuel_SetAnimation(p, 3, 1, 8);
         p->stage = 0;
         p->counter = 0;
@@ -407,7 +407,7 @@ void NidhoggrDuel_UpdateElevatedGridAttack(struct GridAttackActor *p)
     p->damage = 0;
     p->special = 0;
     NidhoggrDuel_AddFlags(p, 12);
-    if (p->reset(p))
+    if (p->base.actionReset(p))
         return;
     switch (p->stage) {
         case 0:
@@ -466,7 +466,7 @@ void NidhoggrDuel_UpdateElevatedGridAttack(struct GridAttackActor *p)
             if (p->counter > 9) {
                 p->stage++;
                 p->counter = 0;
-                base->finished = 1;
+                base->base.actionFinished = 1;
             }
             break;
     }
@@ -475,13 +475,13 @@ void NidhoggrDuel_UpdateElevatedGridAttack(struct GridAttackActor *p)
 
 extern u16 gEffectRandomSamples[];
 
-void NidhoggrDuel_UpdateTargetedAttack(struct GridAttackActor *p, int tick)
+void NidhoggrDuel_UpdateTargetedAttack(struct NidhoggrDuel *p, int tick)
 {
-    struct GridAttackActor *base = p;
+    struct NidhoggrDuel *base = p;
     int random;
-    if (p->changed) {
-        p->changed = 0;
-        NidhoggrDuel_SetFacing(p, p->requestedAngles[0]);
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
+        NidhoggrDuel_SetFacing(p, p->base.playerBearings[0]);
         NidhoggrDuel_ResetAttackAnimationHistory(p);
         NidhoggrDuel_SetAnimation(p, NidhoggrDuel_SelectAttackAnimation(p), 1, 8);
         gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
@@ -489,47 +489,47 @@ void NidhoggrDuel_UpdateTargetedAttack(struct GridAttackActor *p, int tick)
         if (random <= 32767)
             Sound_PlaySongChecked(1356);
     }
-    if (p->tryUpdate(p))
+    if (p->base.actionTryUpdate(p))
         return;
     NidhoggrDuel_AddFlags(p, 64);
-    if (p->reset(p))
+    if (p->base.actionReset(p))
         return;
     if (tick == 8)
-        NidhoggrDuel_SpawnTargetedProjectile(base, (struct ContactPosition *)p->targetPositions[0],
+        NidhoggrDuel_SpawnTargetedProjectile(base, (struct ContactPosition *)p->base.playerPositions[0],
                                              base->targetAttackParameter);
-    if (p->animationEnded)
-        p->finished = 1;
+    if (p->base.animationFinished)
+        p->base.actionFinished = 1;
 }
 
-void NidhoggrDuel_UpdateDamageHold(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateDamageHold(struct NidhoggrDuel *p)
 {
-    if (p->changed) {
-        p->changed = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         NidhoggrDuel_SetAnimation(p, 8, 1, 8);
     }
     p->damage = 0;
     p->special = 0;
     NidhoggrDuel_AddFlags(p, 12);
-    p->flags |= 64;
+    p->base.actionFlags |= 64;
 }
 
-void NidhoggrDuel_UpdateDamageRecovery(struct GridAttackActor *p, int tick)
+void NidhoggrDuel_UpdateDamageRecovery(struct NidhoggrDuel *p, int tick)
 {
-    if (p->changed) {
-        p->changed = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         NidhoggrDuel_SetAnimation(p, 8, 1, 8);
     }
     p->damage = 0;
     p->special = 0;
     NidhoggrDuel_AddFlags(p, 12);
-    if (!p->reset(p) && tick > 19)
-        p->finished = 1;
+    if (!p->base.actionReset(p) && tick > 19)
+        p->base.actionFinished = 1;
 }
 
-void NidhoggrDuel_UpdateStaggerState(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateStaggerState(struct NidhoggrDuel *p)
 {
-    if (p->changed) {
-        p->changed = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         NidhoggrDuel_SetAnimation(p, 8, 1, 8);
         NidhoggrDuelMinionPool_BeginAllDeaths(p->contactPool);
         Sound_PlaySongChecked(1359);
@@ -538,13 +538,13 @@ void NidhoggrDuel_UpdateStaggerState(struct GridAttackActor *p)
     p->damage = 0;
     p->special = 0;
     NidhoggrDuel_AddFlags(p, 12);
-    if (p->animationEnded)
+    if (p->base.animationFinished)
         NidhoggrDuel_SetState(p, NidhoggrDuel_UpdateIdle, 1);
     else
-        p->flags |= 1;
+        p->base.actionFlags |= 1;
 }
 
-static inline void NidhoggrDuel_SetDeathEffect(struct GridAttackActor *p, int mode, int id,
+static inline void NidhoggrDuel_SetDeathEffect(struct NidhoggrDuel *p, int mode, int id,
                                                int duration)
 {
     p->effectId = id;
@@ -557,11 +557,11 @@ static inline void NidhoggrDuel_SetDeathEffect(struct GridAttackActor *p, int mo
         p->effectVariant = 0;
 }
 
-void NidhoggrDuel_UpdateDeathState(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateDeathState(struct NidhoggrDuel *p)
 {
-    struct GridAttackActor *base = p;
-    if (p->changed) {
-        p->changed = 0;
+    struct NidhoggrDuel *base = p;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         NidhoggrDuel_SetAnimation(p, 10, 1, 8);
         SceneActors_RunFirstEventScript(p, &p->drawable.position);
         NidhoggrDuelMinionPool_BeginAllDeaths(p->contactPool);
@@ -570,7 +570,7 @@ void NidhoggrDuel_UpdateDeathState(struct GridAttackActor *p)
         base->counter = 0;
         Sound_PlaySongChecked(958);
     }
-    if (p->animationEnded && !base->stage) {
+    if (p->base.animationFinished && !base->stage) {
         Bestiary_UnlockEntry(80);
         SceneActors_RunSecondEventScript(p, &base->drawable.position);
         base->stage++;
@@ -578,124 +578,124 @@ void NidhoggrDuel_UpdateDeathState(struct GridAttackActor *p)
     NidhoggrDuel_AddFlags(p, 13);
 }
 
-void NidhoggrDuel_UpdateHiddenState(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateHiddenState(struct NidhoggrDuel *p)
 {
-    if (p->changed)
-        p->changed = 0;
+    if (p->base.actionChanged)
+        p->base.actionChanged = 0;
     p->damage = 0;
     p->special = 0;
     NidhoggrDuel_AddFlags(p, 28);
-    p->reset(p);
+    p->base.actionReset(p);
 }
 
-void NidhoggrDuel_UpdateIdleState(struct GridAttackActor *s)
+void NidhoggrDuel_UpdateIdleState(struct NidhoggrDuel *s)
 {
-    if (s->changed) {
-        s->changed = 0;
+    if (s->base.actionChanged) {
+        s->base.actionChanged = 0;
         NidhoggrDuel_SetAnimation(s, 2, 1, 0);
     }
     s->damage = 0;
     s->special = 0;
     NidhoggrDuel_AddFlags(s, 12);
-    Callback_InvokeActor(s, s->reset);
+    Callback_InvokeActor(s, s->base.actionReset);
 }
 
-void NidhoggrDuel_UpdateAnimationNineState(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateAnimationNineState(struct NidhoggrDuel *p)
 {
     /* Keep the transform base live: direct actor fields change register allocation. */
-    struct SceneActorBody *position = &p->transform;
-    if (p->changed) {
-        p->changed = 0;
+    struct SceneActorBody *position = &p->base.body;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         NidhoggrDuel_SetAnimation(p, 9, 1, 8);
-        p->savedPosition = position->position;
+        p->base.targetPosition = position->position;
     }
     p->damage = 0;
     p->special = 0;
     NidhoggrDuel_AddFlags(p, 12);
-    if (!p->reset(p)) {
+    if (!p->base.actionReset(p)) {
         p->reactionCooldown = 6;
-        if (p->animationEnded)
-            p->finished = 1;
+        if (p->base.animationFinished)
+            p->base.actionFinished = 1;
     }
 }
 
-void NidhoggrDuel_UpdateAnimationElevenState(struct GridAttackActor *s)
+void NidhoggrDuel_UpdateAnimationElevenState(struct NidhoggrDuel *s)
 {
-    if (s->changed) {
-        s->changed = 0;
+    if (s->base.actionChanged) {
+        s->base.actionChanged = 0;
         NidhoggrDuel_SetAnimation(s, 11, 1, 8);
     }
     s->damage = 0;
     s->special = 0;
     NidhoggrDuel_AddFlags(s, 12);
-    Callback_InvokeActor(s, s->reset);
+    Callback_InvokeActor(s, s->base.actionReset);
 }
 
-void NidhoggrDuel_UpdateAlternateIdleState(struct GridAttackActor *s)
+void NidhoggrDuel_UpdateAlternateIdleState(struct NidhoggrDuel *s)
 {
-    if (s->changed) {
-        s->changed = 0;
+    if (s->base.actionChanged) {
+        s->base.actionChanged = 0;
         NidhoggrDuel_SetAnimation(s, 2, 1, 0);
     }
     s->damage = 0;
     s->special = 0;
     NidhoggrDuel_AddFlags(s, 12);
-    Callback_InvokeActor(s, s->reset);
+    Callback_InvokeActor(s, s->base.actionReset);
 }
 
-void NidhoggrDuel_UpdateRandomAnimationState(struct GridAttackActor *p, int tick)
+void NidhoggrDuel_UpdateRandomAnimationState(struct NidhoggrDuel *p, int tick)
 {
-    if (p->changed) {
-        p->changed = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         NidhoggrDuel_ResetAttackAnimationHistory(p);
         NidhoggrDuel_SetAnimation(p, NidhoggrDuel_SelectAttackAnimation(p), 1, 8);
     }
     p->damage = 0;
     p->special = 0;
     NidhoggrDuel_AddFlags(p, 12);
-    if (!p->reset(p) && p->animationEnded) {
+    if (!p->base.actionReset(p) && p->base.animationFinished) {
         NidhoggrDuel_SetAnimation(p, NidhoggrDuel_SelectAttackAnimation(p), 1, 8);
         if (tick > 31)
-            p->finished = 1;
+            p->base.actionFinished = 1;
     }
 }
 
-void NidhoggrDuel_UpdateAnimationThreeState(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateAnimationThreeState(struct NidhoggrDuel *p)
 {
-    if (p->changed) {
-        p->changed = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         NidhoggrDuel_SetAnimation(p, 3, 1, 8);
     }
     p->damage = 0;
     p->special = 0;
     NidhoggrDuel_AddFlags(p, 12);
-    if (!p->reset(p) && p->animationEnded)
-        p->finished = 1;
+    if (!p->base.actionReset(p) && p->base.animationFinished)
+        p->base.actionFinished = 1;
 }
 
-void NidhoggrDuel_UpdateFastAnimationThreeState(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateFastAnimationThreeState(struct NidhoggrDuel *p)
 {
-    if (p->changed) {
-        p->changed = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         NidhoggrDuel_SetAnimation(p, 3, 1, 12);
     }
     p->damage = 0;
     p->special = 0;
     NidhoggrDuel_AddFlags(p, 12);
-    if (!p->reset(p) && p->animationEnded)
-        p->finished = 1;
+    if (!p->base.actionReset(p) && p->base.animationFinished)
+        p->base.actionFinished = 1;
 }
 
-void NidhoggrDuel_UpdateTimedHideState(struct GridAttackActor *p, int tick)
+void NidhoggrDuel_UpdateTimedHideState(struct NidhoggrDuel *p, int tick)
 {
-    struct GridAttackActor *base = p;
+    struct NidhoggrDuel *base = p;
     /* Keep the transform base live: direct actor fields change register allocation. */
-    struct SceneActorBody *position = &p->transform;
+    struct SceneActorBody *position = &p->base.body;
     int done;
-    if (p->changed) {
-        p->changed = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         NidhoggrDuel_SetAnimation(p, 11, 1, 8);
-        p->savedPosition = position->position;
+        p->base.targetPosition = position->position;
     }
     done = 0;
     if (Sprite_BlinkUntilExpired(&done, tick, 10, 30)) {
@@ -706,8 +706,8 @@ void NidhoggrDuel_UpdateTimedHideState(struct GridAttackActor *p, int tick)
     base->damage = 0;
     base->special = 0;
     NidhoggrDuel_AddFlags(p, 12);
-    if (!p->reset(p) && tick > 59)
-        p->finished = 1;
+    if (!p->base.actionReset(p) && tick > 59)
+        p->base.actionFinished = 1;
 }
 
 void NidhoggrDuel_RunStateIfUnpaused(u32 a)
@@ -737,29 +737,29 @@ static void (*sNidhoggrDuelRequestedStateHandlers[])() = {
     NidhoggrDuel_UpdateTimedHideState,
 };
 
-u32 NidhoggrDuel_ApplyRequestedState(struct GridAttackActor *p)
+u32 NidhoggrDuel_ApplyRequestedState(struct NidhoggrDuel *p)
 {
     void (*callback)(void *);
-    if (p->requested == 0 || p->requested > 18)
+    if (p->base.actionAnimation == 0 || p->base.actionAnimation > 18)
         return 0;
-    callback = sNidhoggrDuelRequestedStateHandlers[p->requested];
-    p->state = p->requested;
-    p->callback = callback;
-    p->timer = 0;
-    p->changed = 1;
-    p->stateReset = 0;
-    p->pending = 0;
+    callback = sNidhoggrDuelRequestedStateHandlers[p->base.actionAnimation];
+    p->base.actionState = p->base.actionAnimation;
+    p->base.actionCallback = callback;
+    p->base.callbackFrame = 0;
+    p->base.actionChanged = 1;
+    p->base.reactionPhase = 0;
+    p->base.reactionTimer = 0;
     return 1;
 }
 
-int NidhoggrDuel_ApplyPendingDamage(struct GridAttackActor *p)
+int NidhoggrDuel_ApplyPendingDamage(struct NidhoggrDuel *p)
 {
-    struct GridAttackActor *base = p;
+    struct NidhoggrDuel *base = p;
     u8 *specialPtr;
     int value;
     int *accum;
     /* Keep the transform base live: direct actor fields change register allocation. */
-    struct SceneActorBody *position = &p->transform;
+    struct SceneActorBody *position = &p->base.body;
     void *collider = &p->damageCollider;
     int damage, special;
     struct GridAttackPacked size;
@@ -770,7 +770,7 @@ int NidhoggrDuel_ApplyPendingDamage(struct GridAttackActor *p)
     *specialPtr = 0;
     if (damage > 0) {
         int react = 0;
-        p->health -= damage;
+        p->base.health -= damage;
         accum = &p->accumulated;
         value = *accum + damage;
         *accum = value;
@@ -788,8 +788,8 @@ int NidhoggrDuel_ApplyPendingDamage(struct GridAttackActor *p)
         size.y = 0;
         size.z = 16;
         DamageNumberDisplay_Show(collider, damage, 0, &position->position, &size, 1);
-        if (base->health <= 0) {
-            base->health = 0;
+        if (base->base.health <= 0) {
+            base->base.health = 0;
             NidhoggrDuel_AddFlags(base, 2);
             NidhoggrDuel_SetState(base, NidhoggrDuel_UpdateDeathState, 8);
             return 1;
@@ -798,7 +798,7 @@ int NidhoggrDuel_ApplyPendingDamage(struct GridAttackActor *p)
             NidhoggrDuel_AddFlags(base, 0x80000);
         }
         if (react) {
-            base->flags |= 1;
+            base->base.actionFlags |= 1;
             NidhoggrDuel_SetState(base, NidhoggrDuel_UpdateStaggerState, 7);
             return 1;
         }
@@ -810,16 +810,16 @@ int NidhoggrDuel_ApplyPendingDamage(struct GridAttackActor *p)
     return 0;
 }
 
-static inline void NidhoggrDuel_SelectAction(struct GridAttackActor *p, int id)
+static inline void NidhoggrDuel_SelectAction(struct NidhoggrDuel *p, int id)
 {
-    p->action = id;
-    p->actionTimer = 0;
-    p->entered = 1;
+    p->base.actionPhase = id;
+    p->base.actionTimer = 0;
+    p->base.actionEnter = 1;
 }
 
-int NidhoggrDuel_SelectNextAction(struct GridAttackActor *p)
+int NidhoggrDuel_SelectNextAction(struct NidhoggrDuel *p)
 {
-    struct GridAttackActor *base = p;
+    struct NidhoggrDuel *base = p;
     if (p->forceAction) {
         p->forceAction = 0;
         NidhoggrDuel_SelectAction(p, 2);
@@ -838,31 +838,31 @@ int NidhoggrDuel_SelectNextAction(struct GridAttackActor *p)
     return 0;
 }
 
-static inline u8 NidhoggrDuel_TakeActionEntry(struct GridAttackActor *p)
+static inline u8 NidhoggrDuel_TakeActionEntry(struct NidhoggrDuel *p)
 {
-    if (p->entered) {
-        p->entered = 0;
-        p->finished = 0;
+    if (p->base.actionEnter) {
+        p->base.actionEnter = 0;
+        p->base.actionFinished = 0;
         return TRUE;
     }
     return FALSE;
 }
 
-static inline void NidhoggrDuel_BeginIdleWait(struct GridAttackActor *actor, u16 duration)
+static inline void NidhoggrDuel_BeginIdleWait(struct NidhoggrDuel *actor, u16 duration)
 {
     SceneActorState_StartAction((struct StateActor *)actor, 0, 0, 0);
     actor->actionDuration = duration;
 }
 
 void SceneActors_ConfigureEffect(void *, s32, s32, s32);
-static inline u16 NidhoggrDuel_GetMessageY(struct GridAttackActor *p)
+static inline u16 NidhoggrDuel_GetMessageY(struct NidhoggrDuel *p)
 {
-    return p->transform.position.y;
+    return p->base.body.position.y;
 }
-void NidhoggrDuel_ProcessMessages(struct GridAttackActor *p)
+void NidhoggrDuel_ProcessMessages(struct NidhoggrDuel *p)
 {
-    struct GridAttackActor *base = p;
-    struct SceneEventReceiver *receiver = &p->receiver;
+    struct NidhoggrDuel *base = p;
+    struct SceneEventReceiver *receiver = &p->base.messages.queue;
     s32 i = 0;
     if (i < receiver->count[gSceneEventDispatchState->phase]) {
         do {
@@ -875,7 +875,7 @@ void NidhoggrDuel_ProcessMessages(struct GridAttackActor *p)
                     break;
 
                 case 1:
-                    p->savedAngle = (command->value + 5) << 5;
+                    p->base.savedFacing = (command->value + 5) << 5;
                     SceneActorState_StartAction((struct StateActor *)p, 2, 0, 1);
                     break;
 
@@ -909,22 +909,22 @@ void NidhoggrDuel_ProcessMessages(struct GridAttackActor *p)
 
                 case 9:
                     SceneActors_ConfigureEffect(p, command->value, 180, 180);
-                    Trigger_ConsumePending(&p->receiver, 1);
+                    Trigger_ConsumePending(&p->base.messages.queue, 1);
                     break;
 
                 case 17:
                     base->messageParameter = command->value;
-                    Trigger_ConsumePending(&p->receiver, 1);
+                    Trigger_ConsumePending(&p->base.messages.queue, 1);
                     break;
 
                 case 2: {
-                    p->transform.position.x = (((u16 *)command)[4]);
-                    p->transform.position.y = (((u16 *)command)[5]);
-                    p->transform.position.z = (((u16 *)command)[6]);
-                    base->drawable.position.x = p->transform.position.x;
+                    p->base.body.position.x = (((u16 *)command)[4]);
+                    p->base.body.position.y = (((u16 *)command)[5]);
+                    p->base.body.position.z = (((u16 *)command)[6]);
+                    base->drawable.position.x = p->base.body.position.x;
                     base->drawable.position.y = (base->height + NidhoggrDuel_GetMessageY(p));
-                    base->drawable.position.z = p->transform.position.z;
-                    Trigger_ConsumePending(&p->receiver, 1);
+                    base->drawable.position.z = p->base.body.position.z;
+                    Trigger_ConsumePending(&p->base.messages.queue, 1);
                     break;
                 }
             }
@@ -934,18 +934,18 @@ void NidhoggrDuel_ProcessMessages(struct GridAttackActor *p)
     }
 }
 
-void NidhoggrDuel_UpdateStateNineAction(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateStateNineAction(struct NidhoggrDuel *p)
 {
     if (NidhoggrDuel_TakeActionEntry(p)) {
         NidhoggrDuel_RequestAnimation(p, 9);
-        Trigger_ConsumePending(&p->receiver, 1);
+        Trigger_ConsumePending(&p->base.messages.queue, 1);
     }
-    p->actionTimer++;
+    p->base.actionTimer++;
 }
 
-static inline u8 NidhoggrDuel_TakeActionEntryViaPointer(struct GridAttackActor *p)
+static inline u8 NidhoggrDuel_TakeActionEntryViaPointer(struct NidhoggrDuel *p)
 {
-    u8 *q = &p->entered;
+    u8 *q = &p->base.actionEnter;
     if (*q) {
         *q = 0;
         q--;
@@ -955,105 +955,105 @@ static inline u8 NidhoggrDuel_TakeActionEntryViaPointer(struct GridAttackActor *
     return 0;
 }
 
-void NidhoggrDuel_UpdateIdleAction(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateIdleAction(struct NidhoggrDuel *p)
 {
     u8 r = NidhoggrDuel_TakeActionEntryViaPointer(p);
     if (r == 1) {
-        p->requested = r;
-        Trigger_ConsumePending(&p->receiver, 1);
+        p->base.actionAnimation = r;
+        Trigger_ConsumePending(&p->base.messages.queue, 1);
     }
-    p->actionTimer++;
+    p->base.actionTimer++;
 }
 
-static inline u8 NidhoggrDuel_TakeActionEntryBool(struct GridAttackActor *p)
+static inline u8 NidhoggrDuel_TakeActionEntryBool(struct NidhoggrDuel *p)
 {
-    if (p->entered) {
-        p->entered = 0;
-        p->finished = 0;
+    if (p->base.actionEnter) {
+        p->base.actionEnter = 0;
+        p->base.actionFinished = 0;
         return 1;
     }
     return 0;
 }
 
-void NidhoggrDuel_UpdateStateElevenAction(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateStateElevenAction(struct NidhoggrDuel *p)
 {
     if (NidhoggrDuel_TakeActionEntryBool(p)) {
         NidhoggrDuel_RequestAnimation(p, 11);
     }
-    if (p->finished) {
+    if (p->base.actionFinished) {
         SceneActorState_StartAction((struct StateActor *)p, 2, 0, 4);
-        Trigger_ConsumePending(&p->receiver, 1);
+        Trigger_ConsumePending(&p->base.messages.queue, 1);
     } else
-        p->actionTimer++;
+        p->base.actionTimer++;
 }
 
-void NidhoggrDuel_UpdateStateTwelveAction(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateStateTwelveAction(struct NidhoggrDuel *p)
 {
     if (NidhoggrDuel_TakeActionEntryBool(p)) {
         NidhoggrDuel_RequestAnimation(p, 0xC);
     }
-    if (p->finished)
-        Trigger_ConsumePending(&p->receiver, 1);
+    if (p->base.actionFinished)
+        Trigger_ConsumePending(&p->base.messages.queue, 1);
     else
-        p->actionTimer++;
+        p->base.actionTimer++;
 }
 
-void NidhoggrDuel_UpdateStateThirteenAction(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateStateThirteenAction(struct NidhoggrDuel *p)
 {
     if (NidhoggrDuel_TakeActionEntryBool(p)) {
         NidhoggrDuel_RequestAnimation(p, 0xD);
     }
-    if (p->finished)
-        Trigger_ConsumePending(&p->receiver, 1);
+    if (p->base.actionFinished)
+        Trigger_ConsumePending(&p->base.messages.queue, 1);
     else
-        p->actionTimer++;
+        p->base.actionTimer++;
 }
 
-void NidhoggrDuel_UpdateAnimationFourteen(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateAnimationFourteen(struct NidhoggrDuel *p)
 {
     if (NidhoggrDuel_TakeActionEntryBool(p)) {
         NidhoggrDuel_RequestAnimation(p, 14);
     }
-    if (p->finished) {
+    if (p->base.actionFinished) {
         SceneActorState_StartAction((struct StateActor *)p, 2, 0, 4);
-        Trigger_ConsumePending(&p->receiver, 1);
+        Trigger_ConsumePending(&p->base.messages.queue, 1);
     } else
-        p->actionTimer++;
+        p->base.actionTimer++;
 }
 
-void NidhoggrDuel_UpdateAnimationFifteen(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateAnimationFifteen(struct NidhoggrDuel *p)
 {
     if (NidhoggrDuel_TakeActionEntryBool(p)) {
         NidhoggrDuel_RequestAnimation(p, 0xF);
     }
-    if (p->finished)
-        Trigger_ConsumePending(&p->receiver, 1);
+    if (p->base.actionFinished)
+        Trigger_ConsumePending(&p->base.messages.queue, 1);
     else
-        p->actionTimer++;
+        p->base.actionTimer++;
 }
 
-void NidhoggrDuel_UpdateAnimationSixteen(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateAnimationSixteen(struct NidhoggrDuel *p)
 {
     if (NidhoggrDuel_TakeActionEntryBool(p)) {
         NidhoggrDuel_RequestAnimation(p, 16);
     }
-    if (p->finished) {
+    if (p->base.actionFinished) {
         SceneActorState_StartAction((struct StateActor *)p, 2, 0, 4);
-        Trigger_ConsumePending(&p->receiver, 1);
+        Trigger_ConsumePending(&p->base.messages.queue, 1);
     } else
-        p->actionTimer++;
+        p->base.actionTimer++;
 }
 
-void NidhoggrDuel_UpdateAnimationSeventeen(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateAnimationSeventeen(struct NidhoggrDuel *p)
 {
     if (NidhoggrDuel_TakeActionEntryBool(p)) {
         NidhoggrDuel_RequestAnimation(p, 0x11);
     }
-    if (p->finished) {
+    if (p->base.actionFinished) {
         SceneActorState_StartAction((struct StateActor *)p, 2, 0, 0);
-        Trigger_ConsumePending(&p->receiver, 1);
+        Trigger_ConsumePending(&p->base.messages.queue, 1);
     } else
-        p->actionTimer++;
+        p->base.actionTimer++;
 }
 
 static void (*sNidhoggrDuelSpecialAnimationHandlers[])() = {
@@ -1064,109 +1064,109 @@ static void (*sNidhoggrDuelSpecialAnimationHandlers[])() = {
     NidhoggrDuel_UpdateAnimationSeventeen,
 };
 
-void NidhoggrDuel_DispatchSpecialAnimation(struct GridAttackActor *p)
+void NidhoggrDuel_DispatchSpecialAnimation(struct NidhoggrDuel *p)
 {
-    Callback_InvokeActor(p, (void *)sNidhoggrDuelSpecialAnimationHandlers[p->action]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelSpecialAnimationHandlers[p->base.actionPhase]);
 }
 
-int NidhoggrDuel_TryStartDamageReaction(struct GridAttackActor *p)
+int NidhoggrDuel_TryStartDamageReaction(struct NidhoggrDuel *p)
 {
-    if (p->health <= 0 && p->healthCheck) {
+    if (p->base.health <= 0 && p->base.vulnerable) {
         NidhoggrDuel_AddFlags(p, 2);
         NidhoggrDuel_SetState(p, NidhoggrDuel_UpdateDeathState, 8);
     }
-    p->healthCheck = 0;
+    p->base.vulnerable = 0;
     if (NidhoggrDuel_TestFlags(p, 2)) {
         SceneActorState_StartAction((struct StateActor *)p, 1, 0, 3);
         return 1;
-    } else if (p->flags & 1) {
+    } else if (p->base.actionFlags & 1) {
         SceneActorState_StartAction((struct StateActor *)p, 1, 0, 2);
         return 1;
     }
     return 0;
 }
 
-void NidhoggrDuel_UpdateWaitAction(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateWaitAction(struct NidhoggrDuel *p)
 {
-    struct GridAttackActor *base = p;
-    p->healthCheck = 1;
+    struct NidhoggrDuel *base = p;
+    p->base.vulnerable = 1;
     if (NidhoggrDuel_TakeActionEntryBool(p) == 1)
-        base->requested = 1;
-    if (base->actionTimer > p->actionDuration) {
+        base->base.actionAnimation = 1;
+    if (base->base.actionTimer > p->actionDuration) {
         if (NidhoggrDuel_SelectNextAction(p))
             return;
     }
-    base->actionTimer++;
+    base->base.actionTimer++;
 }
 
-void NidhoggrDuel_UpdateActionTwo(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateActionTwo(struct NidhoggrDuel *p)
 {
-    struct GridAttackActor *base = p;
-    p->healthCheck = 1;
+    struct NidhoggrDuel *base = p;
+    p->base.vulnerable = 1;
     if (NidhoggrDuel_TakeActionEntryBool(p)) {
         NidhoggrDuel_RequestAnimation(p, 2);
     }
-    if (p->finished) {
+    if (p->base.actionFinished) {
         NidhoggrDuel_BeginIdleWait(base, 60);
     } else
-        p->actionTimer++;
+        p->base.actionTimer++;
 }
 
-void NidhoggrDuel_UpdateDeathAction(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateDeathAction(struct NidhoggrDuel *p)
 {
-    struct GridAttackActor *base = p;
-    p->healthCheck = 1;
+    struct NidhoggrDuel *base = p;
+    p->base.vulnerable = 1;
     if (NidhoggrDuel_TakeActionEntryBool(p)) {
         NidhoggrDuel_RequestAnimation(p, 3);
     }
-    if (p->finished) {
+    if (p->base.actionFinished) {
         NidhoggrDuel_BeginIdleWait(base, 60);
     } else
-        p->actionTimer++;
+        p->base.actionTimer++;
 }
 
-void NidhoggrDuel_UpdateAttackAction(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateAttackAction(struct NidhoggrDuel *p)
 {
-    struct GridAttackActor *base = p;
-    p->healthCheck = 1;
+    struct NidhoggrDuel *base = p;
+    p->base.vulnerable = 1;
     if (NidhoggrDuel_TakeActionEntryBool(p)) {
         NidhoggrDuel_RequestAnimation(p, 4);
     }
-    if (p->finished) {
+    if (p->base.actionFinished) {
         int duration;
-        int value = p->attackRange;
+        int value = p->base.healthRatio;
         if (value < 64)
             duration = base->farAttackDelay;
         else
             duration = base->nearAttackDelay;
         NidhoggrDuel_BeginIdleWait(base, duration);
     } else
-        p->actionTimer++;
+        p->base.actionTimer++;
 }
 
-void NidhoggrDuel_UpdateAnimationFive(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateAnimationFive(struct NidhoggrDuel *p)
 {
     if (NidhoggrDuel_TakeActionEntry(p)) {
         NidhoggrDuel_RequestAnimation(p, 5);
     }
-    p->actionTimer++;
+    p->base.actionTimer++;
 }
 
-void NidhoggrDuel_UpdateRecoveryAction(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateRecoveryAction(struct NidhoggrDuel *p)
 {
-    struct GridAttackActor *base = p;
+    struct NidhoggrDuel *base = p;
     if (NidhoggrDuel_TakeActionEntryBool(p)) {
         NidhoggrDuel_RequestAnimation(p, 6);
     }
-    if (p->finished) {
+    if (p->base.actionFinished) {
         NidhoggrDuel_BeginIdleWait(base, 30);
     }
-    p->actionTimer++;
+    p->base.actionTimer++;
 }
 
-void NidhoggrDuel_UpdateDamageAction(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateDamageAction(struct NidhoggrDuel *p)
 {
-    struct GridAttackActor *base = p;
+    struct NidhoggrDuel *base = p;
     if (NidhoggrDuel_TakeActionEntryBool(p) == 1) {
         NidhoggrDuel_RequestAnimation(p, 7);
         base->forceAction = 1;
@@ -1174,16 +1174,16 @@ void NidhoggrDuel_UpdateDamageAction(struct GridAttackActor *p)
     if (!NidhoggrDuel_TestFlags(p, 1)) {
         NidhoggrDuel_BeginIdleWait(base, 30);
     } else
-        p->actionTimer++;
+        p->base.actionTimer++;
 }
 
-void NidhoggrDuel_UpdatePassiveAction(struct GridAttackActor *p)
+void NidhoggrDuel_UpdatePassiveAction(struct NidhoggrDuel *p)
 {
-    if (p->entered) {
-        p->entered = 0;
-        p->finished = 0;
+    if (p->base.actionEnter) {
+        p->base.actionEnter = 0;
+        p->base.actionFinished = 0;
     }
-    p->actionTimer++;
+    p->base.actionTimer++;
 }
 
 static void (*sNidhoggrDuelNormalActionHandlers[])() = {
@@ -1193,9 +1193,9 @@ static void (*sNidhoggrDuelNormalActionHandlers[])() = {
     NidhoggrDuel_UpdateAttackAction,
 };
 
-void NidhoggrDuel_DispatchNormalAction(struct GridAttackActor *p)
+void NidhoggrDuel_DispatchNormalAction(struct NidhoggrDuel *p)
 {
-    Callback_InvokeActor(p, (void *)sNidhoggrDuelNormalActionHandlers[p->action]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelNormalActionHandlers[p->base.actionPhase]);
 }
 
 static void (*sNidhoggrDuelReactionActionHandlers[])() = {
@@ -1205,20 +1205,20 @@ static void (*sNidhoggrDuelReactionActionHandlers[])() = {
     NidhoggrDuel_UpdatePassiveAction,
 };
 
-void NidhoggrDuel_DispatchReactionAction(struct GridAttackActor *p)
+void NidhoggrDuel_DispatchReactionAction(struct NidhoggrDuel *p)
 {
-    Callback_InvokeActor(p, (void *)sNidhoggrDuelReactionActionHandlers[p->action]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelReactionActionHandlers[p->base.actionPhase]);
 }
 
 static void (*sNidhoggrDuelNormalActionUpdates[])() = {
     NidhoggrDuel_DispatchNormalAction,
 };
 
-void NidhoggrDuel_UpdateNormalActions(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateNormalActions(struct NidhoggrDuel *p)
 {
     if (!PlayerSlot_ReadStatus(0, 4)) {
         if (NidhoggrDuel_TryStartDamageReaction(p) == 0) {
-            Callback_InvokeActor(p, (void *)sNidhoggrDuelNormalActionUpdates[p->actionReset]);
+            Callback_InvokeActor(p, (void *)sNidhoggrDuelNormalActionUpdates[p->base.actionIndex]);
         }
     }
 }
@@ -1227,18 +1227,18 @@ static void (*sNidhoggrDuelReactionActionUpdates[])() = {
     NidhoggrDuel_DispatchReactionAction,
 };
 
-void NidhoggrDuel_UpdateReactionActions(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateReactionActions(struct NidhoggrDuel *p)
 {
-    Callback_InvokeActor(p, (void *)sNidhoggrDuelReactionActionUpdates[p->actionReset]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelReactionActionUpdates[p->base.actionIndex]);
 }
 
 static void (*sNidhoggrDuelSpecialActionUpdates[])() = {
     NidhoggrDuel_DispatchSpecialAnimation,
 };
 
-void NidhoggrDuel_UpdateSpecialActions(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateSpecialActions(struct NidhoggrDuel *p)
 {
-    Callback_InvokeActor(p, (void *)sNidhoggrDuelSpecialActionUpdates[p->actionReset]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelSpecialActionUpdates[p->base.actionIndex]);
 }
 
 static void (*sNidhoggrDuelControllerUpdates[])() = {
@@ -1247,10 +1247,10 @@ static void (*sNidhoggrDuelControllerUpdates[])() = {
     NidhoggrDuel_UpdateSpecialActions,
 };
 
-void NidhoggrDuel_UpdateActionController(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateActionController(struct NidhoggrDuel *p)
 {
-    p->controllerReset = 0;
-    Callback_InvokeActor(p, (void *)sNidhoggrDuelControllerUpdates[p->active]);
+    p->base.unkA1 = 0;
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelControllerUpdates[p->base.actionMode]);
 }
 
 void SceneActors_UpdateTargetMetrics(void *);
@@ -1259,15 +1259,15 @@ static inline s32 NidhoggrDuel_Truncate12(s32 value)
     return value >= 0 ? value >> 12 : -((-value) >> 12);
 }
 
-void NidhoggrDuel_UpdateAnimationAndTargets(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateAnimationAndTargets(struct NidhoggrDuel *p)
 {
-    struct GridAttackActor *owner = p;
-    struct SceneActorBody *body = &p->transform;
+    struct NidhoggrDuel *owner = p;
+    struct SceneActorBody *body = &p->base.body;
     s32 height;
     u32 i;
     NidhoggrDuel_ProcessMessages(p);
     Obj_StepPosition(body);
-    owner->animationEnded = PlayerCue_StepSequenceEnded(&p->drawable, &p->animation);
+    owner->base.animationFinished = PlayerCue_StepSequenceEnded(&p->drawable, &p->animation);
     if (p->projectedDisplay)
         height = ProjectedDisplay_GetHeight(p->projectedDisplay);
     else
@@ -1294,12 +1294,12 @@ void NidhoggrDuel_UpdateAnimationAndTargets(struct GridAttackActor *p)
     }
     SceneActors_UpdateTargetMetrics(owner);
     for (i = 0; i < p->targetCount; i++) {
-        struct SceneActorBody *base = &owner->transform;
-        if (owner->targetPositions[i]) {
-            s32 x = owner->targetPositions[i]->x - base->position.x;
-            s32 z = owner->targetPositions[i]->z - base->position.z;
-            owner->requestedAngles[i] = Math_Atan2(x, z);
-            owner->targetDistances[i] = x * x + z * z;
+        struct SceneActorBody *base = &owner->base.body;
+        if (owner->base.playerPositions[i]) {
+            s32 x = owner->base.playerPositions[i]->x - base->position.x;
+            s32 z = owner->base.playerPositions[i]->z - base->position.z;
+            owner->base.playerBearings[i] = Math_Atan2(x, z);
+            owner->base.playerDistances[i] = x * x + z * z;
         }
     }
 }
@@ -1308,17 +1308,17 @@ s32 NidhoggrDuelMinionPool_GetActiveCount(void *);
 void SceneActors_ConfigureEffect(void *, s32, s32, s32);
 void SceneActors_UpdateEffects(void *);
 
-void NidhoggrDuel_EmitSpriteParticles(struct GridAttackActor *);
+void NidhoggrDuel_EmitSpriteParticles(struct NidhoggrDuel *);
 void Palette_InterpolateBanks(void *, const void *, const void *, s32, s32);
 
 static inline void NidhoggrDuel_CopyPalette(const void *source, void *dest)
 {
     CpuSet(source, dest, 0x04000008);
 }
-void NidhoggrDuel_UpdateCollidersAndPalette(struct GridAttackActor *p)
+void NidhoggrDuel_UpdateCollidersAndPalette(struct NidhoggrDuel *p)
 {
-    struct GridAttackActor *base = p;
-    struct SceneActorBody *transform = &p->transform;
+    struct NidhoggrDuel *base = p;
+    struct SceneActorBody *transform = &p->base.body;
     struct ContactCollider *collider;
     if (NidhoggrDuelMinionPool_GetActiveCount(p->contactPool) > p->contactCountLimit) {
         NidhoggrDuelBurst_SetEnabled(p->contactBurst, 1);
@@ -1360,7 +1360,7 @@ void NidhoggrDuel_UpdateCollidersAndPalette(struct GridAttackActor *p)
         ContactCollider_ClearFlags(&base->damageCollider, 8);
     } else {
         base->drawable.flags &= ~1;
-        if (p->locked)
+        if (p->base.locked)
             CameraTracking_ClearRequests(&base->camera, 1);
         else
             CameraTracking_SetRequests(&base->camera, 1);
@@ -1440,16 +1440,16 @@ void NidhoggrDuel_UpdateCollidersAndPalette(struct GridAttackActor *p)
         base->drawable.priority = 1;
     else
         base->drawable.priority = 2;
-    if (!p->locked)
+    if (!p->base.locked)
         CameraTracking_Update(&base->camera);
-    if ((p->locked && base->messageParameter) && (!(p->effectTimer & 15)))
+    if ((p->base.locked && base->messageParameter) && (!(p->base.effectTimer & 15)))
         NidhoggrDuel_EmitSpriteParticles(base);
-    p->contactSource = 0;
-    p->contactFlags = 0;
-    p->effectTimer++;
+    p->base.hitStatRewardFlags = 0;
+    p->base.hitReactionFlags = 0;
+    p->base.effectTimer++;
 }
 
-int NidhoggrDuel_Update(struct GridAttackActor *p)
+int NidhoggrDuel_Update(struct NidhoggrDuel *p)
 {
     NidhoggrDuel_UpdateAnimationAndTargets(p);
     NidhoggrDuel_UpdateActionController(p);
@@ -1465,7 +1465,7 @@ int NidhoggrDuel_Update(struct GridAttackActor *p)
     return 0;
 }
 
-u32 NidhoggrDuel_Destroy(struct GridAttackActor *p)
+u32 NidhoggrDuel_Destroy(struct NidhoggrDuel *p)
 {
     Collider_Remove(&p->damageCollider);
     NidhoggrDuel_RemoveSprite(p);
@@ -1482,11 +1482,11 @@ void CameraFollow_Initialize(void *, void *, void *, u32);
 void *NidhoggrDuelMinionPool_Create(s32, u32, s32, u32, u32);
 void *NidhoggrDuelOrb_Create(const struct ContactPosition *, u32);
 
-s32 NidhoggrDuel_Initialize(struct GridAttackActor *p, u32 ctx)
+s32 NidhoggrDuel_Initialize(struct NidhoggrDuel *p, u32 ctx)
 {
     u8 **bank;
     u32 off;
-    struct GridAttackActor *actor = p;
+    struct NidhoggrDuel *actor = p;
     struct GridAttackPacked pk;
 
     s32 kind;
@@ -1511,24 +1511,24 @@ s32 NidhoggrDuel_Initialize(struct GridAttackActor *p, u32 ctx)
     if (kind != 3)
         return -1;
     SceneActors_Register(p, 3);
-    p->locked = Script_GetKeywordValue(0x69, 0);
+    p->base.locked = Script_GetKeywordValue(0x69, 0);
     count = Script_GetKeywordValue(0x50, 1);
     p->targetCount = count;
     targetIndex = 0;
-    positions = p->targetPositions;
-    locked = &p->locked;
-    tryUpdate = &p->tryUpdate;
-    reset = &p->reset;
-    position = &p->transform.position;
+    positions = p->base.playerPositions;
+    locked = &p->base.locked;
+    tryUpdate = &p->base.actionTryUpdate;
+    reset = &p->base.actionReset;
+    position = &p->base.body.position;
     if (targetIndex < count) {
         u32 targetCount = count;
         for (; targetIndex < targetCount; targetIndex++) {
             struct Player *player = gPlayers[targetIndex];
             if (player) {
-                actor->players[targetIndex] = player;
+                actor->base.players[targetIndex] = player;
                 positions[targetIndex] = &player->position;
             } else {
-                actor->players[targetIndex] = 0;
+                actor->base.players[targetIndex] = 0;
                 positions[targetIndex] = 0;
             }
         }
@@ -1638,7 +1638,7 @@ s32 NidhoggrDuel_Initialize(struct GridAttackActor *p, u32 ctx)
 
     if (Script_SeekToKeyword(0x41)) {
         for (i = 0; i <= 3 && Script_GetPc() != 0; i++)
-            actor->scriptArgs[i] = Script_GetValue();
+            actor->base.eventArguments[i] = Script_GetValue();
     }
 
     p->contactReward = Script_GetKeywordValue(0x53, 0);
@@ -1689,9 +1689,9 @@ s32 NidhoggrDuel_Initialize(struct GridAttackActor *p, u32 ctx)
     return 0;
 }
 
-struct GridAttackActor *NidhoggrDuel_Create(u32 a)
+struct NidhoggrDuel *NidhoggrDuel_Create(u32 a)
 {
-    struct GridAttackActor *p;
+    struct NidhoggrDuel *p;
     p = SceneActors_GetBySlot(Script_GetKeywordValue(0x74, 3));
     if (p != 0)
         return p;
