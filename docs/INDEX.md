@@ -70,7 +70,9 @@ state machine, attacks, damage): [Ratatosk](bosses/ratatosk.md), [Hresvelgr](bos
 Code subsystems (`docs/subsystems/`, one per source directory: objects, creation, state
 machines, tunable numbers): [scene](subsystems/scene.md) (room actors, the Bat, collision,
 damage formula, terrain and navigation), [npc](subsystems/npc.md) (the scene actor, story
-characters and their cutscene commands, Trinity's and Phantom Sabata's motions, Kuro, Otenko).
+characters and their cutscene commands, Trinity's and Phantom Sabata's motions, Kuro, Otenko),
+[ui](subsystems/ui.md) (how a menu screen is built and driven; the shop, the title demo's
+Otenko, passwords).
 
 **Assets and data.** [ASSETS](ASSETS.md) (resource archives, sprites, stages,
 enemies, areas and the Studio World page) · [DATA](DATA.md) (decoded data
