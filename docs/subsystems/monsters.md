@@ -1603,7 +1603,7 @@ Without `'f'` it starts walking after 60 frames (`SceneActorReaction_RestoreAlte
 | # | Name | Step | What happens |
 |---|---|---|---|
 | 0–3 | shared route steps | `SceneActorRoute_*` | scripted route movement |
-| 5 | IDLE | `Spider_UpdateIdleWander` | stand; near the coffin pick a random waypoint and pause |
+| 5 | IDLE | `Spider_UpdateIdleWander` | stand 60 frames, pick a random home waypoint, then pause (variant 0: 3 in 4; others 1 in 8) or walk; routing to the coffin, pause near it |
 | 6 | NAVIGATE_TURN | `Spider_WaitForNavigateTurn` | finish a turn, then walk |
 | 7 | NAVIGATE | `Spider_UpdateProbeNavigation` | walk to the route goal; `Spider_UpdateWanderGoal` |
 | 12 | RETREAT | `Spider_UpdateRetreat` | run to a waypoint away from the target |
@@ -1611,6 +1611,16 @@ Without `'f'` it starts walking after 60 frames (`SceneActorReaction_RestoreAlte
 | 15 | PAUSE | `Spider_TickActionUntilComplete` | control `Spider_Pause` |
 | 16 | SHOOT | `Spider_WaitForShot` | control `Spider_UpdateShotWindup` |
 4, 8 and 14 are empty. Withdrawn callbacks (`sSpiderCallbacks294`) are the shared timed-state set.
+
+**Measured** (`bank0002-skeleton-encounter`, two variant-0 Spiders, `probemem` on
+`Spider_OnUpdate`, 9,490 updates): each walked (TURN 6 → NAVIGATE 7, `wanderTimer` from 120
+down), stood in IDLE, and after 60 updates paused (15 under control 0x22) for `pauseFrames`
+updates (60 + random, read 76 to 176) or walked on. After the pause it waited 60 updates in
+state 3 under control 0x0E (`SPIDER_CONTROL_DELAYED_RESTORE`) and then walked (behavior 7) or,
+when the sprite at its feet could not be placed, stood again (behavior 5). One Spider retreated for 300
+updates (what it noticed was not probed; RETREAT 12 under the gate control 0x1A, alternating with
+RETREAT_TURN 13), then walked again. Not reached: shots (variant 0 does not shoot), hits, defeat,
+the drop, the coffin route, the light slowdown, pursuit.
 
 #### Callback slots (`MonsterInit_InstallAnimationCallbacks`)
 turn `Spider_OnTurn`, walk `Spider_OnWalk`, stand `Spider_OnStand`, reaction (hit knockback)
@@ -1652,7 +1662,7 @@ Retreat gate control `Spider_WaitForRetreatGate` (`group.common.gate.control`).
 |---|---|
 | wander probe every 30 frames, distance 256–1279, heading ±63 | `Spider_UpdateWanderGoal` |
 | wander cooldown 120 (60 when slowed); scale 16 one time in 4, else 64 | `Spider_UpdateWanderGoal` |
-| pause 60 + (rand & 0x7F) frames | `Spider_UpdateIdleWander` (inline `Spider_BeginRecovery`) |
+| pause 60 + (rand & 0x7F) frames | `Spider_UpdateIdleWander` (inline `Spider_BeginPause`) |
 | pause → walk: variant 0 always if it can place its sprite, else 1 in 4 | `Spider_Pause` |
 | coffin period 300, coffin radius 0x40 | `Spider_UpdateCoffinTimer`, `Spider_UpdateIdleWander` |
 | shot fires on frame 3, retreat after 60 frames | `Spider_UpdateShotWindup` |

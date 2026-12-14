@@ -10,7 +10,7 @@ code in `src/monsters/ivy/`. Reviewer A's note: `notes/review/rv-read-monsters-a
 
 ## Hand-off (keep current)
 
-Done: golem, ivy (+ the Sword placement), lun, ghost, octopus. Slime measured (leap, split, wait loop) but its color enum is wrong (offset 4 is the red Slime on screen; Monster Book: 1 green, 2 purple, 4 red, 5 blue); waiting on a t77 run (build/rv/t77) for the color of variant 3, the one the code treats specially. Next: spider, then slime colors. Method below; the scripts live in `build/rv/` (not committed):
+Done: golem, ivy (+ the Sword placement), lun, ghost, octopus, spider. Slime measured (leap, split, wait loop) but its color enum is wrong (offset 4 is the red Slime on screen; Monster Book: 1 green, 2 purple, 4 red, 5 blue); waiting on a t77 run (build/rv/t77) for the color of variant 3, the one the code treats specially. Next: slime colors, FixedMonsterBase, document test, final checks. Method below; the scripts live in `build/rv/` (not committed):
 `conv.py` (recipe -> harness script with `probemem` lines), `ana.py` (per-actor rows where a
 watched column changes), `lint.sh` + `lintcmp.py` (linter per family, origin/main export in
 `build/rv/main` vs this tree), `cencmp.py` (census by address).
@@ -36,6 +36,7 @@ watched column changes), `lint.sh` + `lintcmp.py` (linter per family, origin/mai
 | lun | KEEP | Alert, chase, latch, drain steps, shake-off, throw and recovery measured as named; doc gained a measured run and the update-rate caveat |
 | ghost | KEEP AND FIX | Fade-in, route flight, pursuit, circle, swoop, drain and recoil measured as named; the doc had the pursuit order wrong (first CIRCLE, then SWOOP) and missed the energy-0 end of the drain |
 | octopus | KEEP AND FIX | Watch, shot, emerge, hold 180, throw, slam 120, sink measured as named; behavior 0 (GRAB) never runs, as the Ivy's; doc order of the shot and the 30-update grab wait fixed |
+| spider | KEEP AND FIX | Walk, idle, pause, delayed restore and retreat measured as named; IDLE row incomplete; inline `Spider_BeginRecovery` renamed `Spider_BeginPause` |
 
 ## Golem
 
@@ -239,3 +240,31 @@ table row, a measured paragraph; the `OCTOPUS_BEHAVIOR_GRAB` and `startPresses` 
 **Census**: hard 17 -> 15, minor 13 -> 14, clean 16 -> 17 (hard->minor 2, minor->clean 2,
 clean->minor 1: `Octopus_Submerge` now has two view casts). Read the two that moved to clean:
 `Octopus_DisableAttackCollider`, `Octopus_GetHeldPose`; both clean to a person. (Only two moved.)
+
+## Spider
+
+**Structure.** `struct_views`: `wanderTimer` 0x628, `pauseFrames` 0x62A, `flags` 0x62C,
+`coffinTimer` 0x62E. The emulator read `wanderTimer` counting down from 120, `pauseFrames`
+60 + random (76-176) at each pause, `coffinTimer` 300, `flags` 0. One layout.
+
+**Measured** (`bank0002-skeleton-encounter` +600 polls; two variant-0 Spiders, 9,490 updates):
+
+| Name | Result | Evidence |
+|---|---|---|
+| `SPIDER_BEHAVIOR_NAVIGATE_TURN` / `NAVIGATE`, wander cooldown 120 | TRUE | 6 -> 7, `wanderTimer` 120 down |
+| `SPIDER_BEHAVIOR_IDLE` (doc: "near the coffin pick a waypoint and pause") | INCOMPLETE | after 60 updates it pauses or walks whether or not a coffin is involved |
+| `SPIDER_BEHAVIOR_PAUSE`, `SPIDER_CONTROL_PAUSE`, `pauseFrames` | TRUE | 15 under 0x22 for `pauseFrames` updates |
+| `SPIDER_CONTROL_DELAYED_RESTORE` 60, then walk / stand | TRUE | state 3 under 0x0E for 61, then 7 (sprite placed) or 5 |
+| `SPIDER_BEHAVIOR_RETREAT` / `RETREAT_TURN`, `SPIDER_CONTROL_RETREAT_GATE` | TRUE | 12 under 0x1A alternating with 13 for 300 updates, then 7 |
+| inline `Spider_BeginRecovery` | WRONG | it starts the pause; renamed `Spider_BeginPause` (and `Spider_ResumeAlternate` -> `Spider_WalkOn`; both static inline, not in `functions.csv`) |
+
+Fixed: the IDLE row, a measured paragraph, the "confidence=low" comment over
+`Spider_UpdateIdleWander`, the two inline names (doc numbers table follows). `spider.c`
+matches. Not reached: shots, hits, defeat, the drop, coffin, slowdown, pursuit.
+
+**Linter**: 55 -> 55.
+
+**Census**: hard 14 -> 11, clean 15 -> 18 (hard->clean 1, minor->clean 2, hard->minor 2). Read
+the three that moved to clean: `Spider_OnBodyContact`, `Spider_Create` (clean);
+`Spider_InitColliders` sets the collider offsets through a union word (`offset.words[0] =
+0x800000`), a type pun the census does not see.

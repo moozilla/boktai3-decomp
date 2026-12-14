@@ -682,7 +682,10 @@ void Spider_WaitForRetreatTurn(struct ChaseActor *actor)
     }
 }
 
-// confidence=low: spider action tick; restores entry state, picks a route or delayed recovery each frame.
+/* Behavior 5. After 60 updates standing, pick a random home waypoint and either pause
+ * (SPIDER_BEHAVIOR_PAUSE: variant 0 three times in four, others one in eight) or walk to it
+ * (SPIDER_BEHAVIOR_NAVIGATE). While routing to the coffin, pause once within 0x40 of it.
+ * Measured (docs/subsystems/monsters.md, Spider). */
 
 void Spider_SelectRandomEntry(struct SceneActorRegistryRoute *route);
 
@@ -692,14 +695,14 @@ struct ContactPosition *TetherActor_GetPosition(void);
 
 s32 Spider_IsNearCoffin(struct ChaseActor *actor, s32 xRange, s32 zRange);
 
-static inline void Spider_BeginRecovery(struct ChaseActor *actor, struct Spider *context)
+static inline void Spider_BeginPause(struct ChaseActor *actor, struct Spider *context)
 {
     Chase_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, SPIDER_BEHAVIOR_PAUSE);
     SceneActorChase_SetControl(actor, Spider_Pause, SPIDER_CONTROL_PAUSE);
     context->pauseFrames = (Random_NextSample() & 0x7F) + 60;
 }
 
-static inline void Spider_ResumeAlternate(struct ChaseActor *actor)
+static inline void Spider_WalkOn(struct ChaseActor *actor)
 {
     Chase_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, SPIDER_BEHAVIOR_NAVIGATE);
     SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, SPIDER_CONTROL_WALK);
@@ -731,15 +734,15 @@ void Spider_UpdateIdleWander(struct ChaseActor *actor)
             SceneActorMovement_ResolveRoutePosition(actor);
             if (actor->base.paletteOffset == 0) {
                 if ((Random_NextSample() & 3) != 0) {
-                    Spider_BeginRecovery(actor, context);
+                    Spider_BeginPause(actor, context);
                 } else {
-                    Spider_ResumeAlternate(actor);
+                    Spider_WalkOn(actor);
                 }
             } else {
                 if ((Random_NextSample() & 7) == 0) {
-                    Spider_BeginRecovery(actor, context);
+                    Spider_BeginPause(actor, context);
                 } else {
-                    Spider_ResumeAlternate(actor);
+                    Spider_WalkOn(actor);
                 }
             }
         } else {
