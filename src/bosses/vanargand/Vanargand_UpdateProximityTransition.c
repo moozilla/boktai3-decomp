@@ -14,7 +14,7 @@ void Vanargand_UpdateProximityTransition(void *object)
             Vanargand_EnterAction(p, 19);
         }
     }
-    destination = p->destination;
+    destination = p->playerPositions[0];
     position = &p->body.position;
     dx = destination->x - position->x;
     dz = destination->z - position->z;

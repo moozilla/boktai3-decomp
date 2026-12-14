@@ -8,32 +8,47 @@
 #include "npc/story_character/state_actor.h"
 #include "engine/math/scene_vec.h"
 #include "bosses/vanargand/positioned_effect_coordinates.h"
+#include "bosses/vanargand/screen_palette_transition_layout.h"
+#include "effects/projectiles/contact_swarm_sprite.h"
+#include "engine/video/anim_sprite.h"
+#include "engine/video/sprite.h"
 #include "bosses/vanargand/vanargand_damage_part.h"
 #include "bosses/vanargand/vanargand_stage_colors.h"
 
 struct Player;
-struct VanargandBodyAnimation {
-    u8 unknown0[8];
-    u32 renderFlags; /* 0x08: bit 0 follows actor flag bit 4 (tentative). */
-    u8 unknownC[0x18 - 0xC];
-    u16 flags;
-    u8 unknown1A[6];
-    struct SceneVec position;
-    u8 unknown28[0x60 - 0x28];
+/* The sprite whose frames Vanargand's charge sequence shows (Vanargand_InitChargeSprite). */
+struct VanargandChargeSprite {
+    struct DisplaySequenceSprite sprite;
+    u8 animation[0x64 - 0x2C];
+    u8 sequence[0x10];
+    void *resource;
+    u32 unknown78;
+    u32 argument;
+    struct ContactPosition offset;
+    u32 unknown88;
 };
 
-/* The body's current action sequence: Vanargand_StopActionSequence clears its step and
- * timer and stops its song. */
-struct VanargandActionSequence {
-    u8 unknown0[0x14];
-    u8 playerReady; /* 0x14 (body +0x230): player action mode is 0 or 2 (tentative). */
-    u8 step;
-    u16 timer;
-    u32 spriteFlags; /* 0x18: bit 0 is cleared while actor flag bit 19 is set. */
-    u8 unknown1C[0x1E0 - 0x1C];
-};
+void Vanargand_StopBackdropFade(struct ScreenPaletteTransition *fade);
 
-void Vanargand_StopActionSequence(struct VanargandActionSequence *sequence);
+/* VanargandPairAttack.flags: requests for this frame. SceneActors_RunStateCallback clears the
+ * word before the state callback runs, so a state sets the bits it wants every frame;
+ * Vanargand_UpdatePresentation and the next frame's Vanargand_UpdateAnimationAndTargets act on
+ * them. Bits not listed here have readers that are not understood yet. */
+enum VanargandFlags {
+    VANARGAND_FLAG_STAGGER = 1 << 0,          /* damage crossed the stage threshold (Vanargand_ApplyPendingDamage) */
+    VANARGAND_FLAG_DEFEATED = 1 << 1,         /* health reached 0 */
+    VANARGAND_FLAG_INVULNERABLE = 1 << 2,     /* the damage collider is off and pending damage is dropped */
+    VANARGAND_FLAG_COLLIDERS_PARKED = 1 << 3, /* the attack colliders are not moved or refreshed */
+    VANARGAND_FLAG_HIDE_HEAD = 1 << 4,        /* the head sprite is hidden (and the charge sprite with it) */
+    VANARGAND_FLAG_NO_DAMAGE = 1 << 6,        /* SceneActors_UpdateEffects turns the damage target off */
+    VANARGAND_FLAG_PART_LEAP = 1 << 16,       /* a part was hit hard enough to start the leap (state 20) */
+    VANARGAND_FLAG_MOVE_ARRIVED = 1 << 17,    /* the moving pair attack reached its destination */
+    VANARGAND_FLAG_CIRCLE_PLAYER = 1 << 18,   /* the body eases to 128 units from the arena center, toward the player */
+    VANARGAND_FLAG_SHOW_CHARGE = 1 << 19,     /* the charge sprite is shown */
+    VANARGAND_FLAG_BOB_STOPPED = 1 << 20,     /* the backdrop does not bob */
+    VANARGAND_FLAG_CAMERA_CUE = 1 << 21,      /* the camera follows the target pendingCue names */
+    VANARGAND_FLAG_ANIMATION_PAUSED = 1 << 26 /* the head animation does not step */
+};
 
 /* The Vanargand body: a task (Vanargand_Create: Task_Create(9, 0xF48)) that is also a scene
  * actor (SceneActors_Register slot 5, SceneActors_Initialize) and so shares the scene-actor
@@ -86,8 +101,8 @@ struct VanargandPairAttack {
     void (*stateCallback)(void *, s32); /* 0x100: SceneActors_RunStateCallback calls it. */
     u8 (*callback)(struct VanargandPairAttack *);
     void *modeCallback; /* 0x108 */
-    struct Player *player;
-    struct SceneVec *destination; /* 0x110: the player's position. */
+    struct Player *players[1];               /* 0x10C: the targets (targetCount of them). */
+    struct SceneVec *playerPositions[1];     /* 0x110: &players[i]->position. */
     s8 savedFacing;
     u8 unknown115[3];
     struct SceneMessageReceiver receiver; /* 0x118: SceneActors_Initialize registers it. */
@@ -102,17 +117,20 @@ struct VanargandPairAttack {
     u8 damageReceiver[4]; /* 0x168 */
     s32 damageKind;
     int (*damageCallback)(void *, int, int); /* 0x170 */
-    struct PositionedEffectCoordinates coordinates;
-    struct VanargandBodyAnimation animation;
-    u8 drawable[0x20C - 0x1EC];
-    struct ContactPosition effectOrigin;
-    u8 unknown214[8];
-    struct VanargandActionSequence actionSequence; /* 0x21C */
+    struct VanargandBackdrop backdrop;  /* 0x174: the BG layer that draws the body. */
+    struct AnimSprite animation;        /* 0x18C: the body's head sprite (Vanargand_InitAnimatedAttachment). */
+    u8 animationResource[0x20];         /* 0x1EC: its relocated resource header. */
+    struct ContactPosition spritePosition; /* 0x20C: the sprite's anchor, copied from body.position. */
+    struct ContactPosition arcEnd;         /* 0x214: where the arc of sprites ends. */
+    struct ScreenPaletteTransition backdropFade; /* 0x21C: BG layer 1's palette fade. */
+    struct VanargandChargeSprite chargeSprite;   /* 0x234 */
+    u8 unknown2C0[0x10];
+    struct PositionedArc arc; /* 0x2D0: six sprites strung from backdrop.shifted to arcEnd. */
     struct VanargandDamagePart part;
     struct MotionTrack track;
     struct VanargandAttackPair *pair;
     s32 targetCount;      /* 0x570 */
-    u32 attackCounter;    /* 0x574 (tentative) */
+    u32 frameCounter;     /* 0x574: counted up by Vanargand_Update; the bob phase. */
     u32 impactShake;      /* 0x578 */
     void *projectilePool; /* 0x57C */
     u32 selected;
@@ -134,10 +152,10 @@ struct VanargandPairAttack {
     s16 drainStartFrame;
     s16 repeats;
     s16 selectedHalf; /* 0x5B6 */
-    u16 attackParameter5B8, attackParameter5BA;
+    u16 bobFrequency, bobShift; /* 0x5B8: the backdrop bob (Vanargand_SetOscillation). */
     u8 pad5BC[2];
     u16 unknown5BE;
-    u16 attackPhase; /* 0x5C0: cleared by the mode 25 transition (tentative). */
+    u16 proximityTimer; /* 0x5C0: frames the player has stayed within 512 units. */
     s16 mode;
     u8 pairState;      /* 0x5C4: row of the pair transition table (tentative). */
     u8 pairCursor;     /* 0x5C5: column of that row. */
@@ -181,8 +199,8 @@ static inline void VanargandPairAttack_SetFlags(struct VanargandPairAttack *owne
 static inline void Vanargand_SetOscillation(struct VanargandPairAttack *p, u32 frequency,
                                             u32 amplitudeShift)
 {
-    p->attackParameter5B8 = frequency;
-    p->attackParameter5BA = amplitudeShift;
+    p->bobFrequency = frequency;
+    p->bobShift = amplitudeShift;
 }
 
 static inline void VanargandPairAttack_EnterPhase(struct VanargandPairAttack *owner, u32 phase)
@@ -212,7 +230,7 @@ static inline void Vanargand_SetActionAnimation(struct VanargandPairAttack *owne
 
 static inline void Vanargand_EnterAction(struct VanargandPairAttack *owner, u32 animation)
 {
-    Vanargand_StopActionSequence(&owner->actionSequence);
+    Vanargand_StopBackdropFade(&owner->backdropFade);
     owner->requestedAnimation = animation;
 }
 
@@ -282,7 +300,7 @@ static inline void Vanargand_RestoreStagePalette(struct VanargandPairAttack *p,
                                                  struct VanargandPairAttack *self)
 {
     Vanargand_LoadStagePalette(p, self);
-    Vanargand_StopActionSequence(&self->actionSequence);
+    Vanargand_StopBackdropFade(&self->backdropFade);
 }
 
 /* SceneActorState_EnterAction on the body, restoring the palette when it leaves state 3. */

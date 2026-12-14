@@ -24,7 +24,7 @@ void Vanargand_UpdateOffsetMotion(struct VanargandPairAttack *p)
         struct MotionTrack *track;
         s32 x, y, z;
         p->stateEntered = 0;
-        SceneActors_StartUnmirroredAnimation(p, animation, p->drawable, 4, 3, 4);
+        SceneActors_StartUnmirroredAnimation(p, animation, p->animationResource, 4, 3, 4);
         x = p->body.position.x;
         y = p->body.position.y;
         z = p->body.position.z;

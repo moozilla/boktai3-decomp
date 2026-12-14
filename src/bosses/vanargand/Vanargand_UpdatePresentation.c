@@ -41,13 +41,13 @@ static inline void ClearColliderFlag(u32 mask, struct ContactCollider *c)
 {
     c->flags &= ~mask;
 }
-static inline void SetAnimationFlag(struct VanargandBodyAnimation *a)
+static inline void SetAnimationFlag(struct AnimSprite *a)
 {
-    a->renderFlags |= 1;
+    a->flags |= 1;
 }
-static inline void ClearAnimationFlag(struct VanargandBodyAnimation *a)
+static inline void ClearAnimationFlag(struct AnimSprite *a)
 {
-    a->renderFlags &= ~1;
+    a->flags &= ~1;
 }
 static inline void ClearActorFlag(u32 mask, struct VanargandPairAttack *p)
 {
@@ -74,14 +74,14 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
                 break;
 
             case 1:
-                Camera_BlendOffset(self->destination, &p->effectOrigin, 128);
+                Camera_BlendOffset(self->playerPositions[0], &p->spritePosition, 128);
                 break;
 
             case 2:
                 if (p->selectedHalf & 1)
-                    Camera_BlendOffset(self->destination, &p->pair->halves[0].sprite.position, 128);
+                    Camera_BlendOffset(self->playerPositions[0], &p->pair->halves[0].sprite.position, 128);
                 else if (p->selectedHalf & 2)
-                    Camera_BlendOffset(self->destination, &p->pair->halves[1].sprite.position, 128);
+                    Camera_BlendOffset(self->playerPositions[0], &p->pair->halves[1].sprite.position, 128);
                 break;
 
             case 4:
@@ -91,7 +91,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
             case 0:
 
             default:
-                Camera_BlendOffset(self->destination, &p->part.sprite.position, 128);
+                Camera_BlendOffset(self->playerPositions[0], &p->part.sprite.position, 128);
                 break;
         }
     }
@@ -111,9 +111,9 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
         ClearAnimationFlag(&p->animation);
     }
     if (VanargandPairAttack_TestFlags(self, 0x80000))
-        p->actionSequence.spriteFlags &= ~1;
+        p->chargeSprite.sprite.flags &= ~1;
     else
-        p->actionSequence.spriteFlags |= 1;
+        p->chargeSprite.sprite.flags |= 1;
     if (p->impactShake) {
         Camera_RequestShake(12);
         p->impactShake--;
@@ -132,7 +132,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
         Collider_SetPosition(health, &self->body.position, 0);
         Collider_Refresh(health);
         for (i = 0; i < 2; i++) {
-            Collider_SetPosition(&p->radialColliders[i], &p->coordinates.position, 0);
+            Collider_SetPosition(&p->radialColliders[i], &p->backdrop.position, 0);
             Collider_Refresh(&p->radialColliders[i]);
         }
     }
@@ -187,5 +187,5 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
         self->body.position.x = ScalarApproach_StepSixteenth(self->body.position.x, destination.x);
         self->body.position.z = ScalarApproach_StepSixteenth(self->body.position.z, destination.z);
     }
-    ScreenPalette_UpdateState(&p->actionSequence);
+    ScreenPalette_UpdateState(&p->backdropFade);
 }

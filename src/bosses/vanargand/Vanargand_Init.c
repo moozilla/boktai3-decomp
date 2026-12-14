@@ -105,15 +105,15 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     SceneActors_Register(p, 5);
     p->targetCount = 1;
 
-    targets = &p->player;
+    targets = p->players;
     for (i = 0; i < p->targetCount; i++) {
         struct Player *value = gPlayers[i];
         if (value) {
             targets[i] = value;
-            (&p->destination)[i] = &value->position;
+            p->playerPositions[i] = &value->position;
         } else {
             targets[i] = 0;
-            (&p->destination)[i] = 0;
+            p->playerPositions[i] = 0;
         }
     }
     if (Script_SeekToKeyword('s')) {
@@ -201,16 +201,15 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     CpuSet(ScriptProc_Start(0x92B3, 0x454B) + 0x14, p->fadeA, 0x04000080);
     CpuSet(ScriptProc_Start(0x92B3, 0xEEE9) + 0x14, p->fadeB, 0x04000080);
     CpuSet(ScriptProc_Start(0x92B3, 0xF392) + 0x14, p->fadeC, 0x04000080);
-    SceneBackdrop_Initialize(p, &p->coordinates);
+    SceneBackdrop_Initialize(p, &p->backdrop);
     Vanargand_InitAnimatedAttachment(p, &p->animation);
-    Vanargand_InitSpriteGroup(p, (u8 *)&p->actionSequence + 0xB4, &p->coordinates.shifted,
-                              p->unknown214);
+    Vanargand_InitSpriteGroup(p, &p->arc, &p->backdrop.shifted, &p->arcEnd);
     if (p->variant)
         Vanargand_InitPart(p, &p->part);
     else
         SetPosition(&p->part.sprite.position, 0x33B, 0x100, 0x33B);
     Vanargand_LoadStagePalette(p, p);
-    SceneActors_StartUnmirroredAnimation(self, &p->animation, &p->drawable, 2, 1, 0);
+    SceneActors_StartUnmirroredAnimation(self, &p->animation, &p->animationResource, 2, 1, 0);
     SceneActors_SetHealthLimits(self, health, health, healthParameter);
     PositionedEffect_InitAttackCollider(p);
     PositionedEffect_InitRadialAttackColliders(p);
@@ -219,25 +218,25 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
         case 0:
             Vanargand_StartAction(self, 0, 0, 0);
             Vanargand_StartReaction(self, 1, ActorSoundPhase_StartFlaggedAnimation);
-            p->pair = Vanargand_CreatePartController(&p->coordinates.position, p->palettes, 1);
+            p->pair = Vanargand_CreatePartController(&p->backdrop.position, p->palettes, 1);
             break;
         case 1:
             Vanargand_StartAction(self, 2, 0, 1);
             Vanargand_StartReaction(self, 26, Vanargand_OnPrimaryStopState);
-            p->pair = Vanargand_CreatePartController(&p->coordinates.position, p->palettes, 0);
+            p->pair = Vanargand_CreatePartController(&p->backdrop.position, p->palettes, 0);
             SetPosition(&self->body.position, 0x33B, 0x100, 0x33B);
             p->mode = 1;
             break;
         case 2:
             Vanargand_StartAction(self, 2, 0, 0);
             Vanargand_StartReaction(self, 1, ActorSoundPhase_StartFlaggedAnimation);
-            p->pair = Vanargand_CreatePartController(&p->coordinates.position, p->palettes, 1);
+            p->pair = Vanargand_CreatePartController(&p->backdrop.position, p->palettes, 1);
             p->mode = 0;
             break;
         case 3:
             Vanargand_StartAction(self, 2, 0, 9);
             Vanargand_StartReaction(self, 29, Vanargand_OnAlternateStopState);
-            p->pair = Vanargand_CreatePartController(&p->coordinates.position, p->palettes, 0);
+            p->pair = Vanargand_CreatePartController(&p->backdrop.position, p->palettes, 0);
             selection.bank = 0x82;
             // concession-ok(dead-code): the bank loader is the same switch Vanargand_LoadStagePalette expands with a variable bank (0x6F/0x7F, case 1 above); this call names bank 0x82, so its other arms cannot run here
             ApplyPaletteSelection(p, p, &selection);
@@ -265,7 +264,7 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
         self->modeCallback = callback;
     }
     p->projectilePool = VanargandProjectilePool_Create(p->projectileAttack, 10);
-    p->attackCounter = 0;
+    p->frameCounter = 0;
     p->impactShake = 0;
     MotionTrack_Reset(&p->track);
     p->afterimages = VanargandAfterimagePool_Create();

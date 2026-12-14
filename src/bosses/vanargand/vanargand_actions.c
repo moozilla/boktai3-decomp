@@ -110,7 +110,7 @@ void Vanargand_UpdateDescendTrack(struct VanargandPairAttack *p)
         p->stateEntered = 0;
         p->phase = 0;
         p->timer = 0;
-        SceneActors_StartUnmirroredAnimation(p, animation, p->drawable, 2, 1, 4);
+        SceneActors_StartUnmirroredAnimation(p, animation, p->animationResource, 2, 1, 4);
         Anim_SetFrameDurationScale(animation, 0x20);
     }
     switch (p->phase) {
@@ -169,7 +169,7 @@ void Vanargand_UpdateMotionReturn(struct VanargandPairAttack *p)
         return;
     if (p->stateEntered) {
         p->stateEntered = result;
-        SceneActors_StartUnmirroredAnimation(p, animation, p->drawable, 2, 1, 4);
+        SceneActors_StartUnmirroredAnimation(p, animation, p->animationResource, 2, 1, 4);
         vector(&origin.x, 0x300, 0x200, 0x300);
         MotionTrack_Initialize(&p->track, &p->body.position, &origin, 0, 4);
     }
@@ -182,7 +182,7 @@ void Sound_PlaySong(u32);
 
 void Vanargand_UpdateTimedAnimationAttack(struct VanargandPairAttack *p)
 {
-    struct VanargandBodyAnimation *animation = &p->animation;
+    struct AnimSprite *animation = &p->animation;
     u32 mask = 0x40;
     u32 *flags = &p->flags;
     u32 value;
@@ -193,7 +193,7 @@ void Vanargand_UpdateTimedAnimationAttack(struct VanargandPairAttack *p)
         return;
     if (p->stateEntered) {
         p->stateEntered = 0;
-        SceneActors_StartUnmirroredAnimation(p, animation, p->drawable, 15, 2, 2);
+        SceneActors_StartUnmirroredAnimation(p, animation, p->animationResource, 15, 2, 2);
         Anim_SetFrameDurationScale(animation, 0x100);
         Vanargand_SetOscillation(p, 1, 5);
         PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 0x13);
@@ -214,7 +214,7 @@ void Vanargand_UpdateTimedAnimationAttack(struct VanargandPairAttack *p)
             *flags |= flag;
         }
             if (++p->timer > 240) {
-                animation->flags &= ~2;
+                animation->playbackFlags &= ~2;
                 p->phase = 2;
                 p->timer = 0;
             }
@@ -447,19 +447,19 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
 
                 halfIndex = &halves.index[poolOwner->repeats & 1];
                 if (poolOwner->pair->halves[(*halfIndex)].health > 0) {
-                    void *target = p->destination;
+                    void *target = p->playerPositions[0];
                     struct ContactPosition *source = HalfPosition(poolOwner->pair, *halfIndex);
                     SpawnPartProjectile(poolOwner, &p->body.position, target, source,
                                         p->targetBearings[0], sideOffset);
                 } else {
                     u32 alternate = halves.index[(poolOwner->repeats + 1) & 1];
                     if (poolOwner->pair->halves[alternate].health > 0) {
-                        void *target = p->destination;
+                        void *target = p->playerPositions[0];
                         struct ContactPosition *source = HalfPosition(poolOwner->pair, alternate);
                         SpawnPartProjectile(poolOwner, &p->body.position, target, source,
                                             p->targetBearings[0], sideOffset);
                     } else {
-                        void *target = p->destination;
+                        void *target = p->playerPositions[0];
                         SpawnFreeProjectile(poolOwner, &p->body.position, target, p->targetBearings[0],
                                             sideOffset);
                     }

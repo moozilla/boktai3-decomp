@@ -11,7 +11,7 @@ void ActorSoundPhase_StartTimedAnimation(struct VanargandPairAttack *p)
     Vanargand_SetPendingCue(p, 3);
     if (p->stateEntered) {
         p->stateEntered = 0;
-        SceneActors_StartUnmirroredAnimation(p, animation, p->drawable, 4, 3, 4);
+        SceneActors_StartUnmirroredAnimation(p, animation, p->animationResource, 4, 3, 4);
         p->delay = 8;
     }
 }

@@ -78,8 +78,8 @@ s32 Vanargand_ApplyRequestedMode(struct VanargandPairAttack *p)
         return 0;
     {
         u32 a = 2, b = 4;
-        p->attackParameter5B8 = a;
-        p->attackParameter5BA = b;
+        p->bobFrequency = a;
+        p->bobShift = b;
     }
     Vanargand_SetPairedMotionParameter(p->pair, p->parameter584);
     callback = sVanargandRequestedModeHandlers[p->requestedAnimation];

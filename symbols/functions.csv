@@ -7891,10 +7891,10 @@ addr,name,mode,confidence,source,notes
 081A6750,PositionedEffect_SetHalfScaleCoordinates,thumb,low,src-alias,
 081A67A0,PositionedEffect_UpdateOscillatingCoordinates,thumb,low,src-alias,
 081A681C,ScreenPalette_UpdateTransition,thumb,low,src-alias,
-081A68CC,Vanargand_StopActionSequence,thumb,low,src-alias,Clears sequence state and timer and stops song 0x583 when boss actions change
-081A68E4,Vanargand_StartActionSequence,thumb,low,src-alias,Activates an idle sequence by changing its state byte from zero to one
-081A68F8,Vanargand_AdvanceEffectStageOne,thumb,low,src-alias,Advances the effect controller at offset 0x15 from stage 1 to stage 2
-081A690C,Vanargand_AdvanceEffectStageThree,thumb,low,src-alias,Advances the effect controller at offset 0x15 from stage 3 to stage 4
+081A68CC,Vanargand_StopBackdropFade,thumb,low,src-alias,Stops the backdrop palette fade (stage and timer to 0) and its song 0x583
+081A68E4,Vanargand_StartBackdropFade,thumb,low,src-alias,Starts the backdrop palette fade (stage 0 to 1)
+081A68F8,Vanargand_FadeInBackdrop,thumb,low,src-alias,Backdrop fade stage 1 to 2: the palette fades in
+081A690C,Vanargand_FadeOutBackdrop,thumb,low,src-alias,Backdrop fade stage 3 to 4: the palette fades out
 081A6920,ScreenPalette_UpdateState,thumb,low,src-alias,
 081A6A08,Vanargand_TestProjectedHorizontalRange,thumb,low,src-alias,
 081A6AEC,Vanargand_GetTargetLateralDistance,thumb,low,src-alias,Returns planar world distance corresponding to the target's projected horizontal separation from the actor.

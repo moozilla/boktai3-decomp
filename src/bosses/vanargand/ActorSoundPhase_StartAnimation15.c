@@ -12,7 +12,7 @@ void ActorSoundPhase_StartAnimation15(struct VanargandPairAttack *p)
     if (p->stateEntered) {
         p->stateEntered = 0;
         Vanargand_SetOscillation(p, 1, 2);
-        SceneActors_StartUnmirroredAnimation(p, &p->animation, p->drawable, 15, 2, 0);
+        SceneActors_StartUnmirroredAnimation(p, &p->animation, p->animationResource, 15, 2, 0);
         Anim_SetFrameDurationScale(&p->animation, 0x80);
     }
 }

@@ -57,7 +57,7 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
     Vanargand_SetPendingCue(p, 3);
     if (p->stateEntered) {
         p->stateEntered = 0;
-        SceneActors_StartUnmirroredAnimation(p, animation, p->drawable, 4, 0, 4);
+        SceneActors_StartUnmirroredAnimation(p, animation, p->animationResource, 4, 0, 4);
         advance(p, 0);
     }
     switch (p->phase) {
@@ -65,7 +65,7 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
             if (++p->timer > 8 && !Player_IsSlotInActionTwelveOrThirtyEight(0)) {
                 Sound_PlaySong(0x585);
                 p->eventArguments[0] = self->part.breaks;
-                SceneActors_RunFirstEventScript(p, &self->coordinates.position);
+                SceneActors_RunFirstEventScript(p, &self->backdrop.position);
                 advance(p, 1);
             }
             break;
@@ -154,7 +154,7 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
                 Bestiary_UnlockEntry(0x43);
                 Bestiary_UnlockEntry(0x52);
                 p->eventArguments[0] = p->part.breaks;
-                SceneActors_RunSecondEventScript(p, &p->coordinates.position);
+                SceneActors_RunSecondEventScript(p, &p->backdrop.position);
                 p->finished = 1;
             }
             break;

@@ -16,6 +16,6 @@ void Vanargand_Update(struct VanargandPairAttack *p)
         Vanargand_ApplyRequestedMode(p);
         Vanargand_UpdateStateCallback(p);
         Vanargand_UpdatePresentation(p);
-        p->attackCounter = ((p->attackCounter + 1) & 0xFFFF) + 1;
+        p->frameCounter = ((p->frameCounter + 1) & 0xFFFF) + 1;
     }
 }

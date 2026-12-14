@@ -11,9 +11,9 @@ void ActorSoundPhase_StartAnimation4(struct VanargandPairAttack *p)
     Vanargand_SetPendingCue(p, 3);
     if (p->stateEntered) {
         p->stateEntered = 0;
-        p->attackParameter5B8 = 4;
-        p->attackParameter5BA = flag;
-        SceneActors_StartUnmirroredAnimation(p, &p->animation, p->drawable, 4, 1, 0);
+        p->bobFrequency = 4;
+        p->bobShift = flag;
+        SceneActors_StartUnmirroredAnimation(p, &p->animation, p->animationResource, 4, 1, 0);
         Sound_PlaySong(0x586);
     }
     p->delay = 2;

@@ -18,8 +18,8 @@ void Vanargand_InitBackgroundAttachment(struct VanargandPairAttack *owner,
     part->coordinates = coordinates;
     ZeroFill8(part->offset);
     part->timer = 0;
-    part->enabled = 0;
-    part->state = 0;
+    part->stage = BACKDROP_FADE_OFF;
+    part->paletteSet = 0;
     Bg_HideLayer(BG_LAYER_1);
     part->palettes = owner->fadeA;
     ScreenPalette_ProjectPosition(1, part->coordinates, 136, -70);

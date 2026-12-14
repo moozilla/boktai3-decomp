@@ -43,14 +43,14 @@ void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
         SetPosition(&initial, 128, 0, 128);
         AddPosition(&initial, &p->body.position, &initial);
         if (Vanargand_TryCapturePlayer(gPlayers[0], &initial, 0, TRUE, 2)) {
-            Vanargand_ApplyCaptureAppearance(p, &p->animation, p->drawable, 1);
-            self->drainStartFrame = p->player->facingChangeEffects;
+            Vanargand_ApplyCaptureAppearance(p, &p->animation, p->animationResource, 1);
+            self->drainStartFrame = p->players[0]->facingChangeEffects;
         } else {
             p->finished = 1;
             return;
         }
     }
-    player = p->player;
+    player = p->players[0];
     start = self->drainStartFrame;
     current = player->facingChangeEffects;
     start += -256;
@@ -59,8 +59,8 @@ void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
             s32 amount;
             s32 health;
             OffsetPosition(&position, &p->body.position);
-            if (!Player_ReadStatusBits(&p->player->statusFlags, 0x40000)) {
-                amount = Player_BeginPositionRequest(p->player, &position, 0, 0, 0, 0, 1,
+            if (!Player_ReadStatusBits(&p->players[0]->statusFlags, 0x40000)) {
+                amount = Player_BeginPositionRequest(p->players[0], &position, 0, 0, 0, 0, 1,
                                                      self->drainDamage, 2);
                 health = self->health;
                 SceneActors_SetHealth((struct StateActor *)self, health + amount);

@@ -3,31 +3,6 @@
 #include "scene/actor/scene_actor_components.h"
 #include "player/player.h"
 
-// confidence=low: advances presentation and caches bearings and planar target distances.
-struct VanargandTargets {
-    u8 pad0[0x48];
-    struct SceneActorBody sprite;
-    u8 pad5C[0x9C - 0x48 - sizeof(struct SceneActorBody)];
-    u32 flags;
-    u8 padA0[0xC8 - 0xA0];
-    s32 distances[1];
-    u8 bearings[1];
-    u8 padCD[0x10C - 0xCD];
-    struct Player *player;
-    struct SceneVec *targets[1];
-    u8 pad114[0x174 - 0x114];
-    u8 projection[0x18C - 0x174];
-    u8 animation[0x60];
-    u8 drawable[0x20C - 0x1EC];
-    struct ContactPosition renderPosition;
-    u8 pad214[0x2D0 - 0x214];
-    u8 arc[0x3FC - 0x2D0];
-    u8 part[0x570 - 0x3FC];
-    s32 targetCount;
-    u32 counter;
-    u8 pad578[0x5C0 - 0x578];
-    u16 proximityTimer;
-};
 void VanargandPair_DispatchTransitionCommands(void *);
 void Vanargand_UpdatePartAnimation(void *, void *);
 void Obj_StepPosition(void *);
@@ -42,39 +17,40 @@ static inline u32 TestGlobal(u32 mask, u32 *flags)
 {
     return *flags & mask;
 }
-void Vanargand_UpdateAnimationAndTargets(struct VanargandTargets *p)
+/* Once a frame, before the state machines: run the pair's scene commands, step the parts,
+ * the body and its head animation, move the backdrop and the sprite arc, then measure the
+ * distance and bearing to each target. proximityTimer counts the frames the player has stayed
+ * within 512 units (and is not in tether mode 24). */
+void Vanargand_UpdateAnimationAndTargets(struct VanargandPairAttack *p)
 {
-    struct VanargandTargets *owner = p;
-    struct SceneActorBody *sprite = &p->sprite;
+    struct VanargandPairAttack *self = p;
+    struct SceneActorBody *body = &p->body;
     s32 i;
     VanargandPair_DispatchTransitionCommands(p);
-    Vanargand_UpdatePartAnimation(p, p->part);
-    Obj_StepPosition(sprite);
-    if (!VanargandPairAttack_TestFlags((struct VanargandPairAttack *)p, 0x4000000))
-        SceneActors_UpdateAnimation(p, p->animation, p->drawable);
-    p->renderPosition.x = sprite->position.x;
-    p->renderPosition.y = sprite->position.y;
-    p->renderPosition.z = sprite->position.z;
-    if (!VanargandPairAttack_TestFlags((struct VanargandPairAttack *)p, 0x100000) &&
-        !TestGlobal(4, gPlayerSlotStatus))
-        PositionedEffect_UpdateOscillatingCoordinates(p, p->counter);
-    ScreenPalette_ProjectPositionAt88(p->projection);
-    PositionedEffect_InterpolateArcNodes(p->arc);
-    PositionedEffect_UpdateVectors(p->animation);
-    SceneActors_UpdateTargetMetrics(owner);
+    Vanargand_UpdatePartAnimation(p, &p->part);
+    Obj_StepPosition(body);
+    if (!VanargandPairAttack_TestFlags(p, VANARGAND_FLAG_ANIMATION_PAUSED))
+        SceneActors_UpdateAnimation(p, &p->animation, p->animationResource);
+    p->spritePosition.x = body->position.x;
+    p->spritePosition.y = body->position.y;
+    p->spritePosition.z = body->position.z;
+    if (!VanargandPairAttack_TestFlags(p, VANARGAND_FLAG_BOB_STOPPED) && !TestGlobal(4, gPlayerSlotStatus))
+        PositionedEffect_UpdateOscillatingCoordinates(p, p->frameCounter);
+    ScreenPalette_ProjectPositionAt88(&p->backdrop);
+    PositionedEffect_InterpolateArcNodes(&p->arc);
+    PositionedEffect_UpdateVectors(&p->animation);
+    SceneActors_UpdateTargetMetrics(self);
     for (i = 0; i < p->targetCount; i++) {
-        struct SceneActorBody *base = &owner->sprite;
-
-        if (owner->targets[i]) {
-            s32 x = owner->targets[i]->x - base->position.x;
-            s32 z = owner->targets[i]->z - base->position.z;
-
-            owner->bearings[i] = Math_Atan2(x, z);
-            owner->distances[i] = x * x + z * z;
+        struct SceneActorBody *base = &self->body;
+        if (self->playerPositions[i]) {
+            s32 x = self->playerPositions[i]->x - base->position.x;
+            s32 z = self->playerPositions[i]->z - base->position.z;
+            self->targetBearings[i] = Math_Atan2(x, z);
+            self->targetDistances[i] = x * x + z * z;
         }
     }
-    if ((u32)p->distances[0] <= 0x3FFFF) {
-        if (p->player->tetherMode != 24)
+    if ((u32)p->targetDistances[0] <= 0x3FFFF) {
+        if (p->players[0]->tetherMode != 24)
             p->proximityTimer++;
     } else {
         p->proximityTimer = 0;

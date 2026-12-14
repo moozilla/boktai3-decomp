@@ -23,11 +23,6 @@ struct PositionedVectorEffect {
     struct PositionedEffectAnimation animation;
     struct ContactPosition base;
 };
-struct PositionedArc {
-    struct ContactSwarmSprite nodes[6];
-    u8 unknown108[0x1C];
-    struct ContactPosition *start, *end;
-};
 void PositionedEffect_OnAttackContact(void);
 void PositionedEffect_ReceiveContact(struct ContactCollider *, struct ContactCollider *,
                                      struct VanargandPairAttack *);
@@ -38,10 +33,10 @@ void PositionedEffect_EmitParticles(struct VanargandPairAttack *);
 void Vanargand_RunUnusedHook(void);
 void Debug_TestIsometricProjection(void);
 void ScreenPalette_ProjectPosition(u32, struct ContactPosition *, s32, s32);
-void ScreenPalette_ProjectPositionAt88(struct PositionedEffectCoordinates *);
+void ScreenPalette_ProjectPositionAt88(struct VanargandBackdrop *);
 void PositionedEffect_UpdateVectors(struct PositionedVectorEffect *);
 void PositionedEffect_InterpolateArcNodes(struct PositionedArc *);
-void PositionedEffect_SetHalfScaleCoordinates(struct PositionedEffectCoordinates *,
+void PositionedEffect_SetHalfScaleCoordinates(struct VanargandBackdrop *,
                                               struct ContactPosition *);
 void PositionedEffect_UpdateOscillatingCoordinates(struct VanargandPairAttack *, s32);
 #endif

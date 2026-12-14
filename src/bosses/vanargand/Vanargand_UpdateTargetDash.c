@@ -71,7 +71,7 @@ void Vanargand_UpdateTargetDash(struct VanargandPairAttack *p)
     switch (p->phase) {
         case 0:
             if (p->timer == 0) {
-                SceneActors_StartUnmirroredAnimation(p, &p->animation, p->drawable, 4, 1, 0);
+                SceneActors_StartUnmirroredAnimation(p, &p->animation, p->animationResource, 4, 1, 0);
                 Sound_PlaySong(0x586);
                 p->timer++;
             }
@@ -84,7 +84,7 @@ void Vanargand_UpdateTargetDash(struct VanargandPairAttack *p)
         case 1:
             if (p->timer == 0) {
                 void *track = &p->track;
-                s16 *target = p->destination;
+                s16 *target = p->playerPositions[0];
                 struct Vector center;
                 struct Vector destination;
                 s32 dx;

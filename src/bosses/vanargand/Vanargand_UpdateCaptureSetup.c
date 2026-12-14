@@ -35,11 +35,11 @@ void Vanargand_UpdateCaptureSetup(struct VanargandPairAttack *p)
     if (Vanargand_TakeCaptureRequest(p)) {
         Vanargand_SetCapturePosition(&position, 128, 0, 128);
         AddPosition(&position, &p->body.position, &position);
-        Vanargand_ApplyCaptureAppearance(p, &p->animation, p->drawable, 2);
+        Vanargand_ApplyCaptureAppearance(p, &p->animation, p->animationResource, 2);
     }
     if (p->animationFinished) {
         SceneActors_StartUnmirroredAnimation(
-            (struct StateActor *)p, (struct AnimSprite *)&q->animation, (s32)q->drawable, 3, 0, 2);
+            (struct StateActor *)p, (struct AnimSprite *)&q->animation, (s32)q->animationResource, 3, 0, 2);
         Player_ApplyPositionRequest(gPlayers[0], &q->animation.position, 128, 32, 120, 0, 0, 0);
         p->finished = 1;
     }

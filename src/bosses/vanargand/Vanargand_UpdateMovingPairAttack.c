@@ -77,7 +77,7 @@ void Vanargand_UpdateMovingPairAttack(struct VanargandPairAttack *p)
                     p->timer = timer;
                 }
                 SetVector(&destination, 576, 512, 576);
-                AddReferenceOffset(&p->coordinates.position, &destination);
+                AddReferenceOffset(&p->backdrop.position, &destination);
                 MotionTrack_Initialize(&p->track, &self->body.position, &destination, 0, 4);
                 p->timer++;
             } else if (PairedSceneActor_AreSelectedHalvesFinished(p->pair) && IsComplete(p)) {

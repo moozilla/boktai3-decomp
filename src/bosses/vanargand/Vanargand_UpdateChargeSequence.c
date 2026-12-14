@@ -14,10 +14,10 @@ void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32)
 void Vanargand_NudgeWorldPositionWithA(void *);
 void MotionTrack_Update(void *);
 void VanargandAfterimagePool_Spawn(void *, void *);
-void Vanargand_StartActionSequence(void *);
+void Vanargand_StartBackdropFade(void *);
 void Vanargand_CreateTransientEffect(void *, u8);
-void Vanargand_AdvanceEffectStageOne(void *);
-void Vanargand_AdvanceEffectStageThree(void *);
+void Vanargand_FadeInBackdrop(void *);
+void Vanargand_FadeOutBackdrop(void *);
 void Sprite_ApplyAnimation(void *, void *);
 void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 void PlayerContact_ApplySyntheticContact(void *, s32, s32, s32, s32, s32);
@@ -299,7 +299,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
                 Anim_SetSequence(&sprite->sequence, sprite->resource, 5, 0, 0);
                 Vg_SetChargeOffset(&sub->sprite.offset, 0, 3);
                 sequenceEnded = Vg_StepSpriteFrame(&sub->sprite);
-                Vanargand_StartActionSequence(&self->actionSequence);
+                Vanargand_StartBackdropFade(&self->backdropFade);
                 Vanargand_CreateTransientEffect(&sub->sprite.sprite.position, sub->side);
                 Sound_PlaySong(0x584);
             }
@@ -307,7 +307,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
             if (p->timer <= 0x3C)
                 return;
             VanargandPairAttack_EnterPhase(p, 6);
-            if (self->actionSequence.playerReady == 0)
+            if (self->backdropFade.paletteSet == 0)
                 ScreenTransition_SendCommand(0, 3, 0x1F, 0x1F, 0x1F, 0xFFFF, 0);
             else
                 ScreenTransition_SendCommand(0, 3, 4, 4, 4, 0xFFFF, 0);
@@ -316,7 +316,7 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
             VanargandPairAttack_SetFlags(p, 0x80000);
             if (p->timer == 0) {
                 SceneActors_StartUnmirroredAnimation(p, sub, sub->paired, 0xB, 2, 0);
-                Vanargand_AdvanceEffectStageOne(&self->actionSequence);
+                Vanargand_FadeInBackdrop(&self->backdropFade);
                 x = p->body.position.x;
                 y = p->body.position.y;
                 z = p->body.position.z;
@@ -330,15 +330,15 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
             }
             sequenceEnded = Vg_StepSpriteFrame(&sub->sprite);
             if (Vanargand_TestProjectedHorizontalRange(p)) {
-                if (self->actionSequence.playerReady == 0)
-                    PlayerContact_ApplySyntheticContact(p->player, self->contactForce, 2, 0x20, 0,
+                if (self->backdropFade.paletteSet == 0)
+                    PlayerContact_ApplySyntheticContact(p->players[0], self->contactForce, 2, 0x20, 0,
                                                         1);
                 else
-                    PlayerContact_ApplySyntheticContact(p->player, self->contactForce, 2, 0x20, 0,
+                    PlayerContact_ApplySyntheticContact(p->players[0], self->contactForce, 2, 0x20, 0,
                                                         2);
             }
             MotionTrack_Update(&self->track);
-            if (self->actionSequence.step == 3) {
+            if (self->backdropFade.stage == 3) {
                 VanargandPairAttack_EnterPhase(p, 7);
                 return;
             }
@@ -351,11 +351,11 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
             sequenceEnded = Vg_StepSpriteFrame(&sub->sprite);
             if (p->timer <= 0x3B) {
                 if (Vanargand_TestProjectedHorizontalRange(p)) {
-                    if (self->actionSequence.playerReady == 0)
-                        PlayerContact_ApplySyntheticContact(p->player, self->contactForce, 2, 0x20,
+                    if (self->backdropFade.paletteSet == 0)
+                        PlayerContact_ApplySyntheticContact(p->players[0], self->contactForce, 2, 0x20,
                                                             0, 1);
                     else
-                        PlayerContact_ApplySyntheticContact(p->player, self->contactForce, 2, 0x20,
+                        PlayerContact_ApplySyntheticContact(p->players[0], self->contactForce, 2, 0x20,
                                                             0, 2);
                 }
                 if (p->timer & 1) {
@@ -363,8 +363,8 @@ void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
                 }
             }
             if (p->timer == 0x3C)
-                Vanargand_AdvanceEffectStageThree(&self->actionSequence);
-            if (self->actionSequence.step == 0) {
+                Vanargand_FadeOutBackdrop(&self->backdropFade);
+            if (self->backdropFade.stage == 0) {
                 VanargandPairAttack_EnterPhase(p, 8);
                 return;
             }

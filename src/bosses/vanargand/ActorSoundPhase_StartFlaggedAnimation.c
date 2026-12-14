@@ -13,7 +13,7 @@ void ActorSoundPhase_StartFlaggedAnimation(struct VanargandPairAttack *boss)
     Vanargand_SetPendingCue(boss, 0);
     if (boss->stateEntered) {
         boss->stateEntered = 0;
-        SceneActors_StartUnmirroredAnimation(boss, &boss->animation, boss->drawable, 2, 1, 4);
+        SceneActors_StartUnmirroredAnimation(boss, &boss->animation, boss->animationResource, 2, 1, 4);
         PairedSceneActor_ApplyToSelectedHalves(boss->pair, 3, 2);
     }
     Callback_InvokeActor(boss, boss->callback);

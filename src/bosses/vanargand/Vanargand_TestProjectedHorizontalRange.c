@@ -31,7 +31,7 @@ u32 Vanargand_TestProjectedHorizontalRange(struct VanargandPairAttack *boss)
     struct SceneVec origin, target;
 
     Project(&origin, &boss->body.position);
-    Project(&target, *(&boss->destination));
+    Project(&target, *(&boss->playerPositions[0]));
     if (target.x > origin.x - 96 && target.x < origin.x + 96)
         return 1;
     return 0;

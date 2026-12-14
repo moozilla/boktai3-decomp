@@ -194,7 +194,7 @@ void ScreenPalette_ProjectPosition(u32 layer, struct ContactPosition *pos, s32 x
     BgGfx_LoadTilemapAtPosition(layer, d.x + xOff, d.y + yOff);
 }
 
-void ScreenPalette_ProjectPositionAt88(struct PositionedEffectCoordinates *obj)
+void ScreenPalette_ProjectPositionAt88(struct VanargandBackdrop *obj)
 {
     struct ContactPosition d;
     Project(&d, &obj->position);
@@ -244,7 +244,7 @@ void PositionedEffect_InterpolateArcNodes(struct PositionedArc *effect)
     }
 }
 
-void PositionedEffect_SetHalfScaleCoordinates(struct PositionedEffectCoordinates *out,
+void PositionedEffect_SetHalfScaleCoordinates(struct VanargandBackdrop *out,
                                               struct ContactPosition *source)
 {
     out->position.x = MonsterInit_Half(source->x - 640) + 512;
@@ -253,11 +253,11 @@ void PositionedEffect_SetHalfScaleCoordinates(struct PositionedEffectCoordinates
 
 void PositionedEffect_UpdateOscillatingCoordinates(struct VanargandPairAttack *effect, s32 phase)
 {
-    struct PositionedEffectCoordinates *coordinates = &effect->coordinates;
-    PositionedEffect_SetHalfScaleCoordinates(coordinates, &effect->effectOrigin);
+    struct VanargandBackdrop *coordinates = &effect->backdrop;
+    PositionedEffect_SetHalfScaleCoordinates(coordinates, &effect->spritePosition);
     coordinates->position.y =
-        Vanargand_TruncateScale(gSineTable[(effect->attackParameter5B8 * phase) & 255]
-                                << effect->attackParameter5BA) +
+        Vanargand_TruncateScale(gSineTable[(effect->bobFrequency * phase) & 255]
+                                << effect->bobShift) +
         256;
     Vanargand_SetVector(&coordinates->shifted, coordinates->position.x - 256,
                         coordinates->position.y, coordinates->position.z - 256);

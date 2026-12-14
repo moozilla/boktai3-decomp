@@ -9,8 +9,8 @@ void Vanargand_OnAlternateStopState(struct VanargandPairAttack *p)
     p->flags |= m;
     if (p->stateEntered) {
         p->stateEntered = 0;
-        p->attackParameter5B8 = 0;
-        p->attackParameter5BA = 0;
+        p->bobFrequency = 0;
+        p->bobShift = 0;
         SceneActors_StartUnmirroredAnimation(p, (u8 *)p + 0x18c, (u8 *)p + 0x1ec, 0xf, 0, 4);
     }
 }
