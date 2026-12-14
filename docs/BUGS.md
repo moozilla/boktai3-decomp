@@ -118,7 +118,7 @@ a real console.
 | D32 | `CountBats_UpdateIdle` | 080441CC | unused Count bat state 0 | no (inferred) | none |
 | D33 | `Vorn_UpdateRestAnimation` | 080AFBF4 | the initialized retry count cannot become positive | no (retry branch) | none |
 | D34 | `Mummy_TryDirectPursuit` | 080D6608 | same-cell route request follows a same-cell early return | no (second branch) | none |
-| D35 | `SceneActorTarget_FindNearbyPlayer`, `Ivy_FindNearestPlayer` | 080EC024 | player scan loop can only inspect slot zero | unknown (single-player: no effect; link play needs a peer) | none in single-player; link effect unknown |
+| D35 | `Octopus_FindNearbyPlayer`, `Ivy_FindNearestPlayer` | 080EC024 | player scan loop can only inspect slot zero | unknown (single-player: no effect; link play needs a peer) | none in single-player; link effect unknown |
 | D36 | `Axe_UpdateTwinSpinAway`, `Axe_UpdateDamageSpin` | 080F8010 | Axe trail tests for wrap before narrowing the angle | no (wrap sound branch) | none: audio |
 | D37 | `Sabata_UpdatePresentation` | 0817F9C0 | constant palette selector makes three restore branches unreachable | no (three alternative banks) | none: cosmetic |
 | D38 | `Armor_UpdatePartOrbit` | 0818CB30 | the orbit timer can only select the lunge | no (wave and spinning transitions) | none |
@@ -1468,7 +1468,7 @@ sentinel.
 * **Port and potential.** Preserve the immediate success when sharing a cell
   and the ordinary fallback on a failed scan. No exploit is known.
 
-### D35. `SceneActorTarget_FindNearbyPlayer` (080EC024) and `Ivy_FindNearestPlayer` (080F0840): two player scans stop after slot zero
+### D35. `Octopus_FindNearbyPlayer` (080EC024) and `Ivy_FindNearestPlayer` (080F0840): two player scans stop after slot zero
 
 * **Code.** In `src/monsters/octopus.c` and `src/monsters/ivy/ivy.c`, the
   capture target search increments the player pointer and decrements a
