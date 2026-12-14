@@ -82,4 +82,45 @@ the ones the spawner computes from the enemy level set health, damage and drops 
 
 ## 5. Document test
 
-(in progress)
+A fresh Haiku subagent per score, given only `docs/subsystems/monsters.md` (and scene.md) plus
+`src/monsters/`, `include/monsters/` and `src/scene/actor/control/` (snapshots taken before and
+after the fixes, so the source matched the doc it was scored against). Answers verified from the
+code and the runs above.
+
+| # | Question | Verified answer | Before | After |
+|---|---|---|---|---|
+| 1 | What makes a grounded Crow take off? | `Crow_TryNoticePlayer` (in sight, within 0x200 vertically, nearer than `tracking.limit`) raises reaction flag 0x80; `Crow_TakeOffOnNotice` enters action 3; or script command 6 | right | right |
+| 2 | Where is a Crow's flight height? | `CROW_FLIGHT_HEIGHT` 0x118 (`crow.h`), used by `Crow_UpdateHeight` | right | right |
+| 3 | Mimic with 570 health: wake threshold, where, one other wake | below 285 = half the start (`Mimic_Init` sets `wakeHealth`, `Mimic_OnHit` tests it); A pressed within 96 or lid contact | right | right |
+| 4 | Where is the Bat's flight/bite/retreat code; what is in bat.c? | `src/scene/actor/control/` (`bat_flight.c`, `Bat_*.c`); bat.c holds only `Bat_Init`, `Bat_Create` | right | right |
+| 5 | A Ghoul takes a non-lethal hit | `Ghoul_RecoverFromHit` (`ghoul_reactions.c`): recoil with sparks, then landing recovery if airborne, gate pursuit if chasing, else pursue the player | right | right |
+| 6 | What does the Ghoul's `'P'` first value do? | frames a thrown disc stays on the ground before blinking out (default 120) | WRONG ("discKind", the disc's kind; cannot tell what it does) | right |
+| 7 | The Bee's attack cycle and dive speed | wander, wind-up (0x25, 40 frames), dive (0x26, speed 24 in `Bee_DiveAtPlayer`), recoil 30, wander; hover then fleeing wander | right | right |
+| 8 | Is the Sword a registry actor; creator, size, blades, attack mode | created through the registry (DB8D, `Sword_Create`) but a plain task, `SwordTask` 0xDA4, four components, mode 5 | right, but read the doc's "not a registry actor" against the code's "registry routine DB8D" | right, without the contradiction |
+
+Score: 7/8 before, 8/8 after. Fixes behind the change: the `discKind` rename and its doc line;
+the Sword's creation path stated once, correctly.
+
+## Verdicts
+
+| Item | Verdict |
+|---|---|
+| Merge with main | done, every unit matches |
+| `ghoul_reactions.c` (was `bat_restore.c`), `Ghoul_*` renames | KEEP |
+| Sword split and moves, 69 `Sword_*` renames, `enum SwordTaskMode` | KEEP |
+| Mimic actions in `dog.c`, `mimic_states.h` | KEEP AND FIX (moved into `mimic.c`, header folded) |
+| `Crow_TestFlags` (the one warning) | KEEP |
+| Ghoul `discKind` | RENAME `discGroundTime` |
+| Ten other names re-measured | TRUE (two weak: `BAT_ACTION_TURN_TO_HEADING`, `SWORD_MODE_LAND`) |
+| Bee section ("no room places one") | KEEP AND FIX (rooms place Bees through the spawner library; not unused content) |
+| Sword section ("not a registry actor") | KEEP AND FIX |
+| `docs/subsystems/monsters.md` six sections | KEEP AND FIX |
+
+## What remains unreadable
+
+* `struct PhaseObject` is still a second view of `struct SwordTask` (about 25 units to fold).
+* `Mimic_Land` clears the return-home flag through `(struct ChaseFlags40 *)` (the s16 bitfield
+  store is what matches).
+* `Sword_HandleUnusedComponentState.c` defines `Sword_UpdateInactiveComponent`; renaming the file
+  touches coverage and note tables keyed by the old name.
+* A thrown Ghoul disc's life is read, not measured: no recipe throws one after the probes start.
