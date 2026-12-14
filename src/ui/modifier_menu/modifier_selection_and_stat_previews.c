@@ -25,47 +25,47 @@ u32 Modifier_TestSelection(struct ModifierSelection *p, u32 n)
     return p->mask & (1 << n);
 }
 
-u32 Modifier_ReadPackedValue(u32 k, s32 n)
+/* The six-bit field INDEX of the unlocked-parts word for CATEGORY (front, body, tire, special,
+ * options, colors). */
+u32 Modifier_ReadPackedValue(u32 category, s32 index)
 {
-    u32 sh = n * 3 * 2;
-    u32 m = 0x3f;
-    u32 r;
-    s32 v;
-    switch (k) {
+    u32 shift = index * 3 * 2;
+    u32 mask = 0x3f;
+    u32 field;
+    s32 word;
+    switch (category) {
         case 0:
-            v = gGameState->unlockedBikeParts[BIKE_FRONT];
-            r = (v >> sh) & m;
+            word = gGameState->unlockedBikeParts[BIKE_FRONT];
+            field = (word >> shift) & mask;
             break;
         case 1:
-            v = gGameState->unlockedBikeParts[BIKE_BODY];
-            r = (v >> sh) & m;
+            word = gGameState->unlockedBikeParts[BIKE_BODY];
+            field = (word >> shift) & mask;
             break;
         case 2:
-            v = gGameState->unlockedBikeParts[BIKE_TIRE];
-            r = (v >> sh) & m;
+            word = gGameState->unlockedBikeParts[BIKE_TIRE];
+            field = (word >> shift) & mask;
             break;
         case 3:
-            v = gGameState->unlockedBikeParts[BIKE_SPECIAL];
-            r = (v >> sh) & m;
+            word = gGameState->unlockedBikeParts[BIKE_SPECIAL];
+            field = (word >> shift) & mask;
             break;
         case 4:
-            v = gGameState->unlockedBikeOptions;
-            r = (v >> sh) & m;
+            word = gGameState->unlockedBikeOptions;
+            field = (word >> shift) & mask;
             break;
         case 5:
-            v = gGameState->unlockedBikeColors;
-            r = (v >> sh) & m;
+            word = gGameState->unlockedBikeColors;
+            field = (word >> shift) & mask;
             break;
         default:
-            r = 0;
+            field = 0;
             break;
     }
-    return r;
+    return field;
 }
 
-/* Modifier_EnumerateSelection: Fills an output array with selected bit indices in ascending order and returns the count */
-
-
+/* Fill OUT with the selected bit indices in ascending order; return their count. */
 s32 Modifier_EnumerateSelection(struct ModifierSelection *p, s32 *out)
 {
     s32 n, i;
@@ -81,23 +81,25 @@ s32 Modifier_EnumerateSelection(struct ModifierSelection *p, s32 *out)
 
 s32 Div(s32, s32);
 
-s32 Modifier_ApplyAmount(s32 a, s32 b, s32 c)
+/* Apply one modifier of KIND to VALUE: kinds 0, 7-10 and 12 scale by AMOUNT tenths (0 leaves it),
+ * the others add AMOUNT. */
+s32 Modifier_ApplyAmount(s32 value, s32 kind, s32 amount)
 {
-    switch (b) {
+    switch (kind) {
         case 0:
         case 7:
         case 8:
         case 9:
         case 10:
         case 12:
-            if (c != 0)
-                a = Div(a * c, 10);
+            if (amount != 0)
+                value = Div(value * amount, 10);
             break;
         default:
-            a = a + c;
+            value = value + amount;
             break;
     }
-    return a;
+    return value;
 }
 
 s32 Modifier_CollectSources(struct ModifierSelection *actor, struct ModifierSelection *selection,
@@ -159,71 +161,79 @@ s32 Modifier_ApplyToStat(struct ModifierSelection *actor, struct ModifierSelecti
     return total;
 }
 
-s32 Modifier_ApplyKindSix(struct ModifierSelection *a, struct ModifierSelection *b, s32 c, u32 d)
+s32 Modifier_ApplyKindSix(struct ModifierSelection *actor, struct ModifierSelection *selection,
+                          s32 value, u32 includeSelected)
 {
-    c = Modifier_ApplyToStat(a, b, c, d, 6);
-    if (c > 999)
-        c = 999;
-    return c;
+    value = Modifier_ApplyToStat(actor, selection, value, includeSelected, 6);
+    if (value > 999)
+        value = 999;
+    return value;
 }
 
-s32 Modifier_ApplyKindZero(struct ModifierSelection *a, struct ModifierSelection *b, s32 c, u32 d)
+s32 Modifier_ApplyKindZero(struct ModifierSelection *actor, struct ModifierSelection *selection,
+                           s32 value, u32 includeSelected)
 {
-    c = Modifier_ApplyToStat(a, b, c, d, 0);
-    if (c > 999)
-        c = 999;
-    return c;
+    value = Modifier_ApplyToStat(actor, selection, value, includeSelected, 0);
+    if (value > 999)
+        value = 999;
+    return value;
 }
 
-s32 Modifier_ApplyKindSeven(struct ModifierSelection *a, struct ModifierSelection *b, s32 c, u32 d)
+s32 Modifier_ApplyKindSeven(struct ModifierSelection *actor, struct ModifierSelection *selection,
+                            s32 value, u32 includeSelected)
 {
-    c = Modifier_ApplyToStat(a, b, c, d, 7);
-    if (c > 999)
-        c = 999;
-    return c;
+    value = Modifier_ApplyToStat(actor, selection, value, includeSelected, 7);
+    if (value > 999)
+        value = 999;
+    return value;
 }
 
-s32 Modifier_ApplyPositiveKindThree(struct ModifierSelection *a, struct ModifierSelection *b, s32 c,
-                                    u32 d)
+s32 Modifier_ApplyPositiveKindThree(struct ModifierSelection *actor,
+                                    struct ModifierSelection *selection, s32 value,
+                                    u32 includeSelected)
 {
-    if (c <= 0)
+    if (value <= 0)
         return 0;
-    c = Modifier_ApplyToStat(a, b, c, d, 3);
-    if (c > 999)
-        c = 999;
-    return c;
+    value = Modifier_ApplyToStat(actor, selection, value, includeSelected, 3);
+    if (value > 999)
+        value = 999;
+    return value;
 }
 
-s32 Modifier_ApplyKindEight(struct ModifierSelection *a, struct ModifierSelection *b, s32 c, u32 d)
+s32 Modifier_ApplyKindEight(struct ModifierSelection *actor, struct ModifierSelection *selection,
+                            s32 value, u32 includeSelected)
 {
-    c = Modifier_ApplyToStat(a, b, c, d, 8);
-    if (c > 999)
-        c = 999;
-    return c;
+    value = Modifier_ApplyToStat(actor, selection, value, includeSelected, 8);
+    if (value > 999)
+        value = 999;
+    return value;
 }
 
-s32 Modifier_ApplyKindNine(struct ModifierSelection *a, struct ModifierSelection *b, s32 c, u32 d)
+s32 Modifier_ApplyKindNine(struct ModifierSelection *actor, struct ModifierSelection *selection,
+                           s32 value, u32 includeSelected)
 {
-    c = Modifier_ApplyToStat(a, b, c, d, 9);
-    if (c > 999)
-        c = 999;
-    return c;
+    value = Modifier_ApplyToStat(actor, selection, value, includeSelected, 9);
+    if (value > 999)
+        value = 999;
+    return value;
 }
 
-s32 Modifier_ApplyKindTen(struct ModifierSelection *a, struct ModifierSelection *b, s32 c, u32 d)
+s32 Modifier_ApplyKindTen(struct ModifierSelection *actor, struct ModifierSelection *selection,
+                          s32 value, u32 includeSelected)
 {
-    c = Modifier_ApplyToStat(a, b, c, d, 10);
-    if (c > 999)
-        c = 999;
-    return c;
+    value = Modifier_ApplyToStat(actor, selection, value, includeSelected, 10);
+    if (value > 999)
+        value = 999;
+    return value;
 }
 
-s32 Modifier_ApplyKindTwelve(struct ModifierSelection *a, struct ModifierSelection *b, s32 c, u32 d)
+s32 Modifier_ApplyKindTwelve(struct ModifierSelection *actor, struct ModifierSelection *selection,
+                             s32 value, u32 includeSelected)
 {
-    c = Modifier_ApplyToStat(a, b, c, d, 12);
-    if (c > 999)
-        c = 999;
-    return c;
+    value = Modifier_ApplyToStat(actor, selection, value, includeSelected, 12);
+    if (value > 999)
+        value = 999;
+    return value;
 }
 
 void ScriptRecord_FindExtendedModifier(u16 *, s32);
@@ -431,7 +441,6 @@ s32 ModifierMenu_CommitSecondarySource(struct ModifierMenu *menu)
 
 void LinkSession_SetMenuRequest(u32);
 
-
 void ModifierMenu_CloseScript(struct ModifierMenu *menu)
 {
     if (menu->script) {
@@ -542,9 +551,9 @@ void ModifierMenu_DrawStatComparison(s32 current, s32 next, s32 x, s32 y, u32 ki
 
 void Bg_FillTilemapRectangle(s32, s32, s32, s32, s32, s32, s32, s32);
 
-void ModifierMenu_DrawUnavailableStat(u32 a, u32 b, u32 c)
+void ModifierMenu_DrawUnavailableStat(u32 x, u32 y, u32 width)
 {
-    Bg_FillTilemapRectangle(2, a, b, c, 1, 0x10, 0, 0);
+    Bg_FillTilemapRectangle(2, x, y, width, 1, 0x10, 0, 0);
 }
 
 void Bg_SetTilemapEntry(s32, s32, s32, s32, s32, s32);
@@ -561,8 +570,7 @@ void ModifierMenu_DrawCapacity(s32 used, s32 current, s32 next, s32 x, s32 y)
         tile = 0x2b;
     else
         tile = 0x1b;
-    for (i = 0; i < next; i++)
-    {
+    for (i = 0; i < next; i++) {
         s32 filled = tile;
         if (i < used)
             filled++;
@@ -634,34 +642,34 @@ void ModifierMenu_DrawSecondSourceStats(struct ModifierMenu *menu)
             if (menu->mode == 0) {
                 if (StateFlags_GetCategoryBit(menu->choice.cursor.category,
                                               menu->choice.cursor.index)) {
-ModifierMenu_DrawStatComparison(first, nextFirst, 8, 13, 2);
-ModifierMenu_DrawStatComparison(second, nextSecond, 8, 14, 3);
-ModifierMenu_DrawStatComparison(third, nextThird, 8, 15, 4);
-ModifierMenu_DrawCapacity(count, capacity, nextCapacity, 8, 16);
+                    ModifierMenu_DrawStatComparison(first, nextFirst, 8, 13, 2);
+                    ModifierMenu_DrawStatComparison(second, nextSecond, 8, 14, 3);
+                    ModifierMenu_DrawStatComparison(third, nextThird, 8, 15, 4);
+                    ModifierMenu_DrawCapacity(count, capacity, nextCapacity, 8, 16);
                 } else {
-ModifierMenu_DrawUnavailableStat(8, 13, 3);
-ModifierMenu_DrawUnavailableStat(8, 14, 3);
-ModifierMenu_DrawUnavailableStat(8, 15, 3);
-ModifierMenu_DrawUnavailableStat(8, 16, 3);
+                    ModifierMenu_DrawUnavailableStat(8, 13, 3);
+                    ModifierMenu_DrawUnavailableStat(8, 14, 3);
+                    ModifierMenu_DrawUnavailableStat(8, 15, 3);
+                    ModifierMenu_DrawUnavailableStat(8, 16, 3);
                 }
             } else if (menu->mode == 1) {
                 if (StateFlags_GetCategoryBit(4, menu->choice.cursor.index +
                                                      menu->choice.cursor.category * 6)) {
-ModifierMenu_DrawStatComparison(first, nextFirst, 8, 13, 2);
-ModifierMenu_DrawStatComparison(second, nextSecond, 8, 14, 3);
-ModifierMenu_DrawStatComparison(third, nextThird, 8, 15, 4);
-ModifierMenu_DrawCapacity(count, capacity, nextCapacity, 8, 16);
+                    ModifierMenu_DrawStatComparison(first, nextFirst, 8, 13, 2);
+                    ModifierMenu_DrawStatComparison(second, nextSecond, 8, 14, 3);
+                    ModifierMenu_DrawStatComparison(third, nextThird, 8, 15, 4);
+                    ModifierMenu_DrawCapacity(count, capacity, nextCapacity, 8, 16);
                 } else {
-ModifierMenu_DrawUnavailableStat(8, 13, 3);
-ModifierMenu_DrawUnavailableStat(8, 14, 3);
-ModifierMenu_DrawUnavailableStat(8, 15, 3);
-ModifierMenu_DrawUnavailableStat(8, 16, 3);
+                    ModifierMenu_DrawUnavailableStat(8, 13, 3);
+                    ModifierMenu_DrawUnavailableStat(8, 14, 3);
+                    ModifierMenu_DrawUnavailableStat(8, 15, 3);
+                    ModifierMenu_DrawUnavailableStat(8, 16, 3);
                 }
             } else {
-ModifierMenu_DrawStatComparison(first, first, 8, 13, 2);
-ModifierMenu_DrawStatComparison(second, second, 8, 14, 3);
-ModifierMenu_DrawStatComparison(third, third, 8, 15, 4);
-ModifierMenu_DrawCapacity(count, capacity, capacity, 8, 16);
+                ModifierMenu_DrawStatComparison(first, first, 8, 13, 2);
+                ModifierMenu_DrawStatComparison(second, second, 8, 14, 3);
+                ModifierMenu_DrawStatComparison(third, third, 8, 15, 4);
+                ModifierMenu_DrawCapacity(count, capacity, capacity, 8, 16);
             }
             break;
     }

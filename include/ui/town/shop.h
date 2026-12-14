@@ -15,13 +15,16 @@ struct Shop;
  * the shop closes. */
 typedef s32 (*ShopCallback)();
 
-/* Shop.mode, the mode menu's entries (sModeOrder in Shop_TickModeMenu walks 4, 1, 3, 2). */
+/* Shop.mode, the mode menu's entries; the menu lists them 4, 1, 3, 2 (sModeOrder in
+ * Shop_TickModeMenu) and Shop_InitializeController starts on 4. Read from what each entry
+ * enables, not measured: 4 opens the catalog with prices and paging, 1 and 2 only the
+ * inventory, 3 asks to leave. */
 enum ShopMode {
     SHOP_MODE_NONE,
-    SHOP_MODE_BUY,     /* buy from the catalog (Shop_BeginItemSelection) */
-    SHOP_MODE_SELL,    /* sell from the inventory (Shop_BeginAccessorySelection) (guess) */
-    SHOP_MODE_EXIT,    /* leave (Shop_BeginExitConfirmation) */
-    SHOP_MODE_ARRANGE, /* move items within the inventory (Shop_BeginMoveSelection) (guess) */
+    SHOP_MODE_SELL = 1,    /* inventory only (Shop_BeginItemSelection) (guess) */
+    SHOP_MODE_DISCARD = 2, /* inventory only (Shop_BeginAccessorySelection) (guess) */
+    SHOP_MODE_EXIT = 3,    /* Shop_BeginExitConfirmation */
+    SHOP_MODE_BUY = 4,     /* catalog and inventory (Shop_BeginMoveSelection) (guess) */
 };
 
 /* Shop.interactionFlags (read by Shop_UpdateDisplay; provisional names). */
