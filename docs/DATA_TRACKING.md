@@ -427,7 +427,7 @@ The date of the script image, which controls save compatibility, is
 stored separately.
 
 The [constant at 0824E1A4](../notes/ghost-random-pool_2026-12-12.md) is
-compiler output. Both routes through `Ghost_AdvanceApproachRoute` now
+compiler output. Both routes through `Ghost_Swoop` now
 draw from the shared random table. An intermediate expression survives in
 the compiler's constant pool after the last instruction using it has gone
 away. The object contains a four-byte addend of `0203B000` and a relocation

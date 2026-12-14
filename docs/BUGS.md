@@ -630,7 +630,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Reachable.** In one-player play the extra pass reads `gPlayers[1]`, inside the array and NULL
   (measured: bank 0022 in scene 3611, `gPlayerCount` 1, 02000584..0200058C and 02000590 all 0), so
   nothing happens. Callers are `SceneActorBehavior_UpdateColliders` (08078700, `bl` at 08078802)
-  and `ActorContact_UpdateColliderPositions` (080989FC, `bl` at 08098A20). **The out-of-range read
+  and `Ghost_UpdateColliderPositions` (080989FC, `bl` at 08098A20). **The out-of-range read
   is unreachable (inferred from code and script data, bugs12).** The count is raised only by
   `Player_InitializeFromScript` (via `Player_Create`, `chara F5EB`) and `Player_OnCreate` (via
   `LinkPlayer_CreateTask`, which has no `bl` or data reference in the ROM), and the slot is the
