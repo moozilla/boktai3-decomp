@@ -242,7 +242,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/bosses/ratatosk.md](../docs/bosses/ratatosk.md) | Ratatosk | #bosses #ratatosk | 12 |
 | [docs/bosses/sabata.md](../docs/bosses/sabata.md) | Sabata (the Dark Boy duel) | #bosses #sabata #actors | 9 |
 | [docs/bosses/vanargand.md](../docs/bosses/vanargand.md) | Vanargand (`src/bosses/vanargand/`) | #bosses #vanargand #actors #scene-actors | 18 |
-| [docs/subsystems/monsters.md](../docs/subsystems/monsters.md) | Monsters: how the game builds and runs its enemies | #monsters #actors #structs #readability | 89 |
+| [docs/subsystems/monsters.md](../docs/subsystems/monsters.md) | Monsters: how the game builds and runs its enemies | #monsters #actors #structs #readability | 102 |
 | [docs/subsystems/scene.md](../docs/subsystems/scene.md) | The scene: room actors, collision, terrain and the managers every room runs | #scene #scene-actors #collision #terrain #subsystems | 20 |
 | [docs/history/2026-10-12.md](../docs/history/2026-10-12.md) | Handoff history: 2026-10-12 | #actors #animation #assets #hardware #inventory #library #menu #panel #particles #scene #scripts #sound #text #tooling #wireless | 49 |
 | [docs/history/2026-10-13.md](../docs/history/2026-10-13.md) | Handoff history: 2026-10-13 | #actors #assets #inventory #menu #particles #scene #scripts #text #tooling #wireless | 13 |
