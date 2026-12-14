@@ -1,17 +1,17 @@
 #include "global.h"
 #include "monsters/armor/spinning_approach_chain.h"
 
-void Armor_UpdatePartLungeDelay(struct Motion0818Object *);
+void Armor_UpdatePartLungeDelay(struct ArmorLaunchPart *);
 
-void Armor_AcceleratePartTurn(struct Motion0818Object *p)
+void Armor_AcceleratePartTurn(struct ArmorLaunchPart *p)
 {
-    struct Motion0818Owner *parent = p->parent;
+    struct ArmorLaunchGroup *parent = p->parent;
     s32 i;
     for (i = 0; i < (s8)p->done; i++) {
         p->rotation += p->turnDirection;
         if (p->rotation == p->targetRotation) {
             p->timer = 30;
-            p->callback = Armor_UpdatePartLungeDelay;
+            p->update = Armor_UpdatePartLungeDelay;
             return;
         }
     }
