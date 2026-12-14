@@ -1626,30 +1626,31 @@ u8 SceneActorRegistry_LinkActor(void *);
 static inline void OctopusInit_DrawablePosition(struct ChaseActor *actor)
 {
     if (actor->base.drawableKind == 0)
-        *(struct ContactPosition *)(actor->base.drawable + 0x1C) = actor->base.body.position;
+        ((struct DisplaySequenceSprite *)actor->base.drawable)->position = actor->base.body.position;
     else
-        *(struct ContactPosition *)(actor->base.drawable + 0x40) = actor->base.body.position;
+        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
+            actor->base.body.position;
 }
 
 static inline void OctopusInit_InitializeBody(void *object, u32 *fill)
 {
-    struct ChaseActor *arg0 = object;
-    struct SceneActorChaseGroup *group = &arg0->group;
-    struct SceneActorBody *body = &arg0->base.body;
+    struct ChaseActor *actor = object;
+    struct SceneActorChaseGroup *group = &actor->group;
+    struct SceneActorBody *body = &actor->base.body;
     struct ContactPosition origin;
     s32 mode, secondLimit, firstLimit, gateDuration, variant;
     u16 scriptParameter;
-    struct SceneActorRegistryRoute *rt;
-    arg0->base.behaviorFlags = 0;
-    arg0->base.statusFlags = 0;
-    arg0->base.enabled = 0;
-    arg0->base.bounceTenths = 8;
-    arg0->base.placementFlags = Script_GetKeywordValue('M', 0);
-    arg0->base.animationDurationScale = 0x40;
+    struct SceneActorRegistryRoute *route;
+    actor->base.behaviorFlags = 0;
+    actor->base.statusFlags = 0;
+    actor->base.enabled = 0;
+    actor->base.bounceTenths = 8;
+    actor->base.placementFlags = Script_GetKeywordValue('M', 0);
+    actor->base.animationDurationScale = 0x40;
     MonsterInit_ClearPosition(fill, &origin);
     mode = Script_GetKeywordValue('N', 0);
 
-    MonsterInit_ReadAttacks(arg0);
+    MonsterInit_ReadAttacks(actor);
 
     if (Script_SeekToKeyword('l')) {
         firstLimit = MonsterInit_ReadWord(0x12C);
@@ -1662,66 +1663,66 @@ static inline void OctopusInit_InitializeBody(void *object, u32 *fill)
     }
     MonsterInit_InitializeGate(&group->common.gate, gateDuration);
     MonsterInit_ReadRange(&group->common.control);
-    MonsterInit_ReadTargeting(&arg0->base.tracking);
+    MonsterInit_ReadTargeting(&actor->base.tracking);
     if (Script_GetKeywordValue('b', 0))
-        MonsterInit_SetStatusFlags(arg0, 0x200);
+        MonsterInit_SetStatusFlags(actor, 0x200);
     scriptParameter = (u16)Script_GetKeywordValue('F', 0);
-    arg0->base.findScript = scriptParameter;
+    actor->base.findScript = scriptParameter;
     scriptParameter = (u16)Script_GetKeywordValue('R', 0);
-    arg0->base.scriptId = scriptParameter;
+    actor->base.scriptId = scriptParameter;
 
     if (Script_SeekToKeyword('A')) {
-        MonsterInit_SetInitialHealth(arg0, MonsterInit_ReadHalfword(0));
-        group->halfHealth = MonsterInit_Half(MonsterInit_GetInitialHealth(arg0));
-        arg0->base.field9E = MonsterInit_ReadByte(0);
-        arg0->base.defense = MonsterInit_ReadByte(0);
-        arg0->base.contactReward = MonsterInit_ReadByte(0);
-        arg0->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        arg0->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        MonsterInit_SetInitialHealth(actor, MonsterInit_ReadHalfword(0));
+        group->halfHealth = MonsterInit_Half(MonsterInit_GetInitialHealth(actor));
+        actor->base.field9E = MonsterInit_ReadByte(0);
+        actor->base.defense = MonsterInit_ReadByte(0);
+        actor->base.contactReward = MonsterInit_ReadByte(0);
+        actor->base.fieldA2 = MonsterInit_ReadHalfword(0);
+        actor->base.fieldA4 = MonsterInit_ReadHalfword(0);
     }
 
-    MonsterInit_InitializeHealth(arg0, MonsterInit_GetInitialHealth(arg0), firstLimit, secondLimit);
+    MonsterInit_InitializeHealth(actor, MonsterInit_GetInitialHealth(actor), firstLimit, secondLimit);
 
     if (Script_SeekToKeyword('X')) {
-        arg0->base.experience = MonsterInit_ReadWord(0);
-        arg0->base.fieldA1 = MonsterInit_ReadByte(0);
+        actor->base.experience = MonsterInit_ReadWord(0);
+        actor->base.fieldA1 = MonsterInit_ReadByte(0);
     }
-    arg0->base.hudKind = Script_GetKeywordValue('K', 2);
+    actor->base.hudKind = Script_GetKeywordValue('K', 2);
     variant = (s16)Script_GetKeywordValue('V', -1);
     if (variant < 0)
         variant = 0xFFFF;
-    arg0->base.hudLabel = variant;
+    actor->base.hudLabel = variant;
     if (Script_GetKeywordValue('H', 0))
-        MonsterInit_SetStatusFlags(arg0, 0x800);
+        MonsterInit_SetStatusFlags(actor, 0x800);
     if (Script_GetKeywordValue('L', 0))
-        MonsterInit_SetStatusFlags(arg0, 0x8000);
+        MonsterInit_SetStatusFlags(actor, 0x8000);
 
-    SceneBody_Init(body, mode, &origin, 0, 4, arg0);
-    rt = &group->homeRoute;
-    if (MonsterInit_ReadRoute(arg0, group, rt)) {
-        MonsterInit_SnapToRoute(&arg0->base.body.position, rt);
-        OctopusInit_DrawablePosition(arg0);
-        arg0->base.body.direction = Route_GetCurrentPointFacing(rt);
+    SceneBody_Init(body, mode, &origin, 0, 4, actor);
+    route = &group->homeRoute;
+    if (MonsterInit_ReadRoute(actor, group, route)) {
+        MonsterInit_SnapToRoute(&actor->base.body.position, route);
+        OctopusInit_DrawablePosition(actor);
+        actor->base.body.direction = Route_GetCurrentPointFacing(route);
     }
 
-    if (MonsterInit_TestMotionFlags(arg0, 0x200))
+    if (MonsterInit_TestMotionFlags(actor, 0x200))
         TargetRegistry_RegisterActor(&group->common.motionTarget, body,
                                      SceneActorReaction_SetMotionMode);
-    SceneBody_SetSprite(body, MonsterInit_GetDrawableKind(arg0) == 0 ? arg0->base.drawable : 0);
-    if (MonsterInit_GetCategory(arg0) == 0x15)
-        SceneBody_SetMovementProbe(body, arg0->base.movementProbe, 0x3C, 0x3C);
+    SceneBody_SetSprite(body, MonsterInit_GetDrawableKind(actor) == 0 ? actor->base.drawable : 0);
+    if (MonsterInit_GetCategory(actor) == MONSTER_CATEGORY_DOG)
+        SceneBody_SetMovementProbe(body, actor->base.movementProbe, 0x3C, 0x3C);
     else
-        SceneBody_SetMovementProbe(body, arg0->base.movementProbe, 0x40, 0x40);
+        SceneBody_SetMovementProbe(body, actor->base.movementProbe, 0x40, 0x40);
 
-    group->common.bodyId = arg0->base.body.id;
-    group->common.bodyPosition = &arg0->base.body.position;
+    group->common.bodyId = actor->base.body.id;
+    group->common.bodyPosition = &actor->base.body.position;
 }
 
-static inline void OctopusInit_InstallCompletionCallbacks(struct ChaseActor *arg0)
+static inline void OctopusInit_InstallCompletionCallbacks(struct ChaseActor *actor)
 {
-    arg0->base.onMessage = SceneActorScript_OnCommand;
-    arg0->base.update = (SceneActorResultCallback)Octopus_UpdateCallbacks;
-    arg0->base.destroy = (SceneActorResultCallback)Octopus_Destroy;
+    actor->base.onMessage = SceneActorScript_OnCommand;
+    actor->base.update = (SceneActorResultCallback)Octopus_UpdateCallbacks;
+    actor->base.destroy = (SceneActorResultCallback)Octopus_Destroy;
 }
 
 static inline void OctopusInit_InstallRoutes(struct ChaseActor *actor)
@@ -1732,21 +1733,26 @@ static inline void OctopusInit_InstallRoutes(struct ChaseActor *actor)
 
 static inline void OctopusInit_ResetCapture(void *object)
 {
-    struct ChaseActor *actor = object;
-    ((struct Octopus *)actor)->captureFlags = 0;
+    struct Octopus *octopus = object;
+    octopus->captureFlags = 0;
 }
+
+/* Script keywords: 'M' placement flags, 'N' body mode, 'l' health limits and the withdrawn
+ * wait (Octopus_WaitLimitThenResetPhase), 'A' health and stats, 'X' experience, 'K'/'V' HUD,
+ * 'b'/'H'/'L'/'E' status flags, 'F'/'R' scripts, 'S' start hidden, 'P' the grab: miss limit,
+ * squeeze interval and escape presses. */
 
 s32 Octopus_Init(void *object)
 {
-    struct ChaseActor *arg0 = object;
+    struct Octopus *octopus = object;
     struct ChaseActor *actor = object;
-    struct SceneActorChaseGroup *group = &arg0->group;
+    struct SceneActorChaseGroup *group = &octopus->chase.group;
     // concession-ok(const-local): Both CpuSet fills read the same fixed source word.
     u32 zero;
-    struct ContactPosition tmp;
+    struct ContactPosition widgetOrigin;
     u32 flag;
 
-    OctopusInit_ResetCapture(arg0);
+    OctopusInit_ResetCapture(octopus);
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 1);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_OCTOPUS);
     Octopus_InitProfileId(actor);
@@ -1756,23 +1762,24 @@ s32 Octopus_Init(void *object)
         Memory_Clear(actor->base.drawable, 0x5C);
         heap = MonsterInit_Drawable(actor);
         MonsterInit_InitializeSprite(heap, 0xD291, 0xDCEB);
-        if (MonsterInit_GetCategory(actor) == 0x11 || MonsterInit_GetCategory(actor) == 0x17)
-            heap[7] = 1;
+        if (MonsterInit_GetCategory(actor) == MONSTER_CATEGORY_LUN ||
+            MonsterInit_GetCategory(actor) == MONSTER_CATEGORY_GHOST)
+            heap[7] = 1; /* sprite.priority (struct SceneActorAnimationSequenceDrawable) */
         actor->base.body.direction = 0;
     } else {
         u8 *heap;
         actor->base.drawable = Heap_Alloc(0x80);
         Memory_Clear(actor->base.drawable, 0x80);
         heap = MonsterInit_Drawable(actor);
-        MonsterInit_ClearPosition(&zero, &tmp);
-        MonsterInit_InitializeWidget(heap, 0xCB05, 0xD291, &tmp);
+        MonsterInit_ClearPosition(&zero, &widgetOrigin);
+        MonsterInit_InitializeWidget(heap, 0xCB05, 0xD291, &widgetOrigin);
         actor->base.animationIndex = 0xFF;
     }
     OctopusInit_InitializeBody(actor, &zero);
     if (Script_SeekToKeyword('P')) {
-        ((struct Octopus *)arg0)->targetMissLimit = MonsterInit_ReadHalfword(0);
-        ((struct Octopus *)arg0)->interval = MonsterInit_ReadByte(0);
-        ((struct Octopus *)arg0)->escapePresses = MonsterInit_ReadByte(0);
+        octopus->targetMissLimit = MonsterInit_ReadHalfword(0);
+        octopus->interval = MonsterInit_ReadByte(0);
+        octopus->escapePresses = MonsterInit_ReadByte(0);
     }
     actor->base.body.position.x += 0x20;
     actor->base.body.position.z += 0x20;
@@ -1797,7 +1804,7 @@ s32 Octopus_Init(void *object)
         flag = 1;
     }
     if (flag != 1) {
-        MonsterInit_SetState(actor, 0, 0, 0);
+        MonsterInit_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, OCTOPUS_ACTION_SINK);
         SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
     }
     MonsterInit_InitializeRegion(actor);
@@ -1805,11 +1812,12 @@ s32 Octopus_Init(void *object)
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
     if (Script_GetKeywordValue('S', 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
-    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, OCTOPUS_ANIM_STAND);
     if (actor->base.drawableKind == 0)
         DisplaySequence_Step(actor->base.drawable);
     else
-        Anim_Step(actor->base.drawable + 0x20, actor->base.drawable);
+        Anim_Step(&((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile,
+                  actor->base.drawable);
     MonsterInit_ClearReceiver(actor);
     SceneActorBehavior_InstallCallbackTables(actor);
     Octopus_InstallStateTables(actor);
@@ -1825,12 +1833,12 @@ s32 Octopus_Init(void *object);
 
 void Octopus_Create(void)
 {
-    u8 *p = Heap_Alloc(sizeof(struct Octopus));
-    if (p != 0) {
-        Memory_Clear(p, sizeof(struct Octopus));
-        if (Octopus_Init(p) < 0) {
-            Octopus_Destroy(p);
-            Heap_Free(p);
+    struct Octopus *octopus = Heap_Alloc(sizeof(struct Octopus));
+    if (octopus != 0) {
+        Memory_Clear(octopus, sizeof(struct Octopus));
+        if (Octopus_Init(octopus) < 0) {
+            Octopus_Destroy(&octopus->chase);
+            Heap_Free(octopus);
         }
     }
 }
