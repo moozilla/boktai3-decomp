@@ -2747,6 +2747,12 @@ void Dog_Create(void)
     }
 }
 
+/* From here to the end of the unit: five of the Mimic's route behaviors (sMimicActionHandlers
+ * in mimic.c), which the ROM places after the Dog. They take the Mimic, not the Dog:
+ * DogApproachContext and the `struct Dog *` parameter below read struct Mimic's originCell
+ * (0x658) and reactionFlags (0x65C). struct Mimic cannot be named here because mimic.h's
+ * prototypes conflict with this unit's. */
+
 static inline void clearRouteFlag(u32 *flags)
 {
     u32 mask = ~0x1000000;
