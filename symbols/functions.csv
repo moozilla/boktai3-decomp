@@ -8081,7 +8081,7 @@ addr,name,mode,confidence,source,notes
 081B64D4,PairedSceneActor_AreSelectedHalvesFinished,thumb,low,src-alias,
 081B654C,PairedSceneActor_GetActiveMask,thumb,low,src-alias,
 081B658C,ScenePair_CountPositiveCounters,thumb,low,src-alias,
-081B65CC,Vanargand_GetComponentWithFlag10,thumb,low,src-alias,Returns the first component index with flag 0x10 set or minus one
+081B65CC,VanargandPair_FindGrabbingHalf,thumb,low,src-alias,returns the half whose action flag 0x10 is set (used by the grab); confidence low
 081B6604,ActorEffect_UpdateFadeFrame,thumb,low,src-alias,
 081B6668,VanargandEffect_UpdateLifetime,thumb,low,src-alias,Advances effect motion and kills its task when the lifetime expires
 081B6690,VanargandEffect_Update,thumb,low,src-alias,Task update callback that waits out a delay before updating appearance and lifetime
@@ -9398,7 +9398,7 @@ addr,name,mode,confidence,source,notes
 081EF1A0,VanargandHead_EnterMovementState,thumb,low,src-alias,State table callback installs the movement handler and resets transition fields
 081EF1F4,VanargandHead_EnterAlternateMovementState,thumb,low,src-alias,Alternate state table entry installs the same movement handler as the preceding entry
 081EF248,VanargandHead_EnterRandomizedActionState,thumb,low,src-alias,Tentatively enters the action handler that randomizes a direction field and runs timed phases
-081EF29C,VanargandHead_EnterSequenceTwoActionState,thumb,low,src-alias,Enters the phased action handler that starts animation sequence two
+081EF29C,VanargandHead_StartHitSensitiveDeparture,thumb,low,src-alias,installs VanargandHead_UpdateHitSensitiveDeparture
 081EF2F0,VanargandHead_EnterDelayedMovementState,thumb,low,src-alias,Tentatively enters the movement handler that waits until tick 120 before applying motion
 081EF344,VanargandHead_UpdateMainStateTransition,thumb,low,src-alias,Consumes the pending transition flag and installs the main state callback; tentative state identity
 081EF398,VanargandHead_UpdateAlternateStateTransition,thumb,low,src-alias,Consumes the pending transition flag and installs the alternate state callback; tentative state identity

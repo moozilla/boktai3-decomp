@@ -1,7 +1,7 @@
 #include "global.h"
 #include "bosses/vanargand/paired_scene_actor.h"
 
-s32 Vanargand_GetComponentWithFlag10(struct VanargandAttackPair *pair)
+s32 VanargandPair_FindGrabbingHalf(struct VanargandAttackPair *pair)
 {
     u32 mask = 0x10;
     if (pair->halves[0].actionFlags & mask)

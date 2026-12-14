@@ -4,7 +4,7 @@
 
 // confidence=low: coordinates paired animations with an offset motion track.
 void Vanargand_SetPendingCue(void *, u16);
-s32 Vanargand_GetComponentWithFlag10(u8 *);
+s32 VanargandPair_FindGrabbingHalf(u8 *);
 struct OrbitMotion;
 s32 MotionTrack_Update(struct OrbitMotion *);
 static inline u8 IsComplete(struct VanargandPairAttack *p)
@@ -67,7 +67,7 @@ void Vanargand_UpdateGrabAndCarry(struct VanargandPairAttack *p)
             timer = p->timer;
             if (timer == 0) {
                 struct MotionTrackVector destination;
-                s32 part = Vanargand_GetComponentWithFlag10((u8 *)p->pair);
+                s32 part = VanargandPair_FindGrabbingHalf((u8 *)p->pair);
                 if (part == 0)
                     PairedSceneActor_ApplyToSelectedHalves(p->pair, 1, 14);
                 else if (part == 1)

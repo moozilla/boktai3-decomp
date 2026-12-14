@@ -4,7 +4,7 @@ void VanargandHead_EnterIdleState(struct StateActor *);
 void VanargandHead_EnterMovementState(struct StateActor *);
 void VanargandHead_EnterAlternateMovementState(struct StateActor *);
 void VanargandHead_EnterRandomizedActionState(struct StateActor *);
-void VanargandHead_EnterSequenceTwoActionState(struct StateActor *);
+void VanargandHead_StartHitSensitiveDeparture(struct StateActor *);
 void VanargandHead_EnterDelayedMovementState(struct StateActor *);
 void VanargandHead_UpdateMainStateTransition(struct StateActor *);
 void VanargandHead_UpdateAlternateStateTransition(struct StateActor *);
@@ -14,7 +14,7 @@ static void (*sVanargandHeadMotionHandlers[])(struct StateActor *) = {
     VanargandHead_EnterMovementState,
     VanargandHead_EnterAlternateMovementState,
     VanargandHead_EnterRandomizedActionState,
-    VanargandHead_EnterSequenceTwoActionState,
+    VanargandHead_StartHitSensitiveDeparture,
     VanargandHead_EnterDelayedMovementState,
     VanargandHead_UpdateMainStateTransition,
     VanargandHead_UpdateAlternateStateTransition,
