@@ -10,21 +10,21 @@ void Player_SynchronizeInteractionDisplay(struct Player *p)
 {
     Obj_StepPosition(&p->body);
     Actor_EmitTowardNearbyActors(&p->body);
-    if (Player_GetControlFlags(p, 8))
+    if (Player_GetControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER))
         p->collider.flags |= 4;
     else {
         p->collider.flags &= ~4;
         Collider_SetPosition(&p->collider, &p->body.position, 0);
     }
-    if (Player_GetControlFlags(p, 1))
+    if (Player_GetControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE))
         p->secondaryDrawFlags |= 1;
     else
         p->secondaryDrawFlags &= ~1;
-    if (Player_GetControlFlags(p, 0x40))
+    if (Player_GetControlFlags(p, PLAYER_CONTROL_SHOW_SECONDARY))
         p->animation.flags &= ~1;
     else
         p->animation.flags |= 1;
-    if (Player_GetControlFlags(p, 4))
+    if (Player_GetControlFlags(p, PLAYER_CONTROL_HIDE_SHADOW))
         ActorShadow_Disable(p->shadow);
     else
         ActorShadow_Enable(p->shadow);

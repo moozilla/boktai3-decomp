@@ -51,7 +51,7 @@ void Player_UpdateFormChangeCue(struct Player *p)
     }
     p->statusValue = 4000;
     if (gEngineFlags & 0x1000)
-        Player_AddControlFlags(p, 8);
+        Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
     Player_AddStatusFlags(p, 0x100000);
     switch (p->tetherPhase) {
         case 0: {
@@ -83,7 +83,7 @@ void Player_UpdateFormChangeCue(struct Player *p)
                 if ((p->actionEighteenDuration += 3) > 32)
                     p->actionEighteenDuration = 32;
             }
-            p->resetValue6FC = 15;
+            p->effectOffsetZ = 15;
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 8), 64, 1)) {
                 if (p->statHundredths > 999 || (gEngineFlags & 0x1000) || p->actionMode == 1 ||
                     TestModeFlags(2)) {
@@ -108,7 +108,7 @@ void Player_UpdateFormChangeCue(struct Player *p)
                 Player_SetAnimation(p, ActorVariant_GetTableValue(0, 10), 64, 1);
             if ((p->actionEighteenDuration += 3) > 32)
                 p->actionEighteenDuration = 32;
-            p->resetValue6FC = 30;
+            p->effectOffsetZ = 30;
             if (++p->tetherFrame > 19) {
                 if (p->actionMode != 1) {
                     p->actionMode = 1;
@@ -126,19 +126,19 @@ void Player_UpdateFormChangeCue(struct Player *p)
             if (!p->tetherFrame)
                 Sound_PlaySong(0x192);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 10), 64, 1);
-            p->resetValue6FC = 30;
+            p->effectOffsetZ = 30;
             if (++p->tetherFrame > 15)
                 Player_SetActionPhase(p, 4);
             break;
         case 4:
-            p->resetValue6FC = 15;
+            p->effectOffsetZ = 15;
             if (p->actionMode != 1) {
                 if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 11), 64, 1)) {
                     Player_UpdateFacingSide(p);
                     ActorSequence_Begin(p, 0, 0);
                     if (p->kind == 2) {
-                        p->actionLatch464 = 1;
-                        p->actionLatch465 = 1;
+                        p->modeChangePending = 1;
+                        p->pendingActionMode = 1;
                         Player_UpdateFacingSide(p);
                         PlayerCue_EnterStandUpdate(p);
                         p->pendingAnimationTrigger = 1;
@@ -152,8 +152,8 @@ void Player_UpdateFormChangeCue(struct Player *p)
                     Player_UpdateFacingSide(p);
                     ActorSequence_Begin(p, 0, 0);
                     if (p->kind == 2) {
-                        p->actionLatch464 = 1;
-                        p->actionLatch465 = 1;
+                        p->modeChangePending = 1;
+                        p->pendingActionMode = 1;
                         Player_UpdateFacingSide(p);
                         PlayerCue_EnterStandUpdate(p);
                         p->pendingAnimationTrigger = 1;

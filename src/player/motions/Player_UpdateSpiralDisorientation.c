@@ -37,7 +37,7 @@ void Player_UpdateSpiralDisorientation(struct Player *p)
             p->side = 0;
         }
     } else {
-        Player_AddControlFlags(p, 0x41);
+        Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_SHOW_SECONDARY);
         p->animation.position = PlayerCue_Coordinates(p)->position;
         if (p->facing > 4) {
             p->heading = 8 - p->facing;
@@ -57,8 +57,8 @@ void Player_UpdateSpiralDisorientation(struct Player *p)
     if ((p->actionEighteenDuration += 3) > 32)
         p->actionEighteenDuration = 32;
     if (++p->tetherFrame > 31) {
-        p->actionLatch464 = 1;
-        p->actionLatch465 = 1;
+        p->modeChangePending = 1;
+        p->pendingActionMode = 1;
         Player_UpdateFacingSide(p);
         ActorSequence_Begin(p, 0, 0);
     }

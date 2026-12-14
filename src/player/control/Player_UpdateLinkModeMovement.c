@@ -198,7 +198,7 @@ void Player_UpdateLinkModeMovement(struct Player *p)
             break;
         case 4:
             p->statusFlags |= 0x40000;
-            Player_AddControlFlags(p, 8);
+            Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
             if ((u8)(p->tetherMode - 0x1F) > 4) {
                 if (p->contactSpecial)
                     ActorSequence_Begin(p, 0x20, 0);
@@ -211,7 +211,7 @@ void Player_UpdateLinkModeMovement(struct Player *p)
             Player_ApplyControlPresentation(p);
             break;
         case 2:
-            Player_AddControlFlags(p, 8);
+            Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
             if (p->unk45C == 1)
                 Player_RunPendingCallback(p);
             Callback_InvokeActor(p, p->triggerAnimationCallback);

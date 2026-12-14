@@ -21,7 +21,7 @@ void Player_UpdateInterpolatedMotion(struct Player *p)
     p->actionEighteenParameter = 500;
     p->actionEighteenDuration = 32;
     Player_SetStatusBits(&p->statusFlags, 0x1100);
-    Player_AddControlFlags(p, 8);
+    Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
     {
         u16 *duration = &p->movementDuration;
         u16 *elapsed = &p->tetherFrame;

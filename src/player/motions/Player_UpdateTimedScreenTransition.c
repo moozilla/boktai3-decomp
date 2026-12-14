@@ -12,7 +12,7 @@ void TimedHazard_Create(s32, s32, s32, s32, void *);
 void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 void Player_UpdateTimedScreenTransition(struct Player *p)
 {
-    Player_AddControlFlags(p, 4);
+    Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SHADOW);
     switch (p->tetherPhase) {
         case 0:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 41), 64, 1);
@@ -24,7 +24,7 @@ void Player_UpdateTimedScreenTransition(struct Player *p)
             break;
         case 1:
             if (++p->tetherFrame > 14) {
-                Player_AddControlFlags(p, 1);
+                Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE);
                 Sound_PlaySong(0x1AE);
                 Player_SetActionPhase(p, 2);
             }
@@ -39,21 +39,21 @@ void Player_UpdateTimedScreenTransition(struct Player *p)
             }
             break;
         case 3:
-            Player_AddControlFlags(p, 1);
+            Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE);
             if (++p->tetherFrame > 29) {
                 ScreenTransition_SendCommand(3, 5, 4, 4, 4, 0x1FFF, 2);
                 Player_SetActionPhase(p, 4);
             }
             break;
         case 4:
-            Player_AddControlFlags(p, 1);
+            Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE);
             if (++p->tetherFrame > 29) {
                 Player_SetActionPhase(p, 5);
                 gEngineFlags |= 0x400;
             }
             break;
         case 5:
-            Player_AddControlFlags(p, 1);
+            Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE);
             break;
     }
 }

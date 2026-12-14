@@ -98,8 +98,8 @@ s32 Player_SelectActionSequence(struct Player *p)
         return 0;
     if (p->directionFrame) {
         if (p->unk432[1]) {
-            p->actionLatch464 = 1;
-            p->actionLatch465 = p->unk432[0];
+            p->modeChangePending = 1;
+            p->pendingActionMode = p->unk432[0];
             p->unk432[1] = 0;
         }
         if (p->contactSpecial) {

@@ -2,7 +2,7 @@
 #include "player/player.h"
 #include "engine/engine.h"
 
-// confidence=low: consumes actionLatch465 and refreshes the selected action's presentation.
+// confidence=low: consumes pendingActionMode and refreshes the selected action's presentation.
 void Player_UpdateLinkModeMovement(struct Player *);
 void Player_UpdateActionModeMovement(struct Player *);
 void Player_InitVisualResources(struct Player *);
@@ -28,8 +28,8 @@ void Player_ApplyLatchedActionMode(struct Player *p)
 {
     u32 mode;
     s32 enchantment;
-    if (p->actionLatch464) {
-        mode = p->actionLatch465;
+    if (p->modeChangePending) {
+        mode = p->pendingActionMode;
         if (mode == 1)
             ApplyActionMode(p, mode, 0x16F);
         else if (mode == 2)
@@ -45,6 +45,6 @@ void Player_ApplyLatchedActionMode(struct Player *p)
         p->baseActionVariant = enchantment + 1;
         p->animation.paletteBank = p->baseSpriteResource;
         p->actionRequest.enabled = Player_IsEnchantmentAvailable(p, p->actionRequest.kind);
-        p->actionLatch464 = 0;
+        p->modeChangePending = 0;
     }
 }

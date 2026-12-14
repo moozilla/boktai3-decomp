@@ -131,7 +131,7 @@ void Player_UpdateObjectPush(struct Player *p)
             previousDirection = (p->coordinateAxis + 7) & 7;
             nextDirection = (p->coordinateAxis + 1) & 7;
             animation = ActorVariant_GetTableValue(p->actionMode, 3);
-            p->visualEffects7A0[0].pending = 1;
+            p->directionalPairRequested = 1;
             if ((t != previousDirection) && (t != nextDirection)) {
                 if (Player_IsWithinCoordinateBand(p)) {
                     if (PuzzleBlock_TryPushNeighborByIndex(&PlayerCue_Coordinates(p)->position, p->facing) > 0) {
@@ -209,7 +209,7 @@ void Player_UpdateObjectPush(struct Player *p)
         case 2: {
             int d;
             Player_SetStatusBits(&p->statusFlags, 8);
-            p->visualEffects7A0[0].pending = 1;
+            p->directionalPairRequested = 1;
             if (!Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 5), 0x40, 1))
                 return;
             a = *(struct PackedVec *)&p->body.position;

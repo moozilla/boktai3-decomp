@@ -18,12 +18,12 @@ void Player_UpdateTetherSequence(struct Player *p)
             break;
         case 2:
             if ((p->tetherFrame & 7) >= 7 - (p->tetherFrame >> 3))
-                Player_AddControlFlags(p, 5);
+                Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_HIDE_SHADOW);
             if (++p->tetherFrame > 0x37)
                 ActorSequence_Begin(p, 0x24, 3);
             break;
         case 3:
-            Player_AddControlFlags(p, 5);
+            Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_HIDE_SHADOW);
             break;
     }
 }

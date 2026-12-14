@@ -33,7 +33,7 @@ void Player_UpdateSpiralRelease(struct Player *p)
             p->side = 0;
         }
     } else {
-        Player_AddControlFlags(p, 0x41);
+        Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_SHOW_SECONDARY);
         p->colliderPosition = p->body.position;
         p->colliderPosition.y += p->colliderHeightOffset;
         if (p->facing > 3) {
@@ -53,8 +53,8 @@ void Player_UpdateSpiralRelease(struct Player *p)
     PlayerCue_StepSequence(&PlayerCue_Graphics(p)->sprite, &p->cueCollider.sequence);
     AnimData_SelectPaletteBank(p->visualObject, 0x2DD);
     if (++p->tetherFrame > 31) {
-        p->actionLatch464 = 1;
-        p->actionLatch465 = 3;
+        p->modeChangePending = 1;
+        p->pendingActionMode = 3;
         ActorSequence_Begin(p, 0, 0);
     }
 }

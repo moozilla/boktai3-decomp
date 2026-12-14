@@ -28,8 +28,8 @@ void Player_BeginTerrainInteraction(struct Player *p)
     u32 surface;
     s32 height;
     if (p->actionMode == 5) {
-        p->actionLatch464 = 1;
-        p->actionLatch465 = 1;
+        p->modeChangePending = 1;
+        p->pendingActionMode = 1;
     }
     ActorSequence_Begin(p, 0x1C, 0);
     p->terrainRecoveryCounter = 0;

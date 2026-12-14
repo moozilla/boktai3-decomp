@@ -10,7 +10,7 @@ void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 
 void Player_UpdateDeathSequence(struct Player *p)
 {
-    Player_AddControlFlags(p, 4);
+    Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SHADOW);
     switch (p->tetherPhase) {
         case 0: {
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x29), 0x40, 1);
@@ -56,7 +56,7 @@ void Player_UpdateDeathSequence(struct Player *p)
             break;
         case 4:
             p->terrainRecoveryCounter = 0;
-            Player_AddControlFlags(p, 1);
+            Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE);
             p->tetherFrame++;
             if (p->tetherFrame > 0x3b) {
                 Player_SetActionPhase(p, 5);
@@ -64,7 +64,7 @@ void Player_UpdateDeathSequence(struct Player *p)
             }
             break;
         case 5:
-            Player_AddControlFlags(p, 1);
+            Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE);
             break;
     }
 }

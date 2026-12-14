@@ -51,8 +51,8 @@ u32 Player_ApplyContact(struct Player *p, struct ContactCollider *source,
     } else {
         p->contactActionTag = 0xE6;
         if (p->actionMode == 4 && p->tetherMode == 0xE) {
-            p->actionLatch464 = 1;
-            p->actionLatch465 = 1;
+            p->modeChangePending = 1;
+            p->pendingActionMode = 1;
         }
         if (Player_IsInSceneMode(p, 6)) {
             p->sceneMode = 0;

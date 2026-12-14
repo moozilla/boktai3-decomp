@@ -35,7 +35,7 @@ void Player_UpdateConvergingChargeAction(struct Player *p)
                 LinkPlayer_SetFacingActionOrigin(p);
                 p->tetherFrame++;
             }
-            p->resetValue6FC = 15;
+            p->effectOffsetZ = 15;
             if (Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 8), 0x40)) {
                 Player_PlayLocalSong(p->slot, 0xCB);
                 if (!(p->inputKeys->held & 1)) {
@@ -59,7 +59,7 @@ void Player_UpdateConvergingChargeAction(struct Player *p)
                     Player_PlayLocalSong(p->slot, 0x239);
             }
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 9), 0x40);
-            p->resetValue6FC = 30;
+            p->effectOffsetZ = 30;
             LinkPlayer_SetFacingActionOrigin(p);
             Player_EmitConvergingParticle(p, &p->actionOrigin);
             p->actionEighteenParameter = 0x16F;
@@ -83,7 +83,7 @@ void Player_UpdateConvergingChargeAction(struct Player *p)
         case 3:
             Player_AddStatusFlags(p, 0x80);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 10), 0x40);
-            p->resetValue6FC = 30;
+            p->effectOffsetZ = 30;
             if (!(p->inputKeys->held & 1)) {
                 Player_SetTetherMode(p, 7, 4);
             } else if (Player_IsUnflaggedBelowResourceLimit(p)) {
@@ -94,7 +94,7 @@ void Player_UpdateConvergingChargeAction(struct Player *p)
             }
             break;
         case 4:
-            p->resetValue6FC = 15;
+            p->effectOffsetZ = 15;
             if (Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 11), 0x40)) {
                 p->heading = p->facing;
                 p->side = 0;

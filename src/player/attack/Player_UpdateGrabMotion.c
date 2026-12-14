@@ -83,7 +83,7 @@ void Player_UpdateGrabMotion(struct Player *p)
         Player_EmitQueuedEffects(p);
         Player_NotifyActionCategories(p);
     }
-    Player_AddControlFlags(p, 9);
+    Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_SUSPEND_COLLIDER);
     p->statusFlags = Player_ReadStatusBits(&p->statusFlags, ~0x4000) | 0x60000;
     switch (p->tetherPhase) {
         case 0: {
@@ -220,7 +220,7 @@ void Player_UpdateGrabMotion(struct Player *p)
             if (gPlayerGrabRepeatQueued) {
                 Player_SetActionPhase(p, 2);
             } else {
-                Player_AddControlFlags(p, 8);
+                Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
                 PlayerGrab_Hit(gPlayerGrabTarget, PLAYER_GRAB_RELEASE, 60);
                 gPlayerGrabTarget = NULL;
                 Player_SetActionPhase(p, 6);
@@ -285,7 +285,7 @@ void Player_UpdateGrabMotion(struct Player *p)
             return;
         case 6: {
             s32 angle;
-            Player_AddControlFlags(p, 8);
+            Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
             if (p->tetherFrame == 0) {
                 s32 dx = p->movementStart.x - p->secondaryAnimation.position.x;
                 s32 dz = p->movementStart.z - p->secondaryAnimation.position.z;

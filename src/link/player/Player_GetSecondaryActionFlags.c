@@ -3,5 +3,5 @@
 
 u16 Player_GetSecondaryActionFlags(struct Player *p, u16 mask)
 {
-    return p->resetValue41A & mask;
+    return p->controlFlags & mask;
 }

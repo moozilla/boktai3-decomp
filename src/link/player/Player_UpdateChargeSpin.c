@@ -40,8 +40,8 @@ void Player_UpdateChargeSpin(struct Player *p)
                            &p->cueCollider.sequence);
     AnimData_SelectPaletteBank(p->visualObject, 0x16F);
     if (++p->tetherFrame > 31) {
-        p->actionLatch464 = 1;
-        p->actionLatch465 = 4;
+        p->modeChangePending = 1;
+        p->pendingActionMode = 4;
         Player_SetTetherMode(p, 0, 0);
     }
 }

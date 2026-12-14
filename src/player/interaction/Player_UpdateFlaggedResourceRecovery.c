@@ -35,7 +35,7 @@ void Player_UpdateFlaggedResourceRecovery(struct Player *p)
                 Player_SetActionOrigin(p);
                 ++p->tetherFrame;
             }
-            p->resetValue6FC = 15;
+            p->effectOffsetZ = 15;
             if (!Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 8), 64, 1)) {
                 break;
             }
@@ -66,7 +66,7 @@ void Player_UpdateFlaggedResourceRecovery(struct Player *p)
                 }
             }
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 9), 64, 1);
-            p->resetValue6FC = 30;
+            p->effectOffsetZ = 30;
             Player_SetActionOrigin(p);
             ConvergingEffects_EmitNearParticle(p, &p->actionOrigin);
             if (!(p->inputKeys->held & 1)) {
@@ -85,7 +85,7 @@ void Player_UpdateFlaggedResourceRecovery(struct Player *p)
         case 3:
             Player_SetStatusBits(&p->statusFlags, 0x80);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 10), 64, 1);
-            p->resetValue6FC = 30;
+            p->effectOffsetZ = 30;
             if (!(p->inputKeys->held & 1)) {
                 Player_SetActionPhase(p, 4);
                 break;
@@ -99,7 +99,7 @@ void Player_UpdateFlaggedResourceRecovery(struct Player *p)
             Player_SetActionPhase(p, 2);
             break;
         case 4:
-            p->resetValue6FC = 15;
+            p->effectOffsetZ = 15;
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 11), 64, 1)) {
                 p->heading = p->facing;
                 p->side = 0;

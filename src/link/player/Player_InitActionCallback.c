@@ -7,13 +7,13 @@ s32 Player_GetActionIndex(struct Player *);
 u32 LinkPlayer_IsAbilityIdValid(struct Player *, s32);
 void Player_InitActionCallback(struct Player *p)
 {
-    if (p->actionLatch464 == 0)
+    if (p->modeChangePending == 0)
         return;
-    if (p->actionLatch465 == 3)
+    if (p->pendingActionMode == 3)
         return;
-    if (p->actionLatch465 == 5)
+    if (p->pendingActionMode == 5)
         return;
-    if (p->actionLatch465 == 4) {
+    if (p->pendingActionMode == 4) {
         p->actionMode = 4;
         p->updateCallback = Player_UpdateActionPhase;
         p->unk419 = 1;
@@ -38,5 +38,5 @@ void Player_InitActionCallback(struct Player *p)
         p->baseActionVariant = p->actionVariant + 1;
     }
     p->actionRequest.enabled = LinkPlayer_IsAbilityIdValid(p, p->actionRequest.kind);
-    p->actionLatch464 = 0;
+    p->modeChangePending = 0;
 }

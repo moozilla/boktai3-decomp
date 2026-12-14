@@ -10,7 +10,7 @@ void Sound_PlaySong(u32);
 void ActorSequence_Begin(void *, s32, s32);
 void PlayerCue_UpdateCameraDeparture(struct Player *p)
 {
-    Player_AddControlFlags(p, 4);
+    Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SHADOW);
     switch (p->tetherPhase) {
         case 0: {
             struct ContactPosition pos;
@@ -56,7 +56,7 @@ void PlayerCue_UpdateCameraDeparture(struct Player *p)
             break;
         case 3:
             p->terrainRecoveryCounter = 0;
-            Player_AddControlFlags(p, 1);
+            Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE);
             break;
     }
 }

@@ -17,7 +17,8 @@ void Player_UpdateScaleTransition(struct Player *p)
     sprite->flags |= 2;
     Player_AddStatusFlags(p, 0x40000);
     p->statusFlags |= 0x1100;
-    Player_AddControlFlags(p, 28);
+    Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SHADOW | PLAYER_CONTROL_SUSPEND_COLLIDER |
+                                  PLAYER_CONTROL_IGNORE_TERRAIN);
     switch (p->tetherPhase) {
         case 0:
             if (p->tetherFrame <= 63) {
@@ -27,7 +28,7 @@ void Player_UpdateScaleTransition(struct Player *p)
                 Player_SetActionPhase(p, 1);
             break;
         case 1:
-            Player_AddControlFlags(p, 1);
+            Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE);
             break;
         case 2:
             sprite->flags &= ~1;

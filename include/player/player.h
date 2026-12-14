@@ -23,6 +23,18 @@ enum {
     PLAYER_TURN_PROBE_DISTANCE = 100
 };
 
+/* Player.controlFlags: cleared every frame by Player_ResetStatus, set by the current state
+ * (Player_AddControlFlags) and applied by Player_ApplyControlPresentation. */
+enum PlayerControlFlag {
+    PLAYER_CONTROL_HIDE_SPRITE = 0x1,      /* the body animation is hidden */
+    PLAYER_CONTROL_BLINK = 0x2,            /* the body sprite skips odd palette phases (flicker) */
+    PLAYER_CONTROL_HIDE_SHADOW = 0x4,      /* no actor shadow (also hidden while !shadowEnabled) */
+    PLAYER_CONTROL_SUSPEND_COLLIDER = 0x8, /* body collider flag 4 set and left where it was */
+    PLAYER_CONTROL_IGNORE_TERRAIN = 0x10,  /* the body moves without a terrain probe */
+    PLAYER_CONTROL_SHOW_SECONDARY = 0x40, /* the secondary drawable (secondaryDrawFlags) is shown */
+    PLAYER_CONTROL_SHOW_ACTION_DISPLAY = 0x100 /* the action display sprite is shown */
+};
+
 /* Body colliders use a fixed defense in both setup and hit resolution. */
 #define PLAYER_BODY_DEFENSE 0
 
@@ -165,13 +177,6 @@ struct PlayerEffectSprite {
 struct PlayerTimedEffect {
     struct PlayerEffectSprite sprite;
     u8 active, ticks, baseFrame, unknown2b;
-    void *pairedGraphics;
-};
-struct PlayerPairedEffectTail {
-    struct PlayerEffectSprite sprite;
-    u8 pending, ticks;
-    u8 unknown2a[2];
-    void *orbitGraphics;
 };
 struct PlayerOrbitingSpriteState {
     struct PlayerEffectSprite sprite;
@@ -269,7 +274,7 @@ struct Player {
     struct PlayerCueCollider cueCollider; /* 0x3A8 */
     u8 actionMode; /* 6: alternate effect mode / locked containers refuse to open (guess) */
     u8 unk419;
-    u16 resetValue41A;
+    u16 controlFlags;    /* 0x41A: enum PlayerControlFlag, rebuilt every frame */
     u16 derivedStats[3]; /* 0x41C: capped at 120 by 0813B4C8 */
     u8 unk422[2];
     u16 life, maxLife;     /* 0x424 */
@@ -295,7 +300,9 @@ struct Player {
     u8 actionRequestRestricted; /* 0x460: rejects action requests one and two */
     u8 recoilEffectCount; /* 0x461: frames of terrain recoil effects (provisional) */
     u8 unk462[2];
-    u8 actionLatch464, actionLatch465;
+    /* 0x464: a requested change of actionMode, applied on the next update by
+     * Player_ApplyLatchedActionMode (measured: poking 1, 1 set actionMode to 1 two frames later). */
+    u8 modeChangePending, pendingActionMode;
     u8 colliderHeightOffset; /* 0x466: added to the spiral collider Y position. */
     u8 colliderHeightTarget,
         colliderHeightRetargetTimer; /* 0x467: hover target and frames until resampling */
@@ -414,16 +421,25 @@ struct Player {
     struct ContactPosition *visualPosition;
     u8 unk5C4[0x6F0 - 0x5C4];
     struct ContactPosition effectPosition; /* 0x6F0 */
-    u16 resetValue6F8, resetValue6FA, resetValue6FC;
+    u16 effectOffsetX, effectOffsetY,
+        effectOffsetZ; /* 0x6F8: effectPosition = body position + offset */
     u8 unk6FE[2];
     u8 shadow[0x40];  /* 0x700: actor shadow state */
-    u8 resetState740; /* 0x740: set to one by 0813B080 */
+    u8 shadowEnabled; /* 0x740: Player_EnableShadow / Player_DisableShadow (Ratatosk); 1 after reset */
     u8 unk741[3];
-    void *timedEffectGraphics;
-    struct PlayerTimedEffect visualEffects748[1];
-    struct PlayerEffectSprite visualEffects778[1];
-    struct PlayerPairedEffectTail visualEffects7A0[1];
-    struct PlayerOrbitingSpriteState visualEffects7D0[1];
+    /* Three small sprite effects, each after the graphics it draws from:
+     * the timed effect (Player_InitTimedEffect, HiddenEffect_StartAtPosition), the pair of
+     * direction-dependent sprites shown on frames that request them (Player_UpdateObjectPush sets
+     * directionalPairRequested; Player_UpdateDirectionalEffectPair) and the effect that circles the
+     * player while scriptStatus[1] is set (Player_UpdateOrbitingEffect). */
+    void *timedEffectGraphics;                    /* 0x744 */
+    struct PlayerTimedEffect timedEffect;         /* 0x748 */
+    void *directionalPairGraphics;                /* 0x774 */
+    struct PlayerEffectSprite directionalPair[2]; /* 0x778 */
+    u8 directionalPairRequested, directionalPairTicks;
+    u8 unk7CA[2];
+    void *orbitingEffectGraphics;                        /* 0x7CC */
+    struct PlayerOrbitingSpriteState orbitingEffect;     /* 0x7D0 */
     struct DirectionalSpriteEffect directionalEffect[1]; /* 0x7FC */
     void *directionalEffectCallback;                     /* 0x864 */
     u8 unk868[8];

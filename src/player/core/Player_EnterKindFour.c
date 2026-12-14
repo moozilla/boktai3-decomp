@@ -9,8 +9,8 @@ void Player_EnterKindFour(struct Player *p)
 {
     s32 i;
     if (p->actionMode == 3 || p->actionMode == 4 || p->actionMode == 5) {
-        p->actionLatch464 = 1;
-        p->actionLatch465 = 1;
+        p->modeChangePending = 1;
+        p->pendingActionMode = 1;
     }
     p->facing |= 1;
     if (p->facing > 4) {

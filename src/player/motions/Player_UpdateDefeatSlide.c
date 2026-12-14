@@ -79,12 +79,12 @@ void Player_UpdateDefeatSlide(struct Player *p)
             break;
         case 4:
             if ((p->tetherFrame & 7) >= 7 - (p->tetherFrame >> 3))
-                Player_AddControlFlags(p, 5);
+                Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_HIDE_SHADOW);
             if (++p->tetherFrame > 55)
                 Player_SetActionPhase(p, 5);
             break;
         case 5:
-            Player_AddControlFlags(p, 5);
+            Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_HIDE_SHADOW);
             break;
     }
 }

@@ -786,13 +786,13 @@ void SceneActor_UpdateVisualEffects(struct Player *p)
                 p->kindTwoAttachment, &p->body, p->kindTwoAttachmentDescriptor, 127, 0, 0, 0, 80);
     }
     if (p->tetherMode == 38 || p->tetherMode == 12) {
-        p->effectPosition.x = p->secondaryAnimation.position.x + p->resetValue6F8;
-        p->effectPosition.y = p->secondaryAnimation.position.y + p->resetValue6FA;
-        p->effectPosition.z = p->secondaryAnimation.position.z + p->resetValue6FC;
+        p->effectPosition.x = p->secondaryAnimation.position.x + p->effectOffsetX;
+        p->effectPosition.y = p->secondaryAnimation.position.y + p->effectOffsetY;
+        p->effectPosition.z = p->secondaryAnimation.position.z + p->effectOffsetZ;
     } else {
-        p->effectPosition.x = p->body.position.x + p->resetValue6F8;
-        p->effectPosition.y = p->body.position.y + p->resetValue6FA;
-        p->effectPosition.z = p->body.position.z + p->resetValue6FC;
+        p->effectPosition.x = p->body.position.x + p->effectOffsetX;
+        p->effectPosition.y = p->body.position.y + p->effectOffsetY;
+        p->effectPosition.z = p->body.position.z + p->effectOffsetZ;
     }
 }
 
@@ -808,10 +808,10 @@ void Player_DestroyEffects(struct Player *p)
 {
     SceneActorEffects_DestroyGroup(&p->effectGroup);
     Shadow_Destroy(p->shadow);
-    Effect_Remove(p->visualEffects748);
-    Effect_Remove(p->visualEffects778);
-    Effect_Remove(p->visualEffects7A0);
-    Effect_Remove(p->visualEffects7D0);
+    Effect_Remove(&p->timedEffect);
+    Effect_Remove(&p->directionalPair[0]);
+    Effect_Remove(&p->directionalPair[1]);
+    Effect_Remove(&p->orbitingEffect);
     ConvergingEffects_RemoveSprites(p);
     DirectionalSpriteEffect_RemoveSprite(p);
 }
@@ -834,9 +834,9 @@ void Player_InitEffects(struct Player *p)
     else
         SceneActorEffects_InitGroup(&p->effectGroup, &p->animation.position, 0, 0, 1);
     p->effectPosition = p->animation.position;
-    p->resetValue6F8 = 0;
-    p->resetValue6FA = 0;
-    p->resetValue6FC = 0;
+    p->effectOffsetX = 0;
+    p->effectOffsetY = 0;
+    p->effectOffsetZ = 0;
     Shadow_Initialize(p->shadow, &p->effectPosition, 0);
     SceneParticlePool_EnsureSingleton();
     if (Player_IsActiveInSceneMode(p, 5)) {

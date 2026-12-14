@@ -34,8 +34,8 @@ void PlayerCue_UpdateSpiralPose(struct Player *p)
     if ((p->actionEighteenDuration += 3) > 32)
         p->actionEighteenDuration = 32;
     if (++p->tetherFrame > 31) {
-        p->actionLatch464 = 1;
-        p->actionLatch465 = 1;
+        p->modeChangePending = 1;
+        p->pendingActionMode = 1;
         Player_SetTetherMode(p, 0, 0);
     }
 }

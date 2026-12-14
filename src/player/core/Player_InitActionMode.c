@@ -69,7 +69,7 @@ s32 Player_InitActionMode(struct Player *p)
     p->catalogSavedOption = gGameState->values08[4];
     if (p->scriptStatus[1] != 0)
         p->catalogSavedOption = gPlayerSavedMenuOption;
-    p->actionLatch464 = 0;
+    p->modeChangePending = 0;
     p->contactThresholdReady = 0;
     p->unk432[1] = 0;
     p->historyDirectionMode = 0;

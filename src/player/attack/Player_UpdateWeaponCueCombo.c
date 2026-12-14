@@ -36,7 +36,7 @@ void Player_UpdateWeaponCueCombo(struct Player *p)
     s32 forced = 0;
     ActionRecord_CopyFromEntry(p->statModifierContext.actionEntry, &info);
     record = &gWeaponCueRecords[info.cueIndex];
-    Player_AddControlFlags(p, 0x100);
+    Player_AddControlFlags(p, PLAYER_CONTROL_SHOW_ACTION_DISPLAY);
     switch (p->tetherPhase) {
         case 0: {
             if (!p->tetherFrame)

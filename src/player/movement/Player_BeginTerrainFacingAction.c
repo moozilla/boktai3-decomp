@@ -8,8 +8,8 @@ s32 Player_BeginTerrainFacingAction(struct Player *p)
     u32 mask;
 
     if (p->actionMode == 5) {
-        p->actionLatch464 = 1;
-        p->actionLatch465 = 1;
+        p->modeChangePending = 1;
+        p->pendingActionMode = 1;
     }
     p->actionActive489 = 1;
     p->directionFrame = 50;

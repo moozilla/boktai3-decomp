@@ -11,7 +11,7 @@ void Sound_PlaySong(u32);
 // confidence=low: decays the stored recovery amount before playing the finishing pose.
 void Player_UpdatePoseRecovery(struct Player *p)
 {
-    Player_AddControlFlags(p, 8);
+    Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
     switch (p->tetherPhase) {
         case 0:
             p->facing |= 1;

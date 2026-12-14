@@ -9,7 +9,7 @@ void ActorSequence_Begin(struct Player *, s32, s32);
 void Sound_PlaySong(u32);
 void Player_UpdateCountdownAnimation(struct Player *p)
 {
-    Player_AddControlFlags(p, 8);
+    Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
     switch (p->tetherPhase) {
         case 0:
             if (p->animationIndex != 0x2C) {

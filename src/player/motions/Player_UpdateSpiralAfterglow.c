@@ -24,7 +24,7 @@ void Player_UpdateSpiralAfterglow(struct Player *p)
     if (p->tetherFrame == 16)
         Sound_PlaySong(0x3A1);
     if ((p->tetherFrame & 7) >= 7 - (p->tetherFrame >> 2)) {
-        Player_AddControlFlags(p, 0x41);
+        Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_SHOW_SECONDARY);
         p->colliderPosition = p->body.position;
     }
     Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0), 64, 1);
@@ -35,8 +35,8 @@ void Player_UpdateSpiralAfterglow(struct Player *p)
     PlayerCue_StepSequence(&PlayerCue_Graphics(p)->sprite, &p->cueCollider.sequence);
     AnimData_SelectPaletteBank(p->visualObject, 0x16F);
     if (++p->tetherFrame > 31) {
-        p->actionLatch464 = 1;
-        p->actionLatch465 = 4;
+        p->modeChangePending = 1;
+        p->pendingActionMode = 4;
         ActorSequence_Begin(p, 0, 0);
     }
 }

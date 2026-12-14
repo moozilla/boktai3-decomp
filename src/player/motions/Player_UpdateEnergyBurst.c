@@ -60,7 +60,7 @@ void Player_UpdateEnergyBurst(struct Player *p)
                 if ((p->actionEighteenDuration += 3) > 32)
                     p->actionEighteenDuration = 32;
             }
-            p->resetValue6FC = 15;
+            p->effectOffsetZ = 15;
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 8), 64, 1)) {
                 Sound_PlaySong(0xCB);
                 if (p->actionEighteenEnabled && !p->burstParameter)
@@ -76,12 +76,12 @@ void Player_UpdateEnergyBurst(struct Player *p)
             } else if (!p->tetherFrame)
                 Sound_PlaySong(0x192);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 10), 64, 1);
-            p->resetValue6FC = 30;
+            p->effectOffsetZ = 30;
             if (++p->tetherFrame > 23)
                 ActorSequence_Begin(p, 9, 3);
             break;
         case 3:
-            p->resetValue6FC = 15;
+            p->effectOffsetZ = 15;
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 11), 64, 1)) {
                 Player_UpdateFacingSide(p);
                 ActorSequence_Begin(p, 0, 0);

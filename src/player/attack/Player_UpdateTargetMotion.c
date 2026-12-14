@@ -115,7 +115,7 @@ void Player_UpdateTargetMotion(struct Player *p)
 
     p->secondaryAnimation.paletteBank = p->animation.paletteBank;
     p->secondaryAnimation.palette = p->animation.palette;
-    Player_AddControlFlags(p, 9);
+    Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_SUSPEND_COLLIDER);
     p->statusFlags = Player_ReadStatusBits(&p->statusFlags, ~0x4000) | 0x60000;
 
     switch (p->tetherPhase) {

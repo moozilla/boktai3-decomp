@@ -50,7 +50,7 @@ void Player_EnterKindTwo(struct Player *player)
     player->positionResetValue = 0;
     if (player->cameraOffsetActive != 0)
         Player_RestoreCameraFollow(player);
-    Player_AddControlFlags(player, 8);
+    Player_AddControlFlags(player, PLAYER_CONTROL_SUSPEND_COLLIDER);
     Player_AddStatusFlags(player, 0x40000);
 }
 
@@ -170,8 +170,8 @@ void PlayerCue_WalkTo(struct Player *player, const struct ContactPosition *desti
     } else if (player->actionMode == 4) {
         player->triggerAnimationCallback = PlayerCue_UpdateSideWalkTarget;
     } else if (player->actionMode == 5) {
-        player->actionLatch464 = 1;
-        player->actionLatch465 = 1;
+        player->modeChangePending = 1;
+        player->pendingActionMode = 1;
         player->triggerAnimationCallback = Player_AdvanceScriptDestination;
     } else {
         player->triggerAnimationCallback = Player_AdvanceScriptDestination;
@@ -292,8 +292,8 @@ void PlayerCue_BeginMode27(struct Player *player, s32 facing, s32 variant, u32 p
         player->triggerAnimationCallback = PlayerCue_UpdateSideDeparture;
     } else {
         if (player->actionMode == 5) {
-            player->actionLatch464 = 1;
-            player->actionLatch465 = 1;
+            player->modeChangePending = 1;
+            player->pendingActionMode = 1;
         }
         player->triggerAnimationCallback = PlayerCue_UpdateDeparture;
     }
@@ -312,8 +312,8 @@ void PlayerCue_BeginMode28(struct Player *player, s32 facing, s32 variant, u32 p
         player->triggerAnimationCallback = PlayerCue_UpdateSideArrival;
     } else {
         if (player->actionMode == 5) {
-            player->actionLatch464 = 1;
-            player->actionLatch465 = 1;
+            player->modeChangePending = 1;
+            player->pendingActionMode = 1;
         }
         player->triggerAnimationCallback = Player_UpdateTimedDirectionAction;
     }

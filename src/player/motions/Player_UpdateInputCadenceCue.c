@@ -60,7 +60,7 @@ void Player_UpdateInputCadenceCue(struct Player *p)
                 Sound_PlaySong(0x1AD);
                 p->terrainRecoveryCounter = 0;
             }
-            Player_AddControlFlags(p, 4);
+            Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SHADOW);
             if (++p->tetherFrame > 5) {
                 Sound_PlaySong(0x1AE);
                 if (p->actionMode == 6)
@@ -73,15 +73,15 @@ void Player_UpdateInputCadenceCue(struct Player *p)
         case 2:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x12), 64, 1);
             p->terrainRecoveryCounter -= 60;
-            Player_AddControlFlags(p, 4);
+            Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SHADOW);
             if (++p->tetherFrame > 29) {
-                Player_AddControlFlags(p, 1);
+                Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE);
                 p->terrainRecoveryCounter = 1500;
                 ActorSequence_Begin(p, 0x25, 3);
             }
             break;
         case 3:
-            Player_AddControlFlags(p, 5);
+            Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_HIDE_SHADOW);
             p->tetherFrame++;
             break;
         case 4:

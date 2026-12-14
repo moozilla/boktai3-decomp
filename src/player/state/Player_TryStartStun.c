@@ -10,7 +10,7 @@ s32 Player_TryStartStun(struct Player *p, s32 duration, s32 force)
         s32 resetDuration = p->positionResetValue;
         if (resetDuration > 0)
             return 0;
-        Player_AddControlFlags(p, 8);
+        Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
         p->collider.flags |= 4;
         p->directionFrame = 0;
         p->contactSpecial = 0;

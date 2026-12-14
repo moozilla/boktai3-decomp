@@ -6167,8 +6167,8 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 0815A110	0815A110	original	src/player/state/Player_StartForcedStun.c	Player_StartForcedStun	none
 0815A11C	0815A11C	original	src/player/state/Player_AdvanceTetherPhase.c	Player_AdvanceTetherPhase	none
 0815A1AC	0815A1AC	original	src/player/state/Player_SpawnMovementModifierEffects.c	Player_SpawnMovementModifierEffects	none
-0815A324	0815A324	original	src/player/state/Player_ClearScriptToggle.c	Player_ClearScriptToggle	none
-0815A340	0815A340	original	src/player/state/Player_SetScriptToggle.c	Player_SetScriptToggle	none
+0815A324	0815A324	original	src/player/state/Player_DisableShadow.c	Player_DisableShadow	none
+0815A340	0815A340	original	src/player/state/Player_EnableShadow.c	Player_EnableShadow	none
 0815A35C	0815A35C	original	src/player/state/Player_GetCollisionData.c	Player_GetCollisionData	none
 0815A384	0815A384	original	src/player/state/Player_GetCurrentAttribute.c	Player_GetCurrentAttribute	none
 0815A3C4	0815A3C4	original	src/player/state/Player_GetCandidateAttribute.c	Player_GetCandidateAttribute	none

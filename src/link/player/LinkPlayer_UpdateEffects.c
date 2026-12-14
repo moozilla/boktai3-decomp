@@ -31,7 +31,7 @@ void LinkPlayer_UpdateEffects(struct Player *p)
 
         Callback_InvokeActor(p->directionalEffect, *callback);
     }
-    p->effectPosition.x = p->body.position.x + p->resetValue6F8;
-    p->effectPosition.y = p->body.position.y + p->resetValue6FA;
-    p->effectPosition.z = p->body.position.z + p->resetValue6FC;
+    p->effectPosition.x = p->body.position.x + p->effectOffsetX;
+    p->effectPosition.y = p->body.position.y + p->effectOffsetY;
+    p->effectPosition.z = p->body.position.z + p->effectOffsetZ;
 }

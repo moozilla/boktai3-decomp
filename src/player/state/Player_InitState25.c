@@ -8,7 +8,7 @@ void ActorSequence_Begin(struct Player *, u32, u32);
 void Player_InitState25(struct Player *p)
 {
     Player_SetStatusBits(&p->statusFlags, 0x1000);
-    p->actionLatch464 = 0;
+    p->modeChangePending = 0;
     p->heading = 0;
     Player_EmitQueuedEffects(p);
     p->collider.flags |= 4;

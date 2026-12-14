@@ -28,7 +28,7 @@ void Player_UpdateSpiralTrailAction(struct Player *p)
     }
     Player_SetStatusBits(&p->statusFlags, 0x100000);
     if ((p->tetherFrame & 7) >= 7 - (p->tetherFrame >> 2)) {
-        Player_AddControlFlags(p, 0x41);
+        Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_SHOW_SECONDARY);
         p->animation.position = PlayerCue_Coordinates(p)->position;
     }
     Player_SetAnimation(p, 0x9A, 64, 1);
@@ -40,8 +40,8 @@ void Player_UpdateSpiralTrailAction(struct Player *p)
     if ((p->actionEighteenDuration += 3) > 32)
         p->actionEighteenDuration = 32;
     if (++p->tetherFrame > 31) {
-        p->actionLatch464 = 1;
-        p->actionLatch465 = 1;
+        p->modeChangePending = 1;
+        p->pendingActionMode = 1;
         ActorSequence_Begin(p, 0, 0);
     }
 }
