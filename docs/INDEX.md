@@ -309,6 +309,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/bee-cleanup_2026-11-13.md](../notes/bee-cleanup_2026-11-13.md) | Bee cleanup draft | #monsters #cleanup #bee #volatile | 2 |
 | [notes/bg-layer-arguments_2026-12-12.md](../notes/bg-layer-arguments_2026-12-12.md) | Recovering single-layer display operations | #compiler #matching #phase3 #tooling | 4 |
 | [notes/bk.md](../notes/bk.md) | bk notes (backlog retry, 45 matches) |  | 5 |
+| [notes/boss-vanargand_2026-12-13.md](../notes/boss-vanargand_2026-12-13.md) | boss-vanargand: structures, names and the fight doc for `src/bosses/vanargand/` | #bosses #vanargand #structs #naming #cleanup | 5 |
 | [notes/bouncing-object-active-round9.md](../notes/bouncing-object-active-round9.md) | BouncingBomb_TickActive | #matching #round9b #bouncing-object | 1 |
 | [notes/breakable-prop_2026-10-14.md](../notes/breakable-prop_2026-10-14.md) | Breakable prop, 080515C0–08051A3C | *#particles* | 2 |
 | [notes/bugs10_2026-12-10.md](../notes/bugs10_2026-12-10.md) | bugs10: independent check of L38; queue rows 414-495; first src/player/ units | #bugs #review | 8 |
