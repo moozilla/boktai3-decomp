@@ -3880,9 +3880,9 @@ addr,name,mode,confidence,source,notes
 080C47DC,Golem_AlignChargeTarget,thumb,low,src-alias,snaps the target to the cell center on the longer axis and faces it by quadrant
 080C49BC,SceneActorControl_RefreshMotionRoute,thumb,low,src-alias,
 080C4A9C,Golem_RestoreRoute,thumb,low,src-alias,
-080C4CFC,SceneActorRoute_CommitReachableDestination,thumb,low,src-alias,
-080C4DBC,SceneActorRoute_SetReachableDestination,thumb,low,src-alias,
-080C4E8C,Skeleton_TryTriggerAction,thumb,low,src-alias,
+080C4CFC,Golem_StoreTargetDestination,thumb,low,src-alias,
+080C4DBC,Golem_SetReachableDestination,thumb,low,src-alias,
+080C4E8C,Golem_TrackTargetDestination,thumb,low,src-alias,
 080C4EF0,Golem_ResetIdleControl,thumb,low,src-alias,
 080C4F80,Golem_InitAnimationProfile,thumb,low,src-alias,Finds or adds profile type three and stores its identifier in the animation profile field
 080C4F9C,Golem_ResetCombatState,thumb,low,src-alias,
@@ -3890,7 +3890,7 @@ addr,name,mode,confidence,source,notes
 080C5170,SceneActor_AccelerateForTerrain,thumb,low,src-alias,
 080C5234,Golem_InvokeEnabledBehavior,thumb,low,src-alias,Invokes the callback at 0x26C when flag 0x100 permits it and returns its byte result
 080C5264,Skeleton_LookupAnimationEntry,thumb,low,src-alias,
-080C52BC,Skeleton_ClearPendingFlag,thumb,low,src-alias,
+080C52BC,Golem_ClearDestinationFlag,thumb,low,src-alias,
 080C5314,Golem_InitColliders,thumb,low,src-alias,Initializes body and attack collision volumes with their respective callbacks
 080C53A8,Golem_UpdateAttackProperties,thumb,low,src-alias,
 080C553C,Golem_OnAttackCollision,thumb,low,src-alias,

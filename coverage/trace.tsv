@@ -3878,9 +3878,9 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 080C47DC	080C47DC	original	src/monsters/golem/golem_main.c	Golem_AlignChargeTarget	none
 080C49BC	080C49BC	original	src/monsters/golem/golem_main.c	SceneActorControl_RefreshMotionRoute	none
 080C4A9C	080C4A9C	original	src/monsters/golem/golem_main.c	Golem_RestoreRoute	none
-080C4CFC	080C4CFC	original	src/monsters/golem/golem_main.c	SceneActorRoute_CommitReachableDestination	none
-080C4DBC	080C4DBC	original	src/monsters/golem/golem_main.c	SceneActorRoute_SetReachableDestination	none
-080C4E8C	080C4E8C	original	src/monsters/golem/golem_main.c	Skeleton_TryTriggerAction	none
+080C4CFC	080C4CFC	original	src/monsters/golem/golem_main.c	Golem_StoreTargetDestination	none
+080C4DBC	080C4DBC	original	src/monsters/golem/golem_main.c	Golem_SetReachableDestination	none
+080C4E8C	080C4E8C	original	src/monsters/golem/golem_main.c	Golem_TrackTargetDestination	none
 080C4EF0	080C4EF0	original	src/monsters/golem/golem_main.c	Golem_ResetIdleControl	none
 080C4F80	080C4F80	original	src/monsters/golem/golem_main.c	Golem_InitAnimationProfile	none
 080C4F9C	080C4F9C	original	src/monsters/golem/golem_main.c	Golem_ResetCombatState	none
@@ -3888,7 +3888,7 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 080C5170	080C5170	original	src/monsters/golem/golem_main.c	SceneActor_AccelerateForTerrain	none
 080C5234	080C5234	original	src/monsters/golem/golem_main.c	Golem_InvokeEnabledBehavior	none
 080C5264	080C5264	original	src/monsters/golem/golem_main.c	Skeleton_LookupAnimationEntry	none
-080C52BC	080C52BC	original	src/monsters/golem/golem_main.c	Skeleton_ClearPendingFlag	none
+080C52BC	080C52BC	original	src/monsters/golem/golem_main.c	Golem_ClearDestinationFlag	none
 080C5314	080C5314	original	src/monsters/golem/golem_main.c	Golem_InitColliders	none
 080C53A8	080C53A8	original	src/monsters/golem/golem_main.c	Golem_UpdateAttackProperties	none
 080C553C	080C553C	original	src/monsters/golem/golem_main.c	Golem_OnAttackCollision	none

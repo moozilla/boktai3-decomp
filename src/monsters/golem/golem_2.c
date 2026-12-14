@@ -123,7 +123,7 @@ void Golem_UpdateDefeat(struct ChaseActor *actor)
     SceneActorPlacement_PlayCategoryEventSound(actor);
 }
 
-void SceneActorRoute_CommitReachableDestination(void *);
+void Golem_StoreTargetDestination(void *);
 
 /* This class's own copies of the shared chase inlines it compiles differently. */
 
@@ -305,7 +305,7 @@ static inline void Golem_SetTypedState(struct ChaseActor *actor, u32 state, u32 
 
 static inline void GolemReaction_SetBodyFlags(struct Golem *body, u32 flags)
 {
-    body->flags628 |= flags;
+    body->golemFlags |= flags;
 }
 
 static inline void GolemReaction_LatchHitReact(void *object)
@@ -405,8 +405,8 @@ s32 Golem_UpdateHitReaction(struct ChaseActor *actor)
             return 1;
         }
         if (actor->base.tracking.target) {
-            SceneActorRoute_CommitReachableDestination(actor);
-            body->routeDelay = 120;
+            Golem_StoreTargetDestination(actor);
+            body->stamina = 120;
         }
         SceneActorChase_ClearMotionFlags(actor, 0x20);
         return 0;
@@ -534,9 +534,9 @@ static void *sGolemAltBehaviorHandlers[] = {
 
 void Camera_RequestShake(u32);
 
-void Skeleton_TryTriggerAction(void *);
+void Golem_TrackTargetDestination(void *);
 
-void Skeleton_ClearPendingFlag(void *);
+void Golem_ClearDestinationFlag(void *);
 
 void Golem_UpdateAttackProperties(void *);
 
@@ -552,14 +552,14 @@ s32 Golem_TickFacingQuadrant(struct Golem *a)
     u32 quadrant;
     u32 mask;
     if (!SceneActor_ActionsBlocked(a)) {
-        if (state->countdown626)
-            state->countdown626--;
+        if (state->countdown)
+            state->countdown--;
     }
     quadrant = (body->direction + 0x60) >> 6;
     mask = 3;
     mask &= quadrant;
-    a->field68C = mask;
-    a->savedDirection690 = a->direction68E;
+    a->facingQuadrant = mask;
+    a->previousHeading = a->chargeHeading;
     return 1;
 }
 
@@ -572,8 +572,8 @@ s32 Golem_UpdateEffectsAndContacts(struct Golem *actor)
             state->shakeTimer--;
         }
     }
-    Skeleton_TryTriggerAction(actor);
-    Skeleton_ClearPendingFlag(actor);
+    Golem_TrackTargetDestination(actor);
+    Golem_ClearDestinationFlag(actor);
     Golem_UpdateAttackProperties(actor);
     return 1;
 }
