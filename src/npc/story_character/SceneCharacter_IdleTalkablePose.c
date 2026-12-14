@@ -48,9 +48,9 @@ void SceneCharacter_IdleTalkablePose(void *context, struct SceneActor *p)
         }
         Actor_PlayAnimationEntry(p, animation, 1, 0, 4);
     }
-    SceneActor_SetFlags(p, 0x1000);
+    SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_SOLID);
     if ((u8)Callback_InvokeActor(p, p->query) != 1 &&
         SceneCharacter_IsTargetNearAndFacing(context, p, 0)) {
-        SceneActor_SetFlags(p, 0x800);
+        SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_TALKABLE);
     }
 }

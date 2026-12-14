@@ -23,7 +23,7 @@ void Kuro_UpdateArcMove(void *ctx, struct SceneActor *actor)
         position->y = tag->startY;
         position->z = tag->startZ;
     }
-    SceneActor_SetFlags(actor, 0x400);
+    SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_FREE_HEIGHT);
     switch (tag->phase) {
         case 0: {
             s32 dx, dz, height;

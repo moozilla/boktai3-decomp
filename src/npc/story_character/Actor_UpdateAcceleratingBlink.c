@@ -10,6 +10,6 @@ u32 Actor_UpdateAcceleratingBlink(struct SceneActor *p, s32 b, s32 c)
             break;
     }
     if ((n & 1) == 0)
-        SceneActor_SetFlags(p, 0x100);
+        SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_HIDDEN);
     return 0;
 }

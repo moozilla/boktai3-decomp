@@ -52,9 +52,9 @@ void PhantomSabata_HoverBob(u32 context, struct SceneActor *p, u32 ticks)
         Actor_PlayAnimationEntry(p, animation, 1, 0, 4);
         CpuSet(gPaletteBankData + 0x5C0, (u8 *)p + 0x1CC, 0x04000008);
     }
-    SceneActor_SetFlags(p, 0x400);
+    SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_FREE_HEIGHT);
     ((struct ContactPosition *)p->drawable.sequence.position)->y +=
         0x80 + (Math_ShiftTowardZero(gSineTable[(ticks << 2) & 0xFF] << 4, 12));
     if (ticks & 0x10)
-        SceneActor_SetFlags(p, 0x100);
+        SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_HIDDEN);
 }

@@ -3,7 +3,7 @@
 s32 ScalarApproach_StepSixteenth(s32, s32);
 void Trinity_DriftUp(u32 a, struct SceneActor *p)
 {
-    SceneActor_SetFlags(p, 0x400);
+    SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_FREE_HEIGHT);
     if (p->animationEntered) {
         u32 r1;
         p->animationEntered = 0;

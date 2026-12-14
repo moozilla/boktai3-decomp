@@ -46,7 +46,7 @@ int Actor_UpdateMovementAnimationAndEffects(void *unused, struct SceneActor *act
     struct SceneActorBody *body = &actor->body;
     void *drawable = &actor->drawable.common.kind;
     Obj_StepPosition(body);
-    if (!SceneActor_TestFlags(actor, 0x400)) {
+    if (!SceneActor_TestFlags(actor, SCENE_ACTOR_FLAG_FREE_HEIGHT)) {
         struct ContactPosition *pos = &body->position;
         int x = pos->x >> 8, z = pos->z >> 8;
         int index, slope, height;
@@ -106,12 +106,12 @@ int Actor_UpdateVisibilityAndShadow(void *unused, struct SceneActor *actor)
     actor->positionLink.id = actor->body.id;
     actor->positionLink.position = &actor->body.position;
     Trap_UpdateProbeContacts(&actor->positionLink.id);
-    if (SceneActor_TestFlags(actor, 0x100)) {
+    if (SceneActor_TestFlags(actor, SCENE_ACTOR_FLAG_HIDDEN)) {
         DisplayAnimation_SetFlags(&actor->drawable.common.kind, 1);
         result = Actor_DisableShadow(actor);
     } else {
         DisplayAnimation_ClearFlags(&actor->drawable.common.kind, 1);
-        if (SceneActor_TestFlags(actor, 0x200))
+        if (SceneActor_TestFlags(actor, SCENE_ACTOR_FLAG_NO_SHADOW))
             result = Actor_DisableShadow(actor);
         else
             result = Actor_EnableShadow(actor);
@@ -362,7 +362,7 @@ void Actor_EmitTowardNearbyActors(struct SceneActorBody *emitter)
     if (!manager || (gEngineFlags & 0x200))
         return;
     for (actor = manager->head; actor; actor = actor->previous) {
-        if (SceneActor_TestFlags(actor, 0x1000)) {
+        if (SceneActor_TestFlags(actor, SCENE_ACTOR_FLAG_SOLID)) {
             struct ContactPosition *position = &actor->body.position;
             struct ContactPosition *origin = &emitter->position;
             s32 dx = origin->x - position->x;
@@ -426,7 +426,7 @@ void Actor_UpdateInteractionCue(struct SceneActorManager *manager)
     if (Scene_CanOpenMenu()) {
         s32 best = 1000000;
         for (actor = manager->head; actor; actor = actor->previous) {
-            if (SceneActor_TestFlags(actor, 0x800) && actor->script) {
+            if (SceneActor_TestFlags(actor, SCENE_ACTOR_FLAG_TALKABLE) && actor->script) {
                 struct ContactPosition *position = &actor->body.position;
                 struct ContactPosition *target = manager->target;
                 s32 x = target->x - position->x;
@@ -442,7 +442,7 @@ void Actor_UpdateInteractionCue(struct SceneActorManager *manager)
     if (nearest && !pressed) {
 
         for (actor = manager->head; actor; actor = actor->previous) {
-            if (actor == nearest && !(SceneActor_TestFlags(nearest, 0x2000))) {
+            if (actor == nearest && !(SceneActor_TestFlags(nearest, SCENE_ACTOR_FLAG_NO_TALK_CUE))) {
                 if (!nearest->flashing) {
                     Actor_SetAttachmentEffect(nearest, nearest->interaction.cues[kind], 180, 180);
                     nearest->flashing = 1;
@@ -765,7 +765,7 @@ void Actor_UpdateTurnToAngle(void *unused, struct SceneActor *actor)
         actor->finished = 0;
         Actor_PlayAnimationEntry(actor, 2, 1, 0, 4);
     }
-    SceneActor_SetFlags(actor, 0x1000);
+    SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_SOLID);
     if ((u8)actor->query(actor) != 1) {
         s8 angle = actor->body.direction;
         s32 delta = (s8)(actor->targetAngle - angle);
@@ -883,13 +883,13 @@ void Actor_OnRisingFadeUpdate(void *unused, struct SceneActor *actor, int ticks)
                      << 8;
             ((struct ContactPosition *)actor->drawable.common.position)->y = height + b;
             if (ticks > 7) {
-                SceneActor_SetFlags(actor, 0x100);
+                SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_HIDDEN);
                 actor->animationPhase++;
             }
             break;
         case 2:
             actor->finished = 1;
-            SceneActor_SetFlags(actor, 0x100);
+            SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_HIDDEN);
             DisplayAnimation_ClearFlags(&actor->drawable.common.kind, 2);
             break;
     }
@@ -931,7 +931,7 @@ void Actor_OnPathFollowUpdate(void *unused, struct SceneActor *actor)
         actor->routeProgress = 0;
         actor->routeStepFinished = 0;
     }
-    SceneActor_SetFlags(actor, 0x1000);
+    SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_SOLID);
     if ((u8)actor->query(actor) != 1) {
         if (actor->routeStepFinished == 0) {
             if (drawable->common.kind == 2) {
@@ -1011,7 +1011,7 @@ void Actor_UpdateTargetFacing(struct SceneActorManager *manager, struct SceneAct
         }
     } else
         Actor_PlayAnimationEntry(actor, 0, 1, 0, 1);
-    SceneActor_SetFlags(actor, 0x1000);
+    SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_SOLID);
     if ((u8)actor->query(actor) != 1) {
         struct ContactPosition *target = manager->target;
         s32 radius = actor->interactionRange;
@@ -1028,7 +1028,7 @@ void Actor_UpdateTargetFacing(struct SceneActorManager *manager, struct SceneAct
             s32 behind = actor->body.direction + 128;
             u8 opposite = facing - behind;
             if (Ghoul_Abs((s8)delta) <= 63 && Ghoul_Abs((s8)opposite) <= 31)
-                SceneActor_SetFlags(actor, 0x800);
+                SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_TALKABLE);
         }
     }
 }
@@ -1067,7 +1067,7 @@ void Actor_UpdateNavigationWalk(void *unused, struct SceneActor *actor)
         actor->probeReady = 0;
         Actor_SetAttachmentEffect(actor, 0, 0, 0);
     }
-    SceneActor_SetFlags(actor, 0x1000);
+    SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_SOLID);
     if ((u8)actor->query(actor) != 1) {
         struct ContactPosition *pos = &actor->body.position;
         struct ContactPosition *current = &actor->probe.current;
@@ -1118,7 +1118,7 @@ void Actor_UpdateNavigationStep(void *unused, struct SceneActor *actor)
         Terrain_ApplyBlocked(probe, &actor->body.position, &actor->destination);
         actor->probeReady = 1;
     }
-    SceneActor_SetFlags(actor, 0x1000);
+    SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_SOLID);
     if ((u8)actor->query(actor) != 1) {
         struct ContactPosition *pos = &actor->body.position;
         struct ContactPosition *current = &actor->probe.current;
@@ -1172,7 +1172,7 @@ void SceneActorAnimation_UpdateRouteWalk(void *unused, struct SceneActor *actor)
             actor, Math_Atan2(probe->target.x - body->position.x, target->z - pos->z));
         Actor_PlayAnimationEntry(actor, 1, 1, 0, 4);
     }
-    SceneActor_SetFlags(actor, 0x1000);
+    SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_SOLID);
     if ((u8)actor->query(actor) != 1) {
         struct ContactPosition *pos = &actor->body.position;
         struct ContactPosition *current = &actor->probe.current;

@@ -97,11 +97,6 @@ static inline u32 TurnAnimation(u8 kind)
     return r;
 }
 
-static inline void SetDisplayFlag(struct SceneActor *p, u32 mask)
-{
-    p->flags = mask | p->flags;
-}
-
 /* Turn toward the tracked player and select the attachment on state entry. */
 void SceneCharacter_IdleFaceTarget(struct SceneActorManager *ctx, struct SceneActor *p)
 {
@@ -134,9 +129,9 @@ void SceneCharacter_IdleFaceTarget(struct SceneActorManager *ctx, struct SceneAc
     } else {
         Actor_PlayAnimationEntry(p, TurnAnimation(p->kind), 1, 0, 1);
     }
-    SetDisplayFlag(p, 0x1000);
+    SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_SOLID);
     if ((u8)Callback_InvokeActor(p, p->query) != 1 &&
         SceneCharacter_IsTargetNearAndFacing(ctx, p, 0)) {
-        SetDisplayFlag(p, 0x800);
+        SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_TALKABLE);
     }
 }

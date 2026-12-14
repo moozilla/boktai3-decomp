@@ -103,8 +103,8 @@ void StoryCharacter_StartKind5Animation9AndAttach(struct SceneActorManager *ctx,
     }
 
     if (SceneCharacter_IsTargetNearAndFacing(ctx, p, 0))
-        SceneActor_SetFlags(p, 0x2800);
-    SceneActor_SetFlags(p, 0x1000);
+        SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_TALKABLE | SCENE_ACTOR_FLAG_NO_TALK_CUE);
+    SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_SOLID);
 
     mask = a2 & 0x3f;
     if (mask == 0)

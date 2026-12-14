@@ -42,5 +42,5 @@ void Actor_UpdateKindTwentyPairEntryFour(u32 a, struct SceneActor *p)
         }
         Actor_PlayAnimationEntry(p, r, 1, 0, 4);
     }
-    SceneActor_SetFlags(p, 0x1000);
+    SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_SOLID);
 }

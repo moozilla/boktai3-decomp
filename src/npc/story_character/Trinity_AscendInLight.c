@@ -23,7 +23,7 @@ static inline s32 Interpolate(s32 start, s32 end, s32 tick, s32 duration)
 void Trinity_AscendInLight(u32 a, struct SceneActor *p, s32 a2)
 {
     struct SceneCharacterTrinityWork *trinity = &p->work.trinity;
-    SceneActor_SetFlags(p, 0x400);
+    SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_FREE_HEIGHT);
     if (p->animationEntered) {
         u32 animId;
         p->animationEntered = 0;
@@ -78,11 +78,11 @@ void Trinity_AscendInLight(u32 a, struct SceneActor *p, s32 a2)
                 DisplayAnimation_ClearFlags(&p->drawable.common, 2);
                 SunOrb_BeginSlotContraction(trinity->orb);
                 p->animationPhase++;
-                SceneActor_SetFlags(p, 0x100);
+                SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_HIDDEN);
             }
             break;
         case 1:
-            SceneActor_SetFlags(p, 0x100);
+            SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_HIDDEN);
             p->finished = 1;
             break;
     }

@@ -9,7 +9,7 @@ void SceneCharacter_UpdateAcceleratingBlink(void *context, struct SceneActor *ac
         actor->ticks = 0x10;
     }
     if (Actor_UpdateAcceleratingBlink(actor, tick, 0x10)) {
-        SceneActor_SetFlags(actor, 0x100);
+        SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_HIDDEN);
         actor->finished = 1;
     }
 }

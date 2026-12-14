@@ -215,8 +215,17 @@ struct SceneActor {
 
 typedef char SceneActorSizeCheck[sizeof(struct SceneActor) == 0x384 ? 1 : -1];
 
-/* Actor flags (0x100 hides the drawable, 0x200 drops the shadow, 0x1000 marks a navigation
- * step taken this frame, 0x2000 blocks attachment effects). */
+/* Per-frame actor flags: callbacks[2] clears them (StoryCharacter_OnUpdateState and the
+ * scene character's update) and the motion sets the ones it wants every frame. */
+enum SceneActorFlag {
+    SCENE_ACTOR_FLAG_HIDDEN = 0x100,       /* the drawable and shadow are hidden this frame (blinks) */
+    SCENE_ACTOR_FLAG_NO_SHADOW = 0x200,
+    SCENE_ACTOR_FLAG_FREE_HEIGHT = 0x400,  /* Actor_UpdateMovementAnimationAndEffects keeps y off the terrain */
+    SCENE_ACTOR_FLAG_TALKABLE = 0x800,     /* the nearest talkable actor with a script shows a cue; A runs it */
+    SCENE_ACTOR_FLAG_SOLID = 0x1000,       /* Actor_EmitTowardNearbyActors pushes bodies out to 100 units */
+    SCENE_ACTOR_FLAG_NO_TALK_CUE = 0x2000  /* talkable, but no cue over the head */
+};
+
 static inline void SceneActor_SetFlags(struct SceneActor *actor, u32 mask)
 {
     actor->flags |= mask;

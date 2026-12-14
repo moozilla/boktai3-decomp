@@ -58,7 +58,7 @@ void Trinity_KnockedDown(void *ctx, struct SceneActor *npc, s32 tick)
         trinity->dropHeight = 300;
         npc->animationPhase = 0;
     }
-    SceneActor_SetFlags(npc, 0x400);
+    SceneActor_SetFlags(npc, SCENE_ACTOR_FLAG_FREE_HEIGHT);
     switch (npc->animationPhase) {
         case 0:
             if (npc->stateFrame > 3) {

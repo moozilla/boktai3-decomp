@@ -11,7 +11,7 @@ void SceneCharacter_UpdateContinuousBlink(void *context, struct SceneActor *acto
         actor->ticks = 0x10;
     }
     if (actor->animationPhase & 1)
-        SceneActor_SetFlags(actor, 0x100);
+        SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_HIDDEN);
     t = actor->ticks;
     if (t) {
         t--;

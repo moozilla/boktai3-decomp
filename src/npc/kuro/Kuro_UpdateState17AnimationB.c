@@ -18,7 +18,7 @@ void Kuro_UpdateState17AnimationB(void *unused, struct SceneActor *actor, s32 ti
         Anim_Step(&actor->drawable.common.resource.keyframes.sprite,
                   &actor->drawable.common.resource.keyframes.resource);
     }
-    SceneActor_SetFlags(actor, 0x800);
+    SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_TALKABLE);
     if (DisplayAnimation_TestFinished(&actor->drawable.common))
         actor->finished = 1;
     if (tag->attachmentEnabled && tick > 0) {

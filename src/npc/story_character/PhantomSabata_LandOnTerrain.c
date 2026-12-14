@@ -24,7 +24,7 @@ void PhantomSabata_LandOnTerrain(void *context, struct SceneActor *actor, s32 ti
     }
     switch (actor->animationPhase) {
         case 0:
-            SceneActor_SetFlags(actor, 0x400);
+            SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_FREE_HEIGHT);
             if (pos->y >= height) {
                 pos->y--;
             } else {
