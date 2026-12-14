@@ -80,7 +80,7 @@ a real console.
 | I1 | `Sword_InitAttackComponents`, `Otenko_CreateFromScript`, `Mummy_InitCollision`, `AnimSprite_InitLinked` | 080F6F90 | uninitialized struct padding | yes | none: no reader |
 | I2 | `CountAi_Dash` | 08023FE8 | uninitialized grab-box heights | yes (inferred) | none: only x and z are compared |
 | I3 | `Dog_UpdateCollisionBounds` | 080DEA7C | wide attack collider has an uninitialized vertical extent | yes (inferred from the trail attack replay) | unknown |
-| I4 | `ActorPhase_UpdateTimedFlicker`, `ActorPhase_UpdateReverseFlicker` | 080F7868 | Axe flicker toggles an uninitialized flag | yes (inferred from ordinary forward flicker) | none: palette only |
+| I4 | `Axe_UpdateTwinAppear`, `Axe_UpdateTwinFlash` | 080F7868 | Axe flicker toggles an uninitialized flag | yes (inferred from ordinary forward flicker) | none: palette only |
 | I5 | `VanargandHead_InitFromScript` | 081F1C2C | the registered body copies unset stack coordinates | yes (verified in scene 6322) | target metrics use inherited coordinates |
 | I6 | `DamageController_Update` | 0800C878 | hit and defeat scripts get an unbuilt argument descriptor | no (no shipped script creates actor 55C2) | unknown |
 | I7 | `SceneActorAttachment_SelectOffsets` | 0807C644 | the Spider's "gave up the chase" bubble gets unset stack offsets (z = a code address, staged); two shared reaction handlers do the same for the Spider, Octopus, Ivy and Axe | unknown (not replayed for any of them); Slime and Tentacle no (behavior 9 never entered) | none: cosmetic |
@@ -119,7 +119,7 @@ a real console.
 | D33 | `Vorn_UpdateRestAnimation` | 080AFBF4 | the initialized retry count cannot become positive | no (retry branch) | none |
 | D34 | `Mummy_TryDirectPursuit` | 080D6608 | same-cell route request follows a same-cell early return | no (second branch) | none |
 | D35 | `SceneActorTarget_FindNearbyPlayer`, `SceneActor_FindNearbyPlayerTarget` | 080EC024 | player scan loop can only inspect slot zero | unknown (single-player: no effect; link play needs a peer) | none in single-player; link effect unknown |
-| D36 | `ActorPhase_UpdateAcceleratingTrail`, `Axe_UpdateDamageSpin` | 080F8010 | Axe trail tests for wrap before narrowing the angle | no (wrap sound branch) | none: audio |
+| D36 | `Axe_UpdateTwinSpinAway`, `Axe_UpdateDamageSpin` | 080F8010 | Axe trail tests for wrap before narrowing the angle | no (wrap sound branch) | none: audio |
 | D37 | `Sabata_UpdatePresentation` | 0817F9C0 | constant palette selector makes three restore branches unreachable | no (three alternative banks) | none: cosmetic |
 | D38 | `Armor_UpdatePartOrbit` | 0818CB30 | the orbit timer can only select the lunge | no (wave and spinning transitions) | none |
 | D39 | `Hresvelgr_UpdateTetherSequence` | 0819D84C | the tether action skips the animation in state 3 | no (state 3) | none |
@@ -807,7 +807,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   inherited GBA value explicitly under `UBFIX` once the relevant stack
   states have been measured. No exploit is known.
 
-### I4. `ActorPhase_UpdateTimedFlicker` (080F7868) and `ActorPhase_UpdateReverseFlicker` (080F815C): Axe flicker reads an unset local flag
+### I4. `Axe_UpdateTwinAppear` (080F7868) and `Axe_UpdateTwinFlash` (080F815C): Axe flicker reads an unset local flag
 
 * **Code.** In `src/monsters/axe/axe_contact.c` and
   `src/monsters/axe/actor_phase.c`, each update passes the address of
@@ -821,7 +821,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   loads the unset word at 080FC4C0 before writing the toggle. The initial
   stack bit has not been measured.
 * **Reachable.** The normal `pilot-axe-3998-fight` replay reaches the
-  forward control and its timer. `SceneActor_AdvanceOffsetApproach`
+  forward control and its timer. `Axe_UpdateTwinSplit`
   installs the forward control with elapsed frame zero. The reverse
   controller is also installed by Axe attack exits, though its execution
   was not verified in a normal replay.
@@ -1491,7 +1491,7 @@ sentinel.
 * **Port and potential.** Preserve selection from slot zero. There is no
   single-player effect; the link effect is unknown.
 
-### D36. `ActorPhase_UpdateAcceleratingTrail` (080F8010) and `Axe_UpdateDamageSpin` (080F9974): the trail's rotation cue never plays
+### D36. `Axe_UpdateTwinSpinAway` (080F8010) and `Axe_UpdateDamageSpin` (080F9974): the trail's rotation cue never plays
 
 * **Code.** In `src/monsters/axe/actor_phase.c` and
   `src/monsters/axe/axe.c`, the trail subtracts an unsigned byte speed

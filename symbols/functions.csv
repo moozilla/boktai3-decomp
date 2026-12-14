@@ -4309,28 +4309,28 @@ addr,name,mode,confidence,source,notes
 080F7458,Sword_InitializeFromScript,thumb,low,src-alias,
 080F752C,Sword_Create,thumb,medium,gcl-name,name from GCL key DB8D ソード (Sword); registry callback
 080F757C,Axe_OnSecondaryColliderContact,thumb,low,src-alias,Empty contact callback installed on the secondary collider group during axe setup
-080F7580,Axe_LatchColliderContact,thumb,low,src-alias,
+080F7580,Axe_OnTwinBodyContact,thumb,low,src-alias,
 080F75BC,Axe_OnAttackColliderContact,thumb,low,src-alias,Empty contact callback shared by collider groups configured during axe attack setup; attack role tentative
 080F75C0,Axe_OnBodyContact,thumb,medium,disasm,Body collider callback records the first response and disables the active collider banks before reverse flicker when armed with timer above two
-080F7714,SceneActor_AdvanceOffsetApproach,thumb,low,src-alias,
-080F7868,ActorPhase_UpdateTimedFlicker,thumb,low,src-alias,
-080F79A8,Axe_UpdateOrbitAttack,thumb,low,src-alias,Updates paired orbit positions and timed radius or heading changes; disables collider banks before reverse flicker
-080F8010,ActorPhase_UpdateAcceleratingTrail,thumb,low,src-alias,
-080F815C,ActorPhase_UpdateReverseFlicker,thumb,low,src-alias,
-080F8244,ActorPhase_UpdateReverseFlickerExit,thumb,low,src-alias,blinks aux sprite until expired then releases it and switches to rotation reset phase 0x34
-080F82E8,ActorPhase_UpdateSpriteCollapse,thumb,low,src-alias,
-080F83FC,ActorPhase_WaitBeforeRelocation,thumb,low,src-alias,
-080F84D4,ActorPhase_UpdateSpriteRestore,thumb,low,src-alias,
+080F7714,Axe_UpdateTwinSplit,thumb,low,src-alias,
+080F7868,Axe_UpdateTwinAppear,thumb,low,src-alias,
+080F79A8,Axe_UpdateTwinOrbit,thumb,low,src-alias,Updates paired orbit positions and timed radius or heading changes; disables collider banks before reverse flicker
+080F8010,Axe_UpdateTwinSpinAway,thumb,low,src-alias,
+080F815C,Axe_UpdateTwinFlash,thumb,low,src-alias,
+080F8244,Axe_UpdateTwinBlinkOut,thumb,low,src-alias,blinks aux sprite until expired then releases it and switches to rotation reset phase 0x34
+080F82E8,Axe_UpdateVanish,thumb,low,src-alias,
+080F83FC,Axe_WaitToRelocate,thumb,low,src-alias,
+080F84D4,Axe_UpdateReappear,thumb,low,src-alias,
 080F85B0,Axe_UpdateTrailFadeIn,thumb,low,src-alias,
 080F8648,Axe_UpdateReturningTrail,thumb,low,src-alias,
-080F8A14,SceneActorControl_SettleRotation,thumb,low,src-alias,
+080F8A14,Axe_SettleRotation,thumb,low,src-alias,
 080F8AD8,Axe_UpdateFadeOut,thumb,low,src-alias,
-080F8B38,SceneActorControl_TiltRotation,thumb,low,src-alias,
-080F8C40,SceneActorControl_RecoverRotation,thumb,low,src-alias,
-080F8D9C,SceneActorControl_FinishRotation,thumb,low,src-alias,
+080F8B38,Axe_TiltRotation,thumb,low,src-alias,
+080F8C40,Axe_RecoverRotation,thumb,low,src-alias,
+080F8D9C,Axe_FinishRotation,thumb,low,src-alias,
 080F8E68,Axe_UpdateTargetWindup,thumb,low,src-alias,
 080F8FFC,Axe_UpdateTargetLunge,thumb,low,src-alias,
-080F92AC,SceneActorControl_ResetRotation,thumb,low,src-alias,
+080F92AC,Axe_ResetRotation,thumb,low,src-alias,
 080F9374,Axe_OnAnimationReset,thumb,low,src-alias,Callback consumes the pending flag at offset 0x2B2 and selects animation profile entry 1
 080F93A4,Axe_BeginProfileEntry,thumb,low,src-alias,
 080F93E0,Axe_UpdateTurnAnimation,thumb,low,src-alias,
@@ -4340,19 +4340,19 @@ addr,name,mode,confidence,source,notes
 080F9B60,Axe_ReleaseAndIdle,thumb,low,src-alias,
 080F9BE4,Axe_UpdateDefeat,thumb,low,src-alias,permuter CpuSet arg-order wrapper
 080F9FB8,Axe_UpdatePursuit,thumb,low,src-alias,
-080FA214,SceneActorControl_ApplyDampedMotion,thumb,low,src-alias,
+080FA214,Axe_Drift,thumb,low,src-alias,
 080FA32C,Axe_UpdateHealthPacedMotion,thumb,low,src-alias,
 080FA540,Axe_UpdateCollapsePhase,thumb,low,src-alias,
-080FA670,SceneActorControl_UpdatePausePhase,thumb,low,src-alias,
+080FA670,Axe_Hover,thumb,low,src-alias,
 080FA744,Axe_InitMotionTable,thumb,low,src-alias,Assigns the fixed table at actor offset 0x284; motion table interpretation is tentative
-080FA754,SceneActorControl_UpdateHoverHeight,thumb,low,src-alias,
+080FA754,Axe_UpdateHoverHeight,thumb,low,src-alias,
 080FA7D0,Axe_SelectRandomRoutePoint,thumb,low,src-alias,Chooses a random route point different from the previous selection and resets its cursor
 080FA830,Axe_InitColliders,thumb,low,src-alias,
 080FAA1C,Axe_GetActorCategory,thumb,low,src-alias,Actor callback returning constant category four; category meaning is tentative
 080FAA20,Axe_SetMovementEndpoints,thumb,low,src-alias,Copies current and target positions into movement state and clears its timer
 080FAA5C,Axe_StepCurveMotion,thumb,low,src-alias,
 080FAC14,Axe_InitProfile,thumb,low,src-alias,Finds or adds profile zero for the actor type and stores its handle
-080FAC30,SceneActorControl_InitializeHoverState,thumb,low,src-alias,
+080FAC30,Axe_InitHoverState,thumb,low,src-alias,
 080FACFC,Axe_ResetMovementFlags,thumb,low,src-alias,Sets an actor control flag and clears movement-related flags; interpretation is tentative
 080FAD3C,Axe_GetDirectionalFrame,thumb,low,src-alias,Converts an angle into a folded five-frame direction index and mirror flag
 080FAD64,Axe_BeginMoveToPosition,thumb,low,src-alias,Stores movement endpoints and resets movement state while facing the destination
@@ -4364,55 +4364,55 @@ addr,name,mode,confidence,source,notes
 080FB1DC,Axe_InitRoutePointHistory,thumb,low,src-alias,Marks three recent route point slots unused and resets the insertion index
 080FB214,Axe_RecordRoutePoint,thumb,low,src-alias,Appends a route point index to the three-entry circular history
 080FB248,Axe_IsRoutePointRecent,thumb,low,src-alias,Tests whether a route point index appears in the three-entry history
-080FB27C,SceneActorControl_CanAdvanceHover,thumb,low,src-alias,
+080FB27C,Axe_CanAdvanceHover,thumb,low,src-alias,
 080FB308,Axe_OnReaction,thumb,low,src-alias,Empty actor reaction callback; precise event interpretation is tentative
-080FB30C,Axe_UpdateAttackFlashFade,thumb,low,src-alias,
-080FB4EC,Axe_UpdatePaletteFade,thumb,low,src-alias,
+080FB30C,Axe_UpdateAttackFlash,thumb,low,src-alias,
+080FB4EC,Axe_UpdatePulseFlash,thumb,low,src-alias,
 080FB620,Axe_BeginPaletteTransition,thumb,low,src-alias,
 080FB744,Axe_UpdatePaletteTransition,thumb,low,src-alias,Advances palette interpolation and binds the current palette when permitted by actor flags.
 080FB8E8,Axe_InitEffectPalettes,thumb,low,src-alias,
-080FB938,Axe_SetAuxiliarySpriteResource,thumb,low,src-alias,Assigns the same resource pointer to all four auxiliary sprites
-080FB958,Axe_SetAuxiliarySpriteRenderState,thumb,low,src-alias,Sets the same word and halfword rendering fields on all four auxiliary sprites
-080FB984,SpriteGroup_InitAnimatedSprites,thumb,low,src-alias,
+080FB938,Axe_BindTrailPalette,thumb,low,src-alias,Assigns the same resource pointer to all four auxiliary sprites
+080FB958,Axe_SetTrailPalette,thumb,low,src-alias,Sets the same word and halfword rendering fields on all four auxiliary sprites
+080FB984,Axe_InitTrailSprites,thumb,low,src-alias,
 080FBA38,Axe_EmitMotionTrail,thumb,low,src-alias,
-080FBC84,ActorPhase_EmitTrailSprite,thumb,low,src-alias,
-080FBEDC,Axe_TickAuxiliarySpriteTimers,thumb,low,src-alias,Counts down each auxiliary sprite timer and sets bit 0 of its flags when it expires
-080FBF20,Axe_RemoveAuxiliarySprites,thumb,low,src-alias,Removes each active sprite in the four-entry auxiliary sprite array
-080FBF4C,ActorPhase_SelectDistantWaypoint,thumb,low,src-alias,
+080FBC84,Axe_EmitTrailSprite,thumb,low,src-alias,
+080FBEDC,Axe_TickTrailLifetimes,thumb,low,src-alias,Counts down each auxiliary sprite timer and sets bit 0 of its flags when it expires
+080FBF20,Axe_RemoveTrailSprites,thumb,low,src-alias,Removes each active sprite in the four-entry auxiliary sprite array
+080FBF4C,Axe_PickRelocationPoint,thumb,low,src-alias,
 080FC094,Axe_SpawnHeadingBurst,thumb,low,src-alias,
 080FC1F8,Axe_SpawnSparks,thumb,low,src-alias,
 080FC3F8,Axe_UpdateScreenShake,thumb,low,src-alias,Requests a screen effect while its countdown remains active; shake interpretation is tentative
-080FC43C,ActorPhase_UpdateReverseFlickerTimer,thumb,low,src-alias,
-080FC498,ActorPhase_UpdateFlicker,thumb,low,src-alias,
+080FC43C,Axe_UpdateFlickerFromLit,thumb,low,src-alias,
+080FC498,Axe_UpdateFlicker,thumb,low,src-alias,
 080FC4F4,Axe_InitAttackTrail,thumb,low,src-alias,
-080FC7F4,Axe_UpdateAttackColliderPositions,thumb,low,src-alias,Positions three pairs of colliders at the stored attack position and refreshes one collider per pair
-080FC844,Axe_ReleaseAuxiliarySprite,thumb,low,src-alias,Removes the auxiliary sprite and its three colliders plus associated resources
-080FC894,Axe_CopyAuxiliaryVector,thumb,low,src-alias,Copies an 8-byte vector into the axe auxiliary state
-080FC8B0,Axe_SetAuxiliarySpriteParameters,thumb,low,src-alias,Stores a halfword and word in the auxiliary sprite; parameter meanings are tentative
-080FC8D4,ActorCollision_InitThreeAuxiliaryAttacks,thumb,low,src-alias,
+080FC7F4,Axe_UpdateTwinColliders,thumb,low,src-alias,Positions three pairs of colliders at the stored attack position and refreshes one collider per pair
+080FC844,Axe_RemoveTwin,thumb,low,src-alias,Removes the auxiliary sprite and its three colliders plus associated resources
+080FC894,Axe_SetTwinPosition,thumb,low,src-alias,Copies an 8-byte vector into the axe auxiliary state
+080FC8B0,Axe_SetTwinPalette,thumb,low,src-alias,Stores a halfword and word in the auxiliary sprite; parameter meanings are tentative
+080FC8D4,Axe_InitTrailColliders,thumb,low,src-alias,
 080FC998,Axe_UpdateTrailColliders,thumb,low,src-alias,
 080FCB3C,Axe_RemoveSecondaryColliders,thumb,low,src-alias,Removes two colliders from the axe auxiliary data
 080FCB64,Axe_UpdateBodyColliders,thumb,low,src-alias,Gate three body/attack collider pairs and rotate their positions along the Axe actor.
 080FCDEC,Axe_FireAttack,thumb,low,src-alias,
-080FD04C,ActorGroup_ReadScriptOptions,thumb,low,src-alias,
+080FD04C,Axe_ReadScriptOptions,thumb,low,src-alias,
 080FD10C,Axe_PrepareUpdate,thumb,low,src-alias,Runs three preparation helpers before the axe state callback
 080FD128,Axe_UpdateEffects,thumb,low,src-alias,Runs six effect and timer helpers after the axe state callback; grouping is provisional
-080FD158,Axe_UpdateFadeOutPhase,thumb,low,src-alias,
-080FD29C,ActorGroup_ResetActivePhase,thumb,low,src-alias,
-080FD334,ActorGroup_BeginMotionPhase,thumb,low,src-alias,
-080FD48C,Axe_UpdateRecoverTimer,thumb,low,src-alias,
-080FD500,SceneActorControl_UpdateControl35Phase,thumb,low,src-alias,
-080FD65C,Axe_UpdateRecoverTimer2,thumb,low,src-alias,
-080FD6D0,ActorGroup_BeginExtendedMotion,thumb,low,src-alias,
-080FD840,SceneActorControl_EndExtendedPhase,thumb,low,src-alias,
-080FD8FC,SceneActorControl_UpdateControl2APhase,thumb,low,src-alias,
+080FD158,Axe_RunSpinAttack,thumb,low,src-alias,
+080FD29C,Axe_EndSpinAttack,thumb,low,src-alias,
+080FD334,Axe_RunSlamAttack,thumb,low,src-alias,
+080FD48C,Axe_EndSlamAttack,thumb,low,src-alias,
+080FD500,Axe_RunLungeAttack,thumb,low,src-alias,
+080FD65C,Axe_EndLungeAttack,thumb,low,src-alias,
+080FD6D0,Axe_RunThrowAttack,thumb,low,src-alias,
+080FD840,Axe_EndThrowAttack,thumb,low,src-alias,
+080FD8FC,Axe_RunTwinAttack,thumb,low,src-alias,
 080FDA44,Axe_FollowDeceleratingRoute,thumb,low,src-alias,
 080FDE98,Axe_FollowAcceleratingRoute,thumb,low,src-alias,
 080FE2DC,Axe_InitActionCallbacks,thumb,low,src-alias,Installs the axe action callback table at offset 0x28C
 080FE2EC,Axe_UpdatePlayerDestinationPhase,thumb,low,src-alias,
 080FE3B0,Axe_UpdateRouteDestinationPhase,thumb,low,src-alias,
 080FE534,Axe_InitEventCallbacks,thumb,low,src-alias,Installs a second callback table at offset 0x288; event role is tentative
-080FE544,SceneActorControl_AdvanceReactionCount,thumb,low,src-alias,
+080FE544,Axe_AdvanceReactionCount,thumb,low,src-alias,
 080FE614,Axe_OnUpdate,thumb,low,src-alias,Axe update callback that prepares data and dispatches the current state before updating effects
 080FE64C,Axe_OnRender,thumb,low,src-alias,Axe callback that binds shared view data and invokes the common actor renderer; render role is tentative
 080FE668,Axe_ReleaseResources,thumb,low,src-alias,Releases axe colliders and sprites plus shared scene actor resources

@@ -2,10 +2,10 @@
  "_about": "Criterion (c) of notes/outcome-audit_2026-12-06.md, judged by reading each recipe's input, its whole reviewed outcome list and the functions it newly credits. pass: the outcome states something the credited play changed; weak: it states a related change (a page, a room reached) but not the effect of the newly credited functions; fail: it states only that a save or room loaded, that time passed, or a state the credited functions did not produce. pending: a new recipe not yet read, no credit until judged. Since 2026-12-09 every notShown list is the stub test's measured not-shown set (docs/DECISIONS.md rows 11-13); verdicts whose reason begins \"Stub test 2026-12-09 (ledger9): not read by a reviewer\" were recorded from measurement alone.",
  "axe-room-intro-transition": [
   "pass",
-  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Staged procedures 3996/3997 and 1440 run on both engines; the Axe moves (z 1264 to 896) and the room ends in scene 1479 with the player gone (presence 3). Not shown: ActorGroup_ResetActivePhase (a phase handler that clears motion flags and resets to phase 3 after a step; nothing sampled distinguishes the reset from a stalled phase, the Axe position samples bracket the motion, not the phase change).",
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Staged procedures 3996/3997 and 1440 run on both engines; the Axe moves (z 1264 to 896) and the room ends in scene 1479 with the player gone (presence 3). Not shown: Axe_EndSpinAttack (a phase handler that clears motion flags and resets to phase 3 after a step; nothing sampled distinguishes the reset from a stalled phase, the Axe position samples bracket the motion, not the phase change).",
   {
    "notShown": [
-    "ActorGroup_ResetActivePhase"
+    "Axe_EndSpinAttack"
    ]
   }
  ],
@@ -3738,7 +3738,7 @@
  ],
  "pilot-axe-fade-attack-cycle": [
   "pass",
-  "Re-review 9 2026-12-09 (wk-rereview9): pilot movie from bank 0029, keys only; input identical to axe-3998-sword-and-orbit through scene entry, then ordinary walking (west wall, then along the Axe row). Observer registry-actor-phase-v1 reads the registry Axe behavior byte, position and health and player life. Sole function ActorGroup_ResetActivePhase: stub changes the projection at poll 32394 (Axe stays in behavior 1). Also measured, not sole (staged/2D30 and the Axe recipes credit them): Axe_UpdateFadeOutPhase and Axe_UpdateFadeOut shown at poll 32277, Axe_PickAttack shown at 32241. Port and ROM agree through the close in a partial ledger (rebuild.py --entry-only --fresh --only), but only with the projection fix on claude/wk-rereview9 (scene actor type read through a host-memory resource pointer); on main as merged the replay differs from the ROM in actors.type. Stubs: stubtest.py pair on the --stub build, every sole function measured."
+  "Re-review 9 2026-12-09 (wk-rereview9): pilot movie from bank 0029, keys only; input identical to axe-3998-sword-and-orbit through scene entry, then ordinary walking (west wall, then along the Axe row). Observer registry-actor-phase-v1 reads the registry Axe behavior byte, position and health and player life. Sole function Axe_EndSpinAttack: stub changes the projection at poll 32394 (Axe stays in behavior 1). Also measured, not sole (staged/2D30 and the Axe recipes credit them): Axe_RunSpinAttack and Axe_UpdateFadeOut shown at poll 32277, Axe_PickAttack shown at 32241. Port and ROM agree through the close in a partial ledger (rebuild.py --entry-only --fresh --only), but only with the projection fix on claude/wk-rereview9 (scene actor type read through a host-memory resource pointer); on main as merged the replay differs from the ROM in actors.type. Stubs: stubtest.py pair on the --stub build, every sole function measured."
  ],
  "pilot-coffin-bike-charge-and-mine-keys": [
   "pass",

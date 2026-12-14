@@ -2,11 +2,11 @@ import fs from 'node:fs';
 
 // Bank 0029 (story 95) on the unchanged battery: axe-3998-sword-and-orbit's controller movie
 // into scene 3998, as axe-3998-fight replays it. There the Axe (the room's only registry entry)
-// picks its fade-out attack (behavior 0, Axe_UpdateFadeOutPhase) instead of the charge
+// picks its fade-out attack (behavior 0, Axe_RunSpinAttack) instead of the charge
 // (behavior 2) when it reaches the player with the player due west of it: Axe_PickAttack takes
 // behavior 0 for a heading within 0x29 of 0xA0. So go round by the west wall, come along the
 // Axe's row from the west toward it. The fade-out ends in the collapse and relocation;
-// behavior 1 (ActorGroup_ResetActivePhase) waits for that step and resets the Axe to its
+// behavior 1 (Axe_EndSpinAttack) waits for that step and resets the Axe to its
 // pursuit (behavior 3), so it comes back for the player.
 // The recipe closes once it has come 96 units back toward the player.
 // Reviewed: observer registry-actor-phase-v1 (the Axe's behavior, position and health, and the
