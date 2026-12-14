@@ -6,13 +6,20 @@
 #include "scene/actor/scene_actor_components.h"
 #include "scene/actor/scene_event_types.h"
 #include "scene/collision/contact_position.h"
+#include "player/target_registry/target_registry.h"
 
 struct Player;
 
 /* The boss base: the first 0x174 bytes of every boss task that registers in the boss slots
  * (SceneActors_Register: 0 Count, 1 Hresvelgr, 2 Sabata, 3 Nidhoggr's duel actor, 4 Ratatosk,
- * 5 Vanargand) and is run by the shared boss code in src/scene/actor/scene_actors.c. Each boss
- * appends its own members at 0x174.
+ * 5 Vanargand, and the slot its script gives Vanargand's head, VanargandHead_InitFromScript,
+ * which VanargandHead_Create looks up as 7) and is run by the shared boss code in
+ * src/scene/actor/scene_actors.c. Each boss appends its own members at 0x174: the shared code
+ * touches nothing past damageCallback (0x170), and the Count (playerCount), Hresvelgr (his
+ * animation resource) and Vanargand (backdrop) all place a member of their own at 0x174.
+ *
+ * This is not struct RoomActor (include/link/session/room_actor.h): that is the heap-allocated
+ * registry actor of the room's monsters, with no task header and its body at 0x50.
  *
  * The shared code itself still describes this block as `struct StateActor`
  * (include/npc/story_character/state_actor.h). That header is a merge of three objects: the
@@ -51,7 +58,11 @@ struct BossActor {
     u8 actionEnter;                         /* 0xB0: first frame of a controller step */
     u8 actionChanged;                       /* 0xB1: first frame of a move */
     u8 animationFinished;                   /* 0xB2 */
-    u8 locked;                              /* 0xB3: keep savedFacing instead of turning */
+    /* 0xB3: script keyword 'i' (Count, Nidhoggr's duel actor, Ratatosk): a scripted (cutscene)
+     * instance. The Count starts it in its script controller instead of the fight; moves keep
+     * savedFacing instead of turning to the player; Nidhoggr and Ratatosk drop the camera
+     * request; SceneActors_FindAvailable skips it. The name is StateActor's. */
+    u8 locked;
     u8 shakeFrames, shakeStrength;          /* 0xB4 */
     u8 animationOffset, animationMirrored;  /* 0xB6 */
     u16 animationSequence, previousAnimationSequence; /* 0xB8 */
@@ -65,7 +76,9 @@ struct BossActor {
     u8 unknownCD[3];
     struct ContactPosition targetPosition; /* 0xD0 */
     s32 targetDistanceSquared, targetHeading; /* 0xD8 */
-    u8 targetMetricsValid, healthRatio;     /* 0xE0: healthRatio is health * 255 / maxHealth */
+    /* 0xE0: healthRatio is health * 128 / maxHealth (SceneActors_SetHealthLimits, _SetHealth,
+     * _UpdateTargetMetrics); 63 or less is half health or below, which sets lowHealth. */
+    u8 targetMetricsValid, healthRatio;
     u8 contactHundredths;                   /* 0xE2: added to the hitting player's statistics */
     u8 unknownE3;
     u32 effectTimer;                        /* 0xE4 */
@@ -88,9 +101,10 @@ struct BossActor {
     u8 ambientParticle, intermittentEffect, continuousEffect; /* 0x154 */
     u8 unknown157;
     s32 defense;                            /* 0x158 */
-    u32 damageEffect[2];                    /* 0x15C: TargetRegistry node */
-    u8 unknown164[8];
-    void *damageKind; /* 0x16C: the collider registered as the damage target */
+    /* 0x15C: the boss's entry in the target registry (SceneActors_SetDamageCallback registers
+     * it with damageCollider; SceneActors_Destroy removes it). */
+    struct MotionTarget damageTarget;
+    struct ContactCollider *damageCollider; /* 0x16C: the collider other attacks hit */
     int (*damageCallback)(void *, int, int); /* 0x170 */
 };
 
