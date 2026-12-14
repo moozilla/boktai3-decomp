@@ -274,7 +274,7 @@ void Octopus_UpdateGrabAttack(struct ChaseActor *actor)
 
     if (Octopus_ReadFrame(sequence).index == 3 && sequence->elapsed > reachFrames) {
         Octopus_DisableCollider(&actor->base.colliderA);
-        MonsterInit_SetMotionFlags(actor, 0x800);
+        MonsterInit_SetMotionFlags(actor, ROOM_ACTOR_PLACEMENT_HIDDEN);
         if (Octopus_FindAdjacentTarget(actor, 0)) {
             SceneActorChase_SetControl(actor, Octopus_UpdateHold, OCTOPUS_CONTROL_HOLD);
             SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, OCTOPUS_BEHAVIOR_HOLD);
@@ -305,7 +305,7 @@ void Octopus_UpdateGrabAttack(struct ChaseActor *actor)
     } else {
         actor->base.colliderA.flags |= CONTACT_COLLIDER_DISABLED;
         actor->base.colliderA.flags &= (u16)~CONTACT_COLLIDER_HIDDEN;
-        MonsterInit_SetMotionFlags(actor, 0x800);
+        MonsterInit_SetMotionFlags(actor, ROOM_ACTOR_PLACEMENT_HIDDEN);
     }
 
     if (actor->base.restart) {
@@ -345,10 +345,15 @@ u32 Octopus_GetHeldPose(struct ChaseActor *);
 
 
 
+/* Row stride of the current terrain map, in cells (SceneActorTerrain_Width, which as an inline
+ * call orders the switch's tails differently). */
+#define MAP_WIDTH (((struct TerrainGrid *)gTerrainMap->cells)->width)
+
+/* The center of a terrain cell, on its floor. */
 static inline void CellCenter(struct SceneVec *out, u32 cell)
 {
-    s32 x = Mod(cell, *(s16 *)(gTerrainMap->cells + 4));
-    s32 z = Div(cell, *(s16 *)(gTerrainMap->cells + 4));
+    s32 x = Mod(cell, MAP_WIDTH);
+    s32 z = Div(cell, MAP_WIDTH);
     u8 *data;
     out->x = (x << 8) + 0x80;
     data = TerrainModifiers_FindCellOverride(cell, 1);
@@ -564,9 +569,9 @@ void Octopus_ThrowCapturedTarget(struct ChaseActor *actor)
 }
 
 /* The terrain cell under a position, 0 off the map. */
-static inline u32 CellIndex(struct ContactPosition *p)
+static inline u32 CellIndex(struct ContactPosition *position)
 {
-    s32 x = p->x >> 8, z = p->z >> 8;
+    s32 x = position->x >> 8, z = position->z >> 8;
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
         return 0;
     return gTerrainMap->rows[z] + x;
@@ -607,13 +612,13 @@ void Camera_RequestShake(u32);
 
 void SceneActorReaction_RestoreAlternateAfterDelay(void);
 
-static inline void Palette(struct ChaseActor *a, u32 bank)
+static inline void SetPaletteBank(struct ChaseActor *actor, u32 bank)
 {
-    if (a->base.drawableKind == 0)
+    if (actor->base.drawableKind == 0)
         AnimData_SelectPaletteBank(
-            ((struct SceneActorRegistrySequenceDrawable *)a->base.drawable)->animation, bank);
+            ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->animation, bank);
     else
-        ((struct SceneActorRegistryTileDrawable *)a->base.drawable)->palette =
+        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->palette =
             gPaletteBankData + bank * 32;
 }
 
@@ -722,7 +727,7 @@ void Octopus_ReturnToRoutePoint(struct ChaseActor *actor)
         SceneActorTerrain_DisableCollision(actor);
         {
             u16 *offset = &actor->base.paletteOffset;
-            Palette(actor, (*bank + *offset));
+            SetPaletteBank(actor, (*bank + *offset));
         }
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, OCTOPUS_CONTROL_IDLE);
         SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
@@ -1136,8 +1141,6 @@ void Octopus_StayUntilIdle(struct ChaseActor *actor)
         actor->base.stateEntered = 0;
 }
 
-/* Like Ivy_ResetPhase, but the phase's behaviour byte restarts at 1. */
-
 /* Withdrawn: wait the gate duration (keyword 'l'), then go back to waiting hidden
    (see Ivy_WaitLimitThenResetPhase for the empty test of the taken flag). */
 
@@ -1332,12 +1335,12 @@ union ScenePlayerSlot {
     struct SceneActorChasePlayer *tracking;
 };
 
-static inline void SubtractPosition(s16 *delta, const struct SceneVec *a,
-                                    const struct ContactPosition *b)
+static inline void SubtractPosition(s16 *delta, const struct SceneVec *from,
+                                    const struct ContactPosition *to)
 {
-    delta[0] = a->x - b->x;
-    delta[1] = a->y - b->y;
-    delta[2] = a->z - b->z;
+    delta[0] = from->x - to->x;
+    delta[1] = from->y - to->y;
+    delta[2] = from->z - to->z;
 }
 
 /* gPlayers under a second name: read through gPlayers, the slot-0 load shares the address with
@@ -1390,11 +1393,7 @@ void *Octopus_FindNearbyPlayer(struct ChaseActor *actor)
 
 struct ChaseActor *SceneActorRegistry_FindNearestCategoryActor(const struct ContactPosition *);
 
-/* Row stride of the current terrain map, in cells (SceneActorTerrain_Width, which as an inline
- * call orders the switch's tails differently). */
-#define MAP_WIDTH (((struct TerrainGrid *)gTerrainMap->cells)->width)
-
-static inline struct SceneActorBody *Keep(struct ChaseActor *actor, struct SceneActorBody *target)
+static inline struct SceneActorBody *KeepTarget(struct ChaseActor *actor, struct SceneActorBody *target)
 {
     actor->base.tracking.target = (void *)target;
     return target;
@@ -1433,37 +1432,37 @@ struct SceneActorBody *Octopus_FindAdjacentTarget(struct ChaseActor *actor, s32 
     if (mode == 1) {
         if (actor->base.terrainCell + 1 == cell) {
             actor->base.body.direction = 0;
-            return Keep(actor, target);
+            return KeepTarget(actor, target);
         }
         if (actor->base.terrainCell - 1 == cell) {
             actor->base.body.direction = 0x80;
-            return Keep(actor, target);
+            return KeepTarget(actor, target);
         }
         if (actor->base.terrainCell + MAP_WIDTH == cell) {
             actor->base.body.direction = 0x40;
-            return Keep(actor, target);
+            return KeepTarget(actor, target);
         }
         if (actor->base.terrainCell - MAP_WIDTH == cell) {
             actor->base.body.direction = 0xC0;
-            return Keep(actor, target);
+            return KeepTarget(actor, target);
         }
     } else {
         switch (((actor->base.body.direction + 0x20) >> 6) & 3) {
             case 0:
                 if (actor->base.terrainCell + 1 == cell)
-                    return Keep(actor, target);
+                    return KeepTarget(actor, target);
                 break;
             case 1:
                 if (actor->base.terrainCell + MAP_WIDTH == cell)
-                    return Keep(actor, target);
+                    return KeepTarget(actor, target);
                 break;
             case 2:
                 if (actor->base.terrainCell - 1 == cell)
-                    return Keep(actor, target);
+                    return KeepTarget(actor, target);
                 break;
             case 3:
                 if (actor->base.terrainCell - MAP_WIDTH == cell)
-                    return Keep(actor, target);
+                    return KeepTarget(actor, target);
                 break;
         }
     }
