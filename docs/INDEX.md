@@ -65,7 +65,7 @@ Effects: [SPRITE_EFFECT_*](SPRITE_EFFECT_CONTROLLER.md),
 [MOTION_0818](MOTION_0818.md), [ANIMATION_081E](ANIMATION_081E.md),
 [BACKGROUND_CONTROLLERS](BACKGROUND_CONTROLLERS.md). Report grouping of all of
 these: [REPORT_SUBSYSTEMS](REPORT_SUBSYSTEMS.md). Bosses (`docs/bosses/`, one per boss: objects,
-state machine, attacks, damage): [Ratatosk](bosses/ratatosk.md), [Hresvelgr](bosses/hresvelgr.md).
+state machine, attacks, damage): [Ratatosk](bosses/ratatosk.md), [Hresvelgr](bosses/hresvelgr.md), [Sabata](bosses/sabata.md).
 
 **Assets and data.** [ASSETS](ASSETS.md) (resource archives, sprites, stages,
 enemies, areas and the Studio World page) · [DATA](DATA.md) (decoded data
@@ -235,6 +235,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/bosses/count.md](../docs/bosses/count.md) | The Count (Lifeless Town vampire boss) | #bosses #count #actors | 13 |
 | [docs/bosses/hresvelgr.md](../docs/bosses/hresvelgr.md) | Hresvelgr | #bosses #hresvelgr | 11 |
 | [docs/bosses/ratatosk.md](../docs/bosses/ratatosk.md) | Ratatosk | #bosses #ratatosk | 12 |
+| [docs/bosses/sabata.md](../docs/bosses/sabata.md) | Sabata (the Dark Boy duel) | #bosses #sabata #actors | 7 |
 | [docs/history/2026-10-12.md](../docs/history/2026-10-12.md) | Handoff history: 2026-10-12 | #actors #animation #assets #hardware #inventory #library #menu #panel #particles #scene #scripts #sound #text #tooling #wireless | 49 |
 | [docs/history/2026-10-13.md](../docs/history/2026-10-13.md) | Handoff history: 2026-10-13 | #actors #assets #inventory #menu #particles #scene #scripts #text #tooling #wireless | 13 |
 | [docs/history/2026-10-14.md](../docs/history/2026-10-14.md) | Handoff history: 2026-10-14 | #actors #animation #assets #hud #inventory #library #menu #panel #particles #scene #scripts #sound #tether #text #tooling #wireless | 83 |
