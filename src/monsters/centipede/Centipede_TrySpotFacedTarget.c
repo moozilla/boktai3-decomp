@@ -1,23 +1,20 @@
 #include "global.h"
 #include "scene/motion/scene_actor_chase_shared.h"
 #include "scene/actor/scene_actor_reset.h"
+#include "monsters/centipede/centipede_body.h"
 
 s32 Math_Atan2(s32, s32);
 struct ActorReactionDelta {
     s16 x, y, z;
 };
-struct ActorReactionContext {
-    u8 unknown0[0x8E8];
-    u8 request, direction;
-};
-s32 SceneActor_TryRequestFacingReaction(struct ChaseActor *actor)
+s32 Centipede_TrySpotFacedTarget(struct ChaseActor *actor)
 {
     u32 range;
     struct ActorReactionDelta delta;
     struct SceneActorChaseTracking *sensor, *sensor2;
     s32 angle, height;
     struct ActorReactionDelta *out;
-    struct ActorReactionContext *context;
+    struct TentacleBody *context;
     if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 2))
         return 0;
     sensor = &actor->base.tracking;
@@ -56,7 +53,7 @@ s32 SceneActor_TryRequestFacingReaction(struct ChaseActor *actor)
     if (height > 0x1FF)
         return 0;
     context = actor->base.context;
-    context->direction = ((actor->base.tracking.heading + 0x80) & 0xFF) >> 6;
-    context->request = 0xE;
+    context->wanderDirection = ((actor->base.tracking.heading + 0x80) & 0xFF) >> 6;
+    context->wanderAttempts = 14;
     return 1;
 }

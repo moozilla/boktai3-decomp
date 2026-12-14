@@ -15,7 +15,7 @@ void SpriteColliderGroup_ResetActiveParts(struct ArmorLaunchGroup *);
 void ActorMarker_InitOffsetPosition(void *);
 static inline void ActorMarker_RefreshIfFlagged(struct SceneCombatActor *actor)
 {
-    if (actor->flags & 1)
+    if (actor->flags & ARMOR_FLAG_ARMORED)
         ActorMarker_InitOffsetPosition(actor);
 }
 const struct ArmorAnimationRequest gArmorDefeatAnimations[4] = {
@@ -40,7 +40,7 @@ void Armor_UpdateDefeatSequence(struct SceneCombatActor *actor)
             collider = &actor->colliderGroup.colliders[0];
             collider->flags |= CONTACT_COLLIDER_DISABLED;
             MotionTarget_SetFlag(&actor->colliderGroup.motionTarget, MOTION_TARGET_UNAVAILABLE);
-            actor->flags &= ~0x20;
+            actor->flags &= ~ARMOR_FLAG_MOVING;
             ActorMarker_RefreshIfFlagged(actor);
             /* fall through */
         case 1:
@@ -69,7 +69,7 @@ void Armor_UpdateDefeatSequence(struct SceneCombatActor *actor)
                 Sound_PlaySongChecked(0x16e);
             }
             if (actor->actionCounter > 0x1d)
-                actor->actionPhase = 0xff;
+                actor->actionPhase = ARMOR_PHASE_DONE;
             break;
     }
 }

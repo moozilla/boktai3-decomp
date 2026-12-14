@@ -30,7 +30,7 @@ void Centipede_AlignSegmentsToTerrain(struct ChaseActor *actor)
 {
     struct TentacleBody *trail;
     s32 i;
-    u32 positionY = (u32) & ((struct TentacleBody *)0)->segments[0].position.y;
+    u32 positionY = (u32) & ((struct TentacleBody *)0)->segments[0].sprite.position.y;
     if (SceneActor_ActionsBlocked(actor))
         return;
     trail = actor->base.context;
@@ -38,12 +38,12 @@ void Centipede_AlignSegmentsToTerrain(struct ChaseActor *actor)
         return;
     for (i = 0; i < trail->segmentCount; i++) {
         struct TentacleAnimationSegment *segment = &trail->segments[i];
-        struct ContactPosition *position = &segment->position;
+        struct ContactPosition *position = &segment->sprite.position;
         if (CentipedeSpread_Test(segment, 2) && (!CentipedeSpread_Test(segment, 1))) {
             s32 rawHeight = Height(SceneActorTerrain_GetCellIndex(position), position);
             s32 height = rawHeight;
             s16 y;
-            y = segment->position.y;
+            y = segment->sprite.position.y;
             if (y != height) {
                 if (y < height) {
                     s32 delta = height - y;

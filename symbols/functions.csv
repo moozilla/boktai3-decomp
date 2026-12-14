@@ -3297,51 +3297,51 @@ addr,name,mode,confidence,source,notes
 0808D1CC,Ghoul_Destroy,thumb,low,src-alias,Destruction callback releasing scene actor effect resources
 0808D1D8,Ghoul_Init,thumb,low,src-alias,Ghoul initializer: installs its callback table and state handlers; loader called by its Create function
 0808E1D4,Ghoul_Create,thumb,low,src-alias,Allocates and initializes the actor with cleanup on failure; species identification is tentative
-0808E208,Slime_ApplyBodyHit,thumb,low,src-alias,Collider callback: for hit type 1 records the hit value and clears flag 0x1000000; variant 3 rolls random variant flags
-0808E2CC,Slime_ResolveBodyContact,thumb,low,src-alias,
+0808E208,Slime_ApplyBodyHit,thumb,low,src-alias,Attack-collider callback: a type-1 hit records the hit and clears status 0x1000000; a gray Slime (color 3) adds Slime_RollGrayHitFlags
+0808E2CC,Slime_ResolveBodyContact,thumb,low,src-alias,Body-collider callback; a puzzle block (collider flag 0x800) pushes the Slime one cell or crushes it (Slime_TakeCrushHit)
 0808E54C,Slime_ResetAnimation,thumb,low,src-alias,Animation callback clearing the transition flag and selecting profile entry 1
-0808E570,Slime_StartWalkChoice,thumb,low,src-alias,
-0808E660,Slime_RollMoveFlag,thumb,low,src-alias,Clears the prepared flag then randomly sets bit 0x10 or 0x20 in the 2D6 flags
-0808E6E4,Slime_StartRandomWait,thumb,low,src-alias,
-0808E780,Slime_UpdateReturnToIdle,thumb,low,src-alias,Plays transition profile 18 then returns to idle.
-0808E838,Slime_UpdateRandomWait,thumb,low,src-alias,
-0808E9A0,Slime_PlayWaitAnimation,thumb,low,src-alias,Plays profile animation 15 then enters the wait-timer control; tentative
-0808EACC,Slime_TickWaitTimer,thumb,low,src-alias,
-0808EB98,Slime_UpdateWalkTransition,thumb,low,src-alias,Plays profile 14 then chooses roll or walk control.
+0808E570,Slime_PlayIdleLoop,thumb,low,src-alias,"Control 0x29: plays profile entry 1, then rolls Slime_Jiggle (24/32) or itself again"
+0808E660,Slime_Jiggle,thumb,low,src-alias,onStanding control: profile entry 0x10; random reactionFlags 0x10/0x20 shake requests
+0808E6E4,Slime_BeginWait,thumb,low,src-alias,"Control 0x26: profile entry 0x11, then Slime_PlayWaitAtRandomSpeed"
+0808E780,Slime_EndWait,thumb,low,src-alias,"Control 0x27: profile entry 0x12, then back to state 0 action 0 with the idle control"
+0808E838,Slime_PlayWaitAtRandomSpeed,thumb,low,src-alias,"Control 0x22: profile entry 15 at a random duration scale, then Slime_PlayWaitAnimation"
+0808E9A0,Slime_PlayWaitAnimation,thumb,low,src-alias,"Control 0x23: profile entry 15 once more, then Slime_HoldWait"
+0808EACC,Slime_HoldWait,thumb,low,src-alias,"Control 0x24: holds 64-127 frames (waitTimer), then Slime_PlayWaitAtRandomSpeed"
+0808EB98,Slime_EndIdleLoop,thumb,low,src-alias,"Unreferenced control: profile entry 14, then Slime_Jiggle or Slime_PlayIdleLoop"
 0808EC7C,Slime_OnUnusedControlEvent,thumb,low,src-alias,Empty callback adjacent to the movement controls; exact event role tentative.
-0808EC80,Slime_ConvergeReactionMotion,thumb,low,src-alias,
-0808EF58,Slime_UpdateShake,thumb,low,src-alias,
-0808F03C,Slime_UpdateLaunch,thumb,low,src-alias,"Sets a heading-based launch velocity and plays sound 0x3C1, then enters Slime_UpdateStill when flag 0x10 sets; tentative"
-0808F1C4,Slime_UpdateStill,thumb,low,src-alias,
+0808EC80,Slime_UpdateKnockback,thumb,low,src-alias,"onReaction (control 0x12): quarter the push, profile entry 3, then wander when weakened or stand"
+0808EF58,Slime_ShakeBeforeLeap,thumb,low,src-alias,"Control 0x2A: resets launchCharge, shakes for 30 frames, then Slime_UpdateLeap"
+0808F03C,Slime_UpdateLeap,thumb,low,src-alias,Control 0x2B: leaps along the heading at speed 0x12 with sound 0x3C1; on landing Slime_LandFromLeap and two blob bursts
+0808F1C4,Slime_LandFromLeap,thumb,low,src-alias,"Control 0x2C: settles after a leap, then returns to wandering"
 0808F2A0,Slime_RunDefeatScript,thumb,low,src-alias,Slime defeat callback uses the Slime debris emitter and the terrain script. Name tentative.
-0808F490,Slime_UpdateActionScript,thumb,low,src-alias,Slime behavior callback invokes its action script and records completion in its own context. Name tentative.
-0808F500,Slime_SetSecondaryStateTable,thumb,low,src-alias,Assigns the table at offset 0x288 during initialization; table role is tentative
-0808F510,Slime_ApproachSavedTarget,thumb,low,src-alias,
-0808F6F0,Slime_RestoreSavedTarget,thumb,low,src-alias,"On arrival restores the saved target as the control callback, then runs update270"
-0808F77C,Slime_RunUpdateThenWait,thumb,low,src-alias,Runs update270 each frame; when it returns 0 switches control to sub_0808E780 and state 3/1
-0808F830,Slime_SetPrimaryStateTable,thumb,low,src-alias,Assigns the table at offset 0x284 during initialization; table role is tentative
+0808F490,Slime_AlertRunFindScript,thumb,low,src-alias,Alert handler 0: faces the found target and runs the find script; sets SLIME_FLAG_FOUND_TARGET
+0808F500,Slime_InstallAlertHandlers,thumb,low,src-alias,Installs sSlimeAltBehaviorHandlers as alertCallbacks
+0808F510,Slime_Wander,thumb,low,src-alias,"Action 2: walks toward wanderTarget, picking a new one on arrival (Slime_SelectWanderTarget)"
+0808F6F0,Slime_Stand,thumb,low,src-alias,Action 0: installs onStanding and runs the reach check each frame
+0808F77C,Slime_WaitWhileTargetNear,thumb,low,src-alias,"Action 15: runs the reach check; when the target leaves, Slime_EndWait in state 3"
+0808F830,Slime_InstallActionHandlers,thumb,low,src-alias,Installs sSlimeActionHandlers as actionCallbacks
 0808F840,Slime_InitColliders,thumb,low,src-alias,Initializes body and attack collision volumes with their respective callbacks
 0808F8C8,Slime_ResetIdlePlayback,thumb,low,src-alias,
 0808F9E4,Slime_OnUnusedEvent,thumb,low,src-alias,Empty callback adjacent to the behavior initialization; exact event role tentative.
 0808F9E8,Slime_InitProfile,thumb,low,src-alias,Finds or adds profile 0x16 and stores its handle
 0808FA04,Slime_GetAnimationMovePulse,thumb,low,src-alias,
 0808FA40,Slime_SelectWanderTarget,thumb,low,src-alias,
-0808FCB0,Slime_TryEnrage,thumb,low,src-alias,"Checks vertical distance to the player and health/context flags, sets reaction flags 0x80 or 0x100; returns 1 when the trigger applies; tentative"
-0808FD9C,Slime_FollowPlayer,thumb,low,src-alias,
-0808FE64,Slime_OnInterrupt,thumb,low,src-alias,"Unless already in wait kinds 0x22-0x24 or 0x26, restarts the random wait control with behavior 0xF; tentative"
-0808FF00,Slime_ReadSplitScript,thumb,low,src-alias,Reads the script and parameter later passed by Slime_RunPendingActionScript. Name tentative.
-0808FF68,Slime_RunPendingActionScript,thumb,low,src-alias,
-08090118,Slime_GetRandomVariantFlags,thumb,low,src-alias,Returns one of two random flag combinations for variant 3 and zero otherwise
+0808FCB0,Slime_CheckTargetInReach,thumb,low,src-alias,"contactQuery: with the target in reach, a weakened Slime requests a chase (0x80) and charges launchCharge, a healthy one requests a wait (0x100)"
+0808FD9C,Slime_FollowPlayer,thumb,low,src-alias,reactionGate: chases the player; at launchCharge >= launchThreshold starts Slime_ShakeBeforeLeap
+0808FE64,Slime_OnInterrupt,thumb,low,src-alias,"Starts the wait (Slime_BeginWait, action 15) unless a wait control is already running"
+0808FF00,Slime_ReadSplitScript,thumb,low,src-alias,Reads the script and parameter later passed by Slime_Split. Name tentative.
+0808FF68,Slime_Split,thumb,low,src-alias,Runs the split script (keyword s) and marks the Slime SLIME_FLAG_SPLIT
+08090118,Slime_RollGrayHitFlags,thumb,low,src-alias,Gray Slime (color 3) only: one of two hit-flag sets (180/256 common); zero for other colors
 08090160,Slime_EmitDeathDebris,thumb,low,src-alias,
 080903D4,Slime_EmitTargetedReactionBurst,thumb,low,src-alias,
 08090724,Slime_EmitScatteredReactionBurst,thumb,low,src-alias,
 08090A98,Slime_PlayPendingSound,thumb,low,src-alias,Callback playing song 0x3C2 once when the linked object's sound flag is set
-08090AE0,SceneActorMotion_ArmPrimaryCollider,thumb,low,src-alias,
-08090B4C,Slime_ResolveDamageReaction,thumb,low,src-alias,
-08090E1C,Slime_ProcessPendingStateChange,thumb,low,src-alias,Consumes flag 0x100 and invokes the guarded state transition helper
-08090E60,SceneActorMotion_RefreshGroundHeight,thumb,low,src-alias,
-08090F04,Slime_Update,thumb,low,src-alias,Update callback processing pending transitions and dispatching the current state before final updates
-08090F3C,Slime_OnMessage,thumb,low,src-alias,Callback binding a shared context and forwarding to the common actor handler; message role is tentative
+08090AE0,Slime_TakeCrushHit,thumb,low,src-alias,Arms a hit for all remaining health (a block or rising floor that cannot move the Slime)
+08090B4C,Slime_OnHit,thumb,low,src-alias,"onContact: hit sound, gray (color 3) blob burst, launchCharge += 80, may split, then knockback or stand/wander"
+08090E1C,Slime_ConsumeWaitRequest,thumb,low,src-alias,Consumes reaction request 0x100 and starts the wait (Slime_OnInterrupt)
+08090E60,Slime_CheckRisingGround,thumb,low,src-alias,Crushes the Slime when its ground rises by 2+ height steps under a terrain override
+08090F04,Slime_OnUpdate,thumb,low,src-alias,"onUpdate: wait request, state callbacks, control dispatch, rising-ground check"
+08090F3C,Slime_Update,thumb,low,src-alias,Registry update: targets player 1 and runs SceneActor_UpdateActiveCallbacks
 08090F58,Slime_Destroy,thumb,low,src-alias,Releases graphics and auxiliary resources then removes collision and registry entries
 08090FEC,Slime_Init,thumb,high,gcl-name,name from GCL key C3BC スライム (Slime); loader called by Slime_Create
 08091E1C,Slime_Create,thumb,high,gcl-name,name from GCL key C3BC スライム (Slime); registry callback
@@ -3391,115 +3391,115 @@ addr,name,mode,confidence,source,notes
 08094764,Bee_Init,thumb,high,gcl-name,name from GCL key E131 ビー (Bee); loader called by Bee_Create
 08095540,Bee_Create,thumb,high,gcl-name,name from GCL key E131 ビー (Bee); registry callback
 08095574,Ghost_NoOp,thumb,low,cleanup,Empty callback at the start of the Ghost unit; no known callers.
-08095578,Ghost_BeginContactReaction,thumb,low,src-alias,
-080956D4,SceneActorBehavior_OnContactForward,thumb,low,src-alias,
-08095740,Ghost_UpdateEnergyDrainAnimation,thumb,low,src-alias,
+08095578,Ghost_GrabPlayerOnContact,thumb,low,src-alias,
+080956D4,Ghost_OnBodyContact,thumb,low,src-alias,
+08095740,Ghost_UpdateDrainControl,thumb,low,src-alias,
 0809599C,Ghost_UpdateDirectionalPose,thumb,low,src-alias,
-08095AC0,Ghost_UpdateDirectionalPoseB,thumb,low,src-alias,
+08095AC0,Ghost_UpdateMovingPose,thumb,low,src-alias,
 08095C00,Ghost_TurnTowardHeading,thumb,low,src-alias,
 08095EB4,Ghost_UpdateWaitingAnimation,thumb,low,src-alias,
 08096000,Ghost_UpdateRecoilAnimation,thumb,low,src-alias,
 08096054,Ghost_UpdateHitStagger,thumb,low,src-alias,
 0809628C,Ghost_UpdateDefeat,thumb,low,src-alias,
-080964C4,Ghost_FollowRoute,thumb,low,src-alias,
-0809679C,Ghost_DecelerateMovement,thumb,low,src-alias,
-080968F0,Ghost_ChooseRouteDestination,thumb,low,src-alias,
-08096AC8,Ghost_RecoilTowardEndpoint,thumb,low,src-alias,
-08096D38,Ghost_AdvanceApproachRoute,thumb,low,src-alias,
-080972AC,Ghost_InitMotionPreset,thumb,low,src-alias,Installs the Ghost motion preset at actor offset 0x284
-080972BC,SceneActor_BeginLinkedIdleReaction,thumb,low,src-alias,
+080964C4,Ghost_FlyToDestination,thumb,low,src-alias,
+0809679C,Ghost_TurnToDestination,thumb,low,src-alias,
+080968F0,Ghost_IdleThenWander,thumb,low,src-alias,
+08096AC8,Ghost_Recoil,thumb,low,src-alias,
+08096D38,Ghost_Swoop,thumb,low,src-alias,
+080972AC,Ghost_InstallActionTable,thumb,low,src-alias,Installs sGhostActionHandlers as actionCallbacks (state 0 phase 0)
+080972BC,Ghost_CommandReleasePlayer,thumb,low,src-alias,
 080973B4,Ghost_RequestVisibility,thumb,low,src-alias,
-080974F4,SceneActor_EasePlayerHeight,thumb,low,src-alias,
+080974F4,Ghost_HoverAbovePlayer,thumb,low,src-alias,
 080975C4,Ghost_UpdateCurveSway,thumb,low,cleanup,Clamps the Ghost curve amplitude and advances it by its signed direction.
-08097624,Ghost_SelectRandomRouteEntry,thumb,low,src-alias,
-08097690,SceneActor_InitLinkedReactionColliders,thumb,low,src-alias,
-08097758,Ghost_GetBehaviorCode,thumb,low,src-alias,Ghost callback returning constant 4; behavior code interpretation is tentative
+08097624,Ghost_PickRandomRoutePoint,thumb,low,src-alias,
+08097690,Ghost_InitColliders,thumb,low,src-alias,
+08097758,Ghost_GetMoveSpeed,thumb,low,src-alias,animationQuery: the flying speed, always 4 (read by Ghost_FlyToDestination)
 0809775C,Ghost_SetMovementEndpoints,thumb,low,src-alias,Copies current and destination positions into the context and resets the movement counter
 08097798,Ghost_AdvanceMovementCurve,thumb,low,cleanup,Advances the timed Ghost movement curve and writes the saved motion subject position.
 0809794C,Ghost_InitActorProfile,thumb,low,src-alias,Finds or adds category 0x17 profile and stores it on the Ghost
 08097968,Ghost_ResetMovementState,thumb,low,src-alias,
-08097B18,SceneActor_EndLinkedReaction,thumb,low,src-alias,
+08097B18,Ghost_ReleasePlayer,thumb,low,src-alias,
 08097B98,Ghost_GetDirectionalFrame,thumb,low,src-alias,Converts heading into a five-frame direction index and horizontal flip flag
 08097BC0,Ghost_StartMovementToPosition,thumb,low,src-alias,Stores movement endpoints and resets behavior state while setting heading toward the destination
-08097C64,Ghost_ClearActionFlags,thumb,low,cleanup,"Clears movement, tracking and private action flags and resets the route delay."
-08097CB4,Ghost_UpdateRandomDestination,thumb,low,src-alias,
+08097C64,Ghost_EndPursuit,thumb,low,cleanup,"Clears movement, tracking and private action flags and resets the route delay."
+08097CB4,Ghost_TickGiveUpPursuit,thumb,low,src-alias,
 08097E38,Ghost_ReactToPlayerMovement,thumb,low,src-alias,
 08098038,Ghost_GetControlStatus,thumb,low,src-alias,Ghost control callback always returning zero; status interpretation is tentative
 0809803C,Ghost_OnControlCleanup,thumb,low,src-alias,Empty Ghost callback in the control lifecycle; cleanup interpretation is tentative
 08098040,Ghost_SetAfterimagePaletteWord,thumb,low,cleanup,Writes the word at animation resource offset 0xC for all four afterimages; palette interpretation tentative.
-08098064,SceneActor_InitLinkedSprites,thumb,low,src-alias,
+08098064,Ghost_InitAfterimages,thumb,low,src-alias,
 080980FC,Ghost_EmitAfterimage,thumb,low,src-alias,
-080982E4,ActorContact_TickAuxiliaryTimers,thumb,low,src-alias,
-08098324,Ghost_RemoveAuxiliarySprites,thumb,low,src-alias,Removes four consecutive sprites embedded in the Ghost actor
+080982E4,Ghost_TickAfterimages,thumb,low,src-alias,
+08098324,Ghost_RemoveAfterimages,thumb,low,src-alias,Removes four consecutive sprites embedded in the Ghost actor
 08098344,Ghost_BuildMovementCurve,thumb,low,cleanup,Builds eight interpolated route samples and the final endpoint from the saved horizontal motion.
 0809852C,Ghost_TickVisibilityTransition,thumb,low,src-alias,
-08098660,ActorVisibility_TickRevealDelay,thumb,low,src-alias,
+08098660,Ghost_TickTouchReveal,thumb,low,src-alias,
 080986DC,Ghost_EndPlayerSlowdown,thumb,low,cleanup,Consumes private flag 0x80 and removes the linked player movement-speed reduction.
-08098734,ActorTick_DecrementCounterAA,thumb,low,src-alias,
+08098734,Ghost_TickAttachmentTimer,thumb,low,src-alias,
 08098788,Ghost_UpdateVisibility,thumb,low,src-alias,
-080989FC,ActorContact_UpdateColliderPositions,thumb,low,src-alias,
-08098A74,Ghost_FollowDrainedPlayer,thumb,low,src-alias,
-08098CA0,Ghost_FollowPlayerLoop,thumb,low,src-alias,
-08099130,Ghost_PursuePlayerLoop,thumb,low,src-alias,
-08099580,Ghost_InitActionTable,thumb,low,src-alias,Installs the Ghost table at offset 0x28C; action role is tentative
+080989FC,Ghost_UpdateColliderPositions,thumb,low,src-alias,
+08098A74,Ghost_DrainPlayer,thumb,low,src-alias,
+08098CA0,Ghost_CirclePlayer,thumb,low,src-alias,
+08099130,Ghost_ChasePlayer,thumb,low,src-alias,
+08099580,Ghost_InstallBehaviorTable,thumb,low,src-alias,Installs sGhostBehaviorHandlers as behaviorCallbacks (state 0 phase 2)
 08099590,Ghost_ApproachPlayer,thumb,low,src-alias,
-08099660,Ghost_ChooseMovementDestination,thumb,low,src-alias,
-080997E8,Ghost_InitReactionTable,thumb,low,src-alias,Installs the Ghost table at offset 0x288; reaction role is tentative
+08099660,Ghost_WanderAfterLosingTarget,thumb,low,src-alias,
+080997E8,Ghost_InstallAlertTable,thumb,low,src-alias,Installs sGhostAltBehaviorHandlers as alertCallbacks (state 0 phase 1)
 080997F8,Ghost_UpdateFacingTrigger,thumb,low,src-alias,
 080999A0,Ghost_UpdateTriggerControl,thumb,low,cleanup,"Restores the saved control on entry, then consumes the pending trigger and advances its counter."
-08099A48,Ghost_InitEffectTable,thumb,low,src-alias,Installs the Ghost table at offset 0x29C; effect role is tentative
+08099A48,Ghost_InstallScriptedTable,thumb,low,src-alias,Installs sGhostReactionHandlers as scriptedCallbacks (keyword d: the talk trigger)
 08099A58,Ghost_OnBehaviorUpdate,thumb,low,src-alias,Ghost behavior callback dispatches the current state handler and runs supporting updates
 08099A90,Ghost_OnActorUpdate,thumb,low,src-alias,Ghost actor update callback binds the shared context and invokes the common update helper
 08099AAC,Ghost_Destroy,thumb,low,src-alias,
 08099B44,Ghost_Init,thumb,high,gcl-name,name from GCL key CCD3 ゴースト (Ghost); loader called by Ghost_Create
 0809ADD4,Ghost_Create,thumb,high,gcl-name,name from GCL key CCD3 ゴースト (Ghost); registry callback
-0809AE0C,Lun_HandlePlayerContact,thumb,low,src-alias,
+0809AE0C,Lun_TryLatchOnPlayer,thumb,low,src-alias,"colliderB callback: latches onto the player when the hover gap is within reach; Klorofolun slows, Burrnun/Chillun queue burn/freeze"
 0809B000,Lun_OnBodyContact,thumb,low,src-alias,Lun body collision callback delegates to the common contact reaction
-0809B00C,ActorBehavior_TickParticipantProgress,thumb,low,src-alias,
-0809B178,Lun_UpdateDirectionalPoseNoSelect,thumb,low,src-alias,
-0809B29C,Lun_OnSpecialAnimation,thumb,low,src-alias,Lun state callback consumes the preparation flag and selects animation profile entry 15
-0809B2CC,Lun_UpdateDirectionalPose,thumb,low,src-alias,
-0809B3F8,Lun_TurnTowardSavedDirection,thumb,low,src-alias,
-0809B6AC,Lun_UpdateWaitingAnimation,thumb,low,src-alias,
-0809B7FC,Lun_ResumeAfterLiftPenalty,thumb,low,src-alias,
-0809B94C,Lun_ApproachMovementTarget,thumb,low,src-alias,
+0809B00C,Lun_UpdateLatched,thumb,low,src-alias,control while latched: drains (Klorofolun) or builds up the status effect every drainPeriod frames; ends after shakeOffTurns facing changes
+0809B178,Lun_UpdateDriftPose,thumb,low,src-alias,onAlternateEntry control: directional drift pose
+0809B29C,Lun_ShowThrownPose,thumb,low,src-alias,control while thrown off the player: animation slot 15
+0809B2CC,Lun_UpdateHoverPose,thumb,low,src-alias,onStanding control: directional hover pose
+0809B3F8,Lun_TurnTowardNextDirection,thumb,low,src-alias,onEntry control: turns one octant per animation step toward nextDirection
+0809B6AC,Lun_UpdateAlertPose,thumb,low,src-alias,"alert control: blinks for 30 frames, done after 60"
+0809B7FC,Lun_RecoverFromHit,thumb,low,src-alias,"control after a knockback with motion flag 8: releases the player, then chases or waits after 30 frames"
+0809B94C,Lun_UpdateHitKnockback,thumb,low,src-alias,"onReaction control: knockback displacement with sparks, then recovers, chases or waits"
 0809BCE8,Lun_UpdateDefeat,thumb,low,src-alias,
-0809BE98,Lun_FollowRoute,thumb,low,src-alias,
-0809C174,Lun_DecayRouteMotion,thumb,low,src-alias,
-0809C2D8,Lun_ChooseMovementDestination,thumb,low,src-alias,
-0809C4D8,Lun_UpdateTimedRecovery,thumb,low,src-alias,
-0809C630,Lun_UpdateLaunchedReaction,thumb,low,src-alias,
-0809C824,Lun_InitMotionPreset,thumb,low,src-alias,Installs the motion preset used by the Lun initializer
-0809C834,Lun_BeginLinkedIdleReaction,thumb,low,src-alias,
+0809BE98,Lun_Wander,thumb,low,src-alias,action 2: floats along curves between random route points
+0809C174,Lun_TurnToDestination,thumb,low,src-alias,"action 1: turns with carried drift motion, then wanders or chases"
+0809C2D8,Lun_WaitThenWander,thumb,low,src-alias,"action 0: waits until risen to 240 and 60 frames passed, then heads for a random route point"
+0809C4D8,Lun_UpdateRecovery,thumb,low,src-alias,"action 4: blinks on the ground after being thrown off, rises again after 60 frames"
+0809C630,Lun_UpdateThrownOff,thumb,low,src-alias,action 3: flung off the player in a random direction until it lands
+0809C824,Lun_InstallActionTable,thumb,low,src-alias,installs sLunActionHandlers (state 0 phase 0)
+0809C834,Lun_ScriptThrowOff,thumb,low,src-alias,script command 6: throws a latched Lun off the player
 0809C91C,Lun_UpdateHoverHeight,thumb,low,src-alias,
 0809CAF8,Lun_UpdateSway,thumb,low,src-alias,Advances sway by twelve units and reverses direction beyond either 320-unit bound
 0809CB58,Lun_SelectRandomRouteEntry,thumb,low,src-alias,Selects an eight-byte entry while avoiding the previous index and resetting its cursor; route role is tentative
-0809CBB8,ActorContact_InitializeBodyAndSecondary,thumb,low,src-alias,
-0809CC8C,Lun_GetRouteProgressRate,thumb,low,src-alias,
-0809CCB8,Lun_SetMovementEndpoints,thumb,low,src-alias,Copies current and destination positions into movement state and resets its counter
-0809CCF4,Lun_StepCurveMotion,thumb,low,src-alias,
+0809CBB8,Lun_InitColliders,thumb,low,src-alias,"body collider and the latch collider (colliderB, Lun_TryLatchOnPlayer)"
+0809CC8C,Lun_GetCurveSpeed,thumb,low,src-alias,animationQuery: speed 2..12 from curveTime
+0809CCB8,Lun_SetCurveEndpoints,thumb,low,src-alias,copies the current position and the target into the curve and resets curveTime
+0809CCF4,Lun_StepCurve,thumb,low,src-alias,advances the curve by 128 of 1024; 1 when finished
 0809CEA0,Lun_InitProfile,thumb,low,src-alias,Assigns the shared actor profile for Lun type 0x11
-0809CEBC,Lun_ResetMovementState,thumb,low,src-alias,
-0809D044,SceneActorControl_ResetCollisionFlags,thumb,low,src-alias,
-0809D0A0,Lun_GetDirectionalFrame,thumb,low,src-alias,Folds eight angle sectors into five directional frames and a mirror flag
-0809D0C8,Lun_BeginMoveToPosition,thumb,low,src-alias,Stores movement endpoints and resets action state while facing the destination
-0809D16C,SceneActorControl_ResetTargetFlags,thumb,low,src-alias,
-0809D1AC,RouteActor_UpdateRandomDestination,thumb,low,src-alias,
-0809D2A8,RouteActor_ReflectAtRaisedTerrain,thumb,low,src-alias,
-0809D3A4,Lun_OnTargetCheck,thumb,low,src-alias,Target-check callback tests vertical proximity and range before setting targeting flags
-0809D424,Lun_EnterIdleOrCopyCell,thumb,low,src-alias,When flag 0x100 is set copies a word from the owner object; otherwise installs the idle control and sets bit 8 in the motion flags
-0809D4EC,SceneActorControl_ConsumeLiftFlagPenalty,thumb,low,src-alias,
-0809D550,Lun_UpdateMovement,thumb,low,src-alias,Runs movement logic and waypoint handling before the main action callback
+0809CEBC,Lun_ResetRoute,thumb,low,src-alias,"routeReset: clears the curve, hover and latch state"
+0809D044,Lun_ResumeHover,thumb,low,src-alias,"re-enables the colliders, clears LUN_FLAG_GROUNDED and the hidden placement flag"
+0809D0A0,Lun_GetFacingFrame,thumb,low,src-alias,folds eight facing sectors into five frames and a mirror flag
+0809D0C8,Lun_BeginCurveTo,thumb,low,src-alias,starts a curve to a point and the turn action toward it
+0809D16C,Lun_StopChase,thumb,low,src-alias,clears the chase motion flag and chaseTimer
+0809D1AC,Lun_UpdateChaseTimer,thumb,low,src-alias,counts chaseTimer down while chasing; at 0 heads for a random route point
+0809D2A8,Lun_BounceOffRaisedTerrain,thumb,low,src-alias,reverses secondaryMotion when it would enter higher ground
+0809D3A4,Lun_CheckPlayerInReach,thumb,low,src-alias,contactQuery: the found player is within 0x200 vertically and in sight range
+0809D424,Lun_StartOrRenewChase,thumb,low,src-alias,"reactionGate: renews chaseTimer while chasing, otherwise starts the found alert"
+0809D4EC,Lun_ReleasePlayer,thumb,low,src-alias,ends a latch: removes the Klorofolun slow and LUN_FLAG_LATCHED
+0809D550,Lun_UpdateHoverAndChase,thumb,low,src-alias,per-frame hover height and chase timer
 0809D568,Lun_UpdateTerrainBounce,thumb,low,src-alias,Invokes terrain checking that reverses horizontal movement at raised ground
-0809D574,Lun_RenewPlayerRoute,thumb,low,src-alias,
-0809D7C4,Lun_FollowParticipantDisplacement,thumb,low,src-alias,
-0809D938,Lun_InitSecondaryActionTable,thumb,low,src-alias,Installs the two-entry secondary action callback table at offset 0x28C
-0809D948,RouteActor_UpdatePlayerDestinationPhase,thumb,low,src-alias,
-0809DA14,Lun_ChooseDelayedDestination,thumb,low,src-alias,
-0809DB9C,Lun_InitReactionTable,thumb,low,src-alias,Installs the two-entry callback table at offset 0x288 tentatively interpreted as reactions
-0809DBAC,Lun_PlayResponseAndResetState,thumb,low,src-alias,Plays a response sound by whether field 2E4 is set; marks the flag-0x20 reaction and resets control to code 0x12 then returns 1
+0809D574,Lun_ChasePlayer,thumb,low,src-alias,"behavior 1: follows curves toward the player, renewing the endpoint at each arrival"
+0809D7C4,Lun_RideOnPlayer,thumb,low,src-alias,behavior 0: moves with the player while latched; thrown off when the control ends
+0809D938,Lun_InstallBehaviorTable,thumb,low,src-alias,installs sLunBehaviorHandlers (state 0 phase 2)
+0809D948,Lun_AlertStartChase,thumb,low,src-alias,"alert 0: alert pose, then starts a chase toward the player"
+0809DA14,Lun_AlertWanderAway,thumb,low,src-alias,alert 1: after 60 frames heads for a random route point
+0809DB9C,Lun_InstallAlertTable,thumb,low,src-alias,installs sLunAlertHandlers (state 0 phase 1)
+0809DBAC,Lun_OnHit,thumb,low,src-alias,"onContact: hit sound by reactionSoundVariant, then the onReaction control in state 3"
 0809DC90,Lun_OnUpdate,thumb,low,src-alias,Actor update callback runs movement then dispatches the current action and checks terrain
-0809DCC8,Lun_OnPlayerTargetInit,thumb,low,src-alias,Initialization callback assigns the player position as target and invokes shared target setup
+0809DCC8,Lun_Update,thumb,low,src-alias,update: targets player 0 and runs the shared active callbacks
 0809DCE4,Lun_Destroy,thumb,low,src-alias,Removes graphics and collision resources then unlinks the actor from the registry
 0809DD78,Lun_Init,thumb,low,src-alias,Lun initializer: installs its callback table and state handlers; loader called by its Create function
 0809ECC8,Lun_Create,thumb,low,gcl-behavior,"registry 680E spawner for enemy kinds 26-28; its sprite D28E is a small flame in three variants, matching the -lun spirits クロロホルルン/モエルルン/ヒエルルン (KLOROFOLUN/BURRNUN/CHILLUN)"
@@ -3544,45 +3544,45 @@ addr,name,mode,confidence,source,notes
 080A1440,Crow_Init,thumb,high,gcl-name,name from GCL key 9E8D クロウ (Crow); loader called by Crow_Create
 080A2010,Crow_Create,thumb,high,gcl-name,name from GCL key 9E8D クロウ (Crow); registry callback
 080A2048,Spider_OnAttackCollision,thumb,low,src-alias,Attack collider callback records the contacted object identifier and clears a contact-related flag
-080A20B4,SceneActorContact_ApplyWithinBounds,thumb,low,src-alias,
-080A21A4,Spider_SelectActiveAnimation,thumb,low,src-alias,Animation callback clears the entry flag and selects directional animation entry one
-080A21C8,Spider_SelectIdleAnimation,thumb,low,src-alias,Animation callback clears the entry flag and selects directional animation entry zero
-080A21EC,Spider_AdvanceTurnAnimation,thumb,low,src-alias,
-080A24D0,Spider_UpdateHiddenRecovery,thumb,low,src-alias,
-080A2634,Spider_SelectRecoveryRoute,thumb,low,src-alias,
+080A20B4,Spider_OnBodyContact,thumb,low,src-alias,
+080A21A4,Spider_OnWalk,thumb,low,src-alias,Animation callback clears the entry flag and selects directional animation entry one
+080A21C8,Spider_OnStand,thumb,low,src-alias,Animation callback clears the entry flag and selects directional animation entry zero
+080A21EC,Spider_OnTurn,thumb,low,src-alias,
+080A24D0,Spider_UpdateDrop,thumb,low,src-alias,
+080A2634,Spider_Pause,thumb,low,src-alias,
 080A28A0,Spider_OnSecondaryColliderContact,thumb,low,src-alias,Empty callback tentatively associated with the secondary collider initialized by Spider_Init
 080A28A4,Spider_OnActionEvent,thumb,low,src-alias,Empty action-event callback installed by Spider_Init
-080A28A8,Spider_UpdateContactWindup,thumb,low,src-alias,Plays a frame-triggered cue; then begins contact pursuit after the windup.
-080A2A38,SceneActorReaction_ResumeEntryTarget,thumb,low,src-alias,
-080A2AEC,Spider_UpdateLandingMotion,thumb,low,src-alias,
+080A28A8,Spider_UpdateShotWindup,thumb,low,src-alias,Plays a frame-triggered cue; then begins contact pursuit after the windup.
+080A2A38,Spider_WaitForRetreatGate,thumb,low,src-alias,
+080A2AEC,Spider_UpdateHitKnockback,thumb,low,src-alias,
 080A2CEC,Spider_UpdateDefeat,thumb,low,src-alias,
 080A2F04,Spider_UpdatePreAction,thumb,low,src-alias,Runs three Spider update helpers and emits timed particles before action dispatch
-080A2F28,Spider_WaitForContactWindup,thumb,low,src-alias,No-op behavior 16 while the contact windup control advances the animation.
-080A2F2C,Spider_ApproachRouteProbe,thumb,low,src-alias,
+080A2F28,Spider_WaitForShot,thumb,low,src-alias,No-op behavior 16 while the contact windup control advances the animation.
+080A2F2C,Spider_UpdateRetreat,thumb,low,src-alias,
 080A30C0,Spider_UpdateProbeNavigation,thumb,low,src-alias,
-080A32A4,SceneActorControl_UpdateEntryWait,thumb,low,src-alias,
-080A33A4,SceneActorControl_UpdateRouteResponse,thumb,low,src-alias,
+080A32A4,Spider_WaitForNavigateTurn,thumb,low,src-alias,
+080A33A4,Spider_WaitForRetreatTurn,thumb,low,src-alias,
 080A34BC,Spider_UpdateIdleWander,thumb,low,src-alias,
 080A37C8,Spider_TickActionUntilComplete,thumb,low,src-alias,Clears the queued flag and increments the action timer while the action callback reports incomplete
 080A3804,Spider_TickActionTimer,thumb,low,src-alias,
-080A382C,Spider_SetBehaviorTables,thumb,low,src-alias,Installs two Spider-specific behavior tables at offsets 0x284 and 0x294
+080A382C,Spider_InstallBehaviorTables,thumb,low,src-alias,Installs two Spider-specific behavior tables at offsets 0x284 and 0x294
 080A384C,Spider_InitColliders,thumb,low,src-alias,Initializes the spider body and attack colliders with their collision callbacks
-080A38E8,SceneActorRoute_ResetStep,thumb,low,src-alias,
+080A38E8,Spider_ResetRoute,thumb,low,src-alias,
 080A3A14,Spider_InitProfile,thumb,low,src-alias,Stores the shared type 2 actor profile during spider initialization
 080A3A30,Spider_BeginPlayerPursuit,thumb,low,src-alias,
-080A3C00,Spider_ClearGroupFlag,thumb,low,src-alias,Conditionally clears group flag 2 when the spider is eligible and the global state is negative
-080A3C78,SceneActor_IsWithinTetherRange,thumb,low,src-alias,
-080A3CD8,SceneActorPlacement_TriggerTetherAction,thumb,low,src-alias,
-080A3E28,SceneActorPlacement_UpdateTetherTimer,thumb,low,src-alias,
-080A3EBC,SceneActorPlacement_UpdateMovementSlowdown,thumb,low,src-alias,
+080A3C00,Spider_UpdatePursuitFlag,thumb,low,src-alias,Conditionally clears group flag 2 when the spider is eligible and the global state is negative
+080A3C78,Spider_IsNearCoffin,thumb,low,src-alias,
+080A3CD8,Spider_TryRouteToCoffin,thumb,low,src-alias,
+080A3E28,Spider_UpdateCoffinTimer,thumb,low,src-alias,
+080A3EBC,Spider_UpdateLightSlowdown,thumb,low,src-alias,
 080A4018,Spider_UpdateWanderGoal,thumb,low,src-alias,
-080A4260,SceneActorPlacement_BeginContactRoute,thumb,low,src-alias,
-080A4334,SceneActorPlacement_SelectPlayerApproach,thumb,low,src-alias,
-080A45C8,SceneActorPlacement_BeginNearbyPlayerContact,thumb,low,src-alias,
+080A4260,Spider_RetreatFromSpotted,thumb,low,src-alias,
+080A4334,Spider_WatchForPlayerAhead,thumb,low,src-alias,
+080A45C8,Spider_WatchForNearbyPlayer,thumb,low,src-alias,
 080A4798,Spider_SelectRouteEntryAwayFromTarget,thumb,low,src-alias,
 080A48E0,Spider_SelectRandomEntry,thumb,low,src-alias,Selects a different random table entry and resets its playback cursor
 080A4940,Spider_GetAnimationEvent,thumb,low,src-alias,Animation callback that returns a parity-selected event when the animation counter reaches zero
-080A497C,SceneActorPlacement_BeginDefaultResponse,thumb,low,src-alias,
+080A497C,Spider_OnHit,thumb,low,src-alias,
 080A4A60,Spider_OnUpdate,thumb,low,src-alias,Spider update callback that runs common processing and dispatches its current behavior
 080A4A94,Spider_OnSecondaryUpdate,thumb,low,src-alias,Secondary spider callback that invokes a shared helper and returns zero; phase interpretation is tentative
 080A4AA0,Spider_Destroy,thumb,low,src-alias,Destruction callback that releases graphics and removes collision and registry links
@@ -3596,7 +3596,7 @@ addr,name,mode,confidence,source,notes
 080A5FBC,CentipedeBody_UpdateInactiveState,thumb,low,decomp,Empty state handler; inactive role is tentative
 080A5FC0,CentipedeBody_UpdateTimedAction,thumb,low,decomp,Starts animation 7 and advances action flags at frames 40 and 120
 080A6030,CentipedeBody_UpdateHiddenTransition,thumb,low,src-alias,State callback that hides graphics and shadow before transitioning to animation 9 after frame 26
-080A60E0,ActorTrail_RestoreSavedState,thumb,low,src-alias,
+080A60E0,Centipede_UpdateReappear,thumb,low,src-alias,control after the hidden transition: shows the body again; plays sound 0xEE at animation 3 frame 4; then restores the saved control snapshot at savedPosition with full health (low)
 080A6294,CentipedeBody_UpdateAnimationEleven,thumb,low,decomp,Starts directional animation 11 and completes when ready
 080A62DC,CentipedeBody_UpdateSpreadWindup,thumb,low,src-alias,
 080A65A8,CentipedeBody_UpdateSpreadRelease,thumb,low,src-alias,
@@ -3611,7 +3611,7 @@ addr,name,mode,confidence,source,notes
 080A79E8,CentipedeBody_UpdateRetreat,thumb,low,src-alias,
 080A7C84,CentipedeBody_UpdatePursuit,thumb,low,src-alias,
 080A7F60,CentipedeBody_UpdateSpiral,thumb,low,src-alias,
-080A8144,SceneActorPlacement_UpdateFlaggedResponse,thumb,low,src-alias,
+080A8144,CentipedeBody_UpdateSpreadWander,thumb,low,src-alias,behavior: on entry starts CentipedeBody_UpdateSpreadWindup (kind 38) with status 0x100000 and sound 0x19B; then wanders between cells until the contact query or step end (low)
 080A8280,CentipedeBody_ReturnToCellCenter,thumb,low,src-alias,
 080A85BC,Centipede_UpdateKnockbackSlide,thumb,low,src-alias,
 080A8750,Centipede_UpdateKnockback,thumb,low,src-alias,
@@ -3625,26 +3625,26 @@ addr,name,mode,confidence,source,notes
 080A915C,CentipedeBody_ResetDirectionalAnimations,thumb,low,src-alias,
 080A9374,CentipedeBody_UpdateSegmentMotion,thumb,low,src-alias,Applies a shared motion helper to each enabled segment using parameters 10 and 30; motion interpretation is tentative
 080A93F4,CentipedeBody_RestartSegmentAnimations,thumb,low,src-alias,
-080A95F8,SpritePool_FlagEntries,thumb,low,src-alias,
+080A95F8,Centipede_HideRemovedSegments,thumb,low,src-alias,sets sprite.flags to 1 on every removed segment each frame (low)
 080A964C,CentipedeBody_RemoveSegmentSprites,thumb,low,src-alias,Removes every sprite in the actor-owned segment array
 080A9688,Centipede_UpdateSegmentHeadings,thumb,low,src-alias,Points each active segment toward the preceding segment; actor identity is tentative
 080A9738,Centipede_ResetOscillation,thumb,low,src-alias,Resets the oscillation offset to zero and its direction to positive
-080A975C,SpritePool_ConsumeStateFlag,thumb,low,src-alias,
+080A975C,Centipede_ReleaseMarkedSegmentBody,thumb,low,src-alias,clears attackFlags bit 0 and takes the marked segment's body off the terrain overlay and the body list (CentipedeBody_Destroy; low)
 080A97AC,Centipede_TargetMarkedSegment,thumb,low,src-alias,Finds the first segment with flag four and when state bit 0 is set copies its position and makes it the target
 080A985C,Centipede_ActivateMarkedSegment,thumb,low,src-alias,Finds the first segment with flag four and activates its associated object
 080A9910,Centipede_UpdateOscillation,thumb,low,src-alias,Advances the signed offset and reverses direction at either limit
 080A9970,Centipede_InitSegmentUpdateState,thumb,low,src-alias,Sets the segment update control byte to one; interpretation is tentative
 080A9988,Centipede_ShiftSegmentTrail,thumb,low,src-alias,Every few ticks passes each active segment position to the next segment's previous-position slot starting from the owner object position
-080A9AA0,ActorTrail_ApplyAngularOffsets,thumb,low,src-alias,
+080A9AA0,Centipede_SwaySegments,thumb,low,src-alias,adds a sine of each trailing segment's swayAngle to its offset (y; or x and z); then steps the angle
 080A9BD8,Centipede_InterpolateSegmentPositions,thumb,low,src-alias,
 080A9DB0,Centipede_UpdateSegmentPositions,thumb,low,src-alias,
 080AA024,Centipede_ResetSegmentPositions,thumb,low,src-alias,Copies the supplied position into both position fields of every segment
 080AA078,Centipede_InitCollision,thumb,low,src-alias,Initializes the actor body and attack colliders with their respective callbacks
-080AA10C,ActorTrail_ResetAtSavedPosition,thumb,low,src-alias,
+080AA10C,Centipede_ResetAtSavedPosition,thumb,low,src-alias,puts the centipede and its segments back at savedPosition; picks a random wander direction and a route
 080AA240,Centipede_UpdateSegmentWave,thumb,low,src-alias,Tentative: offset the head and alternating segments and interpolate the segments between them.
 080AA4B8,Centipede_ClearAlternateTrailFollowers,thumb,low,src-alias,Tentative: clear trail following for every other non-removed segment.
-080AA524,ActorTrail_RemoveLastSegment,thumb,low,src-alias,
-080AA5D8,ActorTrail_RemoveAllSegments,thumb,low,src-alias,
+080AA524,Centipede_RemoveLastSegment,thumb,low,src-alias,removes the last segment that is neither REMOVED nor MARKED while more than two remain; returns 1 if one went
+080AA5D8,Centipede_RemoveAllSegments,thumb,low,src-alias,removes every remaining segment (collider; REMOVED; spark burst); defeat
 080AA688,Centipede_RemoveSegmentColliders,thumb,low,src-alias,
 080AA724,Centipede_AdvanceMotionPhase,thumb,low,src-alias,Adds four to the motion phase when the supplied condition is true
 080AA744,Centipede_ScatterSegmentOffsets,thumb,low,src-alias,
@@ -3659,13 +3659,13 @@ addr,name,mode,confidence,source,notes
 080AB010,Centipede_OnResolveVariantValue,thumb,low,src-alias,Actor callback that returns a four-entry variant lookup when the resource condition permits
 080AB04C,Centipede_ResolveBlockedMovement,thumb,low,src-alias,
 080AB294,Centipede_SpawnSparkBurst,thumb,low,src-alias,
-080AB408,ActorTrail_UpdateTimedScale,thumb,low,src-alias,
+080AB408,Centipede_UpdateRecoveryPace,thumb,low,src-alias,animation pace while hitReactionTimer runs: 1/3 speed with a pulse sound every period; 1/2 in the last frames; full otherwise
 080AB4E0,Centipede_ResetRouteHistory,thumb,low,src-alias,Fills six history slots with the current route identifier and resets the write index; interpretation is tentative
 080AB51C,Centipede_HasVisitedRoute,thumb,low,src-alias,Tests whether the supplied identifier appears in the six route history slots; interpretation is tentative
 080AB54C,Centipede_RecordVisitedRoute,thumb,low,src-alias,Writes an identifier into route history and advances the index modulo four; interpretation is tentative
-080AB57C,SceneActor_ResetQueuedState,thumb,low,src-alias,
-080AB604,SceneActor_TryRequestFacingReaction,thumb,low,src-alias,
-080AB6F4,Tentacle_FireSecondaryAttack,thumb,low,src-alias,
+080AB57C,Centipede_EnterReactionIdle,thumb,low,src-alias,the centipede's reactionGate: enters state (0; 2; 0) with SceneActorControl_OnIdle; control kind 16 (low)
+080AB604,Centipede_TrySpotFacedTarget,thumb,low,src-alias,tracking flag 2 set; target in range (doubled in control kind 39); in the faced quarter and within 0x1FF vertically: points wanderDirection away from the target; sets wanderAttempts to 14 and returns 1 (low)
+080AB6F4,Centipede_UpdateHeadAttack,thumb,low,src-alias,each frame: the head's attack collider (colliderB) uses attack slot 1 with flag 0x100 clear during an attack (motion flag 0x100); else slot 0 with the flag set; the same choice Centipede_UpdateSegmentColliders makes per segment
 080AB7BC,Centipede_UpdateSegmentColliders,thumb,low,src-alias,
 080AB968,Centipede_UpdateRetraction,thumb,low,src-alias,
 080ABAAC,Centipede_InitStateHandlers,thumb,low,src-alias,Assigns the actor dispatch table used by its update callback
@@ -3680,64 +3680,64 @@ addr,name,mode,confidence,source,notes
 080ACBE0,SceneActor_AimArcAtPlayer,thumb,low,src-alias,
 080ACCD4,Centipede_SetSegmentPosition,thumb,low,src-alias,
 080ACCF0,Vorn_OnContactEvent,thumb,low,src-alias,Records the contact event value and clears a reaction flag when processing is allowed
-080ACD5C,Vorn_OnScriptActionRequest,thumb,low,src-alias,Checks shared action availability and starts action 0x4A through the registered callback
+080ACD5C,Vorn_OnGrabContact,thumb,low,src-alias,The grab collider's callback: steals a random item from the bag; spoiled food sets eatPending; then the Vorn flees
 080ACD9C,Vorn_OnCollisionResponse,thumb,low,src-alias,Runs the shared collision response and conditionally sets an additional actor flag; interpretation tentative
-080ACDC4,SceneActor_UpdateTargetedAttack,thumb,low,src-alias,
-080ACE68,Vorn_UpdateScriptedAnimation,thumb,low,src-alias,
+080ACDC4,Vorn_UpdateGrabSwing,thumb,low,src-alias,Control 0x22: faces the target; places the grab collider on frames 3-4
+080ACE68,Vorn_UpdateEating,thumb,low,src-alias,Control 0x29: eating animation; eats the stolen item on frame 3
 080ACED0,Vorn_ResetStateEntry,thumb,low,src-alias,Clears the pending state entry latch in a registered behavior callback
-080ACEE8,SceneActor_UpdateDelayedAnimation,thumb,low,src-alias,
+080ACEE8,Vorn_PlayDelayedRestAnimation,thumb,low,src-alias,Control 0x24: wait restAnimationDelay frames; then play animation 14
 080ACF84,Vorn_BeginIdle,thumb,low,src-alias,Clears the state entry latch and selects directional animation zero; idle interpretation tentative
 080ACFA8,Vorn_UpdateIdleFacing,thumb,low,src-alias,
 080AD10C,Vorn_OnReactionNoOp,thumb,low,src-alias,Provides an empty callback in the reaction handler table
 080AD110,Vorn_OnUnusedNoOp,thumb,low,src-alias,
-080AD114,SceneActorReaction_UpdateFacingAttack,thumb,low,src-alias,
+080AD114,Vorn_UpdateLastActorScript,thumb,low,src-alias,Control 0x2A: faces the player; runs lastActorScript on frame 14; evades after 60 frames
 080AD1C0,Vorn_UpdateHiddenRecovery,thumb,low,src-alias,Hides the sprite and shadow on entry then starts recovery after the timer threshold; interpretation tentative
 080AD270,Vorn_RestoreSavedState,thumb,low,src-alias,Restores visibility and saved behavior fields then resets transient reaction state
 080AD40C,SceneActorReaction_ResumeSavedTarget,thumb,low,src-alias,
 080AD530,Vorn_ResumeRouteAfterDelay,thumb,low,src-alias,
 080AD75C,Vorn_UpdateStaggerRecovery,thumb,low,src-alias,
-080ADB90,Vorn_UpdatePursuitWait,thumb,low,src-alias,
-080ADCC0,Vorn_UpdatePursuitDistance,thumb,low,src-alias,
-080AE120,SceneActorReaction_BeginSideStep,thumb,low,src-alias,
-080AE1C4,Vorn_UpdateKnockbackRecovery,thumb,low,src-alias,
+080ADB90,Vorn_UpdateFleeRest,thumb,low,src-alias,Control 0x23: at the flee route's end; wait for the player to come near or 120 frames; then run again
+080ADCC0,Vorn_UpdateEvadeWatch,thumb,low,src-alias,Control 0x25: at the route's end; watch the player and run again when it comes near or stays far
+080AE120,Vorn_UpdateSideStep,thumb,low,src-alias,Control 0x26: walk 160 units along x (axis) for sideStepDuration frames
+080AE1C4,Vorn_UpdateKnockback,thumb,low,src-alias,
 080AE5E4,SceneActorReaction_ResumeOrRunScript,thumb,low,src-alias,
 080AE6F0,Vorn_ResumeReactionRoute,thumb,low,src-alias,
-080AE940,Vorn_UpdateApproachRange,thumb,low,src-alias,
+080AE940,Vorn_UpdateHoldRange,thumb,low,src-alias,Control 40: stay between minimumDistance and maximumDistance; run in when the grab is possible
 080AEA80,SceneActorPhase_SelectLinkedAnimation,thumb,low,src-alias,
 080AEB74,Vorn_TryRestorePatrolRoute,thumb,low,src-alias,
 080AEE08,Vorn_UpdateDefeat,thumb,low,src-alias,ordinary C: complete 984-byte match
 080AF1E0,Vorn_UpdateScriptedAction,thumb,low,src-alias,
 080AF2BC,Vorn_QueueDelayedResponse,thumb,low,src-alias,"after the wait, queue pursuit, the home route or a short wait"
 080AFBE4,Vorn_InitSpecialActionTable,thumb,low,src-alias,Installs the action table at actor offset 0x288; special action role is tentative
-080AFBF4,Vorn_UpdateAnimationRetries,thumb,low,src-alias,
-080AFD88,Vorn_UpdateDescriptorPursuit,thumb,low,src-alias,
-080AFEF0,Vorn_SelectPursuitAfterAction,thumb,low,src-alias,
-080B0038,Vorn_RestoreRouteMovement,thumb,low,src-alias,
-080B01A4,Vorn_UpdateRouteApproach,thumb,low,src-alias,
-080B03BC,SceneActorControl_WaitForRouteResult,thumb,low,src-alias,
-080B04F4,Vorn_UpdateProbeApproach,thumb,low,src-alias,
-080B0728,SceneActorPhase_UpdateConditionalMotion,thumb,low,src-alias,
-080B0850,SceneActorPhase_BeginTimedMotion,thumb,low,src-alias,
-080B0994,Vorn_UpdateActionCompletion,thumb,low,src-alias,Clears the entry latch and dispatches completed actions or increments the state timer
+080AFBF4,Vorn_UpdateRestAnimation,thumb,low,src-alias,Action 17: play the rest animation after a random delay; then flee again
+080AFD88,Vorn_UpdateRunRoute,thumb,low,src-alias,Action 15: run along the route; at the end set VORN_RUN_AT_REST; on a corner action 16
+080AFEF0,Vorn_UpdateRunTurn,thumb,low,src-alias,Action 16: turn at a corner; then back to action 15
+080B0038,Vorn_WaitForSideStep,thumb,low,src-alias,Action 18: waits for the side step (240 frames; measured standing still) then clears VORN_RUN_UPHILL and returns to the patrol route
+080B01A4,Vorn_UpdateUphillRun,thumb,low,src-alias,Action 19: run to the uphill detour's point; then side-step (action 18)
+080B03BC,Vorn_UpdateUphillTurn,thumb,low,src-alias,Action 20: turn at a corner of the uphill detour; then back to action 19
+080B04F4,Vorn_UpdateRetreatRun,thumb,low,src-alias,Action 21: run to the retreat cell; on a corner action 22
+080B0728,Vorn_UpdateRetreatTurn,thumb,low,src-alias,Action 22: turn at a corner; then back to action 21
+080B0850,Vorn_UpdateFaceAfterRetreat,thumb,low,src-alias,Action 23: turn toward the player; then hold range (Vorn_UpdateHoldRange)
+080B0994,Vorn_UpdateAfterEating,thumb,low,src-alias,Action 24: when the eating control ends; choose evade; grab or retreat
 080B09E8,Vorn_InitAttackActionTable,thumb,low,src-alias,Installs the action table at actor offset 0x284; attack role is tentative
-080B09F8,SceneActorPhase_UpdateCooldown,thumb,low,src-alias,
+080B09F8,Vorn_UpdateGrab,thumb,low,src-alias,Behavior table entry 0: runs the grab swing; arms a 120-frame grab cooldown; then retreats
 080B0AD8,Vorn_InitReactionActionTable,thumb,low,src-alias,Installs the action table at actor offset 0x28C; reaction role is tentative
-080B0AE8,SceneActorPhase_TryBeginSpecialMotion,thumb,low,src-alias,
-080B0C38,Vorn_InitScriptCallback,thumb,low,src-alias,Resets callback argument fields and reads the script procedure from keyword d
-080B0C80,SceneActor_RunPositionScript,thumb,low,src-alias,
-080B0D28,SceneActor_CallContextScriptB,thumb,low,src-alias,
-080B0E04,Vorn_FindSlotByValue,thumb,low,src-alias,
-080B0E5C,SceneActor_TryLaunchItem13,thumb,low,src-alias,
-080B0F4C,SceneActor_TryLaunchSelectedItem,thumb,low,src-alias,
-080B1038,SceneActor_UpdateForwardCollider,thumb,low,src-alias,
+080B0AE8,Vorn_TryBeginEating,thumb,low,src-alias,Each frame: after stealing spoiled food and once at rest; start eating (action 24 with control 0x29)
+080B0C38,Vorn_InitStolenItem,thumb,low,src-alias,No stolen item; reads the eat script (keyword d)
+080B0C80,Vorn_EatStolenItem,thumb,low,src-alias,Runs the eat script (keyword d) with the position and item id; forgets the stolen item; plays sound 0xD6
+080B0D28,Vorn_CallDropScript,thumb,low,src-alias,Runs the drop script with position; arguments; the stolen item id (-1 none); category; palette; hit attributes
+080B0E04,Vorn_FindItemSlot,thumb,low,src-alias,Finds the bag slot holding an item id; returns slot; id and packed state
+080B0E5C,Vorn_StealSolarFruit,thumb,low,src-alias,As Vorn_StealRandomItem but takes the Solar Fruit (item 13) if the bag holds one
+080B0F4C,Vorn_StealRandomItem,thumb,low,src-alias,Picks a random bag slot; flies the item from the player to the Vorn; clears the slot; 0 for spoiled food (items 2; 5; 14); 1 otherwise; -1 if nothing taken
+080B1038,Vorn_PlaceGrabCollider,thumb,low,src-alias,Places the grab collider 180 units in front of the Vorn
 080B1158,Vorn_InitActionCooldown,thumb,low,src-alias,Sets the current and reload cooldown counters to 120 frames
-080B1170,SceneActor_TickRandomReaction,thumb,low,src-alias,
+080B1170,Vorn_TryRestAnimation,thumb,low,src-alias,While resting with an item: every 120 frames; 66/256 chance of action 17
 080B126C,Vorn_InitTimedAction,thumb,low,src-alias,Initializes three timing values and reads keyword h; action interpretation tentative
 080B12AC,Vorn_ClearRouteResumeFlag,thumb,low,src-alias,Clears shared flag bit three during route restoration; flag meaning is tentative
 080B12C0,SceneActor_SelectDistantRoutePoint,thumb,low,src-alias,
 080B13E8,Vorn_SelectUphillTurn,thumb,low,src-alias,
 080B162C,Vorn_TryUphillRoute,thumb,low,src-alias,
-080B18AC,Vorn_BeginAction16,thumb,low,src-alias,Queues action 16 and resets its callback and animation counters; specific action meaning is tentative
+080B18AC,Vorn_BeginGrab,thumb,low,src-alias,Starts the grab: control OnIdle (16); state 0 phase 2 (the class behavior table; Vorn_UpdateGrab)
 080B1938,Vorn_SelectRecoveryAction,thumb,low,src-alias,Selects one of three actions using the recovery mode and eligibility test; recovery interpretation is tentative
 080B197C,Vorn_SelectReactionControl,thumb,low,src-alias,
 080B1A98,Vorn_BeginTargetPursuit,thumb,low,src-alias,
@@ -3748,19 +3748,19 @@ addr,name,mode,confidence,source,notes
 080B1F10,Vorn_GetAnimationEvent,thumb,low,src-alias,Returns a table value for the current animation frame when its countdown expires and marks an event flag
 080B1F48,Vorn_SelectRandomBehavior,thumb,low,src-alias,
 080B1FA8,Vorn_SelectRouteAwayFromTarget,thumb,low,src-alias,"first route point on the far side from the target, else a random one"
-080B22D4,Vorn_ReadPairedScriptParameters,thumb,low,src-alias,
+080B22D4,Vorn_ReadDelayedScript,thumb,low,src-alias,Keyword x: a script and the frames before it runs
 080B2354,Vorn_UpdateDelayedScript,thumb,low,src-alias,
-080B23A0,Vorn_BeginPursuitRoute,thumb,low,src-alias,
+080B23A0,Vorn_BeginEvade,thumb,low,src-alias,After a hit: run away along a route and watch the player (action 15; control Vorn_UpdateEvadeWatch)
 080B2558,Vorn_InitMotionLimits,thumb,low,src-alias,Initializes three extended fields to zero and fixed-point limits; motion interpretation is tentative
 080B2580,Vorn_SelectReachableEscapeCell,thumb,low,src-alias,
 080B2858,Vorn_SelectRetreatRoute,thumb,low,src-alias,
-080B2EEC,SceneActor_TrySoloAction,thumb,low,src-alias,
+080B2EEC,Vorn_TryLastActorScript,thumb,low,src-alias,When the evading Vorn is the only living actor: every 240 frames; 96/256 chance to run lastActorScript (control 0x2A)
 080B303C,Vorn_ReadHiddenStartOptions,thumb,low,src-alias,
-080B309C,Vorn_RunPendingScript,thumb,low,src-alias,Calls the stored script procedure once and clears its identifier
-080B30BC,Vorn_ParseField69A,thumb,low,src-alias,
-080B3110,Vorn_BeginResponsePursuit,thumb,low,src-alias,
+080B309C,Vorn_RunLastActorScript,thumb,low,src-alias,Calls lastActorScript once
+080B30BC,Vorn_ReadFleeDuration,thumb,low,src-alias,Keyword P: flee duration (default 300)
+080B3110,Vorn_BeginFleeWithItem,thumb,low,src-alias,Starts fleeing with the stolen item along a route away from the player (action 15; control Vorn_UpdateFleeRest)
 080B335C,SceneActor_IsFacingNearbyTarget,thumb,low,src-alias,
-080B33D8,Vorn_UpdateRecoveryCooldown,thumb,low,src-alias,Decrements the extended-state cooldown without underflow; recovery interpretation follows its action eligibility use
+080B33D8,Vorn_TickGrabCooldown,thumb,low,src-alias,Counts the grab cooldown down
 080B33F8,Vorn_ResetRecoveryMode,thumb,low,src-alias,Clears the mode byte used to choose recovery actions; mode meaning is tentative
 080B3404,Vorn_TickSound,thumb,low,src-alias,
 080B3464,Vorn_ResumeRouteAfterReaction,thumb,low,src-alias,
@@ -3772,72 +3772,72 @@ addr,name,mode,confidence,source,notes
 080B4044,Vorn_UpdateActionTimers,thumb,low,src-alias,Updates the shared cooldown and three timers and sets an actor flag for selected actions
 080B4134,Vorn_SendMessage,thumb,low,src-alias,
 080B416C,Vorn_BroadcastPosition,thumb,low,src-alias,Sends message 6 with the actor position to category 25 and records that it was sent
-080B41A0,Vorn_LatchForeignPosition,thumb,low,src-alias,
-080B4200,Vorn_ClearForeignPosition,thumb,low,src-alias,
-080B4260,Vorn_RestoreControlAfterItemLaunch,thumb,low,src-alias,
+080B41A0,Vorn_OnOtherVornEvading,thumb,low,src-alias,Category message 6 from another Vorn: sets otherVornEvading
+080B4200,Vorn_OnOtherVornEvadeEnd,thumb,low,src-alias,Category message 7 from another Vorn: clears otherVornEvading
+080B4260,Vorn_ScriptedTakeSolarFruit,thumb,low,src-alias,Scripted command 9: take the Solar Fruit from the bag; then return to the script
 080B4330,Vorn_InitActionTable,thumb,low,src-alias,Installs the ROM table at actor offset 0x29C; action table interpretation is tentative
 080B4340,Vorn_OnUpdate,thumb,low,src-alias,
 080B43A4,Vorn_OnRender,thumb,low,src-alias,Callback delegates to the shared actor rendering helper and returns zero; rendering role is tentative
 080B43B0,Vorn_OnDestroy,thumb,low,src-alias,Destruction callback releases scene actor effect resources and returns zero
 080B43BC,Vorn_Init,thumb,medium,gcl-name,name from GCL key DFDC ヴォーン (Vorn); loader called by Vorn_Create
 080B54A8,Vorn_Create,thumb,medium,gcl-name,name from GCL key DFDC ヴォーン (Vorn); registry callback
-080B54DC,Vorn_HasActiveResponse,thumb,low,src-alias,
+080B54DC,Vorn_HasStolenItem,thumb,low,src-alias,Fleeing with an item; or holding one
 080B551C,Skeleton_RerouteToTarget,thumb,low,src-alias,
-080B5724,SceneActorControl_RestartBehavior57,thumb,low,src-alias,
+080B5724,Skeleton_ReviveFromScript,thumb,low,src-alias,script command 6: ends the downed wait (control kind 0x39)
 080B57C0,Skeleton_BeginStationaryPursuit,thumb,low,src-alias,
 080B5AA4,Skeleton_HandleVisibilityRequest,thumb,low,src-alias,a hide request sets the hidden flag and resets the flicker timer
 080B5BEC,Skeleton_UpdateVisibilityFlicker,thumb,low,src-alias,shows and hides the actor faster as the timer runs
-080B5D84,SceneActorControl_BeginTimedBehavior56,thumb,low,src-alias,
-080B5E54,SceneActorControl_CanTurnTowardTarget,thumb,low,src-alias,
+080B5D84,Skeleton_BeginEvasiveHop,thumb,low,src-alias,hop to an open cell; 60/120-frame cooldown by variant
+080B5E54,Skeleton_CanEvadeTarget,thumb,low,src-alias,player close; facing the Skeleton; and the Skeleton still
 080B5F18,Skeleton_UpdateActionCooldown,thumb,low,src-alias,Decrements the extended-state timer at offset 0x704 without underflow
 080B5F38,Skeleton_ResetRouteReaction,thumb,low,src-alias,
-080B60A4,SceneActorControl_InitBehaviorColliders,thumb,low,src-alias,
+080B60A4,Skeleton_InitColliders,thumb,low,src-alias,body and attack colliders
 080B61C4,Skeleton_SetForwardAttackProperties,thumb,low,src-alias,Applies an attack profile to the Skeleton forward collider.
 080B6210,Skeleton_UpdateFacingColliders,thumb,low,src-alias,
-080B6430,SceneActor_UpdateProfileForCategory,thumb,low,src-alias,
+080B6430,Skeleton_UpdateProfileForCategory,thumb,low,src-alias,animation profile by category
 080B6480,Skeleton_TryEnterIdleRange,thumb,low,src-alias,
-080B6538,SceneActorControl_TryBeginNearbyBehavior16,thumb,low,src-alias,
+080B6538,Skeleton_TryBeginContactAttack,thumb,low,src-alias,plain variant's attack choice
 080B6618,Skeleton_TryBeginGuardedAttack,thumb,low,src-alias,
 080B6884,Skeleton_TryBeginArmedAttack,thumb,low,src-alias,
-080B6BA8,SceneActorControl_SelectBehaviorByTargetAngle,thumb,low,src-alias,
-080B6CE4,SceneActorReaction_UpdateGate,thumb,low,src-alias,
+080B6BA8,Skeleton_SelectAttackByTargetAngle,thumb,low,src-alias,dispatch to the variant's attack choice
+080B6CE4,Skeleton_UpdateReactionGate,thumb,low,src-alias,reaction gate: arm the gate; choose an attack or a distance reaction
 080B6E04,Skeleton_RestorePursuitRoute,thumb,low,src-alias,
-080B70CC,SceneActorReaction_SelectTileParameter,thumb,low,src-alias,
-080B713C,SceneActorTerrain_FindOpenNeighborDirection,thumb,low,src-alias,
-080B7184,SceneActorReaction_ParseOptions,thumb,low,src-alias,
+080B70CC,Skeleton_GetStepSpeed,thumb,low,src-alias,animation query: per-frame walk speed table
+080B713C,Skeleton_FindOpenNeighborDirection,thumb,low,src-alias,first walkable neighbor cell in facing order
+080B7184,Skeleton_ReadDefeatOptions,thumb,low,src-alias,keywords E and d
 080B7280,Skeleton_InitVariantMotion,thumb,low,src-alias,Initializes fixed-point motion parameters according to Skeleton variants 5 through 7; motion interpretation is tentative
 080B7350,Skeleton_InitializeCategoryProfile,thumb,low,src-alias,
-080B7580,SceneActorReaction_SetProfileEntries,thumb,low,src-alias,
+080B7580,Skeleton_SelectStanceAnimations,thumb,low,src-alias,alert or calm idle/walk sequences by motion flags
 080B7688,SceneActorReaction_IsRangeReady,thumb,low,src-alias,
 080B7768,Skeleton_TickActionCooldowns,thumb,low,src-alias,counts four context timers down to zero
 080B77D0,Skeleton_TrySelectRetreatCell,thumb,low,src-alias,
-080B7A90,SceneActorTarget_ResolvePendingObjectSkeleton,thumb,low,src-alias,
-080B7BB4,SceneActorScript_ReadPParameters,thumb,low,src-alias,
+080B7A90,Skeleton_ResolveSpottedTarget,thumb,low,src-alias,targetQuery
+080B7BB4,Skeleton_ReadAttackCooldowns,thumb,low,src-alias,keyword P
 080B7C10,Skeleton_SelectDistanceReaction,thumb,low,src-alias,
 080B8A58,Skeleton_SelectRandomBehavior,thumb,low,src-alias,
-080B8AB8,SceneActorScript_ReadCallScriptConfig,thumb,low,src-alias,
-080B8B38,SceneActorScript_TriggerCallOnCount,thumb,low,src-alias,
-080B8B84,SceneActorReaction_TrySink,thumb,low,src-alias,
-080B8D14,SceneActorReaction_TickHiddenResponse,thumb,low,src-alias,
+080B8AB8,Skeleton_ReadCallScript,thumb,low,src-alias,keyword x
+080B8B38,Skeleton_CountHitForCallScript,thumb,low,src-alias,runs callScriptId after callLimit hits
+080B8B84,Skeleton_TrySink,thumb,low,src-alias,sinks into a pit or water cell
+080B8D14,Skeleton_UpdateVisibilityAndCooldowns,thumb,low,src-alias,per-frame: script visibility flicker; or stance animations and cooldowns
 080B8DA4,Skeleton_UpdateActionFlags,thumb,low,src-alias,Updates action state and cooldown then clears extended flag 0x2000 when actor flag 0x200 is absent
 080B8DE0,Skeleton_OnAttackCollision,thumb,low,src-alias,
 080B8EDC,Skeleton_OnContactEvent,thumb,low,src-alias,
-080B8FB0,SceneActor_TryForward,thumb,low,src-alias,
-080B9030,SceneActorReaction_TryStartContact,thumb,low,src-alias,
+080B8FB0,Skeleton_ForwardColliderContact,thumb,low,src-alias,passes contact to the shared handler unless down or delayed
+080B9030,Skeleton_TryEvadeOnContact,thumb,low,src-alias,contact callback: evasive hop
 080B9104,Skeleton_UpdateInactiveState,thumb,low,src-alias,Inactive-state callback that consumes the state-entry flag; role tentative
 080B911C,Skeleton_UpdateScriptWaitState,thumb,low,src-alias,Callback installed by a scripted control handler that only consumes the entry flag; role tentative
 080B9134,Skeleton_UpdateIdleState,thumb,low,src-alias,Consumes the entry flag and selects directional animation zero; idle interpretation tentative
 080B9158,Skeleton_UpdateHopToOpenCell,thumb,low,src-alias,"hops to an open neighboring cell, or arrives when none is open"
-080BA010,SceneActorReaction_TickContactAnimation,thumb,low,src-alias,
-080BA0EC,SceneActorReaction_ApplyThreshold,thumb,low,src-alias,
-080BA13C,SceneActorReaction_TickQueuedContact,thumb,low,src-alias,
+080BA010,Skeleton_TickContactAttack,thumb,low,src-alias,contact attack control (plain and guard variants)
+080BA0EC,Skeleton_RestAfterAttack,thumb,low,src-alias,waits attackRestFrames (keyword P value 5)
+080BA13C,Skeleton_TickArmedContactAttack,thumb,low,src-alias,contact attack control of the armed variant
 080BA268,Skeleton_ShedBones,thumb,low,src-alias,emits two bone fragments and switches to category 5
 080BA578,Skeleton_UpdateAttackRecovery,thumb,low,src-alias,Plays animation 23 then switches to the timed idle callback on restart; attack recovery tentative
 080BA600,Skeleton_UpdateAttackWindup,thumb,low,src-alias,Plays animation 19 then switches to the animation 20 attack callback; windup interpretation tentative
-080BA688,SceneActorReaction_TickForwardBurst,thumb,low,src-alias,
+080BA688,Skeleton_TickWindupLunge,thumb,low,src-alias,windup attack: lunge with dust
 080BA7E4,Skeleton_TickDecayingLunge,thumb,low,src-alias,
 080BA9A0,Skeleton_UpdateAlternateAttackRecovery,thumb,low,src-alias,Plays animation 22 then returns to the timed idle callback; alternate recovery tentative
-080BAA28,SceneActorReaction_TickMultiHitAnimation,thumb,low,src-alias,
+080BAA28,Skeleton_TickMultiHitAttack,thumb,low,src-alias,multi-hit attack control
 080BAAF4,Skeleton_BeginHomingBurst,thumb,low,src-alias,after frame 20 installs the homing burst control
 080BAB80,Skeleton_UpdateHomingBurst,thumb,low,src-alias,
 080BAD7C,Skeleton_UpdateHeavyAttackRecovery,thumb,low,src-alias,Plays animation 21 then returns to the timed idle callback; heavy attack interpretation tentative
@@ -3845,22 +3845,22 @@ addr,name,mode,confidence,source,notes
 080BB4DC,Skeleton_UpdateDownedState,thumb,low,src-alias,Plays animation eight and emits periodic feedback before entering recovery when the timer expires; downed interpretation tentative
 080BB5AC,Skeleton_UpdateRevivalState,thumb,low,src-alias,Plays animation seven and changes flags at frame 40 before completing after frame 120; revival interpretation tentative
 080BB61C,Skeleton_BeginKnockedFlight,thumb,low,src-alias,
-080BB7BC,SceneActorReaction_TickHiddenTimeout,thumb,low,src-alias,
+080BB7BC,Skeleton_UpdateDownedWait,thumb,low,src-alias,downed wait (control kind 0x39): sinks or revives after revivalDelay
 080BB89C,Skeleton_UpdateReactionTransition,thumb,low,src-alias,
-080BB924,Actor_RestoreSnapshot,thumb,low,src-alias,
-080BBBC0,SceneActorReaction_ReturnToRouteEntry,thumb,low,src-alias,
+080BB924,Skeleton_RestoreAfterHurt,thumb,low,src-alias,control after a long hurt wait: plays the restore pose and reloads the saved control
+080BBBC0,Skeleton_ReturnToRouteEntry,thumb,low,src-alias,group route-return control
 080BBDD0,Skeleton_ConvergeDisplacedPosition,thumb,low,src-alias,
-080BCDE4,SceneActorApproach_UpdateRange,thumb,low,src-alias,
+080BCDE4,Skeleton_HoldRangeUntilAttackReady,thumb,low,src-alias,control: waits between nearDistance and farDistance until an attack cooldown ends
 080BCF34,Skeleton_UpdateTargetTransition,thumb,low,src-alias,
-080BD004,SceneActorReaction_SinkThenDefeat,thumb,low,src-alias,
+080BD004,Skeleton_SinkThenDefeat,thumb,low,src-alias,sink callback
 080BD1F0,Skeleton_UpdateDefeat,thumb,low,src-alias,
 080BF0E4,Skeleton_UpdateRiseRecovery,thumb,low,src-alias,Tentative: plays a category-specific directional rise animation; then resumes or redirects the skeleton route.
 080BFCC4,Skeleton_UpdateDelayedArrival,thumb,low,src-alias,
 080C0658,Skeleton_SetAttackControlTable,thumb,low,src-alias,Installs the table at actor offset 0x288 during initialization; attack role tentative
-080C0668,SceneActorApproach_RunCategoryAction,thumb,low,src-alias,
-080C0750,SceneActorApproach_RunTimedAction,thumb,low,src-alias,
-080C0828,SceneActorApproach_RunAlternateTimedAction,thumb,low,src-alias,
-080C0900,SceneActorApproach_CaptureTargetAndRunAction,thumb,low,src-alias,
+080C0668,Skeleton_RunContactAttack,thumb,low,src-alias,Skeleton behavior 0
+080C0750,Skeleton_RunWindupAttack,thumb,low,src-alias,Skeleton behavior 1
+080C0828,Skeleton_RunMultiHitAttack,thumb,low,src-alias,Skeleton behavior 2
+080C0900,Skeleton_RunHomingBurst,thumb,low,src-alias,Skeleton behavior 3
 080C09F0,Skeleton_UpdateTargetApproach,thumb,low,src-alias,Tentative: approaches partner cell or steers within configured distance bands
 080C12EC,Skeleton_SetReactionControlTable,thumb,low,src-alias,Installs the table at actor offset 0x28C during initialization; reaction role tentative
 080C12FC,Skeleton_ReactToContact,thumb,low,src-alias,Skeleton_Init installs this callback at +0x268; AD03 registry and GCL name identify Skeleton. ReactToContact is a descriptive reconstruction.
@@ -3877,20 +3877,20 @@ addr,name,mode,confidence,source,notes
 080C4660,SceneActorTerrain_CompareNeighborHeight,thumb,low,src-alias,
 080C4768,Skeleton_StepPosition,thumb,low,src-alias,
 080C47B8,Golem_CenterPositionInCell,thumb,low,src-alias,"sets each axis's low byte to 0x80, the middle of its cell"
-080C47DC,Golem_AlignChargeTarget,thumb,low,src-alias,snaps the target to the cell center on the longer axis and faces it by quadrant
-080C49BC,SceneActorControl_RefreshMotionRoute,thumb,low,src-alias,
+080C47DC,Golem_AlignRollTarget,thumb,low,src-alias,snaps the target to the cell center on the longer axis and faces it by quadrant
+080C49BC,Golem_RefreshMotionRoute,thumb,low,src-alias,
 080C4A9C,Golem_RestoreRoute,thumb,low,src-alias,
-080C4CFC,SceneActorRoute_CommitReachableDestination,thumb,low,src-alias,
-080C4DBC,SceneActorRoute_SetReachableDestination,thumb,low,src-alias,
-080C4E8C,Skeleton_TryTriggerAction,thumb,low,src-alias,
+080C4CFC,Golem_StoreTargetDestination,thumb,low,src-alias,
+080C4DBC,Golem_SetReachableDestination,thumb,low,src-alias,
+080C4E8C,Golem_TrackTargetDestination,thumb,low,src-alias,
 080C4EF0,Golem_ResetIdleControl,thumb,low,src-alias,
 080C4F80,Golem_InitAnimationProfile,thumb,low,src-alias,Finds or adds profile type three and stores its identifier in the animation profile field
 080C4F9C,Golem_ResetCombatState,thumb,low,src-alias,
 080C515C,Golem_ClearControlFlag,thumb,low,src-alias,Callback that clears bit two of actor flags at 0x2D0; flag purpose unresolved
-080C5170,SceneActor_AccelerateForTerrain,thumb,low,src-alias,
+080C5170,Golem_AccelerateForTerrain,thumb,low,src-alias,
 080C5234,Golem_InvokeEnabledBehavior,thumb,low,src-alias,Invokes the callback at 0x26C when flag 0x100 permits it and returns its byte result
-080C5264,Skeleton_LookupAnimationEntry,thumb,low,src-alias,
-080C52BC,Skeleton_ClearPendingFlag,thumb,low,src-alias,
+080C5264,Golem_GetAnimationSound,thumb,low,src-alias,
+080C52BC,Golem_ClearDestinationFlag,thumb,low,src-alias,
 080C5314,Golem_InitColliders,thumb,low,src-alias,Initializes body and attack collision volumes with their respective callbacks
 080C53A8,Golem_UpdateAttackProperties,thumb,low,src-alias,
 080C553C,Golem_OnAttackCollision,thumb,low,src-alias,
@@ -3902,16 +3902,16 @@ addr,name,mode,confidence,source,notes
 080C6010,Golem_UpdateRevival,thumb,low,src-alias,Tentative revival callback restores saved actor state and health after reenabling the shadow
 080C61AC,Golem_UpdateDying,thumb,low,src-alias,Tentative dying callback plays animation six and transitions to the death callback
 080C627C,Golem_UpdateDeath,thumb,low,src-alias,Tentative death callback plays animation seven and signals completion after its timed sequence
-080C62EC,Skeleton_ClearDirectionalEntryFlag,thumb,low,src-alias,
-080C6338,Golem_BeginChargeBuildup,thumb,low,src-alias,
-080C63D0,Golem_UpdateChargeBuildup,thumb,low,src-alias,
-080C66B0,Golem_UpdateRouteMotion,thumb,low,src-alias,
-080C68F0,Golem_UpdateChargeStop,thumb,low,src-alias,
-080C6A68,Golem_UpdateChargeRecovery,thumb,low,src-alias,
-080C6F58,Golem_UpdateChargeWindup,thumb,low,src-alias,
-080C725C,Golem_UpdateSlideImpact,thumb,low,src-alias,
+080C62EC,Golem_HoldWindupPose,thumb,low,src-alias,
+080C6338,Golem_BeginRollWindup,thumb,low,src-alias,
+080C63D0,Golem_UpdateRollWindup,thumb,low,src-alias,
+080C66B0,Golem_UpdateRolling,thumb,low,src-alias,
+080C68F0,Golem_UpdateRollStop,thumb,low,src-alias,
+080C6A68,Golem_UpdateTurnStop,thumb,low,src-alias,
+080C6F58,Golem_UpdateDashWindup,thumb,low,src-alias,
+080C725C,Golem_UpdateDash,thumb,low,src-alias,
 080C75B8,Golem_UpdateRecoil,thumb,low,src-alias,
-080C79A8,SceneActorReaction_SlideBack,thumb,low,src-alias,
+080C79A8,Golem_UpdateSlideToStop,thumb,low,src-alias,
 080C7C1C,Golem_ResumeSavedTarget,thumb,low,src-alias,
 080C7E18,Golem_UpdateReactionRecovery,thumb,low,src-alias,"after the reaction animation, arrive or return home after a delay"
 080C8774,Golem_ResumeBehaviorAfterDisplacement,thumb,low,src-alias,
@@ -3923,15 +3923,15 @@ addr,name,mode,confidence,source,notes
 080CC820,Golem_InitActionHandlers,thumb,low,src-alias,Installs the two-entry action callback table at actor offset 0x288
 080CC830,Golem_TickFacingQuadrant,thumb,low,src-alias,
 080CC8B8,Golem_UpdateEffectsAndContacts,thumb,low,src-alias,Processes a timed effect and runs three shared actor update helpers
-080CC910,Golem_ReturnHome,thumb,low,src-alias,
-080CCC64,Golem_UpdateChargeSettle,thumb,low,src-alias,
-080CCD7C,Golem_UpdateChargePursuit,thumb,low,src-alias,
-080CDF14,Golem_ChargeOrApproach,thumb,low,src-alias,
-080CE188,Golem_ResumeRouteAfterControl,thumb,low,src-alias,
-080CEAC4,Golem_UpdateHoldTimer,thumb,low,src-alias,
-080CEB48,Golem_BeginSlideState,thumb,low,src-alias,
-080CECA4,Golem_UpdateSettle,thumb,low,src-alias,
-080CEDF0,Golem_ChargeOrReturnHome,thumb,low,src-alias,
+080CC910,Golem_BeginRoll,thumb,low,src-alias,
+080CCC64,Golem_WindUpThenRoll,thumb,low,src-alias,
+080CCD7C,Golem_Roll,thumb,low,src-alias,
+080CDF14,Golem_DashOrRoll,thumb,low,src-alias,
+080CE188,Golem_EndRoll,thumb,low,src-alias,
+080CEAC4,Golem_WaitDashWindup,thumb,low,src-alias,
+080CEB48,Golem_RunDash,thumb,low,src-alias,
+080CECA4,Golem_RecoilThenRoll,thumb,low,src-alias,
+080CEDF0,Golem_DashOrRecenter,thumb,low,src-alias,
 080CF3E4,Golem_ArriveAndRestore,thumb,low,src-alias,
 080CFB98,Golem_InitSpecialActionHandlers,thumb,low,src-alias,Installs the ten-entry callback table at actor offset 0x28C
 080CFBA8,Golem_OnUpdate,thumb,low,src-alias,Main update callback dispatches the current behavior and updates effects and contacts
@@ -3941,69 +3941,69 @@ addr,name,mode,confidence,source,notes
 080D0BFC,Golem_Create,thumb,high,gcl-name,name from GCL key 98EC ゴーレム (Golem); registry callback
 080D0C30,Mummy_OnAttackCollision,thumb,low,src-alias,
 080D0E14,Mummy_OnBodyCollision,thumb,low,src-alias,Body collision callback forwards collision arguments to the shared response handler
-080D0E20,SceneActor_UpdateAnimationCheckpoint,thumb,low,src-alias,
+080D0E20,Mummy_UpdateBombThrow,thumb,low,src-alias,
 080D0EB8,Mummy_OnUnusedState,thumb,low,src-alias,Empty state callback registered by Mummy_Init
-080D0EBC,SceneActor_UpdateDirectionalAnimation,thumb,low,src-alias,
+080D0EBC,Mummy_UpdateLeap,thumb,low,src-alias,
 080D0F88,Mummy_UpdateWalking,thumb,low,src-alias,Tentative walking callback selects animation one and initializes movement parameters on entry
 080D0FC4,Mummy_UpdateIdle,thumb,low,src-alias,Idle callback clears the entry flag and selects directional animation zero
 080D0FE8,Mummy_TurnTowardRoute,thumb,low,src-alias,
 080D1644,Mummy_UpdateRecoveryWait,thumb,low,src-alias,
 080D1784,Mummy_ResumeSavedRouteAfterAnimation,thumb,low,src-alias,
-080D1A98,SceneActorAnimation_UpdateDirectionalEntry,thumb,low,src-alias,
+080D1A98,Mummy_UpdateFindPause,thumb,low,src-alias,
 080D1AFC,Mummy_ResumeSavedTarget,thumb,low,src-alias,
 080D1CD0,Mummy_UpdateHiddenRecovery,thumb,low,src-alias,
 080D1EA0,Mummy_UpdateRevival,thumb,low,src-alias,Tentative revival callback restores saved actor state and health after reenabling the shadow
-080D203C,Mummy_UpdateDying,thumb,low,src-alias,
+080D203C,Mummy_UpdateDowned,thumb,low,src-alias,
 080D211C,Mummy_UpdateDeath,thumb,low,src-alias,
 080D2194,Mummy_ResumeRouteAfterRecovery,thumb,low,src-alias,
 080D2584,Mummy_UpdateDisplacementRecovery,thumb,low,src-alias,Mummy recoil displacement decay and route/pursuit recovery
 080D3878,Mummy_UpdateDefeat,thumb,low,src-alias,
 080D3D60,Mummy_UpdatePlayerRoute,thumb,low,src-alias,
 080D453C,Mummy_TryStimulusRoute,thumb,low,src-alias,
-080D48C0,Mummy_UpdateBehavior,thumb,low,src-alias,Runs five mummy behavior helpers before the current state callback is dispatched
-080D48E8,Mummy_UpdateSpecialFlags,thumb,low,src-alias,Post-behavior helper clears special flags unless the current action is 0x27
-080D48F4,Mummy_UpdateScriptedAction,thumb,low,src-alias,starts directional entry control and action script once; idle control when done
-080D49DC,Mummy_UpdateDelayedPursuit,thumb,low,src-alias,
-080D5360,Mummy_InitActionHandlers,thumb,low,src-alias,Installs the two-entry action callback table at actor offset 0x288
+080D48C0,Mummy_UpdateFrameTimers,thumb,low,src-alias,Runs five mummy behavior helpers before the current state callback is dispatched
+080D48E8,Mummy_UpdateAfterControl,thumb,low,src-alias,Post-behavior helper clears special flags unless the current action is 0x27
+080D48F4,Mummy_ReactToFoundTarget,thumb,low,src-alias,starts directional entry control and action script once; idle control when done
+080D49DC,Mummy_WaitAfterLosingTarget,thumb,low,src-alias,
+080D5360,Mummy_SetAlertTable,thumb,low,src-alias,Installs the two-entry action callback table at actor offset 0x288
 080D5370,Mummy_WaitReplaceResponse,thumb,low,src-alias,waits on timer then replaces response slot 0 and restarts behavior 2
 080D53F8,Mummy_UpdateProbeNavigation,thumb,low,src-alias,
 080D5778,Mummy_ResumeDelayedRoute,thumb,low,src-alias,
-080D5FD8,Mummy_UpdateDescriptorPursuit,thumb,low,src-alias,
-080D6114,SceneActor_WaitForControlCompletion,thumb,low,src-alias,
-080D622C,Mummy_UpdatePlayerRouteTransition,thumb,low,src-alias,
-080D62BC,Mummy_SetControlPreset,thumb,low,src-alias,Installs the mummy control preset at actor offset 0x284
-080D62CC,Mummy_FireAcceleratingVolley,thumb,low,src-alias,
-080D64E0,Mummy_EnterIdleControl,thumb,low,src-alias,
+080D5FD8,Mummy_FollowPlayerRoute,thumb,low,src-alias,
+080D6114,Mummy_TurnOnPlayerRoute,thumb,low,src-alias,
+080D622C,Mummy_StandOnPlayerRoute,thumb,low,src-alias,
+080D62BC,Mummy_SetActionTable,thumb,low,src-alias,Installs the mummy control preset at actor offset 0x284
+080D62CC,Mummy_ThrowBombVolley,thumb,low,src-alias,
+080D64E0,Mummy_SelectAttack,thumb,low,src-alias,
 080D6608,Mummy_TryDirectPursuit,thumb,low,src-alias,
-080D6DF8,SceneActorPath_FaceAndCheckStraightPath,thumb,low,src-alias,
-080D6FBC,Mummy_IsPlayerFlag8Set,thumb,low,src-alias,
+080D6DF8,Mummy_FaceAndCheckStraightPath,thumb,low,src-alias,
+080D6FBC,Mummy_IsPlayerAgainstWall,thumb,low,src-alias,
 080D6FDC,Mummy_RequestStraightRoute,thumb,low,src-alias,
-080D7408,Mummy_CanPassMovementThreshold,thumb,low,src-alias,Tentatively permits movement unless the active timer and stored threshold block it
-080D7438,SceneActor_EnterMotionPhase,thumb,low,src-alias,
+080D7408,Mummy_IsAttackReady,thumb,low,src-alias,Tentatively permits movement unless the active timer and stored threshold block it
+080D7438,Mummy_ReactToTarget,thumb,low,src-alias,
 080D7548,Mummy_OnMovementUpdate,thumb,low,src-alias,Movement callback that runs movement logic unless flag 0x100 suppresses it
 080D7568,Mummy_TryEngageTarget,thumb,low,src-alias,
 080D7EA0,Mummy_InitCollision,thumb,low,src-alias,Initializes body and attack collision volumes with their respective callbacks
 080D7F34,Mummy_InitProfile,thumb,low,src-alias,Stores the actor profile returned by SceneActorProfiles_FindOrAdd
 080D7F50,Mummy_UpdateAttackCollider,thumb,low,src-alias,
-080D80E8,Mummy_UpdateMovementTimers,thumb,low,src-alias,Decrements two movement timers unless actor flag 0x40 pauses them
+080D80E8,Mummy_CountDownBombTimers,thumb,low,src-alias,Decrements two movement timers unless actor flag 0x40 pauses them
 080D812C,Mummy_UpdateBurnDamage,thumb,low,src-alias,
 080D9A94,Mummy_GetAnimationStepOffset,thumb,low,src-alias,Animation callback returning a table offset scaled by the actor parameter at 0x2C2
-080D9AEC,Mummy_UpdateMovementCooldown,thumb,low,src-alias,Decrements the cooldown checked by movement logic unless flag 0x40 pauses it
-080D9B20,SceneActor_FindDirectionalCell,thumb,low,src-alias,
-080DA208,SceneActor_StartAdjacentCellRoute,thumb,low,src-alias,
-080DA33C,BouncingObject_RefreshNearbyHeading,thumb,low,src-alias,
-080DA3AC,SceneActor_TryTrackNearbyPlayer,thumb,low,src-alias,
+080D9AEC,Mummy_CountDownStraightRouteCooldown,thumb,low,src-alias,Decrements the cooldown checked by movement logic unless flag 0x40 pauses it
+080D9B20,Mummy_FindOpenNeighborCell,thumb,low,src-alias,
+080DA208,Mummy_StepAwayFromBomb,thumb,low,src-alias,
+080DA33C,Mummy_TryDodgeBomb,thumb,low,src-alias,
+080DA3AC,Mummy_TryTargetPlayerOnWall,thumb,low,src-alias,
 080DA4E4,SceneGrid_SnapPositionToCellCenter,thumb,low,src-alias,
 080DA598,Mummy_ResetMotionState,thumb,low,src-alias,Advances the active motion sequence and clears state at offsets 0x5B8 through 0x5C2
 080DA5C8,Mummy_ResetResponseState,thumb,low,src-alias,
 080DA678,Mummy_ResetRevivalMotion,thumb,low,src-alias,
 080DA7C4,Mummy_OnClearActivityFlag,thumb,low,src-alias,Callback that clears actor flag 2 with its precise meaning still tentative
-080DA7D8,Mummy_UpdateTemporaryFlagTimer,thumb,low,src-alias,Counts down a timer then clears temporary actor flag 0x01000000
-080DA810,SceneEffect_EmitPositionPattern,thumb,low,src-alias,
-080DA948,Mummy_ClearInactiveActionFlags,thumb,low,src-alias,Clears state bits 0x1400 whenever the current action is not 0x27
+080DA7D8,Mummy_UpdateInteractionTimer,thumb,low,src-alias,Counts down a timer then clears temporary actor flag 0x01000000
+080DA810,Mummy_SpawnDefeatExplosions,thumb,low,src-alias,
+080DA948,Mummy_ClearRouteFlagsOutsidePlayerRoute,thumb,low,src-alias,Clears state bits 0x1400 whenever the current action is not 0x27
 080DA97C,Mummy_SelectMovementResponse,thumb,low,src-alias,
-080DC228,Mummy_ResumePlayerPursuit,thumb,low,src-alias,
-080DC9D0,Mummy_ResumeRouteAfterCheckpoint,thumb,low,src-alias,
+080DC228,Mummy_RunLeapAttack,thumb,low,src-alias,
+080DC9D0,Mummy_RunBombThrow,thumb,low,src-alias,
 080DCC1C,Mummy_SetBehaviorTable,thumb,low,src-alias,Installs the mummy behavior table at actor offset 0x28C
 080DCC2C,Mummy_OnUpdate,thumb,low,src-alias,Main update callback that wraps behavior dispatch with shared preupdate and postupdate logic
 080DCC80,Mummy_OnInteractionUpdate,thumb,low,src-alias,Tentative interaction callback delegating to the shared actor routine at 0812F270
@@ -4015,64 +4015,64 @@ addr,name,mode,confidence,source,notes
 080DDEC8,Dog_RestoreRoute,thumb,low,src-alias,
 080DE128,Dog_SelectTargetAction,thumb,low,src-alias,
 080DE42C,Dog_RequestHeadingTurn,thumb,low,src-alias,
-080DE550,SceneActor_RefreshLivingCountAndProfile,thumb,low,src-alias,
+080DE550,Dog_RefreshProfile,thumb,low,src-alias,
 080DE57C,Dog_ResetActionState,thumb,low,src-alias,
 080DE6CC,Dog_OnClearActivityFlag,thumb,low,src-alias,Dog initialization registers this callback to clear actor flag 2
-080DE6E0,Dog_UpdateItemDrop,thumb,low,src-alias,
-080DE92C,SceneActor_ConfigureSecondaryProfileEntry,thumb,low,src-alias,
-080DE990,SceneActorCollision_InitGateColliders,thumb,low,src-alias,
+080DE6E0,Dog_GetStepSpeed,thumb,low,src-alias,
+080DE92C,Dog_SelectRunProfile,thumb,low,src-alias,
+080DE990,Dog_InitColliders,thumb,low,src-alias,
 080DEA7C,Dog_UpdateCollisionBounds,thumb,low,src-alias,
-080DED24,Dog_UpdateActionTimers,thumb,low,src-alias,Decrements the paired timers used to gate dog actions
+080DED24,Dog_TickAttackCooldowns,thumb,low,src-alias,Decrements the paired timers used to gate dog actions
 080DED54,Dog_UpdateActionCooldown,thumb,low,src-alias,Decrements the separate dog cooldown at state offset 0x696
-080DED74,SceneActorControl_TickActionCooldown,thumb,low,src-alias,
-080DEE98,SceneActorControl_CallContextScript,thumb,low,src-alias,
+080DED74,Dog_TickRushTimer,thumb,low,src-alias,
+080DEE98,Dog_RunDropScript,thumb,low,src-alias,
 080DEF78,Dog_SelectRetreatDirection,thumb,low,src-alias,
-080DF298,Dog_IsActionTimerExpired,thumb,low,src-alias,Tests timer expiration using actor state to select the applicable paired timer
+080DF298,Dog_IsAttackReady,thumb,low,src-alias,Tests timer expiration using actor state to select the applicable paired timer
 080DF2E0,Dog_ResolvePendingObject,thumb,low,src-alias,
 080DF400,Dog_SelectRetreatOrChase,thumb,low,src-alias,
-080DF6D4,Dog_TickCooldown,thumb,low,src-alias,Decrements the byte at 0x6A8 while nonzero; cooldown purpose is tentative
+080DF6D4,Dog_TickTurnDelay,thumb,low,src-alias,Decrements the byte at 0x6A8 while nonzero; cooldown purpose is tentative
 080DF6EC,Dog_OnItemContact,thumb,low,src-alias,
-080DF908,SceneActorAnimation_SpawnTrailAtPosition,thumb,low,src-alias,
+080DF908,Dog_SpawnBreathMote,thumb,low,src-alias,
 080DF9F0,Dog_OnSensorContact,thumb,low,src-alias,Contact callback records the contacting object's identifier and clears flag 0x01000000 unless blocked
 080DFA5C,Dog_OnAttackContact,thumb,low,src-alias,
 080DFBCC,Dog_OnBodyCollision,thumb,low,src-alias,Body collision callback forwards collision handling unless object flag 0x800 disables it
-080DFBEC,Dog_SelectAnimationOne,thumb,low,src-alias,Resets the animation entry flag and selects directional animation 1
-080DFC10,Dog_SelectAnimationZero,thumb,low,src-alias,Resets the animation entry flag and selects directional animation 0
+080DFBEC,Dog_PlayWalkAnimation,thumb,low,src-alias,Resets the animation entry flag and selects directional animation 1
+080DFC10,Dog_PlayStandAnimation,thumb,low,src-alias,Resets the animation entry flag and selects directional animation 0
 080DFC34,Dog_UpdateCardinalTurn,thumb,low,src-alias,
-080E038C,Dog_OnReactionCleanup,thumb,low,src-alias,Empty reaction callback installed during initialization; cleanup role is tentative
-080E0390,Dog_UpdateDefeatDelay,thumb,low,src-alias,Plays animation 6 and periodically emits an effect before entering the final defeat phase; interpretation is tentative
-080E0460,Dog_UpdateDefeatFinish,thumb,low,src-alias,Plays animation 7 and sets timed completion flags before ending the reaction; defeat interpretation is tentative
-080E04D0,Dog_UpdateArrivalAnimation,thumb,low,src-alias,
+080E038C,Dog_OnHidden,thumb,low,src-alias,Empty reaction callback installed during initialization; cleanup role is tentative
+080E0390,Dog_UpdateDowned,thumb,low,src-alias,Plays animation 6 and periodically emits an effect before entering the final defeat phase; interpretation is tentative
+080E0460,Dog_UpdateGetUp,thumb,low,src-alias,Plays animation 7 and sets timed completion flags before ending the reaction; defeat interpretation is tentative
+080E04D0,Dog_UpdateAlertPose,thumb,low,src-alias,
 080E059C,Dog_ResumeAfterReaction,thumb,low,src-alias,
 080E0750,Dog_UpdateContactRecovery,thumb,low,src-alias,"eases the contact displacement, then resumes pursuit or the home route"
-080E17D8,SceneActorAnimation_EmitDirectionalTrail,thumb,low,src-alias,
-080E18F4,SceneActorAnimation_RefreshTimedAttackCollider,thumb,low,src-alias,
+080E17D8,Dog_UpdateBreathCharge,thumb,low,src-alias,
+080E18F4,Dog_UpdateBreathBlast,thumb,low,src-alias,
 080E1984,Dog_UpdateLeapWindup,thumb,low,src-alias,
 080E1A28,Dog_LeapTowardTarget,thumb,low,src-alias,
-080E1CB8,Dog_UpdateAnimationSixteenReaction,thumb,low,src-alias,Reaction callback selects animation 16 on entry and completes when animation playback finishes
-080E1D00,Dog_UpdateAnimationFourteenReaction,thumb,low,src-alias,Reaction callback selects animation 14 on entry and completes when animation playback finishes
+080E1CB8,Dog_UpdateLeapLanding,thumb,low,src-alias,Reaction callback selects animation 16 on entry and completes when animation playback finishes
+080E1D00,Dog_UpdateRun,thumb,low,src-alias,Reaction callback selects animation 14 on entry and completes when animation playback finishes
 080E1D48,Dog_UpdateTurnSequence,thumb,low,src-alias,Runs a counted sequence of direction changes and then restores the saved behavior packet
 080E1F4C,Dog_OnSecondaryReactionCleanup,thumb,low,src-alias,Empty secondary reaction callback installed during initialization; cleanup role is tentative
-080E1F50,SceneActorMotion_TestTargetTransition,thumb,low,src-alias,
-080E2064,SceneActorMotion_UpdateTargetTransition,thumb,low,src-alias,
-080E21AC,SceneActorControl_BeginHiddenDefeat,thumb,low,src-alias,
-080E2428,SceneActorControl_CompleteBlinkOut,thumb,low,src-alias,
+080E1F50,Dog_WaitUntilAttackReady,thumb,low,src-alias,
+080E2064,Dog_UpdateRetreatRun,thumb,low,src-alias,
+080E21AC,Dog_UpdateDefeat,thumb,low,src-alias,
+080E2428,Dog_UpdateDefeatBlink,thumb,low,src-alias,
 080E25FC,Dog_ChooseReactionBehavior,thumb,low,src-alias,
-080E3790,Dog_UpdateScriptedAction,thumb,low,src-alias,Starts action callback 10 and calls the action script before advancing or finishing the behavior
-080E3874,Dog_UpdateDelayedPursuit,thumb,low,src-alias,
-080E41AC,Dog_SetPrimaryBehaviorPreset,thumb,low,src-alias,Assigns the fixed table at 0x08606204 to field 0x288; preset role is tentative
+080E3790,Dog_ReactToFoundTarget,thumb,low,src-alias,Starts action callback 10 and calls the action script before advancing or finishing the behavior
+080E3874,Dog_WaitAfterLosingTarget,thumb,low,src-alias,
+080E41AC,Dog_InstallAlertTable,thumb,low,src-alias,Assigns the fixed table at 0x08606204 to field 0x288; preset role is tentative
 080E41BC,Dog_PrepareFrame,thumb,low,src-alias,Runs two shared preparation helpers before state dispatch in the update callback
 080E41D4,Dog_FinishFrame,thumb,low,src-alias,Runs shared update helpers and decrements timers after state dispatch
 080E41F8,Dog_UpdateLeapAttack,thumb,low,src-alias,
-080E4330,Dog_UpdateTrailAttack,thumb,low,src-alias,
-080E4458,Dog_SetSecondaryBehaviorPreset,thumb,low,src-alias,Assigns the fixed table at 0x0860620C to field 0x28C; preset role is tentative
-080E4468,Dog_ChasePlayer,thumb,low,src-alias,
-080E4834,Dog_ResumeRoute,thumb,low,src-alias,
+080E4330,Dog_UpdateBreathAttack,thumb,low,src-alias,
+080E4458,Dog_InstallAttackTable,thumb,low,src-alias,Assigns the fixed table at 0x0860620C to field 0x28C; preset role is tentative
+080E4468,Dog_RushPlayer,thumb,low,src-alias,
+080E4834,Dog_RouteToMarkedPosition,thumb,low,src-alias,
 080E4B34,Dog_BeginDelayedRouteRecovery,thumb,low,src-alias,
-080E52EC,Dog_UpdateProbeApproach,thumb,low,src-alias,
-080E54C8,Dog_UpdateActionPhase,thumb,low,src-alias,
-080E55AC,Dog_UpdateEntryRecovery,thumb,low,src-alias,
-080E56D8,Dog_SetControlPreset,thumb,low,src-alias,Assigns the fixed table at 0x08606214 to the established control preset field at 0x284
+080E52EC,Dog_RunRetreat,thumb,low,src-alias,
+080E54C8,Dog_TurnThenRetreat,thumb,low,src-alias,
+080E55AC,Dog_TurnTowardTarget,thumb,low,src-alias,
+080E56D8,Dog_InstallActionTable,thumb,low,src-alias,Assigns the fixed table at 0x08606214 to the established control preset field at 0x284
 080E56E8,Dog_Update,thumb,low,src-alias,Prepares the frame and dispatches the current state when enabled before finishing frame maintenance
 080E572C,Dog_OnAuxiliaryUpdate,thumb,low,src-alias,Auxiliary callback delegates to a shared actor update helper and returns zero; precise role is tentative
 080E5738,Dog_ReleaseResources,thumb,low,src-alias,Releases actor effect resources during dog cleanup and failed creation
@@ -4121,84 +4121,84 @@ addr,name,mode,confidence,source,notes
 080E986C,Mimic_Create,thumb,high,gcl-name,name from GCL key BEF5 ミミック (Mimic); registry callback
 080E98A4,Octopus_OnBodyContact,thumb,low,src-alias,Body collider callback that applies the shared contact reaction
 080E98B0,Octopus_OnAttackContact,thumb,low,src-alias,Attack collider callback with an empty implementation
-080E98B4,Octopus_UpdateActiveCollider,thumb,low,src-alias,
-080E990C,SceneActor_BeginReactionAnimation,thumb,low,src-alias,
+080E98B4,Octopus_UpdateActiveState,thumb,low,src-alias,
+080E990C,Octopus_Emerge,thumb,low,src-alias,
 080E99F4,Octopus_UpdateIdleState,thumb,low,src-alias,
-080E99F8,Octopus_ApplyHeldTargetDamage,thumb,low,src-alias,Octopus await-target control applies its held-player damage effect.
-080E9B8C,SceneActor_EndReactionAnimation,thumb,low,src-alias,
-080E9C20,Octopus_UpdateCaptureAttack,thumb,low,src-alias,
-080E9F88,SceneActorReaction_PlayEntry17,thumb,low,src-alias,
+080E99F8,Octopus_ShootAtTarget,thumb,low,src-alias,Octopus await-target control applies its held-player damage effect.
+080E9B8C,Octopus_Submerge,thumb,low,src-alias,
+080E9C20,Octopus_UpdateGrabAttack,thumb,low,src-alias,
+080E9F88,Octopus_RetractAfterGrab,thumb,low,src-alias,
 080EA064,Octopus_UpdateHold,thumb,low,src-alias,
 080EA410,Octopus_ThrowCapturedTarget,thumb,low,src-alias,
-080EA65C,Octopus_ReleaseCapturedTarget,thumb,low,src-alias,
+080EA65C,Octopus_SlamCapturedTarget,thumb,low,src-alias,
 080EAA48,Octopus_ReturnToRoutePoint,thumb,low,src-alias,
 080EAC7C,Octopus_UpdateStagger,thumb,low,src-alias,
 080EADD0,Octopus_UpdateDefeat,thumb,low,src-alias,
-080EB13C,Octopus_SetAnimationRefreshFlag,thumb,low,src-alias,Sets bit 4 in the animation component flags before behavior dispatch
+080EB13C,Octopus_DisableAttackCollider,thumb,low,src-alias,Sets bit 4 in the animation component flags before behavior dispatch
 080EB150,Octopus_UpdateBodyColliderPosition,thumb,low,src-alias,Positions the body collider from the actor position
-080EB168,SceneActorReaction_WaitHiddenForAdjacentTarget,thumb,low,src-alias,
-080EB298,SceneActorReaction_ReacquireAdjacentTarget,thumb,low,src-alias,
-080EB450,SceneActorReaction_AwaitTargetControl,thumb,low,src-alias,
-080EB58C,SceneActorReaction_WaitForAdjacentTarget,thumb,low,src-alias,
-080EB6E4,SceneActorReaction_RestoreAfterControl,thumb,low,src-alias,
-080EB800,Octopus_StartHoldControl,thumb,low,src-alias,
-080EB8B4,Octopus_ClearStateChangedFlag,thumb,low,src-alias,Clears the state change byte at offset 0x2B1 when set
+080EB168,Octopus_WaitHiddenForTarget,thumb,low,src-alias,
+080EB298,Octopus_EmergeThenGrab,thumb,low,src-alias,
+080EB450,Octopus_WatchForNearbyPlayer,thumb,low,src-alias,
+080EB58C,Octopus_WaitForAdjacentTarget,thumb,low,src-alias,
+080EB6E4,Octopus_SinkThenRest,thumb,low,src-alias,
+080EB800,Octopus_WaitForHold,thumb,low,src-alias,
+080EB8B4,Octopus_StayRetracted,thumb,low,src-alias,Clears the state change byte at offset 0x2B1 when set
 080EB8CC,Octopus_WaitThenResetPhase,thumb,low,src-alias,
-080EB920,Octopus_EnterThrowPhase,thumb,low,src-alias,
-080EB9C4,Octopus_EnterReleasePhase,thumb,low,src-alias,
-080EBA6C,Octopus_ClearAnimationRestartFlag,thumb,low,src-alias,Clears the pending animation restart byte at offset 0x2B1
+080EB920,Octopus_WaitThenThrow,thumb,low,src-alias,
+080EB9C4,Octopus_WaitThenSlam,thumb,low,src-alias,
+080EBA6C,Octopus_StayUntilIdle,thumb,low,src-alias,Clears the pending animation restart byte at offset 0x2B1
 080EBA84,Octopus_WaitLimitThenResetPhase,thumb,low,src-alias,
-080EBAE4,SceneActorReaction_ReturnToIdle,thumb,low,src-alias,
-080EBB84,SceneActorReaction_BeginHiddenCollisionless,thumb,low,src-alias,
-080EBC08,Octopus_InitControlPresets,thumb,low,src-alias,Installs three control preset pointers during Octopus initialization
-080EBC38,Octopus_PlayReactionAndBeginTransition,thumb,low,src-alias,
+080EBAE4,Octopus_WithdrawWhenDone,thumb,low,src-alias,
+080EBB84,Octopus_HideWithoutCollision,thumb,low,src-alias,
+080EBC08,Octopus_InstallStateTables,thumb,low,src-alias,Installs three control preset pointers during Octopus initialization
+080EBC38,Octopus_OnDamage,thumb,low,src-alias,
 080EBCF0,Octopus_InitProfileId,thumb,low,src-alias,Finds or adds the default actor profile and stores its identifier
-080EBD0C,Octopus_UpdateCaptureMotion,thumb,low,src-alias,
-080EBE5C,SceneActorCollision_InitCompactBody,thumb,low,src-alias,
+080EBD0C,Octopus_ResetPlacement,thumb,low,src-alias,
+080EBE5C,Octopus_InitColliders,thumb,low,src-alias,
 080EBEE0,Octopus_BeginReturnToRoutePoint,thumb,low,src-alias,
 080EBF8C,Octopus_BeginIdleAnimation,thumb,low,src-alias,
-080EC024,SceneActorTarget_FindNearbyPlayer,thumb,low,src-alias,
-080EC0E8,SceneActorReaction_FindAdjacentTarget,thumb,low,src-alias,
-080EC300,Octopus_GetAnimationStatus,thumb,low,src-alias,Reads drawable sequence status with status 3 mapped to 1 and 4 to 0
+080EC024,Octopus_FindNearbyPlayer,thumb,low,src-alias,
+080EC0E8,Octopus_FindAdjacentTarget,thumb,low,src-alias,
+080EC300,Octopus_GetHeldPose,thumb,low,src-alias,Reads drawable sequence status with status 3 mapped to 1 and 4 to 0
 080EC320,Octopus_Update,thumb,low,src-alias,Main update callback dispatches the current state and synchronizes collision position
-080EC358,Octopus_UpdateInteraction,thumb,low,src-alias,Secondary callback invokes shared actor interaction processing; interpretation tentative
+080EC358,Octopus_UpdateCallbacks,thumb,low,src-alias,Secondary callback invokes shared actor interaction processing; interpretation tentative
 080EC364,Octopus_Destroy,thumb,low,src-alias,Destructor callback releases drawable resources and removes collision and registry entries
 080EC3F8,Octopus_Init,thumb,medium,gcl-name,name from GCL key 3F99 オクトパス (Octopus); loader called by Octopus_Create
 080ED2F0,Octopus_Create,thumb,medium,gcl-name,name from GCL key 3F99 オクトパス (Octopus); registry callback
 080ED328,Ivy_OnPrimaryContact,thumb,low,src-alias,
 080ED39C,Ivy_OnSecondaryContact,thumb,low,src-alias,Empty callback installed for the secondary collider during Ivy collision setup
 080ED3A0,Ivy_UpdateActiveState,thumb,low,src-alias,State callback consumes the entry flag and configures collision flags and directional animation 14
-080ED3FC,SceneActorReaction_PlayHiddenCue,thumb,low,src-alias,
+080ED3FC,Ivy_Rise,thumb,low,src-alias,
 080ED480,Ivy_UpdateInactiveState,thumb,low,src-alias,
-080ED484,Ivy_EnterDisabledState,thumb,low,src-alias,
+080ED484,Ivy_Sink,thumb,low,src-alias,
 080ED4E0,Ivy_UpdateGrabAttack,thumb,low,src-alias,
-080ED838,SceneActorReaction_FinishAnimation17,thumb,low,src-alias,
+080ED838,Ivy_RetractAfterGrab,thumb,low,src-alias,
 080ED914,Ivy_UpdateHold,thumb,low,src-alias,
 080EDEA8,Ivy_BeginRelease,thumb,low,src-alias,
-080EE000,SceneActorControl_UpdateAnimationTransition,thumb,low,src-alias,
-080EE148,Ivy_UpdateRestartFlags,thumb,low,src-alias,
+080EE000,Ivy_UpdateHitRecoil,thumb,low,src-alias,
+080EE148,Ivy_Wither,thumb,low,src-alias,
 080EE1B0,Ivy_UpdateDefeat,thumb,low,src-alias,
 080EFC2C,Ivy_SetAuxiliaryColliderFlag,thumb,low,src-alias,Sets bit 4 in the auxiliary collider flags at offset 0x18E
 080EFC40,Ivy_UpdateColliderPosition,thumb,low,src-alias,Synchronizes the main collider with the actor position
-080EFC58,SceneActorControl_WaitForTarget,thumb,low,src-alias,
-080EFD60,SceneActorControl_UpdateTargetApproachPhase,thumb,low,src-alias,
+080EFC58,Ivy_WaitForAdjacentTarget,thumb,low,src-alias,
+080EFD60,Ivy_RiseFromHiding,thumb,low,src-alias,
 080EFEA0,Ivy_WaitForHold,thumb,low,src-alias,
-080EFF54,Ivy_ClearAnimationRestartFlag,thumb,low,src-alias,Clears the pending animation restart byte at offset 0x2B1
+080EFF54,Ivy_StayReleased,thumb,low,src-alias,Clears the pending animation restart byte at offset 0x2B1
 080EFF6C,Ivy_WaitThenResetPhase,thumb,low,src-alias,
 080EFFC0,Ivy_WaitThenBeginRelease,thumb,low,src-alias,
 080F0064,Ivy_WaitThenResumeActive,thumb,low,src-alias,
 080F0108,Ivy_WaitLimitThenResetPhase,thumb,low,src-alias,
-080F0164,SceneActorControl_HideAndDisableCollision,thumb,low,src-alias,
-080F01E8,Ivy_UpdateIdle,thumb,low,src-alias,
+080F0164,Ivy_HideAfterDefeat,thumb,low,src-alias,
+080F01E8,Ivy_UpdateWithering,thumb,low,src-alias,
 080F02F4,Ivy_InitControlPresets,thumb,low,src-alias,Installs three control preset pointers during Ivy initialization
-080F0324,SceneActorControl_BeginSoundTransition,thumb,low,src-alias,
+080F0324,Ivy_OnDamage,thumb,low,src-alias,
 080F03DC,Ivy_ReleaseCapturedPlayer,thumb,low,src-alias,
 080F05B4,Ivy_NotifyGroup,thumb,low,src-alias,
 080F05CC,Ivy_InitProfileId,thumb,low,src-alias,Finds or adds the default actor profile and stores its identifier
-080F05E8,Ivy_TickDrawable,thumb,low,src-alias,
+080F05E8,Ivy_ResetPlacement,thumb,low,src-alias,
 080F0738,Ivy_InitializeContactColliders,thumb,low,src-alias,
-080F07BC,SceneActor_BeginReaction22,thumb,low,src-alias,
-080F0840,SceneActor_FindNearbyPlayerTarget,thumb,low,src-alias,
+080F07BC,Ivy_EnterActiveState,thumb,low,src-alias,
+080F0840,Ivy_FindNearestPlayer,thumb,low,src-alias,
 080F0910,Ivy_FindAdjacentTarget,thumb,low,src-alias,
 080F0B28,Ivy_GetAnimationStatus,thumb,low,src-alias,Reads drawable sequence status with status 3 mapped to 1 and 4 to 0
 080F0B48,Ivy_Update,thumb,low,src-alias,Main update callback dispatches the current state and synchronizes collision position
@@ -4309,28 +4309,28 @@ addr,name,mode,confidence,source,notes
 080F7458,Sword_InitializeFromScript,thumb,low,src-alias,
 080F752C,Sword_Create,thumb,medium,gcl-name,name from GCL key DB8D ソード (Sword); registry callback
 080F757C,Axe_OnSecondaryColliderContact,thumb,low,src-alias,Empty contact callback installed on the secondary collider group during axe setup
-080F7580,Axe_LatchColliderContact,thumb,low,src-alias,
+080F7580,Axe_OnTwinBodyContact,thumb,low,src-alias,
 080F75BC,Axe_OnAttackColliderContact,thumb,low,src-alias,Empty contact callback shared by collider groups configured during axe attack setup; attack role tentative
 080F75C0,Axe_OnBodyContact,thumb,medium,disasm,Body collider callback records the first response and disables the active collider banks before reverse flicker when armed with timer above two
-080F7714,SceneActor_AdvanceOffsetApproach,thumb,low,src-alias,
-080F7868,ActorPhase_UpdateTimedFlicker,thumb,low,src-alias,
-080F79A8,Axe_UpdateOrbitAttack,thumb,low,src-alias,Updates paired orbit positions and timed radius or heading changes; disables collider banks before reverse flicker
-080F8010,ActorPhase_UpdateAcceleratingTrail,thumb,low,src-alias,
-080F815C,ActorPhase_UpdateReverseFlicker,thumb,low,src-alias,
-080F8244,ActorPhase_UpdateReverseFlickerExit,thumb,low,src-alias,blinks aux sprite until expired then releases it and switches to rotation reset phase 0x34
-080F82E8,ActorPhase_UpdateSpriteCollapse,thumb,low,src-alias,
-080F83FC,ActorPhase_WaitBeforeRelocation,thumb,low,src-alias,
-080F84D4,ActorPhase_UpdateSpriteRestore,thumb,low,src-alias,
+080F7714,Axe_UpdateTwinSplit,thumb,low,src-alias,
+080F7868,Axe_UpdateTwinAppear,thumb,low,src-alias,
+080F79A8,Axe_UpdateTwinOrbit,thumb,low,src-alias,Updates paired orbit positions and timed radius or heading changes; disables collider banks before reverse flicker
+080F8010,Axe_UpdateTwinSpinAway,thumb,low,src-alias,
+080F815C,Axe_UpdateTwinFlash,thumb,low,src-alias,
+080F8244,Axe_UpdateTwinBlinkOut,thumb,low,src-alias,blinks aux sprite until expired then releases it and switches to rotation reset phase 0x34
+080F82E8,Axe_UpdateVanish,thumb,low,src-alias,
+080F83FC,Axe_WaitToRelocate,thumb,low,src-alias,
+080F84D4,Axe_UpdateReappear,thumb,low,src-alias,
 080F85B0,Axe_UpdateTrailFadeIn,thumb,low,src-alias,
 080F8648,Axe_UpdateReturningTrail,thumb,low,src-alias,
-080F8A14,SceneActorControl_SettleRotation,thumb,low,src-alias,
+080F8A14,Axe_SettleRotation,thumb,low,src-alias,
 080F8AD8,Axe_UpdateFadeOut,thumb,low,src-alias,
-080F8B38,SceneActorControl_TiltRotation,thumb,low,src-alias,
-080F8C40,SceneActorControl_RecoverRotation,thumb,low,src-alias,
-080F8D9C,SceneActorControl_FinishRotation,thumb,low,src-alias,
+080F8B38,Axe_TiltRotation,thumb,low,src-alias,
+080F8C40,Axe_RecoverRotation,thumb,low,src-alias,
+080F8D9C,Axe_FinishRotation,thumb,low,src-alias,
 080F8E68,Axe_UpdateTargetWindup,thumb,low,src-alias,
 080F8FFC,Axe_UpdateTargetLunge,thumb,low,src-alias,
-080F92AC,SceneActorControl_ResetRotation,thumb,low,src-alias,
+080F92AC,Axe_ResetRotation,thumb,low,src-alias,
 080F9374,Axe_OnAnimationReset,thumb,low,src-alias,Callback consumes the pending flag at offset 0x2B2 and selects animation profile entry 1
 080F93A4,Axe_BeginProfileEntry,thumb,low,src-alias,
 080F93E0,Axe_UpdateTurnAnimation,thumb,low,src-alias,
@@ -4340,19 +4340,19 @@ addr,name,mode,confidence,source,notes
 080F9B60,Axe_ReleaseAndIdle,thumb,low,src-alias,
 080F9BE4,Axe_UpdateDefeat,thumb,low,src-alias,permuter CpuSet arg-order wrapper
 080F9FB8,Axe_UpdatePursuit,thumb,low,src-alias,
-080FA214,SceneActorControl_ApplyDampedMotion,thumb,low,src-alias,
+080FA214,Axe_Drift,thumb,low,src-alias,
 080FA32C,Axe_UpdateHealthPacedMotion,thumb,low,src-alias,
 080FA540,Axe_UpdateCollapsePhase,thumb,low,src-alias,
-080FA670,SceneActorControl_UpdatePausePhase,thumb,low,src-alias,
+080FA670,Axe_Hover,thumb,low,src-alias,
 080FA744,Axe_InitMotionTable,thumb,low,src-alias,Assigns the fixed table at actor offset 0x284; motion table interpretation is tentative
-080FA754,SceneActorControl_UpdateHoverHeight,thumb,low,src-alias,
+080FA754,Axe_UpdateHoverHeight,thumb,low,src-alias,
 080FA7D0,Axe_SelectRandomRoutePoint,thumb,low,src-alias,Chooses a random route point different from the previous selection and resets its cursor
 080FA830,Axe_InitColliders,thumb,low,src-alias,
 080FAA1C,Axe_GetActorCategory,thumb,low,src-alias,Actor callback returning constant category four; category meaning is tentative
 080FAA20,Axe_SetMovementEndpoints,thumb,low,src-alias,Copies current and target positions into movement state and clears its timer
 080FAA5C,Axe_StepCurveMotion,thumb,low,src-alias,
 080FAC14,Axe_InitProfile,thumb,low,src-alias,Finds or adds profile zero for the actor type and stores its handle
-080FAC30,SceneActorControl_InitializeHoverState,thumb,low,src-alias,
+080FAC30,Axe_InitHoverState,thumb,low,src-alias,
 080FACFC,Axe_ResetMovementFlags,thumb,low,src-alias,Sets an actor control flag and clears movement-related flags; interpretation is tentative
 080FAD3C,Axe_GetDirectionalFrame,thumb,low,src-alias,Converts an angle into a folded five-frame direction index and mirror flag
 080FAD64,Axe_BeginMoveToPosition,thumb,low,src-alias,Stores movement endpoints and resets movement state while facing the destination
@@ -4364,55 +4364,55 @@ addr,name,mode,confidence,source,notes
 080FB1DC,Axe_InitRoutePointHistory,thumb,low,src-alias,Marks three recent route point slots unused and resets the insertion index
 080FB214,Axe_RecordRoutePoint,thumb,low,src-alias,Appends a route point index to the three-entry circular history
 080FB248,Axe_IsRoutePointRecent,thumb,low,src-alias,Tests whether a route point index appears in the three-entry history
-080FB27C,SceneActorControl_CanAdvanceHover,thumb,low,src-alias,
+080FB27C,Axe_CanAdvanceHover,thumb,low,src-alias,
 080FB308,Axe_OnReaction,thumb,low,src-alias,Empty actor reaction callback; precise event interpretation is tentative
-080FB30C,Axe_UpdateAttackFlashFade,thumb,low,src-alias,
-080FB4EC,Axe_UpdatePaletteFade,thumb,low,src-alias,
+080FB30C,Axe_UpdateAttackFlash,thumb,low,src-alias,
+080FB4EC,Axe_UpdatePulseFlash,thumb,low,src-alias,
 080FB620,Axe_BeginPaletteTransition,thumb,low,src-alias,
 080FB744,Axe_UpdatePaletteTransition,thumb,low,src-alias,Advances palette interpolation and binds the current palette when permitted by actor flags.
 080FB8E8,Axe_InitEffectPalettes,thumb,low,src-alias,
-080FB938,Axe_SetAuxiliarySpriteResource,thumb,low,src-alias,Assigns the same resource pointer to all four auxiliary sprites
-080FB958,Axe_SetAuxiliarySpriteRenderState,thumb,low,src-alias,Sets the same word and halfword rendering fields on all four auxiliary sprites
-080FB984,SpriteGroup_InitAnimatedSprites,thumb,low,src-alias,
+080FB938,Axe_BindTrailPalette,thumb,low,src-alias,Assigns the same resource pointer to all four auxiliary sprites
+080FB958,Axe_SetTrailPalette,thumb,low,src-alias,Sets the same word and halfword rendering fields on all four auxiliary sprites
+080FB984,Axe_InitTrailSprites,thumb,low,src-alias,
 080FBA38,Axe_EmitMotionTrail,thumb,low,src-alias,
-080FBC84,ActorPhase_EmitTrailSprite,thumb,low,src-alias,
-080FBEDC,Axe_TickAuxiliarySpriteTimers,thumb,low,src-alias,Counts down each auxiliary sprite timer and sets bit 0 of its flags when it expires
-080FBF20,Axe_RemoveAuxiliarySprites,thumb,low,src-alias,Removes each active sprite in the four-entry auxiliary sprite array
-080FBF4C,ActorPhase_SelectDistantWaypoint,thumb,low,src-alias,
+080FBC84,Axe_EmitTrailSprite,thumb,low,src-alias,
+080FBEDC,Axe_TickTrailLifetimes,thumb,low,src-alias,Counts down each auxiliary sprite timer and sets bit 0 of its flags when it expires
+080FBF20,Axe_RemoveTrailSprites,thumb,low,src-alias,Removes each active sprite in the four-entry auxiliary sprite array
+080FBF4C,Axe_PickRelocationPoint,thumb,low,src-alias,
 080FC094,Axe_SpawnHeadingBurst,thumb,low,src-alias,
 080FC1F8,Axe_SpawnSparks,thumb,low,src-alias,
 080FC3F8,Axe_UpdateScreenShake,thumb,low,src-alias,Requests a screen effect while its countdown remains active; shake interpretation is tentative
-080FC43C,ActorPhase_UpdateReverseFlickerTimer,thumb,low,src-alias,
-080FC498,ActorPhase_UpdateFlicker,thumb,low,src-alias,
+080FC43C,Axe_UpdateFlickerFromLit,thumb,low,src-alias,
+080FC498,Axe_UpdateFlicker,thumb,low,src-alias,
 080FC4F4,Axe_InitAttackTrail,thumb,low,src-alias,
-080FC7F4,Axe_UpdateAttackColliderPositions,thumb,low,src-alias,Positions three pairs of colliders at the stored attack position and refreshes one collider per pair
-080FC844,Axe_ReleaseAuxiliarySprite,thumb,low,src-alias,Removes the auxiliary sprite and its three colliders plus associated resources
-080FC894,Axe_CopyAuxiliaryVector,thumb,low,src-alias,Copies an 8-byte vector into the axe auxiliary state
-080FC8B0,Axe_SetAuxiliarySpriteParameters,thumb,low,src-alias,Stores a halfword and word in the auxiliary sprite; parameter meanings are tentative
-080FC8D4,ActorCollision_InitThreeAuxiliaryAttacks,thumb,low,src-alias,
+080FC7F4,Axe_UpdateTwinColliders,thumb,low,src-alias,Positions three pairs of colliders at the stored attack position and refreshes one collider per pair
+080FC844,Axe_RemoveTwin,thumb,low,src-alias,Removes the auxiliary sprite and its three colliders plus associated resources
+080FC894,Axe_SetTwinPosition,thumb,low,src-alias,Copies an 8-byte vector into the axe auxiliary state
+080FC8B0,Axe_SetTwinPalette,thumb,low,src-alias,Stores a halfword and word in the auxiliary sprite; parameter meanings are tentative
+080FC8D4,Axe_InitTrailColliders,thumb,low,src-alias,
 080FC998,Axe_UpdateTrailColliders,thumb,low,src-alias,
 080FCB3C,Axe_RemoveSecondaryColliders,thumb,low,src-alias,Removes two colliders from the axe auxiliary data
 080FCB64,Axe_UpdateBodyColliders,thumb,low,src-alias,Gate three body/attack collider pairs and rotate their positions along the Axe actor.
 080FCDEC,Axe_FireAttack,thumb,low,src-alias,
-080FD04C,ActorGroup_ReadScriptOptions,thumb,low,src-alias,
+080FD04C,Axe_ReadScriptOptions,thumb,low,src-alias,
 080FD10C,Axe_PrepareUpdate,thumb,low,src-alias,Runs three preparation helpers before the axe state callback
 080FD128,Axe_UpdateEffects,thumb,low,src-alias,Runs six effect and timer helpers after the axe state callback; grouping is provisional
-080FD158,Axe_UpdateFadeOutPhase,thumb,low,src-alias,
-080FD29C,ActorGroup_ResetActivePhase,thumb,low,src-alias,
-080FD334,ActorGroup_BeginMotionPhase,thumb,low,src-alias,
-080FD48C,Axe_UpdateRecoverTimer,thumb,low,src-alias,
-080FD500,SceneActorControl_UpdateControl35Phase,thumb,low,src-alias,
-080FD65C,Axe_UpdateRecoverTimer2,thumb,low,src-alias,
-080FD6D0,ActorGroup_BeginExtendedMotion,thumb,low,src-alias,
-080FD840,SceneActorControl_EndExtendedPhase,thumb,low,src-alias,
-080FD8FC,SceneActorControl_UpdateControl2APhase,thumb,low,src-alias,
+080FD158,Axe_RunSpinAttack,thumb,low,src-alias,
+080FD29C,Axe_EndSpinAttack,thumb,low,src-alias,
+080FD334,Axe_RunSlamAttack,thumb,low,src-alias,
+080FD48C,Axe_EndSlamAttack,thumb,low,src-alias,
+080FD500,Axe_RunLungeAttack,thumb,low,src-alias,
+080FD65C,Axe_EndLungeAttack,thumb,low,src-alias,
+080FD6D0,Axe_RunThrowAttack,thumb,low,src-alias,
+080FD840,Axe_EndThrowAttack,thumb,low,src-alias,
+080FD8FC,Axe_RunTwinAttack,thumb,low,src-alias,
 080FDA44,Axe_FollowDeceleratingRoute,thumb,low,src-alias,
 080FDE98,Axe_FollowAcceleratingRoute,thumb,low,src-alias,
 080FE2DC,Axe_InitActionCallbacks,thumb,low,src-alias,Installs the axe action callback table at offset 0x28C
 080FE2EC,Axe_UpdatePlayerDestinationPhase,thumb,low,src-alias,
 080FE3B0,Axe_UpdateRouteDestinationPhase,thumb,low,src-alias,
 080FE534,Axe_InitEventCallbacks,thumb,low,src-alias,Installs a second callback table at offset 0x288; event role is tentative
-080FE544,SceneActorControl_AdvanceReactionCount,thumb,low,src-alias,
+080FE544,Axe_AdvanceReactionCount,thumb,low,src-alias,
 080FE614,Axe_OnUpdate,thumb,low,src-alias,Axe update callback that prepares data and dispatches the current state before updating effects
 080FE64C,Axe_OnRender,thumb,low,src-alias,Axe callback that binds shared view data and invokes the common actor renderer; render role is tentative
 080FE668,Axe_ReleaseResources,thumb,low,src-alias,Releases axe colliders and sprites plus shared scene actor resources
@@ -7216,83 +7216,83 @@ addr,name,mode,confidence,source,notes
 0818505C,Armor_TryStartAction,thumb,low,src-alias,
 081850B4,ActorController_ForceAction,thumb,low,src-alias,Sets the action and resets its phase and timer while updating action flags
 081850F4,ActorController_StartTurn,thumb,low,src-alias,Stores the target heading and selects action 2 or 3 from the shortest angular direction
-08185128,ActorController_StartModeTwoTurn,thumb,low,src-alias,Stores the target heading and selects turning action 0x17 or 0x18 for movement mode two
-0818515C,ActorController_StartModeThreeTurn,thumb,low,src-alias,Stores the target heading and selects turning action 0x27 or 0x28 for movement mode three
-08185190,ActorController_StartModeOneTurn,thumb,low,src-alias,Stores the target heading and selects turning action 0x14 or 0x15 for movement mode one
+08185128,Armor_StartFastTurn,thumb,low,src-alias,Stores the target heading and selects turning action 0x17 or 0x18 for movement mode two
+0818515C,Armor_StartFasterTurn,thumb,low,src-alias,Stores the target heading and selects turning action 0x27 or 0x28 for movement mode three
+08185190,Armor_StartSlowTurn,thumb,low,src-alias,Stores the target heading and selects turning action 0x14 or 0x15 for movement mode one
 081851C4,ActorController_StartAlternateTurn,thumb,low,src-alias,Stores the target heading and selects alternate turning action 0x1A or 0x1B
 081851F8,ActorController_SetBehavior,thumb,low,src-alias,Changes or restarts the behavior unless that behavior is already active
 08185240,ActorController_SetBehaviorIfFinished,thumb,low,src-alias,Changes behavior only when the current behavior has finished and the requested behavior differs
 08185280,ActorController_IsNearTarget,thumb,low,src-alias,
-081852E8,ActorController_RequestIdleAction,thumb,low,src-alias,Requests action zero through the action transition guard
+081852E8,Armor_BehaviorIdle,thumb,low,src-alias,Requests action zero through the action transition guard
 081852F4,ActorController_UpdateTargetMovement,thumb,low,src-alias,Checks target arrival and selects idle movement or turning actions using two movement selectors
-0818549C,ActorController_UpdateModeZeroMovement,thumb,low,src-alias,Updates target movement using mode zero and its default straight movement action
-081854AC,ActorController_UpdateModeTwoMovement,thumb,low,src-alias,Updates target movement using mode two and its default straight movement action
-081854BC,ActorController_UpdateModeThreeMovement,thumb,low,src-alias,Updates target movement using mode three and its default straight movement action
-081854CC,ActorController_UpdateModeOneMovement,thumb,low,src-alias,Updates target movement using mode one and its default straight movement action
-081854DC,Armor_UpdateFacingAction6,thumb,low,src-alias,Turns toward the player then starts action 6 and waits for completion
-08185560,Armor_UpdateFacingAction9,thumb,low,src-alias,Turns toward the player then starts action 9 and waits for completion
-0818561C,Armor_UpdateFacingAction29,thumb,low,src-alias,Turns toward the player then starts action 29 and waits for completion
-081856D8,Armor_StartAction7,thumb,low,src-alias,Retries starting action 7 until accepted then marks the state complete
-08185700,Armor_UpdateAction8,thumb,low,src-alias,Starts action 8 when available and waits for completion
+0818549C,Armor_BehaviorApproach,thumb,low,src-alias,Updates target movement using mode zero and its default straight movement action
+081854AC,Armor_BehaviorApproachFast,thumb,low,src-alias,Updates target movement using mode two and its default straight movement action
+081854BC,Armor_BehaviorApproachFaster,thumb,low,src-alias,Updates target movement using mode three and its default straight movement action
+081854CC,Armor_BehaviorApproachSlow,thumb,low,src-alias,Updates target movement using mode one and its default straight movement action
+081854DC,Armor_BehaviorFaceAndSwing,thumb,low,src-alias,Turns toward the player then starts action 6 and waits for completion
+08185560,Armor_BehaviorFaceAndSlam,thumb,low,src-alias,Turns toward the player then starts action 9 and waits for completion
+0818561C,Armor_BehaviorFaceAndSlamForward,thumb,low,src-alias,Turns toward the player then starts action 29 and waits for completion
+081856D8,Armor_BehaviorSpin,thumb,low,src-alias,Retries starting action 7 until accepted then marks the state complete
+08185700,Armor_BehaviorFaceDown,thumb,low,src-alias,Starts action 8 when available and waits for completion
 0818573C,Armor_SpawnPairedProjectiles,thumb,low,src-alias,
-081857E0,Armor_UpdatePairedProjectileAttack,thumb,low,src-alias,Tentative attack sequence starts action 10 then action 12 and emits two directional projectiles
-08185858,Armor_UpdateScriptedAttack,thumb,low,src-alias,
-0818591C,Armor_UpdateDelayedAction12,thumb,low,src-alias,Starts action 10 then updates the auxiliary effect before starting action 12 after a delay
-081859A4,Armor_UpdateAction13Transition,thumb,low,src-alias,Starts action 13 then switches the behavior state to 11 when it finishes
-081859E8,Armor_StartAction14,thumb,low,src-alias,Retries selecting action 14 until accepted then marks the state complete
-08185A10,Armor_UpdateTargetFacing,thumb,low,src-alias,
-08185AA8,Armor_UpdateAction15,thumb,low,src-alias,Selects action 15 and waits for completion
-08185AE4,Armor_UpdateAction16Transition,thumb,low,src-alias,Forces action 16 then switches the behavior state to 11 when it finishes
-08185B24,Armor_UpdateAction17,thumb,low,src-alias,Forces action 17 and waits for completion
-08185B5C,Armor_UpdateAction4,thumb,low,src-alias,Forces action 4 and waits for completion
-08185B94,Armor_UpdateAction5,thumb,low,src-alias,Forces action 5 and waits for completion
-08185BCC,Armor_StartAction4,thumb,low,src-alias,Forces action 4 once and advances the local state without waiting
+081857E0,Armor_BehaviorProjectilePair,thumb,low,src-alias,Tentative attack sequence starts action 10 then action 12 and emits two directional projectiles
+08185858,Armor_BehaviorScriptedAttack,thumb,low,src-alias,
+0818591C,Armor_BehaviorLaunchParts,thumb,low,src-alias,Starts action 10 then updates the auxiliary effect before starting action 12 after a delay
+081859A4,Armor_BehaviorGuard,thumb,low,src-alias,Starts action 13 then switches the behavior state to 11 when it finishes
+081859E8,Armor_BehaviorGuardHold,thumb,low,src-alias,Retries selecting action 14 until accepted then marks the state complete
+08185A10,Armor_BehaviorGlide,thumb,low,src-alias,
+08185AA8,Armor_BehaviorGuardSilent,thumb,low,src-alias,Selects action 15 and waits for completion
+08185AE4,Armor_BehaviorGuardBlock,thumb,low,src-alias,A hit absorbed by the raised guard: forces action 16 then switches to the guard hold (11); measured on the Bronze Armor
+08185B24,Armor_BehaviorBreakArmor,thumb,low,src-alias,Forces action 17 and waits for completion
+08185B5C,Armor_BehaviorFlinch,thumb,low,src-alias,The flinch after an unguarded hit: forces action 4 and waits for completion; measured on the Bronze Armor
+08185B94,Armor_BehaviorFlinchCritical,thumb,low,src-alias,The flinch after a critical hit: forces action 5 and waits for completion
+08185BCC,Armor_BehaviorKnocked,thumb,low,src-alias,Forces action 4 once and advances the local state without waiting
 08185BF0,Armor_FinalizeDefeat,thumb,low,src-alias,
-08185D7C,Armor_UpdateDeathSequence,thumb,low,src-alias,Tentative death sequence plays actions 4 and 18 then invokes defeat bookkeeping
-08185DE0,Armor_UpdateAlternateDeathSequence,thumb,low,src-alias,Tentative alternate death sequence ensures action 46 plays then invokes defeat bookkeeping
-08185E30,Armor_UpdateAction30,thumb,low,src-alias,Selects action 30 and waits for completion
-08185E6C,Armor_UpdateFacingAction,thumb,low,src-alias,
-08185F38,Armor_UpdateFacingAction25,thumb,low,src-alias,Runs the shared player-facing sequence with action 25 and waits for its completion flag
-08185F44,Armor_UpdateFacingAction32,thumb,low,src-alias,Runs the shared player-facing sequence with action 32 and waits for its completion flag
-08185F50,Armor_UpdateTrackingAction31,thumb,low,src-alias,Tracks the player with turn mode zero and selects action 0x1F when aligned; provisional behavior label
-08185F60,Armor_UpdateTrackingAction44,thumb,low,src-alias,Tracks the player with turn mode two and selects action 0x2C when aligned; provisional behavior label
-08185F70,Armor_UpdateOffsetTracking,thumb,low,src-alias,
-0818639C,Armor_UpdateDelayedTrackingModeZero,thumb,low,src-alias,Decrements the tracking timer before switching from tracking to the alternate movement helper in mode zero
-081863D0,Armor_UpdateDelayedTrackingAction31,thumb,low,src-alias,Decrements the tracking timer then switches movement helpers while preserving the action 0x1F variant
-08186404,Armor_UpdateDelayedTrackingModeTwo,thumb,low,src-alias,Uses tracking turn mode two until the timer expires then alternate movement mode one
-08186438,Armor_UpdateDelayedTrackingModeThree,thumb,low,src-alias,Uses tracking turn mode three until the timer expires then alternate movement mode two
-0818646C,Armor_StopAndFinishBehavior,thumb,low,src-alias,Requests action zero and marks the behavior substate complete
-08186488,Armor_UpdateAction36Completion,thumb,low,src-alias,Starts action 0x24 and completes the behavior when its action substate reaches 0xFF
-081864C4,Armor_UpdateAction10Sequence,thumb,low,src-alias,
-08186568,Armor_UpdateRandomFlankAction42,thumb,low,src-alias,
-08186618,Armor_UpdateFacingActionSequence,thumb,low,src-alias,
-081866E0,Armor_UpdateAxisChase,thumb,low,src-alias,
-081869D8,Armor_UpdatePlayerAlignmentAction25,thumb,low,src-alias,Runs the player-relative alignment sequence with action 0x19; provisional alignment interpretation
-081869E4,Armor_UpdatePlayerAlignmentAction45,thumb,low,src-alias,Runs the alternate player-relative alignment sequence with action 0x2D; provisional alignment interpretation
-081869F0,Armor_UpdateWhiteFadeSequence,thumb,low,src-alias,
-08186AE4,Armor_UpdateTurnTriggerCompletion,thumb,low,src-alias,Starts turning toward the stored heading then consumes the pending trigger when the turn completes
-08186B34,DirectionalActor_UpdateVisibilityDelay,thumb,low,src-alias,
-08186BB0,Armor_StartAction47,thumb,low,src-alias,Requests action 0x2F through the guarded action setter
-08186BBC,Armor_UpdateAction48Completion,thumb,low,src-alias,Starts action 0x30 through the restart-capable setter then waits for completion
+08185D7C,Armor_BehaviorDefeat,thumb,low,src-alias,Tentative death sequence plays actions 4 and 18 then invokes defeat bookkeeping
+08185DE0,Armor_BehaviorDefeatBreakApart,thumb,low,src-alias,Tentative alternate death sequence ensures action 46 plays then invokes defeat bookkeeping
+08185E30,Armor_BehaviorCharge,thumb,low,src-alias,Selects action 30 and waits for completion
+08185E6C,Armor_FaceAndRun,thumb,low,src-alias,
+08185F38,Armor_BehaviorFaceAndRun,thumb,low,src-alias,Runs the shared player-facing sequence with action 25 and waits for its completion flag
+08185F44,Armor_BehaviorFaceAndRunScatter,thumb,low,src-alias,Runs the shared player-facing sequence with action 32 and waits for its completion flag
+08185F50,Armor_BehaviorApproachScatter,thumb,low,src-alias,Tracks the player with turn mode zero and selects action 0x1F when aligned; provisional behavior label
+08185F60,Armor_BehaviorApproachTrail,thumb,low,src-alias,Tracks the player with turn mode two and selects action 0x2C when aligned; provisional behavior label
+08185F70,Armor_CirclePlayer,thumb,low,src-alias,
+0818639C,Armor_BehaviorCircle,thumb,low,src-alias,Decrements the tracking timer before switching from tracking to the alternate movement helper in mode zero
+081863D0,Armor_BehaviorCircleScatter,thumb,low,src-alias,Decrements the tracking timer then switches movement helpers while preserving the action 0x1F variant
+08186404,Armor_BehaviorCircleFast,thumb,low,src-alias,Uses tracking turn mode two until the timer expires then alternate movement mode one
+08186438,Armor_BehaviorCircleFaster,thumb,low,src-alias,Uses tracking turn mode three until the timer expires then alternate movement mode two
+0818646C,Armor_BehaviorStop,thumb,low,src-alias,Requests action zero and marks the behavior substate complete
+08186488,Armor_BehaviorRetreat,thumb,low,src-alias,Starts action 0x24 and completes the behavior when its action substate reaches 0xFF
+081864C4,Armor_BehaviorDropParts,thumb,low,src-alias,
+08186568,Armor_BehaviorSidestep,thumb,low,src-alias,
+08186618,Armor_BehaviorFaceRunAndSlide,thumb,low,src-alias,
+081866E0,Armor_ChaseAlongAxes,thumb,low,src-alias,
+081869D8,Armor_BehaviorAxisChase,thumb,low,src-alias,Runs the player-relative alignment sequence with action 0x19; provisional alignment interpretation
+081869E4,Armor_BehaviorAxisChaseFast,thumb,low,src-alias,Runs the alternate player-relative alignment sequence with action 0x2D; provisional alignment interpretation
+081869F0,Armor_BehaviorFormChange,thumb,low,src-alias,
+08186AE4,Armor_BehaviorScriptedTurn,thumb,low,src-alias,Starts turning toward the stored heading then consumes the pending trigger when the turn completes
+08186B34,Armor_BehaviorScriptedVisibility,thumb,low,src-alias,
+08186BB0,Armor_BehaviorIntroHold,thumb,low,src-alias,Requests action 0x2F through the guarded action setter
+08186BBC,Armor_BehaviorIntro,thumb,low,src-alias,Starts action 0x30 through the restart-capable setter then waits for completion
 08186BF8,Armor_DispatchBehaviorUpdate,thumb,low,src-alias,Calls the current behavior table entry then clears its timer for most behaviors and increments its frame counter
 08186C50,Armor_IsNearSavedPosition,thumb,low,src-alias,Tests whether current X and Z are each within 0xBF units of the saved position
 08186C98,Armor_SaveCurrentPosition,thumb,low,src-alias,Copies the current three-coordinate position into the saved position fields
-08186CC8,Armor_SelectAlignedAttack,thumb,low,src-alias,
-08186EB4,Armor_SelectTimedAttack,thumb,low,src-alias,
-08187230,Armor_UpdateAxisAttackDecision,thumb,low,src-alias,
-081875EC,Armor_UpdateAlignedAttackDecision,thumb,low,src-alias,
-081879A8,Armor_UpdateMeleeDecision,thumb,low,src-alias,
-08187F44,Armor_UpdateCloseCombatDecision,thumb,low,src-alias,
-081885BC,Armor_UpdateAlignedChargeWithRecovery,thumb,low,src-alias,Selects aligned attacks and charge phases with a timed incomplete-part-sequence recovery
-08188B7C,Armor_UpdateAlignedChargeWithDistantStrike,thumb,low,src-alias,Selects aligned strikes and charge phases and can request a distant strike
-0818911C,Armor_UpdateTimedAttackMode,thumb,low,src-alias,Selects timed close and aligned attacks under alternate attack mode
-081896D0,Armor_UpdateFacingDecision,thumb,low,src-alias,
-08189C54,Armor_UpdatePrimaryBehaviorByFlag,thumb,low,src-alias,Selects the primary behavior updater using flag 0x200; its gameplay meaning remains tentative
-08189C80,Armor_UpdateSecondaryBehaviorByFlag,thumb,low,src-alias,Selects the secondary behavior updater using flag 0x200; its gameplay meaning remains tentative
-08189CAC,Armor_UpdatePrimaryBehaviorByInverseFlag,thumb,low,src-alias,Selects the same primary behavior pair with the flag 0x200 mapping reversed
-08189CD8,Armor_UpdateSecondaryBehaviorByInverseFlag,thumb,low,src-alias,Selects the same secondary behavior pair with the flag 0x200 mapping reversed
-08189D04,Armor_UpdateAlignedStrikeDecision,thumb,low,src-alias,
-08189FF8,Armor_UpdateModeAttackDecision,thumb,low,src-alias,
+08186CC8,Armor_DecideBronze,thumb,low,src-alias,
+08186EB4,Armor_DecideIron,thumb,low,src-alias,
+08187230,Armor_DecideEarth,thumb,low,src-alias,
+081875EC,Armor_DecideEarthPlus,thumb,low,src-alias,
+081879A8,Armor_DecideCloud,thumb,low,src-alias,
+08187F44,Armor_DecideCloudPlus,thumb,low,src-alias,
+081885BC,Armor_DecideFlame,thumb,low,src-alias,Selects aligned attacks and charge phases with a timed incomplete-part-sequence recovery
+08188B7C,Armor_DecideFlamePlus,thumb,low,src-alias,Selects aligned strikes and charge phases and can request a distant strike
+0818911C,Armor_DecideFrost,thumb,low,src-alias,Selects timed close and aligned attacks under alternate attack mode
+081896D0,Armor_DecideFrostPlus,thumb,low,src-alias,
+08189C54,Armor_DecideDual,thumb,low,src-alias,Selects the primary behavior updater using flag 0x200; its gameplay meaning remains tentative
+08189C80,Armor_DecideDualPlus,thumb,low,src-alias,Selects the secondary behavior updater using flag 0x200; its gameplay meaning remains tentative
+08189CAC,Armor_DecideDualReversed,thumb,low,src-alias,Selects the same primary behavior pair with the flag 0x200 mapping reversed
+08189CD8,Armor_DecideDualPlusReversed,thumb,low,src-alias,Selects the same secondary behavior pair with the flag 0x200 mapping reversed
+08189D04,Armor_DecideBlackKnightUnused,thumb,low,src-alias,
+08189FF8,Armor_DecideBlackKnight,thumb,low,src-alias,
 0818A4C8,Armor_DispatchTypeUpdate,thumb,low,src-alias,Calls the update handler indexed by armor type unless flag 0x80 suppresses it
 0818A500,Armor_ApplySceneCommands,thumb,low,src-alias,
 0818A820,Armor_Update,thumb,low,src-alias,
@@ -7305,7 +7305,7 @@ addr,name,mode,confidence,source,notes
 0818B2A0,Armor_UpdateBehaviorAfterContact,thumb,low,src-alias,
 0818B7AC,Armor_ReceiveColliderContact,thumb,low,src-alias,
 0818BCB4,Armor_ReceiveTargetEvent,thumb,low,src-alias,
-0818BDAC,Armor_TriggerBehavior35,thumb,low,src-alias,
+0818BDAC,Armor_TrySidestepOnContact,thumb,low,src-alias,
 0818BE30,Armor_InitCombatColliders,thumb,low,src-alias,
 0818C0BC,Armor_InitFromScript,thumb,low,src-alias,Loads script options and initializes armor resources colliders and type-specific state
 0818C674,Armor_Create,thumb,medium,gcl-name,name from GCL key E043 アーマー (Armor); registry callback

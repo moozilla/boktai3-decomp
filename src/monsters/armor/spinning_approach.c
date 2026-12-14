@@ -1,26 +1,28 @@
 #include "monsters/armor/spinning_approach.h"
 
-void SpinningApproach_InitMotion(SpinningApproach *motion)
+void SpinningApproach_InitMotion(struct ArmorLaunchPart *motion)
 {
-    struct SpinningApproachOwner *owner = (struct SpinningApproachOwner *)motion->parent;
-    motion->angle = Math_Atan2(gGameState->positionX - motion->x, gGameState->positionZ - motion->z);
-    motion->byte1DD = 0;
-    motion->callback = SpinningApproach_UpdateSpinRamp;
-    motion->a = 0;
-    motion->b = 0;
-    motion->c = 0;
-    motion->fx = owner->x - motion->x;
-    motion->fy = owner->y - motion->y;
-    motion->fz = owner->z - motion->z;
-    motion->startX = motion->x;
-    motion->startY = motion->y;
-    motion->startZ = motion->z;
-    motion->endX = motion->x + Div(800 * gSineTable[(motion->angle + 64) & 255], 4096);
-    motion->endY = (u16)gGameState->positionY + 220;
-    motion->endZ = motion->z + Div(800 * gSineTable[motion->angle], 4096);
-    motion->dx = motion->endX - motion->startX;
-    motion->dy = motion->endY - motion->startY;
-    motion->dz = motion->endZ - motion->startZ;
+    struct ArmorLaunchGroup *owner = motion->parent;
+    motion->direction = Math_Atan2(gGameState->positionX - motion->position.x,
+                                   gGameState->positionZ - motion->position.z);
+    motion->spinStep = 0;
+    motion->update = SpinningApproach_UpdateSpinRamp;
+    motion->scratch.x = 0;
+    motion->scratch.y = 0;
+    motion->scratch.z = 0;
+    motion->offset.x = owner->position.x - motion->position.x;
+    motion->offset.y = owner->position.y - motion->position.y;
+    motion->offset.z = owner->position.z - motion->position.z;
+    motion->start.x = motion->position.x;
+    motion->start.y = motion->position.y;
+    motion->start.z = motion->position.z;
+    motion->target.x =
+        motion->position.x + Div(800 * gSineTable[(motion->direction + 64) & 255], 4096);
+    motion->target.y = (u16)gGameState->positionY + 220;
+    motion->target.z = motion->position.z + Div(800 * gSineTable[motion->direction], 4096);
+    motion->delta.x = motion->target.x - motion->start.x;
+    motion->delta.y = motion->target.y - motion->start.y;
+    motion->delta.z = motion->target.z - motion->start.z;
     motion->timer = 0;
 }
 
@@ -31,62 +33,65 @@ static inline s32 SpinningApproach_Absolute(s32 x)
     return x;
 }
 
-void SpinningApproach_UpdateSpinRamp(SpinningApproach *motion)
+void SpinningApproach_UpdateSpinRamp(struct ArmorLaunchPart *motion)
 {
-    if ((((struct SpinningApproachOwner *)motion->parent)->flags & 3) == 0) {
-        motion->byte1DD--;
-        if (SpinningApproach_Absolute(motion->byte1DD) > 15)
-            motion->byte1DD = -15;
+    if ((motion->parent->tick & 3) == 0) {
+        motion->spinStep--;
+        if (SpinningApproach_Absolute(motion->spinStep) > 15)
+            motion->spinStep = -15;
     }
-    motion->rotation += motion->byte1DD;
+    motion->rotation += motion->spinStep;
     motion->timer--;
     if (motion->timer < 0) {
         motion->timer = 0;
-        if (SpinningApproach_Absolute(motion->byte1DD) == 15)
-            motion->callback = SpinningApproach_UpdateApproach;
+        if (SpinningApproach_Absolute(motion->spinStep) == 15)
+            motion->update = SpinningApproach_UpdateApproach;
     }
 }
 
-void SpinningApproach_UpdateApproach(SpinningApproach *motion)
+void SpinningApproach_UpdateApproach(struct ArmorLaunchPart *motion)
 {
-    struct SpinningApproachOwner *owner = (struct SpinningApproachOwner *)motion->parent;
-    motion->rotation += motion->byte1DD;
-    motion->x = motion->startX + Div(motion->dx * motion->timer, 100);
-    motion->y = motion->startY + Div(motion->dy * motion->timer, 100);
-    motion->z = motion->startZ + Div(motion->dz * motion->timer, 100);
+    struct ArmorLaunchGroup *owner = motion->parent;
+    motion->rotation += motion->spinStep;
+    motion->position.x = motion->start.x + Div(motion->delta.x * motion->timer, 100);
+    motion->position.y = motion->start.y + Div(motion->delta.y * motion->timer, 100);
+    motion->position.z = motion->start.z + Div(motion->delta.z * motion->timer, 100);
     motion->timer++;
     if (motion->timer > 100) {
-        motion->callback = SpinningApproach_UpdateOwnerRelativeSegment;
+        motion->update = SpinningApproach_UpdateOwnerRelativeSegment;
         motion->timer = 0;
-        motion->a = owner->x - motion->fx - motion->startX;
-        motion->b = owner->y - motion->fy - motion->startY;
-        motion->c = owner->z - motion->fz - motion->startZ;
-        motion->endX = motion->startX + motion->a;
-        motion->endY = motion->startY + motion->b;
-        motion->endZ = motion->startZ + motion->c;
-        motion->startX = motion->x;
-        motion->startY = motion->y;
-        motion->startZ = motion->z;
-        motion->dx = motion->endX - motion->startX;
-        motion->dy = motion->endY - motion->startY;
-        motion->dz = motion->endZ - motion->startZ;
-        motion->a = owner->x;
-        motion->b = owner->y;
-        motion->c = owner->z;
+        motion->scratch.x = owner->position.x - motion->offset.x - motion->start.x;
+        motion->scratch.y = owner->position.y - motion->offset.y - motion->start.y;
+        motion->scratch.z = owner->position.z - motion->offset.z - motion->start.z;
+        motion->target.x = motion->start.x + motion->scratch.x;
+        motion->target.y = motion->start.y + motion->scratch.y;
+        motion->target.z = motion->start.z + motion->scratch.z;
+        motion->start.x = motion->position.x;
+        motion->start.y = motion->position.y;
+        motion->start.z = motion->position.z;
+        motion->delta.x = motion->target.x - motion->start.x;
+        motion->delta.y = motion->target.y - motion->start.y;
+        motion->delta.z = motion->target.z - motion->start.z;
+        motion->scratch.x = owner->position.x;
+        motion->scratch.y = owner->position.y;
+        motion->scratch.z = owner->position.z;
     }
 }
 
-void SpinningApproach_UpdateOwnerRelativeSegment(SpinningApproach *motion)
+void SpinningApproach_UpdateOwnerRelativeSegment(struct ArmorLaunchPart *motion)
 {
     struct Motion0818Displacement displacement;
-    struct SpinningApproachOwner *owner = (struct SpinningApproachOwner *)motion->parent;
-    displacement.x = owner->x - motion->a;
-    displacement.y = owner->y - motion->b;
-    displacement.z = owner->z - motion->c;
-    motion->rotation += motion->byte1DD;
-    motion->x = displacement.x + motion->startX + Div(motion->dx * motion->timer, 100);
-    motion->y = displacement.y + motion->startY + Div(motion->dy * motion->timer, 100);
-    motion->z = displacement.z + motion->startZ + Div(motion->dz * motion->timer, 100);
+    struct ArmorLaunchGroup *owner = motion->parent;
+    displacement.x = owner->position.x - motion->scratch.x;
+    displacement.y = owner->position.y - motion->scratch.y;
+    displacement.z = owner->position.z - motion->scratch.z;
+    motion->rotation += motion->spinStep;
+    motion->position.x =
+        displacement.x + motion->start.x + Div(motion->delta.x * motion->timer, 100);
+    motion->position.y =
+        displacement.y + motion->start.y + Div(motion->delta.y * motion->timer, 100);
+    motion->position.z =
+        displacement.z + motion->start.z + Div(motion->delta.z * motion->timer, 100);
     motion->timer++;
     if (motion->timer > 100) {
         u8 finished;
@@ -94,6 +99,6 @@ void SpinningApproach_UpdateOwnerRelativeSegment(SpinningApproach *motion)
         motion->rotation = 128;
         motion->active = finished;
         motion->action = finished;
-        motion->flags119 |= finished;
+        motion->flags |= finished;
     }
 }

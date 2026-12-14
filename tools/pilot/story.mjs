@@ -142,7 +142,7 @@ export function doorsToward(p, goal, { failed = new Set(), milestone } = {}) {
 
 // Living enemies the room's registry reports (observe.mjs enemies()).
 // A skeleton struck down lies hidden at 1 HP (control 0x39,
-// SceneActorReaction_TickHiddenTimeout) until its revival delay runs out
+// Skeleton_UpdateDownedWait) until its revival delay runs out
 // (Skeleton_UpdateDefeat); it neither attacks nor takes ordinary damage then,
 // so it is not fought: the walk goes on while it is down.
 export const downed = e => e.control === 0x39 && e.life <= 1;

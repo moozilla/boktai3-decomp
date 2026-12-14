@@ -1,3 +1,4 @@
+#include "monsters/armor/armor_ai.h"
 #include "system/game_state/game_state.h"
 #include "global.h"
 #include "monsters/armor/armor_decision_ops.h"
@@ -31,7 +32,7 @@ void ActorController_SetBehaviorIfFinished(void *, s32);
 s32 Armor_IsSequenceIncomplete(void *);
 
 // confidence=low: selects attacks when player and armor share a horizontal grid axis.
-void Armor_UpdateAlignedAttackDecision(struct ArmorDecisionActor *p)
+void Armor_DecideEarthPlus(struct ArmorDecisionActor *p)
 {
     s32 dx;
     s32 dy;
@@ -41,19 +42,19 @@ void Armor_UpdateAlignedAttackDecision(struct ArmorDecisionActor *p)
     s32 az;
     if (p->attackCooldown > 0)
         --p->attackCooldown;
-    if ((p->phase != 255) && (p->behavior != 20))
+    if ((p->phase != 255) && (p->behavior != ARMOR_BEHAVIOR_APPROACH_SLOW))
         return;
     ARMOR_ALIGNED_GRID(dx, dy, dz, ax, ay, az, gGameState, p);
-    if (p->flags & 1) {
+    if (p->flags & ARMOR_FLAG_ARMORED) {
         u8 *decision = &p->decision;
         switch (*decision) {
             case 0:
-                if (p->flags & 2) {
-                    ActorController_SetBehavior(p, 12);
+                if (p->flags & ARMOR_FLAG_GUARDING) {
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD_SILENT);
                     break;
                 }
-                if ((p->behavior != 20) || (!(p->taskFlags & 4))) {
-                    ActorController_SetBehaviorIfFinished(p, 20);
+                if ((p->behavior != ARMOR_BEHAVIOR_APPROACH_SLOW) || (!(p->taskFlags & 4))) {
+                    ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH_SLOW);
 
                     break;
                 }
@@ -64,23 +65,23 @@ void Armor_UpdateAlignedAttackDecision(struct ArmorDecisionActor *p)
                     } else if (p->facing == 64)
                         goto aligned0;
                     {
-                        ActorController_SetBehaviorIfFinished(p, 20);
+                        ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH_SLOW);
 
                         break;
                     }
                 aligned0:
                     if ((ay <= 127) && (az <= 1)) {
                         p->decision = 1;
-                        ActorController_SetBehavior(p, 3);
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SWING);
                         break;
                     }
                     if (az > 3) {
-                        ActorController_SetBehaviorIfFinished(p, 20);
+                        ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH_SLOW);
 
                         break;
                     }
                     p->decision = 1;
-                    ActorController_SetBehavior(p, 10);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD);
                     break;
                 } else if (dz == 0) {
                     if (dx < 0) {
@@ -89,37 +90,37 @@ void Armor_UpdateAlignedAttackDecision(struct ArmorDecisionActor *p)
                     } else if (p->facing == 0)
                         goto aligned1;
                     {
-                        ActorController_SetBehaviorIfFinished(p, 20);
+                        ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH_SLOW);
 
                         break;
                     }
                 aligned1:
                     if ((ay <= 127) && (ax <= 1)) {
                         p->decision = 1;
-                        ActorController_SetBehavior(p, 3);
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SWING);
                         break;
                     }
                     if (ax > 3) {
-                        ActorController_SetBehaviorIfFinished(p, 20);
+                        ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH_SLOW);
 
                         break;
                     }
                 } else {
-                    ActorController_SetBehaviorIfFinished(p, 20);
+                    ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH_SLOW);
 
                     break;
                 }
                 p->decision = 1;
-                ActorController_SetBehavior(p, 10);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD);
                 break;
 
             case 1:
-                if (p->behavior == 3) {
-                    ActorController_SetBehavior(p, 4);
+                if (p->behavior == ARMOR_BEHAVIOR_FACE_AND_SWING) {
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SLAM);
 
                     break;
                 }
-                if ((p->behavior == 21) && (!((u16)(p->taskFlags & 4))))
+                if ((p->behavior == ARMOR_BEHAVIOR_GLIDE) && (!((u16)(p->taskFlags & 4))))
                     *decision = 0;
                 if (dx == 0) {
                     if (dz < 0) {
@@ -140,17 +141,17 @@ void Armor_UpdateAlignedAttackDecision(struct ArmorDecisionActor *p)
                     goto reset;
                 aligned3:
                     if ((ay <= 127) && (ax <= 1)) {
-                        ActorController_SetBehavior(p, 3);
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SWING);
                         break;
                     }
                 } else
                     goto reset;
-                ActorController_SetBehaviorIfFinished(p, 21);
+                ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_GLIDE);
                 break;
 
             case 2:
-                if ((((u8)(p->behavior - 10)) > 1) && (p->behavior != 13))
-                    ActorController_SetBehavior(p, 10);
+                if ((((u8)(p->behavior - 10)) > 1) && (p->behavior != ARMOR_BEHAVIOR_GUARD_BLOCK))
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD);
                 if (p->attackCooldown > 0)
                     break;
                 if (dx == 0)
@@ -164,7 +165,7 @@ void Armor_UpdateAlignedAttackDecision(struct ArmorDecisionActor *p)
                 break;
 
             case 16:
-                ActorController_SetBehavior(p, 40);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_DEFEAT_BREAK_APART);
                 break;
         }
 
@@ -172,8 +173,8 @@ void Armor_UpdateAlignedAttackDecision(struct ArmorDecisionActor *p)
         u8 *decision = &p->decision;
         switch (*decision) {
             case 0:
-                if (p->behavior == 3) {
-                    ActorController_SetBehavior(p, 4);
+                if (p->behavior == ARMOR_BEHAVIOR_FACE_AND_SWING) {
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SLAM);
 
                     break;
                 }
@@ -181,43 +182,43 @@ void Armor_UpdateAlignedAttackDecision(struct ArmorDecisionActor *p)
                     if (dx == 0) {
                         if (az <= 1) {
                         attack2:
-                            ActorController_SetBehavior(p, 3);
+                            ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SWING);
                             break;
                         }
                     } else if (dz == 0 && ax <= 1) {
-                        ActorController_SetBehavior(p, 3);
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SWING);
                         break;
                     }
                 }
                 if (((++p->collisionCooldown) > 300) &&
                     Armor_IsSequenceIncomplete(((u8 *)p) + 0xb58)) {
-                    ActorController_SetBehavior(p, 31);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_DROP_PARTS);
                     p->collisionCooldown = 0;
                     break;
                 }
-                ActorController_SetBehaviorIfFinished(p, 20);
+                ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH_SLOW);
 
                 break;
 
             case 1:
                 if (p->attackCooldown <= 0) {
-                    ActorController_SetBehavior(p, 6);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_DOWN);
                     *decision = 0;
                     p->secondaryCooldown = 0;
                     p->collisionCooldown = 0;
                 } else
-                    ActorController_SetBehaviorIfFinished(p, 5);
+                    ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_SPIN);
                 break;
 
             case 2:
-                ActorController_SetBehaviorIfFinished(p, 23);
+                ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_CHARGE);
                 *decision = 0;
                 p->secondaryCooldown = 0;
                 p->collisionCooldown = 0;
                 break;
 
             case 16:
-                ActorController_SetBehavior(p, 40);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_DEFEAT_BREAK_APART);
                 break;
         }
     }

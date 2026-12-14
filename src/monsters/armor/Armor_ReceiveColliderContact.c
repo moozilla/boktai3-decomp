@@ -29,7 +29,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
     u32 savedProperties, savedCategory;
     broken = 0;
     p = object;
-    if (p->flags & 0x80)
+    if (p->flags & ARMOR_FLAG_DEFEATED)
         return;
     if (p->contactCooldown > 0)
         return;
@@ -48,9 +48,9 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
         direction = (p->heading + ARMOR_CONTACT_REVERSE_FACING_BIAS) &
                     (ARMOR_CONTACT_FULL_TURN - ARMOR_CONTACT_CARDINAL_STEP);
     }
-    if (p->flags & SCENE_COMBAT_ACTOR_GUARDING) {
+    if (p->flags & ARMOR_FLAG_GUARDING) {
         if (contact->costFlags & 8) {
-            ActorController_SetBehavior(p, 16);
+            ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FLINCH_CRITICAL);
             ActorPalette_Reset(p);
             if (contact->costFlags & 4)
                 ActorMarker_EmitRingEffects(p);
@@ -58,12 +58,12 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
         } else {
             p->guardHealth -= damage;
             if (p->guardHealth <= 0) {
-                ActorController_SetBehavior(p, 14);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_BREAK_ARMOR);
                 ActorPalette_Reset(p);
                 broken = 1;
                 sound = 3;
             } else {
-                ActorController_SetBehavior(p, 13);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD_BLOCK);
                 ActorPalette_Reset(p);
                 sound = 2;
             }
@@ -71,8 +71,8 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
                 savedProperties = contact->reactionFlags;
                 savedCategory = contact->statRewardFlags;
                 switch (p->kind) {
-                    case 3:
-                    case 4:
+                    case ARMOR_KIND_EARTH_PLUS:
+                    case ARMOR_KIND_CLOUD:
                         contact->reactionFlags = 0x1F;
                         contact->statRewardFlags = 0x20;
                         Collision_CalculateDamageResponse(attack, contact);
@@ -85,7 +85,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
                             damage >>= 1;
                         }
                         break;
-                    case 5:
+                    case ARMOR_KIND_CLOUD_PLUS:
                         contact->reactionFlags = 0x2F;
                         contact->statRewardFlags = 0x10;
                         Collision_CalculateDamageResponse(attack, contact);
@@ -100,8 +100,8 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
                             damage >>= 1;
                         }
                         break;
-                    case 7:
-                    case 13:
+                    case ARMOR_KIND_FLAME_PLUS:
+                    case ARMOR_KIND_DUAL_PLUS:
                         contact->reactionFlags = 0x3B;
                         contact->statRewardFlags = 4;
                         Collision_CalculateDamageResponse(attack, contact);
@@ -114,8 +114,8 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
                             damage >>= 1;
                         }
                         break;
-                    case 9:
-                    case 15:
+                    case ARMOR_KIND_FROST_PLUS:
+                    case ARMOR_KIND_DUAL_PLUS_REVERSED:
                         contact->reactionFlags = 0x37;
                         contact->statRewardFlags = 8;
                         Collision_CalculateDamageResponse(attack, contact);
@@ -128,7 +128,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
                             damage >>= 1;
                         }
                         break;
-                    case 10:
+                    case ARMOR_KIND_BLACK_KNIGHT_UNUSED:
                         contact->reactionFlags = 0x3E;
                         contact->statRewardFlags = 1;
                         Collision_CalculateDamageResponse(attack, contact);
@@ -141,7 +141,7 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
                             damage >>= 1;
                         }
                         break;
-                    case 11:
+                    case ARMOR_KIND_BLACK_KNIGHT:
                         contact->reactionFlags = 0x3D;
                         contact->statRewardFlags = 2;
                         Collision_CalculateDamageResponse(attack, contact);
@@ -172,13 +172,13 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
         }
         if (contact->costFlags & 4)
             ActorMarker_EmitRingEffects(p);
-        if ((u8)(p->kind - 2) <= 1 && p->state.common.phase == 16) {
+        if ((u8)(p->kind - 2) <= 1 && p->state.common.step == 16) {
             knockback = 0;
         } else {
             if (critical)
-                ActorController_SetBehavior(p, 16);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FLINCH_CRITICAL);
             else
-                ActorController_SetBehavior(p, 15);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FLINCH);
             ActorPalette_Reset(p);
         }
     }
@@ -192,14 +192,14 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
     if (knockback > 0)
         Armor_SetPlanarVelocity(p, direction, knockback);
     if (p->health <= 0) {
-        ActorController_SetBehavior(p, 18);
-        p->flags |= 0x80;
+        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_DEFEAT);
+        p->flags |= ARMOR_FLAG_DEFEATED;
         p->health = 0;
     } else {
         if (p->health > p->maxHealth)
             p->health = p->maxHealth;
-        if ((p->flags & 1) && p->health < p->guardThreshold) {
-            ActorController_SetBehavior(p, 14);
+        if ((p->flags & ARMOR_FLAG_ARMORED) && p->health < p->guardThreshold) {
+            ActorController_SetBehavior(p, ARMOR_BEHAVIOR_BREAK_ARMOR);
             broken = 1;
             sound = 3;
         }
@@ -227,12 +227,12 @@ void Armor_ReceiveColliderContact(struct ContactCollider *attack, struct Contact
             Sound_PlaySongChecked(0xBD);
             break;
     }
-    if ((p->flags & 0x100) && p->contactScript) {
+    if ((p->flags & ARMOR_FLAG_ARMOR_BROKE) && p->contactScript) {
         args.count = 0;
         Script_Call(p->contactScript, &args);
     }
     if (broken)
-        p->flags |= 0x100;
+        p->flags |= ARMOR_FLAG_ARMOR_BROKE;
     else
-        p->flags &= ~0x100;
+        p->flags &= ~ARMOR_FLAG_ARMOR_BROKE;
 }

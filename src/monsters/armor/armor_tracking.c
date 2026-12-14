@@ -1,130 +1,92 @@
 #include "global.h"
-#include "monsters/armor/armor_action.h"
-
-s32 DirectionalActor_TryBeginState(void *, s32);
-void ActorController_UpdateTargetMovement(void *, s32, s32);
+#include "monsters/armor/actor_controller.h"
 #include "system/game_state/game_state.h"
 
-struct S {
-    u8 f0[0x48];
-    s16 a48;
-    s16 a4a;
-    s16 a4c;
-    u8 g0[0xB3A - 0x4E];
-    u8 b3a;
-    u8 f1;
-    u8 b3c;
-    u8 b3d;
-    u8 b3e;
-    u8 b3f;
-    u8 b40;
-    u8 f2[4];
-    u8 b45;
-    u8 g1[0x1124 - 0xB46];
-    s16 x;
-    s16 y;
-    s16 z;
-};
+void Armor_FinalizeDefeat(struct SceneCombatActor *);
 
-void ActorController_ForceAction(struct S *, s32);
-
-void Armor_FinalizeDefeat(struct S *);
-
-void Armor_UpdateAlternateDeathSequence(struct S *p)
+/* ARMOR_BEHAVIOR_DEFEAT_BREAK_APART: the defeat in which the Armor falls to pieces. */
+void Armor_BehaviorDefeatBreakApart(struct SceneCombatActor *actor)
 {
-    switch (p->b3d) {
+    switch (actor->behaviorPhase) {
         case 0:
-            if (p->b3f != 0x2e)
-                ActorController_ForceAction(p, 0x2e);
-            p->b3d = 1;
+            if (actor->action != ARMOR_ACTION_BREAK_APART)
+                ActorController_ForceAction(actor, ARMOR_ACTION_BREAK_APART);
+            actor->behaviorPhase = 1;
             break;
         case 1:
-            if (p->b40 == 0xff) {
-                p->b3d = 0xff;
-                Armor_FinalizeDefeat(p);
+            if (actor->actionPhase == ARMOR_PHASE_DONE) {
+                actor->behaviorPhase = ARMOR_PHASE_DONE;
+                Armor_FinalizeDefeat(actor);
             }
             break;
     }
 }
 
-void Armor_UpdateAction30(struct ArmorActionController *p)
+void Armor_BehaviorCharge(struct SceneCombatActor *actor)
 {
-    switch (p->phase) {
+    switch (actor->behaviorPhase) {
         case 0:
-            if (DirectionalActor_TryBeginState(p, 0x1e) != 0)
-                p->phase = 1;
+            if (DirectionalActor_TryBeginState(actor, ARMOR_ACTION_CHARGE) != 0)
+                actor->behaviorPhase = 1;
             break;
         case 1:
-            if (p->actionState == 0xff)
-                p->phase = 0xff;
+            if (actor->actionPhase == ARMOR_PHASE_DONE)
+                actor->behaviorPhase = ARMOR_PHASE_DONE;
             break;
     }
 }
 
-struct Armor {
-    u8 pad0[0x48];
-    s16 x, y, z;
-    u8 pad4E[0xb32 - 0x4e];
-    u16 flags;
-    u8 padB34[5];
-    u8 direction;
-    u8 padB3A[3];
-    u8 state;
-};
-
-s32 Math_Atan2(s32, s32);
-
-u32 ActorController_StartAlternateTurn(struct Armor *, u32);
-
-void Armor_UpdateFacingAction(struct Armor *p, s32 alternate)
+/* Turn to the cardinal direction of the player, then run (leaving the scatter effect when
+ * scatter is set) until a wall stops the Armor. */
+void Armor_FaceAndRun(struct SceneCombatActor *actor, s32 scatter)
 {
-    switch (p->state) {
+    switch (actor->behaviorPhase) {
         case 0: {
-            s32 direction = (Math_Atan2(gGameState->positionX - p->x,
-                                        gGameState->positionZ - p->z) +
+            s32 direction = (Math_Atan2(gGameState->positionX - actor->body.position.x,
+                                        gGameState->positionZ - actor->body.position.z) +
                              32) &
                             0xc0;
-            if (p->direction != direction) {
-                if (ActorController_StartAlternateTurn(p, direction))
-                    p->state = 1;
+            if (actor->heading != direction) {
+                if (ActorController_StartAlternateTurn(actor, direction))
+                    actor->behaviorPhase = 1;
                 break;
             }
-            p->state = 1;
+            actor->behaviorPhase = 1;
         }
         case 1:
-            if (alternate) {
-                if (DirectionalActor_TryBeginState(p, 0x20))
-                    p->state = 2;
+            if (scatter) {
+                if (DirectionalActor_TryBeginState(actor, ARMOR_ACTION_RUN_SCATTER))
+                    actor->behaviorPhase = 2;
             } else {
-                if (DirectionalActor_TryBeginState(p, 0x19))
-                    p->state = 2;
+                if (DirectionalActor_TryBeginState(actor, ARMOR_ACTION_RUN))
+                    actor->behaviorPhase = 2;
             }
             break;
         case 2:
-            if (p->flags & 0x10)
-                p->state = 255;
+            if (actor->flags & ARMOR_FLAG_BLOCKED)
+                actor->behaviorPhase = ARMOR_PHASE_DONE;
             break;
     }
 }
 
-void Armor_UpdateFacingAction25(u8 *p)
+void Armor_BehaviorFaceAndRun(struct SceneCombatActor *actor)
 {
-    Armor_UpdateFacingAction(p, 0);
+    Armor_FaceAndRun(actor, 0);
 }
 
-void Armor_UpdateFacingAction32(s32 a)
+void Armor_BehaviorFaceAndRunScatter(struct SceneCombatActor *actor)
 {
-    Armor_UpdateFacingAction(a, 1);
+    Armor_FaceAndRun(actor, 1);
 }
 
-void Armor_UpdateTrackingAction31(s32 a)
+void Armor_BehaviorApproachScatter(struct SceneCombatActor *actor)
 {
-    ActorController_UpdateTargetMovement(a, 0, 1);
+    ActorController_UpdateTargetMovement(actor, ARMOR_PACE_NORMAL, ARMOR_GAIT_SCATTER);
 }
 
-void Armor_UpdateTrackingAction44(s32 a)
+void Armor_BehaviorApproachTrail(struct SceneCombatActor *actor)
 {
-    ActorController_UpdateTargetMovement(a, 2, 2);
+    ActorController_UpdateTargetMovement(actor, ARMOR_PACE_FAST, ARMOR_GAIT_TRAIL);
 }
 
 struct ContactPackedVector {
@@ -133,38 +95,22 @@ struct ContactPackedVector {
     s32 z : 16;
 };
 
-struct ArmorTrackingActor {
-    u8 pad0[0x48];
-    s16 x, y, z;
-    u8 pad4e[0xb32 - 0x4e];
-    u16 flags;
-    u8 padb34[5];
-    u8 facing, padb3a, direction, behavior, phase, trackingFlags;
-    u8 padb3f[2];
-    u8 ready;
-    u8 padb42[3];
-    u8 delay;
-};
-
-void ActorController_StartTurn(void *, u32);
-
-void ActorController_StartModeTwoTurn(void *, u32);
-
-void ActorController_StartModeThreeTurn(void *, u32);
-
-// confidence=low: computes an offset around the player before selecting movement or a turn.
-
-void Armor_UpdateOffsetTracking(struct ArmorTrackingActor *p, s32 mode, s32 alternate)
+/* Circle the player: every fourth frame pick a point one eighth of a turn around the player
+ * (counterclockwise in behaviorPhase 1, clockwise otherwise), 3072 units out when the Armor is
+ * within 512 of the player and 768 when farther, and head for it. When the player is more than
+ * about 50/256 of a turn off the heading, turn to face them instead; otherwise strafe.
+ * strafePace: 0 normal, 1 fast, 2 faster. */
+void Armor_CirclePlayer(struct SceneCombatActor *actor, s32 strafePace, s32 scatter)
 {
-    s32 dx = gGameState->positionX - p->x;
-    s32 dz = gGameState->positionZ - p->z;
+    s32 dx = gGameState->positionX - actor->body.position.x;
+    s32 dz = gGameState->positionZ - actor->body.position.z;
     s32 heading = Math_Atan2(dx, dz);
-    if (p->flags & 0x10)
-        p->delay = 120;
-    if (!(p->trackingFlags & 3)) {
+    if (actor->flags & ARMOR_FLAG_BLOCKED)
+        actor->circleDelay = 120;
+    if (!(actor->behaviorCounter & 3)) {
         struct ContactPackedVector goal;
         s32 distance, diagonal, ax, az, sector;
-        goal.y = p->y;
+        goal.y = actor->body.position.y;
         ax = dx;
         az = dz;
         if (dx < 0)
@@ -173,12 +119,12 @@ void Armor_UpdateOffsetTracking(struct ArmorTrackingActor *p, s32 mode, s32 alte
             az = -dz;
         if (ax + az <= 512) {
             distance = 3072;
-            diagonal = 2172;
+            diagonal = 2172; /* 3072 / sqrt 2 */
         } else {
             distance = 768;
-            diagonal = 543;
+            diagonal = 543; /* 768 / sqrt 2 */
         }
-        if (p->phase == 1) {
+        if (actor->behaviorPhase == 1) {
             sector = (heading - 7) & 255;
             if (sector <= 31) {
                 goal.x = gGameState->positionX + distance;
@@ -233,106 +179,100 @@ void Armor_UpdateOffsetTracking(struct ArmorTrackingActor *p, s32 mode, s32 alte
                 goal.z = gGameState->positionZ;
             }
         }
-        dx = goal.x - p->x;
-        dz = goal.z - p->z;
-        p->direction = (Math_Atan2(dx, dz) + 16) & -32;
+        dx = goal.x - actor->body.position.x;
+        dz = goal.z - actor->body.position.z;
+        actor->motionHeading = (Math_Atan2(dx, dz) + 16) & -32;
     }
-    if (p->ready) {
-        if ((u32)(((heading - p->facing) & 255) - 49) <= 158) {
+    if (actor->actionReady) {
+        if ((u32)(((heading - actor->heading) & 255) - 49) <= 158) {
             heading = (heading + 32) & 192;
-            switch (mode) {
+            switch (strafePace) {
                 case 0:
-                    ActorController_StartTurn(p, heading);
+                    ActorController_StartTurn(actor, heading);
                     break;
                 case 1:
-                    ActorController_StartModeTwoTurn(p, heading);
+                    Armor_StartFastTurn(actor, heading);
                     break;
                 case 2:
-                    ActorController_StartModeThreeTurn(p, heading);
+                    Armor_StartFasterTurn(actor, heading);
                     break;
             }
         } else {
-            switch (mode) {
+            switch (strafePace) {
                 case 0:
-                    if (alternate)
-                        DirectionalActor_TryBeginState(p, 35);
+                    if (scatter)
+                        DirectionalActor_TryBeginState(actor, ARMOR_ACTION_STRAFE_SCATTER);
                     else
-                        DirectionalActor_TryBeginState(p, 34);
+                        DirectionalActor_TryBeginState(actor, ARMOR_ACTION_STRAFE);
                     break;
                 case 1:
-                    DirectionalActor_TryBeginState(p, 37);
+                    DirectionalActor_TryBeginState(actor, ARMOR_ACTION_STRAFE_FAST);
                     break;
                 case 2:
-                    DirectionalActor_TryBeginState(p, 41);
+                    DirectionalActor_TryBeginState(actor, ARMOR_ACTION_STRAFE_FASTER);
                     break;
             }
         }
     }
 }
 
-struct E {
-    u8 f0[0xB3D];
-    u8 a;
-    u8 f1[7];
-    u8 b;
-};
-
-void Armor_UpdateDelayedTrackingModeZero(struct E *p)
+/* The circling behaviors approach directly while circleDelay runs (after hitting a wall). */
+void Armor_BehaviorCircle(struct SceneCombatActor *actor)
 {
-    if (p->b != 0) {
-        p->b--;
-        ActorController_UpdateTargetMovement(p, 0, 0);
+    if (actor->circleDelay != 0) {
+        actor->circleDelay--;
+        ActorController_UpdateTargetMovement(actor, ARMOR_PACE_NORMAL, ARMOR_GAIT_PLAIN);
     } else {
-        Armor_UpdateOffsetTracking(p, 0, 0);
+        Armor_CirclePlayer(actor, 0, 0);
     }
 }
 
-void Armor_UpdateDelayedTrackingAction31(struct E *p)
+void Armor_BehaviorCircleScatter(struct SceneCombatActor *actor)
 {
-    if (p->b != 0) {
-        p->b--;
-        ActorController_UpdateTargetMovement(p, 0, 1);
+    if (actor->circleDelay != 0) {
+        actor->circleDelay--;
+        ActorController_UpdateTargetMovement(actor, ARMOR_PACE_NORMAL, ARMOR_GAIT_SCATTER);
     } else {
-        Armor_UpdateOffsetTracking(p, 0, 1);
+        Armor_CirclePlayer(actor, 0, 1);
     }
 }
 
-void Armor_UpdateDelayedTrackingModeTwo(struct E *p)
+void Armor_BehaviorCircleFast(struct SceneCombatActor *actor)
 {
-    if (p->b != 0) {
-        p->b--;
-        ActorController_UpdateTargetMovement(p, 2, 0);
+    if (actor->circleDelay != 0) {
+        actor->circleDelay--;
+        ActorController_UpdateTargetMovement(actor, ARMOR_PACE_FAST, ARMOR_GAIT_PLAIN);
     } else {
-        Armor_UpdateOffsetTracking(p, 1, 0);
+        Armor_CirclePlayer(actor, 1, 0);
     }
 }
 
-void Armor_UpdateDelayedTrackingModeThree(struct E *p)
+void Armor_BehaviorCircleFaster(struct SceneCombatActor *actor)
 {
-    if (p->b != 0) {
-        p->b--;
-        ActorController_UpdateTargetMovement(p, 3, 0);
+    if (actor->circleDelay != 0) {
+        actor->circleDelay--;
+        ActorController_UpdateTargetMovement(actor, ARMOR_PACE_FASTER, ARMOR_GAIT_PLAIN);
     } else {
-        Armor_UpdateOffsetTracking(p, 2, 0);
+        Armor_CirclePlayer(actor, 2, 0);
     }
 }
 
-void Armor_StopAndFinishBehavior(struct E *p)
+void Armor_BehaviorStop(struct SceneCombatActor *actor)
 {
-    DirectionalActor_TryBeginState(p, 0);
-    p->a = 0xff;
+    DirectionalActor_TryBeginState(actor, ARMOR_ACTION_STAND);
+    actor->behaviorPhase = ARMOR_PHASE_DONE;
 }
 
-void Armor_UpdateAction36Completion(struct ArmorActionController *p)
+void Armor_BehaviorRetreat(struct SceneCombatActor *actor)
 {
-    switch (p->phase) {
+    switch (actor->behaviorPhase) {
         case 0:
-            if (DirectionalActor_TryBeginState(p, 0x24) != 0)
-                p->phase = 1;
+            if (DirectionalActor_TryBeginState(actor, ARMOR_ACTION_RETREAT) != 0)
+                actor->behaviorPhase = 1;
             break;
         case 1:
-            if (p->actionState == 0xff)
-                p->phase = 0xff;
+            if (actor->actionPhase == ARMOR_PHASE_DONE)
+                actor->behaviorPhase = ARMOR_PHASE_DONE;
             break;
     }
 }

@@ -5,7 +5,7 @@ void Centipede_ResetSegmentPositions(struct TentacleBody *p, struct ContactPosit
 {
     s32 i;
     for (i = 0; i < p->segmentCount; i++) {
-        p->segments[i].position = *pos;
+        p->segments[i].sprite.position = *pos;
         p->segments[i].targetPosition = *pos;
     }
 }

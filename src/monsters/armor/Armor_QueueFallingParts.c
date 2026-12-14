@@ -52,7 +52,7 @@ void Armor_QueueFallingParts(void *arg0)
             x += stepX;
             y += 256;
             z += stepZ;
-            ARMOR_QUEUE_PART_ACTION(state, 6, active, 1, activeCount);
+            ARMOR_QUEUE_PART_ACTION(state, ARMOR_PART_ACTION_DESCENT, active, 1, activeCount);
         }
         state++;
         position++;

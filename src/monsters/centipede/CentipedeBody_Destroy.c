@@ -14,13 +14,13 @@ void Collider_Remove(void *);
 void SceneActorRegistry_UnlinkActor(void *);
 
 void CentipedeBody_RemoveSegmentSprites(struct ChaseActor *);
-void SpritePool_ConsumeStateFlag(struct ChaseActor *);
+void Centipede_ReleaseMarkedSegmentBody(struct ChaseActor *);
 u32 CentipedeBody_Destroy(struct ChaseActor *actor)
 {
     u8 *p;
     u32 m;
     CentipedeBody_RemoveSegmentSprites(actor);
-    SpritePool_ConsumeStateFlag(actor);
+    Centipede_ReleaseMarkedSegmentBody(actor);
     p = actor->base.drawable;
     if (actor->base.drawableKind == 0)
         Sprite_Remove(p);

@@ -10,12 +10,12 @@ import { readObserver } from '../observer_read.mjs';
 //   category 7 (ARMED) (procedure 1509 -> listings 1512 / 1515, `-k 6` / `-k 7`). An ordinary
 //   Skeleton (category 5) has one close attack; the GUARD picks a forward lunge (behavior 1:
 //   wind-up, burst, decaying lunge, Skeleton_UpdateAlternateAttackRecovery) or, at half health
-//   and close in front, the multi-hit (behavior 2: SceneActorApproach_RunAlternateTimedAction,
-//   SceneActorReaction_TickMultiHitAnimation); the ARMED one captures Django's position and
+//   and close in front, the multi-hit (behavior 2: Skeleton_RunMultiHitAttack,
+//   Skeleton_TickMultiHitAttack); the ARMED one captures Django's position and
 //   fires a homing burst (behavior 3: CaptureTargetAndRunAction, Begin/UpdateHomingBurst, a
 //   TimedSprite from the directional projectile pool, UpdateHeavyAttackRecovery) or, below half
 //   health with Django within 320 units in front, swings (behavior 0:
-//   SceneActorReaction_TickQueuedContact): a swing that misses ends in
+//   Skeleton_TickArmedContactAttack): a swing that misses ends in
 //   Skeleton_UpdateAttackRecovery, one that lands sheds its bones (Skeleton_ShedBones: category
 //   5 from then on, Skeleton_InitializeCategoryProfile).
 // * The fight: both to half health (clearRoom, each target only while above 209 of 418), 600
@@ -31,7 +31,7 @@ import { readObserver } from '../observer_read.mjs';
 // through the fight, and back in 4683.
 const OBSERVER = 'pirate-skeletons-v1';
 const ROUTE = ['CD27', 'CD22', 'CD22', 'CD22', 'CD22', 'CD23'];
-const SWING = 'SceneActorReaction_TickQueuedContact';
+const SWING = 'Skeleton_TickArmedContactAttack';
 const HALF = 209;
 
 export default {

@@ -1,26 +1,20 @@
 #include "global.h"
+#include "monsters/centipede/centipede_body.h"
+
+/* Step lengths for the four frames of the crawl animation. */
 static u32 sCentipedeVariantValues[] = {0x1C, 0x1F, 0x26, 0x30};
-struct Q {
-    u8 filler[8];
-    u16 h8;
-    u8 f2[4];
-    u16 hE;
-};
-struct R {
-    u8 f[4];
-    u8 *p;
-    u8 f2[0x2c2 - 8];
-    u16 h2c2;
-    u8 f3[0x2d0 - 0x2c4];
-    u32 flags;
-};
-u32 Centipede_OnResolveVariantValue(struct R *s)
+
+/* The animation query (animationQuery): the shared route code moves the actor by the value it
+ * returns. The centipede moves only on the first tick of each animation frame, by that
+ * frame's step length, and sets status bit 0x10000 (meaning unknown) when it does. */
+u32 Centipede_OnResolveVariantValue(struct RoomActor *actor)
 {
-    struct Q *q = (struct Q *)(s->p + 0x48);
-    if (q->hE == 0) {
-        u32 c = 0x10000;
-        s->flags |= c;
-        return sCentipedeVariantValues[q->h8 & 3];
+    struct DisplaySequenceState *sequence =
+        &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sequence;
+    if (sequence->elapsed == 0) {
+        u32 stepped = 0x10000;
+        actor->statusFlags |= stepped;
+        return sCentipedeVariantValues[sequence->index & 3];
     }
     return 0;
 }

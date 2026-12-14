@@ -13,22 +13,22 @@ inline static u8 TestMask(struct TentacleAnimationSegment *e, char mask)
 
 void Centipede_ShiftSegmentTrail(struct ChaseActor *actor)
 {
-    struct TentacleBody *g;
+    struct TentacleBody *body;
     struct ContactPosition carry;
     struct DisplaySequenceSprite *sprite;
     s32 i;
     if (SceneActor_ActionsBlocked(actor))
         return;
-    g = actor->base.context;
-    if (Mod(actor->base.frameCounter, g->unknown874))
+    body = actor->base.context;
+    if (Mod(actor->base.frameCounter, body->trailShiftPeriod))
         return;
     sprite = actor->base.drawable;
     carry = sprite->position;
-    for (i = 0; i < g->segmentCount; i++) {
-        if (TestMask(&g->segments[i], 2) && !TestMask(&g->segments[i], 1)) {
-            struct ContactPosition t = g->segments[i].position;
-            g->segments[i].targetPosition = carry;
-            carry = t;
+    for (i = 0; i < body->segmentCount; i++) {
+        if (TestMask(&body->segments[i], TENTACLE_SEGMENT_FOLLOWS_TRAIL) && !TestMask(&body->segments[i], TENTACLE_SEGMENT_REMOVED)) {
+            struct ContactPosition previous = body->segments[i].sprite.position;
+            body->segments[i].targetPosition = carry;
+            carry = previous;
         }
     }
 }

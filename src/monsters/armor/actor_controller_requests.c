@@ -1,3 +1,4 @@
+#include "monsters/armor/armor_ai.h"
 #include "monsters/armor/actor_controller.h"
 #include "bosses/vanargand/vanargand_parts.h"
 
@@ -5,13 +6,13 @@ s32 DirectionalActor_TryBeginState(struct SceneCombatActor *actor, u32 state)
 {
     if (!actor->actionReady)
         return 0;
-    if (actor->action == state && actor->actionPhase != 0xff)
+    if (actor->action == state && actor->actionPhase != ARMOR_PHASE_DONE)
         return 0;
     actor->action = state;
     actor->actionPhase = 0;
     actor->actionCounter = 0;
     actor->colliderGroup.colliders[0].flags |= CONTACT_COLLIDER_DISABLED;
-    actor->flags &= ~SCENE_COMBAT_ACTOR_GUARDING;
+    actor->flags &= ~ARMOR_FLAG_GUARDING;
     return 1;
 }
 
@@ -22,8 +23,8 @@ s32 Armor_TryStartAction(struct SceneCombatActor *actor, s32 action)
     actor->action = action;
     actor->actionPhase = 0;
     actor->actionCounter = 0;
-    actor->colliderGroup.colliders[0].flags |= 4;
-    actor->flags &= ~2;
+    actor->colliderGroup.colliders[0].flags |= CONTACT_COLLIDER_DISABLED;
+    actor->flags &= ~ARMOR_FLAG_GUARDING;
     return 1;
 }
 
@@ -32,8 +33,8 @@ s32 ActorController_ForceAction(struct SceneCombatActor *actor, u8 action)
     actor->action = action;
     actor->actionPhase = 0;
     actor->actionCounter = 0;
-    actor->colliderGroup.colliders[0].flags |= 4;
-    actor->flags &= ~2;
+    actor->colliderGroup.colliders[0].flags |= CONTACT_COLLIDER_DISABLED;
+    actor->flags &= ~ARMOR_FLAG_GUARDING;
     return 1;
 }
 
@@ -43,42 +44,42 @@ u32 ActorController_StartTurn(struct SceneCombatActor *actor, u32 heading)
     actor->targetHeading = heading;
     delta = (actor->targetHeading - actor->heading) & 0xff;
     if (delta <= 0x80) {
-        return DirectionalActor_TryBeginState(actor, 2);
+        return DirectionalActor_TryBeginState(actor, ARMOR_ACTION_TURN_POSITIVE);
     }
-    return DirectionalActor_TryBeginState(actor, 3);
+    return DirectionalActor_TryBeginState(actor, ARMOR_ACTION_TURN_NEGATIVE);
 }
 
-u32 ActorController_StartModeTwoTurn(struct SceneCombatActor *actor, u32 heading)
+u32 Armor_StartFastTurn(struct SceneCombatActor *actor, u32 heading)
 {
     s32 delta;
     actor->targetHeading = heading;
     delta = (actor->targetHeading - actor->heading) & 0xff;
     if (delta <= 0x80) {
-        return DirectionalActor_TryBeginState(actor, 0x17);
+        return DirectionalActor_TryBeginState(actor, ARMOR_ACTION_TURN_POSITIVE_FAST);
     }
-    return DirectionalActor_TryBeginState(actor, 0x18);
+    return DirectionalActor_TryBeginState(actor, ARMOR_ACTION_TURN_NEGATIVE_FAST);
 }
 
-u32 ActorController_StartModeThreeTurn(struct SceneCombatActor *actor, u32 heading)
+u32 Armor_StartFasterTurn(struct SceneCombatActor *actor, u32 heading)
 {
     s32 delta;
     actor->targetHeading = heading;
     delta = (actor->targetHeading - actor->heading) & 0xff;
     if (delta <= 0x80) {
-        return DirectionalActor_TryBeginState(actor, 0x27);
+        return DirectionalActor_TryBeginState(actor, ARMOR_ACTION_TURN_POSITIVE_FASTER);
     }
-    return DirectionalActor_TryBeginState(actor, 0x28);
+    return DirectionalActor_TryBeginState(actor, ARMOR_ACTION_TURN_NEGATIVE_FASTER);
 }
 
-u32 ActorController_StartModeOneTurn(struct SceneCombatActor *actor, u32 heading)
+u32 Armor_StartSlowTurn(struct SceneCombatActor *actor, u32 heading)
 {
     s32 delta;
     actor->targetHeading = heading;
     delta = (actor->targetHeading - actor->heading) & 0xff;
     if (delta <= 0x80) {
-        return DirectionalActor_TryBeginState(actor, 0x14);
+        return DirectionalActor_TryBeginState(actor, ARMOR_ACTION_TURN_POSITIVE_SLOW);
     }
-    return DirectionalActor_TryBeginState(actor, 0x15);
+    return DirectionalActor_TryBeginState(actor, ARMOR_ACTION_TURN_NEGATIVE_SLOW);
 }
 
 u32 ActorController_StartAlternateTurn(struct SceneCombatActor *actor, u32 heading)
@@ -87,14 +88,14 @@ u32 ActorController_StartAlternateTurn(struct SceneCombatActor *actor, u32 headi
     actor->targetHeading = heading;
     delta = (actor->targetHeading - actor->heading) & 0xff;
     if (delta <= 0x80) {
-        return DirectionalActor_TryBeginState(actor, 0x1a);
+        return DirectionalActor_TryBeginState(actor, ARMOR_ACTION_TURN_POSITIVE_QUICK);
     }
-    return DirectionalActor_TryBeginState(actor, 0x1b);
+    return DirectionalActor_TryBeginState(actor, ARMOR_ACTION_TURN_NEGATIVE_QUICK);
 }
 
 s32 ActorController_SetBehavior(struct SceneCombatActor *actor, s32 behavior)
 {
-    if (actor->behavior == behavior && actor->behaviorPhase != 0xff)
+    if (actor->behavior == behavior && actor->behaviorPhase != ARMOR_PHASE_DONE)
         return 0;
     actor->behavior = behavior;
     actor->behaviorPhase = 0;
@@ -105,7 +106,7 @@ s32 ActorController_SetBehavior(struct SceneCombatActor *actor, s32 behavior)
 u32 ActorController_SetBehaviorIfFinished(struct SceneCombatActor *actor, u32 behavior)
 {
     if (actor->behavior != behavior) {
-        if (actor->behaviorPhase == 0xff) {
+        if (actor->behaviorPhase == ARMOR_PHASE_DONE) {
             actor->behavior = behavior;
             actor->behaviorPhase = 0;
             actor->behaviorCounter = 0;
@@ -126,9 +127,9 @@ u32 ActorController_IsNearTarget(struct SceneCombatActor *actor)
     return delta.x + delta.z < 0xc0;
 }
 
-void ActorController_RequestIdleAction(struct SceneCombatActor *actor)
+void Armor_BehaviorIdle(struct SceneCombatActor *actor)
 {
-    DirectionalActor_TryBeginState(actor, 0);
+    DirectionalActor_TryBeginState(actor, ARMOR_ACTION_STAND);
 }
 
 void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 movementMode,
@@ -146,13 +147,13 @@ void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 mo
         }
     }
     if (actor->behaviorPhase == 0) {
-        DirectionalActor_TryBeginState(actor, 0);
+        DirectionalActor_TryBeginState(actor, ARMOR_ACTION_STAND);
     } else if (actor->behaviorPhase == 1) {
         u32 targetHeading =
             NavMesh_SteerCardinal(&actor->navigation, &actor->body.position, actor->heading, 0x40);
         if (ActorController_IsNearTarget(actor) != 0) {
             actor->behaviorPhase = 0;
-            DirectionalActor_TryBeginState(actor, 0);
+            DirectionalActor_TryBeginState(actor, ARMOR_ACTION_STAND);
         } else if (actor->actionReady != 0) {
             if (NavMesh_ConsumeProbeEvent(&actor->navigation.status) != 0) {
                 switch (movementMode) {
@@ -160,36 +161,36 @@ void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 mo
                         ActorController_StartTurn(actor, targetHeading);
                         break;
                     case 1:
-                        ActorController_StartModeOneTurn(actor, targetHeading);
+                        Armor_StartSlowTurn(actor, targetHeading);
                         break;
                     case 2:
-                        ActorController_StartModeTwoTurn(actor, targetHeading);
+                        Armor_StartFastTurn(actor, targetHeading);
                         break;
                     case 3:
-                        ActorController_StartModeThreeTurn(actor, targetHeading);
+                        Armor_StartFasterTurn(actor, targetHeading);
                         break;
                 }
             } else {
                 switch (attackMode) {
                     case 1:
-                        DirectionalActor_TryBeginState(actor, 0x1f);
+                        DirectionalActor_TryBeginState(actor, ARMOR_ACTION_WALK_SCATTER);
                         break;
                     case 2:
-                        DirectionalActor_TryBeginState(actor, 0x2c);
+                        DirectionalActor_TryBeginState(actor, ARMOR_ACTION_WALK_FAST_TRAIL);
                         break;
                     case 0:
                         switch (movementMode) {
                             case 0:
-                                DirectionalActor_TryBeginState(actor, 1);
+                                DirectionalActor_TryBeginState(actor, ARMOR_ACTION_WALK);
                                 break;
                             case 1:
-                                DirectionalActor_TryBeginState(actor, 0x13);
+                                DirectionalActor_TryBeginState(actor, ARMOR_ACTION_WALK_SLOW);
                                 break;
                             case 2:
-                                DirectionalActor_TryBeginState(actor, 0x16);
+                                DirectionalActor_TryBeginState(actor, ARMOR_ACTION_WALK_FAST);
                                 break;
                             case 3:
-                                DirectionalActor_TryBeginState(actor, 0x26);
+                                DirectionalActor_TryBeginState(actor, ARMOR_ACTION_WALK_FASTER);
                                 break;
                         }
                         break;
@@ -199,22 +200,22 @@ void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 mo
     }
 }
 
-void ActorController_UpdateModeZeroMovement(struct SceneCombatActor *actor)
+void Armor_BehaviorApproach(struct SceneCombatActor *actor)
 {
-    ActorController_UpdateTargetMovement(actor, 0, 0);
+    ActorController_UpdateTargetMovement(actor, ARMOR_PACE_NORMAL, ARMOR_GAIT_PLAIN);
 }
 
-void ActorController_UpdateModeTwoMovement(struct SceneCombatActor *actor)
+void Armor_BehaviorApproachFast(struct SceneCombatActor *actor)
 {
-    ActorController_UpdateTargetMovement(actor, 2, 0);
+    ActorController_UpdateTargetMovement(actor, ARMOR_PACE_FAST, ARMOR_GAIT_PLAIN);
 }
 
-void ActorController_UpdateModeThreeMovement(struct SceneCombatActor *actor)
+void Armor_BehaviorApproachFaster(struct SceneCombatActor *actor)
 {
-    ActorController_UpdateTargetMovement(actor, 3, 0);
+    ActorController_UpdateTargetMovement(actor, ARMOR_PACE_FASTER, ARMOR_GAIT_PLAIN);
 }
 
-void ActorController_UpdateModeOneMovement(struct SceneCombatActor *actor)
+void Armor_BehaviorApproachSlow(struct SceneCombatActor *actor)
 {
-    ActorController_UpdateTargetMovement(actor, 1, 0);
+    ActorController_UpdateTargetMovement(actor, ARMOR_PACE_SLOW, ARMOR_GAIT_PLAIN);
 }

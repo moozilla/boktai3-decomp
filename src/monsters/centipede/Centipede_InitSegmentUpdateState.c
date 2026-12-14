@@ -3,5 +3,5 @@
 void Centipede_InitSegmentUpdateState(struct ChaseActor *actor)
 {
     struct TentacleBody *body = actor->base.context;
-    body->unknown874 = 1;
+    body->trailShiftPeriod = 1;
 }

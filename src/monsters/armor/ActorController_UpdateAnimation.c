@@ -123,11 +123,11 @@ void ActorController_UpdateAnimation(struct SceneCombatActor *p)
         p->animationComplete = 1;
     if (p->anim.status & 1)
         p->animationComplete = 1;
-    if (p->flags & 0x800)
+    if (p->flags & ARMOR_FLAG_HIDDEN)
         AnimSprite_Hide(anim);
     else
         AnimSprite_Show(anim);
-    if (p->flags & 0x400)
+    if (p->flags & ARMOR_FLAG_SPRITE_MODE)
         anim->flags |= 0x200;
     else
         anim->flags &= ~0x200;

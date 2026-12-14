@@ -1,7 +1,7 @@
 #include "monsters/armor/armor_palette.h"
 #include "player/target_registry/target_registration.h"
 
-void Armor_DestroySpriteColliders(void *);
+void Armor_DestroySpriteColliders(struct ArmorLaunchGroup *);
 u32 ScaledShadow_Destroy(struct ScaledShadow *);
 s32 SceneBody_Unregister(struct SceneActorBody *);
 s32 SceneMessages_UnregisterReceiver(struct SceneMessageReceiver *);

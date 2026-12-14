@@ -1,3 +1,4 @@
+#include "monsters/armor/armor_ai.h"
 #include "monsters/armor/actor_marker.h"
 
 void ActorMarker_InitOffsetPosition(struct SceneCombatActor *actor)
@@ -65,12 +66,12 @@ void ActorMarker_InitMovingSprite(struct SceneCombatActor *actor)
                     break;
             }
             break;
-        case 3:
-        case 5:
-        case 7:
-        case 9:
-        case 13:
-        case 15:
+        case ARMOR_KIND_EARTH_PLUS:
+        case ARMOR_KIND_CLOUD_PLUS:
+        case ARMOR_KIND_FLAME_PLUS:
+        case ARMOR_KIND_FROST_PLUS:
+        case ARMOR_KIND_DUAL_PLUS:
+        case ARMOR_KIND_DUAL_PLUS_REVERSED:
             break;
     }
 }

@@ -9,11 +9,11 @@ const REQUEST = 0x08159978; // Player_BeginPositionRequest
 const PLAYER = 0x02000580;
 const FIELDS = [[0x424, 2, PLAYER], [0x30, 2, PLAYER], [0x32, 2, PLAYER], [0x34, 2, PLAYER], [0x456, 2, PLAYER]];
 const PHASES = [
-  ['attack', 0x080e9c20], // Octopus_UpdateCaptureAttack
+  ['attack', 0x080e9c20], // Octopus_UpdateGrabAttack
   ['hold', 0x080ea064], // Octopus_UpdateHold
   ['throw', 0x080ea410], // Octopus_ThrowCapturedTarget
-  ['release', 0x080ea65c], // Octopus_ReleaseCapturedTarget
-  ['recovery', 0x080e9f88], // SceneActorReaction_PlayEntry17
+  ['release', 0x080ea65c], // Octopus_SlamCapturedTarget
+  ['recovery', 0x080e9f88], // Octopus_RetractAfterGrab
 ];
 const RETURN_PHASES = new Map([
   [0x080e9e25, 'attack'],

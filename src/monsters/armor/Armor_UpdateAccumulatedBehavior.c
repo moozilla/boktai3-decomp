@@ -1,3 +1,4 @@
+#include "monsters/armor/armor_ai.h"
 #include "global.h"
 #include "scene/collision/contact_collider.h"
 
@@ -29,7 +30,7 @@ void Armor_UpdateAccumulatedBehavior(struct ArmorActor *p, s32 amount, u32 flags
     if (flags & 8)
         p->triggerAccumulated += amount;
     p->delay = 420;
-    if (p->flags & 1) {
+    if (p->flags & ARMOR_FLAG_ARMORED) {
         if (p->mode != 3) {
             if (p->accumulated > 149) {
                 p->mode = 3;
@@ -45,8 +46,8 @@ void Armor_UpdateAccumulatedBehavior(struct ArmorActor *p, s32 amount, u32 flags
         p->mode = 2;
     }
     if (p->triggered) {
-        ActorController_SetBehavior(p, 1);
-        p->behaviorPhase = 255;
+        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_IDLE_RELEASED);
+        p->behaviorPhase = ARMOR_PHASE_DONE;
     } else if (p->triggerAccumulated > 249) {
         s32 value;
         s32 scaled;

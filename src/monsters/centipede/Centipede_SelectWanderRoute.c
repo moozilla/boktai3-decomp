@@ -1,19 +1,8 @@
 #include "scene/actor/scene_actor_reset.h"
+#include "monsters/centipede/centipede_body.h"
 #include "scene/motion/scene_actor_terrain.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
-struct TentacleWanderTarget {
-    u8 unknown0[12];
-    struct ContactPosition position;
-};
-struct TentacleWanderState {
-    u8 unknown0[0x8E4];
-    u16 time;
-    u8 unknown8E6[2];
-    u8 attempts, preferred;
-    u8 unknown8EA[0xE];
-    struct TentacleWanderTarget target;
-};
 s32 SceneActorTerrain_GetNeighborCell(void *, s32);
 u8 Centipede_HasVisitedRoute(void *, s32);
 void Centipede_RecordVisitedRoute(void *, s32);
@@ -49,8 +38,8 @@ static inline void Tentacle_CellCenter(struct ContactPosition *position, s32 cel
 
 void Centipede_SelectWanderRoute(struct ChaseActor *actor)
 {
-    struct TentacleWanderState *state = actor->base.context;
-    struct TentacleWanderTarget *route = &state->target;
+    struct TentacleBody *tentacle = actor->base.context;
+    struct CentipedeRoute *route = &tentacle->route;
     s32 cells[4];
     s32 facing = Tentacle_Cardinal(actor->base.body.direction);
     s32 count;
@@ -65,20 +54,20 @@ void Centipede_SelectWanderRoute(struct ChaseActor *actor)
     forward = -1;
     surface = (SceneActorTerrain_GetCell(actor->base.terrainCell)->shapeAndHeight) >> 4;
     if ((surface - 1) > 1) {
-        if (state->attempts == 2)
+        if (tentacle->wanderAttempts == 2)
             dir = (facing + 1) & 3;
-        else if (state->attempts == 3)
+        else if (tentacle->wanderAttempts == 3)
             dir = (facing + Tentacle_Random()) & 3;
         else
             dir = facing;
     } else
         dir = facing;
-    if (state->attempts > 16) {
-        state->preferred = ((actor->base.tracking.heading + 32) & 255) >> 6;
-        state->attempts = 0;
+    if (tentacle->wanderAttempts > 16) {
+        tentacle->wanderDirection = ((actor->base.tracking.heading + 32) & 255) >> 6;
+        tentacle->wanderAttempts = 0;
     }
     for (i = 0; i < 4; i++) {
-        if (Tentacle_Abs(dir - state->preferred) == 2) {
+        if (Tentacle_Abs(dir - tentacle->wanderDirection) == 2) {
             dir = (dir + 1) & 3;
             continue;
         }
@@ -101,32 +90,32 @@ void Centipede_SelectWanderRoute(struct ChaseActor *actor)
     if (count) {
         for (i = 0; i < count; i++) {
             if (!Centipede_HasVisitedRoute(actor, cells[i])) {
-                Tentacle_CellCenter(&route->position, cells[i]);
+                Tentacle_CellCenter(&route->waypoint, cells[i]);
                 Centipede_RecordVisitedRoute(actor, cells[i]);
-                state->attempts++;
-                state->time = 40;
+                tentacle->wanderAttempts++;
+                tentacle->routeMotionTimer = 40;
                 return;
             }
         }
 
         i = Mod(Tentacle_Random(), count);
-        Tentacle_CellCenter(&route->position, cells[i]);
+        Tentacle_CellCenter(&route->waypoint, cells[i]);
         Centipede_RecordVisitedRoute(actor, cells[i]);
-        state->attempts++;
-        state->time = 40;
+        tentacle->wanderAttempts++;
+        tentacle->routeMotionTimer = 40;
     } else if ((forward != (-1)) && (!Centipede_HasVisitedRoute(actor, forward))) {
-        Tentacle_CellCenter(&route->position, forward);
+        Tentacle_CellCenter(&route->waypoint, forward);
         Centipede_RecordVisitedRoute(actor, forward);
-        state->attempts += 8;
-        state->time = 40;
+        tentacle->wanderAttempts += 8;
+        tentacle->routeMotionTimer = 40;
     } else {
-        cell = SceneActorTerrain_GetNeighborCell(actor, (state->preferred + 2) & 3);
+        cell = SceneActorTerrain_GetNeighborCell(actor, (tentacle->wanderDirection + 2) & 3);
         if (cell >= 0) {
-            Tentacle_CellCenter(&route->position, cell);
+            Tentacle_CellCenter(&route->waypoint, cell);
             Centipede_RecordVisitedRoute(actor, cell);
-            state->attempts += 2;
-            state->time = 40;
+            tentacle->wanderAttempts += 2;
+            tentacle->routeMotionTimer = 40;
         } else
-            state->preferred = (state->preferred + 1) & 3;
+            tentacle->wanderDirection = (tentacle->wanderDirection + 1) & 3;
     }
 }

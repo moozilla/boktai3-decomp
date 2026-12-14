@@ -1,12 +1,10 @@
 #include "global.h"
-#include "monsters/centipede/centipede_segment_animation.h"
+#include "monsters/centipede/centipede_body.h"
 #include "engine/video/display_animation.h"
 #include "engine/video/display_sequence_inline.h"
 
 // confidence=low: refreshes segment animations from their direction, keeping frame and timer.
 
-void *SceneActorProfiles_GetEntryAddress(u32, u32, s32);
-void CentipedeBody_GetDirectionFrame(u16, s32 *, s32 *);
 void Anim_RestartSequence(void *, void *, u32, u8, u8);
 void Anim_SetDurationScale(void *, u32);
 static inline u8 TestMask(struct TentacleSegmentAnimation *p)
@@ -79,15 +77,15 @@ static inline u32 Step(struct DisplaySequenceSprite *sprite, struct DisplaySeque
     return ended;
 }
 
-void CentipedeBody_RefreshDirectionalAnimations(struct TentacleBodyAnimationView *body, s32 kind)
+void CentipedeBody_RefreshDirectionalAnimations(struct TentacleBody *body, s32 kind)
 {
     s32 row, flags;
-    u8 *profile;
-    struct TentacleBodyAnimationView *actor;
+    struct SceneActorProfileEntry *profile;
+    struct TentacleBody *actor;
     s32 i;
     u16 frameSave, timerSave;
     actor = body;
-    profile = SceneActorProfiles_GetEntryAddress(body->profileId, body->profileMode, 0);
+    profile = SceneActorProfiles_GetEntryAddress(body->base.profileId, body->base.profileMode, 0);
     for (i = 0; i < body->segmentCount; i++) {
         if (!TestMask(&body->segments[i].animation)) {
             if (TentacleSegment_HasStatus(&body->segments[i].animation, 4)) {
@@ -100,13 +98,13 @@ void CentipedeBody_RefreshDirectionalAnimations(struct TentacleBodyAnimationView
                 frameSave = body->segments[i].animation.sequence.index;
                 timerSave = body->segments[i].animation.sequence.elapsed;
                 Anim_SetSequence(&body->segments[i].animation,
-                                 body->segments[i].animation.script, profile[kind * 4], (u8)row,
+                                 body->segments[i].animation.script, profile[kind].value, (u8)row,
                                  (u8)flags);
-                Anim_SetDurationScale(&body->segments[i].animation, actor->speed);
+                Anim_SetDurationScale(&body->segments[i].animation, actor->base.animationDurationScale);
                 body->segments[i].animation.sequence.index = frameSave;
                 body->segments[i].animation.sequence.elapsed = timerSave;
             }
-            Step((struct DisplaySequenceSprite *)&body->segments[i],
+            Step(&body->segments[i].sprite,
                  &body->segments[i].animation.sequence);
         }
     }

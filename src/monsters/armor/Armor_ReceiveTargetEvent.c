@@ -12,11 +12,11 @@ s32 Armor_ReceiveTargetEvent(struct SceneActorBody *body, s32 event, s32 value)
         s32 damage = value;
         actor->health -= damage;
         if (actor->health <= 0) {
-            ActorController_SetBehavior(actor, 18);
-            actor->flags |= 0x80;
+            ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_DEFEAT);
+            actor->flags |= ARMOR_FLAG_DEFEATED;
         } else {
-            actor->behaviorPhase = 0xFF;
-            ActorController_SetBehavior(actor, 17);
+            actor->behaviorPhase = ARMOR_PHASE_DONE;
+            ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_KNOCKED);
         }
         SceneHud_SetTimedState(actor->actorId, actor->health, actor->maxHealth, 5, 0, -1);
         if (damage > 0)
@@ -27,9 +27,9 @@ s32 Armor_ReceiveTargetEvent(struct SceneActorBody *body, s32 event, s32 value)
     }
     if (event == 1) {
         Armor_SetPlanarVelocity(actor, (actor->heading + 0xa0) & 0xc0, 30);
-        if (!(actor->flags & 0x80)) {
-            actor->behaviorPhase = 0xFF;
-            ActorController_SetBehavior(actor, 15);
+        if (!(actor->flags & ARMOR_FLAG_DEFEATED)) {
+            actor->behaviorPhase = ARMOR_PHASE_DONE;
+            ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FLINCH);
         }
         return 1;
     }

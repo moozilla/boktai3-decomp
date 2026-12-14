@@ -7,7 +7,7 @@ void CentipedeBody_ApproachWaypoint(struct ChaseActor *);
 void SceneActorRoute_UpdateTimedPhase(struct ChaseActor *);
 void Centipede_UpdateKnockback(struct ChaseActor *);
 void Centipede_UpdateKnockbackSlide(struct ChaseActor *);
-void SceneActorPlacement_UpdateFlaggedResponse(struct ChaseActor *);
+void CentipedeBody_UpdateSpreadWander(struct ChaseActor *);
 void CentipedeBody_UpdateRetreat(struct ChaseActor *);
 void CentipedeBody_UpdatePursuit(struct ChaseActor *);
 void SceneActorReaction_UpdateRouteRecovery(struct ChaseActor *);
@@ -20,7 +20,7 @@ static void *sCentipedeBodyActionHandlers[] = {
     SceneActorRoute_UpdateTimedPhase,
     Centipede_UpdateKnockback,
     Centipede_UpdateKnockbackSlide,
-    SceneActorPlacement_UpdateFlaggedResponse,
+    CentipedeBody_UpdateSpreadWander,
     CentipedeBody_UpdateRetreat,
     CentipedeBody_UpdatePursuit,
     SceneActorReaction_UpdateRouteRecovery,

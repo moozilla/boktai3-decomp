@@ -4,16 +4,16 @@
 extern s16 gSineTable[];
 s32 Div(s32, s32);
 
-void Armor_UpdatePartWaveXReturn(struct Motion0818Object *p)
+void Armor_UpdatePartWaveXReturn(struct ArmorLaunchPart *p)
 {
     s32 wave;
-    p->rotation += p->byte1DD;
+    p->rotation += p->spinStep;
     wave = (gSineTable[(0x100 - p->timer) & 0xff] >> 3) * p->turnDirection;
-    p->x = p->startX + Div(p->dx * p->timer, 128) + wave;
-    p->y = p->startY + Div(p->dy * p->timer, 128);
-    p->z = p->startZ + Div(p->dz * p->timer, 128);
+    p->position.x = p->start.x + Div(p->delta.x * p->timer, 128) + wave;
+    p->position.y = p->start.y + Div(p->delta.y * p->timer, 128);
+    p->position.z = p->start.z + Div(p->delta.z * p->timer, 128);
     if (--p->timer == 0) {
         p->rotation = 0x80;
-        Motion0818_SetAction(p, 1, 1);
+        ArmorLaunchPart_SetAction(p, 1, ARMOR_PART_ACTION_ORBIT);
     }
 }

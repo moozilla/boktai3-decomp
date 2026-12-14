@@ -8,7 +8,7 @@ void SpriteColliderGroup_ActivateParts(struct ArmorLaunchGroup *p, s32 requested
         struct ArmorLaunchState *parts = (struct ArmorLaunchState *)&p->parts[0].flags;
 
         if (!parts[i].active) {
-            ArmorLaunchGroup_QueuePart(p, &parts[i], 0);
+            ArmorLaunchGroup_QueuePart(p, &parts[i], ARMOR_PART_ACTION_STRETCH);
             if (--requested <= 0)
                 break;
         }

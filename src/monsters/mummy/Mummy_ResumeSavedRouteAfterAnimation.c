@@ -1,3 +1,4 @@
+#include "monsters/mummy/mummy.h"
 #include "scene/actor/scene_actor_reaction.h"
 #include "scene/motion/scene_actor_chase_shared.h"
 #include "monsters/scene_actor_chase_step.h"
@@ -17,7 +18,7 @@ void Mummy_ResumeSavedRouteAfterAnimation(struct ChaseActor *actor, s32 frame)
         reaction->targetId = 0;
         reaction->field14 = 0;
         reaction->timer = 0;
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 7);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, MUMMY_ANIM_RECOVER);
         actor->base.restart = 0;
     }
     if (frame <= 0x3B) {
@@ -27,7 +28,7 @@ void Mummy_ResumeSavedRouteAfterAnimation(struct ChaseActor *actor, s32 frame)
     if (actor->base.restart) {
         actor->base.attachmentTimer = 0;
         actor->base.stepDone = 1;
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, MUMMY_ANIM_IDLE);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 0xE);
         SceneActorChase_SetState(actor, 3, 1, 0);
         SceneBody_StartRoute((u8 *)body, (u32)&group->homeRoute, group->homeRoute.routeId,

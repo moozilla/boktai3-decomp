@@ -14,13 +14,13 @@ void ActorController_UpdateLayeredMidWithRestoreDelay(struct SceneCombatActor *a
             actor->anim.durationScale = 0x10;
             actor->actionPhase++;
             actor->actionReady = 0;
-            actor->flags |= SCENE_COMBAT_ACTOR_GUARDING;
+            actor->flags |= ARMOR_FLAG_GUARDING;
             SceneCombatActor_SelectFirstColliderNoStrafe(actor);
             Armor_StartPaletteRestoreDelay(actor);
             break;
         case 1:
             if (actor->animationComplete) {
-                actor->actionPhase = 0xff;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
             }
             break;

@@ -13,12 +13,12 @@ void ActorController_UpdateBounceParticle(struct SceneCombatActor *actor)
             actor->actionPhase++;
             actor->actionReady = 0;
             SceneCombatActor_SpawnBouncingParticle(actor);
-            actor->flags &= ~1;
+            actor->flags &= ~ARMOR_FLAG_ARMORED;
             SceneCombatActor_SelectFirstColliderNoStrafe(actor);
             break;
         case 1:
             if (actor->animationComplete) {
-                actor->actionPhase = 0xff;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
             }
             break;

@@ -1,3 +1,4 @@
+#include "monsters/armor/armor_ai.h"
 #include "system/game_state/game_state.h"
 #include "global.h"
 #include "monsters/armor/armor_part_queue.h"
@@ -32,7 +33,7 @@ void ActorController_SetBehavior(void *, s32);
 void ActorController_SetBehaviorIfFinished(void *, s32);
 s32 Armor_IsSequenceIncomplete(void *);
 // Tentative field meanings: aligned strike and recovery decisions.
-void Armor_UpdateAlignedStrikeDecision(struct ArmorDecisionActor *actor)
+void Armor_DecideBlackKnightUnused(struct ArmorDecisionActor *actor)
 {
     s32 deltaX;
     s32 deltaY;
@@ -43,16 +44,17 @@ void Armor_UpdateAlignedStrikeDecision(struct ArmorDecisionActor *actor)
     u32 flag;
     if (actor->attackCooldown > 0)
         --actor->attackCooldown;
-    if ((((actor->phase != 255) && (actor->behavior != 20)) && (actor->behavior != 2)) &&
-        (actor->behavior != 19))
+    if ((((actor->phase != 255) && (actor->behavior != ARMOR_BEHAVIOR_APPROACH_SLOW)) &&
+         (actor->behavior != ARMOR_BEHAVIOR_APPROACH)) &&
+        (actor->behavior != ARMOR_BEHAVIOR_APPROACH_FAST))
         return;
     ARMOR_ALIGNED_GRID(deltaX, deltaY, deltaZ, absX, absY, absZ, gGameState, actor);
-    flag = actor->flags & 1;
+    flag = actor->flags & ARMOR_FLAG_ARMORED;
     if (flag) {
         switch (actor->decision) {
             case 0:
-                if (actor->behavior == 3) {
-                    ActorController_SetBehavior(actor, 4);
+                if (actor->behavior == ARMOR_BEHAVIOR_FACE_AND_SWING) {
+                    ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_SLAM);
                     break;
                 }
                 if (absY <= 127) {
@@ -60,12 +62,12 @@ void Armor_UpdateAlignedStrikeDecision(struct ArmorDecisionActor *actor)
                         if (absZ > 1)
                             goto approach;
                         {
-                            ActorController_SetBehavior(actor, 3);
+                            ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_SWING);
                             return;
                         }
                     } else if (deltaZ == 0) {
                         if (absX <= 1) {
-                            ActorController_SetBehavior(actor, 3);
+                            ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_SWING);
                             return;
                         }
                     }
@@ -73,16 +75,16 @@ void Armor_UpdateAlignedStrikeDecision(struct ArmorDecisionActor *actor)
             approach:
                 if (((++actor->sequenceTimer) > 300) &&
                     Armor_IsSequenceIncomplete(&actor->sequence)) {
-                    ActorController_SetBehavior(actor, 31);
+                    ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_DROP_PARTS);
                     actor->sequenceTimer = 0;
                     break;
                 }
-                ActorController_SetBehaviorIfFinished(actor, 20);
+                ActorController_SetBehaviorIfFinished(actor, ARMOR_BEHAVIOR_APPROACH_SLOW);
                 break;
 
             case 1:
                 if (actor->attackCooldown <= 0) {
-                    ActorController_SetBehavior(actor, 6);
+                    ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_DOWN);
                     actor->decision = 0;
                     actor->secondaryCooldown = 0;
                     actor->sequenceTimer = 0;
@@ -91,7 +93,7 @@ void Armor_UpdateAlignedStrikeDecision(struct ArmorDecisionActor *actor)
                 break;
 
             case 2:
-                ActorController_SetBehaviorIfFinished(actor, 23);
+                ActorController_SetBehaviorIfFinished(actor, ARMOR_BEHAVIOR_CHARGE);
                 actor->decision = 0;
                 actor->secondaryCooldown = 0;
                 actor->sequenceTimer = 0;
@@ -104,67 +106,71 @@ void Armor_UpdateAlignedStrikeDecision(struct ArmorDecisionActor *actor)
                 if (absY <= 127) {
                     if (deltaX == 0) {
                         if (absZ <= 1) {
-                            ActorController_SetBehavior(actor, 3);
+                            ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_SWING);
                             actor->decision = 1;
                             break;
                         }
                     } else if (deltaZ == 0) {
                         if (absX <= 1) {
-                            ActorController_SetBehavior(actor, 3);
+                            ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_SWING);
                             actor->decision = 1;
                             break;
                         }
                     }
                 }
-                ActorController_SetBehaviorIfFinished(actor, 19);
+                ActorController_SetBehaviorIfFinished(actor, ARMOR_BEHAVIOR_APPROACH_FAST);
                 break;
 
             case 1:
                 if (absY <= 127) {
                     if (deltaX == 0) {
                         if ((deltaZ < 0) && (actor->facing == 192)) {
-                            ActorController_SetBehavior(actor, 22);
+                            ActorController_SetBehavior(actor,
+                                                        ARMOR_BEHAVIOR_FACE_AND_SLAM_FORWARD);
                             actor->decision = flag;
                             return;
                         }
                         if (actor->facing == 64) {
-                            ActorController_SetBehavior(actor, 22);
+                            ActorController_SetBehavior(actor,
+                                                        ARMOR_BEHAVIOR_FACE_AND_SLAM_FORWARD);
                             actor->decision = 0;
                             break;
                         }
                     } else if (deltaZ == 0) {
                         if ((deltaX < 0) && (actor->facing == 128)) {
-                            ActorController_SetBehavior(actor, 22);
+                            ActorController_SetBehavior(actor,
+                                                        ARMOR_BEHAVIOR_FACE_AND_SLAM_FORWARD);
                             actor->decision = flag;
                             break;
                         }
                         if (actor->facing == 0) {
-                            ActorController_SetBehavior(actor, 22);
+                            ActorController_SetBehavior(actor,
+                                                        ARMOR_BEHAVIOR_FACE_AND_SLAM_FORWARD);
                             actor->decision = 0;
                             break;
                         }
                     }
                 }
-                ActorController_SetBehavior(actor, 5);
+                ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_SPIN);
                 actor->decision = 2;
                 actor->attackCooldown = 90;
                 break;
 
             case 2:
                 if (actor->attackCooldown <= 0) {
-                    ActorController_SetBehavior(actor, 6);
+                    ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_DOWN);
                     actor->decision = flag;
                 } else {
                 wait:
-                    ActorController_SetBehaviorIfFinished(actor, 5);
+                    ActorController_SetBehaviorIfFinished(actor, ARMOR_BEHAVIOR_SPIN);
                 }
                 break;
 
             case 3:
-                if (actor->behavior == 24)
+                if (actor->behavior == ARMOR_BEHAVIOR_FACE_AND_RUN)
                     actor->decision = flag;
                 else
-                    ActorController_SetBehavior(actor, 24);
+                    ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_RUN);
                 break;
         }
     }
