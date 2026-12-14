@@ -267,18 +267,18 @@ Ballistic trail,08138A8C,08138FE0,,,auto: 5 of 6 functions named BallisticTrail_
 Ballistic sprite effect,08138FE0,081395D4,,,auto: 5 of 9 functions named BallisticSpriteEffect_*; also SceneProcSprites_*
 Ability scatter,081395D4,08139FA0,,,auto: 6 of 14 functions named AbilityScatter_*
 Following sprite effect,08139FA0,0813ADC4,,,auto: 7 of 36 functions named FollowingSpriteEffect_*; also ActorMarker_* PositionLinkedSprite_* SpriteParticle_*
-Player,0813ADC4,0813C040,,,auto: 35 of 44 functions named Player_*
+Player,0813ADC4,0813C040,,,auto: 36 of 44 functions named Player_*
 Directional sprite effect (tentative),0813C040,0813C2EC,,,docs/REPORT_SUBSYSTEMS.md; shared sprite7FC and sequence840 orbit/directional effect consumers
 Four-effect center controller (tentative),0813C2EC,0813C798,,,docs/REPORT_SUBSYSTEMS.md; shared four-effect array9A8 and center coordinatesA80/A84
 Player,0813C798,0814F804,,,auto: 221 of 234 functions named Player_*
 Player cue,0814F804,08156BBC,,,auto: 36 of 53 functions named PlayerCue_*
-Player,08156BBC,0815A400,,,auto: 80 of 86 functions named Player_*
+Player,08156BBC,0815A400,,,auto: 81 of 86 functions named Player_*
 Script actor,0815A400,0815AD24,,,auto: 26 of 34 functions named ScriptActor_*
 Player cue,0815AD24,0815C9EC,,,auto: 59 of 64 functions named PlayerCue_*
 Script actor,0815C9EC,0815D688,,,auto: 47 of 47 functions named ScriptActor_*
 Player cue,0815D688,0815DEC4,,,auto: 3 of 8 functions named PlayerCue_*
-Player contact,0815DEC4,0815EBB8,,,auto: 5 of 8 functions named PlayerContact_*
-Player,0815EBB8,0815F7E0,,,auto: 12 of 22 functions named Player_*; also TargetRegistry_*
+Player contact,0815DEC4,0815E790,,,auto: 4 of 6 functions named PlayerContact_*
+Player,0815E790,0815F7E0,,,auto: 14 of 24 functions named Player_*; also TargetRegistry_*
 Player burst,0815F7E0,0816065C,,,auto: 7 of 25 functions named PlayerBurst_*; also ActorDebris_* FrameDisplay_*
 Player attack effect,0816065C,08162780,,,auto: 14 of 15 functions named PlayerAttackEffect_*
 Pile trap,08162780,08162E00,,,auto: 10 of 11 functions named PileTrap_*

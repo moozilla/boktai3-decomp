@@ -1776,15 +1776,16 @@ script command 6, `CROW_FLAG_WAIT_FOR_SCRIPT`.
 * `Crow_Update` reaches the player's target through a raw view of `Player` (the player lane's
   struct).
 
-### Mimic (`src/monsters/mimic.c`, the end of `src/monsters/dog.c`, `include/monsters/mimic.h`, `mimic_states.h`)
+### Mimic (`src/monsters/mimic.c`, `include/monsters/mimic.h`)
 
 The Mimic (category `MONSTER_CATEGORY_MIMIC` 10, sprite 0x3876) is a treasure chest. It sits
 closed until a hit takes its health below half or a player presses A next to it. Then it
 leaps after its target, again and again. When it gives up, it shows the "gave up" bubble,
 leaps home and closes. `struct Mimic` (0x664 bytes, `Mimic_Create`) is a `ChaseActor` with a
 route probe, plus `origin`/`originCell` (home), `flags` (`enum MimicFlag`), `leapSpeed` and
-`wakeHealth`. Code 080E6848–080E98A4. The first five actions sit at the end of `dog.c`:
-the ROM places them after the Dog. Its init is a copy of the Dog's (`MimicInit_InitializeBody`
+`wakeHealth`. Code 080E6848–080E98A4, all in `mimic.c` (the ROM places the Mimic right after
+the Dog; its first five actions used to sit at the end of `dog.c` behind views of `struct
+Mimic`, and now read `struct Mimic` itself). Its init is a copy of the Dog's (`MimicInit_InitializeBody`
 even keeps the Dog's movement-probe size test). Its action table uses the Dog's slots for the
 shared route steps.
 
@@ -1839,7 +1840,7 @@ phase 0 is `Mimic_WakeOnAlert` (start the chase, open).
   every 4 from frame 20, a 10/30 blink, then withdrawn and hidden (state 1, behavior 2), the
   drop script, the defeat script with 8 values, and the Monster Book entry.
 
-#### Controls and animation slots (`mimic_states.h`)
+#### Controls and animation slots (`mimic.h`)
 Controls: 0 closed, 1 open, 0x23 leap, 0x24 land, 0x25 give up, 0x26 drop; 0x12 is the shared
 hit reaction. Animation slots: 0 closed, 3 hit, 10 defeat, 14 leap, 15 land shut, 16 open (15
 and 16 low confidence).
