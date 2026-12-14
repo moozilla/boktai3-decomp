@@ -164,7 +164,7 @@ static inline s32 ScaleSigned(s32 value)
     return value;
 }
 
-static inline void ApplyScales(struct ContactCollider *a, struct ContactCollider *b)
+static inline void ApplyDamageScales(struct ContactCollider *a, struct ContactCollider *b)
 {
     if (a->damageScale != 64) {
         if (a->statRewardFlags == 16) {
@@ -179,7 +179,7 @@ static inline void ApplyScales(struct ContactCollider *a, struct ContactCollider
         b->cost = 1;
 }
 
-static inline void Nearby(struct ContactCollider *a, struct ContactCollider *b, u32 amount)
+static inline void ApplyBackAttackBonus(struct ContactCollider *a, struct ContactCollider *b, u32 amount)
 {
     if ((b->flags & 0x100) && (a->flags & 0x100)) {
         s32 delta = b->direction - a->direction;
@@ -214,7 +214,7 @@ void Collision_CalculateDamageResponse(struct ContactCollider *attacker,
     if (attack & 64) {
         defender->cost = 0;
         defender->costFlags = 1;
-        Nearby(attacker, defender, defender->cost);
+        ApplyBackAttackBonus(attacker, defender, defender->cost);
     } else if (attack & 63) {
         if (kind & attack) {
             u32 fifth = (damage * 5) >> 5;
@@ -228,13 +228,13 @@ void Collision_CalculateDamageResponse(struct ContactCollider *attacker,
             defender->cost = damage + ((damage * 5) >> 5);
             defender->costFlags = 1;
         }
-        Nearby(attacker, defender, damage);
-        ApplyScales(attacker, defender);
+        ApplyBackAttackBonus(attacker, defender, damage);
+        ApplyDamageScales(attacker, defender);
     } else {
         defender->cost = damage;
         defender->costFlags = 1;
-        Nearby(attacker, defender, damage);
-        ApplyScales(attacker, defender);
+        ApplyBackAttackBonus(attacker, defender, damage);
+        ApplyDamageScales(attacker, defender);
     }
 }
 
