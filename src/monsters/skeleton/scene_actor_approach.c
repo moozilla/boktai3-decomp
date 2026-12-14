@@ -17,7 +17,7 @@ void Skeleton_SetForwardAttackProperties(struct ChaseActor *, s32);
 
 void Skeleton_SelectDistanceReaction(struct ChaseActor *);
 
-void SceneActorApproach_RunCategoryAction(struct ChaseActor *actor)
+void Skeleton_RunContactAttack(struct ChaseActor *actor)
 {
     struct Skeleton *context = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
@@ -38,7 +38,7 @@ void SceneActorApproach_RunCategoryAction(struct ChaseActor *actor)
 
 void Skeleton_UpdateAttackWindup(void);
 
-void SceneActorApproach_RunTimedAction(struct ChaseActor *actor)
+void Skeleton_RunWindupAttack(struct ChaseActor *actor)
 {
     struct Skeleton *context = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
@@ -56,7 +56,7 @@ void SceneActorApproach_RunTimedAction(struct ChaseActor *actor)
 
 void SceneActorReaction_TickMultiHitAnimation(void);
 
-void SceneActorApproach_RunAlternateTimedAction(struct ChaseActor *actor)
+void Skeleton_RunMultiHitAttack(struct ChaseActor *actor)
 {
     struct Skeleton *context = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
@@ -74,7 +74,7 @@ void SceneActorApproach_RunAlternateTimedAction(struct ChaseActor *actor)
 
 void Skeleton_BeginHomingBurst(void);
 
-void SceneActorApproach_CaptureTargetAndRunAction(struct ChaseActor *actor)
+void Skeleton_RunHomingBurst(struct ChaseActor *actor)
 {
     struct Skeleton *context = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
@@ -231,11 +231,8 @@ void Skeleton_UpdateTargetApproach(struct ChaseActor *actor)
 }
 
 static void *sSkeletonBehaviorHandlers[] = {
-    SceneActorApproach_RunCategoryAction,
-    SceneActorApproach_RunTimedAction,
-    SceneActorApproach_RunAlternateTimedAction,
-    SceneActorApproach_CaptureTargetAndRunAction,
-    Skeleton_UpdateTargetApproach,
+    Skeleton_RunContactAttack, Skeleton_RunWindupAttack,      Skeleton_RunMultiHitAttack,
+    Skeleton_RunHomingBurst,   Skeleton_UpdateTargetApproach,
 };
 
 void Skeleton_SetReactionControlTable(void *object)

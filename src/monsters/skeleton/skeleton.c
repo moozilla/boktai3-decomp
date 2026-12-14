@@ -322,7 +322,7 @@ void SceneActorControl_RestoreInactiveDefaults(struct ChaseActor *);
 void SceneActorPlacement_ResumeResetControl(struct RoomActor *);
 void SceneActorScript_ApplyRouteStartCommand(struct ChaseActor *, const u16 *);
 void SceneActorScript_ApplyTargetResetCommand(struct ChaseActor *, const u8 *);
-void SceneActorControl_RestartBehavior57(struct ChaseActor *);
+void Skeleton_ReviveFromScript(struct ChaseActor *);
 void Skeleton_BeginStationaryPursuit(struct ChaseActor *);
 void Skeleton_HandleVisibilityRequest(struct ChaseActor *, const u16 *);
 static void (*sSkeletonScriptCommands[])() = {
@@ -332,7 +332,7 @@ static void (*sSkeletonScriptCommands[])() = {
     SceneActorPlacement_ResumeResetControl,
     SceneActorScript_ApplyRouteStartCommand,
     SceneActorScript_ApplyTargetResetCommand,
-    SceneActorControl_RestartBehavior57,
+    Skeleton_ReviveFromScript,
     Skeleton_BeginStationaryPursuit,
     Skeleton_HandleVisibilityRequest,
 };
@@ -373,8 +373,8 @@ s32 Skeleton_Init(void *object)
     SkeletonInit_ResetFlags(instance);
     SceneActorRegistry_SetObjectContext(actor, actor, 1, 1);
     MonsterInit_SetCategory(actor, Script_GetKeywordValue(0x6B, MONSTER_CATEGORY_SKELETON));
-    if (MonsterInit_GetCategory(actor) == 7)
-        WordFlags_Set(0x40, &instance->actionFlags);
+    if (MonsterInit_GetCategory(actor) == MONSTER_CATEGORY_SKELETON_ARMED)
+        WordFlags_Set(SKELETON_ACTION_RESTORE_ARMED, &instance->actionFlags);
     SceneActor_UpdateProfileForCategory(actor);
 
     if (MonsterInit_GetDrawableKind(actor) == 0) {
@@ -397,8 +397,8 @@ s32 Skeleton_Init(void *object)
     }
 
     MonsterInit_InitializePursuitBody(instance, &zero);
-    SceneActorReaction_ParseOptions(actor);
-    SceneActorScript_ReadPParameters(actor);
+    Skeleton_ReadDefeatOptions(actor);
+    Skeleton_ReadAttackCooldowns(actor);
     SceneActorScript_ReadCallScriptConfig(actor);
 
     MonsterInit_ReadPalette(actor, 0x13C, 0x146);
@@ -461,10 +461,10 @@ s32 Skeleton_Init(void *object)
     MonsterInit_SaveControl(MonsterInit_SavedControlOf(actor), actor);
     actor->base.saved.privateFlags = instance->actionFlags;
 
-    if (SkeletonInit_TestSkeletonFlags(instance, 0x800)) {
+    if (SkeletonInit_TestSkeletonFlags(instance, SKELETON_ACTION_HAS_DEFEAT_PARAM)) {
         SceneActorChase_SetControl(actor, Skeleton_BeginKnockedFlight, 0x3D);
         MonsterInit_SetState(actor, 3, 0, 0);
-        SkeletonInit_SetFlags(instance, 0x10);
+        SkeletonInit_SetFlags(instance, SKELETON_ACTION_DOWN);
         MonsterInit_SetMotionFlags(actor, 0x1800);
         if (Script_SeekToKeyword(0x70)) {
             actor->base.body.position.x = MonsterInit_ReadHalfword(0);
@@ -480,13 +480,14 @@ s32 Skeleton_Init(void *object)
             actor->base.heightOffset = actor->base.body.position.y - actor->base.groundHeight;
             actor->base.body.position.y = actor->base.groundHeight;
         }
-    } else if (SkeletonInit_TestSkeletonFlags(instance, 8)) {
-        SceneActorChase_SetControl(actor, SceneActorReaction_TickHiddenTimeout, 0x39);
+    } else if (SkeletonInit_TestSkeletonFlags(instance, SKELETON_ACTION_START_DOWNED)) {
+        SceneActorChase_SetControl(actor, SceneActorReaction_TickHiddenTimeout,
+                                   SKELETON_CONTROL_DOWNED_WAIT);
         MonsterInit_SetState(actor, 3, 0, 0);
         MonsterInit_SetMotionFlags(actor, 0x1800);
-        SkeletonInit_SetFlags(instance, 0x10);
+        SkeletonInit_SetFlags(instance, SKELETON_ACTION_DOWN);
     }
-    if (MonsterInit_GetCategory(actor) == 8)
+    if (MonsterInit_GetCategory(actor) == MONSTER_CATEGORY_SKELETON_SCRIPTED)
         MonsterInit_SetMotionFlags(actor, 0x800);
 
     SkeletonInit_InstallCompletionCallbacks(actor);

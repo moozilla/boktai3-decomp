@@ -102,7 +102,7 @@ struct Skeleton {
     u8 callLimit, callCount;
     u8 collisionDelay; /* frames before contact reactions are allowed again (20 after a hop) */
     u8 lungeSpeed;     /* Skeleton_TickDecayingLunge: starts at 0x48, halves each step */
-    u16 revivalDelay; /* keyword d: hidden-state frames; values above 19999 disable revival. */
+    u16 revivalDelay;  /* keyword d: hidden-state frames; values above 19999 disable revival. */
     u16 downedExperience, defeatExperience; /* keyword E: temporary and final defeat rewards. */
     /* frames before Skeleton_BeginStationaryPursuit may run again (360 after it does) */
     u16 stationaryPursuitCooldown;
@@ -118,10 +118,10 @@ struct Skeleton {
     s16 contactAttackCooldown, windupAttackCooldown, multiHitAttackCooldown, unsetAttackCooldown;
     u16 attackCooldownFrames[4]; /* keyword 'P' values 1-4, in the order above */
     u8 unknown700[2];
-    u8 downedOption; /* keyword 'd' third value (also sets SKELETON_ACTION_HAS_DEFEAT_PARAM);
+    u8 downedOption;      /* keyword 'd' third value (also sets SKELETON_ACTION_HAS_DEFEAT_PARAM);
                       * no reader found */
-    u8 attempts; /* distance reactions tried since the last reset */
-    u16 actionCooldown; /* Frames until the next timed turn or action. */
+    u8 attempts;          /* distance reactions tried since the last reset */
+    u16 actionCooldown;   /* Frames until the next timed turn or action. */
     u16 attackRestFrames; /* keyword 'P' value 5: frames Skeleton_RestAfterAttack waits */
     u32 nearDistance, farDistance; /* target distance bands for the reaction choice */
     struct ContactPosition capturedTargetPosition;
@@ -210,8 +210,8 @@ void SceneActorBehavior_InstallCallbackTables(void *);
 void SceneActorTerrain_ReadScriptParameters(void *);
 void SceneActorBehavior_InitializeShadow(void *);
 void SceneActor_UpdateProfileForCategory(struct ChaseActor *actor);
-void SceneActorReaction_ParseOptions(struct ChaseActor *actor);
-void SceneActorScript_ReadPParameters(struct ChaseActor *actor);
+void Skeleton_ReadDefeatOptions(struct ChaseActor *actor);
+void Skeleton_ReadAttackCooldowns(struct ChaseActor *actor);
 void SceneActorScript_ReadCallScriptConfig(struct ChaseActor *actor);
 void SceneActorControl_InitBehaviorColliders(struct ChaseActor *actor);
 void SceneActorMovement_ResolveRoutePosition(void *);

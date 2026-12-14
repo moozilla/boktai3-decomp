@@ -3783,11 +3783,11 @@ addr,name,mode,confidence,source,notes
 080B54A8,Vorn_Create,thumb,medium,gcl-name,name from GCL key DFDC ヴォーン (Vorn); registry callback
 080B54DC,Vorn_HasActiveResponse,thumb,low,src-alias,
 080B551C,Skeleton_RerouteToTarget,thumb,low,src-alias,
-080B5724,SceneActorControl_RestartBehavior57,thumb,low,src-alias,
+080B5724,Skeleton_ReviveFromScript,thumb,low,src-alias,script command 6: ends the downed wait (control kind 0x39)
 080B57C0,Skeleton_BeginStationaryPursuit,thumb,low,src-alias,
 080B5AA4,Skeleton_HandleVisibilityRequest,thumb,low,src-alias,a hide request sets the hidden flag and resets the flicker timer
 080B5BEC,Skeleton_UpdateVisibilityFlicker,thumb,low,src-alias,shows and hides the actor faster as the timer runs
-080B5D84,SceneActorControl_BeginTimedBehavior56,thumb,low,src-alias,
+080B5D84,Skeleton_BeginEvasiveHop,thumb,low,src-alias,hop to an open cell; 60/120-frame cooldown by variant
 080B5E54,SceneActorControl_CanTurnTowardTarget,thumb,low,src-alias,
 080B5F18,Skeleton_UpdateActionCooldown,thumb,low,src-alias,Decrements the extended-state timer at offset 0x704 without underflow
 080B5F38,Skeleton_ResetRouteReaction,thumb,low,src-alias,
@@ -3796,7 +3796,7 @@ addr,name,mode,confidence,source,notes
 080B6210,Skeleton_UpdateFacingColliders,thumb,low,src-alias,
 080B6430,SceneActor_UpdateProfileForCategory,thumb,low,src-alias,
 080B6480,Skeleton_TryEnterIdleRange,thumb,low,src-alias,
-080B6538,SceneActorControl_TryBeginNearbyBehavior16,thumb,low,src-alias,
+080B6538,Skeleton_TryBeginContactAttack,thumb,low,src-alias,plain variant's attack choice
 080B6618,Skeleton_TryBeginGuardedAttack,thumb,low,src-alias,
 080B6884,Skeleton_TryBeginArmedAttack,thumb,low,src-alias,
 080B6BA8,SceneActorControl_SelectBehaviorByTargetAngle,thumb,low,src-alias,
@@ -3804,7 +3804,7 @@ addr,name,mode,confidence,source,notes
 080B6E04,Skeleton_RestorePursuitRoute,thumb,low,src-alias,
 080B70CC,SceneActorReaction_SelectTileParameter,thumb,low,src-alias,
 080B713C,SceneActorTerrain_FindOpenNeighborDirection,thumb,low,src-alias,
-080B7184,SceneActorReaction_ParseOptions,thumb,low,src-alias,
+080B7184,Skeleton_ReadDefeatOptions,thumb,low,src-alias,keywords E and d
 080B7280,Skeleton_InitVariantMotion,thumb,low,src-alias,Initializes fixed-point motion parameters according to Skeleton variants 5 through 7; motion interpretation is tentative
 080B7350,Skeleton_InitializeCategoryProfile,thumb,low,src-alias,
 080B7580,SceneActorReaction_SetProfileEntries,thumb,low,src-alias,
@@ -3812,7 +3812,7 @@ addr,name,mode,confidence,source,notes
 080B7768,Skeleton_TickActionCooldowns,thumb,low,src-alias,counts four context timers down to zero
 080B77D0,Skeleton_TrySelectRetreatCell,thumb,low,src-alias,
 080B7A90,SceneActorTarget_ResolvePendingObjectSkeleton,thumb,low,src-alias,
-080B7BB4,SceneActorScript_ReadPParameters,thumb,low,src-alias,
+080B7BB4,Skeleton_ReadAttackCooldowns,thumb,low,src-alias,keyword P
 080B7C10,Skeleton_SelectDistanceReaction,thumb,low,src-alias,
 080B8A58,Skeleton_SelectRandomBehavior,thumb,low,src-alias,
 080B8AB8,SceneActorScript_ReadCallScriptConfig,thumb,low,src-alias,
@@ -3829,7 +3829,7 @@ addr,name,mode,confidence,source,notes
 080B9134,Skeleton_UpdateIdleState,thumb,low,src-alias,Consumes the entry flag and selects directional animation zero; idle interpretation tentative
 080B9158,Skeleton_UpdateHopToOpenCell,thumb,low,src-alias,"hops to an open neighboring cell, or arrives when none is open"
 080BA010,SceneActorReaction_TickContactAnimation,thumb,low,src-alias,
-080BA0EC,SceneActorReaction_ApplyThreshold,thumb,low,src-alias,
+080BA0EC,Skeleton_RestAfterAttack,thumb,low,src-alias,waits attackRestFrames (keyword P value 5)
 080BA13C,SceneActorReaction_TickQueuedContact,thumb,low,src-alias,
 080BA268,Skeleton_ShedBones,thumb,low,src-alias,emits two bone fragments and switches to category 5
 080BA578,Skeleton_UpdateAttackRecovery,thumb,low,src-alias,Plays animation 23 then switches to the timed idle callback on restart; attack recovery tentative
@@ -3857,10 +3857,10 @@ addr,name,mode,confidence,source,notes
 080BF0E4,Skeleton_UpdateRiseRecovery,thumb,low,src-alias,Tentative: plays a category-specific directional rise animation; then resumes or redirects the skeleton route.
 080BFCC4,Skeleton_UpdateDelayedArrival,thumb,low,src-alias,
 080C0658,Skeleton_SetAttackControlTable,thumb,low,src-alias,Installs the table at actor offset 0x288 during initialization; attack role tentative
-080C0668,SceneActorApproach_RunCategoryAction,thumb,low,src-alias,
-080C0750,SceneActorApproach_RunTimedAction,thumb,low,src-alias,
-080C0828,SceneActorApproach_RunAlternateTimedAction,thumb,low,src-alias,
-080C0900,SceneActorApproach_CaptureTargetAndRunAction,thumb,low,src-alias,
+080C0668,Skeleton_RunContactAttack,thumb,low,src-alias,Skeleton behavior 0
+080C0750,Skeleton_RunWindupAttack,thumb,low,src-alias,Skeleton behavior 1
+080C0828,Skeleton_RunMultiHitAttack,thumb,low,src-alias,Skeleton behavior 2
+080C0900,Skeleton_RunHomingBurst,thumb,low,src-alias,Skeleton behavior 3
 080C09F0,Skeleton_UpdateTargetApproach,thumb,low,src-alias,Tentative: approaches partner cell or steers within configured distance bands
 080C12EC,Skeleton_SetReactionControlTable,thumb,low,src-alias,Installs the table at actor offset 0x28C during initialization; reaction role tentative
 080C12FC,Skeleton_ReactToContact,thumb,low,src-alias,Skeleton_Init installs this callback at +0x268; AD03 registry and GCL name identify Skeleton. ReactToContact is a descriptive reconstruction.
