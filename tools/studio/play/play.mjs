@@ -108,7 +108,7 @@ function checkpointName(item) {
   return label?.place ? label.place + ' · ' + item.scene : item.scene ? 'Scene ' + item.scene : 'Title screen';
 }
 const codeUrl = a => '/code#' + (a & ~1).toString(16).padStart(8, '0').toUpperCase();
-for (const id of ['source', 'script']) $(id).onclick = e => { e.preventDefault(); peek($(id).href); };
+for (const id of ['source', 'script', 'art']) $(id).onclick = e => { e.preventDefault(); peek($(id).href); };
 
 async function fetchCatalog() {
   const r = await fetch('/api/play');
@@ -279,6 +279,25 @@ function numberField(name, value, path, ref) {
   return label;
 }
 
+// The object whose code runs this update: Atlas lists its sprites, palettes
+// and, for a boss drawn on a background layer, the maps it loads.
+const atlasEntries = new Map();
+function atlasEntry(name) {
+  if (!atlasEntries.has(name))
+    atlasEntries.set(name, fetch('/api/codemap/fn/' + encodeURIComponent(name))
+      .then(r => r.ok ? r.json() : { game: [] })
+      .then(d => (d.game.find(g => g.kind === 'actor' && g.direct) || d.game.find(g => g.kind === 'actor'))?.id || null)
+      .catch(() => null));
+  return atlasEntries.get(name);
+}
+async function showArt(a) {
+  $('art').hidden = true;
+  const id = a?.name && await atlasEntry(a.name);
+  if (!id || active !== a.ref) return;
+  $('art').href = '/atlas#' + id;
+  $('art').hidden = false;
+}
+
 async function inspect(force = false) {
   if (!force && $('inspector').contains(document.activeElement)) return;
   const a = diagram.find(t => t.ref === active);
@@ -286,6 +305,7 @@ async function inspect(force = false) {
   $('selection').textContent = a ? pretty(a.name) : 'Inspect an actor';
   $('source').hidden = !a?.address;
   if (a?.address) $('source').href = codeUrl(a.address);
+  showArt(a);
   $('hint').textContent = a ? a.name : 'Select an actor to inspect its state.';
   $('move').hidden = !a?.position;
   $('properties').hidden = !a?.editable;
@@ -794,6 +814,11 @@ async function agentCommand(cmd) {
     if (cmd.image !== false) result.image = screen.toDataURL('image/png').split(',')[1];
   }
   if (cmd.action === 'inspect' && session.paused && diagram.some(a => a.ref === cmd.ref)) await select(cmd.ref);
+  if (cmd.action === 'inspect') {
+    const name = diagram.find(a => a.ref === cmd.ref)?.name;
+    const id = name && await atlasEntry(name);
+    if (id) result.atlas = '/atlas#' + id;
+  }
   if (result.changes?.length && !result.preview) {
     const change = result.changes[0];
     await select(change.ref);

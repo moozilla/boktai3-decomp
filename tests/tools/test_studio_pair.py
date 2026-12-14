@@ -88,6 +88,24 @@ class ResumeTests(unittest.TestCase):
             self.host.pair("root")
 
 
+class SpriteLinkTests(unittest.TestCase):
+    """An object's sprites come from literal hashes in its code; a struct offset
+    with the same value as a sprite hash is not one (Vanargand_Init's +0x5A2)."""
+
+    def test_offsets_added_to_a_dereferenced_pointer_are_not_sprites(self):
+        from unittest import mock
+        sys.path.insert(0, str(ROOT / "tools/assets"))
+        import actors
+        lines = {0x100: ["Boss_Init: @ 0x00000100",
+                         "\tldr r2, _0000012C @ =0x000005A2", "\tadds r0, r6, r2", "_00000108:", "\tstrh r1, [r0]",
+                         "\tldr r0, _00000130 @ =0x000005A3", "\tbl Script_GetKeywordValue"]}
+        funcs = {a: {"name": "Boss_Init", "mode": "thumb", "lines": ls} for a, ls in lines.items()}
+        with mock.patch.object(actors, "code", return_value=(funcs, {})), \
+                mock.patch.object(actors, "sprite_hashes", return_value={0x5A2: "big", 0x5A3: "big"}):
+            self.assertEqual(actors.offset_literals(0x100), {0x5A2})
+            self.assertEqual([s["hash"] for s in actors.sprites_of([0x100])], ["05A3"])
+
+
 def prepared():
     needed = [ROOT / "baserom.gba", ROOT / "build/port/game/game.wasm", ROOT / "build/port/agent/types.json",
               ROOT / "build/venv/bin/python"]
