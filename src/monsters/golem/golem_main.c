@@ -1443,7 +1443,7 @@ void Golem_UpdateSlideToStop(struct ChaseActor *actor)
     }
 }
 
-/* Sibling of Bat_ResumeSavedTarget (Bat_ResumeSavedTarget): after 60 frames it either resumes group
+/* Sibling of Ghoul_ReturnToRoute (Ghoul_ReturnToRoute): after 60 frames it either resumes group
  * +0x48 (kind 0x1A, flag 0x80 set) or goes idle (kind 0x10) and routes to group +0x58;
  * before that it rewinds a mode-2 animation. */
 

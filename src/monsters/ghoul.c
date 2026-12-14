@@ -46,7 +46,7 @@ void Ghoul_UpdateDisplacementRecovery(struct ChaseActor *actor, s32 frame)
     struct DisplaySequenceState *anim =
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 3);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, GHOUL_ANIMATION_HIT);
         Sound_PlaySong(0xD4);
         if (SceneActorChase_QueryMotionFlags(actor, 8))
             Sound_PlaySong(0x12A);
@@ -72,7 +72,7 @@ void Ghoul_UpdateDiscThrow(struct ChaseActor *actor)
     struct DisplaySequenceState *sequence =
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered))
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 5);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, GHOUL_ANIMATION_THROW);
     if (sequence->index == 5 && sequence->elapsed == 0) {
         s32 delta =
             actor->base.body.direction - ((((actor->base.body.direction + 32) & 255) >> 6) << 6);
@@ -158,7 +158,7 @@ void Ghoul_ResumeDelayedChase(struct ChaseActor *actor)
         return;
     if (!((s32)actor->base.stateTimer <= 60)) {
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
-        SceneActorChase_SetState(actor, 3, 1, 0);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         if (SceneActorChase_MotionFlags(actor, 0x80)) {
             SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12, 30);
@@ -169,7 +169,7 @@ void Ghoul_ResumeDelayedChase(struct ChaseActor *actor)
             if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                           group->destination)) {
                 SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
-                SceneActorChase_SetState(actor, 3, 0, 0);
+                SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
             } else
                 group->destination->pad = 1;
         } else {
@@ -193,7 +193,7 @@ void Ghoul_SetBehaviorHandlers(struct ChaseActor *actor)
 
 u8 SceneActorReaction_IsRangeReady(struct ChaseActor *);
 
-void Bat_UpdateProbeReaction(void);
+void Ghoul_StartRetreat(void);
 
 void Anim_SetDurationScale(void *, u32);
 
@@ -219,7 +219,7 @@ void Ghoul_UpdateProbeApproach(struct ChaseActor *actor)
     u16 *scale;
 
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
-        SceneActorChase_SetControl(actor, Bat_UpdateProbeReaction, 0x24);
+        SceneActorChase_SetControl(actor, Ghoul_StartRetreat, GHOUL_CONTROL_RETREAT);
     }
     if (!control->discCooldown) {
         if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque)) {
@@ -242,11 +242,11 @@ void Ghoul_UpdateProbeApproach(struct ChaseActor *actor)
             &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile, *scale);
     if (NavMesh_ConsumeProbeEvent(group->route)) {
         if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 0x20, 0x20, speed)) {
-            SceneActorTerrain_EnterState(actor, 0, 0, 16);
+            SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, GHOUL_ACTION_RESTART_OR_ADVANCE);
         }
     } else if (SceneActorBehavior_AccelerateTowardDescriptor(actor, group->route, 0x20, 0x20,
                                                              speed)) {
-        SceneActorChase_SetState(actor, 3, 0, 0);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         Ghoul_SetDiscFlags(control, GHOUL_DISC_RETREAT_READY);
         return;
     }
@@ -259,7 +259,7 @@ void SceneActorControl_RestartOrAdvance(struct ChaseActor *actor)
 {
     struct Ghoul *control = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
-        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, GHOUL_CONTROL_TURN);
     }
     if (!control->discCooldown) {
         if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque)) {
@@ -272,7 +272,7 @@ void SceneActorControl_RestartOrAdvance(struct ChaseActor *actor)
         }
     }
     if (actor->base.stepDone)
-        SceneActorTerrain_EnterState(actor, 0, 0, 15);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, GHOUL_ACTION_RETREAT);
     else
         ++actor->base.stateTimer;
 }
@@ -281,14 +281,14 @@ void Ghoul_WaitForRouteResult(struct ChaseActor *actor)
 {
     u8 busy;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
-        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, GHOUL_CONTROL_TURN);
     }
     busy = Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
     if (!busy) {
         if (!SceneActorReaction_BeginContactResponse(actor)) {
             if (actor->base.stepDone) {
-                SceneActorChase_SetState(actor, 0, 0, 5);
-                SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
+                SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, GHOUL_ACTION_CONTACT_RECOVERY);
+                SceneActorChase_SetControl(actor, actor->base.onStanding, GHOUL_CONTROL_STAND);
             } else
                 actor->base.stateTimer++;
         }
@@ -351,17 +351,17 @@ void Ghoul_UpdateAimedDiscControl(struct ChaseActor *actor)
     struct Ghoul *context = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
         Ghoul_SetMotionFlags(actor, 0x100);
-        SceneActorChase_SetControl(actor, Ghoul_UpdateAimedDiscThrow, 0x23);
-        context->discCooldown = context->throwCount;
+        SceneActorChase_SetControl(actor, Ghoul_UpdateAimedDiscThrow, GHOUL_CONTROL_DISC_THROW);
+        context->discCooldown = context->discInterval;
     }
     if (actor->base.stepDone) {
         SceneActorChase_ClearMotionFlagComponent(actor, 0x100);
         SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 4);
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+        SceneActorAnimation_SelectDirectionalEntry((void *)actor, GHOUL_ANIMATION_STAND);
         SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12,
                                 context->recoveryDelay);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-        SceneActorChase_SetState(actor, 3, 0, 0);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                       &context->discTargets[0]))
             Callback_InvokeActor(actor, group->fallback);
@@ -382,7 +382,7 @@ void Ghoul_SetSpecialHandlers(struct ChaseActor *actor)
 void Ghoul_EnterIdleControl(struct ChaseActor *actor)
 {
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-    SceneActorChase_SetState(actor, 0, 2, 0);
+    SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, GHOUL_BEHAVIOR_AIMED_DISC);
 }
 
 /* Refresh the chase gate from the actor's tracking flags. */
@@ -411,7 +411,7 @@ void Ghoul_ResumeContactRoute(struct ChaseActor *actor)
     if (blocked)
         return;
     group = &actor->group;
-    SceneActorChase_SetState(actor, 3, 1, 0);
+    SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
 
     if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
@@ -449,8 +449,9 @@ void Ghoul_InitCollision(struct ChaseActor *actor)
     bounds.x = 0x40;
     bounds.y = 0x80;
     bounds.z = 0x40;
-    *(u32 *)&offset = 0x800000;
-    ((u32 *)&offset)[1] &= 0xFFFF0000;
+    offset.x = 0;
+    offset.y = 0x80;
+    offset.z = 0;
     SceneActorCollision_InitBody(actor, &bounds, &offset, Ghoul_OnBodyCollision, actor);
     bounds.x = 0x40;
     bounds.y = 0x64;
@@ -481,7 +482,7 @@ void Ghoul_ResetRouteState(struct ChaseActor *actor)
     Memory_Clear(&context->discTargets[0], 8);
     SceneActorReaction_ResetResponseState(&actor->group.response, gSourceFileBokucomC, 0x92);
     SceneActorMovement_ResolveRoutePosition(actor);
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry((void *)actor, GHOUL_ANIMATION_STAND);
     {
         struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;
         DisplaySequence_StepState(drawable, &drawable->sequence);
@@ -499,7 +500,7 @@ void Ghoul_BindProfile(struct ChaseActor *actor)
 
 static u16 sGhoulAnimationCodes[] = {0x150, 0x150, 0x0, 0xB4};
 
-u32 Bat_LookupAnimationEntry(void *object)
+u32 Ghoul_GetAnimationEvent(void *object)
 {
     struct ChaseActor *actor = object;
     struct DisplaySequenceState *sequence =
@@ -642,7 +643,7 @@ void Ghoul_SelectRetreatRoutePoint(struct ChaseActor *actor)
     if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                   group->destination)) {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);
-        SceneActorChase_SetState(actor, 3, 0, 0);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
     } else {
         group->destination->pad = 1;
     }
@@ -669,7 +670,7 @@ void Ghoul_BeginAlternateRoute(struct ChaseActor *actor)
     Ghoul_SetDiscFlags(context, 1);
     Ghoul_ClearDiscFlags(context, 2);
     MonsterInit_SetStatusFlags(actor, 4);
-    SceneActorTerrain_EnterState(actor, 0, 0, 15);
+    SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, GHOUL_ACTION_RETREAT);
     Ghoul_StartAlternateRoute(&actor->base.body, &actor->group.homeRoute, &actor->group);
     Ghoul_SelectRetreatRoutePoint(actor);
     Ghoul_ClearDiscFlags(context, 2);
@@ -703,7 +704,7 @@ void Ghoul_ReadDelayedScript(struct ChaseActor *actor)
     }
 }
 
-void Bat_TickDelayedScript(struct ChaseActor *actor)
+void Ghoul_TickDelayedScript(struct ChaseActor *actor)
 {
     struct Ghoul *context = actor->base.context;
     if (context->delayedScript) {
@@ -729,10 +730,10 @@ u8 Ghoul_ReactToContact(struct ChaseActor *actor)
         else
             Sound_PlaySong(0xD4);
     }
-    Bat_TickDelayedScript(actor);
+    Ghoul_TickDelayedScript(actor);
     if (SceneActorChase_QueryMotionFlags(actor, 0x2000)) {
         actor->base.body.direction = actor->base.reactionDirection + 0x80;
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, GHOUL_ANIMATION_STAND);
         SceneActorChase_ClearMotionFlags(actor, 0x2020);
         SceneActorChase_SetActorFlags(actor, 0x10);
         group->destination->pad = 0;
@@ -744,8 +745,8 @@ u8 Ghoul_ReactToContact(struct ChaseActor *actor)
                 return 0;
             }
         }
-        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-        SceneActorChase_SetBehavior(actor, 7);
+        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, GHOUL_CONTROL_WALK);
+        SceneActorChase_SetBehavior(actor, GHOUL_ACTION_ROUTE_COMPLETION);
         actor->base.animationDurationScale = 32;
         return 1;
     }
@@ -755,7 +756,7 @@ u8 Ghoul_ReactToContact(struct ChaseActor *actor)
     }
     if (actor->base.hitReactionFlags & 0xC0000) {
         SceneActorChase_SetControl(actor, actor->base.onReaction, 0x12);
-        SceneActorChase_SetState(actor, 3, 0, 0);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x1000000);
         return 1;
     }
@@ -780,7 +781,7 @@ u8 Ghoul_ReactToContact(struct ChaseActor *actor)
             }
         }
         SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
-        SceneActorChase_SetBehavior(actor, 12);
+        SceneActorChase_SetBehavior(actor, GHOUL_ACTION_CONTACT_ROUTE);
         return 1;
     }
     SceneActorChase_BeginContactAnimation(actor);
@@ -796,8 +797,8 @@ u8 Ghoul_ReactToContact(struct ChaseActor *actor)
             return 0;
         }
     }
-    SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-    SceneActorChase_SetBehavior(actor, 7);
+    SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, GHOUL_CONTROL_WALK);
+    SceneActorChase_SetBehavior(actor, GHOUL_ACTION_ROUTE_COMPLETION);
     actor->base.animationDurationScale = Div(64, 3);
     return 1;
 }
@@ -840,10 +841,10 @@ s32 Ghoul_ResumePendingRoute(struct ChaseActor *actor)
         routeSlot = &group->route;
         route = *routeSlot;
         SceneActor_FacePositionXZ(body, route->destination.x, route->destination.z);
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+        SceneActorAnimation_SelectDirectionalEntry((void *)actor, GHOUL_ANIMATION_STAND);
         SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12, 30);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-        SceneActorChase_SetState(actor, 3, 1, 0);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
         SceneBody_StartRoute(body, &group->homeRoute, group->homeRoute.routeId,
                              group->homeRoute.parameterB, group->homeRoute.pointId);
         {
@@ -868,11 +869,11 @@ u32 Ghoul_UpdateCooldown(struct ChaseActor *actor)
 void Ghoul_UpdateSpecialActionControl(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeStateEntry(actor))
-        SceneActorChase_SetControl(actor, Ghoul_UpdateDiscThrow, 35);
+        SceneActorChase_SetControl(actor, Ghoul_UpdateDiscThrow, GHOUL_CONTROL_DISC_THROW);
     if (actor->base.stepDone) {
         Trigger_ConsumePending(actor->base.receiver, 1);
-        SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
-        SceneActorChase_SetState(actor, 2, 0, 2);
+        SceneActorChase_SetControl(actor, actor->base.onStanding, GHOUL_CONTROL_STAND);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_SCRIPTED, 0, 2);
     } else {
         ++actor->base.stateTimer;
     }
@@ -884,8 +885,8 @@ void Ghoul_UpdateAnimationElevenControl(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, SceneActorReaction_PlayAnimationBUntilComplete, 10);
     if (actor->base.stepDone) {
         Trigger_ConsumePending(actor->base.receiver, 1);
-        SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
-        SceneActorChase_SetState(actor, 2, 0, 2);
+        SceneActorChase_SetControl(actor, actor->base.onStanding, GHOUL_CONTROL_STAND);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_SCRIPTED, 0, 2);
     } else {
         ++actor->base.stateTimer;
     }
@@ -897,8 +898,8 @@ void Ghoul_UpdateAttackControl(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, Ghoul_UpdateDisplacementRecovery, 18);
     if (actor->base.stepDone) {
         Trigger_ConsumePending(actor->base.receiver, 1);
-        SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
-        SceneActorChase_SetState(actor, 2, 0, 2);
+        SceneActorChase_SetControl(actor, actor->base.onStanding, GHOUL_CONTROL_STAND);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_SCRIPTED, 0, 2);
     } else {
         ++actor->base.stateTimer;
     }
@@ -956,9 +957,9 @@ u32 Ghoul_Destroy(struct ChaseActor *actor)
     return 0;
 }
 
-void Bat_UpdateRecoilRecovery(void);
+void Ghoul_RecoverFromHit(void);
 
-void Bat_UpdateDefeat(void);
+void Ghoul_UpdateDefeat(void);
 
 void SceneActorReaction_OnEnemyDefault(void);
 
@@ -970,11 +971,11 @@ void SceneActorReaction_ResolvePlacementDamage(void);
 
 void SceneActorPlacement_ResetStateThree(void);
 
-void Bat_ResumeSavedTarget(void);
+void Ghoul_ReturnToRoute(void);
 
 void SceneActorReaction_BeginTargetRecovery(void);
 
-void Bat_UpdateAnimationRequest(void);
+void Ghoul_OnGroupAnimate(void);
 
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
@@ -1053,7 +1054,7 @@ s32 Ghoul_Init(void *object)
     if (Script_SeekToKeyword('P')) {
         rootActor->discKind = MonsterInit_ReadByte(0x78);
         rootActor->recoveryDelay = MonsterInit_ReadHalfword(0x78);
-        rootActor->throwCount = MonsterInit_ReadHalfword(0x78);
+        rootActor->discInterval = MonsterInit_ReadHalfword(0x78);
     } else {
         rootActor->discKind = 0x78;
         rootActor->recoveryDelay = 0x78;
@@ -1062,15 +1063,15 @@ s32 Ghoul_Init(void *object)
     GhoulInit_InitializePaletteRange(actor, 4, 0);
     Ghoul_InitCollision(actor);
     MonsterInit_InstallAnimationCallbacks(
-        actor, Ghoul_Update, Bat_LookupAnimationEntry, Ghoul_TurnTowardRoute, Ghoul_UpdateIdleState,
-        Ghoul_UpdateStandingState, Ghoul_UpdateHiddenRecovery, Bat_UpdateRecoilRecovery,
-        Bat_UpdateDefeat, SceneActorReaction_OnEnemyDefault, SceneActorTarget_UpdateTrackedContact,
+        actor, Ghoul_Update, Ghoul_GetAnimationEvent, Ghoul_TurnTowardRoute, Ghoul_UpdateIdleState,
+        Ghoul_UpdateStandingState, Ghoul_RiseAfterHiding, Ghoul_RecoverFromHit,
+        Ghoul_UpdateDefeat, SceneActorReaction_OnEnemyDefault, SceneActorTarget_UpdateTrackedContact,
         SceneActorTarget_ResolvePendingObject, SceneActorReaction_ResolvePlacementDamage,
         SceneActorPlacement_ResetStateThree);
     MonsterInit_InitializeGroupWithBounds(group, &rootActor->routeBounds, &rootActor->routePosition,
-                                          Ghoul_UpdateDyingState, Bat_ResumeSavedTarget,
+                                          Ghoul_UpdateDowned, Ghoul_ReturnToRoute,
                                           SceneActorReaction_BeginTargetRecovery,
-                                          Bat_UpdateAnimationRequest, 1, body);
+                                          Ghoul_OnGroupAnimate, 1, body);
     SceneActorMovement_ResolveRoutePosition(rootActor);
     GhoulInit_InstallRouteDefaults(actor);
     MonsterInit_SetContactCallback(actor, Ghoul_ReactToContact);
@@ -1088,15 +1089,15 @@ s32 Ghoul_Init(void *object)
         flag = 1;
     }
     if (flag != 1) {
-        MonsterInit_SetState(actor, 0, 0, 0);
-        SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
+        MonsterInit_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, GHOUL_ACTION_WAIT);
+        SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), GHOUL_CONTROL_STAND);
     }
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
     if (Script_GetKeywordValue('S', 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry((void *)actor, GHOUL_ANIMATION_STAND);
     if (MonsterInit_GetDrawableKind(actor) == 0)
         DisplaySequence_Step(actor->base.drawable);
     else

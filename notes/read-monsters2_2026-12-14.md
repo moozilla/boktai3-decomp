@@ -19,12 +19,15 @@ Slice: the monster families the first pass left: Crow, Mimic, Ghoul, Bee, Bat, S
   * Mimic: measured, named, documented. Its flags, actions, controls and animation slots
     live in `include/monsters/mimic_states.h`, because the five Mimic actions at the end of
     `dog.c` cannot include `mimic.h`.
+  * Ghoul: measured, named, documented. `bat_restore.c` was Ghoul code (only the Ghoul
+    installs its functions). It is now `ghoul_reactions.c`, with its `Bat_*` functions and
+    `Bat_LookupAnimationEntry` / `Bat_TickDelayedScript` renamed to `Ghoul_*`.
   * Shared changes:
     * `SceneActorRegistry_GetTotalLinks`, formerly `SceneActorScript_GetManagerField62`.
     * `enum SceneActorWithdrawnStep`.
     * `DISPLAY_SPRITE_AFFINE`.
   * Harness: a new `covstage` command runs a recipe's staging without a port comparison.
-* Next: Ghoul, Bee, Bat, Sword, in that order.
+* Next: Bee, Bat, Sword, in that order.
 * How I measured:
   1. Convert a portcov recipe to a harness script with `covstage` and a `probemem` line on
      the family's `X_OnUpdate`. The helpers are in `build/rm2` (`conv.py`, `ana.py`; not
@@ -44,6 +47,7 @@ Slice: the monster families the first pass left: Crow, Mimic, Ghoul, Bee, Bat, S
 | crow + axe + centipede (touched by the attack renames) | 102 / 80 / 69 | 111 / 78 / 62 |
 | mimic.c | 16 / 8 / 12 | 20 / 5 / 11 |
 | dog.c (with the five Mimic actions) | 25 / 15 / 33 | 24 / 18 / 31 |
+| ghoul (ghoul.c, ghoul_states.c, ghoul_reactions.c formerly bat_restore.c) | 19 / 14 / 20 | 20 / 13 / 20 |
 | Linter | 3 errors, 5,006 warnings | 3 errors, 5,005 warnings |
 
 Moves in those three families: hard to clean 1, hard to minor 6, minor to clean 8, none
@@ -53,6 +57,10 @@ hard functions are rated hard only because a constant control kind is parked in 
 `SceneActorChase_SetControl` argument, plus one view-cast of the drawable.
 
 ## Measured
+
+* Ghoul: `pilot-white-forest-ghoul` (save 0029), `probemem` on `Ghoul_Update`: the walk,
+  the alert, the gate pursuit, disc throws and the defeat. The downed, rise and revival
+  sequences were not reached.
 
 * Mimic: `pilot-screamer-mimic` (wake and leaps) and `staged-registry-mimic` (defeat), save
   0042, `probemem` on `Mimic_OnUpdate`. The give-up and the return home were not reached.
@@ -83,6 +91,12 @@ hard functions are rated hard only because a constant control kind is parked in 
   `Player.position` is a `SceneVec`, and a field-by-field copy does not match.
 
 ## For the Fable list
+
+* The Ghoul's hard functions are hard for view-casts of `group.route`
+  (`ChaseRouteProbe *`), the `pad`/`field5C6` placeholders in `SceneActorChaseGroup` (shared),
+  and parked constants. New zero-valued enums (`GHOUL_BEHAVIOR_AIMED_DISC`,
+  `GHOUL_CONTROL_STAND`) draw "magic-number 0" suggestions for every 0 in those roles,
+  including those that are not Ghoul actions (state 3's behavior 0).
 
 * The Mimic's parked constants (`Mimic_IsReturningHome`, `Mimic_PlayLeap`, `Mimic_PlayDrop`,
   `Mimic_ReturnAfterHit`, `Mimic_GiveUpWhenGateExpires`, `Mimic_IsTargetGone`,

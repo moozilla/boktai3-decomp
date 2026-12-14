@@ -67,8 +67,8 @@ The class sections below name each family's tables as enums in the family header
 
 ## Families
 
-Sections in order of how many hard functions each family had. The second pass (after Spider) added Crow and Mimic. Families not yet taken:
-Ghoul, Bee, Bat, Sword, and the
+Sections in order of how many hard functions each family had. The second pass (after Spider) added Crow, Mimic and Ghoul. Families not yet taken:
+Bee, Bat, Sword, and the
 fixed task monsters.
 
 
@@ -1873,3 +1873,93 @@ and 16 low confidence).
 * Status bit 0x10 (landed), read by `Mimic_PlayLeap` and `Mimic_PlayDrop`, is not named in
   `RoomActor`.
 * `Mimic_FindPlayerOpening` reaches `Player` +0x24 through a raw view (player lane).
+
+### Ghoul (`src/monsters/ghoul_states.c`, `ghoul_reactions.c`, `ghoul.c`, `include/monsters/ghoul.h`)
+
+The Ghoul (category 4, profile 4) walks its route. It pursues the player through the shared
+gate pursuit and throws discs (`ghoul_disc.h`) from range. Knocked down, it gets up again;
+hidden, it rises and revives at full health. `struct Ghoul` (`ghoul.h`) is a `ChaseActor` plus a
+delayed script (keyword `'x'`), disc state (`discFlags`, `discTargets`, `discCooldown`,
+`discInterval`, `discKind`), `routeDelay`, `recoveryDelay` and a route probe. Code
+08085D58–0808E208. The unit that was `bat_restore.c` is Ghoul code and is now
+`ghoul_reactions.c`: its seven functions are installed only by `Ghoul_Init` and the Ghoul's
+own controls.
+
+#### Creation and script keywords (`Ghoul_Init`)
+The shared pursuit keywords (`MonsterInit_LoadPursuitBody`), then:
+
+| Keyword | Effect |
+|---|---|
+| `'P'` | `discKind` (default 120), `recoveryDelay` (default 120), `discInterval` |
+| `'x'` | a script and its delay, run once (`Ghoul_ReadDelayedScript`, `Ghoul_TickDelayedScript`) |
+| `'S'` | hidden on creation |
+
+Palette 0x192. Body collider 0x40×0x80×0x40 and attack collider 0x40×0x64×0x40, both raised 0x80
+(`Ghoul_InitCollision`). It starts in action 0 under control 0.
+
+#### Callback slots
+`MonsterInit_InstallAnimationCallbacks`:
+* onUpdate `Ghoul_Update`; animation events `Ghoul_GetAnimationEvent`.
+* turn (control 2) `Ghoul_TurnTowardRoute`; walk (control 1) `Ghoul_UpdateIdleState`; stand
+  (control 0) `Ghoul_UpdateStandingState`.
+* hidden `Ghoul_RiseAfterHiding`; reaction `Ghoul_RecoverFromHit`; defeat `Ghoul_UpdateDefeat`.
+
+The chase group (`MonsterInit_InitializeGroupWithBounds`) adds:
+* downed `Ghoul_UpdateDowned` and returnToRoute `Ghoul_ReturnToRoute`;
+* recover `SceneActorReaction_BeginTargetRecovery` and animate `Ghoul_OnGroupAnimate`.
+
+#### Actions (state 0, phase 0: `sGhoulActionHandlers`, `enum GhoulAction`)
+* Entries 0–14 are the shared route steps (4 is empty). Among them: 2 walks the route, 7 walks
+  to a goal, and 12 is the gate pursuit (`SceneActorReaction_UpdateContactRoute`, control 0x1A).
+* The Ghoul's own entries:
+  * 15 RETREAT (`Ghoul_UpdateProbeApproach`): runs to the retreat point.
+  * 16 `SceneActorControl_RestartOrAdvance`.
+  * 17 WAIT_FOR_ROUTE (`Ghoul_WaitForRouteResult`).
+* Alert phase: 0 `Ghoul_UpdateScriptedAction` (control 10, the alert pose) and 1
+  `Ghoul_ResumeDelayedChase`.
+* Phase 2, behavior 0 (`GHOUL_BEHAVIOR_AIMED_DISC`, `Ghoul_UpdateAimedDiscControl`): throw a
+  disc (control 0x23, `Ghoul_UpdateAimedDiscThrow`, which launches it on the throw animation's
+  sixth cel at the two `discTargets`). `discCooldown` is then set to `discInterval`. After
+  `recoveryDelay` frames in state 3 it resumes the gate pursuit (action 12).
+* After a throw with `GHOUL_DISC_RETREAT_READY` set, `Ghoul_StartRetreat` (control 0x24) picks a
+  point behind the target (`Ghoul_SelectRetreatRoutePoint`) and runs there (action 15).
+
+#### Down, revival and defeat
+* **Downed** (`Ghoul_UpdateDowned`, animation 8): a bubble every 60 frames. When the down
+  timer (`group.field5C6`) runs out it gets up (control 6, `Ghoul_GetUp`, animation 7,
+  done after 120 frames). Then `Ghoul_ReturnToRoute` plays animation 12 for 60 frames and
+  resumes the pursuit or the route.
+* **Hidden** (`Ghoul_RiseAfterHiding`): no shadow, then after 26 frames animation 9 and
+  `Ghoul_Revive` (control 0xD): the state saved before, full health (`defaultHealth`), sound
+  0xEE (low confidence: not measured).
+* **Hit** (`Ghoul_RecoverFromHit`): the shared stagger recoil with sparks. Then
+  `Ghoul_RecoverFromLanding` (control 0x14) if the hit left it airborne, the gate pursuit if it
+  was chasing, or pursuit of the player.
+* **Defeat** (`Ghoul_UpdateDefeat`): sparks every 12 frames, a six-spark burst, the defeat
+  script, then withdrawn and hidden.
+
+#### Measured
+`pilot-white-forest-ghoul` (save 0029, room 3917, `probemem` on `Ghoul_Update`, health 175,
+`discInterval` 120, `discKind` 80, `recoveryDelay` 180):
+1. Action 0, then action 1 under control 2 for 31 frames.
+2. Action 2 (walk, control 1) for 173 frames.
+3. The alert phase (phase 1, control 0x10, then 10) for 29 frames.
+4. Action 12 under control 0x1A, where a hit took it to 109.
+5. Phase 2 behavior 0 under control 0x23, with `discCooldown` counting down from 119. Two more
+   hits took it to 40 and then below 0.
+6. Defeat: state 3, control 0x11 for 60 frames, then withdrawn (1, 0, 2).
+
+Not reached: the retreat, the downed and get-up sequence, the revival, the delayed script.
+
+#### Numbers a modder would change
+| Number | Where |
+|---|---|
+| `'P'`: disc interval, recovery delay (default 120) | `Ghoul_Init` |
+| downed bubble every 60 frames; get-up 120 frames | `Ghoul_UpdateDowned`, `Ghoul_GetUp` |
+| return-to-route pause 60 frames | `Ghoul_ReturnToRoute` |
+| rise 26 frames after hiding | `Ghoul_RiseAfterHiding` |
+
+#### Unknowns
+* `discKind`, `routeDelay`, `unknown62A`, `unknown641`; `group.field5C6` (the down timer).
+* `Ghoul_OnGroupAnimate` (animation 5, cels 2–7 looping) and animation 12 (low confidence).
+* Raw `Player` views in `Ghoul_UpdateAimedDiscThrow` and the recoveries (player lane).

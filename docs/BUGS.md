@@ -2680,7 +2680,7 @@ nothing happens.
   and `Obj_StepPosition` ran; the 3 where it had changed were each monster's first update (previous
   position still 0,0) and got neither the step nor the terrain checks. 93 calls of
   `RepeatedEffect_RequestNearby` came from that copy, all on standing frames: the Ghoul's animation
-  keyframes set status bit 0x10000 (`Bat_LookupAnimationEntry`), and the standing bit lets the
+  keyframes set status bit 0x10000 (`Ghoul_GetAnimationEvent`), and the standing bit lets the
   footstep request through, which the other copy only does for a moving monster. That room has no
   repeated-effect manager (all 155 requests in the run, the player's included, returned at the NULL
   check), so nothing visible followed; the four rooms that create repeated effects (procedures 3274,

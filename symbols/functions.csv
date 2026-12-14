@@ -3250,16 +3250,16 @@ addr,name,mode,confidence,source,notes
 080863C4,Ghoul_UpdateIdleState,thumb,low,src-alias,Idle state callback consumes the pending state entry flag
 080863DC,Ghoul_UpdateStandingState,thumb,low,src-alias,Standing state callback clears the entry flag and selects directional animation zero
 08086400,Ghoul_TurnTowardRoute,thumb,low,src-alias,Turns in octants toward the current route facing then resumes waiting control
-08086A2C,Ghoul_UpdateDyingState,thumb,low,src-alias,Plays animation eight and periodic effects before entering the final death state when its timer expires
-08086AFC,Ghoul_UpdateDeathAnimation,thumb,low,src-alias,Death state callback selects animation seven and marks completion after the animation and delay
-08086B6C,Ghoul_UpdateHiddenRecovery,thumb,low,src-alias,Recovery callback hides the drawable and shadow before switching to animation nine after a delay
-08086C1C,Bat_RestoreSavedState,thumb,low,src-alias,
-08086DD0,Bat_UpdateAnimationRequest,thumb,low,src-alias,
-08086E2C,Bat_ResumeSavedTarget,thumb,low,src-alias,
-08087018,Bat_UpdateLandingRecovery,thumb,low,src-alias,"resumes the suspended landing reaction, then queues pursuit or the home route"
-08087A70,Bat_UpdateRecoilRecovery,thumb,low,src-alias,"eases the recoil displacement, then picks route or pursuit recovery"
-08088C24,Bat_UpdateProbeReaction,thumb,low,src-alias,
-08088CD4,Bat_UpdateDefeat,thumb,low,src-alias,
+08086A2C,Ghoul_UpdateDowned,thumb,low,src-alias,the chase group downed slot: downed animation; a bubble every 60 frames; when the down timer runs out; get up (control 6)
+08086AFC,Ghoul_GetUp,thumb,low,src-alias,control 6: the get-up animation; reaction flag 0x10 at frame 40; done after 120 frames
+08086B6C,Ghoul_RiseAfterHiding,thumb,low,src-alias,the hidden slot: body bit 1 and no shadow; then after 26 frames the rise animation and the revival (control 0xD); low confidence; not measured
+08086C1C,Ghoul_Revive,thumb,low,src-alias,control 0xD after the hidden recovery: the revival animation (sound 0xEE); then the state saved before the downing and full health (RoomActor.defaultHealth)
+08086DD0,Ghoul_OnGroupAnimate,thumb,low,src-alias,the chase group's animate slot: animation slot 5; cels 2-7 looping (low confidence)
+08086E2C,Ghoul_ReturnToRoute,thumb,low,src-alias,the chase group's returnToRoute slot: animation 12 for 60 frames; then the gate pursuit (action 12) or the walk back on the route (action 7)
+08087018,Ghoul_RecoverFromLanding,thumb,low,src-alias,control 0x14 after a knockback that left it airborne: hit animation; then the contact route; the gate pursuit or the walk home
+08087A70,Ghoul_RecoverFromHit,thumb,low,src-alias,onReaction: the stagger recoil with sparks; then landing recovery; gate pursuit or pursuit of the player
+08088C24,Ghoul_StartRetreat,thumb,low,src-alias,control 0x24 after a disc throw: with GHOUL_DISC_RETREAT_READY; pick a retreat point behind the target and run to it (action 15)
+08088CD4,Ghoul_UpdateDefeat,thumb,low,src-alias,onDefeat: sparks every 12 frames; a six-spark burst; the defeat script; then idle; measured 60 frames
 08089168,Ghoul_UpdateDisplacementRecovery,thumb,low,src-alias,
 08089340,Ghoul_UpdateDiscThrow,thumb,low,src-alias,
 08089800,Ghoul_UpdateScriptedAction,thumb,low,src-alias,starts scripted action once then idles when done; sets control flag 4
@@ -3278,13 +3278,13 @@ addr,name,mode,confidence,source,notes
 0808ACD4,Ghoul_ResetRouteState,thumb,low,src-alias,
 0808AE40,Ghoul_OnLifecycleEvent,thumb,low,src-alias,Empty callback registered by the ghoul initializer; precise lifecycle event is uncertain
 0808AE44,Ghoul_BindProfile,thumb,low,src-alias,Finds or adds actor profile category four and stores its handle
-0808AE60,Bat_LookupAnimationEntry,thumb,low,src-alias,
+0808AE60,Ghoul_GetAnimationEvent,thumb,low,src-alias,animation query: on the first frame of cels 0-3 and 10-13; the sound code from sGhoulAnimationCodes
 0808AEB8,Ghoul_TickCooldown,thumb,low,src-alias,Decrements the owner context countdown at offset 0x63C without underflow; cooldown purpose is tentative
 0808AED8,Ghoul_SelectRandomRoutePoint,thumb,low,src-alias,Chooses a route point different from the current point and resets its progress
 0808AF38,Ghoul_SelectRetreatRoutePoint,thumb,low,src-alias,Selects a route point behind the tracked target or a random fallback and requests a path
 0808B264,Ghoul_BeginAlternateRoute,thumb,low,src-alias,Sets owner context flag bits and starts the route group alternate route in behavior 15
 0808B320,Ghoul_ReadDelayedScript,thumb,low,src-alias,Reads the script and delay from keyword x and clears the elapsed counter. Name tentative.
-0808B3A0,Bat_TickDelayedScript,thumb,low,src-alias,
+0808B3A0,Ghoul_TickDelayedScript,thumb,low,src-alias,counts scriptElapsed up to scriptDelay; then runs delayedScript (keyword 'x')
 0808B3EC,Ghoul_ReactToContact,thumb,low,src-alias,
 0808CC48,Ghoul_ResumePendingRoute,thumb,low,src-alias,
 0808CE44,Ghoul_UpdateCooldown,thumb,low,src-alias,Per-update helper ticks the ghoul countdown and returns success
