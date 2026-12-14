@@ -1134,11 +1134,11 @@ void NidhoggrDuel_UpdateAttackAction(struct NidhoggrDuel *p)
     }
     if (p->base.actionFinished) {
         int duration;
-        int value = p->base.healthRatio;
-        if (value < 64)
-            duration = base->farAttackDelay;
+        int healthRatio = p->base.healthRatio;
+        if (healthRatio < 64)
+            duration = base->lowHealthAttackRecovery;
         else
-            duration = base->nearAttackDelay;
+            duration = base->attackRecovery;
         NidhoggrDuel_BeginIdleWait(base, duration);
     } else
         p->base.actionTimer++;
@@ -1568,8 +1568,8 @@ s32 NidhoggrDuel_Initialize(struct NidhoggrDuel *p, u32 ctx)
         orbitValue = Script_GetValue();
         p->projectileDamage = Script_GetValue();
         p->targetAttackParameter = Script_GetValue();
-        p->nearAttackDelay = Script_GetValue();
-        p->farAttackDelay = Script_GetValue();
+        p->attackRecovery = Script_GetValue();
+        p->lowHealthAttackRecovery = Script_GetValue();
         poolHealth = Script_GetValue();
         poolValue = Script_GetValue();
         poolResource = Script_GetValue();
@@ -1580,8 +1580,8 @@ s32 NidhoggrDuel_Initialize(struct NidhoggrDuel *p, u32 ctx)
         orbitValue = 100;
         p->projectileDamage = 40;
         p->targetAttackParameter = 120;
-        p->nearAttackDelay = 60;
-        p->farAttackDelay = 30;
+        p->attackRecovery = 60;
+        p->lowHealthAttackRecovery = 30;
         poolHealth = 120;
         poolValue = 20;
         poolResource = 50;

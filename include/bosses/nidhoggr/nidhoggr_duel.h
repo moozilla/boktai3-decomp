@@ -55,8 +55,10 @@ struct NidhoggrDuel {
     s16 attackParameter;       /* 0x1B0 */
     s16 projectileDamage;      /* 0x1B2 */
     u16 targetAttackParameter; /* 0x1B4 */
-    u8 nearAttackDelay;        /* 0x1B6 */
-    u8 farAttackDelay;         /* 0x1B7 */
+    /* 0x1B6: script a (7th, 8th): idle frames after an attack (NidhoggrDuel_UpdateAttackAction),
+     * the second once base.healthRatio is below 64 (half health). */
+    u8 attackRecovery;
+    u8 lowHealthAttackRecovery;
     s16 contactReward;         /* 0x1B8 */
     s8 effectVariant;          /* 0x1BA */
     u8 effectDirection;
