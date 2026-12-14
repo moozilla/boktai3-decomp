@@ -345,8 +345,8 @@ CANDIDATES = {
          'NidhoggrDuelMove_RiseFast', 'NidhoggrDuelScript_Turn',
          'NidhoggrDuelScript_Emerge', 'NidhoggrDuelScript_Feint',
          'NidhoggrDuelScript_Rise', 'NidhoggrDuelScript_RiseFast'),
-        # Entries 10-11 and 14-16 of sNidhoggrDuelRequestedStateHandlers (08604FA8) and 1-2 and
-        # 5-7 of sNidhoggrDuelSpecialAnimationHandlers (08604FF0); the dispatchers load the bases.
+        # Entries 10-11 and 14-16 of sNidhoggrDuelMoves (08604FA8) and 1-2 and
+        # 5-7 of sNidhoggrDuelScriptSteps (08604FF0); the dispatchers load the bases.
         ((0x08604FD0, 0x08604FD8), (0x08604FE0, 0x08604FEC), (0x08604FF4, 0x08604FFC),
          (0x08605004, 0x08605010)),
         'NidhoggrDuel_DispatchCommands starts special actions 1, 2, 5, 6 and 7 only for scene '

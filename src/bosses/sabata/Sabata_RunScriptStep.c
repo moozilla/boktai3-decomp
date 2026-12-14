@@ -4,7 +4,7 @@ void SabataScript_Stage(void *);
 void SabataScript_Turn(void *);
 void SabataScript_Charge(void *);
 void SabataScript_EndCharge(void *);
-static void *sSabataSubtypeHandlers[] = {
+static void *sSabataScriptSteps[] = {
     SabataScript_Stage,
     SabataScript_Turn,
     SabataScript_Charge,
@@ -13,5 +13,5 @@ static void *sSabataSubtypeHandlers[] = {
 s32 Callback_InvokeActor(void *, void *);
 void Sabata_RunScriptStep(struct Sabata *sabata)
 {
-    Callback_InvokeActor(sabata, sSabataSubtypeHandlers[sabata->base.actionPhase]);
+    Callback_InvokeActor(sabata, sSabataScriptSteps[sabata->base.actionPhase]);
 }

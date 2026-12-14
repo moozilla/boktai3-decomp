@@ -12,7 +12,7 @@ void SabataMove_Charge(void *);
 void SabataMove_EndCharge(void *);
 
 /* The moves, indexed by enum SabataMove. */
-static void *sSabataStateDispatch[] = {
+static void *sSabataMoves[] = {
     NULL,
     SabataMove_Stand,
     SabataMove_Shoot,
@@ -39,7 +39,7 @@ u32 Sabata_StartRequestedMove(struct Sabata *sabata)
     if ((u8)(sabata->base.actionAnimation - 1) > SABATA_MOVE_END_CHARGE)
         return 0;
     {
-        void *update = sSabataStateDispatch[sabata->base.actionAnimation];
+        void *update = sSabataMoves[sabata->base.actionAnimation];
         sabata->base.actionState = sabata->base.actionAnimation;
         sabata->base.actionCallback = update;
         sabata->base.callbackFrame = 0;

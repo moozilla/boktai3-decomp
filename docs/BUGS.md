@@ -132,6 +132,7 @@ a real console.
 | D46 | `Nidhoggr_UpdatePartAnimation1E` and 3 more | 08192C18 | unused Nidhoggr part states 0x28, 0x29, 0x30, 0x31 | no | none |
 | D47 | `Nidhoggr_ApplyPartDamage` | 08193D34 | the parts' grab callback: every part target keeps flag bit 0, which the grab finders skip | no (candidate) | none |
 | D48 | `StoryCharacter_ProcessDirectionMessages` | 081C6780 | debug leftover: pressing B sends the character walking to a random point in a fixed 1024-unit square | no (from the code only: its only creator is script key BD3D, which no shipped script uses) | none in shipped play |
+| D49 | `SabataMove_HitRecoil` | 0817E424 | an unused Sabata move (one of D3's never-called functions) | no | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -485,9 +486,9 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 ### N15. `NidhoggrDuel_StartRequestedMove` (0802AAF4): the bound admits state 18
 
 * **Code.** It rejects `requested` 0 and anything above 18, then installs
-  `sNidhoggrDuelRequestedStateHandlers[requested]`, a table of 18 entries (0-17, `.rodata`
+  `sNidhoggrDuelMoves[requested]`, a table of 18 entries (0-17, `.rodata`
   08604FA8). State 18 would read the word after the table, 08604FF0, the first entry of
-  `sNidhoggrDuelSpecialAnimationHandlers` (`NidhoggrDuelScript_Hide`), and run that
+  `sNidhoggrDuelScriptSteps` (`NidhoggrDuelScript_Hide`), and run that
   action handler as a state handler.
 * **Reachable.** No: every writer of `requested` (the inline request helper and the direct
   stores in duel.c) passes a constant from 1 to 17. **Potential.** None.
@@ -1351,15 +1352,15 @@ other list-10 callback edges are open. See the [runner audit](../notes/cx-step_2
 
 ### D27. `NidhoggrDuelMove_ScriptStand` (0802A758) and nine more: NidhoggrDuel handlers nothing selects
 
-The interior Nidhoggr's special actions come from `sNidhoggrDuelSpecialAnimationHandlers`
-(08604FF0) by `action`, which `NidhoggrDuel_DispatchCommands` sets from a scene command (0 -> 0,
+The interior Nidhoggr's script steps come from `sNidhoggrDuelScriptSteps`
+(08604FF0) by `base.actionPhase` in script mode, which `NidhoggrDuel_DispatchCommands` sets from a scene command (0 -> 0,
 1 -> 1, 10 -> 2, 11 -> 3, 29 -> 4, 30 -> 5, 31 -> 6, 32 -> 7, 18 -> 8) and
-`NidhoggrDuel_InitFromScript` from `-D` for a locked actor (0 -> 1 with state 10, 1 -> 0, 2 -> 4,
-3 -> 3). Actions 1 (`NidhoggrDuelScript_Turn`), 2 (`NidhoggrDuelScript_Emerge`),
-5, 6 and 7 (`NidhoggrDuelScript_Feint`, `Fifteen`, `Sixteen`) need commands 1, 10, 30,
-31 or 32; states 11 (`NidhoggrDuelMove_Emerge`) and 14-16
-(`NidhoggrDuelMove_Feint`, `UpdateAnimationThreeState`,
-`UpdateFastAnimationThreeState`) are requested only by actions 2, 5, 6 and 7; state 10
+`NidhoggrDuel_InitFromScript` from `-D` for a locked actor (0 -> 1 with move 10, 1 -> 0, 2 -> 4,
+3 -> 3). Steps 1 (`NidhoggrDuelScript_Turn`), 2 (`NidhoggrDuelScript_Emerge`),
+5, 6 and 7 (`NidhoggrDuelScript_Feint`, `_Rise`, `_RiseFast`) need commands 1, 10, 30,
+31 or 32; moves 11 (`NidhoggrDuelMove_Emerge`) and 14-16
+(`NidhoggrDuelMove_Feint`, `NidhoggrDuelMove_Rise`,
+`NidhoggrDuelMove_RiseFast`) are requested only by steps 2, 5, 6 and 7; move 10
 (`NidhoggrDuelMove_ScriptStand`) only by `-D 0` on a locked actor. The actor's receiver is
 (its `chara` name, kind 4). The scripts place four (`chara 917F 917F`, procedures 4339,
 4862, 4918, 6425): the two locked ones pass `-D 2` and `-D 3`. Every `command DDD0` that can reach
@@ -1681,6 +1682,18 @@ through the interworking veneer that could reach `onTarget`.
   commands; kept as its own entry because a port or a mod that revives the command gets the
   debug walk.
 * **Fix.** `#ifdef UBFIX`: drop the B-button block.
+
+### D49. `SabataMove_HitRecoil` (0817E424): a Sabata move outside the move table
+
+A complete move in Sabata's style (`src/bosses/sabata/reactions.c`): it plays sequence 0x11A, slides
+him back along `hitDirection` while `hitSpeed` decays by 3/8 each frame, settles through sequences
+0x11C and 0x11E, then stands (0xF4) and finishes. Nothing reaches it: `sSabataMoves`
+(`Sabata_StartRequestedMove`) has 16 entries and this is not one of them, and the ROM holds no
+`bl` to it and no word 0817E424 or 0817E425 (checked by a scan of the whole image, rv-boss-sabata-
+nidhoggr). The shipped knockback and stagger (`SabataMove_Knockback`, `SabataMove_Stagger`) use
+the same two members, so it is probably an earlier version of one of them. It is one of D3's 750
+never-called functions; listed on its own because a mod that adds a move to the table can revive
+it.
 
 ## Logic bugs
 

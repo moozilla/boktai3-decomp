@@ -3,7 +3,7 @@
 #include "npc/story_character/state_actor.h"
 
 void Sabata_SelectStep(void *);
-static void *sSabataGuardedPhaseHandlers[] = {
+static void *sSabataAiRunners[] = {
     Sabata_SelectStep,
 };
 s32 Sabata_CheckDefeat(void *);
@@ -13,6 +13,6 @@ void Sabata_RunAiMode(struct StateActor *p)
 {
     if (!PlayerSlot_ReadStatus(0, 4)) {
         if (Sabata_CheckDefeat(p) == 0)
-            Callback_InvokeActor(p, sSabataGuardedPhaseHandlers[p->actionIndex]);
+            Callback_InvokeActor(p, sSabataAiRunners[p->actionIndex]);
     }
 }

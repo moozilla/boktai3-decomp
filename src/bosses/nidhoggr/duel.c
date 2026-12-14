@@ -716,7 +716,7 @@ void NidhoggrDuel_RunMove(u32 a)
         SceneActors_RunStateCallback(a);
 }
 
-static void (*sNidhoggrDuelRequestedStateHandlers[])() = {
+static void (*sNidhoggrDuelMoves[])() = {
     NULL,
     NidhoggrDuelMove_Stand,
     NidhoggrDuelMove_GridAttack,
@@ -742,7 +742,7 @@ u32 NidhoggrDuel_StartRequestedMove(struct NidhoggrDuel *p)
     void (*callback)(void *);
     if (p->base.actionAnimation == 0 || p->base.actionAnimation > 18)
         return 0;
-    callback = sNidhoggrDuelRequestedStateHandlers[p->base.actionAnimation];
+    callback = sNidhoggrDuelMoves[p->base.actionAnimation];
     p->base.actionState = p->base.actionAnimation;
     p->base.actionCallback = callback;
     p->base.callbackFrame = 0;
@@ -1056,7 +1056,7 @@ void NidhoggrDuelScript_Vanish(struct NidhoggrDuel *p)
         p->base.actionTimer++;
 }
 
-static void (*sNidhoggrDuelSpecialAnimationHandlers[])() = {
+static void (*sNidhoggrDuelScriptSteps[])() = {
     NidhoggrDuelScript_Hide,     NidhoggrDuelScript_Turn,
     NidhoggrDuelScript_Emerge,   NidhoggrDuelScript_Submerge,
     NidhoggrDuelScript_Stand, NidhoggrDuelScript_Feint,
@@ -1066,7 +1066,7 @@ static void (*sNidhoggrDuelSpecialAnimationHandlers[])() = {
 
 void NidhoggrDuel_RunScriptStep(struct NidhoggrDuel *p)
 {
-    Callback_InvokeActor(p, (void *)sNidhoggrDuelSpecialAnimationHandlers[p->base.actionPhase]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelScriptSteps[p->base.actionPhase]);
 }
 
 int NidhoggrDuel_CheckDefeatOrStagger(struct NidhoggrDuel *p)
@@ -1186,7 +1186,7 @@ void NidhoggrDuelReaction_Defeat(struct NidhoggrDuel *p)
     p->base.actionTimer++;
 }
 
-static void (*sNidhoggrDuelNormalActionHandlers[])() = {
+static void (*sNidhoggrDuelSteps[])() = {
     NidhoggrDuelStep_Wait,
     NidhoggrDuelStep_GridAttack,
     NidhoggrDuelStep_OrbAttack,
@@ -1195,10 +1195,10 @@ static void (*sNidhoggrDuelNormalActionHandlers[])() = {
 
 void NidhoggrDuel_RunAiStep(struct NidhoggrDuel *p)
 {
-    Callback_InvokeActor(p, (void *)sNidhoggrDuelNormalActionHandlers[p->base.actionPhase]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelSteps[p->base.actionPhase]);
 }
 
-static void (*sNidhoggrDuelReactionActionHandlers[])() = {
+static void (*sNidhoggrDuelReactionSteps[])() = {
     NidhoggrDuelReaction_Flinch,
     NidhoggrDuelReaction_Knockback,
     NidhoggrDuelReaction_Stagger,
@@ -1207,10 +1207,10 @@ static void (*sNidhoggrDuelReactionActionHandlers[])() = {
 
 void NidhoggrDuel_RunReactionStep(struct NidhoggrDuel *p)
 {
-    Callback_InvokeActor(p, (void *)sNidhoggrDuelReactionActionHandlers[p->base.actionPhase]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelReactionSteps[p->base.actionPhase]);
 }
 
-static void (*sNidhoggrDuelNormalActionUpdates[])() = {
+static void (*sNidhoggrDuelAiRunners[])() = {
     NidhoggrDuel_RunAiStep,
 };
 
@@ -1218,30 +1218,30 @@ void NidhoggrDuel_RunAiMode(struct NidhoggrDuel *p)
 {
     if (!PlayerSlot_ReadStatus(0, 4)) {
         if (NidhoggrDuel_CheckDefeatOrStagger(p) == 0) {
-            Callback_InvokeActor(p, (void *)sNidhoggrDuelNormalActionUpdates[p->base.actionIndex]);
+            Callback_InvokeActor(p, (void *)sNidhoggrDuelAiRunners[p->base.actionIndex]);
         }
     }
 }
 
-static void (*sNidhoggrDuelReactionActionUpdates[])() = {
+static void (*sNidhoggrDuelReactionRunners[])() = {
     NidhoggrDuel_RunReactionStep,
 };
 
 void NidhoggrDuel_RunReactionMode(struct NidhoggrDuel *p)
 {
-    Callback_InvokeActor(p, (void *)sNidhoggrDuelReactionActionUpdates[p->base.actionIndex]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelReactionRunners[p->base.actionIndex]);
 }
 
-static void (*sNidhoggrDuelSpecialActionUpdates[])() = {
+static void (*sNidhoggrDuelScriptRunners[])() = {
     NidhoggrDuel_RunScriptStep,
 };
 
 void NidhoggrDuel_RunScriptMode(struct NidhoggrDuel *p)
 {
-    Callback_InvokeActor(p, (void *)sNidhoggrDuelSpecialActionUpdates[p->base.actionIndex]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelScriptRunners[p->base.actionIndex]);
 }
 
-static void (*sNidhoggrDuelControllerUpdates[])() = {
+static void (*sNidhoggrDuelControllerModes[])() = {
     NidhoggrDuel_RunAiMode,
     NidhoggrDuel_RunReactionMode,
     NidhoggrDuel_RunScriptMode,
@@ -1250,7 +1250,7 @@ static void (*sNidhoggrDuelControllerUpdates[])() = {
 void NidhoggrDuel_RunController(struct NidhoggrDuel *p)
 {
     p->base.unkA1 = 0;
-    Callback_InvokeActor(p, (void *)sNidhoggrDuelControllerUpdates[p->base.actionMode]);
+    Callback_InvokeActor(p, (void *)sNidhoggrDuelControllerModes[p->base.actionMode]);
 }
 
 void SceneActors_UpdateTargetMetrics(void *);

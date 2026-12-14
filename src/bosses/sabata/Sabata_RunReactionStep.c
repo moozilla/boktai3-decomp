@@ -4,7 +4,7 @@ void SabataReaction_Flinch(void *);
 void SabataReaction_Knockback(void *);
 void SabataReaction_KnockbackRelocate(struct Sabata *actor);
 void SabataReaction_Defeat(void *);
-static void *sSabataVariantHandlers[] = {
+static void *sSabataReactionSteps[] = {
     SabataReaction_Flinch,
     SabataReaction_Knockback,
     SabataReaction_KnockbackRelocate,
@@ -13,5 +13,5 @@ static void *sSabataVariantHandlers[] = {
 s32 Callback_InvokeActor(void *, void *);
 void Sabata_RunReactionStep(struct Sabata *sabata)
 {
-    Callback_InvokeActor(sabata, sSabataVariantHandlers[sabata->base.actionPhase]);
+    Callback_InvokeActor(sabata, sSabataReactionSteps[sabata->base.actionPhase]);
 }

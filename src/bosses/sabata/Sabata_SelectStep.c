@@ -25,7 +25,7 @@ void SabataStep_Retreat(struct Sabata *);
 void SabataStep_Stagger(struct Sabata *);
 void SabataStep_Dazed(struct Sabata *);
 void SabataStep_Relocate(struct Sabata *);
-static void *sSabataCombatActions[] = {
+static void *sSabataSteps[] = {
     SabataStep_Wait,
     SabataStep_Shoot,
     SabataStep_SpinAttack,
@@ -510,6 +510,6 @@ void Sabata_SelectStep(struct Sabata *sabata)
     q->stepDone = zero;
     if (sabata->base.actionMode == 0 && sabata->base.actionIndex == 0) {
     callback:
-        Callback_InvokeActor(sabata, sSabataCombatActions[sabata->base.actionPhase]);
+        Callback_InvokeActor(sabata, sSabataSteps[sabata->base.actionPhase]);
     }
 }
