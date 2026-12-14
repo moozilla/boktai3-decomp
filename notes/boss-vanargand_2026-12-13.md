@@ -71,6 +71,10 @@ real structures, numbered and placeholder names were replaced, and raw offsets b
   `Vanargand_TestProjectedHorizontalRange` and `Vanargand_UpdateTargetDash` each keep one
   incompatible-pointer warning. One type would fix it.
 * `SceneBody` and `SceneActorBody` duplicate each other.
+* `VanargandHead_DispatchPendingCommands` reads `receiver->pending` entries as
+  `PendingCommand` (kind at 6, `s16 args[3]` from 8) because the shared `SceneEventCommand`
+  splits 0xA-0xB into two bytes; command 58 reads 0xA as one s16. A union or an `s16 args[]`
+  tail in `include/scene/actor/scene_event_types.h` would retire the private view.
 * `tools/docindex.py` now also indexes `docs/bosses/*.md` (one line, done here because the
   doc needed it).
 
