@@ -9,7 +9,7 @@ order). Reviewer B takes golem, ivy, lun, slime, ghost, octopus, spider.
 
 ## Hand-off (keep current)
 
-Done: armor, vorn. Next: skeleton, axe, mummy, dog, centipede; then the document test and the
+Done: armor, vorn, skeleton, axe. Next: mummy, dog, centipede; then the document test and the
 Crow/Bee claim. Method below; the measuring scripts live in `build/rv/` (not committed; recreate
 from the description if the worktree is gone).
 
@@ -33,6 +33,8 @@ from the description if the worktree is gone).
 |---|---|---|
 | armor | KEEP AND FIX | Layout confirmed by a fight log; 3 behaviors and 3 actions renamed from measurement; the Hits section missed the guard-depletion break |
 | vorn | KEEP AND FIX | Run flags and actions confirmed; action 18 is the whole 240-frame side step, not its end; the theft itself not reached in play |
+| skeleton | KEEP | Contact attack, cooldown reload, down/revival and the evasive hop measured as named; the linter's -2 is an honest merge of two copies of one predicate |
+| axe | KEEP AND FIX | Every attack, control chain and flag measured as documented; the two health thresholds were named backwards (`lowHealthThreshold` is the higher one) |
 
 ## Armor
 
@@ -106,3 +108,57 @@ stays 36. Read five that moved to clean: `Vorn_EatStolenItem`, `Vorn_TickSound`,
 `Vorn_ReadFleeDuration`, `Vorn_UpdateGrabSwing`, `Vorn_OnOtherVornEvading`: readable; the
 first still clears its flag through a `mask` local and a pointer (`*flags = mask & *flags`),
 which the census does not flag but a person would not write.
+
+## Skeleton
+
+**Structure.** `probemem` on `Skeleton_UpdateBehaviorCallbacks` read `category` (0x98),
+`actionFlags` (0x6DC) and the three attack cooldowns (0x6F0-0x6F4) at agbcc's offsets; values
+match the names (category 5 in 3232; flags bits switch with the named events). One layout.
+
+**Measured** (`skeleton-3232-revival`, `pilot-skeleton-3232-fight`, two plain Skeletons each):
+
+| Name | Result | Evidence |
+|---|---|---|
+| `SKELETON_BEHAVIOR_CONTACT_ATTACK` (phase 2, 0) | TRUE | entered at distance 57,000-75,000 (squared; `distanceThresholds[0]` is 80,000), 43 frames, control 3 then 62 |
+| `contactAttackCooldown` | TRUE | reloaded to 180 when the attack starts, counts down one a frame |
+| `SKELETON_ACTION_DOWN`, `SKELETON_CONTROL_DOWNED_WAIT` (0x39) | TRUE | health -14 -> 1, flag 0x10, control 0x39 for 602 frames, then controls 12, 13 (the restore pose) and full health 190: revived |
+| `Skeleton_BeginEvasiveHop` (control 0x38) | TRUE | state 3 control 0x38 when the player closed in facing it, between attacks |
+| `SKELETON_ACTION_ROUTE_STARTED` (0x2000) | TRUE | set when the patrol route starts |
+| `SKELETON_ACTION_PROBE_APPROACH` (0x200), actions 16 then 15 | TRUE (weak names kept) | 16 stands 30 frames (onEntry control), 15 walks the probe route under control 0x3B with the flag set |
+| windup, multi-hit, homing burst | not measured | only category 5 Skeletons in these rooms |
+
+**Linter** 187 -> 185: `skeleton_main.c` had two identical inline predicates on `actionFlags &
+0x200` (`ContextBlocked`, `IsFlag512Set`); the worker folded them into one
+`Skeleton_IsProbeApproaching` used twice. That removes a single-use-predicate, its `mask` local
+and a `TestBits(context, 0x200)` literal: better code, nothing hidden.
+
+**Census** (by address): minor->clean 12, hard->clean 2, hard->minor 10, minor->hard 2, hard
+stays 37. Read five that moved to clean: `Skeleton_TickActionCooldowns`,
+`Skeleton_RestAfterAttack`, `Skeleton_ReadAttackCooldowns`, `Skeleton_InitVariantMotion`,
+`SceneActorReaction_IsRangeReady`: clean to a person (named cooldowns and categories). The last
+keeps a scene-wide name although it reads `struct Skeleton`; Dog and Ghoul call it too, so its
+rename belongs with them.
+
+## Axe
+
+**Structure.** `probemem` on `Axe_OnRender`: `flags` (0xE4C), `attackCooldowns` (0xEB8),
+`twinFlags` (0xCAB) at agbcc's offsets behave as named. One layout.
+
+**Measured** (`pilot-axe-3998-fight`, 900 health):
+
+| Name | Result | Evidence |
+|---|---|---|
+| `AXE_BEHAVIOR` SLAM, `AXE_FLAG_SLAM_ATTACK`, controls 0x31-0x34 | TRUE | flag 0x200 during 0x31/0x32, chain 49 -> 50 -> 51 -> 52 |
+| vanish chain, `AXE_FLAG_VANISHING`, `AXE_FLAG_HIDDEN` | TRUE | 0x23 with 4, 0x24 with 0x44 for 62 frames, 0x25 |
+| LUNGE, `AXE_FLAG_LUNGE_ATTACK`, `FLASH_RISING`/`FLASH_ACTIVE` | TRUE | 0x800 with 0x80, then 0x100; controls 0x35 -> 0x36 -> 0x33 |
+| TWIN, `twinFlags`, controls 0x2A-0x2C | TRUE | at 372 health (half is 450), `twinFlags` 1 |
+| `Axe_PickAttack` order | TRUE | LUNGE at 504 (below three quarters, slam cooling down), TWIN at 372 |
+| `healthThreshold` / `lowHealthThreshold` | RENAME -> `halfHealth` / `threeQuarterHealth` | `lowHealthThreshold` = health - health/4 is the higher threshold; its header comment said "below healthThreshold" (wrong) |
+
+**Linter** 92 -> 92, same kinds per file; the 36 changed lines are enum spellings and renames.
+
+**Census** (by address): hard->clean 3, minor->clean 16, hard->minor 11, minor->hard 1, hard
+stays 23. Read five that moved to clean: `Axe_RemoveTwin`, `Axe_SetTwinPosition`,
+`Axe_EndThrowAttack`, `Axe_ReadScriptOptions`, `Axe_UpdateTwinColliders`: clean to a person
+(renamed from "auxiliary sprite" to the twin, which is what they touch); `Axe_EndThrowAttack`
+keeps a visible `*flags &= mask` steering idiom.

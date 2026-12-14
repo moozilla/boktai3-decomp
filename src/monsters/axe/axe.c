@@ -342,7 +342,7 @@ void Axe_UpdateTargetWindup(struct ChaseActor *actor, s32 elapsed)
         magnitude = -magnitude;
     if (magnitude > 48) {
         s32 delay;
-        if (actor->base.health <= state->healthThreshold)
+        if (actor->base.health <= state->halfHealth)
             delay = state->delay >> 1;
         else
             delay = state->delay;
@@ -351,7 +351,7 @@ void Axe_UpdateTargetWindup(struct ChaseActor *actor, s32 elapsed)
         }
     } else {
         s32 step;
-        if (actor->base.health <= state->healthThreshold)
+        if (actor->base.health <= state->halfHealth)
             step = state->turnStep;
         else
             step = state->turnStep >> 1;
@@ -398,7 +398,7 @@ void Axe_UpdateTargetLunge(struct ChaseActor *actor, s32 frame)
         sprite->flags |= 2;
         state->acceleration = 2;
         Axe_DeltaFromPlayer(gPlayers, &delta, &actor->base.body.position);
-        if (actor->base.health <= (state->healthThreshold)) {
+        if (actor->base.health <= (state->halfHealth)) {
             actor->base.secondaryMotion.x = Div(delta.x, 44);
             actor->base.secondaryMotion.y = 44;
             actor->base.secondaryMotion.z = Div(delta.z, 44);
@@ -999,14 +999,14 @@ void Axe_UpdateHealthPacedMotion(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque) && Axe_PickAttack(actor))
         return;
-    if (actor->base.health <= context->healthThreshold) {
+    if (actor->base.health <= context->halfHealth) {
         speed = 8;
         if ((s32)actor->base.stateTimer > 400) {
             SceneActorChase_SetControl(actor, Axe_UpdateVanish, 35);
             SceneActorTerrain_EnterState(actor, 0, 0, AXE_ACTION_RELOCATE);
             return;
         }
-    } else if (actor->base.health <= context->lowHealthThreshold) {
+    } else if (actor->base.health <= context->threeQuarterHealth) {
         speed = 6;
         if ((s32)actor->base.stateTimer > 500) {
             SceneActorChase_SetControl(actor, Axe_UpdateVanish, 35);
@@ -1406,7 +1406,7 @@ void Axe_InitAttackCooldowns(struct ChaseActor *actor)
         quarter = value >> 2;
     else
         quarter = -(-value >> 2);
-    state->lowHealthThreshold = health - quarter;
+    state->threeQuarterHealth = health - quarter;
 }
 
 void Axe_TickCooldowns(struct ChaseActor *actor)
@@ -1423,7 +1423,7 @@ u8 Axe_PickAttack(void *object)
 {
     struct ChaseActor *actor = (struct ChaseActor *)object;
     struct Axe *axe = actor->base.context;
-    if (actor->base.health <= axe->healthThreshold && axe->attackCooldowns[3] == 0) {
+    if (actor->base.health <= axe->halfHealth && axe->attackCooldowns[3] == 0) {
         SceneActorTerrain_EnterState(actor, 0, 2, AXE_BEHAVIOR_TWIN);
         return 1;
     }
@@ -1444,7 +1444,7 @@ u8 Axe_PickAttack(void *object)
             SceneActorTerrain_EnterState(actor, 0, 2, AXE_BEHAVIOR_SLAM);
         return 1;
     }
-    if (axe->lowHealthThreshold >= actor->base.health) {
+    if (axe->threeQuarterHealth >= actor->base.health) {
         if (axe->attackCooldowns[1] == 0) {
             SceneActorTerrain_EnterState(actor, 0, 2, AXE_BEHAVIOR_LUNGE);
             return 1;
@@ -3385,7 +3385,7 @@ s32 Axe_Init(void *object)
         actor->base.animationIndex = 0xFF;
     }
     MonsterInit_InitializePursuitBody(&axe->chase, &zero);
-    axe->healthThreshold = MonsterInit_GetHealth(actor) >> 1;
+    axe->halfHealth = MonsterInit_GetHealth(actor) >> 1;
     Axe_InitAttackCooldowns(actor);
     if (Script_SeekToKeyword('p')) {
         u32 height;

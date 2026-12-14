@@ -125,7 +125,7 @@ struct Axe {
     u8 unknownE42[2];
     u16 nextTrail;   /* the trail slot the next afterimage uses */
     u16 trailSpacing; /* frames between afterimages */
-    s32 healthThreshold;
+    s32 halfHealth; /* health / 2: at or below, the twin attack and the faster pace */
     u32 flags; /* enum AxeFlag; kept in base.saved.privateFlags across a route reset */
     u8 unknownE50[6];
     u16 distance;
@@ -146,7 +146,7 @@ struct Axe {
     u8 shakeFrames; /* frames of camera shake left (Axe_UpdateScreenShake) */
     u8 shakeStrength;
     u8 unknownEB3; /* cleared when the lunge starts; no reader found */
-    u16 lowHealthThreshold; /* the second attack threshold, below healthThreshold */
+    u16 threeQuarterHealth; /* health - health / 4: at or below, the lunge and the throw */
     s16 routeId;
     u16 attackCooldowns[4]; /* counted down each frame (Axe_TickCooldowns) */
     u16 attackDelays[4];    /* what a cooldown restarts from */

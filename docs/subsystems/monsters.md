@@ -487,7 +487,7 @@ the twin attack (`twin*`, `orbit*`), the cooldowns and the attack flash.
 | `-O a b c d e f` | `Axe_ReadScriptOptions` | `trailAngleDecay` (6), `returningTrailSpeed` (12), `delay` (60), `turnStep` (3), `relocationDelay` (60), `twinSplitFrames` (30) |
 | `-S N` | `Axe_Init` | non-zero: spawn hidden (`SceneActorPlacement_HideActor`) |
 
-`healthThreshold` = health / 2. `lowHealthThreshold` = health - health / 4.
+`halfHealth` = health / 2. `threeQuarterHealth` = health - health / 4.
 
 #### State 0, phase 0: actions (`sAxeActionHandlers`, `enum AxeAction`)
 
@@ -502,9 +502,9 @@ the twin attack (`twin*`, `orbit*`), the cooldowns and the attack flash.
 #### State 0, phase 2: attacks (`sAxeBehaviorHandlers`, `enum AxeBehavior`)
 
 `Axe_PickAttack` decides, in this order:
-1. Health ≤ `healthThreshold` and twin cooldown 0: TWIN.
+1. Health ≤ `halfHealth` and twin cooldown 0: TWIN.
 2. Slam/spin cooldown 0 and the player tracked: if the heading is within 41 of 0xA0, SPIN; otherwise SLAM.
-3. Health ≤ `lowHealthThreshold`: LUNGE if its cooldown is 0, else THROW if its cooldown is 0.
+3. Health ≤ `threeQuarterHealth`: LUNGE if its cooldown is 0, else THROW if its cooldown is 0.
 
 Each attack sets an `AXE_FLAG_*_ATTACK` bit; `Axe_FireAttack` uses that bit to pick the
 colliders' attack entry. The odd behavior after each attack waits for `stepDone` and then
@@ -532,6 +532,15 @@ drifts toward the player at most 4 angle units per frame. Hitting the twin
 (`Axe_OnTwinBodyContact`, `AXE_TWIN_HIT`) sends it to `Axe_UpdateTwinSpinAway`. When the
 axe is hit three times while orbiting (`Axe_OnBodyContact`), the twin goes to
 `Axe_UpdateTwinFlash` → `Axe_UpdateTwinBlinkOut`.
+
+#### Measured
+
+`pilot-axe-3998-fight` (900 health; `probemem` on `Axe_OnRender`): SLAM first (flag 0x200,
+controls 0x31 -> 0x32 -> 0x33 -> 0x34), then the vanish chain (0x23 with `VANISHING`, 0x24 with
+`VANISHING | HIDDEN`, 0x25); at 504 health (below three quarters, slam cooldown running) LUNGE
+(flag 0x800, controls 0x35 -> 0x36, `FLASH_RISING` then `FLASH_ACTIVE`); at 372 (below half)
+TWIN (controls 0x2A, 0x2B, 0x2C, 0x2E; `twinFlags` 1); a last LUNGE, then defeat (state 3,
+control 0x11). The cooldown of each attack restarts when it begins.
 
 #### Effects
 
