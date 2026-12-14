@@ -35,6 +35,15 @@ enum TutorialOtenkoMode {
     TUTORIAL_OTENKO_MODE_EXPRESSION, /* at rest, a face: sTutorialOtenkoExpressionHandlers[phase] */
 };
 
+/* Phases of TUTORIAL_OTENKO_MODE_MARKERS. TutorialOtenko_UpdateMarkers does not read them; they
+ * record why Otenko is away. */
+enum TutorialOtenkoMarkersPhase {
+    TUTORIAL_OTENKO_MARKERS_PLACED = 1, /* a plain or switch marker was placed */
+    TUTORIAL_OTENKO_MARKERS_AWAY,       /* a marker was activated, or Otenko hid */
+    TUTORIAL_OTENKO_MARKERS_SWITCHED,   /* a switch marker was activated */
+    TUTORIAL_OTENKO_MARKERS_GLOWING,    /* a glowing marker was placed */
+};
+
 /* Phases of TUTORIAL_OTENKO_MODE_MOTION. */
 enum TutorialOtenkoMotion {
     TUTORIAL_OTENKO_MOTION_HOVER,               /* animation 0, bobbing in place */
@@ -83,6 +92,21 @@ enum TutorialOtenkoExpression {
 /* Where Otenko rests, in screen coordinates (the lower left of the text box in the demo). */
 #define TUTORIAL_OTENKO_REST_X 25
 #define TUTORIAL_OTENKO_REST_Y 102
+
+/* The name (message id) a command uses when it has to create Otenko itself: the key of the
+ * scene NPC Otenko_CreateFromScript (BB34). The title demo passes 9D13 to 5B01 instead. */
+#define TUTORIAL_OTENKO_DEFAULT_NAME 0xBB34
+
+/* Palette banks of Otenko's sprite (AnimData_SelectPaletteBank). Read from the code: NORMAL at
+ * every entrance, FADED after TutorialOtenkoPalette_BeginFade, GLOW in the glowing pose. */
+#define TUTORIAL_OTENKO_PALETTE_NORMAL 343
+#define TUTORIAL_OTENKO_PALETTE_FADED 344
+#define TUTORIAL_OTENKO_PALETTE_GLOW 346
+
+/* Songs, named from where they play (not listened to). */
+#define SE_TUTORIAL_OTENKO_APPEAR 286 /* appearing, and on activating a marker */
+#define SE_TUTORIAL_OTENKO_VANISH 287 /* turning into light */
+#define SE_TUTORIAL_OTENKO_CHIME 288  /* 12 frames after a marker, by day; SetExpression 12 */
 
 /* Script-call handles (completionScript, ...) are procedure ids passed to Script_Call. */
 

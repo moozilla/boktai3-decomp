@@ -10,41 +10,36 @@
 #include "engine/ram.h"
 #include "scene/collision/scene_body_api.h"
 #include "system/clock/sun_clock_state.h"
-// Like TutorialOtenko_PaletteFade (sequence 11 with TutorialOtenkoPalette_BeginFade) but also disables the actor shadow on entry
-
-// Provisional name: TutorialOtenkoPalette_BeginFade
-
 void AnimData_SelectPaletteBank(void *, s32);
 
 void TutorialOtenkoPalette_UpdateFade(struct TutorialOtenko *);
 
 void TutorialOtenkoPalette_UpdateFadeAndNotify(struct TutorialOtenko *);
 
-// Begin an actor palette transition; mode 2 also completes a waiting request.
+/* Start a 50-frame blend from palette 0 of Otenko's graphics to palette 1, shown through
+ * fadeOutput. In a move (PaletteFade) the end runs fadeScript as well. */
 
 void TutorialOtenkoPalette_BeginFade(struct TutorialOtenko *p)
 {
     p->fadeStep = 0;
     p->fadeLength = 50;
-    AnimData_SelectPaletteBank(p->figure.graphics.header, 344);
+    AnimData_SelectPaletteBank(p->figure.graphics.header, TUTORIAL_OTENKO_PALETTE_FADED);
     p->savedPalette = p->figure.graphics.palette;
     p->figure.graphics.palette = p->fadeOutput;
-    if (p->mode == 2)
+    if (p->mode == TUTORIAL_OTENKO_MODE_MOTION)
         p->paletteFn = TutorialOtenkoPalette_UpdateFadeAndNotify;
     else
         p->paletteFn = TutorialOtenkoPalette_UpdateFade;
 }
 
-// Provisional name: TutorialOtenkoPalette_UpdateFade
-
 s32 Div(s32, s32);
 
-// Set the phase and flag the state change; a controller leaving mode 3 for mode 3 keeps
-// its animation frame.
+/* Enter PHASE of the current mode; the handler sees entryPending on its next frame. Between two
+ * expressions the animation frame is kept, so the face changes without restarting the bob. */
 static inline void TutorialOtenko_EnterPhase(struct TutorialOtenko *otenko, u16 phase)
 {
     otenko->phase = phase;
-    if (otenko->oldMode == 3 && otenko->mode == 3) {
+    if (otenko->oldMode == TUTORIAL_OTENKO_MODE_EXPRESSION && otenko->mode == TUTORIAL_OTENKO_MODE_EXPRESSION) {
         otenko->savedFrame = otenko->figure.anim.index;
         otenko->savedTimer = otenko->figure.anim.elapsed;
     }
@@ -54,7 +49,7 @@ static inline void TutorialOtenko_EnterPhase(struct TutorialOtenko *otenko, u16 
     }
 }
 
-// Enter MODE at PHASE, keeping the previous mode, and flag the state change.
+/* Enter MODE at PHASE (enum TutorialOtenkoMode and its phase enum). */
 static inline void TutorialOtenko_SetState(struct TutorialOtenko *otenko, u32 mode, u16 phase)
 {
     otenko->oldMode = otenko->mode;
@@ -62,8 +57,7 @@ static inline void TutorialOtenko_SetState(struct TutorialOtenko *otenko, u32 mo
     TutorialOtenko_EnterPhase(otenko, phase);
 }
 
-// Interpolate the actor palette over fifty updates, then restore its asset palette.
-
+/* One frame of the blend; at the end keep the faded palette bank. */
 void TutorialOtenkoPalette_UpdateFade(struct TutorialOtenko *p)
 {
     s32 i;
@@ -84,17 +78,14 @@ void TutorialOtenkoPalette_UpdateFade(struct TutorialOtenko *p)
     }
     if (++p->fadeStep > p->fadeLength) {
         p->paletteFn = 0;
-        AnimData_SelectPaletteBank(p->figure.graphics.header, 344);
+        AnimData_SelectPaletteBank(p->figure.graphics.header, TUTORIAL_OTENKO_PALETTE_FADED);
         p->figure.graphics.palette = p->savedPalette;
     }
 }
 
-// Provisional name: TutorialOtenkoPalette_UpdateFadeAndNotify
-
 void Script_Call(u32, s32);
 
-// Interpolate the actor palette over fifty updates, then restore its asset palette.
-
+/* The same, and run fadeScript at the end. */
 void TutorialOtenkoPalette_UpdateFadeAndNotify(struct TutorialOtenko *p)
 {
     s32 i;
@@ -115,7 +106,7 @@ void TutorialOtenkoPalette_UpdateFadeAndNotify(struct TutorialOtenko *p)
     }
     if (++p->fadeStep > p->fadeLength) {
         p->paletteFn = 0;
-        AnimData_SelectPaletteBank(p->figure.graphics.header, 344);
+        AnimData_SelectPaletteBank(p->figure.graphics.header, TUTORIAL_OTENKO_PALETTE_FADED);
         p->figure.graphics.palette = p->savedPalette;
         if (p->fadeScript) {
             u32 handle = p->fadeScript;
@@ -125,11 +116,9 @@ void TutorialOtenkoPalette_UpdateFadeAndNotify(struct TutorialOtenko *p)
     }
 }
 
-// Provisional name: TutorialOtenkoPalette_BeginReverseFade
-
 void TutorialOtenkoPalette_UpdateReverseFade(struct TutorialOtenko *);
 
-// Begin the reverse palette transition and retain the normal asset palette.
+/* Start the blend backward (step 50 down to 0) from the faded palette bank. */
 
 void TutorialOtenkoPalette_BeginReverseFade(struct TutorialOtenko *p)
 {
@@ -137,9 +126,9 @@ void TutorialOtenkoPalette_BeginReverseFade(struct TutorialOtenko *p)
     s32 i;
     p->fadeStep = 50;
     p->fadeLength = 50;
-    AnimData_SelectPaletteBank(p->figure.graphics.header, 343);
+    AnimData_SelectPaletteBank(p->figure.graphics.header, TUTORIAL_OTENKO_PALETTE_NORMAL);
     p->savedPalette = p->figure.graphics.palette;
-    AnimData_SelectPaletteBank(p->figure.graphics.header, 344);
+    AnimData_SelectPaletteBank(p->figure.graphics.header, TUTORIAL_OTENKO_PALETTE_FADED);
     src = p->figure.graphics.palette;
     for (i = 0; i < 16; i++)
         p->fadeOutput[i] = src[i];
@@ -147,10 +136,7 @@ void TutorialOtenkoPalette_BeginReverseFade(struct TutorialOtenko *p)
     p->paletteFn = TutorialOtenkoPalette_UpdateReverseFade;
 }
 
-// Provisional name: TutorialOtenkoPalette_UpdateReverseFade
-
-// Interpolate the actor palette over fifty updates, then restore its asset palette.
-
+/* One frame of it; at the end restore the normal bank and signal (TUTORIAL_OTENKO_MOTION_SIGNAL). */
 void TutorialOtenkoPalette_UpdateReverseFade(struct TutorialOtenko *p)
 {
     s32 i;
@@ -171,13 +157,11 @@ void TutorialOtenkoPalette_UpdateReverseFade(struct TutorialOtenko *p)
     }
     if (--p->fadeStep < 0) {
         p->paletteFn = 0;
-        AnimData_SelectPaletteBank(p->figure.graphics.header, 343);
+        AnimData_SelectPaletteBank(p->figure.graphics.header, TUTORIAL_OTENKO_PALETTE_NORMAL);
         p->figure.graphics.palette = p->savedPalette;
-        TutorialOtenko_SetState(p, 2, 13);
+        TutorialOtenko_SetState(p, TUTORIAL_OTENKO_MODE_MOTION, TUTORIAL_OTENKO_MOTION_SIGNAL);
     }
 }
-
-// Provisional name: TutorialOtenko_ProjectAndClampToScreen
 
 struct Vec {
     s16 x, y, z;
@@ -203,7 +187,8 @@ static inline void screen(struct Vec *dst, struct ContactPosition *src)
     dst->z = z - gCameraOrigin[2];
 }
 
-// Project the actor into screen space and clamp it to the visible display.
+/* Turn Otenko's field position into a screen position (the isometric projection) clamped to
+ * the screen, and draw him in screen space from now on. */
 
 void TutorialOtenko_ProjectAndClampToScreen(struct TutorialOtenko *p)
 {
@@ -222,8 +207,6 @@ void TutorialOtenko_ProjectAndClampToScreen(struct TutorialOtenko *p)
     p->figure.sprite.position.y = pos.y;
     p->figure.sprite.position.z = 0;
 }
-
-// Provisional name: TutorialOtenkoMarker_TryActivate
 
 #include "system/game_state/game_state.h"
 #include "player/player.h"
@@ -303,11 +286,11 @@ void TutorialOtenkoMarker_TryActivate(struct TutorialOtenko *p, struct TutorialO
     p->completionScript = marker->completionScript;
     p->controlFlag = marker->state.controlFlag;
     if (marker->state.control & TUTORIAL_OTENKO_MARKER_SWITCH) {
-        TutorialOtenko_SetState(p, TUTORIAL_OTENKO_MODE_MARKERS, 3);
+        TutorialOtenko_SetState(p, TUTORIAL_OTENKO_MODE_MARKERS, TUTORIAL_OTENKO_MARKERS_SWITCHED);
         TutorialOtenkoMarker_SetCallback(marker, TutorialOtenkoMarker_Release);
         TutorialOtenko_SetControlFlag(p);
     } else {
-        TutorialOtenko_SetState(p, TUTORIAL_OTENKO_MODE_MARKERS, 2);
+        TutorialOtenko_SetState(p, TUTORIAL_OTENKO_MODE_MARKERS, TUTORIAL_OTENKO_MARKERS_AWAY);
         TutorialOtenkoMarker_SetCallback(marker, TutorialOtenkoMarker_DelayAppearance);
         TutorialOtenko_StartJingle(p);
     }
@@ -407,9 +390,10 @@ static inline s32 absolute(s32 x)
     return x < 0 ? -x : x;
 }
 
+/* scaleFn: grow two steps a frame to full size (127), then stop. The sprite's scale bytes are the
+ * fields DisplaySequenceSprite names palette and paletteVariant. */
 void TutorialOtenko_GrowToFullSize(struct TutorialOtenko *p)
 {
-    /* the sprite's scale bytes, which this struct names palette fields */
     s32 scaleX = (s8)p->figure.sprite.palette;
     s32 scaleY = (s8)p->figure.sprite.paletteVariant;
     scaleX += 2;
@@ -423,8 +407,8 @@ void TutorialOtenko_GrowToFullSize(struct TutorialOtenko *p)
     p->figure.sprite.paletteVariant = scaleY;
 }
 
-/* Tentative role: arm the idle animation transition at its resting position. */
-
+/* On entering a face: if Otenko is at the rest corner, start the idle wait (and grow to full size
+ * by day); elsewhere no idle step runs. */
 void TutorialOtenko_StartIdleWaitAtRest(struct TutorialOtenko *p)
 {
     if (p->figure.sprite.position.x == TUTORIAL_OTENKO_REST_X && p->figure.sprite.position.z == 0 &&
@@ -436,7 +420,7 @@ void TutorialOtenko_StartIdleWaitAtRest(struct TutorialOtenko *p)
             p->idleDelay = TUTORIAL_OTENKO_NIGHT_IDLE_DELAY;
         else
             p->idleDelay = TUTORIAL_OTENKO_DAY_IDLE_DELAY;
-        if (p->isDaytime && (s8)p->figure.sprite.palette != 127 && (p->figure.sprite.flags & 16))
+        if (p->isDaytime && (s8)p->figure.sprite.palette != 127 && (p->figure.sprite.flags & DISPLAY_SPRITE_SCREEN_SPACE))
             p->scaleFn = TutorialOtenko_GrowToFullSize;
     } else
         p->idleFn = 0;
@@ -450,7 +434,8 @@ static inline u32 Input_HeldOrPressed(void)
     return *(u32 *)&gPadState[0];
 }
 
-/* After the idle delay, remember the current phase so input can restore it. */
+/* idleFn at rest: any button restarts the wait; after idleDelay frames without one (30 seconds
+ * at night, 3 minutes by day) Otenko dozes, remembering his face. */
 void TutorialOtenko_WaitIdle(struct TutorialOtenko *p)
 {
     if (Input_HeldOrPressed()) {
@@ -465,7 +450,7 @@ void TutorialOtenko_WaitIdle(struct TutorialOtenko *p)
         if (p->animationDone) {
             p->woken = 0;
             p->savedPhase = p->phase;
-            TutorialOtenko_EnterPhase(p, 5);
+            TutorialOtenko_EnterPhase(p, TUTORIAL_OTENKO_EXPRESSION_DOZE);
             p->idleFn = TutorialOtenko_DozeUntilInput;
             p->figure.bobTimer = 0;
             p->restY = p->figure.sprite.position.y;
@@ -473,31 +458,15 @@ void TutorialOtenko_WaitIdle(struct TutorialOtenko *p)
     }
 }
 
-/* Tentative role: initialize and advance an animation with a previous-state callback.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
 void Anim_SetSequence(void *, u32, u32, u32, u32);
 
 void ActorShadow_Disable(void *);
-
-static inline u8 TakeApproachEntry(struct TutorialOtenko *p)
-{
-    s32 mask = 1;
-    u32 flags = p->entryPending;
-    if (flags & mask) {
-        mask = ~mask;
-        mask &= flags;
-        p->entryPending = mask;
-        p->animationDone = 0;
-        return 1;
-    }
-    return 0;
-}
 
 void Sound_PlaySong(s32);
 
 void ActorShadow_Enable(void *);
 
+/* idleFn while dozing: on a button, finish the current loop of the doze, then return to the face. */
 void TutorialOtenko_DozeUntilInput(struct TutorialOtenko *p)
 {
     if (Input_HeldOrPressed()) {
@@ -508,7 +477,7 @@ void TutorialOtenko_DozeUntilInput(struct TutorialOtenko *p)
         p->figure.sprite.position.y = p->restY - 1;
         p->timer = 0;
         p->idleFn = TutorialOtenko_WaitIdle;
-        TutorialOtenko_SetState(p, 3, p->savedPhase);
+        TutorialOtenko_SetState(p, TUTORIAL_OTENKO_MODE_EXPRESSION, p->savedPhase);
     }
 }
 
@@ -516,9 +485,10 @@ void Sound_PlaySong(s32);
 
 void TutorialOtenko_StartJingleDelay(struct TutorialOtenko *);
 
+/* A marker was activated: play the appear song and, through soundFn, the chime 12 frames later. */
 void TutorialOtenko_StartJingle(struct TutorialOtenko *p)
 {
-    Sound_PlaySong(0x11E);
+    Sound_PlaySong(SE_TUTORIAL_OTENKO_APPEAR);
     p->soundFn = TutorialOtenko_StartJingleDelay;
 }
 
@@ -530,15 +500,14 @@ void TutorialOtenko_StartJingleDelay(struct TutorialOtenko *p)
     p->soundFn = TutorialOtenko_UpdateJingleDelay;
 }
 
-/* Finish a delayed controller callback, selecting the time-of-day sound. */
-
+/* soundFn: after 12 frames play the chime by day; at night it only reads the clock. */
 void TutorialOtenko_UpdateJingleDelay(struct TutorialOtenko *p)
 {
     if (--p->jingleDelay == 0) {
         p->soundFn = 0;
         if ((u8)(gSunClock.phase - SUN_PHASE_POST_SUNRISE) <=
             SUN_PHASE_PRE_SUNSET - SUN_PHASE_POST_SUNRISE)
-            Sound_PlaySong(0x120);
+            Sound_PlaySong(SE_TUTORIAL_OTENKO_CHIME);
         else
             SunClock_GetBaseHour();
     }
@@ -546,92 +515,100 @@ void TutorialOtenko_UpdateJingleDelay(struct TutorialOtenko *p)
 
 struct TutorialOtenko *TutorialOtenko_GetOrCreate(u32, u32);
 
+/* Script command A99F. */
 void TutorialOtenko_SmileFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    TutorialOtenko_SetState(otenko, 3, 1);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_EXPRESSION, TUTORIAL_OTENKO_EXPRESSION_SMILE);
 }
 
+/* Script command 0447. */
 void TutorialOtenko_TalkFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    TutorialOtenko_SetState(otenko, 3, 2);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_EXPRESSION, TUTORIAL_OTENKO_EXPRESSION_TALK);
 }
 
+/* Script command 03CA. */
 void TutorialOtenko_GrinFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    TutorialOtenko_SetState(otenko, 3, 3);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_EXPRESSION, TUTORIAL_OTENKO_EXPRESSION_GRIN);
 }
 
+/* Script command 225B. */
 void TutorialOtenko_SternFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    TutorialOtenko_SetState(otenko, 3, 4);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_EXPRESSION, TUTORIAL_OTENKO_EXPRESSION_STERN);
 }
 
+/* Script command FA5D. */
 void TutorialOtenko_DozeFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    TutorialOtenko_SetState(otenko, 3, 5);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_EXPRESSION, TUTORIAL_OTENKO_EXPRESSION_DOZE);
 }
 
+/* Script command B838. */
 void TutorialOtenko_WorryFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    TutorialOtenko_SetState(otenko, 3, 6);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_EXPRESSION, TUTORIAL_OTENKO_EXPRESSION_WORRY);
 }
 
+/* Script command 667C. */
 void TutorialOtenko_DismayFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    TutorialOtenko_SetState(otenko, 3, 7);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_EXPRESSION, TUTORIAL_OTENKO_EXPRESSION_DISMAY);
 }
 
+/* Script command 3E17. */
 void TutorialOtenko_SurpriseFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    TutorialOtenko_SetState(otenko, 3, 8);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_EXPRESSION, TUTORIAL_OTENKO_EXPRESSION_SURPRISE);
 }
 
 /* Script command: configure the singleton animation controller. */
@@ -642,92 +619,91 @@ s32 Script_GetValue(void);
 
 s32 Script_GetKeywordValue(s32, s32);
 
+/* Script command AB9C: turn into light and hide ('p': clear script control after it); ignored
+ * while Otenko is hidden. */
 void TutorialOtenko_VanishFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0)
         return;
-    otenko->releaseControl = Script_GetKeywordValue(0x70, 0);
-    if (otenko->figure.sprite.flags & 1)
+    otenko->releaseControl = Script_GetKeywordValue('p', 0);
+    if (otenko->figure.sprite.flags & DISPLAY_SPRITE_HIDDEN)
         return;
-    TutorialOtenko_SetState(otenko, 3, 9);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_EXPRESSION, TUTORIAL_OTENKO_EXPRESSION_VANISH);
 }
-
-/* TutorialOtenko_SetExpression: Requests and saves the supplied phase with special cases for playing sound and clearing control */
 
 void ScriptUtility_ClearControlFlag(void);
 
+/* Set a face by number (the phase of TUTORIAL_OTENKO_MODE_EXPRESSION) and remember it for
+ * waking; 12 plays the chime and 14 clears script control instead. Not reached from the
+ * registry: no key or caller of it, GrowFromScript, ShrinkFromScript or FadeFromScript was found. */
 void TutorialOtenko_SetExpression(u32 phase)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
     if (phase == TUTORIAL_OTENKO_EXPRESSION_JINGLE) {
-        Sound_PlaySong(288);
+        Sound_PlaySong(SE_TUTORIAL_OTENKO_CHIME);
         return;
     }
     if (phase == TUTORIAL_OTENKO_EXPRESSION_RELEASE) {
         ScriptUtility_ClearControlFlag();
         return;
     }
-    TutorialOtenko_SetState(otenko, 3, (u16)phase);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_EXPRESSION, (u16)phase);
     otenko->savedPhase = otenko->phase;
 }
-
-/* TutorialOtenko_GrowFromScript: Ensures the controller exists and requests mode three phase ten with playback preservation */
 
 void TutorialOtenko_GrowFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    TutorialOtenko_SetState(otenko, 3, 10);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_EXPRESSION, TUTORIAL_OTENKO_EXPRESSION_GROW);
 }
-
-/* TutorialOtenko_ShrinkFromScript: Ensures the controller exists and requests mode three phase eleven with playback preservation */
 
 void TutorialOtenko_ShrinkFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    TutorialOtenko_SetState(otenko, 3, 11);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_EXPRESSION, TUTORIAL_OTENKO_EXPRESSION_SHRINK);
 }
-
-/* TutorialOtenko_FadeFromScript: Selects mode 3 phase 13 whose handler plays sequence 18 and invokes the completion script */
 
 void TutorialOtenko_FadeFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    TutorialOtenko_SetState(otenko, 3, 13);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_EXPRESSION, TUTORIAL_OTENKO_EXPRESSION_FADE);
 }
 
 /* Script command: configure the singleton animation controller. */
 
+/* Walk on the ground to 't' x,y,z (y raised by 160), default the player; 'd' final facing,
+ * 'p' completion script. */
 void TutorialOtenko_WalkToFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
     otenko->messageId = Script_GetValue();
-    if (Script_SeekToKeyword(0x74)) {
+    if (Script_SeekToKeyword('t')) {
         otenko->targetX = Script_GetValue();
         otenko->targetY = Script_GetValue() + 160;
         otenko->targetZ = Script_GetValue();
@@ -736,62 +712,66 @@ void TutorialOtenko_WalkToFromScript(void)
         otenko->targetY = otenko->owner->position.y + 160;
         otenko->targetZ = otenko->owner->position.z;
     }
-    otenko->targetFacing = Script_GetKeywordValue(0x64, -1);
-    otenko->completionScript = Script_GetKeywordValue(0x70, 0);
-    TutorialOtenko_SetState(otenko, 2, 10);
+    otenko->targetFacing = Script_GetKeywordValue('d', -1);
+    otenko->completionScript = Script_GetKeywordValue('p', 0);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MOTION, TUTORIAL_OTENKO_MOTION_WALK_TO_TARGET);
 }
 
 /* Script command: configure the singleton animation controller. */
 
+/* Fly in an arc to the rest corner ('u' picks the height, 'p' completion script). */
 void TutorialOtenko_FlyToRestFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
     otenko->messageId = Script_GetValue();
-    otenko->flyVariant = Script_GetKeywordValue(0x75, 0);
-    otenko->completionScript = Script_GetKeywordValue(0x70, 0);
+    otenko->flyVariant = Script_GetKeywordValue('u', 0);
+    otenko->completionScript = Script_GetKeywordValue('p', 0);
     TutorialOtenko_ProjectAndClampToScreen(otenko);
-    TutorialOtenko_SetState(otenko, 2, 8);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MOTION, TUTORIAL_OTENKO_MOTION_FLY_TO_REST);
 }
 
 /* Script command: configure the singleton animation controller. */
 
+/* Fly in a 32-frame arc to screen point 't' x,y ('p' completion script). The title demo uses
+ * it to send Otenko from (60,142) to (180,140) for the second page (measured). */
 void TutorialOtenko_FlyToFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    otenko->completionScript = Script_GetKeywordValue(0x70, 0);
-    if (Script_SeekToKeyword(0x74)) {
+    otenko->completionScript = Script_GetKeywordValue('p', 0);
+    if (Script_SeekToKeyword('t')) {
         otenko->targetX = Script_GetValue();
         otenko->targetY = Script_GetValue();
     } else {
         otenko->targetY = 0;
         otenko->targetX = 0;
     }
-    TutorialOtenko_SetState(otenko, 2, 9);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MOTION, TUTORIAL_OTENKO_MOTION_FLY_TO_POINT);
 }
 
 /* Script command: configure the singleton animation controller. */
 
+/* Hover facing 'd' (0-7; 5-7 are 3-1 mirrored). */
 void TutorialOtenko_HoverFacingFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
     otenko->messageId = Script_GetValue();
     {
-        u8 direction = Script_GetKeywordValue(0x64, 0);
+        u8 direction = Script_GetKeywordValue('d', 0);
         u32 flip = 0;
         direction &= 7;
         otenko->facing = direction;
@@ -803,57 +783,61 @@ void TutorialOtenko_HoverFacingFromScript(void)
         otenko->flip = flip;
     }
     Anim_SetSequence(&otenko->figure.anim, otenko->figure.animationTable, 0, otenko->directionRow, otenko->flip);
-    TutorialOtenko_SetState(otenko, 2, 0);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MOTION, TUTORIAL_OTENKO_MOTION_HOVER);
 }
 
+/* Script command 7F67: fade to the second palette ('p': script to run at the end). */
 void TutorialOtenko_PaletteFadeFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
     otenko->messageId = Script_GetValue();
-    TutorialOtenko_SetState(otenko, 2, 11);
-    otenko->fadeScript = Script_GetKeywordValue(0x70, 0);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MOTION, TUTORIAL_OTENKO_MOTION_PALETTE_FADE);
+    otenko->fadeScript = Script_GetKeywordValue('p', 0);
 }
 
+/* Script command 7F44: fade back to the normal palette, then signal ('p': script to run at the end). */
 void TutorialOtenko_PaletteFadeBackFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
     otenko->messageId = Script_GetValue();
-    TutorialOtenko_SetState(otenko, 2, 12);
-    otenko->fadeScript = Script_GetKeywordValue(0x70, 0);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MOTION, TUTORIAL_OTENKO_MOTION_PALETTE_FADE_BACK);
+    otenko->fadeScript = Script_GetKeywordValue('p', 0);
 }
 
+/* Script command A3B3. */
 void TutorialOtenko_HideFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    TutorialOtenko_SetState(otenko, 2, 7);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MOTION, TUTORIAL_OTENKO_MOTION_HIDE);
 }
 
 /* Script command: configure the singleton animation controller. */
 
+/* Show the glowing pose at 'p' x,y,z, default above the player. */
 void TutorialOtenko_GlowAtFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    if (Script_SeekToKeyword(0x70)) {
+    if (Script_SeekToKeyword('p')) {
         otenko->figure.sprite.position.x = Script_GetValue();
         otenko->figure.sprite.position.y = Script_GetValue();
         otenko->figure.sprite.position.z = Script_GetValue();
@@ -862,53 +846,58 @@ void TutorialOtenko_GlowAtFromScript(void)
         otenko->figure.sprite.position.y = otenko->owner->position.y + 160;
         otenko->figure.sprite.position.z = otenko->owner->position.z;
     }
-    TutorialOtenko_SetState(otenko, 2, 14);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MOTION, TUTORIAL_OTENKO_MOTION_GLOW);
 }
 
+/* Script command D169. */
 void TutorialOtenko_BurstFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    TutorialOtenko_SetState(otenko, 2, 15);
+    TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MOTION, TUTORIAL_OTENKO_MOTION_BURST);
 }
 
 struct TutorialOtenko *TutorialOtenko_GetOrCreate(u32, u32);
 
+/* Script command B50D. */
 u8 TutorialOtenko_GetFacingFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return 0;
     }
     return otenko->facing;
 }
 
+/* Script command 48B3. */
 void TutorialOtenko_SetPriorityFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    otenko->figure.sprite.priority = Script_GetKeywordValue(0x70, 0);
+    otenko->figure.sprite.priority = Script_GetKeywordValue('p', 0);
 }
 
+/* Script command 30A3: 'r': mirror the faces that follow (measured: 1 sets the sprite's mirror bit; the demo sets
+ * it before flying right and clears it before flying back). */
 void TutorialOtenko_SetMirroredFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     if (otenko == 0) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (otenko == 0)
             return;
     }
-    otenko->mirrored = Script_GetKeywordValue(0x72, 0);
+    otenko->mirrored = Script_GetKeywordValue('r', 0);
 }
 
 /* The callback of a marker no script has placed. */
@@ -983,10 +972,8 @@ void TutorialOtenkoMarker_Glow(struct TutorialOtenko *p, struct TutorialOtenkoMa
     }
 }
 
-/* Tentative role: initialize and advance a rotating animated effect.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
-static inline u8 take(struct TutorialOtenko *p)
+/* Consume entryPending: true on the first frame of a phase (and clear animationDone). */
+static inline u8 TutorialOtenko_TakeEntry(struct TutorialOtenko *p)
 {
     s32 mask = 1;
     u32 flags = p->entryPending;
@@ -1027,68 +1014,67 @@ static inline void TutorialOtenko_Bob(struct TutorialOtenko *p, struct TutorialO
     }
 }
 
+/* TUTORIAL_OTENKO_MOTION_HOVER: bob in place. */
 void TutorialOtenko_Hover(struct TutorialOtenko *p)
 {
-    take(p);
+    TutorialOtenko_TakeEntry(p);
     TutorialOtenko_Bob(p, &p->figure);
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
 }
 
-/* Tentative role: initialize and advance an animation with a previous-state callback.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* TUTORIAL_OTENKO_MOTION_APPEAR_IN_FIELD: play the appearing animation (1) at half size in the
+ * field, then hover with a shadow and run completionScript. */
 void TutorialOtenko_AppearInField(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 1;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 1, 0, p->entranceMirrored);
-        p->figure.sprite.flags &= ~1;
-        p->figure.sprite.flags &= ~16;
-        p->figure.sprite.flags &= ~32;
+        p->figure.sprite.flags &= ~DISPLAY_SPRITE_HIDDEN;
+        p->figure.sprite.flags &= ~DISPLAY_SPRITE_SCREEN_SPACE;
+        p->figure.sprite.flags &= ~DISPLAY_SPRITE_ALT_TILE_POOL;
         p->figure.sprite.paletteVariant = 64;
         p->figure.sprite.palette = 64;
         p->figure.sprite.position.y += 160;
         p->bodyPosition.y = p->figure.sprite.position.y;
-        Sound_PlaySong(286);
+        Sound_PlaySong(SE_TUTORIAL_OTENKO_APPEAR);
         TutorialOtenko_SetControlFlag(p);
-        AnimData_SelectPaletteBank(p->figure.graphics.header, 343);
+        AnimData_SelectPaletteBank(p->figure.graphics.header, TUTORIAL_OTENKO_PALETTE_NORMAL);
     }
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
     if (p->animationDone) {
         ActorShadow_Enable(p->figure.shadow);
-        TutorialOtenko_EnterPhase(p, 0);
+        TutorialOtenko_EnterPhase(p, TUTORIAL_OTENKO_MOTION_HOVER);
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 0, 4, 0);
         if (p->completionScript) {
-            u32 h = p->completionScript;
+            u32 script = p->completionScript;
             p->completionScript = 0;
-            Script_Call(h, 0);
+            Script_Call(script, 0);
         }
     }
 }
 
-/* Tentative role: initialize and advance an animation with a previous-state callback.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* TUTORIAL_OTENKO_MOTION_APPEAR_ON_SCREEN: appear at half size in screen space, aiming for the
+ * rest corner, then smile and run completionScript. */
 void TutorialOtenko_AppearOnScreen(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->targetX = TUTORIAL_OTENKO_REST_X;
         p->targetY = TUTORIAL_OTENKO_REST_Y;
         p->targetZ = 0;
         p->animation = 1;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 1, 0, p->entranceMirrored);
-        p->figure.sprite.flags &= ~1;
+        p->figure.sprite.flags &= ~DISPLAY_SPRITE_HIDDEN;
         p->figure.sprite.flags |= DISPLAY_SPRITE_SCREEN_SPACE | DISPLAY_SPRITE_ALT_TILE_POOL;
         p->figure.sprite.paletteVariant = 64;
         p->figure.sprite.palette = 64;
         ActorShadow_Disable(p->figure.shadow);
-        Sound_PlaySong(286);
+        Sound_PlaySong(SE_TUTORIAL_OTENKO_APPEAR);
         TutorialOtenko_SetControlFlag(p);
-        AnimData_SelectPaletteBank(p->figure.graphics.header, 343);
+        AnimData_SelectPaletteBank(p->figure.graphics.header, TUTORIAL_OTENKO_PALETTE_NORMAL);
     }
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
     if (p->animationDone) {
-        TutorialOtenko_SetState(p, 3, 1);
+        TutorialOtenko_SetState(p, TUTORIAL_OTENKO_MODE_EXPRESSION, TUTORIAL_OTENKO_EXPRESSION_SMILE);
         if (p->completionScript) {
             u32 handle = p->completionScript;
             p->completionScript = 0;
@@ -1097,47 +1083,43 @@ void TutorialOtenko_AppearOnScreen(struct TutorialOtenko *p)
     }
 }
 
-/* Tentative role: initialize and advance an animation with a previous-state callback.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* TUTORIAL_OTENKO_MOTION_APPEAR_AT_MARKER: appear on screen over the marker, then fly to rest. */
 void TutorialOtenko_AppearAtMarker(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->targetX = TUTORIAL_OTENKO_REST_X;
         p->targetY = TUTORIAL_OTENKO_REST_Y;
         p->targetZ = 0;
         p->animation = 1;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 1, 0, p->entranceMirrored);
         p->flyVariant = 0;
-        p->figure.sprite.flags &= ~1;
+        p->figure.sprite.flags &= ~DISPLAY_SPRITE_HIDDEN;
         p->figure.sprite.paletteVariant = 64;
         p->figure.sprite.palette = 64;
         TutorialOtenko_ProjectAndClampToScreen(p);
         p->figure.sprite.position.y += 8;
         p->bodyPosition.y = p->figure.sprite.position.y;
         ActorShadow_Disable(p->figure.shadow);
-        Sound_PlaySong(286);
+        Sound_PlaySong(SE_TUTORIAL_OTENKO_APPEAR);
         TutorialOtenko_SetControlFlag(p);
-        AnimData_SelectPaletteBank(p->figure.graphics.header, 343);
+        AnimData_SelectPaletteBank(p->figure.graphics.header, TUTORIAL_OTENKO_PALETTE_NORMAL);
     }
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
     if (p->animationDone)
-        TutorialOtenko_EnterPhase(p, 8);
+        TutorialOtenko_EnterPhase(p, TUTORIAL_OTENKO_MOTION_FLY_TO_REST);
 }
 
-/* Tentative role: initialize and advance an animation with a previous-state callback.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* TUTORIAL_OTENKO_MOTION_APPEAR_AT_MARKER_QUIETLY: the same without the song (the marker played it). */
 void TutorialOtenko_AppearAtMarkerQuietly(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->targetX = TUTORIAL_OTENKO_REST_X;
         p->targetY = TUTORIAL_OTENKO_REST_Y;
         p->targetZ = 0;
         p->animation = 1;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 1, 0, p->entranceMirrored);
         p->flyVariant = 0;
-        p->figure.sprite.flags &= ~1;
+        p->figure.sprite.flags &= ~DISPLAY_SPRITE_HIDDEN;
         p->figure.sprite.paletteVariant = 64;
         p->figure.sprite.palette = 64;
         TutorialOtenko_ProjectAndClampToScreen(p);
@@ -1145,30 +1127,28 @@ void TutorialOtenko_AppearAtMarkerQuietly(struct TutorialOtenko *p)
         p->bodyPosition.y = p->figure.sprite.position.y;
         ActorShadow_Disable(p->figure.shadow);
         TutorialOtenko_SetControlFlag(p);
-        AnimData_SelectPaletteBank(p->figure.graphics.header, 343);
+        AnimData_SelectPaletteBank(p->figure.graphics.header, TUTORIAL_OTENKO_PALETTE_NORMAL);
     }
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
     if (p->animationDone)
-        TutorialOtenko_EnterPhase(p, 8);
+        TutorialOtenko_EnterPhase(p, TUTORIAL_OTENKO_MOTION_FLY_TO_REST);
 }
 
-/* Tentative role: initialize and advance an animation with a previous-state callback.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* TUTORIAL_OTENKO_MOTION_SHOW_IN_FIELD: show at once at half size with a shadow and hover. */
 void TutorialOtenko_ShowInField(struct TutorialOtenko *p)
 {
-    if (take(p)) {
-        p->figure.sprite.flags &= ~1;
-        p->figure.sprite.flags &= ~16;
-        p->figure.sprite.flags &= ~32;
+    if (TutorialOtenko_TakeEntry(p)) {
+        p->figure.sprite.flags &= ~DISPLAY_SPRITE_HIDDEN;
+        p->figure.sprite.flags &= ~DISPLAY_SPRITE_SCREEN_SPACE;
+        p->figure.sprite.flags &= ~DISPLAY_SPRITE_ALT_TILE_POOL;
         p->figure.sprite.paletteVariant = 64;
         p->figure.sprite.palette = 64;
         p->figure.sprite.position.y += 160;
         p->bodyPosition.y = p->figure.sprite.position.y;
         ActorShadow_Enable(p->figure.shadow);
         TutorialOtenko_SetControlFlag(p);
-        AnimData_SelectPaletteBank(p->figure.graphics.header, 343);
-        TutorialOtenko_EnterPhase(p, 0);
+        AnimData_SelectPaletteBank(p->figure.graphics.header, TUTORIAL_OTENKO_PALETTE_NORMAL);
+        TutorialOtenko_EnterPhase(p, TUTORIAL_OTENKO_MOTION_HOVER);
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 0, 4, 0);
     }
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
@@ -1179,20 +1159,19 @@ void TutorialOtenko_ShowInField(struct TutorialOtenko *p)
     }
 }
 
-/* Tentative role: initialize and advance an animation with a previous-state callback.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* TUTORIAL_OTENKO_MOTION_SHOW_AT_REST: show at once full size in screen space and hover; the title
+ * demo starts with this (5B01 -s 5, measured). */
 void TutorialOtenko_ShowAtRest(struct TutorialOtenko *p)
 {
-    if (take(p)) {
-        p->figure.sprite.flags &= ~1;
+    if (TutorialOtenko_TakeEntry(p)) {
+        p->figure.sprite.flags &= ~DISPLAY_SPRITE_HIDDEN;
         p->figure.sprite.flags |= DISPLAY_SPRITE_SCREEN_SPACE | DISPLAY_SPRITE_ALT_TILE_POOL;
         p->figure.sprite.paletteVariant = 127;
         p->figure.sprite.palette = 127;
         ActorShadow_Disable(p->figure.shadow);
         TutorialOtenko_SetControlFlag(p);
-        AnimData_SelectPaletteBank(p->figure.graphics.header, 343);
-        TutorialOtenko_EnterPhase(p, 0);
+        AnimData_SelectPaletteBank(p->figure.graphics.header, TUTORIAL_OTENKO_PALETTE_NORMAL);
+        TutorialOtenko_EnterPhase(p, TUTORIAL_OTENKO_MOTION_HOVER);
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 0, 4, 0);
     }
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
@@ -1208,29 +1187,22 @@ static inline void TutorialOtenko_EnterHiddenState(struct TutorialOtenko *p)
     s32 i;
 
     p->figure.sprite.flags |= DISPLAY_SPRITE_HIDDEN;
-    TutorialOtenko_SetState(p, TUTORIAL_OTENKO_MODE_MARKERS, 2);
+    TutorialOtenko_SetState(p, TUTORIAL_OTENKO_MODE_MARKERS, TUTORIAL_OTENKO_MARKERS_AWAY);
     for (i = 0; i < 16; i++) {
         if (p->markers[i].state.control & TUTORIAL_OTENKO_MARKER_ACTIVE)
             TutorialOtenkoMarker_SetCallback(&p->markers[i], TutorialOtenkoMarker_WaitForPlayer);
     }
 }
 
-/* Tentative role: initialize and advance an animation with a previous-state callback.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* TUTORIAL_OTENKO_MOTION_HIDE: hide, release script control and wait at the markers. */
 void TutorialOtenko_Hide(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         ScriptUtility_ClearControlFlag();
         ActorShadow_Disable(p->figure.shadow);
         TutorialOtenko_EnterHiddenState(p);
     }
 }
-
-// Provisional name: TutorialOtenko_FlyToRest
-
-/* Tentative role: initialize and advance an animation with a previous-state callback.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
 
 extern s16 gSineTable[];
 
@@ -1257,9 +1229,11 @@ static inline void set_direction(s16 angle, u8 *directionOut, u8 *flipOut)
     }
 }
 
+/* TUTORIAL_OTENKO_MOTION_FLY_TO_REST: 32 frames along a sine-bowed line to the rest corner (y 102,
+ * or 92 by day and 75 at night for a marker with a fly variant), then smile. */
 void TutorialOtenko_FlyToRest(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->timer = 0;
         p->startX = p->figure.sprite.position.x;
         p->startY = p->figure.sprite.position.y;
@@ -1267,7 +1241,7 @@ void TutorialOtenko_FlyToRest(struct TutorialOtenko *p)
         p->animation = 0;
         p->bend = (p->frameCount & 1) ? 1 : -1;
         ActorShadow_Disable(p->figure.shadow);
-        if (p->isDaytime && (s8)p->figure.sprite.palette != 127 && (p->figure.sprite.flags & 16))
+        if (p->isDaytime && (s8)p->figure.sprite.palette != 127 && (p->figure.sprite.flags & DISPLAY_SPRITE_SCREEN_SPACE))
             p->scaleFn = TutorialOtenko_GrowToFullSize;
         if (!p->flyVariant) {
             p->targetX = TUTORIAL_OTENKO_REST_X;
@@ -1289,7 +1263,7 @@ void TutorialOtenko_FlyToRest(struct TutorialOtenko *p)
     if (p->timer++ > 31) {
         p->figure.sprite.position.x = p->targetX;
         p->figure.sprite.position.y = p->targetY;
-        TutorialOtenko_SetState(p, 3, 1);
+        TutorialOtenko_SetState(p, TUTORIAL_OTENKO_MODE_EXPRESSION, TUTORIAL_OTENKO_EXPRESSION_SMILE);
         if (p->completionScript) {
             u32 handle = p->completionScript;
             p->completionScript = 0;
@@ -1311,14 +1285,11 @@ void TutorialOtenko_FlyToRest(struct TutorialOtenko *p)
     }
 }
 
-// Provisional name: TutorialOtenko_FlyToPoint
-
-/* Tentative role: initialize and advance an animation with a previous-state callback.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* TUTORIAL_OTENKO_MOTION_FLY_TO_POINT: 32 frames along a bowed line to the target, then smile.
+ * Measured: from (60,142) to (180,140), x 63, 93, 123, 153, 172, 180 at 8-frame steps. */
 void TutorialOtenko_FlyToPoint(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->timer = 0;
         p->startX = p->figure.sprite.position.x;
         p->startY = p->figure.sprite.position.y;
@@ -1328,7 +1299,7 @@ void TutorialOtenko_FlyToPoint(struct TutorialOtenko *p)
         p->animation = 0;
         p->bend = (p->frameCount & 1) ? 1 : -1;
         ActorShadow_Disable(p->figure.shadow);
-        if ((s8)p->figure.sprite.palette != 127 && (p->figure.sprite.flags & 16))
+        if ((s8)p->figure.sprite.palette != 127 && (p->figure.sprite.flags & DISPLAY_SPRITE_SCREEN_SPACE))
             p->scaleFn = TutorialOtenko_GrowToFullSize;
     }
     p->heading = Math_Atan2(p->targetX - p->figure.sprite.position.x, p->targetY - p->figure.sprite.position.y);
@@ -1336,7 +1307,7 @@ void TutorialOtenko_FlyToPoint(struct TutorialOtenko *p)
     if (p->timer++ > 31) {
         p->figure.sprite.position.x = p->targetX;
         p->figure.sprite.position.y = p->targetY;
-        TutorialOtenko_SetState(p, 3, 1);
+        TutorialOtenko_SetState(p, TUTORIAL_OTENKO_MODE_EXPRESSION, TUTORIAL_OTENKO_EXPRESSION_SMILE);
         if (p->completionScript) {
             u32 handle = p->completionScript;
             p->completionScript = 0;
@@ -1387,7 +1358,7 @@ static inline s16 SetApproachDirection(s16 angle, u8 *directionOut, u8 *flipOut)
 static inline void FinishApproach(struct TutorialOtenko *p)
 {
     p->phase = 0;
-    if (p->oldMode == 3 && p->mode == 3) {
+    if (p->oldMode == TUTORIAL_OTENKO_MODE_EXPRESSION && p->mode == TUTORIAL_OTENKO_MODE_EXPRESSION) {
         p->savedFrame = p->figure.anim.index;
         p->savedTimer = p->figure.anim.elapsed;
     }
@@ -1402,7 +1373,9 @@ static inline void FinishApproach(struct TutorialOtenko *p)
     }
 }
 
-/* Advance the sprite toward its scripted position and settle into its final facing. */
+/* TUTORIAL_OTENKO_MOTION_WALK_TO_TARGET: walk toward the target in the 8-way walking animation
+ * (a 500th of a sine step a frame), rising or sinking 7 a frame to its height, then face
+ * targetFacing and run completionScript. */
 void TutorialOtenko_WalkToTarget(struct TutorialOtenko *p)
 {
     s32 dx, dz, adx, adz;
@@ -1411,7 +1384,7 @@ void TutorialOtenko_WalkToTarget(struct TutorialOtenko *p)
     dz = p->targetZ - p->figure.sprite.position.z;
     p->heading = Math_Atan2(dx, dz);
 
-    if (TakeApproachEntry(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 0;
         {
             s32 facing = SetApproachDirection(p->heading, &p->directionRow, &p->flip);
@@ -1484,12 +1457,10 @@ void TutorialOtenko_WalkToTarget(struct TutorialOtenko *p)
     }
 }
 
-/* Tentative role: initialize and advance an animation with a previous-state callback.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* TUTORIAL_OTENKO_MOTION_PALETTE_FADE: animation 11 while the palette fades. */
 void TutorialOtenko_PaletteFade(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 11;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 11, 0, 0);
         ActorShadow_Enable(p->figure.shadow);
@@ -1502,12 +1473,10 @@ void TutorialOtenko_PaletteFade(struct TutorialOtenko *p)
         p->figure.anim.index = 1;
 }
 
-/* Tentative role: initialize and advance an animation with a previous-state callback.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* TUTORIAL_OTENKO_MOTION_PALETTE_FADE_BACK: animation 19 while the palette fades back. */
 void TutorialOtenko_PaletteFadeBack(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 19;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 19, 0, 0);
         ActorShadow_Enable(p->figure.shadow);
@@ -1518,12 +1487,10 @@ void TutorialOtenko_PaletteFadeBack(struct TutorialOtenko *p)
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
 }
 
-/* Tentative role: initialize and advance an animation with a previous-state callback.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* TUTORIAL_OTENKO_MOTION_SIGNAL: animation 18; when it ends run fadeScript and hold its first frame. */
 void TutorialOtenko_Signal(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 18;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 18, 0, 0);
         ActorShadow_Enable(p->figure.shadow);
@@ -1542,22 +1509,18 @@ void TutorialOtenko_Signal(struct TutorialOtenko *p)
     }
 }
 
-/* Tentative role: initialize and advance an animation with a previous-state callback.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* TUTORIAL_OTENKO_MOTION_GLOW: animation 12 in the glow palette, drawn behind everything. */
 void TutorialOtenko_Glow(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 12;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 12, 0, 0);
-        AnimData_SelectPaletteBank(p->figure.graphics.header, 346);
+        AnimData_SelectPaletteBank(p->figure.graphics.header, TUTORIAL_OTENKO_PALETTE_GLOW);
         DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
         p->figure.sprite.priority = 3;
-        p->figure.sprite.flags &= ~1;
+        p->figure.sprite.flags &= ~DISPLAY_SPRITE_HIDDEN;
     }
 }
-
-/* Tentative role: Blink, emit a radial particle burst, and reset active child effects. */
 
 s32 Mod(s32, s32);
 
@@ -1565,22 +1528,24 @@ void ImpactBurst_EmitBurst(void *, s32, s32, s32, s32, s32, s32, s32);
 
 void ImpactParticleGroup_SpawnRadial(s32, s32, void *, s32, s32, s32, s32, s32, s32, s32, s32);
 
+/* TUTORIAL_OTENKO_MOTION_BURST: blink, each blink one frame quicker (15 down to 0), then a ring of
+ * bursts and particles, and hide. */
 void TutorialOtenko_BlinkAndBurst(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 13;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 13, 0, 0);
-        AnimData_SelectPaletteBank(p->figure.graphics.header, 346);
+        AnimData_SelectPaletteBank(p->figure.graphics.header, TUTORIAL_OTENKO_PALETTE_GLOW);
         DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
         p->blinkTimer = 0;
         p->blinkInterval = 15;
     }
     if (Mod(++p->blinkTimer, p->blinkInterval) == 0) {
         p->blinkTimer = 0;
-        if (p->figure.sprite.flags & 1)
-            p->figure.sprite.flags &= ~1;
+        if (p->figure.sprite.flags & DISPLAY_SPRITE_HIDDEN)
+            p->figure.sprite.flags &= ~DISPLAY_SPRITE_HIDDEN;
         else
-            p->figure.sprite.flags |= 1;
+            p->figure.sprite.flags |= DISPLAY_SPRITE_HIDDEN;
         if (--(*(u16 *)&p->blinkInterval) == 0) {
             s32 duration = 10;
             ImpactBurst_EmitBurst(&p->figure.sprite.position.x, 1, 512, 48, 8, 8, 8, 4);
@@ -1609,18 +1574,16 @@ void TutorialOtenko_BlinkAndBurst(struct TutorialOtenko *p)
     }
 }
 
-/* TutorialOtenko_ExpressionNone: Empty function in the animation state block; tentative no-op animation callback */
-
+/* TUTORIAL_OTENKO_EXPRESSION_NONE. */
 void TutorialOtenko_ExpressionNone(void)
 {
 }
 
-/* Tentative role: initialize and advance a rotating animated effect.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* Faces (TUTORIAL_OTENKO_MODE_EXPRESSION): on entry start animation phase + 1 where the last
+ * face left off and arm the idle wait; then run idleFn and bob. Smile is animation 2. */
 void TutorialOtenko_Smile(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 2;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 2, 0, p->mirrored);
         TutorialOtenko_RestorePlayback(p);
@@ -1633,12 +1596,9 @@ void TutorialOtenko_Smile(struct TutorialOtenko *p)
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
 }
 
-/* Tentative role: initialize and advance a rotating animated effect.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
 void TutorialOtenko_Talk(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 3;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 3, 0, p->mirrored);
         TutorialOtenko_RestorePlayback(p);
@@ -1651,12 +1611,9 @@ void TutorialOtenko_Talk(struct TutorialOtenko *p)
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
 }
 
-/* Tentative role: initialize and advance a rotating animated effect.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
 void TutorialOtenko_Grin(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 4;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 4, 0, p->mirrored);
         TutorialOtenko_RestorePlayback(p);
@@ -1669,12 +1626,9 @@ void TutorialOtenko_Grin(struct TutorialOtenko *p)
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
 }
 
-/* Tentative role: initialize and advance a rotating animated effect.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
 void TutorialOtenko_Stern(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 5;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 5, 0, p->mirrored);
         TutorialOtenko_RestorePlayback(p);
@@ -1686,9 +1640,6 @@ void TutorialOtenko_Stern(struct TutorialOtenko *p)
     TutorialOtenko_Bob(p, &p->figure);
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
 }
-
-/* Tentative role: initialize and advance a rotating animated effect.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
 
 static inline void rotate_v2(struct TutorialOtenko *p)
 {
@@ -1710,9 +1661,10 @@ static inline void rotate_v2(struct TutorialOtenko *p)
         p->figure.sprite.position.y += p->figure.bobStep;
 }
 
+/* The doze bobs slower: one pixel every fifth frame, up for frames 0, 1, 6, 7 of eight. */
 void TutorialOtenko_Doze(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 6;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 6, 0, p->mirrored);
         TutorialOtenko_RestorePlayback(p);
@@ -1724,12 +1676,9 @@ void TutorialOtenko_Doze(struct TutorialOtenko *p)
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
 }
 
-/* Tentative role: initialize and advance a rotating animated effect.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
 void TutorialOtenko_Worry(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 7;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 7, 0, p->mirrored);
         TutorialOtenko_RestorePlayback(p);
@@ -1742,12 +1691,9 @@ void TutorialOtenko_Worry(struct TutorialOtenko *p)
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
 }
 
-/* Tentative role: initialize and advance a rotating animated effect.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
 void TutorialOtenko_Dismay(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 8;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 8, 0, p->mirrored);
         TutorialOtenko_RestorePlayback(p);
@@ -1760,12 +1706,9 @@ void TutorialOtenko_Dismay(struct TutorialOtenko *p)
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
 }
 
-/* Tentative role: initialize and advance a rotating animated effect.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
 void TutorialOtenko_Surprise(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 9;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 9, 0, p->mirrored);
         TutorialOtenko_RestorePlayback(p);
@@ -1778,16 +1721,15 @@ void TutorialOtenko_Surprise(struct TutorialOtenko *p)
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
 }
 
-/* Tentative role: initialize and advance an animation with a previous-state callback.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* TUTORIAL_OTENKO_EXPRESSION_VANISH: animation 10 (Otenko becomes a ball of light, measured) with
+ * its song; then hide. */
 void TutorialOtenko_Vanish(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 10;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 10, 0, p->mirrored);
         ActorShadow_Disable(p->figure.shadow);
-        Sound_PlaySong(287);
+        Sound_PlaySong(SE_TUTORIAL_OTENKO_VANISH);
     }
     p->animationDone = DisplaySequence_StepSprite(&p->figure.sprite, &p->figure.anim);
     if (p->animationDone) {
@@ -1797,14 +1739,12 @@ void TutorialOtenko_Vanish(struct TutorialOtenko *p)
     }
 }
 
-/* Tentative role: initialize and advance a rotating animated effect.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* TUTORIAL_OTENKO_EXPRESSION_GROW: bob and scale up one step a frame to full size. */
 void TutorialOtenko_Grow(struct TutorialOtenko *p)
 {
     /* the sprite's scale bytes, which this struct names palette fields */
     s32 scaleX, scaleY;
-    if (take(p))
+    if (TutorialOtenko_TakeEntry(p))
         ActorShadow_Disable(p->figure.shadow);
     TutorialOtenko_Bob(p, &p->figure);
     scaleX = (s8)p->figure.sprite.palette;
@@ -1819,14 +1759,12 @@ void TutorialOtenko_Grow(struct TutorialOtenko *p)
     p->figure.sprite.paletteVariant = scaleY;
 }
 
-/* Tentative role: initialize and advance a rotating animated effect.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* TUTORIAL_OTENKO_EXPRESSION_SHRINK: bob and scale down one step a frame to half size (64). */
 void TutorialOtenko_Shrink(struct TutorialOtenko *p)
 {
     /* the sprite's scale bytes, which this struct names palette fields */
     s32 scaleX, scaleY;
-    if (take(p))
+    if (TutorialOtenko_TakeEntry(p))
         ActorShadow_Disable(p->figure.shadow);
     TutorialOtenko_Bob(p, &p->figure);
     scaleX = (s8)p->figure.sprite.palette;
@@ -1841,12 +1779,10 @@ void TutorialOtenko_Shrink(struct TutorialOtenko *p)
     p->figure.sprite.paletteVariant = scaleY;
 }
 
-/* Tentative role: initialize and advance an animation with a previous-state callback.
- * Cleanup: local flag, flip-mask, frame-factor and timer register hints. */
-
+/* TUTORIAL_OTENKO_EXPRESSION_FADE: animation 11 with the palette fade, holding its first frame. */
 void TutorialOtenko_FadeExpression(struct TutorialOtenko *p)
 {
-    if (take(p)) {
+    if (TutorialOtenko_TakeEntry(p)) {
         p->animation = 11;
         Anim_SetSequence(&p->figure.anim, p->figure.animationTable, 11, 0, p->mirrored);
         ActorShadow_Disable(p->figure.shadow);
@@ -1859,8 +1795,7 @@ void TutorialOtenko_FadeExpression(struct TutorialOtenko *p)
         p->figure.anim.index = 1;
 }
 
-/* TutorialOtenko_UpdateInactive: Empty handler provisionally interpreted as an inactive animation callback */
-
+/* TUTORIAL_OTENKO_MODE_INACTIVE. */
 void TutorialOtenko_UpdateInactive(void)
 {
 }
@@ -1953,6 +1888,7 @@ static void *sTutorialOtenkoExpressionHandlers[] = {
 
 s32 Callback_InvokeActor(void *, void *);
 
+/* TUTORIAL_OTENKO_MODE_EXPRESSION: run the face handler. */
 void TutorialOtenko_UpdateExpression(struct TutorialOtenko *p)
 {
     Callback_InvokeActor(p, sTutorialOtenkoExpressionHandlers[p->phase]);
@@ -2036,6 +1972,7 @@ s32 Region_FindContaining(void *);
  * Keywords: 't' type (0 plain, 1 glowing, 2 switch), 'r' orientation, 'A' control flag,
  * 'R' a terrain box or 'p' x,y,z for the spot, 'm' regions it shows in, 'C' completion script,
  * 'a' start script, 'u' fly variant. The marker sprite stands 60 units in front of the spot. */
+/* Script command A3AA. */
 void TutorialOtenko_PlaceMarkerFromScript(void)
 {
     struct Vec position;
@@ -2043,7 +1980,7 @@ void TutorialOtenko_PlaceMarkerFromScript(void)
     s32 i, j;
 
     if (!otenko) {
-        otenko = TutorialOtenko_GetOrCreate(0xBB34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
         if (!otenko)
             return;
     }
@@ -2060,20 +1997,20 @@ void TutorialOtenko_PlaceMarkerFromScript(void)
         switch (Script_GetKeywordValue('t', 0)) {
             case 0:
                 state->paletteBank = 104;
-                TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MARKERS, 1);
+                TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MARKERS, TUTORIAL_OTENKO_MARKERS_PLACED);
                 TutorialOtenkoMarker_SetCallback(marker, TutorialOtenkoMarker_WaitForPlayer);
                 break;
             case 1:
                 state->control |= TUTORIAL_OTENKO_MARKER_GLOWING;
                 state->paletteBank = 104;
-                TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MARKERS, 4);
+                TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MARKERS, TUTORIAL_OTENKO_MARKERS_GLOWING);
                 TutorialOtenkoMarker_SetCallback(marker, TutorialOtenkoMarker_Glow);
                 break;
             case 2:
                 state->control |= TUTORIAL_OTENKO_MARKER_SWITCH;
                 state->paletteBank = 107;
                 marker->sprite.frame = 1;
-                TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MARKERS, 1);
+                TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MARKERS, TUTORIAL_OTENKO_MARKERS_PLACED);
                 TutorialOtenkoMarker_SetCallback(marker, TutorialOtenkoMarker_WaitForPlayer);
                 break;
         }
@@ -2143,22 +2080,24 @@ void TutorialOtenko_PlaceMarkerFromScript(void)
     }
 }
 
-// Provisional name: TutorialOtenko_SetupFromScript
-
+/* Script command 5B01: place and start Otenko. Positional: his name (message id). Keywords:
+ * 'r' mirror the entrance, 'A' control flag, 'p' x,y,z (default the player), 'c' completion
+ * script, 's' entrance: 0 none, 1 appear in field, 2 appear on screen, 3 appear at marker,
+ * 4 show in field, 5 show at rest. The title demo: -p 60,140,0 -s 5 (measured). */
 void TutorialOtenko_SetupFromScript(void)
 {
     struct TutorialOtenko *otenko = gTutorialOtenko;
     struct DisplaySequenceSprite *obj;
     if (!otenko)
-        otenko = TutorialOtenko_GetOrCreate(0xbb34, 0);
+        otenko = TutorialOtenko_GetOrCreate(TUTORIAL_OTENKO_DEFAULT_NAME, 0);
     obj = &otenko->figure.sprite;
-    AnimData_SelectPaletteBank(otenko->figure.graphics.header, 343);
+    AnimData_SelectPaletteBank(otenko->figure.graphics.header, TUTORIAL_OTENKO_PALETTE_NORMAL);
     otenko->figure.sprite.priority = 0;
     otenko->mirrored = 0;
     otenko->messageId = Script_GetValue();
-    otenko->entranceMirrored = Script_GetKeywordValue(0x72, 0);
-    otenko->controlFlag = Script_GetKeywordValue(0x41, 0);
-    if (Script_SeekToKeyword(0x70)) {
+    otenko->entranceMirrored = Script_GetKeywordValue('r', 0);
+    otenko->controlFlag = Script_GetKeywordValue('A', 0);
+    if (Script_SeekToKeyword('p')) {
         obj->position.x = otenko->bodyPosition.x = Script_GetValue();
         obj->position.y = otenko->bodyPosition.y = Script_GetValue();
         obj->position.z = otenko->bodyPosition.z = Script_GetValue();
@@ -2167,34 +2106,34 @@ void TutorialOtenko_SetupFromScript(void)
         obj->position.y = otenko->bodyPosition.y = otenko->owner->position.y;
         obj->position.z = otenko->bodyPosition.z = otenko->owner->position.z;
     }
-    if (Script_SeekToKeyword(0x63))
+    if (Script_SeekToKeyword('c'))
         otenko->completionScript = (void *)Script_GetValue();
-    otenko->entrance = Script_GetKeywordValue(0x73, 0);
+    otenko->entrance = Script_GetKeywordValue('s', 0);
     if (gSunClock.phase != SUN_PHASE_NIGHT && gSunClock.phase != SUN_PHASE_PRE_SUNRISE &&
         gSunClock.phase != SUN_PHASE_POST_SUNSET)
         otenko->isDaytime = 1;
     else
         otenko->isDaytime = 0;
     ActorShadow_Disable(otenko->figure.shadow);
-    otenko->figure.sprite.flags |= 1;
+    otenko->figure.sprite.flags |= DISPLAY_SPRITE_HIDDEN;
     switch (otenko->entrance) {
         case 0:
-            TutorialOtenko_SetState(otenko, 0, 0);
+            TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_INACTIVE, 0);
             break;
         case 1:
-            TutorialOtenko_SetState(otenko, 2, 1);
+            TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MOTION, TUTORIAL_OTENKO_MOTION_APPEAR_IN_FIELD);
             break;
         case 2:
-            TutorialOtenko_SetState(otenko, 2, 2);
+            TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MOTION, TUTORIAL_OTENKO_MOTION_APPEAR_ON_SCREEN);
             break;
         case 3:
-            TutorialOtenko_SetState(otenko, 2, 3);
+            TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MOTION, TUTORIAL_OTENKO_MOTION_APPEAR_AT_MARKER);
             break;
         case 4:
-            TutorialOtenko_SetState(otenko, 2, 5);
+            TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MOTION, TUTORIAL_OTENKO_MOTION_SHOW_IN_FIELD);
             break;
         case 5:
-            TutorialOtenko_SetState(otenko, 2, 6);
+            TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MOTION, TUTORIAL_OTENKO_MOTION_SHOW_AT_REST);
             break;
     }
 }
@@ -2223,17 +2162,18 @@ static inline void TutorialOtenkoMarker_Init(TutorialOtenkoMarkerFn callback,
     child->state.control |= 1;
 }
 
-/* Initialize the singleton controller, its palette banks and child sprites. */
-s32 TutorialOtenko_Init(void *arg0)
+/* Task init: link gTutorialOtenko, load the sprite (97D3) and animation table (922E), copy the
+ * two palettes for fading, hide the sixteen markers, aim at the rest corner. */
+s32 TutorialOtenko_Init(void *task)
 {
-    struct TutorialOtenko *p = arg0;
+    struct TutorialOtenko *p = task;
     struct DisplaySequenceSprite *obj;
     void *shadow;
     const u16 *palette, *src;
     u16 *dst;
     s32 i;
     u32 mask;
-    gTutorialOtenko = arg0;
+    gTutorialOtenko = task;
     p->owner = gPlayers[0];
     obj = &p->figure.sprite;
     ActorInit_InitMainSprite(p, obj);
@@ -2298,12 +2238,11 @@ s32 TutorialOtenko_Init(void *arg0)
     return 0;
 }
 
+/* Script command 184D. */
 void TutorialOtenko_RemoveFromScript(void)
 {
     Task_Kill(gTutorialOtenko);
 }
-
-/* Create the singleton animated controller and install its task callbacks. */
 
 struct TutorialOtenko *Task_Create(u32, u32);
 
@@ -2311,6 +2250,8 @@ void Task_SetCallbacks(void *, void (*)(void *), void (*)(void *));
 
 s32 TutorialOtenko_Init(void *);
 
+/* Script command 8AAB (and every command when Otenko is missing): return Otenko, creating the
+ * task with MESSAGE_ID as his name if there is none. */
 struct TutorialOtenko *TutorialOtenko_GetOrCreate(u32 resource, u32 unused)
 {
     struct TutorialOtenko *p;
@@ -2330,25 +2271,26 @@ struct TutorialOtenko *TutorialOtenko_GetOrCreate(u32 resource, u32 unused)
 
 s32 SunClock_GetPhase(void);
 
+/* 0 by day (post-sunrise to pre-sunset), 1 at night and dawn and dusk, -1 otherwise. */
 s32 TimeDisplay_GetLightPhaseGroup(void)
 {
-    s32 r;
+    s32 group;
     switch (SunClock_GetPhase()) {
-        case 1:
-        case 2:
-        case 3:
-            r = 0;
+        case SUN_PHASE_POST_SUNRISE:
+        case SUN_PHASE_DAY:
+        case SUN_PHASE_PRE_SUNSET:
+            group = 0;
             break;
-        case 0:
-        case 4:
-        case 5:
-            r = 1;
+        case SUN_PHASE_PRE_SUNRISE:
+        case SUN_PHASE_POST_SUNSET:
+        case SUN_PHASE_NIGHT:
+            group = 1;
             break;
         default:
-            r = -1;
+            group = -1;
             break;
     }
-    return r;
+    return group;
 }
 
 u32 SunClock_GetPackedDate(void);
@@ -2357,11 +2299,11 @@ void Clock_UnpackDate(u32 *, u32 *, u32 *, u32);
 
 u32 TimeDisplay_GetCurrentMonth(void)
 {
-    u32 a;
-    u32 b;
-    u32 c;
-    Clock_UnpackDate(&a, &b, &c, SunClock_GetPackedDate());
-    return b;
+    u32 year;
+    u32 month;
+    u32 day;
+    Clock_UnpackDate(&year, &month, &day, SunClock_GetPackedDate());
+    return month;
 }
 
 /* Initialize the controller's background layers and palette. */
