@@ -3,9 +3,9 @@
 
 void System_ShutdownAndSoftReset(void);
 
-void SceneLifecycle_RequestRestart(u32 a)
+void SceneLifecycle_RequestRestart(u32 softReset)
 {
-    if (a == 0)
+    if (softReset == 0)
         gSceneTransitionFlags = 0x140;
     else
         System_ShutdownAndSoftReset();
