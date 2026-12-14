@@ -597,10 +597,13 @@ void Spider_UpdateProbeNavigation(struct ChaseActor *actor)
         return;
     speed = Callback_InvokeActor(actor, actor->base.animationQuery.opaque);
     scale = SceneActorChase_PrepareAnimationScale(actor, 0xA02F);
-    if (!actor->base.drawableKind)
-        Anim_SetDurationScale(actor->base.drawable + 0x48, *scale);
-    else
-        Anim_SetFrameDurationScale(actor->base.drawable + 0x20, *scale);
+    if (!actor->base.drawableKind) {
+        struct SceneActorAnimationSequenceDrawable *drawable = actor->base.drawable;
+        Anim_SetDurationScale(&drawable->sequence, *scale);
+    } else {
+        struct SceneActorAnimationTileDrawable *drawable = actor->base.drawable;
+        Anim_SetFrameDurationScale(&drawable->tile, *scale);
+    }
     if (!GetFlags(actor, 0x4000, &flags) &&
         !Spider_HasFlag(actor->base.context, SPIDER_TETHER_PENDING))
         Spider_UpdateWanderGoal(actor);
@@ -804,35 +807,41 @@ void Spider_InstallBehaviorTables(struct ChaseActor *actor)
     actor->base.withdrawnCallbacks = sSpiderCallbacks294;
 }
 
-struct Z {
-    struct PackedCentipedeHalfwords a, b;
+union SpiderColliderVector {
+    struct ContactPackedVector vector;
+    u32 words[2];
 };
 
-void SceneActorCollision_InitBodyWithFlags(u8 *, struct Z *, struct Z *, void (*)(void), u8 *, u32);
+void SceneActorCollision_InitBodyWithFlags(struct ChaseActor *, void *, void *, void (*)(void),
+                                           void *, u32);
 
-void SceneActorCollision_InitAttack(u8 *, struct Z *, struct Z *, void (*)(void), u32, u8 *);
+void SceneActorCollision_InitAttack(struct ChaseActor *, void *, void *, void (*)(void), u32,
+                                    void *);
 
 void Spider_OnBodyContact(struct ContactCollider *source, struct ContactCollider *body,
                           struct RoomActor *actor);
 
 void Spider_OnAttackCollision(u8 *, struct ContactCollider *, struct ChaseActor *);
 
-void Spider_InitColliders(u8 *p)
+/* Body box 0xA0 x 0x80 x 0xA0 raised 0x80 (contact flags 0x510B); attack box 0x40 x 0x64 x 0x40
+ * at the same height. */
+void Spider_InitColliders(struct ChaseActor *actor)
 {
-    struct Z s1, s2, s3, s4;
-    s1.a.lo = 0xa0;
-    s1.a.hi = 0x80;
-    s1.b.lo = 0xa0;
-    *(u32 *)&s2.a = 0x800000;
-    *(u32 *)&s2.b &= 0xFFFF0000;
-    SceneActorCollision_InitBodyWithFlags(p, &s1, &s2, Spider_OnBodyContact, p,
-                                          0x510B);
-    s3.a.lo = 0x40;
-    s3.a.hi = 0x64;
-    s3.b.lo = 0x40;
-    *(u32 *)&s4.a = 0x800000;
-    *(u32 *)&s4.b &= 0xFFFF0000;
-    SceneActorCollision_InitAttack(p, &s3, &s4, Spider_OnAttackCollision, 0, p);
+    union SpiderColliderVector bounds, offset, attackBounds, attackOffset;
+    bounds.vector.x = 0xA0;
+    bounds.vector.y = 0x80;
+    bounds.vector.z = 0xA0;
+    offset.words[0] = 0x800000;
+    offset.vector.z = 0;
+    SceneActorCollision_InitBodyWithFlags(actor, &bounds, &offset, (void *)Spider_OnBodyContact,
+                                          actor, 0x510B);
+    attackBounds.vector.x = 0x40;
+    attackBounds.vector.y = 0x64;
+    attackBounds.vector.z = 0x40;
+    attackOffset.words[0] = 0x800000;
+    attackOffset.vector.z = 0;
+    SceneActorCollision_InitAttack(actor, &attackBounds, &attackOffset,
+                                   (void *)Spider_OnAttackCollision, 0, actor);
 }
 
 /* Spider_ResetRoute: tentative */
@@ -1433,7 +1442,7 @@ void Spider_UpdateHitKnockback(struct ChaseActor *a, s32 frame);
 
 void Spider_OnActionEvent(void);
 
-void Spider_InitColliders(u8 *p);
+void Spider_InitColliders(struct ChaseActor *actor);
 
 void Spider_InstallBehaviorTables(struct ChaseActor *actor);
 
@@ -1472,18 +1481,18 @@ static void (*sSpiderScriptCommands[])() = {
     Spider_BeginPlayerPursuit,
 };
 
-static inline void MonsterInit_EnableInitialFlags(struct ChaseActor *arg0)
+static inline void MonsterInit_EnableInitialFlags(struct ChaseActor *actor)
 {
-    MonsterInit_SetTargetingFlags(&arg0->base.tracking, 1);
-    MonsterInit_SetBehaviorFlags(arg0, 0x400000);
-    MonsterInit_SetStatusFlags(arg0, 8);
+    MonsterInit_SetTargetingFlags(&actor->base.tracking, 1);
+    MonsterInit_SetBehaviorFlags(actor, 0x400000);
+    MonsterInit_SetStatusFlags(actor, 8);
 }
 
-static inline void MonsterInit_InstallCompletionCallbacks(struct ChaseActor *arg0)
+static inline void MonsterInit_InstallCompletionCallbacks(struct ChaseActor *actor)
 {
-    arg0->base.onMessage = SceneActorScript_OnCommand;
-    arg0->base.update = (SceneActorResultCallback)Spider_OnSecondaryUpdate;
-    arg0->base.destroy = (SceneActorResultCallback)Spider_Destroy;
+    actor->base.onMessage = SceneActorScript_OnCommand;
+    actor->base.update = (SceneActorResultCallback)Spider_OnSecondaryUpdate;
+    actor->base.destroy = (SceneActorResultCallback)Spider_Destroy;
 }
 
 static inline void Spider_InstallContact(struct ChaseActor *actor,
@@ -1499,17 +1508,20 @@ static inline void Spider_InstallContact(struct ChaseActor *actor,
                                           Spider_WatchForPlayerAhead);
 }
 
+/* Creation: keyword 'f' hangs the spider that high to drop (Spider_UpdateDrop), 'T' lets world
+ * flag 0x20 slow it (Spider_UpdateLightSlowdown), 'S' hides it. Palette variant 0 only retreats
+ * from a nearby player; the others also shoot from range (Spider_WatchForPlayerAhead). */
 s32 Spider_Init(void *object)
 {
-    struct Spider *arg0 = object;
+    struct Spider *spider = object;
     struct ChaseActor *actor = object;
-    struct SceneActorChaseGroup *group = &arg0->chase.group;
+    struct SceneActorChaseGroup *group = &spider->chase.group;
     u32 zero; // concession-ok(const-local): CpuSet reads this source word for a fixed position fill.
-    struct ContactPosition tmp;
-    u32 flag;
-    s32 extra;
+    struct ContactPosition origin;
+    u32 deferred;
+    s32 dropHeight;
 
-    arg0->flags = 0;
+    spider->flags = 0;
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 1);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_SPIDER);
     Spider_InitProfile(actor);
@@ -1527,16 +1539,16 @@ s32 Spider_Init(void *object)
         actor->base.drawable = Heap_Alloc(0x80);
         Memory_Clear(actor->base.drawable, 0x80);
         heap = MonsterInit_Drawable(actor);
-        MonsterInit_ClearPosition(&zero, &tmp);
-        MonsterInit_InitializeWidget(heap, 0xCB05, 0x528F, &tmp);
+        MonsterInit_ClearPosition(&zero, &origin);
+        MonsterInit_InitializeWidget(heap, 0xCB05, 0x528F, &origin);
         actor->base.animationIndex = 0xFF;
     }
     MonsterInit_InitializePursuitBody(actor, &zero);
     MonsterInit_ReadPalette(actor, 0xC8, 0x192);
     Spider_InitColliders(actor);
-    extra = Script_GetKeywordValue(0x66, 0);
-    if (Script_GetKeywordValue(0x54, 0))
-        arg0->flags |= SPIDER_SLOWDOWN_ENABLED;
+    dropHeight = Script_GetKeywordValue('f', 0);
+    if (Script_GetKeywordValue('T', 0))
+        spider->flags |= SPIDER_SLOWDOWN_ENABLED;
     MonsterInit_InstallAnimationCallbacks(
         actor, Spider_OnUpdate, Spider_GetAnimationEvent, Spider_OnTurn,
         Spider_OnWalk, Spider_OnStand, Spider_OnActionEvent,
@@ -1544,7 +1556,7 @@ s32 Spider_Init(void *object)
         Spider_RetreatFromSpotted, SceneActorReaction_ResolvePlacementDamage,
         Spider_OnHit);
     MonsterInit_InitializeGroupWithBounds(
-        group, &arg0->routeProbe, &arg0->destination, Spider_OnSecondaryColliderContact, 0,
+        group, &spider->routeProbe, &spider->destination, Spider_OnSecondaryColliderContact, 0,
         SceneActorReaction_BeginTargetRecovery, 0, 1, &actor->base.body);
     SceneActorMovement_ResolveRoutePosition(actor);
     MonsterInit_SetRouteReset(actor, Spider_ResetRoute);
@@ -1553,41 +1565,42 @@ s32 Spider_Init(void *object)
     MonsterInit_EnableInitialFlags(actor);
     SceneActorTerrain_ReadScriptParameters(actor);
     MonsterInit_ReadInitialMode(actor);
-    flag = 0;
+    deferred = 0;
     if (MonsterInit_TestMotionFlags(actor, 4)) {
         MonsterInit_SetStatusFlags(actor, 0x2000);
-        flag = 1;
+        deferred = 1;
     }
-    if (flag != 1) {
+    if (deferred != 1) {
         MonsterInit_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 0);
         SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), SPIDER_CONTROL_STANDING);
     }
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
-    if (Script_GetKeywordValue(0x53, 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
+    if (Script_GetKeywordValue('S', 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
     SceneActorAnimation_SelectDirectionalEntry(actor, SPIDER_ANIM_IDLE);
     if (MonsterInit_GetDrawableKind(actor) == 0)
         DisplaySequence_Step(actor->base.drawable);
     else
-        Anim_Step(actor->base.drawable + 0x20, actor->base.drawable);
+        Anim_Step(&((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile,
+                  actor->base.drawable);
     MonsterInit_ClearReceiver(actor);
     SceneActorBehavior_InstallCallbackTables(actor);
     Spider_InstallBehaviorTables(actor);
-    if (extra != 0) {
-        actor->base.heightOffset = extra;
+    if (dropHeight != 0) {
+        actor->base.heightOffset = dropHeight;
         actor->base.bounceTenths = 2;
         SceneActorChase_SetControl(actor, Spider_UpdateDrop, SPIDER_CONTROL_DROP);
         MonsterInit_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         ScaledShadow_Initialize(&((struct SpiderShadows *)actor->base.shadow)->scaled, &actor->base.body.position, 0x40, 0x10, 0x60,
                                 0x64, 0xA00, 1, 5, 1, 0);
-        arg0->flags |= SPIDER_HIDDEN;
+        spider->flags |= SPIDER_HIDDEN;
     } else {
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, SPIDER_CONTROL_DELAYED_RESTORE);
-        SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, SPIDER_BEHAVIOR_NAVIGATE, 0x3C);
+        SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, SPIDER_BEHAVIOR_NAVIGATE, 60);
     }
-    arg0->coffinTimer = 300;
+    spider->coffinTimer = 300;
     MonsterInit_SaveControl(MonsterInit_SavedControlOf(actor), actor);
     MonsterInit_InstallCompletionCallbacks(actor);
     if (!SceneActorRegistry_LinkActor(actor))
