@@ -4,7 +4,7 @@
 void VanargandCombat_InitializeCollider(struct PairedSceneHalf *, s32, s32, s32);
 
 void PairedSceneActor_InitHalves(struct VanargandAttackPair *pair, s32 angle, s32 scale,
-                                 s32 maxHealth, s32 power, s32 force, s32 value, s32 strengthShift,
+                                 s32 maxHealth, s32 power, s32 force, s32 value, s32 damageShift,
                                  s32 fieldB0)
 {
     s32 i;
@@ -17,8 +17,8 @@ void PairedSceneActor_InitHalves(struct VanargandAttackPair *pair, s32 angle, s3
         pair->halves[i].scale = scale;
         pair->halves[i].active = power;
         VanargandCombat_InitializeCollider(&pair->halves[i], power, force, value);
-        pair->halves[i].field188 = strengthShift;
+        pair->halves[i].damageShift = damageShift;
         pair->halves[i].maxHealth = maxHealth;
-        pair->halves[i].fieldB0 = fieldB0;
+        pair->halves[i].burstKind = fieldB0;
     }
 }

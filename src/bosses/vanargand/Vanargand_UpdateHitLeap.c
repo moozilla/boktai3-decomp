@@ -48,8 +48,8 @@ void Vanargand_UpdateHitLeap(struct VanargandPairAttack *p, s32 frame)
         self->delay = 8;
         pair = self->pair;
         alpha = 0xA0;
-        pair->halves[0].field187 = 0xA0;
-        self->pair->halves[1].field187 = alpha;
+        pair->halves[0].hitBearing = 0xA0;
+        self->pair->halves[1].hitBearing = alpha;
         PairedSceneActor_ApplyToSelectedHalves(self->pair, 3, 0x16);
     }
     MotionTrack_Update(&self->track);
