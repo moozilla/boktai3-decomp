@@ -638,7 +638,7 @@
   {
    "notShown": [
     "SceneActorPlacement_EmitTimedParticles",
-    "Spider_SelectIdleAnimation"
+    "Spider_OnStand"
    ]
   }
  ],
@@ -1401,7 +1401,7 @@
     "SceneColliderEffect_SpawnAimedSprite",
     "SceneColliderEffect_UpdateFallingSprite",
     "SlotRegistry_RemoveSprite",
-    "Spider_WaitForContactWindup",
+    "Spider_WaitForShot",
     "SpriteDrop_OnDeactivate"
    ]
   }

@@ -76,7 +76,7 @@ static inline u32 TestFlag(struct SceneActorBehaviorContactView *s, u32 mask)
     return s->flags & mask;
 }
 
-void SceneActorContact_ApplyWithinBounds(struct SceneActorBehaviorContactView *source,
+void Spider_OnBodyContact(struct SceneActorBehaviorContactView *source,
                                          struct SceneActorBehaviorContactView *destination,
                                          struct RoomActor *actor)
 {
@@ -111,13 +111,13 @@ void SceneActorContact_ApplyWithinBounds(struct SceneActorBehaviorContactView *s
 
 void SceneActorAnimation_SelectDirectionalEntry(struct RoomActor *, s32);
 
-void Spider_SelectActiveAnimation(struct RoomActor *actor)
+void Spider_OnWalk(struct RoomActor *actor)
 {
     SceneActorControl_TakeFlag(&actor->controlEntered);
     SceneActorAnimation_SelectDirectionalEntry(actor, 1);
 }
 
-void Spider_SelectIdleAnimation(struct RoomActor *actor)
+void Spider_OnStand(struct RoomActor *actor)
 {
     SceneActorControl_TakeFlag(&actor->controlEntered);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
@@ -172,7 +172,7 @@ static inline u16 Spider_ReadCardinal(u8 direction)
     return ((direction + 0x60) >> 6) & 3;
 }
 
-void Spider_AdvanceTurnAnimation(struct ChaseActor *actor)
+void Spider_OnTurn(struct ChaseActor *actor)
 {
     struct SceneActorBody *body = &actor->base.body;
     struct DisplaySequenceState *sequence;
@@ -245,7 +245,7 @@ static inline void ClearContext(struct Spider *c, u32 mask)
     c->flags &= mask;
 }
 
-void Spider_UpdateHiddenRecovery(struct ChaseActor *actor)
+void Spider_UpdateDrop(struct ChaseActor *actor)
 {
     struct Spider *context = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
@@ -284,14 +284,14 @@ static inline void ClearContext_SelectRecoveryRoute(struct SceneActorReactionMot
 
 s32 SceneActorControl_CreateFromPosition(void *);
 
-void Spider_SelectRecoveryRoute(struct ChaseActor *actor, s32 frame)
+void Spider_Pause(struct ChaseActor *actor, s32 frame)
 {
     struct Spider *context = actor->base.context;
     struct SceneActorBody *body = &actor->base.body;
     struct SceneActorChaseGroup *group;
     SceneActorControl_TakeFlag(&actor->base.controlEntered);
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 14);
-    if (frame <= context->recoveryDelay)
+    if (frame <= context->pauseFrames)
         return;
     group = &actor->group;
     ClearContext_SelectRecoveryRoute((struct SceneActorReactionMotionFlags *)&context->flags,
@@ -341,7 +341,7 @@ static inline void Spider_BeginContact(struct ChaseActor *actor,
 
 // confidence=low: windup emits a contact cue before entering the pursuit phase.
 
-void Spider_UpdateContactWindup(struct ChaseActor *actor, s32 frame)
+void Spider_UpdateShotWindup(struct ChaseActor *actor, s32 frame)
 {
     struct DisplaySequenceState *anim =
         &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
@@ -352,13 +352,13 @@ void Spider_UpdateContactWindup(struct ChaseActor *actor, s32 frame)
         SceneActorChase_SetMotionFlags(actor, 0x100);
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 5);
         SceneActorChase_ClearActorFlags(actor, 0x4000);
-        context->windupTarget = actor->base.tracking.target;
+        context->shotTarget = actor->base.tracking.target;
     }
     if (anim->index == 3 && anim->elapsed == 0) {
         Sound_PlaySong(0x114);
-        if (context->windupTarget)
+        if (context->shotTarget)
             SceneColliderEffect_SpawnAimedSprite(
-                transform, context->windupTarget, actor->base.attacks.first[1],
+                transform, context->shotTarget, actor->base.attacks.first[1],
                 actor->base.attacks.second[1], actor->base.attacks.parameter[1]);
     }
     if (actor->base.restart && frame > 60) {
@@ -367,9 +367,9 @@ void Spider_UpdateContactWindup(struct ChaseActor *actor, s32 frame)
     }
 }
 
-/* SceneActorReaction_ResumeEntryTarget: tentative */
+/* Spider_WaitForRetreatGate: tentative */
 
-void SceneActorReaction_ResumeEntryTarget(struct ChaseActor *actor)
+void Spider_WaitForRetreatGate(struct ChaseActor *actor)
 {
     struct SceneActorReactionGroup *group = (void *)&actor->group.common;
     if (SceneActorReaction_TakePrepared(actor)) {
@@ -385,7 +385,7 @@ void SceneActorReaction_ResumeEntryTarget(struct ChaseActor *actor)
 
 // confidence=low: eases landing displacement, then restores route pursuit.
 
-void Spider_UpdateLandingMotion(struct ChaseActor *actor, s32 frame)
+void Spider_UpdateHitKnockback(struct ChaseActor *actor, s32 frame)
 {
     struct DisplaySequenceState *seq =
         &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
@@ -469,26 +469,26 @@ void Spider_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     }
 }
 
-void Spider_ClearGroupFlag(struct ChaseActor *);
+void Spider_UpdatePursuitFlag(struct ChaseActor *);
 
-void SceneActorPlacement_UpdateTetherTimer(struct ChaseActor *p);
+void Spider_UpdateCoffinTimer(struct ChaseActor *p);
 
-void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *a);
+void Spider_UpdateLightSlowdown(struct ChaseActor *a);
 
 void SceneActorPlacement_EmitTimedParticles(void *);
 
 u32 Spider_UpdatePreAction(struct ChaseActor *actor)
 {
-    Spider_ClearGroupFlag(actor);
-    SceneActorPlacement_UpdateTetherTimer(actor);
-    SceneActorPlacement_UpdateMovementSlowdown(actor);
+    Spider_UpdatePursuitFlag(actor);
+    Spider_UpdateCoffinTimer(actor);
+    Spider_UpdateLightSlowdown(actor);
     SceneActorPlacement_EmitTimedParticles(actor);
     return 1;
 }
 
 /* Behavior 16 waits for the contact windup control to finish. */
 
-void Spider_WaitForContactWindup(void)
+void Spider_WaitForShot(void)
 {
 }
 
@@ -514,7 +514,7 @@ u8 SceneActorBehavior_AccelerateTowardDescriptor(void *, void *, u32, u32, s32);
 
 // confidence=low: advances Spider toward its route probe and resumes route control on arrival
 
-void Spider_ApproachRouteProbe(struct ChaseActor *actor)
+void Spider_UpdateRetreat(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     s32 speed;
@@ -617,9 +617,9 @@ void Spider_UpdateProbeNavigation(struct ChaseActor *actor)
     actor->base.stateTimer++;
 }
 
-/* SceneActorControl_UpdateEntryWait: tentative */
+/* Spider_WaitForNavigateTurn: tentative */
 
-void SceneActorControl_UpdateEntryWait(struct ChaseActor *s)
+void Spider_WaitForNavigateTurn(struct ChaseActor *s)
 {
     if (Chase_TakeArrived(s)) {
         SceneActorChase_SetControl(s, s->base.onEntry, 2);
@@ -641,7 +641,7 @@ static inline u8 Peek(struct ChaseActor *s)
     return s->base.stepDone;
 }
 
-void SceneActorControl_UpdateRouteResponse(struct ChaseActor *actor)
+void Spider_WaitForRetreatTurn(struct ChaseActor *actor)
 {
     u8 entered = Chase_TakeArrived(actor);
     if (entered) {
@@ -673,17 +673,17 @@ void SceneActorControl_UpdateRouteResponse(struct ChaseActor *actor)
 
 void Spider_SelectRandomEntry(struct SceneActorRegistryRoute *p);
 
-s32 SceneActorPlacement_TriggerTetherAction(struct ChaseActor *a);
+s32 Spider_TryRouteToCoffin(struct ChaseActor *a);
 
 struct ContactPosition *TetherActor_GetPosition(void);
 
-s32 SceneActor_IsWithinTetherRange(struct ChaseActor *actor, s32 xRange, s32 zRange);
+s32 Spider_IsNearCoffin(struct ChaseActor *actor, s32 xRange, s32 zRange);
 
 static inline void Spider_BeginRecovery(struct ChaseActor *actor, struct Spider *context)
 {
     Chase_SetState(actor, 0, 0, 15);
-    SceneActorChase_SetControl(actor, Spider_SelectRecoveryRoute, 0x22);
-    context->recoveryDelay = (Random_NextSample() & 0x7F) + 60;
+    SceneActorChase_SetControl(actor, Spider_Pause, 0x22);
+    context->pauseFrames = (Random_NextSample() & 0x7F) + 60;
 }
 
 static inline void Spider_ResumeAlternate(struct ChaseActor *actor)
@@ -703,15 +703,15 @@ void Spider_UpdateIdleWander(struct ChaseActor *actor)
     }
     if ((u8)Callback_InvokeActor(actor, actor->base.contactQuery.opaque) == 0) {
         if (Spider_HasFlag(context, SPIDER_TETHER_PENDING)) {
-            if ((u8)SceneActor_IsWithinTetherRange(actor, 0x40, 0x40)) {
+            if ((u8)Spider_IsNearCoffin(actor, 0x40, 0x40)) {
                 actor->base.animationDurationScale = 0x40;
                 Spider_SelectRandomEntry(&group->homeRoute);
                 SceneActorMovement_ResolveRoutePosition(actor);
-                context->recoveryDelay = 0;
+                context->pauseFrames = 0;
                 Chase_SetState(actor, 0, 0, 15);
-                SceneActorChase_SetControl(actor, Spider_SelectRecoveryRoute, 0x22);
+                SceneActorChase_SetControl(actor, Spider_Pause, 0x22);
             } else {
-                SceneActorPlacement_TriggerTetherAction(actor);
+                Spider_TryRouteToCoffin(actor);
             }
         } else if ((s32)actor->base.stateTimer > 60) {
             Spider_SelectRandomEntry(&group->homeRoute);
@@ -766,17 +766,17 @@ static void *sSpiderActionHandlers[] = {
     SceneActorRoute_UpdateTimedPhase,
     NULL,
     Spider_UpdateIdleWander,
-    SceneActorControl_UpdateEntryWait,
+    Spider_WaitForNavigateTurn,
     Spider_UpdateProbeNavigation,
     NULL,
     SceneActorReaction_UpdateRouteRecovery,
     SceneActorRoute_UpdateDelayedEntry,
     SceneActorControl_UpdateContactWait,
-    Spider_ApproachRouteProbe,
-    SceneActorControl_UpdateRouteResponse,
+    Spider_UpdateRetreat,
+    Spider_WaitForRetreatTurn,
     NULL,
     Spider_TickActionUntilComplete,
-    Spider_WaitForContactWindup,
+    Spider_WaitForShot,
 };
 
 void SceneActorControl_EnterTimedState(struct ChaseActor *);
@@ -788,7 +788,7 @@ static void *sSpiderCallbacks294[] = {
     SceneActorControl_HideOffscreen,
 };
 
-void Spider_SetBehaviorTables(struct ChaseActor *actor)
+void Spider_InstallBehaviorTables(struct ChaseActor *actor)
 {
     actor->base.actionCallbacks = sSpiderActionHandlers;
     actor->base.withdrawnCallbacks = sSpiderCallbacks294;
@@ -802,7 +802,7 @@ void SceneActorCollision_InitBodyWithFlags(u8 *, struct Z *, struct Z *, void (*
 
 void SceneActorCollision_InitAttack(u8 *, struct Z *, struct Z *, void (*)(void), u32, u8 *);
 
-void SceneActorContact_ApplyWithinBounds(struct SceneActorBehaviorContactView *source,
+void Spider_OnBodyContact(struct SceneActorBehaviorContactView *source,
                                          struct SceneActorBehaviorContactView *destination,
                                          struct RoomActor *actor);
 
@@ -816,7 +816,7 @@ void Spider_InitColliders(u8 *p)
     s1.b.lo = 0xa0;
     *(u32 *)&s2.a = 0x800000;
     *(u32 *)&s2.b &= 0xFFFF0000;
-    SceneActorCollision_InitBodyWithFlags(p, &s1, &s2, SceneActorContact_ApplyWithinBounds, p,
+    SceneActorCollision_InitBodyWithFlags(p, &s1, &s2, Spider_OnBodyContact, p,
                                           0x510B);
     s3.a.lo = 0x40;
     s3.a.hi = 0x64;
@@ -826,13 +826,13 @@ void Spider_InitColliders(u8 *p)
     SceneActorCollision_InitAttack(p, &s3, &s4, Spider_OnAttackCollision, 0, p);
 }
 
-/* SceneActorRoute_ResetStep: tentative */
+/* Spider_ResetRoute: tentative */
 
-void SceneActorRoute_ResetStep(struct ChaseActor *actor)
+void Spider_ResetRoute(struct ChaseActor *actor)
 {
     struct Spider *context = actor->base.context;
     context->wanderTimer = 0;
-    context->recoveryDelay = 0;
+    context->pauseFrames = 0;
     context->flags = 0;
     SceneActorMovement_ResolveRoutePosition(actor);
     SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
@@ -922,7 +922,7 @@ void Spider_BeginPlayerPursuit(struct ChaseActor *actor)
     ctx->wanderTimer = 0;
 }
 
-void Spider_ClearGroupFlag(struct ChaseActor *actor)
+void Spider_UpdatePursuitFlag(struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor) && gPlayers[0]->controlSlot < 0) {
         struct Spider *context = actor->base.context;
@@ -932,7 +932,7 @@ void Spider_ClearGroupFlag(struct ChaseActor *actor)
     }
 }
 
-s32 SceneActor_IsWithinTetherRange(struct ChaseActor *actor, s32 xRange, s32 zRange)
+s32 Spider_IsNearCoffin(struct ChaseActor *actor, s32 xRange, s32 zRange)
 {
     struct ContactPosition *target = TetherActor_GetPosition();
     struct ContactPosition delta;
@@ -954,7 +954,7 @@ s32 SceneActor_IsWithinTetherRange(struct ChaseActor *actor, s32 xRange, s32 zRa
     return 1;
 }
 
-s32 SceneActorPlacement_TriggerTetherAction(struct ChaseActor *actor)
+s32 Spider_TryRouteToCoffin(struct ChaseActor *actor)
 {
     struct Spider *context = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
@@ -977,26 +977,26 @@ s32 TetherActor_GetParameter(void);
 
 u32 TetherActor_IsStateOne(void);
 
-void SceneActorPlacement_UpdateTetherTimer(struct ChaseActor *actor)
+void Spider_UpdateCoffinTimer(struct ChaseActor *actor)
 {
     struct Spider *s;
     if (actor->base.paletteOffset == 1)
         return;
     s = actor->base.context;
     if (TetherActor_GetParameter() != -1 || !TetherActor_IsStateOne()) {
-        s->tetherTimer = 300;
+        s->coffinTimer = 300;
         {
             u16 *flags = &s->flags;
             s32 mask = ~SPIDER_TETHER_PENDING;
             mask &= *flags;
             *flags = mask;
         }
-    } else if (s->tetherTimer) {
-        s->tetherTimer--;
+    } else if (s->coffinTimer) {
+        s->coffinTimer--;
     } else {
-        s->tetherTimer = 300;
+        s->coffinTimer = 300;
         if (!Spider_HasFlag(s, SPIDER_TETHER_PENDING))
-            SceneActorPlacement_TriggerTetherAction(actor);
+            Spider_TryRouteToCoffin(actor);
     }
 }
 
@@ -1013,7 +1013,7 @@ static inline u8 SaveControlFlags(struct Spider *c, u16 **out, u32 m)
 
 // confidence=low: global flag applies a temporary movement slowdown
 
-void SceneActorPlacement_UpdateMovementSlowdown(struct ChaseActor *actor)
+void Spider_UpdateLightSlowdown(struct ChaseActor *actor)
 {
     struct Spider *context = actor->base.context;
     u16 *flags;
@@ -1091,7 +1091,7 @@ void Spider_UpdateWanderGoal(struct ChaseActor *actor)
 
 void *SceneActorContacts_FindObjectById(u16);
 
-u8 SceneActorPlacement_BeginContactRoute(struct ChaseActor *actor)
+u8 Spider_RetreatFromSpotted(struct ChaseActor *actor)
 {
     struct SceneActorRegistryControlGroup *group;
     s32 result;
@@ -1124,7 +1124,7 @@ static inline s32 Facing(struct ChaseActor *a, struct ContactPosition *delta)
 
 // confidence=low: detects a player in front and selects close or distant contact behavior
 
-u8 SceneActorPlacement_SelectPlayerApproach(struct ChaseActor *actor)
+u8 Spider_WatchForPlayerAhead(struct ChaseActor *actor)
 {
     struct SceneActorBody *body = &actor->base.body;
     struct ContactPosition delta;
@@ -1133,11 +1133,11 @@ u8 SceneActorPlacement_SelectPlayerApproach(struct ChaseActor *actor)
     s32 angle;
     u32 distance;
     if (!Spider_HasFlag(actor->base.context, SPIDER_PURSUING_PLAYER)) {
-        if (SceneActorPlacement_BeginContactRoute(actor))
+        if (Spider_RetreatFromSpotted(actor))
             return 1;
         if (SceneActorChase_Bits32(&gPlayers[0]->statusFlags, 0x20000))
             return 0;
-    } else if (SceneActorPlacement_BeginContactRoute(actor))
+    } else if (Spider_RetreatFromSpotted(actor))
         return 1;
     if (!gPlayers[0])
         return 0;
@@ -1165,14 +1165,14 @@ u8 SceneActorPlacement_SelectPlayerApproach(struct ChaseActor *actor)
         Spider_BeginContact(actor, &actor->group.common);
     else {
         Chase_SetBehavior(actor, 16);
-        SceneActorChase_SetControl(actor, Spider_UpdateContactWindup, 3);
+        SceneActorChase_SetControl(actor, Spider_UpdateShotWindup, 3);
     }
     return 1;
 }
 
 // confidence=low: starts close player contact when within the actor's stored distance limit
 
-u8 SceneActorPlacement_BeginNearbyPlayerContact(struct ChaseActor *actor)
+u8 Spider_WatchForNearbyPlayer(struct ChaseActor *actor)
 {
     struct Spider *context = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
@@ -1182,7 +1182,7 @@ u8 SceneActorPlacement_BeginNearbyPlayerContact(struct ChaseActor *actor)
     s32 angle;
     if (Spider_HasFlag(context, SPIDER_TETHER_PENDING))
         return 0;
-    if (SceneActorPlacement_BeginContactRoute(actor))
+    if (Spider_RetreatFromSpotted(actor))
         return 1;
     player = (struct SceneActorChasePlayer *)gPlayers[0];
     if (SceneActorChase_Bits32(&player->flags, 0x20000))
@@ -1230,7 +1230,7 @@ void Spider_SelectRouteEntryAwayFromTarget(struct ChaseActor *actor)
     u8 found;
 
 #ifdef UBFIX
-    /* From Spider_ApproachRouteProbe or Spider_UpdateLandingMotion the spider may
+    /* From Spider_UpdateRetreat or Spider_UpdateHitKnockback the spider may
      * have no target (tracking.target == NULL). The GBA then reads position.x and .z
      * from 0000000C and 00000010 in the BIOS, which return the low half of the BIOS's
      * last prefetched opcode. That is E55EC002 after an IRQ return; the solar
@@ -1299,7 +1299,7 @@ s32 Spider_GetAnimationEvent(struct ChaseActor *s)
     return 0;
 }
 
-s32 SceneActorPlacement_BeginDefaultResponse(struct ChaseActor *actor)
+s32 Spider_OnHit(struct ChaseActor *actor)
 {
     if (actor->base.reactionSoundVariant == 0)
         Sound_PlaySong(0x211);
@@ -1360,11 +1360,6 @@ void Collider_Remove(void *);
 
 void SceneActorRegistry_UnlinkActor(void *);
 
-struct SpiderShadows {
-    struct TerrainShadow terrain;
-    struct ScaledShadow scaled;
-};
-
 s32 Spider_Destroy(struct ChaseActor *actor)
 {
     u8 *drawable = actor->base.drawable;
@@ -1419,29 +1414,29 @@ u32 Spider_OnUpdate(struct ChaseActor *actor);
 
 s32 Spider_GetAnimationEvent(struct ChaseActor *s);
 
-void Spider_AdvanceTurnAnimation(struct ChaseActor *actor);
+void Spider_OnTurn(struct ChaseActor *actor);
 
-void Spider_SelectActiveAnimation(struct RoomActor *actor);
+void Spider_OnWalk(struct RoomActor *actor);
 
-void Spider_SelectIdleAnimation(struct RoomActor *actor);
+void Spider_OnStand(struct RoomActor *actor);
 
-void Spider_UpdateLandingMotion(struct ChaseActor *a, s32 frame);
+void Spider_UpdateHitKnockback(struct ChaseActor *a, s32 frame);
 
 void Spider_OnActionEvent(void);
 
 void Spider_InitColliders(u8 *p);
 
-void Spider_SetBehaviorTables(struct ChaseActor *actor);
+void Spider_InstallBehaviorTables(struct ChaseActor *actor);
 
-s32 SceneActorPlacement_BeginDefaultResponse(struct ChaseActor *p);
+s32 Spider_OnHit(struct ChaseActor *p);
 
-void SceneActorReaction_ResumeEntryTarget(struct ChaseActor *actor);
+void Spider_WaitForRetreatGate(struct ChaseActor *actor);
 
-void SceneActorRoute_ResetStep(struct ChaseActor *actor);
+void Spider_ResetRoute(struct ChaseActor *actor);
 
 void Spider_OnSecondaryColliderContact(void);
 
-void Spider_UpdateHiddenRecovery(struct ChaseActor *a);
+void Spider_UpdateDrop(struct ChaseActor *a);
 
 void ScaledShadow_Initialize(void *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
@@ -1486,13 +1481,13 @@ static inline void Spider_InstallContact(struct ChaseActor *actor,
                                          struct SceneActorChaseGroup *group)
 {
     MonsterInit_WriteDataPointer(&actor->base.commandTable.opaque, sSpiderScriptCommands);
-    group->common.gate.control = SceneActorReaction_ResumeEntryTarget;
+    group->common.gate.control = Spider_WaitForRetreatGate;
     if (MonsterInit_GetPaletteOffset(actor) == 0)
         MonsterInit_WriteContactPredicate(&actor->base.contactQuery.predicate,
-                                          SceneActorPlacement_BeginNearbyPlayerContact);
+                                          Spider_WatchForNearbyPlayer);
     else
         MonsterInit_WriteContactPredicate(&actor->base.contactQuery.predicate,
-                                          SceneActorPlacement_SelectPlayerApproach);
+                                          Spider_WatchForPlayerAhead);
 }
 
 s32 Spider_Init(void *object)
@@ -1534,16 +1529,16 @@ s32 Spider_Init(void *object)
     if (Script_GetKeywordValue(0x54, 0))
         arg0->flags |= SPIDER_SLOWDOWN_ENABLED;
     MonsterInit_InstallAnimationCallbacks(
-        actor, Spider_OnUpdate, Spider_GetAnimationEvent, Spider_AdvanceTurnAnimation,
-        Spider_SelectActiveAnimation, Spider_SelectIdleAnimation, Spider_OnActionEvent,
-        Spider_UpdateLandingMotion, Spider_UpdateDefeat, SceneActorReaction_OnEnemyDefault, 0,
-        SceneActorPlacement_BeginContactRoute, SceneActorReaction_ResolvePlacementDamage,
-        SceneActorPlacement_BeginDefaultResponse);
+        actor, Spider_OnUpdate, Spider_GetAnimationEvent, Spider_OnTurn,
+        Spider_OnWalk, Spider_OnStand, Spider_OnActionEvent,
+        Spider_UpdateHitKnockback, Spider_UpdateDefeat, SceneActorReaction_OnEnemyDefault, 0,
+        Spider_RetreatFromSpotted, SceneActorReaction_ResolvePlacementDamage,
+        Spider_OnHit);
     MonsterInit_InitializeGroupWithBounds(
         group, &arg0->routeProbe, &arg0->destination, Spider_OnSecondaryColliderContact, 0,
         SceneActorReaction_BeginTargetRecovery, 0, 1, &actor->base.body);
     SceneActorMovement_ResolveRoutePosition(actor);
-    MonsterInit_SetRouteReset(actor, SceneActorRoute_ResetStep);
+    MonsterInit_SetRouteReset(actor, Spider_ResetRoute);
     MonsterInit_SetReactionGate(actor, 0);
     Spider_InstallContact(actor, group);
     MonsterInit_EnableInitialFlags(actor);
@@ -1570,11 +1565,11 @@ s32 Spider_Init(void *object)
         Anim_Step(actor->base.drawable + 0x20, actor->base.drawable);
     MonsterInit_ClearReceiver(actor);
     SceneActorBehavior_InstallCallbackTables(actor);
-    Spider_SetBehaviorTables(actor);
+    Spider_InstallBehaviorTables(actor);
     if (extra != 0) {
         actor->base.heightOffset = extra;
         actor->base.bounceTenths = 2;
-        SceneActorChase_SetControl(actor, Spider_UpdateHiddenRecovery, 0x23);
+        SceneActorChase_SetControl(actor, Spider_UpdateDrop, 0x23);
         MonsterInit_SetState(actor, 3, 0, 0);
         ScaledShadow_Initialize((u8 *)actor + 0x360, &actor->base.body.position, 0x40, 0x10, 0x60,
                                 0x64, 0xA00, 1, 5, 1, 0);
@@ -1583,7 +1578,7 @@ s32 Spider_Init(void *object)
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 0xE);
         SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 7, 0x3C);
     }
-    arg0->tetherTimer = 300;
+    arg0->coffinTimer = 300;
     MonsterInit_SaveControl(MonsterInit_SavedControlOf(actor), actor);
     MonsterInit_InstallCompletionCallbacks(actor);
     if (!SceneActorRegistry_LinkActor(actor))
