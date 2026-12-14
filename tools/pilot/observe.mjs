@@ -88,22 +88,24 @@ export function enemies(g) {
         animation: a.animationFrame, facing: a.heading, type: a.kind });
     }
     if (task.update === 'Sabata_Update') {
-      const a = g.at(id, 'struct SabataActorState');
-      if (a.vitality <= 0 || (a.flags & 2)) continue;
-      out.set(id, { id, kind: 'Sabata', ...point(a.body.position), life: a.vitality, hitLock: a.contactHoldoff,
-        mode: a.state, phase: a.phase, phaseFrame: a.timer, animation: a.animationIndex, facing: a.facing8,
-        flags: a.flags, tell: name(g, a.base.actionCallback) });
+      const a = g.at(id, 'struct Sabata'), b = a.base;
+      if (b.health <= 0 || (b.actionFlags & 2)) continue;
+      out.set(id, { id, kind: 'Sabata', ...point(b.body.position), life: b.health, hitLock: a.contactHoldoff,
+        mode: b.actionState, phase: b.reactionPhase, phaseFrame: b.reactionTimer, animation: b.animationSequence,
+        facing: b.animationFacing8, step: b.actionPhase, stage: a.stage, flags: b.actionFlags,
+        tell: name(g, b.actionCallback) });
     }
     if (task.update === 'Nidhoggr_Update') {
       const a = g.at(id, 'struct Nidhoggr');
       if (a.life > 0) out.set(id, deckNidhoggr(g, a));
     }
     if (task.update === 'NidhoggrDuel_Update') {
-      const a = g.at(id, 'struct GridAttackActor');
-      if (a.locked || a.health <= 0) continue;
-      out.set(id, { id, kind: 'Nidhoggr', form: 'interior', ...point(a.transform.position), life: a.health, maxLife: a.maxHealth,
-        facing: a.facing8, mode: a.action, phase: a.state, phaseFrame: a.timer, stage: a.stage,
-        hitLock: a.stun, vulnerable: !(a.damageCollider.flags & 4), flags: a.flags, tell: name(g, a.callback) });
+      const a = g.at(id, 'struct NidhoggrDuel'), b = a.base;
+      if (b.locked || b.health <= 0) continue;
+      out.set(id, { id, kind: 'Nidhoggr', form: 'interior', ...point(b.body.position), life: b.health, maxLife: b.maxHealth,
+        facing: b.animationFacing8, mode: b.actionState, phase: b.actionPhase, phaseFrame: b.actionTimer, stage: a.movePhase,
+        hitLock: a.hitInvulnerableFrames, vulnerable: !(a.damageCollider.flags & 4), flags: b.actionFlags,
+        tell: name(g, b.actionCallback) });
     }
     if (task.update === 'NidhoggrDuelMinionPool_Update') {
       const pool = g.at(id, 'struct ContactSequenceOwner');

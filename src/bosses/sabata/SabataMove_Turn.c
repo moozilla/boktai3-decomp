@@ -2,8 +2,6 @@
 #include "engine/engine.h"
 #include "player/player.h"
 #include "scene/actor/scene_actor_components.h"
-// plays animation 0xF4 and turns the body 8 units per frame toward alternateDirection (set by Sabata_DispatchCommands opcode 5) and flags pending when w
-
 static inline void SetDirection(struct Sabata *sabata, int angle)
 {
     sabata->base.body.direction = angle;
@@ -23,7 +21,8 @@ static inline void SetDirection(struct Sabata *sabata, int angle)
 
 void SceneActors_StartEightDirectionAnimation(void *, void *, void *, int, int, int, int);
 
-// confidence=low: turns toward the saved direction 8 steps a frame, finishing within 8.
+/* Turns 8 units a frame toward base.savedFacing (set by scene command 5, SABATA_SCRIPT_TURN)
+ * and finishes once within 7. Measured in the stage script (pilot-sabata-defeat). */
 void SabataMove_Turn(struct Sabata *sabata)
 {
     struct SceneActorBody *body = &sabata->base.body;

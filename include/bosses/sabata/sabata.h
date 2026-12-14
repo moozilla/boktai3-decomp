@@ -57,7 +57,7 @@ enum SabataStep {
     SABATA_STEP_LAY_HAZARDS,    /* 8: stage 1: run a path, dropping hazards */
     SABATA_STEP_FROST,          /* 9: stage 1 */
     SABATA_STEP_SUMMON,         /* 10: stage 2 */
-    SABATA_STEP_RETREAT,        /* 11: dash away from his facing */
+    SABATA_STEP_RETREAT,        /* 11: dash to a clear point away from the frontal contact */
     SABATA_STEP_STAGGER,        /* 12: after a frontal hit during a spin or a summon */
     SABATA_STEP_DAZED,          /* 13 */
     SABATA_STEP_RELOCATE,       /* 14: dash to a random path point */
