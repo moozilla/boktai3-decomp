@@ -45,7 +45,7 @@ void Player_UpdateLinkKind(struct Player *p)
     switch (p->kind) {
         case 1: {
             s32 cond;
-            if (p->actionMode == 1 && (p->statusFlags & 0x10)) {
+            if (p->actionMode == PLAYER_MODE_DARK_TRANCE && (p->statusFlags & 0x10)) {
                 Player_AccumulateActionCharge(p, Charge(p->slot));
             }
             Player_PushInputDirectionHistory(p);

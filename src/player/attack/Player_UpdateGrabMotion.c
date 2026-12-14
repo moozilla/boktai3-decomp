@@ -169,7 +169,7 @@ void Player_UpdateGrabMotion(struct Player *p)
                 Player_SetActionPhase(p, 6);
                 return;
             }
-            if (gPlayerGrabDrainCount <= 3 && p->statusValue) {
+            if (gPlayerGrabDrainCount <= 3 && p->tranceTime) {
                 if ((p->inputKeys->pressed & 2) ||
                     ((p->inputKeys->pressed & 1) && p->historyDirectionMode == 1))
                     gPlayerGrabRepeatQueued = 1;

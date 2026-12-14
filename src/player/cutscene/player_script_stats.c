@@ -142,7 +142,7 @@ void Player_InitField42C(void)
 {
     struct Player *player = gPlayers[0];
     if (player)
-        player->statHundredths = 1000;
+        player->tranceCharge = 1000;
 }
 
 void Player_SetStatScaleFromScript(void)

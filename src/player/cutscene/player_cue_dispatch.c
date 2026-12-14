@@ -349,7 +349,7 @@ void PlayerCue_InitCollider(struct Player *player)
 
 void Player_OnStateOneEvent(u32 unusedContact, u32 unusedValue, struct Player *player)
 {
-    if (player->actionMode == 1)
+    if (player->actionMode == PLAYER_MODE_DARK_TRANCE)
         gGameState->unk600 += 4;
 }
 

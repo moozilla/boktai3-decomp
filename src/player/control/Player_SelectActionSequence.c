@@ -8,7 +8,7 @@
 void ActorSequence_Begin(struct Player *, s32, s32);
 void Player_BeginDirectionSequence(struct Player *, u32);
 void Player_StopMovementEffects(struct Player *);
-void Player_SubtractActionGauge(struct Player *, s32);
+void Player_DrainTranceTime(struct Player *, s32);
 s32 Player_TestTetherActionInput(struct Player *);
 void Sound_PlaySong(u32);
 s32 Trigger_TryOpenNearby(void *);
@@ -54,17 +54,18 @@ s32 Player_SelectActionSequence(struct Player *p)
     if (p->state != 4 && p->gateCount)
         Player_BeginDirectionSequence(p, p->coordinateAxis);
     mode = p->state;
-    if (!p->statGaugeFull && (p->actionMode == 1 || p->actionMode == 2)) {
-        if (!p->statusValue) {
+    if (!p->tranceUnlimited &&
+        (p->actionMode == PLAYER_MODE_DARK_TRANCE || p->actionMode == PLAYER_MODE_SOL_TRANCE)) {
+        if (!p->tranceTime) {
             if (p->contactSpecial && mode != 0x1E)
                 ActorSequence_Begin(p, 0x1E, 0);
             Player_StopMovementEffects(p);
             switch (p->state) {
                 default:
-                    if (p->actionMode == 2) {
+                    if (p->actionMode == PLAYER_MODE_SOL_TRANCE) {
                         if (p->state != 11)
                             ActorSequence_Begin(p, 11, 0);
-                    } else if (p->actionMode == 1) {
+                    } else if (p->actionMode == PLAYER_MODE_DARK_TRANCE) {
                         if (p->state != 10)
                             ActorSequence_Begin(p, 10, 0);
                     }
@@ -78,21 +79,21 @@ s32 Player_SelectActionSequence(struct Player *p)
                 case 38:
                     break;
             }
-            p->statusValue = 0;
+            p->tranceTime = 0;
             p->unk432[0] = 0;
             p->unk432[1] = 1;
             return p->state;
         }
-        if ((HasActionFlag(p, 0x8000) && p->actionMode == 1) ||
-            (HasActionFlag(p, 0x10000) && p->actionMode == 2))
-            Player_SubtractActionGauge(p, 3);
+        if ((HasActionFlag(p, 0x8000) && p->actionMode == PLAYER_MODE_DARK_TRANCE) ||
+            (HasActionFlag(p, 0x10000) && p->actionMode == PLAYER_MODE_SOL_TRANCE))
+            Player_DrainTranceTime(p, 3);
         else
-            Player_SubtractActionGauge(p, 4);
+            Player_DrainTranceTime(p, 4);
     } else {
-        if (p->statGaugeFull == 1)
-            p->statusValue = 4000;
+        if (p->tranceUnlimited == 1)
+            p->tranceTime = 4000;
         else
-            p->statusValue = 0;
+            p->tranceTime = 0;
     }
     if (p->state == 0x26)
         return 0;
@@ -137,11 +138,13 @@ s32 Player_SelectActionSequence(struct Player *p)
                     ActorSequence_Begin(p, 2, 0);
                     break;
                 }
-                if (p->statGaugeFull && (p->actionMode == 1 || p->actionMode == 2)) {
+                if (p->tranceUnlimited && (p->actionMode == PLAYER_MODE_DARK_TRANCE ||
+                                           p->actionMode == PLAYER_MODE_SOL_TRANCE)) {
                     Sound_PlaySong(402);
                     break;
                 }
-                if (PileTrap_IsActive(p->actionRequestEffect) && p->actionMode == 0) {
+                if (PileTrap_IsActive(p->actionRequestEffect) &&
+                    p->actionMode == PLAYER_MODE_NORMAL) {
                     PileTrap_Hide(p->actionRequestEffect);
                     break;
                 }
@@ -150,11 +153,11 @@ s32 Player_SelectActionSequence(struct Player *p)
                 break;
             }
             if (p->inputKeys->pressed & 2) {
-                if (p->actionMode == 2) {
+                if (p->actionMode == PLAYER_MODE_SOL_TRANCE) {
                     ActorSequence_Begin(p, 38, 0);
                     break;
                 }
-                if (p->actionMode == 1) {
+                if (p->actionMode == PLAYER_MODE_DARK_TRANCE) {
                     ActorSequence_Begin(p, 12, 0);
                     break;
                 }
@@ -174,21 +177,21 @@ s32 Player_SelectActionSequence(struct Player *p)
                 break;
             }
             if (p->inputKeys->pressed & 1) {
-                if (p->actionMode == 2) {
+                if (p->actionMode == PLAYER_MODE_SOL_TRANCE) {
                     if (p->historyDirectionMode == 1)
                         ActorSequence_Begin(p, 38, 0);
                     else
                         ActorSequence_Begin(p, 38, 3);
                     break;
                 }
-                if (p->actionMode == 1) {
+                if (p->actionMode == PLAYER_MODE_DARK_TRANCE) {
                     if (p->historyDirectionMode == 1)
                         ActorSequence_Begin(p, 12, 0);
                     else
                         ActorSequence_Begin(p, 12, 3);
                     break;
                 }
-                if (p->actionMode == 0 && Player_TestNearbyInteraction(p)) {
+                if (p->actionMode == PLAYER_MODE_NORMAL && Player_TestNearbyInteraction(p)) {
                     Sound_PlaySong(218);
                     ActorSequence_Begin(p, 6, 0);
                     break;

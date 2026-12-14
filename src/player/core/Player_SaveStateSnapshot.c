@@ -28,7 +28,7 @@ void Player_SaveStateSnapshot(struct Player *p)
     }
     GameState_Store(lifeMax, p->maxLife);
     GameState_Store(energyMax, p->maxEnergy);
-    GameState_Store(statHundredths, p->statHundredths);
+    GameState_Store(tranceCharge, p->tranceCharge);
     GameState_Store(playerStatusValue, 0);
     gPlayerInteractionMode = p->sceneMode;
     gPlayerScriptState = p->unk536;

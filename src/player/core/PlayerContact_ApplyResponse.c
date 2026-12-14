@@ -107,7 +107,7 @@ s32 PlayerContact_ApplyResponse(struct Player *p, struct ContactCollider *source
             shift++;
         }
         Player_ApplyContactResponse(p, source, target);
-        if (p->actionMode == 1)
+        if (p->actionMode == PLAYER_MODE_DARK_TRANCE)
             p->contactThresholdPending = 1;
     }
     if (specialState(p, 3)) {

@@ -128,7 +128,7 @@ void Player_UpdateChargedTetherStrike(struct Player *p)
             break;
     }
     if (p->statModifierContext.chargeSparkTimer > 0xE) {
-        if (p->actionMode == 1)
+        if (p->actionMode == PLAYER_MODE_DARK_TRANCE)
             Player_SpawnActionSpark(p);
         p->statModifierContext.chargeSparkTimer = 0;
     }

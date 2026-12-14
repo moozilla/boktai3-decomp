@@ -27,15 +27,15 @@ static inline u32 TestModeFlags(u32 mask)
 void Player_UpdateFormChangeCue(struct Player *p)
 {
     if (Player_ConsumeStateEntry(p)) {
-        if (p->statHundredths > 999 || (gEngineFlags & 0x1000) || p->kind == 2) {
+        if (p->tranceCharge > 999 || (gEngineFlags & 0x1000) || p->kind == 2) {
             p->actionEighteenParameter = 0x16F;
             p->actionEighteenDuration = 0;
             p->actionEighteenEnabled = 1;
         } else
             p->actionEighteenEnabled = 0;
         Sound_PlaySong(0x306);
-        if (p->actionMode != 1) {
-            if (p->statHundredths > 999 || (gEngineFlags & 0x1000) || p->kind == 2) {
+        if (p->actionMode != PLAYER_MODE_DARK_TRANCE) {
+            if (p->tranceCharge > 999 || (gEngineFlags & 0x1000) || p->kind == 2) {
                 p->unk432[0] = 1;
                 p->unk432[1] = 1;
             }
@@ -49,7 +49,7 @@ void Player_UpdateFormChangeCue(struct Player *p)
         p->terrainRecoveryCounter = 0;
         p->formCueParameterB = 0;
     }
-    p->statusValue = 4000;
+    p->tranceTime = 4000;
     if (gEngineFlags & 0x1000)
         Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
     Player_AddStatusFlags(p, 0x100000);
@@ -85,11 +85,11 @@ void Player_UpdateFormChangeCue(struct Player *p)
             }
             p->effectOffsetZ = 15;
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 8), 64, 1)) {
-                if (p->statHundredths > 999 || (gEngineFlags & 0x1000) || p->actionMode == 1 ||
-                    TestModeFlags(2)) {
+                if (p->tranceCharge > 999 || (gEngineFlags & 0x1000) ||
+                    p->actionMode == PLAYER_MODE_DARK_TRANCE || TestModeFlags(2)) {
                     Player_SetActionPhase(p, 2);
-                    p->statusValue = 4000;
-                    if (p->actionMode != 1) {
+                    p->tranceTime = 4000;
+                    if (p->actionMode != PLAYER_MODE_DARK_TRANCE) {
                         Sound_PlaySong(0x4F7);
                         Player_EmitQueuedEffects(p);
                         Player_NotifyActionCategories(p);
@@ -101,7 +101,7 @@ void Player_UpdateFormChangeCue(struct Player *p)
         case 2:
             if ((p->stateFrame & 7) < 7 - (p->stateFrame >> 2))
                 Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 10), 64, 1);
-            else if (p->actionMode != 1) {
+            else if (p->actionMode != PLAYER_MODE_DARK_TRANCE) {
                 Anim_SetKeyframes(&p->animation, p->animationData, 0xE4, 0, 0);
                 Anim_Step(&p->animation, p->animationData);
             } else
@@ -110,9 +110,9 @@ void Player_UpdateFormChangeCue(struct Player *p)
                 p->actionEighteenDuration = 32;
             p->effectOffsetZ = 30;
             if (++p->stateFrame > 19) {
-                if (p->actionMode != 1) {
+                if (p->actionMode != PLAYER_MODE_DARK_TRANCE) {
                     p->actionMode = 1;
-                    p->statHundredths = 0;
+                    p->tranceCharge = 0;
                 } else
                     p->actionMode = 0;
                 Player_InitVisualResources(p);
@@ -132,7 +132,7 @@ void Player_UpdateFormChangeCue(struct Player *p)
             break;
         case 4:
             p->effectOffsetZ = 15;
-            if (p->actionMode != 1) {
+            if (p->actionMode != PLAYER_MODE_DARK_TRANCE) {
                 if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 11), 64, 1)) {
                     Player_UpdateFacingSide(p);
                     ActorSequence_Begin(p, 0, 0);

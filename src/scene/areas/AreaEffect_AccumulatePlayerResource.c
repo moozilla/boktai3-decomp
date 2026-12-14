@@ -26,7 +26,7 @@ void AreaEffect_AccumulatePlayerResource(struct AreaEffectManager *manager, s32 
         s32 gain = gGameState->sunLevel;
         manager->resourceFraction += gain;
     }
-    if (manager->player->actionMode == 2)
+    if (manager->player->actionMode == PLAYER_MODE_SOL_TRANCE)
         manager->resourceFraction <<= 2;
     {
         s32 amount = 0;

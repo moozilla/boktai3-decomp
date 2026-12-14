@@ -58,7 +58,7 @@ void Player_UpdateFlaggedResourceRecovery(struct Player *p)
             Player_SetStatusBits(&p->statusFlags, 0xa0);
             if (p->chargeCounter <= 4) {
                 if (++p->chargeCounter == 5) {
-                    if (p->actionMode == 1) {
+                    if (p->actionMode == PLAYER_MODE_DARK_TRANCE) {
                         Sound_PlaySong(0x308);
                     } else {
                         Sound_PlaySong(0x128);

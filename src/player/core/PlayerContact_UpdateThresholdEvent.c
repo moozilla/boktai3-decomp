@@ -18,7 +18,7 @@ void PlayerContact_UpdateThresholdEvent(struct Player *p)
 {
     if (gEngineFlags & 0x1000)
         return;
-    if (p->actionMode == 1) {
+    if (p->actionMode == PLAYER_MODE_DARK_TRANCE) {
         if ((s32)gGameState->unk600 >= gGameState->contactThreshold) {
             if (p->contactThresholdReady) {
                 if (p->state <= 1) {

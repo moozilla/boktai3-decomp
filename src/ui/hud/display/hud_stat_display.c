@@ -139,11 +139,11 @@ void Hud_DrawPlayerValue(struct SceneHudState *hud, s32 style, s32 x, s32 y)
 {
     if (hud->playerValueEnabled) {
         if (gGameState->form == 1 || gGameState->form == 2) {
-            s32 current = Div(hud->actionOwner->statusValue, 4);
+            s32 current = Div(hud->actionOwner->tranceTime, 4);
             s32 maximum = Div(PLAYER_VALUE_MAX, 4);
             Hud_DrawStatRatio(hud, style, 1000, 4, current, maximum, x, y);
         } else {
-            Hud_DrawStatRatio(hud, style, 1000, 4, hud->actionOwner->statHundredths, 1000, x, y);
+            Hud_DrawStatRatio(hud, style, 1000, 4, hud->actionOwner->tranceCharge, 1000, x, y);
         }
     }
 }

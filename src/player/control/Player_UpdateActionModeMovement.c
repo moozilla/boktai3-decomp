@@ -166,10 +166,11 @@ void Player_UpdateActionModeMovement(struct Player *p)
     switch (p->kind) {
         case 1:
             Player_EmitPeriodicParticles(p);
-            if (p->actionMode == 0 || p->actionMode == 2) {
+            if (p->actionMode == PLAYER_MODE_NORMAL || p->actionMode == PLAYER_MODE_SOL_TRANCE) {
                 if (Player_CanUseSceneFeature(p))
                     Player_UpdateTimedScriptEvent(p);
-            } else if (p->actionMode == 1 && !Player_IsSlotInActionTwelveOrThirtyEight(0)) {
+            } else if (p->actionMode == PLAYER_MODE_DARK_TRANCE &&
+                       !Player_IsSlotInActionTwelveOrThirtyEight(0)) {
                 if (p->statusFlags & 0x10)
                     Player_AccumulateAction(p, gGameState->sunLevel);
                 if (Player_CanUseSceneFeature(p)) {
@@ -191,15 +192,15 @@ void Player_UpdateActionModeMovement(struct Player *p)
             if (p->cameraOffsetActive)
                 Player_BlendCameraTarget(p);
             Player_ClampPositionToStoredTerrainCell(p);
-            if (p->actionMode == 1)
+            if (p->actionMode == PLAYER_MODE_DARK_TRANCE)
                 Player_RequestNearbyEffectTarget(p);
             Player_ClampAlternateTerrainPosition(p);
             Player_UpdateLockedMovement(p);
             if (p && specialState(p))
                 break;
-            if (p->actionMode == 2)
+            if (p->actionMode == PLAYER_MODE_SOL_TRANCE)
                 break;
-            if (p->actionMode == 1)
+            if (p->actionMode == PLAYER_MODE_DARK_TRANCE)
                 break;
             {
                 u32 enabled = 0;

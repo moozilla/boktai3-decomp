@@ -6149,9 +6149,9 @@ addr,name,mode,confidence,source,notes
 081596E0,Player_RestoreLifeWithModifier,thumb,low,src-alias,Adds life with the amount doubled when modifier flag 1000 is set
 08159714,Player_RestoreEnergyWithModifier,thumb,low,src-alias,Adds energy with the amount doubled when modifier flag 1000 is set
 08159748,Player_ConsumeEnergyWithModifier,thumb,low,src-alias,Subtracts energy with the amount doubled when modifier flag 1000 is set
-0815977C,PlayerStats_AddHundredths,thumb,low,src-alias,
-08159814,Player_SubtractStatHundredths,thumb,low,src-alias,
-08159844,Player_SubtractActionGauge,thumb,low,src-alias,Reduces the gauge at offset 430 with a floor of zero; gauge identity is tentative
+0815977C,Player_AddTranceCharge,thumb,medium,src-alias,"Adds to the trance gauge outside a trance (x2 or x0.5 with action flags 0x2000 or 0x4000), capped at 1000; called with damage taken"
+08159814,Player_DrainTranceCharge,thumb,medium,src-alias,Drains the trance gauge outside a trance
+08159844,Player_DrainTranceTime,thumb,medium,src-alias,"Lowers tranceTime, clamped at zero (measured 3 a frame in the Dark Trance, ShinBok2)"
 08159860,PlayerStats_AddContactHundredths,thumb,low,src-alias,
 081598F8,PlayerAction_BeginMode24,thumb,low,src-alias,
 08159978,Player_BeginPositionRequest,thumb,low,src-alias,

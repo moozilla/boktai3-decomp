@@ -530,7 +530,7 @@ s32 Count_OnDamage(struct StateActor *p, s32 kind, s32 damage)
     switch (kind) {
         case 0: {
             s32 shown = damage;
-            if (count->fightKind == 1 && gPlayers[0]->actionMode != 2) {
+            if (count->fightKind == 1 && gPlayers[0]->actionMode != PLAYER_MODE_SOL_TRANCE) {
                 shown = 0;
                 result = 0;
             }

@@ -23,6 +23,17 @@ enum {
     PLAYER_TURN_PROBE_DISTANCE = 100
 };
 
+/* Player.actionMode, copied from gGameState->form when the player is created
+ * (Player_InitActionMode). Measured: pressing L with a full trance gauge (tranceCharge 1000)
+ * enters state 0x0A and then mode 1, Black Django's form (screenshots), with tranceTime 4000
+ * falling by 3 a frame; mode 2 is the Sol Trance (notes/ledger12_2026-12-09.md, cutscene 39).
+ * Modes 3 to 6 are not measured; 5 shows the dark portrait on the save screen. */
+enum PlayerActionMode {
+    PLAYER_MODE_NORMAL = 0,
+    PLAYER_MODE_DARK_TRANCE = 1,
+    PLAYER_MODE_SOL_TRANCE = 2
+};
+
 /* Player.controlFlags: cleared every frame by Player_ResetStatus, set by the current state
  * (Player_AddControlFlags) and applied by Player_ApplyControlPresentation. */
 enum PlayerControlFlag {
@@ -279,7 +290,11 @@ struct Player {
     u8 unk422[2];
     u16 life, maxLife;     /* 0x424 */
     u16 energy, maxEnergy; /* 0x428 */
-    u16 statHundredths, statWhole, statusValue; /* 0x42C */
+    /* 0x42C: the trance gauge (TRC). tranceCharge counts to 1000 outside a trance and tranceCells
+     * is the number of the ten gauge cells it fills; entering a trance (L) empties both and sets
+     * tranceTime to 4000, which falls by 3 a frame while the HUD shows tranceTime / 400 cells
+     * (measured, ShinBok2). */
+    u16 tranceCharge, tranceCells, tranceTime;
     u8 unk432[2];  /* 0x432: pending action mode and its valid flag, consumed by 08156FE0. */
     u16 statScale; /* 0x434: initialized to 64 by 0813B67C */
     u8 unk436[0xC];
@@ -299,7 +314,7 @@ struct Player {
     u8 unk459;
     u16 stateFrame;
     u8 unk45C;
-    u8 statGaugeFull;           /* 0x45D: value 1 forces ten filled gauge cells (081647A4). */
+    u8 tranceUnlimited;         /* 0x45D: 1 keeps tranceTime at 4000 and the gauge full */
     u8 movementStatTimer;       /* 0x45E: cycles through 0..60 */
     u8 historyDirectionMode;    /* 0x45F: 1 selects direction from history */
     u8 actionRequestRestricted; /* 0x460: rejects action requests one and two */

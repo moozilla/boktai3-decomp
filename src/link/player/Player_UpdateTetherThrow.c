@@ -39,7 +39,8 @@ void Player_UpdateTetherThrow(struct Player *p)
             p->cameraInputProcessed = 0;
             if (p->inputKeys->pressed & 2)
                 p->statModifierContext.bufferedAttack = 1;
-            if (p->actionMode == 1 && p->animation.frameIndex == 5 && p->animation.elapsed == 0)
+            if (p->actionMode == PLAYER_MODE_DARK_TRANCE && p->animation.frameIndex == 5 &&
+                p->animation.elapsed == 0)
                 DirectionalEffect_Spawn(p, p->facing, &p->body.position);
             if (Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x1F),
                                          0x40)) {

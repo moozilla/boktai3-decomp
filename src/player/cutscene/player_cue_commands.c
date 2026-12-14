@@ -8,7 +8,7 @@
 
 s32 Player_EnableStatGaugeFromScript(void)
 {
-    gPlayers[0]->statGaugeFull = 1;
+    gPlayers[0]->tranceUnlimited = 1;
     return 0;
 }
 
@@ -17,7 +17,7 @@ s32 Player_EnableStatGaugeFromScript(void)
 s32 Player_EnableStatGaugeAndHistoryFromScript(void)
 {
     struct Player *player = gPlayers[0];
-    player->statGaugeFull = 1;
+    player->tranceUnlimited = 1;
     player->historyDirectionMode = 1;
     return 0;
 }
@@ -773,14 +773,14 @@ s32 PlayerCue_FormMotion(struct Player *player, u32 parameter)
 {
     s32 started;
     player->cueParameter = parameter;
-    if (player->actionMode == 0) {
+    if (player->actionMode == PLAYER_MODE_NORMAL) {
         started = 0;
     } else {
         Player_EnterKindTwo(player);
-        if (player->actionMode == 1) {
+        if (player->actionMode == PLAYER_MODE_DARK_TRANCE) {
             ActorSequence_Begin(player, 0xa, 0);
             player->triggerAnimationCallback = PlayerCue_UpdateFormChange;
-        } else if (player->actionMode == 2) {
+        } else if (player->actionMode == PLAYER_MODE_SOL_TRANCE) {
             ActorSequence_Begin(player, 0xb, 0);
             player->triggerAnimationCallback = Player_UpdateAlternateFormCue;
         }
@@ -795,7 +795,7 @@ u32 PlayerCue_Motion38To(struct Player *player, const struct ContactPosition *de
     u32 started;
 
     player->cueParameter = parameter;
-    if (player->actionMode == 2) {
+    if (player->actionMode == PLAYER_MODE_SOL_TRANCE) {
         Player_EnterKindTwo(player);
         ActorSequence_Begin(player, 0x26, 0);
         player->triggerAnimationCallback = PlayerCue_UpdateTargetDash;

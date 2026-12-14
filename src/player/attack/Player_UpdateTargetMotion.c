@@ -299,7 +299,8 @@ void Player_UpdateTargetMotion(struct Player *p)
             }
             p->stateFrame++;
             if (p->stateFrame > 0x19) {
-                if (gPlayerChainStrikeQueued != 0 && gPlayerChainInputEarly == 0 && p->statusValue != 0) {
+                if (gPlayerChainStrikeQueued != 0 && gPlayerChainInputEarly == 0 &&
+                    p->tranceTime != 0) {
                     gPlayerMotionTarget = Player_SelectNearestMotionTarget(p, 1000000, 0);
                     if (gPlayerMotionTarget != 0) {
                         p->cueSpeed += 0x32;

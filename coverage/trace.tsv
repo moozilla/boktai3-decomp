@@ -6147,9 +6147,9 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 081596E0	081596E0	original	src/player/stats/Player_RestoreLifeWithModifier.c	Player_RestoreLifeWithModifier	none
 08159714	08159714	original	src/player/stats/Player_RestoreEnergyWithModifier.c	Player_RestoreEnergyWithModifier	none
 08159748	08159748	original	src/player/stats/Player_ConsumeEnergyWithModifier.c	Player_ConsumeEnergyWithModifier	none
-0815977C	0815977C	original	src/player/stats/PlayerStats_AddHundredths.c	PlayerStats_AddHundredths	none
-08159814	08159814	original	src/player/stats/Player_SubtractStatHundredths.c	Player_SubtractStatHundredths	none
-08159844	08159844	original	src/player/stats/Player_SubtractActionGauge.c	Player_SubtractActionGauge	none
+0815977C	0815977C	original	src/player/stats/Player_AddTranceCharge.c	Player_AddTranceCharge	none
+08159814	08159814	original	src/player/stats/Player_DrainTranceCharge.c	Player_DrainTranceCharge	none
+08159844	08159844	original	src/player/stats/Player_DrainTranceTime.c	Player_DrainTranceTime	none
 08159860	08159860	original	src/player/stats/PlayerStats_AddContactHundredths.c	PlayerStats_AddContactHundredths	none
 081598F8	081598F8	original	src/player/stats/PlayerAction_BeginMode24.c	PlayerAction_BeginMode24	none
 08159978	08159978	original	src/player/state/Player_BeginPositionRequest.c	Player_BeginPositionRequest	none

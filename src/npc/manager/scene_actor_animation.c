@@ -411,9 +411,9 @@ void Actor_UpdateInteractionCue(struct SceneActorManager *manager)
     if (PlayerKind() == 10 || PlayerKind() == 11)
         pressed = 0;
     if (manager->player && TargetAllowsInteraction(manager->player)) {
-        if (manager->player->actionMode == 0)
+        if (manager->player->actionMode == PLAYER_MODE_NORMAL)
             kind = 0;
-        else if (manager->player->actionMode == 1)
+        else if (manager->player->actionMode == PLAYER_MODE_DARK_TRANCE)
             kind = 1;
         else if (manager->player->actionMode == 6)
             kind = 2;

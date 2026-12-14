@@ -33,7 +33,8 @@ void Player_UpdateThrowAction(struct Player *p)
             if (p->inputKeys->pressed & 2)
                 p->statModifierContext.bufferedAttack = 1;
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x17), 0x40);
-            if (p->actionMode == 1 && p->animation.frameIndex == 2 && p->animation.elapsed == 0)
+            if (p->actionMode == PLAYER_MODE_DARK_TRANCE && p->animation.frameIndex == 2 &&
+                p->animation.elapsed == 0)
                 Player_StartDirectionalEffect(p, p->facing, &p->body.position);
             if (Player_UpdateSweepAction(p))
                 Player_SetState(p, 3, 6);

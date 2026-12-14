@@ -22,7 +22,7 @@ s32 Player_UpdateThrowArc(struct Player *p)
         u32 angle;
         s32 t;
         if (q->contactTimer == q->windupFrames + q->swingFrames) {
-            if (p->actionMode == 0)
+            if (p->actionMode == PLAYER_MODE_NORMAL)
                 Player_PlayLocalSong(p->slot, 0x390);
             else
                 Player_PlayLocalSong(p->slot, 0x38E);

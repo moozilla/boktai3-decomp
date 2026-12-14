@@ -239,13 +239,14 @@ void Hud_DrawPlayerGauge(struct SceneHudState *hud, s32 x, s32 y)
         for (i = 0; i < 14; i++)
             *tiles++ = 0xD000;
     } else {
-        if (hud->actionOwner->actionMode == 1 || hud->actionOwner->actionMode == 2) {
-            if (hud->actionOwner->statGaugeFull == 1)
+        if (hud->actionOwner->actionMode == PLAYER_MODE_DARK_TRANCE ||
+            hud->actionOwner->actionMode == PLAYER_MODE_SOL_TRANCE) {
+            if (hud->actionOwner->tranceUnlimited == 1)
                 filled = 10;
             else
-                filled = Div(hud->actionOwner->statusValue, 400);
+                filled = Div(hud->actionOwner->tranceTime, 400);
         } else {
-            filled = hud->actionOwner->statWhole;
+            filled = hud->actionOwner->tranceCells;
         }
         tiles = Hud_GetTilemapCell(0, x, y);
         for (i = 0; i < filled; i++)

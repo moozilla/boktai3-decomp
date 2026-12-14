@@ -16,17 +16,17 @@ static inline s32 HasFlag(struct Player *p, u32 mask)
     }
 }
 
-void PlayerStats_AddHundredths(struct Player *p, s32 amount)
+void Player_AddTranceCharge(struct Player *p, s32 amount)
 {
-    if (p->kind == 1 && p->actionMode == 0) {
+    if (p->kind == 1 && p->actionMode == PLAYER_MODE_NORMAL) {
         if (!(HasFlag(p, 0x2000) && HasFlag(p, 0x4000))) {
             if (HasFlag(p, 0x2000))
                 amount *= 2;
             else if (HasFlag(p, 0x4000))
                 amount = Div(amount, 2);
         }
-        p->statHundredths += amount;
-        if (p->statHundredths > 999)
-            p->statHundredths = 1000;
+        p->tranceCharge += amount;
+        if (p->tranceCharge > 999)
+            p->tranceCharge = 1000;
     }
 }

@@ -13,7 +13,7 @@
 s32 Player_GetVisualEffectFlags(struct Player *s)
 {
     s32 result = 0;
-    if (s->actionMode == 2)
+    if (s->actionMode == PLAYER_MODE_SOL_TRANCE)
         return 0;
     if (!GameState_TestWorldFlags(2)) {
         if (s->statusFlags & 16)
@@ -585,7 +585,7 @@ s32 Player_SelectTimedVisualMode(struct Player *p, s32 mode)
 {
     s32 *resource;
     s32 i;
-    if (p->actionMode == 1 || p->actionMode == 2 ||
+    if (p->actionMode == PLAYER_MODE_DARK_TRANCE || p->actionMode == PLAYER_MODE_SOL_TRANCE ||
         Player_TestEquipmentFlag(p, EQUIPMENT_GUARD_STATUS))
         *(s32 *)(p->timedEventSlot * 4 + (u8 *)gGameState + 0x628) = 0;
     {
@@ -612,7 +612,8 @@ s32 Player_SelectTimedVisualMode(struct Player *p, s32 mode)
     for (i = 0; i <= 1; i++) {
         switch (i) {
             case 0:
-                if (p->actionMode == 1 || p->actionMode == 2) {
+                if (p->actionMode == PLAYER_MODE_DARK_TRANCE ||
+                    p->actionMode == PLAYER_MODE_SOL_TRANCE) {
                     p->scriptStatus[0] = 0;
                     p->scriptFlashTimer = 0;
                 } else if (p->scriptStatus[0]) {
@@ -633,7 +634,8 @@ s32 Player_SelectTimedVisualMode(struct Player *p, s32 mode)
                 }
                 break;
             case 1:
-                if (p->actionMode == 1 || p->actionMode == 2 ||
+                if (p->actionMode == PLAYER_MODE_DARK_TRANCE ||
+                    p->actionMode == PLAYER_MODE_SOL_TRANCE ||
                     Player_TestEquipmentFlag(p, EQUIPMENT_GUARD_STATUS)) {
                     if (p->scriptStatus[i]) {
                         Player_NotifyActionCategories(p);
@@ -1958,7 +1960,7 @@ s32 Player_SelectRequestedActionMode(struct Player *p)
                 return p->state;
             return 11;
         case 0:
-            if (p->actionMode == 0 || p->actionMode == 6)
+            if (p->actionMode == PLAYER_MODE_NORMAL || p->actionMode == 6)
                 return 2;
             return p->state;
     }

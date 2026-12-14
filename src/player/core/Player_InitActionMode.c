@@ -27,11 +27,11 @@ s32 Player_InitActionMode(struct Player *p)
     s32 i;
 
     p->kind = 1;
-    p->statGaugeFull = 0;
+    p->tranceUnlimited = 0;
     if (Script_SeekToKeyword('k')) {
         p->actionMode = Script_GetValue();
-        if (p->actionMode == 1 || p->actionMode == 2)
-            p->statGaugeFull = 1;
+        if (p->actionMode == PLAYER_MODE_DARK_TRANCE || p->actionMode == PLAYER_MODE_SOL_TRANCE)
+            p->tranceUnlimited = 1;
     } else {
         p->actionMode = gGameState->form;
     }

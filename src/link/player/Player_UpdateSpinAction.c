@@ -26,7 +26,7 @@ s32 Player_UpdateSpinAction(struct Player *p)
 {
     struct PlayerStatModifierContext *q = &p->statModifierContext;
     if (q->contactTimer == 0) {
-        if (p->actionMode == 0)
+        if (p->actionMode == PLAYER_MODE_NORMAL)
             Player_PlayLocalSong(p->slot, 0x38F);
         else
             Player_PlayLocalSong(p->slot, 0x38D);

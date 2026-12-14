@@ -14,7 +14,7 @@ void Player_InitTetherThrowContact(struct Player *p)
     q->contactHeading = ((p->facing + 5) & 7) << 5;
     resource = Player_GetConfiguredActionPower(p);
     flags = Player_CollectCallbackFlags(p);
-    if (p->actionMode == 1) {
+    if (p->actionMode == PLAYER_MODE_DARK_TRANCE) {
         q->motionSpeed = 29;
         q->windupFrames = 7;
         q->swingFrames = 4;

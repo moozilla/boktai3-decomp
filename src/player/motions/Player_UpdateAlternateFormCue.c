@@ -24,9 +24,9 @@ void ScreenTransition_SendCommand(s32, s32, s32, s32, s32, s32, s32);
 void Player_UpdateAlternateFormCue(struct Player *p)
 {
     if (Player_ConsumeStateEntry(p)) {
-        if (p->actionMode != 2) {
-            if (p->statHundredths > 999 || (gEngineFlags & 0x1000) || p->kind == 2)
-                p->statusValue = 4000;
+        if (p->actionMode != PLAYER_MODE_SOL_TRANCE) {
+            if (p->tranceCharge > 999 || (gEngineFlags & 0x1000) || p->kind == 2)
+                p->tranceTime = 4000;
             p->auxiliarySprite[0].sprite.position.y = 450 + (u16)gGameState->positionY;
             p->auxiliarySprite[0].sprite.position.pad = 1;
             p->unk432[0] = 2;
@@ -37,14 +37,14 @@ void Player_UpdateAlternateFormCue(struct Player *p)
             p->unk432[0] = 0;
             p->unk432[1] = 1;
         }
-        if (p->statHundredths > 999 && !(gEngineFlags & 0x1000) && p->kind != 2) {
+        if (p->tranceCharge > 999 && !(gEngineFlags & 0x1000) && p->kind != 2) {
             p->actionEighteenParameter = 0x16E;
             p->actionEighteenDuration = 0;
             p->actionEighteenEnabled = 1;
         } else
             p->actionEighteenEnabled = 0;
         Sound_PlaySong(0x306);
-        if (p->statHundredths <= 999 && !(gEngineFlags & 0x1000) && p->kind != 2)
+        if (p->tranceCharge <= 999 && !(gEngineFlags & 0x1000) && p->kind != 2)
             p->auxiliarySprite[0].sprite.flags |= 1;
         else {
             p->auxiliarySprite[0].sprite.flags &= ~1;
@@ -60,7 +60,7 @@ void Player_UpdateAlternateFormCue(struct Player *p)
     if (gEngineFlags & 0x1000)
         Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
     Player_AddStatusFlags(p, 0x100000);
-    p->statusValue = 4000;
+    p->tranceTime = 4000;
     if (p->auxiliarySequenceEnded)
         Anim_SetSequence(&p->auxiliarySequence, p->auxiliaryResource, 21, 0, 0);
     p->auxiliarySequenceEnded =
@@ -107,9 +107,9 @@ void Player_UpdateAlternateFormCue(struct Player *p)
             }
             p->effectOffsetZ = 15;
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 8), 64, 1)) {
-                if (p->statHundredths > 999 || (gEngineFlags & 0x1000) || p->kind == 2 ||
-                    p->actionMode == 2) {
-                    if (p->actionMode != 2) {
+                if (p->tranceCharge > 999 || (gEngineFlags & 0x1000) || p->kind == 2 ||
+                    p->actionMode == PLAYER_MODE_SOL_TRANCE) {
+                    if (p->actionMode != PLAYER_MODE_SOL_TRANCE) {
                         Sound_PlaySong(0x4F3);
                         Player_EmitQueuedEffects(p);
                         Player_NotifyActionCategories(p);
@@ -122,7 +122,7 @@ void Player_UpdateAlternateFormCue(struct Player *p)
         case 2:
             if ((p->stateFrame & 7) < 7 - (p->stateFrame >> 2))
                 Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 10), 64, 1);
-            else if (p->actionMode != 2)
+            else if (p->actionMode != PLAYER_MODE_SOL_TRANCE)
                 Player_SetAnimation(p, ActorVariant_GetTableValue(2, 10), 64, 1);
             else
                 Player_SetAnimation(p, ActorVariant_GetTableValue(0, 10), 64, 1);
@@ -130,12 +130,12 @@ void Player_UpdateAlternateFormCue(struct Player *p)
                 p->actionEighteenDuration = 32;
             p->effectOffsetZ = 30;
             if (++p->stateFrame > 9) {
-                if (p->actionMode != 2) {
+                if (p->actionMode != PLAYER_MODE_SOL_TRANCE) {
                     p->actionMode = 2;
                     Player_SetTimedCue(1, 1800);
                     ScreenTransition_SendCommand(0, 4, 31, 31, 20, 0x1FFF, 0);
                     gPlayerEffectPendingCount++;
-                    p->statHundredths = 0;
+                    p->tranceCharge = 0;
                 } else
                     p->actionMode = 0;
                 Player_InitVisualResources(p);
@@ -158,7 +158,7 @@ void Player_UpdateAlternateFormCue(struct Player *p)
         case 4:
             p->effectOffsetZ = 15;
             p->stateFrame++;
-            if (p->actionMode == 2) {
+            if (p->actionMode == PLAYER_MODE_SOL_TRANCE) {
                 p->formCueParameterA = 6;
                 p->formCueParameterB = 18;
                 Anim_SetKeyframes(&p->animation, p->animationData, 0x1AB, 1, 0);
@@ -170,7 +170,7 @@ void Player_UpdateAlternateFormCue(struct Player *p)
                         ActorSequence_Begin(p, 0, 0);
                     } else {
                         p->modeChangePending = 1;
-                        if (p->actionMode == 2)
+                        if (p->actionMode == PLAYER_MODE_SOL_TRANCE)
                             p->pendingActionMode = 2;
                         else
                             p->pendingActionMode = 0;
@@ -191,7 +191,7 @@ void Player_UpdateAlternateFormCue(struct Player *p)
                     ActorSequence_Begin(p, 0, 0);
                 else {
                     p->modeChangePending = 1;
-                    if (p->actionMode == 2)
+                    if (p->actionMode == PLAYER_MODE_SOL_TRANCE)
                         p->pendingActionMode = 2;
                     else
                         p->pendingActionMode = 0;

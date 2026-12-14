@@ -4,10 +4,10 @@
 void Player_RecordInputTicks(struct Player *p)
 {
     if (p->inputKeys->held) {
-        if (p->actionMode == 2) {
+        if (p->actionMode == PLAYER_MODE_SOL_TRANCE) {
             if (gGameState->modeTwoInputTicks < 0x7fffffff)
                 gGameState->modeTwoInputTicks++;
-        } else if (p->actionMode == 1) {
+        } else if (p->actionMode == PLAYER_MODE_DARK_TRANCE) {
             if (gGameState->modeOneInputTicks < 0x7fffffff)
                 gGameState->modeOneInputTicks++;
         }

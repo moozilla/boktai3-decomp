@@ -56,7 +56,7 @@ void Player_UpdateChargeAction(struct Player *p)
             if (p->chargeCounter <= 4) {
                 p->chargeCounter++;
                 if (p->chargeCounter == 5) {
-                    if (p->actionMode == 1)
+                    if (p->actionMode == PLAYER_MODE_DARK_TRANCE)
                         Player_PlayLocalSong(p->slot, 0x308);
                     else
                         Player_PlayLocalSong(p->slot, 0x128);

@@ -29,9 +29,9 @@ void PauseMenu_UpdateSelectedEquipmentIcons(struct SceneHudState *p)
         return;
     }
     if (owner->historyDirectionMode == 1) {
-        if (owner->actionMode == 2)
+        if (owner->actionMode == PLAYER_MODE_SOL_TRANCE)
             PauseMenu_LoadAttributeIconFrame(p, p->primaryWidgets, 1);
-        else if (owner->actionMode == 1)
+        else if (owner->actionMode == PLAYER_MODE_DARK_TRANCE)
             PauseMenu_LoadAttributeIconFrame(p, p->primaryWidgets, 2);
     } else if (owner->actionRequest.kind >= 0) {
         s8 *icon = (s8 *)p + p->primarySelection * 4 + 0xC79;

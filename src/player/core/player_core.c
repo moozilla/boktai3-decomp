@@ -415,8 +415,8 @@ void Player_ClampStatsAndSyncStatus(struct Player *player)
     player->maxEnergy = v;
     if (player->energy > (u16)v)
         player->energy = v;
-    player->statWhole = Div(player->statHundredths, 100);
-    gGameState->playerStatusValue = player->statusValue;
+    player->tranceCells = Div(player->tranceCharge, 100);
+    gGameState->playerStatusValue = player->tranceTime;
 }
 
 void Player_InitializeStatsFromScript(struct Player *player)
@@ -442,10 +442,10 @@ void Player_InitializeStatsFromScript(struct Player *player)
     if (player->energy > player->maxEnergy)
         player->energy = player->maxEnergy;
     if (Script_GetKeywordValue('t', 0))
-        player->statHundredths = 1000;
+        player->tranceCharge = 1000;
     else
-        player->statHundredths = gGameState->statHundredths;
-    player->statusValue = 0;
+        player->tranceCharge = gGameState->tranceCharge;
+    player->tranceTime = 0;
     player->statScale = 64;
 }
 
@@ -474,7 +474,7 @@ void Player_RefreshBodyCollision(struct Player *player)
         defense = PLAYER_BODY_DEFENSE;
         flags = player->equipmentState.collisionFlags | 2;
         category = 1;
-    } else if (player->actionMode == 0) {
+    } else if (player->actionMode == PLAYER_MODE_NORMAL) {
         defense = PLAYER_BODY_DEFENSE;
         flags = player->equipmentState.collisionFlags | 1;
         category = 2;

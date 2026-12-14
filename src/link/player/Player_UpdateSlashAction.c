@@ -35,7 +35,7 @@ void Player_UpdateSlashAction(struct Player *p)
                 p,
                 ActorVariant_GetTableValue(p->actionMode, p->statModifierContext.attackAnimation),
                 speed);
-            if (p->actionMode == 1) {
+            if (p->actionMode == PLAYER_MODE_DARK_TRANCE) {
                 if (p->statModifierContext.attackAnimation == 0x1C) {
                     if (p->animation.frameIndex == 1 && p->animation.elapsed == 0)
                         Player_StartFacingDirectionalEffect(p, p->facing, &p->body.position, 0);

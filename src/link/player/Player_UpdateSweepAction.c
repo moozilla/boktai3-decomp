@@ -17,7 +17,7 @@ s32 Player_UpdateSweepAction(struct Player *p)
     s32 angle;
     struct PlayerStatModifierContext *q = &p->statModifierContext;
     if (q->contactTimer == 0) {
-        if (p->actionMode == 0)
+        if (p->actionMode == PLAYER_MODE_NORMAL)
             Player_PlayLocalSong(p->slot, 0x38C);
         else
             Player_PlayLocalSong(p->slot, 0x38B);

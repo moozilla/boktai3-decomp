@@ -28,7 +28,7 @@ void Player_BeginSlashAction(struct Player *p)
     q->contactDestination.z = q->contactOrigin.z + scale(gSineTable[q->contactHeading] * 0xCC);
     power = Player_GetConfiguredActionPower(p);
     flags = Player_CollectCallbackFlags(p);
-    if (p->actionMode == 1)
+    if (p->actionMode == PLAYER_MODE_DARK_TRANCE)
         flags |= 0x40000;
     duration = q->actionTimer;
     kind = Terrain_ClassifyOffsetHeight(&q->contactOrigin, q->contactHeading, 0xE0);

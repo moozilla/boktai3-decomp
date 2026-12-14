@@ -869,7 +869,7 @@ void Player_UpdateFourPhaseAction(struct Player *player)
 {
     s32 speed;
     s32 result;
-    if (player->actionMode == 1)
+    if (player->actionMode == PLAYER_MODE_DARK_TRANCE)
         speed = 0x30;
     else
         speed = 0x40;
@@ -895,8 +895,8 @@ void Player_UpdateFourPhaseAction(struct Player *player)
             }
             result = Player_SetAnimation(
                 player, ActorVariant_GetTableValue(player->actionMode, 0x17), speed, 1);
-            if (player->actionMode == 1 && player->animation.frameIndex == 2 &&
-                !player->animation.elapsed)
+            if (player->actionMode == PLAYER_MODE_DARK_TRANCE &&
+                player->animation.frameIndex == 2 && !player->animation.elapsed)
                 DirectionalSpriteEffect_LaunchFromFacing(player, player->facing,
                                                          &player->body.position);
             if (result)
@@ -1453,7 +1453,7 @@ void PlayerCue_UpdateRecoilSlide(struct Player *player)
 void PlayerCue_UpdateAlternateFormChange(struct Player *player)
 {
     if (Player_ConsumeStateEntry(player)) {
-        player->statusValue = 4000;
+        player->tranceTime = 4000;
         player->actionEighteenParameter = 0x16E;
         player->actionEighteenDuration = 0;
         player->actionEighteenEnabled = 1;
@@ -1521,7 +1521,7 @@ void PlayerCue_UpdateAlternateFormChange(struct Player *player)
             if ((player->stateFrame & 7) < 7 - (player->stateFrame >> 2))
                 Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 10), 64,
                                     1);
-            else if (player->actionMode == 0)
+            else if (player->actionMode == PLAYER_MODE_NORMAL)
                 Player_SetAnimation(player, ActorVariant_GetTableValue(2, 10), 64, 1);
             else
                 Player_SetAnimation(player, ActorVariant_GetTableValue(0, 10), 64, 1);
@@ -1554,7 +1554,7 @@ void PlayerCue_UpdateAlternateFormChange(struct Player *player)
         case 4:
             player->effectOffsetZ = 15;
             ++player->stateFrame;
-            if (player->actionMode != 2) {
+            if (player->actionMode != PLAYER_MODE_SOL_TRANCE) {
                 if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 11),
                                         64, 1)) {
                     Player_UpdateFacingSide(player);
@@ -1591,7 +1591,7 @@ void PlayerCue_UpdateFormChange(struct Player *player)
         player->actionEighteenDuration = 0;
         player->actionEighteenEnabled = 1;
         Sound_PlaySong(0x306);
-        if (player->actionMode != 1) {
+        if (player->actionMode != PLAYER_MODE_DARK_TRANCE) {
             player->unk432[0] = 1;
             player->unk432[1] = 1;
         } else {
@@ -1599,7 +1599,7 @@ void PlayerCue_UpdateFormChange(struct Player *player)
             player->unk432[1] = 1;
         }
     }
-    player->statusValue = 4000;
+    player->tranceTime = 4000;
     Player_AddControlFlags(player, PLAYER_CONTROL_SUSPEND_COLLIDER);
     switch (player->statePhase) {
         case 0:
@@ -1634,8 +1634,8 @@ void PlayerCue_UpdateFormChange(struct Player *player)
             if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 8), 64,
                                     1)) {
                 Player_SetActionPhase(player, 2);
-                player->statHundredths = 0;
-                player->statusValue = 4000;
+                player->tranceCharge = 0;
+                player->tranceTime = 4000;
             }
             break;
 
@@ -1643,7 +1643,7 @@ void PlayerCue_UpdateFormChange(struct Player *player)
             if ((player->stateFrame & 7) < 7 - (player->stateFrame >> 2))
                 Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 10), 64,
                                     1);
-            else if (player->actionMode != 1) {
+            else if (player->actionMode != PLAYER_MODE_DARK_TRANCE) {
                 Anim_SetKeyframes(&player->animation, player->animationData, 0xE4, 0, 0);
                 Anim_Step(&player->animation, player->animationData);
             } else
@@ -1652,7 +1652,7 @@ void PlayerCue_UpdateFormChange(struct Player *player)
                 player->actionEighteenDuration = 32;
             player->effectOffsetZ = 30;
             if (++player->stateFrame > 19) {
-                if (player->actionMode != 1)
+                if (player->actionMode != PLAYER_MODE_DARK_TRANCE)
                     player->actionMode = 1;
                 else
                     player->actionMode = 0;
@@ -1666,7 +1666,7 @@ void PlayerCue_UpdateFormChange(struct Player *player)
 
         case 3:
             player->effectOffsetZ = 15;
-            if (player->actionMode != 1) {
+            if (player->actionMode != PLAYER_MODE_DARK_TRANCE) {
                 if (Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 11),
                                         64, 1)) {
                     Player_UpdateFacingSide(player);
