@@ -2,7 +2,7 @@
 
 void Actor_UpdateTargetFacing(void *, void *);
 
-void SceneCharacter_FaceSceneTarget(void *a, void *b)
+void SceneCharacter_FaceSceneTarget(void *context, void *character)
 {
-    Actor_UpdateTargetFacing(a, b);
+    Actor_UpdateTargetFacing(context, character);
 }

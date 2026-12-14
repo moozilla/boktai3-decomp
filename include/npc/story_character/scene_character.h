@@ -1,76 +1,86 @@
 #ifndef GUARD_SCENE_CHARACTER_H
 #define GUARD_SCENE_CHARACTER_H
 
-#include "engine/video/display_animation.h"
-#include "scene/actor/scene_actor_components.h"
-#include "scene/actor/scene_event_types.h"
+#include "npc/manager/scene_actor_lifecycle.h"
 
-struct SceneCharacterEffects {
-    u32 particleHandle;
-    u16 orbId;
-    s16 tag;
-    struct ContactPosition orbOrigin;
-    s16 fadeMode, fadeCounter;
-    u32 bankB, bankA;
+/* The scene characters: townspeople, shopkeepers, Trinity, Carmilla and Phantom Sabata as the
+ * story scripts place them (SceneCharacter_PlaceFromScript) and the cutscenes move them
+ * (docs/subsystems/npc.md). The object is a struct SceneActor.
+ *
+ * The kind is the script's character id: place_character(id: ...) passes it as -kind, and
+ * actor_name_of (script 1154) gives each id its instance name. Who each id is comes from the
+ * dialogue its talk procedure opens and the cutscene lines spoken around it; ids with no line of
+ * their own are named for the room that places them. Kinds 1 (Otenko) and 2 (Kuro) are separate
+ * objects (src/npc/otenko, src/npc/kuro). */
+enum SceneCharacterKind {
+    SCENE_CHARACTER_ITEM_SHOP_CLERK = 4,       /* placed by item_shop (script 1985) */
+    SCENE_CHARACTER_ZAZIE = 5,                 /* "Girl in Knee Socks", the coffin bike shop */
+    SCENE_CHARACTER_SWORD_SHOP_CLERK = 6,      /* placed by sword_shop (1918) */
+    SCENE_CHARACTER_ACCESSORY_SHOP_CLERK = 7,  /* placed by accessory_shop (2042) */
+    SCENE_CHARACTER_LADY = 8,                  /* "Mysterious Woman", lady_records */
+    SCENE_CHARACTER_CARMILLA = 9,              /* "Phantom Girl" */
+    SCENE_CHARACTER_CARMILLA_MEMORY = 10,      /* Carmilla beside Sabata in cutscene 45's memory */
+    SCENE_CHARACTER_OLD_MAN = 11,
+    SCENE_CHARACTER_OLD_WOMAN = 12,
+    SCENE_CHARACTER_OLDER_GIRL = 13,
+    SCENE_CHARACTER_UNPLACED_E2FE = 14,        /* no script places 14, 17, 21 or 23; named by sprite */
+    SCENE_CHARACTER_SMITH = 15,
+    SCENE_CHARACTER_MARCELLO = 16,
+    SCENE_CHARACTER_UNPLACED_DFCE = 17,
+    SCENE_CHARACTER_YOUNG_MAN = 18,
+    SCENE_CHARACTER_VIOLET = 19,
+    SCENE_CHARACTER_GIRL_WITH_BRAIDS = 20,
+    SCENE_CHARACTER_UNPLACED_DFFE = 21,        /* child height, like Violet and the girl with braids */
+    SCENE_CHARACTER_COFFIN_SHOPKEEPER = 22,
+    SCENE_CHARACTER_UNPLACED_E03E = 23,
+    SCENE_CHARACTER_COACH = 24,                /* "Sunglasses Man" */
+    SCENE_CHARACTER_ENNIO = 25,                /* ennio_clock_shop */
+    SCENE_CHARACTER_LUIS = 26,
+    SCENE_CHARACTER_TRINITY = 27,              /* "Boy in Blue Poncho" */
+    SCENE_CHARACTER_TRINITY_BOUND = 28,        /* Trinity tied up (sprite 35E3 variant 1) */
+    SCENE_CHARACTER_PHANTOM_SABATA = 29,       /* Sabata's phantom (Django's sprite, DE23) */
+    SCENE_CHARACTER_LAST_TOWNSPERSON = 42,     /* 30-42 share sprite DFCE; unnamed */
+    SCENE_CHARACTER_COFFIN_BIKE = 43          /* the coffin bike parked in the San Miguel garage (sprite 2499, a sequence display) */
 };
 
-/* The story-script view of the actor allocated by Actor_Allocate. Some
- * character kinds use the navigation scratch area for their working palette. */
+/* The first kind the model, palette and resource tables (SceneCharacter_GetModelId, ...) cover. */
+#define SCENE_CHARACTER_FIRST_KIND SCENE_CHARACTER_ITEM_SHOP_CLERK
+
+/* Height of the body's display point above its position (SceneCharacter_SetBodyHeight): lower
+ * for children and for Trinity tied up on the ground, higher for the floating phantoms. */
 enum {
-    SCENE_NPC_SHORT_MOTION_OFFSET = 200,
-    SCENE_NPC_MEDIUM_MOTION_OFFSET = 240,
-    SCENE_NPC_DEFAULT_MOTION_OFFSET = 400,
-    SCENE_NPC_EXTENDED_MOTION_OFFSET = 528
+    SCENE_CHARACTER_HEIGHT_LYING = 200,
+    SCENE_CHARACTER_HEIGHT_CHILD = 240,
+    SCENE_CHARACTER_HEIGHT_DEFAULT = 400,
+    SCENE_CHARACTER_HEIGHT_FLOATING = 528
 };
 
-struct SceneNpc {
-    u8 active, kind, stage, stageEntered, state, nextState, prevState, done;
-    u8 commandEntered, animationEntered;
-    u8 unknownA[2];
-    u16 commandFlags, displayFlags;
-    u32 stateFrame, timer;
-    u8 animationPhase, facing4, facing8, targetAngle;
-    u16 defaultPaletteBank, paletteBank;
-    struct SceneCharacterEffects effects;
-    u8 unknown3C[0x54 - 0x3C];
-    struct ContactPosition target;
-    struct SceneActorBody body;
-    u8 unknownA4[0xD4 - 0xA4];
-    struct DisplayAnimation display;
-    struct SceneEventReceiver receiver;
-    u8 unknown190[0x1CC - 0x190];
-    u16 workPalette[16];
-    u8 unknown1EC[7];
-    s8 routeId;
-    u8 unknown1F4[0x208 - 0x1F4];
-    s32 speed, speedSquared;
-    u8 unknown210[0x21B - 0x210];
-    u8 controlled;
-    u8 unknown21C[0x2CC - 0x21C];
-    void (*stateCallback)(void);
-    void *callbacks[6];
+/* Palette banks Phantom Sabata's pulse motions blend between. */
+enum {
+    SCENE_CHARACTER_PULSE_BASE_BANK = 0x34,
+    SCENE_CHARACTER_PULSE_BANK = 0x174,
+    SCENE_CHARACTER_PULSE_ALTERNATE_BANK = 0x16F
 };
-
-typedef char SceneNpcScriptViewSizeCheck[sizeof(struct SceneNpc) == 0x2E8 ? 1 : -1];
 
 /* Select a command state: restart the stage and the command timer and mark the command entered. */
-static inline void SceneNpc_SetCommandState(struct SceneNpc *npc, u8 state)
+static inline void SceneCharacter_SetCommandState(struct SceneActor *actor, u8 state)
 {
-    npc->stage = 0;
-    npc->stageEntered = 0;
-    npc->state = state;
-    npc->timer = 0;
-    npc->commandEntered = 1;
+    actor->stage = 0;
+    actor->stageEntered = 0;
+    actor->state = state;
+    actor->ticks = 0;
+    actor->commandEntered = 1;
 }
 
-/* Install the per-frame state callback and restart its animation sequence. */
-static inline void SceneNpc_EnterUpdate(struct SceneNpc *npc, void (*update)(void), u8 state)
+/* Install a motion handler directly (bypassing requestedMotion) and restart its animation. */
+static inline void SceneCharacter_StartMotion(struct SceneActor *actor,
+                                              void (*handler)(void), u8 motion)
 {
-    npc->prevState = state;
-    npc->stateCallback = update;
-    npc->stateFrame = 0;
-    npc->animationEntered = 1;
-    npc->animationPhase = 0;
+    actor->motion = motion;
+    actor->motionCallback = (void (*)(void *, struct SceneActor *, u32))handler;
+    actor->stateFrame = 0;
+    actor->animationEntered = 1;
+    actor->animationPhase = 0;
 }
 
 #endif

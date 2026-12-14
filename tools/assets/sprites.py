@@ -6,6 +6,9 @@
   sprites.py sheet HASH [OUT.png] [--palfile OBJPAL.bin]
                                              contact sheet of every frame; colours
                                              from a dumped OBJ palette RAM (05000200)
+  sprites.py anims HASH OUT.png N...         one row per animation (by position): its key
+                                             frames and durations (the numbers a SceneActorAnimationEntry
+                                             names; see docs/subsystems/npc.md)
 
 Package layout (offsets relative to the package; ResourceHeader_Relocate
 082196C4 rebases the five offset words):
@@ -173,6 +176,40 @@ def main():
         if im:
             im.save(out)
             print(out)
+    elif cmd == "anims":
+        ids = [int(a, 0) for a in sys.argv[4:] if not a.startswith("--")]
+        im = anim_strips(pkg, gray(), ids)
+        if im:
+            im.save(sys.argv[3])
+            print(sys.argv[3])
+
+
+def anim_strips(pkg, pal, ids, scale=2):
+    """One labelled row per animation (by position in the package): its key frames in order,
+    with durations."""
+    from PIL import Image, ImageDraw
+    frames = list(pkg.frames())
+    anims = dict(enumerate(pkg.animations()))  # entries name animations by position
+    rows = []
+    for aid in ids:
+        a = anims.get(aid)
+        imgs = []
+        for fi, dur in (a["keys"] if a else [])[:16]:
+            im = pkg.render(frames[fi], pal) if fi < len(frames) else None
+            if im and max(im.size) <= 160:
+                imgs.append((im, dur))
+        rows.append((aid, imgs))
+    cw = max([im.width for _, r in rows for im, _ in r] + [8]) + 4
+    ch = max([im.height for _, r in rows for im, _ in r] + [8]) + 14
+    cols = max([len(r) for _, r in rows] + [1])
+    out = Image.new("RGBA", (40 + cols * cw, len(rows) * ch), (40, 40, 60, 255))
+    d = ImageDraw.Draw(out)
+    for y, (aid, r) in enumerate(rows):
+        d.text((2, y * ch + 2), str(aid), fill=(255, 255, 255, 255))
+        for x, (im, dur) in enumerate(r):
+            out.alpha_composite(im, (40 + x * cw, y * ch + 12))
+            d.text((40 + x * cw, y * ch + 1), str(dur), fill=(200, 200, 120, 255))
+    return out.resize((out.width * scale, out.height * scale), Image.NEAREST)
 
 
 

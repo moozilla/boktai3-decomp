@@ -10,15 +10,15 @@ static inline u16 *paletteBank(u32 index)
     return (u16 *)(gPaletteBankData + (index << 5));
 }
 
-static inline void blendPalette(struct SceneNpc *actor, u16 *from, u16 *to, s32 frame, s32 start)
+static inline void blendPalette(struct SceneActor *actor, u16 *from, u16 *to, s32 frame, s32 start)
 {
     Palette_InterpolateBanks(actor->workPalette, from, to, frame - start, FADE_SHIFT);
 }
 
-s32 SceneCharacter_UpdatePaletteFade(void *context, struct SceneNpc *actor)
+s32 SceneCharacter_UpdatePaletteFade(void *context, struct SceneActor *actor)
 {
     s32 segmentStart = 0;
-    struct SceneCharacterEffects *fade = &actor->effects;
+    struct SceneCharacterEffects *fade = &actor->work.effects;
     s32 counter = fade->fadeCounter;
 
     if (fade->fadeMode == 1) {

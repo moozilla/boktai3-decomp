@@ -1,93 +1,94 @@
+#include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 void Actor_BeginKindFourEntrySix(void *unused, struct SceneActor *p)
 {
     if (p->animationEntered) {
-        s32 r;
+        s32 entry;
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
-            case 4:
-                r = 6;
+        switch (p->kind) {
+            case SCENE_CHARACTER_ITEM_SHOP_CLERK:
+                entry = 6;
                 break;
-            case 5:
-                r = 0;
+            case SCENE_CHARACTER_ZAZIE:
+                entry = 0;
                 break;
-            case 6:
-                r = 0;
+            case SCENE_CHARACTER_SWORD_SHOP_CLERK:
+                entry = 0;
                 break;
-            case 7:
-                r = 0;
+            case SCENE_CHARACTER_ACCESSORY_SHOP_CLERK:
+                entry = 0;
                 break;
-            case 8:
-                r = 0;
+            case SCENE_CHARACTER_LADY:
+                entry = 0;
                 break;
-            case 9:
-                r = 0;
+            case SCENE_CHARACTER_CARMILLA:
+                entry = 0;
                 break;
-            case 10:
-                r = 0;
+            case SCENE_CHARACTER_CARMILLA_MEMORY:
+                entry = 0;
                 break;
-            case 11:
-                r = 0;
+            case SCENE_CHARACTER_OLD_MAN:
+                entry = 0;
                 break;
-            case 12:
-                r = 0;
+            case SCENE_CHARACTER_OLD_WOMAN:
+                entry = 0;
                 break;
-            case 13:
-                r = 0;
+            case SCENE_CHARACTER_OLDER_GIRL:
+                entry = 0;
                 break;
-            case 14:
-                r = 0;
+            case SCENE_CHARACTER_UNPLACED_E2FE:
+                entry = 0;
                 break;
-            case 15:
-                r = 0;
+            case SCENE_CHARACTER_SMITH:
+                entry = 0;
                 break;
-            case 16:
-                r = 0;
+            case SCENE_CHARACTER_MARCELLO:
+                entry = 0;
                 break;
-            case 17:
-                r = 0;
+            case SCENE_CHARACTER_UNPLACED_DFCE:
+                entry = 0;
                 break;
-            case 18:
-                r = 0;
+            case SCENE_CHARACTER_YOUNG_MAN:
+                entry = 0;
                 break;
-            case 19:
-                r = 0;
+            case SCENE_CHARACTER_VIOLET:
+                entry = 0;
                 break;
-            case 20:
-                r = 0;
+            case SCENE_CHARACTER_GIRL_WITH_BRAIDS:
+                entry = 0;
                 break;
-            case 21:
-                r = 0;
+            case SCENE_CHARACTER_UNPLACED_DFFE:
+                entry = 0;
                 break;
-            case 22:
-                r = 0;
+            case SCENE_CHARACTER_COFFIN_SHOPKEEPER:
+                entry = 0;
                 break;
-            case 23:
-                r = 0;
+            case SCENE_CHARACTER_UNPLACED_E03E:
+                entry = 0;
                 break;
-            case 24:
-                r = 0;
+            case SCENE_CHARACTER_COACH:
+                entry = 0;
                 break;
-            case 25:
-                r = 0;
+            case SCENE_CHARACTER_ENNIO:
+                entry = 0;
                 break;
-            case 26:
-                r = 0;
+            case SCENE_CHARACTER_LUIS:
+                entry = 0;
                 break;
-            case 27:
-                r = 0;
+            case SCENE_CHARACTER_TRINITY:
+                entry = 0;
                 break;
-            case 28:
-                r = 0;
+            case SCENE_CHARACTER_TRINITY_BOUND:
+                entry = 0;
                 break;
-            case 29:
-                r = 0;
+            case SCENE_CHARACTER_PHANTOM_SABATA:
+                entry = 0;
                 break;
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 2, 1, 4);
+        Actor_PlayAnimationEntry(p, entry, 2, 1, 4);
     }
 }

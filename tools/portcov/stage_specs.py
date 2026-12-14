@@ -823,7 +823,7 @@ SPECS['otenko-motion-phases'] = {
 }
 
 # A story character (8EA3 SceneCharacter_PlaceFromScript, kind -k) next to the player in bank
-# 0000, then the kind-5 commands SceneNpc_DispatchCutsceneCommands maps to one command state each
+# 0000, then the kind-5 commands SceneCharacter_DispatchCutsceneCommands maps to one command state each
 # whose handler or animation (tables 08612344 and 086121C4) no recipe enters. The manager's
 # newest actor (head*) is the character.
 STORY = 0x7111
@@ -846,9 +846,9 @@ SPECS['npc-story-kinds'] = {
                                offset=0x100 * (n + 1))]} for c in commands]]]}
 
 # The same characters restarted by SceneCharacter_CommandFromScript (F9D7 -n NAME -i behavior,
-# shipped twice): -i 5 StoryCharacter_SimpleStep (kind 28), -i 6 StoryCharacter_UpdateTargetTurn
-# (kind 29 only), -i 8 StoryCharacter_StartKind5Animation9AndAttach (kind 5) and
-# StoryCharacter_StartAndMaybeFinishAnim (kind 27), -i 4 Actor_OnConfiguredAnimationUpdate (kind 15).
+# shipped twice): -i 5 SceneCharacter_IdleTalkable (kind 28), -i 6 SceneCharacter_IdleFaceTarget
+# (kind 29 only), -i 8 Zazie_Doze (kind 5) and
+# Trinity_LieFallen (kind 27), -i 4 Actor_OnConfiguredAnimationUpdate (kind 15).
 SPECS['npc-story-restarts'] = {
     **SPECS['npc-story-kinds'],
     'steps': SPECS['npc-story-kinds']['steps'] + [

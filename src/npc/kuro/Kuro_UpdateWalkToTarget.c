@@ -46,8 +46,8 @@ void Kuro_UpdateWalkToTarget(void *unused, struct SceneActor *actor)
         velocity->x = Math_ShiftTowardZero(product, 12);
         velocity->y = 0;
         velocity->z = Math_ShiftTowardZero(speed * gSineTable[angle], 12);
-        actor->direction = Math_Atan2(to->x - from->x, to->z - from->z);
-        value = actor->direction;
+        actor->targetAngle = Math_Atan2(to->x - from->x, to->z - from->z);
+        value = actor->targetAngle;
         *savedFacing = value;
         actor->facing8 = SceneFacing_EightWay(value);
         actor->facing4 = SceneFacing_FourWay(value);

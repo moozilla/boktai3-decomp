@@ -2,7 +2,7 @@
 // entry 7 (Paradise, scene 6079) with the d-pad and confirm with A. On arrival the Paradise
 // character (scene actor kind 0x1D) runs command state 97, MessageActor_WaitForState5D, which
 // clears enterCommand and requests animation state 0x5d; its animation step
-// StoryCharacter_StartAnimStep sets flag 0x1000.
+// SceneCharacter_IdleTalkablePose sets flag 0x1000.
 // Reviewed: observer scene-character-command-v1 at the first field poll, the poll after, and
 // 60 frames later.
 const OBSERVER = 'scene-character-command-v1';

@@ -315,14 +315,14 @@ struct SceneActor *Actor_FindById(struct SceneActorManager *manager, int id)
     return 0;
 }
 
-struct SceneActor *Actor_Allocate(int unused, int variant)
+struct SceneActor *Actor_Allocate(int unused, int kind)
 {
     if (gSceneActorListManager) {
         int size = sizeof(union SceneActorAllocation);
         union SceneActorAllocation *actor = Heap_Alloc(size);
         if (actor) {
             Memory_Clear(actor, size);
-            actor->scene.variant = variant;
+            actor->scene.kind = kind;
             return &actor->scene;
         }
     }
@@ -333,7 +333,7 @@ int Actor_InitMotion(struct SceneActor *actor, int id, const struct ContactPosit
                      int direction)
 {
     int result;
-    actor->direction = direction;
+    actor->targetAngle = direction;
     SceneBody_Init(&actor->body, id, position, (u8)direction, 7, actor);
     result = SceneBody_SetPositionLink(&actor->body, &actor->positionLink);
     SceneActorBody_SetFlags(&actor->body, 4);
@@ -447,7 +447,7 @@ u32 Actor_SetPaletteBank(struct SceneActor *actor, u32 paletteBank)
     return DisplayAnimation_SelectPaletteBank(drawable, actor->paletteBank);
 }
 
-u32 Actor_SetDefaultPaletteBank(struct SceneActor *actor, u16 paletteBank)
+u32 Actor_SetDefaultPaletteBank(struct SceneActor *actor, int paletteBank)
 {
     actor->defaultPaletteBank = paletteBank;
     return Actor_SetPaletteBank(actor, actor->defaultPaletteBank);

@@ -1,49 +1,50 @@
+#include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
-void Actor_UpdateKindFiveEntryFourFlagsSix(u32 a, struct SceneActor *p)
+void Actor_UpdateKindFiveEntryFourFlagsSix(void *context, struct SceneActor *p)
 {
-    u32 r;
+    u32 entry;
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
-            case 4:
-            case 6:
-            case 7:
-            case 8:
-            case 9:
-            case 10:
-            case 11:
-            case 12:
-            case 13:
-            case 14:
-            case 15:
-                r = 0;
+        switch (p->kind) {
+            case SCENE_CHARACTER_ITEM_SHOP_CLERK:
+            case SCENE_CHARACTER_SWORD_SHOP_CLERK:
+            case SCENE_CHARACTER_ACCESSORY_SHOP_CLERK:
+            case SCENE_CHARACTER_LADY:
+            case SCENE_CHARACTER_CARMILLA:
+            case SCENE_CHARACTER_CARMILLA_MEMORY:
+            case SCENE_CHARACTER_OLD_MAN:
+            case SCENE_CHARACTER_OLD_WOMAN:
+            case SCENE_CHARACTER_OLDER_GIRL:
+            case SCENE_CHARACTER_UNPLACED_E2FE:
+            case SCENE_CHARACTER_SMITH:
+                entry = 0;
                 break;
-            case 16:
-            case 17:
-            case 18:
-            case 19:
-            case 20:
-            case 21:
-            case 22:
-            case 23:
-            case 24:
-            case 25:
-            case 26:
-            case 27:
-            case 28:
-            case 29:
-                r = 0;
+            case SCENE_CHARACTER_MARCELLO:
+            case SCENE_CHARACTER_UNPLACED_DFCE:
+            case SCENE_CHARACTER_YOUNG_MAN:
+            case SCENE_CHARACTER_VIOLET:
+            case SCENE_CHARACTER_GIRL_WITH_BRAIDS:
+            case SCENE_CHARACTER_UNPLACED_DFFE:
+            case SCENE_CHARACTER_COFFIN_SHOPKEEPER:
+            case SCENE_CHARACTER_UNPLACED_E03E:
+            case SCENE_CHARACTER_COACH:
+            case SCENE_CHARACTER_ENNIO:
+            case SCENE_CHARACTER_LUIS:
+            case SCENE_CHARACTER_TRINITY:
+            case SCENE_CHARACTER_TRINITY_BOUND:
+            case SCENE_CHARACTER_PHANTOM_SABATA:
+                entry = 0;
                 break;
-            case 5:
-                r = 4;
+            case SCENE_CHARACTER_ZAZIE:
+                entry = 4;
                 break;
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 2, 1, 6);
+        Actor_PlayAnimationEntry(p, entry, 2, 1, 6);
     }
     if (DisplayAnimation_TestFinished(&p->drawable.common))
         p->finished = 1;

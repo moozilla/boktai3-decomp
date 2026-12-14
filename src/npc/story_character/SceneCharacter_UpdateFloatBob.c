@@ -8,21 +8,21 @@ extern s16 gSineTable[];
 
 void SceneCharacter_UpdateFloatBob(void *context, struct SceneActor *actor)
 {
-    if (((struct SceneCharacterEffects *)actor->unknown20)->tag == 1) {
-        SceneActor_SetFlags(actor, 0x400);
+    if (actor->work.effects.tag == 1) {
+        SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_FREE_HEIGHT);
         ((struct ContactPosition *)actor->drawable.sequence.position)->y +=
             0x80 + (Math_ShiftTowardZero(gSineTable[(actor->stateFrame << 2) & 0xff] << 4, 12));
-        if (actor->variant == 0x1d && actor->state == 1) {
+        if (actor->kind == SCENE_CHARACTER_PHANTOM_SABATA && actor->state == 1) {
             u32 animation;
-            switch (actor->variant) {
-                case 0x1d:
+            switch (actor->kind) {
+                case SCENE_CHARACTER_PHANTOM_SABATA:
                     animation = 0xb;
                     break;
-                case 4:
-                case 9:
-                case 0x10:
-                case 0x14:
-                case 0x18:
+                case SCENE_CHARACTER_ITEM_SHOP_CLERK:
+                case SCENE_CHARACTER_CARMILLA:
+                case SCENE_CHARACTER_MARCELLO:
+                case SCENE_CHARACTER_GIRL_WITH_BRAIDS:
+                case SCENE_CHARACTER_COACH:
                 default:
                     animation = 0;
                     break;
@@ -30,6 +30,6 @@ void SceneCharacter_UpdateFloatBob(void *context, struct SceneActor *actor)
             Actor_PlayAnimationEntry(actor, animation, 1, 0, 1);
         }
     } else if (actor->state == 0x54) {
-        SceneActor_SetFlags(actor, 0x400);
+        SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_FREE_HEIGHT);
     }
 }

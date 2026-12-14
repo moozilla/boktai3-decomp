@@ -2,8 +2,8 @@
 
 void Actor_UpdateVisibilityAndShadow(u32, u32);
 
-s32 StoryCharacter_OnRender(u32 a, u32 b)
+s32 StoryCharacter_OnRender(u32 context, u32 character)
 {
-    Actor_UpdateVisibilityAndShadow(a, b);
+    Actor_UpdateVisibilityAndShadow(context, character);
     return 0;
 }

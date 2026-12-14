@@ -18,18 +18,18 @@ Without concessions: **99.979%**. With concessions (register pins, asm barriers 
 | `dead-code` | 0 (+3 excused) |
 | `proved-zero` | 6 |
 | `const-local` | 74 (+16 excused) |
-| `literal-local` | 1,462 (+33 excused) |
+| `literal-local` | 1,461 (+33 excused) |
 | `duplicate-branches` | 0 (+21 excused) |
 | `local-union` | 11 (+2 excused) |
 | `empty-loop-body` | 8 |
-| `literal-param` | 2,845 (+211 excused) |
+| `literal-param` | 2,847 (+211 excused) |
 | `selector-param` | 59 |
 | `store-helper` | 155 |
 | `field-address` | 189 |
 | `single-use-predicate` | 196 |
-| total | 5,005 |
+| total | 5,006 |
 
-Steering debt (parked constant uses and unresolved inline constant arguments): **4,381**.
+Steering debt (parked constant uses and unresolved inline constant arguments): **4,382**.
 
 Source files with no warning: **4,822** of 5,972.
 
@@ -37,7 +37,7 @@ Nonmatching drafts (`#ifdef NONMATCHING`, not counted above): **0 functions**, 0
 
 Intentional assembly (GBA header, crt0, SDK assembly; not counted above): 4,916 bytes.
 
-RAM objects with one shared declaration (`symbols/ram.csv`, tracked here only): **100.0%** (29,549 / 29,549 bytes); no other declaration left: 100.0%.
+RAM objects with one shared declaration (`symbols/ram.csv`, tracked here only): **100.0%** (29,545 / 29,549 bytes); no other declaration left: 100.0%.
 
 ```
 ██████████████████████████████████████████████████ 100.00%
@@ -88,19 +88,19 @@ Matched here means without concessions, as on decomp.dev.
 
 | Section / category | Functions | Bytes matched | |
 |---|---:|---:|---|
-| **Gameplay** | 6018/6019 | 100.0% | `████████████████████` |
+| **Gameplay** | 6012/6013 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Player | 717/717 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Monsters | 1460/1460 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Bosses | 867/867 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Monsters | 1483/1483 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Bosses | 861/861 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Field objects and hazards | 1065/1065 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Scene actors and NPCs | 1792/1793 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Scene actors and NPCs | 1769/1770 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Minigames | 117/117 | 100.0% | `████████████████████` |
-| **Presentation and UI** | 3644/3646 | 99.9% | `████████████████████` |
+| **Presentation and UI** | 3667/3669 | 99.9% | `████████████████████` |
 | &nbsp;&nbsp;Effects and presentation | 1634/1634 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Menus, HUD and dialogue | 2010/2012 | 99.9% | `████████████████████` |
-| **Engine and system** | 1847/1847 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Menus, HUD and dialogue | 2033/2035 | 99.9% | `████████████████████` |
+| **Engine and system** | 1830/1830 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Engine core | 983/983 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Hardware, time and save | 225/225 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Hardware, time and save | 208/208 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Link and wireless | 639/639 | 100.0% | `████████████████████` |
 | **Libraries** | 298/298 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Libraries | 298/298 | 100.0% | `████████████████████` |
@@ -123,22 +123,22 @@ Matched here means without concessions, as on decomp.dev.
 
 </details>
 
-<details><summary><b>Monsters</b>: 1460/1460 functions, 100.0% of bytes</summary>
+<details><summary><b>Monsters</b>: 1483/1483 functions, 100.0% of bytes</summary>
 
 | Family / unit | Functions | Bytes matched | |
 |---|---:|---:|---|
 | Skeleton | 94/94 | 100.0% | `████████████████████` |
 | Mummy | 71/71 | 100.0% | `████████████████████` |
 | Golem | 63/63 | 100.0% | `████████████████████` |
-| Armor | 153/153 | 100.0% | `████████████████████` |
-| Dog | 73/73 | 100.0% | `████████████████████` |
-| **Axe** | 116/116 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Axe | 104/104 | 100.0% | `████████████████████` |
+| Armor | 170/170 | 100.0% | `████████████████████` |
+| **Axe** | 122/122 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Axe | 110/110 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Axe armor | 12/12 | 100.0% | `████████████████████` |
+| Dog | 68/68 | 100.0% | `████████████████████` |
 | Vorn | 103/103 | 100.0% | `████████████████████` |
 | **Centipede** | 91/91 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Centipede body | 39/39 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Centipede | 52/52 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Centipede body | 37/37 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Centipede | 54/54 | 100.0% | `████████████████████` |
 | Ghoul | 46/46 | 100.0% | `████████████████████` |
 | Ivy | 72/72 | 100.0% | `████████████████████` |
 | Ghost | 63/63 | 100.0% | `████████████████████` |
@@ -149,7 +149,7 @@ Matched here means without concessions, as on decomp.dev.
 | Bee | 45/45 | 100.0% | `████████████████████` |
 | Bat | 9/9 | 100.0% | `████████████████████` |
 | Crow | 40/40 | 100.0% | `████████████████████` |
-| Mimic | 36/36 | 100.0% | `████████████████████` |
+| Mimic | 41/41 | 100.0% | `████████████████████` |
 | Sword | 39/39 | 100.0% | `████████████████████` |
 | **Wind** | 23/23 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Wind cannon | 13/13 | 100.0% | `████████████████████` |
@@ -169,13 +169,14 @@ Matched here means without concessions, as on decomp.dev.
 
 </details>
 
-<details><summary><b>Bosses</b>: 867/867 functions, 100.0% of bytes</summary>
+<details><summary><b>Bosses</b>: 861/861 functions, 100.0% of bytes</summary>
 
 | Family / unit | Functions | Bytes matched | |
 |---|---:|---:|---|
 | **Vanargand** | 316/316 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Vanargand | 157/157 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Vanargand pair | 11/11 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Vanargand | 129/129 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Vanargand attack | 5/5 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Vanargand action | 34/34 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Vanargand combat | 19/19 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Vanargand projectile | 12/12 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Vanargand projectile pool | 17/17 | 100.0% | `████████████████████` |
@@ -187,12 +188,11 @@ Matched here means without concessions, as on decomp.dev.
 | &nbsp;&nbsp;Hresvelgr effect pool | 14/14 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Hresvelgr motion | 16/16 | 100.0% | `████████████████████` |
 | Ratatosk | 172/172 | 100.0% | `████████████████████` |
-| **Sabata** | 147/147 | 100.0% | `████████████████████` |
+| **Sabata** | 141/141 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Sabata rider | 27/27 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Sabata impact | 12/12 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Sabata position | 17/17 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Sabata | 70/70 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Sabata state | 8/8 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Sabata | 61/61 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Sabata step | 20/20 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Sabata move | 20/20 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Sabata frost | 13/13 | 100.0% | `████████████████████` |
 | Nidhoggr | 39/39 | 100.0% | `████████████████████` |
 
@@ -268,7 +268,7 @@ Matched here means without concessions, as on decomp.dev.
 
 </details>
 
-<details><summary><b>Scene actors and NPCs</b>: 1792/1793 functions, 100.0% of bytes</summary>
+<details><summary><b>Scene actors and NPCs</b>: 1769/1770 functions, 100.0% of bytes</summary>
 
 | Family / unit | Functions | Bytes matched | |
 |---|---:|---:|---|
@@ -303,24 +303,23 @@ Matched here means without concessions, as on decomp.dev.
 | &nbsp;&nbsp;Scene actor route | 47/47 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene actor control | 17/17 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene actor reaction | 15/15 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Scene actor placement | 9/9 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Scene actor target | 15/15 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Scene actor placement | 11/11 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Scene actor target | 13/13 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene combat actor | 11/11 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene actor sequence | 21/21 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene character | 12/12 | 100.0% | `████████████████████` |
-| **Actor** | 415/415 | 100.0% | `████████████████████` |
+| **Actor** | 392/392 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor graphics and basic states (tentative) | 82/82 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor animation and action controllers (tentative) | 18/18 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor projectile and reaction controllers (tentative) | 22/22 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor damage and lifecycle (tentative) | 12/12 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor attachment manager | 44/44 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Actor phase | 6/6 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor particles | 9/9 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor emitter | 9/9 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor ability | 16/16 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor marker | 7/7 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor palette | 24/24 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Actor controller | 49/49 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Actor controller | 32/32 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor animation controller (tentative) | 103/103 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Actor glyph trail | 14/14 | 100.0% | `████████████████████` |
 | State actor kind 086121C4 (tentative) | 96/96 | 100.0% | `████████████████████` |
@@ -377,11 +376,11 @@ With concessions (1; score in brackets):
 | **Large** | 163/163 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Large fragment effect | 18/18 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Large scene animation controller (tentative) | 145/145 | 100.0% | `████████████████████` |
-| **Projectile** | 145/145 | 100.0% | `████████████████████` |
+| **Projectile** | 115/115 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Projectile effect | 27/27 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Projectile mote | 13/13 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Projectile task | 38/38 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Projectile | 42/42 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Projectile task | 29/29 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Projectile | 21/21 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Projectile pool | 25/25 | 100.0% | `████████████████████` |
 | **Scene** | 131/131 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene presentation commands | 14/14 | 100.0% | `████████████████████` |
@@ -426,6 +425,9 @@ With concessions (1; score in brackets):
 | **Health** | 35/35 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Health restore effect | 17/17 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Health burst effect | 18/18 | 100.0% | `████████████████████` |
+| **Timed** | 43/43 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Timed effect | 40/40 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Timed presentation | 3/3 | 100.0% | `████████████████████` |
 | Background controllers | 22/22 | 100.0% | `████████████████████` |
 | **Directional** | 33/33 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Directional particles | 2/2 | 100.0% | `████████████████████` |
@@ -455,9 +457,6 @@ With concessions (1; score in brackets):
 | &nbsp;&nbsp;Scanline wave distortion | 4/4 | 100.0% | `████████████████████` |
 | Floating item effects (tentative) | 15/15 | 100.0% | `████████████████████` |
 | Ability scatter | 14/14 | 100.0% | `████████████████████` |
-| **Timed** | 13/13 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Timed effect | 10/10 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Timed presentation | 3/3 | 100.0% | `████████████████████` |
 | Radial burst effect | 14/14 | 100.0% | `████████████████████` |
 | Link effect | 31/31 | 100.0% | `████████████████████` |
 | **Debris** | 15/15 | 100.0% | `████████████████████` |
@@ -494,7 +493,7 @@ With concessions (1; score in brackets):
 
 </details>
 
-<details><summary><b>Menus, HUD and dialogue</b>: 2010/2012 functions, 99.9% of bytes</summary>
+<details><summary><b>Menus, HUD and dialogue</b>: 2033/2035 functions, 99.9% of bytes</summary>
 
 | Family / unit | Functions | Bytes matched | |
 |---|---:|---:|---|
@@ -506,12 +505,12 @@ With concessions (1; score in brackets):
 | &nbsp;&nbsp;Scene panel subjects | 18/18 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene HUD | 40/40 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Scene dialog | 13/13 | 100.0% | `████████████████████` |
-| **Inventory** | 233/233 | 100.0% | `████████████████████` |
+| **Inventory** | 250/250 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Inventory values and display | 33/33 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Inventory action transitions | 46/46 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Inventory transactions and catalogs | 41/41 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Inventory panel | 11/11 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Inventory | 96/96 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Inventory | 113/113 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Inventory grid | 6/6 | 100.0% | `████████████████████` |
 | **Pause** | 158/158 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Pause menu | 86/86 | 100.0% | `████████████████████` |
@@ -565,6 +564,7 @@ With concessions (1; score in brackets):
 | World map | 27/27 | 100.0% | `████████████████████` |
 | Sound-test menu | 16/16 | 100.0% | `████████████████████` |
 | Play stats | 14/14 | 100.0% | `████████████████████` |
+| Field HUD | 22/22 | 100.0% | `████████████████████` |
 | Choice menu | 14/14 | 100.0% | `████████████████████` |
 | **Text** | 44/44 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Text window manager | 29/29 | 100.0% | `████████████████████` |
@@ -578,7 +578,6 @@ With concessions (1; score in brackets):
 | **Input** | 25/25 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Input marker widgets | 9/9 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Input grid and navigation | 16/16 | 100.0% | `████████████████████` |
-| Field HUD | 16/16 | 100.0% | `████████████████████` |
 | Save menu | 13/13 | 100.0% | `████████████████████` |
 | Floating number display | 18/18 | 100.0% | `████████████████████` |
 | Time result | 26/26 | 100.0% | `████████████████████` |
@@ -612,10 +611,10 @@ With concessions (2; score in brackets):
 
 | Family / unit | Functions | Bytes matched | |
 |---|---:|---:|---|
-| **Script** | 204/204 | 100.0% | `████████████████████` |
+| **Script** | 197/197 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Script keyframe pool | 13/13 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Script utility references | 12/12 | 100.0% | `████████████████████` |
-| &nbsp;&nbsp;Script object pool | 28/28 | 100.0% | `████████████████████` |
+| &nbsp;&nbsp;Script object pool | 21/21 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Script options | 24/24 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Script record | 38/38 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Script virtual machine | 89/89 | 100.0% | `████████████████████` |
@@ -650,11 +649,11 @@ With concessions (2; score in brackets):
 | Path | 22/22 | 100.0% | `████████████████████` |
 | Math | 30/30 | 100.0% | `████████████████████` |
 | Music player slots (tentative) | 40/40 | 100.0% | `████████████████████` |
+| Spatial index | 20/20 | 100.0% | `████████████████████` |
 | Interrupts and video | 12/12 | 100.0% | `████████████████████` |
 | Engine | 19/19 | 100.0% | `████████████████████` |
 | Text | 22/22 | 100.0% | `████████████████████` |
 | Scanline effect | 13/13 | 100.0% | `████████████████████` |
-| Spatial index | 13/13 | 100.0% | `████████████████████` |
 | Tile animation | 11/11 | 100.0% | `████████████████████` |
 | Heap and memory operations | 9/9 | 100.0% | `████████████████████` |
 | Clock events | 5/5 | 100.0% | `████████████████████` |
@@ -668,7 +667,7 @@ With concessions (2; score in brackets):
 
 </details>
 
-<details><summary><b>Hardware, time and save</b>: 225/225 functions, 100.0% of bytes</summary>
+<details><summary><b>Hardware, time and save</b>: 208/208 functions, 100.0% of bytes</summary>
 
 | Family / unit | Functions | Bytes matched | |
 |---|---:|---:|---|
@@ -679,10 +678,10 @@ With concessions (2; score in brackets):
 | **Save** | 73/73 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Save data | 33/33 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Save | 40/40 | 100.0% | `████████████████████` |
-| Game state | 39/39 | 100.0% | `████████████████████` |
 | **Time** | 11/11 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Time palette transitions (tentative) | 3/3 | 100.0% | `████████████████████` |
 | &nbsp;&nbsp;Time | 8/8 | 100.0% | `████████████████████` |
+| Frame | 22/22 | 100.0% | `████████████████████` |
 | Cartridge solar sensor | 11/11 | 100.0% | `████████████████████` |
 
 </details>

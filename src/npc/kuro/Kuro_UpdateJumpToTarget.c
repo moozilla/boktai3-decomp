@@ -1,13 +1,6 @@
 #include "npc/manager/scene_actor_lifecycle.h"
 #include "engine/math/math_shift.h"
 
-struct KuroJumpTag {
-    u16 tag, pad2, phase, entered;
-    u32 ticks;
-    s16 velocity;
-    u16 duration;
-    u16 startX, startY, startZ;
-};
 void Kuro_PlayTaggedAnimation(struct SceneActor *, s32, s32, s32, s32);
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 u16 Sqrt(u32);
@@ -16,13 +9,13 @@ s32 Div(s32, s32);
 
 void Kuro_UpdateJumpToTarget(void *manager, struct SceneActor *actor)
 {
-    struct KuroJumpTag *tag = (struct KuroJumpTag *)actor->unknown20;
+    struct KuroMoveWork *tag = &actor->work.kuro;
     struct ContactPosition *position = &actor->body.position;
     if (actor->animationEntered) {
         u32 root;
         actor->animationEntered = 0;
         actor->finished = 0;
-        actor->direction = 64;
+        actor->targetAngle = 64;
         actor->body.direction = 64;
         actor->facing8 = 5;
         actor->facing4 = 2;
@@ -37,10 +30,10 @@ void Kuro_UpdateJumpToTarget(void *manager, struct SceneActor *actor)
         else
             tag->duration = Div(root, 10);
     }
-    SceneActor_SetFlags(actor, 0x400);
+    SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_FREE_HEIGHT);
     switch (tag->phase) {
         case 0: {
-            struct KuroJumpTag *state = (struct KuroJumpTag *)actor->unknown20;
+            struct KuroMoveWork *state = &actor->work.kuro;
             state->entered = 0;
             if (DisplayAnimation_TestFinished(&actor->drawable.common)) {
                 state->phase = 1;
@@ -50,9 +43,9 @@ void Kuro_UpdateJumpToTarget(void *manager, struct SceneActor *actor)
             break;
         }
         case 1: {
-            struct KuroJumpTag *state = (struct KuroJumpTag *)actor->unknown20;
+            struct KuroMoveWork *state = &actor->work.kuro;
             u32 entered = state->entered;
-            struct KuroJumpTag *landing;
+            struct KuroMoveWork *landing;
             s32 dx, dz;
             state->entered = 0;
             landing = state;
@@ -73,7 +66,7 @@ void Kuro_UpdateJumpToTarget(void *manager, struct SceneActor *actor)
             break;
         }
         case 2: {
-            struct KuroJumpTag *state = (struct KuroJumpTag *)actor->unknown20;
+            struct KuroMoveWork *state = &actor->work.kuro;
             u32 entered = state->entered;
             state->entered = 0;
             if (entered)

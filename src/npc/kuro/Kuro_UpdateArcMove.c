@@ -1,53 +1,47 @@
 #include "npc/manager/scene_actor_lifecycle.h"
 #include "engine/math/math_shift.h"
 
-struct KuroArcTag {
-    u16 unknown0, unknown2, phase, entered;
-    u32 elapsed;
-    u16 fieldC, duration;
-    u16 startX, startY, startZ;
-};
 extern s16 gSineTable[];
 s32 Div(s32, s32);
 void Kuro_PlayTaggedAnimation(struct SceneActor *, s32, s32, s32, s32);
 
 void Kuro_UpdateArcMove(void *ctx, struct SceneActor *actor)
 {
-    struct KuroArcTag *tag = (struct KuroArcTag *)actor->unknown20;
+    struct KuroMoveWork *tag = &actor->work.kuro;
     struct ContactPosition *position = &actor->body.position;
     u32 next;
     if (actor->animationEntered) {
         actor->animationEntered = 0;
         actor->finished = 0;
-        actor->direction = 0;
+        actor->targetAngle = 0;
         actor->body.direction = 0;
         actor->facing8 = 3;
         actor->facing4 = 1;
         Kuro_PlayTaggedAnimation(actor, 20, 1, 0, 4);
-        tag->fieldC = 20;
+        tag->velocity = 20;
         position->x = tag->startX;
         position->y = tag->startY;
         position->z = tag->startZ;
     }
-    SceneActor_SetFlags(actor, 0x400);
+    SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_FREE_HEIGHT);
     switch (tag->phase) {
         case 0: {
             s32 dx, dz, height;
-            struct KuroArcTag *landing;
+            struct KuroMoveWork *landing;
             tag->entered = 0;
             dx = actor->target.x - tag->startX;
             dz = actor->target.z - tag->startZ;
-            position->x = tag->startX + Div(tag->elapsed * dx, tag->duration);
-            position->z = tag->startZ + Div(tag->elapsed * dz, tag->duration);
-            height = 200 * gSineTable[Div(tag->elapsed << 7, tag->duration) & 255];
+            position->x = tag->startX + Div(tag->ticks * dx, tag->duration);
+            position->z = tag->startZ + Div(tag->ticks * dz, tag->duration);
+            height = 200 * gSineTable[Div(tag->ticks << 7, tag->duration) & 255];
             landing = tag;
             position->y = tag->startY + Math_ShiftTowardZero(height, 12);
-            if (tag->elapsed >= tag->duration) {
+            if (tag->ticks >= tag->duration) {
                 position->y = actor->target.y;
                 next = 1;
                 landing->phase = 1;
                 landing->entered = next;
-                landing->elapsed = 0;
+                landing->ticks = 0;
                 actor->finished = 1;
             }
             break;

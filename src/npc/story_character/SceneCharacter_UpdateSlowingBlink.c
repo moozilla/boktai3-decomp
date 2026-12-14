@@ -15,7 +15,7 @@ void SceneCharacter_UpdateSlowingBlink(void *context, struct SceneActor *actor)
         return;
     }
     if (actor->animationPhase & 1)
-        SceneActor_SetFlags(actor, 0x100);
+        SceneActor_SetFlags(actor, SCENE_ACTOR_FLAG_HIDDEN);
     if (actor->ticks) {
         u32 remaining = actor->ticks - 1;
         actor->ticks = remaining;
