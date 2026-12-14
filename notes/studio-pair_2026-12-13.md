@@ -152,5 +152,5 @@ Measured by hand:
   untested.
 * Two MCP servers sharing one Studio. The second takes over the pairing,
   as a second Connect click would.
-* The full `--emu` suite. I ran only the new emulator test; see the final
-  report for `test_all.py`.
+* The full `--emu` suite. I ran only the new emulator test. `tools/test_all.py`
+  without `--emu` passed.
