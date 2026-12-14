@@ -36,7 +36,8 @@ enum IvyControlKind {
     IVY_CONTROL_WITHER = 0x2E,     /* Ivy_Wither */
 };
 
-/* State 0 phase 0 (sIvyActionHandlers): the vine waiting in the ground. */
+/* State 0 phase 0 (sIvyActionHandlers): the vine waiting in the ground. These are what
+ * SceneActorChase_SetBehavior takes (it selects phase 0). */
 enum IvyAction {
     IVY_ACTION_WAIT_FOR_TARGET = 0, /* Ivy_WaitForAdjacentTarget */
     IVY_ACTION_RISE = 1,            /* Ivy_RiseFromHiding */
@@ -59,7 +60,10 @@ struct Ivy {
     u32 captureFlags; /* enum IvyCaptureFlag */
     u8 unknown630[4];
     s16 targetMissFrames; /* frames Ivy_WaitForAdjacentTarget found no one next to the vine */
-    u16 unusedHoldValue;  /* keyword 'P' value 1; nothing reads it */
+    /* keyword 'P' value 1 (300 in the Ancient Tree): nothing in Ivy reads it. The Octopus, whose
+     * code this is, reads the same slot as targetMissLimit and sinks after that many frames
+     * with no one adjacent; Ivy_WaitForAdjacentTarget counts targetMissFrames with no limit. */
+    u16 unusedTargetMissLimit;
     u32 retreatScript;    /* keyword 'd': run once on the first knockdown (Ivy_UpdateDefeat) */
     /* The player's d-pad press counter (facingChangeEffects, counted by
      * LinkPlayer_AdvanceActionTick) when the hold began: mashing the d-pad breaks free. */

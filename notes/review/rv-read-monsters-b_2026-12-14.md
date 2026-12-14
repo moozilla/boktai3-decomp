@@ -10,7 +10,7 @@ code in `src/monsters/ivy/`. Reviewer A's note: `notes/review/rv-read-monsters-a
 
 ## Hand-off (keep current)
 
-Done: golem. Next: ivy. Method below; the scripts live in `build/rv/` (not committed):
+Done: golem, ivy (+ the Sword placement). Next: lun. Method below; the scripts live in `build/rv/` (not committed):
 `conv.py` (recipe -> harness script with `probemem` lines), `ana.py` (per-actor rows where a
 watched column changes), `lint.sh` + `lintcmp.py` (linter per family, origin/main export in
 `build/rv/main` vs this tree), `cencmp.py` (census by address).
@@ -32,6 +32,7 @@ watched column changes), `lint.sh` + `lintcmp.py` (linter per family, origin/mai
 | Family | Verdict | One line |
 |---|---|---|
 | golem | KEEP AND FIX | Roll, turn, slide, recenter, dash windup and dash measured as named; the doc had the roll's exits wrong (a reached cell leads to behavior 7, not 2) |
+| ivy | KEEP AND FIX | Grab, hold, squeeze interval and escape presses measured as named; an escape goes to action COOL_DOWN, which the code spelled `IVY_BEHAVIOR_RELEASE` (wrong enum, same value) |
 
 ## Golem
 
@@ -73,3 +74,58 @@ phase and behavior at once through `*(const u32 *)&actor->base.state & 0x00FFFFF
 the census does not see); `Golem_AlignRollTarget` (moved from hard because the placeholder view
 types are gone, but still steered: a `u8 *heading` pointer, `*route` and `group->route` for the
 same pointer, an `out` alias of `delta` with u16 casts; the worker listed it for the Fable list).
+
+## Ivy
+
+**Structure.** `probemem` on `Ivy_Update` read `captureFlags` (0x62C), `targetMissFrames` /
+the `P` halfword (0x634), `startPresses`/`escapePresses`/`interval` (0x63C) at agbcc's offsets;
+values match the script (`P` = 300, 10, 6) and the names. The folded `IvyDrawable` view is
+`SceneActorAnimationSequenceDrawable.sprite.priority` (2 while up, 1 while holding: read in
+`Ivy_UpdateHold`). One layout for the Ivy.
+
+**Measured** (`pilot-ancient-tree-ivy-grab`, three Ivies, one grab):
+
+| Name | Result | Evidence |
+|---|---|---|
+| `IVY_ACTION_WAIT_FOR_TARGET`, 30 frames, `IVY_CONTROL_GRAB` (3) | TRUE | player adjacent: state 3 under control 3 after the wait |
+| `IVY_BEHAVIOR_HOLD`, `IVY_CONTROL_HOLD` (0x25), `IVY_CAPTURE_HOLDS_PLAYER` | TRUE | the grab landed 37 frames later: phase 2 behavior 1, `captureFlags` 2 |
+| `startPresses`, `escapePresses`, `Ivy_PressesSinceGrab` | TRUE | start 18; the recipe's mashing freed the player at 7 presses past it (`escapePresses` 6) |
+| `interval` | TRUE | the player lost 3 life every 10 frames while held (interval 10) |
+| escape path `SetBehavior(actor, IVY_BEHAVIOR_RELEASE)` | WRONG ENUM -> `IVY_ACTION_COOL_DOWN` | `SceneActorChase_SetBehavior` selects phase 0: measured phase 0 action 2 (cool down) under 0x22, 32 frames, then action 0; the RELEASE behavior (phase 2) never ran |
+| `IVY_ACTION_COOL_DOWN` (30 frames) | TRUE | as above |
+| `unusedHoldValue` | RENAME -> `unusedTargetMissLimit` | 300 here; nothing reads it; the Octopus's identical code reads the same `P` slot as `targetMissLimit` and gives up after that many empty frames. Nothing to do with the hold |
+
+Fixed: the two `SetBehavior(actor, IVY_BEHAVIOR_RELEASE)` calls (`Ivy_RetractAfterGrab`,
+`Ivy_UpdateHold`) now say `IVY_ACTION_COOL_DOWN`, and the three literal `SetBehavior(actor, 0/1/3)`
+calls say `IVY_ACTION_WAIT_FOR_TARGET` / `RISE` / `WITHER` (the action table they index);
+`enum IvyAction` says it is what `SetBehavior` takes. Doc: the hold's exits, behavior 0 (no
+setter in the tree: a landed grab installs HOLD itself), a measured paragraph, the `P` row.
+`ivy.c` matches. The rise, the 180-frame hold limit, the drain of a held monster and the
+defeat/revival were not reached.
+
+**Linter** (ivy dir + headers): 65 -> 65, same count per file and kind (also after my fixes).
+
+**Census** (Ivy proper, below 080F1C08): hard 13 -> 8, minor 14 -> 18; hard->clean 1
+(`Ivy_InitializeContactColliders`: clean, sizes through the packed-position union), hard->minor
+4 (`Ivy_UpdateActiveState`, `Ivy_Sink`, `Ivy_RetractAfterGrab`, `Ivy_BeginRelease`: readable;
+what is left is the drawable view cast and a parked mask in `ClearHeld`). Only one function
+moved to clean, so I read the four hard->minor ones too. The Sword part of the directory did
+not move.
+
+## The Sword code in `src/monsters/ivy/`
+
+It belongs in `src/monsters/sword/`, in front of `ActorPhase_OrbitParent.c` (080F4B94). The
+Sword's code is one contiguous run 080F1C08-080F7600: the tail of `ivy.c` from
+`Ivy_InitColorTransition` (080F1C08, right after `Ivy_Create` 080F1BD4) to 080F26B0, then
+`ColorPulse_*.c`, `Ivy_UpdatePositionTransition.c`, `Ivy_WaitForSecondaryActionCompletion.c`,
+`PhaseObject_*.c` (080F2700-080F3230), `child_group.c` (080F33BC-080F40C8) and `ivy_child.c`
+(080F421C-080F4B54), then what already sits in `src/monsters/sword/`. `struct PhaseObject`
+(`include/monsters/ivy/phase_object.h`) is a second view of `struct SwordTask`
+(`include/monsters/sword/sword_task.h`): `struct_views.py` gives both 0xDA4 bytes and every
+member at the same offset; they differ only in names and in signedness at 0x64/0x68/0x9C. The
+move is: split `ivy.c` at 080F1C08 (the Ivy unit keeps 080ED328-080F1C07), move the rest into
+`src/monsters/sword/`, fold `PhaseObject` into `SwordTask` (taking the better names from each),
+retire `phase_object.h` / `ivy_phase.h`, and rename the misprefixed functions (`Ivy_*` past
+080F1C08, `PhaseObject_*`, `ColorPulse_*`, `ChildGroup_*`, `IvyChild_*`) to `Sword_*`. It is a
+layout and naming change with no ROM effect; the worker left it for the Sword owner and so do I
+(the Sword family is not in either review's slice).

@@ -1066,7 +1066,7 @@ b, F, R, A, X, K, V, H, L), then these Ivy keywords:
 
 | Keyword | Read by | Meaning |
 |---|---|---|
-| `P` half | `Ivy_Init` | `unusedHoldValue`; nothing reads it |
+| `P` half | `Ivy_Init` | `unusedTargetMissLimit` (300 in the Ancient Tree); nothing in Ivy reads it (the Octopus reads this slot as `targetMissLimit`) |
 | `P` byte | `Ivy_Init` | `interval`: frames between squeezes of a held player (`Ivy_UpdateHold`) |
 | `P` byte | `Ivy_Init` | `escapePresses`: d-pad presses that free a held player |
 | `d` | `Ivy_Init` | `retreatScript`, run on the first knockdown (`Ivy_UpdateDefeat`) |
@@ -1101,7 +1101,7 @@ Behaviors (phase 2, `sIvyBehaviorHandlers`, `enum IvyBehavior`):
 
 | # | Handler | Does |
 |---|---|---|
-| 0 GRAB | `Ivy_WaitForHold` | grab landed: control `Ivy_UpdateHold`, behavior HOLD |
+| 0 GRAB | `Ivy_WaitForHold` | control done: control `Ivy_UpdateHold`, behavior HOLD. Nothing in the tree selects phase 2 behavior 0: a landed grab (`Ivy_UpdateGrabAttack`) installs the hold and behavior HOLD itself |
 | 1 HOLD | `Ivy_WaitThenBeginRelease` | control done: `Ivy_BeginRelease`, behavior RELEASE |
 | 2 RELEASE | `Ivy_WaitThenResumeActive` | control done: active again, action COOL_DOWN |
 | 3 RELEASED | `Ivy_StayReleased` | nothing |
@@ -1125,7 +1125,19 @@ RISE 15, WITHER 0x10, RETRACT 17, HOLD 0x12, SINK 20, RELEASE 0x15).
   `attacks.flags[1]`. The player breaks free when down or after more than `escapePresses`
   d-pad presses since the grab (`Ivy_PressesSinceGrab`, counting the player's
   `facingChangeEffects`, which `LinkPlayer_AdvanceActionTick` increments on each d-pad press).
-* The control ends after 180 frames either way.
+* The control ends after 180 frames either way; behavior HOLD then runs the release
+  (`Ivy_BeginRelease`, behavior RELEASE) and COOL_DOWN. A player who breaks free skips the
+  release: `Ivy_UpdateHold` puts them on the cell's center and goes straight to action
+  COOL_DOWN (phase 0) under the ACTIVE control.
+
+**Measured** (`pilot-ancient-tree-ivy-grab`, three Ivies, `probemem` on `Ivy_Update`): `P` gave
+`interval` 10 and `escapePresses` 6. The player stepped next to one: 30 frames later state 3
+under GRAB (3); the grab landed 37 frames on (state 0, phase 2, HOLD under 0x25,
+`captureFlags` 2, `startPresses` = the press counter, 18). The player lost 3 life every 10
+frames and mashed the d-pad; at 7 presses past the start the Ivy let go (32 frames of hold):
+phase 0 action COOL_DOWN under 0x22, `captureFlags` 0, and 32 frames later action
+WAIT_FOR_TARGET. The hold limit, the drain of a held monster, the rise and the defeat were not
+reached.
 * `captureFlags` (`enum IvyCaptureFlag`): HOLDS_PLAYER while a player is held, RELEASED after.
 
 #### Damage and defeat
@@ -1149,7 +1161,7 @@ delay 20 (`Ivy_UpdateDefeat`), body collider size and the +0x80 offset
 
 #### Unknowns
 
-* `unusedHoldValue` (`P` first value): written, never read.
+* `unusedTargetMissLimit` (`P` first value): written, never read.
 * `Ivy_Sink` and `Ivy_UpdateInactiveState` have no caller or table entry in the tree.
 * `unknown624[8]`, `unknown630[4]`, `unknown63F` in `struct Ivy`.
 * `Ivy_FindNearestPlayer` reads `gPlayers[0]` through its address; written as `gPlayers[0]`

@@ -259,7 +259,7 @@ void Ivy_RetractAfterGrab(struct ChaseActor *actor)
     }
     if (actor->base.restart) {
         SceneActorChase_SetControl(actor, Ivy_UpdateActiveState, IVY_CONTROL_ACTIVE);
-        SceneActorChase_SetBehavior(actor, IVY_BEHAVIOR_RELEASE);
+        SceneActorChase_SetBehavior(actor, IVY_ACTION_COOL_DOWN);
     }
 }
 
@@ -403,7 +403,7 @@ void Ivy_UpdateHold(struct ChaseActor *actor, s32 frame)
                 CellCenter(&position, actor->base.terrainCell);
                 Player_ApplyPositionRequest(player, &position, 0x40, quadrant, 0x3C, 0, 0, 0);
                 ClearHeld(context);
-                SceneActorChase_SetBehavior(actor, IVY_BEHAVIOR_RELEASE);
+                SceneActorChase_SetBehavior(actor, IVY_ACTION_COOL_DOWN);
                 SceneActorChase_SetControl(actor, Ivy_UpdateActiveState, IVY_CONTROL_ACTIVE);
                 return;
             }
@@ -473,7 +473,7 @@ void Ivy_UpdateHitRecoil(struct ChaseActor *actor, s32 frame)
         SceneActorChase_ClearMotionFlagComponent(actor, 0x20);
         SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x80);
         SceneActorChase_SetControl(actor, Ivy_UpdateActiveState, IVY_CONTROL_ACTIVE);
-        SceneActorChase_SetBehavior(actor, 0);
+        SceneActorChase_SetBehavior(actor, IVY_ACTION_WAIT_FOR_TARGET);
         actor->base.body.direction = actor->base.tracking.heading;
     }
 }
@@ -510,7 +510,7 @@ static inline void Ivy_Revive(struct ChaseActor *actor)
         health = 0;
     actor->base.health = health;
     SceneActorChase_ClearMotionFlagComponent(actor, 0x40);
-    SceneActorChase_SetBehavior(actor, 1);
+    SceneActorChase_SetBehavior(actor, IVY_ACTION_RISE);
     SceneActorChase_SetControl(actor, Ivy_Rise, IVY_CONTROL_RISE);
     {
         struct ContactCollider *collider = &actor->base.colliderA;
@@ -801,7 +801,7 @@ void Ivy_ReleaseCapturedPlayer(struct ChaseActor *actor)
         ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.priority = 2;
     }
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-    SceneActorChase_SetBehavior(actor, 3);
+    SceneActorChase_SetBehavior(actor, IVY_ACTION_WITHER);
     ContactCollider_SetFlags(&actor->base.colliderA, 4);
     ContactCollider_SetFlags(&actor->base.colliderB, CONTACT_COLLIDER_DISABLED);
     HalfwordFlags_Set(0x800, &actor->base.placementFlags);
@@ -1323,7 +1323,7 @@ s32 Ivy_Init(void *object)
     }
     IvyInit_InitializeBody(actor, &zero);
     if (Script_SeekToKeyword('P')) {
-        ivy->unusedHoldValue = MonsterInit_ReadHalfword(0);
+        ivy->unusedTargetMissLimit = MonsterInit_ReadHalfword(0);
         ivy->interval = MonsterInit_ReadByte(0);
         ivy->escapePresses = MonsterInit_ReadByte(0);
     }
