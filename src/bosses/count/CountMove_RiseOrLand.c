@@ -2,7 +2,7 @@
 #include "bosses/count/count.h"
 
 /* Animation flag bit 0 selects the alternate sequences. */
-static inline int SceneActorGraphics_SelectSequence(u32 flags, int normal, int alternate)
+static inline int Count_SelectSequence(u32 flags, int normal, int alternate)
 {
     if (flags & 1)
         return alternate;
@@ -18,14 +18,14 @@ void CountMove_RiseOrLand(struct StateActor *p, int tick)
             int sequence;
             count->floating = 1;
             count->hoverStep = 32;
-            sequence = SceneActorGraphics_SelectSequence(count->formFlags, 45, 7);
+            sequence = Count_SelectSequence(count->formFlags, 45, 7);
             SceneActors_StartDirectionalAnimation(
                 p, &count->animation, (int)&count->animationResource, sequence, 2, 1, 4);
         } else {
             int sequence;
             count->floating = 0;
             count->hoverStep = -32;
-            sequence = SceneActorGraphics_SelectSequence(count->formFlags, 47, 9);
+            sequence = Count_SelectSequence(count->formFlags, 47, 9);
             SceneActors_StartDirectionalAnimation(
                 p, &count->animation, (int)&count->animationResource, sequence, 2, 1, 4);
         }
@@ -47,25 +47,25 @@ void CountMove_RiseOrLand(struct StateActor *p, int tick)
         if (tick > 9) {
             SceneActors_StartEightDirectionAnimation(
                 p, &count->animation, (int)&count->animationResource,
-                SceneActorGraphics_SelectSequence(count->formFlags, 38, 0), 2, 1, 4);
+                Count_SelectSequence(count->formFlags, 38, 0), 2, 1, 4);
         } else {
             if (count->hoverHeight > 319)
-                sequence = SceneActorGraphics_SelectSequence(count->formFlags, 47, 9);
+                sequence = Count_SelectSequence(count->formFlags, 47, 9);
             else
-                sequence = SceneActorGraphics_SelectSequence(count->formFlags, 45, 7);
+                sequence = Count_SelectSequence(count->formFlags, 45, 7);
             SceneActors_StartDirectionalAnimation(
                 p, &count->animation, (int)&count->animationResource, sequence, 2, 1, 1);
         }
     } else if (count->hoverHeight > 319) {
         SceneActors_StartEightDirectionAnimation(
             p, &count->animation, (int)&count->animationResource,
-            SceneActorGraphics_SelectSequence(count->formFlags, 38, 0), 2, 1, 4);
+            Count_SelectSequence(count->formFlags, 38, 0), 2, 1, 4);
     } else {
         int sequence;
         if (count->hoverHeight > 79)
-            sequence = SceneActorGraphics_SelectSequence(count->formFlags, 47, 9);
+            sequence = Count_SelectSequence(count->formFlags, 47, 9);
         else
-            sequence = SceneActorGraphics_SelectSequence(count->formFlags, 45, 7);
+            sequence = Count_SelectSequence(count->formFlags, 45, 7);
         SceneActors_StartDirectionalAnimation(p, &count->animation, (int)&count->animationResource,
                                               sequence, 2, 1, 1);
     }

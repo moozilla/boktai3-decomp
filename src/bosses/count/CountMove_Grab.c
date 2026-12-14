@@ -16,20 +16,20 @@ struct PackedOffset {
 };
 
 /* The tracked slot read back through an unsigned byte. */
-static inline u8 SceneGraphicsActor_GetTrackedPlayer(struct Count *count)
+static inline u8 Count_GetTrackedPlayer(struct Count *count)
 {
     return count->trackedPlayer;
 }
 
 /* How far a facing cue has advanced past the value seen at the grab. */
-static inline s32 SceneGraphicsActor_FacingDelta(s32 current, s32 previous)
+static inline s32 Count_FacingDelta(s32 current, s32 previous)
 {
     s32 before = previous - 0x100;
     return (current - before) & 0xff;
 }
 
 /* Quantize a player input direction to the matching body angle. */
-static inline u8 SceneGraphicsActor_DirectionToAngle(u8 direction)
+static inline u8 Count_DirectionToAngle(u8 direction)
 {
     return (((u32)direction << 29) + 0xA0000000) >> 24;
 }
@@ -99,9 +99,9 @@ void CountMove_Grab(struct StateActor *p, int tick)
         facing8 &= shifted;
         out = &p->animationFacing8;
         *out = facing8;
-        position = count->base.playerPositions[((s8)SceneGraphicsActor_GetTrackedPlayer(count))];
+        position = count->base.playerPositions[((s8)Count_GetTrackedPlayer(count))];
         count->grabPosition = *position;
-        slot = (s8)SceneGraphicsActor_GetTrackedPlayer(count);
+        slot = (s8)Count_GetTrackedPlayer(count);
         Player_BeginPositionRequest(gPlayers[slot], &count->animation.position, 0, 0, 0, 0, 1, 0,
                                     2);
         if (count->trackedPlayer >= 0) {
@@ -148,7 +148,7 @@ void CountMove_Grab(struct StateActor *p, int tick)
         }
         if (count->grabFacingChanges > 3) {
             count->shakeAngle =
-                SceneGraphicsActor_DirectionToAngle(Player_GetInputDirection(player));
+                Count_DirectionToAngle(Player_GetInputDirection(player));
             count->shakeStrength = 16;
             count->grabFacingChanges = reset;
         }
@@ -172,7 +172,7 @@ void CountMove_Grab(struct StateActor *p, int tick)
 
         target = players[count->trackedPlayer];
         previous = count->grabStartFacing;
-        if (SceneGraphicsActor_FacingDelta(target->facingChangeEffects, previous) > 15)
+        if (Count_FacingDelta(target->facingChangeEffects, previous) > 15)
             count->trackedPlayerEscaped = 1;
         if (count->animation.status & 2) {
             if (PlayerSlot_ReadStatus(0, 4) || count->trackedPlayerEscaped || tick > 120)

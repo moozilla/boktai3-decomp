@@ -101,7 +101,7 @@ int Count_ApplyPendingDamage(struct Count *p)
             trigger = flaggedBit;
         if (trigger) {
             SceneActorState_SetFlags((struct StateActor *)base, 1);
-            SceneActorState_EnterAction((struct StateActor *)base, CountMove_HitSway, 24);
+            SceneActorState_EnterAction((struct StateActor *)base, CountMove_HitSway, COUNT_MOVE_HIT_SWAY);
             return 1;
         }
         p->shakeStrength = 8;

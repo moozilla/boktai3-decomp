@@ -165,21 +165,21 @@ int Count_InitFromScript(struct Count *count, u32 id)
         mode = Script_GetKeywordValue('D', 0);
         switch (mode) {
             case 0:
-                SceneActorState_StartAction((struct StateActor *)base, 2, 0, 1);
-                SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))CountMove_FacePlayer, 1);
+                SceneActorState_StartAction((struct StateActor *)base, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_FACE_PLAYER);
+                SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))CountMove_FacePlayer, COUNT_MOVE_FACE_PLAYER);
                 break;
             case 1:
-                SceneActorState_StartAction((struct StateActor *)base, 2, 0, 2);
-                SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))CountMove_FacePlayer8, 2);
+                SceneActorState_StartAction((struct StateActor *)base, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_FACE_PLAYER_8);
+                SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))CountMove_FacePlayer8, COUNT_MOVE_FACE_PLAYER_8);
                 break;
             case 2:
-                SceneActorState_StartAction((struct StateActor *)base, 2, 0, 0);
-                SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))CountMove_Absent, 26);
+                SceneActorState_StartAction((struct StateActor *)base, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_ABSENT);
+                SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))CountMove_Absent, COUNT_MOVE_ABSENT);
                 break;
         }
     } else {
-        SceneActorState_StartAction((struct StateActor *)base, 0, 0, 0);
-        SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))CountMove_FacePlayer, 1);
+        SceneActorState_StartAction((struct StateActor *)base, COUNT_MODE_AI, 0, COUNT_AI_WAIT);
+        SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))CountMove_FacePlayer, COUNT_MOVE_FACE_PLAYER);
     }
 
     BossActor_SetDamageHook(base, Count_ApplyPendingDamage);

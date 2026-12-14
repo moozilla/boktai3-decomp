@@ -912,7 +912,7 @@ addr,name,mode,confidence,source,notes
 08022DBC,Count_SelectAttack,thumb,low,src-alias,
 08022EA4,Count_PickGlideTarget,thumb,low,src-alias,
 08022F88,Count_DispatchCommands,thumb,low,src-alias,"kind 4 (scene actor) cutscene receiver: commands set state 2 with a sub-state, 2 places, 9 effect, 15/16 graphics variant, 25 background flash"
-080235F4,CountScript_Stationary,thumb,low,src-alias,"flag-take state step: on TakeFlag sets state 0x1a and signals the pending trigger, else increments the wait counter"
+080235F4,CountScript_Absent,thumb,low,src-alias,"flag-take state step: on TakeFlag sets state 0x1a and signals the pending trigger, else increments the wait counter"
 08023638,CountScript_FacePlayer,thumb,low,src-alias,"state step: when chk(p) returns 1 sets state 1 and signals the pending trigger, else increments the wait counter"
 0802367C,CountScript_FacePlayer8,thumb,low,src-alias,"flag-take state step: on TakeFlag sets state 2 and signals the pending trigger, else increments the wait counter"
 080236C0,CountScript_RiseOrLand,thumb,low,src-alias,

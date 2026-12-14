@@ -6,7 +6,7 @@ void Count_SpawnSparkBurst(void *, s32);
 s32 Script_Call(u32, void *);
 void CountMove_FacePlayer(struct StateActor *);
 
-static inline void SceneGraphicsActor_DecayScale(struct Count *count)
+static inline void Count_LowerHoverRange(struct Count *count)
 {
     if (count->hoverMin > 23)
         count->hoverMin -= 24;
@@ -18,7 +18,7 @@ static inline void SceneGraphicsActor_DecayScale(struct Count *count)
         count->hoverMax = 0;
 }
 
-static inline void SceneGraphicsActor_ResetVariant(struct Count *count)
+static inline void Count_ClearHover(struct Count *count)
 {
     count->hoverMin = 0;
     count->hoverMax = 0;
@@ -45,7 +45,7 @@ void CountMove_HitSway(struct StateActor *base, int time)
 
     if (time <= 15)
         SceneActor_SetChargeOffset(count->hitAngle, &body->motion, 16 - time);
-    SceneGraphicsActor_DecayScale(count);
+    Count_LowerHoverRange(count);
     count->reactionDelay = 8;
     Count_ClearPendingDamage(count);
     SceneActorState_SetFlags(base, 12);
@@ -54,7 +54,7 @@ void CountMove_HitSway(struct StateActor *base, int time)
 
     if (count->animation.status & 2) {
         SceneActorState_EnterAction(
-            base, (void (*)(void *, int))CountMove_FacePlayer, 1);
+            base, (void (*)(void *, int))CountMove_FacePlayer, COUNT_MOVE_FACE_PLAYER);
         if (count->guardBreakHit) {
             count->formFlags &= ~1;
             count->guardBreakHit = 0;
@@ -63,7 +63,7 @@ void CountMove_HitSway(struct StateActor *base, int time)
                 count->guardBreakScript = 0;
             }
         }
-        SceneGraphicsActor_ResetVariant(count);
+        Count_ClearHover(count);
     } else {
         SceneActorState_SetFlags(base, 1);
     }

@@ -40,7 +40,7 @@ void CountMove_Unmirrored(struct StateActor *);
 void CountMove_Blink(struct StateActor *, int);
 void CountMove_FlashAlternating2(struct StateActor *, int);
 void CountMove_SwarmAttack(struct StateActor *, int);
-static void (*sSceneActorEnterActionHandlers[])() = {
+static void (*sCountMoveHandlers[])() = {
     NULL,
     CountMove_FacePlayer,
     CountMove_FacePlayer8,
@@ -87,7 +87,7 @@ u32 Count_StartRequestedMove(struct StateActor *p)
 {
     if ((u8)(p->actionAnimation - 1) > 39)
         return 0;
-    SceneActorState_EnterAction(p, sSceneActorEnterActionHandlers[p->actionAnimation],
+    SceneActorState_EnterAction(p, sCountMoveHandlers[p->actionAnimation],
                                 p->actionAnimation);
     return 1;
 }

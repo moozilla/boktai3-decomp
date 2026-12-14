@@ -45,26 +45,26 @@ int Count_GetPaletteBank(struct StateActor *);
 
 void CpuSet(const void *, void *, u32);
 
-static inline void SceneActorGraphics_SelectPalette(struct Count *actor, s32 bank)
+static inline void Count_SelectPalette(struct Count *count, s32 bank)
 {
     if (bank == 0)
-        actor->animation.palette = (u16 *)actor->paletteNormal;
+        count->animation.palette = (u16 *)count->paletteNormal;
     else if (bank == 1)
-        actor->animation.palette = (u16 *)actor->paletteSpecial;
+        count->animation.palette = (u16 *)count->paletteSpecial;
     else {
-        CpuSet(gPaletteBankData + bank * 32, actor->paletteDefault, 0x04000008);
-        actor->animation.palette = (u16 *)actor->paletteDefault;
+        CpuSet(gPaletteBankData + bank * 32, count->paletteDefault, 0x04000008);
+        count->animation.palette = (u16 *)count->paletteDefault;
     }
 }
 
-void Count_ResetPaletteBlend(struct Count *actor)
+void Count_ResetPaletteBlend(struct Count *count)
 {
-    if (actor->blend.mode) {
-        actor->blend.amount = 0;
-        actor->blend.mode = 0;
-        actor->blend.resource = Count_GetPaletteBank((struct StateActor *)actor);
-        SceneActorGraphics_SelectPalette(
-            actor, Count_GetPaletteBank((struct StateActor *)actor));
+    if (count->blend.mode) {
+        count->blend.amount = 0;
+        count->blend.mode = 0;
+        count->blend.resource = Count_GetPaletteBank((struct StateActor *)count);
+        Count_SelectPalette(
+            count, Count_GetPaletteBank((struct StateActor *)count));
     }
 }
 void Collision_CalculateDamageResponse(void *, void *);
@@ -78,42 +78,42 @@ void WirelessGame_AddItem(void *, s32);
 void Count_OnHit(struct ContactCollider *source,
                                         struct ContactCollider *contact, void *owner)
 {
-    struct Count *actor = owner;
+    struct Count *count = owner;
     struct Count *victim = owner;
-    struct SceneActorBody *body = &actor->base.body;
+    struct SceneActorBody *body = &count->base.body;
     u32 mode;
     u32 flags;
     struct ContactReactionVector size;
-    if (actor->invulnerableFrames)
+    if (count->invulnerableFrames)
         return;
     mode = gPlayers[0]->actionMode;
     Collision_CalculateDamageResponse(source, contact);
-    if (actor->fightKind == 1 && mode != 2)
+    if (count->fightKind == 1 && mode != 2)
         contact->cost = 0;
     if (!(gEngineFlags & 0x1000))
-        PlayerStats_AddContactHundredths(source, contact, actor->contactStatHundredths);
-    actor->pendingDamage = contact->cost;
+        PlayerStats_AddContactHundredths(source, contact, count->contactStatHundredths);
+    count->pendingDamage = contact->cost;
     if (contact->cost == 0) {
         Sound_PlaySongChecked(0x211);
-        actor->paletteRestoreTimer = 10;
-        actor->animation.palette = (u16 *)actor->paletteNormal;
+        count->paletteRestoreTimer = 10;
+        count->animation.palette = (u16 *)count->paletteNormal;
         size.x = 16;
         size.y = 0;
         size.z = 16;
         DamageNumberDisplay_Show(contact, contact->cost, 0, &body->position, &size, 1);
     }
     if (ContactCollider_TestFlags(source, 0x100))
-        actor->hitAngle = source->direction;
+        count->hitAngle = source->direction;
     else
-        actor->hitAngle = Math_Atan2(contact->x - source->x, contact->z - source->z);
+        count->hitAngle = Math_Atan2(contact->x - source->x, contact->z - source->z);
     flags = source->statRewardFlags;
     victim->base.hitStatRewardFlags = flags;
     flags = source->reactionFlags;
     victim->base.hitReactionFlags = flags;
-    actor->invulnerableFrames = source->responseValue;
+    count->invulnerableFrames = source->responseValue;
     PlayerStats_AddContactHundredths(source, contact, victim->base.contactHundredths);
-    if (actor->pendingDamage > 0 && ContactCollider_TestReactionFlags(source, 1))
-        actor->pendingSpecialHit = 1;
+    if (count->pendingDamage > 0 && ContactCollider_TestReactionFlags(source, 1))
+        count->pendingSpecialHit = 1;
     if (!(gEngineFlags & 0x1000))
         return;
     if (mode == 1 || mode == 2) {
@@ -160,7 +160,7 @@ void Count_OnAttackContact(void);
 
 void Count_InitAttackCollider(struct StateActor *p)
 {
-    struct Count *actor = (struct Count *)p;
+    struct Count *count = (struct Count *)p;
     Vec scale, rotation;
     void *drawable = p->bodyDrawable;
     int flags;
@@ -177,9 +177,9 @@ void Count_InitAttackCollider(struct StateActor *p)
         flags = 0x40800;
     else
         flags = 0;
-    Collider_SetAttackProperties(drawable, actor->attackWidth0,
-                                 actor->attackHeight0, 0, flags,
-                                 actor->attackDepth0);
+    Collider_SetAttackProperties(drawable, count->attackWidth0,
+                                 count->attackHeight0, 0, flags,
+                                 count->attackDepth0);
 }
 void Count_OnHit(struct ContactCollider *, struct ContactCollider *, void *);
 
@@ -200,42 +200,42 @@ void Count_InitHitCollider(struct StateActor *p, int resource)
     Collider_Refresh(drawable);
 }
 
-void Count_UpdateAttackColliderSize(struct Count *actor)
+void Count_UpdateAttackColliderSize(struct Count *count)
 {
-    struct ContactCollider *drawable = &actor->attackCollider;
-    if (SceneActorState_TestFlags((struct StateActor *)actor, 0x40000))
-        actor->attackColliderFloating = 1;
+    struct ContactCollider *drawable = &count->attackCollider;
+    if (SceneActorState_TestFlags((struct StateActor *)count, 0x40000))
+        count->attackColliderFloating = 1;
     else
-        actor->attackColliderFloating = 0;
-    if (actor->attackColliderFloating != actor->previousAttackColliderFloating) {
-        switch (actor->attackColliderFloating) {
+        count->attackColliderFloating = 0;
+    if (count->attackColliderFloating != count->previousAttackColliderFloating) {
+        switch (count->attackColliderFloating) {
             case 0:
-                Collider_SetAttackProperties(drawable, actor->attackWidth0,
-                                             actor->attackHeight0, 0, 0,
-                                             actor->attackDepth0);
+                Collider_SetAttackProperties(drawable, count->attackWidth0,
+                                             count->attackHeight0, 0, 0,
+                                             count->attackDepth0);
                 break;
             case 1:
-                Collider_SetAttackProperties(drawable, actor->attackWidth1,
-                                             actor->attackHeight1, 0, 0x60000,
-                                             actor->attackDepth1);
+                Collider_SetAttackProperties(drawable, count->attackWidth1,
+                                             count->attackHeight1, 0, 0x60000,
+                                             count->attackDepth1);
                 break;
         }
-        actor->previousAttackColliderFloating = actor->attackColliderFloating;
+        count->previousAttackColliderFloating = count->attackColliderFloating;
     }
 }
 
-void Count_UpdateHover(struct Count *actor)
+void Count_UpdateHover(struct Count *count)
 {
-    actor->hoverHeight += actor->hoverStep;
-    if (actor->hoverStep > 0) {
-        if (actor->hoverHeight >= actor->hoverMax) {
-            actor->hoverHeight = actor->hoverMax;
-            actor->hoverStep = -32;
+    count->hoverHeight += count->hoverStep;
+    if (count->hoverStep > 0) {
+        if (count->hoverHeight >= count->hoverMax) {
+            count->hoverHeight = count->hoverMax;
+            count->hoverStep = -32;
         }
     } else {
-        if (actor->hoverHeight <= actor->hoverMin) {
-            actor->hoverHeight = actor->hoverMin;
-            actor->hoverStep = 32;
+        if (count->hoverHeight <= count->hoverMin) {
+            count->hoverHeight = count->hoverMin;
+            count->hoverStep = 32;
         }
     }
 }
@@ -273,13 +273,13 @@ void Count_StartVanishing(struct StateActorPos *position)
 {
     struct StateActor *p = SceneActors_GetBySlot(0);
     if (p) {
-        struct Count *actor = (struct Count *)p;
+        struct Count *count = (struct Count *)p;
         int sequence;
-        SceneActorState_StartAction(p, 0, 0, 13);
+        SceneActorState_StartAction(p, COUNT_MODE_AI, 0, COUNT_AI_REAPPEAR);
         p->target = *position;
         SceneActors_SetFacing(p, p->requestedAngle);
-        sequence = (actor->formFlags & 1) ? 24 : 62;
-        SceneActors_StartDirectionalAnimation(p, &actor->animation, &actor->animationResource,
+        sequence = (count->formFlags & 1) ? 24 : 62;
+        SceneActors_StartDirectionalAnimation(p, &count->animation, &count->animationResource,
                                               sequence, 1, 1, 6);
         Sound_PlaySongChecked(839);
         Sound_PlaySongChecked(1335);
@@ -289,27 +289,27 @@ void ContactActorPool_RequestClear(struct ContactActorPool *);
 
 void Count_RequestContactPoolClear(void)
 {
-    struct Count *actor = (struct Count *)SceneActors_GetBySlot(0);
-    if (actor && actor->contactPool)
-        ContactActorPool_RequestClear(actor->contactPool);
+    struct Count *count = (struct Count *)SceneActors_GetBySlot(0);
+    if (count && count->contactPool)
+        ContactActorPool_RequestClear(count->contactPool);
 }
 void Count_RequestContactPoolClear(void);
 
 void Count_QueueDamage(int amount)
 {
     struct StateActor *p;
-    struct Count *actor;
+    struct Count *count;
     int remaining, diff;
     if (amount <= 0)
         return;
     p = SceneActors_GetBySlot(0);
     if (!p)
         return;
-    actor = (struct Count *)p;
-    actor->queuedDamage += amount;
-    remaining = p->health - actor->queuedDamage;
+    count = (struct Count *)p;
+    count->queuedDamage += amount;
+    remaining = p->health - count->queuedDamage;
     if (remaining > 1) {
-        diff = remaining - actor->healthAtContactPool;
+        diff = remaining - count->healthAtContactPool;
         if (diff < 0)
             diff = -diff;
         if (diff < 50)
@@ -319,19 +319,19 @@ void Count_QueueDamage(int amount)
 }
 void Count_QueueHeal(int amount)
 {
-    struct Count *actor;
+    struct Count *count;
     if (amount > 0) {
-        actor = (struct Count *)SceneActors_GetBySlot(0);
-        if (actor)
-            actor->queuedHeal += amount;
+        count = (struct Count *)SceneActors_GetBySlot(0);
+        if (count)
+            count->queuedHeal += amount;
     }
 }
 // confidence=low: index of the first of the count tracked positions at 0x110 that lies inside
 // the box min..max on x and z, or -1.
-static inline s32 SceneGraphicsActor_GetPlayerPosition(struct Count *actor, s32 index,
+static inline s32 Count_GetPlayerPosition(struct Count *count, s32 index,
                                                        struct ContactPosition **out)
 {
-    *out = actor->base.playerPositions[index];
+    *out = count->base.playerPositions[index];
     return *out != NULL;
 }
 
@@ -342,7 +342,7 @@ s32 Count_FindPlayerInBox(void *owner, s32 count, struct ContactPosition *min,
     s32 i;
     for (i = 0; i < count; i++) {
         struct ContactPosition *pos;
-        SceneGraphicsActor_GetPlayerPosition(actor, i, &pos);
+        Count_GetPlayerPosition(actor, i, &pos);
         if (pos) {
             s32 inside;
             if (pos->x >= min->x && pos->x <= max->x && pos->z >= min->z && pos->z <= max->z)
@@ -434,7 +434,7 @@ void Count_SpawnSparkBurst(void *owner, s32 big)
     SparkParticle_Spawn(&pos, 5, &size, angle, count, speed, 0, 2);
 }
 typedef struct PackedContactVector BurstVec;
-static BurstVec sSceneActorBurstOffsets[8] = {
+static BurstVec sCountBurstOffsets[8] = {
     {-64, 450, 64, 0}, {64, 450, -64, 0}, {-80, 350, 80, 0}, {80, 350, -80, 0},
     {-48, 200, 48, 0}, {48, 200, -48, 0}, {-54, 50, 54, 0},  {54, 50, -54, 0},
 };
@@ -469,9 +469,9 @@ void Count_SpawnRadialBurst(BurstVec *p)
     center.y += 0xc8;
     for (i = 0; i < 8; i++) {
         void *data = gRandomTable;
-        pos.x = (s16)(p->x + sSceneActorBurstOffsets[i].x - 16) + (BurstRandom(data) & 0x1f);
-        pos.y = (s16)(p->y + sSceneActorBurstOffsets[i].y - 16) + (BurstRandom(data) & 0x1f);
-        pos.z = (s16)(p->z + sSceneActorBurstOffsets[i].z - 16) + (BurstRandom(data) & 0x1f);
+        pos.x = (s16)(p->x + sCountBurstOffsets[i].x - 16) + (BurstRandom(data) & 0x1f);
+        pos.y = (s16)(p->y + sCountBurstOffsets[i].y - 16) + (BurstRandom(data) & 0x1f);
+        pos.z = (s16)(p->z + sCountBurstOffsets[i].z - 16) + (BurstRandom(data) & 0x1f);
         data = &pos;
         ImpactBurst_EmitBurst(data, 1, 0, 0x40, 0xc, 0xc, 4, 4);
         vel.x = pos.x - center.x;
@@ -506,10 +506,10 @@ void Count_SpawnAmbientParticles(struct StateActor *p)
         SparkParticle_Spawn(&animation->position, table, &size, angle, count, speed, 2, 2);
     }
 }
-void Count_StopBackgroundFlash(struct Count *actor)
+void Count_StopBackgroundFlash(struct Count *count)
 {
-    BackgroundFlash_BeginDisappearance(actor->backgroundFlash);
-    actor->flashTimer = 0;
+    BackgroundFlash_BeginDisappearance(count->backgroundFlash);
+    count->flashTimer = 0;
 }
 void CountMove_HitShrink(void *, int);
 void CountMove_HitKnockback(void *, int);
@@ -520,13 +520,13 @@ void WirelessGame_AddItem(void *, s32);
 // (wireless games may award an item when hit from the front), 2 starts a knockback, 1 a death.
 s32 Count_OnDamage(struct StateActor *p, s32 kind, s32 damage)
 {
-    struct Count *actor = (struct Count *)p;
-    struct SceneActorBody *body = &actor->base.body;
+    struct Count *count = (struct Count *)p;
+    struct SceneActorBody *body = &count->base.body;
     s32 result = 1;
     switch (kind) {
         case 0: {
             s32 shown = damage;
-            if (actor->fightKind == 1 && gPlayers[0]->actionMode != 2) {
+            if (count->fightKind == 1 && gPlayers[0]->actionMode != 2) {
                 shown = 0;
                 result = 0;
             }
@@ -535,16 +535,16 @@ s32 Count_OnDamage(struct StateActor *p, s32 kind, s32 damage)
                 size.x = 0x20;
                 size.y = 0;
                 size.z = 0x20;
-                DamageNumberDisplay_Show(&actor->hitCollider, shown, 0, &body->position, &size,
+                DamageNumberDisplay_Show(&count->hitCollider, shown, 0, &body->position, &size,
                                          1);
             }
             if (SceneActorState_TestFlags(p, 0x100000))
-                Count_StopBackgroundFlash(actor);
-            SceneActorState_StartAction(p, 1, 0, 0);
-            SceneActorState_EnterAction(p, CountMove_HitShrink, 0x16);
+                Count_StopBackgroundFlash(count);
+            SceneActorState_StartAction(p, COUNT_MODE_REACTION, 0, COUNT_REACTION_SHRINK);
+            SceneActorState_EnterAction(p, CountMove_HitShrink, COUNT_MOVE_HIT_SHRINK);
             if (gEngineFlags & 0x1000) {
                 if (WirelessGame_TryAddCyclingItem(&body->position)) {
-                    s32 difference = actor->hitCollider.direction -
+                    s32 difference = count->hitCollider.direction -
                                      Math_Atan2(body->position.x - gGameState->positionX,
                                                 body->position.z - gGameState->positionZ);
                     if (difference < 0)
@@ -556,39 +556,39 @@ s32 Count_OnDamage(struct StateActor *p, s32 kind, s32 damage)
             break;
         }
         case 2:
-            SceneActorState_StartAction(p, 1, 0, 1);
-            SceneActorState_EnterAction(p, CountMove_HitKnockback, 0x17);
-            actor->hitAngle = body->direction + 0x80;
+            SceneActorState_StartAction(p, COUNT_MODE_REACTION, 0, COUNT_REACTION_KNOCKBACK);
+            SceneActorState_EnterAction(p, CountMove_HitKnockback, COUNT_MOVE_HIT_KNOCKBACK);
+            count->hitAngle = body->direction + 0x80;
             break;
         case 1:
-            actor->hitAngle = actor->base.players[0]->unk2D;
+            count->hitAngle = count->base.players[0]->unk2D;
             SceneActorState_SetFlags(p, 2);
-            SceneActorState_StartAction(p, 1, 0, 3);
-            SceneActorState_EnterAction(p, CountMove_Defeat, 0x19);
+            SceneActorState_StartAction(p, COUNT_MODE_REACTION, 0, COUNT_REACTION_DEFEAT);
+            SceneActorState_EnterAction(p, CountMove_Defeat, COUNT_MOVE_DEFEAT);
             break;
     }
     return result;
 }
 void Count_StepPattern(struct StateActor *p, const u8 *tbl)
 {
-    struct Count *actor = (struct Count *)p;
-    actor->previousPatternStep = actor->patternStep;
-    actor->patternStep =
-        *(tbl + actor->patternRow * 8 + actor->patternColumn);
-    actor->patternColumn++;
-    if (actor->patternColumn > 7)
-        actor->patternColumn = 0;
+    struct Count *count = (struct Count *)p;
+    count->previousPatternStep = count->patternStep;
+    count->patternStep =
+        *(tbl + count->patternRow * 8 + count->patternColumn);
+    count->patternColumn++;
+    if (count->patternColumn > 7)
+        count->patternColumn = 0;
 }
-static u8 sSceneActorStepTableKind0[] = {
+static u8 sCountPatternKind0[] = {
     0, 0, 2, 2, 1, 0, 1, 4, 1, 1, 4, 0, 0, 2, 2, 0, 0, 1, 2, 2, 1, 0, 4, 1, 0, 0, 2, 2, 1, 1, 4, 0,
 };
-static u8 sSceneActorStepTableKind1[] = {
+static u8 sCountPatternKind1[] = {
     0, 0, 2, 2, 1, 0, 1, 3, 1, 1, 3, 0, 0, 2, 2, 0, 0, 1, 2, 2, 1, 0, 3, 1, 0, 0, 2, 2, 1, 1, 3, 0,
 };
-static u8 sSceneActorStepTableKind2[] = {
+static u8 sCountPatternKind2[] = {
     0, 0, 2, 2, 1, 0, 1, 4, 1, 1, 4, 0, 0, 2, 2, 0, 0, 1, 2, 2, 1, 0, 4, 1, 0, 0, 2, 2, 1, 1, 4, 0,
 };
-static u8 sSceneActorStepTableKind3[] = {
+static u8 sCountPatternKind3[] = {
     0, 2, 2, 6, 1, 2, 2, 5, 2, 6, 2, 5, 2, 6, 2, 0, 2, 5, 2, 2, 6, 0, 2, 1, 6, 2, 5, 0, 2, 2, 1, 2,
 };
 
@@ -598,114 +598,114 @@ int Count_StepPatternForFight(struct StateActor *p)
 {
     switch (((struct Count *)p)->fightKind) {
         case 0:
-            Count_StepPattern(p, sSceneActorStepTableKind0);
+            Count_StepPattern(p, sCountPatternKind0);
             return 1;
         case 1:
-            Count_StepPattern(p, sSceneActorStepTableKind1);
+            Count_StepPattern(p, sCountPatternKind1);
             return 1;
         case 2:
-            Count_StepPattern(p, sSceneActorStepTableKind2);
+            Count_StepPattern(p, sCountPatternKind2);
             return 1;
         case 3:
-            Count_StepPattern(p, sSceneActorStepTableKind3);
+            Count_StepPattern(p, sCountPatternKind3);
             return 1;
     }
     return 0;
 }
 // confidence=low: chooses the next action phase from the reaction kind and flash state.
-static inline s32 SceneActorState_GetHealthRatio(const struct StateActor *actor)
+static inline s32 Count_GetHealthRatio(const struct StateActor *actor)
 {
     s32 ratio = actor->healthRatio;
     return ratio;
 }
 
-void Count_SelectAttack(struct Count *actor)
+void Count_SelectAttack(struct Count *count)
 {
-    struct StateActor *state = (struct StateActor *)actor;
-    if (actor->fightKind == 3) {
-        if (actor->flashRequest) {
-            SceneActorState_EnterPhase(state, 14);
+    struct StateActor *state = (struct StateActor *)count;
+    if (count->fightKind == 3) {
+        if (count->flashRequest) {
+            SceneActorState_EnterPhase(state, COUNT_AI_FLASH);
             return;
         }
     } else {
-        if (actor->flashRequest == 3)
-            Count_StopBackgroundFlash(actor);
-        else if (actor->flashRequest) {
-            SceneActorState_EnterPhase(state, 14);
+        if (count->flashRequest == 3)
+            Count_StopBackgroundFlash(count);
+        else if (count->flashRequest) {
+            SceneActorState_EnterPhase(state, COUNT_AI_FLASH);
             return;
         }
     }
-    switch (actor->patternStep) {
+    switch (count->patternStep) {
         case 0:
-            SceneActorState_EnterPhase(state, 9);
+            SceneActorState_EnterPhase(state, COUNT_AI_BAT_SHOT);
             return;
         case 1:
-            SceneActorState_EnterPhase(state, 10);
+            SceneActorState_EnterPhase(state, COUNT_AI_IMPACT_HAZARD);
             return;
         case 2:
-            if (actor->fightKind != 3 && SceneActorState_GetHealthRatio(state) <= 63)
-                actor->grabEnabled = 1;
+            if (count->fightKind != 3 && Count_GetHealthRatio(state) <= 63)
+                count->grabEnabled = 1;
             else
-                actor->grabEnabled = 0;
-            SceneActorState_EnterPhase(state, 2);
+                count->grabEnabled = 0;
+            SceneActorState_EnterPhase(state, COUNT_AI_LUNGE);
             return;
         case 3:
-            SceneActorState_EnterPhase(state, 11);
+            SceneActorState_EnterPhase(state, COUNT_AI_VANISH_INTO_SWARM);
             return;
         case 4:
-            if (SceneActorState_GetHealthRatio(state) <= 63)
-                SceneActorState_EnterPhase(state, 14);
+            if (Count_GetHealthRatio(state) <= 63)
+                SceneActorState_EnterPhase(state, COUNT_AI_FLASH);
             else
-                SceneActorState_EnterPhase(state, 11);
+                SceneActorState_EnterPhase(state, COUNT_AI_VANISH_INTO_SWARM);
             return;
         case 5:
-            SceneActorState_EnterPhase(state, 15);
+            SceneActorState_EnterPhase(state, COUNT_AI_ROUTE_SHOT);
             return;
         case 6:
-            SceneActorState_EnterPhase(state, 16);
+            SceneActorState_EnterPhase(state, COUNT_AI_TRAVEL_SHOT);
             return;
     }
 }
 // confidence=low: reaction-kind selector controls the far-point mode and motion timer.
 void Path_SnapToRandomFarPoint(void *, void *, u32, u32);
-void Count_PickGlideTarget(struct Count *actor,
+void Count_PickGlideTarget(struct Count *count,
                                           struct ContactPosition *position)
 {
-    struct SceneActorBody *body = &actor->base.body;
-    switch (actor->patternStep) {
+    struct SceneActorBody *body = &count->base.body;
+    switch (count->patternStep) {
         case 0:
             Path_SnapToRandomFarPoint(position, &body->position, 0, 65536);
-            actor->approachFrames = 64;
+            count->approachFrames = 64;
             return;
         case 1:
             Path_SnapToRandomFarPoint(position, &body->position, 2, 65536);
-            actor->approachFrames = 64;
+            count->approachFrames = 64;
             return;
         case 2:
             Path_SnapToRandomFarPoint(position, &body->position, 1, 65536);
-            actor->approachFrames = 32;
+            count->approachFrames = 32;
             return;
         case 3:
             Path_SnapToRandomFarPoint(position, &body->position, 3, 65536);
-            actor->approachFrames = 64;
+            count->approachFrames = 64;
             return;
         case 4:
             Path_SnapToRandomFarPoint(position, &body->position, 3, 65536);
-            actor->approachFrames = 64;
+            count->approachFrames = 64;
             return;
         case 5:
             Path_SnapToRandomFarPoint(position, &body->position, 3, 65536);
-            actor->approachFrames = 64;
+            count->approachFrames = 64;
             return;
         case 6:
             Path_SnapToRandomFarPoint(position, &body->position, 2, 65536);
-            actor->approachFrames = 64;
+            count->approachFrames = 64;
             return;
         default:
-            *position = *(struct ContactPosition *)&((struct StateActor *)actor)->target;
+            *position = *(struct ContactPosition *)&((struct StateActor *)count)->target;
             break;
     }
-    actor->approachFrames = 64;
+    count->approachFrames = 64;
 }
 /* Scene commands set actor states, positions, graphics variants and background flashes. */
 
@@ -724,60 +724,60 @@ void Count_DispatchCommands(struct StateActor *p)
             SceneMessages_SetPendingTrigger(receiver, command);
             switch (command->kind) {
                 case 0:
-                    SceneActorState_StartAction(p, 2, 0, 0);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_ABSENT);
                     break;
                 case 1:
                     p->savedFacing = (command->arguments[0] + 5) << 5;
-                    SceneActorState_StartAction(p, 2, 0, 1);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_FACE_PLAYER);
                     break;
                 case 3:
                     p->savedFacing = (command->arguments[0] + 5) << 5;
-                    SceneActorState_StartAction(p, 2, 0, 2);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_FACE_PLAYER_8);
                     break;
                 case 4:
                     p->savedFacing = (command->arguments[0] + 5) << 5;
-                    SceneActorState_StartAction(p, 2, 0, 3);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_RISE_OR_LAND);
                     break;
                 case 5:
                     p->savedFacing = (command->arguments[0] + 5) << 5;
-                    SceneActorState_StartAction(p, 2, 0, 4);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_TURN);
                     break;
                 case 6:
                     p->savedFacing = (command->arguments[0] + 5) << 5;
-                    SceneActorState_StartAction(p, 2, 0, 5);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_TURN_8);
                     break;
                 case 7:
-                    SceneActorState_StartAction(p, 2, 0, 6);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_SHAKE_CONTRACT);
                     break;
                 case 8:
-                    SceneActorState_StartAction(p, 2, 0, 7);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_SHAKE_EXPAND);
                     break;
                 case 10:
-                    SceneActorState_StartAction(p, 2, 0, 8);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_ANCHORED);
                     break;
                 case 11:
-                    SceneActorState_StartAction(p, 2, 0, 9);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_UNMIRRORED);
                     break;
                 case 12:
                     actor->snapPosition.x = command->arguments[0];
                     actor->snapPosition.y = command->arguments[1];
                     actor->snapPosition.z = command->arguments[2];
-                    SceneActorState_StartAction(p, 2, 0, 10);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_DASH);
                     break;
                 case 19:
-                    SceneActorState_StartAction(p, 2, 0, 11);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_REST_POSE);
                     break;
                 case 20:
-                    SceneActorState_StartAction(p, 2, 0, 12);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_RELEASE_POSE);
                     break;
                 case 21:
-                    SceneActorState_StartAction(p, 2, 0, 13);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_SPECIAL_POSE);
                     break;
                 case 23:
-                    SceneActorState_StartAction(p, 2, 0, 14);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_FLASH_WINDUP);
                     break;
                 case 24:
-                    SceneActorState_StartAction(p, 2, 0, 15);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_FLASH_ALTERNATING);
                     break;
                 case 25:
                     if (command->arguments[0])
@@ -788,19 +788,19 @@ void Count_DispatchCommands(struct StateActor *p)
                         BackgroundFlash_BeginAppearance(actor->backgroundFlash);
                     break;
                 case 13:
-                    SceneActorState_StartAction(p, 2, 0, 16);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_VANISH);
                     break;
                 case 14:
-                    SceneActorState_StartAction(p, 2, 0, 18);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_REAPPEAR);
                     break;
                 case 22:
                     p->targetPosition.x = command->arguments[0];
                     p->targetPosition.y = command->arguments[1];
                     p->targetPosition.z = command->arguments[2];
-                    SceneActorState_StartAction(p, 2, 0, 19);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_HAZARD_ATTACK);
                     break;
                 case 18:
-                    SceneActorState_StartAction(p, 2, 0, 20);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_BLINK);
                     break;
                 case 15:
                     if (command->arguments[0] == 0) {
@@ -808,7 +808,7 @@ void Count_DispatchCommands(struct StateActor *p)
                         actor->blend.mode = 0;
                         actor->blend.resource =
                             Count_GetPaletteBank((struct StateActor *)actor);
-                        SceneActorGraphics_SelectPalette(
+                        Count_SelectPalette(
                             actor, Count_GetPaletteBank((struct StateActor *)actor));
                     } else if (command->arguments[1] == 0) {
                         Count_StartPaletteBlend(actor, 3, 0x338, 5);
@@ -845,17 +845,17 @@ void Count_DispatchCommands(struct StateActor *p)
                     break;
                 case 66:
                     actor->swarmDirection = command->arguments[0];
-                    SceneActorState_StartAction(p, 2, 0, 21);
+                    SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_SWARM_ATTACK);
                     break;
             }
             i++;
         } while (i < receiver->count[gSceneEventDispatchState->phase]);
 }
 
-void CountScript_Stationary(struct StateActor *p)
+void CountScript_Absent(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p)) {
-        SceneActorState_SetAnimation(p, 0x1a);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_ABSENT);
         Trigger_ConsumePending(p->receiver2, 1);
     }
     p->actionTimer++;
@@ -864,7 +864,7 @@ void CountScript_Stationary(struct StateActor *p)
 void CountScript_FacePlayer(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p) == TRUE) {
-        SceneActorState_SetAnimation(p, 1);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_FACE_PLAYER);
         Trigger_ConsumePending(p->receiver2, 1);
     }
     p->actionTimer++;
@@ -872,7 +872,7 @@ void CountScript_FacePlayer(struct StateActor *p)
 void CountScript_FacePlayer8(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p)) {
-        SceneActorState_SetAnimation(p, 2);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_FACE_PLAYER_8);
         Trigger_ConsumePending(p->receiver2, 1);
     }
     p->actionTimer++;
@@ -881,7 +881,7 @@ void CountScript_FacePlayer8(struct StateActor *p)
 void CountScript_RiseOrLand(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p)) {
-        SceneActorState_SetAnimation(p, 3);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_RISE_OR_LAND);
         Trigger_ConsumePending(p->receiver2, 1);
     }
     if (p->actionFinished)
@@ -893,7 +893,7 @@ void CountScript_RiseOrLand(struct StateActor *p)
 void CountScript_Turn(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 0x1b);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_TURN);
     if (p->actionFinished)
         Trigger_ConsumePending(p->receiver2, 1);
     else
@@ -903,7 +903,7 @@ void CountScript_Turn(struct StateActor *p)
 void CountScript_Turn8(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 0x1C);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_TURN_8);
     if (p->actionFinished)
         Trigger_ConsumePending(p->receiver2, 1);
     else
@@ -913,11 +913,11 @@ void CountScript_Turn8(struct StateActor *p)
 void CountScript_ShakeContract(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p)) {
-        SceneActorState_SetAnimation(p, 0x1d);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_SHAKE_CONTRACT);
         Trigger_ConsumePending(p->receiver2, 1);
     }
     if (p->actionFinished) {
-        SceneActorState_StartAction(p, 2, 0, 1);
+        SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_FACE_PLAYER);
         Trigger_ConsumePending(p->receiver2, 1);
     } else
         p->actionTimer++;
@@ -926,9 +926,9 @@ void CountScript_ShakeContract(struct StateActor *p)
 void CountScript_ShakeExpand(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 0x1e);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_SHAKE_EXPAND);
     if (p->actionFinished) {
-        SceneActorState_StartAction(p, 2, 0, 0);
+        SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_ABSENT);
         Trigger_ConsumePending(p->receiver2, 1);
     } else
         p->actionTimer++;
@@ -937,7 +937,7 @@ void CountScript_ShakeExpand(struct StateActor *p)
 void CountScript_Anchored(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 0x23);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_ANCHORED);
     if (p->actionFinished)
         Trigger_ConsumePending(p->receiver2, 1);
     else
@@ -947,7 +947,7 @@ void CountScript_Anchored(struct StateActor *p)
 void CountScript_Unmirrored(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 0x24);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_UNMIRRORED);
     if (p->actionFinished)
         Trigger_ConsumePending(p->receiver2, 1);
     else
@@ -958,7 +958,7 @@ void CountScript_Dash(struct StateActor *p)
 {
     struct Count *graphicsActor = (struct Count *)p;
     if (StateActor_ConsumeActionEntry(p)) {
-        SceneActorState_SetAnimation(p, 6);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_DASH);
         graphicsActor->grabEnabled = 0;
     }
     if (p->actionFinished)
@@ -970,7 +970,7 @@ void CountScript_Dash(struct StateActor *p)
 void CountScript_RestPose(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 0x20);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_REST_POSE);
     if (p->actionFinished)
         Trigger_ConsumePending(p->receiver2, 1);
     else
@@ -980,7 +980,7 @@ void CountScript_RestPose(struct StateActor *p)
 void CountScript_ReleasePose(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 0x21);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_RELEASE_POSE);
     if (p->actionFinished)
         Trigger_ConsumePending(p->receiver2, 1);
     else
@@ -990,7 +990,7 @@ void CountScript_ReleasePose(struct StateActor *p)
 void CountScript_SpecialPose(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p)) {
-        SceneActorState_SetAnimation(p, 0x22);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_SPECIAL_POSE);
         Trigger_ConsumePending(p->receiver2, 1);
     }
     if (!p->actionFinished)
@@ -1000,7 +1000,7 @@ void CountScript_SpecialPose(struct StateActor *p)
 void CountScript_FlashWindup(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 0x11);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_FLASH_WINDUP);
     if (p->actionFinished)
         Trigger_ConsumePending(p->receiver2, 1);
     else
@@ -1010,7 +1010,7 @@ void CountScript_FlashWindup(struct StateActor *p)
 void CountScript_FlashAlternating(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 0x13);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_FLASH_ALTERNATING);
     if (p->actionFinished)
         Trigger_ConsumePending(p->receiver2, 1);
     else
@@ -1020,9 +1020,9 @@ void CountScript_FlashAlternating(struct StateActor *p)
 void CountScript_Vanish(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 0xe);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_VANISH);
     if (p->actionFinished) {
-        SceneActorState_EnterPhase(p, 0x11);
+        SceneActorState_EnterPhase(p, COUNT_SCRIPT_HIDDEN);
         Trigger_ConsumePending(p->receiver2, 1);
     } else
         p->actionTimer++;
@@ -1031,7 +1031,7 @@ void CountScript_Vanish(struct StateActor *p)
 void CountScript_Hidden(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p)) {
-        SceneActorState_SetAnimation(p, 0xf);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_HIDDEN);
         Trigger_ConsumePending(p->receiver2, 1);
     }
     p->actionTimer++;
@@ -1040,9 +1040,9 @@ void CountScript_Hidden(struct StateActor *p)
 void CountScript_Reappear(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 0x10);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_REAPPEAR);
     if (p->actionFinished) {
-        SceneActorState_StartAction(p, 2, 0, 1);
+        SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_FACE_PLAYER);
         Trigger_ConsumePending(p->receiver2, 1);
     } else
         p->actionTimer++;
@@ -1051,7 +1051,7 @@ void CountScript_Reappear(struct StateActor *p)
 void CountScript_HazardAttack(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 0x1F);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_HAZARD_ATTACK);
     if (p->actionFinished)
         Trigger_ConsumePending(p->receiver2, 1);
     else
@@ -1061,9 +1061,9 @@ void CountScript_HazardAttack(struct StateActor *p)
 void CountScript_Blink(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 0x25);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_BLINK);
     if (p->actionFinished) {
-        SceneActorState_StartAction(p, 2, 0, 0);
+        SceneActorState_StartAction(p, COUNT_MODE_SCRIPT, 0, COUNT_SCRIPT_ABSENT);
         Trigger_ConsumePending(p->receiver2, 1);
     } else
         p->actionTimer++;
@@ -1072,15 +1072,15 @@ void CountScript_Blink(struct StateActor *p)
 void CountScript_SwarmAttack(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 0x27);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_SWARM_ATTACK);
     if (p->actionFinished)
         Trigger_ConsumePending(p->receiver2, 1);
     else
         p->actionTimer++;
 }
 
-static void (*sSceneActorPhaseHandlers[])(struct StateActor *) = {
-    CountScript_Stationary,
+static void (*sCountScriptSteps[])(struct StateActor *) = {
+    CountScript_Absent,
     CountScript_FacePlayer,
     CountScript_FacePlayer8,
     CountScript_RiseOrLand,
@@ -1106,21 +1106,21 @@ static void (*sSceneActorPhaseHandlers[])(struct StateActor *) = {
 
 void CountScript_Dispatch(struct StateActor *p)
 {
-    Callback_InvokeActor(p, sSceneActorPhaseHandlers[p->actionPhase]);
+    Callback_InvokeActor(p, sCountScriptSteps[p->actionPhase]);
 }
 
 int Count_TryStartReaction(struct StateActor *p)
 {
     if (p->health <= 0 && p->vulnerable) {
         SceneActorState_SetFlags(p, 2);
-        SceneActorState_EnterAction(p, CountMove_Defeat, 25);
+        SceneActorState_EnterAction(p, CountMove_Defeat, COUNT_MOVE_DEFEAT);
     }
     p->vulnerable = 0;
     if (SceneActorState_TestFlags(p, 2)) {
-        SceneActorState_StartAction(p, 1, 0, 3);
+        SceneActorState_StartAction(p, COUNT_MODE_REACTION, 0, COUNT_REACTION_DEFEAT);
         return 1;
     } else if (p->actionFlags & 1) {
-        SceneActorState_StartAction(p, 1, 0, 2);
+        SceneActorState_StartAction(p, COUNT_MODE_REACTION, 0, COUNT_REACTION_SWAY);
         return 1;
     }
     return 0;
@@ -1128,34 +1128,34 @@ int Count_TryStartReaction(struct StateActor *p)
 
 void CountAi_Wait(struct StateActor *p)
 {
-    struct Count *actor = (struct Count *)p;
+    struct Count *count = (struct Count *)p;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p) == TRUE) {
-        if (actor->floating == 0)
-            p->actionAnimation = 1;
+        if (count->floating == 0)
+            p->actionAnimation = COUNT_MOVE_FACE_PLAYER;
         else
-            SceneActorState_SetAnimation(p, 2);
+            SceneActorState_SetAnimation(p, COUNT_MOVE_FACE_PLAYER_8);
     }
-    if (p->actionTimer > actor->recoveryTimer &&
-        Count_StepPatternForFight((struct StateActor *)actor)) {
-        Count_PickGlideTarget(actor, &actor->snapPosition);
-        SceneActorState_EnterPhase(p, 1);
+    if (p->actionTimer > count->recoveryTimer &&
+        Count_StepPatternForFight((struct StateActor *)count)) {
+        Count_PickGlideTarget(count, &count->snapPosition);
+        SceneActorState_EnterPhase(p, COUNT_AI_GLIDE);
     } else
         p->actionTimer++;
 }
-void CountAi_Glide(struct Count *actor)
+void CountAi_Glide(struct Count *count)
 {
-    struct StateActor *p = (struct StateActor *)actor;
+    struct StateActor *p = (struct StateActor *)count;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        Count_RequestFloatingMove(actor, 4);
+        Count_RequestFloatingMove(count, 4);
     if (p->actionFinished) {
-        if (actor->base.actionState != 3) {
-            Count_SelectAttack(actor);
-            actor->recoveryTimer = 60;
+        if (count->base.actionState != COUNT_MOVE_RISE_OR_LAND) {
+            Count_SelectAttack(count);
+            count->recoveryTimer = 60;
             return;
         }
-        SceneActorState_SetAnimation((struct StateActor *)actor, 4);
+        SceneActorState_SetAnimation((struct StateActor *)count, COUNT_MOVE_GLIDE);
     }
     p->actionTimer++;
 }
@@ -1164,22 +1164,22 @@ void CountAi_Lunge(struct StateActor *p)
 {
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 5);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_LUNGE);
     if (p->actionFinished)
-        SceneActorState_EnterPhase(p, 3);
+        SceneActorState_EnterPhase(p, COUNT_AI_DASH);
     else
         p->actionTimer++;
 }
 
 void CountAi_BeginGrab(struct StateActor *p)
 {
-    struct Count *actor = (struct Count *)p;
-    SceneActorState_EnterPhase(p, 6);
-    SceneActorState_SetAnimation(p, 9);
+    struct Count *count = (struct Count *)p;
+    SceneActorState_EnterPhase(p, COUNT_AI_GRAB);
+    SceneActorState_SetAnimation(p, COUNT_MOVE_GRAB);
     p->actionReset(p);
-    p->actionAnimation = 0;
+    p->actionAnimation = COUNT_MOVE_NONE;
     SceneActorState_ClearFlags(p, 0x40);
-    actor->trackedPlayerEscaped = 0;
+    count->trackedPlayerEscaped = 0;
 }
 
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
@@ -1220,7 +1220,7 @@ static inline u8 *ProbeCellProps(s32 cell)
     return gTerrainMap->cells + (cell * 4 + 12);
 }
 
-static inline u32 SceneActorState_TestPlayerFlags(const struct Player *player, u32 flags)
+static inline u32 Count_TestPlayerFlags(const struct Player *player, u32 flags)
 {
     return player->statusFlags & flags;
 }
@@ -1234,10 +1234,10 @@ static inline bool32 ProbeHeightOutOfRange(s32 height, s32 referenceHeight, s32 
 }
 
 static inline bool32
-SceneActorGraphics_IsForwardGroundOutOfRange(const struct Count *actor, s32 distance)
+Count_IsGroundAheadOutOfRange(const struct Count *count, s32 distance)
 {
     struct ContactPosition pos;
-    const struct SceneActorBody *body = &actor->base.body;
+    const struct SceneActorBody *body = &count->base.body;
     u8 *props;
     struct ContactPosition *at;
     u32 type;
@@ -1256,19 +1256,19 @@ SceneActorGraphics_IsForwardGroundOutOfRange(const struct Count *actor, s32 dist
             h -= (u8)at->x;
             break;
     }
-    return ProbeHeightOutOfRange(h, actor->groundHeight, -0x1ff, 0xff);
+    return ProbeHeightOutOfRange(h, count->groundHeight, -0x1ff, 0xff);
 }
 
 // confidence=low: grab a player in reach, or advance when the animation ends or the
 // forward terrain height is outside the permitted interval.
 void CountAi_Dash(struct StateActor *p)
 {
-    struct Count *actor = (struct Count *)p;
-    struct SceneActorBody *body = &actor->base.body;
+    struct Count *count = (struct Count *)p;
+    struct SceneActorBody *body = &count->base.body;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 6);
-    if (actor->grabEnabled == 1) {
+        SceneActorState_SetAnimation(p, COUNT_MOVE_DASH);
+    if (count->grabEnabled == 1) {
         struct ContactPosition off, min, max;
         s32 r;
         ProbeProject(&off, body->direction, 0x80);
@@ -1279,122 +1279,122 @@ void CountAi_Dash(struct StateActor *p)
         max.x = 0x80;
         max.z = 0x80;
         ProbeAdd(&max, &off);
-        r = Count_FindPlayerInBox(actor, actor->playerCount, &min, &max);
+        r = Count_FindPlayerInBox(count, count->playerCount, &min, &max);
         if (r >= 0) {
-            if (!SceneActorState_TestPlayerFlags(gPlayers[r], 0x40000)) {
-                actor->trackedPlayer = r;
+            if (!Count_TestPlayerFlags(gPlayers[r], 0x40000)) {
+                count->trackedPlayer = r;
                 CountAi_BeginGrab(p);
                 return;
             }
         }
     }
-    if (SceneActorGraphics_IsForwardGroundOutOfRange(actor, 0x190) || p->actionFinished)
-        SceneActorState_EnterPhase(p, 5);
+    if (Count_IsGroundAheadOutOfRange(count, 0x190) || p->actionFinished)
+        SceneActorState_EnterPhase(p, COUNT_AI_CHARGE_SLIDE);
     else
         p->actionTimer++;
 }
 
-static inline void SceneActorState_StartRecovery(struct Count *actor, u32 duration)
+static inline void Count_StartRecovery(struct Count *count, u32 duration)
 {
-    SceneActorState_StartAction((struct StateActor *)actor, 0, 0, 0);
+    SceneActorState_StartAction((struct StateActor *)count, COUNT_MODE_AI, 0, COUNT_AI_WAIT);
     if (gEngineFlags & 0x1000)
-        actor->recoveryTimer = 0;
+        count->recoveryTimer = 0;
     else
-        actor->recoveryTimer = duration;
+        count->recoveryTimer = duration;
 }
 
-void CountAi_RecoilSlide(struct Count *actor)
+void CountAi_RecoilSlide(struct Count *count)
 {
-    struct StateActor *p = (struct StateActor *)actor;
+    struct StateActor *p = (struct StateActor *)count;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 7);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_RECOIL_SLIDE);
     if (p->actionFinished)
-        SceneActorState_StartRecovery(actor, 90);
+        Count_StartRecovery(count, 90);
     else
         p->actionTimer++;
 }
 
-void CountAi_ChargeSlide(struct Count *actor)
+void CountAi_ChargeSlide(struct Count *count)
 {
-    struct StateActor *p = (struct StateActor *)actor;
+    struct StateActor *p = (struct StateActor *)count;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 8);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_CHARGE_SLIDE);
     if (p->actionFinished)
-        SceneActorState_StartRecovery(actor, 30);
+        Count_StartRecovery(count, 30);
     else
         p->actionTimer++;
 }
 // confidence=low: the tracked player escaping selects the next recovery phase.
 void CountAi_Grab(struct StateActor *p)
 {
-    struct Count *actor = (struct Count *)p;
+    struct Count *count = (struct Count *)p;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p)) {
         DEBUG_PRINT();
     }
     if (p->actionFinished) {
-        if (actor->trackedPlayerEscaped)
-            SceneActorState_EnterPhase(p, 8);
+        if (count->trackedPlayerEscaped)
+            SceneActorState_EnterPhase(p, COUNT_AI_SWING_HEAVY);
         else
-            SceneActorState_EnterPhase(p, 7);
+            SceneActorState_EnterPhase(p, COUNT_AI_SWING_LIGHT);
     } else {
         p->actionTimer++;
     }
 }
 
-void CountAi_SwingLight(struct Count *actor)
+void CountAi_SwingLight(struct Count *count)
 {
-    struct StateActor *p = (struct StateActor *)actor;
+    struct StateActor *p = (struct StateActor *)count;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 10);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_SWING_LIGHT);
     if (p->actionFinished)
-        SceneActorState_StartRecovery(actor, 30);
+        Count_StartRecovery(count, 30);
     else
         p->actionTimer++;
 }
 
-void CountAi_SwingHeavy(struct Count *actor)
+void CountAi_SwingHeavy(struct Count *count)
 {
-    struct StateActor *p = (struct StateActor *)actor;
+    struct StateActor *p = (struct StateActor *)count;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 11);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_SWING_HEAVY);
     if (p->actionFinished)
-        SceneActorState_StartRecovery(actor, 30);
+        Count_StartRecovery(count, 30);
     else
         p->actionTimer++;
 }
 
-void CountAi_BatShot(struct Count *actor)
+void CountAi_BatShot(struct Count *count)
 {
-    struct StateActor *p = (struct StateActor *)actor;
+    struct StateActor *p = (struct StateActor *)count;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        Count_RequestGroundMove(actor, 12);
+        Count_RequestGroundMove(count, 12);
     if (p->actionFinished) {
-        if (((struct StateActor *)actor)->actionState == 3) {
-            SceneActorState_SetAnimation((struct StateActor *)actor, 12);
+        if (((struct StateActor *)count)->actionState == COUNT_MOVE_RISE_OR_LAND) {
+            SceneActorState_SetAnimation((struct StateActor *)count, COUNT_MOVE_BAT_SHOT);
         } else {
-            SceneActorState_StartRecovery(actor, 90);
+            Count_StartRecovery(count, 90);
             return;
         }
     }
     p->actionTimer++;
 }
-void CountAi_ImpactHazard(struct Count *actor)
+void CountAi_ImpactHazard(struct Count *count)
 {
-    struct StateActor *p = (struct StateActor *)actor;
+    struct StateActor *p = (struct StateActor *)count;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        Count_RequestGroundMove(actor, 13);
+        Count_RequestGroundMove(count, 13);
     if (p->actionFinished) {
-        if (actor->base.actionState == 3) {
-            SceneActorState_SetAnimation((struct StateActor *)actor, 13);
+        if (count->base.actionState == COUNT_MOVE_RISE_OR_LAND) {
+            SceneActorState_SetAnimation((struct StateActor *)count, COUNT_MOVE_IMPACT_HAZARD);
         } else {
-            SceneActorState_StartRecovery(actor, 150);
+            Count_StartRecovery(count, 150);
             return;
         }
     }
@@ -1402,15 +1402,15 @@ void CountAi_ImpactHazard(struct Count *actor)
 }
 void ContactActorPool_Start();
 
-void CountAi_VanishIntoSwarm(struct Count *actor)
+void CountAi_VanishIntoSwarm(struct Count *count)
 {
-    struct StateActor *p = (struct StateActor *)actor;
-    struct SceneActorBody *body = &actor->base.body;
+    struct StateActor *p = (struct StateActor *)count;
+    struct SceneActorBody *body = &count->base.body;
     struct ContactPosition pos;
     struct ContactPosition pos2;
 
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 14);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_VANISH);
     if (p->actionFinished) {
         struct ContactPosition *center = &pos;
         struct ContactPosition *spread;
@@ -1420,85 +1420,85 @@ void CountAi_VanishIntoSwarm(struct Count *actor)
         spread = &pos2;
         pos2 = pos;
         health = p->health;
-        actor->healthAtContactPool = health;
-        if (actor->contactPool)
-            ContactActorPool_Start(actor->contactPool, center, spread, 10, 10);
-        SceneActorState_EnterPhase(p, 12);
+        count->healthAtContactPool = health;
+        if (count->contactPool)
+            ContactActorPool_Start(count->contactPool, center, spread, 10, 10);
+        SceneActorState_EnterPhase(p, COUNT_AI_HIDDEN);
     } else
         p->actionTimer++;
 }
 void CountAi_Hidden(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 15);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_HIDDEN);
     p->actionTimer++;
 }
-void CountAi_Reappear(struct Count *actor)
+void CountAi_Reappear(struct Count *count)
 {
-    struct StateActor *p = (struct StateActor *)actor;
+    struct StateActor *p = (struct StateActor *)count;
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 16);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_REAPPEAR);
     if (p->actionFinished)
-        SceneActorState_StartRecovery(actor, 90);
+        Count_StartRecovery(count, 90);
     else
         p->actionTimer++;
 }
 // confidence=low: variant-dependent recovery animations and timed return to the default action.
-void CountAi_Flash(struct Count *actor)
+void CountAi_Flash(struct Count *count)
 {
-    struct StateActor *p = (struct StateActor *)actor;
+    struct StateActor *p = (struct StateActor *)count;
     if (StateActor_ConsumeActionEntry(p)) {
-        if (actor->fightKind == 3 && actor->flashRequest)
-            Count_RequestGroundMove(actor, 38);
+        if (count->fightKind == 3 && count->flashRequest)
+            Count_RequestGroundMove(count, 38);
         else
-            Count_RequestGroundMove(actor, 17);
+            Count_RequestGroundMove(count, 17);
     }
     if (p->actionFinished) {
-        if (actor->base.actionState == COUNT_MOVE_RISE_OR_LAND) {
-            if (actor->fightKind == 3 && actor->flashRequest)
-                SceneActorState_SetAnimation((struct StateActor *)actor, 38);
+        if (count->base.actionState == COUNT_MOVE_RISE_OR_LAND) {
+            if (count->fightKind == 3 && count->flashRequest)
+                SceneActorState_SetAnimation((struct StateActor *)count, COUNT_MOVE_FLASH_ALTERNATING_2);
             else
-                SceneActorState_SetAnimation((struct StateActor *)actor, 17);
+                SceneActorState_SetAnimation((struct StateActor *)count, COUNT_MOVE_FLASH_WINDUP);
         } else if (p->actionState == COUNT_MOVE_FLASH_WINDUP) {
-            if (actor->formFlags & 4)
-                SceneActorState_SetAnimation(p, 19);
+            if (count->formFlags & 4)
+                SceneActorState_SetAnimation(p, COUNT_MOVE_FLASH_ALTERNATING);
             else
-                SceneActorState_SetAnimation(p, 18);
+                SceneActorState_SetAnimation(p, COUNT_MOVE_FLASH_PULSE);
         } else {
-            SceneActorState_StartRecovery(actor, 90);
+            Count_StartRecovery(count, 90);
             return;
         }
     }
     p->actionTimer++;
 }
 
-void CountAi_RouteShot(struct Count *actor)
+void CountAi_RouteShot(struct Count *count)
 {
-    struct StateActor *p = (struct StateActor *)actor;
+    struct StateActor *p = (struct StateActor *)count;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        Count_RequestGroundMove(actor, 20);
+        Count_RequestGroundMove(count, 20);
     if (p->actionFinished) {
-        if (actor->base.actionState == COUNT_MOVE_RISE_OR_LAND) {
-            SceneActorState_SetAnimation((struct StateActor *)actor, 20);
+        if (count->base.actionState == COUNT_MOVE_RISE_OR_LAND) {
+            SceneActorState_SetAnimation((struct StateActor *)count, COUNT_MOVE_ROUTE_SHOT);
         } else {
-            SceneActorState_StartRecovery(actor, 90);
+            Count_StartRecovery(count, 90);
             return;
         }
     }
     p->actionTimer++;
 }
-void CountAi_TravelShot(struct Count *actor)
+void CountAi_TravelShot(struct Count *count)
 {
-    struct StateActor *p = (struct StateActor *)actor;
+    struct StateActor *p = (struct StateActor *)count;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        Count_RequestGroundMove(actor, 21);
+        Count_RequestGroundMove(count, 21);
     if (p->actionFinished) {
-        if (actor->base.actionState == COUNT_MOVE_RISE_OR_LAND) {
-            SceneActorState_SetAnimation((struct StateActor *)actor, 21);
+        if (count->base.actionState == COUNT_MOVE_RISE_OR_LAND) {
+            SceneActorState_SetAnimation((struct StateActor *)count, COUNT_MOVE_TRAVEL_SHOT);
         } else {
-            SceneActorState_StartRecovery(actor, 90);
+            Count_StartRecovery(count, 90);
             return;
         }
     }
@@ -1507,25 +1507,25 @@ void CountAi_TravelShot(struct Count *actor)
 void CountReaction_Shrink(struct StateActor *p)
 {
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 22);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_HIT_SHRINK);
     p->actionTimer++;
 }
-void CountReaction_Knockback(struct Count *actor)
+void CountReaction_Knockback(struct Count *count)
 {
-    struct StateActor *p = (struct StateActor *)actor;
+    struct StateActor *p = (struct StateActor *)count;
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 23);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_HIT_KNOCKBACK);
     if (p->actionFinished)
-        SceneActorState_StartRecovery(actor, 30);
+        Count_StartRecovery(count, 30);
     p->actionTimer++;
 }
-void CountReaction_Sway(struct Count *actor)
+void CountReaction_Sway(struct Count *count)
 {
-    struct StateActor *p = (struct StateActor *)actor;
+    struct StateActor *p = (struct StateActor *)count;
     if (StateActor_ConsumeActionEntry(p))
-        SceneActorState_SetAnimation(p, 24);
+        SceneActorState_SetAnimation(p, COUNT_MOVE_HIT_SWAY);
     if (!SceneActorState_TestFlags(p, 1))
-        SceneActorState_StartRecovery(actor, 30);
+        Count_StartRecovery(count, 30);
     else
         p->actionTimer++;
 }
@@ -1536,8 +1536,8 @@ void CountReaction_Defeat(struct StateActor *p)
     p->actionTimer++;
 }
 
-/* The handlers take a StateActor or the SceneGraphicsActor around it. */
-static void (*sSceneActorPrimaryActionHandlers[])() = {
+/* The steps take the base or the Count around it. */
+static void (*sCountAiSteps[])() = {
     CountAi_Wait,
     CountAi_Glide,
     CountAi_Lunge,
@@ -1559,10 +1559,10 @@ static void (*sSceneActorPrimaryActionHandlers[])() = {
 
 void CountAi_Dispatch(struct StateActor *p)
 {
-    Callback_InvokeActor(p, sSceneActorPrimaryActionHandlers[p->actionPhase]);
+    Callback_InvokeActor(p, sCountAiSteps[p->actionPhase]);
 }
 
-static void (*sSceneActorSecondaryActionHandlers[])() = {
+static void (*sCountReactionSteps[])() = {
     CountReaction_Shrink,
     CountReaction_Knockback,
     CountReaction_Sway,
@@ -1571,10 +1571,10 @@ static void (*sSceneActorSecondaryActionHandlers[])() = {
 
 void CountReaction_Dispatch(struct StateActor *p)
 {
-    Callback_InvokeActor(p, sSceneActorSecondaryActionHandlers[p->actionPhase]);
+    Callback_InvokeActor(p, sCountReactionSteps[p->actionPhase]);
 }
 
-static void (*sSceneActorActiveActionUpdates[])(struct StateActor *) = {
+static void (*sCountAiTables[])(struct StateActor *) = {
     CountAi_Dispatch,
 };
 
@@ -1582,30 +1582,30 @@ void Count_UpdateAiMode(struct StateActor *p)
 {
     if (!PlayerSlot_ReadStatus(0, 4)) {
         if (Count_TryStartReaction(p) == 0) {
-            Callback_InvokeActor(p, sSceneActorActiveActionUpdates[p->actionIndex]);
+            Callback_InvokeActor(p, sCountAiTables[p->actionIndex]);
         }
     }
 }
 
-static void (*sSceneActorSecondaryActionUpdates[])(struct StateActor *) = {
+static void (*sCountReactionTables[])(struct StateActor *) = {
     CountReaction_Dispatch,
 };
 
 void Count_UpdateReactionMode(struct StateActor *p)
 {
-    Callback_InvokeActor(p, sSceneActorSecondaryActionUpdates[p->actionIndex]);
+    Callback_InvokeActor(p, sCountReactionTables[p->actionIndex]);
 }
 
-static void (*sSceneActorPassiveActionUpdates[])(struct StateActor *) = {
+static void (*sCountScriptTables[])(struct StateActor *) = {
     CountScript_Dispatch,
 };
 
 void Count_UpdateScriptMode(struct StateActor *p)
 {
-    Callback_InvokeActor(p, sSceneActorPassiveActionUpdates[p->actionIndex]);
+    Callback_InvokeActor(p, sCountScriptTables[p->actionIndex]);
 }
 
-static void (*sSceneActorControllerModeUpdates[])(struct StateActor *) = {
+static void (*sCountModes[])(struct StateActor *) = {
     Count_UpdateAiMode,
     Count_UpdateReactionMode,
     Count_UpdateScriptMode,
@@ -1614,12 +1614,12 @@ static void (*sSceneActorControllerModeUpdates[])(struct StateActor *) = {
 void Count_UpdateController(struct StateActor *p)
 {
     p->unkA1 = 0;
-    Callback_InvokeActor(p, sSceneActorControllerModeUpdates[p->actionMode]);
+    Callback_InvokeActor(p, sCountModes[p->actionMode]);
 }
 
 void CountMove_FacePlayer(struct StateActor *p)
 {
-    struct Count *actor = (struct Count *)p;
+    struct Count *count = (struct Count *)p;
     int sequence;
     if (!p->locked)
         SceneActors_SetFacing(p, p->requestedAngle);
@@ -1627,17 +1627,17 @@ void CountMove_FacePlayer(struct StateActor *p)
         p->actionChanged = 0;
         if (p->locked)
             SceneActors_SetFacing(p, p->savedFacing);
-        sequence = (actor->formFlags & 1) ? 5 : 43;
-        SceneActors_StartDirectionalAnimation(p, &actor->animation, &actor->animationResource,
+        sequence = (count->formFlags & 1) ? 5 : 43;
+        SceneActors_StartDirectionalAnimation(p, &count->animation, &count->animationResource,
                                               sequence, 1, 1, 4);
     } else {
-        sequence = (actor->formFlags & 1) ? 5 : 43;
-        SceneActors_StartDirectionalAnimation(p, &actor->animation, &actor->animationResource,
+        sequence = (count->formFlags & 1) ? 5 : 43;
+        SceneActors_StartDirectionalAnimation(p, &count->animation, &count->animationResource,
                                               sequence, 1, 1, 1);
     }
-    actor->hoverMin = 0;
-    actor->hoverMax = 0;
-    actor->floating = 0;
+    count->hoverMin = 0;
+    count->hoverMax = 0;
+    count->floating = 0;
     if (!p->actionTryUpdate(p)) {
         SceneActorState_SetFlags(p, 0x40);
         p->actionReset(p);
@@ -1647,7 +1647,7 @@ void SceneActors_StartEightDirectionAnimation(void *, void *, void *, int, int, 
 
 void CountMove_FacePlayer8(struct StateActor *p)
 {
-    struct Count *actor = (struct Count *)p;
+    struct Count *count = (struct Count *)p;
     int sequence;
     if (!p->locked)
         SceneActors_SetFacing(p, p->requestedAngle);
@@ -1655,18 +1655,18 @@ void CountMove_FacePlayer8(struct StateActor *p)
         p->actionChanged = 0;
         if (p->locked)
             SceneActors_SetFacing(p, p->savedFacing);
-        if (actor->formFlags & 1)
+        if (count->formFlags & 1)
             sequence = 0;
         else
             sequence = 38;
-        SceneActors_StartEightDirectionAnimation(p, &actor->animation, &actor->animationResource,
+        SceneActors_StartEightDirectionAnimation(p, &count->animation, &count->animationResource,
                                                  sequence, 1, 1, 4);
     } else {
-        if (actor->formFlags & 1)
+        if (count->formFlags & 1)
             sequence = 0;
         else
             sequence = 38;
-        SceneActors_StartEightDirectionAnimation(p, &actor->animation, &actor->animationResource,
+        SceneActors_StartEightDirectionAnimation(p, &count->animation, &count->animationResource,
                                                  sequence, 1, 1, 1);
     }
     if (!p->actionTryUpdate(p)) {
