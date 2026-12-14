@@ -240,31 +240,35 @@ void Count_UpdateHover(struct Count *count)
     }
 }
 
+/* Sunlight on the Count: 4 during a solar effect, else the sun level when an area effect
+ * covers him, else 0. Count_ApplyPendingDamage burns him by it. */
 s32 Count_GetSunlight(struct StateActor *p)
 {
-    s32 r;
+    s32 sunlight;
     if (gPlayerEffectPendingCount != 0) {
-        r = 4;
+        sunlight = 4;
     } else if (AreaEffect_IsPositionCovered(&p->target) == 0) {
-        r = 0;
+        sunlight = 0;
     } else {
-        r = gGameState->sunLevel;
+        sunlight = gGameState->sunLevel;
     }
-    return r;
+    return sunlight;
 }
 
-void Count_RequestFloatingMove(struct StateActor *p, u32 v)
+/* Request `move`, which needs him in the air: when he stands, rise first. */
+void Count_RequestFloatingMove(struct StateActor *p, u32 move)
 {
-    if (p->variant == 0)
-        v = 3;
-    p->actionAnimation = v;
+    if (((struct Count *)p)->floating == 0)
+        move = COUNT_MOVE_RISE_OR_LAND;
+    p->actionAnimation = move;
 }
 
-void Count_RequestGroundMove(struct StateActor *p, u32 v)
+/* Request `move`, which needs him on the ground: when he floats, land first. */
+void Count_RequestGroundMove(struct StateActor *p, u32 move)
 {
-    if (p->variant == 1)
-        v = 3;
-    p->actionAnimation = v;
+    if (((struct Count *)p)->floating == 1)
+        move = COUNT_MOVE_RISE_OR_LAND;
+    p->actionAnimation = move;
 }
 
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int, int);
@@ -278,7 +282,7 @@ void Count_StartVanishing(struct StateActorPos *position)
         SceneActorState_StartAction(p, COUNT_MODE_AI, 0, COUNT_AI_REAPPEAR);
         p->target = *position;
         SceneActors_SetFacing(p, p->requestedAngle);
-        sequence = (count->formFlags & 1) ? 24 : 62;
+        sequence = (count->formFlags & COUNT_FORM_GUARDED) ? 24 : 62;
         SceneActors_StartDirectionalAnimation(p, &count->animation, &count->animationResource,
                                               sequence, 1, 1, 6);
         Sound_PlaySongChecked(839);
@@ -1148,7 +1152,7 @@ void CountAi_Glide(struct Count *count)
     struct StateActor *p = (struct StateActor *)count;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        Count_RequestFloatingMove(count, 4);
+        Count_RequestFloatingMove(count, COUNT_MOVE_GLIDE);
     if (p->actionFinished) {
         if (count->base.actionState != COUNT_MOVE_RISE_OR_LAND) {
             Count_SelectAttack(count);
@@ -1373,7 +1377,7 @@ void CountAi_BatShot(struct Count *count)
     struct StateActor *p = (struct StateActor *)count;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        Count_RequestGroundMove(count, 12);
+        Count_RequestGroundMove(count, COUNT_MOVE_BAT_SHOT);
     if (p->actionFinished) {
         if (((struct StateActor *)count)->actionState == COUNT_MOVE_RISE_OR_LAND) {
             SceneActorState_SetAnimation((struct StateActor *)count, COUNT_MOVE_BAT_SHOT);
@@ -1389,7 +1393,7 @@ void CountAi_ImpactHazard(struct Count *count)
     struct StateActor *p = (struct StateActor *)count;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        Count_RequestGroundMove(count, 13);
+        Count_RequestGroundMove(count, COUNT_MOVE_IMPACT_HAZARD);
     if (p->actionFinished) {
         if (count->base.actionState == COUNT_MOVE_RISE_OR_LAND) {
             SceneActorState_SetAnimation((struct StateActor *)count, COUNT_MOVE_IMPACT_HAZARD);
@@ -1449,9 +1453,9 @@ void CountAi_Flash(struct Count *count)
     struct StateActor *p = (struct StateActor *)count;
     if (StateActor_ConsumeActionEntry(p)) {
         if (count->fightKind == 3 && count->flashRequest)
-            Count_RequestGroundMove(count, 38);
+            Count_RequestGroundMove(count, COUNT_MOVE_FLASH_ALTERNATING_2);
         else
-            Count_RequestGroundMove(count, 17);
+            Count_RequestGroundMove(count, COUNT_MOVE_FLASH_WINDUP);
     }
     if (p->actionFinished) {
         if (count->base.actionState == COUNT_MOVE_RISE_OR_LAND) {
@@ -1460,7 +1464,7 @@ void CountAi_Flash(struct Count *count)
             else
                 SceneActorState_SetAnimation((struct StateActor *)count, COUNT_MOVE_FLASH_WINDUP);
         } else if (p->actionState == COUNT_MOVE_FLASH_WINDUP) {
-            if (count->formFlags & 4)
+            if (count->formFlags & COUNT_FORM_H)
                 SceneActorState_SetAnimation(p, COUNT_MOVE_FLASH_ALTERNATING);
             else
                 SceneActorState_SetAnimation(p, COUNT_MOVE_FLASH_PULSE);
@@ -1477,7 +1481,7 @@ void CountAi_RouteShot(struct Count *count)
     struct StateActor *p = (struct StateActor *)count;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        Count_RequestGroundMove(count, 20);
+        Count_RequestGroundMove(count, COUNT_MOVE_ROUTE_SHOT);
     if (p->actionFinished) {
         if (count->base.actionState == COUNT_MOVE_RISE_OR_LAND) {
             SceneActorState_SetAnimation((struct StateActor *)count, COUNT_MOVE_ROUTE_SHOT);
@@ -1493,7 +1497,7 @@ void CountAi_TravelShot(struct Count *count)
     struct StateActor *p = (struct StateActor *)count;
     p->vulnerable = 1;
     if (StateActor_ConsumeActionEntry(p))
-        Count_RequestGroundMove(count, 21);
+        Count_RequestGroundMove(count, COUNT_MOVE_TRAVEL_SHOT);
     if (p->actionFinished) {
         if (count->base.actionState == COUNT_MOVE_RISE_OR_LAND) {
             SceneActorState_SetAnimation((struct StateActor *)count, COUNT_MOVE_TRAVEL_SHOT);
@@ -1627,11 +1631,11 @@ void CountMove_FacePlayer(struct StateActor *p)
         p->actionChanged = 0;
         if (p->locked)
             SceneActors_SetFacing(p, p->savedFacing);
-        sequence = (count->formFlags & 1) ? 5 : 43;
+        sequence = (count->formFlags & COUNT_FORM_GUARDED) ? 5 : 43;
         SceneActors_StartDirectionalAnimation(p, &count->animation, &count->animationResource,
                                               sequence, 1, 1, 4);
     } else {
-        sequence = (count->formFlags & 1) ? 5 : 43;
+        sequence = (count->formFlags & COUNT_FORM_GUARDED) ? 5 : 43;
         SceneActors_StartDirectionalAnimation(p, &count->animation, &count->animationResource,
                                               sequence, 1, 1, 1);
     }
@@ -1655,14 +1659,14 @@ void CountMove_FacePlayer8(struct StateActor *p)
         p->actionChanged = 0;
         if (p->locked)
             SceneActors_SetFacing(p, p->savedFacing);
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 0;
         else
             sequence = 38;
         SceneActors_StartEightDirectionAnimation(p, &count->animation, &count->animationResource,
                                                  sequence, 1, 1, 4);
     } else {
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 0;
         else
             sequence = 38;

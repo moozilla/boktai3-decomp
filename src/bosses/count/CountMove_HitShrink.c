@@ -10,7 +10,7 @@ void CountMove_HitShrink(struct StateActor *p)
         int sequence;
         p->actionChanged = 0;
         SceneActors_SetFacing(p, p->bodyDirection);
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 11;
         else
             sequence = 49;

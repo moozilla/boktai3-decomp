@@ -23,7 +23,7 @@ void CountMove_Lunge(struct StateActor *p, int tick)
             else
                 Sound_PlaySongChecked(888);
         }
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 13;
         else
             sequence = 51;
@@ -31,7 +31,7 @@ void CountMove_Lunge(struct StateActor *p, int tick)
                                               sequence, 2, 3, 4);
     } else {
         int sequence;
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 13;
         else
             sequence = 51;

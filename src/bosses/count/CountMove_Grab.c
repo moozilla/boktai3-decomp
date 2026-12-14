@@ -77,7 +77,7 @@ void CountMove_Grab(struct StateActor *p, int tick)
                 normal = 58;
                 break;
         }
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = alternate;
         else
             sequence = normal;

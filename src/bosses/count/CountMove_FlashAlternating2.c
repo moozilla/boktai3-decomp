@@ -11,7 +11,7 @@ void CountMove_FlashAlternating2(struct StateActor *p, int tick)
         u8 cleared;
         p->actionChanged = 0;
         cleared = p->actionChanged;
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 28;
         else
             sequence = 66;

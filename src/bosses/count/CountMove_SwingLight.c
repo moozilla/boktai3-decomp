@@ -7,7 +7,7 @@ void CountMove_SwingLight(struct StateActor *p)
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 22;
         else
             sequence = 60;

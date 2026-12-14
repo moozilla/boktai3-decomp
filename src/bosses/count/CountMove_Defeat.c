@@ -100,7 +100,7 @@ void CountMove_Defeat(struct StateActor *base, s32 tick)
                 state.value = 7;
                 base->animationFacing8 = direction & state.value;
             }
-            sequence = (count->formFlags & 1) ? 0xB : 0x31;
+            sequence = (count->formFlags & COUNT_FORM_GUARDED) ? 0xB : 0x31;
             SceneActors_StartDirectionalAnimation(base, &count->animation,
                                                   &count->animationResource, sequence, 2, 1, 4);
             Death_SetState((struct DeathState *)&base->reactionPhase, state);
@@ -114,7 +114,7 @@ void CountMove_Defeat(struct StateActor *base, s32 tick)
             count->hoverMin = 0;
             count->hoverMax = 0;
             count->floating = 0;
-            if (count->formFlags & 1) {
+            if (count->formFlags & COUNT_FORM_GUARDED) {
                 SceneActorState_EnterReactionPhase(base, 1);
                 Sound_PlaySongChecked(0x1C5);
             } else {

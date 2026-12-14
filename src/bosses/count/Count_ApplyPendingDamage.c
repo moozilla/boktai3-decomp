@@ -40,7 +40,7 @@ int Count_ApplyPendingDamage(struct Count *p)
     *specialPtr = 0;
     flaggedBit = p->hitCollider.costFlags >> 3;
     flaggedBit &= 1;
-    if (((p->formFlags & 1) && !p->barrierCount) && (gGameState->sunLevel > 0)) {
+    if (((p->formFlags & COUNT_FORM_GUARDED) && !p->barrierCount) && (gGameState->sunLevel > 0)) {
         p->guardBreakHit = 1;
         damage = p->base.health - (p->base.maxHealth / 2);
         if (damage < 0)

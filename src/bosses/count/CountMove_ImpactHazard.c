@@ -48,7 +48,7 @@ void CountMove_ImpactHazard(struct StateActor *p, s32 tick)
     if (p->actionChanged) {
         s32 sequence;
         p->actionChanged = 0;
-        sequence = (count->formFlags & 1) ? 26 : 64;
+        sequence = (count->formFlags & COUNT_FORM_GUARDED) ? 26 : 64;
         SceneActors_StartDirectionalAnimation(p, &count->animation, (int)&count->animationResource,
                                               sequence, 2, 1, 4);
         Sound_PlaySongChecked(858);

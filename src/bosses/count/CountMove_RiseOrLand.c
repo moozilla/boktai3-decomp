@@ -4,7 +4,7 @@
 /* Animation flag bit 0 selects the alternate sequences. */
 static inline int Count_SelectSequence(u32 flags, int normal, int alternate)
 {
-    if (flags & 1)
+    if (flags & COUNT_FORM_GUARDED)
         return alternate;
     return normal;
 }

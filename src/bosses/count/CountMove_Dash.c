@@ -13,7 +13,7 @@ void CountMove_Dash(struct StateActor *p, int tick)
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 14;
         else
             sequence = 52;

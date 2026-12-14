@@ -7,7 +7,7 @@ void CountMove_SwingHeavy(struct StateActor *p)
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 23;
         else
             sequence = 61;

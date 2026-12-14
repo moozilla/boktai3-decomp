@@ -21,7 +21,7 @@ void CountMove_SwarmAttack(struct StateActor *p, int tick)
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 30;
         else
             sequence = 68;

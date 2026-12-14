@@ -26,7 +26,7 @@ void CountMove_Turn(struct StateActor *p)
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 5;
         else
             sequence = 43;
@@ -34,7 +34,7 @@ void CountMove_Turn(struct StateActor *p)
                                               sequence, 1, 1, 4);
     } else {
         int sequence;
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 5;
         else
             sequence = 43;

@@ -12,7 +12,7 @@ void CountMove_FlashWindup(struct StateActor *p, int tick)
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 26;
         else
             sequence = 64;

@@ -9,7 +9,7 @@ void CountMove_Anchored(struct StateActor *p)
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 11;
         else
             sequence = 49;

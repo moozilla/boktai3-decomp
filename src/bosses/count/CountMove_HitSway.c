@@ -35,7 +35,7 @@ void CountMove_HitSway(struct StateActor *base, int time)
         int sequence;
         base->actionChanged = 0;
         SceneActors_SetFacing(base, count->hitAngle + 0x80);
-        sequence = (count->formFlags & 1) ? 11 : 49;
+        sequence = (count->formFlags & COUNT_FORM_GUARDED) ? 11 : 49;
         SceneActors_StartDirectionalAnimation(base, &count->animation,
                                               (int)&count->animationResource, sequence, 2, 1, 4);
         if (count->guardBreakHit)

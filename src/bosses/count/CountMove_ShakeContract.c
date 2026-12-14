@@ -10,7 +10,7 @@ void CountMove_ShakeContract(struct StateActor *p, int time)
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 5;
         else
             sequence = 43;

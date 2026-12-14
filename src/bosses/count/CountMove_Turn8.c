@@ -26,7 +26,7 @@ void CountMove_Turn8(struct StateActor *p)
     if (p->actionChanged) {
         int sequence;
         p->actionChanged = 0;
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 0;
         else
             sequence = 38;
@@ -34,7 +34,7 @@ void CountMove_Turn8(struct StateActor *p)
                                                  (int)&count->animationResource, sequence, 1, 1, 4);
     } else {
         int sequence;
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 0;
         else
             sequence = 38;

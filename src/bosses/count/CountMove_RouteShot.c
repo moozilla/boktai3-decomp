@@ -19,7 +19,7 @@ void CountMove_RouteShot(struct StateActor *p, int tick)
         int sequence;
         p->actionChanged = 0;
         SceneActors_SetFacing(p, p->requestedAngle);
-        if (count->formFlags & 1)
+        if (count->formFlags & COUNT_FORM_GUARDED)
             sequence = 26;
         else
             sequence = 64;
