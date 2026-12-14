@@ -14,7 +14,7 @@ static inline u8 StateActor_ConsumeActionEntry(struct StateActor *actor)
 }
 
 /* The recovery-pipeline operations every action state shares. The shared states in
- * actor_graphics_and_basic_states.c (0x08021EA8-0x08024F2C) use them at some thirty
+ * count_controller.c (0x08021EA8-0x08024F2C) use them at some thirty
  * sites under these names; the bosses' own states repeat them. SceneActorState_TestFlags and
  * SceneActorState_EnterAction (the reaction start) are in state_actor.h. */
 static inline void SceneActorState_SetAnimation(struct StateActor *actor, u32 animation)

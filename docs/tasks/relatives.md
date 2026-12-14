@@ -101,7 +101,7 @@ instructions in runs of 8 or more: start from that C (`relatives.py ADDR --c`).
 | `0817C318`  | 32 | `sub_0817C358` | 81% | 16 |
 | `0818E170`  | 32 | `sub_0818E1BC` | 81% | 26 |
 | `080A38E8`  | 142 | `PileDriverRig_TickSprites` | 81% | 115 |
-| `081F2D80`  | 42 | `SceneActorGraphics_OscillateScale` | 81% | 14 |
+| `081F2D80`  | 42 | `Count_UpdateHover` | 81% | 14 |
 | `082327E0`  | 166 | `FallingObjectManager_Update` | 81% | 94 |
 | `081581AC`  | 56 | `TetherActor_TestTerrainTransition` | 80% | 40 |
 | `081F6A14`  | 156 | `SceneActors_ConfigureEffect` | 80% | 17 |
@@ -285,7 +285,7 @@ instructions in runs of 8 or more: start from that C (`relatives.py ADDR --c`).
 | `080E81CC`  | 23 | `SceneActorScript_DispatchKindPayload` | 65% | 15 |
 | `08091F04`  | 307 | `SceneActorAnimation_SelectExplicitVariant` | 65% | 93 |
 | `080B8DE0`  | 120 | `SceneActorControl_RequestVisibility` | 65% | 32 |
-| `08179D8C`  | 60 | `SceneActorGraphics_InitializeOverlay` | 65% | 15 |
+| `08179D8C`  | 60 | `Count_InitHitCollider` | 65% | 15 |
 | `08093644`  | 20 | `SceneActorTerrain_IsFacingPosition` | 65% | 13 |
 | `0818505C`  | 37 | `sub_081850B4` | 65% | 24 |
 | `0816CF2C`  | 54 | `sub_0816CECC` | 65% | 35 |
@@ -365,7 +365,7 @@ instructions in runs of 8 or more: start from that C (`relatives.py ADDR --c`).
 | `080FD48C`  | 53 | `sub_0808CF54` | 60% | 16 |
 | `080FD65C`  | 53 | `sub_0808CF54` | 60% | 16 |
 | `081439D8`  | 164 | `TetherActor_TestStepPosition` | 60% | 56 |
-| `08179D00`  | 58 | `SceneActorGraphics_InitializeBody` | 60% | 35 |
+| `08179D00`  | 58 | `Count_InitAttackCollider` | 60% | 35 |
 | `080E2428`  | 214 | `SceneActorControl_CompleteScriptedResponse` | 60% | 60 |
 | `080CECA4`  | 146 | `sub_0808CF54` | 60% | 24 |
 | `0809D424`  | 83 | `sub_080A090C` | 60% | 33 |
@@ -389,7 +389,7 @@ instructions in runs of 8 or more: start from that C (`relatives.py ADDR --c`).
 | `0810E660`  | 32 | `sub_08110834` | 59% | 10 |
 | `08116C74`  | 32 | `ModifierMenu_InitializePreview` | 59% | 10 |
 | `0812B1F4`  | 59 | `RouteSpritePool_Tick` | 59% | 18 |
-| `0819C028`  | 71 | `SceneActorGraphics_InitializeBody` | 59% | 30 |
+| `0819C028`  | 71 | `Count_InitAttackCollider` | 59% | 30 |
 | `08127C24`  | 340 | `AnimatedHazard_CreateProximity` | 59% | 86 |
 | `08107B9C`  | 203 | `RouteSpriteActor_FinishAnimation` | 59% | 120 |
 | `0808F2A0`  | 225 | `SceneActorControl_CompleteScriptedResponse` | 59% | 45 |
@@ -521,7 +521,7 @@ instructions in runs of 8 or more: start from that C (`relatives.py ADDR --c`).
 | `080EFD60`  | 138 | `SceneActorControl_UpdateShadowReturnPhase` | 54% | 20 |
 | `080FD8FC`  | 140 | `SceneActorControl_UpdateShadowReturnPhase` | 54% | 20 |
 | `081BDC34`  | 28 | `SceneInputPanel_ShowDescription` | 54% | 15 |
-| `081FA11C`  | 58 | `SceneActorGraphics_InitializeOverlay` | 53% | 22 |
+| `081FA11C`  | 58 | `Count_InitHitCollider` | 53% | 22 |
 | `0808FCB0`  | 103 | `sub_080A0894` | 53% | 35 |
 | `0808A430`  | 122 | `sub_0808CF54` | 53% | 31 |
 | `0820C334`  | 199 | `NidhoggrDuelMinion_UpdateActive` | 53% | 86 |

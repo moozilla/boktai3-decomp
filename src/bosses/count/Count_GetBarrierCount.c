@@ -1,14 +1,14 @@
 #include "global.h"
-#include "bosses/count/scene_graphics_actor.h"
+#include "bosses/count/count.h"
 
-struct SceneGraphicsActor *SceneActors_GetBySlot(u32);
+struct Count *SceneActors_GetBySlot(u32);
 
 u8 Count_GetBarrierCount(void)
 {
-    struct SceneGraphicsActor *actor = SceneActors_GetBySlot(0);
+    struct Count *actor = SceneActors_GetBySlot(0);
     u8 count;
     if (actor)
-        count = actor->graphics.barrierCount;
+        count = actor->barrierCount;
     else
         count = 0;
     return count;

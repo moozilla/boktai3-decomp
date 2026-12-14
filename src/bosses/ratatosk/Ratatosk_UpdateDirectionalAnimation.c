@@ -3,7 +3,6 @@
 
 /* Ratatosk field and state interpretations are provisional (low confidence). */
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int, int);
-s32 Callback_InvokeActor(void *, void *);
 
 void Ratatosk_UpdateDirectionalAnimation(struct Ratatosk *self, s32 frame)
 {
@@ -13,11 +12,11 @@ void Ratatosk_UpdateDirectionalAnimation(struct Ratatosk *self, s32 frame)
         self->actionChanged = 0;
         if (self->locked)
             Ratatosk_SetFacing(self, self->savedAngle);
-        SceneActors_StartDirectionalAnimation(self, self->animationData, self->animation, 0, 1, 1,
-                                              4);
+        SceneActors_StartDirectionalAnimation(self, &self->animation, &self->animationResource, 0,
+                                              1, 1, 4);
     } else {
-        SceneActors_StartDirectionalAnimation(self, self->animationData, self->animation, 0, 1, 1,
-                                              1);
+        SceneActors_StartDirectionalAnimation(self, &self->animation, &self->animationResource, 0,
+                                              1, 1, 1);
     }
     actor->scaleX = 0;
     actor->scaleZ = 0;

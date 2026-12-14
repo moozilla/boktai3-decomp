@@ -4,7 +4,6 @@
 #include "bosses/ratatosk/ratatosk.h"
 extern s16 gSineTable[];
 void Collider_Init(void *, u16, u32, u32, u32, const void *, const void *);
-void Collider_SetPosition(void *, void *, u32);
 void Collider_SetCallback(void *, void *, void *);
 void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 void Ratatosk_OnFrontCollision(void);
@@ -35,7 +34,7 @@ void Ratatosk_InitFrontCollider(struct Ratatosk *p)
     Collider_Init(collider, 0, 0x2001, 0, 16, &size, &offset);
     polar(&pos, (u8)((body->direction << 6) - 64), 512);
     v = &pos;
-    base = &p->anchor;
+    base = &p->animation.position;
     v->x += base->x;
     v->y += base->y;
     v->z += base->z;

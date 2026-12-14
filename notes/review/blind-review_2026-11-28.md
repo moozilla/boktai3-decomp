@@ -96,7 +96,7 @@ contorted control flow and value reuse. Magic numbers and naming are mostly mino
 
 The quotes are the blind reviewer's evidence, as written.
 
-1. `src/bosses/count/actor_graphics_and_basic_states.c` `SceneActorGraphics_OnDamageContact`
+1. `src/bosses/count/count_controller.c` `SceneActorGraphics_OnDamageContact`
    (worker: minor). "Two aliases `actor` and `victim` of `owner`,
    `flags = source->statRewardFlags; victim->hitStatRewardFlags = flags;` temps, and
    `ContactCollider_TestFlags(source, 0x100)` accessors."

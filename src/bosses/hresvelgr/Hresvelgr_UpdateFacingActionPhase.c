@@ -12,9 +12,9 @@ void Hresvelgr_UpdateFacingActionPhase(struct HresvelgrTravelActor *actor)
         actor->changed = 0;
         ActionState_Reset(action);
         ActionState_SetState(action, 0);
-        actor->facing = actor->targetHeading;
-        actor->facing4 = SceneFacing_FourWay(actor->facing);
-        actor->facing8 = SceneFacing_EightWay(actor->facing);
+        actor->body.direction = actor->targetHeading;
+        actor->facing4 = SceneFacing_FourWay(actor->body.direction);
+        actor->facing8 = SceneFacing_EightWay(actor->body.direction);
     }
     Hresvelgr_SetFlags(actor, 0x600040);
     actor->flags |= 0x2000000;

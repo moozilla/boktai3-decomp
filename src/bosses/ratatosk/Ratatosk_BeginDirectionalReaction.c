@@ -15,7 +15,8 @@ void Ratatosk_BeginDirectionalReaction(struct Ratatosk *p)
         else
             angle = p->targetAngle + 0x80;
         RATATOSK_SET_FACING(p, angle);
-        SceneActors_StartDirectionalAnimation(p, p2->animationData, p2->animation, 0x1d, 0, 1, 4);
+        SceneActors_StartDirectionalAnimation(p, &p2->animation, &p2->animationResource, 0x1d, 0, 1,
+                                              4);
         Sound_PlaySongChecked(0x55f);
     }
     p2->frameDamage = 0;

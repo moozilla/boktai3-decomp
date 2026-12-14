@@ -5,7 +5,6 @@ void Ratatosk_UpdateScriptedState(struct Ratatosk *);
 static void (*sRatatoskScriptedModeHandlers[])(struct Ratatosk *) = {
     Ratatosk_UpdateScriptedState,
 };
-void Callback_InvokeActor(void *, void *);
 
 void Ratatosk_UpdateScriptedMode(struct Ratatosk *p)
 {

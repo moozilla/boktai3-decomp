@@ -5,9 +5,7 @@
 s32 Mod(s32, s32);
 s32 Ratatosk_GetSelectedPointIndex(void);
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, int, int, int);
-void Sound_PlaySong(u32);
 void Sound_StopSong(u32);
-s32 Callback_InvokeActor(void *, void *);
 void RisingActorManager_BeginRaise(s32);
 void SlotController_RequestReset(s32);
 void SlotController_SetSlotFlag2(s32);
@@ -15,7 +13,7 @@ void Ratatosk_UpdatePointEffectAnimation(struct Ratatosk *p, s32 frame)
 {
     if (p->actionChanged) {
         p->actionChanged = 0;
-        SceneActors_StartUnmirroredAnimation(p, p->animationData, p->animation, 16, 1, 4);
+        SceneActors_StartUnmirroredAnimation(p, &p->animation, &p->animationResource, 16, 1, 4);
         p->actionCounter = 0;
         RisingActorManager_BeginRaise(Ratatosk_GetSelectedPointIndex());
         Sound_PlaySong(0x570);

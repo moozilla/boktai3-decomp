@@ -3,7 +3,7 @@
 
 s32 Callback_InvokeActor(void *, void *);
 void Hresvelgr_GetTravelTarget(struct HresvelgrTravelActor *, struct SceneVec *);
-s32 ColliderActor_SetTargetPosition(struct HresvelgrTravelActor *, struct SceneVec *);
+s32 Hresvelgr_SetTargetPosition(struct HresvelgrTravelActor *, struct SceneVec *);
 void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, void *, void *, u32, u32, u32);
 void Sound_PlaySong(u32);
 int Hresvelgr_UpdateTravel(struct HresvelgrTravelActor *);
@@ -14,7 +14,7 @@ void Hresvelgr_PlayTargetedTravel(struct HresvelgrTravelActor *actor)
     if (actor->changed) {
         actor->changed = 0;
         Hresvelgr_GetTravelTarget(actor, &target);
-        ColliderActor_SetTargetPosition(actor, &target);
+        Hresvelgr_SetTargetPosition(actor, &target);
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 0);
     }
     Hresvelgr_SetFlags(actor, 0x200040);

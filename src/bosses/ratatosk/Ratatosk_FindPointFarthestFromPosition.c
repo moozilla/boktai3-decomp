@@ -1,10 +1,5 @@
 #include "global.h"
-#include "scene/collision/contact_position.h"
-
-struct Ratatosk {
-    u8 unk0[0xCCC];
-    struct ContactPosition movementPoints[9];
-};
+#include "bosses/ratatosk/ratatosk.h"
 
 struct ContactPosition *Ratatosk_FindPointFarthestFromPosition(struct Ratatosk *self,
                                                                struct ContactPosition *position)
@@ -15,8 +10,8 @@ struct ContactPosition *Ratatosk_FindPointFarthestFromPosition(struct Ratatosk *
     s32 x = position->x;
     s32 z = position->z;
     while (i < 9) {
-        s32 dx = self->movementPoints[i].x - x;
-        s32 dz = self->movementPoints[i].z - z;
+        s32 dx = self->points[i].x - x;
+        s32 dz = self->points[i].z - z;
         u32 distance = dx * dx + dz * dz;
         if (distance >= maximum) {
             selected = i;
@@ -26,5 +21,5 @@ struct ContactPosition *Ratatosk_FindPointFarthestFromPosition(struct Ratatosk *
     }
     if (selected == -1)
         return NULL;
-    return &self->movementPoints[selected];
+    return &self->points[selected];
 }

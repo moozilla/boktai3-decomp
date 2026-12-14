@@ -246,7 +246,7 @@ addr,alias,prior_alias,mode
 0819C6AC,Hresvelgr_SetRandomTravelTarget,,
 0819C870,Hresvelgr_SetSineScaledVelocity,,
 0819C8F8,Hresvelgr_SetCosineScaledVelocity,,
-081A0FF0,Hresvelgr_UpdateOscillatingMotionBurst,,
+081A0FF0,Hresvelgr_UpdateFlinch,,
 081A1D18,Hresvelgr_UpdateFlaggedMotionBurst,,
 081A42AC,HresvelgrMotion_UpdateFalling,MotionEntry_UpdateFalling,
 081A4420,HresvelgrMotion_UpdateTimedFallingSprite,MotionEntry_UpdateFalling,

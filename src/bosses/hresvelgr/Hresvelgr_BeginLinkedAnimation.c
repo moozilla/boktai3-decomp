@@ -7,7 +7,7 @@ void Hresvelgr_BeginDefeatAnimation(struct HresvelgrTravelActor *actor)
     struct HresvelgrTravelActor *self = actor;
     if (Hresvelgr_ConsumeActionEntry(actor)) {
         if (actor->currentAnimation != 38)
-            Hresvelgr_SetActionAnimation(actor, 38);
+            Hresvelgr_SetActionAnimation(actor, HRESVELGR_MOVE_DEFEAT);
         Player_AddExperience(self->experienceReward);
     }
     actor->actionTimer++;

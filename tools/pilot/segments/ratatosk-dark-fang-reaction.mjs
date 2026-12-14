@@ -8,7 +8,7 @@ import { readObserver } from '../observer_read.mjs';
 // volley fills the trance gauge; transform while nothing can reach Django) and its Dark Fang
 // fight, closed after the third bite that puts Ratatosk in inactive state 2. A bite's damage
 // (Ratatosk_ApplyDamageReaction kind 0) starts the directional reaction (16) and inactive state 2,
-// Ratatosk_UpdateTimedState16, which on entry requests reaction 16 again (restarting it the next
+// Ratatosk_UpdateFlinch, which on entry requests reaction 16 again (restarting it the next
 // frame) and counts the action timer up.
 // Reviewed: observer ratatosk-reaction-v1 at the start of the fight, at every change of
 // Ratatosk's mode, state, phase, reaction, finished/entry flags or health and of Django's life

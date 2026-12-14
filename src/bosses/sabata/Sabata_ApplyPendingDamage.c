@@ -16,11 +16,11 @@ void DamageNumberDisplay_Show(void *, int, int, void *, void *, int);
 void Sabata_UpdateRemovalSequence(void *);
 void Sabata_UpdateKnockbackLanding(void *, int);
 
-int Sabata_ApplyPendingDamage(struct SabataActorState *p)
+int Sabata_ApplyPendingDamage(struct Sabata *p)
 {
     struct StateActor *base = (struct StateActor *)p;
     u32 special;
-    struct SceneActorBody *body = &p->body;
+    struct SceneActorBody *body = &p->base.body;
     struct ContactCollider *collider = &p->bodyCollider;
     u32 flagsActive;
     s32 damage;

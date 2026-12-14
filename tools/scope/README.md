@@ -1397,8 +1397,8 @@ Each was read from the compiler source and confirmed on a live draft.
    bodies together (sub_08022EA4's cases 3/4/5 call Path_SnapToRandomFarPoint alike).
    The ROM's separate copies, each ending `b tail`, came from cases that each wrote the tail
    and returned: jump2 merges those tails into one copy first, and the bodies before them
-   stay apart. This replaced `asm("" : : "i"(N))` barriers in SceneActorState_SnapReactionPosition
-   (`*(u16 *)(p + 0x354) = 64; return;` per case) and SceneActorState_SelectReactionPhase
+   stay apart. This replaced `asm("" : : "i"(N))` barriers in Count_PickGlideTarget
+   (`*(u16 *)(p + 0x354) = 64; return;` per case) and Count_SelectAttack
    (an inline that stores the phase, called and returned from at each choice, which also kept
    its repeated `movs r0, #14; b tail` pairs apart).
 
@@ -1441,7 +1441,7 @@ Each was read from the compiler source and confirmed on a live draft.
    constant's pseudo operand 1 and the tie follows it, with no barrier. It replaced empty
    `asm("" : "+r"(m))` barriers in Hresvelgr_RefreshTarget (the facing masks 3 and 7), and
    pins in SceneActorTarget_TryBeginRouteReaction (`s32 bits = ~0x20; bits &= *flagsp;`, a negated constant through
-   `rsbs`), and a pin and two barriers each in SceneActorAnimation_UpdateDirectionalCallback
+   `rsbs`), and a pin and two barriers each in CountMove_FacePlayer
    and UpdateEightDirectionCallback (the same facing masks in their setFacing helper). scope's default diff
    now prints the lever on each aligned `ands` pair whose tied operand differs (a constant
    in one, the value in the other), also when both read `ands r0, r1` with the registers'

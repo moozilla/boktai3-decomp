@@ -4,7 +4,7 @@ import { readObserver } from '../observer_read.mjs';
 // Bank 0065 (5965, story 170) on its battery, one take:
 // * ratatosk-first-volley: six hits during the first volley, no damage.
 // * Django walks to (2050, 2800) and stands. Ratatosk's next attack is the orbit (attack phase 5,
-//   Ratatosk_UpdatePlayerOrbitAttack): its shot hits him (30 life, hitTimer 120), and the orbit
+//   Ratatosk_UpdatePuppeteer): its shot hits him (30 life, hitTimer 120), and the orbit
 //   pulls him toward the midpoint in tether mode 0x19.
 // * He struggles: the D-pad turned round (up, right, down, left, one frame each) advances his
 //   facing-change counter (Player +0x4f4); once it has moved more than the orbit's angleLimit (18)

@@ -13,9 +13,9 @@ s32 Ratatosk_ProcessDefeatState(struct Ratatosk *p)
     }
     p->vulnerable = 0;
     if (Ratatosk_TestFlags(p, 2)) {
-        Ratatosk_StartAction(p, 1, 0, 1);
+        Ratatosk_StartAction(p, RATATOSK_MODE_INACTIVE, 0, RATATOSK_INACTIVE_WAIT);
     } else if (p->flags & 1) {
-        Ratatosk_StartAction(p, 1, 0, 0);
+        Ratatosk_StartAction(p, RATATOSK_MODE_INACTIVE, 0, RATATOSK_INACTIVE_HELD);
     } else {
         return 0;
     }

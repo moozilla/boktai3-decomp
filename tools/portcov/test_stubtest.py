@@ -237,7 +237,7 @@ class ControlTest(unittest.TestCase):
         self.assertEqual(result['verdict'], 'shown', json.dumps(result))
 
     def test_empty_callback_is_not_shown(self):
-        result = stubtest.test_pair('auto/reachability-hresvelgr-collider-contact', 'Collider_IgnoreCallback')
+        result = stubtest.test_pair('auto/reachability-hresvelgr-collider-contact', 'Hresvelgr_IgnoreContact')
         self.assertEqual(result['verdict'], 'not-shown', json.dumps(result))
 
 

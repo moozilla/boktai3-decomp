@@ -5,14 +5,14 @@ import { lookaheadFight } from '../tactics/lookahead.mjs';
 // 3247 (story 55), as lifeless-town-count, but Django first keeps clear until the Count's
 // bat phase.
 // * The Count (step table kind 0) at 0x0200D9A4 keeps his contact pool (graphics.contactPool,
-//   +0x9D8). SceneActorState_StartContactPool records his health (healthCostBaseline +0x3A4)
+//   +0x9D8). CountAi_VanishIntoSwarm records his health (healthCostBaseline +0x3A4)
 //   and calls ContactActorPool_Start (pool state 1): sixteen bats fly out above the floor
 //   (y 772 and up; Django stands at 512). A bat that reaches Django bites through its
 //   resource collider: ContactActor_ApplyResourceContact shows the cost (9 here) and
-//   SceneActors_AddResourceCost adds it to resourceCostAccumulator (+0x39C), which the Count
+//   Count_QueueHeal adds it to resourceCostAccumulator (+0x39C), which the Count
 //   drains into Django's life. The lookahead (no attack) cannot keep every bat off; one bite
 //   is within the room's damage budget.
-// * Striking the bats (ContactActor_ApplyHealthContact -> SceneActors_AddHealthCost) was
+// * Striking the bats (ContactActor_ApplyHealthContact -> Count_QueueDamage) was
 //   tried and never connected: 529 trials of a swing (plain or held 50 frames) at the
 //   nearest bat within 260 units, 0-28 frames after each check (notes/play15_2026-12-09.md).
 // * After the bite Django keeps clear until the bats are gone, then the lifeless-town Count

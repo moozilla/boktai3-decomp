@@ -3,9 +3,9 @@
 
 s32 Callback_InvokeActor(void *, void *);
 void Hresvelgr_SetAnimation(void *, void *, void *, u32, u32, u32);
-void SceneMover_SetSideTarget(void *);
-s32 SceneMover_IsNearTarget(void *, s32);
-void OffsetActor_StepTowardTarget(void *);
+void Hresvelgr_SetSideTarget(void *);
+s32 Hresvelgr_IsNearTarget(void *, s32);
+void Hresvelgr_StepTowardTarget(void *);
 void Sound_PlaySong(u32);
 
 void Hresvelgr_PlaySideTargetSequence(struct HresvelgrTravelActor *actor)
@@ -26,13 +26,13 @@ void Hresvelgr_PlaySideTargetSequence(struct HresvelgrTravelActor *actor)
         case 0:
             if (state->frame == 0) {
                 Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 0);
-                SceneMover_SetSideTarget(actor);
+                Hresvelgr_SetSideTarget(actor);
                 state->frame = 1;
             }
-            if (SceneMover_IsNearTarget(actor, 4))
+            if (Hresvelgr_IsNearTarget(actor, 4))
                 ActionState_AdvanceState(state);
             else
-                OffsetActor_StepTowardTarget(actor);
+                Hresvelgr_StepTowardTarget(actor);
             break;
         case 1:
             actor->finished = 1;

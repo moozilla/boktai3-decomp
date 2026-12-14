@@ -29,7 +29,8 @@ static inline u32 PlayerHasFlag(struct Player *player, u32 mask)
 {
     return player->statusFlags & mask;
 }
-static inline void AddVector(struct SceneVec *out, struct SceneVec *a, struct SceneVec *b)
+static inline void AddVector(struct ContactPosition *out, struct ContactPosition *a,
+                             struct ContactPosition *b)
 {
     out->x = b->x + a->x;
     out->y = b->y + a->y;
@@ -42,7 +43,7 @@ static inline u8 *CellProperties(s32 cell)
         return p + 4;
     return (cell * 4 + 12) + gTerrainMap->cells;
 }
-static inline void PolarUnitVector(struct SceneVec *out, u32 angle)
+static inline void PolarUnitVector(struct ContactPosition *out, u32 angle)
 {
     s32 value;
     s32 magnitude;
@@ -54,14 +55,14 @@ static inline void PolarUnitVector(struct SceneVec *out, u32 angle)
     value = gSineTable[angle & 255] * magnitude;
     out->z = Math_ShiftTowardZero(value, 12);
 }
-static inline void FindReleaseTarget(void *object, struct SceneVec *out)
+static inline void FindReleaseTarget(void *object, struct ContactPosition *out)
 {
     struct HresvelgrTravelActor *actor = object;
     u32 blockedMask = 0x81;
     if (out) {
-        s32 cell = Terrain_GetCellIndex(&actor->position);
+        s32 cell = Terrain_GetCellIndex(&actor->body.position);
         if (!((*((u16 *)(CellProperties(cell) + 2))) & blockedMask)) {
-            *out = actor->position;
+            *out = actor->body.position;
             out->x = (out->x & (~255)) + 128;
             out->z = (out->z & (~255)) + 128;
         } else {
@@ -70,7 +71,7 @@ static inline void FindReleaseTarget(void *object, struct SceneVec *out)
                 s32 neighbor = cell + gTerrainMap->neighborOffsets[i & 3];
                 if (!((*((u16 *)(CellProperties(neighbor) + 2))) & blockedMask)) {
                     PolarUnitVector(out, (i << 6) + 192);
-                    AddVector(out, &actor->position, out);
+                    AddVector(out, &actor->body.position, out);
                     out->x = (out->x & (~255)) + 128;
                     out->z = (out->z & (~255)) + 128;
                     return;
@@ -87,7 +88,7 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
     struct HresvelgrTravelActor *saved = actor;
     struct BossActionState *action = &actor->action;
     u32 mask;
-    struct SceneVec *requested;
+    struct ContactPosition *requested;
     if (actor->changed) {
         actor->changed = 0;
         if (PlayerCanMove(actor->player, 0x40000)) {
@@ -134,15 +135,17 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
                 s32 x = (Random_NextSample() >> 3) & 31;
                 s32 z = (Random_NextSample() >> 3) & 31;
                 ContactPosition_Set(&delta, x - 16, 0, z - 16);
-                actor->velocity = saved->delta;
+                actor->body.motion = saved->delta;
                 saved->delta.y--;
                 if (tick & 1)
                     HresvelgrMotion_CreateWithDelta(&saved->animation.position, &delta,
                                                     (Random_NextSample() >> 5) % 4, 64);
-                actor->velocity.x =
-                    Math_ApproachEighth(actor->position.x, saved->target.x) - actor->position.x;
-                actor->velocity.z =
-                    Math_ApproachEighth(actor->position.z, saved->target.z) - actor->position.z;
+                actor->body.motion.x =
+                    Math_ApproachEighth(actor->body.position.x, saved->target.x) -
+                    actor->body.position.x;
+                actor->body.motion.z =
+                    Math_ApproachEighth(actor->body.position.z, saved->target.z) -
+                    actor->body.position.z;
             }
             break;
 
@@ -152,8 +155,8 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
                 action->frame = 1;
                 Sound_PlaySong(0x3dd);
             }
-            if (actor->position.y <= (u32)Terrain_SampleHeight(&actor->position)) {
-                actor->position.y = Terrain_SampleHeight(&actor->position);
+            if (actor->body.position.y <= (u32)Terrain_SampleHeight(&actor->body.position)) {
+                actor->body.position.y = Terrain_SampleHeight(&actor->body.position);
                 ActionState_AdvanceState(action);
             } else {
                 struct ContactPosition delta;
@@ -163,7 +166,7 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
                 if (tick & 1)
                     HresvelgrMotion_CreateWithDelta(&saved->animation.position, &delta,
                                                     (Random_NextSample() >> 5) % 4, 64);
-                actor->velocity = saved->delta;
+                actor->body.motion = saved->delta;
                 saved->delta.y--;
             }
             break;
@@ -185,8 +188,8 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
         case 5:
             if (!action->frame) {
                 Hresvelgr_SetAnimation(saved, &saved->animation, &saved->animationData, 12, 2, 0);
-                Player_ApplyPositionRequest(gPlayers[0], &actor->position, 1, actor->facing, 50, 0,
-                                            saved->releaseHeight, 0);
+                Player_ApplyPositionRequest(gPlayers[0], &actor->body.position, 1,
+                                            actor->body.direction, 50, 0, saved->releaseHeight, 0);
                 action->frame = 1;
             }
             if (actor->pulse)

@@ -11,13 +11,13 @@ void Ratatosk_UpdateArenaCheckedSequence(struct Ratatosk *p)
     if (Ratatosk_ConsumeActionEntry(q)) {
         if (SunOrb_GetManagerStatus() == 0) {
             Ratatosk_GetPlayerOffsetFarthestFromSelf(p, &p->destination);
-            Ratatosk_SetAnimation(q, 4);
+            Ratatosk_SetAnimation(q, RATATOSK_MOVE_DASH);
             p->sequence = 0;
             p->repeat = 0;
             p->waitTimer = 0;
             p->timer = 0;
         } else {
-            Ratatosk_SetAnimation(q, 12);
+            Ratatosk_SetAnimation(q, RATATOSK_MOVE_SUN_ORB_RAISE);
             p->sequence = 2;
         }
     }
@@ -25,16 +25,16 @@ void Ratatosk_UpdateArenaCheckedSequence(struct Ratatosk *p)
         case 0:
             if (q->actionFinished) {
                 if (Ratatosk_IsPositionOutsideArena(&q->body.position)) {
-                    Ratatosk_EnterPhase(q, 11);
+                    Ratatosk_EnterPhase(q, RATATOSK_ATTACK_REPEATED_RETREAT);
                 } else {
-                    Ratatosk_SetAnimation(q, 11);
+                    Ratatosk_SetAnimation(q, RATATOSK_MOVE_SUN_ORB_SUMMON);
                     p->sequence = 1;
                 }
             }
             break;
         case 1:
             if (q->actionFinished) {
-                Ratatosk_SetAnimation(q, 12);
+                Ratatosk_SetAnimation(q, RATATOSK_MOVE_SUN_ORB_RAISE);
                 p->sequence = 2;
             }
             break;

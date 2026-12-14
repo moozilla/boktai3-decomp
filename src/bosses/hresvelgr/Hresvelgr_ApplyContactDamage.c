@@ -40,20 +40,20 @@ struct HresvelgrDamage {
     u8 damageDisplay[0xc8];
     u16 debrisTimer;
     u16 flashTimer;
-    u16 timer314;
+    u16 invulnerabilityTimer;
     u16 unk_316;
-    u16 timer318;
+    u16 recoveryFrames;
     u16 environmentTimer;
     u16 primaryDamage;
     u16 secondaryDamage;
     u16 primaryFlags;
     u16 secondaryFlags;
-    u16 reactionDamage;
+    u16 flinchDamage;
     u16 debris;
     u8 sparks;
     u8 reaction;
     u8 unk_32A[0x4a];
-    s16 reactionThreshold;
+    s16 flinchThreshold;
     u8 unk_376[0x18e];
     u8 hitPalette[1];
 };
@@ -168,7 +168,7 @@ s32 Hresvelgr_ApplyContactDamage(struct HresvelgrDamage *p)
         sound = 0x13e;
     }
     if (!saved->environmentTimer) {
-        if (!saved->timer314 && !saved->timer318 && Hresvelgr_GetEnvironmentalLevel(saved)) {
+        if (!saved->invulnerabilityTimer && !saved->recoveryFrames && Hresvelgr_GetEnvironmentalLevel(saved)) {
             damage = gGameState->sunLevel * 5;
             spawnSparks(saved);
             Sound_PlaySongChecked(0x12a);
@@ -196,32 +196,32 @@ s32 Hresvelgr_ApplyContactDamage(struct HresvelgrDamage *p)
     }
     if (p->state == 16) {
         if (p->contactSource & 16) {
-            if ((saved->reactionDamage += damage) > 180) {
-                saved->reactionDamage = 0;
+            if ((saved->flinchDamage += damage) > 180) {
+                saved->flinchDamage = 0;
                 addFlags(p, 0x80000000);
                 goto reacted;
             }
             return 0;
         }
         if (p->contactSource & 1) {
-            saved->reactionDamage = 0;
+            saved->flinchDamage = 0;
             setReaction(p, Hresvelgr_EmitRandomMotionBurst, 33);
             goto reacted;
         }
     }
     if (p->state == 33) {
-        if (++saved->reactionDamage > 3) {
-            saved->reactionDamage = 0;
+        if (++saved->flinchDamage > 3) {
+            saved->flinchDamage = 0;
             addFlags(p, 0x10000000);
             goto reacted;
         }
         setReaction(p, Hresvelgr_EmitRandomMotionBurst, 33);
         goto reacted;
     }
-    saved->reactionDamage += damage;
-    if (saved->reactionDamage > saved->reactionThreshold) {
+    saved->flinchDamage += damage;
+    if (saved->flinchDamage > saved->flinchThreshold) {
         reaction = 1;
-        saved->reactionDamage = 0;
+        saved->flinchDamage = 0;
     }
     if (sparks)
         spawnSparks(saved);
