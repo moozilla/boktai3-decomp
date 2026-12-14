@@ -27,7 +27,7 @@ void SceneActorApproach_RunCategoryAction(struct ChaseActor *actor)
         else
             SceneActorChase_SetControl(actor, SceneActorReaction_TickContactAnimation, 3);
         Skeleton_SetForwardAttackProperties(actor, 1);
-        context->pursuitTimer = context->parameters6F8[0];
+        context->contactAttackCooldown = context->attackCooldownFrames[0];
     }
     if (actor->base.stepDone) {
         SceneActorPlacement_ClearFlags(&actor->base.motionFlags, ~0x100);
@@ -44,7 +44,7 @@ void SceneActorApproach_RunTimedAction(struct ChaseActor *actor)
     if (SceneActorControl_TakeStateEntry(actor)) {
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
         SceneActorChase_SetControl(actor, Skeleton_UpdateAttackWindup, 0x27);
-        context->timer6F2 = context->parameters6F8[1];
+        context->windupAttackCooldown = context->attackCooldownFrames[1];
         Skeleton_SetForwardAttackProperties(actor, 2);
     }
     if (actor->base.stepDone) {
@@ -62,7 +62,7 @@ void SceneActorApproach_RunAlternateTimedAction(struct ChaseActor *actor)
     if (SceneActorControl_TakeStateEntry(actor)) {
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
         SceneActorChase_SetControl(actor, SceneActorReaction_TickMultiHitAnimation, 0x2B);
-        context->timer6F4 = context->parameters6F8[2];
+        context->multiHitAttackCooldown = context->attackCooldownFrames[2];
         Skeleton_SetForwardAttackProperties(actor, 3);
     }
     if (actor->base.stepDone) {
@@ -81,7 +81,7 @@ void SceneActorApproach_CaptureTargetAndRunAction(struct ChaseActor *actor)
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
         SceneActorChase_SetControl(actor, Skeleton_BeginHomingBurst, 0x2C);
         context->capturedTargetPosition = actor->base.tracking.target->position;
-        context->timer6F2 = context->parameters6F8[1];
+        context->windupAttackCooldown = context->attackCooldownFrames[1];
         Skeleton_SetForwardAttackProperties(actor, 2);
     }
     if (actor->base.stepDone) {

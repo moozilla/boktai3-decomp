@@ -16,7 +16,6 @@
 #include "player/player.h"
 #include "scene/actor/scene_actor_visibility.h"
 #include "scene/actor/scene_actor_control_helpers.h"
-#include "monsters/skeleton/scene_actor_timed_behavior.h"
 #include "scene/actor/scene_actor_registry.h"
 #include "objects/hazards/animated_hazard.h"
 #include "scene/actor/scene_actor_palette.h"
@@ -166,7 +165,7 @@ void Skeleton_BeginStationaryPursuit(struct ChaseActor *actor)
         return;
     if (context->collisionDelay)
         return;
-    if (context->timer6D8)
+    if (context->stationaryPursuitCooldown)
         return;
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     SceneActorChase_TrackPlayer(actor);
@@ -188,7 +187,7 @@ void Skeleton_BeginStationaryPursuit(struct ChaseActor *actor)
     group->destination->pad = 1;
     if (!Chase(actor, group, 0x200))
         Callback_InvokeActor(actor, group->fallback);
-    context->timer6D8 = 360;
+    context->stationaryPursuitCooldown = 360;
 }
 
 /* actor must be nonnull: its control context is loaded before the availability gate. */
@@ -325,14 +324,15 @@ u8 SceneActorControl_CanTurnTowardTarget(struct ChaseActor *actor)
     if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 0x10))
         return 0;
     {
-        struct ContactPosition *v = &actor->base.secondaryMotion;
+        struct ContactPosition *motion = &actor->base.secondaryMotion;
 
-        if (v->x * v->x + v->y * v->y + v->z * v->z != 0)
+        if (motion->x * motion->x + motion->y * motion->y + motion->z * motion->z != 0)
             return 0;
     }
     if (actor->base.tracking.distance > 0x24000)
         return 0;
-    angle = ((struct SceneActorFacingTarget *)actor->base.tracking.target)->heading -
+    /* the target is the player's scene body (SceneActorTarget_TrySelectNearestParticipant) */
+    angle = ((struct SceneActorBody *)actor->base.tracking.target)->direction -
             actor->base.body.direction;
     if (angle > 128)
         angle -= 256;
@@ -638,14 +638,14 @@ u8 Skeleton_TryBeginGuardedAttack(struct ChaseActor *actor, struct Skeleton *con
         Skeleton_SelectDistanceReaction(actor);
         return 1;
     }
-    if (actor->base.tracking.distance < context->distanceThresholds[2] && context->timer6F4 <= 0) {
+    if (actor->base.tracking.distance < context->distanceThresholds[2] && context->multiHitAttackCooldown <= 0) {
         if (angle <= 12 && actor->base.health <= context->healthThreshold) {
             SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
             SceneActorTerrain_EnterState(actor, 0, 2, 2);
             context->attempts = 0;
             return 1;
         }
-        if (angle <= 24 && context->pursuitTimer <= 0) {
+        if (angle <= 24 && context->contactAttackCooldown <= 0) {
             SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
             SceneActorTerrain_EnterState(actor, 0, 2, 0);
             context->attempts = 0;
@@ -653,14 +653,14 @@ u8 Skeleton_TryBeginGuardedAttack(struct ChaseActor *actor, struct Skeleton *con
         }
     } else {
         if (angle <= 24 && actor->base.tracking.distance < context->distanceThresholds[0] &&
-            context->pursuitTimer <= 0) {
+            context->contactAttackCooldown <= 0) {
             SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
             SceneActorTerrain_EnterState(actor, 0, 2, 0);
             context->attempts = 0;
             return 1;
         }
         if (angle <= 12 && actor->base.tracking.distance < context->distanceThresholds[1] &&
-            context->timer6F2 <= 0) {
+            context->windupAttackCooldown <= 0) {
             SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
             SceneActorTerrain_EnterState(actor, 0, 2, 1);
             context->attempts = 0;
@@ -678,13 +678,13 @@ u8 Skeleton_TryBeginArmedAttack(struct ChaseActor *actor, struct Skeleton *conte
         if (actor->base.health < context->healthThreshold || TestBits(context, 0x80)) {
             if (angle <= 24) {
                 if (actor->base.tracking.distance < context->distanceThresholds[0] &&
-                    context->pursuitTimer <= 0) {
+                    context->contactAttackCooldown <= 0) {
                     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
                     SceneActorTerrain_EnterState(actor, 0, 2, 0);
                     context->attempts = 0;
                     return 1;
                 }
-                if (angle <= 24 && context->timer6F2 <= 0) {
+                if (angle <= 24 && context->windupAttackCooldown <= 0) {
                     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
                     SceneActorTerrain_EnterState(actor, 0, 2, 3);
                     SceneActorChase_AndWordFlags(&context->actionFlags, ~0x80);
@@ -705,7 +705,7 @@ u8 Skeleton_TryBeginArmedAttack(struct ChaseActor *actor, struct Skeleton *conte
     }
     if (angle <= 20) {
         if ((actor->base.tracking.distance < context->distanceThresholds[1] &&
-             context->timer6F2 <= 0) ||
+             context->windupAttackCooldown <= 0) ||
             context->attempts) {
             SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
             SceneActorTerrain_EnterState(actor, 0, 2, 3);
@@ -978,7 +978,7 @@ void SceneActorReaction_ParseOptions(struct ChaseActor *actor)
     }
     if (value >= 0) {
         Skeleton_SetActionFlags(context, SKELETON_ACTION_HAS_DEFEAT_PARAM);
-        context->parameter702 = value;
+        context->downedOption = value;
     }
     if (mode) {
         u32 flags;
@@ -1195,26 +1195,26 @@ u8 SceneActorReaction_IsRangeReady(struct ChaseActor *actor)
         case 5:
         case 12:
             if (actor->base.category == MONSTER_CATEGORY_SKELETON) {
-                if (context->pursuitTimer <= 0)
+                if (context->contactAttackCooldown <= 0)
                     return 1;
             } else if (actor->base.category == MONSTER_CATEGORY_SKELETON_ARMED) {
                 if (actor->base.health < context->healthThreshold ||
                     Skeleton_HasAction(context, 0x80)) {
-                    if (context->pursuitTimer <= 0)
+                    if (context->contactAttackCooldown <= 0)
                         return 1;
                 } else {
-                    if (context->timer6F2 <= 0)
+                    if (context->windupAttackCooldown <= 0)
                         return 1;
                 }
             } else {
                 if (actor->base.tracking.distance < context->distanceThresholds[0] &&
-                    context->pursuitTimer <= 0)
+                    context->contactAttackCooldown <= 0)
                     return 1;
                 if (actor->base.tracking.distance < context->distanceThresholds[1] &&
-                    context->timer6F2 <= 0)
+                    context->windupAttackCooldown <= 0)
                     return 1;
                 if (actor->base.tracking.distance < context->distanceThresholds[2] &&
-                    context->timer6F4 <= 0)
+                    context->multiHitAttackCooldown <= 0)
                     return 1;
             }
             break;
@@ -1225,14 +1225,14 @@ u8 SceneActorReaction_IsRangeReady(struct ChaseActor *actor)
 void Skeleton_TickActionCooldowns(u8 *object)
 {
     struct Skeleton *context = ((struct ChaseActor *)object)->base.context;
-    if (context->pursuitTimer > 0)
-        context->pursuitTimer--;
-    if (context->timer6F2 > 0)
-        context->timer6F2--;
-    if (context->timer6F4 > 0)
-        context->timer6F4--;
-    if (context->timer6F6 > 0)
-        context->timer6F6--;
+    if (context->contactAttackCooldown > 0)
+        context->contactAttackCooldown--;
+    if (context->windupAttackCooldown > 0)
+        context->windupAttackCooldown--;
+    if (context->multiHitAttackCooldown > 0)
+        context->multiHitAttackCooldown--;
+    if (context->unsetAttackCooldown > 0)
+        context->unsetAttackCooldown--;
 }
 
 // confidence=low: neighboring Skeleton controls establish provisional role
@@ -1462,9 +1462,9 @@ void SceneActorScript_ReadPParameters(struct ChaseActor *actor)
         s32 i;
 
         for (i = 0; i <= 3; i++)
-            context->parameters6F8[i] = Script_GetPc() ? Script_GetValue() : 0;
+            context->attackCooldownFrames[i] = Script_GetPc() ? Script_GetValue() : 0;
 
-        context->parameter706 = SceneActorScript_GetValue();
+        context->attackRestFrames = SceneActorScript_GetValue();
     }
 }
 
@@ -1664,8 +1664,8 @@ s32 SceneActorReaction_TickHiddenResponse(struct ChaseActor *actor)
     } else {
         SceneActorReaction_SetProfileEntries(actor);
         Skeleton_TickActionCooldowns((u8 *)actor);
-        if (skeleton->timer6D8)
-            skeleton->timer6D8--;
+        if (skeleton->stationaryPursuitCooldown)
+            skeleton->stationaryPursuitCooldown--;
     }
     return 1;
 }
@@ -1989,7 +1989,7 @@ void SceneActorReaction_ApplyThreshold(struct ChaseActor *actor, s32 value)
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered))
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
 
-    if (value > context->parameter706)
+    if (value > context->attackRestFrames)
         actor->base.stepDone = 1;
 }
 
@@ -2224,9 +2224,9 @@ void Skeleton_TickDecayingLunge(struct ChaseActor *actor, s32 tick_)
     context = actor->base.context;
     if (SceneActorReaction_TakePrepared(actor)) {
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0x15);
-        context->unknown6D1 = 0x48;
+        context->lungeSpeed = 0x48;
     }
-    HeadingStep_TickDecayingLunge(&actor->base.body.direction, &context->unknown6D1, &scratch.step);
+    HeadingStep_TickDecayingLunge(&actor->base.body.direction, &context->lungeSpeed, &scratch.step);
     {
         struct ContactPosition *v = &scratch.step;
         actor->base.body.motion.x += v->x;
@@ -2238,7 +2238,7 @@ void Skeleton_TickDecayingLunge(struct ChaseActor *actor, s32 tick_)
         actor->base.behaviorFlags |= mask;
     }
     if (Mod(tick_, 4) == 0) {
-        context->unknown6D1 = Half(context->unknown6D1);
+        context->lungeSpeed = Half(context->lungeSpeed);
         jitter.x = 0x52;
         jitter.y = 0;
         jitter.z = 0x52;
@@ -2248,7 +2248,7 @@ void Skeleton_TickDecayingLunge(struct ChaseActor *actor, s32 tick_)
         SceneParticleBurst_CreateWithPause(&actor->base.body.position, np, &jitter, 1, 2, 4);
     }
     Collider_Refresh(&context->attackCollider);
-    if (actor->base.restart && context->unknown6D1 == 0)
+    if (actor->base.restart && context->lungeSpeed == 0)
         SceneActorChase_SetControl(actor, Skeleton_UpdateAlternateAttackRecovery, 0x2A);
 }
 
@@ -2795,7 +2795,7 @@ static inline void Skeleton_Settle(struct ChaseActor *actor, struct SceneActorCh
         actor->base.behaviorFlags |= 0x10;
         group->destination->pad = 0;
         if (!SceneActorChase_Arrive(actor)) {
-            context->pursuitTimer = 0;
+            context->contactAttackCooldown = 0;
             if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
                                           &actor->base.tracking.target->position)) {
                 Callback_InvokeActor(actor, group->fallback);

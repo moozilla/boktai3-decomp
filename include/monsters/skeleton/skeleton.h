@@ -93,27 +93,36 @@ enum SkeletonAnimationSequence {
     SKELETON_ARMED_ANIM_RESTORE = 0x5F,
 };
 
-/* Full 0x74C Skeleton allocation; unresolved script roles remain provisional. */
+/* The Skeleton class (Skeleton_Create: 0x74C bytes), over the chase base. Its category picks
+ * the variant: MONSTER_CATEGORY_SKELETON (plain), _GUARD and _ARMED (script keyword 'k'). */
 struct Skeleton {
     struct ChaseActor chase;
     struct ContactCollider bodyCollider, attackCollider;
-    u16 callScriptId;
+    u16 callScriptId; /* keyword 'C': the script run every callLimit hits */
     u8 callLimit, callCount;
-    u8 collisionDelay, unknown6D1;
+    u8 collisionDelay; /* frames before contact reactions are allowed again (20 after a hop) */
+    u8 lungeSpeed;     /* Skeleton_TickDecayingLunge: starts at 0x48, halves each step */
     u16 revivalDelay; /* keyword d: hidden-state frames; values above 19999 disable revival. */
     u16 downedExperience, defeatExperience; /* keyword E: temporary and final defeat rewards. */
-    u16 timer6D8;
+    /* frames before Skeleton_BeginStationaryPursuit may run again (360 after it does) */
+    u16 stationaryPursuitCooldown;
     u8 unknown6DA[2];
-    u32 actionFlags;
+    u32 actionFlags; /* enum SkeletonActionFlag */
+    /* tracking.distance below [0] allows the contact attack, [1] the windup attack (and the
+     * homing burst), [2] the multi-hit attack (Skeleton_InitVariantMotion sets them) */
     u32 distanceThresholds[3];
     u8 unknown6EC[4];
-    s16 pursuitTimer, timer6F2, timer6F4, timer6F6;
-    u16 parameters6F8[4];
+    /* Frames until each attack may be chosen again, counted down by
+     * Skeleton_TickActionCooldowns and reloaded from attackCooldownFrames when the attack
+     * starts. The fourth is counted down but never set. */
+    s16 contactAttackCooldown, windupAttackCooldown, multiHitAttackCooldown, unsetAttackCooldown;
+    u16 attackCooldownFrames[4]; /* keyword 'P' values 1-4, in the order above */
     u8 unknown700[2];
-    u8 parameter702;
+    u8 downedOption; /* keyword 'd' third value (also sets SKELETON_ACTION_HAS_DEFEAT_PARAM);
+                      * no reader found */
     u8 attempts; /* distance reactions tried since the last reset */
     u16 actionCooldown; /* Frames until the next timed turn or action. */
-    u16 parameter706;
+    u16 attackRestFrames; /* keyword 'P' value 5: frames Skeleton_RestAfterAttack waits */
     u32 nearDistance, farDistance; /* target distance bands for the reaction choice */
     struct ContactPosition capturedTargetPosition;
     s32 healthThreshold;
@@ -127,10 +136,17 @@ typedef char SkeletonSize[(sizeof(struct Skeleton) == 0x74C) ? 1 : -1];
 
 enum SkeletonActionFlag {
     SKELETON_ACTION_HOLD_REVIVAL = 2,
+    SKELETON_ACTION_START_DOWNED = 8, /* keyword 'd' mode 1 or 3: start in the downed wait */
     SKELETON_ACTION_DOWN = 0x10,
     SKELETON_ACTION_QUEUE_CONTACT = 0x20,
     SKELETON_ACTION_RESTORE_ARMED = 0x40,
+    /* set when a hop lands next to the target: the armed variant then prefers its contact
+     * attack once (Skeleton_TryBeginArmedAttack clears it) */
+    SKELETON_ACTION_PREFER_CONTACT = 0x80,
     SKELETON_ACTION_TARGET_TRANSITION = 0x100,
+    /* set by Skeleton_UpdateProbeApproach; while set a failed attack choice does not fall back
+     * to Skeleton_SelectDistanceReaction */
+    SKELETON_ACTION_PROBE_APPROACH = 0x200,
     SKELETON_ACTION_HAS_DEFEAT_PARAM = 0x800, /* optional third value of keyword d */
     SKELETON_ACTION_IMMEDIATE_DEFEAT = 0x1000,
     SKELETON_ACTION_SKIP_TIMEOUT_MASK =
@@ -140,6 +156,19 @@ enum SkeletonActionFlag {
     SKELETON_ACTION_HIDE = 0x8000,
     SKELETON_ACTION_KEEP_HIDDEN = 0x10000,
 };
+
+/* The Skeleton's behaviors in state 0 phase 2 (sSkeletonBehaviorHandlers), chosen by
+ * Skeleton_TryBeginContactAttack, _TryBeginGuardedAttack and _TryBeginArmedAttack. */
+enum SkeletonBehavior {
+    SKELETON_BEHAVIOR_CONTACT_ATTACK = 0,   /* Skeleton_RunContactAttack */
+    SKELETON_BEHAVIOR_WINDUP_ATTACK = 1,    /* Skeleton_RunWindupAttack (guard variant) */
+    SKELETON_BEHAVIOR_MULTI_HIT_ATTACK = 2, /* Skeleton_RunMultiHitAttack (guard, low health) */
+    SKELETON_BEHAVIOR_HOMING_BURST = 3,     /* Skeleton_RunHomingBurst (armed variant) */
+    SKELETON_BEHAVIOR_TARGET_APPROACH = 4,  /* Skeleton_UpdateTargetApproach */
+};
+
+/* Control kind of the downed wait (SceneActorReaction_TickHiddenTimeout). */
+#define SKELETON_CONTROL_DOWNED_WAIT 0x39
 
 /* Inspect the requested actions and return the live flags for later changes.
  * A callback can run between the test and its corresponding update. */

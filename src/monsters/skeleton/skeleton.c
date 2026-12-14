@@ -70,7 +70,7 @@ u8 Skeleton_ReactToContact(struct Skeleton *actor)
         SceneActorChase_GroupSetFlags(group, 4);
         SceneActorChase_TrackPlayer(&actor->chase);
         if (!SceneActorChase_Arrive(actor)) {
-            body->pursuitTimer = 0;
+            body->contactAttackCooldown = 0;
             if (!SceneActorChase_TryRoute(&actor->chase, group->route,
                                           &actor->chase.base.body.position,
                                           &actor->chase.base.tracking.target->position)) {
@@ -91,7 +91,7 @@ u8 Skeleton_ReactToContact(struct Skeleton *actor)
     SceneActorChase_SetActorFlags(actor, 0x10);
     group->destination->pad = 0;
     if (!SceneActorChase_Arrive(actor)) {
-        body->pursuitTimer = 0;
+        body->contactAttackCooldown = 0;
         if (!SceneActorChase_TryRoute(&actor->chase, group->route, &actor->chase.base.body.position,
                                       &actor->chase.base.tracking.target->position)) {
             Callback_InvokeActor(actor, group->fallback);
