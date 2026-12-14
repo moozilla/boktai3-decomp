@@ -47,7 +47,7 @@ static inline void SelectPursuit(struct ChaseActor *a, void *cb, u32 mode)
 
 static inline u8 TestContext(struct Vorn *context, u32 mask, u16 **out)
 {
-    u16 *field = &context->flags6D4;
+    u16 *field = &context->runFlags;
     u32 value = *field & mask;
     *out = field;
     if (value)
@@ -58,7 +58,7 @@ static inline u8 TestContext(struct Vorn *context, u32 mask, u16 **out)
 static inline u8 active(struct Vorn *p)
 {
     u32 mask = 1;
-    if (p->flags6D4 & mask)
+    if (p->runFlags & mask)
         return 1;
     return 0;
 }
