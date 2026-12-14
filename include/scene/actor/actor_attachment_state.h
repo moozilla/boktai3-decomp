@@ -31,11 +31,17 @@ struct ActorAttachmentSlotView {
     struct ContactPosition jitter[3];
     struct ContactPosition offset;
     void *update;
-    struct ContactPosition position; /* pad at 2E is the observed projected Y. */
+    /* Heights relative to the anchor's y, for sprites that fall onto it or rise off it
+     * (ActorAttachment_TickDescendingSprite / _TickAscendingSprite / _TickLandingBounce):
+     * a falling sprite is drawn at anchor y + start + heightDrift until it reaches anchor y
+     * + rest; a rising one starts from anchor y + start + rest. current is the drawn height. */
+    struct {
+        s16 unused, rest, start, current;
+    } height;
     u8 frame;
     u8 followMode; /* 1: ActorAttachment_UpdateFollowingOffset tracks followActor each frame; 0: none */
     u8 flags, action;
-    u16 unknown34; /* Signed vertical accumulator in full-sprite updates. */
+    u16 heightDrift; /* signed: accumulated rise (-) or fall (+) since the sprite appeared */
     u8 status[3], phase[3];
     u8 partMask;
     s8 slotId;

@@ -86,10 +86,10 @@ ActorAttachment_CreateMeterPartsSlot(u8 frame, struct ContactPosition *anchor, v
     slot->value = value;
     slot->followMode = 1;
     slot->kind = 3;
-    slot->unknown34 = 0;
+    slot->heightDrift = 0;
     slot->update = update;
-    slot->position.y = 0;
-    slot->position.z = z;
+    slot->height.rest = 0;
+    slot->height.start = z;
     for (i = 0; i < 3; i++) {
         slot->status[i] = 0;
         slot->phase[i] = 0;

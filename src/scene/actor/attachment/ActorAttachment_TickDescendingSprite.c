@@ -10,15 +10,15 @@ void ActorAttachment_TickDescendingSprite(struct ActorAttachmentSlotView *slot)
         struct DisplaySequenceState *sequence = slot->sequences;
         u32 ended = ActorAttachment_StepSprite(sprite, sequence);
         if (slot->frame <= 1) {
-            slot->unknown34 += 25;
-            slot->position.pad = slot->unknown34 + (slot->anchor->y + slot->position.z);
+            slot->heightDrift += 25;
+            slot->height.current = slot->heightDrift + (slot->anchor->y + slot->height.start);
         } else {
-            slot->unknown34 += 10;
-            slot->position.pad = slot->unknown34 + (slot->anchor->y + slot->position.z);
+            slot->heightDrift += 10;
+            slot->height.current = slot->heightDrift + (slot->anchor->y + slot->height.start);
         }
-        if (slot->position.pad > slot->position.y + slot->anchor->y)
-            slot->position.pad = slot->position.y + slot->anchor->y;
-        if (slot->position.pad < slot->position.y + slot->anchor->y || slot->timer > 0) {
+        if (slot->height.current > slot->height.rest + slot->anchor->y)
+            slot->height.current = slot->height.rest + slot->anchor->y;
+        if (slot->height.current < slot->height.rest + slot->anchor->y || slot->timer > 0) {
             sequence->index = 0;
             sequence->elapsed = 0;
         }
@@ -43,7 +43,7 @@ void ActorAttachment_TickDescendingSprite(struct ActorAttachmentSlotView *slot)
             if (slot->anchor) {
                 sprite->position = *slot->anchor;
                 sprite->position.x += slot->offset.x;
-                sprite->position.y = slot->position.pad + slot->offset.y;
+                sprite->position.y = slot->height.current + slot->offset.y;
                 sprite->position.z += slot->offset.z;
             }
             ActorAttachment_TickWideShake(manager, slot);

@@ -41,12 +41,12 @@ ActorAttachment_CreateFixedSpriteSlot(struct ContactPosition *anchor, void *upda
         return NULL;
     slot->frame = 5;
     slot->followMode = 1;
-    slot->position.y = y;
+    slot->height.rest = y;
     slot->action = action;
-    slot->position.z = z;
-    slot->position.pad = z;
+    slot->height.start = z;
+    slot->height.current = z;
     slot->spriteLinked = 1;
-    slot->unknown34 = 0;
+    slot->heightDrift = 0;
     slot->update = update;
     slot->resourceKind = 4;
     slot->kind = 4;

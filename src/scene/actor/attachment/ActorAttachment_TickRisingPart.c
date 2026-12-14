@@ -29,7 +29,7 @@ void ActorAttachment_TickRisingPart(struct ActorAttachmentSlotView *slot)
         sample = ((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
         slot->phase[0] += (sample >> 4) & 7;
         sprite->position.x = slot->anchor->x + slot->jitter[0].x;
-        sprite->position.y = slot->anchor->y + slot->jitter[0].y + slot->position.z;
+        sprite->position.y = slot->anchor->y + slot->jitter[0].y + slot->height.start;
         sprite->position.z = slot->anchor->z - slot->jitter[0].x;
         sprite->flags &= ~1;
         if (slot->jitter[0].y <= 60)

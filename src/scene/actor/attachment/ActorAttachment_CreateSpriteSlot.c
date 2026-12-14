@@ -43,10 +43,10 @@ ActorAttachment_CreateSpriteSlot(u8 frame, struct ContactPosition *anchor, void 
     slot->followMode = 1;
     slot->kind = 0;
     slot->action = action;
-    slot->unknown34 = 0;
+    slot->heightDrift = 0;
     slot->update = update;
-    slot->position.y = y;
-    slot->position.z = z;
+    slot->height.rest = y;
+    slot->height.start = z;
     slot->status[0] = 1;
     slot->timer = 10;
     // concession-ok(literal-param): the shared world flag predicate, asked about one feature bit

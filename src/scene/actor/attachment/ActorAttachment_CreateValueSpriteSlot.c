@@ -92,10 +92,10 @@ ActorAttachment_CreateValueSpriteSlot(u8 frame, struct ContactPosition *anchor, 
         return NULL;
     slot->frame = frame;
     slot->followMode = 1;
-    slot->position.y = y;
+    slot->height.rest = y;
     slot->action = action;
-    slot->position.z = z;
-    slot->position.pad = z;
+    slot->height.start = z;
+    slot->height.current = z;
     slot->thresholds[0] = Div(count, 5);
     slot->spriteLinked = 1;
     slot->followActor = follow;
