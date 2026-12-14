@@ -14,5 +14,5 @@ static void *sRatatoskInactiveStateHandlers[] = {
 
 void Ratatosk_UpdateInactiveState(struct Ratatosk *p)
 {
-    Callback_InvokeActor(p, sRatatoskInactiveStateHandlers[p->actionPhase]);
+    Callback_InvokeActor(p, sRatatoskInactiveStateHandlers[p->base.actionPhase]);
 }

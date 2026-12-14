@@ -43,7 +43,7 @@ void Ratatosk_FireTrackingShotSpread(struct Ratatosk *p, struct ContactPosition 
     target = &p->shotTarget;
     angle = Math_Atan2(target->x - position->x, target->z - position->z);
     step = 16;
-    polar(&delta, (u8)((p->facing << 6) - 64), 180);
+    polar(&delta, (u8)((p->base.animationFacing4 << 6) - 64), 180);
     sum(&spawn, &delta, position);
     spawn.y += 200;
     angle -= step;

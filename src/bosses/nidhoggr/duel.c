@@ -245,7 +245,7 @@ int NidhoggrDuel_OnDamage(struct NidhoggrDuel *p, int kind, int damage)
             p->damageAngle = position->direction;
             break;
         case 1: {
-            p->damageAngle = p->base.players[0]->unk2D;
+            p->damageAngle = p->base.players[0]->facingAngle;
             NidhoggrDuel_AddFlags(p, 2);
             SceneActorState_StartAction((struct StateActor *)p, NIDHOGGR_DUEL_MODE_REACTION, 0, NIDHOGGR_DUEL_REACTION_DEFEAT);
             NidhoggrDuel_SetState(p, NidhoggrDuelMove_Defeat, NIDHOGGR_DUEL_MOVE_DEFEAT);
@@ -1249,7 +1249,7 @@ static void (*sNidhoggrDuelControllerModes[])() = {
 
 void NidhoggrDuel_RunController(struct NidhoggrDuel *p)
 {
-    p->base.unkA1 = 0;
+    p->base.stepFlags = 0;
     Callback_InvokeActor(p, (void *)sNidhoggrDuelControllerModes[p->base.actionMode]);
 }
 

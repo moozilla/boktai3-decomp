@@ -32,10 +32,27 @@ first 0x18 bytes are that header; its size is the `size` argument to `Task_Creat
   `struct Task task;` and is created by `Player_Create` (`Task_Create(6, 0xCAC)`).
 * **Each boss** is its own task class with a very large body. `struct Nidhoggr`
   (`include/bosses/nidhoggr/nidhoggr_animation.h`) is `struct Task`, a `SceneEventReceiver`,
-  then more than 0x66D8 bytes holding 26 parts with their own visuals and colliders. No
-  Hresvelgr, Ratatosk or Vanargand unit touches the registry-actor base.
+  then more than 0x66D8 bytes holding 26 parts with their own visuals and colliders. The
+  bosses that register in the boss slots share a base instead (below); no boss unit
+  touches the registry-actor base.
 * **Managers** are tasks that own pools or lists (scene objects, triggers, the registry
   itself). ENGINE.md section 4 lists them.
+
+### The boss base
+
+`struct BossActor` (`include/bosses/boss_actor.h`) is the first 0x174 bytes of every boss
+task that registers in the boss slots (`SceneActors_Register`): the task header, the
+scene-actor body at 0x48, health, the two state machines (the controller
+`actionMode` -> `actionIndex` -> `actionPhase`, and the move `actionState` with its
+per-frame `actionCallback`), the hit and target bookkeeping, the scene-message receiver,
+the attached effect and the damage registration. The shared boss code in
+`src/scene/actor/scene_actors.c` runs it; each boss appends its own members at 0x174.
+Every boss struct embeds it as `struct BossActor base`: `struct Count`, `struct Sabata`,
+`struct NidhoggrDuel` (Nidhoggr's duel actor), `struct Ratatosk`, `struct HresvelgrTravelActor`,
+`struct VanargandPairAttack` (Vanargand's body) and `struct DepartureActor` (his head).
+The shared code itself still writes these bytes through `struct StateActor`
+(`include/npc/story_character/state_actor.h`), so boss units pass their own pointer where
+it expects one. Nidhoggr's main body (`struct Nidhoggr`) is not a slot boss.
 
 ## Family 2: registry actors
 
@@ -317,8 +334,8 @@ workers are idle, because it touches most gameplay files.
 
 ## Open questions
 
-* Whether Hresvelgr, Ratatosk and Vanargand share a boss base beyond `struct Task` and
-  the event receiver, or are fully separate like Nidhoggr appears to be.
+* *(answered 2026-12-13)* The slot bosses share `struct BossActor` (above); Nidhoggr's
+  main body does not.
 * What the task header's byte at +0x16 is (ENGINE.md guesses a scope or priority).
 * Whether the 174 task-creating commands fall into a few sub-families by list index
   (8 = scene objects, 11 = menus and fades, 9 = backgrounds and triggers) cleanly enough

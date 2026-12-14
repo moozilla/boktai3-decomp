@@ -353,7 +353,7 @@ void Player_UpdateTargetMotion(struct Player *p)
         case 4: {
             s32 dx, dy, ang;
             if (p->tetherFrame == 0) {
-                p->targetOrbitAngle = PlayerTether_RoundToQuarter(p->unk2D);
+                p->targetOrbitAngle = PlayerTether_RoundToQuarter(p->facingAngle);
                 ang = (p->targetOrbitAngle - 0x80) & 0xFF;
                 PlayerMotion_SetPolar(&p->secondaryAnimation.position, ang, 0x100);
                 PlayerMotion_AddOrigin(&p->secondaryAnimation.position, &p->position);

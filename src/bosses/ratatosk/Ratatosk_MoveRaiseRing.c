@@ -3,10 +3,10 @@
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int, int);
 void Ratatosk_MoveRaiseRing(struct Ratatosk *p)
 {
-    if (p->actionChanged) {
-        p->actionChanged = 0;
-        if (p->locked)
-            Ratatosk_SetFacing(p, p->savedAngle);
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
+        if (p->base.locked)
+            Ratatosk_SetFacing(p, p->base.savedFacing);
         SceneActors_StartDirectionalAnimation(p, &p->animation, &p->animationResource, 8, 1, 3, 4);
         if (p->paletteToggle) {
             SceneActors_StartDirectionalAnimation(p, &p->animation, &p->animationResource, 8, 1, 3,

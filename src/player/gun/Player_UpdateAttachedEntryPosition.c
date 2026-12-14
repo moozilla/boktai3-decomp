@@ -9,7 +9,7 @@ void Player_UpdateAttachedEntryPosition(struct Player *p)
     struct SceneVec position;
 
     if (p->statModifierContext.attachedEntry >= 0) {
-        Projectile_SetEntryDirection(p->unk2D, p->statModifierContext.attachedEntry);
+        Projectile_SetEntryDirection(p->facingAngle, p->statModifierContext.attachedEntry);
         PlayerContact_GetOffsetPosition(0, &position);
         SceneEntry_SetPosition(p->statModifierContext.attachedEntry, &position);
     }

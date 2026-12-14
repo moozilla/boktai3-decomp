@@ -19,7 +19,7 @@ static inline void polar(struct ParticleEmissionVector *v, s32 angle, s32 radius
 }
 void Ratatosk_InitFrontCollider(struct Ratatosk *p)
 {
-    struct SceneActorBody *body = &p->body;
+    struct SceneActorBody *body = &p->base.body;
     struct ContactCollider *collider = &p->frontCollider;
     struct PackedContactVector size, offset;
     struct ParticleEmissionVector pos;

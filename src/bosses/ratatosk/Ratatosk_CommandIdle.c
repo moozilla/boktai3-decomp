@@ -6,7 +6,7 @@ void Ratatosk_CommandIdle(struct Ratatosk *p)
 {
     if (Ratatosk_ConsumeActionEntry(p) == TRUE) {
         Ratatosk_SetAnimation(p, RATATOSK_MOVE_IDLE);
-        Trigger_ConsumePending(&p->receiver, 1);
+        Trigger_ConsumePending(&p->base.messages, 1);
     }
-    p->actionTimer++;
+    p->base.actionTimer++;
 }

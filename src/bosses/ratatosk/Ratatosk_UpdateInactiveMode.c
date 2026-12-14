@@ -8,5 +8,5 @@ static void (*sRatatoskInactiveModeHandlers[])(struct Ratatosk *) = {
 
 void Ratatosk_UpdateInactiveMode(struct Ratatosk *p)
 {
-    Callback_InvokeActor(p, sRatatoskInactiveModeHandlers[p->actionIndex]);
+    Callback_InvokeActor(p, sRatatoskInactiveModeHandlers[p->base.actionIndex]);
 }

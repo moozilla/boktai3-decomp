@@ -1,26 +1,21 @@
 #include "global.h"
 #include "engine/video/render.h"
 #include "engine/ram.h"
-struct ActorReaction {
-    u8 unknown0[0xAB];
-    u8 state;
-    u8 unknownAC[3];
-    u8 callbackBlocked;
-    u8 unknownB0[0x34];
-    u32 ticks;
-};
-void Hresvelgr_UpdateAnimationAndTargets(struct ActorReaction *);
-void Hresvelgr_UpdateBehaviorMode(struct ActorReaction *);
-u32 Hresvelgr_ApplyRequestedAction(struct ActorReaction *);
-void Hresvelgr_RunStateCallback(struct ActorReaction *);
-void Hresvelgr_UpdateCollisionPresentation(struct ActorReaction *);
-void Hresvelgr_CopyUpdateTable(struct ActorReaction *);
-u32 Hresvelgr_Update(struct ActorReaction *actor)
+#include "bosses/hresvelgr/hresvelgr_travel.h"
+void Hresvelgr_UpdateAnimationAndTargets(struct HresvelgrTravelActor *);
+void Hresvelgr_UpdateBehaviorMode(struct HresvelgrTravelActor *);
+u32 Hresvelgr_ApplyRequestedAction(struct HresvelgrTravelActor *);
+void Hresvelgr_RunStateCallback(struct HresvelgrTravelActor *);
+void Hresvelgr_UpdateCollisionPresentation(struct HresvelgrTravelActor *);
+void Hresvelgr_CopyUpdateTable(struct HresvelgrTravelActor *);
+/* The task's per-frame callback. While the engine is paused, the facing action (move 13) is
+ * marked finished. */
+u32 Hresvelgr_Update(struct HresvelgrTravelActor *actor)
 {
     if (gEnginePauseFlags) {
         gPlayerBackgroundState = 0;
-        if (actor->state == 13)
-            actor->callbackBlocked = 1;
+        if (actor->base.actionState == HRESVELGR_MOVE_FACING_ACTION)
+            actor->base.actionFinished = 1;
     } else {
         Hresvelgr_UpdateAnimationAndTargets(actor);
         Hresvelgr_UpdateBehaviorMode(actor);
@@ -28,7 +23,7 @@ u32 Hresvelgr_Update(struct ActorReaction *actor)
         Hresvelgr_RunStateCallback(actor);
         Hresvelgr_UpdateCollisionPresentation(actor);
         Hresvelgr_CopyUpdateTable(actor);
-        actor->ticks++;
+        actor->base.effectTimer++;
     }
     return 0;
 }

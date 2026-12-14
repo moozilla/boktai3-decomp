@@ -11,8 +11,8 @@ void Ratatosk_UpdateSunOrbSummon(struct Ratatosk *p, s32 tick)
     struct OrbitEffectParams params;
     struct Ratatosk *alias = p;
 
-    if (p->actionChanged) {
-        p->actionChanged = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         SceneActors_StartUnmirroredAnimation(p, &p->animation, &p->animationResource, 15, 1, 4);
         p->actionCounter = 0;
         p->selectedPoint = 0xffff;
@@ -57,13 +57,13 @@ void Ratatosk_UpdateSunOrbSummon(struct Ratatosk *p, s32 tick)
             SceneActors_StartUnmirroredAnimation(p, &alias->animation, &alias->animationResource,
                                                  16, 1, 4);
             alias->actionCounter++;
-            p->actionFinished = 1;
+            p->base.actionFinished = 1;
             break;
         }
         case 3:
         case 4:
-            p->actionFinished = 1;
+            p->base.actionFinished = 1;
             break;
     }
-    Callback_InvokeActor(p, p->actionTryUpdate);
+    Callback_InvokeActor(p, p->base.actionTryUpdate);
 }

@@ -35,30 +35,20 @@ s32 Ratatosk_ApplyQueuedDamage(void *);
 void Ratatosk_InitRequestedState(void *);
 void Ratatosk_ApplyDamageReaction(void);
 
-static inline const struct ContactPosition *RatatoskInit_GetTargetPosition(struct Ratatosk *base)
+static inline const struct ContactPosition *RatatoskInit_GetTargetPosition(struct Ratatosk *boss)
 {
-    return base->playerPosition;
+    return boss->base.playerPositions[0];
 }
 
-static inline void RatatoskInit_SetTarget(struct Ratatosk *base, struct Player *target)
+static inline void RatatoskInit_SetTarget(struct Ratatosk *boss, struct Player *target)
 {
     if (target) {
-        base->player = target;
-        base->playerPosition = (void *)((u8 *)target + 0x30);
+        boss->base.players[0] = target;
+        boss->base.playerPositions[0] = (void *)((u8 *)target + 0x30);
     } else {
-        base->player = 0;
-        base->playerPosition = 0;
+        boss->base.players[0] = 0;
+        boss->base.playerPositions[0] = 0;
     }
-}
-
-static inline void RatatoskInit_SetDamageHandler(struct Ratatosk *base, void *callback)
-{
-    base->actionTryUpdate = callback;
-}
-
-static inline void RatatoskInit_SetStateHandler(struct Ratatosk *base, void *callback)
-{
-    base->actionReset = callback;
 }
 
 // confidence=low: Initializes Ratatosk from script dimensions, timing values, paths, palettes, and pools.
@@ -75,7 +65,7 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
     s16 *slot;
     u32 facing;
     s32 i;
-    u8 *base;
+    u8 *paletteSource;
     struct ContactPosition point;
     s32 introFlag;
     void *pathPoints;
@@ -93,11 +83,11 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
     sizes.z = 0x400;
 
     if (Script_SeekToKeyword(0x65)) {
-        actor->firstEventScript = Script_GetValue();
-        actor->secondEventScript = Script_GetValue();
+        actor->base.firstEventScript = Script_GetValue();
+        actor->base.secondEventScript = Script_GetValue();
     } else {
-        actor->firstEventScript = 0;
-        actor->secondEventScript = 0;
+        actor->base.firstEventScript = 0;
+        actor->base.secondEventScript = 0;
     }
     if (Script_SeekToKeyword(0x6C)) {
         health = Script_GetValue();
@@ -268,14 +258,14 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
     }
     RatatoskInit_SetTarget(self, gPlayers[0]);
     SceneActors_Initialize(self, id, 4, &sizes, facing);
-    self->savedAngle = facing;
+    self->base.savedFacing = facing;
     actor->displayResource = 0xFB81;
     Ratatosk_InitSprite(actor);
     SceneActors_StartUnmirroredAnimation(self, &actor->animation, &actor->animationResource, 7, 1,
                                          0);
 
-    self->locked = Script_GetKeywordValue(0x69, 0);
-    if (self->locked == 0) {
+    self->base.locked = Script_GetKeywordValue(0x69, 0);
+    if (self->base.locked == 0) {
         pathPoints = Path_GetPointData(Path_GetDefinition(0));
         for (i = 0; i <= 8; i++) {
             Path_GetPointPosition(&point, pathPoints, i);
@@ -289,12 +279,12 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
             actor->orbPoints[i].position.y = 0x200;
         }
     }
-    RatatoskInit_SetDamageHandler(self, Ratatosk_ApplyQueuedDamage);
-    RatatoskInit_SetStateHandler(self, Ratatosk_InitRequestedState);
+    BossActor_SetDamageHook(&self->base, Ratatosk_ApplyQueuedDamage);
+    BossActor_SetRequestHook(&self->base, Ratatosk_InitRequestedState);
     SceneActors_SetHealthLimits(self, health, health, healthExtra);
 
     if (!Script_SeekToKeyword(0x70)) {
-        self->body.position = actor->points[0];
+        self->base.body.position = actor->points[0];
     }
     Ratatosk_InitHurtCollider(actor, healthExtra);
     Ratatosk_InitBodyCollider(actor);
@@ -303,17 +293,17 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
     Ratatosk_InitOuterCollider(actor);
 
     for (i = 0; i < 16; i++) {
-        base = gPaletteBankData + 0x3E40 + i * 0x20;
-        CpuSet(base, actor->paletteBase + i * 16, 0x4000008);
+        paletteSource = gPaletteBankData + 0x3E40 + i * 0x20;
+        CpuSet(paletteSource, actor->paletteBase + i * 16, 0x4000008);
     }
     for (i = 0; i < 16; i++) {
-        base = gPaletteBankData + 0x3E40 + i * 0x20;
-        CpuSet(base, actor->paletteNormal + i * 16, 0x4000008);
+        paletteSource = gPaletteBankData + 0x3E40 + i * 0x20;
+        CpuSet(paletteSource, actor->paletteNormal + i * 16, 0x4000008);
     }
     actor->paletteNormal[5] = 0x1F;
-    base = gPaletteBankData + 0x3240;
+    paletteSource = gPaletteBankData + 0x3240;
     for (i = 0; i < 16; i++) {
-        CpuSet(base, actor->paletteAlternate + i * 16, 0x4000008);
+        CpuSet(paletteSource, actor->paletteAlternate + i * 16, 0x4000008);
     }
     actor->animation.palette = actor->paletteBase;
     actor->blendMode = 0;
@@ -321,9 +311,9 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
     actor->blendStep = 0;
     actor->blendShift = 5;
     actor->interval = 60;
-    self->flags |= 0x10;
+    self->base.actionFlags |= 0x10;
 
-    if (self->locked == 0) {
+    if (self->base.locked == 0) {
         Ratatosk_StartAction(self, RATATOSK_MODE_COMBAT, 0, RATATOSK_ATTACK_FACE_PLAYER);
     } else if (introFlag == 0) {
         Ratatosk_StartAction(self, RATATOSK_MODE_SCRIPTED, 0, RATATOSK_SCRIPTED_IDLE);
@@ -344,18 +334,18 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
     gRandomIndex = (gRandomIndex + 1) & 0x3FF;
     actor->destination = *(Mod(((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex], 9) + actor->points);
 
-    if (self->locked == 0) {
+    if (self->base.locked == 0) {
         struct CameraTracking *camera = &actor->camera;
-        CameraFollow_Initialize(camera, RatatoskInit_GetTargetPosition(self), &actor->body.position,
-                                1);
+        CameraFollow_Initialize(camera, RatatoskInit_GetTargetPosition(self),
+                                &actor->base.body.position, 1);
         CameraTracking_SetRange(camera, 140, 255);
         camera->followMode = 30;
     }
     SceneActors_SetDamageCallback(self, &actor->hurtCollider, Ratatosk_ApplyDamageReaction, 0);
     ScaledShadow_InitializeDefault(&actor->shadow, &actor->animation.position);
-    if (self->locked)
-        TerrainOverlay_QueueAddActor(&self->body);
-    if (self->locked == 0) {
+    if (self->base.locked)
+        TerrainOverlay_QueueAddActor(&self->base.body);
+    if (self->base.locked == 0) {
         actor->homingProjectiles = HomingProjectile_CreateManager();
         if (actor->homingProjectiles == 0)
             return -1;

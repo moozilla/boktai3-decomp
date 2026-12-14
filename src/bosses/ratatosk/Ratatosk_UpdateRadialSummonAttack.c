@@ -107,11 +107,11 @@ void Ratatosk_UpdateRadialSummonAttack(struct Ratatosk *p, s32 tick)
     struct ContactPosition cloneSpawn;
     struct Ratatosk *p2 = p;
     struct ContactPosition *spawnPoint;
-    Ratatosk_SetFacing(p, p->requestedAngle);
-    if (p->actionChanged) {
-        p->actionChanged = 0;
+    Ratatosk_SetFacing(p, p->base.playerBearings[0]);
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         SceneActors_StartDirectionalAnimation(p, &p->animation, &p->animationResource, 7, 2, 3, 4);
-        if (p->actionPhase == RATATOSK_ATTACK_HOMING_RING)
+        if (p->base.actionPhase == RATATOSK_ATTACK_HOMING_RING)
             Sound_PlaySong(0x55a);
         else
             Sound_PlaySong(0x557);
@@ -119,7 +119,7 @@ void Ratatosk_UpdateRadialSummonAttack(struct Ratatosk *p, s32 tick)
     if (tick == 13)
         Sound_PlaySong(0x565);
     if (tick > 56) {
-        if (p->actionPhase == RATATOSK_ATTACK_HOMING_RING) {
+        if (p->base.actionPhase == RATATOSK_ATTACK_HOMING_RING) {
             u8 angle = randomA();
             u16 pattern = randomB();
             s32 i;
@@ -195,10 +195,10 @@ void Ratatosk_UpdateRadialSummonAttack(struct Ratatosk *p, s32 tick)
             }
         }
         Sound_PlaySong(0x566);
-        p->actionFinished = 1;
+        p->base.actionFinished = 1;
     }
     /* The try-update callback answers with a u8 (Ratatosk_ApplyQueuedDamage). */
-    if (!(u8)Callback_InvokeActor(p, p->actionTryUpdate)) {
+    if (!(u8)Callback_InvokeActor(p, p->base.actionTryUpdate)) {
         Ratatosk_SetFlags(p, 0x80000);
     }
 }

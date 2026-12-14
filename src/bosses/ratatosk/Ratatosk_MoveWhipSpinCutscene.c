@@ -30,17 +30,17 @@ void Ratatosk_MoveWhipSpinCutscene(struct Ratatosk *p)
     u8 particle[0x18];
     struct ContactPosition delta;
     struct ContactPosition pos;
-    if (p->actionChanged) {
-        p->actionChanged = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         SceneActors_StartUnmirroredAnimation(p, &p->animation, &p->animationResource, 31, 1, 4);
     }
     pos = p->animation.position;
-    polar((u8)(Mod(p->callbackFrame, 31) << 3), 160, &delta);
+    polar((u8)(Mod(p->base.callbackFrame, 31) << 3), 160, &delta);
     add(&delta, &pos);
     pos.y += 256;
     SlotMotion_Initialize(particle);
     Ratatosk_ConfigureParticle(particle, 20, 0, 0, 2, 0);
     SceneParticles_SpawnAtPosition(particle, &pos);
-    if (p->callbackFrame > 60)
-        p->actionFinished = 1;
+    if (p->base.callbackFrame > 60)
+        p->base.actionFinished = 1;
 }

@@ -17,20 +17,20 @@ void Hresvelgr_MoveTargetSequence(struct HresvelgrTravelActor *object)
 {
     struct HresvelgrTravelActor *actor = object;
     struct BossActionState *state = &actor->action;
-    if (actor->changed) {
-        actor->changed = 0;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 0);
         ActionState_Reset(state);
     }
     Hresvelgr_SetFlags(actor, 0x600040);
-    if (actor->pulse)
+    if (actor->base.animationFinished)
         Sound_PlaySong(0x3d9);
     switch (state->state) {
         case 0:
             if (state->frame > 0x80)
                 ActionState_AdvanceState(state);
             else {
-                struct SceneVec *origin = actor->origin;
+                struct SceneVec *origin = actor->base.playerPositions[0];
                 if (!actor->side)
                     SetTarget(&actor->target, 0x400, origin->y, origin->z);
                 else
@@ -40,8 +40,8 @@ void Hresvelgr_MoveTargetSequence(struct HresvelgrTravelActor *object)
             }
             break;
         case 1:
-            actor->finished = 1;
+            actor->base.actionFinished = 1;
             break;
     }
-    Callback_InvokeActor(actor, actor->callback);
+    Callback_InvokeActor(actor, actor->base.actionTryUpdate);
 }

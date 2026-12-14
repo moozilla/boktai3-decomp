@@ -8,5 +8,5 @@ static void (*sRatatoskScriptedModeHandlers[])(struct Ratatosk *) = {
 
 void Ratatosk_UpdateScriptedMode(struct Ratatosk *p)
 {
-    Callback_InvokeActor(p, sRatatoskScriptedModeHandlers[p->actionIndex]);
+    Callback_InvokeActor(p, sRatatoskScriptedModeHandlers[p->base.actionIndex]);
 }

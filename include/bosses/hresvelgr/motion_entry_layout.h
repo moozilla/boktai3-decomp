@@ -11,7 +11,7 @@ struct MotionEntry {
     u8 pad12[0xa];
     struct ContactPosition position;
     u8 pad24[0x8];
-    u8 animation[0x10]; /* confidence=low */
+    u8 animation[0x10];                   /* confidence=low */
     struct ContactPosition savedPosition; /* confidence=low */
     struct ContactPosition delta;
     struct ContactPosition *origin;

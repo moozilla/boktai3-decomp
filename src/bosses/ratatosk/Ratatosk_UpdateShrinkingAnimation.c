@@ -8,8 +8,8 @@ void SlotController_SetSlotFlag2(s32);
 void Ratatosk_UpdateShrinkingAnimation(struct Ratatosk *p, s32 frame)
 {
     struct AnimSprite *animation;
-    if (p->actionChanged) {
-        p->actionChanged = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         ScaledShadow_Disable(&p->shadow);
         animation = &p->animation;
         SceneActors_StartUnmirroredAnimation(p, animation, &p->animationResource, 25, 1, 4);
@@ -20,14 +20,14 @@ void Ratatosk_UpdateShrinkingAnimation(struct Ratatosk *p, s32 frame)
     p->fade -= 2;
     p->animation.scaleX = p->fade;
     p->animation.scaleY = p->fade;
-    if (p->locked)
+    if (p->base.locked)
         p->animation.position.y += 128;
     Ratatosk_SetFlags(p, 0x8000c);
     SlotController_SetSlotFlag2(Ratatosk_GetSelectedPointIndex());
     if (frame > 299 || p->fade <= 1) {
         p->fade = 1;
         Ratatosk_SetFlags(p, 16);
-        p->actionFinished = 1;
+        p->base.actionFinished = 1;
     }
-    Callback_InvokeActor(p, p->actionTryUpdate);
+    Callback_InvokeActor(p, p->base.actionTryUpdate);
 }

@@ -38,12 +38,12 @@ void Hresvelgr_MoveHoldStill(void *);
 
 static inline void SetCallback(struct HresvelgrTravelActor *actor, void *callback)
 {
-    actor->callback = callback;
+    actor->base.actionTryUpdate = callback;
 }
 
 static inline void SetRequestCallback(struct HresvelgrTravelActor *actor, void *callback)
 {
-    actor->actionRequestCallback = callback;
+    actor->base.actionReset = callback;
 }
 
 // confidence=low: Hresvelgr setup: reads script keywords into the 0x358-0x372 parameter block,
@@ -68,11 +68,11 @@ s32 Hresvelgr_InitFromScript(struct HresvelgrTravelActor *actor, s32 id)
         struct Player *player = gPlayers[i];
 
         if (player) {
-            (&state->player)[i] = player;
-            (&state->origin)[i] = &player->position;
+            (&state->base.players[0])[i] = player;
+            (&state->base.playerPositions[0])[i] = &player->position;
         } else {
-            (&state->player)[i] = NULL;
-            (&state->origin)[i] = NULL;
+            (&state->base.players[0])[i] = NULL;
+            (&state->base.playerPositions[0])[i] = NULL;
         }
     }
     resource = ScriptProc_Start(0xCB05, 0xF771);
@@ -95,24 +95,24 @@ s32 Hresvelgr_InitFromScript(struct HresvelgrTravelActor *actor, s32 id)
 
     if (Script_SeekToKeyword(0x73)) {
         health = Script_GetValue();
-        actor->lowerBodyDamage = Script_GetValue();
-        actor->bodyDamage = Script_GetValue();
+        actor->lowerBodyDamageShift = Script_GetValue();
+        actor->bodyDamageShift = Script_GetValue();
         actor->flinchThreshold = Script_GetValue();
         damageKind = Script_GetValue();
-        actor->unknown37A = Script_GetValue();
+        actor->hitContactHundredths = Script_GetValue();
     } else {
         health = 1;
-        actor->lowerBodyDamage = 0;
-        actor->bodyDamage = 0;
+        actor->lowerBodyDamageShift = 0;
+        actor->bodyDamageShift = 0;
         actor->flinchThreshold = 100;
         damageKind = 0;
-        actor->unknown37A = 0;
+        actor->hitContactHundredths = 0;
     }
 
     if (Script_SeekToKeyword(0x61)) {
-        actor->unknown358 = Script_GetValue();
-        actor->unknown35A = Script_GetValue();
-        actor->unknown35C = Script_GetValue();
+        actor->attackPower = Script_GetValue();
+        actor->attackKnockback = Script_GetValue();
+        actor->attackInvincibility = Script_GetValue();
         actor->shotCount = Script_GetValue();
         actor->shotRange = Script_GetValue();
         actor->shotSpeed = Script_GetValue();
@@ -125,9 +125,9 @@ s32 Hresvelgr_InitFromScript(struct HresvelgrTravelActor *actor, s32 id)
         actor->releaseHeight = Script_GetValue();
         actor->backgroundState = Script_GetValue();
     } else {
-        actor->unknown358 = 50;
-        actor->unknown35A = 80;
-        actor->unknown35C = 60;
+        actor->attackPower = 50;
+        actor->attackKnockback = 80;
+        actor->attackInvincibility = 60;
         actor->shotCount = 8;
         actor->shotRange = 40;
         actor->shotSpeed = 15;
@@ -147,16 +147,16 @@ s32 Hresvelgr_InitFromScript(struct HresvelgrTravelActor *actor, s32 id)
                                    actor->projectileLifetime);
     Hresvelgr_CreateEffectPool();
     SceneActors_Initialize(state, id, slot, &position, heading);
-    actor->side = state->facing4 >> 1;
+    actor->side = state->base.animationFacing4 >> 1;
     AnimSprite_InitLinked(&actor->animation, &actor->animationData, 0, 0, 2, 0, 0x3C, &position);
     SceneActors_StartUnmirroredAnimation(state, &actor->animation, &actor->animationData, 0x18, 1,
                                          0);
     SetCallback(state, Hresvelgr_ApplyContactDamage);
     SetRequestCallback(state, Hresvelgr_ApplyRequestedAction);
-    SceneActors_SetHealthLimits(state, health, health, actor->lowerBodyDamage);
+    SceneActors_SetHealthLimits(state, health, health, actor->lowerBodyDamageShift);
     Hresvelgr_InitializeCollider(actor, (u16)id);
-    Hresvelgr_InitBodyCollider(actor, actor->bodyDamage);
-    Hresvelgr_InitLowerBodyCollider(actor, actor->lowerBodyDamage);
+    Hresvelgr_InitBodyCollider(actor, actor->bodyDamageShift);
+    Hresvelgr_InitLowerBodyCollider(actor, actor->lowerBodyDamageShift);
     actor->experienceReward = Script_GetKeywordValue('E', 0);
     if (Script_SeekToKeyword(0x63)) {
         s32 first = Script_GetValue();
@@ -168,7 +168,7 @@ s32 Hresvelgr_InitFromScript(struct HresvelgrTravelActor *actor, s32 id)
     }
     if (Script_SeekToKeyword(0x41)) {
         for (i = 0; i < 4; i++)
-            state->eventScripts[i] = Script_GetValue();
+            state->base.eventArguments[i] = Script_GetValue();
     }
     for (i = 0; i < 16; i++)
         CpuCopy32(gPaletteBankData + (0x2F0 + i) * 0x20, actor->normalPalette[i], 0x20);

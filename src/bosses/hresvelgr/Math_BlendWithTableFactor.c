@@ -3,7 +3,6 @@
 #include "engine/math/scalar_approach.h"
 /* Math_BlendWithTableFactor: Blends endpoints using a capped table index and returns the target for a zero table entry */
 
-
 s32 Math_BlendWithTableFactor(s32 from, s32 to, s32 t)
 {
     if (t > 15)

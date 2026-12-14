@@ -1,57 +1,18 @@
 #include "global.h"
 #include "scene/actor/scene_event_state.h"
+#include "scene/actor/scene_event_dispatch.h"
 #include "scene/collision/contact_position.h"
 #include "scene/motion/scene_facing.h"
+#include "bosses/hresvelgr/hresvelgr_travel.h"
 
-// confidence=low: dispatches pending scene messages into action and animation state.
-struct Message {
-    u8 pad0[6];
-    u8 command;
-    u8 pad7;
+/* A scene event command with its s16 arguments (SceneEventCommand::value onwards). */
+struct HresvelgrCommand {
+    u16 id;
+    u8 receiverKind, trigger;
+    u16 unknown4;
+    u8 kind, argumentCount;
     s16 args[3];
 };
-struct Trigger {
-    u8 pad0[6];
-    u8 count[2];
-    struct Message *pending[2][4];
-};
-struct Hresvelgr {
-    u8 pad0[0x51];
-    u8 heading;
-    u8 pad52[2];
-    struct ContactPosition position;
-    u8 pad5C[0x34];
-    u32 actionFrame;
-    u8 pad94[0xe];
-    u8 phase;
-    u8 padA3;
-    u32 phaseFrame;
-    u8 direction4, direction8;
-    u8 padAA;
-    u8 action;
-    u8 mode, modePhase, modeParameter;
-    u8 padAF;
-    u8 modeEntered, entered;
-    u8 padB2[0x12];
-    u32 modeFrame;
-    u8 padC8[0x38];
-    void (*callback)(void *);
-    u8 pad104[0x14];
-    struct Trigger trigger;
-    u8 pad140[0x34];
-    u8 animationState[0x20];
-    u8 animation[0x12];
-    u16 sequence;
-    u8 pad1A8[4];
-    u16 scale;
-    u8 pad1AE;
-    u8 animationFlags;
-    u8 pad1B0[4];
-    struct ContactPosition renderPosition;
-    u8 pad1BC[0x16f];
-    u8 colliderDirection;
-};
-void SceneMessages_SetPendingTrigger(void *, void *);
 void Trigger_ConsumePending(void *, s32);
 void Hresvelgr_MoveHoldStill(void *);
 void Hresvelgr_BeginRestAnimation(void *);
@@ -60,79 +21,68 @@ void Hresvelgr_UpdateRisingProjectile(void *);
 void SceneActors_ConfigureEffect(void *, s32, s32, s32);
 void Hresvelgr_SetAnimation(void *, void *, void *, u32, u32, u32);
 
-static inline void SetMode(struct Hresvelgr *p, u32 mode, u32 phase, u32 parameter)
+/* The scene commands sent to Hresvelgr (base.messages): 0, 1, 19 and 26 start a scripted step
+ * (mode 2) with its move; 9 plays an attached effect; 5 turns him to one of eight directions;
+ * 2 places him. */
+void Hresvelgr_DispatchSceneMessages(struct HresvelgrTravelActor *p)
 {
-    p->mode = mode;
-    p->modePhase = phase;
-    p->modeParameter = parameter;
-    p->modeFrame = 0;
-    p->modeEntered = 1;
-}
-static inline void SetAction(struct Hresvelgr *p, void (*callback)(void *), u8 action)
-{
-    p->action = action;
-    p->callback = callback;
-    p->actionFrame = 0;
-    p->entered = 1;
-    p->phase = 0;
-    p->phaseFrame = 0;
-}
-void Hresvelgr_DispatchSceneMessages(struct Hresvelgr *p)
-{
-    struct Hresvelgr *actor = p;
-    struct Trigger *trigger = &p->trigger;
+    struct HresvelgrTravelActor *actor = p;
+    struct SceneEventReceiver *trigger = &p->base.messages.queue;
     s32 i = 0;
     if (i < trigger->count[gSceneEventDispatchState->phase]) {
         do {
             const struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
-            struct Message *message = trigger->pending[dispatch->phase][i];
-            SceneMessages_SetPendingTrigger(trigger, message);
-            switch (message->command) {
+            struct HresvelgrCommand *message = (void *)trigger->pending[dispatch->phase][i];
+            SceneMessages_SetPendingTrigger(trigger, (struct SceneEventCommand *)message);
+            switch (message->kind) {
                 case 0:
-                    SetMode(p, 2, 0, 0);
-                    SetAction(p, Hresvelgr_MoveHoldStill, 0x1c);
+                    Hresvelgr_StartAction(p, 2, 0, 0);
+                    Hresvelgr_StartReaction(p, Hresvelgr_MoveHoldStill, HRESVELGR_MOVE_HOLD_STILL);
                     break;
 
                 case 1:
-                    SetMode(p, 2, 0, 1);
-                    SetAction(p, Hresvelgr_BeginRestAnimation, 0x1d);
+                    Hresvelgr_StartAction(p, 2, 0, 1);
+                    Hresvelgr_StartReaction(p, Hresvelgr_BeginRestAnimation, HRESVELGR_MOVE_REST);
                     break;
 
                 case 19:
-                    SetMode(p, 2, 0, 2);
-                    SetAction(p, Hresvelgr_UpdateRandomAnimation, 0x1e);
+                    Hresvelgr_StartAction(p, 2, 0, 2);
+                    Hresvelgr_StartReaction(p, Hresvelgr_UpdateRandomAnimation,
+                                            HRESVELGR_MOVE_RANDOM_ANIMATION);
 
                     break;
 
                 case 26:
-                    actor->colliderDirection = 1;
-                    SetMode(p, 2, 0, 3);
-                    SetAction(p, Hresvelgr_UpdateRisingProjectile, 0x1f);
+                    actor->side = 1;
+                    Hresvelgr_StartAction(p, 2, 0, 3);
+                    Hresvelgr_StartReaction(p, Hresvelgr_UpdateRisingProjectile,
+                                            HRESVELGR_MOVE_RISING_PROJECTILE);
                     break;
 
                 case 9:
                     SceneActors_ConfigureEffect(p, message->args[0], 180, 180);
-                    Trigger_ConsumePending(&p->trigger, 1);
+                    Trigger_ConsumePending(&p->base.messages, 1);
                     break;
 
                 case 5:
-                    p->heading = (*message->args + 5) << 5;
-                    p->direction4 = SceneFacing_FourWay(p->heading);
-                    p->direction8 = SceneFacing_EightWay(p->heading);
-                    actor->colliderDirection = p->direction4 >> 1;
-                    Hresvelgr_SetAnimation(actor, actor->animation, actor->animationState,
-                                           actor->sequence, actor->animationFlags, actor->scale);
-                    Trigger_ConsumePending(&p->trigger, 1);
+                    p->base.body.direction = (*message->args + 5) << 5;
+                    p->base.animationFacing4 = SceneFacing_FourWay(p->base.body.direction);
+                    p->base.animationFacing8 = SceneFacing_EightWay(p->base.body.direction);
+                    actor->side = p->base.animationFacing4 >> 1;
+                    Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData,
+                                           actor->animation.sequenceId, actor->animation.mode,
+                                           actor->animation.playbackFlags);
+                    Trigger_ConsumePending(&p->base.messages, 1);
                     break;
 
                 case 2:
-                    p->position.x = message->args[0];
-                    p->position.y = message->args[1];
-                    p->position.z = message->args[2];
-                    actor->renderPosition.x = p->position.x;
-                    actor->renderPosition.y = p->position.y;
-                    actor->renderPosition.z = p->position.z;
-                    Trigger_ConsumePending(&p->trigger, 1);
+                    p->base.body.position.x = message->args[0];
+                    p->base.body.position.y = message->args[1];
+                    p->base.body.position.z = message->args[2];
+                    actor->animation.position.x = p->base.body.position.x;
+                    actor->animation.position.y = p->base.body.position.y;
+                    actor->animation.position.z = p->base.body.position.z;
+                    Trigger_ConsumePending(&p->base.messages, 1);
                     break;
             }
             i++;

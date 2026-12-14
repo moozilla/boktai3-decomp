@@ -8,8 +8,6 @@ void Bestiary_UnlockEntry(s32);
 static const struct ContactPosition sSparkSpread = {0x20, 0x20, 0x20};
 struct ContactPosition *Ratatosk_GetRandomMovementPoint(void *);
 s32 Player_IsSlotInActionTwelveOrThirtyEight(s32);
-void Ratatosk_UpdateDefeatSequence(void);
-void Ratatosk_UpdateKnockbackRecovery(void);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
 void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 void Sound_PlaySongChecked(u32);
@@ -40,11 +38,12 @@ s32 Ratatosk_ApplyQueuedDamage(struct Ratatosk *p)
     p->unknownE71 = 0;
     p->motionFlag = 0;
     oldPhase = p2->healthPhase;
-    if (!p2->healthPhase &&
-        p->health < ((p->maxHealth >> 1) + (p->maxHealth >> 3) + (p->maxHealth >> 4)))
+    if (!p2->healthPhase && p->base.health < ((p->base.maxHealth >> 1) + (p->base.maxHealth >> 3) +
+                                              (p->base.maxHealth >> 4)))
         p2->healthPhase = 1;
     else if (p2->healthPhase <= 1 &&
-             p->health < ((p->maxHealth >> 2) + (p->maxHealth >> 4) + (p->maxHealth >> 5)))
+             p->base.health <
+                 ((p->base.maxHealth >> 2) + (p->base.maxHealth >> 4) + (p->base.maxHealth >> 5)))
         p2->healthPhase = 2;
     if (oldPhase != p2->healthPhase) {
         p2->destination = *Ratatosk_GetRandomMovementPoint(p2);
@@ -59,25 +58,25 @@ s32 Ratatosk_ApplyQueuedDamage(struct Ratatosk *p)
                 damage = (randomB() & 31) + 484;
             p2->interruptLock = 0;
         }
-        p->health -= damage;
+        p->base.health -= damage;
         p2->damageTimer = 8;
-        if (p->health <= 0) {
-            p->health = 0;
+        if (p->base.health <= 0) {
+            p->base.health = 0;
             mask = 2;
-            changed = p->flags | mask;
-            p->flags = changed;
+            changed = p->base.actionFlags | mask;
+            p->base.actionFlags = changed;
             {
-                void (*update)(void);
+                void (*update)(struct Ratatosk *, s32);
                 u32 animation;
                 changed = 1;
                 update = Ratatosk_UpdateDefeatSequence;
                 animation = 15;
-                p->actionState = animation;
-                p->actionCallback = update;
-                p->callbackFrame = 0;
-                p->actionChanged = changed;
-                p->reactionPhase = 0;
-                p->reactionTimer = 0;
+                p->base.actionState = animation;
+                p->base.actionCallback = (void (*)(void *, int))update;
+                p->base.callbackFrame = 0;
+                p->base.actionChanged = changed;
+                p->base.reactionPhase = 0;
+                p->base.reactionTimer = 0;
             }
             Bestiary_UnlockEntry(1);
             return 1;
@@ -93,7 +92,7 @@ s32 Ratatosk_ApplyQueuedDamage(struct Ratatosk *p)
             u32 *index;
             u32 fullMask, mask;
             vel = &scratch.velocity;
-            angle = &p->body.direction;
+            angle = &p->base.body.direction;
             pos = &scratch.spawn;
             index = &gRandomIndex;
             fullMask = 1023;
@@ -102,7 +101,7 @@ s32 Ratatosk_ApplyQueuedDamage(struct Ratatosk *p)
                 u32 sample, x;
                 u32 value;
                 scratch.velocity = sSparkSpread;
-                scratch.spawn = p->body.position;
+                scratch.spawn = p->base.body.position;
                 value = (u32)gRandomTable;
                 sample = randomTable(value, index, fullMask);
                 x = (u16)pos->x - 64;
@@ -122,8 +121,8 @@ s32 Ratatosk_ApplyQueuedDamage(struct Ratatosk *p)
         }
         if (react) {
             p2->savedCounter = p2->actionCounter;
-            p2->savedFrame = p->callbackFrame;
-            p2->savedAttack = p->actionPhase;
+            p2->savedFrame = p->base.callbackFrame;
+            p2->savedAttack = p->base.actionPhase;
             p2->savedSequence = p2->sequence;
             Ratatosk_SetFlags(p, 1);
             Ratatosk_StartReaction(p, Ratatosk_UpdateKnockbackRecovery, 18);

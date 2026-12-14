@@ -5,10 +5,10 @@ void SceneActors_StartAnimation(void *, void *, void *, int, int, int);
 void Ratatosk_UpdateReactionAnimation(struct Ratatosk *p, s32 frame)
 {
     struct Ratatosk *q = p;
-    if (p->actionChanged) {
-        p->actionChanged = 0;
-        if (p->locked)
-            Ratatosk_SetFacing(p, p->savedAngle);
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
+        if (p->base.locked)
+            Ratatosk_SetFacing(p, p->base.savedFacing);
         if (p->stateParameter == 1)
             SceneActors_StartAnimation(p, &p->animation, &p->animationResource, 0x21, 2, 4);
         else if (p->stateParameter == 0)
@@ -18,7 +18,7 @@ void Ratatosk_UpdateReactionAnimation(struct Ratatosk *p, s32 frame)
     }
     if (frame == 16) {
         if (q->stateParameter == 1)
-            p->actionFinished = 1;
+            p->base.actionFinished = 1;
         else if (q->stateParameter == 0)
             SceneActors_StartAnimation(p, &q->animation, &q->animationResource, 0x22, 1, 4);
     }
@@ -26,11 +26,11 @@ void Ratatosk_UpdateReactionAnimation(struct Ratatosk *p, s32 frame)
         if (frame == 51)
             SceneActors_StartAnimation(p, &q->animation, &q->animationResource, 0x23, 1, 4);
         if (frame > 56)
-            p->actionFinished = 1;
+            p->base.actionFinished = 1;
     } else if (q->stateParameter == 1) {
         if (frame == 49)
-            p->actionFinished = 1;
+            p->base.actionFinished = 1;
     } else if (frame == 34) {
-        p->actionFinished = 1;
+        p->base.actionFinished = 1;
     }
 }

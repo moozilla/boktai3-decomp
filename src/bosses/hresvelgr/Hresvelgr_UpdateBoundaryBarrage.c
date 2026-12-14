@@ -17,10 +17,10 @@ static inline void SetPaletteBank(struct HresvelgrTravelActor *actor, u16 bank)
 void Hresvelgr_UpdateBoundaryBarrage(struct HresvelgrTravelActor *actor, u32 tick)
 {
     struct BossActionState *action = &actor->action;
-    const struct SceneVec *target = actor->origin;
+    const struct SceneVec *target = actor->base.playerPositions[0];
 
-    if (actor->changed) {
-        actor->changed = 0;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
         ActionState_Reset(action);
         ActionState_SetState(action, 0);
     }
@@ -28,22 +28,22 @@ void Hresvelgr_UpdateBoundaryBarrage(struct HresvelgrTravelActor *actor, u32 tic
     Hresvelgr_SetFlags(actor, 12);
     switch (action->state) {
         case 0:
-            actor->flags |= 16;
+            actor->base.actionFlags |= 16;
             if (action->frame > 128) {
                 if (!actor->side)
-                    Hresvelgr_SetTravelVector(&actor->body.position, 1024, 512, target->z);
+                    Hresvelgr_SetTravelVector(&actor->base.body.position, 1024, 512, target->z);
                 else
-                    Hresvelgr_SetTravelVector(&actor->body.position, target->x, 512, 1024);
+                    Hresvelgr_SetTravelVector(&actor->base.body.position, target->x, 512, 1024);
                 ActionState_AdvanceState(action);
             } else
                 action->frame++;
             break;
 
         case 1:
-            actor->flags |= 0x1010000;
+            actor->base.actionFlags |= 0x1010000;
             if (!action->frame) {
                 action->frame = 1;
-                Hresvelgr_SetHeading(actor, actor->targetHeading);
+                Hresvelgr_SetHeading(actor, actor->base.playerBearings[0]);
                 Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 2, 1, 0);
                 SetPaletteBank(actor, 0xD000);
                 actor->animation.palette = actor->flashPalette[0];
@@ -59,17 +59,17 @@ void Hresvelgr_UpdateBoundaryBarrage(struct HresvelgrTravelActor *actor, u32 tic
                     u32 height;
 
                     ContactPosition_Set(
-                        &pos, actor->body.position.x + (sampleX >> 3) % 512 - 256, 0x2000,
-                        actor->body.position.z + (Random_NextSample() >> 3) % 512 - 256);
+                        &pos, actor->base.body.position.x + (sampleX >> 3) % 512 - 256, 0x2000,
+                        actor->base.body.position.z + (Random_NextSample() >> 3) % 512 - 256);
                     height = Terrain_SampleHeight(&pos) - 256;
                     if (height <= 0x6FF)
                         Hresvelgr_SpawnProjectile(&pos, 0, 1);
                 }
 
-                direction = actor->facing4 >> 1;
-                if (direction == 0 && actor->body.position.x > 0x1400)
+                direction = actor->base.animationFacing4 >> 1;
+                if (direction == 0 && actor->base.body.position.x > 0x1400)
                     ActionState_AdvanceState(action);
-                else if (direction == 1 && actor->body.position.z > 0x1400)
+                else if (direction == 1 && actor->base.body.position.z > 0x1400)
                     ActionState_AdvanceState(action);
             }
             break;
@@ -78,7 +78,7 @@ void Hresvelgr_UpdateBoundaryBarrage(struct HresvelgrTravelActor *actor, u32 tic
             SetPaletteBank(actor, 0x2F0);
             actor->animation.palette = actor->normalPalette[0];
             Hresvelgr_SetFlags(actor, 16);
-            actor->finished = 1;
+            actor->base.actionFinished = 1;
             break;
     }
 }

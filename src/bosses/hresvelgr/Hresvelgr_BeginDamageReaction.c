@@ -14,10 +14,10 @@ int Hresvelgr_BeginDamageReaction(struct HresvelgrTravelActor *p, int kind, int 
                 size.x = 32;
                 size.y = 0;
                 size.z = 32;
-                DamageNumberDisplay_Show(&p->bodyColliders[0], damage, 0, &p->body.position, &size,
-                                         1);
+                DamageNumberDisplay_Show(&p->bodyColliders[0], damage, 0, &p->base.body.position,
+                                         &size, 1);
             }
-            p->savedPhase = p->actionPhase;
+            p->savedPhase = p->base.actionPhase;
             Hresvelgr_StartAction(p, 1, 0, 3);
             Hresvelgr_StartReaction(p, Hresvelgr_MoveCollisionReaction, 0x24);
             break;

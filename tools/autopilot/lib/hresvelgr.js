@@ -5,14 +5,14 @@ exports.hresvelgrTargets = () => {
   // Hresvelgr_Create records the actor here. ApplyContactDamage stores its
   // signed life in the travel actor and sets flag 2 when it is defeated.
   const actor = g.at(addr, 'struct HresvelgrTravelActor');
-  if (actor.health <= 0 || (actor.flags & 2)) return [];
-  const { x, y, z } = actor.position;
+  if (actor.base.health <= 0 || (actor.base.actionFlags & 2)) return [];
+  const { x, y, z } = actor.base.body.position;
   // GetEnvironmentalLevel uses an active area over the actor's position,
-  // or an outstanding player effect. Contact handlers gate hits at 0x318.
+  // or an outstanding player effect. Contact handlers gate hits at 0x318 (recoveryFrames).
   const effects = globals.gPlayerEffectPendingCount;
   const solarReactive = Boolean((effects && g.u16(effects.addr)) || g.fn.AreaEffect_IsPositionCovered(addr + 0x54));
-  return [{ addr, boss: 'Hresvelgr', health: actor.health, alive: true, x, y, z,
-    hitLock: g.u16(addr + 0x318), solarReactive, collisionDisabled: (actor.flags & 0xc) === 0xc }];
+  return [{ addr, boss: 'Hresvelgr', health: actor.base.health, alive: true, x, y, z,
+    hitLock: g.u16(addr + 0x318), solarReactive, collisionDisabled: (actor.base.actionFlags & 0xc) === 0xc }];
 };
 
 // GCL procedure 3596 counts hits on the bound Trinity in local byte 0x89
@@ -42,9 +42,10 @@ exports.waitForHresvelgr = function* (target) {
     const now = exports.where();
     return now.scene === start.scene && now.life >= start.life && exports.hresvelgrTrinityHits() === hits;
   };
-  const reachable = () => (boss.flags & 0xc) !== 0xc && boss.position.y - exports.where().y <= clearance;
+  const reachable = () => (boss.base.actionFlags & 0xc) !== 0xc &&
+    boss.base.body.position.y - exports.where().y <= clearance;
   yield g.until(() => !safe() || exports.message().open || reachable(), 120);
-  if (safe()) return { frames: session.frame - frame, trinityHits: hits, bossY: boss.position.y };
+  if (safe()) return { frames: session.frame - frame, trinityHits: hits, bossY: boss.base.body.position.y };
   session.restore(root);
   return null;
 };

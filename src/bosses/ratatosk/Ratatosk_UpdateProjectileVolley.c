@@ -40,9 +40,9 @@ void Ratatosk_UpdateProjectileVolley(struct Ratatosk *p, s32 tick)
     struct ContactPosition delta;
     struct ContactPosition spawn;
     struct Ratatosk *p2 = p;
-    if (p->actionChanged) {
-        p->actionChanged = 0;
-        Ratatosk_SetFacing(p, p->requestedAngle);
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
+        Ratatosk_SetFacing(p, p->base.playerBearings[0]);
         SceneActors_StartDirectionalAnimation(p, &p->animation, &p->animationResource, 17, 1, 4, 4);
         p->actionCounter = 0;
     }
@@ -76,7 +76,7 @@ void Ratatosk_UpdateProjectileVolley(struct Ratatosk *p, s32 tick)
                 struct ContactPosition *target = Player_GetEffectivePosition(0);
                 struct ContactPosition *anchor = &p2->animation.position;
                 u8 angle = Math_Atan2(target->x - anchor->x, target->z - anchor->z);
-                u8 facingAngle = (p->facing << 6) - 64;
+                u8 facingAngle = (p->base.animationFacing4 << 6) - 64;
                 s32 difference = facingAngle - angle;
                 s32 i;
                 angleStep = 16;
@@ -90,7 +90,7 @@ void Ratatosk_UpdateProjectileVolley(struct Ratatosk *p, s32 tick)
                     angle = 32;
                     angle |= facingAngle;
                 }
-                Vec_SetPolar(&delta, (u8)((p->facing << 6) - 64), 180);
+                Vec_SetPolar(&delta, (u8)((p->base.animationFacing4 << 6) - 64), 180);
                 Vec_Add(&spawn, &delta, &p2->animation.position);
                 spawn.y += 200;
                 angle -= angleStep;
@@ -112,14 +112,14 @@ void Ratatosk_UpdateProjectileVolley(struct Ratatosk *p, s32 tick)
         case 4:
             if (SceneProjectile_ConsumeHitEvent() && (p2->hitTimer == 0)) {
                 p2->hitTimer = 120;
-                p->actionFinished = 1;
+                p->base.actionFinished = 1;
             }
             break;
     }
 
     if (tick > 119) {
         p2->actionCounter = 0;
-        p->actionFinished = 1;
+        p->base.actionFinished = 1;
     }
-    Callback_InvokeActor(p, p->actionTryUpdate);
+    Callback_InvokeActor(p, p->base.actionTryUpdate);
 }

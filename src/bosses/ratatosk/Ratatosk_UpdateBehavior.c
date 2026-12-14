@@ -12,6 +12,6 @@ static void (*sRatatoskBehaviorHandlers[])(struct Ratatosk *) = {
 
 void Ratatosk_UpdateBehavior(struct Ratatosk *p)
 {
-    p->behaviorFlag = 0;
-    Callback_InvokeActor(p, sRatatoskBehaviorHandlers[p->actionMode]);
+    p->base.stepFlags = 0;
+    Callback_InvokeActor(p, sRatatoskBehaviorHandlers[p->base.actionMode]);
 }

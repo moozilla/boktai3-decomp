@@ -4,14 +4,14 @@
 
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int, int);
 void Sound_PlaySongChecked(u32);
-void Ratatosk_BeginDirectionalReaction(struct Ratatosk *p)
+void Ratatosk_BeginDirectionalReaction(struct Ratatosk *p, s32 frame)
 {
     struct Ratatosk *p2 = p;
-    if (p->actionChanged) {
+    if (p->base.actionChanged) {
         int angle;
-        p->actionChanged = 0;
-        if (p->locked)
-            angle = p->savedAngle;
+        p->base.actionChanged = 0;
+        if (p->base.locked)
+            angle = p->base.savedFacing;
         else
             angle = p->targetAngle + 0x80;
         RATATOSK_SET_FACING(p, angle);
@@ -22,5 +22,5 @@ void Ratatosk_BeginDirectionalReaction(struct Ratatosk *p)
     p2->frameDamage = 0;
     p2->motionFlag = 0;
     Ratatosk_SetFlags(p, 12);
-    p->flags |= 64;
+    p->base.actionFlags |= 64;
 }

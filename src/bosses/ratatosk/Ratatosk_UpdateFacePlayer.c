@@ -3,14 +3,14 @@
 void Ratatosk_UpdateFacePlayer(struct Ratatosk *p)
 {
     struct Ratatosk *q = p;
-    Ratatosk_SetFacing(p, p->requestedAngle);
+    Ratatosk_SetFacing(p, p->base.playerBearings[0]);
     if (Ratatosk_ConsumeActionEntry(p) == 1) {
         if (q->scaleMode == 0)
-            p->actionAnimation = RATATOSK_MOVE_IDLE;
+            p->base.actionAnimation = RATATOSK_MOVE_IDLE;
         else
             Ratatosk_SetAnimation(p, RATATOSK_MOVE_IDLE_EIGHT_WAY);
     }
-    if (p->actionFinished)
+    if (p->base.actionFinished)
         q->sequenceDone = 1;
-    p->actionTimer++;
+    p->base.actionTimer++;
 }

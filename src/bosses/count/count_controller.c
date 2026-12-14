@@ -565,7 +565,7 @@ s32 Count_OnDamage(struct StateActor *p, s32 kind, s32 damage)
             count->hitAngle = body->direction + 0x80;
             break;
         case 1:
-            count->hitAngle = count->base.players[0]->unk2D;
+            count->hitAngle = count->base.players[0]->facingAngle;
             SceneActorState_SetFlags(p, 2);
             SceneActorState_StartAction(p, COUNT_MODE_REACTION, 0, COUNT_REACTION_DEFEAT);
             SceneActorState_EnterAction(p, CountMove_Defeat, COUNT_MOVE_DEFEAT);
@@ -1617,7 +1617,7 @@ static void (*sCountModes[])(struct StateActor *) = {
 
 void Count_UpdateController(struct StateActor *p)
 {
-    p->unkA1 = 0;
+    p->stepFlags = 0;
     Callback_InvokeActor(p, sCountModes[p->actionMode]);
 }
 

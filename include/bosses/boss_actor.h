@@ -46,7 +46,10 @@ struct BossActor {
     u8 registrySlot;                        /* 0x9B: the boss slot */
     u32 actionFlags;                        /* 0x9C: per-frame bits, see each boss */
     u8 lowHealth;                           /* 0xA0 */
-    u8 unkA1;                               /* 0xA1: cleared before every controller step */
+    /* 0xA1: flags for this frame's controller step, cleared before every step and set by the
+     * step or by the move it runs. Only Hresvelgr sets any (enum HresvelgrStepFlags,
+     * include/bosses/hresvelgr/hresvelgr_travel.h); the other five bosses only clear it. */
+    u8 stepFlags;
     u8 reactionPhase;                       /* 0xA2 */
     u8 animationCompletions;                /* 0xA3 */
     u32 reactionTimer;                      /* 0xA4 */

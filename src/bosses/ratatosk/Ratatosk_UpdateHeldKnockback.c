@@ -10,5 +10,5 @@ void Ratatosk_UpdateHeldKnockback(struct Ratatosk *actor)
         self->interval = 1;
         Ratatosk_StartAction(actor, RATATOSK_MODE_COMBAT, 0, RATATOSK_ATTACK_FACE_PLAYER);
     } else
-        actor->actionTimer++;
+        actor->base.actionTimer++;
 }
