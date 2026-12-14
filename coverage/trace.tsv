@@ -7382,8 +7382,8 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 0818FD9C	0818FD9C	original	src/bosses/nidhoggr/Nidhoggr_CreateAttachedAttackEffect.c	Nidhoggr_CreateAttachedAttackEffect	none
 0818FEE4	0818FEE4	original	src/bosses/nidhoggr/Nidhoggr_UpdateSeekingAttackEffect.c	Nidhoggr_UpdateSeekingAttackEffect	none
 08190274	08190274	original	src/bosses/nidhoggr/Nidhoggr_CreateSeekingAttackEffect.c	Nidhoggr_CreateSeekingAttackEffect	none
-081903FC	081903FC	original	src/bosses/nidhoggr/Nidhoggr_UpdateDistanceLimitedEffect.c	Nidhoggr_UpdateFlybyProjectile	none
-08190498	08190498	original	src/bosses/nidhoggr/Nidhoggr_CreateDistanceLimitedEffect.c	Nidhoggr_CreateFlybyProjectile	none
+081903FC	081903FC	original	src/bosses/nidhoggr/Nidhoggr_UpdateFlybyProjectile.c	Nidhoggr_UpdateFlybyProjectile	none
+08190498	08190498	original	src/bosses/nidhoggr/Nidhoggr_CreateFlybyProjectile.c	Nidhoggr_CreateFlybyProjectile	none
 081905F0	081905F0	original	src/bosses/nidhoggr/BossAttack_ActivateCollider.c	BossAttack_ActivateCollider	none
 08190670	08190670	original	src/bosses/nidhoggr/SceneAnimation_InitTimedCollider.c	SceneAnimation_InitTimedCollider	none
 081906E4	081906E4	original	src/bosses/nidhoggr/effect_pool.c	NidhoggrEffect_UpdateTask	none

@@ -895,8 +895,8 @@ Definitions and warnings are reviewed as the ROM-order source sweep reaches them
 - 0818FD9C `src/bosses/nidhoggr/Nidhoggr_CreateAttachedAttackEffect.c`
 - 0818FEE4 `src/bosses/nidhoggr/Nidhoggr_UpdateSeekingAttackEffect.c`
 - 08190274 `src/bosses/nidhoggr/Nidhoggr_CreateSeekingAttackEffect.c`
-- 081903FC `src/bosses/nidhoggr/Nidhoggr_UpdateDistanceLimitedEffect.c`
-- 08190498 `src/bosses/nidhoggr/Nidhoggr_CreateDistanceLimitedEffect.c`
+- 081903FC `src/bosses/nidhoggr/Nidhoggr_UpdateFlybyProjectile.c`
+- 08190498 `src/bosses/nidhoggr/Nidhoggr_CreateFlybyProjectile.c`
 - 081905F0 `src/bosses/nidhoggr/BossAttack_ActivateCollider.c`
 - 08190670 `src/bosses/nidhoggr/SceneAnimation_InitTimedCollider.c`
 - 081906E4 `src/bosses/nidhoggr/effect_pool.c`
