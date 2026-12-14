@@ -93,6 +93,23 @@ its spelling, so each one is a question, not a verdict:
   throws the count away. Busy waits, searches (`keys[j] != key`) and reductions of a value set
   before the loop (`for (; n > 99; n -= 100);`) are ordinary C.
 
+* `alias-local`: a local initialized to a parameter of the same type (`struct A *self = actor;`)
+  when neither is changed afterwards and both are still read: two names for one value, which
+  only steers allocation or cse (VanargandHead_UpdateMotionPhase, Hresvelgr_UpdateFlinch).
+* `literal-first`: a local assigned a literal and combined with the runtime value in the very
+  next statement (`u32 mask = ~0x100; mask &= *flags;`, `zero = 1; zero &= flags;`), where
+  `x & ~0x100` is what a person writes; the literal goes first only to fix the operand order.
+
+One more comes from macro_sites(), a pass over the statement macros of the tree, reported at each
+use of the macro (the expansion is where a function pays for it):
+
+* `macro-steering`: a function-like macro whose body, less its outer `do { } while (0)` (the
+  ordinary statement-macro idiom), holds a counted kind (a nested grouping loop, an empty if, a
+  const or literal local, literal-first, ...), or a statement macro that is the twin of a static
+  inline with the same name (`RATATOSK_SET_FACING` and `Ratatosk_SetFacing`): the inline exists,
+  so the macro form is there for the match (the do-while is the device). The note names the
+  macro and what it holds.
+
 Four more come from helper_sites(), a pass over the static inlines (and store macros) a unit can
 see, reported at each call, because the steering a match depends on sits behind the call:
 
@@ -129,9 +146,12 @@ COMPILER = ("dead-code", "proved-zero")  # found by tools/deadcode.py, not by si
 TREE = ("literal-param",)  # found by literal_params(), a pass over the whole tree, not by sites()
 # found by helper_sites(), at each call of a static inline or store macro the unit can see
 HELPER = ("selector-param", "store-helper", "field-address", "single-use-predicate")
+# found by macro_sites(), at each use of a statement macro whose body steers (see _macro_index)
+MACRO = ("macro-steering",)
 WARN = COMPILER + ("once-loop", "stmt-expr", "const-local", "literal-local", "addr-deref",
         "subtract-negative", "duplicate-branches", "placeholder-name", "volatile-view", "local-union",
-        "dead-local-update", "register-local", "empty-loop-body") + TREE + HELPER
+        "dead-local-update", "register-local", "empty-loop-body", "alias-local", "literal-first") + TREE + HELPER \
+    + MACRO
 TRACKED = ("goto",)
 # words that make a concession-ok reason an admission of steering rather than a claim about the original
 ADMISSION = re.compile(
@@ -503,6 +523,39 @@ def _warn_sites(code: str, weights, loops_only=False):
         yield offset, "duplicate-branches"
     yield from _once_loops(code)
     yield from _empty_loop_bodies(code)
+    yield from _alias_locals(code)
+    for m in _LITERAL_FIRST.finditer(code):
+        yield m.start("name"), "literal-first"
+
+
+# `mask = ~0x100; mask &= *flags;`: a literal staged in a local, then combined with the value
+_LITERAL_FIRST = re.compile(r"(?<![\w.>])(?P<name>[A-Za-z_]\w*)\s*=\s*(?:\(\s*\w+\s*\)\s*)?" + _LITERAL
+                            + r"\s*;\s*(?P=name)\s*(?:[-+*&|^]|<<|>>)=(?!=)")
+_ALIAS_DECL = re.compile(r"(?m)^[ \t]+(?:const\s+)?(?P<type>(?:struct\s+|union\s+)?\w+)\s*(?P<star>\**)\s*"
+                         r"(?P<name>[A-Za-z_]\w*)\s*=\s*(?P<source>[A-Za-z_]\w*)\s*;")
+
+
+def _alias_locals(code: str):
+    """(offset, 'alias-local') for `T *self = param;` where neither name changes later and both
+    are read afterwards (CODE has macros and quotes blanked)."""
+    for start, item in _function_items(code):
+        brace = item.find("{")
+        if brace < 0:
+            continue
+        head, body = item[:brace], item[brace:]
+        masked = _MEMBER_ACCESS.sub(lambda m: "@" * len(m[0]), body)
+        for m in _ALIAS_DECL.finditer(masked):
+            name, source = m["name"], m["source"]
+            if name == source or m["type"] in ("return", "else", "goto", "case"):
+                continue
+            star = re.escape(m["star"])
+            if not re.search(rf"\b{re.escape(m['type'])}\s*{star}\s*{source}\s*[,)]", head):
+                continue  # not a parameter of that type
+            rest = masked[m.end():]
+            if any(re.search(_LOCAL_CHANGE.format(n), rest) for n in (name, source)):
+                continue
+            if re.search(rf"\b{name}\b", rest) and re.search(rf"\b{source}\b", rest):
+                yield start + brace + m.start("name"), "alias-local"
 
 
 _LOOP_HEAD = re.compile(r"\b(?P<kind>for|while)\s*\(")
@@ -1307,6 +1360,90 @@ def _selector_runtime(root) -> set:
     return _selector_cache[key]
 
 
+# --- macro-steering: what a statement macro's body steers, charged at each use --------------
+_STATEMENT_BODY = re.compile(r"\s*do\s*\{(?P<inner>.*)\}\s*while\s*\(\s*0\s*\)\s*;?\s*|\s*\{(?P<block>.*)\}\s*", re.S)
+# kinds a macro body can hold (the tree-wide and compiler kinds are reported on their own)
+_MACRO_KINDS = tuple(k for k in SCORED + WARN if k not in COMPILER + TREE + HELPER + MACRO)
+
+
+def _normal_name(name: str) -> str:
+    return name.replace("_", "").lower()
+
+
+def _macro_findings(body, path):
+    """What macro BODY (line breaks kept) steers, as a note, or '' when nothing."""
+    m = _STATEMENT_BODY.fullmatch(body)
+    if not m:
+        return ""
+    inner = m["inner"] if m["inner"] is not None else m["block"]
+    # the body as a function: the outer do-while is the statement-macro idiom, not counted
+    found = [x for x in sites("void macro_body(void)\n{\n" + inner + "\n}\n", path, kinds=_MACRO_KINDS)
+             if not x.excused]
+    return ", ".join(dict.fromkeys(x.kind for x in found))
+
+
+@lru_cache(maxsize=4)
+def _macro_index(root: str) -> dict:
+    """{name: note} for every game macro (src/, include/; not library or upstream code) whose
+    body steers. A statement macro that is the twin of a static inline of the same name
+    (RATATOSK_SET_FACING, Ratatosk_SetFacing) is noted as such."""
+    base = Path(root)
+    texts = {}
+    for p in [*(base / "include").rglob("*.h"), *(base / "src").rglob("*.[ch]")]:
+        rel = p.relative_to(base)
+        if is_library(rel) or is_upstream(rel):
+            continue
+        texts[rel] = p.read_text(errors="replace")
+    return _macro_notes(texts)
+
+
+def _macro_notes(texts: dict) -> dict:
+    inlines = set()
+    for text in texts.values():
+        if "inline" in text:
+            inlines |= {_normal_name(m["name"]) for m in _INLINE_DEF.finditer(strip(text))}
+    out = {}
+    for rel, text in texts.items():
+        if "define" not in text:
+            continue
+        code = strip(text)
+        for d in _MACRO_DEF.finditer(code):
+            raw = text[d.start():d.end()]
+            # keep the comments (for concession-ok) and the line breaks
+            define = re.match(r"\s*#\s*define\s+(\w+)\(([^()]*)\)(.*)", re.sub(r"\\\n", "\n", raw), re.S)
+            if not define:
+                continue
+            name, body = define[1], define[3]
+            note = _macro_findings(body, rel)
+            statement = _STATEMENT_BODY.fullmatch(strip(body)) is not None
+            if statement and _normal_name(name) in inlines and "concession-ok(macro-steering)" not in raw:
+                note = ", ".join(filter(None, [note, "twin of a static inline of the same name"]))
+            if note:
+                out[name] = f"{name} at {rel}:{_line(code, d.start())}: {note}"
+    return out
+
+
+def macro_sites(path, text, root=None, *, index=None) -> list[Site]:
+    """macro-steering at each use, in TEXT, of a macro _macro_index lists (not in #define lines)."""
+    if is_library(path) or is_upstream(path):
+        return []
+    if index is None:
+        index = _macro_index(str(root or Path(__file__).resolve().parent.parent))
+    if not index:
+        return []
+    code = _MACRO_DEF.sub(_blank, strip(text))
+    candidates = [n for n in index if n in code]
+    if not candidates:
+        return []
+    ok = allows(text)
+    out = []
+    for m in re.finditer(r"\b(" + "|".join(map(re.escape, sorted(candidates))) + r")\s*\(", code):
+        line = _line(code, m.start())
+        out.append(Site(line, "macro-steering", "macro-steering" in ok.get(line, {}),
+                        note=index[m[1]], offset=m.start()))
+    return out
+
+
 def helper_sites(path, text, root=None, *, headers=None) -> list[Site]:
     """The helper kinds at each call in PATH (TEXT is its contents), resolving helpers in the unit
     first, then in the project headers it includes (directly or not):
@@ -1470,7 +1607,7 @@ def lint(text: str, path=None, *, single_use=frozenset(), compiler=None, tree=No
                 problems.append(f"{where}: {k} is never the original's C, so no comment excuses it")
             elif k not in EXCUSABLE + WARN:
                 problems.append(f"{where}: unknown concession kind {k!r} (one of {', '.join(EXCUSABLE + WARN)})")
-            elif k in COMPILER and compiler is None or k in TREE + HELPER and tree is None:
+            elif k in COMPILER and compiler is None or k in TREE + HELPER + MACRO and tree is None:
                 pass  # only a compile, or a pass over the tree, can say whether there is one here
             elif k not in used.get(line, set()) | used.get(line + 1, set()):
                 problems.append(f"{where}: concession-ok({k}) has no {k} on this line or the next to excuse")
@@ -1534,6 +1671,8 @@ def main(argv=None) -> int:
         compiled = compiler_sites(rel, text, events=events.get(str(rel), ())) if use_compiler else None
         params = literal_argument_sites(rel, text, root, headers=headers) if use_tree else None
         helpers = helper_sites(rel, text, root, headers=helper_headers) if use_tree else None
+        if use_tree:
+            helpers = helpers + macro_sites(rel, text, root)
         for s in sorted(found + (compiled or []) + (params or []) + (helpers or []), key=lambda s: (s.line, s.kind)) \
                 + ([flags] if flags else []):
             if s.excused or s.kind in TRACKED or (args.kind and s.kind not in args.kind):

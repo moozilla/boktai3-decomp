@@ -69,7 +69,7 @@ except ImportError:  # the project venv has it
         os.execv(str(_VENV), [str(_VENV), *sys.argv])
     sys.exit("readability.py needs pycparser (build/venv: sh tools/setup.sh)")
 
-VERSION = 11 # bump when pass-1 facts change: invalidates the per-file cache
+VERSION = 12 # bump when pass-1 facts change: invalidates the per-file cache
 CACHE = ROOT / "build" / "readability"
 
 # --------------------------------------------------------------------------------------------
@@ -97,6 +97,8 @@ REASONS = {
     "numbered-name": "the function itself is named by an index (UpdateState26Command, KindFiveEntryFour)",
     "numbered-callee": "a called function or global named by an index",
     "goto": "a goto",
+    "case-value": "inside `case K:` of `switch (v)`, v is copied where K is meant (`p->stateFrame = "
+                  "state;` in `case 0:`): the value is a known constant, written as a variable",
     "unparsed": "the parser could not read the function; findings are from tokens only",
     # context: reported, no weight
     "constant-argument": "a constant argument to a small bit helper (the linter's literal-param); "
@@ -104,13 +106,13 @@ REASONS = {
 }
 HARD = ("placeholder-name", "placeholder-field", "raw-offset", "address-name", "steering")
 MINOR = ("parked-constant", "offset-field", "partial-type", "view-cast", "magic-number", "numbered-name",
-         "numbered-callee", "goto", "unparsed")
+         "numbered-callee", "goto", "unparsed", "case-value")
 CONTEXT = ("constant-argument",)
 # Points per site, and the most points one reason gives a function.
 WEIGHT = {"placeholder-name": (2, 6), "placeholder-field": (2, 6), "raw-offset": (3, 6),
           "address-name": (3, 6), "steering": (3, 6), "parked-constant": (2, 4),
           "offset-field": (1, 2), "partial-type": (1, 1), "view-cast": (1, 2), "magic-number": (1, 2),
-          "numbered-name": (2, 2), "numbered-callee": (1, 1), "goto": (1, 3), "unparsed": (1, 1),
+          "numbered-name": (2, 2), "numbered-callee": (1, 1), "goto": (1, 3), "unparsed": (1, 1), "case-value": (1, 2),
           "constant-argument": (0, 0)}
 HARD_AT = 4  # points at which a function is hard
 # The linter's kinds that are parked constants rather than steering a reader must decode.
@@ -491,6 +493,7 @@ class Facts(c_ast.NodeVisitor):
         self.max_depth = 0
         self.unused_used = []
         self.types = []  # (struct tag, line) of declarations and casts
+        self.byte_views = set()  # byte-pointer locals initialized from a member (u8 *d = a->drawable)
 
     def ln(self, node):
         return (node.coord.line if node is not None and node.coord else 0) + self.line0
@@ -551,12 +554,19 @@ class Facts(c_ast.NodeVisitor):
                 self.params.append((p.name, self.ln(p)))
                 self.types.append((_base_and_stars(self.decls[p.name])[0], self.ln(p)))
         self.visit(node.body)
+        self.casts += _parked_reassigned(node.body, self.decls, self.loop_vars, self.ln)
 
     def visit_Decl(self, node):
         if node.name and not isinstance(node.type, c_ast.FuncDecl) and "extern" not in (node.storage or []):
             self.decls[node.name] = type_str(node.type)
             self.locals.append((node.name, self.ln(node)))
             self.types.append((_base_and_stars(self.decls[node.name])[0], self.ln(node)))
+            base, stars = _base_and_stars(self.decls[node.name])
+            init = node.init
+            while isinstance(init, c_ast.Cast):
+                init = init.expr
+            if base in BYTE_TYPES and stars == 1 and isinstance(init, c_ast.StructRef):
+                self.byte_views.add(node.name)
         if node.init is not None:
             self.visit(node.init)
         if isinstance(node.type, (c_ast.Struct, c_ast.Union)):
@@ -592,6 +602,19 @@ class Facts(c_ast.NodeVisitor):
 
     def visit_Switch(self, node):
         role = self.role(node.cond)
+        cond = _unparen(node.cond)
+        if isinstance(cond, c_ast.ID) and cond.name in self.decls and isinstance(node.stmt, c_ast.Compound):
+            for case in node.stmt.block_items or []:
+                if not isinstance(case, c_ast.Case) or not isinstance(case.expr, c_ast.Constant):
+                    continue
+                for n in _walk_ordered(c_ast.Compound(case.stmts or [])):
+                    if isinstance(n, c_ast.Assignment) and isinstance(n.lvalue, c_ast.ID) \
+                            and n.lvalue.name == cond.name:
+                        break  # the variable changes: later copies are not the case value
+                    if isinstance(n, c_ast.Assignment) and n.op == "=" \
+                            and isinstance(_unparen(n.rvalue), c_ast.ID) and n.rvalue.name == cond.name:
+                        self.casts.append(("case-value", self.ln(n),
+                                           f"{cond.name} copied in case {case.expr.value}"))
         for n in _walk(node.stmt):
             if isinstance(n, c_ast.Case):
                 self.note_const(role, n.expr, self.ln(n))
@@ -641,6 +664,10 @@ class Facts(c_ast.NodeVisitor):
                     v = int_value(y.value) if y.type != "char" else None
                     if base in INT_TYPES and stars == 1 and v and not isinstance(c.expr, c_ast.Constant):
                         self.casts.append(("raw-offset", self.ln(node), f"({base} *)... + {y.value}"))
+                # u8 *drawable = actor->drawable; ... drawable + 0x20: the same offset, cast at the declaration
+                if isinstance(c, c_ast.ID) and c.name in self.byte_views and isinstance(y, c_ast.Constant) \
+                        and y.type != "char" and (int_value(y.value) or 0) > 1:
+                    self.casts.append(("raw-offset", self.ln(node), f"{c.name} (a member as bytes) + {y.value}"))
         self.generic_visit(node)
 
     def visit_ArrayRef(self, node):
@@ -703,8 +730,77 @@ class Facts(c_ast.NodeVisitor):
         self.generic_visit(node)
 
 
+def _constant_expr(node) -> bool:
+    """An integer literal or an expression of literals only (`0x80 << 3`, `~8`, `-1`)."""
+    node = _unparen(node)
+    if isinstance(node, c_ast.Constant):
+        return node.type != "string"
+    if isinstance(node, c_ast.UnaryOp) and node.op in ("-", "~"):
+        return _constant_expr(node.expr)
+    if isinstance(node, c_ast.BinaryOp):
+        return _constant_expr(node.left) and _constant_expr(node.right)
+    if isinstance(node, c_ast.Cast):
+        return _constant_expr(node.expr)
+    return False
+
+
+_OPERAND_OPS = {"&", "|", "^", "&=", "|=", "^="}
+
+
+def _parked_reassigned(body, decls, loop_vars, ln):
+    """[('parked-constant', line, detail)] for a scalar local assigned two or more times, always a
+    literal or a literal expression (`mask = 0x100; ... mask = 0x2000000;`), and read only as a
+    bit operand or a call argument: a constant parked in a local, which the linter's
+    literal-local (one assignment) does not see. A flag like `found = 1` read by a condition is
+    not one."""
+    parents = {}
+    stack = [body]
+    while stack:
+        n = stack.pop()
+        for _, child in n.children():
+            parents[id(child)] = n
+            stack.append(child)
+    values, bad, reads, first = {}, set(), {}, {}
+    for n in _walk(body):
+        if isinstance(n, c_ast.Decl) and n.name in decls and n.init is not None:
+            values.setdefault(n.name, []).append(n.init)
+            first[n.name] = min(first.get(n.name, 1 << 30), ln(n))
+        elif isinstance(n, c_ast.Assignment) and isinstance(n.lvalue, c_ast.ID):
+            if n.op == "=":
+                values.setdefault(n.lvalue.name, []).append(n.rvalue)
+                first[n.lvalue.name] = min(first.get(n.lvalue.name, 1 << 30), ln(n))
+            else:
+                bad.add(n.lvalue.name)
+        elif isinstance(n, c_ast.UnaryOp) and isinstance(_unparen(n.expr), c_ast.ID) \
+                and n.op in ("p++", "++", "p--", "--", "&"):
+            bad.add(_unparen(n.expr).name)
+        elif isinstance(n, c_ast.ID):
+            parent = parents.get(id(n))
+            if isinstance(parent, c_ast.Assignment) and parent.lvalue is n:
+                continue
+            ok = isinstance(parent, c_ast.BinaryOp) and parent.op in _OPERAND_OPS \
+                or isinstance(parent, c_ast.Assignment) and parent.op in _OPERAND_OPS and parent.rvalue is n \
+                or isinstance(parent, c_ast.ExprList) and isinstance(parents.get(id(parent)), c_ast.FuncCall)
+            reads.setdefault(n.name, []).append(ok)
+    out = []
+    for name, vals in values.items():
+        t = decls.get(name, "")
+        if name in bad or name in loop_vars or len(vals) < 2 or t not in INT_TYPES:
+            continue
+        if all(_constant_expr(v) for v in vals) and reads.get(name) and all(reads[name]):
+            out.append(("parked-constant", first[name], f"{name} holds only literals ({len(vals)} assignments)"))
+    return out
+
+
 def _unparen(node):
     return node
+
+
+def _walk_ordered(node):
+    """Preorder in source order (_walk is faster and unordered)."""
+    yield node
+    for _, c in node.children():
+        yield from _walk_ordered(c)
 
 
 def _walk(node):
@@ -1162,7 +1258,9 @@ def gather(jobs: int, refresh_lint: bool, quiet: bool = False):
                    + [p for p in (ROOT / "src").rglob("*.h")])
     raw = {p.relative_to(ROOT).as_posix(): p.read_bytes() for p in files}
     hashes = {rel: _sha(b) for rel, b in raw.items()}
-    include_fp = _sha("".join(f"{r}{h}" for r, h in sorted(hashes.items()) if r.endswith(".h")).encode())
+    # the linter's own source is part of the key: a new lint kind reruns it on every file
+    include_fp = _sha("".join(f"{r}{h}" for r, h in sorted(hashes.items()) if r.endswith(".h")).encode()
+                      + (TOOLS / "concessions.py").read_bytes())
     # typedef names from every header and source (cheap regex)
     typedefs = set()
     for rel, b in raw.items():
