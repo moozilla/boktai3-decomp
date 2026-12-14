@@ -22,6 +22,7 @@ SESSION = Path(os.environ.get("STUDIO_SESSION") or Path(__file__).resolve().pare
 LIFETIME = 35
 WAIT = 12
 TIMEOUT = 35
+RELOAD = 10  # how long a call waits for a suspended tab to come back
 OWNERS = ("person", "agent")
 
 
@@ -163,6 +164,11 @@ class Bridge:
     def call(self, key, command):
         with self.lock:
             self._require(self.client, key)
+            if self.suspended:
+                self.lock.wait_for(lambda: not self.suspended or self.client != key, RELOAD)
+                self._require(self.client, key)
+                if self.suspended:
+                    raise BridgeError("No paired game: its tab closed, or is still reloading")
             if self.pending:
                 raise BridgeError("The previous command is still running")
             pending = self.pending = {"id": secrets.token_hex(12), "command": command, "sent": False}
@@ -184,6 +190,13 @@ class Bridge:
             self._disconnect()
             return {}
 
+    def release(self, key):
+        """The local client ends the pairing (studio_session stop)."""
+        with self.lock:
+            self._require(self.client, key)
+            self._disconnect()
+            return {}
+
     def close(self):
         with self.lock:
             self._disconnect()
@@ -199,7 +212,7 @@ class Bridge:
 
 def route(h, local_page):
     op = h.path.rsplit("/", 1)[-1]
-    if op in ("call", "status"):
+    if op in ("call", "status", "release"):
         # The CLI sends a secret, never browser cookies. No cross-origin
         # access, local-page token or arbitrary HTTP method is accepted.
         if (h.headers.get("Host") != f"127.0.0.1:{h.server.server_port}"
@@ -232,6 +245,8 @@ def route(h, local_page):
             response = b.call(key, body["command"])
         elif op == "status":
             response = b.status(key)
+        elif op == "release":
+            response = b.release(key)
         else:
             return h.send(404, {"error": "Unknown agent request"})
         h.send(200, response)

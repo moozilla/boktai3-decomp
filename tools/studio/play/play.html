@@ -447,7 +447,7 @@
   <form method="dialog" class="row"><h2>Connect a local agent</h2><button>Close</button></form>
   <p>An agent running in this checkout can see the game, play, edit actors, recompile scripts, run live JavaScript mods in QuickJS, export an IPS and return to saved frames. Your battery saves stay untouched.</p>
   <p>After connecting, use <strong>Point it out</strong> to number people or places and sketch moves. Tell your agent to read your marks with <code>studio_direction</code>.</p>
-  <p>Give an agent this command for its MCP server. The command also works from the project root in a terminal with a JSON action.</p>
+  <p>Give an agent this command for its MCP server. The command also works from the project root in a terminal with a JSON action. Without this tab the agent opens its own game; pair here to let it drive yours. The pairing survives a reload of this tab.</p>
   <pre><code id="mcp-command">build/venv/bin/python tools/studio/play/mcp_server.py</code></pre>
   <p>Only connect on a computer you trust. Local programs with access to your project can also drive this session. Press a movement key to interrupt play or disconnect here at any time.</p>
   <div class="row"><button id="copy">Copy command</button><button id="allow">Connect this tab</button></div>

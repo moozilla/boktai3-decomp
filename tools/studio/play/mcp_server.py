@@ -2,7 +2,7 @@
 
     build/venv/bin/python tools/studio/play/mcp_server.py
     build/venv/bin/python tools/studio/play/mcp_server.py call '{"action":"view"}'
-    build/venv/bin/python tools/studio/play/mcp_server.py start [SAVE]
+    build/venv/bin/python tools/studio/play/mcp_server.py start [SAVE] | status | stop
 
 The browser supplies all game data and screenshots. The transport exposes
 named game operations only. Installing scripts can change the running game.
@@ -357,6 +357,10 @@ def session_tool(arguments):
         return status()
     session = agent_session()
     if action == "stop":
+        try:
+            request("release", {})
+        except ValueError:
+            pass
         return session.stop()
     if action == "show":
         # The take (save, inputs, script edits) replays in the window, as studio_try_take does.
@@ -452,11 +456,13 @@ def error(request_id, code, text):
 
 def main():
     if len(sys.argv) > 1:
+        # Each CLI call is a new process: keep the headless tab for the next one.
+        os.environ["STUDIO_KEEP_BROWSER"] = "1"
         try:
             if sys.argv[1] == "call" and len(sys.argv) == 3:
                 print(json.dumps(forward(json.loads(sys.argv[2])), ensure_ascii=False))
-            elif sys.argv[1] == "start" and len(sys.argv) <= 3:
-                args = {"action": "start", **({"save": sys.argv[2]} if len(sys.argv) == 3 else {})}
+            elif sys.argv[1] in ("start", "stop", "status") and len(sys.argv) <= 3:
+                args = {"action": sys.argv[1], **({"save": sys.argv[2]} if len(sys.argv) == 3 else {})}
                 print(json.dumps(session_tool(args), ensure_ascii=False))
             else:
                 sys.exit(__doc__)

@@ -55,6 +55,15 @@ class ResumeTests(unittest.TestCase):
             self.host.suspend(self.tab)
             self.assertIn("reloaded", call.result(timeout=3)["error"])
 
+    def test_a_call_to_a_closed_tab_reports_no_game_so_the_agent_can_open_one(self):
+        from unittest import mock
+        self.host.suspend(self.tab)
+        with mock.patch.object(bridge, "RELOAD", .01):
+            with self.assertRaisesRegex(bridge.BridgeError, "^No paired game"):
+                self.host.call(self.client, {"action": "view"})
+        self.host.release(self.client)
+        self.assertFalse(self.path.exists())
+
     def test_an_unresumed_pairing_expires(self):
         self.host.suspend(self.tab)
         self.host.seen = time.monotonic() - bridge.LIFETIME - 1
@@ -170,8 +179,8 @@ class AgentSessionTest(unittest.TestCase):
                 browser.wait_ready(ws)
             finally:
                 ws.s.close()
-            again, _ = mcp.tool("studio_view", image=False)
-            timings["reload the tab, then view"] = round(time.monotonic() - t, 2)
+            timings["reload the tab"] = round(time.monotonic() - t, 2)
+            again, _ = step("view after the reload", "studio_view", image=False)
             self.assertEqual(again["scene"], 6165)
 
             # 2. Load the room: its construction scripts, then the one that places the player at entrance 47.
