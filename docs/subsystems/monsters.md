@@ -1121,8 +1121,8 @@ RISE 15, WITHER 0x10, RETRACT 17, HOLD 0x12, SINK 20, RELEASE 0x15).
 * The held thing is placed every frame at `sIvyGrabOffsets[flip][frame]` from the Ivy.
 * A held **monster** (body mode 4) is drained after 140 frames: its health goes to 0 and it
   runs its group's defeat-burst control.
-* A held **player** (mode ≤ 3) is hit every `interval` frames with `attacks.first[1]` /
-  `attacks.flags[1]`. The player breaks free when down or after more than `escapePresses`
+* A held **player** (mode ≤ 3) is hit every `interval` frames with `attacks.power[1]` /
+  `attacks.attributes[1]`. The player breaks free when down or after more than `escapePresses`
   d-pad presses since the grab (`Ivy_PressesSinceGrab`, counting the player's
   `facingChangeEffects`, which `LinkPlayer_AdvanceActionTick` increments on each d-pad press).
 * The control ends after 180 frames either way; behavior HOLD then runs the release

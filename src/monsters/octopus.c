@@ -130,10 +130,10 @@ void Octopus_ShootAtTarget(struct ChaseActor *actor, s32 frame)
             struct SceneActorChasePlayer *player = target->owner;
             u32 attack, defense, flags, parameter;
             SpriteParticle_SpawnBatch(&actor->base.body.position, 1, 2, 0, 0x154);
-            attack = actor->base.attacks.first[0];
-            defense = actor->base.attacks.second[0];
-            flags = actor->base.attacks.flags[0];
-            parameter = actor->base.attacks.parameter[0];
+            attack = actor->base.attacks.power[0];
+            defense = actor->base.attacks.knockback[0];
+            flags = actor->base.attacks.attributes[0];
+            parameter = actor->base.attacks.invincibilityFrames[0];
             SpriteEffect_SpawnTowardObject(&actor->base.body, &player->target, attack, defense,
                                            flags, parameter);
             Sound_PlaySong(0x1E0);
@@ -481,8 +481,8 @@ void Octopus_UpdateHold(struct ChaseActor *actor, s32 frame)
             }
             {
                 u32 status = Octopus_GetHeldPose(actor);
-                u32 request = actor->base.attacks.first[1];
-                u32 option = actor->base.attacks.flags[1];
+                u32 request = actor->base.attacks.power[1];
+                u32 option = actor->base.attacks.attributes[1];
                 Player_BeginPositionRequest(player, (struct SceneVec *)&position, 0, status, flip,
                                             0, 0, request, option);
             }
@@ -654,8 +654,8 @@ void Octopus_SlamCapturedTarget(struct ChaseActor *actor, s32 frame)
         if (target->mode <= 3) {
             u32 request, option;
             player = target->owner;
-            request = actor->base.attacks.first[2];
-            option = actor->base.attacks.flags[2];
+            request = actor->base.attacks.power[2];
+            option = actor->base.attacks.attributes[2];
             Player_BeginPositionRequest(player, (void *)&actor->base.body.position, 0, 0, 0, 0, 1,
                                         request, option);
             Sound_PlaySong(0xE6);
@@ -1673,11 +1673,11 @@ static inline void OctopusInit_InitializeBody(void *object, u32 *fill)
     if (Script_SeekToKeyword('A')) {
         MonsterInit_SetInitialHealth(actor, MonsterInit_ReadHalfword(0));
         group->halfHealth = MonsterInit_Half(MonsterInit_GetInitialHealth(actor));
-        actor->base.field9E = MonsterInit_ReadByte(0);
+        actor->base.bodyPower = MonsterInit_ReadByte(0);
         actor->base.defense = MonsterInit_ReadByte(0);
         actor->base.contactReward = MonsterInit_ReadByte(0);
-        actor->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        actor->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        actor->base.bodyAttributes = MonsterInit_ReadHalfword(0);
+        actor->base.bodyWeakness = MonsterInit_ReadHalfword(0);
     }
 
     MonsterInit_InitializeHealth(actor, MonsterInit_GetInitialHealth(actor), firstLimit, secondLimit);

@@ -197,13 +197,13 @@ void Lun_UpdateLatched(struct ChaseActor *actor)
     if (Mod(actor->base.frameCounter, lun->drainPeriod) == 0) {
         u32 variant = actor->base.paletteOffset;
         if (variant == LUN_VARIANT_KLOROFOLUN) {
-            u32 first = actor->base.attacks.first[0];
-            u32 second = actor->base.attacks.second[0];
-            u32 flags = actor->base.attacks.flags[0];
+            u32 first = actor->base.attacks.power[0];
+            u32 second = actor->base.attacks.knockback[0];
+            u32 flags = actor->base.attacks.attributes[0];
             PlayerContact_ApplySyntheticContact(gPlayers[0], first, second, 0, variant, flags);
         } else {
             {
-                u32 increment = actor->base.attacks.first[0];
+                u32 increment = actor->base.attacks.power[0];
                 lun->effectBuildup += increment;
             }
             if (lun->effectBuildup > 100) {
@@ -1692,11 +1692,11 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *actor)
 
     if (Script_SeekToKeyword('A')) {
         actor->base.defaultHealth = MonsterInit_ReadHalfword(0);
-        actor->base.field9E = MonsterInit_ReadByte(0);
+        actor->base.bodyPower = MonsterInit_ReadByte(0);
         actor->base.defense = MonsterInit_ReadByte(0);
         actor->base.contactReward = MonsterInit_ReadByte(0);
-        actor->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        actor->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        actor->base.bodyAttributes = MonsterInit_ReadHalfword(0);
+        actor->base.bodyWeakness = MonsterInit_ReadHalfword(0);
     }
 
     initialHealth = MonsterInit_GetInitialHealth(actor);

@@ -477,10 +477,10 @@ void Skeleton_InitColliders(struct ChaseActor *actor)
 void Skeleton_SetForwardAttackProperties(struct ChaseActor *actor, s32 index)
 {
     struct Skeleton *context = actor->base.context;
-    u16 attack = actor->base.attacks.first[index];
-    u16 defense = actor->base.attacks.second[index];
-    u32 flags = actor->base.attacks.flags[index];
-    u16 parameter = actor->base.attacks.parameter[index];
+    u16 attack = actor->base.attacks.power[index];
+    u16 defense = actor->base.attacks.knockback[index];
+    u32 flags = actor->base.attacks.attributes[index];
+    u16 parameter = actor->base.attacks.invincibilityFrames[index];
 
     Collider_SetAttackProperties(&context->attackCollider, attack, defense, 0, flags, parameter);
 }
@@ -2101,10 +2101,10 @@ void Skeleton_ShedBones(struct ChaseActor *actor)
         Skeleton_InitializeCategoryProfile(actor);
         Skeleton_InitVariantMotion(actor);
         {
-            u16 first = actor->base.attacks.first[3];
-            u16 second = actor->base.attacks.second[3];
-            u32 flags = actor->base.attacks.flags[3];
-            u16 parameter = actor->base.attacks.parameter[3];
+            u16 first = actor->base.attacks.power[3];
+            u16 second = actor->base.attacks.knockback[3];
+            u32 flags = actor->base.attacks.attributes[3];
+            u16 parameter = actor->base.attacks.invincibilityFrames[3];
             Collider_SetAttackProperties(&context->attackCollider, first, second, 0, flags,
                                          parameter);
         }
@@ -2347,10 +2347,10 @@ void Skeleton_UpdateHomingBurst(struct ChaseActor *actor, s32 tick)
             heading = (u8)angle;
         {
             u32 power, cost, reaction, parameter;
-            power = actor->base.attacks.first[2];
-            cost = actor->base.attacks.second[2];
-            reaction = actor->base.attacks.flags[2];
-            parameter = actor->base.attacks.parameter[2];
+            power = actor->base.attacks.power[2];
+            cost = actor->base.attacks.knockback[2];
+            reaction = actor->base.attacks.attributes[2];
+            parameter = actor->base.attacks.invincibilityFrames[2];
             MovingSprite_Create(&spawn, heading, power, cost, reaction, parameter, 0x2A);
         }
         Sound_PlaySong(0x3A8);

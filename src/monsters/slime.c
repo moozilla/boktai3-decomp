@@ -1099,12 +1099,12 @@ static inline u16 *Slime_TargetBurstOffset(struct ChaseActor *actor)
 
 static inline u16 *Slime_TargetBurstParameter(struct ChaseActor *actor)
 {
-    return &actor->base.attacks.second[1];
+    return &actor->base.attacks.knockback[1];
 }
 
 static inline u32 *Slime_TargetBurstFlags(struct ChaseActor *actor)
 {
-    return &actor->base.attacks.flags[1];
+    return &actor->base.attacks.attributes[1];
 }
 
 // confidence=low: launches three randomized reaction projectiles toward the current target.
@@ -1124,10 +1124,10 @@ void Slime_EmitTargetedReactionBurst(struct ChaseActor *input)
         struct ContactPosition *position;
         u32 sum, attack, response, bits, parameter;
         sum = *(Slime_TargetBurstPalette(actor)) + *(Slime_TargetBurstOffset(actor));
-        attack = *(&actor->base.attacks.first[1]);
+        attack = *(&actor->base.attacks.power[1]);
         response = *(Slime_TargetBurstParameter(actor));
         bits = *(Slime_TargetBurstFlags(actor)) | variant;
-        parameter = actor->base.attacks.parameter[1];
+        parameter = actor->base.attacks.invincibilityFrames[1];
         position = &actor->base.body.position;
         SpriteProjectile_Create(position, &velocity, 0xB96C, 0xA929, 6, 24, 0, 0, sum, 0, 0, attack,
                                 response, bits, parameter);
@@ -1139,10 +1139,10 @@ void Slime_EmitTargetedReactionBurst(struct ChaseActor *input)
         struct ContactPosition *position;
         u32 sum, attack, response, bits, parameter;
         sum = *(Slime_TargetBurstPalette(actor)) + *(Slime_TargetBurstOffset(actor));
-        attack = actor->base.attacks.first[1];
+        attack = actor->base.attacks.power[1];
         response = *(Slime_TargetBurstParameter(actor));
         bits = *(Slime_TargetBurstFlags(actor)) | variant;
-        parameter = actor->base.attacks.parameter[1];
+        parameter = actor->base.attacks.invincibilityFrames[1];
         position = &actor->base.body.position;
         SpriteProjectile_Create(position, &velocity, 0xB96C, 0xA929, 7, 24, 0, 0, sum, 0, 0, attack,
                                 response, bits, parameter);
@@ -1154,10 +1154,10 @@ void Slime_EmitTargetedReactionBurst(struct ChaseActor *input)
         struct ContactPosition *position;
         u32 sum, attack, response, bits, parameter;
         sum = *(Slime_TargetBurstPalette(actor)) + *(Slime_TargetBurstOffset(actor));
-        attack = actor->base.attacks.first[1];
+        attack = actor->base.attacks.power[1];
         response = *(Slime_TargetBurstParameter(actor));
         bits = *(Slime_TargetBurstFlags(actor)) | variant;
-        parameter = actor->base.attacks.parameter[1];
+        parameter = actor->base.attacks.invincibilityFrames[1];
         position = &actor->base.body.position;
         SpriteProjectile_Create(position, &velocity, 0xB96C, 0xA929, 6, 24, 0, 0, sum, 1, 0, attack,
                                 response, bits, parameter);
@@ -1196,17 +1196,17 @@ static inline u16 *Slime_PaletteOffset(struct ChaseActor *actor)
 
 static inline u16 *Slime_AttackPower(struct ChaseActor *actor)
 {
-    return &actor->base.attacks.first[1];
+    return &actor->base.attacks.power[1];
 }
 
 static inline u16 *Slime_AttackResponse(struct ChaseActor *actor)
 {
-    return &actor->base.attacks.second[1];
+    return &actor->base.attacks.knockback[1];
 }
 
 static inline u32 *Slime_AttackFlags(struct ChaseActor *actor)
 {
-    return &actor->base.attacks.flags[1];
+    return &actor->base.attacks.attributes[1];
 }
 
 static inline struct ContactPosition *Slime_Position(struct ChaseActor *actor)
@@ -1233,7 +1233,7 @@ void Slime_EmitScatteredReactionBurst(struct ChaseActor *input)
         attack = *(Slime_AttackPower(actor));
         response = *(Slime_AttackResponse(actor));
         bits = *(Slime_AttackFlags(actor)) | variant;
-        parameter = *(&actor->base.attacks.parameter[1]);
+        parameter = *(&actor->base.attacks.invincibilityFrames[1]);
         SpriteProjectile_Create((Slime_Position(actor)), &velocity, 0xB96C, 0xA929, 6, 24, 0, 0,
                                 sum, 0, 0, attack, response, bits, parameter);
     }
@@ -1247,7 +1247,7 @@ void Slime_EmitScatteredReactionBurst(struct ChaseActor *input)
         attack = *(Slime_AttackPower(actor));
         response = *(Slime_AttackResponse(actor));
         bits = *(Slime_AttackFlags(actor)) | variant;
-        parameter = actor->base.attacks.parameter[1];
+        parameter = actor->base.attacks.invincibilityFrames[1];
         SpriteProjectile_Create((Slime_Position(actor)), &velocity, 0xB96C, 0xA929, 7, 24, 0, 0,
                                 sum, 0, 0, attack, response, bits, parameter);
     }
@@ -1261,7 +1261,7 @@ void Slime_EmitScatteredReactionBurst(struct ChaseActor *input)
         attack = *(Slime_AttackPower(actor));
         response = *(Slime_AttackResponse(actor));
         bits = *(Slime_AttackFlags(actor)) | variant;
-        parameter = actor->base.attacks.parameter[1];
+        parameter = actor->base.attacks.invincibilityFrames[1];
         SpriteProjectile_Create((Slime_Position(actor)), &velocity, 0xB96C, 0xA929, 6, 24, 0, 0,
                                 sum, 1, 0, attack, response, bits, parameter);
     }
@@ -1501,11 +1501,11 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0, u32 *fill
 
     if (Script_SeekToKeyword(0x41)) {
         MonsterInit_SetInitialHealth(arg0, MonsterInit_ReadHalfword(0));
-        arg0->base.field9E = MonsterInit_ReadByte(0);
+        arg0->base.bodyPower = MonsterInit_ReadByte(0);
         arg0->base.defense = MonsterInit_ReadByte(0);
         arg0->base.contactReward = MonsterInit_ReadByte(0);
-        arg0->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        arg0->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        arg0->base.bodyAttributes = MonsterInit_ReadHalfword(0);
+        arg0->base.bodyWeakness = MonsterInit_ReadHalfword(0);
     }
 
     MonsterInit_InitializeHealth(arg0, MonsterInit_GetInitialHealth(arg0), firstLimit, secondLimit);

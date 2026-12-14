@@ -1468,8 +1468,8 @@ void Mummy_ThrowBombVolley(struct ChaseActor *actor)
         velocity->y = 0;
         velocity->z = Scale(gSineTable[direction & 255] * speed);
         {
-            u32 shot = actor->base.attacks.first[2];
-            u32 category = actor->base.attacks.second[2];
+            u32 shot = actor->base.attacks.power[2];
+            u32 category = actor->base.attacks.knockback[2];
             BouncingBomb_Spawn(&source, &delta, &actor->base.tracking.target->position, shot,
                                category, strength, actor->base.body.id);
         }
@@ -1949,19 +1949,19 @@ static inline void ApplyAttack(struct ChaseActor *actor, struct ContactCollider 
     u32 response;
     u32 flags;
     if (alternate) {
-        damage = actor->base.attacks.first[1];
-        element = actor->base.attacks.second[1];
-        flags = actor->base.attacks.flags[1];
+        damage = actor->base.attacks.power[1];
+        element = actor->base.attacks.knockback[1];
+        flags = actor->base.attacks.attributes[1];
         {
             u32 extra = mask;
             flags |= extra;
         }
-        response = actor->base.attacks.parameter[1];
+        response = actor->base.attacks.invincibilityFrames[1];
     } else {
-        damage = actor->base.attacks.first[0];
-        element = actor->base.attacks.second[0];
-        flags = actor->base.attacks.flags[0];
-        response = actor->base.attacks.parameter[0];
+        damage = actor->base.attacks.power[0];
+        element = actor->base.attacks.knockback[0];
+        flags = actor->base.attacks.attributes[0];
+        response = actor->base.attacks.invincibilityFrames[0];
     }
     Collider_SetAttackProperties(collider, damage, element, 0, flags, response);
 }
@@ -2466,8 +2466,8 @@ void Mummy_SpawnDefeatExplosions(struct ChaseActor *emitter)
     position.y += 0x40;
     switch (emitter->base.paletteOffset) {
         case 0:
-            ExplosionEffect_CreateDelayed(&position, 0, emitter->base.attacks.first[2],
-                                          emitter->base.attacks.second[2], 0, 0);
+            ExplosionEffect_CreateDelayed(&position, 0, emitter->base.attacks.power[2],
+                                          emitter->base.attacks.knockback[2], 0, 0);
             break;
         case 1:
             for (i = 0; i < 2; i++) {
@@ -2475,8 +2475,8 @@ void Mummy_SpawnDefeatExplosions(struct ChaseActor *emitter)
                 position.y += 0x40;
                 position.x += sMummyEffectTwoOffsetsX[i];
                 position.z += sMummyEffectTwoOffsetsZ[i];
-                ExplosionEffect_CreateDelayed(&position, 0, emitter->base.attacks.first[2],
-                                              emitter->base.attacks.second[2], 0,
+                ExplosionEffect_CreateDelayed(&position, 0, emitter->base.attacks.power[2],
+                                              emitter->base.attacks.knockback[2], 0,
                                               sMummyEffectPatternArguments[i]);
             }
             break;
@@ -2486,8 +2486,8 @@ void Mummy_SpawnDefeatExplosions(struct ChaseActor *emitter)
                 position.y += 0x40;
                 position.x += sMummyEffectFourOffsetsX[i];
                 position.z += sMummyEffectFourOffsetsZ[i];
-                ExplosionEffect_CreateDelayed(&position, 0, emitter->base.attacks.first[2],
-                                              emitter->base.attacks.second[2], 0,
+                ExplosionEffect_CreateDelayed(&position, 0, emitter->base.attacks.power[2],
+                                              emitter->base.attacks.knockback[2], 0,
                                               sMummyEffectPatternArguments[i]);
             }
             break;

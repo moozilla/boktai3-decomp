@@ -82,15 +82,19 @@ struct RoomActor {
     u8 unknown99;
     u16 hudLabel; /* keyword 'V' (0xFFFF when absent); the HUD's label parameter (low) */
     s16 health;
-    /* keyword 'A': field9E, the defense, the contact reward, then fieldA2 and fieldA4;
-     * keyword 'X' sets fieldA1 with the experience. field9E, fieldA2 and fieldA4 are the
-     * body collider's power, reaction flags and reward flags (SceneActorCollision_InitBody
-     * passes them to Collider_SetBodyProperties); renaming them touches every monster init. */
-    u8 field9E;
+    /* Keyword 'A': health, bodyPower, defense, contactReward, bodyAttributes, bodyWeakness;
+     * keyword 'X' sets fieldA1 with the experience. SceneActorCollision_InitBody passes the
+     * three body members to Collider_SetBodyProperties (collider power, reactionFlags,
+     * statRewardFlags), which Collision_CalculateDamageResponse reads: a touch of the body
+     * hurts the player with bodyPower and the attribute bits; against a hit on the body the
+     * low six attribute bits are its resistances and the low six weakness bits its
+     * weaknesses (docs/subsystems/scene.md, "Collision"). Measured: a Crow's 'A' gives power
+     * 0, attributes 0x90, weakness 0x20. */
+    u8 bodyPower;
     u8 defense;       /* subtracted from a hit's power */
     u8 contactReward; /* added to the player's contact stat (PlayerStats_AddContactHundredths) */
     u8 fieldA1;       /* passed to Player_RefreshLifeState with hitAttributes */
-    u16 fieldA2, fieldA4;
+    u16 bodyAttributes, bodyWeakness;
     s16 attachmentLimit;   /* +0xA6: signed attachment restart threshold. */
     s16 attachmentRestart; /* keyword 'l'; copied into attachmentTimer when it restarts */
     u16 attachmentTimer;

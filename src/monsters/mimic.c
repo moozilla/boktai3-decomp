@@ -855,11 +855,11 @@ static inline void MimicInit_InitializeBody(void *object, u32 *fill)
     if (Script_SeekToKeyword('A')) {
         MonsterInit_SetInitialHealth(arg0, MonsterInit_ReadHalfword(0));
         group->halfHealth = MonsterInit_Half(MonsterInit_GetInitialHealth(arg0));
-        arg0->base.field9E = MonsterInit_ReadByte(0);
+        arg0->base.bodyPower = MonsterInit_ReadByte(0);
         arg0->base.defense = MonsterInit_ReadByte(0);
         arg0->base.contactReward = MonsterInit_ReadByte(0);
-        arg0->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        arg0->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        arg0->base.bodyAttributes = MonsterInit_ReadHalfword(0);
+        arg0->base.bodyWeakness = MonsterInit_ReadHalfword(0);
     }
 
     MonsterInit_InitializeHealth(arg0, MonsterInit_GetInitialHealth(arg0), firstLimit, secondLimit);

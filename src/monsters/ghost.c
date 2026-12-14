@@ -235,10 +235,10 @@ void Ghost_UpdateDrainControl(struct RoomActor *actor)
     Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
     if (((struct ChaseActor *)actor)->base.paletteOffset == 0) {
         if (Mod(((struct ChaseActor *)actor)->base.frameCounter, body->drainInterval) == 0)
-            Player_SubtractEnergy(gPlayers[0], ((struct ChaseActor *)actor)->base.attacks.first[0]);
+            Player_SubtractEnergy(gPlayers[0], ((struct ChaseActor *)actor)->base.attacks.power[0]);
     } else if (((struct ChaseActor *)actor)->base.paletteOffset == 1) {
         if (Mod(((struct ChaseActor *)actor)->base.frameCounter, body->drainInterval) == 0)
-            Player_SubtractEnergy(gPlayers[0], ((struct ChaseActor *)actor)->base.attacks.first[0]);
+            Player_SubtractEnergy(gPlayers[0], ((struct ChaseActor *)actor)->base.attacks.power[0]);
         if (gPlayers[0])
             Player_StartStatusTimer(gPlayers[0], 1, 900);
     }
@@ -2061,11 +2061,11 @@ static inline void Ghost_InitializeScriptFields(struct ChaseActor *actor)
     actor->base.scriptId = MonsterInit_ReadKeywordHalfword('R', 0);
     if (Script_SeekToKeyword('A')) {
         MonsterInit_SetInitialHealth(actor, MonsterInit_ReadHalfword(0));
-        actor->base.field9E = MonsterInit_ReadByte(0);
+        actor->base.bodyPower = MonsterInit_ReadByte(0);
         actor->base.defense = MonsterInit_ReadByte(0);
         actor->base.contactReward = MonsterInit_ReadByte(0);
-        actor->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        actor->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        actor->base.bodyAttributes = MonsterInit_ReadHalfword(0);
+        actor->base.bodyWeakness = MonsterInit_ReadHalfword(0);
     }
     MonsterInit_InitializeHealth(actor, MonsterInit_GetInitialHealth(actor), first, second);
     if (Script_SeekToKeyword('X')) {

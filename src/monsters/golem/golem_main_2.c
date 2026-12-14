@@ -880,11 +880,11 @@ static inline void GolemInit_InitializeBody(void *object, u32 *fill)
     if (Script_SeekToKeyword(0x41)) {
         MonsterInit_SetInitialHealth(&golem->chase, MonsterInit_ReadHalfword(0));
         group->halfHealth = MonsterInit_Half(MonsterInit_GetInitialHealth(&golem->chase));
-        golem->chase.base.field9E = MonsterInit_ReadByte(0);
+        golem->chase.base.bodyPower = MonsterInit_ReadByte(0);
         golem->chase.base.defense = MonsterInit_ReadByte(0);
         golem->chase.base.contactReward = MonsterInit_ReadByte(0);
-        golem->chase.base.fieldA2 = MonsterInit_ReadHalfword(0);
-        golem->chase.base.fieldA4 = MonsterInit_ReadHalfword(0);
+        golem->chase.base.bodyAttributes = MonsterInit_ReadHalfword(0);
+        golem->chase.base.bodyWeakness = MonsterInit_ReadHalfword(0);
     }
 
     MonsterInit_InitializeHealth(&golem->chase, MonsterInit_GetInitialHealth(&golem->chase),

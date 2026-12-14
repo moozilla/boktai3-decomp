@@ -2117,10 +2117,10 @@ void Dog_UpdateLeapAttack(struct ChaseActor *actor)
         Dog_ClearAttackFlags(actor->base.context, DOG_FLAG_BREATH);
         {
             void *collider = &context->collider;
-            u32 damage = actor->base.attacks.first[1];
-            u32 response = actor->base.attacks.second[1];
-            u32 power = actor->base.attacks.flags[1];
-            u32 extra = actor->base.attacks.parameter[1];
+            u32 damage = actor->base.attacks.power[1];
+            u32 response = actor->base.attacks.knockback[1];
+            u32 power = actor->base.attacks.attributes[1];
+            u32 extra = actor->base.attacks.invincibilityFrames[1];
             Collider_SetAttackProperties(collider, damage, response, 0, power, extra);
         }
         context->retreatCount = 0;
@@ -2155,10 +2155,10 @@ void Dog_UpdateBreathAttack(struct ChaseActor *actor)
         Dog_SetContextFlags(actor->base.context, DOG_FLAG_BREATH);
         {
             void *collider = &context->collider;
-            u32 damage = actor->base.attacks.first[2];
-            u32 response = actor->base.attacks.second[2];
-            u32 power = actor->base.attacks.flags[2];
-            u32 extra = actor->base.attacks.parameter[2];
+            u32 damage = actor->base.attacks.power[2];
+            u32 response = actor->base.attacks.knockback[2];
+            u32 power = actor->base.attacks.attributes[2];
+            u32 extra = actor->base.attacks.invincibilityFrames[2];
             Collider_SetAttackProperties(collider, damage, response, 0, power, extra);
         }
         context->retreatCount = 0;

@@ -368,8 +368,8 @@ void Spider_UpdateShotWindup(struct ChaseActor *actor, s32 frame)
         Sound_PlaySong(0x114);
         if (spider->shotTarget)
             SceneColliderEffect_SpawnAimedSprite(
-                body, spider->shotTarget, actor->base.attacks.first[1],
-                actor->base.attacks.second[1], actor->base.attacks.parameter[1]);
+                body, spider->shotTarget, actor->base.attacks.power[1],
+                actor->base.attacks.knockback[1], actor->base.attacks.invincibilityFrames[1]);
     }
     if (actor->base.restart && frame > 60) {
         ActorStatus_ClearMotionFlags(actor, 0x100);

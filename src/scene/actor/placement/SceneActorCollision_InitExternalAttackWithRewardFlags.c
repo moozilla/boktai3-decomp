@@ -9,10 +9,10 @@ void SceneActorCollision_InitExternalAttackWithRewardFlags(struct ChaseActor *ac
         Collider_Init(collider, actor->base.body.id, flags, 0, 16, size, offset);
     }
     {
-        u16 power = actor->base.attacks.first[index];
-        u16 knockbackPower = actor->base.attacks.second[index];
-        u32 reactionFlags = actor->base.attacks.flags[index];
-        u16 invincibilityFrames = actor->base.attacks.parameter[index];
+        u16 power = actor->base.attacks.power[index];
+        u16 knockbackPower = actor->base.attacks.knockback[index];
+        u32 reactionFlags = actor->base.attacks.attributes[index];
+        u16 invincibilityFrames = actor->base.attacks.invincibilityFrames[index];
         Collider_SetAttackProperties(collider, power, knockbackPower, rewardFlags, reactionFlags,
                                      invincibilityFrames);
     }

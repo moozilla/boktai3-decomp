@@ -408,8 +408,8 @@ void Ivy_UpdateHold(struct ChaseActor *actor, s32 frame)
                 return;
             }
             status = Ivy_GetAnimationStatus(actor);
-            power = actor->base.attacks.first[1];
-            flags = actor->base.attacks.flags[1];
+            power = actor->base.attacks.power[1];
+            flags = actor->base.attacks.attributes[1];
             Player_BeginPositionRequest(player, &position, 0, status, flip, 0, 0, power, flags);
         } else {
             Player_BeginPositionRequest(player, &position, 0, Ivy_GetAnimationStatus(actor), flip,
@@ -1212,11 +1212,11 @@ static inline void IvyInit_InitializeBody(void *object, u32 *fill)
     if (Script_SeekToKeyword(0x41)) {
         MonsterInit_SetInitialHealth(actor, MonsterInit_ReadHalfword(0));
         group->halfHealth = MonsterInit_Half(MonsterInit_GetInitialHealth(actor));
-        actor->base.field9E = MonsterInit_ReadByte(0);
+        actor->base.bodyPower = MonsterInit_ReadByte(0);
         actor->base.defense = MonsterInit_ReadByte(0);
         actor->base.contactReward = MonsterInit_ReadByte(0);
-        actor->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        actor->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        actor->base.bodyAttributes = MonsterInit_ReadHalfword(0);
+        actor->base.bodyWeakness = MonsterInit_ReadHalfword(0);
     }
 
     MonsterInit_InitializeHealth(actor, MonsterInit_GetInitialHealth(actor), firstLimit, secondLimit);

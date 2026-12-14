@@ -733,10 +733,10 @@ void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 static inline void SceneActorCollision_ApplyAttackSlot(struct ChaseActor *actor, s32 slot)
 {
     struct ContactCollider *collider = &actor->base.colliderB;
-    u16 power = actor->base.attacks.first[slot];
-    u16 knockbackPower = actor->base.attacks.second[slot];
-    u32 attributes = actor->base.attacks.flags[slot];
-    u16 invincibilityFrames = actor->base.attacks.parameter[slot];
+    u16 power = actor->base.attacks.power[slot];
+    u16 knockbackPower = actor->base.attacks.knockback[slot];
+    u32 attributes = actor->base.attacks.attributes[slot];
+    u16 invincibilityFrames = actor->base.attacks.invincibilityFrames[slot];
 
     Collider_SetAttackProperties(collider, power, knockbackPower, 0, attributes,
                                  invincibilityFrames);
@@ -1270,11 +1270,11 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0)
 
     if (Script_SeekToKeyword(0x41)) {
         MonsterInit_SetInitialHealth(arg0, MonsterInit_ReadHalfword(0));
-        arg0->base.field9E = MonsterInit_ReadByte(0);
+        arg0->base.bodyPower = MonsterInit_ReadByte(0);
         arg0->base.defense = MonsterInit_ReadByte(0);
         arg0->base.contactReward = MonsterInit_ReadByte(0);
-        arg0->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        arg0->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        arg0->base.bodyAttributes = MonsterInit_ReadHalfword(0);
+        arg0->base.bodyWeakness = MonsterInit_ReadHalfword(0);
     }
 
     MonsterInit_InitializeHealth(arg0, MonsterInit_GetInitialHealth(arg0), firstLimit, secondLimit);
