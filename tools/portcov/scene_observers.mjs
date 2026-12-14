@@ -754,7 +754,7 @@ export const sceneObservers = {
     ...Array.from({ length: 16 }, (_, i) =>
       ({ name: `bat${i}`, task: [8, 0x08043c24], offset: 0x3c + i * 0x16c + 1, bytes: 1, read: 'readUInt8' })),
   ],
-  // The interior Nidhoggr (NidhoggrDuel_Create: list 8, destroy NidhoggrDuel_Destroy
+  // The interior Nidhoggr (NidhoggrDuel_CreateFromScript: list 8, destroy NidhoggrDuel_Destroy
   // 0802BF88): requested (+0xAA), state (+0xAB), action (+0xAE), flags (+0x9C),
   // messageParameter (+0x1A7, scene command 17); gSparkParticlePool (02000168, created by
   // the first SparkParticle_Spawn) and gRandomIndex (03005308) (pilot nidhoggr-duel-body).
@@ -769,7 +769,7 @@ export const sceneObservers = {
   ],
   // The interior Nidhoggr (list 8, destroy NidhoggrDuel_Destroy 0802BF88): health (+0x94),
   // flags (+0x9C; 4 closes the damage collider, 0x40 lets Dark Fang take hold), requested
-  // (+0xAA), state (+0xAB: 5 NidhoggrDuel_UpdateDamageHold, 6 UpdateDamageRecovery), active
+  // (+0xAA), state (+0xAB: 5 NidhoggrDuelMove_Bitten, 6 UpdateDamageRecovery), active
   // (+0xAC, the controller: 1 runs the reaction actions) and action (+0xAE); his burst
   // (NidhoggrDuelBurst_Create: list 8, destroy NidhoggrDuelBurst_Destroy 0804822C) enabled
   // (+0x18) and contactTimer (+0x1A, NidhoggrDuelBurst_OnContact sets 18); the minion pool

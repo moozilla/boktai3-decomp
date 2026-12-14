@@ -1,5 +1,5 @@
 // Probe: the interior Nidhoggr duel (bank 0046). Sword strikes (as nidhoggr-duel) until the
-// boss staggers (state 7, NidhoggrDuel_UpdateStaggerState: all minions die), Dark Trance during
+// boss staggers (state 7, NidhoggrDuelMove_Stagger: all minions die), Dark Trance during
 // the stagger, then Dark Fang. The fang only takes hold while the boss carries flag 0x40
 // (SceneActors_UpdateEffects clears the target entry's disable bit then; the burst clears 0x40).
 import { toward } from '../pilot.mjs';

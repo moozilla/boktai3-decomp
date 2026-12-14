@@ -1,7 +1,7 @@
-#include "global.h"
+#include "bosses/sabata/sabata.h"
 #include "scene/collision/contact_actor.h"
 #include "engine/math/monster_particle_random.h"
-// spawns six random sprite effects fanned around the impact direction; called from Sabata_UpdateImpactSlide
+// spawns six random sprite effects fanned around the impact direction; called from SabataMove_Stagger
 struct SpriteEffectController;
 struct SpriteEffectController *SpriteEffectController_Create(const struct ContactPosition *,
                                                              const struct ContactPosition *, s32,
@@ -15,12 +15,7 @@ static inline s32 Scale(int x)
     return -(-x >> 12);
 }
 
-struct BossScatterEmitter {
-    u8 unknown0[0x54];
-    struct ContactPosition position;
-};
-
-void Sabata_SpawnImpactDebris(struct BossScatterEmitter *p, int direction)
+void Sabata_SpawnImpactDebris(struct Sabata *sabata, int direction)
 {
     union ParticleRandomTableSource randomSource;
     const u16 *table;
@@ -50,7 +45,7 @@ void Sabata_SpawnImpactDebris(struct BossScatterEmitter *p, int direction)
         v->y = 0;
         v->z = Scale((sine[(heading & 255)]) * speed);
         life = (((s32)ParticleRandom_NextSample(table, &gRandomIndex, 1023) >> 4) & 15) + 16;
-        SpriteEffectController_Create(&p->position, &offset, 0x1C1E, 0xD43F, 0, 0, 0x11, 1, 1, 2, 0,
+        SpriteEffectController_Create(&sabata->base.body.position, &offset, 0x1C1E, 0xD43F, 0, 0, 0x11, 1, 1, 2, 0,
                                       life, 0, 0, 0, 0, -4, -4);
     }
 }

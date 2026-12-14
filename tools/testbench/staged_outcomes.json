@@ -5079,8 +5079,8 @@
      "destroy": "0817FDA1",
      "dead": 0,
      "names": [
-      "SceneActor_UpdateUnlessPaused",
-      "SceneActor_DestroyComponents"
+      "Sabata_Update",
+      "Sabata_Destroy"
      ]
     }
    ]

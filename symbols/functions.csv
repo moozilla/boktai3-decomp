@@ -1029,64 +1029,64 @@ addr,name,mode,confidence,source,notes
 08029AA8,NidhoggrDuel_SpawnGridPattern,thumb,low,src-alias,Spawns fixed front contacts and random rear contacts with a pattern selected by target depth
 08029BF4,NidhoggrDuel_SpawnTargetedProjectile,thumb,low,src-alias,
 08029CC0,NidhoggrDuel_OnDamage,thumb,low,src-alias,Damage callback that displays damage numbers and selects hurt or death states
-08029E1C,NidhoggrDuel_ResetAttackAnimationHistory,thumb,low,src-alias,Clears the bitmask tracking previously selected attack animations
-08029E2C,NidhoggrDuel_SelectAttackAnimation,thumb,low,src-alias,Chooses an unused animation from sequences four through seven and resets history when exhausted
-08029EB4,NidhoggrDuel_EmitSpriteParticles,thumb,low,src-alias,Emits two particle bursts with randomized angles counts and speeds
+08029E1C,NidhoggrDuel_ResetAttackAnimations,thumb,low,src-alias,Clears the bitmask tracking previously selected attack animations
+08029E2C,NidhoggrDuel_PickAttackAnimation,thumb,low,src-alias,Chooses an unused animation from sequences four through seven and resets history when exhausted
+08029EB4,NidhoggrDuel_SpawnHitSparks,thumb,low,src-alias,Emits two particle bursts with randomized angles counts and speeds
 08029F64,NidhoggrDuel_RequestLinkedActorState,thumb,low,src-alias,Queues state three for the linked actor once when entering the early timer phase
 08029FB0,NidhoggrDuel_NotifyLinkedActorLatePhase,thumb,low,src-alias,Queues command 92 once when entering the late timer phase; command meaning is tentative
-08029FF8,NidhoggrDuel_UpdateIdle,thumb,low,src-alias,Idle state callback that maintains facing and starts animation sequence two
-0802A0B8,NidhoggrDuel_UpdateGridAttack,thumb,low,src-alias,Updates a grid attack that spawns contacts at tick eight and cycles attack animations
-0802A188,NidhoggrDuel_UpdateElevatedGridAttack,thumb,low,src-alias,Runs a staged attack that raises the display expands orbit contacts spawns a grid pattern and descends
-0802A400,NidhoggrDuel_UpdateTargetedAttack,thumb,low,src-alias,Updates a single attack that invokes a target-position attack helper at tick eight
-0802A4F4,NidhoggrDuel_UpdateDamageHold,thumb,low,src-alias,Damage state callback that starts sequence eight and continually suppresses movement
-0802A53C,NidhoggrDuel_UpdateDamageRecovery,thumb,low,src-alias,Damage recovery callback that starts sequence eight and finishes after twenty ticks when permitted
-0802A5A0,NidhoggrDuel_UpdateStaggerState,thumb,low,src-alias,Damage reaction callback plays animation 8 and clears contact sequences before returning to idle
-0802A63C,NidhoggrDuel_UpdateDeathState,thumb,low,src-alias,Death callback plays animation 10 and runs event scripts before setting event flag 80
-0802A714,NidhoggrDuel_UpdateHiddenState,thumb,low,src-alias,State callback suppresses damage and sets visibility flags before invoking the actor update hook
-0802A758,NidhoggrDuel_UpdateIdleState,thumb,low,src-alias,State callback selects idle animation 2 and clears pending damage while invoking the actor update hook
-0802A7A8,NidhoggrDuel_UpdateAnimationNineState,thumb,low,src-alias,Plays animation 9 and saves position before marking the state complete when playback ends
-0802A82C,NidhoggrDuel_UpdateAnimationElevenState,thumb,low,src-alias,State callback selects animation 11 and clears pending damage before invoking the actor update hook
-0802A87C,NidhoggrDuel_UpdateAlternateIdleState,thumb,low,src-alias,Separate idle callback selects animation 2 and clears pending damage like the primary idle state
-0802A8CC,NidhoggrDuel_UpdateRandomAnimationState,thumb,low,src-alias,Cycles through randomized animations 4 through 7 and finishes after the minimum duration
-0802A958,NidhoggrDuel_UpdateAnimationThreeState,thumb,low,src-alias,Plays animation 3 at speed 8 and completes when playback ends
-0802A9C0,NidhoggrDuel_UpdateFastAnimationThreeState,thumb,low,src-alias,Plays animation 3 at speed 12 and completes when playback ends
-0802AA28,NidhoggrDuel_UpdateTimedHideState,thumb,low,src-alias,Tentatively hides the actor during animation 11 and completes after sixty ticks
-0802AAD4,NidhoggrDuel_RunStateIfUnpaused,thumb,low,src-alias,Runs the scene actor state callback only when global flag 4 is clear
-0802AAF4,NidhoggrDuel_ApplyRequestedState,thumb,low,src-alias,State selection callback installs the requested state handler and resets its entry bookkeeping
+08029FF8,NidhoggrDuelMove_Stand,thumb,low,src-alias,Idle state callback that maintains facing and starts animation sequence two
+0802A0B8,NidhoggrDuelMove_GridAttack,thumb,low,src-alias,Updates a grid attack that spawns contacts at tick eight and cycles attack animations
+0802A188,NidhoggrDuelMove_OrbAttack,thumb,low,src-alias,Runs a staged attack that raises the display expands orbit contacts spawns a grid pattern and descends
+0802A400,NidhoggrDuelMove_Bomb,thumb,low,src-alias,Updates a single attack that invokes a target-position attack helper at tick eight
+0802A4F4,NidhoggrDuelMove_Bitten,thumb,low,src-alias,"Held by Dark Fang (NidhoggrDuel_OnDamage kind 0): hurt sequence 8, flags 12 and 64 each frame; measured in pilot-nidhoggr-duel-burst-bite (rv-boss-sabata-nidhoggr)"
+0802A53C,NidhoggrDuelMove_Released,thumb,low,src-alias,"Dark Fang let go (NidhoggrDuel_OnDamage kind 2): hurt sequence 8, finishes after 20 frames; measured"
+0802A5A0,NidhoggrDuelMove_Stagger,thumb,low,src-alias,Damage reaction callback plays animation 8 and clears contact sequences before returning to idle
+0802A63C,NidhoggrDuelMove_Defeat,thumb,low,src-alias,Death callback plays animation 10 and runs event scripts before setting event flag 80
+0802A714,NidhoggrDuelMove_Hidden,thumb,low,src-alias,State callback suppresses damage and sets visibility flags before invoking the actor update hook
+0802A758,NidhoggrDuelMove_ScriptStand,thumb,low,src-alias,State callback selects idle animation 2 and clears pending damage while invoking the actor update hook
+0802A7A8,NidhoggrDuelMove_Emerge,thumb,low,src-alias,Plays animation 9 and saves position before marking the state complete when playback ends
+0802A82C,NidhoggrDuelMove_Submerged,thumb,low,src-alias,State callback selects animation 11 and clears pending damage before invoking the actor update hook
+0802A87C,NidhoggrDuelMove_ScriptStand2,thumb,low,src-alias,Separate idle callback selects animation 2 and clears pending damage like the primary idle state
+0802A8CC,NidhoggrDuelMove_Feint,thumb,low,src-alias,Cycles through randomized animations 4 through 7 and finishes after the minimum duration
+0802A958,NidhoggrDuelMove_Rise,thumb,low,src-alias,Plays animation 3 at speed 8 and completes when playback ends
+0802A9C0,NidhoggrDuelMove_RiseFast,thumb,low,src-alias,Plays animation 3 at speed 12 and completes when playback ends
+0802AA28,NidhoggrDuelMove_Vanish,thumb,low,src-alias,Tentatively hides the actor during animation 11 and completes after sixty ticks
+0802AAD4,NidhoggrDuel_RunMove,thumb,low,src-alias,Runs the scene actor state callback only when global flag 4 is clear
+0802AAF4,NidhoggrDuel_StartRequestedMove,thumb,low,src-alias,State selection callback installs the requested state handler and resets its entry bookkeeping
 0802AB4C,NidhoggrDuel_ApplyPendingDamage,thumb,low,src-alias,Damage callback subtracts health and displays damage before selecting stagger or death reactions
-0802AD0C,NidhoggrDuel_SelectNextAction,thumb,low,src-alias,Chooses the next action from a pending request and contact effect activity and a counter threshold
-0802ADBC,NidhoggrDuel_ProcessMessages,thumb,low,src-alias,
-0802AFE8,NidhoggrDuel_UpdateStateNineAction,thumb,low,src-alias,Selects state 9 on action entry and consumes the pending trigger while advancing the action timer
-0802B02C,NidhoggrDuel_UpdateIdleAction,thumb,low,src-alias,Selects state 1 on action entry and consumes the pending trigger while advancing the action timer
-0802B070,NidhoggrDuel_UpdateStateElevenAction,thumb,low,src-alias,Selects state 11 on entry and queues action 4 when the state finishes
-0802B0E0,NidhoggrDuel_UpdateStateTwelveAction,thumb,low,src-alias,Selects state 12 on entry and consumes the pending trigger when the state finishes
-0802B130,NidhoggrDuel_UpdateStateThirteenAction,thumb,low,src-alias,Selects state 13 on entry and consumes the pending trigger when the state finishes
-0802B180,NidhoggrDuel_UpdateAnimationFourteen,thumb,low,src-alias,Sets animation 14 on entry then returns to action 4 and consumes the trigger when finished; actor identity tentative
-0802B1F0,NidhoggrDuel_UpdateAnimationFifteen,thumb,low,src-alias,Sets animation 15 on entry and consumes the pending trigger when finished
-0802B240,NidhoggrDuel_UpdateAnimationSixteen,thumb,low,src-alias,Sets animation 16 on entry then returns to action 4 and consumes the trigger when finished
-0802B2B0,NidhoggrDuel_UpdateAnimationSeventeen,thumb,low,src-alias,Sets animation 17 on entry then restarts action group 2 at action 0 and consumes the trigger
-0802B31C,NidhoggrDuel_DispatchSpecialAnimation,thumb,low,src-alias,Dispatches the action index through the nine-entry animation table; special animation role tentative
-0802B338,NidhoggrDuel_TryStartDamageReaction,thumb,low,src-alias,Checks health and reaction flags then selects the death or damage action and reports whether it took control
-0802B3E4,NidhoggrDuel_UpdateWaitAction,thumb,low,src-alias,
-0802B440,NidhoggrDuel_UpdateActionTwo,thumb,low,src-alias,Requests animation 2 and returns to idle with a 60-frame delay when it finishes
-0802B4B8,NidhoggrDuel_UpdateDeathAction,thumb,low,src-alias,Requests animation 3 selected by the death flag then resets the action with a 60-frame delay
-0802B530,NidhoggrDuel_UpdateAttackAction,thumb,low,src-alias,Requests animation 4 then returns to idle using one of two configured delays; attack role tentative
-0802B5C0,NidhoggrDuel_UpdateAnimationFive,thumb,low,src-alias,Consumes the entry flag to request animation 5 and advances the action timer
-0802B5F8,NidhoggrDuel_UpdateRecoveryAction,thumb,low,src-alias,Requests animation 6 then returns to idle with a 30-frame delay; recovery role tentative
-0802B660,NidhoggrDuel_UpdateDamageAction,thumb,low,src-alias,Requests animation 7 and sets a follow-up flag then returns to idle when the damage flag clears
-0802B6D4,NidhoggrDuel_UpdatePassiveAction,thumb,low,src-alias,Clears entry and completion flags on entry and advances the action timer
-0802B6F8,NidhoggrDuel_DispatchNormalAction,thumb,low,src-alias,Dispatches the action index through the four-entry normal-action table
-0802B714,NidhoggrDuel_DispatchReactionAction,thumb,low,src-alias,Dispatches the action index through the table containing recovery and damage actions
-0802B730,NidhoggrDuel_UpdateNormalActions,thumb,low,src-alias,Honors the global pause bit and prioritizes damage reactions before dispatching normal actions
-0802B76C,NidhoggrDuel_UpdateReactionActions,thumb,low,src-alias,Dispatches the reaction action group through its phase table
-0802B788,NidhoggrDuel_UpdateSpecialActions,thumb,low,src-alias,Dispatches the special animation group through its phase table; special role tentative
-0802B7A4,NidhoggrDuel_UpdateActionController,thumb,low,src-alias,Clears the per-update byte at offset A1 then dispatches one of three action groups
-0802B7C8,NidhoggrDuel_UpdateAnimationAndTargets,thumb,low,src-alias,
-0802BAFC,NidhoggrDuel_UpdateCollidersAndPalette,thumb,low,src-alias,
+0802AD0C,NidhoggrDuel_SelectStep,thumb,low,src-alias,Chooses the next action from a pending request and contact effect activity and a counter threshold
+0802ADBC,NidhoggrDuel_DispatchCommands,thumb,low,src-alias,
+0802AFE8,NidhoggrDuelScript_Hide,thumb,low,src-alias,Selects state 9 on action entry and consumes the pending trigger while advancing the action timer
+0802B02C,NidhoggrDuelScript_Turn,thumb,low,src-alias,Selects state 1 on action entry and consumes the pending trigger while advancing the action timer
+0802B070,NidhoggrDuelScript_Emerge,thumb,low,src-alias,Selects state 11 on entry and queues action 4 when the state finishes
+0802B0E0,NidhoggrDuelScript_Submerge,thumb,low,src-alias,Selects state 12 on entry and consumes the pending trigger when the state finishes
+0802B130,NidhoggrDuelScript_Stand,thumb,low,src-alias,Selects state 13 on entry and consumes the pending trigger when the state finishes
+0802B180,NidhoggrDuelScript_Feint,thumb,low,src-alias,Sets animation 14 on entry then returns to action 4 and consumes the trigger when finished; actor identity tentative
+0802B1F0,NidhoggrDuelScript_Rise,thumb,low,src-alias,Sets animation 15 on entry and consumes the pending trigger when finished
+0802B240,NidhoggrDuelScript_RiseFast,thumb,low,src-alias,Sets animation 16 on entry then returns to action 4 and consumes the trigger when finished
+0802B2B0,NidhoggrDuelScript_Vanish,thumb,low,src-alias,Sets animation 17 on entry then restarts action group 2 at action 0 and consumes the trigger
+0802B31C,NidhoggrDuel_RunScriptStep,thumb,low,src-alias,Dispatches the action index through the nine-entry animation table; special animation role tentative
+0802B338,NidhoggrDuel_CheckDefeatOrStagger,thumb,low,src-alias,Checks health and reaction flags then selects the death or damage action and reports whether it took control
+0802B3E4,NidhoggrDuelStep_Wait,thumb,low,src-alias,
+0802B440,NidhoggrDuelStep_GridAttack,thumb,low,src-alias,Requests animation 2 and returns to idle with a 60-frame delay when it finishes
+0802B4B8,NidhoggrDuelStep_OrbAttack,thumb,low,src-alias,Requests animation 3 selected by the death flag then resets the action with a 60-frame delay
+0802B530,NidhoggrDuelStep_Bomb,thumb,low,src-alias,Requests animation 4 then returns to idle using one of two configured delays; attack role tentative
+0802B5C0,NidhoggrDuelReaction_Bitten,thumb,low,src-alias,Reaction step while held by Dark Fang: requests move 5 (bitten) and counts frames
+0802B5F8,NidhoggrDuelReaction_Released,thumb,low,src-alias,"Reaction step after Dark Fang lets go: requests move 6, then back to the wait step"
+0802B660,NidhoggrDuelReaction_Stagger,thumb,low,src-alias,Requests animation 7 and sets a follow-up flag then returns to idle when the damage flag clears
+0802B6D4,NidhoggrDuelReaction_Defeat,thumb,low,src-alias,Clears entry and completion flags on entry and advances the action timer
+0802B6F8,NidhoggrDuel_RunAiStep,thumb,low,src-alias,Dispatches the action index through the four-entry normal-action table
+0802B714,NidhoggrDuel_RunReactionStep,thumb,low,src-alias,Dispatches the action index through the table containing recovery and damage actions
+0802B730,NidhoggrDuel_RunAiMode,thumb,low,src-alias,Honors the global pause bit and prioritizes damage reactions before dispatching normal actions
+0802B76C,NidhoggrDuel_RunReactionMode,thumb,low,src-alias,Dispatches the reaction action group through its phase table
+0802B788,NidhoggrDuel_RunScriptMode,thumb,low,src-alias,Dispatches the special animation group through its phase table; special role tentative
+0802B7A4,NidhoggrDuel_RunController,thumb,low,src-alias,Clears the per-update byte at offset A1 then dispatches one of three action groups
+0802B7C8,NidhoggrDuel_UpdateFrame,thumb,low,src-alias,
+0802BAFC,NidhoggrDuel_UpdatePresentation,thumb,low,src-alias,
 0802BF30,NidhoggrDuel_Update,thumb,low,src-alias,
-0802BF88,NidhoggrDuel_Destroy,thumb,low,src-alias,"task destroy callback (set via Task_SetCallbacks in NidhoggrDuel_Create) that removes the collider, calls NidhoggrDuel_RemoveSprite, and tears down the actor via SceneAct"
-0802BFAC,NidhoggrDuel_Initialize,thumb,low,src-alias,
-0802C620,NidhoggrDuel_Create,thumb,low,src-alias,"creates the grid attack actor task (bails out via SceneActors_GetBySlot if one already exists), wires update/destroy callbacks, runs setup via sub_0802BFAC and"
+0802BF88,NidhoggrDuel_Destroy,thumb,low,src-alias,"task destroy callback (set via Task_SetCallbacks in NidhoggrDuel_CreateFromScript) that removes the collider, calls NidhoggrDuel_RemoveSprite, and tears down the actor via SceneAct"
+0802BFAC,NidhoggrDuel_InitFromScript,thumb,low,src-alias,
+0802C620,NidhoggrDuel_CreateFromScript,thumb,low,src-alias,"creates the grid attack actor task (bails out via SceneActors_GetBySlot if one already exists), wires update/destroy callbacks, runs setup via sub_0802BFAC and"
 0802C678,ActorPool_GetManager,thumb,low,src-alias,Returns the current pool manager pointer (gUnk_020000D8) without creating one.
 0802C684,ActorPool_LinkObject,thumb,low,src-alias,Inserts an object at the head of the manager's intrusive list and assigns its slot from the running serial.
 0802C6C8,ActorPool_UnlinkObject,thumb,low,src-alias,"Removes an object from the manager's doubly-linked list, patching neighbor links or the head."
@@ -6980,113 +6980,113 @@ addr,name,mode,confidence,source,notes
 08179A74,MeterDisplay_UpdateOwnerMeters,thumb,low,src-alias,
 08179B04,FieldHud_UpdateWidgets,thumb,low,src-alias,
 08179B34,FieldHud_InitializeWidgets,thumb,low,src-alias,
-08179B9C,CollisionReaction_RecordImpact,thumb,low,src-alias,
-08179C38,SabataImpact_CopyContact,thumb,low,src-alias,
-08179CFC,SabataImpact_NoOp,thumb,low,cleanup,Empty attack-collider callback; tentative lifecycle role.
+08179B9C,SabataImpact_OnProximityContact,thumb,low,src-alias,
+08179C38,SabataImpact_OnBodyHit,thumb,low,src-alias,
+08179CFC,SabataImpact_OnAttackContact,thumb,low,cleanup,Empty attack-collider callback; tentative lifecycle role.
 08179D00,SabataImpact_InitAttackCollider,thumb,low,src-alias,
 08179D8C,SabataImpact_InitBodyCollider,thumb,low,src-alias,
-08179E24,SabataImpact_InitCollider,thumb,low,src-alias,
-08179EB8,ActorExtension_ResetState,thumb,low,src-alias,
-08179EE4,ActorResource_IsBelowSelectedLimit,thumb,low,src-alias,
-08179F1C,ActorResource_ClampDecrease,thumb,low,src-alias,
-08179F60,SabataImpact_TestForwardPoint,thumb,low,src-alias,
-08179FF8,SceneActors_GetEffectiveTimeStep,thumb,low,src-alias,Returns an override step of four or a conditional game-state time step
-0817A034,SabataImpact_FindNearbyPoint,thumb,low,src-alias,
-0817A0FC,ActorVariation_SelectRandomPair,thumb,low,src-alias,
-0817A16C,ActorMovement_FindQuarterTurnPoint,thumb,low,src-alias,
-0817A234,ActorProperty_GetConstant34,thumb,low,src-alias,
+08179E24,SabataImpact_InitProximityCollider,thumb,low,src-alias,
+08179EB8,Sabata_ClearPendingHit,thumb,low,src-alias,
+08179EE4,Sabata_IsBelowStageHealth,thumb,low,src-alias,
+08179F1C,Sabata_ClampDamageToStage,thumb,low,src-alias,
+08179F60,Sabata_IsPathClearAhead,thumb,low,src-alias,
+08179FF8,Sabata_GetSunlight,thumb,low,src-alias,Returns an override step of four or a conditional game-state time step
+0817A034,Sabata_FindClearPointAround,thumb,low,src-alias,
+0817A0FC,Sabata_PickRandomPathPoint,thumb,low,src-alias,
+0817A16C,Sabata_FindPointBesidePlayer,thumb,low,src-alias,
+0817A234,Sabata_GetPaletteBank,thumb,low,src-alias,
 0817A238,SceneActors_GetDefaultRadius,thumb,low,src-alias,
-0817A23C,ActorMovement_CanReachTarget,thumb,low,src-alias,
-0817A324,SabataPosition_SaveSelectedPoint,thumb,low,src-alias,
-0817A354,SabataPosition_FindTrackedPointInBounds,thumb,low,src-alias,Returns the index of the first tracked point inside the inclusive X and Z bounds or minus one
-0817A3C4,SceneActors_InitConvergingParticles,thumb,low,src-alias,Initializes four effect sprites and clears the converging particle controller
-0817A41C,SceneActors_RemoveConvergingParticles,thumb,low,src-alias,Removes the four effect sprites initialized by the paired particle setup
-0817A43C,SceneActors_UpdateConvergingParticles,thumb,low,src-alias,Moves active particles toward their shared origin and hides them on arrival
-0817A57C,SceneActors_SpawnConvergingParticle,thumb,low,src-alias,Spawns a particle at a random radial offset every fourth call
-0817A6E4,SabataPosition_SetOffsetPoint,thumb,low,src-alias,
-0817A71C,SceneActors_EmitRandomBursts,thumb,low,src-alias,Emits two bursts with randomized direction and particle count and speed
-0817A7C8,SabataPosition_BeginReaction,thumb,low,cleanup,Tentative: selects damage reaction action and facing from reaction kind
-0817A8C8,SabataPosition_TestPath,thumb,low,src-alias,
-0817A900,Sabata_TestPlayerInAttackArea,thumb,low,src-alias,
-0817A918,SabataPosition_TestRandomPointNearPlayer,thumb,low,src-alias,
-0817AA14,Sabata_FindNearbyAttackPosition,thumb,low,src-alias,
-0817AA5C,SceneActors_ConsumePendingSignal,thumb,low,src-alias,Tests and clears the pending byte at offset 0x476
-0817AA7C,Sabata_GetAttackActivity,thumb,low,src-alias,
+0817A23C,Sabata_CanSeePlayer,thumb,low,src-alias,
+0817A324,Sabata_TrackPlayerSighting,thumb,low,src-alias,
+0817A354,Sabata_FindPlayerInBox,thumb,low,src-alias,Returns the index of the first tracked point inside the inclusive X and Z bounds or minus one
+0817A3C4,Sabata_InitChargeParticles,thumb,low,src-alias,Initializes four effect sprites and clears the converging particle controller
+0817A41C,Sabata_RemoveChargeParticles,thumb,low,src-alias,Removes the four effect sprites initialized by the paired particle setup
+0817A43C,Sabata_UpdateChargeParticles,thumb,low,src-alias,Moves active particles toward their shared origin and hides them on arrival
+0817A57C,Sabata_SpawnChargeParticle,thumb,low,src-alias,Spawns a particle at a random radial offset every fourth call
+0817A6E4,Sabata_SetChargePoint,thumb,low,src-alias,
+0817A71C,Sabata_EmitSparks,thumb,low,src-alias,Emits two bursts with randomized direction and particle count and speed
+0817A7C8,Sabata_OnDamage,thumb,low,cleanup,Tentative: selects damage reaction action and facing from reaction kind
+0817A8C8,Sabata_RouteTo,thumb,low,src-alias,
+0817A900,Sabata_RouteToPlayer,thumb,low,src-alias,
+0817A918,Sabata_RouteNearPlayer,thumb,low,src-alias,
+0817AA14,Sabata_FindStimulus,thumb,low,src-alias,
+0817AA5C,Sabata_TakeFrontalContact,thumb,low,src-alias,Tests and clears the pending byte at offset 0x476
+0817AA7C,Sabata_GetHurtKind,thumb,low,src-alias,
 0817AAB8,Sabata_IsHealthDepleted,thumb,low,src-alias,
 0817AAD0,Sabata_ConfigureAttackCollider,thumb,low,src-alias,
-0817AB2C,ActorAttachment_PlayEffect,thumb,low,src-alias,
-0817ABEC,Sabata_SpawnDestructionParticles,thumb,low,src-alias,
-0817ACD0,ActorEffect_SpawnAtAngle,thumb,low,src-alias,
+0817AB2C,Sabata_ShowEmote,thumb,low,src-alias,
+0817ABEC,Sabata_SpawnHitSparks,thumb,low,src-alias,
+0817ACD0,Sabata_PlaceSpinEffect,thumb,low,src-alias,
 0817AD7C,Sabata_SpawnBobbingFormation,thumb,low,src-alias,
 0817AEC8,Sabata_SpawnImpactDebris,thumb,low,src-alias,
-0817AFE8,SceneActors_SetParticleControlMode,thumb,low,src-alias,Stores the byte preceding the particle controller tentatively interpreted as its control mode
-0817AFF4,Sabata_CanStartAttack,thumb,low,src-alias,
+0817AFE8,Sabata_ShakeCamera,thumb,low,src-alias,Stores the byte preceding the particle controller tentatively interpreted as its control mode
+0817AFF4,Sabata_CanBeStaggered,thumb,low,src-alias,
 0817B058,Sabata_TakeReachedTarget,thumb,low,src-alias,
-0817B078,Sabata_ResetAttackSequence,thumb,low,src-alias,
-0817B0B4,Sabata_UpdateSequencePalette,thumb,low,src-alias,
+0817B078,Sabata_ResetPalette,thumb,low,src-alias,
+0817B0B4,Sabata_UpdatePalette,thumb,low,src-alias,
 0817B2DC,Sabata_DispatchCommands,thumb,low,src-alias,
-0817B3EC,ActorEffect_UpdateIdleScript,thumb,low,src-alias,
-0817B4B4,SceneActors_UpdateTransitionToState14,thumb,low,src-alias,Consumes a transition request into state 14 and services the trigger and timer
-0817B504,SceneActors_UpdateTransitionToState15,thumb,low,src-alias,Consumes a transition request into state 15 and services the trigger and timer
-0817B554,SceneActors_UpdateTransitionToState16,thumb,low,src-alias,Consumes a transition request into state 16 and services the trigger and timer
-0817B5A4,SceneActors_DispatchSubtypeHandler,thumb,low,src-alias,Invokes the handler selected by the actor subtype byte at offset 0xAE
-0817B5C0,Sabata_BeginCombatPhase,thumb,low,src-alias,
-0817B5E4,ActorEffect_StepTurn,thumb,low,src-alias,
-0817B694,SabataState_BeginDepletedState,thumb,low,src-alias,
-0817B6F8,SabataState_UpdateDepletedState,thumb,low,src-alias,
-0817B788,SabataState_UpdateRandomAnimation,thumb,low,src-alias,
-0817B8BC,SabataState_UpdateSelectedAnimation,thumb,low,src-alias,
-0817B9EC,SabataState_BeginReverseAnimation,thumb,low,src-alias,
-0817BAA0,SabataState_UpdateRestartableAnimation,thumb,low,src-alias,
-0817BB54,Sabata_UpdateTimedAttackChoice,thumb,low,src-alias,
-0817BC64,Sabata_WaitBeforeRestart,thumb,low,src-alias,
-0817BCD4,Sabata_UpdateTurningAttackChoice,thumb,low,src-alias,
-0817BDB0,Sabata_FollowHazardPath,thumb,low,src-alias,
-0817BF10,Sabata_WaitForAttackActivity,thumb,low,src-alias,
-0817BFA4,SceneActorState_UpdateAnimationRequest,thumb,low,src-alias,
-0817C00C,Sabata_WaitForPendingAttackEvent,thumb,low,src-alias,
-0817C08C,Sabata_UpdateAttackThreshold,thumb,low,src-alias,
-0817C19C,Sabata_ClearCombatEntryTrigger,thumb,low,cleanup,Clears the entry trigger and pending completion byte; tentative.
-0817C1B8,Sabata_WaitForVariantTrigger,thumb,low,cleanup,Waits in state twelve while flag one is present then queues variant fourteen; tentative.
-0817C21C,SabataState_UpdateTrigger,thumb,low,src-alias,
-0817C29C,SabataState_UpdateConditionalTrigger,thumb,low,src-alias,
-0817C318,SabataState_HoldAnimation13,thumb,low,src-alias,
-0817C358,Sabata_UpdateFlaggedRecovery,thumb,low,src-alias,Consumes a pending flag to enter state 11 and increments the state timer; recovery identity is tentative
-0817C390,SceneActorState_WaitForFlagClear,thumb,low,src-alias,
-0817C3F4,Sabata_SelectCombatAction,thumb,low,src-alias,
-0817D530,Sabata_RunVariantCallback,thumb,low,src-alias,Invokes the callback selected by the byte at offset AE
-0817D54C,Sabata_RunGuardedPhaseCallback,thumb,low,src-alias,Dispatches by phase when unpaused and the actor status check permits it
-0817D588,Sabata_RunPhaseEntryCallback,thumb,low,src-alias,Dispatches through a phase-indexed callback table; entry role is tentative
-0817D5A4,Sabata_RunPhaseExitCallback,thumb,low,src-alias,Dispatches through a separate phase-indexed callback table; exit role is tentative
-0817D5C0,Sabata_ResetAndRunPhaseCallback,thumb,low,src-alias,Clears a control field before invoking the phase-selected callback
-0817D5E4,ActorAnimation_UpdateDirectional,thumb,low,src-alias,
-0817D67C,ActorEffect_InitializeOffset,thumb,low,src-alias,
-0817D7AC,Sabata_UpdateRepeatedShot,thumb,low,src-alias,
-0817DA1C,Sabata_UpdatePursuitSpin,thumb,low,src-alias,
-0817DDC8,Sabata_UpdateImpactSlide,thumb,low,src-alias,
-0817DF74,ActorEffect_UpdateTimedSequence,thumb,low,src-alias,
-0817E040,Sabata_UpdateKnockbackLanding,thumb,low,src-alias,
-0817E378,Sabata_UpdateHitJitter,thumb,low,cleanup,Starts the hit animation and short random jitter then invokes the actor callback; tentative.
-0817E424,Sabata_UpdateHitRecoil,thumb,low,cleanup,Decays recoil velocity and advances the settling animation to completion; tentative.
-0817E5B0,Sabata_UpdateRemovalSequence,thumb,low,src-alias,
-0817E6E0,Sabata_UpdateLungeApproach,thumb,low,src-alias,Tentative boss lunge: tracks a destination; checks projected terrain height; and snaps or advances during a sixteen-tick window.
-0817EA70,Sabata_UpdateTimedAnimation,thumb,low,src-alias,
-0817EB34,Sabata_UpdateTimedResponse,thumb,low,src-alias,
-0817EBB4,Sabata_UpdateSummonSpinSequence,thumb,low,src-alias,
-0817EF6C,Sabata_UpdateDelayedFinish,thumb,low,src-alias,
-0817F0AC,Sabata_UpdateChargePaletteSequence,thumb,low,src-alias,
-0817F21C,Sabata_UpdateSongStopTransition,thumb,low,src-alias,
-0817F330,Sabata_UpdateTurnToAlternateDirection,thumb,low,src-alias,
-0817F41C,Sabata_RunUnpausedStateCallback,thumb,low,src-alias,Clears a control field and runs the scene actor state callback when unpaused
-0817F444,Sabata_InitStateDispatch,thumb,low,src-alias,Validates states 1 through 17 and installs the corresponding dispatch entry while resetting state fields
+0817B3EC,SabataScript_Stage,thumb,low,src-alias,
+0817B4B4,SabataScript_Turn,thumb,low,src-alias,Consumes a transition request into state 14 and services the trigger and timer
+0817B504,SabataScript_Charge,thumb,low,src-alias,Consumes a transition request into state 15 and services the trigger and timer
+0817B554,SabataScript_EndCharge,thumb,low,src-alias,Consumes a transition request into state 16 and services the trigger and timer
+0817B5A4,Sabata_RunScriptStep,thumb,low,src-alias,Invokes the handler selected by the actor subtype byte at offset 0xAE
+0817B5C0,Sabata_EndStep,thumb,low,src-alias,
+0817B5E4,Sabata_LookAround,thumb,low,src-alias,
+0817B694,Sabata_CheckDefeat,thumb,low,src-alias,
+0817B6F8,SabataStep_Wait,thumb,low,src-alias,
+0817B788,SabataStep_Patrol,thumb,low,src-alias,
+0817B8BC,SabataStep_Search,thumb,low,src-alias,
+0817B9EC,SabataStep_Retreat,thumb,low,src-alias,
+0817BAA0,SabataStep_Relocate,thumb,low,src-alias,
+0817BB54,SabataStep_Investigate,thumb,low,src-alias,
+0817BC64,SabataStep_Alert,thumb,low,src-alias,
+0817BCD4,SabataStep_LookAround,thumb,low,src-alias,
+0817BDB0,SabataStep_LayHazards,thumb,low,src-alias,
+0817BF10,SabataStep_Frost,thumb,low,src-alias,
+0817BFA4,SabataStep_Summon,thumb,low,src-alias,
+0817C00C,SabataStep_Shoot,thumb,low,src-alias,
+0817C08C,SabataStep_SpinAttack,thumb,low,src-alias,
+0817C19C,Sabata_ClearStepEntry,thumb,low,cleanup,Clears the entry trigger and pending completion byte; tentative.
+0817C1B8,SabataReaction_KnockbackRelocate,thumb,low,cleanup,Waits in state twelve while flag one is present then queues variant fourteen; tentative.
+0817C21C,SabataStep_Stagger,thumb,low,src-alias,
+0817C29C,SabataStep_Dazed,thumb,low,src-alias,
+0817C318,SabataReaction_Defeat,thumb,low,src-alias,
+0817C358,SabataReaction_Bitten,thumb,low,src-alias,Reaction step while held by Dark Fang: requests move 11 (bitten) and counts frames; measured in pilot-sabata-dark-fang
+0817C390,SabataReaction_Knockback,thumb,low,src-alias,
+0817C3F4,Sabata_SelectStep,thumb,low,src-alias,
+0817D530,Sabata_RunReactionStep,thumb,low,src-alias,Invokes the callback selected by the byte at offset AE
+0817D54C,Sabata_RunAiMode,thumb,low,src-alias,Dispatches by phase when unpaused and the actor status check permits it
+0817D588,Sabata_RunReactionMode,thumb,low,src-alias,Dispatches through a phase-indexed callback table; entry role is tentative
+0817D5A4,Sabata_RunScriptMode,thumb,low,src-alias,Dispatches through a separate phase-indexed callback table; exit role is tentative
+0817D5C0,Sabata_RunController,thumb,low,src-alias,Clears a control field before invoking the phase-selected callback
+0817D5E4,SabataMove_Stand,thumb,low,src-alias,
+0817D67C,Sabata_FireProjectile,thumb,low,src-alias,
+0817D7AC,SabataMove_Shoot,thumb,low,src-alias,
+0817DA1C,SabataMove_Spin,thumb,low,src-alias,
+0817DDC8,SabataMove_Stagger,thumb,low,src-alias,
+0817DF74,SabataMove_Dazed,thumb,low,src-alias,
+0817E040,SabataMove_Knockback,thumb,low,src-alias,
+0817E378,SabataMove_Bitten,thumb,low,cleanup,Held by Dark Fang (Sabata_OnDamage kind 0): hit sequence with a short random shake; the drained life is applied later by Sabata_ApplyPendingDamage
+0817E424,SabataMove_HitRecoil,thumb,low,cleanup,Decays recoil velocity and advances the settling animation to completion; tentative.
+0817E5B0,SabataMove_Defeat,thumb,low,src-alias,
+0817E6E0,SabataMove_Dash,thumb,low,src-alias,Tentative boss lunge: tracks a destination; checks projected terrain height; and snaps or advances during a sixteen-tick window.
+0817EA70,SabataMove_Emote,thumb,low,src-alias,
+0817EB34,SabataMove_Emote2,thumb,low,src-alias,
+0817EBB4,SabataMove_Summon,thumb,low,src-alias,
+0817EF6C,SabataMove_Frost,thumb,low,src-alias,
+0817F0AC,SabataMove_Charge,thumb,low,src-alias,
+0817F21C,SabataMove_EndCharge,thumb,low,src-alias,
+0817F330,SabataMove_Turn,thumb,low,src-alias,
+0817F41C,Sabata_RunMove,thumb,low,src-alias,Clears a control field and runs the scene actor state callback when unpaused
+0817F444,Sabata_StartRequestedMove,thumb,low,src-alias,Validates states 1 through 17 and installs the corresponding dispatch entry while resetting state fields
 0817F49C,Sabata_ApplyPendingDamage,thumb,low,src-alias,
 0817F734,Sabata_UpdateFrame,thumb,low,src-alias,
 0817F9C0,Sabata_UpdatePresentation,thumb,low,src-alias,
-0817FD50,SceneActor_UpdateUnlessPaused,thumb,low,src-alias,
-0817FDA0,SceneActor_DestroyComponents,thumb,low,src-alias,
+0817FD50,Sabata_Update,thumb,low,src-alias,
+0817FDA0,Sabata_Destroy,thumb,low,src-alias,
 0817FDE0,Sabata_InitFromScript,thumb,low,src-alias,
 08180380,Sabata_CreateFromScript,thumb,low,src-alias,Returns the existing singleton or creates and initializes its task from script arguments
-081803D8,Sabata_AdvanceStepFromScript,thumb,low,src-alias,
+081803D8,Sabata_ScriptAdvanceStage,thumb,low,src-alias,
 08180488,SceneActorAttachment_MarkContact,thumb,low,src-alias,
 08180490,SceneSpriteCollider_Init,thumb,low,src-alias,
 08180570,SpriteComponent_Update,thumb,low,src-alias,

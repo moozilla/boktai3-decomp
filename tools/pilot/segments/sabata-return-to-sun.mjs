@@ -21,7 +21,7 @@ export default {
     let committed = false;
     for (let i = 0; i < 40; i++) {
       const sabata = boss();
-      if (sabata?.tell === 'Sabata_UpdateLungeApproach' && sabata.phaseFrame >= 2 &&
+      if (sabata?.tell === 'SabataMove_Dash' && sabata.phaseFrame >= 2 &&
           Math.hypot(sabata.x - p.position.x, sabata.z - p.position.z) < 530) {
         committed = true;
         break;
@@ -45,7 +45,7 @@ export default {
       return a && a.z >= q.z && Math.hypot(a.x - q.x, a.z - q.z) < distance &&
         tells.includes(a.tell);
     };
-    const pursuit = ['Sabata_UpdateLungeApproach', 'Sabata_UpdatePursuitSpin'];
+    const pursuit = ['SabataMove_Dash', 'SabataMove_Spin'];
 
     yield* p.wait(120);
     p.caption('Step out toward the center to restart the pursuit');
@@ -57,7 +57,7 @@ export default {
     yield* p.wait(169);
     p.caption('Close the gap while he waits south of the light');
     if (!(yield* center(2260)) ||
-        !(yield* p.until(() => closeAttack(490, [...pursuit, 'Sabata_UpdateRepeatedShot']), 200))) return false;
+        !(yield* p.until(() => closeAttack(490, [...pursuit, 'SabataMove_Shoot']), 200))) return false;
     p.caption('Back into the light when he starts the approach');
     if (!(yield* center(1688)) || !(yield* p.until(() => boss()?.life <= life - 250, 160))) return false;
     yield* p.wait(24);

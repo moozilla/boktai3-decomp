@@ -5,9 +5,9 @@ import { fangOptions, transformWhenSafe } from '../tactics/dark-trance.mjs';
 const type = 135789984;
 
 // Bank 0033 opens with a full trance gauge. As Black Django, Dark Fang bites
-// reach Sabata's scene-actor damage callback (SabataPosition_BeginReaction):
+// reach Sabata's scene-actor damage callback (Sabata_OnDamage):
 // the hit jitter, the flagged recovery and its flag wait. Sabata then keeps
-// out of reach (Sabata_UpdateTurnToAlternateDirection) until the sunlight phases, so the take closes
+// out of reach (SabataMove_Turn) until the sunlight phases, so the take closes
 // after the two bite sequences with Django clear of his reply.
 export default {
   id: 'sabata-dark-fang',

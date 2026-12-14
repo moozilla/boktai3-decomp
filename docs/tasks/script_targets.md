@@ -21,7 +21,7 @@ handlers; their callees are found through `bl` calls and Thumb function pointers
 | 3 | `0815A838` | 52 | `ScriptActor_GetActiveSceneMode` | registry 0E15 |  |
 | 2 | `0810067C` | 700 | `FloorSwitch_Create` | registry AB8E |  |
 | 2 | `08103B94` | 136 | `MovingPlatformActor_SetMoveModeFromScript` | registry 7E33 |  |
-| 2 | `081803D8` | 176 | `Sabata_AdvanceStepFromScript` | registry 4EC9 |  |
+| 2 | `081803D8` | 176 | `Sabata_ScriptAdvanceStage` | registry 4EC9 |  |
 | 2 | `0820A5CC` | 1392 | `sub_0820A5CC` | registry 056E |  |
 | 1 | `0806F5C0` | 412 | `SceneEffectSchedule_AddFromScript` | registry FD6B |  |
 | 1 | `08072854` | 752 | `sub_08072854` | registry 1E97 |  |

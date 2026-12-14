@@ -7,13 +7,13 @@ import { untilControl } from '../story.mjs';
 // (1152, 768, 2304) and slot 4864 calls proc slot 1150, whose case for gs[0x5AC] = 4
 // schedules two scene-command packets to it (DDD0 -n 0x917F -k 4):
 // * after 60 frames command 17 with 1 (messageParameter: while locked, every 16 frames
-//   NidhoggrDuel_UpdateAnimationAndTargets calls NidhoggrDuel_EmitSpriteParticles, two
+//   NidhoggrDuel_UpdateFrame calls NidhoggrDuel_SpawnHitSparks, two
 //   SparkParticle_Spawn bursts) and command 18 (special action 8,
-//   NidhoggrDuel_UpdateAnimationSeventeen, which requests state 17,
-//   NidhoggrDuel_UpdateTimedHideState: animation 11, the sprite blinks out);
+//   NidhoggrDuelScript_Vanish, which requests state 17,
+//   NidhoggrDuelMove_Vanish: animation 11, the sprite blinks out);
 // * 186 frames later command 17 with 0 and command 0 (special action 0,
-//   NidhoggrDuel_UpdateStateNineAction, which requests state 9,
-//   NidhoggrDuel_UpdateHiddenState).
+//   NidhoggrDuelScript_Hide, which requests state 9,
+//   NidhoggrDuelMove_Hidden).
 // The story moves to 146.
 // Reviewed: observer nidhoggr-body-v1 at the start, at the first input poll that sees the
 // body in state 17 and the first that sees state 9 (each with a poll 10 frames later), and after control

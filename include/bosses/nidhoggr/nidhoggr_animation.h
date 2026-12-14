@@ -19,6 +19,32 @@
  * (confidence=low); several short byte/word fields, and most of the suspended-object
  * and terrain-cell sub-regions, are still guesses. */
 
+/* `mode`: index into gNidhoggrBehaviorCallbacks, set only by Nidhoggr_SetBehavior.
+ * The full battle (pilot-nidhoggr-full-battle) runs WAITING, ENTRANCE, FIRST_PARTS,
+ * SECOND_PHASE_TRANSITION, SECOND_PARTS, SLOW_RETURN, TIMED_ATTACK, LEFTWARD_RETREAT,
+ * DEPARTURE. Nothing selects RETREAT, EFFECT_ATTACK_8 or EFFECT_ATTACK_9 (BUGS D45). */
+enum NidhoggrBehavior {
+    NIDHOGGR_BEHAVIOR_WAITING,                 /* Nidhoggr_InitWaitingPose */
+    NIDHOGGR_BEHAVIOR_ENTRANCE,                /* Nidhoggr_UpdateEntrance */
+    NIDHOGGR_BEHAVIOR_FIRST_PARTS,             /* Nidhoggr_UpdateFirstPartPhase: five parts */
+    NIDHOGGR_BEHAVIOR_SECOND_PHASE_TRANSITION, /* Nidhoggr_UpdateSecondPhaseTransition */
+    NIDHOGGR_BEHAVIOR_SECOND_PARTS,            /* Nidhoggr_UpdateSecondPartPhase: nine parts */
+    NIDHOGGR_BEHAVIOR_SLOW_RETURN,             /* Nidhoggr_UpdateSlowReturn */
+    NIDHOGGR_BEHAVIOR_TIMED_ATTACK,            /* Nidhoggr_UpdateTimedAttackSequence: the two groups */
+    NIDHOGGR_BEHAVIOR_RETREAT,                 /* Nidhoggr_UpdateRetreat: never selected */
+    NIDHOGGR_BEHAVIOR_EFFECT_ATTACK_8,         /* Nidhoggr_UpdateEffectAttack: never selected */
+    NIDHOGGR_BEHAVIOR_EFFECT_ATTACK_9,         /* Nidhoggr_UpdateEffectAttack: never selected */
+    NIDHOGGR_BEHAVIOR_EFFECT_ATTACK,           /* Nidhoggr_UpdateEffectAttack */
+    NIDHOGGR_BEHAVIOR_FAST_RETURN,             /* Nidhoggr_UpdateFastReturn */
+    NIDHOGGR_BEHAVIOR_LEFTWARD_RETREAT,        /* Nidhoggr_UpdateLeftwardRetreat: life gone */
+    NIDHOGGR_BEHAVIOR_OFFSCREEN,               /* Nidhoggr_InitOffscreenPose */
+    NIDHOGGR_BEHAVIOR_DESCENDING_EXIT,         /* Nidhoggr_UpdateDescendingExit */
+    NIDHOGGR_BEHAVIOR_RIGHTWARD_PASS,          /* Nidhoggr_UpdateRightwardPass */
+    NIDHOGGR_BEHAVIOR_LEFTWARD_EXIT,           /* Nidhoggr_UpdateLeftwardExit */
+    NIDHOGGR_BEHAVIOR_DEPARTURE,               /* Nidhoggr_UpdateDepartureTransition */
+    NIDHOGGR_BEHAVIOR_ARRIVAL,                 /* Nidhoggr_UpdateArrival */
+};
+
 /* Part animation state indexes into the dispatcher table at 0824F364. */
 enum NidhoggrPartAnimation {
     NIDHOGGR_PART_ANIM_NONE = 0,
@@ -91,7 +117,10 @@ struct Nidhoggr {
     u8 state;  /* 0x724A: sub-state within the current behavior */
     u8 bgMode; /* 0x724B: Nidhoggr_SetBackgroundMode's current mode */
     u8 flags[9];        /* 0x724C: per-part misc flags (meaning mostly unconfirmed) */
-    u8 dead[9];         /* 0x7255: per-part defeated latch */
+    /* 0x7255: each part's attack sequence (Nidhoggr_UpdatePartSequences): 0 idle, 1 reveal, then
+     * fire and hold steps, 8-9 hide. Destroying the part resets it to 0. Measured
+     * (pilot-nidhoggr-full-battle): steps 2-9 run while the part keeps its hp. */
+    u8 partSequence[9];
     u8 shuffleCursor;   /* 0x725E: Nidhoggr_GetNextShuffledPart index */
     u8 shuffleOrder[9]; /* 0x725F */
     u8 unknown7268[0x7268 - 0x7268];

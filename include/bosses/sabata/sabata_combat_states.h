@@ -12,9 +12,9 @@ void Path_GetPointPositionById(void *, int, int);
 
 void AnimatedHazard_CreateProximity(void *, int, int, int);
 
-void ActorMovement_FindQuarterTurnPoint(struct Sabata *,
+void Sabata_FindPointBesidePlayer(struct Sabata *,
                                         struct ContactPosition *);
 
-void ActorExtension_ResetState(struct Sabata *);
+void Sabata_ClearPendingHit(struct Sabata *);
 
 #endif

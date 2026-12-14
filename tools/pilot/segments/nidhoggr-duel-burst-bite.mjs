@@ -4,7 +4,7 @@ import { toward } from '../pilot.mjs';
 // Bank 0046 (scene 4915, story 144) on the unchanged battery: the interior Nidhoggr duel, but
 // Django lets the first grid attack raise its minions, strikes the burst they raise, cuts the
 // minions down until it breaks, then turns Black Django and bites.
-// * NidhoggrDuel_UpdateCollidersAndPalette: while more minions are active than
+// * NidhoggrDuel_UpdatePresentation: while more minions are active than
 //   contactCountLimit (2) the burst (NidhoggrDuelBurst) is up, the boss's flags carry 4 (damage
 //   collider closed) and lose 0x40. A sword swing into the burst's collider runs
 //   NidhoggrDuelBurst_OnContact (contactTimer 18, its flicker). When the minions fall to the
@@ -16,8 +16,8 @@ import { toward } from '../pilot.mjs';
 //   Player_UpdateGrabMotion phase 1). With the burst down the boss carries 0x40 again until
 //   the next grid attack's minions appear, long enough for the 60-frame trance and a bite:
 //   SceneActors_ApplyDamage -> NidhoggrDuel_OnDamage kind 0 (reaction action 0, state 5
-//   NidhoggrDuel_UpdateDamageHold), and at the release kind 2 (reaction action 1, state 6
-//   NidhoggrDuel_UpdateDamageRecovery).
+//   NidhoggrDuelMove_Bitten), and at the release kind 2 (reaction action 1, state 6
+//   NidhoggrDuelMove_Released).
 // * The lookahead keeps Django clear throughout; the burst strike and the trance and bite are
 //   each a trial played only when it works with no damage.
 // Reviewed: observer nidhoggr-burst-v1 at the start, at the first input poll that sees the

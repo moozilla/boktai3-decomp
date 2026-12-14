@@ -1,7 +1,7 @@
 // Keep just beyond the first orbit, then step north as the thrown orb
 // clears the northeast landing. The farther south tile catches its blast.
 export function* evadeFirstOrbRing(p, boss, start) {
-  const summon = 'Sabata_UpdateSummonSpinSequence';
+  const summon = 'SabataMove_Summon';
   while (p.frame < start + 680) {
     if (p.observe().dialogue.open) {
       yield* p.tap('a', 8);

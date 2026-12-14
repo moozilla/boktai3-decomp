@@ -63,10 +63,10 @@ a real console.
 | N12 | `BgGfx_LoadTilemap`, `FloorTrapPool_FindByName` | 08216584 | BIOS word used as pointer | staged only | none |
 | N13 | `TutorialOtenko_BeginFadeAnimation` | 081E51A4 | NULL script cursor | staged only | none |
 | N14 | `PaletteTransition_UpdateChainWave` | 081D3C90 | out-of-range read | unknown | none: the GBA reads zeros |
-| N15 | `NidhoggrDuel_ApplyRequestedState` | 0802AAF4 | out-of-range table bound (18 admitted, 18 entries) | no | none |
+| N15 | `NidhoggrDuel_StartRequestedMove` | 0802AAF4 | out-of-range table bound (18 admitted, 18 entries) | no | none |
 | N16 | `Count_StartRequestedMove` | 080283BC | out-of-range table bound (40 admitted, 40 entries) | no (inferred) | none |
 | N17 | `Count_InitFromScript`, `Count_UpdateFrame`, `Sabata_InitFromScript` | 08028F78 | overlapping target slots and out-of-range writes | no (shipped count is 1) | none |
-| N18 | `Sabata_InitStateDispatch` | 0817F444 | out-of-range table bound (17 admitted, 17 entries) | no (inferred) | none |
+| N18 | `Sabata_StartRequestedMove` | 0817F444 | out-of-range table bound (17 admitted, 17 entries) | no (inferred) | none |
 | N19 | `Hresvelgr_ApplyRequestedAction` | 081A1EA4 | out-of-range table bound (39 admitted, 39 entries) | no (inferred) | none in shipped play |
 | N20 | `Ratatosk_InitRequestedState` | 081F63D0 | out-of-range table bound (37 admitted, 37 entries) | no (inferred) | none in shipped play |
 | N21 | `PuzzleBlock_Update` | 08005498 | break-effect table has 5 entries for 7 object types | no (inferred) | none in shipped play (a call to an unmapped address if reached) |
@@ -110,7 +110,7 @@ a real console.
 | D24 | `SceneCommands_CreateOrbitingParticles`, `SceneCommands_FadePalette` | 08020FE4 | unused screen commands 2 and 4 (candidate, not counted) | no (inferred) | none |
 | D25 | `FloatingEffect_RiseAndShrink` | 08016B78 | unreachable state in single-player play (candidate, not counted) | no in single-player; link play unknown | none |
 | D26 | `ImpactParticleGroup_UpdateFrozen` | 08014330 | paused branch of a list-10 task (candidate, not counted) | unknown (a same-pass pause not ruled out) | none |
-| D27 | `NidhoggrDuel_UpdateIdleState` and 9 more | 0802A758 | unused NidhoggrDuel scene commands 1, 10, 30-32 and `-D 0` (candidate, not counted) | no (inferred) | none |
+| D27 | `NidhoggrDuelMove_ScriptStand` and 9 more | 0802A758 | unused NidhoggrDuel scene commands 1, 10, 30-32 and `-D 0` (candidate, not counted) | no (inferred) | none |
 | D28 | `NidhoggrDuelMinion_UpdateInactive` | 08045F44 | dead table entry (minion state 0 never dispatched) | no | none |
 | D29 | `StagedEffect_WaitForScript`, `StagedEffect_CheckScriptCompletion` | 0804D910 | unused staged effect `-O` script wait | no | none |
 | D30 | `TetherActor_BeginKindFourStateTen` and 3 more | 0804A0A4 | unused coffin kind 4 (warp-circle display states 9 and 10) and the no-`-k` default | no | none |
@@ -132,6 +132,7 @@ a real console.
 | D46 | `Nidhoggr_UpdatePartAnimation1E` and 3 more | 08192C18 | unused Nidhoggr part states 0x28, 0x29, 0x30, 0x31 | no | none |
 | D47 | `Nidhoggr_ApplyPartDamage` | 08193D34 | the parts' grab callback: every part target keeps flag bit 0, which the grab finders skip | no (candidate) | none |
 | D48 | `StoryCharacter_ProcessDirectionMessages` | 081C6780 | debug leftover: pressing B sends the character walking to a random point in a fixed 1024-unit square | no (from the code only: its only creator is script key BD3D, which no shipped script uses) | none in shipped play |
+| D49 | `SabataMove_HitRecoil` | 0817E424 | an unused Sabata move (one of D3's never-called functions) | no | none |
 | L1 | `SunClock_TickFrame` | 08228848 | logic (calendar carry) | yes (verified) | none seen: lasts one frame |
 | L2 | `Hresvelgr_PlayNearestPointTravel` | 081A0B20 | call with a missing argument | yes (inferred) | none |
 | L3 | `SceneStimulus_FindExclusionRegionSlot` | 0822B9E4 | logic (slot 0 reads as found) | unknown (shipped scripts add one id at a time) | none known |
@@ -146,7 +147,7 @@ a real console.
 | L13 | `Spider_SelectRouteEntryAwayFromTarget`, `Vorn_SelectRouteAwayFromTarget` | 080A4798 | skipping the current waypoint stalls the route scan | yes (verified, `pilot-continuous`) | none known |
 | L14 | `Golem_UpdateChargeWindup` | 080C6F58 | charge dust reuses the X component for Z | yes (inferred from an ordinary replay and control dispatch) | none: cosmetic |
 | L15 | `SceneActorControl_SelectBehaviorByTargetAngle` | 080B6BA8 | target bearing doubles as the Skeleton's attack angle limit | yes (verified, `pilot-continuous`) | none known |
-| L16 | `Sabata_UpdateHitJitter`, `Sabata_UpdatePresentation` | 0817E378 | the hit state and presentation both decrement one timer | yes (inferred from `pilot-sabata-dark-fang` and the call order) | none: visual timing |
+| L16 | `SabataMove_Bitten`, `Sabata_UpdatePresentation` | 0817E378 | the hit state and presentation both decrement one timer | yes (inferred from `pilot-sabata-dark-fang` and the call order) | none: visual timing |
 | L17 | `ActorMarker_InitMovingSprite` | 081811F0 | a defeat marker's upward velocity goes to a different particle | yes (verified, `pilot-continuous`) | none: cosmetic |
 | L18 | `Nidhoggr_CreateCutscene` | 08197890 | all three initial camera coordinates are stored in X | no (the shipped spawn omits the coordinates) | none in shipped play |
 | L19 | `Nidhoggr_UpdateOneShotAnimation15` | 0819272C | a flyby effect uses the other row's foreground sequence | yes (verified, `pilot-nidhoggr-deck-flyby` inputs) | none: cosmetic |
@@ -482,12 +483,12 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   handler table (`.data` near 086126xx); not measured. **Potential.** None on the GBA. A port with another data layout reads whatever
   follows the table; `#ifdef UBFIX` uses (0, 0).
 
-### N15. `NidhoggrDuel_ApplyRequestedState` (0802AAF4): the bound admits state 18
+### N15. `NidhoggrDuel_StartRequestedMove` (0802AAF4): the bound admits state 18
 
 * **Code.** It rejects `requested` 0 and anything above 18, then installs
-  `sNidhoggrDuelRequestedStateHandlers[requested]`, a table of 18 entries (0-17, `.rodata`
+  `sNidhoggrDuelMoves[requested]`, a table of 18 entries (0-17, `.rodata`
   08604FA8). State 18 would read the word after the table, 08604FF0, the first entry of
-  `sNidhoggrDuelSpecialAnimationHandlers` (`NidhoggrDuel_UpdateStateNineAction`), and run that
+  `sNidhoggrDuelScriptSteps` (`NidhoggrDuelScript_Hide`), and run that
   action handler as a state handler.
 * **Reachable.** No: every writer of `requested` (the inline request helper and the direct
   stores in duel.c) passes a constant from 1 to 17. **Potential.** None.
@@ -524,7 +525,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Potential and port.** None with shipped scripts. A port can restrict the count to one.
   Supporting more requires separate storage for each player's pointer, position and
   target metrics.
-* **Related.** `NidhoggrDuel_Initialize` (0802BFAC) in `src/bosses/nidhoggr/duel.c`
+* **Related.** `NidhoggrDuel_InitFromScript` (0802BFAC) in `src/bosses/nidhoggr/duel.c`
   indexes the player and position arrays separately, but they start one word apart,
   at the same +0x10C and +0x110 offsets. With count 2, the second player overwrites
   the first position there as well. The four shipped `chara 917F` placements omit
@@ -544,9 +545,9 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   C077 combat spawns in procedures 6409 and 12942 specify `-P 1`.
   Procedure 1681's cutscene spawn uses the default of one.
 
-### N18. `Sabata_InitStateDispatch` (0817F444): the state bound admits index 17
+### N18. `Sabata_StartRequestedMove` (0817F444): the state bound admits index 17
 
-* **Code.** `src/bosses/sabata/Sabata_InitStateDispatch.c` tests
+* **Code.** `src/bosses/sabata/Sabata_StartRequestedMove.c` tests
   `(u8)(state - 1) > 16` before loading `table[state]`. The table has
   indices 0–16, including the unused slot zero. The guard also accepts 17.
 * **GBA (ROM bytes and instruction check).** The bounds check at +0x10
@@ -1349,18 +1350,18 @@ found zero route and fragment callbacks, distinct state tables for the other eff
 and item and bee callbacks for loot deposits. The group remains a **candidate** while the
 other list-10 callback edges are open. See the [runner audit](../notes/cx-step_2026-12-10.md#same-pass-pause-in-task-list-10).
 
-### D27. `NidhoggrDuel_UpdateIdleState` (0802A758) and nine more: NidhoggrDuel handlers nothing selects
+### D27. `NidhoggrDuelMove_ScriptStand` (0802A758) and nine more: NidhoggrDuel handlers nothing selects
 
-The interior Nidhoggr's special actions come from `sNidhoggrDuelSpecialAnimationHandlers`
-(08604FF0) by `action`, which `NidhoggrDuel_ProcessMessages` sets from a scene command (0 -> 0,
+The interior Nidhoggr's script steps come from `sNidhoggrDuelScriptSteps`
+(08604FF0) by `base.actionPhase` in script mode, which `NidhoggrDuel_DispatchCommands` sets from a scene command (0 -> 0,
 1 -> 1, 10 -> 2, 11 -> 3, 29 -> 4, 30 -> 5, 31 -> 6, 32 -> 7, 18 -> 8) and
-`NidhoggrDuel_Initialize` from `-D` for a locked actor (0 -> 1 with state 10, 1 -> 0, 2 -> 4,
-3 -> 3). Actions 1 (`NidhoggrDuel_UpdateIdleAction`), 2 (`NidhoggrDuel_UpdateStateElevenAction`),
-5, 6 and 7 (`NidhoggrDuel_UpdateAnimationFourteen`, `Fifteen`, `Sixteen`) need commands 1, 10, 30,
-31 or 32; states 11 (`NidhoggrDuel_UpdateAnimationNineState`) and 14-16
-(`NidhoggrDuel_UpdateRandomAnimationState`, `UpdateAnimationThreeState`,
-`UpdateFastAnimationThreeState`) are requested only by actions 2, 5, 6 and 7; state 10
-(`NidhoggrDuel_UpdateIdleState`) only by `-D 0` on a locked actor. The actor's receiver is
+`NidhoggrDuel_InitFromScript` from `-D` for a locked actor (0 -> 1 with move 10, 1 -> 0, 2 -> 4,
+3 -> 3). Steps 1 (`NidhoggrDuelScript_Turn`), 2 (`NidhoggrDuelScript_Emerge`),
+5, 6 and 7 (`NidhoggrDuelScript_Feint`, `_Rise`, `_RiseFast`) need commands 1, 10, 30,
+31 or 32; moves 11 (`NidhoggrDuelMove_Emerge`) and 14-16
+(`NidhoggrDuelMove_Feint`, `NidhoggrDuelMove_Rise`,
+`NidhoggrDuelMove_RiseFast`) are requested only by steps 2, 5, 6 and 7; move 10
+(`NidhoggrDuelMove_ScriptStand`) only by `-D 0` on a locked actor. The actor's receiver is
 (its `chara` name, kind 4). The scripts place four (`chara 917F 917F`, procedures 4339,
 4862, 4918, 6425): the two locked ones pass `-D 2` and `-D 3`. Every `command DDD0` that can reach
 (0x917F, kind 4) sends 0, 17 or 18 (the two with a variable receiver take it from `proc_1154`,
@@ -1514,7 +1515,7 @@ sentinel.
 * **Code.** In `src/bosses/sabata/Sabata_UpdatePresentation.c`, expiry of
   the hit palette timer selects three alternate banks for values 0, 1
   and 2, with a fourth bank as the default. The selector
-  `ActorProperty_GetConstant34` (0817A234) in `position_search.c` returns
+  `Sabata_GetPaletteBank` (0817A234) in `position_search.c` returns
   0x34 for every actor.
 * **GBA (ROM instruction check).** The call at +0x29E returns immediate
   0x34. The comparisons at +0x2A2, +0x2C0 and +0x2D0 cannot reach their
@@ -1643,7 +1644,10 @@ and 15 (`Armor_UpdateSecondaryBehaviorByInverseFlag`) never run. **Verified** by
 ### D45. `Nidhoggr_UpdateRetreat` (08196674): Nidhoggr behavior 7 is unused
 
 Behavior 7 of gNidhoggrBehaviorCallbacks (0824F5C0). The behavior byte (+0x7249) is stored only by
-`Nidhoggr_SetBehavior`, and every call of it passes a constant: 0-6 and 10-18. **Verified** by group
+`Nidhoggr_SetBehavior`, and every call of it passes a constant: 0-6 and 10-18. Entries 8 and 9
+(NIDHOGGR_BEHAVIOR_EFFECT_ATTACK_8 and _9) are never selected either, but they share
+`Nidhoggr_UpdateEffectAttack` with entry 10, so no code is lost; the part-damage and part-sequence
+switches still group 8 with the first part phase and 9 with the second. **Verified** by group
 "nidhoggr behavior 7" (data check `nidhoggr_behavior_7`; ledger 22, proposed by play28).
 
 ### D46. `Nidhoggr_UpdatePartAnimation1E` (08192C18) and three more: part states 0x28, 0x29, 0x30 and 0x31
@@ -1681,6 +1685,18 @@ through the interworking veneer that could reach `onTarget`.
   commands; kept as its own entry because a port or a mod that revives the command gets the
   debug walk.
 * **Fix.** `#ifdef UBFIX`: drop the B-button block.
+
+### D49. `SabataMove_HitRecoil` (0817E424): a Sabata move outside the move table
+
+A complete move in Sabata's style (`src/bosses/sabata/reactions.c`): it plays sequence 0x11A, slides
+him back along `hitDirection` while `hitSpeed` decays by 3/8 each frame, settles through sequences
+0x11C and 0x11E, then stands (0xF4) and finishes. Nothing reaches it: `sSabataMoves`
+(`Sabata_StartRequestedMove`) has 16 entries and this is not one of them, and the ROM holds no
+`bl` to it and no word 0817E424 or 0817E425 (checked by a scan of the whole image, rv-boss-sabata-
+nidhoggr). The shipped knockback and stagger (`SabataMove_Knockback`, `SabataMove_Stagger`) use
+the same two members, so it is probably an earlier version of one of them. It is one of D3's 750
+never-called functions; listed on its own because a mod that adds a move to the table can revive
+it.
 
 ## Logic bugs
 
@@ -1983,21 +1999,21 @@ nothing happens.
 * **Port and potential.** Preserve the comparison with the bearing and
   the strict inequality for faithful combat timing. No exploit is known.
 
-### L16. `Sabata_UpdateHitJitter` (0817E378) and `Sabata_UpdatePresentation` (0817F9C0): two updates spend the hit jitter timer
+### L16. `SabataMove_Bitten` (0817E378) and `Sabata_UpdatePresentation` (0817F9C0): two updates spend the hit jitter timer
 
 * **Code.** The hit-state update in `src/bosses/sabata/reactions.c` starts
   a six-tick jitter timer, draws a random offset and decrements the timer
   when nonzero. The presentation update in its namesake file checks and
   decrements the same timer after the state update in
-  `SceneActor_UpdateUnlessPaused`.
+  `Sabata_Update`.
 * **GBA (ROM instruction check).** The reaction initializes actor +0x511
   to 6 at +0x38 and decrements it at +0x6A. Presentation decrements
   actor +0x511 at +0x278. On a frame that starts the hit jitter the value
   therefore goes 6 → 5 → 4. Later frames can spend two ticks whenever the
   hit state runs and the first decrement leaves a positive value.
-* **Reachable (inferred).** `SabataPosition_BeginReaction` installs the
+* **Reachable (inferred).** `Sabata_OnDamage` installs the
   hit state for damage kind zero. The `pilot-sabata-dark-fang` replay
-  covers `Sabata_UpdateHitJitter`, and the same actor update then runs
+  covers `SabataMove_Bitten`, and the same actor update then runs
   presentation. The replay did not observe the timer or measure how
   many frames the jitter remained visible.
 * **Port and potential.** Preserve both decrements and the original RNG
@@ -2318,7 +2334,7 @@ nothing happens.
   against 90 with one increment, while each gets exactly 60 `AnimateHold` calls for its hold of
   60 (the singly counted state, the control). Proximity mine (bugs6): replays of
   `pilot-sabata-ice-lanes`, `pilot-sabata-orb-volleys` and `pilot-sabata-defeat` (checkpoint
-  0033) lay 6 mines each (`Sabata_FollowHazardPath`, delay 800, hold 60); a probe after the
+  0033) lay 6 mines each (`SabataStep_LayHazards`, delay 800, hold 60); a probe after the
   increment in `WaitForPlayer` (+0x38, 08012170) reads timer values 1, 3, 5, ... against the duration 800,
   so the mine's counter also steps by two. No mine reached its timeout: Sabata sets all of them off
   with `AnimatedHazardManager_RetractAll` (08012A88) when she picks her next action (at most 101
@@ -2690,7 +2706,7 @@ nothing happens.
   `cmp r0, #0x20`. HandleColliderContact +0xF8..+0x10A: the same. No sign-extension of the difference,
   so 0xF0 against 0x10 (32 apart) gives 224 and fails, while 0x10 against 0x30 passes. With
   eight-way facings the pair 0x00/0xE0 is the only neighbor pair refused. Elsewhere the authors wrap
-  such differences with `(s8)(a - b)` (`Sabata_UpdateTurnToAlternateDirection`,
+  such differences with `(s8)(a - b)` (`SabataMove_Turn`,
   `Ratatosk_UpdateTurnToSavedAngle`).
 * **Third copy (bugs14).** `Collision_CalculateDamageResponse` (0821FF8C, same file, 41 call sites:
   the ordinary damage formula) has the same test in a helper inlined three times (+0x84..+0x8C,
@@ -2752,11 +2768,11 @@ nothing happens.
   SHA-256 matches the recipe), probes on the walk entry 0821D4F0 and the step entry 0821D178 with
   the points read from memory: 2014 walks, 161 straight -z walks, 158 of them stuck (the other 3
   ended inside the starting cell), no straight -x, +x walks; all 158 from
-  `ActorMovement_CanReachTarget` (return address 0817A30D). Example, frame 3133: from (2440, 2136)
+  `Sabata_CanSeePlayer` (return address 0817A30D). Example, frame 3133: from (2440, 2136)
   to (2440, 2036), 100 units straight ahead; step 1 reaches z 2048, steps 2-10 repeat
   (2440, 2048), result 0. Whether the true line was open was not checked walk by walk; the
   answer is 0 whatever the terrain, since the loop never looks at the next cell.
-* **Reachable.** Yes (measured). Other callers (`SabataImpact_FindNearbyPoint` at the cardinal
+* **Reachable.** Yes (measured). Other callers (`Sabata_FindClearPointAround` at the cardinal
   angles 128 and 192, the Spider, the Golem, `SceneActorContacts_EvaluateCandidate`) need an
   exactly shared x or z coordinate.
 * **Potential.** Low: Sabata and the others treat a straight line due -x or -z as blocked.
