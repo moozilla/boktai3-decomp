@@ -4,7 +4,7 @@ s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 #include "npc/story_character/scene_character.h"
 
 void *ActorAttachment_UpdateFromDescriptor(void *, void *, u32, u32, u32, u32, u32, u32);
-s32 StoryCharacter_IsTargetNearAndFacing(struct SceneActorManager *, struct SceneActor *,
+s32 SceneCharacter_IsTargetNearAndFacing(struct SceneActorManager *, struct SceneActor *,
                                          s32);
 
 void StoryCharacter_StartKind5Animation9AndAttach(struct SceneActorManager *ctx,
@@ -102,7 +102,7 @@ void StoryCharacter_StartKind5Animation9AndAttach(struct SceneActorManager *ctx,
         Actor_PlayAnimationEntry(p, r, 1, 1, 4);
     }
 
-    if (StoryCharacter_IsTargetNearAndFacing(ctx, p, 0))
+    if (SceneCharacter_IsTargetNearAndFacing(ctx, p, 0))
         SceneActor_SetFlags(p, 0x2800);
     SceneActor_SetFlags(p, 0x1000);
 

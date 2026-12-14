@@ -95,7 +95,7 @@ struct SceneCharacterEffects {
 struct SceneCharacterTrinityWork {
     u16 unknown0;
     s16 dropHeight; /* height above the floor while she drops in: 300 at the start, 8 less a frame */
-    u32 orb;        /* the sun orb she raises (StoryCharacter_SpawnRaisedEffect) */
+    u32 orb;        /* the sun orb she raises (Trinity_RaiseSunOrb) */
 };
 
 /* Kuro's jump, arc and attachment work (src/npc/kuro). */

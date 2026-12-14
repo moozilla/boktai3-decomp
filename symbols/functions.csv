@@ -8610,40 +8610,40 @@ addr,name,mode,confidence,source,notes
 081C6944,StoryCharacter_OnUnregisterReceiver,thumb,low,src-alias,Cleanup callback that removes the embedded scene message receiver
 081C6954,StoryCharacter_CreateFromScriptEntry,thumb,low,src-alias,
 081C6B84,StoryCharacter_CreateFromScript,thumb,low,src-alias,Creates the actor through its factory using script keyword n and the active script context
-081C6BA8,StoryCharacter_UpdateAnimation4State,thumb,low,src-alias,Plays animation entry 4 for kind 27 and marks completion when playback finishes
-081C6C6C,StoryCharacter_UpdateAnimation5State,thumb,low,src-alias,Plays animation entry 5 for kind 27 and waits for playback completion
-081C6D28,StoryCharacter_UpdateAnimation6State,thumb,low,src-alias,
-081C6F68,StoryCharacter_UpdateAnimation10State,thumb,low,src-alias,Plays animation entry 10 for kind 27 with the alternate playback flag and waits for completion
-081C7024,StoryCharacter_UpdateTargetApproach,thumb,low,src-alias,
-081C725C,StoryCharacter_UpdateAnimation11State,thumb,low,src-alias,
-081C73D0,StoryCharacter_UpdateAnimation13State,thumb,low,src-alias,
-081C74F0,StoryCharacter_UpdateDashAnimation13,thumb,low,src-alias,
-081C785C,StoryCharacter_UpdateAnimation15State,thumb,low,src-alias,Plays animation entry 15 for kind 27 then restores entry zero once and marks completion
-081C7934,StoryCharacter_UpdateAnimation16State,thumb,low,src-alias,
-081C7A9C,StoryCharacter_UpdateAnimation17State,thumb,low,src-alias,
-081C7CC0,StoryCharacter_UpdateAnimation18State,thumb,low,src-alias,
-081C7E30,StoryCharacter_UpdateAnimation20State,thumb,low,src-alias,Plays animation entry 20 for kind 27 then restores entry zero when playback finishes
-081C7F00,StoryCharacter_RunEntryAnimSequence,thumb,low,src-alias,
-081C8018,StoryCharacter_UpdateAnimation21State,thumb,low,src-alias,Starts animation entry 21 for kind 27 and completes after frame ten
-081C80D0,StoryCharacter_UpdateAnimation22State,thumb,low,src-alias,
-081C81A4,StoryCharacter_StartAnimation23State,thumb,low,src-alias,Starts animation entry 23 for kind 27 and immediately marks the state complete
-081C8254,StoryCharacter_UpdateAnimation24State,thumb,low,src-alias,Plays animation entry 24 for kind 27 with playback mode three and waits for completion
-081C8310,StoryCharacter_StartAnimation25State,thumb,low,src-alias,Starts animation entry 25 for kind 27 and immediately marks the state complete
-081C83C0,StoryCharacter_UpdateAnimation26State,thumb,low,src-alias,Plays animation entry 26 for kind 27 with playback mode three and waits for completion
-081C847C,StoryCharacter_SpawnRaisedEffect,thumb,low,src-alias,Provisionally spawns an effect above the current position and plays sound 0x571
-081C84CC,StoryCharacter_ApproachTargetPose,thumb,low,src-alias,
-081C85F4,StoryCharacter_RunPaletteFlashSequence,thumb,low,src-alias,
-081C879C,StoryCharacter_StartAndMaybeFinishAnim,thumb,low,src-alias,
-081C88F4,StoryCharacter_StartKind28Animation4,thumb,low,src-alias,Starts animation entry 4 for kind 28 and immediately marks the state complete
-081C89A4,Actor_UpdateKindTwentyEightEntryFive,thumb,low,src-alias,Animation state callback selecting entry 5 for kind 28 and marking completion
-081C8A60,StoryCharacter_RunApproachAndFinishSequence,thumb,low,src-alias,
-081C8C8C,StoryCharacter_UpdateDescendingDash,thumb,low,src-alias,
-081C8EC0,StoryCharacter_SpawnRadialEffect,thumb,low,src-alias,
-081C8FB0,StoryCharacter_IsTargetNearAndFacing,thumb,low,src-alias,
+081C6BA8,Trinity_TurnToLook,thumb,low,src-alias,motion 51 (cmd 27): 35E3 anim 7; a turn of the head; cs8 "Wait a sec... Solar Boy?"
+081C6C6C,Trinity_HoldLook,thumb,low,src-alias,motion 52 (cmd 28): 35E3 anim 8; the held look; cs8 "that's the... sun?"
+081C6D28,Trinity_TalkGesture,thumb,low,src-alias,motion 53 (cmd 70; 19 cutscene uses while she talks): 35E3 anims 11-13; a looping arm gesture
+081C6F68,Trinity_DrawWhip,thumb,low,src-alias,motion 54 (cmd 71): 35E3 anim 19; cs26 "I'm gonna defeat you!"
+081C7024,Trinity_WalkToTarget,thumb,low,src-alias,motion 55 (cmd 72): walks to the packet's position with footsteps; cs54; cs107
+081C725C,Trinity_CrackWhip,thumb,low,src-alias,motion 56 (cmd 73): 35E3 anims 20-21 after drawing the whip
+081C73D0,Trinity_FallOnBackside,thumb,low,src-alias,motion 57 (cmd 74): 35E3 anim 25; the start of the sit-down fall
+081C74F0,Trinity_KnockedDown,thumb,low,src-alias,motion 58 (cmd 75; 17 uses): 35E3 anims 25-26 while she drops to the terrain height; cs26 after the Count's blow
+081C785C,Trinity_RecoverFromFall,thumb,low,src-alias,motion 59 (cmd 76): 35E3 anim 27 then idle; cs36; cs38
+081C7934,Trinity_FallFromSky,thumb,low,src-alias,motion 60 (cmds 77-79): 35E3 anim 31; arms flailing; "Woaaah!" before she lands
+081C7A9C,Trinity_LandFromFall,thumb,low,src-alias,motion 61 (cmd 80): 35E3 anims 32; 35; 36; cs8 between "Woaaah!" and "OUCH!"
+081C7CC0,Trinity_ComeTo,thumb,low,src-alias,motion 62 (cmd 81; 15 uses; often a cutscene's first step): 35E3 anims 35-36 crouched; cs28 "Unhh... I-I'm alive!?"
+081C7E30,Trinity_StandUp,thumb,low,src-alias,motion 63 (cmd 82; 20 uses): 35E3 anim 37 then idle; cs8 after "OUCH!"
+081C7F00,Trinity_CrouchBriefly,thumb,low,src-alias,motion 64 (cmd 83 for kind 27): idle; 35E3 anim 41 (crouch); idle; cs43
+081C8018,Trinity_Crouch,thumb,low,src-alias,motion 65 (cmd 26 for kind 27): 35E3 anim 41 held
+081C80D0,Trinity_Wave,thumb,low,src-alias,motion 66 (cmd 84; 21 uses): 35E3 anim 43 with a sound; usually as she leaves ("Later!")
+081C81A4,Trinity_HoldChart,thumb,low,src-alias,motion 67 (cmd 85; cs81): 35E3 anim 54; a large chart held at her side (the sea-adventure scene)
+081C8254,Trinity_RaiseChart,thumb,low,src-alias,motion 68 (cmd 86; cs81): 35E3 anim 55; the chart lifted overhead
+081C8310,Trinity_ShowChart,thumb,low,src-alias,motion 69 (cmd 87; cs81): 35E3 anim 56; the chart held overhead
+081C83C0,Trinity_LowerChart,thumb,low,src-alias,motion 70 (cmd 88; cs81): 35E3 anim 57; the chart lowered
+081C847C,Trinity_RaiseSunOrb,thumb,low,src-alias,motion 71 (cmd 89; cs107): creates a sun orb above her
+081C84CC,Trinity_DriftUp,thumb,low,src-alias,motion 72 (cmd 90; cs107): 35E3 anim 31 while her height approaches a target
+081C85F4,Trinity_AscendInLight,thumb,low,src-alias,motion 73 (requested by cmd 91; cs107 ending): rises 0x40 over 120 frames; brightens; contracts the orb; hides
+081C879C,Trinity_LieFallen,thumb,low,src-alias,motion 74 (behavior 8 at placement): 35E3 anim 26 held; the fallen pose
+081C88F4,TrinityBound_StartStruggle,thumb,low,src-alias,motion 75 (cmd 92): bound-Trinity anim 45 looped (unmeasured beyond the render)
+081C89A4,TrinityBound_StruggleOnce,thumb,low,src-alias,motion 76 (cmd 26 for kind 28): bound-Trinity anim 46 once (unmeasured beyond the render)
+081C8A60,TrinityBound_RunSequence,thumb,low,src-alias,motion 77 (cmd 83 for kind 28): bound-Trinity anims 46-48 in stages (unmeasured)
+081C8C8C,TrinityBound_DropToGround,thumb,low,src-alias,motion 78 (cmd 74 for kind 28): bound-Trinity anim 48 while dropHeight falls to the terrain
+081C8EC0,PhantomSabata_EmitOrbParticle,thumb,low,src-alias,one particle from the orb origin in a random direction; PhantomSabata_DissolveIntoOrb
+081C8FB0,SceneCharacter_IsTargetNearAndFacing,thumb,low,src-alias,the target is within the interaction range and faces the character
 081C909C,Actor_UpdateAcceleratingBlink,thumb,low,src-alias,Tentatively controls blinking through progressively shorter intervals and reports completion
-081C90E0,StoryCharacter_StartKind9Or10Animation4,thumb,low,src-alias,
-081C922C,StoryCharacter_StartKind9Or10Animation2,thumb,low,src-alias,
-081C93A0,StoryCharacter_StartKind9Animation6Then5,thumb,low,src-alias,
+081C90E0,Carmilla_StartGesture,thumb,low,src-alias,motion 20 (cmd 26 for kinds 9 and 10): E2DE anim 9 looped (unmeasured beyond the render)
+081C922C,Carmilla_GestureOnce,thumb,low,src-alias,motion 21 (cmd 27 for kinds 9 and 10; cs77): E2DE anim 9 once; then idle
+081C93A0,Carmilla_GestureSequence,thumb,low,src-alias,motion 22 (cmd 30 for kind 9; cs47): E2DE anims 13 then 11
 081C9514,Actor_UpdateKindNineteenEntryFour,thumb,low,src-alias,Animation state callback selecting entry 4 for kind 19 and setting display flag 0x1000
 081C95CC,Actor_UpdateKindNineteenEntrySix,thumb,low,src-alias,Animation state callback selecting entry 6 for kind 19 and setting display flag 0x1000
 081C9684,Actor_UpdateKindNineteenEntrySeven,thumb,low,src-alias,Animation state callback selecting entry 7 for kind 19 in playback mode 1
@@ -8672,24 +8672,24 @@ addr,name,mode,confidence,source,notes
 081CADD8,SceneCharacter_StartAnimationSeven,thumb,low,src-alias,State callback starts kind 15 animation 7 with playback parameter 4
 081CAE88,SceneCharacter_UpdateAnimationSevenSixFive,thumb,low,src-alias,State callback plays kind 15 animations 7 then 6 then 5 and marks completion
 081CB090,SceneCharacter_UpdateAnimationFiveToIdle,thumb,low,src-alias,State callback plays kind 15 animation 5 then animation 0 before completing
-081CB174,StoryCharacter_UpdateHoverBob,thumb,low,src-alias,
-081CB294,StoryCharacter_UpdateRiseToTerrain,thumb,low,src-alias,
-081CB3F4,StoryCharacter_UpdateKind29AttackEffect,thumb,low,src-alias,
-081CB5B0,StoryCharacter_UpdateParticleDeparture,thumb,low,src-alias,
-081CB6AC,StoryCharacter_UpdateFacingAnimation,thumb,low,src-alias,
-081CB940,SceneCharacter_UpdateAnimationThirteen,thumb,low,src-alias,State callback plays kind 29 animation 13 and waits for completion
-081CBA04,SceneCharacter_UpdatePalettePulse,thumb,low,src-alias,State callback blends the actor palette between banks 0x680 and 0x2E80 over a repeating 128-frame cycle
-081CBA80,SceneCharacter_UpdateAlternatePalettePulse,thumb,low,src-alias,State callback initializes the actor palette then pulses between banks 0x680 and 0x2DE0
-081CBB1C,SceneCharacter_UpdateMoveToTarget,thumb,low,src-alias,
-081CBC44,SceneCharacter_UpdateParticleDissolve,thumb,low,src-alias,Tentative dissolve callback captures a linked position and emits diminishing particle bursts with sound over 31 frames
-081CBCBC,SceneCharacter_StartAnimationEleven,thumb,low,src-alias,State callback starts kind 29 animation 11 and immediately marks the command complete
-081CBD6C,SceneCharacter_UpdateAnimationSeven,thumb,low,src-alias,State callback plays kind 29 animation 7 and waits for completion
-081CBE30,StoryCharacter_UpdateDelayedAttackEffect,thumb,low,src-alias,
-081CC004,SceneCharacter_UpdateAnimationTen,thumb,low,src-alias,State callback plays kind 29 animation 10 and waits for completion
-081CC0C8,StoryCharacter_StartAnimStep,thumb,low,src-alias,
-081CC1B4,StoryCharacter_UpdateTargetTurn,thumb,low,src-alias,
-081CC498,SceneCharacter_StartAnimationThree,thumb,low,src-alias,State callback starts animation 3 and immediately marks the command complete
-081CC4CC,StoryCharacter_SimpleStep,thumb,low,src-alias,
+081CB174,PhantomSabata_HoverBob,thumb,low,src-alias,motion 79 (cmd 93): bobs on a sine while floating
+081CB294,PhantomSabata_LandOnTerrain,thumb,low,src-alias,motion 80 (cmd 94; cs142): moves to the terrain height and ends floating
+081CB3F4,PhantomSabata_SwingScarf,thumb,low,src-alias,motion 81 (cmd 95): DE23 anims 472 then 471 (the scarf swing) with a timed sprite effect
+081CB5B0,PhantomSabata_Disperse,thumb,low,src-alias,motion 82 (cmd 96; cs141 "the phantom will disappear"): palette fade and particle cloud
+081CB6AC,PhantomSabata_FacingGesture,thumb,low,src-alias,motion 83 (cmd 26 for kind 29): DE23 anims 466 and 323 by facing
+081CB940,PhantomSabata_HoldFrontPose,thumb,low,src-alias,motion 84 (cmd 27 for kind 29): DE23 anim 323; one front-facing frame
+081CBA04,PhantomSabata_PulsePalette,thumb,low,src-alias,motion 85 (cmd 97; cs134): blends the work palette between two banks
+081CBA80,PhantomSabata_PulsePaletteAlternate,thumb,low,src-alias,motion 86 (cmd 98; cs126 "DESTROY EVERYTHING"): the same pulse toward another bank
+081CBB1C,PhantomSabata_MoveToTarget,thumb,low,src-alias,motion 87 (cmd 99; cs129): moves to the packet's position
+081CBC44,PhantomSabata_DissolveIntoOrb,thumb,low,src-alias,motion 88 (cmd 101): emits particles and contracts the sun orb
+081CBCBC,PhantomSabata_StandFront,thumb,low,src-alias,motion 89 (cmd 103; 13 uses at cutscene starts; cmd 1 for kind 29): DE23 anim 456
+081CBD6C,PhantomSabata_TurnAside,thumb,low,src-alias,motion 90 (cmd 105; cs48 before "Ha ha ha"): DE23 anim 454; side-on
+081CBE30,PhantomSabata_SwingScarfDelayed,thumb,low,src-alias,motion 91 (cmd 106; cs145 before Trinity falls): DE23 anims 471; 472 with a delayed sprite effect
+081CC004,PhantomSabata_Spin,thumb,low,src-alias,motion 92 (cmd 107; cs129): DE23 anim 449; front and back frames alternating
+081CC0C8,SceneCharacter_IdleTalkablePose,thumb,low,src-alias,motion 93: as SceneCharacter_IdleTalkable with Phantom Sabata's front pose (entry 11); placement state 0x61 for floating Sabata
+081CC1B4,SceneCharacter_IdleFaceTarget,thumb,low,src-alias,motion 94: talkable idle that turns toward the target 8 angle units a frame; placement state 0x62
+081CC498,SceneCharacter_StartWalkAnimation,thumb,low,src-alias,motion 95 (cmd 108): plays animation entry 3; the walk entry of every table
+081CC4CC,SceneCharacter_IdleTalkable,thumb,low,src-alias,motion 15: idle loop; sets flag 0x1000 and; when the target is near and facing and the query callback allows it; 0x800
 081CC534,SceneCharacter_FaceSceneTarget,thumb,low,src-alias,Tentative state callback delegates to shared target-facing logic that also initializes idle animation
 081CC540,SceneCharacter_UpdateSlowingBlink,thumb,low,src-alias,State callback blinks with progressively longer phases until the phase duration exceeds 15
 081CC590,SceneCharacter_UpdateAcceleratingBlink,thumb,low,src-alias,State callback uses progressively shorter blink phases then sets display flag 0x100 and completes
@@ -8698,9 +8698,9 @@ addr,name,mode,confidence,source,notes
 081CC64C,Actor_TickCallbacks,thumb,low,src-alias,
 081CC690,SceneCharacter_WaitForState0EAndResume,thumb,low,src-alias,Selects state 0x0E and returns to command state 1 on completion while counting frames
 081CC6CC,SceneCharacter_SetWalkTargetToCurrentPosition,thumb,low,src-alias,Copies the current position into the walk target and immediately acknowledges the command
-081CC700,SceneCharacter_StartTimedState14,thumb,low,src-alias,Selects state 0x14 and immediately acknowledges the command while counting frames
-081CC72C,SceneCharacter_WaitForTimedState15,thumb,low,src-alias,Selects state 0x15 and acknowledges completion while counting frames
-081CC760,SceneCharacter_WaitForTimedState16,thumb,low,src-alias,Selects state 0x16 and acknowledges completion while counting frames
+081CC700,Carmilla_CommandStartGesture,thumb,low,src-alias,command state: requests motion 20 (Carmilla_StartGesture)
+081CC72C,Carmilla_CommandGestureOnce,thumb,low,src-alias,command state: requests motion 21 (Carmilla_GestureOnce) and waits for it to finish
+081CC760,Carmilla_CommandGestureSequence,thumb,low,src-alias,command state: requests motion 22 (Carmilla_GestureSequence) and waits for it to finish
 081CC794,SceneCharacter_StartTimedState17,thumb,low,src-alias,Selects state 0x17 and immediately acknowledges the command while counting frames
 081CC7C0,SceneCharacter_StartTimedState18,thumb,low,src-alias,Selects state 0x18 and immediately acknowledges the command while counting frames
 081CC7EC,SceneCharacter_StartTimedState19,thumb,low,src-alias,Selects state 0x19 and immediately acknowledges the command while counting frames
@@ -8728,72 +8728,72 @@ addr,name,mode,confidence,source,notes
 081CCB98,MessageActor_OnState30WaitForCompletion,thumb,low,src-alias,Selects state 0x30 and consumes the pending message when done.
 081CCBC0,MessageActor_OnState31WaitForCompletion,thumb,low,src-alias,Selects state 0x31 and consumes the pending message when done.
 081CCBE8,MessageActor_OnState32WaitForCompletion,thumb,low,src-alias,Selects state 0x32 and consumes the pending message when done.
-081CCC10,MessageActor_OnState33WaitForCompletion,thumb,low,src-alias,Selects state 0x33 and consumes the pending message when done.
-081CCC38,MessageActor_OnState34WaitForCompletion,thumb,low,src-alias,Selects state 0x34 and consumes the pending message when done.
-081CCC60,MessageActor_OnState35WaitForCompletion,thumb,low,src-alias,Selects state 0x35 and consumes the pending message when done.
-081CCC88,MessageActor_OnState36WaitForCompletion,thumb,low,src-alias,Selects state 0x36 and consumes the pending message when done.
-081CCCB0,MessageActor_OnState37WaitForCompletion,thumb,low,src-alias,Selects state 0x37 and consumes the pending message when done.
-081CCCD8,MessageActor_OnState38WaitForCompletion,thumb,low,src-alias,Selects state 0x38 and consumes the pending message when done.
-081CCD00,MessageActor_OnState39AdvanceMessage,thumb,low,src-alias,Selects state 0x39 and consumes the pending message immediately on entry.
-081CCD24,MessageActor_OnState3AWaitForCompletion,thumb,low,src-alias,Selects state 0x3A and consumes the pending message when done.
-081CCD4C,MessageActor_WaitForState3B,thumb,low,src-alias,Command callback selects state 0x3B and consumes the pending message when done; actor identity tentative
-081CCD74,MessageActor_RepeatState3CInto3D,thumb,low,src-alias,Command callback selects state 0x3C then selects 0x3D when returning from 0x3C; otherwise acknowledges completion
-081CCDA8,MessageActor_RepeatState3CInto3E,thumb,low,src-alias,Command callback selects state 0x3C then selects 0x3E when returning from 0x3C; otherwise acknowledges completion
-081CCDDC,MessageActor_WaitForState3C,thumb,low,src-alias,Command callback selects state 0x3C and consumes the pending message when done
-081CCE04,MessageActor_WaitForState3D,thumb,low,src-alias,Command callback selects state 0x3D and consumes the pending message when done
-081CCE2C,MessageActor_WaitForState3E,thumb,low,src-alias,Command callback selects state 0x3E and consumes the pending message when done
-081CCE54,MessageActor_WaitForState3F,thumb,low,src-alias,Command callback selects state 0x3F and consumes the pending message when done
-081CCE7C,MessageActor_WaitForState40,thumb,low,src-alias,Command callback selects state 0x40 and consumes the pending message when done
-081CCEA4,MessageActor_WaitForState41,thumb,low,src-alias,Command callback selects state 0x41 and consumes the pending message when done
-081CCECC,MessageActor_WaitForState42,thumb,low,src-alias,Command callback selects state 0x42 and consumes the pending message when done
-081CCEF4,MessageActor_StartState43,thumb,low,src-alias,Command callback selects state 0x43 and immediately consumes the pending message on entry
-081CCF18,MessageActor_WaitForState44,thumb,low,src-alias,Command callback selects state 0x44 and consumes the pending message when done
-081CCF40,MessageActor_StartState45,thumb,low,src-alias,Command callback selects state 0x45 and immediately consumes the pending message on entry
-081CCF64,MessageActor_WaitForState46,thumb,low,src-alias,Command callback selects state 0x46 and consumes the pending message when done
-081CCF8C,MessageActor_StartState47,thumb,low,src-alias,Command callback selects state 0x47 and immediately consumes the pending message on entry
-081CCFB0,MessageActor_WaitForState48,thumb,low,src-alias,Command callback selects state 0x48 and consumes the pending message when done
-081CCFD8,MessageActor_RestoreIdleAfterState49,thumb,low,src-alias,Command callback waits for state 0x49 then acknowledges completion and resets the actor to its idle callback
-081CD024,MessageActor_WaitForState4A,thumb,low,src-alias,Command callback selects state 0x4A and consumes the pending message when done
-081CD04C,MessageActor_StartState4B,thumb,low,src-alias,Command callback selects state 0x4B and immediately consumes the pending message on entry
-081CD070,MessageActor_WaitForState4C,thumb,low,src-alias,Command callback selects state 0x4C and consumes the pending message when done
-081CD098,MessageActor_WaitForState4D,thumb,low,src-alias,Selects state 0x4D on entry and consumes the pending message when done; provisional actor prefix
-081CD0C0,MessageActor_WaitForState4E,thumb,low,src-alias,Selects state 0x4E on entry and consumes the pending message when done
-081CD0E8,MessageActor_StartState4F,thumb,low,src-alias,Selects state 0x4F and immediately consumes the pending message on entry
-081CD10C,MessageActor_WaitForState50,thumb,low,src-alias,Selects state 0x50 on entry and consumes the pending message when done
-081CD134,MessageActor_WaitForState51,thumb,low,src-alias,Selects state 0x51 on entry and consumes the pending message when done
-081CD15C,MessageActor_WaitForState52,thumb,low,src-alias,Selects state 0x52 on entry and consumes the pending message when done
-081CD184,MessageActor_WaitForState53,thumb,low,src-alias,Selects state 0x53 on entry and consumes the pending message when done
-081CD1AC,MessageActor_WaitForState54,thumb,low,src-alias,Selects state 0x54 on entry and consumes the pending message when done
-081CD1D4,MessageActor_WaitForState55,thumb,low,src-alias,Selects state 0x55 on entry and consumes the pending message when done
-081CD1FC,MessageActor_WaitForState56,thumb,low,src-alias,Selects state 0x56 on entry and consumes the pending message when done
-081CD224,MessageActor_WaitForState57,thumb,low,src-alias,Selects state 0x57 on entry and consumes the pending message when done
-081CD24C,MessageActor_WaitForState58,thumb,low,src-alias,Selects state 0x58 on entry and consumes the pending message when done
-081CD274,MessageActor_WaitForState59,thumb,low,src-alias,Selects state 0x59 on entry and consumes the pending message when done
-081CD29C,MessageActor_WaitForState5A,thumb,low,src-alias,Selects state 0x5A on entry and consumes the pending message when done
-081CD2C4,MessageActor_WaitForState5B,thumb,low,src-alias,Selects state 0x5B on entry and consumes the pending message when done
-081CD2EC,MessageActor_WaitForState5C,thumb,low,src-alias,Selects state 0x5C on entry and consumes the pending message when done
+081CCC10,Trinity_CommandTurnToLook,thumb,low,src-alias,command state: requests motion 51 (Trinity_TurnToLook) and waits for it to finish
+081CCC38,Trinity_CommandHoldLook,thumb,low,src-alias,command state: requests motion 52 (Trinity_HoldLook) and waits for it to finish
+081CCC60,Trinity_CommandTalkGesture,thumb,low,src-alias,command state: requests motion 53 (Trinity_TalkGesture) and waits for it to finish
+081CCC88,Trinity_CommandDrawWhip,thumb,low,src-alias,command state: requests motion 54 (Trinity_DrawWhip) and waits for it to finish
+081CCCB0,Trinity_CommandWalkToTarget,thumb,low,src-alias,command state: requests motion 55 (Trinity_WalkToTarget) and waits for it to finish
+081CCCD8,Trinity_CommandCrackWhip,thumb,low,src-alias,command state: requests motion 56 (Trinity_CrackWhip) and waits for it to finish
+081CCD00,Trinity_CommandFallOnBackside,thumb,low,src-alias,command state: requests motion 57 (Trinity_FallOnBackside)
+081CCD24,Trinity_CommandKnockedDown,thumb,low,src-alias,command state: requests motion 58 (Trinity_KnockedDown) and waits for it to finish
+081CCD4C,Trinity_CommandRecoverFromFall,thumb,low,src-alias,command state: requests motion 59 (Trinity_RecoverFromFall) and waits for it to finish
+081CCD74,Trinity_CommandFallAndLand,thumb,low,src-alias,command state: requests motion 60 (Trinity_FallFromSky)
+081CCDA8,Trinity_CommandFallAndComeTo,thumb,low,src-alias,command state: requests motion 60 (Trinity_FallFromSky)
+081CCDDC,Trinity_CommandFallFromSky,thumb,low,src-alias,command state: requests motion 60 (Trinity_FallFromSky) and waits for it to finish
+081CCE04,Trinity_CommandLandFromFall,thumb,low,src-alias,command state: requests motion 61 (Trinity_LandFromFall) and waits for it to finish
+081CCE2C,Trinity_CommandComeTo,thumb,low,src-alias,command state: requests motion 62 (Trinity_ComeTo) and waits for it to finish
+081CCE54,Trinity_CommandStandUp,thumb,low,src-alias,command state: requests motion 63 (Trinity_StandUp) and waits for it to finish
+081CCE7C,Trinity_CommandCrouchBriefly,thumb,low,src-alias,command state: requests motion 64 (Trinity_CrouchBriefly) and waits for it to finish
+081CCEA4,Trinity_CommandCrouch,thumb,low,src-alias,command state: requests motion 65 (Trinity_Crouch) and waits for it to finish
+081CCECC,Trinity_CommandWave,thumb,low,src-alias,command state: requests motion 66 (Trinity_Wave) and waits for it to finish
+081CCEF4,Trinity_CommandHoldChart,thumb,low,src-alias,command state: requests motion 67 (Trinity_HoldChart)
+081CCF18,Trinity_CommandRaiseChart,thumb,low,src-alias,command state: requests motion 68 (Trinity_RaiseChart) and waits for it to finish
+081CCF40,Trinity_CommandShowChart,thumb,low,src-alias,command state: requests motion 69 (Trinity_ShowChart)
+081CCF64,Trinity_CommandLowerChart,thumb,low,src-alias,command state: requests motion 70 (Trinity_LowerChart) and waits for it to finish
+081CCF8C,Trinity_CommandRaiseSunOrb,thumb,low,src-alias,command state: requests motion 71 (Trinity_RaiseSunOrb)
+081CCFB0,Trinity_CommandDriftUp,thumb,low,src-alias,command state: requests motion 72 (Trinity_DriftUp) and waits for it to finish
+081CCFD8,Trinity_CommandAscendInLight,thumb,low,src-alias,command state: requests motion 73 (Trinity_AscendInLight); when it finishes; hides her (hidden idle motion 1)
+081CD024,Trinity_CommandLieFallen,thumb,low,src-alias,command state: requests motion 74 (Trinity_LieFallen) and waits for it to finish
+081CD04C,TrinityBound_CommandStartStruggle,thumb,low,src-alias,command state: requests motion 75 (TrinityBound_StartStruggle)
+081CD070,TrinityBound_CommandStruggleOnce,thumb,low,src-alias,command state: requests motion 76 (TrinityBound_StruggleOnce) and waits for it to finish
+081CD098,TrinityBound_CommandRunSequence,thumb,low,src-alias,command state: requests motion 77 (TrinityBound_RunSequence) and waits for it to finish
+081CD0C0,TrinityBound_CommandDropToGround,thumb,low,src-alias,command state: requests motion 78 (TrinityBound_DropToGround) and waits for it to finish
+081CD0E8,PhantomSabata_CommandHoverBob,thumb,low,src-alias,command state: requests motion 79 (PhantomSabata_HoverBob)
+081CD10C,PhantomSabata_CommandLandOnTerrain,thumb,low,src-alias,command state: requests motion 80 (PhantomSabata_LandOnTerrain) and waits for it to finish
+081CD134,PhantomSabata_CommandSwingScarf,thumb,low,src-alias,command state: requests motion 81 (PhantomSabata_SwingScarf) and waits for it to finish
+081CD15C,PhantomSabata_CommandDisperse,thumb,low,src-alias,command state: requests motion 82 (PhantomSabata_Disperse) and waits for it to finish
+081CD184,PhantomSabata_CommandFacingGesture,thumb,low,src-alias,command state: requests motion 83 (PhantomSabata_FacingGesture) and waits for it to finish
+081CD1AC,PhantomSabata_CommandHoldFrontPose,thumb,low,src-alias,command state: requests motion 84 (PhantomSabata_HoldFrontPose) and waits for it to finish
+081CD1D4,PhantomSabata_CommandPulsePalette,thumb,low,src-alias,command state: requests motion 85 (PhantomSabata_PulsePalette) and waits for it to finish
+081CD1FC,PhantomSabata_CommandPulsePaletteAlternate,thumb,low,src-alias,command state: requests motion 86 (PhantomSabata_PulsePaletteAlternate) and waits for it to finish
+081CD224,PhantomSabata_CommandMoveToTarget,thumb,low,src-alias,command state: requests motion 87 (PhantomSabata_MoveToTarget) and waits for it to finish
+081CD24C,PhantomSabata_CommandDissolveIntoOrb,thumb,low,src-alias,command state: requests motion 88 (PhantomSabata_DissolveIntoOrb) and waits for it to finish
+081CD274,PhantomSabata_CommandStandFront,thumb,low,src-alias,command state: requests motion 89 (PhantomSabata_StandFront) and waits for it to finish
+081CD29C,PhantomSabata_CommandTurnAside,thumb,low,src-alias,command state: requests motion 90 (PhantomSabata_TurnAside) and waits for it to finish
+081CD2C4,PhantomSabata_CommandSwingScarfDelayed,thumb,low,src-alias,command state: requests motion 91 (PhantomSabata_SwingScarfDelayed) and waits for it to finish
+081CD2EC,PhantomSabata_CommandSpin,thumb,low,src-alias,command state: requests motion 92 (PhantomSabata_Spin) and waits for it to finish
 081CD314,MessageActor_WaitForState5D,thumb,low,src-alias,Selects state 0x5D on entry and consumes the pending message when done
 081CD33C,MessageActor_WaitForState5E,thumb,low,src-alias,Selects state 0x5E on entry and consumes the pending message when done
-081CD364,MessageActor_StartState5F,thumb,low,src-alias,Selects state 0x5F and immediately consumes the pending message on entry
+081CD364,SceneCharacter_CommandStartWalkAnimation,thumb,low,src-alias,command state: requests motion 95 (SceneCharacter_StartWalkAnimation)
 081CD388,MessageActor_StartState0F,thumb,low,src-alias,Selects state 0x0F and immediately consumes the pending message on entry
-081CD3AC,SceneCharacter_SelectCommandState10,thumb,low,src-alias,On command entry selects next state 0x10 and consumes one pending message; state meaning tentative
-081CD3D0,SceneCharacter_SelectCommandState11,thumb,low,src-alias,On command entry selects next state 0x11 and consumes one pending message; state meaning tentative
-081CD3F4,SceneCharacter_SelectCommandState12,thumb,low,src-alias,On command entry selects next state 0x12 and consumes one pending message; state meaning tentative
-081CD418,SceneCharacter_SelectCommandState13,thumb,low,src-alias,On command entry selects next state 0x13 and consumes one pending message; state meaning tentative
+081CD3AC,SceneCharacter_CommandFaceSceneTarget,thumb,low,src-alias,command state: requests motion 16 (SceneCharacter_FaceSceneTarget)
+081CD3D0,SceneCharacter_CommandContinuousBlink,thumb,low,src-alias,command state: requests motion 17 (SceneCharacter_UpdateContinuousBlink)
+081CD3F4,SceneCharacter_CommandSlowingBlink,thumb,low,src-alias,command state: requests motion 18 (SceneCharacter_UpdateSlowingBlink)
+081CD418,SceneCharacter_CommandAcceleratingBlink,thumb,low,src-alias,command state: requests motion 19 (SceneCharacter_UpdateAcceleratingBlink)
 081CD43C,SceneCharacter_DispatchCommandState,thumb,low,src-alias,Invokes the current state handler from gUnk_08612344 using the character state index
 081CD454,SceneCharacter_UpdateCommands,thumb,low,src-alias,Forwards the character command update to its state dispatcher
 081CD460,SceneCharacter_OnCommandUpdate,thumb,low,src-alias,Character callback installed by PlaceFromScript that updates command processing and returns zero
 081CD46C,SceneCharacter_RegisterMessageReceiver,thumb,low,src-alias,Registers the character receiver under the supplied ID with scene-message receiver type 5
-081CD484,SceneNpc_DispatchCutsceneCommands,thumb,low,src-alias,
+081CD484,SceneCharacter_DispatchCutsceneCommands,thumb,low,src-alias,reads kind-5 cutscene messages and enters the command state for each command byte
 081CDE14,SceneCharacter_UpdatePaletteFade,thumb,low,src-alias,
 081CDEF8,SceneCharacter_UpdateFloatBob,thumb,low,src-alias,
-081CDFFC,SceneNpc_UpdateCommands,thumb,low,src-alias,
+081CDFFC,SceneCharacter_OnFrameUpdate,thumb,low,src-alias,callbacks[0]: moves and animates the character; reads cutscene commands; clears requestedMotion
 081CE014,SceneCharacter_UpdateDisplay,thumb,low,src-alias,Display callback that refreshes actor display flags and runs extra updates for kinds 9 and 29
 081CE040,SceneCharacter_OnDestroy,thumb,low,src-alias,Destruction callback that kills the kind 29 particle task and unregisters the message receiver
 081CE060,SceneCharacter_GetModelId,thumb,low,src-alias,Looks up the model resource ID by character kind minus four or returns -1
 081CE08C,SceneCharacter_GetPaletteIndex,thumb,low,src-alias,Looks up the palette index by character kind minus four or returns -1
 081CE0B8,SceneCharacter_GetResourceVariant,thumb,low,src-alias,Looks up the resource variant used with the model ID to select character data
-081CE0E4,SceneNpc_SetKindMotionVector,thumb,low,src-alias,
+081CE0E4,SceneCharacter_SetBodyHeight,thumb,low,src-alias,sets body.positionOffset.y from the character kind: children 240; lying 200; floating 528; else 400
 081CE1BC,SceneCharacter_PlaceFromScript,thumb,low,src-alias,
 081CE6DC,SceneCharacter_CommandFromScript,thumb,low,src-alias,
 081CE9A8,Otenko_UpdateAnimation14,thumb,low,src-alias,Tentative animation callback that selects 0x0E and switches to mode 1 on completion

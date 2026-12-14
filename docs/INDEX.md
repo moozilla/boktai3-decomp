@@ -828,7 +828,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/round9b-081c0ce4.md](../notes/round9b-081c0ce4.md) | PlayStats_UpdateResults | #matching #round9b | 0 |
 | [notes/round9b-081c6780.md](../notes/round9b-081c6780.md) | StoryCharacter_ProcessDirectionMessages | #matching #round9b | 0 |
 | [notes/round9b-081ca490.md](../notes/round9b-081ca490.md) | State actor eight-way burst | #matching #state-actor #particles | 1 |
-| [notes/round9b-081cbe30.md](../notes/round9b-081cbe30.md) | StoryCharacter_UpdateDelayedAttackEffect | #matching #round9b | 0 |
+| [notes/round9b-081cbe30.md](../notes/round9b-081cbe30.md) | PhantomSabata_SwingScarfDelayed | #matching #round9b | 0 |
 | [notes/round9b-081d7c68.md](../notes/round9b-081d7c68.md) | ProjectileTask_StartTerminalAnimation | #matching #round9b | 0 |
 | [notes/round9b-081d8cf0.md](../notes/round9b-081d8cf0.md) | ProjectileTask_UpdateGrowingImpact | #matching #round9b | 0 |
 | [notes/round9b-081d95f0.md](../notes/round9b-081d95f0.md) | ProjectileTask_UpdateExpandingImpact | #matching #round9b | 0 |

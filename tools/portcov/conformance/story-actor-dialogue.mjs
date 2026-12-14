@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { compare, loadMovie, playPort, playRom, verifySamples } from './movie.mjs';
 
-const WAIT = 0x081cd024; // MessageActor_WaitForState4A
-const ANIMATION_STATE = 0x081c879c; // StoryCharacter_StartAndMaybeFinishAnim
+const WAIT = 0x081cd024; // Trinity_CommandLieFallen
+const ANIMATION_STATE = 0x081c879c; // Trinity_LieFallen
 const ANIMATION = 0x0802dcd8; // Actor_PlayAnimationEntry
 const ACK = 0x08020d68; // Trigger_ConsumePending
 const TEXT = 0x0821add4; // Text_LookupString

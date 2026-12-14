@@ -1,0 +1,159 @@
+#include "npc/manager/scene_actor_lifecycle.h"
+s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
+#include "scene/motion/scene_actor_terrain.h"
+// confidence=low: state actor kind 28 dash with decreasing speed and height above terrain.
+static inline s32 trunc12(s32 x)
+{
+    return x >= 0 ? x >> 12 : -((-x) >> 12);
+}
+static inline void polar(struct ContactPosition *v, u32 angle, s32 speed)
+{
+    s32 x = trunc12(gSineTable[(angle + 64) & 255] * speed);
+    v->x = x;
+    v->y = 0;
+    v->z = trunc12(gSineTable[angle] * speed);
+}
+void Trinity_KnockedDown(void *ctx, struct SceneActor *npc, s32 tick)
+{
+    struct SceneCharacterTrinityWork *trinity = &npc->work.trinity;
+    u32 anim;
+    if (npc->animationEntered) {
+        npc->animationEntered = 0;
+        npc->finished = 0;
+        switch (npc->kind) {
+            case 27:
+                anim = 13;
+                break;
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
+            case 20:
+            case 21:
+            case 22:
+            case 23:
+            case 24:
+            case 25:
+            case 26:
+            case 28:
+            case 29:
+            default:
+                anim = 0;
+                break;
+        }
+        Actor_PlayAnimationEntry(npc, anim, 2, 0, 4);
+        trinity->dropHeight = 300;
+        npc->animationPhase = 0;
+    }
+    SceneActor_SetFlags(npc, 0x400);
+    switch (npc->animationPhase) {
+        case 0:
+            if (npc->stateFrame > 3) {
+                switch (npc->kind) {
+                    case 27:
+                        anim = 14;
+                        break;
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                    case 8:
+                    case 9:
+                    case 10:
+                    case 11:
+                    case 12:
+                    case 13:
+                    case 14:
+                    case 15:
+                    case 16:
+                    case 17:
+                    case 18:
+                    case 19:
+                    case 20:
+                    case 21:
+                    case 22:
+                    case 23:
+                    case 24:
+                    case 25:
+                    case 26:
+                    case 28:
+                    case 29:
+                    default:
+                        anim = 0;
+                        break;
+                }
+                Actor_PlayAnimationEntry(npc, anim, 0, 0, 4);
+                npc->animationPhase++;
+                npc->stateFrame = 0;
+            }
+            break;
+        case 1: {
+            struct ContactPosition *pos;
+            polar(&npc->body.motion, npc->targetAngle, npc->speed);
+            pos = &npc->body.position;
+            npc->body.position.y =
+                trinity->dropHeight + SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(pos), pos);
+            npc->speed = (u32)npc->speed * 3 >> 2;
+            if (tick > 3) {
+                if (trinity->dropHeight >= (tick << 3))
+                    trinity->dropHeight -= tick << 3;
+                else
+                    trinity->dropHeight = 0;
+            }
+            if ((u32)npc->speed <= 19 && trinity->dropHeight == 0) {
+                Sound_PlaySong(680);
+                npc->animationPhase++;
+                switch (npc->kind) {
+                    case 27:
+                        anim = 14;
+                        break;
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                    case 8:
+                    case 9:
+                    case 10:
+                    case 11:
+                    case 12:
+                    case 13:
+                    case 14:
+                    case 15:
+                    case 16:
+                    case 17:
+                    case 18:
+                    case 19:
+                    case 20:
+                    case 21:
+                    case 22:
+                    case 23:
+                    case 24:
+                    case 25:
+                    case 26:
+                    case 28:
+                    case 29:
+                    default:
+                        anim = 0;
+                        break;
+                }
+                Actor_PlayAnimationEntry(npc, anim, 2, 0, 4);
+            }
+        } break;
+        case 2:
+            if (DisplayAnimation_TestFinished(&npc->drawable.common))
+                npc->finished = 1;
+            break;
+    }
+}

@@ -1307,7 +1307,7 @@ export const sceneObservers = {
     ]),
   ],
   // The first scene actor (SceneActorManager 0x02000480 +0x1c): its command state +4, animation
-  // nextState +5, done +7, enterCommand +8, enter +9 and flags +0xe (StoryCharacter_StartAnimStep
+  // nextState +5, done +7, enterCommand +8, enter +9 and flags +0xe (SceneCharacter_IdleTalkablePose
   // sets 0x1000; MessageActor_WaitForState5D clears enterCommand and requests state 0x5d).
   'scene-character-command-v1': [
     scene,

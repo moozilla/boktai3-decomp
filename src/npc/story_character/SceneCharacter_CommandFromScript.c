@@ -16,9 +16,9 @@ void Actor_InitBehaviorFromScript(void *, struct SceneActor *);
 void DisplayAnimation_SetFlags(void *, u32);
 u8 SceneCharacter_GetPathNodeState(struct SceneActor *);
 u32 ParticlePool_Create(void);
-void SceneNpc_SetKindMotionVector(struct SceneActor *, s32);
+void SceneCharacter_SetBodyHeight(struct SceneActor *, s32);
 void SceneCharacter_OnStateChange(void);
-void SceneNpc_UpdateCommands(void);
+void SceneCharacter_OnFrameUpdate(void);
 void SceneCharacter_OnCommandUpdate(void);
 void Actor_TickCallbacks(void);
 void SceneCharacter_UpdateDisplay(void);
@@ -26,11 +26,11 @@ void SceneCharacter_OnDestroy(void);
 void Actor_OnIdleUpdate(void);
 void Actor_OnHiddenIdleUpdate(void);
 void Actor_OnConfiguredAnimationUpdate(void);
-void StoryCharacter_SimpleStep(void);
-void StoryCharacter_UpdateTargetTurn(void);
-void StoryCharacter_StartAnimStep(void);
+void SceneCharacter_IdleTalkable(void);
+void SceneCharacter_IdleFaceTarget(void);
+void SceneCharacter_IdleTalkablePose(void);
 void StoryCharacter_StartKind5Animation9AndAttach(void);
-void StoryCharacter_StartAndMaybeFinishAnim(void);
+void Trinity_LieFallen(void);
 /* Registry routine F9D7: commands the scene character named -n. For kind 29,
    -C sets its tag and sound choice (as in place_character) and resets its
    speed; -i restarts a behavior as in SceneCharacter_PlaceFromScript. Returns
@@ -106,7 +106,7 @@ s32 SceneCharacter_CommandFromScript(void)
                     body->positionOffset.z = 0;
                 }
                 SceneCharacter_SetCommandState(npc, 0x62);
-                SceneCharacter_StartMotion(npc, StoryCharacter_UpdateTargetTurn, 0x5E);
+                SceneCharacter_StartMotion(npc, SceneCharacter_IdleFaceTarget, 0x5E);
             } else {
                 SceneCharacter_SetCommandState(npc, 6);
                 SceneCharacter_StartMotion(npc, Actor_OnConfiguredAnimationUpdate, 7);
@@ -114,7 +114,7 @@ s32 SceneCharacter_CommandFromScript(void)
             break;
         case 5:
             SceneCharacter_SetCommandState(npc, 0x12);
-            SceneCharacter_StartMotion(npc, StoryCharacter_SimpleStep, 0xF);
+            SceneCharacter_StartMotion(npc, SceneCharacter_IdleTalkable, 0xF);
             break;
         case 7:
             if (npc->kind == 0x1D) {
@@ -128,10 +128,10 @@ s32 SceneCharacter_CommandFromScript(void)
                     body->positionOffset.z = 0;
                 }
                 SceneCharacter_SetCommandState(npc, 0x61);
-                SceneCharacter_StartMotion(npc, StoryCharacter_StartAnimStep, 0x5D);
+                SceneCharacter_StartMotion(npc, SceneCharacter_IdleTalkablePose, 0x5D);
             } else {
                 SceneCharacter_SetCommandState(npc, 0x12);
-                SceneCharacter_StartMotion(npc, StoryCharacter_SimpleStep, 0xF);
+                SceneCharacter_StartMotion(npc, SceneCharacter_IdleTalkable, 0xF);
             }
             break;
         case 8:
@@ -140,7 +140,7 @@ s32 SceneCharacter_CommandFromScript(void)
                 SceneCharacter_StartMotion(npc, StoryCharacter_StartKind5Animation9AndAttach, 0x28);
             } else if (npc->kind == 0x1B) {
                 SceneCharacter_SetCommandState(npc, 0x4E);
-                SceneCharacter_StartMotion(npc, StoryCharacter_StartAndMaybeFinishAnim, 0x4A);
+                SceneCharacter_StartMotion(npc, Trinity_LieFallen, 0x4A);
             }
             break;
     }

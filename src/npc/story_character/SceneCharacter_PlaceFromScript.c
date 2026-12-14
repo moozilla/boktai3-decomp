@@ -13,9 +13,9 @@ void Actor_InitBehaviorFromScript(void *, struct SceneActor *);
 void DisplayAnimation_SetFlags(void *, u32);
 u8 SceneCharacter_GetPathNodeState(struct SceneActor *);
 u32 ParticlePool_Create(void);
-void SceneNpc_SetKindMotionVector(struct SceneActor *, s32);
+void SceneCharacter_SetBodyHeight(struct SceneActor *, s32);
 void SceneCharacter_OnStateChange(void);
-void SceneNpc_UpdateCommands(void);
+void SceneCharacter_OnFrameUpdate(void);
 void SceneCharacter_OnCommandUpdate(void);
 void Actor_TickCallbacks(void);
 void SceneCharacter_UpdateDisplay(void);
@@ -23,11 +23,11 @@ void SceneCharacter_OnDestroy(void);
 void Actor_OnIdleUpdate(void);
 void Actor_OnHiddenIdleUpdate(void);
 void Actor_OnConfiguredAnimationUpdate(void);
-void StoryCharacter_SimpleStep(void);
-void StoryCharacter_UpdateTargetTurn(void);
-void StoryCharacter_StartAnimStep(void);
+void SceneCharacter_IdleTalkable(void);
+void SceneCharacter_IdleFaceTarget(void);
+void SceneCharacter_IdleTalkablePose(void);
 void StoryCharacter_StartKind5Animation9AndAttach(void);
-void StoryCharacter_StartAndMaybeFinishAnim(void);
+void Trinity_LieFallen(void);
 /* Registry routine 8EA3 (GCL place_character): creates a scene character
    named -n of kind -k (default 9) at -p x y z facing -d. -C gives two
    values for kind 29 (a tag and a sound choice). The model, palette
@@ -130,7 +130,7 @@ void SceneCharacter_PlaceFromScript(void)
     npc->facing8 = SceneFacing_EightWay(angle);
     npc->facing4 = SceneFacing_FourWay(angle);
     Task_SetManager(SceneCharacter_OnStateChange, (void **)&npc->query);
-    Task_SetManager(SceneNpc_UpdateCommands, (void **)&npc->callbacks[0]);
+    Task_SetManager(SceneCharacter_OnFrameUpdate, (void **)&npc->callbacks[0]);
     Task_SetManager(SceneCharacter_OnCommandUpdate, (void **)&npc->callbacks[1]);
     Task_SetManager(Actor_TickCallbacks, (void **)&npc->callbacks[2]);
     Task_SetManager(SceneCharacter_UpdateDisplay, (void **)&npc->callbacks[3]);
@@ -175,7 +175,7 @@ void SceneCharacter_PlaceFromScript(void)
                 body->positionOffset.y = speed;
                 body->positionOffset.z = 0;
                 SceneCharacter_SetCommandState(npc, 0x62);
-                SceneCharacter_StartMotion(npc, StoryCharacter_UpdateTargetTurn, 0x5E);
+                SceneCharacter_StartMotion(npc, SceneCharacter_IdleFaceTarget, 0x5E);
             } else {
                 SceneCharacter_SetCommandState(npc, 6);
                 SceneCharacter_StartMotion(npc, Actor_OnConfiguredAnimationUpdate, 7);
@@ -183,7 +183,7 @@ void SceneCharacter_PlaceFromScript(void)
             break;
         case 5:
             SceneCharacter_SetCommandState(npc, 0x12);
-            SceneCharacter_StartMotion(npc, StoryCharacter_SimpleStep, 0xF);
+            SceneCharacter_StartMotion(npc, SceneCharacter_IdleTalkable, 0xF);
             break;
         case 7:
             if (npc->kind == 0x1D) {
@@ -197,10 +197,10 @@ void SceneCharacter_PlaceFromScript(void)
                     body->positionOffset.z = 0;
                 }
                 SceneCharacter_SetCommandState(npc, 0x61);
-                SceneCharacter_StartMotion(npc, StoryCharacter_StartAnimStep, 0x5D);
+                SceneCharacter_StartMotion(npc, SceneCharacter_IdleTalkablePose, 0x5D);
             } else {
                 SceneCharacter_SetCommandState(npc, 0x12);
-                SceneCharacter_StartMotion(npc, StoryCharacter_SimpleStep, 0xF);
+                SceneCharacter_StartMotion(npc, SceneCharacter_IdleTalkable, 0xF);
             }
             break;
         case 8:
@@ -209,7 +209,7 @@ void SceneCharacter_PlaceFromScript(void)
                 SceneCharacter_StartMotion(npc, StoryCharacter_StartKind5Animation9AndAttach, 0x28);
             } else if (npc->kind == 0x1B) {
                 SceneCharacter_SetCommandState(npc, 0x4E);
-                SceneCharacter_StartMotion(npc, StoryCharacter_StartAndMaybeFinishAnim, 0x4A);
+                SceneCharacter_StartMotion(npc, Trinity_LieFallen, 0x4A);
             }
             break;
     }
@@ -217,5 +217,5 @@ void SceneCharacter_PlaceFromScript(void)
     if (npc->drawable.common.kind == 1) {
         Actor_PlayAnimationEntry(npc, 0, 0, 0, 0);
     }
-    SceneNpc_SetKindMotionVector(npc, kind);
+    SceneCharacter_SetBodyHeight(npc, kind);
 }

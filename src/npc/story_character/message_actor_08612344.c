@@ -22,13 +22,13 @@ void SceneCharacter_UpdatePathResumeState(void *, void *);
 void SceneCharacter_WaitForState0EAndResume(void *ctx, struct StateActor *p);
 void SceneCharacter_SetWalkTargetToCurrentPosition(void *ctx, struct StateActor *p);
 void MessageActor_StartState0F(void *ctx, struct StateActor *p);
-void SceneCharacter_SelectCommandState10(void *ctx, struct StateActor *p);
-void SceneCharacter_SelectCommandState11(void *ctx, struct StateActor *p);
-void SceneCharacter_SelectCommandState12(void *ctx, struct StateActor *p);
-void SceneCharacter_SelectCommandState13(void *ctx, struct StateActor *p);
-void SceneCharacter_StartTimedState14(void *ctx, struct StateActor *p);
-void SceneCharacter_WaitForTimedState15(void *ctx, struct StateActor *p);
-void SceneCharacter_WaitForTimedState16(void *ctx, struct StateActor *p);
+void SceneCharacter_CommandFaceSceneTarget(void *ctx, struct StateActor *p);
+void SceneCharacter_CommandContinuousBlink(void *ctx, struct StateActor *p);
+void SceneCharacter_CommandSlowingBlink(void *ctx, struct StateActor *p);
+void SceneCharacter_CommandAcceleratingBlink(void *ctx, struct StateActor *p);
+void Carmilla_CommandStartGesture(void *ctx, struct StateActor *p);
+void Carmilla_CommandGestureOnce(void *ctx, struct StateActor *p);
+void Carmilla_CommandGestureSequence(void *ctx, struct StateActor *p);
 void SceneCharacter_StartTimedState17(void *ctx, struct StateActor *p);
 void SceneCharacter_StartTimedState18(void *ctx, struct StateActor *p);
 void SceneCharacter_StartTimedState19(void *ctx, struct StateActor *p);
@@ -56,53 +56,53 @@ void MessageActor_OnState2FWaitForCompletion(void *ctx, struct StateActor *p);
 void MessageActor_OnState30WaitForCompletion(void *ctx, struct StateActor *p);
 void MessageActor_OnState31WaitForCompletion(void *ctx, struct StateActor *p);
 void MessageActor_OnState32WaitForCompletion(void *ctx, struct StateActor *p);
-void MessageActor_OnState33WaitForCompletion(void *ctx, struct StateActor *p);
-void MessageActor_OnState34WaitForCompletion(void *ctx, struct StateActor *p);
-void MessageActor_OnState35WaitForCompletion(void *ctx, struct StateActor *p);
-void MessageActor_OnState36WaitForCompletion(void *ctx, struct StateActor *p);
-void MessageActor_OnState37WaitForCompletion(void *ctx, struct StateActor *p);
-void MessageActor_OnState38WaitForCompletion(void *ctx, struct StateActor *p);
-void MessageActor_OnState39AdvanceMessage(void *ctx, struct StateActor *p);
-void MessageActor_OnState3AWaitForCompletion(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState3B(void *ctx, struct StateActor *p);
-void MessageActor_RepeatState3CInto3D(void *ctx, struct StateActor *p);
-void MessageActor_RepeatState3CInto3E(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState3C(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState3D(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState3E(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState3F(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState40(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState41(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState42(void *ctx, struct StateActor *p);
-void MessageActor_StartState43(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState44(void *ctx, struct StateActor *p);
-void MessageActor_StartState45(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState46(void *ctx, struct StateActor *p);
-void MessageActor_StartState47(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState48(void *ctx, struct StateActor *p);
-void MessageActor_RestoreIdleAfterState49(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState4A(void *ctx, struct StateActor *p);
-void MessageActor_StartState4B(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState4C(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState4D(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState4E(void *ctx, struct StateActor *p);
-void MessageActor_StartState4F(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState50(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState51(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState52(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState53(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState54(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState55(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState56(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState57(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState58(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState59(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState5A(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState5B(void *ctx, struct StateActor *p);
-void MessageActor_WaitForState5C(void *ctx, struct StateActor *p);
+void Trinity_CommandTurnToLook(void *ctx, struct StateActor *p);
+void Trinity_CommandHoldLook(void *ctx, struct StateActor *p);
+void Trinity_CommandTalkGesture(void *ctx, struct StateActor *p);
+void Trinity_CommandDrawWhip(void *ctx, struct StateActor *p);
+void Trinity_CommandWalkToTarget(void *ctx, struct StateActor *p);
+void Trinity_CommandCrackWhip(void *ctx, struct StateActor *p);
+void Trinity_CommandFallOnBackside(void *ctx, struct StateActor *p);
+void Trinity_CommandKnockedDown(void *ctx, struct StateActor *p);
+void Trinity_CommandRecoverFromFall(void *ctx, struct StateActor *p);
+void Trinity_CommandFallAndLand(void *ctx, struct StateActor *p);
+void Trinity_CommandFallAndComeTo(void *ctx, struct StateActor *p);
+void Trinity_CommandFallFromSky(void *ctx, struct StateActor *p);
+void Trinity_CommandLandFromFall(void *ctx, struct StateActor *p);
+void Trinity_CommandComeTo(void *ctx, struct StateActor *p);
+void Trinity_CommandStandUp(void *ctx, struct StateActor *p);
+void Trinity_CommandCrouchBriefly(void *ctx, struct StateActor *p);
+void Trinity_CommandCrouch(void *ctx, struct StateActor *p);
+void Trinity_CommandWave(void *ctx, struct StateActor *p);
+void Trinity_CommandHoldChart(void *ctx, struct StateActor *p);
+void Trinity_CommandRaiseChart(void *ctx, struct StateActor *p);
+void Trinity_CommandShowChart(void *ctx, struct StateActor *p);
+void Trinity_CommandLowerChart(void *ctx, struct StateActor *p);
+void Trinity_CommandRaiseSunOrb(void *ctx, struct StateActor *p);
+void Trinity_CommandDriftUp(void *ctx, struct StateActor *p);
+void Trinity_CommandAscendInLight(void *ctx, struct StateActor *p);
+void Trinity_CommandLieFallen(void *ctx, struct StateActor *p);
+void TrinityBound_CommandStartStruggle(void *ctx, struct StateActor *p);
+void TrinityBound_CommandStruggleOnce(void *ctx, struct StateActor *p);
+void TrinityBound_CommandRunSequence(void *ctx, struct StateActor *p);
+void TrinityBound_CommandDropToGround(void *ctx, struct StateActor *p);
+void PhantomSabata_CommandHoverBob(void *ctx, struct StateActor *p);
+void PhantomSabata_CommandLandOnTerrain(void *ctx, struct StateActor *p);
+void PhantomSabata_CommandSwingScarf(void *ctx, struct StateActor *p);
+void PhantomSabata_CommandDisperse(void *ctx, struct StateActor *p);
+void PhantomSabata_CommandFacingGesture(void *ctx, struct StateActor *p);
+void PhantomSabata_CommandHoldFrontPose(void *ctx, struct StateActor *p);
+void PhantomSabata_CommandPulsePalette(void *ctx, struct StateActor *p);
+void PhantomSabata_CommandPulsePaletteAlternate(void *ctx, struct StateActor *p);
+void PhantomSabata_CommandMoveToTarget(void *ctx, struct StateActor *p);
+void PhantomSabata_CommandDissolveIntoOrb(void *ctx, struct StateActor *p);
+void PhantomSabata_CommandStandFront(void *ctx, struct StateActor *p);
+void PhantomSabata_CommandTurnAside(void *ctx, struct StateActor *p);
+void PhantomSabata_CommandSwingScarfDelayed(void *ctx, struct StateActor *p);
+void PhantomSabata_CommandSpin(void *ctx, struct StateActor *p);
 void MessageActor_WaitForState5D(void *ctx, struct StateActor *p);
 void MessageActor_WaitForState5E(void *ctx, struct StateActor *p);
-void MessageActor_StartState5F(void *ctx, struct StateActor *p);
+void SceneCharacter_CommandStartWalkAnimation(void *ctx, struct StateActor *p);
 void *gSceneCharacterCommandStates[] = {
     SceneCharacter_UpdateIdleState,
     SceneCharacter_UpdateStandState,
@@ -123,13 +123,13 @@ void *gSceneCharacterCommandStates[] = {
     SceneCharacter_WaitForState0EAndResume,
     SceneCharacter_SetWalkTargetToCurrentPosition,
     MessageActor_StartState0F,
-    SceneCharacter_SelectCommandState10,
-    SceneCharacter_SelectCommandState11,
-    SceneCharacter_SelectCommandState12,
-    SceneCharacter_SelectCommandState13,
-    SceneCharacter_StartTimedState14,
-    SceneCharacter_WaitForTimedState15,
-    SceneCharacter_WaitForTimedState16,
+    SceneCharacter_CommandFaceSceneTarget,
+    SceneCharacter_CommandContinuousBlink,
+    SceneCharacter_CommandSlowingBlink,
+    SceneCharacter_CommandAcceleratingBlink,
+    Carmilla_CommandStartGesture,
+    Carmilla_CommandGestureOnce,
+    Carmilla_CommandGestureSequence,
     SceneCharacter_StartTimedState17,
     SceneCharacter_StartTimedState18,
     SceneCharacter_StartTimedState19,
@@ -157,53 +157,53 @@ void *gSceneCharacterCommandStates[] = {
     MessageActor_OnState30WaitForCompletion,
     MessageActor_OnState31WaitForCompletion,
     MessageActor_OnState32WaitForCompletion,
-    MessageActor_OnState33WaitForCompletion,
-    MessageActor_OnState34WaitForCompletion,
-    MessageActor_OnState35WaitForCompletion,
-    MessageActor_OnState36WaitForCompletion,
-    MessageActor_OnState37WaitForCompletion,
-    MessageActor_OnState38WaitForCompletion,
-    MessageActor_OnState39AdvanceMessage,
-    MessageActor_OnState3AWaitForCompletion,
-    MessageActor_WaitForState3B,
-    MessageActor_RepeatState3CInto3D,
-    MessageActor_RepeatState3CInto3E,
-    MessageActor_WaitForState3C,
-    MessageActor_WaitForState3D,
-    MessageActor_WaitForState3E,
-    MessageActor_WaitForState3F,
-    MessageActor_WaitForState40,
-    MessageActor_WaitForState41,
-    MessageActor_WaitForState42,
-    MessageActor_StartState43,
-    MessageActor_WaitForState44,
-    MessageActor_StartState45,
-    MessageActor_WaitForState46,
-    MessageActor_StartState47,
-    MessageActor_WaitForState48,
-    MessageActor_RestoreIdleAfterState49,
-    MessageActor_WaitForState4A,
-    MessageActor_StartState4B,
-    MessageActor_WaitForState4C,
-    MessageActor_WaitForState4D,
-    MessageActor_WaitForState4E,
-    MessageActor_StartState4F,
-    MessageActor_WaitForState50,
-    MessageActor_WaitForState51,
-    MessageActor_WaitForState52,
-    MessageActor_WaitForState53,
-    MessageActor_WaitForState54,
-    MessageActor_WaitForState55,
-    MessageActor_WaitForState56,
-    MessageActor_WaitForState57,
-    MessageActor_WaitForState58,
-    MessageActor_WaitForState59,
-    MessageActor_WaitForState5A,
-    MessageActor_WaitForState5B,
-    MessageActor_WaitForState5C,
+    Trinity_CommandTurnToLook,
+    Trinity_CommandHoldLook,
+    Trinity_CommandTalkGesture,
+    Trinity_CommandDrawWhip,
+    Trinity_CommandWalkToTarget,
+    Trinity_CommandCrackWhip,
+    Trinity_CommandFallOnBackside,
+    Trinity_CommandKnockedDown,
+    Trinity_CommandRecoverFromFall,
+    Trinity_CommandFallAndLand,
+    Trinity_CommandFallAndComeTo,
+    Trinity_CommandFallFromSky,
+    Trinity_CommandLandFromFall,
+    Trinity_CommandComeTo,
+    Trinity_CommandStandUp,
+    Trinity_CommandCrouchBriefly,
+    Trinity_CommandCrouch,
+    Trinity_CommandWave,
+    Trinity_CommandHoldChart,
+    Trinity_CommandRaiseChart,
+    Trinity_CommandShowChart,
+    Trinity_CommandLowerChart,
+    Trinity_CommandRaiseSunOrb,
+    Trinity_CommandDriftUp,
+    Trinity_CommandAscendInLight,
+    Trinity_CommandLieFallen,
+    TrinityBound_CommandStartStruggle,
+    TrinityBound_CommandStruggleOnce,
+    TrinityBound_CommandRunSequence,
+    TrinityBound_CommandDropToGround,
+    PhantomSabata_CommandHoverBob,
+    PhantomSabata_CommandLandOnTerrain,
+    PhantomSabata_CommandSwingScarf,
+    PhantomSabata_CommandDisperse,
+    PhantomSabata_CommandFacingGesture,
+    PhantomSabata_CommandHoldFrontPose,
+    PhantomSabata_CommandPulsePalette,
+    PhantomSabata_CommandPulsePaletteAlternate,
+    PhantomSabata_CommandMoveToTarget,
+    PhantomSabata_CommandDissolveIntoOrb,
+    PhantomSabata_CommandStandFront,
+    PhantomSabata_CommandTurnAside,
+    PhantomSabata_CommandSwingScarfDelayed,
+    PhantomSabata_CommandSpin,
     MessageActor_WaitForState5D,
     MessageActor_WaitForState5E,
-    MessageActor_StartState5F,
+    SceneCharacter_CommandStartWalkAnimation,
 };
 void sub_08249240(void *, struct StateActor *, void *); /* _call_via_r2 */
 void Actor_OnHiddenIdleUpdate(void);
@@ -238,9 +238,9 @@ void SceneCharacter_SetWalkTargetToCurrentPosition(void *ctx, struct StateActor 
     p->timer += 1;
 }
 
-STATE_COMMAND_GO_TIMED(SceneCharacter_StartTimedState14, 0x14)
-STATE_COMMAND_WAIT_TIMED(SceneCharacter_WaitForTimedState15, 0x15)
-STATE_COMMAND_WAIT_TIMED(SceneCharacter_WaitForTimedState16, 0x16)
+STATE_COMMAND_GO_TIMED(Carmilla_CommandStartGesture, 0x14)
+STATE_COMMAND_WAIT_TIMED(Carmilla_CommandGestureOnce, 0x15)
+STATE_COMMAND_WAIT_TIMED(Carmilla_CommandGestureSequence, 0x16)
 STATE_COMMAND_GO_TIMED(SceneCharacter_StartTimedState17, 0x17)
 STATE_COMMAND_GO_TIMED(SceneCharacter_StartTimedState18, 0x18)
 STATE_COMMAND_GO_TIMED(SceneCharacter_StartTimedState19, 0x19)
@@ -279,32 +279,32 @@ STATE_COMMAND_WAIT(MessageActor_OnState2FWaitForCompletion, 0x2f)
 STATE_COMMAND_WAIT(MessageActor_OnState30WaitForCompletion, 0x30)
 STATE_COMMAND_WAIT(MessageActor_OnState31WaitForCompletion, 0x31)
 STATE_COMMAND_WAIT(MessageActor_OnState32WaitForCompletion, 0x32)
-STATE_COMMAND_WAIT(MessageActor_OnState33WaitForCompletion, 0x33)
-STATE_COMMAND_WAIT(MessageActor_OnState34WaitForCompletion, 0x34)
-STATE_COMMAND_WAIT(MessageActor_OnState35WaitForCompletion, 0x35)
-STATE_COMMAND_WAIT(MessageActor_OnState36WaitForCompletion, 0x36)
-STATE_COMMAND_WAIT(MessageActor_OnState37WaitForCompletion, 0x37)
-STATE_COMMAND_WAIT(MessageActor_OnState38WaitForCompletion, 0x38)
-STATE_COMMAND_GO(MessageActor_OnState39AdvanceMessage, 0x39)
-STATE_COMMAND_WAIT(MessageActor_OnState3AWaitForCompletion, 0x3a)
-STATE_COMMAND_WAIT(MessageActor_WaitForState3B, 0x3b)
-STATE_COMMAND_REPEAT(MessageActor_RepeatState3CInto3D, 0x3c, 0x3d)
-STATE_COMMAND_REPEAT(MessageActor_RepeatState3CInto3E, 0x3c, 0x3e)
-STATE_COMMAND_WAIT(MessageActor_WaitForState3C, 0x3c)
-STATE_COMMAND_WAIT(MessageActor_WaitForState3D, 0x3d)
-STATE_COMMAND_WAIT(MessageActor_WaitForState3E, 0x3e)
-STATE_COMMAND_WAIT(MessageActor_WaitForState3F, 0x3f)
-STATE_COMMAND_WAIT(MessageActor_WaitForState40, 0x40)
-STATE_COMMAND_WAIT(MessageActor_WaitForState41, 0x41)
-STATE_COMMAND_WAIT(MessageActor_WaitForState42, 0x42)
-STATE_COMMAND_GO(MessageActor_StartState43, 0x43)
-STATE_COMMAND_WAIT(MessageActor_WaitForState44, 0x44)
-STATE_COMMAND_GO(MessageActor_StartState45, 0x45)
-STATE_COMMAND_WAIT(MessageActor_WaitForState46, 0x46)
-STATE_COMMAND_GO(MessageActor_StartState47, 0x47)
-STATE_COMMAND_WAIT(MessageActor_WaitForState48, 0x48)
+STATE_COMMAND_WAIT(Trinity_CommandTurnToLook, 0x33)
+STATE_COMMAND_WAIT(Trinity_CommandHoldLook, 0x34)
+STATE_COMMAND_WAIT(Trinity_CommandTalkGesture, 0x35)
+STATE_COMMAND_WAIT(Trinity_CommandDrawWhip, 0x36)
+STATE_COMMAND_WAIT(Trinity_CommandWalkToTarget, 0x37)
+STATE_COMMAND_WAIT(Trinity_CommandCrackWhip, 0x38)
+STATE_COMMAND_GO(Trinity_CommandFallOnBackside, 0x39)
+STATE_COMMAND_WAIT(Trinity_CommandKnockedDown, 0x3a)
+STATE_COMMAND_WAIT(Trinity_CommandRecoverFromFall, 0x3b)
+STATE_COMMAND_REPEAT(Trinity_CommandFallAndLand, 0x3c, 0x3d)
+STATE_COMMAND_REPEAT(Trinity_CommandFallAndComeTo, 0x3c, 0x3e)
+STATE_COMMAND_WAIT(Trinity_CommandFallFromSky, 0x3c)
+STATE_COMMAND_WAIT(Trinity_CommandLandFromFall, 0x3d)
+STATE_COMMAND_WAIT(Trinity_CommandComeTo, 0x3e)
+STATE_COMMAND_WAIT(Trinity_CommandStandUp, 0x3f)
+STATE_COMMAND_WAIT(Trinity_CommandCrouchBriefly, 0x40)
+STATE_COMMAND_WAIT(Trinity_CommandCrouch, 0x41)
+STATE_COMMAND_WAIT(Trinity_CommandWave, 0x42)
+STATE_COMMAND_GO(Trinity_CommandHoldChart, 0x43)
+STATE_COMMAND_WAIT(Trinity_CommandRaiseChart, 0x44)
+STATE_COMMAND_GO(Trinity_CommandShowChart, 0x45)
+STATE_COMMAND_WAIT(Trinity_CommandLowerChart, 0x46)
+STATE_COMMAND_GO(Trinity_CommandRaiseSunOrb, 0x47)
+STATE_COMMAND_WAIT(Trinity_CommandDriftUp, 0x48)
 /* Last command: hand the actor back to its idle callback. */
-void MessageActor_RestoreIdleAfterState49(void *ctx, struct StateActor *p)
+void Trinity_CommandAscendInLight(void *ctx, struct StateActor *p)
 {
     if (p->enterCommand) {
         p->enterCommand = 0;
@@ -323,33 +323,33 @@ void MessageActor_RestoreIdleAfterState49(void *ctx, struct StateActor *p)
         p->phase = 0;
     }
 }
-STATE_COMMAND_WAIT(MessageActor_WaitForState4A, 0x4a)
-STATE_COMMAND_GO(MessageActor_StartState4B, 0x4b)
-STATE_COMMAND_WAIT(MessageActor_WaitForState4C, 0x4c)
-STATE_COMMAND_WAIT(MessageActor_WaitForState4D, 0x4d)
-STATE_COMMAND_WAIT(MessageActor_WaitForState4E, 0x4e)
-STATE_COMMAND_GO(MessageActor_StartState4F, 0x4f)
-STATE_COMMAND_WAIT(MessageActor_WaitForState50, 0x50)
-STATE_COMMAND_WAIT(MessageActor_WaitForState51, 0x51)
-STATE_COMMAND_WAIT(MessageActor_WaitForState52, 0x52)
-STATE_COMMAND_WAIT(MessageActor_WaitForState53, 0x53)
-STATE_COMMAND_WAIT(MessageActor_WaitForState54, 0x54)
-STATE_COMMAND_WAIT(MessageActor_WaitForState55, 0x55)
-STATE_COMMAND_WAIT(MessageActor_WaitForState56, 0x56)
-STATE_COMMAND_WAIT(MessageActor_WaitForState57, 0x57)
-STATE_COMMAND_WAIT(MessageActor_WaitForState58, 0x58)
-STATE_COMMAND_WAIT(MessageActor_WaitForState59, 0x59)
-STATE_COMMAND_WAIT(MessageActor_WaitForState5A, 0x5a)
-STATE_COMMAND_WAIT(MessageActor_WaitForState5B, 0x5b)
-STATE_COMMAND_WAIT(MessageActor_WaitForState5C, 0x5c)
+STATE_COMMAND_WAIT(Trinity_CommandLieFallen, 0x4a)
+STATE_COMMAND_GO(TrinityBound_CommandStartStruggle, 0x4b)
+STATE_COMMAND_WAIT(TrinityBound_CommandStruggleOnce, 0x4c)
+STATE_COMMAND_WAIT(TrinityBound_CommandRunSequence, 0x4d)
+STATE_COMMAND_WAIT(TrinityBound_CommandDropToGround, 0x4e)
+STATE_COMMAND_GO(PhantomSabata_CommandHoverBob, 0x4f)
+STATE_COMMAND_WAIT(PhantomSabata_CommandLandOnTerrain, 0x50)
+STATE_COMMAND_WAIT(PhantomSabata_CommandSwingScarf, 0x51)
+STATE_COMMAND_WAIT(PhantomSabata_CommandDisperse, 0x52)
+STATE_COMMAND_WAIT(PhantomSabata_CommandFacingGesture, 0x53)
+STATE_COMMAND_WAIT(PhantomSabata_CommandHoldFrontPose, 0x54)
+STATE_COMMAND_WAIT(PhantomSabata_CommandPulsePalette, 0x55)
+STATE_COMMAND_WAIT(PhantomSabata_CommandPulsePaletteAlternate, 0x56)
+STATE_COMMAND_WAIT(PhantomSabata_CommandMoveToTarget, 0x57)
+STATE_COMMAND_WAIT(PhantomSabata_CommandDissolveIntoOrb, 0x58)
+STATE_COMMAND_WAIT(PhantomSabata_CommandStandFront, 0x59)
+STATE_COMMAND_WAIT(PhantomSabata_CommandTurnAside, 0x5a)
+STATE_COMMAND_WAIT(PhantomSabata_CommandSwingScarfDelayed, 0x5b)
+STATE_COMMAND_WAIT(PhantomSabata_CommandSpin, 0x5c)
 STATE_COMMAND_WAIT(MessageActor_WaitForState5D, 0x5d)
 STATE_COMMAND_WAIT(MessageActor_WaitForState5E, 0x5e)
-STATE_COMMAND_GO(MessageActor_StartState5F, 0x5f)
+STATE_COMMAND_GO(SceneCharacter_CommandStartWalkAnimation, 0x5f)
 STATE_COMMAND_GO(MessageActor_StartState0F, 0x0f)
-STATE_COMMAND_GO(SceneCharacter_SelectCommandState10, 0x10)
-STATE_COMMAND_GO(SceneCharacter_SelectCommandState11, 0x11)
-STATE_COMMAND_GO(SceneCharacter_SelectCommandState12, 0x12)
-STATE_COMMAND_GO(SceneCharacter_SelectCommandState13, 0x13)
+STATE_COMMAND_GO(SceneCharacter_CommandFaceSceneTarget, 0x10)
+STATE_COMMAND_GO(SceneCharacter_CommandContinuousBlink, 0x11)
+STATE_COMMAND_GO(SceneCharacter_CommandSlowingBlink, 0x12)
+STATE_COMMAND_GO(SceneCharacter_CommandAcceleratingBlink, 0x13)
 void SceneCharacter_DispatchCommandState(void *ctx, struct StateActor *p)
 {
     sub_08249240(ctx, p, gSceneCharacterCommandStates[p->state]);
