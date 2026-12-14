@@ -235,10 +235,10 @@ void Ghost_UpdateDrainControl(struct RoomActor *actor)
     Ghost_SelectDirectionalAnimation(actor, entry->value, variant, flags);
     if (((struct ChaseActor *)actor)->base.paletteOffset == 0) {
         if (Mod(((struct ChaseActor *)actor)->base.frameCounter, body->drainInterval) == 0)
-            Player_SubtractEnergy(gPlayers[0], ((struct ChaseActor *)actor)->base.attacks.first[0]);
+            Player_SubtractEnergy(gPlayers[0], ((struct ChaseActor *)actor)->base.attacks.power[0]);
     } else if (((struct ChaseActor *)actor)->base.paletteOffset == 1) {
         if (Mod(((struct ChaseActor *)actor)->base.frameCounter, body->drainInterval) == 0)
-            Player_SubtractEnergy(gPlayers[0], ((struct ChaseActor *)actor)->base.attacks.first[0]);
+            Player_SubtractEnergy(gPlayers[0], ((struct ChaseActor *)actor)->base.attacks.power[0]);
         if (gPlayers[0])
             Player_StartStatusTimer(gPlayers[0], 1, 900);
     }
@@ -475,7 +475,7 @@ void Ghost_UpdateDefeat(struct ChaseActor *actor)
         masked = SceneActor_MaskedHalfword(0x4000, flags);
         if (!masked) {
             SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
-            SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, 2);
+            SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, SCENE_ACTOR_WITHDRAWN_HIDE_OFFSCREEN);
         }
     }
 }
@@ -627,7 +627,6 @@ void Ghost_IdleThenWander(struct ChaseActor *actor)
     }
     actor->base.stateTimer++;
 }
-
 
 // confidence=low: starts a random recoil then returns to the stored terrain endpoint.
 
@@ -846,10 +845,10 @@ void Ghost_HoverAbovePlayer(struct ChaseActor *actor)
     else
         offset = 220;
     if (actor->base.controlKind == 0x23) {
-        target = gPlayers[0]->position.y + offset;
+        target = gPlayers[0]->body.position.y + offset;
         Ghost_EaseHeight(target, &actor->base.body.position.y);
     } else {
-        target = gPlayers[0]->position.y + offset +
+        target = gPlayers[0]->body.position.y + offset +
                  VanargandProjectile_Scale((gSineTable[state->hoverPhase] << 5));
         Ghost_EaseHeight(target, &actor->base.body.position.y);
         state->hoverPhase += 2;
@@ -961,7 +960,7 @@ void Ghost_ResetMovementState(struct ChaseActor *actor)
     context->drainElapsed = 0;
     context->drainStart = 0;
     context->flags = actor->base.saved.privateFlags;
-    context->previousPlayerPosition = gPlayers[0]->position;
+    context->previousPlayerPosition = gPlayers[0]->body.position;
     ZeroFill8(&context->start);
     ZeroFill8(&context->end);
     ZeroFill8(&context->motion);
@@ -1110,9 +1109,9 @@ void Ghost_ReactToPlayerMovement(struct ChaseActor *actor)
         u8 **slots;
         slots = &(*(u8 **)gPlayers);
         Chase_Delta(&delta, (const void *)&state->previousPlayerPosition,
-                    (const void *)&gPlayers[0]->position);
+                    (const void *)&gPlayers[0]->body.position);
     }
-    state->previousPlayerPosition = gPlayers[0]->position;
+    state->previousPlayerPosition = gPlayers[0]->body.position;
     if (state->reactionDelay) {
         state->reactionDelay--;
         return;
@@ -1128,7 +1127,7 @@ void Ghost_ReactToPlayerMovement(struct ChaseActor *actor)
         u32 mask = ~2;
         reaction->flags = mask & reaction->flags;
     }
-    height = actor->base.body.position.y - gPlayers[0]->position.y;
+    height = actor->base.body.position.y - gPlayers[0]->body.position.y;
     if (height < 0)
         height = -height;
     if (height > 512)
@@ -1642,7 +1641,7 @@ static inline void Ghost_UpdateAnimationScale(struct ChaseActor *actor, u16 *fla
 static inline void Ghost_SavePlayerPosition(struct ContactPosition *out, struct Player **players)
 {
     struct Player **source = players;
-    *out = *(struct ContactPosition *)&(*source)->position;
+    *out = *(struct ContactPosition *)&(*source)->body.position;
 }
 
 /* Follow the drained player's displacement until the drain finishes. */
@@ -1668,10 +1667,10 @@ void Ghost_DrainPlayer(struct ChaseActor *actor)
     u32 scale;
     scale = 64;
     actor->base.paletteTimer = scale;
-    Chase_Delta(&delta, &context->start, (struct ContactPosition *)&gPlayers[0]->position);
+    Chase_Delta(&delta, &context->start, &gPlayers[0]->body.position);
     actor->base.body.motion.x += delta.x;
     actor->base.body.motion.z += delta.z;
-    context->start = *((struct ContactPosition *)&gPlayers[0]->position);
+    context->start = *(&gPlayers[0]->body.position);
     Ghost_UpdateAnimationScale(actor, flags);
     if (actor->base.stepDone || (gPlayers[0]->energy == 0)) {
         Sound_PlaySong(0x3CC);
@@ -1807,7 +1806,7 @@ void Ghost_ApproachPlayer(struct ChaseActor *actor)
         state->giveUpTimer = state->giveUpDelay;
     }
     if (actor->base.stepDone)
-        Ghost_StartMovementToPosition(actor, &gPlayers[0]->position);
+        Ghost_StartMovementToPosition(actor, &gPlayers[0]->body.position);
     else
         actor->base.stateTimer++;
 }
@@ -1875,7 +1874,7 @@ void Ghost_UpdateFacingTrigger(struct ChaseActor *actor)
     if (gPadState[0].pressed & A_BUTTON) {
         if (((u8 **)gPlayers)[0]) {
             s32 own = ((actor->base.body.direction + 0x20) & 0xFF) >> 5;
-            s32 player = (((u8)gPlayers[0]->facingAngle + 0x20) & 0xFF) >> 5;
+            s32 player = (((u8)gPlayers[0]->body.direction + 0x20) & 0xFF) >> 5;
             s32 diff = ((own + 4) & 7) - player;
             if (diff < 0)
                 diff = -diff;
@@ -2061,11 +2060,11 @@ static inline void Ghost_InitializeScriptFields(struct ChaseActor *actor)
     actor->base.scriptId = MonsterInit_ReadKeywordHalfword('R', 0);
     if (Script_SeekToKeyword('A')) {
         MonsterInit_SetInitialHealth(actor, MonsterInit_ReadHalfword(0));
-        actor->base.field9E = MonsterInit_ReadByte(0);
+        actor->base.bodyPower = MonsterInit_ReadByte(0);
         actor->base.defense = MonsterInit_ReadByte(0);
         actor->base.contactReward = MonsterInit_ReadByte(0);
-        actor->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        actor->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        actor->base.bodyAttributes = MonsterInit_ReadHalfword(0);
+        actor->base.bodyWeakness = MonsterInit_ReadHalfword(0);
     }
     MonsterInit_InitializeHealth(actor, MonsterInit_GetInitialHealth(actor), first, second);
     if (Script_SeekToKeyword('X')) {
@@ -2167,7 +2166,7 @@ static inline void Ghost_ReadPalette(struct ChaseActor *actor, u32 base, u32 alt
     if (MonsterInit_GetDrawableKind(actor) == 1)
         MonsterInit_SetWidgetScriptPalette(
             &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile,
-            SceneActorScript_GetManagerField62());
+            SceneActorRegistry_GetTotalLinks());
     actor->base.alternatePalette = MonsterInit_GetPaletteBase(actor);
     actor->base.paletteBank = MonsterInit_GetPaletteBase(actor) + 2;
     actor->base.paletteTimer = 0x1EE;
@@ -2321,7 +2320,7 @@ s32 Ghost_Init(void *object)
     } else
         ghost->baseHeight = actor->base.groundHeight;
     ghost->giveUpDelay = MonsterInit_ReadKeywordHalfword('l', 0);
-    ghost->previousPlayerPosition = gPlayers[0]->position;
+    ghost->previousPlayerPosition = gPlayers[0]->body.position;
     if (Script_SeekToKeyword('P')) {
         ghost->drainInterval = MonsterInit_ReadByte(0);
         ghost->drainDuration = MonsterInit_ReadByte(0);

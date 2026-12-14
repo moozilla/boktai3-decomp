@@ -32,7 +32,7 @@ s32 SceneCharacter_IsTargetNearAndFacing(struct SceneActorManager *ctx, struct S
 {
     s32 facing;
     if (ctx->target)
-        facing = (u8)ctx->player->facingAngle;
+        facing = (u8)ctx->player->body.direction;
     else
         facing = 0;
     if (near(p, &p->body.position, ctx->target)) {

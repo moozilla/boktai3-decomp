@@ -8,10 +8,10 @@ u32 TetherActor_TestStatusFlags(u32);
 u32 MovingPlatform_IsMovementBlockedByTether(void)
 {
     if (Player_TestAttachmentFlags(gPlayers[0], 1)) {
-        if (!TetherActor_TestStatusFlags(3) && gPlayers[0]->tetherMode == 6)
+        if (!TetherActor_TestStatusFlags(3) && gPlayers[0]->state == 6)
             return 1;
     } else {
-        if (TetherActor_TestStatusFlags(3) && gPlayers[0]->tetherMode == 6)
+        if (TetherActor_TestStatusFlags(3) && gPlayers[0]->state == 6)
             return 1;
     }
     return 0;

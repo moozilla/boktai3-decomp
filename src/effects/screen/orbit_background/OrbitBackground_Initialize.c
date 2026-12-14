@@ -8,14 +8,13 @@ s32 OrbitBackground_Initialize(struct OrbitBackground *background, u32 id, u32 p
     OrbitBackground_LoadResource(background);
     OrbitBackground_ResetOrbit(background);
     background->position.x =
-        gPlayers[background->playerIndex]->position.x -
-        VanargandProjectile_Scale(gSineTable[(background->angle + 64) & 255] *
-                                  background->radius);
+        gPlayers[background->playerIndex]->body.position.x -
+        VanargandProjectile_Scale(gSineTable[(background->angle + 64) & 255] * background->radius);
     background->position.y =
         (((128 - gPlayers[background->playerIndex]->visualSlowdownTimer) * 150) >> 7) +
-        gPlayers[background->playerIndex]->position.y;
+        gPlayers[background->playerIndex]->body.position.y;
     background->position.z =
-        gPlayers[background->playerIndex]->position.z -
+        gPlayers[background->playerIndex]->body.position.z -
         VanargandProjectile_Scale(gSineTable[background->angle & 255] * background->radius);
     OrbitBackground_Tick(background);
     gOrbitBackground = background;

@@ -5,7 +5,7 @@
 u32 ActorVariant_GetTableValue(u32, u32);
 u32 Player_SetAnimationIndex(void *, u32, u32);
 void Player_PlayLocalSong(u32, u32);
-void Player_SetTetherMode(void *, u32, u32);
+void Player_SetState(void *, u32, u32);
 void Player_SetSecondaryActionFlags(void *, u32);
 void Player_RestoreLinkedActionState(void *);
 void SelectionSlots_ClearValue(void *, u32);
@@ -20,8 +20,8 @@ static inline s32 scale(s32 v)
 static inline void reverseMotion(struct Player *p, u16 *magnitude)
 {
     s32 angle = ((p->facing + 5) & 7) << 5;
-    p->velocityX = -scale(gSineTable[(angle + 64) & 255] * *magnitude);
-    p->velocityZ = -scale(gSineTable[angle] * p->directionFrame);
+    p->body.motion.x = -scale(gSineTable[(angle + 64) & 255] * *magnitude);
+    p->body.motion.z = -scale(gSineTable[angle] * p->directionFrame);
 }
 
 void RecoilPuff_Spawn(void *);
@@ -35,8 +35,8 @@ static inline s32 scale3(s32 v)
 }
 void Player_UpdateTetherRecoil(struct Player *p)
 {
-    if (p->tetherMode != 0x1D) {
-        Player_SetTetherMode(p, 0x1D, 0);
+    if (p->state != 0x1D) {
+        Player_SetState(p, 0x1D, 0);
         if (p->facing > 4) {
             p->heading = (8 - p->facing) >> 1;
             p->side = 1;
@@ -54,16 +54,16 @@ void Player_UpdateTetherRecoil(struct Player *p)
         u16 *magnitude = &p->directionFrame;
         if (*magnitude) {
             if (p->terrainClampBlocked) {
-                s32 dx = p->terrainTarget->x - p->position.x;
-                s32 dz = p->terrainTarget->z - p->position.z;
-                p->velocityX = scale3(dx);
-                p->velocityZ = scale3(dz);
-                if (p->tetherFrame <= 5) {
-                    if (!(p->tetherFrame & 1)) {
+                s32 dx = p->terrainTarget->x - p->body.position.x;
+                s32 dz = p->terrainTarget->z - p->body.position.z;
+                p->body.motion.x = scale3(dx);
+                p->body.motion.z = scale3(dz);
+                if (p->stateFrame <= 5) {
+                    if (!(p->stateFrame & 1)) {
                         Player_PlayLocalSong(p->slot, 0x191);
-                        RecoilPuff_Spawn(&p->position);
+                        RecoilPuff_Spawn(&p->body.position);
                     }
-                    ++p->tetherFrame;
+                    ++p->stateFrame;
                 }
             } else
                 reverseMotion(p, magnitude);
@@ -73,11 +73,11 @@ void Player_UpdateTetherRecoil(struct Player *p)
             *magnitude = 0;
             p->terrainClampBlocked = 0;
             if (p->movementModifierKind == 3 && p->movementModifierActive)
-                Player_SetTetherMode(p, 0x16, 0);
+                Player_SetState(p, 0x16, 0);
             else if (Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x2A),
                                               0x40)) {
                 Player_UpdateActionFacingSide(p);
-                Player_SetTetherMode(p, 0, 0);
+                Player_SetState(p, 0, 0);
             }
         }
     }

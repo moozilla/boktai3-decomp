@@ -279,7 +279,7 @@ static inline void MonsterInit_InitializeHealth(struct ChaseActor *actor, u16 ra
 }
 static inline void MonsterInit_SetFirstAttack(struct ChaseActor *actor, s32 index, s32 value)
 {
-    actor->base.attacks.first[index] = value;
+    actor->base.attacks.power[index] = value;
 }
 static inline struct ChaseActor *MonsterInit_ReadAttacks(struct ChaseActor *actor)
 {
@@ -288,9 +288,9 @@ static inline struct ChaseActor *MonsterInit_ReadAttacks(struct ChaseActor *acto
         i = 0;
         while (1) {
             MonsterInit_SetFirstAttack(actor, i, MonsterInit_ReadHalfword(24));
-            actor->base.attacks.second[i] = MonsterInit_ReadHalfword(24);
-            actor->base.attacks.flags[i] = MonsterInit_ReadWord(0);
-            actor->base.attacks.parameter[i] = MonsterInit_ReadHalfword(0);
+            actor->base.attacks.knockback[i] = MonsterInit_ReadHalfword(24);
+            actor->base.attacks.attributes[i] = MonsterInit_ReadWord(0);
+            actor->base.attacks.invincibilityFrames[i] = MonsterInit_ReadHalfword(0);
             ++i;
             if (i > 3)
                 break;

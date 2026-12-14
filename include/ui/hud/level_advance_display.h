@@ -5,7 +5,7 @@
 #include "engine/video/sprite_drawable_api.h"
 #include "player/player.h"
 union LevelAdvancePosition {
-    struct SceneVec world;
+    struct ContactPosition world;
     u32 words[2];
 };
 struct LevelAdvanceSprite {

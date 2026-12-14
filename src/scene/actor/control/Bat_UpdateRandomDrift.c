@@ -32,7 +32,7 @@ void Bat_UpdateRandomDrift(struct ChaseActor *actor)
     if (!(motion->x * motion->x + motion->z * motion->z)) {
         Bat_ResumeFlight(actor);
         ZeroFill8(motion);
-        Bat_StartCurve(actor, (const struct ContactPosition *)&gPlayers[0]->position);
+        Bat_StartCurve(actor, &gPlayers[0]->body.position);
         SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, 0);
     }
     ++actor->base.stateTimer;

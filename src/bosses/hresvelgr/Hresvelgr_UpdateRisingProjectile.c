@@ -9,7 +9,7 @@ void Anim_SetFrameDurationScale(void *, u32);
 void *Hresvelgr_CreateMovingProjectile(void *, void *, s32);
 void Sound_PlaySong(u32);
 s32 Math_StepTowardTarget(s32, s32, s32);
-static inline void SetVector(struct SceneVec *p, s32 x, s32 y, s32 z)
+static inline void SetVector(struct ContactPosition *p, s32 x, s32 y, s32 z)
 {
     p->x = x;
     p->y = y;
@@ -27,7 +27,7 @@ void Hresvelgr_UpdateRisingProjectile(struct HresvelgrTravelActor *actor)
     u32 mask;
     if (actor->base.actionChanged) {
         struct ContactPosition position;
-        struct SceneVec delta;
+        struct ContactPosition delta;
         actor->base.actionChanged = 0;
         actor->base.body.direction = actor->base.playerBearings[0];
         actor->base.animationFacing4 = SceneFacing_FourWay(actor->base.body.direction);

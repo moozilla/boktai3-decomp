@@ -4,10 +4,11 @@
 #include "engine/engine.h"
 #include "scene/terrain/terrain_sampling.h"
 
-void SceneVec_OffsetPolar(struct SceneVec *out, const struct SceneVec *in, s32 angle, s32 distance);
-s32 Player_GetTerrainHeightAtPosition(const struct TerrainCell *, struct SceneVec *);
+void SceneVec_OffsetPolar(struct ContactPosition *out, const struct ContactPosition *in, s32 angle,
+                          s32 distance);
+s32 Player_GetTerrainHeightAtPosition(const struct TerrainCell *, struct ContactPosition *);
 
-s32 Terrain_ClassifyOffsetHeight(struct SceneVec *origin, s32 angle, s32 distance)
+s32 Terrain_ClassifyOffsetHeight(struct ContactPosition *origin, s32 angle, s32 distance)
 {
     union TerrainMarkerPosition pos;
     s32 index;

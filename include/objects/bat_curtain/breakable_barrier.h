@@ -20,7 +20,7 @@ struct BarrierSprite {
     u8 pad8[8];
     u16 frame; // toggled 0/1 as the animation frame counter wraps
     u8 pad12[10];
-    struct SceneVec position;
+    struct ContactPosition position;
     u8 tail[8];
 };
 
@@ -37,7 +37,7 @@ struct BreakableBarrierManager {
     struct Task task;
     u32 count, health, remaining, blend, script;
     u32 direction[4];
-    struct SceneVec positions[4];
+    struct ContactPosition positions[4];
     struct BreakableBarrier barriers[4];
 };
 

@@ -236,7 +236,8 @@ void Axe_UpdateTwinOrbit(struct ChaseActor *actor, s32 frame)
                 Sound_PlaySong(0x169);
             }
         }
-        MovementCurve_SubtractPositions(&delta, &data->orbitCenter, (void *)&gPlayers[0]->position);
+        MovementCurve_SubtractPositions(&delta, &data->orbitCenter,
+                                        (void *)&gPlayers[0]->body.position);
         data->orbitHeading = Math_Atan2(delta.x, delta.z);
         data->reactionCount = 0;
     } else {
@@ -252,7 +253,8 @@ void Axe_UpdateTwinOrbit(struct ChaseActor *actor, s32 frame)
                 data->twinFlags |= AXE_TWIN_ORBIT_WIDE;
             }
         }
-        MovementCurve_SubtractPositions(&delta, &data->orbitCenter, (void *)&gPlayers[0]->position);
+        MovementCurve_SubtractPositions(&delta, &data->orbitCenter,
+                                        (void *)&gPlayers[0]->body.position);
         difference = Math_Atan2(delta.x, delta.z) - data->orbitHeading;
         if (difference > 128)
             difference -= 256;

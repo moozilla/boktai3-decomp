@@ -9,6 +9,6 @@ void HealthBurstEffect_InitSprites(struct HealthBurstEffect *effect)
     for (i = 0; i < 2; i++) {
         Sprite_Init(&effect->sprites[i], effect->spriteGraphics, 1);
         AnimData_SelectPaletteBank(effect->spriteGraphics, 0x2E5);
-        effect->sprites[i].position = *(struct ContactPosition *)&effect->owner->position;
+        effect->sprites[i].position = effect->owner->body.position;
     }
 }

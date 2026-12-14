@@ -134,7 +134,7 @@ void HitSwitch_AnimateBobbingCompletion(struct HitSwitchEntry *entry)
 
 void HitSwitch_UpdateCompletedBobbing(struct HitSwitchEntry *entry)
 {
-    if (gPlayers[0]->recoveryTerrainCell == entry->cellIndex) {
+    if (gPlayers[0]->surface.cell == entry->cellIndex) {
         if (entry->sprite.position.y == entry->world.y)
             Sound_PlaySong(691);
         if (entry->sprite.position.y > entry->world.y - 16)

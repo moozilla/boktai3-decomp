@@ -4,7 +4,7 @@
 struct ConvergingParticle {
     u32 flags;
     u8 unknown4[0xb], renderMode, unknown10[8];
-    struct SceneVec position;
+    struct ContactPosition position;
     u8 unknown20[8];
     u8 active, ticks, speed, kind;
     s16 offsetX;

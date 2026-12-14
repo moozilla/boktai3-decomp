@@ -3,7 +3,7 @@
 
 s32 Player_IsInActionTwelveOrThirtyEight(struct Player *p)
 {
-    u8 mode = p->tetherMode;
+    u8 mode = p->state;
 
     if (mode == 0xC || mode == 0x26)
         return 1;

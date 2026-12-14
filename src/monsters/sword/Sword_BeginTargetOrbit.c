@@ -9,7 +9,7 @@
 extern s16 gSineTable[];
 s32 Math_Atan2(s32, s32);
 s32 Div(s32, s32);
-void ActorPhase_AccelerateTurn(struct SwordComponent *);
+void Sword_AccelerateTurn(struct SwordComponent *);
 
 void Sword_BeginTargetOrbit(struct SwordComponent *component)
 {
@@ -18,8 +18,8 @@ void Sword_BeginTargetOrbit(struct SwordComponent *component)
     s32 choice;
     s32 rotation;
 
-    angle = Math_Atan2(parent->target->position.x - component->sprite.position.x,
-                       parent->target->position.z - component->sprite.position.z);
+    angle = Math_Atan2(parent->target->body.position.x - component->sprite.position.x,
+                       parent->target->body.position.z - component->sprite.position.z);
     component->motion.angle = angle;
     rotation = 0xa0 - angle;
     component->motion.targetAngle = rotation;
@@ -34,11 +34,11 @@ void Sword_BeginTargetOrbit(struct SwordComponent *component)
     component->motion.destination.x =
         component->sprite.position.x +
         Div(gSineTable[(component->motion.angle + 64) & 255] * 800, 4096);
-    component->motion.destination.y = parent->target->position.y + 220;
+    component->motion.destination.y = parent->target->body.position.y + 220;
     component->motion.destination.z =
         component->sprite.position.z + Div(gSineTable[component->motion.angle] * 800, 4096);
     component->motion.delta.x = component->motion.destination.x - component->motion.origin.x;
     component->motion.delta.y = component->motion.destination.y - component->motion.origin.y;
     component->motion.delta.z = component->motion.destination.z - component->motion.origin.z;
-    component->motion.thrustUpdate = ActorPhase_AccelerateTurn;
+    component->motion.thrustUpdate = Sword_AccelerateTurn;
 }

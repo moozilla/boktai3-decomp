@@ -248,8 +248,8 @@ void TutorialOtenkoMarker_TryActivate(struct TutorialOtenko *p, struct TutorialO
         xOffset = 128;
         zOffset = 0;
     }
-    dx = p->owner->position.x - marker->world.x - xOffset;
-    dz = p->owner->position.z - marker->world.z - zOffset;
+    dx = p->owner->body.position.x - marker->world.x - xOffset;
+    dz = p->owner->body.position.z - marker->world.z - zOffset;
     if (dx * dx + dz * dz >= p->interactionRadius * p->interactionRadius)
         return;
     if (marker->state.orientation == 0) {
@@ -267,7 +267,7 @@ void TutorialOtenkoMarker_TryActivate(struct TutorialOtenko *p, struct TutorialO
     if (facingFirst != gGameState->savedHeading && facingSecond != gGameState->savedHeading &&
         facingThird != gGameState->savedHeading)
         return;
-    height = marker->world.y - p->owner->position.y;
+    height = marker->world.y - p->owner->body.position.y;
     if (height < 0)
         height = -height;
     if (height > 119)
@@ -319,8 +319,8 @@ void TutorialOtenko_HighlightNearestMarker(struct TutorialOtenko *p)
             xOffset = 128;
             zOffset = 0;
         }
-        dx = p->owner->position.x - marker->world.x - xOffset;
-        dz = p->owner->position.z - marker->world.z - zOffset;
+        dx = p->owner->body.position.x - marker->world.x - xOffset;
+        dz = p->owner->body.position.z - marker->world.z - zOffset;
         if (dx * dx + dz * dz >= p->interactionRadius * p->interactionRadius)
             continue;
         if (marker->state.orientation == 0) {
@@ -338,7 +338,7 @@ void TutorialOtenko_HighlightNearestMarker(struct TutorialOtenko *p)
         if (facingFirst != gGameState->savedHeading && facingSecond != gGameState->savedHeading &&
             facingThird != gGameState->savedHeading)
             continue;
-        height = marker->world.y - p->owner->position.y;
+        height = marker->world.y - p->owner->body.position.y;
         if (height < 0)
             height = -height;
         if (height > 119)
@@ -708,9 +708,9 @@ void TutorialOtenko_WalkToFromScript(void)
         otenko->targetY = Script_GetValue() + 160;
         otenko->targetZ = Script_GetValue();
     } else {
-        otenko->targetX = otenko->owner->position.x;
-        otenko->targetY = otenko->owner->position.y + 160;
-        otenko->targetZ = otenko->owner->position.z;
+        otenko->targetX = otenko->owner->body.position.x;
+        otenko->targetY = otenko->owner->body.position.y + 160;
+        otenko->targetZ = otenko->owner->body.position.z;
     }
     otenko->targetFacing = Script_GetKeywordValue('d', -1);
     otenko->completionScript = Script_GetKeywordValue('p', 0);
@@ -842,9 +842,9 @@ void TutorialOtenko_GlowAtFromScript(void)
         otenko->figure.sprite.position.y = Script_GetValue();
         otenko->figure.sprite.position.z = Script_GetValue();
     } else {
-        otenko->figure.sprite.position.x = otenko->owner->position.x;
-        otenko->figure.sprite.position.y = otenko->owner->position.y + 160;
-        otenko->figure.sprite.position.z = otenko->owner->position.z;
+        otenko->figure.sprite.position.x = otenko->owner->body.position.x;
+        otenko->figure.sprite.position.y = otenko->owner->body.position.y + 160;
+        otenko->figure.sprite.position.z = otenko->owner->body.position.z;
     }
     TutorialOtenko_SetState(otenko, TUTORIAL_OTENKO_MODE_MOTION, TUTORIAL_OTENKO_MOTION_GLOW);
 }
@@ -2102,9 +2102,9 @@ void TutorialOtenko_SetupFromScript(void)
         obj->position.y = otenko->bodyPosition.y = Script_GetValue();
         obj->position.z = otenko->bodyPosition.z = Script_GetValue();
     } else {
-        obj->position.x = otenko->bodyPosition.x = otenko->owner->position.x;
-        obj->position.y = otenko->bodyPosition.y = otenko->owner->position.y;
-        obj->position.z = otenko->bodyPosition.z = otenko->owner->position.z;
+        obj->position.x = otenko->bodyPosition.x = otenko->owner->body.position.x;
+        obj->position.y = otenko->bodyPosition.y = otenko->owner->body.position.y;
+        obj->position.z = otenko->bodyPosition.z = otenko->owner->body.position.z;
     }
     if (Script_SeekToKeyword('c'))
         otenko->completionScript = (void *)Script_GetValue();

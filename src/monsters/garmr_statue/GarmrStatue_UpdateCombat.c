@@ -19,7 +19,7 @@ void GarmrStatue_FireAimedVolley(void);
 void Anim_SetDurationScale(void *, u16);
 s32 GarmrStatue_UpdateCombat(struct GarmrStatue *p)
 {
-    struct SceneVec position;
+    struct ContactPosition position;
     struct ContactPackedVector velocity;
     struct ContactPackedVector size;
     struct ContactCollider *collider;

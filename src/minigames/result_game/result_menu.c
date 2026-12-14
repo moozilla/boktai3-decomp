@@ -218,7 +218,7 @@ void Transformation_Charge(struct ResultMenu *p)
     struct Player *actor = gPlayers[0];
     struct Player *positionActor = actor;
     u16 param;
-    struct SceneVec pos;
+    struct ContactPosition pos;
     if (ResultMenu_IsPhaseStart(p)) {
         param = 2;
         ResultMenu_SendCommand(p, 1, 1, &param);
@@ -226,8 +226,8 @@ void Transformation_Charge(struct ResultMenu *p)
         Sound_PlaySong(0x2e1);
     }
     if (p->phaseFrame - 30 <= 69 && !(p->phaseFrame & 3)) {
-        struct SceneVec *out = &pos;
-        *out = positionActor->position;
+        struct ContactPosition *out = &pos;
+        *out = positionActor->body.position;
         out->x += 200;
         ImpactBurst_EmitChargeSparkle(2, 0, 0x2000, 64, out);
         Sound_PlaySong(0x1c5);
@@ -257,13 +257,13 @@ enum { REVEAL_BURST_SPACING = 88 };
 void Transformation_Reveal(struct ResultMenu *menu)
 {
     struct Player *actor = gPlayers[0];
-    struct SceneVec orbit, spawn;
+    struct ContactPosition orbit, spawn;
     struct ContactPackedVector burst;
     int i;
     if (ResultMenu_IsPhaseStart(menu)) {
         Transformation_ApplyResult(menu);
         menu->revealStart = menu->cameraPosition;
-        menu->revealEnd = actor->position;
+        menu->revealEnd = actor->body.position;
         menu->revealPose = 4;
         PlayerCue_Stand(actor, 4);
     }
@@ -271,14 +271,14 @@ void Transformation_Reveal(struct ResultMenu *menu)
         Vec16_Lerp(&menu->cameraPosition, &menu->revealStart, &menu->revealEnd, menu->phaseFrame,
                    5);
     if (menu->phaseFrame == 30) {
-        orbit = actor->position;
+        orbit = actor->body.position;
         OrbitingParticles_Create(&orbit, 64, 60, 8, 0);
         Sound_PlaySong(0x29c);
     }
     if (menu->phaseFrame == 90) {
-        struct SceneVec *out = &spawn;
-        struct SceneVec *origin = &actor->position;
-        spawn = actor->position;
+        struct ContactPosition *out = &spawn;
+        struct ContactPosition *origin = &actor->body.position;
+        spawn = actor->body.position;
         out->x -= 32;
         out->z += 32;
         out->y += 128;
@@ -287,9 +287,9 @@ void Transformation_Reveal(struct ResultMenu *menu)
         Sound_PlaySong(0x110);
     }
     if (menu->phaseFrame == 96 && actor) {
-        burst.x = actor->position.x;
-        burst.y = actor->position.y + 378;
-        burst.z = actor->position.z;
+        burst.x = actor->body.position.x;
+        burst.y = actor->body.position.y + 378;
+        burst.z = actor->body.position.z;
         ScreenTransition_SendCommand(0, 3, 31, 31, 31, 0xfff, 64);
         for (i = 0; i < 3; i++)
             ImpactParticleGroup_SpawnRadial(4, 0x218, &burst, i * REVEAL_BURST_SPACING,

@@ -4,7 +4,7 @@ s32 Div(s32, s32);
 s32 Mod(s32, s32);
 void PauseMenu_SetSpritePalette(struct AnimSprite *, u16);
 void PauseMenu_RefreshLensAndFrameIcons(void *);
-static inline void SetPosition(struct SceneVec *position, s16 x, s16 y, s16 z)
+static inline void SetPosition(struct ContactPosition *position, s16 x, s16 y, s16 z)
 {
     position->x = x;
     position->y = y;
@@ -13,7 +13,7 @@ static inline void SetPosition(struct SceneVec *position, s16 x, s16 y, s16 z)
 }
 void PauseMenu_LayoutCategoryWidgets(struct SceneHudState *p)
 {
-    struct SceneVec position;
+    struct ContactPosition position;
     s32 i;
     struct AnimSprite *w;
     SetPosition(&position, 0x50, 0x20, 0);

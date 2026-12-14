@@ -475,7 +475,7 @@ class CutsceneStepsTests(unittest.TestCase):
         setter = command(steps.ROM + 1, steps.ACTOR_PROPERTIES, options=(('D', (callback,)),))
         audit = steps.Audit()
         audit.block((placement, setter), {}, 1)
-        args, = audit.calls[(1, steps.ROM, 2, 'Bat_UpdateDefeat (initial placement)')]
+        args, = audit.calls[(1, steps.ROM, 2, 'Ghoul_UpdateDefeat (initial placement)')]
         self.assertEqual(args[3:6], tuple(map(steps.constant, (4, 5, 6))))
         self.assertEqual(audit.calls[(1, steps.ROM + 1, 2, 'F200 actor lookup')], {(steps.UNKNOWN,) * 8})
 

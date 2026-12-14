@@ -73,7 +73,9 @@ struct SwordTask {
     u16 field64, field66, field68, field6A, field6C, field6E, field70;
     u8 unknown72[0xC];
     s16 health, body80, field82, field84, rewardParameter, body88, body8A;
-    u8 field8C, controlFlags, field8E, field8F, field90, field91, state, phase;
+    u8 field8C, controlFlags, field8E, field8F, field90, field91;
+    u8 state; /* 0 idle, 1 run update (Sword_DispatchState) */
+    u8 phase; /* enum SwordTaskMode (phase_object.h) */
     u8 unknown94[0x6];
     u16 field9A;
     s16 field9C; /* frames until the body palette is restored */
@@ -166,7 +168,7 @@ static inline void Sword_SetState(struct SwordTask *actor, u8 state, u8 phase)
 }
 
 void Sword_UpdateDefeatBurst(struct SwordTask *actor);
-void Ivy_DispatchState(struct SwordTask *actor);
+void Sword_DispatchState(struct SwordTask *actor);
 
 /* Consumes a pending entry action and restarts its progress. */
 static inline u8 SwordComponent_TakeEntry(struct SwordComponent *component)

@@ -64,7 +64,7 @@ s32 ImpactFragmentGroup_SpawnRadial(s32 count, s32 type, const struct ContactPos
             i = 0;
             if (i < count) {
                 const u16 *table;
-                struct SceneVec *velocity;
+                struct ContactPosition *velocity;
                 u16 *speedSlot;
                 u8 *lifetimeSlot;
                 table = (const u16 *)(0x0203B400 + (group->type >> 8));

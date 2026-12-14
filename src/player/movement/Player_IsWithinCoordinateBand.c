@@ -5,9 +5,9 @@ s32 Player_IsWithinCoordinateBand(struct Player *p)
     u32 coordinate;
     u32 low;
     if (p->coordinateAxis == 1 || p->coordinateAxis == 5)
-        coordinate = (u16)p->position.x;
+        coordinate = (u16)p->body.position.x;
     else
-        coordinate = (u16)p->position.z;
+        coordinate = (u16)p->body.position.z;
     low = 0xFF;
     low &= coordinate;
     if (low - 0x1F > 0xC2)

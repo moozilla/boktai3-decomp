@@ -6,7 +6,7 @@ void Hresvelgr_StepTowardTarget(struct HresvelgrTravelActor *);
 void Sound_PlaySong(u32);
 s32 Callback_InvokeActor(void *, void *);
 
-static inline void SetTarget(struct SceneVec *v, s32 x, s32 y, s32 z)
+static inline void SetTarget(struct ContactPosition *v, s32 x, s32 y, s32 z)
 {
     v->x = x;
     v->y = y;
@@ -30,7 +30,7 @@ void Hresvelgr_MoveTargetSequence(struct HresvelgrTravelActor *object)
             if (state->frame > 0x80)
                 ActionState_AdvanceState(state);
             else {
-                struct SceneVec *origin = actor->base.playerPositions[0];
+                struct ContactPosition *origin = actor->base.playerPositions[0];
                 if (!actor->side)
                     SetTarget(&actor->target, 0x400, origin->y, origin->z);
                 else

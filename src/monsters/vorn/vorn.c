@@ -187,7 +187,6 @@ void Vorn_OnUnusedNoOp(void)
 {
 }
 
-
 s32 Math_Atan2(s32, s32);
 
 void Sound_PlaySong(u32);
@@ -201,8 +200,8 @@ void Vorn_UpdateLastActorScript(struct ChaseActor *actor, s32 frame)
     if (SceneActorReaction_TakePrepared(actor)) {
         if (gPlayers[0])
             actor->base.body.direction =
-                Math_Atan2(gPlayers[0]->position.x - actor->base.body.position.x,
-                           gPlayers[0]->position.z - actor->base.body.position.z);
+                Math_Atan2(gPlayers[0]->body.position.x - actor->base.body.position.x,
+                           gPlayers[0]->body.position.z - actor->base.body.position.z);
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
         actor->base.heightOffset = 80;
         Sound_PlaySong(0x1CF);

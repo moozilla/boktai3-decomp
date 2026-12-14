@@ -8,7 +8,7 @@ s32 Player_CanSpendSharedResource(struct Player *, s32);
 void Sound_PlaySong(u32);
 s32 Div(s32, s32);
 void Player_SetActionPhase(struct Player *, u8);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 s32 Player_GetSmoothedDirection(struct Player *);
 void Player_SetDirectionalVelocity(struct Player *, s32);
 void Player_EmitMovementEffects(struct Player *, s32);
@@ -41,13 +41,13 @@ void Player_UpdateResourceDash(struct Player *p)
             Player_SetActionPhase(p, 1);
         }
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
-            if (++p->tetherFrame >= p->dashDuration) {
-                ActorSequence_Begin(p, 0, 0);
+            if (++p->stateFrame >= p->dashDuration) {
+                Player_EnterState(p, 0, 0);
                 break;
             }
-            if (p->tetherFrame < p->dashDuration - 8) {
+            if (p->stateFrame < p->dashDuration - 8) {
                 p->actionEighteenParameter = 0x172;
                 p->actionEighteenDuration = 32;
             }
@@ -60,8 +60,8 @@ void Player_UpdateResourceDash(struct Player *p)
             break;
         case 1:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0), 64, 1);
-            if (++p->tetherFrame > 7)
-                ActorSequence_Begin(p, 0, 0);
+            if (++p->stateFrame > 7)
+                Player_EnterState(p, 0, 0);
             break;
     }
 }

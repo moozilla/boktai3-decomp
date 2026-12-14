@@ -10,6 +10,157 @@
 #include "scene/motion/scene_actor_terrain.h"
 #include "engine/math/movement_curve.h"
 #include "monsters/dog.h"
+#include "scene/motion/scene_actor_chase.h"
+
+static inline void clearRouteFlag(u32 *flags)
+{
+    u32 mask = ~0x1000000;
+    *flags &= mask;
+}
+
+/* Action 0: on entry, clear the chase (gate, flags, any interaction, target) and stand closed
+ * (onStanding, control 0); every frame look for the player (contactQuery, Mimic_LookForPlayer).
+ * Measured: closed until the hit that took it below half health. */
+void Mimic_WaitClosed(struct ChaseActor *actor)
+{
+    u32 mask;
+    if (Chase_TakeArrived(actor)) {
+        struct SceneActorChaseTracking *tracking;
+        struct SceneActorRegistryControl *control;
+        u16 *flags;
+        actor->base.animationDurationScale = 0x40;
+        actor->group.common.gate.flags = 0;
+        actor->group.common.gate.counter = 0;
+        flags = &actor->base.motionFlags;
+        mask = ~0x380;
+        mask &= *flags;
+        *flags = mask;
+        tracking = &actor->base.tracking;
+        {
+            s32 mask = ~0x18;
+            mask &= tracking->flags;
+            tracking->flags = mask;
+        }
+        control = &actor->group.common.control;
+        if (SceneActorTurn_ActorFlags(actor, 0x200000)) {
+            clearRouteFlag(&actor->base.statusFlags);
+            {
+                u32 mask = ~0x200;
+                mask &= *flags;
+                *flags = mask;
+            }
+            control->mode = 0;
+            control->targetId = 0;
+            control->timer = 0;
+        }
+        {
+            u32 mask = ~0x400;
+            mask &= *flags;
+            *flags = mask;
+        }
+        actor->group.turn.turnsRemaining = 0xFF;
+
+        tracking->target = NULL;
+        SceneActorChase_SetControl(actor, actor->base.onStanding, MIMIC_CONTROL_CLOSED);
+    }
+    Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
+}
+
+/* Action 2: open (onAlternateEntry, control 1), then leap (action 15). Measured: 18 frames. */
+void Mimic_Open(struct ChaseActor *actor)
+{
+    if (SceneActorControl_TakeStateEntry(actor)) {
+        SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, MIMIC_CONTROL_OPEN);
+    }
+    if (actor->base.stepDone)
+        Chase_SetBehavior(actor, MIMIC_ACTION_LEAP);
+    else
+        Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
+}
+
+/* Action 17: drop the target, mark the way home, close and show the gave-up bubble (control
+ * 0x25, Mimic_PlayGiveUp), then open (action 2) and leap home. */
+void Mimic_GiveUpChase(struct ChaseActor *actor)
+{
+    u16 mask;
+    if (Chase_TakeArrived(actor)) {
+        struct Mimic *mimic;
+        actor->base.tracking.target = NULL;
+        mimic = actor->base.context;
+        mask = MIMIC_FLAG_RETURN_HOME;
+        mimic->flags |= mask;
+        SceneActorChase_SetControl(actor, Mimic_PlayGiveUp, MIMIC_CONTROL_GIVE_UP);
+    }
+    if (actor->base.stepDone) {
+        Chase_SetBehavior(actor, MIMIC_ACTION_OPEN);
+    } else {
+        Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
+    }
+}
+
+/* Action 15: one leap (control 0x23, Mimic_PlayLeap), then land (action 16). Measured: 24
+ * frames. */
+void Mimic_Leap(struct ChaseActor *actor)
+{
+    if (Chase_TakeArrived(actor))
+        SceneActorChase_SetControl(actor, Mimic_PlayLeap, MIMIC_CONTROL_LEAP);
+    if (actor->base.stepDone)
+        Chase_SetBehavior(actor, MIMIC_ACTION_LAND);
+    else {
+        Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
+        SceneActorChase_SetActorFlags(actor, 0x2000);
+    }
+}
+
+u8 SceneActorBehavior_RequestDescriptorTurn(void *, void *, u32, u32, s32);
+
+static inline u8 Mimic_TestFlag(struct Mimic *context, u32 mask, u16 **flags)
+{
+    u16 *field = &context->flags;
+    u32 value = *field & mask;
+    *flags = field;
+    if (value)
+        return 1;
+    return 0;
+}
+
+/* Action 16: land (control 0x24, Mimic_PlayLanding), stopping at the route goal. Then: back on
+ * the home cell while returning, close (state 0, action 0); returning but elsewhere, leap again;
+ * target gone, state 3 with the gate cleared; otherwise leap again (action 15). Measured: 18
+ * frames, then another leap, for as long as the player was in reach. */
+void Mimic_Land(struct ChaseActor *actor)
+{
+    struct SceneActorChaseGroup *group = &actor->group;
+    struct Mimic *context = actor->base.context;
+    if (Chase_TakeArrived(actor))
+        SceneActorChase_SetControl(actor, Mimic_PlayLanding, MIMIC_CONTROL_LAND);
+    if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, 0)) {
+        actor->base.secondaryMotion.x = 0;
+        actor->base.secondaryMotion.z = 0;
+    }
+    if (actor->base.stepDone) {
+        u16 *flags;
+        if (Mimic_TestFlag(context, MIMIC_FLAG_RETURN_HOME, &flags)) {
+            if (context->originCell == actor->base.terrainCell) {
+                u32 bit = 1;
+
+                ((struct ChaseFlags40 *)flags)->bits &= ~bit;
+                actor->base.state = 0;
+                actor->base.phase = 0;
+                actor->base.behavior = 0;
+                actor->base.stateTimer = 0;
+                actor->base.stateEntered = 1;
+            } else
+                Chase_SetBehavior(actor, MIMIC_ACTION_LEAP);
+        } else if (Mimic_IsTargetGone(actor)) {
+            Chase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
+            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
+            group->common.gate.counter = 0;
+        } else
+            Chase_SetBehavior(actor, MIMIC_ACTION_LEAP);
+    } else
+        Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
+}
 
 static inline u8 Mimic_FinishRoute(struct ChaseActor *actor, s32 result, void *route,
                                    struct ContactPosition *position, struct ContactPosition *target)
@@ -28,26 +179,28 @@ static inline u8 Mimic_FinishRoute(struct ChaseActor *actor, s32 result, void *r
     return 0;
 }
 
-static inline void Mimic_SaveRouteControl(struct ChaseActor *actor, struct Mimic *context,
+static inline void Mimic_SaveRouteControl(struct ChaseActor *actor, struct Mimic *mimic,
                                           struct SceneActorChaseGroup *group, u32 *flags)
 {
-    u8 outside = SceneActorAttachment_TestPositionWindow((void *)actor, &context->origin, 32, 32);
+    u8 outside = SceneActorAttachment_TestPositionWindow((void *)actor, &mimic->origin, 32, 32);
     if (!outside) {
         SceneActorChase_AndWordFlags(flags, ~0xc0);
         SceneActorDelay_Prepare(&group->response, actor->base.onAlternateEntry, 2, 30);
     } else {
         SceneActorChase_AndWordFlags(flags, ~0xC0);
         SceneActorDelay_Prepare(&group->response, actor->base.onStanding, 0, 30);
-        SceneActorChase_ClearBits(&context->reactionFlags, 1);
+        SceneActorChase_ClearBits(&mimic->flags, MIMIC_FLAG_RETURN_HOME);
     }
     actor->base.animationDurationScale = 0x40;
 }
 
-// confidence=low: provisional name; recovery after a hit (state 3 -> delayed restore), Mimic-owned.
-
-void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
+/* Action 8 (low confidence: no caller was traced and it was not measured): after 30 frames,
+ * mark the way home, show the gave-up bubble and wait in state 3 phase 1 before the delayed
+ * restore; with the home reachable, the restore is the open (2) or, outside 32 of home, the
+ * closed stand. */
+void Mimic_ReturnAfterHit(struct ChaseActor *actor)
 {
-    struct Mimic *context = actor->base.context;
+    struct Mimic *mimic = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
         actor->base.tracking.target = NULL;
         SceneActorKnockback_ResetTurn(actor);
@@ -57,81 +210,82 @@ void Mimic_UpdateHitRecovery(struct ChaseActor *actor)
         SceneActorChase_AndWordFlags(&actor->base.behaviorFlags, ~0x100);
         {
             struct Mimic *current = actor->base.context;
-            u16 mask = 1;
-            struct SceneActorReactionMotionFlags *mode = (void *)&current->reactionFlags;
+            u16 mask = MIMIC_FLAG_RETURN_HOME;
+            struct SceneActorReactionMotionFlags *mode = (void *)&current->flags;
             mode->bits |= mask;
         }
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
-        SceneActorTerrain_EnterState(actor, 3, 1, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         {
             void *route = actor->group.route;
             struct ContactPosition *position = &actor->base.body.position;
-            s32 result = Nav_IsPositionInMesh(route, position, &context->origin);
+            s32 result = Nav_IsPositionInMesh(route, position, &mimic->origin);
             u32 *savedFlags = &actor->base.behaviorFlags;
-            if (Mimic_FinishRoute(actor, result, route, position, &context->origin))
-                Mimic_SaveRouteControl(actor, context, group, savedFlags);
+            if (Mimic_FinishRoute(actor, result, route, position, &mimic->origin))
+                Mimic_SaveRouteControl(actor, mimic, group, savedFlags);
         }
     } else {
         Callback_InvokeActor(actor, actor->base.contactQuery.opaque);
         actor->base.stateTimer++;
     }
 }
-void Mimic_ResetIdleControl(struct ChaseActor *);
+void Mimic_WaitClosed(struct ChaseActor *);
 void SceneActorRoute_UpdateTriggeredWaitPhase(struct ChaseActor *);
-void SceneActor_UpdateAlternateEntryPhase(struct ChaseActor *);
+void Mimic_Open(struct ChaseActor *);
 void SceneActorRoute_UpdateTimedPhase(struct ChaseActor *);
 void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *);
 void SceneActorRoute_UpdateReturnEntry(struct ChaseActor *);
 void SceneActorRoute_UpdateRouteCompletion(struct ChaseActor *);
 void SceneActorRoute_UpdateDelayedEntry(struct ChaseActor *);
 void SceneActorControl_UpdateContactWait(struct ChaseActor *);
-void Mimic_UpdateLeapControl(struct ChaseActor *);
-void Mimic_UpdateShadowlessApproach(struct ChaseActor *);
-void SceneActor_StartFlaggedAnimationPhase(struct Dog *);
+void Mimic_Leap(struct ChaseActor *);
+void Mimic_Land(struct ChaseActor *);
+void Mimic_GiveUpChase(struct ChaseActor *);
 static void *sMimicActionHandlers[] = {
-    Mimic_ResetIdleControl,
+    Mimic_WaitClosed,
     SceneActorRoute_UpdateTriggeredWaitPhase,
-    SceneActor_UpdateAlternateEntryPhase,
+    Mimic_Open,
     SceneActorRoute_UpdateTimedPhase,
     NULL,
     SceneActorRoute_UpdateContactRecovery,
     SceneActorRoute_UpdateReturnEntry,
     SceneActorRoute_UpdateRouteCompletion,
-    Mimic_UpdateHitRecovery,
+    Mimic_ReturnAfterHit,
     SceneActorRoute_UpdateDelayedEntry,
     SceneActorControl_UpdateContactWait,
     NULL,
     NULL,
     NULL,
     NULL,
-    Mimic_UpdateLeapControl,
-    Mimic_UpdateShadowlessApproach,
-    SceneActor_StartFlaggedAnimationPhase,
+    Mimic_Leap,
+    Mimic_Land,
+    Mimic_GiveUpChase,
 };
 
-void Mimic_InitBehaviorTable(struct ChaseActor *actor)
+void Mimic_InstallActionTable(struct ChaseActor *actor)
 {
     actor->base.actionCallbacks = sMimicActionHandlers;
 }
 
-s32 Mimic_UpdateReactionState(struct ChaseActor *actor)
+s32 Mimic_PostUpdate(struct ChaseActor *actor)
 {
-    Mimic_ResetExpiredTarget(actor);
+    Mimic_GiveUpWhenGateExpires(actor);
     return 1;
 }
 
-/* SceneActor_EnterFlaggedEntryPhase: plays directional entry 16 once, clears the 0x4 bit, and forwards the restart flag */
+/* Control 1 (onAlternateEntry): the chest opens with its attack collider on; done when the
+ * animation ends. */
 
-void SceneActor_EnterFlaggedEntryPhase(struct ChaseActor *actor)
+void Mimic_PlayOpen(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         SceneActorAnimation_SelectEntryFlags(
-            &actor->base, 16, SceneActor_GetDirectionFlags(actor->base.body.direction));
+            &actor->base, MIMIC_ANIMATION_OPEN, Mimic_GetFlipForDirection(actor->base.body.direction));
         {
             struct ContactCollider *collider = &actor->base.colliderB;
 
-            collider->flags &= ~4;
+            collider->flags &= ~CONTACT_COLLIDER_DISABLED;
         }
     }
     if (actor->base.restart)
@@ -167,31 +321,33 @@ static inline void RouteDelta(struct ContactPosition *out, struct ContactPositio
                                     &((struct ChaseRouteProbe *)group->route)->destination);
 }
 
-static inline u8 HasMode(struct Mimic *p)
+static inline u8 Mimic_IsReturningHome(struct Mimic *mimic)
 {
-    u32 mask = 1;
-    if (p->reactionFlags & mask)
+    u32 mask = MIMIC_FLAG_RETURN_HOME;
+    if (mimic->flags & mask)
         return 1;
     return 0;
 }
 
-// confidence=low: generic scene actor leap; species ownership is not established.
-
-void SceneActor_LeapTowardTarget(struct ChaseActor *actor)
+/* Control 0x23: one leap. First frame: route to the target (or home while returning); off the
+ * middle of its cell by more than 0x40 across the heading, it first hops 4 toward the middle;
+ * otherwise it leaps toward the route goal at leapSpeed - 2 plus 0-3, 24 up, sound 0x1B2.
+ * Done when it lands (status 0x10). */
+void Mimic_PlayLeap(struct ChaseActor *actor)
 {
-    struct Mimic *context = actor->base.context;
+    struct Mimic *mimic = actor->base.context;
     struct SceneActorChaseGroup *group = &actor->group;
     struct ContactPosition point, delta;
     const u16 *samples = gRandomTable;
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         s32 correcting;
         s32 speed;
-        if (!HasMode(context)) {
-            if (!Mimic_TryTargetRoute(actor->base.context)) {
-                SceneActor_ResetCollisionReaction(actor);
+        if (!Mimic_IsReturningHome(mimic)) {
+            if (!Mimic_RouteToTarget(actor->base.context)) {
+                Mimic_AbandonTarget(actor);
                 return;
             }
-        } else if (!Mimic_TryPursuitRoute(actor->base.context))
+        } else if (!Mimic_RouteHome(actor->base.context))
             return;
         CellCenter(&point, actor->base.terrainCell);
         MovementCurve_SubtractPositions(&point, &actor->base.body.position, &point);
@@ -225,7 +381,7 @@ void SceneActor_LeapTowardTarget(struct ChaseActor *actor)
             gRandomIndex = (gRandomIndex + 1) & 1023;
             {
                 u32 random = samples[gRandomIndex];
-                s32 base = context->leapSpeed - 2;
+                s32 base = mimic->leapSpeed - 2;
                 speed = base + (random & 3);
             }
         }
@@ -233,7 +389,7 @@ void SceneActor_LeapTowardTarget(struct ChaseActor *actor)
         Polar(&actor->base.secondaryMotion, actor->base.body.direction, speed);
         actor->base.secondaryMotion.y = 24;
         SceneActorAnimation_SelectEntryFlags(
-            (void *)actor, 14, SceneActor_GetDirectionFlags(actor->base.body.direction));
+            (void *)actor, MIMIC_ANIMATION_LEAP, Mimic_GetFlipForDirection(actor->base.body.direction));
         Sound_PlaySong(0x1B2);
         ActorShadow_Enable(actor->base.shadow);
     } else {
@@ -243,15 +399,17 @@ void SceneActor_LeapTowardTarget(struct ChaseActor *actor)
     }
 }
 
-void SceneActor_EnterShadowlessPhase(struct ChaseActor *actor)
+/* Control 0x24: the landing animation, shut if the target is gone; the shadow goes until the
+ * next leap. Done when the animation ends. */
+void Mimic_PlayLanding(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
-        if (SceneActor_IsCollisionTargetUnavailable(&actor->base)) {
+        if (Mimic_IsTargetGone(&actor->base)) {
             SceneActorAnimation_SelectEntryFlags(
-                &actor->base, 15, SceneActor_GetDirectionFlags(actor->base.body.direction));
+                &actor->base, MIMIC_ANIMATION_LAND_SHUT, Mimic_GetFlipForDirection(actor->base.body.direction));
         } else {
             SceneActorAnimation_SelectEntryFlags(
-                &actor->base, 16, SceneActor_GetDirectionFlags(actor->base.body.direction));
+                &actor->base, MIMIC_ANIMATION_OPEN, Mimic_GetFlipForDirection(actor->base.body.direction));
         }
         ActorShadow_Disable(actor->base.shadow);
     }
@@ -259,46 +417,47 @@ void SceneActor_EnterShadowlessPhase(struct ChaseActor *actor)
         actor->base.stepDone = 1;
 }
 
-void SceneActor_RestoreSavedTargetOnCompletion(struct ChaseActor *actor)
+/* Control 0x26 (keyword 'f'): falls closed from heightOffset with the body collider off; on
+ * landing (status 0x10) it stands closed (action 0). */
+void Mimic_PlayDrop(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
-        struct ContactCollider *collider;
         SceneActorAnimation_SelectEntryFlags(
-            actor, 0, SceneActor_GetDirectionFlags(actor->base.body.direction));
-        (&actor->base.colliderA)->flags |= 4;
+            actor, MIMIC_ANIMATION_CLOSED, Mimic_GetFlipForDirection(actor->base.body.direction));
+        (&actor->base.colliderA)->flags |= CONTACT_COLLIDER_DISABLED;
     }
     {
         u32 mask = 0x10;
         if (actor->base.statusFlags & mask) {
-            struct ContactCollider *collider;
             (&actor->base.colliderA)->flags &= 0xFFFB;
-            SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
-            SceneActorChase_SetBehavior(actor, 0);
+            SceneActorChase_SetControl(actor, actor->base.onStanding, MIMIC_CONTROL_CLOSED);
+            SceneActorChase_SetBehavior(actor, MIMIC_ACTION_WAIT_CLOSED);
         }
     }
 }
 
-void Mimic_OnAnimationStateChanged(struct ChaseActor *actor)
+/* Control 0 (onStanding): a closed chest with the attack collider off. */
+void Mimic_PlayClosed(struct ChaseActor *actor)
 {
     struct ContactCollider *collider;
-
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         SceneActorAnimation_SelectEntryFlags(
-            actor, 0, SceneActor_GetDirectionFlags(actor->base.body.direction));
+            actor, MIMIC_ANIMATION_CLOSED, Mimic_GetFlipForDirection(actor->base.body.direction));
         collider = &actor->base.colliderB;
-        collider->flags |= 4;
+        collider->flags |= CONTACT_COLLIDER_DISABLED;
     }
 }
 
-void SceneActor_WaitForCategoryAttachment(struct ChaseActor *actor, s32 frame)
+/* Control 0x25: closed; at frame 160 the gave-up bubble (event 2, docs/BUGS.md I7), done once
+ * the bubble is gone. */
+void Mimic_PlayGiveUp(struct ChaseActor *actor, s32 frame)
 {
     struct ContactCollider *collider;
-
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         SceneActorAnimation_SelectEntryFlags(
-            actor, 0, SceneActor_GetDirectionFlags(actor->base.body.direction));
+            actor, MIMIC_ANIMATION_CLOSED, Mimic_GetFlipForDirection(actor->base.body.direction));
         collider = &actor->base.colliderB;
-        collider->flags |= 4;
+        collider->flags |= CONTACT_COLLIDER_DISABLED;
     }
     if (frame == 160) {
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
@@ -313,16 +472,17 @@ static inline void ResetElapsed(struct DisplaySequenceState *sequence)
     sequence->elapsed = 0;
 }
 
-// confidence=low: Mimic defeat blink inferred from neighboring behavior callbacks.
-
-void Mimic_UpdateDefeatBlink(struct ChaseActor *actor, s32 frame)
+/* onDefeat: the defeat animation held on its first frame; from frame 20, sparks every 2 frames
+ * and sound 0x16E every 4; after the 10/30 blink: withdrawn and hidden, the drop script, the
+ * defeat script with 8 values, the Monster Book entry. Measured: 63 frames from health 0. */
+void Mimic_UpdateDefeat(struct ChaseActor *actor, s32 frame)
 {
     s32 values[8];
     struct ContactPosition range;
     struct ScriptUtilityArguments arguments;
     if (SceneActorReaction_TakePrepared(actor))
         SceneActorAnimation_SelectEntryFlags(
-            &actor->base, 10, SceneActor_GetDirectionFlags(actor->base.body.direction));
+            &actor->base, MIMIC_ANIMATION_DEFEAT, Mimic_GetFlipForDirection(actor->base.body.direction));
     ResetElapsed(&((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence);
     if (frame <= 19)
         return;
@@ -337,7 +497,7 @@ void Mimic_UpdateDefeatBlink(struct ChaseActor *actor, s32 frame)
     if (Sprite_BlinkUntilExpired(actor->base.drawable, frame, 10, 30)) {
         u16 script;
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-        SceneActorChase_SetState(actor, 1, 0, 2);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, SCENE_ACTOR_WITHDRAWN_HIDE_OFFSCREEN);
         ((struct ActorSprite *)actor->base.drawable)->flags |= 1;
         ActorShadow_Disable(actor->base.shadow);
         SceneActorBehavior_CallDropScript(actor);
@@ -367,11 +527,14 @@ void Mimic_UpdateDefeatBlink(struct ChaseActor *actor, s32 frame)
         ActorShadow_Enable(actor->base.shadow);
 }
 
-void Mimic_ConvergeAndTurn(struct ChaseActor *actor)
+/* onReaction (a knockback hit): the hit animation while the knockback plays; then target the
+ * player (in link play the nearest participant, else give up), face it and open (action 2);
+ * with no target, close (action 0). */
+void Mimic_RecoverFromHit(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         SceneActorAnimation_SelectEntryFlags(
-            &actor->base, 3, SceneActor_GetDirectionFlags(actor->base.body.direction));
+            &actor->base, MIMIC_ANIMATION_HIT, Mimic_GetFlipForDirection(actor->base.body.direction));
         SceneActorChase_SetReactionFlags(actor, 0x10);
     }
     if (SceneActorDisplacement_Step(&actor->base) && actor->base.restart) {
@@ -379,7 +542,7 @@ void Mimic_ConvergeAndTurn(struct ChaseActor *actor)
         ActorStatus_ClearMotionFlags(actor, 0x20);
         if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
             if (!SceneActorTarget_TrySelectNearestParticipant(actor)) {
-                SceneActor_ResetCollisionReaction(actor);
+                Mimic_AbandonTarget(actor);
                 return;
             }
         } else {
@@ -387,39 +550,40 @@ void Mimic_ConvergeAndTurn(struct ChaseActor *actor)
         }
         tracking = &actor->base.tracking;
         if (tracking->target) {
-            struct ContactPosition d;
-            MovementCurve_SubtractPositions(&d, &actor->base.body.position,
+            struct ContactPosition delta;
+            MovementCurve_SubtractPositions(&delta, &actor->base.body.position,
                                             &tracking->target->position);
-            actor->base.body.direction = actor->base.tracking.heading = Math_Atan2(d.x, d.z);
+            actor->base.body.direction = actor->base.tracking.heading = Math_Atan2(delta.x, delta.z);
             SceneActorChase_ArmGate(actor);
-            SceneActorChase_ClearBits(&((struct Mimic *)actor->base.context)->reactionFlags, 1);
+            SceneActorChase_ClearBits(&((struct Mimic *)actor->base.context)->flags, MIMIC_FLAG_RETURN_HOME);
             MonsterInit_SetTargetingFlags(tracking, 8);
-            SceneActorChase_SetBehavior(actor, 2);
+            SceneActorChase_SetBehavior(actor, MIMIC_ACTION_OPEN);
         } else {
-            SceneActorChase_SetBehavior(actor, 0);
+            SceneActorChase_SetBehavior(actor, MIMIC_ACTION_WAIT_CLOSED);
         }
     }
     SceneActorChase_SetActorFlags(actor, 0x2000);
 }
 
-// confidence=low: resets Mimic pursuit state and advances its idle drawable.
-
-void Mimic_ResetPursuitDrawable(struct ChaseActor *actor)
+/* routeReset: closed, flags cleared; in link play (engine flags 0x4800) its home becomes where
+ * it stands. */
+void Mimic_OnRouteReset(struct ChaseActor *actor)
 {
-    struct Mimic *context = actor->base.context;
+    struct Mimic *mimic = actor->base.context;
     struct SceneActorControlMotionDrawable *drawable;
-    context->timer = 0;
-    context->reactionFlags = 0;
+    mimic->timer = 0;
+    mimic->flags = 0;
     if (SceneActorChase_Test(gEngineFlags, 0x4800)) {
-        context->origin = actor->base.body.position;
-        context->originCell = SceneActorTerrain_GetCellIndex(&actor->base.body.position);
+        mimic->origin = actor->base.body.position;
+        mimic->originCell = SceneActorTerrain_GetCellIndex(&actor->base.body.position);
     }
-    SceneActorAnimation_SelectEntryFlags(&actor->base, 0,
-                                         SceneActor_GetDirectionFlags(actor->base.body.direction));
+    SceneActorAnimation_SelectEntryFlags(&actor->base, MIMIC_ANIMATION_CLOSED,
+                                         Mimic_GetFlipForDirection(actor->base.body.direction));
     drawable = actor->base.drawable;
     DisplaySequence_StepState(drawable, &drawable->sequence);
 }
 
+/* The attack collider touched something: remember it as the one to chase (spottedObjectId). */
 void Mimic_OnAttackContact(u8 *unused, struct ContactCollider *obj, struct ChaseActor *actor)
 {
     int mask;
@@ -432,9 +596,9 @@ void Mimic_OnAttackContact(u8 *unused, struct ContactCollider *obj, struct Chase
     }
 }
 
-void Mimic_OnBodyContact(void *a, s32 b, void *actor)
+void Mimic_OnBodyContact(void *source, s32 destination, void *actor)
 {
-    SceneActorReaction_HandleColliderContact(a, b, actor);
+    SceneActorReaction_HandleColliderContact(source, destination, actor);
 }
 
 void Mimic_InitProfile(struct ChaseActor *actor)
@@ -442,9 +606,9 @@ void Mimic_InitProfile(struct ChaseActor *actor)
     actor->base.profileId = SceneActorProfiles_FindOrAdd(actor->base.category, 0);
 }
 
-// confidence=low: drops the acquired target when its response cooldown expires.
-
-void Mimic_ResetExpiredTarget(struct ChaseActor *actor)
+/* After the control, each frame: when the chase gate (keyword 'l' third value) has run out
+ * and no knockback is playing, drop the target and give up (action 17). */
+void Mimic_GiveUpWhenGateExpires(struct ChaseActor *actor)
 {
     u32 activeMask = 0x80;
     u32 mask;
@@ -485,11 +649,12 @@ void Mimic_ResetExpiredTarget(struct ChaseActor *actor)
         }
         actor->group.turn.turnsRemaining = 0xFF;
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-        SceneActorChase_SetBehavior(actor, 17);
+        SceneActorChase_SetBehavior(actor, MIMIC_ACTION_GIVE_UP);
     }
 }
 
-void SceneActor_InitializeReactionColliders(void *p)
+/* Attack collider 50x30x50 raised 40 (the lid), with attack record 0; body 80x120x80 raised 120. */
+void Mimic_InitColliders(void *actor)
 {
     struct ContactPosition bounds, offset;
     bounds.x = 50;
@@ -498,14 +663,14 @@ void SceneActor_InitializeReactionColliders(void *p)
     offset.x = 0;
     offset.y = 40;
     offset.z = 0;
-    SceneActorCollision_InitAttack(p, &bounds, &offset, Mimic_OnAttackContact, 0, p);
+    SceneActorCollision_InitAttack(actor, &bounds, &offset, Mimic_OnAttackContact, 0, actor);
     bounds.x = 80;
     bounds.y = 120;
     bounds.z = 80;
     offset.x = 0;
     offset.y = 120;
     offset.z = 0;
-    SceneActorCollision_InitBody(p, &bounds, &offset, Mimic_OnBodyContact, p);
+    SceneActorCollision_InitBody(actor, &bounds, &offset, Mimic_OnBodyContact, actor);
 }
 
 static inline s32 Square(s32 x)
@@ -513,7 +678,9 @@ static inline s32 Square(s32 x)
     return x * x;
 }
 
-u8 SceneActor_FindNearbyActivePlayer(struct ChaseActor *actor)
+/* A present player within 96 (squared 0x2400) pressing A, trying to open the chest, becomes the
+ * target. */
+u8 Mimic_FindPlayerOpening(struct ChaseActor *actor)
 {
     s32 i = 0;
     u32 excluded = 8;
@@ -525,7 +692,7 @@ u8 SceneActor_FindNearbyActivePlayer(struct ChaseActor *actor)
         u32 indexOffset = i << 2;
         struct Player *player = *cursor;
         if (player && !(*(u32 *)((u32)gPlayerSlotStatus + indexOffset) & excluded)) {
-            struct SceneVec *source = &player->position;
+            struct ContactPosition *source = &player->body.position;
             s32 x;
             s16 deltaZ;
             delta->x = (u16)source->x - (u16)position->x;
@@ -547,7 +714,8 @@ u8 SceneActor_FindNearbyActivePlayer(struct ChaseActor *actor)
     return 0;
 }
 
-u8 Mimic_TryTargetRoute(struct ChaseActor *actor)
+/* A route toward the target; in link play only to a player still present (slot flag 8 clear). */
+u8 Mimic_RouteToTarget(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     struct SceneActorChaseTarget **slot;
@@ -586,33 +754,32 @@ fail:
     return 0;
 }
 
-// confidence=low: retries the saved pursuit goal and selects idle behavior on failure.
-
-u8 Mimic_TryPursuitRoute(struct Mimic *mimic)
+/* A route toward home; without one, give up (action 17). */
+u8 Mimic_RouteHome(struct Mimic *mimic)
 {
     u32 output;
     if (SceneActorChase_TryRoute(mimic, mimic->chase.group.route, &mimic->chase.base.body.position,
                                  &mimic->origin))
         output = 1;
     else {
-        SceneActorChase_SetBehavior(mimic, 17);
+        SceneActorChase_SetBehavior(mimic, MIMIC_ACTION_GIVE_UP);
         output = 0;
     }
     return output;
 }
 
-void Mimic_BeginTargetResponse(struct ChaseActor *actor)
+void Mimic_StartChase(struct ChaseActor *actor)
 {
-    struct Mimic *context;
+    struct Mimic *mimic;
     SceneActorChase_StartFindReaction(actor);
-    context = actor->base.context;
-    SceneActorChase_ClearBits(&context->reactionFlags, 1);
+    mimic = actor->base.context;
+    SceneActorChase_ClearBits(&mimic->flags, MIMIC_FLAG_RETURN_HOME);
 }
 
 /* Every quadrant has a case, but the switch keeps a default path that falls off the end with no
  * return statement; r0 still holds direction there, as in the ROM. */
 
-u32 SceneActor_GetDirectionFlags(s32 direction)
+u32 Mimic_GetFlipForDirection(s32 direction)
 {
     switch (((direction + 16) & 255) >> 6) {
         case 0:
@@ -624,7 +791,7 @@ u32 SceneActor_GetDirectionFlags(s32 direction)
     }
 }
 
-/* Mimic_UpdateIdleState: Empty hook near Mimic behavior helpers with idle role tentative */
+/* Empty; nothing installs it. */
 
 void Mimic_UpdateIdleState(void)
 {
@@ -652,11 +819,15 @@ static inline void setTargetFlags(struct ChaseActor *actor)
     }
 }
 
-s32 SceneActor_AcquireCollisionTarget(struct ChaseActor *actor)
+/* contactQuery, every frame (needs tracking flag 2): a thing the lid touched, a player opening
+ * the chest (Mimic_FindPlayerOpening; alone, only within 0x200 vertically), or, after the first
+ * notice (tracking flag 8), a reachable target nearer than tracking.limit. Each raises reaction
+ * flag 0x80 and tracking flag 0x10, which lead to the reactionGate (Mimic_OnNotice). */
+s32 Mimic_LookForPlayer(struct ChaseActor *actor)
 {
     struct SceneActorChaseGroup *group = &actor->group;
     struct SceneActorChaseTarget *target;
-    s32 d;
+    s32 height;
     if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 2))
         return 0;
     if ((s32)actor->base.spottedObjectId > 0) {
@@ -666,19 +837,19 @@ s32 SceneActor_AcquireCollisionTarget(struct ChaseActor *actor)
         return 1;
     }
     if (collisionMode()) {
-        if (SceneActor_FindNearbyActivePlayer(actor)) {
+        if (Mimic_FindPlayerOpening(actor)) {
             setTargetFlags(actor);
             return 1;
         }
-        if (SceneActor_IsCollisionTargetUnavailable(actor))
+        if (Mimic_IsTargetGone(actor))
             return 0;
     } else {
-        d = actor->base.body.position.y - gPlayers[0]->position.y;
-        if (d < 0)
-            d = -d;
-        if (d > 0x200)
+        height = actor->base.body.position.y - gPlayers[0]->body.position.y;
+        if (height < 0)
+            height = -height;
+        if (height > 0x200)
             return 0;
-        if (SceneActor_FindNearbyActivePlayer(actor)) {
+        if (Mimic_FindPlayerOpening(actor)) {
             setTargetFlags(actor);
             return 1;
         }
@@ -698,17 +869,20 @@ static inline s32 motionSquared(struct ContactPosition *motion)
     return motion->x * motion->x + motion->y * motion->y + motion->z * motion->z;
 }
 
-void SceneActor_PrepareStationaryReaction(struct ChaseActor *actor)
+/* reactionGate: once per chase (tracking flag 8). Moving or off the ground: start the chase;
+ * still on the ground: the alert phase (phase 1, Mimic_WakeOnAlert). Measured: one frame in
+ * phase 1, then the open. */
+void Mimic_OnNotice(struct ChaseActor *actor)
 {
-    s32 height;
+    s32 lift;
     if (SceneActorChase_QueryMotionFlags(actor, 0x80)) {
         actor->group.common.gate.counter = actor->group.common.gate.duration;
         return;
     }
     if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8))
         return;
-    if (motionSquared(&actor->base.secondaryMotion) || (height = (s16)actor->base.heightOffset)) {
-        Mimic_BeginTargetResponse(actor);
+    if (motionSquared(&actor->base.secondaryMotion) || (lift = (s16)actor->base.heightOffset)) {
+        Mimic_StartChase(actor);
     } else {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
         SceneActorChase_SetPhase(actor, 1, 0);
@@ -716,9 +890,9 @@ void SceneActor_PrepareStationaryReaction(struct ChaseActor *actor)
     MonsterInit_SetTargetingFlags(&actor->base.tracking, 8);
 }
 
-// confidence=low: tests whether the collision target is absent or its player is unavailable.
-
-u8 SceneActor_IsCollisionTargetUnavailable(struct ChaseActor *actor)
+/* No target, or its player is out (status 0x20000, ROOM_ACTOR_STATUS_INACTIVE's twin, or slot
+ * flag 8). */
+u8 Mimic_IsTargetGone(struct ChaseActor *actor)
 {
     struct SceneActorChaseTarget *target = actor->base.tracking.target;
     if (target) {
@@ -743,74 +917,77 @@ s32 Mimic_OnBehaviorComplete(void)
     return 0;
 }
 
-void SceneActor_ResetCollisionReaction(struct ChaseActor *actor)
+void Mimic_AbandonTarget(struct ChaseActor *actor)
 {
-    SceneActorTerrain_EnterState(actor, 0, 0, 0x11);
+    SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, MIMIC_ACTION_GIVE_UP);
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
     actor->base.tracking.target = NULL;
     SceneActorKnockback_ResetTurn(actor);
 }
 
-u8 Mimic_StartHitReaction(struct ChaseActor *actor)
+/* Each hit: sound 0x211 (or 0x13E); a knockback hit (hit flags 0xC0000) plays the reaction
+ * (control 0x12, Mimic_RecoverFromHit). Otherwise, with a target, it wakes (reaction flag 0x80)
+ * while returning home or once health is below wakeHealth. Measured: hits from 570 to 445 and
+ * 316 left it closed; the one to 204 (below 285) opened it. */
+u8 Mimic_OnHit(struct ChaseActor *actor)
 {
-    struct Mimic *context = actor->base.context;
+    struct Mimic *mimic = actor->base.context;
     if (actor->base.reactionSoundVariant == 0)
         Sound_PlaySong(0x211);
     else
         Sound_PlaySong(0x13E);
     if (actor->base.hitReactionFlags & 0xC0000) {
         SceneActorChase_SetControl(actor, actor->base.onReaction, 0x12);
-        SceneActorTerrain_EnterState(actor, 3, 0, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         return 1;
     }
     SceneActorChase_ClearBits(&actor->base.motionFlags, 0x20);
     if (actor->base.tracking.target) {
-        if (HasMode(actor->base.context)) {
+        if (Mimic_IsReturningHome(actor->base.context)) {
             SceneActorChase_SetReactionFlags(actor, 0x80);
-            SceneActorChase_ClearBits(&((struct Mimic *)actor->base.context)->reactionFlags, 1);
-        } else if (actor->base.health < context->healthThreshold) {
+            SceneActorChase_ClearBits(&((struct Mimic *)actor->base.context)->flags, MIMIC_FLAG_RETURN_HOME);
+        } else if (actor->base.health < mimic->wakeHealth) {
             SceneActorChase_SetReactionFlags(actor, 0x80);
-            SceneActorChase_ClearBits(&((struct Mimic *)actor->base.context)->reactionFlags, 1);
+            SceneActorChase_ClearBits(&((struct Mimic *)actor->base.context)->flags, MIMIC_FLAG_RETURN_HOME);
         }
     }
     return 0;
 }
 
-// confidence=low: action callback resets response and selects behavior two on entry.
-
-void Mimic_BeginActionResponse(struct ChaseActor *actor)
+/* Alert phase 0: start the chase and open (action 2). */
+void Mimic_WakeOnAlert(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeStateEntry(actor)) {
-        Mimic_BeginTargetResponse(actor);
-        SceneActorChase_SelectState(actor, 0, 0, 2);
+        Mimic_StartChase(actor);
+        SceneActorChase_SelectState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, MIMIC_ACTION_OPEN);
         SceneActorChase_ResetStateEntry(actor);
     } else
         actor->base.stateTimer++;
 }
-static void *sMimicAltBehaviorHandlers[] = {
-    Mimic_BeginActionResponse,
+static void *sMimicAlertHandlers[] = {
+    Mimic_WakeOnAlert,
 };
 
-void Mimic_InitActionTable(struct ChaseActor *actor)
+void Mimic_InstallAlertTable(struct ChaseActor *actor)
 {
-    actor->base.alertCallbacks = sMimicAltBehaviorHandlers;
-}
-
-s32 Mimic_UpdateBehavior(struct ChaseActor *actor)
-{
-    Callback_InvokeActor(actor, actor->base.stateCallbacks[actor->base.state]);
-    SceneActorControl_DispatchControl(actor);
-    Mimic_UpdateReactionState(actor);
-    return 1;
+    actor->base.alertCallbacks = sMimicAlertHandlers;
 }
 
 s32 Mimic_OnUpdate(struct ChaseActor *actor)
+{
+    Callback_InvokeActor(actor, actor->base.stateCallbacks[actor->base.state]);
+    SceneActorControl_DispatchControl(actor);
+    Mimic_PostUpdate(actor);
+    return 1;
+}
+
+s32 Mimic_Update(struct ChaseActor *actor)
 {
     SceneActor_UpdateBehaviorCallbacks(actor);
     return 0;
 }
 
-s32 Mimic_ReleaseResources(struct ChaseActor *actor)
+s32 Mimic_Destroy(struct ChaseActor *actor)
 {
     SceneActorEffects_ReleaseResources(actor);
     return 0;
@@ -818,22 +995,22 @@ s32 Mimic_ReleaseResources(struct ChaseActor *actor)
 
 static inline void MimicInit_InitializeBody(void *object, u32 *fill)
 {
-    struct ChaseActor *arg0 = object;
-    struct SceneActorChaseGroup *group = &arg0->group;
-    struct SceneActorBody *body = &arg0->base.body;
+    struct ChaseActor *actor = object;
+    struct SceneActorChaseGroup *group = &actor->group;
+    struct SceneActorBody *body = &actor->base.body;
     struct ContactPosition origin;
     s32 mode, secondLimit, firstLimit, gateDuration, variant;
-    struct SceneActorRegistryRoute *rt;
-    arg0->base.behaviorFlags = 0;
-    arg0->base.statusFlags = 0;
-    arg0->base.enabled = 0;
-    arg0->base.bounceTenths = 8;
-    arg0->base.placementFlags = MonsterInit_ReadKeywordHalfword('M', 0);
-    arg0->base.animationDurationScale = 0x40;
+    struct SceneActorRegistryRoute *route;
+    actor->base.behaviorFlags = 0;
+    actor->base.statusFlags = 0;
+    actor->base.enabled = 0;
+    actor->base.bounceTenths = 8;
+    actor->base.placementFlags = MonsterInit_ReadKeywordHalfword('M', 0);
+    actor->base.animationDurationScale = 0x40;
     MonsterInit_ClearPosition(fill, &origin);
     mode = Script_GetKeywordValue('N', 0);
 
-    MonsterInit_ReadAttacks(arg0);
+    MonsterInit_ReadAttacks(actor);
 
     if (Script_SeekToKeyword('l')) {
         firstLimit = MonsterInit_ReadWord(0x12C);
@@ -846,66 +1023,66 @@ static inline void MimicInit_InitializeBody(void *object, u32 *fill)
     }
     MonsterInit_InitializeGate(&group->common.gate, gateDuration);
     MonsterInit_ReadRange(&group->common.control);
-    MonsterInit_ReadTargeting(&arg0->base.tracking);
+    MonsterInit_ReadTargeting(&actor->base.tracking);
     if (Script_GetKeywordValue('b', 0))
-        MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.findScript = MonsterInit_ReadKeywordHalfword('F', 0);
-    arg0->base.scriptId = MonsterInit_ReadKeywordHalfword('R', 0);
+        MonsterInit_SetStatusFlags(actor, 0x200);
+    actor->base.findScript = MonsterInit_ReadKeywordHalfword('F', 0);
+    actor->base.scriptId = MonsterInit_ReadKeywordHalfword('R', 0);
 
     if (Script_SeekToKeyword('A')) {
-        MonsterInit_SetInitialHealth(arg0, MonsterInit_ReadHalfword(0));
-        group->halfHealth = MonsterInit_Half(MonsterInit_GetInitialHealth(arg0));
-        arg0->base.field9E = MonsterInit_ReadByte(0);
-        arg0->base.defense = MonsterInit_ReadByte(0);
-        arg0->base.contactReward = MonsterInit_ReadByte(0);
-        arg0->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        arg0->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        MonsterInit_SetInitialHealth(actor, MonsterInit_ReadHalfword(0));
+        group->halfHealth = MonsterInit_Half(MonsterInit_GetInitialHealth(actor));
+        actor->base.bodyPower = MonsterInit_ReadByte(0);
+        actor->base.defense = MonsterInit_ReadByte(0);
+        actor->base.contactReward = MonsterInit_ReadByte(0);
+        actor->base.bodyAttributes = MonsterInit_ReadHalfword(0);
+        actor->base.bodyWeakness = MonsterInit_ReadHalfword(0);
     }
 
-    MonsterInit_InitializeHealth(arg0, MonsterInit_GetInitialHealth(arg0), firstLimit, secondLimit);
+    MonsterInit_InitializeHealth(actor, MonsterInit_GetInitialHealth(actor), firstLimit, secondLimit);
 
     if (Script_SeekToKeyword('X')) {
-        arg0->base.experience = MonsterInit_ReadWord(0);
-        arg0->base.fieldA1 = MonsterInit_ReadByte(0);
+        actor->base.experience = MonsterInit_ReadWord(0);
+        actor->base.fieldA1 = MonsterInit_ReadByte(0);
     }
-    arg0->base.hudKind = MonsterInit_ReadKeywordHalfword('K', 2);
+    actor->base.hudKind = MonsterInit_ReadKeywordHalfword('K', 2);
     variant = (s16)Script_GetKeywordValue('V', -1);
     if (variant < 0)
         variant = 0xFFFF;
-    arg0->base.hudLabel = variant;
+    actor->base.hudLabel = variant;
     if (Script_GetKeywordValue('H', 0))
-        MonsterInit_SetStatusFlags(arg0, 0x800);
+        MonsterInit_SetStatusFlags(actor, 0x800);
     if (Script_GetKeywordValue('L', 0))
-        MonsterInit_SetStatusFlags(arg0, 0x8000);
+        MonsterInit_SetStatusFlags(actor, 0x8000);
 
-    SceneBody_Init(body, mode, &origin, 0, 4, arg0);
-    rt = &group->homeRoute;
-    if (MonsterInit_ReadRoute(arg0, group, rt)) {
-        MonsterInit_SnapToRoute(&arg0->base.body.position, rt);
-        MonsterInit_DrawablePosition(arg0);
-        arg0->base.body.direction = Route_GetCurrentPointFacing(rt);
+    SceneBody_Init(body, mode, &origin, 0, 4, actor);
+    route = &group->homeRoute;
+    if (MonsterInit_ReadRoute(actor, group, route)) {
+        MonsterInit_SnapToRoute(&actor->base.body.position, route);
+        MonsterInit_DrawablePosition(actor);
+        actor->base.body.direction = Route_GetCurrentPointFacing(route);
     }
 
-    if (MonsterInit_TestMotionFlags(arg0, 0x200))
+    if (MonsterInit_TestMotionFlags(actor, 0x200))
         TargetRegistry_RegisterActor(&group->common.motionTarget, body,
                                      SceneActorReaction_SetMotionMode);
-    SceneBody_SetSprite(body, MonsterInit_GetDrawableKind(arg0) == 0 ? arg0->base.drawable : 0);
-    if (MonsterInit_GetCategory(arg0) == 0x15)
-        SceneBody_SetMovementProbe(body, ((struct Mimic *)arg0)->chase.base.movementProbe, 0x3C,
+    SceneBody_SetSprite(body, MonsterInit_GetDrawableKind(actor) == 0 ? actor->base.drawable : 0);
+    if (MonsterInit_GetCategory(actor) == MONSTER_CATEGORY_DOG)
+        SceneBody_SetMovementProbe(body, ((struct Mimic *)actor)->chase.base.movementProbe, 0x3C,
                                    0x3C);
     else
-        SceneBody_SetMovementProbe(body, ((struct Mimic *)arg0)->chase.base.movementProbe, 0x40,
+        SceneBody_SetMovementProbe(body, ((struct Mimic *)actor)->chase.base.movementProbe, 0x40,
                                    0x40);
 
-    group->common.bodyId = arg0->base.body.id;
-    group->common.bodyPosition = &arg0->base.body.position;
+    group->common.bodyId = actor->base.body.id;
+    group->common.bodyPosition = &actor->base.body.position;
 }
 
-static inline void MimicInit_InstallCompletionCallbacks(struct ChaseActor *arg0)
+static inline void MimicInit_InstallCompletionCallbacks(struct ChaseActor *actor)
 {
-    arg0->base.onMessage = SceneActorScript_OnCommand;
-    arg0->base.update = (SceneActorResultCallback)Mimic_OnUpdate;
-    arg0->base.destroy = (SceneActorResultCallback)Mimic_ReleaseResources;
+    actor->base.onMessage = SceneActorScript_OnCommand;
+    actor->base.update = (SceneActorResultCallback)Mimic_Update;
+    actor->base.destroy = (SceneActorResultCallback)Mimic_Destroy;
 }
 
 static inline void MimicInit_SetPaletteBank(struct ChaseActor *actor, u16 palette)
@@ -915,8 +1092,8 @@ static inline void MimicInit_SetPaletteBank(struct ChaseActor *actor, u16 palett
 
 static inline void MimicInit_InstallRoutes(struct ChaseActor *actor)
 {
-    actor->base.routeReset = Mimic_ResetPursuitDrawable;
-    actor->base.reactionGate = SceneActor_PrepareStationaryReaction;
+    actor->base.routeReset = Mimic_OnRouteReset;
+    actor->base.reactionGate = Mimic_OnNotice;
 }
 
 static inline void MimicInit_InitializeTerrainCell(struct ChaseActor *actor, s32 cell)
@@ -925,16 +1102,19 @@ static inline void MimicInit_InitializeTerrainCell(struct ChaseActor *actor, s32
     actor->base.previousTerrainCell = cell;
 }
 
+/* Builds a Mimic from its placement script: the shared keywords (MimicInit_InitializeBody, a copy
+ * of the Dog's), then 'd' heading, 's' leapSpeed, 'p' home, 'C' palette (0x304), 'S' hidden,
+ * 'f' drop height. wakeHealth is half the starting health. It starts closed (action 0). */
 s32 Mimic_Init(void *object)
 {
-    struct Mimic *instance = object;
+    struct Mimic *mimic = object;
     struct ChaseActor *actor = object;
-    struct SceneActorChaseGroup *group = &instance->chase.group;
-    struct SceneActorBody *body = &instance->chase.base.body;
+    struct SceneActorChaseGroup *group = &mimic->chase.group;
+    struct SceneActorBody *body = &mimic->chase.base.body;
     // concession-ok(const-local): Both CpuSet fills read the same fixed source word.
     u32 zero;
-    struct ContactPosition tmp;
-    u32 flag;
+    struct ContactPosition widgetOrigin;
+    u32 hidden;
     s32 lift;
 
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 1);
@@ -946,7 +1126,7 @@ s32 Mimic_Init(void *object)
         Memory_Clear(actor->base.drawable, 0x5C);
         heap = MonsterInit_Drawable(actor);
         MonsterInit_InitializeSprite(heap, 0x3876, 0x9AF2);
-        if (MonsterInit_GetCategory(actor) == 0x11 || MonsterInit_GetCategory(actor) == 0x17) {
+        if (MonsterInit_GetCategory(actor) == MONSTER_CATEGORY_LUN || MonsterInit_GetCategory(actor) == MONSTER_CATEGORY_GHOST) {
             u8 *priority = &((struct ActorSprite *)heap)->priority;
             *priority = 1;
         }
@@ -956,14 +1136,14 @@ s32 Mimic_Init(void *object)
         actor->base.drawable = Heap_Alloc(0x80);
         Memory_Clear(actor->base.drawable, 0x80);
         heap = MonsterInit_Drawable(actor);
-        MonsterInit_ClearPosition(&zero, &tmp);
-        MonsterInit_InitializeWidget(heap, 0xCB05, 0x3876, &tmp);
+        MonsterInit_ClearPosition(&zero, &widgetOrigin);
+        MonsterInit_InitializeWidget(heap, 0xCB05, 0x3876, &widgetOrigin);
         actor->base.animationIndex = 0xFF;
     }
-    MimicInit_InitializeBody(instance, &zero);
-    instance->healthThreshold = MonsterInit_GetHealth(actor) >> 1;
+    MimicInit_InitializeBody(mimic, &zero);
+    mimic->wakeHealth = MonsterInit_GetHealth(actor) >> 1;
     actor->base.body.direction = Script_GetKeywordValue('d', 0);
-    instance->leapSpeed = Script_GetKeywordValue('s', 10);
+    mimic->leapSpeed = Script_GetKeywordValue('s', 10);
     if (Script_SeekToKeyword('p')) {
         actor->base.body.position.x = MonsterInit_ReadHalfword(0);
         actor->base.body.position.y = MonsterInit_ReadHalfword(0);
@@ -975,18 +1155,18 @@ s32 Mimic_Init(void *object)
         actor->base.body.position.y = actor->base.groundHeight;
         MonsterInit_DrawablePosition(actor);
     }
-    instance->origin = actor->base.body.position;
-    instance->originCell = actor->base.terrainCell;
+    mimic->origin = actor->base.body.position;
+    mimic->originCell = actor->base.terrainCell;
     MonsterInit_ReadPalette(actor, 0x304, 0x192);
     MimicInit_SetPaletteBank(actor, 0x306);
-    SceneActor_InitializeReactionColliders(actor);
+    Mimic_InitColliders(actor);
     MonsterInit_InstallOpaqueContactCallbacks(
-        actor, Mimic_UpdateBehavior, 0, 0, SceneActor_EnterFlaggedEntryPhase,
-        Mimic_OnAnimationStateChanged, 0, Mimic_ConvergeAndTurn, Mimic_UpdateDefeatBlink,
-        SceneActorReaction_OnEnemyDefault, SceneActor_AcquireCollisionTarget,
+        actor, Mimic_OnUpdate, 0, 0, Mimic_PlayOpen,
+        Mimic_PlayClosed, 0, Mimic_RecoverFromHit, Mimic_UpdateDefeat,
+        SceneActorReaction_OnEnemyDefault, Mimic_LookForPlayer,
         SceneActorTarget_ResolvePendingObject, SceneActorReaction_ResolvePlacementDamage,
-        Mimic_StartHitReaction);
-    MonsterInit_InitializeGroupWithBounds(group, &instance->routeProbe, &instance->destination, 0,
+        Mimic_OnHit);
+    MonsterInit_InitializeGroupWithBounds(group, &mimic->routeProbe, &mimic->destination, 0,
                                           0, Mimic_OnBehaviorComplete, 0, 1, body);
     MimicInit_InstallRoutes(actor);
     MonsterInit_SetBehaviorFlags(actor, 0x400200);
@@ -994,21 +1174,21 @@ s32 Mimic_Init(void *object)
     MonsterInit_SetMotionFlags(actor, 0x40);
     SceneActorBehavior_InitializeShadow(actor);
     SceneActorTerrain_ReadScriptParameters(actor);
-    flag = 0;
+    hidden = 0;
     if (MonsterInit_TestMotionFlags(actor, 4)) {
         MonsterInit_SetStatusFlags(actor, 0x2000);
-        flag = 1;
+        hidden = 1;
     }
-    if (flag != 1) {
-        SceneActorTerrain_EnterState(actor, 0, 0, 0);
-        SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
+    if (hidden != 1) {
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, MIMIC_ACTION_WAIT_CLOSED);
+        SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), MIMIC_CONTROL_CLOSED);
     }
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
     if (Script_GetKeywordValue('S', 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
-    SceneActorAnimation_SelectDirectionalEntry(actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(actor, MIMIC_ANIMATION_CLOSED);
     if (actor->base.drawableKind == 0)
         DisplaySequence_Step(actor->base.drawable);
     else
@@ -1018,12 +1198,12 @@ s32 Mimic_Init(void *object)
     lift = Script_GetKeywordValue('f', 0);
     if (lift) {
         actor->base.heightOffset = lift;
-        SceneActorChase_SetControl(actor, SceneActor_RestoreSavedTargetOnCompletion, 0x26);
-        SceneActorTerrain_EnterState(actor, 3, 0, 0);
+        SceneActorChase_SetControl(actor, Mimic_PlayDrop, MIMIC_CONTROL_DROP);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
     }
     SceneActorBehavior_InstallCallbackTables(actor);
-    Mimic_InitBehaviorTable(actor);
-    Mimic_InitActionTable(actor);
+    Mimic_InstallActionTable(actor);
+    Mimic_InstallAlertTable(actor);
     actor->base.bounceTenths = 0;
     MonsterInit_SaveControl(MonsterInit_SavedControlOf(actor), actor);
     MimicInit_InstallCompletionCallbacks(actor);
@@ -1034,12 +1214,12 @@ s32 Mimic_Init(void *object)
 
 void Mimic_Create(void)
 {
-    u8 *p = Heap_Alloc(sizeof(struct Mimic));
-    if (p != 0) {
-        Memory_Clear(p, sizeof(struct Mimic));
-        if (Mimic_Init(p) < 0) {
-            Mimic_ReleaseResources(p);
-            Heap_Free(p);
+    u8 *mimic = Heap_Alloc(sizeof(struct Mimic));
+    if (mimic != 0) {
+        Memory_Clear(mimic, sizeof(struct Mimic));
+        if (Mimic_Init(mimic) < 0) {
+            Mimic_Destroy(mimic);
+            Heap_Free(mimic);
         }
     }
 }

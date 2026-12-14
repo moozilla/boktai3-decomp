@@ -41,11 +41,11 @@ static inline u8 Centipede_IsUnavailable(struct RoomActor *p)
 
 static inline void Centipede_SetSegmentAttack(void *collider, struct RoomActor *actor, s32 slot)
 {
-    u32 first = actor->attacks.first[slot];
-    u32 second = actor->attacks.second[slot];
-    u32 flags = actor->attacks.flags[slot];
-    u32 parameter = actor->attacks.parameter[slot];
-    Collider_SetAttackProperties(collider, first, second, 0, flags, parameter);
+    u32 power = actor->attacks.power[slot];
+    u32 knockback = actor->attacks.knockback[slot];
+    u32 attributes = actor->attacks.attributes[slot];
+    u32 invincibilityFrames = actor->attacks.invincibilityFrames[slot];
+    Collider_SetAttackProperties(collider, power, knockback, 0, attributes, invincibilityFrames);
 }
 
 void Centipede_UpdateSegmentColliders(struct RoomActor *actor)
@@ -72,13 +72,13 @@ void Centipede_UpdateSegmentColliders(struct RoomActor *actor)
         if (!SegmentFlagSet(1, flags)) {
             struct Player *player;
             const struct ContactPosition *origin;
-            const struct SceneVec *source;
+            const struct ContactPosition *source;
             s32 xSquare, zSquare, range;
             Collider_SetPosition(contactCollider, position, 0);
             Collider_Refresh(contactCollider);
             player = gPlayers[0];
             origin = (void *)position;
-            source = &player->position;
+            source = &player->body.position;
             distance->x = (u16)source->x - (u16)origin->x;
             distance->y = (u16)source->y - (u16)origin->y;
             distance->z = (u16)source->z - (u16)origin->z;

@@ -4,7 +4,7 @@ void ResourceStation_TransferStoredResource(struct ResourceStation *station)
 {
     u32 *playerSlot = (u32 *)&station->player;
     struct Player *player = (void *)*playerSlot;
-    if (player->tetherMode == 8) {
+    if (player->state == 8) {
         u32 m = 0x40;
         if (player->statusFlags & m) {
             s32 *balance = &gGameState->carriedSoll;

@@ -5,13 +5,13 @@
 #include "scene/motion/scene_actor_terrain.h"
 #include "objects/moving_platforms/moving_platform_bounds.h"
 
-struct SceneVec gMovingPlatformContactBounds = {128, 32, 128};
-struct SceneVec gMovingPlatformAttachBounds = {128, 32, 128};
+struct ContactPosition gMovingPlatformContactBounds = {128, 32, 128};
+struct ContactPosition gMovingPlatformAttachBounds = {128, 32, 128};
 
 s32 Player_TestAttachmentFlags(struct Player *, u32);
 u8 MovingPlatform_IsMapCellOccupied(s32);
-static inline void Difference(struct SceneVec *d, const struct ContactPosition *b,
-                              const struct SceneVec *a)
+static inline void Difference(struct ContactPosition *d, const struct ContactPosition *b,
+                              const struct ContactPosition *a)
 {
     d->x = a->x - b->x;
     d->y = a->y - b->y;
@@ -27,13 +27,12 @@ void MovingPlatform_UpdateEntryTrigger(struct NamedObject *object)
                 !Player_TestAttachmentFlags(gPlayers[i], 2))
                 return;
             if (NamedObjectFlags_Has(8, &object->flags)) {
-                s32 cell = SceneActorTerrain_GetCellIndex(
-                    (const struct ContactPosition *)&gPlayers[i]->position);
+                s32 cell = SceneActorTerrain_GetCellIndex(&gPlayers[i]->body.position);
                 u16 attr = SceneActorTerrain_GetCell(cell)->flags;
                 if (attr & 0x40) {
                     if (!MovingPlatform_IsMapCellOccupied(cell)) {
-                        struct SceneVec delta;
-                        Difference(&delta, &object->body.position, &gPlayers[i]->position);
+                        struct ContactPosition delta;
+                        Difference(&delta, &object->body.position, &gPlayers[i]->body.position);
                         if (object->field_E0 & 8) {
                             if (delta.x > gMovingPlatformContactBounds.x || delta.x < -gMovingPlatformContactBounds.x ||
                                 delta.y > gMovingPlatformContactBounds.y || delta.y < -gMovingPlatformContactBounds.y ||

@@ -7,7 +7,7 @@ void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 void Player_InitTetherRecallContact(struct Player *p)
 {
     u32 resource;
-    p->statModifierContext.contactOrigin = p->position;
+    p->statModifierContext.contactOrigin = p->body.position;
     p->statModifierContext.contactOrigin.y += 230;
     p->statModifierContext.contactHeading = ((p->facing + 5) & 7) << 5;
     resource = Player_GetConfiguredActionPower(p);

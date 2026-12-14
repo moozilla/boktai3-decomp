@@ -79,8 +79,9 @@ static inline void Armor_SetPartState(struct ArmorPart *part, u8 active, u8 phas
     part->phase = phase;
     part->flags |= active;
 }
-static inline void Armor_ContactDisplacement(struct SceneVec *out, const struct SceneVec *target,
-                                             const struct SceneVec *source)
+static inline void Armor_ContactDisplacement(struct ContactPosition *out,
+                                             const struct ContactPosition *target,
+                                             const struct ContactPosition *source)
 {
     out->x = source->x - target->x;
     out->y = source->y - target->y;
@@ -96,7 +97,7 @@ static inline u32 Armor_GetPhase(struct ArmorPart *part, u8 **field)
 void Armor_OnPartDamageCollision(struct ArmorContact *source, struct ArmorContact *target,
                                  struct ArmorPart *part)
 {
-    struct SceneVec displacement;
+    struct ContactPosition displacement;
     s16 *health;
     struct ArmorBody *parent;
     u8 *phase;

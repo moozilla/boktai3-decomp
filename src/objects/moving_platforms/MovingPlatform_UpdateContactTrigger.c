@@ -57,7 +57,7 @@ void MovingPlatform_UpdateContactTrigger(struct NamedObject *object)
             if (object->timer > object->limit - 10)
                 MovingPlatform_EnableFlags(0x20, object);
         }
-        found = MovingPlatform_FindNearPosition((struct ContactPosition *)&gPlayers[0]->position);
+        found = MovingPlatform_FindNearPosition(&gPlayers[0]->body.position);
         if (found) {
             if (found->name == object->name) {
                 if (!NamedObjectFlags_Has(0x1000, &object->flags) && object->timer == 0) {

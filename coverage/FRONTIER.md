@@ -198,7 +198,7 @@ Monsters / Ghoul. Near a save.
 Start with `bank/0002` and reach scene 2698 (Opening cell / first chest tutorial). Route `2698`.
 Trigger `Ghoul` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1496`, `1497`, `1498`, `1499`, `1500`.
-Entries to check include `Ghoul_UpdateDeathAnimation` (08086AFC), `Ghoul_UpdateDisplacementRecovery` (08089168), `Ghoul_UpdateDiscThrow` (08089340), `Ghoul_ResumeDelayedChase` (080898FC).
+Entries to check include `Ghoul_GetUp` (08086AFC), `Ghoul_UpdateDisplacementRecovery` (08089168), `Ghoul_UpdateDiscThrow` (08089340), `Ghoul_ResumeDelayedChase` (080898FC).
 TSV group `near a save / Ghoul / 05A5`.
 
 ### 19. Golem · 11 candidates
@@ -379,7 +379,7 @@ TSV group `needs real play / Spiral burst / 082347C8`.
 
 Monsters / Sword. Needs real play.
 Closest recorded recipe is `auto/pilot-pirate-green-key-sword`.
-Replay the nearest reached call site `Ivy_OnChildContact` and vary the input or state guarding the missing path.
+Replay the nearest reached call site `Sword_OnChildContact` and vary the input or state guarding the missing path.
 Entries to check include `Sword_UpdateHorizontalWaveReturn` (080F4FA8), `Sword_UpdateDepthWaveReturn` (080F508C), `Sword_DecelerateReturn` (080F5170), `Sword_UpdateThrustDelay` (080F54D4).
 TSV group `needs real play / Sword / auto/pilot-pirate-green-key-sword at 080F4708`.
 
@@ -387,6 +387,6 @@ TSV group `needs real play / Sword / auto/pilot-pirate-green-key-sword at 080F47
 
 Monsters / Sword. Needs real play.
 Closest recorded recipe is `staged/DB8D`.
-Replay the nearest reached call site `ChildGroup_UpdateAlternatingCallbacks` and vary the input or state guarding the missing path.
-Entries to check include `Sword_InitWaveAttack` (080F4CC4), `ActorPhase_BeginLunge` (080F4CFC), `Sword_UpdateHorizontalWaveFlight` (080F4E30), `Sword_UpdateDepthWaveFlight` (080F4EEC).
+Replay the nearest reached call site `Sword_UpdateAlternatingCallbacks` and vary the input or state guarding the missing path.
+Entries to check include `Sword_InitWaveAttack` (080F4CC4), `Sword_BeginLunge` (080F4CFC), `Sword_UpdateHorizontalWaveFlight` (080F4E30), `Sword_UpdateDepthWaveFlight` (080F4EEC).
 TSV group `needs real play / Sword / staged/DB8D at 080F40C8`.

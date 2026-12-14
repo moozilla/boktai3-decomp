@@ -279,7 +279,7 @@ void Inventory_BeginItemEffect(struct SceneHudState *s, u32 mode, u32 kind)
     if (p == 0)
         return;
     s->particleEffectMode = mode;
-    if (p->actionMode == 6) {
+    if (p->actionMode == PLAYER_MODE_SABATA) {
         if ((u8)mode == 0)
             s->particleEffectMode = 2;
         else if ((u8)mode == 2)

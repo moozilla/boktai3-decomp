@@ -14,7 +14,7 @@ void Player_AccumulateContactCost(struct ContactCollider *source, struct Contact
     if (ContactCollider_TestContactFlags(contact, 0x10)) {
         p = source->owner;
         Collision_CalculateDamageResponse(source, contact);
-        if (p->actionMode == 1) {
+        if (p->actionMode == PLAYER_MODE_DARK_TRANCE) {
             if (p->statModifierContext.savedActionIndex == 1 && Player_IsActionBlocked(p) &&
                 !(contact->costFlags & 8)) {
                 contact->cost >>= 2;

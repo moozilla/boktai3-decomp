@@ -47,7 +47,7 @@ void ScriptActor_EnterKindFourFromScript(void)
     s32 index = Script_GetActorIndex();
     struct Player *actor = gPlayers[index];
     if (actor != NULL)
-        Player_EnterKindFour(actor);
+        Player_BeginDefeat(actor);
 }
 
 void ScriptActor_PlayKindFourSequenceFromScript(void)
@@ -56,11 +56,11 @@ void ScriptActor_PlayKindFourSequenceFromScript(void)
     struct Player *actor = gPlayers[index];
     struct Player *player = actor;
     if (actor != NULL) {
-        Player_EnterKindFour(actor);
+        Player_BeginDefeat(actor);
         if (Script_SeekToKeyword('d'))
             actor->facing = Script_GetValue();
         Player_UpdateFacingSide(player);
-        ActorSequence_Begin(player, 0x24, 0);
+        Player_EnterState(player, 0x24, 0);
     }
 }
 
@@ -71,13 +71,13 @@ s32 ScriptActor_TestFacingPointFromScript(void)
     s32 index = Script_GetActorIndex();
     actor = gPlayers[index];
     player = actor;
-    if (actor != NULL && actor->tetherMode == 12 && Script_SeekToKeyword('p')) {
+    if (actor != NULL && actor->state == 12 && Script_SeekToKeyword('p')) {
         s32 dx, dz, direction, angle;
         point.x = Script_GetValue();
         point.y = Script_GetValue();
         point.z = Script_GetValue();
-        dx = (s16)point.x - actor->position.x;
-        dz = (s16)point.z - actor->position.z;
+        dx = (s16)point.x - actor->body.position.x;
+        dz = (s16)point.z - actor->body.position.z;
         actor = NULL;
         if (dx * dx + dz * dz <= 1400 * 1400) {
             direction = ((player->facing + 5) & 7) * 32;

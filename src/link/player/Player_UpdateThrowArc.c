@@ -6,7 +6,7 @@ extern s16 gSineTable[];
 void Player_PlayLocalSong(s32, u32);
 void Collider_SetPosition(void *, void *, u32);
 s32 Collider_Refresh(void *);
-void Player_EmitScatterEffect(struct Player *, struct SceneVec *, u32, u32, s32);
+void Player_EmitScatterEffect(struct Player *, struct ContactPosition *, u32, u32, s32);
 
 static inline s32 scale(s32 product)
 {
@@ -22,7 +22,7 @@ s32 Player_UpdateThrowArc(struct Player *p)
         u32 angle;
         s32 t;
         if (q->contactTimer == q->windupFrames + q->swingFrames) {
-            if (p->actionMode == 0)
+            if (p->actionMode == PLAYER_MODE_NORMAL)
                 Player_PlayLocalSong(p->slot, 0x390);
             else
                 Player_PlayLocalSong(p->slot, 0x38E);
@@ -37,7 +37,7 @@ s32 Player_UpdateThrowArc(struct Player *p)
             Player_EmitScatterEffect(p, &q->contactDestination, angle, q->contactHeading,
                                      q->savedActionIndex);
         if (q->contactTimer > q->windupFrames + q->swingFrames - 2) {
-            struct SceneVec pos;
+            struct ContactPosition pos;
             s32 radius = 0xAA;
             pos.x =
                 q->contactOrigin.x + scale(gSineTable[(q->contactHeading + 64) & 255] * radius);

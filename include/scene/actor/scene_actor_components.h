@@ -43,11 +43,15 @@ static inline void SceneActorBody_SetFlags(struct SceneActorBody *body, u32 mask
 /* Script 'a' supplies four attack records in these parallel arrays; the attack collider
  * takes them as Collider_SetAttackProperties(power = first, knockbackPower = second,
  * reactionFlags = flags, invincibilityFrames = parameter) (SceneActorCollision_InitAttack). */
+/* RoomActor.attacks: four attack records from keyword 'a' (MonsterInit_ReadAttacks), each
+ * read in the order power, knockback, attributes, invincibility frames. A class gives record
+ * N to its attack collider (SceneActorCollision_InitAttack and its variants pass them to
+ * Collider_SetAttackProperties) or applies it itself (PlayerContact_ApplySyntheticContact). */
 struct SceneActorAttackParameters {
-    u16 first[4];
-    u16 second[4];
-    u16 parameter[4];
-    u32 flags[4];
+    u16 power[4];               /* the collider's power: damage before the formula */
+    u16 knockback[4];           /* the collider's knockback power (responseParameter) */
+    u16 invincibilityFrames[4]; /* frames the struck side cannot be hit again (responseValue) */
+    u32 attributes[4];          /* the collider's reactionFlags: element and kind bits */
 };
 
 /* Shared targeting block at +0xDC. The saved heading at +0xE9 and the

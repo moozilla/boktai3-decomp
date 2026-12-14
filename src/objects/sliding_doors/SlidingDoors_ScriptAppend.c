@@ -9,7 +9,7 @@ int SlidingDoors_Append(void *, u16, void *, int, u8, u8, u8, int, int, int, int
 int SlidingDoors_ScriptAppend(void)
 {
     int args[4];
-    struct SceneVec position;
+    struct ContactPosition position;
     void *p;
     u16 id;
     int animationIndex;

@@ -7,7 +7,7 @@
 s32 SceneHud_CanOpenSecondarySelection(struct SceneHudState *p)
 {
     struct Player *owner = p->actionOwner;
-    if (owner->actionMode == 6)
+    if (owner->actionMode == PLAYER_MODE_SABATA)
         return 0;
     if (!(gPadState[0].held & SELECT_BUTTON))
         return 0;

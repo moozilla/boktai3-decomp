@@ -12,7 +12,7 @@ s32 Sword_UpdateTask(struct SwordTask *sword)
         MotionTarget_SetFlag(&sword->motionTarget, MOTION_TARGET_UNAVAILABLE);
     else
         MotionTarget_ClearFlag(&sword->motionTarget, MOTION_TARGET_UNAVAILABLE);
-    Ivy_DispatchState(sword);
+    Sword_DispatchState(sword);
     Sword_UpdateComponents(sword);
     sword->ticks++;
     return 0;

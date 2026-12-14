@@ -14,24 +14,25 @@ void Player_SetActionPhase(struct Player *, u8);
 void Player_AddControlFlags(struct Player *, s32);
 void Player_UpdateAttachmentCue(struct Player *p)
 {
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
-            if (!p->tetherFrame) {
+            if (!p->stateFrame) {
                 s32 song = 0xE7;
                 if (gTetherActor && gGameState->unk5AA == 9)
                     song = 0x3F6;
                 Sound_PlaySong(song);
-                p->kindTwoAttachmentDescriptor = 0;
-                p->kindTwoAttachmentCounter = 0;
-                p->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                    p->kindTwoAttachment, &p->positionalEffectGroup, p->kindTwoAttachmentDescriptor,
-                    1, 0, 0, 0, 0x50);
+                p->scriptedAttachmentDescriptor = 0;
+                p->scriptedAttachmentCounter = 0;
+                p->scriptedAttachment = ActorAttachment_UpdateFromDescriptor(
+                    p->scriptedAttachment, &p->body, p->scriptedAttachmentDescriptor, 1, 0, 0, 0,
+                    0x50);
                 Sound_PlaySong(0x1B1);
                 if (gTetherActor) {
-                    s32 direction = ((u16)Math_Atan2(gTetherActor->position.x - p->position.x,
-                                                     gTetherActor->position.z - p->position.z) +
-                                     0x70) >>
-                                    5;
+                    s32 direction =
+                        ((u16)Math_Atan2(gTetherActor->position.x - p->body.position.x,
+                                         gTetherActor->position.z - p->body.position.z) +
+                         0x70) >>
+                        5;
                     s32 facing = 7;
                     facing &= direction;
                     p->facing = facing;
@@ -39,7 +40,7 @@ void Player_UpdateAttachmentCue(struct Player *p)
                 }
             }
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0), 0x40, 1);
-            if (++p->tetherFrame > 0x59) {
+            if (++p->stateFrame > 0x59) {
                 Sound_PlaySong(0xD0);
                 Player_SetActionPhase(p, 1);
             }
@@ -50,19 +51,19 @@ void Player_UpdateAttachmentCue(struct Player *p)
             break;
         case 2:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x32), 0x40, 1);
-            if (++p->tetherFrame > 15) {
+            if (++p->stateFrame > 15) {
                 Player_SetActionPhase(p, 3);
                 gEngineFlags |= 0x400;
             }
             break;
         case 4:
-            if ((p->tetherFrame & 7) >= 7 - (p->tetherFrame >> 3))
-                Player_AddControlFlags(p, 5);
-            if (++p->tetherFrame > 0x37)
+            if ((p->stateFrame & 7) >= 7 - (p->stateFrame >> 3))
+                Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_HIDE_SHADOW);
+            if (++p->stateFrame > 0x37)
                 Player_SetActionPhase(p, 5);
             break;
         case 5:
-            Player_AddControlFlags(p, 5);
+            Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_HIDE_SHADOW);
             break;
     }
 }

@@ -55,7 +55,7 @@ void PlayerAction_RefreshModifiers(struct Player *p)
             Player_SetResistance(p, 6, 4);
             break;
     }
-    if (p->actionMode != 6)
+    if (p->actionMode != PLAYER_MODE_SABATA)
         ActionRecord_CopyFromEntry(p->statModifierContext.actionEntry, &record);
     else
         record = gEquipmentDefinitions[47];

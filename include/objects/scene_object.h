@@ -35,7 +35,7 @@ struct SceneBody {
     u32 id; /* script id (the 'n' parameter) */
     u32 flags;
     u32 unknown;
-    struct SceneVec position;
+    struct ContactPosition position;
     s16 vx, vy, vz;
     u8 tail[46];
 };
@@ -68,7 +68,7 @@ static inline u32 SceneCollider_ReadReactionFlags(const struct SceneCollider *co
 struct SceneLink {
     u16 id;
     u8 pad2[2];
-    struct SceneVec *position;
+    struct ContactPosition *position;
     u8 tail[40];
 };
 
@@ -110,7 +110,7 @@ struct SceneObject {
     struct SceneBody body;
     struct SceneAnimation animationData;
     struct SceneDraw draw;
-    struct SceneVec center;
+    struct ContactPosition center;
     u8 padB4[8];
     struct SceneCellRef cellRef;
     struct SceneCollider collider, stepCollider;
@@ -144,7 +144,7 @@ void PuzzleBlock_UpdateObjectIdle(struct SceneObject *); /* idle state */
 void PuzzleBlock_ApplyTerrainInteraction(struct SceneCollider *, void *, void *);
 void PuzzleBlock_NoOpUpdate(void);
 
-void PuzzleBlock_SpawnEdgeParticles(struct SceneVec *position, s32 offset);
+void PuzzleBlock_SpawnEdgeParticles(struct ContactPosition *position, s32 offset);
 u8 PuzzleBlock_CanEnterNeighborCell(struct SceneObject *, s32 index, s32 direction);
 void PuzzleBlock_PlayNeighborStepSound(u32 type);
 u8 PuzzleBlock_CheckNeighborHeight(struct SceneObject *, s32 index, s32 direction);
@@ -171,7 +171,7 @@ s32 PuzzleBlock_InitPool(struct SceneObjectManager *, void *);
 struct SceneObjectManager *PuzzleBlock_CreateTask(void *);
 struct SceneObject *PuzzleBlock_FindFreeSlot(struct SceneObjectManager *);
 struct SceneObject *PuzzleBlock_FindByScriptId(struct SceneObjectManager *, u32 id);
-s32 PuzzleBlock_CreateObject(u32 id, s32 type, u32 flags, struct SceneVec *position,
+s32 PuzzleBlock_CreateObject(u32 id, s32 type, u32 flags, struct ContactPosition *position,
                              u32 animationResource, s32 drawMode, s32 health, s32 basePalette,
                              s32 animation, u32 script);
 s32 PuzzleBlock_CreateFromScript(void);

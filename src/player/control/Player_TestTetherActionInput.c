@@ -16,7 +16,7 @@ static inline u32 TetherAcceptsActionInput(void)
 
 s32 Player_TestTetherActionInput(struct Player *p)
 {
-    if (p->inputKeys->held & 1) {
+    if (p->inputKeys->held & A_BUTTON) {
         if (!TetherAcceptsActionInput())
             return 0;
         if (TetherActor_TestMatchingStatus(p->tetherStatusTag, p->tetherStatusFlags,

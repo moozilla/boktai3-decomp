@@ -73,11 +73,11 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *actor, u32 *fil
 
     if (Script_SeekToKeyword(0x41)) {
         MonsterInit_SetInitialHealth(actor, MonsterInit_ReadHalfword(0));
-        actor->base.field9E = MonsterInit_ReadByte(0);
+        actor->base.bodyPower = MonsterInit_ReadByte(0);
         actor->base.defense = MonsterInit_ReadByte(0);
         actor->base.contactReward = MonsterInit_ReadByte(0);
-        actor->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        actor->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        actor->base.bodyAttributes = MonsterInit_ReadHalfword(0);
+        actor->base.bodyWeakness = MonsterInit_ReadHalfword(0);
     }
 
     MonsterInit_InitializeHealth(actor, MonsterInit_GetInitialHealth(actor), firstLimit, secondLimit);
@@ -112,7 +112,7 @@ static inline void Tentacle_ReadPalette(struct ChaseActor *actor, u16 base, u16 
         *(u8 **)(actor->base.drawable + 0x68) = gPaletteBankData + (palette << 5);
     if (MonsterInit_GetDrawableKind(actor) == 1)
         MonsterInit_SetWidgetPalette((void *)(actor->base.drawable + 0x20),
-                                     SceneActorScript_GetManagerField62() - 0x5FFF);
+                                     SceneActorRegistry_GetTotalLinks() - 0x5FFF);
 }
 
 static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb0,

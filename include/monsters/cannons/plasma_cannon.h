@@ -10,14 +10,14 @@ union OrangeSpineSprite {
     struct DisplaySequenceSprite display;
     struct {
         u8 unknown0[0x1C];
-        struct SceneVec position;
+        struct ContactPosition position;
         u8 unknown24[8];
     } coordinates;
 };
 struct OrangeSpineActor {
     struct Task task;
     u32 age;
-    struct SceneVec initialPosition;
+    struct ContactPosition initialPosition;
     union OrangeSpineSprite sprite;
     u8 graphics[0x1c];
     struct ContactCollider collider;

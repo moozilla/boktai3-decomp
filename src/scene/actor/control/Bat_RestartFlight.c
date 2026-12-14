@@ -26,5 +26,5 @@ void Bat_RestartFlight(struct ChaseActor *actor)
     SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
     SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, 0);
     ActorShadow_Enable(actor->base.shadow);
-    Bat_StartCurve(actor, (const struct ContactPosition *)&gPlayers[0]->position);
+    Bat_StartCurve(actor, &gPlayers[0]->body.position);
 }

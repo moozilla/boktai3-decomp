@@ -234,7 +234,7 @@ The result is described in `docs/OBJECT_MODEL.md` family 2; this is the log.
   * `src/monsters/ivy/ivy.c`: 61 functions, 21464 bytes.
   * `src/monsters/ivy/ivy_child.c`: 11 functions, 2424 bytes.
   * `src/monsters/bat.c`: Bat_Init and Bat_Create.
-  * `src/monsters/bat_restore.c` and `src/bat_defeat.c`.
+  * `src/monsters/ghoul_reactions.c` and `src/bat_defeat.c`.
   * `src/monsters/axe/axe_contact.c`: 7 functions, 2708 bytes.
   * `src/monsters/axe/axe.c`: 96 functions, 29148 bytes.
 * More hand fixes, each keeping every file byte-identical:

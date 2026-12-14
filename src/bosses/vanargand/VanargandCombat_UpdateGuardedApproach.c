@@ -5,26 +5,28 @@
 #include "engine/math/scene_vec.h"
 #include "player/cutscene/player_cue_sequence.h"
 void MotionTrack_Update(void *);
-struct SceneVec *Player_GetEffectivePosition(u32);
+struct ContactPosition *Player_GetEffectivePosition(u32);
 void Sound_PlaySong(u32);
 static inline void SetAnimation(struct PairedSceneHalf *p, void *data, u32 id, u32 options)
 {
     Anim_SetSequence(&p->graphics.sequence, data, id, (u8)p->mode, options);
     PlayerCue_StepSequence(&p->sprite, &p->graphics.sequence);
 }
-static inline void SetVector(struct SceneVec *p, s32 x, s32 y, s32 z)
+static inline void SetVector(struct ContactPosition *p, s32 x, s32 y, s32 z)
 {
     p->x = x;
     p->y = y;
     p->z = z;
 }
-static inline void AddOffset(struct SceneVec *out, struct SceneVec *a, struct SceneVec *b)
+static inline void AddOffset(struct ContactPosition *out, struct ContactPosition *a,
+                             struct ContactPosition *b)
 {
     out->x = (u16)b->x + (u16)a->x;
     out->y = (u16)b->y + (u16)a->y;
     out->z = (u16)b->z + (u16)a->z;
 }
-static inline void Difference(struct SceneVec *out, struct SceneVec *a, struct SceneVec *b)
+static inline void Difference(struct ContactPosition *out, struct ContactPosition *a,
+                              struct ContactPosition *b)
 {
     out->x = (u16)a->x - (u16)b->x;
     out->y = (u16)a->y - (u16)b->y;
@@ -39,7 +41,7 @@ static inline u8 MotionEnded(struct PairedSceneHalf *p)
 }
 static inline u32 PlayerNear(struct PairedSceneHalf *p)
 {
-    struct SceneVec *player = Player_GetEffectivePosition(0);
+    struct ContactPosition *player = Player_GetEffectivePosition(0);
     s32 dx = player->x - p->sprite.position.x;
     s32 dz = player->z - p->sprite.position.z;
     u32 result;
@@ -73,8 +75,8 @@ static inline void SetState(struct PairedSceneHalf *p, u32 state)
 void VanargandCombat_UpdateGuardedApproach(struct VanargandAttackPair *boss,
                                            struct PairedSceneHalf *part)
 {
-    struct SceneVec target;
-    struct SceneVec delta;
+    struct ContactPosition target;
+    struct ContactPosition delta;
     u8 *enter;
     u32 mask = 0x28;
     u8 *e;
@@ -111,7 +113,7 @@ void VanargandCombat_UpdateGuardedApproach(struct VanargandAttackPair *boss,
             if (entered) {
                 part->actionEntered = 0;
                 Difference(&delta, Player_GetEffectivePosition(0),
-                           (struct SceneVec *)part->origin);
+                           (struct ContactPosition *)part->origin);
                 MotionTrack_Initialize(&part->motion, &part->offset, &delta, 0, 4);
             }
             MotionTrack_Update(&part->motion);

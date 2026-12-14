@@ -4,5 +4,5 @@
 
 u8 Player_GetAngleByIndex(s32 i)
 {
-    return gPlayers[i]->facingAngle;
+    return gPlayers[i]->body.direction;
 }

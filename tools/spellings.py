@@ -367,7 +367,7 @@ def sp_ternary(fn):
                                                                                           a2.rvalue))]
                 yield f"{text(t.lvalue)} = c ? B : A (default then if)", f2
                 # and straight into its one use: `v = A; if (c) v = B; x = v;` -> `x = c ? B : A;`
-                # (ActorPhase_ApproachNeutral: the ternary alone is neutral, so the beam drops it)
+                # (Sword_ApproachNeutral: the ternary alone is neutral, so the beam drops it)
                 nxt = b2.block_items[i] if i < len(b2.block_items) else None
                 v = t2.lvalue
                 if isinstance(v, ca.ID) and isinstance(nxt, ca.Assignment) and nxt.op == "=" and \

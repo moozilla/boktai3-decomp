@@ -12,7 +12,7 @@ void Hud_SetInteractionCallback(struct SceneHudState *, void (*)(struct SceneHud
 void MotionSequence_AdvanceAfterDelay(struct SceneHudState *);
 void PauseMenu_BeginTypeFourteenItemUse(struct SceneHudState *p)
 {
-    struct SceneVec from, to;
+    struct ContactPosition from, to;
     s32 frame;
     MessageWindow_Clear();
     ScrollingDialogue_ClearScript();

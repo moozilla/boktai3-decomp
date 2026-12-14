@@ -20,14 +20,14 @@ struct ShadowTileSprite {
     u8 palette, mode, status, list;
     u16 unknown12;
     u32 attributes;
-    struct SceneVec position;
+    struct ContactPosition position;
     struct ShadowTileSprite *previous, *next;
 };
 
 struct TerrainShadow {
     u8 active, flags;
     u16 unknown2, unknown4, unknown6;
-    struct SceneVec *source;
+    struct ContactPosition *source;
     struct ShadowTileSprite sprite;
     void (*update)(struct TerrainShadow *);
     struct TerrainShadow *previous, *next;
@@ -47,7 +47,7 @@ u32 ShadowTask_Update(struct TerrainShadowManager *);
 void ShadowTask_Destroy(void);
 s32 ShadowTask_Init(struct TerrainShadowManager *, void *);
 struct TerrainShadowManager *ShadowTask_Create(void *, s32);
-s32 Shadow_Initialize(struct TerrainShadow *, struct SceneVec *, s32);
+s32 Shadow_Initialize(struct TerrainShadow *, struct ContactPosition *, s32);
 u32 Shadow_Destroy(struct TerrainShadow *);
 void ScaledShadowTask_Destroy(void);
 
@@ -81,7 +81,7 @@ struct ShadowTerrainGrid {
     struct ShadowTerrainCell cells[1];
 };
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
-static inline int ShadowTerrain_CellIndex(struct SceneVec *p)
+static inline int ShadowTerrain_CellIndex(struct ContactPosition *p)
 {
     int x = p->x >> 8, z = p->z >> 8;
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)

@@ -27,7 +27,7 @@ void VanargandCombat_InitializeContact(struct ContactCollider *input, struct Con
     status->hitFlags = value;
     status->hiddenTimer = input->responseValue;
     if (status->mode == 1 && Player_IsSlotInActionTwelveOrThirtyEight(0) &&
-        player->actionMode == 2) {
+        player->actionMode == PLAYER_MODE_SOL_TRANCE) {
         if (status->damage < status->health)
             status->damage = status->health;
     }

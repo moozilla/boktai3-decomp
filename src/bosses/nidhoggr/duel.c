@@ -133,7 +133,7 @@ void NidhoggrDuel_InitDamageCollider(struct NidhoggrDuel *p, int mode)
     Collider_Refresh(collider);
 }
 
-void NidhoggrDuel_GetGridPosition(struct SceneVec *position, int x, int z)
+void NidhoggrDuel_GetGridPosition(struct ContactPosition *position, int x, int z)
 {
     if (x != 1 || z) {
         position->x = (x << 8) + 0xa80;
@@ -144,7 +144,7 @@ void NidhoggrDuel_GetGridPosition(struct SceneVec *position, int x, int z)
 
 void NidhoggrDuel_SpawnGridContact(struct NidhoggrDuel *p, int x, int z)
 {
-    struct SceneVec pos;
+    struct ContactPosition pos;
     NidhoggrDuel_GetGridPosition(&pos, x, z);
     NidhoggrDuelMinionPool_SpawnActor(p->minionPool, &pos, x + z * 3);
 }
@@ -205,7 +205,7 @@ void NidhoggrDuel_SpawnTargetedProjectile(struct NidhoggrDuel *actor,
                                           struct ContactPosition *point, int kind)
 {
     struct ContactPosition velocity;
-    struct SceneVec position;
+    struct ContactPosition position;
     struct ContactPosition target;
     struct ContactPosition original;
     s16 *pos;
@@ -245,7 +245,7 @@ int NidhoggrDuel_OnDamage(struct NidhoggrDuel *p, int kind, int damage)
             p->damageAngle = position->direction;
             break;
         case 1: {
-            p->damageAngle = p->base.players[0]->facingAngle;
+            p->damageAngle = p->base.players[0]->body.direction;
             NidhoggrDuel_AddFlags(p, 2);
             SceneActorState_StartAction((struct StateActor *)p, NIDHOGGR_DUEL_MODE_REACTION, 0, NIDHOGGR_DUEL_REACTION_DEFEAT);
             NidhoggrDuel_SetState(p, NidhoggrDuelMove_Defeat, NIDHOGGR_DUEL_MOVE_DEFEAT);
@@ -1503,7 +1503,7 @@ s32 NidhoggrDuel_InitFromScript(struct NidhoggrDuel *p, u32 ctx)
     u8 *locked;
     u8 (**tryUpdate)(void *);
     u8 (**reset)(void *);
-    struct SceneVec **positions;
+    struct ContactPosition **positions;
     u32 *dst;
     const u8 *palette;
 
@@ -1526,7 +1526,7 @@ s32 NidhoggrDuel_InitFromScript(struct NidhoggrDuel *p, u32 ctx)
             struct Player *player = gPlayers[targetIndex];
             if (player) {
                 actor->base.players[targetIndex] = player;
-                positions[targetIndex] = &player->position;
+                positions[targetIndex] = &player->body.position;
             } else {
                 actor->base.players[targetIndex] = 0;
                 positions[targetIndex] = 0;

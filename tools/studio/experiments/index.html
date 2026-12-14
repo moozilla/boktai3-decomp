@@ -87,8 +87,8 @@
               <button type="submit" id="trace-field" title="Replay these exact inputs with an additional watch">Trace writes</button>
             </div>
             <datalist id="sample-fields">
-              <option value="gGameState->life"><option value="gPlayers[0]->position.x">
-              <option value="gPlayers[0]->position.z"><option value="gPlayers[0]->energy">
+              <option value="gGameState->life"><option value="gPlayers[0]->body.position.x">
+              <option value="gPlayers[0]->body.position.z"><option value="gPlayers[0]->energy">
               <option value="gEnginePauseFlags"><option value="gTaskLists[6].pauseMask">
             </datalist>
             <output id="snapshot-value" role="status" aria-live="polite"></output>
@@ -167,7 +167,7 @@
         <p class="help">Use <code>hold UP 60</code>, <code>tap START</code>, <code>wait 15</code>, or <code>lux 80</code>.</p>
         <div id="trial-editor"></div>
         <label class="checkbox"><input id="sprite-trace" type="checkbox"> Capture sprite rendering evidence</label>
-        <label>Watch fields <textarea id="observe" rows="3" spellcheck="false" placeholder="gPlayers[0]->position.x"></textarea></label>
+        <label>Watch fields <textarea id="observe" rows="3" spellcheck="false" placeholder="gPlayers[0]->body.position.x"></textarea></label>
         <label>Probe function entries <textarea id="probe" rows="2" spellcheck="false" placeholder="Player_Update"></textarea></label>
         <details>
           <summary>Falsifiable checks and full JSON</summary>

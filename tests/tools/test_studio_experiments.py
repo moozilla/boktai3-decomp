@@ -58,7 +58,7 @@ class RecipeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unique"):
             recipe.validate(spec)
         spec["trials"].pop()
-        spec["checks"][0]["field"] = "gPlayers[1]->position.x"
+        spec["checks"][0]["field"] = "gPlayers[1]->body.position.x"
         with self.assertRaisesRegex(ValueError, "field delta"):
             recipe.validate(spec)
 
@@ -161,14 +161,14 @@ class FieldTests(unittest.TestCase):
 
     @unittest.skipUnless(fields.AGBCC.is_file(), "Stock agbcc required for layout measurement")
     def test_real_target_layout_and_bound(self):
-        x = fields.measure("gPlayers[0]->position.x")
+        x = fields.measure("gPlayers[0]->body.position.x")
         self.assertEqual((x.address, x.offsets, x.width, x.signed), (0x02000580, (0, 0x30), 2, True))
         damage = fields.measure("gPlayers[3]->pendingDamage")
         self.assertEqual((damage.offsets, damage.width, damage.signed), ((12, 0x442), 2, False))
         with self.assertRaisesRegex(ValueError, "array index"):
-            fields.measure("gPlayers[4]->position.x")
+            fields.measure("gPlayers[4]->body.position.x")
         with self.assertRaises(ValueError):
-            fields.measure("gPlayers[0]->position")
+            fields.measure("gPlayers[0]->body.position")
 
     def test_function_resolution_respects_symbol_extents(self):
         index = fields.FunctionIndex({
@@ -414,7 +414,7 @@ class HTTPTests(unittest.TestCase):
             image = f"/api/experiments/runs/{parent['id']}/artifact/menu/f0060.png"
             self.assertEqual(self.request("GET", image)[1][:8], b"\x89PNG\r\n\x1a\n")
             code, payload = self.request("POST", f"/api/experiments/runs/{parent['id']}/snapshot/menu/60",
-                                         ["gGameState->life", "gPlayers[0]->position.z"],
+                                         ["gGameState->life", "gPlayers[0]->body.position.z"],
                                          **{"Content-Type": "application/json"})
             self.assertEqual(code, 200)
             result = json.loads(payload)

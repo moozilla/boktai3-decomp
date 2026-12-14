@@ -27,7 +27,7 @@ void SceneParticle_CreateDefaultPriority(void *, void *, u32, u32, u32);
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, u32);
 void TemporaryAnimationPool_CreateEntry(void *, u32, u32, u32, u32);
 void PlayerCue_InitAttackCollider(struct Player *, void *, u32, u32);
-void ActorSequence_Begin(struct Player *, u32, u32);
+void Player_EnterState(struct Player *, u32, u32);
 u32 Sqrt(u32);
 s32 Div(s32, s32);
 s32 Player_ScaleLevelValue(s32, s32);
@@ -50,7 +50,7 @@ static inline void PlayerGrab_SetFacing(struct Player *p, s32 quarter)
 
 static inline void PlayerGrab_CopyPosition(struct Player *p)
 {
-    p->secondaryAnimation.position = *(struct ContactPosition *)&p->position;
+    p->secondaryAnimation.position = p->body.position;
 }
 
 static inline void PlayerGrab_StartFlash(struct Player *p)
@@ -74,7 +74,7 @@ void Player_UpdateGrabMotion(struct Player *p)
         p->secondaryAnimation.position = p->animation.position;
         p->secondaryAnimation.paletteBank = p->animation.paletteBank;
         p->secondaryAnimation.palette = p->animation.palette;
-        p->movementStart = p->position;
+        p->movementStart = p->body.position;
         Player_SetPendingCallback(p, Player_OnGrabMotionExit);
         if (p->unkA88[0] == 0)
             p->unkA88[0] = (u32)ParticlePool_Create();
@@ -83,11 +83,11 @@ void Player_UpdateGrabMotion(struct Player *p)
         Player_EmitQueuedEffects(p);
         Player_NotifyActionCategories(p);
     }
-    Player_AddControlFlags(p, 9);
+    Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_SUSPEND_COLLIDER);
     p->statusFlags = Player_ReadStatusBits(&p->statusFlags, ~0x4000) | 0x60000;
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0: {
-            if ((p->tetherFrame & 7) < 7 - (p->tetherFrame >> 3))
+            if ((p->stateFrame & 7) < 7 - (p->stateFrame >> 3))
                 PlayerAnimation_SelectSecondaryKeyframes(
                     p, ActorVariant_GetTableValue(p->actionMode, 0), 0x40);
             else
@@ -100,8 +100,8 @@ void Player_UpdateGrabMotion(struct Player *p)
                 Player_SetActionPhase(p, 1);
                 Sound_PlaySong(0x53C);
             }
-            p->tetherFrame++;
-            if (p->tetherFrame <= 0x1D)
+            p->stateFrame++;
+            if (p->stateFrame <= 0x1D)
                 return;
             gPlayerGrabTarget = Player_FindNearestVisibleTarget(p);
             if (gPlayerGrabTarget)
@@ -150,8 +150,8 @@ void Player_UpdateGrabMotion(struct Player *p)
                 p->facing = ((((angle + 0x20) & 0xFF) >> 6) * 2 + 3) & 7;
                 PlayerGrab_SetFacing(p, ((angle + 0x60) & 0xFF) >> 6);
                 PlayerAnimation_SelectSecondaryKeyframes(p, 0xEE, 0x40);
-                p->tetherFrame++;
-                if (p->tetherFrame > 0x59)
+                p->stateFrame++;
+                if (p->stateFrame > 0x59)
                     Player_SetActionPhase(p, 6);
             }
             ParticlePool_EmitTriple((void *)p->unkA88[0], &p->secondaryAnimation.position,
@@ -169,9 +169,9 @@ void Player_UpdateGrabMotion(struct Player *p)
                 Player_SetActionPhase(p, 6);
                 return;
             }
-            if (gPlayerGrabDrainCount <= 3 && p->statusValue) {
-                if ((p->inputKeys->pressed & 2) ||
-                    ((p->inputKeys->pressed & 1) && p->historyDirectionMode == 1))
+            if (gPlayerGrabDrainCount <= 3 && p->tranceTime) {
+                if ((p->inputKeys->pressed & B_BUTTON) ||
+                    ((p->inputKeys->pressed & A_BUTTON) && p->historyDirectionMode == 1))
                     gPlayerGrabRepeatQueued = 1;
             }
             animationDone = PlayerAnimation_SelectSecondaryKeyframes(p, 0xF0, 0x40);
@@ -220,7 +220,7 @@ void Player_UpdateGrabMotion(struct Player *p)
             if (gPlayerGrabRepeatQueued) {
                 Player_SetActionPhase(p, 2);
             } else {
-                Player_AddControlFlags(p, 8);
+                Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
                 PlayerGrab_Hit(gPlayerGrabTarget, PLAYER_GRAB_RELEASE, 60);
                 gPlayerGrabTarget = NULL;
                 Player_SetActionPhase(p, 6);
@@ -229,7 +229,7 @@ void Player_UpdateGrabMotion(struct Player *p)
             return;
         }
         case 3: {
-            struct SceneVec vec;
+            struct ContactPosition vec;
             u16 frame = PlayerTether_BeginOrbit(p, PLAYER_TETHER_GRAB);
             if (frame > PLAYER_TETHER_PIVOT_FRAME) {
                 p->targetOrbitAngle += 18 + (frame >> 1);
@@ -261,32 +261,32 @@ void Player_UpdateGrabMotion(struct Player *p)
                 }
             }
             PlayerAnimation_SelectSecondaryKeyframes(p, 0xEE, 0x40);
-            if ((p->tetherFrame & 3) == 0)
+            if ((p->stateFrame & 3) == 0)
                 TemporaryAnimationPool_CreateEntry(&p->secondaryAnimation, 0x10, 0x200,
                                                    p->menuStatusValues[0], 0);
             PlayerCue_InitAttackCollider(p, &p->secondaryAnimation.position, 2, 0x20);
-            p->tetherFrame++;
-            if (p->tetherFrame > 0x23)
+            p->stateFrame++;
+            if (p->stateFrame > 0x23)
                 Player_SetActionPhase(p, 4);
             return;
         }
         case 4:
-            ActorSequence_Begin(p, 0, 0);
+            Player_EnterState(p, 0, 0);
             return;
         case 5:
             PlayerGrab_StartFlash(p);
             Player_UpdateFacingSide(p);
             PlayerAnimation_SelectSecondaryKeyframes(p, 0xE9, 0x40);
-            p->tetherFrame++;
-            if (p->tetherFrame > 0x1F)
-                ActorSequence_Begin(p, 0, 0);
+            p->stateFrame++;
+            if (p->stateFrame > 0x1F)
+                Player_EnterState(p, 0, 0);
             PlayerGrab_CopyPosition(p);
             Player_AddStatusFlags(p, 0x4000);
             return;
         case 6: {
             s32 angle;
-            Player_AddControlFlags(p, 8);
-            if (p->tetherFrame == 0) {
+            Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
+            if (p->stateFrame == 0) {
                 s32 dx = p->movementStart.x - p->secondaryAnimation.position.x;
                 s32 dz = p->movementStart.z - p->secondaryAnimation.position.z;
                 s32 speed = Div((u32)((u16)Sqrt(dx * dx + dz * dz)) << 4, 12);
@@ -303,9 +303,9 @@ void Player_UpdateGrabMotion(struct Player *p)
             p->secondaryAnimation.position.z +=
                 SceneVec_TruncateComponent(gSineTable[angle & 255] * p->cueSpeed);
             p->terrainRecoveryCounter =
-                SceneVec_TruncateComponent(gSineTable[((p->tetherFrame + 4) << 3) & 255] << 6);
-            p->tetherFrame++;
-            if (p->tetherFrame > 0xB) {
+                SceneVec_TruncateComponent(gSineTable[((p->stateFrame + 4) << 3) & 255] << 6);
+            p->stateFrame++;
+            if (p->stateFrame > 0xB) {
                 p->terrainRecoveryCounter = 0;
                 Sound_PlaySong(0x1B0);
                 Player_SetActionPhase(p, 7);
@@ -314,7 +314,7 @@ void Player_UpdateGrabMotion(struct Player *p)
         }
         case 7:
             if (PlayerAnimation_SelectSecondaryKeyframes(p, 0xDA, 0x40))
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             return;
     }
 }

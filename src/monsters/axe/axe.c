@@ -153,7 +153,7 @@ void Axe_UpdateReturningTrail(struct ChaseActor *actor, s32 frame)
         Axe_EmitTrailSprite(actor, &trail->trailPosition, trail->trailAngle);
         Advance(&trail->trailPosition, &trail->trailVelocity);
         trail->trailAngle -= trail->trailAngleDecay;
-        Vanargand_Difference(&delta, (void *)&gPlayers[0]->position, &trail->trailPosition);
+        Vanargand_Difference(&delta, (void *)&gPlayers[0]->body.position, &trail->trailPosition);
         if (Absolute(AngleDifference(Math_Atan2(delta.x, delta.z), trail->trailHeading)) > 32)
             trail->trailHeading += 4;
         Velocity(&trail->trailVelocity, trail->trailHeading, trail->returningTrailSpeed);
@@ -333,7 +333,7 @@ void Axe_UpdateTargetWindup(struct ChaseActor *actor, s32 elapsed)
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         drawable->flags |= 2;
         state->savedAngle = actor->base.tracking.heading;
-        state->target.world = gPlayers[0]->position;
+        state->target.world = gPlayers[0]->body.position;
         state->flashStartRequest = 1;
         Sound_PlaySong(0x16F);
     }
@@ -380,7 +380,7 @@ static inline s32 Axe_ShiftSigned(s32 v)
 static inline void Axe_DeltaFromPlayer(struct Player **players, struct ContactPosition *delta,
                                        struct ContactPosition *position)
 {
-    struct SceneVec *player = &(*players)->position;
+    struct ContactPosition *player = &(*players)->body.position;
     delta->x = player->x - position->x;
     delta->y = player->y - position->y;
     delta->z = player->z - position->z;
@@ -898,7 +898,7 @@ static inline s32 Eighth(s32 x)
 static inline void FromPlayer(struct Player **players, struct ContactPosition *out,
                               struct ChaseActor *owner)
 {
-    const struct SceneVec *target = &(*players)->position;
+    const struct ContactPosition *target = &(*players)->body.position;
     const struct ContactPosition *actor = &owner->base.body.position;
     out->x = actor->x - target->x;
     out->y = actor->y - target->y;
@@ -908,7 +908,7 @@ static inline void FromPlayer(struct Player **players, struct ContactPosition *o
 static inline void ToPlayer(struct Player **players, struct ContactPosition *out,
                             const struct ContactPosition *actor)
 {
-    const struct SceneVec *target = &(*players)->position;
+    const struct ContactPosition *target = &(*players)->body.position;
     out->x = target->x - actor->x;
     out->y = target->y - actor->y;
     out->z = target->z - actor->z;
@@ -1078,7 +1078,7 @@ void Axe_UpdateHoverHeight(struct ChaseActor *actor)
     struct Axe *context = actor->base.context;
     if (!(SceneActorChase_QueryMotionFlags(actor, 0x8000))) {
         u32 y = (Scale(gSineTable[context->hoverPhase] << 5)) + 220;
-        y += (u16)gPlayers[0]->position.y;
+        y += (u16)gPlayers[0]->body.position.y;
         actor->base.body.position.y = y;
         context->twinSprite.position.y = y;
         context->hoverPhase += 2;
@@ -1125,9 +1125,9 @@ void Axe_InitColliders(struct ChaseActor *actor)
     SceneActorCollision_InitBody(actor, &bodySize, &bodyOff, Axe_OnBodyContact, actor);
     for (i = 0; i < 2; i++) {
         Collider_Init(&axe->extraBody[i], actor->base.body.id, 0x4001, 0, 16, &bodySize, &bodyOff);
-        Collider_SetBodyProperties(&axe->extraBody[i], SceneActorCollision_ReadBodyField3C(actor),
-                                   SceneActorCollision_ReadBodyReactionFlags(actor),
-                                   SceneActorCollision_ReadBodyField34(actor));
+        Collider_SetBodyProperties(&axe->extraBody[i], SceneActorCollision_BodyPower(actor),
+                                   SceneActorCollision_BodyAttributes(actor),
+                                   SceneActorCollision_BodyWeakness(actor));
         Collider_SetPosition(&axe->extraBody[i], &actor->base.body.position, 0);
         Collider_SetCallback(&axe->extraBody[i], Axe_OnBodyContact, actor);
         Collider_Refresh(&axe->extraBody[i]);
@@ -1139,21 +1139,25 @@ void Axe_InitColliders(struct ChaseActor *actor)
     atkOff.y = 0;
     atkOff.z = 0;
     Collider_Init(&actor->base.colliderB, actor->base.body.id, attackMask, 0, 16, &atkSize, &atkOff);
-    Collider_SetAttackProperties(&actor->base.colliderB,
-                                 SceneActorCollision_ReadAttackField3C(actor, 0),
-                                 SceneActorCollision_ReadAttackField40(actor, 0), 0,
-                                 SceneActorCollision_ReadAttackReactionFlags(actor, 0),
-                                 SceneActorCollision_ReadAttackField44(actor, 0));
+    {
+        u16 power = actor->base.attacks.power[0];
+        u16 knockback = actor->base.attacks.knockback[0];
+        u32 attributes = actor->base.attacks.attributes[0];
+        u16 invincibilityFrames = actor->base.attacks.invincibilityFrames[0];
+        Collider_SetAttackProperties(&actor->base.colliderB, power, knockback, 0, attributes, invincibilityFrames);
+    }
     Collider_SetPosition(&actor->base.colliderB, &actor->base.body.position, 0);
     Collider_SetCallback(&actor->base.colliderB, Axe_OnAttackColliderContact, actor);
     k = 0x24010000;
     for (i = 0; i < 2; i++) {
         Collider_Init(&axe->extraAttack[i], actor->base.body.id, k >> 16, 0, 16, &atkSize, &atkOff);
-        Collider_SetAttackProperties(&axe->extraAttack[i],
-                                     SceneActorCollision_ReadAttackField3C(actor, 0),
-                                     SceneActorCollision_ReadAttackField40(actor, 0), 0,
-                                     SceneActorCollision_ReadAttackReactionFlags(actor, 0),
-                                     SceneActorCollision_ReadAttackField44(actor, 0));
+        {
+            u16 power = actor->base.attacks.power[0];
+            u16 knockback = actor->base.attacks.knockback[0];
+            u32 attributes = actor->base.attacks.attributes[0];
+            u16 invincibilityFrames = actor->base.attacks.invincibilityFrames[0];
+            Collider_SetAttackProperties(&axe->extraAttack[i], power, knockback, 0, attributes, invincibilityFrames);
+        }
         Collider_SetPosition(&axe->extraAttack[i], &actor->base.body.position, 0);
         Collider_SetCallback(&axe->extraAttack[i], Axe_OnAttackColliderContact, actor);
     }
@@ -1207,7 +1211,7 @@ void Axe_InitHoverState(struct ChaseActor *actor)
     context->hoverEnabled = 1;
     context->curve = 0;
     context->flags = actor->base.saved.privateFlags;
-    context->target.world = gPlayers[0]->position;
+    context->target.world = gPlayers[0]->body.position;
     MonsterInit_ClearPosition(&zero, &context->curveStart);
     MonsterInit_ClearPosition(&zero, &context->curveEnd);
     MonsterInit_ClearPosition(&zero, &context->driftMotion);
@@ -1490,7 +1494,7 @@ s32 Axe_CanAdvanceHover(struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor)) {
         struct Axe *context = actor->base.context;
-        context->target.collision = *(struct ContactPosition *)&gPlayers[0]->position;
+        context->target.collision = gPlayers[0]->body.position;
         if (!(SceneActorChase_QueryMotionFlags(actor, 0x100)) &&
             actor->base.tracking.distance < actor->base.tracking.limit)
             goto one;
@@ -1696,7 +1700,8 @@ static inline s32 Axe_ChannelValue(s32 value)
 
 static inline void Axe_BindPalette(struct ChaseActor *actor, struct AxePaletteTransition *p)
 {
-    ((struct SceneActorPaletteSequenceView *)actor->base.drawable)->palette = p->colors;
+    struct SceneActorAnimationSequenceDrawable *drawable = actor->base.drawable;
+    drawable->graphics.palette = p->colors;
     Axe_BindTrailPalette(actor, p->colors);
 }
 
@@ -2308,10 +2313,10 @@ void Axe_InitAttackTrail(struct ChaseActor *actor)
     for (i = 0; i < 3; i++) {
         Collider_Init(&context->twinAttack[i], 0, 0x2401, 0, 16, &attackSize, &attackOffset);
         {
-            u16 first = actor->base.attacks.first[0];
-            u16 second = actor->base.attacks.second[0];
-            u32 flags = actor->base.attacks.flags[0];
-            u16 parameter = actor->base.attacks.parameter[0];
+            u16 first = actor->base.attacks.power[0];
+            u16 second = actor->base.attacks.knockback[0];
+            u32 flags = actor->base.attacks.attributes[0];
+            u16 parameter = actor->base.attacks.invincibilityFrames[0];
             Collider_SetAttackProperties(&context->twinAttack[i], first, second, 0, flags, parameter);
         }
         Collider_SetPosition(&context->twinAttack[i], &context->twinOrigin, 0);
@@ -2383,11 +2388,13 @@ void Axe_InitTrailColliders(struct ChaseActor *actor)
     for (i = 0; i < 3; i++) {
         Collider_Init(&group->trailAttack[i], actor->base.body.id, 0x2401, 0, 16, &size,
                       &offset);
-        Collider_SetAttackProperties(&group->trailAttack[i],
-                                     SceneActorCollision_ReadAttackField3C(actor, 3),
-                                     SceneActorCollision_ReadAttackField40(actor, 3), 0,
-                                     SceneActorCollision_ReadAttackReactionFlags(actor, 3),
-                                     SceneActorCollision_ReadAttackField44(actor, 3));
+        {
+            u16 power = actor->base.attacks.power[3];
+            u16 knockback = actor->base.attacks.knockback[3];
+            u32 attributes = actor->base.attacks.attributes[3];
+            u16 invincibilityFrames = actor->base.attacks.invincibilityFrames[3];
+            Collider_SetAttackProperties(&group->trailAttack[i], power, knockback, 0, attributes, invincibilityFrames);
+        }
         Collider_SetPosition(&group->trailAttack[i], &actor->base.body.position, 0);
         Collider_SetCallback(&group->trailAttack[i], Axe_OnAttackColliderContact, actor);
     }
@@ -2548,10 +2555,10 @@ static inline u8 Axe_TestSelectionFlags(u32 mask, const struct AxeAttackSelectio
 
 #define Axe_ApplyAttack(collider, actor, index)                                                    \
     do {                                                                                           \
-        u16 power = (actor)->base.attacks.first[index];                                            \
-        u16 force = (actor)->base.attacks.second[index];                                           \
-        u32 flags = (actor)->base.attacks.flags[index];                                            \
-        u16 duration = (actor)->base.attacks.parameter[index];                                     \
+        u16 power = (actor)->base.attacks.power[index];                                            \
+        u16 force = (actor)->base.attacks.knockback[index];                                           \
+        u32 flags = (actor)->base.attacks.attributes[index];                                            \
+        u16 duration = (actor)->base.attacks.invincibilityFrames[index];                                     \
         Collider_SetAttackProperties(collider, power, force, 0, flags, duration);                  \
     } while (0)
 
@@ -2572,21 +2579,21 @@ void Axe_FireAttack(struct ChaseActor *actor)
         u32 value = Flags_MaskedWord(AXE_FLAG_LUNGE_ATTACK, &context->flags);
         selection.flags = &context->flags;
         if (Axe_TestMaskedFlags(value)) {
-            s32 power = actor->base.attacks.first[2] * 2;
-            s32 force = actor->base.attacks.second[2] * 2;
-            reactionFlags = actor->base.attacks.flags[2];
-            duration = actor->base.attacks.parameter[2];
+            s32 power = actor->base.attacks.power[2] * 2;
+            s32 force = actor->base.attacks.knockback[2] * 2;
+            reactionFlags = actor->base.attacks.attributes[2];
+            duration = actor->base.attacks.invincibilityFrames[2];
             Collider_SetAttackProperties(&actor->base.colliderB, power, force, 0, reactionFlags,
                                          duration);
             {
-                u32 reactionFlags = actor->base.attacks.flags[2];
-                u16 duration = actor->base.attacks.parameter[2];
+                u32 reactionFlags = actor->base.attacks.attributes[2];
+                u16 duration = actor->base.attacks.invincibilityFrames[2];
                 Collider_SetAttackProperties(&context->extraAttack[0], power, force, 0,
                                              reactionFlags, duration);
             }
             {
-                u32 reactionFlags = actor->base.attacks.flags[2];
-                u16 duration = actor->base.attacks.parameter[2];
+                u32 reactionFlags = actor->base.attacks.attributes[2];
+                u16 duration = actor->base.attacks.invincibilityFrames[2];
                 Collider_SetAttackProperties(&context->extraAttack[1], power, force, 0,
                                              reactionFlags, duration);
             }
@@ -3402,7 +3409,7 @@ s32 Axe_Init(void *object)
     }
     axe->routeId = Script_GetKeywordValue('w', -1);
     Axe_ReadScriptOptions(actor);
-    axe->target.collision = *(const struct ContactPosition *)&gPlayers[0]->position;
+    axe->target.collision = gPlayers[0]->body.position;
     MonsterInit_ReadPalette(actor, 0x2BD, 0x192);
     AxeInit_InitializePaletteRange(actor, 0, 2);
     Axe_InitEffectPalettes(actor);

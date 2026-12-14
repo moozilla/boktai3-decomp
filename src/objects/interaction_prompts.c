@@ -64,7 +64,7 @@ u32 InteractionPrompt_SetMarkerFadeLevel(struct DirectionalController *p, u32 le
 
 /* Places the controller and its marker around the given point. */
 u32 InteractionPrompt_SetPosition(struct DirectionalManager *manager,
-                                  struct DirectionalController *p, const struct SceneVec *in)
+                                  struct DirectionalController *p, const struct ContactPosition *in)
 {
     struct DisplaySequenceSprite *q = &p->drawable;
     p->position.x = in->x;
@@ -277,7 +277,7 @@ s32 InteractionPrompt_UpdateAll(struct DirectionalManager *manager)
     struct DirectionalController *p;
     s32 i;
     if (manager->actor)
-        manager->position = manager->actor->position;
+        manager->position = manager->actor->body.position;
     p = manager->slots;
     for (i = 0; i < manager->count; i++, p++) {
         if (manager->enabled & (1 << i)) {
@@ -337,7 +337,7 @@ s32 InteractionPrompt_InitManager(struct DirectionalManager *manager, void *unus
             return -1;
     manager->actor = gPlayers[0];
     if (manager->actor)
-        manager->position = manager->actor->position;
+        manager->position = manager->actor->body.position;
     else {
         manager->position.x = 0;
         manager->position.y = 0;
@@ -365,7 +365,7 @@ void *InteractionPrompt_CreateManagerTask(void *a)
 
 s32 InteractionPrompt_ScriptCreate(void)
 {
-    struct SceneVec position;
+    struct ContactPosition position;
     s32 findRegion;
     struct DirectionalManager *manager = gDirectionalManager;
     struct DirectionalController *p;
@@ -448,7 +448,7 @@ s32 InteractionPrompt_ScriptRelease(void)
 
 s32 InteractionPrompt_ScriptMove(void)
 {
-    struct SceneVec position;
+    struct ContactPosition position;
     struct DirectionalManager *manager = gDirectionalManager;
     struct DirectionalController *p;
     if (!manager)

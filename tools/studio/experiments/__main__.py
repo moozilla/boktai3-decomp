@@ -23,9 +23,9 @@ def proof_branch(parent):
         ],
         "checks": [
             {"statement": "The paused fork holds the same position.", "trial": "paused", "from": 30,
-             "field": "gPlayers[0]->position.z", "compare": "eq", "value": 0},
+             "field": "gPlayers[0]->body.position.z", "compare": "eq", "value": 0},
             {"statement": "Closing the menu from the same frame restores movement.", "trial": "unpause",
-             "from": 30, "field": "gPlayers[0]->position.z", "compare": "ne", "value": 0},
+             "from": 30, "field": "gPlayers[0]->body.position.z", "compare": "ne", "value": 0},
         ],
     })
 

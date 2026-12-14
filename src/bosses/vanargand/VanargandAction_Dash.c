@@ -4,7 +4,7 @@ void VanargandAction_Dash(void *object)
 {
     struct VanargandPairAttack *p = object;
     s32 dx, dz;
-    struct SceneVec *destination;
+    struct ContactPosition *destination;
     struct ContactPosition *position;
     if (Vanargand_ConsumeActionEntry(p)) {
         if (!((struct VanargandPairAttack *)object)->variant) {

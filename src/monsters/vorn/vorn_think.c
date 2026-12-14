@@ -589,7 +589,7 @@ static inline u8 occupied(struct Vorn *p)
 s32 Vorn_StealSolarFruit(struct Vorn *vorn)
 {
     struct Vorn *thief = vorn;
-    struct SceneVec pos = gPlayers[0]->position;
+    struct ContactPosition pos = gPlayers[0]->body.position;
     pos.y += 200;
     if (occupied(vorn))
         return -1;
@@ -618,7 +618,7 @@ u8 InventorySlot_PickRandom(s16 *, s16 *, s16 *);
 s32 Vorn_StealRandomItem(struct Vorn *vorn)
 {
     struct Vorn *thief = vorn;
-    struct SceneVec pos = gPlayers[0]->position;
+    struct ContactPosition pos = gPlayers[0]->body.position;
     pos.y += 200;
     if (occupied(vorn))
         return -1;

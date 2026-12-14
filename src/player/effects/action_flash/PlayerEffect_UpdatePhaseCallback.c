@@ -12,7 +12,7 @@ struct PlayerPhaseEffect {
 void PlayerEffect_UpdatePhaseCallback(struct PlayerPhaseEffect *effect)
 {
     if (!effect->active) {
-        if (effect->owner->tetherMode == 9 && effect->owner->tetherPhase == 2)
+        if (effect->owner->state == 9 && effect->owner->statePhase == 2)
             effect->active = 1;
         if (!effect->active)
             return;

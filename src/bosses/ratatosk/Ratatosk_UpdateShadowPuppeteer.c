@@ -18,8 +18,8 @@ static inline s32 RandomModulo(s32 divisor)
 }
 void PlayerClone_BeginActiveReactions(void);
 u32 PlayerClone_GetActiveCount(void);
-void Player_SetScriptToggle(void);
-void Player_ClearScriptToggle(void);
+void Player_EnableShadow(void);
+void Player_DisableShadow(void);
 // confidence=low: repeated relocations followed by clone-pool activation; attack label tentative.
 void Ratatosk_UpdateShadowPuppeteer(struct Ratatosk *p)
 {
@@ -78,9 +78,9 @@ void Ratatosk_UpdateShadowPuppeteer(struct Ratatosk *p)
             if (PlayerClone_GetActiveCount() == 0) {
                 p->sequenceDone = 1;
                 p->flashTimer = 60;
-                Player_SetScriptToggle();
+                Player_EnableShadow();
             } else {
-                Player_ClearScriptToggle();
+                Player_DisableShadow();
             }
             p->cloneTimer++;
             break;

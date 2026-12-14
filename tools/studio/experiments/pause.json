@@ -8,8 +8,8 @@
   "sprite_trace": true,
   "prepare": "",
   "observe": [
-    "gPlayers[0]->position.x",
-    "gPlayers[0]->position.z",
+    "gPlayers[0]->body.position.x",
+    "gPlayers[0]->body.position.z",
     "gPlayers[0]->task.list",
     "gEnginePauseFlags",
     "gTaskLists[6].pauseMask",
@@ -43,7 +43,7 @@
     {
       "statement": "Up moves Django in the field.",
       "trial": "field",
-      "field": "gPlayers[0]->position.z",
+      "field": "gPlayers[0]->body.position.z",
       "from": 60,
       "to": 120,
       "compare": "ne",
@@ -62,7 +62,7 @@
     {
       "statement": "With the menu open, Up leaves Django in place.",
       "trial": "menu",
-      "field": "gPlayers[0]->position.z",
+      "field": "gPlayers[0]->body.position.z",
       "from": 60,
       "to": 120,
       "compare": "eq",

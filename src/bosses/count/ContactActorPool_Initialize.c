@@ -24,7 +24,7 @@ s32 ContactActorPool_Initialize(struct ContactActorPool *pool, u32 mode, u32 res
         ContactActor_InitializeSlot(pool, slot, i);
     for (i = 0; i < pool->mode; i++) {
         struct Player *player = gPlayers[i];
-        pool->targets[i] = &player->position;
+        pool->targets[i] = &player->body.position;
     }
     return 0;
 }

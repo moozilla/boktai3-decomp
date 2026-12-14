@@ -13,7 +13,7 @@ u32 Bat_TryNoticePlayer(struct ChaseActor *actor)
         mask &= tracking->flags;
         tracking->flags = mask;
     }
-    if (abs(actor->base.body.position.y - gPlayers[0]->position.y) > 0x200 ||
+    if (abs(actor->base.body.position.y - gPlayers[0]->body.position.y) > 0x200 ||
         actor->base.tracking.distance >= actor->base.tracking.limit)
         return 0;
     {

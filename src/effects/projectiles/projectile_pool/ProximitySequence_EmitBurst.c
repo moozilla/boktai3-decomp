@@ -6,7 +6,7 @@
 #include "scene/collision/packed_contact_vector.h"
 struct ProximitySequence {
     u8 pad0[0x3c];
-    struct SceneVec position;
+    struct ContactPosition position;
     u8 pad44[0x8c];
     void (*update)(void);
     struct DisplaySequenceState animation;
@@ -28,14 +28,15 @@ static inline s32 ProximitySequence_NextSpread(const u16 *table)
     gRandomIndex = (gRandomIndex + 1) & 1023;
     return table[gRandomIndex];
 }
-static inline void ProximitySequence_CopyPosition(struct SceneVec *dst, struct SceneVec *src)
+static inline void ProximitySequence_CopyPosition(struct ContactPosition *dst,
+                                                  struct ContactPosition *src)
 {
     *dst = *src;
 }
 
 s32 ProximitySequence_EmitBurst(struct ProximitySequence *p)
 {
-    struct SceneVec position;
+    struct ContactPosition position;
     struct PackedContactVector velocity;
     u32 attributes, palette;
     s32 random, base;

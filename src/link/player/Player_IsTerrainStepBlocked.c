@@ -8,7 +8,7 @@ s32 Player_IsTerrainStepBlocked(struct Player *p, struct ContactPosition *positi
 {
     u32 flags;
 
-    if (Terrain_SampleHeight(position) != p->position.y)
+    if (Terrain_SampleHeight(position) != p->body.position.y)
         return 1;
     flags = cellProps(Terrain_GetCellIndex(position))->flags;
     if (flags & 1)

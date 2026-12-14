@@ -6,7 +6,7 @@ void *SpiralBurst_Create(struct Player *, void *);
 void Sound_PlaySong(u32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
 void Player_SetActionPhase(struct Player *, u8);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 extern s16 gSineTable[];
 static inline s32 scale(s32 v)
 {
@@ -17,11 +17,11 @@ static inline s32 scale(s32 v)
 // confidence=low: creates a spiral burst ahead of the player when two shared resource units are available.
 void Player_UpdateSpiralBurst(struct Player *p)
 {
-    if (p->tetherMode != 0x11) {
+    if (p->state != 0x11) {
         if (Player_CanSpendSharedResource(p, 2)) {
-            struct SceneVec pos;
+            struct ContactPosition pos;
             s32 angle;
-            pos = p->position;
+            pos = p->body.position;
             angle = ((p->facing + 5) & 7) << 5;
             pos.x += scale(gSineTable[(angle + 64) & 255] * 150);
             pos.z += scale(gSineTable[angle] * 150);
@@ -30,9 +30,9 @@ void Player_UpdateSpiralBurst(struct Player *p)
         } else
             p->actionEighteenEnabled = 0;
         Sound_PlaySong(0x306);
-        ActorSequence_Begin(p, 0x11, 0);
+        Player_EnterState(p, 0x11, 0);
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (p->actionEighteenEnabled) {
                 p->actionEighteenParameter = 0x173;
@@ -40,28 +40,28 @@ void Player_UpdateSpiralBurst(struct Player *p)
             }
             if (Player_SetAnimation(p, 0, 64, 1)) {
                 if (p->actionEighteenEnabled)
-                    ActorSequence_Begin(p, 0x11, 1);
+                    Player_EnterState(p, 0x11, 1);
                 else
-                    ActorSequence_Begin(p, 0x11, 2);
+                    Player_EnterState(p, 0x11, 2);
             }
             break;
         case 1:
             p->actionEighteenParameter = 0x173;
             p->actionEighteenDuration = 32;
             Player_SetAnimation(p, 0, 64, 1);
-            if (++p->tetherFrame > 31)
-                ActorSequence_Begin(p, 0x11, 3);
+            if (++p->stateFrame > 31)
+                Player_EnterState(p, 0x11, 3);
             break;
         case 2:
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 Sound_PlaySong(0x192);
             Player_SetAnimation(p, 0, 64, 1);
-            if (++p->tetherFrame > 15)
-                ActorSequence_Begin(p, 0x11, 3);
+            if (++p->stateFrame > 15)
+                Player_EnterState(p, 0x11, 3);
             break;
         case 3:
             if (Player_SetAnimation(p, 0, 64, 1))
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             break;
     }
 }

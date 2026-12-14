@@ -25,7 +25,7 @@ void WirelessObj_OnHitVolumeContact(struct WirelessKnockbackActor *pArg,
 {
     struct WirelessKnockbackActor *p = pArg;
     struct Vec4i them, self, delta;
-    struct SceneVec dir;
+    struct ContactPosition dir;
     int angle;
     int sx, sz, tx, tz, dx, dz;
     self.x = sx = p->posX + p->offX;

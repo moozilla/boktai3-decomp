@@ -97,8 +97,8 @@ start,end,unit
 086061C0,086061C4,src/monsters/mummy/mummy_entry.c
 086061E4,08606204,src/monsters/dog.c
 08606058,08606078,src/monsters/skeleton/skeleton_main.c
-0860641C,08606428,src/monsters/ivy/ivy.c
-08606428,08606434,src/monsters/ivy/ivy.c
+0860641C,08606428,src/monsters/sword/sword_task.c
+08606428,08606434,src/monsters/sword/sword_task.c
 08606458,08606460,src/monsters/axe/axe.c
 08606460,08606468,src/monsters/axe/axe.c
 08606544,08606548,src/link/message_panel/LinkSession_GetSlotValues.c
@@ -351,7 +351,7 @@ start,end,unit
 0824F2AC,0824F2BC,src/bosses/nidhoggr/BossAttack_ActivateCollider.c
 0824F6E8,0824F6F8,src/objects/deck_cannons/DeckCannon_InitProjectile.c
 08604A00,08604A18,src/objects/strike_traps.c
-08606434,0860643C,src/monsters/ivy/ivy_child.c
+08606434,0860643C,src/monsters/sword/sword_child.c
 0860643C,08606444,src/monsters/sword/Sword_UpdateComponents.c
 08610740,0861074C,src/effects/particles/debris_motes.c
 086107E8,086107F8,src/effects/bursts/fragment_effect/FragmentEffect_UpdateManager.c

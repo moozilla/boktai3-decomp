@@ -23,7 +23,7 @@ static inline u8 SceneActorChase_ArriveWithDirectFallback(void *obj)
             Callback_InvokeActor(actor, group->fallback);
             return 0;
         }
-        cell = ((struct SurfaceTrack *)gPlayers[player]->followTarget)->cell;
+        cell = ((struct SurfaceTrack *)gPlayers[player]->body.movementProbe)->cell;
     } else {
         struct SceneActorChaseTarget *t = tracking->target;
         cell = SceneActorTerrain_GetCellIndex(&t->position);

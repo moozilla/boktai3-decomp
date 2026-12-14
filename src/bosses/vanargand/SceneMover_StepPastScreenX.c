@@ -2,7 +2,7 @@
 #include "bosses/vanargand/scene_departure_display.h"
 #include "effects/screen/background_controller.h"
 #include "effects/particles/scene_debris_types.h"
-static inline void ProjectToScreen(struct ScenePoolVec32 *pos, struct SceneVec *screen)
+static inline void ProjectToScreen(struct ScenePoolVec32 *pos, struct ContactPosition *screen)
 {
     screen->x = (pos->x >> 12) - gSceneCamera->scroll.x;
     {
@@ -15,7 +15,7 @@ s32 SceneMover_StepPastScreenX(struct DepartureActor *input, s32 target, s32 spe
 {
     struct DepartureActor *actor = input;
     s32 delta = target - actor->screen.x;
-    struct SceneVec screen;
+    struct ContactPosition screen;
     if (delta < 0)
         actor->velocity = -speed;
     else

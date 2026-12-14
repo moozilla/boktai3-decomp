@@ -111,7 +111,7 @@ GROUPS = {
          'ChargedBurst_InitCoreEffect', 'ChargedBurst_InitParticles', 'ChargedBurst_Init', 'ChargedBurst_Create'),
         # Row 16 of the action-mode and link-mode sequence tables (row 16 of 08610C0C is null).
         ((0x08610B70 + 64, 0x08610B70 + 68), (0x08610D88 + 64, 0x08610D88 + 68)),
-        'The movement updates call SEQUENCE_TABLE[player->tetherMode]; no writer of tetherMode '
+        'The movement updates call SEQUENCE_TABLE[player->state]; no writer of state '
         '(Player + 0x457) stores 16: every setter call passes constants (or a function returning '
         'constants or the field), every direct store a constant. docs/BUGS.md D13.',
         {}, 'player_sequence_16'),
@@ -1325,21 +1325,21 @@ def field_accesses(code, lo, hi, callees=(), returns=None, exits=False, argument
 
 # --- Player sequence 16 (the charged burst) -------------------------------------------------------
 #
-# The three movement updates call `TABLE[player->tetherMode]` (byte at Player + 0x457) from the
+# The three movement updates call `TABLE[player->state]` (byte at Player + 0x457) from the
 # sequence tables 08610B70 (action mode), 08610C0C (interaction) and 08610D88 (link mode). Row 16
-# is Player_UpdateChargedBurst in the first and third, null in the second. tetherMode is written by
-# Player_SetTetherMode and ActorSequence_Begin (from their second argument) and by direct stores;
+# is Player_UpdateChargedBurst in the first and third, null in the second. state is written by
+# Player_SetState and ActorSequence_Begin (from their second argument) and by direct stores;
 # `field_accesses()` lists every store the tracker resolves to offset 0x457.
 
 SEQUENCE_FIELD = 0x457
 SEQUENCE_TABLES = (0x08610B70, 0x08610C0C, 0x08610D88)
-SEQUENCE_SETTERS = ('Player_SetTetherMode', 'ActorSequence_Begin')
-# Functions whose return value a setter call passes on: each returns constants or tetherMode itself.
+SEQUENCE_SETTERS = ('Player_SetState', 'ActorSequence_Begin')
+# Functions whose return value a setter call passes on: each returns constants or state itself.
 SEQUENCE_SOURCES = ('Player_SelectRequestedActionMode',)
 # Stores that overlap the byte but are made to other structures (matched C, by type):
 SEQUENCE_OTHER_STRUCTS = {
     'MessageMenu_LoadBackground': 'struct MessageMenu: m->map (word at 0x454)',
-    'Bee_ApproachSavedPlayerPosition': 'struct Bee: body->curveSubject.position (word at 0x454)',
+    'Bee_DiveAtPlayer': 'struct Bee: body->curveSubject.position (word at 0x454)',
     'PlayStats_SetState': 'struct PlayStatsScreen: screen->callback (word at 0x454)',
 }
 
@@ -1388,7 +1388,7 @@ def _player_sequence_16(rom, path=Path('gen/code.s'), row=16):
                 if re.search(rf'@ ={setter}\b', line) or re.fullmatch(rf'b(?:eq|ne|cs|cc|hs|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al)?\s+{setter}', line)}
         if refs:
             failures.append(f'{setter} referenced other than by bl from {sorted(refs)}')
-    # The tables are read only as TABLE[tetherMode]: the literal load is followed by a byte load
+    # The tables are read only as TABLE[state]: the literal load is followed by a byte load
     # of the field, scaled by four and added to the table.
     loads = {(f, line) for f, line, kind, offset, *_ in field_accesses(code, SEQUENCE_FIELD, SEQUENCE_FIELD + 1)
              if kind == 'load'}

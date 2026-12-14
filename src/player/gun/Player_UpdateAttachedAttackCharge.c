@@ -15,7 +15,7 @@ u8 *Player_GetSpecialAttackDescriptor(s32);
 s32 ActorResponse_Apply(void *, s32);
 s32 Player_SpawnSelectedAttackProjectile(void *);
 void Projectile_SetEntryDirection(s32, s32);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 s32 Player_GetAttackEffectType(u32);
 
 static inline void FireCharge(struct Player *p)
@@ -43,7 +43,7 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
         p->statModifierContext.attachedEntry = -1;
         Player_SetPendingCallback(p, Player_ReleaseActionEffectOnExit);
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x26), 64, 1)) {
                 p->statModifierContext.chargeDuration = 60;
@@ -52,13 +52,13 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
             }
             break;
         case 1:
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 Sound_PlaySong(0x1F7);
-            if (p->inputKeys->held & 2) {
+            if (p->inputKeys->held & B_BUTTON) {
                 Player_UpdateAttackFacing(p);
                 Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x27), 64, 1);
             }
-            if (++p->tetherFrame > 6) {
+            if (++p->stateFrame > 6) {
                 p->statModifierContext.chargeTier = 0;
                 p->contactMagnitude = 0;
                 if (p->energy <= 2) {
@@ -83,9 +83,9 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
             Player_UpdateAttachedEntryPosition(p);
             break;
         case 2:
-            if (++p->tetherFrame == 6)
+            if (++p->stateFrame == 6)
                 Sound_PlaySong(0x1F4);
-            if (!(p->inputKeys->held & 2))
+            if (!(p->inputKeys->held & B_BUTTON))
                 FireCharge(p);
             else {
                 if (ProjectileTask_GetKind7Value(p->statModifierContext.attachedEntry) > 1) {
@@ -100,7 +100,7 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
             Player_UpdateAttachedEntryPosition(p);
             break;
         case 3:
-            if (!(p->inputKeys->held & 2))
+            if (!(p->inputKeys->held & B_BUTTON))
                 FireCharge(p);
             else {
                 if (ProjectileTask_GetKind7Value(p->statModifierContext.attachedEntry) > 2) {
@@ -116,7 +116,7 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
             Player_UpdateAttachedEntryPosition(p);
             break;
         case 4:
-            if (!(p->inputKeys->held & 2)) {
+            if (!(p->inputKeys->held & B_BUTTON)) {
                 if (Player_SpawnSelectedAttackProjectile(p))
                     Sound_PlaySong(0x1F6);
                 Player_SetActionPhase(p, 5);
@@ -127,7 +127,7 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
             break;
         case 5:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x28), 64, 1);
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->contactMagnitude) {
                 s32 ang, n;
@@ -138,33 +138,34 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
                     spread.x = 32;
                     spread.y = 32;
                     spread.z = 32;
-                    SceneParticleBurst_CreateWhilePaused(&p->position, &origin, &spread, 1, 3, 4);
+                    SceneParticleBurst_CreateWhilePaused(&p->body.position, &origin, &spread, 1, 3,
+                                                         4);
                 }
                 ang = ((p->facing + 5) & 7) << 5;
                 n = p->contactMagnitude;
-                p->velocityX = -scale(gSineTable[(ang + 64) & 255] * n);
-                p->velocityZ = -scale(p->contactMagnitude * gSineTable[ang]);
+                p->body.motion.x = -scale(gSineTable[(ang + 64) & 255] * n);
+                p->body.motion.z = -scale(p->contactMagnitude * gSineTable[ang]);
                 p->contactMagnitude = p->contactMagnitude * 3 >> 2;
-            } else if (++p->tetherFrame > 4)
+            } else if (++p->stateFrame > 4)
                 Player_SetActionPhase(p, 6);
             break;
         case 6:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x27), 64, 1);
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.attachedEntry = -1;
                 p->statModifierContext.bufferedAttack = 0;
-                p->tetherPhase = 1;
-            } else if (++p->tetherFrame > 14) {
+                p->statePhase = 1;
+            } else if (++p->stateFrame > 14) {
                 p->statModifierContext.bufferedAttack = 0;
                 Player_SetActionPhase(p, 7);
             }
             break;
         case 7:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x26), 64, 1);
-            if (++p->tetherFrame > 4)
-                ActorSequence_Begin(p, 0, 0);
+            if (++p->stateFrame > 4)
+                Player_EnterState(p, 0, 0);
             break;
     }
     p->actionVariant = 4;

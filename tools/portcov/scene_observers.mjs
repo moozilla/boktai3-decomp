@@ -821,7 +821,7 @@ export const sceneObservers = {
   ],
   // A Solar Stand (ResourceStation, task list 8, destroy ResourceStation_Destroy 0804F418):
   // its state (+0x262, 1 while Django uses it) and nearby (+0x264); Django's energy
-  // (energy +0x428), statusFlags (+0x20; 0x40 while drawing), tetherMode/tetherPhase
+  // (energy +0x428), statusFlags (+0x20; 0x40 while drawing), state/statePhase
   // (+0x457/+0x458; sequence 8 is the stand) and x/z; the solar bank balance (gGameState
   // +0x77C), which ResourceStation_TransferStoredResource moves into the energy one a frame
   // (pilot solar-stand-withdraw).
@@ -833,8 +833,8 @@ export const sceneObservers = {
     { name: 'balance', chain: [GAME_STATE, 0x77c], bytes: 4, read: 'readInt32LE' },
     { name: 'energy', chain: [PLAYER0, 0x428], bytes: 2, read: 'readUInt16LE' },
     { name: 'statusFlags', chain: [PLAYER0, 0x20], bytes: 4, read: 'readUInt32LE' },
-    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
-    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    { name: 'state', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'statePhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
     { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
     { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
   ],
@@ -925,7 +925,7 @@ export const sceneObservers = {
   ],
   // The coffin escaping a stalled Pile Driver (gTetherActor, struct TetherActor): state
   // (+0x255), position x/z (+0x50/+0x54), directedTimer (+0x46a), directedHeading (+0x46c);
-  // Django's position x/z (gPlayers[0] +0x30/+0x34) and tetherMode (+0x457); the Pile Driver's
+  // Django's position x/z (gPlayers[0] +0x30/+0x34) and state (+0x457); the Pile Driver's
   // effectState (+0x4fc), rig state (+0x12e8) and activeCount (+0x1f). States 16/17
   // (TetherActor_UpdateDirectedState, UpdateReverseDirectedState) move the coffin away from the
   // rig; in 17, Django holding on, TetherActor_LimitPlayerDistance drags him along (pilot
@@ -939,7 +939,7 @@ export const sceneObservers = {
       ({ name, chain: [0x02000488, off], bytes: 2, read })),
     { name: 'playerX', base: PLAYER0, offset: 0x30, bytes: 2, read: 'readInt16LE' },
     { name: 'playerZ', base: PLAYER0, offset: 0x34, bytes: 2, read: 'readInt16LE' },
-    { name: 'tetherMode', base: PLAYER0, offset: 0x457, bytes: 1, read: 'readUInt8' },
+    { name: 'state', base: PLAYER0, offset: 0x457, bytes: 1, read: 'readUInt8' },
     // chains, not bases: gPileDriver is null until 6211's script creates the rig
     { name: 'pilePhase', chain: [PILE_DRIVER, 0x4fc], bytes: 2, read: 'readUInt16LE' },
     { name: 'rigState', chain: [PILE_DRIVER, 0x12e8], bytes: 2, read: 'readUInt16LE' },
@@ -984,8 +984,8 @@ export const sceneObservers = {
     // Django: position, tether mode and phase (the cutscene's motion38_to dash, PlayerCue_Motion38To).
     { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
     { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
-    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
-    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    { name: 'state', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'statePhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
     ...[['phase', 0xae, 1], ['animation', 0xaa, 1], ['actionState', 0xab, 1], ['finished', 0xaf, 1],
       ['changed', 0xb1, 1], ['facing', 0xa8, 1], ['timer', 0xc4, 4], ['counter', 0x17c, 4],
       ['anim0', 0x32c, 4], ['anim1', 0x330, 4], ['scaleX', 0xe52, 2], ['scaleZ', 0xe54, 2],
@@ -1009,8 +1009,8 @@ export const sceneObservers = {
     { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
     { name: 'playerX', chain: [PLAYER0, 0x30], bytes: 2, read: 'readInt16LE' },
     { name: 'playerZ', chain: [PLAYER0, 0x34], bytes: 2, read: 'readInt16LE' },
-    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
-    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    { name: 'state', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'statePhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
     { name: 'facingChanges', chain: [PLAYER0, 0x4f4], bytes: 1, read: 'readUInt8' },
     ...[['phase', 0xae, 1], ['sequence', 0x180, 4], ['health', 0x94, 2], ['hitTimer', 0xe74, 2],
       ['previousAngle', 0xe8a, 2], ['ended', 0xe8c, 2], ['waitTimer', 0xede, 2], ['centerX', 0xe64, 2],
@@ -1028,8 +1028,8 @@ export const sceneObservers = {
     scene,
     story,
     { name: 'life', chain: [PLAYER0, 0x424], bytes: 2, read: 'readUInt16LE' },
-    { name: 'tetherMode', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
-    { name: 'tetherPhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
+    { name: 'state', chain: [PLAYER0, 0x457], bytes: 1, read: 'readUInt8' },
+    { name: 'statePhase', chain: [PLAYER0, 0x458], bytes: 1, read: 'readUInt8' },
     ...[['mode', 0xac, 1], ['index', 0xad, 1], ['phase', 0xae, 1], ['animation', 0xaa, 1],
       ['actionState', 0xab, 1], ['finished', 0xaf, 1], ['enter', 0xb0, 1], ['changed', 0xb1, 1],
       ['reactionPhase', 0xa2, 1], ['reactionTimer', 0xa4, 4], ['callbackFrame', 0x90, 4],
@@ -1457,7 +1457,7 @@ export const sceneObservers = {
   'staged-player-cue-v1': [
     scene,
     { name: 'facing', base: PLAYER0, offset: 0x3a4, bytes: 1, read: 'readUInt8' },
-    { name: 'kindTwoState', base: PLAYER0, offset: 0x59e, bytes: 1, read: 'readUInt8' },
+    { name: 'scriptedCueResult', base: PLAYER0, offset: 0x59e, bytes: 1, read: 'readUInt8' },
     { name: 'cueParameter', base: PLAYER0, offset: 0x5a4, bytes: 4, read: 'readUInt32LE' },
     { name: 'scriptStatus0', base: PLAYER0, offset: 0x530, bytes: 2, read: 'readUInt16LE' },
     { name: 'scriptStatus1', base: PLAYER0, offset: 0x532, bytes: 2, read: 'readUInt16LE' },
@@ -1877,7 +1877,7 @@ export const sceneObservers = {
   // The Sword of 4649 (recipe pilot-pirate-sword-exit; list 8, Sword_DestroyTask, a SwordTask that
   // is also the PhaseObject of src/monsters/ivy): live task count (0 once the scene change has run
   // the destroy callback), health, the main update (+0xcc8), the phase transition (+0xcd8:
-  // ColorPulse_BeginNearApproach, Ivy_UpdatePositionTransition, ...), attack update (+0xce8),
+  // Sword_BeginNearApproach, Sword_UpdatePositionTransition, ...), attack update (+0xce8),
   // phase action (+0xcf0), action completions (+0xd53), turn frames (+0x4b4), the hilt's
   // position (+0xb84), tick count (+0xd80), the four blades' updates (+0x4bc + i*0x194 + 0x164);
   // Django's life and the Sword-beaten flag r708[0x14a].

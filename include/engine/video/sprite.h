@@ -8,6 +8,7 @@
 #define DISPLAY_SPRITE_MIRRORED 4 /* drawn flipped left-right (set from Anim_SetSequence's flip) */
 #define DISPLAY_SPRITE_HIDE_ODD_PHASE 0x200  /* not drawn on odd scene effect palette phases */
 #define DISPLAY_SPRITE_HIDE_EVEN_PHASE 0x400 /* not drawn on even scene effect palette phases */
+#define DISPLAY_SPRITE_AFFINE 0x2 /* drawn through an affine matrix: rotated by attribute, scaled by palette and paletteVariant (Sprite_AllocateAffine) */
 #define DISPLAY_SPRITE_SCREEN_SPACE 0x10 /* the position is not projected through the camera */
 #define DISPLAY_SPRITE_ALT_TILE_POOL 0x20 /* tiles come from the second OBJ tile pool */
 

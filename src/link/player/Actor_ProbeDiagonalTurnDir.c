@@ -3,15 +3,15 @@
 
 /* tentative: probes tiles beside the facing and picks a diagonal direction */
 
-s32 Player_IsTerrainStepBlocked(struct Player *, struct SceneVec *);
+s32 Player_IsTerrainStepBlocked(struct Player *, struct ContactPosition *);
 
 s32 Actor_ProbeDiagonalTurnDir(struct Player *p)
 {
-    struct SceneVec v;
+    struct ContactPosition v;
 
     switch (p->lockedFacing) {
         case 0:
-            v = p->position;
+            v = p->body.position;
             v.x -= PLAYER_DIAGONAL_PROBE_OFFSET;
             v.z -= PLAYER_DIAGONAL_PROBE_OFFSET;
             v.x -= PLAYER_TURN_PROBE_DISTANCE;
@@ -21,13 +21,13 @@ s32 Actor_ProbeDiagonalTurnDir(struct Player *p)
             v.z -= PLAYER_TURN_PROBE_DISTANCE;
             if (Player_IsTerrainStepBlocked(p, &v))
                 return 7;
-            v = p->position;
+            v = p->body.position;
             v.x -= PLAYER_TURN_PROBE_DISTANCE;
             if (Player_IsTerrainStepBlocked(p, &v))
                 return 1;
             return 7;
         case 2:
-            v = p->position;
+            v = p->body.position;
             v.x += PLAYER_DIAGONAL_PROBE_OFFSET;
             v.z -= PLAYER_DIAGONAL_PROBE_OFFSET;
             v.x += PLAYER_TURN_PROBE_DISTANCE;
@@ -37,13 +37,13 @@ s32 Actor_ProbeDiagonalTurnDir(struct Player *p)
             v.z -= PLAYER_TURN_PROBE_DISTANCE;
             if (Player_IsTerrainStepBlocked(p, &v))
                 return 3;
-            v = p->position;
+            v = p->body.position;
             v.x += PLAYER_TURN_PROBE_DISTANCE;
             if (Player_IsTerrainStepBlocked(p, &v))
                 return 1;
             return 3;
         case 4:
-            v = p->position;
+            v = p->body.position;
             v.x += PLAYER_DIAGONAL_PROBE_OFFSET;
             v.z += PLAYER_DIAGONAL_PROBE_OFFSET;
             v.x += PLAYER_TURN_PROBE_DISTANCE;
@@ -53,13 +53,13 @@ s32 Actor_ProbeDiagonalTurnDir(struct Player *p)
             v.z += PLAYER_TURN_PROBE_DISTANCE;
             if (Player_IsTerrainStepBlocked(p, &v))
                 return 3;
-            v = p->position;
+            v = p->body.position;
             v.x += PLAYER_TURN_PROBE_DISTANCE;
             if (Player_IsTerrainStepBlocked(p, &v))
                 return 5;
             return 3;
         case 6:
-            v = p->position;
+            v = p->body.position;
             v.x -= PLAYER_DIAGONAL_PROBE_OFFSET;
             v.z += PLAYER_DIAGONAL_PROBE_OFFSET;
             v.x -= PLAYER_TURN_PROBE_DISTANCE;
@@ -69,7 +69,7 @@ s32 Actor_ProbeDiagonalTurnDir(struct Player *p)
             v.z += PLAYER_TURN_PROBE_DISTANCE;
             if (Player_IsTerrainStepBlocked(p, &v))
                 return 7;
-            v = p->position;
+            v = p->body.position;
             v.x -= PLAYER_TURN_PROBE_DISTANCE;
             if (Player_IsTerrainStepBlocked(p, &v))
                 return 5;

@@ -7,8 +7,7 @@ void PaletteTransition_UpdateFadeOut(struct RadialBurstFade *);
 void PaletteTransition_UpdateOwnerFade(struct RadialBurst *burst)
 {
     if (burst->fade.active) {
-        if (burst->player->tetherMode == 9 && burst->player->tetherPhase <= 2 &&
-            !burst->fade.fadingOut) {
+        if (burst->player->state == 9 && burst->player->statePhase <= 2 && !burst->fade.fadingOut) {
             PaletteTransition_UpdateFadeIn(&burst->fade);
         } else {
             burst->fade.fadingOut = 1;

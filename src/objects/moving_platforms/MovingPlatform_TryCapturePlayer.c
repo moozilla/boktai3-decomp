@@ -5,7 +5,6 @@
 #include "scene/motion/scene_actor_terrain.h"
 #include "objects/moving_platforms/moving_platform_bounds.h"
 
-
 s32 Player_TestAttachmentFlags(struct Player *, u32);
 void Player_SetPendingObject(struct Player *, void *);
 u8 MovingPlatform_IsMapCellOccupied(s32);
@@ -17,8 +16,7 @@ void MovingPlatform_TryCapturePlayer(struct NamedObject *object)
     for (i = 0; i < 1; i++) {
         if (gPlayers[i] && Player_TestAttachmentFlags(gPlayers[i], 1) &&
             NamedObjectFlags_Has(8, &object->flags)) {
-            s32 cell = SceneActorTerrain_GetCellIndex(
-                (const struct ContactPosition *)&gPlayers[i]->position);
+            s32 cell = SceneActorTerrain_GetCellIndex(&gPlayers[i]->body.position);
 
             if (!MovingPlatform_IsMapCellOccupied(cell)) {
                 u16 attr = SceneActorTerrain_GetCell(cell)->flags;
@@ -26,9 +24,8 @@ void MovingPlatform_TryCapturePlayer(struct NamedObject *object)
                 if (attr & 0x80) {
                     struct ContactPosition delta;
 
-                    SceneActorTerrain_Subtract(
-                        &delta, (const struct ContactPosition *)&gPlayers[i]->position,
-                        &object->body.position);
+                    SceneActorTerrain_Subtract(&delta, &gPlayers[i]->body.position,
+                                               &object->body.position);
                     if (delta.x > gMovingPlatformContactBounds.x || delta.x < -gMovingPlatformContactBounds.x ||
                         delta.y > gMovingPlatformContactBounds.y || delta.y < -gMovingPlatformContactBounds.y ||
                         delta.z > gMovingPlatformContactBounds.z || delta.z < -gMovingPlatformContactBounds.z) {

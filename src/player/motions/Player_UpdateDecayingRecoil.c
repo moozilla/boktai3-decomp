@@ -3,7 +3,7 @@
 #include "player/cutscene/player_cue_sequence.h"
 #include "bosses/vanargand/vanargand_projectiles.h"
 u32 Player_ConsumeStateEntry(struct Player *);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void Player_SetActionPhase(struct Player *, s32);
 void Sound_PlaySong(u32);
 extern s16 gSineTable[];
@@ -29,15 +29,15 @@ void Player_UpdateDecayingRecoil(struct Player *p)
     PlayerCue_StepSequence(&PlayerCue_Graphics(p)->sprite, &p->cueCollider.sequence);
     if (p->directionFrame) {
         u32 angle = ((p->facing + 5) & 7) << 5;
-        p->velocityX =
+        p->body.motion.x =
             -VanargandProjectile_Scale(gSineTable[(angle + 64) & 255] * p->directionFrame);
-        p->velocityZ = -VanargandProjectile_Scale(gSineTable[angle] * p->directionFrame);
+        p->body.motion.z = -VanargandProjectile_Scale(gSineTable[angle] * p->directionFrame);
         p->directionFrame = (p->directionFrame * 3) >> 2;
     } else {
         p->contactSpecial = 0;
         if (p->movementModifierKind == 3 && p->movementModifierActive)
-            ActorSequence_Begin(p, 22, 0);
+            Player_EnterState(p, 22, 0);
         else
-            ActorSequence_Begin(p, 0, 0);
+            Player_EnterState(p, 0, 0);
     }
 }

@@ -2,24 +2,24 @@
 #include "player/player.h"
 struct TriggerOpener;
 s32 Trigger_TryOpenNearby(struct TriggerOpener *);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 s32 Player_SelectInteractionMode(struct Player *p)
 {
     s32 mode;
-    if (p->tetherMode != 0x17 && p->controlSlot >= 0) {
+    if (p->state != 0x17 && p->controlSlot >= 0) {
         p->interactionResetCounter = 0;
         p->directionFrame = 0;
         p->terrainRecoveryCounter = 0;
-        ActorSequence_Begin(p, 0x17, 0);
+        Player_EnterState(p, 0x17, 0);
     }
-    mode = p->tetherMode;
+    mode = p->state;
     if (p->directionFrame != 0)
         mode = 0x1D;
     else if (mode != 0x1D && mode != 0x17 && mode != 0x16 && mode != 0xD) {
-        if ((p->inputKeys->pressed & 1) &&
-            (u8)Trigger_TryOpenNearby((struct TriggerOpener *)&p->positionalEffectGroup))
+        if ((p->inputKeys->pressed & A_BUTTON) &&
+            (u8)Trigger_TryOpenNearby((struct TriggerOpener *)&p->body))
             mode = 0;
-        else if ((s16)p->directionHistory[0] == -1 || (p->inputKeys->held & 0x100))
+        else if ((s16)p->directionHistory[0] == -1 || (p->inputKeys->held & R_BUTTON))
             mode = 0;
         else
             mode = 1;

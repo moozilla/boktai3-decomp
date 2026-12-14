@@ -8,7 +8,7 @@ void SpiralTrail_CreateWithParticles(struct Player *, s32, s32, s32, s32);
 void Player_AddControlFlags(struct Player *, u32);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void AnimData_SelectPaletteBank(void *, s32);
 // confidence=low: timed palette cue follows the spiral release.
 void Player_UpdateSpiralAfterglow(struct Player *p)
@@ -21,11 +21,11 @@ void Player_UpdateSpiralAfterglow(struct Player *p)
         SpiralTrail_CreateWithParticles(p, 1, 0, 32, 56);
     }
     Player_AddStatusFlags(p, 0x100000);
-    if (p->tetherFrame == 16)
+    if (p->stateFrame == 16)
         Sound_PlaySong(0x3A1);
-    if ((p->tetherFrame & 7) >= 7 - (p->tetherFrame >> 2)) {
-        Player_AddControlFlags(p, 0x41);
-        p->colliderPosition = p->position;
+    if ((p->stateFrame & 7) >= 7 - (p->stateFrame >> 2)) {
+        Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_SHOW_SECONDARY);
+        p->colliderPosition = p->body.position;
     }
     Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0), 64, 1);
     p->actionEighteenParameter = 0x16F;
@@ -34,9 +34,9 @@ void Player_UpdateSpiralAfterglow(struct Player *p)
     Anim_SetSequence(&p->cueCollider.sequence, p->cueCollider.sideResource, 0, p->heading, p->side);
     PlayerCue_StepSequence(&PlayerCue_Graphics(p)->sprite, &p->cueCollider.sequence);
     AnimData_SelectPaletteBank(p->visualObject, 0x16F);
-    if (++p->tetherFrame > 31) {
-        p->actionLatch464 = 1;
-        p->actionLatch465 = 4;
-        ActorSequence_Begin(p, 0, 0);
+    if (++p->stateFrame > 31) {
+        p->modeChangePending = 1;
+        p->pendingActionMode = 4;
+        Player_EnterState(p, 0, 0);
     }
 }

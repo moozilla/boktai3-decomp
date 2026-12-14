@@ -24,7 +24,7 @@ void VanargandHead_UpdatePlayerFollowingDisplay(struct DepartureActor *input, s3
     struct ScenePoolVec32 player;
     s32 distance, speed;
     u32 sample;
-    struct SceneVec *screen;
+    struct ContactPosition *screen;
     struct ScenePoolVec32 *pos;
     s32 y;
     DepartureActor_EnterDisplay(actor);

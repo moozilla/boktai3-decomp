@@ -20,7 +20,7 @@ void Centipede_InitSegmentColliders(struct ChaseActor *actor)
         struct TentacleAnimationSegment *segment = &body->segments[i];
         struct ContactCollider *collider = &body->segments[i].bodyCollider;
         Collider_Init(collider, actor->base.body.id, 0x4109, 0, 16, &size, &offset);
-        Collider_SetBodyProperties(collider, actor->base.field9E, 0, 0);
+        Collider_SetBodyProperties(collider, actor->base.bodyPower, 0, 0);
         Collider_SetPosition(collider, &body->segments[i].sprite.position, 0);
         Collider_SetCallback(collider, Centipede_ReactToContact, segment);
     }
@@ -35,10 +35,10 @@ void Centipede_InitSegmentColliders(struct ChaseActor *actor)
         struct ContactCollider *collider = &body->segments[i].attackCollider;
         Collider_Init(collider, actor->base.body.id, 0x2401, 0, 16, &size, &offset);
         {
-            u16 first = actor->base.attacks.first[0];
-            u16 second = actor->base.attacks.second[0];
-            u32 flags = actor->base.attacks.flags[0];
-            u16 parameter = actor->base.attacks.parameter[0];
+            u16 first = actor->base.attacks.power[0];
+            u16 second = actor->base.attacks.knockback[0];
+            u32 flags = actor->base.attacks.attributes[0];
+            u16 parameter = actor->base.attacks.invincibilityFrames[0];
             Collider_SetAttackProperties(collider, first, second, 0, flags, parameter);
         }
         Collider_SetPosition(collider, &body->segments[i].sprite.position, 0);

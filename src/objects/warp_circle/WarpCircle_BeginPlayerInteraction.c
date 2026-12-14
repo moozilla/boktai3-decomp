@@ -12,7 +12,7 @@ void WarpCircle_BeginPlayerInteraction(struct WarpCircle *actor)
         actor->lift = 0;
     actor->sprite.position.y = actor->world.y + actor->lift;
     if (actor->lift == 0) {
-        if (gPlayers[0]->tetherMode == 0) {
+        if (gPlayers[0]->state == 0) {
             PlayerCue_Motion7Turn((u8 *)gPlayers[0], 4, 0);
             actor->tetherAccepted = 0;
             if (WarpCircle_IsTetherNearby(actor)) {

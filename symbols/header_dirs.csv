@@ -29,7 +29,7 @@ include/actors/orbit_contact_actor/orbit_contact_actor.h,include/bosses/nidhoggr
 include/actors/orbit_motion/motion_track.h,include/scene/actor/motion_track.h,beside its unit,,
 include/actors/paired_scene_actor/paired_scene_actor.h,include/bosses/vanargand/paired_scene_actor.h,beside its unit,,
 include/actors/parameterized_motion_pool/pooled_motion.h,include/scene/actor/pooled_motion.h,beside its unit,,
-include/actors/phase_object/phase_object.h,include/monsters/ivy/phase_object.h,beside its unit,,
+include/actors/phase_object/phase_object.h,include/monsters/sword/phase_object.h,beside its unit,,
 include/actors/pooled_actor_controllers/pooled_actor_controller.h,include/scene/actor/pooled_actor_controller.h,beside its unit,,
 include/actors/pooled_actor_manager/actor_pool.h,include/scene/actor/actor_pool.h,beside its unit,,
 include/actors/pursuing_actor/pursuing_actor.h,include/effects/projectiles/pursuing_actor.h,beside its unit,,

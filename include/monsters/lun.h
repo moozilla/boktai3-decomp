@@ -110,7 +110,7 @@ struct Lun {
      * position from the previous frame. */
     union {
         struct ContactPosition route;
-        struct SceneVec player;
+        struct ContactPosition player;
     } curveStart;
     struct ContactPosition curveEnd;
     struct ContactPosition driftMotion; /* motion added per frame, halved every 4 frames */

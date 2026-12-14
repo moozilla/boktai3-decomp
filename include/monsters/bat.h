@@ -29,6 +29,14 @@ enum BatFlags {
     BAT_FLAG_VANISHING = 1 << 6, /* fading out (Bat_OnVisibilityCommand 1, Bat_UpdateFade) */
 };
 
+/* State 0, phase 0 (RoomActor.actionCallbacks, Bat_InstallActionCallbacks); 2 is empty. */
+enum BatAction {
+    BAT_ACTION_ROOST = 0,           /* Bat_UpdateRoost */
+    BAT_ACTION_TURN_TO_HEADING = 1, /* Bat_TurnToHeading */
+    BAT_ACTION_TAKE_OFF = 3,        /* Bat_UpdateTakeOff */
+    BAT_ACTION_RANDOM_DRIFT = 4,    /* Bat_UpdateRandomDrift */
+};
+
 /*
  * The bat: a room actor (category MONSTER_CATEGORY_BAT) followed by its flight state.
  * Bat_Create allocates 0x43C bytes. RoomActor.context points at the bat itself, and the bat's

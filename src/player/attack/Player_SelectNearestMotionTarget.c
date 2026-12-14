@@ -53,11 +53,11 @@ struct MotionTarget *Player_SelectNearestMotionTarget(struct Player *p, u32 dist
             u32 square;
 
             if (entry->flags & MOTION_TARGET_COLLIDER) {
-                x = entry->target.collider->position.x - p->position.x;
-                z = entry->target.collider->position.z - p->position.z;
+                x = entry->target.collider->position.x - p->body.position.x;
+                z = entry->target.collider->position.z - p->body.position.z;
             } else {
-                x = entry->target.actor->position.x - p->position.x;
-                z = entry->target.actor->position.z - p->position.z;
+                x = entry->target.actor->position.x - p->body.position.x;
+                z = entry->target.actor->position.z - p->body.position.z;
             }
             square = x * x + z * z;
             if (square < distance) {

@@ -1,7 +1,7 @@
 #include "global.h"
 #include "monsters/sword/sword_task.h"
 
-void Ivy_UpdatePartColliders(struct SwordComponent *);
+void Sword_UpdatePartColliders(struct SwordComponent *);
 
 static inline u32 Flags(struct SwordComponent *component, u32 mask)
 {
@@ -17,7 +17,7 @@ void Sword_UpdateComponentControl(struct SwordComponent *component)
             component->body.responseValue--;
         if (component->motion.update)
             Callback_InvokeActor(component, component->motion.update);
-        Ivy_UpdatePartColliders(component);
+        Sword_UpdatePartColliders(component);
         if (component->motion.field168)
             Callback_InvokeActor(component, (void *)component->motion.field168);
     }

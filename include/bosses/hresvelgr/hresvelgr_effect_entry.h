@@ -51,7 +51,7 @@ void EffectEntry_Release(struct HresvelgrEffectEntry *);
 void HresvelgrEffectPool_UpdateEntry(struct HresvelgrEffectManager *,
                                      struct HresvelgrEffectEntry *);
 u32 Hresvelgr_GetHomingShotTargetAngle(const struct HresvelgrEffectEntry *,
-                                       const struct SceneVec *);
+                                       const struct ContactPosition *);
 void HresvelgrEffectPool_AllocateEntry(const struct ContactPosition *, s32, s32, s32);
 s32 HresvelgrEffectPool_CreateEntries(struct HresvelgrEffectManager *);
 s32 HresvelgrEffectPool_Initialize(struct HresvelgrEffectManager *, s32, s32, s32);

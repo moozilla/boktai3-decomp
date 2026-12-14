@@ -3,7 +3,7 @@
 Stopped on `build/STOP` during Tentacle actor. The assigned queue went from 604 to 337 warnings, a reduction of 267 (44.2%), with stock byte matches preserved for every changed unit. The runner acknowledged all 63 commits.
 
 ## Bat
-- 14 → 1 warning, zero errors. `src/monsters/bat.c` and `src/monsters/bat_restore.c` match.
+- 14 → 1 warning, zero errors. `src/monsters/bat.c` and `src/monsters/ghoul_reactions.c` match.
 - `Bat_Init` (08084F44) uses SDK `ZeroFill8` for both position clears. Replacing either alone changes the stack layout.
 - `Bat_RestoreSavedState` (08086C1C) uses the native actor and drawable types and the same revival setup as the matching ActorTrail candidate. All 79 header dependents match.
 - `Bat_ResumeSavedTarget` (08086E2C) uses the native route probe, animation sequence and chase controls.

@@ -56,7 +56,7 @@ void SceneActorReaction_BeginHiddenDefeat(struct ChaseActor *actor)
     }
     actor->base.attachmentTimer = 0;
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-    SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, 2);
+    SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, SCENE_ACTOR_WITHDRAWN_HIDE_OFFSCREEN);
     SceneActorRecord_RecordDefeat(actor);
     ActorShadow_Disable(actor->base.shadow);
     switch (actor->base.category) {

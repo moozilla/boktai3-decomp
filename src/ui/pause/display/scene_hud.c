@@ -71,7 +71,7 @@ u32 PauseMenu_CanUseSelectedItem(void)
     return 1;
 }
 
-static inline void SetIconPosition(struct SceneVec *out, s32 x, s32 y)
+static inline void SetIconPosition(struct ContactPosition *out, s32 x, s32 y)
 {
     out->x = x;
     out->y = y;
@@ -79,7 +79,7 @@ static inline void SetIconPosition(struct SceneVec *out, s32 x, s32 y)
     out->pad = 0;
 }
 
-void SceneHud_GetActionIconPosition(struct SceneVec *out, s32 index)
+void SceneHud_GetActionIconPosition(struct ContactPosition *out, s32 index)
 {
 
     if (index <= 15) {

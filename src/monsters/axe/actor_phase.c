@@ -143,8 +143,8 @@ void Axe_WaitToRelocate(struct ChaseActor *actor, s32 frame)
     ActorPhase_GetDrawable(actor)->flags |= 1;
     ActorShadow_Disable(actor->base.shadow);
     if (frame > axe->relocationDelay) {
-        Axe_PickRelocationPoint(actor, &actor->base.body.position, &gPlayers[0]->position,
-                                         0x40000);
+        Axe_PickRelocationPoint(actor, &actor->base.body.position, &gPlayers[0]->body.position,
+                                0x40000);
         SceneActorChase_SetControl(actor, Axe_UpdateReappear, 0x25);
     }
 }

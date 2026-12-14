@@ -14,21 +14,21 @@ s32 Player_GetAdjustedMovementInterval(struct Player *);
 void LinkPlayer_SetScaledDirectionalVelocity(struct Player *, s32);
 void Player_UpdateActionFacingSide(struct Player *);
 void Player_PlayLocalSong(u32, s32);
-void Player_SetTetherMode(struct Player *, s32, s32);
+void Player_SetState(struct Player *, s32, s32);
 void Player_UpdateChargeSpin(struct Player *p)
 {
-    if (p->tetherMode != 0xE) {
-        Player_SetTetherMode(p, 0xE, 0);
+    if (p->state != 0xE) {
+        Player_SetState(p, 0xE, 0);
         p->actionEighteenDuration = 0;
         LinkPlayer_FlushPendingEffects(p);
         Player_PlayLocalSong(p->slot, 0x39A);
         SpiralTrail_CreateWithParticles(p, 1, 0, 0x20, 0x38);
     }
-    if (p->tetherFrame == 0x10)
+    if (p->stateFrame == 0x10)
         Player_PlayLocalSong(p->slot, 0x3A1);
-    if ((p->tetherFrame & 7) >= 7 - (p->tetherFrame >> 2)) {
+    if ((p->stateFrame & 7) >= 7 - (p->stateFrame >> 2)) {
         Player_SetSecondaryActionFlags(p, 0x41);
-        p->colliderPosition = p->position;
+        p->colliderPosition = p->body.position;
     }
     Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0), 0x40);
     p->actionEighteenParameter = 0x16F;
@@ -39,9 +39,9 @@ void Player_UpdateChargeSpin(struct Player *p)
     PlayerCue_StepSequence(&PlayerCue_Coordinates(p)->secondarySprite,
                            &p->cueCollider.sequence);
     AnimData_SelectPaletteBank(p->visualObject, 0x16F);
-    if (++p->tetherFrame > 31) {
-        p->actionLatch464 = 1;
-        p->actionLatch465 = 4;
-        Player_SetTetherMode(p, 0, 0);
+    if (++p->stateFrame > 31) {
+        p->modeChangePending = 1;
+        p->pendingActionMode = 4;
+        Player_SetState(p, 0, 0);
     }
 }

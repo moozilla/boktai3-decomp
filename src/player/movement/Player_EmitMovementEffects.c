@@ -39,24 +39,24 @@ void Player_EmitMovementEffects(struct Player *p, s32 quiet)
         return;
     if (PlayerRef_TestMovementFlag(PlayerRef_FromPlayer(p))) {
         if (p->animation.frameIndex == 0)
-            Player_PlayPositionEffect(p, &p->position, 1, 1, &p->position, 0, 0x5ae);
+            Player_PlayPositionEffect(p, &p->body.position, 1, 1, &p->body.position, 0, 0x5ae);
         else
-            Player_PlayPositionEffect(p, &p->position, 1, 1, &p->position, 0, 0x5ad);
-        RepeatedEffect_RequestNearby(&p->position);
+            Player_PlayPositionEffect(p, &p->body.position, 1, 1, &p->body.position, 0, 0x5ad);
+        RepeatedEffect_RequestNearby(&p->body.position);
         return;
     }
-    if (RepeatedEffect_RequestNearby(&p->position)) {
+    if (RepeatedEffect_RequestNearby(&p->body.position)) {
         if (p->animation.frameIndex == 0)
-            Player_PlayPositionEffect(p, &p->position, 1, 1, &p->position, 0, 0x163);
+            Player_PlayPositionEffect(p, &p->body.position, 1, 1, &p->body.position, 0, 0x163);
         else
-            Player_PlayPositionEffect(p, &p->position, 1, 1, &p->position, 0, 0x162);
+            Player_PlayPositionEffect(p, &p->body.position, 1, 1, &p->body.position, 0, 0x162);
         return;
     }
-    if (Player_IsNormalActionAllowed(p->movementStatus) && !(p && IsMode(p, 5))) {
+    if (Player_IsNormalActionAllowed(p->surface.flags) && !(p && IsMode(p, 5))) {
         if (p->animation.frameIndex == 0)
-            Player_PlayPositionEffect(p, &p->position, 1, 1, &p->position, 0, 0x194);
+            Player_PlayPositionEffect(p, &p->body.position, 1, 1, &p->body.position, 0, 0x194);
         else
-            Player_PlayPositionEffect(p, &p->position, 1, 1, &p->position, 0, 0x193);
+            Player_PlayPositionEffect(p, &p->body.position, 1, 1, &p->body.position, 0, 0x193);
         return;
     }
     if (!quiet && !PlayerRef_TestMovementFlag(PlayerRef_FromPlayer(p))) {
@@ -65,7 +65,7 @@ void Player_EmitMovementEffects(struct Player *p, s32 quiet)
                 Sound_PlaySong(0xc8);
             else
                 Sound_PlaySong(0xc7);
-        } else if (p->tetherStatusFlags || !p->velocityScaleAxis) {
+        } else if (p->tetherStatusFlags || !p->surface.shape) {
             if (p->animation.frameIndex == 0)
                 Sound_PlaySong(0xca);
             else
@@ -78,5 +78,5 @@ void Player_EmitMovementEffects(struct Player *p, s32 quiet)
         }
     }
     if (GameState_TestWorldFlags(1))
-        Player_PlayPositionEffect(p, &p->position, 1, 2, 0, 0, 0);
+        Player_PlayPositionEffect(p, &p->body.position, 1, 2, 0, 0, 0);
 }

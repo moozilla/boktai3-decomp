@@ -43,7 +43,7 @@ a real console.
 | ID | Function | Address | Class | Reachable in shipped play | Exploit potential |
 |---|---|---|---|---|---|
 | U1 | `TetherRing_IsTetherNearby` | 08051B70 | undefined return | yes | low: square activation zone instead of a circle (unverified on screen) |
-| U2 | `Ivy_InitColorTransition` | 080F1C08 | undefined return | yes (inferred; measured staged) | none known: it is the shipped timing |
+| U2 | `Sword_InitColorTransition` | 080F1C08 | undefined return | yes (inferred; measured staged) | none known: it is the shipped timing |
 | U3 | `FeatherEffectPool_ClipScatterPath` | 08128D24 | undefined return | yes (inferred) | none: cosmetic |
 | U4 | `MessageWindow_SetBounds` and 12 more script commands | 08030F20 | undefined return | yes, result never read | none |
 | U5 | `Hresvelgr_InitializeProjectilePool` and ~40 creators | 081A4DF0 | undefined return | yes, harmless on GBA | none (desync risk for other engines) |
@@ -216,19 +216,19 @@ decomp keeps the original form and writes the value the GBA leaves under `#ifdef
   the tether at about (100, 100) from a ring emitter and probe r0 at 08051BCE (expect a 0200xxxx
   pointer, not 1). Source: `notes/unintended-behavior-catalog.md`.
 
-### U2. `Ivy_InitColorTransition` (080F1C08): the first color step counts as a whole pulse
+### U2. `Sword_InitColorTransition` (080F1C08): the first color step counts as a whole pulse
 
 * **Code.** A color-phase callback that sets up the color ramp and installs the next phase; it
   never writes a return value.
 * **GBA.** r0 is still its argument `p` (0200F224 in the measured run).
-  `Ivy_WaitForPrimaryActionCompletion` (080F26B0) tests the low byte (0x24), nonzero, so the
+  `Sword_WaitForPrimaryActionCompletion` (080F26B0) tests the low byte (0x24), nonzero, so the
   first step already reports the pulse complete.
 * **Effect.** The Sword monster's warning pulse is half as long as the code intends: on the
   ROM its dash starts 40 polls earlier than with a clean 0 (`notes/ledger-rebuild-3_2026-12-06.md`
   section 2, harness `watch 200ff74:4`, frame 1940, `strb` at 080F26D4).
 * **Reachable.** Yes, every time (deterministic). Measured on `staged/DB8D` (Sword created by a
   staged block); the Sword is created in shipped play by scene 4649. The Ivy child objects
-  (`src/monsters/ivy/child_group.c`) install the same callback; their effect was not traced.
+  (`src/monsters/sword/sword_child_group.c`) install the same callback; their effect was not traced.
 * **Potential.** None known: this is the timing every player has seen.
 
 ### U3. `FeatherEffectPool_ClipScatterPath` (08128D24): feather scatter test
@@ -1203,12 +1203,12 @@ Source: `notes/staged-frontier-13_2026-12-07.md`, `notes/unreachable_2026-12-07.
 
 The three player movement updates (`Player_UpdateActionModeMovement`,
 `Player_UpdateInteractionMovement`, `Player_UpdateLinkModeMovement`) run
-`TABLE[player->tetherMode]` from the sequence tables 08610B70, 08610C0C and 08610D88. Row 16 is
+`TABLE[player->state]` from the sequence tables 08610B70, 08610C0C and 08610D88. Row 16 is
 `Player_UpdateChargedBurst` in the first and third (null in the second); it creates the charged
 burst effect (`ChargedBurst_Create` and its eleven callbacks and helpers). No code ever sets
-`tetherMode` (byte `Player + 0x457`) to 16: the 375 calls of `ActorSequence_Begin` and
-`Player_SetTetherMode` pass constants 0-15 and 17-38 (one passes the result of
-`Player_SelectRequestedActionMode`, which returns 2, 10, 11, 19 or `tetherMode` itself), and the
+`state` (byte `Player + 0x457`) to 16: the 375 calls of `Player_EnterState` and
+`Player_SetState` pass constants 0-15 and 17-38 (one passes the result of
+`Player_SelectRequestedActionMode`, which returns 2, 10, 11, 19 or `state` itself), and the
 direct stores (`Countdown_Tick`, `TetherActor_Tick`, the dark generator, the link movement code,
 ...) store 0, 1, 4, 36 or 37. So the burst never appears on hardware; the effect looks like a cut
 attack (the tables keep its row). **Verified** by `tools/portcov/dead_code.py` group "player
@@ -2425,7 +2425,7 @@ nothing happens.
 
 * **Code.** `src/objects/coffin/tether_actor.c`, coffin state 17 (Django holds the coffin while it
   tries to walk away after the Pile Driver lets go: `PileDriver_WaitRigIdle` ->
-  `TetherActor_BeginDirectedState` -> states 15, 16, and 17 while `tetherMode == 6`). It does
+  `TetherActor_BeginDirectedState` -> states 15, 16, and 17 while `state == 6`). It does
   `actor->position = actor->targetPosition;` and then sets `moving` if `position` and
   `targetPosition` differ by more than 2 in x or z, which they cannot. Its twin for the ordinary
   drag, `TetherActor_UpdateFollowingState` (state 1), runs the same test first and copies x and z
@@ -2680,7 +2680,7 @@ nothing happens.
   and `Obj_StepPosition` ran; the 3 where it had changed were each monster's first update (previous
   position still 0,0) and got neither the step nor the terrain checks. 93 calls of
   `RepeatedEffect_RequestNearby` came from that copy, all on standing frames: the Ghoul's animation
-  keyframes set status bit 0x10000 (`Bat_LookupAnimationEntry`), and the standing bit lets the
+  keyframes set status bit 0x10000 (`Ghoul_GetAnimationEvent`), and the standing bit lets the
   footstep request through, which the other copy only does for a moving monster. That room has no
   repeated-effect manager (all 155 requests in the run, the player's included, returned at the NULL
   check), so nothing visible followed; the four rooms that create repeated effects (procedures 3274,
@@ -2900,9 +2900,9 @@ nothing happens.
 ### L54. `Player_UpdateTargetMotion` (0814B1F8) and two cues: a phase counter advanced twice per frame
 
 * **Code.** In the return-flight phases (4 and 6) of `Player_UpdateTargetMotion` and phase 3 of
-  `PlayerCue_UpdateTargetDash` (081561EC), the not-yet-arrived arm does `tetherFrame++` and the
+  `PlayerCue_UpdateTargetDash` (081561EC), the not-yet-arrived arm does `stateFrame++` and the
   phase end does it again. The 0x59-frame timeout fires after about 45 frames, and the
-  `if (tetherFrame == 0)` start of the return animation (0x1A4/0x1A9) can only run on the arrival
+  `if (stateFrame == 0)` start of the return animation (0x1A4/0x1A9) can only run on the arrival
   frame. `PlayerCue_UpdateAlternateFormChange` (08152C3C) phase 4 increments at the top and in
   the `> 29` test (about 15 frames for 30) and restarts keyframes 0x1AB every frame in action
   mode 2; its sibling `PlayerCue_UpdateFormChange` increments once and guards the restart.
@@ -2915,7 +2915,7 @@ nothing happens.
 ### L55. `PlayerCue_Motion7Variant7` (0815B968): the action-mode 3-5 path falls through
 
 * **Code.** `if ((u8)(actionMode - 3) <= 2) PlayerCue_Motion7Turn(...);` and then, with no `else`
-  or `return`, the generic path: facing, `ActorSequence_Begin(player, 7, 7)` and
+  or `return`, the generic path: facing, `Player_EnterState(player, 7, 7)` and
   `PlayerCue_UpdateScaleTransition`, which replace the mode-specific sequence 7/0, facing and fade
   callback `PlayerCue_Motion7Turn` just installed. `PlayerCue_Motion7Variant3` branches per mode.
 * **Reachable.** Unknown, from the code only: only `PlayerCue_Dispatch` case 21 calls it; no
@@ -2934,7 +2934,7 @@ nothing happens.
 
 ### L57. `Player_BeginInterpolatedMovement` (08159C0C): tests sequence 0x18 for a 0x19 state
 
-* **Code.** `if (tetherMode != 0x18) Player_InitState25(p);` but `Player_InitState25` begins
+* **Code.** `if (state != 0x18) Player_InitState25(p);` but `Player_InitState25` begins
   sequence 0x19, and `Player_ApplyInterpolatedMovement` and `Player_EndState25` return -1 unless
   the mode is 0x19. The 0x18 test matches `Player_BeginPositionRequest`, which it resembles. A
   player already in sequence 0x18 is not moved to 0x19, and the follow-up calls fail; one already

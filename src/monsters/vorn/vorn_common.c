@@ -1027,7 +1027,7 @@ void Vorn_TickSound(struct ChaseActor *actor)
     struct Vorn *ctx = actor->base.context;
 
     if (ctx->evadeCallTimer == 0) {
-        struct SceneVec *vec;
+        struct ContactPosition *vec;
 
         ctx->evadeCallTimer = 60;
         Sound_PlaySong(0x1CF);
@@ -1570,7 +1570,6 @@ void Memory_Clear(void *dst, s32 bytes);
 
 void SceneActorRegistry_SetObjectContext(void *, void *, s32, s32);
 
-
 u32 SceneActorReaction_OnEnemyDefault(void);
 
 void SceneActorReaction_ResolvePlacementDamage(void);
@@ -1661,11 +1660,11 @@ static inline void VornInit_InitializeBody(void *object, u32 *fill)
     if (Script_SeekToKeyword(0x41)) {
         MonsterInit_SetInitialHealth(arg0, MonsterInit_ReadHalfword(0));
         group->halfHealth = MonsterInit_Half(MonsterInit_GetInitialHealth(arg0));
-        arg0->base.field9E = MonsterInit_ReadByte(0);
+        arg0->base.bodyPower = MonsterInit_ReadByte(0);
         arg0->base.defense = MonsterInit_ReadByte(0);
         arg0->base.contactReward = MonsterInit_ReadByte(0);
-        arg0->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        arg0->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        arg0->base.bodyAttributes = MonsterInit_ReadHalfword(0);
+        arg0->base.bodyWeakness = MonsterInit_ReadHalfword(0);
     }
 
     MonsterInit_InitializeHealth(arg0, MonsterInit_GetInitialHealth(arg0), firstLimit, secondLimit);
@@ -1722,7 +1721,7 @@ static inline void VornInit_ReadPalette(struct ChaseActor *actor, u32 base, u32 
     }
     if (MonsterInit_GetDrawableKind(actor) == 1)
         MonsterInit_SetWidgetScriptPalette((void *)(actor->base.drawable + 0x20),
-                                           SceneActorScript_GetManagerField62());
+                                           SceneActorRegistry_GetTotalLinks());
 }
 
 void Vorn_InitActorProfile(struct ChaseActor *p);

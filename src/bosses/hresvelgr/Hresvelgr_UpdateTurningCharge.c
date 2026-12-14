@@ -66,7 +66,7 @@ void Hresvelgr_UpdateTurningCharge(struct HresvelgrTravelActor *actor)
                     Hresvelgr_SetHeadingVelocity(p, 32);
                     if (!p->turn) {
                         u32 side = p->side;
-                        struct SceneVec *target = p->base.playerPositions[0];
+                        struct ContactPosition *target = p->base.playerPositions[0];
                         u32 direction = ((p->base.playerBearings[0] + 96) >> 6) & 3;
                         if (!side) {
                             if (direction != 3)

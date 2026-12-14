@@ -124,10 +124,10 @@ struct PursuingActor *SlashEffect_AllocateSlot(struct PursuingActorManager *b)
 
 void PursuingActor_TurnTowardPlayer(struct PursuingActor *actor)
 {
-    struct SceneVec delta;
-    struct SceneVec *toTarget;
+    struct ContactPosition delta;
+    struct ContactPosition *toTarget;
     struct Player **players;
-    struct SceneVec *target, *from;
+    struct ContactPosition *target, *from;
     s32 difference;
     if (actor->turnDelay) {
         actor->turnDelay--;
@@ -138,7 +138,7 @@ void PursuingActor_TurnTowardPlayer(struct PursuingActor *actor)
     players = gPlayers;
     toTarget = &delta;
     from = &actor->position;
-    target = &players[0]->position;
+    target = &players[0]->body.position;
     delta.x = target->x - actor->position.x;
     toTarget->y = target->y - from->y;
     toTarget->z = target->z - from->z;
@@ -166,7 +166,7 @@ void PursuingActor_NoOp(void)
 {
 }
 
-static inline s32 CellIndex(struct SceneVec *p)
+static inline s32 CellIndex(struct ContactPosition *p)
 {
     s32 x = p->x >> 8, z = p->z >> 8;
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
@@ -186,7 +186,8 @@ static inline u8 *CellData(s32 index)
     }
 }
 
-static inline void AddPosition(struct SceneVec *out, struct SceneVec *a, struct SceneVec *b)
+static inline void AddPosition(struct ContactPosition *out, struct ContactPosition *a,
+                               struct ContactPosition *b)
 {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
@@ -195,7 +196,7 @@ static inline void AddPosition(struct SceneVec *out, struct SceneVec *a, struct 
 
 void PursuingActor_AdvanceChase(struct PursuingActorManager *unused, struct PursuingActor *p)
 {
-    struct SceneVec next;
+    struct ContactPosition next;
     if (p->entered) {
         p->timer = 0;
         p->entered = 0;
@@ -285,9 +286,9 @@ void PursuingActor_UpdateRetirement(struct PursuingActorManager *manager,
     }
 }
 
-void PursuingActor_CreateHomingSlash(const struct SceneVec *position, s32 heading, s32 turnTimer,
-                                     s32 turnSpeed, s32 turnDelay, s32 speed, s32 phase, s32 a,
-                                     s32 b, s32 c, s32 d)
+void PursuingActor_CreateHomingSlash(const struct ContactPosition *position, s32 heading,
+                                     s32 turnTimer, s32 turnSpeed, s32 turnDelay, s32 speed,
+                                     s32 phase, s32 a, s32 b, s32 c, s32 d)
 {
     struct PursuingActorManager *pool;
     struct PursuingActor *slot;

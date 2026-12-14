@@ -22,7 +22,7 @@ struct ArmorLaunchPart {
     u8 unk_0A[2];
     struct SpriteRenderResource *spriteResource;
     u8 unk_10[0xC];
-    struct SceneVec position;
+    struct ContactPosition position;
     u8 unk_24[0x2A];
     /* 0x48: the attack collider (struct ContactCollider); only these members are named yet. */
     u16 attackFlags;

@@ -6,7 +6,7 @@ void Sound_StopSong(u32);
 void Player_StopLocalActionSounds(struct Player *p)
 {
     if (p->slot == LinkSession_GetLocalPlayer()) {
-        if (p->actionMode != 6) {
+        if (p->actionMode != PLAYER_MODE_SABATA) {
             Sound_StopSong(0xd8);
         } else {
             Sound_StopSong(0x239);

@@ -10,7 +10,7 @@ s32 Player_CanUseSceneFeature(struct Player *p)
         return 0;
     if (p && Player_ReadStatusBits(&p->statBonusFlags, 0x800))
         return 0;
-    if (!GameState_TestWorldFlags(2) && !AreaEffect_IsPositionCovered(&p->position))
+    if (!GameState_TestWorldFlags(2) && !AreaEffect_IsPositionCovered(&p->body.position))
         return 0;
     return 1;
 }

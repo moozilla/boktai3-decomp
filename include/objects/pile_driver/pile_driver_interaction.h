@@ -26,7 +26,7 @@ struct PileDriverInteractionPlayer {
     u8 unknown38[0x3E0];
     u8 actionMode;
     u8 unknown419[0x3E];
-    u8 tetherMode;
+    u8 state;
 };
 struct PileDriverInteractionPackedPosition {
     u32 x : 16;

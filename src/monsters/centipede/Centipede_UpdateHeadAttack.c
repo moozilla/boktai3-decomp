@@ -20,10 +20,10 @@ void Centipede_UpdateHeadAttack(struct ChaseActor *actor)
             u16 first, second, parameter;
             u32 flags;
             collider->flags &= ~mask;
-            first = actor->base.attacks.first[1];
-            second = actor->base.attacks.second[1];
-            flags = actor->base.attacks.flags[1];
-            parameter = actor->base.attacks.parameter[1];
+            first = actor->base.attacks.power[1];
+            second = actor->base.attacks.knockback[1];
+            flags = actor->base.attacks.attributes[1];
+            parameter = actor->base.attacks.invincibilityFrames[1];
             Collider_SetAttackProperties(collider, first, second, 0, flags, parameter);
             return;
         }
@@ -32,10 +32,10 @@ void Centipede_UpdateHeadAttack(struct ChaseActor *actor)
             u16 first, second, parameter;
             u32 flags;
             collider->flags |= mask;
-            first = actor->base.attacks.first[0];
-            second = actor->base.attacks.second[0];
-            flags = actor->base.attacks.flags[0];
-            parameter = actor->base.attacks.parameter[0];
+            first = actor->base.attacks.power[0];
+            second = actor->base.attacks.knockback[0];
+            flags = actor->base.attacks.attributes[0];
+            parameter = actor->base.attacks.invincibilityFrames[0];
             Collider_SetAttackProperties(collider, first, second, 0, flags, parameter);
         }
     }

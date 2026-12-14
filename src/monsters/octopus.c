@@ -130,10 +130,10 @@ void Octopus_ShootAtTarget(struct ChaseActor *actor, s32 frame)
             struct SceneActorChasePlayer *player = target->owner;
             u32 attack, defense, flags, parameter;
             SpriteParticle_SpawnBatch(&actor->base.body.position, 1, 2, 0, 0x154);
-            attack = actor->base.attacks.first[0];
-            defense = actor->base.attacks.second[0];
-            flags = actor->base.attacks.flags[0];
-            parameter = actor->base.attacks.parameter[0];
+            attack = actor->base.attacks.power[0];
+            defense = actor->base.attacks.knockback[0];
+            flags = actor->base.attacks.attributes[0];
+            parameter = actor->base.attacks.invincibilityFrames[0];
             SpriteEffect_SpawnTowardObject(&actor->base.body, &player->target, attack, defense,
                                            flags, parameter);
             Sound_PlaySong(0x1E0);
@@ -177,8 +177,8 @@ void Octopus_Submerge(struct ChaseActor *actor)
 
 struct Player;
 
-s32 Player_BeginPositionRequest(struct Player *, struct SceneVec *, struct SceneVec *, s32, s32,
-                                s32, s32, s32, u32);
+s32 Player_BeginPositionRequest(struct Player *, struct ContactPosition *, struct ContactPosition *,
+                                s32, s32, s32, s32, s32, u32);
 
 void SceneActorReaction_ApplyHitResponse(void *, u32, struct ContactPosition *, u32, u32, u32);
 
@@ -335,7 +335,8 @@ s32 Mod(s32, s32);
 
 u8 *TerrainModifiers_FindCellOverride(s32, s32);
 
-s32 Player_ApplyPositionRequest(struct Player *, struct SceneVec *, s32, u32, s32, s32, s32, u32);
+s32 Player_ApplyPositionRequest(struct Player *, struct ContactPosition *, s32, u32, s32, s32, s32,
+                                u32);
 
 void SceneHud_SetTimedState(u32, s32, u32, u32, u32, u32);
 
@@ -343,14 +344,12 @@ void DamageNumberDisplay_Show(void *, u32, s32, void *, void *, u32);
 
 u32 Octopus_GetHeldPose(struct ChaseActor *);
 
-
-
 /* Row stride of the current terrain map, in cells (SceneActorTerrain_Width, which as an inline
  * call orders the switch's tails differently). */
 #define MAP_WIDTH (((struct TerrainGrid *)gTerrainMap->cells)->width)
 
 /* The center of a terrain cell, on its floor. */
-static inline void CellCenter(struct SceneVec *out, u32 cell)
+static inline void CellCenter(struct ContactPosition *out, u32 cell)
 {
     s32 x = Mod(cell, MAP_WIDTH);
     s32 z = Div(cell, MAP_WIDTH);
@@ -473,21 +472,21 @@ void Octopus_UpdateHold(struct ChaseActor *actor, s32 frame)
             release:
                 FacingAngle(actor, &quadrant);
                 CellCenter((void *)&position, actor->base.terrainCell);
-                Player_ApplyPositionRequest(player, (struct SceneVec *)&position, 0x40, quadrant,
-                                            0x3C, 0, 0, 0);
+                Player_ApplyPositionRequest(player, (struct ContactPosition *)&position, 0x40,
+                                            quadrant, 0x3C, 0, 0, 0);
                 MonsterInit_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, OCTOPUS_ACTION_SINK);
                 SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, OCTOPUS_CONTROL_IDLE);
                 return;
             }
             {
                 u32 status = Octopus_GetHeldPose(actor);
-                u32 request = actor->base.attacks.first[1];
-                u32 option = actor->base.attacks.flags[1];
-                Player_BeginPositionRequest(player, (struct SceneVec *)&position, 0, status, flip,
+                u32 request = actor->base.attacks.power[1];
+                u32 option = actor->base.attacks.attributes[1];
+                Player_BeginPositionRequest(player, (struct ContactPosition *)&position, 0, status, flip,
                                             0, 0, request, option);
             }
         } else {
-            Player_BeginPositionRequest(player, (struct SceneVec *)&position, 0,
+            Player_BeginPositionRequest(player, (struct ContactPosition *)&position, 0,
                                         Octopus_GetHeldPose(actor), flip, 0, 0, 0, 0);
         }
     }
@@ -654,8 +653,8 @@ void Octopus_SlamCapturedTarget(struct ChaseActor *actor, s32 frame)
         if (target->mode <= 3) {
             u32 request, option;
             player = target->owner;
-            request = actor->base.attacks.first[2];
-            option = actor->base.attacks.flags[2];
+            request = actor->base.attacks.power[2];
+            option = actor->base.attacks.attributes[2];
             Player_BeginPositionRequest(player, (void *)&actor->base.body.position, 0, 0, 0, 0, 1,
                                         request, option);
             Sound_PlaySong(0xE6);
@@ -1335,7 +1334,7 @@ union ScenePlayerSlot {
     struct SceneActorChasePlayer *tracking;
 };
 
-static inline void SubtractPosition(s16 *delta, const struct SceneVec *from,
+static inline void SubtractPosition(s16 *delta, const struct ContactPosition *from,
                                     const struct ContactPosition *to)
 {
     delta[0] = from->x - to->x;
@@ -1376,7 +1375,7 @@ void *Octopus_FindNearbyPlayer(struct ChaseActor *actor)
     for (count = 0; count >= 0; count--) {
         if (players->player && !(players->player->statusFlags & excluded)) {
             s32 distance;
-            SubtractPosition(difference, &players->player->position, position);
+            SubtractPosition(difference, &players->player->body.position, position);
             distance = difference[0] * difference[0] + difference[2] * difference[2];
             if (limit > distance) {
                 limit = distance;
@@ -1673,11 +1672,11 @@ static inline void OctopusInit_InitializeBody(void *object, u32 *fill)
     if (Script_SeekToKeyword('A')) {
         MonsterInit_SetInitialHealth(actor, MonsterInit_ReadHalfword(0));
         group->halfHealth = MonsterInit_Half(MonsterInit_GetInitialHealth(actor));
-        actor->base.field9E = MonsterInit_ReadByte(0);
+        actor->base.bodyPower = MonsterInit_ReadByte(0);
         actor->base.defense = MonsterInit_ReadByte(0);
         actor->base.contactReward = MonsterInit_ReadByte(0);
-        actor->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        actor->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        actor->base.bodyAttributes = MonsterInit_ReadHalfword(0);
+        actor->base.bodyWeakness = MonsterInit_ReadHalfword(0);
     }
 
     MonsterInit_InitializeHealth(actor, MonsterInit_GetInitialHealth(actor), firstLimit, secondLimit);

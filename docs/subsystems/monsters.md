@@ -67,8 +67,8 @@ The class sections below name each family's tables as enums in the family header
 
 ## Families
 
-Sections in order of how many hard functions each family had. Families not yet taken: Crow,
-Mimic (its last five routines live at the end of `dog.c`), Ghoul, Bee, Bat, Sword, and the
+Sections in order of how many hard functions each family had. The second pass (after Spider) added Crow, Mimic, Ghoul, Bat, Bee and Sword. Families not yet taken:
+the
 fixed task monsters.
 
 
@@ -818,7 +818,7 @@ breathed.
 * `unknown6AA[2]`; what `turnClockwise` and `turnDelay` steer beyond `Dog_TickTurnDelay`.
 * The 0x75/0x82/0x87 line numbers passed to the response state ("dogcom.c").
 * Variant names rest on list order in `actors.py`; confirm in game.
-* Five Mimic route behaviors sit at the end of dog.c (ROM order); they belong in the Mimic's section.
+* Five Mimic actions sit at the end of dog.c (ROM order); the Mimic section covers them.
 
 ### Centipede (Tentacle)
 
@@ -1053,10 +1053,9 @@ ChaseActor registry monster: `struct Ivy` (`include/monsters/ivy/ivy.h`, 0x640 b
 `struct ChaseActor chase` and adds the hold state. The code is the first part of
 `src/monsters/ivy/ivy.c`, from `Ivy_UpdateActiveState` (080ED3A0) to `Ivy_Create` (080F0C20 area).
 
-**Note:** everything from `Ivy_InitColorTransition` (080F1C08) to the end of `ivy.c`, plus
-`child_group.c`, `ivy_child.c` and the `PhaseObject_*` / `ColorPulse_*` files in the same
-directory, is Sword task code (it works on `struct SwordTask`, viewed as `struct PhaseObject`).
-It sits here only by placement. See the Sword section.
+**Note:** `ivy.c` ends at `Ivy_Create`. The Sword task code that followed it in ROM
+(080F1C08..080F4B94: the old tail of `ivy.c`, `child_group.c`, `ivy_child.c` and the
+`PhaseObject_*` / `ColorPulse_*` files) now lives in `src/monsters/sword/`. See the Sword section.
 
 #### Creation and script keywords
 
@@ -1121,8 +1120,8 @@ RISE 15, WITHER 0x10, RETRACT 17, HOLD 0x12, SINK 20, RELEASE 0x15).
 * The held thing is placed every frame at `sIvyGrabOffsets[flip][frame]` from the Ivy.
 * A held **monster** (body mode 4) is drained after 140 frames: its health goes to 0 and it
   runs its group's defeat-burst control.
-* A held **player** (mode ≤ 3) is hit every `interval` frames with `attacks.first[1]` /
-  `attacks.flags[1]`. The player breaks free when down or after more than `escapePresses`
+* A held **player** (mode ≤ 3) is hit every `interval` frames with `attacks.power[1]` /
+  `attacks.attributes[1]`. The player breaks free when down or after more than `escapePresses`
   d-pad presses since the grab (`Ivy_PressesSinceGrab`, counting the player's
   `facingChangeEffects`, which `LinkPlayer_AdvanceActionTick` increments on each d-pad press).
 * The control ends after 180 frames either way; behavior HOLD then runs the release
@@ -1685,3 +1684,404 @@ Retreat gate control `Spider_WaitForRetreatGate` (`group.common.gate.control`).
 * `RoomActor.unknown2BA` (random byte, then 1) written by `Spider_UpdateDefeat`.
 * Body-contact flag 0x1000 in `Spider_OnBodyContact` and attack flags 0x4000/0x100/0x20 are unnamed.
 * Bug N3/L13 (`docs/BUGS.md`): `Spider_SelectRouteEntryAwayFromTarget` with no target.
+
+### Crow (`src/monsters/crow.c`, `include/monsters/crow.h`)
+
+The Crow (category `MONSTER_CATEGORY_CROW` 0x13, sprite 0x5A6E) is a registry monster:
+`struct Crow` (0x43C bytes, `Crow_Create`) is `RoomActor` plus the members in `crow.h`. It
+stands and pecks on the ground, hops inside its home cell, takes off when it notices the
+player, then circles the player and dives at them over and over. It never lands again until the
+room resets it (`Crow_ResetGroundState`). Code 0809ED00–080A2048.
+
+#### Creation and script keywords (`Crow_Init`, `Crow_ReadSpawnScript`)
+| Keyword | Effect |
+|---|---|
+| `'P'` | five values: `circleRange` (stored squared), `speed`, `diveSpeed` (at least 26), `circleTime` (plus 0–63 at random), and a nonzero fifth value sets `CROW_FLAG_WAIT_FOR_SCRIPT` |
+| `'d'` | the heading |
+| `'p'` | the home position (`storedPosition`, `homeCell`, `groundHeight`); the crow starts on the ground below it |
+| `'C'` | the variant (`RoomActor.paletteOffset`, palette base 0x1CB) |
+| `'S'` | hidden on creation |
+
+Profile `SceneActorProfiles_FindOrAdd(MONSTER_CATEGORY_CROW, 0)` (`Crow_InitProfile`). Body
+collider 0x2A×0x80×0x2A, attack collider 0x10×0x5C×0x10 with attack record 0
+(`Crow_InitColliders`). It starts in action 0 under control 0 (standing). Variant 1 flies
+straight for 24 frames instead of 40 and turns every 2 frames instead of 4.
+
+#### Actions (state 0, phase 0: `sCrowActionHandlers`, `enum CrowAction`)
+| # | Name | Function | What happens |
+|---|---|---|---|
+| 0 | WAIT_ON_GROUND | `Crow_WaitOnGround` | stand (control 0, `Crow_PlayStandingAnimation` pecks every 90 frames, +40 frames each) for `groundWaitTime` 20–147 frames, then hop; each frame `Crow_TryNoticePlayer` |
+| 1 | CIRCLE | `Crow_SteerAroundPlayer` | fly at `speed`, turning every `turnDelay` frames: sideways inside `circleRange`, toward the player outside; after `circleTime`, line up and dive (behavior 0) |
+| 2 | HOP | `Crow_HopWithinHomeCell` | one hop (speed 1–8, up 14, gravity 2) inside the home cell, then action 0 |
+| 3 | TAKE_OFF | `Crow_TakeOff` | control 0x23 (`Crow_PlayTakeOffAnimation`, a jump and wing beats with sound) while `Crow_UpdateHeight` lifts it `CROW_FLIGHT_HEIGHT` (0x118); then the dive |
+| 4 | FLY_STRAIGHT | `Crow_FlyStraight` | fly ahead 40 (or 24) frames, then circle |
+
+Taking off: `Crow_TryNoticePlayer` (the `contactQuery`; player in sight, within 0x200
+vertically, nearer than `tracking.limit`) raises reaction flag 0x80; the shared code then calls
+`Crow_TakeOffOnNotice` (the `reactionGate`), which enters action 3 with status 0x100000
+(flying). Script command 6 (`Crow_ScriptTakeOff`) does the same at once and clears
+`CROW_FLAG_WAIT_FOR_SCRIPT`.
+
+#### The dive (state 0, phase 2: `sCrowBehaviorHandlers`, `enum CrowBehavior`)
+| # | Name | Function | What happens |
+|---|---|---|---|
+| 0 | RISE_BEFORE_DIVE | `Crow_RiseBeforeDive` | control 0x26; rise 30 a frame, halved every 4 frames, then dive. Over a cell with flags 0x42 it does not rise and flies straight after 20 frames |
+| 1 | DIVE | `Crow_Dive` | control 0x25; aim at where the player stands now (`curveSubject`), horizontal speed `diveSpeed`, sound 247; within 32 of the target, or blocked (`CROW_FLAG_BLOCKED`), pull up at twice `diveSpeed` |
+| 2 | CLIMB | `Crow_ClimbAfterDive` | control 1; turn around, climb back to flight height; after 80 frames and within 16 of it, circle (action 1) |
+
+Every frame `Crow_OnUpdate` runs `Crow_UpdateHeight` (take-off sine rise, ±2 a frame
+correction toward 0x118 above the ground, wing-beat bob), the state callback, the control and
+`Crow_StopAtRaisedTerrain` (a dive that would enter higher ground stops and sets
+`CROW_FLAG_BLOCKED`). While circling, the sprite is drawn affine, rotated to the heading
+(`DISPLAY_SPRITE_AFFINE`).
+
+#### Controls (`enum CrowControlKind`) and animation slots (`enum CrowAnimationSlot`)
+Controls: 0 stand, 1 fly, 2 turn, 0x23 take-off, 0x25 dive, 0x26 rise. Animation slots: 0 stand,
+1 fly, 2 turn, 3 hit, 10 defeat, 14 flap, 15 peck, 16 take-off.
+
+#### Hits and defeat (read, not measured: low confidence)
+`Crow_RecoverFromDisplacement` (the hit reaction): hit animation for the knockback, at least 30
+frames, then 10 more frames of immunity, the attack collider back on, circle again.
+`Crow_OnBodyContact` lowers the power of what touches the body by 0–15, to at least 20.
+`Crow_UpdateDefeat`: defeat animation, body collider off, blink 10/30, `defeatScript` with 8
+values, Monster Book entry, drop script, then withdrawn (state 1, behavior 2).
+
+#### Measured
+`staged-registry-crows` (save 0042, `probemem` on `Crow_OnUpdate`, four crows, variant 1, health
+38, `'P'` = 512, 24, 30, 107). Action 0 alternated with 15-frame hops (action 2) after waits of
+40–180 frames. Take-off (action 3, control 16 then 0x23) lasted 118–119 frames and raised
+`heightOffset` from 768 to 1049 (+0x118). The dive (behavior 1, control 0x25) brought the crow to
+about 0x22 from its target; the climb (behavior 2, control 1) lasted 81 frames, then action 1
+(control 2) and action 4 (control 1, 25–26 frames), repeating. Behavior 0 was entered six
+times, each over a 0x42 cell: 21 frames, then action 4; the rise-then-dive path was not seen.
+`field3EE`/`field3EF` stayed 0. Not reached: hits, defeat (the staged script set health to 0),
+script command 6, `CROW_FLAG_WAIT_FOR_SCRIPT`.
+
+#### Numbers a modder would change
+| Number | Where |
+|---|---|
+| flight height 0x118, ±2 a frame correction past 16 | `CROW_FLIGHT_HEIGHT`, `Crow_UpdateHeight` |
+| wait 20–147 frames, peck every 90 adds 40 | `Crow_WaitOnGround`, `Crow_PlayStandingAnimation` |
+| straight flight 40 frames (variant 1: 24) | `Crow_FlyStraight` |
+| line-up tolerance 11, give up after 20 steps, too-close 0x7D00 squared | `Crow_SteerAroundPlayer` |
+| rise 30, halved every 4 frames; dive minimum speed 26; pull-up 2× | `Crow_RiseBeforeDive`, `Crow_ReadSpawnScript`, `Crow_Dive` |
+| climb at least 80 frames | `Crow_ClimbAfterDive` |
+| noticing: 0x200 vertical | `Crow_TryNoticePlayer` |
+
+#### Unknowns
+* `field3EE`, `field3EF` (only zeroed; the Bat, also 0x43C bytes, keeps `fadeFrame` there),
+  `unknown3E5`, `unknown404`; `curveStart`/`curveEnd` are zeroed and never read.
+* `CROW_FLAG_UNUSED_1`: cleared, never set.
+* Cell flag 2 in the 0x42 test of `Crow_RiseBeforeDive` (0x40 is `TERRAIN_CELL_BLOCKS_MOVEMENT`).
+* `Crow_Update` reaches the player's target through a raw view of `Player` (the player lane's
+  struct).
+
+### Mimic (`src/monsters/mimic.c`, `include/monsters/mimic.h`)
+
+The Mimic (category `MONSTER_CATEGORY_MIMIC` 10, sprite 0x3876) is a treasure chest. It sits
+closed until a hit takes its health below half or a player presses A next to it. Then it
+leaps after its target, again and again. When it gives up, it shows the "gave up" bubble,
+leaps home and closes. `struct Mimic` (0x664 bytes, `Mimic_Create`) is a `ChaseActor` with a
+route probe, plus `origin`/`originCell` (home), `flags` (`enum MimicFlag`), `leapSpeed` and
+`wakeHealth`. Code 080E6848–080E98A4, all in `mimic.c` (the ROM places the Mimic right after
+the Dog; its first five actions used to sit at the end of `dog.c` behind views of `struct
+Mimic`, and now read `struct Mimic` itself). Its init is a copy of the Dog's (`MimicInit_InitializeBody`
+even keeps the Dog's movement-probe size test). Its action table uses the Dog's slots for the
+shared route steps.
+
+#### Creation and script keywords (`Mimic_Init`)
+Besides the shared MonsterInit keywords (`'A'` health and body stats, `'l'` limits and chase
+gate, `'M'`, `'N'`, `'F'`, `'R'`, `'X'`, `'K'`, `'V'`, `'H'`, `'L'`, `'b'`):
+
+| Keyword | Effect |
+|---|---|
+| `'d'` | heading |
+| `'s'` | `leapSpeed` (default 10) |
+| `'p'` | home position (`origin`, `originCell`), on the ground |
+| `'C'` | variant (palette base 0x304, bank 0x306) |
+| `'S'` | hidden on creation |
+| `'f'` | drop height: it starts in the air, falling closed (state 3, control 0x26 `Mimic_PlayDrop`) |
+
+`wakeHealth` = half the starting health. Attack collider 50×30×50 raised 40 (the lid); body
+80×120×80 raised 120 (`Mimic_InitColliders`). It starts closed: action 0, control 0.
+
+#### Actions (state 0, phase 0: `sMimicActionHandlers`, `enum MimicAction`)
+| # | Name | Function | What happens |
+|---|---|---|---|
+| 0 | WAIT_CLOSED | `Mimic_WaitClosed` | closed (control 0, `Mimic_PlayClosed`, attack collider off); each frame `Mimic_LookForPlayer` |
+| 2 | OPEN | `Mimic_Open` | open (control 1, `Mimic_PlayOpen`, attack collider on), then leap |
+| 8 | RETURN_AFTER_HIT | `Mimic_ReturnAfterHit` | after 30 frames: the bubble, mark the way home, delayed restore (low confidence) |
+| 15 | LEAP | `Mimic_Leap` | one leap (control 0x23, `Mimic_PlayLeap`), then land |
+| 16 | LAND | `Mimic_Land` | land (control 0x24, `Mimic_PlayLanding`); home and returning: close (action 0); target gone: state 3; else leap |
+| 17 | GIVE_UP | `Mimic_GiveUpChase` | drop the target, mark the way home, close, the "gave up" bubble at frame 160 (control 0x25, `Mimic_PlayGiveUp`), then open and leap home |
+
+Entries 1, 3, 5–7, 9 and 10 are the shared route steps. Entries 4 and 11–14 are empty. Alert
+phase 0 is `Mimic_WakeOnAlert` (start the chase, open).
+
+#### Waking and the chase
+* **Noticing** (`Mimic_LookForPlayer`, the `contactQuery`): the lid touched something
+  (`Mimic_OnAttackContact` stored its id), or a present player within 96 is pressing A
+  (`Mimic_FindPlayerOpening`; in single play only within 0x200 vertically), or, after the
+  first notice, a reachable target nearer than `tracking.limit`. Any of these raises reaction
+  flag 0x80. The reactionGate `Mimic_OnNotice` then enters the alert phase (phase 1) when
+  still and on the ground, or starts the chase at once.
+* **Hits** (`Mimic_OnHit`): sound 0x211 (or 0x13E). A knockback hit (hit flags 0xC0000) plays
+  `Mimic_RecoverFromHit` (control 0x12: hit animation, then face the player and open). Any
+  other hit wakes it (reaction flag 0x80) once health is below `wakeHealth`, or while it is
+  returning home.
+* **The leap** (`Mimic_PlayLeap`): a route to the target (`Mimic_RouteToTarget`), or home while
+  `MIMIC_FLAG_RETURN_HOME` is set (`Mimic_RouteHome`). Off the middle of its cell by more than
+  0x40 across the heading, it first hops at speed 4 toward the middle. Otherwise it leaps toward
+  the route goal at `leapSpeed` − 2 plus 0–3, 24 up, sound 0x1B2.
+* **Giving up** (`Mimic_GiveUpWhenGateExpires`, after every control): when the chase gate
+  (keyword `'l'` third value) runs out, it drops the target and goes to action 17. So does
+  `Mimic_RouteHome` when no route exists, and so does `Mimic_AbandonTarget`.
+* **Defeat** (`Mimic_UpdateDefeat`): the defeat animation, sparks every 2 frames and sound 0x16E
+  every 4 from frame 20, a 10/30 blink, then withdrawn and hidden (state 1, behavior 2), the
+  drop script, the defeat script with 8 values, and the Monster Book entry.
+
+#### Controls and animation slots (`mimic.h`)
+Controls: 0 closed, 1 open, 0x23 leap, 0x24 land, 0x25 give up, 0x26 drop; 0x12 is the shared
+hit reaction. Animation slots: 0 closed, 3 hit, 10 defeat, 14 leap, 15 land shut, 16 open (15
+and 16 low confidence).
+
+#### Measured
+* `pilot-screamer-mimic` (save 0042, room 4776, `probemem` on `Mimic_OnUpdate`, health 570,
+  `wakeHealth` 0x11D = 285, `leapSpeed` 16). Three sword hits took health to 445, 316 and 204.
+  The first two left it closed in action 0. After the third it spent one frame in phase 1
+  (control 0x10), 18 frames in action 2 (control 1), then alternated action 15 (control 0x23,
+  24 frames) and action 16 (control 0x24, 18 frames) until the run ended.
+* `staged-registry-mimic`: scripted controls 12 and 7 in state 3, then health 0 under control
+  0x11, then withdrawn (1, 0, 2) 63 frames later.
+* Not reached: the give-up, the return home, the A-button wake, knockback hits, the drop, link
+  play.
+
+#### Numbers a modder would change
+| Number | Where |
+|---|---|
+| wake below half health (`wakeHealth`) | `Mimic_Init`, `Mimic_OnHit` |
+| A-press wake radius 96 (squared 0x2400) | `Mimic_FindPlayerOpening` |
+| leap speed `'s'` − 2 + 0..3, height 24 | `Mimic_PlayLeap` |
+| re-centering hop over 0x40 off the cell middle, speed 4 | `Mimic_PlayLeap` |
+| gave-up bubble at frame 160 | `Mimic_PlayGiveUp` |
+| defeat sparks from frame 20 | `Mimic_UpdateDefeat` |
+
+#### Unknowns
+* `Mimic.timer` (only zeroed) and `unknown65F`.
+* Who enters action 8 (`Mimic_ReturnAfterHit`); `Mimic_UpdateIdleState` is empty and never
+  installed.
+* Status bit 0x10 (landed), read by `Mimic_PlayLeap` and `Mimic_PlayDrop`, is not named in
+  `RoomActor`.
+* `Mimic_FindPlayerOpening` reaches `Player` +0x24 through a raw view (player lane).
+
+### Ghoul (`src/monsters/ghoul_states.c`, `ghoul_reactions.c`, `ghoul.c`, `include/monsters/ghoul.h`)
+
+The Ghoul (category 4, profile 4) walks its route. It pursues the player through the shared
+gate pursuit and throws discs (`ghoul_disc.h`) from range. Knocked down, it gets up again;
+hidden, it rises and revives at full health. `struct Ghoul` (`ghoul.h`) is a `ChaseActor` plus a
+delayed script (keyword `'x'`), disc state (`discFlags`, `discTargets`, `discCooldown`,
+`discInterval`, `discGroundTime`), `routeDelay`, `recoveryDelay` and a route probe. Code
+08085D58–0808E208. The unit that was `bat_restore.c` is Ghoul code and is now
+`ghoul_reactions.c`: its seven functions are installed only by `Ghoul_Init` and the Ghoul's
+own controls.
+
+#### Creation and script keywords (`Ghoul_Init`)
+The shared pursuit keywords (`MonsterInit_LoadPursuitBody`), then:
+
+| Keyword | Effect |
+|---|---|
+| `'P'` | `discGroundTime` (default 120): how many frames each thrown disc stays on the ground before it blinks out (`SunDiscPool_SpawnDisc` stores it as the disc's `timer`; `SunDiscEffect_Update`, disc state 3, counts it down and then ends the disc); `recoveryDelay` (default 120); `discInterval` |
+| `'x'` | a script and its delay, run once (`Ghoul_ReadDelayedScript`, `Ghoul_TickDelayedScript`) |
+| `'S'` | hidden on creation |
+
+Palette 0x192. Body collider 0x40×0x80×0x40 and attack collider 0x40×0x64×0x40, both raised 0x80
+(`Ghoul_InitCollision`). It starts in action 0 under control 0.
+
+#### Callback slots
+`MonsterInit_InstallAnimationCallbacks`:
+* onUpdate `Ghoul_Update`; animation events `Ghoul_GetAnimationEvent`.
+* turn (control 2) `Ghoul_TurnTowardRoute`; walk (control 1) `Ghoul_UpdateIdleState`; stand
+  (control 0) `Ghoul_UpdateStandingState`.
+* hidden `Ghoul_RiseAfterHiding`; reaction `Ghoul_RecoverFromHit`; defeat `Ghoul_UpdateDefeat`.
+
+The chase group (`MonsterInit_InitializeGroupWithBounds`) adds:
+* downed `Ghoul_UpdateDowned` and returnToRoute `Ghoul_ReturnToRoute`;
+* recover `SceneActorReaction_BeginTargetRecovery` and animate `Ghoul_OnGroupAnimate`.
+
+#### Actions (state 0, phase 0: `sGhoulActionHandlers`, `enum GhoulAction`)
+* Entries 0–14 are the shared route steps (4 is empty). Among them: 2 walks the route, 7 walks
+  to a goal, and 12 is the gate pursuit (`SceneActorReaction_UpdateContactRoute`, control 0x1A).
+* The Ghoul's own entries:
+  * 15 RETREAT (`Ghoul_UpdateProbeApproach`): runs to the retreat point.
+  * 16 `SceneActorControl_RestartOrAdvance`.
+  * 17 WAIT_FOR_ROUTE (`Ghoul_WaitForRouteResult`).
+* Alert phase: 0 `Ghoul_UpdateScriptedAction` (control 10, the alert pose) and 1
+  `Ghoul_ResumeDelayedChase`.
+* Phase 2, behavior 0 (`GHOUL_BEHAVIOR_AIMED_DISC`, `Ghoul_UpdateAimedDiscControl`): throw a
+  disc (control 0x23, `Ghoul_UpdateAimedDiscThrow`, which launches it on the throw animation's
+  sixth cel at the two `discTargets`). `discCooldown` is then set to `discInterval`. After
+  `recoveryDelay` frames in state 3 it resumes the gate pursuit (action 12).
+* After a throw with `GHOUL_DISC_RETREAT_READY` set, `Ghoul_StartRetreat` (control 0x24) picks a
+  point behind the target (`Ghoul_SelectRetreatRoutePoint`) and runs there (action 15).
+
+#### Down, revival and defeat
+* **Downed** (`Ghoul_UpdateDowned`, animation 8): a bubble every 60 frames. When the down
+  timer (`group.field5C6`) runs out it gets up (control 6, `Ghoul_GetUp`, animation 7,
+  done after 120 frames). Then `Ghoul_ReturnToRoute` plays animation 12 for 60 frames and
+  resumes the pursuit or the route.
+* **Hidden** (`Ghoul_RiseAfterHiding`): no shadow, then after 26 frames animation 9 and
+  `Ghoul_Revive` (control 0xD): the state saved before, full health (`defaultHealth`), sound
+  0xEE. Measured (review, `staged-registry-ghoul`): control 0xD ran 80 frames and ended with
+  health back at its full 110, then action 0.
+* **Hit** (`Ghoul_RecoverFromHit`): the shared stagger recoil with sparks. Then
+  `Ghoul_RecoverFromLanding` (control 0x14) if the hit left it airborne, the gate pursuit if it
+  was chasing, or pursuit of the player.
+* **Defeat** (`Ghoul_UpdateDefeat`): sparks every 12 frames, a six-spark burst, the defeat
+  script, then withdrawn and hidden.
+
+#### Measured
+`pilot-white-forest-ghoul` (save 0029, room 3917, `probemem` on `Ghoul_Update`, health 175,
+`discInterval` 120, `discGroundTime` 80, `recoveryDelay` 180):
+1. Action 0, then action 1 under control 2 for 31 frames.
+2. Action 2 (walk, control 1) for 173 frames.
+3. The alert phase (phase 1, control 0x10, then 10) for 29 frames.
+4. Action 12 under control 0x1A, where a hit took it to 109.
+5. Phase 2 behavior 0 under control 0x23, with `discCooldown` counting down from 119. Two more
+   hits took it to 40 and then below 0.
+6. Defeat: state 3, control 0x11 for 60 frames, then withdrawn (1, 0, 2).
+
+Not reached: the retreat, the downed and get-up sequence, the delayed script, the life of a
+thrown disc (no recipe throws one after the probes start). The revival was measured in the
+review (see "Down, revival and defeat").
+
+#### Numbers a modder would change
+| Number | Where |
+|---|---|
+| `'P'`: disc interval, recovery delay (default 120) | `Ghoul_Init` |
+| downed bubble every 60 frames; get-up 120 frames | `Ghoul_UpdateDowned`, `Ghoul_GetUp` |
+| return-to-route pause 60 frames | `Ghoul_ReturnToRoute` |
+| rise 26 frames after hiding | `Ghoul_RiseAfterHiding` |
+
+#### Unknowns
+* `routeDelay`, `unknown62A`, `unknown641`; `group.field5C6` (the down timer).
+* `Ghoul_OnGroupAnimate` (animation 5, cels 2–7 looping) and animation 12 (low confidence).
+* Raw `Player` views in `Ghoul_UpdateAimedDiscThrow` and the recoveries (player lane).
+
+### Bat (`src/monsters/bat.c`; the rest in `src/scene/actor/control/`)
+
+The Bat (category `MONSTER_CATEGORY_BAT` 0x12, sprite 0xDA6D, `struct Bat` in
+`include/monsters/bat.h`, 0x43C bytes) is read end to end in
+[scene.md, "The Bat, a whole class read end to end"](scene.md): its flags (`enum BatFlags`),
+tables, roost, take-off, curve flight, bite, retreat, dive, fades and script commands. Only
+`Bat_Init` and `Bat_Create` live in `src/monsters/bat.c`.
+* `Bat_Init` reads the shared keywords (`'M'`, `'N'`, `'A'`, `'l'`, `'b'`, `'F'`, `'R'`, `'X'`,
+  `'K'`, `'V'`, `'H'`) and its own:
+  * `'g'`: `attackInterval` (default 60) and `maxElapsed` (default 3).
+  * `'E'`: faces 0x40 instead of 0.
+  * `'p'`: home position, plus 0x80 along the facing.
+  * `'C'`: palette (0x2D2).
+  * `'S'`: hidden. `'T'`: start roosting (`BAT_FLAG_ROOSTING`, no shadow).
+* Without `'T'` it starts flying (`Bat_RestartFlight`). The actions are `enum BatAction`
+  (`bat.h`): 0 roost, 1 turn to heading, 3 take off, 4 random drift.
+* `Bat_Update` / `Bat_OnUpdate` are the registry update and the per-frame update. The
+  `Bat_*` functions that used to sit in `bat_restore.c` were Ghoul code (see "Ghoul").
+
+**Measured (this pass).** `staged-registry-bat` (save 0019, room 3363, `probemem` on
+`Bat_OnUpdate`, `attackInterval` 180):
+1. Scripted states (2, 0, 3) and (2, 0, 2) under control 1.
+2. State 3 under control 12 for 382 frames.
+3. One frame of action 1, then the curve flight (0, 2, 0) under control 1, for 457 frames,
+   until the staged script set health to 0.
+
+The scene pass measured scene 4148 (roost, take-off 14 frames, bites and retreats; see
+scene.md).
+
+### Bee (`src/monsters/bee.c`, `include/monsters/bee.h`)
+
+The Bee (registry key E131, `struct Bee`, 0x490 bytes) is a ChaseActor that flies and dives at
+the player. Rooms place Bees through the enemy-spawner GCL library: `spawn_bee_1..3`
+(procedures 1557–1559, enemy kinds 38–40, variants `'C'` 0, 2, 1) create `chara E131`, and the
+spawners 1554–1556 that call them are reached from ten scenes: Ancient Tree 3504, 3516, 3651,
+3675, 3718, 3724, White Forest 3905, Pirate Island 4821 and Dark Castle B 5634, 5657
+(`tools/assets/gclfiles.py enemy_spawners`). The stage scan (`tools/assets/stages.py`) misses
+them because they come from the spawner library, not from a scene's own `chara` lines. No bank
+save starts in one of those rooms, so the Bee was measured in a staged room.
+* `Bee_Update` is the registry update: it tracks the player and runs the active callbacks.
+  `Bee_OnUpdate` is the per-frame update (ground height, state callback, control, timers).
+* Its attack is the state 0 phase 2 behavior table (`enum BeeBehavior`, `Bee_InitBehaviorHandlers`):
+
+| Behavior | Function | Control | What it does |
+|---|---|---|---|
+| 0 wander | `Bee_Wander` | 1 (`onAlternateEntry`) | flies a nine-point curve 512 away in a random direction. With `BEE_FLAG_FLEE` set, the curve is 320 long and points away from the player. After `routeCooldown`, a detected player starts the wind-up (2), or the hover (1) while `behaviorCooldown` runs |
+| 1 hover | `Bee_HoverBeforeFleeing` | 1 | faces the player for 30 frames, then wanders with `BEE_FLAG_FLEE` and `routeCooldown` 60 |
+| 2 wind-up | `Bee_WindUpDive` | 0x25 `Bee_PlayWindUp` (animation 14) | 40 frames, then the dive once the animation restarts |
+| 3 dive | `Bee_DiveAtPlayer` | 0x26 `Bee_PlayDive` (animation 5) | sound 0x3C8. Flies at the player's position from the start of the dive, at speed 24, until the animation ends. Arms `behaviorCooldown` from `behaviorDelay` |
+| 4 recoil | `Bee_RecoilFromDive` | 0x27 `Bee_UpdateFacingAnimation` | drifts back from the player for 30 frames, then wanders |
+
+* A hit runs the stagger control (`Bee_UpdateMovementStop`). After it, the Bee also wanders
+  away with `BEE_FLAG_FLEE`.
+* The reaction table (`Bee_InitReactionHandlers`) is the scripted set. Its entry 6,
+  `Bee_FollowAnchorRoute`, circles an anchor subject.
+
+**Measured (this pass).** No recipe reaches a Bee room, so `build/rm2/bee_stage.py` (not
+committed) wrote one. It spawns a Bee with its catalog options 100 east of the player in the quiet bank room
+(save 0063, GCL `chara E131` through `covblock`, as `stage_specs.monster_spec` does) and runs
+`probemem` on `Bee_Update`. The cycle repeated six times in 1,295 frames:
+1. Wander: 1 frame.
+2. Wind-up: 48 frames under 0x25.
+3. Dive: 9 frames under 0x26.
+4. Recoil: 31 frames under 0x27.
+5. Wander: 1 frame.
+6. Hover: 32 frames.
+7. Fleeing wander: 62 frames, which is `routeCooldown` 60 plus the step frames.
+
+Not measured: the hit, the defeat, and the anchor route.
+
+The staging is sound for the cycle. It passes the options `spawn_bee_1` gives literally (`'C'`,
+`'H'`, `'I'`, `'K'`, `'M'`, `'P'` 60, 60, `'e'` 768, `'n'` 16); the ones the spawner computes
+from the enemy level (`'A'` health and body stats, `'a'` attack records, `'X'`, `'V'`) and the
+spawner bookkeeping (`'G'` script arguments, `'D'` drop) are left at their defaults. Those set
+health, damage and drops, not the behavior timers. The review re-ran it: the dive's motion
+vector grows by 23 a frame for its 9 frames (speed 24 in `Bee_DiveAtPlayer`, less the sine
+table's truncation).
+
+### Sword (`src/monsters/sword/`, `include/monsters/sword/`)
+
+Room scripts create the Sword like other monsters, through the registry (GCL key DB8D,
+`Sword_Create`), but the object is a plain task, not a `RoomActor`: `Sword_Create` (080F752C) allocates one
+`struct SwordTask` (0xDA4 bytes) with four `SwordComponent` swords. Its code is one contiguous
+ROM run, 080F1C08..080F757C. This pass moved the first part into `src/monsters/sword/`.
+* What moved: the tail of the old `ivy.c` (now `sword_task.c`, 080F1C08..080F2700), the
+  `ColorPulse_*` / `PhaseObject_*` files, `child_group.c` (now `sword_child_group.c`) and
+  `ivy_child.c` (now `sword_child.c`).
+* All of it was renamed to `Sword_*`: 69 functions that were `Ivy_*`, `ColorPulse_*`,
+  `PhaseObject_*`, `ChildGroup_*`, `Armor_*`, `SceneActor_*`, `ActorPhase_*`,
+  `TargetMotion_*` and `IvyChild_*`.
+* `ivy.c` now ends at `Ivy_Create`.
+
+`struct PhaseObject` (`include/monsters/sword/phase_object.h`) is still a second view of
+`struct SwordTask` (same 0xDA4 bytes, same offsets). Folding it into `SwordTask` is not done:
+`PhaseObject` splits the members differently (`PhaseEntry`, `PhaseSegment`, `PhaseObjectMode`)
+from `SwordComponent`, so the fold rewrites about 25 units. It is listed for the next Sword pass.
+
+* **State.** `SwordTask.state` (`groupMode.active`) picks `Sword_OnUpdateIdle` (0) or
+  `Sword_UpdateActions` (1), which runs `update` and `secondaryUpdate` (`Sword_DispatchState`).
+  Control flag 0x10 stops the dispatch.
+* **Mode.** `SwordTask.phase` (`groupMode.mode`) is `enum SwordTaskMode`. It is set with each
+  new `update` through `PhaseObject_EnterMode`:
+  * 0 bob, 1 inactive, 2 approach, 3 orbit, 4 land, 5 attack, 7 jitter.
+  * The color pulse (`phaseUpdate`: `Sword_RampColorRed` .. `Sword_FadeRed`) runs alongside.
+
+**Measured (this pass).** `pirate-island-sword` (save 0041), `probemem` on `Sword_UpdateTask`,
+with the player standing still and the health untouched at 1406. The sequence of `update`
+functions, all in state 1:
+
+| Frames | `update` | Mode | Other |
+|---|---|---|---|
+| 32 | `Sword_WaitForTrailingMembers` | 0 | |
+| 259 | `Sword_UpdateTrailingMembers` | 0 | |
+| 150 | `Sword_UpdateTimedOscillation` | 0 | `scatterDelay` 150 |
+| 142 | `Sword_UpdateLandingState` | 4 | |
+| rest of run | `Sword_UpdateAlternatingCallbacks` | 5 | `attackUpdate` = `Sword_UpdateSpinningLungeAttack`; the first component's phase cycles 0, 1, 4 |
+
+Modes 1, 2, 3 and 7, the damage path and the defeat are from the code only (low confidence).

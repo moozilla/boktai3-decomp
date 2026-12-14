@@ -2,7 +2,7 @@
 #include "player/player.h"
 u32 Player_IsActionAllowed(struct Player *p, u32 action)
 {
-    if (p->actionMode <= 1 || p->actionMode == 6) {
+    if (p->actionMode <= 1 || p->actionMode == PLAYER_MODE_SABATA) {
         if (action == 0 || action == 3 || action == 19 || action == 20 || action == 6)
             return 1;
         if (action == 4 && p->actionFourEnabled)

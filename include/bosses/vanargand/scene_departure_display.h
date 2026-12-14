@@ -43,7 +43,7 @@ struct DepartureActor {
     u8 targetEntry[0x10];
     struct PackedContactVector initialPosition;
     struct ScenePoolVec32 position;
-    struct SceneVec screen;
+    struct ContactPosition screen;
     s32 velocity, acceleration, jitter, unknown28C, displacement, targetX, displacementTimer;
     u8 unknown29C[4];
     s32 screenLimit;

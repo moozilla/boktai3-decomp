@@ -50,9 +50,9 @@ u32 Player_ApplyContact(struct Player *p, struct ContactCollider *source,
         p->contactActionTag = 0;
     } else {
         p->contactActionTag = 0xE6;
-        if (p->actionMode == 4 && p->tetherMode == 0xE) {
-            p->actionLatch464 = 1;
-            p->actionLatch465 = 1;
+        if (p->actionMode == 4 && p->state == 0xE) {
+            p->modeChangePending = 1;
+            p->pendingActionMode = 1;
         }
         if (Player_IsInSceneMode(p, 6)) {
             p->sceneMode = 0;
@@ -62,14 +62,14 @@ u32 Player_ApplyContact(struct Player *p, struct ContactCollider *source,
         Player_ApplyLinkedContactResponse(p, source, target);
     }
     if (Player_ReadStatusBits(&source->reactionFlags, 0x10))
-        LinkSession_ClearFirstPlayerKind(&p->position, p->slot);
+        LinkSession_ClearFirstPlayerKind(&p->body.position, p->slot);
     if (Player_IsInSceneMode(p, 3)) {
         target->cost = 0;
         amount = 0;
         if (Player_ReadStatusBits(&source->reactionFlags, 0x40000))
             LinkPlayer_FlushPendingEffects(p);
     } else {
-        if ((Player_IsInSceneMode(p, 5)) || p->tetherMode == 2 || p->actionMode == 4)
+        if ((Player_IsInSceneMode(p, 5)) || p->state == 2 || p->actionMode == 4)
             shift++;
         if (Player_ReadStatusBits(&source->reactionFlags, 4)) {
             if (!(target->costFlags & 2)) {
@@ -98,8 +98,7 @@ u32 Player_ApplyContact(struct Player *p, struct ContactCollider *source,
             a.y = 200;
             v = gSineTable[angle] * 80;
             a.z = SceneVec_TruncateComponent(v);
-            SceneParticle_CreateDefaultPriority((struct ContactPosition *)&p->position, &a, 0, 0,
-                                                1);
+            SceneParticle_CreateDefaultPriority(&p->body.position, &a, 0, 0, 1);
         }
         amount = target->cost;
         amount <<= shift;

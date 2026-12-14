@@ -25,8 +25,8 @@ void PileDriverRig_RandomizeMovement(struct PileDriverRig *rig)
         PARTICLE_RANDOM_READ_SAMPLE(sample, table, *seed);
         rig->speed = (u8)sample + 192;
     }
-    angle = Math_Atan2(gPlayers[0]->position.x - rig->origin.x,
-                       gPlayers[0]->position.z - rig->origin.z);
+    angle = Math_Atan2(gPlayers[0]->body.position.x - rig->origin.x,
+                       gPlayers[0]->body.position.z - rig->origin.z);
     facing = rig->angle >> 4;
     angle -= 256;
     difference = (facing - angle) & 255;

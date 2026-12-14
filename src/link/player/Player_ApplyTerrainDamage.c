@@ -7,7 +7,7 @@
 #include "scene/collision/scene_actor_damage_visibility.h"
 #include "player/terrain_damage.h"
 
-void Player_SetTetherMode(struct Player *, s32, s32);
+void Player_SetState(struct Player *, s32, s32);
 s32 LinkPlayer_BeginTerrainRecovery(struct Player *);
 void SceneHud_SetTimedState(u32, s32, s32, u32, u32, s32);
 
@@ -18,9 +18,9 @@ s32 Player_ApplyTerrainDamage(struct Player *player)
 
     if ((flags & TERRAIN_CELL_BLOCKS_MOVEMENT) && !player->tetherStatusFlags) {
         if (GameState_TestWorldFlags(0x4000))
-            Player_SetTetherMode(player, 0x22, 0);
+            Player_SetState(player, 0x22, 0);
         else
-            Player_SetTetherMode(player, 0x21, 0);
+            Player_SetState(player, 0x21, 0);
         player->pendingDamage = 0;
     } else {
         flashLife = 0;

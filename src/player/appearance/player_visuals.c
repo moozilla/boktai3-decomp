@@ -13,7 +13,7 @@
 s32 Player_GetVisualEffectFlags(struct Player *s)
 {
     s32 result = 0;
-    if (s->actionMode == 2)
+    if (s->actionMode == PLAYER_MODE_SOL_TRANCE)
         return 0;
     if (!GameState_TestWorldFlags(2)) {
         if (s->statusFlags & 16)
@@ -381,15 +381,15 @@ void Player_InitVisualState(struct Player *p)
 }
 
 void EffectGroup_FadeFirstActive(void *);
-void EffectGroup_SpawnPart(void *, s32, struct SceneVec *, struct SceneVec *, struct SceneVec *,
-                           s32, s32);
+void EffectGroup_SpawnPart(void *, s32, struct ContactPosition *, struct ContactPosition *,
+                           struct ContactPosition *, s32, s32);
 
 void SceneActor_StartRandomizedEffect(struct Player *);
 
 void SceneActor_StartRandomizedEffect(struct Player *p)
 {
-    struct SceneVec position, velocity, scale;
-    struct SceneVec *source;
+    struct ContactPosition position, velocity, scale;
+    struct ContactPosition *source;
     const u16 *random;
     if (p->movementModifierKind == 1) {
         EffectGroup_FadeFirstActive(&p->effectGroup);
@@ -439,12 +439,12 @@ void Player_FlushQueuedEffects(struct Player *p)
     }
 }
 
-s32 EffectGroup_Spawn(void *, s32, s32, struct SceneVec *);
+s32 EffectGroup_Spawn(void *, s32, s32, struct ContactPosition *);
 
 // confidence=low: queues a randomized status particle and its sound cue.
 void Player_QueueStatusEffect(struct Player *p, s32 a)
 {
-    struct SceneVec v;
+    struct ContactPosition v;
     if (p->movementModifierActive) {
         if (p->movementModifierKind != a) {
             if (p->movementModifierKind == 3)
@@ -585,7 +585,7 @@ s32 Player_SelectTimedVisualMode(struct Player *p, s32 mode)
 {
     s32 *resource;
     s32 i;
-    if (p->actionMode == 1 || p->actionMode == 2 ||
+    if (p->actionMode == PLAYER_MODE_DARK_TRANCE || p->actionMode == PLAYER_MODE_SOL_TRANCE ||
         Player_TestEquipmentFlag(p, EQUIPMENT_GUARD_STATUS))
         *(s32 *)(p->timedEventSlot * 4 + (u8 *)gGameState + 0x628) = 0;
     {
@@ -612,13 +612,14 @@ s32 Player_SelectTimedVisualMode(struct Player *p, s32 mode)
     for (i = 0; i <= 1; i++) {
         switch (i) {
             case 0:
-                if (p->actionMode == 1 || p->actionMode == 2) {
+                if (p->actionMode == PLAYER_MODE_DARK_TRANCE ||
+                    p->actionMode == PLAYER_MODE_SOL_TRANCE) {
                     p->scriptStatus[0] = 0;
                     p->scriptFlashTimer = 0;
                 } else if (p->scriptStatus[0]) {
                     if (p->kind & 1) {
                         p->scriptStatus[0]--;
-                        if ((p->inputKeys->held & 0xF0) || p->tetherMode == 2)
+                        if ((p->inputKeys->held & 0xF0) || p->state == 2)
                             PaletteLevels_Configure(2, 1, 30, p->effectModes, p->effectCounters,
                                                     p->effectLimits);
                     }
@@ -633,7 +634,8 @@ s32 Player_SelectTimedVisualMode(struct Player *p, s32 mode)
                 }
                 break;
             case 1:
-                if (p->actionMode == 1 || p->actionMode == 2 ||
+                if (p->actionMode == PLAYER_MODE_DARK_TRANCE ||
+                    p->actionMode == PLAYER_MODE_SOL_TRANCE ||
                     Player_TestEquipmentFlag(p, EQUIPMENT_GUARD_STATUS)) {
                     if (p->scriptStatus[i]) {
                         Player_NotifyActionCategories(p);
@@ -767,7 +769,7 @@ void SceneActor_UpdateVisualEffects(struct Player *p)
     mode = Player_SelectTimedVisualMode(p, 0);
     mode = SceneActor_SelectEffectDisplayMode(p, mode);
     mode = Player_SelectFlashingVisualMode(p, mode);
-    if (p->kind == 2 && p->tetherMode != 10 && p->tetherMode != 11)
+    if (p->kind == 2 && p->state != 10 && p->state != 11)
         Player_UpdateAlternateVisualPalette(p, mode);
     else
         Player_UpdateVisualPalette(p, mode);
@@ -780,20 +782,19 @@ void SceneActor_UpdateVisualEffects(struct Player *p)
         void *context = p->directionalEffect;
         Callback_InvokeActor(context, *callback);
     }
-    if (p->kindTwoAttachmentCounter) {
-        if (--p->kindTwoAttachmentCounter == 0)
-            p->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                p->kindTwoAttachment, &p->positionalEffectGroup, p->kindTwoAttachmentDescriptor,
-                127, 0, 0, 0, 80);
+    if (p->scriptedAttachmentCounter) {
+        if (--p->scriptedAttachmentCounter == 0)
+            p->scriptedAttachment = ActorAttachment_UpdateFromDescriptor(
+                p->scriptedAttachment, &p->body, p->scriptedAttachmentDescriptor, 127, 0, 0, 0, 80);
     }
-    if (p->tetherMode == 38 || p->tetherMode == 12) {
-        p->effectPosition.x = p->secondaryAnimation.position.x + p->resetValue6F8;
-        p->effectPosition.y = p->secondaryAnimation.position.y + p->resetValue6FA;
-        p->effectPosition.z = p->secondaryAnimation.position.z + p->resetValue6FC;
+    if (p->state == 38 || p->state == 12) {
+        p->effectPosition.x = p->secondaryAnimation.position.x + p->effectOffsetX;
+        p->effectPosition.y = p->secondaryAnimation.position.y + p->effectOffsetY;
+        p->effectPosition.z = p->secondaryAnimation.position.z + p->effectOffsetZ;
     } else {
-        p->effectPosition.x = p->position.x + p->resetValue6F8;
-        p->effectPosition.y = p->position.y + p->resetValue6FA;
-        p->effectPosition.z = p->position.z + p->resetValue6FC;
+        p->effectPosition.x = p->body.position.x + p->effectOffsetX;
+        p->effectPosition.y = p->body.position.y + p->effectOffsetY;
+        p->effectPosition.z = p->body.position.z + p->effectOffsetZ;
     }
 }
 
@@ -809,10 +810,10 @@ void Player_DestroyEffects(struct Player *p)
 {
     SceneActorEffects_DestroyGroup(&p->effectGroup);
     Shadow_Destroy(p->shadow);
-    Effect_Remove(p->visualEffects748);
-    Effect_Remove(p->visualEffects778);
-    Effect_Remove(p->visualEffects7A0);
-    Effect_Remove(p->visualEffects7D0);
+    Effect_Remove(&p->timedEffect);
+    Effect_Remove(&p->directionalPair[0]);
+    Effect_Remove(&p->directionalPair[1]);
+    Effect_Remove(&p->orbitingEffect);
     ConvergingEffects_RemoveSprites(p);
     DirectionalSpriteEffect_RemoveSprite(p);
 }
@@ -835,9 +836,9 @@ void Player_InitEffects(struct Player *p)
     else
         SceneActorEffects_InitGroup(&p->effectGroup, &p->animation.position, 0, 0, 1);
     p->effectPosition = p->animation.position;
-    p->resetValue6F8 = 0;
-    p->resetValue6FA = 0;
-    p->resetValue6FC = 0;
+    p->effectOffsetX = 0;
+    p->effectOffsetY = 0;
+    p->effectOffsetZ = 0;
     Shadow_Initialize(p->shadow, &p->effectPosition, 0);
     SceneParticlePool_EnsureSingleton();
     if (Player_IsActiveInSceneMode(p, 5)) {
@@ -1271,10 +1272,10 @@ void Player_AccumulateContactCost(void);
 // confidence=low: configures the action collider for the active descriptor or alternate mode.
 void Player_ConfigureActionCollider(struct Player *p)
 {
-    struct SceneVec size, offset;
+    struct ContactPosition size, offset;
     s32 category;
     struct ContactCollider *collider = &p->statModifierContext.attackCollider;
-    if (p->actionMode != 6) {
+    if (p->actionMode != PLAYER_MODE_SABATA) {
         switch (p->statModifierContext.statBOverrideEnabled) {
             case 0:
                 size.x = 90;
@@ -1302,8 +1303,7 @@ void Player_ConfigureActionCollider(struct Player *p)
             default:
                 return;
         }
-        Collider_Init(collider, 0, 0x2101, 0, (u16)(1 << p->movementRequestBlocked), &size,
-                      &offset);
+        Collider_Init(collider, 0, 0x2101, 0, (u16)(1 << p->body.mode), &size, &offset);
         Collider_SetAttackProperties(collider, p->statModifierContext.actionPhase,
                                      p->statModifierContext.actionTimer, category, 0,
                                      p->statModifierContext.contactParameter);
@@ -1315,8 +1315,7 @@ void Player_ConfigureActionCollider(struct Player *p)
         offset.x = 0;
         offset.y = -20;
         offset.z = 0;
-        Collider_Init(collider, 0, 0x2101, 0, (u16)(1 << p->movementRequestBlocked), &size,
-                      &offset);
+        Collider_Init(collider, 0, 0x2101, 0, (u16)(1 << p->body.mode), &size, &offset);
         Collider_SetAttackProperties(collider, 20, 50, 16, 2, 20);
         Collider_SetCallback(collider, 0, p);
     }
@@ -1343,14 +1342,14 @@ void Player_UpdateAttachedAttackCharge(void);
 
 void Player_UpdateWeaponCueCombo(void);
 
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 
 void VariantSprite_SelectAnimation(void *, u32);
 
 void Player_BeginDescriptorAction(struct Player *p, struct PlayerActionEntry *entry)
 {
     struct PlayerActionDescriptor descriptor;
-    if (p->actionMode != 6) {
+    if (p->actionMode != PLAYER_MODE_SABATA) {
         Player_SetWeaponInstance(p, entry);
         if (p->statModifierContext.actionEntry == NULL)
             ItemDescriptor_Reset(&descriptor);
@@ -1371,8 +1370,8 @@ void Player_BeginDescriptorAction(struct Player *p, struct PlayerActionEntry *en
         p->actionCallback = Player_UpdateWeaponCueCombo;
     p->actionResetCounter = 0;
     Player_ConfigureActionCollider(p);
-    if (p->tetherMode == 3)
-        ActorSequence_Begin(p, 0, 0);
+    if (p->state == 3)
+        Player_EnterState(p, 0, 0);
     if (p->statModifierContext.actionKind != 0x30)
         VariantSprite_SelectAnimation(
             p->actionDisplay,
@@ -1398,14 +1397,14 @@ void Player_BeginIndexedAction(struct Player *p, s32 action)
         for (i = 0; i <= 6; i++)
             ClearFlag(p, i);
     }
-    if (p->actionMode != 6)
+    if (p->actionMode != PLAYER_MODE_SABATA)
         descriptor = &gSpecialAttackEntries[index];
     else
         descriptor = &gSpecialAttackEntries[index];
     p->statModifierContext.actionKind = action;
     p->statModifierContext.actionDuration = descriptor->duration;
     p->statModifierContext.statBOverrideEnabled = 4;
-    if (p->actionMode == 6)
+    if (p->actionMode == PLAYER_MODE_SABATA)
         p->actionCallback = Player_UpdateSelectedSpinAttack;
     else if (p->statModifierContext.actionKind == 11)
         p->actionCallback = Player_UpdateSustainedSpinAttack;
@@ -1414,8 +1413,8 @@ void Player_BeginIndexedAction(struct Player *p, s32 action)
     else
         p->actionCallback = Player_UpdateSelectedAttackCharge;
     Player_ConfigureActionCollider(p);
-    if (p->tetherMode == 3)
-        ActorSequence_Begin(p, 0, 0);
+    if (p->state == 3)
+        Player_EnterState(p, 0, 0);
 }
 
 void Player_SetWeaponMode(struct Player *p, u8 v)
@@ -1434,7 +1433,7 @@ void Player_ApplySwordWear(struct Player *p)
     struct ContactCollider *collider;
     struct ContactCollider *hit;
 
-    if (p->actionMode == 6)
+    if (p->actionMode == PLAYER_MODE_SABATA)
         return;
     collider = &p->statModifierContext.attackCollider;
     cost = collider->cost;
@@ -1496,7 +1495,7 @@ void PlayerAction_RefreshFlagState(struct Player *p, struct EquipmentFlagState *
         for (bit = 7; bit <= 67; bit++)
             ClearFlag(p, bit);
     }
-    if (p && (p->actionMode == 6 || p->slot)) {
+    if (p && (p->actionMode == PLAYER_MODE_SABATA || p->slot)) {
         Player_InitVisualResources(p);
         p->savedSpriteResource = -1;
         return;
@@ -1936,36 +1935,36 @@ s32 Player_SelectRequestedActionMode(struct Player *p)
     struct PlayerActionRequest *request = &p->actionRequest;
 
     if (request->kind < 0 || !request->enabled || request->blocked)
-        return p->tetherMode;
-    if (p->tetherMode > 1)
-        return p->tetherMode;
+        return p->state;
+    if (p->state > 1)
+        return p->state;
     switch (request->kind) {
         case 3:
             if (gEngineFlags & 0x1000)
-                return p->tetherMode;
+                return p->state;
             return 19;
         case 2:
             if (p->actionRequestRestricted == 1) {
                 Sound_PlaySong(0x192);
-                return p->tetherMode;
+                return p->state;
             }
             if (gEngineFlags & 0x1000)
-                return p->tetherMode;
+                return p->state;
             return 10;
         case 1:
             if (p->actionRequestRestricted == 1) {
                 Sound_PlaySong(0x192);
-                return p->tetherMode;
+                return p->state;
             }
             if (gEngineFlags & 0x1000)
-                return p->tetherMode;
+                return p->state;
             return 11;
         case 0:
-            if (p->actionMode == 0 || p->actionMode == 6)
+            if (p->actionMode == PLAYER_MODE_NORMAL || p->actionMode == PLAYER_MODE_SABATA)
                 return 2;
-            return p->tetherMode;
+            return p->state;
     }
-    return p->tetherMode;
+    return p->state;
 }
 
 void Player_SetActionRequest(struct Player *p, s32 kind)
@@ -2005,7 +2004,7 @@ void Player_SetActionRequest(struct Player *p, s32 kind)
 
 s32 Player_GetSelectedAbility(struct Player *p)
 {
-    if (p->actionMode != 6)
+    if (p->actionMode != PLAYER_MODE_SABATA)
         return GameState_SelectedEquipmentId(gGameState);
     gPlayerAbilityLatched = 0;
     if (gGameState->abilityVariant == 0)

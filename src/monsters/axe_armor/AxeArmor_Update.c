@@ -49,7 +49,7 @@ s32 AxeArmor_Update(struct AxeArmor *p)
         }
         if (p->health <= 0) {
             struct PackedContactVector spread, velocity;
-            struct SceneVec center;
+            struct ContactPosition center;
             const u16 *table;
             s16 *position;
             s16 *z;
@@ -57,9 +57,9 @@ s32 AxeArmor_Update(struct AxeArmor *p)
             if (p->terrainEnabled)
                 TerrainModifiers_UnregisterCell(p->terrain);
             {
-                struct SceneVec *v = &center;
+                struct ContactPosition *v = &center;
                 position = &p->sprite.position.x;
-                *v = *(struct SceneVec *)position;
+                *v = *(struct ContactPosition *)position;
                 v->y += 200;
             }
             velocity.x = -4;

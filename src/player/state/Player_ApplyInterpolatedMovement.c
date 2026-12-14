@@ -2,16 +2,16 @@
 #include "player/player.h"
 void Sound_PlaySong(u32);
 s32 PlayerContact_ApplySyntheticContact(struct Player *, s32, u32, u32, u32, u32);
-s32 Player_ApplyInterpolatedMovement(struct Player *p, struct SceneVec *position, s32 frame,
+s32 Player_ApplyInterpolatedMovement(struct Player *p, struct ContactPosition *position, s32 frame,
                                      u32 direction, s32 resetValue, s32 parameter, s32 request,
                                      u32 option)
 {
     s32 result;
-    if (p->kind != 1 || p->tetherMode != 0x19)
+    if (p->kind != PLAYER_KIND_CONTROLLED || p->state != 0x19)
         return -1;
     p->actionEighteenParameter = 42;
     p->movementRequestScale = 0x40;
-    p->position = *position;
+    p->body.position = *position;
     direction = ((s32)((direction + 0xE0) & 0xFF) >> 6) * 2 + 1;
     p->facing = direction;
     if (direction > 4) {

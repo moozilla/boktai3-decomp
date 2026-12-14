@@ -53,7 +53,7 @@ void Player_UpdateHalfChargeLinkKind(struct Player *p)
             Player_ProcessCameraDriftInput(p, idx);
             Callback_InvokeActor(p, (void *)gPlayerLinkHalfChargeMovementHandlers[idx]);
             if (p->movementVelocityLocked)
-                *(struct SceneVec *)&p->velocityX = p->lockedVelocity;
+                *(struct ContactPosition *)&p->body.motion.x = p->lockedVelocity;
             Player_ApplySecondaryActionFlags(p);
             if (p->cameraOffsetActive != 0)
                 Player_SmoothCameraAnchor(p);
@@ -62,9 +62,9 @@ void Player_UpdateHalfChargeLinkKind(struct Player *p)
             if (p != NULL && IsScene5(p))
                 break;
             cond = 0;
-            if (!Player_IsFlaggedWithGlobalModifier08(p->movementStatus) && p->tetherMode == 1 &&
-                (p->movementContactFlags & p->tetherMode))
-                cond = (p->facing & p->tetherMode) != 0;
+            if (!Player_IsFlaggedWithGlobalModifier08(p->surface.flags) && p->state == 1 &&
+                (p->surface.blocked & p->state))
+                cond = (p->facing & p->state) != 0;
             if (cond) {
                 struct ContactPosition pt;
                 u32 ang;
@@ -72,11 +72,11 @@ void Player_UpdateHalfChargeLinkKind(struct Player *p)
                 u32 flags;
                 if (++p->unk4A6 != 5)
                     break;
-                pt = *(struct ContactPosition *)&p->position;
+                pt = p->body.position;
                 ang = ((p->facing + 5) & 7) << 5;
                 pt.x += Scale(gSineTable[(ang + 0x40) & 0xff] * 0x32);
                 pt.z += Scale(gSineTable[ang] * 0x32);
-                if (Terrain_SampleHeight(&pt) < (u32)(p->position.y + 0xc8))
+                if (Terrain_SampleHeight(&pt) < (u32)(p->body.position.y + 0xc8))
                     break;
                 cell = cellProps(Terrain_GetCellIndex(&pt));
                 flags = ((struct TerrainCell *)cell)->flags;
@@ -85,8 +85,8 @@ void Player_UpdateHalfChargeLinkKind(struct Player *p)
                     break;
                 p->coordinateAxis = p->facing;
                 p->actionFourEnabled = flags;
-                p->tetherMode = 4;
-                p->tetherPhase = flags;
+                p->state = 4;
+                p->statePhase = flags;
             } else {
                 p->unk4A6 = cond;
             }
@@ -94,8 +94,8 @@ void Player_UpdateHalfChargeLinkKind(struct Player *p)
         }
         case 8:
             Player_SetSecondaryActionFlags(p, 8);
-            if (p->tetherMode == 0x21) {
-                idx = p->tetherMode;
+            if (p->state == 0x21) {
+                idx = p->state;
             } else {
                 u32 special = p->contactSpecial;
                 idx = 0x1f;

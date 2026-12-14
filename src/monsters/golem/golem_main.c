@@ -432,10 +432,10 @@ void Golem_UpdateAttackProperties(struct ChaseActor *actor)
         c->contactFlags = 0x20;
         c->flags = 0x2001;
         {
-            u16 power = actor->base.attacks.first[2];
-            u16 response = actor->base.attacks.second[2];
-            u32 reaction = actor->base.attacks.flags[2] | 0x200004;
-            u16 value = actor->base.attacks.parameter[2];
+            u16 power = actor->base.attacks.power[2];
+            u16 response = actor->base.attacks.knockback[2];
+            u32 reaction = actor->base.attacks.attributes[2] | 0x200004;
+            u16 value = actor->base.attacks.invincibilityFrames[2];
             Collider_SetAttackProperties(c, power, response, 0, reaction, value);
         }
         SceneActorChase_SetReactionFlags(actor, 0x4000);
@@ -453,8 +453,8 @@ void Golem_UpdateAttackProperties(struct ChaseActor *actor)
             scale = 20;
         else if (scale < 10)
             scale = 10;
-        power = Div(actor->base.attacks.first[1] * scale, 10);
-        response = Div(actor->base.attacks.second[1] * (scale >> 1), 10);
+        power = Div(actor->base.attacks.power[1] * scale, 10);
+        response = Div(actor->base.attacks.knockback[1] * (scale >> 1), 10);
         c = &actor->base.colliderB;
         {
             u32 flags = 0x2301;
@@ -462,8 +462,8 @@ void Golem_UpdateAttackProperties(struct ChaseActor *actor)
             c->contactFlags = 0;
         }
         {
-            u32 reaction = actor->base.attacks.flags[1] | 0x40000;
-            u16 value = actor->base.attacks.parameter[1];
+            u32 reaction = actor->base.attacks.attributes[1] | 0x40000;
+            u16 value = actor->base.attacks.invincibilityFrames[1];
             Collider_SetAttackProperties(c, power, response, 0x400, reaction, value);
         }
         MotionTarget_SetFlag(&group->motionTarget, MOTION_TARGET_UNAVAILABLE);
@@ -473,10 +473,10 @@ void Golem_UpdateAttackProperties(struct ChaseActor *actor)
         c->flags = 0x2001;
         c->contactFlags = 0x10;
         {
-            u16 power = actor->base.attacks.first[0];
-            u16 response = actor->base.attacks.second[0];
-            u32 reaction = actor->base.attacks.flags[0];
-            u16 value = actor->base.attacks.parameter[0];
+            u16 power = actor->base.attacks.power[0];
+            u16 response = actor->base.attacks.knockback[0];
+            u32 reaction = actor->base.attacks.attributes[0];
+            u16 value = actor->base.attacks.invincibilityFrames[0];
             Collider_SetAttackProperties(c, power, response, 0, reaction, value);
         }
         return;
@@ -1443,7 +1443,7 @@ void Golem_UpdateSlideToStop(struct ChaseActor *actor)
     }
 }
 
-/* Sibling of Bat_ResumeSavedTarget (Bat_ResumeSavedTarget): after 60 frames it either resumes group
+/* Sibling of Ghoul_ReturnToRoute (Ghoul_ReturnToRoute): after 60 frames it either resumes group
  * +0x48 (kind 0x1A, flag 0x80 set) or goes idle (kind 0x10) and routes to group +0x58;
  * before that it rewinds a mode-2 animation. */
 

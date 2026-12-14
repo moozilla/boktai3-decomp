@@ -86,7 +86,7 @@ void Vanargand_UpdateDash(struct VanargandPairAttack *p)
         case 1:
             if (p->base.reactionTimer == 0) {
                 void *track = &p->track;
-                struct SceneVec *target = p->base.playerPositions[0];
+                struct ContactPosition *target = p->base.playerPositions[0];
                 struct Vector center;
                 struct Vector destination;
                 s32 dx;

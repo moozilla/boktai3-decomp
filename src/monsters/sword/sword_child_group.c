@@ -1,0 +1,515 @@
+#include "global.h"
+#include "engine/engine.h"
+#include "engine/ram.h"
+#include "engine/engine_globals.h"
+#include "monsters/sword/phase_object.h"
+#include "ui/hud/damage_number_display.h"
+#include "ui/pause/scene_hud_display.h"
+#include "monsters/scene_actor_init_primitives.h"
+#include "engine/math/math_shift.h"
+
+s32 Callback_InvokeActor(void *, void *);
+
+struct SwordGroup;
+void Sword_LaunchNextInactiveMember(struct SwordGroup *);
+
+/* Twin of Sword_BeginNearApproach: after two approaches, restart the
+   timer and hand over to Sword_LaunchNextInactiveMember. */
+
+void Sword_AdvanceLaunchCycle(struct PhaseObject *p)
+{
+    if (p->phaseUpdate && (u8)Callback_InvokeActor(p, p->phaseUpdate))
+        p->actionCompletions++;
+    if (p->actionCompletions > 1) {
+        p->actionCompletions = 0;
+        p->launchDelay = p->launchInterval;
+        p->launchUpdate = Sword_LaunchNextInactiveMember;
+    }
+}
+
+struct SwordChild {
+    u8 pad0[0x29];
+    struct PhaseObjectMode mode;
+    u8 pad30[0x74 - 0x30];
+    void (*update)(void);
+    u8 pad78[0x194 - 0x78];
+};
+
+struct SwordGroup {
+    u8 unknown0[0x8D];
+    struct PhaseObjectMode groupMode;
+    u8 unknown94[0x5AC - 0x94];
+    struct SwordChild children[3];
+    u8 padA68[0xB4C - 0xA68];
+    u16 launchDelay, delay;
+    u8 unknownB50[0xCC8 - 0xB50];
+    void (*update)(struct PhaseObject *);
+    u8 unknownCCC[0xCE4 - 0xCCC];
+    void (*callback)(struct SwordGroup *);
+    u8 unknownCE8[0xD28 - 0xCE8];
+    u16 timer;
+    u8 unknownD2A[2];
+    u8 count;
+};
+
+void Sword_BeginRestOrbit(void);
+
+void Sword_WaitForInactiveMembers(struct SwordGroup *);
+
+// confidence=low: launches the next resting sword every launchDelay frames; once all are out,
+
+// waits for them to finish.
+
+static inline void SwordChild_Activate(struct SwordChild *child, u8 active)
+{
+    child->mode.active = active;
+    child->mode.mode = 0;
+    child->mode.flags = active | child->mode.flags;
+}
+
+void Sword_LaunchNextInactiveMember(struct SwordGroup *p)
+{
+    s32 i;
+    u32 stride;
+    if (p->delay) {
+        p->delay--;
+        return;
+    }
+    i = 0;
+    if (i < p->count) {
+        stride = sizeof(struct SwordChild);
+        for (; i < p->count; i++) {
+            if (p->children[i].mode.active == 0) {
+                u32 address = i * stride;
+                void (**callback)(void);
+                u32 offset;
+                address += (u32)p;
+                address += (u32) & ((struct SwordGroup *)0)->children;
+                SwordChild_Activate(((struct SwordChild *)address), 1);
+                offset = i * stride;
+                callback = &p->children[0].update;
+                callback = (void *)((u8 *)callback + offset);
+                *callback = Sword_BeginRestOrbit;
+                p->delay = p->launchDelay;
+                return;
+            }
+        }
+    }
+
+    p->callback = Sword_WaitForInactiveMembers;
+}
+
+void Sword_BeginInactiveState(struct PhaseObject *);
+
+void Sword_WaitForInactiveMembers(struct SwordGroup *p)
+{
+    s32 active = 0;
+    s32 i;
+
+    for (i = 0; i < p->count; i++) {
+        if (p->children[i].mode.active)
+            active++;
+    }
+    if (active == 0) {
+        PhaseObject_EnterMode((struct PhaseObject *)p, 1, SWORD_MODE_INACTIVE);
+        p->update = Sword_BeginInactiveState;
+    } else if (active < p->count) {
+        if (++p->timer <= 7)
+            p->callback = Sword_WaitForInactiveMembers;
+    }
+}
+
+struct DamageChildGroup {
+    u8 pad0[0x7E];
+    s16 field7E;
+    u8 pad80[0xB04];
+    struct ContactPosition position;
+    u8 unknownB8C[4];
+    u8 padB90[0xE0];
+    struct DamageNumberSource display;
+    u8 unknownSource[0xEC - sizeof(struct DamageNumberSource)];
+    s16 fieldD5C;
+    u8 fieldD5E;
+    u8 padD5F[0x19];
+    u16 damage;
+    u8 padD7A[2];
+    u16 fieldD7C;
+    u8 padD7E[8];
+    s16 fieldD86;
+};
+
+void Sword_ShowDamageNumber(struct DamageChildGroup *p, u32 flags, s32 mode)
+{
+    struct ContactPosition offset;
+    SceneHud_SetTimedState(p->fieldD7C, p->field7E, p->fieldD5C, p->fieldD5E, (flags >> 2) & 1,
+                           p->fieldD86);
+    ZeroFill8(&offset);
+    offset.y = -120;
+    DamageNumberDisplay_Show(&p->display, p->damage, mode, &p->position, &offset, 1);
+    p->damage = 0;
+}
+
+struct IvyPaletteBuffers {
+    u8 unknown0[0xB0C];
+    u16 blended[16];
+    u16 source[16];
+    u8 unknownB4C[0xBA0 - 0xB4C];
+    u16 *sourcePalette;
+};
+
+void Sword_InitPaletteBuffers(struct IvyPaletteBuffers *p)
+{
+    s32 i;
+    const u16 *palette = p->sourcePalette;
+    for (i = 0; i < 16; i++) {
+        p->blended[i] = 0;
+        p->source[i] = palette[i];
+    }
+}
+
+void Sword_SetSegmentFlags(struct PhaseObject *p, u32 v)
+{
+    s32 i;
+
+    for (i = 3; i >= 0; i--)
+        p->segments[i].property = v;
+}
+
+void Sword_SetSegmentProperties(struct PhaseObject *object, u32 b, s32 a)
+{
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        object->segments[i].halfword = a;
+        object->segments[i].property = b;
+    }
+}
+
+s32 Script_GetValue(void);
+
+void Sword_ReadChildScriptParameters(struct PhaseObject *p)
+{
+    if (Script_SeekToKeyword('P')) {
+        p->launchInterval = MonsterInit_ReadWord(60);
+        p->memberCount = MonsterInit_ReadWord(2);
+        p->countdownLimit = MonsterInit_ReadWord(80);
+        p->countdownStep = MonsterInit_ReadWord(1);
+    } else {
+        p->launchInterval = 60;
+        p->memberCount = 2;
+        p->countdownLimit = 80;
+        p->countdownStep = 1;
+    }
+}
+
+void Sword_UpdateTransitionJitter(struct PhaseObject *);
+
+void Sword_UpdateLandingState(struct PhaseObject *);
+
+s32 Sword_ProcessChildEvent(struct ContactCollider *collider, s32 kind, s32 damage)
+{
+    struct PhaseObject *p = collider->owner;
+    if (!p || p->health <= 0)
+        return 0;
+    switch (kind) {
+        case 0:
+            collider->responseParameter = 0;
+            p->hitFrames = 10;
+            if (damage) {
+                p->damage = damage;
+                p->damageKind = 1;
+                p->hitResponseD68 = 1;
+                p->hitResponseD64 = 0;
+                p->hitResponseD60 = 0;
+                p->flashTimer = 8;
+                AnimData_SelectPaletteBank(p->damageAnimation, p->damagePalette);
+            } else {
+                p->damage = 0;
+                p->damageKind = 0;
+                p->hitResponseD68 = 0;
+                p->hitResponseD64 = 0;
+                p->hitResponseD60 = 0;
+                p->update = Sword_UpdateTransitionJitter;
+                PhaseObject_EnterMode(p, 1, SWORD_MODE_JITTER);
+            }
+            break;
+        case 1:
+            p->actionCompletions = 0;
+            p->update = Sword_UpdateLandingState;
+            p->position = p->previousPosition;
+            PhaseObject_EnterMode(p, 1, SWORD_MODE_LAND);
+            break;
+    }
+    return 1;
+}
+
+void Sword_UnpackColor();
+
+void Sword_UpdateBobbing();
+
+void Sword_WaitForPrimaryActionCompletion();
+
+void Sword_UpdateTimedOscillation(struct PhaseObject *p)
+{
+    if (PhaseObject_TakeEntry(p, 1)) {
+        p->scatterDelay = 150;
+        p->phaseUpdate = Sword_UnpackColor;
+    }
+    Sword_UpdateBobbing(p);
+    if (--p->scatterDelay == 0) {
+        PhaseObject_EnterMode(p, 1, SWORD_MODE_LAND);
+        p->update = Sword_UpdateLandingState;
+        p->transition = Sword_WaitForPrimaryActionCompletion;
+    }
+}
+
+void Sword_InitColorTransition();
+
+static inline u32 ChildGroup_RandomValue(void)
+{
+    const u16 *table = gRandomTable;
+    gRandomIndex = (gRandomIndex + 1) & 1023;
+    return table[gRandomIndex];
+}
+
+void Sword_UpdateTransitionJitter(struct PhaseObject *p)
+{
+    s32 i;
+
+    // confidence=low: per-frame update of the child group: resets kid flags, snapshots
+    // position, cycles the random table into the position, then runs the callback.
+    if (PhaseObject_TakeEntry(p, 1)) {
+        p->start.x = p->position.x;
+        p->start.y = p->position.y;
+        p->start.z = p->position.z;
+        p->goal.x = p->target->position.x;
+        p->goal.y = 0x15E + p->target->position.y;
+        p->goal.z = p->target->position.z;
+        p->delta.x = p->goal.x - p->position.x;
+        p->delta.y = p->goal.y - p->position.y;
+        p->delta.z = p->goal.z - p->position.z;
+        for (i = 0; i < 4; i++) {
+            p->entries[i].phase = 0x80;
+            p->entries[i].flags |= 1;
+        }
+        p->turnSpeed = 0;
+        p->turnFrames = 0;
+        p->previousPosition = p->position;
+        p->phaseUpdate = Sword_InitColorTransition;
+        p->actionCompletions = 0;
+    }
+    if (p->hitFrames > 0) {
+        p->position.x = p->previousPosition.x + (ChildGroup_RandomValue() & 31) - 15;
+        p->position.y = p->previousPosition.y + (ChildGroup_RandomValue() & 31) - 15;
+        p->position.z = p->previousPosition.z + (ChildGroup_RandomValue() & 31) - 15;
+        p->hitFrames--;
+    }
+    p->pulseTimer = 0;
+    if (p->phaseUpdate) {
+        Callback_InvokeActor(p, p->phaseUpdate);
+    }
+}
+
+void Sword_WaitForRetarget(struct PhaseObject *);
+
+void Sword_BeginInactiveState(struct PhaseObject *p)
+{
+    if (PhaseObject_TakeEntry(p, 1)) {
+        p->scatterDelay = 100;
+        p->retarget = Sword_WaitForRetarget;
+        p->phaseUpdate = Sword_UnpackColor;
+    }
+    Sword_UpdateBobbing(p);
+    if (p->retarget)
+        Callback_InvokeActor(p, p->retarget);
+}
+
+void Sword_UpdateTrailingMembers(struct PhaseObject *);
+
+/* After 30 frames, queue the trailing state. */
+
+void Sword_WaitForTrailingMembers(struct PhaseObject *p)
+{
+    if ((s32)p->frame > 30) {
+        p->update = Sword_UpdateTrailingMembers;
+        PhaseObject_SetFlags(1, p);
+    }
+}
+
+void Sound_PlaySong(u32);
+
+void Sword_UpdateTrailingMembers(struct PhaseObject *p)
+{
+    s32 i;
+    if (PhaseObject_TakeEntry(p, 1)) {
+        for (i = 0; i < 4; i++) {
+            p->entries[i].presentation.x = p->position.x;
+            p->entries[i].presentation.y = p->position.y;
+            p->entries[i].presentation.z = p->position.z;
+            p->entries[i].phase = p->rotation;
+        }
+
+        for (i = 0; i < 4; i++)
+            p->entries[i].flags &= ~1;
+
+        p->transition = Sword_WaitForPrimaryActionCompletion;
+        p->turnFrames = 0;
+        p->turnSpeed = 0;
+        p->rotationTimer = 0;
+        p->phaseUpdate = Sword_InitColorTransition;
+        p->actionCompletions = 0;
+        Sound_PlaySong(0x16F);
+    }
+    if (p->transition)
+        Callback_InvokeActor(p, p->transition);
+    if (p->frame & 1) {
+        for (i = 3; i > 0; i--) {
+            p->entries[i].presentation.x = p->entries[i - 1].presentation.x;
+            p->entries[i].presentation.y = p->entries[i - 1].presentation.y;
+            p->entries[i].presentation.z = p->entries[i - 1].presentation.z;
+            p->entries[i].phase = p->entries[i - 1].phase;
+        }
+        p->entries[0].presentation.x = p->position.x;
+        p->entries[0].presentation.y = p->position.y;
+        p->entries[0].presentation.z = p->position.z;
+        p->entries[0].phase = p->rotation;
+    }
+}
+
+void Sword_WaitForSecondaryActionCompletion(struct PhaseObject *);
+
+s32 Div(s32, s32);
+
+void Sword_UpdateOrbitingMembers(struct PhaseObject *p)
+{
+    int i;
+    if (PhaseObject_TakeEntry(p, 1)) {
+        for (i = 0; i < p->memberCount; i++) {
+            p->entries[i].presentation.x = p->position.x;
+            p->entries[i].presentation.y = p->position.y;
+            p->entries[i].presentation.z = p->position.z;
+            p->entries[i].phase = p->rotation;
+            p->entries[i].flags &= ~1;
+            p->orbitAngles[i] = Div(0x100, p->memberCount) * i;
+        }
+        p->countdown = 0;
+        p->targetAngle = 0;
+        p->turnSpeed = 5;
+        p->orbitFrames = 0;
+        for (i = 0; i < p->memberCount; i++) {
+            p->memberCollidersA[i].flags &= ~4;
+            p->memberCollidersB[i].flags &= ~4;
+        }
+        p->secondaryTransition = Sword_WaitForSecondaryActionCompletion;
+        p->phaseUpdate = Sword_InitColorTransition;
+        p->actionCompletions = 0;
+        Sound_PlaySong(0x16F);
+    }
+    Sword_UpdateBobbing(p);
+    i = 0;
+    if (i < p->memberCount) {
+        s32 *radius = &p->countdown;
+        const s16 *cosT = gSineTable;
+        const s16 *sinT = cosT;
+        s32 *a = p->orbitAngles;
+        do {
+            p->entries[i].presentation.x =
+                p->position.x + Math_ShiftTowardZero(cosT[(*a + 64) & 255] * *radius, 10);
+            p->entries[i].presentation.y = p->position.y;
+            p->entries[i].presentation.z =
+                p->position.z + Math_ShiftTowardZero(sinT[*a & 255] * *radius, 10);
+            *a += p->turnSpeed;
+            if (*a > 255) {
+                if (p->orbitFrames > 0x46)
+                    Sound_PlaySong(0x169);
+                *a -= 255;
+            }
+            a++;
+            i++;
+        } while (i < p->memberCount);
+    }
+    if (p->secondaryTransition)
+        Callback_InvokeActor(p, p->secondaryTransition);
+    p->orbitFrames++;
+}
+
+s32 Terrain_GetHeightAt(void *);
+
+void Sword_QueueScatterAfterActions(struct PhaseObject *);
+
+void Sword_UpdateLandingState(struct PhaseObject *p)
+{
+    if (PhaseObject_TakeEntry(p, 1)) {
+        int i;
+        p->drawableFlags |= 1;
+        p->colliderA.flags |= 4;
+        p->colliderB.flags |= 4;
+        for (i = 0; i < 4; i++) {
+            p->entries[i].presentation.x = p->position.x;
+            p->entries[i].presentation.y = p->position.y;
+            p->entries[i].presentation.z = p->position.z;
+            p->entries[i].phase = p->rotation;
+            p->entries[i].flags &= ~1;
+            p->memberCollidersA[i].flags |= 4;
+            p->memberCollidersB[i].flags |= 4;
+            p->landingHeight = (u16)Terrain_GetHeightAt(&p->position);
+        }
+        p->offsetX = 0;
+        p->offsetZ = 0;
+        p->scatterStepX = -7;
+        p->scatterStepZ = -7;
+        p->scatterTransition = Sword_QueueScatterAfterActions;
+        p->phaseUpdate = Sword_InitColorTransition;
+        p->actionCompletions = 0;
+        Sound_PlaySong(0x16F);
+    }
+    if (p->scatterTransition)
+        Callback_InvokeActor(p, p->scatterTransition);
+}
+
+void Sword_UpdateSpinningLungeAttack(struct PhaseObject *);
+
+void Sword_UpdateThrustAttack(struct PhaseObject *);
+
+void Sword_UpdateWaveAttack(struct PhaseObject *);
+
+void Sword_UpdateAlternatingCallbacks(struct PhaseObject *p)
+{
+    u32 index;
+    if (PhaseObject_TakeEntry(p, 1)) {
+        p->launchFrames = 0;
+        index = (gRandomIndex + 1) & 1023;
+        gRandomIndex = index;
+        p->attackHeading = ((const u16 *)RANDOM_TABLE_ADDR)[index];
+        p->launchUpdate = Sword_AdvanceLaunchCycle;
+        p->attackFrames = 0;
+        switch (p->attackMode) {
+            case 0:
+                p->attackUpdate = Sword_UpdateSpinningLungeAttack;
+                break;
+            case 1:
+                p->attackUpdate = Sword_UpdateThrustAttack;
+                break;
+        }
+        Sound_PlaySong(0x16F);
+    }
+    Sword_UpdateBobbing(p);
+    if (p->launchUpdate) {
+        Callback_InvokeActor(p, p->launchUpdate);
+    }
+    if ((++p->attackFrames & 0x3FF) == 0) {
+        p->attackFrames = 0;
+        switch (p->attackMode) {
+            case 0:
+                p->attackUpdate = Sword_UpdateSpinningLungeAttack;
+                break;
+            case 1:
+                if (p->attackUpdate == Sword_UpdateWaveAttack) {
+                    p->attackUpdate = Sword_UpdateThrustAttack;
+                } else if (p->attackUpdate == Sword_UpdateThrustAttack) {
+                    p->attackUpdate = Sword_UpdateWaveAttack;
+                }
+                break;
+        }
+    }
+}

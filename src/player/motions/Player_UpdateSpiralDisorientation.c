@@ -11,12 +11,12 @@ void Player_NotifyActionCategories(struct Player *);
 void SpiralTrail_CreateWithParticles(struct Player *, s32, s32, s32, s32);
 void Player_AddControlFlags(struct Player *, u32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void Player_UpdateFacingSide(struct Player *);
 void Sound_PlaySong(u32);
 void Player_UpdateSpiralDisorientation(struct Player *p)
 {
-    if (Player_ConsumeStateEntry(p) || !p->tetherFrame) {
+    if (Player_ConsumeStateEntry(p) || !p->stateFrame) {
         if (p->side)
             p->facing = 7 - p->heading * 2;
         else
@@ -28,7 +28,7 @@ void Player_UpdateSpiralDisorientation(struct Player *p)
         SpiralTrail_CreateWithParticles(p, 1, 0, 32, 56);
     }
     Player_AddStatusFlags(p, 0x100000);
-    if ((p->tetherFrame & 7) < 7 - (p->tetherFrame >> 2)) {
+    if ((p->stateFrame & 7) < 7 - (p->stateFrame >> 2)) {
         if (p->facing > 3) {
             p->heading = (7 - p->facing) >> 1;
             p->side = 1;
@@ -37,7 +37,7 @@ void Player_UpdateSpiralDisorientation(struct Player *p)
             p->side = 0;
         }
     } else {
-        Player_AddControlFlags(p, 0x41);
+        Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_SHOW_SECONDARY);
         p->animation.position = PlayerCue_Coordinates(p)->position;
         if (p->facing > 4) {
             p->heading = 8 - p->facing;
@@ -56,10 +56,10 @@ void Player_UpdateSpiralDisorientation(struct Player *p)
     p->actionEighteenParameter = 0x2DD;
     if ((p->actionEighteenDuration += 3) > 32)
         p->actionEighteenDuration = 32;
-    if (++p->tetherFrame > 31) {
-        p->actionLatch464 = 1;
-        p->actionLatch465 = 1;
+    if (++p->stateFrame > 31) {
+        p->modeChangePending = 1;
+        p->pendingActionMode = 1;
         Player_UpdateFacingSide(p);
-        ActorSequence_Begin(p, 0, 0);
+        Player_EnterState(p, 0, 0);
     }
 }

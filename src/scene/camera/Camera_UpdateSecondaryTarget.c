@@ -29,9 +29,9 @@ void Camera_UpdateSecondaryTarget(struct SceneCameraController *camera)
                 if (link) {
                     s16 index = link->localPlayer;
                     if (index >= 0 && gPlayers[index]) {
-                        camera->saved.x = gPlayers[index]->position.x;
-                        camera->saved.y = gPlayers[index]->position.y + 150;
-                        camera->saved.z = gPlayers[index]->position.z;
+                        camera->saved.x = gPlayers[index]->body.position.x;
+                        camera->saved.y = gPlayers[index]->body.position.y + 150;
+                        camera->saved.z = gPlayers[index]->body.position.z;
                     }
                 }
             } else {

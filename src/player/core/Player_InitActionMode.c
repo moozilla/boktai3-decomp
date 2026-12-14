@@ -19,23 +19,23 @@ static void (*sPlayerActionModeUpdates[])(struct Player *) = {
 };
 
 void Player_UpdateLinkModeMovement(struct Player *);
-void ActorSequence_Begin(struct Player *, u32, u32);
+void Player_EnterState(struct Player *, u32, u32);
 void Player_ClearDirectionHistory(struct Player *);
 
 s32 Player_InitActionMode(struct Player *p)
 {
     s32 i;
 
-    p->kind = 1;
-    p->statGaugeFull = 0;
+    p->kind = PLAYER_KIND_CONTROLLED;
+    p->tranceUnlimited = 0;
     if (Script_SeekToKeyword('k')) {
         p->actionMode = Script_GetValue();
-        if (p->actionMode == 1 || p->actionMode == 2)
-            p->statGaugeFull = 1;
+        if (p->actionMode == PLAYER_MODE_DARK_TRANCE || p->actionMode == PLAYER_MODE_SOL_TRANCE)
+            p->tranceUnlimited = 1;
     } else {
         p->actionMode = gGameState->form;
     }
-    if (p->actionMode == 6)
+    if (p->actionMode == PLAYER_MODE_SABATA)
         p->timedEventSlot = 1;
     else
         p->timedEventSlot = 0;
@@ -47,8 +47,8 @@ s32 Player_InitActionMode(struct Player *p)
     } else {
         p->updateCallback = sPlayerActionModeUpdates[p->actionMode];
     }
-    p->unk45C = 1;
-    ActorSequence_Begin(p, 0, 0);
+    p->stateEntered = 1;
+    Player_EnterState(p, 0, 0);
     p->pendingCallback = NULL;
     p->inputKeys = &gPadState[p->slot];
     Player_ClearDirectionHistory(p);
@@ -69,7 +69,7 @@ s32 Player_InitActionMode(struct Player *p)
     p->catalogSavedOption = gGameState->values08[4];
     if (p->scriptStatus[1] != 0)
         p->catalogSavedOption = gPlayerSavedMenuOption;
-    p->actionLatch464 = 0;
+    p->modeChangePending = 0;
     p->contactThresholdReady = 0;
     p->unk432[1] = 0;
     p->historyDirectionMode = 0;

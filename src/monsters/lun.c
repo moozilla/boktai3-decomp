@@ -127,7 +127,7 @@ void Lun_TryLatchOnPlayer(void *unused, struct ContactCollider *other, void *obj
     actor = object;
     if (SceneActor_ActionsBlocked(actor))
         return;
-    height = actor->base.body.position.y - gPlayers[0]->position.y;
+    height = actor->base.body.position.y - gPlayers[0]->body.position.y;
     if ((Lun_IsPlayerLow()) || gPlayers[0]->actionMode == 4) {
         gap = LUN_HOVER_HEIGHT_LOW;
     } else {
@@ -197,13 +197,13 @@ void Lun_UpdateLatched(struct ChaseActor *actor)
     if (Mod(actor->base.frameCounter, lun->drainPeriod) == 0) {
         u32 variant = actor->base.paletteOffset;
         if (variant == LUN_VARIANT_KLOROFOLUN) {
-            u32 first = actor->base.attacks.first[0];
-            u32 second = actor->base.attacks.second[0];
-            u32 flags = actor->base.attacks.flags[0];
+            u32 first = actor->base.attacks.power[0];
+            u32 second = actor->base.attacks.knockback[0];
+            u32 flags = actor->base.attacks.attributes[0];
             PlayerContact_ApplySyntheticContact(gPlayers[0], first, second, 0, variant, flags);
         } else {
             {
-                u32 increment = actor->base.attacks.first[0];
+                u32 increment = actor->base.attacks.power[0];
                 lun->effectBuildup += increment;
             }
             if (lun->effectBuildup > 100) {
@@ -431,7 +431,7 @@ void Lun_RecoverFromHit(struct ChaseActor *actor, s32 frame)
         if (lun->chaseTimer) {
             SceneActorChase_SetMotionFlags(actor, 0x100);
             lun->chaseTimer = lun->chaseDuration;
-            Lun_BeginCurveTo(actor, &gPlayers[0]->position);
+            Lun_BeginCurveTo(actor, &gPlayers[0]->body.position);
             SceneActorChase_SetPhase(actor, 2, LUN_BEHAVIOR_CHASE);
         } else {
             SceneActorChase_SetControl(actor, Lun_UpdateAlertPose, LUN_CONTROL_ALERT);
@@ -513,7 +513,7 @@ void Lun_UpdateHitKnockback(struct ChaseActor *actor, s32 frame)
                 Lun_SetMotionFlags(
                     0x100, (struct SceneActorReactionMotionFlags *)&actor->base.motionFlags);
                 lun->chaseTimer = lun->chaseDuration;
-                Lun_BeginCurveTo(actor, &gPlayers[0]->position);
+                Lun_BeginCurveTo(actor, &gPlayers[0]->body.position);
                 MonsterInit_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, LUN_BEHAVIOR_CHASE);
                 Lun_ResumeHover(actor);
             } else {
@@ -573,7 +573,7 @@ void Lun_UpdateDefeat(struct ChaseActor *actor)
             Bestiary_UnlockEntry(
                 Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-        MonsterInit_SetState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, 2);
+        MonsterInit_SetState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, SCENE_ACTOR_WITHDRAWN_HIDE_OFFSCREEN);
     }
 }
 
@@ -1360,10 +1360,10 @@ void Lun_ChasePlayer(struct ChaseActor *actor)
     Lun_UpdateRouteAnimationScale(actor);
     Lun_UpdateSway(actor);
     if (Lun_ApproachCurvePoint(actor, &lun->curveSubject, speed) && Lun_StepCurve(actor)) {
-        Lun_SetCurveEndpoints(actor, &gPlayers[0]->position);
+        Lun_SetCurveEndpoints(actor, &gPlayers[0]->body.position);
         Lun_StepCurve(actor);
         SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, LUN_ACTION_TURN);
-        Chase_Delta(&delta, &actor->base.body.position, &gPlayers[0]->position);
+        Chase_Delta(&delta, &actor->base.body.position, &gPlayers[0]->body.position);
         actor->base.nextDirection = Math_Atan2(delta.x, delta.z);
     }
     actor->base.stateTimer++;
@@ -1377,13 +1377,13 @@ void Lun_RideOnPlayer(struct ChaseActor *actor)
     struct ContactPosition delta;
     if (TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, Lun_UpdateLatched, LUN_CONTROL_LATCHED);
-        lun->curveStart.player = gPlayers[0]->position;
+        lun->curveStart.player = gPlayers[0]->body.position;
         Lun_StopChase(actor);
     }
-    Chase_Delta(&delta, &lun->curveStart.route, (void *)&gPlayers[0]->position);
+    Chase_Delta(&delta, &lun->curveStart.route, (void *)&gPlayers[0]->body.position);
     actor->base.body.motion.x += delta.x;
     actor->base.body.motion.z += delta.z;
-    lun->curveStart.player = gPlayers[0]->position;
+    lun->curveStart.player = gPlayers[0]->body.position;
     if (actor->base.stepDone) {
         SceneActorChase_SetBehavior(actor, LUN_ACTION_THROWN);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
@@ -1419,7 +1419,7 @@ void Lun_AlertStartChase(struct ChaseActor *actor)
         lun->chaseTimer = lun->chaseDuration;
     }
     if (actor->base.stepDone)
-        Lun_BeginCurveTo(actor, &gPlayers[0]->position);
+        Lun_BeginCurveTo(actor, &gPlayers[0]->body.position);
     else
         actor->base.stateTimer++;
 }
@@ -1692,11 +1692,11 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *actor)
 
     if (Script_SeekToKeyword('A')) {
         actor->base.defaultHealth = MonsterInit_ReadHalfword(0);
-        actor->base.field9E = MonsterInit_ReadByte(0);
+        actor->base.bodyPower = MonsterInit_ReadByte(0);
         actor->base.defense = MonsterInit_ReadByte(0);
         actor->base.contactReward = MonsterInit_ReadByte(0);
-        actor->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        actor->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        actor->base.bodyAttributes = MonsterInit_ReadHalfword(0);
+        actor->base.bodyWeakness = MonsterInit_ReadHalfword(0);
     }
 
     initialHealth = MonsterInit_GetInitialHealth(actor);
@@ -1749,7 +1749,7 @@ static inline void Lun_ReadPalette(struct ChaseActor *actor, u16 base, u16 alter
     if (MonsterInit_GetDrawableKind(actor) == 1)
         MonsterInit_SetWidgetPalette(
             &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile,
-            SceneActorScript_GetManagerField62() - 0x5FFF);
+            SceneActorRegistry_GetTotalLinks() - 0x5FFF);
 }
 
 static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb0,

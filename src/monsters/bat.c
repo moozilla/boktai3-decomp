@@ -97,23 +97,23 @@ static void (*sBatScriptCommands[])() = {
 
 extern SceneActorCommandHandler gMonsterBaseScriptCommands[];
 
-static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0)
+static inline void MonsterInit_InitializeBody(struct ChaseActor *actor)
 {
-    struct SceneActorBody *body = &arg0->base.body;
+    struct SceneActorBody *body = &actor->base.body;
     struct ContactPosition origin;
     s32 mode, firstLimit, secondLimit;
     s32 scriptVariant;
-    arg0->base.behaviorFlags = 0;
-    arg0->base.statusFlags = 0;
-    arg0->base.enabled = 0;
-    arg0->base.bounceTenths = 8;
-    arg0->base.placementFlags = MonsterInit_ReadKeywordHalfword(0x4D, 0);
+    actor->base.behaviorFlags = 0;
+    actor->base.statusFlags = 0;
+    actor->base.enabled = 0;
+    actor->base.bounceTenths = 8;
+    actor->base.placementFlags = MonsterInit_ReadKeywordHalfword('M', 0);
     ZeroFill8(&origin);
-    mode = Script_GetKeywordValue(0x4E, 0);
+    mode = Script_GetKeywordValue('N', 0);
 
-    MonsterInit_ReadTargeting(&MonsterInit_ReadAttacks(arg0)->base.tracking);
+    MonsterInit_ReadTargeting(&MonsterInit_ReadAttacks(actor)->base.tracking);
 
-    if (Script_SeekToKeyword(0x6C)) {
+    if (Script_SeekToKeyword('l')) {
         firstLimit = MonsterInit_ReadWord(0x12C);
         secondLimit = MonsterInit_ReadWord(0x12C);
     } else {
@@ -121,54 +121,54 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0)
         secondLimit = 0;
     }
 
-    if (Script_GetKeywordValue(0x62, 0))
-        MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.findScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
-    arg0->base.scriptId = MonsterInit_ReadKeywordHalfword(0x52, 0);
+    if (Script_GetKeywordValue('b', 0))
+        MonsterInit_SetStatusFlags(actor, 0x200);
+    actor->base.findScript = MonsterInit_ReadKeywordHalfword('F', 0);
+    actor->base.scriptId = MonsterInit_ReadKeywordHalfword('R', 0);
 
-    if (Script_SeekToKeyword(0x41)) {
-        MonsterInit_SetInitialHealth(arg0, MonsterInit_ReadHalfword(0));
-        arg0->base.field9E = MonsterInit_ReadByte(0);
-        arg0->base.defense = MonsterInit_ReadByte(0);
-        arg0->base.contactReward = MonsterInit_ReadByte(0);
-        arg0->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        arg0->base.fieldA4 = MonsterInit_ReadHalfword(0);
+    if (Script_SeekToKeyword('A')) {
+        MonsterInit_SetInitialHealth(actor, MonsterInit_ReadHalfword(0));
+        actor->base.bodyPower = MonsterInit_ReadByte(0);
+        actor->base.defense = MonsterInit_ReadByte(0);
+        actor->base.contactReward = MonsterInit_ReadByte(0);
+        actor->base.bodyAttributes = MonsterInit_ReadHalfword(0);
+        actor->base.bodyWeakness = MonsterInit_ReadHalfword(0);
     }
 
-    MonsterInit_InitializeHealth(arg0, MonsterInit_GetInitialHealth(arg0), firstLimit, secondLimit);
+    MonsterInit_InitializeHealth(actor, MonsterInit_GetInitialHealth(actor), firstLimit, secondLimit);
 
-    if (Script_SeekToKeyword(0x58)) {
-        arg0->base.experience = MonsterInit_ReadWord(0);
-        arg0->base.fieldA1 = MonsterInit_ReadByte(0);
+    if (Script_SeekToKeyword('X')) {
+        actor->base.experience = MonsterInit_ReadWord(0);
+        actor->base.fieldA1 = MonsterInit_ReadByte(0);
     }
-    arg0->base.hudKind = MonsterInit_ReadKeywordHalfword(0x4B, 2);
-    scriptVariant = (s16)MonsterInit_ReadKeywordHalfword(0x56, -1);
+    actor->base.hudKind = MonsterInit_ReadKeywordHalfword('K', 2);
+    scriptVariant = (s16)MonsterInit_ReadKeywordHalfword('V', -1);
     if ((s16)scriptVariant < 0)
         scriptVariant = 0xFFFF;
-    arg0->base.hudLabel = scriptVariant;
-    if (Script_GetKeywordValue(0x48, 0))
-        MonsterInit_SetStatusFlags(arg0, 0x800);
+    actor->base.hudLabel = scriptVariant;
+    if (Script_GetKeywordValue('H', 0))
+        MonsterInit_SetStatusFlags(actor, 0x800);
 
-    SceneBody_Init(body, mode, &origin, 0, 4, arg0);
-    SceneBody_SetSprite(body, arg0->base.drawableKind ? 0 : arg0->base.drawable);
-    SceneBody_SetMovementProbe(body, arg0->base.movementProbe, 0x40, 0x40);
+    SceneBody_Init(body, mode, &origin, 0, 4, actor);
+    SceneBody_SetSprite(body, actor->base.drawableKind ? 0 : actor->base.drawable);
+    SceneBody_SetMovementProbe(body, actor->base.movementProbe, 0x40, 0x40);
 }
 
 static inline void MonsterInit_ReadBatPalette(struct ChaseActor *actor, u16 base, u16 alternate)
 {
-    s32 r1v;
-    actor->base.paletteOffset = MonsterInit_ReadKeywordHalfword(0x43, 0);
+    s32 bank;
+    actor->base.paletteOffset = MonsterInit_ReadKeywordHalfword('C', 0);
     actor->base.basePaletteBank = base;
     actor->base.paletteAlternateBank = alternate;
     MonsterInit_SetAlternatePaletteOffset(actor, MonsterInit_GetPaletteOffset(actor) + 0x2D4);
-    r1v = MonsterInit_GetPaletteBase(actor) + MonsterInit_GetPaletteOffset(actor);
+    bank = MonsterInit_GetPaletteBase(actor) + MonsterInit_GetPaletteOffset(actor);
     if (MonsterInit_GetDrawableKind(actor) == 0)
-        AnimData_SelectPaletteBank(actor->base.drawable + 0x2C, r1v);
+        AnimData_SelectPaletteBank(actor->base.drawable + 0x2C, bank);
     else
-        *(u8 **)(actor->base.drawable + 0x68) = gPaletteBankData + (r1v << 5);
+        *(u8 **)(actor->base.drawable + 0x68) = gPaletteBankData + (bank << 5);
     if (MonsterInit_GetDrawableKind(actor) == 1)
         MonsterInit_SetWidgetPalette((void *)(actor->base.drawable + 0x20),
-                                     SceneActorScript_GetManagerField62() - 0x5FFF);
+                                     SceneActorRegistry_GetTotalLinks() - 0x5FFF);
 }
 
 static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb0, void *cb1,
@@ -217,8 +217,8 @@ s32 Bat_Init(void *object)
 {
     struct Bat *bat = object;
     struct ChaseActor *actor = object;
-    struct ContactPosition tmp;
-    u32 flag;
+    struct ContactPosition origin;
+    u32 hidden;
     s32 groundHeight;
     s32 offset;
     bat->flags = 0;
@@ -231,35 +231,35 @@ s32 Bat_Init(void *object)
         Memory_Clear(actor->base.drawable, 0x5C);
         heap = MonsterInit_Drawable(actor);
         MonsterInit_InitializeSprite(heap, 0xDA6D, 0x5BB7);
-        if (actor->base.category == 0x11 || MonsterInit_GetCategory(actor) == 0x17)
+        if (actor->base.category == MONSTER_CATEGORY_LUN || MonsterInit_GetCategory(actor) == MONSTER_CATEGORY_GHOST)
             heap[7] = 1;
         actor->base.body.direction = 0;
     } else {
         u8 *heap;
-        void *res;
+        void *resource;
         actor->base.drawable = Heap_Alloc(0x80);
         Memory_Clear(actor->base.drawable, 0x80);
         heap = actor->base.drawable;
-        ZeroFill8(&tmp);
-        res = ScriptProc_Start(0xCB05, 0xDA6D);
-        *(struct DisplayResourceHeader *)heap = *(struct DisplayResourceHeader *)res;
-        ResourceHeader_Relocate(heap, res);
-        AnimSprite_InitLinked(heap + 0x20, heap, 0, 0, 2, 2, 0x3C, &tmp);
+        ZeroFill8(&origin);
+        resource = ScriptProc_Start(0xCB05, 0xDA6D);
+        *(struct DisplayResourceHeader *)heap = *(struct DisplayResourceHeader *)resource;
+        ResourceHeader_Relocate(heap, resource);
+        AnimSprite_InitLinked(heap + 0x20, heap, 0, 0, 2, 2, 0x3C, &origin);
         actor->base.animationIndex = 0xFF;
     }
     MonsterInit_InitializeBody(actor);
-    if (Script_SeekToKeyword(0x67)) {
+    if (Script_SeekToKeyword('g')) {
         bat->attackInterval = MonsterInit_ReadByte(0);
         bat->maxElapsed = MonsterInit_ReadByte(0);
     } else {
         bat->attackInterval = 0x3C;
         bat->maxElapsed = 3;
     }
-    if (Script_GetKeywordValue(0x45, 0) == 0)
+    if (Script_GetKeywordValue('E', 0) == 0)
         actor->base.body.direction = 0;
     else
         actor->base.body.direction = 0x40;
-    if (Script_SeekToKeyword(0x70)) {
+    if (Script_SeekToKeyword('p')) {
         struct ContactPosition position;
         actor->base.body.position.x = MonsterInit_ReadHalfword(0);
         actor->base.body.position.y = MonsterInit_ReadHalfword(0);
@@ -294,19 +294,19 @@ s32 Bat_Init(void *object)
     MonsterInit_SetMotionFlags(actor, 0x60);
     SceneActorBehavior_InitializeShadow(actor);
     SceneActorTerrain_ReadScriptParameters(actor);
-    flag = 0;
+    hidden = 0;
     if (MonsterInit_TestMotionFlags(actor, 4)) {
         MonsterInit_SetStatusFlags(actor, 0x2000);
-        flag = 1;
+        hidden = 1;
     }
-    if (flag != 1) {
-        SceneActorTerrain_EnterState(actor, 0, 0, 0);
+    if (hidden != 1) {
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, BAT_ACTION_ROOST);
         SceneActorChase_SetControl(actor, MonsterInit_GetStandingControl(actor), 0);
     }
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
-    if (Script_GetKeywordValue(0x53, 0) || !MonsterInit_IsInCurrentRegion(actor))
+    if (Script_GetKeywordValue('S', 0) || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     if (actor->base.drawableKind == 0)
@@ -320,7 +320,7 @@ s32 Bat_Init(void *object)
     Bat_InstallScriptedCallbacks(actor);
     actor->base.bounceTenths = 2;
     MonsterInit_Drawable(actor)[7] = 1;
-    if (Script_GetKeywordValue(0x54, 0) == 0) {
+    if (Script_GetKeywordValue('T', 0) == 0) {
         Bat_RestartFlight(actor);
     } else {
         bat->flags |= BAT_FLAG_ROOSTING;
@@ -339,12 +339,12 @@ s32 Bat_Init(void *);
 
 void Bat_Create(void)
 {
-    void *m = Heap_Alloc(sizeof(struct Bat));
-    if (m != 0) {
-        Memory_Clear(m, sizeof(struct Bat));
-        if (Bat_Init(m) < 0) {
-            Bat_Destroy(m);
-            Heap_Free(m);
+    void *bat = Heap_Alloc(sizeof(struct Bat));
+    if (bat != 0) {
+        Memory_Clear(bat, sizeof(struct Bat));
+        if (Bat_Init(bat) < 0) {
+            Bat_Destroy(bat);
+            Heap_Free(bat);
         }
     }
 }

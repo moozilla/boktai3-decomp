@@ -8,9 +8,9 @@ s32 Player_IsWithinSidestepCellMargin(struct Player *p)
     u32 offset;
 
     if (p->coordinateAxis == 1 || p->coordinateAxis == 5)
-        coordinate = (u16)p->position.x;
+        coordinate = (u16)p->body.position.x;
     else
-        coordinate = (u16)p->position.z;
+        coordinate = (u16)p->body.position.z;
     offset = 255;
     offset &= coordinate;
     offset -= 31;

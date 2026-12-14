@@ -9,7 +9,7 @@ void ActorDisplay_UpdateScreenAnchor(struct DepartureActor *actor)
     s32 y;
     if (!actor->base.locked) {
         struct ScenePoolVec32 *position = &actor->position;
-        struct SceneVec *screen;
+        struct ContactPosition *screen;
         s32 threshold = 0;
         s32 limit = (actor->screenLimit - 180) << 12;
         if (limit)
@@ -22,7 +22,7 @@ void ActorDisplay_UpdateScreenAnchor(struct DepartureActor *actor)
         screen->y = ((position->z + y) >> 12) + 96;
         screen->z = position->z >> 12;
     } else {
-        struct SceneVec anchor;
+        struct ContactPosition anchor;
         anchor.x = actor->position.x;
         anchor.y = actor->position.y;
         anchor.z = 0;

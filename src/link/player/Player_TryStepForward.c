@@ -25,19 +25,19 @@ s32 Player_TryStepForward(struct Player *p)
             struct ContactPosition pt;
             u32 ang = ((p->coordinateAxis + 1) & 7) << 5;
             u32 height;
-            pt = *(struct ContactPosition *)&p->position;
+            pt = p->body.position;
             pt.x += -Scale(gSineTable[(ang + 0x40) & 0xff] * 0x32);
             pt.z += -Scale(gSineTable[ang] * 0x32);
             height = Terrain_SampleHeight(&pt);
-            if (height >= (u32)(p->position.y + 0xc8))
+            if (height >= (u32)(p->body.position.y + 0xc8))
                 return 1;
             p->facing = (p->coordinateAxis + 4) & 7;
             Player_UpdateActionFacingSide(p);
-            p->tetherMode = 0;
+            p->state = 0;
         } else {
             p->facing = (axis + 4) & 7;
             Player_UpdateActionFacingSide(p);
-            p->tetherMode = 0;
+            p->state = 0;
         }
     }
     return 0;

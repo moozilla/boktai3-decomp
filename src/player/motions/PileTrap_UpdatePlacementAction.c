@@ -3,9 +3,9 @@
 u32 Player_ConsumeStateEntry(struct Player *);
 void Player_SetActionPhase(struct Player *, u8);
 s32 Player_CanSpendSharedResource(struct Player *, s32);
-s32 PileTrap_TryPlace(void *, struct SceneVec *);
+s32 PileTrap_TryPlace(void *, struct ContactPosition *);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void Sound_PlaySong(u32);
 void PileTrap_UpdatePlacementAction(struct Player *p)
 {
@@ -18,10 +18,10 @@ void PileTrap_UpdatePlacementAction(struct Player *p)
             p->actionEighteenEnabled = 0;
         Player_SetActionPhase(p, 0);
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (Player_SetAnimation(p, 0x8B, 64, 1)) {
-                if (!PileTrap_TryPlace(p->actionRequestEffect, &p->position))
+                if (!PileTrap_TryPlace(p->actionRequestEffect, &p->body.position))
                     Sound_PlaySong(0x192);
                 else {
                     Sound_PlaySong(0xD0);
@@ -31,12 +31,12 @@ void PileTrap_UpdatePlacementAction(struct Player *p)
             }
             break;
         case 1:
-            if (++p->tetherFrame > 11)
+            if (++p->stateFrame > 11)
                 Player_SetActionPhase(p, 3);
             break;
         case 3:
             if (Player_SetAnimation(p, 0x90, 64, 1))
-                ActorSequence_Begin(p, 0, 1);
+                Player_EnterState(p, 0, 1);
             break;
     }
 }
