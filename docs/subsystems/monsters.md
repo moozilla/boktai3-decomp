@@ -635,7 +635,7 @@ fails. Mummy_Init does the following:
 - Bomb count: paletteOffset 0 throws 1 bomb, 1 throws 2, anything else throws 3. The variant palette therefore sets the difficulty.
 - Release point: 200 above the body.
 - Speed divisor: picked by height difference, in steps of 256 (15, 20, 23, 27, 34).
-- Speed: horizontal distance / divisor, clamped to 10..maxBombSpeed.
+- Speed: the larger of |dx| and |dz| to the target, / divisor, clamped to 10..maxBombSpeed.
 - Aim: straight at the target if it lies within 28 of the facing quadrant, otherwise straight ahead.
 - Each later bomb: speed × 1.4 and fuse × 4/5.
 - Spawn: BouncingBomb_Spawn, whose sixth argument is the fuse.
@@ -662,6 +662,14 @@ fails. Mummy_Init does the following:
   - Mummy_UpdateDowned plays MUMMY_ANIM_COLLAPSE; Mummy_UpdateDeath plays DOWNED_END (reaction flag 0x10 at frame 40, done after 60).
   - Mummy_UpdateDefeat hides the drawable and spawns explosions (Mummy_SpawnDefeatExplosions), runs the defeat script, then MUMMY_ANIM_DEFEAT.
   - Mummy_UpdateHiddenRecovery and Mummy_UpdateRevival rise from hiding.
+
+#### Measured
+
+`pilot-axe-3998-fight` passes a Mummy in 3998 twice (`probemem` on `Mummy_OnInteractionUpdate`;
+fuse 180 and speed cap 32 from its script). Close in (squared distance 11,764 and 70,772) it
+leapt (phase 2 behavior 0, control 3); at 149,000-189,000 it threw (behavior 1, control 0x26):
+`bombWait` 180 and `bombCooldown` 210 (fuse + 30), then actions 16/17/18 under control 0x27 with
+`FOLLOWING_AFTER_THROW`, and each dodge set `DODGING_BOMB` with `bombDodgeCooldown` 30.
 
 #### Numbers a modder would change
 

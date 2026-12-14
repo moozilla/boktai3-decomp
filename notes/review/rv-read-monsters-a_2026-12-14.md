@@ -9,7 +9,7 @@ order). Reviewer B takes golem, ivy, lun, slime, ghost, octopus, spider.
 
 ## Hand-off (keep current)
 
-Done: armor, vorn, skeleton, axe. Next: mummy, dog, centipede; then the document test and the
+Done: armor, vorn, skeleton, axe, mummy. Next: dog, centipede; then the document test and the
 Crow/Bee claim. Method below; the measuring scripts live in `build/rv/` (not committed; recreate
 from the description if the worktree is gone).
 
@@ -35,6 +35,7 @@ from the description if the worktree is gone).
 | vorn | KEEP AND FIX | Run flags and actions confirmed; action 18 is the whole 240-frame side step, not its end; the theft itself not reached in play |
 | skeleton | KEEP | Contact attack, cooldown reload, down/revival and the evasive hop measured as named; the linter's -2 is an honest merge of two copies of one predicate |
 | axe | KEEP AND FIX | Every attack, control chain and flag measured as documented; the two health thresholds were named backwards (`lowHealthThreshold` is the higher one) |
+| mummy | KEEP | Leap/throw choice, bomb timers, dodge and follow flags measured as named; one doc wording fix (bomb speed uses the larger axis) |
 
 ## Armor
 
@@ -162,3 +163,30 @@ stays 23. Read five that moved to clean: `Axe_RemoveTwin`, `Axe_SetTwinPosition`
 `Axe_EndThrowAttack`, `Axe_ReadScriptOptions`, `Axe_UpdateTwinColliders`: clean to a person
 (renamed from "auxiliary sprite" to the twin, which is what they touch); `Axe_EndThrowAttack`
 keeps a visible `*flags &= mask` steering idiom.
+
+## Mummy
+
+**Structure.** `probemem` on `Mummy_OnInteractionUpdate`: `maxBombSpeed`/`bombFuse` (0x6CC),
+`bombCooldown`/`straightRouteCooldown` (0x6D0), `bombDodgeCooldown`/`bombWait` (0x6D4), `flags`
+(0x6F2) at agbcc's offsets; script values (180, 32) land where named. One layout.
+
+**Measured** (a Mummy met twice in `pilot-axe-3998-fight`):
+
+| Name | Result | Evidence |
+|---|---|---|
+| `Mummy_SelectAttack`, leap (behavior 0, control 3) | TRUE | at squared distance 11,764 and 70,772 |
+| bomb throw (behavior 1, control 0x26) | TRUE | at 149,000-189,000 |
+| `bombWait` = fuse, `bombCooldown` = fuse + 30 | TRUE | 180 and 210 (first frame after: 179, 209) |
+| `MUMMY_FLAG_FOLLOWING_AFTER_THROW`, actions 16/17/18 | TRUE | 0x1000 with control 0x27 right after the throw |
+| `MUMMY_FLAG_DODGING_BOMB`, `bombDodgeCooldown` | TRUE | 0x400 each time the cooldown is reloaded to 30 |
+| `straightRouteCooldown` | not exercised | stayed 0 |
+
+Doc fix: the bomb speed is the larger axis distance over the divisor, not the horizontal
+distance (`Mummy_ThrowBombVolley`).
+
+**Linter** 166 -> 166, same kinds per file.
+
+**Census**: minor->clean 7, hard->minor 9, hard stays 24. Read: `Mummy_IsAttackReady`,
+`Mummy_SetBehaviorTable`, `Mummy_ResetMotionState`, `Mummy_StepAwayFromBomb` (clean to a person;
+the last keeps a visible `mask &= *flags` steering idiom), and `Mummy_ThrowBombVolley` (moved
+hard->minor; plain arithmetic with named members).
