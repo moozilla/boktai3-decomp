@@ -719,7 +719,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **GBA (verified).** Register shifts use the count's low byte; 32-255 give 0 for `asr` of a
   positive value. Probe at 0818353A: count 0x20, result 0, so the velocity ends at 0 as intended.
 * **Reachable.** Yes: Cloud Armor's second loop (kind 5) and the Black Knight (kind 11), through
-  `Armor_UpdateFacingActionSequence`. Measured on `staged-armor-t5-cloud` and `-t11-knight`.
+  `Armor_BehaviorFaceRunAndSlide`. Measured on `staged-armor-t5-cloud` and `-t11-knight`.
 * **Potential.** None on the GBA. Any engine that masks the count to 5 bits (x86, wasm) moves the
   Armor 20 units per frame instead: a desync source for ports and some emulators' recompilers.
   Source: `notes/port-differences-4_2026-12-06.md` section 1 (branch `claude/wk-diff4`).

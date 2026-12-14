@@ -152,7 +152,7 @@ Monsters / Armor. Near a save.
 Start with `bank/0005` and reach scene 2803 (Last corridor before the seal). Route `2803`.
 Trigger `Armor` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `1628`, `1629`, `1630`, `1631`, `1632`, `1633`, `1634`, `1635`.
-Entries to check include `Armor_SpawnPairedProjectiles` (0818573C), `Armor_UpdatePairedProjectileAttack` (081857E0), `Armor_BehaviorCharge` (08185E30), `Armor_BehaviorFaceAndRunScatter` (08185F44).
+Entries to check include `Armor_SpawnPairedProjectiles` (0818573C), `Armor_BehaviorProjectilePair` (081857E0), `Armor_BehaviorCharge` (08185E30), `Armor_BehaviorFaceAndRunScatter` (08185F44).
 TSV group `near a save / Armor / E043`.
 
 ### 14. ActorGlyphTrail_Create · 14 candidates

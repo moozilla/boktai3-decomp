@@ -5,7 +5,7 @@
 void Armor_FinalizeDefeat(struct SceneCombatActor *);
 
 /* ARMOR_BEHAVIOR_DEFEAT_BREAK_APART: the defeat in which the Armor falls to pieces. */
-void Armor_UpdateAlternateDeathSequence(struct SceneCombatActor *actor)
+void Armor_BehaviorDefeatBreakApart(struct SceneCombatActor *actor)
 {
     switch (actor->behaviorPhase) {
         case 0:
@@ -38,7 +38,7 @@ void Armor_BehaviorCharge(struct SceneCombatActor *actor)
 
 /* Turn to the cardinal direction of the player, then run (leaving the scatter effect when
  * scatter is set) until a wall stops the Armor. */
-void Armor_UpdateFacingAction(struct SceneCombatActor *actor, s32 scatter)
+void Armor_FaceAndRun(struct SceneCombatActor *actor, s32 scatter)
 {
     switch (actor->behaviorPhase) {
         case 0: {
@@ -71,12 +71,12 @@ void Armor_UpdateFacingAction(struct SceneCombatActor *actor, s32 scatter)
 
 void Armor_BehaviorFaceAndRun(struct SceneCombatActor *actor)
 {
-    Armor_UpdateFacingAction(actor, 0);
+    Armor_FaceAndRun(actor, 0);
 }
 
 void Armor_BehaviorFaceAndRunScatter(struct SceneCombatActor *actor)
 {
-    Armor_UpdateFacingAction(actor, 1);
+    Armor_FaceAndRun(actor, 1);
 }
 
 void Armor_BehaviorApproachScatter(struct SceneCombatActor *actor)
@@ -100,7 +100,7 @@ struct ContactPackedVector {
  * within 512 of the player and 768 when farther, and head for it. When the player is more than
  * about 50/256 of a turn off the heading, turn to face them instead; otherwise strafe.
  * strafePace: 0 normal, 1 fast, 2 faster. */
-void Armor_UpdateOffsetTracking(struct SceneCombatActor *actor, s32 strafePace, s32 scatter)
+void Armor_CirclePlayer(struct SceneCombatActor *actor, s32 strafePace, s32 scatter)
 {
     s32 dx = gGameState->positionX - actor->body.position.x;
     s32 dz = gGameState->positionZ - actor->body.position.z;
@@ -223,7 +223,7 @@ void Armor_BehaviorCircle(struct SceneCombatActor *actor)
         actor->circleDelay--;
         ActorController_UpdateTargetMovement(actor, ARMOR_PACE_NORMAL, ARMOR_GAIT_PLAIN);
     } else {
-        Armor_UpdateOffsetTracking(actor, 0, 0);
+        Armor_CirclePlayer(actor, 0, 0);
     }
 }
 
@@ -233,7 +233,7 @@ void Armor_BehaviorCircleScatter(struct SceneCombatActor *actor)
         actor->circleDelay--;
         ActorController_UpdateTargetMovement(actor, ARMOR_PACE_NORMAL, ARMOR_GAIT_SCATTER);
     } else {
-        Armor_UpdateOffsetTracking(actor, 0, 1);
+        Armor_CirclePlayer(actor, 0, 1);
     }
 }
 
@@ -243,7 +243,7 @@ void Armor_BehaviorCircleFast(struct SceneCombatActor *actor)
         actor->circleDelay--;
         ActorController_UpdateTargetMovement(actor, ARMOR_PACE_FAST, ARMOR_GAIT_PLAIN);
     } else {
-        Armor_UpdateOffsetTracking(actor, 1, 0);
+        Armor_CirclePlayer(actor, 1, 0);
     }
 }
 
@@ -253,11 +253,11 @@ void Armor_BehaviorCircleFaster(struct SceneCombatActor *actor)
         actor->circleDelay--;
         ActorController_UpdateTargetMovement(actor, ARMOR_PACE_FASTER, ARMOR_GAIT_PLAIN);
     } else {
-        Armor_UpdateOffsetTracking(actor, 2, 0);
+        Armor_CirclePlayer(actor, 2, 0);
     }
 }
 
-void Armor_StopAndFinishBehavior(struct SceneCombatActor *actor)
+void Armor_BehaviorStop(struct SceneCombatActor *actor)
 {
     DirectionalActor_TryBeginState(actor, ARMOR_ACTION_STAND);
     actor->behaviorPhase = ARMOR_PHASE_DONE;

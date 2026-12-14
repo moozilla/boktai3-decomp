@@ -127,7 +127,7 @@ u32 ActorController_IsNearTarget(struct SceneCombatActor *actor)
     return delta.x + delta.z < 0xc0;
 }
 
-void ActorController_RequestIdleAction(struct SceneCombatActor *actor)
+void Armor_BehaviorIdle(struct SceneCombatActor *actor)
 {
     DirectionalActor_TryBeginState(actor, ARMOR_ACTION_STAND);
 }

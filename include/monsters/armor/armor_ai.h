@@ -27,7 +27,7 @@ enum ArmorKind {
     ARMOR_KIND_FROST_PLUS = 9,
     ARMOR_KIND_BLACK_KNIGHT_UNUSED = 10,
     ARMOR_KIND_BLACK_KNIGHT = 11,
-    /* The Dual Armor fights as a Flame Armor, turns white (Armor_UpdateWhiteFadeSequence) and
+    /* The Dual Armor fights as a Flame Armor, turns white (Armor_BehaviorFormChange) and
      * continues as a Frost Armor (ARMOR_FLAG_SECOND_FORM). The two unused kinds start as Frost. */
     ARMOR_KIND_DUAL = 12,
     ARMOR_KIND_DUAL_PLUS = 13,
@@ -174,7 +174,7 @@ enum ArmorBehavior {
     ARMOR_BEHAVIOR_APPROACH_TRAIL = 38,
     ARMOR_BEHAVIOR_AXIS_CHASE_FAST = 39,
     ARMOR_BEHAVIOR_DEFEAT_BREAK_APART = 40,
-    ARMOR_BEHAVIOR_FORM_CHANGE = 41, /* Armor_UpdateWhiteFadeSequence */
+    ARMOR_BEHAVIOR_FORM_CHANGE = 41, /* Armor_BehaviorFormChange */
     ARMOR_BEHAVIOR_SCRIPTED_TURN = 42,
     ARMOR_BEHAVIOR_SCRIPTED_VISIBILITY = 43,
     ARMOR_BEHAVIOR_INTRO_HOLD = 44, /* until scene message 0 or command 14 */

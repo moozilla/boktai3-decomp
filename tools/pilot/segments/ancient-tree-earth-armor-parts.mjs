@@ -20,7 +20,7 @@ function* takeControl(p, ready, limit = 400) {
 // rain (behavior 31, Armor_BehaviorDropParts) queues them (Armor_QueueFallingParts), each
 // starts its descent (Armor_InitPartDescent: update = Armor_UpdatePartDescent), lands
 // (update = Armor_UpdatePartRebound) and bounces; the defeat is the alternate death
-// (behavior 40, Armor_UpdateAlternateDeathSequence: action 0x2e, then Armor_FinalizeDefeat).
+// (behavior 40, Armor_BehaviorDefeatBreakApart: action 0x2e, then Armor_FinalizeDefeat).
 // Reviewed: observer armor-parts-v1 at the start, at every change of the behavior, its phase,
 // the action, a part's update callback, height or action (and every 60 polls), and at the close.
 const OBSERVER = 'armor-parts-v1';

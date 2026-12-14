@@ -67,7 +67,7 @@ void Armor_BehaviorSidestep(struct SceneCombatActor *actor)
 
 /* ARMOR_BEHAVIOR_FACE_RUN_AND_SLIDE: face the player, run for ten frames, then slam and
  * slide. */
-void Armor_UpdateFacingActionSequence(struct SceneCombatActor *actor)
+void Armor_BehaviorFaceRunAndSlide(struct SceneCombatActor *actor)
 {
     switch (actor->behaviorPhase) {
         case 0: {
@@ -100,7 +100,7 @@ void Armor_UpdateFacingActionSequence(struct SceneCombatActor *actor)
 /* Run at the player along the x or z axis, turning onto the other axis once the Armor has
  * passed the player by 0x200 or hit a wall. Phases: 0 pick the axis; odd 1-7 start the run
  * west, east, north, south; even 2-8 run until past; 9-12 turn to face 0xc0, 0x40, 0x80, 0. */
-void Armor_UpdateAxisChase(struct SceneCombatActor *actor, s32 fast)
+void Armor_ChaseAlongAxes(struct SceneCombatActor *actor, s32 fast)
 {
     s32 dx = gGameState->positionX - actor->body.position.x;
     s32 dz = gGameState->positionZ - actor->body.position.z;
@@ -203,12 +203,12 @@ void Armor_UpdateAxisChase(struct SceneCombatActor *actor, s32 fast)
 
 void Armor_BehaviorAxisChase(struct SceneCombatActor *actor)
 {
-    Armor_UpdateAxisChase(actor, 0);
+    Armor_ChaseAlongAxes(actor, 0);
 }
 
 void Armor_BehaviorAxisChaseFast(struct SceneCombatActor *actor)
 {
-    Armor_UpdateAxisChase(actor, 1);
+    Armor_ChaseAlongAxes(actor, 1);
 }
 
 void Armor_StartSlowWhiteFade(struct SceneCombatActor *);
@@ -218,7 +218,7 @@ void Armor_BindPaletteBanks(struct SceneCombatActor *);
 
 /* ARMOR_BEHAVIOR_FORM_CHANGE: the Dual Armor poses, fades to white and comes back in its other
  * element (ARMOR_FLAG_SECOND_FORM, set by the Reset*Mode routines), with the other palette. */
-void Armor_UpdateWhiteFadeSequence(struct SceneCombatActor *actor)
+void Armor_BehaviorFormChange(struct SceneCombatActor *actor)
 {
     switch (actor->behaviorPhase) {
         case 0:
@@ -262,7 +262,7 @@ void Armor_UpdateWhiteFadeSequence(struct SceneCombatActor *actor)
 }
 
 /* ARMOR_BEHAVIOR_SCRIPTED_TURN (scene command 1): turn to targetHeading, then tell the scene. */
-void Armor_UpdateTurnTriggerCompletion(struct SceneCombatActor *actor)
+void Armor_BehaviorScriptedTurn(struct SceneCombatActor *actor)
 {
     switch (actor->behaviorPhase) {
         case 0:
@@ -281,7 +281,7 @@ void Armor_UpdateTurnTriggerCompletion(struct SceneCombatActor *actor)
 /* ARMOR_BEHAVIOR_SCRIPTED_VISIBILITY (scene command 13): after behaviorCounter frames hide the
  * sprite (behaviorPhase 1) or show it (0), then tell the scene. The dispatcher adds one to
  * behaviorCounter after every call, so a nonzero delay never runs out. */
-void DirectionalActor_UpdateVisibilityDelay(struct SceneCombatActor *actor)
+void Armor_BehaviorScriptedVisibility(struct SceneCombatActor *actor)
 {
     switch (actor->behaviorPhase) {
         case 0:
@@ -323,15 +323,15 @@ void Armor_BehaviorIntro(struct SceneCombatActor *actor)
     }
 }
 
-void ActorController_RequestIdleAction(struct SceneCombatActor *);
+void Armor_BehaviorIdle(struct SceneCombatActor *);
 void Armor_BehaviorApproach(struct SceneCombatActor *);
 void Armor_BehaviorFaceAndSwing(struct SceneCombatActor *);
 void Armor_BehaviorFaceAndSlam(struct SceneCombatActor *);
 void Armor_BehaviorSpin(struct SceneCombatActor *);
 void Armor_BehaviorFaceDown(struct SceneCombatActor *);
-void Armor_UpdatePairedProjectileAttack(struct SceneCombatActor *);
+void Armor_BehaviorProjectilePair(struct SceneCombatActor *);
 void Armor_BehaviorLaunchParts(struct SceneCombatActor *);
-void Armor_UpdateScriptedAttack(struct SceneCombatActor *);
+void Armor_BehaviorScriptedAttack(struct SceneCombatActor *);
 void Armor_BehaviorGuard(struct SceneCombatActor *);
 void Armor_BehaviorGuardHold(struct SceneCombatActor *);
 void Armor_BehaviorGuardSilent(struct SceneCombatActor *);
@@ -340,10 +340,10 @@ void Armor_BehaviorBreakArmor(struct SceneCombatActor *);
 void Armor_BehaviorReset(struct SceneCombatActor *);
 void Armor_BehaviorResetFast(struct SceneCombatActor *);
 void Armor_BehaviorKnocked(struct SceneCombatActor *);
-void Armor_UpdateDeathSequence(struct SceneCombatActor *);
+void Armor_BehaviorDefeat(struct SceneCombatActor *);
 void Armor_BehaviorApproachFast(struct SceneCombatActor *);
 void Armor_BehaviorApproachSlow(struct SceneCombatActor *);
-void Armor_UpdateTargetFacing(struct SceneCombatActor *);
+void Armor_BehaviorGlide(struct SceneCombatActor *);
 void Armor_BehaviorFaceAndSlamForward(struct SceneCombatActor *);
 void Armor_BehaviorCharge(struct SceneCombatActor *);
 void Armor_BehaviorFaceAndRun(struct SceneCombatActor *);
@@ -351,26 +351,26 @@ void Armor_BehaviorFaceAndRunScatter(struct SceneCombatActor *);
 void Armor_BehaviorApproachScatter(struct SceneCombatActor *);
 void Armor_BehaviorCircle(struct SceneCombatActor *);
 void Armor_BehaviorCircleScatter(struct SceneCombatActor *);
-void Armor_StopAndFinishBehavior(struct SceneCombatActor *);
+void Armor_BehaviorStop(struct SceneCombatActor *);
 void Armor_BehaviorRetreat(struct SceneCombatActor *);
 void Armor_BehaviorCircleFast(struct SceneCombatActor *);
 void Armor_BehaviorApproachFaster(struct SceneCombatActor *);
 void Armor_BehaviorCircleFaster(struct SceneCombatActor *);
 void Armor_BehaviorApproachTrail(struct SceneCombatActor *);
-void Armor_UpdateAlternateDeathSequence(struct SceneCombatActor *);
+void Armor_BehaviorDefeatBreakApart(struct SceneCombatActor *);
 
 /* Indexed by enum ArmorBehavior. */
 static void *const sArmorBehaviorCallbacks[] = {
-    ActorController_RequestIdleAction,
-    ActorController_RequestIdleAction,
+    Armor_BehaviorIdle,
+    Armor_BehaviorIdle,
     Armor_BehaviorApproach,
     Armor_BehaviorFaceAndSwing,
     Armor_BehaviorFaceAndSlam,
     Armor_BehaviorSpin,
     Armor_BehaviorFaceDown,
-    Armor_UpdatePairedProjectileAttack,
+    Armor_BehaviorProjectilePair,
     Armor_BehaviorLaunchParts,
-    Armor_UpdateScriptedAttack,
+    Armor_BehaviorScriptedAttack,
     Armor_BehaviorGuard,
     Armor_BehaviorGuardHold,
     Armor_BehaviorGuardSilent,
@@ -379,10 +379,10 @@ static void *const sArmorBehaviorCallbacks[] = {
     Armor_BehaviorReset,
     Armor_BehaviorResetFast,
     Armor_BehaviorKnocked,
-    Armor_UpdateDeathSequence,
+    Armor_BehaviorDefeat,
     Armor_BehaviorApproachFast,
     Armor_BehaviorApproachSlow,
-    Armor_UpdateTargetFacing,
+    Armor_BehaviorGlide,
     Armor_BehaviorFaceAndSlamForward,
     Armor_BehaviorCharge,
     Armor_BehaviorFaceAndRun,
@@ -390,21 +390,21 @@ static void *const sArmorBehaviorCallbacks[] = {
     Armor_BehaviorApproachScatter,
     Armor_BehaviorCircle,
     Armor_BehaviorCircleScatter,
-    Armor_StopAndFinishBehavior,
+    Armor_BehaviorStop,
     Armor_BehaviorRetreat,
     Armor_BehaviorDropParts,
     Armor_BehaviorCircleFast,
     Armor_BehaviorApproachFaster,
     Armor_BehaviorCircleFaster,
     Armor_BehaviorSidestep,
-    Armor_UpdateFacingActionSequence,
+    Armor_BehaviorFaceRunAndSlide,
     Armor_BehaviorAxisChase,
     Armor_BehaviorApproachTrail,
     Armor_BehaviorAxisChaseFast,
-    Armor_UpdateAlternateDeathSequence,
-    Armor_UpdateWhiteFadeSequence,
-    Armor_UpdateTurnTriggerCompletion,
-    DirectionalActor_UpdateVisibilityDelay,
+    Armor_BehaviorDefeatBreakApart,
+    Armor_BehaviorFormChange,
+    Armor_BehaviorScriptedTurn,
+    Armor_BehaviorScriptedVisibility,
     Armor_BehaviorIntroHold,
     Armor_BehaviorIntro,
 };

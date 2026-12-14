@@ -1292,7 +1292,7 @@
     "ActorController_UpdateBreakApartTransition",
     "Armor_InitPartDescent",
     "Armor_QueueFallingParts",
-    "Armor_UpdateAlternateDeathSequence",
+    "Armor_BehaviorDefeatBreakApart",
     "Armor_UpdatePartDescent",
     "Armor_UpdatePartRebound"
    ],
@@ -3611,8 +3611,8 @@
    "blob": "5f9952a4530e9264f2a3cba10086f911a30ee5c4",
    "content": "77330084c1c745fa982a9b583d6a965d215a54fa5e85c04117c178261b8a4444",
    "notShown": [
-    "Armor_UpdateTurnTriggerCompletion",
-    "DirectionalActor_UpdateVisibilityDelay"
+    "Armor_BehaviorScriptedTurn",
+    "Armor_BehaviorScriptedVisibility"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"

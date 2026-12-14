@@ -131,7 +131,7 @@ void Armor_SpawnPairedProjectiles(struct SceneCombatActor *actor)
     }
 }
 
-void Armor_UpdatePairedProjectileAttack(struct SceneCombatActor *actor)
+void Armor_BehaviorProjectilePair(struct SceneCombatActor *actor)
 {
     u8 phase = actor->behaviorPhase;
     switch (phase) {
@@ -157,7 +157,7 @@ void Armor_UpdatePairedProjectileAttack(struct SceneCombatActor *actor)
 
 /* ARMOR_BEHAVIOR_SCRIPTED_ATTACK: pose, then run attackScript (keyword 'm') with the
  * Armor's position. */
-void Armor_UpdateScriptedAttack(struct SceneCombatActor *actor)
+void Armor_BehaviorScriptedAttack(struct SceneCombatActor *actor)
 {
     s32 values[3];
     struct ScriptCallArguments args;
@@ -243,7 +243,7 @@ void Armor_BehaviorGuardHold(struct SceneCombatActor *actor)
 
 /* ARMOR_BEHAVIOR_GLIDE: every fourth frame route toward the player on the nav mesh, steer
  * along it and glide. */
-void Armor_UpdateTargetFacing(struct SceneCombatActor *actor)
+void Armor_BehaviorGlide(struct SceneCombatActor *actor)
 {
     struct ContactPosition pos;
     if ((actor->behaviorCounter & 3) == 0) {
@@ -374,7 +374,7 @@ void Armor_FinalizeDefeat(struct SceneCombatActor *actor)
     Task_Kill(actor);
 }
 
-void Armor_UpdateDeathSequence(struct SceneCombatActor *actor)
+void Armor_BehaviorDefeat(struct SceneCombatActor *actor)
 {
     switch (actor->behaviorPhase) {
         case 0:
