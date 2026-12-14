@@ -1,7 +1,9 @@
 #include "global.h"
 #include "bosses/vanargand/vanargand_pair_attack.h"
 
-// confidence=low: starts a target-directed motion track and emits afterimages.
+/* The dash (no halves left): eleven loops of the wind-up animation, then a run that eases
+ * toward the player (an eighth of the remaining distance each frame), at most 1024 units from
+ * (640, 640), with afterimages. Measured: about 600 units in 110 frames. */
 struct Vector {
     s16 x, y, z, pad;
 };

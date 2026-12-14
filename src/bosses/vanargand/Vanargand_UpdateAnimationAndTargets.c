@@ -40,10 +40,10 @@ void Vanargand_UpdateAnimationAndTargets(struct VanargandPairAttack *p)
     PositionedEffect_UpdateVectors(&p->head);
     SceneActors_UpdateTargetMetrics(self);
     for (i = 0; i < p->targetCount; i++) {
-        struct SceneActorBody *base = &self->base.body;
+        struct SceneActorBody *center = &self->base.body;
         if (self->base.playerPositions[i]) {
-            s32 x = self->base.playerPositions[i]->x - base->position.x;
-            s32 z = self->base.playerPositions[i]->z - base->position.z;
+            s32 x = self->base.playerPositions[i]->x - center->position.x;
+            s32 z = self->base.playerPositions[i]->z - center->position.z;
             self->base.playerBearings[i] = Math_Atan2(x, z);
             self->base.playerDistances[i] = x * x + z * z;
         }
