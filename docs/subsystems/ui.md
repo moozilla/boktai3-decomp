@@ -81,7 +81,8 @@ with up and down (`modeIndex` 0-3); A starts the mode (`enum ShopMode`):
 | 3 `SHOP_MODE_SORT` | grid | "Sort the bag?" yes/no, then `Inventory_SortConsumables` (or the equipment/accessory sort) | `Shop_BeginSortConfirmation` |
 | 2 `SHOP_MODE_DISCARD` | trash | "Throw this away?" yes/no | `Shop_BeginDiscardSelection` |
 
-The shop opens in trade mode with the cursor on the catalog. After a purchase, sale or discard
+The shop opens on the mode menu with trade highlighted (`mode` 4, `modeIndex` 0); a sort or a
+cancel returns there through `Shop_BeginBrowse`. After a purchase, sale or discard
 the `Shop_Resume*Selection` helpers put the cursor back in the same mode. Each mode moves to
 action selection (`Shop_TickActionSelection`), a confirmation
 (`Shop_TickPurchaseConfirmation`, `...Sale...`, `...Discard...`, `...Sort...`) and a

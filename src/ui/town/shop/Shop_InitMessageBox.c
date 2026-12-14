@@ -4,7 +4,7 @@ void ScrollingDialogue_RequestShow(void);
 void MessageWindow_SetPalette(s32);
 void Shop_InitMessageBox(struct Shop *p)
 {
-    if (Script_SeekToKeyword(0x73))
+    if (Script_SeekToKeyword('s'))
         p->messageText = Script_GetTextSourcePc();
     ScrollingDialogue_RequestShow();
     MessageWindow_SetBounds(0, 16, 30, 2);
