@@ -570,7 +570,7 @@ C946,081D4D9D,BestiaryDisplay_Create
 CA3D,0822B4E9,Sound_StopPlayer30Song
 CA7D,08003541,Palette_ReplaceResourceFromScript
 CA9A,081DCDF5,Time_CreateRegionMenu
-CAEE,082268C1,Camera_SetFollowFromScript
+CAEE,082268C1,Camera_SetQuakeFromScript
 CAFE,0815D18D,ScriptActor_StartAimSequenceFromScript
 CB19,0815A6F5,Player_InitField42C
 CB30,0801EA71,SlidingDoors_ScriptPromote

@@ -1,15 +1,15 @@
 #include "scene/actor/actor_attachment_manager.h"
-void ActorAttachment_TickDescendingSprite(struct ActorAttachmentSlotView *);
+void ActorAttachment_TickRisingSprite(struct ActorAttachmentSlotView *);
 void ActorAttachment_TickValueFrame(struct ActorAttachmentSlotView *);
 void ActorAttachment_TickRisingPart(struct ActorAttachmentSlotView *);
 void ActorAttachment_TickDetachedParts(struct ActorAttachmentSlotView *);
 void ActorAttachment_TickLandingBounce(struct ActorAttachmentSlotView *);
-void ActorAttachment_TickAscendingSprite(struct ActorAttachmentSlotView *);
+void ActorAttachment_TickSinkingSprite(struct ActorAttachmentSlotView *);
 static void (*sActorAttachmentFollowHandlers[])(struct ActorAttachmentSlotView *) = {
-    ActorAttachment_TickDescendingSprite, ActorAttachment_TickValueFrame,
+    ActorAttachment_TickRisingSprite, ActorAttachment_TickValueFrame,
     ActorAttachment_TickRisingPart,       ActorAttachment_TickDetachedParts,
     ActorAttachment_TickLandingBounce,    ActorAttachment_TickLandingBounce,
-    ActorAttachment_TickAscendingSprite,
+    ActorAttachment_TickSinkingSprite,
 };
 void Effect_SetOrigin(struct ActorAttachmentPartSprite *, s32, s32);
 void ActorAttachment_UpdateFollowingOffset(struct ActorAttachmentSlotView *slot)

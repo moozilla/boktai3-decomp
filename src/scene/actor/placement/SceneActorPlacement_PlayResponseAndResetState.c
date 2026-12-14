@@ -3,44 +3,44 @@
 #include "global.h"
 #include "scene/actor/scene_actor_placement.h"
 
-static inline void SetFlags(struct RoomActor *s, u16 mask)
+static inline void SetFlags(struct RoomActor *actor, u16 mask)
 {
-    s->motionFlags = mask | s->motionFlags;
+    actor->motionFlags = mask | actor->motionFlags;
 }
-static inline u32 MaskFlags(u16 *p, u32 mask)
+static inline u32 MaskFlags(u16 *flags, u32 mask)
 {
-    mask &= *p;
-    *p = mask;
+    mask &= *flags;
+    *flags = mask;
     return mask;
 }
 static inline u16 TestFlags(u32 value, u32 mask)
 {
     return mask & value;
 }
-s32 SceneActorPlacement_PlayResponseAndResetState(struct RoomActor *s)
+s32 SceneActorPlacement_PlayResponseAndResetState(struct RoomActor *actor)
 {
-    u32 flags = MaskFlags(&s->motionFlags, 0xFFFFFEFF);
-    switch (s->category) {
+    u32 flags = MaskFlags(&actor->motionFlags, 0xFFFFFEFF);
+    switch (actor->category) {
         case MONSTER_CATEGORY_BAT:
-            if (s->reactionSoundVariant)
+            if (actor->reactionSoundVariant)
                 Sound_PlaySong(0x108);
             else
                 Sound_PlaySong(0x211);
             break;
         case MONSTER_CATEGORY_CROW:
-            if (s->reactionSoundVariant)
+            if (actor->reactionSoundVariant)
                 Sound_PlaySong(0x109);
             else
                 Sound_PlaySong(0x211);
             break;
         case MONSTER_CATEGORY_BEE:
-            if (s->reactionSoundVariant)
+            if (actor->reactionSoundVariant)
                 Sound_PlaySong(0x13E);
             else
                 Sound_PlaySong(0x211);
             break;
         case MONSTER_CATEGORY_GHOST:
-            if (!s->reactionSoundVariant) {
+            if (!actor->reactionSoundVariant) {
                 Sound_PlaySong(0x211);
             } else if ((u8)TestFlags(flags, 8)) {
                 Sound_PlaySong(0x13E);
@@ -50,9 +50,9 @@ s32 SceneActorPlacement_PlayResponseAndResetState(struct RoomActor *s)
             }
             break;
     }
-    SceneActorChase_SetControl((struct ChaseActor *)s, s->onReaction, 0x12);
-    SceneActorTerrain_EnterState((struct ChaseActor *)s, 3, 0, 0);
-    SceneActorPlacement_ClearFlags(&s->reactionFlags, 0xFFFFF636);
-    SceneActorChase_AndWordFlags(&s->statusFlags, 0xFEFFFFFF);
+    SceneActorChase_SetControl((struct ChaseActor *)actor, actor->onReaction, 0x12);
+    SceneActorTerrain_EnterState((struct ChaseActor *)actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
+    SceneActorPlacement_ClearFlags(&actor->reactionFlags, 0xFFFFF636);
+    SceneActorChase_AndWordFlags(&actor->statusFlags, ~ROOM_ACTOR_STATUS_INTERACTING);
     return 1;
 }

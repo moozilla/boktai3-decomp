@@ -40,7 +40,9 @@ static inline void SceneActorBody_SetFlags(struct SceneActorBody *body, u32 mask
     body->flags |= mask;
 }
 
-/* Script 'a' supplies four records in these parallel arrays. */
+/* Script 'a' supplies four attack records in these parallel arrays; the attack collider
+ * takes them as Collider_SetAttackProperties(power = first, knockbackPower = second,
+ * reactionFlags = flags, invincibilityFrames = parameter) (SceneActorCollision_InitAttack). */
 struct SceneActorAttackParameters {
     u16 first[4];
     u16 second[4];

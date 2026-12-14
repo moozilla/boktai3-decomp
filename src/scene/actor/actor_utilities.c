@@ -3,9 +3,10 @@
 #include "scene/actor/scene_actor_placement.h"
 #include "scene/motion/scene_actor_chase_reaction.h"
 
-void SceneActorAnimation_InitEnemySequence(struct SceneActorSequenceDrawable *drawable, u16 b)
+void SceneActorAnimation_InitEnemySequence(struct SceneActorSequenceDrawable *drawable,
+                                           u16 sequenceId)
 {
-    void *resource = ScriptProc_Start(0x922E, b);
+    void *resource = ScriptProc_Start(0x922E, sequenceId);
     drawable->sequenceResource = resource;
     Anim_SetSequence(&drawable->drawable.sequence, resource, 0, 0, 0);
 }
@@ -97,24 +98,24 @@ static inline s32 SceneTerrain_RoundDistance(s32 x)
     return -((-x) >> 8);
 }
 
-s32 SceneTerrain_IsPathBlocked(struct ContactPosition *a, struct ContactPosition *b, s32 direction,
-                               s32 targetCell)
+s32 SceneTerrain_IsPathBlocked(struct ContactPosition *from, struct ContactPosition *to,
+                               s32 direction, s32 targetCell)
 {
     s32 count;
     switch (direction) {
         case 0:
         case 2:
-            count = SceneTerrain_RoundDistance(a->x - b->x) + 1;
+            count = SceneTerrain_RoundDistance(from->x - to->x) + 1;
             break;
         case 1:
         case 3:
-            count = SceneTerrain_RoundDistance(a->z - b->z) + 1;
+            count = SceneTerrain_RoundDistance(from->z - to->z) + 1;
             break;
         default:
             count = 0;
             break;
     }
-    if (SceneActorTerrain_FindReachableCell(a, direction, count) != targetCell)
+    if (SceneActorTerrain_FindReachableCell(from, direction, count) != targetCell)
         return 1;
     return 0;
 }
@@ -125,18 +126,18 @@ bool32 SceneActorMotion_AimTowardTarget(struct ContactPosition *from, struct Con
 {
     u16 ax = to->x - from->x, az = to->z - from->z;
     u8 angle = Math_Atan2((s16)ax, (s16)az);
-    s32 d;
+    s32 distance;
     vel->x = (gSineTable[(angle + 0x40) & 0xff] * speed) >> 16;
     vel->z = (gSineTable[angle] * speed) >> 16;
     *angleOut = angle;
-    d = from->x - to->x;
-    if (d < 0)
-        d = -d;
-    if (d <= rangeX) {
-        d = from->z - to->z;
-        if (d < 0)
-            d = -d;
-        if (d <= rangeZ)
+    distance = from->x - to->x;
+    if (distance < 0)
+        distance = -distance;
+    if (distance <= rangeX) {
+        distance = from->z - to->z;
+        if (distance < 0)
+            distance = -distance;
+        if (distance <= rangeZ)
             return TRUE;
     }
     return FALSE;
@@ -221,7 +222,7 @@ void SceneActorRoute_SelectRandomNextPoint(struct SceneActorRandomRoute *route)
     }
     route->previousIndex = previous;
     route->cursor.pointIndex = next;
-    route->cursor.unknown3 = 0;
+    route->cursor.waitTimer = 0;
     route->cursor.point = Path_GetPointData(route->cursor.definition) + route->cursor.pointIndex;
 }
 

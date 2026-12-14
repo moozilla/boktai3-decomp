@@ -27,12 +27,12 @@ void SceneActorRoute_UpdateAdvancePhase(struct ChaseActor *actor)
     event = NavMesh_ConsumeProbeEvent(group->route);
     if (!event) {
         if (SceneActorBehavior_AccelerateTowardDescriptor(actor, group->route, 32, 32, speed)) {
-            SceneActorTerrain_EnterState(actor, 0, 0, 0);
+            SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 0);
             return;
         }
     } else {
         if (SceneActorBehavior_RequestDescriptorTurn(actor, group->route, 32, 32, speed))
-            SceneActorTerrain_EnterState(actor, 0, 0, 6);
+            SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 6);
     }
     actor->base.stateTimer++;
 }

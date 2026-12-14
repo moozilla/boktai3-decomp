@@ -2,7 +2,7 @@
 void Effect_Remove(void *);
 struct ActorAttachmentSlotView *
 ActorAttachment_ReleasePartsResource(struct ActorAttachmentSlotView *slot, u32 resourceKind,
-                                     void *update)
+                                     void *ownerId)
 {
     struct ActorAttachmentManagerView *manager;
     struct ActorAttachmentPartSprite *parts;
@@ -12,7 +12,7 @@ ActorAttachment_ReleasePartsResource(struct ActorAttachmentSlotView *slot, u32 r
     if (!manager)
         return NULL;
     parts = slot->parts;
-    if (slot->slotId < 0 || slot->update != update)
+    if (slot->slotId < 0 || slot->ownerId != ownerId)
         return NULL;
     if (slot->resourceKind == resourceKind) {
         s32 id = slot->slotId;

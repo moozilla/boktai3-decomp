@@ -956,7 +956,7 @@ void Lun_SelectRandomRouteEntry(struct SceneActorRouteCursor *route)
     if (index == route->pointIndex)
         index = Mod(index + 1, route->definition->pointCount);
     cursor->pointIndex = index;
-    cursor->unknown3 = 0;
+    cursor->waitTimer = 0;
     cursor->point = (void *)(Path_GetPointData((void *)cursor->definition) +
                              cursor->pointIndex * sizeof(*cursor->point));
 }

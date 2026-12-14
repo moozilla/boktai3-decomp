@@ -6,9 +6,9 @@ void Camera_ReadMoveRate(struct SceneCameraController *);
 void Camera_FollowPlayer(s32);
 void Camera_FollowPlayerFromScript(void)
 {
-    if (Script_SeekToKeyword(0x66)) {
-        s32 v = Script_GetValue();
+    if (Script_SeekToKeyword('f')) {
+        s32 duration = Script_GetValue();
         Camera_ReadMoveRate(gActiveCamera);
-        Camera_FollowPlayer(v);
+        Camera_FollowPlayer(duration);
     }
 }

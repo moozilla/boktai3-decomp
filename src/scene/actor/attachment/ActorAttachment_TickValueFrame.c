@@ -1,6 +1,6 @@
 #include "scene/actor/actor_attachment_state.h"
 void ActorAttachment_UpdateValueFrame(struct ActorAttachmentSlotView *);
-u8 ActorAttachment_TickRemoval(void *, void *);
+u8 ActorAttachment_TickRemoval(struct ActorAttachmentManagerView *, struct ActorAttachmentSlotView *);
 void ActorAttachment_TickValueFrame(struct ActorAttachmentSlotView *slot)
 {
     if (gActorAttachmentManager) {
@@ -14,7 +14,7 @@ void ActorAttachment_TickValueFrame(struct ActorAttachmentSlotView *slot)
             s32 y;
 
             sprite->position = *slot->anchor;
-            y = slot->position.pad;
+            y = slot->height.current;
             if (!ActorAttachment_TestByteFlags(1, &slot->status[0])) {
                 s32 wave = gSineTable[slot->phase[0]];
                 y += wave >> 8;

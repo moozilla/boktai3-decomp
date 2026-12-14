@@ -20,7 +20,7 @@ s32 ActorAttachment_DestroyManager(struct ActorAttachmentManagerView *manager)
                 if ((slot->partMask >> j) & 1)
                     Effect_Remove(&slot->parts[j]);
             }
-            if (slot->active48)
+            if (slot->spriteLinked)
                 Sprite_Remove(&slot->sprite);
         }
     }

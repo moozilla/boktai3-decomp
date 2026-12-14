@@ -60,7 +60,7 @@ static inline void ActorAttachment_SetupPart(struct ActorAttachmentManagerView *
     Anim_SetSequence(&slot->sequences[0], sequence, slot->frame, 0, 0);
 }
 struct ActorAttachmentSlotView *
-ActorAttachment_CreateSinglePartSlot(u8 frame, struct ContactPosition *anchor, void *update, s32 z,
+ActorAttachment_CreateSinglePartSlot(u8 frame, struct ContactPosition *anchor, void *ownerId, s32 z,
                                      u32 action, struct ActorAttachmentFollowView *follow)
 {
     struct ActorAttachmentManagerView *existing;
@@ -83,12 +83,12 @@ ActorAttachment_CreateSinglePartSlot(u8 frame, struct ContactPosition *anchor, v
         return NULL;
     slot->frame = frame;
     slot->action = action;
-    slot->flags31 = 1;
+    slot->inUse = 1;
     slot->kind = 2;
-    slot->unknown34 = 0;
-    slot->update = update;
-    slot->position.y = 0;
-    slot->position.z = z;
+    slot->heightDrift = 0;
+    slot->ownerId = ownerId;
+    slot->height.rest = 0;
+    slot->height.start = z;
     for (i = 0; i < 3; i++) {
         slot->status[i] = 0;
         slot->phase[i] = 0;
@@ -104,6 +104,6 @@ ActorAttachment_CreateSinglePartSlot(u8 frame, struct ContactPosition *anchor, v
     slot->anchor = anchor;
     parts->position = *anchor;
     slot->partMask = 1;
-    slot->active48 = 0;
+    slot->spriteLinked = 0;
     return slot;
 }

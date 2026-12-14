@@ -2,6 +2,7 @@
 #define GUARD_SCENE_STIMULUS_H
 
 #include "global.h"
+#include "engine/task.h"
 
 struct SceneStimulus {
     s16 x, y, z;
@@ -11,7 +12,7 @@ struct SceneStimulus {
 };
 
 struct SceneStimulusState {
-    u8 unk00[0x18];
+    struct Task task; /* SceneStimulus_CreateFromScript: Task_Create(5, 0xD8) */
     struct SceneStimulus stimuli[8];
     s32 ids[16]; /* exclusion-region ids */
 };

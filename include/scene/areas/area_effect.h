@@ -4,17 +4,14 @@
 #include "engine/engine_globals.h"
 #include "engine/task.h"
 #include "player/player.h"
+#include "engine/video/sprite.h"
 /* Tentative identity: scripted rectangular areas with optional display sprites. */
 struct AreaEffectEntry {
-    struct SceneVec position;
-    u32 spriteFlags;
-    u8 unknownC[3];
-    u8 renderMode;
-    u8 unknown10[8];
-    u16 priority;
-    u8 unknown1A[10];
-    struct SceneVec displayPosition;
-    u8 unknown2C[0x34];
+    struct ContactPosition position;
+    /* the area's marker sprite (AreaEffect_InitializeEntry: priority 3, frame = kind, drawn
+     * at position); sprite.flags bit 0 hides it */
+    struct DisplaySequenceSprite sprite;
+    u8 unknown34[0x2C];
     u8 graphics[2][0x1C];
     u16 tag;
     u8 enabled, unknown9B;
@@ -32,6 +29,6 @@ struct AreaEffectManager {
 };
 /* 0x0200010C */
 extern struct AreaEffectManager *gAreaEffectManager;
-void AreaEffect_SetBounds(struct AreaEffectEntry *, s32, struct SceneVec *, s32);
+void AreaEffect_SetBounds(struct AreaEffectEntry *, s32, struct ContactPosition *, s32);
 void AreaEffect_AccumulatePlayerResource(struct AreaEffectManager *, s32);
 #endif

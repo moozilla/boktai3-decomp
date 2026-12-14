@@ -24,10 +24,10 @@ void SceneActorRoute_AdvanceActorPoint(struct ChaseActor *actor,
     mode = cursor->point->attributes >> 4;
     if ((u8)SceneActorRoute_IsOutsidePointBounds(cursor, &actor->base.body.position, 32, 32)) {
         SceneActorMovement_ResolveRoutePosition(actor);
-        SceneActorTerrain_EnterState(actor, 0, 0, 2);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 2);
         actor->base.animationDurationScale = 64;
     } else if (gSceneActorRouteModeKinds[mode] == 1) {
-        SceneActorTerrain_EnterState(actor, 0, 0, 1);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 1);
         {
             u32 *flags = &actor->base.statusFlags;
             u32 mask = ~0x20;
@@ -37,6 +37,6 @@ void SceneActorRoute_AdvanceActorPoint(struct ChaseActor *actor,
             *flags = value;
         }
     } else {
-        SceneActorTerrain_EnterState(actor, 0, 0, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 0);
     }
 }

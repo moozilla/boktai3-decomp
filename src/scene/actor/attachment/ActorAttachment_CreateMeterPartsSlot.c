@@ -56,7 +56,7 @@ static inline void ActorAttachment_SetupMeterPart(struct ActorAttachmentManagerV
     Anim_SetSequence(&slot->sequences[index], sequence, slot->frame, 0, 0);
 }
 struct ActorAttachmentSlotView *
-ActorAttachment_CreateMeterPartsSlot(u8 frame, struct ContactPosition *anchor, void *update, s32 z,
+ActorAttachment_CreateMeterPartsSlot(u8 frame, struct ContactPosition *anchor, void *ownerId, s32 z,
                                      u32 action, s16 *value, s32 total, s32 partCount,
                                      struct ActorAttachmentFollowView *follow, void *source)
 {
@@ -84,12 +84,12 @@ ActorAttachment_CreateMeterPartsSlot(u8 frame, struct ContactPosition *anchor, v
     slot->frame = frame;
     slot->action = action;
     slot->value = value;
-    slot->flags31 = 1;
+    slot->inUse = 1;
     slot->kind = 3;
-    slot->unknown34 = 0;
-    slot->update = update;
-    slot->position.y = 0;
-    slot->position.z = z;
+    slot->heightDrift = 0;
+    slot->ownerId = ownerId;
+    slot->height.rest = 0;
+    slot->height.start = z;
     for (i = 0; i < 3; i++) {
         slot->status[i] = 0;
         slot->phase[i] = 0;
@@ -101,7 +101,7 @@ ActorAttachment_CreateMeterPartsSlot(u8 frame, struct ContactPosition *anchor, v
     slot->resourceKind = 3;
     slot->anchor = anchor;
     slot->partMask = 0;
-    slot->active48 = 0;
+    slot->spriteLinked = 0;
     slot->source = source;
     slot->followActor = follow;
     for (partIndex = 0; partIndex < partCount; partIndex++) {

@@ -2,7 +2,7 @@
 #include "global.h"
 #include "scene/collision/scene_actor_collision.h"
 void SceneActorCollision_InitBody(struct ChaseActor *, void *, void *, void *, void *);
-void SceneActorCollision_InitExternalAttackWithField34(struct ChaseActor *,
+void SceneActorCollision_InitExternalAttackWithRewardFlags(struct ChaseActor *,
                                                        struct ContactCollider *, void *, void *,
                                                        void *, u32, u32, void *);
 void Bat_OnBodyHit(struct SceneActorBehaviorContactView *, struct SceneActorBehaviorContactView *,
@@ -25,7 +25,7 @@ void Bat_InitColliders(struct ChaseActor *actor)
     attackOffset.x = 0;
     attackOffset.y = 0;
     attackOffset.z = 0;
-    SceneActorCollision_InitExternalAttackWithField34(actor, &actor->base.colliderB, &attackSize,
+    SceneActorCollision_InitExternalAttackWithRewardFlags(actor, &actor->base.colliderB, &attackSize,
                                                       &attackOffset, (void *)Bat_OnAttackHit, 0,
                                                       0x200000, actor);
 }

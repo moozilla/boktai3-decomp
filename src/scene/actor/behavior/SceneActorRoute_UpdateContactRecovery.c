@@ -58,7 +58,7 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
         SubtractContactNode(&delta, node, &actor->base.body.position);
         if (((u32)((delta.x * delta.x) + (delta.z * delta.z))) <= 0xFFFE) {
             SceneActorChase_SetControl(actor, group->contactArrivalControl, 0x19);
-            Chase_SetState(actor, 3, 1, 0);
+            Chase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
             return;
         }
     }
@@ -72,7 +72,7 @@ void SceneActorRoute_UpdateContactRecovery(struct ChaseActor *actor)
         }
     }
     if (((s32)actor->base.stateTimer) > 60) {
-        SceneActorTerrain_EnterState(actor, 0, 0, 7);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 7);
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         group->destination->pad = 1;
         if (!TryRoute(actor, group->route, &actor->base.body.position, group->destination,

@@ -56,7 +56,7 @@ a real console.
 | N5 | `AgbRFU_SoftReset` and the wireless stop path | 08244010 | NULL read | yes (verified) | none |
 | N6 | `SceneHud_CanOpenSecondarySelection` | 08168E38 | NULL read | yes | none |
 | N7 | `Hud_DrawEnergyMeter` and 18 more | 08164480 | NULL reads and writes | yes | none known |
-| N8 | `SceneActorRoute_UpdateWaitPhase`, `Route_GetCurrentPointNodeId` | 08130E60 | NULL read | staged only | unknown |
+| N8 | `SceneActorRoute_UpdateWaitPhase`, `Route_GetCurrentPointWait` | 08130E60 | NULL read | staged only | unknown |
 | N9 | `Path_GetPointData` | 0821E76C | NULL read | staged only | unknown |
 | N10 | `ProximityVolume_TranslateBounds` | 0821FD3C | wild writes | staged only | none: stores land in BIOS or unmapped space |
 | N11 | `Otenko_EnterProjectedIdle` | 081D07D8 | NULL read | staged only | none |
@@ -421,10 +421,10 @@ that model the port agrees with the ROM everywhere these run.
 game logic would make the outcome depend on the BIOS latch, which an interrupt landing at the
 wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 
-### N8. `SceneActorRoute_UpdateWaitPhase` (08130E60) and `Route_GetCurrentPointNodeId` (0821E7E4): actor without a home route
+### N8. `SceneActorRoute_UpdateWaitPhase` (08130E60) and `Route_GetCurrentPointWait` (0821E7E4): actor without a home route
 
 * **GBA (verified, staged).** With `homeRoute.point` NULL they read `point->attributes`
-  (address 6) and `point->nodeAndFacing & 255` (address 4); the ROM loads 02 (probe 0821E7E8)
+  (address 6) and `point->waitAndFacing & 255` (address 4); the ROM loads 02 (probe 0821E7E8)
   and waits two frames before advancing the route.
 * **Trigger.** A Mummy created by a staged block with no home route (staged 6913).
 * **Reachable.** Staged only. **Potential.** Unknown. Source:

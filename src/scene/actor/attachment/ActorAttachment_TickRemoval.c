@@ -1,14 +1,14 @@
-#include "scene/actor/actor_attachment_slot.h"
-static inline u8 IsRemoving(struct ActorAttachmentSlot *slot)
+#include "scene/actor/actor_attachment_state.h"
+static inline u8 IsRemoving(struct ActorAttachmentSlotView *slot)
 {
     u32 bit = 1;
     if (slot->status[0] & bit)
         return TRUE;
     return FALSE;
 }
-u8 ActorAttachment_TickRemoval(void *owner, void *slotInput)
+u8 ActorAttachment_TickRemoval(struct ActorAttachmentManagerView *manager,
+                                struct ActorAttachmentSlotView *slot)
 {
-    struct ActorAttachmentSlot *slot = slotInput;
     struct ContactSwarmSprite *sprite = &slot->sprite;
 
     if (slot->timer <= 0) {
@@ -18,18 +18,18 @@ u8 ActorAttachment_TickRemoval(void *owner, void *slotInput)
 
             for (i = 0; i < 3; i++) {
                 slot->status[i] = 0;
-                slot->secondaryStatus[i] = 0;
+                slot->phase[i] = 0;
                 slot->counters[i] = 0;
                 slot->thresholds[i] = 0;
             }
-            slot->unknown24 = 0;
-            slot->unknown4C = 0;
-            slot->flags31 = 0;
+            slot->ownerId = NULL;
+            slot->value = NULL;
+            slot->inUse = 0;
             sprite->flags |= 1;
             id = slot->slotId;
-            ((struct ActorAttachmentOwner *)owner)->occupiedSlots &= ~(1 << id);
+            manager->occupiedMask &= ~(1 << id);
             Sprite_Remove(sprite);
-            slot->active = 0;
+            slot->spriteLinked = 0;
             slot->slotId = -1;
             return 1;
         }

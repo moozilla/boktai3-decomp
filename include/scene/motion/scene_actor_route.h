@@ -9,11 +9,16 @@ struct SceneActorRouteDefinition {
 };
 struct SceneActorRoutePoint {
     s16 x, z;
-    u16 nodeAndFacing; /* low byte: node ID; high byte: facing */
+    /* low byte: frames a route follower waits at the point (Route_GetCurrentPointWait; an NPC
+     * counts its copy down, SceneCharacter_UpdatePathWaitState); high byte: facing. Measured:
+     * a White Forest hound (scene 4006) stands 61 frames at its points of wait 60. */
+    u16 waitAndFacing;
     u8 attributes, unknown7;
 };
 struct SceneActorRouteCursor {
-    u8 routeId, parameterB, pointIndex, unknown3;
+    /* waitTimer: frames waited at the current point, counted up to Route_GetCurrentPointWait
+     * and reset by Route_Start/Route_AdvancePoint */
+    u8 routeId, parameterB, pointIndex, waitTimer;
     struct SceneActorRouteDefinition *definition;
     struct SceneActorRoutePoint *point;
 };

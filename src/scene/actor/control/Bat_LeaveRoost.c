@@ -30,6 +30,6 @@ void Bat_LeaveRoost(struct ChaseActor *actor)
             tracking->flags = bit | tracking->flags;
         }
         SceneActorChase_SetMotionFlags(actor, 0x100);
-        SceneActorTerrain_EnterState(actor, 0, 0, 3);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 3);
     }
 }

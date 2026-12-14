@@ -6,22 +6,22 @@
 
 void Camera_ApplyPositionBounds(struct SceneCameraController *, struct CameraPosition *);
 
-/* Move the camera to pos at once (clamped), and when it follows no target
-   (f1c == 0) refresh the scroll position from it plus the offset at 0x80. */
-void Camera_SetPosition(u16 *pos)
+/* Move the camera to position at once (clamped), and when it is not moving refresh the scroll
+   position from it plus the current shake offset. */
+void Camera_SetPosition(u16 *position)
 {
-    struct SceneCameraController *c = gActiveCamera;
-    if (c) {
-        c->target.x = pos[0];
-        c->target.y = pos[1];
-        c->target.z = pos[2];
-        Camera_ApplyPositionBounds(c, &c->target);
-        c = gActiveCamera;
-        c->secondaryMode = 1;
-        if (c->moving == 0) {
-            gCamera.position.x = c->target.x + c->field80;
-            gCamera.position.y = c->target.y;
-            gCamera.position.z = c->target.z + c->field82;
+    struct SceneCameraController *camera = gActiveCamera;
+    if (camera) {
+        camera->target.x = position[0];
+        camera->target.y = position[1];
+        camera->target.z = position[2];
+        Camera_ApplyPositionBounds(camera, &camera->target);
+        camera = gActiveCamera;
+        camera->secondaryMode = 1;
+        if (camera->moving == 0) {
+            gCamera.position.x = camera->target.x + camera->shakeOffsetX;
+            gCamera.position.y = camera->target.y;
+            gCamera.position.z = camera->target.z + camera->shakeOffsetZ;
             SceneCamera_Project((void *)&gCameraOrigin, &gCamera.position);
         }
     }

@@ -11,7 +11,7 @@ void SceneActorRecovery_ResumePursuit(struct ChaseActor *object)
     actor->base.animationDurationScale = 64;
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
-    SceneActorChase_SetState(actor, 3, 1, 0);
+    SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
     if (ActorStatus_MotionFlags(actor, 0x80)) {
         if (SceneActorChase_Arrive(object)) {
             SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12, 60);

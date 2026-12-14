@@ -14,7 +14,7 @@ void AreaEffect_UpdateLinkVisibility(struct AreaEffectManager *manager)
             manager->visible = 1;
             for (i = 0; i < manager->count; i++) {
                 if (manager->entries[i].hasSprite && manager->entries[i].enabled)
-                    manager->entries[i].spriteFlags &= ~1;
+                    manager->entries[i].sprite.flags &= ~1;
             }
         }
     } else {
@@ -22,7 +22,7 @@ void AreaEffect_UpdateLinkVisibility(struct AreaEffectManager *manager)
             manager->visible = 0;
             for (i = 0; i < manager->count; i++) {
                 if (manager->entries[i].hasSprite)
-                    manager->entries[i].spriteFlags |= 1;
+                    manager->entries[i].sprite.flags |= 1;
             }
         }
     }

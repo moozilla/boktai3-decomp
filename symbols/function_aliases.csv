@@ -379,7 +379,7 @@ addr,alias,prior_alias,mode
 0821E7C4,Path_GetPointActionKind,,
 0821E7D0,Route_GetCurrentPointXZ,,
 0821E820,Path_GetPointFacingById,,
-0821E840,Path_GetPointNodeIdById,,
+0821E840,Path_GetPointWaitById,,
 0821F0C4,Path_SelectPoint,,
 08220D6C,Anim_ResetDurationScale,,
 082215B4,Math_InitHooks,,

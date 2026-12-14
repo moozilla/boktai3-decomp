@@ -60,7 +60,7 @@ u8 SceneActorReaction_BeginContactResponse(struct ChaseActor *a)
     control->timer = 0;
     group->contactNode = contact;
     SceneActorChase_SetControl(a, SceneActorControl_OnIdle, 0x10);
-    SceneActorTerrain_EnterState(a, 3, 1, 0);
+    SceneActorTerrain_EnterState(a, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
     SceneActorChase_AndWordFlags(flags, ~0x10);
     reactionMask = 0x800;
     a->base.reactionFlags |= reactionMask;

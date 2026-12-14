@@ -58,7 +58,7 @@ void ActorAttachment_TickDetachedParts(struct ActorAttachmentSlotView *slot)
                 slot->phase[i] = phase + 5;
                 parts[i].position.x = slot->anchor->x + circle.x + slot->offset.x;
                 parts[i].position.y =
-                    slot->anchor->y + circle.y + slot->position.z + slot->offset.y;
+                    slot->anchor->y + circle.y + slot->height.start + slot->offset.y;
                 parts[i].position.z = slot->anchor->z - circle.x + slot->offset.z;
                 parts[i].flags &= ~1;
                 ActorAttachment_BeginPartJitter(slot, i);
@@ -66,10 +66,10 @@ void ActorAttachment_TickDetachedParts(struct ActorAttachmentSlotView *slot)
         }
         if (complete > 2) {
             s32 id;
-            slot->flags31 = 0;
+            slot->inUse = 0;
             id = slot->slotId;
             manager->occupiedMask &= ~(1 << id);
-            slot->update = NULL;
+            slot->ownerId = NULL;
             slot->value = NULL;
             for (i = 0; i <= 2; i++) {
                 if ((slot->partMask >> i) & 1) {

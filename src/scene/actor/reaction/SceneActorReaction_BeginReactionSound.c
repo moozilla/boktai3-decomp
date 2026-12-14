@@ -30,7 +30,7 @@ void SceneActorReaction_BeginReactionSound(struct ChaseActor *actor)
         }
         actor->base.colliderA.responseValue = 0;
         ActorStatus_ClearDrawableFlags(actor, 1);
-        SceneActorTerrain_EnterState(actor, 3, 0, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         actor->base.attachmentTimer = 0;
     }
 }

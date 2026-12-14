@@ -28,11 +28,11 @@ void SceneActorControl_UpdateRouteApproach(struct ChaseActor *actor)
     event = NavMesh_ConsumeProbeEvent(nav->route);
     if (event) {
         if (SceneActorBehavior_RequestDescriptorTurn(actor, nav->route, 0x20, 0x20, speed)) {
-            SceneActorTerrain_EnterState(actor, 0, 0, 6);
+            SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 6);
         }
     } else if (SceneActorBehavior_AccelerateTowardDescriptor(actor, nav->route, 0x20, 0x20,
                                                              speed)) {
-        SceneActorTerrain_EnterState(actor, 0, 0, 8);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, 8);
         SceneActorChase_SetControl(actor, nav->routeChoiceControl, 0x13);
         if (!SceneActorChase_Test(gEngineFlags, 0x4800)) {
             SceneActorChase_ChooseRoute(actor);

@@ -17,20 +17,20 @@ void Terrain_SetNavMeshes(u32);
    named boxes, patrol paths and nav meshes; -1 if it is missing. */
 s32 Terrain_LoadHP(u32 id)
 {
-    struct TerrainHeader *src, h;
+    struct TerrainHeader *unpacked, header;
     void *resource = ScriptProc_Start(0xAE6C, id);
     if (!resource)
         return -1;
-    src = Terrain_UnpackHPResource(resource);
-    h = *src;
-    h.cells += (u32)src;
-    h.boxes += (u32)src;
-    h.paths += (u32)src;
-    if (h.navMeshes)
-        h.navMeshes += (u32)src;
-    Terrain_SetGrid(h.cells);
-    Terrain_SetBoxes(h.boxes);
-    Terrain_SetPaths(h.paths);
-    Terrain_SetNavMeshes(h.navMeshes);
+    unpacked = Terrain_UnpackHPResource(resource);
+    header = *unpacked;
+    header.cells += (u32)unpacked;
+    header.boxes += (u32)unpacked;
+    header.paths += (u32)unpacked;
+    if (header.navMeshes)
+        header.navMeshes += (u32)unpacked;
+    Terrain_SetGrid(header.cells);
+    Terrain_SetBoxes(header.boxes);
+    Terrain_SetPaths(header.paths);
+    Terrain_SetNavMeshes(header.navMeshes);
     return 0;
 }

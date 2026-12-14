@@ -2,17 +2,17 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "global.h"
 #include "scene/actor/scene_actor_placement.h"
-static inline void SetFlags(struct RoomActor *s, u16 mask)
+static inline void SetFlags(struct RoomActor *actor, u16 mask)
 {
-    s->motionFlags = mask | s->motionFlags;
+    actor->motionFlags = mask | actor->motionFlags;
 }
-s32 SceneActorPlacement_ResetStateThree(struct RoomActor *s)
+s32 SceneActorPlacement_ResetStateThree(struct RoomActor *actor)
 {
-    if (s->hitReactionFlags & 0x40000)
-        SetFlags(s, 0x20);
-    SceneActorChase_SetControl((struct ChaseActor *)s, s->onReaction, 0x12);
-    SceneActorTerrain_EnterState((struct ChaseActor *)s, 3, 0, 0);
-    SceneActorChase_AndWordFlags(&s->statusFlags, 0xFEFFFFFF);
-    SceneActorPlacement_ClearFlags(&s->reactionFlags, 0xFFFFF636);
+    if (actor->hitReactionFlags & 0x40000)
+        SetFlags(actor, 0x20);
+    SceneActorChase_SetControl((struct ChaseActor *)actor, actor->onReaction, 0x12);
+    SceneActorTerrain_EnterState((struct ChaseActor *)actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
+    SceneActorChase_AndWordFlags(&actor->statusFlags, ~ROOM_ACTOR_STATUS_INTERACTING);
+    SceneActorPlacement_ClearFlags(&actor->reactionFlags, 0xFFFFF636);
     return 1;
 }

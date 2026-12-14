@@ -21,9 +21,9 @@ u8 SceneActorReaction_ApplyEscalatingHit(struct ChaseActor *actor)
         u16 *flags2D4 = &actor->base.motionFlags;
         if (!(test & *flags2D4)) {
             u32 *flags2D0;
-            u32 v = 0x10 | *flags2D4;
-            v &= ~0xA007;
-            *flags2D4 = v;
+            u32 flags = 0x10 | *flags2D4;
+            flags &= ~0xA007;
+            *flags2D4 = flags;
             flags2D0 = &actor->base.statusFlags;
             {
                 u32 mask = ~2;
@@ -46,8 +46,8 @@ u8 SceneActorReaction_ApplyEscalatingHit(struct ChaseActor *actor)
             }
             actor->base.reactionSoundVariant = 1u << group->effectConfig.activeParts;
             {
-                u32 d = actor->base.reactionSoundVariant;
-                actor->base.health -= d;
+                u32 damage = actor->base.reactionSoundVariant;
+                actor->base.health -= damage;
             }
             if (SceneActorDamage_ShouldShow(actor)) {
                 struct ContactPosition offset;

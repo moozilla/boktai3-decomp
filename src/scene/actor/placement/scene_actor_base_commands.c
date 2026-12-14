@@ -11,10 +11,10 @@
 void SceneActorScript_ApplyRouteStartCommand(struct ChaseActor *actor, const u16 *command)
 {
     if (actor->base.health > 0) {
-        u16 a = command[1];
-        u16 b = command[2];
-        u16 c = command[3];
-        Route_Start(&actor->group.homeRoute, a, b, c);
+        u16 routeId = command[1];
+        u16 parameter = command[2];
+        u16 point = command[3];
+        Route_Start(&actor->group.homeRoute, routeId, parameter, point);
     }
 }
 
@@ -27,22 +27,22 @@ void SceneActorScript_ApplyTargetResetCommand(struct ChaseActor *actor, const u8
 
 void ActorShadow_Disable(void *);
 
-static inline void MarkCollider(struct ContactCollider *p)
+static inline void DisableCollider(struct ContactCollider *collider)
 {
-    p->flags = 4 | p->flags;
+    collider->flags = CONTACT_COLLIDER_DISABLED | collider->flags;
 }
 
-void SceneActorPlacement_HideActor(struct RoomActor *s)
+void SceneActorPlacement_HideActor(struct RoomActor *actor)
 {
-    if (!SceneActorPlacement_IsUnavailable(s)) {
+    if (!SceneActorPlacement_IsUnavailable(actor)) {
         u32 bit = 2;
-        if (!(s->behaviorFlags & bit)) {
-            s->behaviorFlags |= bit;
-            ActorStatus_ClearDrawableFlags((void *)s, 2);
-            ActorStatus_SetDrawableFlags((void *)s, 1);
-            MarkCollider(&s->colliderA);
-            if (s->shadow[0])
-                ActorShadow_Disable(s->shadow);
+        if (!(actor->behaviorFlags & bit)) {
+            actor->behaviorFlags |= bit;
+            ActorStatus_ClearDrawableFlags((void *)actor, 2);
+            ActorStatus_SetDrawableFlags((void *)actor, 1);
+            DisableCollider(&actor->colliderA);
+            if (actor->shadow[0])
+                ActorShadow_Disable(actor->shadow);
         }
     }
 }
@@ -53,9 +53,9 @@ void SceneActorTerrain_ResumeDrawable(void *);
 
 void ActorShadow_Enable(void *);
 
-static inline void ClearCollider(struct ContactCollider *collider)
+static inline void EnableCollider(struct ContactCollider *collider)
 {
-    collider->flags = 0xFFFB & collider->flags;
+    collider->flags = (u16)~CONTACT_COLLIDER_DISABLED & collider->flags;
 }
 
 void SceneActorPlacement_ResumeResetControl(struct RoomActor *actor)
@@ -65,27 +65,27 @@ void SceneActorPlacement_ResumeResetControl(struct RoomActor *actor)
         SceneActorTerrain_ResumeDrawable(actor);
         if (actor->shadow[0])
             ActorShadow_Enable(actor->shadow);
-        ClearCollider(&actor->colliderA);
+        EnableCollider(&actor->colliderA);
         SceneActorRegistry_ResetRouteAndColliders((void *)actor);
-        SceneActorTerrain_EnterState((struct ChaseActor *)actor, 3, 0, 0);
+        SceneActorTerrain_EnterState((struct ChaseActor *)actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         SceneActorChase_SetControl((struct ChaseActor *)actor, actor->onHidden, 12);
     }
 }
 
-void SceneActorPlacement_ShowActor(struct RoomActor *s)
+void SceneActorPlacement_ShowActor(struct RoomActor *actor)
 {
-    if (!SceneActorPlacement_IsUnavailable(s)) {
+    if (!SceneActorPlacement_IsUnavailable(actor)) {
         u32 zero = 1;
-        u32 *field = &s->behaviorFlags;
+        u32 *field = &actor->behaviorFlags;
         u32 flags = *field;
         zero &= flags;
         if (!zero && (flags & 2)) {
             *field = flags & ~2;
-            if (s->shadow[0])
-                ActorShadow_Enable(s->shadow);
-            ClearCollider(&s->colliderA);
-            s->colliderA.responseValue = 0;
-            ActorStatus_ClearDrawableFlags((void *)s, 1);
+            if (actor->shadow[0])
+                ActorShadow_Enable(actor->shadow);
+            EnableCollider(&actor->colliderA);
+            actor->colliderA.responseValue = 0;
+            ActorStatus_ClearDrawableFlags((void *)actor, 1);
         }
     }
 }

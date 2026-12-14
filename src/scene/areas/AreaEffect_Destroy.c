@@ -5,7 +5,7 @@ s32 AreaEffect_Destroy(struct AreaEffectManager *manager)
     s32 i;
     for (i = 0; i < manager->count; i++) {
         if (manager->entries[i].hasSprite)
-            Sprite_Remove(&manager->entries[i].spriteFlags);
+            Sprite_Remove(&manager->entries[i].sprite);
     }
     gAreaEffectManager = NULL;
     return 0;

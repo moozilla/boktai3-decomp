@@ -122,9 +122,9 @@ u8 SceneActorReaction_ResolveDamage(struct ChaseActor *actor)
     SceneActorMovement_ProjectProbe(actor, actor->base.colliderA.responseParameter,
                                     actor->base.colliderA.responseParameter);
     {
-        u32 d = actor->base.reactionSoundVariant;
+        u32 damage = actor->base.reactionSoundVariant;
         s16 *health = &actor->base.health;
-        *health -= d;
+        *health -= damage;
         healthOwner.field = health;
     }
     {
@@ -176,15 +176,15 @@ u8 SceneActorReaction_ResolveDamage(struct ChaseActor *actor)
             decision.raw = SceneActorDamage_ShouldShow(actor);
             if (decision.part.value) {
                 struct ContactPosition offset;
-                s32 h = *savedHealth;
-                s32 maxh = (u16)actor->base.defaultHealth;
+                s32 remaining = *savedHealth;
+                s32 maximum = (u16)actor->base.defaultHealth;
                 s32 kind = (s16)actor->base.hudKind;
                 s32 param = (s16)actor->base.hudLabel;
                 u32 id = actor->base.body.id;
                 s32 priority;
                 decision.part.value = 1;
                 priority = decision.part.value;
-                SceneHud_SetTimedState(id, h, maxh, kind, mode >> 2, param);
+                SceneHud_SetTimedState(id, remaining, maximum, kind, mode >> 2, param);
                 ZeroFill8(&offset);
                 if (actor->base.reactionSoundVariant || (!((*flags2D8) & 0x20000)))
                     DamageNumberDisplay_Show((void *)&actor->base.colliderA,

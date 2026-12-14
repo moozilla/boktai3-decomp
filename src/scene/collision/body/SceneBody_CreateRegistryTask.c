@@ -6,18 +6,18 @@ void Task_Kill(void *);
 s32 SceneBody_InitRegistry(void *, u32, u32);
 void SceneBody_UpdateRegistryTask(void);
 void SceneBody_DestroyRegistryTask(void);
-void *SceneBody_CreateRegistryTask(u32 a, u32 b)
+void *SceneBody_CreateRegistryTask(u32 ignoredA, u32 ignoredB)
 {
-    void *p;
+    void *registry;
     if (gSceneBodyRegistry != 0)
         return gSceneBodyRegistry;
-    p = Task_Create(2, 0x20);
-    if (p) {
-        Task_SetCallbacks(p, SceneBody_UpdateRegistryTask, SceneBody_DestroyRegistryTask);
-        if (SceneBody_InitRegistry(p, a, b) < 0) {
-            Task_Kill(p);
+    registry = Task_Create(2, 0x20);
+    if (registry) {
+        Task_SetCallbacks(registry, SceneBody_UpdateRegistryTask, SceneBody_DestroyRegistryTask);
+        if (SceneBody_InitRegistry(registry, ignoredA, ignoredB) < 0) {
+            Task_Kill(registry);
             return 0;
         }
     }
-    return p;
+    return registry;
 }

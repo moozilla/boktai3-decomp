@@ -29,23 +29,23 @@ void Actor_InitControllerFromScript(struct PooledActor *actor)
     health = Script_GetKeywordValue('l', 0x64);
     Actor_SetHealthLimits(actor, health, health);
     if (Script_SeekToKeyword('S')) {
-        actor->bodyProperty = Script_GetValue();
-        actor->attackProperty0 = Script_GetValue();
-        actor->attackProperty1 = Script_GetValue();
-        actor->attackProperty2 = Script_GetValue();
-        actor->attackProperty3 = Script_GetValue();
-        actor->attackProperty4 = Script_GetValue();
-        actor->bodyProperty1 = Script_GetValue();
-        actor->bodyProperty2 = Script_GetValue();
+        actor->bodyPower = Script_GetValue();
+        actor->attackPower = Script_GetValue();
+        actor->attackKnockback = Script_GetValue();
+        actor->attackInvincibilityFrames = Script_GetValue();
+        actor->attackRewardFlags = Script_GetValue();
+        actor->attackReactionFlags = Script_GetValue();
+        actor->bodyReactionFlags = Script_GetValue();
+        actor->bodyRewardFlags = Script_GetValue();
     } else {
-        actor->bodyProperty = 10;
-        actor->attackProperty0 = 50;
-        actor->attackProperty1 = 20;
-        actor->attackProperty2 = 10;
-        actor->attackProperty3 = 0;
-        actor->attackProperty4 = 0;
-        actor->bodyProperty1 = 0;
-        actor->bodyProperty2 = 0;
+        actor->bodyPower = 10;
+        actor->attackPower = 50;
+        actor->attackKnockback = 20;
+        actor->attackInvincibilityFrames = 10;
+        actor->attackRewardFlags = 0;
+        actor->attackReactionFlags = 0;
+        actor->bodyReactionFlags = 0;
+        actor->bodyRewardFlags = 0;
     }
     actor->action = Script_GetKeywordValue('D', 0);
     if (Script_SeekToKeyword('a')) {

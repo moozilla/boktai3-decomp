@@ -1,8 +1,8 @@
 #include "scene/actor/actor_attachment_sprite_playback.h"
 #include "engine/engine.h"
 
-void ActorAttachment_TickWideShake(void *, struct ActorAttachmentSlotView *);
-void ActorAttachment_TickDescendingSprite(struct ActorAttachmentSlotView *slot)
+void ActorAttachment_TickNarrowShake(void *, struct ActorAttachmentSlotView *);
+void ActorAttachment_TickSinkingSprite(struct ActorAttachmentSlotView *slot)
 {
     if (gActorAttachmentManager) {
         struct ActorAttachmentManagerView *manager = gActorAttachmentManager;
@@ -10,15 +10,17 @@ void ActorAttachment_TickDescendingSprite(struct ActorAttachmentSlotView *slot)
         struct DisplaySequenceState *sequence = slot->sequences;
         u32 ended = ActorAttachment_StepSprite(sprite, sequence);
         if (slot->frame <= 1) {
-            slot->unknown34 += 25;
-            slot->position.pad = slot->unknown34 + (slot->anchor->y + slot->position.z);
+            slot->heightDrift -= 4;
+            slot->height.current =
+                slot->heightDrift + (slot->anchor->y + slot->height.start) + slot->height.rest;
         } else {
-            slot->unknown34 += 10;
-            slot->position.pad = slot->unknown34 + (slot->anchor->y + slot->position.z);
+            slot->heightDrift -= 3;
+            slot->height.current =
+                slot->heightDrift + (slot->anchor->y + slot->height.start) + slot->height.rest;
         }
-        if (slot->position.pad > slot->position.y + slot->anchor->y)
-            slot->position.pad = slot->position.y + slot->anchor->y;
-        if (slot->position.pad < slot->position.y + slot->anchor->y || slot->timer > 0) {
+        if (slot->height.current < slot->height.rest + slot->anchor->y - 16)
+            slot->height.current = slot->anchor->y + slot->height.rest - 16;
+        if (slot->height.current > slot->height.rest + slot->anchor->y || slot->timer > 0) {
             sequence->index = 0;
             sequence->elapsed = 0;
         }
@@ -28,25 +30,25 @@ void ActorAttachment_TickDescendingSprite(struct ActorAttachmentSlotView *slot)
         }
         if (ended) {
             s32 id;
-            slot->flags31 = 0;
+            slot->inUse = 0;
             id = slot->slotId;
             manager->occupiedMask &= ~(1 << id);
             sprite->flags |= 1;
             slot->status[0] = 0;
-            slot->update = NULL;
+            slot->ownerId = NULL;
             slot->counters[0] = 0;
             Sprite_Remove(sprite);
-            slot->active48 = 0;
+            slot->spriteLinked = 0;
             slot->slotId = -1;
         } else {
             sprite->flags &= ~1;
             if (slot->anchor) {
                 sprite->position = *slot->anchor;
                 sprite->position.x += slot->offset.x;
-                sprite->position.y = slot->position.pad + slot->offset.y;
+                sprite->position.y = slot->height.current;
                 sprite->position.z += slot->offset.z;
             }
-            ActorAttachment_TickWideShake(manager, slot);
+            ActorAttachment_TickNarrowShake(manager, slot);
             slot->counters[0]++;
         }
     }
