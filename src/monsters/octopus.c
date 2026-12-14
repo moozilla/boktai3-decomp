@@ -123,7 +123,7 @@ void Octopus_ShootAtTarget(struct ChaseActor *actor, s32 frame)
         struct SceneActorBody *target = (void *)actor->base.tracking.target;
         if (target->mode == OCTOPUS_TARGET_ACTOR) {
             SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, OCTOPUS_CONTROL_IDLE);
-            SceneActorChase_SetBehavior(actor, OCTOPUS_BEHAVIOR_HOLD);
+            SceneActorChase_SetBehavior(actor, OCTOPUS_ACTION_WAIT_HIDDEN);
             return;
         }
         if (target->mode <= 3) {
@@ -142,7 +142,7 @@ void Octopus_ShootAtTarget(struct ChaseActor *actor, s32 frame)
     }
     if (frame > 60) {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, OCTOPUS_CONTROL_IDLE);
-        SceneActorChase_SetBehavior(actor, OCTOPUS_BEHAVIOR_FINISHING);
+        SceneActorChase_SetBehavior(actor, OCTOPUS_ACTION_EMERGE_THEN_GRAB);
     }
 }
 
@@ -325,7 +325,7 @@ void Octopus_RetractAfterGrab(struct ChaseActor *actor)
     }
     if (actor->base.restart) {
         SceneActorChase_SetControl(actor, Octopus_UpdateActiveState, OCTOPUS_CONTROL_ACTIVE);
-        SceneActorChase_SetBehavior(actor, OCTOPUS_BEHAVIOR_RETRACTED);
+        SceneActorChase_SetBehavior(actor, OCTOPUS_ACTION_COOL_DOWN);
     }
 }
 
@@ -837,21 +837,25 @@ static inline void Octopus_EnableDefeatMotion(struct ChaseActor *actor, u16 bit,
     *field = bit | *field;
 }
 
+/* Defeat: knocked into the air spinning (a random speed of at least 10 either way), falling 8
+ * every 4 frames. On landing: drop script, defeat script, bestiary entry, and message 8 to the
+ * holder actor; then the withdrawn state hides it. */
+/* Defeat: knocked into the air spinning (a random speed of at least 10 either way), falling 8
+ * every 4 frames. On landing: drop script, defeat script, bestiary entry, and message 8 to the
+ * holder actor; then the withdrawn state hides it.
+ * The spin speed is defeatMotion.spinSpeed (struct Octopus). Written as a member, its store
+ * allocates registers differently, so it is still reached by byte offset here. */
 void Octopus_UpdateDefeat(struct ChaseActor *actor, s32 frame)
 {
     u8 *context = actor->base.context;
     struct DisplaySequenceSprite *drawable = actor->base.drawable;
     s32 values[8];
     if (SceneActorReaction_TakePrepared(actor)) {
-        SceneActorAnimation_SelectDirectionalFlags((void *)actor, 3);
+        SceneActorAnimation_SelectDirectionalFlags((void *)actor, OCTOPUS_ANIM_HIT);
+        Octopus_DisableCollider(&actor->base.colliderA);
         {
-            struct ContactCollider *collider = &actor->base.colliderA;
-            collider->flags |= 4;
-            collider->flags &= 0xFFF7;
-        }
-        {
-            u32 bit = 0x800;
-            actor->base.placementFlags = bit | actor->base.placementFlags;
+            u32 hidden = ROOM_ACTOR_PLACEMENT_HIDDEN;
+            actor->base.placementFlags = hidden | actor->base.placementFlags;
         }
         SceneActorChase_ClearMotionFlagComponent(actor, 0x40);
         {
@@ -859,16 +863,16 @@ void Octopus_UpdateDefeat(struct ChaseActor *actor, s32 frame)
             actor->base.health = k1;
         }
         actor->base.heightOffset = 0;
-        Memory_Clear(context + 0x624, 8);
+        Memory_Clear(&((struct Octopus *)context)->defeatMotion, sizeof(struct OctopusDefeatMotion));
         {
-            s32 abs;
+            s32 speed;
             actor->base.secondaryMotion.y = Octopus_RandomSpeed();
             *((s16 *)((context) + 0x62A)) = Octopus_SpinSpeed(Octopus_RandomSample(gRandomTable));
             actor->base.bounceTenths = 0;
-            abs = *((s16 *)((context) + 0x62A));
-            if (abs < 0)
-                abs = -abs;
-            if (abs < 10)
+            speed = *((s16 *)((context) + 0x62A));
+            if (speed < 0)
+                speed = -speed;
+            if (speed < 10)
                 *((s16 *)((context) + 0x62A)) = 10;
         }
         ActorStatus_SetDrawableFlags(actor, 2);
@@ -890,29 +894,8 @@ void Octopus_UpdateDefeat(struct ChaseActor *actor, s32 frame)
             pos = &actor->base.body.position;
             SpriteParticle_SpawnBatch(pos, 1, 2, 0, 0x154);
             Sound_PlaySong(0x1D8);
-            {
-                u8 *d;
-                u32 bit = 1;
-                if (actor->base.drawableKind == 0) {
-                    u32 *sequence = actor->base.drawable;
-                    *sequence |= bit;
-                    d = (void *)sequence;
-                } else {
-                    u8 *p;
-                    d = actor->base.drawable;
-                    p = d + 0x20;
-                    *((u32 *)(p + 8)) |= bit;
-                }
-                if (actor->base.drawableKind == 0) {
-                    u32 mask = ~2;
-                    *((u32 *)d) &= mask;
-                } else {
-                    u32 mask;
-                    d += 0x20;
-                    mask = ~2;
-                    *((u32 *)(d + 8)) &= mask;
-                }
-            }
+            ActorStatus_SetDrawableFlags(actor, 1);
+            ActorStatus_ClearDrawableFlags(actor, 2);
             SceneActorBehavior_CallDropScript(actor);
             {
                 u16 script = (u16)actor->base.defeatScript;
@@ -934,8 +917,9 @@ void Octopus_UpdateDefeat(struct ChaseActor *actor, s32 frame)
             if ((!HalfwordFlags_Test(0x4000, flags)) && (((u32)(actor->base.category - 11)) > 2))
                 Bestiary_UnlockEntry(
                     Bestiary_GetEntryForActor(actor->base.category, actor->base.paletteOffset));
-            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
-            SceneActorChase_SetTypedState(actor, 1, 0, 2);
+            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, OCTOPUS_CONTROL_IDLE);
+            SceneActorChase_SetTypedState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0,
+                                          OCTOPUS_WITHDRAWN_HIDE);
             {
                 struct Octopus *linked = actor->base.context;
                 struct OctopusDefeatMessage *message = (void *)values;
@@ -952,7 +936,7 @@ void Octopus_UpdateDefeat(struct ChaseActor *actor, s32 frame)
 s32 Octopus_DisableAttackCollider(struct ChaseActor *actor)
 {
     struct ContactCollider *collider = &actor->base.colliderB;
-    collider->flags |= 4;
+    collider->flags |= CONTACT_COLLIDER_DISABLED;
     return 1;
 }
 
@@ -966,27 +950,26 @@ s32 Octopus_UpdateBodyColliderPosition(struct ChaseActor *actor)
 
 void Octopus_Emerge(struct ChaseActor *actor);
 
-// confidence=low: hides the actor and waits for an adjacent target; one starts the reaction
-
-// animation, otherwise after 60 frames it moves on to phase 2, behavior 5.
-
+/* Hidden in the cell: someone on the cell in front makes it rise (then wait to grab); after 60
+ * frames with no one it watches for a player further off. */
 void Octopus_WaitHiddenForTarget(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
-        struct ContactCollider *c = &actor->base.colliderA;
-        u16 v = 4 | c->flags;
-        c->flags = v & 0xfff7;
-        HalfwordFlags_Set(0x800, &actor->base.placementFlags);
+        struct ContactCollider *collider = &actor->base.colliderA;
+        u16 flags = CONTACT_COLLIDER_DISABLED | collider->flags;
+        collider->flags = flags & (u16)~CONTACT_COLLIDER_HIDDEN;
+        HalfwordFlags_Set(ROOM_ACTOR_PLACEMENT_HIDDEN, &actor->base.placementFlags);
         ActorStatus_SetBodyBit(actor, 1);
     }
     if (Octopus_FindAdjacentTarget(actor, 1) == 0) {
         if ((s32)actor->base.stateTimer > 60)
-            SceneActorTerrain_EnterState(actor, 0, 2, 5);
+            SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, OCTOPUS_BEHAVIOR_WATCH);
         else
             actor->base.stateTimer++;
     } else {
-        SceneActorTerrain_EnterState(actor, 0, 0, 2);
-        SceneActorChase_SetControl(actor, Octopus_Emerge, 41);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0,
+                                     OCTOPUS_ACTION_WAIT_ADJACENT);
+        SceneActorChase_SetControl(actor, Octopus_Emerge, OCTOPUS_CONTROL_EMERGE);
     }
 }
 
@@ -994,27 +977,26 @@ void SceneActorControl_OnIdle(u8 *);
 
 void Octopus_UpdateGrabAttack(struct ChaseActor *actor);
 
-// confidence=low: reacquires an adjacent target after the entry animation, or times out to idle.
-
-void Octopus_EmergeThenGrab(struct ChaseActor *a)
+/* Rise, then grab whoever is on the cell in front; up for 180 frames with no one, sink. */
+void Octopus_EmergeThenGrab(struct ChaseActor *actor)
 {
-    if (SceneActorControl_TakeFlag(&a->base.stateEntered)) {
-        SceneActorChase_SetControl(a, (void *)Octopus_Emerge, 41);
-        a->base.restart = 0;
+    if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
+        SceneActorChase_SetControl(actor, (void *)Octopus_Emerge, OCTOPUS_CONTROL_EMERGE);
+        actor->base.restart = 0;
     }
-    if (a->base.restart || a->base.controlKind == 34) {
-        if (Octopus_FindAdjacentTarget(a, 1)) {
-            ActorStatus_SetBodyBit(a, 0);
-            SceneActorTerrain_EnterState(a, 3, 0, 0);
-            SceneActorChase_SetControl(a, (void *)Octopus_UpdateGrabAttack, 3);
+    if (actor->base.restart || actor->base.controlKind == OCTOPUS_CONTROL_ACTIVE) {
+        if (Octopus_FindAdjacentTarget(actor, 1)) {
+            ActorStatus_SetBodyBit(actor, 0);
+            SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
+            SceneActorChase_SetControl(actor, (void *)Octopus_UpdateGrabAttack, OCTOPUS_CONTROL_GRAB);
         }
-        if (a->base.controlKind == 34 && (s32)a->base.stateTimer > 180) {
-            SceneActorTerrain_EnterState(a, 0, 0, 0);
-            SceneActorChase_SetControl(a, (void *)SceneActorControl_OnIdle, 16);
+        if (actor->base.controlKind == OCTOPUS_CONTROL_ACTIVE && (s32)actor->base.stateTimer > 180) {
+            SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, OCTOPUS_ACTION_SINK);
+            SceneActorChase_SetControl(actor, (void *)SceneActorControl_OnIdle, OCTOPUS_CONTROL_IDLE);
             return;
         }
     }
-    a->base.stateTimer++;
+    actor->base.stateTimer++;
 }
 
 void *Octopus_FindNearbyPlayer(struct ChaseActor *actor);
@@ -1031,6 +1013,8 @@ static inline u8 TakeReset(struct ChaseActor *actor)
     return 0;
 }
 
+/* A player in range (Octopus_FindNearbyPlayer) is shot at; after 300 frames, or when someone
+ * stands on the cell in front, it goes back to waiting hidden. */
 void Octopus_WatchForNearbyPlayer(struct ChaseActor *actor)
 {
     void *target;
@@ -1038,12 +1022,12 @@ void Octopus_WatchForNearbyPlayer(struct ChaseActor *actor)
     target = Octopus_FindNearbyPlayer(actor);
     if (target) {
         actor->base.tracking.target = target;
-        SceneActorChase_SetControl(actor, Octopus_ShootAtTarget, 45);
-        SceneActorChase_SetState(actor, 3, 0, 0);
+        SceneActorChase_SetControl(actor, Octopus_ShootAtTarget, OCTOPUS_CONTROL_SHOOT);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
     } else {
         if ((s32)actor->base.stateTimer > 300 || Octopus_FindAdjacentTarget(actor, 1)) {
-            SceneActorChase_SetBehavior(actor, 1);
-            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
+            SceneActorChase_SetBehavior(actor, OCTOPUS_ACTION_WAIT_HIDDEN);
+            SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, OCTOPUS_CONTROL_IDLE);
         }
         actor->base.stateTimer++;
     }
@@ -1051,6 +1035,8 @@ void Octopus_WatchForNearbyPlayer(struct ChaseActor *actor)
 
 s32 Math_Atan2(s32, s32);
 
+/* Up and waiting: someone on the cell in front for 30 frames is grabbed (turned toward first);
+ * more than targetMissLimit frames with no one and it sinks. */
 void Octopus_WaitForAdjacentTarget(struct ChaseActor *actor)
 {
     struct Octopus *context = actor->base.context;
@@ -1061,7 +1047,7 @@ void Octopus_WaitForAdjacentTarget(struct ChaseActor *actor)
     found = Octopus_FindAdjacentTarget(actor, 1);
     if (!found) {
         if (context->targetMissFrames > context->targetMissLimit)
-            ResetState(actor, 0);
+            ResetState(actor, SCENE_ACTOR_STATE_ACTIVE);
         else
             context->targetMissFrames++;
     } else
@@ -1070,22 +1056,24 @@ void Octopus_WaitForAdjacentTarget(struct ChaseActor *actor)
         struct ContactPosition *position = &actor->base.body.position;
         actor->base.body.direction =
             Math_Atan2(target->position.x - position->x, target->position.z - position->z);
-        SceneActorChase_SetState(actor, 3, 0, 0);
-        SceneActorChase_SetControl(actor, Octopus_UpdateGrabAttack, 3);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
+        SceneActorChase_SetControl(actor, Octopus_UpdateGrabAttack, OCTOPUS_CONTROL_GRAB);
     }
     actor->base.stateTimer++;
 }
 
+/* Sink, then rest 30 frames under the delay control before the next action. */
 void Octopus_SinkThenRest(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
-        SceneActorChase_SetControl(actor, Octopus_Submerge, 35);
+        SceneActorChase_SetControl(actor, Octopus_Submerge, OCTOPUS_CONTROL_SUBMERGE);
         actor->base.stepDone = 0;
     }
     if (actor->base.stepDone) {
         SceneActorDelay_Prepare(&actor->group.response, SceneActorControl_OnIdle, 1, 30);
-        SceneActorChase_SetState(actor, 3, 0, 0);
-        SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
+        SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay,
+                                   OCTOPUS_CONTROL_DELAY);
     }
 }
 
@@ -1093,8 +1081,8 @@ void Octopus_WaitForHold(struct ChaseActor *actor)
 {
     SceneActorControl_TakeStateEntry(actor);
     if (actor->base.stepDone) {
-        SceneActorChase_SetControl(actor, Octopus_UpdateHold, 0x25);
-        SceneActorChase_SetPhase(actor, 2, 1);
+        SceneActorChase_SetControl(actor, Octopus_UpdateHold, OCTOPUS_CONTROL_HOLD);
+        SceneActorChase_SetPhase(actor, 2, OCTOPUS_BEHAVIOR_HOLD);
     } else
         actor->base.stateTimer++;
 }
@@ -1126,8 +1114,8 @@ void Octopus_WaitThenThrow(struct ChaseActor *actor)
 {
     SceneActorControl_TakeStateEntry(actor);
     if (actor->base.stepDone) {
-        SceneActorChase_SetControl(actor, Octopus_ThrowCapturedTarget, 0x26);
-        SceneActorChase_SetPhase(actor, 2, 2);
+        SceneActorChase_SetControl(actor, Octopus_ThrowCapturedTarget, OCTOPUS_CONTROL_THROW);
+        SceneActorChase_SetPhase(actor, 2, OCTOPUS_BEHAVIOR_THROW);
     }
 }
 
@@ -1137,8 +1125,8 @@ void Octopus_WaitThenSlam(struct ChaseActor *actor)
 {
     SceneActorControl_TakeStateEntry(actor);
     if (actor->base.stepDone) {
-        SceneActorChase_SetControl(actor, Octopus_SlamCapturedTarget, 0x28);
-        SceneActorChase_SetPhase(actor, 2, 4);
+        SceneActorChase_SetControl(actor, Octopus_SlamCapturedTarget, OCTOPUS_CONTROL_SLAM);
+        SceneActorChase_SetPhase(actor, 2, OCTOPUS_BEHAVIOR_FINISHING);
     }
 }
 

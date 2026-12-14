@@ -54,7 +54,7 @@ enum OctopusBehavior {
     OCTOPUS_BEHAVIOR_THROW = 2,     /* Octopus_WaitThenSlam: the throw runs, then the slam */
     /* 3 and 4 only take the state entry: the installed control drives the Octopus. */
     OCTOPUS_BEHAVIOR_RETRACTED = 3, /* Octopus_StayRetracted: after a grab that missed */
-    OCTOPUS_BEHAVIOR_FINISHING = 4, /* Octopus_StayUntilIdle: after a slam or a shot */
+    OCTOPUS_BEHAVIOR_FINISHING = 4, /* Octopus_StayUntilIdle: during the slam */
     OCTOPUS_BEHAVIOR_WATCH = 5,     /* Octopus_WatchForNearbyPlayer */
 };
 
