@@ -25,9 +25,9 @@ void Axe_EmitTrailSprite(struct ChaseActor *, const struct ContactPosition *, u3
 
 void Axe_UpdateTrailColliders(struct ChaseActor *);
 
-void Axe_UpdateAttackColliderPositions(struct ChaseActor *);
+void Axe_UpdateTwinColliders(struct ChaseActor *);
 
-void Axe_ReleaseAuxiliarySprite(struct ChaseActor *);
+void Axe_RemoveTwin(struct ChaseActor *);
 
 void Axe_ResetRotation(struct ChaseActor *);
 
@@ -55,16 +55,16 @@ void Axe_UpdateTwinSpinAway(struct ChaseActor *actor, s32 frame)
         axe->trailSpinRate++;
     Axe_EmitTrailSprite(actor, &axe->trailPosition, axe->trailAngle);
     Axe_UpdateTrailColliders(actor);
-    Axe_UpdateAttackColliderPositions(actor);
+    Axe_UpdateTwinColliders(actor);
     if (axe->twinSprite.flags & 1 && frame > 30) {
-        Axe_ReleaseAuxiliarySprite(actor);
+        Axe_RemoveTwin(actor);
         SceneActorChase_SetControl(actor, Axe_ResetRotation, 0x34);
     }
 }
 
 u8 Axe_UpdateFlickerFromLit(u32 *, s32, s32, s32);
 
-void Axe_SetAuxiliarySpriteParameters(void *, const u16 *, u32);
+void Axe_SetTwinPalette(void *, const u16 *, u32);
 
 void Axe_UpdateTwinBlinkOut(struct ChaseActor *, s32);
 
@@ -74,15 +74,15 @@ void Axe_UpdateTwinFlash(struct ChaseActor *actor, s32 frame)
     u32 flags;
     if (SceneActorReaction_TakePrepared(actor)) {
         axe->twinFlags = 0;
-        Axe_SetAuxiliarySpriteParameters(actor, axe->flashPalette, AXE_FLASH_PALETTE);
+        Axe_SetTwinPalette(actor, axe->flashPalette, AXE_FLASH_PALETTE);
     }
     if (Axe_UpdateFlickerFromLit(&flags, frame, 10, 30)) {
         SceneActorChase_SetControl(actor, Axe_UpdateTwinBlinkOut, 0x30);
-        Axe_SetAuxiliarySpriteParameters(actor, axe->blackPalette, AXE_BLACK_TRAIL_PALETTE);
+        Axe_SetTwinPalette(actor, axe->blackPalette, AXE_BLACK_TRAIL_PALETTE);
     } else if (flags & 1) {
-        Axe_SetAuxiliarySpriteParameters(actor, axe->blackPalette, AXE_BLACK_TRAIL_PALETTE);
+        Axe_SetTwinPalette(actor, axe->blackPalette, AXE_BLACK_TRAIL_PALETTE);
     } else {
-        Axe_SetAuxiliarySpriteParameters(actor, axe->flashPalette, AXE_FLASH_PALETTE);
+        Axe_SetTwinPalette(actor, axe->flashPalette, AXE_FLASH_PALETTE);
     }
 }
 
@@ -94,7 +94,7 @@ void Axe_UpdateTwinBlinkOut(struct ChaseActor *actor, s32 frame)
     if (SceneActorReaction_TakePrepared(actor))
         axe->twinFlags = 0;
     if (Sprite_BlinkUntilExpired(&axe->twinSprite.flags, frame, 10, 30)) {
-        Axe_ReleaseAuxiliarySprite(actor);
+        Axe_RemoveTwin(actor);
         SceneActorChase_SetControl(actor, Axe_ResetRotation, 0x34);
     }
 }
@@ -137,14 +137,8 @@ void Axe_WaitToRelocate(struct ChaseActor *actor, s32 frame)
     struct Axe *axe = actor->base.context;
     if (SceneActorReaction_TakePrepared(actor)) {
         ActorPhase_GetDrawable(actor)->flags &= ~2;
-        {
-            struct ContactCollider *collision;
-            (&actor->base.colliderB)->flags |= CONTACT_COLLIDER_DISABLED;
-        }
-        {
-            struct ContactCollider *collision;
-            (&actor->base.colliderA)->flags |= CONTACT_COLLIDER_DISABLED;
-        }
+        (&actor->base.colliderB)->flags |= CONTACT_COLLIDER_DISABLED;
+        (&actor->base.colliderA)->flags |= CONTACT_COLLIDER_DISABLED;
     }
     ActorPhase_GetDrawable(actor)->flags |= 1;
     ActorShadow_Disable(actor->base.shadow);

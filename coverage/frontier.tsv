@@ -642,7 +642,7 @@ address	function	category	unit	nearest_reached_caller	hops	evidence_path	creator
 080FB308	Axe_OnReaction	Monsters	Axe	080FE68C Axe_Init	1	code address load → 080FB308	actor	Axe [2D30]	1626,1627	3998	auto/axe-3998-sword-and-orbit	3998	actor/2D30	near a save	available	auto/pilot-axe-fade-attack-cycle@32428	near a save / Axe / 2D30	5
 080FB4EC	Axe_UpdatePulseFlash	Monsters	Axe											never called	available		never called / Axe / unattributed	483
 080FB620	Axe_BeginPaletteTransition	Monsters	Axe											never called	available		never called / Axe / unattributed	483
-080FB938	Axe_SetAuxiliarySpriteResource	Monsters	Axe	080FB744 Axe_UpdatePaletteTransition	1	direct bl → 080FB938	actor	Axe [2D30]	1626,1627	3998	auto/axe-3998-sword-and-orbit	3998	actor/2D30	near a save	available	auto/pilot-axe-fade-attack-cycle@32428	near a save / Axe / 2D30	5
+080FB938	Axe_BindTrailPalette	Monsters	Axe	080FB744 Axe_UpdatePaletteTransition	1	direct bl → 080FB938	actor	Axe [2D30]	1626,1627	3998	auto/axe-3998-sword-and-orbit	3998	actor/2D30	near a save	available	auto/pilot-axe-fade-attack-cycle@32428	near a save / Axe / 2D30	5
 080FC1F8	Axe_SpawnSparks	Monsters	Axe											never called	available		never called / Axe / unattributed	483
 080FC43C	Axe_UpdateFlickerFromLit	Monsters	Axe	080F75C0 Axe_OnBodyContact	2	code address load → 080F815C; direct bl → 080FC43C					auto/axe-3998-sword-and-orbit			needs real play	available		needs real play / Axe / auto/axe-3998-sword-and-orbit at 080F75C0	237
 080FDA44	Axe_FollowDeceleratingRoute	Monsters	Axe	080FE2DC Axe_InitActionCallbacks	1	table 08606468 → 080FDA44	actor	Axe [2D30]	1626,1627	3998	auto/axe-3998-sword-and-orbit	3998	actor/2D30	near a save	available	auto/pilot-axe-fade-attack-cycle@32428	near a save / Axe / 2D30	5

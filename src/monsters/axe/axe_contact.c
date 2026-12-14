@@ -17,20 +17,14 @@ void Axe_OnSecondaryColliderContact(void)
 {
 }
 
-// confidence=low: contact sets a latch and disables both actor colliders.
+/* The twin was struck: it stops taking hits and spins away (Axe_UpdateTwinOrbit). */
 
-void Axe_OnTwinBodyContact(void *a, void *b, struct Axe *s)
+void Axe_OnTwinBodyContact(void *source, void *destination, struct Axe *axe)
 {
-    if (!(s->twinFlags & AXE_TWIN_HIT)) {
-        s->twinFlags |= AXE_TWIN_HIT;
-        {
-            struct ContactCollider *p;
-            (&s->chase.base.colliderB)->flags |= CONTACT_COLLIDER_DISABLED;
-        }
-        {
-            struct ContactCollider *p;
-            (&s->chase.base.colliderA)->flags |= CONTACT_COLLIDER_DISABLED;
-        }
+    if (!(axe->twinFlags & AXE_TWIN_HIT)) {
+        axe->twinFlags |= AXE_TWIN_HIT;
+        (&axe->chase.base.colliderB)->flags |= CONTACT_COLLIDER_DISABLED;
+        (&axe->chase.base.colliderA)->flags |= CONTACT_COLLIDER_DISABLED;
     }
 }
 
@@ -96,13 +90,13 @@ void Axe_OnBodyContact(struct SceneActorBehaviorContactView *source,
     }
 }
 
-void Axe_SetAuxiliarySpriteRenderState(struct ChaseActor *, const void *, u32);
+void Axe_SetTrailPalette(struct ChaseActor *, const void *, u32);
 
 void Axe_EmitTrailSprite(struct ChaseActor *, struct ContactPosition *, u32);
 
 void Axe_UpdateTrailColliders(struct ChaseActor *);
 
-void Axe_UpdateTwinAppear(struct ChaseActor *s, s32 frame);
+void Axe_UpdateTwinAppear(struct ChaseActor *actor, s32 frame);
 
 s32 Div(s32, s32);
 
@@ -119,7 +113,7 @@ void Axe_UpdateTwinSplit(struct ChaseActor *actor)
         context->trailAngle = 0;
         context->easeFrames = context->twinSplitFrames;
         context->twinFlags = 0;
-        Axe_SetAuxiliarySpriteRenderState(actor, context->blackPalette, AXE_BLACK_TRAIL_PALETTE);
+        Axe_SetTrailPalette(actor, context->blackPalette, AXE_BLACK_TRAIL_PALETTE);
     }
     current = &context->trailPosition;
     Axe_EmitTrailSprite(actor, current, context->trailAngle);
@@ -134,7 +128,7 @@ void Axe_UpdateTwinSplit(struct ChaseActor *actor)
 
 void Axe_InitAttackTrail(struct ChaseActor *);
 
-void Axe_CopyAuxiliaryVector(struct ChaseActor *, const struct ContactPosition *);
+void Axe_SetTwinPosition(struct ChaseActor *, const struct ContactPosition *);
 
 void ActorShadow_Enable(void *);
 
@@ -142,31 +136,31 @@ void Sound_PlaySong(u32);
 
 u8 Axe_UpdateFlicker(u32 *, s32, s32, s32);
 
-void Axe_SetAuxiliarySpriteParameters(void *, const u16 *, u32);
+void Axe_SetTwinPalette(void *, const u16 *, u32);
 
 void Axe_UpdateTwinOrbit(struct ChaseActor *p, s32 frame);
 
-void Axe_UpdateTwinAppear(struct ChaseActor *s, s32 frame)
+void Axe_UpdateTwinAppear(struct ChaseActor *actor, s32 frame)
 {
-    struct Axe *axe = s->base.context;
+    struct Axe *axe = actor->base.context;
     u32 flags;
-    if (SceneActorReaction_TakePrepared(s)) {
-        Axe_InitAttackTrail(s);
-        Axe_CopyAuxiliaryVector(s, &axe->twinOrigin);
+    if (SceneActorReaction_TakePrepared(actor)) {
+        Axe_InitAttackTrail(actor);
+        Axe_SetTwinPosition(actor, &axe->twinOrigin);
         axe->flashPalette[1] = 0;
         axe->twinSprite.flags &= ~1;
         ActorShadow_Enable(axe->twinShadow);
-        Axe_SetAuxiliarySpriteParameters(s, axe->blackPalette, AXE_BLACK_TRAIL_PALETTE);
+        Axe_SetTwinPalette(actor, axe->blackPalette, AXE_BLACK_TRAIL_PALETTE);
         Sound_PlaySong(0x16f);
     }
     if (Axe_UpdateFlicker(&flags, frame, 10, 30)) {
-        SceneActorChase_SetControl(s, Axe_UpdateTwinOrbit, 0x2c);
-        Axe_SetAuxiliarySpriteParameters(s, axe->flashPalette, AXE_FLASH_PALETTE);
+        SceneActorChase_SetControl(actor, Axe_UpdateTwinOrbit, 0x2c);
+        Axe_SetTwinPalette(actor, axe->flashPalette, AXE_FLASH_PALETTE);
         Sound_PlaySong(0x16d);
     } else if (flags & 1) {
-        Axe_SetAuxiliarySpriteParameters(s, axe->blackPalette, AXE_BLACK_TRAIL_PALETTE);
+        Axe_SetTwinPalette(actor, axe->blackPalette, AXE_BLACK_TRAIL_PALETTE);
     } else {
-        Axe_SetAuxiliarySpriteParameters(s, axe->flashPalette, AXE_FLASH_PALETTE);
+        Axe_SetTwinPalette(actor, axe->flashPalette, AXE_FLASH_PALETTE);
     }
 }
 
@@ -176,7 +170,7 @@ s32 Mod(s32, s32);
 
 s32 Math_Atan2(s32, s32);
 
-void Axe_UpdateAttackColliderPositions(void *);
+void Axe_UpdateTwinColliders(void *);
 
 void Axe_UpdateTwinSpinAway(void);
 
@@ -300,20 +294,14 @@ void Axe_UpdateTwinOrbit(struct ChaseActor *actor, s32 frame)
         }
     }
     data->orbitAngle += Math_ShiftTowardZero(data->orbitSpeed * (s8)data->orbitDirection, 4);
-    Axe_UpdateAttackColliderPositions(actor);
+    Axe_UpdateTwinColliders(actor);
     if (data->twinFlags & AXE_TWIN_HIT) {
         SceneActorChase_SetControl(actor, Axe_UpdateTwinSpinAway, 0x2E);
     } else if (frame > 1000) {
         s32 i;
         u32 stride = sizeof(struct ContactCollider);
-        {
-            struct ContactCollider *c;
-            (&actor->base.colliderB)->flags |= CONTACT_COLLIDER_DISABLED;
-        }
-        {
-            struct ContactCollider *c;
-            (&actor->base.colliderA)->flags |= CONTACT_COLLIDER_DISABLED;
-        }
+        (&actor->base.colliderB)->flags |= CONTACT_COLLIDER_DISABLED;
+        (&actor->base.colliderA)->flags |= CONTACT_COLLIDER_DISABLED;
         i = 0;
         do {
             u32 attackStride = sizeof(data->twinAttack[0]);
