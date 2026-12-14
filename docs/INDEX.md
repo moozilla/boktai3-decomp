@@ -69,7 +69,8 @@ these: [REPORT_SUBSYSTEMS](REPORT_SUBSYSTEMS.md). Bosses (`docs/bosses/`, one pe
 state machine, attacks, damage): [Ratatosk](bosses/ratatosk.md), [Hresvelgr](bosses/hresvelgr.md), [Sabata](bosses/sabata.md), [Nidhoggr](bosses/nidhoggr.md).
 Code subsystems (`docs/subsystems/`, one per source directory: objects, creation, state
 machines, tunable numbers): [scene](subsystems/scene.md) (room actors, the Bat, collision,
-damage formula, terrain and navigation).
+damage formula, terrain and navigation), [npc](subsystems/npc.md) (the scene actor, story
+characters and their cutscene commands, Trinity's and Phantom Sabata's motions, Kuro, Otenko).
 
 **Assets and data.** [ASSETS](ASSETS.md) (resource archives, sprites, stages,
 enemies, areas and the Studio World page) · [DATA](DATA.md) (decoded data
@@ -242,6 +243,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/bosses/ratatosk.md](../docs/bosses/ratatosk.md) | Ratatosk | #bosses #ratatosk | 12 |
 | [docs/bosses/sabata.md](../docs/bosses/sabata.md) | Sabata (the Dark Boy duel) | #bosses #sabata #actors | 9 |
 | [docs/bosses/vanargand.md](../docs/bosses/vanargand.md) | Vanargand (`src/bosses/vanargand/`) | #bosses #vanargand #actors #scene-actors | 18 |
+| [docs/subsystems/npc.md](../docs/subsystems/npc.md) | NPCs: the scene actor, story characters, Kuro and Otenko | #npc #actors #scene #scripts #animation #subsystems | 14 |
 | [docs/subsystems/scene.md](../docs/subsystems/scene.md) | The scene: room actors, collision, terrain and the managers every room runs | #scene #scene-actors #collision #terrain #subsystems | 20 |
 | [docs/history/2026-10-12.md](../docs/history/2026-10-12.md) | Handoff history: 2026-10-12 | #actors #animation #assets #hardware #inventory #library #menu #panel #particles #scene #scripts #sound #text #tooling #wireless | 49 |
 | [docs/history/2026-10-13.md](../docs/history/2026-10-13.md) | Handoff history: 2026-10-13 | #actors #assets #inventory #menu #particles #scene #scripts #text #tooling #wireless | 13 |
@@ -828,7 +830,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/round9b-081c0ce4.md](../notes/round9b-081c0ce4.md) | PlayStats_UpdateResults | #matching #round9b | 0 |
 | [notes/round9b-081c6780.md](../notes/round9b-081c6780.md) | StoryCharacter_ProcessDirectionMessages | #matching #round9b | 0 |
 | [notes/round9b-081ca490.md](../notes/round9b-081ca490.md) | State actor eight-way burst | #matching #state-actor #particles | 1 |
-| [notes/round9b-081cbe30.md](../notes/round9b-081cbe30.md) | PhantomSabata_SwingScarfDelayed | #matching #round9b | 0 |
+| [notes/round9b-081cbe30.md](../notes/round9b-081cbe30.md) | StoryCharacter_UpdateDelayedAttackEffect | #matching #round9b | 0 |
 | [notes/round9b-081d7c68.md](../notes/round9b-081d7c68.md) | ProjectileTask_StartTerminalAnimation | #matching #round9b | 0 |
 | [notes/round9b-081d8cf0.md](../notes/round9b-081d8cf0.md) | ProjectileTask_UpdateGrowingImpact | #matching #round9b | 0 |
 | [notes/round9b-081d95f0.md](../notes/round9b-081d95f0.md) | ProjectileTask_UpdateExpandingImpact | #matching #round9b | 0 |
