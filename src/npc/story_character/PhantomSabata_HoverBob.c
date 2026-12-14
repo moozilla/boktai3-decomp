@@ -50,7 +50,7 @@ void PhantomSabata_HoverBob(u32 context, struct SceneActor *p, u32 ticks)
                 break;
         }
         Actor_PlayAnimationEntry(p, animation, 1, 0, 4);
-        CpuSet(gPaletteBankData + 0x5C0, (u8 *)p + 0x1CC, 0x04000008);
+        CpuSet(gPaletteBankData + 0x5C0, p->workPalette, 0x04000008);
     }
     SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_FREE_HEIGHT);
     ((struct ContactPosition *)p->drawable.sequence.position)->y +=

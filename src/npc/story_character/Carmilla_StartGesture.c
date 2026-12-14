@@ -4,7 +4,7 @@
 
 void Carmilla_StartGesture(u32 ctx, struct SceneActor *p)
 {
-    u32 r;
+    u32 entry;
     if (p->animationEntered == 0)
         return;
     p->animationEntered = 0;
@@ -12,7 +12,7 @@ void Carmilla_StartGesture(u32 ctx, struct SceneActor *p)
     if (p->kind == SCENE_CHARACTER_CARMILLA) {
         switch (p->kind) {
             case SCENE_CHARACTER_CARMILLA:
-                r = 4;
+                entry = 4;
                 break;
             case SCENE_CHARACTER_ITEM_SHOP_CLERK:
             case SCENE_CHARACTER_ZAZIE:
@@ -40,14 +40,14 @@ void Carmilla_StartGesture(u32 ctx, struct SceneActor *p)
             case SCENE_CHARACTER_TRINITY_BOUND:
             case SCENE_CHARACTER_PHANTOM_SABATA:
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 1, 0, 4);
+        Actor_PlayAnimationEntry(p, entry, 1, 0, 4);
     } else {
         switch (p->kind) {
             case SCENE_CHARACTER_CARMILLA_MEMORY:
-                r = 4;
+                entry = 4;
                 break;
             case SCENE_CHARACTER_ITEM_SHOP_CLERK:
             case SCENE_CHARACTER_ZAZIE:
@@ -75,10 +75,10 @@ void Carmilla_StartGesture(u32 ctx, struct SceneActor *p)
             case SCENE_CHARACTER_TRINITY_BOUND:
             case SCENE_CHARACTER_PHANTOM_SABATA:
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 1, 0, 4);
+        Actor_PlayAnimationEntry(p, entry, 1, 0, 4);
     }
     p->finished = 1;
 }

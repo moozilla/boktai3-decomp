@@ -3,12 +3,12 @@
 void Actor_UpdateKindFifteenEntryTenTimed(void *unused, struct SceneActor *p, s32 n)
 {
     if (p->animationEntered) {
-        s32 r;
+        s32 entry;
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->kind) {
             case SCENE_CHARACTER_SMITH:
-                r = 10;
+                entry = 10;
                 break;
             case SCENE_CHARACTER_ITEM_SHOP_CLERK:
             case SCENE_CHARACTER_ZAZIE:
@@ -36,10 +36,10 @@ void Actor_UpdateKindFifteenEntryTenTimed(void *unused, struct SceneActor *p, s3
             case SCENE_CHARACTER_TRINITY_BOUND:
             case SCENE_CHARACTER_PHANTOM_SABATA:
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 2, 0, 4);
+        Actor_PlayAnimationEntry(p, entry, 2, 0, 4);
     }
     if (n > 15)
         p->finished = 1;

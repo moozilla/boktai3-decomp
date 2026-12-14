@@ -2,7 +2,7 @@
 
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 
-void PhantomSabata_FacingGesture(u32 a, struct SceneActor *actor, u32 c)
+void PhantomSabata_FacingGesture(void *context, struct SceneActor *actor, u32 c)
 {
     u32 anim;
     struct SceneCharacterEffects *effects = &actor->work.effects;

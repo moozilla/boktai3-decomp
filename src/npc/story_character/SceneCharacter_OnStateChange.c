@@ -39,7 +39,7 @@ void Actor_UpdateKindFiveEntryFourFlagsSix(u32 a, void *);
 void Actor_UpdateKindFiveEntryFive(u32 a, void *);
 void StoryCharacter_StartKind5Animation6Then7(u32 ctx, void *);
 void Actor_UpdateKindFiveEntryEight(u32 a, void *);
-void StoryCharacter_StartKind5Animation9AndAttach(struct SceneActorManager *ctx, void *,
+void Zazie_IdleTalkableAttached(struct SceneActorManager *ctx, void *,
                                                   u32 a2);
 void Actor_UpdateKindFiveEntryTen(u32 a, void *);
 void StoryCharacter_UpdateEightWayBurst(u32 context, void *, s32 tick);
@@ -137,7 +137,7 @@ void *gSceneCharacterStateEntries[] = {
     Actor_UpdateKindFiveEntryFive,
     StoryCharacter_StartKind5Animation6Then7,
     Actor_UpdateKindFiveEntryEight,
-    StoryCharacter_StartKind5Animation9AndAttach,
+    Zazie_IdleTalkableAttached,
     Actor_UpdateKindFiveEntryTen,
     StoryCharacter_UpdateEightWayBurst,
     Actor_BeginKindFifteenEntryNine,

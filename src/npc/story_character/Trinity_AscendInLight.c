@@ -20,7 +20,7 @@ static inline s32 Interpolate(s32 start, s32 end, s32 tick, s32 duration)
         delta = -(-delta >> 8);
     return start + delta;
 }
-void Trinity_AscendInLight(u32 a, struct SceneActor *p, s32 a2)
+void Trinity_AscendInLight(void *context, struct SceneActor *p, s32 a2)
 {
     struct SceneCharacterTrinityWork *trinity = &p->work.trinity;
     SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_FREE_HEIGHT);

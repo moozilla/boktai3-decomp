@@ -53,7 +53,7 @@ Trinity, 43), 528 floating (9 Carmilla; 29 Phantom Sabata while floating), else 
 | 5 | 0x12, `SceneCharacter_IdleTalkable` | talkable idle |
 | 6 | 0x62, `SceneCharacter_IdleFaceTarget` for Phantom Sabata, else 6 | |
 | 7 | 0x61, `SceneCharacter_IdleTalkablePose` for Phantom Sabata, else 0x12 | |
-| 8 | Zazie: 0x2A `StoryCharacter_StartKind5Animation9AndAttach`; Trinity: 0x4E `Trinity_LieFallen` | |
+| 8 | Zazie: 0x2A `Zazie_IdleTalkableAttached`; Trinity: 0x4E `Trinity_LieFallen` | |
 
 `StoryCharacter_CreateFromScript` (key BD3D, model E02E only) is a second creator that no
 shipped script calls (measured: BD3D appears only as a `set_stage_palette` argument).

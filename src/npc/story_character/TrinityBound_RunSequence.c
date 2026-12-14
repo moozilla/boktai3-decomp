@@ -1,7 +1,7 @@
 #include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
-void TrinityBound_RunSequence(u32 a, struct SceneActor *p, s32 a2)
+void TrinityBound_RunSequence(void *context, struct SceneActor *p, s32 a2)
 {
     if (p->animationEntered) {
         s32 animId;

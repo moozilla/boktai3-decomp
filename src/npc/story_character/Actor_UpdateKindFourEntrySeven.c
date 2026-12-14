@@ -1,9 +1,9 @@
 #include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
-void Actor_UpdateKindFourEntrySeven(u32 a, struct SceneActor *p)
+void Actor_UpdateKindFourEntrySeven(void *context, struct SceneActor *p)
 {
-    u32 r;
+    u32 entry;
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
@@ -19,7 +19,7 @@ void Actor_UpdateKindFourEntrySeven(u32 a, struct SceneActor *p)
             case SCENE_CHARACTER_OLDER_GIRL:
             case SCENE_CHARACTER_UNPLACED_E2FE:
             case SCENE_CHARACTER_SMITH:
-                r = 0;
+                entry = 0;
                 break;
             case SCENE_CHARACTER_MARCELLO:
             case SCENE_CHARACTER_UNPLACED_DFCE:
@@ -35,16 +35,16 @@ void Actor_UpdateKindFourEntrySeven(u32 a, struct SceneActor *p)
             case SCENE_CHARACTER_TRINITY:
             case SCENE_CHARACTER_TRINITY_BOUND:
             case SCENE_CHARACTER_PHANTOM_SABATA:
-                r = 0;
+                entry = 0;
                 break;
             case SCENE_CHARACTER_ITEM_SHOP_CLERK:
-                r = 7;
+                entry = 7;
                 break;
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 2, 1, 4);
+        Actor_PlayAnimationEntry(p, entry, 2, 1, 4);
     }
     if (DisplayAnimation_TestFinished(&p->drawable.common))
         p->finished = 1;

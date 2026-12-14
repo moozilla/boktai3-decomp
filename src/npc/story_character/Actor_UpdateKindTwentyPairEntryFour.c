@@ -1,16 +1,16 @@
 #include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
-void Actor_UpdateKindTwentyPairEntryFour(u32 a, struct SceneActor *p)
+void Actor_UpdateKindTwentyPairEntryFour(void *context, struct SceneActor *p)
 {
-    u32 r;
+    u32 entry;
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->kind) {
             case SCENE_CHARACTER_GIRL_WITH_BRAIDS:
             case SCENE_CHARACTER_UNPLACED_DFFE:
-                r = 4;
+                entry = 4;
                 break;
             case SCENE_CHARACTER_ITEM_SHOP_CLERK:
             case SCENE_CHARACTER_ZAZIE:
@@ -37,10 +37,10 @@ void Actor_UpdateKindTwentyPairEntryFour(u32 a, struct SceneActor *p)
             case SCENE_CHARACTER_TRINITY_BOUND:
             case SCENE_CHARACTER_PHANTOM_SABATA:
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 1, 0, 4);
+        Actor_PlayAnimationEntry(p, entry, 1, 0, 4);
     }
     SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_SOLID);
 }

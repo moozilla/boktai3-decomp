@@ -27,7 +27,7 @@ static inline s32 GetGroundHeight(const struct ContactPosition *pos)
 void Trinity_FallFromSky(void *context, struct SceneActor *p)
 {
     s32 height;
-    u32 r;
+    u32 entry;
     u16 mask;
 
     if (p->animationEntered) {
@@ -35,7 +35,7 @@ void Trinity_FallFromSky(void *context, struct SceneActor *p)
         p->finished = 0;
         switch (p->kind) {
             case SCENE_CHARACTER_TRINITY:
-                r = 0x10;
+                entry = 0x10;
                 break;
             case SCENE_CHARACTER_ITEM_SHOP_CLERK:
             case SCENE_CHARACTER_ZAZIE:
@@ -63,10 +63,10 @@ void Trinity_FallFromSky(void *context, struct SceneActor *p)
             case SCENE_CHARACTER_TRINITY_BOUND:
             case SCENE_CHARACTER_PHANTOM_SABATA:
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 1, 0, 4);
+        Actor_PlayAnimationEntry(p, entry, 1, 0, 4);
         mask = 0x80 << 1;
         p->flags |= mask;
     }

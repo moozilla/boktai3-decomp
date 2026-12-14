@@ -3,10 +3,10 @@
 void StoryCharacter_ProcessDirectionMessages(struct SceneActor *);
 void Actor_UpdateMovementAnimationAndEffects(u32, struct SceneActor *);
 
-s32 StoryCharacter_OnUpdateDisplay(u32 a, struct SceneActor *b)
+s32 StoryCharacter_OnUpdateDisplay(u32 context, struct SceneActor *character)
 {
-    StoryCharacter_ProcessDirectionMessages(b);
-    Actor_UpdateMovementAnimationAndEffects(a, b);
-    b->requestedMotion = 0;
+    StoryCharacter_ProcessDirectionMessages(character);
+    Actor_UpdateMovementAnimationAndEffects(context, character);
+    character->requestedMotion = 0;
     return 0;
 }

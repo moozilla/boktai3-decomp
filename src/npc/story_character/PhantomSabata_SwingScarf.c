@@ -4,7 +4,7 @@ s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 u8 *TimedSpriteEffect_Create(u8 *pos, u32 flag, s32 duration, s32 arg3, s32 arg4, s32 arg5,
                              s32 arg6, s32 arg7, u32 arg8);
 
-void PhantomSabata_SwingScarf(u32 a, struct SceneActor *actor, u32 c)
+void PhantomSabata_SwingScarf(void *context, struct SceneActor *actor, u32 c)
 {
     u32 anim;
     if (actor->animationEntered) {

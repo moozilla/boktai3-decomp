@@ -2,7 +2,7 @@
 void SunOrb_GetOrCreateManager(void);
 u32 SunOrb_CreatePlayerTargeted(void *);
 void Sound_PlaySong(u32);
-void Trinity_RaiseSunOrb(u32 a, struct SceneActor *p)
+void Trinity_RaiseSunOrb(void *context, struct SceneActor *p)
 {
     struct SceneCharacterTrinityWork *trinity = &p->work.trinity;
     if (p->animationEntered) {

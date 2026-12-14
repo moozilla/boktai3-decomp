@@ -3,12 +3,12 @@
 void SceneCharacter_StartSlowAnimationSeven(void *unused, struct SceneActor *p)
 {
     if (p->animationEntered) {
-        int r;
+        int entry;
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->kind) {
             case SCENE_CHARACTER_SMITH:
-                r = 7;
+                entry = 7;
                 break;
             case SCENE_CHARACTER_ITEM_SHOP_CLERK:
             case SCENE_CHARACTER_ZAZIE:
@@ -36,10 +36,10 @@ void SceneCharacter_StartSlowAnimationSeven(void *unused, struct SceneActor *p)
             case SCENE_CHARACTER_TRINITY_BOUND:
             case SCENE_CHARACTER_PHANTOM_SABATA:
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 2, 0, 1);
+        Actor_PlayAnimationEntry(p, entry, 2, 0, 1);
         p->animationPhase = 0;
     }
 }

@@ -1,15 +1,15 @@
 #include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
-void Actor_UpdateKindNineteenEntrySix(u32 a, struct SceneActor *p)
+void Actor_UpdateKindNineteenEntrySix(void *context, struct SceneActor *p)
 {
-    u32 r;
+    u32 entry;
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->kind) {
             case SCENE_CHARACTER_VIOLET:
-                r = 6;
+                entry = 6;
                 break;
             case SCENE_CHARACTER_ITEM_SHOP_CLERK:
             case SCENE_CHARACTER_ZAZIE:
@@ -37,10 +37,10 @@ void Actor_UpdateKindNineteenEntrySix(u32 a, struct SceneActor *p)
             case SCENE_CHARACTER_TRINITY_BOUND:
             case SCENE_CHARACTER_PHANTOM_SABATA:
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 2, 0, 4);
+        Actor_PlayAnimationEntry(p, entry, 2, 0, 4);
     }
     SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_SOLID);
 }

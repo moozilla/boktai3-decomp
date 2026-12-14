@@ -1,16 +1,16 @@
 #include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 ScalarApproach_StepSixteenth(s32, s32);
-void Trinity_DriftUp(u32 a, struct SceneActor *p)
+void Trinity_DriftUp(void *context, struct SceneActor *p)
 {
     SceneActor_SetFlags(p, SCENE_ACTOR_FLAG_FREE_HEIGHT);
     if (p->animationEntered) {
-        u32 r1;
+        u32 entry;
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->kind) {
             case SCENE_CHARACTER_TRINITY:
-                r1 = 0x10;
+                entry = 0x10;
                 break;
             case SCENE_CHARACTER_ITEM_SHOP_CLERK:
             case SCENE_CHARACTER_ZAZIE:
@@ -37,10 +37,10 @@ void Trinity_DriftUp(u32 a, struct SceneActor *p)
             case SCENE_CHARACTER_TRINITY_BOUND:
             case SCENE_CHARACTER_PHANTOM_SABATA:
             default:
-                r1 = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r1, 1, 1, 4);
+        Actor_PlayAnimationEntry(p, entry, 1, 1, 4);
         p->animationPhase = 0;
     }
     switch (p->animationPhase) {

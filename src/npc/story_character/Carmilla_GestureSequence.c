@@ -4,7 +4,7 @@
 
 void Carmilla_GestureSequence(u32 ctx, struct SceneActor *p)
 {
-    u32 r;
+    u32 entry;
     s32 phase;
 
     if (p->animationEntered) {
@@ -12,7 +12,7 @@ void Carmilla_GestureSequence(u32 ctx, struct SceneActor *p)
         p->finished = 0;
         switch (p->kind) {
             case SCENE_CHARACTER_CARMILLA:
-                r = 6;
+                entry = 6;
                 break;
             case SCENE_CHARACTER_ITEM_SHOP_CLERK:
             case SCENE_CHARACTER_ZAZIE:
@@ -40,10 +40,10 @@ void Carmilla_GestureSequence(u32 ctx, struct SceneActor *p)
             case SCENE_CHARACTER_TRINITY_BOUND:
             case SCENE_CHARACTER_PHANTOM_SABATA:
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 2, 1, 4);
+        Actor_PlayAnimationEntry(p, entry, 2, 1, 4);
         p->animationPhase = 0;
     }
 
@@ -58,7 +58,7 @@ void Carmilla_GestureSequence(u32 ctx, struct SceneActor *p)
         return;
     switch (p->kind) {
         case SCENE_CHARACTER_CARMILLA:
-            r = 5;
+            entry = 5;
             break;
         case SCENE_CHARACTER_ITEM_SHOP_CLERK:
         case SCENE_CHARACTER_ZAZIE:
@@ -86,10 +86,10 @@ void Carmilla_GestureSequence(u32 ctx, struct SceneActor *p)
         case SCENE_CHARACTER_TRINITY_BOUND:
         case SCENE_CHARACTER_PHANTOM_SABATA:
         default:
-            r = 0;
+            entry = 0;
             break;
     }
-    Actor_PlayAnimationEntry(p, r, 1, 1, 4);
+    Actor_PlayAnimationEntry(p, entry, 1, 1, 4);
     p->animationPhase = 1;
     return;
 phase1:

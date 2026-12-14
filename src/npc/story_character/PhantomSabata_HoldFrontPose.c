@@ -1,9 +1,9 @@
 #include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
-void PhantomSabata_HoldFrontPose(u32 a, struct SceneActor *p)
+void PhantomSabata_HoldFrontPose(void *context, struct SceneActor *p)
 {
-    u32 r;
+    u32 entry;
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
@@ -20,7 +20,7 @@ void PhantomSabata_HoldFrontPose(u32 a, struct SceneActor *p)
             case SCENE_CHARACTER_OLDER_GIRL:
             case SCENE_CHARACTER_UNPLACED_E2FE:
             case SCENE_CHARACTER_SMITH:
-                r = 0;
+                entry = 0;
                 break;
             case SCENE_CHARACTER_MARCELLO:
             case SCENE_CHARACTER_UNPLACED_DFCE:
@@ -35,16 +35,16 @@ void PhantomSabata_HoldFrontPose(u32 a, struct SceneActor *p)
             case SCENE_CHARACTER_LUIS:
             case SCENE_CHARACTER_TRINITY:
             case SCENE_CHARACTER_TRINITY_BOUND:
-                r = 0;
+                entry = 0;
                 break;
             case SCENE_CHARACTER_PHANTOM_SABATA:
-                r = 0xd;
+                entry = 0xd;
                 break;
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 0, 1, 2);
+        Actor_PlayAnimationEntry(p, entry, 0, 1, 2);
         p->animationPhase = 0;
         p->stateFrame = 0;
     }

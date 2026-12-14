@@ -1,9 +1,9 @@
 #include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
-void Trinity_ComeTo(u32 a, struct SceneActor *p)
+void Trinity_ComeTo(void *context, struct SceneActor *p)
 {
-    u32 r;
+    u32 entry;
     s32 state;
 
     if (p->animationEntered) {
@@ -11,7 +11,7 @@ void Trinity_ComeTo(u32 a, struct SceneActor *p)
         p->finished = 0;
         switch (p->kind) {
             case SCENE_CHARACTER_TRINITY:
-                r = 0x12;
+                entry = 0x12;
                 break;
             case SCENE_CHARACTER_ITEM_SHOP_CLERK:
             case SCENE_CHARACTER_ZAZIE:
@@ -39,10 +39,10 @@ void Trinity_ComeTo(u32 a, struct SceneActor *p)
             case SCENE_CHARACTER_TRINITY_BOUND:
             case SCENE_CHARACTER_PHANTOM_SABATA:
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 2, 0, 4);
+        Actor_PlayAnimationEntry(p, entry, 2, 0, 4);
         p->animationPhase = 0;
     }
 
@@ -54,7 +54,7 @@ void Trinity_ComeTo(u32 a, struct SceneActor *p)
             p->animationPhase++;
             switch (p->kind) {
                 case SCENE_CHARACTER_TRINITY:
-                    r = 0x13;
+                    entry = 0x13;
                     break;
                 case SCENE_CHARACTER_ITEM_SHOP_CLERK:
                 case SCENE_CHARACTER_ZAZIE:
@@ -82,10 +82,10 @@ void Trinity_ComeTo(u32 a, struct SceneActor *p)
                 case SCENE_CHARACTER_TRINITY_BOUND:
                 case SCENE_CHARACTER_PHANTOM_SABATA:
                 default:
-                    r = 0;
+                    entry = 0;
                     break;
             }
-            Actor_PlayAnimationEntry(p, r, 2, 0, 4);
+            Actor_PlayAnimationEntry(p, entry, 2, 0, 4);
             break;
         case 1:
             if (DisplayAnimation_TestFinished(&p->drawable.common) == 0)

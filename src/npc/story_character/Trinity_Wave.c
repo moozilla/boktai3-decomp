@@ -3,15 +3,15 @@
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 void Sound_PlaySong(u32);
 
-void Trinity_Wave(u32 a, struct SceneActor *p, u32 frame)
+void Trinity_Wave(void *context, struct SceneActor *p, u32 frame)
 {
-    u32 r;
+    u32 entry;
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->kind) {
             case SCENE_CHARACTER_TRINITY:
-                r = 0x16;
+                entry = 0x16;
                 break;
             case SCENE_CHARACTER_ITEM_SHOP_CLERK:
             case SCENE_CHARACTER_ZAZIE:
@@ -39,10 +39,10 @@ void Trinity_Wave(u32 a, struct SceneActor *p, u32 frame)
             case SCENE_CHARACTER_TRINITY_BOUND:
             case SCENE_CHARACTER_PHANTOM_SABATA:
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 2, 1, 4);
+        Actor_PlayAnimationEntry(p, entry, 2, 1, 4);
         Sound_PlaySong(0xcb);
     }
     if (frame == 0x40)

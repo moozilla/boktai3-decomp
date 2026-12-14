@@ -8661,7 +8661,7 @@ addr,name,mode,confidence,source,notes
 081C9FE4,Actor_UpdateKindFiveEntryFive,thumb,low,src-alias,Animation state callback selecting entry 5 for kind 5 and marking completion
 081CA0A0,StoryCharacter_StartKind5Animation6Then7,thumb,low,src-alias,
 081CA208,Actor_UpdateKindFiveEntryEight,thumb,low,src-alias,Animation state callback selecting entry 8 for kind 5 and resetting phase before awaiting completion
-081CA2C8,StoryCharacter_StartKind5Animation9AndAttach,thumb,low,src-alias,
+081CA2C8,Zazie_IdleTalkableAttached,thumb,low,src-alias,motion 40 (cmd 39; placement -i 8 for Zazie): plays her entry 9 (DFEE anim 17) with an attachment effect; talkable without a cue (flags 0x2800); the animation is unmeasured
 081CA3D4,Actor_UpdateKindFiveEntryTen,thumb,low,src-alias,Animation state callback selecting entry 10 for kind 5 and marking completion
 081CA490,StoryCharacter_UpdateEightWayBurst,thumb,low,src-alias,
 081CA854,Actor_BeginKindFifteenEntryNine,thumb,low,src-alias,Animation state callback starting entry 9 for kind 15 on state entry without testing completion
@@ -8717,7 +8717,7 @@ addr,name,mode,confidence,source,notes
 081CC9C0,SceneCharacter_WaitForState25,thumb,low,src-alias,Selects state 0x25 and acknowledges the command when the state finishes
 081CC9E8,SceneCharacter_WaitForState26,thumb,low,src-alias,Selects state 0x26 and acknowledges the command when the state finishes
 081CCA10,MessageActor_OnState27ReturnToIdle,thumb,low,src-alias,Selects state 0x27 and returns to idle on completion; actor identity is tentative.
-081CCA44,MessageActor_OnState28AdvanceMessage,thumb,low,src-alias,Selects state 0x28 and consumes the pending message immediately on entry.
+081CCA44,Zazie_CommandIdleTalkableAttached,thumb,low,src-alias,command state 42: requests motion 40 (Zazie_IdleTalkableAttached) and consumes the message at once
 081CCA68,MessageActor_OnState29WaitForCompletion,thumb,low,src-alias,Selects state 0x29 and consumes the pending message when done.
 081CCA90,MessageActor_OnState2AAdvanceAndWait,thumb,low,src-alias,Selects state 0x2A and consumes a message on entry and again when done.
 081CCAC8,MessageActor_OnState2BAdvanceMessage,thumb,low,src-alias,Selects state 0x2B and consumes the pending message immediately on entry.

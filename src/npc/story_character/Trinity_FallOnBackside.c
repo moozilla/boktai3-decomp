@@ -7,9 +7,9 @@ static inline s32 shift12(s32 x)
         return x >> 12;
     return -((-x) >> 12);
 }
-void Trinity_FallOnBackside(u32 a, struct SceneActor *p)
+void Trinity_FallOnBackside(void *context, struct SceneActor *p)
 {
-    u32 r;
+    u32 entry;
     struct ContactPosition *vel;
     u8 angle;
     u32 spd;
@@ -19,7 +19,7 @@ void Trinity_FallOnBackside(u32 a, struct SceneActor *p)
         p->finished = 0;
         switch (p->kind) {
             case SCENE_CHARACTER_TRINITY:
-                r = 13;
+                entry = 13;
                 break;
             case SCENE_CHARACTER_ITEM_SHOP_CLERK:
             case SCENE_CHARACTER_ZAZIE:
@@ -47,10 +47,10 @@ void Trinity_FallOnBackside(u32 a, struct SceneActor *p)
             case SCENE_CHARACTER_TRINITY_BOUND:
             case SCENE_CHARACTER_PHANTOM_SABATA:
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 1, 1, 4);
+        Actor_PlayAnimationEntry(p, entry, 1, 1, 4);
     }
 
     if (p->speed == 0) {

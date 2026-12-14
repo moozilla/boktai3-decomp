@@ -1,7 +1,7 @@
 #include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
-void Trinity_LowerChart(u32 a, struct SceneActor *p)
+void Trinity_LowerChart(void *context, struct SceneActor *p)
 {
     u32 entry;
     if (p->animationEntered) {

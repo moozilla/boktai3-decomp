@@ -1,6 +1,6 @@
 #include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
-void Trinity_LieFallen(u32 a, struct SceneActor *p, s32 a2)
+void Trinity_LieFallen(void *context, struct SceneActor *p, s32 a2)
 {
     struct SceneCharacterTrinityWork *trinity = &p->work.trinity;
     u32 animId;

@@ -1,7 +1,7 @@
 #include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
-void Trinity_CrouchBriefly(u32 a, struct SceneActor *p, s32 a2)
+void Trinity_CrouchBriefly(void *context, struct SceneActor *p, s32 a2)
 {
     if (p->animationEntered) {
         p->animationEntered = 0;
@@ -12,12 +12,12 @@ void Trinity_CrouchBriefly(u32 a, struct SceneActor *p, s32 a2)
     }
     switch (p->animationPhase) {
         case 0: {
-            u32 r1;
+            u32 entry;
             if (p->stateFrame <= 10)
                 break;
             switch (p->kind) {
                 case SCENE_CHARACTER_TRINITY:
-                    r1 = 0x15;
+                    entry = 0x15;
                     break;
                 case SCENE_CHARACTER_ITEM_SHOP_CLERK:
                 case SCENE_CHARACTER_ZAZIE:
@@ -45,10 +45,10 @@ void Trinity_CrouchBriefly(u32 a, struct SceneActor *p, s32 a2)
                 case SCENE_CHARACTER_TRINITY_BOUND:
                 case SCENE_CHARACTER_PHANTOM_SABATA:
                 default:
-                    r1 = 0;
+                    entry = 0;
                     break;
             }
-            Actor_PlayAnimationEntry(p, r1, 2, 0, 4);
+            Actor_PlayAnimationEntry(p, entry, 2, 0, 4);
             p->animationPhase++;
             break;
         }

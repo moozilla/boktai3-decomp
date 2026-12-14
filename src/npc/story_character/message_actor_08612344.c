@@ -45,7 +45,7 @@ void SceneCharacter_WaitForState24AndResume(void *ctx, struct StateActor *p);
 void SceneCharacter_WaitForState25(void *ctx, struct StateActor *p);
 void SceneCharacter_WaitForState26(void *ctx, struct StateActor *p);
 void MessageActor_OnState27ReturnToIdle(void *ctx, struct StateActor *p);
-void MessageActor_OnState28AdvanceMessage(void *ctx, struct StateActor *p);
+void Zazie_CommandIdleTalkableAttached(void *ctx, struct StateActor *p);
 void MessageActor_OnState29WaitForCompletion(void *ctx, struct StateActor *p);
 void MessageActor_OnState2AAdvanceAndWait(void *ctx, struct StateActor *p);
 void MessageActor_OnState2BAdvanceMessage(void *ctx, struct StateActor *p);
@@ -146,7 +146,7 @@ void *gSceneCharacterCommandStates[] = {
     SceneCharacter_WaitForState25,
     SceneCharacter_WaitForState26,
     MessageActor_OnState27ReturnToIdle,
-    MessageActor_OnState28AdvanceMessage,
+    Zazie_CommandIdleTalkableAttached,
     MessageActor_OnState29WaitForCompletion,
     MessageActor_OnState2AAdvanceAndWait,
     MessageActor_OnState2BAdvanceMessage,
@@ -257,7 +257,7 @@ STATE_COMMAND_RESTART(SceneCharacter_WaitForState24AndResume, 0x24)
 STATE_COMMAND_WAIT(SceneCharacter_WaitForState25, 0x25)
 STATE_COMMAND_WAIT(SceneCharacter_WaitForState26, 0x26)
 STATE_COMMAND_RESTART(MessageActor_OnState27ReturnToIdle, 0x27)
-STATE_COMMAND_GO(MessageActor_OnState28AdvanceMessage, 0x28)
+STATE_COMMAND_GO(Zazie_CommandIdleTalkableAttached, 0x28)
 STATE_COMMAND_WAIT(MessageActor_OnState29WaitForCompletion, 0x29)
 void MessageActor_OnState2AAdvanceAndWait(void *ctx, struct StateActor *p)
 {

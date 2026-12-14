@@ -1,9 +1,9 @@
 #include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
-void Trinity_TalkGesture(u32 a, struct SceneActor *p)
+void Trinity_TalkGesture(void *context, struct SceneActor *p)
 {
-    u32 r;
+    u32 entry;
     s32 state;
 
     if (p->animationEntered) {
@@ -11,7 +11,7 @@ void Trinity_TalkGesture(u32 a, struct SceneActor *p)
         p->finished = 0;
         switch (p->kind) {
             case SCENE_CHARACTER_TRINITY:
-                r = 6;
+                entry = 6;
                 break;
             case SCENE_CHARACTER_ITEM_SHOP_CLERK:
             case SCENE_CHARACTER_ZAZIE:
@@ -39,10 +39,10 @@ void Trinity_TalkGesture(u32 a, struct SceneActor *p)
             case SCENE_CHARACTER_TRINITY_BOUND:
             case SCENE_CHARACTER_PHANTOM_SABATA:
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 2, 1, 4);
+        Actor_PlayAnimationEntry(p, entry, 2, 1, 4);
         p->animationPhase = 0;
     }
 
@@ -55,7 +55,7 @@ void Trinity_TalkGesture(u32 a, struct SceneActor *p)
             p->stateFrame = state;
             switch (p->kind) {
                 case SCENE_CHARACTER_TRINITY:
-                    r = 7;
+                    entry = 7;
                     break;
                 case SCENE_CHARACTER_ITEM_SHOP_CLERK:
                 case SCENE_CHARACTER_ZAZIE:
@@ -83,10 +83,10 @@ void Trinity_TalkGesture(u32 a, struct SceneActor *p)
                 case SCENE_CHARACTER_TRINITY_BOUND:
                 case SCENE_CHARACTER_PHANTOM_SABATA:
                 default:
-                    r = 0;
+                    entry = 0;
                     break;
             }
-            Actor_PlayAnimationEntry(p, r, 1, 1, 4);
+            Actor_PlayAnimationEntry(p, entry, 1, 1, 4);
             break;
         case 1:
         case 2:
@@ -95,7 +95,7 @@ void Trinity_TalkGesture(u32 a, struct SceneActor *p)
             if (p->animationPhase == 2) {
                 switch (p->kind) {
                     case SCENE_CHARACTER_TRINITY:
-                        r = 8;
+                        entry = 8;
                         break;
                     case SCENE_CHARACTER_ITEM_SHOP_CLERK:
                     case SCENE_CHARACTER_ZAZIE:
@@ -123,10 +123,10 @@ void Trinity_TalkGesture(u32 a, struct SceneActor *p)
                     case SCENE_CHARACTER_TRINITY_BOUND:
                     case SCENE_CHARACTER_PHANTOM_SABATA:
                     default:
-                        r = 0;
+                        entry = 0;
                         break;
                 }
-                Actor_PlayAnimationEntry(p, r, 2, 1, 4);
+                Actor_PlayAnimationEntry(p, entry, 2, 1, 4);
             }
             p->animationPhase++;
             break;

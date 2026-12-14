@@ -4,12 +4,12 @@ s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 void SceneCharacter_UpdateAnimationSevenSixFive(void *unused, struct SceneActor *p)
 {
     if (p->animationEntered) {
-        s32 r;
+        s32 entry;
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->kind) {
             case SCENE_CHARACTER_SMITH:
-                r = 7;
+                entry = 7;
                 break;
             case SCENE_CHARACTER_ITEM_SHOP_CLERK:
             case SCENE_CHARACTER_ACCESSORY_SHOP_CLERK:
@@ -37,19 +37,19 @@ void SceneCharacter_UpdateAnimationSevenSixFive(void *unused, struct SceneActor 
             case SCENE_CHARACTER_TRINITY_BOUND:
             case SCENE_CHARACTER_PHANTOM_SABATA:
             default:
-                r = 0;
+                entry = 0;
                 break;
         }
-        Actor_PlayAnimationEntry(p, r, 2, 0, 4);
+        Actor_PlayAnimationEntry(p, entry, 2, 0, 4);
         p->animationPhase = 0;
     }
     if (DisplayAnimation_TestFinished(&p->drawable.common)) {
         switch (p->animationPhase) {
             case 0: {
-                s32 r;
+                s32 entry;
                 switch (p->kind) {
                     case SCENE_CHARACTER_SMITH:
-                        r = 6;
+                        entry = 6;
                         break;
                     case SCENE_CHARACTER_ITEM_SHOP_CLERK:
                     case SCENE_CHARACTER_ACCESSORY_SHOP_CLERK:
@@ -77,18 +77,18 @@ void SceneCharacter_UpdateAnimationSevenSixFive(void *unused, struct SceneActor 
                     case SCENE_CHARACTER_TRINITY_BOUND:
                     case SCENE_CHARACTER_PHANTOM_SABATA:
                     default:
-                        r = 0;
+                        entry = 0;
                         break;
                 }
-                Actor_PlayAnimationEntry(p, r, 2, 0, 4);
+                Actor_PlayAnimationEntry(p, entry, 2, 0, 4);
                 p->animationPhase++;
                 break;
             }
             case 1: {
-                s32 r;
+                s32 entry;
                 switch (p->kind) {
                     case SCENE_CHARACTER_SMITH:
-                        r = 5;
+                        entry = 5;
                         break;
                     case SCENE_CHARACTER_ITEM_SHOP_CLERK:
                     case SCENE_CHARACTER_ACCESSORY_SHOP_CLERK:
@@ -116,10 +116,10 @@ void SceneCharacter_UpdateAnimationSevenSixFive(void *unused, struct SceneActor 
                     case SCENE_CHARACTER_TRINITY_BOUND:
                     case SCENE_CHARACTER_PHANTOM_SABATA:
                     default:
-                        r = 0;
+                        entry = 0;
                         break;
                 }
-                Actor_PlayAnimationEntry(p, r, 2, 0, 4);
+                Actor_PlayAnimationEntry(p, entry, 2, 0, 4);
                 p->animationPhase++;
                 break;
             }
