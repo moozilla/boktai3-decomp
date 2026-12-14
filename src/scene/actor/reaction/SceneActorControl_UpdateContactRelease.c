@@ -51,7 +51,7 @@ void SceneActorControl_UpdateContactRelease(struct ChaseActor *actor, s32 frame)
                     &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
                 status->elapsed = 0;
             } else
-                ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->state2C = 0;
+                ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.elapsed = 0;
         }
         if (actor->base.restart) {
             Callback_InvokeActor(actor, group->interactionCallback);

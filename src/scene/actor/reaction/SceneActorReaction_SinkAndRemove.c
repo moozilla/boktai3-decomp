@@ -37,10 +37,10 @@ void SceneActorReaction_SinkAndRemove(struct ChaseActor *actor, s32 frame)
 
     actor->base.body.position.y -= (u32)(frame - 6) * 30;
     if (!actor->base.drawableKind)
-        ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->position =
+        ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.position =
             actor->base.body.position;
     else
-        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
+        ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.position =
             actor->base.body.position;
 
     if (frame <= 8)

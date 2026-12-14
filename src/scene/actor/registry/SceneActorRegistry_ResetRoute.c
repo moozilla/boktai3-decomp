@@ -21,10 +21,10 @@ static inline void SceneActorRegistry_ResetRouteState(struct ChaseActor *actor)
     actor->base.body.position.y =
         SceneActorTerrain_GetHeight(actor->base.terrainCell, &actor->base.body.position);
     if (!actor->base.drawableKind)
-        ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->position =
+        ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.position =
             actor->base.body.position;
     else
-        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
+        ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.position =
             actor->base.body.position;
     actor->base.heightOffset = 0;
     Memory_Clear(&actor->base.secondaryMotion, sizeof(actor->base.secondaryMotion));

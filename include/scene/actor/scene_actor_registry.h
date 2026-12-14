@@ -3,12 +3,20 @@
 #include "engine/engine.h"
 #include "scene/collision/contact_actor.h"
 #include "monsters/chase_actor.h"
+#include "npc/manager/scene_actor_animation.h"
 /* Tentative actor-registry manager. Narrow views cover only reviewed fields. */
 /* Embedded control block beginning at actor +0x3D4. */
 struct SceneActorRegistryCallbackBlock {
     u8 unknown0[0x70];
     void *fallback;
 };
+/*
+ * Padded views of the room actor drawable: drawableKind 0 is a struct
+ * SceneActorAnimationSequenceDrawable, otherwise a struct SceneActorAnimationTileDrawable
+ * (npc/manager/scene_actor_animation.h). src/scene uses those; some monster units still
+ * read through these two views (flags = sprite.flags / tile.flags, state2C = tile.elapsed,
+ * parameter34 = tile.frameIndex, animation = the sequence drawable's graphics).
+ */
 struct SceneActorRegistrySequenceDrawable {
     u32 flags;
     u8 unknown4[0x18];
@@ -16,8 +24,6 @@ struct SceneActorRegistrySequenceDrawable {
     u8 unknown24[8], animation[6];
     u16 paletteBank;
 };
-/* A padded view of struct SceneActorAnimationTileDrawable (npc/manager/scene_actor_animation.h),
- * the 0x80-byte keyframe drawable a room actor uses when drawableKind is nonzero. */
 struct SceneActorRegistryTileDrawable {
     u8 unknown0[0x28];
     u32 flags;

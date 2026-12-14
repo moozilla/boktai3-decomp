@@ -35,10 +35,10 @@ void SceneActorPlacement_ResetToPathPoint(struct ChaseActor *object, u32 pathId,
         body->position.y =
             SceneActorTerrain_GetHeight(actor->base.terrainCell, &actor->base.body.position);
         if (!actor->base.drawableKind)
-            ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->position =
+            ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.position =
                 body->position;
         else
-            ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
+            ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.position =
                 body->position;
         body->direction = direction;
         SceneActorPlacement_ResetControl(actor, &group->control);

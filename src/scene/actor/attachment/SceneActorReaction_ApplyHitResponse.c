@@ -121,10 +121,10 @@ void SceneActorReaction_ApplyHitResponse(void *victim, s32 mode, struct ContactP
             a->base.body.position = *position;
             a->base.body.position.y += heightOffset;
             if (a->base.drawableKind == 0)
-                ((struct SceneActorRegistrySequenceDrawable *)a->base.drawable)->position =
+                ((struct SceneActorAnimationSequenceDrawable *)a->base.drawable)->sprite.position =
                     a->base.body.position;
             else
-                ((struct SceneActorRegistryTileDrawable *)a->base.drawable)->position =
+                ((struct SceneActorAnimationTileDrawable *)a->base.drawable)->tile.position =
                     a->base.body.position;
             SceneActorChase_OrReactionFlags(a, 0x2000);
             break;

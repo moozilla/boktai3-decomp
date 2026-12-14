@@ -25,10 +25,10 @@ void Bat_ResetToHome(struct ChaseActor *actor)
     actor->base.heightOffset = actor->base.body.position.y - height;
     actor->base.body.position.y = actor->base.groundHeight;
     if (actor->base.drawableKind == 0)
-        ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->position =
+        ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.position =
             actor->base.body.position;
     else
-        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
+        ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.position =
             actor->base.body.position;
     ZeroFill8(&bat->curveStart);
     ZeroFill8(&bat->curveEnd);

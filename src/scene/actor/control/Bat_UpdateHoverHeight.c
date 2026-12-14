@@ -58,8 +58,8 @@ void Bat_UpdateHoverHeight(struct ChaseActor *actor)
         actor->base.heightOffset -= actor->base.groundHeight - bat->previousGround;
     actor->base.body.position.y = actor->base.groundHeight + actor->base.heightOffset;
     {
-        struct SceneActorRegistrySequenceDrawable *drawable = actor->base.drawable;
-        drawable->position.y -= Math_ShiftTowardZero(gSineTable[bat->bobPhase], 5);
+        struct SceneActorAnimationSequenceDrawable *drawable = actor->base.drawable;
+        drawable->sprite.position.y -= Math_ShiftTowardZero(gSineTable[bat->bobPhase], 5);
     }
     if (bat->bobPhase > 64) {
         bat->bobPhase = 0;
