@@ -15,7 +15,7 @@ static inline s32 Scale(int x)
     return -(-x >> 12);
 }
 
-void Sabata_SpawnImpactDebris(struct Sabata *p, int direction)
+void Sabata_SpawnImpactDebris(struct Sabata *sabata, int direction)
 {
     union ParticleRandomTableSource randomSource;
     const u16 *table;
@@ -45,7 +45,7 @@ void Sabata_SpawnImpactDebris(struct Sabata *p, int direction)
         v->y = 0;
         v->z = Scale((sine[(heading & 255)]) * speed);
         life = (((s32)ParticleRandom_NextSample(table, &gRandomIndex, 1023) >> 4) & 15) + 16;
-        SpriteEffectController_Create(&p->base.body.position, &offset, 0x1C1E, 0xD43F, 0, 0, 0x11, 1, 1, 2, 0,
+        SpriteEffectController_Create(&sabata->base.body.position, &offset, 0x1C1E, 0xD43F, 0, 0, 0x11, 1, 1, 2, 0,
                                       life, 0, 0, 0, 0, -4, -4);
     }
 }

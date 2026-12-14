@@ -1,14 +1,15 @@
 #include "global.h"
 #include "bosses/sabata/sabata.h"
 
-s32 Sabata_TakeFrontalContact(struct Sabata *p)
+/* Consume the frontal-contact flag: 1 if the player touched his front since the last call. */
+s32 Sabata_TakeFrontalContact(struct Sabata *sabata)
 {
-    s32 r;
-    if (p->frontalContact == 0) {
-        r = 0;
+    s32 taken;
+    if (sabata->frontalContact == 0) {
+        taken = 0;
     } else {
-        p->frontalContact = 0;
-        r = 1;
+        sabata->frontalContact = 0;
+        taken = 1;
     }
-    return r;
+    return taken;
 }

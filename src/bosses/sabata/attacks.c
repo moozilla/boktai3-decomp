@@ -31,37 +31,37 @@ static inline void SetProjectileOrigin(struct ContactPosition *pos, s32 x, s32 y
     pos->pad = 0;
 }
 
-static inline u8 ProjectileDirection(struct Sabata *actor)
+static inline u8 ProjectileDirection(struct Sabata *sabata)
 {
-    s32 direction = actor->base.animationFacing8;
+    s32 direction = sabata->base.animationFacing8;
     return ((direction + 5) & 7) << 5;
 }
 
-void Sabata_FireProjectile(struct Sabata *actor)
+void Sabata_FireProjectile(struct Sabata *sabata)
 {
-    struct Sabata *volume = actor;
+    struct Sabata *volume = sabata;
     struct ContactPosition pos;
     s32 x;
     s32 z;
     u32 angle;
-    Projectile_InitializeParams(&actor->projectile);
-    if (actor->stage == 2)
-        Projectile_SetTypeAndElement(&actor->projectile, 2, 6);
+    Projectile_InitializeParams(&sabata->projectile);
+    if (sabata->stage == 2)
+        Projectile_SetTypeAndElement(&sabata->projectile, 2, 6);
     else
-        Projectile_SetTypeAndElement(&actor->projectile, 1, 6);
-    Projectile_SetFlightParams(&actor->projectile, 0, 0x3C, ProjectileDirection(volume),
+        Projectile_SetTypeAndElement(&sabata->projectile, 1, 6);
+    Projectile_SetFlightParams(&sabata->projectile, 0, 0x3C, ProjectileDirection(volume),
                                0x18);
-    Projectile_SetDamageParams(&actor->projectile, 0x10, 2, actor->projectilePower, 0x32,
+    Projectile_SetDamageParams(&sabata->projectile, 0x10, 2, sabata->projectilePower, 0x32,
                                0x28);
-    Projectile_SetCollisionSize(&actor->projectile, 0x40, 0x64, 0x40);
-    Projectile_SetCollisionMask(&actor->projectile, 0x10);
+    Projectile_SetCollisionSize(&sabata->projectile, 0x40, 0x64, 0x40);
+    Projectile_SetCollisionMask(&sabata->projectile, 0x10);
     SetProjectileOrigin(&pos, volume->base.body.position.x, volume->base.body.position.y + 0xE6, volume->base.body.position.z);
     angle = ProjectileDirection(volume);
     x = gSineTable[(angle + 0x40) & 0xFF];
     z = gSineTable[angle & 0xFF];
     pos.x += ScaleQ12(0xB4 * x);
     pos.z += ScaleQ12(0xB4 * z);
-    Projectile_CreateForOwner(&actor->projectile, (s16 *)&pos, 1);
+    Projectile_CreateForOwner(&sabata->projectile, (s16 *)&pos, 1);
 }
 
 void SceneActors_StartEightDirectionAnimation(void *, void *, void *, int, int, int, int);
@@ -78,20 +78,20 @@ int Math_Atan2(int, int);
 
 void Sabata_PlaceSpinEffect(void *, void *, int);
 
-static inline void SetDirection(struct Sabata *actor, int angle)
+static inline void SetDirection(struct Sabata *sabata, int angle)
 {
-    actor->base.body.direction = angle;
+    sabata->base.body.direction = angle;
     {
-        s32 d = (actor->base.body.direction + 0x60) >> 6;
+        s32 d = (sabata->base.body.direction + 0x60) >> 6;
         u32 mask = 3;
         mask &= d;
-        actor->base.animationFacing4 = mask;
+        sabata->base.animationFacing4 = mask;
     }
     {
-        s32 d = (actor->base.body.direction + 0x70) >> 5;
+        s32 d = (sabata->base.body.direction + 0x70) >> 5;
         u32 mask = 7;
         mask &= d;
-        actor->base.animationFacing8 = mask;
+        sabata->base.animationFacing8 = mask;
     }
 }
 
@@ -101,98 +101,98 @@ s32 Sabata_IsPathClearAhead(void *);
 
 // confidence=low: alternates aim and projectile states, capped at three impacts
 
-void SabataMove_Shoot(struct Sabata *actor)
+void SabataMove_Shoot(struct Sabata *sabata)
 {
-    struct Sabata *volume = actor;
-    if (actor->base.actionChanged) {
-        actor->base.actionChanged = 0;
-        if (actor->base.locked)
-            SetDirection(actor, actor->base.savedFacing);
+    struct Sabata *volume = sabata;
+    if (sabata->base.actionChanged) {
+        sabata->base.actionChanged = 0;
+        if (sabata->base.locked)
+            SetDirection(sabata, sabata->base.savedFacing);
         else
-            SetDirection(actor, actor->base.playerBearings[0]);
-        SceneActors_StartEightDirectionAnimation(actor, &volume->graphics, &volume->animationResource,
+            SetDirection(sabata, sabata->base.playerBearings[0]);
+        SceneActors_StartEightDirectionAnimation(sabata, &volume->graphics, &volume->animationResource,
                                                  0x134, 1, 1, 1);
         volume->impactCount = 0;
-        Sabata_SetFlags(actor, 0x400004);
+        Sabata_SetFlags(sabata, 0x400004);
     }
-    switch (actor->base.reactionPhase) {
+    switch (sabata->base.reactionPhase) {
         case 0:
-            if (actor->base.reactionTimer == 0 && Sabata_CanSeePlayer(volume) == 1)
-                SetDirection(actor, actor->base.playerBearings[0]);
-            actor->base.reactionTimer++;
-            SceneActors_StartEightDirectionAnimation(actor, &volume->graphics,
+            if (sabata->base.reactionTimer == 0 && Sabata_CanSeePlayer(volume) == 1)
+                SetDirection(sabata, sabata->base.playerBearings[0]);
+            sabata->base.reactionTimer++;
+            SceneActors_StartEightDirectionAnimation(sabata, &volume->graphics,
                                                      &volume->animationResource, 0x134, 1, 1, 1);
-            if (actor->base.animationFinished) {
-                actor->base.reactionPhase = 1;
-                actor->base.reactionTimer = 0;
+            if (sabata->base.animationFinished) {
+                sabata->base.reactionPhase = 1;
+                sabata->base.reactionTimer = 0;
             }
             break;
         case 1:
-            SceneActors_StartEightDirectionAnimation(actor, &volume->graphics,
+            SceneActors_StartEightDirectionAnimation(sabata, &volume->graphics,
                                                      &volume->animationResource, 0x139, 1, 1, 1);
-            if (actor->base.reactionTimer == 0)
+            if (sabata->base.reactionTimer == 0)
                 goto increment;
-            if (actor->base.reactionTimer > 10) {
-                s32 result = Sabata_IsPathClearAhead(actor);
+            if (sabata->base.reactionTimer > 10) {
+                s32 result = Sabata_IsPathClearAhead(sabata);
                 if (result) {
                     u32 phase = 2;
-                    actor->base.reactionPhase = phase;
-                    actor->base.reactionTimer = 0;
+                    sabata->base.reactionPhase = phase;
+                    sabata->base.reactionTimer = 0;
                     Sabata_FireProjectile(volume);
                 } else {
-                    actor->base.actionFinished = 1;
-                    actor->base.reactionPhase = 3;
-                    actor->base.reactionTimer = result;
+                    sabata->base.actionFinished = 1;
+                    sabata->base.reactionPhase = 3;
+                    sabata->base.reactionTimer = result;
                 }
             } else {
             increment:
-                actor->base.reactionTimer++;
+                sabata->base.reactionTimer++;
             }
             break;
         case 2:
-            if (++actor->base.reactionTimer == 1)
-                SceneActors_StartEightDirectionAnimation(actor, &volume->graphics,
+            if (++sabata->base.reactionTimer == 1)
+                SceneActors_StartEightDirectionAnimation(sabata, &volume->graphics,
                                                          &volume->animationResource, 0x13E, 1, 1, 1);
-            else if (actor->base.reactionTimer > 1) {
+            else if (sabata->base.reactionTimer > 1) {
                 if (++volume->impactCount > 3) {
-                    actor->base.actionFinished = 1;
+                    sabata->base.actionFinished = 1;
                     volume->impactCount = 3;
-                    actor->base.reactionPhase = 3;
-                    actor->base.reactionTimer = 0;
+                    sabata->base.reactionPhase = 3;
+                    sabata->base.reactionTimer = 0;
                 } else {
-                    actor->base.reactionPhase = 0;
-                    actor->base.reactionTimer = 0;
+                    sabata->base.reactionPhase = 0;
+                    sabata->base.reactionTimer = 0;
                 }
             }
             break;
         case 3:
-            if (actor->base.reactionTimer == 0)
-                SceneActors_StartEightDirectionAnimation(actor, &volume->graphics,
+            if (sabata->base.reactionTimer == 0)
+                SceneActors_StartEightDirectionAnimation(sabata, &volume->graphics,
                                                          &volume->animationResource, 0xF4, 1, 1, 1);
-            actor->base.reactionTimer++;
+            sabata->base.reactionTimer++;
             break;
     }
-    if ((u8)Callback_InvokeActor(actor, actor->base.actionTryUpdate))
+    if ((u8)Callback_InvokeActor(sabata, sabata->base.actionTryUpdate))
         volume->impactCount = 0;
     else
-        Sabata_SetFlags(actor, 0x40);
+        Sabata_SetFlags(sabata, 0x40);
 }
 
 // confidence=low: pursues a destination while spawning a rotating effect
 
-void SabataMove_Spin(struct Sabata *actor, s32 elapsed)
+void SabataMove_Spin(struct Sabata *sabata, s32 elapsed)
 {
-    struct Sabata *volume = actor;
-    if (actor->base.actionChanged) {
-        actor->base.actionChanged = 0;
-        SetDirection(actor, actor->base.playerBearings[0]);
-        SceneActors_StartEightDirectionAnimation(actor, &actor->graphics, &actor->animationResource,
+    struct Sabata *volume = sabata;
+    if (sabata->base.actionChanged) {
+        sabata->base.actionChanged = 0;
+        SetDirection(sabata, sabata->base.playerBearings[0]);
+        SceneActors_StartEightDirectionAnimation(sabata, &sabata->graphics, &sabata->animationResource,
                                                  0x134, 1, 1, 4);
-        if (actor->movementMode == 3)
-            ProximityVolume_TranslateBounds(&actor->route, &actor->base.body.position);
-        else if (actor->movementMode == 1)
-            ProximityVolume_TranslateBounds(&actor->route, &actor->base.body.position);
-        Sabata_SetFlags(actor, 0x400004);
+        if (sabata->movementMode == 3)
+            ProximityVolume_TranslateBounds(&sabata->route, &sabata->base.body.position);
+        else if (sabata->movementMode == 1)
+            ProximityVolume_TranslateBounds(&sabata->route, &sabata->base.body.position);
+        Sabata_SetFlags(sabata, 0x400004);
         volume->impactCount = 0;
         Sound_PlaySong(0x2E9);
     }
@@ -205,19 +205,19 @@ void SabataMove_Spin(struct Sabata *actor, s32 elapsed)
         if (!result)
             volume->movementMode = result;
     }
-    switch (actor->base.reactionPhase) {
+    switch (sabata->base.reactionPhase) {
         case 0:
-            Sabata_SetFlags(actor, 0x400000);
-            if (actor->base.reactionTimer == 0)
-                SceneActors_StartEightDirectionAnimation(actor, &volume->graphics,
+            Sabata_SetFlags(sabata, 0x400000);
+            if (sabata->base.reactionTimer == 0)
+                SceneActors_StartEightDirectionAnimation(sabata, &volume->graphics,
                                                          &volume->animationResource, 0x134, 1, 1, 4);
-            if (++actor->base.reactionTimer > 20) {
-                actor->base.reactionPhase = 1;
-                actor->base.reactionTimer = 0;
+            if (++sabata->base.reactionTimer > 20) {
+                sabata->base.reactionPhase = 1;
+                sabata->base.reactionTimer = 0;
             }
             break;
         case 1:
-            Sabata_SetFlags(actor, 0x100000);
+            Sabata_SetFlags(sabata, 0x100000);
             if (SpriteComponent_GetCollisionStatus(volume->spinEffect) && !volume->impactCount) {
                 volume->impactCount++;
                 Sound_PlaySong(0x2E7);
@@ -230,45 +230,45 @@ void SabataMove_Spin(struct Sabata *actor, s32 elapsed)
                 b.x = 0x20;
                 b.y = 0;
                 b.z = 0x20;
-                SceneParticleBurst_CreateWithPause(&actor->base.body.position,
+                SceneParticleBurst_CreateWithPause(&sabata->base.body.position,
                                                    &a, &b, 1, 2, 4);
             }
             if (volume->movementMode == 1 || volume->movementMode == 3) {
                 int speed = 5;
-                int dx = volume->route.waypoint.x - actor->base.body.position.x;
-                int dz = volume->route.waypoint.z - actor->base.body.position.z;
+                int dx = volume->route.waypoint.x - sabata->base.body.position.x;
+                int dz = volume->route.waypoint.z - sabata->base.body.position.z;
                 if (dx * dx + dz * dz <= 25) {
-                    actor->base.body.motion.x = dx;
-                    actor->base.body.motion.z = dz;
+                    sabata->base.body.motion.x = dx;
+                    sabata->base.body.motion.z = dz;
                     volume->targetReached = 1;
                 } else {
                     int angle = Math_Atan2(dx, dz) & 0xE0;
-                    actor->base.body.motion.x = ScaleQ12(gSineTable[(angle + 0x40) & 255] * speed);
-                    actor->base.body.motion.z = ScaleQ12(gSineTable[angle] * speed);
+                    sabata->base.body.motion.x = ScaleQ12(gSineTable[(angle + 0x40) & 255] * speed);
+                    sabata->base.body.motion.z = ScaleQ12(gSineTable[angle] * speed);
                 }
             }
-            actor->base.reactionTimer = (actor->base.reactionTimer + 16) & 255;
-            Sabata_PlaceSpinEffect(volume->spinEffect, &actor->base.body.position, actor->base.reactionTimer);
-            SetDirection(actor, actor->base.reactionTimer + 15);
-            SceneActors_StartEightDirectionAnimation(actor, &volume->graphics,
+            sabata->base.reactionTimer = (sabata->base.reactionTimer + 16) & 255;
+            Sabata_PlaceSpinEffect(volume->spinEffect, &sabata->base.body.position, sabata->base.reactionTimer);
+            SetDirection(sabata, sabata->base.reactionTimer + 15);
+            SceneActors_StartEightDirectionAnimation(sabata, &volume->graphics,
                                                      &volume->animationResource, 0x13E, 1, 1, 1);
             if (elapsed > 96) {
-                actor->base.reactionPhase = 2;
-                actor->base.reactionTimer = 0;
+                sabata->base.reactionPhase = 2;
+                sabata->base.reactionTimer = 0;
             }
             if (elapsed <= 31)
-                Sabata_SetFlags(actor, 0x400000);
+                Sabata_SetFlags(sabata, 0x400000);
             break;
         case 2:
             volume->impactCount = 0;
-            actor->base.actionFinished = 1;
-            SetDirection(actor, actor->base.playerBearings[0]);
-            SceneActors_StartEightDirectionAnimation(actor, &volume->graphics,
+            sabata->base.actionFinished = 1;
+            SetDirection(sabata, sabata->base.playerBearings[0]);
+            SceneActors_StartEightDirectionAnimation(sabata, &volume->graphics,
                                                      &volume->animationResource, 0x134, 1, 1, 4);
             break;
     }
-    Sabata_SetFlags(actor, 0x40);
-    Callback_InvokeActor(actor, actor->base.actionTryUpdate);
+    Sabata_SetFlags(sabata, 0x40);
+    Callback_InvokeActor(sabata, sabata->base.actionTryUpdate);
 }
 
 void Sabata_SpawnImpactDebris(void *, int);
@@ -279,45 +279,45 @@ void Sabata_ShakeCamera(struct Sabata *, int);
 
 // confidence=low: decays impact speed, then plays a recovery animation
 
-void SabataMove_Stagger(struct Sabata *actor)
+void SabataMove_Stagger(struct Sabata *sabata)
 {
-    struct Sabata *volume = actor;
-    if (actor->base.actionChanged) {
-        actor->base.actionChanged = 0;
-        SceneActors_StartDirectionalAnimation(actor, &actor->graphics, &actor->animationResource,
+    struct Sabata *volume = sabata;
+    if (sabata->base.actionChanged) {
+        sabata->base.actionChanged = 0;
+        SceneActors_StartDirectionalAnimation(sabata, &sabata->graphics, &sabata->animationResource,
                                               0x114, 1, 1, 4);
-        actor->base.reactionPhase = 0;
-        actor->base.reactionTimer = 0;
-        Sabata_SpawnImpactDebris(actor, actor->hitDirection);
-        Sabata_ConfigureAttackCollider(actor, 128, ((u8)actor->base.players[0]->unk2D + 128) & 255, 16);
-        Sabata_ShakeCamera(actor, 30);
+        sabata->base.reactionPhase = 0;
+        sabata->base.reactionTimer = 0;
+        Sabata_SpawnImpactDebris(sabata, sabata->hitDirection);
+        Sabata_ConfigureAttackCollider(sabata, 128, ((u8)sabata->base.players[0]->unk2D + 128) & 255, 16);
+        Sabata_ShakeCamera(sabata, 30);
         Sound_PlaySong(0x50D);
     }
-    Sabata_SetFlags(actor, 0x400004);
-    if (!(u8)Callback_InvokeActor(actor, actor->base.actionTryUpdate)) {
-        switch (actor->base.reactionPhase) {
+    Sabata_SetFlags(sabata, 0x400004);
+    if (!(u8)Callback_InvokeActor(sabata, sabata->base.actionTryUpdate)) {
+        switch (sabata->base.reactionPhase) {
             case 0:
-                if (actor->hitSpeed) {
-                    u32 angle = actor->hitDirection;
-                    actor->base.body.motion.x = ScaleQ12(gSineTable[(angle + 64) & 255] * actor->hitSpeed);
-                    actor->base.body.motion.z = ScaleQ12(gSineTable[angle] * volume->hitSpeed);
+                if (sabata->hitSpeed) {
+                    u32 angle = sabata->hitDirection;
+                    sabata->base.body.motion.x = ScaleQ12(gSineTable[(angle + 64) & 255] * sabata->hitSpeed);
+                    sabata->base.body.motion.z = ScaleQ12(gSineTable[angle] * volume->hitSpeed);
                     if (volume->lightHit)
                         volume->hitSpeed = (volume->hitSpeed * 3) >> 2;
                     else
                         volume->hitSpeed = (volume->hitSpeed * 3) >> 3;
                 } else {
-                    actor->hitSpeed = 0;
-                    SceneActors_StartDirectionalAnimation(actor, &actor->graphics,
-                                                          &actor->animationResource, 0x116, 1, 1, 1);
-                    if (actor->base.animationFinished) {
+                    sabata->hitSpeed = 0;
+                    SceneActors_StartDirectionalAnimation(sabata, &sabata->graphics,
+                                                          &sabata->animationResource, 0x116, 1, 1, 1);
+                    if (sabata->base.animationFinished) {
                         Sound_PlaySong(0x53E);
-                        actor->base.reactionPhase = 1;
-                        actor->base.reactionTimer = 0;
+                        sabata->base.reactionPhase = 1;
+                        sabata->base.reactionTimer = 0;
                     }
                 }
                 break;
             case 1:
-                actor->base.actionFinished = 1;
+                sabata->base.actionFinished = 1;
                 break;
         }
     }
@@ -325,43 +325,43 @@ void SabataMove_Stagger(struct Sabata *actor)
 
 void SceneActors_ConfigureEffect(void *, unsigned, int, int);
 
-static inline void StartTimedAnimation(struct Sabata *actor, struct AnimSprite *animation,
+static inline void StartTimedAnimation(struct Sabata *sabata, struct AnimSprite *animation,
                                        struct AnimSpriteResource *resource,
                                        s32 sequence)
 {
     u16 id = sequence;
-    SceneActors_StartEightDirectionAnimation(actor, animation, resource, id, 3, 1, 4);
+    SceneActors_StartEightDirectionAnimation(sabata, animation, resource, id, 3, 1, 4);
 }
 
-static inline void UpdateSequence(struct Sabata *actor, u32 complete)
+static inline void UpdateSequence(struct Sabata *sabata, u32 complete)
 {
     if (complete == 0) {
-        if (actor->base.reactionTimer == 0) {
-            StartTimedAnimation(actor, &actor->graphics, &actor->animationResource, 0x148);
+        if (sabata->base.reactionTimer == 0) {
+            StartTimedAnimation(sabata, &sabata->graphics, &sabata->animationResource, 0x148);
         }
-        actor->base.reactionTimer++;
-        if (actor->base.reactionTimer > 0xB4) {
-            actor->base.actionFinished = 1;
-            actor->base.reactionPhase = 1;
-            actor->base.reactionTimer = complete;
-        } else if (actor->base.reactionTimer <= 7)
-            Sabata_SetFlags(actor, 4);
+        sabata->base.reactionTimer++;
+        if (sabata->base.reactionTimer > 0xB4) {
+            sabata->base.actionFinished = 1;
+            sabata->base.reactionPhase = 1;
+            sabata->base.reactionTimer = complete;
+        } else if (sabata->base.reactionTimer <= 7)
+            Sabata_SetFlags(sabata, 4);
     }
 }
 
-void SabataMove_Dazed(struct Sabata *actor)
+void SabataMove_Dazed(struct Sabata *sabata)
 {
-    if (actor->base.actionChanged) {
-        actor->base.actionChanged = 0;
-        actor->base.reactionPhase = 0;
-        actor->base.reactionTimer = 0;
+    if (sabata->base.actionChanged) {
+        sabata->base.actionChanged = 0;
+        sabata->base.reactionPhase = 0;
+        sabata->base.reactionTimer = 0;
         Sound_PlaySong(0x57A);
         Sound_PlaySong(0x13C);
-        SceneActors_ConfigureEffect(actor, 5, 0xB4, 0xB4);
+        SceneActors_ConfigureEffect(sabata, 5, 0xB4, 0xB4);
     }
-    Sabata_SetFlags(actor, 0x400040);
-    if ((u8)Callback_InvokeActor(actor, actor->base.actionTryUpdate) == 0)
-        UpdateSequence(actor, actor->base.reactionPhase);
+    Sabata_SetFlags(sabata, 0x400040);
+    if ((u8)Callback_InvokeActor(sabata, sabata->base.actionTryUpdate) == 0)
+        UpdateSequence(sabata, sabata->base.reactionPhase);
 }
 
 u8 *TerrainModifiers_FindCellOverride(u32, int);
@@ -404,37 +404,37 @@ static inline int TerrainHeight(struct ContactPosition *position)
 
 // confidence=low: decays impact velocity and height before landing animations
 
-void SabataMove_Knockback(struct Sabata *actor, s32 elapsed)
+void SabataMove_Knockback(struct Sabata *sabata, s32 elapsed)
 {
-    struct Sabata *volume = actor;
-    if (actor->base.actionChanged) {
-        actor->base.actionChanged = 0;
-        SetDirection(actor, actor->hitDirection + 128);
-        SceneActors_StartDirectionalAnimation(actor, &actor->graphics, &actor->animationResource,
+    struct Sabata *volume = sabata;
+    if (sabata->base.actionChanged) {
+        sabata->base.actionChanged = 0;
+        SetDirection(sabata, sabata->hitDirection + 128);
+        SceneActors_StartDirectionalAnimation(sabata, &sabata->graphics, &sabata->animationResource,
                                               0x114, 1, 1, 4);
-        if (actor->attackFlags & 1)
+        if (sabata->attackFlags & 1)
             Sound_PlaySong(0x542);
         else
             Sound_PlaySong(0x53D);
         volume->attackFlags &= ~1;
-        actor->base.reactionPhase = 0;
-        actor->base.reactionTimer = 0;
+        sabata->base.reactionPhase = 0;
+        sabata->base.reactionTimer = 0;
         volume->height = 300;
     }
-    Sabata_SetFlags(actor, 0x400004);
-    switch (actor->base.reactionPhase) {
+    Sabata_SetFlags(sabata, 0x400004);
+    switch (sabata->base.reactionPhase) {
         case 0:
             if (elapsed > 3) {
-                SceneActors_StartDirectionalAnimation(actor, &volume->graphics,
+                SceneActors_StartDirectionalAnimation(sabata, &volume->graphics,
                                                       &volume->animationResource, 0x11A, 1, 1, 4);
-                actor->base.reactionPhase = 1;
-                actor->base.reactionTimer = 0;
+                sabata->base.reactionPhase = 1;
+                sabata->base.reactionTimer = 0;
             }
             break;
         case 1:
             SceneActor_SetChargeOffset(volume->hitDirection,
-                                       &actor->base.body.motion, volume->hitSpeed);
-            actor->base.body.position.y = volume->height + TerrainHeight(&actor->base.body.position);
+                                       &sabata->base.body.motion, volume->hitSpeed);
+            sabata->base.body.position.y = volume->height + TerrainHeight(&sabata->base.body.position);
             volume->hitSpeed = (volume->hitSpeed * 3) >> 2;
             if (elapsed > 3) {
                 if (volume->height >= elapsed * 8)
@@ -444,33 +444,33 @@ void SabataMove_Knockback(struct Sabata *actor, s32 elapsed)
             }
             if (volume->hitSpeed <= 19 && volume->height == 0) {
                 Sound_PlaySong(0x2A8);
-                actor->base.reactionPhase = 2;
-                actor->base.reactionTimer = 0;
-                SceneActors_StartDirectionalAnimation(actor, &volume->graphics,
+                sabata->base.reactionPhase = 2;
+                sabata->base.reactionTimer = 0;
+                SceneActors_StartDirectionalAnimation(sabata, &volume->graphics,
                                                       &volume->animationResource, 0x11C, 2, 1, 4);
             }
             break;
         case 2:
-            if (++actor->base.reactionTimer > 19) {
+            if (++sabata->base.reactionTimer > 19) {
                 u32 phase = 3;
-                actor->base.reactionPhase = phase;
-                actor->base.reactionTimer = 0;
+                sabata->base.reactionPhase = phase;
+                sabata->base.reactionTimer = 0;
             }
             break;
         case 3:
-            if (actor->base.reactionTimer == 0) {
-                SceneActors_StartDirectionalAnimation(actor, &volume->graphics,
+            if (sabata->base.reactionTimer == 0) {
+                SceneActors_StartDirectionalAnimation(sabata, &volume->graphics,
                                                       &volume->animationResource, 0x11E, 2, 1, 4);
-                actor->base.reactionTimer++;
+                sabata->base.reactionTimer++;
             }
-            if (actor->base.animationFinished) {
-                actor->base.actionFinished = 1;
-                actor->base.reactionPhase = 4;
-                actor->base.reactionTimer = 0;
+            if (sabata->base.animationFinished) {
+                sabata->base.actionFinished = 1;
+                sabata->base.reactionPhase = 4;
+                sabata->base.reactionTimer = 0;
             }
             break;
         case 4:
             return;
     }
-    Sabata_SetFlags(actor, 1);
+    Sabata_SetFlags(sabata, 1);
 }

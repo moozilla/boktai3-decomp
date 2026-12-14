@@ -2,12 +2,12 @@
 #include "engine/engine.h"
 #include "player/player.h"
 
-void Sabata_ResetPalette(struct Sabata *volume)
+void Sabata_ResetPalette(struct Sabata *sabata)
 {
-    if (volume->paletteMode) {
-        volume->paletteTimer = 0;
-        volume->paletteMode = 0;
-        volume->paletteBank = 0x34;
-        volume->graphics.palette = volume->normalPalette;
+    if (sabata->paletteMode) {
+        sabata->paletteTimer = 0;
+        sabata->paletteMode = 0;
+        sabata->paletteBank = 0x34;
+        sabata->graphics.palette = sabata->normalPalette;
     }
 }

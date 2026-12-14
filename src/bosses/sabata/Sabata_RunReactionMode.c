@@ -5,7 +5,7 @@ static void *sSabataPhaseEntryHandlers[] = {
     Sabata_RunReactionStep,
 };
 s32 Callback_InvokeActor(void *, void *);
-void Sabata_RunReactionMode(struct Sabata *p)
+void Sabata_RunReactionMode(struct Sabata *sabata)
 {
-    Callback_InvokeActor(p, sSabataPhaseEntryHandlers[p->base.actionIndex]);
+    Callback_InvokeActor(sabata, sSabataPhaseEntryHandlers[sabata->base.actionIndex]);
 }

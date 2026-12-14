@@ -2,9 +2,9 @@
 #include "bosses/state_actor_action_entry.h"
 #include "scene/actor/scene_actors.h"
 
-static inline void BossTask_SetStep(struct Sabata *p, u32 step)
+static inline void BossTask_SetStep(struct Sabata *sabata, u32 step)
 {
-    p->stage = step;
+    sabata->stage = step;
 }
 
 /* Registry routine 4EC9: cycles the singleton in slot 2 through steps 0-2

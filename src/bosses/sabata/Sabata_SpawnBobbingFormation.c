@@ -29,9 +29,9 @@ static inline s32 FormationRandomValue(void)
 
 /* Move 7, phase 2: four bobbing actors in a ring 256 around Sabata, 320 up, each steering
  * toward the player. */
-void Sabata_SpawnBobbingFormation(struct Sabata *p)
+void Sabata_SpawnBobbingFormation(struct Sabata *sabata)
 {
-    struct Sabata *q = p;
+    struct Sabata *q = sabata;
     u32 base;
     u32 mask;
     s32 remaining;
@@ -41,13 +41,13 @@ void Sabata_SpawnBobbingFormation(struct Sabata *p)
     const struct ContactPosition *origin;
     struct ContactPosition *vector;
 
-    SceneActors_StartUnmirroredAnimation(p, &p->graphics, &p->animationResource, 0x12D, 2, 4);
+    SceneActors_StartUnmirroredAnimation(sabata, &sabata->graphics, &sabata->animationResource, 0x12D, 2, 4);
     base = ((FormationRandomValue() >> 8) & 1) << 5;
     mask = 255;
     vector = &position;
     direction = base + 16;
     offset = 0;
-    origin = &p->base.body.position;
+    origin = &sabata->base.body.position;
     for (remaining = 0; remaining < 4; remaining++) {
         GetOffset(vector, (offset + base) & mask, 256, mask);
         vector->x += origin->x;
@@ -55,7 +55,7 @@ void Sabata_SpawnBobbingFormation(struct Sabata *p)
         vector->z += origin->z;
         vector->y += 320;
         SceneSteeringActor_CreateBobbingActor(&position, q->base.playerPositions[0], 0, direction & mask, 180, 1, 0,
-                                              1, 16, p->summonParameter, 128, 4, 30);
+                                              1, 16, sabata->summonParameter, 128, 4, 30);
         direction += 64;
         offset += 64;
     }

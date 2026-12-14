@@ -40,7 +40,7 @@ void *TimedEffect_GetOrCreateManager(s32);
  * parameter), e (the two stage scripts), c (defeat scripts) and A (event arguments). He starts
  * in the AI's first step, standing. -1 if the script is not for slot 2 or his graphics are
  * missing. */
-s32 Sabata_InitFromScript(struct Sabata *boss, u32 taskArgument)
+s32 Sabata_InitFromScript(struct Sabata *sabata, u32 taskArgument)
 {
     void *callback;
     struct PackedPosition {
@@ -60,22 +60,22 @@ s32 Sabata_InitFromScript(struct Sabata *boss, u32 taskArgument)
     u8 *targets;
     struct ContactPosition **cameraTarget;
     struct ContactPosition *volumePosition;
-    struct Sabata *actor = boss;
+    struct Sabata *actor = sabata;
 
     gGameState->flags868 |= 0x400;
 
     mode = Script_GetKeywordValue(0x74, 2);
     if (mode != 2)
         return -1;
-    SceneActors_Register(boss, 2);
-    boss->pauseClass = Script_GetKeywordValue(0x42, 0);
-    boss->base.locked = Script_GetKeywordValue(0x69, 0);
+    SceneActors_Register(sabata, 2);
+    sabata->pauseClass = Script_GetKeywordValue(0x42, 0);
+    sabata->base.locked = Script_GetKeywordValue(0x69, 0);
     count = Script_GetKeywordValue(0x50, 1);
-    boss->playerCount = count;
+    sabata->playerCount = count;
     i = 0;
     if (i < count) {
-        targets = &boss->playerCount;
-        dst = (u32 *)boss->base.players;
+        targets = &sabata->playerCount;
+        dst = (u32 *)sabata->base.players;
         src = gPlayers;
         do {
             struct Player *player = *src;
@@ -95,8 +95,8 @@ s32 Sabata_InitFromScript(struct Sabata *boss, u32 taskArgument)
     res = ScriptProc_Start(0xCB05, 0xDE23);
     if (res == 0)
         return -1;
-    boss->animationResource = *(struct AnimSpriteResource *)res;
-    ResourceHeader_Relocate(&boss->animationResource, res);
+    sabata->animationResource = *(struct AnimSpriteResource *)res;
+    ResourceHeader_Relocate(&sabata->animationResource, res);
 
     if (Script_SeekToKeyword(0x70)) {
         pos.x = Script_GetValue();
@@ -109,42 +109,42 @@ s32 Sabata_InitFromScript(struct Sabata *boss, u32 taskArgument)
         pos.z = gGameState->positionZ;
         flags = 0x40;
     }
-    boss->floorHeight = pos.y;
+    sabata->floorHeight = pos.y;
 
     if (Script_SeekToKeyword(0x73)) {
         initialHealth = Script_GetValue();
-        boss->stageHealth[0] = Script_GetValue();
-        boss->stageHealth[1] = Script_GetValue();
-        boss->defense = Script_GetValue();
+        sabata->stageHealth[0] = Script_GetValue();
+        sabata->stageHealth[1] = Script_GetValue();
+        sabata->defense = Script_GetValue();
     } else {
         initialHealth = 0x3E8;
-        boss->defense = 0x14;
+        sabata->defense = 0x14;
     }
 
     if (Script_SeekToKeyword(0x61)) {
-        boss->projectilePower = Script_GetValue();
-        boss->spinRadius = Script_GetValue();
-        boss->hazardParameter = Script_GetValue();
-        boss->proximityVolumeParameter = Script_GetValue();
-        boss->summonParameter = Script_GetValue();
+        sabata->projectilePower = Script_GetValue();
+        sabata->spinRadius = Script_GetValue();
+        sabata->hazardParameter = Script_GetValue();
+        sabata->proximityVolumeParameter = Script_GetValue();
+        sabata->summonParameter = Script_GetValue();
     } else {
-        boss->projectilePower = 0x10;
-        boss->spinRadius = 0x10;
-        boss->hazardParameter = 0x10;
-        boss->proximityVolumeParameter = 0x10;
-        boss->summonParameter = 0x20;
+        sabata->projectilePower = 0x10;
+        sabata->spinRadius = 0x10;
+        sabata->hazardParameter = 0x10;
+        sabata->proximityVolumeParameter = 0x10;
+        sabata->summonParameter = 0x20;
     }
 
     SceneActors_Initialize(actor, taskArgument, mode, &pos, flags);
-    CellObject_Init(boss->cellObject, &pos);
-    SceneBody_SetMovementProbe(&actor->base.body, boss->cellObject, 0x23, 0x23);
+    CellObject_Init(sabata->cellObject, &pos);
+    SceneBody_SetMovementProbe(&actor->base.body, sabata->cellObject, 0x23, 0x23);
     TerrainOverlay_QueueAddActor(&actor->base.body);
-    AnimSprite_InitLinked(&boss->graphics, &boss->animationResource, 0, 0, 2, 0, 0x3C, &pos);
-    Anim_SelectPaletteBank(&boss->graphics, 0x34);
-    SceneActors_StartUnmirroredAnimation(actor, &boss->graphics, &boss->animationResource, 0xF4, 1, 0);
-    SpriteComponent_Init(boss->spinEffect);
-    SpriteComponent_ConfigureCollider(boss->spinEffect, boss->spinRadius, 0x40, 0x1E);
-    boss->frostEmitter = SabataFrost_Create();
+    AnimSprite_InitLinked(&sabata->graphics, &sabata->animationResource, 0, 0, 2, 0, 0x3C, &pos);
+    Anim_SelectPaletteBank(&sabata->graphics, 0x34);
+    SceneActors_StartUnmirroredAnimation(actor, &sabata->graphics, &sabata->animationResource, 0xF4, 1, 0);
+    SpriteComponent_Init(sabata->spinEffect);
+    SpriteComponent_ConfigureCollider(sabata->spinEffect, sabata->spinRadius, 0x40, 0x1E);
+    sabata->frostEmitter = SabataFrost_Create();
 
     actor->stage = 0;
     actor->base.actionMode = 0;
@@ -163,20 +163,20 @@ s32 Sabata_InitFromScript(struct Sabata *boss, u32 taskArgument)
     BossActor_SetRequestHook(&actor->base, Sabata_StartRequestedMove);
 
     SceneActors_SetHealthLimits(actor, initialHealth, initialHealth, 0);
-    SabataImpact_InitAttackCollider(boss);
-    SabataImpact_InitBodyCollider(boss, 0);
-    SabataImpact_InitProximityCollider(boss);
+    SabataImpact_InitAttackCollider(sabata);
+    SabataImpact_InitBodyCollider(sabata, 0);
+    SabataImpact_InitProximityCollider(sabata);
 
     if (Script_SeekToKeyword(0x65)) {
         cameraTarget = &actor->base.playerPositions[0];
         volumePosition = &actor->base.body.position;
         for (i = 0; i < 2; i++)
-            boss->stageScripts[i] = Script_GetValue();
+            sabata->stageScripts[i] = Script_GetValue();
     } else {
         cameraTarget = &actor->base.playerPositions[0];
         volumePosition = &actor->base.body.position;
         for (i = 0; i < 2; i++)
-            boss->stageScripts[i] = 0;
+            sabata->stageScripts[i] = 0;
     }
 
     if (Script_SeekToKeyword(0x63)) {
@@ -195,45 +195,45 @@ s32 Sabata_InitFromScript(struct Sabata *boss, u32 taskArgument)
             *p++ = Script_GetValue();
     }
 
-    Sabata_InitChargeParticles(boss);
-    Shadow_Initialize(boss->shadow, &boss->graphics.position, 0);
-    ProximityVolume_InitializeCallbacks(boss->proximityVolume);
-    ProximityVolume_SetParameter(boss->proximityVolume, boss->proximityVolumeParameter);
-    boss->movementMode = 1;
-    boss->unknown4E1 = 0;
-    boss->quickTurn = 0;
-    boss->quickTurnTimer = 0;
+    Sabata_InitChargeParticles(sabata);
+    Shadow_Initialize(sabata->shadow, &sabata->graphics.position, 0);
+    ProximityVolume_InitializeCallbacks(sabata->proximityVolume);
+    ProximityVolume_SetParameter(sabata->proximityVolume, sabata->proximityVolumeParameter);
+    sabata->movementMode = 1;
+    sabata->unknown4E1 = 0;
+    sabata->quickTurn = 0;
+    sabata->quickTurnTimer = 0;
 
     {
         u8 *srcp;
         for (i = 0; i < 16; i++) {
             srcp = gPaletteBankData + 0x680 + i * 0x20;
-            CpuSet(srcp, &boss->normalPalette[i * 16], 0x04000008);
+            CpuSet(srcp, &sabata->normalPalette[i * 16], 0x04000008);
         }
         srcp = gPaletteBankData + 0x3240;
         for (i = 0; i < 16; i++)
-            CpuSet(srcp, &boss->hitPalette[i * 16], 0x04000008);
+            CpuSet(srcp, &sabata->hitPalette[i * 16], 0x04000008);
         srcp = gPaletteBankData + 0x3240;
         for (i = 0; i < 16; i++)
-            CpuSet(srcp, &boss->lightHitPalette[i * 16], 0x04000008);
-        CpuSet(srcp, boss->blendPalette, 0x04000008);
+            CpuSet(srcp, &sabata->lightHitPalette[i * 16], 0x04000008);
+        CpuSet(srcp, sabata->blendPalette, 0x04000008);
     }
 
-    boss->graphics.palette = boss->normalPalette;
-    boss->paletteMode = 0;
-    boss->paletteBank = 0x34;
-    boss->paletteTimer = 0;
-    boss->paletteShift = 5;
-    boss->unknown50C[0] = 1;
-    CameraFollow_Initialize(&boss->camera, *cameraTarget, &boss->graphics.position, 1);
-    CameraTracking_SetRange(&boss->camera, 0, 0x8C);
-    SceneActors_SetDamageCallback(actor, &boss->bodyCollider, Sabata_OnDamage,
-                                  boss->defense);
-    ProximityVolume_TranslateBounds(&boss->route, volumePosition);
+    sabata->graphics.palette = sabata->normalPalette;
+    sabata->paletteMode = 0;
+    sabata->paletteBank = 0x34;
+    sabata->paletteTimer = 0;
+    sabata->paletteShift = 5;
+    sabata->unknown50C[0] = 1;
+    CameraFollow_Initialize(&sabata->camera, *cameraTarget, &sabata->graphics.position, 1);
+    CameraTracking_SetRange(&sabata->camera, 0, 0x8C);
+    SceneActors_SetDamageCallback(actor, &sabata->bodyCollider, Sabata_OnDamage,
+                                  sabata->defense);
+    ProximityVolume_TranslateBounds(&sabata->route, volumePosition);
     ProjectileTask_Destroy();
     TimedEffect_GetOrCreateManager(0x11);
-    boss->frontalContact = 0;
-    boss->proximityRewardFlags = 0;
-    boss->cameraShakeFrames = 0;
+    sabata->frontalContact = 0;
+    sabata->proximityRewardFlags = 0;
+    sabata->cameraShakeFrames = 0;
     return 0;
 }

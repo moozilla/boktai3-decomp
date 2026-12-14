@@ -1,7 +1,8 @@
 #include "global.h"
 #include "bosses/sabata/sabata.h"
 
-void Sabata_ShakeCamera(struct Sabata *p, u8 v)
+/* Shake the camera for FRAMES frames (counted down in Sabata_UpdatePresentation). */
+void Sabata_ShakeCamera(struct Sabata *sabata, u8 frames)
 {
-    p->cameraShakeFrames = v;
+    sabata->cameraShakeFrames = frames;
 }

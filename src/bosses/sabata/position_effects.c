@@ -2,9 +2,9 @@
 #include "bosses/sabata/sabata_position_effects.h"
 #include "player/player.h"
 
-void Sabata_InitChargeParticles(struct Sabata *actor)
+void Sabata_InitChargeParticles(struct Sabata *sabata)
 {
-    struct ConvergingEffectState *group = &actor->convergingParticles;
+    struct ConvergingEffectState *group = &sabata->convergingParticles;
     s32 index;
     group->graphics = AnimData_FindEntry(0x1C1E);
     for (index = 0; index < 4; index++) {
@@ -18,11 +18,11 @@ void Sabata_InitChargeParticles(struct Sabata *actor)
     group->ticks = 0;
 }
 
-void Sabata_RemoveChargeParticles(struct Sabata *actor)
+void Sabata_RemoveChargeParticles(struct Sabata *sabata)
 {
     s32 index;
     for (index = 0; index < 4; index++)
-        Effect_Remove(&actor->convergingParticles.particles[index]);
+        Effect_Remove(&sabata->convergingParticles.particles[index]);
 }
 
 static inline s32 magnitude(s32 v)
@@ -39,14 +39,14 @@ static inline s32 scale(s32 v)
     return -((-v) >> 12);
 }
 
-void Sabata_UpdateChargeParticles(struct Sabata *actor)
+void Sabata_UpdateChargeParticles(struct Sabata *sabata)
 {
     s32 count, index;
-    if (!actor->convergingParticles.active)
+    if (!sabata->convergingParticles.active)
         return;
     count = 0;
     for (index = 0; index < 4; index++) {
-        struct ConvergingParticle *particle = &actor->convergingParticles.particles[index];
+        struct ConvergingParticle *particle = &sabata->convergingParticles.particles[index];
         if (particle->active) {
             struct ConvergingParticle *draw = particle;
             if (magnitude(particle->offsetX) <= 15 && magnitude(particle->offsetZ) <= 15) {
@@ -56,17 +56,17 @@ void Sabata_UpdateChargeParticles(struct Sabata *actor)
                 s32 angle = Math_Atan2(particle->offsetX, particle->offsetZ);
                 particle->offsetX -= scale(particle->speed * gSineTable[(angle + 64) & 255]);
                 particle->offsetZ -= scale(particle->speed * gSineTable[angle & 255]);
-                draw->position.x = actor->chargePoint.x + particle->offsetX;
-                draw->position.z = actor->chargePoint.z + particle->offsetZ;
+                draw->position.x = sabata->chargePoint.x + particle->offsetX;
+                draw->position.z = sabata->chargePoint.z + particle->offsetZ;
                 if (++particle->ticks == 4)
-                    SpriteDrawable_SelectTileFrame(draw, actor->convergingParticles.graphics,
+                    SpriteDrawable_SelectTileFrame(draw, sabata->convergingParticles.graphics,
                                                    particle->kind + 1);
                 count++;
             }
         }
     }
     if (!count)
-        actor->convergingParticles.active = 0;
+        sabata->convergingParticles.active = 0;
 }
 
 static inline s32 random_value(void)
@@ -75,18 +75,18 @@ static inline s32 random_value(void)
     return *(u16 *)((u8 *)gRandomTable + (gRandomIndex << 1));
 }
 
-void Sabata_SpawnChargeParticle(struct Sabata *actor,
+void Sabata_SpawnChargeParticle(struct Sabata *sabata,
                                          struct SceneVec *pos)
 {
-    if ((++actor->convergingParticles.ticks & 3) == 0) {
+    if ((++sabata->convergingParticles.ticks & 3) == 0) {
         struct ConvergingParticle *particle =
-            &actor->convergingParticles.particles[actor->convergingParticles.next];
+            &sabata->convergingParticles.particles[sabata->convergingParticles.next];
         struct ConvergingParticle *draw = particle;
         s32 angle;
         s32 radius;
         particle->flags &= ~1;
         particle->kind = 4;
-        SpriteDrawable_SelectTileFrame(particle, actor->convergingParticles.graphics, 4);
+        SpriteDrawable_SelectTileFrame(particle, sabata->convergingParticles.graphics, 4);
         angle = ParticleRandom_ReadDirectSample(gRandomTable) & 255;
         radius = (u16)ParticleRandom_ReadDirectSample(gRandomTable) % 128 + 256;
         particle->offsetX = scale(radius * gSineTable[(angle + 64) & 255]);
@@ -97,24 +97,24 @@ void Sabata_SpawnChargeParticle(struct Sabata *actor,
         particle->speed = (random_value() & 7) + 28;
         particle->ticks = 0;
         particle->active = 1;
-        actor->convergingParticles.active = 1;
-        if ((++actor->convergingParticles.next) > 3) {
-            actor->convergingParticles.next = 0;
+        sabata->convergingParticles.active = 1;
+        if ((++sabata->convergingParticles.next) > 3) {
+            sabata->convergingParticles.next = 0;
         }
     }
 }
 
-void Sabata_SetChargePoint(struct Sabata *actor)
+void Sabata_SetChargePoint(struct Sabata *sabata)
 {
-    actor->chargePoint = actor->base.body.position;
-    actor->chargePoint.x -= 20;
-    actor->chargePoint.y += 330;
-    actor->chargePoint.z += 60;
+    sabata->chargePoint = sabata->base.body.position;
+    sabata->chargePoint.x -= 20;
+    sabata->chargePoint.y += 330;
+    sabata->chargePoint.z += 60;
 }
 
-void Sabata_EmitSparks(struct Sabata *actor)
+void Sabata_EmitSparks(struct Sabata *sabata)
 {
-    struct AnimSprite *graphics = &actor->graphics;
+    struct AnimSprite *graphics = &sabata->graphics;
     struct ContactPackedVector size;
     int index;
     for (index = 0; index < 2; index++) {
@@ -130,39 +130,39 @@ void Sabata_EmitSparks(struct Sabata *actor)
     }
 }
 
-int Sabata_OnDamage(struct Sabata *actor, int kind, int damage)
+int Sabata_OnDamage(struct Sabata *sabata, int kind, int damage)
 {
-    struct SceneActorBody *body = &actor->base.body;
+    struct SceneActorBody *body = &sabata->base.body;
     u32 mask;
     switch (kind) {
         case 0:
-            actor->base.health += damage;
-            actor->lastDamage = damage;
-            Sabata_EndStep(actor, SABATA_OUTCOME_HURT);
-            Sabata_StartStep(actor, SABATA_MODE_REACTION, 0, SABATA_REACTION_FLINCH);
-            Sabata_EnterMove(actor, SabataMove_Flinch, SABATA_MOVE_FLINCH);
-            Sabata_RequestMove(actor, SABATA_MOVE_FLINCH);
+            sabata->base.health += damage;
+            sabata->lastDamage = damage;
+            Sabata_EndStep(sabata, SABATA_OUTCOME_HURT);
+            Sabata_StartStep(sabata, SABATA_MODE_REACTION, 0, SABATA_REACTION_FLINCH);
+            Sabata_EnterMove(sabata, SabataMove_Flinch, SABATA_MOVE_FLINCH);
+            Sabata_RequestMove(sabata, SABATA_MOVE_FLINCH);
             break;
         case 2:
-            Sabata_StartStep(actor, SABATA_MODE_REACTION, 0, SABATA_REACTION_KNOCKBACK);
-            Sabata_RequestMove(actor, SABATA_MOVE_KNOCKBACK);
-            actor->hitDirection = body->direction + 0x80;
+            Sabata_StartStep(sabata, SABATA_MODE_REACTION, 0, SABATA_REACTION_KNOCKBACK);
+            Sabata_RequestMove(sabata, SABATA_MOVE_KNOCKBACK);
+            sabata->hitDirection = body->direction + 0x80;
             break;
         case 1:
-            actor->hitDirection = actor->base.players[0]->unk2D;
+            sabata->hitDirection = sabata->base.players[0]->unk2D;
             mask = 2;
-            actor->base.actionFlags |= mask;
-            Sabata_StartStep(actor, SABATA_MODE_REACTION, 0, SABATA_REACTION_DEFEAT);
-            Sabata_RequestMove(actor, SABATA_MOVE_DEFEAT);
+            sabata->base.actionFlags |= mask;
+            Sabata_StartStep(sabata, SABATA_MODE_REACTION, 0, SABATA_REACTION_DEFEAT);
+            Sabata_RequestMove(sabata, SABATA_MOVE_DEFEAT);
             break;
     }
     return 1;
 }
 
-s32 Sabata_RouteTo(struct Sabata *actor, struct ContactPosition *destination)
+s32 Sabata_RouteTo(struct Sabata *sabata, struct ContactPosition *destination)
 {
-    if (Nav_IsPositionInMesh(&actor->route, &actor->base.body.position, destination) &&
-        NavMesh_FindRoute(&actor->route, &actor->base.body.position, destination))
+    if (Nav_IsPositionInMesh(&sabata->route, &sabata->base.body.position, destination) &&
+        NavMesh_FindRoute(&sabata->route, &sabata->base.body.position, destination))
         return 1;
     return 0;
 }

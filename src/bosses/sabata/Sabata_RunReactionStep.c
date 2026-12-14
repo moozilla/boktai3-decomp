@@ -11,7 +11,7 @@ static void *sSabataVariantHandlers[] = {
     SabataReaction_Defeat,
 };
 s32 Callback_InvokeActor(void *, void *);
-void Sabata_RunReactionStep(struct Sabata *p)
+void Sabata_RunReactionStep(struct Sabata *sabata)
 {
-    Callback_InvokeActor(p, sSabataVariantHandlers[p->base.actionPhase]);
+    Callback_InvokeActor(sabata, sSabataVariantHandlers[sabata->base.actionPhase]);
 }

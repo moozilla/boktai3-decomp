@@ -29,21 +29,21 @@ static inline void GetFadeBanks(u16 **from, u16 **to, u32 fromOffset, u32 toOffs
     *to = (u16 *)(banks + toOffset);
 }
 
-void Sabata_UpdatePalette(struct Sabata *p)
+void Sabata_UpdatePalette(struct Sabata *sabata)
 {
-    switch (p->paletteMode) {
+    switch (sabata->paletteMode) {
         case 1: {
             u16 *from;
             u16 *to;
 
-            if (p->paletteTimer < 24) {
-                p->paletteTimer++;
+            if (sabata->paletteTimer < 24) {
+                sabata->paletteTimer++;
                 GetFadeBanks(&from, &to, 0x2E80, 0x680);
-                Palette_InterpolateBanks(p->blendPalette, from, to,
-                                         Fraction(p->paletteTimer, 1 << p->paletteShift),
-                                         p->paletteShift);
+                Palette_InterpolateBanks(sabata->blendPalette, from, to,
+                                         Fraction(sabata->paletteTimer, 1 << sabata->paletteShift),
+                                         sabata->paletteShift);
             } else {
-                Sabata_ResetPalette(p);
+                Sabata_ResetPalette(sabata);
             }
             break;
         }
@@ -51,14 +51,14 @@ void Sabata_UpdatePalette(struct Sabata *p)
             u16 *from;
             u16 *to;
 
-            if (p->paletteTimer < (1 << p->paletteShift)) {
-                p->paletteTimer++;
+            if (sabata->paletteTimer < (1 << sabata->paletteShift)) {
+                sabata->paletteTimer++;
                 GetFadeBanks(&from, &to, 0x680, 0x2DE0);
-                Palette_InterpolateBanks(p->blendPalette, from, to,
-                                         Fraction(p->paletteTimer, 1 << p->paletteShift),
-                                         p->paletteShift);
+                Palette_InterpolateBanks(sabata->blendPalette, from, to,
+                                         Fraction(sabata->paletteTimer, 1 << sabata->paletteShift),
+                                         sabata->paletteShift);
             } else {
-                Sabata_ResetPalette(p);
+                Sabata_ResetPalette(sabata);
             }
             break;
         }
@@ -66,31 +66,31 @@ void Sabata_UpdatePalette(struct Sabata *p)
             u16 *from;
             u16 *to;
 
-            if (p->paletteTimer < (1 << p->paletteShift)) {
-                p->paletteTimer++;
+            if (sabata->paletteTimer < (1 << sabata->paletteShift)) {
+                sabata->paletteTimer++;
                 GetFadeBanks(&from, &to, 0x2DE0, 0x680);
-                Palette_InterpolateBanks(p->blendPalette, from, to,
-                                         Fraction(p->paletteTimer, 1 << p->paletteShift),
-                                         p->paletteShift);
+                Palette_InterpolateBanks(sabata->blendPalette, from, to,
+                                         Fraction(sabata->paletteTimer, 1 << sabata->paletteShift),
+                                         sabata->paletteShift);
             } else {
-                Sabata_ResetPalette(p);
+                Sabata_ResetPalette(sabata);
             }
             break;
         }
         case 4: {
             s32 half, time, shift;
-            p->paletteTimer = (p->paletteTimer + 1) & ((1 << p->paletteShift) - 1);
-            time = p->paletteTimer;
-            shift = p->paletteShift - 1;
+            sabata->paletteTimer = (sabata->paletteTimer + 1) & ((1 << sabata->paletteShift) - 1);
+            time = sabata->paletteTimer;
+            shift = sabata->paletteShift - 1;
             half = 1 << shift;
             if (time < half) {
                 u16 *from, *to;
                 GetFadeBanks(&from, &to, 0x680, 0x2DE0);
-                Palette_InterpolateBanks(p->blendPalette, from, to, time, shift);
+                Palette_InterpolateBanks(sabata->blendPalette, from, to, time, shift);
             } else {
                 u16 *from, *to;
                 GetFadeBanks(&from, &to, 0x2DE0, 0x680);
-                Palette_InterpolateBanks(p->blendPalette, from, to, time - half, shift);
+                Palette_InterpolateBanks(sabata->blendPalette, from, to, time - half, shift);
             }
             break;
         }

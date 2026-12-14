@@ -11,7 +11,7 @@ static void *sSabataSubtypeHandlers[] = {
     SabataScript_EndCharge,
 };
 s32 Callback_InvokeActor(void *, void *);
-void Sabata_RunScriptStep(struct Sabata *p)
+void Sabata_RunScriptStep(struct Sabata *sabata)
 {
-    Callback_InvokeActor(p, sSabataSubtypeHandlers[p->base.actionPhase]);
+    Callback_InvokeActor(sabata, sSabataSubtypeHandlers[sabata->base.actionPhase]);
 }

@@ -2,13 +2,13 @@
 #include "engine/engine.h"
 #include "player/player.h"
 
-void SabataScript_Turn(struct Sabata *actor)
+void SabataScript_Turn(struct Sabata *sabata)
 {
-    if (Sabata_TakeStepEntry(actor)) {
+    if (Sabata_TakeStepEntry(sabata)) {
         u32 state = 0xe;
-        actor->base.actionAnimation = state;
+        sabata->base.actionAnimation = state;
     }
-    if (actor->base.actionFinished)
-        Trigger_ConsumePending(&actor->base.messages.queue, 1);
-    actor->base.actionTimer++;
+    if (sabata->base.actionFinished)
+        Trigger_ConsumePending(&sabata->base.messages.queue, 1);
+    sabata->base.actionTimer++;
 }

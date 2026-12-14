@@ -5,7 +5,7 @@ static void *sSabataPhaseExitHandlers[] = {
     Sabata_RunScriptStep,
 };
 s32 Callback_InvokeActor(void *, void *);
-void Sabata_RunScriptMode(struct Sabata *p)
+void Sabata_RunScriptMode(struct Sabata *sabata)
 {
-    Callback_InvokeActor(p, sSabataPhaseExitHandlers[p->base.actionIndex]);
+    Callback_InvokeActor(sabata, sSabataPhaseExitHandlers[sabata->base.actionIndex]);
 }

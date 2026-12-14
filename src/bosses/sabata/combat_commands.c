@@ -1,19 +1,19 @@
 #include "bosses/sabata/sabata_state_commands.h"
 #include "scene/motion/scene_facing.h"
 
-void Sabata_EndStep(struct Sabata *volume, s32 phase)
+void Sabata_EndStep(struct Sabata *sabata, s32 phase)
 {
-    volume->lastStep = volume->base.actionPhase;
-    volume->stepOutcome = phase;
+    sabata->lastStep = sabata->base.actionPhase;
+    sabata->stepOutcome = phase;
 }
 
-static inline void update_facing(struct Sabata *actor, u8 *facingDirection)
+static inline void update_facing(struct Sabata *sabata, u8 *facingDirection)
 {
-    actor->base.animationFacing4 = SceneFacing_FourWay(*facingDirection);
-    actor->base.animationFacing8 = SceneFacing_EightWay(*facingDirection);
+    sabata->base.animationFacing4 = SceneFacing_FourWay(*facingDirection);
+    sabata->base.animationFacing8 = SceneFacing_EightWay(*facingDirection);
 }
 
-s32 Sabata_LookAround(struct Sabata *actor, s32 frame, s32 start, s32 period, s32 mode)
+s32 Sabata_LookAround(struct Sabata *sabata, s32 frame, s32 start, s32 period, s32 mode)
 {
     s32 elapsed = frame - start;
     s32 step = elapsed / period;
@@ -31,13 +31,13 @@ s32 Sabata_LookAround(struct Sabata *actor, s32 frame, s32 start, s32 period, s3
             if (step > 4)
                 return 0;
             if (step == 0 || step == 3) {
-                direction = &actor->base.body.direction;
+                direction = &sabata->base.body.direction;
                 *direction += 32;
             } else {
-                direction = &actor->base.body.direction;
+                direction = &sabata->base.body.direction;
                 *direction -= 32;
             }
-            update_facing(actor, direction);
+            update_facing(sabata, direction);
             break;
         case 1: {
             s32 quarter = period >> 2;
@@ -48,55 +48,55 @@ s32 Sabata_LookAround(struct Sabata *actor, s32 frame, s32 start, s32 period, s3
             if (step > 4)
                 return 0;
             if (step == 0 || step == 3) {
-                direction = &actor->base.body.direction;
+                direction = &sabata->base.body.direction;
                 *direction += 32;
             } else {
-                direction = &actor->base.body.direction;
+                direction = &sabata->base.body.direction;
                 *direction -= 32;
             }
-            update_facing(actor, direction);
+            update_facing(sabata, direction);
             break;
         }
     }
-    Sabata_RequestMove(actor, SABATA_MOVE_STAND);
+    Sabata_RequestMove(sabata, SABATA_MOVE_STAND);
     return 0;
 }
 
-s32 Sabata_CheckDefeat(struct Sabata *actor)
+s32 Sabata_CheckDefeat(struct Sabata *sabata)
 {
     s32 result;
     u32 mask;
-    actor->base.vulnerable = 1;
-    if (actor->base.health <= 0) {
+    sabata->base.vulnerable = 1;
+    if (sabata->base.health <= 0) {
         u32 mask = 2;
-        actor->base.actionFlags |= mask;
-        Sabata_RequestMove(actor, SABATA_MOVE_DEFEAT);
+        sabata->base.actionFlags |= mask;
+        Sabata_RequestMove(sabata, SABATA_MOVE_DEFEAT);
     }
-    actor->base.vulnerable = 0;
+    sabata->base.vulnerable = 0;
     mask = 2;
-    if (!(actor->base.actionFlags & mask))
+    if (!(sabata->base.actionFlags & mask))
         result = 0;
     else {
-        Sabata_StartStep(actor, SABATA_MODE_REACTION, 0, SABATA_REACTION_DEFEAT);
+        Sabata_StartStep(sabata, SABATA_MODE_REACTION, 0, SABATA_REACTION_DEFEAT);
         result = 1;
     }
     return result;
 }
 
-void SabataStep_Wait(struct Sabata *owner)
+void SabataStep_Wait(struct Sabata *sabata)
 {
-    struct Sabata *actor = owner;
-    if (Sabata_TakeStepEntry(owner)) {
-        Sabata_RequestMove(owner, SABATA_MOVE_STAND);
+    struct Sabata *actor = sabata;
+    if (Sabata_TakeStepEntry(sabata)) {
+        Sabata_RequestMove(sabata, SABATA_MOVE_STAND);
     }
     if (Sabata_CanSeePlayer(actor))
-        Sabata_EndStep(owner, SABATA_OUTCOME_SAW_PLAYER);
-    else if (Sabata_GetHurtKind(owner))
-        Sabata_EndStep(owner, SABATA_OUTCOME_HURT);
-    else if (owner->base.actionTimer > 60) {
-        Sabata_FinishStep(owner);
+        Sabata_EndStep(sabata, SABATA_OUTCOME_SAW_PLAYER);
+    else if (Sabata_GetHurtKind(sabata))
+        Sabata_EndStep(sabata, SABATA_OUTCOME_HURT);
+    else if (sabata->base.actionTimer > 60) {
+        Sabata_FinishStep(sabata);
     }
-    owner->base.actionTimer++;
+    sabata->base.actionTimer++;
 }
 
 static inline s32 RandomValue(void)
@@ -107,9 +107,9 @@ static inline s32 RandomValue(void)
     return *(u16 *)(offset + (u32)gRandomTable);
 }
 
-void SabataStep_Patrol(struct Sabata *owner)
+void SabataStep_Patrol(struct Sabata *sabata)
 {
-    struct Sabata *actor = owner;
+    struct Sabata *actor = sabata;
     s32 duration;
     s32 result;
     u32 state;
@@ -118,102 +118,102 @@ void SabataStep_Patrol(struct Sabata *owner)
         if (Path_PickRandomPoint(&actor->movementTarget, actor->pathId) >= 0)
             actor->movementMode = 3;
         state = 4;
-        owner->base.actionAnimation = state;
+        sabata->base.actionAnimation = state;
     }
     duration = actor->quickTurn == 1 ? 20 : 60;
     if (Sabata_CanSeePlayer(actor))
-        Sabata_EndStep(owner, SABATA_OUTCOME_SAW_PLAYER);
-    else if (Sabata_GetHurtKind(owner))
-        Sabata_EndStep(owner, SABATA_OUTCOME_HURT);
+        Sabata_EndStep(sabata, SABATA_OUTCOME_SAW_PLAYER);
+    else if (Sabata_GetHurtKind(sabata))
+        Sabata_EndStep(sabata, SABATA_OUTCOME_HURT);
     else if (Sabata_FindStimulus(actor) == 1)
-        Sabata_EndStep(owner, SABATA_OUTCOME_STIMULUS);
+        Sabata_EndStep(sabata, SABATA_OUTCOME_STIMULUS);
     if (actor->stage == 2)
-        result = Sabata_LookAround(owner, owner->base.actionTimer, duration, duration, 1);
+        result = Sabata_LookAround(sabata, sabata->base.actionTimer, duration, duration, 1);
     else
-        result = Sabata_LookAround(owner, owner->base.actionTimer, duration, duration, 0);
+        result = Sabata_LookAround(sabata, sabata->base.actionTimer, duration, duration, 0);
     if (result) {
-        Sabata_FinishStep(owner);
+        Sabata_FinishStep(sabata);
     }
-    owner->base.actionTimer++;
+    sabata->base.actionTimer++;
 }
 
-void SabataStep_Search(struct Sabata *owner)
+void SabataStep_Search(struct Sabata *sabata)
 {
-    struct Sabata *actor = owner;
+    struct Sabata *actor = sabata;
     s32 result;
     u32 state;
-    if (Sabata_TakeStepEntry(owner)) {
+    if (Sabata_TakeStepEntry(sabata)) {
         if (!Sabata_RouteTo(actor, &actor->lastSeenPlayerPosition)) {
-            Sabata_FinishStep(owner);
-            owner->base.actionAnimation = SABATA_MOVE_STAND;
+            Sabata_FinishStep(sabata);
+            sabata->base.actionAnimation = SABATA_MOVE_STAND;
             return;
         }
         actor->movementMode = 3;
         actor->movementTarget = actor->lastSeenPlayerPosition;
         state = 4;
-        owner->base.actionAnimation = state;
+        sabata->base.actionAnimation = state;
     }
     if (Sabata_CanSeePlayer(actor))
-        Sabata_EndStep(owner, SABATA_OUTCOME_SAW_PLAYER);
-    else if (Sabata_GetHurtKind(owner))
-        Sabata_EndStep(owner, SABATA_OUTCOME_HURT);
-    else if (owner->base.actionTimer > 60 && Sabata_FindStimulus(actor) == 1)
-        Sabata_EndStep(owner, SABATA_OUTCOME_STIMULUS);
+        Sabata_EndStep(sabata, SABATA_OUTCOME_SAW_PLAYER);
+    else if (Sabata_GetHurtKind(sabata))
+        Sabata_EndStep(sabata, SABATA_OUTCOME_HURT);
+    else if (sabata->base.actionTimer > 60 && Sabata_FindStimulus(actor) == 1)
+        Sabata_EndStep(sabata, SABATA_OUTCOME_STIMULUS);
     if (actor->stage == 2)
-        result = Sabata_LookAround(owner, owner->base.actionTimer, 30, 10, 1);
+        result = Sabata_LookAround(sabata, sabata->base.actionTimer, 30, 10, 1);
     else
-        result = Sabata_LookAround(owner, owner->base.actionTimer, 30, 10, 0);
+        result = Sabata_LookAround(sabata, sabata->base.actionTimer, 30, 10, 0);
     if (result) {
-        Sabata_FinishStep(owner);
+        Sabata_FinishStep(sabata);
     }
-    owner->base.actionTimer++;
+    sabata->base.actionTimer++;
 }
 
-void SabataStep_Retreat(struct Sabata *owner)
+void SabataStep_Retreat(struct Sabata *sabata)
 {
-    struct Sabata *actor = owner;
+    struct Sabata *actor = sabata;
     u32 state;
-    if (Sabata_TakeStepEntry(owner)) {
+    if (Sabata_TakeStepEntry(sabata)) {
         actor->movementMode = 3;
         Sabata_FindClearPointAround(actor, &actor->movementTarget, (actor->hitDirection + 128) & 255);
         state = 4;
-        owner->base.actionAnimation = state;
+        sabata->base.actionAnimation = state;
     }
     if (Sabata_TakeReachedTarget(actor)) {
-        Sabata_FinishStep(owner);
-        owner->base.actionAnimation = SABATA_MOVE_STAND;
-    } else if (owner->base.actionFinished) {
-        Sabata_FinishStep(owner);
-        owner->base.actionAnimation = SABATA_MOVE_STAND;
+        Sabata_FinishStep(sabata);
+        sabata->base.actionAnimation = SABATA_MOVE_STAND;
+    } else if (sabata->base.actionFinished) {
+        Sabata_FinishStep(sabata);
+        sabata->base.actionAnimation = SABATA_MOVE_STAND;
     }
 }
 
-void SabataStep_Relocate(struct Sabata *owner)
+void SabataStep_Relocate(struct Sabata *sabata)
 {
-    struct Sabata *actor = owner;
+    struct Sabata *actor = sabata;
     u32 nextState;
     u32 state;
     u8 *done;
-    if (Sabata_TakeStepEntry(owner)) {
+    if (Sabata_TakeStepEntry(sabata)) {
         actor->movementMode = 3;
         Sabata_PickRandomPathPoint(actor, &actor->movementTarget);
         actor->targetReached = 0;
         state = 4;
-        owner->base.actionAnimation = state;
+        sabata->base.actionAnimation = state;
     }
-    if (Sabata_GetHurtKind(owner))
-        Sabata_EndStep(owner, SABATA_OUTCOME_HURT);
+    if (Sabata_GetHurtKind(sabata))
+        Sabata_EndStep(sabata, SABATA_OUTCOME_HURT);
     else if (Sabata_TakeReachedTarget(actor)) {
-        owner->lastStep = owner->base.actionPhase;
-        done = &owner->stepDone;
+        sabata->lastStep = sabata->base.actionPhase;
+        done = &sabata->stepDone;
         nextState = 1;
         *done = 1;
-        owner->stepOutcome = 0;
+        sabata->stepOutcome = 0;
         goto setState;
-    } else if (owner->base.actionFinished) {
+    } else if (sabata->base.actionFinished) {
         actor->movementMode = 3;
         nextState = 4;
     setState:
-        owner->base.actionAnimation = nextState;
+        sabata->base.actionAnimation = nextState;
     }
 }

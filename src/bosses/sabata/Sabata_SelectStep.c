@@ -46,375 +46,375 @@ static inline s32 RandomValue(void)
     offset = gRandomIndex * 2;
     return *(u16 *)(offset + RANDOM_TABLE_ADDR);
 }
-static inline void Sabata_QueueCombatAction(struct Sabata *actor, u32 action,
+static inline void Sabata_QueueCombatAction(struct Sabata *sabata, u32 action,
                                            u32 variant)
 {
-    actor->base.actionMode = action;
-    actor->base.actionIndex = 0;
-    actor->base.actionPhase = variant;
-    actor->base.actionTimer = 0;
-    actor->base.actionEnter = 1;
+    sabata->base.actionMode = action;
+    sabata->base.actionIndex = 0;
+    sabata->base.actionPhase = variant;
+    sabata->base.actionTimer = 0;
+    sabata->base.actionEnter = 1;
 }
-static inline void FaceTarget(struct Sabata *p)
+static inline void FaceTarget(struct Sabata *sabata)
 {
-    p->base.body.direction = p->base.playerBearings[0];
+    sabata->base.body.direction = sabata->base.playerBearings[0];
     {
-        s32 d = (p->base.body.direction + 96) >> 6;
+        s32 d = (sabata->base.body.direction + 96) >> 6;
         u32 mask = 3;
         mask &= d;
-        p->base.animationFacing4 = mask;
+        sabata->base.animationFacing4 = mask;
     }
     {
-        s32 d = (p->base.body.direction + 112) >> 5;
+        s32 d = (sabata->base.body.direction + 112) >> 5;
         u32 mask = 7;
         mask &= d;
-        p->base.animationFacing8 = mask;
+        sabata->base.animationFacing8 = mask;
     }
 }
-static inline u8 *IndexAddress(struct Sabata *p)
+static inline u8 *IndexAddress(struct Sabata *sabata)
 {
-    return &p->stepOutcome;
+    return &sabata->stepOutcome;
 }
-static inline void SetSpecial(struct Sabata *p, u32 value)
+static inline void SetSpecial(struct Sabata *sabata, u32 value)
 {
-    p->base.locked = value;
+    sabata->base.locked = value;
 }
-static inline u16 *ThresholdAddress(struct Sabata *p, u32 phase)
+static inline u16 *ThresholdAddress(struct Sabata *sabata, u32 phase)
 {
-    return &p->stageHealth[phase];
+    return &sabata->stageHealth[phase];
 }
-static inline u32 *SummonAddress(struct Sabata *p, u32 phase)
+static inline u32 *SummonAddress(struct Sabata *sabata, u32 phase)
 {
-    return &p->stageScripts[phase];
+    return &sabata->stageScripts[phase];
 }
 // confidence=low: selects phase-dependent attacks from the preceding choice and event index
-void Sabata_SelectStep(struct Sabata *p)
+void Sabata_SelectStep(struct Sabata *sabata)
 {
-    struct Sabata *q = p;
+    struct Sabata *q = sabata;
     u32 zero;
-    if (Sabata_TakeFrontalContact(p))
-        Sabata_EndStep(p, SABATA_OUTCOME_FRONTAL_CONTACT);
-    if (!p->stepDone && !p->stepOutcome)
+    if (Sabata_TakeFrontalContact(sabata))
+        Sabata_EndStep(sabata, SABATA_OUTCOME_FRONTAL_CONTACT);
+    if (!sabata->stepDone && !sabata->stepOutcome)
         goto callback;
-    switch (p->stage) {
+    switch (sabata->stage) {
         case 0:
-            if (p->base.health < *ThresholdAddress(p, 0)) {
-                if (*SummonAddress(p, 0)) {
-                    SetSpecial(p, 1);
-                    Sabata_QueueCombatAction(p, 2, 0);
-                    p->base.actionAnimation = SABATA_MOVE_STAND;
+            if (sabata->base.health < *ThresholdAddress(sabata, 0)) {
+                if (*SummonAddress(sabata, 0)) {
+                    SetSpecial(sabata, 1);
+                    Sabata_QueueCombatAction(sabata, 2, 0);
+                    sabata->base.actionAnimation = SABATA_MOVE_STAND;
                 } else {
-                    p->stage = 1;
-                    Sabata_QueueCombatAction(p, 0, 8);
+                    sabata->stage = 1;
+                    Sabata_QueueCombatAction(sabata, 0, 8);
                 }
             } else {
-                switch (p->lastStep) {
+                switch (sabata->lastStep) {
                     case 0: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            Sabata_QueueCombatAction(p, 0, 11);
+                            Sabata_QueueCombatAction(sabata, 0, 11);
                         } else if (index == 1) {
-                            if (p->base.playerDistances[0] <= 0x23FFF) {
-                                Sabata_QueueCombatAction(p, 0, 2);
+                            if (sabata->base.playerDistances[0] <= 0x23FFF) {
+                                Sabata_QueueCombatAction(sabata, 0, 2);
                             } else {
-                                Sabata_QueueCombatAction(p, 0, 1);
+                                Sabata_QueueCombatAction(sabata, 0, 1);
                             }
                         } else if (index == 2) {
-                            FaceTarget(p);
-                            Sabata_QueueCombatAction(p, 0, 6);
+                            FaceTarget(sabata);
+                            Sabata_QueueCombatAction(sabata, 0, 6);
                         } else if (index == 3) {
-                            Sabata_QueueCombatAction(p, 0, 5);
+                            Sabata_QueueCombatAction(sabata, 0, 5);
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 3);
+                            Sabata_QueueCombatAction(sabata, 0, 3);
                         }
                     } break;
                     case 1: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            Sabata_QueueCombatAction(p, 0, 11);
+                            Sabata_QueueCombatAction(sabata, 0, 11);
                         } else if (index) {
-                            Sabata_QueueCombatAction(p, 0, 2);
+                            Sabata_QueueCombatAction(sabata, 0, 2);
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 4);
+                            Sabata_QueueCombatAction(sabata, 0, 4);
                         }
                     } break;
                     case 2: {
                         s32 result = Sabata_CanBeStaggered(q);
                         if (result) {
-                            Sabata_QueueCombatAction(p, 0, 12);
+                            Sabata_QueueCombatAction(sabata, 0, 12);
                         } else {
                             u32 index = *IndexAddress(q);
                             if (index == 0) {
-                                Sabata_QueueCombatAction(p, 0, 4);
+                                Sabata_QueueCombatAction(sabata, 0, 4);
                             } else if (index == 2) {
-                                Sabata_QueueCombatAction(p, 0, 14);
+                                Sabata_QueueCombatAction(sabata, 0, 14);
                             }
                         }
                     } break;
                     case 3: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            Sabata_QueueCombatAction(p, 0, 11);
+                            Sabata_QueueCombatAction(sabata, 0, 11);
                         } else if (index == 1) {
-                            Sabata_QueueCombatAction(p, 0, 6);
+                            Sabata_QueueCombatAction(sabata, 0, 6);
                         } else if (index == 3) {
-                            Sabata_QueueCombatAction(p, 0, 5);
+                            Sabata_QueueCombatAction(sabata, 0, 5);
                         } else if (index == 2) {
-                            FaceTarget(p);
-                            Sabata_QueueCombatAction(p, 0, 6);
+                            FaceTarget(sabata);
+                            Sabata_QueueCombatAction(sabata, 0, 6);
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 3);
+                            Sabata_QueueCombatAction(sabata, 0, 3);
                         }
                     } break;
                     case 4: {
                         s16 index = *IndexAddress(q);
                         if (index == 4) {
-                            Sabata_QueueCombatAction(p, 0, 11);
+                            Sabata_QueueCombatAction(sabata, 0, 11);
                         } else if ((u8)(index - 1) <= 1) {
-                            if (p->base.playerDistances[0] <= 0x23FFF) {
-                                Sabata_QueueCombatAction(p, 0, 2);
+                            if (sabata->base.playerDistances[0] <= 0x23FFF) {
+                                Sabata_QueueCombatAction(sabata, 0, 2);
                             } else {
-                                Sabata_QueueCombatAction(p, 0, 1);
+                                Sabata_QueueCombatAction(sabata, 0, 1);
                             }
                         } else if (index == 3) {
-                            Sabata_QueueCombatAction(p, 0, 5);
+                            Sabata_QueueCombatAction(sabata, 0, 5);
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 3);
+                            Sabata_QueueCombatAction(sabata, 0, 3);
                         }
                     } break;
                     case 5: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            Sabata_QueueCombatAction(p, 0, 11);
+                            Sabata_QueueCombatAction(sabata, 0, 11);
                         } else if (index == 1) {
-                            Sabata_QueueCombatAction(p, 0, 6);
+                            Sabata_QueueCombatAction(sabata, 0, 6);
                         } else if (index == 3) {
-                            Sabata_QueueCombatAction(p, 0, 5);
+                            Sabata_QueueCombatAction(sabata, 0, 5);
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 7);
+                            Sabata_QueueCombatAction(sabata, 0, 7);
                         }
                     } break;
                     case 6: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            Sabata_QueueCombatAction(p, 0, 11);
+                            Sabata_QueueCombatAction(sabata, 0, 11);
                         } else {
-                            if (p->base.playerDistances[0] <= 0x23FFF) {
-                                Sabata_QueueCombatAction(p, 0, 2);
+                            if (sabata->base.playerDistances[0] <= 0x23FFF) {
+                                Sabata_QueueCombatAction(sabata, 0, 2);
                             } else {
-                                Sabata_QueueCombatAction(p, 0, 1);
+                                Sabata_QueueCombatAction(sabata, 0, 1);
                             }
                         }
                     } break;
                     case 7: {
                         u32 index = *IndexAddress(q);
                         if (index == 4) {
-                            Sabata_QueueCombatAction(p, 0, 11);
+                            Sabata_QueueCombatAction(sabata, 0, 11);
                         } else if (index == 1) {
-                            Sabata_QueueCombatAction(p, 0, 6);
+                            Sabata_QueueCombatAction(sabata, 0, 6);
                         } else if (index == 3) {
-                            Sabata_QueueCombatAction(p, 0, 5);
+                            Sabata_QueueCombatAction(sabata, 0, 5);
                         } else if (index == 2) {
-                            FaceTarget(p);
-                            Sabata_QueueCombatAction(p, 0, 6);
+                            FaceTarget(sabata);
+                            Sabata_QueueCombatAction(sabata, 0, 6);
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 4);
+                            Sabata_QueueCombatAction(sabata, 0, 4);
                         }
                     } break;
                     case 11: {
-                        if (p->base.playerDistances[0] <= 0x23FFF) {
-                            Sabata_QueueCombatAction(p, 0, 2);
+                        if (sabata->base.playerDistances[0] <= 0x23FFF) {
+                            Sabata_QueueCombatAction(sabata, 0, 2);
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 1);
+                            Sabata_QueueCombatAction(sabata, 0, 1);
                         }
                     } break;
                     case 12: {
-                        Sabata_QueueCombatAction(p, 0, 13);
+                        Sabata_QueueCombatAction(sabata, 0, 13);
                     } break;
                     case 13: {
                         u32 index = *IndexAddress(q);
                         if (index == 0) {
-                            Sabata_QueueCombatAction(p, 0, 14);
+                            Sabata_QueueCombatAction(sabata, 0, 14);
                         }
                     } break;
                     case 14: {
                         u32 index = *IndexAddress(q);
                         if (index == 2) {
-                            if (p->base.playerDistances[0] <= 0x23FFF) {
-                                Sabata_QueueCombatAction(p, 0, 2);
+                            if (sabata->base.playerDistances[0] <= 0x23FFF) {
+                                Sabata_QueueCombatAction(sabata, 0, 2);
                             } else {
-                                Sabata_QueueCombatAction(p, 0, 1);
+                                Sabata_QueueCombatAction(sabata, 0, 1);
                             }
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 3);
+                            Sabata_QueueCombatAction(sabata, 0, 3);
                         }
                     } break;
                 }
             }
             break;
         case 1:
-            if (p->base.health < *ThresholdAddress(p, 1)) {
-                ProximityVolume_ClearLatch(p->proximityVolume);
+            if (sabata->base.health < *ThresholdAddress(sabata, 1)) {
+                ProximityVolume_ClearLatch(sabata->proximityVolume);
                 AnimatedHazardManager_RetractAll();
-                if (*SummonAddress(p, 1)) {
-                    p->base.locked = 1;
-                    Sabata_QueueCombatAction(p, 2, 0);
-                    p->base.actionAnimation = SABATA_MOVE_STAND;
+                if (*SummonAddress(sabata, 1)) {
+                    sabata->base.locked = 1;
+                    Sabata_QueueCombatAction(sabata, 2, 0);
+                    sabata->base.actionAnimation = SABATA_MOVE_STAND;
                 } else {
-                    p->stage = 2;
-                    Sabata_QueueCombatAction(p, 0, 10);
+                    sabata->stage = 2;
+                    Sabata_QueueCombatAction(sabata, 0, 10);
                 }
             } else {
-                switch (p->lastStep) {
+                switch (sabata->lastStep) {
                     case 0:
                     case 1:
                     case 3:
                     case 6:
                     case 7:
-                        Sabata_QueueCombatAction(p, 0, 8);
+                        Sabata_QueueCombatAction(sabata, 0, 8);
                         break;
                     case 13: {
                         u32 index = *IndexAddress(q);
                         if (index == 0) {
-                            Sabata_QueueCombatAction(p, 0, 8);
+                            Sabata_QueueCombatAction(sabata, 0, 8);
                         }
                     } break;
                     case 2: {
                         s32 result = Sabata_CanBeStaggered(q);
                         if (result) {
-                            Sabata_QueueCombatAction(p, 0, 12);
+                            Sabata_QueueCombatAction(sabata, 0, 12);
                         } else {
                             u32 index = *IndexAddress(q);
                             if (index == 0) {
-                                Sabata_QueueCombatAction(p, 0, 8);
+                                Sabata_QueueCombatAction(sabata, 0, 8);
                             } else if (index == 2) {
-                                Sabata_QueueCombatAction(p, 0, 14);
+                                Sabata_QueueCombatAction(sabata, 0, 14);
                             }
                         }
                     } break;
                     case 8: {
                         u32 index = *IndexAddress(q);
                         if (index == 2) {
-                            if (p->base.playerDistances[0] <= 0x23FFF) {
-                                Sabata_QueueCombatAction(p, 0, 2);
+                            if (sabata->base.playerDistances[0] <= 0x23FFF) {
+                                Sabata_QueueCombatAction(sabata, 0, 2);
                             } else {
-                                Sabata_QueueCombatAction(p, 0, 1);
+                                Sabata_QueueCombatAction(sabata, 0, 1);
                             }
                             ProximityVolume_ClearLatch(q->proximityVolume);
                             AnimatedHazardManager_RetractAll();
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 9);
+                            Sabata_QueueCombatAction(sabata, 0, 9);
                         }
                     } break;
                     case 9: {
                         u32 index = *IndexAddress(q);
                         if (index == 2) {
-                            Sabata_QueueCombatAction(p, 0, 13);
+                            Sabata_QueueCombatAction(sabata, 0, 13);
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 8);
+                            Sabata_QueueCombatAction(sabata, 0, 8);
                         }
                         ProximityVolume_ClearLatch(q->proximityVolume);
                         AnimatedHazardManager_RetractAll();
                     } break;
                     case 11: {
-                        if (p->base.playerDistances[0] <= 0x23FFF) {
-                            Sabata_QueueCombatAction(p, 0, 2);
+                        if (sabata->base.playerDistances[0] <= 0x23FFF) {
+                            Sabata_QueueCombatAction(sabata, 0, 2);
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 1);
+                            Sabata_QueueCombatAction(sabata, 0, 1);
                         }
                     } break;
                     case 12: {
-                        Sabata_QueueCombatAction(p, 0, 13);
+                        Sabata_QueueCombatAction(sabata, 0, 13);
                     } break;
                     case 14: {
                         u32 index = *IndexAddress(q);
                         if (index == 2) {
-                            if (p->base.playerDistances[0] <= 0x23FFF) {
-                                Sabata_QueueCombatAction(p, 0, 2);
+                            if (sabata->base.playerDistances[0] <= 0x23FFF) {
+                                Sabata_QueueCombatAction(sabata, 0, 2);
                             } else {
-                                Sabata_QueueCombatAction(p, 0, 1);
+                                Sabata_QueueCombatAction(sabata, 0, 1);
                             }
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 3);
+                            Sabata_QueueCombatAction(sabata, 0, 3);
                         }
                     } break;
                 }
             }
             break;
         case 2:
-            switch (p->lastStep) {
+            switch (sabata->lastStep) {
                 case 0: {
                     u32 index = *IndexAddress(q);
                     if (index == 1) {
-                        if (p->base.playerDistances[0] <= 0x23FFF) {
-                            Sabata_QueueCombatAction(p, 0, 2);
+                        if (sabata->base.playerDistances[0] <= 0x23FFF) {
+                            Sabata_QueueCombatAction(sabata, 0, 2);
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 1);
+                            Sabata_QueueCombatAction(sabata, 0, 1);
                         }
                     } else if (index == 2) {
-                        FaceTarget(p);
-                        Sabata_QueueCombatAction(p, 0, 6);
+                        FaceTarget(sabata);
+                        Sabata_QueueCombatAction(sabata, 0, 6);
                     } else if (index == 3) {
-                        Sabata_QueueCombatAction(p, 0, 5);
+                        Sabata_QueueCombatAction(sabata, 0, 5);
                     } else {
-                        Sabata_QueueCombatAction(p, 0, 3);
+                        Sabata_QueueCombatAction(sabata, 0, 3);
                     }
                 } break;
                 case 1: {
                     u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        Sabata_QueueCombatAction(p, 0, 11);
+                        Sabata_QueueCombatAction(sabata, 0, 11);
                     } else if (index) {
-                        Sabata_QueueCombatAction(p, 0, 2);
+                        Sabata_QueueCombatAction(sabata, 0, 2);
                     } else {
-                        Sabata_QueueCombatAction(p, 0, 4);
+                        Sabata_QueueCombatAction(sabata, 0, 4);
                     }
                 } break;
                 case 2: {
                     s32 result = Sabata_CanBeStaggered(q);
                     if (result) {
-                        Sabata_QueueCombatAction(p, 0, 12);
+                        Sabata_QueueCombatAction(sabata, 0, 12);
                     } else {
                         u32 index = *IndexAddress(q);
                         if (index == 0) {
-                            Sabata_QueueCombatAction(p, 0, 4);
+                            Sabata_QueueCombatAction(sabata, 0, 4);
                         } else if (index == 2) {
-                            Sabata_QueueCombatAction(p, 0, 14);
+                            Sabata_QueueCombatAction(sabata, 0, 14);
                         }
                     }
                 } break;
                 case 3: {
                     u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        Sabata_QueueCombatAction(p, 0, 11);
+                        Sabata_QueueCombatAction(sabata, 0, 11);
                     } else if (index == 1) {
-                        Sabata_QueueCombatAction(p, 0, 6);
+                        Sabata_QueueCombatAction(sabata, 0, 6);
                     } else if (index == 3) {
-                        Sabata_QueueCombatAction(p, 0, 5);
+                        Sabata_QueueCombatAction(sabata, 0, 5);
                     } else if (index == 2) {
-                        FaceTarget(p);
-                        Sabata_QueueCombatAction(p, 0, 6);
+                        FaceTarget(sabata);
+                        Sabata_QueueCombatAction(sabata, 0, 6);
                     } else {
                         u32 random = (RandomValue() >> 8) & 7;
                         if (random == 0) {
-                            Sabata_QueueCombatAction(p, 0, 10);
+                            Sabata_QueueCombatAction(sabata, 0, 10);
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 3);
+                            Sabata_QueueCombatAction(sabata, 0, 3);
                         }
                     }
                 } break;
                 case 4: {
                     s16 index = *IndexAddress(q);
                     if (index == 4) {
-                        Sabata_QueueCombatAction(p, 0, 11);
+                        Sabata_QueueCombatAction(sabata, 0, 11);
                     } else if ((u8)(index - 1) <= 1) {
-                        if (p->base.playerDistances[0] <= 0x23FFF) {
-                            Sabata_QueueCombatAction(p, 0, 2);
+                        if (sabata->base.playerDistances[0] <= 0x23FFF) {
+                            Sabata_QueueCombatAction(sabata, 0, 2);
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 1);
+                            Sabata_QueueCombatAction(sabata, 0, 1);
                         }
                     } else if (index == 3) {
-                        Sabata_QueueCombatAction(p, 0, 5);
+                        Sabata_QueueCombatAction(sabata, 0, 5);
                     } else {
                         goto random_fallback;
                     }
@@ -422,84 +422,84 @@ void Sabata_SelectStep(struct Sabata *p)
                 case 5: {
                     u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        Sabata_QueueCombatAction(p, 0, 11);
+                        Sabata_QueueCombatAction(sabata, 0, 11);
                     } else if (index == 1) {
-                        Sabata_QueueCombatAction(p, 0, 6);
+                        Sabata_QueueCombatAction(sabata, 0, 6);
                     } else if (index == 3) {
-                        Sabata_QueueCombatAction(p, 0, 5);
+                        Sabata_QueueCombatAction(sabata, 0, 5);
                     } else {
-                        Sabata_QueueCombatAction(p, 0, 7);
+                        Sabata_QueueCombatAction(sabata, 0, 7);
                     }
                 } break;
                 case 6: {
                     u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        Sabata_QueueCombatAction(p, 0, 11);
+                        Sabata_QueueCombatAction(sabata, 0, 11);
                     } else {
-                        if (p->base.playerDistances[0] <= 0x23FFF) {
-                            Sabata_QueueCombatAction(p, 0, 2);
+                        if (sabata->base.playerDistances[0] <= 0x23FFF) {
+                            Sabata_QueueCombatAction(sabata, 0, 2);
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 1);
+                            Sabata_QueueCombatAction(sabata, 0, 1);
                         }
                     }
                 } break;
                 case 7: {
                     u32 index = *IndexAddress(q);
                     if (index == 4) {
-                        Sabata_QueueCombatAction(p, 0, 11);
+                        Sabata_QueueCombatAction(sabata, 0, 11);
                     } else if (index == 1) {
-                        Sabata_QueueCombatAction(p, 0, 6);
+                        Sabata_QueueCombatAction(sabata, 0, 6);
                     } else if (index == 3) {
-                        Sabata_QueueCombatAction(p, 0, 5);
+                        Sabata_QueueCombatAction(sabata, 0, 5);
                     } else if (index == 2) {
-                        FaceTarget(p);
-                        Sabata_QueueCombatAction(p, 0, 6);
+                        FaceTarget(sabata);
+                        Sabata_QueueCombatAction(sabata, 0, 6);
                     } else {
-                        Sabata_QueueCombatAction(p, 0, 4);
+                        Sabata_QueueCombatAction(sabata, 0, 4);
                     }
                 } break;
                 case 11: {
-                    if (p->base.playerDistances[0] <= 0x23FFF) {
-                        Sabata_QueueCombatAction(p, 0, 2);
+                    if (sabata->base.playerDistances[0] <= 0x23FFF) {
+                        Sabata_QueueCombatAction(sabata, 0, 2);
                     } else {
-                        Sabata_QueueCombatAction(p, 0, 1);
+                        Sabata_QueueCombatAction(sabata, 0, 1);
                     }
                 } break;
                 case 10: {
                     if (Sabata_CanBeStaggered(q)) {
                         SceneSteeringActor_RequestRemovalAll();
-                        Sabata_QueueCombatAction(p, 0, 12);
+                        Sabata_QueueCombatAction(sabata, 0, 12);
                     } else {
                         u32 index = *IndexAddress(q);
                         if (index == 0) {
-                            Sabata_QueueCombatAction(p, 0, 3);
+                            Sabata_QueueCombatAction(sabata, 0, 3);
                         }
                     }
                 } break;
                 case 12: {
-                    Sabata_QueueCombatAction(p, 0, 13);
+                    Sabata_QueueCombatAction(sabata, 0, 13);
                 } break;
                 case 13: {
                     u32 index = *IndexAddress(q);
                     if (index == 0) {
-                        Sabata_QueueCombatAction(p, 0, 0);
+                        Sabata_QueueCombatAction(sabata, 0, 0);
                     }
                 } break;
                 case 14: {
                     u32 index = *IndexAddress(q);
                     if (index == 2) {
-                        if (p->base.playerDistances[0] <= 0x23FFF) {
-                            Sabata_QueueCombatAction(p, 0, 2);
+                        if (sabata->base.playerDistances[0] <= 0x23FFF) {
+                            Sabata_QueueCombatAction(sabata, 0, 2);
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 1);
+                            Sabata_QueueCombatAction(sabata, 0, 1);
                         }
                     } else {
                     random_fallback: {
                         u32 random = (RandomValue() >> 8) & 1;
                         if (random == 0) {
-                            Sabata_QueueCombatAction(p, 0, 10);
+                            Sabata_QueueCombatAction(sabata, 0, 10);
                         } else {
-                            Sabata_QueueCombatAction(p, 0, 3);
+                            Sabata_QueueCombatAction(sabata, 0, 3);
                         }
                     }
                     }
@@ -510,8 +510,8 @@ void Sabata_SelectStep(struct Sabata *p)
     zero = 0;
     *IndexAddress(q) = 0;
     q->stepDone = zero;
-    if (p->base.actionMode == 0 && p->base.actionIndex == 0) {
+    if (sabata->base.actionMode == 0 && sabata->base.actionIndex == 0) {
     callback:
-        Callback_InvokeActor(p, sSabataCombatActions[p->base.actionPhase]);
+        Callback_InvokeActor(sabata, sSabataCombatActions[sabata->base.actionPhase]);
     }
 }
