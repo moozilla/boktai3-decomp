@@ -22,9 +22,9 @@ u8 ActorAttachment_TickRemoval(struct ActorAttachmentManagerView *manager,
                 slot->counters[i] = 0;
                 slot->thresholds[i] = 0;
             }
-            slot->update = NULL;
+            slot->ownerId = NULL;
             slot->value = NULL;
-            slot->followMode = 0;
+            slot->inUse = 0;
             sprite->flags |= 1;
             id = slot->slotId;
             manager->occupiedMask &= ~(1 << id);

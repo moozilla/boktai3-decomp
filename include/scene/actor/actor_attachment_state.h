@@ -30,7 +30,9 @@ struct ActorAttachmentSlotView {
     struct ContactPosition *anchor;
     struct ContactPosition jitter[3];
     struct ContactPosition offset;
-    void *update;
+    /* the owner's body id (the follow actor's identity), the key ActorAttachment_ReleaseResource
+     * matches; measured: the White Forest hounds' names 0x331D/0x331E */
+    void *ownerId;
     /* Heights relative to the anchor's y, for sprites that fall onto it or rise off it
      * (ActorAttachment_TickDescendingSprite / _TickAscendingSprite / _TickLandingBounce):
      * a falling sprite is drawn at anchor y + start + heightDrift until it reaches anchor y
@@ -39,7 +41,10 @@ struct ActorAttachmentSlotView {
         s16 unused, rest, start, current;
     } height;
     u8 frame;
-    u8 followMode; /* 1: ActorAttachment_UpdateFollowingOffset tracks followActor each frame; 0: none */
+    /* 1 while the slot is in use (set by the creators, cleared with its occupiedMask bit when
+     * the slot is released); also indexes the per-frame handler: 1 runs
+     * ActorAttachment_UpdateFollowingOffset, 0 nothing (ActorAttachment_TickManager) */
+    u8 inUse;
     u8 flags, action;
     u16 heightDrift; /* signed: accumulated rise (-) or fall (+) since the sprite appeared */
     u8 status[3], phase[3];

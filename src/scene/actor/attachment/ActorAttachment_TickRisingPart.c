@@ -41,7 +41,7 @@ void ActorAttachment_TickRisingPart(struct ActorAttachmentSlotView *slot)
         if (slot->jitter[0].y > 210) {
             s32 i;
             s32 id;
-            slot->followMode = 0;
+            slot->inUse = 0;
             id = slot->slotId;
             manager->occupiedMask &= ~(1 << id);
             sprite->flags |= 1;
@@ -51,7 +51,7 @@ void ActorAttachment_TickRisingPart(struct ActorAttachmentSlotView *slot)
                 slot->counters[i] = 0;
                 slot->thresholds[i] = 0;
             }
-            slot->update = NULL;
+            slot->ownerId = NULL;
             Effect_Remove(sprite);
             slot->partMask = 0;
             slot->slotId = 0xFF;

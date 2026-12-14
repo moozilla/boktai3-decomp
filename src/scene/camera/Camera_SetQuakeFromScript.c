@@ -3,9 +3,11 @@
 #include "engine/ram.h"
 void Camera_ReadMoveRate(struct SceneCameraController *);
 void Camera_SetQuake(s32 target, s32 frames, s32 mode);
-/* Script: -w target, -f (default 1), -N (default 0); stops the current camera
-   move and hands the three values to Camera_SetQuake (tentative: camera follow). */
-void Camera_SetFollowFromScript(void)
+/* Script command CAEE: -w target strength, -f frames (default 1), -N mode (default 0); stops
+   the current camera move and starts a quake (Camera_SetQuake). Measured in proc 4412 (scene
+   4408, a sliding door opening): -w 32 -f 16 ramps the shake to 32 over 16 frames, and 160
+   frames later -w 32 -f 15 -N 1 ends it when that ramp completes. */
+void Camera_SetQuakeFromScript(void)
 {
     s32 target, frames, mode;
     if (Script_SeekToKeyword('w')) {

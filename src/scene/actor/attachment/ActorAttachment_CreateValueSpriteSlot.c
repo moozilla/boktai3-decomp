@@ -68,7 +68,7 @@ static inline void ActorAttachment_SetupSprite(struct ActorAttachmentManagerView
     sprite->position = *anchor;
 }
 struct ActorAttachmentSlotView *
-ActorAttachment_CreateValueSpriteSlot(u8 frame, struct ContactPosition *anchor, void *update, s32 y,
+ActorAttachment_CreateValueSpriteSlot(u8 frame, struct ContactPosition *anchor, void *ownerId, s32 y,
                                       s32 z, u32 action, s16 *value, s16 count, u32 emitBurst,
                                       void *source, struct ActorAttachmentFollowView *follow)
 {
@@ -91,7 +91,7 @@ ActorAttachment_CreateValueSpriteSlot(u8 frame, struct ContactPosition *anchor, 
     if (!slot)
         return NULL;
     slot->frame = frame;
-    slot->followMode = 1;
+    slot->inUse = 1;
     slot->height.rest = y;
     slot->action = action;
     slot->height.start = z;
@@ -110,7 +110,7 @@ ActorAttachment_CreateValueSpriteSlot(u8 frame, struct ContactPosition *anchor, 
     }
     if (!found)
         slot->frame = 3;
-    slot->update = update;
+    slot->ownerId = ownerId;
     slot->resourceKind = 1;
     slot->kind = 1;
     slot->anchor = anchor;

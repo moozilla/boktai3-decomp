@@ -763,7 +763,7 @@ proc,name,params,confidence,evidence
 4968,place_crest_bridge,"crest_0,crest_2,crest_1,crest_3",high,The four conditions pick puzzle blocks or particles at Z 2304 2816 2560 and 3072 respectively. Their 4943 draw modes identify slot order
 4969,bind_crest_contact,"box,block",high,Trap stores the second argument in the first name slot for PuzzleBlock_SwitchPalette and triggers particles by crest
 4970,enter_at_hidden_player_position,"entrance,on_finish",high,Calls 916 at fixed coordinates with 4971 as the start callback
-4971,hide_player_and_set_camera,,high,ScriptActor_Hide on actor zero then Camera_SetFollow target 16 over 15 frames
+4971,hide_player_and_set_camera,,high,ScriptActor_Hide on actor zero then Camera_Quake to strength 16 over 15 frames
 4972,reveal_bridge_crest,slot,high,The st05_102 and st05_402 arrival handlers pass slot 0 2 1 or 3. Chooses Z and particle type then adds the matching type six block via 4943
 5010,brothers_reply_none,,medium,scale quiz: answer to John with no blocks
 5011,brothers_reply_some,,medium,scale quiz: answer to John with some blocks

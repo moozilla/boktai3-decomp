@@ -14,7 +14,7 @@ s32 ActorAttachment_TickManager(struct ActorAttachmentManagerView *manager)
         s32 i;
 
         for (i = 0; i < 8; i++)
-            Callback_InvokeActor(&slots[i], sActorAttachmentModeHandlers[slots[i].followMode]);
+            Callback_InvokeActor(&slots[i], sActorAttachmentModeHandlers[slots[i].inUse]);
     }
     return 0;
 }
