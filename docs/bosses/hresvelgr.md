@@ -30,16 +30,23 @@ damage kind for `SceneActors_SetDamageCallback`, `hitContactHundredths`. Keyword
 the attack collider's `attackPower`, `attackKnockback`, `attackInvincibility` (default 50,
 80, 60), then the shot, effect and projectile pool sizes, `releaseHeight` and
 `backgroundState`. Keyword `E` is `experienceReward`. In the full battle the `s` values
-were 1,019 HP, 4, 1 and a threshold of 150.
+were 1,019 HP, shifts 4 and 1, a threshold of 150 and `hitContactHundredths` 2; the `a` values
+were 5, 40 and 60 (the probe on `Collider_SetAttackProperties` saw exactly these for the
+attack collider).
 
 ## State machine
 
 The two machines are the boss base's (`base.actionMode` -> `actionPhase` for the
 controller, `base.actionState` with `actionCallback` for the move; `boss_actor.h`).
-`base.unkA1` holds flags for the current controller step (cleared before each step):
-1 skips the move for a frame after `Hresvelgr_UpdateRestart` restored it
-(`Hresvelgr_RunStateCallback`), 2 counters a hit (below), 4 keeps the camera off the
-boss (`Hresvelgr_UpdateCollisionPresentation`).
+`base.stepFlags` (`enum HresvelgrStepFlags`) holds requests for the rest of the frame,
+cleared before each controller step: SKIP_MOVE (1) makes `Hresvelgr_RunStateCallback`
+mark the move finished instead of running it, the frame `Hresvelgr_UpdateRestart` put it
+back; COUNTER (2) turns a hit into a counter (below); CENTER_CAMERA (4) puts camera slot 8
+on the boss itself instead of between him and the player
+(`Hresvelgr_UpdateCollisionPresentation`). Measured: COUNTER during TARGET_SEQUENCE and
+DIRECTIONAL in the attack cycle, CENTER_CAMERA with it during DIRECTIONAL and during every
+COLLISION_REACTION (the Dark Fang bites); SKIP_MOVE did not occur. The other bosses only
+clear the byte.
 `Hresvelgr_UpdateBehaviorMode` picks one of three mode handlers by `base.actionMode`:
 `Hresvelgr_UpdateActiveMode` (0, fighting), `Hresvelgr_UpdateSecondaryMode` (1,
 reactions) or `Hresvelgr_UpdateTriggerMode` (2, scene commands). Each frame
@@ -106,9 +113,13 @@ flag 0x10000000 (phase 1: TIMED_POSE, three hits during move 33), flag 0x100000
 | 4 | `Hresvelgr_UpdateFlaggedBurstThenResume` | FLAGGED_MOTION_BURST, then resumes |
 | 5 | `Hresvelgr_BeginDefeatAnimation` | DEFEAT; awards `experienceReward` on entry |
 
-`Hresvelgr_BeginDamageReaction` (the damage callback for hits outside the colliders)
-starts phase 3 with COLLISION_REACTION (kind 0, with a damage number), phase 4 with
-FLAGGED_MOTION_BURST (kind 2) or phase 5 with the defeat sequence (kind 1).
+`Hresvelgr_BeginDamageReaction` is the damage callback for hits outside the colliders
+(the Dark Fang bite). The shared `SceneActors_ApplyDamage` calls it after taking the damage
+minus `base.defense` from health: kind 0 for a hit he survives, 1 for one that kills, 2 for
+an attack of another kind, which leaves health alone. Kind 0 starts phase 3 with
+COLLISION_REACTION (with a damage number), kind 2 phase 4 with FLAGGED_MOTION_BURST, kind 1
+phase 5 with the defeat sequence. Measured in the Dark Fang fight: 100 per bite, each a
+COLLISION_REACTION.
 
 ### Scene commands (`actionMode` 2)
 
@@ -130,11 +141,12 @@ tick on the ROM; 22 of the 38 moves occur):
 | ASCENT (21) | rises from the hover height (y 832) to y 8192, out of reach, in about 230 frames |
 | BOUNDARY_BARRAGE (22), DELAYED_REPOSITION (19) | the barrage from above and the return; then TARGET_MOTION brings him down to y 831 |
 | FLINCH (34) | 27 frames in reaction mode, pushed about 196 units, right after flinchDamage passed 150 |
-| TURNING_CHARGE (16) | runs 2,000 to 4,000 units at ground level (y 512); most hits in the attack cycle land here |
+| TURNING_CHARGE (16) | runs 2,000 to 4,000 units at ground level (y 512); the four sunlight hits of the attack cycle landed here |
 | BOUNDARY_SEQUENCE (18) | flies exactly 3,072 units straight out past the arena edge, then ALTERNATING_ORBIT (20) brings him back |
 | GROUND_SLAM (26) | the sprite rises about 145 units above the hover height and drops below it |
 | RECOIL_BURST (4), ADJACENT_RECOIL_BURST (6) | each steps back 50 units while firing |
-| TARGET_MOTION (1) | the low hover where most player hits land |
+| TARGET_MOTION (1) | the low hover where most sunlight hits landed |
+| TARGETED_TRAVEL (24), NEAREST_POINT_TRAVEL (25) | fly to `target` at `travelSpeed`, set to the distance / 40.8 (`Hresvelgr_SetTargetPosition`; measured 41-44); straight travels arrive in about 43 frames, longer ones when he must first turn (2 angle units a frame) |
 | DEFEAT (38) | starts at 0 HP |
 
 Shrike Drop: TURNING_CHARGE (`Hresvelgr_UpdateTurningCharge`) sets flag 0x20000000
@@ -146,20 +158,30 @@ slams them down, shakes the camera and sets them down with
 
 ## Damage and defeat
 
+* How he actually loses health in the recorded fights: through sunlight and the Dark Fang
+  bite, never through the colliders. In the full battle all 21 health drops (50 each, the sun
+  level 10 times 5) are the sunlight path below (`sunlightCooldown` is set to 60 at each);
+  in the Dark Fang fight each bite takes 100 through the damage callback. The probes on
+  `Hresvelgr_OnBodyContact` and `Hresvelgr_OnSecondaryContact` never fired in four fights
+  (full battle, slam loop, Dark Fang, shot contact), so the hit bookkeeping below is read
+  from the code only.
 * The body colliders' callbacks (`Hresvelgr_OnBodyContact`, `Hresvelgr_OnSecondaryContact`)
   only record the hit: `bodyHitDamage` / `lowerBodyHitDamage` (the cost shifted right by
   the damage shift), the reaction flags, `hitDirection`, `invulnerabilityTimer` (the
   hitting collider's response value) and the debris and spark requests; they ignore hits
   while `recoveryFrames` runs.
 * `Hresvelgr_ApplyContactDamage` applies them once a frame (the body's hit, else the
-  lower body's). A hit with debris shakes the sprite for 15 frames (`renderShake`); the
-  hit palette (bank 0x2F7) shows for 10 (`paletteRestoreTimer`). While `base.unkA1 & 2`
-  is set (the attack cycles set it in their approach steps) a hit whose stat-reward flags
-  are exactly 16 does no damage and sets flag 0x04000000 instead, which sends the cycle to
-  its step 3.
+  lower body's). A hit with debris shakes the sprite for 15 frames (`renderShake`; the
+  flinch, RANDOM_MOTION_BURST and FLAGGED_MOTION_BURST start it at 8, COLLISION_REACTION
+  at 6, measured); the hit palette (bank 0x2F7) shows for 10 (`paletteRestoreTimer`). While
+  `HRESVELGR_STEP_COUNTER` is set in `base.stepFlags` (the attack cycles set it in their
+  approach steps) a hit whose stat-reward flags are exactly 16 does no damage and sets flag
+  0x04000000 instead, which sends the cycle to its step 3 (MOTION_PHASE, then the turning
+  charge).
   Each hit adds to `flinchDamage`; the hit that takes it past `flinchThreshold`
-  sets flag 1, and `Hresvelgr_TryStartReaction` then plays FLINCH (measured: 50 per
-  hit, flinches at 819, 419, 219 and 19 HP with a threshold of 150). A modder changes
+  sets flag 1, and `Hresvelgr_TryStartReaction` then plays FLINCH (measured with sunlight
+  hits of 50: flinches at 819, 419, 219 and 19 HP with a threshold of 150; sunlight damage
+  counts toward the flinch like any other). A modder changes
   the threshold with the fourth value of script keyword `s`.
 * For 60 frames after a flinch `recoveryFrames` counts down:
   `Hresvelgr_UpdateCollisionPresentation` sets flag 4 (body colliders off) and,
@@ -167,7 +189,9 @@ slams them down, shakes the camera and sets them down with
   without the flicker.
 * Sunlight: when neither timer runs and `Hresvelgr_GetEnvironmentalLevel` is nonzero
   (he is inside a sunlit area, `AreaEffect_IsPositionCovered`), he takes
-  `sunLevel * 5` with sparks and song 0x12A, at most every 60 frames (`sunlightCooldown`).
+  `sunLevel * 5` with sparks and song 0x12A, at most every 60 frames (`sunlightCooldown`,
+  counted down every frame). This is the damage the full battle is won with; a modder
+  changes it in `Hresvelgr_ApplyContactDamage`.
 * A collider hit with flag 0x40 plays song 0x211 and no sparks.
 * Defeat, in order: `Hresvelgr_ApplyContactDamage` clamps health to 0 and sets
   flag 2; `Hresvelgr_TryStartReaction` requests DEFEAT and enters reaction phase 5
@@ -184,6 +208,8 @@ slams them down, shakes the camera and sets them down with
   `Task_Create`'s clear (watched over the full battle).
 * `unknown37E`, `unknown380`, `pad624`; `flinchPending` (0x329: a forced flinch, read by
   `Hresvelgr_ApplyContactDamage`, no writer found).
+* The hit bookkeeping (`bodyHitDamage` ... `hitDirection`, `debrisPending`, `sparksPending`):
+  named from the code; no recorded fight hits the body colliders.
 * Move names come from the handler names; the measured ones above agree with what
   he does, the other 16 are unmeasured.
 * The move handlers and commands that call the shared inlines (`StateActor_ConsumeActionEntry`,
