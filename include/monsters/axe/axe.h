@@ -20,7 +20,7 @@ typedef char AxeTrailSlotSize[(sizeof(struct AxeTrailSlot) == 0x60) ? 1 : -1];
 /* Palette keys of the effect palettes below. */
 #define AXE_BLACK_TRAIL_PALETTE 0x13C /* blackPalette: the afterimages' normal color */
 #define AXE_RED_TRAIL_PALETTE   0x13D /* redPalette: afterimages of the lunge and the throw */
-#define AXE_FLASH_PALETTE       0x13F /* flashPalette */
+#define AXE_FLASH_PALETTE       0x13F /* flashPalette: its key */
 
 #define AXE_NO_ROUTE_POINT 0xFF /* empty slot in Axe.recentRoutePoints */
 
