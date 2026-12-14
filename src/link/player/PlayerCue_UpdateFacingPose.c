@@ -3,13 +3,13 @@
 #include "engine/engine.h"
 #include "player/cutscene/player_cue_sequence.h"
 #include "player/player.h"
-void Player_SetTetherMode(struct Player *, s32, s32);
+void Player_SetState(struct Player *, s32, s32);
 void Player_UpdateActionFacingSide(struct Player *);
 // confidence=low: input-facing pose sequence exits when the action status becomes negative.
 void PlayerCue_UpdateFacingPose(struct Player *p)
 {
-    if (p->tetherMode != 0x17)
-        Player_SetTetherMode(p, 0x17, 0);
+    if (p->state != 0x17)
+        Player_SetState(p, 0x17, 0);
     if ((s16)p->directionHistory[0] >= 0) {
         u8 *direction = &p->facing;
         *direction = (p->directionHistory[0] & 254) + 1;
@@ -30,6 +30,6 @@ void PlayerCue_UpdateFacingPose(struct Player *p)
                            &p->cueCollider.sequence);
     if (p->controlSlot < 0) {
         Player_UpdateActionFacingSide(p);
-        Player_SetTetherMode(p, 0, 0);
+        Player_SetState(p, 0, 0);
     }
 }

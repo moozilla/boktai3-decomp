@@ -13,8 +13,8 @@ void SceneSteeringActor_CreateFixedTravelActor(void)
     origin.x = 0x980;
     origin.y = 0x2DC;
     origin.z = 0x880;
-    Chase_Delta(&difference, &origin, (void *)&gPlayers[0]->position);
+    Chase_Delta(&difference, &origin, (void *)&gPlayers[0]->body.position);
     angle = Math_Atan2(difference.x, difference.z);
-    SceneSteeringActor_CreateTravelActor(&origin, (void *)&gPlayers[0]->position, 20, angle, 60, 4,
-                                         12, 4, 24, 0, 0, 0, 0);
+    SceneSteeringActor_CreateTravelActor(&origin, (void *)&gPlayers[0]->body.position, 20, angle,
+                                         60, 4, 12, 4, 24, 0, 0, 0, 0);
 }

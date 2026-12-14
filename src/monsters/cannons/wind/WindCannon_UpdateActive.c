@@ -7,7 +7,7 @@
 struct FanCannon {
     s32 age;
     u8 unk_04[0x28];
-    struct SceneVec position;
+    struct ContactPosition position;
     u8 unk_34[0x108 - 0x34];
     s32 range;
     s16 maximumWind;
@@ -46,7 +46,7 @@ static inline s32 WindCannon_Scale(s32 value)
     return value >= 0 ? value >> 12 : -((-value) >> 12);
 }
 
-static inline void WindCannon_Polar(struct SceneVec *out, u8 angle, s32 radius)
+static inline void WindCannon_Polar(struct ContactPosition *out, u8 angle, s32 radius)
 {
     s16 cosine, sine;
     cosine = gSineTable[(angle + 64) & 255];
@@ -56,8 +56,9 @@ static inline void WindCannon_Polar(struct SceneVec *out, u8 angle, s32 radius)
     out->z = WindCannon_Scale(sine * radius);
 }
 
-static inline void WindCannon_AddPosition(struct SceneVec *out, const struct SceneVec *a,
-                                          const struct SceneVec *b)
+static inline void WindCannon_AddPosition(struct ContactPosition *out,
+                                          const struct ContactPosition *a,
+                                          const struct ContactPosition *b)
 {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
@@ -67,8 +68,8 @@ static inline void WindCannon_AddPosition(struct SceneVec *out, const struct Sce
 u32 WindCannon_UpdateActive(struct FanCannon *p)
 {
     struct ParticleParameters parameters;
-    struct SceneVec position, velocity, offset;
-    struct SceneVec *pos;
+    struct ContactPosition position, velocity, offset;
+    struct ContactPosition *pos;
     u8 baseAngle;
     u8 angle;
     s32 frame, distance, half, span;
@@ -119,7 +120,7 @@ u32 WindCannon_UpdateActive(struct FanCannon *p)
             WindCannon_Polar(&offset, baseAngle, distance);
         } else {
             s32 radius = WindCannon_RandomRange(p->range >> 1, source);
-            struct SceneVec *out = &offset;
+            struct ContactPosition *out = &offset;
             distance = radius;
             WindCannon_Polar(out, baseAngle, distance);
         }

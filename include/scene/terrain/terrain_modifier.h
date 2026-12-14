@@ -30,7 +30,8 @@ u32 TerrainModifiers_RegisterCell(struct TerrainCellOverride *, u32, u32, u32, u
 
 u32 TerrainModifiers_AddToList(struct TerrainModifier *);
 u32 TerrainModifiers_RemoveFromList(struct TerrainModifier *);
-s32 TerrainModifiers_Create(s32 id, struct SceneVec *position, s32 kind, s32 shape, s32 flags);
+s32 TerrainModifiers_Create(s32 id, struct ContactPosition *position, s32 kind, s32 shape,
+                            s32 flags);
 u32 TerrainModifiers_Destroy(struct TerrainModifier *);
 s32 TerrainModifiers_DestroyAll(void);
 s32 TerrainModifiers_DestroyById(u16 id);

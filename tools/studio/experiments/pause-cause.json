@@ -9,7 +9,7 @@
   "sample_every": 15,
   "sprite_trace": false,
   "observe": [
-    "gPlayers[0]->position.z",
+    "gPlayers[0]->body.position.z",
     "gEnginePauseFlags",
     "gTaskLists[6].pauseMask"
   ],
@@ -24,7 +24,7 @@
     {
       "statement": "Django moves under Up input in the field.",
       "trial": "field",
-      "field": "gPlayers[0]->position.z",
+      "field": "gPlayers[0]->body.position.z",
       "from": 60,
       "to": 120,
       "compare": "ne",
@@ -33,7 +33,7 @@
     {
       "statement": "Setting the pause bit alone stops movement.",
       "trial": "flag",
-      "field": "gPlayers[0]->position.z",
+      "field": "gPlayers[0]->body.position.z",
       "from": 60,
       "to": 120,
       "compare": "eq",
@@ -42,7 +42,7 @@
     {
       "statement": "Django stays in place when the menu pauses his list.",
       "trial": "menu",
-      "field": "gPlayers[0]->position.z",
+      "field": "gPlayers[0]->body.position.z",
       "from": 60,
       "to": 120,
       "compare": "eq",
@@ -51,7 +51,7 @@
     {
       "statement": "Django can move behind the menu if his list ignores bit 2.",
       "trial": "allow",
-      "field": "gPlayers[0]->position.z",
+      "field": "gPlayers[0]->body.position.z",
       "from": 60,
       "to": 120,
       "compare": "ne",

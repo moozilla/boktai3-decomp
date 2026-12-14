@@ -49,7 +49,7 @@ class Field:
 def parse(path):
     """Read a designator without letting source expressions enter the compiler."""
     if not isinstance(path, str) or not 1 <= len(path) <= 128:
-        raise ValueError("Use a field path such as gPlayers[0]->position.x")
+        raise ValueError("Use a field path such as gPlayers[0]->body.position.x")
     pos = 0
     operator = ""
     parts = []

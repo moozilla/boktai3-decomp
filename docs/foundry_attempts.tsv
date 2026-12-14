@@ -936,7 +936,7 @@ sub_08162F5C	60	matched	100.0	A widened timer temporary reproduces the store bef
 sub_08163020	75	attempted	60.3	Signed reload selection and pointer register allocation remain different despite correct loop behavior.
 sub_08163144	81	draft	93.2	The loop body matches but induction-pointer setup remains ordered differently.
 sub_081631F8	72	matched	100.0	Packed position bitfields reproduce the stack argument stores exactly.
-sub_08163310	53	matched	100.0	Reuses the shared Player tetherMode field at offset 0x457.
+sub_08163310	53	matched	100.0	Reuses the shared Player state field at offset 0x457.
 sub_08163398	39	matched	100.0	Matching required the entry pointer to start at its flags field.
 sub_081633F8	68	matched	100.0	Uses the existing GameState field at 0x7B0 for a tentative affordability comparison.
 sub_08163700	81	attempted	63.4	Core distance 6: address derivation and merged parameter store remain; three checks brought no structural improvement.
@@ -1734,7 +1734,7 @@ sub_081C07C8	61	matched	100.0	Same twin-field easing shape as sub_081C06F8 (the 
 sub_081C0894	31	matched	100.0	The prior vector construction carries forward and matches immediately with a signed motion parameter at offset 0x58.
 sub_081C0AA0	46	matched	100.0	A u16 shadow value and separately scoped enabled-layer constant resolve the final two register differences.
 sub_081C1434	99	draft	98.1	Structure, values and registers all match (CORE distance is 2 of 57, pure instruction reordering with no register or value differences); the only remaining mismatch is that the ROM emits the loop's ho
-sub_081C1820	91	matched	100.0	Player struct (player.h) already covered every touched offset (kind, position, tetherMode/Phase, heading/side/facing); added interactionPromptFlags (0x520) and interactionPromptCategory (0x578) by spl
+sub_081C1820	91	matched	100.0	Player struct (player.h) already covered every touched offset (kind, position, state/Phase, heading/side/facing); added interactionPromptFlags (0x520) and interactionPromptCategory (0x578) by spl
 sub_081C18E8	23	matched	100.0	A separate frame temporary reproduces the sprite-address calculation order.
 sub_081C1918	73	draft	88.5	CORE distance is 1 of 65: the compiler reuses a live register (subs r1,#0x5a) to reach offset 0x522 instead of loading a fresh pool constant like the ROM does; several restructurings (goto vs if, poin
 sub_081C19D4	58	matched	100.0	Digit-splitting logic matched the already-covered relative SceneHud_ShowFourDigits almost verbatim (same Div-by-1000/100/10 strength-reduction shapes), just with +0x1E instead of +0xAA and no label/po
@@ -1743,7 +1743,7 @@ sub_081C1BC4	76	matched	100.0	Branch layout for both inner ifs is the "branch-on
 sub_081C1C8C	44	matched	100.0	Scoped frame constants and an explicit guarded loop reproduce register allocation.
 sub_081C1D88	27	matched	100.0	Existing packed script argument fields reproduce the partial-word initialization.
 sub_081C1E48	92	attempted	72.9	CORE distance is down to 9/76 (structure, calls, branches and the segCount/pendingValue field layout all check out); the remaining gap is one spot where the ROM keeps two back-to-back, value-identical
-sub_081C1F20	57	matched	100.0	Matching needed the two adjacent u8 player fields (tetherMode/tetherPhase) written as raw pointer arithmetic off a freshly re-read gUnk_02000580[0] (not a cached struct Player* or named-field access),
+sub_081C1F20	57	matched	100.0	Matching needed the two adjacent u8 player fields (state/statePhase) written as raw pointer arithmetic off a freshly re-read gUnk_02000580[0] (not a cached struct Player* or named-field access),
 sub_081C2240	30	matched	100.0	The count is reloaded after volatile blend-control stores.
 sub_081C22BC	49	matched	100.0	Separate pointers for the three arrays reproduce the original register lifetimes.
 sub_081C2334	120	attempted	65.3	Structure, calls and all values match (CORE distance 25/86, mostly register-allocation noise); two stubborn diffs remain: the loop over the 4 trailing sprites compiles as a down-counting loop in the R
@@ -2151,7 +2151,7 @@ sub_08237C9C	29	matched	100.0	This object uses different coordinate and timer of
 sub_08237DD4	46	matched	100.0	Four 0x30-byte effects share a resource and an activation byte at offset 0x28.
 sub_08237E40	23	matched	100.0	Typed parameter fields reproduce the original store order without allocation changes.
 sub_0823800C	36	matched	100.0	A word-aligned two-word position copy preserves the original loads and stores.
-sub_082383D4	15	matched	100.0	Replaced padding at Player offset 0x45A with tetherFrame; all sixteen header consumers still match.
+sub_082383D4	15	matched	100.0	Replaced padding at Player offset 0x45A with stateFrame; all sixteen header consumers still match.
 sub_082383FC	35	matched	100.0	Reset fields remain semantically tentative; all sixteen player.h consumers pass after replacing padding.
 sub_082384C8	31	matched	100.0	An inline null-safe link-slot lookup reproduces the original control flow.
 sub_08238520	47	draft	95.7	CORE is zero; first direction load targets r1 directly instead of loading r0 then copying to r1.

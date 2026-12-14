@@ -7,7 +7,7 @@ int Script_GetValue(void);
 void Camera_SetPosition(void *);
 int ResultMenu_ReadScript(struct ResultMenu *menu)
 {
-    struct SceneVec *camera;
+    struct ContactPosition *camera;
     menu->receiverId = Script_GetKeywordValue('n', 0x6740);
     menu->receiverKind = 5;
     if (Script_SeekToKeyword('p')) {

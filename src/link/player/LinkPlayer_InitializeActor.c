@@ -18,9 +18,9 @@ void LinkPlayer_InitializeActor(struct Player *p)
 {
     SceneActorEffects_InitGroup(&p->effectGroup, &p->animation.position, 0, 0, 1);
     p->effectPosition = p->animation.position;
-    p->resetValue6F8 = 0;
-    p->resetValue6FA = 0;
-    p->resetValue6FC = 0;
+    p->effectOffsetX = 0;
+    p->effectOffsetY = 0;
+    p->effectOffsetZ = 0;
     Shadow_Initialize(p->shadow, &p->effectPosition, 0);
     SceneParticlePool_EnsureSingleton();
     LinkPlayer_InitAnimationState(p);

@@ -20,7 +20,7 @@ struct SceneGroundEffect {
     u8 unknown18[3];
     u8 mode, priority;
     u8 unknown1d[7];
-    struct SceneVec screen;
+    struct ContactPosition screen;
     u8 unknown2c[8];
     void (*update)(struct SceneGroundEffect *);
     struct SceneGroundEffect *prev, *next;

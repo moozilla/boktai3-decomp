@@ -58,7 +58,7 @@ void ScaledShadow_Update(struct ScaledShadow *shadow)
     if (shadow->flags & 1)
         shadow->sprite.position.y = shadow->source->y;
     else {
-        struct SceneVec *source = shadow->source;
+        struct ContactPosition *source = shadow->source;
         struct ShadowTerrainCell *terrain = ShadowTerrain_Cell(index);
         int slope = terrain->height >> SHADOW_TERRAIN_SLOPE_SHIFT, y = (terrain->height & SHADOW_TERRAIN_HEIGHT_MASK) << SHADOW_TERRAIN_HEIGHT_SHIFT;
         switch (slope) {
@@ -126,7 +126,7 @@ struct ScaledShadowManager *ScaledShadowManager_Create(void *argument, s32 unuse
     return manager;
 }
 
-s32 ScaledShadow_Initialize(struct ScaledShadow *shadow, struct SceneVec *source, int scale,
+s32 ScaledShadow_Initialize(struct ScaledShadow *shadow, struct ContactPosition *source, int scale,
                             int minScale, int maxScale, int unknown57, int maxHeight, int minHeight,
                             int shift, int nearShift, int mode)
 {
@@ -160,12 +160,12 @@ s32 ScaledShadow_Initialize(struct ScaledShadow *shadow, struct SceneVec *source
     return 0;
 }
 
-u32 ScaledShadow_InitializeDefault(struct ScaledShadow *shadow, struct SceneVec *source)
+u32 ScaledShadow_InitializeDefault(struct ScaledShadow *shadow, struct ContactPosition *source)
 {
     return ScaledShadow_Initialize(shadow, source, 0x40, 0x10, 0x40, 0, 0xa00, 1, 5, 1, 0);
 }
 
-u32 ScaledShadow_InitializeDefaultSmall(struct ScaledShadow *shadow, struct SceneVec *source)
+u32 ScaledShadow_InitializeDefaultSmall(struct ScaledShadow *shadow, struct ContactPosition *source)
 {
     u32 result = ScaledShadow_Initialize(shadow, source, 0x40, 0x10, 0x40, 0, 0xa00, 1, 5, 1, 0);
     if (result == 0)
@@ -173,7 +173,7 @@ u32 ScaledShadow_InitializeDefaultSmall(struct ScaledShadow *shadow, struct Scen
     return result;
 }
 
-u32 ScaledShadow_InitializeDefaultLarge(struct ScaledShadow *shadow, struct SceneVec *source)
+u32 ScaledShadow_InitializeDefaultLarge(struct ScaledShadow *shadow, struct ContactPosition *source)
 {
     u32 result = ScaledShadow_Initialize(shadow, source, 0x40, 0x10, 0x40, 0, 0xa00, 1, 5, 1, 0);
     if (result == 0)
@@ -181,14 +181,14 @@ u32 ScaledShadow_InitializeDefaultLarge(struct ScaledShadow *shadow, struct Scen
     return result;
 }
 
-u32 ScaledShadow_InitializeRange(struct ScaledShadow *shadow, struct SceneVec *source, s32 minScale,
-                                 s32 maxScale)
+u32 ScaledShadow_InitializeRange(struct ScaledShadow *shadow, struct ContactPosition *source,
+                                 s32 minScale, s32 maxScale)
 {
     return ScaledShadow_Initialize(shadow, source, maxScale, minScale, maxScale, 0, 0xa00, 1, 5, 1,
                                    0);
 }
 
-u32 ScaledShadow_InitializeSmallRange(struct ScaledShadow *shadow, struct SceneVec *source,
+u32 ScaledShadow_InitializeSmallRange(struct ScaledShadow *shadow, struct ContactPosition *source,
                                       s32 minScale, s32 maxScale)
 {
     u32 result =
@@ -198,7 +198,7 @@ u32 ScaledShadow_InitializeSmallRange(struct ScaledShadow *shadow, struct SceneV
     return result;
 }
 
-u32 ScaledShadow_InitializeLargeRange(struct ScaledShadow *shadow, struct SceneVec *source,
+u32 ScaledShadow_InitializeLargeRange(struct ScaledShadow *shadow, struct ContactPosition *source,
                                       s32 minScale, s32 maxScale)
 {
     u32 result =

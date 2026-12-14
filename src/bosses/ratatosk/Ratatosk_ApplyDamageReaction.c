@@ -25,7 +25,7 @@ s32 Ratatosk_ApplyDamageReaction(struct Ratatosk *p, s32 kind, s32 damage)
             p->targetAngle = body->direction;
             break;
         case 1:
-            p->targetAngle = p->base.players[0]->facingAngle;
+            p->targetAngle = p->base.players[0]->body.direction;
             Ratatosk_SetFlags(p, 2);
             Ratatosk_StartAction(p, RATATOSK_MODE_INACTIVE, 0, RATATOSK_INACTIVE_WAIT);
             Ratatosk_StartReaction(p, Ratatosk_UpdateDefeatSequence, 15);

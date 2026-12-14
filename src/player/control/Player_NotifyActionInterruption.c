@@ -5,6 +5,6 @@
 
 void Player_NotifyActionInterruption(struct Player *p)
 {
-    if (gPlayerGrabTarget != NULL && p->tetherPhase == 2 && p->tetherMode == 12)
+    if (gPlayerGrabTarget != NULL && p->statePhase == 2 && p->state == 12)
         PlayerGrab_Hit(gPlayerGrabTarget, PLAYER_GRAB_RELEASE, 60);
 }

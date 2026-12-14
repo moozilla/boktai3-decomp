@@ -14,8 +14,8 @@ s32 Player_BeginTerrainCellRecovery(struct Player *p)
     p->directionFrame = 50;
     p->contactSpecial = 0;
     p->terrainRecoveryCounter = 0;
-    x = Mod(p->recoveryTerrainCell, SceneActorTerrain_Width());
-    z = Div(p->recoveryTerrainCell, SceneActorTerrain_Width());
+    x = Mod(p->surface.cell, SceneActorTerrain_Width());
+    z = Div(p->surface.cell, SceneActorTerrain_Width());
     x <<= 8;
     tx = p->terrainTarget->x;
     tx -= 128;

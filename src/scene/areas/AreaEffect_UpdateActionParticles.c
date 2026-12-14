@@ -1,5 +1,5 @@
 #include "scene/areas/area_effect.h"
-s32 AreaEffect_FindContainingEntry(struct SceneVec *);
+s32 AreaEffect_FindContainingEntry(struct ContactPosition *);
 void AreaEffect_UpdateGraphicsId(struct AreaEffectManager *);
 void EffectManager_SpawnParticles(u32, u32, u32, void *, void *, u32, u32);
 void AreaEffect_UpdateActionParticles(struct AreaEffectManager *manager)
@@ -17,16 +17,16 @@ void AreaEffect_UpdateActionParticles(struct AreaEffectManager *manager)
     if (manager->player->kind == 1) {
         if (gGameState->flags868 & 2)
             active = 1;
-        else if (AreaEffect_FindContainingEntry(&manager->player->position) >= 0)
+        else if (AreaEffect_FindContainingEntry(&manager->player->body.position) >= 0)
             active = 1;
     }
     if (active) {
         struct Player *player = manager->player;
-        if (player->tetherMode == 7 && player->tetherPhase <= 3) {
-            if ((u8)(player->tetherPhase - 2) <= 1 && manager->actionFrame <= 62) {
+        if (player->state == 7 && player->statePhase <= 3) {
+            if ((u8)(player->statePhase - 2) <= 1 && manager->actionFrame <= 62) {
                 if ((manager->actionFrame & 7) == 0) {
-                    struct SceneVec position, size;
-                    position = player->position;
+                    struct ContactPosition position, size;
+                    position = player->body.position;
                     position.x -= 100;
                     position.z -= 100;
                     position.y += 256;

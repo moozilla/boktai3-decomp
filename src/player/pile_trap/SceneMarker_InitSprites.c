@@ -6,11 +6,11 @@ void Collider_Init(void *, u16, u32, u32, u32, const void *, const void *);
 void Collider_SetCallback(void *, void *, void *);
 void Collider_SetPosition(void *, void *, u32);
 void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
-void SceneBody_Init(struct SceneBody *, u32, struct SceneVec *, s32, s32, void *);
+void SceneBody_Init(struct SceneBody *, u32, struct ContactPosition *, s32, s32, void *);
 u32 TerrainOverlay_QueueAddActor(void *);
 s32 SceneMarker_InitSprites(struct SceneMarker *p, u32 source)
 {
-    struct SceneVec position;
+    struct ContactPosition position;
     struct ContactPosition size, offset;
     void *collider;
     ZeroFill8(&position);

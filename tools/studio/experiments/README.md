@@ -69,7 +69,7 @@ accepted by Studio and the CLI.
 
 ```sh
 build/venv/bin/python -m tools.studio.experiments checkpoints
-build/venv/bin/python -m tools.studio.experiments fields 'gPlayers[0]->position.x' 'gGameState->life'
+build/venv/bin/python -m tools.studio.experiments fields 'gPlayers[0]->body.position.x' 'gGameState->life'
 build/venv/bin/python -m tools.studio.experiments run ./my-experiment.json
 build/venv/bin/python -m tools.studio.experiments show RUN_ID
 build/venv/bin/python -m tools.studio.experiments pixel RUN_ID field 60 117 88

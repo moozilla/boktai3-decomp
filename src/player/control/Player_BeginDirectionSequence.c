@@ -1,11 +1,11 @@
 #include "global.h"
 #include "player/player.h"
 
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 
 void Player_BeginDirectionSequence(struct Player *p, u32 axis)
 {
-    ActorSequence_Begin(p, 4, 1);
+    Player_EnterState(p, 4, 1);
     p->coordinateAxis = axis;
     p->facing = (axis + 4) & 7;
     if (p->coordinateAxis > 4) {

@@ -16,7 +16,7 @@ void Player_ConfigureActionSelectionDisplay(struct Player *p)
 
     Player_GetSpecialAttackDescriptor(p->statModifierContext.actionKind);
     Projectile_InitializeParams(p->statModifierContext.actionSelectionDisplay);
-    if (!p->statModifierContext.statBOverrideEnabled && p->actionMode != 6) {
+    if (!p->statModifierContext.statBOverrideEnabled && p->actionMode != PLAYER_MODE_SABATA) {
         if (!p) {
             selection = 1;
         } else {
@@ -27,7 +27,7 @@ void Player_ConfigureActionSelectionDisplay(struct Player *p)
                 selection = 1;
         }
         Projectile_SetVariant(p->statModifierContext.actionSelectionDisplay, 1);
-    } else if (p->actionMode == 6) {
+    } else if (p->actionMode == PLAYER_MODE_SABATA) {
         Projectile_SetVariant(p->statModifierContext.actionSelectionDisplay, 1);
         selection = 1;
     } else {
@@ -40,7 +40,7 @@ void Player_ConfigureActionSelectionDisplay(struct Player *p)
         Projectile_SetTypeAndElement(
             p->statModifierContext.actionSelectionDisplay, selection,
             Player_GetAttackElementType(p->statModifierContext.statBOverrideMode));
-    heading = gPlayers[0]->facingAngle;
+    heading = gPlayers[0]->body.direction;
     Projectile_SetFlightParams(p->statModifierContext.actionSelectionDisplay, 0, 60, heading, 24);
     Projectile_SetCollisionSize(p->statModifierContext.actionSelectionDisplay, 16, 100, 16);
 }

@@ -11,8 +11,8 @@ struct PolarInterp {
     s32 angle, targetAngle, startAngle;
     s32 radius, targetRadius, startRadius;
     u16 time, duration;
-    struct SceneVec center; /* 0x20 */
-    struct SceneVec target; /* 0x28 */
+    struct ContactPosition center; /* 0x20 */
+    struct ContactPosition target; /* 0x28 */
 };
 
 #endif

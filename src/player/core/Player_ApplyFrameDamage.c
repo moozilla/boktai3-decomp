@@ -12,22 +12,24 @@ s32 Inventory_HasItem(s32);
 void Inventory_RemoveItem(s32);
 void HealthRestoreEffect_Create(struct Player *);
 
-/* Settle the heaviest hit this frame together with terrain and status damage. */
-s32 PlayerContact_ApplyTerrainDamage(struct Player *player)
+/* Settles the frame: falls into blocking terrain (states 0x21/0x22), the heaviest hit, terrain
+ * and life-power damage. Returns 1 when the player is defeated; at 0 life the Judgment tarot
+ * is used up instead and life is restored (measured in ShinBok2). */
+s32 Player_ApplyFrameDamage(struct Player *player)
 {
     s32 skipDamage;
     u32 flags = Player_TerrainFlags(player);
 
     if ((flags & TERRAIN_CELL_BLOCKS_MOVEMENT) && !player->tetherStatusFlags) {
         if (GameState_TestWorldFlags(0x4000)) {
-            ActorSequence_Begin(player, 0x22, 0);
+            Player_EnterState(player, 0x22, 0);
             return 1;
         }
-        ActorSequence_Begin(player, 0x21, 0);
+        Player_EnterState(player, 0x21, 0);
         return 1;
     }
     if (gGameState->playerParticleRate > 4999) {
-        ActorSequence_Begin(player, 0x23, 0);
+        Player_EnterState(player, 0x23, 0);
         return 1;
     }
 
@@ -59,7 +61,7 @@ s32 PlayerContact_ApplyTerrainDamage(struct Player *player)
     player->movementRequestTarget.z = 0;
 
     /* Judgment revives the player automatically. */
-    if (player->tetherMode != 0x18 && !player->life) {
+    if (player->state != 0x18 && !player->life) {
         if (gEngineFlags & 0x1000)
             return 1;
         if (!Inventory_HasItem(CONSUMABLE_TAROT_JUDGMENT))

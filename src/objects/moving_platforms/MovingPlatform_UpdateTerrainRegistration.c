@@ -26,7 +26,7 @@ void MovingPlatform_UpdateTerrainRegistration(struct NamedObject *object)
             return;
         if (!gTerrainMap)
             return;
-        if (object->body.position.y != gPlayers[0]->position.y)
+        if (object->body.position.y != gPlayers[0]->body.position.y)
             return;
         cell = SceneActorTerrain_GetCellIndex(&object->body.position);
         TerrainModifiers_RegisterCell(&object->registration, cell, 0, object->body.position.y >> 8,

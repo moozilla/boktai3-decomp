@@ -190,7 +190,7 @@ void MovingPlatform_ReleaseFromScript(void)
     struct NamedObject *actor = MovingPlatform_GetFollowTarget();
 
     manager->followName = 0;
-    gPlayers[0]->followTarget = &gPlayers[0]->movementContactFlags;
+    gPlayers[0]->body.movementProbe = &gPlayers[0]->surface;
     Player_ClearAttachmentFlags(gPlayers[0], 1);
     MovingPlatform_DisableFlags(8, actor);
     gPlayers[0]->shadow[1] &= ~1;

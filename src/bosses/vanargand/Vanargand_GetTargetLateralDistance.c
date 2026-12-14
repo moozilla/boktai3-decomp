@@ -13,7 +13,7 @@ static inline s32 Shift(s32 v, s32 n)
     return r;
 }
 
-static inline void Project(struct SceneVec *out, struct SceneVec *p)
+static inline void Project(struct ContactPosition *out, struct ContactPosition *p)
 {
     s32 x = p->x;
     s32 z = p->z;
@@ -25,14 +25,14 @@ static inline void Project(struct SceneVec *out, struct SceneVec *p)
     out->z = sum + y;
 }
 
-static inline void SetVector(struct SceneVec *out, s32 x, s32 y, s32 z)
+static inline void SetVector(struct ContactPosition *out, s32 x, s32 y, s32 z)
 {
     out->x = x;
     out->y = y;
     out->z = z;
 }
 
-static inline void Unproject(struct SceneVec *out, struct SceneVec *p, s32 y)
+static inline void Unproject(struct ContactPosition *out, struct ContactPosition *p, s32 y)
 {
     s32 x = p->x;
     s32 h = p->y;
@@ -48,7 +48,7 @@ static inline void Unproject(struct SceneVec *out, struct SceneVec *p, s32 y)
 
 u32 Vanargand_GetTargetLateralDistance(struct VanargandPairAttack *boss)
 {
-    struct SceneVec origin, target, difference, world;
+    struct ContactPosition origin, target, difference, world;
 
     Project(&origin, &boss->base.body.position);
     Project(&target, *boss->base.playerPositions);

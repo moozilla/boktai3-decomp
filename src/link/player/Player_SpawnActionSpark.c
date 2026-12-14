@@ -6,8 +6,8 @@ void SparkParticle_Spawn(const void *, u32, const void *, u32, u32, u32, u32, u3
 // confidence=low: chooses a raised position or stored interaction position for the action spark.
 void Player_SpawnActionSpark(struct Player *p)
 {
-    struct SceneVec position;
-    struct SceneVec size;
+    struct ContactPosition position;
+    struct ContactPosition size;
 
     if (p->actionMode == 3 || p->actionMode == 4) {
         position = p->colliderPosition;
@@ -15,7 +15,7 @@ void Player_SpawnActionSpark(struct Player *p)
         size.y = 32;
         size.z = 32;
     } else {
-        position = p->position;
+        position = p->body.position;
         position.y += 80;
         size.x = 64;
         size.y = 60;

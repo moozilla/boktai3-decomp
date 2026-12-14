@@ -4,7 +4,7 @@
 
 struct ProximitySequence {
     u8 unknown00[0x3c];
-    struct SceneVec position;
+    struct ContactPosition position;
     u8 unknown44[0x8c];
     void (*update)(struct ProximitySequence *);
     struct DisplaySequenceState animation;
@@ -14,14 +14,14 @@ struct ProximitySequence {
     u8 unknownF2[0xe];
     void *resource;
 };
-struct SceneVec *Player_GetEffectivePosition(s32);
+struct ContactPosition *Player_GetEffectivePosition(s32);
 void Anim_RestartSequence(struct DisplaySequenceState *, void *, u32, u32, u32);
 void ProximitySequence_EmitBurst(struct ProximitySequence *);
 
 s32 ProximitySequence_TestPlayerDistance(struct ProximitySequence *s)
 {
-    struct SceneVec *player = Player_GetEffectivePosition(0);
-    struct SceneVec *position = &s->position;
+    struct ContactPosition *player = Player_GetEffectivePosition(0);
+    struct ContactPosition *position = &s->position;
     s32 dx = player->x - position->x;
     s32 dz = player->z - position->z;
     if (dx * dx + dz * dz < s->triggerDistanceSquared) {

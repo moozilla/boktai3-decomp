@@ -8,7 +8,7 @@ void SpiralTrail_CreateWithParticles(struct Player *, s32, s32, s32, s32);
 void Player_AddControlFlags(struct Player *, u32);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void AnimData_SelectPaletteBank(void *, s32);
 // confidence=low: holds the auxiliary pose until the movement latch clears.
 void Player_UpdateFacingSide(struct Player *);
@@ -28,6 +28,6 @@ void Player_UpdateMovementPose(struct Player *p)
     PlayerCue_StepSequence(&PlayerCue_Graphics(p)->sprite, &p->cueCollider.sequence);
     if (!p->movementModifierActive) {
         Player_UpdateFacingSide(p);
-        ActorSequence_Begin(p, 0, 0);
+        Player_EnterState(p, 0, 0);
     }
 }

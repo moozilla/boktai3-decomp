@@ -13,18 +13,18 @@ void Player_ApplySecondaryActionFlags(struct Player *p)
 {
     if (p->tetherStatusFlags == 0) {
         if (Player_GetSecondaryActionFlags(p, 16))
-            p->followTarget = 0;
-        else if (!p->followTarget) {
-            CellObject_Init(&p->movementContactFlags, &p->position);
-            p->followTarget = &p->movementContactFlags;
+            p->body.movementProbe = 0;
+        else if (!p->body.movementProbe) {
+            CellObject_Init(&p->surface, &p->body.position);
+            p->body.movementProbe = &p->surface;
         }
     }
-    Obj_StepPosition(&p->positionalEffectGroup);
+    Obj_StepPosition(&p->body);
     if (Player_GetSecondaryActionFlags(p, 8))
         p->collider.flags |= 4;
     else {
         p->collider.flags &= ~4;
-        Collider_SetPosition(&p->collider, &p->position, 0);
+        Collider_SetPosition(&p->collider, &p->body.position, 0);
     }
     if (Player_GetSecondaryActionFlags(p, 1))
         p->animation.flags |= 1;
@@ -42,7 +42,7 @@ void Player_ApplySecondaryActionFlags(struct Player *p)
         ActorShadow_Disable(p->shadow);
     else
         ActorShadow_Enable(p->shadow);
-    p->position.y += p->actionCountdown;
+    p->body.position.y += p->actionCountdown;
     p->animation.position = PlayerCue_Coordinates(p)->position;
     p->animation.position.y += p->terrainRecoveryCounter;
 }

@@ -67,14 +67,14 @@ void DirectionalSpriteEffect_InitSprite(struct Player *player)
     AnimData_Load(resource, 0x2110);
     Sprite_Init(sprite, resource, 67);
     sprite->frame = 4;
-    if (player->actionMode == 6)
+    if (player->actionMode == PLAYER_MODE_SABATA)
         AnimData_SelectPaletteBank(resource, 81);
     else
         AnimData_SelectPaletteBank(resource, 75);
     sprite->priority = 1;
     sprite->scaleY = 127;
     sprite->scaleX = 127;
-    sprite->position = *(union DirectionalSpritePosition *)&player->position;
+    sprite->position = *(union DirectionalSpritePosition *)&player->body.position;
     player->directionalEffectCallback = Player_OnOrbitingEffectIdle;
     player->directionalEffect[0].active = 0;
 }

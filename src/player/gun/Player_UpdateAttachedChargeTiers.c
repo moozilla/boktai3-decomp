@@ -16,7 +16,7 @@ u8 *Player_GetSpecialAttackDescriptor(s32);
 s32 ActorResponse_Apply(void *, s32);
 s32 Player_SpawnSelectedAttackProjectile(void *);
 void Projectile_SetEntryDirection(s32, s32);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 s32 Player_GetAttackEffectType(u32);
 void Player_OnChargedAttackExit(void *);
 void Player_SetPendingCallback(void *, void (*)(void *));
@@ -32,7 +32,7 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
         p->statModifierContext.attachedEntry = -1;
         Player_SetPendingCallback(p, Player_OnChargedAttackExit);
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if (Player_SetAnimation(
                     p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_READY), 64,
@@ -42,14 +42,14 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
             }
             break;
         case 1:
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 Sound_PlaySong(SOUND_PLAYER_CHARGE_START);
-            if (p->inputKeys->held & 2) {
+            if (p->inputKeys->held & B_BUTTON) {
                 Player_UpdateAttackFacing(p);
                 Player_SetAnimation(
                     p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
             }
-            if (++p->tetherFrame > 6) {
+            if (++p->stateFrame > 6) {
                 s32 cost = Player_GetSpecialAttackDescriptor(p->statModifierContext.actionKind)[2];
                 p->statModifierContext.chargeTier = 0;
                 p->contactMagnitude = 0;
@@ -68,9 +68,9 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
             break;
         case 2:
             p->statModifierContext.chargeSparkTimer++;
-            if (++p->tetherFrame == 6)
+            if (++p->stateFrame == 6)
                 Sound_PlaySong(SOUND_PLAYER_CHARGE_BUILD);
-            if (!(p->inputKeys->held & 2)) {
+            if (!(p->inputKeys->held & B_BUTTON)) {
                 Player_SetActionPhase(p, 5);
                 Player_UpdateAttachedEntryPosition(p);
                 break;
@@ -88,7 +88,7 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
             break;
         case 3:
             p->statModifierContext.chargeSparkTimer++;
-            if (!(p->inputKeys->held & 2)) {
+            if (!(p->inputKeys->held & B_BUTTON)) {
                 Player_SetActionPhase(p, 5);
                 Player_UpdateAttachedEntryPosition(p);
                 break;
@@ -107,7 +107,7 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
             break;
         case 4:
             p->statModifierContext.chargeSparkTimer++;
-            if (!(p->inputKeys->held & 2)) {
+            if (!(p->inputKeys->held & B_BUTTON)) {
                 Player_SetActionPhase(p, 5);
             } else {
                 Player_UpdateAttackFacing(p);
@@ -117,7 +117,7 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
             Player_UpdateAttachedEntryPosition(p);
             break;
         case 5:
-            if (!p->tetherFrame) {
+            if (!p->stateFrame) {
                 Player_UpdateAttachedEntryPosition(p);
                 if (p->statModifierContext.attachedEntry >= 0 &&
                     !Player_SpawnSelectedAttackProjectile(p))
@@ -126,7 +126,7 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
             }
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_FIRE), 64, 1);
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->contactMagnitude) {
                 s32 ang, n;
@@ -137,28 +137,29 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
                     spread.x = 32;
                     spread.y = 32;
                     spread.z = 32;
-                    SceneParticleBurst_CreateWhilePaused(&p->position, &origin, &spread, 1, 3, 4);
+                    SceneParticleBurst_CreateWhilePaused(&p->body.position, &origin, &spread, 1, 3,
+                                                         4);
                 }
                 ang = ((p->facing + 5) & 7) << 5;
                 n = p->contactMagnitude;
-                p->velocityX = -scale(gSineTable[(ang + 64) & 255] * n);
-                p->velocityZ = -scale(p->contactMagnitude * gSineTable[ang]);
+                p->body.motion.x = -scale(gSineTable[(ang + 64) & 255] * n);
+                p->body.motion.z = -scale(p->contactMagnitude * gSineTable[ang]);
                 p->contactMagnitude = p->contactMagnitude * 3 >> 2;
             } else {
-                if (++p->tetherFrame > 4)
+                if (++p->stateFrame > 4)
                     Player_SetActionPhase(p, 6);
             }
             break;
         case 6:
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.attachedEntry = -1;
                 p->statModifierContext.bufferedAttack = 0;
-                p->tetherPhase = 1;
-            } else if (++p->tetherFrame > 14) {
+                p->statePhase = 1;
+            } else if (++p->stateFrame > 14) {
                 p->statModifierContext.bufferedAttack = 0;
                 Player_SetActionPhase(p, 7);
             }
@@ -166,8 +167,8 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
         case 7:
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_READY), 64, 1);
-            if (++p->tetherFrame > 4)
-                ActorSequence_Begin(p, 0, 0);
+            if (++p->stateFrame > 4)
+                Player_EnterState(p, 0, 0);
             break;
     }
     p->actionVariant = Player_GetAttackEffectType(p->statModifierContext.statBOverrideMode);

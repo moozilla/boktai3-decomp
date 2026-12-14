@@ -12,29 +12,28 @@ static inline s32 scale(s32 v)
 }
 void Player_UpdateOrbitingAuraEffect(struct Player *p)
 {
-    if (p->visualEffects7D0[0].active) {
+    if (p->orbitingEffect.active) {
         s32 angle;
-        if (p->kind != 1 || !p->scriptStatus[1]) {
-            p->visualEffects7D0[0].sprite.flags |= 1;
-            p->visualEffects7D0[0].active = 0;
+        if (p->kind != PLAYER_KIND_CONTROLLED || !p->scriptStatus[1]) {
+            p->orbitingEffect.sprite.flags |= 1;
+            p->orbitingEffect.active = 0;
             return;
         }
-        angle = (p->visualEffects7D0[0].ticks * 5) & 255;
-        p->visualEffects7D0[0].sprite.position.unsignedCoordinates.x =
-            p->position.x + scale(56 * gSineTable[(angle + 64) & 255]);
-        p->visualEffects7D0[0].sprite.position.unsignedCoordinates.y =
-            scale(70 * gSineTable[angle]) + 350 + p->position.y;
-        p->visualEffects7D0[0].sprite.position.unsignedCoordinates.z =
-            p->position.z - scale(56 * gSineTable[(angle + 64) & 255]);
-        p->visualEffects7D0[0].ticks++;
-    } else if (p->kind == 1 && p->scriptStatus[1]) {
-        p->visualEffects7D0[0].sprite.position.coordinates = p->position;
-        p->visualEffects7D0[0].sprite.position.unsignedCoordinates.x += 56;
-        p->visualEffects7D0[0].sprite.position.unsignedCoordinates.y += 350;
-        p->visualEffects7D0[0].sprite.flags &= ~1;
-        SpriteDrawable_SelectTileFrame(&p->visualEffects7D0[0].sprite,
-                                       p->visualEffects7A0[0].orbitGraphics, 16);
-        p->visualEffects7D0[0].ticks = 0;
-        p->visualEffects7D0[0].active = 1;
+        angle = (p->orbitingEffect.ticks * 5) & 255;
+        p->orbitingEffect.sprite.position.unsignedCoordinates.x =
+            p->body.position.x + scale(56 * gSineTable[(angle + 64) & 255]);
+        p->orbitingEffect.sprite.position.unsignedCoordinates.y =
+            scale(70 * gSineTable[angle]) + 350 + p->body.position.y;
+        p->orbitingEffect.sprite.position.unsignedCoordinates.z =
+            p->body.position.z - scale(56 * gSineTable[(angle + 64) & 255]);
+        p->orbitingEffect.ticks++;
+    } else if (p->kind == PLAYER_KIND_CONTROLLED && p->scriptStatus[1]) {
+        p->orbitingEffect.sprite.position.coordinates = p->body.position;
+        p->orbitingEffect.sprite.position.unsignedCoordinates.x += 56;
+        p->orbitingEffect.sprite.position.unsignedCoordinates.y += 350;
+        p->orbitingEffect.sprite.flags &= ~1;
+        SpriteDrawable_SelectTileFrame(&p->orbitingEffect.sprite, p->orbitingEffectGraphics, 16);
+        p->orbitingEffect.ticks = 0;
+        p->orbitingEffect.active = 1;
     }
 }

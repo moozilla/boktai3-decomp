@@ -2,32 +2,32 @@
 #include "engine/math/scene_vec.h"
 
 struct RatatoskPlayerOffsets {
-    struct SceneVec points[4];
+    struct ContactPosition points[4];
 };
 
 extern const struct RatatoskPlayerOffsets gRatatoskPlayerOffsets;
 
-struct SceneVec *Player_GetEffectivePosition(s32);
+struct ContactPosition *Player_GetEffectivePosition(s32);
 
-struct SceneVec *Ratatosk_GetPosition(void);
+struct ContactPosition *Ratatosk_GetPosition(void);
 
-static inline void AddPosition(struct SceneVec *out, const struct SceneVec *a,
-                               const struct SceneVec *b)
+static inline void AddPosition(struct ContactPosition *out, const struct ContactPosition *a,
+                               const struct ContactPosition *b)
 {
     out->x = b->x + a->x;
     out->y = b->y + a->y;
     out->z = b->z + a->z;
 }
 
-void Ratatosk_GetPlayerOffsetFarthestFromSelf(void *unused, struct SceneVec *out)
+void Ratatosk_GetPlayerOffsetFarthestFromSelf(void *unused, struct ContactPosition *out)
 {
     s32 selected = -1;
     struct RatatoskPlayerOffsets offsets = gRatatoskPlayerOffsets;
-    struct SceneVec candidate;
-    struct SceneVec result;
+    struct ContactPosition candidate;
+    struct ContactPosition result;
     s32 maximum = 0;
     s32 i;
-    struct SceneVec *self;
+    struct ContactPosition *self;
     for (i = 0; i < 4; i++) {
         s32 dx, dz, distance;
         AddPosition(&candidate, &offsets.points[i], Player_GetEffectivePosition(0));
@@ -44,15 +44,15 @@ void Ratatosk_GetPlayerOffsetFarthestFromSelf(void *unused, struct SceneVec *out
     *out = result;
 }
 
-void Ratatosk_GetPlayerOffsetNearestSelf(void *unused, struct SceneVec *out)
+void Ratatosk_GetPlayerOffsetNearestSelf(void *unused, struct ContactPosition *out)
 {
     s32 selected = -1;
     struct RatatoskPlayerOffsets offsets = gRatatoskPlayerOffsets;
-    struct SceneVec candidate;
-    struct SceneVec result;
+    struct ContactPosition candidate;
+    struct ContactPosition result;
     u32 minimum = -1;
     s32 i;
-    struct SceneVec *self;
+    struct ContactPosition *self;
     for (i = 0; i < 4; i++) {
         s32 dx, dz;
         u32 distance;

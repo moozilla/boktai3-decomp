@@ -27,7 +27,7 @@ int CircleWindow_Initialize(struct Circle *p)
     p->step = Script_GetKeywordValue('s', 8) * 16;
     p->dispose = Script_GetKeywordValue('d', 0);
     if (gPlayers[0]) {
-        Project(&p->center, &gPlayers[0]->position);
+        Project(&p->center, &gPlayers[0]->body.position);
         if (p->center.x < 0)
             p->center.x = 0;
         else if (p->center.x > 240)

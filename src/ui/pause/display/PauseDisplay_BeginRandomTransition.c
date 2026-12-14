@@ -20,7 +20,7 @@ static inline s32 Panel_RandomPercent(void)
 }
 void PauseDisplay_BeginRandomTransition(struct SceneHudState *p)
 {
-    struct SceneVec from, to;
+    struct ContactPosition from, to;
     s32 frame;
     p->categoryWidgets[p->actionSelection + 10].flags |= 1;
     SceneHud_GetActionIconPosition(&from, p->actionSelection);
@@ -31,7 +31,7 @@ void PauseDisplay_BeginRandomTransition(struct SceneHudState *p)
                                 p->categoryWidgets[p->actionSelection + 10].paletteBank, &from, &to,
                                 0x18, 0x10);
     Sound_PlaySong(0x38A);
-    if (p->actionOwner->actionMode == 6)
+    if (p->actionOwner->actionMode == PLAYER_MODE_SABATA)
         p->actionTransferBonus = 1;
     else if (Panel_RandomPercent() < 20)
         p->actionTransferBonus = 1;

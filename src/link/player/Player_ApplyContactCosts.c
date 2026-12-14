@@ -18,7 +18,8 @@ void Player_ApplyContactCosts(struct ContactCollider *source, struct ContactColl
                 target->cost +=
                     sub_08249244(player, source, target, player->contactCostCallbacks[i]);
         }
-        if (player->actionMode == 1 && player->statModifierContext.savedActionIndex == 1 &&
+        if (player->actionMode == PLAYER_MODE_DARK_TRANCE &&
+            player->statModifierContext.savedActionIndex == 1 &&
             PlayerLink_IsActionModeAllowed(player) != 0) {
             if (!(target->costFlags & 8)) {
                 target->cost >>= 2;

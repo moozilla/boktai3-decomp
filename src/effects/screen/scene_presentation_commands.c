@@ -12,7 +12,7 @@ void SceneCommands_ClearEffect(struct ScenePresentation *presentation, void *unu
 void SceneCommands_CreateEffect(struct ScenePresentation *presentation, void *unused,
                                 struct ScenePresentationMessage *message)
 {
-    struct SceneVec position;
+    struct ContactPosition position;
     s32 radius, duration, count, type;
     position.x = message->arguments[0];
     position.y = message->arguments[1];

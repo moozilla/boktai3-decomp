@@ -7,19 +7,19 @@
 void PoisonHand_RecordDefeat(void *);
 void *SpriteEffectController_Create(void *, void *, u32, u32, u32, u32, u32, u32, u32, u32, u32,
                                     u32, s32, s32, u32, s32, u32, u32);
-static inline void PoisonHand_CopyPosition(struct SceneVec *dst, struct SceneVec *src)
+static inline void PoisonHand_CopyPosition(struct ContactPosition *dst, struct ContactPosition *src)
 {
     *dst = *src;
 }
 s32 PoisonHand_UpdateDefeatBurst(struct PoisonHand *hand)
 {
-    struct SceneVec position;
+    struct ContactPosition position;
     struct ContactPackedVector velocity;
     s32 random, base;
     if (!hand->initialDead) {
         u32 attributes, palette;
         if (hand->age <= 15) {
-            PoisonHand_CopyPosition(&position, (struct SceneVec *)&hand->sprite.position);
+            PoisonHand_CopyPosition(&position, (struct ContactPosition *)&hand->sprite.position);
             position.y += 0x80;
             random = ParticleRandom_ReadDirectSample(gRandomTable);
             base = (u16)hand->spread - 8;

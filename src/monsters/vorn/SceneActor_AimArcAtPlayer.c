@@ -18,7 +18,7 @@ void SceneActor_AimArcAtPlayer(struct ChaseActor *actor)
     struct Player **slots = gPlayers;
     struct ContactPosition *out = &delta;
     const struct ContactPosition *own = &drawable->position;
-    const struct SceneVec *player = &slots[0]->position;
+    const struct ContactPosition *player = &slots[0]->body.position;
     s32 angle, time;
     delta.x = player->x - own->x;
     out->y = player->y - own->y;

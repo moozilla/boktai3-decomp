@@ -12,9 +12,10 @@ void Player_InitDualAnimations(struct Player *p)
     if (source) {
         *((struct AnimationHeader *)p->animationData) = *source;
         ResourceHeader_Relocate(p->animationData, source);
-        AnimSprite_InitLinked(&p->animation, p->animationData, 0, 0x9000, 2, 0, 60, &p->position);
+        AnimSprite_InitLinked(&p->animation, p->animationData, 0, 0x9000, 2, 0, 60,
+                              &p->body.position);
         AnimSprite_InitLinked(&p->secondaryAnimation, p->animationData, 0, 0x1001, 2, 0, 60,
-                              &p->position);
+                              &p->body.position);
         if (Script_SeekToKeyword('d'))
             p->facing = Script_GetValue();
         else

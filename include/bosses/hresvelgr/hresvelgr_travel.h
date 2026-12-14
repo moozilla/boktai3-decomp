@@ -163,7 +163,7 @@ struct HresvelgrTravelActor {
     u8 pad332[2];
     s16 turn; /* 0x334: signed heading change of the turning charge, chosen on contact. */
     u16 burstCount;
-    struct SceneVec shotOffsets[4];
+    struct ContactPosition shotOffsets[4];
     /* 0x358: script keyword 'a' first three values (default 50, 80, 60): the attack
      * collider's power, knockback power and invincibility frames
      * (Hresvelgr_InitializeCollider, Collider_SetAttackProperties). */
@@ -193,7 +193,7 @@ struct HresvelgrTravelActor {
      * arrival radius of Hresvelgr_UpdateTravel. */
     u16 travelSpeed;
     struct ContactPosition bodyOffset;    /* 0x38C */
-    struct SceneVec bodyRotation;         /* 0x394 */
+    struct ContactPosition bodyRotation;  /* 0x394 */
     struct ContactPosition target;        /* 0x39C */
     struct ContactPosition delta;         /* 0x3A4: applied to velocity by the motion phases. */
     struct ContactPosition savedPosition; /* 0x3AC */
@@ -223,7 +223,7 @@ static inline void Hresvelgr_ClearPendingHits(struct HresvelgrTravelActor *actor
     actor->lowerBodyHitFlags = 0;
 }
 
-static inline void Hresvelgr_SetTravelVector(struct SceneVec *vector, s32 x, s32 y, s32 z)
+static inline void Hresvelgr_SetTravelVector(struct ContactPosition *vector, s32 x, s32 y, s32 z)
 {
     vector->x = x;
     vector->y = y;

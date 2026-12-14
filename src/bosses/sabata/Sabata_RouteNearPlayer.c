@@ -28,7 +28,7 @@ s32 Sabata_RouteNearPlayer(struct Sabata *sabata)
     struct ContactPosition base;
     s32 i, n;
     struct Sabata *self = sabata;
-    base = *(struct ContactPosition *)&gPlayers[0]->position;
+    base = gPlayers[0]->body.position;
     SetVec(&candidates[0], 0x100, 0, 0x100);
     SetVec(&candidates[1], 0x100, 0, -0x100);
     SetVec(&candidates[2], -0x100, 0, 0x100);

@@ -49,13 +49,13 @@ static inline void SelectContactTarget(struct ContactCollider *source, void *obj
         SceneActorChase_TrackPlayer(actor);
         flagged = 1;
     } else if (owners & 2) {
-        actor->base.tracking.target = &((struct PlayerSceneBody *)gPlayers[1])->scene.target;
+        actor->base.tracking.target = (struct SceneActorChaseTarget *)&gPlayers[1]->body;
         flagged = 1;
     } else if (owners & 4) {
-        actor->base.tracking.target = &((struct PlayerSceneBody *)gPlayers[2])->scene.target;
+        actor->base.tracking.target = (struct SceneActorChaseTarget *)&gPlayers[2]->body;
         flagged = 1;
     } else if (owners & 8) {
-        actor->base.tracking.target = &((struct PlayerSceneBody *)gPlayers[3])->scene.target;
+        actor->base.tracking.target = (struct SceneActorChaseTarget *)&gPlayers[3]->body;
         flagged = 1;
     } else if (owners & 0x10) {
         actor->base.tracking.target = 0;

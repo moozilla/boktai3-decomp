@@ -29,7 +29,7 @@ static inline s32 Hresvelgr_RandomTravelAngle(const struct HresvelgrTravelActor 
     return base + offset;
 }
 
-static inline void Hresvelgr_OffsetTravelTarget(struct SceneVec *target,
+static inline void Hresvelgr_OffsetTravelTarget(struct ContactPosition *target,
                                                 const struct ContactPosition *player)
 {
     target->x += player->x;
@@ -38,8 +38,8 @@ static inline void Hresvelgr_OffsetTravelTarget(struct SceneVec *target,
 }
 
 static inline void Hresvelgr_SetVolleyOrigin(struct ContactPosition *out,
-                                             const struct SceneVec *position,
-                                             const struct SceneVec *offset)
+                                             const struct ContactPosition *position,
+                                             const struct ContactPosition *offset)
 {
     out->x = position->x + offset->x;
     out->y = position->y + offset->y;

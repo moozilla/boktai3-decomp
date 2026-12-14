@@ -2,15 +2,17 @@
 
 /* Copy the selected player palette and complete the capture position request. */
 void Vanargand_SetPendingCue(void *, u16);
-s32 Player_ApplyPositionRequest(struct Player *, struct ContactPosition *, s32, u32, s32, s32, s32, u32);
-static inline void Vanargand_SetCapturePosition(struct SceneVec *out, s32 x, s32 y, s32 z)
+s32 Player_ApplyPositionRequest(struct Player *, struct ContactPosition *, s32, u32, s32, s32, s32,
+                                u32);
+static inline void Vanargand_SetCapturePosition(struct ContactPosition *out, s32 x, s32 y, s32 z)
 {
     out->x = x;
     out->y = y;
     out->z = z;
 }
 
-static inline void AddPosition(struct SceneVec *out, const struct ContactPosition *a, struct SceneVec *b)
+static inline void AddPosition(struct ContactPosition *out, const struct ContactPosition *a,
+                               struct ContactPosition *b)
 {
     out->x = b->x + a->x;
     out->y = b->y + a->y;
@@ -29,7 +31,7 @@ static inline bool32 Vanargand_TakeCaptureRequest(struct VanargandPairAttack *ac
 void Vanargand_UpdateReleasePlayer(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *q = p;
-    struct SceneVec position;
+    struct ContactPosition position;
     VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_INVULNERABLE);
     Vanargand_SetPendingCue(p, 0);
     if (Vanargand_TakeCaptureRequest(p)) {

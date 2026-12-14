@@ -10,7 +10,7 @@ s32 PlayerContact_ApplySyntheticContact(struct Player *p, s32 a, s32 b, s32 dire
     struct ContactCollider collider;
     void *target;
     s32 timer;
-    if (p->kind == 1) {
+    if (p->kind == PLAYER_KIND_CONTROLLED) {
         target = &p->collider;
         timer = p->positionResetValue;
         if (timer > 0)

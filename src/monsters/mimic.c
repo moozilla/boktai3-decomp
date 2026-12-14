@@ -525,7 +525,7 @@ u8 SceneActor_FindNearbyActivePlayer(struct ChaseActor *actor)
         u32 indexOffset = i << 2;
         struct Player *player = *cursor;
         if (player && !(*(u32 *)((u32)gPlayerSlotStatus + indexOffset) & excluded)) {
-            struct SceneVec *source = &player->position;
+            struct ContactPosition *source = &player->body.position;
             s32 x;
             s16 deltaZ;
             delta->x = (u16)source->x - (u16)position->x;
@@ -673,7 +673,7 @@ s32 SceneActor_AcquireCollisionTarget(struct ChaseActor *actor)
         if (SceneActor_IsCollisionTargetUnavailable(actor))
             return 0;
     } else {
-        d = actor->base.body.position.y - gPlayers[0]->position.y;
+        d = actor->base.body.position.y - gPlayers[0]->body.position.y;
         if (d < 0)
             d = -d;
         if (d > 0x200)

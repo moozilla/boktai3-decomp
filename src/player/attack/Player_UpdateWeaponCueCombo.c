@@ -21,7 +21,7 @@ s32 Player_UpdateStatThreshold(void *);
 s32 Player_IsActionCueReady(void *);
 s32 Player_HasWeaponComboEntry(void *);
 void Player_UpdateAttackColliderMotion(void *, s32);
-void ActorSequence_Begin(void *, u32, u32);
+void Player_EnterState(void *, u32, u32);
 static inline void InvalidatePreviousAnimation(struct Player *p)
 {
     s16 *field = &p->statModifierContext.previousAnimation;
@@ -36,16 +36,16 @@ void Player_UpdateWeaponCueCombo(struct Player *p)
     s32 forced = 0;
     ActionRecord_CopyFromEntry(p->statModifierContext.actionEntry, &info);
     record = &gWeaponCueRecords[info.cueIndex];
-    Player_AddControlFlags(p, 0x100);
-    switch (p->tetherPhase) {
+    Player_AddControlFlags(p, PLAYER_CONTROL_SHOW_ACTION_DISPLAY);
+    switch (p->statePhase) {
         case 0: {
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 Player_SelectActionVariant(p);
             if (Player_SetAnimation(p, Player_SelectActionCue(p), record->speed, 2)) {
                 p->actionResetCounter = 0;
                 Player_SetActionPhase(p, 1);
             }
-            p->tetherFrame++;
+            p->stateFrame++;
             FrameDisplay_UpdateSprite(p->actionDisplay);
             break;
         }
@@ -53,37 +53,37 @@ void Player_UpdateWeaponCueCombo(struct Player *p)
         case 1:
             Player_UpdateAttackFacing(p);
             Player_SetAnimation(p, Player_SelectActionCue(p), record->speed, 2);
-            if (!(p->inputKeys->held & 2)) {
+            if (!(p->inputKeys->held & B_BUTTON)) {
                 Player_InitializeActionContact(p);
                 Player_SetActionPhase(p, 2);
             } else
-                p->tetherFrame++;
+                p->stateFrame++;
             break;
 
         case 2:
             phase = &record->phases[p->actionResetCounter];
             Player_SetAnimation(p, Player_SelectActionCue(p), record->speed, 2);
-            if (++p->tetherFrame > phase->delay) {
+            if (++p->stateFrame > phase->delay) {
                 InvalidatePreviousAnimation(p);
                 Player_SetActionPhase(p, 3);
             }
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             p->statModifierContext.contactTimer = 0;
             break;
 
         case 3: {
             phase = &record->phases[p->actionResetCounter];
-            if (!p->tetherFrame) {
+            if (!p->stateFrame) {
                 s32 cost = Player_UpdateStatThreshold(p);
                 if (p->energy <= cost)
                     p->energy = 0;
                 else
                     p->energy -= cost;
             }
-            p->tetherFrame++;
+            p->stateFrame++;
             p->statModifierContext.contactParameter = 10;
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (phase->forced)
                 forced = 1;
@@ -102,23 +102,23 @@ void Player_UpdateWeaponCueCombo(struct Player *p)
 
         case 4:
             phase = &record->phases[p->actionResetCounter];
-            p->tetherFrame++;
+            p->stateFrame++;
             Player_SetAnimation(p, Player_SelectActionCue(p), phase->speed, 2);
-            if (p->tetherFrame > phase->releaseDuration)
+            if (p->stateFrame > phase->releaseDuration)
                 Player_SetActionPhase(p, 5);
             break;
 
         case 5:
             p->statModifierContext.bufferedAttack = 0;
             if (Player_SetAnimation(p, Player_SelectActionCue(p), record->speed, 2) ||
-                p->tetherFrame > 30) {
-                ActorSequence_Begin(p, 0, 0);
+                p->stateFrame > 30) {
+                Player_EnterState(p, 0, 0);
                 p->actionResetCounter = 0;
             }
             break;
 
         default:
-            ActorSequence_Begin(p, 0, 0);
+            Player_EnterState(p, 0, 0);
             break;
     }
 }

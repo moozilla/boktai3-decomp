@@ -9,9 +9,10 @@
 #include "engine/math/scene_vec.h"
 #include "player/cutscene/player_cue_sequence.h"
 void MotionTrack_Update(void *);
-struct SceneVec *Player_GetEffectivePosition(u32);
+struct ContactPosition *Player_GetEffectivePosition(u32);
 void OrbitMotion_BeginDistanceWave(void *, const void *, const void *, u32, u32);
-static inline void Difference(struct SceneVec *out, struct SceneVec *a, struct SceneVec *b)
+static inline void Difference(struct ContactPosition *out, struct ContactPosition *a,
+                              struct ContactPosition *b)
 {
     out->x = (u16)a->x - (u16)b->x;
     out->y = (u16)a->y - (u16)b->y;
@@ -27,7 +28,7 @@ static inline u8 MotionEnded(struct PairedSceneHalf *p)
 void VanargandCombat_UpdateFlankingStrike(struct VanargandAttackPair *boss,
                                           struct PairedSceneHalf *p)
 {
-    struct SceneVec target;
+    struct ContactPosition target;
     u8 *enter;
     u32 mask = 8;
     p->actionFlags |= mask;
@@ -43,7 +44,7 @@ void VanargandCombat_UpdateFlankingStrike(struct VanargandAttackPair *boss,
             if (entered) {
                 p->actionEntered = 0;
                 Difference(&target, Player_GetEffectivePosition(0),
-                           (struct SceneVec *)p->origin);
+                           (struct ContactPosition *)p->origin);
                 if (p->mode == 1) {
                     target.x += 512;
                     target.z -= 512;

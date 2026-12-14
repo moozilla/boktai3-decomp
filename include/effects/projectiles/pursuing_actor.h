@@ -13,7 +13,7 @@ struct PursuingActorSprite {
     void *resource;
     u16 frame;
     u8 unknown12[0xA];
-    struct SceneVec position;
+    struct ContactPosition position;
     u8 unknown24[8];
 };
 struct PursuingActorTrail {
@@ -30,12 +30,12 @@ struct PursuingActor {
     void *graphics;
     u16 frame;
     u8 unknown12[0xA];
-    struct SceneVec position;
+    struct ContactPosition position;
     u8 unknown24[8];
     struct DisplaySequenceState sequence;
     struct PursuingActorTrail trail[2];
     struct ContactCollider primary, secondary;
-    struct SceneVec velocity;
+    struct ContactPosition velocity;
     u8 initialHeading, heading, turnTimer, turnSpeed;
     u16 speed;
     u8 trailIndex, trailPeriod;

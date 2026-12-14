@@ -15,7 +15,7 @@ s32 ActorAttachment_Initialize(struct SpiralTrailTask *p, struct Player *parent,
     } else {
         p->offset = *offset;
     }
-    p->parentMode = p->parent->tetherMode;
+    p->parentMode = p->parent->state;
     p->emissionLimit = a;
     p->fadeLimit = b;
     p->mode = mode;

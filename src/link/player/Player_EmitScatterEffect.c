@@ -13,7 +13,8 @@ static inline s32 scale(s32 product)
     return product >= 0 ? product >> 12 : -((-product) >> 12);
 }
 
-void Player_EmitScatterEffect(void *task, struct SceneVec *center, u32 yaw, u32 pitch, void *arg)
+void Player_EmitScatterEffect(void *task, struct ContactPosition *center, u32 yaw, u32 pitch,
+                              void *arg)
 {
     struct DirectionalParticleVector pos, vel;
     s32 r, v;

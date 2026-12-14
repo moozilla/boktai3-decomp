@@ -18,28 +18,28 @@ static inline s32 PlayerTether_RoundToQuarter(u8 direction)
 
 static inline u16 PlayerTether_BeginOrbit(struct Player *p, enum PlayerTetherStyle style)
 {
-    if (p->tetherFrame == 0) {
+    if (p->stateFrame == 0) {
         if (style == PLAYER_TETHER_GRAB) {
-            p->targetOrbitAngle = p->facingAngle;
+            p->targetOrbitAngle = p->body.direction;
             Sound_PlaySong(0x4F6);
             Sound_PlaySong(0x576);
         } else {
-            p->targetOrbitAngle = PlayerTether_RoundToQuarter(p->facingAngle);
+            p->targetOrbitAngle = PlayerTether_RoundToQuarter(p->body.direction);
             Sound_PlaySong(0x4FC);
             Sound_PlaySong(0x4FA);
         }
     }
-    return p->tetherFrame;
+    return p->stateFrame;
 }
 
 static inline s32 PlayerTether_ExtendedRadius(const struct Player *p)
 {
-    return (p->tetherFrame + 75) * 2;
+    return (p->stateFrame + 75) * 2;
 }
 
 static inline s32 PlayerTether_PivotRadius(const struct Player *p)
 {
-    return (p->tetherFrame >> 1) + 20;
+    return (p->stateFrame >> 1) + 20;
 }
 
 #endif

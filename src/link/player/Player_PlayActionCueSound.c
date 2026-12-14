@@ -6,7 +6,7 @@
 #include "player/player_slot_status.h"
 u32 Player_IsFlaggedWithoutGlobalModifiers(u32);
 void Player_PlayLocalSong(s32, u32);
-void Player_EmitPositionEffect(struct Player *s, const struct SceneVec *position, s32 height,
+void Player_EmitPositionEffect(struct Player *s, const struct ContactPosition *position, s32 height,
                                u32 variant, const void *effect, u32 flags, u32 song);
 static inline u8 IsModeFive(struct Player *p)
 {
@@ -24,11 +24,11 @@ void Player_PlayActionCueSound(struct Player *p, s32 quiet)
         return;
     if (p && ((p->active && p->sceneMode == 0) || Player_ReadStatusBits(&p->actionFlags, 4)))
         return;
-    if (Player_IsFlaggedWithoutGlobalModifiers(p->movementStatus) && !(p && IsModeFive(p))) {
+    if (Player_IsFlaggedWithoutGlobalModifiers(p->surface.flags) && !(p && IsModeFive(p))) {
         if (p->animation.frameIndex == 0)
-            Player_EmitPositionEffect(p, &p->position, 1, 1, &p->position, 0, 0x194);
+            Player_EmitPositionEffect(p, &p->body.position, 1, 1, &p->body.position, 0, 0x194);
         else
-            Player_EmitPositionEffect(p, &p->position, 1, 1, &p->position, 0, 0x193);
+            Player_EmitPositionEffect(p, &p->body.position, 1, 1, &p->body.position, 0, 0x193);
         return;
     }
     if (quiet)
@@ -38,7 +38,7 @@ void Player_PlayActionCueSound(struct Player *p, s32 quiet)
             Player_PlayLocalSong(p->slot, 0xC8);
         else
             Player_PlayLocalSong(p->slot, 0xC7);
-    } else if (p->tetherStatusFlags || !p->velocityScaleAxis) {
+    } else if (p->tetherStatusFlags || !p->surface.shape) {
         if (p->animation.frameIndex == 0)
             Player_PlayLocalSong(p->slot, 0xCA);
         else

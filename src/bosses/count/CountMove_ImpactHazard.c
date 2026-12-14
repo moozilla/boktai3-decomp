@@ -62,7 +62,7 @@ void CountMove_ImpactHazard(struct StateActor *p, s32 tick)
         Sound_PlaySongChecked(849);
     if ((tick & 15) == 15) {
         struct ContactPosition target = *p->playerPositions[0];
-        s32 angle = (u8)p->players[0]->facingAngle;
+        s32 angle = (u8)p->players[0]->body.direction;
         u16 turn = Impact_Random(gRandomTable) & 15;
         u16 reach = Impact_Random(gRandomTable) & 127;
         struct Pos16 d;

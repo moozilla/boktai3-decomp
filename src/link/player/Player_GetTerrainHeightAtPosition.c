@@ -2,7 +2,8 @@
 #include "engine/math/scene_vec.h"
 #include "scene/terrain/terrain_collision.h"
 
-u32 Player_GetTerrainHeightAtPosition(const struct TerrainCell *cell, const struct SceneVec *pos)
+u32 Player_GetTerrainHeightAtPosition(const struct TerrainCell *cell,
+                                      const struct ContactPosition *pos)
 {
     u32 height = (cell->shapeAndHeight & 0xf) << 8;
 

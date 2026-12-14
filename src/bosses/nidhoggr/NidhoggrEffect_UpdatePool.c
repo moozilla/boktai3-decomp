@@ -6,15 +6,15 @@ struct PanelEffectSlot {
     u8 unknown8[0x64];
 };
 struct PanelMotion {
-    struct SceneVec *anchor;
-    struct SceneVec delta;
+    struct ContactPosition *anchor;
+    struct ContactPosition delta;
     u8 unknown180, tick;
     u8 unknown182[6];
 };
 struct PanelCollisionSlot {
     void *update, *onComplete;
     u8 unknown8[0x38];
-    struct SceneVec position;
+    struct ContactPosition position;
     u8 unknown48[0x84];
     u8 colliderCC[0x54], collider120[0x54];
     struct PanelMotion motion;
@@ -37,7 +37,7 @@ static inline void NidhoggrEffect_InvokeCallback(void *slot, void *callback)
 }
 
 static inline void RefreshCollisionSlots(struct PanelCollisionSlot *large,
-                                         struct SceneVec *position, s32 remaining)
+                                         struct ContactPosition *position, s32 remaining)
 {
     if (!((gSceneEffectPalettePhase ^ remaining) & 1)) {
         Collider_SetPosition(large->colliderCC, position, 0);
@@ -45,10 +45,11 @@ static inline void RefreshCollisionSlots(struct PanelCollisionSlot *large,
         Collider_Refresh(large->colliderCC);
     }
 }
-static inline struct SceneVec *UpdatePosition(struct PanelCollisionSlot *large,
-                                              struct PanelMotion *motion, struct SceneVec *position)
+static inline struct ContactPosition *UpdatePosition(struct PanelCollisionSlot *large,
+                                                     struct PanelMotion *motion,
+                                                     struct ContactPosition *position)
 {
-    struct SceneVec *anchor = motion->anchor;
+    struct ContactPosition *anchor = motion->anchor;
     if (anchor) {
         position->x = anchor->x + motion->delta.x;
         position->y = anchor->y + motion->delta.y;
@@ -68,7 +69,7 @@ void NidhoggrEffect_UpdatePool(struct PanelEffectPool *pool)
     s32 index;
     struct PanelCollisionSlot *large;
     struct PanelMotion *motion;
-    struct SceneVec *position;
+    struct ContactPosition *position;
     u32 stride = sizeof(*large);
     for (; remaining > 0; remaining--, small++, mask <<= 1) {
         NidhoggrEffect_InvokeCallback(small, small->update);
@@ -87,13 +88,13 @@ void NidhoggrEffect_UpdatePool(struct PanelEffectPool *pool)
             s32 bit = (index & 31);
             pool->largeMask[word] &= ~(1 << bit);
         } else {
-            struct SceneVec *updated = UpdatePosition(large, motion, position);
+            struct ContactPosition *updated = UpdatePosition(large, motion, position);
             RefreshCollisionSlots(large, updated, remaining);
             motion->tick++;
         }
         remaining--;
         motion = (struct PanelMotion *)((u8 *)motion + stride);
-        position = (struct SceneVec *)((u8 *)position + stride);
+        position = (struct ContactPosition *)((u8 *)position + stride);
         large = (struct PanelCollisionSlot *)((u8 *)large + stride);
         index++;
     } while (remaining > 0);

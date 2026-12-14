@@ -29,7 +29,7 @@ TABLES = {
     0x0824ED0C: (8, [("x", "h"), ("y", "h"), ("z", "h"), ("pad", "h")],
                  "struct ContactPosition [8]: armor collider bounds by frame (actor_controller_transitions.c)"),
     0x0824F2E4: (8, [("x", "h"), ("y", "h"), ("z", "h"), ("pad", "h")],
-                 "struct SceneVec [8]: Nidhoggr large scene animation row offsets"),
+                 "struct ContactPosition [8]: Nidhoggr large scene animation row offsets"),
     0x0824F504: (8, [("x", "h"), ("y", "h"), ("z", "h"), ("pad", "h")],
                  "struct ContactPosition [8]: Nidhoggr large scene animation positions"),
     0x0824F7A4: (15, [("song", "i")], "s32 [15]: the scenery prop's local song list"),

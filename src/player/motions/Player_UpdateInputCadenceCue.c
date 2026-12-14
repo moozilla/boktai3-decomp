@@ -6,11 +6,11 @@ s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
 void Sound_PlaySong(u32);
 void Player_AddControlFlags(struct Player *, s32);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void Player_UpdateInputCadenceCue(struct Player *p)
 {
     Player_ConsumeStateEntry(p);
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0: {
             s32 i;
             p->facing = 7;
@@ -52,7 +52,7 @@ void Player_UpdateInputCadenceCue(struct Player *p)
             break;
         }
         case 1:
-            if (!p->tetherFrame) {
+            if (!p->stateFrame) {
                 p->facing = 7;
                 p->heading = 0;
                 p->side = 1;
@@ -60,29 +60,29 @@ void Player_UpdateInputCadenceCue(struct Player *p)
                 Sound_PlaySong(0x1AD);
                 p->terrainRecoveryCounter = 0;
             }
-            Player_AddControlFlags(p, 4);
-            if (++p->tetherFrame > 5) {
+            Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SHADOW);
+            if (++p->stateFrame > 5) {
                 Sound_PlaySong(0x1AE);
-                if (p->actionMode == 6)
+                if (p->actionMode == PLAYER_MODE_SABATA)
                     Sound_PlaySong(0x2EC);
                 else
                     Sound_PlaySong(0x304);
-                ActorSequence_Begin(p, 0x25, 2);
+                Player_EnterState(p, 0x25, 2);
             }
             break;
         case 2:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x12), 64, 1);
             p->terrainRecoveryCounter -= 60;
-            Player_AddControlFlags(p, 4);
-            if (++p->tetherFrame > 29) {
-                Player_AddControlFlags(p, 1);
+            Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SHADOW);
+            if (++p->stateFrame > 29) {
+                Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE);
                 p->terrainRecoveryCounter = 1500;
-                ActorSequence_Begin(p, 0x25, 3);
+                Player_EnterState(p, 0x25, 3);
             }
             break;
         case 3:
-            Player_AddControlFlags(p, 5);
-            p->tetherFrame++;
+            Player_AddControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE | PLAYER_CONTROL_HIDE_SHADOW);
+            p->stateFrame++;
             break;
         case 4:
             p->facing = 7;
@@ -90,7 +90,7 @@ void Player_UpdateInputCadenceCue(struct Player *p)
             p->side = 1;
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0), 64, 1);
             p->terrainRecoveryCounter = 0;
-            p->tetherFrame++;
+            p->stateFrame++;
             break;
     }
 }

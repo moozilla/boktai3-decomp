@@ -13,7 +13,7 @@ void Ooze_ReadScriptValueList(void *);
 void Ooze_UpdateAttackDelay(void);
 s32 Ooze_InitializeFromScript(struct Ooze *ooze, void *parent)
 {
-    struct SceneVec position;
+    struct ContactPosition position;
     u32 facing;
     if (Script_SeekToKeyword('p')) {
         ooze->initialPosition.x = Script_GetValue();
@@ -95,7 +95,7 @@ s32 Ooze_InitializeFromScript(struct Ooze *ooze, void *parent)
     if (ooze->delayScript)
         Ooze_ReadScriptValueList(ooze);
     if (ooze->solid) {
-        SceneVec_Copy(&position, (struct SceneVec *)&ooze->sprite.position);
+        SceneVec_Copy(&position, (struct ContactPosition *)&ooze->sprite.position);
         if (ooze->variant == 1) {
             if (!ooze->facing)
                 position.x += 128;

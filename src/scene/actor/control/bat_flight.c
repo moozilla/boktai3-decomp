@@ -2,7 +2,7 @@
 #include "scene/actor/scene_actor_control_helpers.h"
 #include "engine/engine.h"
 #include "player/player.h"
-#include "player/player_scene_body.h"
+#include "player/player.h"
 #include "engine/ram.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
@@ -86,7 +86,7 @@ void Bat_CirclePlayer(struct ChaseActor *actor)
             u32 angle;
             gRandomIndex = (gRandomIndex + 1) & 0x3FF;
             angle = (u8)((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-            target = *(struct ContactPosition *)&gPlayers[0]->position;
+            target = gPlayers[0]->body.position;
             target.x += Math_ShiftTowardZero(gSineTable[angle], 4);
             target.z += Math_ShiftTowardZero(gSineTable[(angle + 64) & 255], 4);
             Bat_StartCurve(actor, &target);
@@ -123,7 +123,7 @@ void Bat_UpdateRetreat(struct ChaseActor *actor)
             struct ContactPosition target;
             gRandomIndex = (gRandomIndex + 1) & 0x3FF;
             angle = (u8)((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-            target = *(struct ContactPosition *)&gPlayers[0]->position;
+            target = gPlayers[0]->body.position;
             target.x += Math_ShiftTowardZero(gSineTable[angle], 3);
             target.z += Math_ShiftTowardZero(gSineTable[(angle + 64) & 255], 3);
             Bat_SetCurveEndpoints(actor, &target);
@@ -133,7 +133,7 @@ void Bat_UpdateRetreat(struct ChaseActor *actor)
     }
     if (bat->waitTimer != 0) {
         if (--bat->waitTimer == 0) {
-            Bat_StartCurve(actor, (const struct ContactPosition *)&gPlayers[0]->position);
+            Bat_StartCurve(actor, &gPlayers[0]->body.position);
             Bat_SetFlags(bat, BAT_FLAG_DIVING);
         }
     } else {
@@ -145,7 +145,7 @@ void Bat_UpdateRetreat(struct ChaseActor *actor)
                 u32 angle;
                 gRandomIndex = (gRandomIndex + 1) & 0x3FF;
                 angle = (u8)((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-                target = *(struct ContactPosition *)&gPlayers[0]->position;
+                target = gPlayers[0]->body.position;
                 target.x += Math_ShiftTowardZero(gSineTable[angle], 3);
                 target.z += Math_ShiftTowardZero(gSineTable[(angle + 64) & 255], 3);
                 Bat_SetCurveEndpoints(actor, &target);
@@ -349,7 +349,7 @@ void SceneActor_UpdateActiveCallbacks(u8 *);
 
 u32 Bat_Update(struct RoomActor *p)
 {
-    p->tracking.target = &((struct PlayerSceneBody *)gPlayers[0])->scene.target;
+    p->tracking.target = (struct SceneActorChaseTarget *)&gPlayers[0]->body;
     SceneActor_UpdateActiveCallbacks((void *)p);
     return 0;
 }

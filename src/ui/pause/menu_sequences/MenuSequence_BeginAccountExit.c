@@ -17,7 +17,7 @@ void MenuSequence_BeginAccountExit(struct SceneHudState *p)
     p->accountAnimation.position.y = 32;
     Anim_SetKeyframes(&p->accountAnimation, &p->accountResource, 6, 2, 0);
     p->accountChoices[0].flags &= ~1;
-    if (p->actionOwner->actionMode != 6)
+    if (p->actionOwner->actionMode != PLAYER_MODE_SABATA)
         p->accountChoices[1].flags &= ~1;
     p->accountCursor.flags &= ~1;
     Sound_PlaySong(0x2C1);

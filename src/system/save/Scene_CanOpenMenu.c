@@ -10,7 +10,7 @@ u8 Scene_CanOpenMenu(void)
         if (PlayerSlot_ReadStatus(0, 1) && (u8)(player->actionMode - 3) > 2 &&
             !Player_ReadStatusBits(&player->statusFlags, 0x100000) &&
             (!player->active || (u16)(player->sceneMode - 5) > 1)) {
-            u8 mode = player->tetherMode;
+            u8 mode = player->state;
             u8 allowed = 1;
 
             if (mode > 1 && mode != 7)

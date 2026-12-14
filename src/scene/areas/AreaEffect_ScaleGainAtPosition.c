@@ -2,9 +2,9 @@
 #include "global.h"
 #include "system/game_state/game_state.h"
 #include "scene/areas/area_effect.h"
-s32 AreaEffect_FindContainingEntry(struct SceneVec *);
+s32 AreaEffect_FindContainingEntry(struct ContactPosition *);
 s32 AreaEffect_ScaleResourceGain(s32);
-s32 AreaEffect_ScaleGainAtPosition(struct SceneVec *position, s32 amount)
+s32 AreaEffect_ScaleGainAtPosition(struct ContactPosition *position, s32 amount)
 {
     if (gGameState->sunLevel == 0)
         return 0;

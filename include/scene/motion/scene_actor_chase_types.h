@@ -19,8 +19,8 @@ struct SceneActorChasePlayerCell {
 };
 
 /* The head of struct Player as the monster units read it: target is the scene body at 0x24
- * (struct PlayerSceneBody.scene.target) and cell is Player.followTarget. Scene code uses
- * PlayerSceneBody and Player directly; this view stays for src/monsters/. */
+ * (Player.body, read through the chase-target prefix) and cell is Player.body.movementProbe.
+ * Scene code uses struct Player directly; this view stays for src/monsters/. */
 struct SceneActorChasePlayer {
     u8 unknown0[0x20];
     u32 flags;

@@ -14,7 +14,7 @@ s32 Player_OnDestroy(struct Player *p)
     Anim_Remove(&p->animation);
     Sprite_Remove(&p->secondaryDrawFlags);
     Collider_Remove(&p->collider);
-    SceneBody_Unregister(&p->positionalEffectGroup);
+    SceneBody_Unregister(&p->body);
     LinkPlayer_RemoveAuxiliaryResources(p);
     Player_StopLocalActionSounds(p);
     gPlayers[p->slot] = NULL;

@@ -6,7 +6,7 @@
 #include "player/player.h"
 // confidence=low: charge phases and orbiting attack collider identify a spinning attack.
 extern s16 gSineTable[];
-void Player_SetTetherMode(void *, u32, u32);
+void Player_SetState(void *, u32, u32);
 u32 ActorVariant_GetTableValue(u32, u32);
 u32 Player_SetAnimationIndex(void *, u32, u32);
 u32 Player_UpdateFacingFromInputHistory(void *);
@@ -36,7 +36,7 @@ void Player_SetDirectionalVelocity(void *, u32);
 void Player_UpdateFacingSide(void *);
 void DirectionalSpriteEffect_PlaceOppositeAngle(void *, u32, void *);
 void Player_SpawnSelectedAttackProjectile(void *);
-void ActorSequence_Begin(void *, u32, u32);
+void Player_EnterState(void *, u32, u32);
 void Sound_PlaySong(u32);
 // confidence=low: charge stages precede the selected weapon's orbiting spin collider.
 /* Charge tiers while B is held, the shot, and the released spin. */
@@ -56,7 +56,7 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
 {
     if (Player_ConsumeStateEntry(p))
         Player_SetActionPhase(p, SPIN_ATTACK_READY);
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case SPIN_ATTACK_READY:
             if (Player_SetAnimation(
                     p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_READY), 0x40,
@@ -66,12 +66,12 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
             }
             break;
         case SPIN_ATTACK_RAISE:
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 Sound_PlaySong(SOUND_PLAYER_CHARGE_START);
             Player_UpdateAttackFacing(p);
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 0x40, 1);
-            if (++p->tetherFrame > 6) {
+            if (++p->stateFrame > 6) {
                 p->statModifierContext.chargeTier = 0;
                 if (p->energy > 4) {
                     if (!(p->inputKeys->held & B_BUTTON)) {
@@ -86,12 +86,12 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
             Player_UpdateAttackFacing(p);
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 0x40, 1);
-            if (p->tetherFrame == 6)
+            if (p->stateFrame == 6)
                 Sound_PlaySong(SOUND_PLAYER_CHARGE_BUILD);
             if (!(p->inputKeys->held & B_BUTTON)) {
                 Player_SpawnSelectedAttackProjectile(p);
                 Player_SetActionPhase(p, SPIN_ATTACK_SHOOT);
-            } else if (++p->tetherFrame >= p->statModifierContext.chargeDuration) {
+            } else if (++p->stateFrame >= p->statModifierContext.chargeDuration) {
                 p->statModifierContext.chargeTier = 1;
                 p->actionEighteenParameter = PLAYER_CHARGE_FLASH_PALETTE;
                 p->actionEighteenDuration = 0x24;
@@ -113,7 +113,7 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
                                              0x10, 2, 20);
                 Player_SpawnSelectedAttackProjectile(p);
                 Player_SetActionPhase(p, SPIN_ATTACK_SPIN);
-            } else if (++p->tetherFrame >= p->statModifierContext.chargeDuration) {
+            } else if (++p->stateFrame >= p->statModifierContext.chargeDuration) {
                 p->statModifierContext.chargeTier = 2;
                 p->actionEighteenParameter = PLAYER_CHARGE_FLASH_PALETTE;
                 p->actionEighteenDuration = 0x24;
@@ -141,7 +141,7 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_FIRE), 0x40, 1);
             if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
-            if (++p->tetherFrame > 4)
+            if (++p->stateFrame > 4)
                 Player_SetActionPhase(p, SPIN_ATTACK_SHOOT_RECOVER);
             break;
         case SPIN_ATTACK_SHOOT_RECOVER:
@@ -151,8 +151,8 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.bufferedAttack = 0;
-                p->tetherPhase = SPIN_ATTACK_RAISE;
-            } else if (++p->tetherFrame > 14) {
+                p->statePhase = SPIN_ATTACK_RAISE;
+            } else if (++p->stateFrame > 14) {
                 p->statModifierContext.bufferedAttack = 0;
                 Player_SetActionPhase(p, SPIN_ATTACK_END);
             }
@@ -160,8 +160,8 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
         case SPIN_ATTACK_END:
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_READY), 0x40, 1);
-            if (++p->tetherFrame > 4)
-                ActorSequence_Begin(p, 0, 0);
+            if (++p->stateFrame > 4)
+                Player_EnterState(p, 0, 0);
             break;
         case SPIN_ATTACK_SPIN: {
             struct ContactPosition offset, size;
@@ -170,20 +170,19 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
             p->cameraInputProcessed = 0;
             if (Player_UpdateAttackFacing(p))
                 Player_SetDirectionalVelocity(p, 6);
-            if (!(p->tetherFrame & 3)) {
+            if (!(p->stateFrame & 3)) {
                 offset.x = 0;
                 offset.y = 0;
                 offset.z = 0;
                 size.x = 32;
                 size.y = 0;
                 size.z = 32;
-                SceneParticleBurst_CreateWithPause((const struct ContactPosition *)&p->position,
-                                                   &offset, &size, 1, 2, 4);
+                SceneParticleBurst_CreateWithPause(&p->body.position, &offset, &size, 1, 2, 4);
             }
             p->statModifierContext.contactTimer = (p->statModifierContext.contactTimer + 16) & 255;
             DirectionalSpriteEffect_PlaceOppositeAngle(p, p->statModifierContext.contactTimer,
-                                                       &p->position);
-            pos = *(struct ContactPosition *)&p->position;
+                                                       &p->body.position);
+            pos = p->body.position;
             angle = (0x1A0 - p->statModifierContext.contactTimer) & 255;
             pos.x += scale(170 * gSineTable[(angle + 64) & 255]);
             pos.y += 230;
@@ -195,9 +194,9 @@ void Player_UpdateSelectedSpinAttack(struct Player *p)
             Player_UpdateFacingSide(p);
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_FIRE), 0x40, 1);
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 Sound_PlaySong(SOUND_PLAYER_SPIN_ATTACK_SPIN);
-            if (++p->tetherFrame >= (p->statModifierContext.chargeTier << 5)) {
+            if (++p->stateFrame >= (p->statModifierContext.chargeTier << 5)) {
                 Player_SetActionPhase(p, SPIN_ATTACK_SHOOT_RECOVER);
             }
             break;

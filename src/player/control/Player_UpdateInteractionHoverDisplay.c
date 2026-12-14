@@ -25,9 +25,9 @@ static inline s32 hoverTarget(void)
 void Player_UpdateInteractionHoverDisplay(struct Player *p)
 {
     Player_ClampInteractionVelocity(p);
-    Obj_StepPosition(&p->positionalEffectGroup);
-    Actor_EmitTowardNearbyActors(&p->positionalEffectGroup);
-    if (p->tetherMode <= 1) {
+    Obj_StepPosition(&p->body);
+    Actor_EmitTowardNearbyActors(&p->body);
+    if (p->state <= 1) {
         if (!p->colliderHeightRetargetTimer) {
             p->colliderHeightTarget = hoverTarget();
             p->colliderHeightRetargetTimer = 16;
@@ -40,22 +40,23 @@ void Player_UpdateInteractionHoverDisplay(struct Player *p)
         else
             p->colliderHeightOffset = p->colliderHeightTarget;
     }
-    p->colliderPosition.y = p->position.y + p->colliderHeightOffset + p->terrainRecoveryCounter;
-    if (Player_GetControlFlags(p, 8))
+    p->colliderPosition.y =
+        p->body.position.y + p->colliderHeightOffset + p->terrainRecoveryCounter;
+    if (Player_GetControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER))
         p->collider.flags |= 4;
     else {
         p->collider.flags &= ~4;
-        Collider_SetPosition(&p->collider, &p->position, 0);
+        Collider_SetPosition(&p->collider, &p->body.position, 0);
     }
-    if (Player_GetControlFlags(p, 1))
+    if (Player_GetControlFlags(p, PLAYER_CONTROL_HIDE_SPRITE))
         p->secondaryDrawFlags |= 1;
     else
         p->secondaryDrawFlags &= ~1;
-    if (Player_GetControlFlags(p, 0x40))
+    if (Player_GetControlFlags(p, PLAYER_CONTROL_SHOW_SECONDARY))
         p->animation.flags &= ~1;
     else
         p->animation.flags |= 1;
-    if (Player_GetControlFlags(p, 4))
+    if (Player_GetControlFlags(p, PLAYER_CONTROL_HIDE_SHADOW))
         ActorShadow_Disable(p->shadow);
     else
         ActorShadow_Enable(p->shadow);

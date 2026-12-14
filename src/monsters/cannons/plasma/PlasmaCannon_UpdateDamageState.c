@@ -102,12 +102,12 @@ s32 PlasmaCannon_UpdateDamageState(struct OrangeSpineActor *p)
                                    p->collider.costFlags == 4, p->hudTime);
         }
         if (p->health <= 0) {
-            struct SceneVec center, smoke;
+            struct ContactPosition center, smoke;
             struct ContactPackedVector velocity, spread;
             p->defeated = 1;
             p->collider.responseValue = 0;
             {
-                struct SceneVec *centerPosition = &center;
+                struct ContactPosition *centerPosition = &center;
                 *centerPosition = p->sprite.coordinates.position;
                 centerPosition->y += 128;
             }
@@ -120,7 +120,7 @@ s32 PlasmaCannon_UpdateDamageState(struct OrangeSpineActor *p)
             ImpactParticleGroup_SpawnBouncing(PlasmaCannon_RandomBurstCount(gRandomTable), 13,
                                               &center, &velocity, &spread, 15, 15);
             {
-                struct SceneVec *smokePosition = &smoke;
+                struct ContactPosition *smokePosition = &smoke;
                 *smokePosition = p->sprite.coordinates.position;
                 smokePosition->y += 128;
             }

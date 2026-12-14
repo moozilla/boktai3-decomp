@@ -219,7 +219,8 @@ void LootDepositFeedback_CheckPlayerRange(struct CallbackPoolEntry *actor)
     struct ContactPosition delta;
     s32 distance;
     if (!LootDepositPool_TestStatusFlags(actor, 1)) {
-        LootDepositCallbackPool_Subtract(&delta, &actor->sprite.position, &gPlayers[0]->position);
+        LootDepositCallbackPool_Subtract(&delta, &actor->sprite.position,
+                                         &gPlayers[0]->body.position);
         distance = delta.x * delta.x + delta.z * delta.z;
         actor->distanceSquared = distance;
         if (actor->distanceSquared < actor->triggerDistanceSquared) {
@@ -233,7 +234,7 @@ void LootDepositFeedback_CheckPlayerRange(struct CallbackPoolEntry *actor)
 u8 LootDepositFeedback_IsPlayerInsideOriginRange(struct CallbackPoolEntry *actor)
 {
     struct ContactPosition delta;
-    LootDepositCallbackPool_Subtract(&delta, &actor->savedPosition, &gPlayers[0]->position);
+    LootDepositCallbackPool_Subtract(&delta, &actor->savedPosition, &gPlayers[0]->body.position);
     actor->previousDistanceSquared = actor->distanceSquared;
     actor->distanceSquared = delta.x * delta.x + delta.z * delta.z;
     if (actor->distanceSquared < actor->triggerDistanceSquared)

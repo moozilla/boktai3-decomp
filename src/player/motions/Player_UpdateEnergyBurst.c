@@ -4,12 +4,13 @@
 // confidence=low: energy-gated action creates ActorBurst and sets the shared burst latch.
 u32 Player_ConsumeStateEntry(struct Player *);
 s32 Player_HasRequiredEnergy(struct Player *, s32);
-void ActorSequence_Begin(struct Player *, s32, s32);
+void Player_EnterState(struct Player *, s32, s32);
 void Sound_PlaySong(u32);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(struct Player *, s32, s32, s32);
 void Player_UpdateFacingSide(struct Player *);
-void ActionFlashBurst_Create(struct Player *, struct SceneVec *, struct SceneVec *, s32, u32);
+void ActionFlashBurst_Create(struct Player *, struct ContactPosition *, struct ContactPosition *,
+                             s32, u32);
 void Player_UpdateEnergyBurst(struct Player *p)
 {
     if (Player_ConsumeStateEntry(p)) {
@@ -18,15 +19,15 @@ void Player_UpdateEnergyBurst(struct Player *p)
             p->actionEighteenEnabled = 1;
         else
             p->actionEighteenEnabled = 0;
-        ActorSequence_Begin(p, 9, 0);
+        Player_EnterState(p, 9, 0);
     }
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             if ((u8)(p->facing - 2) <= 4) {
                 p->facing = 4;
                 p->heading = 4;
                 p->side = 0;
-                p->actionOrigin = p->position;
+                p->actionOrigin = p->body.position;
                 p->actionOrigin.x -= 20;
                 p->actionOrigin.y += 330;
                 p->actionOrigin.z += 60;
@@ -34,7 +35,7 @@ void Player_UpdateEnergyBurst(struct Player *p)
                 p->facing = 0;
                 p->heading = 0;
                 p->side = 0;
-                p->actionOrigin = p->position;
+                p->actionOrigin = p->body.position;
                 p->actionOrigin.x += 20;
                 p->actionOrigin.y += 330;
                 p->actionOrigin.z -= 20;
@@ -48,9 +49,10 @@ void Player_UpdateEnergyBurst(struct Player *p)
                 Sound_PlaySong(0x2E4);
                 p->actionEighteenParameter = 0x16F;
                 p->actionEighteenDuration = 2;
-                ActionFlashBurst_Create(p, &p->position, &p->actionOrigin, 1, p->burstParameter);
+                ActionFlashBurst_Create(p, &p->body.position, &p->actionOrigin, 1,
+                                        p->burstParameter);
             }
-            ActorSequence_Begin(p, 9, 1);
+            Player_EnterState(p, 9, 1);
             break;
         case 1:
             if (p->actionEighteenEnabled) {
@@ -58,12 +60,12 @@ void Player_UpdateEnergyBurst(struct Player *p)
                 if ((p->actionEighteenDuration += 3) > 32)
                     p->actionEighteenDuration = 32;
             }
-            p->resetValue6FC = 15;
+            p->effectOffsetZ = 15;
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 8), 64, 1)) {
                 Sound_PlaySong(0xCB);
                 if (p->actionEighteenEnabled && !p->burstParameter)
                     gPlayerSolarActionPending = 1;
-                ActorSequence_Begin(p, 9, 2);
+                Player_EnterState(p, 9, 2);
             }
             break;
         case 2:
@@ -71,18 +73,18 @@ void Player_UpdateEnergyBurst(struct Player *p)
                 p->actionEighteenParameter = 0x16F;
                 if ((p->actionEighteenDuration += 3) > 32)
                     p->actionEighteenDuration = 32;
-            } else if (!p->tetherFrame)
+            } else if (!p->stateFrame)
                 Sound_PlaySong(0x192);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 10), 64, 1);
-            p->resetValue6FC = 30;
-            if (++p->tetherFrame > 23)
-                ActorSequence_Begin(p, 9, 3);
+            p->effectOffsetZ = 30;
+            if (++p->stateFrame > 23)
+                Player_EnterState(p, 9, 3);
             break;
         case 3:
-            p->resetValue6FC = 15;
+            p->effectOffsetZ = 15;
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 11), 64, 1)) {
                 Player_UpdateFacingSide(p);
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             }
             break;
     }

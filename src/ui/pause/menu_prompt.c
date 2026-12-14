@@ -266,7 +266,7 @@ void MenuPrompt_BeginAccountMenu(struct SceneHudState *p)
     p->accountAnimation.position.y = 32;
     Anim_SetKeyframes(&p->accountAnimation, &p->accountResource, 7, 2, 0);
     p->accountChoices[0].flags &= ~1;
-    if (p->actionOwner->actionMode != 6)
+    if (p->actionOwner->actionMode != PLAYER_MODE_SABATA)
         p->accountChoices[1].flags &= ~1;
     p->accountCursor.flags &= ~1;
     Anim_LoadKeyframe(&p->accountCursor, &p->accountResource, 0x1D, 1);

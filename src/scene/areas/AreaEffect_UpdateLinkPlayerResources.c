@@ -28,7 +28,7 @@ void AreaEffect_UpdateLinkPlayerResources(struct AreaEffectManager *manager)
         if (player && player->kind == 1) {
             u32 mode = AreaEffect_GetPlayerMode(player);
             s32 amount;
-            if (player->actionMode == 6) {
+            if (player->actionMode == PLAYER_MODE_SABATA) {
                 if (mode == 2)
                     manager->resourceFractions[i] += 40;
                 else if (mode == 0)

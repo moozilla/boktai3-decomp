@@ -16,9 +16,9 @@ void LevelAdvanceDisplay_StartParticle(struct LevelAdvanceParticle *particle)
     z = (((s32)ParticleRandom_ReadDirectSample(gRandomTable) >> 3) & 127) - 63;
     particle->offsetZ = z;
 
-    particle->sprite.position.x = gPlayers[0]->position.x + x;
-    particle->sprite.position.y = gPlayers[0]->position.y + y;
-    particle->sprite.position.z = gPlayers[0]->position.z + z;
+    particle->sprite.position.x = gPlayers[0]->body.position.x + x;
+    particle->sprite.position.y = gPlayers[0]->body.position.y + y;
+    particle->sprite.position.z = gPlayers[0]->body.position.z + z;
 
     particle->velocityX = 0;
     particle->velocityY = (ParticleRandom_ReadDirectSample(gRandomTable) & 7) + 12;

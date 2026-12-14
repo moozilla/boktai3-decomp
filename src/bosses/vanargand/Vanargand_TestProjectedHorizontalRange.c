@@ -14,7 +14,7 @@ static inline s32 Scale(s32 v)
     return r;
 }
 
-static inline void Project(struct SceneVec *out, struct SceneVec *p)
+static inline void Project(struct ContactPosition *out, struct ContactPosition *p)
 {
     s32 x = p->x;
     s32 z = p->z;
@@ -28,7 +28,7 @@ static inline void Project(struct SceneVec *out, struct SceneVec *p)
 
 u32 Vanargand_TestProjectedHorizontalRange(struct VanargandPairAttack *boss)
 {
-    struct SceneVec origin, target;
+    struct ContactPosition origin, target;
 
     Project(&origin, &boss->base.body.position);
     Project(&target, *(&boss->base.playerPositions[0]));

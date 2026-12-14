@@ -51,9 +51,9 @@ s32 Player_InitializeFromScript(struct Player *p, s32 slot)
     Player_InitEffects(p);
     Player_RegisterSceneMessageReceiver(p);
     Player_InitEventProcedureFromScript(p);
-    gPlayers[p->movementRequestBlocked] = p;
+    gPlayers[p->body.mode] = p;
     gPlayerCount++;
-    if (!p->movementRequestBlocked) {
+    if (!p->body.mode) {
         Player_SaveStateSnapshot(p);
         SceneHud_RefreshControls();
     }

@@ -54,7 +54,8 @@ void Otenko_CommandFromScript(void)
     if (Script_GetKeywordValue('w', 0) > 0) {
         struct Player *player = gPlayers[0];
         s16 *pos = &npc->body.position.x;
-        setAngle(npc, Math_Atan2(player->position.x - pos[0], player->position.z - pos[2]));
+        setAngle(npc,
+                 Math_Atan2(player->body.position.x - pos[0], player->body.position.z - pos[2]));
     }
     if (Script_GetKeywordValue('s', 0) > 0)
         npc->commandFlags |= 1;

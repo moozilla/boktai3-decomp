@@ -755,7 +755,7 @@ static inline u8 Arrive(void *obj)
         if (player < 0) {
             goto invoke;
         }
-        cell = ((struct SceneActorChasePlayerCell *)gPlayers[player]->followTarget)->index;
+        cell = ((struct SceneActorChasePlayerCell *)gPlayers[player]->body.movementProbe)->index;
     } else {
         struct SceneActorChaseTarget *t = *slot;
         cell = Chase_CellIndex(t->position.x >> 8, t->position.z >> 8);
@@ -811,8 +811,6 @@ invoke:
 moved:
     return 1;
 }
-
-
 
 u8 Mummy_TryDodgeBomb(struct ChaseActor *);
 

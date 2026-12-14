@@ -31,7 +31,7 @@ void SelectionMenu_UpdateConfirmInput(struct SceneHudState *p)
     } else if (gPadState[0].pressed & B_BUTTON) {
         Sound_PlaySong(0xDE);
         MenuSequence_BeginAnimation6(p);
-    } else if (p->actionOwner->actionMode != 6 && (gPadState[0].pressed & (DPAD_UP | DPAD_DOWN))) {
+    } else if (p->actionOwner->actionMode != PLAYER_MODE_SABATA && (gPadState[0].pressed & (DPAD_UP | DPAD_DOWN))) {
         Sound_PlaySong(0xDC);
         p->accountSelection = 1 - p->accountSelection;
         MenuPrompt_UpdateSelectionSprites(p);

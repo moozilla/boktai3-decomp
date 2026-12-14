@@ -15,7 +15,7 @@ struct SceneStatusIndicator {
     u8 mode;
     u8 unknown10[8];
     union {
-        struct SceneVec vector;
+        struct ContactPosition vector;
         struct SceneStatusIndicatorPosition packed;
         u32 words[2];
     } position;

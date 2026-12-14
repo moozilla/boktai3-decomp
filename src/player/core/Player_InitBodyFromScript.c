@@ -61,7 +61,7 @@ u32 Player_InitBodyFromScript(struct Player *p, s32 entry)
             break;
     }
     ((u16 *)&position)[1] = height;
-    initialBody = &p->positionalEffectGroup;
+    initialBody = &p->body;
     SceneBody_Init(initialBody, entry, &position, 0, (u8)p->slot, p);
     Player_InitDualAnimations(p);
     mode = p->actionMode;
@@ -75,15 +75,15 @@ u32 Player_InitBodyFromScript(struct Player *p, s32 entry)
             SceneBody_SetKeyframeDisplay(body, &p->animation);
             break;
     }
-    CellObject_Init(&p->movementContactFlags, &position);
-    SceneBody_SetMovementProbe(body, &p->movementContactFlags, 30, 30);
+    CellObject_Init(&p->surface, &position);
+    SceneBody_SetMovementProbe(body, &p->surface, 30, 30);
     offset.x = 0;
     offset.y = 300;
     offset.z = 0;
     SceneBody_SetPositionOffset(body, &offset);
-    id = *(u32 *)&p->positionalEffectGroup;
+    id = p->body.id;
     p->trapProbeKind = id;
     result = SceneActorContacts_RegisterNode(p->contactListNode, body, 2);
-    gTrackedPlayerId[p->movementRequestBlocked] = *(u32 *)&p->positionalEffectGroup;
+    gTrackedPlayerId[p->body.mode] = p->body.id;
     return result;
 }

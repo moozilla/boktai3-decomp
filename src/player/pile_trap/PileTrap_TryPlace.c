@@ -1,11 +1,11 @@
 #include "player/pile_trap/scene_marker.h"
 #include "scene/terrain/terrain_cell_probe.h"
 
-s32 PileTrap_TryPlace(void *task, struct SceneVec *source)
+s32 PileTrap_TryPlace(void *task, struct ContactPosition *source)
 {
     struct SceneMarker *marker = task;
-    struct SceneVec drawPosition;
-    struct SceneVec *position;
+    struct ContactPosition drawPosition;
+    struct ContactPosition *position;
     s32 x, y, z;
     s32 cell = cellIndexAt((struct Pos16 *)source);
     u32 flags = cellProps(cell)->flags;

@@ -70,7 +70,7 @@ state machine, attacks, damage): [Ratatosk](bosses/ratatosk.md), [Hresvelgr](bos
 Code subsystems (`docs/subsystems/`, one per source directory: objects, creation, state
 machines, tunable numbers): [scene](subsystems/scene.md) (room actors, the Bat, collision,
 damage formula, terrain and navigation), [npc](subsystems/npc.md) (the scene actor, story
-characters and their cutscene commands, Trinity's and Phantom Sabata's motions, Kuro, Otenko).
+characters and their cutscene commands, Trinity's and Phantom Sabata's motions, Kuro, Otenko), [player](subsystems/player.md) (Django's actor: states, action modes and the trance gauge, movement, damage and defeat).
 
 **Assets and data.** [ASSETS](ASSETS.md) (resource archives, sprites, stages,
 enemies, areas and the Studio World page) · [DATA](DATA.md) (decoded data
@@ -131,7 +131,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/DONE.md](../docs/DONE.md) | Definition of done | #process #port #coverage #phase3 #gcl | 16 |
 | [docs/DRAFT_INVENTORY_2026-10-09.md](../docs/DRAFT_INVENTORY_2026-10-09.md) | Existing-draft inventory (October 9, 2026) | *#inventory #matching* | 12 |
 | [docs/EEPROM.md](../docs/EEPROM.md) | EEPROM SDK source matches | *#hardware #library* | 2 |
-| [docs/ENGINE.md](../docs/ENGINE.md) | How the Boktai 3 engine works |  | 47 |
+| [docs/ENGINE.md](../docs/ENGINE.md) | How the Boktai 3 engine works |  | 48 |
 | [docs/ENTRY_AND_MENUS.md](../docs/ENTRY_AND_MENUS.md) | Entry point and contiguous subsystem batch |  | 5 |
 | [docs/FINDINGS.md](../docs/FINDINGS.md) | Engine findings |  | 5 |
 | [docs/FOUNDRY.md](../docs/FOUNDRY.md) | The foundry: asm to a committed match, measured as a funnel | #matching #tooling | 12 |
@@ -245,6 +245,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/bosses/vanargand.md](../docs/bosses/vanargand.md) | Vanargand (`src/bosses/vanargand/`) | #bosses #vanargand #actors #scene-actors | 18 |
 | [docs/subsystems/monsters.md](../docs/subsystems/monsters.md) | Monsters: how the game builds and runs its enemies | #monsters #actors #structs #readability | 102 |
 | [docs/subsystems/npc.md](../docs/subsystems/npc.md) | NPCs: the scene actor, story characters, Kuro and Otenko | #npc #actors #scene #scripts #animation #subsystems | 16 |
+| [docs/subsystems/player.md](../docs/subsystems/player.md) | The player: Django's actor, movement, attacks, damage and the trance gauge | #player #actors #structs #trance #subsystems | 16 |
 | [docs/subsystems/scene.md](../docs/subsystems/scene.md) | The scene: room actors, collision, terrain and the managers every room runs | #scene #scene-actors #collision #terrain #subsystems | 26 |
 | [docs/history/2026-10-12.md](../docs/history/2026-10-12.md) | Handoff history: 2026-10-12 | #actors #animation #assets #hardware #inventory #library #menu #panel #particles #scene #scripts #sound #text #tooling #wireless | 49 |
 | [docs/history/2026-10-13.md](../docs/history/2026-10-13.md) | Handoff history: 2026-10-13 | #actors #assets #inventory #menu #particles #scene #scripts #text #tooling #wireless | 13 |
@@ -680,6 +681,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/read-helpers_2026-12-13.md](../notes/read-helpers_2026-12-13.md) | Readability lane read-helpers, 2026-12-13 | #readability #phase3 #helpers | 11 |
 | [notes/read-monsters_2026-12-13.md](../notes/read-monsters_2026-12-13.md) | Readability lane read-monsters (`src/monsters/`), 2026-12-13 | #readability #monsters #structs #armor | 69 |
 | [notes/read-npc_2026-12-14.md](../notes/read-npc_2026-12-14.md) | Lane read-npc (2026-12-13/14): src/npc readability | #npc #actors #process | 4 |
+| [notes/read-player_2026-12-14.md](../notes/read-player_2026-12-14.md) | read-player, 2026-12-14 | *#scene #tooling* | 10 |
 | [notes/read-scene2_2026-12-14.md](../notes/read-scene2_2026-12-14.md) | Lane read-scene2, 2026-12-14 | *#scene* | 5 |
 | [notes/read-scene_2026-12-13.md](../notes/read-scene_2026-12-13.md) | Lane read-scene, 2026-12-13 | *#scene* | 6 |
 | [notes/readability-census_2026-12-13.md](../notes/readability-census_2026-12-13.md) | Readability census, 2026-12-13 | #process #phase3 #review #tooling | 12 |

@@ -127,7 +127,7 @@ void Lun_TryLatchOnPlayer(void *unused, struct ContactCollider *other, void *obj
     actor = object;
     if (SceneActor_ActionsBlocked(actor))
         return;
-    height = actor->base.body.position.y - gPlayers[0]->position.y;
+    height = actor->base.body.position.y - gPlayers[0]->body.position.y;
     if ((Lun_IsPlayerLow()) || gPlayers[0]->actionMode == 4) {
         gap = LUN_HOVER_HEIGHT_LOW;
     } else {
@@ -431,7 +431,7 @@ void Lun_RecoverFromHit(struct ChaseActor *actor, s32 frame)
         if (lun->chaseTimer) {
             SceneActorChase_SetMotionFlags(actor, 0x100);
             lun->chaseTimer = lun->chaseDuration;
-            Lun_BeginCurveTo(actor, &gPlayers[0]->position);
+            Lun_BeginCurveTo(actor, &gPlayers[0]->body.position);
             SceneActorChase_SetPhase(actor, 2, LUN_BEHAVIOR_CHASE);
         } else {
             SceneActorChase_SetControl(actor, Lun_UpdateAlertPose, LUN_CONTROL_ALERT);
@@ -513,7 +513,7 @@ void Lun_UpdateHitKnockback(struct ChaseActor *actor, s32 frame)
                 Lun_SetMotionFlags(
                     0x100, (struct SceneActorReactionMotionFlags *)&actor->base.motionFlags);
                 lun->chaseTimer = lun->chaseDuration;
-                Lun_BeginCurveTo(actor, &gPlayers[0]->position);
+                Lun_BeginCurveTo(actor, &gPlayers[0]->body.position);
                 MonsterInit_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, LUN_BEHAVIOR_CHASE);
                 Lun_ResumeHover(actor);
             } else {
@@ -1360,10 +1360,10 @@ void Lun_ChasePlayer(struct ChaseActor *actor)
     Lun_UpdateRouteAnimationScale(actor);
     Lun_UpdateSway(actor);
     if (Lun_ApproachCurvePoint(actor, &lun->curveSubject, speed) && Lun_StepCurve(actor)) {
-        Lun_SetCurveEndpoints(actor, &gPlayers[0]->position);
+        Lun_SetCurveEndpoints(actor, &gPlayers[0]->body.position);
         Lun_StepCurve(actor);
         SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, LUN_ACTION_TURN);
-        Chase_Delta(&delta, &actor->base.body.position, &gPlayers[0]->position);
+        Chase_Delta(&delta, &actor->base.body.position, &gPlayers[0]->body.position);
         actor->base.nextDirection = Math_Atan2(delta.x, delta.z);
     }
     actor->base.stateTimer++;
@@ -1377,13 +1377,13 @@ void Lun_RideOnPlayer(struct ChaseActor *actor)
     struct ContactPosition delta;
     if (TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, Lun_UpdateLatched, LUN_CONTROL_LATCHED);
-        lun->curveStart.player = gPlayers[0]->position;
+        lun->curveStart.player = gPlayers[0]->body.position;
         Lun_StopChase(actor);
     }
-    Chase_Delta(&delta, &lun->curveStart.route, (void *)&gPlayers[0]->position);
+    Chase_Delta(&delta, &lun->curveStart.route, (void *)&gPlayers[0]->body.position);
     actor->base.body.motion.x += delta.x;
     actor->base.body.motion.z += delta.z;
-    lun->curveStart.player = gPlayers[0]->position;
+    lun->curveStart.player = gPlayers[0]->body.position;
     if (actor->base.stepDone) {
         SceneActorChase_SetBehavior(actor, LUN_ACTION_THROWN);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
@@ -1419,7 +1419,7 @@ void Lun_AlertStartChase(struct ChaseActor *actor)
         lun->chaseTimer = lun->chaseDuration;
     }
     if (actor->base.stepDone)
-        Lun_BeginCurveTo(actor, &gPlayers[0]->position);
+        Lun_BeginCurveTo(actor, &gPlayers[0]->body.position);
     else
         actor->base.stateTimer++;
 }

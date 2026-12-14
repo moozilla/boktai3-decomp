@@ -54,11 +54,11 @@ int OrbitingParticles_Update(struct OrbitingParticles *m)
     struct OrbitingParticle *orb;
     i = 0;
     if (i < m->count) {
-        struct SceneVec *position = &m->orbs[0].sprite.position;
+        struct ContactPosition *position = &m->orbs[0].sprite.position;
         struct OrbitingParticle *p = m->orbs;
         do {
             int angle, radius;
-            struct SceneVec *out;
+            struct ContactPosition *out;
             orb = &m->orbs[i];
             if (!p->state)
                 OrbitingParticles_SpawnOrb(m, orb);
@@ -98,8 +98,9 @@ u32 OrbitingParticles_Destroy(struct OrbitingParticles *particles)
     return 0;
 }
 
-int OrbitingParticles_Initialize(struct OrbitingParticles *particles, struct SceneVec *source,
-                                 int radius, int duration, int count, int type)
+int OrbitingParticles_Initialize(struct OrbitingParticles *particles,
+                                 struct ContactPosition *source, int radius, int duration,
+                                 int count, int type)
 {
     s32 i, height;
     struct OrbitingParticle *orb;
@@ -180,8 +181,8 @@ int OrbitingParticles_Initialize(struct OrbitingParticles *particles, struct Sce
     return 0;
 }
 
-struct OrbitingParticles *OrbitingParticles_Create(struct SceneVec *pos, int radius, int duration,
-                                                   int count, int type)
+struct OrbitingParticles *OrbitingParticles_Create(struct ContactPosition *pos, int radius,
+                                                   int duration, int count, int type)
 {
     struct OrbitingParticles *p = Task_Create(11, sizeof(*p));
     if (p) {
@@ -198,7 +199,7 @@ struct OrbitingParticles *OrbitingParticles_Create(struct SceneVec *pos, int rad
 struct OrbitingParticles *OrbitingParticles_CreateFromScript(void)
 {
     struct OrbitingParticles *p = Task_Create(11, sizeof(*p));
-    struct SceneVec pos;
+    struct ContactPosition pos;
     int radius, duration, count, type;
     if (p) {
         if (Script_SeekToKeyword('p')) {

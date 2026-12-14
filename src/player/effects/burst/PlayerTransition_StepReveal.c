@@ -11,7 +11,7 @@ void PlayerTransition_StepReveal(struct PlayerOrbitEffect *p)
     gPlayers[0]->animation.flags |= 1;
     ActorShadow_Enable(gPlayers[0]->shadow);
     if (Anim_Step(&p->drawable, &p->animationData)) {
-        gPlayers[0]->tetherMode = 0;
+        gPlayers[0]->state = 0;
         gPlayers[0]->facing = 5;
         gPlayers[0]->heading = 3;
         gPlayers[0]->side = 1;

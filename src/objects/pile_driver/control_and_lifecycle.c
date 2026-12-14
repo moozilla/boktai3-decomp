@@ -23,7 +23,7 @@ s32 PileDriver_CanAcquireTether(struct PileDriver *panel)
     struct TetherActor *tether = gTetherActor;
     if (tether) {
         struct PileDriverInteractionPlayer *player = PILE_DRIVER_PLAYER;
-        if (player->kindValue == 1 && player->tetherMode == 6) {
+        if (player->kindValue == 1 && player->state == 6) {
             if (PileDriver_IsWithinHorizontalRadius(&tether->position, &panel->center, 70))
                 return 1;
         }
@@ -48,7 +48,7 @@ s32 PileDriver_CanAcceptPlayer(struct PileDriver *panel)
         return 0;
     if (player->actionMode >= 3 && player->actionMode <= 5)
         return 0;
-    if (player->tetherMode == 7) {
+    if (player->state == 7) {
         if (PileDriver_IsWithinHorizontalRadius(&player->position, &panel->approachPosition, 100))
             return 1;
     }
@@ -195,7 +195,7 @@ void PileDriver_UpdateActiveSubjects(struct PileDriver *panel)
 void PileDriver_AdvancePlayerArrival(struct PileDriver *panel)
 {
     struct PileDriverInteractionPlayer *player = PILE_DRIVER_PLAYER;
-    if (player->tetherMode == 0) {
+    if (player->state == 0) {
         struct PileDriverInteractionPackedPosition position;
         position.x = (u32)(panel->origin.x * 3 + player->position.x) >> 2;
         position.y = (u32)(panel->origin.y * 3 + player->position.y) >> 2;
@@ -230,7 +230,7 @@ void PileDriver_AdvanceSubjectDeparture(struct PileDriver *panel)
         Camera_FollowPlayerWithoutCompletion(16);
         PlayerCue_Motion7End(PILE_DRIVER_PLAYER, 0);
     } else if (frame > 105) {
-        if (!PILE_DRIVER_PLAYER->tetherMode) {
+        if (!PILE_DRIVER_PLAYER->state) {
             PlayerCue_ReleaseControl(PILE_DRIVER_PLAYER);
             PileDriver_SetEffectState(panel, 3);
             panel->allSubjectsNotified = 0;
@@ -313,7 +313,7 @@ void PileDriver_WaitTetherReturn(struct PileDriver *input)
         s32 x = sourceX - player->position.x;
         s32 z = gTetherActor->position.z - player->position.z;
         s32 direction;
-        if (player->actionMode <= 1 || player->actionMode == 6) {
+        if (player->actionMode <= 1 || player->actionMode == PLAYER_MODE_SABATA) {
             direction = (((u16)Math_Atan2(x, z) + 112) >> 5) & 7;
             PlayerCue_Face(player, direction, 0);
         } else {

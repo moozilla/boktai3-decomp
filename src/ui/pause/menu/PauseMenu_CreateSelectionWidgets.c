@@ -1,7 +1,7 @@
 #include "global.h"
 #include "ui/pause/scene_hud_display.h"
 
-static inline void PauseMenu_SetWidgetPosition(struct SceneVec *v, s32 x, s32 y, s32 z)
+static inline void PauseMenu_SetWidgetPosition(struct ContactPosition *v, s32 x, s32 y, s32 z)
 {
     v->x = x;
     v->y = y;
@@ -11,10 +11,10 @@ static inline void PauseMenu_SetWidgetPosition(struct SceneVec *v, s32 x, s32 y,
 
 void PauseMenu_CreateSelectionWidgets(struct SceneHudState *p)
 {
-    struct SceneVec primaryPos;
-    struct SceneVec secondaryPos;
-    struct SceneVec tertiaryPos;
-    struct SceneVec pos;
+    struct ContactPosition primaryPos;
+    struct ContactPosition secondaryPos;
+    struct ContactPosition tertiaryPos;
+    struct ContactPosition pos;
     s32 i;
 
     PauseMenu_SetWidgetPosition(&primaryPos, 8, 0x88, 0);

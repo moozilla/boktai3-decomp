@@ -4,9 +4,9 @@ s32 PassageBarrier_TestPlayerEdge(struct CellGate *gate, s32 limit)
     s16 value;
 
     if (gate->flags & 8)
-        value = gPlayers[0]->position.x;
+        value = gPlayers[0]->body.position.x;
     else
-        value = gPlayers[0]->position.z;
+        value = gPlayers[0]->body.position.z;
     if ((value & 0xFF) <= limit)
         return 1;
     return 0;

@@ -15,7 +15,8 @@ struct Args {
     u16 pad;
     s32 *values;
 };
-void EffectManager_SpawnParticles(u32, u32, u32, struct SceneVec *, struct SceneVec *, u32, u32);
+void EffectManager_SpawnParticles(u32, u32, u32, struct ContactPosition *, struct ContactPosition *,
+                                  u32, u32);
 void SceneHud_FinishPageExit(struct SceneHudState *hud)
 {
     Hud_InitSelectionBounds(hud->pageFadeTimer * 4, 0x1084);
@@ -53,9 +54,9 @@ void SceneHud_FinishPageExit(struct SceneHudState *hud)
             hud->primaryEffectRequested = 0;
         }
         if (hud->particleEffectRequested) {
-            struct SceneVec position, size;
+            struct ContactPosition position, size;
             s32 i;
-            position = hud->actionOwner->position;
+            position = hud->actionOwner->body.position;
             position.x -= 512;
             position.z -= 512;
             position.y -= 256;

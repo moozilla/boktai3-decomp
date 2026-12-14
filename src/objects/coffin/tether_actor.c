@@ -167,7 +167,7 @@ void DisplayAnimation_ClearFlags(struct DisplayAnimation *, u32);
 
 s32 DisplayAnimation_SetPalette(struct DisplayAnimation *, u32, u32, u32);
 
-void Player_EnterKindFour(struct Player *);
+void Player_BeginDefeat(struct Player *);
 
 void Trap_UpdateProbeContacts(void *);
 
@@ -437,7 +437,7 @@ void TetherActor_UpdateSegments(struct TetherActor *actor)
     u32 angle;
     s32 depthOffset;
     s32 i;
-    if ((*gPlayers)->tetherMode != 6) {
+    if ((*gPlayers)->state != 6) {
         for (i = 0, segment = actor->segments; i < 7; i++, segment++)
             segment->flags |= 1;
         return;
@@ -452,9 +452,9 @@ void TetherActor_UpdateSegments(struct TetherActor *actor)
         offsetX = scaleOffsetR(20 * (x + z));
         offsetZ = scaleOffsetR(20 * (z - x));
     }
-    start.x = (*gPlayers)->position.x + offsetX;
-    start.y = (*gPlayers)->position.y + 220;
-    start.z = (*gPlayers)->position.z + offsetZ;
+    start.x = (*gPlayers)->body.position.x + offsetX;
+    start.y = (*gPlayers)->body.position.y + 220;
+    start.z = (*gPlayers)->body.position.z + offsetZ;
     angle = ((actor->heading + 5) & 7) * 32;
     end.x = actor->position.x + scaleOffsetR(100 * gSineTable[(angle + 64) & 255]);
     end.y = actor->position.y - 50;
@@ -1354,8 +1354,8 @@ void TetherActor_BeginDirectedState(struct ContactPosition *position)
         gTetherActor->directedTarget = *position;
         TetherActor_SetState(gTetherActor, 15);
         gTetherActor->directedStep = 16;
-        dx = gPlayers[0]->position.x - gTetherActor->directedTarget.x;
-        dz = gPlayers[0]->position.z - gTetherActor->directedTarget.z;
+        dx = gPlayers[0]->body.position.x - gTetherActor->directedTarget.x;
+        dz = gPlayers[0]->body.position.z - gTetherActor->directedTarget.z;
         if (dx || dz) {
             s32 angle = ((Math_Atan2(dx, dz) + 16) & 255) >> 5;
             gTetherActor->directedHeading = (angle + 7) & 7;
@@ -1923,19 +1923,19 @@ u32 TetherActor_SelectNextState(struct TetherActor *p)
         case 0:
         case 3:
         case 4:
-            if (gPlayers[0]->tetherMode == 6)
+            if (gPlayers[0]->state == 6)
                 return 1;
             return p->state;
         case 1:
-            if (gPlayers[0]->tetherMode == 6)
+            if (gPlayers[0]->state == 6)
                 return 1;
             return 0;
         case 0x10:
-            if (gPlayers[0]->tetherMode == 6)
+            if (gPlayers[0]->state == 6)
                 return 0x11;
             return p->state;
         case 0x11:
-            if (gPlayers[0]->tetherMode == 6)
+            if (gPlayers[0]->state == 6)
                 return 0x11;
             return 0x10;
     }
@@ -2035,16 +2035,16 @@ void TetherActor_BlockPlayerAcrossTerrain(struct TetherActor *actor)
     playerCell = SceneActorTerrain_GetCellIndex(&PlayerCue_Coordinates(gPlayers[0])->position);
     actorCell = SceneActorTerrain_GetCellIndex(&actor->position);
     if (actorCell == playerCell + 1) {
-        gPlayers[0]->position.x = ((actor->position.x >> 8) << 8) + 2;
+        gPlayers[0]->body.position.x = ((actor->position.x >> 8) << 8) + 2;
     } else if (actorCell == playerCell - 1) {
-        gPlayers[0]->position.x = (((actor->position.x >> 8) + 1) << 8) - 2;
+        gPlayers[0]->body.position.x = (((actor->position.x >> 8) + 1) << 8) - 2;
     } else if (actorCell == playerCell + SceneActorTerrain_Width()) {
-        gPlayers[0]->position.z = ((actor->position.z >> 8) << 8) + 2;
+        gPlayers[0]->body.position.z = ((actor->position.z >> 8) << 8) + 2;
     } else if (actorCell == playerCell - SceneActorTerrain_Width()) {
-        gPlayers[0]->position.z = (((actor->position.z >> 8) + 1) << 8) - 2;
+        gPlayers[0]->body.position.z = (((actor->position.z >> 8) + 1) << 8) - 2;
     } else {
-        gPlayers[0]->position.x = actor->position.x;
-        gPlayers[0]->position.z = actor->position.z;
+        gPlayers[0]->body.position.x = actor->position.x;
+        gPlayers[0]->body.position.z = actor->position.z;
     }
 }
 
@@ -2053,8 +2053,8 @@ void TetherActor_LimitPlayerDistance(struct TetherActor *actor)
     s32 angle = (((*gPlayers)->facing + 1) & 7) << 5;
     s32 offsetX = scaleOffsetR(gSineTable[(angle + 64) & 255] * 70);
     s32 offsetZ = scaleOffsetR(gSineTable[angle & 255] * 70);
-    s32 dx = (*gPlayers)->position.x + offsetX - actor->position.x;
-    s32 dz = (*gPlayers)->position.z + offsetZ - actor->position.z;
+    s32 dx = (*gPlayers)->body.position.x + offsetX - actor->position.x;
+    s32 dz = (*gPlayers)->body.position.z + offsetZ - actor->position.z;
     if (dx * dx + dz * dz > 22500) {
         s32 radialZ, targetX, targetZ;
         angle = Math_Atan2(dx, dz);
@@ -2063,10 +2063,10 @@ void TetherActor_LimitPlayerDistance(struct TetherActor *actor)
         radialZ = scaleOffsetR(gSineTable[angle & 255] * 150);
         targetX = actor->position.x - offsetX + dx;
         targetZ = actor->position.z - offsetZ + radialZ;
-        (*gPlayers)->position.x = truncateShift((*gPlayers)->position.x * 3 + targetX, 2);
-        (*gPlayers)->position.z = truncateShift((*gPlayers)->position.z * 3 + targetZ, 2);
+        (*gPlayers)->body.position.x = truncateShift((*gPlayers)->body.position.x * 3 + targetX, 2);
+        (*gPlayers)->body.position.z = truncateShift((*gPlayers)->body.position.z * 3 + targetZ, 2);
         TetherActor_BlockPlayerAcrossTerrain(actor);
-        (*gPlayers)->colliderPosition = (*gPlayers)->position;
+        (*gPlayers)->colliderPosition = (*gPlayers)->body.position;
     }
 }
 
@@ -2798,11 +2798,11 @@ s32 TetherActor_Tick(struct TetherActor *actor)
         return 0;
     }
     if (actor->kind == 9 && actor->requestMode == 0 && actor->onActionScriptId == 0 &&
-        gPlayers[0] && gPlayers[0]->kind == 1 && gPlayers[0]->tetherMode != 24) {
-        Player_EnterKindFour(gPlayers[0]);
-        gPlayers[0]->tetherMode = 36;
-        gPlayers[0]->tetherPhase = 0;
-        gPlayers[0]->tetherFrame = 0;
+        gPlayers[0] && gPlayers[0]->kind == 1 && gPlayers[0]->state != 24) {
+        Player_BeginDefeat(gPlayers[0]);
+        gPlayers[0]->state = 36;
+        gPlayers[0]->statePhase = 0;
+        gPlayers[0]->stateFrame = 0;
     }
     actor->shakeX = 0;
     actor->shakeZ = 0;

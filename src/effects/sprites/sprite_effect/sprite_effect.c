@@ -45,7 +45,7 @@ struct SpriteEffect *SpriteEffectPool_AllocateSlot(struct SpriteEffectPool *pool
     return 0;
 }
 
-static inline s32 cellIndex(struct SceneVec *pos)
+static inline s32 cellIndex(struct ContactPosition *pos)
 {
     s32 x = pos->x >> 8, z = pos->z >> 8;
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
@@ -53,7 +53,7 @@ static inline s32 cellIndex(struct SceneVec *pos)
     return gTerrainMap->rows[z] + x;
 }
 
-static inline u32 groundHeight(struct SceneVec *position)
+static inline u32 groundHeight(struct ContactPosition *position)
 {
     s32 index = cellIndex(position);
     u32 height;
@@ -78,7 +78,7 @@ static inline u32 groundHeight(struct SceneVec *position)
 
 void SpriteEffect_UpdateFallingShard(struct SpriteEffectPool *manager, struct SpriteEffect *effect)
 {
-    struct SceneVec low, high;
+    struct ContactPosition low, high;
     s32 y;
     struct SpriteEffect *self = effect;
     effect->previous = effect->position;

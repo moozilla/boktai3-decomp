@@ -2,7 +2,7 @@
 #include "engine/math/scene_vec_polar.h"
 #include "scene/actor/scene_actors.h"
 
-void Hresvelgr_GetTravelTarget(struct HresvelgrTravelActor *actor, struct SceneVec *out)
+void Hresvelgr_GetTravelTarget(struct HresvelgrTravelActor *actor, struct ContactPosition *out)
 {
     struct StateActor *state = (struct StateActor *)actor;
 

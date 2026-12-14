@@ -126,8 +126,8 @@ void Armor_SpawnPairedProjectiles(struct SceneCombatActor *actor)
     for (i = 0; i < 2; i++) {
         const struct ContactPosition *offset = &sArmorPairedProjectileOffsets[quadrant + i];
         Armor_OffsetProjectilePosition(&position, &actor->anim.position, offset);
-        ActorEffect_Spawn(&position, (struct ContactPosition *)&player->position, actor->attack, 20,
-                          0x40000, 30, 20, 120, 240, ((i << 6) + actor->heading - 32) & 255);
+        ActorEffect_Spawn(&position, &player->body.position, actor->attack, 20, 0x40000, 30, 20,
+                          120, 240, ((i << 6) + actor->heading - 32) & 255);
     }
 }
 

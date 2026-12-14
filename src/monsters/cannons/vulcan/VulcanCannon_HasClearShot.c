@@ -2,13 +2,14 @@
 #include "objects/hazards/animated_hazard.h"
 #include "scene/collision/contact_sample_vector_layout.h"
 s32 Div(s32, s32);
-static inline void subtract(struct SceneVec *v, struct SceneVec *a, const struct ContactPosition *b)
+static inline void subtract(struct ContactPosition *v, struct ContactPosition *a,
+                            const struct ContactPosition *b)
 {
     v->x = a->x - b->x;
     v->y = a->y - b->y;
     v->z = a->z - b->z;
 }
-static inline s32 cellIndex(struct SceneVec *v)
+static inline s32 cellIndex(struct ContactPosition *v)
 {
     s32 x = v->x >> 8, z = v->z >> 8;
     if (x < 0 || z < 0 || (u32)x >= gTerrainWidth || (u32)z >= gTerrainHeight)
@@ -24,8 +25,8 @@ static inline u8 *cellData(s32 index)
 }
 s32 VulcanCannon_HasClearShot(struct VulcanCannon *p)
 {
-    struct SceneVec delta;
-    struct SceneVec sample;
+    struct ContactPosition delta;
+    struct ContactPosition sample;
     s32 count = Div(p->range, 256);
     s32 i;
     subtract(&delta, Player_GetEffectivePosition(0), &p->display.position);

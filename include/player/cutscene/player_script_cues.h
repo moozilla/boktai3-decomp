@@ -50,7 +50,7 @@ void PlayerCue_FaceSide(struct Player *, s32);
 void Player_ConfigureAttachmentEffect(struct Player *actor, s32 mode, s32 c, s32 a);
 void PlayerCue_ReleaseControl(struct Player *);
 void Hud_RegisterTimer(u16 *);
-void Player_EnterKindTwo(struct Player *);
+void Player_BeginScriptedControl(struct Player *);
 void PlayerCue_UpdateTimedChargePulse(struct Player *);
 void Player_UpdateTimedChargeAction(struct Player *);
 

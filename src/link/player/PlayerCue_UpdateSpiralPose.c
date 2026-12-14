@@ -5,7 +5,7 @@
 #include "player/cutscene/player_cue_sequence.h"
 #include "player/player.h"
 
-void Player_SetTetherMode(struct Player *, s32, s32);
+void Player_SetState(struct Player *, s32, s32);
 void LinkPlayer_FlushPendingEffects(struct Player *);
 void Player_PlayLocalSong(s32, u32);
 s32 Player_SetSecondaryActionFlags(struct Player *, u32);
@@ -14,14 +14,14 @@ void SpiralTrail_CreateWithParticles(struct Player *, s32, s32, s32, s32);
 // confidence=low: an alternate-form cue that counts up while sliding the pose window
 void PlayerCue_UpdateSpiralPose(struct Player *p)
 {
-    if (p->tetherMode != 0xe) {
-        Player_SetTetherMode(p, 0xe, 0);
+    if (p->state != 0xe) {
+        Player_SetState(p, 0xe, 0);
         p->actionEighteenDuration = 0;
         LinkPlayer_FlushPendingEffects(p);
         Player_PlayLocalSong(p->slot, 0x39A);
         SpiralTrail_CreateWithParticles(p, 1, 0, 0x20, 0x38);
     }
-    if ((p->tetherFrame & 7) >= 7 - (p->tetherFrame >> 2)) {
+    if ((p->stateFrame & 7) >= 7 - (p->stateFrame >> 2)) {
         Player_SetSecondaryActionFlags(p, 0x41);
         p->animation.position = PlayerCue_Coordinates(p)->position;
     }
@@ -33,9 +33,9 @@ void PlayerCue_UpdateSpiralPose(struct Player *p)
     p->actionEighteenParameter = PLAYER_CHARGE_FLASH_PALETTE;
     if ((p->actionEighteenDuration += 3) > 32)
         p->actionEighteenDuration = 32;
-    if (++p->tetherFrame > 31) {
-        p->actionLatch464 = 1;
-        p->actionLatch465 = 1;
-        Player_SetTetherMode(p, 0, 0);
+    if (++p->stateFrame > 31) {
+        p->modeChangePending = 1;
+        p->pendingActionMode = 1;
+        Player_SetState(p, 0, 0);
     }
 }

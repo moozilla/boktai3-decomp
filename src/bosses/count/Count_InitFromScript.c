@@ -73,7 +73,7 @@ int Count_InitFromScript(struct Count *count, u32 id)
         do {
             if (gPlayers[i]) {
                 dst[0] = gPlayers[i];
-                dst[1] = &gPlayers[i]->position;
+                dst[1] = &gPlayers[i]->body.position;
             } else {
                 dst[0] = 0;
                 dst[1] = 0;

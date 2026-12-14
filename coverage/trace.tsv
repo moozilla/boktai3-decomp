@@ -5750,7 +5750,7 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 0813AE18	0813AE18	original	src/player/core/player_core.c	Player_SetAnimation	none
 0813AEA0	0813AEA0	original	src/player/core/player_core.c	PlayerAnimation_SelectSecondaryKeyframes	none
 0813AF18	0813AF18	original	src/player/core/player_core.c	Player_SetDirectionalVelocity	none
-0813AFEC	0813AFEC	original	src/player/core/player_core.c	ActorSequence_Begin	none
+0813AFEC	0813AFEC	original	src/player/core/player_core.c	Player_EnterState	none
 0813B01C	0813B01C	original	src/player/core/player_core.c	Player_ConsumeStateEntry	none
 0813B03C	0813B03C	original	src/player/core/player_core.c	Player_SetActionPhase	none
 0813B054	0813B054	original	src/player/core/player_core.c	Player_SetPendingCallback	none
@@ -6147,9 +6147,9 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 081596E0	081596E0	original	src/player/stats/Player_RestoreLifeWithModifier.c	Player_RestoreLifeWithModifier	none
 08159714	08159714	original	src/player/stats/Player_RestoreEnergyWithModifier.c	Player_RestoreEnergyWithModifier	none
 08159748	08159748	original	src/player/stats/Player_ConsumeEnergyWithModifier.c	Player_ConsumeEnergyWithModifier	none
-0815977C	0815977C	original	src/player/stats/PlayerStats_AddHundredths.c	PlayerStats_AddHundredths	none
-08159814	08159814	original	src/player/stats/Player_SubtractStatHundredths.c	Player_SubtractStatHundredths	none
-08159844	08159844	original	src/player/stats/Player_SubtractActionGauge.c	Player_SubtractActionGauge	none
+0815977C	0815977C	original	src/player/stats/Player_AddTranceCharge.c	Player_AddTranceCharge	none
+08159814	08159814	original	src/player/stats/Player_DrainTranceCharge.c	Player_DrainTranceCharge	none
+08159844	08159844	original	src/player/stats/Player_DrainTranceTime.c	Player_DrainTranceTime	none
 08159860	08159860	original	src/player/stats/PlayerStats_AddContactHundredths.c	PlayerStats_AddContactHundredths	none
 081598F8	081598F8	original	src/player/stats/PlayerAction_BeginMode24.c	PlayerAction_BeginMode24	none
 08159978	08159978	original	src/player/state/Player_BeginPositionRequest.c	Player_BeginPositionRequest	none
@@ -6167,8 +6167,8 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 0815A110	0815A110	original	src/player/state/Player_StartForcedStun.c	Player_StartForcedStun	none
 0815A11C	0815A11C	original	src/player/state/Player_AdvanceTetherPhase.c	Player_AdvanceTetherPhase	none
 0815A1AC	0815A1AC	original	src/player/state/Player_SpawnMovementModifierEffects.c	Player_SpawnMovementModifierEffects	none
-0815A324	0815A324	original	src/player/state/Player_ClearScriptToggle.c	Player_ClearScriptToggle	none
-0815A340	0815A340	original	src/player/state/Player_SetScriptToggle.c	Player_SetScriptToggle	none
+0815A324	0815A324	original	src/player/state/Player_DisableShadow.c	Player_DisableShadow	none
+0815A340	0815A340	original	src/player/state/Player_EnableShadow.c	Player_EnableShadow	none
 0815A35C	0815A35C	original	src/player/state/Player_GetCollisionData.c	Player_GetCollisionData	none
 0815A384	0815A384	original	src/player/state/Player_GetCurrentAttribute.c	Player_GetCurrentAttribute	none
 0815A3C4	0815A3C4	original	src/player/state/Player_GetCandidateAttribute.c	Player_GetCandidateAttribute	none
@@ -6209,7 +6209,7 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 0815AD24	0815AD24	original	src/player/cutscene/player_cue_commands.c	Player_EnableStatGaugeFromScript	none
 0815AD3C	0815AD3C	original	src/player/cutscene/player_cue_commands.c	Player_EnableStatGaugeAndHistoryFromScript	none
 0815AD60	0815AD60	original	src/player/cutscene/player_cue_commands.c	Player_RestrictActionRequestsFromScript	none
-0815AD78	0815AD78	original	src/player/cutscene/player_cue_commands.c	Player_EnterKindTwo	none
+0815AD78	0815AD78	original	src/player/cutscene/player_cue_commands.c	Player_BeginScriptedControl	none
 0815AE94	0815AE94	original	src/player/cutscene/player_cue_commands.c	PlayerCue_OverlaySet	none
 0815AEAC	0815AEAC	original	src/player/cutscene/player_cue_commands.c	PlayerCue_OverlayOn	none
 0815AEC4	0815AEC4	original	src/player/cutscene/player_cue_commands.c	PlayerCue_OverlayOff	none
@@ -6331,8 +6331,8 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 0815E1F0	0815E1F0	original	src/player/core/PlayerContact_ApplyResponse.c	PlayerContact_ApplyResponse	none
 0815E63C	0815E63C	original	src/player/core/PlayerContact_ApplyStatReward.c	PlayerContact_ApplyStatReward	none
 0815E710	0815E710	original	src/player/core/PlayerContact_ApplySyntheticContact.c	PlayerContact_ApplySyntheticContact	none
-0815E790	0815E790	original	src/player/core/Player_EnterKindFour.c	Player_EnterKindFour	none
-0815E8A4	0815E8A4	original	src/player/core/PlayerContact_ApplyTerrainDamage.c	PlayerContact_ApplyTerrainDamage	none
+0815E790	0815E790	original	src/player/core/Player_BeginDefeat.c	Player_BeginDefeat	none
+0815E8A4	0815E8A4	original	src/player/core/Player_ApplyFrameDamage.c	Player_ApplyFrameDamage	none
 0815EBB8	0815EBB8	original	src/player/core/Player_UpdateResetBlink.c	Player_UpdateResetBlink	none
 0815EC14	0815EC14	original	src/player/core/Player_SaveStateSnapshot.c	Player_SaveStateSnapshot	none
 0815ED78	0815ED78	original	src/player/core/Player_ApplyLatchedActionMode.c	Player_ApplyLatchedActionMode	none
@@ -11370,7 +11370,7 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 08238238	08238238	original	src/link/player/Player_UpdateActionFacingSide.c	Player_UpdateActionFacingSide	none
 08238280	08238280	original	src/link/player/Player_SetAnimationIndex.c	Player_SetAnimationIndex	none
 08238300	08238300	original	src/link/player/LinkPlayer_SetScaledDirectionalVelocity.c	LinkPlayer_SetScaledDirectionalVelocity	none
-082383D4	082383D4	original	src/link/player/Player_SetTetherMode.c	Player_SetTetherMode	none
+082383D4	082383D4	original	src/link/player/Player_SetState.c	Player_SetState	none
 082383FC	082383FC	original	src/link/player/Player_ResetActionState.c	Player_ResetActionState	none
 08238450	08238450	original	src/link/player/Player_SetSecondaryActionFlags.c	Player_SetSecondaryActionFlags	none
 08238460	08238460	original	src/link/player/Player_GetSecondaryActionFlags.c	Player_GetSecondaryActionFlags	none

@@ -5,7 +5,7 @@
 #include "scene/motion/scene_actor_terrain.h"
 #include "objects/moving_platforms/moving_platform_bounds.h"
 
-struct SceneVec gMovingPlatformTetherBounds = {98, 32, 98};
+struct ContactPosition gMovingPlatformTetherBounds = {98, 32, 98};
 
 s32 TetherActor_TestStatusFlags(u32);
 void TetherActor_CopyPosition(struct ContactPosition *);

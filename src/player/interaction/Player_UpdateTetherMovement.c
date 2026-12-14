@@ -8,7 +8,7 @@
 // confidence=low: updates movement and step cues while constraining the tether target.
 extern s16 gSineTable[];
 s32 Player_ConsumeStateEntry(void *);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 s32 ActorVariant_GetTableValue(u32, u32);
 s32 Player_CalculateMovementSpeed(void *);
 u32 Player_GetSmoothedDirection(void *);
@@ -53,7 +53,7 @@ void Player_UpdateTetherMovement(struct Player *p)
 {
     s32 animation, rate, moving, cosine, sine, angle, speed;
     if (Player_ConsumeStateEntry(p))
-        ActorSequence_Begin(p, 6, 0);
+        Player_EnterState(p, 6, 0);
     p->statusFlags &= ~1;
     if ((s16)p->directionHistory[0] < 0 || p->cameraOffsetActive != 0) {
         animation = ActorVariant_GetTableValue(p->actionMode, 16);
@@ -87,18 +87,18 @@ void Player_UpdateTetherMovement(struct Player *p)
             cosine = gSineTable[(angle + 64) & 255];
             sine = gSineTable[angle & 255];
             if (p->animation.frameIndex & 3) {
-                p->velocityX = -scale12(cosine * speed);
-                p->velocityZ = -scale12(sine * speed);
-                if (p->velocityScaleAxis == 1) {
-                    if (p->velocityZ < 0)
-                        p->velocityZ = scale6(p->velocityZ * 40);
+                p->body.motion.x = -scale12(cosine * speed);
+                p->body.motion.z = -scale12(sine * speed);
+                if (p->surface.shape == 1) {
+                    if (p->body.motion.z < 0)
+                        p->body.motion.z = scale6(p->body.motion.z * 40);
                     else
-                        p->velocityZ = scale6(p->velocityZ * 52);
-                } else if (p->velocityScaleAxis == 2) {
-                    if (p->velocityX < 0)
-                        p->velocityX = scale6(p->velocityX * 40);
+                        p->body.motion.z = scale6(p->body.motion.z * 52);
+                } else if (p->surface.shape == 2) {
+                    if (p->body.motion.x < 0)
+                        p->body.motion.x = scale6(p->body.motion.x * 40);
                     else
-                        p->velocityX = scale6(p->velocityX * 52);
+                        p->body.motion.x = scale6(p->body.motion.x * 52);
                 }
             }
         }
@@ -109,21 +109,21 @@ void Player_UpdateTetherMovement(struct Player *p)
             goto animate;
         if (FlagMovement(PlayerRef_FromPlayer(p))) {
             if (!p->animation.frameIndex)
-                Player_PlayPositionEffect(p, &p->position, 1, 1, &p->position, 0, 0x5AE);
+                Player_PlayPositionEffect(p, &p->body.position, 1, 1, &p->body.position, 0, 0x5AE);
             else
-                Player_PlayPositionEffect(p, &p->position, 1, 1, &p->position, 0, 0x5AD);
-        } else if (RepeatedEffect_RequestNearby(&p->position)) {
+                Player_PlayPositionEffect(p, &p->body.position, 1, 1, &p->body.position, 0, 0x5AD);
+        } else if (RepeatedEffect_RequestNearby(&p->body.position)) {
             if (!p->animation.frameIndex)
-                Player_PlayPositionEffect(p, &p->position, 1, 1, &p->position, 0, 0x163);
+                Player_PlayPositionEffect(p, &p->body.position, 1, 1, &p->body.position, 0, 0x163);
             else
-                Player_PlayPositionEffect(p, &p->position, 1, 1, &p->position, 0, 0x162);
-        } else if (Player_IsNormalActionAllowed(p->movementStatus) && !(p && modeFive(p))) {
+                Player_PlayPositionEffect(p, &p->body.position, 1, 1, &p->body.position, 0, 0x162);
+        } else if (Player_IsNormalActionAllowed(p->surface.flags) && !(p && modeFive(p))) {
             if (!p->animation.frameIndex)
-                Player_PlayPositionEffect(p, &p->position, 1, 1, &p->position, 0, 0x194);
+                Player_PlayPositionEffect(p, &p->body.position, 1, 1, &p->body.position, 0, 0x194);
             else
-                Player_PlayPositionEffect(p, &p->position, 1, 1, &p->position, 0, 0x193);
+                Player_PlayPositionEffect(p, &p->body.position, 1, 1, &p->body.position, 0, 0x193);
         } else {
-            if (p->tetherStatusFlags || !p->velocityScaleAxis) {
+            if (p->tetherStatusFlags || !p->surface.shape) {
                 if (!p->animation.frameIndex)
                     Sound_PlaySong(0xCA);
                 else
@@ -135,7 +135,7 @@ void Player_UpdateTetherMovement(struct Player *p)
                     Sound_PlaySong(0x28D);
             }
             if (GameState_TestWorldFlags(1))
-                Player_PlayPositionEffect(p, &p->position, 1, 2, 0, 0, 0);
+                Player_PlayPositionEffect(p, &p->body.position, 1, 2, 0, 0, 0);
         }
     }
 animate:

@@ -80,7 +80,7 @@ void Player_UpdateInteractionCallbacks(struct Player *p)
             break;
         }
         case 2:
-            Player_AddControlFlags(p, 8);
+            Player_AddControlFlags(p, PLAYER_CONTROL_SUSPEND_COLLIDER);
             Callback_InvokeActor(p, p->triggerAnimationCallback);
             Player_UpdateInteractionHoverDisplay(p);
             PlayerCue_UpdatePeriodicParticles(p);

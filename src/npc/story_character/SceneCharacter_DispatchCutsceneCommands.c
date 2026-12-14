@@ -98,10 +98,10 @@ void SceneCharacter_DispatchCutsceneCommands(struct SceneActor *npc)
                     }
                 } break;
                 case 69: {
-                    struct SceneVec pos;
+                    struct ContactPosition pos;
                     s32 a = m[4], b = m[5];
                     struct ContactPosition *p = &npc->body.position;
-                    pos = gPlayers[0]->position;
+                    pos = gPlayers[0]->body.position;
                     pos.y += 200;
                     FloatingItemEffect_Spawn(a, b, 3, 0, &pos, p, 24, p);
                 } break;

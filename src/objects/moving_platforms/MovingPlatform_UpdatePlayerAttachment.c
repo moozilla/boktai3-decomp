@@ -16,9 +16,9 @@ void MovingPlatform_UpdatePlayerAttachment(struct NamedObject *object)
     struct ContactPosition target, delta;
     struct NamedObjectManager *manager;
     struct Player *player = gPlayers[0];
-    target.x = player->position.x + object->motion.x;
-    target.y = player->position.y + object->motion.y;
-    target.z = player->position.z + object->motion.z;
+    target.x = player->body.position.x + object->motion.x;
+    target.y = player->body.position.y + object->motion.y;
+    target.z = player->body.position.z + object->motion.z;
     SceneActorTerrain_Subtract(&delta, &target, &object->body.position);
     manager = gNamedActorManager;
     if (IN_BOUNDS(gMovingPlatformContactBounds)) {
@@ -38,7 +38,7 @@ void MovingPlatform_UpdatePlayerAttachment(struct NamedObject *object)
             return;
         }
         manager->followName = 0;
-        gPlayers[0]->followTarget = &gPlayers[0]->movementContactFlags;
+        gPlayers[0]->body.movementProbe = &gPlayers[0]->surface;
         Player_ClearAttachmentFlags(gPlayers[0], 5);
         MovingPlatform_DisableFlags(8, object);
         gPlayers[0]->shadow[1] &= ~1;

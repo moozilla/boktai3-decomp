@@ -5,14 +5,14 @@
 
 s32 HealthRestoreEffect_Init(struct HealthRestoreEffect *effect, struct Player *owner)
 {
-    struct SceneVec position;
-    const struct SceneVec *world;
+    struct ContactPosition position;
+    const struct ContactPosition *world;
     struct ContactPosition *screen;
     s32 scaledSum;
     s32 x, z, sum, vertical, depth;
 
     effect->owner = owner;
-    position = owner->position;
+    position = owner->body.position;
     position.y += 150;
     screen = &effect->startPosition;
     world = &position;

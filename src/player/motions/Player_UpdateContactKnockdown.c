@@ -4,7 +4,7 @@
 void Sound_PlaySong(u32);
 s32 ActorVariant_GetTableValue(u32, s32);
 s32 Player_SetAnimation(void *, s32, s32, s32);
-void ActorSequence_Begin(void *, s32, s32);
+void Player_EnterState(void *, s32, s32);
 u32 Player_ConsumeStateEntry(struct Player *);
 void Player_SetActionPhase(struct Player *, u8);
 void PlayerCue_EnterStandUpdate(void *);
@@ -36,29 +36,29 @@ void Player_UpdateContactKnockdown(struct Player *p)
         }
     }
     Player_AddStatusFlags(p, 0x40000);
-    switch (p->tetherPhase) {
+    switch (p->statePhase) {
         case 0:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x29), 0x40, 1);
-            if (++p->tetherFrame > 2)
+            if (++p->stateFrame > 2)
                 Player_SetActionPhase(p, 1);
             break;
         case 1:
-            if (!p->tetherFrame)
+            if (!p->stateFrame)
                 p->terrainRecoveryCounter = 300;
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x2B), 0x40, 1);
             angle = ((p->facing + 5) & 7) << 5;
             value = gSineTable[(angle + 64) & 255] * p->directionFrame;
-            p->velocityX = -scale(value);
+            p->body.motion.x = -scale(value);
             value = gSineTable[angle] * p->directionFrame;
-            p->velocityZ = -scale(value);
+            p->body.motion.z = -scale(value);
             p->directionFrame = (p->directionFrame * 3) >> 2;
-            if (p->tetherFrame > 3) {
-                if (p->terrainRecoveryCounter >= p->tetherFrame * 8)
-                    p->terrainRecoveryCounter -= p->tetherFrame * 8;
+            if (p->stateFrame > 3) {
+                if (p->terrainRecoveryCounter >= p->stateFrame * 8)
+                    p->terrainRecoveryCounter -= p->stateFrame * 8;
                 else
                     p->terrainRecoveryCounter = 0;
             }
-            p->tetherFrame++;
+            p->stateFrame++;
             if (p->directionFrame <= 19 && p->terrainRecoveryCounter == 0) {
                 p->terrainRecoveryCounter = 0;
                 Sound_PlaySong(0x2A8);
@@ -68,23 +68,23 @@ void Player_UpdateContactKnockdown(struct Player *p)
         case 2:
             angle = ((p->facing + 5) & 7) << 5;
             value = gSineTable[(angle + 64) & 255] * p->directionFrame;
-            p->velocityX = -scale(value);
+            p->body.motion.x = -scale(value);
             value = gSineTable[angle] * p->directionFrame;
-            p->velocityZ = -scale(value);
+            p->body.motion.z = -scale(value);
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x2C), 0x40, 1)) {
                 p->directionFrame = 0;
                 Player_SetActionPhase(p, 3);
             }
             break;
         case 3:
-            if (++p->tetherFrame > 19)
+            if (++p->stateFrame > 19)
                 Player_SetActionPhase(p, 4);
             break;
         case 4:
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x2D), 0x40, 1)) {
                 p->contactSpecial = 0;
                 Player_UpdateFacingSide(p);
-                ActorSequence_Begin(p, 0, 0);
+                Player_EnterState(p, 0, 0);
             }
             break;
     }

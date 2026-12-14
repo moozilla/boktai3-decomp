@@ -99,7 +99,7 @@ void ScenePool_InitActorFromEntry(struct ScenePoolActor *a, struct ScenePoolEntr
             SpatialIndex_SetPosition(&a->hitCollider, pos.x, pos.y, pos.z);
             contact = &a->hitCollider;
         } else {
-            struct SceneVec off;
+            struct ContactPosition off;
             SceneVec_SetPolarXZ(&off, (s16)*ph, 20);
             SpatialIndex_SetPosition(&a->hitCollider, pos.x + off.x, pos.y, pos.z + off.z);
             contact = &a->hitCollider;

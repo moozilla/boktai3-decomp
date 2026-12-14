@@ -23,8 +23,8 @@ s32 Player_GetForceDirection(struct Player *player)
             neighbor = -Terrain_GetGrid()->width;
         else if (octant == 7)
             neighbor = 1;
-        if ((cellProps(player->recoveryTerrainCell)->shapeAndHeight & 15) <
-            (cellProps(player->recoveryTerrainCell + neighbor)->shapeAndHeight & 15))
+        if ((cellProps(player->surface.cell)->shapeAndHeight & 15) <
+            (cellProps(player->surface.cell + neighbor)->shapeAndHeight & 15))
             return -1;
         octant = (octant + 1) << 5;
         return octant;
@@ -40,13 +40,13 @@ s32 Player_GetForceDirection(struct Player *player)
             neighbor = -Terrain_GetGrid()->width - 1;
         else if (octant == 6)
             neighbor = -Terrain_GetGrid()->width + 1;
-        if ((cellProps(player->recoveryTerrainCell)->shapeAndHeight & 15) <
-            (cellProps(player->recoveryTerrainCell + neighbor)->shapeAndHeight & 15))
+        if ((cellProps(player->surface.cell)->shapeAndHeight & 15) <
+            (cellProps(player->surface.cell + neighbor)->shapeAndHeight & 15))
             return -1;
 
         /* For a diagonal, also check the edge crossed first within this cell. */
-        x = player->position.x & TERRAIN_CELL_OFFSET_MASK;
-        z = player->position.z & TERRAIN_CELL_OFFSET_MASK;
+        x = player->body.position.x & TERRAIN_CELL_OFFSET_MASK;
+        z = player->body.position.z & TERRAIN_CELL_OFFSET_MASK;
         if (octant == 0) {
             if (x > z)
                 neighbor = 1;
@@ -68,8 +68,8 @@ s32 Player_GetForceDirection(struct Player *player)
             else
                 neighbor = -Terrain_GetGrid()->width;
         }
-        if ((cellProps(player->recoveryTerrainCell)->shapeAndHeight & 15) <
-            (cellProps(player->recoveryTerrainCell + neighbor)->shapeAndHeight & 15))
+        if ((cellProps(player->surface.cell)->shapeAndHeight & 15) <
+            (cellProps(player->surface.cell + neighbor)->shapeAndHeight & 15))
             return -1;
         octant = (octant + 1) << 5;
         return octant;

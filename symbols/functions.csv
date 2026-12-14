@@ -5752,7 +5752,7 @@ addr,name,mode,confidence,source,notes
 0813AE18,Player_SetAnimation,thumb,low,src-alias,
 0813AEA0,PlayerAnimation_SelectSecondaryKeyframes,thumb,low,src-alias,
 0813AF18,Player_SetDirectionalVelocity,thumb,low,src-alias,
-0813AFEC,ActorSequence_Begin,thumb,low,src-alias,
+0813AFEC,Player_EnterState,thumb,medium,src-alias,"Sets state and phase, clears stateFrame and raises stateEntered (consumed once by Player_ConsumeStateEntry)"
 0813B01C,Player_ConsumeStateEntry,thumb,low,src-alias,returns and clears a pending state entry flag; interpretation is tentative
 0813B03C,Player_SetActionPhase,thumb,low,src-alias,sets the action phase byte and resets its timer
 0813B054,Player_SetPendingCallback,thumb,low,src-alias,stores a callback for deferred execution
@@ -6149,9 +6149,9 @@ addr,name,mode,confidence,source,notes
 081596E0,Player_RestoreLifeWithModifier,thumb,low,src-alias,Adds life with the amount doubled when modifier flag 1000 is set
 08159714,Player_RestoreEnergyWithModifier,thumb,low,src-alias,Adds energy with the amount doubled when modifier flag 1000 is set
 08159748,Player_ConsumeEnergyWithModifier,thumb,low,src-alias,Subtracts energy with the amount doubled when modifier flag 1000 is set
-0815977C,PlayerStats_AddHundredths,thumb,low,src-alias,
-08159814,Player_SubtractStatHundredths,thumb,low,src-alias,
-08159844,Player_SubtractActionGauge,thumb,low,src-alias,Reduces the gauge at offset 430 with a floor of zero; gauge identity is tentative
+0815977C,Player_AddTranceCharge,thumb,medium,src-alias,"Adds to the trance gauge outside a trance (x2 or x0.5 with action flags 0x2000 or 0x4000), capped at 1000; called with damage taken"
+08159814,Player_DrainTranceCharge,thumb,medium,src-alias,Drains the trance gauge outside a trance
+08159844,Player_DrainTranceTime,thumb,medium,src-alias,"Lowers tranceTime, clamped at zero (measured 3 a frame in the Dark Trance, ShinBok2)"
 08159860,PlayerStats_AddContactHundredths,thumb,low,src-alias,
 081598F8,PlayerAction_BeginMode24,thumb,low,src-alias,
 08159978,Player_BeginPositionRequest,thumb,low,src-alias,
@@ -6169,8 +6169,8 @@ addr,name,mode,confidence,source,notes
 0815A110,Player_StartForcedStun,thumb,low,src-alias,Invokes the timed reaction helper with forced setup enabled; stun interpretation is tentative
 0815A11C,Player_AdvanceTetherPhase,thumb,low,src-alias,
 0815A1AC,Player_SpawnMovementModifierEffects,thumb,low,src-alias,Spawns a batch into the player movement modifier group and applies the effect kind after a successful spawn.
-0815A324,Player_ClearScriptToggle,thumb,low,src-alias,Clears the player byte flag at offset 740; its gameplay meaning remains uncertain
-0815A340,Player_SetScriptToggle,thumb,low,src-alias,Sets the player byte flag at offset 740; paired with its clearing helper
+0815A324,Player_DisableShadow,thumb,medium,src-alias,"Clears Player.shadowEnabled: Player_ApplyControlPresentation then disables the actor shadow (Ratatosk's shadow puppeteer calls it)"
+0815A340,Player_EnableShadow,thumb,medium,src-alias,"Sets Player.shadowEnabled: the actor shadow is drawn again unless control flag 4 hides it"
 0815A35C,Player_GetCollisionData,thumb,low,src-alias,Returns player field D4 or fallback data; collision data interpretation is tentative
 0815A384,Player_GetCurrentAttribute,thumb,low,src-alias,Combines base and bonus attributes with modifiers from the current equipment
 0815A3C4,Player_GetCandidateAttribute,thumb,low,src-alias,Computes an attribute using modifiers from a candidate equipment selection
@@ -6211,7 +6211,7 @@ addr,name,mode,confidence,source,notes
 0815AD24,Player_EnableStatGaugeFromScript,thumb,low,src-alias,
 0815AD3C,Player_EnableStatGaugeAndHistoryFromScript,thumb,low,src-alias,
 0815AD60,Player_RestrictActionRequestsFromScript,thumb,low,src-alias,
-0815AD78,Player_EnterKindTwo,thumb,low,src-alias,Enters script-controlled kind two; refreshes attachment and invokes pending notification callback before stopping movement sounds
+0815AD78,Player_BeginScriptedControl,thumb,medium,src-alias,"Hands the player to a script (kind 2: no pad input, no damage; measured kind 2 in the bank 0009 cutscene), refreshes the attachment and stops movement sounds"
 0815AE94,PlayerCue_OverlaySet,thumb,low,src-alias,"player cutscene cmds 48 (n) and 50: +0xAE4 = 1, +0xAD6 = n + 366 (cmd 50: 378)"
 0815AEAC,PlayerCue_OverlayOn,thumb,low,src-alias,"player cutscene cmd 47 (n): +0xAE4 = 2, +0xAD6 = n + 366"
 0815AEC4,PlayerCue_OverlayOff,thumb,low,src-alias,player cutscene cmd 49: +0xAE4 = 0
@@ -6333,8 +6333,8 @@ addr,name,mode,confidence,source,notes
 0815E1F0,PlayerContact_ApplyResponse,thumb,low,src-alias,
 0815E63C,PlayerContact_ApplyStatReward,thumb,low,src-alias,
 0815E710,PlayerContact_ApplySyntheticContact,thumb,low,src-alias,
-0815E790,Player_EnterKindFour,thumb,low,src-alias,
-0815E8A4,PlayerContact_ApplyTerrainDamage,thumb,low,src-alias,
+0815E790,Player_BeginDefeat,thumb,medium,src-alias,"Defeat: kind 4, state 0x1F, then GAME OVER (measured: life 1 + 5 pending damage in bank 0012)"
+0815E8A4,Player_ApplyFrameDamage,thumb,medium,src-alias,"Applies the frame's pending, terrain and life-power damage; returns 1 on a fall or at 0 life unless the Judgment tarot revives (both measured)"
 0815EBB8,Player_UpdateResetBlink,thumb,low,src-alias,
 0815EC14,Player_SaveStateSnapshot,thumb,low,src-alias,
 0815ED78,Player_ApplyLatchedActionMode,thumb,low,src-alias,
@@ -11397,7 +11397,7 @@ addr,name,mode,confidence,source,notes
 08238238,Player_UpdateActionFacingSide,thumb,low,src-alias,
 08238280,Player_SetAnimationIndex,thumb,low,src-alias,
 08238300,LinkPlayer_SetScaledDirectionalVelocity,thumb,low,src-alias,
-082383D4,Player_SetTetherMode,thumb,low,src-alias,
+082383D4,Player_SetState,thumb,medium,src-alias,"Sets Player.state, statePhase and clears stateFrame (measured: 0 idle, 1 walking, 3 sword swing with phases 0-5)"
 082383FC,Player_ResetActionState,thumb,low,src-alias,
 08238450,Player_SetSecondaryActionFlags,thumb,low,src-alias,Sets requested bits in the player flag field at offset 0x41A
 08238460,Player_GetSecondaryActionFlags,thumb,low,src-alias,Returns the requested mask of player flags at offset 0x41A

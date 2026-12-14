@@ -1,7 +1,7 @@
 #include "global.h"
 #include "player/player.h"
 #include "scene/collision/contact_actor.h"
-void PlayerStats_AddHundredths(struct Player *, s32);
+void Player_AddTranceCharge(struct Player *, s32);
 void PlayerStats_AddContactHundredths(struct ContactCollider *source, struct ContactCollider *other,
                                       s32 amount)
 {
@@ -31,7 +31,7 @@ void PlayerStats_AddContactHundredths(struct ContactCollider *source, struct Con
             gain = product >> 6;
         else
             gain = -((-product) >> 6);
-        PlayerStats_AddHundredths(player, gain);
+        Player_AddTranceCharge(player, gain);
         source->cost += amount;
     }
 }

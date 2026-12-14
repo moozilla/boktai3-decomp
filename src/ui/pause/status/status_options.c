@@ -222,7 +222,7 @@ s32 StatusOptions_GetLevelScaledValue(struct SceneHudState *s)
 
 void MenuSelection_DrawNumericSummary(struct SceneHudState *s)
 {
-    if (s->actionOwner->actionMode != 6) {
+    if (s->actionOwner->actionMode != PLAYER_MODE_SABATA) {
         Hud_DrawDecimalDigits(Hud_GetMinimum(gGameState->level, 99), 10, 21, 3, 0);
         Hud_DrawDecimalDigits(Hud_GetMinimum(gGameState->rewardTotal, 999999), 100000, 23, 4, 0);
         if (gGameState->level > 98) {

@@ -74,7 +74,7 @@ void SceneActorRegistry_SetMovementMode(struct ChaseActor *actor, s32 mode)
             players = gPlayers;
             route = group->route;
             position = &actor->base.body.position;
-            target = (void *)&players[0]->position;
+            target = (void *)&players[0]->body.position;
             if (Nav_IsPositionInMesh(route, position, target) &&
                 (result = Terrain_ApplyBlocked(route, position, target))) {
                 if (result != 2)

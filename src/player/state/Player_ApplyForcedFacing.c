@@ -6,7 +6,7 @@ s32 PlayerContact_ApplySyntheticContact(struct Player *, s32, u32, u32, u32, u32
 s32 Player_ApplyForcedFacing(struct Player *p, s32 frame, u32 direction, s32 resetValue,
                              s32 request, u32 option)
 {
-    if (p->tetherMode == 0x1A)
+    if (p->state == 0x1A)
         return 0;
     if (resetValue > 0)
         p->positionResetValue = resetValue;
@@ -21,7 +21,7 @@ s32 Player_ApplyForcedFacing(struct Player *p, s32 frame, u32 direction, s32 res
     }
     p->directionFrame = frame;
     p->contactSpecial = 1;
-    if (p->tetherMode != 0x1E)
+    if (p->state != 0x1E)
         Sound_PlaySong(0xE6);
     if (p->positionResetTimer)
         p->positionResetTimer = 0;

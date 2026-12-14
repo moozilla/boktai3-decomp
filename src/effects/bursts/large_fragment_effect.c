@@ -61,7 +61,7 @@ struct ScriptedColliderActor {
     u8 unknown8[4];
     void *graphics;
     u8 unknown10[0xc];
-    struct SceneVec position;
+    struct ContactPosition position;
     u8 unknown24[8];
     u8 animation[0x10];
     u8 collider[0x54];
@@ -279,8 +279,8 @@ void SceneSlot_Remove(struct LargeFragmentSlotPool *pool, struct LargeFragmentSl
 
 struct LargeFragmentSlotPool *FragmentSpritePool_GetOrCreate(void);
 
-void ScriptedColliderActor_Create(struct SceneVec *position, u32 variant, u32 a, u32 b, u32 c,
-                                  u32 d)
+void ScriptedColliderActor_Create(struct ContactPosition *position, u32 variant, u32 a, u32 b,
+                                  u32 c, u32 d)
 {
     struct LargeFragmentSlotPool *manager = gScriptedColliderManager;
     struct ScriptedColliderActor *actor;

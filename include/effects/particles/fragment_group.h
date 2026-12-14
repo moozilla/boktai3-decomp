@@ -9,7 +9,7 @@ struct FragmentGroup {
     struct SpriteRenderResource animation;
     u8 initialized[6], lifetime[6], enabled[6];
     u16 speed[6];
-    struct SceneVec velocity[6];
+    struct ContactPosition velocity[6];
     struct DisplaySequenceSprite sprites[6];
 };
 struct FragmentManager {
