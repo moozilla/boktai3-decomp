@@ -1410,7 +1410,7 @@ Each was read from the compiler source and confirmed on a live draft.
    integrate.c's `try_constants` substitutes the known constant into the add,
    `(plus (reg p) (const_int K))`, and the load dies before gcse. The final code is the same,
    since reload splits the add again, but N falls by one per access moved into a helper,
-   and N sets PRE's table size (fact 29). Golem_UpdateChargePursuit: the three identical
+   and N sets PRE's table size (fact 29). Golem_Roll: the three identical
    turn-away blocks as `Golem_TurnAway(body)`, with a `Golem_SetBehavior(body, n)` commit,
    took N from 1902 to 1869 and T from 951 to 935. The ROM's slot order needed T 927..939,
    and the function matched; its stop blocks keep their own commit and `return` for the

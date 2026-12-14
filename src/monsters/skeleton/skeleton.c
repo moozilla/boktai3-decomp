@@ -526,10 +526,10 @@ u32 Actor_StepTowardTargetAxis(struct ChaseActor *actor, struct ActorSprite *tar
             dz = 0;
         else
             dx = 0;
-        state->chargeHeading = Math_Atan2(dx, dz);
+        state->rollHeading = Math_Atan2(dx, dz);
         actor->base.body.motion.x +=
-            (gSineTable[(state->chargeHeading + 0x40) & 0xFF] * speed) >> 16;
-        actor->base.body.motion.z += (gSineTable[state->chargeHeading] * speed) >> 16;
+            (gSineTable[(state->rollHeading + 0x40) & 0xFF] * speed) >> 16;
+        actor->base.body.motion.z += (gSineTable[state->rollHeading] * speed) >> 16;
         return 1;
     }
     if (dx || dz) {
@@ -538,7 +538,7 @@ u32 Actor_StepTowardTargetAxis(struct ChaseActor *actor, struct ActorSprite *tar
         else if (abs(dz) > abs(dx))
             dx = 0;
         else
-            switch (((state->chargeHeading + 0x20) & 0xFF) >> 6) {
+            switch (((state->rollHeading + 0x20) & 0xFF) >> 6) {
                 case 0:
                 case 2:
                     dz = 0;
@@ -548,15 +548,15 @@ u32 Actor_StepTowardTargetAxis(struct ChaseActor *actor, struct ActorSprite *tar
                     break;
             }
         angle = Math_Atan2(dx, dz);
-        if (angle != state->chargeHeading) {
+        if (angle != state->rollHeading) {
             actor->base.body.direction = angle;
-            state->chargeHeading = angle;
+            state->rollHeading = angle;
             return 1;
         }
         actor->base.body.motion.x += (gSineTable[(angle + 0x40) & 0xFF] * speed) >> 16;
         actor->base.body.motion.z += (gSineTable[angle] * speed) >> 16;
         actor->base.body.direction = angle;
-        state->chargeHeading = angle;
+        state->rollHeading = angle;
     }
     return 0;
 }

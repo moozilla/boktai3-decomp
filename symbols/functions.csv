@@ -3877,8 +3877,8 @@ addr,name,mode,confidence,source,notes
 080C4660,SceneActorTerrain_CompareNeighborHeight,thumb,low,src-alias,
 080C4768,Skeleton_StepPosition,thumb,low,src-alias,
 080C47B8,Golem_CenterPositionInCell,thumb,low,src-alias,"sets each axis's low byte to 0x80, the middle of its cell"
-080C47DC,Golem_AlignChargeTarget,thumb,low,src-alias,snaps the target to the cell center on the longer axis and faces it by quadrant
-080C49BC,SceneActorControl_RefreshMotionRoute,thumb,low,src-alias,
+080C47DC,Golem_AlignRollTarget,thumb,low,src-alias,snaps the target to the cell center on the longer axis and faces it by quadrant
+080C49BC,Golem_RefreshMotionRoute,thumb,low,src-alias,
 080C4A9C,Golem_RestoreRoute,thumb,low,src-alias,
 080C4CFC,Golem_StoreTargetDestination,thumb,low,src-alias,
 080C4DBC,Golem_SetReachableDestination,thumb,low,src-alias,
@@ -3887,9 +3887,9 @@ addr,name,mode,confidence,source,notes
 080C4F80,Golem_InitAnimationProfile,thumb,low,src-alias,Finds or adds profile type three and stores its identifier in the animation profile field
 080C4F9C,Golem_ResetCombatState,thumb,low,src-alias,
 080C515C,Golem_ClearControlFlag,thumb,low,src-alias,Callback that clears bit two of actor flags at 0x2D0; flag purpose unresolved
-080C5170,SceneActor_AccelerateForTerrain,thumb,low,src-alias,
+080C5170,Golem_AccelerateForTerrain,thumb,low,src-alias,
 080C5234,Golem_InvokeEnabledBehavior,thumb,low,src-alias,Invokes the callback at 0x26C when flag 0x100 permits it and returns its byte result
-080C5264,Skeleton_LookupAnimationEntry,thumb,low,src-alias,
+080C5264,Golem_GetAnimationSound,thumb,low,src-alias,
 080C52BC,Golem_ClearDestinationFlag,thumb,low,src-alias,
 080C5314,Golem_InitColliders,thumb,low,src-alias,Initializes body and attack collision volumes with their respective callbacks
 080C53A8,Golem_UpdateAttackProperties,thumb,low,src-alias,
@@ -3902,16 +3902,16 @@ addr,name,mode,confidence,source,notes
 080C6010,Golem_UpdateRevival,thumb,low,src-alias,Tentative revival callback restores saved actor state and health after reenabling the shadow
 080C61AC,Golem_UpdateDying,thumb,low,src-alias,Tentative dying callback plays animation six and transitions to the death callback
 080C627C,Golem_UpdateDeath,thumb,low,src-alias,Tentative death callback plays animation seven and signals completion after its timed sequence
-080C62EC,Skeleton_ClearDirectionalEntryFlag,thumb,low,src-alias,
-080C6338,Golem_BeginChargeBuildup,thumb,low,src-alias,
-080C63D0,Golem_UpdateChargeBuildup,thumb,low,src-alias,
-080C66B0,Golem_UpdateRouteMotion,thumb,low,src-alias,
-080C68F0,Golem_UpdateChargeStop,thumb,low,src-alias,
-080C6A68,Golem_UpdateChargeRecovery,thumb,low,src-alias,
-080C6F58,Golem_UpdateChargeWindup,thumb,low,src-alias,
-080C725C,Golem_UpdateSlideImpact,thumb,low,src-alias,
+080C62EC,Golem_HoldWindupPose,thumb,low,src-alias,
+080C6338,Golem_BeginRollWindup,thumb,low,src-alias,
+080C63D0,Golem_UpdateRollWindup,thumb,low,src-alias,
+080C66B0,Golem_UpdateRolling,thumb,low,src-alias,
+080C68F0,Golem_UpdateRollStop,thumb,low,src-alias,
+080C6A68,Golem_UpdateTurnStop,thumb,low,src-alias,
+080C6F58,Golem_UpdateDashWindup,thumb,low,src-alias,
+080C725C,Golem_UpdateDash,thumb,low,src-alias,
 080C75B8,Golem_UpdateRecoil,thumb,low,src-alias,
-080C79A8,SceneActorReaction_SlideBack,thumb,low,src-alias,
+080C79A8,Golem_UpdateSlideToStop,thumb,low,src-alias,
 080C7C1C,Golem_ResumeSavedTarget,thumb,low,src-alias,
 080C7E18,Golem_UpdateReactionRecovery,thumb,low,src-alias,"after the reaction animation, arrive or return home after a delay"
 080C8774,Golem_ResumeBehaviorAfterDisplacement,thumb,low,src-alias,
@@ -3923,15 +3923,15 @@ addr,name,mode,confidence,source,notes
 080CC820,Golem_InitActionHandlers,thumb,low,src-alias,Installs the two-entry action callback table at actor offset 0x288
 080CC830,Golem_TickFacingQuadrant,thumb,low,src-alias,
 080CC8B8,Golem_UpdateEffectsAndContacts,thumb,low,src-alias,Processes a timed effect and runs three shared actor update helpers
-080CC910,Golem_ReturnHome,thumb,low,src-alias,
-080CCC64,Golem_UpdateChargeSettle,thumb,low,src-alias,
-080CCD7C,Golem_UpdateChargePursuit,thumb,low,src-alias,
-080CDF14,Golem_ChargeOrApproach,thumb,low,src-alias,
-080CE188,Golem_ResumeRouteAfterControl,thumb,low,src-alias,
-080CEAC4,Golem_UpdateHoldTimer,thumb,low,src-alias,
-080CEB48,Golem_BeginSlideState,thumb,low,src-alias,
-080CECA4,Golem_UpdateSettle,thumb,low,src-alias,
-080CEDF0,Golem_ChargeOrReturnHome,thumb,low,src-alias,
+080CC910,Golem_BeginRoll,thumb,low,src-alias,
+080CCC64,Golem_WindUpThenRoll,thumb,low,src-alias,
+080CCD7C,Golem_Roll,thumb,low,src-alias,
+080CDF14,Golem_DashOrRoll,thumb,low,src-alias,
+080CE188,Golem_EndRoll,thumb,low,src-alias,
+080CEAC4,Golem_WaitDashWindup,thumb,low,src-alias,
+080CEB48,Golem_RunDash,thumb,low,src-alias,
+080CECA4,Golem_RecoilThenRoll,thumb,low,src-alias,
+080CEDF0,Golem_DashOrRecenter,thumb,low,src-alias,
 080CF3E4,Golem_ArriveAndRestore,thumb,low,src-alias,
 080CFB98,Golem_InitSpecialActionHandlers,thumb,low,src-alias,Installs the ten-entry callback table at actor offset 0x28C
 080CFBA8,Golem_OnUpdate,thumb,low,src-alias,Main update callback dispatches the current behavior and updates effects and contacts

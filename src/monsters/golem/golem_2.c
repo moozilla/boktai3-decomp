@@ -54,7 +54,7 @@ void Golem_UpdateDefeat(struct ChaseActor *actor)
     struct SceneActorRegistryControl *control;
     const u16 *table;
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 10);
+        SceneActorAnimation_SelectDirectionalEntry((void *)actor, GOLEM_ANIMATION_DEFEAT);
         actor->base.restart = 0;
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 127, 0);
         SceneActorAttachment_ReplaceResponseSlot(actor, 1, 127, 0);
@@ -314,7 +314,7 @@ static inline void GolemReaction_LatchHitReact(void *object)
     if (!actor->group.hitReactionLatch && (actor->base.hitResultFlags & 8)) {
         actor->base.hitLockTimer = 0x2D;
         actor->group.hitReactionLatch = 0x41;
-        SceneActorAnimation_SelectDirectionalEntry(actor, 3);
+        SceneActorAnimation_SelectDirectionalEntry(actor, GOLEM_ANIMATION_HIT);
     }
 }
 
@@ -363,7 +363,7 @@ s32 Golem_UpdateHitReaction(struct ChaseActor *actor)
 
     if (SceneActorChase_QueryMotionFlags(actor, 0x2000)) {
         actor->base.body.direction = actor->base.reactionDirection + 0x80;
-        SceneActorAnimation_SelectDirectionalEntry(actor, 0);
+        SceneActorAnimation_SelectDirectionalEntry(actor, GOLEM_ANIMATION_STAND);
         SceneActorChase_ClearMotionFlags(actor, 0x2020);
         SceneActorChase_SetActorFlags(actor, 0x10);
         group->destination->pad = 0;
@@ -559,7 +559,7 @@ s32 Golem_TickFacingQuadrant(struct Golem *a)
     mask = 3;
     mask &= quadrant;
     a->facingQuadrant = mask;
-    a->previousHeading = a->chargeHeading;
+    a->previousHeading = a->rollHeading;
     return 1;
 }
 
