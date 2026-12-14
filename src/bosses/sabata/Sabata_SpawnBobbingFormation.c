@@ -1,22 +1,10 @@
-#include "global.h"
+#include "bosses/sabata/sabata.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
 #include "scene/collision/contact_position.h"
 #include "bosses/vanargand/vanargand_projectiles.h"
 
-struct FormationActor {
-    u8 pad0[0x54];
-    struct ContactPosition position;
-    u8 pad5C[0xB4];
-    struct ContactPosition *target;
-    u8 pad114[0x198];
-    u8 animationState[0x20];
-    u8 animation;
-    u8 pad2CD[0x233];
-    s16 parameter;
-};
-
-void SceneActors_StartUnmirroredAnimation(void *, u8 *, void *, s32, s32, s32);
+void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32);
 void SceneSteeringActor_CreateBobbingActor(const struct ContactPosition *position,
                                            const struct ContactPosition *target, s32 velocityY,
                                            s32 direction, s32 steeringTimer, s32 turnStep,
@@ -39,9 +27,11 @@ static inline s32 FormationRandomValue(void)
     return *(const u16 *)(offset + RANDOM_TABLE_ADDR);
 }
 
-void Sabata_SpawnBobbingFormation(struct FormationActor *p)
+/* Move 7, phase 2: four bobbing actors in a ring 256 around Sabata, 320 up, each steering
+ * toward the player. */
+void Sabata_SpawnBobbingFormation(struct Sabata *sabata)
 {
-    struct FormationActor *q = p;
+    struct Sabata *q = sabata;
     u32 base;
     u32 mask;
     s32 remaining;
@@ -51,21 +41,21 @@ void Sabata_SpawnBobbingFormation(struct FormationActor *p)
     const struct ContactPosition *origin;
     struct ContactPosition *vector;
 
-    SceneActors_StartUnmirroredAnimation(p, &p->animation, p->animationState, 0x12D, 2, 4);
+    SceneActors_StartUnmirroredAnimation(sabata, &sabata->graphics, &sabata->animationResource, 0x12D, 2, 4);
     base = ((FormationRandomValue() >> 8) & 1) << 5;
     mask = 255;
     vector = &position;
     direction = base + 16;
     offset = 0;
-    origin = &p->position;
+    origin = &sabata->base.body.position;
     for (remaining = 0; remaining < 4; remaining++) {
         GetOffset(vector, (offset + base) & mask, 256, mask);
         vector->x += origin->x;
         vector->y += origin->y;
         vector->z += origin->z;
         vector->y += 320;
-        SceneSteeringActor_CreateBobbingActor(&position, q->target, 0, direction & mask, 180, 1, 0,
-                                              1, 16, p->parameter, 128, 4, 30);
+        SceneSteeringActor_CreateBobbingActor(&position, q->base.playerPositions[0], 0, direction & mask, 180, 1, 0,
+                                              1, 16, sabata->summonParameter, 128, 4, 30);
         direction += 64;
         offset += 64;
     }

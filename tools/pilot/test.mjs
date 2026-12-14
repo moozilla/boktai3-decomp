@@ -508,7 +508,7 @@ test('the Nidhoggr grid minions coincide with a closed damage collider', {
       const boss = () => p.observe().enemies.find(enemy => enemy.kind === 'Nidhoggr');
       assert.equal(boss().life, 1198);
       assert.equal(boss().vulnerable, true);
-      assert.equal(boss().tell, 'NidhoggrDuel_UpdateIdle');
+      assert.equal(boss().tell, 'NidhoggrDuelMove_Stand');
       p.checkpoint('before the grid');
       const sawMinions = yield* p.until(() => p.observe().enemies.some(enemy => enemy.kind === 'Nidhoggr grid minion'), 200);
       assert.ok(sawMinions);

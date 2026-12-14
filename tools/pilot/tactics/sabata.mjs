@@ -1,4 +1,4 @@
-// Sabata_UpdateLungeApproach commits an approach along the requested
+// SabataMove_Dash commits an approach along the requested
 // direction. Leave that line sideways while he is in the sunlight.
 // Sabata_ApplyPendingDamage deals sun level times five when exposure
 // is active and the 60-frame hitstun timer is clear.
@@ -15,7 +15,7 @@ export function* lureSabataThroughSun(p) {
   p.caption('Wait for the lunge to commit');
   const ready = yield* p.until(() => {
     const boss = sabata(), django = p.position;
-    return boss?.tell === 'Sabata_UpdateLungeApproach' && boss.phaseFrame >= 18 &&
+    return boss?.tell === 'SabataMove_Dash' && boss.phaseFrame >= 18 &&
       Math.hypot(boss.x - django.x, boss.z - django.z) < 420;
   }, 400);
   if (!ready) return false;

@@ -175,8 +175,8 @@
     "BouncingBomb_HandleTimerContact",
     "NidhoggrDuelMinion_ApplyHealthContact",
     "NidhoggrDuel_SpawnTargetedProjectile",
-    "NidhoggrDuel_UpdateAttackAction",
-    "NidhoggrDuel_UpdateTargetedAttack"
+    "NidhoggrDuelStep_Bomb",
+    "NidhoggrDuelMove_Bomb"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
@@ -1132,7 +1132,7 @@
     "NidhoggrDuelOrb_Initialize",
     "NidhoggrDuelOrb_Update",
     "NidhoggrDuelOrb_UpdateInactive",
-    "NidhoggrDuel_UpdateCollidersAndPalette",
+    "NidhoggrDuel_UpdatePresentation",
     "PaletteCycle_Initialize",
     "PaletteCycle_RefreshBasePalette",
     "PaletteCycle_Update",
@@ -1668,7 +1668,7 @@
    "blob": "fd98fb626dcaea364f7711d8e9102e38e9f53528",
    "content": "89d5b80eb6725ff00b4c5aa537029153ffc02e9efa647ced5799d4700313c34e",
    "notShown": [
-    "NidhoggrDuel_UpdateAlternateIdleState",
+    "NidhoggrDuelMove_ScriptStand2",
     "Nidhoggr_ClearEffectPools",
     "Nidhoggr_Destroy",
     "Nidhoggr_DestroyParts",
@@ -2039,7 +2039,7 @@
    "blob": "10019d8696efc18525dba3c5a581b0c0e1a859be",
    "content": "59cd9672e7f10c838e290fe5c9f41336dc89a8643d71636968f79dd7f779f9b8",
    "notShown": [
-    "Sabata_UpdateFlaggedRecovery"
+    "SabataReaction_Bitten"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
@@ -2054,9 +2054,9 @@
     "BurstSpark_DestroyPool",
     "DebrisMote_OnPoolDestroy",
     "SabataFrost_Destroy",
-    "SabataState_HoldAnimation13",
-    "SceneActor_DestroyComponents",
-    "SceneActors_RemoveConvergingParticles",
+    "SabataReaction_Defeat",
+    "Sabata_Destroy",
+    "Sabata_RemoveChargeParticles",
     "SceneSteeringActor_DestroyPool",
     "SceneSteeringActor_RequestRemovalAll",
     "SparkExplosion_DestroyPool",

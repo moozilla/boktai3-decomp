@@ -234,7 +234,7 @@ key,callback,name
 4E30,08228E95,SunClock_GetAuxiliaryState
 4E69,08020C85,SceneMessages_Create
 4EBF,081D10D9,Otenko_SetBehaviorTwoFromScript
-4EC9,081803D9,Sabata_AdvanceStepFromScript
+4EC9,081803D9,Sabata_ScriptAdvanceStage
 4ED4,0822AFD1,Sound_FadeInChannel10FromScript
 4FD1,08070911,SceneActorRegistry_HaltPlacementFlaggedActors
 5153,08202609,MuspellHead_CreateFromScript
@@ -422,7 +422,7 @@ key,callback,name
 90B4,08008989,TriggerManager_DestroyAllOfTypeFromScript
 9129,08057649,CountdownTimer_AddFromScript
 9146,08229075,SunClock_RunReservedMoonHook
-917F,0802C621,NidhoggrDuel_Create
+917F,0802C621,NidhoggrDuel_CreateFromScript
 9284,08037D81,WirelessPeerPanel_Create
 92BE,08056EE5,ShakeIconDisplay_CreateFromScript
 930F,08030FA9,MessageWindow_SetBoundsFromScript

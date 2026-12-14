@@ -198,31 +198,31 @@ src/bosses/sabata/position_effects.c	SabataPosition_TestPath	natural	natural	0
 src/bosses/sabata/position_search.c	ActorProperty_GetConstant34	natural	natural	0	
 src/bosses/sabata/SceneActors_GetDefaultRadius.c	SceneActors_GetDefaultRadius	natural	natural	0	
 src/bosses/sabata/position_effects.c	SceneActors_EmitRandomBursts	natural	natural	0	minor: random table viewed through a union local
-src/bosses/sabata/SabataPosition_FindTrackedPointInBounds.c	SabataPosition_FindTrackedPointInBounds	machine-shaped	machine-shaped	6	kept offset/address arithmetic, out-parameter inline and inside flag: plain indexed loop changes the induction variable
+src/bosses/sabata/Sabata_FindPlayerInBox.c	SabataPosition_FindTrackedPointInBounds	machine-shaped	machine-shaped	6	kept offset/address arithmetic, out-parameter inline and inside flag: plain indexed loop changes the induction variable
 src/bosses/sabata/sub_0817A918.c	sub_0817A918	contrived	partial	4	kept self alias and vector helpers
-src/bosses/sabata/Sabata_SpawnDestructionParticles.c	Sabata_SpawnDestructionParticles	contrived	natural	8	
-src/bosses/sabata/Sabata_FindNearbyAttackPosition.c	Sabata_FindNearbyAttackPosition	contrived	natural	3	minor: result variable needed
-src/bosses/sabata/Sabata_TestPlayerInAttackArea.c	Sabata_TestPlayerInAttackArea	natural	natural	0	
-src/bosses/sabata/SceneActors_ConsumePendingSignal.c	SceneActors_ConsumePendingSignal	natural	natural	0	minor: byte pointer and result variable needed
-src/bosses/sabata/Sabata_GetAttackActivity.c	Sabata_GetAttackActivity	machine-shaped	machine-shaped	2	goto and local mask stay: structured returns change the branch layout
+src/bosses/sabata/Sabata_SpawnHitSparks.c	Sabata_SpawnDestructionParticles	contrived	natural	8	
+src/bosses/sabata/Sabata_FindStimulus.c	Sabata_FindNearbyAttackPosition	contrived	natural	3	minor: result variable needed
+src/bosses/sabata/Sabata_RouteToPlayer.c	Sabata_TestPlayerInAttackArea	natural	natural	0	
+src/bosses/sabata/Sabata_TakeFrontalContact.c	SceneActors_ConsumePendingSignal	natural	natural	0	minor: byte pointer and result variable needed
+src/bosses/sabata/Sabata_GetHurtKind.c	Sabata_GetAttackActivity	machine-shaped	machine-shaped	2	goto and local mask stay: structured returns change the branch layout
 src/bosses/sabata/Sabata_ConfigureAttackCollider.c	Sabata_ConfigureAttackCollider	natural	natural	0	minor: local mask needed
 src/bosses/sabata/sub_0817AAB8.c	sub_0817AAB8	natural	natural	0	minor: raw health offset
-src/bosses/sabata/ActorAttachment_PlayEffect.c	ActorAttachment_PlayEffect	natural	natural	0	
-src/bosses/sabata/ActorEffect_SpawnAtAngle.c	ActorEffect_SpawnAtAngle	natural	natural	0	
-src/bosses/sabata/Sabata_CanStartAttack.c	Sabata_CanStartAttack	natural	natural	0	
+src/bosses/sabata/Sabata_ShowEmote.c	ActorAttachment_PlayEffect	natural	natural	0	
+src/bosses/sabata/Sabata_PlaceSpinEffect.c	ActorEffect_SpawnAtAngle	natural	natural	0	
+src/bosses/sabata/Sabata_CanBeStaggered.c	Sabata_CanStartAttack	natural	natural	0	
 src/bosses/sabata/Sabata_TakeReachedTarget.c	Sabata_TakeReachedTarget	natural	natural	0	
-src/bosses/sabata/Sabata_ResetAttackSequence.c	Sabata_ResetAttackSequence	natural	natural	0	
-src/bosses/sabata/SceneActors_SetParticleControlMode.c	SceneActors_SetParticleControlMode	natural	natural	0	
-src/bosses/sabata/Sabata_UpdateSequencePalette.c	Sabata_UpdateSequencePalette	natural	natural	0	
+src/bosses/sabata/Sabata_ResetPalette.c	Sabata_ResetAttackSequence	natural	natural	0	
+src/bosses/sabata/Sabata_ShakeCamera.c	SceneActors_SetParticleControlMode	natural	natural	0	
+src/bosses/sabata/Sabata_UpdatePalette.c	Sabata_UpdateSequencePalette	natural	natural	0	
 src/bosses/sabata/Sabata_SpawnBobbingFormation.c	Sabata_SpawnBobbingFormation	contrived	partial	7	kept second actor alias, position pointers, mask local and random helper (plain forms change allocation)
 src/bosses/sabata/sub_0817B2DC.c	sub_0817B2DC	contrived	partial	7	kept do/while command loop, globals/zero/mode temporaries and per-field pointers in case 1
 src/bosses/sabata/sub_0817AEC8.c	sub_0817AEC8	machine-shaped	machine-shaped	4	kept split table address, sine pointer masking and offset pointer: plain table forms change the literal loading
-src/bosses/sabata/ActorEffect_UpdateIdleScript.c	ActorEffect_UpdateIdleScript	machine-shaped	machine-shaped	4	kept actor alias and argument/mask temporaries (evaluation order)
+src/bosses/sabata/SabataScript_Stage.c	ActorEffect_UpdateIdleScript	machine-shaped	machine-shaped	4	kept actor alias and argument/mask temporaries (evaluation order)
 src/bosses/sabata/combat_commands.c	ActorEffect_StepTurn	machine-shaped	natural	14	minor: animation constant local
-src/bosses/sabata/SceneActors_UpdateTransitionToState14.c	SceneActors_UpdateTransitionToState14	natural	natural	0	minor: state constant local needed
-src/bosses/sabata/SceneActors_UpdateTransitionToState15.c	SceneActors_UpdateTransitionToState15	natural	natural	0	minor: state constant local needed
-src/bosses/sabata/SceneActors_UpdateTransitionToState16.c	SceneActors_UpdateTransitionToState16	natural	natural	0	minor: state constant local needed
-src/bosses/sabata/SceneActors_DispatchSubtypeHandler.c	SceneActors_DispatchSubtypeHandler	natural	natural	0	
+src/bosses/sabata/SabataScript_Turn.c	SceneActors_UpdateTransitionToState14	natural	natural	0	minor: state constant local needed
+src/bosses/sabata/SabataScript_Charge.c	SceneActors_UpdateTransitionToState15	natural	natural	0	minor: state constant local needed
+src/bosses/sabata/SabataScript_EndCharge.c	SceneActors_UpdateTransitionToState16	natural	natural	0	minor: state constant local needed
+src/bosses/sabata/Sabata_RunScriptStep.c	SceneActors_DispatchSubtypeHandler	natural	natural	0	
 src/bosses/sabata/combat_commands.c	Sabata_BeginCombatPhase	natural	natural	0	
 src/bosses/sabata/combat_commands.c	SabataState_BeginDepletedState	natural	natural	0	minor: single-use state/mask locals and goto-shared state store are needed to match
 src/bosses/sabata/combat_commands.c	SabataState_UpdateDepletedState	natural	natural	0	minor: single-use state/mask locals and goto-shared state store are needed to match
@@ -243,15 +243,15 @@ src/bosses/sabata/combat_states.c	SceneActorState_UpdateAnimationRequest	natural
 src/bosses/sabata/combat_states.c	Sabata_ClearCombatEntryTrigger	natural	natural	0	minor: state constant local
 src/bosses/sabata/combat_states.c	SabataState_UpdateConditionalTrigger	natural	natural	0	minor: state constant local
 src/bosses/sabata/sub_0817C318.c	sub_0817C318	natural	natural	0	
-src/bosses/sabata/Sabata_UpdateFlaggedRecovery.c	Sabata_UpdateFlaggedRecovery	natural	natural	0	
-src/bosses/sabata/SceneActorState_WaitForFlagClear.c	SceneActorState_WaitForFlagClear	natural	natural	0	
-src/bosses/sabata/Sabata_RunVariantCallback.c	Sabata_RunVariantCallback	natural	natural	0	
-src/bosses/sabata/Sabata_RunGuardedPhaseCallback.c	Sabata_RunGuardedPhaseCallback	natural	natural	0	
-src/bosses/sabata/Sabata_SelectCombatAction.c	Sabata_SelectCombatAction	machine-shaped	machine-shaped	9	kept address-returning accessors, second actor alias, zero local at the end and random inline: each plain replacement changes the code
-src/bosses/sabata/Sabata_RunPhaseEntryCallback.c	Sabata_RunPhaseEntryCallback	natural	natural	0	
-src/bosses/sabata/Sabata_RunPhaseExitCallback.c	Sabata_RunPhaseExitCallback	natural	natural	0	
-src/bosses/sabata/Sabata_ResetAndRunPhaseCallback.c	Sabata_ResetAndRunPhaseCallback	natural	natural	0	
-src/bosses/sabata/ActorAnimation_UpdateDirectional.c	ActorAnimation_UpdateDirectional	natural	natural	0	
+src/bosses/sabata/SabataReaction_Flinch.c	Sabata_UpdateFlaggedRecovery	natural	natural	0	
+src/bosses/sabata/SabataReaction_Knockback.c	SceneActorState_WaitForFlagClear	natural	natural	0	
+src/bosses/sabata/Sabata_RunReactionStep.c	Sabata_RunVariantCallback	natural	natural	0	
+src/bosses/sabata/Sabata_RunAiMode.c	Sabata_RunGuardedPhaseCallback	natural	natural	0	
+src/bosses/sabata/Sabata_SelectStep.c	Sabata_SelectCombatAction	machine-shaped	machine-shaped	9	kept address-returning accessors, second actor alias, zero local at the end and random inline: each plain replacement changes the code
+src/bosses/sabata/Sabata_RunReactionMode.c	Sabata_RunPhaseEntryCallback	natural	natural	0	
+src/bosses/sabata/Sabata_RunScriptMode.c	Sabata_RunPhaseExitCallback	natural	natural	0	
+src/bosses/sabata/Sabata_RunController.c	Sabata_ResetAndRunPhaseCallback	natural	natural	0	
+src/bosses/sabata/SabataMove_Stand.c	ActorAnimation_UpdateDirectional	natural	natural	0	
 src/bosses/sabata/attacks.c	ActorEffect_UpdateTimedSequence	natural	natural	0	
 src/bosses/sabata/attacks.c	ActorEffect_InitializeOffset	machine-shaped	partial	3	kept origin setter with its zero local and x/z temporaries
 src/bosses/sabata/attacks.c	Sabata_UpdateKnockbackLanding	machine-shaped	partial	4	kept volume alias, terrain-height inline and velocity zero local
@@ -269,16 +269,16 @@ src/bosses/sabata/reactions.c	Sabata_UpdateTimedAnimation	machine-shaped	machine
 src/bosses/sabata/reactions.c	Sabata_UpdateTimedResponse	machine-shaped	machine-shaped	5	single-use mask locals before flag updates are needed (mask loads before the field)
 src/bosses/sabata/reactions.c	Sabata_UpdateChargePaletteSequence	machine-shaped	machine-shaped	5	single-use mask locals before flag updates are needed (mask loads before the field)
 src/bosses/sabata/sub_0817F330.c	sub_0817F330	machine-shaped	partial	5	kept body pointer and delta/distance pair
-src/bosses/sabata/Sabata_RunUnpausedStateCallback.c	Sabata_RunUnpausedStateCallback	natural	natural	0	
+src/bosses/sabata/Sabata_RunMove.c	Sabata_RunUnpausedStateCallback	natural	natural	0	
 src/bosses/sabata/Sabata_ApplyPendingDamage.c	Sabata_ApplyPendingDamage	machine-shaped	partial	3	kept base alias and flag/health pointers
 src/bosses/sabata/Sabata_UpdateFrame.c	Sabata_UpdateFrame	machine-shaped	partial	3	kept owner alias, shake products and do/while target loop
 src/bosses/sabata/Sabata_UpdatePresentation.c	Sabata_UpdatePresentation	machine-shaped	partial	13	kept q alias and effect duplicate branches
-src/bosses/sabata/SceneActor_UpdateUnlessPaused.c	SceneActor_UpdateUnlessPaused	machine-shaped	natural	2	
-src/bosses/sabata/SceneActor_DestroyComponents.c	SceneActor_DestroyComponents	machine-shaped	natural	2	
+src/bosses/sabata/Sabata_Update.c	SceneActor_UpdateUnlessPaused	machine-shaped	natural	2	
+src/bosses/sabata/Sabata_Destroy.c	SceneActor_DestroyComponents	machine-shaped	natural	2	
 src/bosses/sabata/sub_0817FDE0.c	sub_0817FDE0	machine-shaped	partial	11	kept actor/boss alias, callback setters, tile-copy loops, facing expression and duplicate summon arms
-src/bosses/sabata/Sabata_InitStateDispatch.c	Sabata_InitStateDispatch	natural	natural	0	minor: local struct with offset field names
+src/bosses/sabata/Sabata_StartRequestedMove.c	Sabata_InitStateDispatch	natural	natural	0	minor: local struct with offset field names
 src/bosses/sabata/Sabata_CreateFromScript.c	Sabata_CreateFromScript	natural	natural	0	
-src/bosses/sabata/Sabata_AdvanceStepFromScript.c	Sabata_AdvanceStepFromScript	natural	natural	0	minor: step setter and cleared local
+src/bosses/sabata/Sabata_ScriptAdvanceStage.c	Sabata_AdvanceStepFromScript	natural	natural	0	minor: step setter and cleared local
 src/bosses/vanargand/Vanargand_ResetPaletteTransition.c	Vanargand_ResetPaletteTransition	contrived	natural	1	
 src/bosses/vanargand/Vanargand_BlendPaletteBanks.c	Vanargand_BlendPaletteBanks	contrived	natural	1	
 src/bosses/vanargand/positioned_effect.c	PositionedEffect_InitAttackCollider	machine-shaped	natural	1	

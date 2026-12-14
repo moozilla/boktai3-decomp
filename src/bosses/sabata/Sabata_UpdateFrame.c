@@ -2,45 +2,8 @@
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "bosses/state_actor_action_entry.h"
-#include "ui/hud/scene_indicator.h"
+#include "bosses/sabata/sabata.h"
 #include "scene/motion/scene_actor_charge_offset.h"
-// confidence=low: BossSlot2 per-frame update: animation, shake, cached target bearings.
-struct Sprite {
-    u8 pad0[12];
-    struct Vec position;
-};
-struct SabataTick {
-    u8 pad0[0x48];
-    struct Sprite sprite;
-    u8 pad5C[0x8];
-    void *cell;
-    u8 pad68[0x34];
-    u32 flags;
-    u8 padA0[0x28];
-    s32 distances[1];
-    u8 bearings[1];
-    u8 padCD[0x43];
-    struct Vec *targets[1];
-    u8 pad114[0x60];
-    u8 targetCount;
-    u8 pad175[0x103];
-    u8 cellObject[0x10];
-    u8 probe[0x24];
-    u8 animationState[0x20];
-    u8 animation[0x20];
-    struct Vec renderPosition;
-    u8 pad2f4[0x180];
-    u8 b474;
-    u8 b475;
-    u8 pad476[0x6f];
-    u8 b4E5;
-    u16 w4E6;
-    u8 pad4E8[0x28];
-    u8 shakeAngle;
-    u8 shakeAmp;
-    u8 pad512;
-    u8 shake2;
-};
 extern s16 gSineTable[];
 void Sabata_DispatchCommands(void *);
 void CellObject_Init(void *, void *);
@@ -50,60 +13,63 @@ void SceneActors_UpdateAnimation(void *, void *, void *);
 void SceneActors_UpdateTargetMetrics(void *);
 s32 Math_Atan2(s32, s32);
 
-void Sabata_UpdateFrame(struct SabataTick *p)
+/* First of Sabata's per-frame updates: scene commands, movement, animation, the sprite's position
+ * (with the hit shake and the tremble), the hit and quick-turn timers, and the bearing and
+ * distance to each player. */
+void Sabata_UpdateFrame(struct Sabata *sabata)
 {
-    struct SabataTick *owner = p;
-    struct Sprite *sprite = &p->sprite;
+    struct Sabata *owner = sabata;
+    struct SceneActorBody *body = &sabata->base.body;
     s32 i;
-    Sabata_DispatchCommands(p);
-    if (SceneActorState_TestFlags((struct StateActor *)p, 0x80000))
-        p->cell = 0;
-    else if (!p->cell) {
-        CellObject_Init(p->cellObject, &p->sprite.position);
-        p->cell = p->cellObject;
+    Sabata_DispatchCommands(sabata);
+    if (SceneActorState_TestFlags((struct StateActor *)sabata, 0x80000))
+        sabata->base.body.movementProbe = 0;
+    else if (!sabata->base.body.movementProbe) {
+        CellObject_Init(sabata->cellObject, &sabata->base.body.position);
+        sabata->base.body.movementProbe = sabata->cellObject;
     }
-    Obj_StepPosition(sprite);
-    NavMesh_UpdateProbe(p->probe, &sprite->position);
-    SceneActors_UpdateAnimation(owner, p->animation, p->animationState);
-    p->renderPosition.x = sprite->position.x;
-    p->renderPosition.y = sprite->position.y;
-    p->renderPosition.z = sprite->position.z;
+    Obj_StepPosition(body);
+    NavMesh_UpdateProbe(&sabata->route, &body->position);
+    SceneActors_UpdateAnimation(owner, &sabata->graphics, &sabata->animationResource);
+    sabata->graphics.position.x = body->position.x;
+    sabata->graphics.position.y = body->position.y;
+    sabata->graphics.position.z = body->position.z;
     if (SceneActorState_TestFlags((struct StateActor *)owner, 0x20000)) {
-        p->renderPosition.x += SceneActor_ChargeComponent(
-            gSineTable[(p->shakeAngle + 64) & 255] * (p->shakeAmp << 2));
-        p->renderPosition.z +=
-            SceneActor_ChargeComponent(gSineTable[p->shakeAngle] * (p->shakeAmp << 2));
+        sabata->graphics.position.x += SceneActor_ChargeComponent(
+            gSineTable[(sabata->shakeAngle + 64) & 255] * (sabata->shakeStrength << 2));
+        sabata->graphics.position.z +=
+            SceneActor_ChargeComponent(gSineTable[sabata->shakeAngle] * (sabata->shakeStrength << 2));
     }
-    if (p->shake2) {
+    if (sabata->trembleFrames) {
         u32 angle;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         angle = *(u16 *)(RANDOM_TABLE_ADDR + (gRandomIndex << 1));
-        p->renderPosition.x +=
-            SceneActor_ChargeComponent(gSineTable[(angle + 64) & 255] * (p->shake2 << 2));
-        p->renderPosition.z +=
-            SceneActor_ChargeComponent(gSineTable[angle & 255] * (p->shake2 << 2));
-        p->shake2--;
+        sabata->graphics.position.x +=
+            SceneActor_ChargeComponent(gSineTable[(angle + 64) & 255] * (sabata->trembleFrames << 2));
+        sabata->graphics.position.z +=
+            SceneActor_ChargeComponent(gSineTable[angle & 255] * (sabata->trembleFrames << 2));
+        sabata->trembleFrames--;
     }
-    if (p->b475 <= 0x59)
-        p->b475++;
+    if (sabata->framesSinceHit <= 89)
+        sabata->framesSinceHit++;
     else
-        p->b474 = 0;
-    if (p->w4E6 == 0)
-        p->b4E5 = 0;
+        sabata->recentHitCount = 0;
+    if (sabata->quickTurnTimer == 0)
+        sabata->quickTurn = 0;
     else {
-        p->w4E6--;
-        p->b4E5 = 1;
+        sabata->quickTurnTimer--;
+        sabata->quickTurn = 1;
     }
     SceneActors_UpdateTargetMetrics(owner);
-    for (i = 0; i < p->targetCount; i++) {
-        struct Sprite *base = &owner->sprite;
+    for (i = 0; i < sabata->playerCount; i++) {
+        struct SceneActorBody *self = &owner->base.body;
 
-        if (owner->targets[i]) {
-            s32 x = owner->targets[i]->x - base->position.x;
-            s32 z = owner->targets[i]->z - base->position.z;
+        if (owner->base.playerPositions[i]) {
+            s32 x = owner->base.playerPositions[i]->x - self->position.x;
+            s32 z = owner->base.playerPositions[i]->z - self->position.z;
 
-            owner->bearings[i] = Math_Atan2(x, z);
-            owner->distances[i] = x * x + z * z;
+            owner->base.playerBearings[i] = Math_Atan2(x, z);
+            owner->base.playerDistances[i] = x * x + z * z;
         }
     }
 }

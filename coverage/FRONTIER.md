@@ -214,11 +214,11 @@ TSV group `near a save / Golem / 98EC`.
 ### 20. Nidhoggr Duel · 11 candidates
 
 Scene actors and NPCs / Grid attack actor (tentative). Near a save.
-`auto/nidhoggr-4915-deep-grid` entered `NidhoggrDuel_Create` on both engines with agreement through poll 1,580.
+`auto/nidhoggr-4915-deep-grid` entered `NidhoggrDuel_CreateFromScript` on both engines with agreement through poll 1,580.
 Start with `bank/0046` and reach scene 4915. Route `4915`.
 Trigger `Nidhoggr Duel` through its native encounter and record inputs for the missing state or reaction.
 Recorded GCL procedures `4339`, `4862`, `4918`, `6425`.
-Entries to check include `NidhoggrDuel_OnBodyCollision` (08029904), `NidhoggrDuel_UpdateIdleState` (0802A758), `NidhoggrDuel_UpdateAnimationNineState` (0802A7A8), `NidhoggrDuel_UpdateRandomAnimationState` (0802A8CC).
+Entries to check include `NidhoggrDuel_OnBodyCollision` (08029904), `NidhoggrDuelMove_ScriptStand` (0802A758), `NidhoggrDuelMove_Emerge` (0802A7A8), `NidhoggrDuelMove_Feint` (0802A8CC).
 TSV group `near a save / Grid attack actor (tentative) / 917F`.
 
 ### 21. ActionFlashBurst_Create · 11 candidates

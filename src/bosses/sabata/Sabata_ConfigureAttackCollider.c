@@ -1,17 +1,19 @@
-#include "bosses/sabata/sabata_attack_state.h"
+#include "bosses/sabata/sabata.h"
+#include "engine/engine.h"
+#include "player/player.h"
 
 void Collider_SetPosition(void *, void *, u32);
 void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 s32 Collider_Refresh(void *);
 
-void Sabata_ConfigureAttackCollider(struct SabataAttackActor *volume, s32 radius, s32 attack,
+void Sabata_ConfigureAttackCollider(struct Sabata *sabata, s32 radius, s32 attack,
                                          s32 height)
 {
-    struct ContactCollider *collider = &volume->collider;
+    struct ContactCollider *collider = &sabata->attackCollider;
     u32 mask = 0x100;
     collider->flags |= mask;
-    Collider_SetPosition(collider, volume->positionSource, 0);
+    Collider_SetPosition(collider, sabata->base.playerPositions[0], 0);
     Collider_SetAttackProperties(collider, 0, radius, 0, 0x40, height);
-    volume->collider.direction = attack;
+    sabata->attackCollider.direction = attack;
     Collider_Refresh(collider);
 }

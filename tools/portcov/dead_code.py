@@ -340,21 +340,21 @@ CANDIDATES = {
     # writes may leave there reads its step and message pointers from arbitrary words, some of them
     # RAM addresses, which no ROM scan bounds.
     'nidhoggr duel unselected handlers': (
-        ('NidhoggrDuel_UpdateIdleState', 'NidhoggrDuel_UpdateAnimationNineState',
-         'NidhoggrDuel_UpdateRandomAnimationState', 'NidhoggrDuel_UpdateAnimationThreeState',
-         'NidhoggrDuel_UpdateFastAnimationThreeState', 'NidhoggrDuel_UpdateIdleAction',
-         'NidhoggrDuel_UpdateStateElevenAction', 'NidhoggrDuel_UpdateAnimationFourteen',
-         'NidhoggrDuel_UpdateAnimationFifteen', 'NidhoggrDuel_UpdateAnimationSixteen'),
-        # Entries 10-11 and 14-16 of sNidhoggrDuelRequestedStateHandlers (08604FA8) and 1-2 and
-        # 5-7 of sNidhoggrDuelSpecialAnimationHandlers (08604FF0); the dispatchers load the bases.
+        ('NidhoggrDuelMove_ScriptStand', 'NidhoggrDuelMove_Emerge',
+         'NidhoggrDuelMove_Feint', 'NidhoggrDuelMove_Rise',
+         'NidhoggrDuelMove_RiseFast', 'NidhoggrDuelScript_Turn',
+         'NidhoggrDuelScript_Emerge', 'NidhoggrDuelScript_Feint',
+         'NidhoggrDuelScript_Rise', 'NidhoggrDuelScript_RiseFast'),
+        # Entries 10-11 and 14-16 of sNidhoggrDuelMoves (08604FA8) and 1-2 and
+        # 5-7 of sNidhoggrDuelScriptSteps (08604FF0); the dispatchers load the bases.
         ((0x08604FD0, 0x08604FD8), (0x08604FE0, 0x08604FEC), (0x08604FF4, 0x08604FFC),
          (0x08605004, 0x08605010)),
-        'NidhoggrDuel_ProcessMessages starts special actions 1, 2, 5, 6 and 7 only for scene '
+        'NidhoggrDuel_DispatchCommands starts special actions 1, 2, 5, 6 and 7 only for scene '
         'commands 1, 10, 30, 31 and 32, and only those actions request states 11 and 14-16; '
-        'NidhoggrDuel_Initialize starts action 1 and state 10 only for a locked actor with `-D 0`. '
+        'NidhoggrDuel_InitFromScript starts action 1 and state 10 only for a locked actor with `-D 0`. '
         'Every `chara 917F` is named 0x917F and locked ones pass -D 2 or 3; every packet, C sender '
         'and walked cutscene message to (0x917F, kind 4) sends 0, 17 or 18. docs/BUGS.md D27.',
-        {'NidhoggrDuel_Initialize': 1}, 'nidhoggr_duel_commands'),
+        {'NidhoggrDuel_InitFromScript': 1}, 'nidhoggr_duel_commands'),
     # Demoted from a group (notes/audit-reach-2_2026-12-07.md): the data check holds, but the
     # address of UpdateForcedDirection occurs as windows the checked resource rule no longer
     # excludes (spans some word points into stay data) and as 6 windows in decompressed terrain
@@ -977,12 +977,12 @@ def _sliding_door_messages(rom, path=Path('gen/code.s')):
     return failures + send + _entry_failures(rom, 'SlidingDoors_CreateController', key=SLIDING_DOORS_KEY)
 
 
-# NidhoggrDuel scene commands (ledger13, proposed by play15). NidhoggrDuel_Initialize registers the
+# NidhoggrDuel scene commands (ledger13, proposed by play15). NidhoggrDuel_InitFromScript registers the
 # actor's message receiver through SceneActors_Initialize: id = the `chara` name, kind 4 (shared by
-# every scene actor, so a message must also carry the id). NidhoggrDuel_ProcessMessages starts
+# every scene actor, so a message must also carry the id). NidhoggrDuel_DispatchCommands starts
 # special actions 1, 2, 5, 6 and 7 (IdleAction, StateElevenAction, AnimationFourteen, Fifteen and
 # Sixteen) only for message commands 1, 10, 30, 31 and 32; for a locked actor (`-i` nonzero)
-# NidhoggrDuel_Initialize starts action 1 and state 10 (IdleState) only for `-D 0`.
+# NidhoggrDuel_InitFromScript starts action 1 and state 10 (IdleState) only for `-D 0`.
 NIDHOGGR_DUEL_KEY = 0x917F
 NIDHOGGR_DUEL_COMMANDS = (1, 10, 30, 31, 32)
 SCENE_ACTOR_RECEIVER = 4
@@ -1117,7 +1117,7 @@ def _nidhoggr_duel_commands(rom, path=Path('gen/code.s')):
         while (i := rom.find(needle, i + 1)) >= 0:
             if i + 6 < len(rom) and rom[i + 6] in commands:
                 failures.append(f'ROM bytes at {ROM + i:08X} form a message to {name:04X} with command {rom[i + 6]}')
-    return failures + _entry_failures(rom, 'NidhoggrDuel_Create', key=NIDHOGGR_DUEL_KEY)
+    return failures + _entry_failures(rom, 'NidhoggrDuel_CreateFromScript', key=NIDHOGGR_DUEL_KEY)
 
 
 # --- Field accesses by offset ---------------------------------------------------------------------
