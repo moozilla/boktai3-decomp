@@ -1,3 +1,4 @@
+#include "monsters/armor/armor_ai.h"
 #include "monsters/armor/armor_action.h"
 #include "global.h"
 #include "system/game_state/game_state.h"
@@ -15,7 +16,7 @@ void Armor_UpdateAction10Sequence(struct ArmorActionController *p)
     u8 phase = p->phase;
     switch (phase) {
         case 0:
-            if (Armor_TryStartAction(p, 10) != 0) {
+            if (Armor_TryStartAction(p, ARMOR_ACTION_POSE_FLASH) != 0) {
                 p->phase = 1;
                 p->phaseTimer = 0;
             }
@@ -28,7 +29,7 @@ void Armor_UpdateAction10Sequence(struct ArmorActionController *p)
             }
             break;
         case 2:
-            if (p->phaseTimer > 0x13 && Armor_TryStartAction(p, 12) != 0)
+            if (p->phaseTimer > 0x13 && Armor_TryStartAction(p, ARMOR_ACTION_POSE_PALETTE) != 0)
                 p->phase = 3;
             break;
         case 3:
@@ -85,7 +86,7 @@ void Armor_UpdateRandomFlankAction42(struct ArmorActor *p)
             a += 0x10;
             a &= 0xe0;
             p->direction = a;
-            if (DirectionalActor_TryBeginState(p, 0x2a))
+            if (DirectionalActor_TryBeginState(p, ARMOR_ACTION_TIMED_MOVE))
                 p->phase = 1;
             break;
         }
@@ -115,11 +116,11 @@ void Armor_UpdateFacingActionSequence(struct ArmorActor *p)
             p->phase = 1;
         }
         case 1:
-            if (DirectionalActor_TryBeginState(p, 0x19))
+            if (DirectionalActor_TryBeginState(p, ARMOR_ACTION_RUN))
                 p->phase = 2;
             break;
         case 2:
-            if (p->timer > 9 && DirectionalActor_TryBeginState(p, 0x2b))
+            if (p->timer > 9 && DirectionalActor_TryBeginState(p, ARMOR_ACTION_SLAM_SLIDE))
                 p->phase = 3;
             break;
         case 3:
@@ -171,7 +172,7 @@ void Armor_UpdateAxisChase(struct ArmorActor *p, s32 fast)
                     p->phase = 2;
                 break;
             case 2:
-                if (dx > 0x200 || (p->flags & 0x10)) {
+                if (dx > 0x200 || (p->flags & ARMOR_FLAG_BLOCKED)) {
                     if (dy < 0)
                         p->phase = 9;
                     else
@@ -183,7 +184,7 @@ void Armor_UpdateAxisChase(struct ArmorActor *p, s32 fast)
                     p->phase = 4;
                 break;
             case 4:
-                if (dx < -0x200 || (p->flags & 0x10)) {
+                if (dx < -0x200 || (p->flags & ARMOR_FLAG_BLOCKED)) {
                     if (dy < 0)
                         p->phase = 9;
                     else
@@ -195,7 +196,7 @@ void Armor_UpdateAxisChase(struct ArmorActor *p, s32 fast)
                     p->phase = 6;
                 break;
             case 6:
-                if (dy > 0x200 || (p->flags & 0x10)) {
+                if (dy > 0x200 || (p->flags & ARMOR_FLAG_BLOCKED)) {
                     if (dx < 0)
                         p->phase = 11;
                     else
@@ -207,7 +208,7 @@ void Armor_UpdateAxisChase(struct ArmorActor *p, s32 fast)
                     p->phase = 8;
                 break;
             case 8:
-                if (dy < -0x200 || (p->flags & 0x10)) {
+                if (dy < -0x200 || (p->flags & ARMOR_FLAG_BLOCKED)) {
                     if (dx < 0)
                         p->phase = 11;
                     else
@@ -267,7 +268,7 @@ void Armor_UpdateWhiteFadeSequence(struct Armor *armor)
 {
     switch (armor->sequenceState) {
         case 0:
-            if (Armor_TryStartAction(armor, 0x31))
+            if (Armor_TryStartAction(armor, ARMOR_ACTION_FORM_POSE))
                 armor->sequenceState = 1;
             break;
         case 1:
@@ -294,7 +295,7 @@ void Armor_UpdateWhiteFadeSequence(struct Armor *armor)
             }
             break;
         case 3:
-            if (Armor_TryStartAction(armor, 0x32)) {
+            if (Armor_TryStartAction(armor, ARMOR_ACTION_FORM_FLASH)) {
                 armor->sequenceState = 4;
                 armor->sequenceTimer = 0;
             }
@@ -386,14 +387,14 @@ void DirectionalActor_UpdateVisibilityDelay(struct DirectionalActor *p)
 
 void Armor_StartAction47(s32 a)
 {
-    DirectionalActor_TryBeginState(a, 0x2f);
+    DirectionalActor_TryBeginState(a, ARMOR_ACTION_INTRO_HOLD);
 }
 
 void Armor_UpdateAction48Completion(struct ArmorActionController *p)
 {
     switch (p->phase) {
         case 0:
-            if (Armor_TryStartAction(p, 0x30) != 0)
+            if (Armor_TryStartAction(p, ARMOR_ACTION_INTRO) != 0)
                 p->phase = 1;
             break;
         case 1:

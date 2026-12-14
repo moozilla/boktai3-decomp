@@ -3,7 +3,7 @@ void Armor_UpdateAlignedChargeWithDistantStrike(void *);
 void Armor_UpdateFacingDecision(void *);
 void Armor_UpdateSecondaryBehaviorByInverseFlag(struct SceneCombatActor *actor)
 {
-    if ((actor->flags & 0x200) == 0)
+    if ((actor->flags & ARMOR_FLAG_SECOND_FORM) == 0)
         Armor_UpdateFacingDecision(actor);
     else
         Armor_UpdateAlignedChargeWithDistantStrike(actor);

@@ -41,6 +41,6 @@ static void *const sArmorTypeUpdateCallbacks[] = {
 
 void Armor_DispatchTypeUpdate(struct SceneCombatActor *actor)
 {
-    if (!(actor->flags & 0x80))
+    if (!(actor->flags & ARMOR_FLAG_DEFEATED))
         Callback_InvokeActor(actor, sArmorTypeUpdateCallbacks[actor->kind]);
 }

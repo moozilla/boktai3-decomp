@@ -16,13 +16,13 @@ void ArmorActor_UpdateFixedSpeedMotion(struct SceneCombatActor *p)
             p, &sArmorActorFixedSpeedMotionAnimations[((p->heading + 0x60) >> 6) & 3]);
         p->actionPhase = 0xFF;
         p->actionReady = 1;
-        p->flags |= 2;
+        p->flags |= ARMOR_FLAG_GUARDING;
         SceneCombatActor_SelectFirstCollider(p);
         *(u16 *)(s - 14) &= ~0x20;
     }
     if ((p->actionCounter & 0x1F) == 0) {
         ActorController_SetMotion(&p->body.motion, p->heading, 32);
-        p->flags |= 0x20;
+        p->flags |= ARMOR_FLAG_MOVING;
         if (p->body.motion.x == 0) {
             s32 distance = (u8)p->body.position.x;
             distance = 0x80 - distance;
@@ -41,6 +41,6 @@ void ArmorActor_UpdateFixedSpeedMotion(struct SceneCombatActor *p)
         SceneParticleBurst_CreateWithPause(&p->body.position, 0,
                                            &sArmorActorFixedSpeedMotionBurstSpread, 8, 3, 0);
     } else {
-        p->flags &= ~0x20;
+        p->flags &= ~ARMOR_FLAG_MOVING;
     }
 }

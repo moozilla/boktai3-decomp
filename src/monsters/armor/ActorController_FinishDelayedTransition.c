@@ -14,6 +14,6 @@ void ActorController_FinishDelayedTransition(struct SceneCombatActor *actor)
         actor->actionReady = 1;
         actor->anim.durationScale = 0x5B;
         SceneCombatActor_SelectFirstCollider(actor);
-        actor->flags &= ~0x20;
+        actor->flags &= ~ARMOR_FLAG_MOVING;
     }
 }

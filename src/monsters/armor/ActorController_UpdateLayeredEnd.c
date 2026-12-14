@@ -11,7 +11,7 @@ void ActorController_UpdateLayeredEnd(struct SceneCombatActor *actor)
             actor, &sActorControllerLayeredEndAnimations[((actor->heading + 0x60) >> 6) & 3]);
         *s = 0xff;
         actor->actionReady = 1;
-        actor->flags |= 2;
+        actor->flags |= ARMOR_FLAG_GUARDING;
         SceneCombatActor_SelectFirstCollider(actor);
         *(u16 *)(s - 14) &= ~0x20;
     }

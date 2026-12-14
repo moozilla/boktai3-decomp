@@ -44,7 +44,7 @@ void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor
                 actor->actionCounter = 0;
                 Armor_StartFastWhiteFade(actor);
                 actor->shakeStrength = 20;
-                actor->colliderGroup.colliders[0].flags &= ~4;
+                actor->colliderGroup.colliders[0].flags &= ~CONTACT_COLLIDER_DISABLED;
                 c = &actor->colliderGroup.colliders[0];
                 {
                     u32 mask = 0x40000;
@@ -67,7 +67,7 @@ void ActorController_UpdateChargeAttackTransition(struct SceneCombatActor *actor
                 actor->actionPhase++;
                 actor->actionReady = 0;
                 Armor_StartPaletteTransition(actor);
-                actor->colliderGroup.colliders[0].flags |= 4;
+                actor->colliderGroup.colliders[0].flags |= CONTACT_COLLIDER_DISABLED;
             }
             break;
         case 3:

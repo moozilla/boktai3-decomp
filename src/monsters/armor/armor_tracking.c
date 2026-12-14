@@ -1,3 +1,4 @@
+#include "monsters/armor/armor_ai.h"
 #include "global.h"
 #include "monsters/armor/armor_action.h"
 
@@ -35,7 +36,7 @@ void Armor_UpdateAlternateDeathSequence(struct S *p)
     switch (p->b3d) {
         case 0:
             if (p->b3f != 0x2e)
-                ActorController_ForceAction(p, 0x2e);
+                ActorController_ForceAction(p, ARMOR_ACTION_BREAK_APART);
             p->b3d = 1;
             break;
         case 1:
@@ -51,7 +52,7 @@ void Armor_UpdateAction30(struct ArmorActionController *p)
 {
     switch (p->phase) {
         case 0:
-            if (DirectionalActor_TryBeginState(p, 0x1e) != 0)
+            if (DirectionalActor_TryBeginState(p, ARMOR_ACTION_CHARGE) != 0)
                 p->phase = 1;
             break;
         case 1:
@@ -80,10 +81,9 @@ void Armor_UpdateFacingAction(struct Armor *p, s32 alternate)
 {
     switch (p->state) {
         case 0: {
-            s32 direction = (Math_Atan2(gGameState->positionX - p->x,
-                                        gGameState->positionZ - p->z) +
-                             32) &
-                            0xc0;
+            s32 direction =
+                (Math_Atan2(gGameState->positionX - p->x, gGameState->positionZ - p->z) + 32) &
+                0xc0;
             if (p->direction != direction) {
                 if (ActorController_StartAlternateTurn(p, direction))
                     p->state = 1;
@@ -93,15 +93,15 @@ void Armor_UpdateFacingAction(struct Armor *p, s32 alternate)
         }
         case 1:
             if (alternate) {
-                if (DirectionalActor_TryBeginState(p, 0x20))
+                if (DirectionalActor_TryBeginState(p, ARMOR_ACTION_RUN_SCATTER))
                     p->state = 2;
             } else {
-                if (DirectionalActor_TryBeginState(p, 0x19))
+                if (DirectionalActor_TryBeginState(p, ARMOR_ACTION_RUN))
                     p->state = 2;
             }
             break;
         case 2:
-            if (p->flags & 0x10)
+            if (p->flags & ARMOR_FLAG_BLOCKED)
                 p->state = 255;
             break;
     }
@@ -159,7 +159,7 @@ void Armor_UpdateOffsetTracking(struct ArmorTrackingActor *p, s32 mode, s32 alte
     s32 dx = gGameState->positionX - p->x;
     s32 dz = gGameState->positionZ - p->z;
     s32 heading = Math_Atan2(dx, dz);
-    if (p->flags & 0x10)
+    if (p->flags & ARMOR_FLAG_BLOCKED)
         p->delay = 120;
     if (!(p->trackingFlags & 3)) {
         struct ContactPackedVector goal;
@@ -255,15 +255,15 @@ void Armor_UpdateOffsetTracking(struct ArmorTrackingActor *p, s32 mode, s32 alte
             switch (mode) {
                 case 0:
                     if (alternate)
-                        DirectionalActor_TryBeginState(p, 35);
+                        DirectionalActor_TryBeginState(p, ARMOR_ACTION_STRAFE_SCATTER);
                     else
-                        DirectionalActor_TryBeginState(p, 34);
+                        DirectionalActor_TryBeginState(p, ARMOR_ACTION_STRAFE);
                     break;
                 case 1:
-                    DirectionalActor_TryBeginState(p, 37);
+                    DirectionalActor_TryBeginState(p, ARMOR_ACTION_STRAFE_FAST);
                     break;
                 case 2:
-                    DirectionalActor_TryBeginState(p, 41);
+                    DirectionalActor_TryBeginState(p, ARMOR_ACTION_STRAFE_FASTER);
                     break;
             }
         }
@@ -319,7 +319,7 @@ void Armor_UpdateDelayedTrackingModeThree(struct E *p)
 
 void Armor_StopAndFinishBehavior(struct E *p)
 {
-    DirectionalActor_TryBeginState(p, 0);
+    DirectionalActor_TryBeginState(p, ARMOR_ACTION_STAND);
     p->a = 0xff;
 }
 
@@ -327,7 +327,7 @@ void Armor_UpdateAction36Completion(struct ArmorActionController *p)
 {
     switch (p->phase) {
         case 0:
-            if (DirectionalActor_TryBeginState(p, 0x24) != 0)
+            if (DirectionalActor_TryBeginState(p, ARMOR_ACTION_RETREAT) != 0)
                 p->phase = 1;
             break;
         case 1:

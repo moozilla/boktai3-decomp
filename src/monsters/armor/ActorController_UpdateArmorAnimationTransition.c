@@ -21,14 +21,14 @@ void ActorController_UpdateArmorAnimationTransition(struct SceneCombatActor *act
             actor->actionPhase++;
             actor->actionReady = 0;
             SceneCombatActor_SelectFirstCollider(actor);
-            actor->flags &= ~0x20;
+            actor->flags &= ~ARMOR_FLAG_MOVING;
             switch (actor->kind) {
-                case 3:
-                case 5:
-                case 7:
-                case 9:
-                case 13:
-                case 15:
+                case ARMOR_KIND_EARTH_PLUS:
+                case ARMOR_KIND_CLOUD_PLUS:
+                case ARMOR_KIND_FLAME_PLUS:
+                case ARMOR_KIND_FROST_PLUS:
+                case ARMOR_KIND_DUAL_PLUS:
+                case ARMOR_KIND_DUAL_PLUS_REVERSED:
                     Armor_InitPaletteBanks(actor);
                     Sound_PlaySongChecked(0x14B);
                     break;
@@ -36,33 +36,33 @@ void ActorController_UpdateArmorAnimationTransition(struct SceneCombatActor *act
             return;
         case 1:
             switch (actor->kind) {
-                case 0:
-                case 1:
+                case ARMOR_KIND_BRONZE:
+                case ARMOR_KIND_IRON:
                     if (actor->anim.frameIndex != 3)
                         break;
                     song = 0xBE;
                     goto play;
-                case 2:
-                case 6:
-                case 11:
-                case 12:
+                case ARMOR_KIND_EARTH:
+                case ARMOR_KIND_FLAME:
+                case ARMOR_KIND_BLACK_KNIGHT:
+                case ARMOR_KIND_DUAL:
                     if (actor->anim.frameIndex != 3)
                         break;
                     song = 0x5AB;
                     goto play;
-                case 4:
-                case 8:
-                case 14:
+                case ARMOR_KIND_CLOUD:
+                case ARMOR_KIND_FROST:
+                case ARMOR_KIND_DUAL_REVERSED:
                     if (actor->anim.frameIndex != 3)
                         break;
                     song = 0xBF;
                     goto play;
-                case 3:
-                case 5:
-                case 7:
-                case 9:
-                case 13:
-                case 15:
+                case ARMOR_KIND_EARTH_PLUS:
+                case ARMOR_KIND_CLOUD_PLUS:
+                case ARMOR_KIND_FLAME_PLUS:
+                case ARMOR_KIND_FROST_PLUS:
+                case ARMOR_KIND_DUAL_PLUS:
+                case ARMOR_KIND_DUAL_PLUS_REVERSED:
                     if (actor->anim.frameIndex != 9)
                         break;
                     song = 0xC3;
@@ -74,7 +74,7 @@ void ActorController_UpdateArmorAnimationTransition(struct SceneCombatActor *act
         case 2:
             if (actor->animationComplete) {
                 actor->actionReady = 1;
-                DirectionalActor_TryBeginState(actor, 0);
+                DirectionalActor_TryBeginState(actor, ARMOR_ACTION_STAND);
             }
             break;
     }

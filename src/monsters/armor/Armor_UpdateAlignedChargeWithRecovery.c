@@ -34,20 +34,20 @@ static inline void Armor_AimAtPlayer(struct SceneCombatActor *p, s32 ax, s32 az,
     dir = Math_Atan2(dx, dz);
     dir = (dir + 0x20) & 0xC0;
     if (p->heading == dir && ax + az <= 2) {
-        ActorController_SetBehavior(p, 3);
+        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SWING);
         return;
     }
     if (timed) {
         if (p->state.full.cycleTimer > 0x12C && Armor_IsSequenceIncomplete(&p->parts)) {
-            ActorController_SetBehavior(p, 0x1F);
+            ActorController_SetBehavior(p, ARMOR_BEHAVIOR_DROP_PARTS);
             p->state.full.cycleTimer = 0;
             return;
         }
     }
     if (p->state.common.secondaryCooldown <= 0)
-        ActorController_SetBehaviorIfFinished(p, 0x1C);
+        ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_CIRCLE_SCATTER);
     else
-        ActorController_SetBehaviorIfFinished(p, 0x1B);
+        ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_CIRCLE);
 }
 
 // confidence=low: manages aligned strikes, recovery and charge preparation.
@@ -60,8 +60,9 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
         p->state.common.secondaryCooldown--;
     if (p->state.common.sequenceTimer > 0)
         p->state.common.sequenceTimer--;
-    if (p->behaviorPhase != 0xFF && p->behavior != 2 && p->behavior != 0x1A &&
-        p->behavior != 0x1B && p->behavior != 0x1C)
+    if (p->behaviorPhase != 0xFF && p->behavior != ARMOR_BEHAVIOR_APPROACH &&
+        p->behavior != ARMOR_BEHAVIOR_APPROACH_SCATTER && p->behavior != ARMOR_BEHAVIOR_CIRCLE &&
+        p->behavior != ARMOR_BEHAVIOR_CIRCLE_SCATTER)
         return;
     dx = gGameState->positionX - p->body.position.x;
     dz = gGameState->positionZ - p->body.position.z;
@@ -74,59 +75,59 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
     if (dz < 0)
         az = -dz;
 
-    if (p->flags & 1) {
+    if (p->flags & ARMOR_FLAG_ARMORED) {
         switch (p->state.common.step) {
             case 0:
-                if (p->flags & 2) {
-                    ActorController_SetBehavior(p, 0xC);
+                if (p->flags & ARMOR_FLAG_GUARDING) {
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD_SILENT);
                     return;
                 }
                 if (dx == 0) {
-                    if (p->behavior != 2) {
-                        ActorController_SetBehaviorIfFinished(p, 2);
+                    if (p->behavior != ARMOR_BEHAVIOR_APPROACH) {
+                        ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH);
                         return;
                     }
                     if (!(p->navigation.status & NAV_ROUTE_DIRECT)) {
-                        ActorController_SetBehaviorIfFinished(p, 2);
+                        ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH);
                         return;
                     }
                     {
-                        ActorController_SetBehavior(p, 24);
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_RUN);
                         return;
                     }
                 } else if (dz == 0) {
-                    if (p->behavior == 2) {
+                    if (p->behavior == ARMOR_BEHAVIOR_APPROACH) {
                         if (p->navigation.status & NAV_ROUTE_DIRECT) {
-                            ActorController_SetBehavior(p, 24);
+                            ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_RUN);
                             return;
                         }
                     }
                     {
-                        ActorController_SetBehaviorIfFinished(p, 2);
+                        ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH);
                         return;
                     }
                 } else
-                    ActorController_SetBehaviorIfFinished(p, 2);
+                    ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH);
                 return;
             case 1:
                 if (p->state.common.attackCooldown <= 0) {
-                    ActorController_SetBehavior(p, 2);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_APPROACH);
                     p->state.common.step = 0;
                     p->state.common.modeTimer = 0;
                     p->state.common.stepTimer = 0;
                     return;
                 } else {
-                    if (p->behavior == 3) {
-                        ActorController_SetBehavior(p, 10);
+                    if (p->behavior == ARMOR_BEHAVIOR_FACE_AND_SWING) {
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD);
                         p->state.common.sequenceTimer = 120;
                         return;
                     }
-                    if (p->behavior == 15) {
-                        ActorController_SetBehavior(p, 0xA);
+                    if (p->behavior == ARMOR_BEHAVIOR_RESET) {
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD);
                         p->state.common.sequenceTimer = 0x78;
                         return;
                     }
-                    if ((u8)(p->behavior - 10) <= 1 || p->behavior == 0xD) {
+                    if ((u8)(p->behavior - 10) <= 1 || p->behavior == ARMOR_BEHAVIOR_GUARD_SLOW) {
                         if (p->state.common.sequenceTimer > 0)
                             return;
                     }
@@ -135,99 +136,102 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
                 }
             case 2:
                 if (p->state.common.attackCooldown <= 0) {
-                    ActorController_SetBehavior(p, 6);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_DOWN);
                     p->state.common.step = 0;
                 } else
-                    ActorController_SetBehaviorIfFinished(p, 5);
+                    ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_SPIN);
                 return;
             case 3:
                 if (p->state.common.secondaryCooldown <= 0)
                     Armor_BeginCharge(p);
                 else {
-                    if (p->flags & 2) {
-                        ActorController_SetBehavior(p, 0xC);
+                    if (p->flags & ARMOR_FLAG_GUARDING) {
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD_SILENT);
                         return;
                     }
                     if (dx == 0) {
-                        if (p->behavior != 26) {
-                            ActorController_SetBehaviorIfFinished(p, 26);
+                        if (p->behavior != ARMOR_BEHAVIOR_APPROACH_SCATTER) {
+                            ActorController_SetBehaviorIfFinished(p,
+                                                                  ARMOR_BEHAVIOR_APPROACH_SCATTER);
                             return;
                         }
                         if (!(p->navigation.status & NAV_ROUTE_DIRECT)) {
-                            ActorController_SetBehaviorIfFinished(p, 26);
+                            ActorController_SetBehaviorIfFinished(p,
+                                                                  ARMOR_BEHAVIOR_APPROACH_SCATTER);
                             return;
                         }
                         {
-                            ActorController_SetBehavior(p, 25);
+                            ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_RUN_SCATTER);
                             return;
                         }
                     } else if (dz == 0) {
-                        if (p->behavior == 26) {
+                        if (p->behavior == ARMOR_BEHAVIOR_APPROACH_SCATTER) {
                             if (p->navigation.status & NAV_ROUTE_DIRECT) {
-                                ActorController_SetBehavior(p, 25);
+                                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_RUN_SCATTER);
                                 return;
                             }
                         }
                         {
-                            ActorController_SetBehaviorIfFinished(p, 26);
+                            ActorController_SetBehaviorIfFinished(p,
+                                                                  ARMOR_BEHAVIOR_APPROACH_SCATTER);
                             return;
                         }
                     } else
-                        ActorController_SetBehaviorIfFinished(p, 0x1A);
+                        ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH_SCATTER);
                 }
                 return;
             case 4:
                 if (p->state.common.attackCooldown <= 0) {
-                    ActorController_SetBehavior(p, 6);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_DOWN);
                     p->state.common.step = 3;
                 } else
-                    ActorController_SetBehaviorIfFinished(p, 5);
+                    ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_SPIN);
                 return;
             case 5:
                 if (p->state.common.attackCooldown <= 0)
                     p->state.common.step = 0;
                 else
-                    ActorController_SetBehaviorIfFinished(p, 0x1D);
+                    ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_STOP);
                 return;
         }
     } else {
-        if (p->kind == 0xC) {
-            ActorController_SetBehavior(p, 0x29);
+        if (p->kind == ARMOR_KIND_DUAL) {
+            ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FORM_CHANGE);
             return;
         }
         switch (p->state.common.step) {
             case 0:
-                if (p->flags & 2) {
-                    ActorController_SetBehavior(p, 0xC);
+                if (p->flags & ARMOR_FLAG_GUARDING) {
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD_SILENT);
                     return;
                 }
                 if (dx == 0) {
-                    if (p->behavior != 2) {
-                        ActorController_SetBehaviorIfFinished(p, 2);
+                    if (p->behavior != ARMOR_BEHAVIOR_APPROACH) {
+                        ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH);
                         return;
                     }
                     if (!(p->navigation.status & NAV_ROUTE_DIRECT)) {
-                        ActorController_SetBehaviorIfFinished(p, 2);
+                        ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH);
                         return;
                     }
                     {
-                        ActorController_SetBehavior(p, 24);
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_RUN);
                         return;
                     }
                 } else if (dz == 0) {
-                    if (p->behavior != 2) {
-                        ActorController_SetBehaviorIfFinished(p, 2);
+                    if (p->behavior != ARMOR_BEHAVIOR_APPROACH) {
+                        ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH);
                         return;
                     }
                     if (!(p->navigation.status & NAV_ROUTE_DIRECT))
                         goto waitAttack;
-                    ActorController_SetBehavior(p, 24);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_RUN);
                     return;
                 waitAttack:
-                    ActorController_SetBehaviorIfFinished(p, 2);
+                    ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH);
                     return;
                 } else
-                    ActorController_SetBehaviorIfFinished(p, 2);
+                    ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH);
                 return;
             case 1:
                 if (p->state.common.attackCooldown <= 0) {
@@ -236,8 +240,8 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
                     p->state.common.stepTimer = 0;
                     return;
                 } else {
-                    if (p->behavior == 3) {
-                        ActorController_SetBehavior(p, 0x1E);
+                    if (p->behavior == ARMOR_BEHAVIOR_FACE_AND_SWING) {
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_RETREAT);
                         return;
                     }
                     Armor_AimAtPlayer(p, ax, az, 1);
@@ -245,56 +249,59 @@ void Armor_UpdateAlignedChargeWithRecovery(struct SceneCombatActor *p)
                 }
             case 2:
                 if (p->state.common.attackCooldown <= 0) {
-                    ActorController_SetBehavior(p, 6);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_DOWN);
                     p->state.common.step = 0;
                 } else
-                    ActorController_SetBehaviorIfFinished(p, 5);
+                    ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_SPIN);
                 return;
             case 3:
                 if (p->state.common.secondaryCooldown <= 0)
                     Armor_BeginCharge(p);
                 else {
                     if (dx == 0) {
-                        if (p->behavior != 26) {
-                            ActorController_SetBehaviorIfFinished(p, 26);
+                        if (p->behavior != ARMOR_BEHAVIOR_APPROACH_SCATTER) {
+                            ActorController_SetBehaviorIfFinished(p,
+                                                                  ARMOR_BEHAVIOR_APPROACH_SCATTER);
                             return;
                         }
                         if (!(p->navigation.status & NAV_ROUTE_DIRECT)) {
-                            ActorController_SetBehaviorIfFinished(p, 26);
+                            ActorController_SetBehaviorIfFinished(p,
+                                                                  ARMOR_BEHAVIOR_APPROACH_SCATTER);
                             return;
                         }
                         {
-                            ActorController_SetBehavior(p, 25);
+                            ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_RUN_SCATTER);
                             return;
                         }
                     } else if (dz == 0) {
-                        if (p->behavior != 26) {
-                            ActorController_SetBehaviorIfFinished(p, 26);
+                        if (p->behavior != ARMOR_BEHAVIOR_APPROACH_SCATTER) {
+                            ActorController_SetBehaviorIfFinished(p,
+                                                                  ARMOR_BEHAVIOR_APPROACH_SCATTER);
                             return;
                         }
                         if (!(p->navigation.status & NAV_ROUTE_DIRECT))
                             goto waitWait;
-                        ActorController_SetBehavior(p, 25);
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_RUN_SCATTER);
                         return;
                     waitWait:
-                        ActorController_SetBehaviorIfFinished(p, 26);
+                        ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH_SCATTER);
                         return;
                     } else
-                        ActorController_SetBehaviorIfFinished(p, 0x1A);
+                        ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH_SCATTER);
                 }
                 return;
             case 4:
                 if (p->state.common.attackCooldown <= 0) {
-                    ActorController_SetBehavior(p, 6);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_DOWN);
                     p->state.common.step = 3;
                 } else
-                    ActorController_SetBehaviorIfFinished(p, 5);
+                    ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_SPIN);
                 return;
             case 5:
                 if (p->state.common.attackCooldown <= 0)
                     p->state.common.step = 0;
                 else
-                    ActorController_SetBehaviorIfFinished(p, 0x1D);
+                    ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_STOP);
                 return;
         }
     }

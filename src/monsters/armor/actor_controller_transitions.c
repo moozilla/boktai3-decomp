@@ -32,7 +32,7 @@ void ActorController_UpdateResetMotionTransition(struct SceneCombatActor *actor,
             if (setSpeed)
                 actor->anim.durationScale = 120;
             SceneCombatActor_SelectFirstCollider(actor);
-            actor->flags &= ~0x20;
+            actor->flags &= ~ARMOR_FLAG_MOVING;
             break;
         case 1:
             if (actor->animationComplete) {
@@ -81,13 +81,13 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
             actor->actionPhase++;
             actor->actionReady = 0;
             SceneCombatActor_SelectFirstCollider(actor);
-            actor->flags &= ~0x20;
+            actor->flags &= ~ARMOR_FLAG_MOVING;
             break;
         case 1:
             if (actor->animationComplete != 0) {
                 actor->actionPhase = 0xFF;
                 actor->actionReady = 1;
-                actor->colliderGroup.colliders[0].flags |= 4;
+                actor->colliderGroup.colliders[0].flags |= CONTACT_COLLIDER_DISABLED;
             }
             break;
     }
@@ -95,7 +95,7 @@ void ActorController_UpdateAttackCollider(struct SceneCombatActor *actor)
         case 4: {
             struct ContactCollider *collider;
             u32 direction;
-            actor->colliderGroup.colliders[0].flags &= ~4;
+            actor->colliderGroup.colliders[0].flags &= ~CONTACT_COLLIDER_DISABLED;
             {
                 struct ContactCollider *attackCollider = &actor->colliderGroup.colliders[0];
                 u32 mask = 0x60000;
@@ -149,7 +149,7 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
             actor->actionReady = 0;
             Sound_PlaySongChecked(0xb9);
             SceneCombatActor_SelectFirstCollider(actor);
-            actor->flags &= ~0x20;
+            actor->flags &= ~ARMOR_FLAG_MOVING;
             break;
         case 1:
             if (actor->animationComplete) {
@@ -165,7 +165,7 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
             union ActorControllerPosition out;
             u32 direction;
             actor->shakeStrength = 0x3f;
-            actor->colliderGroup.colliders[0].flags &= ~4;
+            actor->colliderGroup.colliders[0].flags &= ~CONTACT_COLLIDER_DISABLED;
             {
                 struct ContactCollider *attackCollider = &actor->colliderGroup.colliders[0];
                 u32 mask = 0x60000;
@@ -203,7 +203,7 @@ void ActorController_UpdateMovingAttackCollider(struct SceneCombatActor *actor)
                                             50);
             break;
         case 14:
-            actor->colliderGroup.colliders[0].flags |= 4;
+            actor->colliderGroup.colliders[0].flags |= CONTACT_COLLIDER_DISABLED;
             break;
     }
     if (actor->shakeStrength) {
@@ -216,10 +216,10 @@ void ActorController_UpdateMovementVelocity(struct SceneCombatActor *actor)
 {
     ActorController_UpdateMovingAttackCollider(actor);
     if ((u16)(actor->anim.frameIndex - 7) <= 4) {
-        actor->flags |= 0x20;
+        actor->flags |= ARMOR_FLAG_MOVING;
         ActorController_SetMotion(&actor->body.motion, actor->heading, 25);
     } else
-        actor->flags &= ~0x20;
+        actor->flags &= ~ARMOR_FLAG_MOVING;
 }
 
 void ActorController_UpdateDecayingVelocity(struct SceneCombatActor *actor)
@@ -228,10 +228,10 @@ void ActorController_UpdateDecayingVelocity(struct SceneCombatActor *actor)
     ActorController_SetMotion(&actor->body.motion, actor->heading,
                               20 >> (actor->actionCounter >> 1));
     if (actor->body.motion.x || actor->body.motion.z) {
-        actor->flags |= 0x20;
+        actor->flags |= ARMOR_FLAG_MOVING;
         return;
     }
-    actor->flags &= ~0x20;
+    actor->flags &= ~ARMOR_FLAG_MOVING;
 }
 
 static const struct ArmorAnimationRequest sActorControllerHeavyAttackAnimation = {0xE};
@@ -281,11 +281,14 @@ void ActorController_UpdateHeavyAttackCollider(struct SceneCombatActor *actor)
                 actor->actionReady = 1;
                 collider = &actor->colliderGroup.colliders[2];
                 collider->flags |= CONTACT_COLLIDER_DISABLED;
-                ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[1], 4);
-                ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[3], 4);
-                ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[0], 4);
+                ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[1],
+                                                   CONTACT_COLLIDER_DISABLED);
+                ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[3],
+                                                   CONTACT_COLLIDER_DISABLED);
+                ActorController_ClearColliderFlags(&actor->colliderGroup.colliders[0],
+                                                   CONTACT_COLLIDER_DISABLED);
                 MotionTarget_SetFlag(&actor->colliderGroup.motionTarget, MOTION_TARGET_UNAVAILABLE);
-                actor->flags &= ~0x20;
+                actor->flags &= ~ARMOR_FLAG_MOVING;
                 {
                     struct ActorControllerColliderGroup *group = &actor->colliderGroup;
                     struct ContactCollider *attackCollider;
@@ -350,7 +353,7 @@ void ActorController_UpdateFadeAnimationTransition(struct SceneCombatActor *acto
             actor->actionPhase++;
             actor->actionReady = 0;
             SceneCombatActor_SelectFirstCollider(actor);
-            actor->flags &= ~0x20;
+            actor->flags &= ~ARMOR_FLAG_MOVING;
             Sound_PlaySongChecked(0xC1);
             break;
         case 1:
@@ -385,7 +388,7 @@ void ActorController_UpdateSoundedAnimationTransition(struct SceneCombatActor *a
             actor->actionPhase++;
             actor->actionReady = 0;
             SceneCombatActor_SelectFirstCollider(actor);
-            actor->flags &= ~0x20;
+            actor->flags &= ~ARMOR_FLAG_MOVING;
             Sound_PlaySongChecked(0xC1);
             break;
         case 1:
@@ -414,7 +417,7 @@ void ActorController_UpdatePaletteAnimationTransition(struct SceneCombatActor *a
             actor->actionPhase++;
             actor->actionReady = 0;
             SceneCombatActor_SelectFirstCollider(actor);
-            actor->flags &= ~0x20;
+            actor->flags &= ~ARMOR_FLAG_MOVING;
             Armor_StartPaletteTransition(actor);
             break;
         case 1:

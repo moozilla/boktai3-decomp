@@ -49,49 +49,49 @@ void Armor_InitCombatColliders(struct SceneCombatActor *actor, u32 id)
     Collider_SetAttackProperties(c, power, 50, 0x2000, 0x60000, 30);
     c->flags |= 4;
     switch (actor->kind) {
-        case 0:
-        case 1:
+        case ARMOR_KIND_BRONZE:
+        case ARMOR_KIND_IRON:
         default:
             break;
-        case 2:
-        case 3:
+        case ARMOR_KIND_EARTH:
+        case ARMOR_KIND_EARTH_PLUS:
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[2], 0x20);
             addCategory(&actor->colliderGroup.colliders[2], 0x10);
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[0], 0x20);
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[1], 0x20);
             break;
-        case 4:
-        case 5:
+        case ARMOR_KIND_CLOUD:
+        case ARMOR_KIND_CLOUD_PLUS:
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[2], 0x10);
             addCategory(&actor->colliderGroup.colliders[2], 0x20);
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[0], 0x10);
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[1], 0x10);
             break;
-        case 6:
-        case 7:
-        case 12:
-        case 13:
+        case ARMOR_KIND_FLAME:
+        case ARMOR_KIND_FLAME_PLUS:
+        case ARMOR_KIND_DUAL:
+        case ARMOR_KIND_DUAL_PLUS:
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[2], 4);
             addCategory(&actor->colliderGroup.colliders[2], 8);
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[0], 4);
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[1], 4);
             break;
-        case 8:
-        case 9:
-        case 14:
-        case 15:
+        case ARMOR_KIND_FROST:
+        case ARMOR_KIND_FROST_PLUS:
+        case ARMOR_KIND_DUAL_REVERSED:
+        case ARMOR_KIND_DUAL_PLUS_REVERSED:
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[2], 8);
             addCategory(&actor->colliderGroup.colliders[2], 4);
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[0], 8);
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[1], 8);
             break;
-        case 10:
+        case ARMOR_KIND_BLACK_KNIGHT_UNUSED:
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[2], 1);
             addCategory(&actor->colliderGroup.colliders[2], 2);
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[0], 1);
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[1], 1);
             break;
-        case 11:
+        case ARMOR_KIND_BLACK_KNIGHT:
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[2], 2);
             addCategory(&actor->colliderGroup.colliders[2], 1);
             ContactCollider_SetReactionFlags(&actor->colliderGroup.colliders[0], 2);

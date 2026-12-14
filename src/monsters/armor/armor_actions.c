@@ -44,7 +44,7 @@ void Armor_UpdateFacingAction6(struct SceneCombatActor *p)
             angle = (angle + 0x20) & 0xc0;
             if (p->heading != angle)
                 ActorController_StartTurn(p, angle);
-            else if (Armor_TryStartAction(p, 6))
+            else if (Armor_TryStartAction(p, ARMOR_ACTION_SWING))
                 p->behaviorPhase = 1;
             break;
         }
@@ -72,7 +72,7 @@ void Armor_UpdateFacingAction9(struct ArmorFacingAction6Actor *p)
             angle = (angle + 0x20) & 0xc0;
             if (p->b39 != angle)
                 ActorController_StartTurn(p, angle);
-            else if (Armor_TryStartAction(p, 9))
+            else if (Armor_TryStartAction(p, ARMOR_ACTION_SLAM))
                 p->b3d = 1;
             break;
         }
@@ -96,7 +96,7 @@ void Armor_UpdateFacingAction29(struct ArmorFacingAction6Actor *p)
             angle = (angle + 0x20) & 0xc0;
             if (p->b39 != angle)
                 ActorController_StartTurn(p, angle);
-            else if (Armor_TryStartAction(p, 29))
+            else if (Armor_TryStartAction(p, ARMOR_ACTION_SLAM_FORWARD))
                 p->b3d = 1;
             break;
         }
@@ -117,7 +117,7 @@ struct E {
 void Armor_StartAction7(struct ArmorActionController *p)
 {
     if (p->phase == 0) {
-        if (Armor_TryStartAction(p, 7) != 0)
+        if (Armor_TryStartAction(p, ARMOR_ACTION_SPIN) != 0)
             p->phase = 0xff;
     }
 }
@@ -126,7 +126,7 @@ void Armor_UpdateAction8(struct ArmorActionController *p)
 {
     switch (p->phase) {
         case 0:
-            if (Armor_TryStartAction(p, 8) != 0)
+            if (Armor_TryStartAction(p, ARMOR_ACTION_FACE_DOWN) != 0)
                 p->phase = 1;
             break;
         case 1:
@@ -205,13 +205,13 @@ void Armor_UpdatePairedProjectileAttack(struct S *p)
     u8 s = p->b3d;
     switch (s) {
         case 0:
-            if (Armor_TryStartAction(p, 0xa)) {
+            if (Armor_TryStartAction(p, ARMOR_ACTION_POSE_FLASH)) {
                 p->b3d = 1;
                 p->b3e = 0;
             }
             break;
         case 1:
-            if (DirectionalActor_TryBeginState(p, 0xc)) {
+            if (DirectionalActor_TryBeginState(p, ARMOR_ACTION_POSE_PALETTE)) {
                 p->b3d = 2;
                 p->b3e = 0;
                 Armor_SpawnPairedProjectiles(p);
@@ -241,13 +241,13 @@ void Armor_UpdateScriptedAttack(struct ArmorScriptedActor *p)
     struct ScriptCallArguments args;
     switch (p->state) {
         case 0:
-            if (Armor_TryStartAction(p, 10)) {
+            if (Armor_TryStartAction(p, ARMOR_ACTION_POSE_FLASH)) {
                 p->state = 1;
                 p->timer = 0;
             }
             break;
         case 1:
-            if (DirectionalActor_TryBeginState(p, 12)) {
+            if (DirectionalActor_TryBeginState(p, ARMOR_ACTION_POSE_PALETTE)) {
                 u32 script;
                 p->state = 2;
                 p->timer = 0;
@@ -275,7 +275,7 @@ void Armor_UpdateDelayedAction12(struct ArmorActionController *p)
 {
     switch (p->phase) {
         case 0:
-            if (Armor_TryStartAction(p, 0xa)) {
+            if (Armor_TryStartAction(p, ARMOR_ACTION_POSE_FLASH)) {
                 p->phase = 1;
                 p->phaseTimer = 0;
             }
@@ -284,7 +284,7 @@ void Armor_UpdateDelayedAction12(struct ArmorActionController *p)
             if (p->actionState == 0xff) {
                 SpriteColliderGroup_ActivateParts(p->parts, 0x64);
                 if (p->phaseTimer > 0x13) {
-                    if (Armor_TryStartAction(p, 0xc))
+                    if (Armor_TryStartAction(p, ARMOR_ACTION_POSE_PALETTE))
                         p->phase = 3;
                 }
             }
@@ -300,12 +300,12 @@ void Armor_UpdateAction13Transition(struct ArmorActionController *p)
 {
     switch (p->phase) {
         case 0:
-            if (DirectionalActor_TryBeginState(p, 0xd))
+            if (DirectionalActor_TryBeginState(p, ARMOR_ACTION_GUARD))
                 p->phase = 1;
             break;
         case 1:
             if (p->actionState == 0xff)
-                ActorController_SetBehavior(p, 0xb);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD_HOLD);
             break;
     }
 }
@@ -313,7 +313,7 @@ void Armor_UpdateAction13Transition(struct ArmorActionController *p)
 void Armor_StartAction14(struct ArmorActionController *p)
 {
     if (p->phase == 0) {
-        if (DirectionalActor_TryBeginState(p, 0xe) != 0)
+        if (DirectionalActor_TryBeginState(p, ARMOR_ACTION_GUARD_HOLD) != 0)
             p->phase = 0xff;
     }
 }
@@ -329,7 +329,7 @@ void Armor_UpdateTargetFacing(struct SceneCombatActor *actor)
     }
     NavMesh_SteerCardinal(&actor->navigation, &actor->body.position, actor->heading, 0x40);
     if (actor->behaviorPhase == 0) {
-        if (DirectionalActor_TryBeginState(actor, 0x1c))
+        if (DirectionalActor_TryBeginState(actor, ARMOR_ACTION_GLIDE))
             actor->behaviorPhase = 255;
     }
 }
@@ -338,7 +338,7 @@ void Armor_UpdateAction15(struct ArmorActionController *p)
 {
     switch (p->phase) {
         case 0:
-            if (DirectionalActor_TryBeginState(p, 0xf) != 0)
+            if (DirectionalActor_TryBeginState(p, ARMOR_ACTION_GUARD_SILENT) != 0)
                 p->phase = 1;
             break;
         case 1:
@@ -373,12 +373,12 @@ void Armor_UpdateAction16Transition(struct ArmorAction16Actor *p)
 {
     switch (p->b3d) {
         case 0:
-            ActorController_ForceAction(p, 0x10);
+            ActorController_ForceAction(p, ARMOR_ACTION_GUARD_SLOW);
             p->b3d = 1;
             break;
         case 1:
             if (p->b40 == 0xff)
-                ActorController_SetBehavior(p, 0xb);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD_HOLD);
             break;
     }
 }
@@ -387,7 +387,7 @@ void Armor_UpdateAction17(struct ArmorActionController *p)
 {
     switch (p->phase) {
         case 0:
-            ActorController_ForceAction(p, 0x11);
+            ActorController_ForceAction(p, ARMOR_ACTION_SHED_ARMOR);
             p->phase = 1;
             break;
         case 1:
@@ -401,7 +401,7 @@ void Armor_UpdateAction4(struct ArmorActionController *p)
 {
     switch (p->phase) {
         case 0:
-            ActorController_ForceAction(p, 4);
+            ActorController_ForceAction(p, ARMOR_ACTION_RESET);
             p->phase = 1;
             break;
         case 1:
@@ -415,7 +415,7 @@ void Armor_UpdateAction5(struct ArmorActionController *p)
 {
     switch (p->phase) {
         case 0:
-            ActorController_ForceAction(p, 5);
+            ActorController_ForceAction(p, ARMOR_ACTION_RESET_FAST);
             p->phase = 1;
             break;
         case 1:
@@ -428,7 +428,7 @@ void Armor_UpdateAction5(struct ArmorActionController *p)
 void Armor_StartAction4(struct E *p)
 {
     if (p->a == 0) {
-        ActorController_ForceAction(p, 4);
+        ActorController_ForceAction(p, ARMOR_ACTION_RESET);
         p->a = 1;
     }
 }
@@ -470,12 +470,12 @@ void Armor_UpdateDeathSequence(struct SceneCombatActor *p)
 {
     switch (p->behaviorPhase) {
         case 0:
-            ActorController_ForceAction(p, 4);
+            ActorController_ForceAction(p, ARMOR_ACTION_RESET);
             p->behaviorPhase = 1;
             break;
         case 1:
             if (p->actionPhase == 0xff) {
-                DirectionalActor_TryBeginState(p, 0x12);
+                DirectionalActor_TryBeginState(p, ARMOR_ACTION_DEFEAT);
                 p->behaviorPhase = 2;
             }
             break;
