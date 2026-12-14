@@ -29,12 +29,12 @@ Branch `claude/wk-boss-vanargand` (pushed, no PR). Every unit in the slice match
 
 Next, in order:
 
-1. The rest of the partial types: `VanargandHeadActorView`, `ScreenLayerPair`,
-   `VanargandTrailPart`, `VanargandPartSpriteSlot`, `VanargandHeadTarget`,
-   `VanargandHeadAction`, `VanargandCameraActor`, `PendingCommand`, `ColliderActor`. Also
-   `VanargandSpriteGroup` (`Vanargand_InitSpriteGroup.c`), which is `PositionedArc` seen from
-   its initializer: `field124`/`field128` are `start`/`end`. `SceneBackdrop` in
-   `SceneBackdrop_Initialize.c` is `VanargandBackdrop`.
+1. The rest of the partial types: `VanargandTrailPart`, `VanargandPartSpriteSlot`,
+   `PendingCommand`, and `VanargandCameraActor`/`ColliderActor`
+   (`Vanargand_UpdateCameraOffset`, `Camera_UpdatePlayerBlendOffset`: no C caller, and no known
+   struct has members at 0x418 or 0xC8, so their owner is open). Done: `VanargandSpriteGroup` is
+   `PositionedArc`, `SceneBackdrop` is `VanargandBackdrop`, `ScreenLayerPair` and the
+   `VanargandHead*` views are `DepartureActor` and `ContactCollider`.
 2. `vanargand_parts.c` (46 agbcc pointer warnings, many `fieldB0`-era casts) and the
    `VanargandCombat_*` half handlers, which carry most of the remaining hard functions.
 3. Placeholder locals (`q`, `v`, `a`, `b`) in the hard list
@@ -50,8 +50,13 @@ plus `git mv`), `flags.py`. Moving a unit file needs its path updated in
 
 ## Measurements
 
-See the final report in the hand-off commit message. Census before: 115 clean, 175 minor,
-83 hard. Linter before: 3 errors, 4,989 warnings.
+| | before | after |
+| --- | ---: | ---: |
+| clean / minor / hard (373 functions, `tools/readability.py --list`) | 115 / 175 / 83 | 208 / 112 / 53 |
+| `tools/concessions.py --summary` | 3 errors, 4,989 warnings | 3 errors, 4,989 warnings |
+
+No steering local was renamed or moved; the census moved because views were folded into
+real structures, numbered and placeholder names were replaced, and raw offsets became members.
 
 ## Needs a change outside my slice
 
