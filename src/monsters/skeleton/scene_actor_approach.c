@@ -10,9 +10,9 @@
 #include "scene/terrain/terrain_collision.h"
 #include "scene/motion/scene_actor_chase.h"
 
-void SceneActorReaction_TickQueuedContact(void);
+void Skeleton_TickArmedContactAttack(void);
 
-void SceneActorReaction_TickContactAnimation(void);
+void Skeleton_TickContactAttack(void);
 
 void Skeleton_SetForwardAttackProperties(struct ChaseActor *, s32);
 
@@ -24,9 +24,9 @@ void Skeleton_RunContactAttack(struct ChaseActor *actor)
     if (SceneActorControl_TakeStateEntry(actor)) {
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
         if (actor->base.category == MONSTER_CATEGORY_SKELETON_ARMED)
-            SceneActorChase_SetControl(actor, SceneActorReaction_TickQueuedContact, 3);
+            SceneActorChase_SetControl(actor, Skeleton_TickArmedContactAttack, 3);
         else
-            SceneActorChase_SetControl(actor, SceneActorReaction_TickContactAnimation, 3);
+            SceneActorChase_SetControl(actor, Skeleton_TickContactAttack, 3);
         Skeleton_SetForwardAttackProperties(actor, 1);
         context->contactAttackCooldown = context->attackCooldownFrames[0];
     }
@@ -55,14 +55,14 @@ void Skeleton_RunWindupAttack(struct ChaseActor *actor)
         actor->base.stateTimer++;
 }
 
-void SceneActorReaction_TickMultiHitAnimation(void);
+void Skeleton_TickMultiHitAttack(void);
 
 void Skeleton_RunMultiHitAttack(struct ChaseActor *actor)
 {
     struct Skeleton *context = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
         SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);
-        SceneActorChase_SetControl(actor, SceneActorReaction_TickMultiHitAnimation, 0x2B);
+        SceneActorChase_SetControl(actor, Skeleton_TickMultiHitAttack, 0x2B);
         context->multiHitAttackCooldown = context->attackCooldownFrames[2];
         Skeleton_SetForwardAttackProperties(actor, 3);
     }

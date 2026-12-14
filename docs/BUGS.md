@@ -146,7 +146,7 @@ a real console.
 | L12 | `Ghost_UpdateFacingTrigger` | 080997F8 | dialogue facing check rejects adjacent octants 7 and 0 | yes (inferred from shipped scene and terrain) | none known |
 | L13 | `Spider_SelectRouteEntryAwayFromTarget`, `Vorn_SelectRouteAwayFromTarget` | 080A4798 | skipping the current waypoint stalls the route scan | yes (verified, `pilot-continuous`) | none known |
 | L14 | `Golem_UpdateChargeWindup` | 080C6F58 | charge dust reuses the X component for Z | yes (inferred from an ordinary replay and control dispatch) | none: cosmetic |
-| L15 | `SceneActorControl_SelectBehaviorByTargetAngle` | 080B6BA8 | target bearing doubles as the Skeleton's attack angle limit | yes (verified, `pilot-continuous`) | none known |
+| L15 | `Skeleton_SelectAttackByTargetAngle` | 080B6BA8 | target bearing doubles as the Skeleton's attack angle limit | yes (verified, `pilot-continuous`) | none known |
 | L16 | `SabataMove_Bitten`, `Sabata_UpdatePresentation` | 0817E378 | the hit state and presentation both decrement one timer | yes (inferred from `pilot-sabata-dark-fang` and the call order) | none: visual timing |
 | L17 | `ActorMarker_InitMovingSprite` | 081811F0 | a defeat marker's upward velocity goes to a different particle | yes (verified, `pilot-continuous`) | none: cosmetic |
 | L18 | `Nidhoggr_CreateCutscene` | 08197890 | all three initial camera coordinates are stored in X | no (the shipped spawn omits the coordinates) | none in shipped play |
@@ -1976,7 +1976,7 @@ nothing happens.
 * **Port and potential.** Preserve the equal nominal components and both
   random draws for faithful visuals and replay timing. No exploit is known.
 
-### L15. `SceneActorControl_SelectBehaviorByTargetAngle` (080B6BA8): a compass bearing sets the attack cone
+### L15. `Skeleton_SelectAttackByTargetAngle` (080B6BA8): a compass bearing sets the attack cone
 
 * **Code.** In `src/monsters/skeleton/skeleton_main.c`, the attack selector
   takes the shortest absolute angle between facing and the target. It
@@ -1992,7 +1992,7 @@ nothing happens.
   reached the basic Skeleton check on frame 208,073 with difference 6
   and bearing 16. A bearing of zero rules out the attack checks even
   at zero difference.
-* **Reachable.** Yes. `SceneActorReaction_UpdateGate` can invoke the
+* **Reachable.** Yes. `Skeleton_UpdateReactionGate` can invoke the
   selector during ordinary pursuit. The replay shows the compass
   comparison rejecting differences within the basic Skeleton's 24-unit
   angle limit. The attack checks also depend on range and cooldown.

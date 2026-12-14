@@ -168,7 +168,7 @@ enum SkeletonBehavior {
     SKELETON_BEHAVIOR_TARGET_APPROACH = 4,  /* Skeleton_UpdateTargetApproach */
 };
 
-/* Control kind of the downed wait (SceneActorReaction_TickHiddenTimeout). */
+/* Control kind of the downed wait (Skeleton_UpdateDownedWait). */
 #define SKELETON_CONTROL_DOWNED_WAIT 0x39
 /* Control kind of the knocked-back flight (Skeleton_BeginKnockedFlight). */
 #define SKELETON_CONTROL_KNOCKED_FLIGHT 0x3D
@@ -184,7 +184,7 @@ static inline bool8 Skeleton_TestActionFlags(struct Skeleton *skeleton, u32 mask
     return FALSE;
 }
 
-void SceneActorScript_TriggerCallOnCount(struct ChaseActor *actor);
+void Skeleton_CountHitForCallScript(struct ChaseActor *actor);
 u8 SceneActorReaction_IsRangeReady(struct ChaseActor *actor);
 u8 SceneActorReaction_BeginContactResponse(struct ChaseActor *);
 void Skeleton_UpdateTargetTransition(struct ChaseActor *a);
@@ -193,8 +193,8 @@ void Anim_SetFrameDurationScale(void *, u32);
 u32 NavMesh_ConsumeProbeEvent(void *);
 u8 SceneActorBehavior_RequestDescriptorTurn(void *, void *, u32, u32, s32);
 u8 SceneActorBehavior_AccelerateTowardDescriptor(void *, void *, u32, u32, s32);
-void SceneActorApproach_UpdateRange(struct ChaseActor *actor);
-s32 SceneActorReaction_TickHiddenResponse(struct ChaseActor *actor);
+void Skeleton_HoldRangeUntilAttackReady(struct ChaseActor *actor);
+s32 Skeleton_UpdateVisibilityAndCooldowns(struct ChaseActor *actor);
 void SceneActorControl_DispatchControl(void *);
 s32 Skeleton_UpdateActionFlags(struct Skeleton *p);
 void SceneActorPlacement_ConsumeShakeFlags(struct ChaseActor *);
@@ -212,18 +212,18 @@ void SceneActorScript_OnCommand(void *actor, const u16 *command);
 void SceneActorBehavior_InstallCallbackTables(void *);
 void SceneActorTerrain_ReadScriptParameters(void *);
 void SceneActorBehavior_InitializeShadow(void *);
-void SceneActor_UpdateProfileForCategory(struct ChaseActor *actor);
+void Skeleton_UpdateProfileForCategory(struct ChaseActor *actor);
 void Skeleton_ReadDefeatOptions(struct ChaseActor *actor);
 void Skeleton_ReadAttackCooldowns(struct ChaseActor *actor);
-void SceneActorScript_ReadCallScriptConfig(struct ChaseActor *actor);
-void SceneActorControl_InitBehaviorColliders(struct ChaseActor *actor);
+void Skeleton_ReadCallScript(struct ChaseActor *actor);
+void Skeleton_InitColliders(struct ChaseActor *actor);
 void SceneActorMovement_ResolveRoutePosition(void *);
 void Skeleton_InitVariantMotion(void *pIn);
 void Skeleton_SetMovementControlPreset(struct ChaseActor *actor);
 void Skeleton_SetAttackControlTable(void *);
 void Skeleton_SetReactionControlTable(void *);
 s32 Skeleton_Update(struct Skeleton *actor);
-u16 SceneActorReaction_SelectTileParameter(struct ChaseActor *actor);
+u16 Skeleton_GetStepSpeed(struct ChaseActor *actor);
 void Skeleton_TurnTowardRouteFacing(struct ChaseActor *a);
 void Skeleton_UpdateInactiveState(u8 *p);
 void Skeleton_UpdateIdleState(u8 *p);
@@ -231,18 +231,18 @@ void Skeleton_ConvergeDisplacedPosition(struct ChaseActor *actor);
 void Skeleton_UpdateDefeat(struct ChaseActor *);
 u8 SceneActorTarget_UpdateTrackedContact(void *);
 void Skeleton_UpdateReactionTransition(u8 *s, s32 arg);
-s32 SceneActorTarget_ResolvePendingObjectSkeleton(struct ChaseActor *actor);
+s32 Skeleton_ResolveSpottedTarget(struct ChaseActor *actor);
 void SceneActorPlacement_ResetStateThree(void);
 void Skeleton_UpdateDownedState(struct ChaseActor *, s32);
-void SceneActorReaction_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame);
+void Skeleton_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame);
 void SceneActorReaction_BeginTargetRecovery(void);
 void Skeleton_ResetRouteReaction(struct ChaseActor *actor);
-void SceneActorReaction_UpdateGate(struct ChaseActor *p);
+void Skeleton_UpdateReactionGate(struct ChaseActor *p);
 void Skeleton_RestorePursuitRoute(struct ChaseActor *actor);
 u8 Skeleton_ReactToContact(struct Skeleton *actor);
-void SceneActorReaction_SinkThenDefeat(struct ChaseActor *actor, s32 frame);
+void Skeleton_SinkThenDefeat(struct ChaseActor *actor, s32 frame);
 void Skeleton_BeginKnockedFlight(struct ChaseActor *input);
-void SceneActorReaction_TickHiddenTimeout(struct ChaseActor *p, s32 elapsed);
+void Skeleton_UpdateDownedWait(struct ChaseActor *p, s32 elapsed);
 s32 Skeleton_UpdateBehaviorCallbacks(struct ChaseActor *p);
 u32 Skeleton_Destroy(struct Skeleton *actor);
 s32 Skeleton_Init(void *object);

@@ -24,7 +24,7 @@ u8 Skeleton_ReactToContact(struct Skeleton *actor)
         else
             Sound_PlaySong(0x13E);
     }
-    SceneActorScript_TriggerCallOnCount((struct ChaseActor *)actor);
+    Skeleton_CountHitForCallScript((struct ChaseActor *)actor);
     if (SceneActorChase_QueryMotionFlags(&actor->chase, 0x2000)) {
         actor->chase.base.body.direction = actor->chase.base.reactionDirection + 0x80;
         SceneActorAnimation_SelectDirectionalEntry(&actor->chase.base, SKELETON_PROFILE_IDLE);
@@ -176,7 +176,7 @@ void Skeleton_UpdateEntryRecoveryPhase(struct Skeleton *actor)
     }
     if (actor->chase.base.stepDone) {
         SceneActorTerrain_EnterState(&actor->chase, 3, 1, 0);
-        SceneActorChase_SetControl(actor, SceneActorApproach_UpdateRange, 60);
+        SceneActorChase_SetControl(actor, Skeleton_HoldRangeUntilAttackReady, 60);
     } else
         ++actor->chase.base.stateTimer;
 }
@@ -223,7 +223,7 @@ void Skeleton_SetMovementControlPreset(struct ChaseActor *actor)
 s32 Skeleton_Update(struct Skeleton *actor)
 {
     u32 motionMask;
-    SceneActorReaction_TickHiddenResponse(&actor->chase);
+    Skeleton_UpdateVisibilityAndCooldowns(&actor->chase);
     motionMask = 0x2000;
     if ((actor->chase.base.motionFlags & motionMask) || actor->chase.base.hitLockTimer == 0) {
         Callback_InvokeActor(actor, actor->chase.base.stateCallbacks[actor->chase.base.state]);
@@ -342,7 +342,7 @@ static inline void SkeletonInit_InstallContactDefaults(struct ChaseActor *instan
 {
     instance->base.onContact = Skeleton_ReactToContact;
     MonsterInit_WriteDataPointer(&instance->base.commandTable.opaque, sSkeletonScriptCommands);
-    instance->base.sinkCallback = SceneActorReaction_SinkThenDefeat;
+    instance->base.sinkCallback = Skeleton_SinkThenDefeat;
 }
 
 static inline void SkeletonInit_EnableInitialFlags(struct ChaseActor *instance)
@@ -376,7 +376,7 @@ s32 Skeleton_Init(void *object)
     MonsterInit_SetCategory(actor, Script_GetKeywordValue(0x6B, MONSTER_CATEGORY_SKELETON));
     if (MonsterInit_GetCategory(actor) == MONSTER_CATEGORY_SKELETON_ARMED)
         WordFlags_Set(SKELETON_ACTION_RESTORE_ARMED, &instance->actionFlags);
-    SceneActor_UpdateProfileForCategory(actor);
+    Skeleton_UpdateProfileForCategory(actor);
 
     if (MonsterInit_GetDrawableKind(actor) == 0) {
         struct SceneActorAnimationSequenceDrawable *drawable;
@@ -400,25 +400,25 @@ s32 Skeleton_Init(void *object)
     MonsterInit_InitializePursuitBody(instance, &zero);
     Skeleton_ReadDefeatOptions(actor);
     Skeleton_ReadAttackCooldowns(actor);
-    SceneActorScript_ReadCallScriptConfig(actor);
+    Skeleton_ReadCallScript(actor);
 
     MonsterInit_ReadPalette(actor, 0x13C, 0x146);
-    SceneActorControl_InitBehaviorColliders(actor);
+    Skeleton_InitColliders(actor);
 
     MonsterInit_InstallSequenceCallbacks(
-        actor, Skeleton_Update, SceneActorReaction_SelectTileParameter,
-        Skeleton_TurnTowardRouteFacing, Skeleton_UpdateInactiveState, Skeleton_UpdateIdleState,
-        Skeleton_UpdateReactionTransition, Skeleton_ConvergeDisplacedPosition,
-        Skeleton_UpdateDefeat, SceneActorReaction_OnEnemyDefault,
-        SceneActorTarget_UpdateTrackedContact, SceneActorTarget_ResolvePendingObjectSkeleton,
-        SceneActorReaction_ResolvePlacementDamage, SceneActorPlacement_ResetStateThree);
-    MonsterInit_InitializeGroupWithBounds(
-        group, &instance->routeProbe, &instance->destination, Skeleton_UpdateDownedState,
-        SceneActorReaction_ReturnToRouteEntry, SceneActorReaction_BeginTargetRecovery, 0, 1, body);
+        actor, Skeleton_Update, Skeleton_GetStepSpeed, Skeleton_TurnTowardRouteFacing,
+        Skeleton_UpdateInactiveState, Skeleton_UpdateIdleState, Skeleton_UpdateReactionTransition,
+        Skeleton_ConvergeDisplacedPosition, Skeleton_UpdateDefeat,
+        SceneActorReaction_OnEnemyDefault, SceneActorTarget_UpdateTrackedContact,
+        Skeleton_ResolveSpottedTarget, SceneActorReaction_ResolvePlacementDamage,
+        SceneActorPlacement_ResetStateThree);
+    MonsterInit_InitializeGroupWithBounds(group, &instance->routeProbe, &instance->destination,
+                                          Skeleton_UpdateDownedState, Skeleton_ReturnToRouteEntry,
+                                          SceneActorReaction_BeginTargetRecovery, 0, 1, body);
     SceneActorMovement_ResolveRoutePosition(instance);
     MonsterInit_SetRouteReset(actor, Skeleton_ResetRouteReaction);
     group->responseCallback = 0;
-    MonsterInit_SetReactionGate(actor, SceneActorReaction_UpdateGate);
+    MonsterInit_SetReactionGate(actor, Skeleton_UpdateReactionGate);
     group->routeRestoreCallback = Skeleton_RestorePursuitRoute;
     SkeletonInit_InstallContactDefaults(actor);
     actor->base.bounceTenths = 0;
@@ -483,8 +483,7 @@ s32 Skeleton_Init(void *object)
             actor->base.body.position.y = actor->base.groundHeight;
         }
     } else if (SkeletonInit_TestSkeletonFlags(instance, SKELETON_ACTION_START_DOWNED)) {
-        SceneActorChase_SetControl(actor, SceneActorReaction_TickHiddenTimeout,
-                                   SKELETON_CONTROL_DOWNED_WAIT);
+        SceneActorChase_SetControl(actor, Skeleton_UpdateDownedWait, SKELETON_CONTROL_DOWNED_WAIT);
         MonsterInit_SetState(actor, 3, 0, 0);
         MonsterInit_SetMotionFlags(actor, 0x1800);
         SkeletonInit_SetFlags(instance, SKELETON_ACTION_DOWN);

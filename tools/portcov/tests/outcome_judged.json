@@ -2905,7 +2905,7 @@
     "DirectionalProjectile_EnsurePool",
     "DirectionalProjectile_InitPool",
     "MovingSprite_Create",
-    "SceneActorApproach_CaptureTargetAndRunAction",
+    "Skeleton_RunHomingBurst",
     "Skeleton_BeginHomingBurst",
     "Skeleton_UpdateHomingBurst",
     "TimedSpritePool_UpdateActive",

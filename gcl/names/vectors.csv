@@ -20,9 +20,9 @@ owners,letter,name,params,evidence
 05A5,P,disc,"kind,recovery_delay,throw_count",0808D1D8 Ghoul_Init reads the disc kind then two timing and count parameters
 6913,B,timing,",current_tick",080DCC98 Mummy_Init sets field6CC then currentTick
 AD03,k,category,,080C3260 Skeleton_Init accepts regular skeleton 5 or guard 6 or armed 7
-AD03,E,defeat_rewards,"downed,final",080B7184 SceneActorReaction_ParseOptions writes the two rewards consumed by Skeleton_UpdateDefeat
-AD03,d,revival,"mode,delay",080B7184 SceneActorReaction_ParseOptions selects flags and revivalDelay. Skeleton_UpdateDefeat checks against 19999
-AD03,P,pursuit_timers,pursuit,080B7BB4 SceneActorScript_ReadPParameters sets the four timers used by approach states
+AD03,E,defeat_rewards,"downed,final",080B7184 Skeleton_ReadDefeatOptions writes the two rewards consumed by Skeleton_UpdateDefeat
+AD03,d,revival,"mode,delay",080B7184 Skeleton_ReadDefeatOptions selects flags and revivalDelay. Skeleton_UpdateDefeat checks against 19999
+AD03,P,pursuit_timers,pursuit,080B7BB4 Skeleton_ReadAttackCooldowns sets the four timers used by approach states
 F836,P,distances,"near,far",080E5744 Dog_Init sets nearDistance and farDistance
 F836,Y,leap,"range,delay,alternate_delay",080E5744 Dog_Init squares the range and reads both action delays
 BEF5,p,position,"x,y,z",080E87C4 Mimic_Init reads position for the fake container

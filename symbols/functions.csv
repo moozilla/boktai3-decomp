@@ -3788,56 +3788,56 @@ addr,name,mode,confidence,source,notes
 080B5AA4,Skeleton_HandleVisibilityRequest,thumb,low,src-alias,a hide request sets the hidden flag and resets the flicker timer
 080B5BEC,Skeleton_UpdateVisibilityFlicker,thumb,low,src-alias,shows and hides the actor faster as the timer runs
 080B5D84,Skeleton_BeginEvasiveHop,thumb,low,src-alias,hop to an open cell; 60/120-frame cooldown by variant
-080B5E54,SceneActorControl_CanTurnTowardTarget,thumb,low,src-alias,
+080B5E54,Skeleton_CanEvadeTarget,thumb,low,src-alias,player close; facing the Skeleton; and the Skeleton still
 080B5F18,Skeleton_UpdateActionCooldown,thumb,low,src-alias,Decrements the extended-state timer at offset 0x704 without underflow
 080B5F38,Skeleton_ResetRouteReaction,thumb,low,src-alias,
-080B60A4,SceneActorControl_InitBehaviorColliders,thumb,low,src-alias,
+080B60A4,Skeleton_InitColliders,thumb,low,src-alias,body and attack colliders
 080B61C4,Skeleton_SetForwardAttackProperties,thumb,low,src-alias,Applies an attack profile to the Skeleton forward collider.
 080B6210,Skeleton_UpdateFacingColliders,thumb,low,src-alias,
-080B6430,SceneActor_UpdateProfileForCategory,thumb,low,src-alias,
+080B6430,Skeleton_UpdateProfileForCategory,thumb,low,src-alias,animation profile by category
 080B6480,Skeleton_TryEnterIdleRange,thumb,low,src-alias,
 080B6538,Skeleton_TryBeginContactAttack,thumb,low,src-alias,plain variant's attack choice
 080B6618,Skeleton_TryBeginGuardedAttack,thumb,low,src-alias,
 080B6884,Skeleton_TryBeginArmedAttack,thumb,low,src-alias,
-080B6BA8,SceneActorControl_SelectBehaviorByTargetAngle,thumb,low,src-alias,
-080B6CE4,SceneActorReaction_UpdateGate,thumb,low,src-alias,
+080B6BA8,Skeleton_SelectAttackByTargetAngle,thumb,low,src-alias,dispatch to the variant's attack choice
+080B6CE4,Skeleton_UpdateReactionGate,thumb,low,src-alias,reaction gate: arm the gate; choose an attack or a distance reaction
 080B6E04,Skeleton_RestorePursuitRoute,thumb,low,src-alias,
-080B70CC,SceneActorReaction_SelectTileParameter,thumb,low,src-alias,
-080B713C,SceneActorTerrain_FindOpenNeighborDirection,thumb,low,src-alias,
+080B70CC,Skeleton_GetStepSpeed,thumb,low,src-alias,animation query: per-frame walk speed table
+080B713C,Skeleton_FindOpenNeighborDirection,thumb,low,src-alias,first walkable neighbor cell in facing order
 080B7184,Skeleton_ReadDefeatOptions,thumb,low,src-alias,keywords E and d
 080B7280,Skeleton_InitVariantMotion,thumb,low,src-alias,Initializes fixed-point motion parameters according to Skeleton variants 5 through 7; motion interpretation is tentative
 080B7350,Skeleton_InitializeCategoryProfile,thumb,low,src-alias,
-080B7580,SceneActorReaction_SetProfileEntries,thumb,low,src-alias,
+080B7580,Skeleton_SelectStanceAnimations,thumb,low,src-alias,alert or calm idle/walk sequences by motion flags
 080B7688,SceneActorReaction_IsRangeReady,thumb,low,src-alias,
 080B7768,Skeleton_TickActionCooldowns,thumb,low,src-alias,counts four context timers down to zero
 080B77D0,Skeleton_TrySelectRetreatCell,thumb,low,src-alias,
-080B7A90,SceneActorTarget_ResolvePendingObjectSkeleton,thumb,low,src-alias,
+080B7A90,Skeleton_ResolveSpottedTarget,thumb,low,src-alias,targetQuery
 080B7BB4,Skeleton_ReadAttackCooldowns,thumb,low,src-alias,keyword P
 080B7C10,Skeleton_SelectDistanceReaction,thumb,low,src-alias,
 080B8A58,Skeleton_SelectRandomBehavior,thumb,low,src-alias,
-080B8AB8,SceneActorScript_ReadCallScriptConfig,thumb,low,src-alias,
-080B8B38,SceneActorScript_TriggerCallOnCount,thumb,low,src-alias,
-080B8B84,SceneActorReaction_TrySink,thumb,low,src-alias,
-080B8D14,SceneActorReaction_TickHiddenResponse,thumb,low,src-alias,
+080B8AB8,Skeleton_ReadCallScript,thumb,low,src-alias,keyword x
+080B8B38,Skeleton_CountHitForCallScript,thumb,low,src-alias,runs callScriptId after callLimit hits
+080B8B84,Skeleton_TrySink,thumb,low,src-alias,sinks into a pit or water cell
+080B8D14,Skeleton_UpdateVisibilityAndCooldowns,thumb,low,src-alias,per-frame: script visibility flicker; or stance animations and cooldowns
 080B8DA4,Skeleton_UpdateActionFlags,thumb,low,src-alias,Updates action state and cooldown then clears extended flag 0x2000 when actor flag 0x200 is absent
 080B8DE0,Skeleton_OnAttackCollision,thumb,low,src-alias,
 080B8EDC,Skeleton_OnContactEvent,thumb,low,src-alias,
-080B8FB0,SceneActor_TryForward,thumb,low,src-alias,
-080B9030,SceneActorReaction_TryStartContact,thumb,low,src-alias,
+080B8FB0,Skeleton_ForwardColliderContact,thumb,low,src-alias,passes contact to the shared handler unless down or delayed
+080B9030,Skeleton_TryEvadeOnContact,thumb,low,src-alias,contact callback: evasive hop
 080B9104,Skeleton_UpdateInactiveState,thumb,low,src-alias,Inactive-state callback that consumes the state-entry flag; role tentative
 080B911C,Skeleton_UpdateScriptWaitState,thumb,low,src-alias,Callback installed by a scripted control handler that only consumes the entry flag; role tentative
 080B9134,Skeleton_UpdateIdleState,thumb,low,src-alias,Consumes the entry flag and selects directional animation zero; idle interpretation tentative
 080B9158,Skeleton_UpdateHopToOpenCell,thumb,low,src-alias,"hops to an open neighboring cell, or arrives when none is open"
-080BA010,SceneActorReaction_TickContactAnimation,thumb,low,src-alias,
+080BA010,Skeleton_TickContactAttack,thumb,low,src-alias,contact attack control (plain and guard variants)
 080BA0EC,Skeleton_RestAfterAttack,thumb,low,src-alias,waits attackRestFrames (keyword P value 5)
-080BA13C,SceneActorReaction_TickQueuedContact,thumb,low,src-alias,
+080BA13C,Skeleton_TickArmedContactAttack,thumb,low,src-alias,contact attack control of the armed variant
 080BA268,Skeleton_ShedBones,thumb,low,src-alias,emits two bone fragments and switches to category 5
 080BA578,Skeleton_UpdateAttackRecovery,thumb,low,src-alias,Plays animation 23 then switches to the timed idle callback on restart; attack recovery tentative
 080BA600,Skeleton_UpdateAttackWindup,thumb,low,src-alias,Plays animation 19 then switches to the animation 20 attack callback; windup interpretation tentative
-080BA688,SceneActorReaction_TickForwardBurst,thumb,low,src-alias,
+080BA688,Skeleton_TickWindupLunge,thumb,low,src-alias,windup attack: lunge with dust
 080BA7E4,Skeleton_TickDecayingLunge,thumb,low,src-alias,
 080BA9A0,Skeleton_UpdateAlternateAttackRecovery,thumb,low,src-alias,Plays animation 22 then returns to the timed idle callback; alternate recovery tentative
-080BAA28,SceneActorReaction_TickMultiHitAnimation,thumb,low,src-alias,
+080BAA28,Skeleton_TickMultiHitAttack,thumb,low,src-alias,multi-hit attack control
 080BAAF4,Skeleton_BeginHomingBurst,thumb,low,src-alias,after frame 20 installs the homing burst control
 080BAB80,Skeleton_UpdateHomingBurst,thumb,low,src-alias,
 080BAD7C,Skeleton_UpdateHeavyAttackRecovery,thumb,low,src-alias,Plays animation 21 then returns to the timed idle callback; heavy attack interpretation tentative
@@ -3845,14 +3845,14 @@ addr,name,mode,confidence,source,notes
 080BB4DC,Skeleton_UpdateDownedState,thumb,low,src-alias,Plays animation eight and emits periodic feedback before entering recovery when the timer expires; downed interpretation tentative
 080BB5AC,Skeleton_UpdateRevivalState,thumb,low,src-alias,Plays animation seven and changes flags at frame 40 before completing after frame 120; revival interpretation tentative
 080BB61C,Skeleton_BeginKnockedFlight,thumb,low,src-alias,
-080BB7BC,SceneActorReaction_TickHiddenTimeout,thumb,low,src-alias,
+080BB7BC,Skeleton_UpdateDownedWait,thumb,low,src-alias,downed wait (control kind 0x39): sinks or revives after revivalDelay
 080BB89C,Skeleton_UpdateReactionTransition,thumb,low,src-alias,
-080BB924,Actor_RestoreSnapshot,thumb,low,src-alias,
-080BBBC0,SceneActorReaction_ReturnToRouteEntry,thumb,low,src-alias,
+080BB924,Skeleton_RestoreAfterHurt,thumb,low,src-alias,control after a long hurt wait: plays the restore pose and reloads the saved control
+080BBBC0,Skeleton_ReturnToRouteEntry,thumb,low,src-alias,group route-return control
 080BBDD0,Skeleton_ConvergeDisplacedPosition,thumb,low,src-alias,
-080BCDE4,SceneActorApproach_UpdateRange,thumb,low,src-alias,
+080BCDE4,Skeleton_HoldRangeUntilAttackReady,thumb,low,src-alias,control: waits between nearDistance and farDistance until an attack cooldown ends
 080BCF34,Skeleton_UpdateTargetTransition,thumb,low,src-alias,
-080BD004,SceneActorReaction_SinkThenDefeat,thumb,low,src-alias,
+080BD004,Skeleton_SinkThenDefeat,thumb,low,src-alias,sink callback
 080BD1F0,Skeleton_UpdateDefeat,thumb,low,src-alias,
 080BF0E4,Skeleton_UpdateRiseRecovery,thumb,low,src-alias,Tentative: plays a category-specific directional rise animation; then resumes or redirects the skeleton route.
 080BFCC4,Skeleton_UpdateDelayedArrival,thumb,low,src-alias,
