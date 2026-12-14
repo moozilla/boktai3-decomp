@@ -13,7 +13,7 @@ static inline struct DirectionalSprite *ActorPhase_GetDrawable(struct ChaseActor
 
 static inline void Axe_SetEffectFlags(u32 bits, struct Axe *axe)
 {
-    axe->flagsE4C |= bits;
+    axe->flags |= bits;
 }
 
 static inline void clearFlags(u32 *p, u32 mask)
@@ -37,14 +37,14 @@ void ActorPhase_UpdateAcceleratingTrail(struct ChaseActor *actor, s32 frame)
     s32 angle;
     s32 next;
     if (SceneActorReaction_TakePrepared(actor)) {
-        axe->auxiliarySprite.flags |= 2;
-        axe->flagsCAB = 0;
+        axe->twinSprite.flags |= 2;
+        axe->twinFlags = 0;
         axe->trailHeading = 0;
-        axe->trailPosition = axe->auxiliarySprite.position;
-        axe->trailAngle = axe->trailStartAngle;
+        axe->trailPosition = axe->twinSprite.position;
+        axe->trailAngle = axe->twinStartAngle;
         axe->trailSpinRate = 4;
-        ActorShadow_Disable(axe->auxiliaryShadow);
-        axe->auxiliarySprite.flags = 1;
+        ActorShadow_Disable(axe->twinShadow);
+        axe->twinSprite.flags = 1;
     }
     angle = axe->trailAngle;
     next = angle - axe->trailSpinRate;
@@ -56,7 +56,7 @@ void ActorPhase_UpdateAcceleratingTrail(struct ChaseActor *actor, s32 frame)
     ActorPhase_EmitTrailSprite(actor, &axe->trailPosition, axe->trailAngle);
     Axe_UpdateTrailColliders(actor);
     Axe_UpdateAttackColliderPositions(actor);
-    if (axe->auxiliarySprite.flags & 1 && frame > 30) {
+    if (axe->twinSprite.flags & 1 && frame > 30) {
         Axe_ReleaseAuxiliarySprite(actor);
         SceneActorChase_SetControl(actor, SceneActorControl_ResetRotation, 0x34);
     }
@@ -73,8 +73,8 @@ void ActorPhase_UpdateReverseFlicker(struct ChaseActor *actor, s32 frame)
     struct Axe *axe = actor->base.context;
     u32 flags;
     if (SceneActorReaction_TakePrepared(actor)) {
-        axe->flagsCAB = 0;
-        Axe_SetAuxiliarySpriteParameters(actor, Axe_GetOriginalEffectPalette(axe), 0x13f);
+        axe->twinFlags = 0;
+        Axe_SetAuxiliarySpriteParameters(actor, axe->flashPalette, AXE_FLASH_PALETTE);
     }
     if (ActorPhase_UpdateReverseFlickerTimer(&flags, frame, 10, 30)) {
         SceneActorChase_SetControl(actor, ActorPhase_UpdateReverseFlickerExit, 0x30);
@@ -82,7 +82,7 @@ void ActorPhase_UpdateReverseFlicker(struct ChaseActor *actor, s32 frame)
     } else if (flags & 1) {
         Axe_SetAuxiliarySpriteParameters(actor, axe->blackPalette, 0x13c);
     } else {
-        Axe_SetAuxiliarySpriteParameters(actor, Axe_GetOriginalEffectPalette(axe), 0x13f);
+        Axe_SetAuxiliarySpriteParameters(actor, axe->flashPalette, AXE_FLASH_PALETTE);
     }
 }
 
@@ -92,8 +92,8 @@ void ActorPhase_UpdateReverseFlickerExit(struct ChaseActor *actor, s32 frame)
 {
     struct Axe *axe = actor->base.context;
     if (SceneActorReaction_TakePrepared(actor))
-        axe->flagsCAB = 0;
-    if (Sprite_BlinkUntilExpired(&axe->auxiliarySprite.flags, frame, 10, 30)) {
+        axe->twinFlags = 0;
+    if (Sprite_BlinkUntilExpired(&axe->twinSprite.flags, frame, 10, 30)) {
         Axe_ReleaseAuxiliarySprite(actor);
         SceneActorChase_SetControl(actor, SceneActorControl_ResetRotation, 0x34);
     }
@@ -181,7 +181,7 @@ void ActorPhase_UpdateSpriteRestore(struct ChaseActor *actor)
     } else {
         ActorPhase_GetDrawable(actor)->scaleX = 64;
         ActorPhase_GetDrawable(actor)->scaleY = 64;
-        clearFlags(&axe->flagsE4C, 0x44);
+        clearFlags(&axe->flags, 0x44);
         actor->base.stepDone = 1;
         clearFlags16(&actor->base.placementFlags, 0x1800);
     }

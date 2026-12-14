@@ -4366,8 +4366,8 @@ addr,name,mode,confidence,source,notes
 080FB248,Axe_IsRoutePointRecent,thumb,low,src-alias,Tests whether a route point index appears in the three-entry history
 080FB27C,SceneActorControl_CanAdvanceHover,thumb,low,src-alias,
 080FB308,Axe_OnReaction,thumb,low,src-alias,Empty actor reaction callback; precise event interpretation is tentative
-080FB30C,Axe_UpdateAttackFlashFade,thumb,low,src-alias,
-080FB4EC,Axe_UpdatePaletteFade,thumb,low,src-alias,
+080FB30C,Axe_UpdateAttackFlash,thumb,low,src-alias,
+080FB4EC,Axe_UpdatePulseFlash,thumb,low,src-alias,
 080FB620,Axe_BeginPaletteTransition,thumb,low,src-alias,
 080FB744,Axe_UpdatePaletteTransition,thumb,low,src-alias,Advances palette interpolation and binds the current palette when permitted by actor flags.
 080FB8E8,Axe_InitEffectPalettes,thumb,low,src-alias,
