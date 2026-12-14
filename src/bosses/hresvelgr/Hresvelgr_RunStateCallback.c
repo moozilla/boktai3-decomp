@@ -10,7 +10,7 @@ void Hresvelgr_RunStateCallback(struct HresvelgrTravelActor *actor)
     actor->base.actionFinished = 0;
     if (!PlayerSlot_ReadStatus(0, 4)) {
         u32 one = 1;
-        if (actor->base.unkA1 & one) {
+        if (actor->base.stepFlags & one) {
             actor->base.actionFlags = 0;
             actor->base.actionFinished = 1;
         } else {

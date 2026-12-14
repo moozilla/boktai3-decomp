@@ -7,7 +7,7 @@ void Hresvelgr_MoveCollisionReaction(struct HresvelgrTravelActor *actor)
 {
     Hresvelgr_SetFlags(actor, 0x20000C);
     actor->base.actionFlags |= 0x40;
-    actor->base.unkA1 |= 4;
+    actor->base.stepFlags |= HRESVELGR_STEP_CENTER_CAMERA;
     if (actor->base.actionChanged) {
         actor->base.actionChanged = 0;
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 15, 1, 0);

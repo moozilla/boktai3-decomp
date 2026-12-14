@@ -40,7 +40,7 @@ struct Player;
  *  - base.body.direction (0x51) gives animationFacing4/8 (Ratatosk_SetFacing);
  *  - base.actionFlags: enum RatatoskFlags;
  *  - base.lowHealth: Ratatosk_Update picks a new destination when it changes;
- *  - base.unkA1: cleared before each Ratatosk_UpdateBehavior dispatch;
+ *  - base.stepFlags: cleared before each Ratatosk_UpdateBehavior dispatch, never set;
  *  - base.actionAnimation / actionState: enum RatatoskMove (the requested one is cleared every
  *    frame and started by Ratatosk_InitRequestedState);
  *  - base.actionMode, actionIndex, actionPhase: the mode (enum RatatoskMode) selects a table, the

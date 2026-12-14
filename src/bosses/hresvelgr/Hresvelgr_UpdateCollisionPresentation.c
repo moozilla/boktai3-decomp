@@ -120,7 +120,7 @@ void Hresvelgr_UpdateCollisionPresentation(struct HresvelgrTravelActor *actor)
         u32 cameraMask = 4;
         if (gPlayerSlotStatus[0] & cameraMask)
             goto defaultCamera;
-        if (!(p2->base.unkA1 & cameraMask)) {
+        if (!(p2->base.stepFlags & cameraMask)) {
             Hresvelgr_UpdateCameraOffset(actor);
             goto cameraDone;
         }

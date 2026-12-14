@@ -159,7 +159,7 @@ that run the Puppeteer throws all missed, so the attack was three VOLLEY and DAS
   stores to it except `Task_Create`'s `Memory_Clear` (watched over a full battle, the
   Trinity cutscene, a Dark Fang fight and a 7,000-tick bank run; review note
   `notes/review/rv-boss-ratatosk-hresvelgr_2026-12-13.md`).
-* In the base: `unkA1` (cleared before every behavior step, no nonzero writer found),
+* In the base: `stepFlags` (cleared before every behavior step; only Hresvelgr sets bits),
   `unknownCD`, `unknownE3`, `unknown157`. Ratatosk's own: `unknown174`,
   `unknown498`, `unknown4A0`, `unknownCBC` (only cleared), `attackEA8`,
   `unknownE71`.

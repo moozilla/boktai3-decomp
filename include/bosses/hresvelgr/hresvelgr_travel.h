@@ -84,6 +84,23 @@ enum HresvelgrBehaviorTable {
     HRESVELGR_TABLE_WOUNDED_AFTER_FLINCH,
 };
 
+/* base.stepFlags: requests for the rest of this frame, cleared before each behavior step
+ * (Hresvelgr_UpdateBehaviorMode). Measured in the full battle and the Dark Fang fight: COUNTER in
+ * behavior HRESVELGR_BEHAVIOR_ATTACK_CYCLE during moves TARGET_SEQUENCE and DIRECTIONAL,
+ * CENTER_CAMERA with it during DIRECTIONAL and during COLLISION_REACTION. */
+enum HresvelgrStepFlags {
+    /* Hresvelgr_UpdateRestart has put back the saved move: Hresvelgr_RunStateCallback marks it
+     * finished for this frame instead of running it. */
+    HRESVELGR_STEP_SKIP_MOVE = 1,
+    /* A hit whose statRewardFlags are exactly 16 sets action flag 0x04000000 instead of doing
+     * damage (Hresvelgr_ApplyContactDamage); the attack cycles answer it with the turning
+     * charge. */
+    HRESVELGR_STEP_COUNTER = 2,
+    /* With action flag 0x200000, camera slot 8 is put on the boss itself instead of between
+     * the player and the boss (Hresvelgr_UpdateCollisionPresentation). */
+    HRESVELGR_STEP_CENTER_CAMERA = 4,
+};
+
 /* The Hresvelgr boss: one task block (Hresvelgr_Create), registered as boss slot 1 and kept in
  * gHresvelgr. The first 0x174 bytes are the boss base (struct BossActor, bosses/boss_actor.h),
  * run by the shared boss code in src/scene/actor/scene_actors.c. How Hresvelgr uses its members:
@@ -91,10 +108,7 @@ enum HresvelgrBehaviorTable {
  *    velocity;
  *  - base.callbackFrame: frames in the current move (read by the travel phases);
  *  - base.actionFlags: per-frame bits (1 flinch, 2 defeated, 4 and 8 colliders off);
- *  - base.unkA1: flags for the current behavior step, cleared before each: 1 skip the move
- *    for a frame (Hresvelgr_UpdateRestart, _RunStateCallback), 2 a hit with stat-reward
- *    flags 16 counters instead of hurting (Hresvelgr_ApplyContactDamage), 4 no camera
- *    offset (Hresvelgr_UpdateCollisionPresentation);
+ *  - base.stepFlags: enum HresvelgrStepFlags, cleared before each behavior step;
  *  - base.actionAnimation / actionState: enum HresvelgrMove;
  *  - base.actionMode, actionIndex, actionPhase: the behavior (enum HresvelgrBehavior in active
  *    mode);
@@ -110,7 +124,9 @@ struct HresvelgrTravelActor {
     struct BossActionState action, behavior; /* 0x2F0, 0x300 */
     /* 0x310: frames of render shake: Hresvelgr_UpdateAnimationAndTargets jitters the sprite
      * around the body while it counts down. Set 15 by a hit that throws debris
-     * (Hresvelgr_ApplyContactDamage) and 6 by Hresvelgr_MoveCollisionReaction. */
+     * (Hresvelgr_ApplyContactDamage), 8 by Hresvelgr_StartMotionBurst (FLINCH,
+     * RANDOM_MOTION_BURST, FLAGGED_MOTION_BURST) and 6 by Hresvelgr_MoveCollisionReaction;
+     * measured 8 and 6. */
     u16 renderShake;
     s16 paletteRestoreTimer; /* 0x312: 10 after a hit; the normal palette returns at 0. */
     /* 0x314: set from the hitting collider's responseValue by the body colliders; counted
@@ -125,7 +141,8 @@ struct HresvelgrTravelActor {
      * lower body collider (Hresvelgr_OnSecondaryContact): damage (the hit's cost shifted
      * right by bodyDamageShift / lowerBodyDamageShift) and the hit's reaction flags.
      * Hresvelgr_ApplyContactDamage takes the body's, else the lower body's, and clears all
-     * four. */
+     * four. Named from the code only: in four recorded fights (full battle, slam loop, Dark
+     * Fang, shot contact) neither callback ran; all his damage came from sunlight or the bite. */
     u16 bodyHitDamage, lowerBodyHitDamage;
     u16 bodyHitFlags, lowerBodyHitFlags;
     /* 0x324: damage taken since the last flinch; a hit that takes it past flinchThreshold sets
@@ -170,8 +187,9 @@ struct HresvelgrTravelActor {
     u8 behaviorFinished;
     void *savedCallback;
     u8 savedPhase, savedAnimation;
-    /* 0x38A: speed of a travel to `target`: the distance / 40.8 (at least 2), so a travel
-     * takes about 41 frames (Hresvelgr_SetTargetPosition, _RefreshTarget); also the
+    /* 0x38A: speed of a travel to `target`: the distance / 40.8 (at least 2), so a straight
+     * travel takes about 41 frames (Hresvelgr_SetTargetPosition, _RefreshTarget; measured
+     * distance / speed 41-44 when set, arrival after 43-117 frames with the turning); also the
      * arrival radius of Hresvelgr_UpdateTravel. */
     u16 travelSpeed;
     struct ContactPosition bodyOffset;    /* 0x38C */

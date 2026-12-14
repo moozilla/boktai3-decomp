@@ -102,7 +102,7 @@ struct StateActor {
     u8 registrySlot;
     u32 actionFlags; /* 0x9C: per-frame bits; meaning differs by caller (busy/pending/variant). */
     u8 lowHealth;
-    u8 unkA1;
+    u8 stepFlags; /* 0xA1: struct BossActor stepFlags (include/bosses/boss_actor.h) */
     u8 reactionPhase; /* 0xA2: death and hit reaction substate. */
     u8 animationCompletions;
     u32 reactionTimer; /* 0xA4: elapsed frames in the reaction substate. */

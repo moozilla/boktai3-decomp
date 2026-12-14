@@ -11,6 +11,6 @@ void Hresvelgr_UpdateRestart(struct HresvelgrTravelActor *actor)
     if (actor->base.actionFinished) {
         Hresvelgr_SetAction(actor, 0, 0, self->savedPhase);
         Hresvelgr_SetReaction(actor, self->savedCallback, self->savedAnimation);
-        actor->base.unkA1 |= 1;
+        actor->base.stepFlags |= HRESVELGR_STEP_SKIP_MOVE;
     }
 }

@@ -27,7 +27,7 @@ void Hresvelgr_UpdateOpeningAttackCycle(struct HresvelgrTravelActor *actor)
                 ActionState_AdvanceState(action);
             break;
         case 1:
-            self->base.unkA1 |= 2;
+            self->base.stepFlags |= HRESVELGR_STEP_COUNTER;
             if (!action->frame) {
                 Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_TARGET_SEQUENCE);
                 action->frame++;
@@ -37,8 +37,8 @@ void Hresvelgr_UpdateOpeningAttackCycle(struct HresvelgrTravelActor *actor)
                 ActionState_SetState(action, 3);
             break;
         case 2:
-            self->base.unkA1 |= 2;
-            self->base.unkA1 |= 4;
+            self->base.stepFlags |= HRESVELGR_STEP_COUNTER;
+            self->base.stepFlags |= HRESVELGR_STEP_CENTER_CAMERA;
             if (!action->frame) {
                 Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_DIRECTIONAL);
                 action->frame++;

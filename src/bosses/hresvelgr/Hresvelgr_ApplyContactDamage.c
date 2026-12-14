@@ -59,9 +59,9 @@ static inline void setHitPalette(struct HresvelgrTravelActor *p, s32 id)
     p->animation.paletteBank = id;
     p->animation.palette = p->normalPalette[7];
 }
-static inline u32 hasControllerFlag(struct HresvelgrTravelActor *p, u32 mask)
+static inline u32 hasStepFlag(struct HresvelgrTravelActor *p, u32 mask)
 {
-    return mask & p->base.unkA1;
+    return mask & p->base.stepFlags;
 }
 static inline void emitDebris(void *emitter)
 {
@@ -130,7 +130,7 @@ s32 Hresvelgr_ApplyContactDamage(struct HresvelgrTravelActor *p)
     if (damage <= 0 && !(flags & 0x40)) {
         return 0;
     }
-    if (hasControllerFlag(p, 2) && p->base.hitStatRewardFlags == 16) {
+    if (hasStepFlag(p, HRESVELGR_STEP_COUNTER) && p->base.hitStatRewardFlags == 16) {
         addFlags(p, 0x04000000);
         goto reacted;
     }
