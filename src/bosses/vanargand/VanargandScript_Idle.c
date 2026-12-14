@@ -6,7 +6,7 @@ void VanargandScript_Idle(struct VanargandPairAttack *boss)
 {
     if (Vanargand_ConsumeActionEntry(boss)) {
         Vanargand_RequestState(boss, VANARGAND_STATE_IDLE);
-        Trigger_ConsumePending(&boss->receiver, 1);
+        Trigger_ConsumePending(&boss->base.messages, 1);
     }
-    boss->actionTimer++;
+    boss->base.actionTimer++;
 }

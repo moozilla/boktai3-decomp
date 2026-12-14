@@ -16,38 +16,38 @@ void Vanargand_UpdateDoubleImpact(struct VanargandPairAttack *p)
     }
     VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_NO_DAMAGE);
     Vanargand_SetPendingCue(p, 1);
-    if (Callback_InvokeActor(p, p->callback))
+    if (Callback_InvokeActor(p, p->base.actionTryUpdate))
         return;
-    if (p->stateEntered) {
-        p->stateEntered = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         VanargandPairAttack_EnterPhase(p, 0);
         p->repeats = 0;
     }
-    switch (p->phase) {
+    switch (p->base.reactionPhase) {
         case 0:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 SceneActors_StartUnmirroredAnimation(p, &self->head.animation, self->head.resource, 4, 1, 0);
                 Sound_PlaySong(0x586);
-                p->timer++;
+                p->base.reactionTimer++;
             }
             self->delay = 2;
-            if (p->animationCompletions > 3) {
+            if (p->base.animationCompletions > 3) {
                 VanargandPairAttack_EnterPhase(p, 1);
             }
             break;
         case 1:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 PairedSceneActor_ApplyToSelectedHalves(self->pair, 3, 0x13);
-                p->timer++;
+                p->base.reactionTimer++;
             }
             if (PairedSceneActor_AreSelectedHalvesFinished(self->pair)) {
                 VanargandPairAttack_EnterPhase(p, 2);
             }
             break;
         case 2:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 PairedSceneActor_ApplyToSelectedHalves(self->pair, 3, 0xC);
-                p->timer++;
+                p->base.reactionTimer++;
             }
             if (PairedSceneActor_AreSelectedHalvesFinished(self->pair)) {
                 struct VanargandAttackPair *pair;
@@ -62,14 +62,14 @@ void Vanargand_UpdateDoubleImpact(struct VanargandPairAttack *p)
             }
             break;
         case 3:
-            if (p->timer == 0)
+            if (p->base.reactionTimer == 0)
                 PairedSceneActor_ApplyToSelectedHalves(self->pair, 3, 0x17);
-            if (++p->timer > 119) {
+            if (++p->base.reactionTimer > 119) {
                 VanargandPairAttack_EnterPhase(p, 4);
             }
             break;
         case 4:
-            p->finished = 1;
+            p->base.actionFinished = 1;
             break;
     }
 }

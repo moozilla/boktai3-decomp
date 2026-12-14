@@ -12,19 +12,19 @@ void VanargandAction_Combo(struct VanargandPairAttack *p)
             Vanargand_RequestState(q, VANARGAND_STATE_RISE);
         else
             Vanargand_RequestState(q, VANARGAND_STATE_DOUBLE_IMPACT);
-        q->actionTimer = 0;
+        q->base.actionTimer = 0;
     }
-    if (q->finished) {
-        if (q->actionTimer == 0 && q->state == 16) {
+    if (q->base.actionFinished) {
+        if (q->base.actionTimer == 0 && q->base.actionState == 16) {
             Vanargand_RequestState(q, VANARGAND_STATE_DOUBLE_IMPACT);
-        } else if (q->state == 7) {
+        } else if (q->base.actionState == 7) {
             Vanargand_RequestState(q, VANARGAND_STATE_STRIKE_FLURRY);
-        } else if (q->state == 8) {
+        } else if (q->base.actionState == 8) {
             Vanargand_RequestState(q, VANARGAND_STATE_RISE);
         } else {
             VanargandAttack_UpdateRow(p);
             VanargandAttack_Start(p);
         }
-        q->actionTimer++;
+        q->base.actionTimer++;
     }
 }

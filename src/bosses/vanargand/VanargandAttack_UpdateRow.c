@@ -28,7 +28,7 @@ void VanargandAttack_PickFromRow(void *, u8 table[][3]);
 s32 VanargandAttack_UpdateRow(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *q = p;
-    s32 quotient = __divsi3(p->healthRatio, 43);
+    s32 quotient = __divsi3(p->base.healthRatio, 43);
     if (3 - quotient != p->healthLevel) {
         p->healthLevel = 3 - quotient;
         p->attackRow = 9;
@@ -39,7 +39,7 @@ s32 VanargandAttack_UpdateRow(struct VanargandPairAttack *p)
         p->proximityTimer = 0;
     }
     if (p->lowered == 1) {
-        u32 phase = q->actionPhase;
+        u32 phase = q->base.actionPhase;
 
         if (phase == VANARGAND_FIGHT_DESCEND) {
             s32 count = ScenePair_CountPositiveCounters(p->pair);
@@ -53,7 +53,7 @@ s32 VanargandAttack_UpdateRow(struct VanargandPairAttack *p)
             }
         }
     }
-    if (p->lowered == 0 && q->actionPhase == VANARGAND_FIGHT_VOLLEY)
+    if (p->lowered == 0 && q->base.actionPhase == VANARGAND_FIGHT_VOLLEY)
         p->attackChoice = VANARGAND_ATTACK_REPOSITION;
     else
         VanargandAttack_PickFromRow(p, sVanargandAttackRows);

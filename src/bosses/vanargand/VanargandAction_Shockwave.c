@@ -12,13 +12,13 @@ void VanargandAction_Shockwave(struct VanargandPairAttack *p)
         else
             Vanargand_RequestState(p, VANARGAND_STATE_DESCEND);
     }
-    if (p->finished) {
-        if (p->state == 12) {
+    if (p->base.actionFinished) {
+        if (p->base.actionState == 12) {
             VanargandAttack_UpdateRow(q);
             VanargandAttack_Start(q);
         } else {
             Vanargand_RequestState(p, VANARGAND_STATE_SHOCKWAVE);
         }
     }
-    p->actionTimer++;
+    p->base.actionTimer++;
 }

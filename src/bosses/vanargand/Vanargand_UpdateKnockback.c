@@ -18,16 +18,16 @@ void Vanargand_UpdateKnockback(struct VanargandPairAttack *p)
 {
     void *animation = &p->head.animation;
     Vanargand_SetPendingCue(p, 1);
-    if (p->stateEntered) {
+    if (p->base.actionChanged) {
         struct MotionTrackVector origin;
         s16 *first;
         struct MotionTrack *track;
         s32 x, y, z;
-        p->stateEntered = 0;
+        p->base.actionChanged = 0;
         SceneActors_StartUnmirroredAnimation(p, animation, p->head.resource, 4, 3, 4);
-        x = p->body.position.x;
-        y = p->body.position.y;
-        z = p->body.position.z;
+        x = p->base.body.position.x;
+        y = p->base.body.position.y;
+        z = p->base.body.position.z;
         track = &p->track;
         x -= 0x100;
         z -= 0x100;
@@ -35,13 +35,13 @@ void Vanargand_UpdateKnockback(struct VanargandPairAttack *p)
         first[0] = x;
         origin.y = y;
         origin.z = z;
-        MotionTrack_Initialize(track, &p->body.position, &origin, 0, 4);
+        MotionTrack_Initialize(track, &p->base.body.position, &origin, 0, 4);
         Sound_PlaySong(0x586);
         p->delay = 8;
     }
     MotionTrack_Update(&p->track);
     if (MotionComplete(p))
-        p->finished = 1;
+        p->base.actionFinished = 1;
     else
         VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_STAGGER | VANARGAND_FLAG_INVULNERABLE);
 }

@@ -19,8 +19,8 @@ static inline void AddPosition(struct SceneVec *out, const struct ContactPositio
 
 static inline bool32 Vanargand_TakeCaptureRequest(struct VanargandPairAttack *actor)
 {
-    if (actor->stateEntered) {
-        actor->stateEntered = FALSE;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = FALSE;
         return TRUE;
     }
     return FALSE;
@@ -34,13 +34,13 @@ void Vanargand_UpdateCaptureRelease(struct VanargandPairAttack *p)
     Vanargand_SetPendingCue(p, 0);
     if (Vanargand_TakeCaptureRequest(p)) {
         Vanargand_SetCapturePosition(&position, 128, 0, 128);
-        AddPosition(&position, &p->body.position, &position);
+        AddPosition(&position, &p->base.body.position, &position);
         Vanargand_ApplyCaptureAppearance(p, &p->head.animation, p->head.resource, 2);
     }
-    if (p->animationFinished) {
+    if (p->base.animationFinished) {
         SceneActors_StartUnmirroredAnimation(
             (struct StateActor *)p, (struct AnimSprite *)&q->head.animation, (s32)q->head.resource, 3, 0, 2);
         Player_ApplyPositionRequest(gPlayers[0], &q->head.animation.position, 128, 32, 120, 0, 0, 0);
-        p->finished = 1;
+        p->base.actionFinished = 1;
     }
 }

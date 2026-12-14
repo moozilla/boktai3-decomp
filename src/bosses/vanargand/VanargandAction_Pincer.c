@@ -8,9 +8,9 @@ void VanargandAction_Pincer(struct VanargandPairAttack *p)
     struct VanargandPairAttack *q = p;
     if (Vanargand_ConsumeActionEntry(p) == 1)
         Vanargand_RequestState(p, VANARGAND_STATE_PINCER);
-    if (p->finished) {
+    if (p->base.actionFinished) {
         VanargandAttack_UpdateRow(q);
         VanargandAttack_Start(q);
     }
-    p->actionTimer++;
+    p->base.actionTimer++;
 }

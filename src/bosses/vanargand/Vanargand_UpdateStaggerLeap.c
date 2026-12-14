@@ -27,9 +27,9 @@ void VanargandAfterimagePool_Spawn(void *, void *);
 static inline void Vanargand_UpdateAttackStatus(struct VanargandPairAttack *p, u32 activeFlags)
 {
     if (activeFlags)
-        p->flags |= activeFlags;
+        p->base.actionFlags |= activeFlags;
     else
-        p->finished = 1;
+        p->base.actionFinished = 1;
 }
 
 void Vanargand_UpdateStaggerLeap(struct VanargandPairAttack *p)
@@ -39,37 +39,37 @@ void Vanargand_UpdateStaggerLeap(struct VanargandPairAttack *p)
     struct VanargandDamagePart *part;
     Vanargand_UpdateAttackStatus(p, 12);
     Vanargand_SetPendingCue(p, 1);
-    if (p->stateEntered) {
-        p->stateEntered = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         SceneActors_StartUnmirroredAnimation(p, animation, p->head.resource, 4, 2, 4);
         Sound_PlaySong(0x587);
         p->delay = 0x1E;
         VanargandPairAttack_EnterPhase(p, 0);
     }
-    switch (p->phase) {
+    switch (p->base.reactionPhase) {
         case 0:
-            if (p->timer == 0) {
-                initialize(&p->track, &p->body.position, 0x280, 0x300, 0x280, 0, 4, &first);
-                p->timer++;
+            if (p->base.reactionTimer == 0) {
+                initialize(&p->track, &p->base.body.position, 0x280, 0x300, 0x280, 0, 4, &first);
+                p->base.reactionTimer++;
             }
             MotionTrack_Update(&p->track);
             if (Vanargand_IsLeapTrackComplete(p)) {
                 VanargandPairAttack_EnterPhase(p, 1);
             } else
-                VanargandAfterimagePool_Spawn(p->afterimages, &p->body.position);
+                VanargandAfterimagePool_Spawn(p->afterimages, &p->base.body.position);
             break;
         case 1:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 SceneActors_StartUnmirroredAnimation(p, animation, p->head.resource, 0xF, 2, 2);
                 Anim_SetFrameDurationScale(animation, 0x80);
-                p->timer++;
+                p->base.reactionTimer++;
                 part = &p->part;
                 part->sprite.frame = 7;
                 part->animation = 0;
                 p->bobFrequency = 0;
                 p->bobShift = 0;
             }
-            if (p->animationFinished) {
+            if (p->base.animationFinished) {
                 PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 0x19);
                 VanargandPairAttack_EnterPhase(p, 2);
             }

@@ -7,10 +7,10 @@ void Sound_PlaySong(u32);
 void Vanargand_HoldScriptRoar(struct VanargandPairAttack *p)
 {
     u32 flag = 4;
-    p->flags |= VANARGAND_FLAG_INVULNERABLE;
+    p->base.actionFlags |= VANARGAND_FLAG_INVULNERABLE;
     Vanargand_SetPendingCue(p, 3);
-    if (p->stateEntered) {
-        p->stateEntered = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         p->bobFrequency = 4;
         p->bobShift = flag;
         SceneActors_StartUnmirroredAnimation(p, &p->head.animation, p->head.resource, 4, 1, 0);

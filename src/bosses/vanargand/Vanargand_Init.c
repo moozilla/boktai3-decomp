@@ -104,15 +104,15 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     SceneActors_Register(p, 5);
     p->targetCount = 1;
 
-    targets = p->players;
+    targets = p->base.players;
     for (i = 0; i < p->targetCount; i++) {
         struct Player *value = gPlayers[i];
         if (value) {
             targets[i] = value;
-            p->playerPositions[i] = &value->position;
+            p->base.playerPositions[i] = &value->position;
         } else {
             targets[i] = 0;
-            p->playerPositions[i] = 0;
+            p->base.playerPositions[i] = 0;
         }
     }
     if (Script_SeekToKeyword('s')) {
@@ -223,7 +223,7 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
             Vanargand_StartAction(self, VANARGAND_MODE_SCRIPTED, 0, VANARGAND_SCRIPT_POSE_A);
             Vanargand_EnterState(self, VANARGAND_STATE_SCRIPT_POSE_A, Vanargand_HoldScriptPoseA);
             p->pair = Vanargand_CreatePartController(&p->backdrop.position, p->palettes, 0);
-            SetPosition(&self->body.position, 0x33B, 0x100, 0x33B);
+            SetPosition(&self->base.body.position, 0x33B, 0x100, 0x33B);
             p->lowered = 1;
             break;
         case 2:
@@ -239,7 +239,7 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
             selection.bank = 0x82;
             // concession-ok(dead-code): the bank loader is the same switch Vanargand_LoadStagePalette expands with a variable bank (0x6F/0x7F, case 1 above); this call names bank 0x82, so its other arms cannot run here
             ApplyPaletteSelection(p, p, &selection);
-            SetPosition(&self->body.position, 0x33B, 0x100, 0x33B);
+            SetPosition(&self->base.body.position, 0x33B, 0x100, 0x33B);
             p->lowered = 1;
             break;
     }
@@ -256,11 +256,11 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     Vanargand_SetPairedEffectParameter(p->pair, effect);
     {
         VanargandUpdateCallback callback = Vanargand_ApplyPendingDamage;
-        self->callback = callback;
+        self->base.actionTryUpdate = callback;
     }
     {
         VanargandUpdateCallback callback = Vanargand_EnterRequestedState;
-        self->modeCallback = callback;
+        self->base.actionReset = callback;
     }
     p->projectilePool = VanargandProjectilePool_Create(p->projectileAttack, 10);
     p->frameCounter = 0;
@@ -280,7 +280,7 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     p->attackRow = 0;
     p->attackColumn = 0;
     p->attackChoice = 0;
-    p->healthLevel = 3 - __divsi3(self->healthRatio, 43);
+    p->healthLevel = 3 - __divsi3(self->base.healthRatio, 43);
     p->lowered = 0;
     p->unknown5BE = 0;
     p->stage = 0;

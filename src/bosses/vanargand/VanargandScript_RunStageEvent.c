@@ -10,9 +10,9 @@ void VanargandScript_RunStageEvent(struct VanargandPairAttack *boss)
     if (Vanargand_ConsumeActionEntry(self)) {
         u8 animation = 30;
 
-        self->requestedState = animation;
+        self->base.actionAnimation = animation;
     }
-    if (self->finished) {
+    if (self->base.actionFinished) {
         Script_Call(boss->phaseScripts[boss->stage], 0);
         if (boss->stage <= 2)
             boss->stage++;

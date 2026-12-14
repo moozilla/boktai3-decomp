@@ -14,15 +14,15 @@ void VanargandAction_Dash(void *object)
             Vanargand_RequestState(p, VANARGAND_STATE_DASH);
         }
     }
-    destination = p->playerPositions[0];
-    position = &p->body.position;
+    destination = p->base.playerPositions[0];
+    position = &p->base.body.position;
     dx = destination->x - position->x;
     dz = destination->z - position->z;
     if (dx * dx + dz * dz <= 65535) {
         Vanargand_EnterActionPhase(p, VANARGAND_FIGHT_DRAIN);
         Vanargand_SetRequestedState(p, VANARGAND_STATE_DRAIN);
-    } else if (p->finished) {
+    } else if (p->base.actionFinished) {
         Vanargand_EnterActionPhase(p, VANARGAND_FIGHT_REPOSITION);
     }
-    p->actionTimer++;
+    p->base.actionTimer++;
 }

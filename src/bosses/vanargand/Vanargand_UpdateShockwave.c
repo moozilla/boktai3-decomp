@@ -12,30 +12,30 @@ void Vanargand_UpdateShockwave(struct VanargandPairAttack *p)
     u32 *timer;
 
     u32 flags = 0x40;
-    p->flags |= flags;
+    p->base.actionFlags |= flags;
     Vanargand_SetPendingCue(p, 1);
-    callbackResult = p->callback(p);
+    callbackResult = p->base.actionTryUpdate(p);
     if ((s16)callbackResult > 0)
         return;
-    if (p->stateEntered) {
-        p->stateEntered = callbackResult;
-        p->phase = callbackResult;
-        p->timer = callbackResult;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = callbackResult;
+        p->base.reactionPhase = callbackResult;
+        p->base.reactionTimer = callbackResult;
     }
-    phase = p->phase;
+    phase = p->base.reactionPhase;
     switch (phase) {
         case 0:
-            timer = &p->timer;
+            timer = &p->base.reactionTimer;
             if (*timer == 0) {
                 PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 7);
                 (*timer)++;
             } else if (PairedSceneActor_AreSelectedHalvesFinished(p->pair)) {
-                p->phase = 1;
+                p->base.reactionPhase = 1;
                 *timer = phase;
             }
             break;
         case 1:
-            timer = &p->timer;
+            timer = &p->base.reactionTimer;
             if (*timer == 0) {
                 PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 16);
                 (*timer)++;
@@ -48,19 +48,19 @@ void Vanargand_UpdateShockwave(struct VanargandPairAttack *p)
                     p->impactShake = duration;
                 }
                 Sound_PlaySong(0x1BA);
-                p->phase = 2;
+                p->base.reactionPhase = 2;
                 *timer = callbackResult;
             }
             break;
         case 2:
-            p->timer++;
-            if (p->timer > 60) {
-                p->phase = 3;
-                p->timer = callbackResult;
+            p->base.reactionTimer++;
+            if (p->base.reactionTimer > 60) {
+                p->base.reactionPhase = 3;
+                p->base.reactionTimer = callbackResult;
             }
             break;
         case 3:
-            p->finished = 1;
+            p->base.actionFinished = 1;
             break;
     }
 }

@@ -51,7 +51,7 @@ static inline void ClearAnimationFlag(struct AnimSprite *a)
 }
 static inline void ClearActorFlag(u32 mask, struct VanargandPairAttack *p)
 {
-    p->flags &= ~mask;
+    p->base.actionFlags &= ~mask;
 }
 void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
 {
@@ -70,18 +70,18 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
     if (VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_CAMERA_CUE)) {
         switch (p->pendingCue) {
             case 3:
-                Camera_SetOffset(8, &self->body.position);
+                Camera_SetOffset(8, &self->base.body.position);
                 break;
 
             case 1:
-                Camera_BlendOffset(self->playerPositions[0], &p->head.position, 128);
+                Camera_BlendOffset(self->base.playerPositions[0], &p->head.position, 128);
                 break;
 
             case 2:
                 if (p->selectedHalf & 1)
-                    Camera_BlendOffset(self->playerPositions[0], &p->pair->halves[0].sprite.position, 128);
+                    Camera_BlendOffset(self->base.playerPositions[0], &p->pair->halves[0].sprite.position, 128);
                 else if (p->selectedHalf & 2)
-                    Camera_BlendOffset(self->playerPositions[0], &p->pair->halves[1].sprite.position, 128);
+                    Camera_BlendOffset(self->base.playerPositions[0], &p->pair->halves[1].sprite.position, 128);
                 break;
 
             case 4:
@@ -91,7 +91,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
             case 0:
 
             default:
-                Camera_BlendOffset(self->playerPositions[0], &p->part.sprite.position, 128);
+                Camera_BlendOffset(self->base.playerPositions[0], &p->part.sprite.position, 128);
                 break;
         }
     }
@@ -101,7 +101,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
     }
     if (p->hitDuration > 0) {
         u32 mask = 4;
-        self->flags |= mask;
+        self->base.actionFlags |= mask;
         p->hitDuration--;
     }
     if (VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_HIDE_HEAD)) {
@@ -129,7 +129,7 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
     health = &p->attackCollider;
     if (!VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_COLLIDERS_PARKED)) {
         s32 i;
-        Collider_SetPosition(health, &self->body.position, 0);
+        Collider_SetPosition(health, &self->base.body.position, 0);
         Collider_Refresh(health);
         for (i = 0; i < 2; i++) {
             Collider_SetPosition(&p->radialColliders[i], &p->backdrop.position, 0);
@@ -180,12 +180,12 @@ void Vanargand_UpdatePresentation(struct VanargandPairAttack *p)
         p->part.flags |= 1;
     if (VanargandPairAttack_TestFlags(self, VANARGAND_FLAG_CIRCLE_PLAYER)) {
         struct ContactPosition destination;
-        Direction(&destination, self->targetBearings[0], 128);
+        Direction(&destination, self->base.playerBearings[0], 128);
         destination.x += 1024;
         destination.y += 256;
         destination.z += 1024;
-        self->body.position.x = ScalarApproach_StepSixteenth(self->body.position.x, destination.x);
-        self->body.position.z = ScalarApproach_StepSixteenth(self->body.position.z, destination.z);
+        self->base.body.position.x = ScalarApproach_StepSixteenth(self->base.body.position.x, destination.x);
+        self->base.body.position.z = ScalarApproach_StepSixteenth(self->base.body.position.z, destination.z);
     }
     ScreenPalette_UpdateState(&p->head.backdropFade);
 }

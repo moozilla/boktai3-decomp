@@ -23,7 +23,7 @@ static inline u32 TestGlobal(u32 mask, u32 *flags)
 void Vanargand_UpdateAnimationAndTargets(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
-    struct SceneActorBody *body = &p->body;
+    struct SceneActorBody *body = &p->base.body;
     s32 i;
     VanargandPair_DispatchTransitionCommands(p);
     Vanargand_UpdatePartAnimation(p, &p->part);
@@ -40,16 +40,16 @@ void Vanargand_UpdateAnimationAndTargets(struct VanargandPairAttack *p)
     PositionedEffect_UpdateVectors(&p->head);
     SceneActors_UpdateTargetMetrics(self);
     for (i = 0; i < p->targetCount; i++) {
-        struct SceneActorBody *base = &self->body;
-        if (self->playerPositions[i]) {
-            s32 x = self->playerPositions[i]->x - base->position.x;
-            s32 z = self->playerPositions[i]->z - base->position.z;
-            self->targetBearings[i] = Math_Atan2(x, z);
-            self->targetDistances[i] = x * x + z * z;
+        struct SceneActorBody *base = &self->base.body;
+        if (self->base.playerPositions[i]) {
+            s32 x = self->base.playerPositions[i]->x - base->position.x;
+            s32 z = self->base.playerPositions[i]->z - base->position.z;
+            self->base.playerBearings[i] = Math_Atan2(x, z);
+            self->base.playerDistances[i] = x * x + z * z;
         }
     }
-    if ((u32)p->targetDistances[0] <= 0x3FFFF) {
-        if (p->players[0]->tetherMode != 24)
+    if ((u32)p->base.playerDistances[0] <= 0x3FFFF) {
+        if (p->base.players[0]->tetherMode != 24)
             p->proximityTimer++;
     } else {
         p->proximityTimer = 0;

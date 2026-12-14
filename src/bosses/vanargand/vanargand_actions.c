@@ -36,16 +36,16 @@ u32 PairedSceneActor_GetActiveMask(struct VanargandAttackPair *);
 void Vanargand_RegrowHalf(struct VanargandPairAttack *p)
 {
     u32 mask = 4;
-    p->flags |= mask;
+    p->base.actionFlags |= mask;
     Vanargand_SetPendingCue(p, 1);
-    if (p->stateEntered) {
-        p->stateEntered = 0;
-        p->phase = 0;
-        p->timer = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
+        p->base.reactionPhase = 0;
+        p->base.reactionTimer = 0;
     }
-    switch (p->phase) {
+    switch (p->base.reactionPhase) {
         case 0:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 struct VanargandHalfChoices choices;
                 switch ((s32)PairedSceneActor_GetActiveMask(p->pair)) {
                     case 0:
@@ -60,14 +60,14 @@ void Vanargand_RegrowHalf(struct VanargandPairAttack *p)
                         PairedSceneActor_ApplyToSelectedHalves(p->pair, 1, 1);
                         break;
                 }
-                p->timer++;
+                p->base.reactionTimer++;
             } else if (PairedSceneActor_AreSelectedHalvesFinished(p->pair)) {
-                p->phase = 1;
-                p->timer = 0;
+                p->base.reactionPhase = 1;
+                p->base.reactionTimer = 0;
             }
             break;
         case 1:
-            p->finished = 1;
+            p->base.actionFinished = 1;
             break;
     }
 }
@@ -104,31 +104,31 @@ void Vanargand_UpdateDescendTrack(struct VanargandPairAttack *p)
     void *animation = &p->head.animation;
     u32 mask = 4;
     struct MotionTrackVector first, second;
-    p->flags |= VANARGAND_FLAG_INVULNERABLE;
+    p->base.actionFlags |= VANARGAND_FLAG_INVULNERABLE;
     Vanargand_SetPendingCue(p, 1);
-    if (p->stateEntered) {
-        p->stateEntered = 0;
-        p->phase = 0;
-        p->timer = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
+        p->base.reactionPhase = 0;
+        p->base.reactionTimer = 0;
         SceneActors_StartUnmirroredAnimation(p, animation, p->head.resource, 2, 1, 4);
         Anim_SetFrameDurationScale(animation, 0x20);
     }
-    switch (p->phase) {
+    switch (p->base.reactionPhase) {
         case 0:
-            if (p->timer == 0) {
-                initialize(&p->track, &p->body.position, 0x400, 0x300, 0x400, 0, mask, &first);
-                p->timer++;
+            if (p->base.reactionTimer == 0) {
+                initialize(&p->track, &p->base.body.position, 0x400, 0x300, 0x400, 0, mask, &first);
+                p->base.reactionTimer++;
             }
             MotionTrack_Update(&p->track);
             if (complete(p)) {
-                p->phase = 1;
-                p->timer = 0;
+                p->base.reactionPhase = 1;
+                p->base.reactionTimer = 0;
             }
             break;
         case 1:
-            if (p->timer == 0) {
-                initialize(&p->track, &p->body.position, 0x400, 0x100, 0x400, 0, 2, &second);
-                p->timer++;
+            if (p->base.reactionTimer == 0) {
+                initialize(&p->track, &p->base.body.position, 0x400, 0x100, 0x400, 0, 2, &second);
+                p->base.reactionTimer++;
             }
             MotionTrack_Update(&p->track);
             if (complete(p)) {
@@ -136,9 +136,9 @@ void Vanargand_UpdateDescendTrack(struct VanargandPairAttack *p)
                 part->sprite.frame = 7;
                 p->part.animation = 0;
                 p->lowered = 1;
-                p->finished = 1;
-                p->phase = 2;
-                p->timer = 0;
+                p->base.actionFinished = 1;
+                p->base.reactionPhase = 2;
+                p->base.reactionTimer = 0;
             }
             break;
         case 2:
@@ -164,18 +164,18 @@ void Vanargand_UpdateMotionReturn(struct VanargandPairAttack *p)
     u8 result;
     struct MotionTrackVector origin;
     Vanargand_SetPendingCue(p, 1);
-    result = Callback_InvokeActor(p, p->callback);
+    result = Callback_InvokeActor(p, p->base.actionTryUpdate);
     if (result)
         return;
-    if (p->stateEntered) {
-        p->stateEntered = result;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = result;
         SceneActors_StartUnmirroredAnimation(p, animation, p->head.resource, 2, 1, 4);
         vector(&origin.x, 0x300, 0x200, 0x300);
-        MotionTrack_Initialize(&p->track, &p->body.position, &origin, 0, 4);
+        MotionTrack_Initialize(&p->track, &p->base.body.position, &origin, 0, 4);
     }
     MotionTrack_Update(&p->track);
     if (complete(p))
-        p->finished = 1;
+        p->base.actionFinished = 1;
 }
 
 void Sound_PlaySong(u32);
@@ -184,46 +184,46 @@ void Vanargand_UpdateLongHold(struct VanargandPairAttack *p)
 {
     struct AnimSprite *animation = &p->head.animation;
     u32 mask = 0x40;
-    u32 *flags = &p->flags;
+    u32 *flags = &p->base.actionFlags;
     u32 value;
     *flags |= mask;
     Vanargand_SetPendingCue(p, 1);
-    value = p->callback(p);
+    value = p->base.actionTryUpdate(p);
     if (value)
         return;
-    if (p->stateEntered) {
-        p->stateEntered = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         SceneActors_StartUnmirroredAnimation(p, animation, p->head.resource, 15, 2, 2);
         Anim_SetFrameDurationScale(animation, 0x100);
         Vanargand_SetOscillation(p, 1, 5);
         PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 0x13);
-        p->phase = 0;
-        p->timer = 0;
+        p->base.reactionPhase = 0;
+        p->base.reactionTimer = 0;
         Sound_PlaySong(0x591);
     }
-    switch (p->phase) {
+    switch (p->base.reactionPhase) {
         case 0:
             value = 24;
-            if (++p->timer > 24) {
-                p->phase = 1;
-                p->timer = 0;
+            if (++p->base.reactionTimer > 24) {
+                p->base.reactionPhase = 1;
+                p->base.reactionTimer = 0;
             }
             break;
         case 1: {
             u32 flag = 0x04000000;
             *flags |= flag;
         }
-            if (++p->timer > 240) {
+            if (++p->base.reactionTimer > 240) {
                 animation->playbackFlags &= ~2;
-                p->phase = 2;
-                p->timer = 0;
+                p->base.reactionPhase = 2;
+                p->base.reactionTimer = 0;
             }
             break;
         case 2:
-            if (p->animationFinished) {
-                p->phase = 3;
-                p->timer = value;
-                p->finished = 1;
+            if (p->base.animationFinished) {
+                p->base.reactionPhase = 3;
+                p->base.reactionTimer = value;
+                p->base.actionFinished = 1;
             }
             break;
     }
@@ -370,17 +370,17 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
 
     VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_NO_DAMAGE);
     Vanargand_SetPendingCue(p, 0);
-    result = Callback_InvokeActor(p, p->callback);
+    result = Callback_InvokeActor(p, p->base.actionTryUpdate);
     if (result)
         return;
-    if (p->stateEntered) {
-        p->stateEntered = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         p->repeats = 0;
         PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 0x13);
-        p->phase = 0;
-        p->timer = 0;
+        p->base.reactionPhase = 0;
+        p->base.reactionTimer = 0;
     }
-    switch (p->phase) {
+    switch (p->base.reactionPhase) {
         case 0:
             if (PairedSceneActor_AreSelectedHalvesFinished(self->pair)) {
                 PairedSceneActor_ApplyToSelectedHalves(self->pair, 3, 2);
@@ -388,34 +388,34 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
             }
             break;
         case 1:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 SceneActors_StartUnmirroredAnimation(p, object, object + 0x60, 8, 2, 0);
-                p->timer++;
+                p->base.reactionTimer++;
                 part = &self->part;
                 Anim_SetSequence(&self->part.sequence, part->sequenceResource, 0, 0, 0);
                 self->part.animation = 1;
                 part->sequenceId = 0;
             }
-            if (p->animationFinished) {
+            if (p->base.animationFinished) {
                 VanargandPairAttack_EnterPhase(p, 2);
             }
             break;
         case 2:
             VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
-            if (p->timer <= 3)
+            if (p->base.reactionTimer <= 3)
                 self->delay = 8;
-            p->timer++;
+            p->base.reactionTimer++;
             band = self->healthLevel;
             mask = 0x10;
             if (band > 1)
                 mask = 8;
-            if (p->timer & mask) {
+            if (p->base.reactionTimer & mask) {
                 VanargandPairAttack_EnterPhase(p, 3);
             }
             break;
         case 3:
             VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE | VANARGAND_FLAG_BOB_STOPPED);
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 s16 backward[4];
                 s16 origin[4];
                 struct HalfOrder halves;
@@ -425,8 +425,8 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
                 u32 *halfIndex;
                 struct VanargandPairAttack *poolOwner;
 
-                SetPosition(backward, p->body.position.x - 0x100, p->body.position.y, p->body.position.z - 0x100);
-                MotionTrack_Initialize(&self->track, &p->body.position,
+                SetPosition(backward, p->base.body.position.x - 0x100, p->base.body.position.y, p->base.body.position.z - 0x100);
+                MotionTrack_Initialize(&self->track, &p->base.body.position,
                                        (const struct MotionTrackVector *)backward, 0, 1);
                 SceneActors_StartUnmirroredAnimation(p, object, object + 0x60, 9, 2, 0);
                 span = (s16 *)(object + 0x128);
@@ -447,27 +447,27 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
 
                 halfIndex = &halves.index[poolOwner->repeats & 1];
                 if (poolOwner->pair->halves[(*halfIndex)].health > 0) {
-                    void *target = p->playerPositions[0];
+                    void *target = p->base.playerPositions[0];
                     struct ContactPosition *source = HalfPosition(poolOwner->pair, *halfIndex);
-                    SpawnPartProjectile(poolOwner, &p->body.position, target, source,
-                                        p->targetBearings[0], sideOffset);
+                    SpawnPartProjectile(poolOwner, &p->base.body.position, target, source,
+                                        p->base.playerBearings[0], sideOffset);
                 } else {
                     u32 alternate = halves.index[(poolOwner->repeats + 1) & 1];
                     if (poolOwner->pair->halves[alternate].health > 0) {
-                        void *target = p->playerPositions[0];
+                        void *target = p->base.playerPositions[0];
                         struct ContactPosition *source = HalfPosition(poolOwner->pair, alternate);
-                        SpawnPartProjectile(poolOwner, &p->body.position, target, source,
-                                            p->targetBearings[0], sideOffset);
+                        SpawnPartProjectile(poolOwner, &p->base.body.position, target, source,
+                                            p->base.playerBearings[0], sideOffset);
                     } else {
-                        void *target = p->playerPositions[0];
-                        SpawnFreeProjectile(poolOwner, &p->body.position, target, p->targetBearings[0],
+                        void *target = p->base.playerPositions[0];
+                        SpawnFreeProjectile(poolOwner, &p->base.body.position, target, p->base.playerBearings[0],
                                             sideOffset);
                     }
                 }
                 Sound_PlaySong(0x583);
-                p->timer++;
+                p->base.reactionTimer++;
             }
-            level = p->targetBearings[0];
+            level = p->base.playerBearings[0];
             sprite = object + 0xA8;
 
             if (level <= 0x10)
@@ -484,26 +484,26 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
             Sprite_ApplyAnimation(sprite, sprite + 0x2C);
             *(u16 *)(sprite + 0x10) = anim;
             MotionTrack_Update(&self->track);
-            p->timer++;
+            p->base.reactionTimer++;
             if (MotionComplete(self)) {
                 s16 *repeats = &self->repeats;
                 ++*repeats;
-                SetPhasePointer(&p->phase, &p->timer, 4);
+                SetPhasePointer(&p->base.reactionPhase, &p->base.reactionTimer, 4);
             }
             break;
         case 4:
             VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE | VANARGAND_FLAG_BOB_STOPPED);
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 struct ContactPosition forward;
-                SetPosition((s16 *)&forward, p->body.position.x + 0x100, p->body.position.y,
-                            p->body.position.z + 0x100);
+                SetPosition((s16 *)&forward, p->base.body.position.x + 0x100, p->base.body.position.y,
+                            p->base.body.position.z + 0x100);
                 if (self->healthLevel > 1)
-                    MotionTrack_Initialize(&self->track, &p->body.position,
+                    MotionTrack_Initialize(&self->track, &p->base.body.position,
                                            (const struct MotionTrackVector *)&forward, 0, 2);
                 else
-                    MotionTrack_Initialize(&self->track, &p->body.position,
+                    MotionTrack_Initialize(&self->track, &p->base.body.position,
                                            (const struct MotionTrackVector *)&forward, 0, 4);
-                p->timer++;
+                p->base.reactionTimer++;
             }
             MotionTrack_Update(&self->track);
             if (MotionComplete(self)) {
@@ -515,21 +515,21 @@ void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
             }
             break;
         case 5:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 SceneActors_StartUnmirroredAnimation(p, object, object + 0x60, 8, 2, 2);
-                p->timer++;
+                p->base.reactionTimer++;
                 part = &self->part;
                 flags = 4;
                 Anim_SetSequence(&self->part.sequence, part->sequenceResource, 0, 0, flags);
                 self->part.animation = 1;
                 part->sequenceId = 0;
             }
-            if (p->animationFinished) {
+            if (p->base.animationFinished) {
                 VanargandPairAttack_EnterPhase(p, 6);
             }
             break;
         case 6:
-            p->finished = 1;
+            p->base.actionFinished = 1;
             break;
     }
 }

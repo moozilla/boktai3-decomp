@@ -10,5 +10,5 @@ s32 Callback_InvokeActor(void *, void *);
 
 void VanargandAction_RunReaction(struct VanargandPairAttack *boss)
 {
-    Callback_InvokeActor(boss, sVanargandReactionActions[boss->actionIndex]);
+    Callback_InvokeActor(boss, sVanargandReactionActions[boss->base.actionIndex]);
 }

@@ -57,34 +57,34 @@ void Vanargand_UpdateTargetDash(struct VanargandPairAttack *p)
     struct VanargandPairAttack *self = p;
     u32 mask = 0x48;
     u8 result;
-    p->flags |= mask;
+    p->base.actionFlags |= mask;
     Vanargand_SetPendingCue(p, 1);
-    result = Callback_InvokeActor(p, p->callback);
+    result = Callback_InvokeActor(p, p->base.actionTryUpdate);
     if (result)
         return;
 
-    if (p->stateEntered) {
-        p->stateEntered = result;
-        p->phase = result;
-        p->timer = result;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = result;
+        p->base.reactionPhase = result;
+        p->base.reactionTimer = result;
     }
-    switch (p->phase) {
+    switch (p->base.reactionPhase) {
         case 0:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 SceneActors_StartUnmirroredAnimation(p, &p->head.animation, p->head.resource, 4, 1, 0);
                 Sound_PlaySong(0x586);
-                p->timer++;
+                p->base.reactionTimer++;
             }
-            if (p->animationCompletions > 10) {
-                p->phase = 1;
-                p->timer = 0;
+            if (p->base.animationCompletions > 10) {
+                p->base.reactionPhase = 1;
+                p->base.reactionTimer = 0;
             }
             break;
 
         case 1:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 void *track = &p->track;
-                struct SceneVec *target = p->playerPositions[0];
+                struct SceneVec *target = p->base.playerPositions[0];
                 struct Vector center;
                 struct Vector destination;
                 s32 dx;
@@ -94,28 +94,28 @@ void Vanargand_UpdateTargetDash(struct VanargandPairAttack *p)
                 dx = (&center.x)[0] - target->x;
                 dz = 640 - target->z;
                 if (((dx * dx) + (dz * dz)) <= 0x100000) {
-                    MotionTrack_Initialize(track, &p->body.position, target, 0, 3);
+                    MotionTrack_Initialize(track, &p->base.body.position, target, 0, 3);
                 } else {
                     SetPolar(&destination, Math_Atan2(target->x - (&center.x)[0], target->z - 640),
                              1024);
                     AddVectorInPlace(&destination, &center);
                     destination.y = target->y;
-                    MotionTrack_Initialize(track, &p->body.position, &destination, 0, 3);
+                    MotionTrack_Initialize(track, &p->base.body.position, &destination, 0, 3);
                 }
-                p->timer++;
+                p->base.reactionTimer++;
             }
             MotionTrack_Update(&self->track);
             if (IsComplete(self)) {
                 u8 next = 2;
-                p->phase = next;
-                p->timer = 0;
+                p->base.reactionPhase = next;
+                p->base.reactionTimer = 0;
             } else {
-                VanargandAfterimagePool_Spawn(self->afterimages, &p->body.position);
+                VanargandAfterimagePool_Spawn(self->afterimages, &p->base.body.position);
             }
             break;
 
         case 2:
-            p->finished = 1;
+            p->base.actionFinished = 1;
             break;
     }
 }

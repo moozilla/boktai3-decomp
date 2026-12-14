@@ -34,37 +34,37 @@ void Vanargand_UpdateGrabAndCarry(struct VanargandPairAttack *p)
     s32 result;
     s32 phase;
     u32 timer;
-    p->flags |= VANARGAND_FLAG_NO_DAMAGE;
+    p->base.actionFlags |= VANARGAND_FLAG_NO_DAMAGE;
     Vanargand_SetPendingCue(p, 0);
-    result = p->callback(p);
+    result = p->base.actionTryUpdate(p);
     if ((s16)result > 0)
         return;
-    if (p->stateEntered) {
-        p->stateEntered = result;
-        p->phase = result;
-        p->timer = result;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = result;
+        p->base.reactionPhase = result;
+        p->base.reactionTimer = result;
     }
-    phase = p->phase;
+    phase = p->base.reactionPhase;
     switch (phase) {
         case 0:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 if (!PairedSceneActor_ApplyToActiveHalf(p->pair, 13)) {
-                    p->phase = 3;
-                    p->timer = phase;
+                    p->base.reactionPhase = 3;
+                    p->base.reactionTimer = phase;
                 }
-                p->timer++;
+                p->base.reactionTimer++;
             } else if (PairedSceneActor_AreSelectedHalvesFinished(p->pair)) {
                 u32 mask = 4;
-                p->flags |= mask;
-                p->phase = 1;
-                p->timer = phase;
+                p->base.actionFlags |= mask;
+                p->base.reactionPhase = 1;
+                p->base.reactionTimer = phase;
             }
             break;
 
         case 1: {
             u32 mask = 4;
-            p->flags |= mask;
-            timer = p->timer;
+            p->base.actionFlags |= mask;
+            timer = p->base.reactionTimer;
             if (timer == 0) {
                 struct MotionTrackVector destination;
                 s32 part = VanargandPair_FindGrabbingHalf((u8 *)p->pair);
@@ -73,16 +73,16 @@ void Vanargand_UpdateGrabAndCarry(struct VanargandPairAttack *p)
                 else if (part == 1)
                     PairedSceneActor_ApplyToSelectedHalves(p->pair, 2, 14);
                 else {
-                    p->phase = 3;
-                    p->timer = timer;
+                    p->base.reactionPhase = 3;
+                    p->base.reactionTimer = timer;
                 }
                 SetVector(&destination, 576, 512, 576);
                 AddReferenceOffset(&p->backdrop.position, &destination);
-                MotionTrack_Initialize(&p->track, &self->body.position, &destination, 0, 4);
-                p->timer++;
+                MotionTrack_Initialize(&p->track, &self->base.body.position, &destination, 0, 4);
+                p->base.reactionTimer++;
             } else if (PairedSceneActor_AreSelectedHalvesFinished(p->pair) && IsComplete(p)) {
-                p->phase = 2;
-                p->timer = result;
+                p->base.reactionPhase = 2;
+                p->base.reactionTimer = result;
             } else {
                 MotionTrack_Update((struct OrbitMotion *)&p->track);
             }
@@ -90,14 +90,14 @@ void Vanargand_UpdateGrabAndCarry(struct VanargandPairAttack *p)
         }
 
         case 3:
-            p->finished = 1;
+            p->base.actionFinished = 1;
             PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 2);
             break;
 
         case 2:
-            p->finished = 1;
+            p->base.actionFinished = 1;
             mask = 0x20000;
-            p->flags = (p->flags | mask) | 4;
+            p->base.actionFlags = (p->base.actionFlags | mask) | 4;
             PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 19);
             break;
     }

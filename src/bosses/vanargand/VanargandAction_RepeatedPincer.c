@@ -8,9 +8,9 @@ void VanargandAction_RepeatedPincer(void *object)
     struct VanargandPairAttack *boss = object;
     if (Vanargand_ConsumeActionEntry(boss)) {
         Vanargand_RequestState(boss, VANARGAND_STATE_REPEATED_PINCER);
-        boss->actionTimer = 0;
+        boss->base.actionTimer = 0;
     }
-    if (boss->finished) {
+    if (boss->base.actionFinished) {
         VanargandAttack_UpdateRow(object);
         VanargandAttack_Start(object);
     }

@@ -7,10 +7,10 @@ void Anim_SetFrameDurationScale(void *, s32);
 void Vanargand_HoldScriptPoseB(struct VanargandPairAttack *p)
 {
     u32 flag = 4;
-    p->flags |= flag;
+    p->base.actionFlags |= flag;
     Vanargand_SetPendingCue(p, 3);
-    if (p->stateEntered) {
-        p->stateEntered = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         Vanargand_SetOscillation(p, 1, 2);
         SceneActors_StartUnmirroredAnimation(p, &p->head.animation, p->head.resource, 15, 2, 0);
         Anim_SetFrameDurationScale(&p->head.animation, 0x80);

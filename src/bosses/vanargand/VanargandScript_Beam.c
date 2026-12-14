@@ -6,7 +6,7 @@ void VanargandScript_Beam(struct VanargandPairAttack *boss)
 {
     if (Vanargand_ConsumeActionEntry(boss))
         Vanargand_RequestState(boss, VANARGAND_STATE_CHARGE_BEAM);
-    if (boss->actionTimer > 199)
-        Trigger_ConsumePending(&boss->receiver, 1);
-    boss->actionTimer++;
+    if (boss->base.actionTimer > 199)
+        Trigger_ConsumePending(&boss->base.messages, 1);
+    boss->base.actionTimer++;
 }

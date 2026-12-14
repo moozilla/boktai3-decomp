@@ -42,8 +42,8 @@ static inline void startPulse(struct VanargandPairAttack *p, u16 a, u16 b)
 
 static inline void advance(struct VanargandPairAttack *p, u8 phase)
 {
-    p->phase = phase;
-    p->timer = 0;
+    p->base.reactionPhase = phase;
+    p->base.reactionTimer = 0;
 }
 
 void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
@@ -53,44 +53,44 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
     struct MotionTrackVector origin;
     struct ContactPosition first, second;
     u32 mask = 0xC;
-    p->flags |= mask;
+    p->base.actionFlags |= mask;
     Vanargand_SetPendingCue(p, 3);
-    if (p->stateEntered) {
-        p->stateEntered = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         SceneActors_StartUnmirroredAnimation(p, animation, p->head.resource, 4, 0, 4);
         advance(p, 0);
     }
-    switch (p->phase) {
+    switch (p->base.reactionPhase) {
         case 0:
-            if (++p->timer > 8 && !Player_IsSlotInActionTwelveOrThirtyEight(0)) {
+            if (++p->base.reactionTimer > 8 && !Player_IsSlotInActionTwelveOrThirtyEight(0)) {
                 Sound_PlaySong(0x585);
-                p->eventArguments[0] = self->part.breaks;
+                p->base.eventArguments[0] = self->part.breaks;
                 SceneActors_RunFirstEventScript(p, &self->backdrop.position);
                 advance(p, 1);
             }
             break;
         case 1:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 setOrigin(&origin, 0x140, 0x400, 0x140);
-                MotionTrack_Initialize(&self->track, &p->body.position, &origin, 0, 4);
+                MotionTrack_Initialize(&self->track, &p->base.body.position, &origin, 0, 4);
                 PairedSceneActor_ApplyToSelectedHalves(self->pair, 3, 2);
                 Vanargand_SetOscillation(self, 8, 3);
             }
-            p->timer++;
+            p->base.reactionTimer++;
             MotionTrack_Update(&self->track);
             if (complete(self)) {
                 advance(p, 2);
             }
             break;
         case 2:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 struct ContactPosition *v = &first;
                 *v = self->part.sprite.position;
-                PositionMotion_InitParameterizedApproach(&self->track, &p->body.position, &first, 0x20,
+                PositionMotion_InitParameterizedApproach(&self->track, &p->base.body.position, &first, 0x20,
                                                          0x20, 0x20, 0, 1);
                 PairedSceneActor_ApplyToSelectedHalves(self->pair, 3, 0x14);
             }
-            p->timer++;
+            p->base.reactionTimer++;
             MotionTrack_Update(&self->track);
             if (PairedSceneActor_AreSelectedHalvesFinished(self->pair)) {
                 if (ScenePair_CountPositiveCounters(self->pair) > 0) {
@@ -101,31 +101,31 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
             }
             break;
         case 3:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 PairedSceneActor_ApplyToSelectedHalves(self->pair, 3, 0x18);
-                p->timer++;
+                p->base.reactionTimer++;
             }
             if (PairedSceneActor_AreSelectedHalvesFinished(self->pair)) {
                 advance(p, 4);
             }
             break;
         case 4:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 PairedSceneActor_ApplyToSelectedHalves(self->pair, 3, 0x1A);
-                p->timer++;
+                p->base.reactionTimer++;
             }
             if (PairedSceneActor_AreSelectedHalvesFinished(self->pair)) {
                 advance(p, 5);
             }
             break;
         case 5:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 struct ContactPosition *v = &second;
                 *v = self->part.sprite.position;
-                PositionMotion_InitParameterizedApproach(&self->track, &p->body.position, &second, 0x20,
+                PositionMotion_InitParameterizedApproach(&self->track, &p->base.body.position, &second, 0x20,
                                                          0x20, 0x20, 0, 1);
             }
-            p->timer++;
+            p->base.reactionTimer++;
             MotionTrack_Update(&self->track);
             if (complete(self)) {
                 Sound_PlaySong(0x1BA);
@@ -134,28 +134,28 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
             }
             break;
         case 6:
-            if (p->timer > 0x1E) {
+            if (p->base.reactionTimer > 0x1E) {
                 advance(p, 7);
             } else {
-                p->timer++;
+                p->base.reactionTimer++;
             }
             break;
         case 7:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 SceneActors_StartUnmirroredAnimation(p, animation, animation + 0x60, 0xF, 2, 2);
                 Anim_SetFrameDurationScale(animation, 0x100);
                 startPulse(self, 1, 8);
                 Vanargand_SetOscillation(self, 1, 2);
             }
-            if (++p->timer > 0xFF) {
+            if (++p->base.reactionTimer > 0xFF) {
                 Vanargand_SetOscillation(self, 0, 0);
                 advance(p, 8);
                 Bestiary_UnlockEntry(0x42);
                 Bestiary_UnlockEntry(0x43);
                 Bestiary_UnlockEntry(0x52);
-                p->eventArguments[0] = p->part.breaks;
+                p->base.eventArguments[0] = p->part.breaks;
                 SceneActors_RunSecondEventScript(p, &p->backdrop.position);
-                p->finished = 1;
+                p->base.actionFinished = 1;
             }
             break;
         case 8:
@@ -163,6 +163,6 @@ void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
     }
     {
         u32 mask = 2;
-        p->flags |= mask;
+        p->base.actionFlags |= mask;
     }
 }

@@ -39,11 +39,11 @@ void Vanargand_UpdateHitLeap(struct VanargandPairAttack *p, s32 frame)
     animation = (u8 *)&p->head.animation;
     VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_INVULNERABLE);
     Vanargand_SetPendingCue(p, 1);
-    if (p->stateEntered) {
-        p->stateEntered = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         Vanargand_LoadStagePalette(p, self);
         SceneActors_StartUnmirroredAnimation(p, animation, animation + 0x60, 4, 3, 4);
-        StartTrack(&self->track, &p->body.position, 0x280, 0x300, 0x280, 0, 4, &first);
+        StartTrack(&self->track, &p->base.body.position, 0x280, 0x300, 0x280, 0, 4, &first);
         Sound_PlaySong(0x13E);
         self->delay = 8;
         pair = self->pair;
@@ -57,9 +57,9 @@ void Vanargand_UpdateHitLeap(struct VanargandPairAttack *p, s32 frame)
         struct VanargandDamagePart *part = &self->part;
         part->sprite.frame = 7;
         self->part.animation = 0;
-        p->finished = 1;
+        p->base.actionFinished = 1;
         return;
     }
-    VanargandAfterimagePool_Spawn(self->afterimages, &p->body.position);
+    VanargandAfterimagePool_Spawn(self->afterimages, &p->base.body.position);
     VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_STAGGER | VANARGAND_FLAG_INVULNERABLE);
 }

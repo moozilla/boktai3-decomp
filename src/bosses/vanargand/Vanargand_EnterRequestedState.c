@@ -74,7 +74,7 @@ void Vanargand_SetPairedMotionParameter(void *, u16);
 s32 Vanargand_EnterRequestedState(struct VanargandPairAttack *p)
 {
     void *callback;
-    if (p->requestedState == 0 || p->requestedState > 32)
+    if (p->base.actionAnimation == 0 || p->base.actionAnimation > 32)
         return 0;
     {
         u32 a = 2, b = 4;
@@ -82,7 +82,7 @@ s32 Vanargand_EnterRequestedState(struct VanargandPairAttack *p)
         p->bobShift = b;
     }
     Vanargand_SetPairedMotionParameter(p->pair, p->bodyAttack);
-    callback = sVanargandStateHandlers[p->requestedState];
-    Vanargand_EnterState(p, p->requestedState, callback);
+    callback = sVanargandStateHandlers[p->base.actionAnimation];
+    Vanargand_EnterState(p, p->base.actionAnimation, callback);
     return 1;
 }

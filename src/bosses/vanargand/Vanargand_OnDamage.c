@@ -7,12 +7,12 @@ void Vanargand_UpdateHitLeap(void *, s32);
 void DamageNumberDisplay_ShowWithDefaultScale(void *, s32, s32, void *, s32);
 static inline void SetState(struct VanargandPairAttack *p, void (*callback)(void *, s32), s32 id)
 {
-    p->state = id;
-    p->stateCallback = callback;
-    p->callbackFrame = 0;
-    p->stateEntered = 1;
-    p->phase = 0;
-    p->timer = 0;
+    p->base.actionState = id;
+    p->base.actionCallback = callback;
+    p->base.callbackFrame = 0;
+    p->base.actionChanged = 1;
+    p->base.reactionPhase = 0;
+    p->base.reactionTimer = 0;
 }
 s32 Vanargand_OnDamage(struct VanargandPairAttack *p, s32 kind, s32 damage)
 {
@@ -29,7 +29,7 @@ s32 Vanargand_OnDamage(struct VanargandPairAttack *p, s32 kind, s32 damage)
             SetState(p, Vanargand_UpdateKnockback, 25);
             break;
         case 1:
-            p->health = 0;
+            p->base.health = 0;
             Vanargand_StartAction(p, VANARGAND_MODE_REACTION, 0, VANARGAND_REACT_DEFEAT);
             SetState(p, Vanargand_UpdateHitLeap, 20);
             break;

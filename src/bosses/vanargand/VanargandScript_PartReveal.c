@@ -6,7 +6,7 @@ void VanargandScript_PartReveal(struct VanargandPairAttack *boss)
 {
     if (Vanargand_ConsumeActionEntry(boss))
         Vanargand_RequestState(boss, VANARGAND_STATE_PART_REVEAL);
-    if (boss->finished)
-        Trigger_ConsumePending(&boss->receiver, 1);
-    boss->actionTimer++;
+    if (boss->base.actionFinished)
+        Trigger_ConsumePending(&boss->base.messages, 1);
+    boss->base.actionTimer++;
 }

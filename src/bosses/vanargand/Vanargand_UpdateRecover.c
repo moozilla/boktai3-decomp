@@ -9,20 +9,20 @@ void Vanargand_UpdateRecover(struct VanargandPairAttack *p, s32 frame)
     u16 v;
     u32 mask;
     Vanargand_SetPendingCue(p, 3);
-    if (p->stateEntered) {
-        p->stateEntered = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         p->delay = 16;
-        p->phase = 0;
-        p->timer = 0;
+        p->base.reactionPhase = 0;
+        p->base.reactionTimer = 0;
     }
-    phase = p->phase;
+    phase = p->base.reactionPhase;
     switch (phase) {
         case 0:
             if (frame == 16)
                 SceneActors_StartUnmirroredAnimation(p, anim, p->head.resource, 15, 2, 4);
-            if (frame > 16 && p->animationFinished) {
-                p->phase = 1;
-                p->timer = phase;
+            if (frame > 16 && p->base.animationFinished) {
+                p->base.reactionPhase = 1;
+                p->base.reactionTimer = phase;
                 v = 4;
                 p->bobFrequency = 4;
                 p->bobShift = v;
@@ -30,9 +30,9 @@ void Vanargand_UpdateRecover(struct VanargandPairAttack *p, s32 frame)
             }
             break;
         case 1:
-            p->finished = phase;
+            p->base.actionFinished = phase;
             return;
     }
     mask = 5;
-    p->flags |= mask;
+    p->base.actionFlags |= mask;
 }

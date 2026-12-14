@@ -38,44 +38,44 @@ void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
     u32 mask;
     VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_INVULNERABLE | VANARGAND_FLAG_COLLIDERS_PARKED);
     Vanargand_SetPendingCue(p, 1);
-    if (p->stateEntered) {
-        p->stateEntered = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         SetPosition(&initial, 128, 0, 128);
-        AddPosition(&initial, &p->body.position, &initial);
+        AddPosition(&initial, &p->base.body.position, &initial);
         if (Vanargand_TryCapturePlayer(gPlayers[0], &initial, 0, TRUE, 2)) {
             Vanargand_ApplyCaptureAppearance(p, &p->head.animation, p->head.resource, 1);
-            self->drainStartFrame = p->players[0]->facingChangeEffects;
+            self->drainStartFrame = p->base.players[0]->facingChangeEffects;
         } else {
-            p->finished = 1;
+            p->base.actionFinished = 1;
             return;
         }
     }
-    player = p->players[0];
+    player = p->base.players[0];
     start = self->drainStartFrame;
     current = player->facingChangeEffects;
     start += -256;
     if (((current - start) & 255) <= 19) {
-        if (p->animationFinished) {
+        if (p->base.animationFinished) {
             s32 amount;
             s32 health;
-            OffsetPosition(&position, &p->body.position);
-            if (!Player_ReadStatusBits(&p->players[0]->statusFlags, 0x40000)) {
-                amount = Player_BeginPositionRequest(p->players[0], &position, 0, 0, 0, 0, 1,
+            OffsetPosition(&position, &p->base.body.position);
+            if (!Player_ReadStatusBits(&p->base.players[0]->statusFlags, 0x40000)) {
+                amount = Player_BeginPositionRequest(p->base.players[0], &position, 0, 0, 0, 0, 1,
                                                      self->drainDamage, 2);
-                health = self->health;
+                health = self->base.health;
                 SceneActors_SetHealth((struct StateActor *)self, health + amount);
-                if (health != self->health)
+                if (health != self->base.health)
                     DamageNumberDisplay_ShowWithDefaultScale(&self->damageSource, amount, 1,
-                                                             &self->body.position, 1);
+                                                             &self->base.body.position, 1);
                 PositionedEffect_EmitParticles(self);
                 Sound_PlaySongChecked(0x225);
                 mask = 4;
-                if (!PlayerSlot_ReadStatus(0, mask) && p->animationCompletions <= 4)
+                if (!PlayerSlot_ReadStatus(0, mask) && p->base.animationCompletions <= 4)
                     return;
             }
-            p->finished = 1;
+            p->base.actionFinished = 1;
         }
     } else {
-        p->finished = 1;
+        p->base.actionFinished = 1;
     }
 }

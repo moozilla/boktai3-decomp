@@ -31,20 +31,20 @@ void Vanargand_UpdateRise(struct VanargandPairAttack *p)
     struct VanargandPairAttack *p2 = p;
     s16 target[4];
     u32 mask = 12;
-    p->flags |= mask;
+    p->base.actionFlags |= mask;
     Vanargand_SetPendingCue(p, 1);
-    if (p->stateEntered) {
-        p->stateEntered = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         SceneActors_StartUnmirroredAnimation(p, &p->head.animation, p->head.resource, 2, 1, 4);
         vector(target, 8, 8, 8);
-        initialize(&p->track, &p->body.position, 0x280, 0x300, 0x280, target, 5);
+        initialize(&p->track, &p->base.body.position, 0x280, 0x300, 0x280, target, 5);
         PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 0x13);
     } else
         MotionTrack_Update(&p->track);
     if (complete(p2)) {
         if (PairedSceneActor_AreSelectedHalvesFinished(p2->pair)) {
             p2->lowered = 0;
-            p->finished = 1;
+            p->base.actionFinished = 1;
         }
     }
 }

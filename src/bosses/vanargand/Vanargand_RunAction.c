@@ -13,6 +13,6 @@ s32 Callback_InvokeActor(void *, void *);
 
 void Vanargand_RunAction(struct VanargandPairAttack *boss)
 {
-    boss->modeInterrupted = 0;
-    Callback_InvokeActor(boss, sVanargandActionModes[boss->actionMode]);
+    boss->base.unkA1 = 0;
+    Callback_InvokeActor(boss, sVanargandActionModes[boss->base.actionMode]);
 }

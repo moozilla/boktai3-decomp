@@ -5,7 +5,7 @@ void SceneActors_ConfigureEffect(void *, s32, s32, s32);
 u32 Trigger_ConsumePending(void *, u32);
 void VanargandPair_DispatchTransitionCommands(struct VanargandPairAttack *boss)
 {
-    struct SceneEventReceiver *receiver = &boss->receiver.queue;
+    struct SceneEventReceiver *receiver = &boss->base.messages.queue;
     s32 i = 0;
     if (i < receiver->count[gSceneEventDispatchState->phase]) {
         do {
@@ -39,7 +39,7 @@ void VanargandPair_DispatchTransitionCommands(struct VanargandPairAttack *boss)
                     break;
                 case 9:
                     SceneActors_ConfigureEffect(boss, command->value, 0xB4, 0xB4);
-                    Trigger_ConsumePending(&boss->receiver, 1);
+                    Trigger_ConsumePending(&boss->base.messages, 1);
                     break;
             }
             i++;

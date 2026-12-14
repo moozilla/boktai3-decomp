@@ -6,6 +6,6 @@ void VanargandScript_Rise(struct VanargandPairAttack *p)
 {
     if (Vanargand_ConsumeActionEntry(p) == 1)
         Vanargand_RequestState(p, VANARGAND_STATE_RISE);
-    if (p->finished)
-        Trigger_ConsumePending(&p->receiver, 1);
+    if (p->base.actionFinished)
+        Trigger_ConsumePending(&p->base.messages, 1);
 }

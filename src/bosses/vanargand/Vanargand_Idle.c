@@ -9,12 +9,12 @@ void Vanargand_Idle(struct VanargandPairAttack *boss)
 {
     u32 flag = 0x40;
 
-    boss->flags |= flag;
+    boss->base.actionFlags |= flag;
     Vanargand_SetPendingCue(boss, 0);
-    if (boss->stateEntered) {
-        boss->stateEntered = 0;
+    if (boss->base.actionChanged) {
+        boss->base.actionChanged = 0;
         SceneActors_StartUnmirroredAnimation(boss, &boss->head.animation, boss->head.resource, 2, 1, 4);
         PairedSceneActor_ApplyToSelectedHalves(boss->pair, 3, 2);
     }
-    Callback_InvokeActor(boss, boss->callback);
+    Callback_InvokeActor(boss, boss->base.actionTryUpdate);
 }

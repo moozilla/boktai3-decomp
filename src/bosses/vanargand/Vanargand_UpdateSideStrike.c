@@ -18,7 +18,7 @@ void Sound_PlaySong(u32);
 u32 PairedSceneActor_GetActiveMask(struct VanargandAttackPair *);
 static inline u8 preferSecond(struct VanargandPairAttack *p)
 {
-    u32 direction = p->targetBearings[0] - 32;
+    u32 direction = p->base.playerBearings[0] - 32;
     u8 result = 1;
     if (direction <= 127)
         result = 0;
@@ -33,34 +33,34 @@ void Vanargand_UpdateSideStrike(struct VanargandPairAttack *p)
     u8 next;
     if (p->lowered == 1) {
         u32 mask = 0x40000;
-        p->flags |= mask;
+        p->base.actionFlags |= mask;
     }
     mask = 0x40;
-    p->flags |= mask;
-    result = Callback_InvokeActor(p, p->callback);
+    p->base.actionFlags |= mask;
+    result = Callback_InvokeActor(p, p->base.actionTryUpdate);
     if (result)
         return;
     Vanargand_SetPendingCue(p, 0);
-    if (p->stateEntered) {
-        p->stateEntered = result;
-        p->phase = result;
-        p->timer = result;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = result;
+        p->base.reactionPhase = result;
+        p->base.reactionTimer = result;
         Vanargand_SetPairedMotionParameter(p->pair, p->strikeAttack);
     }
-    phase = p->phase;
+    phase = p->base.reactionPhase;
     switch (phase) {
         case 0:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 7);
-                p->timer++;
+                p->base.reactionTimer++;
             } else if (PairedSceneActor_AreSelectedHalvesFinished(p->pair)) {
-                p->phase = 1;
-                p->timer = phase;
+                p->base.reactionPhase = 1;
+                p->base.reactionTimer = phase;
             }
             break;
         case 1:
             Vanargand_SetPendingCue(p, 2);
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 s32 command;
                 u32 active;
                 s32 bits = (RandomValue() >> 4) & 3;
@@ -76,8 +76,8 @@ void Vanargand_UpdateSideStrike(struct VanargandPairAttack *p)
                         PairedSceneActor_ApplyToSelectedHalves(p->pair, 2, command);
                         p->selectedHalf = 2;
                     } else {
-                        p->phase = 2;
-                        p->timer = 0;
+                        p->base.reactionPhase = 2;
+                        p->base.reactionTimer = 0;
                         break;
                     }
                 } else {
@@ -88,22 +88,22 @@ void Vanargand_UpdateSideStrike(struct VanargandPairAttack *p)
                         PairedSceneActor_ApplyToSelectedHalves(p->pair, 1, command);
                         p->selectedHalf = 1;
                     } else {
-                        p->phase = 2;
-                        p->timer = 0;
+                        p->base.reactionPhase = 2;
+                        p->base.reactionTimer = 0;
                         break;
                     }
                 }
-                p->timer++;
+                p->base.reactionTimer++;
             }
             if (PairedSceneActor_AreSelectedHalvesFinished(self->pair)) {
                 Vanargand_SetPairedMotionParameter(self->pair, self->bodyAttack);
                 next = 2;
-                p->phase = next;
-                p->timer = 0;
+                p->base.reactionPhase = next;
+                p->base.reactionTimer = 0;
             }
             break;
         case 2:
-            p->finished = 1;
+            p->base.actionFinished = 1;
             break;
     }
 }

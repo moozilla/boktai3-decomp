@@ -21,5 +21,5 @@ s32 Callback_InvokeActor(void *, void *);
 
 void VanargandAction_DispatchReactionPhase(struct VanargandPairAttack *boss)
 {
-    Callback_InvokeActor(boss, sVanargandReactionPhases[boss->actionPhase]);
+    Callback_InvokeActor(boss, sVanargandReactionPhases[boss->base.actionPhase]);
 }

@@ -6,6 +6,7 @@
 #include "scene/actor/scene_actor_components.h"
 #include "scene/actor/scene_event_types.h"
 #include "npc/story_character/state_actor.h"
+#include "bosses/boss_actor.h"
 #include "engine/math/scene_vec.h"
 #include "bosses/vanargand/positioned_effect_coordinates.h"
 #include "bosses/vanargand/screen_palette_transition_layout.h"
@@ -184,73 +185,13 @@ void Vanargand_InitAnimatedAttachment(struct VanargandPairAttack *, struct Vanar
 void Vanargand_InitBackgroundAttachment(struct VanargandPairAttack *, struct ScreenPaletteTransition *, void *);
 void Vanargand_InitChargeSprite(struct VanargandPairAttack *, struct VanargandChargeSprite *, struct ContactPosition *);
 
-/* The Vanargand body: a task (Vanargand_Create: Task_Create(9, 0xF48)) that is also a scene
- * actor (SceneActors_Register slot 5, SceneActors_Initialize) and so shares the scene-actor
- * layout from 0x48 to 0x174 with every boss: the body, health, the reaction state machine
- * (state/phase/timer, stateCallback) and the action state machine (actionMode, actionIndex,
- * actionPhase). Its own data begins at 0x174. */
+/* The Vanargand body: a task (Vanargand_Create: Task_Create(9, 0xF48)) that is also boss slot 5
+ * (SceneActors_Register, SceneActors_Initialize), so it opens with the boss base every boss
+ * shares (struct BossActor): the scene body, health, the controller (actionMode, actionIndex,
+ * actionPhase) and the move (actionState with its actionCallback, reactionPhase and
+ * reactionTimer). Its own data begins at 0x174. */
 struct VanargandPairAttack {
-    struct Task task;
-    /* 0x18: no code writes these bytes after Task_Create clears the block (a store watch over
-     * the whole prologue fight saw only that clear); Nidhoggr keeps a SceneEventReceiver here. */
-    u8 unused18[0x48 - 0x18];
-    struct SceneActorBody body; /* 0x48: SceneActors_Initialize -> SceneBody_Init. */
-    /* 0x90-0x174: the scene-actor fields every boss shares with struct StateActor
-     * (npc/story_character/state_actor.h names them; SceneActors_* in scene/actor/scene_actors.c
-     * read and write them on this object). */
-    u32 callbackFrame; /* 0x90: frames stateCallback has run; its frame argument. */
-    s16 health, maxHealth; /* 0x94: SceneActors_SetHealthLimits. */
-    u16 extraHealth;
-    u8 vulnerable, registrySlot; /* 0x9A */
-    u32 flags; /* 0x9C: enum VanargandFlags; cleared each frame by SceneActors_RunStateCallback. */
-    u8 lowHealth;       /* 0xA0: healthRatio <= 63. */
-    u8 modeInterrupted; /* 0xA1: cleared before the mode callback (tentative). */
-    u8 phase;           /* 0xA2: step inside the current state. */
-    u8 animationCompletions; /* 0xA3: times the body animation finished since it started. */
-    u32 timer;               /* 0xA4: frames in the current phase. */
-    u8 animationFacing4, animationFacing8;
-    u8 requestedState;     /* 0xAA: enum VanargandState wanted next frame (Vanargand_EnterRequestedState). */
-    u8 state;              /* 0xAB: enum VanargandState, the running stateCallback. */
-    u8 actionMode, actionIndex, actionPhase; /* 0xAC: the action machine (Vanargand_RunAction). */
-    u8 finished;           /* 0xAF: the current action finished this frame. */
-    u8 entered;            /* 0xB0: set on entering an action phase, taken on its first frame. */
-    u8 stateEntered;       /* 0xB1: set by Vanargand_EnterState, taken on the state's first frame. */
-    u8 animationFinished;  /* 0xB2: SceneActors_UpdateAnimation: the animation ended this frame. */
-    u8 locked;
-    u8 shakeFrames, shakeStrength; /* 0xB4: SceneActors_SetShake. */
-    u8 animationOffset, animationMirrored;
-    u16 animationSequence, previousAnimationSequence; /* 0xB8 */
-    u8 unknownBC[0xC4 - 0xBC];
-    u32 actionTimer;        /* 0xC4: frames in the current action phase. */
-    s32 targetDistances[1]; /* 0xC8: squared planar distance to each target. */
-    u8 targetBearings[1];   /* 0xCC: angle to each target. */
-    u8 unknownCD[3];
-    struct ContactPosition targetPosition; /* 0xD0: SceneActors_UpdateTargetMetrics. */
-    s32 targetDistanceSquared, targetHeading;
-    u8 targetMetricsValid, healthRatio; /* 0xE0: healthRatio is health * 128 / maxHealth. */
-    u8 unknownE2[2];
-    u32 effectTimer;
-    u32 firstEventScript, secondEventScript; /* 0xE8: script 'c' (SceneActors_SetEventScripts). */
-    s32 eventArguments[4]; /* 0xF0: extra arguments of those scripts. */
-    void (*stateCallback)(void *, s32); /* 0x100: SceneActors_RunStateCallback calls it. */
-    u8 (*callback)(struct VanargandPairAttack *);
-    void *modeCallback; /* 0x108 */
-    struct Player *players[1];               /* 0x10C: the targets (targetCount of them). */
-    struct SceneVec *playerPositions[1];     /* 0x110: &players[i]->position. */
-    s8 savedFacing;
-    u8 unknown115[3];
-    struct SceneMessageReceiver receiver; /* 0x118: SceneActors_Initialize registers it. */
-    void *attachmentEffect;               /* 0x14C */
-    u16 effectParameter;
-    s16 effectDuration;
-    u8 ambientParticle, intermittentEffect, continuousEffect;
-    u8 unknown157;
-    s32 defense;                              /* 0x158 */
-    struct StateActorDamageEffect damageEffect; /* 0x15C: SceneActors_SetDamageCallback. */
-    u8 unknown164[4];
-    u8 damageReceiver[4]; /* 0x168 */
-    s32 damageKind;
-    int (*damageCallback)(void *, int, int); /* 0x170 */
+    struct BossActor base; /* 0x000-0x174: the boss base (bosses/boss_actor.h) */
     struct VanargandBackdrop backdrop;  /* 0x174: the BG layer that draws the body. */
     struct VanargandHeadSprite head;    /* 0x18C */
     struct PositionedArc arc; /* 0x2D0: six sprites strung from backdrop.shifted to arcEnd. */
@@ -315,12 +256,12 @@ typedef char VanargandPairAttackSizeCheck[sizeof(struct VanargandPairAttack) == 
 
 static inline u32 VanargandPairAttack_TestFlags(const struct VanargandPairAttack *owner, u32 mask)
 {
-    return owner->flags & mask;
+    return owner->base.actionFlags & mask;
 }
 
 static inline void VanargandPairAttack_SetFlags(struct VanargandPairAttack *owner, u32 flags)
 {
-    owner->flags |= flags;
+    owner->base.actionFlags |= flags;
 }
 
 /* Bob of the positioned effect: sine of (frequency * tick), shifted left by amplitudeShift
@@ -334,16 +275,16 @@ static inline void Vanargand_SetOscillation(struct VanargandPairAttack *p, u32 f
 
 static inline void VanargandPairAttack_EnterPhase(struct VanargandPairAttack *owner, u32 phase)
 {
-    owner->phase = phase;
-    owner->timer = 0;
+    owner->base.reactionPhase = phase;
+    owner->base.reactionTimer = 0;
 }
 
 /* StateActor_ConsumeActionEntry on the body. */
 static inline u8 Vanargand_ConsumeActionEntry(struct VanargandPairAttack *owner)
 {
-    if (owner->entered) {
-        owner->entered = 0;
-        owner->finished = 0;
+    if (owner->base.actionEnter) {
+        owner->base.actionEnter = 0;
+        owner->base.actionFinished = 0;
         return TRUE;
     }
     return FALSE;
@@ -353,29 +294,29 @@ static inline u8 Vanargand_ConsumeActionEntry(struct VanargandPairAttack *owner)
  * Vanargand_RequestState also stops the backdrop fade first; most action phases begin with it. */
 static inline void Vanargand_SetRequestedState(struct VanargandPairAttack *owner, u32 state)
 {
-    owner->requestedState = state;
+    owner->base.actionAnimation = state;
 }
 
 static inline void Vanargand_RequestState(struct VanargandPairAttack *owner, u32 state)
 {
     Vanargand_StopBackdropFade(&owner->head.backdropFade);
-    owner->requestedState = state;
+    owner->base.actionAnimation = state;
 }
 
 /* SceneActorState_EnterPhase on the body: move to action phase PHASE and re-enter it. */
 static inline void Vanargand_EnterActionPhase(struct VanargandPairAttack *owner, u32 phase)
 {
-    owner->actionPhase = phase;
-    owner->actionTimer = 0;
-    owner->entered = 1;
+    owner->base.actionPhase = phase;
+    owner->base.actionTimer = 0;
+    owner->base.actionEnter = 1;
 }
 
 /* SceneActorState_StartAction on the body. */
 static inline void Vanargand_StartAction(struct VanargandPairAttack *owner, u32 mode, u32 index,
                                          u32 phase)
 {
-    owner->actionMode = mode;
-    owner->actionIndex = index;
+    owner->base.actionMode = mode;
+    owner->base.actionIndex = index;
     Vanargand_EnterActionPhase(owner, phase);
 }
 
@@ -437,15 +378,15 @@ static inline void Vanargand_EnterState(struct VanargandPairAttack *p, s32 state
 {
     struct VanargandPairAttack *self = p;
     // Keep the transition owner distinct from the callback installation owner.
-    if (p->state == 3)
+    if (p->base.actionState == 3)
         Vanargand_RestoreStagePalette(p, self);
     {
-        p->state = state;
-        p->stateCallback = callback;
-        p->callbackFrame = 0;
-        p->stateEntered = 1;
-        p->phase = 0;
-        p->timer = 0;
+        p->base.actionState = state;
+        p->base.actionCallback = callback;
+        p->base.callbackFrame = 0;
+        p->base.actionChanged = 1;
+        p->base.reactionPhase = 0;
+        p->base.reactionTimer = 0;
     }
 }
 

@@ -46,15 +46,15 @@ s32 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *p)
         partSpecial = 0;
     }
     if (damage > 0 || special) {
-        p->health -= damage;
+        p->base.health -= damage;
         self->accumulatedDamage += damage;
         DamageNumberDisplay_ShowWithDefaultScale(display, damage, 0, &self->head.animation.position, 1);
         self->flashTimer = 15;
         CpuSet(gPaletteBankData + 0x3240, self->palettes, 0x04000008);
         Vanargand_ResetPaletteTransition(self);
         Sound_PlaySong(special ? 0x211 : 0x13E);
-        if (p->health <= 0) {
-            p->health = 0;
+        if (p->base.health <= 0) {
+            p->base.health = 0;
             VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_DEFEATED);
             return 1;
         }
@@ -66,7 +66,7 @@ s32 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *p)
             s32 count = ScenePair_CountPositiveCounters(self->pair);
             if (count == 0) {
                 mask = 1;
-                p->flags |= mask;
+                p->base.actionFlags |= mask;
                 *hitTotal = count;
                 return 1;
             } else {
@@ -81,16 +81,16 @@ s32 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *p)
     }
     if (partDamage > 0 || partSpecial) {
         struct MotionTrackVector pos;
-        p->health -= partDamage;
+        p->base.health -= partDamage;
         setPosition(&pos, self->part.sprite.position.x + 64, self->part.sprite.position.y,
                     self->part.sprite.position.z + 64);
         DamageNumberDisplay_ShowWithDefaultScale(&self->part.collider, partDamage, 0, &pos, 1);
-        if (p->health <= 0) {
+        if (p->base.health <= 0) {
             VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_DEFEATED);
         } else if (self->part.flags & 4) {
             Vanargand_EnterState(p, VANARGAND_STATE_HIT_LEAP, Vanargand_UpdateHitLeap);
             mask = 0x10000;
-            p->flags |= mask;
+            p->base.actionFlags |= mask;
             return 1;
         }
     }

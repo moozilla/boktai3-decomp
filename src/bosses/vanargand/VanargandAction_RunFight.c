@@ -11,5 +11,5 @@ s32 VanargandAction_CheckInterrupts(struct VanargandPairAttack *);
 void VanargandAction_RunFight(struct VanargandPairAttack *boss)
 {
     if (VanargandAction_CheckInterrupts(boss) == 0)
-        Callback_InvokeActor(boss, sVanargandFightActions[boss->actionIndex]);
+        Callback_InvokeActor(boss, sVanargandFightActions[boss->base.actionIndex]);
 }

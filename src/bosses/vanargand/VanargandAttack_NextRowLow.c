@@ -18,7 +18,7 @@ void VanargandAttack_NextRowLow(struct VanargandPairAttack *boss)
                 boss->attackRow = 3;
                 break;
             }
-            t = boss->healthRatio;
+            t = boss->base.healthRatio;
             if (t <= 42)
                 boss->attackRow = 8;
             else

@@ -13,7 +13,7 @@ void VanargandAction_Reposition(struct VanargandPairAttack *p)
         else
             Vanargand_RequestState(p, VANARGAND_STATE_DESCEND);
     }
-    if (p->finished) {
+    if (p->base.actionFinished) {
         VanargandAttack_UpdateRow(q);
         VanargandAttack_Start(q);
     }

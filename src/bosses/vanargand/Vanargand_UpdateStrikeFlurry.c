@@ -17,57 +17,57 @@ void Vanargand_UpdateStrikeFlurry(struct VanargandPairAttack *p)
     u32 mask;
     if (p->lowered == 1) {
         u32 mask = 0x40000;
-        p->flags |= mask;
+        p->base.actionFlags |= mask;
     }
     mask = 0x40;
-    p->flags |= mask;
+    p->base.actionFlags |= mask;
     Vanargand_SetPendingCue(p, 0);
-    callbackResult = p->callback(p);
+    callbackResult = p->base.actionTryUpdate(p);
     if ((s16)callbackResult > 0)
         return;
-    if (p->stateEntered) {
-        p->stateEntered = callbackResult;
-        p->phase = callbackResult;
-        p->timer = callbackResult;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = callbackResult;
+        p->base.reactionPhase = callbackResult;
+        p->base.reactionTimer = callbackResult;
         p->repeats = callbackResult;
         Vanargand_SetPairedMotionParameter((u8 *)p->pair, p->strikeAttack);
     }
-    phase = p->phase;
+    phase = p->base.reactionPhase;
     switch (phase) {
         case 0:
-            if (p->timer == 0) {
+            if (p->base.reactionTimer == 0) {
                 PairedSceneActor_ApplyToSelectedHalves(p->pair, 3, 7);
-                p->timer++;
+                p->base.reactionTimer++;
             } else if (PairedSceneActor_AreSelectedHalvesFinished(p->pair)) {
                 p->selected = (RandomValue() >> 4) & 1;
-                p->phase = 1;
-                p->timer = phase;
+                p->base.reactionPhase = 1;
+                p->base.reactionTimer = phase;
             }
             break;
         case 1:
-            if (p->timer == 0)
+            if (p->base.reactionTimer == 0)
                 PairedSceneActor_ApplyToSelectedHalves(p->pair, p->selected + 1, 9);
-            if (++p->timer > 50) {
+            if (++p->base.reactionTimer > 50) {
                 if (++p->repeats > 5) {
-                    p->phase = 2;
-                    p->timer = 0;
+                    p->base.reactionPhase = 2;
+                    p->base.reactionTimer = 0;
                 } else {
                     p->selected = (p->selected + 1) & 1;
-                    p->phase = 1;
-                    p->timer = callbackResult;
+                    p->base.reactionPhase = 1;
+                    p->base.reactionTimer = callbackResult;
                 }
             }
             break;
         case 2:
             if (PairedSceneActor_AreSelectedHalvesFinished(p->pair)) {
-                if (++p->timer > 15) {
-                    p->phase = 3;
-                    p->timer = callbackResult;
+                if (++p->base.reactionTimer > 15) {
+                    p->base.reactionPhase = 3;
+                    p->base.reactionTimer = callbackResult;
                 }
             }
             break;
         case 3:
-            p->finished = 1;
+            p->base.actionFinished = 1;
             break;
     }
 }

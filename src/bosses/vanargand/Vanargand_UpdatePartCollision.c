@@ -6,7 +6,7 @@ void Vanargand_UpdatePartCollision(struct VanargandPairAttack *boss,
     struct VanargandPairAttack *owner = boss;
     struct ContactCollider *collider;
     u32 mask = 4;
-    if ((boss->flags & mask) || boss->lowered == 1) {
+    if ((boss->base.actionFlags & mask) || boss->lowered == 1) {
         part->flags |= 1;
         part->damage = 0;
         part->contactFlags = 0;
@@ -23,7 +23,7 @@ void Vanargand_UpdatePartCollision(struct VanargandPairAttack *boss,
         }
     }
     mask = 0x40;
-    if (boss->flags & mask) {
+    if (boss->base.actionFlags & mask) {
         struct MotionTarget *target = &part->target;
         s32 mask = -2;
         target->flags &= mask;

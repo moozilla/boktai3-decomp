@@ -8,9 +8,9 @@ void VanargandAction_IdleWait(void *object)
     struct VanargandPairAttack *boss = object;
     if (Vanargand_ConsumeActionEntry(boss))
         Vanargand_RequestState(boss, VANARGAND_STATE_IDLE);
-    if (boss->actionTimer > 128) {
+    if (boss->base.actionTimer > 128) {
         VanargandAttack_UpdateRow(object);
         VanargandAttack_Start(object);
     }
-    boss->actionTimer++;
+    boss->base.actionTimer++;
 }

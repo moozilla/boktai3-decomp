@@ -13,7 +13,7 @@ void VanargandAction_Grab(void *object)
         } else {
             Vanargand_RequestState(p, VANARGAND_STATE_GRAB_AND_CARRY);
         }
-    } else if (p->finished) {
+    } else if (p->base.actionFinished) {
         if (VanargandPairAttack_TestFlags(p, VANARGAND_FLAG_MOVE_ARRIVED)) {
             Vanargand_EnterActionPhase(p, VANARGAND_FIGHT_DRAIN);
         } else {
@@ -21,5 +21,5 @@ void VanargandAction_Grab(void *object)
             VanargandAttack_Start(object);
         }
     }
-    p->actionTimer++;
+    p->base.actionTimer++;
 }
