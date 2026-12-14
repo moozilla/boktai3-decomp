@@ -11,6 +11,7 @@ import { createTrials } from './trials.mjs';
 import { createTrace } from './trace.mjs';
 import { createMovie, moviePoint, recording, requestedPoll } from './movie.mjs';
 import { createComparison } from './compare.mjs';
+import { createCPanel } from './hotc.mjs';
 
 const $ = id => document.getElementById(id);
 const icons = {
@@ -33,7 +34,7 @@ let catalog, diagram = [], active, all = false, first = 0, sounds = false, toast
 let timeline = [], marks = [], seeking = false, holding = null;
 const pictures = new Map();
 function pane(name) {
-  for (const [tab, section] of [['actors', 'objects'], ['room', 'room'], ['script', 'story'], ['words', 'words'], ['cues', 'cues'], ['mods', 'mods'], ['trace', 'trace']]) {
+  for (const [tab, section] of [['actors', 'objects'], ['room', 'room'], ['script', 'story'], ['c', 'c-code'], ['words', 'words'], ['cues', 'cues'], ['mods', 'mods'], ['trace', 'trace']]) {
     $(section).hidden = name !== tab;
     $('view-' + tab).setAttribute('aria-pressed', name === tab);
   }
@@ -54,6 +55,7 @@ const rooms = createRooms({ api, session, scripts, execute, pane, toast, info: (
     return select(ref);
   } });
 const mods = createModPanel({ session, execute, pane, toast });
+const cPanel = createCPanel({ session, execute, toast, pane });
 
 function node(tag, text, klass) {
   const e = document.createElement(tag);
@@ -468,9 +470,10 @@ async function execute(cmd) {
     if ((session.parked || marks.length || scripts.dirty || lines.dirty || mods.dirty) && !cmd.discard) throw new Error('This tab has saved frames. Confirm discard before switching checkpoints.');
     result = await load(cmd.save);
   } else {
-    const change = cmd.action === 'direct' ? !!cmd.changes || cmd.seek != null : ['rewrite', 'swap_reward', 'demonstrate', 'watch', 'follow', 'apply_script', 'apply_scripts', 'revert_script', 'place_player', 'install_mod', 'remove_mod'].includes(cmd.action);
+    const change = cmd.action === 'direct' ? !!cmd.changes || cmd.seek != null : ['rewrite', 'swap_reward', 'demonstrate', 'watch', 'follow', 'apply_script', 'apply_scripts', 'revert_script', 'place_player', 'install_mod', 'remove_mod', 'apply_c', 'revert_c'].includes(cmd.action);
     const before = change ? screen.toDataURL() : null;
-    result = cmd.action === 'rewrite' ? await lines.rewrite(cmd) : scripts.handles(cmd) ? await scripts.command(cmd) : await session.command(cmd);
+    result = cmd.action === 'rewrite' ? await lines.rewrite(cmd) : scripts.handles(cmd) ? await scripts.command(cmd) :
+      cPanel.handles(cmd) ? await cPanel.command(cmd) : await session.command(cmd);
     const saved = result.bookmark || result.undo;
     if (saved) pictures.set(saved.id, before || screen.toDataURL());
     if (cmd.action === 'restore' || cmd.action === 'rewind') {
@@ -484,7 +487,7 @@ async function execute(cmd) {
     if (result.witness) trace.present(cmd, result);
     if (result.interrupted) toast('Input interrupted. You have control.');
   }
-  if (!['view', 'history', 'inspect', 'sun', 'mod', 'script', 'scripts', 'links', 'rewards', 'project', 'export_ips'].includes(cmd.action)) await refresh(true);
+  if (!['view', 'history', 'inspect', 'sun', 'mod', 'script', 'scripts', 'links', 'rewards', 'project', 'export_ips', 'c_source', 'export_c'].includes(cmd.action)) await refresh(true);
   return result;
 }
 async function edit(cmd) {
@@ -739,7 +742,7 @@ const agentLabels = {
   rewards: 'Read a reward table', swap_reward: 'Changed a reward',
   links: 'Followed a script link', project: 'Read script changes', apply_scripts: 'Applied script changes',
   rooms: 'Searched the rooms', room: 'Read a room', edit_room: 'Changed a placement', redirect: 'Changed a destination',
-  place_player: 'Moved the entrance', compare: 'Checked in mGBA', scripts: 'Checked recent scripts', script: 'Read script source', apply_script: 'Applied a script',
+  place_player: 'Moved the entrance', compare: 'Checked in mGBA', c_source: 'Read C', apply_c: 'Ran edited C', revert_c: 'Undid a C edit', export_c: 'Exported C edits', scripts: 'Checked recent scripts', script: 'Read script source', apply_script: 'Applied a script',
   retime: 'Checked input timing', revert_script: 'Reset a script', export_ips: 'Exported an IPS patch',
   view: 'Looked at the game', checkpoints: 'Searched the save bank', open: 'Opened a checkpoint',
   play: 'Handed back the controls', pause: 'Paused', step: 'Played input', move: 'Moved an actor',

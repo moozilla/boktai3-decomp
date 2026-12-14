@@ -13,7 +13,7 @@ import { englishMenu } from './live-english.mjs';
 
 // One command path for the player and the MCP client. Everything, including
 // snapshot restoration, runs synchronously in the game's VBlank import.
-export function createDirector({ g, ex, tools, control, send, redraw, startSave, runMod, initialScripts, initialWatch, free, course, project, timer }) {
+export function createDirector({ g, ex, hot, tools, control, send, redraw, startSave, runMod, initialScripts, initialWatch, free, course, project, timer }) {
   if (timer) installSolarTimer(ex, timer);
   const history = createRewind(ex);
   const scripts = liveScripts(g, ex.memory, free);
@@ -39,7 +39,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     const recording = demo && { position: demo.position(log), length: demo.length, polls: log.length };
     if (timer) recording.timer = { ...timerStats(ex), active: !!ex.port_solar_playback(1) };
     const location = g.lib.where();
-    return { ...location, pickupCount: text.pickups().length, sceneEdited: !!scripts.active(location.scene), recording, paused: paused(), solar: Atomics.load(control, 3), revision, liveMod: mods.info(), jsReady: mods.ready };
+    return { ...location, pickupCount: text.pickups().length, sceneEdited: !!scripts.active(location.scene), recording, paused: paused(), solar: Atomics.load(control, 3), revision, liveMod: mods.info(), jsReady: mods.ready, code: hot?.version };
   }
   function snapshot() {
     return { ...state(), polls: log.snapshot(), controls: take.snapshot(), text: text.snapshot(), scripts: scripts.snapshot(), modState: mods.snapshot(), attribution: tools.captureAttribution() };
@@ -68,6 +68,47 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
     revision++;
     redraw(saved.frame, !replay);
     return { restored: id, textUpdates: text.changes(), rewardUpdates: text.rewards() };
+  }
+  function rewindTarget(frames) {
+    if (!Number.isInteger(frames) || frames < 1) throw new Error('Choose a positive frame count');
+    const past = history.list().past.filter(r => r.frame < g.frameNo);
+    if (!past.length) throw new Error('No earlier frames. Play a little first.');
+    return past.reverse().find(r => r.frame <= g.frameNo - frames) || past.at(-1);
+  }
+  // C hot reload (hot-swap.mjs). The swap bookmarks this frame, lets the old
+  // code finish it, runs the new module on the same memory and restores the
+  // bookmark: the new code continues from the frame the player saw. The
+  // bookmark keeps the old code version, so restoring it later is the undo.
+  function swapCode(cmd, reply) {
+    if (!hot) throw new Error('This game session cannot swap code');
+    if (typeof cmd.version !== 'string' || typeof cmd.url !== 'string') throw new Error('Missing code version');
+    hot.register(cmd.version, cmd.url);
+    hot.register('base', cmd.baseUrl);
+    if (cmd.version === hot.version) return reply({ ...state(), unchanged: true });
+    const before = hot.version;
+    setPause(true);
+    const undo = bookmark(String(cmd.name || 'Before C edit'), true);
+    hot.begin(cmd.version, outcome => {
+      restore(undo.id);
+      reply(outcome.error ? { error: outcome.error } :
+        { ...state(), undo, previousCode: before, swap: outcome.timings });
+    });
+  }
+  // Restoring a frame from another code version swaps that code back first.
+  function restoreAcross(id, reply) {
+    const { past, marks } = history.list();
+    const record = marks.find(r => r.id === id) || past.find(r => r.id === id);
+    if (!hot || !record?.code || record.code === hot.version) return false;
+    setPause(true);
+    hot.begin(record.code, outcome => {
+      if (outcome.error) {
+        restore(id);
+        return reply({ error: outcome.error });
+      }
+      const restored = restore(id);
+      reply({ ...state(), ...restored, swap: outcome.timings });
+    });
+    return true;
   }
   function replayOptions() {
     const canReplay = history.canReplay();
@@ -214,13 +255,7 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
       case 'mark': return { bookmark: bookmark(cmd.name) };
       case 'forget': history.forget(cmd.id); break;
       case 'restore': return restore(cmd.id);
-      case 'rewind': {
-        if (!Number.isInteger(cmd.frames) || cmd.frames < 1) throw new Error('Choose a positive frame count');
-        const past = history.list().past.filter(r => r.frame < g.frameNo);
-        if (!past.length) throw new Error('No earlier frames. Play a little first.');
-        const closest = past.reverse().find(r => r.frame <= g.frameNo - cmd.frames) || past.at(-1);
-        return restore(closest.id);
-      }
+      case 'rewind': return restore(rewindTarget(cmd.frames).id);
       case 'move':
       case 'edit': {
         const plan = cmd.action === 'move' ? actors.move(cmd) : actors.prepare(cmd.changes);
@@ -407,6 +442,9 @@ export function createDirector({ g, ex, tools, control, send, redraw, startSave,
       begin(holdsFor(cmd.steps, !!cmd.fast), !!cmd.fast, reply);
       return;
     }
+    if (cmd.action === 'hot') return swapCode(cmd, reply);
+    if ((cmd.action === 'restore' || cmd.action === 'rewind') &&
+        restoreAcross(cmd.action === 'restore' ? cmd.id : rewindTarget(cmd.frames).id, reply)) return;
     const result = perform(cmd);
     reply({ ...state(), ...result });
   }
