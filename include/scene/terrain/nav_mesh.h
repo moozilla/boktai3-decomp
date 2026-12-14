@@ -13,7 +13,7 @@ struct NavMeshGraph {
     u32 regionOffset, nodeOffset, distanceOffset;
 };
 struct NavMeshRegion {
-    u8 x0, z0, x1, z1;
+    u8 minCellX, minCellZ, endCellX, endCellZ; /* cell rectangle, end exclusive */
     u8 nodes[12];
 };
 struct NavMeshNode {

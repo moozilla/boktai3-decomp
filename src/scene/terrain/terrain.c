@@ -78,18 +78,18 @@ void Terrain_BuildRowOffsets(void);
 
 void Terrain_UpdateSize(void);
 
-u32 Terrain_LoadGridResource(u16 v)
+u32 Terrain_LoadGridResource(u16 resourceId)
 {
-    gTerrainMap->cells = ScriptProc_Start(0xAE1B, v);
+    gTerrainMap->cells = ScriptProc_Start(0xAE1B, resourceId);
     Terrain_SetNeighborOffsets();
     Terrain_BuildRowOffsets();
     Terrain_UpdateSize();
     return 0;
 }
 
-void Terrain_SetGrid(void *v)
+void Terrain_SetGrid(void *cells)
 {
-    gTerrainMap->cells = v;
+    gTerrainMap->cells = cells;
     Terrain_SetNeighborOffsets();
     Terrain_BuildRowOffsets();
     Terrain_UpdateSize();
@@ -166,9 +166,9 @@ u16 Terrain_GetCellFlagsAt(struct ContactPosition *position)
     return cell->flags;
 }
 
-u16 Terrain_GetHeightDifference(struct ContactPosition *a, struct ContactPosition *b)
+u16 Terrain_GetHeightDifference(struct ContactPosition *first, struct ContactPosition *second)
 {
-    return abs(Terrain_SampleHeight(a) - Terrain_SampleHeight(b));
+    return abs(Terrain_SampleHeight(first) - Terrain_SampleHeight(second));
 }
 
 static inline void TerrainCell_MoveToPreviousRow(s32 *cellIndex)
