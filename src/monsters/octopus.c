@@ -88,7 +88,7 @@ void Octopus_Emerge(struct ChaseActor *actor)
     }
 }
 
-/* Octopus_UpdateIdleState: Empty hook within the Octopus behavior code with idle role tentative */
+/* Empty; nothing in the ROM was found to install it. */
 
 void Octopus_UpdateIdleState(void)
 {
@@ -127,15 +127,15 @@ void Octopus_ShootAtTarget(struct ChaseActor *actor, s32 frame)
             return;
         }
         if (target->mode <= 3) {
-            u8 *player = target->owner;
+            struct SceneActorChasePlayer *player = target->owner;
             u32 attack, defense, flags, parameter;
             SpriteParticle_SpawnBatch(&actor->base.body.position, 1, 2, 0, 0x154);
             attack = actor->base.attacks.first[0];
             defense = actor->base.attacks.second[0];
             flags = actor->base.attacks.flags[0];
             parameter = actor->base.attacks.parameter[0];
-            SpriteEffect_SpawnTowardObject(&actor->base.body, player + 0x24, attack, defense, flags,
-                                           parameter);
+            SpriteEffect_SpawnTowardObject(&actor->base.body, &player->target, attack, defense,
+                                           flags, parameter);
             Sound_PlaySong(0x1E0);
         }
         Octopus_Hide(actor);
@@ -146,28 +146,30 @@ void Octopus_ShootAtTarget(struct ChaseActor *actor, s32 frame)
     }
 }
 
+/* Sink back into the cell; when the animation ends, the sprite is hidden (flag 1). */
 void Octopus_Submerge(struct ChaseActor *actor)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
         u32 flags = actor->base.colliderA.flags;
-        u32 mask = 4;
+        u32 mask = CONTACT_COLLIDER_DISABLED;
         mask |= flags;
-        mask &= 0xFFF7;
+        mask &= (u16)~CONTACT_COLLIDER_HIDDEN;
         actor->base.colliderA.flags = mask;
         {
-            u32 mask = 0x800;
-            mask |= actor->base.placementFlags;
-            actor->base.placementFlags = mask;
+            u32 hidden = ROOM_ACTOR_PLACEMENT_HIDDEN;
+            hidden |= actor->base.placementFlags;
+            actor->base.placementFlags = hidden;
         }
-        SceneActorAnimation_SelectDirectionalFlags((void *)actor, 16);
+        SceneActorAnimation_SelectDirectionalFlags((void *)actor, OCTOPUS_ANIM_SUBMERGE);
     }
     if (actor->base.restart) {
         actor->base.colliderA.responseValue = 0;
         actor->base.stepDone = 1;
         if (!actor->base.drawableKind)
-            *(u32 *)actor->base.drawable |= 1;
+            ((struct DisplaySequenceSprite *)actor->base.drawable)->flags |= 1;
         else {
-            struct AnimSprite *tile = (void *)(actor->base.drawable + 0x20);
+            struct AnimSprite *tile =
+                &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile;
             tile->flags |= 1;
         }
     }
@@ -190,6 +192,8 @@ struct OctopusOffset {
     u16 x, y, z, pad;
 };
 
+/* Where a held target is put, from the Octopus's position, per hold frame; [1] is mirrored
+ * (the Octopus faces the other way). */
 static struct OctopusOffset sOctopusCaptureOffsets[2][5] = {{{0x52, 0xFA},
                                                              {0x70, 0x10E, 0xFFFB},
                                                              {0x76, 0x10E, 0xFFFB},
@@ -213,17 +217,19 @@ static inline void Octopus_GetCaptureFacing(struct ChaseActor *actor, u8 *quadra
     }
 }
 
-static inline void Octopus_EnableCollider(struct ContactCollider *collider)
+static inline void Octopus_DisableCollider(struct ContactCollider *collider)
 {
-    collider->flags |= 4;
-    collider->flags &= 0xFFF7;
+    collider->flags |= CONTACT_COLLIDER_DISABLED;
+    collider->flags &= (u16)~CONTACT_COLLIDER_HIDDEN;
 }
 
-static inline void Octopus_DisableContact(struct ChaseActor *actor)
+/* The collider back in contact tests, the placement no longer hidden (Octopus_Emerge's write). */
+static inline void Octopus_EnableContact(struct ChaseActor *actor)
 {
-    actor->base.colliderA.flags &= 0xFFFB;
-    actor->base.colliderA.flags |= 8;
-    SceneActorChase_ClearFlagComponent((void *)&actor->base.placementFlags, 0x800);
+    actor->base.colliderA.flags &= (u16)~CONTACT_COLLIDER_DISABLED;
+    actor->base.colliderA.flags |= CONTACT_COLLIDER_HIDDEN;
+    SceneActorChase_ClearFlagComponent((void *)&actor->base.placementFlags,
+                                       ROOM_ACTOR_PLACEMENT_HIDDEN);
 }
 
 struct OctopusFrameIndex {
@@ -237,69 +243,75 @@ static inline struct OctopusFrameIndex Octopus_ReadFrame(struct DisplaySequenceS
     return value;
 }
 
+/* The grab: on frame 3 of the animation (after 6 frames of it, 3 for palette variant 1, which
+ * also plays it faster) the arm reaches the cell in front. Someone there is caught: the hold
+ * starts and the target is moved into the arm. Nobody: the arm retracts. */
 void Octopus_UpdateGrabAttack(struct ChaseActor *actor)
 {
-    struct DisplaySequenceState *anim;
+    struct DisplaySequenceState *sequence;
     struct SceneActorBody *target;
-    struct ContactPosition pos;
+    struct ContactPosition heldPosition;
     u8 quadrant, flip;
     u32 started;
-    s32 limit;
-    u16 *palette;
+    s32 reachFrames;
+    u16 *paletteVariant;
 
-    anim = &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
+    sequence = &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
     started = SceneActorReaction_TakePrepared(actor);
-    palette = &actor->base.paletteOffset;
+    paletteVariant = &actor->base.paletteOffset;
     if (started) {
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 5);
-        if (*palette == 1)
-            Anim_SetDurationScale(anim, 0x30);
+        SceneActorAnimation_SelectDirectionalEntry((void *)actor, OCTOPUS_ANIM_GRAB);
+        if (*paletteVariant == 1)
+            Anim_SetDurationScale(sequence, 0x30);
     }
-    if (anim->index == 3 && anim->elapsed == 0)
+    if (sequence->index == 3 && sequence->elapsed == 0)
         Sound_PlaySong(0x1DD);
 
-    if (*palette == 1)
-        limit = 3;
+    if (*paletteVariant == 1)
+        reachFrames = 3;
     else
-        limit = 6;
+        reachFrames = 6;
 
-    if (Octopus_ReadFrame(anim).index == 3 && anim->elapsed > limit) {
-        Octopus_EnableCollider(&actor->base.colliderA);
+    if (Octopus_ReadFrame(sequence).index == 3 && sequence->elapsed > reachFrames) {
+        Octopus_DisableCollider(&actor->base.colliderA);
         MonsterInit_SetMotionFlags(actor, 0x800);
         if (Octopus_FindAdjacentTarget(actor, 0)) {
-            SceneActorChase_SetControl(actor, Octopus_UpdateHold, 0x25);
-            SceneActorChase_SetState(actor, 0, 2, 1);
-            SceneActorAnimation_SelectDirectionalFlags((void *)actor, 0x12);
+            SceneActorChase_SetControl(actor, Octopus_UpdateHold, OCTOPUS_CONTROL_HOLD);
+            SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, OCTOPUS_BEHAVIOR_HOLD);
+            SceneActorAnimation_SelectDirectionalFlags((void *)actor, OCTOPUS_ANIM_HOLD);
 
             Octopus_GetCaptureFacing(actor, &quadrant, &flip);
-            pos.x = actor->base.body.position.x + sOctopusCaptureOffsets[flip][anim->index].x;
-            pos.y = actor->base.body.position.y + sOctopusCaptureOffsets[flip][anim->index].y;
-            pos.z = actor->base.body.position.z + sOctopusCaptureOffsets[flip][anim->index].z;
+            heldPosition.x =
+                actor->base.body.position.x + sOctopusCaptureOffsets[flip][sequence->index].x;
+            heldPosition.y =
+                actor->base.body.position.y + sOctopusCaptureOffsets[flip][sequence->index].y;
+            heldPosition.z =
+                actor->base.body.position.z + sOctopusCaptureOffsets[flip][sequence->index].z;
             target = (void *)actor->base.tracking.target;
             if (target->mode <= 3) {
-                Player_BeginPositionRequest(gPlayers[target->mode], (void *)&pos, 0, 0, flip, 0, 0,
-                                            0, 0);
-            } else if (target->mode == 4) {
-                struct ChaseActor *t = target->owner;
-                t->base.colliderA.responseValue = 0;
-                SceneActorTerrain_ClearCollisionTimers((void *)t);
-                SceneActorChase_ClearMotionFlagComponent(t, 0x20);
-                SceneActorReaction_ApplyHitResponse(t, 0, &pos, 0, flip, 0);
+                Player_BeginPositionRequest(gPlayers[target->mode], (void *)&heldPosition, 0, 0,
+                                            flip, 0, 0, 0, 0);
+            } else if (target->mode == OCTOPUS_TARGET_ACTOR) {
+                struct ChaseActor *victim = target->owner;
+                victim->base.colliderA.responseValue = 0;
+                SceneActorTerrain_ClearCollisionTimers((void *)victim);
+                SceneActorChase_ClearMotionFlagComponent(victim, 0x20);
+                SceneActorReaction_ApplyHitResponse(victim, 0, &heldPosition, 0, flip, 0);
             }
             return;
         }
-    } else if (Octopus_ReadFrame(anim).index <= 1) {
-        Octopus_DisableContact(actor);
+    } else if (Octopus_ReadFrame(sequence).index <= 1) {
+        Octopus_EnableContact(actor);
     } else {
-        actor->base.colliderA.flags |= 4;
-        actor->base.colliderA.flags &= 0xFFF7;
+        actor->base.colliderA.flags |= CONTACT_COLLIDER_DISABLED;
+        actor->base.colliderA.flags &= (u16)~CONTACT_COLLIDER_HIDDEN;
         MonsterInit_SetMotionFlags(actor, 0x800);
     }
 
     if (actor->base.restart) {
-        Octopus_DisableContact(actor);
-        SceneActorChase_SetControl(actor, Octopus_RetractAfterGrab, 0x27);
-        SceneActorChase_SetState(actor, 0, 2, 3);
+        Octopus_EnableContact(actor);
+        SceneActorChase_SetControl(actor, Octopus_RetractAfterGrab, OCTOPUS_CONTROL_RETRACT);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, OCTOPUS_BEHAVIOR_RETRACTED);
     }
 }
 
@@ -309,11 +321,11 @@ void Octopus_RetractAfterGrab(struct ChaseActor *actor)
         actor->base.colliderA.flags =
             (actor->base.colliderA.flags & ~CONTACT_COLLIDER_DISABLED) | CONTACT_COLLIDER_HIDDEN;
         HalfwordFlags_Clear(&actor->base.placementFlags, ROOM_ACTOR_PLACEMENT_HIDDEN);
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 17);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, OCTOPUS_ANIM_RETRACT);
     }
     if (actor->base.restart) {
-        SceneActorChase_SetControl(actor, Octopus_UpdateActiveState, 34);
-        SceneActorChase_SetBehavior(actor, 3);
+        SceneActorChase_SetControl(actor, Octopus_UpdateActiveState, OCTOPUS_CONTROL_ACTIVE);
+        SceneActorChase_SetBehavior(actor, OCTOPUS_BEHAVIOR_RETRACTED);
     }
 }
 
