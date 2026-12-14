@@ -932,7 +932,7 @@ def sp_field_extend(fn):
 
 
 def sp_narrow_mask(fn):
-    """E & K  ->  (u8)(E & K)  (Ghost_TurnTowardHeading and Lun_TurnTowardSavedDirection:
+    """E & K  ->  (u8)(E & K)  (Ghost_TurnTowardHeading and Lun_TurnTowardNextDirection:
     `s32 current = (u8)(((dir + 0x70) >> 5) & 7)`). The narrowed AND is done in QImode, so its
     constant K is a QImode register, and cse shares a constant only within one mode: a later int
     `& K` loads K again instead of reusing it, as the ROM does. Sound: E & K fits the narrow type."""

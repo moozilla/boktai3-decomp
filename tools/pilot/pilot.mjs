@@ -511,7 +511,7 @@ class Pilot {
     }
     const hazards = attacks.filter(c => c.owner !== p.$addr && !(c.contactFlags & body.contactFlags) &&
       (!body.collisionId || c.collisionId !== body.collisionId) &&
-      (c.power > 0 || c.callback === 'Lun_HandlePlayerContact'));
+      (c.power > 0 || c.callback === 'Lun_TryLatchOnPlayer'));
     const impacts = activeColliders(g, targetHead).filter(c => /IceBoulder|Hazard|DamageController/.test(c.callback));
     for (const c of [...hazards, ...impacts]) c.touching = overlaps(c, body);
     this.#hazards.push(...hazards, ...impacts);

@@ -3967,7 +3967,7 @@
    "blob": "a9ec52d766b311748ff349ca6a67cedfb1112e3e",
    "content": "c42d637e7fc62b8b69ee00e72a4f3692ac55984a9e38cc52cadd7758c56f60ea",
    "notShown": [
-    "Lun_BeginLinkedIdleReaction"
+    "Lun_ScriptThrowOff"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
