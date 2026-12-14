@@ -11,8 +11,8 @@ const AXE_NAME = 0xccfe;
 const PHASES = [
   ['init', 0x080fe68c, 0], // Axe_Init
   ['body', 0x080f75c0, 2], // Axe_OnBodyContact
-  ['orbit', 0x080f79a8, 0], // Axe_UpdateOrbitAttack
-  ['latch', 0x080f7580, 2], // Axe_LatchColliderContact
+  ['orbit', 0x080f79a8, 0], // Axe_UpdateTwinOrbit
+  ['latch', 0x080f7580, 2], // Axe_OnTwinBodyContact
   ['defeat', 0x080f9be4, 0], // Axe_UpdateDefeat
 ];
 const ATTACK = 0x080f75bc; // Axe_OnAttackColliderContact

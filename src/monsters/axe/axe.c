@@ -76,14 +76,14 @@ extern s16 gSineTable[];
 
 void Axe_UpdateTrailColliders(struct ChaseActor *actor);
 
-void ActorPhase_EmitTrailSprite(struct ChaseActor *actor, const struct ContactPosition *position,
+void Axe_EmitTrailSprite(struct ChaseActor *actor, const struct ContactPosition *position,
                                 u32 angle);
 
 void Sound_PlaySong(u32);
 
 s32 Math_Atan2(s32, s32);
 
-void SceneActorControl_SettleRotation(struct RoomActor *actor, s32 elapsed);
+void Axe_SettleRotation(struct RoomActor *actor, s32 elapsed);
 
 static inline s32 Scale(s32 value)
 {
@@ -149,7 +149,7 @@ void Axe_UpdateReturningTrail(struct ChaseActor *actor, s32 frame)
         Sound_PlaySong(0x169);
     if (frame <= 119) {
         struct ContactPosition delta;
-        ActorPhase_EmitTrailSprite(actor, &trail->trailPosition, trail->trailAngle);
+        Axe_EmitTrailSprite(actor, &trail->trailPosition, trail->trailAngle);
         Advance(&trail->trailPosition, &trail->trailVelocity);
         trail->trailAngle -= trail->trailAngleDecay;
         Vanargand_Difference(&delta, (void *)&gPlayers[0]->position, &trail->trailPosition);
@@ -158,7 +158,7 @@ void Axe_UpdateReturningTrail(struct ChaseActor *actor, s32 frame)
         Velocity(&trail->trailVelocity, trail->trailHeading, trail->returningTrailSpeed);
     } else {
         struct ContactPosition delta;
-        ActorPhase_EmitTrailSprite(actor, &trail->trailPosition, trail->trailAngle);
+        Axe_EmitTrailSprite(actor, &trail->trailPosition, trail->trailAngle);
         Advance(&trail->trailPosition, &trail->trailVelocity);
         trail->trailAngle -= 6;
         Vanargand_Difference(&delta, &actor->base.body.position, &trail->trailPosition);
@@ -167,12 +167,12 @@ void Axe_UpdateReturningTrail(struct ChaseActor *actor, s32 frame)
         Velocity(&trail->trailVelocity, trail->trailHeading, 8);
         if (LengthSquared(&delta) <= 1023 || frame > 600) {
             trail->trailPosition = actor->base.body.position;
-            SceneActorChase_SetControl(actor, SceneActorControl_SettleRotation, 0x29);
+            SceneActorChase_SetControl(actor, Axe_SettleRotation, 0x29);
         }
     }
 }
 
-void SceneActorControl_SettleRotation(struct RoomActor *actor, s32 elapsed)
+void Axe_SettleRotation(struct RoomActor *actor, s32 elapsed)
 {
     struct Axe *axe = actor->context;
     struct RotatingDrawable *drawable = actor->drawable;
@@ -220,7 +220,7 @@ void Axe_UpdateFadeOut(struct ChaseActor *actor, s32 frame)
     }
 }
 
-void SceneActorControl_RecoverRotation(struct ChaseActor *actor, s32 elapsed);
+void Axe_RecoverRotation(struct ChaseActor *actor, s32 elapsed);
 
 static inline s32 FoldAngle(s32 a)
 {
@@ -235,7 +235,7 @@ static inline s32 FoldAngle(s32 a)
 #define AXE_TILT_FRAMES    42 /* frames of tilting before recovery may start */
 #define AXE_TILT_AIM_ANGLE 32 /* offset of the tilt direction from the saved heading */
 
-void SceneActorControl_TiltRotation(struct ChaseActor *actor, s32 elapsed)
+void Axe_TiltRotation(struct ChaseActor *actor, s32 elapsed)
 {
     struct Axe *axe = actor->base.context;
     struct RotatingDrawable *drawable = actor->base.drawable;
@@ -245,7 +245,7 @@ void SceneActorControl_TiltRotation(struct ChaseActor *actor, s32 elapsed)
     }
     if (abs(FoldAngle(drawable->angle)) > AXE_TILT_LIMIT) {
         if (elapsed > AXE_TILT_FRAMES) {
-            RotationPhase_Change(actor, SceneActorControl_RecoverRotation, 50);
+            RotationPhase_Change(actor, Axe_RecoverRotation, 50);
         }
     } else {
         if ((FoldAngle(AXE_TILT_AIM_ANGLE - axe->savedAngle)) < 0) {
@@ -260,9 +260,9 @@ s32 Mod(s32, s32);
 
 void Axe_SpawnHeadingBurst(struct ChaseActor *actor, s32 count);
 
-void SceneActorControl_FinishRotation(struct ChaseActor *actor, s32 elapsed);
+void Axe_FinishRotation(struct ChaseActor *actor, s32 elapsed);
 
-void SceneActorControl_RecoverRotation(struct ChaseActor *actor, s32 elapsed)
+void Axe_RecoverRotation(struct ChaseActor *actor, s32 elapsed)
 {
     struct Axe *state = actor->base.context;
     struct RotatingDrawable *drawable = actor->base.drawable;
@@ -286,22 +286,22 @@ void SceneActorControl_RecoverRotation(struct ChaseActor *actor, s32 elapsed)
         if (magnitude < 0)
             magnitude = -magnitude;
         if (magnitude > 96) {
-            RotationPhase_Change(actor, SceneActorControl_FinishRotation, 51);
-            state->flags = RotationPhase_Mask(&state->flags, ~0x200);
+            RotationPhase_Change(actor, Axe_FinishRotation, 51);
+            state->flags = RotationPhase_Mask(&state->flags, ~AXE_FLAG_SLAM_ATTACK);
             state->shakeStrength = 32;
             Axe_SpawnHeadingBurst(actor, 8);
         }
     }
 }
 
-void SceneActorControl_ResetRotation(struct ChaseActor *actor);
+void Axe_ResetRotation(struct ChaseActor *actor);
 
 static inline u16 ClearRotationFlag(u16 *flags, u32 mask)
 {
     return mask & *flags;
 }
 
-void SceneActorControl_FinishRotation(struct ChaseActor *actor, s32 elapsed)
+void Axe_FinishRotation(struct ChaseActor *actor, s32 elapsed)
 {
     struct Axe *axe = actor->base.context;
     struct RotatingDrawable *drawable = actor->base.drawable;
@@ -317,7 +317,7 @@ void SceneActorControl_FinishRotation(struct ChaseActor *actor, s32 elapsed)
         actor->base.reactionFlags = mask;
     }
     if (elapsed > 80)
-        RotationPhase_Change(actor, SceneActorControl_ResetRotation, 52);
+        RotationPhase_Change(actor, Axe_ResetRotation, 52);
 }
 
 // confidence=low: saves the player position and turns the axe before the attack callback.
@@ -416,7 +416,7 @@ void Axe_UpdateTargetLunge(struct ChaseActor *actor, s32 frame)
             u32 *entryFlags = &actor->base.statusFlags;
             u32 mask = ~0x100000;
             *entryFlags &= mask;
-            Axe_SetAuxiliarySpriteRenderState(actor, state->redPalette, 0x13D);
+            Axe_SetAuxiliarySpriteRenderState(actor, state->redPalette, AXE_RED_TRAIL_PALETTE);
             Sound_PlaySong(0x1E5);
             flags = entryFlags;
         }
@@ -442,9 +442,9 @@ void Axe_UpdateTargetLunge(struct ChaseActor *actor, s32 frame)
     }
     if (Flags_MaskedWord(0x10, flags)) {
         state->flashStopRequest = 1;
-        RotationPhase_Change(actor, SceneActorControl_FinishRotation, 0x33);
+        RotationPhase_Change(actor, Axe_FinishRotation, 0x33);
         {
-            u16 k1 = 0x800;
+            u16 k1 = AXE_FLAG_LUNGE_ATTACK;
             state->flags &= ~k1;
         }
         state->shakeStrength = 64;
@@ -452,7 +452,7 @@ void Axe_UpdateTargetLunge(struct ChaseActor *actor, s32 frame)
     }
 }
 
-void SceneActorControl_ResetRotation(struct ChaseActor *actor)
+void Axe_ResetRotation(struct ChaseActor *actor)
 {
     struct Axe *axe = actor->base.context;
     struct RotatingDrawable *drawable = actor->base.drawable;
@@ -475,7 +475,7 @@ void SceneActorControl_ResetRotation(struct ChaseActor *actor)
     }
     --*timer;
     if (axe->easeFrames == 0) {
-        Axe_SetAuxiliarySpriteRenderState(actor, axe->blackPalette, 0x13C);
+        Axe_SetAuxiliarySpriteRenderState(actor, axe->blackPalette, AXE_BLACK_TRAIL_PALETTE);
         actor->base.stepDone = 1;
     }
 }
@@ -671,9 +671,9 @@ void Axe_ConvergeRecoveryMotion(struct ChaseActor *actor)
         SceneActorStagger_Finish(actor);
         SceneActorChase_SetStatusFlags(actor, 0x100000);
         Axe_ResetMovementFlags(actor);
-        WordFlags_Set(0x10, &context->flags);
+        WordFlags_Set(AXE_FLAG_WANDERING, &context->flags);
         actor->group.common.gate.counter = actor->group.common.gate.duration;
-        SceneActorTerrain_EnterState(actor, 0, 2, 9);
+        SceneActorTerrain_EnterState(actor, 0, 2, AXE_BEHAVIOR_DECELERATING_ROUTE);
     }
 }
 
@@ -734,7 +734,7 @@ void Axe_UpdateDamageSpin(struct ChaseActor *actor, s32 frame)
             Sound_PlaySong(361);
         if (frame & 1 && context->trailSpinRate <= 19)
             context->trailSpinRate++;
-        ActorPhase_EmitTrailSprite(actor, &context->trailPosition, context->trailAngle);
+        Axe_EmitTrailSprite(actor, &context->trailPosition, context->trailAngle);
         Axe_UpdateTrailColliders(actor);
         Axe_UpdateAttackColliderPositions(actor);
         if (frame > 30)
@@ -746,7 +746,7 @@ void Axe_ReleaseAndIdle(struct ChaseActor *actor)
 {
     Axe_ReleaseAuxiliarySprite(actor);
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
-    Chase_SetBehavior(actor, 4);
+    Chase_SetBehavior(actor, AXE_ACTION_RELOCATE);
 }
 
 void *Bestiary_GetEntryForActor(u32, u32);
@@ -789,11 +789,11 @@ void Axe_UpdateDefeat(struct ChaseActor *actor, s32 frame)
         SceneActorPlacement_PlayCategoryEventSound(actor);
         {
             struct ContactCollider *c;
-            (&actor->base.colliderB)->flags |= 4;
+            (&actor->base.colliderB)->flags |= CONTACT_COLLIDER_DISABLED;
         }
         {
             struct ContactCollider *c;
-            (&actor->base.colliderA)->flags |= 4;
+            (&actor->base.colliderA)->flags |= CONTACT_COLLIDER_DISABLED;
         }
         {
             u32 mask = 0x800;
@@ -976,7 +976,7 @@ void Axe_UpdatePursuit(struct ChaseActor *actor)
 
 // Remaining: counter offset is kept in sb across Mod rather than rematerialized at the final store.
 
-void SceneActorControl_ApplyDampedMotion(struct ChaseActor *actor)
+void Axe_Drift(struct ChaseActor *actor)
 {
     struct Axe *state = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered))
@@ -988,7 +988,7 @@ void SceneActorControl_ApplyDampedMotion(struct ChaseActor *actor)
         state->driftMotion.z >>= 1;
     }
     if (actor->base.stepDone) {
-        Chase_SetBehavior(actor, 0);
+        Chase_SetBehavior(actor, AXE_ACTION_HOVER);
     } else {
         ++actor->base.stateTimer;
     }
@@ -996,7 +996,7 @@ void SceneActorControl_ApplyDampedMotion(struct ChaseActor *actor)
 
 u8 Axe_PickAttack(void *);
 
-void ActorPhase_UpdateSpriteCollapse(void);
+void Axe_UpdateVanish(void);
 
 // confidence=low: speed and phase duration depend on remaining health.
 
@@ -1011,21 +1011,21 @@ void Axe_UpdateHealthPacedMotion(struct ChaseActor *actor)
     if (actor->base.health <= context->healthThreshold) {
         speed = 8;
         if ((s32)actor->base.stateTimer > 400) {
-            SceneActorChase_SetControl(actor, ActorPhase_UpdateSpriteCollapse, 35);
-            SceneActorTerrain_EnterState(actor, 0, 0, 4);
+            SceneActorChase_SetControl(actor, Axe_UpdateVanish, 35);
+            SceneActorTerrain_EnterState(actor, 0, 0, AXE_ACTION_RELOCATE);
             return;
         }
     } else if (actor->base.health <= context->lowHealthThreshold) {
         speed = 6;
         if ((s32)actor->base.stateTimer > 500) {
-            SceneActorChase_SetControl(actor, ActorPhase_UpdateSpriteCollapse, 35);
-            SceneActorTerrain_EnterState(actor, 0, 0, 4);
+            SceneActorChase_SetControl(actor, Axe_UpdateVanish, 35);
+            SceneActorTerrain_EnterState(actor, 0, 0, AXE_ACTION_RELOCATE);
             return;
         }
     } else {
         speed = 4;
         if ((s32)actor->base.stateTimer > 600) {
-            SceneActorTerrain_EnterState(actor, 0, 0, 4);
+            SceneActorTerrain_EnterState(actor, 0, 0, AXE_ACTION_RELOCATE);
             return;
         }
     }
@@ -1041,7 +1041,7 @@ void Axe_UpdateCollapsePhase(struct ChaseActor *actor)
 {
     u32 flag;
     if (Chase_TakeArrived(actor)) {
-        SceneActorChase_SetControl(actor, ActorPhase_UpdateSpriteCollapse, 0x23);
+        SceneActorChase_SetControl(actor, Axe_UpdateVanish, 0x23);
         flag = 0x1800;
         flag |= actor->base.placementFlags;
         actor->base.placementFlags = flag;
@@ -1051,13 +1051,13 @@ void Axe_UpdateCollapsePhase(struct ChaseActor *actor)
         u32 mask = ~0x1800;
         flags->bits &= mask;
         SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
-        Chase_SetBehavior(actor, 3);
+        Chase_SetBehavior(actor, AXE_ACTION_CIRCLE);
     } else {
         actor->base.stateTimer++;
     }
 }
 
-void SceneActorControl_UpdatePausePhase(struct ChaseActor *actor)
+void Axe_Hover(struct ChaseActor *actor)
 {
     struct Axe *control = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
@@ -1065,13 +1065,13 @@ void SceneActorControl_UpdatePausePhase(struct ChaseActor *actor)
         control->hoverPhase = 0;
     }
     if ((s32)actor->base.stateTimer > 60)
-        Chase_SetBehavior(actor, 3);
+        Chase_SetBehavior(actor, AXE_ACTION_CIRCLE);
     ++actor->base.stateTimer;
 }
 
 static void *sAxeActionHandlers[] = {
-    SceneActorControl_UpdatePausePhase,
-    SceneActorControl_ApplyDampedMotion,
+    Axe_Hover,
+    Axe_Drift,
     Axe_UpdatePursuit,
     Axe_UpdateHealthPacedMotion,
     Axe_UpdateCollapsePhase,
@@ -1082,7 +1082,7 @@ void Axe_InitMotionTable(struct ChaseActor *actor)
     actor->base.actionCallbacks = sAxeActionHandlers;
 }
 
-void SceneActorControl_UpdateHoverHeight(struct ChaseActor *actor)
+void Axe_UpdateHoverHeight(struct ChaseActor *actor)
 {
     struct Axe *context = actor->base.context;
     if (!(SceneActorChase_QueryMotionFlags(actor, 0x8000))) {
@@ -1217,7 +1217,7 @@ void Axe_InitProfile(struct ChaseActor *actor)
 
 extern const u8 gSourceFileAxcomC[];
 
-void SceneActorControl_InitializeHoverState(struct ChaseActor *actor)
+void Axe_InitHoverState(struct ChaseActor *actor)
 {
     struct Axe *context = actor->base.context;
     // concession-ok(const-local): The CpuSet position clears use the same fixed source word.
@@ -1280,7 +1280,7 @@ void Axe_BeginMoveToPosition(struct ChaseActor *actor, struct ContactPosition *t
     struct ContactPosition *delta;
     Axe_SetMovementEndpoints(actor, target);
     Axe_StepCurveMotion(actor);
-    Chase_SetBehavior(actor, 1);
+    Chase_SetBehavior(actor, AXE_ACTION_DRIFT);
     delta = (struct ContactPosition *)(stack + 1);
     Chase_Delta(delta, &actor->base.body.position, target);
     actor->base.nextDirection = Math_Atan2(delta->x, delta->z);
@@ -1298,7 +1298,7 @@ void Axe_ClearForcedMovement(struct ChaseActor *actor)
     bm = ~8;
     t->flags &= bm;
     p = &((struct Axe *)actor->base.context)->flags;
-    m = ~0x10;
+    m = ~AXE_FLAG_WANDERING;
     *p = *p & m;
     actor->group.common.gate.counter = 0;
 }
@@ -1393,7 +1393,7 @@ void Axe_UpdateRouteWander(struct ChaseActor *actor)
     Axe_BeginMoveToPosition(actor, &targetStorage);
     Axe_ClearForcedMovement(actor);
     Axe_ResetMovementFlags(actor);
-    SceneActorTerrain_EnterState(actor, 0, 0, 2);
+    SceneActorTerrain_EnterState(actor, 0, 0, AXE_ACTION_PURSUE);
 }
 
 // confidence=low: initializes scripted cooldown lengths and the health threshold.
@@ -1444,7 +1444,7 @@ u8 Axe_PickAttack(void *actorIn)
     struct ChaseActor *actor = (struct ChaseActor *)actorIn;
     struct Axe *q = actor->base.context;
     if (actor->base.health <= q->healthThreshold && q->attackCooldowns[3] == 0) {
-        SceneActorTerrain_EnterState(actor, 0, 2, 8);
+        SceneActorTerrain_EnterState(actor, 0, 2, AXE_BEHAVIOR_TWIN);
         return 1;
     }
     if (q->attackCooldowns[0] == 0 && actor->base.tracking.distance <= 0xFFFE) {
@@ -1459,18 +1459,18 @@ u8 Axe_PickAttack(void *actorIn)
         if (e < 0)
             e = -e;
         if (e <= 0x29)
-            SceneActorTerrain_EnterState(actor, 0, 2, 0);
+            SceneActorTerrain_EnterState(actor, 0, 2, AXE_BEHAVIOR_SPIN);
         else
-            SceneActorTerrain_EnterState(actor, 0, 2, 2);
+            SceneActorTerrain_EnterState(actor, 0, 2, AXE_BEHAVIOR_SLAM);
         return 1;
     }
     if (q->lowHealthThreshold >= actor->base.health) {
         if (q->attackCooldowns[1] == 0) {
-            SceneActorTerrain_EnterState(actor, 0, 2, 4);
+            SceneActorTerrain_EnterState(actor, 0, 2, AXE_BEHAVIOR_LUNGE);
             return 1;
         }
         if (q->attackCooldowns[2] == 0) {
-            SceneActorTerrain_EnterState(actor, 0, 2, 6);
+            SceneActorTerrain_EnterState(actor, 0, 2, AXE_BEHAVIOR_THROW);
             return 1;
         }
     }
@@ -1506,7 +1506,7 @@ u8 Axe_IsRoutePointRecent(struct ChaseActor *actor, s32 x)
     return 0;
 }
 
-s32 SceneActorControl_CanAdvanceHover(struct ChaseActor *actor)
+s32 Axe_CanAdvanceHover(struct ChaseActor *actor)
 {
     if (!SceneActor_ActionsBlocked(actor)) {
         struct Axe *context = actor->base.context;
@@ -1701,7 +1701,7 @@ void Axe_BeginPaletteTransition(void *object, s32 destinationBank, s32 sourceBan
         destination++;
     }
     transition->remaining = duration;
-    mask = 2;
+    mask = AXE_FLAG_PALETTE_TRANSITION;
     context->flags = mask | context->flags;
 }
 
@@ -1754,7 +1754,7 @@ u32 Axe_UpdatePaletteTransition(struct ChaseActor *actor)
     if (SceneActorPlacement_IsUnavailable((void *)actor))
         return 0;
     context = actor->base.context;
-    if (!SceneActorChase_Test(Flags_MaskedWord(2, &context->flags), ~0))
+    if (!SceneActorChase_Test(Flags_MaskedWord(AXE_FLAG_PALETTE_TRANSITION, &context->flags), ~0))
         return 0;
     p = &context->paletteTransition;
     if (!p->remaining) {
@@ -1825,7 +1825,7 @@ void Axe_SetAuxiliarySpriteRenderState(struct ChaseActor *actor, const void *pal
     }
 }
 
-void SpriteGroup_InitAnimatedSprites(struct ChaseActor *owner)
+void Axe_InitTrailSprites(struct ChaseActor *owner)
 {
     struct Axe *group = owner->base.context;
     s32 i;
@@ -1963,7 +1963,7 @@ static inline u32 Axe_StepSequence(struct DisplaySequenceSprite *owner,
     return ended;
 }
 
-void ActorPhase_EmitTrailSprite(struct ChaseActor *actor, const struct ContactPosition *position,
+void Axe_EmitTrailSprite(struct ChaseActor *actor, const struct ContactPosition *position,
                                 u32 angle)
 {
     struct Axe *context = actor->base.context;
@@ -2066,7 +2066,7 @@ inline static u32 Random_SelectDistantWaypoint(void)
     }
 }
 
-void ActorPhase_SelectDistantWaypoint(struct ChaseActor *actor, struct ContactPosition *out,
+void Axe_PickRelocationPoint(struct ChaseActor *actor, struct ContactPosition *out,
                                       struct RouteSelectionPosition *origin, s32 limit)
 {
     struct RoutePointSelection route;
@@ -2230,7 +2230,7 @@ static s16 sAxeReverseFlickerPeriods[] = {12, 8, 4, 0};
 
 static s16 sAxeFlickerPeriods[] = {4, 8, 12, 0};
 
-u8 ActorPhase_UpdateReverseFlickerTimer(u32 *flags, s32 timer, s32 low, s32 high)
+u8 Axe_UpdateFlickerFromLit(u32 *flags, s32 timer, s32 low, s32 high)
 {
     u32 index = 2;
     if (timer <= high) {
@@ -2251,7 +2251,7 @@ u8 ActorPhase_UpdateReverseFlickerTimer(u32 *flags, s32 timer, s32 low, s32 high
     return 0;
 }
 
-u8 ActorPhase_UpdateFlicker(u32 *flags, s32 timer, s32 low, s32 high)
+u8 Axe_UpdateFlicker(u32 *flags, s32 timer, s32 low, s32 high)
 {
     u32 index = 2;
     if (timer <= high) {
@@ -2276,7 +2276,7 @@ void Collider_SetBodyProperties(void *, u16, u32, u32);
 
 void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 
-void Axe_LatchColliderContact(void);
+void Axe_OnTwinBodyContact(void);
 
 void Axe_OnSecondaryColliderContact(void);
 
@@ -2319,7 +2319,7 @@ void Axe_InitAttackTrail(struct ChaseActor *actor)
         Collider_Init(&context->twinBody[i], 0, 0x5001, 0, 16, &bodySize, &bodyOffset);
         Collider_SetBodyProperties(&context->twinBody[i], 0, 0, 0);
         Collider_SetPosition(&context->twinBody[i], &context->twinOrigin, 0);
-        Collider_SetCallback(&context->twinBody[i], Axe_LatchColliderContact, context);
+        Collider_SetCallback(&context->twinBody[i], Axe_OnTwinBodyContact, context);
         Collider_Refresh(&context->twinBody[i]);
     }
 
@@ -2393,7 +2393,7 @@ void Axe_SetAuxiliarySpriteParameters(struct ChaseActor *actor, void *palette, u
     axe->twinGraphics.palette = palette;
 }
 
-void ActorCollision_InitThreeAuxiliaryAttacks(struct ChaseActor *actor)
+void Axe_InitTrailColliders(struct ChaseActor *actor)
 {
     struct Axe *group = actor->base.context;
     struct ContactPackedVector size, offset;
@@ -2503,9 +2503,9 @@ void Axe_UpdateBodyColliders(struct ChaseActor *actor)
     s32 i;
 
     for (index = 0; index < 3; index++) {
-        if (WordFlags_Has(0x40, &context->flags) ||
+        if (WordFlags_Has(AXE_FLAG_HIDDEN, &context->flags) ||
             SceneActorChase_HasPlacementFlags(actor, 0x800)) {
-            attack->flags |= 4;
+            attack->flags |= CONTACT_COLLIDER_DISABLED;
             ContactCollider_SetFlags(&actor->base.colliderA, 4);
             for (i = 0; i < 2; i++) {
                 ContactCollider_SetFlags(&context->extraBody[i], 4);
@@ -2513,11 +2513,11 @@ void Axe_UpdateBodyColliders(struct ChaseActor *actor)
             }
             break;
         }
-        ContactCollider_ClearFlags(attack, 4);
-        ContactCollider_ClearFlags(&actor->base.colliderA, 4);
+        ContactCollider_ClearFlags(attack, CONTACT_COLLIDER_DISABLED);
+        ContactCollider_ClearFlags(&actor->base.colliderA, CONTACT_COLLIDER_DISABLED);
         for (i = 0; i < 2; i++) {
-            ContactCollider_ClearFlags(&context->extraBody[i], 4);
-            ContactCollider_ClearFlags(&context->extraAttack[i], 4);
+            ContactCollider_ClearFlags(&context->extraBody[i], CONTACT_COLLIDER_DISABLED);
+            ContactCollider_ClearFlags(&context->extraAttack[i], CONTACT_COLLIDER_DISABLED);
         }
         MonsterInit_ClearPosition(&buf.zero, &offset);
         position = actor->base.body.position;
@@ -2588,12 +2588,12 @@ void Axe_FireAttack(struct ChaseActor *actor)
     u32 reactionFlags;
     u16 duration;
 
-    if (WordFlags_Has(0x200, &context->flags)) {
+    if (WordFlags_Has(AXE_FLAG_SLAM_ATTACK, &context->flags)) {
         Axe_ApplyAttack(&actor->base.colliderB, actor, 2);
         Axe_ApplyAttack(&context->extraAttack[0], actor, 2);
         Axe_ApplyAttack(&context->extraAttack[1], actor, 2);
     } else {
-        u32 value = Flags_MaskedWord(0x800, &context->flags);
+        u32 value = Flags_MaskedWord(AXE_FLAG_LUNGE_ATTACK, &context->flags);
         selection.flags = &context->flags;
         if (Axe_TestMaskedFlags(value)) {
             s32 power = actor->base.attacks.first[2] * 2;
@@ -2641,7 +2641,7 @@ static inline s32 ReadOption(s32 defaultValue)
     return value;
 }
 
-void ActorGroup_ReadScriptOptions(struct ChaseActor *actor)
+void Axe_ReadScriptOptions(struct ChaseActor *actor)
 {
     struct Axe *axe = actor->base.context;
     if (Script_SeekToKeyword('O')) {
@@ -2654,7 +2654,7 @@ void ActorGroup_ReadScriptOptions(struct ChaseActor *actor)
     }
 }
 
-void SceneActorControl_UpdateHoverHeight(struct ChaseActor *actor);
+void Axe_UpdateHoverHeight(struct ChaseActor *actor);
 
 void Axe_UpdateRouteWander(struct ChaseActor *actor);
 
@@ -2662,7 +2662,7 @@ void Axe_UpdateAttackFlash(struct ChaseActor *actor);
 
 s32 Axe_PrepareUpdate(void *p)
 {
-    SceneActorControl_UpdateHoverHeight(p);
+    Axe_UpdateHoverHeight(p);
     Axe_UpdateRouteWander(p);
     Axe_UpdateAttackFlash(p);
     return 1;
@@ -2695,7 +2695,7 @@ s32 Axe_UpdateEffects(void *s)
 
 void Axe_UpdateFadeOut(struct ChaseActor *actor, s32 frame);
 
-void Axe_UpdateFadeOutPhase(struct ChaseActor *actor)
+void Axe_RunSpinAttack(struct ChaseActor *actor)
 {
     struct Axe *group = actor->base.context;
     u32 flag;
@@ -2704,16 +2704,16 @@ void Axe_UpdateFadeOutPhase(struct ChaseActor *actor)
         flag = 0x100;
         flag |= actor->base.motionFlags;
         actor->base.motionFlags = flag;
-        Axe_SetAuxiliarySpriteRenderState(actor, group->blackPalette, 0x13C);
+        Axe_SetAuxiliarySpriteRenderState(actor, group->blackPalette, AXE_BLACK_TRAIL_PALETTE);
         {
-            u32 flag = 0x400;
+            u32 flag = AXE_FLAG_SPIN_ATTACK;
             group->flags |= flag;
         }
     }
     Axe_EmitMotionTrail(actor);
     if (actor->base.stepDone) {
-        SceneActorChase_SetControl(actor, ActorPhase_UpdateSpriteCollapse, 0x23);
-        Chase_SetState(actor, 0, 2, 1);
+        SceneActorChase_SetControl(actor, Axe_UpdateVanish, 0x23);
+        Chase_SetState(actor, 0, 2, AXE_BEHAVIOR_AFTER_SPIN);
     } else {
         actor->base.stateTimer++;
     }
@@ -2731,7 +2731,7 @@ static inline void ResetPhase(struct ChaseActor *actor, u32 state, u32 phase, u3
     actor->base.stateEntered = 1;
 }
 
-void ActorGroup_ResetActivePhase(struct ChaseActor *actor)
+void Axe_EndSpinAttack(struct ChaseActor *actor)
 {
     struct Axe *group = actor->base.context;
     u32 m;
@@ -2744,49 +2744,49 @@ void ActorGroup_ResetActivePhase(struct ChaseActor *actor)
         actor->base.motionFlags = m & *f;
         {
             u32 *g = &group->flags;
-            u32 m = ~0x400;
+            u32 m = ~AXE_FLAG_SPIN_ATTACK;
             *g &= m;
         }
-        ResetPhase(actor, 0, 0, 3, 0);
+        ResetPhase(actor, 0, 0, AXE_ACTION_CIRCLE, 0);
     } else {
         actor->base.stateTimer++;
     }
 }
 
-void SceneActorControl_TiltRotation(struct ChaseActor *actor, s32 elapsed);
+void Axe_TiltRotation(struct ChaseActor *actor, s32 elapsed);
 
-void ActorGroup_BeginMotionPhase(struct ChaseActor *actor)
+void Axe_RunSlamAttack(struct ChaseActor *actor)
 {
     struct Axe *group = actor->base.context;
     u32 flag;
     if (Chase_TakeArrived(actor)) {
-        SceneActorChase_SetControl(actor, SceneActorControl_TiltRotation, 0x31);
+        SceneActorChase_SetControl(actor, Axe_TiltRotation, 0x31);
         flag = 0x100;
         flag |= actor->base.motionFlags;
         actor->base.motionFlags = flag;
         {
-            u32 flag = 0x200;
+            u32 flag = AXE_FLAG_SLAM_ATTACK;
             group->flags |= flag;
         }
-        Axe_SetAuxiliarySpriteRenderState(actor, group->blackPalette, 0x13c);
+        Axe_SetAuxiliarySpriteRenderState(actor, group->blackPalette, AXE_BLACK_TRAIL_PALETTE);
         group->attackCooldowns[0] = group->attackDelays[0];
     }
     if (actor->base.stepDone) {
-        SceneActorChase_SetControl(actor, ActorPhase_UpdateSpriteCollapse, 0x23);
-        Chase_SetState(actor, 0, 2, 3);
+        SceneActorChase_SetControl(actor, Axe_UpdateVanish, 0x23);
+        Chase_SetState(actor, 0, 2, AXE_BEHAVIOR_AFTER_SLAM);
     } else {
         actor->base.stateTimer++;
     }
 }
 
-void Axe_UpdateRecoverTimer(struct ChaseActor *actor)
+void Axe_EndSlamAttack(struct ChaseActor *actor)
 {
     if (actor->base.stateEntered)
         actor->base.stateEntered = 0;
     if (actor->base.stepDone) {
         u32 mask = 0x100;
         actor->base.motionFlags &= ~mask;
-        Chase_SetState(actor, 0, 0, 3);
+        Chase_SetState(actor, 0, 0, AXE_ACTION_CIRCLE);
     } else
         actor->base.stateTimer++;
 }
@@ -2800,17 +2800,17 @@ static inline void Or16(u32 m, u16 *p)
 
 static inline void Restart(struct ChaseActor *actor)
 {
-    SceneActorChase_SetControl(actor, ActorPhase_UpdateSpriteCollapse, 0x23);
-    Chase_SetState(actor, 0, 2, 5);
+    SceneActorChase_SetControl(actor, Axe_UpdateVanish, 0x23);
+    Chase_SetState(actor, 0, 2, AXE_BEHAVIOR_AFTER_LUNGE);
 }
 
-void SceneActorControl_UpdateControl35Phase(struct ChaseActor *actor)
+void Axe_RunLungeAttack(struct ChaseActor *actor)
 {
     struct Axe *context = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, Axe_UpdateTargetWindup, 0x35);
         Or16(0x100, &actor->base.motionFlags);
-        WordFlags_Set(0x800, &context->flags);
+        WordFlags_Set(AXE_FLAG_LUNGE_ATTACK, &context->flags);
         context->attackCooldowns[1] = context->attackDelays[1];
         Or16(0x1000, &actor->base.placementFlags);
     }
@@ -2821,21 +2821,21 @@ void SceneActorControl_UpdateControl35Phase(struct ChaseActor *actor)
     }
 }
 
-void Axe_UpdateRecoverTimer2(struct ChaseActor *actor)
+void Axe_EndLungeAttack(struct ChaseActor *actor)
 {
     if (actor->base.stateEntered)
         actor->base.stateEntered = 0;
     if (actor->base.stepDone) {
         u32 mask = 0x100;
         actor->base.motionFlags &= ~mask;
-        Chase_SetState(actor, 0, 0, 3);
+        Chase_SetState(actor, 0, 0, AXE_ACTION_CIRCLE);
     } else
         actor->base.stateTimer++;
 }
 
 void Axe_UpdateTrailFadeIn(struct ChaseActor *actor, s32 frame);
 
-void ActorGroup_BeginExtendedMotion(struct ChaseActor *actor)
+void Axe_RunThrowAttack(struct ChaseActor *actor)
 {
     struct Axe *group = actor->base.context;
     u32 flag;
@@ -2845,17 +2845,17 @@ void ActorGroup_BeginExtendedMotion(struct ChaseActor *actor)
         flag |= actor->base.motionFlags;
         actor->base.motionFlags = flag;
         {
-            u32 flag = 0x1000;
+            u32 flag = AXE_FLAG_THROW_ATTACK;
             group->flags |= flag;
         }
         group->attackCooldowns[2] = group->attackDelays[2];
-        Axe_SetAuxiliarySpriteRenderState(actor, group->redPalette, 0x13D);
+        Axe_SetAuxiliarySpriteRenderState(actor, group->redPalette, AXE_RED_TRAIL_PALETTE);
         group->flashStartRequest = 1;
         Sound_PlaySong(0x16F);
     }
     if (actor->base.stepDone) {
-        SceneActorChase_SetControl(actor, ActorPhase_UpdateSpriteCollapse, 0x23);
-        Chase_SetState(actor, 0, 2, 7);
+        SceneActorChase_SetControl(actor, Axe_UpdateVanish, 0x23);
+        Chase_SetState(actor, 0, 2, AXE_BEHAVIOR_AFTER_THROW);
     } else {
         actor->base.stateTimer++;
     }
@@ -2866,7 +2866,7 @@ static inline u16 Mask16(u16 *p, u32 m)
     return *p & m;
 }
 
-void SceneActorControl_EndExtendedPhase(struct ChaseActor *actor)
+void Axe_EndThrowAttack(struct ChaseActor *actor)
 {
     struct Axe *context = actor->base.context;
     u32 *flags;
@@ -2874,31 +2874,31 @@ void SceneActorControl_EndExtendedPhase(struct ChaseActor *actor)
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered))
         context->flashStopRequest = 1;
     if (actor->base.stepDone) {
-        Axe_SetAuxiliarySpriteRenderState(actor, context->blackPalette, 0x13C);
+        Axe_SetAuxiliarySpriteRenderState(actor, context->blackPalette, AXE_BLACK_TRAIL_PALETTE);
         actor->base.motionFlags = Mask16(&actor->base.motionFlags, ~0x100);
         flags = &context->flags;
-        mask = ~0x1000;
+        mask = ~AXE_FLAG_THROW_ATTACK;
         *flags &= mask;
-        Chase_SetBehavior(actor, 3);
+        Chase_SetBehavior(actor, AXE_ACTION_CIRCLE);
     } else {
         ++actor->base.stateTimer;
     }
 }
 
-void SceneActor_AdvanceOffsetApproach(void);
+void Axe_UpdateTwinSplit(void);
 
-void SceneActorControl_UpdateControl2APhase(struct ChaseActor *actor)
+void Axe_RunTwinAttack(struct ChaseActor *actor)
 {
     struct Axe *context = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
-        SceneActorChase_SetControl(actor, SceneActor_AdvanceOffsetApproach, 0x2A);
+        SceneActorChase_SetControl(actor, Axe_UpdateTwinSplit, 0x2A);
         Or16(0x100, &actor->base.motionFlags);
         context->attackCooldowns[3] = context->attackDelays[3];
     }
     if (actor->base.stepDone) {
         actor->base.motionFlags = Mask16(&actor->base.motionFlags, ~0x100);
-        SceneActorChase_SetControl(actor, ActorPhase_UpdateSpriteCollapse, 0x23);
-        Chase_SetBehavior(actor, 4);
+        SceneActorChase_SetControl(actor, Axe_UpdateVanish, 0x23);
+        Chase_SetBehavior(actor, AXE_ACTION_RELOCATE);
     } else {
         ++actor->base.stateTimer;
     }
@@ -3045,15 +3045,15 @@ void Axe_FollowAcceleratingRoute(struct ChaseActor *actor)
 }
 
 static void *sAxeBehaviorHandlers[] = {
-    Axe_UpdateFadeOutPhase,
-    ActorGroup_ResetActivePhase,
-    ActorGroup_BeginMotionPhase,
-    Axe_UpdateRecoverTimer,
-    SceneActorControl_UpdateControl35Phase,
-    Axe_UpdateRecoverTimer2,
-    ActorGroup_BeginExtendedMotion,
-    SceneActorControl_EndExtendedPhase,
-    SceneActorControl_UpdateControl2APhase,
+    Axe_RunSpinAttack,
+    Axe_EndSpinAttack,
+    Axe_RunSlamAttack,
+    Axe_EndSlamAttack,
+    Axe_RunLungeAttack,
+    Axe_EndLungeAttack,
+    Axe_RunThrowAttack,
+    Axe_EndThrowAttack,
+    Axe_RunTwinAttack,
     Axe_FollowDeceleratingRoute,
     Axe_FollowAcceleratingRoute,
 };
@@ -3152,7 +3152,7 @@ void Axe_InitEventCallbacks(struct ChaseActor *p)
     p->base.alertCallbacks = sAxeAltBehaviorHandlers;
 }
 
-s32 SceneActorControl_AdvanceReactionCount(struct ChaseActor *actor)
+s32 Axe_AdvanceReactionCount(struct ChaseActor *actor)
 {
     struct Axe *context = actor->base.context;
     u16 *flags;
@@ -3169,8 +3169,8 @@ s32 SceneActorControl_AdvanceReactionCount(struct ChaseActor *actor)
     if (context->reactionCount <= 2)
         ++context->reactionCount;
     if (!SceneActorTurn_Flags(flags, 0x8100)) {
-        if (!WordFlags_Has(4, &context->flags) && context->reactionCount > 2) {
-            Chase_SetState(actor, 0, 2, 6);
+        if (!WordFlags_Has(AXE_FLAG_VANISHING, &context->flags) && context->reactionCount > 2) {
+            Chase_SetState(actor, 0, 2, AXE_BEHAVIOR_THROW);
             context->reactionCount = 0;
             return 1;
         }
@@ -3223,7 +3223,7 @@ void Axe_InitProfile(struct ChaseActor *actor);
 
 void Axe_InitAttackCooldowns(struct ChaseActor *actor);
 
-void ActorGroup_ReadScriptOptions(struct ChaseActor *actor);
+void Axe_ReadScriptOptions(struct ChaseActor *actor);
 
 void Axe_InitEffectPalettes(struct ChaseActor *actor);
 
@@ -3243,13 +3243,13 @@ void Axe_ConvergeRecoveryMotion(struct ChaseActor *actor);
 
 void Axe_UpdateDefeat(struct ChaseActor *actor, s32 frame);
 
-s32 SceneActorControl_CanAdvanceHover(struct ChaseActor *actor);
+s32 Axe_CanAdvanceHover(struct ChaseActor *actor);
 
 void SceneActorTarget_ResolvePendingObject(void);
 
-s32 SceneActorControl_AdvanceReactionCount(struct ChaseActor *actor);
+s32 Axe_AdvanceReactionCount(struct ChaseActor *actor);
 
-void SceneActorControl_InitializeHoverState(struct ChaseActor *actor);
+void Axe_InitHoverState(struct ChaseActor *actor);
 
 void Axe_OnReaction(void);
 
@@ -3265,11 +3265,11 @@ void Axe_InitActionCallbacks(struct ChaseActor *actor);
 
 void Axe_InitEventCallbacks(struct ChaseActor *p);
 
-void SpriteGroup_InitAnimatedSprites(struct ChaseActor *owner);
+void Axe_InitTrailSprites(struct ChaseActor *owner);
 
 void Axe_InitRoutePointHistory(struct ChaseActor *actor);
 
-void ActorCollision_InitThreeAuxiliaryAttacks(struct ChaseActor *actor);
+void Axe_InitTrailColliders(struct ChaseActor *actor);
 
 s32 Axe_OnRender(struct ChaseActor *actor);
 
@@ -3346,7 +3346,7 @@ static inline void AxeInit_InstallCompletionCallbacks(struct ChaseActor *arg0)
 
 static inline void AxeInit_InstallRoutes(struct ChaseActor *actor)
 {
-    actor->base.routeReset = SceneActorControl_InitializeHoverState;
+    actor->base.routeReset = Axe_InitHoverState;
     actor->base.reactionGate = Axe_OnReaction;
 }
 
@@ -3425,7 +3425,7 @@ s32 Axe_Init(void *object)
         arg0->groundHeight = actor->base.groundHeight;
     }
     arg0->routeId = Script_GetKeywordValue('w', -1);
-    ActorGroup_ReadScriptOptions(actor);
+    Axe_ReadScriptOptions(actor);
     arg0->target.collision = *(const struct ContactPosition *)&gPlayers[0]->position;
     MonsterInit_ReadPalette(actor, 0x2BD, 0x192);
     AxeInit_InitializePaletteRange(actor, 0, 2);
@@ -3435,9 +3435,9 @@ s32 Axe_Init(void *object)
     AxeInit_InstallPrimary(
         actor, Axe_OnUpdate, Axe_GetActorCategory, Axe_UpdateTurnAnimation, Axe_OnAnimationReset,
         Axe_BeginProfileEntry, 0, Axe_ConvergeRecoveryMotion, Axe_UpdateDefeat,
-        SceneActorReaction_OnEnemyDefault, SceneActorControl_CanAdvanceHover,
+        SceneActorReaction_OnEnemyDefault, Axe_CanAdvanceHover,
         SceneActorTarget_ResolvePendingObject, SceneActorReaction_ResolvePlacementDamage,
-        SceneActorControl_AdvanceReactionCount);
+        Axe_AdvanceReactionCount);
     MonsterInit_InitializeGroup(group, &arg0->routeProbe, &arg0->destination, 0, 0, 0, 0, 1);
     AxeInit_InstallRoutes(actor);
     group->responseCallback = 0;
@@ -3475,9 +3475,9 @@ s32 Axe_Init(void *object)
     Axe_InitEventCallbacks(actor);
     MonsterInit_Drawable(actor)[7] = 1;
     actor->base.bounceTenths = 0;
-    SpriteGroup_InitAnimatedSprites(actor);
+    Axe_InitTrailSprites(actor);
     Axe_InitRoutePointHistory(actor);
-    ActorCollision_InitThreeAuxiliaryAttacks(actor);
+    Axe_InitTrailColliders(actor);
     MonsterInit_SaveControl(MonsterInit_SavedControlOf(actor), actor);
     actor->base.saved.privateFlags = arg0->flags;
     AxeInit_InstallCompletionCallbacks(actor);

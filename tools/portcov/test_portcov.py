@@ -775,7 +775,7 @@ class FrontierTests(unittest.TestCase):
             data.write_text('@ c_rodata 08606434 0860643C src/monsters/ivy/ivy_child.c\ngUnk_08606434:\n'
                             '\t.4byte Ivy_OnUpdateIdle\n\t.4byte Ivy_UpdateActions\n@ c_rodata end\n'
                             'gUnk_0860643C:\n\t.4byte Sword_UpdateInactiveComponent\n'
-                            'sAxeActionHandlers_08606444:\n\t.4byte SceneActorControl_UpdatePausePhase\n')
+                            'sAxeActionHandlers_08606444:\n\t.4byte Axe_Hover\n')
             starts = frontier.data_starts(data)
         self.assertEqual(starts, [0x08606434, 0x0860643C, 0x08606444])
         pointers = set(range(0x08606434, 0x08606458, 4))
