@@ -2,7 +2,7 @@ Tags: #actors #animation
 
 # Actor graphics and basic states (08021EA8-08024F2C)
 
-Merged into `src/bosses/count/actor_graphics_and_basic_states.c` (82 functions: 70 matched,
+Merged into `src/bosses/count/count_controller.c` (82 functions: 70 matched,
 12 `INCLUDE_ASM`). Reuses `struct StateActor` (`include/npc/story_character/state_actor.h`), the
 same object as `081D...`'s state-table actors (confirmed: `SceneNpc_*` and
 `SceneCharacter_*`/`MessageActor_*` in `src/npc/story_character/message_actor_08612344.c` still
