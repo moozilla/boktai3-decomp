@@ -1,7 +1,7 @@
 #include "monsters/sword/sword_task.h"
 #include "global.h"
 void Sword_UpdateThrustDelay(struct SwordComponent *);
-void ActorPhase_AccelerateTurn(struct SwordComponent *p)
+void Sword_AccelerateTurn(struct SwordComponent *p)
 {
     struct SwordTask *parent = p->motion.parent;
     s32 i;

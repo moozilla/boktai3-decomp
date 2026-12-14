@@ -4,7 +4,7 @@ void Sound_PlaySong(u32);
 void SparkParticle_Spawn(const void *, s32, const void *, s32, s32, s32, s32, s32);
 u8 Sprite_BlinkUntilExpired(void *, u32, s32, s32);
 
-void TargetMotion_UpdateFlashingExit(struct SwordComponent *component)
+void Sword_UpdateFlashingExit(struct SwordComponent *component)
 {
     struct SwordTask *parent = component->motion.parent;
     struct ContactPosition position, size;

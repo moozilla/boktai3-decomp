@@ -1,8 +1,8 @@
-#include "monsters/ivy/phase_object.h"
+#include "monsters/sword/phase_object.h"
 
-void ChildGroup_UpdateTrailingMembers(struct PhaseObject *);
-void PhaseObject_GrowCountdown(struct PhaseObject *);
-void PhaseObject_TickCountdown(struct PhaseObject *p)
+void Sword_UpdateTrailingMembers(struct PhaseObject *);
+void Sword_GrowCountdown(struct PhaseObject *);
+void Sword_TickCountdown(struct PhaseObject *p)
 {
     s32 i;
 
@@ -11,12 +11,12 @@ void PhaseObject_TickCountdown(struct PhaseObject *p)
             void (*next)(struct PhaseObject *);
 
             p->turnSpeed = -p->turnSpeed;
-            PhaseObject_EnterMode(p, 1, 2);
-            p->update = ChildGroup_UpdateTrailingMembers;
+            PhaseObject_EnterMode(p, 1, SWORD_MODE_APPROACH);
+            p->update = Sword_UpdateTrailingMembers;
             for (i = 0; i < 4; i++) {
                 p->entries[i].flags |= 1;
                 /* assigned inside the loop: the ROM loads it between the loop invariants */
-                next = PhaseObject_GrowCountdown;
+                next = Sword_GrowCountdown;
                 p->memberCollidersA[i].flags |= 4;
                 p->memberCollidersB[i].flags |= 4;
             }

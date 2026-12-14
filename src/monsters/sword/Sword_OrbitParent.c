@@ -6,7 +6,7 @@ s32 Div(s32, s32);
 void Sword_UpdateWaveAttack(struct SwordComponent *);
 void Sword_UpdateThrustAttack(struct SwordComponent *);
 void Sword_UpdateSpinningLungeAttack(struct SwordComponent *);
-void ActorPhase_OrbitParent(struct SwordComponent *p)
+void Sword_OrbitParent(struct SwordComponent *p)
 {
     struct SwordTask *parent = p->motion.parent;
     p->motion.orbitAngle += p->motion.orbitDirection;

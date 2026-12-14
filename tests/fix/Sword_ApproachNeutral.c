@@ -22,9 +22,9 @@ struct PhaseActor {
 };
 extern u32 gRandomIndex;
 extern const u16 gRandomTable[];
-void Ivy_BeginChildPulse(void);
-void IvyChild_UpdateAfterBob(void);
-void ActorPhase_ApproachNeutral(struct PhaseActor *p)
+void Sword_BeginChildPulse(void);
+void Sword_UpdateAfterBob(void);
+void Sword_ApproachNeutral(struct PhaseActor *p)
 {
     s32 phase = p->phase;
     if (phase > 64) {
@@ -38,7 +38,7 @@ void ActorPhase_ApproachNeutral(struct PhaseActor *p)
         u32 random;
         u16 one;
         u32 offset;
-        p->update16C = Ivy_BeginChildPulse;
+        p->update16C = Sword_BeginChildPulse;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         offset = gRandomIndex * 2;
         random = *(const u16 *)(offset + (u32)gRandomTable);
@@ -51,6 +51,6 @@ void ActorPhase_ApproachNeutral(struct PhaseActor *p)
         p->field11E = one;
         p->field11F = one;
         p->flags119 = one | p->flags119;
-        p->update164 = IvyChild_UpdateAfterBob;
+        p->update164 = Sword_UpdateAfterBob;
     }
 }

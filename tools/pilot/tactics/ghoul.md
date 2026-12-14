@@ -13,7 +13,7 @@ opening also connected but left enough time for the disc to take 14 life.
 `Ghoul_UpdateAimedDiscThrow` starts the directional throw animation when
 prepared. At animation index 5 and elapsed 0 it captures the target for the
 throw or selects a forward-cell fallback if the bearing has moved too far.
-`Ghoul_UpdateDyingState` begins the defeat sequence. The initial sort of
+`Ghoul_UpdateDowned` begins the defeat sequence. The initial sort of
 turning in the verified run is shown as `SceneActorReaction_PlayAnimationBUntilComplete`
 in the observation and changes to the aimed throw during the first hit.
 The fixed combination in the segment replays one authored attempt. A

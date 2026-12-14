@@ -1,11 +1,11 @@
-#include "monsters/ivy/phase_object.h"
+#include "monsters/sword/phase_object.h"
 
 s32 Div(s32, s32);
 
-void ChildGroup_UpdateAlternatingCallbacks(struct PhaseObject *);
-void PhaseObject_UpdateEntryScatter(struct PhaseObject *);
+void Sword_UpdateAlternatingCallbacks(struct PhaseObject *);
+void Sword_UpdateEntryScatter(struct PhaseObject *);
 // confidence=low: interpolates the four entries toward the shared target before enabling them.
-void PhaseObject_ConvergeEntries(struct PhaseObject *p)
+void Sword_ConvergeEntries(struct PhaseObject *p)
 {
     s32 i;
 
@@ -28,8 +28,8 @@ void PhaseObject_ConvergeEntries(struct PhaseObject *p)
         p->drawableFlags &= ~1;
         p->colliderA.flags &= ~4;
         p->colliderB.flags &= ~4;
-        PhaseObject_EnterMode(p, 1, 5);
-        p->update = ChildGroup_UpdateAlternatingCallbacks;
-        p->scatterTransition = PhaseObject_UpdateEntryScatter;
+        PhaseObject_EnterMode(p, 1, SWORD_MODE_ATTACK);
+        p->update = Sword_UpdateAlternatingCallbacks;
+        p->scatterTransition = Sword_UpdateEntryScatter;
     }
 }

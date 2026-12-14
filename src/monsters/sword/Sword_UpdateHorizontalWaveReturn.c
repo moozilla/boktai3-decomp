@@ -2,7 +2,7 @@
 
 extern s16 gSineTable[];
 s32 Div(s32, s32);
-void IvyChild_UpdateAfterBob(struct SwordComponent *);
+void Sword_UpdateAfterBob(struct SwordComponent *);
 void Sword_UpdateHorizontalWaveReturn(struct SwordComponent *component)
 {
     s32 wave;
@@ -20,6 +20,6 @@ void Sword_UpdateHorizontalWaveReturn(struct SwordComponent *component)
     if (component->motion.timer == 0) {
         component->sprite.attribute = 128;
         SwordComponent_SetAction(component, 1, 1);
-        component->motion.update = IvyChild_UpdateAfterBob;
+        component->motion.update = Sword_UpdateAfterBob;
     }
 }

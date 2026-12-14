@@ -2,7 +2,7 @@
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "engine/engine_globals.h"
-#include "monsters/ivy/phase_object.h"
+#include "monsters/sword/phase_object.h"
 #include "ui/hud/damage_number_display.h"
 #include "ui/pause/scene_hud_display.h"
 #include "monsters/scene_actor_init_primitives.h"
@@ -11,19 +11,19 @@
 s32 Callback_InvokeActor(void *, void *);
 
 struct SwordGroup;
-void ChildGroup_LaunchNextInactiveMember(struct SwordGroup *);
+void Sword_LaunchNextInactiveMember(struct SwordGroup *);
 
-/* Twin of ColorPulse_BeginNearApproach: after two approaches, restart the
-   timer and hand over to ChildGroup_LaunchNextInactiveMember. */
+/* Twin of Sword_BeginNearApproach: after two approaches, restart the
+   timer and hand over to Sword_LaunchNextInactiveMember. */
 
-void ChildGroup_AdvanceLaunchCycle(struct PhaseObject *p)
+void Sword_AdvanceLaunchCycle(struct PhaseObject *p)
 {
     if (p->phaseUpdate && (u8)Callback_InvokeActor(p, p->phaseUpdate))
         p->actionCompletions++;
     if (p->actionCompletions > 1) {
         p->actionCompletions = 0;
         p->launchDelay = p->launchInterval;
-        p->launchUpdate = ChildGroup_LaunchNextInactiveMember;
+        p->launchUpdate = Sword_LaunchNextInactiveMember;
     }
 }
 
@@ -54,7 +54,7 @@ struct SwordGroup {
 
 void Sword_BeginRestOrbit(void);
 
-void ChildGroup_WaitForInactiveMembers(struct SwordGroup *);
+void Sword_WaitForInactiveMembers(struct SwordGroup *);
 
 // confidence=low: launches the next resting sword every launchDelay frames; once all are out,
 
@@ -67,7 +67,7 @@ static inline void SwordChild_Activate(struct SwordChild *child, u8 active)
     child->mode.flags = active | child->mode.flags;
 }
 
-void ChildGroup_LaunchNextInactiveMember(struct SwordGroup *p)
+void Sword_LaunchNextInactiveMember(struct SwordGroup *p)
 {
     s32 i;
     u32 stride;
@@ -96,12 +96,12 @@ void ChildGroup_LaunchNextInactiveMember(struct SwordGroup *p)
         }
     }
 
-    p->callback = ChildGroup_WaitForInactiveMembers;
+    p->callback = Sword_WaitForInactiveMembers;
 }
 
-void ChildGroup_BeginInactiveState(struct PhaseObject *);
+void Sword_BeginInactiveState(struct PhaseObject *);
 
-void ChildGroup_WaitForInactiveMembers(struct SwordGroup *p)
+void Sword_WaitForInactiveMembers(struct SwordGroup *p)
 {
     s32 active = 0;
     s32 i;
@@ -111,11 +111,11 @@ void ChildGroup_WaitForInactiveMembers(struct SwordGroup *p)
             active++;
     }
     if (active == 0) {
-        PhaseObject_EnterMode((struct PhaseObject *)p, 1, 1);
-        p->update = ChildGroup_BeginInactiveState;
+        PhaseObject_EnterMode((struct PhaseObject *)p, 1, SWORD_MODE_INACTIVE);
+        p->update = Sword_BeginInactiveState;
     } else if (active < p->count) {
         if (++p->timer <= 7)
-            p->callback = ChildGroup_WaitForInactiveMembers;
+            p->callback = Sword_WaitForInactiveMembers;
     }
 }
 
@@ -138,7 +138,7 @@ struct DamageChildGroup {
     s16 fieldD86;
 };
 
-void ChildGroup_ShowDamageNumber(struct DamageChildGroup *p, u32 flags, s32 mode)
+void Sword_ShowDamageNumber(struct DamageChildGroup *p, u32 flags, s32 mode)
 {
     struct ContactPosition offset;
     SceneHud_SetTimedState(p->fieldD7C, p->field7E, p->fieldD5C, p->fieldD5E, (flags >> 2) & 1,
@@ -157,7 +157,7 @@ struct IvyPaletteBuffers {
     u16 *sourcePalette;
 };
 
-void Ivy_InitPaletteBuffers(struct IvyPaletteBuffers *p)
+void Sword_InitPaletteBuffers(struct IvyPaletteBuffers *p)
 {
     s32 i;
     const u16 *palette = p->sourcePalette;
@@ -167,7 +167,7 @@ void Ivy_InitPaletteBuffers(struct IvyPaletteBuffers *p)
     }
 }
 
-void Ivy_SetSegmentFlags(struct PhaseObject *p, u32 v)
+void Sword_SetSegmentFlags(struct PhaseObject *p, u32 v)
 {
     s32 i;
 
@@ -175,7 +175,7 @@ void Ivy_SetSegmentFlags(struct PhaseObject *p, u32 v)
         p->segments[i].property = v;
 }
 
-void Ivy_SetSegmentProperties(struct PhaseObject *object, u32 b, s32 a)
+void Sword_SetSegmentProperties(struct PhaseObject *object, u32 b, s32 a)
 {
     s32 i;
 
@@ -187,7 +187,7 @@ void Ivy_SetSegmentProperties(struct PhaseObject *object, u32 b, s32 a)
 
 s32 Script_GetValue(void);
 
-void ChildGroup_ReadScriptParameters(struct PhaseObject *p)
+void Sword_ReadChildScriptParameters(struct PhaseObject *p)
 {
     if (Script_SeekToKeyword('P')) {
         p->launchInterval = MonsterInit_ReadWord(60);
@@ -202,11 +202,11 @@ void ChildGroup_ReadScriptParameters(struct PhaseObject *p)
     }
 }
 
-void ChildGroup_UpdateTransitionJitter(struct PhaseObject *);
+void Sword_UpdateTransitionJitter(struct PhaseObject *);
 
-void ChildGroup_UpdateLandingState(struct PhaseObject *);
+void Sword_UpdateLandingState(struct PhaseObject *);
 
-s32 ChildGroup_ProcessEvent(struct ContactCollider *collider, s32 kind, s32 damage)
+s32 Sword_ProcessChildEvent(struct ContactCollider *collider, s32 kind, s32 damage)
 {
     struct PhaseObject *p = collider->owner;
     if (!p || p->health <= 0)
@@ -229,41 +229,41 @@ s32 ChildGroup_ProcessEvent(struct ContactCollider *collider, s32 kind, s32 dama
                 p->hitResponseD68 = 0;
                 p->hitResponseD64 = 0;
                 p->hitResponseD60 = 0;
-                p->update = ChildGroup_UpdateTransitionJitter;
-                PhaseObject_EnterMode(p, 1, 7);
+                p->update = Sword_UpdateTransitionJitter;
+                PhaseObject_EnterMode(p, 1, SWORD_MODE_JITTER);
             }
             break;
         case 1:
             p->actionCompletions = 0;
-            p->update = ChildGroup_UpdateLandingState;
+            p->update = Sword_UpdateLandingState;
             p->position = p->previousPosition;
-            PhaseObject_EnterMode(p, 1, 4);
+            PhaseObject_EnterMode(p, 1, SWORD_MODE_LAND);
             break;
     }
     return 1;
 }
 
-void ColorPulse_UnpackColor();
+void Sword_UnpackColor();
 
-void Ivy_UpdateBobbing();
+void Sword_UpdateBobbing();
 
-void Ivy_WaitForPrimaryActionCompletion();
+void Sword_WaitForPrimaryActionCompletion();
 
-void ChildGroup_UpdateTimedOscillation(struct PhaseObject *p)
+void Sword_UpdateTimedOscillation(struct PhaseObject *p)
 {
     if (PhaseObject_TakeEntry(p, 1)) {
         p->scatterDelay = 150;
-        p->phaseUpdate = ColorPulse_UnpackColor;
+        p->phaseUpdate = Sword_UnpackColor;
     }
-    Ivy_UpdateBobbing(p);
+    Sword_UpdateBobbing(p);
     if (--p->scatterDelay == 0) {
-        PhaseObject_EnterMode(p, 1, 4);
-        p->update = ChildGroup_UpdateLandingState;
-        p->transition = Ivy_WaitForPrimaryActionCompletion;
+        PhaseObject_EnterMode(p, 1, SWORD_MODE_LAND);
+        p->update = Sword_UpdateLandingState;
+        p->transition = Sword_WaitForPrimaryActionCompletion;
     }
 }
 
-void Ivy_InitColorTransition();
+void Sword_InitColorTransition();
 
 static inline u32 ChildGroup_RandomValue(void)
 {
@@ -272,7 +272,7 @@ static inline u32 ChildGroup_RandomValue(void)
     return table[gRandomIndex];
 }
 
-void ChildGroup_UpdateTransitionJitter(struct PhaseObject *p)
+void Sword_UpdateTransitionJitter(struct PhaseObject *p)
 {
     s32 i;
 
@@ -295,7 +295,7 @@ void ChildGroup_UpdateTransitionJitter(struct PhaseObject *p)
         p->turnSpeed = 0;
         p->turnFrames = 0;
         p->previousPosition = p->position;
-        p->phaseUpdate = Ivy_InitColorTransition;
+        p->phaseUpdate = Sword_InitColorTransition;
         p->actionCompletions = 0;
     }
     if (p->hitFrames > 0) {
@@ -310,35 +310,35 @@ void ChildGroup_UpdateTransitionJitter(struct PhaseObject *p)
     }
 }
 
-void Ivy_WaitForRetarget(struct PhaseObject *);
+void Sword_WaitForRetarget(struct PhaseObject *);
 
-void ChildGroup_BeginInactiveState(struct PhaseObject *p)
+void Sword_BeginInactiveState(struct PhaseObject *p)
 {
     if (PhaseObject_TakeEntry(p, 1)) {
         p->scatterDelay = 100;
-        p->retarget = Ivy_WaitForRetarget;
-        p->phaseUpdate = ColorPulse_UnpackColor;
+        p->retarget = Sword_WaitForRetarget;
+        p->phaseUpdate = Sword_UnpackColor;
     }
-    Ivy_UpdateBobbing(p);
+    Sword_UpdateBobbing(p);
     if (p->retarget)
         Callback_InvokeActor(p, p->retarget);
 }
 
-void ChildGroup_UpdateTrailingMembers(struct PhaseObject *);
+void Sword_UpdateTrailingMembers(struct PhaseObject *);
 
 /* After 30 frames, queue the trailing state. */
 
-void ChildGroup_WaitForTrailingMembers(struct PhaseObject *p)
+void Sword_WaitForTrailingMembers(struct PhaseObject *p)
 {
     if ((s32)p->frame > 30) {
-        p->update = ChildGroup_UpdateTrailingMembers;
+        p->update = Sword_UpdateTrailingMembers;
         PhaseObject_SetFlags(1, p);
     }
 }
 
 void Sound_PlaySong(u32);
 
-void ChildGroup_UpdateTrailingMembers(struct PhaseObject *p)
+void Sword_UpdateTrailingMembers(struct PhaseObject *p)
 {
     s32 i;
     if (PhaseObject_TakeEntry(p, 1)) {
@@ -352,11 +352,11 @@ void ChildGroup_UpdateTrailingMembers(struct PhaseObject *p)
         for (i = 0; i < 4; i++)
             p->entries[i].flags &= ~1;
 
-        p->transition = Ivy_WaitForPrimaryActionCompletion;
+        p->transition = Sword_WaitForPrimaryActionCompletion;
         p->turnFrames = 0;
         p->turnSpeed = 0;
         p->rotationTimer = 0;
-        p->phaseUpdate = Ivy_InitColorTransition;
+        p->phaseUpdate = Sword_InitColorTransition;
         p->actionCompletions = 0;
         Sound_PlaySong(0x16F);
     }
@@ -376,11 +376,11 @@ void ChildGroup_UpdateTrailingMembers(struct PhaseObject *p)
     }
 }
 
-void Ivy_WaitForSecondaryActionCompletion(struct PhaseObject *);
+void Sword_WaitForSecondaryActionCompletion(struct PhaseObject *);
 
 s32 Div(s32, s32);
 
-void ChildGroup_UpdateOrbitingMembers(struct PhaseObject *p)
+void Sword_UpdateOrbitingMembers(struct PhaseObject *p)
 {
     int i;
     if (PhaseObject_TakeEntry(p, 1)) {
@@ -400,12 +400,12 @@ void ChildGroup_UpdateOrbitingMembers(struct PhaseObject *p)
             p->memberCollidersA[i].flags &= ~4;
             p->memberCollidersB[i].flags &= ~4;
         }
-        p->secondaryTransition = Ivy_WaitForSecondaryActionCompletion;
-        p->phaseUpdate = Ivy_InitColorTransition;
+        p->secondaryTransition = Sword_WaitForSecondaryActionCompletion;
+        p->phaseUpdate = Sword_InitColorTransition;
         p->actionCompletions = 0;
         Sound_PlaySong(0x16F);
     }
-    Ivy_UpdateBobbing(p);
+    Sword_UpdateBobbing(p);
     i = 0;
     if (i < p->memberCount) {
         s32 *radius = &p->countdown;
@@ -435,9 +435,9 @@ void ChildGroup_UpdateOrbitingMembers(struct PhaseObject *p)
 
 s32 Terrain_GetHeightAt(void *);
 
-void PhaseObject_QueueScatterAfterActions(struct PhaseObject *);
+void Sword_QueueScatterAfterActions(struct PhaseObject *);
 
-void ChildGroup_UpdateLandingState(struct PhaseObject *p)
+void Sword_UpdateLandingState(struct PhaseObject *p)
 {
     if (PhaseObject_TakeEntry(p, 1)) {
         int i;
@@ -458,8 +458,8 @@ void ChildGroup_UpdateLandingState(struct PhaseObject *p)
         p->offsetZ = 0;
         p->scatterStepX = -7;
         p->scatterStepZ = -7;
-        p->scatterTransition = PhaseObject_QueueScatterAfterActions;
-        p->phaseUpdate = Ivy_InitColorTransition;
+        p->scatterTransition = Sword_QueueScatterAfterActions;
+        p->phaseUpdate = Sword_InitColorTransition;
         p->actionCompletions = 0;
         Sound_PlaySong(0x16F);
     }
@@ -473,7 +473,7 @@ void Sword_UpdateThrustAttack(struct PhaseObject *);
 
 void Sword_UpdateWaveAttack(struct PhaseObject *);
 
-void ChildGroup_UpdateAlternatingCallbacks(struct PhaseObject *p)
+void Sword_UpdateAlternatingCallbacks(struct PhaseObject *p)
 {
     u32 index;
     if (PhaseObject_TakeEntry(p, 1)) {
@@ -481,7 +481,7 @@ void ChildGroup_UpdateAlternatingCallbacks(struct PhaseObject *p)
         index = (gRandomIndex + 1) & 1023;
         gRandomIndex = index;
         p->attackHeading = ((const u16 *)RANDOM_TABLE_ADDR)[index];
-        p->launchUpdate = ChildGroup_AdvanceLaunchCycle;
+        p->launchUpdate = Sword_AdvanceLaunchCycle;
         p->attackFrames = 0;
         switch (p->attackMode) {
             case 0:
@@ -493,7 +493,7 @@ void ChildGroup_UpdateAlternatingCallbacks(struct PhaseObject *p)
         }
         Sound_PlaySong(0x16F);
     }
-    Ivy_UpdateBobbing(p);
+    Sword_UpdateBobbing(p);
     if (p->launchUpdate) {
         Callback_InvokeActor(p, p->launchUpdate);
     }

@@ -3349,8 +3349,8 @@ address	function	category	unit	port_recipes	rom_agreement_through_tick	blocks_ru
 08091E58	Bee_ApplyContactReaction	Monsters	Bee	auto/pilot-continuous,auto/t77	auto/pilot-continuous@430181	8	11	no	yes	yes	play	play
 08091F04	Bee_UpdateTurnAnimation	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	7	7	no	yes	yes	play,port-only,staged-on-both	play
 080921B0	Bee_ResetIdleAnimation	Monsters	Bee						yes	yes		none
-080921D4	Bee_ResetReactionAnimation	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	1	1	no	yes	yes	play,port-only,staged-on-both	play
-080921F8	Bee_UpdateRecoveryAnimation	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	5	5	no	yes	yes	play,port-only,staged-on-both	play
+080921D4	Bee_PlayWindUp	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	1	1	no	yes	yes	play,port-only,staged-on-both	play
+080921F8	Bee_PlayDive	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	5	5	no	yes	yes	play,port-only,staged-on-both	play
 08092240	Bee_UpdateFacingAnimation	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	7	7	no	yes	yes	play,port-only,staged-on-both	play
 080924EC	Bee_UpdateMovementStop	Monsters	Bee	auto/pilot-continuous,auto/t77	auto/pilot-continuous@430181	5	5	no	yes	yes	play	play
 08092670	Bee_UpdateDefeat	Monsters	Bee	auto/pilot-continuous,auto/t77	auto/pilot-continuous@430181	14	15	no	yes	yes	play	play
@@ -3377,16 +3377,16 @@ address	function	category	unit	port_recipes	rom_agreement_through_tick	blocks_ru
 080937D0	Bee_TickActionCooldown	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	2	3	no	yes	yes	play,port-only,staged-on-both	play
 080937E8	Bee_UpdateGroundHeight	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	1	1	no	yes	yes	play,port-only,staged-on-both	play
 080937F4	Bee_UpdateTimersAndContacts	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	1	1	no	yes	yes	play,port-only,staged-on-both	play
-08093810	Bee_FollowWanderRoute	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	25	26	no	yes	yes	play,port-only,staged-on-both	play
-08093D18	SceneActorControl_TickPendingTarget	Monsters	Bee	auto/pilot-continuous,auto/t77	auto/pilot-continuous@430181	6	6	no	yes	yes	play	play
-08093E04	Bee_UpdateReactionPhase	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	6	6	no	yes	yes	play,port-only,staged-on-both	play
-08093EE4	Bee_ApproachSavedPlayerPosition	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	6	6	no	yes	yes	play,port-only,staged-on-both	play
-080940A0	Bee_UpdateWanderPause	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	6	6	no	yes	yes	play,port-only,staged-on-both	play
+08093810	Bee_Wander	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	25	26	no	yes	yes	play,port-only,staged-on-both	play
+08093D18	Bee_HoverBeforeFleeing	Monsters	Bee	auto/pilot-continuous,auto/t77	auto/pilot-continuous@430181	6	6	no	yes	yes	play	play
+08093E04	Bee_WindUpDive	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	6	6	no	yes	yes	play,port-only,staged-on-both	play
+08093EE4	Bee_DiveAtPlayer	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	6	6	no	yes	yes	play,port-only,staged-on-both	play
+080940A0	Bee_RecoilFromDive	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	6	6	no	yes	yes	play,port-only,staged-on-both	play
 080941F4	Bee_FollowAnchorRoute	Monsters	Bee						yes	yes		none
 0809465C	Bee_InitBehaviorHandlers	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	1	1	no	yes	yes	play,port-only,staged-on-both	play
 0809466C	Bee_InitReactionHandlers	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	1	1	no	yes	yes	play,port-only,staged-on-both	play
 0809467C	Bee_OnUpdate	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	1	1	no	yes	yes	play,port-only,staged-on-both	play
-080946B4	Bee_OnPlayerInteraction	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	1	1	no	yes	yes	play,port-only,staged-on-both	play
+080946B4	Bee_Update	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	1	1	no	yes	yes	play,port-only,staged-on-both	play
 080946D0	Bee_Destroy	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	7	10	no	yes	yes	play,port-only,staged-on-both	play
 08094764	Bee_Init	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	22	29	no	yes	yes	play,port-only,staged-on-both	play
 08095540	Bee_Create	Monsters	Bee	actor/E131,auto/pilot-continuous,auto/t77,staged/E131	auto/pilot-continuous@430181	4	5	no	yes	yes	play,port-only,staged-on-both	play
@@ -4206,97 +4206,97 @@ address	function	category	unit	port_recipes	rom_agreement_through_tick	blocks_ru
 080F0B8C	Ivy_Destroy	Monsters	Ivy	auto/b26,auto/pilot-continuous,auto/t77,auto/v26	auto/t77@732877	6	10	no	yes	yes	play,staged-on-both	play
 080F0C20	Ivy_Init	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26,staged/1744	auto/pilot-ancient-tree-ivy-grab@5103	21	28	no	yes	yes	play,port-only,staged-on-both	play
 080F1BD4	Ivy_Create	Monsters	Ivy	actor/1744,auto/b26,auto/pilot-ancient-tree-ivy-grab,auto/pilot-continuous,auto/t77,auto/v26,staged/1744	auto/pilot-ancient-tree-ivy-grab@5103	4	5	no	yes	yes	play,port-only,staged-on-both	play
-080F1C08	Ivy_InitColorTransition	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	1	1	no	yes	yes	play,port-only,staged-on-both	play
-080F1C48	SceneActor_RampColorRed	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play,port-only,staged-on-both	play
-080F1CC4	SceneActor_RampColorRedHigh	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play,port-only,staged-on-both	play
-080F1D44	Ivy_UpdateRedBrightening	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	6	6	no	yes	yes	play,port-only,staged-on-both	play
-080F1E00	SceneActor_LowerColorRedPeak	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play,port-only,staged-on-both	play
-080F1E84	ColorPulse_FadeRed	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play,port-only,staged-on-both	play
-080F1F08	ColorPulse_FinishRedFade	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	4	4	no	yes	yes	play,port-only,staged-on-both	play
-080F1FBC	Ivy_WaitForColorRelease	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-sword-exit,staged/DB8D		3	4	no	yes	yes	play,port-only,staged-on-both	none
-080F1FE8	ColorPulse_UnpackColor	Monsters	Ivy	auto/pilot-pirate-green-key-sword		1	1	no	yes	yes	play	none
-080F2028	Armor_PlacePrimaryCollider	Monsters	Ivy						yes	yes		none
-080F20AC	Armor_UpdateOrbitingColliders	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	9	9	no	yes	yes	play,port-only,staged-on-both	play
-080F2260	Ivy_UpdatePartColliders	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play	play
-080F231C	Ivy_OnDestroy	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit		1	1	no	yes	yes	play	none
-080F2320	ColorPulse_ApplyContact	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	15	18	no	yes	yes	play,port-only,staged-on-both	play
-080F2450	Ivy_InitBobbing	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,staged/DB8D	auto/pilot-pirate-sword-exit@24711	1	1	no	yes	yes	play,port-only,staged-on-both	play
-080F2480	Ivy_UpdateBobbing	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,staged/DB8D	auto/pilot-pirate-sword-exit@24711	5	5	no	yes	yes	play,port-only,staged-on-both	play
-080F24D8	Ivy_UpdateGroundHeight	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	staged/DB8D@2358	3	3	no	yes	yes	play,port-only,staged-on-both	staged-on-both
-080F2508	Ivy_WaitForRetarget	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play	play
-080F2538	Ivy_UpdateAnchorApproach	Monsters	Ivy	auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play	play
-080F26B0	Ivy_WaitForPrimaryActionCompletion	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	7	7	no	yes	yes	play,port-only,staged-on-both	play
-080F2700	ColorPulse_PrepareTargetDash	Scene actors and NPCs	Phase object	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	9	9	no	yes	yes	play,port-only,staged-on-both	play
-080F2858	ColorPulse_AlignTargetHeading	Scene actors and NPCs	Phase object	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,staged/DB8D	auto/pilot-pirate-sword-exit@24711	18	19	no	yes	yes	play,port-only,staged-on-both	play
-080F2960	ColorPulse_BeginNearApproach	Scene actors and NPCs	Phase object	auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	6	6	no	yes	yes	play	play
-080F29C4	Ivy_UpdatePositionTransition	Scene actors and NPCs	Phase object	auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	7	7	no	yes	yes	play	play
-080F2AAC	PhaseObject_TickEntryReset	Scene actors and NPCs	Phase object	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,staged/DB8D	auto/pilot-pirate-sword-exit@24711	14	15	no	yes	yes	play,port-only,staged-on-both	play
-080F2B94	Ivy_WaitForSecondaryActionCompletion	Scene actors and NPCs	Phase object	auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	6	6	no	yes	yes	play	play
-080F2BE4	PhaseObject_GrowCountdown	Scene actors and NPCs	Phase object	auto/pilot-pirate-sword-exit		5	6	no	yes	yes	play	none
-080F2C34	PhaseObject_TickCountdown	Scene actors and NPCs	Phase object						yes	yes		none
-080F2D00	PhaseObject_WaitForActionCompletions	Scene actors and NPCs	Phase object						yes	yes		none
-080F2D50	PhaseObject_ApproachTarget	Scene actors and NPCs	Phase object						yes	yes		none
-080F2E6C	PhaseObject_EndApproachPause	Scene actors and NPCs	Phase object						yes	yes		none
-080F2F24	PhaseObject_QueueScatterAfterActions	Scene actors and NPCs	Phase object	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	6	6	no	yes	yes	play,port-only,staged-on-both	play
-080F2F7C	PhaseObject_UpdateEntryScatter	Scene actors and NPCs	Phase object	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	15	15	no	yes	yes	play,port-only,staged-on-both	play
-080F31AC	PhaseObject_BeginEntryMotion	Scene actors and NPCs	Phase object	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	7	7	no	yes	yes	play,port-only,staged-on-both	play
-080F3230	PhaseObject_ConvergeEntries	Scene actors and NPCs	Phase object	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	14	14	no	yes	yes	play,port-only,staged-on-both	play
-080F33BC	ChildGroup_AdvanceLaunchCycle	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	6	6	no	yes	yes	play,port-only,staged-on-both	play
-080F3420	ChildGroup_LaunchNextInactiveMember	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	13	14	no	yes	yes	play,port-only,staged-on-both	play
-080F34C8	ChildGroup_WaitForInactiveMembers	Scene actors and NPCs	Child group	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	14	14	no	yes	yes	play	play
-080F3560	ChildGroup_ShowDamageNumber	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D		1	1	no	yes	yes	play,port-only,staged-on-both	none
-080F360C	Ivy_InitPaletteBuffers	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	staged/DB8D@2358	5	5	no	yes	yes	play,port-only,staged-on-both	staged-on-both
-080F3638	Ivy_SetSegmentFlags	Scene actors and NPCs	Child group						yes	yes		none
-080F3650	Ivy_SetSegmentProperties	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	staged/DB8D@2358	5	5	no	yes	yes	play,port-only,staged-on-both	staged-on-both
-080F3674	ChildGroup_ReadScriptParameters	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	3	4	no	yes	yes	play,port-only,staged-on-both	play
-080F3728	ChildGroup_ProcessEvent	Scene actors and NPCs	Child group						yes	yes		none
-080F3848	ChildGroup_UpdateTimedOscillation	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,staged/DB8D	auto/pilot-pirate-sword-exit@24711	5	5	no	yes	yes	play,port-only,staged-on-both	play
-080F38E0	ChildGroup_UpdateTransitionJitter	Scene actors and NPCs	Child group						yes	yes		none
-080F3ABC	ChildGroup_BeginInactiveState	Scene actors and NPCs	Child group	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	5	5	no	yes	yes	play	play
-080F3B30	ChildGroup_WaitForTrailingMembers	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play,port-only,staged-on-both	play
-080F3B60	ChildGroup_UpdateTrailingMembers	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	19	19	no	yes	yes	play,port-only,staged-on-both	play
-080F3CC4	ChildGroup_UpdateOrbitingMembers	Scene actors and NPCs	Child group	auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	22	22	no	yes	yes	play	play
-080F3F48	ChildGroup_UpdateLandingState	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	9	9	no	yes	yes	play,port-only,staged-on-both	play
-080F40C8	ChildGroup_UpdateAlternatingCallbacks	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	11	18	no	yes	yes	play,port-only,staged-on-both	play
+080F1C08	Sword_InitColorTransition	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	1	1	no	yes	yes	play,port-only,staged-on-both	play
+080F1C48	Sword_RampColorRed	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play,port-only,staged-on-both	play
+080F1CC4	Sword_RampColorRedHigh	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play,port-only,staged-on-both	play
+080F1D44	Sword_UpdateRedBrightening	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	6	6	no	yes	yes	play,port-only,staged-on-both	play
+080F1E00	Sword_LowerColorRedPeak	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play,port-only,staged-on-both	play
+080F1E84	Sword_FadeRed	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play,port-only,staged-on-both	play
+080F1F08	Sword_FinishRedFade	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	4	4	no	yes	yes	play,port-only,staged-on-both	play
+080F1FBC	Sword_WaitForColorRelease	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-sword-exit,staged/DB8D		3	4	no	yes	yes	play,port-only,staged-on-both	none
+080F1FE8	Sword_UnpackColor	Monsters	Ivy	auto/pilot-pirate-green-key-sword		1	1	no	yes	yes	play	none
+080F2028	Sword_PlacePrimaryCollider	Monsters	Ivy						yes	yes		none
+080F20AC	Sword_UpdateOrbitingColliders	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	9	9	no	yes	yes	play,port-only,staged-on-both	play
+080F2260	Sword_UpdatePartColliders	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play	play
+080F231C	Sword_OnDestroy	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit		1	1	no	yes	yes	play	none
+080F2320	Sword_ApplyContact	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	15	18	no	yes	yes	play,port-only,staged-on-both	play
+080F2450	Sword_InitBobbing	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,staged/DB8D	auto/pilot-pirate-sword-exit@24711	1	1	no	yes	yes	play,port-only,staged-on-both	play
+080F2480	Sword_UpdateBobbing	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,staged/DB8D	auto/pilot-pirate-sword-exit@24711	5	5	no	yes	yes	play,port-only,staged-on-both	play
+080F24D8	Sword_UpdateGroundHeight	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	staged/DB8D@2358	3	3	no	yes	yes	play,port-only,staged-on-both	staged-on-both
+080F2508	Sword_WaitForRetarget	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play	play
+080F2538	Sword_UpdateAnchorApproach	Monsters	Ivy	auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play	play
+080F26B0	Sword_WaitForPrimaryActionCompletion	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	7	7	no	yes	yes	play,port-only,staged-on-both	play
+080F2700	Sword_PrepareTargetDash	Scene actors and NPCs	Phase object	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	9	9	no	yes	yes	play,port-only,staged-on-both	play
+080F2858	Sword_AlignTargetHeading	Scene actors and NPCs	Phase object	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,staged/DB8D	auto/pilot-pirate-sword-exit@24711	18	19	no	yes	yes	play,port-only,staged-on-both	play
+080F2960	Sword_BeginNearApproach	Scene actors and NPCs	Phase object	auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	6	6	no	yes	yes	play	play
+080F29C4	Sword_UpdatePositionTransition	Scene actors and NPCs	Phase object	auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	7	7	no	yes	yes	play	play
+080F2AAC	Sword_TickEntryReset	Scene actors and NPCs	Phase object	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,staged/DB8D	auto/pilot-pirate-sword-exit@24711	14	15	no	yes	yes	play,port-only,staged-on-both	play
+080F2B94	Sword_WaitForSecondaryActionCompletion	Scene actors and NPCs	Phase object	auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	6	6	no	yes	yes	play	play
+080F2BE4	Sword_GrowCountdown	Scene actors and NPCs	Phase object	auto/pilot-pirate-sword-exit		5	6	no	yes	yes	play	none
+080F2C34	Sword_TickCountdown	Scene actors and NPCs	Phase object						yes	yes		none
+080F2D00	Sword_WaitForActionCompletions	Scene actors and NPCs	Phase object						yes	yes		none
+080F2D50	Sword_ApproachTarget	Scene actors and NPCs	Phase object						yes	yes		none
+080F2E6C	Sword_EndApproachPause	Scene actors and NPCs	Phase object						yes	yes		none
+080F2F24	Sword_QueueScatterAfterActions	Scene actors and NPCs	Phase object	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	6	6	no	yes	yes	play,port-only,staged-on-both	play
+080F2F7C	Sword_UpdateEntryScatter	Scene actors and NPCs	Phase object	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	15	15	no	yes	yes	play,port-only,staged-on-both	play
+080F31AC	Sword_BeginEntryMotion	Scene actors and NPCs	Phase object	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	7	7	no	yes	yes	play,port-only,staged-on-both	play
+080F3230	Sword_ConvergeEntries	Scene actors and NPCs	Phase object	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	14	14	no	yes	yes	play,port-only,staged-on-both	play
+080F33BC	Sword_AdvanceLaunchCycle	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	6	6	no	yes	yes	play,port-only,staged-on-both	play
+080F3420	Sword_LaunchNextInactiveMember	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	13	14	no	yes	yes	play,port-only,staged-on-both	play
+080F34C8	Sword_WaitForInactiveMembers	Scene actors and NPCs	Child group	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	14	14	no	yes	yes	play	play
+080F3560	Sword_ShowDamageNumber	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D		1	1	no	yes	yes	play,port-only,staged-on-both	none
+080F360C	Sword_InitPaletteBuffers	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	staged/DB8D@2358	5	5	no	yes	yes	play,port-only,staged-on-both	staged-on-both
+080F3638	Sword_SetSegmentFlags	Scene actors and NPCs	Child group						yes	yes		none
+080F3650	Sword_SetSegmentProperties	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	staged/DB8D@2358	5	5	no	yes	yes	play,port-only,staged-on-both	staged-on-both
+080F3674	Sword_ReadChildScriptParameters	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	3	4	no	yes	yes	play,port-only,staged-on-both	play
+080F3728	Sword_ProcessChildEvent	Scene actors and NPCs	Child group						yes	yes		none
+080F3848	Sword_UpdateTimedOscillation	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,staged/DB8D	auto/pilot-pirate-sword-exit@24711	5	5	no	yes	yes	play,port-only,staged-on-both	play
+080F38E0	Sword_UpdateTransitionJitter	Scene actors and NPCs	Child group						yes	yes		none
+080F3ABC	Sword_BeginInactiveState	Scene actors and NPCs	Child group	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	5	5	no	yes	yes	play	play
+080F3B30	Sword_WaitForTrailingMembers	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play,port-only,staged-on-both	play
+080F3B60	Sword_UpdateTrailingMembers	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	19	19	no	yes	yes	play,port-only,staged-on-both	play
+080F3CC4	Sword_UpdateOrbitingMembers	Scene actors and NPCs	Child group	auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	22	22	no	yes	yes	play	play
+080F3F48	Sword_UpdateLandingState	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	9	9	no	yes	yes	play,port-only,staged-on-both	play
+080F40C8	Sword_UpdateAlternatingCallbacks	Scene actors and NPCs	Child group	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	11	18	no	yes	yes	play,port-only,staged-on-both	play
 080F421C	Sword_UpdateDefeatBurst	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D	auto/pilot-pirate-sword-exit@24711	30	31	no	yes	yes	play,port-only,staged-on-both	play
-080F469C	Ivy_OnUpdateIdle	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D		1	1	no	yes	yes	play,port-only,staged-on-both	none
-080F46A0	Ivy_UpdateActions	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	5	5	no	yes	yes	play,port-only,staged-on-both	play
-080F46D8	Ivy_DispatchState	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play,port-only,staged-on-both	play
-080F4704	Ivy_OnChildDestroy	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit		1	1	no	yes	yes	play	none
-080F4708	Ivy_OnChildContact	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	25	36	no	yes	yes	play	play
-080F49BC	Ivy_UpdateChildBobbing	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	5	5	no	yes	yes	play	play
-080F4A0C	Ivy_BeginChildPulse	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	1	1	no	yes	yes	play	play
-080F4A4C	Ivy_ApproachChildBlend	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	11	11	no	yes	yes	play	play
-080F4AB4	ActorPhase_ApproachNeutral	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	7	7	no	yes	yes	play	play
-080F4B54	Ivy_BeginChildRandomDelay	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	1	1	no	yes	yes	play	play
-080F4B94	ActorPhase_OrbitParent	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	11	13	no	yes	yes	play	play
+080F469C	Sword_OnUpdateIdle	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,staged/DB8D		1	1	no	yes	yes	play,port-only,staged-on-both	none
+080F46A0	Sword_UpdateActions	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	5	5	no	yes	yes	play,port-only,staged-on-both	play
+080F46D8	Sword_DispatchState	Monsters	Ivy	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play,port-only,staged-on-both	play
+080F4704	Sword_OnChildDestroy	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit		1	1	no	yes	yes	play	none
+080F4708	Sword_OnChildContact	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	25	36	no	yes	yes	play	play
+080F49BC	Sword_UpdateChildBobbing	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	5	5	no	yes	yes	play	play
+080F4A0C	Sword_BeginChildPulse	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	1	1	no	yes	yes	play	play
+080F4A4C	Sword_ApproachChildBlend	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	11	11	no	yes	yes	play	play
+080F4AB4	Sword_ApproachNeutral	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	7	7	no	yes	yes	play	play
+080F4B54	Sword_BeginChildRandomDelay	Monsters	Ivy	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	1	1	no	yes	yes	play	play
+080F4B94	Sword_OrbitParent	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	11	13	no	yes	yes	play	play
 080F4CC4	Sword_InitWaveAttack	Monsters	Sword						yes	yes		none
-080F4CFC	ActorPhase_BeginLunge	Monsters	Sword						yes	yes		none
+080F4CFC	Sword_BeginLunge	Monsters	Sword						yes	yes		none
 080F4E30	Sword_UpdateHorizontalWaveFlight	Monsters	Sword						yes	yes		none
 080F4EEC	Sword_UpdateDepthWaveFlight	Monsters	Sword						yes	yes		none
 080F4FA8	Sword_UpdateHorizontalWaveReturn	Monsters	Sword						yes	yes		none
 080F508C	Sword_UpdateDepthWaveReturn	Monsters	Sword						yes	yes		none
 080F5170	Sword_DecelerateReturn	Monsters	Sword						yes	yes		none
 080F52C0	Sword_BeginTargetOrbit	Monsters	Sword						yes	yes		none
-080F542C	ActorPhase_AccelerateTurn	Monsters	Sword						yes	yes		none
+080F542C	Sword_AccelerateTurn	Monsters	Sword						yes	yes		none
 080F54D4	Sword_UpdateThrustDelay	Monsters	Sword						yes	yes		none
 080F5504	Sword_UpdateThrustExtension	Monsters	Sword						yes	yes		none
 080F558C	Sword_UpdateThrustRetraction	Monsters	Sword						yes	yes		none
 080F5620	Sword_AccelerateReturnTurn	Monsters	Sword						yes	yes		none
-080F56D8	ActorPhase_DampMovement	Monsters	Sword						yes	yes		none
+080F56D8	Sword_DampMovement	Monsters	Sword						yes	yes		none
 080F57E8	Sword_InitSpinningLunge	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	1	1	no	yes	yes	play	play
 080F5964	Sword_UpdateLungeSpinup	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	8	9	no	yes	yes	play	play
 080F59E0	Sword_UpdateSpinningLunge	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play	play
-080F5B68	TargetMotion_AdvanceFollowSegment	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play	play
+080F5B68	Sword_AdvanceFollowSegment	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play	play
 080F5C9C	Sword_DampTargetReturn	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	6	6	no	yes	yes	play	play
 080F5E74	Sword_UpdateComponentPaletteRestore	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	3	3	no	yes	yes	play	play
 080F5EBC	Sword_SetTrajectoryFromCurrentPosition	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit		1	1	no	yes	yes	play	none
 080F5F24	Sword_BeginRestOrbit	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	5	5	no	yes	yes	play	play
-080F60B8	IvyChild_UpdateAfterBob	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	5	5	no	yes	yes	play	play
+080F60B8	Sword_UpdateAfterBob	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	5	5	no	yes	yes	play	play
 080F6118	Sword_UpdateWaveAttack	Monsters	Sword						yes	yes		none
 080F6170	Sword_UpdateThrustAttack	Monsters	Sword						yes	yes		none
 080F61C8	Sword_UpdateSpinningLungeAttack	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	5	5	no	yes	yes	play	play
-080F6220	TargetMotion_UpdateFlashingExit	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	8	8	no	yes	yes	play	play
+080F6220	Sword_UpdateFlashingExit	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	8	8	no	yes	yes	play	play
 080F636C	Sword_UpdateInactiveComponent	Monsters	Sword	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	staged/DB8D@2358	1	1	no	yes	yes	play,port-only,staged-on-both	staged-on-both
 080F6370	Sword_UpdateComponentControl	Monsters	Sword	auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit	auto/pilot-pirate-sword-exit@24711	9	9	no	yes	yes	play	play
 080F63C4	Sword_UpdateComponents	Monsters	Sword	actor/DB8D,auto/pilot-pirate-green-key-sword,auto/pilot-pirate-sword-exit,auto/pirate-island-sword,auto/staged-field-object-destroys,staged/DB8D	auto/pilot-pirate-sword-exit@24711	5	5	no	yes	yes	play,port-only,staged-on-both	play

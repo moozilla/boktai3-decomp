@@ -8,7 +8,7 @@
 
 extern s16 gSineTable[];
 s32 Div(s32, s32);
-void Ivy_BeginChildPulse(struct SwordComponent *);
+void Sword_BeginChildPulse(struct SwordComponent *);
 
 // confidence=low: positions components around their parent; the resting-state role is tentative.
 void Sword_BeginRestOrbit(struct SwordComponent *component)
@@ -36,7 +36,7 @@ void Sword_BeginRestOrbit(struct SwordComponent *component)
         component->attack.flags &= ~4;
         component->body.contactFlags = 16;
         component->attack.contactFlags = 16;
-        component->motion.restUpdate = Ivy_BeginChildPulse;
+        component->motion.restUpdate = Sword_BeginChildPulse;
     }
     if (component->motion.restUpdate)
         Callback_InvokeActor(component, component->motion.restUpdate);

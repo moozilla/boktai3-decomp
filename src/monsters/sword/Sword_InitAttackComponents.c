@@ -9,8 +9,8 @@ static inline s32 ReadArgument(void)
 {
     return Script_GetPc() ? Script_GetValue() : 0;
 }
-void Ivy_OnChildDestroy(void);
-void Ivy_OnChildContact(void);
+void Sword_OnChildDestroy(void);
+void Sword_OnChildContact(void);
 
 void Sword_InitAttackComponents(struct SwordTask *sword)
 {
@@ -79,7 +79,7 @@ void Sword_InitAttackComponents(struct SwordTask *sword)
         child->motion.timer = 0;
         collider = &child->attack;
         Collider_Init(collider, 0, 0x2001, 0, 16, &size, &offset);
-        Collider_SetCallback(collider, Ivy_OnChildDestroy, child);
+        Collider_SetCallback(collider, Sword_OnChildDestroy, child);
         Collider_Refresh(collider);
         Collider_SetAttackProperties(collider, sword->attackD20, sword->attackD22, 0x2000,
                                      sword->attackD24, sword->attackD26);
@@ -87,7 +87,7 @@ void Sword_InitAttackComponents(struct SwordTask *sword)
         collider = &child->body;
         Collider_Init(collider, 0, 0x5009, 0, 16, &size, &offset);
         Collider_SetBodyProperties(collider, sword->bodyD16, sword->bodyD1C, sword->bodyD1E);
-        Collider_SetCallback(collider, Ivy_OnChildContact, child);
+        Collider_SetCallback(collider, Sword_OnChildContact, child);
         Collider_Refresh(collider);
         child->body.flags |= 4;
     }

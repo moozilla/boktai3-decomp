@@ -1,3 +1,4 @@
+#include "monsters/ghoul_states.h"
 #include "engine/word_flags.h"
 #include "scene/actor/scene_actor_drawable_flags.h"
 #include "global.h"

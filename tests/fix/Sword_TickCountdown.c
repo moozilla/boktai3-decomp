@@ -33,9 +33,9 @@ struct PhaseObject {
     u8 padCE0[0xd80 - 0xce0];
     u32 frame;
 };
-void ChildGroup_UpdateTrailingMembers(struct PhaseObject *);
+void Sword_UpdateTrailingMembers(struct PhaseObject *);
 void sub_080F2BE4(struct PhaseObject *);
-void PhaseObject_TickCountdown(struct PhaseObject *p)
+void Sword_TickCountdown(struct PhaseObject *p)
 {
     s32 i;
     if (!(p->frame & 3)) {
@@ -53,7 +53,7 @@ void PhaseObject_TickCountdown(struct PhaseObject *p)
                 one |= *q;
                 *q = one;
             }
-            p->update = ChildGroup_UpdateTrailingMembers;
+            p->update = Sword_UpdateTrailingMembers;
             callback = sub_080F2BE4;
             for (i = 0; i <= 3; i++) {
                 p->entries[i].flags |= 1;

@@ -3349,8 +3349,8 @@ addr,name,mode,confidence,source,notes
 08091E58,Bee_ApplyContactReaction,thumb,low,src-alias,Forwards body contact reaction and randomizes its power with a floor of 20.
 08091F04,Bee_UpdateTurnAnimation,thumb,low,src-alias,
 080921B0,Bee_ResetIdleAnimation,thumb,low,src-alias,Animation callback clearing the transition flag and selecting directional entry 0; idle role is tentative
-080921D4,Bee_ResetReactionAnimation,thumb,low,src-alias,State animation callback clearing the transition flag and selecting directional entry 14; reaction role is tentative
-080921F8,Bee_UpdateRecoveryAnimation,thumb,low,src-alias,Tentative recovery animation callback selects directional entry 5 on entry and marks completion
+080921D4,Bee_PlayWindUp,thumb,low,src-alias,control 0x25: animation 14 (the wind-up before the dive)
+080921F8,Bee_PlayDive,thumb,low,src-alias,control 0x26: animation 5; the dive ends with it (stepDone)
 08092240,Bee_UpdateFacingAnimation,thumb,low,src-alias,
 080924EC,Bee_UpdateMovementStop,thumb,low,src-alias,
 08092670,Bee_UpdateDefeat,thumb,low,src-alias,
@@ -3377,16 +3377,16 @@ addr,name,mode,confidence,source,notes
 080937D0,Bee_TickActionCooldown,thumb,low,src-alias,Decrements the saturating action cooldown byte at actor offset 0x42B
 080937E8,Bee_UpdateGroundHeight,thumb,low,src-alias,Wraps the Bee ground-height adjustment routine and returns success
 080937F4,Bee_UpdateTimersAndContacts,thumb,low,src-alias,Updates both cooldowns and the intervening contact-related state
-08093810,Bee_FollowWanderRoute,thumb,low,src-alias,
-08093D18,SceneActorControl_TickPendingTarget,thumb,low,src-alias,
-08093E04,Bee_UpdateReactionPhase,thumb,low,src-alias,
-08093EE4,Bee_ApproachSavedPlayerPosition,thumb,low,src-alias,
-080940A0,Bee_UpdateWanderPause,thumb,low,src-alias,
+08093810,Bee_Wander,thumb,low,src-alias,behavior 0 (measured): flies a nine-point curve in a random direction; once the player is detected; the wind-up (2); or the hover (1) while behaviorCooldown runs; route flag 8 makes the next curve point away from the player
+08093D18,Bee_HoverBeforeFleeing,thumb,low,src-alias,behavior 1 (measured; 32 frames): hovers facing the player for 30 frames; then wanders with route flag 8 (away) and routeCooldown 60
+08093E04,Bee_WindUpDive,thumb,low,src-alias,behavior 2 (measured; 48 frames under control 0x25): animation 14 for 40 frames; then the dive (3)
+08093EE4,Bee_DiveAtPlayer,thumb,low,src-alias,behavior 3 (measured; 9 frames under control 0x26): sound 0x3C8; flies at the player's position at speed 24 until animation 5 ends; then the recoil (4); arms behaviorCooldown
+080940A0,Bee_RecoilFromDive,thumb,low,src-alias,behavior 4 (measured; 31 frames under control 0x27): drifts back away from the player for 30 frames; then wanders
 080941F4,Bee_FollowAnchorRoute,thumb,low,src-alias,Follows a nine-point curve toward an anchor and retargets at its end.
 0809465C,Bee_InitBehaviorHandlers,thumb,low,src-alias,Installs the Bee behavior state handler table at actor offset 0x28C
 0809466C,Bee_InitReactionHandlers,thumb,low,src-alias,Tentatively installs the shared reaction handler table with a Bee-specific final handler
 0809467C,Bee_OnUpdate,thumb,low,src-alias,Actor update callback adjusts height then dispatches behavior and updates shared state and timers
-080946B4,Bee_OnPlayerInteraction,thumb,low,src-alias,Tentative interaction callback assigns the player as target and invokes shared interaction handling
+080946B4,Bee_Update,thumb,low,src-alias,the registry update (RoomActor.update): tracks the player and runs the active callbacks
 080946D0,Bee_Destroy,thumb,low,src-alias,Destructor callback releases graphics and auxiliary resources then removes colliders and registry membership
 08094764,Bee_Init,thumb,high,gcl-name,name from GCL key E131 ビー (Bee); loader called by Bee_Create
 08095540,Bee_Create,thumb,high,gcl-name,name from GCL key E131 ビー (Bee); registry callback
@@ -4206,97 +4206,97 @@ addr,name,mode,confidence,source,notes
 080F0B8C,Ivy_Destroy,thumb,low,src-alias,Destructor callback releases drawable resources and removes collision and registry entries
 080F0C20,Ivy_Init,thumb,low,src-alias,Ivy initializer: installs its callback table and state handlers; loader called by its Create function
 080F1BD4,Ivy_Create,thumb,medium,gcl-behavior,"registry 1744, enemy kind 50; proc 3278 places 'ivy as destroyed remains' with this family's sprite D638"
-080F1C08,Ivy_InitColorTransition,thumb,low,src-alias,Extracts green and blue channels from the packed color and installs the next color callback
-080F1C48,SceneActor_RampColorRed,thumb,low,src-alias,
-080F1CC4,SceneActor_RampColorRedHigh,thumb,low,src-alias,
-080F1D44,Ivy_UpdateRedBrightening,thumb,low,src-alias,Interpolates red from 24 to 31 and selects the next color callback
-080F1E00,SceneActor_LowerColorRedPeak,thumb,low,src-alias,
-080F1E84,ColorPulse_FadeRed,thumb,low,src-alias,
-080F1F08,ColorPulse_FinishRedFade,thumb,low,src-alias,
-080F1FBC,Ivy_WaitForColorRelease,thumb,low,src-alias,Waits for the color hold flag to clear before restoring the transition callback
-080F1FE8,ColorPulse_UnpackColor,thumb,low,src-alias,
-080F2028,Armor_PlacePrimaryCollider,thumb,low,src-alias,
-080F20AC,Armor_UpdateOrbitingColliders,thumb,low,src-alias,
-080F2260,Ivy_UpdatePartColliders,thumb,low,src-alias,
-080F231C,Ivy_OnDestroy,thumb,low,src-alias,Empty lifecycle callback installed by the Ivy initializer; destruction role tentative
-080F2320,ColorPulse_ApplyContact,thumb,low,src-alias,
-080F2450,Ivy_InitBobbing,thumb,low,src-alias,Resets motion fields and initializes the alternating bobbing timer
-080F2480,Ivy_UpdateBobbing,thumb,low,src-alias,Periodically adjusts vertical velocity and reverses acceleration to produce bobbing
-080F24D8,Ivy_UpdateGroundHeight,thumb,low,src-alias,Refreshes cached terrain height at the object position after its initial frames
-080F2508,Ivy_WaitForRetarget,thumb,low,src-alias,Counts down before switching to the callback that samples the target position
-080F2538,Ivy_UpdateAnchorApproach,thumb,low,src-alias,
-080F26B0,Ivy_WaitForPrimaryActionCompletion,thumb,low,src-alias,Advances after the primary action callback reports completion twice
-080F2700,ColorPulse_PrepareTargetDash,thumb,low,src-alias,
-080F2858,ColorPulse_AlignTargetHeading,thumb,low,src-alias,
-080F2960,ColorPulse_BeginNearApproach,thumb,low,src-alias,
-080F29C4,Ivy_UpdatePositionTransition,thumb,low,src-alias,Interpolates three position coordinates then snaps to the destination and enables four elements
-080F2AAC,PhaseObject_TickEntryReset,thumb,low,src-alias,
-080F2B94,Ivy_WaitForSecondaryActionCompletion,thumb,low,src-alias,Advances after the secondary action callback reports completion twice
-080F2BE4,PhaseObject_GrowCountdown,thumb,low,src-alias,Grow the countdown every fourth tick until its limit; then queue PhaseObject_TickCountdown.
-080F2C34,PhaseObject_TickCountdown,thumb,low,src-alias,
-080F2D00,PhaseObject_WaitForActionCompletions,thumb,low,src-alias,
-080F2D50,PhaseObject_ApproachTarget,thumb,low,src-alias,
-080F2E6C,PhaseObject_EndApproachPause,thumb,low,src-alias,
-080F2F24,PhaseObject_QueueScatterAfterActions,thumb,low,src-alias,Count completed phase actions and queue the scatter transition after two completions.
-080F2F7C,PhaseObject_UpdateEntryScatter,thumb,low,src-alias,Tentative: fades four entries then chooses a target-relative scatter origin
-080F31AC,PhaseObject_BeginEntryMotion,thumb,low,src-alias,
-080F3230,PhaseObject_ConvergeEntries,thumb,low,src-alias,
-080F33BC,ChildGroup_AdvanceLaunchCycle,thumb,low,src-alias,
-080F3420,ChildGroup_LaunchNextInactiveMember,thumb,low,src-alias,Tentative: launches one inactive member per delay interval; then waits for completion
-080F34C8,ChildGroup_WaitForInactiveMembers,thumb,low,src-alias,
-080F3560,ChildGroup_ShowDamageNumber,thumb,low,src-alias,
-080F360C,Ivy_InitPaletteBuffers,thumb,low,src-alias,Clears sixteen working colors and copies sixteen source colors into the adjacent buffer
-080F3638,Ivy_SetSegmentFlags,thumb,low,src-alias,
-080F3650,Ivy_SetSegmentProperties,thumb,low,src-alias,Assigns the same halfword and word properties to each of four segment records
-080F3674,ChildGroup_ReadScriptParameters,thumb,low,src-alias,
-080F3728,ChildGroup_ProcessEvent,thumb,low,src-alias,
-080F3848,ChildGroup_UpdateTimedOscillation,thumb,low,src-alias,
-080F38E0,ChildGroup_UpdateTransitionJitter,thumb,low,src-alias,
-080F3ABC,ChildGroup_BeginInactiveState,thumb,low,src-alias,
-080F3B30,ChildGroup_WaitForTrailingMembers,thumb,low,src-alias,
-080F3B60,ChildGroup_UpdateTrailingMembers,thumb,low,src-alias,
-080F3CC4,ChildGroup_UpdateOrbitingMembers,thumb,low,src-alias,
-080F3F48,ChildGroup_UpdateLandingState,thumb,low,src-alias,
-080F40C8,ChildGroup_UpdateAlternatingCallbacks,thumb,low,src-alias,
+080F1C08,Sword_InitColorTransition,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F1C48,Sword_RampColorRed,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was SceneActor_
+080F1CC4,Sword_RampColorRedHigh,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was SceneActor_
+080F1D44,Sword_UpdateRedBrightening,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F1E00,Sword_LowerColorRedPeak,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was SceneActor_
+080F1E84,Sword_FadeRed,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ColorPulse_
+080F1F08,Sword_FinishRedFade,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ColorPulse_
+080F1FBC,Sword_WaitForColorRelease,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F1FE8,Sword_UnpackColor,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ColorPulse_
+080F2028,Sword_PlacePrimaryCollider,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Armor_
+080F20AC,Sword_UpdateOrbitingColliders,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Armor_
+080F2260,Sword_UpdatePartColliders,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F231C,Sword_OnDestroy,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F2320,Sword_ApplyContact,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ColorPulse_
+080F2450,Sword_InitBobbing,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F2480,Sword_UpdateBobbing,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F24D8,Sword_UpdateGroundHeight,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F2508,Sword_WaitForRetarget,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F2538,Sword_UpdateAnchorApproach,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F26B0,Sword_WaitForPrimaryActionCompletion,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F2700,Sword_PrepareTargetDash,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ColorPulse_
+080F2858,Sword_AlignTargetHeading,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ColorPulse_
+080F2960,Sword_BeginNearApproach,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ColorPulse_
+080F29C4,Sword_UpdatePositionTransition,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F2AAC,Sword_TickEntryReset,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F2B94,Sword_WaitForSecondaryActionCompletion,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F2BE4,Sword_GrowCountdown,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F2C34,Sword_TickCountdown,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F2D00,Sword_WaitForActionCompletions,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F2D50,Sword_ApproachTarget,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F2E6C,Sword_EndApproachPause,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F2F24,Sword_QueueScatterAfterActions,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F2F7C,Sword_UpdateEntryScatter,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F31AC,Sword_BeginEntryMotion,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F3230,Sword_ConvergeEntries,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was PhaseObject_
+080F33BC,Sword_AdvanceLaunchCycle,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3420,Sword_LaunchNextInactiveMember,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F34C8,Sword_WaitForInactiveMembers,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3560,Sword_ShowDamageNumber,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F360C,Sword_InitPaletteBuffers,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F3638,Sword_SetSegmentFlags,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F3650,Sword_SetSegmentProperties,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F3674,Sword_ReadChildScriptParameters,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3728,Sword_ProcessChildEvent,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3848,Sword_UpdateTimedOscillation,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F38E0,Sword_UpdateTransitionJitter,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3ABC,Sword_BeginInactiveState,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3B30,Sword_WaitForTrailingMembers,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3B60,Sword_UpdateTrailingMembers,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3CC4,Sword_UpdateOrbitingMembers,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F3F48,Sword_UpdateLandingState,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
+080F40C8,Sword_UpdateAlternatingCallbacks,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ChildGroup_
 080F421C,Sword_UpdateDefeatBurst,thumb,low,src-alias,Sword_UpdateDamage installs this burst on defeat. Uses Sword components and bestiary kind 11.
-080F469C,Ivy_OnUpdateIdle,thumb,low,src-alias,
-080F46A0,Ivy_UpdateActions,thumb,low,src-alias,Dispatches the primary and optional secondary action callbacks then refreshes ground height
-080F46D8,Ivy_DispatchState,thumb,low,src-alias,Invokes the state-indexed callback unless flag 0x10 suppresses dispatch
-080F4704,Ivy_OnChildDestroy,thumb,low,src-alias,Empty lifecycle callback installed during Ivy setup; child destruction role tentative
-080F4708,Ivy_OnChildContact,thumb,low,src-alias,
-080F49BC,Ivy_UpdateChildBobbing,thumb,low,src-alias,Applies alternating vertical acceleration to the smaller child object layout
-080F4A0C,Ivy_BeginChildPulse,thumb,low,src-alias,Initializes two changing visual parameters and their rates then installs the pulse callback and plays a sound
-080F4A4C,Ivy_ApproachChildBlend,thumb,low,src-alias,
-080F4AB4,ActorPhase_ApproachNeutral,thumb,low,src-alias,
-080F4B54,Ivy_BeginChildRandomDelay,thumb,low,src-alias,Selects a delay of 30 or 94 from the random table and installs the next child callback
-080F4B94,ActorPhase_OrbitParent,thumb,low,src-alias,
+080F469C,Sword_OnUpdateIdle,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F46A0,Sword_UpdateActions,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F46D8,Sword_DispatchState,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F4704,Sword_OnChildDestroy,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F4708,Sword_OnChildContact,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F49BC,Sword_UpdateChildBobbing,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F4A0C,Sword_BeginChildPulse,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F4A4C,Sword_ApproachChildBlend,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F4AB4,Sword_ApproachNeutral,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ActorPhase_
+080F4B54,Sword_BeginChildRandomDelay,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was Ivy_
+080F4B94,Sword_OrbitParent,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ActorPhase_
 080F4CC4,Sword_InitWaveAttack,thumb,low,src-alias,Initializes the wave attack callback and saves the sword component position; attack interpretation tentative
-080F4CFC,ActorPhase_BeginLunge,thumb,low,src-alias,
+080F4CFC,Sword_BeginLunge,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ActorPhase_
 080F4E30,Sword_UpdateHorizontalWaveFlight,thumb,low,src-alias,Flight callback interpolates position over 128 ticks with a sinusoidal X offset and rotation
 080F4EEC,Sword_UpdateDepthWaveFlight,thumb,low,src-alias,Flight callback interpolates position over 128 ticks with a sinusoidal Z offset and rotation
 080F4FA8,Sword_UpdateHorizontalWaveReturn,thumb,low,src-alias,
 080F508C,Sword_UpdateDepthWaveReturn,thumb,low,src-alias,
 080F5170,Sword_DecelerateReturn,thumb,low,src-alias,
 080F52C0,Sword_BeginTargetOrbit,thumb,low,src-alias,
-080F542C,ActorPhase_AccelerateTurn,thumb,low,src-alias,
+080F542C,Sword_AccelerateTurn,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ActorPhase_
 080F54D4,Sword_UpdateThrustDelay,thumb,low,src-alias,Delay callback starts the outward movement and plays its sound when the countdown expires
 080F5504,Sword_UpdateThrustExtension,thumb,low,src-alias,Movement callback advances toward the endpoint over 20 ticks before switching to retraction
 080F558C,Sword_UpdateThrustRetraction,thumb,low,src-alias,Movement callback reverses the interpolation and marks completion upon reaching the starting position
 080F5620,Sword_AccelerateReturnTurn,thumb,low,src-alias,
-080F56D8,ActorPhase_DampMovement,thumb,low,src-alias,
+080F56D8,Sword_DampMovement,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was ActorPhase_
 080F57E8,Sword_InitSpinningLunge,thumb,low,src-alias,Initializes a spinning attack trajectory 800 units toward the player; lunge interpretation tentative
 080F5964,Sword_UpdateLungeSpinup,thumb,low,src-alias,Spinup callback accelerates rotation to magnitude 15 before starting the lunge
 080F59E0,Sword_UpdateSpinningLunge,thumb,low,src-alias,Flight callback advances the spinning component over 100 ticks then prepares its return trajectory
-080F5B68,TargetMotion_AdvanceFollowSegment,thumb,low,src-alias,
+080F5B68,Sword_AdvanceFollowSegment,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was TargetMotion_
 080F5C9C,Sword_DampTargetReturn,thumb,low,src-alias,
 080F5E74,Sword_UpdateComponentPaletteRestore,thumb,low,src-alias,Timed component callback restores the parent palette bank and palette data pointer
 080F5EBC,Sword_SetTrajectoryFromCurrentPosition,thumb,low,src-alias,Uses the current position as the trajectory endpoint and recomputes displacement from the saved start
 080F5F24,Sword_BeginRestOrbit,thumb,low,src-alias,
-080F60B8,IvyChild_UpdateAfterBob,thumb,low,src-alias,
+080F60B8,Sword_UpdateAfterBob,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was IvyChild_
 080F6118,Sword_UpdateWaveAttack,thumb,low,src-alias,Attack callback initializes the wave state on a consumed trigger then dispatches its active state handler
 080F6170,Sword_UpdateThrustAttack,thumb,low,src-alias,Attack callback initializes the thrust state on a consumed trigger then dispatches its active state handler
 080F61C8,Sword_UpdateSpinningLungeAttack,thumb,low,src-alias,Attack callback initializes the spinning lunge on a consumed trigger then dispatches its active state handler
-080F6220,TargetMotion_UpdateFlashingExit,thumb,low,src-alias,
+080F6220,Sword_UpdateFlashingExit,thumb,low,src-alias,Sword task code (080F1C08..080F757C; moved from src/monsters/ivy); was TargetMotion_
 080F636C,Sword_UpdateInactiveComponent,thumb,low,src-alias,No-op dispatch for an allocated Sword component while inactive.
 080F6370,Sword_UpdateComponentControl,thumb,low,src-alias,
 080F63C4,Sword_UpdateComponents,thumb,low,src-alias,Iterates the active sword components and invokes the handler selected by each component state

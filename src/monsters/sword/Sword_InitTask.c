@@ -5,15 +5,15 @@
 
 void ScaledShadow_Initialize(void *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 Terrain_GetHeightAt(void *);
-void Ivy_InitPaletteBuffers(void *);
-void Ivy_SetSegmentProperties(void *, void *, u32);
-void ChildGroup_ReadScriptParameters(void *);
-void Ivy_OnDestroy(void);
-void ColorPulse_ApplyContact(void);
-s32 ChildGroup_ProcessEvent(struct ContactCollider *, s32, s32);
-void Armor_UpdateOrbitingColliders(void);
-void ChildGroup_WaitForTrailingMembers(void);
-void Ivy_InitColorTransition(void);
+void Sword_InitPaletteBuffers(void *);
+void Sword_SetSegmentProperties(void *, void *, u32);
+void Sword_ReadChildScriptParameters(void *);
+void Sword_OnDestroy(void);
+void Sword_ApplyContact(void);
+s32 Sword_ProcessChildEvent(struct ContactCollider *, s32, s32);
+void Sword_UpdateOrbitingColliders(void);
+void Sword_WaitForTrailingMembers(void);
+void Sword_InitColorTransition(void);
 
 union SwordVector {
     struct ContactPackedVector packed;
@@ -152,8 +152,8 @@ void Sword_InitTask(struct SwordTask *sword)
     sword->field9A = 0;
     sword->field9C = 0;
     Sword_SetState(sword, 1, 0);
-    sword->update = ChildGroup_WaitForTrailingMembers;
-    sword->colorUpdate = Ivy_InitColorTransition;
+    sword->update = Sword_WaitForTrailingMembers;
+    sword->colorUpdate = Sword_InitColorTransition;
     sword->fieldCEC = 0;
     sword->duration = 0x14;
 
@@ -219,7 +219,7 @@ void Sword_InitTask(struct SwordTask *sword)
     Collider_Init(&sword->attack, 0, 0x2001, 0, 0x10, &halfSize, &offset);
     Collider_SetAttackProperties(&sword->attack, sword->attackD04[0], sword->attackD08[0], 0,
                                  sword->attackD0C[0], sword->attackD10[0]);
-    Collider_SetCallback(&sword->attack, Ivy_OnDestroy, sword);
+    Collider_SetCallback(&sword->attack, Sword_OnDestroy, sword);
     Collider_Refresh(&sword->attack);
     sword->attack.flags &= ~4;
 
@@ -228,9 +228,9 @@ void Sword_InitTask(struct SwordTask *sword)
     halfSize.position.z = 0x40;
     Collider_Init(&sword->body, 0, 0x5009, 0, 0x10, &halfSize, &offset);
     Collider_SetBodyProperties(&sword->body, sword->body80, sword->body8A, sword->body88);
-    Collider_SetCallback(&sword->body, ColorPulse_ApplyContact, sword);
+    Collider_SetCallback(&sword->body, Sword_ApplyContact, sword);
     Collider_Refresh(&sword->body);
-    sword->onContact = Armor_UpdateOrbitingColliders;
+    sword->onContact = Sword_UpdateOrbitingColliders;
 
     {
         u32 childContactFlags = 0x10;
@@ -268,11 +268,11 @@ void Sword_InitTask(struct SwordTask *sword)
         }
     }
 
-    Ivy_InitPaletteBuffers(sword);
-    Ivy_SetSegmentProperties(sword, sword->unknownB0C, 0x13C);
-    ChildGroup_ReadScriptParameters(sword);
+    Sword_InitPaletteBuffers(sword);
+    Sword_SetSegmentProperties(sword, sword->unknownB0C, 0x13C);
+    Sword_ReadChildScriptParameters(sword);
     Script_GetKeywordValue(0x4E, 0);
     if (Script_GetKeywordValue(0x4D, 0) & 0x200)
         TargetRegistry_RegisterSceneActor(&sword->motionTarget, &sword->body,
-                                          ChildGroup_ProcessEvent);
+                                          Sword_ProcessChildEvent);
 }

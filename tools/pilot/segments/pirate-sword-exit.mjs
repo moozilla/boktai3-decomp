@@ -8,9 +8,9 @@ import { readObserver } from '../observer_read.mjs';
 // pad input (the block puzzle, the green key in 4780, the way back, the key door, 4643) replayed
 // until Django stands in 4649 (entrance 97), then a new fight and the way out:
 // * 700 frames of dodging without attacking, closing in on the hilt on clear steps while it is
-//   farther than 600: when the first spinning phase ends (ColorPulse_AlignTargetHeading) Django is
-//   within 1000 units, so the Sword takes the near approach (ColorPulse_BeginNearApproach, then the
-//   17-frame dash above Django, Ivy_UpdatePositionTransition) instead of resetting in place. (A
+//   farther than 600: when the first spinning phase ends (Sword_AlignTargetHeading) Django is
+//   within 1000 units, so the Sword takes the near approach (Sword_BeginNearApproach, then the
+//   17-frame dash above Django, Sword_UpdatePositionTransition) instead of resetting in place. (A
 //   longer dodge, play24's 2,400 frames, costs 16-32 life here; the lunges are play24's.)
 // * clearRoom on the hilt until it is beaten (defeat burst, the blades' flashing exit).
 // * Out by CD22 to 4643: the scene change kills every task below persistence level 1

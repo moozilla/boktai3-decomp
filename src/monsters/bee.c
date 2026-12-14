@@ -168,7 +168,7 @@ void Bee_ResetIdleAnimation(struct ChaseActor *actor)
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
 }
 
-void Bee_ResetReactionAnimation(struct ChaseActor *actor)
+void Bee_PlayWindUp(struct ChaseActor *actor)
 {
     SceneActorControl_TakeFlag(&actor->base.controlEntered);
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0xe);
@@ -183,7 +183,7 @@ static inline u8 Bee_TakeReadyFlag(u8 *flag)
     return FALSE;
 }
 
-void Bee_UpdateRecoveryAnimation(struct ChaseActor *actor)
+void Bee_PlayDive(struct ChaseActor *actor)
 {
     if (Bee_TakeReadyFlag(&actor->base.controlEntered))
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 5);
@@ -241,8 +241,8 @@ void Bee_UpdateMovementStop(struct ChaseActor *actor)
     if (SceneActorDisplacement_Step(&actor->base)) {
         SceneActorStagger_Finish(actor);
         Bee_DisableMovement(actor);
-        SceneActorTerrain_EnterState(actor, 0, 2, 0);
-        Bee_SetRouteFlags(body, 8);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, BEE_BEHAVIOR_WANDER);
+        Bee_SetRouteFlags(body, BEE_FLAG_FLEE);
         body->routeCooldown = 60;
     }
 }
@@ -332,7 +332,7 @@ void Bee_ReturnToPlayerWhenStopped(struct ChaseActor *actor)
         ZeroFill8(motion);
         player = gPlayers[0];
         Bee_BeginMoveToPosition(actor, (void *)&player->position);
-        SceneActorTerrain_EnterState(actor, 0, 2, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, BEE_BEHAVIOR_WANDER);
     }
     actor->base.stateTimer++;
 }
@@ -862,9 +862,10 @@ static inline void Bee_AddPosition(struct ContactPosition *out, const struct Con
     out->z = out->z + from->z;
 }
 
-// confidence=low: follows a randomized route and returns to the Bee behavior selector.
+/* Behavior 0: fly a curve of nine points 512 away in a random direction (320 and back from the
+ * player after BEE_FLAG_FLEE), and pick the next attack step once the player is detected. */
 
-void Bee_FollowWanderRoute(struct ChaseActor *actor)
+void Bee_Wander(struct ChaseActor *actor)
 {
     struct ContactPosition dest;
     struct ContactPosition delta;
@@ -872,10 +873,10 @@ void Bee_FollowWanderRoute(struct ChaseActor *actor)
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         body->index = 0;
-        if (Bee_HasRouteFlag(body, 8)) {
+        if (Bee_HasRouteFlag(body, BEE_FLAG_FLEE)) {
             Bee_MakePolarVector(
                 &dest, (actor->base.tracking.heading + 128 + (Bee_NextRandom() & 63)) & 255, 320);
-            Bee_ClearRouteFlags(body, 8);
+            Bee_ClearRouteFlags(body, BEE_FLAG_FLEE);
             body->remaining = (6 << Bee_GetMovementVariant(actor));
         } else {
             Bee_MakePolarVector(
@@ -920,13 +921,13 @@ void Bee_FollowWanderRoute(struct ChaseActor *actor)
         body->routeCooldown--;
     else if (actor->base.tracking.distance <= 0xFFFE) {
         if (body->behaviorCooldown)
-            SceneActorTerrain_EnterState(actor, 0, 2, 1);
+            SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, BEE_BEHAVIOR_HOVER);
         else
-            SceneActorTerrain_EnterState(actor, 0, 2, 2);
+            SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, BEE_BEHAVIOR_WIND_UP);
     }
 }
 
-void SceneActorControl_TickPendingTarget(struct ChaseActor *actor)
+void Bee_HoverBeforeFleeing(struct ChaseActor *actor)
 {
     struct Bee *context = actor->base.context;
 
@@ -935,26 +936,26 @@ void SceneActorControl_TickPendingTarget(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
     }
     if ((s32)actor->base.stateTimer > 30) {
-        SceneActorTerrain_EnterState(actor, 0, 2, 0);
-        Bee_SetRouteFlags(context, 8);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, BEE_BEHAVIOR_WANDER);
+        Bee_SetRouteFlags(context, BEE_FLAG_FLEE);
         context->routeCooldown = 60;
     } else {
         actor->base.stateTimer++;
     }
 }
 
-void Bee_UpdateReactionPhase(struct ChaseActor *actor)
+void Bee_WindUpDive(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         actor->base.body.direction = actor->base.tracking.heading;
-        SceneActorChase_SetControl(actor, Bee_ResetReactionAnimation, 0x25);
+        SceneActorChase_SetControl(actor, Bee_PlayWindUp, BEE_CONTROL_WIND_UP);
     }
     if ((s32)actor->base.stateTimer > 0x28 && actor->base.restart)
-        SceneActorTerrain_EnterState(actor, 0, 2, 3);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, BEE_BEHAVIOR_DIVE);
     actor->base.stateTimer++;
 }
 
-// confidence=low: approaches a saved player position during the recovery animation.
+/* Behavior 3: dive at where the player stood when it started. */
 
 /* Like Crow_ApproachSavedPosition: push the body toward the saved point; 1 once within 32. */
 static inline u8 Bee_ApproachSavedPosition(struct SceneActorMotionSubject *saved,
@@ -973,12 +974,12 @@ static inline u8 Bee_ApproachSavedPosition(struct SceneActorMotionSubject *saved
     return 0;
 }
 
-void Bee_ApproachSavedPlayerPosition(struct ChaseActor *actor)
+void Bee_DiveAtPlayer(struct ChaseActor *actor)
 {
     struct Bee *body = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         actor->base.body.direction = actor->base.tracking.heading;
-        SceneActorChase_SetControl(actor, Bee_UpdateRecoveryAnimation, 0x26);
+        SceneActorChase_SetControl(actor, Bee_PlayDive, BEE_CONTROL_DIVE);
         body->curveSubject.position =
             ((struct SceneActorChasePlayer *)gPlayers[0])->target.position;
         body->behaviorCooldown = body->behaviorDelay;
@@ -987,7 +988,7 @@ void Bee_ApproachSavedPlayerPosition(struct ChaseActor *actor)
     }
     Bee_ApproachSavedPosition(&body->curveSubject, &actor->base.body, 24);
     if (actor->base.stepDone)
-        SceneActorTerrain_EnterState(actor, 0, 2, 4);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, BEE_BEHAVIOR_RECOIL);
     else
         actor->base.stateTimer++;
 }
@@ -1005,7 +1006,7 @@ static inline void Bee_PausePolarMotion(struct ContactPosition *m, u32 angle, s3
     m->z = Math_ShiftTowardZero(gSineTable[angle] * radius, 12);
 }
 
-void Bee_UpdateWanderPause(struct ChaseActor *actor)
+void Bee_RecoilFromDive(struct ChaseActor *actor)
 {
     s32 cnt;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
@@ -1013,7 +1014,7 @@ void Bee_UpdateWanderPause(struct ChaseActor *actor)
         u32 r;
         u8 *fp;
 
-        SceneActorChase_SetControl(actor, Bee_UpdateFacingAnimation, 0x27);
+        SceneActorChase_SetControl(actor, Bee_UpdateFacingAnimation, BEE_CONTROL_RECOIL);
         r = Bee_PauseRandom();
         fp = &actor->base.tracking.heading;
         angle = (r & 0x1F) + 0x71;
@@ -1023,7 +1024,7 @@ void Bee_UpdateWanderPause(struct ChaseActor *actor)
     cnt = actor->base.stateTimer;
     if (cnt > 0x1E) {
         SceneActorChase_ClearMotionFlagComponent(actor, 0x100);
-        SceneActorTerrain_EnterState(actor, 0, 2, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, BEE_BEHAVIOR_WANDER);
     } else {
         actor->base.stateTimer = cnt + 1;
     }
@@ -1106,9 +1107,9 @@ void Bee_FollowAnchorRoute(struct ChaseActor *actor)
 }
 
 static void *sBeeBehaviorHandlers[] = {
-    Bee_FollowWanderRoute,   SceneActorControl_TickPendingTarget,
-    Bee_UpdateReactionPhase, Bee_ApproachSavedPlayerPosition,
-    Bee_UpdateWanderPause,
+    Bee_Wander,   Bee_HoverBeforeFleeing,
+    Bee_WindUpDive, Bee_DiveAtPlayer,
+    Bee_RecoilFromDive,
 };
 
 void Bee_InitBehaviorHandlers(struct ChaseActor *actor)
@@ -1154,7 +1155,7 @@ u32 Bee_OnUpdate(struct ChaseActor *actor)
 
 void SceneActor_UpdateActiveCallbacks(u8 *);
 
-u32 Bee_OnPlayerInteraction(struct ChaseActor *actor)
+u32 Bee_Update(struct ChaseActor *actor)
 {
     SceneActorChase_TrackPlayer(actor);
     SceneActor_UpdateActiveCallbacks((void *)actor);
@@ -1345,7 +1346,7 @@ static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb
 static inline void Bee_InstallCompletionCallbacks(struct ChaseActor *actor)
 {
     actor->base.onMessage = SceneActorScript_OnCommand;
-    actor->base.update = (SceneActorResultCallback)Bee_OnPlayerInteraction;
+    actor->base.update = (SceneActorResultCallback)Bee_Update;
     actor->base.destroy = (SceneActorResultCallback)Bee_Destroy;
 }
 

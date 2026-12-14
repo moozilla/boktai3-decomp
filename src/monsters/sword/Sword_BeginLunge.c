@@ -9,7 +9,7 @@ int abs(int);
 
 void Sword_UpdateHorizontalWaveFlight(struct SwordComponent *);
 void Sword_UpdateDepthWaveFlight(struct SwordComponent *);
-void ActorPhase_BeginLunge(struct SwordComponent *component)
+void Sword_BeginLunge(struct SwordComponent *component)
 {
     struct SwordTask *parent = component->motion.parent;
     if (!(parent->ticks & 3))

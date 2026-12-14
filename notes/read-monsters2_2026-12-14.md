@@ -25,18 +25,43 @@ Slice: the monster families the first pass left: Crow, Mimic, Ghoul, Bee, Bat, S
   * Bat: `bat.c` (only `Bat_Init` and `Bat_Create`) finished: keyword letters, named locals and
     categories, and `enum BatAction`. Measured with `staged-registry-bat`. The section points
     to scene.md, where the class is read end to end.
+  * Bee: measured (staged spawn), named (`enum BeeBehavior`, `BeeControlKind`, `BeeFlags`; eight
+    renames), documented.
+  * Sword: the Sword task code moved out of `src/monsters/ivy/`. It sat there by placement
+    only; the unit rules allow the move.
+    * The tail of `ivy.c` (080F1C08..080F2700) is now its own unit,
+      `src/monsters/sword/sword_task.c`, and its two `.rodata` arrays moved with it in
+      `symbols/c_rodata.csv`.
+    * The 17 other files moved with `git mv`. `child_group.c` and `ivy_child.c` became
+      `sword_child_group.c` and `sword_child.c`.
+    * `phase_object.h` went to `include/monsters/sword/`. The layout records
+      (`source_dirs.csv`, `source_files.csv`, `header_dirs.csv`) were updated, and
+      `reorg.py --apply` rewrote the old paths in four older notes. `--check` now reports 0
+      paths, so `test_reorg` passes.
+    * 69 functions in 080F1C08..080F757C were renamed to `Sword_*`.
+    * `enum SwordTaskMode` was added.
+    * Measured on Pirate Island, then documented.
+  * The Ghoul enums moved from `ghoul.h` to a new `ghoul_states.h`. `ghoul_disc.h`, which
+    includes `ghoul.h`, reaches about 10 units outside the Ghoul, so the census was suggesting
+    Ghoul controls in Vorn and Dog.
   * Shared changes:
     * `SceneActorRegistry_GetTotalLinks`, formerly `SceneActorScript_GetManagerField62`.
     * `enum SceneActorWithdrawnStep`.
     * `DISPLAY_SPRITE_AFFINE`.
   * Harness: a new `covstage` command runs a recipe's staging without a port comparison.
-* Next: Bee, Sword.
+* Next: fold `struct PhaseObject` into `struct SwordTask`. It is the same 0xDA4 bytes, but the
+  per-entry substructures differ, and about 25 units would need rewriting. After that, the
+  fixed task monsters.
 * How I measured:
   1. Convert a portcov recipe to a harness script with `covstage` and a `probemem` line on
      the family's `X_OnUpdate`. The helpers are in `build/rm2` (`conv.py`, `ana.py`; not
      committed).
   2. Run `build/emu/harness`. Rebuild it with `make -f tools/emu/Makefile build/emu/harness`;
      the `tools/emu/harness` binary is stale.
+* The Ghoul commit (8854934ec7) missed three tools that look functions up by name. This
+  commit fixes them: `demake/pack.py` (`Ghoul_GetUp`) and
+  `tools/portcov/cutscene_steps.py` (`Ghoul_UpdateDefeat`) failed. The third was
+  `tools/pilot/tactics/ghoul.md`.
 * Gotcha: `tools/check.py` exits 0 and prints "agbcc failed" when the unit does not compile.
   Grep for a `MATCH (` line, not just for "error".
 
@@ -52,7 +77,19 @@ Slice: the monster families the first pass left: Crow, Mimic, Ghoul, Bee, Bat, S
 | dog.c (with the five Mimic actions) | 25 / 15 / 33 | 24 / 18 / 31 |
 | bat.c | 0 / 1 / 1 | 1 / 0 / 1 (Bat_Init: steering warnings and the raw palette offsets; the typed drawable headers clash with bat.c's local prototypes) |
 | ghoul (ghoul.c, ghoul_states.c, ghoul_reactions.c formerly bat_restore.c) | 19 / 14 / 20 | 20 / 13 / 20 |
+| bee.c | 20 / 13 / 12 | 21 / 12 / 12 |
+| ivy + sword (the move) | 33 / 83 / 27 | 33 / 83 / 27 |
+| **all of src/monsters** | **659 / 487 / 430** | **674 / 483 / 419** |
 | Linter | 3 errors, 5,006 warnings | 3 errors, 5,005 warnings |
+
+The final census covers all of `src/monsters`, by address, after `make`. It shows these moves:
+
+| Move | Functions |
+|---|---|
+| hard to clean | 2 |
+| hard to minor | 9 |
+| minor to clean | 14 |
+| clean to minor | 1: `Dog_UpdateGetUp`, a false positive (see the Fable list) |
 
 Moves in those three families: hard to clean 1, hard to minor 6, minor to clean 8, none
 worse. Read the census after a build: the parked-constant findings come from build
@@ -61,6 +98,14 @@ hard functions are rated hard only because a constant control kind is parked in 
 `SceneActorChase_SetControl` argument, plus one view-cast of the drawable.
 
 ## Measured
+
+* Bee: no room script places one, so `build/rm2/bee_stage.py` spawns it with `chara E131`
+  through `covblock` in bank room 0063, then probes `Bee_Update`. It measured the
+  wander / wind-up / dive / recoil / hover / flee cycle. Hits, the defeat and the anchor route
+  were not reached.
+* Sword: `pirate-island-sword` (save 0041), `probemem` on `Sword_UpdateTask`. It measured
+  modes 0, 4 and 5 and the five `update` steps. Modes 1, 2, 3 and 7, damage and the defeat are
+  from the code only.
 
 * Ghoul: `pilot-white-forest-ghoul` (save 0029), `probemem` on `Ghoul_Update`: the walk,
   the alert, the gate pursuit, disc throws and the defeat. The downed, rise and revival
@@ -74,6 +119,11 @@ hard functions are rated hard only because a constant control kind is parked in 
   zeroes health.
 
 ## Could not name
+
+* The Sword task's `field*` members and the `PhaseObject` / `SwordTask` name disagreements.
+  These belong to the fold.
+* Bee route flags 1 and 4. `Bee_UpdateMovementStop` (the hit stagger) and
+  `Bee_ReturnToPlayerWhenStopped` (action 0) were not seen.
 
 * `Mimic.timer` (only zeroed) and `unknown65F`; who enters Mimic action 8.
 * Status bit 0x10, which the Mimic and the Spider read as "landed", is not named in `RoomActor`.
@@ -95,6 +145,12 @@ hard functions are rated hard only because a constant control kind is parked in 
   `Player.position` is a `SceneVec`, and a field-by-field copy does not match.
 
 ## For the Fable list
+
+* A new enum used in an argument position (`SceneActorTerrain_EnterState`'s state, a control
+  kind) makes the census suggest it for every literal in that position in other units, so
+  their ratings get worse.
+  * I fixed the real cases: Mummy and Bee now use `SCENE_ACTOR_STATE_ACTIVE`.
+  * I moved the Ghoul enums into a header only the Ghoul units include.
 
 * The Ghoul's hard functions are hard for view-casts of `group.route`
   (`ChaseRouteProbe *`), the `pad`/`field5C6` placeholders in `SceneActorChaseGroup` (shared),

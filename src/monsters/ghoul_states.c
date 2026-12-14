@@ -1,3 +1,4 @@
+#include "monsters/ghoul_states.h"
 #include "monsters/ghoul_disc.h"
 #include "monsters/ghoul.h"
 

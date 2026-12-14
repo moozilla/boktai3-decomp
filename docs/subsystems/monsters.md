@@ -67,8 +67,8 @@ The class sections below name each family's tables as enums in the family header
 
 ## Families
 
-Sections in order of how many hard functions each family had. The second pass (after Spider) added Crow, Mimic, Ghoul and Bat. Families not yet taken:
-Bee, Sword, and the
+Sections in order of how many hard functions each family had. The second pass (after Spider) added Crow, Mimic, Ghoul, Bat, Bee and Sword. Families not yet taken:
+the
 fixed task monsters.
 
 
@@ -1053,10 +1053,9 @@ ChaseActor registry monster: `struct Ivy` (`include/monsters/ivy/ivy.h`, 0x640 b
 `struct ChaseActor chase` and adds the hold state. The code is the first part of
 `src/monsters/ivy/ivy.c`, from `Ivy_UpdateActiveState` (080ED3A0) to `Ivy_Create` (080F0C20 area).
 
-**Note:** everything from `Ivy_InitColorTransition` (080F1C08) to the end of `ivy.c`, plus
-`child_group.c`, `ivy_child.c` and the `PhaseObject_*` / `ColorPulse_*` files in the same
-directory, is Sword task code (it works on `struct SwordTask`, viewed as `struct PhaseObject`).
-It sits here only by placement. See the Sword section.
+**Note:** `ivy.c` ends at `Ivy_Create`. The Sword task code that followed it in ROM
+(080F1C08..080F4B94: the old tail of `ivy.c`, `child_group.c`, `ivy_child.c` and the
+`PhaseObject_*` / `ColorPulse_*` files) now lives in `src/monsters/sword/`. See the Sword section.
 
 #### Creation and script keywords
 
@@ -1992,3 +1991,79 @@ tables, roost, take-off, curve flight, bite, retreat, dive, fades and script com
 
 The scene pass measured scene 4148 (roost, take-off 14 frames, bites and retreats; see
 scene.md).
+
+### Bee (`src/monsters/bee.c`, `include/monsters/bee.h`)
+
+The Bee (registry key E131, `struct Bee`, 0x490 bytes) is a ChaseActor that flies and dives at
+the player. No shipped room script places one: the stage scan (`tools/assets/stages.py`) finds
+no Bee placements, so it was measured in a staged room.
+* `Bee_Update` is the registry update: it tracks the player and runs the active callbacks.
+  `Bee_OnUpdate` is the per-frame update (ground height, state callback, control, timers).
+* Its attack is the state 0 phase 2 behavior table (`enum BeeBehavior`, `Bee_InitBehaviorHandlers`):
+
+| Behavior | Function | Control | What it does |
+|---|---|---|---|
+| 0 wander | `Bee_Wander` | 1 (`onAlternateEntry`) | flies a nine-point curve 512 away in a random direction. With `BEE_FLAG_FLEE` set, the curve is 320 long and points away from the player. After `routeCooldown`, a detected player starts the wind-up (2), or the hover (1) while `behaviorCooldown` runs |
+| 1 hover | `Bee_HoverBeforeFleeing` | 1 | faces the player for 30 frames, then wanders with `BEE_FLAG_FLEE` and `routeCooldown` 60 |
+| 2 wind-up | `Bee_WindUpDive` | 0x25 `Bee_PlayWindUp` (animation 14) | 40 frames, then the dive once the animation restarts |
+| 3 dive | `Bee_DiveAtPlayer` | 0x26 `Bee_PlayDive` (animation 5) | sound 0x3C8. Flies at the player's position from the start of the dive, at speed 24, until the animation ends. Arms `behaviorCooldown` from `behaviorDelay` |
+| 4 recoil | `Bee_RecoilFromDive` | 0x27 `Bee_UpdateFacingAnimation` | drifts back from the player for 30 frames, then wanders |
+
+* A hit runs the stagger control (`Bee_UpdateMovementStop`). After it, the Bee also wanders
+  away with `BEE_FLAG_FLEE`.
+* The reaction table (`Bee_InitReactionHandlers`) is the scripted set. Its entry 6,
+  `Bee_FollowAnchorRoute`, circles an anchor subject.
+
+**Measured (this pass).** No recipe exists, so `build/rm2/bee_stage.py` (not committed) wrote
+one. It spawns a Bee with its catalog options 100 east of the player in the quiet bank room
+(save 0063, GCL `chara E131` through `covblock`, as `stage_specs.monster_spec` does) and runs
+`probemem` on `Bee_Update`. The cycle repeated six times in 1,295 frames:
+1. Wander: 1 frame.
+2. Wind-up: 48 frames under 0x25.
+3. Dive: 9 frames under 0x26.
+4. Recoil: 31 frames under 0x27.
+5. Wander: 1 frame.
+6. Hover: 32 frames.
+7. Fleeing wander: 62 frames, which is `routeCooldown` 60 plus the step frames.
+
+Not measured: the hit, the defeat, and the anchor route.
+
+### Sword (`src/monsters/sword/`, `include/monsters/sword/`)
+
+The Sword is a task, not a registry actor: `Sword_Create` (080F752C) allocates one
+`struct SwordTask` (0xDA4 bytes) with four `SwordComponent` swords. Its code is one contiguous
+ROM run, 080F1C08..080F757C. This pass moved the first part into `src/monsters/sword/`.
+* What moved: the tail of the old `ivy.c` (now `sword_task.c`, 080F1C08..080F2700), the
+  `ColorPulse_*` / `PhaseObject_*` files, `child_group.c` (now `sword_child_group.c`) and
+  `ivy_child.c` (now `sword_child.c`).
+* All of it was renamed to `Sword_*`: 69 functions that were `Ivy_*`, `ColorPulse_*`,
+  `PhaseObject_*`, `ChildGroup_*`, `Armor_*`, `SceneActor_*`, `ActorPhase_*`,
+  `TargetMotion_*` and `IvyChild_*`.
+* `ivy.c` now ends at `Ivy_Create`.
+
+`struct PhaseObject` (`include/monsters/sword/phase_object.h`) is still a second view of
+`struct SwordTask` (same 0xDA4 bytes, same offsets). Folding it into `SwordTask` is not done:
+`PhaseObject` splits the members differently (`PhaseEntry`, `PhaseSegment`, `PhaseObjectMode`)
+from `SwordComponent`, so the fold rewrites about 25 units. It is listed for the next Sword pass.
+
+* **State.** `SwordTask.state` (`groupMode.active`) picks `Sword_OnUpdateIdle` (0) or
+  `Sword_UpdateActions` (1), which runs `update` and `secondaryUpdate` (`Sword_DispatchState`).
+  Control flag 0x10 stops the dispatch.
+* **Mode.** `SwordTask.phase` (`groupMode.mode`) is `enum SwordTaskMode`. It is set with each
+  new `update` through `PhaseObject_EnterMode`:
+  * 0 bob, 1 inactive, 2 approach, 3 orbit, 4 land, 5 attack, 7 jitter.
+  * The color pulse (`phaseUpdate`: `Sword_RampColorRed` .. `Sword_FadeRed`) runs alongside.
+
+**Measured (this pass).** `pirate-island-sword` (save 0041), `probemem` on `Sword_UpdateTask`,
+with the player standing still and the health untouched at 1406. The sequence of `update`
+functions, all in state 1:
+
+| Frames | `update` | Mode | Other |
+|---|---|---|---|
+| 32 | `Sword_WaitForTrailingMembers` | 0 | |
+| 259 | `Sword_UpdateTrailingMembers` | 0 | |
+| 150 | `Sword_UpdateTimedOscillation` | 0 | `scatterDelay` 150 |
+| 142 | `Sword_UpdateLandingState` | 4 | |
+| rest of run | `Sword_UpdateAlternatingCallbacks` | 5 | `attackUpdate` = `Sword_UpdateSpinningLungeAttack`; the first component's phase cycles 0, 1, 4 |
+
+Modes 1, 2, 3 and 7, the damage path and the defeat are from the code only (low confidence).

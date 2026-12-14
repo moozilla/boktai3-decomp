@@ -1486,11 +1486,11 @@ void Mummy_SelectAttack(struct ChaseActor *actor)
     struct Mummy *context = actor->base.context;
     if (actor->base.tracking.distance < context->leapDistance) {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
-        SceneActorChase_SelectState(actor, 0, 2, 0);
+        SceneActorChase_SelectState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, 0);
         SceneActorChase_ResetStateEntry(actor);
     } else {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
-        SceneActorChase_SelectState(actor, 0, 2, 1);
+        SceneActorChase_SelectState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, 1);
         SceneActorChase_ResetStateEntry(actor);
     }
 }

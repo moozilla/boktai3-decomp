@@ -1,7 +1,7 @@
 #include "global.h"
 #include "monsters/sword/sword_task.h"
 s32 Div(s32, s32);
-void TargetMotion_AdvanceFollowSegment(struct SwordComponent *);
+void Sword_AdvanceFollowSegment(struct SwordComponent *);
 void Sword_UpdateSpinningLunge(struct SwordComponent *p)
 {
     p->sprite.attribute += p->motion.rotationStep;
@@ -10,7 +10,7 @@ void Sword_UpdateSpinningLunge(struct SwordComponent *p)
     p->sprite.position.z = p->motion.origin.z + Div(p->motion.delta.z * p->motion.timer, 100);
     p->motion.timer++;
     if (p->motion.timer > 100) {
-        p->motion.lungeUpdate = TargetMotion_AdvanceFollowSegment;
+        p->motion.lungeUpdate = Sword_AdvanceFollowSegment;
         p->motion.timer = 0;
         p->motion.targetSnapshot.x =
             p->motion.target->x - p->motion.homeOffset.x - p->motion.origin.x;

@@ -2,7 +2,7 @@
 #include "monsters/sword/sword_task.h"
 
 void Sword_UpdateBodyPaletteRestore(void *);
-void ChildGroup_ShowDamageNumber(void *, u32, u32);
+void Sword_ShowDamageNumber(void *, u32, u32);
 
 void Sword_UpdateDamage(struct SwordTask *sword)
 {
@@ -15,7 +15,7 @@ void Sword_UpdateDamage(struct SwordTask *sword)
             sword->damage += sword->health;
             sword->health = 0;
         }
-        ChildGroup_ShowDamageNumber(sword, sword->damageKind, 0);
+        Sword_ShowDamageNumber(sword, sword->damageKind, 0);
         sword->damageKind = 0;
         sword->damage = 0;
         if (sword->health <= 0) {

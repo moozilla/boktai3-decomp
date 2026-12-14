@@ -1,3 +1,4 @@
+#include "monsters/ghoul_states.h"
 #include "scene/actor/scene_actor_action.h"
 #include "scene/motion/scene_actor_displacement.h"
 #include "scene/motion/scene_actor_stagger.h"

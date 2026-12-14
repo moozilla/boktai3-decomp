@@ -11,6 +11,29 @@
 #include "engine/video/display_sequence.h"
 #include "engine/engine.h"
 #include "link/session/room_actor.h"
+/* State 0, phase 2 (RoomActor.behaviorCallbacks, Bee_InitBehaviorHandlers). Measured in a
+ * staged room: wander, wind-up, dive, recoil, wander, hover, wander (fleeing), and again. */
+enum BeeBehavior {
+    BEE_BEHAVIOR_WANDER = 0,     /* Bee_Wander */
+    BEE_BEHAVIOR_HOVER = 1,      /* Bee_HoverBeforeFleeing: after a dive, while behaviorCooldown runs */
+    BEE_BEHAVIOR_WIND_UP = 2,    /* Bee_WindUpDive */
+    BEE_BEHAVIOR_DIVE = 3,       /* Bee_DiveAtPlayer */
+    BEE_BEHAVIOR_RECOIL = 4,     /* Bee_RecoilFromDive */
+};
+
+/* SceneActorChase_SetControl kinds of the attack (the flight itself is control 1). */
+enum BeeControlKind {
+    BEE_CONTROL_WIND_UP = 0x25, /* Bee_PlayWindUp */
+    BEE_CONTROL_DIVE = 0x26,    /* Bee_PlayDive */
+    BEE_CONTROL_RECOIL = 0x27,  /* Bee_UpdateFacingAnimation */
+};
+
+/* Bee.flags */
+enum BeeFlags {
+    /* the next wander curve points away from the player (set after the hover and after a hit) */
+    BEE_FLAG_FLEE = 1 << 3,
+};
+
 /* Tentative private state of the complete 0x490-byte Bee allocation. */
 struct Bee {
     struct RoomActor base;
@@ -45,8 +68,8 @@ void Bee_ApplyContactReaction(struct SceneActorBehaviorContactView *source,
                               struct ChaseActor *actor);
 void Bee_UpdateTurnAnimation(struct RoomActor *actor);
 void Bee_ResetIdleAnimation(struct ChaseActor *actor);
-void Bee_ResetReactionAnimation(struct ChaseActor *actor);
-void Bee_UpdateRecoveryAnimation(struct ChaseActor *actor);
+void Bee_PlayWindUp(struct ChaseActor *actor);
+void Bee_PlayDive(struct ChaseActor *actor);
 void Bee_UpdateFacingAnimation(struct RoomActor *actor);
 void Bee_UpdateMovementStop(struct ChaseActor *actor);
 void Bee_UpdateDefeat(struct ChaseActor *actor, s32 frame);
@@ -73,16 +96,16 @@ u32 Bee_GetMovementVariant(struct ChaseActor *actor);
 void Bee_TickActionCooldown(struct Bee *context);
 u32 Bee_UpdateGroundHeight(struct ChaseActor *actor);
 u32 Bee_UpdateTimersAndContacts(u8 *p);
-void Bee_FollowWanderRoute(struct ChaseActor *actor);
-void SceneActorControl_TickPendingTarget(struct ChaseActor *actor);
-void Bee_UpdateReactionPhase(struct ChaseActor *actor);
-void Bee_ApproachSavedPlayerPosition(struct ChaseActor *actor);
-void Bee_UpdateWanderPause(struct ChaseActor *actor);
+void Bee_Wander(struct ChaseActor *actor);
+void Bee_HoverBeforeFleeing(struct ChaseActor *actor);
+void Bee_WindUpDive(struct ChaseActor *actor);
+void Bee_DiveAtPlayer(struct ChaseActor *actor);
+void Bee_RecoilFromDive(struct ChaseActor *actor);
 void Bee_FollowAnchorRoute(struct ChaseActor *actor);
 void Bee_InitBehaviorHandlers(struct ChaseActor *actor);
 void Bee_InitReactionHandlers(struct ChaseActor *actor);
 u32 Bee_OnUpdate(struct ChaseActor *actor);
-u32 Bee_OnPlayerInteraction(struct ChaseActor *actor);
+u32 Bee_Update(struct ChaseActor *actor);
 u32 Bee_Destroy(struct ChaseActor *actor);
 s32 Bee_Init(void *object);
 void Bee_Create(void);
