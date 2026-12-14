@@ -30,7 +30,7 @@ void Ratatosk_OnDamageCollision(struct ContactCollider *hit, struct ContactColli
             owner->damageWindow > 0) {
             if (hit->reactionFlags & 0x100)
                 goto contact;
-            if ((u8)(p->actionPhase - 9) > 1) {
+            if ((u8)(p->base.actionPhase - 9) > 1) {
                 if (hit->statRewardFlags & 16) {
                     if (++owner->repeatHits > 0) {
                         owner->damageWindow = 0;
@@ -47,10 +47,10 @@ void Ratatosk_OnDamageCollision(struct ContactCollider *hit, struct ContactColli
             owner->lastAttack = hit->statRewardFlags;
         }
     contact:
-        p->contactAttack = hit->statRewardFlags;
+        p->base.hitStatRewardFlags = hit->statRewardFlags;
         contactFlags = hit->reactionFlags;
-        p->contactFlags = contactFlags;
-        PlayerStats_AddContactHundredths(hit, response, p->contactHundredths);
+        p->base.hitReactionFlags = contactFlags;
+        PlayerStats_AddContactHundredths(hit, response, p->base.contactHundredths);
         if (ContactCollider_TestReactionFlags(hit, 8))
             owner->motionFlag = 1;
         if (hit->reactionFlags & 64) {

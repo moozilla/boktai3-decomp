@@ -3,7 +3,6 @@
 #include "engine/math/scalar_approach.h"
 /* Math_BlendAngleWithTableFactor: Wraps the angle near its target then blends using the indexed table factor */
 
-
 static inline s32 AngleNear(s32 angle, s32 ref)
 {
     s16 d = (angle - ref) & 0xff;

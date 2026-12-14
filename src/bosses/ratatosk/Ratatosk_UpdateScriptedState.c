@@ -50,5 +50,5 @@ static void *sRatatoskScriptedStateHandlers[] = {
 };
 void Ratatosk_UpdateScriptedState(struct Ratatosk *p)
 {
-    Callback_InvokeActor(p, sRatatoskScriptedStateHandlers[p->actionPhase]);
+    Callback_InvokeActor(p, sRatatoskScriptedStateHandlers[p->base.actionPhase]);
 }

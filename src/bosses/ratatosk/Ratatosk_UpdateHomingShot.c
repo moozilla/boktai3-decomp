@@ -27,14 +27,14 @@ void Ratatosk_UpdateHomingShot(struct Ratatosk *p, s32 tick)
     struct PackedContactVector offset;
     struct ContactPosition spawn;
     struct Ratatosk *p2 = p;
-    if (p->actionChanged) {
-        p->actionChanged = 0;
-        Ratatosk_SetFacing(p, p->requestedAngle);
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
+        Ratatosk_SetFacing(p, p->base.playerBearings[0]);
         SceneActors_StartDirectionalAnimation(p, &p->animation, &p->animationResource, 13, 1, 1, 4);
     }
     if (tick == 28) {
         s32 direction = 0;
-        switch (p->facing) {
+        switch (p->base.animationFacing4) {
             case 0:
                 break;
             case 1:
@@ -53,7 +53,7 @@ void Ratatosk_UpdateHomingShot(struct Ratatosk *p, s32 tick)
                                           p2->wideAttack[2]);
         Projectile_SetBehaviorMode(params, 0);
         p2->gate++;
-        switch (p->facing) {
+        switch (p->base.animationFacing4) {
             case 0:
                 offset.x = 96;
                 offset.y = 0;
@@ -81,6 +81,6 @@ void Ratatosk_UpdateHomingShot(struct Ratatosk *p, s32 tick)
         Sound_PlaySong(0x56a);
     }
     if (tick > 30)
-        p->actionFinished = 1;
-    Callback_InvokeActor(p, p->actionTryUpdate);
+        p->base.actionFinished = 1;
+    Callback_InvokeActor(p, p->base.actionTryUpdate);
 }

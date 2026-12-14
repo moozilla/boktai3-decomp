@@ -19,7 +19,7 @@ void Hresvelgr_SteerTowardTarget(struct HresvelgrTravelActor *actor)
     struct ContactPosition *velocity = &actor->delta;
     s32 y;
 
-    SubtractPositions(&delta, &actor->target, &actor->body.position);
+    SubtractPositions(&delta, &actor->target, &actor->base.body.position);
     y = delta.y;
     if ((u32)(y + 15) <= 30) {
         y = y > 0 ? 16 : -16;
@@ -47,5 +47,5 @@ void Hresvelgr_SteerTowardTarget(struct HresvelgrTravelActor *actor)
         *velocity = left;
     Hresvelgr_SetSpeed(velocity, 12);
     velocity->y = y;
-    actor->body.motion = *velocity;
+    actor->base.body.motion = *velocity;
 }

@@ -16,9 +16,9 @@ void SceneActorReaction_BeginReactionSound(struct ChaseActor *actor)
                 Sound_PlaySong(253);
                 break;
             case 3:
-            case 5:
-            case 6:
-            case 7:
+            case MONSTER_CATEGORY_SKELETON:
+            case MONSTER_CATEGORY_SKELETON_GUARD:
+            case MONSTER_CATEGORY_SKELETON_ARMED:
             case 21:
                 SceneActorAnimation_SelectDirectionalEntry((void *)actor, 3);
                 Sound_PlaySong(318);

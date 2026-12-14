@@ -41,7 +41,8 @@ struct SceneActorContactNode *SceneActorContacts_SelectForActor(struct ChaseActo
                 break;
             case 2:
             case 4:
-                SceneActorChase_ClearWordFlags(&owner->base.statusFlags, 0x1000000);
+                SceneActorChase_ClearWordFlags(&owner->base.statusFlags,
+                                               ROOM_ACTOR_STATUS_INTERACTING);
                 SceneActorScript_DispatchKindPayload(best->object);
                 break;
         }

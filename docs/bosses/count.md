@@ -192,7 +192,7 @@ moved him about 190 units opposite to the dash that followed.
 ## Unknowns
 
 * `COUNT_FORM_T` (script `-T`) has no reader found.
-* Base fields `unkA1`, `unknown18`, and Count field `unknown386`: no meaning yet. `windupTremble` (0x382) makes the flash windup shake him, but nothing sets it.
+* Base field `unknown18` (and `stepFlags`, which the Count only clears; only Hresvelgr sets bits), and Count field `unknown386`: no meaning yet. `windupTremble` (0x382) makes the flash windup shake him, but nothing sets it.
 * The poses (`CountMove_RestPose`, `_ReleasePose`, `_SpecialPose`, `_Anchored`,
   `_Unmirrored`, `_Blink`) are only reached from scene commands; their names describe the
   code, not the cutscene moment.

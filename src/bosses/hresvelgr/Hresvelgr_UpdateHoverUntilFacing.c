@@ -20,11 +20,11 @@ void Hresvelgr_UpdateHoverUntilFacing(struct HresvelgrTravelActor *actor)
                 ActionState_SetState(action, 3);
             break;
         case 1:
-            if (self->finished)
+            if (self->base.actionFinished)
                 ActionState_SetState(action, 0);
             break;
         case 2:
-            if (self->finished)
+            if (self->base.actionFinished)
                 ActionState_SetState(action, 0);
             break;
         case 3:

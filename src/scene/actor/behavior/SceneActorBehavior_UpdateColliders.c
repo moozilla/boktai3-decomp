@@ -34,7 +34,7 @@ void SceneActorBehavior_UpdateColliders(struct ChaseActor *base)
     {
         u32 mask = 0x800;
         if (Test(actor->placementFlags, mask)) {
-            primary->flags |= 4;
+            primary->flags |= CONTACT_COLLIDER_DISABLED;
             self = actor;
             field = &self->reactionFlags;
             goto clearAndReturn;
@@ -63,7 +63,7 @@ void SceneActorBehavior_UpdateColliders(struct ChaseActor *base)
             goto activeTest;
     }
 disable:
-    primary->flags |= 4;
+    primary->flags |= CONTACT_COLLIDER_DISABLED;
     field = &actor->reactionFlags;
 clearAndReturn: {
     u32 mask = ~0x4000;
@@ -79,7 +79,7 @@ activeTest: {
     flags = *address & mask;
     field = address;
     if (!Nonzero(flags)) {
-        primary->flags |= 4;
+        primary->flags |= CONTACT_COLLIDER_DISABLED;
         return;
     }
 }

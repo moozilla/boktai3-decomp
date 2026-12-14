@@ -49,8 +49,8 @@ void Ratatosk_UpdateSunOrbPlacement(struct Ratatosk *p)
     }
     switch (p->sequence) {
         case 0:
-            if (q->actionFinished) {
-                if (Ratatosk_IsPositionOutsideArena(&q->body.position)) {
+            if (q->base.actionFinished) {
+                if (Ratatosk_IsPositionOutsideArena(&q->base.body.position)) {
                     Ratatosk_EnterPhase(q, RATATOSK_ATTACK_REPEATED_RETREAT);
                 } else {
                     Ratatosk_SetAnimation(q, RATATOSK_MOVE_SUN_ORB_SUMMON);
@@ -59,19 +59,19 @@ void Ratatosk_UpdateSunOrbPlacement(struct Ratatosk *p)
             }
             break;
         case 1:
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 Ratatosk_SetAnimation(q, RATATOSK_MOVE_SUN_ORB_RAISE);
                 p->sequence = 2;
             }
             break;
         case 2:
             if (p->orbTimer > 5 && p->hasOrb == 0 && p->orbReady == 1)
-                q->actionFinished = 1;
+                q->base.actionFinished = 1;
             if (p->hasOrb == 1 && p->orbReady == 1) {
                 SunOrb_FadeOutAll(p->sunOrbs);
                 p->sequenceDone = 1;
             }
-            if (q->actionFinished) {
+            if (q->base.actionFinished) {
                 if (p->hasOrb == 0) {
                     s32 point = Ratatosk_FindPointNearestPlayer(p, 0);
                     if (point < 0) {

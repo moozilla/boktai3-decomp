@@ -23,7 +23,7 @@ void SceneActorReaction_SinkAndRemove(struct ChaseActor *actor, s32 frame)
         if (category != 2 && category != 22) {
             SceneActorAttachment_ReplaceResponseSlot(actor, 0, 1, (u8)category);
         }
-        collider->flags |= 4;
+        collider->flags |= CONTACT_COLLIDER_DISABLED;
         ActorStatus_ClearDrawableFlags(actor, 1);
         SceneActorTerrain_EnterState(actor, 3, 0, 0);
         actor->base.attachmentTimer = 0;
@@ -37,10 +37,10 @@ void SceneActorReaction_SinkAndRemove(struct ChaseActor *actor, s32 frame)
 
     actor->base.body.position.y -= (u32)(frame - 6) * 30;
     if (!actor->base.drawableKind)
-        ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->position =
+        ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.position =
             actor->base.body.position;
     else
-        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
+        ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.position =
             actor->base.body.position;
 
     if (frame <= 8)

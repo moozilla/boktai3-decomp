@@ -5,11 +5,11 @@ void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, void *, void *, u32, 
 
 void Hresvelgr_BeginRestAnimation(struct HresvelgrTravelActor *actor)
 {
-    if (actor->changed) {
-        actor->changed = 0;
-        Hresvelgr_SetHeading(actor, actor->savedHeading);
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
+        Hresvelgr_SetHeading(actor, actor->base.savedFacing);
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 26, 2, 4);
     }
-    Hresvelgr_ClearMotion(actor);
+    Hresvelgr_ClearPendingHits(actor);
     Hresvelgr_SetFlags(actor, 12);
 }

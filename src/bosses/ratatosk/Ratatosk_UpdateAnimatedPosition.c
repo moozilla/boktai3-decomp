@@ -14,15 +14,15 @@ void Ratatosk_UpdateSunOrbPlayerTransfer(struct Ratatosk *);
 void Ratatosk_UpdateAnimatedPosition(struct Ratatosk *p)
 {
     struct Ratatosk *actor = p;
-    struct SceneActorBody *body = &p->body;
-    p->actionAnimation = RATATOSK_MOVE_NONE;
+    struct SceneActorBody *body = &p->base.body;
+    p->base.actionAnimation = RATATOSK_MOVE_NONE;
     Ratatosk_DispatchSceneCommands(p);
     Obj_StepPosition(body);
-    if (Mod(p->callbackFrame, 30) == 0) {
+    if (Mod(p->base.callbackFrame, 30) == 0) {
         Ratatosk_UpdateOrbPointDistancesToSelf(p);
         Ratatosk_UpdateSunOrbDistancesToSelf(p);
     }
-    if (Mod(p->callbackFrame, 30) == 15) {
+    if (Mod(p->base.callbackFrame, 30) == 15) {
         Ratatosk_UpdatePointDistancesToPlayer(p);
         Ratatosk_UpdateSunOrbDistancesToPlayer(p);
     }
@@ -32,10 +32,10 @@ void Ratatosk_UpdateAnimatedPosition(struct Ratatosk *p)
     actor->animation.position.x = body->position.x;
     actor->animation.position.y = body->position.y + (actor->distance >> 4);
     actor->animation.position.z = body->position.z;
-    if (actor->playerPosition) {
-        s32 dx = actor->playerPosition->x - body->position.x;
-        s32 dz = actor->playerPosition->z - body->position.z;
-        actor->requestedAngle = Math_Atan2(dx, dz);
-        actor->playerDistance = dx * dx + dz * dz;
+    if (actor->base.playerPositions[0]) {
+        s32 dx = actor->base.playerPositions[0]->x - body->position.x;
+        s32 dz = actor->base.playerPositions[0]->z - body->position.z;
+        actor->base.playerBearings[0] = Math_Atan2(dx, dz);
+        actor->base.playerDistances[0] = dx * dx + dz * dz;
     }
 }

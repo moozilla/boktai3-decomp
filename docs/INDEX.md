@@ -67,6 +67,9 @@ Effects: [SPRITE_EFFECT_*](SPRITE_EFFECT_CONTROLLER.md),
 [BACKGROUND_CONTROLLERS](BACKGROUND_CONTROLLERS.md). Report grouping of all of
 these: [REPORT_SUBSYSTEMS](REPORT_SUBSYSTEMS.md). Bosses (`docs/bosses/`, one per boss: objects,
 state machine, attacks, damage): [Ratatosk](bosses/ratatosk.md), [Hresvelgr](bosses/hresvelgr.md), [Sabata](bosses/sabata.md), [Nidhoggr](bosses/nidhoggr.md).
+Code subsystems (`docs/subsystems/`, one per source directory: objects, creation, state
+machines, tunable numbers): [scene](subsystems/scene.md) (room actors, the Bat, collision,
+damage formula, terrain and navigation).
 
 **Assets and data.** [ASSETS](ASSETS.md) (resource archives, sprites, stages,
 enemies, areas and the Studio World page) · [DATA](DATA.md) (decoded data
@@ -146,7 +149,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/MOTION_0818.md](../docs/MOTION_0818.md) | Motion callback family at 0818D754 | *#tooling* | 7 |
 | [docs/MUMMY_DISPLACEMENT_RECOVERY.md](../docs/MUMMY_DISPLACEMENT_RECOVERY.md) | Mummy displacement recovery: 080D2584 | #matching #mummy #scene-actor #regalloc #080D2584 | 3 |
 | [docs/MUMMY_MOVEMENT_RESPONSE.md](../docs/MUMMY_MOVEMENT_RESPONSE.md) | Mummy movement response: 080DA97C | #matching #mummy #scene-actor #regalloc #080DA97C | 3 |
-| [docs/OBJECT_MODEL.md](../docs/OBJECT_MODEL.md) | The object model: how the game builds its things | #engine #structs #cleanup #actors | 24 |
+| [docs/OBJECT_MODEL.md](../docs/OBJECT_MODEL.md) | The object model: how the game builds its things | #engine #structs #cleanup #actors | 25 |
 | [docs/PERMUTER.md](../docs/PERMUTER.md) | Solving register allocation in the compiler, then in C | #matching #tooling | 22 |
 | [docs/PERMUTER_HANDOFF_2026-10-15.md](../docs/PERMUTER_HANDOFF_2026-10-15.md) | October 15 matching residue and frozen searches | *#matching* | 5 |
 | [docs/PILE_DRIVER_COMMANDS.md](../docs/PILE_DRIVER_COMMANDS.md) | PileDriver message and display helpers |  | 3 |
@@ -234,12 +237,13 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/tasks/relatives.md](../docs/tasks/relatives.md) | Unmatched functions with matched relatives | *#tooling* | 35 |
 | [docs/tasks/script_targets.md](../docs/tasks/script_targets.md) | Decomp targets: the code the scripts call | *#scripts #assets #tooling* | 2 |
 | [docs/bosses/count.md](../docs/bosses/count.md) | The Count (Lifeless Town vampire boss) | #bosses #count #actors | 13 |
-| [docs/bosses/hresvelgr.md](../docs/bosses/hresvelgr.md) | Hresvelgr | #bosses #hresvelgr | 11 |
+| [docs/bosses/hresvelgr.md](../docs/bosses/hresvelgr.md) | Hresvelgr | #bosses #hresvelgr | 15 |
 | [docs/bosses/nidhoggr.md](../docs/bosses/nidhoggr.md) | Nidhoggr (the dragon and the duel) | #bosses #nidhoggr #actors | 9 |
 | [docs/bosses/ratatosk.md](../docs/bosses/ratatosk.md) | Ratatosk | #bosses #ratatosk | 12 |
 | [docs/bosses/sabata.md](../docs/bosses/sabata.md) | Sabata (the Dark Boy duel) | #bosses #sabata #actors | 9 |
 | [docs/bosses/vanargand.md](../docs/bosses/vanargand.md) | Vanargand (`src/bosses/vanargand/`) | #bosses #vanargand #actors #scene-actors | 18 |
 | [docs/subsystems/monsters.md](../docs/subsystems/monsters.md) | Monsters: how the game builds and runs its enemies | #monsters #actors #structs #readability | 89 |
+| [docs/subsystems/scene.md](../docs/subsystems/scene.md) | The scene: room actors, collision, terrain and the managers every room runs | #scene #scene-actors #collision #terrain #subsystems | 20 |
 | [docs/history/2026-10-12.md](../docs/history/2026-10-12.md) | Handoff history: 2026-10-12 | #actors #animation #assets #hardware #inventory #library #menu #panel #particles #scene #scripts #sound #text #tooling #wireless | 49 |
 | [docs/history/2026-10-13.md](../docs/history/2026-10-13.md) | Handoff history: 2026-10-13 | #actors #assets #inventory #menu #particles #scene #scripts #text #tooling #wireless | 13 |
 | [docs/history/2026-10-14.md](../docs/history/2026-10-14.md) | Handoff history: 2026-10-14 | #actors #animation #assets #hud #inventory #library #menu #panel #particles #scene #scripts #sound #tether #text #tooling #wireless | 83 |
@@ -316,6 +320,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/bee-cleanup_2026-11-13.md](../notes/bee-cleanup_2026-11-13.md) | Bee cleanup draft | #monsters #cleanup #bee #volatile | 2 |
 | [notes/bg-layer-arguments_2026-12-12.md](../notes/bg-layer-arguments_2026-12-12.md) | Recovering single-layer display operations | #compiler #matching #phase3 #tooling | 4 |
 | [notes/bk.md](../notes/bk.md) | bk notes (backlog retry, 45 matches) |  | 5 |
+| [notes/boss-base-ratatosk-hresvelgr_2026-12-13.md](../notes/boss-base-ratatosk-hresvelgr_2026-12-13.md) | Ratatosk and Hresvelgr adopt the boss base, 2026-12-13 | #bosses #ratatosk #hresvelgr #structs #readability | 10 |
 | [notes/boss-count-sabata-nidhoggr_2026-12-13.md](../notes/boss-count-sabata-nidhoggr_2026-12-13.md) | Boss lane: Count, Sabata, Nidhoggr (2026-12-13) | #readability #bosses #count #sabata #nidhoggr | 9 |
 | [notes/boss-ratatosk-hresvelgr_2026-12-13.md](../notes/boss-ratatosk-hresvelgr_2026-12-13.md) | boss-ratatosk-hresvelgr lane, 2026-12-13 | #bosses #ratatosk #hresvelgr | 5 |
 | [notes/boss-sabata-nidhoggr_2026-12-13.md](../notes/boss-sabata-nidhoggr_2026-12-13.md) | Boss lane: Sabata and Nidhoggr, second pass (2026-12-13) | #readability #bosses #sabata #nidhoggr | 5 |
@@ -672,6 +677,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/read-actorbase_2026-12-13.md](../notes/read-actorbase_2026-12-13.md) | Readability lane read-actorbase: the scene actor base members, 2026-12-13 | #readability #scene-actors #monsters #bosses #structs | 14 |
 | [notes/read-helpers_2026-12-13.md](../notes/read-helpers_2026-12-13.md) | Readability lane read-helpers, 2026-12-13 | #readability #phase3 #helpers | 11 |
 | [notes/read-monsters_2026-12-13.md](../notes/read-monsters_2026-12-13.md) | Readability lane read-monsters (`src/monsters/`), 2026-12-13 | #readability #monsters #structs #armor | 69 |
+| [notes/read-scene_2026-12-13.md](../notes/read-scene_2026-12-13.md) | Lane read-scene, 2026-12-13 | *#scene* | 6 |
 | [notes/readability-census_2026-12-13.md](../notes/readability-census_2026-12-13.md) | Readability census, 2026-12-13 | #process #phase3 #review #tooling | 12 |
 | [notes/real-scene-fixtures_2026-12-02.md](../notes/real-scene-fixtures_2026-12-02.md) | Real-scene port coverage fixtures | #port #coverage #scripts #actors #menu | 44 |
 | [notes/recipes-a_2026-12-07.md](../notes/recipes-a_2026-12-07.md) | Coffin Bike recipes: samples that show each credited function's effect, 2026-12-07 | #port #coverage #audit | 11 |

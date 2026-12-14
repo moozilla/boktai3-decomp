@@ -66,7 +66,7 @@ static inline void clearFade(struct AnimSprite *a)
 }
 static inline u32 Ratatosk_AddFlags(const struct Ratatosk *actor, u32 flags)
 {
-    return actor->flags | flags;
+    return actor->base.actionFlags | flags;
 }
 
 void Ratatosk_UpdateDefeatSequence(struct Ratatosk *p, s32 tick)
@@ -78,10 +78,10 @@ void Ratatosk_UpdateDefeatSequence(struct Ratatosk *p, s32 tick)
     s32 value;
     u8 angle;
     u16 radius;
-    if (p->actionChanged) {
-        p->actionChanged = 0;
-        if (p->locked) {
-            angle = p->savedAngle;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
+        if (p->base.locked) {
+            angle = p->base.savedFacing;
             Ratatosk_SetFacing(p, (s8)angle);
         } else {
             Task_Kill(p2->particles);
@@ -100,15 +100,15 @@ void Ratatosk_UpdateDefeatSequence(struct Ratatosk *p, s32 tick)
         Sound_StopSong(0x569);
         Sound_StopSong(0x570);
     }
-    if (cellFlags(cellAt(&p->body.position)) & 1)
+    if (cellFlags(cellAt(&p->base.body.position)) & 1)
         p2->terrainTimer = 8;
     if (p2->terrainTimer > 0) {
         p2->terrainTimer--;
         {
             struct ContactPosition *home = &p2->motionPath.position;
-            struct ContactPosition *pos = &p->body.position;
+            struct ContactPosition *pos = &p->base.body.position;
             s32 angle = Math_Atan2(home->x - pos->x, home->z - pos->z);
-            struct ContactPosition *velocity = &p->body.motion;
+            struct ContactPosition *velocity = &p->base.body.motion;
             radius = 20;
             polar(velocity, angle, radius);
         }
@@ -129,7 +129,7 @@ void Ratatosk_UpdateDefeatSequence(struct Ratatosk *p, s32 tick)
             variant = randomA() & 1;
             angle = randomA();
             radius = randomA() & 15;
-            spawn = p->body.position;
+            spawn = p->base.body.position;
             position->x -= 128;
             position->y += 64;
             variant <<= 12;
@@ -141,15 +141,15 @@ void Ratatosk_UpdateDefeatSequence(struct Ratatosk *p, s32 tick)
         }
     }
     if (tick == 440) {
-        if (!p->locked) {
+        if (!p->base.locked) {
             SceneActors_RunSecondEventScript(p, &p2->animation.position);
             Player_AddExperience(p2->experienceReward);
             Bestiary_UnlockEntry(0x51);
             EnemyDefeats_RecordTotals();
             EnemyDefeats_RecordType(0x800, &gGameState->defeats.counter55E);
         }
-        p->actionFinished = 1;
+        p->base.actionFinished = 1;
     }
     value = Ratatosk_AddFlags(p, 15);
-    p->flags = value & ~16;
+    p->base.actionFlags = value & ~16;
 }

@@ -1873,7 +1873,7 @@ void Ghost_UpdateFacingTrigger(struct ChaseActor *actor)
     if (gPadState[0].pressed & A_BUTTON) {
         if (((u8 **)gPlayers)[0]) {
             s32 own = ((actor->base.body.direction + 0x20) & 0xFF) >> 5;
-            s32 player = (((u8)gPlayers[0]->unk2D + 0x20) & 0xFF) >> 5;
+            s32 player = (((u8)gPlayers[0]->facingAngle + 0x20) & 0xFF) >> 5;
             s32 diff = ((own + 4) & 7) - player;
             if (diff < 0)
                 diff = -diff;

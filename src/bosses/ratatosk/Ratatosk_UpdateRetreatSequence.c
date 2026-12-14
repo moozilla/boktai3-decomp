@@ -41,25 +41,25 @@ void Ratatosk_UpdateRetreatSequence(struct Ratatosk *p)
         }
         p->destination = best;
         p->duration = 16;
-        actor->actionAnimation = RATATOSK_MOVE_DASH;
+        actor->base.actionAnimation = RATATOSK_MOVE_DASH;
         p->sequence = 0;
     }
     switch (p->sequence) {
         case 0:
-            if (actor->actionFinished) {
+            if (actor->base.actionFinished) {
                 p->interval = 30;
                 Ratatosk_SetAnimation(actor, RATATOSK_MOVE_IDLE);
                 p->sequence = 1;
             }
             break;
         case 1:
-            if (actor->actionFinished) {
+            if (actor->base.actionFinished) {
                 Ratatosk_SetAnimation(actor, RATATOSK_MOVE_WHIP);
                 p->sequence = 2;
             }
             break;
         case 2:
-            if (actor->actionFinished) {
+            if (actor->base.actionFinished) {
                 struct ContactPosition *point =
                     Ratatosk_FindPointFarthestFromPosition(p, Player_GetEffectivePosition(0));
                 if (point) {
@@ -71,7 +71,7 @@ void Ratatosk_UpdateRetreatSequence(struct Ratatosk *p)
             }
             break;
         case 3:
-            if (actor->actionFinished)
+            if (actor->base.actionFinished)
                 p->sequenceDone = 1;
             break;
     }

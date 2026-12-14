@@ -10,7 +10,7 @@ void SceneActorRegistry_UnlinkActor(struct ChaseActor *actor)
                 gSceneActorRegistryNode = node->next;
                 manager->cursor = node->next;
                 Heap_Free(node);
-                manager->field32--;
+                manager->linkedCount--;
                 return;
             }
             while (node->next) {
@@ -20,7 +20,7 @@ void SceneActorRegistry_UnlinkActor(struct ChaseActor *actor)
                     Heap_Free(next);
                     node->next = after;
                     manager->cursor = after;
-                    manager->field32--;
+                    manager->linkedCount--;
                     return;
                 }
                 node = next;

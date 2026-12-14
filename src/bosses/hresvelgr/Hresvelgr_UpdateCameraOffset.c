@@ -1,24 +1,16 @@
 #include "global.h"
 #include "scene/collision/contact_position.h"
+#include "bosses/hresvelgr/hresvelgr_travel.h"
 struct ColliderActorExtent {
     s32 x : 16, y : 16, z : 16, pad : 16;
 };
-struct ColliderActorCamera {
-    u16 unknown, shift;
-};
-struct ColliderActor {
-    u8 pad0[0x54];
-    struct ContactPosition position;
-    u8 pad5A[0xc8 - 0x5c];
-    struct ColliderActorCamera camera;
-    u8 padCC[0x110 - 0xcc];
-    struct ContactPosition *cameraAnchor;
-};
 void Camera_SetOffset(s32, void *);
-void Hresvelgr_UpdateCameraOffset(struct ColliderActor *actor)
+/* Aim camera slot 8 between the player and Hresvelgr: the player's position plus the offset to
+ * the boss divided by 2^shift, the shift growing with the squared distance (its high half,
+ * clamped to 1-16), so a far boss pulls the camera less. */
+void Hresvelgr_UpdateCameraOffset(struct HresvelgrTravelActor *actor)
 {
-    struct ColliderActorCamera *camera = &actor->camera;
-    s32 shift = camera->shift;
+    s32 shift = actor->base.playerDistances[0] >> 16;
     struct ContactPosition *anchor;
     struct ContactPosition delta;
     struct ColliderActorExtent offset;
@@ -29,9 +21,9 @@ void Hresvelgr_UpdateCameraOffset(struct ColliderActor *actor)
         shift = 16;
     else if (shift == 0)
         shift = 1;
-    anchor = actor->cameraAnchor;
+    anchor = actor->base.playerPositions[0];
     out = &delta;
-    position = &actor->position;
+    position = &actor->base.body.position;
     delta.x = position->x - anchor->x;
     out->y = position->y - anchor->y;
     out->z = position->z - anchor->z;

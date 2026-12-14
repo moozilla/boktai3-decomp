@@ -15,28 +15,28 @@ void Hresvelgr_UpdateTetherSequence(struct HresvelgrTravelActor *actor)
             if (!action->frame) {
                 Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_SIDE_TARGET);
                 action->frame++;
-            } else if (self->finished)
+            } else if (self->base.actionFinished)
                 ActionState_AdvanceState(action);
             break;
         case 1:
             if (!action->frame) {
                 Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_DIRECTIONAL);
                 action->frame++;
-            } else if (self->finished)
+            } else if (self->base.actionFinished)
                 ActionState_AdvanceState(action);
             break;
         case 2:
             if (!action->frame) {
                 Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_FACING_ACTION);
                 action->frame++;
-            } else if (self->finished || TetherActor_GetRequestStatus())
+            } else if (self->base.actionFinished || TetherActor_GetRequestStatus())
                 ActionState_SetState(action, 4);
             break;
         case 3:
             if (!action->frame) {
                 Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_TARGETED_TRAVEL);
                 action->frame++;
-            } else if (self->finished)
+            } else if (self->base.actionFinished)
                 ActionState_AdvanceState(action);
             break;
         case 4:

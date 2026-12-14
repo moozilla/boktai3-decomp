@@ -42,7 +42,7 @@ void Ratatosk_GetPlayerOffsetFarthestFromSelf(void *, void *);
 void SunOrb_FadeOutAll(s32);
 static inline u32 flags(struct Ratatosk *p, u32 mask)
 {
-    return p->flags & mask;
+    return p->base.actionFlags & mask;
 }
 static inline s32 randomByte(void)
 {
@@ -52,15 +52,15 @@ static inline s32 randomByte(void)
 static inline void snapshot(struct Ratatosk *p, struct Ratatosk *q)
 {
     p->savedCounter = p->actionCounter;
-    p->savedFrame = q->callbackFrame;
-    p->savedAttack = q->actionPhase;
+    p->savedFrame = q->base.callbackFrame;
+    p->savedAttack = q->base.actionPhase;
     p->savedSequence = p->sequence;
 }
 static inline void snapshotWithState(struct Ratatosk *p, struct Ratatosk *q, u32 *savedAttack)
 {
     p->savedCounter = p->actionCounter;
-    p->savedFrame = q->callbackFrame;
-    *savedAttack = q->actionPhase;
+    p->savedFrame = q->base.callbackFrame;
+    *savedAttack = q->base.actionPhase;
     p->savedSequence = p->sequence;
 }
 static inline void choose(struct Ratatosk *p, struct Ratatosk *q, struct ChoiceTable *choices)
@@ -79,8 +79,8 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
     struct Ratatosk *q = p;
     struct ChoiceTable choices;
     u32 *savedAttack;
-    Callback_InvokeActor(p, sRatatoskAttackHandlers[p->actionPhase]);
-    if (flags(p, 0x100000) && p->actionPhase == RATATOSK_ATTACK_SUN_ORB && !p->interruptLock) {
+    Callback_InvokeActor(p, sRatatoskAttackHandlers[p->base.actionPhase]);
+    if (flags(p, 0x100000) && p->base.actionPhase == RATATOSK_ATTACK_SUN_ORB && !p->interruptLock) {
         struct ContactPosition *player = Player_GetEffectivePosition(0);
         struct ContactPosition *anchor = &p->animation.position;
         s32 dx = player->x - anchor->x;
@@ -88,11 +88,11 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
         if (dx * dx + dz * dz <= 0x3ffff)
             Ratatosk_BeginInterruptState(p);
     }
-    if (!flags(q, 2) && !(q->flags & 1) && !p->pendingAttack) {
-        if (q->flags & 0x400000 && p->healthPhase > 0 &&
-            q->actionPhase != RATATOSK_ATTACK_SHADOW_PUPPETEER &&
-            q->actionPhase != RATATOSK_ATTACK_PUPPETEER) {
-            if (q->actionPhase != RATATOSK_ATTACK_SUN_ORB || p->hasOrb == 1) {
+    if (!flags(q, 2) && !(q->base.actionFlags & 1) && !p->pendingAttack) {
+        if (q->base.actionFlags & 0x400000 && p->healthPhase > 0 &&
+            q->base.actionPhase != RATATOSK_ATTACK_SHADOW_PUPPETEER &&
+            q->base.actionPhase != RATATOSK_ATTACK_PUPPETEER) {
+            if (q->base.actionPhase != RATATOSK_ATTACK_SUN_ORB || p->hasOrb == 1) {
                 snapshot(p, q);
                 Ratatosk_EnterPhase(q, RATATOSK_ATTACK_RETREAT);
                 Sound_StopSong(0x570);
@@ -100,9 +100,9 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
                 Ratatosk_BeginInterruptState(p);
         }
         if (flags(q, 0x200000) && p->healthPhase > 0 &&
-            q->actionPhase != RATATOSK_ATTACK_SHADOW_PUPPETEER &&
-            q->actionPhase != RATATOSK_ATTACK_PUPPETEER) {
-            if (q->actionPhase != RATATOSK_ATTACK_SUN_ORB || p->hasOrb == 1) {
+            q->base.actionPhase != RATATOSK_ATTACK_SHADOW_PUPPETEER &&
+            q->base.actionPhase != RATATOSK_ATTACK_PUPPETEER) {
+            if (q->base.actionPhase != RATATOSK_ATTACK_SUN_ORB || p->hasOrb == 1) {
                 snapshot(p, q);
                 Ratatosk_EnterPhase(q, RATATOSK_ATTACK_TAUNT);
                 Sound_StopSong(0x570);
@@ -114,10 +114,10 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
         Ratatosk_RefreshPalette(p);
         p->gate = 0;
         if (p->healthPhase == 0) {
-            if (q->actionPhase == RATATOSK_ATTACK_RELOCATE) {
+            if (q->base.actionPhase == RATATOSK_ATTACK_RELOCATE) {
                 choices = sRatatoskAttackChoicesA;
                 choose(p, q, &choices);
-            } else if (q->actionPhase == RATATOSK_ATTACK_FACE_PLAYER) {
+            } else if (q->base.actionPhase == RATATOSK_ATTACK_FACE_PLAYER) {
                 if (p->interval != 60)
                     p->duration = 32;
                 if (randomByte() > 128 && p->savedAttack != RATATOSK_ATTACK_HOMING_RING)
@@ -134,16 +134,16 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
                 Ratatosk_EnterPhase(q, RATATOSK_ATTACK_RELOCATE);
             }
         } else if (p->healthPhase == 1) {
-            if (q->actionPhase == RATATOSK_ATTACK_RELOCATE) {
+            if (q->base.actionPhase == RATATOSK_ATTACK_RELOCATE) {
                 choices = sRatatoskAttackChoicesB;
                 choose(p, q, &choices);
-            } else if ((u8)(q->actionPhase - 8) <= 2 && *(savedAttack = &p->savedAttack) == 6 &&
-                       p->hasOrb == 0) {
+            } else if ((u8)(q->base.actionPhase - 8) <= 2 &&
+                       *(savedAttack = &p->savedAttack) == 6 && p->hasOrb == 0) {
                 snapshotWithState(p, q, savedAttack);
                 Ratatosk_EnterPhase(q, RATATOSK_ATTACK_SUN_ORB);
             } else {
                 SunOrb_FadeOutAll(p->sunOrbs);
-                if (q->actionPhase == RATATOSK_ATTACK_FACE_PLAYER) {
+                if (q->base.actionPhase == RATATOSK_ATTACK_FACE_PLAYER) {
                     if (p->pendingAttack) {
                         p->duration = 32;
                         snapshot(p, q);
@@ -167,14 +167,14 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
                 }
             }
         } else {
-            if (q->actionPhase == RATATOSK_ATTACK_RELOCATE) {
+            if (q->base.actionPhase == RATATOSK_ATTACK_RELOCATE) {
                 choices = sRatatoskAttackChoicesC;
                 choose(p, q, &choices);
-            } else if ((u8)(q->actionPhase - 8) <= 2 && *(savedAttack = &p->savedAttack) == 6 &&
-                       p->hasOrb == 0) {
+            } else if ((u8)(q->base.actionPhase - 8) <= 2 &&
+                       *(savedAttack = &p->savedAttack) == 6 && p->hasOrb == 0) {
                 snapshotWithState(p, q, savedAttack);
                 Ratatosk_EnterPhase(q, RATATOSK_ATTACK_SUN_ORB);
-            } else if (q->actionPhase == RATATOSK_ATTACK_FACE_PLAYER) {
+            } else if (q->base.actionPhase == RATATOSK_ATTACK_FACE_PLAYER) {
                 if (p->pendingAttack) {
                     p->duration = 32;
                     snapshot(p, q);

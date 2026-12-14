@@ -19,7 +19,6 @@ struct HresvelgrFallingActor {
     u16 state, stateFrame;
 };
 
-typedef char HresvelgrFallingActorSizeCheck
-    [sizeof(struct HresvelgrFallingActor) == 0x13c ? 1 : -1];
+typedef char HresvelgrFallingActorSizeCheck[sizeof(struct HresvelgrFallingActor) == 0x13c ? 1 : -1];
 
 #endif

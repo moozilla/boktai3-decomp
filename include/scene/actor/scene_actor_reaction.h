@@ -59,9 +59,9 @@ static inline void SceneActorReaction_ResetRouteControl(struct ChaseActor *actor
 static inline void SceneActorReaction_Show(struct ChaseActor *actor)
 {
     if (actor->base.drawableKind == 0)
-        ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->flags &= ~1;
+        ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.flags &= ~1;
     else
-        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->flags &= ~1;
+        ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.flags &= ~1;
 }
 static inline void SceneActorReaction_ResetAnimation(struct ChaseActor *actor, u32 phase)
 {

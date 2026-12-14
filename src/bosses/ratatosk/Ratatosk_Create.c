@@ -1,19 +1,19 @@
 #include "global.h"
-void *SceneActors_GetBySlot(u32);
-void *Task_Create(u32, u32);
-void Ratatosk_Update(void);
-void Ratatosk_Destroy(void);
-void Task_SetCallbacks(void *, void (*)(void), void (*)(void));
-s32 Ratatosk_InitializeFromScript(void *, void *);
-void *Ratatosk_Create(void *arg)
+#include "bosses/ratatosk/ratatosk.h"
+void *SceneActors_GetBySlot(u32 slot);
+s32 Ratatosk_Update(struct Ratatosk *p);
+u32 Ratatosk_Destroy(struct Ratatosk *p);
+s32 Ratatosk_InitializeFromScript(struct Ratatosk *, u32);
+/* Script object 'Ratatosk': at most one, in boss slot 4. */
+struct Ratatosk *Ratatosk_Create(u32 id)
 {
-    void *p = SceneActors_GetBySlot(4);
+    struct Ratatosk *p = SceneActors_GetBySlot(4);
     if (p)
         return p;
-    p = Task_Create(8, 0xf30);
+    p = Task_Create(8, sizeof(struct Ratatosk));
     if (p) {
-        Task_SetCallbacks(p, Ratatosk_Update, Ratatosk_Destroy);
-        if (Ratatosk_InitializeFromScript(p, arg) < 0) {
+        Task_SetCallbacks(p, (void (*)(void *))Ratatosk_Update, (void (*)(void *))Ratatosk_Destroy);
+        if (Ratatosk_InitializeFromScript(p, id) < 0) {
             Task_Kill(p);
             return 0;
         }

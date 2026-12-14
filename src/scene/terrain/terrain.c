@@ -78,18 +78,18 @@ void Terrain_BuildRowOffsets(void);
 
 void Terrain_UpdateSize(void);
 
-u32 Terrain_LoadGridResource(u16 v)
+u32 Terrain_LoadGridResource(u16 resourceId)
 {
-    gTerrainMap->cells = ScriptProc_Start(0xAE1B, v);
+    gTerrainMap->cells = ScriptProc_Start(0xAE1B, resourceId);
     Terrain_SetNeighborOffsets();
     Terrain_BuildRowOffsets();
     Terrain_UpdateSize();
     return 0;
 }
 
-void Terrain_SetGrid(void *v)
+void Terrain_SetGrid(void *cells)
 {
-    gTerrainMap->cells = v;
+    gTerrainMap->cells = cells;
     Terrain_SetNeighborOffsets();
     Terrain_BuildRowOffsets();
     Terrain_UpdateSize();
@@ -166,9 +166,9 @@ u16 Terrain_GetCellFlagsAt(struct ContactPosition *position)
     return cell->flags;
 }
 
-u16 Terrain_GetHeightDifference(struct ContactPosition *a, struct ContactPosition *b)
+u16 Terrain_GetHeightDifference(struct ContactPosition *first, struct ContactPosition *second)
 {
-    return abs(Terrain_SampleHeight(a) - Terrain_SampleHeight(b));
+    return abs(Terrain_SampleHeight(first) - Terrain_SampleHeight(second));
 }
 
 static inline void TerrainCell_MoveToPreviousRow(s32 *cellIndex)
@@ -220,7 +220,7 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
             return 0;
         if (toKind != 0)
             return 1;
-        if ((to->z & 0xFF) <= 0x7F) {
+        if ((to->z & TERRAIN_CELL_OFFSET_MASK) < TERRAIN_CELL_CENTER_OFFSET) {
             neighborIndex = toIndex;
             TerrainCell_MoveToPreviousRow(&neighborIndex);
             cell = cellProps(neighborIndex);
@@ -245,7 +245,7 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
             return 0;
         if (toKind != 0)
             return 1;
-        if ((to->x & 0xFF) <= 0x7F) {
+        if ((to->x & TERRAIN_CELL_OFFSET_MASK) < TERRAIN_CELL_CENTER_OFFSET) {
             neighborIndex = toIndex - 1;
             cell = cellProps(neighborIndex);
         } else {
@@ -266,7 +266,7 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
         if ((cellDelta == gTerrainWidth) || (cellDelta == (-gTerrainWidth))) {
             if (toKind != 2)
                 return 1;
-            if ((to->x & 0xFF) <= 0x7F)
+            if ((to->x & TERRAIN_CELL_OFFSET_MASK) < TERRAIN_CELL_CENTER_OFFSET)
                 neighborIndex--;
             else
                 neighborIndex++;
@@ -274,7 +274,7 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
         } else if ((cellDelta == 1) || (cellDelta == (-1))) {
             if (toKind != 1)
                 return 1;
-            if ((to->z & 0xFF) <= 0x7F) {
+            if ((to->z & TERRAIN_CELL_OFFSET_MASK) < TERRAIN_CELL_CENTER_OFFSET) {
                 TerrainCell_MoveToPreviousRow(&neighborIndex);
             lookupNeighbor:
                 cell = cellProps(neighborIndex);
@@ -310,7 +310,8 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
 
 #define LOW_EDGE(n) (((n) << 8) + 1)
 
-static inline s32 Terrain_TrackColumn(const struct SurfaceTrack *track, const struct TerrainGrid *grid)
+static inline s32 Terrain_TrackColumn(const struct SurfaceTrack *track,
+                                      const struct TerrainGrid *grid)
 {
     return Mod(track->cell, grid->width);
 }
@@ -322,25 +323,24 @@ static inline s32 Terrain_TrackRow(const struct SurfaceTrack *track, const struc
 
 /* Try one cell edge against a fresh copy of the destination. The second probe only
  * runs when the first slide is blocked. */
-#define PROBE_EDGE(axis, edge)                                                             \
-    (candidate = *to, candidate.axis = (edge),                                             \
-     Terrain_AreCellsConnected(from, &candidate, kind))
+#define PROBE_EDGE(axis, edge)                                                                     \
+    (candidate = *to, candidate.axis = (edge), Terrain_AreCellsConnected(from, &candidate, kind))
 
-#define SLIDE_OR_CLAMP(firstProbe, secondProbe, xEdge, zEdge)                              \
-    if ((firstProbe) || (secondProbe)) {                                                   \
-        *to = candidate;                                                                   \
-    } else {                                                                               \
-        to->x = (xEdge);                                                                   \
-        to->z = (zEdge);                                                                   \
+#define SLIDE_OR_CLAMP(firstProbe, secondProbe, xEdge, zEdge)                                      \
+    if ((firstProbe) || (secondProbe)) {                                                           \
+        *to = candidate;                                                                           \
+    } else {                                                                                       \
+        to->x = (xEdge);                                                                           \
+        to->z = (zEdge);                                                                           \
     }
 
-#define CLIP_DIAGONAL(xFirst, xEdge, zEdge)                                                \
-    ({                                                                                     \
-        if (xFirst) {                                                                      \
-            SLIDE_OR_CLAMP(PROBE_EDGE(x, xEdge), PROBE_EDGE(z, zEdge), xEdge, zEdge);      \
-        } else {                                                                           \
-            SLIDE_OR_CLAMP(PROBE_EDGE(z, zEdge), PROBE_EDGE(x, xEdge), xEdge, zEdge);      \
-        }                                                                                  \
+#define CLIP_DIAGONAL(xFirst, xEdge, zEdge)                                                        \
+    ({                                                                                             \
+        if (xFirst) {                                                                              \
+            SLIDE_OR_CLAMP(PROBE_EDGE(x, xEdge), PROBE_EDGE(z, zEdge), xEdge, zEdge);              \
+        } else {                                                                                   \
+            SLIDE_OR_CLAMP(PROBE_EDGE(z, zEdge), PROBE_EDGE(x, xEdge), xEdge, zEdge);              \
+        }                                                                                          \
     })
 
 u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *track, struct ContactPosition *from,
@@ -406,7 +406,6 @@ u32 Terrain_AdjustBlockedMovement(struct SurfaceTrack *track, struct ContactPosi
 #undef CLIP_DIAGONAL
 #undef SLIDE_OR_CLAMP
 #undef PROBE_EDGE
-
 
 void Terrain_SampleSurface(struct SurfaceTrack *track, struct ContactPosition *out,
                            struct ContactPosition *in)

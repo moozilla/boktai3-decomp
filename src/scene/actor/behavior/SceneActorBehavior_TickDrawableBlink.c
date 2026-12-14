@@ -25,13 +25,13 @@ u8 SceneActorBehavior_TickDrawableBlink(struct ChaseActor *actor, s32 age)
         kind = actor->base.drawableKind;
         if (kind == 0) {
             void *base = actor->base.drawable;
-            u32 flags = ((struct SceneActorRegistrySequenceDrawable *)base)->flags;
+            u32 flags = ((struct SceneActorAnimationSequenceDrawable *)base)->sprite.flags;
             flags &= mask;
             drawable = base;
             hidden = TestNonzero(flags);
         } else {
             void *base = actor->base.drawable;
-            u32 flags = ((struct SceneActorRegistryTileDrawable *)base)->flags;
+            u32 flags = ((struct SceneActorAnimationTileDrawable *)base)->tile.flags;
             flags &= mask;
             drawable = base;
             hidden = TestNonzero(flags);
@@ -39,14 +39,14 @@ u8 SceneActorBehavior_TickDrawableBlink(struct ChaseActor *actor, s32 age)
         if (hidden) {
             if (!kind)
                 SceneActorChase_ClearWordFlags(
-                    &((struct SceneActorRegistrySequenceDrawable *)drawable)->flags, 1);
+                    &((struct SceneActorAnimationSequenceDrawable *)drawable)->sprite.flags, 1);
             else
                 ActorStatus_ClearTileFlags((void *)((u8 *)drawable + 0x20), 1);
         } else {
             u32 mask = 1;
             if (!kind)
-                WordFlags_Set(mask,
-                              &((struct SceneActorRegistrySequenceDrawable *)drawable)->flags);
+                WordFlags_Set(
+                    mask, &((struct SceneActorAnimationSequenceDrawable *)drawable)->sprite.flags);
             else {
                 struct AnimSprite *tile = (void *)((u8 *)drawable + 0x20);
                 tile->flags |= mask;

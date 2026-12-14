@@ -54,7 +54,7 @@ void SceneActorReaction_PlayStaggerBurst(struct ChaseActor *actor, s32 frame)
         u8 *sequence = (u8 *)actor->base.drawable + 0x48;
         *(u16 *)(sequence + 0xE) = 0;
     } else
-        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->state2C = 0;
+        ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.elapsed = 0;
     if (frame > 15) {
         u16 masked = HalfwordFlags_Test(2, &actor->base.motionFlags);
         if (masked) {

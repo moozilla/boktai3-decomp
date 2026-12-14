@@ -6,19 +6,19 @@
 void Ratatosk_UpdateRelocate(struct Ratatosk *p)
 {
     struct Ratatosk *q = p;
-    Ratatosk_SetFacing(p, p->requestedAngle);
+    Ratatosk_SetFacing(p, p->base.playerBearings[0]);
     if (Ratatosk_ConsumeActionEntry(p)) {
         if (q->scaleMode == 0)
             Ratatosk_SetAnimation(p, RATATOSK_MOVE_STRETCH);
         else
             Ratatosk_SetAnimation(p, RATATOSK_MOVE_DASH);
     }
-    if (p->actionFinished) {
-        if (q->actionState != RATATOSK_MOVE_STRETCH) {
+    if (p->base.actionFinished) {
+        if (q->base.actionState != RATATOSK_MOVE_STRETCH) {
             q->sequenceDone = 1;
             return;
         }
         Ratatosk_SetAnimation(q, RATATOSK_MOVE_DASH);
     }
-    p->actionTimer++;
+    p->base.actionTimer++;
 }

@@ -3,12 +3,9 @@
 #include "bosses/ratatosk/ratatosk.h"
 #include "player/player.h"
 void DamageNumberDisplay_Show(void *, s32, s32, void *, void *, s32);
-void Ratatosk_BeginDirectionalReaction(void);
-void Ratatosk_UpdateDirectionalRecovery(void);
-void Ratatosk_UpdateDefeatSequence(void);
 s32 Ratatosk_ApplyDamageReaction(struct Ratatosk *p, s32 kind, s32 damage)
 {
-    struct SceneActorBody *body = &p->body;
+    struct SceneActorBody *body = &p->base.body;
     struct PackedContactVector size;
     switch (kind) {
         case 0:
@@ -16,7 +13,8 @@ s32 Ratatosk_ApplyDamageReaction(struct Ratatosk *p, s32 kind, s32 damage)
                 size.x = 32;
                 size.y = 0;
                 size.z = 32;
-                DamageNumberDisplay_Show(&p->hurtCollider, damage, 0, &p->body.position, &size, 1);
+                DamageNumberDisplay_Show(&p->hurtCollider, damage, 0, &p->base.body.position, &size,
+                                         1);
             }
             Ratatosk_StartAction(p, RATATOSK_MODE_INACTIVE, 0, RATATOSK_INACTIVE_FLINCH);
             Ratatosk_StartReaction(p, Ratatosk_BeginDirectionalReaction, 16);
@@ -27,7 +25,7 @@ s32 Ratatosk_ApplyDamageReaction(struct Ratatosk *p, s32 kind, s32 damage)
             p->targetAngle = body->direction;
             break;
         case 1:
-            p->targetAngle = p->player->unk2D;
+            p->targetAngle = p->base.players[0]->facingAngle;
             Ratatosk_SetFlags(p, 2);
             Ratatosk_StartAction(p, RATATOSK_MODE_INACTIVE, 0, RATATOSK_INACTIVE_WAIT);
             Ratatosk_StartReaction(p, Ratatosk_UpdateDefeatSequence, 15);

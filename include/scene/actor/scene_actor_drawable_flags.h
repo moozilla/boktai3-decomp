@@ -9,7 +9,7 @@
 static inline void ActorStatus_SetDrawableFlags(struct ChaseActor *actor, u32 bits)
 {
     if (actor->base.drawableKind == 0)
-        ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->flags |= bits;
+        ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.flags |= bits;
     else {
         struct AnimSprite *sprite =
             &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile;
@@ -27,7 +27,8 @@ static inline void ActorStatus_ClearDrawableFlags(struct ChaseActor *actor, u32 
 {
     if (actor->base.drawableKind == 0)
         SceneActorChase_ClearWordFlags(
-            &((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->flags, bits);
+            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.flags,
+            bits);
     else {
         struct AnimSprite *sprite =
             &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile;

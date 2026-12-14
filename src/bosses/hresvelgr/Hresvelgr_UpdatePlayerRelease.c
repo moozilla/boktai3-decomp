@@ -60,9 +60,9 @@ static inline void FindReleaseTarget(void *object, struct ContactPosition *out)
     struct HresvelgrTravelActor *actor = object;
     u32 blockedMask = 0x81;
     if (out) {
-        s32 cell = Terrain_GetCellIndex(&actor->body.position);
+        s32 cell = Terrain_GetCellIndex(&actor->base.body.position);
         if (!((*((u16 *)(CellProperties(cell) + 2))) & blockedMask)) {
-            *out = actor->body.position;
+            *out = actor->base.body.position;
             out->x = (out->x & (~255)) + 128;
             out->z = (out->z & (~255)) + 128;
         } else {
@@ -71,7 +71,7 @@ static inline void FindReleaseTarget(void *object, struct ContactPosition *out)
                 s32 neighbor = cell + gTerrainMap->neighborOffsets[i & 3];
                 if (!((*((u16 *)(CellProperties(neighbor) + 2))) & blockedMask)) {
                     PolarUnitVector(out, (i << 6) + 192);
-                    AddVector(out, &actor->body.position, out);
+                    AddVector(out, &actor->base.body.position, out);
                     out->x = (out->x & (~255)) + 128;
                     out->z = (out->z & (~255)) + 128;
                     return;
@@ -89,21 +89,22 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
     struct BossActionState *action = &actor->action;
     u32 mask;
     struct ContactPosition *requested;
-    if (actor->changed) {
-        actor->changed = 0;
-        if (PlayerCanMove(actor->player, 0x40000)) {
-            Player_BeginPositionRequest(actor->player, actor->origin, 0, 0, 0, 0, 1, 0, 64);
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
+        if (PlayerCanMove(actor->base.players[0], 0x40000)) {
+            Player_BeginPositionRequest(actor->base.players[0], actor->base.playerPositions[0], 0,
+                                        0, 0, 0, 1, 0, 64);
             ActionState_Reset(action);
             Sound_PlaySong(0x3dc);
         } else
             ActionState_SetState(action, 6);
     }
     mask = 0x200008;
-    saved->flags |= mask;
+    saved->base.actionFlags |= mask;
     switch (action->state) {
         case 0:
             if ((++action->frame) > 1) {
-                if (PlayerHasFlag(actor->player, 0x1000))
+                if (PlayerHasFlag(actor->base.players[0], 0x1000))
                     ActionState_AdvanceState(action);
                 else
                     ActionState_SetState(action, 6);
@@ -113,11 +114,11 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
         case 1:
             if (!action->frame) {
                 Hresvelgr_SelectPlayerAnimation(actor, 0);
-                requested = actor->origin;
+                requested = actor->base.playerPositions[0];
                 saved->savedPosition = *requested;
                 action->frame = 1;
             }
-            if (actor->pulse)
+            if (actor->base.animationFinished)
                 ActionState_AdvanceState(action);
             break;
 
@@ -135,17 +136,17 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
                 s32 x = (Random_NextSample() >> 3) & 31;
                 s32 z = (Random_NextSample() >> 3) & 31;
                 ContactPosition_Set(&delta, x - 16, 0, z - 16);
-                actor->body.motion = saved->delta;
+                actor->base.body.motion = saved->delta;
                 saved->delta.y--;
                 if (tick & 1)
                     HresvelgrMotion_CreateWithDelta(&saved->animation.position, &delta,
                                                     (Random_NextSample() >> 5) % 4, 64);
-                actor->body.motion.x =
-                    Math_ApproachEighth(actor->body.position.x, saved->target.x) -
-                    actor->body.position.x;
-                actor->body.motion.z =
-                    Math_ApproachEighth(actor->body.position.z, saved->target.z) -
-                    actor->body.position.z;
+                actor->base.body.motion.x =
+                    Math_ApproachEighth(actor->base.body.position.x, saved->target.x) -
+                    actor->base.body.position.x;
+                actor->base.body.motion.z =
+                    Math_ApproachEighth(actor->base.body.position.z, saved->target.z) -
+                    actor->base.body.position.z;
             }
             break;
 
@@ -155,8 +156,9 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
                 action->frame = 1;
                 Sound_PlaySong(0x3dd);
             }
-            if (actor->body.position.y <= (u32)Terrain_SampleHeight(&actor->body.position)) {
-                actor->body.position.y = Terrain_SampleHeight(&actor->body.position);
+            if (actor->base.body.position.y <=
+                (u32)Terrain_SampleHeight(&actor->base.body.position)) {
+                actor->base.body.position.y = Terrain_SampleHeight(&actor->base.body.position);
                 ActionState_AdvanceState(action);
             } else {
                 struct ContactPosition delta;
@@ -166,7 +168,7 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
                 if (tick & 1)
                     HresvelgrMotion_CreateWithDelta(&saved->animation.position, &delta,
                                                     (Random_NextSample() >> 5) % 4, 64);
-                actor->body.motion = saved->delta;
+                actor->base.body.motion = saved->delta;
                 saved->delta.y--;
             }
             break;
@@ -188,16 +190,17 @@ void Hresvelgr_UpdatePlayerRelease(struct HresvelgrTravelActor *actor, u32 tick)
         case 5:
             if (!action->frame) {
                 Hresvelgr_SetAnimation(saved, &saved->animation, &saved->animationData, 12, 2, 0);
-                Player_ApplyPositionRequest(gPlayers[0], &actor->body.position, 1,
-                                            actor->body.direction, 50, 0, saved->releaseHeight, 0);
+                Player_ApplyPositionRequest(gPlayers[0], &actor->base.body.position, 1,
+                                            actor->base.body.direction, 50, 0, saved->releaseHeight,
+                                            0);
                 action->frame = 1;
             }
-            if (actor->pulse)
+            if (actor->base.animationFinished)
                 ActionState_AdvanceState(action);
             break;
 
         case 6:
-            actor->finished = 1;
+            actor->base.actionFinished = 1;
             break;
     }
 }

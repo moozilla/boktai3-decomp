@@ -8,7 +8,7 @@ void SceneActorState_DispatchActivePhase(struct ChaseActor *);
 void SceneActorState_DispatchWithdrawnPhase(struct ChaseActor *);
 void SceneActorState_DispatchScriptedPhase(struct ChaseActor *);
 void SceneActorState_DispatchControlOnlyPhase(struct ChaseActor *);
-static void *sSceneActorCallbacks27C[] = {
+static void *sDefaultStateCallbacks[] = {
     SceneActorState_DispatchActivePhase,
     SceneActorState_DispatchWithdrawnPhase,
     SceneActorState_DispatchScriptedPhase,
@@ -17,7 +17,7 @@ static void *sSceneActorCallbacks27C[] = {
 void SceneActorState_DispatchActionOrYield(struct ChaseActor *);
 void SceneActorState_DispatchAlertOrYield(struct ChaseActor *);
 void SceneActorState_DispatchBehaviorOrYield(struct ChaseActor *);
-static void *sSceneActorCallbacks280[] = {
+static void *sDefaultActivePhaseCallbacks[] = {
     SceneActorState_DispatchActionOrYield,
     SceneActorState_DispatchAlertOrYield,
     SceneActorState_DispatchBehaviorOrYield,
@@ -36,7 +36,7 @@ void SceneActorControl_UpdateContactWait(struct ChaseActor *);
 void SceneActorReaction_UpdateContactRoute(struct ChaseActor *);
 void SceneActorControl_UpdateEntryTransition(struct ChaseActor *);
 void SceneActorReaction_UpdateRouteReturn(struct ChaseActor *);
-static void *sSceneActorCallbacks284[] = {
+static void *sDefaultActionCallbacks[] = {
     SceneActorRoute_UpdateWaitPhase,
     SceneActorRoute_UpdateTriggeredWaitPhase,
     SceneActorRoute_UpdateAdvancePhase,
@@ -53,26 +53,26 @@ static void *sSceneActorCallbacks284[] = {
     SceneActorControl_UpdateEntryTransition,
     SceneActorReaction_UpdateRouteReturn,
 };
-static void *sSceneActorCallbacks288[] = {
+static void *sDefaultAlertCallbacks[] = {
     NULL,
 };
-static void *sSceneActorCallbacks28C[] = {
+static void *sDefaultBehaviorCallbacks[] = {
     NULL,
 };
 void SceneActorState_DispatchWithdrawnStep(struct ChaseActor *);
-static void *sSceneActorCallbacks290[] = {
+static void *sDefaultWithdrawnPhaseCallbacks[] = {
     SceneActorState_DispatchWithdrawnStep,
 };
 void SceneActorControl_EnterTimedState(struct ChaseActor *);
 void SceneActorControl_CountFlaggedFrames(struct ChaseActor *);
 void SceneActorControl_HideOffscreen(struct ChaseActor *);
-static void *sSceneActorCallbacks294[] = {
+static void *sDefaultWithdrawnCallbacks[] = {
     SceneActorControl_EnterTimedState,
     SceneActorControl_CountFlaggedFrames,
     SceneActorControl_HideOffscreen,
 };
 void SceneActorState_DispatchScriptedCommand(struct ChaseActor *);
-static void *sSceneActorCallbacks298[] = {
+static void *sDefaultScriptedPhaseCallbacks[] = {
     SceneActorState_DispatchScriptedCommand,
 };
 void SceneActorControl_WaitInState(struct ChaseActor *);
@@ -81,7 +81,7 @@ void SceneActorControl_UpdateSavedControlPhase(struct ChaseActor *);
 void SceneActorControl_UpdateTriggerApproach(struct ChaseActor *);
 void SceneActorControl_UpdateTriggerPhase(struct ChaseActor *);
 void SceneActorControl_UpdateCallbackTrigger(struct ChaseActor *);
-static void *sSceneActorCallbacks29C[] = {
+static void *sDefaultScriptedCallbacks[] = {
     SceneActorControl_WaitInState,
     SceneActorControl_BeginIdleControl,
     SceneActorControl_UpdateSavedControlPhase,
@@ -91,20 +91,20 @@ static void *sSceneActorCallbacks29C[] = {
 };
 void SceneActorState_OnIdle(void);
 void SceneActor_RunControlAndFallback(struct ChaseActor *);
-static void *sSceneActorCallbacks2A0[] = {
+static void *sDefaultControlOnlyPhaseCallbacks[] = {
     SceneActorState_OnIdle,
     SceneActor_RunControlAndFallback,
 };
 void SceneActorBehavior_InstallCallbackTables(struct ChaseActor *actor)
 {
-    actor->base.stateCallbacks = sSceneActorCallbacks27C;
-    actor->base.activePhaseCallbacks = sSceneActorCallbacks280;
-    actor->base.actionCallbacks = sSceneActorCallbacks284;
-    actor->base.alertCallbacks = sSceneActorCallbacks288;
-    actor->base.behaviorCallbacks = sSceneActorCallbacks28C;
-    actor->base.withdrawnPhaseCallbacks = sSceneActorCallbacks290;
-    actor->base.withdrawnCallbacks = sSceneActorCallbacks294;
-    actor->base.scriptedPhaseCallbacks = sSceneActorCallbacks298;
-    actor->base.scriptedCallbacks = sSceneActorCallbacks29C;
-    actor->base.controlOnlyPhaseCallbacks = sSceneActorCallbacks2A0;
+    actor->base.stateCallbacks = sDefaultStateCallbacks;
+    actor->base.activePhaseCallbacks = sDefaultActivePhaseCallbacks;
+    actor->base.actionCallbacks = sDefaultActionCallbacks;
+    actor->base.alertCallbacks = sDefaultAlertCallbacks;
+    actor->base.behaviorCallbacks = sDefaultBehaviorCallbacks;
+    actor->base.withdrawnPhaseCallbacks = sDefaultWithdrawnPhaseCallbacks;
+    actor->base.withdrawnCallbacks = sDefaultWithdrawnCallbacks;
+    actor->base.scriptedPhaseCallbacks = sDefaultScriptedPhaseCallbacks;
+    actor->base.scriptedCallbacks = sDefaultScriptedCallbacks;
+    actor->base.controlOnlyPhaseCallbacks = sDefaultControlOnlyPhaseCallbacks;
 }

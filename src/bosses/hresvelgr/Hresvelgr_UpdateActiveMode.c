@@ -12,7 +12,7 @@ void Hresvelgr_UpdateActiveMode(struct HresvelgrTravelActor *actor)
 {
     if (!PlayerSlot_ReadStatus(0, 4)) {
         if (Hresvelgr_TryStartReaction(actor) == 0) {
-            sHresvelgrActiveModeHandlers[actor->actionIndex](actor);
+            sHresvelgrActiveModeHandlers[actor->base.actionIndex](actor);
         }
     }
 }

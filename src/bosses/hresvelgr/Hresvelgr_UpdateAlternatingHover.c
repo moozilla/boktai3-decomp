@@ -5,6 +5,6 @@ void Hresvelgr_UpdateAlternatingHover(struct HresvelgrTravelActor *actor)
     if (Hresvelgr_EnterVulnerableBehavior(self)) {
         Hresvelgr_SetActionAnimation(actor, HRESVELGR_MOVE_ALTERNATING_MOTION);
     }
-    if (actor->finished)
+    if (actor->base.actionFinished)
         self->behaviorFinished = 1;
 }

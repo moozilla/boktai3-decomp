@@ -37,14 +37,14 @@ static inline s32 scale(s32 value)
 s32 Route_GetMovementTowardCurrentPoint(struct SceneActorRouteCursor *ctx, s16 *pos, s16 *out,
                                         u8 *dir, u32 rangeX, u32 rangeZ, s32 speed)
 {
-    struct TerrainProbe t;
+    struct TerrainProbe probe;
     s32 dx, dz;
     u8 angle;
 
-    t.x = ctx->point->x;
-    t.z = ctx->point->z;
-    dx = (s16)t.x - pos[0];
-    dz = (s16)t.z - pos[2];
+    probe.x = ctx->point->x;
+    probe.z = ctx->point->z;
+    dx = (s16)probe.x - pos[0];
+    dz = (s16)probe.z - pos[2];
     angle = Math_Atan2(dx, dz);
     *dir = angle;
     if (abs(dx) <= rangeX && abs(dz) <= rangeZ) {
@@ -257,14 +257,14 @@ s32 Path_SnapToNearestPoint(struct Pos16 *out, struct Pos16 *ref, u32 pathId, s3
     minDist = best;
     for (i = 0; i < def->pointCount; i++) {
         s32 dx, dz;
-        u32 d;
+        u32 distanceSquared;
         Path_GetPointPosition(&pos, data, i);
         dx = (s16)ref->x - (s16)pos.x;
         dz = (s16)ref->z - (s16)pos.z;
-        d = dx * dx + dz * dz;
-        if (d < minDist) {
+        distanceSquared = dx * dx + dz * dz;
+        if (distanceSquared < minDist) {
             best = i;
-            minDist = d;
+            minDist = distanceSquared;
             out->x = pos.x;
             out->z = pos.z;
         }
@@ -297,14 +297,14 @@ s32 Path_SnapToFarthestPoint(struct Pos16 *out, struct Pos16 *ref, u32 pathId, s
     maxDist = 0;
     for (i = 0; i < def->pointCount; i++) {
         s32 dx, dz;
-        u32 d;
+        u32 distanceSquared;
         Path_GetPointPosition(&pos, data, i);
         dx = (s16)ref->x - (s16)pos.x;
         dz = (s16)ref->z - (s16)pos.z;
-        d = dx * dx + dz * dz;
-        if (d >= maxDist) {
+        distanceSquared = dx * dx + dz * dz;
+        if (distanceSquared >= maxDist) {
             best = i;
-            maxDist = d;
+            maxDist = distanceSquared;
             out->x = pos.x;
             out->z = pos.z;
         }
@@ -443,24 +443,24 @@ s32 Path_SnapToRandomPointInBox(struct Pos16 *out, struct Pos16 *lo, struct Pos1
 s32 Path_SelectPoint(struct Pos16 *out, struct Pos16 *ref, u32 mode, u32 pathId, s32 dist,
                      struct Pos16 *lo, struct Pos16 *hi)
 {
-    s32 d = dist;
+    s32 rangeSquared = dist;
     s32 result = -1;
-    d *= d;
+    rangeSquared *= rangeSquared;
     switch (mode) {
         case 0:
             result = Path_PickRandomPoint(out, pathId);
             break;
         case 1:
-            result = Path_SnapToNearestPoint(out, ref, pathId, d);
+            result = Path_SnapToNearestPoint(out, ref, pathId, rangeSquared);
             break;
         case 2:
-            result = Path_SnapToFarthestPoint(out, ref, pathId, d);
+            result = Path_SnapToFarthestPoint(out, ref, pathId, rangeSquared);
             break;
         case 3:
-            result = Path_FindNearestDistantPoint(out, ref, pathId, d);
+            result = Path_FindNearestDistantPoint(out, ref, pathId, rangeSquared);
             break;
         case 4:
-            result = Path_SnapToRandomFarPoint(out, ref, pathId, d);
+            result = Path_SnapToRandomFarPoint(out, ref, pathId, rangeSquared);
             break;
         case 5:
             result = Path_SnapToRandomPointInBox(out, lo, hi, pathId);

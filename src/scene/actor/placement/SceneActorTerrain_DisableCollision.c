@@ -18,7 +18,7 @@ void SceneActorTerrain_DisableCollision(struct RoomActor *actor)
     u32 mask = 3;
     actor->behaviorFlags |= mask;
     collider = &actor->colliderA;
-    collider->flags |= 4;
+    collider->flags |= CONTACT_COLLIDER_DISABLED;
     SceneActorPalette_ClearCompletedTransitions();
     {
         u32 queryMask = 0x800;

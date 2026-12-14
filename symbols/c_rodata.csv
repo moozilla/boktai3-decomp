@@ -85,7 +85,7 @@ start,end,unit
 08605A04,08605A10,src/objects/coffin/tether_actor.c
 08605A78,08605A88,src/scene/areas/AreaEffect_SetBounds.c
 08605A88,08605A94,src/objects/pile_driver/PileDriver_InitBackground.c
-08605C3C,08605C5C,src/scene/actor/control/SceneActorControl_GetTravelProfile.c
+08605C3C,08605C5C,src/scene/actor/control/Bat_GetFlightSpeed.c
 08605CE8,08605CF0,src/monsters/ghoul.c
 08605D58,08605D64,src/monsters/slime.c
 08605D68,08605D88,src/monsters/bee.c
@@ -143,7 +143,7 @@ start,end,unit
 08605B44,08605B50,src/scene/actor/control/SceneActorControl_Update.c
 08605B6C,08605B78,src/objects/bouncing_bombs/BouncingBomb_UpdatePool.c
 08605B78,08605B84,src/effects/particles/spark_explosions/SparkExplosion_UpdatePool.c
-08605C28,08605C3C,src/scene/actor/control/SceneActorControl_SetDefaultPreset.c
+08605C28,08605C3C,src/scene/actor/control/Bat_InstallActionCallbacks.c
 08606098,086060A0,src/monsters/skeleton/skeleton_rise.c
 086064CC,086064E8,src/objects/moving_platforms/MovingPlatform_UpdatePool.c
 086106B4,086106C0,src/effects/particles/projectile_motes.c
@@ -234,7 +234,7 @@ start,end,unit
 08605B50,08605B5C,src/effects/particles/hit_effects/SceneParticleBurst_Update.c
 08605B84,08605B98,src/effects/sprites/sprite_effect_controller/SpriteEffectController_UpdatePool.c
 08605BB0,08605BC8,src/scene/actor/route_sprite_actor/RouteSpritePool_Tick.c
-08605C5C,08605C74,src/scene/actor/control/scene_actor_stored_motion.c
+08605C5C,08605C74,src/scene/actor/control/bat_flight.c
 08605D14,08605D58,src/monsters/slime.c
 08605F50,08605F80,src/monsters/centipede/CentipedeBody_InitBehaviorTable.c
 08605F90,08605F94,src/monsters/centipede/Centipede_InitStateHandlers.c

@@ -9,13 +9,13 @@ void Hresvelgr_PlayAscentSequence(struct HresvelgrTravelActor *actor)
 {
     struct BossActionState *state = &actor->action;
     Hresvelgr_SetFlags(actor, 0x200000);
-    actor->flags |= 0xc;
-    if (actor->changed) {
-        actor->changed = 0;
+    actor->base.actionFlags |= 0xc;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
         ActionState_Reset(state);
         ActionState_SetState(state, 0);
     }
-    if (actor->pulse)
+    if (actor->base.animationFinished)
         Sound_PlaySong(0x3d9);
     switch (state->state) {
         case 0:
@@ -24,16 +24,16 @@ void Hresvelgr_PlayAscentSequence(struct HresvelgrTravelActor *actor)
                 Anim_SetFrameDurationScale(&actor->animation, 0x80);
                 state->frame = 1;
             }
-            if (actor->body.position.y > 0x1fff) {
+            if (actor->base.body.position.y > 0x1fff) {
                 Anim_SetFrameDurationScale(&actor->animation, 0x40);
                 ActionState_AdvanceState(state);
             } else {
                 s32 speed = 0x20;
-                ContactPosition_Set(&actor->body.motion, 0, speed, 0);
+                ContactPosition_Set(&actor->base.body.motion, 0, speed, 0);
             }
             break;
         case 1:
-            actor->finished = 1;
+            actor->base.actionFinished = 1;
             break;
     }
 }

@@ -84,9 +84,9 @@ static void (*sHresvelgrReactionHandlers[])() = {
 
 u32 Hresvelgr_ApplyRequestedAction(struct HresvelgrTravelActor *actor)
 {
-    if (actor->requestedAnimation < 1 || actor->requestedAnimation > 39)
+    if (actor->base.actionAnimation < 1 || actor->base.actionAnimation > 39)
         return 0;
-    Hresvelgr_StartReaction(actor, sHresvelgrReactionHandlers[actor->requestedAnimation],
-                            actor->requestedAnimation);
+    Hresvelgr_StartReaction(actor, sHresvelgrReactionHandlers[actor->base.actionAnimation],
+                            actor->base.actionAnimation);
     return 1;
 }

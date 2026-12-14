@@ -11,17 +11,17 @@ int Hresvelgr_UpdateTravel(struct HresvelgrTravelActor *);
 void Hresvelgr_PlayTargetedTravel(struct HresvelgrTravelActor *actor)
 {
     struct SceneVec target;
-    if (actor->changed) {
-        actor->changed = 0;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
         Hresvelgr_GetTravelTarget(actor, &target);
         Hresvelgr_SetTargetPosition(actor, &target);
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 0);
     }
     Hresvelgr_SetFlags(actor, 0x200040);
-    if (!(u8)Callback_InvokeActor(actor, actor->callback)) {
-        if (actor->pulse)
+    if (!(u8)Callback_InvokeActor(actor, actor->base.actionTryUpdate)) {
+        if (actor->base.animationFinished)
             Sound_PlaySong(0x3d9);
-        if (Hresvelgr_UpdateTravel(actor) || actor->tick > 128)
-            actor->finished = 1;
+        if (Hresvelgr_UpdateTravel(actor) || actor->base.callbackFrame > 128)
+            actor->base.actionFinished = 1;
     }
 }

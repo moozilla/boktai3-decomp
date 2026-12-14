@@ -8,11 +8,12 @@ static inline u8 SceneActorVisibility_IsHidden(struct ChaseActor *actor)
 {
     u32 mask = 1;
     if (!actor->base.drawableKind) {
-        if (((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->flags & mask)
+        if (((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.flags &
+            mask)
             goto hidden;
         goto visible;
     }
-    if (!(((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->flags & mask))
+    if (!(((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.flags & mask))
         goto visible;
 hidden:
     return 1;

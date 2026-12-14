@@ -9,6 +9,6 @@ void Hresvelgr_SelectNextBehavior(struct HresvelgrTravelActor *);
 
 void Hresvelgr_UpdateSecondaryMode(struct HresvelgrTravelActor *actor)
 {
-    sHresvelgrSecondaryModeHandlers[actor->actionIndex](actor);
+    sHresvelgrSecondaryModeHandlers[actor->base.actionIndex](actor);
     Hresvelgr_SelectNextBehavior(actor);
 }

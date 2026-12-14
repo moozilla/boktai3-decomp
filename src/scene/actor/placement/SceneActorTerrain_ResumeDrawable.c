@@ -6,8 +6,8 @@ void SceneActorTerrain_ResumeDrawable(struct RoomActor *actor)
     u32 mask = -4;
     *flags &= mask;
     if (!actor->drawableKind) {
-        struct SceneActorRegistrySequenceDrawable *drawable = actor->drawable;
-        drawable->flags &= mask + 2;
+        struct SceneActorAnimationSequenceDrawable *drawable = actor->drawable;
+        drawable->sprite.flags &= mask + 2;
     } else {
         struct AnimSprite *tile =
             &((struct SceneActorAnimationTileDrawable *)actor->drawable)->tile;

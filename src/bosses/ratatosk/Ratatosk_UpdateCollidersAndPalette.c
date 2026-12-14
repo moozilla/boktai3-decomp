@@ -22,7 +22,7 @@ static inline void polar(struct ContactPosition *v, s32 angle, s32 radius)
 }
 static inline void clearFlags(struct Ratatosk *a, u32 mask)
 {
-    a->flags &= ~mask;
+    a->base.actionFlags &= ~mask;
 }
 static inline void clearColliderFlags(struct ContactCollider *c, s32 mask)
 {
@@ -34,12 +34,12 @@ static inline u32 globalFlags(u32 mask)
 }
 static inline u32 flags(struct Ratatosk *a, u32 mask)
 {
-    return a->flags & mask;
+    return a->base.actionFlags & mask;
 }
 void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
 {
     struct Ratatosk *actor = p;
-    struct SceneActorBody *sprite = &p->body;
+    struct SceneActorBody *sprite = &p->base.body;
     struct ContactCollider *collider;
     struct ContactPosition pos;
     s32 base, bank;
@@ -51,7 +51,7 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
     }
     if (p->damageTimer > 0)
         Ratatosk_SetFlags(actor, 4);
-    if (!p->locked) {
+    if (!p->base.locked) {
         collider = &p->hurtCollider;
         if (flags(actor, 4))
             collider->flags |= 4;
@@ -81,7 +81,7 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
         }
         collider = &p->frontCollider;
         if (flags(actor, 0x20000)) {
-            polar(&pos, (u8)((actor->facing8 + 5) << 5), 512);
+            polar(&pos, (u8)((actor->base.animationFacing8 + 5) << 5), 512);
             {
                 struct ContactPosition *v = &pos, *b = &p->animation.position;
                 v->x += b->x;
@@ -98,18 +98,18 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
         collider->flags |= 4;
     }
     if (flags(actor, 16)) {
-        if (!actor->locked)
+        if (!actor->base.locked)
             CameraTracking_ClearRequests(&p->camera, 1);
         AnimSprite_Hide(&p->animation);
         ScaledShadow_Disable(&p->shadow);
     } else {
         AnimSprite_Show(&p->animation);
         if (flags(actor, 0x40000)) {
-            if (!actor->locked)
+            if (!actor->base.locked)
                 CameraTracking_ClearRequests(&p->camera, 1);
             (&p->animation)->flags |= 0x200;
         } else {
-            if (!actor->locked) {
+            if (!actor->base.locked) {
                 CameraTracking_SetRequests(&p->camera, 1);
                 Camera_FollowPlayerWithoutCompletion(30);
             }
@@ -119,10 +119,10 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
         Ratatosk_SetFlags(actor, 32);
     }
     if (!globalFlags(1)) {
-        if (!actor->locked)
+        if (!actor->base.locked)
             CameraTracking_ClearRequests(&p->camera, 1);
     }
-    if (!actor->locked && flags(actor, 0x1000000))
+    if (!actor->base.locked && flags(actor, 0x1000000))
         CameraTracking_ClearRequests(&p->camera, 1);
     if (p->flashTimer > 0) {
         (&p->animation)->flags |= 0x200;
@@ -206,11 +206,11 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
         p->damageWindow--;
     }
     p->frameDamage = 0;
-    actor->presentationFrames++;
-    actor->contactAttack = 0;
-    actor->contactFlags = 0;
+    actor->base.effectTimer++;
+    actor->base.hitStatRewardFlags = 0;
+    actor->base.hitReactionFlags = 0;
     p->unknownCBC = 0;
     p->frontContact = 0;
-    if (!actor->locked)
+    if (!actor->base.locked)
         CameraTracking_Update(&p->camera);
 }

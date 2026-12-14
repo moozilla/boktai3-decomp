@@ -6,6 +6,6 @@ void Hresvelgr_UpdateHazardVisitBehavior(struct HresvelgrTravelActor *actor)
     if (Hresvelgr_EnterVulnerableBehavior(self)) {
         Hresvelgr_SetActionAnimation(actor, HRESVELGR_MOVE_HAZARD_VISIT);
     }
-    if (actor->finished)
+    if (actor->base.actionFinished)
         self->behaviorFinished = 1;
 }

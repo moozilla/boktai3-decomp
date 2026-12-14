@@ -1,15 +1,11 @@
 #ifndef GUARD_SCENE_ACTOR_MOTION_H
 #define GUARD_SCENE_ACTOR_MOTION_H
 #include "scene/actor/scene_actor_placement.h"
+#include "scene/motion/motion_subject.h"
 /* Tentative motion/tick phase of the same registered actor. */
 struct SceneActorMotionTerrainGroup {
     u8 unknown0[0x1FC];
     void *contact;
-};
-struct SceneActorMotionSubject {
-    struct ContactPosition origin;
-    u8 playerIndex, unknown9[3];
-    struct ContactPosition position;
 };
 struct SceneActorMotionRoutePoint {
     s16 x, z;

@@ -39,7 +39,7 @@ void Collider_InsertPriorityList(struct ContactCollider *node)
 void Collider_Refresh(struct ContactCollider *collider)
 {
     if (collider->flags & 0x2000) {
-        if ((collider->flags & 4) == 0)
+        if ((collider->flags & CONTACT_COLLIDER_DISABLED) == 0)
             Collider_InsertPriorityList(collider);
     } else
         Collider_Register(collider);
@@ -65,12 +65,12 @@ void Collider_Remove(struct ContactCollider *n)
     }
 }
 
-void Collider_Init(struct ContactCollider *collider, u16 id, u32 flags, u32 a, u32 contactFlags,
+void Collider_Init(struct ContactCollider *collider, u16 id, u32 flags, u32 value, u32 contactFlags,
                    const struct ContactPosition *size, const struct ContactPosition *offset)
 {
     collider->flags = flags;
     collider->collisionId = id;
-    collider->unknown8 = a;
+    collider->unknown8 = value;
     collider->contactFlags = contactFlags;
     if (size != NULL)
         collider->bounds = *size;
@@ -163,76 +163,79 @@ static inline s32 ScaleSigned(s32 value)
     return value;
 }
 
-static inline void ApplyScales(struct ContactCollider *a, struct ContactCollider *b)
+static inline void ApplyDamageScales(struct ContactCollider *attacker,
+                                     struct ContactCollider *defender)
 {
-    if (a->damageScale != 64) {
-        if (a->statRewardFlags == 16) {
+    if (attacker->damageScale != 64) {
+        if (attacker->statRewardFlags == 16) {
             s32 factor = gGameState->sunLevel;
-            b->cost += Div((b->cost << 1) * factor, 100);
+            defender->cost += Div((defender->cost << 1) * factor, 100);
         } else
-            b->cost = ScaleSigned(b->cost * a->damageScale);
+            defender->cost = ScaleSigned(defender->cost * attacker->damageScale);
     }
-    if (b->damageScale != 64)
-        b->cost = ScaleSigned(b->cost * b->damageScale);
-    if (!b->cost)
-        b->cost = 1;
+    if (defender->damageScale != 64)
+        defender->cost = ScaleSigned(defender->cost * defender->damageScale);
+    if (!defender->cost)
+        defender->cost = 1;
 }
 
-static inline void Nearby(struct ContactCollider *a, struct ContactCollider *b, u32 amount)
+static inline void ApplyBackAttackBonus(struct ContactCollider *attacker,
+                                        struct ContactCollider *defender, u32 amount)
 {
-    if ((b->flags & 0x100) && (a->flags & 0x100)) {
-        s32 delta = b->direction - a->direction;
+    if ((defender->flags & 0x100) && (attacker->flags & 0x100)) {
+        s32 delta = defender->direction - attacker->direction;
         if (delta < 0)
             delta = -delta;
         if (delta <= 32) {
-            b->cost += amount >> 2;
-            b->costFlags |= 8;
+            defender->cost += amount >> 2;
+            defender->costFlags |= 8;
         }
     }
 }
 
-void Collision_CalculateDamageResponse(struct ContactCollider *a, struct ContactCollider *b)
+void Collision_CalculateDamageResponse(struct ContactCollider *attacker,
+                                       struct ContactCollider *defender)
 {
     u32 damage;
     u32 defense, kind, attack;
-    if (b->cost)
+    if (defender->cost)
         return;
-    if (ContactCollider_TestReactionFlags(a, 0x1000))
-        damage = a->unknown3C;
+    if (ContactCollider_TestReactionFlags(attacker, 0x1000))
+        damage = attacker->unknown3C;
     else
-        damage = a->unknown3C;
+        damage = attacker->unknown3C;
     if ((s32)damage <= 0)
         damage = 1;
-    attack = a->reactionFlags;
+    attack = attacker->reactionFlags;
     if (attack & 0x2000)
         defense = 0;
     else
-        defense = b->reactionFlags & 63;
-    kind = b->statRewardFlags & 63;
+        defense = defender->reactionFlags & 63;
+    kind = defender->statRewardFlags & 63;
     if (attack & 64) {
-        b->cost = 0;
-        b->costFlags = 1;
-        Nearby(a, b, b->cost);
+        defender->cost = 0;
+        defender->costFlags = 1;
+        ApplyBackAttackBonus(attacker, defender, defender->cost);
     } else if (attack & 63) {
         if (kind & attack) {
-            u32 v = (damage * 5) >> 5;
-            b->cost = damage + v * 5;
-            b->costFlags = 4;
+            u32 step = (damage * 5) >> 5; /* 5/32 of the power */
+            defender->cost = damage + step * 5;
+            defender->costFlags = 4;
         } else if (defense & attack) {
-            u32 v = (damage * 5) >> 5;
-            b->cost = damage - v * 5;
-            b->costFlags = 2;
+            u32 step = (damage * 5) >> 5;
+            defender->cost = damage - step * 5;
+            defender->costFlags = 2;
         } else {
-            b->cost = damage + ((damage * 5) >> 5);
-            b->costFlags = 1;
+            defender->cost = damage + ((damage * 5) >> 5);
+            defender->costFlags = 1;
         }
-        Nearby(a, b, damage);
-        ApplyScales(a, b);
+        ApplyBackAttackBonus(attacker, defender, damage);
+        ApplyDamageScales(attacker, defender);
     } else {
-        b->cost = damage;
-        b->costFlags = 1;
-        Nearby(a, b, damage);
-        ApplyScales(a, b);
+        defender->cost = damage;
+        defender->costFlags = 1;
+        ApplyBackAttackBonus(attacker, defender, damage);
+        ApplyDamageScales(attacker, defender);
     }
 }
 
@@ -291,31 +294,31 @@ void Collision_CalculateElementalResponse(struct ContactCollider *atk, struct Co
         def->cost = 1;
 }
 
-// Collider contact helper: the push-out offset along the side `a` faces (+x, +z, -x, -z)
+// Collider contact helper: the push-out offset along the side `pusher` faces (+x, +z, -x, -z)
 
-// that separates box `a` from box `b`.
+// that separates box `pusher` from box `pushed`.
 
-void Collider_CalculateFacingSeparation(struct ContactCollider *a, struct ContactCollider *b,
-                                        struct ContactPosition *out)
+void Collider_CalculateFacingSeparation(struct ContactCollider *pusher,
+                                        struct ContactCollider *pushed, struct ContactPosition *out)
 {
-    s32 side = ((a->direction + 0x20) & 0xFF) >> 6;
+    s32 side = ((pusher->direction + 0x20) & 0xFF) >> 6;
 
     if (side == 0) {
-        out->x = a->x + a->bounds.x + b->bounds.x - b->x;
+        out->x = pusher->x + pusher->bounds.x + pushed->bounds.x - pushed->x;
         out->y = 0;
         out->z = 0;
     } else if (side == 1) {
         out->x = 0;
         out->y = 0;
-        out->z = a->z + a->bounds.z + b->bounds.z - b->z;
+        out->z = pusher->z + pusher->bounds.z + pushed->bounds.z - pushed->z;
     } else if (side == 2) {
-        out->x = a->x - a->bounds.x - b->bounds.x - b->x;
+        out->x = pusher->x - pusher->bounds.x - pushed->bounds.x - pushed->x;
         out->y = 0;
         out->z = 0;
     } else {
         out->x = 0;
         out->y = 0;
-        out->z = a->z - a->bounds.z - b->bounds.z - b->z;
+        out->z = pusher->z - pusher->bounds.z - pushed->bounds.z - pushed->z;
     }
 }
 
@@ -333,132 +336,141 @@ static inline s16 Abs16(s16 v)
     return v < 0 ? -v : v;
 }
 
-void Collider_BuildSegmentBounds(struct ContactPosition *a, struct ContactPosition *b,
-                                 struct ContactCollider *o)
+void Collider_BuildSegmentBounds(struct ContactPosition *start, struct ContactPosition *end,
+                                 struct ContactCollider *box)
 {
-    u16 t;
-    t = Half(a->x - b->x);
-    o->x = Half(a->x + b->x);
-    o->bounds.x = Abs16(t);
-    t = Half(a->y - b->y);
-    o->y = Half(a->y + b->y);
-    o->bounds.y = Abs16(t);
-    t = Half(a->z - b->z);
-    o->z = Half(a->z + b->z);
-    o->bounds.z = Abs16(t);
-    o->offset.x = 0;
-    o->offset.y = 0;
-    o->offset.z = 0;
+    u16 halfSpan;
+    halfSpan = Half(start->x - end->x);
+    box->x = Half(start->x + end->x);
+    box->bounds.x = Abs16(halfSpan);
+    halfSpan = Half(start->y - end->y);
+    box->y = Half(start->y + end->y);
+    box->bounds.y = Abs16(halfSpan);
+    halfSpan = Half(start->z - end->z);
+    box->z = Half(start->z + end->z);
+    box->bounds.z = Abs16(halfSpan);
+    box->offset.x = 0;
+    box->offset.y = 0;
+    box->offset.z = 0;
 }
 
-// Clips segment a->b against the box (center c, half-extents d) on its near
+// Clips segment segmentStart->segmentEnd against the box (boxCenter, halfSize) on its near
 
-// face along axis 0; writes the hit point to out and returns 1 when the
+// face along axis 0; writes the hit point to out (planeHit on the axis, firstCross and secondCross on the others) and returns 1 when the
 
 // interpolated axes 1 and 2 fall inside the box.
 
-u32 Collider_TestSegmentXAxis(s16 *a, s16 *b, s16 *c, s16 *d, s16 *out)
+u32 Collider_TestSegmentXAxis(s16 *segmentStart, s16 *segmentEnd, s16 *boxCenter, s16 *halfSize,
+                              s16 *out)
 {
-    s16 start = a[0];
-    s16 delta = b[0] - start;
-    s16 p, q, r;
+    s16 start = segmentStart[0];
+    s16 delta = segmentEnd[0] - start;
+    s16 planeHit, firstCross, secondCross;
     s16 center;
 
     if (delta == 0)
         return 0;
-    center = c[0];
+    center = boxCenter[0];
     if (center < start) {
-        p = center + d[0];
-        if (p > start)
-            p = start;
+        planeHit = center + halfSize[0];
+        if (planeHit > start)
+            planeHit = start;
     } else {
-        p = center - d[0];
-        if (p < start)
-            p = start;
+        planeHit = center - halfSize[0];
+        if (planeHit < start)
+            planeHit = start;
     }
-    q = a[1] + Div((b[1] - a[1]) * (p - start), delta);
-    if (q < c[1] - d[1] || q > c[1] + d[1])
+    firstCross =
+        segmentStart[1] + Div((segmentEnd[1] - segmentStart[1]) * (planeHit - start), delta);
+    if (firstCross < boxCenter[1] - halfSize[1] || firstCross > boxCenter[1] + halfSize[1])
         return 0;
-    r = a[2] + Div((b[2] - a[2]) * (p - start), delta);
-    if (r < c[2] - d[2] || r > c[2] + d[2])
+    secondCross =
+        segmentStart[2] + Div((segmentEnd[2] - segmentStart[2]) * (planeHit - start), delta);
+    if (secondCross < boxCenter[2] - halfSize[2] || secondCross > boxCenter[2] + halfSize[2])
         return 0;
-    out[0] = p;
-    out[1] = q;
-    out[2] = r;
+    out[0] = planeHit;
+    out[1] = firstCross;
+    out[2] = secondCross;
     return 1;
 }
 
-// Clips segment a->b against the box (center c, half-extents d) on its near
+// Clips segment segmentStart->segmentEnd against the box (boxCenter, halfSize) on its near
 
-// face along axis 1; writes the hit point to out and returns 1 when the
+// face along axis 1; writes the hit point to out (planeHit on the axis, firstCross and secondCross on the others) and returns 1 when the
 
 // interpolated axes 2 and 0 fall inside the box.
 
-u32 Collider_TestSegmentYAxis(s16 *a, s16 *b, s16 *c, s16 *d, s16 *out)
+u32 Collider_TestSegmentYAxis(s16 *segmentStart, s16 *segmentEnd, s16 *boxCenter, s16 *halfSize,
+                              s16 *out)
 {
-    s16 start = a[1];
-    s16 delta = b[1] - start;
-    s16 p, q, r;
+    s16 start = segmentStart[1];
+    s16 delta = segmentEnd[1] - start;
+    s16 planeHit, firstCross, secondCross;
     s16 center;
 
     if (delta == 0)
         return 0;
-    center = c[1];
+    center = boxCenter[1];
     if (center < start) {
-        p = center + d[1];
-        if (p > start)
-            p = start;
+        planeHit = center + halfSize[1];
+        if (planeHit > start)
+            planeHit = start;
     } else {
-        p = center - d[1];
-        if (p < start)
-            p = start;
+        planeHit = center - halfSize[1];
+        if (planeHit < start)
+            planeHit = start;
     }
-    q = a[2] + Div((b[2] - a[2]) * (p - start), delta);
-    if (q < c[2] - d[2] || q > c[2] + d[2])
+    firstCross =
+        segmentStart[2] + Div((segmentEnd[2] - segmentStart[2]) * (planeHit - start), delta);
+    if (firstCross < boxCenter[2] - halfSize[2] || firstCross > boxCenter[2] + halfSize[2])
         return 0;
-    r = a[0] + Div((b[0] - a[0]) * (p - start), delta);
-    if (r < c[0] - d[0] || r > c[0] + d[0])
+    secondCross =
+        segmentStart[0] + Div((segmentEnd[0] - segmentStart[0]) * (planeHit - start), delta);
+    if (secondCross < boxCenter[0] - halfSize[0] || secondCross > boxCenter[0] + halfSize[0])
         return 0;
-    out[1] = p;
-    out[2] = q;
-    out[0] = r;
+    out[1] = planeHit;
+    out[2] = firstCross;
+    out[0] = secondCross;
     return 1;
 }
 
-// Clips segment a->b against the box (center c, half-extents d) on its near
+// Clips segment segmentStart->segmentEnd against the box (boxCenter, halfSize) on its near
 
-// face along axis 2; writes the hit point to out and returns 1 when the
+// face along axis 2; writes the hit point to out (planeHit on the axis, firstCross and secondCross on the others) and returns 1 when the
 
 // interpolated axes 0 and 1 fall inside the box.
 
-u32 Collider_TestSegmentZAxis(s16 *a, s16 *b, s16 *c, s16 *d, s16 *out)
+u32 Collider_TestSegmentZAxis(s16 *segmentStart, s16 *segmentEnd, s16 *boxCenter, s16 *halfSize,
+                              s16 *out)
 {
-    s16 start = a[2];
-    s16 delta = b[2] - start;
-    s16 p, q, r;
+    s16 start = segmentStart[2];
+    s16 delta = segmentEnd[2] - start;
+    s16 planeHit, firstCross, secondCross;
     s16 center;
 
     if (delta == 0)
         return 0;
-    center = c[2];
+    center = boxCenter[2];
     if (center < start) {
-        p = center + d[2];
-        if (p > start)
-            p = start;
+        planeHit = center + halfSize[2];
+        if (planeHit > start)
+            planeHit = start;
     } else {
-        p = center - d[2];
-        if (p < start)
-            p = start;
+        planeHit = center - halfSize[2];
+        if (planeHit < start)
+            planeHit = start;
     }
-    q = a[0] + Div((b[0] - a[0]) * (p - start), delta);
-    if (q < c[0] - d[0] || q > c[0] + d[0])
+    firstCross =
+        segmentStart[0] + Div((segmentEnd[0] - segmentStart[0]) * (planeHit - start), delta);
+    if (firstCross < boxCenter[0] - halfSize[0] || firstCross > boxCenter[0] + halfSize[0])
         return 0;
-    r = a[1] + Div((b[1] - a[1]) * (p - start), delta);
-    if (r < c[1] - d[1] || r > c[1] + d[1])
+    secondCross =
+        segmentStart[1] + Div((segmentEnd[1] - segmentStart[1]) * (planeHit - start), delta);
+    if (secondCross < boxCenter[1] - halfSize[1] || secondCross > boxCenter[1] + halfSize[1])
         return 0;
-    out[2] = p;
-    out[0] = q;
-    out[1] = r;
+    out[2] = planeHit;
+    out[0] = firstCross;
+    out[1] = secondCross;
     return 1;
 }
 
@@ -507,22 +519,23 @@ static inline void BuildSegmentBounds(struct ContactCollider **candidate,
     *candidate = storage;
 }
 
-u32 Collider_TestSegmentCollision(struct ContactCollider *a, struct ContactCollider *b)
+u32 Collider_TestSegmentCollision(struct ContactCollider *segment, struct ContactCollider *target)
 {
     struct ContactCollider box;
     struct ContactPosition hit;
-    struct ContactCollider *bounds = a;
+    struct ContactCollider *bounds = segment;
 
     BuildSegmentBounds(&bounds, &box);
-    if (!Collider_BoxesOverlap(bounds, b) ||
-        !Collider_TestSegmentBounds((struct ContactPosition *)&a->x, &a->offset, b, &hit))
+    if (!Collider_BoxesOverlap(bounds, target) ||
+        !Collider_TestSegmentBounds((struct ContactPosition *)&segment->x, &segment->offset, target,
+                                    &hit))
         return 0;
 
-    if (!(b->flags & 2)) {
-        b->hitPoint = hit;
-        a->hitPoint = hit;
+    if (!(target->flags & 2)) {
+        target->hitPoint = hit;
+        segment->hitPoint = hit;
     } else {
-        b->hitPoint = hit;
+        target->hitPoint = hit;
     }
     return 1;
 }
@@ -546,7 +559,7 @@ void PositionList_UpdateTranslatedCoordinates(struct ContactCollider **first,
     while (otherNext) {
         other = otherNext;
         otherNext = otherNext->next;
-        if (!(other->flags & 4)) {
+        if (!(other->flags & CONTACT_COLLIDER_DISABLED)) {
             other->x = other->position.x + other->offset.x;
             other->y = other->position.y + other->offset.y;
             other->z = other->position.z + other->offset.z;
@@ -559,8 +572,8 @@ s32 sub_08249240(void *, void *, void *);
 
 void Collision_ProcessPairs(struct ContactCollider **listA, struct ContactCollider **listB)
 {
-    struct ContactCollider *a;
-    struct ContactCollider *b;
+    struct ContactCollider *source;
+    struct ContactCollider *nextTarget;
     struct ContactCollider *cur;
     struct ContactCollider *other;
     s32 (*overlaps)(struct ContactCollider *, struct ContactCollider *) = Box_Overlaps;
@@ -568,61 +581,61 @@ void Collision_ProcessPairs(struct ContactCollider **listA, struct ContactCollid
     PositionList_UpdateTranslatedCoordinates(listA, listB);
     cur = *listA;
     while (cur != 0) {
-        a = cur;
-        cur = a->next;
-        b = *listB;
-        if (b != 0) {
+        source = cur;
+        cur = source->next;
+        nextTarget = *listB;
+        if (nextTarget != 0) {
             suppressCallback = 2;
             do {
-                other = b;
-                b = other->next;
-                if ((a->contactFlags & other->contactFlags) != 0)
+                other = nextTarget;
+                nextTarget = other->next;
+                if ((source->contactFlags & other->contactFlags) != 0)
                     continue;
-                if ((other->flags & 4) != 0)
+                if ((other->flags & CONTACT_COLLIDER_DISABLED) != 0)
                     continue;
-                if (other->collisionId != 0 && other->collisionId == a->collisionId)
+                if (other->collisionId != 0 && other->collisionId == source->collisionId)
                     continue;
-                if ((a->flags & 1) == 0 && (other->flags & 1) != 0)
+                if ((source->flags & 1) == 0 && (other->flags & 1) != 0)
                     continue;
-                if ((a->flags & 0x1000) != 0 && (other->flags & 0x1000) == 0)
+                if ((source->flags & 0x1000) != 0 && (other->flags & 0x1000) == 0)
                     continue;
-                if (overlaps(a, other) == 0)
+                if (overlaps(source, other) == 0)
                     continue;
                 other->cost = 0;
                 priorityMask = 0x200000;
-                if ((a->statRewardFlags & priorityMask) != 0) {
-                    if ((a->flags & suppressCallback) == 0 && other->callback != 0)
-                        other->callback(a, other, other->owner);
-                    if ((other->flags & suppressCallback) == 0 && a->callback != 0)
-                        a->callback(a, other, a->owner);
+                if ((source->statRewardFlags & priorityMask) != 0) {
+                    if ((source->flags & suppressCallback) == 0 && other->callback != 0)
+                        other->callback(source, other, other->owner);
+                    if ((other->flags & suppressCallback) == 0 && source->callback != 0)
+                        source->callback(source, other, source->owner);
                 } else {
-                    if ((other->flags & suppressCallback) == 0 && a->callback != 0)
-                        a->callback(a, other, a->owner);
-                    if ((a->flags & suppressCallback) == 0 && other->callback != 0)
-                        other->callback(a, other, other->owner);
+                    if ((other->flags & suppressCallback) == 0 && source->callback != 0)
+                        source->callback(source, other, source->owner);
+                    if ((source->flags & suppressCallback) == 0 && other->callback != 0)
+                        other->callback(source, other, other->owner);
                 }
-            } while (b != 0);
+            } while (nextTarget != 0);
         }
     }
 }
 
-s32 PositionQueue_FlushPending(struct ContactColliderManager *q)
+s32 PositionQueue_FlushPending(struct ContactColliderManager *manager)
 {
-    if (q->pendingCount) {
+    if (manager->pendingCount) {
         if (gEnginePauseFlags) {
             struct ContactCollider *pending;
-            q->pendingCount = 0;
-            pending = q->pending;
+            manager->pendingCount = 0;
+            pending = manager->pending;
             pending->next = NULL;
-            q->pendingTail = pending;
+            manager->pendingTail = pending;
         } else {
             struct ContactCollider *pending;
-            if (q->sourceCount)
-                Collision_ProcessPairs(q->pending, q->source);
-            q->pendingCount = 0;
-            pending = q->pending;
+            if (manager->sourceCount)
+                Collision_ProcessPairs(manager->pending, manager->source);
+            manager->pendingCount = 0;
+            pending = manager->pending;
             pending->next = NULL;
-            q->pendingTail = pending;
+            manager->pendingTail = pending;
         }
     }
     return 0;

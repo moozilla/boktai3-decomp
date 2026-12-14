@@ -11,9 +11,9 @@ void Ratatosk_RunStateCallback(void *);
 void Ratatosk_UpdateCollidersAndPalette(void *);
 s32 Ratatosk_Update(struct Ratatosk *p)
 {
-    u8 previous = p->lowHealth;
+    u8 previous = p->base.lowHealth;
     SceneActors_UpdateTargetMetrics(p);
-    if (previous != p->lowHealth) {
+    if (previous != p->base.lowHealth) {
         p->destination = *Ratatosk_GetRandomMovementPoint(p);
         p->savedAttack = RATATOSK_ATTACK_RELOCATE;
     }

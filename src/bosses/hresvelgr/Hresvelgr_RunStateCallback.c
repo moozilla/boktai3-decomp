@@ -7,12 +7,12 @@ void SceneActors_RunStateCallback(u32);
 void Hresvelgr_RunStateCallback(struct HresvelgrTravelActor *actor)
 {
     struct HresvelgrTravelActor *saved = actor;
-    actor->finished = 0;
+    actor->base.actionFinished = 0;
     if (!PlayerSlot_ReadStatus(0, 4)) {
         u32 one = 1;
-        if (actor->behaviorFlags & one) {
-            actor->flags = 0;
-            actor->finished = 1;
+        if (actor->base.stepFlags & one) {
+            actor->base.actionFlags = 0;
+            actor->base.actionFinished = 1;
         } else {
             SceneActors_RunStateCallback((u32)saved);
         }

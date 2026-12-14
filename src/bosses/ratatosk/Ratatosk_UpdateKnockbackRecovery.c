@@ -25,24 +25,22 @@ static inline void polar(struct ContactPosition *v, s32 angle, s32 radius)
     v->z = trunc12(gSineTable[angle & 255] * radius);
 }
 
-void Ratatosk_UpdateDirectionalAnimation(void);
-void Ratatosk_UpdateDefeatSequence(void);
 // confidence=low: recovers from knockback, choosing defeat when health is depleted.
 void Ratatosk_UpdateKnockbackRecovery(struct Ratatosk *p, s32 tick)
 {
     struct RatatoskParticleConfig params;
     struct ContactPosition spawn;
     struct Ratatosk *p2 = p;
-    struct SceneActorBody *body = &p->body;
+    struct SceneActorBody *body = &p->base.body;
     u16 *scaleX;
     u16 *scaleZ;
     u16 old;
     s32 current;
-    if (p->actionChanged) {
+    if (p->base.actionChanged) {
         s32 angle;
-        p->actionChanged = 0;
-        if (p->locked)
-            angle = p->savedAngle;
+        p->base.actionChanged = 0;
+        if (p->base.locked)
+            angle = p->base.savedFacing;
         else
             angle = p->targetAngle + 128;
         RATATOSK_SET_FACING(p, angle);
@@ -51,10 +49,10 @@ void Ratatosk_UpdateKnockbackRecovery(struct Ratatosk *p, s32 tick)
         Sound_PlaySong(0x55e);
     }
     if (tick <= 15) {
-        if (!p->locked)
+        if (!p->base.locked)
             polar(&body->motion, p2->targetAngle, 16 - tick);
         else
-            polar(&body->motion, p->savedAngle + 128, 16 - tick);
+            polar(&body->motion, p->base.savedFacing + 128, 16 - tick);
     }
     old = p2->scaleX;
     current = p2->scaleX;
@@ -77,11 +75,11 @@ void Ratatosk_UpdateKnockbackRecovery(struct Ratatosk *p, s32 tick)
         *scaleX = 0;
         *scaleZ = 0;
         p2->scaleMode = 0;
-        if (p->health <= 0 && !p->locked) {
+        if (p->base.health <= 0 && !p->base.locked) {
             Ratatosk_StartReaction(p, Ratatosk_UpdateDefeatSequence, 15);
         } else {
             Ratatosk_StartReaction(p, Ratatosk_UpdateDirectionalAnimation, 1);
-            p->actionFinished = 1;
+            p->base.actionFinished = 1;
         }
     } else {
         if (tick & 1) {
@@ -95,7 +93,7 @@ void Ratatosk_UpdateKnockbackRecovery(struct Ratatosk *p, s32 tick)
             angle = randomA();
             drift = randomA() & 15;
             position = &spawn;
-            spawn = p->body.position;
+            spawn = p->base.body.position;
             position->x -= 128;
             position->y += 128;
             /* Sign-symmetric fixed-point conversions. The samples are never negative,

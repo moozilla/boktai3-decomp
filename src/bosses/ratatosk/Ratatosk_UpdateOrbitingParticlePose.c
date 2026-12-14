@@ -34,24 +34,24 @@ void Ratatosk_UpdateOrbitingParticlePose(struct Ratatosk *p)
 {
     u8 params[0x18];
     struct ContactPosition delta, spawn;
-    if (p->actionChanged) {
-        p->actionChanged = 0;
+    if (p->base.actionChanged) {
+        p->base.actionChanged = 0;
         SceneActors_StartUnmirroredAnimation(p, &p->animation, &p->animationResource, 31, 1, 4);
         Sound_PlaySong(0x56b);
     }
     spawn = p->animation.position;
-    polar((u8)(Mod(p->callbackFrame, 31) << 3), 160, &delta);
+    polar((u8)(Mod(p->base.callbackFrame, 31) << 3), 160, &delta);
     sum(&spawn, &spawn, &delta);
     spawn.y += 256;
     SlotMotion_Initialize(params);
     Ratatosk_ConfigureParticle(params, 20, 0, 0, 2, 0);
     SceneParticles_SpawnAtPosition(params, &spawn);
-    if (p->callbackFrame > 5) {
+    if (p->base.callbackFrame > 5) {
         Ratatosk_SetFlags(p, 0x800000);
     }
-    if (p->callbackFrame > 120) {
+    if (p->base.callbackFrame > 120) {
         Sound_StopSong(0x56b);
-        p->actionFinished = 1;
+        p->base.actionFinished = 1;
     }
-    Callback_InvokeActor(p, p->actionTryUpdate);
+    Callback_InvokeActor(p, p->base.actionTryUpdate);
 }

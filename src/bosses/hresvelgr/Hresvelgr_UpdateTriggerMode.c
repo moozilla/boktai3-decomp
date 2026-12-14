@@ -7,5 +7,5 @@ static void (*sHresvelgrTriggerModeHandlers[])(struct HresvelgrTravelActor *) = 
 
 void Hresvelgr_UpdateTriggerMode(struct HresvelgrTravelActor *actor)
 {
-    sHresvelgrTriggerModeHandlers[actor->actionIndex](actor);
+    sHresvelgrTriggerModeHandlers[actor->base.actionIndex](actor);
 }

@@ -3195,52 +3195,52 @@ addr,name,mode,confidence,source,notes
 08081C98,SceneActorReaction_UpdateTimedBurst,thumb,low,src-alias,Updates a timed part burst and restores control when the reaction expires.
 08082184,SceneActorReaction_TryResumeRoute,thumb,low,src-alias,
 08082444,SceneActorReaction_RestoreAfterTurns,thumb,low,src-alias,
-08082648,SceneActorControl_ApplyRecoveryContact,thumb,low,src-alias,
-080829C0,SceneActorControl_ApplyContactPowerFloor,thumb,low,src-alias,
-08082A6C,SceneActorControl_UpdateTimedFacing,thumb,low,src-alias,
-08082B78,SceneActorControl_UpdateFacingAnimation,thumb,low,src-alias,
-08082BF0,SceneActorControl_UpdateDirectionalAnimation,thumb,low,src-alias,
-08082C68,SceneActorControl_UpdatePersistentAnimation,thumb,low,src-alias,
-08082CA8,SceneActorControl_UpdateShadowReturn,thumb,low,src-alias,
-08082CFC,SceneActorControl_ResetDirectionalAnimation,thumb,low,src-alias,Animation callback installed by Bat_Init that clears preparation and selects directional animation 0.
-08082D20,SceneActorControl_UpdateTimedResponseAnimation,thumb,low,src-alias,
-08082D80,SceneActorControl_ConvergeSavedMotion,thumb,low,src-alias,
-08082F70,SceneActorControl_CompleteScriptedResponse,thumb,low,src-alias,
-08083118,SceneActorControl_BeginSavedHeadingPhase,thumb,low,src-alias,
-08083188,SceneActorControl_UpdatePersistentPhase,thumb,low,src-alias,
-08083224,SceneActorControl_UpdateShadowReturnPhase,thumb,low,src-alias,
-08083354,SceneActorControl_TickRandomMotion,thumb,low,src-alias,
-08083550,SceneActorControl_SetDefaultPreset,thumb,low,src-alias,
-08083560,SceneActorControl_RestoreMotion,thumb,low,src-alias,
-080837D4,SceneActorControl_ConsumeLiftFlag,thumb,low,src-alias,
-080838AC,SceneActorControl_TickGroundBob,thumb,low,src-alias,
-08083A8C,SceneActorControl_TickSway,thumb,low,src-alias,
-08083AEC,SceneActorControl_InitContactColliders,thumb,low,src-alias,Initializes the actor body and external attack colliders with their contact callbacks.
-08083B90,SceneActorControl_GetTravelProfile,thumb,low,src-alias,
-08083BFC,SceneActorControl_InitPositionCurveEndpoints,thumb,low,src-alias,Copies the current position and destination into control context endpoints and resets interpolation progress.
-08083C38,SceneActorControl_AdvancePositionCurve,thumb,low,src-alias,Advances the position curve from its stored endpoints and returns one at completion; confidence=low.
-08083E18,SceneActorControl_SetDefaultProfile,thumb,low,src-alias,Assigns the category 18 mode 0 profile to the actor profile field.
-08083E34,SceneActorControl_ResetCollisionPhase,thumb,low,src-alias,
-08083E70,SceneActorControl_GetDirectionalVariant,thumb,low,src-alias,Converts an angle into a symmetric animation variant index from 0 to 4 and a mirrored-side flag.
-08083E98,SceneActorControl_StartPositionCurve,thumb,low,src-alias,
-08083F3C,SceneActorControl_ClearCollisionLatch,thumb,low,src-alias,
-08083F5C,SceneActorControl_ReflectTerrainProbe,thumb,low,src-alias,
-08084044,SceneActorControl_RestartPositionCurve,thumb,low,src-alias,
-08084100,SceneActorControl_TryActivateProximityResponse,thumb,low,src-alias,Consumes status bit 2 and activates response flags when player height is within 512 and the actor F0 value is below F8; purpose is provisional.
-08084180,SceneActorControl_SetCollisionResponse,thumb,low,src-alias,
-08084210,SceneActorControl_TickHiddenResponse,thumb,low,src-alias,
-08084280,SceneActorControl_ReturnSuccess,thumb,low,src-alias,
-08084284,SceneActorControl_WanderAroundPlayer,thumb,low,src-alias,
-080844B8,SceneActorControl_UpdateStoredMotion,thumb,low,src-alias,
-0808483C,SceneActorControl_SetApproachCallbacks,thumb,low,src-alias,Installs the two callbacks that approach a target and choose nearby player positions
-0808484C,SceneActorControl_TickVisibility,thumb,low,src-alias,
-080849DC,SceneActorControl_StartStoredCurve,thumb,low,src-alias,
-08084A60,SceneActorControl_RequestVisibility,thumb,low,src-alias,
-08084BCC,SceneActorControl_UpdateWanderTarget,thumb,low,src-alias,
-08084DB8,SceneActorControl_ConsumePendingEntry,thumb,low,src-alias,
-08084E50,SceneActorControl_SetStoredMotionCallbacks,thumb,low,src-alias,Installs the callback table containing stored-target approach and pending-entry handling
+08082648,Bat_OnAttackHit,thumb,low,src-alias,
+080829C0,Bat_OnBodyHit,thumb,low,src-alias,
+08082A6C,Bat_UpdateRetreatAnimation,thumb,low,src-alias,
+08082B78,Bat_UpdateFacingAnimation,thumb,low,src-alias,
+08082BF0,Bat_UpdateDirectionalAnimation,thumb,low,src-alias,
+08082C68,Bat_UpdateRoostAnimation,thumb,low,src-alias,
+08082CA8,Bat_UpdateTakeOffAnimation,thumb,low,src-alias,
+08082CFC,Bat_ResetDirectionalAnimation,thumb,low,src-alias,Animation callback installed by Bat_Init that clears preparation and selects directional animation 0.
+08082D20,Bat_UpdateTimedResponseAnimation,thumb,low,src-alias,
+08082D80,Bat_UpdateStagger,thumb,low,src-alias,
+08082F70,Bat_UpdateDefeatBlink,thumb,low,src-alias,
+08083118,Bat_TurnToHeading,thumb,low,src-alias,
+08083188,Bat_UpdateRoost,thumb,low,src-alias,
+08083224,Bat_UpdateTakeOff,thumb,low,src-alias,
+08083354,Bat_UpdateRandomDrift,thumb,low,src-alias,
+08083550,Bat_InstallActionCallbacks,thumb,low,src-alias,
+08083560,Bat_ResetToHome,thumb,low,src-alias,
+080837D4,Bat_LeaveRoost,thumb,low,src-alias,
+080838AC,Bat_UpdateHoverHeight,thumb,low,src-alias,
+08083A8C,Bat_TickSway,thumb,low,src-alias,
+08083AEC,Bat_InitColliders,thumb,low,src-alias,Initializes the actor body and external attack colliders with their contact callbacks.
+08083B90,Bat_GetFlightSpeed,thumb,low,src-alias,
+08083BFC,Bat_SetCurveEndpoints,thumb,low,src-alias,Copies the current position and destination into control context endpoints and resets interpolation progress.
+08083C38,Bat_AdvanceCurve,thumb,low,src-alias,Advances the position curve from its stored endpoints and returns one at completion; confidence=low.
+08083E18,Bat_InitProfile,thumb,low,src-alias,Assigns the category 18 mode 0 profile to the actor profile field.
+08083E34,Bat_ResumeFlight,thumb,low,src-alias,
+08083E70,Bat_GetDirectionalVariant,thumb,low,src-alias,Converts an angle into a symmetric animation variant index from 0 to 4 and a mirrored-side flag.
+08083E98,Bat_StartCurve,thumb,low,src-alias,
+08083F3C,Bat_ClearPursuit,thumb,low,src-alias,
+08083F5C,Bat_BounceOffTerrain,thumb,low,src-alias,
+08084044,Bat_RestartFlight,thumb,low,src-alias,
+08084100,Bat_TryNoticePlayer,thumb,low,src-alias,Consumes status bit 2 and activates response flags when player height is within 512 and the actor F0 value is below F8; purpose is provisional.
+08084180,Bat_WakeFromRoost,thumb,low,src-alias,
+08084210,Bat_UpdateVisibilityAndHeight,thumb,low,src-alias,
+08084280,Bat_ReturnTrue,thumb,low,src-alias,
+08084284,Bat_CirclePlayer,thumb,low,src-alias,
+080844B8,Bat_UpdateRetreat,thumb,low,src-alias,
+0808483C,Bat_InstallFlightBehaviors,thumb,low,src-alias,Installs the two callbacks that approach a target and choose nearby player positions
+0808484C,Bat_UpdateFade,thumb,low,src-alias,
+080849DC,Bat_StartReturnCurve,thumb,low,src-alias,
+08084A60,Bat_OnVisibilityCommand,thumb,low,src-alias,
+08084BCC,Bat_UpdateScriptedReturn,thumb,low,src-alias,
+08084DB8,Bat_BeginScriptedWait,thumb,low,src-alias,
+08084E50,Bat_InstallScriptedCallbacks,thumb,low,src-alias,Installs the callback table containing stored-target approach and pending-entry handling
 08084E60,Bat_OnUpdate,thumb,low,src-alias,Update callback registered by Bat_Init; ticks hidden response then dispatches state and updates control
-08084E94,SceneActorControl_BindPrimaryPlayer,thumb,low,src-alias,
+08084E94,Bat_Update,thumb,low,src-alias,
 08084EB0,Bat_Destroy,thumb,low,src-alias,Destructor registered by Bat_Init and used on creation failure; releases drawable shadow collider and registry resources
 08084F44,Bat_Init,thumb,high,gcl-name,name from GCL key F8BE バット (Bat); loader called by Bat_Create
 08085D20,Bat_Create,thumb,high,gcl-name,name from GCL key F8BE バット (Bat); registry callback

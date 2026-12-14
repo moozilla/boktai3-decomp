@@ -8,22 +8,22 @@ void Sound_PlaySong(u32);
 static inline s32 Hresvelgr_Descend(struct HresvelgrTravelActor *actor)
 {
     Hresvelgr_SetFlags(actor, 0x200000);
-    actor->flags |= 12;
-    if (actor->changed) {
-        actor->changed = 0;
+    actor->base.actionFlags |= 12;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
         Hresvelgr_RefreshTarget(actor);
-        actor->body.position = actor->target;
-        actor->body.position.y = 0x2000;
+        actor->base.body.position = actor->target;
+        actor->base.body.position.y = 0x2000;
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 0);
         Anim_SetFrameDurationScale(&actor->animation, 128);
     }
-    if (actor->pulse)
+    if (actor->base.animationFinished)
         Sound_PlaySong(0x3d9);
     Hresvelgr_StepTowardTarget(actor);
-    if (actor->body.position.y > 0x340)
+    if (actor->base.body.position.y > 0x340)
         return 0;
-    actor->body.position.y = 0x340;
-    actor->finished = 1;
+    actor->base.body.position.y = 0x340;
+    actor->base.actionFinished = 1;
     return 1;
 }
 void Hresvelgr_PlayDescent(void *p, int tick)

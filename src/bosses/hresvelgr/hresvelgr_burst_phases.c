@@ -20,8 +20,8 @@ void Hresvelgr_UpdateRecoilBurstPhase(struct HresvelgrTravelActor *actor, s32 fr
     struct HresvelgrBurstPair sequences;
     struct SceneVec offset;
     sequences = gHresvelgrBurstSequences;
-    if (actor->changed) {
-        actor->changed = 0;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData,
                                sequences.value[actor->side], 2, 4);
         Sound_PlaySong(0x4D2);
@@ -32,16 +32,17 @@ void Hresvelgr_UpdateRecoilBurstPhase(struct HresvelgrTravelActor *actor, s32 fr
     if (frame >= 16 && frame <= 20) {
         u32 angle;
         struct SceneVec *origin;
-        origin =
-            AddReactionVector(&offset, &actor->shotOffsets[actor->side + 1], &actor->body.position);
-        origin->y = actor->origin->y + 0x80;
+        origin = AddReactionVector(&offset, &actor->shotOffsets[actor->side + 1],
+                                   &actor->base.body.position);
+        origin->y = actor->base.playerPositions[0]->y + 0x80;
         angle = ((actor->side << 6) - 16) & 255;
         DirectionBurst_Emit(origin, ((frame - 16) * 16 - 32 + angle) & 255, 12, 128);
-        ContactPosition_SetPolarOffset(&actor->body.motion, actor->side * 64 + 0x80, 28 - frame);
+        ContactPosition_SetPolarOffset(&actor->base.body.motion, actor->side * 64 + 0x80,
+                                       28 - frame);
     }
     if (frame > 50)
-        actor->finished = 1;
-    Callback_InvokeActor(actor, actor->callback);
+        actor->base.actionFinished = 1;
+    Callback_InvokeActor(actor, actor->base.actionTryUpdate);
 }
 
 void Hresvelgr_UpdateBurstPhase(struct HresvelgrTravelActor *actor, s32 frame)
@@ -49,8 +50,8 @@ void Hresvelgr_UpdateBurstPhase(struct HresvelgrTravelActor *actor, s32 frame)
     struct HresvelgrBurstPair sequences;
     struct SceneVec offset;
     sequences = gHresvelgrBurstSequences;
-    if (actor->changed) {
-        actor->changed = 0;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData,
                                sequences.value[actor->side], 2, 0x46);
         Sound_PlaySong(0x4D2);
@@ -61,15 +62,15 @@ void Hresvelgr_UpdateBurstPhase(struct HresvelgrTravelActor *actor, s32 frame)
     if (frame >= 16 && frame <= 19) {
         u32 angle;
         struct SceneVec *origin;
-        origin =
-            AddReactionVector(&offset, &actor->shotOffsets[actor->side + 1], &actor->body.position);
-        origin->y = actor->origin->y + 0x80;
+        origin = AddReactionVector(&offset, &actor->shotOffsets[actor->side + 1],
+                                   &actor->base.body.position);
+        origin->y = actor->base.playerPositions[0]->y + 0x80;
         angle = ((actor->side << 6) - 16) & 255;
         DirectionBurst_Emit(origin, ((frame - 16) * 16 - 24 + angle) & 255, 12, 128);
     }
     if (frame > 49)
-        actor->finished = 1;
-    Callback_InvokeActor(actor, actor->callback);
+        actor->base.actionFinished = 1;
+    Callback_InvokeActor(actor, actor->base.actionTryUpdate);
 }
 
 /* tentative: adjacent-side variant of the recoil burst phase */
@@ -79,8 +80,8 @@ void Hresvelgr_UpdateAdjacentRecoilBurstPhase(struct HresvelgrTravelActor *actor
     struct HresvelgrBurstPair sequences;
     struct SceneVec offset;
     sequences = gHresvelgrAdjacentBurstSequences;
-    if (actor->changed) {
-        actor->changed = 0;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData,
                                sequences.value[actor->side], 2, 0x44);
         Sound_PlaySong(0x4D2);
@@ -92,15 +93,16 @@ void Hresvelgr_UpdateAdjacentRecoilBurstPhase(struct HresvelgrTravelActor *actor
         u32 angle;
         struct SceneVec *origin;
         origin = AddReactionVector(&offset, &actor->shotOffsets[(actor->side - 1) & 3],
-                                   &actor->body.position);
-        origin->y = actor->origin->y + 0x80;
+                                   &actor->base.body.position);
+        origin->y = actor->base.playerPositions[0]->y + 0x80;
         angle = ((actor->side << 6) + 16) & 255;
         DirectionBurst_Emit(origin, ((frame - 16) * 16 - 32 + angle) & 255, 12, 128);
-        ContactPosition_SetPolarOffset(&actor->body.motion, actor->side * 64 + 0x80, 28 - frame);
+        ContactPosition_SetPolarOffset(&actor->base.body.motion, actor->side * 64 + 0x80,
+                                       28 - frame);
     }
     if (frame > 50)
-        actor->finished = 1;
-    Callback_InvokeActor(actor, actor->callback);
+        actor->base.actionFinished = 1;
+    Callback_InvokeActor(actor, actor->base.actionTryUpdate);
 }
 
 void Hresvelgr_UpdateAdjacentBurstPhase(struct HresvelgrTravelActor *actor, s32 frame)
@@ -108,8 +110,8 @@ void Hresvelgr_UpdateAdjacentBurstPhase(struct HresvelgrTravelActor *actor, s32 
     struct HresvelgrBurstPair sequences;
     struct SceneVec offset;
     sequences = gHresvelgrAdjacentBurstSequences;
-    if (actor->changed) {
-        actor->changed = 0;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData,
                                sequences.value[actor->side], 2, 0x46);
         Sound_PlaySong(0x4D2);
@@ -121,14 +123,14 @@ void Hresvelgr_UpdateAdjacentBurstPhase(struct HresvelgrTravelActor *actor, s32 
         u32 angle;
         struct SceneVec *origin;
         origin = AddReactionVector(&offset, &actor->shotOffsets[(actor->side - 1) & 3],
-                                   &actor->body.position);
-        origin->y = actor->origin->y + 0x80;
+                                   &actor->base.body.position);
+        origin->y = actor->base.playerPositions[0]->y + 0x80;
         angle = ((actor->side << 6) + 16) & 255;
         DirectionBurst_Emit(origin, ((frame - 16) * 16 - 24 + angle) & 255, 12, 128);
     }
     if (frame > 49)
-        actor->finished = 1;
-    Callback_InvokeActor(actor, actor->callback);
+        actor->base.actionFinished = 1;
+    Callback_InvokeActor(actor, actor->base.actionTryUpdate);
 }
 
 /* The two burst animations by side; the adjacent bursts use them the other way round. */
@@ -156,8 +158,8 @@ void Hresvelgr_UpdateRandomBurstPhase(struct HresvelgrTravelActor *actor, s32 fr
     ids = gHresvelgrBurstSequences;
     angles = sRandomBurstAngles;
     self = actor;
-    if (actor->changed) {
-        actor->changed = 0;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData,
                                ids.value[actor->side], 2, 0x46);
         actor->burstCount = (Random_NextSample() >> 3) % 7 + 3;
@@ -171,8 +173,8 @@ void Hresvelgr_UpdateRandomBurstPhase(struct HresvelgrTravelActor *actor, s32 fr
         s32 elapsed;
         s32 count;
         SceneVec_SetPolarXZ(&pos, angles.value[actor->side], 256);
-        AddVectors(&pos, &actor->body.position, &pos);
-        pos.y = actor->origin->y + 0x80;
+        AddVectors(&pos, &actor->base.body.position, &pos);
+        pos.y = actor->base.playerPositions[0]->y + 0x80;
         side = self->side;
         count = self->burstCount;
         angle = (side << 6) - 16;
@@ -183,8 +185,8 @@ void Hresvelgr_UpdateRandomBurstPhase(struct HresvelgrTravelActor *actor, s32 fr
             DirectionBurst_Emit(&pos, angle & 255, 12, 128);
     }
     if (frame >= self->burstCount + 0x2E)
-        actor->finished = 1;
-    Callback_InvokeActor(actor, actor->callback);
+        actor->base.actionFinished = 1;
+    Callback_InvokeActor(actor, actor->base.actionTryUpdate);
 }
 
 /* tentative: adjacent-side variant of the random burst phase; the spread turns the other way */
@@ -204,8 +206,8 @@ void Hresvelgr_UpdateAdjacentRandomBurstPhase(struct HresvelgrTravelActor *actor
     ids = gHresvelgrAdjacentBurstSequences;
     angles = sHresvelgrAdjacentRandomBurstAngles;
     self = actor;
-    if (actor->changed) {
-        actor->changed = 0;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData,
                                ids.value[actor->side], 2, 6);
         actor->burstCount = (Random_NextSample() >> 3) % 7 + 3;
@@ -220,8 +222,8 @@ void Hresvelgr_UpdateAdjacentRandomBurstPhase(struct HresvelgrTravelActor *actor
         s32 count;
         s32 step = -128;
         SceneVec_SetPolarXZ(&pos, angles.value[actor->side], 256);
-        AddVectors(&pos, &actor->body.position, &pos);
-        pos.y = actor->origin->y + 0x80;
+        AddVectors(&pos, &actor->base.body.position, &pos);
+        pos.y = actor->base.playerPositions[0]->y + 0x80;
         side = self->side;
         count = self->burstCount;
         angle = (side << 6) + 16;
@@ -232,6 +234,6 @@ void Hresvelgr_UpdateAdjacentRandomBurstPhase(struct HresvelgrTravelActor *actor
             DirectionBurst_Emit(&pos, angle & 255, 12, 128);
     }
     if (frame >= self->burstCount + 0x2E)
-        actor->finished = 1;
-    Callback_InvokeActor(actor, actor->callback);
+        actor->base.actionFinished = 1;
+    Callback_InvokeActor(actor, actor->base.actionTryUpdate);
 }
