@@ -15,6 +15,7 @@ static inline s32 RandomValue(void)
     return *(u16 *)(offset + (u32)values);
 }
 
+/* AI step: Emote, then route to the noise or light that drew him (stimulusPosition); gives up after 10 seconds. */
 void SabataStep_Investigate(struct Sabata *sabata)
 {
     struct Sabata *stateData = sabata;
@@ -42,6 +43,7 @@ void SabataStep_Investigate(struct Sabata *sabata)
     sabata->base.actionTimer++;
 }
 
+/* AI step: Emote for half a second and keep quick turns on for the next 10 seconds. */
 void SabataStep_Alert(struct Sabata *sabata)
 {
     struct Sabata *stateData = sabata;
@@ -55,6 +57,7 @@ void SabataStep_Alert(struct Sabata *sabata)
     sabata->base.actionTimer++;
 }
 
+/* AI step: Stand and look around for 3.5 seconds, emoting at each turn. */
 void SabataStep_LookAround(struct Sabata *sabata)
 {
     struct Sabata *actor;
@@ -85,6 +88,7 @@ void SabataStep_LookAround(struct Sabata *sabata)
     sabata->base.actionTimer++;
 }
 
+/* AI step: Dash through three points of a random route, leaving a proximity hazard at each (stage 1). */
 void SabataStep_LayHazards(struct Sabata *sabata)
 {
     struct Sabata *path = sabata;
@@ -118,6 +122,7 @@ void SabataStep_LayHazards(struct Sabata *sabata)
     }
 }
 
+/* AI step: Cast the frost area for up to 10 seconds; a hit ends it (and marks the cry for the knockback). */
 void SabataStep_Frost(struct Sabata *sabata)
 {
     struct Sabata *stateData = sabata;
@@ -133,6 +138,7 @@ void SabataStep_Frost(struct Sabata *sabata)
     sabata->base.actionTimer++;
 }
 
+/* AI step: Play the summon move to its end (stage 2). */
 void SabataStep_Summon(struct Sabata *sabata)
 {
     if (Sabata_TakeStepEntry(sabata)) {
@@ -145,6 +151,7 @@ void SabataStep_Summon(struct Sabata *sabata)
     sabata->base.actionTimer++;
 }
 
+/* AI step: Fire the projectile volley; ends as SAW_PLAYER if he saw the player meanwhile. */
 void SabataStep_Shoot(struct Sabata *sabata)
 {
     struct Sabata *stateData = sabata;
@@ -160,6 +167,7 @@ void SabataStep_Shoot(struct Sabata *sabata)
     sabata->base.actionTimer++;
 }
 
+/* AI step: Dash beside the player (for up to a second while farther than 256), then spin; in stages 1 and 2 the spin chases the player. */
 void SabataStep_SpinAttack(struct Sabata *sabata)
 {
     struct Sabata *stateData = sabata;

@@ -83,6 +83,7 @@ s32 Sabata_CheckDefeat(struct Sabata *sabata)
     return result;
 }
 
+/* AI step: Stand for a second; ends early on seeing or being hurt by the player. */
 void SabataStep_Wait(struct Sabata *sabata)
 {
     struct Sabata *actor = sabata;
@@ -107,6 +108,7 @@ static inline s32 RandomValue(void)
     return *(u16 *)(offset + (u32)gRandomTable);
 }
 
+/* AI step: Dash along a random waypoint of one of the four routes, looking around between dashes. */
 void SabataStep_Patrol(struct Sabata *sabata)
 {
     struct Sabata *actor = sabata;
@@ -137,6 +139,7 @@ void SabataStep_Patrol(struct Sabata *sabata)
     sabata->base.actionTimer++;
 }
 
+/* AI step: Route to where the player was last seen and look around there. */
 void SabataStep_Search(struct Sabata *sabata)
 {
     struct Sabata *actor = sabata;
@@ -169,6 +172,7 @@ void SabataStep_Search(struct Sabata *sabata)
     sabata->base.actionTimer++;
 }
 
+/* AI step: Dash to a clear point away from the direction of the last hit. */
 void SabataStep_Retreat(struct Sabata *sabata)
 {
     struct Sabata *actor = sabata;
@@ -188,6 +192,7 @@ void SabataStep_Retreat(struct Sabata *sabata)
     }
 }
 
+/* AI step: Dash to a random route point; reaching it ends the step as finished. */
 void SabataStep_Relocate(struct Sabata *sabata)
 {
     struct Sabata *actor = sabata;
