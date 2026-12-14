@@ -153,7 +153,7 @@ a real console.
 | L20 | `Math_ClampShortArrayAroundCenters` | 0819B410 | the range pointer is replaced with the center pointer | no (unused helper) | none |
 | L21 | `HresvelgrEffectPool_UpdateEntry` | 081A39E0 | homing turns wrap with 255 instead of 256 | yes (verified in scene 3588) | trajectory changes |
 | L22 | `Hresvelgr_EmitImpactExplosions` | 081A4AB4 | the scatter mask confines explosion offsets to two Z values | yes (verified in scene 3588) | altered blast placement |
-| L23 | `VanargandPair_SelectPairTransition` | 081A7C10 | the fallback selects the first attack transition twice | yes (verified in scene 6165) | altered attack order |
+| L23 | `VanargandAttack_PickFromRow` | 081A7C10 | the fallback selects the first attack transition twice | yes (verified in scene 6165) | altered attack order |
 | L24 | `Vanargand_UpdateChargeSequence` | 081ABA64 | finishing a charge enters a debug-position update | yes (verified in scene 6165) | small change to boss position |
 | L25 | `Vanargand_UpdatePartLeap` | 081B4DA4 | the descent signals completion before landing | yes (verified in scene 6165) | defeat animation skips the landing |
 | L26 | `SpriteTrail_InitPassiveCollider` | 081F2838 | projectile spawn copies X into all three collider coordinates | yes (verified in scene 6322) | one update at the wrong position |
@@ -2117,9 +2117,9 @@ nothing happens.
 * **Port and potential.** Preserve the bit test, both random draws and
   the resulting blast placements. Any effect on dodging is unverified.
 
-### L23. `VanargandPair_SelectPairTransition` (081A7C10): the fallback leaves an already selected entry as next
+### L23. `VanargandAttack_PickFromRow` (081A7C10): the fallback leaves an already selected entry as next
 
-* **Code.** In `src/bosses/vanargand/VanargandPair_SelectPairTransition.c`,
+* **Code.** In `src/bosses/vanargand/VanargandAttack_PickFromRow.c`,
   the normal scan advances the cursor after reading each table entry.
   If the row ends in a zero entry, the function resets the cursor,
   updates the pair state and reads the new row's first transition.
