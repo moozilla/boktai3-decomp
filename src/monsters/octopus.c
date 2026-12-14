@@ -1138,7 +1138,7 @@ void Octopus_StayUntilIdle(struct ChaseActor *actor)
 
 /* Like Ivy_ResetPhase, but the phase's behaviour byte restarts at 1. */
 
-/* Count frames until the limit at sub + 0x42, then restart the phase
+/* Withdrawn: wait the gate duration (keyword 'l'), then go back to waiting hidden
    (see Ivy_WaitLimitThenResetPhase for the empty test of the taken flag). */
 
 void Octopus_WaitLimitThenResetPhase(struct ChaseActor *actor)
@@ -1148,45 +1148,48 @@ void Octopus_WaitLimitThenResetPhase(struct ChaseActor *actor)
         DEBUG_PRINT();
     }
     if (group->common.gate.duration <= (s32)actor->base.stateTimer)
-        SceneActorTerrain_EnterState(actor, 0, 0, 1);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, OCTOPUS_ACTION_WAIT_HIDDEN);
     else
         actor->base.stateTimer++;
 }
 
+/* After the hit (Octopus_UpdateStagger): once the submerge is done, wait withdrawn. */
 void Octopus_WithdrawWhenDone(struct ChaseActor *actor)
 {
     SceneActorControl_TakeStateEntry(actor);
     if (actor->base.stepDone) {
-        SceneActorTerrain_EnterState(actor, 1, 0, 0);
-        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, OCTOPUS_WITHDRAWN_WAIT);
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, OCTOPUS_CONTROL_IDLE);
     }
 }
 
 struct RoomActor;
 
+/* After the defeat: gone for good, without terrain collision. */
 void Octopus_HideWithoutCollision(struct ChaseActor *actor)
 {
     if (TakeReset(actor)) {
         ActorStatus_SetBodyBit(actor, 1);
-        ResetState(actor, 3);
+        ResetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY);
         SceneActorTerrain_DisableCollision(actor);
     }
     actor->base.stateTimer++;
 }
 
+/* enum OctopusBehavior */
 static void *sOctopusBehaviorHandlers[] = {
-    Octopus_WaitForHold,          Octopus_WaitThenThrow,
-    Octopus_WaitThenSlam,         Octopus_StayRetracted,
-    Octopus_StayUntilIdle, Octopus_WatchForNearbyPlayer,
+    Octopus_WaitForHold,   Octopus_WaitThenThrow, Octopus_WaitThenSlam,
+    Octopus_StayRetracted, Octopus_StayUntilIdle, Octopus_WatchForNearbyPlayer,
 };
+/* enum OctopusAction */
 static void *sOctopusActionHandlers[] = {
-    Octopus_SinkThenRest,     Octopus_WaitHiddenForTarget,
-    Octopus_WaitForAdjacentTarget,   Octopus_WaitThenResetPhase,
-    Octopus_EmergeThenGrab,
+    Octopus_SinkThenRest,       Octopus_WaitHiddenForTarget, Octopus_WaitForAdjacentTarget,
+    Octopus_WaitThenResetPhase, Octopus_EmergeThenGrab,
 };
 
 void SceneActorControl_CountFlaggedFrames(struct ChaseActor *);
-static void *sOctopusCallbacks294[] = {
+/* enum OctopusWithdrawnStep */
+static void *sOctopusWithdrawnHandlers[] = {
     Octopus_WaitLimitThenResetPhase,
     SceneActorControl_CountFlaggedFrames,
     Octopus_HideWithoutCollision,
@@ -1197,10 +1200,11 @@ void Octopus_InstallStateTables(struct ChaseActor *actor)
 {
     actor->base.actionCallbacks = sOctopusActionHandlers;
     actor->base.behaviorCallbacks = sOctopusBehaviorHandlers;
-    actor->base.withdrawnCallbacks = sOctopusCallbacks294;
+    actor->base.withdrawnCallbacks = sOctopusWithdrawnHandlers;
 }
 
-/* Octopus_OnDamage: Ivy_OnDamage with other constants (ported by relatives.py + repair.py; provisional name) */
+/* Damage taken (Ivy_OnDamage with other sounds): the hit control, unless motion flag 0x100
+ * shields it, which only clears motion flag 0x20. */
 
 void Octopus_UpdateStagger(struct ChaseActor *, s32);
 
@@ -1218,8 +1222,8 @@ s32 Octopus_OnDamage(struct ChaseActor *actor)
     value = actor->base.motionFlags;
     suppressed = mask & value;
     if (!suppressed) {
-        SceneActorChase_SetState(actor, 3, 0, 0);
-        SceneActorChase_SetControl(actor, Octopus_UpdateStagger, 0x2A);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
+        SceneActorChase_SetControl(actor, Octopus_UpdateStagger, OCTOPUS_CONTROL_HIT_RECOIL);
         result = 1;
     } else {
         u32 mask = ~0x20;
@@ -1237,11 +1241,8 @@ void Octopus_InitProfileId(struct ChaseActor *actor)
     actor->base.profileId = SceneActorProfiles_FindOrAdd(actor->base.category, 0);
 }
 
-/* Octopus_ResetPlacement: same code as SceneActorControl_UpdateMotionPhase at another address (ported by relatives.py; provisional name) */
-
-/* Ivy drawable reset (tentative): clears the context's capture flags, moves the actor by 0x20
- * on x and z, copies the position to the drawable, selects directional entry 0 and steps the
- * display sequence. */
+/* Placement: clear the capture state, move the actor from its cell's corner to its center
+ * (0x20 on x and z), copy the position to the sprite and show the standing pose. */
 
 void Octopus_ResetPlacement(struct ChaseActor *actor)
 {
@@ -1257,14 +1258,12 @@ void Octopus_ResetPlacement(struct ChaseActor *actor)
         struct SceneActorRegistryTileDrawable *sprite = actor->base.drawable;
         sprite->position = actor->base.body.position;
     }
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry((void *)actor, OCTOPUS_ANIM_STAND);
     {
         struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;
         DisplaySequence_StepState(drawable, &drawable->sequence);
     }
 }
-
-/* Tentative name based on the observed state transition or initialization. */
 
 union SceneActorCollisionVector {
     struct ContactPackedVector vector;
@@ -1281,6 +1280,8 @@ void Octopus_OnBodyContact(void *, void *, void *);
 
 void Octopus_OnAttackContact(void);
 
+/* Body collider 64 x 256 x 64 centered on the cell (flags 0x5005), and an empty attack
+ * collider (Octopus_DisableAttackCollider keeps it out of tests). */
 void Octopus_InitColliders(struct ChaseActor *actor)
 {
     union SceneActorCollisionVector bounds, offset, attackBounds, attackOffset;
@@ -1303,25 +1304,25 @@ void Octopus_ReturnToRoutePoint(struct ChaseActor *actor);
 
 void SceneActorTerrain_ResumeDrawable(struct ChaseActor *);
 
-/* Octopus: settle into state 3, return to the route point after 60 ticks,
-   restore the alternate pose after 14, and raise the drawable flag. */
-
+/* Script command 9: after 60 frames, Octopus_ReturnToRoutePoint. */
 void Octopus_BeginReturnToRoutePoint(struct ChaseActor *actor)
 {
-    SceneActorChase_SelectState(actor, 3, 0, 0);
+    SceneActorChase_SelectState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
     SceneActorChase_ResetStateEntry(actor);
     SceneActorDelay_Configure(&actor->group.response, Octopus_ReturnToRoutePoint, 3, 0, 0, 60);
-    SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
+    SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay,
+                               OCTOPUS_CONTROL_DELAY);
     SceneActorTerrain_ResumeDrawable(actor);
     ActorStatus_SetBodyBit(actor, 1);
 }
 
+/* Start sunk in the cell, waiting hidden. */
 void Octopus_BeginIdleAnimation(struct ChaseActor *actor)
 {
-    SceneActorAnimation_SelectDirectionalFlags(actor, 0x10);
+    SceneActorAnimation_SelectDirectionalFlags(actor, OCTOPUS_ANIM_SUBMERGE);
     ActorStatus_SetBodyBit(actor, 1);
-    SceneActorTerrain_EnterState(actor, 0, 0, 1);
-    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
+    SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_ACTIVE, 0, OCTOPUS_ACTION_WAIT_HIDDEN);
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, OCTOPUS_CONTROL_IDLE);
 }
 
 /* The target handle starts twelve bytes before the player's position. */
@@ -1331,8 +1332,6 @@ union ScenePlayerSlot {
     struct SceneActorChasePlayer *tracking;
 };
 
-extern u8 *gUnknown_02000580[];
-
 static inline void SubtractPosition(s16 *delta, const struct SceneVec *a,
                                     const struct ContactPosition *b)
 {
@@ -1341,6 +1340,13 @@ static inline void SubtractPosition(s16 *delta, const struct SceneVec *a,
     delta[2] = a->z - b->z;
 }
 
+/* gPlayers under a second name: read through gPlayers, the slot-0 load shares the address with
+ * the loop's and the unit no longer matches. */
+extern u8 *gUnknown_02000580[];
+
+/* The nearest player within twice the tracking limit (0x24000 squared units while player
+ * status 0x10000 is set), skipping players with status 0x1000; none while the Octopus grabs
+ * and status 0x40000 is set. Only slot 0 is scanned (docs/BUGS.md D35). */
 void *Octopus_FindNearbyPlayer(struct ChaseActor *actor)
 {
     void *result = 0;
@@ -1357,7 +1363,7 @@ void *Octopus_FindNearbyPlayer(struct ChaseActor *actor)
     if (initial->statusFlags & mask) {
         limit = 0x24000;
     }
-    if ((actor->base.controlKind == 3) && (initial->statusFlags & 0x40000)) {
+    if ((actor->base.controlKind == OCTOPUS_CONTROL_GRAB) && (initial->statusFlags & 0x40000)) {
         return 0;
     }
     excluded = 0x1000;
@@ -1384,9 +1390,9 @@ void *Octopus_FindNearbyPlayer(struct ChaseActor *actor)
 
 struct ChaseActor *SceneActorRegistry_FindNearestCategoryActor(const struct ContactPosition *);
 
-/* Row stride of the current terrain map, in cells. */
-
-#define MAP_WIDTH (*(s16 *)(gTerrainMap->cells + 4))
+/* Row stride of the current terrain map, in cells (SceneActorTerrain_Width, which as an inline
+ * call orders the switch's tails differently). */
+#define MAP_WIDTH (((struct TerrainGrid *)gTerrainMap->cells)->width)
 
 static inline struct SceneActorBody *Keep(struct ChaseActor *actor, struct SceneActorBody *target)
 {
@@ -1394,10 +1400,9 @@ static inline struct SceneActorBody *Keep(struct ChaseActor *actor, struct Scene
     return target;
 }
 
-/* Ivy target search (tentative): the nearer of Octopus_FindNearbyPlayer's candidate and the nearest
- * category actor on the same level within the distance limit; it must stand on the terrain
- * cell next to the actor (mode 1: any side, turning to face it; otherwise the side it faces).
- * Stores the result at +0xDC. */
+/* The nearer of Octopus_FindNearbyPlayer's player and the nearest category actor on the same
+ * height within the tracking limit, if it stands on a cell next to the Octopus (mode 1: any
+ * side, turning to face it; otherwise the side it faces). Kept as tracking.target. */
 
 struct SceneActorBody *Octopus_FindAdjacentTarget(struct ChaseActor *actor, s32 mode)
 {
@@ -1465,15 +1470,16 @@ struct SceneActorBody *Octopus_FindAdjacentTarget(struct ChaseActor *actor, s32 
     return 0;
 }
 
+/* The held player's pose for the hold frame: frames 0-2 as they are, 3 is 1, 4 is 0. */
 u32 Octopus_GetHeldPose(struct ChaseActor *actor)
 {
     struct SceneActorControlMotionDrawable *drawable = actor->base.drawable;
-    struct DisplaySequenceState *a = &drawable->sequence;
-    if (a->index == 3)
+    struct DisplaySequenceState *sequence = &drawable->sequence;
+    if (sequence->index == 3)
         return 1;
-    if (a->index == 4)
+    if (sequence->index == 4)
         return 0;
-    return a->index;
+    return sequence->index;
 }
 
 s32 Callback_InvokeActor(void *, void *);
