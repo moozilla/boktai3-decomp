@@ -9,7 +9,7 @@ void Vanargand_InitSpriteGroup(struct VanargandPairAttack *owner, struct Positio
                                struct ContactPosition *start, struct ContactPosition *end)
 {
     struct SpriteRenderResource *animation;
-    struct ContactSwarmSprite *node;
+    struct DisplaySequenceSprite *node;
     s32 i;
 
     arc->start = start;

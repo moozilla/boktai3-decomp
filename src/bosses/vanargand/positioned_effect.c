@@ -231,7 +231,7 @@ s32 __divsi3(s32, s32);
 void PositionedEffect_InterpolateArcNodes(struct PositionedArc *effect)
 {
     struct ContactPosition diff;
-    struct ContactSwarmSprite *node;
+    struct DisplaySequenceSprite *node;
     s32 i;
 
     Vanargand_Difference(&diff, effect->end, effect->start);

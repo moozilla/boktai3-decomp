@@ -18,7 +18,7 @@ struct VanargandBackdrop {
 /* Six sprites spaced evenly from *start to *end (PositionedEffect_InterpolateArcNodes;
  * Vanargand_InitSpriteGroup sets them up). */
 struct PositionedArc {
-    struct ContactSwarmSprite nodes[6];
+    struct DisplaySequenceSprite nodes[6];
     struct SpriteRenderResource animation; /* 0x108: sprite resource 0x89CB, shared by the six */
     struct ContactPosition *start, *end;
 };

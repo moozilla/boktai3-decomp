@@ -8003,9 +8003,9 @@ addr,name,mode,confidence,source,notes
 081ADBB8,Vanargand_CycleDebugAnimation,thumb,low,src-alias,Debug: on pad bit 4 steps the requested animation through 1-31
 081ADBF8,Vanargand_OnDamage,thumb,low,src-alias,
 081ADD0C,Vanargand_Update,thumb,low,src-alias,Task update callback advances boss logic and its counter when execution is enabled
-081ADD5C,Vanargand_DestroyAnimatedPart,thumb,low,src-alias,Removes a part animation and its sprite when present
-081ADD7C,Vanargand_DestroyPartSprites,thumb,low,src-alias,Removes active sprites from six consecutive part entries
-081ADD9C,SceneComposite_Destroy,thumb,low,src-alias,
+081ADD5C,Vanargand_DestroyHeadSprite,thumb,low,src-alias,removes the head animation and the charge sprite
+081ADD7C,Vanargand_DestroyArc,thumb,low,src-alias,removes the six arc sprites
+081ADD9C,Vanargand_Destroy,thumb,low,src-alias,the body task's destroy callback
 081ADDF0,Vanargand_InitChargeSprite,thumb,medium,src-alias,Initializes the sprite and offset used by Vanargand's charge sequence
 081ADEAC,Vanargand_InitBackgroundAttachment,thumb,low,src-alias,
 081ADF38,Vanargand_InitSpriteGroup,thumb,low,src-alias,
