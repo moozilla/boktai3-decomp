@@ -833,12 +833,12 @@ void Mummy_UpdatePlayerRoute(struct ChaseActor *actor)
     else if (actor->base.behavior == 18)
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     actor->base.animationDurationScale = 32;
-    if (!body->savedTick) {
+    if (!body->bombWait) {
         SceneActorChase_TrackPlayer(actor);
         SetHalf(&group->common.gate.flags, 4);
         actor->base.statusFlags = ClearWordValue(&actor->base.statusFlags, 4);
-        field = (void *)&body->flags6F2;
-        mask = ~0x1400;
+        field = (void *)&body->flags;
+        mask = ~MUMMY_FLAG_BUSY_ROUTE;
         field->bits = mask & field->bits;
         if (Arrive(actor)) {
             SceneActorChase_SetControl(actor, group->common.gate.control, 0x25);
@@ -940,8 +940,8 @@ u32 Mummy_TryStimulusRoute(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, group->common.field43C, 9);
         SceneActorChase_SetBehavior(actor, 11);
         {
-            u32 mask = 0x4000;
-            body->flags6F2 = mask | (body->flags6F2);
+            u32 mask = MUMMY_FLAG_INVESTIGATING;
+            body->flags = mask | (body->flags);
         }
         started = 1;
     }
@@ -1142,8 +1142,8 @@ void Mummy_UpdateProbeNavigation(struct ChaseActor *actor)
     s32 speed;
     const u16 *randomSamples = gRandomTable;
     if (SceneActorControl_TakeStateEntry(actor)) {
-        u16 *field = &body->flags6F2;
-        u32 mask = ~0x1000;
+        u16 *field = &body->flags;
+        u32 mask = ~MUMMY_FLAG_FOLLOWING_AFTER_THROW;
         mask &= *field;
         *field = mask;
     }
@@ -1165,7 +1165,7 @@ void Mummy_UpdateProbeNavigation(struct ChaseActor *actor)
             Mummy_SetBehavior(actor, 13);
         }
     } else if (SceneActorBehavior_AccelerateTowardDescriptor(actor, group->route, 32, 32, speed)) {
-        if (SceneActorChase_Bits32(&gPlayers[0]->statusFlags, 8) && !body->pursuitDelay) {
+        if (SceneActorChase_Bits32(&gPlayers[0]->statusFlags, 8) && !body->straightRouteCooldown) {
             if (Mummy_RequestStraightRoute(actor))
                 return;
         }
@@ -1254,7 +1254,7 @@ void Mummy_ResumeDelayedRoute(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         SceneActorDelay_Prepare(&group->response, group->common.gate.control, 12, 30);
         SceneActorChase_SetState(actor, 3, 1, 0);
-        if (body->pursuitDelay &&
+        if (body->straightRouteCooldown &&
             actor->base.terrainCell ==
                 ((struct SceneActorContactTarget *)actor->base.tracking.target)->cell->index) {
             if (Mummy_RequestStraightRoute(actor))
@@ -1425,8 +1425,8 @@ void Mummy_FireAcceleratingVolley(struct ChaseActor *actor)
     }
     if (speed <= 10)
         speed = 10;
-    if (speed > body->field6CC)
-        speed = body->field6CC;
+    if (speed > body->maxBombSpeed)
+        speed = body->maxBombSpeed;
     switch (actor->base.paletteOffset) {
         case 0:
             count = 1;
@@ -1450,7 +1450,7 @@ void Mummy_FireAcceleratingVolley(struct ChaseActor *actor)
     else
         direction = actor->base.tracking.heading;
     i = count;
-    strength = body->currentTick;
+    strength = body->bombFuse;
     for (; i != 0; i--) {
         velocity = &delta;
         velocity->x = Scale(gSineTable[(direction + 64) & 255] * speed);
@@ -1473,7 +1473,7 @@ void SceneActorControl_OnIdle(u8 *);
 void Mummy_EnterIdleControl(struct ChaseActor *actor)
 {
     struct Mummy *context = actor->base.context;
-    if (actor->base.tracking.distance < context->limit) {
+    if (actor->base.tracking.distance < context->leapDistance) {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
         SceneActorChase_SelectState(actor, 0, 2, 0);
         SceneActorChase_ResetStateEntry(actor);
@@ -1567,7 +1567,7 @@ u8 Mummy_TryDirectPursuit(struct ChaseActor *actor)
         return 1;
     if (FindPath(actor, goal))
         return 1;
-    if ((!body->pursuitDelay) && (actor->base.terrainCell == goal)) {
+    if ((!body->straightRouteCooldown) && (actor->base.terrainCell == goal)) {
         Mummy_RequestStraightRoute(actor);
         return 0;
     }
@@ -1660,7 +1660,7 @@ u8 Mummy_RequestStraightRoute(struct ChaseActor *actor)
     s32 dest;
     struct ContactPosition pos;
 
-    if (state->pursuitDelay)
+    if (state->straightRouteCooldown)
         return 0;
     dest = SceneActorTerrain_LastOpenCell(actor, (((actor->base.body.direction + 0x20) >> 6) & 3));
     if (dest == actor->base.terrainCell)
@@ -1672,14 +1672,14 @@ u8 Mummy_RequestStraightRoute(struct ChaseActor *actor)
         SceneActorChase_SetState(actor, 3, 0, 0);
         return 0;
     }
-    state->pursuitDelay = 0xF0;
+    state->straightRouteCooldown = 0xF0;
     return 1;
 }
 
 s32 Mummy_CanPassMovementThreshold(struct ChaseActor *s)
 {
     struct Mummy *context = s->base.context;
-    if (s->base.tracking.distance >= context->limit && context->targetTick != 0)
+    if (s->base.tracking.distance >= context->leapDistance && context->bombCooldown != 0)
         return 0;
     return 1;
 }
@@ -1689,7 +1689,7 @@ void SceneActor_EnterMotionPhase(struct ChaseActor *actor)
     struct Mummy *parent;
     SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 4);
     parent = actor->base.context;
-    SceneActorChase_ClearFlagComponent((void *)&parent->flags6F2, 0x1400);
+    SceneActorChase_ClearFlagComponent((void *)&parent->flags, MUMMY_FLAG_BUSY_ROUTE);
     if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
         SceneActorChase_ArmGate(actor);
         if (SceneActorChase_MotionFlags(actor, 0x100))
@@ -1716,7 +1716,7 @@ void SceneActorTarget_ResetContactResponse(void *);
 
 static inline u8 Mummy_TestContext(struct Mummy *context, u32 mask)
 {
-    if (context->flags6F2 & mask)
+    if (context->flags & mask)
         return 1;
     return 0;
 }
@@ -1724,7 +1724,7 @@ static inline u8 Mummy_TestContext(struct Mummy *context, u32 mask)
 static inline u8 Mummy_TestContextOwned(struct Mummy *context, u32 mask,
                                         struct SceneActorChaseFlags16 **field)
 {
-    struct SceneActorChaseFlags16 *flags = (void *)&context->flags6F2;
+    struct SceneActorChaseFlags16 *flags = (void *)&context->flags;
     u32 value = flags->value;
     value &= mask;
     *field = flags;
@@ -1844,7 +1844,7 @@ u8 Mummy_TryEngageTarget(struct ChaseActor *actor)
         actor->base.tracking.distance = (x * x) + (z * z);
     threshold:
         if (!((u8)Mummy_CanPassMovementThreshold(actor))) {
-            if (Mummy_TestContext(context, 0x1400))
+            if (Mummy_TestContext(context, MUMMY_FLAG_BUSY_ROUTE))
                 return 0;
             Mummy_Arrive_path(actor, (void *)target);
             return 0;
@@ -1866,7 +1866,7 @@ u8 Mummy_TryEngageTarget(struct ChaseActor *actor)
     }
     if (SceneActorTurn_ActorFlags(actor, 0x80) && (!SceneActorContact_MotionFlags(actor, 0x400)))
         goto restore;
-    if (Mummy_TestContext(context, 0x1400))
+    if (Mummy_TestContext(context, MUMMY_FLAG_BUSY_ROUTE))
         goto restore;
     if (actor->base.animationDurationScale != 64)
         return 0;
@@ -1874,9 +1874,9 @@ u8 Mummy_TryEngageTarget(struct ChaseActor *actor)
         return 0;
     SceneActorChase_SetReactionFlags(actor, 0x100);
 restore:
-    if (Mummy_TestContextOwned(context, 0x4000, &contextFlags)) {
+    if (Mummy_TestContextOwned(context, MUMMY_FLAG_INVESTIGATING, &contextFlags)) {
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 1, actor->base.category);
-        SceneActorChase_ClearFlagComponent(contextFlags, 0x4000);
+        SceneActorChase_ClearFlagComponent(contextFlags, MUMMY_FLAG_INVESTIGATING);
     }
 
     return 0;
@@ -2007,10 +2007,10 @@ void Mummy_UpdateMovementTimers(struct ChaseActor *actor)
     struct Mummy *context = actor->base.context;
     u32 m = 0x40;
     if (!(actor->base.motionFlags & m)) {
-        if (context->targetTick != 0)
-            --context->targetTick;
-        if (context->savedTick != 0)
-            --context->savedTick;
+        if (context->bombCooldown != 0)
+            --context->bombCooldown;
+        if (context->bombWait != 0)
+            --context->bombWait;
     }
 }
 
@@ -2152,8 +2152,8 @@ void Mummy_UpdateMovementCooldown(struct ChaseActor *actor)
     struct Mummy *context = actor->base.context;
     u32 m = 0x40;
     if (!(actor->base.motionFlags & m)) {
-        if (context->pursuitDelay)
-            context->pursuitDelay--;
+        if (context->straightRouteCooldown)
+            context->straightRouteCooldown--;
     }
 }
 
@@ -2240,7 +2240,7 @@ s32 SceneActor_StartAdjacentCellRoute(struct Mummy *actor)
             *flags = mask;
         }
     }
-    parent->flags6D4 = 30;
+    parent->bombDodgeCooldown = 30;
     return 1;
 }
 
@@ -2256,21 +2256,21 @@ u8 BouncingObject_RefreshNearbyHeading(struct ChaseActor *actor)
     struct Mummy *control;
     u32 mask;
     u16 *flags;
-    if (context->flags6D4) {
-        context->flags6D4--;
+    if (context->bombDodgeCooldown) {
+        context->bombDodgeCooldown--;
         return 0;
     }
     if (BouncingBomb_GetNearbyHeading(&actor->base.body.position) < 0) {
         struct Mummy *control = actor->base.context;
-        u16 *flags = &control->flags6F2;
-        u32 mask = ~0x400;
+        u16 *flags = &control->flags;
+        u32 mask = ~MUMMY_FLAG_DODGING_BOMB;
         *flags &= mask;
-        context->flags6D4 = 0;
+        context->bombDodgeCooldown = 0;
         return 0;
     }
     control = actor->base.context;
-    mask = 0x400;
-    flags = &control->flags6F2;
+    mask = MUMMY_FLAG_DODGING_BOMB;
+    flags = &control->flags;
     *flags = mask | *flags;
     SceneActor_StartAdjacentCellRoute(actor);
     return 1;
@@ -2308,9 +2308,9 @@ u8 SceneActor_TryTrackNearbyPlayer(struct ChaseActor *actor, struct ContactPosit
     SceneActorChase_ClearActorFlags(actor, 0x80);
     {
         struct Mummy *parent = actor->base.context;
-        u32 mask = 0x800;
-        mask |= parent->flags6F2;
-        parent->flags6F2 = mask;
+        u32 mask = MUMMY_FLAG_ENGAGED_WALL_PLAYER;
+        mask |= parent->flags;
+        parent->flags = mask;
     }
     actor->base.tracking.target = &((struct SceneActorChasePlayer *)gPlayers[0])->target;
     if (IsPlayerTracked(actor))
@@ -2399,11 +2399,11 @@ void Mummy_ResetMotionState(struct ChaseActor *s);
 void Mummy_ResetRevivalMotion(struct ChaseActor *actor)
 {
     struct Mummy *body = actor->base.context;
-    body->targetTick = 0;
-    body->pursuitDelay = 0;
-    body->flags6D4 = 0;
-    body->savedTick = 0;
-    body->flags6F2 = 0;
+    body->bombCooldown = 0;
+    body->straightRouteCooldown = 0;
+    body->bombDodgeCooldown = 0;
+    body->bombWait = 0;
+    body->flags = 0;
     actor->group.burnTimer = 0;
     body->counter6EE = 0;
     Mummy_ResetMotionState(actor);
@@ -2484,8 +2484,8 @@ void Mummy_ClearInactiveActionFlags(struct ChaseActor *actor)
 {
     if (actor->base.controlKind != 0x27) {
         struct Mummy *context = actor->base.context;
-        u16 *p = &context->flags6F2;
-        u32 m = 0xFFFFEBFF;
+        u16 *p = &context->flags;
+        u32 m = ~MUMMY_FLAG_BUSY_ROUTE;
         *p = *p & m;
     }
 }
@@ -2777,7 +2777,7 @@ void Mummy_ResumePlayerPursuit(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, SceneActor_UpdateDirectionalAnimation, 3);
     }
     if (actor->base.stepDone) {
-        SceneActorChase_ClearFlagComponent(&body->flags6F2, 0x800);
+        SceneActorChase_ClearFlagComponent(&body->flags, MUMMY_FLAG_ENGAGED_WALL_PLAYER);
         SceneActorChase_TrackPlayer(actor);
         if (Mummy_Arrive_ResumePlayerPursuit(actor)) {
             SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
@@ -2807,13 +2807,13 @@ void Mummy_ResumeRouteAfterCheckpoint(struct ChaseActor *actor)
         SceneActorChase_SetControl(actor, SceneActor_UpdateAnimationCheckpoint, 0x26);
     }
     if (actor->base.stepDone) {
-        s32 contextBits = 0x800;
+        s32 contextBits = MUMMY_FLAG_ENGAGED_WALL_PLAYER;
         SceneActorChase_ClearMotionFlagComponent(actor, 0x100);
-        body->flags6F2 &= ~contextBits;
+        body->flags &= ~contextBits;
         SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
         Mummy_ClearCheckpointFlags((void *)&group->common.gate.flags, ~6);
-        mask = 0x1000;
-        body->flags6F2 = mask | body->flags6F2;
+        mask = MUMMY_FLAG_FOLLOWING_AFTER_THROW;
+        body->flags = mask | body->flags;
         SceneActorChase_SetControl(actor, Mummy_UpdatePlayerRoute, 0x27);
         SceneActorChase_SetBehavior(actor, 0x10);
         if (!SceneActorChase_TryRoute(actor, group->route, &actor->base.body.position,
@@ -2900,7 +2900,7 @@ void SceneActorReaction_BeginTargetRecovery(void);
 static inline void MummyInit_ResetFlags(void *object)
 {
     struct Mummy *actor = object;
-    actor->flags6F2 = 0;
+    actor->flags = 0;
 }
 
 void Mummy_InitProfile(struct ChaseActor *actor);
@@ -3063,19 +3063,19 @@ s32 Mummy_Init(void *object)
     Mummy_InitActionHandlers(&actor->chase);
     Mummy_SetBehaviorTable(&actor->chase);
 
-    arg0->field6E8 = actor->chase.base.tracking.x;
+    arg0->initialTrackingX = actor->chase.base.tracking.x;
     context = MummyInit_Context(actor);
     if (Script_SeekToKeyword(0x42)) {
-        context->field6CC = MonsterInit_ReadHalfword(0x14);
-        context->currentTick = MonsterInit_ReadHalfword(0xB4);
+        context->maxBombSpeed = MonsterInit_ReadHalfword(0x14);
+        context->bombFuse = MonsterInit_ReadHalfword(0xB4);
     } else {
-        context->field6CC = 0x14;
-        context->currentTick = 0xB4;
+        context->maxBombSpeed = 0x14;
+        context->bombFuse = 0xB4;
     }
     {
         struct Mummy *context = MummyInit_Context(actor);
-        context->limit = Div(actor->chase.base.tracking.range * 3, 10);
-        context->field6DC = actor->chase.base.tracking.range;
+        context->leapDistance = Div(actor->chase.base.tracking.range * 3, 10);
+        context->initialTrackingRange = actor->chase.base.tracking.range;
     }
 
     MonsterInit_SaveControl(MonsterInit_SavedControlOf(&actor->chase), &actor->chase);

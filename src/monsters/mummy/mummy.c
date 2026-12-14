@@ -17,7 +17,7 @@ void *SceneActorContacts_FindObjectById(u16);
 
 static inline u8 Mummy_LoadContactLatch(struct Mummy *state, u16 **saved, u32 mask)
 {
-    u16 *p = &state->flags6F2;
+    u16 *p = &state->flags;
     u32 v = *p & mask;
     *saved = p;
     if (v)
@@ -38,11 +38,11 @@ void Mummy_OnAttackCollision(u8 *unused, struct ContactCollider *obj, u8 *input)
         return;
     if (((u16)(obj->contactFlags - 1)) <= 7) {
         u16 *flags;
-        if (!Mummy_LoadContactLatch(state, &flags, 0x800) &&
+        if (!Mummy_LoadContactLatch(state, &flags, MUMMY_FLAG_ENGAGED_WALL_PLAYER) &&
             SceneActorChase_Bits32(&((struct Player *)obj->owner)->statusFlags, 8))
             return;
         {
-            u32 mask = ~0x800;
+            u32 mask = ~MUMMY_FLAG_ENGAGED_WALL_PLAYER;
             *flags &= mask;
         }
         if ((!SceneActor_ActionsBlocked((struct ChaseActor *)input)) && (obj->contactFlags & 15)) {
@@ -97,8 +97,8 @@ void SceneActor_UpdateAnimationCheckpoint(struct ChaseActor *actor)
             Mummy_FireAcceleratingVolley(actor);
     }
     if (actor->base.restart) {
-        state->savedTick = state->currentTick;
-        state->targetTick = state->currentTick + 30;
+        state->bombWait = state->bombFuse;
+        state->bombCooldown = state->bombFuse + 30;
         actor->base.stepDone = 1;
     }
 }
