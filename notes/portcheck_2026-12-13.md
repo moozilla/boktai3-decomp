@@ -40,7 +40,7 @@ Tags: #port #coverage #verification
    * Extra, opt-in suites `--emu` does not turn on: `STUBTEST_CONTROLS=1` (tools/portcov
      test_stubtest, 21 tests) OK. `STUDIO_EXPERIMENT_ROM_TESTS=1` (tests/tools
      test_studio_experiments) had 1 failure, older than the batch: the test still expected
-     `src/engine/iwram_arm_code/iwram_code.c`, a path gone since the 2026-11-26 layout.
+     `src/engine/iwram_code.c`, a path gone since the 2026-11-26 layout.
      Fixed the expectation (commit ab3ee9ede4); 28 tests OK.
 2. **Port against the ROM.**
    * `make port-verify` (14:03, 32 s, no cache in a fresh worktree): **13/13 checkpoint
