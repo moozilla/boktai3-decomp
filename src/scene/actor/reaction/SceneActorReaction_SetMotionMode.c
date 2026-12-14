@@ -36,8 +36,8 @@ s32 SceneActorReaction_SetMotionMode(struct SceneActorBody *body, s32 mode, s32 
             u16 active = actor->base.motionFlags & motionMode;
             u16 *motion = &actor->base.motionFlags;
             if (!active) {
-                second->flags |= 4;
-                first->flags |= 4;
+                second->flags |= CONTACT_COLLIDER_DISABLED;
+                first->flags |= CONTACT_COLLIDER_DISABLED;
                 SceneActorChase_SetControl(actor, group->heldControl, 0x1F);
                 Chase_SetState(actor, 3, 0, 0);
                 {
@@ -50,7 +50,8 @@ s32 SceneActorReaction_SetMotionMode(struct SceneActorBody *body, s32 mode, s32 
                             u32 statusMask = 0x803E;
                             if (statusMask & *motion) {
                                 SceneActorDamage_ClearHitStart(motion, (*motion));
-                                SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x4000);
+                                SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags,
+                                                               ROOM_ACTOR_STATUS_ALTERNATE_PALETTE);
                                 {
                                     struct SceneActorChaseTracking *tracking =
                                         &actor->base.tracking;

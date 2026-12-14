@@ -22,7 +22,7 @@ void Bat_UpdateTimedFacing(struct ChaseActor *actor)
     }
     if (!Mod(actor->base.frameCounter, bat->attackInterval)) {
         struct ContactCollider *collider = &actor->base.colliderB;
-        collider->flags &= ~4;
+        collider->flags &= ~CONTACT_COLLIDER_DISABLED;
     }
     start = bat->startTick;
     now = gPlayers[0]->facingChangeEffects;

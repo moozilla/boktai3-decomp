@@ -19,7 +19,7 @@ void Bat_UpdateDefeatBlink(struct ChaseActor *actor, s32 frame)
         SceneActorPlacement_PlayCategoryEventSound((void *)actor);
         {
             struct ContactCollider *collider = &actor->base.colliderA;
-            collider->flags |= 4;
+            collider->flags |= CONTACT_COLLIDER_DISABLED;
         }
     }
     if (!Sprite_BlinkUntilExpired(actor->base.drawable, frame, 10, 30))

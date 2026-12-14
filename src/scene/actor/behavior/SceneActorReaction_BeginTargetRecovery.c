@@ -33,7 +33,7 @@ u8 SceneActorReaction_BeginTargetRecovery(struct ChaseActor *actor)
     {
         struct SceneActorRegistryControl *control = &actor->group.common.control;
         if (ActorStatus_BehaviorFlags(actor, 0x200000)) {
-            SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x1000000);
+            SceneActorChase_ClearWordFlags(&actor->base.statusFlags, ROOM_ACTOR_STATUS_INTERACTING);
             SceneActorChase_ClearBits(&actor->base.motionFlags, 0x200);
             control->mode = 0;
             control->targetId = 0;

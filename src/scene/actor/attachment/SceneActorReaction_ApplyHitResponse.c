@@ -109,7 +109,8 @@ void SceneActorReaction_ApplyHitResponse(void *victim, s32 mode, struct ContactP
 
             control = &state->group.common.control;
             if (SceneActorTurn_ActorFlags(victim, 0x200000)) {
-                SceneActorChase_AndWordFlags(&state->base.statusFlags, ~0x1000000);
+                SceneActorChase_AndWordFlags(&state->base.statusFlags,
+                                             ~ROOM_ACTOR_STATUS_INTERACTING);
                 HalfwordFlags_Clear(&state->base.motionFlags, 0x200);
 
                 control->mode = 0;

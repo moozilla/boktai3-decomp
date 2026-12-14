@@ -220,7 +220,7 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
             return 0;
         if (toKind != 0)
             return 1;
-        if ((to->z & 0xFF) <= 0x7F) {
+        if ((to->z & TERRAIN_CELL_OFFSET_MASK) < TERRAIN_CELL_CENTER_OFFSET) {
             neighborIndex = toIndex;
             TerrainCell_MoveToPreviousRow(&neighborIndex);
             cell = cellProps(neighborIndex);
@@ -245,7 +245,7 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
             return 0;
         if (toKind != 0)
             return 1;
-        if ((to->x & 0xFF) <= 0x7F) {
+        if ((to->x & TERRAIN_CELL_OFFSET_MASK) < TERRAIN_CELL_CENTER_OFFSET) {
             neighborIndex = toIndex - 1;
             cell = cellProps(neighborIndex);
         } else {
@@ -266,7 +266,7 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
         if ((cellDelta == gTerrainWidth) || (cellDelta == (-gTerrainWidth))) {
             if (toKind != 2)
                 return 1;
-            if ((to->x & 0xFF) <= 0x7F)
+            if ((to->x & TERRAIN_CELL_OFFSET_MASK) < TERRAIN_CELL_CENTER_OFFSET)
                 neighborIndex--;
             else
                 neighborIndex++;
@@ -274,7 +274,7 @@ u32 Terrain_AreCellsConnected(struct ContactPosition *from, struct ContactPositi
         } else if ((cellDelta == 1) || (cellDelta == (-1))) {
             if (toKind != 1)
                 return 1;
-            if ((to->z & 0xFF) <= 0x7F) {
+            if ((to->z & TERRAIN_CELL_OFFSET_MASK) < TERRAIN_CELL_CENTER_OFFSET) {
                 TerrainCell_MoveToPreviousRow(&neighborIndex);
             lookupNeighbor:
                 cell = cellProps(neighborIndex);
