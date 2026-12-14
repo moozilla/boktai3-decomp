@@ -1,13 +1,14 @@
 #include "scene/actor/scene_actor_control_motion.h"
+#include "monsters/bat.h"
 void SceneActorControl_TickSway(struct ChaseActor *actor)
 {
-    struct SceneActorControlMotionState *state = SceneActorControl_GetMotionState(actor);
-    if (state->sway > 320) {
-        state->swayStep = -1;
-        state->sway = 320;
-    } else if (state->sway < -320) {
-        state->swayStep = 1;
-        state->sway = -320;
+    struct Bat *bat = actor->base.context;
+    if (bat->sway > 320) {
+        bat->swayStep = -1;
+        bat->sway = 320;
+    } else if (bat->sway < -320) {
+        bat->swayStep = 1;
+        bat->sway = -320;
     }
-    state->sway += state->swayStep * 12;
+    bat->sway += bat->swayStep * 12;
 }

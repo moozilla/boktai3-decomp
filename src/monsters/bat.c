@@ -221,7 +221,7 @@ s32 Bat_Init(void *object)
     u32 flag;
     s32 groundHeight;
     s32 offset;
-    bat->flags3D4 = 0;
+    bat->flags = 0;
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 0);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_BAT);
     SceneActorControl_SetDefaultProfile(actor);
@@ -249,11 +249,11 @@ s32 Bat_Init(void *object)
     }
     MonsterInit_InitializeBody(actor);
     if (Script_SeekToKeyword(0x67)) {
-        bat->parameter3DA = MonsterInit_ReadByte(0);
-        bat->parameter3DC = MonsterInit_ReadByte(0);
+        bat->attackInterval = MonsterInit_ReadByte(0);
+        bat->maxElapsed = MonsterInit_ReadByte(0);
     } else {
-        bat->parameter3DA = 0x3C;
-        bat->parameter3DC = 3;
+        bat->attackInterval = 0x3C;
+        bat->maxElapsed = 3;
     }
     if (Script_GetKeywordValue(0x45, 0) == 0)
         actor->base.body.direction = 0;
@@ -277,8 +277,8 @@ s32 Bat_Init(void *object)
         actor->base.heightOffset = offset;
         bat->height = offset;
         actor->base.body.position.y = actor->base.groundHeight;
-        bat->field3DE = actor->base.groundHeight;
-        bat->field3EA = actor->base.groundHeight;
+        bat->roostGround = actor->base.groundHeight;
+        bat->previousGround = actor->base.groundHeight;
     }
     MonsterInit_ReadBatPalette(actor, 0x2D2, 0x192);
 
@@ -323,7 +323,7 @@ s32 Bat_Init(void *object)
     if (Script_GetKeywordValue(0x54, 0) == 0) {
         SceneActorControl_RestartPositionCurve(actor);
     } else {
-        bat->flags3D4 |= 2;
+        bat->flags |= 2;
         ActorShadow_Disable(actor->base.shadow);
     }
     MonsterInit_SaveControl(MonsterInit_SavedControlOf(actor), actor);

@@ -10,30 +10,19 @@
 #include "scene/collision/collision_response.h"
 #include "scene/collision/scene_actor_contact_response.h"
 #include "scene/motion/scene_actor_availability.h"
+#include "monsters/bat.h"
 void SceneHud_SetTimedState(u32, s32, s32, s32, s32, s32);
 void DamageNumberDisplay_Show(void *, s32, u32, void *, void *, u32);
 void SceneActorControl_ResetCollisionPhase(void *);
-struct RecoveryContextView {
-    u8 unknown0[0x3D0];
-    u32 controlAddress;
-};
-static inline struct SceneActorControlState *LocalState(struct ChaseActor *a)
+static inline u8 Bat_TestFlags(struct Bat *bat, u32 mask)
 {
-    return (struct SceneActorControlState *)((struct RecoveryContextView *)a)->controlAddress;
-}
-static inline u32 *ControlFlags(struct SceneActorControlState *state)
-{
-    return &state->flags3D4;
-}
-static inline u8 TestFlags(struct SceneActorControlState *state, u32 mask)
-{
-    if (*ControlFlags(state) & mask)
+    if (bat->flags & mask)
         return 1;
     return 0;
 }
-static inline void Set32(struct SceneActorControlState *state, u32 mask)
+static inline void Bat_SetFlags(struct Bat *bat, u32 mask)
 {
-    *ControlFlags(state) |= mask;
+    bat->flags |= mask;
 }
 static inline void SetMotion(struct SceneActorChaseTracking *motion, u32 mask)
 {
@@ -116,15 +105,14 @@ void SceneActorControl_ApplyRecoveryContact(struct ContactCollider *source,
         struct ContactCollider *c = &a->base.colliderB;
         c->flags |= 4;
     }
-    SceneActorChase_AndWordFlags(&LocalState(a)->flags3D4, ~8);
-    if (TestFlags(LocalState(a), 4))
+    SceneActorChase_AndWordFlags(&((struct Bat *)a->base.context)->flags, ~BAT_FLAG_DIVING);
+    if (Bat_TestFlags(a->base.context, BAT_FLAG_RECOILING))
         return;
     SceneActorChase_SetControl(a, SceneActorControl_OnIdle, 16);
     motion = &a->base.tracking;
     if (SceneActorChase_TrackingFlags(motion, 8)) {
         SceneActorTerrain_EnterState(a, 0, 2, 1);
-        Set32((struct SceneActorControlState *)((struct RecoveryContextView *)a)->controlAddress,
-              4);
+        Bat_SetFlags(a->base.context, BAT_FLAG_RECOILING);
     } else {
         SetMotion(motion, 8);
         SceneActorChase_SetMotionFlags(a, 0x100);

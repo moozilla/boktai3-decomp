@@ -2,6 +2,7 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/actor/scene_actor_control_phase.h"
 #include "scene/actor/scene_actor_reaction.h"
+#include "monsters/bat.h"
 extern s16 gSineTable[];
 void SceneActorControl_UpdateShadowReturn(struct ChaseActor *);
 void SceneActorControl_RestartPositionCurve(struct ChaseActor *);
@@ -15,7 +16,7 @@ static inline void SetPolarMotion(struct ContactPosition *m, u32 angle, s32 radi
 
 void SceneActorControl_UpdateShadowReturnPhase(struct ChaseActor *actor)
 {
-    struct SceneActorControlState *control = SceneActorControl_GetState(actor);
+    struct Bat *bat = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, SceneActorControl_UpdateShadowReturn, 35);
         {
@@ -26,7 +27,7 @@ void SceneActorControl_UpdateShadowReturnPhase(struct ChaseActor *actor)
         SetPolarMotion(&actor->base.secondaryMotion, actor->base.body.direction, 4);
         actor->base.secondaryMotion.y = 10;
     }
-    if (actor->base.stepDone && (s16)actor->base.heightOffset < control->returnHeight - 20)
+    if (actor->base.stepDone && (s16)actor->base.heightOffset < bat->height - 20)
         SceneActorControl_RestartPositionCurve(actor);
     else
         ++actor->base.stateTimer;

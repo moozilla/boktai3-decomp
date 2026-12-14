@@ -2,6 +2,7 @@
 #include "engine/math/math_shift.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/actor/scene_actor_control_motion.h"
+#include "monsters/bat.h"
 extern s16 gSineTable[];
 static inline u8 Test(u32 value, u32 mask)
 {
@@ -12,32 +13,32 @@ static inline u8 Test(u32 value, u32 mask)
 void SceneActorControl_TickGroundBob(struct ChaseActor *actor)
 {
     s32 delta;
-    struct SceneActorControlMotionState *state;
-    state = SceneActorControl_GetMotionState(actor);
+    struct Bat *bat;
+    bat = actor->base.context;
     if (SceneActor_ActionsBlocked(actor))
         return;
     {
         u32 *stateFlags;
-        u32 firstValue;
+        u32 roosting;
         {
-            u32 *firstFlags;
-            u32 firstMask = 2;
-            firstFlags = &state->flags3D4;
-            firstValue = *firstFlags & firstMask;
-            stateFlags = firstFlags;
+            u32 *flags;
+            u32 roostingMask = BAT_FLAG_ROOSTING;
+            flags = &bat->flags;
+            roosting = *flags & roostingMask;
+            stateFlags = flags;
         }
-        if (Test(firstValue, ~0)) {
-            actor->base.body.position.y = state->baseOffset + actor->base.heightOffset;
+        if (Test(roosting, ~0)) {
+            actor->base.body.position.y = bat->roostGround + actor->base.heightOffset;
             return;
         }
         if ((s16)actor->base.heightOffset <= 259) {
-            if (WordFlags_Has(1, stateFlags)) {
+            if (WordFlags_Has(BAT_FLAG_GROUNDED, stateFlags)) {
                 actor->base.body.position.y = actor->base.groundHeight;
                 return;
             }
-            actor->base.heightOffset += Math_ShiftTowardZero(gSineTable[state->phase], 9);
-            if (state->phase <= 63) {
-                state->phase++;
+            actor->base.heightOffset += Math_ShiftTowardZero(gSineTable[bat->bobPhase], 9);
+            if (bat->bobPhase <= 63) {
+                bat->bobPhase++;
             }
         }
     }
@@ -53,17 +54,17 @@ void SceneActorControl_TickGroundBob(struct ChaseActor *actor)
             actor->base.heightOffset += 2;
         }
     }
-    if (actor->base.groundHeight != state->previousGround)
-        actor->base.heightOffset -= actor->base.groundHeight - state->previousGround;
+    if (actor->base.groundHeight != bat->previousGround)
+        actor->base.heightOffset -= actor->base.groundHeight - bat->previousGround;
     actor->base.body.position.y = actor->base.groundHeight + actor->base.heightOffset;
     {
         struct SceneActorRegistrySequenceDrawable *drawable = actor->base.drawable;
-        drawable->position.y -= Math_ShiftTowardZero(gSineTable[state->phase], 5);
+        drawable->position.y -= Math_ShiftTowardZero(gSineTable[bat->bobPhase], 5);
     }
-    if (state->phase > 64) {
-        state->phase = 0;
+    if (bat->bobPhase > 64) {
+        bat->bobPhase = 0;
     } else {
-        state->phase += 8;
+        bat->bobPhase += 8;
     }
-    state->previousGround = actor->base.groundHeight;
+    bat->previousGround = actor->base.groundHeight;
 }

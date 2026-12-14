@@ -4,6 +4,7 @@
 #include "scene/actor/scene_actor_reaction.h"
 #include "scene/motion/scene_actor_chase_shared.h"
 #include "engine/word_flags.h"
+#include "monsters/bat.h"
 
 static inline void OrTrackingFlags(struct SceneActorChaseTracking *tracking, u32 bits)
 {
@@ -16,11 +17,12 @@ static inline void OrTrackingFlags(struct SceneActorChaseTracking *tracking, u32
 
 void SceneActorControl_RestartPositionCurve(struct ChaseActor *actor)
 {
-    struct SceneActorControlMotionState *state = SceneActorControl_GetMotionState(actor);
+    struct Bat *bat = actor->base.context;
 
-    state->phase = 0;
+    bat->bobPhase = 0;
     ZeroFill8(&actor->base.secondaryMotion);
-    SceneActorChase_AndWordFlags(&state->flags3D4, ~7);
+    SceneActorChase_AndWordFlags(&bat->flags,
+                                 ~(BAT_FLAG_GROUNDED | BAT_FLAG_ROOSTING | BAT_FLAG_RECOILING));
     OrTrackingFlags(&actor->base.tracking, 8);
     WordFlags_Set(0x100000, &actor->base.statusFlags);
     SceneActorReaction_EnableMotionFlags(0x100, &actor->base.motionFlags);

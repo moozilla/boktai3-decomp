@@ -3,17 +3,14 @@
 #include "scene/actor/scene_actor_reset.h"
 #include "npc/manager/scene_actor_animation.h"
 #include "scene/actor/scene_actor_behavior.h"
-/* Tentative view of actor3D0's control context, shared by the 082A6C family. */
+/*
+ * The first word of a class's own fields, read through RoomActor.context. Only bee.c (Bee.flags)
+ * and SpritePool_ConsumeStateFlag still use this view; the Bat reads its own struct Bat
+ * (include/monsters/bat.h).
+ */
 struct SceneActorControlState {
     u8 unknown0[0x3D4];
     u32 flags3D4;
-    u16 returnHeight; /* Reference height in SceneActorControl_UpdateShadowReturnPhase. */
-    u8 pulseInterval, unknown3DB;
-    u8 maxElapsed, savedDirection;
-    u8 unknown3DE[8];
-    u8 elapsed, startTick;
-    u8 unknown3E8[5];
-    u8 randomDelay3ED;
 };
 /* The object that owns the actor (RoomActor.context): every class passes itself. */
 static inline struct SceneActorControlState *SceneActorControl_GetState(struct ChaseActor *actor)

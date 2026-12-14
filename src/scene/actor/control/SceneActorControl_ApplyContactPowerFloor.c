@@ -2,6 +2,7 @@
 #include "scene/collision/contact_collider.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/actor/scene_actor_control_motion.h"
+#include "monsters/bat.h"
 void SceneActorBehavior_ApplyContactReaction(struct ContactCollider *, struct ContactCollider *,
                                              struct RoomActor *);
 
@@ -20,5 +21,5 @@ void SceneActorControl_ApplyContactPowerFloor(struct ContactCollider *source,
     sample = ((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
     power = destination->responseParameter - (sample & 15);
     destination->responseParameter = power < 20 ? 20 : power;
-    SceneActorChase_ClearWordFlags(&SceneActorControl_GetMotionState(actor)->flags3D4, 8);
+    SceneActorChase_ClearWordFlags(&((struct Bat *)actor->base.context)->flags, BAT_FLAG_DIVING);
 }

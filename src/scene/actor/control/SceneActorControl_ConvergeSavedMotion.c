@@ -7,6 +7,7 @@
 #include "engine/word_flags.h"
 #include "scene/motion/scene_actor_displacement.h"
 #include "scene/motion/scene_actor_stagger.h"
+#include "monsters/bat.h"
 
 void SceneActorControl_ResetCollisionPhase(struct ChaseActor *);
 
@@ -19,7 +20,7 @@ static inline void OrTrackingFlags(struct SceneActorChaseTracking *tracking, u32
 
 void SceneActorControl_ConvergeSavedMotion(struct ChaseActor *actor)
 {
-    struct SceneActorControlMotionState *state = SceneActorControl_GetMotionState(actor);
+    struct Bat *bat = actor->base.context;
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         SceneActorStagger_Begin(actor);
         {
@@ -30,7 +31,7 @@ void SceneActorControl_ConvergeSavedMotion(struct ChaseActor *actor)
     WordFlags_Set(0x100000, &actor->base.statusFlags);
     if (SceneActorDisplacement_Step(&actor->base)) {
         SceneActorStagger_Finish(actor);
-        state->phase = 0;
+        bat->bobPhase = 0;
         if (SceneActorChase_TrackingFlags(&actor->base.tracking, 8)) {
             SceneActorChase_SetMotionFlags(actor, 0x100);
             SceneActorControl_StartPositionCurve(

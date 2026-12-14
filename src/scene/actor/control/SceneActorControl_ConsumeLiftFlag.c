@@ -4,24 +4,25 @@
 #include "scene/motion/scene_actor_availability.h"
 #include "scene/actor/scene_actor_control_motion.h"
 #include "player/player.h"
-static inline u8 LiftFlag(struct SceneActorControlMotionState *state)
+#include "monsters/bat.h"
+static inline u8 Bat_IsRoosting(struct Bat *bat)
 {
-    u32 mask = 2;
-    return SceneActorControl_TestFlags(state->flags3D4, mask);
+    u32 mask = BAT_FLAG_ROOSTING;
+    return SceneActorControl_TestFlags(bat->flags, mask);
 }
 void SceneActorControl_ConsumeLiftFlag(struct ChaseActor *actor)
 {
-    struct SceneActorControlMotionState *state;
+    struct Bat *bat;
     if (SceneActor_ActionsBlocked(actor))
         return;
     if (!gPlayers[0])
         return;
-    state = SceneActorControl_GetMotionState(actor);
-    if (LiftFlag(state)) {
-        u32 *flags = &state->flags3D4;
+    bat = actor->base.context;
+    if (Bat_IsRoosting(bat)) {
+        u32 *flags = &bat->flags;
         u32 clearMask;
         struct SceneActorChaseTracking *tracking;
-        clearMask = ~2;
+        clearMask = ~BAT_FLAG_ROOSTING;
         *flags &= clearMask;
         tracking = &actor->base.tracking;
         {

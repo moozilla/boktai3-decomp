@@ -10,6 +10,7 @@
 #include "scene/actor/scene_actor_placement.h"
 #include "scene/actor/scene_actor_status.h"
 #include "engine/math/math_shift.h"
+#include "monsters/bat.h"
 
 /* SceneActorControl_ReturnSuccess: Returns constant 1; provisional success stub with no known callers */
 
@@ -24,9 +25,9 @@ s32 Math_Atan2(s32, s32);
 
 s32 Callback_InvokeActor(void *, void *);
 
-/* The block at 0x3F0 of the control context; the position curve writes its position at 0x3FC. */
-static inline u8 ApproachStoredPoint(struct ChaseActor *actor, struct SceneActorStoredCurve *curve,
-                                     s32 inSpeed)
+/* Steers toward the curve's point at SPEED; true once within 32 units on both axes. */
+static inline u8 Bat_SteerToward(struct ChaseActor *actor, struct SceneActorMotionSubject *curve,
+                                 s32 inSpeed)
 {
     struct SceneActorBody *motion = &actor->base.body;
     s32 speed = inSpeed;
@@ -43,36 +44,37 @@ static inline u8 ApproachStoredPoint(struct ChaseActor *actor, struct SceneActor
     return 0;
 }
 
-static inline u8 MotionState_TestFlags(struct SceneActorControlMotionState *state, u32 mask)
+static inline u8 Bat_TestFlags(struct Bat *bat, u32 mask)
 {
-    if (state->flags3D4 & mask)
+    if (bat->flags & mask)
         return 1;
     return 0;
 }
 
-static inline void MotionState_SetFlags(struct SceneActorControlMotionState *state, u32 mask)
+static inline void Bat_SetFlags(struct Bat *bat, u32 mask)
 {
-    state->flags3D4 |= mask;
+    bat->flags |= mask;
 }
 
-static inline void MotionState_ClearFlags(struct SceneActorControlMotionState *state, u32 mask)
+static inline void Bat_ClearFlags(struct Bat *bat, u32 mask)
 {
-    state->flags3D4 &= ~mask;
+    bat->flags &= ~mask;
 }
 
 // confidence=low: homes on a stored point, then picks a new point around the player.
 
 void SceneActorControl_WanderAroundPlayer(struct ChaseActor *actor)
 {
-    struct SceneActorControlMotionState *body = actor->base.context;
+    struct Bat *bat = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
-        struct SceneActorControlMotionState *context = actor->base.context;
+        /* the same bat; the ROM reads RoomActor.context again here */
+        struct Bat *entering = actor->base.context;
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-        ZeroFill8(&context->vectors[2]);
-        context->swayStep = 1;
+        ZeroFill8(&entering->clearedPosition);
+        entering->swayStep = 1;
     }
     SceneActorControl_TickSway(actor);
-    if (ApproachStoredPoint(actor, &body->curve,
+    if (Bat_SteerToward(actor, &bat->curve,
                             Callback_InvokeActor(actor, actor->base.animationQuery.opaque))) {
         if ((u8)SceneActorControl_AdvancePositionCurve(actor)) {
             struct ContactPosition target;
@@ -83,7 +85,7 @@ void SceneActorControl_WanderAroundPlayer(struct ChaseActor *actor)
             target.x += Math_ShiftTowardZero(gSineTable[angle], 4);
             target.z += Math_ShiftTowardZero(gSineTable[(angle + 64) & 255], 4);
             SceneActorControl_StartPositionCurve(actor, &target);
-            MotionState_ClearFlags(actor->base.context, 8);
+            Bat_ClearFlags(actor->base.context, BAT_FLAG_DIVING);
         }
     } else {
         actor->base.stateTimer++;
@@ -98,12 +100,12 @@ void SceneActorControl_ResetCollisionPhase(struct ChaseActor *);
 
 void SceneActorControl_UpdateStoredMotion(struct ChaseActor *actor)
 {
-    struct SceneActorControlMotionState *body = actor->base.context;
+    struct Bat *bat = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
         SceneActorChase_SetControl(actor, SceneActorControl_UpdateTimedFacing, 0x24);
-        ZeroFill8(&body->vectors[2]);
-        body->swayStep = 1;
-        body->waitTimer = 0;
+        ZeroFill8(&bat->clearedPosition);
+        bat->swayStep = 1;
+        bat->waitTimer = 0;
         {
             u32 angle;
             struct ContactPosition target;
@@ -114,18 +116,18 @@ void SceneActorControl_UpdateStoredMotion(struct ChaseActor *actor)
             target.z += Math_ShiftTowardZero(gSineTable[(angle + 64) & 255], 3);
             SceneActorControl_InitPositionCurveEndpoints(actor, &target);
             SceneActorControl_AdvancePositionCurve(actor);
-            MotionState_ClearFlags(body, 8);
+            Bat_ClearFlags(bat, BAT_FLAG_DIVING);
         }
     }
-    if (body->waitTimer != 0) {
-        if (--body->waitTimer == 0) {
+    if (bat->waitTimer != 0) {
+        if (--bat->waitTimer == 0) {
             SceneActorControl_StartPositionCurve(
                 actor, (const struct ContactPosition *)&gPlayers[0]->position);
-            MotionState_SetFlags(body, 8);
+            Bat_SetFlags(bat, BAT_FLAG_DIVING);
         }
     } else {
         SceneActorControl_TickSway(actor);
-        if (ApproachStoredPoint(actor, &body->curve,
+        if (Bat_SteerToward(actor, &bat->curve,
                                 Callback_InvokeActor(actor, actor->base.animationQuery.opaque))) {
             if ((u8)SceneActorControl_AdvancePositionCurve(actor)) {
                 struct ContactPosition target;
@@ -142,7 +144,7 @@ void SceneActorControl_UpdateStoredMotion(struct ChaseActor *actor)
         if (actor->base.tracking.distance > 0xFDE8) {
             SceneActorControl_ResetCollisionPhase(actor);
             actor->base.body.direction = actor->base.tracking.heading;
-            body->waitTimer = 0x1E;
+            bat->waitTimer = 0x1E;
             return;
         }
     }
@@ -175,26 +177,26 @@ static inline void SetDrawableAndShadow(struct ChaseActor *actor, u32 visible)
 }
 void SceneActorControl_TickVisibility(struct ChaseActor *actor)
 {
-    struct SceneActorControlMotionState *state;
+    struct Bat *bat;
     if (SceneActor_ActionsBlocked((struct RoomActor *)actor))
         return;
-    state = SceneActorControl_GetMotionState(actor);
-    if (!MotionState_TestFlags(state, 0x60))
+    bat = actor->base.context;
+    if (!Bat_TestFlags(bat, BAT_FLAG_APPEARING | BAT_FLAG_VANISHING))
         return;
-    if (state->visibilityFrame <= 19) {
-        SetDrawableAndShadow(actor, (state->visibilityFrame >> 2) & 1);
-    } else if (state->visibilityFrame <= 29) {
-        SetDrawableAndShadow(actor, (state->visibilityFrame >> 1) & 1);
-    } else if (MotionState_TestFlags(state, 0x20)) {
+    if (bat->fadeFrame <= 19) {
+        SetDrawableAndShadow(actor, (bat->fadeFrame >> 2) & 1);
+    } else if (bat->fadeFrame <= 29) {
+        SetDrawableAndShadow(actor, (bat->fadeFrame >> 1) & 1);
+    } else if (Bat_TestFlags(bat, BAT_FLAG_APPEARING)) {
         ActorStatus_ClearDrawableFlags(actor, 1);
-        MotionState_ClearFlags(state, 0x20);
+        Bat_ClearFlags(bat, BAT_FLAG_APPEARING);
         ActorShadow_Enable(actor->base.shadow);
     } else {
         ActorStatus_SetDrawableFlags(actor, 1);
-        MotionState_ClearFlags(state, 0x40);
+        Bat_ClearFlags(bat, BAT_FLAG_VANISHING);
         ActorShadow_Disable(actor->base.shadow);
     }
-    state->visibilityFrame++;
+    bat->fadeFrame++;
 }
 
 void SceneActorControl_StartStoredCurve(struct ChaseActor *actor)
@@ -204,7 +206,7 @@ void SceneActorControl_StartStoredCurve(struct ChaseActor *actor)
     position = actor->base.previousPosition;
     SceneActorControl_StartPositionCurve(actor, &position);
     SceneActorTerrain_EnterState(actor, 2, 0, 3);
-    MotionState_ClearFlags(SceneActorControl_GetMotionState(actor), 8);
+    Bat_ClearFlags(actor->base.context, BAT_FLAG_DIVING);
     actor->base.stateEntered = 0;
 }
 
@@ -238,27 +240,27 @@ static inline u8 IsUnavailable(struct ChaseActor *input)
 
 void SceneActorControl_RequestVisibility(struct ChaseActor *actor, const u16 *request)
 {
-    struct SceneActorControlMotionState *state = SceneActorControl_GetMotionState(actor);
+    struct Bat *bat = actor->base.context;
     if (IsUnavailable(actor))
         return;
     if (!SceneActor_MaskedHalfword(0x4000, &actor->base.motionFlags))
         return;
     SceneActorPlacement_SetFlags(0x800, &actor->base);
     if (request[1] == 0) {
-        if (!MotionState_TestFlags(state, 0x20)) {
+        if (!Bat_TestFlags(bat, BAT_FLAG_APPEARING)) {
             if (SceneActorVisibility_IsHidden(actor)) {
-                state->visibilityFrame = 0;
-                MotionState_ClearFlags(state, 0x50);
-                MotionState_SetFlags(state, 0x20);
+                bat->fadeFrame = 0;
+                Bat_ClearFlags(bat, BAT_FLAG_HIDDEN | BAT_FLAG_VANISHING);
+                Bat_SetFlags(bat, BAT_FLAG_APPEARING);
                 Sound_PlaySong(0x21E);
             }
         }
     } else if (request[1] == 1) {
-        if (!MotionState_TestFlags(state, 0x40)) {
+        if (!Bat_TestFlags(bat, BAT_FLAG_VANISHING)) {
             if (!SceneActorVisibility_IsHidden(actor)) {
-                state->visibilityFrame = 0;
-                MotionState_ClearFlags(state, 0x30);
-                MotionState_SetFlags(state, 0x40);
+                bat->fadeFrame = 0;
+                Bat_ClearFlags(bat, BAT_FLAG_HIDDEN | BAT_FLAG_APPEARING);
+                Bat_SetFlags(bat, BAT_FLAG_VANISHING);
                 Sound_PlaySong(0x21E);
             }
         }
@@ -274,18 +276,19 @@ u32 Trigger_ConsumePending(void *, u32);
 
 void SceneActorControl_UpdateWanderTarget(struct ChaseActor *actor)
 {
-    struct SceneActorControlMotionState *body = actor->base.context;
+    struct Bat *bat = actor->base.context;
     if (SceneActorControl_TakeStateEntry(actor)) {
-        struct SceneActorControlMotionState *context = actor->base.context;
-        context->field3E0 = 0;
-        context->swayStep = 1;
+        /* the same bat; the ROM reads RoomActor.context again here */
+        struct Bat *entering = actor->base.context;
+        entering->curveProgress = 0;
+        entering->swayStep = 1;
         SceneActorControl_StartStoredCurve(actor);
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
-        ZeroFill8(&context->vectors[2]);
+        ZeroFill8(&entering->clearedPosition);
         SceneActorPlacement_SetFlags(0x800, &actor->base);
     }
     SceneActorControl_TickSway(actor);
-    if (ApproachStoredPoint(actor, &body->curve,
+    if (Bat_SteerToward(actor, &bat->curve,
                             Callback_InvokeActor(actor, actor->base.animationQuery.opaque))) {
         if ((u8)SceneActorControl_AdvancePositionCurve(actor)) {
             Trigger_ConsumePending(actor->base.receiver, 1);
