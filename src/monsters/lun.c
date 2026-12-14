@@ -83,6 +83,12 @@ static inline void Lun_ClearReactionFlags(struct ChaseActor *actor, u32 bits)
     *flags &= mask;
 }
 
+/* Takes a collider out of contact tests (Lun_ResumeHover and Lun_EnableCollider undo it). */
+static inline void Lun_DisableCollider(struct ContactCollider *collider)
+{
+    collider->flags |= CONTACT_COLLIDER_DISABLED;
+}
+
 static inline void Lun_SetFlags(struct Lun *lun, const u32 *mask)
 {
     lun->flags |= *mask;
@@ -133,8 +139,8 @@ void Lun_TryLatchOnPlayer(void *unused, struct ContactCollider *other, void *obj
     }
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
     Lun_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, LUN_BEHAVIOR_LATCHED);
-    ContactCollider_SetFlags(&actor->base.colliderB, CONTACT_COLLIDER_DISABLED);
-    ContactCollider_SetFlags(&actor->base.colliderA, CONTACT_COLLIDER_DISABLED);
+    Lun_DisableCollider(&actor->base.colliderB);
+    Lun_DisableCollider(&actor->base.colliderA);
     Lun_SetPlacementFlags(actor, ROOM_ACTOR_PLACEMENT_HIDDEN);
     Lun_ClearReactionFlags(actor, 0x180);
     if (Lun_ReadVariant(actor, &variant) == LUN_VARIANT_KLOROFOLUN) {
@@ -473,8 +479,8 @@ void Lun_UpdateHitKnockback(struct ChaseActor *actor, s32 frame)
         Lun_SetMotionFlags(0x20, (struct SceneActorReactionMotionFlags *)&actor->base.motionFlags);
         if (actor->base.motionFlags & 8)
             Sound_PlaySong(0x12A);
-        ContactCollider_SetFlags(&actor->base.colliderB, CONTACT_COLLIDER_DISABLED);
-        ContactCollider_SetFlags(&actor->base.colliderA, CONTACT_COLLIDER_DISABLED);
+        Lun_DisableCollider(&actor->base.colliderB);
+        Lun_DisableCollider(&actor->base.colliderA);
         Lun_AddPlacementFlags(actor, ROOM_ACTOR_PLACEMENT_HIDDEN);
     }
     if ((Mod(frame, 12) == 0) && SceneActorBehavior_MotionBits(8, actor)) {
@@ -540,8 +546,8 @@ void Lun_UpdateDefeat(struct ChaseActor *actor)
         {
             SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x100000);
         }
-        ContactCollider_SetFlags(&actor->base.colliderB, CONTACT_COLLIDER_DISABLED);
-        ContactCollider_SetFlags(&actor->base.colliderA, CONTACT_COLLIDER_DISABLED);
+        Lun_DisableCollider(&actor->base.colliderB);
+        Lun_DisableCollider(&actor->base.colliderA);
         MonsterInit_SetMotionFlags(actor, ROOM_ACTOR_PLACEMENT_HIDDEN);
         Lun_ReleasePlayer(actor);
     }
