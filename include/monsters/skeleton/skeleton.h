@@ -23,6 +23,7 @@ enum SkeletonAnimationProfileSlot {
     SKELETON_PROFILE_CONTACT_ATTACK = 5,
     SKELETON_PROFILE_SETTLE_DISPLACEMENT = 6,
     SKELETON_PROFILE_REVIVE = 7,
+    SKELETON_PROFILE_DOWNED = 8, /* Skeleton_UpdateDownedState */
     SKELETON_PROFILE_FINAL_DEFEAT = 10,
     SKELETON_PROFILE_REACTION = 11,
     SKELETON_PROFILE_RETURN_TO_ROUTE = 12,
@@ -98,7 +99,7 @@ enum SkeletonAnimationSequence {
 struct Skeleton {
     struct ChaseActor chase;
     struct ContactCollider bodyCollider, attackCollider;
-    u16 callScriptId; /* keyword 'C': the script run every callLimit hits */
+    u16 callScriptId; /* keyword 'x': script called once callCount reaches callLimit hits */
     u8 callLimit, callCount;
     u8 collisionDelay; /* frames before contact reactions are allowed again (20 after a hop) */
     u8 lungeSpeed;     /* Skeleton_TickDecayingLunge: starts at 0x48, halves each step */
@@ -169,6 +170,8 @@ enum SkeletonBehavior {
 
 /* Control kind of the downed wait (SceneActorReaction_TickHiddenTimeout). */
 #define SKELETON_CONTROL_DOWNED_WAIT 0x39
+/* Control kind of the knocked-back flight (Skeleton_BeginKnockedFlight). */
+#define SKELETON_CONTROL_KNOCKED_FLIGHT 0x3D
 
 /* Inspect the requested actions and return the live flags for later changes.
  * A callback can run between the test and its corresponding update. */

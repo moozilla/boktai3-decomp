@@ -1,5 +1,6 @@
 #include "global.h"
 #include "monsters/skeleton/skeleton.h"
+#include "scene/motion/scene_actor_gate.h"
 #include "player/player.h"
 #include "scene/actor/scene_actor_reaction.h"
 #include "scene/actor/scene_actor_control_phase.h"
@@ -153,7 +154,7 @@ static inline u8 Skeleton_ApproachTargetCell(void *obj)
             u32 bits = 4;
             group->common.gate.flags &= ~bits;
         }
-        if (SceneActorChase_MotionFlags(actor, 0x80)) {
+        if (SceneActorChase_MotionFlags(actor, SCENE_ACTOR_MOTION_GATE_CONTROL)) {
             SceneActorChase_SetControl(actor, group->common.gate.control, 0x1A);
             SceneActorChase_SetBehavior(actor, 12);
         } else {
@@ -224,7 +225,7 @@ void Skeleton_UpdateTargetApproach(struct ChaseActor *actor)
             actor->base.animationDurationScale = 0x20;
             actor->base.body.direction = angle;
         }
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 1);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, SKELETON_PROFILE_WALK);
         Skeleton_ApplyApproachMotion(
             actor, body, angle, Callback_InvokeActor(actor, actor->base.animationQuery.opaque));
     }

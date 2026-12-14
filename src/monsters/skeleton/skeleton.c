@@ -1,6 +1,7 @@
 #include "scene/motion/scene_actor_terrain_reaction.h"
 #include "scene/motion/scene_actor_availability.h"
 #include "monsters/skeleton/skeleton.h"
+#include "scene/motion/scene_actor_gate.h"
 #include "monsters/golem/golem.h"
 #include "scene/collision/scene_actor_contact_response.h"
 #include "scene/motion/scene_actor_chase_shared.h"
@@ -26,7 +27,7 @@ u8 Skeleton_ReactToContact(struct Skeleton *actor)
     SceneActorScript_TriggerCallOnCount((struct ChaseActor *)actor);
     if (SceneActorChase_QueryMotionFlags(&actor->chase, 0x2000)) {
         actor->chase.base.body.direction = actor->chase.base.reactionDirection + 0x80;
-        SceneActorAnimation_SelectDirectionalEntry(&actor->chase.base, 0);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->chase.base, SKELETON_PROFILE_IDLE);
         SceneActorChase_ClearMotionFlags(&actor->chase, 0x2020);
         SceneActorChase_SetActorFlags(actor, 0x10);
         group->destination->pad = 0;
@@ -61,13 +62,13 @@ u8 Skeleton_ReactToContact(struct Skeleton *actor)
         return 0;
     if (SceneActorChase_TrackingFlags(&actor->chase.base.tracking, 0x10))
         return 0;
-    if (SceneActorChase_QueryMotionFlags(&actor->chase, 0x80)) {
+    if (SceneActorChase_QueryMotionFlags(&actor->chase, SCENE_ACTOR_MOTION_GATE_CONTROL)) {
         if (SceneActorChase_BeginContactAnimation(&actor->chase))
             Sound_PlaySong(0x3A7);
         if (!actor->chase.base.tracking.target)
             return 0;
         SceneActorChase_SetActorFlags(actor, 0x80);
-        SceneActorChase_GroupSetFlags(group, 4);
+        SceneActorChase_GroupSetFlags(group, SCENE_ACTOR_GATE_PENDING);
         SceneActorChase_TrackPlayer(&actor->chase);
         if (!SceneActorChase_Arrive(actor)) {
             body->contactAttackCooldown = 0;
@@ -221,10 +222,10 @@ void Skeleton_SetMovementControlPreset(struct ChaseActor *actor)
 
 s32 Skeleton_Update(struct Skeleton *actor)
 {
-    u32 m;
+    u32 motionMask;
     SceneActorReaction_TickHiddenResponse(&actor->chase);
-    m = 0x2000;
-    if ((actor->chase.base.motionFlags & m) || actor->chase.base.hitLockTimer == 0) {
+    motionMask = 0x2000;
+    if ((actor->chase.base.motionFlags & motionMask) || actor->chase.base.hitLockTimer == 0) {
         Callback_InvokeActor(actor, actor->chase.base.stateCallbacks[actor->chase.base.state]);
         SceneActorControl_DispatchControl(actor);
     }
@@ -349,7 +350,7 @@ static inline void SkeletonInit_EnableInitialFlags(struct ChaseActor *instance)
     MonsterInit_SetTargetingFlags(&instance->base.tracking, 1);
     MonsterInit_SetBehaviorFlags(instance, 0x1600000);
     MonsterInit_SetStatusFlags(instance, 0x8000008);
-    MonsterInit_SetMotionFlags(instance, 0x80);
+    MonsterInit_SetMotionFlags(instance, SCENE_ACTOR_MOTION_GATE_CONTROL);
 }
 
 static inline void SkeletonInit_InstallCompletionCallbacks(struct ChaseActor *instance)
@@ -367,7 +368,7 @@ s32 Skeleton_Init(void *object)
     struct SceneActorBody *body = &instance->chase.base.body;
     /* concession-ok(const-local): the ROM writes 0 to one stack word (sp+0x10) and passes it as the fixed CpuSet source for both 8-byte position clears; per-call CpuFill32 temporaries get separate slots, so the original declared this single fill word. */
     u32 zero;
-    struct ContactPosition tmp;
+    struct ContactPosition origin;
     u32 flag;
 
     SkeletonInit_ResetFlags(instance);
@@ -391,8 +392,8 @@ s32 Skeleton_Init(void *object)
         actor->base.drawable = Heap_Alloc(sizeof(struct SceneActorAnimationTileDrawable));
         Memory_Clear(actor->base.drawable, sizeof(struct SceneActorAnimationTileDrawable));
         heap = actor->base.drawable;
-        MonsterInit_ClearPosition(&zero, &tmp);
-        MonsterInit_InitializeWidget(heap, 0xCB05, 0xAE52, &tmp);
+        MonsterInit_ClearPosition(&zero, &origin);
+        MonsterInit_InitializeWidget(heap, 0xCB05, 0xAE52, &origin);
         actor->base.animationIndex = 0xFF;
     }
 
@@ -444,7 +445,7 @@ s32 Skeleton_Init(void *object)
     if (Script_GetKeywordValue(0x53, 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
 
-    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, SKELETON_PROFILE_IDLE);
     if (MonsterInit_GetDrawableKind(actor) == 0)
         DisplaySequence_Step(actor->base.drawable);
     else
@@ -462,7 +463,8 @@ s32 Skeleton_Init(void *object)
     actor->base.saved.privateFlags = instance->actionFlags;
 
     if (SkeletonInit_TestSkeletonFlags(instance, SKELETON_ACTION_HAS_DEFEAT_PARAM)) {
-        SceneActorChase_SetControl(actor, Skeleton_BeginKnockedFlight, 0x3D);
+        SceneActorChase_SetControl(actor, Skeleton_BeginKnockedFlight,
+                                   SKELETON_CONTROL_KNOCKED_FLIGHT);
         MonsterInit_SetState(actor, 3, 0, 0);
         SkeletonInit_SetFlags(instance, SKELETON_ACTION_DOWN);
         MonsterInit_SetMotionFlags(actor, 0x1800);
@@ -498,12 +500,12 @@ s32 Skeleton_Init(void *object)
 
 void Skeleton_Create(void)
 {
-    void *m = Heap_Alloc(sizeof(struct Skeleton));
-    if (m != 0) {
-        Memory_Clear(m, sizeof(struct Skeleton));
-        if (Skeleton_Init(m) < 0) {
-            Skeleton_Destroy(m);
-            Heap_Free(m);
+    void *memory = Heap_Alloc(sizeof(struct Skeleton));
+    if (memory != 0) {
+        Memory_Clear(memory, sizeof(struct Skeleton));
+        if (Skeleton_Init(memory) < 0) {
+            Skeleton_Destroy(memory);
+            Heap_Free(memory);
         }
     }
 }
