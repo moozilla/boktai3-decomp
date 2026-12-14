@@ -17,8 +17,8 @@ void SceneBody_SetPositionOffset(void *, const void *);
 void AnimSprite_InitLinked(void *, void *, u32, u32, u32, u32, s32, const void *);
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32);
 void SceneActors_SetHealthLimits(void *, u32, u32, u32);
-void SceneActorGraphics_InitializeBody(void *);
-void SceneActorGraphics_InitializeOverlay(void *, u32);
+void Count_InitAttackCollider(void *);
+void Count_InitHitCollider(void *, u32);
 void SceneActors_SetEventScripts(void *, u32, u32);
 void ScaledShadow_Initialize(void *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void ScaledShadow_SetGraphic(void *, u32, u32);
@@ -30,11 +30,11 @@ void CameraFollow_Initialize(void *, void *, void *, u32);
 void SceneActors_SetDamageCallback(void *, void *, void *, u32);
 void CpuSet(const void *, void *, u32);
 void Count_ApplyPendingDamage(void);
-void SceneActors_TryApplyRequestedState(void);
-void SceneActorAnimation_UpdateDirectionalCallback(void);
-void SceneActorAnimation_UpdateEightDirectionCallback(void);
-void SceneActors_UpdateStationaryReaction(void);
-void SceneActors_HandleDamageReaction(void);
+void Count_StartRequestedMove(void);
+void CountMove_FacePlayer(void);
+void CountMove_FacePlayer8(void);
+void CountMove_Absent(void);
+void Count_OnDamage(void);
 
 int Count_InitFromScript(struct Count *count, u32 id)
 {
@@ -166,27 +166,27 @@ int Count_InitFromScript(struct Count *count, u32 id)
         switch (mode) {
             case 0:
                 SceneActorState_StartAction((struct StateActor *)base, 2, 0, 1);
-                SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))SceneActorAnimation_UpdateDirectionalCallback, 1);
+                SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))CountMove_FacePlayer, 1);
                 break;
             case 1:
                 SceneActorState_StartAction((struct StateActor *)base, 2, 0, 2);
-                SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))SceneActorAnimation_UpdateEightDirectionCallback, 2);
+                SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))CountMove_FacePlayer8, 2);
                 break;
             case 2:
                 SceneActorState_StartAction((struct StateActor *)base, 2, 0, 0);
-                SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))SceneActors_UpdateStationaryReaction, 26);
+                SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))CountMove_Absent, 26);
                 break;
         }
     } else {
         SceneActorState_StartAction((struct StateActor *)base, 0, 0, 0);
-        SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))SceneActorAnimation_UpdateDirectionalCallback, 1);
+        SceneActorState_EnterAction((struct StateActor *)base, (void (*)(void *, int))CountMove_FacePlayer, 1);
     }
 
     BossActor_SetDamageHook(base, Count_ApplyPendingDamage);
-    BossActor_SetRequestHook(base, SceneActors_TryApplyRequestedState);
+    BossActor_SetRequestHook(base, Count_StartRequestedMove);
     SceneActors_SetHealthLimits(base, health, health, count->contactPower);
-    SceneActorGraphics_InitializeBody(count);
-    SceneActorGraphics_InitializeOverlay(count, count->contactPower);
+    Count_InitAttackCollider(count);
+    Count_InitHitCollider(count, count->contactPower);
 
     if (Script_SeekToKeyword('c')) {
         u32 a = Script_GetValue();
@@ -277,6 +277,6 @@ int Count_InitFromScript(struct Count *count, u32 id)
     count->barrierCount = 4;
     CameraFollow_Initialize(&count->camera, base->playerPositions[0], &count->animation.position, 1);
     CameraTracking_SetRange(&count->camera, 0, 0x8C);
-    SceneActors_SetDamageCallback(base, &count->hitCollider, SceneActors_HandleDamageReaction, 0);
+    SceneActors_SetDamageCallback(base, &count->hitCollider, Count_OnDamage, 0);
     return 0;
 }

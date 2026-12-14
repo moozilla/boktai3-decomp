@@ -29,21 +29,21 @@ export function* enterCountArena(p) {
   return (yield* takeControl(p, q => q.scene === 3247 && theCount(q))) && p.scene === 3247;
 }
 
-// The flash windup (SceneActorAnimation_UpdateFlashWindup): about 10 frames
+// The flash windup (CountMove_FlashWindup): about 10 frames
 // in, a bat layer covers the screen (BackgroundFlash_BeginAppearance) and,
 // while it flickers, takes 1 life every 10 frames wherever Django stands
 // (BackgroundFlash_UpdateFlickering -> PlayerContact_ApplySyntheticContact),
 // until the windup ends (flashWindupFrames) or the Count is staggered. During
 // the windup he carries state flag 0x100000, so each damaging hit counts toward
 // his hit threshold (Count_ApplyPendingDamage; 5, the spawn's fourth health
-// value); the fifth staggers him (Count_UpdateSwayReaction), which ends the
+// value); the fifth staggers him (CountMove_HitSway), which ends the
 // windup and its flash. Dodging cannot help: while he winds up, the lookahead
 // takes the drain as the bar (`unavoidable`) and closes in to strike.
 const winding = q => /FlashWindup/.test(theCount(q)?.tell ?? '');
 
 // The Count's script loops: follow a motion path, fire projectiles or an
 // impact hazard, recoil, then a homing lunge (40 units a frame) into a
-// grab (SceneActorAnimation_UpdatePlayerGrab) that pins Django and bites
+// grab (CountMove_Grab) that pins Django and bites
 // every animation loop. Once the lunge has started no step escapes it;
 // it misses only when Django is far away as it begins. The first bite
 // comes about 100 frames after the recoil starts, so the lookahead checks

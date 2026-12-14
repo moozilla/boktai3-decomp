@@ -5,10 +5,10 @@
 #include "system/game_state/game_state.h"
 // confidence=low: Count pending-damage handler: applies queued damage, flash/shake, death and stagger transitions.
 void DamageNumberDisplay_Show(void *, int, int, void *, void *, int);
-void SceneActors_SpawnDestructionParticles(void *);
-int SceneActorGraphics_GetEffectState(void *);
-void Count_UpdateSwayReaction(void *, int);
-void SceneActors_UpdateDeathReaction(void *, int);
+void Count_SpawnHitSparks(void *);
+int Count_GetSunlight(void *);
+void CountMove_HitSway(void *, int);
+void CountMove_Defeat(void *, int);
 
 /* Health is stored in the signed halfword domain. */
 static inline s16 Count_GetHealthFloor(void)
@@ -50,8 +50,8 @@ int Count_ApplyPendingDamage(struct Count *p)
         damage > 0)
         p->hitCount++;
     if (!p->sunBurnCooldown) {
-        if (!p->invulnerableFrames && SceneActorGraphics_GetEffectState(p)) {
-            SceneActors_SpawnDestructionParticles(p);
+        if (!p->invulnerableFrames && Count_GetSunlight(p)) {
+            Count_SpawnHitSparks(p);
             damage = gGameState->sunLevel * 5;
             Sound_PlaySongChecked(0x12a);
             p->sunBurnCooldown = 60;
@@ -75,7 +75,7 @@ int Count_ApplyPendingDamage(struct Count *p)
         p->paletteRestoreTimer = 10;
         if (special) {
             p->animation.palette = p->paletteSpecial;
-            SceneActors_SpawnDestructionParticles(p);
+            Count_SpawnHitSparks(p);
         } else {
             p->animation.palette = p->paletteNormal;
         }
@@ -87,7 +87,7 @@ int Count_ApplyPendingDamage(struct Count *p)
             s16 health = Count_GetHealthFloor();
             *hp = health;
             SceneActorState_SetFlags((struct StateActor *)base, 2);
-            SceneActorState_EnterAction((struct StateActor *)base, SceneActors_UpdateDeathReaction,
+            SceneActorState_EnterAction((struct StateActor *)base, CountMove_Defeat,
                                         25);
             return 1;
         }
@@ -101,7 +101,7 @@ int Count_ApplyPendingDamage(struct Count *p)
             trigger = flaggedBit;
         if (trigger) {
             SceneActorState_SetFlags((struct StateActor *)base, 1);
-            SceneActorState_EnterAction((struct StateActor *)base, Count_UpdateSwayReaction, 24);
+            SceneActorState_EnterAction((struct StateActor *)base, CountMove_HitSway, 24);
             return 1;
         }
         p->shakeStrength = 8;

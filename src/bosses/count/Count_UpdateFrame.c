@@ -8,8 +8,8 @@
 #include "bosses/count/count.h"
 // confidence=low: Count per-frame update: animation, scale wobble, shake, cached target bearings.
 void Obj_StepPosition(void *);
-void SceneActors_DispatchCommands(void *);
-void SceneActorGraphics_OscillateScale(void *);
+void Count_DispatchCommands(void *);
+void Count_UpdateHover(void *);
 s32 Math_Atan2(s32, s32);
 
 void Count_UpdateFrame(struct StateActor *p)
@@ -18,11 +18,11 @@ void Count_UpdateFrame(struct StateActor *p)
     struct Count *owner = (struct Count *)p;
     struct SceneActorBody *body = &count->base.body;
     s32 i;
-    SceneActors_DispatchCommands(count);
+    Count_DispatchCommands(count);
     Obj_StepPosition(body);
     SceneActors_UpdateAnimation((struct StateActor *)owner, &count->animation,
                                 &count->animationResource);
-    SceneActorGraphics_OscillateScale(owner);
+    Count_UpdateHover(owner);
     body->position.y = count->groundHeight + (count->hoverHeight >> 4);
     count->animation.position.y = body->position.y;
     count->animation.position.x = body->position.x;

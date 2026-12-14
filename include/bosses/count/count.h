@@ -19,49 +19,111 @@ struct BackgroundFlashController;
  * and their own members through `struct Count`. docs/bosses/count.md explains the fight.
  * Names are provisional where a comment says "tentative". */
 
-/* The moves (base actionState): what SceneActors_TryApplyRequestedState installs for a requested
- * move, and what the hit reactions install directly. Values follow sCountMoveHandlers. */
+/* The moves (base actionState), in the order of sCountMoveHandlers (Count_StartRequestedMove).
+ * A controller step asks for one through actionAnimation; the hit reactions install theirs
+ * directly. Each move's update is the CountMove_ function of the same name. */
 enum CountMove {
     COUNT_MOVE_NONE,
-    COUNT_MOVE_FACE_PLAYER,          /* 1: turn toward the player, four directions */
-    COUNT_MOVE_FACE_PLAYER_8,        /* 2: the same in eight directions */
-    COUNT_MOVE_RISE_OR_LAND,         /* 3: toggle floating; also repeats a move that ends */
-    COUNT_MOVE_GLIDE,                /* 4: glide to snapPosition along `motion` */
-    COUNT_MOVE_LUNGE,                /* 5 */
-    COUNT_MOVE_HOMING_LUNGE,         /* 6 */
-    COUNT_MOVE_RECOIL_SLIDE,         /* 7 */
-    COUNT_MOVE_CHARGE_SLIDE,         /* 8 */
-    COUNT_MOVE_GRAB,                 /* 9: hold a player and drain health */
-    COUNT_MOVE_SWING_LIGHT,          /* 10 */
-    COUNT_MOVE_SWING_HEAVY,          /* 11 */
-    COUNT_MOVE_BAT_SHOT,             /* 12: release a bat volley (CountBats) */
-    COUNT_MOVE_IMPACT_HAZARD,        /* 13 */
-    COUNT_MOVE_IMPACT_FINISH,        /* 14 */
-    COUNT_MOVE_RESET,                /* 15 */
-    COUNT_MOVE_IMPACT_RELEASE,       /* 16 */
-    COUNT_MOVE_FLASH_WINDUP,         /* 17: background flash, charge */
-    COUNT_MOVE_FLASH_PULSE,          /* 18 */
-    COUNT_MOVE_FLASH_ALTERNATING,    /* 19 */
-    COUNT_MOVE_ROUTE_SHOT,           /* 20 */
-    COUNT_MOVE_TRAVEL_SHOT,          /* 21 */
-    COUNT_MOVE_HIT_SHRINK,           /* 22: ordinary hit reaction */
-    COUNT_MOVE_HIT_KNOCKBACK,        /* 23 */
-    COUNT_MOVE_HIT_SWAY,             /* 24: stagger; breaks the guard after a sunlight hit */
-    COUNT_MOVE_DEFEAT,               /* 25 */
-    COUNT_MOVE_STATIONARY,           /* 26 */
-    COUNT_MOVE_TURN,                 /* 27 */
-    COUNT_MOVE_TURN_8,               /* 28 */
-    COUNT_MOVE_SHAKE_CONTRACT,       /* 29 */
-    COUNT_MOVE_SHAKE_EXPAND,         /* 30 */
-    COUNT_MOVE_HAZARD_ATTACK,        /* 31 */
-    COUNT_MOVE_REST_POSE,            /* 32 */
-    COUNT_MOVE_RELEASE_POSE,         /* 33 */
-    COUNT_MOVE_SPECIAL_POSE,         /* 34 */
-    COUNT_MOVE_ANCHORED,             /* 35 */
-    COUNT_MOVE_UNMIRRORED,           /* 36 */
-    COUNT_MOVE_BLINK,                /* 37 */
-    COUNT_MOVE_FLASH_ALTERNATING_2,  /* 38 */
-    COUNT_MOVE_SWARM_ATTACK,         /* 39 */
+    COUNT_MOVE_FACE_PLAYER,         /* 1: stand and turn toward the player, four directions */
+    COUNT_MOVE_FACE_PLAYER_8,       /* 2: the same in eight directions */
+    COUNT_MOVE_RISE_OR_LAND,        /* 3: toggle `floating` */
+    COUNT_MOVE_GLIDE,               /* 4: glide to snapPosition along `motion` */
+    COUNT_MOVE_LUNGE,               /* 5 */
+    COUNT_MOVE_DASH,                /* 6: charge straight ahead for up to 160 frames */
+    COUNT_MOVE_RECOIL_SLIDE,        /* 7 */
+    COUNT_MOVE_CHARGE_SLIDE,        /* 8: the slide that ends a dash */
+    COUNT_MOVE_GRAB,                /* 9: hold a player and drain health */
+    COUNT_MOVE_SWING_LIGHT,         /* 10: after a grab the player did not escape */
+    COUNT_MOVE_SWING_HEAVY,         /* 11: after a grab the player escaped */
+    COUNT_MOVE_BAT_SHOT,            /* 12: bat shots (CountBats) */
+    COUNT_MOVE_IMPACT_HAZARD,       /* 13 */
+    COUNT_MOVE_VANISH,              /* 14: fade out, colliders off */
+    COUNT_MOVE_HIDDEN,              /* 15: hidden while the bat swarm flies */
+    COUNT_MOVE_REAPPEAR,            /* 16: fade back in */
+    COUNT_MOVE_FLASH_WINDUP,        /* 17: bat layer over the screen, drains the player */
+    COUNT_MOVE_FLASH_PULSE,         /* 18 */
+    COUNT_MOVE_FLASH_ALTERNATING,   /* 19 */
+    COUNT_MOVE_ROUTE_SHOT,          /* 20 */
+    COUNT_MOVE_TRAVEL_SHOT,         /* 21 */
+    COUNT_MOVE_HIT_SHRINK,          /* 22: ordinary hit reaction */
+    COUNT_MOVE_HIT_KNOCKBACK,       /* 23 */
+    COUNT_MOVE_HIT_SWAY,            /* 24: stagger; breaks the guard after a sunlight hit */
+    COUNT_MOVE_DEFEAT,              /* 25 */
+    COUNT_MOVE_ABSENT,              /* 26: hidden, colliders off (scene presence) */
+    COUNT_MOVE_TURN,                /* 27 */
+    COUNT_MOVE_TURN_8,              /* 28 */
+    COUNT_MOVE_SHAKE_CONTRACT,      /* 29 */
+    COUNT_MOVE_SHAKE_EXPAND,        /* 30 */
+    COUNT_MOVE_HAZARD_ATTACK,       /* 31 */
+    COUNT_MOVE_REST_POSE,           /* 32 */
+    COUNT_MOVE_RELEASE_POSE,        /* 33 */
+    COUNT_MOVE_SPECIAL_POSE,        /* 34 */
+    COUNT_MOVE_ANCHORED,            /* 35 */
+    COUNT_MOVE_UNMIRRORED,          /* 36 */
+    COUNT_MOVE_BLINK,               /* 37 */
+    COUNT_MOVE_FLASH_ALTERNATING_2, /* 38 */
+    COUNT_MOVE_SWARM_ATTACK,        /* 39 */
+};
+
+/* The controller's modes (base actionMode, Count_UpdateController). Each has one step table,
+ * indexed by actionPhase. */
+enum CountControllerMode {
+    COUNT_MODE_AI,       /* the fight: sCountAiSteps */
+    COUNT_MODE_REACTION, /* after a hit: sCountReactionSteps */
+    COUNT_MODE_SCRIPT,   /* a scene command (Count_DispatchCommands): sCountScriptSteps */
+};
+
+enum CountAiStep {
+    COUNT_AI_WAIT,               /* idle recoveryTimer frames, then pick a glide target */
+    COUNT_AI_GLIDE,              /* glide there, then Count_SelectAttack */
+    COUNT_AI_LUNGE,
+    COUNT_AI_DASH,               /* may seize a player into COUNT_AI_GRAB */
+    COUNT_AI_RECOIL_SLIDE,
+    COUNT_AI_CHARGE_SLIDE,
+    COUNT_AI_GRAB,
+    COUNT_AI_SWING_LIGHT,
+    COUNT_AI_SWING_HEAVY,
+    COUNT_AI_BAT_SHOT,
+    COUNT_AI_IMPACT_HAZARD,
+    COUNT_AI_VANISH_INTO_SWARM,
+    COUNT_AI_HIDDEN,
+    COUNT_AI_REAPPEAR,
+    COUNT_AI_FLASH,
+    COUNT_AI_ROUTE_SHOT,
+    COUNT_AI_TRAVEL_SHOT,
+};
+
+enum CountReactionStep {
+    COUNT_REACTION_SHRINK,
+    COUNT_REACTION_KNOCKBACK,
+    COUNT_REACTION_SWAY,
+    COUNT_REACTION_DEFEAT,
+};
+
+/* Script steps play one move for a scene command, then consume the command. */
+enum CountScriptStep {
+    COUNT_SCRIPT_ABSENT,
+    COUNT_SCRIPT_FACE_PLAYER,
+    COUNT_SCRIPT_FACE_PLAYER_8,
+    COUNT_SCRIPT_RISE_OR_LAND,
+    COUNT_SCRIPT_TURN,
+    COUNT_SCRIPT_TURN_8,
+    COUNT_SCRIPT_SHAKE_CONTRACT,
+    COUNT_SCRIPT_SHAKE_EXPAND,
+    COUNT_SCRIPT_ANCHORED,
+    COUNT_SCRIPT_UNMIRRORED,
+    COUNT_SCRIPT_DASH,
+    COUNT_SCRIPT_REST_POSE,
+    COUNT_SCRIPT_RELEASE_POSE,
+    COUNT_SCRIPT_SPECIAL_POSE,
+    COUNT_SCRIPT_FLASH_WINDUP,
+    COUNT_SCRIPT_FLASH_ALTERNATING,
+    COUNT_SCRIPT_VANISH,
+    COUNT_SCRIPT_HIDDEN,
+    COUNT_SCRIPT_REAPPEAR,
+    COUNT_SCRIPT_HAZARD_ATTACK,
+    COUNT_SCRIPT_BLINK,
+    COUNT_SCRIPT_SWARM_ATTACK,
 };
 
 /* formFlags (0x3AC), from the script keywords M, T and H. */
@@ -107,7 +169,7 @@ struct Count {
     u8 guardBreakHit;          /* 0x341: sunlight took the guarded Count to half health */
     u8 hitAngle;               /* 0x342 */
     u8 floating;               /* 0x343: 1 while risen (COUNT_MOVE_RISE_OR_LAND) */
-    s16 hoverHeight, hoverMin, hoverMax, hoverStep; /* 0x344: SceneActorGraphics_OscillateScale */
+    s16 hoverHeight, hoverMin, hoverMax, hoverStep; /* 0x344: Count_UpdateHover */
     u16 paletteRestoreTimer;  /* 0x34C: frames until the normal palette returns after a hit */
     u16 invulnerableFrames;   /* 0x34E: copied from the attacker; hits are ignored meanwhile */
     u16 sunBurnCooldown;      /* 0x350: frames between sunlight burns */
@@ -143,8 +205,8 @@ struct Count {
     u8 shakeStrength;
     u8 grabFacingChanges;      /* 0x39A */
     u8 reactionDelay;          /* 0x39B: jitter frames after the anchored and death reactions */
-    s32 queuedHeal;            /* 0x39C: SceneActors_AddResourceCost */
-    s32 queuedDamage;          /* 0x3A0: SceneActors_AddHealthCost */
+    s32 queuedHeal;            /* 0x39C: Count_QueueHeal */
+    s32 queuedDamage;          /* 0x3A0: Count_QueueDamage */
     s32 healthAtContactPool;   /* 0x3A4: health when the contact pool started */
     u32 hitCount;              /* 0x3A8: hits while flag 0x100000 is set */
     u32 formFlags;             /* 0x3AC: COUNT_FORM_* */

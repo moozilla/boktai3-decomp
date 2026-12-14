@@ -10,15 +10,15 @@
 s32 SceneActors_SetHealth(void *, s32);
 void SceneActors_UpdateEffects(void *);
 s32 Collider_Refresh(void *);
-void SceneActorGraphics_UpdateVariant(void *);
+void Count_UpdateAttackColliderSize(void *);
 void ScaledShadow_Enable(void *);
 void ScaledShadow_Disable(void *);
-s32 SceneActorGraphics_GetResourceId(void *);
-s32 SceneActorGraphics_GetDefaultResourceId(void *);
-void SceneActorGraphics_SelectResource(void *);
+s32 Count_GetPaletteBank(void *);
+s32 Count_GetDefaultPaletteBank(void *);
+void Count_ResetPaletteBlend(void *);
 void Palette_InterpolateBanks(void *, void *, void *, s32, s32);
-void SceneActors_SpawnAmbientParticlePair(void *);
-void SceneActors_StopBackgroundFlash(void *);
+void Count_SpawnAmbientParticles(void *);
+void Count_StopBackgroundFlash(void *);
 
 void Count_UpdatePresentation(void *arg0)
 {
@@ -56,7 +56,7 @@ void Count_UpdatePresentation(void *arg0)
     if (!SceneActorState_TestFlags((struct StateActor *)base, 8)) {
         Collider_SetPosition(collider, &p->animation.position, 0);
         collider->direction = sprite->direction;
-        SceneActorGraphics_UpdateVariant(p);
+        Count_UpdateAttackColliderSize(p);
         Collider_Refresh(collider);
     }
     if (SceneActorState_TestFlags((struct StateActor *)base, 0x10)) {
@@ -86,7 +86,7 @@ void Count_UpdatePresentation(void *arg0)
     if ((s16)p->paletteRestoreTimer > 0) {
         p->paletteRestoreTimer--;
         if (p->paletteRestoreTimer == 0) {
-            s32 res = SceneActorGraphics_GetResourceId(p);
+            s32 res = Count_GetPaletteBank(p);
             if (res == 0) {
                 p->animation.palette = p->paletteNormal;
             } else if (res == 1) {
@@ -97,7 +97,7 @@ void Count_UpdatePresentation(void *arg0)
         }
     } else {
         int zero = 0;
-        s32 def = SceneActorGraphics_GetDefaultResourceId(p);
+        s32 def = Count_GetDefaultPaletteBank(p);
         s32 res = p->blend.resource;
         if (p->blend.mode == 1) {
             void *dst;
@@ -125,7 +125,7 @@ void Count_UpdatePresentation(void *arg0)
                 Palette_InterpolateBanks(dst, a, b, *amountByte, p->blend.shift);
                 p->animation.palette = dst;
             } else {
-                SceneActorGraphics_SelectResource(p);
+                Count_ResetPaletteBlend(p);
             }
         } else if (p->blend.mode == 3) {
             void *dst;
@@ -154,11 +154,11 @@ void Count_UpdatePresentation(void *arg0)
     if (base->base.locked == 0)
         CameraTracking_Update(&p->camera);
     if (base->base.locked && p->ambientParticles && (base->base.effectTimer & 0xf) == 0)
-        SceneActors_SpawnAmbientParticlePair(p);
+        Count_SpawnAmbientParticles(p);
     if (p->flashTimer > 0) {
         p->flashTimer--;
         if (p->flashTimer == 0)
-            SceneActors_StopBackgroundFlash(p);
+            Count_StopBackgroundFlash(p);
     }
     base->base.hitStatRewardFlags = 0;
     base->base.hitReactionFlags = 0;

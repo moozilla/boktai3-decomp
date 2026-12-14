@@ -707,7 +707,7 @@ export const sceneObservers = {
     { name: 'flags', at: 0x03005210, bytes: 2, read: 'readUInt16LE' },
   ],
   // The Count (the task of list 8 whose destroy is Count_Destroy, 08028F48; struct StateActor
-  // from the task): health +0x94 and the recovery pipeline SceneActorState_UpdateActionController
+  // from the task): health +0x94 and the recovery pipeline Count_UpdateController
   // runs, actionAnimation +0xAA (the phase handlers' SceneActorState_SetAnimation), actionMode
   // +0xAC, actionIndex +0xAD, actionPhase +0xAE, actionTimer +0xC4 and animationSequence +0xB8
   // (the sprite sequence the requested state starts); all 0 with no Count. With
@@ -724,7 +724,7 @@ export const sceneObservers = {
   ],
   // The Count (list 8, destroy Count_Destroy) and his bat contact pool (ContactActorPool_Create:
   // list 8, destroy ContactActorPool_Destroy 08043C24): health (+0x94), resourceCost
-  // (+0x39C, SceneActors_AddResourceCost), healthCost (+0x3A0, SceneActors_AddHealthCost),
+  // (+0x39C, Count_QueueHeal), healthCost (+0x3A0, Count_QueueDamage),
   // baseline (+0x3A4, health when the pool started); the pool's state (+0x18, 1 while the
   // bats fly) and clearRequested (+0x1E, ContactActorPool_RequestClear) (pilot
   // lifeless-town-count-bats).

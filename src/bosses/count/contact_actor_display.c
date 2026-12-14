@@ -14,7 +14,7 @@ struct Count *SceneActors_GetBySlot(s32);
 
 void DamageNumberDisplay_Show(void *, u32, s32, void *, const struct ContactPackedVector *, u32);
 
-void SceneActors_AddHealthCost(u32);
+void Count_QueueDamage(u32);
 
 void SparkParticle_Spawn(const void *, u32, const void *, u32, u32, u32, u32, u32);
 
@@ -51,7 +51,7 @@ void ContactActor_ApplyHealthContact(struct ContactCollider *source, struct Cont
     size.y = 0;
     size.z = 16;
     DamageNumberDisplay_Show(other, other->cost, 0, &owner->position, &size, mode = 1);
-    SceneActors_AddHealthCost(other->cost);
+    Count_QueueDamage(other->cost);
     state = 5;
     owner->state = state;
     owner->enter = mode;
@@ -69,7 +69,7 @@ void ContactActor_ApplyHealthContact(struct ContactCollider *source, struct Cont
     }
 }
 
-void SceneActors_AddResourceCost(u32);
+void Count_QueueHeal(u32);
 
 void ContactActor_ApplyResourceContact(void *source, struct ContactCollider *other,
                                        struct ContactActor *owner)
@@ -79,7 +79,7 @@ void ContactActor_ApplyResourceContact(void *source, struct ContactCollider *oth
     size.y = 0;
     size.z = 16;
     DamageNumberDisplay_Show(source, other->cost, 1, &owner->position, &size, 1);
-    SceneActors_AddResourceCost(other->cost);
+    Count_QueueHeal(other->cost);
 }
 
 
@@ -173,7 +173,7 @@ s32 ContactActor_HideSlot(struct ContactActorPool *unused, struct ContactActor *
 
 s32 ContactActor_HideSlot(struct ContactActorPool *, struct ContactActor *, s32);
 
-void SceneActors_StartDisappearEffect(void *);
+void Count_StartVanishing(void *);
 
 void ContactActorPool_HideSlots(struct ContactActorPool *pool)
 {
@@ -181,7 +181,7 @@ void ContactActorPool_HideSlots(struct ContactActorPool *pool)
     s32 i;
     for (i = 0; i < 16; i++, slot++)
         ContactActor_HideSlot(pool, slot, i);
-    SceneActors_StartDisappearEffect(&pool->retreatCenter);
+    Count_StartVanishing(&pool->retreatCenter);
     pool->state = 0;
 }
 
