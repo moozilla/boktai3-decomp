@@ -608,7 +608,7 @@ SPECS['registry-mummies'] = {
 }
 # The same play, later: a Ghoul (category 4, id 1387, 110 HP) in 3141 (cut at poll 5960) and two
 # Ghosts (category 0x17, ids 40675 and 40674, 56 HP) in 3148 (cut at 6440; the Ghost command
-# table gGhostScriptCommands adds 6 SceneActor_BeginLinkedIdleReaction and 7 Ghost_RequestVisibility).
+# table gGhostScriptCommands adds 6 Ghost_CommandReleasePlayer and 7 Ghost_RequestVisibility).
 SPECS['registry-ghoul'] = {
     'checkpoint': '0015', 'prefix': {'recipe': 'reachability-coffin-trap-bounce', 'poll': 5960},
     'observer': 'staged-room-actors-v1', 'steps': registry_steps([(4, 1387)]), 'tail': 300,
@@ -939,8 +939,8 @@ def armor_message(name, command, *args):
 
 # The scripted Armor's scene commands (Armor_ApplySceneCommands, while flag 0x8000 holds, before
 # mesg NAME 0): the first-loop Frost Armor placed by its shipped call in bank 0031, intro pose
-# (mesg 2), then 1 (turn to a facing: behavior 0x2A Armor_UpdateTurnTriggerCompletion), 13
-# (behavior 0x2B DirectionalActor_UpdateVisibilityDelay, hidden for m[5] updates; m[4] 0 and 1),
+# (mesg 2), then 1 (turn to a facing: behavior 0x2A Armor_BehaviorScriptedTurn), 13
+# (behavior 0x2B Armor_BehaviorScriptedVisibility, hidden for m[5] updates; m[4] 0 and 1),
 # 14 (0x2D), 12 (the 0x400 flag on and off), 3 (attachments 4, 8, 1, 2, 0) and 15 (offset). DDD0
 # needs the scene actor manager (286F), which room 4017 does not have.
 _FROST = (0x9A85, 1792, 1280, 64, 0x35C, 0x47C)

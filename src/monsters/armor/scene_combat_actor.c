@@ -29,17 +29,17 @@ static inline void SetAttackCategories(struct ContactCollider *c)
 
 void SceneCombatActor_ResetAttackMode(struct SceneCombatActor *actor)
 {
-    struct SceneCombatState saved = actor->state;
+    union SceneCombatState saved = actor->state;
     struct ContactCollider *a, *b;
     actor->state.common.savedAttack = saved.common.savedAttack;
     actor->state.common.savedDefense = saved.common.savedDefense;
-    actor->state.common.phase = 0;
-    actor->state.common.value6 = 0;
-    actor->state.common.value8 = 0;
+    actor->state.common.step = 0;
+    actor->state.common.sequenceTimer = 0;
+    actor->state.common.modeTimer = 0;
     actor->state.common.mode = 0;
-    actor->state.common.counter = 0;
-    actor->state.common.timer = 420;
-    actor->state.common.valueA = 0;
+    actor->state.common.attackCooldown = 0;
+    actor->state.common.secondaryCooldown = 420;
+    actor->state.common.stepTimer = 0;
     actor->attack = actor->state.common.savedAttack;
     actor->defense = actor->state.common.savedDefense;
     actor->colliderGroup.colliders[2].unknown3C = actor->defense;
@@ -53,7 +53,7 @@ void SceneCombatActor_ResetAttackMode(struct SceneCombatActor *actor)
     SetAttackCategories(&actor->colliderGroup.colliders[2]);
     b->reactionFlags |= 8;
     a->reactionFlags |= 8;
-    actor->flags |= 0x200;
+    actor->flags |= ARMOR_FLAG_SECOND_FORM;
 }
 
 static inline void SetDefenseCategories(struct ContactCollider *c)
@@ -72,12 +72,12 @@ void SceneCombatActor_ResetDefenseMode(struct SceneCombatActor *actor)
     struct ContactCollider *a, *b;
     actor->state.common.savedAttack = saved.savedAttack;
     actor->state.common.savedDefense = saved.savedDefense;
-    actor->state.common.phase = 0;
-    actor->state.common.value8 = 0;
-    actor->state.common.valueA = 0;
-    actor->state.common.counter = 0;
-    actor->state.common.timer = 0;
-    actor->state.common.value6 = 0;
+    actor->state.common.step = 0;
+    actor->state.common.modeTimer = 0;
+    actor->state.common.stepTimer = 0;
+    actor->state.common.attackCooldown = 0;
+    actor->state.common.secondaryCooldown = 0;
+    actor->state.common.sequenceTimer = 0;
     actor->attack = actor->state.common.savedAttack;
     actor->defense = actor->state.common.savedDefense;
     actor->colliderGroup.colliders[2].unknown3C = actor->defense;
@@ -91,7 +91,7 @@ void SceneCombatActor_ResetDefenseMode(struct SceneCombatActor *actor)
     SetDefenseCategories(&actor->colliderGroup.colliders[2]);
     b->reactionFlags |= 4;
     a->reactionFlags |= 4;
-    actor->flags |= 0x200;
+    actor->flags |= ARMOR_FLAG_SECOND_FORM;
 }
 
 void SceneParticle_UpdateBounce(struct BouncingSceneParticle *actor)
@@ -239,25 +239,25 @@ void ActorMarker_InitBouncingParticles(struct SceneCombatActor *actor)
         u32 frame = gActorMarkerFragmentFrames[i + side * 9];
         u32 animation;
         switch (actor->kind) {
-            case 0:
-            case 1:
-            case 2:
-            case 4:
-            case 6:
-            case 8:
-            case 10:
-            case 11:
-            case 12:
-            case 14:
+            case ARMOR_KIND_BRONZE:
+            case ARMOR_KIND_IRON:
+            case ARMOR_KIND_EARTH:
+            case ARMOR_KIND_CLOUD:
+            case ARMOR_KIND_FLAME:
+            case ARMOR_KIND_FROST:
+            case ARMOR_KIND_BLACK_KNIGHT_UNUSED:
+            case ARMOR_KIND_BLACK_KNIGHT:
+            case ARMOR_KIND_DUAL:
+            case ARMOR_KIND_DUAL_REVERSED:
             default:
                 animation = gActorMarkerFragmentAnimations[1][i];
                 break;
-            case 3:
-            case 5:
-            case 7:
-            case 9:
-            case 13:
-            case 15:
+            case ARMOR_KIND_EARTH_PLUS:
+            case ARMOR_KIND_CLOUD_PLUS:
+            case ARMOR_KIND_FLAME_PLUS:
+            case ARMOR_KIND_FROST_PLUS:
+            case ARMOR_KIND_DUAL_PLUS:
+            case ARMOR_KIND_DUAL_PLUS_REVERSED:
                 animation = gActorMarkerFragmentAnimations[0][i];
                 break;
         }

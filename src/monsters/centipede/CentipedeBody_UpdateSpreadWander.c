@@ -7,7 +7,7 @@
 
 void CentipedeBody_UpdateSpreadWindup(void);
 void Centipede_SelectWanderRoute(struct ChaseActor *);
-void SceneActorPlacement_UpdateFlaggedResponse(struct ChaseActor *actor)
+void CentipedeBody_UpdateSpreadWander(struct ChaseActor *actor)
 {
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, CentipedeBody_UpdateSpreadWindup, 38);

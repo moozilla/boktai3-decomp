@@ -11,7 +11,6 @@ extern s16 gSineTable[];
 s32 Callback_InvokeActor(void *, void *);
 void Anim_SetDurationScale(void *, u32);
 void Anim_SetFrameDurationScale(void *, u32);
-void Centipede_UpdateSegmentPositions(void *, s32, s32);
 
 static inline u8 Tentacle_TakeEntry(u8 *p)
 {

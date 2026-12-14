@@ -16,7 +16,7 @@ export function* defeatHotDog(p) {
   return !dog();
 }
 
-// Vorn_UpdatePursuitDistance commits to the horizontal north lane. Throw
+// Vorn_UpdateEvadeWatch commits to the horizontal north lane. Throw
 // the grenade into the oncoming pass. Step into range during the pause,
 // let Vorn travel to the far wall, then catch the return with a combo.
 export function* defeatVorn(p) {

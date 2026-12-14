@@ -59,7 +59,7 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
         case 2:
             if (actor->actionCounter < 30)
                 break;
-            actor->flags |= 0x80;
+            actor->flags |= ARMOR_FLAG_DEFEATED;
             ActorPalette_Reset(actor);
             actor->anim.flags |= 1;
             Anim_UnlinkFromList(&actor->anim, 0);
@@ -75,7 +75,7 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
             actor->actionCounter = 0;
             SceneCombatActor_SelectAttackCollider(actor);
             actor->shakeStrength = 20;
-            actor->colliderGroup.colliders[0].flags &= ~4;
+            actor->colliderGroup.colliders[0].flags &= ~CONTACT_COLLIDER_DISABLED;
             {
                 struct ContactCollider *attack = &actor->colliderGroup.colliders[0];
                 u32 mask = 0x40000;
@@ -96,10 +96,10 @@ void ActorController_UpdateBreakApartTransition(struct SceneCombatActor *actor)
                 Sound_PlaySongChecked(0x16E);
             }
             if (actor->actionCounter >= 30) {
-                actor->actionPhase = 0xFF;
+                actor->actionPhase = ARMOR_PHASE_DONE;
                 actor->actionReady = 1;
-                actor->colliderGroup.colliders[1].flags |= 4;
-                actor->colliderGroup.colliders[0].flags |= 4;
+                actor->colliderGroup.colliders[1].flags |= CONTACT_COLLIDER_DISABLED;
+                actor->colliderGroup.colliders[0].flags |= CONTACT_COLLIDER_DISABLED;
             }
             break;
     }

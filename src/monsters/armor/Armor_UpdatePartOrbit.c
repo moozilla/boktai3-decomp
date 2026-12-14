@@ -1,4 +1,5 @@
 #include "global.h"
+#include "monsters/armor/armor_part_queue.h"
 
 extern s16 gSineTable[];
 s32 Div(s32, s32);
@@ -10,40 +11,22 @@ struct ArmorBody {
     u8 pad5B2[0xE];
     u8 state;
 };
-struct ArmorPart {
-    u8 pad0[0x1C];
-    u16 x;
-    u8 pad1E[2];
-    u16 z;
-    u8 pad22[0x119 - 0x22];
-    u8 flags119;
-    u8 pad11A[4];
-    u8 byte11E;
-    u8 byte11F;
-    u8 pad120[0x15C - 0x120];
-    struct ArmorBody *parent;
-    u8 pad160[0x1D6 - 0x160];
-    u16 timer;
-    u8 pad1D8;
-    u8 angle;
-    s8 direction;
-};
 
-static inline void SetPartState(struct ArmorPart *p, u32 state)
+static inline void SetPartState(struct ArmorLaunchPart *p, u32 state)
 {
     u8 active = 1;
-    p->byte11E = active;
-    p->byte11F = state;
-    p->flags119 |= active;
+    p->active = active;
+    p->action = state;
+    p->flags |= active;
 }
 
-void Armor_UpdatePartOrbit(struct ArmorPart *p)
+void Armor_UpdatePartOrbit(struct ArmorLaunchPart *p)
 {
     struct ArmorBody *parent = p->parent;
 
-    p->angle += (u8)p->direction;
-    p->x = parent->orbitX + Div(gSineTable[(p->angle + 64) & 255] * 200, 4096);
-    p->z = parent->orbitZ + Div(gSineTable[p->angle] * 200, 4096);
+    p->angle += (u8)p->turnDirection;
+    p->position.x = parent->orbitX + Div(gSineTable[(p->angle + 64) & 255] * 200, 4096);
+    p->position.z = parent->orbitZ + Div(gSineTable[p->angle] * 200, 4096);
     if (--p->timer == 0) {
         switch (parent->state) {
             case 2:

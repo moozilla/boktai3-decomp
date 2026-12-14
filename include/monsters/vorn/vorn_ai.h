@@ -6,27 +6,27 @@
 /* What Vorn's think file (vonthk.c) shares with its common file (voncom.c). */
 
 void Vorn_SelectRecoveryAction(struct Vorn *actor, const u8 *unusedTable, u32 unusedCue);
-void Vorn_BeginResponsePursuit(struct Vorn *, u32, const void *, u32);
-void Vorn_UpdatePursuitWait(void);
-void Vorn_UpdatePursuitDistance(void);
+void Vorn_BeginFleeWithItem(struct Vorn *, u32, const void *, u32);
+void Vorn_UpdateFleeRest(void);
+void Vorn_UpdateEvadeWatch(void);
 void Vorn_InitSpecialActionTable(struct ChaseActor *actor);
 void Vorn_InitAttackActionTable(struct ChaseActor *actor);
 void Vorn_InitReactionActionTable(struct ChaseActor *actor);
 u32 Vorn_SelectRetreatRoute(struct ChaseActor *actor, u32 reset);
-void Vorn_InitScriptCallback(struct Vorn *p);
+void Vorn_InitStolenItem(struct Vorn *p);
 void Vorn_InitActionCooldown(struct Vorn *p);
 void Vorn_InitTimedAction(struct Vorn *p);
 void Vorn_TryUphillRoute(struct ChaseActor *actor);
-u8 Vorn_BeginPursuitRoute(struct Vorn *actor, u32 reset);
-void SceneActorPhase_TryBeginSpecialMotion(struct ChaseActor *actor);
-s32 SceneActor_TryLaunchItem13(struct Vorn *p);
-void SceneActor_TickRandomReaction(struct ChaseActor *actor);
+u8 Vorn_BeginEvade(struct Vorn *actor, u32 reset);
+void Vorn_TryBeginEating(struct ChaseActor *actor);
+s32 Vorn_StealSolarFruit(struct Vorn *p);
+void Vorn_TryRestAnimation(struct ChaseActor *actor);
 void SceneActor_SelectDistantRoutePoint(struct Vorn *p, struct ContactPosition *out,
                                         struct ContactPosition *origin, s32 limit);
 void SceneActorMovement_ResolveRoutePosition(void *);
 u8 SceneActor_IsFacingNearbyTarget(struct Vorn *);
 s32 Callback_InvokeActor(void *, void *);
-void SceneActorReaction_BeginSideStep(void);
+void Vorn_UpdateSideStep(void);
 s32 Script_GetKeywordValue(s32, s32);
 void Sound_PlaySong(u32);
 u8 *Path_GetPointData(void *);
@@ -47,7 +47,7 @@ static inline void SelectPursuit(struct ChaseActor *a, void *cb, u32 mode)
 
 static inline u8 TestContext(struct Vorn *context, u32 mask, u16 **out)
 {
-    u16 *field = &context->flags6D4;
+    u16 *field = &context->runFlags;
     u32 value = *field & mask;
     *out = field;
     if (value)
@@ -57,8 +57,8 @@ static inline u8 TestContext(struct Vorn *context, u32 mask, u16 **out)
 
 static inline u8 active(struct Vorn *p)
 {
-    u32 mask = 1;
-    if (p->flags6D4 & mask)
+    u32 mask = VORN_RUN_WITH_ITEM;
+    if (p->runFlags & mask)
         return 1;
     return 0;
 }
@@ -68,9 +68,9 @@ static inline u32 blocked(struct ChaseActor *p)
     return SceneActorContact_MotionFlags(p, 0xe33f);
 }
 
-static inline u8 ContextFlags(u8 *p, u32 mask, u16 **out)
+static inline u8 ContextFlags(struct Vorn *p, u32 mask, u16 **out)
 {
-    u16 *field = (void *)(p + 0x6D4);
+    u16 *field = &p->runFlags;
     u32 value = *field & mask;
     *out = field;
     if (value)

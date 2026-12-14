@@ -165,10 +165,10 @@ void Armor_EnterFacingAnimation(struct SceneCombatActor *p)
 {
     if (p->actionPhase == 0) {
         Armor_SetAnimationFromStart(p, &sArmorFacingAnimations[((p->heading + 0x60) >> 6) & 3]);
-        p->actionPhase = 0xff;
+        p->actionPhase = ARMOR_PHASE_DONE;
         p->actionReady = 1;
         SceneCombatActor_SelectFirstCollider(p);
-        p->flags &= ~0x20;
+        p->flags &= ~ARMOR_FLAG_MOVING;
     }
 }
 
@@ -211,7 +211,7 @@ void Armor_UpdateWalk(struct SceneCombatActor *p, s32 speed, s32 duration)
         p->actionReady = 1;
         p->anim.durationScale = duration;
         SceneCombatActor_SelectFirstCollider(p);
-        p->flags &= ~0x20;
+        p->flags &= ~ARMOR_FLAG_MOVING;
     }
     SetMotion(&p->body.motion, p->heading, speed);
     if (p->body.motion.x == 0) {
@@ -293,7 +293,7 @@ void Armor_UpdateRunMotion(struct SceneCombatActor *p, s32 speed, u32 duration)
         p->actionReady = 1;
         p->anim.durationScale = duration;
         SceneCombatActor_SelectFirstCollider(p);
-        p->flags |= 0x20;
+        p->flags |= ARMOR_FLAG_MOVING;
     }
     SetMotion(&p->body.motion, p->heading, speed);
     if (p->body.motion.x == 0) {
@@ -359,7 +359,7 @@ void Armor_UpdateStrafeMotion(struct SceneCombatActor *p, s32 speed, u32 duratio
         p->actionReady = 1;
         p->anim.durationScale = duration;
         SceneCombatActor_SelectFirstCollider(p);
-        p->flags |= 0x20;
+        p->flags |= ARMOR_FLAG_MOVING;
     }
     SetMotion(&p->body.motion, p->motionHeading, speed);
     if ((p->anim.frameIndex & 3) == 1) {

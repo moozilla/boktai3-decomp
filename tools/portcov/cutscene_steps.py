@@ -412,7 +412,7 @@ DEFEAT_FACTORIES = {
     0xF083: ('VulcanCannon_Create', 'VulcanCannon_RecordDefeat'),
     0xF426: ('Statue_Create', 'Statue_RecordDefeat'),
     0xF639: ('Popbud_Create', 'Popbud_RecordDefeat'),
-    0xF836: ('Dog_Create', 'SceneActorControl_CompleteBlinkOut'),
+    0xF836: ('Dog_Create', 'Dog_UpdateDefeatBlink'),
     0xFE92: ('PoisonHand_Create', 'PoisonHand_RecordDefeat'),
 }
 NATIVE_CALLERS = {

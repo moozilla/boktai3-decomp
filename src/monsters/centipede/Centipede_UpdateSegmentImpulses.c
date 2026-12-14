@@ -24,9 +24,9 @@ void Centipede_UpdateSegmentImpulses(struct ChaseActor *actor)
     for (i = 0; i < g->segmentCount; i++) {
         if (Tentacle_TestSegmentFlags(&g->segments[i], 2) &&
             !Tentacle_TestSegmentFlags(&g->segments[i], 1)) {
-            g->segments[i].position.x += g->segments[i].offset.x;
-            g->segments[i].position.y += g->segments[i].offset.y;
-            g->segments[i].position.z += g->segments[i].offset.z;
+            g->segments[i].sprite.position.x += g->segments[i].offset.x;
+            g->segments[i].sprite.position.y += g->segments[i].offset.y;
+            g->segments[i].sprite.position.z += g->segments[i].offset.z;
             g->segments[i].offset.x = Tentacle_HalfTowardZero(g->segments[i].offset.x);
             g->segments[i].offset.y = Tentacle_HalfTowardZero(g->segments[i].offset.y);
             g->segments[i].offset.z = Tentacle_HalfTowardZero(g->segments[i].offset.z);

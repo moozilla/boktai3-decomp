@@ -248,7 +248,7 @@ proc,name,params,confidence,evidence
 1130,reward_row_state,"table,index",high,Reads the third signed halfword of each triple then asks 1126 for the pickup state
 1131,place_random_items,"table,count,start,x,z,facing,spawn_mode,hidden,proc",high,"up to eight rows supplied to RepeatBlock. Each passes table, entry and position to 1132 until the first eligible pickup"
 1132,place_random_item,"table,index,x,z,facing,spawn_mode,hidden,proc",high,"reads category, item ID and pickup flag from a triple of halfwords, then creates the corresponding item"
-1133,drop_random_item,"x,y,z,item_a,item_b,slot,,,category,palette,hit_attributes",high,"SceneActorControl_CallContextScript at script1F4 passes position, drop values, category, palette offset and hit attributes"
+1133,drop_random_item,"x,y,z,item_a,item_b,slot,,,category,palette,hit_attributes",high,"Dog_RunDropScript at script1F4 passes position, drop values, category, palette offset and hit attributes"
 1134,drop_carried_or_random_item,"x,y,z,item_a,item_b,slot,carried_kind,carried_item,category,palette,hit_attributes",medium,"negative argument 7 delegates to the normal roll, otherwise packs 7 and 8 into the dropped item"
 1135,drop_basic_item,"x,y,z,item",high,Trigger_CreateDropFromScript called with category 0 and the fourth argument
 1136,roll_item_drop,"item_a,item_b,kind,type",medium,"Random(100) against chances raised by ScriptActor flags 21-24 and a pity counter r708[0xe1] (100% after 16 misses); returns item_b|0x1000000, item_a or -1"

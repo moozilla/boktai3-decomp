@@ -2,10 +2,10 @@
  "_about": "Criterion (c) of notes/outcome-audit_2026-12-06.md, judged by reading each recipe's input, its whole reviewed outcome list and the functions it newly credits. pass: the outcome states something the credited play changed; weak: it states a related change (a page, a room reached) but not the effect of the newly credited functions; fail: it states only that a save or room loaded, that time passed, or a state the credited functions did not produce. pending: a new recipe not yet read, no credit until judged. Since 2026-12-09 every notShown list is the stub test's measured not-shown set (docs/DECISIONS.md rows 11-13); verdicts whose reason begins \"Stub test 2026-12-09 (ledger9): not read by a reviewer\" were recorded from measurement alone.",
  "axe-room-intro-transition": [
   "pass",
-  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Staged procedures 3996/3997 and 1440 run on both engines; the Axe moves (z 1264 to 896) and the room ends in scene 1479 with the player gone (presence 3). Not shown: ActorGroup_ResetActivePhase (a phase handler that clears motion flags and resets to phase 3 after a step; nothing sampled distinguishes the reset from a stalled phase, the Axe position samples bracket the motion, not the phase change).",
+  "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Staged procedures 3996/3997 and 1440 run on both engines; the Axe moves (z 1264 to 896) and the room ends in scene 1479 with the player gone (presence 3). Not shown: Axe_EndSpinAttack (a phase handler that clears motion flags and resets to phase 3 after a step; nothing sampled distinguishes the reset from a stalled phase, the Axe position samples bracket the motion, not the phase change).",
   {
    "notShown": [
-    "ActorGroup_ResetActivePhase"
+    "Axe_EndSpinAttack"
    ]
   }
  ],
@@ -638,7 +638,7 @@
   {
    "notShown": [
     "SceneActorPlacement_EmitTimedParticles",
-    "Spider_SelectIdleAnimation"
+    "Spider_OnStand"
    ]
   }
  ],
@@ -1354,7 +1354,7 @@
     "ActorController_UpdateBreakApartTransition",
     "Armor_InitPartDescent",
     "Armor_QueueFallingParts",
-    "Armor_UpdateAlternateDeathSequence",
+    "Armor_BehaviorDefeatBreakApart",
     "Armor_UpdatePartDescent",
     "Armor_UpdatePartRebound"
    ]
@@ -1362,7 +1362,7 @@
  ],
  "pilot-continuous": [
   "pass",
-  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit. Ledger 10 2026-12-09 (wk-ledger10): the recipe now runs to story 80 (PR 1197, poll 430,181); its story-75 sample moved from poll 379,483 to 379,484 (the Earth Armor segment ends on the frame proc 3468 sets story 75, after that frame's input poll; both engines show 74 at 379,483 and 75 from 379,484). Every one of the 43 expected samples holds on both engines at its poll and the full replay matches the ROM. Outcome: scene, story and life at each segment end of the played route from an erased battery. Ledger 10 stubs of the 12 functions this version newly credits (stub build of wk-ledger10): shown DirectionalForce_ConfigureRandom and ConfigureRandomFromScript (projection@397335), DirectionalForce_SetThresholdFromScript (@397332), SceneActorControl_OnContact (@393971); the four earlier measured shown; not shown, withheld: ActorMarker_InitOffsetPosition, Bee_DisableMovement, OrbitBackground_Disable, SceneActorControl_UpdateTargetApproachPhase.",
+  "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit. Ledger 10 2026-12-09 (wk-ledger10): the recipe now runs to story 80 (PR 1197, poll 430,181); its story-75 sample moved from poll 379,483 to 379,484 (the Earth Armor segment ends on the frame proc 3468 sets story 75, after that frame's input poll; both engines show 74 at 379,483 and 75 from 379,484). Every one of the 43 expected samples holds on both engines at its poll and the full replay matches the ROM. Outcome: scene, story and life at each segment end of the played route from an erased battery. Ledger 10 stubs of the 12 functions this version newly credits (stub build of wk-ledger10): shown DirectionalForce_ConfigureRandom and ConfigureRandomFromScript (projection@397335), DirectionalForce_SetThresholdFromScript (@397332), SceneActorControl_OnContact (@393971); the four earlier measured shown; not shown, withheld: ActorMarker_InitOffsetPosition, Bee_DisableMovement, OrbitBackground_Disable, Ivy_RiseFromHiding.",
   {
    "notShown": [
     "ActorMarker_InitOffsetPosition",
@@ -1392,7 +1392,7 @@
     "Popbud_OnTaskDestroy",
     "ProjectileEffect_DestroyManager",
     "RepeatedEffect_HandleContact",
-    "SceneActorControl_UpdateTargetApproachPhase",
+    "Ivy_RiseFromHiding",
     "SceneActorPlacement_PlayVariantEventSound",
     "CountReaction_Shrink",
     "SceneArc_DestroyManager",
@@ -1401,7 +1401,7 @@
     "SceneColliderEffect_SpawnAimedSprite",
     "SceneColliderEffect_UpdateFallingSprite",
     "SlotRegistry_RemoveSprite",
-    "Spider_WaitForContactWindup",
+    "Spider_WaitForShot",
     "SpriteDrop_OnDeactivate"
    ]
   }
@@ -2455,7 +2455,7 @@
     "DirectionalProjectile_EnsurePool",
     "DirectionalProjectile_InitPool",
     "MovingSprite_Create",
-    "SceneActorApproach_CaptureTargetAndRunAction",
+    "Skeleton_RunHomingBurst",
     "Skeleton_BeginHomingBurst",
     "Skeleton_UpdateHomingBurst",
     "TimedSpritePool_UpdateActive",
@@ -2935,8 +2935,8 @@
   "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
   {
    "notShown": [
-    "Armor_UpdateTurnTriggerCompletion",
-    "DirectionalActor_UpdateVisibilityDelay"
+    "Armor_BehaviorScriptedTurn",
+    "Armor_BehaviorScriptedVisibility"
    ]
   }
  ],
@@ -3273,7 +3273,7 @@
   {
    "notShown": [
     "Ghost_RequestVisibility",
-    "SceneActor_BeginLinkedIdleReaction"
+    "Ghost_CommandReleasePlayer"
    ]
   }
  ],
@@ -3291,7 +3291,7 @@
   "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
   {
    "notShown": [
-    "Lun_BeginLinkedIdleReaction"
+    "Lun_ScriptThrowOff"
    ]
   }
  ],
@@ -3530,7 +3530,7 @@
   {
    "notShown": [
     "SceneActorRegistry_CountLiving",
-    "Vorn_RunPendingScript"
+    "Vorn_RunLastActorScript"
    ]
   }
  ],
@@ -3564,9 +3564,9 @@
     "OrbitBackground_Disable",
     "Popbud_RecordDefeat",
     "SceneActorControl_OnContact",
-    "SceneActorControl_UpdateTargetApproachPhase",
+    "Ivy_RiseFromHiding",
     "ScenePool_StateBrakeThenAccelerate",
-    "Slime_GetRandomVariantFlags",
+    "Slime_RollGrayHitFlags",
     "SpriteProjectile_InitCollider",
     "Statue_ReadScriptValueList",
     "Vorn_TryRestorePatrolRoute"
@@ -3738,7 +3738,7 @@
  ],
  "pilot-axe-fade-attack-cycle": [
   "pass",
-  "Re-review 9 2026-12-09 (wk-rereview9): pilot movie from bank 0029, keys only; input identical to axe-3998-sword-and-orbit through scene entry, then ordinary walking (west wall, then along the Axe row). Observer registry-actor-phase-v1 reads the registry Axe behavior byte, position and health and player life. Sole function ActorGroup_ResetActivePhase: stub changes the projection at poll 32394 (Axe stays in behavior 1). Also measured, not sole (staged/2D30 and the Axe recipes credit them): Axe_UpdateFadeOutPhase and Axe_UpdateFadeOut shown at poll 32277, Axe_PickAttack shown at 32241. Port and ROM agree through the close in a partial ledger (rebuild.py --entry-only --fresh --only), but only with the projection fix on claude/wk-rereview9 (scene actor type read through a host-memory resource pointer); on main as merged the replay differs from the ROM in actors.type. Stubs: stubtest.py pair on the --stub build, every sole function measured."
+  "Re-review 9 2026-12-09 (wk-rereview9): pilot movie from bank 0029, keys only; input identical to axe-3998-sword-and-orbit through scene entry, then ordinary walking (west wall, then along the Axe row). Observer registry-actor-phase-v1 reads the registry Axe behavior byte, position and health and player life. Sole function Axe_EndSpinAttack: stub changes the projection at poll 32394 (Axe stays in behavior 1). Also measured, not sole (staged/2D30 and the Axe recipes credit them): Axe_RunSpinAttack and Axe_UpdateFadeOut shown at poll 32277, Axe_PickAttack shown at 32241. Port and ROM agree through the close in a partial ledger (rebuild.py --entry-only --fresh --only), but only with the projection fix on claude/wk-rereview9 (scene actor type read through a host-memory resource pointer); on main as merged the replay differs from the ROM in actors.type. Stubs: stubtest.py pair on the --stub build, every sole function measured."
  ],
  "pilot-coffin-bike-charge-and-mine-keys": [
   "pass",

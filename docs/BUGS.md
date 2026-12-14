@@ -80,7 +80,7 @@ a real console.
 | I1 | `Sword_InitAttackComponents`, `Otenko_CreateFromScript`, `Mummy_InitCollision`, `AnimSprite_InitLinked` | 080F6F90 | uninitialized struct padding | yes | none: no reader |
 | I2 | `CountAi_Dash` | 08023FE8 | uninitialized grab-box heights | yes (inferred) | none: only x and z are compared |
 | I3 | `Dog_UpdateCollisionBounds` | 080DEA7C | wide attack collider has an uninitialized vertical extent | yes (inferred from the trail attack replay) | unknown |
-| I4 | `ActorPhase_UpdateTimedFlicker`, `ActorPhase_UpdateReverseFlicker` | 080F7868 | Axe flicker toggles an uninitialized flag | yes (inferred from ordinary forward flicker) | none: palette only |
+| I4 | `Axe_UpdateTwinAppear`, `Axe_UpdateTwinFlash` | 080F7868 | Axe flicker toggles an uninitialized flag | yes (inferred from ordinary forward flicker) | none: palette only |
 | I5 | `VanargandHead_InitFromScript` | 081F1C2C | the registered body copies unset stack coordinates | yes (verified in scene 6322) | target metrics use inherited coordinates |
 | I6 | `DamageController_Update` | 0800C878 | hit and defeat scripts get an unbuilt argument descriptor | no (no shipped script creates actor 55C2) | unknown |
 | I7 | `SceneActorAttachment_SelectOffsets` | 0807C644 | the Spider's "gave up the chase" bubble gets unset stack offsets (z = a code address, staged); two shared reaction handlers do the same for the Spider, Octopus, Ivy and Axe | unknown (not replayed for any of them); Slime and Tentacle no (behavior 9 never entered) | none: cosmetic |
@@ -89,7 +89,7 @@ a real console.
 | D3 | 750 functions never called | | dead code | no | none |
 | D4 | `LinearMote_Create` | 0812D7D0 | dead code (a self-contained pool) | no | none |
 | D5 | `Clock_CheckRtcDate` | 082290F4 | dead retry (`Clock_WaitCycles` never runs) | no | none |
-| D6 | `Armor_UpdateAlignedStrikeDecision` | 08189D04 | unused enemy kinds (Armor kinds 10, 14, 15) | no | none |
+| D6 | `Armor_DecideBlackKnightUnused` | 08189D04 | unused enemy kinds (Armor kinds 10, 14, 15) | no | none |
 | D7 | `StatusPanel_BeginAccountSelection` | 0816A578 | dead code (16 functions: an account quantity panel) | no | none |
 | D8 | `SceneHud_DispatchSelectedAction` | 0816FB0C | unused item action kinds 10-14 (38 functions, with the Health burst effect) | no | none |
 | D9 | `SpreadShot_Create` and 956 more | 08125928 | dead code (no reference chain from the entry or any data word) | no | none |
@@ -116,10 +116,10 @@ a real console.
 | D30 | `TetherActor_BeginKindFourStateTen` and 3 more | 0804A0A4 | unused coffin kind 4 (warp-circle display states 9 and 10) and the no-`-k` default | no | none |
 | D31 | `ContactActor_UpdateRandomWalk`, `ContactActor_UpdateInactive` | 0804331C | unused Count contact-pool states 3 and 8 | no (inferred) | none |
 | D32 | `CountBats_UpdateIdle` | 080441CC | unused Count bat state 0 | no (inferred) | none |
-| D33 | `Vorn_UpdateAnimationRetries` | 080AFBF4 | the initialized retry count cannot become positive | no (retry branch) | none |
+| D33 | `Vorn_UpdateRestAnimation` | 080AFBF4 | the initialized retry count cannot become positive | no (retry branch) | none |
 | D34 | `Mummy_TryDirectPursuit` | 080D6608 | same-cell route request follows a same-cell early return | no (second branch) | none |
-| D35 | `SceneActorTarget_FindNearbyPlayer`, `SceneActor_FindNearbyPlayerTarget` | 080EC024 | player scan loop can only inspect slot zero | unknown (single-player: no effect; link play needs a peer) | none in single-player; link effect unknown |
-| D36 | `ActorPhase_UpdateAcceleratingTrail`, `Axe_UpdateDamageSpin` | 080F8010 | Axe trail tests for wrap before narrowing the angle | no (wrap sound branch) | none: audio |
+| D35 | `Octopus_FindNearbyPlayer`, `Ivy_FindNearestPlayer` | 080EC024 | player scan loop can only inspect slot zero | unknown (single-player: no effect; link play needs a peer) | none in single-player; link effect unknown |
+| D36 | `Axe_UpdateTwinSpinAway`, `Axe_UpdateDamageSpin` | 080F8010 | Axe trail tests for wrap before narrowing the angle | no (wrap sound branch) | none: audio |
 | D37 | `Sabata_UpdatePresentation` | 0817F9C0 | constant palette selector makes three restore branches unreachable | no (three alternative banks) | none: cosmetic |
 | D38 | `Armor_UpdatePartOrbit` | 0818CB30 | the orbit timer can only select the lunge | no (wave and spinning transitions) | none |
 | D39 | `Hresvelgr_UpdateTetherSequence` | 0819D84C | the tether action skips the animation in state 3 | no (state 3) | none |
@@ -127,7 +127,7 @@ a real console.
 | D41 | `Vanargand_UpdatePartPairedStrike` | 081B1F74 | the paired strike bypasses three retained phases | no (verified in scene 6165) | none |
 | D42 | `WarpCircle_RaiseLift` and 3 more | 08052660 | unused warp circle raise, disabled and retract states | no | none |
 | D43 | `HitSwitch_UpdateBobbing` and 2 more | 08054410 | unused bobbing hit switch (`-t` always 0) | no | none |
-| D44 | `Armor_UpdateAlignedStrikeDecision` and 2 more | 08189D04 | the D6 Armor kinds 10, 14, 15, verified as a group | no | none |
+| D44 | `Armor_DecideBlackKnightUnused` and 2 more | 08189D04 | the D6 Armor kinds 10, 14, 15, verified as a group | no | none |
 | D45 | `Nidhoggr_UpdateRetreat` | 08196674 | unused Nidhoggr behavior 7 | no | none |
 | D46 | `Nidhoggr_UpdatePartAnimation1E` and 3 more | 08192C18 | unused Nidhoggr part states 0x28, 0x29, 0x30, 0x31 | no | none |
 | D47 | `Nidhoggr_ApplyPartDamage` | 08193D34 | the parts' grab callback: every part target keeps flag bit 0, which the grab finders skip | no (candidate) | none |
@@ -145,8 +145,8 @@ a real console.
 | L11 | `Bee_BuildMovementCurve`, `Ghost_BuildMovementCurve` (and `RouteSpriteActor_PlanWanderPath`) | 0809345C | the Z tangent also offsets X | yes (inferred from ordinary movement; callers replayed; the third copy measured in Crossover Battle 2) | none known |
 | L12 | `Ghost_UpdateFacingTrigger` | 080997F8 | dialogue facing check rejects adjacent octants 7 and 0 | yes (inferred from shipped scene and terrain) | none known |
 | L13 | `Spider_SelectRouteEntryAwayFromTarget`, `Vorn_SelectRouteAwayFromTarget` | 080A4798 | skipping the current waypoint stalls the route scan | yes (verified, `pilot-continuous`) | none known |
-| L14 | `Golem_UpdateChargeWindup` | 080C6F58 | charge dust reuses the X component for Z | yes (inferred from an ordinary replay and control dispatch) | none: cosmetic |
-| L15 | `SceneActorControl_SelectBehaviorByTargetAngle` | 080B6BA8 | target bearing doubles as the Skeleton's attack angle limit | yes (verified, `pilot-continuous`) | none known |
+| L14 | `Golem_UpdateDashWindup` | 080C6F58 | charge dust reuses the X component for Z | yes (inferred from an ordinary replay and control dispatch) | none: cosmetic |
+| L15 | `Skeleton_SelectAttackByTargetAngle` | 080B6BA8 | target bearing doubles as the Skeleton's attack angle limit | yes (verified, `pilot-continuous`) | none known |
 | L16 | `SabataMove_Bitten`, `Sabata_UpdatePresentation` | 0817E378 | the hit state and presentation both decrement one timer | yes (inferred from `pilot-sabata-dark-fang` and the call order) | none: visual timing |
 | L17 | `ActorMarker_InitMovingSprite` | 081811F0 | a defeat marker's upward velocity goes to a different particle | yes (verified, `pilot-continuous`) | none: cosmetic |
 | L18 | `Nidhoggr_CreateCutscene` | 08197890 | all three initial camera coordinates are stored in X | no (the shipped spawn omits the coordinates) | none in shipped play |
@@ -350,7 +350,7 @@ r0 = 08041453), `SceneMessages_Enqueue` (080209D0, r0 = the receiver; no caller 
 ### N3. `Spider_SelectRouteEntryAwayFromTarget` (080A4798): spider with no target
 
 * **Code.** Aims away from `tracking.target`, which is NULL when it runs from
-  `Spider_ApproachRouteProbe` (080A2F2C) or `Spider_UpdateLandingMotion` (080A2AEC).
+  `Spider_UpdateRetreat` (080A2F2C) or `Spider_UpdateHitKnockback` (080A2AEC).
 * **GBA (verified).** `target->position.x` and `.z` read 0000000C and 00000010: 0xC002 both
   (low half of E55EC002), every time, in a harness probe of room 3498's spiders. The spider
   therefore aims away from the fixed point (-16382, -16382), not from the player.
@@ -630,7 +630,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Reachable.** In one-player play the extra pass reads `gPlayers[1]`, inside the array and NULL
   (measured: bank 0022 in scene 3611, `gPlayerCount` 1, 02000584..0200058C and 02000590 all 0), so
   nothing happens. Callers are `SceneActorBehavior_UpdateColliders` (08078700, `bl` at 08078802)
-  and `ActorContact_UpdateColliderPositions` (080989FC, `bl` at 08098A20). **The out-of-range read
+  and `Ghost_UpdateColliderPositions` (080989FC, `bl` at 08098A20). **The out-of-range read
   is unreachable (inferred from code and script data, bugs12).** The count is raised only by
   `Player_InitializeFromScript` (via `Player_Create`, `chara F5EB`) and `Player_OnCreate` (via
   `LinkPlayer_CreateTask`, which has no `bl` or data reference in the ROM), and the slot is the
@@ -719,7 +719,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **GBA (verified).** Register shifts use the count's low byte; 32-255 give 0 for `asr` of a
   positive value. Probe at 0818353A: count 0x20, result 0, so the velocity ends at 0 as intended.
 * **Reachable.** Yes: Cloud Armor's second loop (kind 5) and the Black Knight (kind 11), through
-  `Armor_UpdateFacingActionSequence`. Measured on `staged-armor-t5-cloud` and `-t11-knight`.
+  `Armor_BehaviorFaceRunAndSlide`. Measured on `staged-armor-t5-cloud` and `-t11-knight`.
 * **Potential.** None on the GBA. Any engine that masks the count to 5 bits (x86, wasm) moves the
   Armor 20 units per frame instead: a desync source for ports and some emulators' recompilers.
   Source: `notes/port-differences-4_2026-12-06.md` section 1 (branch `claude/wk-diff4`).
@@ -797,9 +797,9 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   vertical extent at `sp+0xA`. The ROM makes no assignment to that
   halfword. Collision processing uses the signed vertical extent in its
   overlap test. The stack value and its hit outcome have not been measured.
-* **Reachable.** `Dog_UpdateTrailAttack` sets the wide-box flag. On each
+* **Reachable.** `Dog_UpdateBreathAttack` sets the wide-box flag. On each
   update, `Dog_FinishFrame` rebuilds the bounds. The trail attack schedules
-  `SceneActorAnimation_RefreshTimedAttackCollider`, which refreshes the
+  `Dog_UpdateBreathBlast`, which refreshes the
   wide collider on animation ticks 13 through 23. The ordinary
   `white-forest-axe-defeat` replay covers both trail controls.
 * **Port and potential.** The vertical extent can affect whether the trail
@@ -807,7 +807,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   inherited GBA value explicitly under `UBFIX` once the relevant stack
   states have been measured. No exploit is known.
 
-### I4. `ActorPhase_UpdateTimedFlicker` (080F7868) and `ActorPhase_UpdateReverseFlicker` (080F815C): Axe flicker reads an unset local flag
+### I4. `Axe_UpdateTwinAppear` (080F7868) and `Axe_UpdateTwinFlash` (080F815C): Axe flicker reads an unset local flag
 
 * **Code.** In `src/monsters/axe/axe_contact.c` and
   `src/monsters/axe/actor_phase.c`, each update passes the address of
@@ -821,7 +821,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   loads the unset word at 080FC4C0 before writing the toggle. The initial
   stack bit has not been measured.
 * **Reachable.** The normal `pilot-axe-3998-fight` replay reaches the
-  forward control and its timer. `SceneActor_AdvanceOffsetApproach`
+  forward control and its timer. `Axe_UpdateTwinSplit`
   installs the forward control with elapsed frame zero. The reverse
   controller is also installed by Axe attack exits, though its execution
   was not verified in a normal replay.
@@ -899,7 +899,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   tick 23000 (its natural call chain otherwise: Spider update, behavior dispatch,
   `SceneActorReaction_UpdateRouteRecovery`), a probe at `SceneActorAttachment_ReplaceResponseSlot`
   +0x10E (the loads of the two locals for `ActorAttachment_CreateSpriteSlot`) read y = 0xAC and
-  z = 0x080A4689, a return address into `SceneActorPlacement_BeginNearbyPlayerContact`; the other
+  z = 0x080A4689, a return address into `Spider_WatchForNearbyPlayer`; the other
   Spider in a second run read y = 0x60, same z. The slot is created (0x02010680). With the category
   byte (+0x98) poked to 4 for the same frame the probe reads the Ghoul's 0x190 and 0x140. The
   listed categories in ordinary replays: the `pilot-axe-3998-fight`, `pilot-white-forest-ghoul` and
@@ -994,17 +994,17 @@ bit and returns 1 on both branches, so a power failure is not reported either.
 `Clock_WaitCycles`. The lock argument is **inferred** from the code. Source:
 `notes/port-differences-6_2026-12-06.md`.
 
-### D6. `Armor_UpdateAlignedStrikeDecision` (08189D04): three Armor kinds nothing creates
+### D6. `Armor_DecideBlackKnightUnused` (08189D04): three Armor kinds nothing creates
 
 The Armor (`Armor_Create`, registry key E043) picks its decision function from the 16-entry
 kind table at 0824F0CC by the kind byte `+0xB38`, which `Armor_InitFromScript` reads from
 script keyword `t` and nothing writes afterwards. The thirteen script procedures that spawn an
 Armor (1628 to 1639 and 7698; `tools/assets/actors.py`) pass the constant kinds 0 to 9, 11, 12
-and 13 only, so kind 10 (`Armor_UpdateAlignedStrikeDecision`), kind 14
-(`Armor_UpdatePrimaryBehaviorByInverseFlag`, 08189CAC) and kind 15
-(`Armor_UpdateSecondaryBehaviorByInverseFlag`, 08189CD8) never run, along with the kind-10,
+and 13 only, so kind 10 (`Armor_DecideBlackKnightUnused`), kind 14
+(`Armor_DecideDualReversed`, 08189CAC) and kind 15
+(`Armor_DecideDualPlusReversed`, 08189CD8) never run, along with the kind-10,
 14 and 15 branches elsewhere (`Armor_ReceiveColliderContact`'s element table,
-`Armor_InitParts`, the kind-14 white fade in `Armor_UpdateTimedAttackMode`). Kinds 3, 5, 7, 9
+`Armor_InitParts`, the kind-14 white fade in `Armor_DecideFrost`). Kinds 3, 5, 7, 9
 and 13 are the odd-loop variants (`proc_7699`: `gs[0x59e]` odd and `gs[0x5ac] != 8`), so they
 are reachable. **Inferred** from the script image and the C; not a reviewed dead-code group
 because the three functions are live entries of a table whose other entries run.
@@ -1432,7 +1432,7 @@ Shipped scripts do not write these slots. **Reachability** inferred from the
 state and mask writers. A port can leave the entry in place as an inactive-slot
 sentinel.
 
-### D33. `Vorn_UpdateAnimationRetries` (080AFBF4): the delayed animation never retries
+### D33. `Vorn_UpdateRestAnimation` (080AFBF4): the delayed animation never retries
 
 * **Code.** In `src/monsters/vorn/vorn_think.c`, the phase starts an animation
   and sets the retry counter at context offset 0x696 to zero. Completion
@@ -1468,7 +1468,7 @@ sentinel.
 * **Port and potential.** Preserve the immediate success when sharing a cell
   and the ordinary fallback on a failed scan. No exploit is known.
 
-### D35. `SceneActorTarget_FindNearbyPlayer` (080EC024) and `SceneActor_FindNearbyPlayerTarget` (080F0840): two player scans stop after slot zero
+### D35. `Octopus_FindNearbyPlayer` (080EC024) and `Ivy_FindNearestPlayer` (080F0840): two player scans stop after slot zero
 
 * **Code.** In `src/monsters/octopus.c` and `src/monsters/ivy/ivy.c`, the
   capture target search increments the player pointer and decrements a
@@ -1491,7 +1491,7 @@ sentinel.
 * **Port and potential.** Preserve selection from slot zero. There is no
   single-player effect; the link effect is unknown.
 
-### D36. `ActorPhase_UpdateAcceleratingTrail` (080F8010) and `Axe_UpdateDamageSpin` (080F9974): the trail's rotation cue never plays
+### D36. `Axe_UpdateTwinSpinAway` (080F8010) and `Axe_UpdateDamageSpin` (080F9974): the trail's rotation cue never plays
 
 * **Code.** In `src/monsters/axe/actor_phase.c` and
   `src/monsters/axe/axe.c`, the trail subtracts an unsigned byte speed
@@ -1627,7 +1627,7 @@ nonzero; the kind is read only there. The only `command 1E98` (procedure 1090, s
 from it and the completed branch. **Verified** by group "hit switch bobbing" (data check
 `hit_switch_static`; ledger 17, proposed by play20).
 
-### D44. `Armor_UpdateAlignedStrikeDecision` (08189D04) and two more: Armor kinds 10, 14 and 15 are unused
+### D44. `Armor_DecideBlackKnightUnused` (08189D04) and two more: Armor kinds 10, 14 and 15 are unused
 
 The same finding as D6 (kept there with the kinds' other branches); this entry records its
 verification as a dead group.
@@ -1637,8 +1637,8 @@ verification as a dead group.
 `Armor_Create` calls, which only `chara E043`'s registry row creates. The 13 E043 spawns (procedures
 1628-1639, 7698) pass constant `-t` 0-9, 11, 12 and 13; no procedure passes it as an argument. The
 other store at +0xB38 in the code (`ScriptActor_SetActionFlagsFromScript`) writes a `struct Player`.
-So entries 10 (`Armor_UpdateAlignedStrikeDecision`), 14 (`Armor_UpdatePrimaryBehaviorByInverseFlag`)
-and 15 (`Armor_UpdateSecondaryBehaviorByInverseFlag`) never run. **Verified** by group "armor kinds
+So entries 10 (`Armor_DecideBlackKnightUnused`), 14 (`Armor_DecideDualReversed`)
+and 15 (`Armor_DecideDualPlusReversed`) never run. **Verified** by group "armor kinds
 10, 14 and 15" (data check `armor_kinds`; ledger 22, proposed by play29).
 
 ### D45. `Nidhoggr_UpdateRetreat` (08196674): Nidhoggr behavior 7 is unused
@@ -1860,7 +1860,7 @@ nothing happens.
   initializer), the dead `SetParameter(slot->index)` above (slot indices 0-7) and
   `ClearUnusedParameters(-1)`; no script value reaches it. `TetherActor_UpdateFollowingState`
   itself runs (state table entry); only its `parameter >= 0` branch is dead. The spider's
-  `SceneActorPlacement_UpdateTetherTimer` reads the same parameter with `!= -1`, which supports
+  `Spider_UpdateCoffinTimer` reads the same parameter with `!= -1`, which supports
   `== -1` as the intended test here.
 
 ### L11. `Bee_BuildMovementCurve` (0809345C) and `Ghost_BuildMovementCurve` (08098344): the Z tangent also offsets X
@@ -1933,7 +1933,7 @@ nothing happens.
   has the current waypoint's x and z, `continue` advances the loop index and
   skips the pointer advance. Every remaining iteration tests that same point.
 * **GBA (verified).** In the power-on `pilot-continuous` replay, a probe on
-  harness frame 396,570 saw `Spider_ApproachRouteProbe` call the scan at
+  harness frame 396,570 saw `Spider_UpdateRetreat` call the scan at
   position (2919, 2416). All five iterations checked waypoint 0 at
   (2944, 2432) and got a dot product of −266. At 080A4896, the equality
   branch bypasses the pointer step at 080A48A8. The scan then called
@@ -1958,7 +1958,7 @@ nothing happens.
   the scan stalls. The wrong waypoint can change the Spider's movement.
   No exploit is known.
 
-### L14. `Golem_UpdateChargeWindup` (080C6F58): charge dust moves along a fixed diagonal
+### L14. `Golem_UpdateDashWindup` (080C6F58): charge dust moves along a fixed diagonal
 
 * **Code.** In `src/monsters/golem/golem_main.c`, the charge windup draws a
   random heading for its dust burst. Both horizontal components use the
@@ -1969,14 +1969,14 @@ nothing happens.
   truncation toward zero. The burst call at 080C71B6 receives that vector
   and a separate horizontal spread of 48 on each axis.
 * **Reachable.** The ordinary `pilot-continuous` replay covers the windup.
-  `Golem_ChargeOrApproach` installs this control with frame counter zero,
+  `Golem_DashOrRoll` installs this control with frame counter zero,
   and the burst emits on frame zero and every fourth frame thereafter.
   The component error affects the dust. The Golem's movement uses its
   own charge state.
 * **Port and potential.** Preserve the equal nominal components and both
   random draws for faithful visuals and replay timing. No exploit is known.
 
-### L15. `SceneActorControl_SelectBehaviorByTargetAngle` (080B6BA8): a compass bearing sets the attack cone
+### L15. `Skeleton_SelectAttackByTargetAngle` (080B6BA8): a compass bearing sets the attack cone
 
 * **Code.** In `src/monsters/skeleton/skeleton_main.c`, the attack selector
   takes the shortest absolute angle between facing and the target. It
@@ -1992,7 +1992,7 @@ nothing happens.
   reached the basic Skeleton check on frame 208,073 with difference 6
   and bearing 16. A bearing of zero rules out the attack checks even
   at zero difference.
-* **Reachable.** Yes. `SceneActorReaction_UpdateGate` can invoke the
+* **Reachable.** Yes. `Skeleton_UpdateReactionGate` can invoke the
   selector during ordinary pursuit. The replay shows the compass
   comparison rejecting differences within the basic Skeleton's 24-unit
   angle limit. The attack checks also depend on range and cooldown.

@@ -12,7 +12,7 @@ void CentipedeBody_UpdateSegmentPositions(struct ChaseActor *actor, struct Conta
     }
     body->trailDelay = 12;
     Centipede_SetSegmentPosition(body, body->segmentCount - 1,
-                                 &body->segments[body->segmentCount >> 1].position);
-    Centipede_SetSegmentPosition(body, body->segmentCount >> 1, &body->segments[0].position);
+                                 &body->segments[body->segmentCount >> 1].sprite.position);
+    Centipede_SetSegmentPosition(body, body->segmentCount >> 1, &body->segments[0].sprite.position);
     Centipede_SetSegmentPosition(body, 0, pos);
 }

@@ -1,6 +1,6 @@
 // The toggle crate runs GCL 3927 and pauses the two fire indicators. The
 // Muspell heads can still animate, so give their corridor a wide berth.
-// Lun_HandlePlayerContact applies status near its high chase position.
+// Lun_TryLatchOnPlayer applies status near its high chase position.
 // The chase rotates outside its route and keeps up with straight walking.
 // Cross behind the nearest Lun and use the shoulder around each bend.
 const outbound = [

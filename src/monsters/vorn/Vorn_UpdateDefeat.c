@@ -12,7 +12,7 @@
 
 void SceneActorAttachment_ReplaceResponseSlot(void *, u32, u32, u32);
 void SceneActorEffects_AdvanceSteps(void *, s32);
-void SceneActor_CallContextScriptB(struct RoomActor *actor);
+void Vorn_CallDropScript(struct RoomActor *actor);
 void Vorn_SendMessage(struct ChaseActor *actor);
 void SceneActorPlacement_PlayCategoryEventSound(struct ChaseActor *actor);
 
@@ -44,7 +44,7 @@ void Vorn_UpdateDefeat(struct ChaseActor *actor)
     actor->base.stepDone = 1;
     if (!SceneActorTurn_ActorFlags(actor, 0x400)) {
         u8 category;
-        SceneActor_CallContextScriptB(&actor->base);
+        Vorn_CallDropScript(&actor->base);
         range.packed.x = 80;
         range.packed.y = 60;
         range.packed.z = 60;

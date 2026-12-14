@@ -932,7 +932,7 @@ def sp_field_extend(fn):
 
 
 def sp_narrow_mask(fn):
-    """E & K  ->  (u8)(E & K)  (Ghost_TurnTowardHeading and Lun_TurnTowardSavedDirection:
+    """E & K  ->  (u8)(E & K)  (Ghost_TurnTowardHeading and Lun_TurnTowardNextDirection:
     `s32 current = (u8)(((dir + 0x70) >> 5) & 7)`). The narrowed AND is done in QImode, so its
     constant K is a QImode register, and cse shares a constant only within one mode: a later int
     `& K` loads K again instead of reusing it, as the ROM does. Sound: E & K fits the narrow type."""
@@ -1403,7 +1403,7 @@ def sp_symbol_literal(fn):
 
 def sp_outline_store(fn):
     """L op= E / L = E  ->  H(&L, E) with static inline void H(T *a, u32 v) { *a op= v; }  (the
-    helpers of Player_UpdateStatusVisuals, SceneActorControl_UpdateEntryWait, SceneHud_InitFromScript:
+    helpers of Player_UpdateStatusVisuals, Spider_WaitForNavigateTurn, SceneHud_InitFromScript:
     an inline helper's arguments are evaluated before its body, so the address comes first)."""
     ops = ("=", "|=", "&=", "+=", "-=", "^=")
     pred = lambda n, p, s: (isinstance(n, ca.Assignment) and n.op in ops and isinstance(p, ca.Compound)

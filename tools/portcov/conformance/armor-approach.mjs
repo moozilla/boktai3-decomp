@@ -6,8 +6,8 @@ import { compare, loadMovie, playPort, playRom, verifySamples } from './movie.mj
 
 const PROBES = [
   ['init', 0x0818c0bc], // Armor_InitFromScript
-  ['action6', 0x081854dc], // Armor_UpdateFacingAction6
-  ['action9', 0x08185560], // Armor_UpdateFacingAction9
+  ['action6', 0x081854dc], // Armor_BehaviorFaceAndSwing
+  ['action9', 0x08185560], // Armor_BehaviorFaceAndSlam
 ];
 const PLAYER_LIFE = [[0x424, 2, 0x02000580]];
 

@@ -44,7 +44,7 @@ struct ArmorTargetPosition {
 };
 
 // Tentative field meanings: armor pursuit and close-range attack decisions.
-void Armor_UpdateFacingDecision(struct ArmorFacingActor *actor)
+void Armor_DecideFrostPlus(struct ArmorFacingActor *actor)
 {
     struct ArmorTargetPosition *player;
     s32 playerX, playerZ, actorX, actorZ;
@@ -69,8 +69,10 @@ void Armor_UpdateFacingDecision(struct ArmorFacingActor *actor)
         actor->delay--;
     }
 
-    if (actor->phase != 0xFF && actor->behavior != 2 && actor->behavior != 0x26 &&
-        actor->behavior != 0x25 && actor->behavior != 0x27) {
+    if (actor->phase != 0xFF && actor->behavior != ARMOR_BEHAVIOR_APPROACH &&
+        actor->behavior != ARMOR_BEHAVIOR_APPROACH_TRAIL &&
+        actor->behavior != ARMOR_BEHAVIOR_AXIS_CHASE &&
+        actor->behavior != ARMOR_BEHAVIOR_AXIS_CHASE_FAST) {
         return;
     }
 
@@ -78,19 +80,19 @@ void Armor_UpdateFacingDecision(struct ArmorFacingActor *actor)
     ARMOR_GET_RELATIVE_GRID(deltaX, deltaZ, absX, absZ, playerX = player->x, actorX = actor->x,
                             playerZ = player->z, actorZ = actor->z);
 
-    if (actor->flags & 1) {
+    if (actor->flags & ARMOR_FLAG_ARMORED) {
         switch (actor->decision) {
             case 0:
                 if (absX + absZ <= 4) {
                     if (actor->boost)
-                        ActorController_SetBehavior(actor, 0x27);
+                        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_AXIS_CHASE_FAST);
                     else
-                        ActorController_SetBehavior(actor, 0x25);
+                        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_AXIS_CHASE);
                     actor->decision = 1;
                     actor->timer = 0x168;
                 } else {
                     if (actor->boost != 0) {
-                        ActorController_SetBehavior(actor, 0x26);
+                        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_APPROACH_TRAIL);
                         return;
                     }
                     if (actor->delay <= 0)
@@ -99,8 +101,8 @@ void Armor_UpdateFacingDecision(struct ArmorFacingActor *actor)
                 }
                 return;
             case 1:
-                if (actor->behavior == 3) {
-                    ActorController_SetBehavior(actor, 0x1e);
+                if (actor->behavior == ARMOR_BEHAVIOR_FACE_AND_SWING) {
+                    ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_RETREAT);
                     return;
                 }
 
@@ -112,25 +114,25 @@ void Armor_UpdateFacingDecision(struct ArmorFacingActor *actor)
                     if (actor->facing == dir) {
                         s32 total = absX + absZ;
                         if (total > 5) {
-                            ActorController_SetBehavior(actor, 9);
+                            ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_SCRIPTED_ATTACK);
                             actor->decision = 0;
                             return;
                         }
                         if (total <= 1) {
-                            ActorController_SetBehavior(actor, 3);
+                            ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_SWING);
                             return;
                         }
                     }
                     if (actor->timer <= 0 && (deltaX == 0 || deltaZ == 0)) {
                         if (actor->boost != 0) {
-                            ActorController_SetBehavior(actor, 0x24);
+                            ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_RUN_AND_SLIDE);
                         } else {
-                            ActorController_SetBehavior(actor, 0x18);
+                            ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_RUN);
                         }
                         actor->timer = 0x168;
                     } else {
                         if (actor->boost != 0) {
-                            ActorController_SetBehavior(actor, 0x27);
+                            ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_AXIS_CHASE_FAST);
                             return;
                         }
                         if (actor->delay <= 0)
@@ -140,22 +142,23 @@ void Armor_UpdateFacingDecision(struct ArmorFacingActor *actor)
                 }
                 return;
             case 2:
-                ActorController_SetBehavior(actor, 3);
+                ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_SWING);
                 actor->decision = 1;
                 actor->timer = 0x168;
                 return;
             case 3:
-                if ((u8)(actor->behavior - 10) > 1 && actor->behavior != 0xd) {
-                    ActorController_SetBehavior(actor, 0xb);
+                if ((u8)(actor->behavior - 10) > 1 &&
+                    actor->behavior != ARMOR_BEHAVIOR_GUARD_BLOCK) {
+                    ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_GUARD_HOLD);
                     return;
                 }
                 if (actor->timer <= 0) {
-                    ActorController_SetBehavior(actor, 0xc);
+                    ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_GUARD_SILENT);
                     actor->decision = 0;
                     actor->accumulated = 0;
                 } else {
                     if (actor->boost != 0) {
-                        ActorController_SetBehavior(actor, 0xc);
+                        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_GUARD_SILENT);
                         actor->decision = 0;
                         actor->accumulated = 0;
                     }
@@ -163,13 +166,13 @@ void Armor_UpdateFacingDecision(struct ArmorFacingActor *actor)
                 return;
             case 4:
                 if (actor->timer <= 0) {
-                    ActorController_SetBehavior(actor, 2);
+                    ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_APPROACH);
                     actor->decision = 0;
                     actor->boost = 0;
                     actor->contacts = 0;
                     return;
                 } else {
-                    ActorController_SetBehavior(actor, 0x1d);
+                    ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_STOP);
                     return;
                 }
         }
@@ -177,31 +180,31 @@ void Armor_UpdateFacingDecision(struct ArmorFacingActor *actor)
     }
 
     if (actor->type == 0xF) {
-        ActorController_SetBehavior(actor, 0x29);
+        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FORM_CHANGE);
         return;
     }
     switch (actor->decision) {
         case 0:
             if (absX + absZ <= 4) {
                 if (actor->boost)
-                    ActorController_SetBehavior(actor, 0x27);
+                    ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_AXIS_CHASE_FAST);
                 else
-                    ActorController_SetBehavior(actor, 0x25);
+                    ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_AXIS_CHASE);
                 actor->decision = 1;
                 actor->timer = 0x168;
             } else {
                 if (actor->boost == 0 && actor->delay > 0)
                     goto idle;
             approach:
-                ActorController_SetBehavior(actor, 0x26);
+                ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_APPROACH_TRAIL);
                 return;
             idle:
-                ActorController_SetBehavior(actor, 2);
+                ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_APPROACH);
             }
             return;
         case 1:
-            if (actor->behavior == 3) {
-                ActorController_SetBehavior(actor, 0x1e);
+            if (actor->behavior == ARMOR_BEHAVIOR_FACE_AND_SWING) {
+                ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_RETREAT);
                 return;
             }
 
@@ -212,47 +215,47 @@ void Armor_UpdateFacingDecision(struct ArmorFacingActor *actor)
                 if (actor->facing == dir) {
                     s32 total = absX + absZ;
                     if (total > 5) {
-                        ActorController_SetBehavior(actor, 9);
+                        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_SCRIPTED_ATTACK);
                         actor->decision = 0;
                         return;
                     }
                     if (total <= 1) {
-                        ActorController_SetBehavior(actor, 3);
+                        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_SWING);
                         return;
                     }
                 }
                 if (actor->timer <= 0 && (deltaX == 0 || deltaZ == 0)) {
                     if (actor->boost != 0) {
-                        ActorController_SetBehavior(actor, 0x24);
+                        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_RUN_AND_SLIDE);
                     } else {
-                        ActorController_SetBehavior(actor, 0x18);
+                        ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_RUN);
                     }
                     actor->timer = 0x168;
                 } else {
                     if (actor->boost == 0 && actor->delay > 0)
                         goto hold;
                 close:
-                    ActorController_SetBehavior(actor, 0x27);
+                    ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_AXIS_CHASE_FAST);
                     return;
                 hold:
-                    ActorController_SetBehavior(actor, 0x25);
+                    ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_AXIS_CHASE);
                 }
             }
             return;
         case 2:
-            ActorController_SetBehavior(actor, 3);
+            ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_FACE_AND_SWING);
             actor->decision = 1;
             actor->timer = 0x168;
             return;
         case 4:
             if (actor->timer <= 0) {
-                ActorController_SetBehavior(actor, 2);
+                ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_APPROACH);
                 actor->decision = 0;
                 actor->boost = 0;
                 actor->contacts = 0;
                 return;
             } else {
-                ActorController_SetBehavior(actor, 0x1d);
+                ActorController_SetBehavior(actor, ARMOR_BEHAVIOR_STOP);
                 return;
             }
     }

@@ -13,7 +13,7 @@ import { waitForField } from '../tactics/white-forest-merchant.mjs';
 //   PlayerGrab_Hit: mode 0 on the bite, so SceneActorReaction_SetMotionMode installs
 //   group->heldControl (the default SceneActorReaction_BeginReactionSound, sound 459 for
 //   category 25); mode 1 on the release installs group->releaseControl
-//   (Vorn_ResumeReactionRoute, which asks Vorn_HasActiveResponse).
+//   (Vorn_ResumeReactionRoute, which asks Vorn_HasStolenItem).
 // No sword hit or gun shot reaches SetMotionMode. In bank 0029 (before Sabata) Select+L never
 // leaves ability 0, so Dark Trance is not available there.
 // Reviewed: the Vorn's room-actor row before the bites and at the close.

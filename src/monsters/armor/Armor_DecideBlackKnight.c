@@ -1,3 +1,4 @@
+#include "monsters/armor/armor_ai.h"
 #include "global.h"
 #include "monsters/armor/armor_part_queue.h"
 #include "system/game_state/game_state.h"
@@ -47,7 +48,7 @@ static inline u8 Armor_FacingValue(struct ArmorDecisionActor *actor)
 }
 
 // Selects axis attacks and recovery behavior while updating the current mode timers.
-void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
+void Armor_DecideBlackKnight(struct ArmorDecisionActor *p)
 {
     s32 playerX, actorX, playerZ;
     s32 dx, dz, absX, absZ, distance, direction;
@@ -67,14 +68,14 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
         if ((s16)p->collisionCooldown > 0)
             goto setCollision;
     }
-    if (p->flags & 1)
-        ContactCollider_ClearFlags(&p->collision, 4);
+    if (p->flags & ARMOR_FLAG_ARMORED)
+        ContactCollider_ClearFlags(&p->collision, CONTACT_COLLIDER_DISABLED);
     else {
     setCollision:
         Armor_SetCollision(&p->collision);
     }
     if ((s16)--p->modeTimer <= 0) {
-        u32 flag = p->flags & 1;
+        u32 flag = p->flags & ARMOR_FLAG_ARMORED;
         if (flag) {
             p->fastMode = !p->fastMode;
             p->modeTimer = 300;
@@ -82,12 +83,14 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
             p->modeTimer = flag;
     }
     {
-        u32 flag = p->flags & 1;
+        u32 flag = p->flags & ARMOR_FLAG_ARMORED;
         if (!flag)
             p->fastMode = flag;
     }
-    if (p->phase != 255 && p->behavior != 19 && p->behavior != 33 && p->behavior != 32 &&
-        p->behavior != 34 && p->behavior != 2 && p->behavior != 37)
+    if (p->phase != 255 && p->behavior != ARMOR_BEHAVIOR_APPROACH_FAST &&
+        p->behavior != ARMOR_BEHAVIOR_APPROACH_FASTER &&
+        p->behavior != ARMOR_BEHAVIOR_CIRCLE_FAST && p->behavior != ARMOR_BEHAVIOR_CIRCLE_FASTER &&
+        p->behavior != ARMOR_BEHAVIOR_APPROACH && p->behavior != ARMOR_BEHAVIOR_AXIS_CHASE)
         return;
     playerX = gGameState->positionX;
     actorX = p->body.position.x;
@@ -100,42 +103,42 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
     absZ = dz;
     ARMOR_ABSOLUTE_COMPONENT(absX, dx);
     ARMOR_ABSOLUTE_COMPONENT(absZ, dz);
-    mode = p->flags & 1;
+    mode = p->flags & ARMOR_FLAG_ARMORED;
     if (mode) {
         switch (p->decision) {
             case 0:
                 if (absX + absZ <= 3) {
                     if (p->fastMode)
-                        ActorController_SetBehavior(p, 34);
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_CIRCLE_FASTER);
                     else
-                        ActorController_SetBehavior(p, 32);
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_CIRCLE_FAST);
                     p->decision = 1;
                     p->attackCooldown = 180;
                 } else if (Armor_IsSequenceIncomplete(&p->sequence))
-                    ActorController_SetBehavior(p, 8);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_LAUNCH_PARTS);
                 else if (p->fastMode)
-                    ActorController_SetBehavior(p, 33);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_APPROACH_FASTER);
                 else
-                    ActorController_SetBehavior(p, 19);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_APPROACH_FAST);
                 break;
             case 1:
-                if (p->behavior == 3) {
-                    ActorController_SetBehavior(p, 30);
+                if (p->behavior == ARMOR_BEHAVIOR_FACE_AND_SWING) {
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_RETREAT);
                     break;
                 }
                 distance = absX + absZ;
                 if (distance > 4) {
                     if (p->fastMode)
-                        ActorController_SetBehavior(p, 33);
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_APPROACH_FASTER);
                     else
-                        ActorController_SetBehavior(p, 19);
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_APPROACH_FAST);
                     p->decision = 0;
                     break;
                 }
                 direction = Math_Atan2(playerX - actorX, playerZ - p->body.position.z);
                 direction = (direction + 32) & 192;
                 if (Armor_FacingValue(p) == direction && distance <= 1) {
-                    ActorController_SetBehavior(p, 3);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SWING);
                     break;
                 }
                 if ((s16)p->attackCooldown <= 0) {
@@ -150,29 +153,29 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
                     alignedX:
                         if (Armor_NextRandom() & 4) {
                         spin:
-                            ActorController_SetBehavior(p, 36);
+                            ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_RUN_AND_SLIDE);
                         } else {
                         swing:
-                            ActorController_SetBehavior(p, 24);
+                            ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_RUN);
                         }
                         break;
                     }
                 }
             approach:
                 if (p->fastMode)
-                    ActorController_SetBehavior(p, 34);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_CIRCLE_FASTER);
                 else
-                    ActorController_SetBehavior(p, 32);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_CIRCLE_FAST);
                 break;
             case 2:
-                if (p->behavior == 15) {
-                    ActorController_SetBehavior(p, 3);
+                if (p->behavior == ARMOR_BEHAVIOR_FLINCH) {
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SWING);
                     break;
                 }
                 if (p->fastMode)
-                    ActorController_SetBehavior(p, 34);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_CIRCLE_FASTER);
                 else
-                    ActorController_SetBehavior(p, 32);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_CIRCLE_FAST);
                 p->decision = 1;
                 p->attackCooldown = 180;
                 break;
@@ -181,15 +184,15 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
         switch (p->decision) {
             case 0:
                 if (absX + absZ <= 4) {
-                    ActorController_SetBehavior(p, 37);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_AXIS_CHASE);
                     p->decision = 1;
                     p->attackCooldown = 360;
                 } else
-                    ActorController_SetBehavior(p, 2);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_APPROACH);
                 break;
             case 1:
-                if (p->behavior == 3) {
-                    ActorController_SetBehavior(p, 30);
+                if (p->behavior == ARMOR_BEHAVIOR_FACE_AND_SWING) {
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_RETREAT);
                     break;
                 }
                 direction = Math_Atan2(playerX - actorX, playerZ - p->body.position.z);
@@ -197,31 +200,31 @@ void Armor_UpdateModeAttackDecision(struct ArmorDecisionActor *p)
                 if (Armor_FacingValue(p) == direction) {
                     s32 alignedDistance = absX + absZ;
                     if (alignedDistance > 5) {
-                        ActorController_SetBehavior(p, 7);
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_PROJECTILE_PAIR);
                         p->decision = mode;
                         break;
                     }
                     if (alignedDistance <= 1) {
-                        ActorController_SetBehavior(p, 3);
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SWING);
                         break;
                     }
                 }
                 if ((s16)p->attackCooldown > 0) {
-                    ActorController_SetBehavior(p, 37);
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_AXIS_CHASE);
                     break;
                 }
                 if (dx) {
                     if (dz)
                         goto axisApproach;
                 }
-                ActorController_SetBehavior(p, 36);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_RUN_AND_SLIDE);
                 p->attackCooldown = 360;
                 break;
             axisApproach:
-                ActorController_SetBehavior(p, 37);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_AXIS_CHASE);
                 break;
             case 2:
-                ActorController_SetBehavior(p, 3);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SWING);
                 p->decision = 1;
                 p->attackCooldown = 360;
                 break;

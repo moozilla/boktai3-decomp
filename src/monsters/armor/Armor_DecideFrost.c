@@ -44,7 +44,7 @@ struct ArmorTarget {
 };
 
 // confidence=low: switches timed armor attack modes and selects aligned attacks.
-void Armor_UpdateTimedAttackMode(void *arg0)
+void Armor_DecideFrost(void *arg0)
 {
     struct ArmorTimedActor *a = arg0;
     s32 targetX, targetZ, actorX, actorZ;
@@ -72,8 +72,9 @@ void Armor_UpdateTimedAttackMode(void *arg0)
         a->secondaryCooldown--;
     }
 
-    if (a->phase != 0xFF && a->behavior != 2 && a->behavior != 0x26 && a->behavior != 0x25 &&
-        a->behavior != 0x27) {
+    if (a->phase != 0xFF && a->behavior != ARMOR_BEHAVIOR_APPROACH &&
+        a->behavior != ARMOR_BEHAVIOR_APPROACH_TRAIL && a->behavior != ARMOR_BEHAVIOR_AXIS_CHASE &&
+        a->behavior != ARMOR_BEHAVIOR_AXIS_CHASE_FAST) {
         return;
     }
 
@@ -81,32 +82,32 @@ void Armor_UpdateTimedAttackMode(void *arg0)
                             targetX = ((struct ArmorTarget *)gGameState)->x, actorX = a->x,
                             targetZ = ((struct ArmorTarget *)gGameState)->z, actorZ = a->z);
 
-    if (a->flags & 1) {
+    if (a->flags & ARMOR_FLAG_ARMORED) {
         switch (a->decision) {
             case 0:
                 if (absoluteX + absZ <= 4) {
                     if (a->fastMode)
-                        ActorController_SetBehavior(a, 0x27);
+                        ActorController_SetBehavior(a, ARMOR_BEHAVIOR_AXIS_CHASE_FAST);
                     else
-                        ActorController_SetBehavior(a, 0x25);
+                        ActorController_SetBehavior(a, ARMOR_BEHAVIOR_AXIS_CHASE);
                     a->decision = 1;
                     a->attackCooldown = 0x168;
                 } else if (a->fastMode || a->secondaryCooldown <= 0)
-                    ActorController_SetBehavior(a, 0x26);
+                    ActorController_SetBehavior(a, ARMOR_BEHAVIOR_APPROACH_TRAIL);
                 else
-                    ActorController_SetBehavior(a, 2);
+                    ActorController_SetBehavior(a, ARMOR_BEHAVIOR_APPROACH);
                 return;
             case 1:
-                if (a->behavior == 3) {
-                    ActorController_SetBehavior(a, 0x1e);
+                if (a->behavior == ARMOR_BEHAVIOR_FACE_AND_SWING) {
+                    ActorController_SetBehavior(a, ARMOR_BEHAVIOR_RETREAT);
                     return;
                 }
                 total = absoluteX + absZ;
                 if (total > 5) {
                     if (a->fastMode || a->secondaryCooldown <= 0)
-                        ActorController_SetBehavior(a, 0x26);
+                        ActorController_SetBehavior(a, ARMOR_BEHAVIOR_APPROACH_TRAIL);
                     else
-                        ActorController_SetBehavior(a, 2);
+                        ActorController_SetBehavior(a, ARMOR_BEHAVIOR_APPROACH);
                     a->decision = 0;
                     return;
                 }
@@ -114,38 +115,38 @@ void Armor_UpdateTimedAttackMode(void *arg0)
                 dir = Math_Atan2(target->x - a->x, target->z - a->z);
                 dir = (dir + 0x20) & 0xC0;
                 if (a->facing == dir && total <= 1) {
-                    ActorController_SetBehavior(a, 3);
+                    ActorController_SetBehavior(a, ARMOR_BEHAVIOR_FACE_AND_SWING);
                     return;
                 }
                 if (a->attackCooldown <= 0 && (gridX == 0 || gridZ == 0)) {
                     if (a->fastMode) {
-                        ActorController_SetBehavior(a, 0x24);
+                        ActorController_SetBehavior(a, ARMOR_BEHAVIOR_FACE_RUN_AND_SLIDE);
                     } else {
-                        ActorController_SetBehavior(a, 0x18);
+                        ActorController_SetBehavior(a, ARMOR_BEHAVIOR_FACE_AND_RUN);
                     }
                     a->attackCooldown = 0x168;
                 } else if (a->fastMode || a->secondaryCooldown <= 0)
-                    ActorController_SetBehavior(a, 0x27);
+                    ActorController_SetBehavior(a, ARMOR_BEHAVIOR_AXIS_CHASE_FAST);
                 else
-                    ActorController_SetBehavior(a, 0x25);
+                    ActorController_SetBehavior(a, ARMOR_BEHAVIOR_AXIS_CHASE);
                 return;
             case 2:
-                ActorController_SetBehavior(a, 3);
+                ActorController_SetBehavior(a, ARMOR_BEHAVIOR_FACE_AND_SWING);
                 a->decision = 1;
                 a->attackCooldown = 0x168;
                 return;
             case 3:
-                if ((u8)(a->behavior - 10) > 1 && a->behavior != 0xd) {
-                    ActorController_SetBehavior(a, 0xb);
+                if ((u8)(a->behavior - 10) > 1 && a->behavior != ARMOR_BEHAVIOR_GUARD_BLOCK) {
+                    ActorController_SetBehavior(a, ARMOR_BEHAVIOR_GUARD_HOLD);
                     return;
                 }
                 if (a->attackCooldown <= 0) {
-                    ActorController_SetBehavior(a, 0xc);
+                    ActorController_SetBehavior(a, ARMOR_BEHAVIOR_GUARD_SILENT);
                     a->decision = 0;
                     a->collisionCooldown = 0;
                 } else {
                     if (a->fastMode) {
-                        ActorController_SetBehavior(a, 0xc);
+                        ActorController_SetBehavior(a, ARMOR_BEHAVIOR_GUARD_SILENT);
                         a->decision = 0;
                         a->collisionCooldown = 0;
                     }
@@ -153,13 +154,13 @@ void Armor_UpdateTimedAttackMode(void *arg0)
                 return;
             case 4:
                 if (a->attackCooldown <= 0) {
-                    ActorController_SetBehavior(a, 2);
+                    ActorController_SetBehavior(a, ARMOR_BEHAVIOR_APPROACH);
                     a->decision = 0;
                     a->fastMode = 0;
                     a->modeTimer = 0;
                     return;
                 } else {
-                    ActorController_SetBehavior(a, 0x1d);
+                    ActorController_SetBehavior(a, ARMOR_BEHAVIOR_STOP);
                     return;
                 }
         }
@@ -167,7 +168,7 @@ void Armor_UpdateTimedAttackMode(void *arg0)
     }
 
     if (a->type == 0xE) {
-        ActorController_SetBehavior(a, 0x29);
+        ActorController_SetBehavior(a, ARMOR_BEHAVIOR_FORM_CHANGE);
         return;
     }
     decision = &a->decision;
@@ -175,62 +176,62 @@ void Armor_UpdateTimedAttackMode(void *arg0)
         case 0:
             if (absoluteX + absZ <= 4) {
                 if (a->fastMode)
-                    ActorController_SetBehavior(a, 0x27);
+                    ActorController_SetBehavior(a, ARMOR_BEHAVIOR_AXIS_CHASE_FAST);
                 else
-                    ActorController_SetBehavior(a, 0x25);
+                    ActorController_SetBehavior(a, ARMOR_BEHAVIOR_AXIS_CHASE);
                 a->decision = 1;
                 a->attackCooldown = 0x168;
             } else if (a->fastMode || a->secondaryCooldown <= 0)
-                ActorController_SetBehavior(a, 0x26);
+                ActorController_SetBehavior(a, ARMOR_BEHAVIOR_APPROACH_TRAIL);
             else
-                ActorController_SetBehavior(a, 2);
+                ActorController_SetBehavior(a, ARMOR_BEHAVIOR_APPROACH);
             return;
         case 1:
-            if (a->behavior == 3) {
-                ActorController_SetBehavior(a, 0x1e);
+            if (a->behavior == ARMOR_BEHAVIOR_FACE_AND_SWING) {
+                ActorController_SetBehavior(a, ARMOR_BEHAVIOR_RETREAT);
                 return;
             }
             total = absoluteX + absZ;
             if (total > 5) {
                 if (a->fastMode || a->secondaryCooldown <= 0)
-                    ActorController_SetBehavior(a, 0x26);
+                    ActorController_SetBehavior(a, ARMOR_BEHAVIOR_APPROACH_TRAIL);
                 else
-                    ActorController_SetBehavior(a, 2);
+                    ActorController_SetBehavior(a, ARMOR_BEHAVIOR_APPROACH);
                 a->decision = 0;
                 return;
             }
             dir = Math_Atan2(targetX - actorX, targetZ - actorZ);
             dir = (dir + 0x20) & 0xC0;
             if (a->facing == dir && total <= 1) {
-                ActorController_SetBehavior(a, 3);
+                ActorController_SetBehavior(a, ARMOR_BEHAVIOR_FACE_AND_SWING);
                 return;
             }
             if (a->attackCooldown <= 0 && (gridX == 0 || gridZ == 0)) {
                 if (a->fastMode) {
-                    ActorController_SetBehavior(a, 0x24);
+                    ActorController_SetBehavior(a, ARMOR_BEHAVIOR_FACE_RUN_AND_SLIDE);
                 } else {
-                    ActorController_SetBehavior(a, 0x18);
+                    ActorController_SetBehavior(a, ARMOR_BEHAVIOR_FACE_AND_RUN);
                 }
                 a->attackCooldown = 0x168;
             } else if (a->fastMode || a->secondaryCooldown <= 0)
-                ActorController_SetBehavior(a, 0x27);
+                ActorController_SetBehavior(a, ARMOR_BEHAVIOR_AXIS_CHASE_FAST);
             else
-                ActorController_SetBehavior(a, 0x25);
+                ActorController_SetBehavior(a, ARMOR_BEHAVIOR_AXIS_CHASE);
             return;
         case 2:
-            ActorController_SetBehavior(a, 3);
+            ActorController_SetBehavior(a, ARMOR_BEHAVIOR_FACE_AND_SWING);
             *decision = 1;
             a->attackCooldown = 0x168;
             return;
         case 4:
             if (a->attackCooldown <= 0) {
-                ActorController_SetBehavior(a, 2);
+                ActorController_SetBehavior(a, ARMOR_BEHAVIOR_APPROACH);
                 *decision = 0;
                 a->fastMode = 0;
                 a->modeTimer = 0;
                 return;
             } else {
-                ActorController_SetBehavior(a, 0x1d);
+                ActorController_SetBehavior(a, ARMOR_BEHAVIOR_STOP);
                 return;
             }
     }

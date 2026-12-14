@@ -1,3 +1,4 @@
+#include "monsters/armor/armor_ai.h"
 #include "global.h"
 #include "system/game_state/game_state.h"
 #include "scene/collision/contact_position.h"
@@ -21,7 +22,7 @@ struct ArmorSelection {
 void ActorController_SetBehavior(void *, s32), ActorController_SetBehaviorIfFinished(void *, s32);
 u32 Armor_IsNearSavedPosition(void *);
 void Armor_SaveCurrentPosition(void *);
-void Armor_SelectAlignedAttack(struct ArmorSelection *p)
+void Armor_DecideBronze(struct ArmorSelection *p)
 {
     s32 x;
     s32 y;
@@ -33,7 +34,8 @@ void Armor_SelectAlignedAttack(struct ArmorSelection *p)
     u8 *decision;
     if (p->attackCooldown > 0)
         p->attackCooldown--;
-    if (((p->phase != 255) && (p->behavior != 2)) && (p->behavior != 19))
+    if (((p->phase != 255) && (p->behavior != ARMOR_BEHAVIOR_APPROACH)) &&
+        (p->behavior != ARMOR_BEHAVIOR_APPROACH_FAST))
         return;
     x = gGameState->positionX - p->body.position.x;
     playerY = gGameState->positionY;
@@ -47,16 +49,16 @@ void Armor_SelectAlignedAttack(struct ArmorSelection *p)
     ARMOR_ABSOLUTE_COMPONENT(ax, ax);
     ARMOR_ABSOLUTE_COMPONENT(y, y);
     ARMOR_ABSOLUTE_COMPONENT(az, z);
-    if (p->flags & 1) {
+    if (p->flags & ARMOR_FLAG_ARMORED) {
         decision = &p->decision;
         switch (*decision) {
             case 0:
-                if ((u8)(p->flags & 2)) {
-                    ActorController_SetBehavior(p, 12);
+                if ((u8)(p->flags & ARMOR_FLAG_GUARDING)) {
+                    ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD_SILENT);
                     break;
                 }
                 if (y > 127) {
-                    ActorController_SetBehaviorIfFinished(p, 2);
+                    ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH);
 
                     break;
                 }
@@ -72,18 +74,18 @@ void Armor_SelectAlignedAttack(struct ArmorSelection *p)
                         goto displaced;
                 }
             near:
-                ActorController_SetBehavior(p, 3);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SWING);
 
                 goto save;
             displaced:
-                ActorController_SetBehavior(p, 4);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SLAM);
 
             save:
                 Armor_SaveCurrentPosition(p);
 
                 break;
             far:
-                ActorController_SetBehaviorIfFinished(p, 2);
+                ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH);
 
                 break;
 
@@ -95,13 +97,14 @@ void Armor_SelectAlignedAttack(struct ArmorSelection *p)
                 if (x && z)
                     *decision = 0;
                 else {
-                    if ((((u8)(p->behavior - 10)) > 1) && (p->behavior != 13))
-                        ActorController_SetBehavior(p, 10);
+                    if ((((u8)(p->behavior - 10)) > 1) &&
+                        (p->behavior != ARMOR_BEHAVIOR_GUARD_BLOCK))
+                        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_GUARD);
                 }
                 break;
         }
 
-    } else if (p->behavior == 3) {
+    } else if (p->behavior == ARMOR_BEHAVIOR_FACE_AND_SWING) {
         if (y <= 127) {
             if (!x) {
                 if ((z < 0) && (p->facing == 0xc0))
@@ -118,7 +121,7 @@ void Armor_SelectAlignedAttack(struct ArmorSelection *p)
         }
         goto approach;
     aligned:
-        ActorController_SetBehavior(p, 22);
+        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SLAM_FORWARD);
 
     } else {
         if (y > 127)
@@ -129,9 +132,9 @@ void Armor_SelectAlignedAttack(struct ArmorSelection *p)
             if (z != 0 || ax > 1)
                 goto approach;
         }
-        ActorController_SetBehavior(p, 3);
+        ActorController_SetBehavior(p, ARMOR_BEHAVIOR_FACE_AND_SWING);
         return;
     approach:
-        ActorController_SetBehaviorIfFinished(p, 2);
+        ActorController_SetBehaviorIfFinished(p, ARMOR_BEHAVIOR_APPROACH);
     }
 }

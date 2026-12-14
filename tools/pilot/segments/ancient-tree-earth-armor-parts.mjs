@@ -17,16 +17,16 @@ function* takeControl(p, ready, limit = 400) {
 
 // ancient-tree-earth-armor's take again (bank 0021, the same inputs and tactics), sampled by an
 // observer of the Armor's behavior and its three parts instead of the actor reviews. The parts'
-// rain (behavior 31, Armor_UpdateAction10Sequence) queues them (Armor_QueueFallingParts), each
+// rain (behavior 31, Armor_BehaviorDropParts) queues them (Armor_QueueFallingParts), each
 // starts its descent (Armor_InitPartDescent: update = Armor_UpdatePartDescent), lands
 // (update = Armor_UpdatePartRebound) and bounces; the defeat is the alternate death
-// (behavior 40, Armor_UpdateAlternateDeathSequence: action 0x2e, then Armor_FinalizeDefeat).
+// (behavior 40, Armor_BehaviorDefeatBreakApart: action 0x2e, then Armor_FinalizeDefeat).
 // Reviewed: observer armor-parts-v1 at the start, at every change of the behavior, its phase,
 // the action, a part's update callback, height or action (and every 60 polls), and at the close.
 const OBSERVER = 'armor-parts-v1';
 
 // Bank 0021 continues in 3466 facing the Earth Armor (kind 2, decision
-// Armor_UpdateAxisAttackDecision, 836 HP). Played on the unchanged bank
+// Armor_DecideEarth, 836 HP). Played on the unchanged bank
 // battery (`rawBattery`), so the recipe needs no sensor-baseline edit.
 // In its grid mode the Armor drops its parts (behavior 10, then 11/12) when
 // it ends a walk lined up with Django two or three cells away; stepping
@@ -78,7 +78,7 @@ export default {
     const split = yield* lookaheadFight(p, { target: earthArmor, done: q => !grid(q), frames: 3000, horizon: 60 });
     if (!split.done || !earthArmor(p)) return false;
     // Apart, it counts frames spent away from Django and, past 300, rains its
-    // parts down (behavior 31, Armor_UpdateAction10Sequence). Only evade.
+    // parts down (behavior 31, Armor_BehaviorDropParts). Only evade.
     p.caption('Keep away until its parts rain down');
     // Walk away from it, bending toward the room's middle, whenever it is
     // within about 2.7 cells; the lookahead fight would stay too close.

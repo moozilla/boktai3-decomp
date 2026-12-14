@@ -1,52 +1,28 @@
 #include "global.h"
-#include "ui/hud/scene_indicator.h"
+#include "monsters/centipede/centipede_body.h"
 
-#define FIELD_OFFSET(type, member) ((u32) & ((type *)0)->member)
-struct Position {
-    u32 xy, z;
-};
-struct Segment {
-    u8 pad0[0x1c];
-    struct Vec position;
-    u8 pad24[0xe1];
-    u8 flags;
-    u8 pad106[0xe];
-    struct Vec target;
-    u8 pad11c[12];
-};
-struct Group {
-    u8 pad0[0x3d4];
-    struct Segment segments[4];
-    u8 pad874[0x66];
-    s16 count;
-};
-struct Drawable {
-    u8 pad0[0x1c];
-    struct Position position;
-};
-struct Actor {
-    u32 pad0;
-    struct Drawable *drawable;
-    u8 pad8[0x3c8];
-    struct Group *group;
-};
 s32 Div(s32, s32);
-void Centipede_TargetMarkedSegment(void *);
-void Centipede_UpdateSegmentHeadings(void *);
-void Centipede_InterpolateSegmentPositions(void *, void *, void *, s32, s32);
-static inline u8 test(struct Segment *p, u32 mask)
+void Centipede_TargetMarkedSegment(struct ChaseActor *);
+void Centipede_UpdateSegmentHeadings(struct RoomActor *);
+void Centipede_InterpolateSegmentPositions(struct ChaseActor *actor, struct ContactPosition *from,
+                                           struct ContactPosition *to, s32 first, s32 last);
+
+static inline u8 Centipede_SegmentHasStatus(struct TentacleAnimationSegment *segment, u32 mask)
 {
-    if (p->flags & mask)
+    if (segment->animation.status & mask)
         return 1;
     return 0;
 }
-static inline void difference(struct Vec *d, struct Vec *a, struct Vec *b)
+
+static inline void Centipede_Difference(struct ContactPosition *difference,
+                                        struct ContactPosition *a, struct ContactPosition *b)
 {
-    d->x = a->x - b->x;
-    d->y = a->y - b->y;
-    d->z = a->z - b->z;
+    difference->x = a->x - b->x;
+    difference->y = a->y - b->y;
+    difference->z = a->z - b->z;
 }
-static inline s32 magnitude(struct Vec *v)
+
+static inline s32 Centipede_LengthSquared(struct ContactPosition *v)
 {
     s32 x = v->x;
     s32 sum = x * x;
@@ -58,55 +34,60 @@ static inline s32 magnitude(struct Vec *v)
     }
     return sum;
 }
-// confidence=low: advances marked segments and bridges gaps along the chain.
-void Centipede_UpdateSegmentPositions(struct Actor *p, s32 divisor, s32 threshold)
+
+/* Move the segments that follow the trail (TENTACLE_SEGMENT_FOLLOWS_TRAIL) a 1/divisor step
+ * toward their targets when farther than sqrt(threshold), then close the gaps: segments
+ * between two followers are interpolated, and a first follower more than 0x51 (sqrt 0x1A44)
+ * from the head moves a quarter of the way to it. */
+void Centipede_UpdateSegmentPositions(struct ChaseActor *actor, s32 divisor, s32 threshold)
 {
-    struct Group *g = p->group;
-    struct Vec delta;
-    struct Position head;
-    struct Vec firstDelta;
+    struct TentacleBody *body = actor->base.context;
+    struct ContactPosition delta;
+    struct ContactPosition head;
+    struct ContactPosition firstDelta;
     s32 i;
     s32 first;
     s32 run;
     u8 minimumDivisor;
-    struct Vec *base;
-    head = p->drawable->position;
-    for (i = 0; i < g->count; i++) {
-        struct Segment *seg = &g->segments[i];
-        if (test(seg, 2) && (!test(seg, 1))) {
-            difference(&delta, &seg->target, &g->segments[i].position);
-            if (magnitude(&delta) > threshold) {
+    head = ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.position;
+    for (i = 0; i < body->segmentCount; i++) {
+        struct TentacleAnimationSegment *segment = &body->segments[i];
+        if (Centipede_SegmentHasStatus(segment, TENTACLE_SEGMENT_FOLLOWS_TRAIL)
+            && !Centipede_SegmentHasStatus(segment, TENTACLE_SEGMENT_REMOVED)) {
+            Centipede_Difference(&delta, &segment->targetPosition,
+                                 &body->segments[i].sprite.position);
+            if (Centipede_LengthSquared(&delta) > threshold) {
                 minimumDivisor = 1;
                 if (divisor < minimumDivisor)
                     divisor = 1;
-                g->segments[i].position.x += Div(delta.x, divisor);
-                g->segments[i].position.y += Div(delta.y, divisor);
-                g->segments[i].position.z += Div(delta.z, divisor);
+                body->segments[i].sprite.position.x += Div(delta.x, divisor);
+                body->segments[i].sprite.position.y += Div(delta.y, divisor);
+                body->segments[i].sprite.position.z += Div(delta.z, divisor);
             }
         }
     }
 
-    Centipede_TargetMarkedSegment(p);
-    head = p->drawable->position;
+    Centipede_TargetMarkedSegment(actor);
+    head = ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.position;
     first = 255;
     run = 0;
-    for (i = 0; i < g->count; i++) {
-        struct Segment *seg = &g->segments[i];
-        if (!test(seg, 1)) {
-            if (test(seg, 2)) {
+    for (i = 0; i < body->segmentCount; i++) {
+        struct TentacleAnimationSegment *segment = &body->segments[i];
+        if (!Centipede_SegmentHasStatus(segment, TENTACLE_SEGMENT_REMOVED)) {
+            if (Centipede_SegmentHasStatus(segment, TENTACLE_SEGMENT_FOLLOWS_TRAIL)) {
                 if (first != 255)
-                    Centipede_InterpolateSegmentPositions(p, &head, &g->segments[i].position, first,
-                                                          first + run);
+                    Centipede_InterpolateSegmentPositions(actor, &head,
+                                                          &body->segments[i].sprite.position,
+                                                          first, first + run);
                 else {
-                    difference(&firstDelta, (void *)(&head), &g->segments[i].position);
-                    if (magnitude(&firstDelta) > 0x1a44) {
-                        g->segments[i].position.x += Div(firstDelta.x, 4);
-                        g->segments[i].position.y += Div(firstDelta.y, 4);
-                        g->segments[i].position.z += Div(firstDelta.z, 4);
+                    Centipede_Difference(&firstDelta, &head, &body->segments[i].sprite.position);
+                    if (Centipede_LengthSquared(&firstDelta) > 0x1A44) {
+                        body->segments[i].sprite.position.x += Div(firstDelta.x, 4);
+                        body->segments[i].sprite.position.y += Div(firstDelta.y, 4);
+                        body->segments[i].sprite.position.z += Div(firstDelta.z, 4);
                     }
                 }
-                base = &g->segments[0].position;
-                head = *(struct Position *)((u8 *)base + i * sizeof(struct Segment));
+                head = body->segments[i].sprite.position;
                 first = 255;
                 run = 0;
             } else {
@@ -117,5 +98,5 @@ void Centipede_UpdateSegmentPositions(struct Actor *p, s32 divisor, s32 threshol
         }
     }
 
-    Centipede_UpdateSegmentHeadings(p);
+    Centipede_UpdateSegmentHeadings(&actor->base);
 }

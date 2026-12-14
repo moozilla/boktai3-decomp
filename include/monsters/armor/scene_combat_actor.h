@@ -10,6 +10,7 @@
 #include "player/target_registry/target_registry.h"
 #include "monsters/armor/armor_palette_controller.h"
 #include "monsters/armor/armor_part_queue.h"
+#include "monsters/armor/armor_ai.h"
 
 struct ParticleVector {
     s32 x : 16, y : 16, z : 16;
@@ -42,23 +43,45 @@ struct ParticleAnimation {
     void *palette;
     u8 unknown10[0xC];
 };
+/* 0x1120: scratch of the kind's decision routine (sArmorTypeUpdateCallbacks). The kinds give
+ * the halfwords their own meanings; the names are the reading most kinds share (cooldowns that
+ * count down, timers that count up). Armor_InitFromScript clears the block per kind. */
 struct SceneCombatSnapshot {
-    u8 phase, mode;
-    s16 counter, timer, value6, value8, valueA;
+    u8 step;               /* the decision routine's step (a switch in every routine) */
+    u8 mode;               /* a second selector some kinds keep (Cloud, Frost: boost on) */
+    s16 attackCooldown;    /* counts down; the next attack waits for 0 */
+    s16 secondaryCooldown; /* counts down */
+    /* Earth+: counts up to its part attack (300 frames); Cloud and Black Knight: the
+     * sidestep cooldown (Armor_TrySidestepOnContact, 300 frames) */
+    s16 sequenceTimer;
+    s16 modeTimer;
+    s16 stepTimer;
+    s16 savedAttack, savedDefense; /* attack and defense at creation (Flame, Frost, Dual) */
+};
+/* The Bronze and Iron Armors (kinds 0 and 1) keep a saved position where the others keep
+ * secondaryCooldown, sequenceTimer and modeTimer (-0x8000 for "none" at creation):
+ * Armor_SaveCurrentPosition, Armor_IsNearSavedPosition. */
+struct ArmorAnchorSnapshot {
+    u8 step, mode;
+    s16 attackCooldown;
+    struct ContactPosition savedPosition;
     s16 savedAttack, savedDefense;
 };
-struct SceneCombatState {
+struct ArmorDecisionTail {
+    struct SceneCombatSnapshot snapshot;
+    s16 cycleTimer; /* Flame: past 300 frames the Armor drops its parts (Armor_DecideFlame) */
+    u16 unused;
+};
+/* Three readings of the same 0x14 bytes. */
+union SceneCombatState {
     struct SceneCombatSnapshot common;
-    s16 value10;
-    u16 value12;
+    struct ArmorAnchorSnapshot anchor;
+    struct ArmorDecisionTail full;
 };
 struct ActorControllerColliderGroup {
     struct MotionTarget motionTarget; /* actor +0x180 */
     struct ContactCollider colliders[4];
 };
-/* SceneCombatActor.flags bit set while the actor guards (tentative). */
-#define SCENE_COMBAT_ACTOR_GUARDING 2
-
 /* Armor_Create allocates 0x1134 bytes. Navigation reads the body position.
  * The animation has a separate position for display and shadow updates. */
 struct SceneCombatActor {
@@ -87,18 +110,27 @@ struct SceneCombatActor {
     s16 contactCooldown;
     s16 lastContactFlags;
     s16 contactHundredths;
-    u16 flags;
-    u32 fieldB34;
-    u8 kind, heading;
+    u16 flags;    /* enum ArmorFlag */
+    u32 fieldB34; /* only cleared (Armor_InitFromScript) */
+    u8 kind;      /* enum ArmorKind */
+    u8 heading;
     u8 targetHeading, motionHeading;
-    u8 behavior, behaviorPhase, behaviorCounter;
-    u8 action, actionPhase, actionReady, actionCounter, animationComplete;
-    u8 shakeStrength, fieldB45;
+    u8 behavior;        /* enum ArmorBehavior */
+    u8 behaviorPhase;   /* the behavior's step; ARMOR_PHASE_DONE when it has finished */
+    u8 behaviorCounter; /* frames in the behavior */
+    u8 action;          /* enum ArmorAction */
+    u8 actionPhase;     /* ARMOR_PHASE_DONE when the action has finished */
+    u8 actionReady;     /* the action can be interrupted by a new one */
+    u8 actionCounter, animationComplete;
+    u8 shakeStrength;
+    /* Frames the circling behaviors approach directly instead (120 after the Armor runs into
+     * a wall); Armor_DispatchBehaviorUpdate clears it in every other behavior. */
+    u8 circleDelay;
     s16 attachmentTimer;
     struct ActorAttachmentSlotView *attachment;
     u32 defeatScript, contactScript, attackScript;
     struct ArmorLaunchGroup parts; /* 0xB58 */
-    struct SceneCombatState state; /* 0x1120 */
+    union SceneCombatState state;  /* 0x1120 */
 };
 typedef char SceneCombatActorSize[(sizeof(struct SceneCombatActor) == 0x1134) ? 1 : -1];
 
@@ -116,7 +148,8 @@ void SceneParticle_UpdateBounce(struct BouncingSceneParticle *);
 void BouncingEffect_RemoveSprite(struct BouncingSceneParticle *);
 void ActorOverlay_InitSprite(struct SceneCombatActor *);
 void SceneCombatActor_InitBouncingParticle(struct SceneCombatActor *);
-extern const u8 gSceneCombatActorBouncingParticleFrames[], gActorMarkerFacingSpriteFrames[], gActorOverlaySpriteFrames[];
+extern const u8 gSceneCombatActorBouncingParticleFrames[], gActorMarkerFacingSpriteFrames[],
+    gActorOverlaySpriteFrames[];
 extern const u8 gActorMarkerFragmentFrames[], gActorMarkerFragmentAnimations[][9];
 /* Animation request: keyframe index into sArmorActorKeyframes, a flag and a mode byte. Directional
  * tables hold four, one per facing quadrant ((heading + 0x60) >> 6 & 3). */

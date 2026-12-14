@@ -122,7 +122,7 @@ void Skeleton_UpdateDefeat(struct ChaseActor *actor)
             goto defeated;
     }
     if (!Skeleton_TestActionFlags(context, SKELETON_ACTION_SKIP_TIMEOUT_MASK, &actions)) {
-        SceneActorChase_SetControl(actor, SceneActorReaction_TickHiddenTimeout, 0x39);
+        SceneActorChase_SetControl(actor, Skeleton_UpdateDownedWait, SKELETON_CONTROL_DOWNED_WAIT);
         SceneActorChase_SetState(actor, 3, 0, 0);
         actor->base.health = 1;
         {

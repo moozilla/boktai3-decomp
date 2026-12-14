@@ -21,7 +21,7 @@ export function* clearPirateSlimes(p) {
     return false;
   p.caption('Clear the last two Slimes before gripping the coffin');
   if (!(yield* walk(1450, 1830)) ||
-      !(yield* strike(at(1664, 1920), ['Slime_TickWaitTimer'], 2, 245)) ||
+      !(yield* strike(at(1664, 1920), ['Slime_HoldWait'], 2, 245)) ||
       !(yield* walk(1400, 2210)) ||
       !(yield* strike(at(1408, 2432), ['Slime_PlayWaitAnimation'], 2, 250))) return false;
   return slimes().length === 0;

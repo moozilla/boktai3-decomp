@@ -1,70 +1,45 @@
 #include "global.h"
+#include "monsters/armor/armor_part_queue.h"
 #include "engine/engine_globals.h"
 #include "engine/ram.h"
 #include "system/game_state/game_state.h"
 
-struct ArmorBody {
-    u8 pad0[0x5C2];
-    u8 flags5C2;
-};
-struct ArmorPart {
-    u8 pad0[6];
-    u8 rotation;
-    u8 pad7[0x1C - 7];
-    u16 x, y, z;
-    u8 pad22[0x134 - 0x22];
-    u16 endX, endY, endZ;
-    u8 pad13A[2];
-    u16 startX, startY, startZ;
-    u8 pad142[2];
-    s16 dx, dy, dz;
-    u8 pad14A[0x15C - 0x14A];
-    struct ArmorBody *parent;
-    u8 pad160[0x1D0 - 0x160];
-    void (*callback)(struct ArmorPart *);
-    u8 pad1D4[2];
-    u16 timer;
-    u8 pad1D8[2];
-    s8 direction;
-    u8 pad1DB[2];
-    s8 rotationDelta;
-};
-void Armor_UpdatePartTravelXWave(struct ArmorPart *);
-void Armor_UpdatePartTravelZWave(struct ArmorPart *);
-void Armor_BeginPartTravelToPlayer(struct ArmorPart *p)
+void Armor_UpdatePartTravelXWave(struct ArmorLaunchPart *);
+void Armor_UpdatePartTravelZWave(struct ArmorLaunchPart *);
+void Armor_BeginPartTravelToPlayer(struct ArmorLaunchPart *p)
 {
     s32 delta;
-    if (!(p->parent->flags5C2 & 3))
-        p->rotationDelta--;
-    p->rotation += p->rotationDelta;
-    delta = p->rotationDelta;
+    if (!(p->parent->tick & 3))
+        p->spinStep--;
+    p->rotation += p->spinStep;
+    delta = p->spinStep;
     if (delta < 0)
         delta = -delta;
     if (delta > 9) {
         s32 dx, dz;
         u32 random;
-        p->startX = p->x;
-        p->startY = p->y;
-        p->startZ = p->z;
-        p->endX = gGameState->positionX;
-        p->endY = gGameState->positionY + 220;
-        p->endZ = gGameState->positionZ;
-        p->dx = p->endX - p->startX;
-        p->dy = p->endY - p->startY;
-        p->dz = p->endZ - p->startZ;
+        p->start.x = p->position.x;
+        p->start.y = p->position.y;
+        p->start.z = p->position.z;
+        p->target.x = gGameState->positionX;
+        p->target.y = gGameState->positionY + 220;
+        p->target.z = gGameState->positionZ;
+        p->delta.x = p->target.x - p->start.x;
+        p->delta.y = p->target.y - p->start.y;
+        p->delta.z = p->target.z - p->start.z;
         p->timer = 0;
         gRandomIndex = (gRandomIndex + 1) & 1023;
         random = ((const u16 *)RANDOM_TABLE_ADDR)[gRandomIndex];
-        p->direction = (random & 1) ? -1 : 1;
-        dx = p->dx;
+        p->turnDirection = (random & 1) ? -1 : 1;
+        dx = p->delta.x;
         if (dx < 0)
             dx = -dx;
-        dz = p->dz;
+        dz = p->delta.z;
         if (dz < 0)
             dz = -dz;
         if (dx < dz)
-            p->callback = Armor_UpdatePartTravelXWave;
+            p->update = Armor_UpdatePartTravelXWave;
         else
-            p->callback = Armor_UpdatePartTravelZWave;
+            p->update = Armor_UpdatePartTravelZWave;
     }
 }

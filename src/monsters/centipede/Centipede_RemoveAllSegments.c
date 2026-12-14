@@ -9,19 +9,19 @@ static inline u8 isRemoved(struct TentacleAnimationSegment *segment)
         return 1;
     return 0;
 }
-void ActorTrail_RemoveAllSegments(struct ChaseActor *actor)
+void Centipede_RemoveAllSegments(struct ChaseActor *actor)
 {
     struct TentacleBody *trail = actor->base.context;
     struct TentacleAnimationSegment *segments = trail->segments;
     s32 i;
-    if (trail->spreadStage) {
+    if (trail->remainingSegments) {
         for (i = trail->segmentCount - 1; i >= 0; i--) {
             if (!isRemoved(&segments[i])) {
                 struct TentacleAnimationSegment *segment = &segments[i];
                 Collider_Remove(&segment->bodyCollider);
                 segment->animation.status |= TENTACLE_SEGMENT_REMOVED;
-                trail->spreadStage--;
-                Centipede_SpawnSparkBurst(&segment->position);
+                trail->remainingSegments--;
+                Centipede_SpawnSparkBurst(&segment->sprite.position);
             }
         }
     }

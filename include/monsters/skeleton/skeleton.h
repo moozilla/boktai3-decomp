@@ -23,6 +23,7 @@ enum SkeletonAnimationProfileSlot {
     SKELETON_PROFILE_CONTACT_ATTACK = 5,
     SKELETON_PROFILE_SETTLE_DISPLACEMENT = 6,
     SKELETON_PROFILE_REVIVE = 7,
+    SKELETON_PROFILE_DOWNED = 8, /* Skeleton_UpdateDownedState */
     SKELETON_PROFILE_FINAL_DEFEAT = 10,
     SKELETON_PROFILE_REACTION = 11,
     SKELETON_PROFILE_RETURN_TO_ROUTE = 12,
@@ -93,27 +94,36 @@ enum SkeletonAnimationSequence {
     SKELETON_ARMED_ANIM_RESTORE = 0x5F,
 };
 
-/* Full 0x74C Skeleton allocation; unresolved script roles remain provisional. */
+/* The Skeleton class (Skeleton_Create: 0x74C bytes), over the chase base. Its category picks
+ * the variant: MONSTER_CATEGORY_SKELETON (plain), _GUARD and _ARMED (script keyword 'k'). */
 struct Skeleton {
     struct ChaseActor chase;
     struct ContactCollider bodyCollider, attackCollider;
-    u16 callScriptId;
+    u16 callScriptId; /* keyword 'x': script called once callCount reaches callLimit hits */
     u8 callLimit, callCount;
-    u8 collisionDelay, unknown6D1;
-    u16 revivalDelay; /* keyword d: hidden-state frames; values above 19999 disable revival. */
+    u8 collisionDelay; /* frames before contact reactions are allowed again (20 after a hop) */
+    u8 lungeSpeed;     /* Skeleton_TickDecayingLunge: starts at 0x48, halves each step */
+    u16 revivalDelay;  /* keyword d: hidden-state frames; values above 19999 disable revival. */
     u16 downedExperience, defeatExperience; /* keyword E: temporary and final defeat rewards. */
-    u16 timer6D8;
+    /* frames before Skeleton_BeginStationaryPursuit may run again (360 after it does) */
+    u16 stationaryPursuitCooldown;
     u8 unknown6DA[2];
-    u32 actionFlags;
+    u32 actionFlags; /* enum SkeletonActionFlag */
+    /* tracking.distance below [0] allows the contact attack, [1] the windup attack (and the
+     * homing burst), [2] the multi-hit attack (Skeleton_InitVariantMotion sets them) */
     u32 distanceThresholds[3];
     u8 unknown6EC[4];
-    s16 pursuitTimer, timer6F2, timer6F4, timer6F6;
-    u16 parameters6F8[4];
+    /* Frames until each attack may be chosen again, counted down by
+     * Skeleton_TickActionCooldowns and reloaded from attackCooldownFrames when the attack
+     * starts. The fourth is counted down but never set. */
+    s16 contactAttackCooldown, windupAttackCooldown, multiHitAttackCooldown, unsetAttackCooldown;
+    u16 attackCooldownFrames[4]; /* keyword 'P' values 1-4, in the order above */
     u8 unknown700[2];
-    u8 parameter702;
-    u8 attempts; /* distance reactions tried since the last reset */
-    u16 actionCooldown; /* Frames until the next timed turn or action. */
-    u16 parameter706;
+    u8 downedOption;      /* keyword 'd' third value (also sets SKELETON_ACTION_HAS_DEFEAT_PARAM);
+                      * no reader found */
+    u8 attempts;          /* distance reactions tried since the last reset */
+    u16 actionCooldown;   /* Frames until the next timed turn or action. */
+    u16 attackRestFrames; /* keyword 'P' value 5: frames Skeleton_RestAfterAttack waits */
     u32 nearDistance, farDistance; /* target distance bands for the reaction choice */
     struct ContactPosition capturedTargetPosition;
     s32 healthThreshold;
@@ -127,10 +137,17 @@ typedef char SkeletonSize[(sizeof(struct Skeleton) == 0x74C) ? 1 : -1];
 
 enum SkeletonActionFlag {
     SKELETON_ACTION_HOLD_REVIVAL = 2,
+    SKELETON_ACTION_START_DOWNED = 8, /* keyword 'd' mode 1 or 3: start in the downed wait */
     SKELETON_ACTION_DOWN = 0x10,
     SKELETON_ACTION_QUEUE_CONTACT = 0x20,
     SKELETON_ACTION_RESTORE_ARMED = 0x40,
+    /* set when a hop lands next to the target: the armed variant then prefers its contact
+     * attack once (Skeleton_TryBeginArmedAttack clears it) */
+    SKELETON_ACTION_PREFER_CONTACT = 0x80,
     SKELETON_ACTION_TARGET_TRANSITION = 0x100,
+    /* set by Skeleton_UpdateProbeApproach; while set a failed attack choice does not fall back
+     * to Skeleton_SelectDistanceReaction */
+    SKELETON_ACTION_PROBE_APPROACH = 0x200,
     SKELETON_ACTION_HAS_DEFEAT_PARAM = 0x800, /* optional third value of keyword d */
     SKELETON_ACTION_IMMEDIATE_DEFEAT = 0x1000,
     SKELETON_ACTION_SKIP_TIMEOUT_MASK =
@@ -140,6 +157,21 @@ enum SkeletonActionFlag {
     SKELETON_ACTION_HIDE = 0x8000,
     SKELETON_ACTION_KEEP_HIDDEN = 0x10000,
 };
+
+/* The Skeleton's behaviors in state 0 phase 2 (sSkeletonBehaviorHandlers), chosen by
+ * Skeleton_TryBeginContactAttack, _TryBeginGuardedAttack and _TryBeginArmedAttack. */
+enum SkeletonBehavior {
+    SKELETON_BEHAVIOR_CONTACT_ATTACK = 0,   /* Skeleton_RunContactAttack */
+    SKELETON_BEHAVIOR_WINDUP_ATTACK = 1,    /* Skeleton_RunWindupAttack (guard variant) */
+    SKELETON_BEHAVIOR_MULTI_HIT_ATTACK = 2, /* Skeleton_RunMultiHitAttack (guard, low health) */
+    SKELETON_BEHAVIOR_HOMING_BURST = 3,     /* Skeleton_RunHomingBurst (armed variant) */
+    SKELETON_BEHAVIOR_TARGET_APPROACH = 4,  /* Skeleton_UpdateTargetApproach */
+};
+
+/* Control kind of the downed wait (Skeleton_UpdateDownedWait). */
+#define SKELETON_CONTROL_DOWNED_WAIT 0x39
+/* Control kind of the knocked-back flight (Skeleton_BeginKnockedFlight). */
+#define SKELETON_CONTROL_KNOCKED_FLIGHT 0x3D
 
 /* Inspect the requested actions and return the live flags for later changes.
  * A callback can run between the test and its corresponding update. */
@@ -152,7 +184,7 @@ static inline bool8 Skeleton_TestActionFlags(struct Skeleton *skeleton, u32 mask
     return FALSE;
 }
 
-void SceneActorScript_TriggerCallOnCount(struct ChaseActor *actor);
+void Skeleton_CountHitForCallScript(struct ChaseActor *actor);
 u8 SceneActorReaction_IsRangeReady(struct ChaseActor *actor);
 u8 SceneActorReaction_BeginContactResponse(struct ChaseActor *);
 void Skeleton_UpdateTargetTransition(struct ChaseActor *a);
@@ -161,8 +193,8 @@ void Anim_SetFrameDurationScale(void *, u32);
 u32 NavMesh_ConsumeProbeEvent(void *);
 u8 SceneActorBehavior_RequestDescriptorTurn(void *, void *, u32, u32, s32);
 u8 SceneActorBehavior_AccelerateTowardDescriptor(void *, void *, u32, u32, s32);
-void SceneActorApproach_UpdateRange(struct ChaseActor *actor);
-s32 SceneActorReaction_TickHiddenResponse(struct ChaseActor *actor);
+void Skeleton_HoldRangeUntilAttackReady(struct ChaseActor *actor);
+s32 Skeleton_UpdateVisibilityAndCooldowns(struct ChaseActor *actor);
 void SceneActorControl_DispatchControl(void *);
 s32 Skeleton_UpdateActionFlags(struct Skeleton *p);
 void SceneActorPlacement_ConsumeShakeFlags(struct ChaseActor *);
@@ -180,18 +212,18 @@ void SceneActorScript_OnCommand(void *actor, const u16 *command);
 void SceneActorBehavior_InstallCallbackTables(void *);
 void SceneActorTerrain_ReadScriptParameters(void *);
 void SceneActorBehavior_InitializeShadow(void *);
-void SceneActor_UpdateProfileForCategory(struct ChaseActor *actor);
-void SceneActorReaction_ParseOptions(struct ChaseActor *actor);
-void SceneActorScript_ReadPParameters(struct ChaseActor *actor);
-void SceneActorScript_ReadCallScriptConfig(struct ChaseActor *actor);
-void SceneActorControl_InitBehaviorColliders(struct ChaseActor *actor);
+void Skeleton_UpdateProfileForCategory(struct ChaseActor *actor);
+void Skeleton_ReadDefeatOptions(struct ChaseActor *actor);
+void Skeleton_ReadAttackCooldowns(struct ChaseActor *actor);
+void Skeleton_ReadCallScript(struct ChaseActor *actor);
+void Skeleton_InitColliders(struct ChaseActor *actor);
 void SceneActorMovement_ResolveRoutePosition(void *);
 void Skeleton_InitVariantMotion(void *pIn);
 void Skeleton_SetMovementControlPreset(struct ChaseActor *actor);
 void Skeleton_SetAttackControlTable(void *);
 void Skeleton_SetReactionControlTable(void *);
 s32 Skeleton_Update(struct Skeleton *actor);
-u16 SceneActorReaction_SelectTileParameter(struct ChaseActor *actor);
+u16 Skeleton_GetStepSpeed(struct ChaseActor *actor);
 void Skeleton_TurnTowardRouteFacing(struct ChaseActor *a);
 void Skeleton_UpdateInactiveState(u8 *p);
 void Skeleton_UpdateIdleState(u8 *p);
@@ -199,18 +231,18 @@ void Skeleton_ConvergeDisplacedPosition(struct ChaseActor *actor);
 void Skeleton_UpdateDefeat(struct ChaseActor *);
 u8 SceneActorTarget_UpdateTrackedContact(void *);
 void Skeleton_UpdateReactionTransition(u8 *s, s32 arg);
-s32 SceneActorTarget_ResolvePendingObjectSkeleton(struct ChaseActor *actor);
+s32 Skeleton_ResolveSpottedTarget(struct ChaseActor *actor);
 void SceneActorPlacement_ResetStateThree(void);
 void Skeleton_UpdateDownedState(struct ChaseActor *, s32);
-void SceneActorReaction_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame);
+void Skeleton_ReturnToRouteEntry(struct ChaseActor *actor, s32 frame);
 void SceneActorReaction_BeginTargetRecovery(void);
 void Skeleton_ResetRouteReaction(struct ChaseActor *actor);
-void SceneActorReaction_UpdateGate(struct ChaseActor *p);
+void Skeleton_UpdateReactionGate(struct ChaseActor *p);
 void Skeleton_RestorePursuitRoute(struct ChaseActor *actor);
 u8 Skeleton_ReactToContact(struct Skeleton *actor);
-void SceneActorReaction_SinkThenDefeat(struct ChaseActor *actor, s32 frame);
+void Skeleton_SinkThenDefeat(struct ChaseActor *actor, s32 frame);
 void Skeleton_BeginKnockedFlight(struct ChaseActor *input);
-void SceneActorReaction_TickHiddenTimeout(struct ChaseActor *p, s32 elapsed);
+void Skeleton_UpdateDownedWait(struct ChaseActor *p, s32 elapsed);
 s32 Skeleton_UpdateBehaviorCallbacks(struct ChaseActor *p);
 u32 Skeleton_Destroy(struct Skeleton *actor);
 s32 Skeleton_Init(void *object);

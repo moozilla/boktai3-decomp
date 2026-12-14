@@ -1,3 +1,4 @@
+#include "monsters/armor/armor_ai.h"
 #include "global.h"
 
 struct ArmorActor {
@@ -10,21 +11,21 @@ struct ArmorActor {
 };
 void ActorController_SetBehavior(struct ArmorActor *, s32);
 
-void Armor_TriggerBehavior35(void *unused0, void *unused1, struct ArmorActor *p)
+void Armor_TrySidestepOnContact(void *unused0, void *unused1, struct ArmorActor *p)
 {
     struct ArmorActor *q = p;
-    if (!(p->flags & 0x80)) {
+    if (!(p->flags & ARMOR_FLAG_DEFEATED)) {
         if ((u8)(p->type - 4) <= 1) {
-            if (!(p->flags & 1) && p->accumulated <= 0) {
+            if (!(p->flags & ARMOR_FLAG_ARMORED) && p->accumulated <= 0) {
                 p->accumulated = 300;
-                ActorController_SetBehavior(p, 35);
+                ActorController_SetBehavior(p, ARMOR_BEHAVIOR_SIDESTEP);
             }
             return;
         }
         if (p->type == 11) {
-            if ((p->flags & 1) && q->accumulated <= 0) {
+            if ((p->flags & ARMOR_FLAG_ARMORED) && q->accumulated <= 0) {
                 q->accumulated = 300;
-                ActorController_SetBehavior(q, 35);
+                ActorController_SetBehavior(q, ARMOR_BEHAVIOR_SIDESTEP);
             }
         }
     }
