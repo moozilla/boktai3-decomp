@@ -10,9 +10,9 @@
  * commands fade it in and out.
  */
 enum BatFlags {
-    BAT_FLAG_GROUNDED = 1 << 0, /* Bat_UpdateHoverHeight pins it to the ground (low: no writer
+    BAT_FLAG_GROUNDED = 1 << 0,  /* Bat_UpdateHoverHeight pins it to the ground (low: no writer
                                  * found; cleared with the next two by Bat_ResumeFlight) */
-    BAT_FLAG_ROOSTING = 1 << 1, /* hanging at roostGround + heightOffset: set by the placement
+    BAT_FLAG_ROOSTING = 1 << 1,  /* hanging at roostGround + heightOffset: set by the placement
                                  * keyword 'T' (Bat_Init), cleared by Bat_LeaveRoost */
     BAT_FLAG_RECOILING = 1 << 2, /* its attack hit while it was already pursuing
                                   * (Bat_OnAttackHit); further hits are ignored */
@@ -30,28 +30,28 @@ enum BatFlags {
  */
 struct Bat {
     struct RoomActor base;
-    u32 flags;     /* enum BatFlags */
-    u16 height;    /* height above the ground at placement; Bat_UpdateTakeOff climbs back
+    u32 flags;             /* enum BatFlags */
+    u16 height;            /* height above the ground at placement; Bat_UpdateTakeOff climbs back
                     * to within 20 of it */
-    u8 attackInterval;  /* placement keyword 'g' byte 1 (default 60): the attack collider is
+    u8 attackInterval;     /* placement keyword 'g' byte 1 (default 60): the attack collider is
                          * re-armed every this many frames during Bat_UpdateTimedFacing */
-    u8 unknown3DB;      /* only cleared (Bat_ResetToHome) */
-    u8 maxElapsed;      /* keyword 'g' byte 2 (default 3): Bat_UpdateTimedFacing ends when
+    u8 unknown3DB;         /* only cleared (Bat_ResetToHome) */
+    u8 maxElapsed;         /* keyword 'g' byte 2 (default 3): Bat_UpdateTimedFacing ends when
                          * elapsed passes it */
-    u8 savedDirection;  /* body direction the current animation was chosen for */
-    u16 roostGround;    /* ground height under the placement; a roosting bat hangs at
+    u8 savedDirection;     /* body direction the current animation was chosen for */
+    u16 roostGround;       /* ground height under the placement; a roosting bat hangs at
                          * roostGround + heightOffset */
-    u16 curveProgress;  /* 0..1024 along the flight curve (Bat_AdvanceCurve); also picks the
+    u16 curveProgress;     /* 0..1024 along the flight curve (Bat_AdvanceCurve); also picks the
                          * flight speed (Bat_GetFlightSpeed) */
-    u8 bobPhase;        /* index into the sine table for the hover bob */
-    s8 swayStep;        /* +1 or -1: direction sway moves in */
-    s16 sway;           /* -320..320: how far the flight curve bends (Bat_TickSway) */
+    u8 bobPhase;           /* index into the sine table for the hover bob */
+    s8 swayStep;           /* +1 or -1: direction sway moves in */
+    s16 sway;              /* -320..320: how far the flight curve bends (Bat_TickSway) */
     u8 elapsed, startTick; /* Bat_UpdateTimedFacing: ticks of gPlayers[0]->facingChangeEffects */
-    u16 waitTimer;      /* frames before Bat_UpdateAttackRun dives again */
-    u16 previousGround; /* ground height last frame: a step in the floor is absorbed */
-    u8 driftAngle;      /* random direction of Bat_UpdateRandomDrift */
+    u16 waitTimer;         /* frames before Bat_UpdateAttackRun dives again */
+    u16 previousGround;    /* ground height last frame: a step in the floor is absorbed */
+    u8 driftAngle;         /* random direction of Bat_UpdateRandomDrift */
     u8 unknown3ED;
-    u16 fadeFrame;      /* frames into an appear or vanish fade */
+    u16 fadeFrame;                        /* frames into an appear or vanish fade */
     struct SceneActorMotionSubject curve; /* curve.position: the point on the flight curve the
                                            * bat steers at (Bat_AdvanceCurve) */
     u8 unknown404[0x18];
