@@ -63,7 +63,7 @@ a real console.
 | N12 | `BgGfx_LoadTilemap`, `FloorTrapPool_FindByName` | 08216584 | BIOS word used as pointer | staged only | none |
 | N13 | `TutorialOtenko_BeginFadeAnimation` | 081E51A4 | NULL script cursor | staged only | none |
 | N14 | `PaletteTransition_UpdateChainWave` | 081D3C90 | out-of-range read | unknown | none: the GBA reads zeros |
-| N15 | `NidhoggrDuel_ApplyRequestedState` | 0802AAF4 | out-of-range table bound (18 admitted, 18 entries) | no | none |
+| N15 | `NidhoggrDuel_StartRequestedMove` | 0802AAF4 | out-of-range table bound (18 admitted, 18 entries) | no | none |
 | N16 | `Count_StartRequestedMove` | 080283BC | out-of-range table bound (40 admitted, 40 entries) | no (inferred) | none |
 | N17 | `Count_InitFromScript`, `Count_UpdateFrame`, `Sabata_InitFromScript` | 08028F78 | overlapping target slots and out-of-range writes | no (shipped count is 1) | none |
 | N18 | `Sabata_StartRequestedMove` | 0817F444 | out-of-range table bound (17 admitted, 17 entries) | no (inferred) | none |
@@ -110,7 +110,7 @@ a real console.
 | D24 | `SceneCommands_CreateOrbitingParticles`, `SceneCommands_FadePalette` | 08020FE4 | unused screen commands 2 and 4 (candidate, not counted) | no (inferred) | none |
 | D25 | `FloatingEffect_RiseAndShrink` | 08016B78 | unreachable state in single-player play (candidate, not counted) | no in single-player; link play unknown | none |
 | D26 | `ImpactParticleGroup_UpdateFrozen` | 08014330 | paused branch of a list-10 task (candidate, not counted) | unknown (a same-pass pause not ruled out) | none |
-| D27 | `NidhoggrDuel_UpdateIdleState` and 9 more | 0802A758 | unused NidhoggrDuel scene commands 1, 10, 30-32 and `-D 0` (candidate, not counted) | no (inferred) | none |
+| D27 | `NidhoggrDuelMove_ScriptStand` and 9 more | 0802A758 | unused NidhoggrDuel scene commands 1, 10, 30-32 and `-D 0` (candidate, not counted) | no (inferred) | none |
 | D28 | `NidhoggrDuelMinion_UpdateInactive` | 08045F44 | dead table entry (minion state 0 never dispatched) | no | none |
 | D29 | `StagedEffect_WaitForScript`, `StagedEffect_CheckScriptCompletion` | 0804D910 | unused staged effect `-O` script wait | no | none |
 | D30 | `TetherActor_BeginKindFourStateTen` and 3 more | 0804A0A4 | unused coffin kind 4 (warp-circle display states 9 and 10) and the no-`-k` default | no | none |
@@ -482,12 +482,12 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   handler table (`.data` near 086126xx); not measured. **Potential.** None on the GBA. A port with another data layout reads whatever
   follows the table; `#ifdef UBFIX` uses (0, 0).
 
-### N15. `NidhoggrDuel_ApplyRequestedState` (0802AAF4): the bound admits state 18
+### N15. `NidhoggrDuel_StartRequestedMove` (0802AAF4): the bound admits state 18
 
 * **Code.** It rejects `requested` 0 and anything above 18, then installs
   `sNidhoggrDuelRequestedStateHandlers[requested]`, a table of 18 entries (0-17, `.rodata`
   08604FA8). State 18 would read the word after the table, 08604FF0, the first entry of
-  `sNidhoggrDuelSpecialAnimationHandlers` (`NidhoggrDuel_UpdateStateNineAction`), and run that
+  `sNidhoggrDuelSpecialAnimationHandlers` (`NidhoggrDuelScript_Hide`), and run that
   action handler as a state handler.
 * **Reachable.** No: every writer of `requested` (the inline request helper and the direct
   stores in duel.c) passes a constant from 1 to 17. **Potential.** None.
@@ -524,7 +524,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
 * **Potential and port.** None with shipped scripts. A port can restrict the count to one.
   Supporting more requires separate storage for each player's pointer, position and
   target metrics.
-* **Related.** `NidhoggrDuel_Initialize` (0802BFAC) in `src/bosses/nidhoggr/duel.c`
+* **Related.** `NidhoggrDuel_InitFromScript` (0802BFAC) in `src/bosses/nidhoggr/duel.c`
   indexes the player and position arrays separately, but they start one word apart,
   at the same +0x10C and +0x110 offsets. With count 2, the second player overwrites
   the first position there as well. The four shipped `chara 917F` placements omit
@@ -1349,18 +1349,18 @@ found zero route and fragment callbacks, distinct state tables for the other eff
 and item and bee callbacks for loot deposits. The group remains a **candidate** while the
 other list-10 callback edges are open. See the [runner audit](../notes/cx-step_2026-12-10.md#same-pass-pause-in-task-list-10).
 
-### D27. `NidhoggrDuel_UpdateIdleState` (0802A758) and nine more: NidhoggrDuel handlers nothing selects
+### D27. `NidhoggrDuelMove_ScriptStand` (0802A758) and nine more: NidhoggrDuel handlers nothing selects
 
 The interior Nidhoggr's special actions come from `sNidhoggrDuelSpecialAnimationHandlers`
-(08604FF0) by `action`, which `NidhoggrDuel_ProcessMessages` sets from a scene command (0 -> 0,
+(08604FF0) by `action`, which `NidhoggrDuel_DispatchCommands` sets from a scene command (0 -> 0,
 1 -> 1, 10 -> 2, 11 -> 3, 29 -> 4, 30 -> 5, 31 -> 6, 32 -> 7, 18 -> 8) and
-`NidhoggrDuel_Initialize` from `-D` for a locked actor (0 -> 1 with state 10, 1 -> 0, 2 -> 4,
-3 -> 3). Actions 1 (`NidhoggrDuel_UpdateIdleAction`), 2 (`NidhoggrDuel_UpdateStateElevenAction`),
-5, 6 and 7 (`NidhoggrDuel_UpdateAnimationFourteen`, `Fifteen`, `Sixteen`) need commands 1, 10, 30,
-31 or 32; states 11 (`NidhoggrDuel_UpdateAnimationNineState`) and 14-16
-(`NidhoggrDuel_UpdateRandomAnimationState`, `UpdateAnimationThreeState`,
+`NidhoggrDuel_InitFromScript` from `-D` for a locked actor (0 -> 1 with state 10, 1 -> 0, 2 -> 4,
+3 -> 3). Actions 1 (`NidhoggrDuelScript_Turn`), 2 (`NidhoggrDuelScript_Emerge`),
+5, 6 and 7 (`NidhoggrDuelScript_Feint`, `Fifteen`, `Sixteen`) need commands 1, 10, 30,
+31 or 32; states 11 (`NidhoggrDuelMove_Emerge`) and 14-16
+(`NidhoggrDuelMove_Feint`, `UpdateAnimationThreeState`,
 `UpdateFastAnimationThreeState`) are requested only by actions 2, 5, 6 and 7; state 10
-(`NidhoggrDuel_UpdateIdleState`) only by `-D 0` on a locked actor. The actor's receiver is
+(`NidhoggrDuelMove_ScriptStand`) only by `-D 0` on a locked actor. The actor's receiver is
 (its `chara` name, kind 4). The scripts place four (`chara 917F 917F`, procedures 4339,
 4862, 4918, 6425): the two locked ones pass `-D 2` and `-D 3`. Every `command DDD0` that can reach
 (0x917F, kind 4) sends 0, 17 or 18 (the two with a variable receiver take it from `proc_1154`,

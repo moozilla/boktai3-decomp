@@ -1,6 +1,6 @@
 // Probe: the interior Nidhoggr duel (bank 0046). Let the first grid attack raise its minions
 // (the burst closes the boss), strike the burst once, cut the minions with the lookahead until
-// the burst drops (NidhoggrDuel_UpdateCollidersAndPalette: no more than contactCountLimit
+// the burst drops (NidhoggrDuel_UpdatePresentation: no more than contactCountLimit
 // active), then Dark Trance at once and Dark Fang while the boss carries flag 0x40.
 import { lookaheadFight } from '../tactics/lookahead.mjs';
 import { toward } from '../pilot.mjs';

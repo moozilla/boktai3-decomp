@@ -175,8 +175,8 @@
     "BouncingBomb_HandleTimerContact",
     "NidhoggrDuelMinion_ApplyHealthContact",
     "NidhoggrDuel_SpawnTargetedProjectile",
-    "NidhoggrDuel_UpdateAttackAction",
-    "NidhoggrDuel_UpdateTargetedAttack"
+    "NidhoggrDuelStep_Bomb",
+    "NidhoggrDuelMove_Bomb"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
@@ -1132,7 +1132,7 @@
     "NidhoggrDuelOrb_Initialize",
     "NidhoggrDuelOrb_Update",
     "NidhoggrDuelOrb_UpdateInactive",
-    "NidhoggrDuel_UpdateCollidersAndPalette",
+    "NidhoggrDuel_UpdatePresentation",
     "PaletteCycle_Initialize",
     "PaletteCycle_RefreshBasePalette",
     "PaletteCycle_Update",
@@ -1668,7 +1668,7 @@
    "blob": "fd98fb626dcaea364f7711d8e9102e38e9f53528",
    "content": "89d5b80eb6725ff00b4c5aa537029153ffc02e9efa647ced5799d4700313c34e",
    "notShown": [
-    "NidhoggrDuel_UpdateAlternateIdleState",
+    "NidhoggrDuelMove_ScriptStand2",
     "Nidhoggr_ClearEffectPools",
     "Nidhoggr_Destroy",
     "Nidhoggr_DestroyParts",

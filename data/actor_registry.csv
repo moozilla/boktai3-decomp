@@ -422,7 +422,7 @@ key,callback,name
 90B4,08008989,TriggerManager_DestroyAllOfTypeFromScript
 9129,08057649,CountdownTimer_AddFromScript
 9146,08229075,SunClock_RunReservedMoonHook
-917F,0802C621,NidhoggrDuel_Create
+917F,0802C621,NidhoggrDuel_CreateFromScript
 9284,08037D81,WirelessPeerPanel_Create
 92BE,08056EE5,ShakeIconDisplay_CreateFromScript
 930F,08030FA9,MessageWindow_SetBoundsFromScript

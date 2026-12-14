@@ -1,7 +1,7 @@
 // Probe: the interior Nidhoggr duel (bank 0046). Dark Trance at once (the gauge starts full),
 // then Dark Fang at the boss while his damage collider is still open (before the first grid
 // attack raises minions and the burst closes it). Tries each walk length / bite delay and
-// logs the boss state (5 = NidhoggrDuel_UpdateDamageHold) per trial.
+// logs the boss state (5 = NidhoggrDuelMove_Flinch) per trial.
 import { toward } from '../pilot.mjs';
 
 const BOSS = 0x0200de24;

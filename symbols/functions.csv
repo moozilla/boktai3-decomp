@@ -1029,64 +1029,64 @@ addr,name,mode,confidence,source,notes
 08029AA8,NidhoggrDuel_SpawnGridPattern,thumb,low,src-alias,Spawns fixed front contacts and random rear contacts with a pattern selected by target depth
 08029BF4,NidhoggrDuel_SpawnTargetedProjectile,thumb,low,src-alias,
 08029CC0,NidhoggrDuel_OnDamage,thumb,low,src-alias,Damage callback that displays damage numbers and selects hurt or death states
-08029E1C,NidhoggrDuel_ResetAttackAnimationHistory,thumb,low,src-alias,Clears the bitmask tracking previously selected attack animations
-08029E2C,NidhoggrDuel_SelectAttackAnimation,thumb,low,src-alias,Chooses an unused animation from sequences four through seven and resets history when exhausted
-08029EB4,NidhoggrDuel_EmitSpriteParticles,thumb,low,src-alias,Emits two particle bursts with randomized angles counts and speeds
+08029E1C,NidhoggrDuel_ResetAttackAnimations,thumb,low,src-alias,Clears the bitmask tracking previously selected attack animations
+08029E2C,NidhoggrDuel_PickAttackAnimation,thumb,low,src-alias,Chooses an unused animation from sequences four through seven and resets history when exhausted
+08029EB4,NidhoggrDuel_SpawnHitSparks,thumb,low,src-alias,Emits two particle bursts with randomized angles counts and speeds
 08029F64,NidhoggrDuel_RequestLinkedActorState,thumb,low,src-alias,Queues state three for the linked actor once when entering the early timer phase
 08029FB0,NidhoggrDuel_NotifyLinkedActorLatePhase,thumb,low,src-alias,Queues command 92 once when entering the late timer phase; command meaning is tentative
-08029FF8,NidhoggrDuel_UpdateIdle,thumb,low,src-alias,Idle state callback that maintains facing and starts animation sequence two
-0802A0B8,NidhoggrDuel_UpdateGridAttack,thumb,low,src-alias,Updates a grid attack that spawns contacts at tick eight and cycles attack animations
-0802A188,NidhoggrDuel_UpdateElevatedGridAttack,thumb,low,src-alias,Runs a staged attack that raises the display expands orbit contacts spawns a grid pattern and descends
-0802A400,NidhoggrDuel_UpdateTargetedAttack,thumb,low,src-alias,Updates a single attack that invokes a target-position attack helper at tick eight
-0802A4F4,NidhoggrDuel_UpdateDamageHold,thumb,low,src-alias,Damage state callback that starts sequence eight and continually suppresses movement
-0802A53C,NidhoggrDuel_UpdateDamageRecovery,thumb,low,src-alias,Damage recovery callback that starts sequence eight and finishes after twenty ticks when permitted
-0802A5A0,NidhoggrDuel_UpdateStaggerState,thumb,low,src-alias,Damage reaction callback plays animation 8 and clears contact sequences before returning to idle
-0802A63C,NidhoggrDuel_UpdateDeathState,thumb,low,src-alias,Death callback plays animation 10 and runs event scripts before setting event flag 80
-0802A714,NidhoggrDuel_UpdateHiddenState,thumb,low,src-alias,State callback suppresses damage and sets visibility flags before invoking the actor update hook
-0802A758,NidhoggrDuel_UpdateIdleState,thumb,low,src-alias,State callback selects idle animation 2 and clears pending damage while invoking the actor update hook
-0802A7A8,NidhoggrDuel_UpdateAnimationNineState,thumb,low,src-alias,Plays animation 9 and saves position before marking the state complete when playback ends
-0802A82C,NidhoggrDuel_UpdateAnimationElevenState,thumb,low,src-alias,State callback selects animation 11 and clears pending damage before invoking the actor update hook
-0802A87C,NidhoggrDuel_UpdateAlternateIdleState,thumb,low,src-alias,Separate idle callback selects animation 2 and clears pending damage like the primary idle state
-0802A8CC,NidhoggrDuel_UpdateRandomAnimationState,thumb,low,src-alias,Cycles through randomized animations 4 through 7 and finishes after the minimum duration
-0802A958,NidhoggrDuel_UpdateAnimationThreeState,thumb,low,src-alias,Plays animation 3 at speed 8 and completes when playback ends
-0802A9C0,NidhoggrDuel_UpdateFastAnimationThreeState,thumb,low,src-alias,Plays animation 3 at speed 12 and completes when playback ends
-0802AA28,NidhoggrDuel_UpdateTimedHideState,thumb,low,src-alias,Tentatively hides the actor during animation 11 and completes after sixty ticks
-0802AAD4,NidhoggrDuel_RunStateIfUnpaused,thumb,low,src-alias,Runs the scene actor state callback only when global flag 4 is clear
-0802AAF4,NidhoggrDuel_ApplyRequestedState,thumb,low,src-alias,State selection callback installs the requested state handler and resets its entry bookkeeping
+08029FF8,NidhoggrDuelMove_Stand,thumb,low,src-alias,Idle state callback that maintains facing and starts animation sequence two
+0802A0B8,NidhoggrDuelMove_GridAttack,thumb,low,src-alias,Updates a grid attack that spawns contacts at tick eight and cycles attack animations
+0802A188,NidhoggrDuelMove_OrbAttack,thumb,low,src-alias,Runs a staged attack that raises the display expands orbit contacts spawns a grid pattern and descends
+0802A400,NidhoggrDuelMove_Bomb,thumb,low,src-alias,Updates a single attack that invokes a target-position attack helper at tick eight
+0802A4F4,NidhoggrDuelMove_Flinch,thumb,low,src-alias,Damage state callback that starts sequence eight and continually suppresses movement
+0802A53C,NidhoggrDuelMove_Knockback,thumb,low,src-alias,Damage recovery callback that starts sequence eight and finishes after twenty ticks when permitted
+0802A5A0,NidhoggrDuelMove_Stagger,thumb,low,src-alias,Damage reaction callback plays animation 8 and clears contact sequences before returning to idle
+0802A63C,NidhoggrDuelMove_Defeat,thumb,low,src-alias,Death callback plays animation 10 and runs event scripts before setting event flag 80
+0802A714,NidhoggrDuelMove_Hidden,thumb,low,src-alias,State callback suppresses damage and sets visibility flags before invoking the actor update hook
+0802A758,NidhoggrDuelMove_ScriptStand,thumb,low,src-alias,State callback selects idle animation 2 and clears pending damage while invoking the actor update hook
+0802A7A8,NidhoggrDuelMove_Emerge,thumb,low,src-alias,Plays animation 9 and saves position before marking the state complete when playback ends
+0802A82C,NidhoggrDuelMove_Submerged,thumb,low,src-alias,State callback selects animation 11 and clears pending damage before invoking the actor update hook
+0802A87C,NidhoggrDuelMove_ScriptStand2,thumb,low,src-alias,Separate idle callback selects animation 2 and clears pending damage like the primary idle state
+0802A8CC,NidhoggrDuelMove_Feint,thumb,low,src-alias,Cycles through randomized animations 4 through 7 and finishes after the minimum duration
+0802A958,NidhoggrDuelMove_Rise,thumb,low,src-alias,Plays animation 3 at speed 8 and completes when playback ends
+0802A9C0,NidhoggrDuelMove_RiseFast,thumb,low,src-alias,Plays animation 3 at speed 12 and completes when playback ends
+0802AA28,NidhoggrDuelMove_Vanish,thumb,low,src-alias,Tentatively hides the actor during animation 11 and completes after sixty ticks
+0802AAD4,NidhoggrDuel_RunMove,thumb,low,src-alias,Runs the scene actor state callback only when global flag 4 is clear
+0802AAF4,NidhoggrDuel_StartRequestedMove,thumb,low,src-alias,State selection callback installs the requested state handler and resets its entry bookkeeping
 0802AB4C,NidhoggrDuel_ApplyPendingDamage,thumb,low,src-alias,Damage callback subtracts health and displays damage before selecting stagger or death reactions
-0802AD0C,NidhoggrDuel_SelectNextAction,thumb,low,src-alias,Chooses the next action from a pending request and contact effect activity and a counter threshold
-0802ADBC,NidhoggrDuel_ProcessMessages,thumb,low,src-alias,
-0802AFE8,NidhoggrDuel_UpdateStateNineAction,thumb,low,src-alias,Selects state 9 on action entry and consumes the pending trigger while advancing the action timer
-0802B02C,NidhoggrDuel_UpdateIdleAction,thumb,low,src-alias,Selects state 1 on action entry and consumes the pending trigger while advancing the action timer
-0802B070,NidhoggrDuel_UpdateStateElevenAction,thumb,low,src-alias,Selects state 11 on entry and queues action 4 when the state finishes
-0802B0E0,NidhoggrDuel_UpdateStateTwelveAction,thumb,low,src-alias,Selects state 12 on entry and consumes the pending trigger when the state finishes
-0802B130,NidhoggrDuel_UpdateStateThirteenAction,thumb,low,src-alias,Selects state 13 on entry and consumes the pending trigger when the state finishes
-0802B180,NidhoggrDuel_UpdateAnimationFourteen,thumb,low,src-alias,Sets animation 14 on entry then returns to action 4 and consumes the trigger when finished; actor identity tentative
-0802B1F0,NidhoggrDuel_UpdateAnimationFifteen,thumb,low,src-alias,Sets animation 15 on entry and consumes the pending trigger when finished
-0802B240,NidhoggrDuel_UpdateAnimationSixteen,thumb,low,src-alias,Sets animation 16 on entry then returns to action 4 and consumes the trigger when finished
-0802B2B0,NidhoggrDuel_UpdateAnimationSeventeen,thumb,low,src-alias,Sets animation 17 on entry then restarts action group 2 at action 0 and consumes the trigger
-0802B31C,NidhoggrDuel_DispatchSpecialAnimation,thumb,low,src-alias,Dispatches the action index through the nine-entry animation table; special animation role tentative
-0802B338,NidhoggrDuel_TryStartDamageReaction,thumb,low,src-alias,Checks health and reaction flags then selects the death or damage action and reports whether it took control
-0802B3E4,NidhoggrDuel_UpdateWaitAction,thumb,low,src-alias,
-0802B440,NidhoggrDuel_UpdateActionTwo,thumb,low,src-alias,Requests animation 2 and returns to idle with a 60-frame delay when it finishes
-0802B4B8,NidhoggrDuel_UpdateDeathAction,thumb,low,src-alias,Requests animation 3 selected by the death flag then resets the action with a 60-frame delay
-0802B530,NidhoggrDuel_UpdateAttackAction,thumb,low,src-alias,Requests animation 4 then returns to idle using one of two configured delays; attack role tentative
-0802B5C0,NidhoggrDuel_UpdateAnimationFive,thumb,low,src-alias,Consumes the entry flag to request animation 5 and advances the action timer
-0802B5F8,NidhoggrDuel_UpdateRecoveryAction,thumb,low,src-alias,Requests animation 6 then returns to idle with a 30-frame delay; recovery role tentative
-0802B660,NidhoggrDuel_UpdateDamageAction,thumb,low,src-alias,Requests animation 7 and sets a follow-up flag then returns to idle when the damage flag clears
-0802B6D4,NidhoggrDuel_UpdatePassiveAction,thumb,low,src-alias,Clears entry and completion flags on entry and advances the action timer
-0802B6F8,NidhoggrDuel_DispatchNormalAction,thumb,low,src-alias,Dispatches the action index through the four-entry normal-action table
-0802B714,NidhoggrDuel_DispatchReactionAction,thumb,low,src-alias,Dispatches the action index through the table containing recovery and damage actions
-0802B730,NidhoggrDuel_UpdateNormalActions,thumb,low,src-alias,Honors the global pause bit and prioritizes damage reactions before dispatching normal actions
-0802B76C,NidhoggrDuel_UpdateReactionActions,thumb,low,src-alias,Dispatches the reaction action group through its phase table
-0802B788,NidhoggrDuel_UpdateSpecialActions,thumb,low,src-alias,Dispatches the special animation group through its phase table; special role tentative
-0802B7A4,NidhoggrDuel_UpdateActionController,thumb,low,src-alias,Clears the per-update byte at offset A1 then dispatches one of three action groups
-0802B7C8,NidhoggrDuel_UpdateAnimationAndTargets,thumb,low,src-alias,
-0802BAFC,NidhoggrDuel_UpdateCollidersAndPalette,thumb,low,src-alias,
+0802AD0C,NidhoggrDuel_SelectStep,thumb,low,src-alias,Chooses the next action from a pending request and contact effect activity and a counter threshold
+0802ADBC,NidhoggrDuel_DispatchCommands,thumb,low,src-alias,
+0802AFE8,NidhoggrDuelScript_Hide,thumb,low,src-alias,Selects state 9 on action entry and consumes the pending trigger while advancing the action timer
+0802B02C,NidhoggrDuelScript_Turn,thumb,low,src-alias,Selects state 1 on action entry and consumes the pending trigger while advancing the action timer
+0802B070,NidhoggrDuelScript_Emerge,thumb,low,src-alias,Selects state 11 on entry and queues action 4 when the state finishes
+0802B0E0,NidhoggrDuelScript_Submerge,thumb,low,src-alias,Selects state 12 on entry and consumes the pending trigger when the state finishes
+0802B130,NidhoggrDuelScript_Stand,thumb,low,src-alias,Selects state 13 on entry and consumes the pending trigger when the state finishes
+0802B180,NidhoggrDuelScript_Feint,thumb,low,src-alias,Sets animation 14 on entry then returns to action 4 and consumes the trigger when finished; actor identity tentative
+0802B1F0,NidhoggrDuelScript_Rise,thumb,low,src-alias,Sets animation 15 on entry and consumes the pending trigger when finished
+0802B240,NidhoggrDuelScript_RiseFast,thumb,low,src-alias,Sets animation 16 on entry then returns to action 4 and consumes the trigger when finished
+0802B2B0,NidhoggrDuelScript_Vanish,thumb,low,src-alias,Sets animation 17 on entry then restarts action group 2 at action 0 and consumes the trigger
+0802B31C,NidhoggrDuel_RunScriptStep,thumb,low,src-alias,Dispatches the action index through the nine-entry animation table; special animation role tentative
+0802B338,NidhoggrDuel_CheckDefeatOrStagger,thumb,low,src-alias,Checks health and reaction flags then selects the death or damage action and reports whether it took control
+0802B3E4,NidhoggrDuelStep_Wait,thumb,low,src-alias,
+0802B440,NidhoggrDuelStep_GridAttack,thumb,low,src-alias,Requests animation 2 and returns to idle with a 60-frame delay when it finishes
+0802B4B8,NidhoggrDuelStep_OrbAttack,thumb,low,src-alias,Requests animation 3 selected by the death flag then resets the action with a 60-frame delay
+0802B530,NidhoggrDuelStep_Bomb,thumb,low,src-alias,Requests animation 4 then returns to idle using one of two configured delays; attack role tentative
+0802B5C0,NidhoggrDuelReaction_Flinch,thumb,low,src-alias,Consumes the entry flag to request animation 5 and advances the action timer
+0802B5F8,NidhoggrDuelReaction_Knockback,thumb,low,src-alias,Requests animation 6 then returns to idle with a 30-frame delay; recovery role tentative
+0802B660,NidhoggrDuelReaction_Stagger,thumb,low,src-alias,Requests animation 7 and sets a follow-up flag then returns to idle when the damage flag clears
+0802B6D4,NidhoggrDuelReaction_Defeat,thumb,low,src-alias,Clears entry and completion flags on entry and advances the action timer
+0802B6F8,NidhoggrDuel_RunAiStep,thumb,low,src-alias,Dispatches the action index through the four-entry normal-action table
+0802B714,NidhoggrDuel_RunReactionStep,thumb,low,src-alias,Dispatches the action index through the table containing recovery and damage actions
+0802B730,NidhoggrDuel_RunAiMode,thumb,low,src-alias,Honors the global pause bit and prioritizes damage reactions before dispatching normal actions
+0802B76C,NidhoggrDuel_RunReactionMode,thumb,low,src-alias,Dispatches the reaction action group through its phase table
+0802B788,NidhoggrDuel_RunScriptMode,thumb,low,src-alias,Dispatches the special animation group through its phase table; special role tentative
+0802B7A4,NidhoggrDuel_RunController,thumb,low,src-alias,Clears the per-update byte at offset A1 then dispatches one of three action groups
+0802B7C8,NidhoggrDuel_UpdateFrame,thumb,low,src-alias,
+0802BAFC,NidhoggrDuel_UpdatePresentation,thumb,low,src-alias,
 0802BF30,NidhoggrDuel_Update,thumb,low,src-alias,
-0802BF88,NidhoggrDuel_Destroy,thumb,low,src-alias,"task destroy callback (set via Task_SetCallbacks in NidhoggrDuel_Create) that removes the collider, calls NidhoggrDuel_RemoveSprite, and tears down the actor via SceneAct"
-0802BFAC,NidhoggrDuel_Initialize,thumb,low,src-alias,
-0802C620,NidhoggrDuel_Create,thumb,low,src-alias,"creates the grid attack actor task (bails out via SceneActors_GetBySlot if one already exists), wires update/destroy callbacks, runs setup via sub_0802BFAC and"
+0802BF88,NidhoggrDuel_Destroy,thumb,low,src-alias,"task destroy callback (set via Task_SetCallbacks in NidhoggrDuel_CreateFromScript) that removes the collider, calls NidhoggrDuel_RemoveSprite, and tears down the actor via SceneAct"
+0802BFAC,NidhoggrDuel_InitFromScript,thumb,low,src-alias,
+0802C620,NidhoggrDuel_CreateFromScript,thumb,low,src-alias,"creates the grid attack actor task (bails out via SceneActors_GetBySlot if one already exists), wires update/destroy callbacks, runs setup via sub_0802BFAC and"
 0802C678,ActorPool_GetManager,thumb,low,src-alias,Returns the current pool manager pointer (gUnk_020000D8) without creating one.
 0802C684,ActorPool_LinkObject,thumb,low,src-alias,Inserts an object at the head of the manager's intrusive list and assigns its slot from the running serial.
 0802C6C8,ActorPool_UnlinkObject,thumb,low,src-alias,"Removes an object from the manager's doubly-linked list, patching neighbor links or the head."
