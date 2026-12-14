@@ -8,7 +8,7 @@ void Armor_InitExtendedCollider(void *, u32, s32, void *, const void *, const vo
                                 void *);
 void Collider_SetAttackProperties(void *, s32, s32, u32, u32, s32);
 void Armor_ReceiveColliderContact(void);
-void Armor_TriggerBehavior35(void);
+void Armor_TrySidestepOnContact(void);
 static inline void addCategory(struct ContactCollider *p, u32 mask)
 {
     p->statRewardFlags |= mask;
@@ -35,7 +35,7 @@ void Armor_InitCombatColliders(struct SceneCombatActor *actor, u32 id)
     ContactCollider_SetFlags(&actor->colliderGroup.colliders[2], 0x100C);
     c = &actor->colliderGroup.colliders[3];
     Armor_InitExtendedCollider(c, id, 0, &actor->anim.position, &sArmorColliderOffset,
-                               &sArmorExtendedColliderBounds, Armor_TriggerBehavior35, actor);
+                               &sArmorExtendedColliderBounds, Armor_TrySidestepOnContact, actor);
     c->flags |= 6;
     Armor_InitCollider(&actor->colliderGroup.colliders[0], id, &actor->anim.position,
                        &sArmorColliderOffset, &sArmorColliderBounds, 0, actor);

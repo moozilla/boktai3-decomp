@@ -50,7 +50,7 @@ export default {
     const split = yield* lookaheadFight(p, { target: earthArmor, done: q => !grid(q), frames: 3000, horizon: 60 });
     if (!split.done || !earthArmor(p)) return false;
     // Apart, it counts frames spent away from Django and, past 300, rains its
-    // parts down (behavior 31, Armor_UpdateAction10Sequence). Only evade.
+    // parts down (behavior 31, Armor_BehaviorDropParts). Only evade.
     p.caption('Keep away until its parts rain down');
     // Walk away from it, bending toward the room's middle, whenever it is
     // within about 2.7 cells; the lookahead fight would stay too close.

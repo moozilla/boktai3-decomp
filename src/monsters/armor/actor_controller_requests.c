@@ -49,7 +49,7 @@ u32 ActorController_StartTurn(struct SceneCombatActor *actor, u32 heading)
     return DirectionalActor_TryBeginState(actor, ARMOR_ACTION_TURN_NEGATIVE);
 }
 
-u32 ActorController_StartModeTwoTurn(struct SceneCombatActor *actor, u32 heading)
+u32 Armor_StartFastTurn(struct SceneCombatActor *actor, u32 heading)
 {
     s32 delta;
     actor->targetHeading = heading;
@@ -60,7 +60,7 @@ u32 ActorController_StartModeTwoTurn(struct SceneCombatActor *actor, u32 heading
     return DirectionalActor_TryBeginState(actor, ARMOR_ACTION_TURN_NEGATIVE_FAST);
 }
 
-u32 ActorController_StartModeThreeTurn(struct SceneCombatActor *actor, u32 heading)
+u32 Armor_StartFasterTurn(struct SceneCombatActor *actor, u32 heading)
 {
     s32 delta;
     actor->targetHeading = heading;
@@ -71,7 +71,7 @@ u32 ActorController_StartModeThreeTurn(struct SceneCombatActor *actor, u32 headi
     return DirectionalActor_TryBeginState(actor, ARMOR_ACTION_TURN_NEGATIVE_FASTER);
 }
 
-u32 ActorController_StartModeOneTurn(struct SceneCombatActor *actor, u32 heading)
+u32 Armor_StartSlowTurn(struct SceneCombatActor *actor, u32 heading)
 {
     s32 delta;
     actor->targetHeading = heading;
@@ -161,13 +161,13 @@ void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 mo
                         ActorController_StartTurn(actor, targetHeading);
                         break;
                     case 1:
-                        ActorController_StartModeOneTurn(actor, targetHeading);
+                        Armor_StartSlowTurn(actor, targetHeading);
                         break;
                     case 2:
-                        ActorController_StartModeTwoTurn(actor, targetHeading);
+                        Armor_StartFastTurn(actor, targetHeading);
                         break;
                     case 3:
-                        ActorController_StartModeThreeTurn(actor, targetHeading);
+                        Armor_StartFasterTurn(actor, targetHeading);
                         break;
                 }
             } else {
@@ -200,22 +200,22 @@ void ActorController_UpdateTargetMovement(struct SceneCombatActor *actor, s32 mo
     }
 }
 
-void ActorController_UpdateModeZeroMovement(struct SceneCombatActor *actor)
+void Armor_BehaviorApproach(struct SceneCombatActor *actor)
 {
     ActorController_UpdateTargetMovement(actor, 0, 0);
 }
 
-void ActorController_UpdateModeTwoMovement(struct SceneCombatActor *actor)
+void Armor_BehaviorApproachFast(struct SceneCombatActor *actor)
 {
     ActorController_UpdateTargetMovement(actor, 2, 0);
 }
 
-void ActorController_UpdateModeThreeMovement(struct SceneCombatActor *actor)
+void Armor_BehaviorApproachFaster(struct SceneCombatActor *actor)
 {
     ActorController_UpdateTargetMovement(actor, 3, 0);
 }
 
-void ActorController_UpdateModeOneMovement(struct SceneCombatActor *actor)
+void Armor_BehaviorApproachSlow(struct SceneCombatActor *actor)
 {
     ActorController_UpdateTargetMovement(actor, 1, 0);
 }

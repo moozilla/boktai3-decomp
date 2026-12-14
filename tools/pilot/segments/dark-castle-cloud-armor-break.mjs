@@ -6,7 +6,7 @@ const type = armorType(4);
 // Bank 0059: the Dark Castle Cloud Armor (kind 4, 1,920 HP, guard threshold 960). Below
 // half health the plating breaks (bit 0 of +0xB32 clears); the broken kind 4 alternates
 // fast mode every 300 frames and, while its part group is incomplete, launches the parts
-// (behavior 8, `Armor_UpdateDelayedAction12`, then the part stretch, orbit and lunge).
+// (behavior 8, `Armor_BehaviorLaunchParts`, then the part stretch, orbit and lunge).
 export default {
   id: 'dark-castle-cloud-armor-break',
   title: 'Dark Castle - Cloud Armor broken and defeated',

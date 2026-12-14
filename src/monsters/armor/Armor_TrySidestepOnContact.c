@@ -11,7 +11,7 @@ struct ArmorActor {
 };
 void ActorController_SetBehavior(struct ArmorActor *, s32);
 
-void Armor_TriggerBehavior35(void *unused0, void *unused1, struct ArmorActor *p)
+void Armor_TrySidestepOnContact(void *unused0, void *unused1, struct ArmorActor *p)
 {
     struct ArmorActor *q = p;
     if (!(p->flags & ARMOR_FLAG_DEFEATED)) {

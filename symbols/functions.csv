@@ -7216,64 +7216,64 @@ addr,name,mode,confidence,source,notes
 0818505C,Armor_TryStartAction,thumb,low,src-alias,
 081850B4,ActorController_ForceAction,thumb,low,src-alias,Sets the action and resets its phase and timer while updating action flags
 081850F4,ActorController_StartTurn,thumb,low,src-alias,Stores the target heading and selects action 2 or 3 from the shortest angular direction
-08185128,ActorController_StartModeTwoTurn,thumb,low,src-alias,Stores the target heading and selects turning action 0x17 or 0x18 for movement mode two
-0818515C,ActorController_StartModeThreeTurn,thumb,low,src-alias,Stores the target heading and selects turning action 0x27 or 0x28 for movement mode three
-08185190,ActorController_StartModeOneTurn,thumb,low,src-alias,Stores the target heading and selects turning action 0x14 or 0x15 for movement mode one
+08185128,Armor_StartFastTurn,thumb,low,src-alias,Stores the target heading and selects turning action 0x17 or 0x18 for movement mode two
+0818515C,Armor_StartFasterTurn,thumb,low,src-alias,Stores the target heading and selects turning action 0x27 or 0x28 for movement mode three
+08185190,Armor_StartSlowTurn,thumb,low,src-alias,Stores the target heading and selects turning action 0x14 or 0x15 for movement mode one
 081851C4,ActorController_StartAlternateTurn,thumb,low,src-alias,Stores the target heading and selects alternate turning action 0x1A or 0x1B
 081851F8,ActorController_SetBehavior,thumb,low,src-alias,Changes or restarts the behavior unless that behavior is already active
 08185240,ActorController_SetBehaviorIfFinished,thumb,low,src-alias,Changes behavior only when the current behavior has finished and the requested behavior differs
 08185280,ActorController_IsNearTarget,thumb,low,src-alias,
 081852E8,ActorController_RequestIdleAction,thumb,low,src-alias,Requests action zero through the action transition guard
 081852F4,ActorController_UpdateTargetMovement,thumb,low,src-alias,Checks target arrival and selects idle movement or turning actions using two movement selectors
-0818549C,ActorController_UpdateModeZeroMovement,thumb,low,src-alias,Updates target movement using mode zero and its default straight movement action
-081854AC,ActorController_UpdateModeTwoMovement,thumb,low,src-alias,Updates target movement using mode two and its default straight movement action
-081854BC,ActorController_UpdateModeThreeMovement,thumb,low,src-alias,Updates target movement using mode three and its default straight movement action
-081854CC,ActorController_UpdateModeOneMovement,thumb,low,src-alias,Updates target movement using mode one and its default straight movement action
-081854DC,Armor_UpdateFacingAction6,thumb,low,src-alias,Turns toward the player then starts action 6 and waits for completion
-08185560,Armor_UpdateFacingAction9,thumb,low,src-alias,Turns toward the player then starts action 9 and waits for completion
-0818561C,Armor_UpdateFacingAction29,thumb,low,src-alias,Turns toward the player then starts action 29 and waits for completion
-081856D8,Armor_StartAction7,thumb,low,src-alias,Retries starting action 7 until accepted then marks the state complete
-08185700,Armor_UpdateAction8,thumb,low,src-alias,Starts action 8 when available and waits for completion
+0818549C,Armor_BehaviorApproach,thumb,low,src-alias,Updates target movement using mode zero and its default straight movement action
+081854AC,Armor_BehaviorApproachFast,thumb,low,src-alias,Updates target movement using mode two and its default straight movement action
+081854BC,Armor_BehaviorApproachFaster,thumb,low,src-alias,Updates target movement using mode three and its default straight movement action
+081854CC,Armor_BehaviorApproachSlow,thumb,low,src-alias,Updates target movement using mode one and its default straight movement action
+081854DC,Armor_BehaviorFaceAndSwing,thumb,low,src-alias,Turns toward the player then starts action 6 and waits for completion
+08185560,Armor_BehaviorFaceAndSlam,thumb,low,src-alias,Turns toward the player then starts action 9 and waits for completion
+0818561C,Armor_BehaviorFaceAndSlamForward,thumb,low,src-alias,Turns toward the player then starts action 29 and waits for completion
+081856D8,Armor_BehaviorSpin,thumb,low,src-alias,Retries starting action 7 until accepted then marks the state complete
+08185700,Armor_BehaviorFaceDown,thumb,low,src-alias,Starts action 8 when available and waits for completion
 0818573C,Armor_SpawnPairedProjectiles,thumb,low,src-alias,
 081857E0,Armor_UpdatePairedProjectileAttack,thumb,low,src-alias,Tentative attack sequence starts action 10 then action 12 and emits two directional projectiles
 08185858,Armor_UpdateScriptedAttack,thumb,low,src-alias,
-0818591C,Armor_UpdateDelayedAction12,thumb,low,src-alias,Starts action 10 then updates the auxiliary effect before starting action 12 after a delay
-081859A4,Armor_UpdateAction13Transition,thumb,low,src-alias,Starts action 13 then switches the behavior state to 11 when it finishes
-081859E8,Armor_StartAction14,thumb,low,src-alias,Retries selecting action 14 until accepted then marks the state complete
+0818591C,Armor_BehaviorLaunchParts,thumb,low,src-alias,Starts action 10 then updates the auxiliary effect before starting action 12 after a delay
+081859A4,Armor_BehaviorGuard,thumb,low,src-alias,Starts action 13 then switches the behavior state to 11 when it finishes
+081859E8,Armor_BehaviorGuardHold,thumb,low,src-alias,Retries selecting action 14 until accepted then marks the state complete
 08185A10,Armor_UpdateTargetFacing,thumb,low,src-alias,
-08185AA8,Armor_UpdateAction15,thumb,low,src-alias,Selects action 15 and waits for completion
-08185AE4,Armor_UpdateAction16Transition,thumb,low,src-alias,Forces action 16 then switches the behavior state to 11 when it finishes
-08185B24,Armor_UpdateAction17,thumb,low,src-alias,Forces action 17 and waits for completion
-08185B5C,Armor_UpdateAction4,thumb,low,src-alias,Forces action 4 and waits for completion
-08185B94,Armor_UpdateAction5,thumb,low,src-alias,Forces action 5 and waits for completion
-08185BCC,Armor_StartAction4,thumb,low,src-alias,Forces action 4 once and advances the local state without waiting
+08185AA8,Armor_BehaviorGuardSilent,thumb,low,src-alias,Selects action 15 and waits for completion
+08185AE4,Armor_BehaviorGuardSlow,thumb,low,src-alias,Forces action 16 then switches the behavior state to 11 when it finishes
+08185B24,Armor_BehaviorBreakArmor,thumb,low,src-alias,Forces action 17 and waits for completion
+08185B5C,Armor_BehaviorReset,thumb,low,src-alias,Forces action 4 and waits for completion
+08185B94,Armor_BehaviorResetFast,thumb,low,src-alias,Forces action 5 and waits for completion
+08185BCC,Armor_BehaviorKnocked,thumb,low,src-alias,Forces action 4 once and advances the local state without waiting
 08185BF0,Armor_FinalizeDefeat,thumb,low,src-alias,
 08185D7C,Armor_UpdateDeathSequence,thumb,low,src-alias,Tentative death sequence plays actions 4 and 18 then invokes defeat bookkeeping
 08185DE0,Armor_UpdateAlternateDeathSequence,thumb,low,src-alias,Tentative alternate death sequence ensures action 46 plays then invokes defeat bookkeeping
-08185E30,Armor_UpdateAction30,thumb,low,src-alias,Selects action 30 and waits for completion
+08185E30,Armor_BehaviorCharge,thumb,low,src-alias,Selects action 30 and waits for completion
 08185E6C,Armor_UpdateFacingAction,thumb,low,src-alias,
-08185F38,Armor_UpdateFacingAction25,thumb,low,src-alias,Runs the shared player-facing sequence with action 25 and waits for its completion flag
-08185F44,Armor_UpdateFacingAction32,thumb,low,src-alias,Runs the shared player-facing sequence with action 32 and waits for its completion flag
-08185F50,Armor_UpdateTrackingAction31,thumb,low,src-alias,Tracks the player with turn mode zero and selects action 0x1F when aligned; provisional behavior label
-08185F60,Armor_UpdateTrackingAction44,thumb,low,src-alias,Tracks the player with turn mode two and selects action 0x2C when aligned; provisional behavior label
+08185F38,Armor_BehaviorFaceAndRun,thumb,low,src-alias,Runs the shared player-facing sequence with action 25 and waits for its completion flag
+08185F44,Armor_BehaviorFaceAndRunScatter,thumb,low,src-alias,Runs the shared player-facing sequence with action 32 and waits for its completion flag
+08185F50,Armor_BehaviorApproachScatter,thumb,low,src-alias,Tracks the player with turn mode zero and selects action 0x1F when aligned; provisional behavior label
+08185F60,Armor_BehaviorApproachTrail,thumb,low,src-alias,Tracks the player with turn mode two and selects action 0x2C when aligned; provisional behavior label
 08185F70,Armor_UpdateOffsetTracking,thumb,low,src-alias,
-0818639C,Armor_UpdateDelayedTrackingModeZero,thumb,low,src-alias,Decrements the tracking timer before switching from tracking to the alternate movement helper in mode zero
-081863D0,Armor_UpdateDelayedTrackingAction31,thumb,low,src-alias,Decrements the tracking timer then switches movement helpers while preserving the action 0x1F variant
-08186404,Armor_UpdateDelayedTrackingModeTwo,thumb,low,src-alias,Uses tracking turn mode two until the timer expires then alternate movement mode one
-08186438,Armor_UpdateDelayedTrackingModeThree,thumb,low,src-alias,Uses tracking turn mode three until the timer expires then alternate movement mode two
+0818639C,Armor_BehaviorCircle,thumb,low,src-alias,Decrements the tracking timer before switching from tracking to the alternate movement helper in mode zero
+081863D0,Armor_BehaviorCircleScatter,thumb,low,src-alias,Decrements the tracking timer then switches movement helpers while preserving the action 0x1F variant
+08186404,Armor_BehaviorCircleFast,thumb,low,src-alias,Uses tracking turn mode two until the timer expires then alternate movement mode one
+08186438,Armor_BehaviorCircleFaster,thumb,low,src-alias,Uses tracking turn mode three until the timer expires then alternate movement mode two
 0818646C,Armor_StopAndFinishBehavior,thumb,low,src-alias,Requests action zero and marks the behavior substate complete
-08186488,Armor_UpdateAction36Completion,thumb,low,src-alias,Starts action 0x24 and completes the behavior when its action substate reaches 0xFF
-081864C4,Armor_UpdateAction10Sequence,thumb,low,src-alias,
-08186568,Armor_UpdateRandomFlankAction42,thumb,low,src-alias,
+08186488,Armor_BehaviorRetreat,thumb,low,src-alias,Starts action 0x24 and completes the behavior when its action substate reaches 0xFF
+081864C4,Armor_BehaviorDropParts,thumb,low,src-alias,
+08186568,Armor_BehaviorSidestep,thumb,low,src-alias,
 08186618,Armor_UpdateFacingActionSequence,thumb,low,src-alias,
 081866E0,Armor_UpdateAxisChase,thumb,low,src-alias,
-081869D8,Armor_UpdatePlayerAlignmentAction25,thumb,low,src-alias,Runs the player-relative alignment sequence with action 0x19; provisional alignment interpretation
-081869E4,Armor_UpdatePlayerAlignmentAction45,thumb,low,src-alias,Runs the alternate player-relative alignment sequence with action 0x2D; provisional alignment interpretation
+081869D8,Armor_BehaviorAxisChase,thumb,low,src-alias,Runs the player-relative alignment sequence with action 0x19; provisional alignment interpretation
+081869E4,Armor_BehaviorAxisChaseFast,thumb,low,src-alias,Runs the alternate player-relative alignment sequence with action 0x2D; provisional alignment interpretation
 081869F0,Armor_UpdateWhiteFadeSequence,thumb,low,src-alias,
 08186AE4,Armor_UpdateTurnTriggerCompletion,thumb,low,src-alias,Starts turning toward the stored heading then consumes the pending trigger when the turn completes
 08186B34,DirectionalActor_UpdateVisibilityDelay,thumb,low,src-alias,
-08186BB0,Armor_StartAction47,thumb,low,src-alias,Requests action 0x2F through the guarded action setter
-08186BBC,Armor_UpdateAction48Completion,thumb,low,src-alias,Starts action 0x30 through the restart-capable setter then waits for completion
+08186BB0,Armor_BehaviorIntroHold,thumb,low,src-alias,Requests action 0x2F through the guarded action setter
+08186BBC,Armor_BehaviorIntro,thumb,low,src-alias,Starts action 0x30 through the restart-capable setter then waits for completion
 08186BF8,Armor_DispatchBehaviorUpdate,thumb,low,src-alias,Calls the current behavior table entry then clears its timer for most behaviors and increments its frame counter
 08186C50,Armor_IsNearSavedPosition,thumb,low,src-alias,Tests whether current X and Z are each within 0xBF units of the saved position
 08186C98,Armor_SaveCurrentPosition,thumb,low,src-alias,Copies the current three-coordinate position into the saved position fields
@@ -7305,7 +7305,7 @@ addr,name,mode,confidence,source,notes
 0818B2A0,Armor_UpdateBehaviorAfterContact,thumb,low,src-alias,
 0818B7AC,Armor_ReceiveColliderContact,thumb,low,src-alias,
 0818BCB4,Armor_ReceiveTargetEvent,thumb,low,src-alias,
-0818BDAC,Armor_TriggerBehavior35,thumb,low,src-alias,
+0818BDAC,Armor_TrySidestepOnContact,thumb,low,src-alias,
 0818BE30,Armor_InitCombatColliders,thumb,low,src-alias,
 0818C0BC,Armor_InitFromScript,thumb,low,src-alias,Loads script options and initializes armor resources colliders and type-specific state
 0818C674,Armor_Create,thumb,medium,gcl-name,name from GCL key E043 アーマー (Armor); registry callback
