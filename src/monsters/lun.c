@@ -33,10 +33,9 @@
 #include "scene/motion/scene_actor_chase_shared.h"
 #include "scene/motion/scene_actor_turn.h"
 #include "engine/math/math_shift.h"
+#include "engine/math/random.h"
 #include "monsters/ghoul_disc.h"
-#include "bosses/vanargand/vanargand_projectiles.h"
 #include "scene/motion/scene_actor_terrain_reaction.h"
-#include "bosses/vanargand/vanargand_parts.h"
 
 void SceneActorControl_OnIdle(u8 *);
 
@@ -55,13 +54,14 @@ static inline void Lun_SetState(struct ChaseActor *actor, u32 state, u8 phase, u
     actor->base.stateEntered = 1;
 }
 
-static inline u32 Lun_ReadContextFlags(struct ChaseActor *actor, u8 mask)
+static inline u32 Lun_TestFlags(struct ChaseActor *actor, u8 mask)
 {
     struct Lun *context = actor->base.context;
     return SceneActorPlacement_TestValue(context->flags, mask);
 }
 
-static inline u8 Lun_IsPlayerFast(void)
+/* The player stance that lowers the hover (see LUN_HOVER_HEIGHT_LOW). */
+static inline u8 Lun_IsPlayerLow(void)
 {
     u32 state = gPlayerPassageState;
     u32 result = 0;
@@ -70,7 +70,7 @@ static inline u8 Lun_IsPlayerFast(void)
     return result;
 }
 
-static inline void Lun_SetContactFlag(struct ChaseActor *actor, u16 bits)
+static inline void Lun_SetPlacementFlags(struct ChaseActor *actor, u16 bits)
 {
     u16 *flags = &actor->base.placementFlags;
     *flags = bits | *flags;
@@ -83,33 +83,37 @@ static inline void Lun_ClearReactionFlags(struct ChaseActor *actor, u32 bits)
     *flags &= mask;
 }
 
-static inline void Lun_SetContextFlags(struct Lun *context, const u32 *mask)
+static inline void Lun_SetFlags(struct Lun *lun, const u32 *mask)
 {
-    context->flags |= *mask;
+    lun->flags |= *mask;
 }
 
-static inline void Lun_ApplyContactFlag(struct Lun *context)
+static inline void Lun_SetLatchedFlag(struct Lun *lun)
 {
-    u32 mask = 2;
-    Lun_SetContextFlags(context, &mask);
+    u32 mask = LUN_FLAG_LATCHED;
+    Lun_SetFlags(lun, &mask);
 }
 
-static inline u32 Lun_CapturePalette(struct ChaseActor *actor, u16 **entry)
+/* The variant (paletteOffset), also handing back its address for the second read below. */
+static inline u32 Lun_ReadVariant(struct ChaseActor *actor, u16 **variantField)
 {
-    u16 *current = &actor->base.paletteOffset;
-    u32 value = *current;
-    *entry = current;
-    return value;
+    u16 *field = &actor->base.paletteOffset;
+    u32 variant = *field;
+    *variantField = field;
+    return variant;
 }
 
-/* Applies the palette-dependent player effect after a vertical contact check. */
+/* colliderB's callback. When the player touches the latch collider while the gap between
+ * them is within LUN_LATCH_REACH of the hover height, the Lun latches onto the player's head
+ * (behavior LUN_BEHAVIOR_LATCHED): a Klorofolun slows the player at once, a Burrnun or
+ * Chillun burns or freezes them. */
 
 void Lun_TryLatchOnPlayer(void *unused, struct ContactCollider *other, void *object)
 {
     struct ChaseActor *actor;
-    u16 *palette;
-    s32 limit;
-    s32 distance;
+    u16 *variant;
+    s32 gap;
+    s32 height;
 
     if (other->contactFlags != 1) {
         return;
@@ -117,37 +121,37 @@ void Lun_TryLatchOnPlayer(void *unused, struct ContactCollider *other, void *obj
     actor = object;
     if (SceneActor_ActionsBlocked(actor))
         return;
-    distance = actor->base.body.position.y - gPlayers[0]->position.y;
-    if ((Lun_IsPlayerFast()) || gPlayers[0]->actionMode == 4) {
-        limit = 0x3C;
+    height = actor->base.body.position.y - gPlayers[0]->position.y;
+    if ((Lun_IsPlayerLow()) || gPlayers[0]->actionMode == 4) {
+        gap = LUN_HOVER_HEIGHT_LOW;
     } else {
-        limit = 0x104;
+        gap = LUN_HOVER_HEIGHT;
     }
-    limit = Ghoul_Abs(limit - distance);
-    if (limit > 0x20) {
+    gap = Ghoul_Abs(gap - height);
+    if (gap > LUN_LATCH_REACH) {
         return;
     }
     SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-    Lun_SetState(actor, 0, 2, 0);
-    EffectCollision_Disable(&actor->base.colliderB);
-    EffectCollision_Disable(&actor->base.colliderA);
-    Lun_SetContactFlag(actor, 0x800);
+    Lun_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, LUN_BEHAVIOR_LATCHED);
+    ContactCollider_SetFlags(&actor->base.colliderB, CONTACT_COLLIDER_DISABLED);
+    ContactCollider_SetFlags(&actor->base.colliderA, CONTACT_COLLIDER_DISABLED);
+    Lun_SetPlacementFlags(actor, ROOM_ACTOR_PLACEMENT_HIDDEN);
     Lun_ClearReactionFlags(actor, 0x180);
-    if (Lun_CapturePalette(actor, &palette) == 0) {
-        if (Lun_ReadContextFlags(actor, 2))
+    if (Lun_ReadVariant(actor, &variant) == LUN_VARIANT_KLOROFOLUN) {
+        if (Lun_TestFlags(actor, LUN_FLAG_LATCHED))
             DEBUG_PRINT();
         Player_IncrementActionSpeedBonus(gPlayers[0], 0);
-        Lun_ApplyContactFlag(actor->base.context);
+        Lun_SetLatchedFlag(actor->base.context);
         Sound_PlaySong(0x2AD);
         return;
     }
-    if (Lun_ReadContextFlags(actor, 2))
+    if (Lun_TestFlags(actor, LUN_FLAG_LATCHED))
         DEBUG_PRINT();
-    Lun_ApplyContactFlag(actor->base.context);
-    if (*palette == 1) {
-        Player_QueueStatusEffect(gPlayers[0], 1);
+    Lun_SetLatchedFlag(actor->base.context);
+    if (*variant == LUN_VARIANT_BURRNUN) {
+        Player_QueueStatusEffect(gPlayers[0], LUN_PLAYER_EFFECT_BURN);
     } else {
-        Player_QueueStatusEffect(gPlayers[0], 2);
+        Player_QueueStatusEffect(gPlayers[0], LUN_PLAYER_EFFECT_FREEZE);
     }
 }
 
@@ -164,57 +168,63 @@ void SceneActorAnimation_SelectProfileEntry(struct RoomActor *, s32);
 
 void PlayerContact_ApplySyntheticContact(void *, u32, u32, u32, u32, u32);
 
-static inline s32 WrapCounter(s32 n)
+/* The facing-change counter is a byte, so a start above the current value has wrapped. */
+static inline s32 WrapCounter(s32 start)
 {
-    return n - 256;
+    return start - 256;
 }
 
+/* The control while latched (LUN_CONTROL_LATCHED). Every drainPeriod frames a Klorofolun hits
+ * the player with its first attack record, and a Burrnun or Chillun adds that record's power
+ * to effectBuildup, burning or freezing the player each time it passes 100. Each facing
+ * change of the player counts toward shaking it off (a blink every fourth); past
+ * shakeOffTurns the control ends and Lun_RideOnPlayer throws it off. */
 void Lun_UpdateLatched(struct ChaseActor *actor)
 {
-    struct Lun *context = actor->base.context;
-    s32 delta;
+    struct Lun *lun = actor->base.context;
+    s32 turns;
     if (SceneActorReaction_TakePrepared(actor)) {
-        context->shakeCounterStart = gPlayers[0]->facingChangeEffects;
-        context->effectBuildup = 0;
+        lun->shakeCounterStart = gPlayers[0]->facingChangeEffects;
+        lun->effectBuildup = 0;
     }
-    SceneActorAnimation_SelectProfileEntry(&actor->base, 14);
-    if (Mod(actor->base.frameCounter, context->drainPeriod) == 0) {
-        u32 value = actor->base.paletteOffset;
-        if (!value) {
+    SceneActorAnimation_SelectProfileEntry(&actor->base, LUN_ANIMATION_LATCHED);
+    if (Mod(actor->base.frameCounter, lun->drainPeriod) == 0) {
+        u32 variant = actor->base.paletteOffset;
+        if (variant == LUN_VARIANT_KLOROFOLUN) {
             u32 first = actor->base.attacks.first[0];
             u32 second = actor->base.attacks.second[0];
-            u32 last = actor->base.attacks.flags[0];
-            PlayerContact_ApplySyntheticContact((*(u8 **)gPlayers), first, second, 0, value, last);
+            u32 flags = actor->base.attacks.flags[0];
+            PlayerContact_ApplySyntheticContact(gPlayers[0], first, second, 0, variant, flags);
         } else {
             {
                 u32 increment = actor->base.attacks.first[0];
-                context->effectBuildup += increment;
+                lun->effectBuildup += increment;
             }
-            if (context->effectBuildup > 100) {
-                if (actor->base.paletteOffset == 1)
-                    Player_QueueStatusEffect((*(u8 **)gPlayers), 1);
+            if (lun->effectBuildup > 100) {
+                if (actor->base.paletteOffset == LUN_VARIANT_BURRNUN)
+                    Player_QueueStatusEffect(gPlayers[0], LUN_PLAYER_EFFECT_BURN);
                 else
-                    Player_QueueStatusEffect((*(u8 **)gPlayers), 2);
-                context->effectBuildup = 0;
+                    Player_QueueStatusEffect(gPlayers[0], LUN_PLAYER_EFFECT_FREEZE);
+                lun->effectBuildup = 0;
             }
         }
     }
     {
-        s32 start = context->shakeCounterStart;
+        s32 start = lun->shakeCounterStart;
         if (gPlayers[0]->facingChangeEffects < start) {
-            delta = gPlayers[0]->facingChangeEffects - (WrapCounter(start));
+            turns = gPlayers[0]->facingChangeEffects - (WrapCounter(start));
         } else
-            delta = gPlayers[0]->facingChangeEffects - start;
+            turns = gPlayers[0]->facingChangeEffects - start;
     }
-    if (context->shakeCount != delta) {
-        if (Mod(context->shakeCount, 4) == 0) {
+    if (lun->shakeCount != turns) {
+        if (Mod(lun->shakeCount, 4) == 0) {
             u32 mask = 0x20;
             mask |= actor->base.reactionFlags;
             actor->base.reactionFlags = mask;
         }
-        context->shakeCount = delta;
+        lun->shakeCount = turns;
     }
-    if (context->shakeCount > context->shakeOffTurns)
+    if (lun->shakeCount > lun->shakeOffTurns)
         actor->base.stepDone = 1;
 }
 
@@ -268,19 +278,16 @@ static inline void Lun_SelectDirectionalAnimation(struct RoomActor *actor, u32 s
     *restart = 0;
 }
 
+/* The drifting pose (onAlternateEntry): the facing frame of animation slot LUN_ANIMATION_FACING. */
 void Lun_UpdateDriftPose(struct RoomActor *actor)
 {
-    struct SceneActorProfileEntry *entry =
-        SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+    struct SceneActorProfileEntry *entry = SceneActorProfiles_GetEntryAddress(
+        actor->profileId, actor->profileMode, LUN_ANIMATION_FACING);
     u32 variant, flags;
     SceneActorControl_TakeFlag(&actor->controlEntered);
     Lun_GetFacingFrame(actor->body.direction, &variant, &flags);
     Lun_SelectDirectionalAnimation(actor, entry->value, variant, flags);
 }
-
-// A bool8 (u8) result from an inline helper keeps the materialised 0/15 and
-
-// the second test; an int result gets jump-threaded away.
 
 static inline u8 TakeFlag(u8 *flag)
 {
@@ -294,49 +301,33 @@ static inline u8 TakeFlag(u8 *flag)
 void Lun_ShowThrownPose(struct ChaseActor *actor)
 {
     if (TakeFlag(&actor->base.controlEntered))
-        SceneActorAnimation_SelectProfileEntry(actor, 15);
+        SceneActorAnimation_SelectProfileEntry(actor, LUN_ANIMATION_THROWN);
 }
 
+/* The resting pose (onStanding). */
 void Lun_UpdateHoverPose(struct RoomActor *actor)
 {
-    struct SceneActorProfileEntry *entry =
-        SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 1);
+    struct SceneActorProfileEntry *entry = SceneActorProfiles_GetEntryAddress(
+        actor->profileId, actor->profileMode, LUN_ANIMATION_FACING);
     u32 variant, flags;
     SceneActorControl_TakeFlag(&actor->controlEntered);
-    SceneActorAnimation_SelectDirectionalEntry(actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(actor, LUN_ANIMATION_HOVER);
     Lun_GetFacingFrame(actor->body.direction, &variant, &flags);
     Lun_SelectDirectionalAnimation(actor, entry->value, variant, flags);
 }
-
-// fix.py best version (reprinted C)
-
-// Remaining differences include octant-mask lifetime, control initialization and registers.
 
 extern s16 gSineTable[];
 
 s32 Math_Atan2(s32, s32);
 
-s32 Div(s32, s32);
-
-void CpuSet(const void *, void *, u32);
-
-void Bee_BuildMovementCurve(void *, void *);
-
-void Bee_SubVector(void *, void *, void *);
-
-s32 Bee_GetMovementVariant(void *);
-
-void Player_SubtractEnergy(void *, u32);
-
-void Player_StartStatusTimer(void *, u32, u32);
-
-// confidence=low: turns one octant at animation events until reaching the requested heading.
-
+/* The turn control (onEntry, LUN_CONTROL_TURN): turns one eighth of a circle every fourth
+ * frame until the facing octant is nextDirection's, the shorter way round (behaviorFlags bit
+ * 0x10000 set: counterclockwise, adding to the direction). */
 void Lun_TurnTowardNextDirection(struct ChaseActor *actor)
 {
-    struct SceneActorBody *motion = &actor->base.body;
+    struct SceneActorBody *body = &actor->base.body;
     struct DisplaySequenceState *sequence;
-    s32 k1;
+    s32 halfTurn;
     u16 *scale;
     if (SceneActorControl_TakeFlag(&actor->base.controlEntered)) {
         s32 current = ((actor->base.body.direction + 0x70) >> 5) & 7;
@@ -348,8 +339,8 @@ void Lun_TurnTowardNextDirection(struct ChaseActor *actor)
             return;
         }
         target -= 8;
-        k1 = 4;
-        if (((u8)((current - target) & 7)) <= k1) {
+        halfTurn = 4;
+        if (((u8)((current - target) & 7)) <= halfTurn) {
             SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x10000);
         } else {
             SceneActorChase_SetActorFlags(actor, 0x10000);
@@ -375,52 +366,53 @@ void Lun_TurnTowardNextDirection(struct ChaseActor *actor)
     if (actor->base.frameCounter & 4) {
         u32 variant;
         u32 flags;
-        struct SceneActorProfileEntry *entry =
-            SceneActorProfiles_GetEntryAddress(actor->base.profileId, actor->base.profileMode, 1);
-        SceneActorChase_SetControl(actor, actor->base.onEntry, 2);
+        struct SceneActorProfileEntry *entry = SceneActorProfiles_GetEntryAddress(
+            actor->base.profileId, actor->base.profileMode, LUN_ANIMATION_FACING);
+        SceneActorChase_SetControl(actor, actor->base.onEntry, LUN_CONTROL_TURN);
         if (SceneActorTurn_ActorFlags(actor, 0x10000))
-            motion->direction += 32;
+            body->direction += 32;
         else
-            motion->direction -= 32;
-        Lun_GetFacingFrame(motion->direction, &variant, &flags);
+            body->direction -= 32;
+        Lun_GetFacingFrame(body->direction, &variant, &flags);
         sequence->frameCount = 0;
         Lun_SelectDirectionalAnimation((void *)actor, entry->value, variant, flags);
     }
 }
 
-static inline u16 Flag(struct RoomActor *actor, u16 mask)
+static inline u16 Lun_SetReactionFlags(struct RoomActor *actor, u16 mask)
 {
-    u16 *p = &actor->reactionFlags;
-    return *p = mask | *p;
+    u16 *flags = &actor->reactionFlags;
+    return *flags = mask | *flags;
 }
 
-// confidence=low: selects Lun's waiting animation and marks the wait complete after 60 ticks.
-
+/* The alert pose (LUN_CONTROL_ALERT): reaction flag 0x20 for the first 30 frames (the shared
+ * code reads it as a blink), done after 60. */
 void Lun_UpdateAlertPose(struct RoomActor *actor, s32 frame)
 {
-    struct SceneActorProfileEntry *entry =
-        SceneActorProfiles_GetEntryAddress(actor->profileId, actor->profileMode, 11);
+    struct SceneActorProfileEntry *entry = SceneActorProfiles_GetEntryAddress(
+        actor->profileId, actor->profileMode, LUN_ANIMATION_ALERT);
     u32 variant, flags;
     if (actor->controlEntered)
         actor->controlEntered = 0;
     Lun_GetFacingFrame(actor->body.direction, &variant, &flags);
     Lun_SelectDirectionalAnimation(actor, entry->value, variant, flags);
     if (frame <= 29)
-        Flag(actor, 32);
+        Lun_SetReactionFlags(actor, 0x20);
     if (frame > 59)
         actor->stepDone = 1;
 }
 
-// confidence=low: resumes pursuit or waiting after the lifted-player penalty window.
+void Lun_ReleasePlayer(struct ChaseActor *actor);
 
-void Lun_ReleasePlayer(struct ChaseActor *input);
-
-void Lun_ResumeHover(struct ChaseActor *input);
+void Lun_ResumeHover(struct ChaseActor *actor);
 
 void Lun_BeginCurveTo(struct ChaseActor *actor, struct ContactPosition *target);
 
 void Lun_UpdateAlertPose(struct RoomActor *actor, s32 frame);
 
+/* The control after a knockback with motion flag 8 (Lun_UpdateHitKnockback,
+ * LUN_CONTROL_HIT_RECOVERY, state 3): releases the player, and after 30 frames hovers again and
+ * either resumes the chase it was on or plays the alert pose and wanders off. */
 void Lun_RecoverFromHit(struct ChaseActor *actor, s32 frame)
 {
     if (TakeFlag(&actor->base.controlEntered))
@@ -428,16 +420,16 @@ void Lun_RecoverFromHit(struct ChaseActor *actor, s32 frame)
     SceneActorChase_OrReactionFlags(actor, 0x10);
     MonsterInit_SetStatusFlags(actor, 0x100000);
     if (frame > 30) {
-        struct Lun *context = actor->base.context;
+        struct Lun *lun = actor->base.context;
         Lun_ResumeHover(actor);
-        if (context->chaseTimer) {
+        if (lun->chaseTimer) {
             SceneActorChase_SetMotionFlags(actor, 0x100);
-            context->chaseTimer = context->chaseDuration;
+            lun->chaseTimer = lun->chaseDuration;
             Lun_BeginCurveTo(actor, &gPlayers[0]->position);
-            SceneActorChase_SetPhase(actor, 2, 1);
+            SceneActorChase_SetPhase(actor, 2, LUN_BEHAVIOR_CHASE);
         } else {
-            SceneActorChase_SetControl(actor, Lun_UpdateAlertPose, 10);
-            SceneActorChase_SetPhase(actor, 1, 1);
+            SceneActorChase_SetControl(actor, Lun_UpdateAlertPose, LUN_CONTROL_ALERT);
+            SceneActorChase_SetPhase(actor, 1, LUN_ALERT_LOST);
             actor->base.body.direction = actor->base.tracking.heading;
             actor->base.animationDurationScale = 64;
         }
@@ -446,95 +438,82 @@ void Lun_RecoverFromHit(struct ChaseActor *actor, s32 frame)
 
 void SparkParticle_Spawn(const void *, u32, const void *, s32, s32, s32, s32, s32);
 
-void Lun_RecoverFromHit(struct ChaseActor *input, s32 elapsed);
-
-static inline s32 SetFlag(u16 mask, struct SceneActorReactionMotionFlags *p)
+/* RoomActor.motionFlags through a signed 16-bit view (the sign extension is part of the match). */
+static inline s32 Lun_SetMotionFlags(u16 mask, struct SceneActorReactionMotionFlags *flags)
 {
-    return p->bits = mask | p->bits;
+    return flags->bits = mask | flags->bits;
 }
 
-static inline s32 ClearFlag(struct SceneActorReactionMotionFlags *p, u32 mask)
+static inline s32 Lun_KeepMotionFlags(struct SceneActorReactionMotionFlags *flags, u32 mask)
 {
-    return p->bits = mask & p->bits;
+    return flags->bits = mask & flags->bits;
 }
 
-static inline u32 Rand(void)
+static inline void Lun_SetStatusFlags(struct ChaseActor *actor, u32 bits)
 {
-    u32 index = (gRandomIndex + 1) & 1023;
-    u32 offset;
-    const u16 *entry;
-    gRandomIndex = index;
-    offset = index * 2;
-    entry = (const u16 *)(offset + (u32)RANDOM_TABLE_ADDR);
-    return *entry;
+    u32 mask = bits;
+    u32 *flags = &actor->base.statusFlags;
+    *flags |= mask;
 }
 
-static inline void SetMotionFlags(struct ChaseActor *a, u32 input)
+inline static u16 Lun_AddPlacementFlags(struct ChaseActor *actor, u32 mask)
 {
-    u32 mask = input;
-    u32 *p = &a->base.statusFlags;
-    *p |= mask;
+    u16 *flags = &actor->base.placementFlags;
+    return *flags = mask | (*flags);
 }
 
-// confidence=low: eases Lun to its movement target, then selects the next waiting or pursuit state.
-
-inline static u16 SetAnimationFlags(struct ChaseActor *actor, u32 mask)
-{
-    u16 *p = &actor->base.placementFlags;
-    return *p = mask | (*p);
-}
-
+/* The hit reaction (onReaction): the knockback displacement, with sparks every 12 frames
+ * when motion flag 8 is set (a strong hit, set by the shared reaction code; its sound 0x12A
+ * plays on entry). Then: after a strong hit, Lun_RecoverFromHit; while chasing, the chase
+ * resumes; otherwise the alert pose and LUN_ALERT_LOST. */
 void Lun_UpdateHitKnockback(struct ChaseActor *actor, s32 frame)
 {
-    struct Lun *context = actor->base.context;
+    struct Lun *lun = actor->base.context;
     if (TakeFlag(&actor->base.controlEntered)) {
-        SetFlag(32, (struct SceneActorReactionMotionFlags *)&actor->base.motionFlags);
+        Lun_SetMotionFlags(0x20, (struct SceneActorReactionMotionFlags *)&actor->base.motionFlags);
         if (actor->base.motionFlags & 8)
             Sound_PlaySong(0x12A);
-        {
-            struct ContactCollider *c;
-            (&actor->base.colliderB)->flags |= 4;
-        }
-        {
-            struct ContactCollider *c;
-            (&actor->base.colliderA)->flags |= 4;
-        }
-        SetAnimationFlags(actor, 0x800);
+        ContactCollider_SetFlags(&actor->base.colliderB, CONTACT_COLLIDER_DISABLED);
+        ContactCollider_SetFlags(&actor->base.colliderA, CONTACT_COLLIDER_DISABLED);
+        Lun_AddPlacementFlags(actor, ROOM_ACTOR_PLACEMENT_HIDDEN);
     }
     if ((Mod(frame, 12) == 0) && SceneActorBehavior_MotionBits(8, actor)) {
         struct ContactPackedVector range;
         range.x = 20;
         range.y = 20;
         range.z = 20;
-        SparkParticle_Spawn(&actor->base.body.position, (Rand() & 3) + 1, &range,
+        SparkParticle_Spawn(&actor->base.body.position, (Random_NextSample() & 3) + 1, &range,
                             actor->base.body.direction + 128, 10, 6, 2, 2);
     }
-    SetMotionFlags(actor, 0x100000);
+    Lun_SetStatusFlags(actor, 0x100000);
     if (SceneActorDisplacement_Step(&actor->base)) {
         actor->base.stepDone = 1;
-        ClearFlag((struct SceneActorReactionMotionFlags *)&actor->base.motionFlags, ~0x120);
+        Lun_KeepMotionFlags((struct SceneActorReactionMotionFlags *)&actor->base.motionFlags,
+                            ~0x120);
         {
             SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x80);
         }
-        SetMotionFlags(actor, 0x100000);
-        context->hoverPhase = 0;
+        Lun_SetStatusFlags(actor, 0x100000);
+        lun->hoverPhase = 0;
         {
-            u16 liftFlag = 8;
-            if (actor->base.motionFlags & liftFlag) {
-                MonsterInit_SetState(actor, 3, 0, 0);
-                SceneActorChase_SetControl(actor, Lun_RecoverFromHit, 20);
-                ClearFlag((struct SceneActorReactionMotionFlags *)&actor->base.motionFlags, ~8);
+            u16 strongHit = 8;
+            if (actor->base.motionFlags & strongHit) {
+                MonsterInit_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
+                SceneActorChase_SetControl(actor, Lun_RecoverFromHit, LUN_CONTROL_HIT_RECOVERY);
+                Lun_KeepMotionFlags((struct SceneActorReactionMotionFlags *)&actor->base.motionFlags,
+                                    ~8);
                 actor->base.animationDurationScale = 64;
-            } else if (context->chaseTimer) {
-                SetFlag(0x100, (struct SceneActorReactionMotionFlags *)&actor->base.motionFlags);
-                context->chaseTimer = context->chaseDuration;
+            } else if (lun->chaseTimer) {
+                Lun_SetMotionFlags(0x100,
+                                   (struct SceneActorReactionMotionFlags *)&actor->base.motionFlags);
+                lun->chaseTimer = lun->chaseDuration;
                 Lun_BeginCurveTo(actor, &gPlayers[0]->position);
-                MonsterInit_SetState(actor, 0, 2, 1);
+                MonsterInit_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 2, LUN_BEHAVIOR_CHASE);
                 Lun_ResumeHover(actor);
             } else {
                 actor->base.body.direction = actor->base.tracking.heading;
-                SceneActorChase_SetControl(actor, Lun_UpdateAlertPose, 10);
-                MonsterInit_SetState(actor, 0, 1, 1);
+                SceneActorChase_SetControl(actor, Lun_UpdateAlertPose, LUN_CONTROL_ALERT);
+                MonsterInit_SetState(actor, SCENE_ACTOR_STATE_ACTIVE, 1, LUN_ALERT_LOST);
                 actor->base.body.direction = actor->base.tracking.heading;
                 actor->base.animationDurationScale = 64;
                 Lun_ResumeHover(actor);
@@ -547,27 +526,22 @@ void *Bestiary_GetEntryForActor(u32, u32);
 
 void Bestiary_UnlockEntry(void *);
 
-// confidence=low: Lun defeat callback selects death animation and runs its completion script.
-
+/* The defeat control (onDefeat): the defeat animation, then the drop script, the defeat
+ * script (keyword 'D', with the position, script arguments, hit owners and body id), the
+ * Monster Book entry, and the withdrawn state (state 1, behavior 2 hides it). */
 void Lun_UpdateDefeat(struct ChaseActor *actor)
 {
     s32 values[8];
     struct ScriptUtilityArguments arguments;
     u16 script;
     if (TakeFlag(&actor->base.controlEntered)) {
-        SceneActorAnimation_SelectProfileEntry((void *)actor, 10);
+        SceneActorAnimation_SelectProfileEntry((void *)actor, LUN_ANIMATION_DEFEAT);
         SceneActorPlacement_PlayCategoryEventSound(actor);
         {
             SceneActorChase_ClearWordFlags(&actor->base.statusFlags, 0x100000);
         }
-        {
-            struct ContactCollider *c;
-            (&actor->base.colliderB)->flags |= 4;
-        }
-        {
-            struct ContactCollider *c;
-            (&actor->base.colliderA)->flags |= 4;
-        }
+        ContactCollider_SetFlags(&actor->base.colliderB, CONTACT_COLLIDER_DISABLED);
+        ContactCollider_SetFlags(&actor->base.colliderA, CONTACT_COLLIDER_DISABLED);
         MonsterInit_SetMotionFlags(actor, 0x800);
         Lun_ReleasePlayer(actor);
     }
@@ -611,21 +585,11 @@ static inline void Polar(struct ContactPosition *out, u32 angle, s32 speed)
     out->z = Math_ShiftTowardZero(gSineTable[angle & 255] * speed, 12);
 }
 
-void Centipede_ResetOscillation(void *);
-
 s32 Callback_InvokeActor(void *, void *);
 
 void Anim_SetDurationScale(void *, u32);
 
 void Anim_SetFrameDurationScale(void *, u32);
-
-void Centipede_SelectWanderRoute(void *);
-
-void Centipede_AdvanceMotionPhase(void *, s32);
-
-void Centipede_UpdateSegmentPositions(void *, s32, s32);
-
-void Centipede_UpdateOscillation(void *, s32, s32);
 
 static inline u8 Approach(struct ChaseActor *actor, const struct SceneActorMotionSubject *saved,
                           s32 speed)
@@ -944,7 +908,7 @@ void Lun_UpdateHoverHeight(struct ChaseActor *actor)
         SetHeightFromGround(actor);
         return;
     }
-    if (Lun_IsPlayerFast() || gPlayers[0]->actionMode == 4)
+    if (Lun_IsPlayerLow() || gPlayers[0]->actionMode == 4)
         cap = 0x3c;
     else
         cap = 0x104;

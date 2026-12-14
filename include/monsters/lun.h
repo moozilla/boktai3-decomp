@@ -69,8 +69,8 @@ enum LunBehavior {
 
 /* Animation profile slots (SceneActorAnimation_SelectProfileEntry, profile 0x11). */
 enum LunAnimationSlot {
-    LUN_ANIMATION_HOVER = 0,
-    LUN_ANIMATION_DRIFT = 1,
+    LUN_ANIMATION_HOVER = 0,  /* the resting entry (SceneActorAnimation_SelectDirectionalEntry) */
+    LUN_ANIMATION_FACING = 1, /* five facing frames plus mirroring (Lun_GetFacingFrame) */
     LUN_ANIMATION_DEFEAT = 10,
     LUN_ANIMATION_ALERT = 11,
     LUN_ANIMATION_LATCHED = 14,
