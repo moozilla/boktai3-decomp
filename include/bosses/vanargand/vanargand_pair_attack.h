@@ -13,6 +13,7 @@
 #include "effects/projectiles/contact_swarm_sprite.h"
 #include "engine/video/anim_sprite.h"
 #include "engine/video/sprite.h"
+#include "engine/video/display_sequence.h"
 #include "bosses/vanargand/vanargand_damage_part.h"
 #include "bosses/vanargand/vanargand_stage_colors.h"
 
@@ -21,7 +22,7 @@ struct Player;
 struct VanargandChargeSprite {
     struct DisplaySequenceSprite sprite;
     u8 animation[0x64 - 0x2C];
-    u8 sequence[0x10];
+    struct DisplaySequenceState sequence; /* the charge sequence (Vanargand_UpdateChargeBeam) */
     void *resource;
     u32 unknown78;
     struct ContactPosition *anchor; /* the head's anchor (VanargandHeadSprite.position) */

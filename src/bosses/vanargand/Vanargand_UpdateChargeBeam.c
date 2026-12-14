@@ -25,22 +25,6 @@ void Sound_PlaySong(u32);
 s32 Vanargand_TestProjectedHorizontalRange(void *);
 extern s16 gSineTable[];
 
-struct VanargandSprite {
-    struct ContactSwarmSprite sprite;
-    u8 graphics[0x64 - 0x2C];
-    struct DisplaySequenceState sequence;
-    void *resource;
-    u8 unknown78[8];
-    struct ContactPosition offset;
-};
-
-struct VanargandAnimationParts {
-    u8 animation[0x60];
-    u8 paired[0xA4 - 0x60];
-    u8 side, effectStage, unknownA6[2];
-    struct VanargandSprite sprite;
-};
-
 static inline void Vg_SetPalette(struct VanargandPairAttack *actor, u32 first, u32 last, u32 frame)
 {
     actor->paletteSelector = 0;
@@ -48,10 +32,10 @@ static inline void Vg_SetPalette(struct VanargandPairAttack *actor, u32 first, u
     actor->paletteShift = last;
     actor->paletteFrame = frame;
 }
-static inline void Vg_ResetSprite(struct VanargandSprite *sprite)
+static inline void Vg_ResetSprite(struct VanargandChargeSprite *sprite)
 {
     u32 frame = 24;
-    Sprite_ApplyAnimation(sprite, sprite->graphics);
+    Sprite_ApplyAnimation(sprite, sprite->animation);
     sprite->sprite.frame = frame;
 }
 static inline s32 Vg_ShiftTowardZero(s32 n, u32 shift)
@@ -96,7 +80,7 @@ static inline void Vg_SetPosition(struct ContactPosition *out, s32 x, s32 y, s32
     out->y = y;
     out->z = z;
 }
-static inline u32 Vg_StepSpriteFrame(struct VanargandSprite *owner)
+static inline u32 Vg_StepSpriteFrame(struct VanargandChargeSprite *owner)
 {
     u32 done;
     struct DisplaySequenceState *state;
@@ -170,14 +154,14 @@ static inline u32 Vg_StepSpriteFrame(struct VanargandSprite *owner)
 void Vanargand_UpdateChargeBeam(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
-    struct VanargandAnimationParts *sub = (struct VanargandAnimationParts *)&p->head.animation;
+    struct VanargandHeadSprite *head = &p->head;
     u8 result;
     struct ContactPosition org;
     struct ContactPosition org2;
     s32 radius, heading;
     s32 angle;
     u32 sequenceEnded;
-    struct VanargandSprite *sprite;
+    struct VanargandChargeSprite *sprite;
     s32 x;
     s32 y;
     s32 z;
@@ -203,14 +187,14 @@ void Vanargand_UpdateChargeBeam(struct VanargandPairAttack *p)
             if ((gPadState[0].pressed & R_BUTTON) == 0)
                 return;
             if (gPadState[0].held & A_BUTTON)
-                sub->side = 1;
+                head->backdropFade.paletteSet = 1;
             else
-                sub->side = 0;
+                head->backdropFade.paletteSet = 0;
             VanargandPairAttack_EnterPhase(p, 2);
             return;
         case 1:
             if (p->base.reactionTimer == 0) {
-                SceneActors_StartUnmirroredAnimation(p, sub, sub->paired, 2, 1, 0);
+                SceneActors_StartUnmirroredAnimation(p, &head->animation, head->resource, 2, 1, 0);
                 radius = Vanargand_GetTargetLateralDistance(p);
                 if (radius > 0x200)
                     radius = 0x200;
@@ -237,18 +221,18 @@ void Vanargand_UpdateChargeBeam(struct VanargandPairAttack *p)
             return;
         case 2:
             if (p->base.reactionTimer == 0) {
-                SceneActors_StartUnmirroredAnimation(p, sub, sub->paired, 0xA, 2, 0);
-                if (sub->side == 0) {
+                SceneActors_StartUnmirroredAnimation(p, &head->animation, head->resource, 0xA, 2, 0);
+                if (head->backdropFade.paletteSet == 0) {
                     Vg_SetPalette(self, 2, 6, 0);
                 } else {
                     Vg_SetPalette(self, 3, 6, 0);
                 }
             }
             if (p->base.reactionTimer == 7) {
-                Vg_ResetSprite(&sub->sprite);
-                Vg_SetChargeOffset(&sub->sprite.offset, 0, 0);
+                Vg_ResetSprite(&head->chargeSprite);
+                Vg_SetChargeOffset(&head->chargeSprite.offset, 0, 0);
             } else if (p->base.reactionTimer == 0xA)
-                Vg_SetChargeOffset(&sub->sprite.offset, 0, 1);
+                Vg_SetChargeOffset(&head->chargeSprite.offset, 0, 1);
             if (p->base.reactionTimer > 6)
                 VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->base.animationFinished) {
@@ -260,12 +244,12 @@ void Vanargand_UpdateChargeBeam(struct VanargandPairAttack *p)
         case 3:
             VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->base.reactionTimer == 0) {
-                struct VanargandSprite *sprite = &sub->sprite;
+                struct VanargandChargeSprite *sprite = &head->chargeSprite;
                 Anim_SetSequence(&sprite->sequence, sprite->resource, 3, 0, 0);
                 p->base.reactionTimer++;
             }
             if (p->base.reactionTimer == 1) {
-                sequenceEnded = Vg_StepSpriteFrame(&sub->sprite);
+                sequenceEnded = Vg_StepSpriteFrame(&head->chargeSprite);
                 if (sequenceEnded)
                     p->base.reactionTimer++;
                 return;
@@ -278,13 +262,13 @@ void Vanargand_UpdateChargeBeam(struct VanargandPairAttack *p)
         case 4:
             VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->base.reactionTimer == 0) {
-                struct VanargandSprite *sprite = &sub->sprite;
+                struct VanargandChargeSprite *sprite = &head->chargeSprite;
                 Anim_SetSequence(&sprite->sequence, sprite->resource, 4, 0, 0);
                 p->base.reactionTimer++;
                 if (self->variant == 1)
                     Sound_PlaySong(0x543);
             }
-            sequenceEnded = Vg_StepSpriteFrame(&sub->sprite);
+            sequenceEnded = Vg_StepSpriteFrame(&head->chargeSprite);
             if (sequenceEnded && p->base.reactionTimer > 0xA) {
                 VanargandPairAttack_EnterPhase(p, 5);
                 return;
@@ -294,13 +278,13 @@ void Vanargand_UpdateChargeBeam(struct VanargandPairAttack *p)
         case 5:
             VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->base.reactionTimer == 0) {
-                SceneActors_StartUnmirroredAnimation(p, sub, sub->paired, 0xB, 2, 0);
-                sprite = &sub->sprite;
+                SceneActors_StartUnmirroredAnimation(p, &head->animation, head->resource, 0xB, 2, 0);
+                sprite = &head->chargeSprite;
                 Anim_SetSequence(&sprite->sequence, sprite->resource, 5, 0, 0);
-                Vg_SetChargeOffset(&sub->sprite.offset, 0, 3);
-                sequenceEnded = Vg_StepSpriteFrame(&sub->sprite);
+                Vg_SetChargeOffset(&head->chargeSprite.offset, 0, 3);
+                sequenceEnded = Vg_StepSpriteFrame(&head->chargeSprite);
                 Vanargand_StartBackdropFade(&self->head.backdropFade);
-                Vanargand_CreateTransientEffect(&sub->sprite.sprite.position, sub->side);
+                Vanargand_CreateTransientEffect(&head->chargeSprite.sprite.position, head->backdropFade.paletteSet);
                 Sound_PlaySong(0x584);
             }
             p->base.reactionTimer++;
@@ -315,7 +299,7 @@ void Vanargand_UpdateChargeBeam(struct VanargandPairAttack *p)
         case 6:
             VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->base.reactionTimer == 0) {
-                SceneActors_StartUnmirroredAnimation(p, sub, sub->paired, 0xB, 2, 0);
+                SceneActors_StartUnmirroredAnimation(p, &head->animation, head->resource, 0xB, 2, 0);
                 Vanargand_FadeInBackdrop(&self->head.backdropFade);
                 x = p->base.body.position.x;
                 y = p->base.body.position.y;
@@ -328,7 +312,7 @@ void Vanargand_UpdateChargeBeam(struct VanargandPairAttack *p)
                 MotionTrack_Initialize(track, &p->base.body.position, (const struct MotionTrackVector *)&org2,
                                        0, mode);
             }
-            sequenceEnded = Vg_StepSpriteFrame(&sub->sprite);
+            sequenceEnded = Vg_StepSpriteFrame(&head->chargeSprite);
             if (Vanargand_TestProjectedHorizontalRange(p)) {
                 if (self->head.backdropFade.paletteSet == 0)
                     PlayerContact_ApplySyntheticContact(p->base.players[0], self->contactForce, 2, 0x20, 0,
@@ -347,8 +331,8 @@ void Vanargand_UpdateChargeBeam(struct VanargandPairAttack *p)
         case 7:
             VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->base.reactionTimer == 0)
-                SceneActors_StartUnmirroredAnimation(p, sub, sub->paired, 0xB, 2, 0);
-            sequenceEnded = Vg_StepSpriteFrame(&sub->sprite);
+                SceneActors_StartUnmirroredAnimation(p, &head->animation, head->resource, 0xB, 2, 0);
+            sequenceEnded = Vg_StepSpriteFrame(&head->chargeSprite);
             if (p->base.reactionTimer <= 0x3B) {
                 if (Vanargand_TestProjectedHorizontalRange(p)) {
                     if (self->head.backdropFade.paletteSet == 0)
@@ -373,12 +357,12 @@ void Vanargand_UpdateChargeBeam(struct VanargandPairAttack *p)
         case 8:
             VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->base.reactionTimer == 0) {
-                struct VanargandSprite *sprite = &sub->sprite;
+                struct VanargandChargeSprite *sprite = &head->chargeSprite;
                 Anim_SetSequence(&sprite->sequence, sprite->resource, 6, 0, 0);
                 p->base.reactionTimer++;
             }
             if (p->base.reactionTimer == 1) {
-                sequenceEnded = Vg_StepSpriteFrame(&sub->sprite);
+                sequenceEnded = Vg_StepSpriteFrame(&head->chargeSprite);
                 if (sequenceEnded)
                     p->base.reactionTimer++;
                 return;
@@ -391,10 +375,10 @@ void Vanargand_UpdateChargeBeam(struct VanargandPairAttack *p)
             return;
         case 9:
             if (p->base.reactionTimer == 0) {
-                SceneActors_StartUnmirroredAnimation(p, sub, sub->paired, 0xA, 2, 2);
-                Vg_ResetSprite(&sub->sprite);
-                Vg_SetChargeOffset(&sub->sprite.offset, 0, 1);
-                if (sub->side == 0) {
+                SceneActors_StartUnmirroredAnimation(p, &head->animation, head->resource, 0xA, 2, 2);
+                Vg_ResetSprite(&head->chargeSprite);
+                Vg_SetChargeOffset(&head->chargeSprite.offset, 0, 1);
+                if (head->backdropFade.paletteSet == 0) {
                     Vg_SetPalette(self, 4, 5, 0);
                 } else {
                     Vg_SetPalette(self, 5, 5, 0);
@@ -402,7 +386,7 @@ void Vanargand_UpdateChargeBeam(struct VanargandPairAttack *p)
                 Vanargand_StartPartAnimation(&self->part, 0, 4, 0);
             }
             if (p->base.reactionTimer == 3)
-                Vg_SetChargeOffset(&sub->sprite.offset, 0, 0);
+                Vg_SetChargeOffset(&head->chargeSprite.offset, 0, 0);
             if (p->base.reactionTimer <= 6)
                 VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_SHOW_CHARGE);
             if (p->base.animationFinished) {
