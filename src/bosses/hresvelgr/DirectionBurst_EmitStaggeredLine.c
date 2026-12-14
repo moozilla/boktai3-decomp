@@ -1,8 +1,8 @@
 #include "global.h"
 #include "objects/pile_driver/pile_driver_schedule.h"
 
-void DirectionBurst_EmitStaggeredLine(const struct ContactPosition *origin, s32 direction, s32 spacing, u32 kind,
-                  u32 parameter)
+void DirectionBurst_EmitStaggeredLine(const struct ContactPosition *origin, s32 direction,
+                                      s32 spacing, u32 kind, u32 parameter)
 {
     struct ContactPosition position = *origin;
     s16 *coordinate = &position.z;

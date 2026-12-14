@@ -18,5 +18,5 @@ s32 Callback_InvokeActor(void *, void *);
 void Hresvelgr_UpdateSecondaryBehavior(struct HresvelgrTravelActor *p)
 {
     p->behaviorFinished = 0;
-    Callback_InvokeActor(p, sHresvelgrSecondaryBehaviorHandlers[p->actionPhase]);
+    Callback_InvokeActor(p, sHresvelgrSecondaryBehaviorHandlers[p->base.actionPhase]);
 }

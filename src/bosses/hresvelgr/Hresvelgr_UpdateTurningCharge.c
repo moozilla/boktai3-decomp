@@ -13,9 +13,9 @@ void Hresvelgr_SetHeadingVelocity(void *, u32);
 s32 Math_StepTowardTarget(s32, s32, s32);
 static inline void SetHeading(struct HresvelgrTravelActor *actor, s32 heading)
 {
-    actor->body.direction = heading;
-    actor->facing4 = SceneFacing_FourWay(actor->body.direction);
-    actor->facing8 = SceneFacing_EightWay(actor->body.direction);
+    actor->base.body.direction = heading;
+    actor->base.animationFacing4 = SceneFacing_FourWay(actor->base.body.direction);
+    actor->base.animationFacing8 = SceneFacing_EightWay(actor->base.body.direction);
 }
 static inline u8 PlayerCanMove(struct Player *p, u32 mask)
 {
@@ -29,7 +29,7 @@ static inline u8 PlayerCanMove(struct Player *p, u32 mask)
 static inline u8 OutsideChargeBounds(struct HresvelgrTravelActor *actor)
 {
     u8 result = 0;
-    if (actor->body.position.x > 0x1400 || actor->body.position.z > 0x1400)
+    if (actor->base.body.position.x > 0x1400 || actor->base.body.position.z > 0x1400)
         result = 1;
     return result;
 }
@@ -44,17 +44,17 @@ void Hresvelgr_UpdateTurningCharge(struct HresvelgrTravelActor *actor)
 {
     struct BossActionState *action = &actor->action;
     struct HresvelgrTravelActor *p;
-    if (actor->changed) {
-        actor->changed = 0;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
         ActionState_Reset(action);
         actor->turn = 0;
-        SetHeading(actor, actor->targetHeading);
+        SetHeading(actor, actor->base.playerBearings[0]);
         Sound_PlaySong(0x3db);
         Sound_PlaySong(0x4d3);
     }
     Hresvelgr_SetFlags(actor, 0x20008);
-    if (!(u8)Callback_InvokeActor(actor, actor->callback)) {
-        if (actor->contactFlags & 16)
+    if (!(u8)Callback_InvokeActor(actor, actor->base.actionTryUpdate)) {
+        if (actor->base.hitStatRewardFlags & 16)
             ActionState_SetState(action, 1);
         switch (action->state) {
             case 0:
@@ -66,22 +66,22 @@ void Hresvelgr_UpdateTurningCharge(struct HresvelgrTravelActor *actor)
                     Hresvelgr_SetHeadingVelocity(p, 32);
                     if (!p->turn) {
                         u32 side = p->side;
-                        struct SceneVec *target = p->origin;
-                        u32 direction = ((p->targetHeading + 96) >> 6) & 3;
+                        struct SceneVec *target = p->base.playerPositions[0];
+                        u32 direction = ((p->base.playerBearings[0] + 96) >> 6) & 3;
                         if (!side) {
                             if (direction != 3)
-                                p->body.motion.z +=
-                                    Math_StepTowardTarget(p->body.position.z, target->z, 10) -
-                                    p->body.position.z;
+                                p->base.body.motion.z +=
+                                    Math_StepTowardTarget(p->base.body.position.z, target->z, 10) -
+                                    p->base.body.position.z;
                         } else if (direction)
-                            p->body.motion.x +=
-                                Math_StepTowardTarget(p->body.position.x, target->x, 10) -
-                                p->body.position.x;
+                            p->base.body.motion.x +=
+                                Math_StepTowardTarget(p->base.body.position.x, target->x, 10) -
+                                p->base.body.position.x;
                     }
-                    if (p->targetDistance <= 0x3fff) {
-                        if (PlayerCanMove(p->player, 0x40000))
+                    if (p->base.playerDistances[0] <= 0x3fff) {
+                        if (PlayerCanMove(p->base.players[0], 0x40000))
                             Hresvelgr_SetFlags(p, 0x20000000);
-                        p->finished = 1;
+                        p->base.actionFinished = 1;
                         ActionState_SetState(action, 2);
                     } else if (OutsideChargeBounds(p))
                         ActionState_SetState(action, 2);
@@ -92,7 +92,7 @@ void Hresvelgr_UpdateTurningCharge(struct HresvelgrTravelActor *actor)
                 if (!action->frame) {
                     if (!p->turn)
                         p->turn = (((RandomValue() >> 3) % 2) << 5) - 16;
-                    SetHeading(p, p->turn + p->body.direction);
+                    SetHeading(p, p->turn + p->base.body.direction);
                     action->frame++;
                 } else if (action->frame > 4)
                     ActionState_SetState(action, 0);
@@ -101,7 +101,7 @@ void Hresvelgr_UpdateTurningCharge(struct HresvelgrTravelActor *actor)
                 break;
             case 2:
                 p = actor;
-                p->finished = 1;
+                p->base.actionFinished = 1;
                 break;
         }
     }

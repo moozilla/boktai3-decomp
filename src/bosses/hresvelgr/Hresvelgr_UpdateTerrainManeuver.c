@@ -16,7 +16,7 @@ void Hresvelgr_UpdateTerrainManeuver(struct HresvelgrTravelActor *actor)
             if (!action->frame) {
                 Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_TARGETED_TRAVEL);
                 action->frame++;
-            } else if (self->finished) {
+            } else if (self->base.actionFinished) {
                 if (Hresvelgr_HasAdjacentOverride(self))
                     ActionState_SetState(action, 1);
                 else
@@ -27,49 +27,49 @@ void Hresvelgr_UpdateTerrainManeuver(struct HresvelgrTravelActor *actor)
             if (!action->frame) {
                 Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_NEAREST_POINT_TRAVEL);
                 action->frame++;
-            } else if (self->finished)
+            } else if (self->base.actionFinished)
                 ActionState_SetState(action, 2);
             break;
         case 2:
             if (!action->frame) {
                 Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_DIRECTIONAL);
                 action->frame++;
-            } else if (self->finished)
+            } else if (self->base.actionFinished)
                 ActionState_AdvanceState(action);
             break;
         case 3:
             if (!action->frame) {
                 Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_RECOIL_BURST);
                 action->frame++;
-            } else if (self->finished)
+            } else if (self->base.actionFinished)
                 ActionState_SetState(action, 5);
             break;
         case 4:
             if (!action->frame) {
                 Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_ADJACENT_RECOIL_BURST);
                 action->frame++;
-            } else if (self->finished)
+            } else if (self->base.actionFinished)
                 ActionState_SetState(action, 6);
             break;
         case 5:
             if (!action->frame) {
                 Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_BURST);
                 action->frame++;
-            } else if (self->finished)
+            } else if (self->base.actionFinished)
                 ActionState_SetState(action, 4);
             break;
         case 6:
             if (!action->frame) {
                 Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_ADJACENT_BURST);
                 action->frame++;
-            } else if (self->finished)
+            } else if (self->base.actionFinished)
                 ActionState_SetState(action, 7);
             break;
         case 7:
             if (!action->frame) {
                 Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_RECOVERY);
                 action->frame++;
-            } else if (self->finished)
+            } else if (self->base.actionFinished)
                 ActionState_SetState(action, 8);
             break;
         case 8:

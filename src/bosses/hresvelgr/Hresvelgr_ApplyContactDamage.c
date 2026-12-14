@@ -168,7 +168,8 @@ s32 Hresvelgr_ApplyContactDamage(struct HresvelgrDamage *p)
         sound = 0x13e;
     }
     if (!saved->environmentTimer) {
-        if (!saved->invulnerabilityTimer && !saved->recoveryFrames && Hresvelgr_GetEnvironmentalLevel(saved)) {
+        if (!saved->invulnerabilityTimer && !saved->recoveryFrames &&
+            Hresvelgr_GetEnvironmentalLevel(saved)) {
             damage = gGameState->sunLevel * 5;
             spawnSparks(saved);
             Sound_PlaySongChecked(0x12a);

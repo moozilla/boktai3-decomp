@@ -33,13 +33,13 @@ s32 Hresvelgr_RefreshTarget(struct HresvelgrTravelActor *p)
     struct HresvelgrTravelActor *obj = p;
     struct ContactPosition *o;
     Polar(&v, (p->side << 6) | 0x80, 0x300);
-    o = obj->origin;
+    o = obj->base.playerPositions[0];
     Add(&v, o);
     p->target = v;
-    obj->body.direction = angles.a[p->side];
-    obj->facing4 = SceneFacing_FourWay(obj->body.direction);
-    obj->facing8 = SceneFacing_EightWay(obj->body.direction);
-    Subtract(&v, &obj->body.position);
+    obj->base.body.direction = angles.a[p->side];
+    obj->base.animationFacing4 = SceneFacing_FourWay(obj->base.body.direction);
+    obj->base.animationFacing8 = SceneFacing_EightWay(obj->base.body.direction);
+    Subtract(&v, &obj->base.body.position);
     p->travel = Sqrt(v.x * v.x + v.z * v.z) * 0x274 / 0x6400;
     /* The four travel-state calls discard the return register. */
 }

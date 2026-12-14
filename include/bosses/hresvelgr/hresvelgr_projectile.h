@@ -29,7 +29,7 @@ struct HresvelgrProjectilePool {
     struct HresvelgrProjectile projectiles[16];
 };
 
-typedef char HresvelgrProjectilePoolSizeCheck
-    [sizeof(struct HresvelgrProjectilePool) == 0xee4 ? 1 : -1];
+typedef char
+    HresvelgrProjectilePoolSizeCheck[sizeof(struct HresvelgrProjectilePool) == 0xee4 ? 1 : -1];
 
 #endif

@@ -8,7 +8,7 @@ s32 Hresvelgr_GetEnvironmentalLevel(struct HresvelgrTravelActor *actor)
     s32 r;
     if (gPlayerEffectPendingCount) {
         r = 4;
-    } else if (AreaEffect_IsPositionCovered(&actor->body.position) == 0) {
+    } else if (AreaEffect_IsPositionCovered(&actor->base.body.position) == 0) {
         r = 0;
     } else {
         r = gGameState->sunLevel;

@@ -81,9 +81,9 @@ static inline void Hresvelgr_EmitMotionBurst(struct ContactPosition *emitter)
 
 static inline void Hresvelgr_StartMotionBurst(struct HresvelgrTravelActor *actor)
 {
-    actor->changed = 0;
+    actor->base.actionChanged = 0;
     Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 15, 1, 4);
-    actor->reactionStage = 8;
+    actor->renderShake = 8;
     Hresvelgr_EmitMotionBurst(&actor->animation.position);
     Sound_PlaySong(0x4D1);
 }

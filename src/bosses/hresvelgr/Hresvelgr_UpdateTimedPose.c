@@ -27,6 +27,6 @@ void Hresvelgr_UpdateTimedPose(struct StateActor *state)
             state->actionFinished = 1;
             break;
     }
-    Hresvelgr_ClearMotion(actor);
+    Hresvelgr_ClearPendingHits(actor);
     SceneActorState_SetFlags(state, 12);
 }

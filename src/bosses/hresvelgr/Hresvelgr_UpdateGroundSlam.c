@@ -14,10 +14,10 @@ void Hresvelgr_UpdateGroundSlam(struct HresvelgrTravelActor *actor)
     struct ContactPosition pos;
 
     Hresvelgr_SetFlags(actor, 0x600040);
-    if (actor->changed) {
-        actor->changed = 0;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
         ActionState_Reset(action);
-        Hresvelgr_SetHeading(actor, actor->targetHeading);
+        Hresvelgr_SetHeading(actor, actor->base.playerBearings[0]);
     }
     switch (action->state) {
         case 0:
@@ -43,8 +43,9 @@ void Hresvelgr_UpdateGroundSlam(struct HresvelgrTravelActor *actor)
                 action->frame++;
             }
             Hresvelgr_SetCosineScaledVelocity(actor, 0x10, action->frame << 2);
-            if (actor->pulse) {
-                ContactPosition_Set(&pos, actor->body.position.x, 0x200, actor->body.position.z);
+            if (actor->base.animationFinished) {
+                ContactPosition_Set(&pos, actor->base.body.position.x, 0x200,
+                                    actor->base.body.position.z);
                 HresvelgrEffectPool_CreateEntry(&pos, actor->side << 6, 10, 4, 0x20);
                 Sound_PlaySong(0x3DA);
                 ActionState_SetState(action, 3);
@@ -52,8 +53,8 @@ void Hresvelgr_UpdateGroundSlam(struct HresvelgrTravelActor *actor)
                 action->frame++;
             break;
         case 3:
-            actor->finished = 1;
+            actor->base.actionFinished = 1;
             break;
     }
-    Callback_InvokeActor(actor, actor->callback);
+    Callback_InvokeActor(actor, actor->base.actionTryUpdate);
 }

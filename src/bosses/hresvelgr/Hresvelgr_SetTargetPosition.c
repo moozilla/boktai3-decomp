@@ -14,11 +14,11 @@ s32 Hresvelgr_SetTargetPosition(struct HresvelgrTravelActor *actor, struct Conta
     struct ContactPosition *out;
     struct ContactPosition *position;
     actor->target = *target;
-    actor->body.direction = (actor->side << 6) | 0x80u;
-    actor->facing4 = SceneFacing_FourWay(actor->body.direction);
-    actor->facing8 = SceneFacing_EightWay(actor->body.direction);
+    actor->base.body.direction = (actor->side << 6) | 0x80u;
+    actor->base.animationFacing4 = SceneFacing_FourWay(actor->base.body.direction);
+    actor->base.animationFacing8 = SceneFacing_EightWay(actor->base.body.direction);
     out = &delta;
-    position = &actor->body.position;
+    position = &actor->base.body.position;
     delta.x = target->x - position->x;
     out->y = target->y - position->y;
     out->z = target->z - position->z;

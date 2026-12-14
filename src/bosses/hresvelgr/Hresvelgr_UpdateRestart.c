@@ -8,9 +8,9 @@ void Hresvelgr_UpdateRestart(struct HresvelgrTravelActor *actor)
     if (Hresvelgr_ConsumeActionEntry(actor)) {
         DEBUG_PRINT();
     }
-    if (actor->finished) {
+    if (actor->base.actionFinished) {
         Hresvelgr_SetAction(actor, 0, 0, self->savedPhase);
         Hresvelgr_SetReaction(actor, self->savedCallback, self->savedAnimation);
-        actor->behaviorFlags |= 1;
+        actor->base.unkA1 |= 1;
     }
 }

@@ -43,11 +43,11 @@ void Hresvelgr_UpdateCollisionPresentation(struct HresvelgrTravelActor *actor)
     SceneActors_UpdateEffects(actor);
     if (actor->invulnerabilityTimer) {
         u32 mask = 4;
-        actor->flags |= mask;
+        actor->base.actionFlags |= mask;
         actor->invulnerabilityTimer--;
     }
     invuln = actor->recoveryFrames;
-    flags = &actor->flags;
+    flags = &actor->base.actionFlags;
     if (invuln) {
         actor->recoveryFrames--;
         if ((actor->recoveryFrames >> 2) & 1) {
@@ -59,10 +59,10 @@ void Hresvelgr_UpdateCollisionPresentation(struct HresvelgrTravelActor *actor)
     }
     collider = actor->bodyColliders;
     if (test(flags, 4)) {
-        actor->motionY = 0;
-        actor->motionX = 0;
-        resetA = &p2->contactFlags;
-        resetB = &p2->contactAttributes;
+        actor->lowerBodyHitDamage = 0;
+        actor->bodyHitDamage = 0;
+        resetA = &p2->base.hitStatRewardFlags;
+        resetB = &p2->base.hitReactionFlags;
         for (i = 0; i < 2; i++) {
             collider->flags |= 4;
             collider->flags = (s16)collider->flags & ~8;
@@ -70,8 +70,8 @@ void Hresvelgr_UpdateCollisionPresentation(struct HresvelgrTravelActor *actor)
         }
     } else {
         collider->offset = actor->bodyOffset;
-        resetA = &p2->contactFlags;
-        resetB = &p2->contactAttributes;
+        resetA = &p2->base.hitStatRewardFlags;
+        resetB = &p2->base.hitReactionFlags;
         for (i = 0; i < 2; i++) {
             {
                 s32 mask = ~4;
@@ -105,7 +105,7 @@ void Hresvelgr_UpdateCollisionPresentation(struct HresvelgrTravelActor *actor)
         ScaledShadow_Enable(actor->scaledShadow);
     if (test(flags, 0x2000000)) {
         gPlayerBackgroundState = actor->backgroundState;
-        gPlayerBackgroundMode = p2->facing4 <= 1 ? 0 : 64;
+        gPlayerBackgroundMode = p2->base.animationFacing4 <= 1 ? 0 : 64;
     } else {
         gPlayerBackgroundState = 0;
         Sound_PauseChannel12(15);
@@ -120,15 +120,15 @@ void Hresvelgr_UpdateCollisionPresentation(struct HresvelgrTravelActor *actor)
         u32 cameraMask = 4;
         if (gPlayerSlotStatus[0] & cameraMask)
             goto defaultCamera;
-        if (!(p2->behaviorFlags & cameraMask)) {
+        if (!(p2->base.unkA1 & cameraMask)) {
             Hresvelgr_UpdateCameraOffset(actor);
             goto cameraDone;
         }
-        Camera_SetOffset(8, &p2->body.position);
+        Camera_SetOffset(8, &p2->base.body.position);
     } else {
     defaultCamera:
         if (test(flags, 2)) {
-            Camera_SetOffset(8, &p2->body.position);
+            Camera_SetOffset(8, &p2->base.body.position);
         } else {
             actor->cameraState = 0;
             Camera_ResetOffset(8);
@@ -136,12 +136,12 @@ void Hresvelgr_UpdateCollisionPresentation(struct HresvelgrTravelActor *actor)
     }
 cameraDone:
     if (test(flags, 0x400000)) {
-        s32 scale = SceneVec_TruncateComponent(gSineTable[p2->swayAngle] << 7) + 64;
+        s32 scale = SceneVec_TruncateComponent(gSineTable[(u8)p2->base.effectTimer] << 7) + 64;
         actor->animation.position.y += (actor->verticalSway * scale) / 16;
         if (actor->verticalSway <= 15)
             actor->verticalSway++;
     } else if (actor->verticalSway) {
-        s32 scale = SceneVec_TruncateComponent(gSineTable[p2->swayAngle] << 7) + 64;
+        s32 scale = SceneVec_TruncateComponent(gSineTable[(u8)p2->base.effectTimer] << 7) + 64;
         actor->animation.position.y += (actor->verticalSway * scale) / 16;
         actor->verticalSway--;
     }

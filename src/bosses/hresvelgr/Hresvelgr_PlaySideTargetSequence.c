@@ -12,15 +12,15 @@ void Hresvelgr_PlaySideTargetSequence(struct HresvelgrTravelActor *actor)
 {
     struct BossActionState *state = &actor->action;
     Hresvelgr_SetFlags(actor, 0x200000);
-    if ((u8)Callback_InvokeActor(actor, actor->callback))
+    if ((u8)Callback_InvokeActor(actor, actor->base.actionTryUpdate))
         return;
-    if (actor->changed) {
-        actor->changed = 0;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
         ActionState_Reset(state);
         ActionState_SetState(state, 0);
     }
     Hresvelgr_SetFlags(actor, 0x200004);
-    if (actor->pulse)
+    if (actor->base.animationFinished)
         Sound_PlaySong(0x3d9);
     switch (state->state) {
         case 0:
@@ -35,7 +35,7 @@ void Hresvelgr_PlaySideTargetSequence(struct HresvelgrTravelActor *actor)
                 Hresvelgr_StepTowardTarget(actor);
             break;
         case 1:
-            actor->finished = 1;
+            actor->base.actionFinished = 1;
             break;
     }
 }

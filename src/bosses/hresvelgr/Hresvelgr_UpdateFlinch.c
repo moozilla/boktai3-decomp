@@ -7,10 +7,10 @@
 void Hresvelgr_UpdateFlinch(struct HresvelgrTravelActor *actor, s32 tick)
 {
     struct HresvelgrTravelActor *self = actor;
-    if (actor->changed)
+    if (actor->base.actionChanged)
         Hresvelgr_StartMotionBurst(self);
     Hresvelgr_SetFlags(actor, 12);
     Hresvelgr_SetCosineScaledVelocity(self, 24, tick << 2);
-    if (actor->animationCompletions > 3)
-        actor->finished = 1;
+    if (actor->base.animationCompletions > 3)
+        actor->base.actionFinished = 1;
 }

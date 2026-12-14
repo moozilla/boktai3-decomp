@@ -7,7 +7,7 @@ void Hresvelgr_SetHeadingVelocity(struct HresvelgrTravelActor *, u32);
 static inline u8 OutsideBoundary(struct HresvelgrTravelActor *actor)
 {
     u8 outside = 0;
-    if (actor->body.position.x > 0x2000 || actor->body.position.z > 0x2000)
+    if (actor->base.body.position.x > 0x2000 || actor->base.body.position.z > 0x2000)
         outside = 1;
     return outside;
 }
@@ -15,8 +15,8 @@ static inline u8 OutsideBoundary(struct HresvelgrTravelActor *actor)
 void Hresvelgr_MoveBoundarySequence(struct HresvelgrTravelActor *actor)
 {
     struct BossActionState *state = &actor->action;
-    if (actor->changed) {
-        actor->changed = 0;
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
         ActionState_Reset(state);
     }
     Hresvelgr_SetFlags(actor, 0x20000);
@@ -31,7 +31,7 @@ void Hresvelgr_MoveBoundarySequence(struct HresvelgrTravelActor *actor)
                 ActionState_SetState(state, 1);
             break;
         case 1:
-            actor->finished = 1;
+            actor->base.actionFinished = 1;
             break;
     }
 }

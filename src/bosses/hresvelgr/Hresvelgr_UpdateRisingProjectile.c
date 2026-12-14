@@ -25,50 +25,52 @@ void Hresvelgr_UpdateRisingProjectile(struct HresvelgrTravelActor *actor)
     struct BossActionState *action = &actor->action;
     u32 *flags;
     u32 mask;
-    if (actor->changed) {
+    if (actor->base.actionChanged) {
         struct ContactPosition position;
         struct SceneVec delta;
-        actor->changed = 0;
-        actor->body.direction = actor->targetHeading;
-        actor->facing4 = SceneFacing_FourWay(actor->body.direction);
-        actor->facing8 = SceneFacing_EightWay(actor->body.direction);
+        actor->base.actionChanged = 0;
+        actor->base.body.direction = actor->base.playerBearings[0];
+        actor->base.animationFacing4 = SceneFacing_FourWay(actor->base.body.direction);
+        actor->base.animationFacing8 = SceneFacing_EightWay(actor->base.body.direction);
         Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 25, 2, 4);
         Anim_SetFrameDurationScale(&actor->animation, 112);
         CopyVector(&position, &actor->animation.position);
         position.y += 512;
         SceneVec_SetPolarXZ(&delta, ((actor->side << 6) + 128) & 255, 4);
         delta.y = 48;
-        Hresvelgr_CreateMovingProjectile(&position, &delta, 1 - (actor->facing4 >> 1));
+        Hresvelgr_CreateMovingProjectile(&position, &delta,
+                                         1 - (actor->base.animationFacing4 >> 1));
         Sound_PlaySong(0x46e);
         ActionState_Reset(action);
         ActionState_SetState(action, 0);
     }
     switch (action->state) {
         case 0:
-            if (saved->pulse)
+            if (saved->base.animationFinished)
                 ActionState_AdvanceState(action);
             break;
         case 1:
             if (!action->frame) {
-                SetVector(&actor->target, saved->body.position.x, 832, saved->body.position.z);
+                SetVector(&actor->target, saved->base.body.position.x, 832,
+                          saved->base.body.position.z);
                 Hresvelgr_SetAnimation(actor, &actor->animation, &actor->animationData, 0, 1, 4);
                 action->frame++;
             }
-            if (saved->body.position.y == actor->target.y)
-                saved->finished = 1;
+            if (saved->base.body.position.y == actor->target.y)
+                saved->base.actionFinished = 1;
             else
-                saved->body.position.y =
-                    Math_StepTowardTarget(saved->body.position.y, actor->target.y, 4);
-            if (saved->pulse)
+                saved->base.body.position.y =
+                    Math_StepTowardTarget(saved->base.body.position.y, actor->target.y, 4);
+            if (saved->base.animationFinished)
                 Sound_PlaySong(0x3d9);
             Hresvelgr_SetFlags(saved, 0x8000000);
             break;
     }
-    flags = &saved->flags;
-    actor->motionX = 0;
-    actor->motionY = 0;
-    actor->motionZ = 0;
-    actor->motionW = 0;
+    flags = &saved->base.actionFlags;
+    actor->bodyHitDamage = 0;
+    actor->lowerBodyHitDamage = 0;
+    actor->bodyHitFlags = 0;
+    actor->lowerBodyHitFlags = 0;
     mask = 12;
     *flags |= mask;
 }

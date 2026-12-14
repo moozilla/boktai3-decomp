@@ -6,16 +6,16 @@ void Hresvelgr_SetAnimation(struct HresvelgrTravelActor *, void *, void *, u32, 
 
 static inline void SetHeading(struct HresvelgrTravelActor *actor, s32 angle)
 {
-    actor->body.direction = angle;
-    actor->facing4 = SceneFacing_FourWay(actor->body.direction);
-    actor->facing8 = SceneFacing_EightWay(actor->body.direction);
+    actor->base.body.direction = angle;
+    actor->base.animationFacing4 = SceneFacing_FourWay(actor->base.body.direction);
+    actor->base.animationFacing8 = SceneFacing_EightWay(actor->base.body.direction);
 }
 
 static inline void RestoreHeading(struct HresvelgrTravelActor *actor)
 {
-    if (actor->changed) {
-        actor->changed = 0;
-        SetHeading(actor, actor->savedHeading);
+    if (actor->base.actionChanged) {
+        actor->base.actionChanged = 0;
+        SetHeading(actor, actor->base.savedFacing);
     }
 }
 
@@ -24,11 +24,11 @@ void Hresvelgr_UpdateRandomAnimation(struct HresvelgrTravelActor *actor, u32 tic
     struct HresvelgrTravelActor *p = actor;
     struct HresvelgrTravelActor **actorRef;
     RestoreHeading(p);
-    p->motionX = 0;
+    p->bodyHitDamage = 0;
     actorRef = &p;
-    (*actorRef)->motionY = 0;
-    (*actorRef)->motionZ = 0;
-    (*actorRef)->motionW = 0;
+    (*actorRef)->lowerBodyHitDamage = 0;
+    (*actorRef)->bodyHitFlags = 0;
+    (*actorRef)->lowerBodyHitFlags = 0;
     Hresvelgr_SetFlags(p, 12);
     if (!(tick & 7)) {
         s32 animation;
