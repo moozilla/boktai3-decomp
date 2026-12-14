@@ -81,20 +81,20 @@ void Mummy_OnBodyCollision(void *source, void *destination, void *actor)
     SceneActorReaction_HandleColliderContact(source, destination, actor);
 }
 
-void Mummy_FireAcceleratingVolley(struct ChaseActor *);
+void Mummy_ThrowBombVolley(struct ChaseActor *);
 
-void SceneActor_UpdateAnimationCheckpoint(struct ChaseActor *actor)
+void Mummy_UpdateBombThrow(struct ChaseActor *actor)
 {
     struct Mummy *state = actor->base.context;
     struct SceneActorAnimationSequenceDrawable *drawable = actor->base.drawable;
     struct DisplaySequenceState *sequence = &drawable->sequence;
     if (SceneActorReaction_TakePrepared(actor)) {
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 5);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, MUMMY_ANIM_ATTACK);
         SceneActorChase_SetMotionFlags(actor, 0x100);
     }
     if (sequence->index > 2) {
         if (sequence->index == 4 && sequence->elapsed == 0)
-            Mummy_FireAcceleratingVolley(actor);
+            Mummy_ThrowBombVolley(actor);
     }
     if (actor->base.restart) {
         state->bombWait = state->bombFuse;
@@ -111,7 +111,7 @@ void Actor_InitLaunchVelocity(struct ChaseActor *);
 
 s32 Math_Atan2(s32, s32);
 
-void SceneActor_UpdateDirectionalAnimation(struct ChaseActor *actor)
+void Mummy_UpdateLeap(struct ChaseActor *actor)
 {
     struct SceneActorBody *body = &actor->base.body;
     struct SceneActorAnimationSequenceDrawable *drawable = actor->base.drawable;
@@ -119,7 +119,7 @@ void SceneActor_UpdateDirectionalAnimation(struct ChaseActor *actor)
     if (SceneActorReaction_TakePrepared(actor)) {
         Actor_InitLaunchVelocity(actor);
         body->direction = Math_Atan2(actor->base.secondaryMotion.x, actor->base.secondaryMotion.z);
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 5);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, MUMMY_ANIM_ATTACK);
         SceneActorChase_SetMotionFlags(actor, 0x100);
     }
     if (sequence->index > 2) {
@@ -129,7 +129,7 @@ void SceneActor_UpdateDirectionalAnimation(struct ChaseActor *actor)
     if (SceneActorChase_StatusFlags(actor, 0x10)) {
         SceneActorChase_ClearMotionFlagComponent(actor, 0x100);
         actor->base.stepDone = 1;
-        SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
+        SceneActorAnimation_SelectDirectionalEntry(&actor->base, MUMMY_ANIM_IDLE);
     } else {
         SceneActorChase_SetActorFlags(actor, 0x2000);
     }
@@ -143,14 +143,14 @@ void Mummy_UpdateWalking(struct ChaseActor *actor)
 {
     if (SceneActorReaction_TakePrepared(actor))
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 0x7F, 0);
-    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 1);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, MUMMY_ANIM_WALK);
 }
 
 void Mummy_UpdateIdle(struct ChaseActor *actor)
 {
     if (actor->base.controlEntered)
         actor->base.controlEntered = 0;
-    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, MUMMY_ANIM_IDLE);
 }
 
 u32 Route_GetCurrentPointFacing(struct SceneActorRouteCursor *cursor);
@@ -173,7 +173,7 @@ void Mummy_TurnTowardRoute(struct ChaseActor *actor)
     if (prepared) {
         motion->direction = (SceneActorTurn_Cardinal(motion->direction) << 6) - 0x40;
         direction = SceneActorTurn_Cardinal(motion->direction);
-        if (actor->base.behavior != 6 && !(SceneActorTurn_Flags(motionFlags, 0x480))) {
+        if (actor->base.behavior != MUMMY_ACTION_RETURN_ENTRY && !(SceneActorTurn_Flags(motionFlags, 0x480))) {
             target = (((u16)Route_GetCurrentPointFacing(motion->currentRoute) + 0x70) >> 5) & 7;
             actor->base.nextDirection = target;
         } else {
@@ -182,11 +182,11 @@ void Mummy_TurnTowardRoute(struct ChaseActor *actor)
         if (direction == (target >> 1)) {
             actor->base.stepDone = 1;
             if (SceneActorTurn_Flags(motionFlags, 0x400)) {
-                SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
+                SceneActorAnimation_SelectDirectionalEntry(&actor->base, MUMMY_ANIM_IDLE);
                 SceneActorChase_SetState(actor, 3, 1, 0);
                 SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
             } else {
-                SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
+                SceneActorAnimation_SelectDirectionalEntry(&actor->base, MUMMY_ANIM_IDLE);
             }
             return;
         }
@@ -253,7 +253,7 @@ void Mummy_TurnTowardRoute(struct ChaseActor *actor)
             actor->base.stepDone = 1;
             actor->base.body.direction =
                 (SceneActorTurn_Cardinal(actor->base.body.direction) << 6) - 0x40;
-            SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
+            SceneActorAnimation_SelectDirectionalEntry(&actor->base, MUMMY_ANIM_IDLE);
             if (SceneActorTurn_Flags(motionFlags, 0x400)) {
                 SceneActorChase_SetState(actor, 3, 1, 0);
                 SceneActorChase_SetControl(actor, group->turnControl, 0x1B);
@@ -285,11 +285,11 @@ void Mummy_UpdateRecoveryWait(struct ChaseActor *actor)
         SceneActorAttachment_ReplaceResponseSlot(actor, 3, 127, 0);
         SceneActorChase_SetMotionFlags(actor, 16);
     }
-    SceneActorAnimation_SelectDirectionalEntry((void *)actor, 1);
+    SceneActorAnimation_SelectDirectionalEntry((void *)actor, MUMMY_ANIM_WALK);
     actor->base.animationDurationScale = Div(64, 6);
     if (!group->burnTimer) {
         actor->base.stepDone = 1;
-        SceneActorAnimation_SelectDirectionalEntry((void *)actor, 6);
+        SceneActorAnimation_SelectDirectionalEntry((void *)actor, MUMMY_ANIM_BURN_END);
         Mummy_ResetMotionState(actor);
         StoreHalf(actor, 64);
         Chase_SetState(actor, 3, 0, 0);

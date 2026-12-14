@@ -22,6 +22,44 @@ enum MummyFlag {
     MUMMY_FLAG_BUSY_ROUTE = MUMMY_FLAG_DODGING_BOMB | MUMMY_FLAG_FOLLOWING_AFTER_THROW,
 };
 
+/* Directional animation slots of the Mummy's profile (SceneActorAnimation_SelectDirectionalEntry). */
+enum MummyAnimationSlot {
+    MUMMY_ANIM_IDLE = 0,
+    MUMMY_ANIM_WALK = 1,
+    MUMMY_ANIM_ATTACK = 5,   /* both attacks: the bomb throw (frame 4 throws) and the leap */
+    MUMMY_ANIM_BURN_END = 6, /* when the burn timer runs out (Mummy_UpdateRecoveryWait) */
+    MUMMY_ANIM_RECOVER = 7,  /* held 60 frames, then back to the route */
+    MUMMY_ANIM_COLLAPSE = 8, /* downed (Mummy_UpdateDowned) and rising from hiding */
+    MUMMY_ANIM_DOWNED_END = 9,
+    MUMMY_ANIM_DEFEAT = 10,
+};
+
+/* The Mummy's action table (sMummyActionHandlers, RoomActor.actionCallbacks, state 0 phase 0):
+ * entries 0-13 are the shared route handlers (12 is the slot the shared chase code switches to
+ * for a gate pursuit), 14-18 are the Mummy's own. */
+enum MummyAction {
+    MUMMY_ACTION_ROUTE_ADVANCE = 2,      /* SceneActorRoute_UpdateAdvancePhase */
+    MUMMY_ACTION_CONTACT_RECOVERY = 5,   /* SceneActorRoute_UpdateContactRecovery */
+    MUMMY_ACTION_RETURN_ENTRY = 6,       /* SceneActorRoute_UpdateReturnEntry */
+    MUMMY_ACTION_ROUTE_COMPLETION = 7,   /* SceneActorRoute_UpdateRouteCompletion: back on patrol */
+    MUMMY_ACTION_ROUTE_APPROACH = 8,     /* SceneActorControl_UpdateRouteApproach */
+    MUMMY_ACTION_CONTACT_WAIT = 11,      /* SceneActorControl_UpdateContactWait */
+    MUMMY_ACTION_PROBE_NAVIGATION = 12,  /* Mummy_UpdateProbeNavigation: the gate pursuit */
+    MUMMY_ACTION_ENTRY_TRANSITION = 13,  /* SceneActorControl_UpdateEntryTransition */
+    MUMMY_ACTION_RESUME_DELAYED_ROUTE,   /* Mummy_ResumeDelayedRoute */
+    MUMMY_ACTION_WAIT_REPLACE_RESPONSE,  /* Mummy_WaitReplaceResponse */
+    MUMMY_ACTION_FOLLOW_PLAYER_ROUTE,    /* Mummy_FollowPlayerRoute */
+    MUMMY_ACTION_TURN_ON_PLAYER_ROUTE,   /* Mummy_TurnOnPlayerRoute */
+    MUMMY_ACTION_STAND_ON_PLAYER_ROUTE,  /* Mummy_StandOnPlayerRoute */
+};
+
+/* Control kinds (the second argument of SceneActorChase_SetControl) the Mummy tests. */
+enum MummyControlKind {
+    MUMMY_CONTROL_LEAP = 3,          /* Mummy_UpdateLeap */
+    MUMMY_CONTROL_BOMB_THROW = 0x26, /* Mummy_UpdateBombThrow */
+    MUMMY_CONTROL_PLAYER_ROUTE = 0x27, /* Mummy_UpdatePlayerRoute */
+};
+
 /* The Mummy (category 1, MONSTER_CATEGORY_MUMMY): a chase actor that throws bouncing bombs from
  * range and leaps at a player who comes close. Members past the chase actor, named from their
  * readers and writers in src/monsters/mummy/. Vorn has its own layout here except routeProbe
