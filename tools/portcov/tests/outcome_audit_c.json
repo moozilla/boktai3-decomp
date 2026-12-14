@@ -621,13 +621,13 @@
   {
    "notShown": [
     "SceneCommands_StopShake",
-    "SceneComposite_Destroy",
+    "Vanargand_Destroy",
     "VanargandAfterimagePool_Destroy",
     "VanargandProjectilePool_BeginIdleExpiry",
     "VanargandProjectilePool_Destroy",
-    "Vanargand_DestroyAnimatedPart",
+    "Vanargand_DestroyHeadSprite",
     "Vanargand_DestroyPartController",
-    "Vanargand_DestroyPartSprites",
+    "Vanargand_DestroyArc",
     "Vanargand_RemovePartSprites"
    ]
   }

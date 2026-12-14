@@ -70,7 +70,7 @@ void Vanargand_HoldScriptPoseA(void *, s32);
 void Vanargand_HoldScriptPoseC(void *, s32);
 void *Vanargand_CreatePartController(void *, void *, s32);
 void PairedSceneActor_InitHalves(void *, s32, s32, s32, s32, s32, s32, s32, s32);
-void Vanargand_SetPartAnimationParameter(void *, s32);
+void Vanargand_SetPartTrail(void *, s32);
 void PairedSceneActor_SetResetValues(void *, s32, s32);
 void Vanargand_SetPairedEffectParameter(void *, s32);
 u8 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *);
@@ -247,10 +247,10 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
         return -1;
     if (p->variant == 1) {
         PairedSceneActor_InitHalves(p->pair, 0x60, 0x400, 300, p->bodyAttack, 0x80, 60, 0, 3);
-        Vanargand_SetPartAnimationParameter(p->pair, 1);
+        Vanargand_SetPartTrail(p->pair, 1);
     } else {
         PairedSceneActor_InitHalves(p->pair, 0x60, 0x400, 300, p->bodyAttack, 0x80, 60, 0, 1);
-        Vanargand_SetPartAnimationParameter(p->pair, 0);
+        Vanargand_SetPartTrail(p->pair, 0);
     }
     PairedSceneActor_SetResetValues(p->pair, limitA, limitB);
     Vanargand_SetPairedEffectParameter(p->pair, effect);

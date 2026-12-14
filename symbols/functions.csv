@@ -8073,7 +8073,7 @@ addr,name,mode,confidence,source,notes
 081B6244,PairedSceneActor_ApplyToSelectedHalves,thumb,low,src-alias,
 081B6310,PairedSceneActor_SetResetValues,thumb,low,src-alias,
 081B6354,PairedSceneActor_InitHalves,thumb,low,src-alias,
-081B63F4,Vanargand_SetPartAnimationParameter,thumb,low,src-alias,Sets the same animation halfword on both controller parts when the controller exists
+081B63F4,Vanargand_SetPartTrail,thumb,low,src-alias,turns both halves' afterimage trail on or off
 081B6410,Vanargand_SetPairedMotionParameter,thumb,low,src-alias,Sets the same halfword in both paired components; motion parameter interpretation is tentative
 081B6424,Vanargand_SetPairedEffectParameter,thumb,low,src-alias,Sets matching trailing halfwords in both components; effect parameter interpretation is tentative
 081B643C,VanargandPair_AnyHalfRequestsBeam,thumb,low,src-alias,Returns whether either paired component has flag 0x40 set

@@ -14,7 +14,7 @@ export function* breakOpening(p) {
     yield* p.strike(boss(), { combo: 2 });
     if (boss()?.life !== remaining || p.life !== life) return false;
   }
-  if (boss()?.tell !== 'Vanargand_UpdatePaletteLeap' || boss().breaks !== 1) return false;
+  if (boss()?.tell !== 'Vanargand_UpdateHitLeap' || boss().breaks !== 1) return false;
   p.caption('Leave the center before Vanargand descends');
   if (!(yield* p.walkTo(1600, 1330, { frames: 110, tolerance: 20 })) ||
       !(yield* p.until(() => boss()?.mode === 1, 150)) || p.life !== life) return false;

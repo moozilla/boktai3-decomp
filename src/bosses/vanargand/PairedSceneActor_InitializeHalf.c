@@ -50,7 +50,7 @@ void PairedSceneActor_InitializeHalf(struct PairedSceneHalf *half, void *origin,
     half->flashTimer = 0;
     half->hitBearing = 0;
     half->shake = 0;
-    half->unknownB2 = 1;
+    half->trailEnabled = 1;
     half->maxHealth = 300;
     half->health = 0;
 }

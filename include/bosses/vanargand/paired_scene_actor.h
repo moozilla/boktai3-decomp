@@ -27,7 +27,7 @@ struct PairedSceneHalf {
     struct ContactPosition targetPosition;
     u16 heading, scale;
     u16 burstKind; /* second argument of ImpactBurst_EmitBurst when the half hits the ground */
-    u16 unknownB2; /* Vanargand_SetPartAnimationParameter; no reader known */
+    s16 trailEnabled; /* Vanargand_EmitPartTrail leaves afterimages while set (Vanargand_SetPartTrail) */
     struct ContactCollider bodyCollider, damageCollider;
     s32 mode;
     u32 actionFlags, actionCounters[2];
