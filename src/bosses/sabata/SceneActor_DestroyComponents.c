@@ -1,24 +1,19 @@
-#include "global.h"
-struct SceneActorComponents {
-    u8 pad0[0x1cc];
-    u8 collider[0x100];
-    u8 animation[0x60];
-    u8 attachment[0xb0];
-    u8 shadow[1];
-};
+#include "bosses/sabata/sabata.h"
 void Shadow_Destroy(void *);
 void Collider_Remove(void *);
 void Anim_Remove(void *);
 void SpriteComponent_Destroy(void *);
-void SceneActors_RemoveConvergingParticles(struct SceneActorComponents *);
+void SceneActors_RemoveConvergingParticles(struct Sabata *);
 void SceneActors_Destroy(void *);
-s32 SceneActor_DestroyComponents(struct SceneActorComponents *p)
+
+/* Sabata's task destructor. */
+s32 SceneActor_DestroyComponents(struct Sabata *sabata)
 {
-    Shadow_Destroy(p->shadow);
-    Collider_Remove(p->collider);
-    Anim_Remove(p->animation);
-    SpriteComponent_Destroy(p->attachment);
-    SceneActors_RemoveConvergingParticles(p);
-    SceneActors_Destroy(p);
+    Shadow_Destroy(sabata->shadow);
+    Collider_Remove(&sabata->bodyCollider);
+    Anim_Remove(&sabata->graphics);
+    SpriteComponent_Destroy(sabata->spinEffect);
+    SceneActors_RemoveConvergingParticles(sabata);
+    SceneActors_Destroy(sabata);
     return 0;
 }

@@ -1,4 +1,5 @@
-#include "bosses/sabata/sabata_impact.h"
+#include "bosses/sabata/sabata.h"
+#include "scene/collision/contact_actor.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 
@@ -10,9 +11,9 @@ static inline u32 TestColliderFlags(struct ContactCollider *source, u32 mask)
 }
 
 void CollisionReaction_RecordImpact(struct ContactCollider *source, struct ContactCollider *target,
-                                    struct SabataActorImpact *actor)
+                                    struct Sabata *actor)
 {
-    s32 delta = actor->direction - actor->body.direction;
+    s32 delta = actor->base.playerBearings[0] - actor->base.body.direction;
     s32 distance;
     u32 reward;
     if (delta > 128)
@@ -27,9 +28,9 @@ void CollisionReaction_RecordImpact(struct ContactCollider *source, struct Conta
     else
         actor->hitDirection = Math_Atan2(target->x - source->x, target->z - source->z);
     if (distance <= 32)
-        actor->frontalImpact = 1;
+        actor->frontalContact = 1;
     reward = source->statRewardFlags;
-    actor->rewardFlags = reward;
+    actor->proximityRewardFlags = reward;
 }
 
 void Collision_CalculateDamageResponse(struct ContactCollider *, struct ContactCollider *);
@@ -37,28 +38,28 @@ void Collision_CalculateDamageResponse(struct ContactCollider *, struct ContactC
 void PlayerStats_AddContactHundredths(struct ContactCollider *, struct ContactCollider *, s32);
 
 void SabataImpact_CopyContact(struct ContactCollider *attack, struct ContactCollider *defense,
-                              struct SabataActorImpact *actor)
+                              struct Sabata *actor)
 {
-    struct SabataActorImpact *boss = actor;
+    struct Sabata *boss = actor;
     u32 rewardMask;
     u32 attributes;
     Collision_CalculateDamageResponse(attack, defense);
-    actor->damage = defense->cost;
+    actor->lastDamage = defense->cost;
     if (TestColliderFlags(attack, 0x100))
         actor->hitDirection = attack->direction;
     else
         actor->hitDirection = Math_Atan2(defense->x - attack->x, defense->z - attack->z);
-    actor->hitParameter = attack->responseParameter;
+    actor->hitSpeed = attack->responseParameter;
     rewardMask = attack->statRewardFlags;
-    boss->rewardMask = rewardMask;
+    boss->base.hitStatRewardFlags = rewardMask;
     attributes = attack->reactionFlags;
-    boss->contactAttributes = attributes;
-    PlayerStats_AddContactHundredths(attack, defense, boss->damageBonus);
+    boss->base.hitReactionFlags = attributes;
+    PlayerStats_AddContactHundredths(attack, defense, boss->base.contactHundredths);
     if (ContactCollider_TestReactionFlags(attack, 1))
-        actor->hitByLight = 1;
+        actor->lightHit = 1;
     attributes = attack->reactionFlags;
     actor->hitAttributes = attributes;
-    actor->response = attack->responseValue;
+    actor->contactHoldoff = attack->responseValue;
     PlayerStats_AddContactHundredths(attack, defense, 12);
 }
 
@@ -70,7 +71,7 @@ void SabataImpact_NoOp(void)
 
 void Collider_SetAttackProperties(void *, s32, s32, s32, s32, s32);
 
-void SabataImpact_InitAttackCollider(struct SabataActorImpact *actor)
+void SabataImpact_InitAttackCollider(struct Sabata *actor)
 {
     struct ContactPackedVector size;
     struct ContactPackedVector offset;
@@ -82,14 +83,14 @@ void SabataImpact_InitAttackCollider(struct SabataActorImpact *actor)
     offset.y = 128;
     offset.z = 0;
     Collider_Init(collider, 0, 0x2001, 0, 16, &size, &offset);
-    Collider_SetPosition(collider, &actor->colliderPosition, 0);
+    Collider_SetPosition(collider, &actor->graphics.position, 0);
     Collider_SetCallback(collider, SabataImpact_NoOp, actor);
     Collider_SetAttackProperties(collider, 0, 0, 0, 0, 0);
 }
 
 void Collider_SetBodyProperties(void *, s32, s32, s32);
 
-void SabataImpact_InitBodyCollider(struct SabataActorImpact *actor, s32 resource)
+void SabataImpact_InitBodyCollider(struct Sabata *actor, s32 resource)
 {
     struct ContactPackedVector size;
     struct ContactPackedVector offset;
@@ -101,13 +102,13 @@ void SabataImpact_InitBodyCollider(struct SabataActorImpact *actor, s32 resource
     offset.y = 128;
     offset.z = 0;
     Collider_Init(collider, 0, 0x5101, 0, 16, &size, &offset);
-    Collider_SetPosition(collider, &actor->colliderPosition, 0);
+    Collider_SetPosition(collider, &actor->graphics.position, 0);
     Collider_SetCallback(collider, SabataImpact_CopyContact, actor);
     Collider_SetBodyProperties(collider, resource, 0x802, 1);
     Collider_Refresh(collider);
 }
 
-void SabataImpact_InitCollider(struct SabataActorImpact *actor)
+void SabataImpact_InitCollider(struct Sabata *actor)
 {
     struct ContactPackedVector size;
     struct ContactPackedVector offset;
@@ -119,7 +120,7 @@ void SabataImpact_InitCollider(struct SabataActorImpact *actor)
     offset.y = 0;
     offset.z = 0;
     Collider_Init(collider, 0, 0x4002, 0, 16, &size, &offset);
-    Collider_SetPosition(collider, &actor->colliderPosition, 0);
+    Collider_SetPosition(collider, &actor->graphics.position, 0);
     Collider_SetCallback(collider, CollisionReaction_RecordImpact, actor);
     Collider_SetBodyProperties(collider, 0, 0x802, 1);
     Collider_Refresh(collider);
@@ -127,40 +128,40 @@ void SabataImpact_InitCollider(struct SabataActorImpact *actor)
 
 /* The original ABI leaves r0 incidental; callers must not consume a defined result. */
 
-u32 ActorExtension_ResetState(struct SabataActorImpact *actor)
+u32 ActorExtension_ResetState(struct Sabata *actor)
 {
-    actor->damage = 0;
-    actor->hitByLight = 0;
+    actor->lastDamage = 0;
+    actor->lightHit = 0;
     actor->hitAttributes = 0;
 }
 
-s32 ActorResource_IsBelowSelectedLimit(struct SabataActorImpact *actor, s32 value)
+s32 ActorResource_IsBelowSelectedLimit(struct Sabata *actor, s32 value)
 {
-    if (actor->resourceSelection == 0) {
-        if (value < actor->resourceLimits[0])
+    if (actor->stage == 0) {
+        if (value < actor->stageHealth[0])
             return 1;
-    } else if (actor->resourceSelection == 1) {
-        if (value < actor->resourceLimits[1])
+    } else if (actor->stage == 1) {
+        if (value < actor->stageHealth[1])
             return 1;
     }
     return 0;
 }
 
-s32 ActorResource_ClampDecrease(struct SabataActorImpact *actor, s32 decrease)
+s32 ActorResource_ClampDecrease(struct Sabata *actor, s32 decrease)
 {
     s32 result;
-    s32 next = actor->currentResource - decrease;
-    if (actor->resourceSelection == 0) {
-        s32 limit = actor->resourceLimits[0];
+    s32 next = actor->base.health - decrease;
+    if (actor->stage == 0) {
+        s32 limit = actor->stageHealth[0];
         if (next < limit) {
-            result = actor->currentResource + 1;
+            result = actor->base.health + 1;
             result -= limit;
             return result;
         }
-    } else if (actor->resourceSelection == 1) {
-        s32 limit = actor->resourceLimits[1];
+    } else if (actor->stage == 1) {
+        s32 limit = actor->stageHealth[1];
         if (next < limit) {
-            result = actor->currentResource + 1;
+            result = actor->base.health + 1;
             result -= limit;
             return result;
         }
@@ -179,10 +180,10 @@ static inline s32 SabataImpact_TruncateFixed(s32 components)
     return -((-components) >> 12);
 }
 
-u8 SabataImpact_TestForwardPoint(struct SabataActorImpact *actor)
+u8 SabataImpact_TestForwardPoint(struct Sabata *actor)
 {
     struct ContactPosition point;
-    u8 *anglePtr = &actor->body.direction;
+    u8 *anglePtr = &actor->base.body.direction;
     struct ContactPosition *components = &point;
     u32 angle = *anglePtr;
     s32 speed = 256;
@@ -193,7 +194,7 @@ u8 SabataImpact_TestForwardPoint(struct SabataActorImpact *actor)
     components->y = 0;
     components->z = SabataImpact_TruncateFixed(gSineTable[angle] * speed);
     destination = &point;
-    origin = &actor->body.position;
+    origin = &actor->base.body.position;
     destination->x += origin->x;
     destination->y += origin->y;
     destination->z += origin->z;
@@ -204,12 +205,12 @@ u8 SabataImpact_TestForwardPoint(struct SabataActorImpact *actor)
 
 s32 AreaEffect_IsPositionCovered(void *);
 
-s32 SceneActors_GetEffectiveTimeStep(struct SabataActorImpact *actor)
+s32 SceneActors_GetEffectiveTimeStep(struct Sabata *actor)
 {
     s32 result;
     if (gPlayerEffectPendingCount != 0) {
         result = 4;
-    } else if (AreaEffect_IsPositionCovered(&actor->body.position) == 0) {
+    } else if (AreaEffect_IsPositionCovered(&actor->base.body.position) == 0) {
         result = 0;
     } else {
         result = gGameState->sunLevel;
@@ -217,16 +218,16 @@ s32 SceneActors_GetEffectiveTimeStep(struct SabataActorImpact *actor)
     return result;
 }
 
-void SabataImpact_FindNearbyPoint(struct SabataActorImpact *actor, struct ContactPosition *out,
+void SabataImpact_FindNearbyPoint(struct Sabata *actor, struct ContactPosition *out,
                                   u32 start)
 {
     struct ContactPosition point;
-    struct SceneActorBody *body = &actor->body;
+    struct SceneActorBody *body = &actor->base.body;
     s32 attempt = 0;
     u32 mask = 255;
     u32 speed = 256;
     struct ContactPosition *components = &point;
-    struct ContactPosition *center = &actor->body.position;
+    struct ContactPosition *center = &actor->base.body.position;
     for (; attempt <= 7; attempt++) {
         u32 angle = (start + (attempt << 5)) & mask;
         s32 x = SabataImpact_TruncateFixed(gSineTable[(angle + 64) & mask] * 256);

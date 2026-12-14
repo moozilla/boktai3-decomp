@@ -1,22 +1,22 @@
-#include "global.h"
+#include "bosses/sabata/sabata.h"
 #include "engine/engine.h"
-struct SceneActorPausedUpdate {
-    u8 pad0[0x4f6];
-    s16 pauseClass;
-};
-void Sabata_UpdateFrame(struct SceneActorPausedUpdate *);
-void Sabata_ResetAndRunPhaseCallback(struct SceneActorPausedUpdate *);
-u32 Sabata_InitStateDispatch(struct SceneActorPausedUpdate *);
-void Sabata_RunUnpausedStateCallback(struct SceneActorPausedUpdate *);
-void Sabata_UpdatePresentation(struct SceneActorPausedUpdate *);
-s32 SceneActor_UpdateUnlessPaused(struct SceneActorPausedUpdate *p)
+void Sabata_UpdateFrame(struct Sabata *);
+void Sabata_ResetAndRunPhaseCallback(struct Sabata *);
+u32 Sabata_InitStateDispatch(struct Sabata *);
+void Sabata_RunUnpausedStateCallback(struct Sabata *);
+void Sabata_UpdatePresentation(struct Sabata *);
+
+/* Sabata's task update: the frame bookkeeping, the controller, the request hook (start a
+ * requested move), the running move, then the presentation. A pauseClass of 1 stops him whenever
+ * the engine is paused at all; otherwise only pause bits 0-2 do. */
+s32 SceneActor_UpdateUnlessPaused(struct Sabata *sabata)
 {
-    if (!gEnginePauseFlags || (p->pauseClass != 1 && !(gEnginePauseFlags & 7))) {
-        Sabata_UpdateFrame(p);
-        Sabata_ResetAndRunPhaseCallback(p);
-        Sabata_InitStateDispatch(p);
-        Sabata_RunUnpausedStateCallback(p);
-        Sabata_UpdatePresentation(p);
+    if (!gEnginePauseFlags || (sabata->pauseClass != 1 && !(gEnginePauseFlags & 7))) {
+        Sabata_UpdateFrame(sabata);
+        Sabata_ResetAndRunPhaseCallback(sabata);
+        Sabata_InitStateDispatch(sabata);
+        Sabata_RunUnpausedStateCallback(sabata);
+        Sabata_UpdatePresentation(sabata);
     }
     return 0;
 }

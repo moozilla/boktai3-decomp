@@ -1,23 +1,20 @@
-#include "global.h"
+#include "bosses/sabata/sabata.h"
+#include "engine/engine.h"
 
 void Sabata_RunGuardedPhaseCallback(void *);
 void Sabata_RunPhaseEntryCallback(void *);
 void Sabata_RunPhaseExitCallback(void *);
+
+/* The controller's modes, indexed by enum SabataControllerMode. */
 static void *sSabataResetPhaseHandlers[] = {
     Sabata_RunGuardedPhaseCallback,
     Sabata_RunPhaseEntryCallback,
     Sabata_RunPhaseExitCallback,
 };
-struct A {
-    u8 f[0xa1];
-    u8 a;
-    u8 g[0xa];
-    u8 i;
-};
-s32 Callback_InvokeActor(void *, void *);
 
-void Sabata_ResetAndRunPhaseCallback(struct A *p)
+/* The controller, once a frame: run the current mode's step. */
+void Sabata_ResetAndRunPhaseCallback(struct Sabata *sabata)
 {
-    p->a = 0;
-    Callback_InvokeActor(p, sSabataResetPhaseHandlers[p->i]);
+    sabata->base.unkA1 = 0;
+    Callback_InvokeActor(sabata, sSabataResetPhaseHandlers[sabata->base.actionMode]);
 }

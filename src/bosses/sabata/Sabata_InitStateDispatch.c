@@ -1,20 +1,17 @@
-#include "global.h"
+#include "bosses/sabata/sabata.h"
 void ActorAnimation_UpdateDirectional(void *);
-void Sabata_UpdateRepeatedShot(void *);
-void Sabata_UpdatePursuitSpin(void *, s32 elapsed);
 void Sabata_UpdateLungeApproach(void *);
 void Sabata_UpdateTimedAnimation(void *, s32 tick);
 void Sabata_UpdateTimedResponse(void *, s32 tick);
 void Sabata_UpdateSummonSpinSequence(void *);
 void Sabata_UpdateDelayedFinish(void *);
-void Sabata_UpdateImpactSlide(void *);
-void ActorEffect_UpdateTimedSequence(void *);
 void Sabata_UpdateHitJitter(void *);
-void Sabata_UpdateKnockbackLanding(void *, s32 elapsed);
 void Sabata_UpdateRemovalSequence(void *);
 void Sabata_UpdateTurnToAlternateDirection(void *);
 void Sabata_UpdateChargePaletteSequence(void *);
 void Sabata_UpdateSongStopTransition(void *);
+
+/* The moves, indexed by enum SabataMove. */
 static void *sSabataStateDispatch[] = {
     NULL,
     ActorAnimation_UpdateDirectional,
@@ -34,33 +31,21 @@ static void *sSabataStateDispatch[] = {
     Sabata_UpdateChargePaletteSequence,
     Sabata_UpdateSongStopTransition,
 };
-struct T {
-    u8 p0[0x90];
-    u32 w90;
-    u8 p1[0xa2 - 0x94];
-    u8 ba2;
-    u8 p2;
-    u32 wa4;
-    u8 p3[0xaa - 0xa8];
-    u8 baa;
-    u8 bab;
-    u8 p4[0xb1 - 0xac];
-    u8 bb1;
-    u8 p5[0x100 - 0xb2];
-    void *w100;
-};
-u32 Sabata_InitStateDispatch(struct T *p)
+
+/* The request hook, once a frame: start the move the controller asked for (actionAnimation).
+ * 1 if one was started. The bound admits move 17, one past the table; nothing requests it. */
+u32 Sabata_InitStateDispatch(struct Sabata *sabata)
 {
-    if ((u8)(p->baa - 1) > 0x10)
+    if ((u8)(sabata->base.actionAnimation - 1) > SABATA_MOVE_END_CHARGE)
         return 0;
     {
-        void *v = sSabataStateDispatch[p->baa];
-        p->bab = p->baa;
-        p->w100 = v;
-        p->w90 = 0;
-        p->bb1 = 1;
-        p->ba2 = 0;
-        p->wa4 = 0;
+        void *update = sSabataStateDispatch[sabata->base.actionAnimation];
+        sabata->base.actionState = sabata->base.actionAnimation;
+        sabata->base.actionCallback = update;
+        sabata->base.callbackFrame = 0;
+        sabata->base.actionChanged = 1;
+        sabata->base.reactionPhase = 0;
+        sabata->base.reactionTimer = 0;
         return 1;
     }
 }

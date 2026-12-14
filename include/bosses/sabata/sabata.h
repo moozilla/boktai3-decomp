@@ -160,14 +160,14 @@ struct Sabata {
     s16 spinRadius;
     s16 hazardParameter; /* AnimatedHazard_CreateProximity */
     s16 proximityVolumeParameter;
-    s16 unknown500;      /* script a, 5th value; no reader */
+    s16 summonParameter; /* script a, 5th value; given to each bobbing actor (move 7) */
     u8 unknown502[2];
     s8 paletteTimer;     /* 0x504: Sabata_UpdatePalette */
     u8 unknown505;
     u8 paletteMode, paletteShift;
     u32 paletteBank;     /* 0x508 */
     u8 unknown50C[4];
-    s8 shakeAngle;       /* 0x510: Sabata_UpdateFrame offsets the sprite while flag 0x20000 */
+    u8 shakeAngle;       /* 0x510: Sabata_UpdateFrame offsets the sprite while flag 0x20000 */
     u8 shakeStrength;
     u8 unknown512;
     u8 trembleFrames;    /* 0x513: random offsets, counted down */
