@@ -188,19 +188,19 @@ void SabataMove_Spin(struct Sabata *sabata, s32 elapsed)
         SetDirection(sabata, sabata->base.playerBearings[0]);
         SceneActors_StartEightDirectionAnimation(sabata, &sabata->graphics, &sabata->animationResource,
                                                  0x134, 1, 1, 4);
-        if (sabata->movementMode == 3)
+        if (sabata->movementMode == SABATA_MOVEMENT_ROUTE)
             ProximityVolume_TranslateBounds(&sabata->route, &sabata->base.body.position);
-        else if (sabata->movementMode == 1)
+        else if (sabata->movementMode == SABATA_MOVEMENT_CHASE)
             ProximityVolume_TranslateBounds(&sabata->route, &sabata->base.body.position);
         Sabata_SetFlags(sabata, 0x400004);
         volume->impactCount = 0;
         Sound_PlaySong(0x2E9);
     }
-    if (volume->movementMode == 3) {
+    if (volume->movementMode == SABATA_MOVEMENT_ROUTE) {
         int result = Sabata_RouteTo(volume, &volume->movementTarget);
         if (!result)
             volume->movementMode = result;
-    } else if (volume->movementMode == 1) {
+    } else if (volume->movementMode == SABATA_MOVEMENT_CHASE) {
         int result = Sabata_RouteToPlayer(volume);
         if (!result)
             volume->movementMode = result;
@@ -233,7 +233,7 @@ void SabataMove_Spin(struct Sabata *sabata, s32 elapsed)
                 SceneParticleBurst_CreateWithPause(&sabata->base.body.position,
                                                    &a, &b, 1, 2, 4);
             }
-            if (volume->movementMode == 1 || volume->movementMode == 3) {
+            if (volume->movementMode == 1 || volume->movementMode == SABATA_MOVEMENT_ROUTE) {
                 int speed = 5;
                 int dx = volume->route.waypoint.x - sabata->base.body.position.x;
                 int dz = volume->route.waypoint.z - sabata->base.body.position.z;

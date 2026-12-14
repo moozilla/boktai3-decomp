@@ -231,13 +231,13 @@ void SabataMove_Dash(struct Sabata *sabata)
         sabata->base.actionChanged = 0;
         ProximityVolume_TranslateBounds(&sabata->route, &sabata->base.body.position);
         actor->targetReached = 0;
-        if (actor->attackFlags & 2)
+        if (actor->attackFlags & SABATA_ATTACK_HAZARD_RUN)
             Sound_PlaySong(0x540);
-        actor->attackFlags &= ~2;
+        actor->attackFlags &= ~SABATA_ATTACK_HAZARD_RUN;
     }
-    if (actor->movementMode == 1)
+    if (actor->movementMode == SABATA_MOVEMENT_CHASE)
         Sabata_RouteToPlayer(actor);
-    else if (actor->movementMode == 3)
+    else if (actor->movementMode == SABATA_MOVEMENT_ROUTE)
         Sabata_RouteTo(actor, &actor->movementTarget);
     mask = 0x480004;
     sabata->base.actionFlags |= mask;

@@ -19,13 +19,13 @@ void SabataStep_Investigate(struct Sabata *sabata)
 {
     struct Sabata *stateData = sabata;
     if (Sabata_TakeStepEntry(sabata)) {
-        stateData->movementMode = 3;
+        stateData->movementMode = SABATA_MOVEMENT_ROUTE;
         stateData->movementTarget = stateData->stimulusPosition;
         Sabata_RequestMove(sabata, SABATA_MOVE_EMOTE);
         stateData->targetReached = 0;
     }
     if (sabata->base.actionTimer == 30) {
-        stateData->movementMode = 3;
+        stateData->movementMode = SABATA_MOVEMENT_ROUTE;
         Sabata_RequestMove(sabata, SABATA_MOVE_DASH);
     } else if (Sabata_CanSeePlayer(stateData))
         Sabata_EndStep(sabata, SABATA_OUTCOME_SAW_PLAYER);
@@ -36,7 +36,7 @@ void SabataStep_Investigate(struct Sabata *sabata)
     else if (sabata->base.actionTimer > 600 || Sabata_TakeReachedTarget(stateData)) {
         Sabata_FinishStep(sabata);
     } else if (sabata->base.actionFinished) {
-        stateData->movementMode = 3;
+        stateData->movementMode = SABATA_MOVEMENT_ROUTE;
         Sabata_RequestMove(sabata, SABATA_MOVE_DASH);
     }
     sabata->base.actionTimer++;
@@ -89,13 +89,13 @@ void SabataStep_LayHazards(struct Sabata *sabata)
 {
     struct Sabata *path = sabata;
     if (Sabata_TakeStepEntry(sabata)) {
-        path->movementMode = 3;
+        path->movementMode = SABATA_MOVEMENT_ROUTE;
         path->pathId = (RandomValue() >> 8) & 3;
         path->pointId = Mod(RandomValue(), 5);
         Path_GetPointPositionById(&path->movementTarget, path->pathId,
                                   path->pointId);
         Sabata_RequestMove(sabata, SABATA_MOVE_DASH);
-        path->attackFlags |= 2;
+        path->attackFlags |= SABATA_ATTACK_HAZARD_RUN;
     }
     if (Sabata_GetHurtKind(sabata))
         Sabata_EndStep(sabata, SABATA_OUTCOME_HURT);
@@ -109,10 +109,10 @@ void SabataStep_LayHazards(struct Sabata *sabata)
                                                60);
             Path_GetPointPositionById(&path->movementTarget, path->pathId,
                                       path->pointId);
-            path->movementMode = 3;
+            path->movementMode = SABATA_MOVEMENT_ROUTE;
             Sabata_RequestMove(sabata, SABATA_MOVE_DASH);
         } else {
-            path->movementMode = 3;
+            path->movementMode = SABATA_MOVEMENT_ROUTE;
             Sabata_RequestMove(sabata, SABATA_MOVE_DASH);
         }
     }
@@ -164,12 +164,12 @@ void SabataStep_SpinAttack(struct Sabata *sabata)
 {
     struct Sabata *stateData = sabata;
     if (Sabata_TakeStepEntry(sabata)) {
-        stateData->movementMode = 3;
+        stateData->movementMode = SABATA_MOVEMENT_ROUTE;
         Sabata_FindPointBesidePlayer(stateData, &stateData->movementTarget);
         Sabata_RequestMove(sabata, SABATA_MOVE_DASH);
     } else if (sabata->base.actionTimer < 60 && sabata->base.playerDistances[0] > 0x10000) {
         if (sabata->base.actionFinished == 1) {
-            stateData->movementMode = 3;
+            stateData->movementMode = SABATA_MOVEMENT_ROUTE;
             Sabata_FindPointBesidePlayer(stateData, &stateData->movementTarget);
             Sabata_RequestMove(sabata, SABATA_MOVE_DASH);
         }
@@ -179,9 +179,9 @@ void SabataStep_SpinAttack(struct Sabata *sabata)
         }
     } else if (sabata->base.actionFinished == 1) {
         if (stateData->stage == 0)
-            stateData->movementMode = 0;
+            stateData->movementMode = SABATA_MOVEMENT_FREE;
         else
-            stateData->movementMode = 1;
+            stateData->movementMode = SABATA_MOVEMENT_CHASE;
         Sabata_RequestMove(sabata, SABATA_MOVE_SPIN);
     }
     if (Sabata_GetHurtKind(sabata) == 2)

@@ -116,8 +116,8 @@ void SabataStep_Patrol(struct Sabata *sabata)
     if (Sabata_TakeStepEntry(actor)) {
         actor->pathId = (RandomValue() >> 8) & 3;
         if (Path_PickRandomPoint(&actor->movementTarget, actor->pathId) >= 0)
-            actor->movementMode = 3;
-        state = 4;
+            actor->movementMode = SABATA_MOVEMENT_ROUTE;
+        state = SABATA_MOVE_DASH;
         sabata->base.actionAnimation = state;
     }
     duration = actor->quickTurn == 1 ? 20 : 60;
@@ -148,9 +148,9 @@ void SabataStep_Search(struct Sabata *sabata)
             sabata->base.actionAnimation = SABATA_MOVE_STAND;
             return;
         }
-        actor->movementMode = 3;
+        actor->movementMode = SABATA_MOVEMENT_ROUTE;
         actor->movementTarget = actor->lastSeenPlayerPosition;
-        state = 4;
+        state = SABATA_MOVE_DASH;
         sabata->base.actionAnimation = state;
     }
     if (Sabata_CanSeePlayer(actor))
@@ -174,9 +174,9 @@ void SabataStep_Retreat(struct Sabata *sabata)
     struct Sabata *actor = sabata;
     u32 state;
     if (Sabata_TakeStepEntry(sabata)) {
-        actor->movementMode = 3;
+        actor->movementMode = SABATA_MOVEMENT_ROUTE;
         Sabata_FindClearPointAround(actor, &actor->movementTarget, (actor->hitDirection + 128) & 255);
-        state = 4;
+        state = SABATA_MOVE_DASH;
         sabata->base.actionAnimation = state;
     }
     if (Sabata_TakeReachedTarget(actor)) {
@@ -195,10 +195,10 @@ void SabataStep_Relocate(struct Sabata *sabata)
     u32 state;
     u8 *done;
     if (Sabata_TakeStepEntry(sabata)) {
-        actor->movementMode = 3;
+        actor->movementMode = SABATA_MOVEMENT_ROUTE;
         Sabata_PickRandomPathPoint(actor, &actor->movementTarget);
         actor->targetReached = 0;
-        state = 4;
+        state = SABATA_MOVE_DASH;
         sabata->base.actionAnimation = state;
     }
     if (Sabata_GetHurtKind(sabata))
@@ -206,13 +206,13 @@ void SabataStep_Relocate(struct Sabata *sabata)
     else if (Sabata_TakeReachedTarget(actor)) {
         sabata->lastStep = sabata->base.actionPhase;
         done = &sabata->stepDone;
-        nextState = 1;
+        nextState = SABATA_MOVE_STAND;
         *done = 1;
         sabata->stepOutcome = 0;
         goto setState;
     } else if (sabata->base.actionFinished) {
-        actor->movementMode = 3;
-        nextState = 4;
+        actor->movementMode = SABATA_MOVEMENT_ROUTE;
+        nextState = SABATA_MOVE_DASH;
     setState:
         sabata->base.actionAnimation = nextState;
     }

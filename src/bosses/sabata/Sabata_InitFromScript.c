@@ -199,7 +199,7 @@ s32 Sabata_InitFromScript(struct Sabata *sabata, u32 taskArgument)
     Shadow_Initialize(sabata->shadow, &sabata->graphics.position, 0);
     ProximityVolume_InitializeCallbacks(sabata->proximityVolume);
     ProximityVolume_SetParameter(sabata->proximityVolume, sabata->proximityVolumeParameter);
-    sabata->movementMode = 1;
+    sabata->movementMode = SABATA_MOVEMENT_CHASE;
     sabata->unknown4E1 = 0;
     sabata->quickTurn = 0;
     sabata->quickTurnTimer = 0;
