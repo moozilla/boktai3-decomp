@@ -106,7 +106,7 @@ void Ghoul_UpdateAimedDiscThrow(struct ChaseActor *actor)
             u32 flags = actor->base.attacks.attributes[1];
             u32 parameter = actor->base.attacks.invincibilityFrames[1];
             SunDiscPool_SpawnDisc(&origin, &context->discTargets[1], first, second, flags,
-                                  parameter, context->discKind, 30, -20);
+                                  parameter, context->discGroundTime, 30, -20);
         }
         Sound_PlaySong(0xD6);
     }

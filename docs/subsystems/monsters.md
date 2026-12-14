@@ -1880,7 +1880,7 @@ The Ghoul (category 4, profile 4) walks its route. It pursues the player through
 gate pursuit and throws discs (`ghoul_disc.h`) from range. Knocked down, it gets up again;
 hidden, it rises and revives at full health. `struct Ghoul` (`ghoul.h`) is a `ChaseActor` plus a
 delayed script (keyword `'x'`), disc state (`discFlags`, `discTargets`, `discCooldown`,
-`discInterval`, `discKind`), `routeDelay`, `recoveryDelay` and a route probe. Code
+`discInterval`, `discGroundTime`), `routeDelay`, `recoveryDelay` and a route probe. Code
 08085D58–0808E208. The unit that was `bat_restore.c` is Ghoul code and is now
 `ghoul_reactions.c`: its seven functions are installed only by `Ghoul_Init` and the Ghoul's
 own controls.
@@ -1890,7 +1890,7 @@ The shared pursuit keywords (`MonsterInit_LoadPursuitBody`), then:
 
 | Keyword | Effect |
 |---|---|
-| `'P'` | `discKind` (default 120), `recoveryDelay` (default 120), `discInterval` |
+| `'P'` | `discGroundTime` (default 120): how many frames each thrown disc stays on the ground before it blinks out (`SunDiscPool_SpawnDisc` stores it as the disc's `timer`; `SunDiscEffect_Update`, disc state 3, counts it down and then ends the disc); `recoveryDelay` (default 120); `discInterval` |
 | `'x'` | a script and its delay, run once (`Ghoul_ReadDelayedScript`, `Ghoul_TickDelayedScript`) |
 | `'S'` | hidden on creation |
 
@@ -1931,7 +1931,8 @@ The chase group (`MonsterInit_InitializeGroupWithBounds`) adds:
   resumes the pursuit or the route.
 * **Hidden** (`Ghoul_RiseAfterHiding`): no shadow, then after 26 frames animation 9 and
   `Ghoul_Revive` (control 0xD): the state saved before, full health (`defaultHealth`), sound
-  0xEE (low confidence: not measured).
+  0xEE. Measured (review, `staged-registry-ghoul`): control 0xD ran 80 frames and ended with
+  health back at its full 110, then action 0.
 * **Hit** (`Ghoul_RecoverFromHit`): the shared stagger recoil with sparks. Then
   `Ghoul_RecoverFromLanding` (control 0x14) if the hit left it airborne, the gate pursuit if it
   was chasing, or pursuit of the player.
@@ -1940,7 +1941,7 @@ The chase group (`MonsterInit_InitializeGroupWithBounds`) adds:
 
 #### Measured
 `pilot-white-forest-ghoul` (save 0029, room 3917, `probemem` on `Ghoul_Update`, health 175,
-`discInterval` 120, `discKind` 80, `recoveryDelay` 180):
+`discInterval` 120, `discGroundTime` 80, `recoveryDelay` 180):
 1. Action 0, then action 1 under control 2 for 31 frames.
 2. Action 2 (walk, control 1) for 173 frames.
 3. The alert phase (phase 1, control 0x10, then 10) for 29 frames.
@@ -1949,7 +1950,9 @@ The chase group (`MonsterInit_InitializeGroupWithBounds`) adds:
    hits took it to 40 and then below 0.
 6. Defeat: state 3, control 0x11 for 60 frames, then withdrawn (1, 0, 2).
 
-Not reached: the retreat, the downed and get-up sequence, the revival, the delayed script.
+Not reached: the retreat, the downed and get-up sequence, the delayed script, the life of a
+thrown disc (no recipe throws one after the probes start). The revival was measured in the
+review (see "Down, revival and defeat").
 
 #### Numbers a modder would change
 | Number | Where |
@@ -1960,7 +1963,7 @@ Not reached: the retreat, the downed and get-up sequence, the revival, the delay
 | rise 26 frames after hiding | `Ghoul_RiseAfterHiding` |
 
 #### Unknowns
-* `discKind`, `routeDelay`, `unknown62A`, `unknown641`; `group.field5C6` (the down timer).
+* `routeDelay`, `unknown62A`, `unknown641`; `group.field5C6` (the down timer).
 * `Ghoul_OnGroupAnimate` (animation 5, cels 2–7 looping) and animation 12 (low confidence).
 * Raw `Player` views in `Ghoul_UpdateAimedDiscThrow` and the recoveries (player lane).
 
@@ -1996,8 +1999,13 @@ scene.md).
 ### Bee (`src/monsters/bee.c`, `include/monsters/bee.h`)
 
 The Bee (registry key E131, `struct Bee`, 0x490 bytes) is a ChaseActor that flies and dives at
-the player. No shipped room script places one: the stage scan (`tools/assets/stages.py`) finds
-no Bee placements, so it was measured in a staged room.
+the player. Rooms place Bees through the enemy-spawner GCL library: `spawn_bee_1..3`
+(procedures 1557–1559, enemy kinds 38–40, variants `'C'` 0, 2, 1) create `chara E131`, and the
+spawners 1554–1556 that call them are reached from ten scenes: Ancient Tree 3504, 3516, 3651,
+3675, 3718, 3724, White Forest 3905, Pirate Island 4821 and Dark Castle B 5634, 5657
+(`tools/assets/gclfiles.py enemy_spawners`). The stage scan (`tools/assets/stages.py`) misses
+them because they come from the spawner library, not from a scene's own `chara` lines. No bank
+save starts in one of those rooms, so the Bee was measured in a staged room.
 * `Bee_Update` is the registry update: it tracks the player and runs the active callbacks.
   `Bee_OnUpdate` is the per-frame update (ground height, state callback, control, timers).
 * Its attack is the state 0 phase 2 behavior table (`enum BeeBehavior`, `Bee_InitBehaviorHandlers`):
@@ -2015,8 +2023,8 @@ no Bee placements, so it was measured in a staged room.
 * The reaction table (`Bee_InitReactionHandlers`) is the scripted set. Its entry 6,
   `Bee_FollowAnchorRoute`, circles an anchor subject.
 
-**Measured (this pass).** No recipe exists, so `build/rm2/bee_stage.py` (not committed) wrote
-one. It spawns a Bee with its catalog options 100 east of the player in the quiet bank room
+**Measured (this pass).** No recipe reaches a Bee room, so `build/rm2/bee_stage.py` (not
+committed) wrote one. It spawns a Bee with its catalog options 100 east of the player in the quiet bank room
 (save 0063, GCL `chara E131` through `covblock`, as `stage_specs.monster_spec` does) and runs
 `probemem` on `Bee_Update`. The cycle repeated six times in 1,295 frames:
 1. Wander: 1 frame.
@@ -2029,9 +2037,18 @@ one. It spawns a Bee with its catalog options 100 east of the player in the quie
 
 Not measured: the hit, the defeat, and the anchor route.
 
+The staging is sound for the cycle. It passes the options `spawn_bee_1` gives literally (`'C'`,
+`'H'`, `'I'`, `'K'`, `'M'`, `'P'` 60, 60, `'e'` 768, `'n'` 16); the ones the spawner computes
+from the enemy level (`'A'` health and body stats, `'a'` attack records, `'X'`, `'V'`) and the
+spawner bookkeeping (`'G'` script arguments, `'D'` drop) are left at their defaults. Those set
+health, damage and drops, not the behavior timers. The review re-ran it: the dive's motion
+vector grows by 23 a frame for its 9 frames (speed 24 in `Bee_DiveAtPlayer`, less the sine
+table's truncation).
+
 ### Sword (`src/monsters/sword/`, `include/monsters/sword/`)
 
-The Sword is a task, not a registry actor: `Sword_Create` (080F752C) allocates one
+Room scripts create the Sword like other monsters, through the registry (GCL key DB8D,
+`Sword_Create`), but the object is a plain task, not a `RoomActor`: `Sword_Create` (080F752C) allocates one
 `struct SwordTask` (0xDA4 bytes) with four `SwordComponent` swords. Its code is one contiguous
 ROM run, 080F1C08..080F757C. This pass moved the first part into `src/monsters/sword/`.
 * What moved: the tail of the old `ivy.c` (now `sword_task.c`, 080F1C08..080F2700), the

@@ -26,7 +26,10 @@ struct Ghoul {
     struct ContactPosition discTargets[2];
     u16 discCooldown;  /* frames to the next throw allowed; Ghoul_TickCooldown counts it down */
     u16 discInterval;  /* keyword 'P' third value: discCooldown after each throw (measured 120) */
-    u8 discKind;       /* keyword 'P' first value (default 120; measured 80); low confidence */
+    /* keyword 'P' first value (default 120; 80 in room 3917): frames a thrown disc stays on the
+     * ground before it blinks out (SunDiscPool_SpawnDisc stores it as the disc timer, which
+     * SunDiscEffect_Update, pool state 3, counts down); read, not measured */
+    u8 discGroundTime;
     u8 unknown641[7];
     u16 routeDelay;
     u16 recoveryDelay; /* keyword 'P' second value (default 120): frames after a throw before the pursuit */

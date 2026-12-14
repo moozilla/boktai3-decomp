@@ -118,7 +118,7 @@ void Ghoul_UpdateDiscThrow(struct ChaseActor *actor)
             u32 flags = actor->base.attacks.attributes[1];
             u32 parameter = actor->base.attacks.invincibilityFrames[1];
             SunDiscPool_SpawnDisc(&origin, &context->discTargets[1], first, second, flags,
-                                  parameter, context->discKind, 30, -20);
+                                  parameter, context->discGroundTime, 30, -20);
         }
         Sound_PlaySong(0xD6);
     }
@@ -1053,11 +1053,11 @@ s32 Ghoul_Init(void *object)
     }
     MonsterInit_LoadPursuitBody(rootActor);
     if (Script_SeekToKeyword('P')) {
-        rootActor->discKind = MonsterInit_ReadByte(0x78);
+        rootActor->discGroundTime = MonsterInit_ReadByte(0x78);
         rootActor->recoveryDelay = MonsterInit_ReadHalfword(0x78);
         rootActor->discInterval = MonsterInit_ReadHalfword(0x78);
     } else {
-        rootActor->discKind = 0x78;
+        rootActor->discGroundTime = 0x78;
         rootActor->recoveryDelay = 0x78;
     }
     MonsterInit_ReadPalette(actor, 0x192, 0x192);

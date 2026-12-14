@@ -24,7 +24,36 @@ main's `gPlayers[n]->position` -> `gPlayers[n]->body.position` and `SceneVec` ->
 
 ## 3. Names re-measured
 
-(in progress)
+Two names per family, weakest first, with runs of my own (`tools/emu/harness`, `probemem` on the
+family's update; scripts in `build/rv/`, not committed). Offsets: state word 0x2A8, control
+0x2B5, health 0x9C, position 0x5C/0x60, heightOffset 0x2EA.
+
+| Family | Name | Verdict | Evidence |
+|---|---|---|---|
+| Ghoul | `discKind` | RENAME `discGroundTime` | Not a kind: `SunDiscPool_SpawnDisc` stores it as the disc's `timer`; `EffectPool_UpdateSlots` runs `SunDiscEffect_Update` in disc state 3 (landed), which counts it down and then sets state 4 (`SunDiscSprite_Update`, blink-out). Read, not measured: neither Ghoul recipe throws a disc after the probes start (a `SunDiscPool_SpawnDisc` probe never fired). |
+| Ghoul | `Ghoul_Revive` | TRUE | `staged-registry-ghoul`: control 0xD for 80 frames, health 1 during it and 110 (full) at its end, then action 0. |
+| Crow | `diveSpeed` | TRUE | `staged-registry-crows` (`'P'` third value 30): behavior 1 under control 0x25 moved 29.2-29.4 a frame horizontally for 71 frames. |
+| Crow | `speed` | TRUE | Same run (`'P'` second value 24): flight under controls 1 and 2 moved 23.3-23.8 a frame. |
+| Mimic | `leapSpeed` | TRUE | `pilot-screamer-mimic` (`'s'` 16): each leap (action 15, control 0x23, 24 frames) moved 12.4-15.4 a frame on average, rising 22 at its start; the code's 16 - 2 + 0..3 less truncation. |
+| Mimic | `wakeHealth` | TRUE | Same run: 285 = 570 / 2; hits to 445 and 316 left it closed, the hit to 204 started the alert (phase 1) the next frame. |
+| Bat | `height` | TRUE | `staged-registry-bat`: `heightOffset` equals `height` (95) at both placements (frames 1497 and 2309). |
+| Bat | `BAT_ACTION_TURN_TO_HEADING` | TRUE (weak) | Same run: the one frame of action 1 turned the body from 64 to 193, then the curve flight. |
+| Bee | `BEE_BEHAVIOR_DIVE` | TRUE | Staged Bee: behavior 3 under control 0x26 for 9 frames, its motion vector growing 23 a frame (speed 24, `Bee_DiveAtPlayer`). |
+| Bee | `BEE_BEHAVIOR_WIND_UP` | TRUE | Same run: 48 frames under 0x25 before every dive (40 frames, then the animation's restart). |
+| Sword | `SWORD_MODE_LAND` (4) | TRUE (weak) | `pirate-island-sword` with screenshots: mode 0 for 441 frames, mode 4 for 142, mode 5 after; the swords come down into view as silhouettes at the end of mode 4. |
+| Sword | color pulse (`Sword_RampColorRed` .. `Sword_FadeRed`) | TRUE | Same run: from the start of mode 5 the standing sword glows red and fades, alternating. |
+
+### The Bee: "no room places one" is WRONG
+
+`tools/testbench/catalog.json` lists three shipped `chara E131` calls, in procedures 1557-1559
+(`spawn_bee_1..3` in `gclfiles.py enemy_spawners`, enemy kinds 38-40). Spawners 1554-1556 call
+them and are reached from ten scenes: Ancient Tree 3504, 3516, 3651, 3675, 3718, 3724, White
+Forest 3905, Pirate Island 4821, Dark Castle B 5634 and 5657 (for example `ancient_tree_3504`
+runs `proc_3279(0xcdc6, ..., proc_1554)`). `docs/BUGS.md` already records Bee curve builders in
+ordinary play (`auto/pilot-continuous`). So the Bee is not unused content and does not go in the
+unused-content list. The stage scan misses spawner-library placements; the doc now says so.
+The staging itself is sound for the behavior cycle: it passes `spawn_bee_1`'s literal options;
+the ones the spawner computes from the enemy level set health, damage and drops only.
 
 ## 4. Nothing hidden
 
