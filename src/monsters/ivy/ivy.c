@@ -325,7 +325,7 @@ static inline void ReportDrain(struct ChaseActor *victim)
 /* Ivy hold (tentative): keeps the held actor or player at the vine's per-frame offset
  * (sIvyGrabOffsets, mirrored for the left-facing quadrants). A held actor (target kind 4) is
  * drained after 140 frames (HUD update, damage number) and handed back with its control
- * callback at group+0x22C; a held player (kind <= 3) is released onto the centre of the
+ * callback at group+0x22C; a held player (kind <= 3) is released onto the center of the
  * actor's cell once its hold time runs out or it stops struggling, otherwise kept in place.
  */
 
@@ -424,7 +424,7 @@ void Ivy_UpdateHold(struct ChaseActor *actor, s32 frame)
 }
 
 /* Ivy release start (tentative): on entry disables the main collider, plays directional
- * animation 0x15 and puts a held player back on the centre of the actor's terrain cell; then
+ * animation 0x15 and puts a held player back on the center of the actor's terrain cell; then
  * clears context flag 2. */
 
 void Ivy_BeginRelease(struct ChaseActor *actor)
@@ -779,7 +779,7 @@ s32 Ivy_OnDamage(struct ChaseActor *actor)
 }
 
 /* Ivy release (tentative): once per capture (context flag 1), and when context flag 2 says the
- * player is held, puts the player back on the centre of the actor's terrain cell facing the
+ * player is held, puts the player back on the center of the actor's terrain cell facing the
  * actor's quadrant (cue 0xE6); then returns the actor to idle with both colliders disabled. */
 
 void Ivy_ReleaseCapturedPlayer(struct ChaseActor *actor)
@@ -1513,7 +1513,7 @@ s32 Ivy_WaitForColorRelease(struct PhaseObject *s)
     return r;
 }
 
-/* Split the RGB555 colour at 0xD32 into its 5-bit channels at 0xCC4..0xCC6.
+/* Split the RGB555 color at 0xD32 into its 5-bit channels at 0xCC4..0xCC6.
    The original is declared to return a value but has no return statement:
    r0 stays live to the end, so the argument is copied out of it and the
    epilogue pops into r1. */
