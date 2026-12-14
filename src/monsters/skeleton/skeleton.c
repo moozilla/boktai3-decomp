@@ -373,7 +373,7 @@ s32 Skeleton_Init(void *object)
 
     SkeletonInit_ResetFlags(instance);
     SceneActorRegistry_SetObjectContext(actor, actor, 1, 1);
-    MonsterInit_SetCategory(actor, Script_GetKeywordValue(0x6B, MONSTER_CATEGORY_SKELETON));
+    MonsterInit_SetCategory(actor, Script_GetKeywordValue('k', MONSTER_CATEGORY_SKELETON));
     if (MonsterInit_GetCategory(actor) == MONSTER_CATEGORY_SKELETON_ARMED)
         WordFlags_Set(SKELETON_ACTION_RESTORE_ARMED, &instance->actionFlags);
     Skeleton_UpdateProfileForCategory(actor);
@@ -442,7 +442,7 @@ s32 Skeleton_Init(void *object)
     MonsterInit_InitializeRegion(actor);
     if (MonsterInit_TestMotionFlags(actor, 0x40))
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
-    if (Script_GetKeywordValue(0x53, 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
+    if (Script_GetKeywordValue('S', 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
 
     SceneActorAnimation_SelectDirectionalEntry(&actor->base, SKELETON_PROFILE_IDLE);
@@ -468,7 +468,7 @@ s32 Skeleton_Init(void *object)
         MonsterInit_SetState(actor, 3, 0, 0);
         SkeletonInit_SetFlags(instance, SKELETON_ACTION_DOWN);
         MonsterInit_SetMotionFlags(actor, 0x1800);
-        if (Script_SeekToKeyword(0x70)) {
+        if (Script_SeekToKeyword('p')) {
             actor->base.body.position.x = MonsterInit_ReadHalfword(0);
             actor->base.body.position.y = MonsterInit_ReadHalfword(0);
             actor->base.body.position.z = MonsterInit_ReadHalfword(0);
