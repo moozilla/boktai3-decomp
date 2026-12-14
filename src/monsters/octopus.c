@@ -496,37 +496,37 @@ animate:
     }
 }
 
-// confidence=low: release animation for a captured target; on the release frame, throws a
-
-// captured actor (kind & 4) or player (kind <= 3) from the arm's offset.
-
+/* Where the held target is put during the throw (lifted over the head, then down), per frame;
+ * [1] is mirrored. */
 static struct OctopusOffset sOctopusThrowOffsets[2][2] = {{{0x1C, 0xFA, 0x30}, {0x26, 0, 0x18}},
                                                           {{0x2A, 0xFA, 0x30}, {0xC, 0, 0x18}}};
 
 void *SceneActorRegistry_FindById(u32);
 
+/* The throw: the held target is lifted over the Octopus and brought down in front of it. When
+ * the animation ends a player lands (pose 3, the landing flag) and an actor is hit (reaction 2). */
 void Octopus_ThrowCapturedTarget(struct ChaseActor *actor)
 {
     u32 flags;
     u32 mask;
-    u32 bit;
+    u32 hidden;
     struct DisplaySequenceState *sequence =
-        &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
+        &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
     struct SceneActorBody *target;
     s32 index;
     u8 quadrant, flip;
     struct ContactPosition position;
-    void *who;
+    void *victim;
     void *player;
     if (SceneActorReaction_TakePrepared(actor)) {
-        SceneActorAnimation_SelectDirectionalFlags((void *)actor, 0x13);
+        SceneActorAnimation_SelectDirectionalFlags((void *)actor, OCTOPUS_ANIM_THROW);
         flags = actor->base.colliderA.flags;
-        mask = 4;
+        mask = CONTACT_COLLIDER_DISABLED;
         mask |= flags;
-        mask &= 0xFFF7;
+        mask &= (u16)~CONTACT_COLLIDER_HIDDEN;
         actor->base.colliderA.flags = mask;
-        bit = 0x800;
-        actor->base.placementFlags = bit | actor->base.placementFlags;
+        hidden = ROOM_ACTOR_PLACEMENT_HIDDEN;
+        actor->base.placementFlags = hidden | actor->base.placementFlags;
     }
     target = (void *)actor->base.tracking.target;
     if (target->mode <= 3 && sequence->elapsed + 1 >= sequence->duration) {
@@ -539,9 +539,9 @@ void Octopus_ThrowCapturedTarget(struct ChaseActor *actor)
     position.x = actor->base.body.position.x + sOctopusThrowOffsets[flip][index].x;
     position.y = actor->base.body.position.y + sOctopusThrowOffsets[flip][index].y;
     position.z = actor->base.body.position.z + sOctopusThrowOffsets[flip][index].z;
-    if (target->mode & 4) {
-        who = target->owner;
-        SceneActorReaction_ApplyHitResponse(who, 1, &position, 0, flip, 0);
+    if (target->mode & OCTOPUS_TARGET_ACTOR) {
+        victim = target->owner;
+        SceneActorReaction_ApplyHitResponse(victim, 1, &position, 0, flip, 0);
     } else if (target->mode <= 3) {
         player = target->owner;
         Player_BeginPositionRequest(player, (void *)&position, 0, 3, flip, 0, 0, 0, 0);
@@ -551,9 +551,9 @@ void Octopus_ThrowCapturedTarget(struct ChaseActor *actor)
         ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.priority = 2;
         ActorStatus_SetBodyBit(actor, 1);
         Sound_PlaySong(0x1E0);
-        if (target->mode & 4) {
-            who = SceneActorRegistry_FindById(*(u32 *)target);
-            SceneActorReaction_ApplyHitResponse(who, 2, &position, 0, 0, 0);
+        if (target->mode & OCTOPUS_TARGET_ACTOR) {
+            victim = SceneActorRegistry_FindById(target->id);
+            SceneActorReaction_ApplyHitResponse(victim, 2, &position, 0, 0, 0);
             SpriteParticle_SpawnBatch(&actor->base.body.position, 1, 2, 0, 0x154);
         } else if (target->mode <= 3) {
             player = target->owner;
@@ -563,10 +563,7 @@ void Octopus_ThrowCapturedTarget(struct ChaseActor *actor)
     }
 }
 
-// confidence=low: slam that ends a capture; at frames 60/90 the arm reappears and the held
-
-// player (kind <= 3) or actor (kind & 4) is released, after frame 120 it returns to idle.
-
+/* The terrain cell under a position, 0 off the map. */
 static inline u32 CellIndex(struct ContactPosition *p)
 {
     s32 x = p->x >> 8, z = p->z >> 8;
@@ -575,6 +572,8 @@ static inline u32 CellIndex(struct ContactPosition *p)
     return gTerrainMap->rows[z] + x;
 }
 
+/* The floor height at a position: the cell's height (low nibble), less the position's low byte
+ * across a slope (shape 1 slopes along z, 2 along x). */
 static inline u32 CellHeight(struct ContactPosition *position, u32 cell)
 {
     u32 shape, height;
@@ -594,10 +593,10 @@ static inline u32 CellHeight(struct ContactPosition *position, u32 cell)
         goto slopeX;
     goto done;
 slopeZ:
-    height -= *((u8 *)position + 4);
+    height -= (u8)position->z;
     goto done;
 slopeX:
-    height -= *(u8 *)position;
+    height -= (u8)position->x;
 done:
     return height;
 }
@@ -618,6 +617,9 @@ static inline void Palette(struct ChaseActor *a, u32 bank)
             gPaletteBankData + bank * 32;
 }
 
+/* The slam: the Octopus drops to its home point with the target. On frames 60 and 90 the target
+ * is hit (the third attack's values for a player) and the camera shakes before each hit (20,
+ * then 40). After 120 frames the target is let go onto the Octopus's cell and it sinks. */
 void Octopus_SlamCapturedTarget(struct ChaseActor *actor, s32 frame)
 {
     struct SceneActorChaseGroup *group;
@@ -630,7 +632,7 @@ void Octopus_SlamCapturedTarget(struct ChaseActor *actor, s32 frame)
     struct SceneActorRegistryRoute *link;
     group = &actor->group;
     if (SceneActorReaction_TakePrepared(actor)) {
-        SceneActorAnimation_SelectProfileEntry(actor, 0x14);
+        SceneActorAnimation_SelectProfileEntry(actor, OCTOPUS_ANIM_SINK);
         Octopus_Hide(actor);
         dest = &actor->base.body.position;
         link = &group->homeRoute;
@@ -652,7 +654,7 @@ void Octopus_SlamCapturedTarget(struct ChaseActor *actor, s32 frame)
             Player_BeginPositionRequest(player, (void *)&actor->base.body.position, 0, 0, 0, 0, 1,
                                         request, option);
             Sound_PlaySong(0xE6);
-        } else if (target->mode & 4) {
+        } else if (target->mode & OCTOPUS_TARGET_ACTOR) {
             victim = target->owner;
             SceneActorReaction_ApplyHitResponse(victim, 2, &position, 0, 0, 0);
             SceneActorBehavior_PlayReactionSound(victim);
@@ -665,7 +667,7 @@ void Octopus_SlamCapturedTarget(struct ChaseActor *actor, s32 frame)
         Camera_RequestShake(40);
     if (frame > 120) {
         ActorStatus_SetBodyBit(actor, 1);
-        if (target->mode & 4) {
+        if (target->mode & OCTOPUS_TARGET_ACTOR) {
             victim = target->owner;
             SceneActorReaction_ApplyHitResponse(victim, 2, &position, 0, 0x40, 0);
         } else if (target->mode <= 3) {
@@ -678,10 +680,11 @@ void Octopus_SlamCapturedTarget(struct ChaseActor *actor, s32 frame)
             SpriteParticle_SpawnBatch(&actor->base.body.position, 1, 1, 1, 0x154);
             Sound_PlaySong(0x1DF);
         }
-        SceneActorAnimation_SelectDirectionalFlags(actor, 0x10);
+        SceneActorAnimation_SelectDirectionalFlags(actor, OCTOPUS_ANIM_SUBMERGE);
         SceneActorDelay_Prepare(&group->response, SceneActorControl_OnIdle, 1, 60);
-        SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay, 14);
-        SceneActorChase_SetState(actor, 3, 0, 0);
+        SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAlternateAfterDelay,
+                                   OCTOPUS_CONTROL_DELAY);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         actor->base.body.position.x += 32;
         actor->base.body.position.z += 32;
         drawable->position = actor->base.body.position;
@@ -690,6 +693,8 @@ void Octopus_SlamCapturedTarget(struct ChaseActor *actor, s32 frame)
 
 void SceneActorTerrain_DisableCollision(void *);
 
+/* Script command 9: sink and go back to the home point, dimmed (palette bank + 3) behind
+ * everything, without terrain collision. */
 void Octopus_ReturnToRoutePoint(struct ChaseActor *actor)
 {
     if (SceneActorReaction_TakePrepared(actor)) {
@@ -697,15 +702,18 @@ void Octopus_ReturnToRoutePoint(struct ChaseActor *actor)
         u16 *bank;
         struct ContactPosition *dest;
         Octopus_Hide(actor);
-        SceneActorAnimation_SelectProfileEntry(actor, 0x14);
+        SceneActorAnimation_SelectProfileEntry(actor, OCTOPUS_ANIM_SINK);
         {
-            u32 v = actor->base.basePaletteBank + 3;
+            u32 dimBank = actor->base.basePaletteBank + 3;
             u32 kind = actor->base.drawableKind;
             bank = &actor->base.basePaletteBank;
             if (kind == 0)
-                AnimData_SelectPaletteBank(actor->base.drawable + 0x2C, v);
+                AnimData_SelectPaletteBank(
+                    ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->animation,
+                    dimBank);
             else
-                *(u8 **)(actor->base.drawable + 0x68) = gPaletteBankData + v * 32;
+                ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->palette =
+                    gPaletteBankData + dimBank * 32;
         }
         ActorStatus_SetBodyBit(actor, 1);
         ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.priority = 3;
@@ -716,8 +724,8 @@ void Octopus_ReturnToRoutePoint(struct ChaseActor *actor)
             u16 *offset = &actor->base.paletteOffset;
             Palette(actor, (*bank + *offset));
         }
-        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
-        SceneActorChase_SetState(actor, 3, 0, 0);
+        SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, OCTOPUS_CONTROL_IDLE);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         dest = &actor->base.body.position;
         {
             struct SceneActorRegistryRoute *link = &group->homeRoute;
@@ -734,29 +742,25 @@ void Octopus_ReturnToRoutePoint(struct ChaseActor *actor)
     }
 }
 
-// confidence=low: stagger reaction; once it finishes, hands control to
-
-// Octopus_Submerge (kind 0x23) and restarts behaviour 3.
-
-void Octopus_Submerge(struct ChaseActor *actor);
-
+/* Hit: the hit animation (its first frame held for up to 17 frames) out of contact, then
+ * Octopus_Submerge and the withdrawn state's last step. */
 void Octopus_UpdateStagger(struct ChaseActor *actor, s32 frame)
 {
     u32 flags;
     u32 mask;
-    u32 bit;
+    u32 hidden;
     struct DisplaySequenceState *sequence =
-        &((struct SceneActorControlMotionDrawable *)actor->base.drawable)->sequence;
+        &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sequence;
     if (SceneActorReaction_TakePrepared(actor)) {
-        SceneActorAnimation_SelectDirectionalFlags((void *)actor, 3);
+        SceneActorAnimation_SelectDirectionalFlags((void *)actor, OCTOPUS_ANIM_HIT);
         actor->base.restart = 0;
         flags = actor->base.colliderA.flags;
-        mask = 4;
+        mask = CONTACT_COLLIDER_DISABLED;
         mask |= flags;
-        mask &= 0xFFF7;
+        mask &= (u16)~CONTACT_COLLIDER_HIDDEN;
         actor->base.colliderA.flags = mask;
-        bit = 0x800;
-        actor->base.placementFlags = bit | actor->base.placementFlags;
+        hidden = ROOM_ACTOR_PLACEMENT_HIDDEN;
+        actor->base.placementFlags = hidden | actor->base.placementFlags;
         {
             u32 flags = 0x20;
             flags |= actor->base.motionFlags;
@@ -780,8 +784,8 @@ void Octopus_UpdateStagger(struct ChaseActor *actor, s32 frame)
             u32 mask = ~0x80;
             *field &= mask;
         }
-        SceneActorChase_SetControl(actor, Octopus_Submerge, 0x23);
-        SceneActorChase_SetState(actor, 1, 0, 3);
+        SceneActorChase_SetControl(actor, Octopus_Submerge, OCTOPUS_CONTROL_SUBMERGE);
+        SceneActorChase_SetState(actor, SCENE_ACTOR_STATE_WITHDRAWN, 0, OCTOPUS_WITHDRAWN_FINISH);
         actor->base.body.direction = actor->base.tracking.heading;
     }
 }
