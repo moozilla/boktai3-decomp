@@ -30,17 +30,87 @@
 #include "scene/actor/scene_actor_behavior.h"
 #include "link/session/room_actor.h"
 
+/* The Ghost (actor CCD3, category MONSTER_CATEGORY_GHOST): a floating monster that flies
+ * between the points of its route, swoops at the player, grabs and drains energy, and fades
+ * out where the sun shines (docs/subsystems/monsters.md, "Ghost"). A RoomActor class without
+ * the chase group: its own members start at 0x3D4. Its code still takes `struct ChaseActor *`
+ * because the shared chase helpers do; it never touches the chase group's bytes. */
+
+/* Ghost.flags. Ghost_Init builds them from the script; base.saved.privateFlags keeps the
+ * initial set and Ghost_ResetMovementState restores it. */
+enum GhostFlag {
+    GHOST_FLAG_SWOOP_AWAY = 0x4, /* Ghost_Swoop flies away from the player, then idles; no
+                                  * setter in this file (the saved flags only) */
+    /* The Ghost noticed the player moving (Ghost_ReactToPlayerMovement) and is after them;
+     * Ghost_TickGiveUpPursuit ends it when giveUpTimer runs out. */
+    GHOST_FLAG_PURSUING = 0x10,
+    GHOST_FLAG_APPEARING = 0x20, /* fading in: Ghost_TickVisibilityTransition flickers, then shows */
+    GHOST_FLAG_VANISHING = 0x40, /* fading out: the same, then hides */
+    /* The Ghost holds the player: movementSpeedReduction is raised by 3 until
+     * Ghost_EndPlayerSlowdown or Ghost_ReleasePlayer takes it back. */
+    GHOST_FLAG_SLOWING_PLAYER = 0x80,
+    GHOST_FLAG_WORLD_FLAG_LIGHT = 0x100, /* keyword 'g': world flag 0x20, not the sun, reveals it */
+    GHOST_FLAG_ALWAYS_HIDDEN = 0x200,    /* keyword 'i': a scripted Ghost stays invisible */
+};
+
+/* base.behavior while state 0 phase 0 runs sGhostActionHandlers (Ghost_InstallActionTable). */
+enum GhostAction {
+    GHOST_ACTION_IDLE = 0,    /* Ghost_IdleThenWander: hover 60 frames, pick a route point */
+    GHOST_ACTION_TURN = 1,    /* Ghost_TurnToDestination: drift while turning to face it */
+    GHOST_ACTION_FLY = 2,     /* Ghost_FlyToDestination: fly the swaying curve to the point */
+    GHOST_ACTION_RECOIL = 3,  /* Ghost_Recoil: thrown off the player, then wander */
+    GHOST_ACTION_SWOOP = 4,   /* Ghost_Swoop: a nine-point curve onto (or away from) the player */
+};
+
+/* base.behavior while state 0 phase 2 runs sGhostBehaviorHandlers (Ghost_InstallBehaviorTable). */
+enum GhostBehavior {
+    GHOST_BEHAVIOR_DRAIN = 0,  /* Ghost_DrainPlayer: cling to the player and drain energy */
+    GHOST_BEHAVIOR_CIRCLE = 1, /* Ghost_CirclePlayer: loop around the player, slowing each loop */
+    GHOST_BEHAVIOR_CHASE = 2,  /* Ghost_ChasePlayer: the same, tighter and faster; entered
+                                * after a hit (Ghost_UpdateHitStagger) */
+};
+
+/* base.behavior while state 0 phase 1 runs sGhostAltBehaviorHandlers (Ghost_InstallAlertTable). */
+enum GhostAlert {
+    GHOST_ALERT_APPROACH = 0, /* Ghost_ApproachPlayer */
+    GHOST_ALERT_LOST = 1,     /* Ghost_WanderAfterLosingTarget */
+};
+
+/* Animation slots (SceneActorProfiles_GetEntryAddress, SceneActorAnimation_SelectDirectionalEntry). */
+enum GhostAnimationSlot {
+    GHOST_ANIM_STAND = 0,
+    GHOST_ANIM_FLY = 1,
+    GHOST_ANIM_DEFEAT = 10,
+    GHOST_ANIM_WAIT = 11,
+    GHOST_ANIM_RECOIL = 15,
+};
+
+/* The control kinds (SceneActorChase_SetControl's last argument) of the Ghost's own controls. */
+enum GhostControlKind {
+    GHOST_CONTROL_DRAIN = 0x23,  /* Ghost_UpdateDrainControl; Ghost_HoverAbovePlayer stops bobbing */
+    GHOST_CONTROL_RECOIL = 0x24, /* Ghost_UpdateRecoilAnimation */
+};
+
+/* The Ghost's speeds and timings that are written as numbers in the code. */
+#define GHOST_SLOWDOWN 3              /* added to the held player's movementSpeedReduction */
+#define GHOST_HOVER_HEIGHT 220        /* above the player's feet (100 while the player crouches) */
+#define GHOST_SWAY_LIMIT 0x140        /* Ghost_UpdateCurveSway: the curve's sideways bend */
+#define GHOST_CURVE_POINTS 9          /* Ghost_BuildMovementCurve: eight samples and the end */
+
 struct GhostVisualResource {
     u8 unknown0[0xC];
-    u32 paletteWord;
+    u32 paletteWord; /* Ghost_SetAfterimagePaletteWord writes it on all four afterimages */
     u8 unknown10[0xC];
 };
 
+/* A sprite with its animation: the Ghost's drawable (0x5C bytes, Ghost_Init) and each of its
+ * four afterimages have this layout. */
 struct GhostVisualSequence {
     struct GhostVisualResource animation;
     struct ActorAnim anim;
     void *resource;
-    u16 life, unknown5E;
+    u16 lifetime; /* afterimage frames left; 0 hides it (Ghost_TickAfterimages) */
+    u16 unknown5E;
 };
 
 struct GhostVisual {
@@ -56,35 +126,44 @@ struct GhostRouteCursor {
     u8 routeId, parameterB, pointId, unknown13;
 };
 
-/* Complete species allocation. Private field interpretations are tentative. */
-
 struct Ghost {
     struct RoomActor base;
-    struct GhostVisual visuals[4];
-    u16 visualIndex, visualInterval;
-    u32 flags, approachDistance;
+    struct GhostVisual afterimages[4]; /* Ghost_EmitAfterimage: the trail while it swoops */
+    u16 nextAfterimage, afterimageInterval;
+    u32 flags;            /* enum GhostFlag */
+    u32 approachDistance; /* Ghost_Swoop: a quarter of the squared distance; no reader */
+    /* keyword 'P': energy is drained every drainInterval frames until the player's
+     * facingChangeEffects counter has moved drainDuration steps (Ghost_UpdateDrainControl;
+     * read as struggling free, low confidence); the third value is particleStyle. */
     u8 drainInterval, drainDuration;
     u16 drainCounter;
-    u16 baseHeight, routeSpeed;
-    struct ContactPosition points[9];
-    u8 index, unknown5B1;
-    u16 visibilityTimer, curveTime;
-    u8 flightPhase;
-    s8 curveDirection;
-    s16 curve;
-    u8 reactionDelay, revealTicks, particleStyle, drainElapsed, drainStart, unknown5BF;
-    u16 effectScript;
+    u16 baseHeight;  /* ground height at the placement (keyword 'p') */
+    u16 flightSpeed; /* speed along the swoop and circle curves, raised every few frames */
+    struct ContactPosition curvePoints[GHOST_CURVE_POINTS];
+    u8 curveIndex, unknown5B1;
+    u16 visibilityTimer; /* frames into a fade (GHOST_FLAG_APPEARING / _VANISHING) */
+    u16 curveTime;       /* 0..1024 along the start-end curve, in steps of 128 */
+    u8 hoverPhase;       /* sine index of the up-and-down bob (Ghost_HoverAbovePlayer) */
+    s8 swayDirection;
+    s16 sway; /* sideways bend of the flight curve, -GHOST_SWAY_LIMIT..GHOST_SWAY_LIMIT */
+    u8 reactionDelay;     /* frames before the next look at the player's movement */
+    u8 touchRevealFrames; /* frames the Ghost stays drawn after touching the player */
+    u8 particleStyle, drainElapsed, drainStart, unknown5BF;
+    u16 talkScript; /* keyword 'd': run when the player faces it and presses A */
     u8 unknown5C2[2];
-    u32 triggerRange;
-    struct SceneActorMotionSubject curveSubject;
+    u32 talkRangeSquared;
+    struct SceneActorMotionSubject curveTarget; /* the point on the curve it flies toward */
     u8 unknown5DC[0x10];
     struct ContactPosition start, end, motion;
-    struct SceneVec previousPlayer __attribute__((aligned(4)));
+    struct SceneVec previousPlayerPosition __attribute__((aligned(4)));
     struct GhostRouteCursor route;
     u8 unknown620[2];
-    u16 delayDuration, delay;
+    u16 giveUpDelay; /* keyword 'l': frames a pursuit lasts */
+    u16 giveUpTimer;
     u8 unknown626[6];
 };
+
+typedef char GhostSizeCheck[sizeof(struct Ghost) == 0x62C ? 1 : -1];
 
 union GhostColliderVector {
     struct ContactPackedVector packed;
