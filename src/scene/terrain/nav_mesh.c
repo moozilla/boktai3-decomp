@@ -22,30 +22,31 @@ u32 NavMesh_LoadResource(u16 id)
     return 0;
 }
 
-void Terrain_SetNavMeshes(void *v)
+void Terrain_SetNavMeshes(void *navigation)
 {
-    gTerrainMap->navigation = v;
+    gTerrainMap->navigation = navigation;
 }
 
-u32 NavMesh_IsPointInsideRegion(struct NavMeshRegion *r, const struct ContactPosition *pt, u32 i)
+u32 NavMesh_IsPointInsideRegion(struct NavMeshRegion *regions, const struct ContactPosition *point,
+                                u32 i)
 {
-    struct NavMeshRegion *e = r + i;
-    s32 x = pt->x;
-    if (x >= (e->x0 << 8) && x < (e->x1 << 8)) {
-        s32 y = pt->z;
-        if (y >= (e->z0 << 8) && y < (e->z1 << 8))
+    struct NavMeshRegion *region = regions + i;
+    s32 x = point->x;
+    if (x >= (region->minCellX << 8) && x < (region->endCellX << 8)) {
+        s32 z = point->z;
+        if (z >= (region->minCellZ << 8) && z < (region->endCellZ << 8))
             return 1;
     }
     return 0;
 }
 
-u16 PairTable_Lookup(u16 *table, u16 stride, s32 a, s32 b)
+u16 PairTable_Lookup(u16 *table, u16 stride, s32 first, s32 second)
 {
-    if (a == b)
+    if (first == second)
         return 0;
-    if (a > b)
-        return table[b * stride + a - ((b + 2) * (b + 1) >> 1)];
-    return table[a * stride + b - ((a + 2) * (a + 1) >> 1)];
+    if (first > second)
+        return table[second * stride + first - ((second + 2) * (second + 1) >> 1)];
+    return table[first * stride + second - ((first + 2) * (first + 1) >> 1)];
 }
 
 static inline struct NavMeshGraph *GetMesh(struct NavMeshResource *res, u32 idx)
@@ -56,7 +57,7 @@ static inline struct NavMeshGraph *GetMesh(struct NavMeshResource *res, u32 idx)
     return (void *)((u8 *)res + *offset);
 }
 
-u32 Nav_IsPositionInMesh(struct NavMeshRoute *q, void *unused, struct ContactPosition *pos)
+u32 Nav_IsPositionInMesh(struct NavMeshRoute *route, void *unused, struct ContactPosition *pos)
 {
     struct NavMeshResource *resource = gTerrainMap->navigation;
     struct TerrainCell *props = cellProps(Terrain_GetCellIndex(pos));
@@ -70,7 +71,7 @@ u32 Nav_IsPositionInMesh(struct NavMeshRoute *q, void *unused, struct ContactPos
         s32 i;
         for (i = 0; i < mesh->count; i++) {
             if (NavMesh_IsPointInsideRegion(regions, pos, i)) {
-                if (meshIndex == q->mesh)
+                if (meshIndex == route->mesh)
                     return 1;
                 return 0;
             }
@@ -216,13 +217,13 @@ u32 NavMesh_FindRoute(struct NavMeshRoute *route, const struct ContactPosition *
             destinationRegion = &regions[destinationRegions[j]];
             for (u = 0; u <= 11 && destinationRegion->nodes[u] != 0xFF; u++) {
                 for (v = 0; v <= 11 && originRegion->nodes[v] != 0xFF; v++) {
-                    u32 d = PairTable_Lookup(dist, mesh->nodeCount, destinationRegion->nodes[u],
-                                             originRegion->nodes[v]);
-                    if (d < shortest) {
-                        shortest = d;
+                    u32 distance = PairTable_Lookup(
+                        dist, mesh->nodeCount, destinationRegion->nodes[u], originRegion->nodes[v]);
+                    if (distance < shortest) {
+                        shortest = distance;
                         waypointNode = originRegion->nodes[v];
                         targetNode = destinationRegion->nodes[u];
-                    } else if (d == shortest && shortest != 0xFFFF) {
+                    } else if (distance == shortest && shortest != 0xFFFF) {
                         s32 dx, dz, candidateDistance, previousDistance;
                         dx = from->x - nodes[originRegion->nodes[v]].x;
                         dz = from->z - nodes[originRegion->nodes[v]].z;
@@ -359,10 +360,10 @@ void NavMesh_StepTowardTarget(struct NavMeshResource *resource, struct NavMeshRo
                 struct NavMeshRegion *region = &regions[node->regions[i]];
                 for (j = 0; j < 12 && region->nodes[j] != 0xFF; j++) {
                     if (region->nodes[j] != bestNode) {
-                        u16 d = PairTable_Lookup(dist, mesh->nodeCount, route->targetNode,
-                                                 region->nodes[j]);
-                        if (d < best) {
-                            best = d;
+                        u16 distance = PairTable_Lookup(dist, mesh->nodeCount, route->targetNode,
+                                                        region->nodes[j]);
+                        if (distance < best) {
+                            best = distance;
                             bestNode = region->nodes[j];
                         }
                     }
@@ -415,26 +416,26 @@ s32 Actor_MoveAlongAngle(struct ContactPosition *pos, u32 angle, s32 dist)
 s32 NavMesh_SteerCardinal(struct NavMeshRoute *route, struct ContactPosition *target, s32 angle,
                           s32 dist)
 {
-    struct ContactPosition d;
-    s32 a, diff;
+    struct ContactPosition toWaypoint;
+    s32 waypointAngle, diff;
 
     NavMesh_UpdateProbe(route, target);
     route->status &= ~NAV_ROUTE_CHANGED;
-    NavSteering_Subtract(&d, &route->waypoint, target);
-    a = Math_Atan2(d.x, d.z);
-    diff = (a - angle) & NAV_ANGLE_MASK;
+    NavSteering_Subtract(&toWaypoint, &route->waypoint, target);
+    waypointAngle = Math_Atan2(toWaypoint.x, toWaypoint.z);
+    diff = (waypointAngle - angle) & NAV_ANGLE_MASK;
     if ((u32)(diff - NAV_AHEAD_ANGLE) <= NAV_FULL_TURN - 2 * NAV_AHEAD_ANGLE) {
-        a = (a + NAV_EIGHTH_TURN) & NAV_CARDINAL_MASK;
+        waypointAngle = (waypointAngle + NAV_EIGHTH_TURN) & NAV_CARDINAL_MASK;
         route->status |= NAV_ROUTE_CHANGED;
-        return a;
+        return waypointAngle;
     }
     if (Actor_MoveAlongAngle(target, angle, dist) == 0) {
         if (diff < NAV_QUARTER_TURN)
-            a = (a + NAV_QUARTER_TURN) & NAV_CARDINAL_MASK;
+            waypointAngle = (waypointAngle + NAV_QUARTER_TURN) & NAV_CARDINAL_MASK;
         else
-            a &= NAV_CARDINAL_MASK;
+            waypointAngle &= NAV_CARDINAL_MASK;
         route->status |= NAV_ROUTE_CHANGED;
-        return a;
+        return waypointAngle;
     }
     return angle;
 }
@@ -450,26 +451,26 @@ s32 NavMesh_SteerCardinal(struct NavMeshRoute *route, struct ContactPosition *ta
 s32 NavMesh_SteerOctant(struct NavMeshRoute *route, struct ContactPosition *target, s32 angle,
                         s32 dist)
 {
-    struct ContactPosition d;
-    s32 a, diff;
+    struct ContactPosition toWaypoint;
+    s32 waypointAngle, diff;
 
     NavMesh_UpdateProbe(route, target);
     route->status &= ~NAV_ROUTE_CHANGED;
-    NavSteering_Subtract(&d, &route->waypoint, target);
-    a = Math_Atan2(d.x, d.z);
-    diff = (a - angle) & NAV_ANGLE_MASK;
+    NavSteering_Subtract(&toWaypoint, &route->waypoint, target);
+    waypointAngle = Math_Atan2(toWaypoint.x, toWaypoint.z);
+    diff = (waypointAngle - angle) & NAV_ANGLE_MASK;
     if ((u32)(diff - NAV_OCTANT_AHEAD_ANGLE) <= NAV_FULL_TURN - 2 * NAV_OCTANT_AHEAD_ANGLE) {
-        a = (a + NAV_SIXTEENTH_TURN) & NAV_OCTANT_MASK;
+        waypointAngle = (waypointAngle + NAV_SIXTEENTH_TURN) & NAV_OCTANT_MASK;
         route->status |= NAV_ROUTE_CHANGED;
-        return a;
+        return waypointAngle;
     }
     if (Actor_MoveAlongAngle(target, angle, dist) == 0) {
         if (diff < NAV_EIGHTH_TURN)
-            a = (a + NAV_EIGHTH_TURN) & NAV_OCTANT_MASK;
+            waypointAngle = (waypointAngle + NAV_EIGHTH_TURN) & NAV_OCTANT_MASK;
         else
-            a &= NAV_OCTANT_MASK;
+            waypointAngle &= NAV_OCTANT_MASK;
         route->status |= NAV_ROUTE_CHANGED;
-        return a;
+        return waypointAngle;
     }
     return angle;
 }

@@ -102,11 +102,11 @@ void Actor_UpdateCollisionAndEffectTimers(struct PooledActor *actor)
     }
     if (!actor->reaction) {
         if (PooledActor_TestFlags(actor, 8))
-            ContactCollider_ClearFlags(&actor->bodyCollider, 4);
+            ContactCollider_ClearFlags(&actor->bodyCollider, CONTACT_COLLIDER_DISABLED);
         else
-            ContactCollider_SetFlags(&actor->bodyCollider, 4);
+            ContactCollider_SetFlags(&actor->bodyCollider, CONTACT_COLLIDER_DISABLED);
     } else {
-        ContactCollider_SetFlags(&actor->bodyCollider, 4);
+        ContactCollider_SetFlags(&actor->bodyCollider, CONTACT_COLLIDER_DISABLED);
         actor->reaction--;
     }
     if (actor->effectTimer) {

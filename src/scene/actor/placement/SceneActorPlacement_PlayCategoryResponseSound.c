@@ -14,46 +14,46 @@ void SceneActorPlacement_PlayCategoryResponseSound(struct ChaseActor *argument)
         }
     }
     switch (actor->category) {
-        case 4:
+        case MONSTER_CATEGORY_GHOUL:
             Sound_PlaySong(212);
             break;
-        case 1:
+        case MONSTER_CATEGORY_MUMMY:
             Sound_PlaySong(253);
             break;
-        case 3:
+        case MONSTER_CATEGORY_GOLEM:
             SceneActorPlacement_PlayVariantEventSound(actor, 1);
             break;
-        case 2:
+        case MONSTER_CATEGORY_SPIDER:
             Sound_PlaySong(274);
             break;
-        case 9:
+        case MONSTER_CATEGORY_TENTACLE:
             Sound_PlaySong(412);
             break;
-        case 18:
+        case MONSTER_CATEGORY_BAT:
             Sound_PlaySong(264);
             break;
-        case 22:
+        case MONSTER_CATEGORY_SLIME:
             Sound_PlaySong(959);
             break;
-        case 5:
-        case 6:
-        case 7:
-        case 10:
+        case MONSTER_CATEGORY_SKELETON:
+        case MONSTER_CATEGORY_SKELETON_GUARD:
+        case MONSTER_CATEGORY_SKELETON_ARMED:
+        case MONSTER_CATEGORY_MIMIC:
         case 11:
-        case 12:
-        case 13:
-        case 14:
-        case 17:
-        case 20:
-        case 21:
-        case 23:
-        case 24:
+        case MONSTER_CATEGORY_AXE:
+        case MONSTER_CATEGORY_AXE_VARIANT:
+        case MONSTER_CATEGORY_OCTOPUS:
+        case MONSTER_CATEGORY_LUN:
+        case MONSTER_CATEGORY_BEE:
+        case MONSTER_CATEGORY_DOG:
+        case MONSTER_CATEGORY_GHOST:
+        case MONSTER_CATEGORY_IVY:
             Sound_PlaySong(318);
             break;
-        case 19:
+        case MONSTER_CATEGORY_CROW:
             Sound_PlaySong(265);
             break;
-        case 25:
+        case MONSTER_CATEGORY_VORN:
             Sound_PlaySong(459);
             break;
     }

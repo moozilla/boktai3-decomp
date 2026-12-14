@@ -25,9 +25,9 @@ Without concessions: **99.979%**. With concessions (register pins, asm barriers 
 | `literal-param` | 2,845 (+209 excused) |
 | `selector-param` | 59 |
 | `store-helper` | 155 |
-| `field-address` | 195 |
+| `field-address` | 193 |
 | `single-use-predicate` | 196 |
-| total | 5,016 |
+| total | 5,014 |
 
 Steering debt (parked constant uses and unresolved inline constant arguments): **4,386**.
 

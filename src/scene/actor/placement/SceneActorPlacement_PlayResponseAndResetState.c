@@ -21,25 +21,25 @@ s32 SceneActorPlacement_PlayResponseAndResetState(struct RoomActor *s)
 {
     u32 flags = MaskFlags(&s->motionFlags, 0xFFFFFEFF);
     switch (s->category) {
-        case 0x12:
+        case MONSTER_CATEGORY_BAT:
             if (s->reactionSoundVariant)
                 Sound_PlaySong(0x108);
             else
                 Sound_PlaySong(0x211);
             break;
-        case 0x13:
+        case MONSTER_CATEGORY_CROW:
             if (s->reactionSoundVariant)
                 Sound_PlaySong(0x109);
             else
                 Sound_PlaySong(0x211);
             break;
-        case 0x14:
+        case MONSTER_CATEGORY_BEE:
             if (s->reactionSoundVariant)
                 Sound_PlaySong(0x13E);
             else
                 Sound_PlaySong(0x211);
             break;
-        case 0x17:
+        case MONSTER_CATEGORY_GHOST:
             if (!s->reactionSoundVariant) {
                 Sound_PlaySong(0x211);
             } else if ((u8)TestFlags(flags, 8)) {

@@ -72,7 +72,7 @@ void SceneActorReaction_BeginHiddenDefeat(struct ChaseActor *actor)
         case 25:
             Sound_PlaySong(459);
             break;
-        case 10:
+        case MONSTER_CATEGORY_MIMIC:
             Sound_PlaySong(318);
             break;
         case 21:

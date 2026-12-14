@@ -188,11 +188,11 @@ Offsets are in `struct RoomActor`; confidence is how sure the name is, not the o
 |---|---|---|---|---|---|---|
 | `findScript` | 0x1F0 | u32 | script run when the actor finds its target (keyword `F`) | `X_Init`, `SceneActorScript_SetPropertiesFromScript` | `SceneActorBehavior_CallFindScript` from the alert reaction (`SceneActorChase_StartFindReaction`: Ghoul, Dog, Mummy, Golem; Vorn's `vonfind.c`; Skeleton rising; Slime) | high |
 | `dropScript` | 0x1F4 | u32 | item-drop script run on defeat over plain ground (keyword `I`; spawns pass proc 0x46D, a random drop) | `SceneActorScript_SetPropertiesFromScript` | `SceneActorBehavior_CallDropScript`, Dog, Vorn | high |
-| `defeatScript` | 0x1F8 | u32 | script run when the defeat sequence ends (keyword `D`) | `SceneActorScript_SetPropertiesFromScript` | `SceneActorReaction_BeginDefeatBurst`, `_BeginHiddenDefeat`, `SceneActorControl_CompleteScriptedResponse`, 10 classes | high |
+| `defeatScript` | 0x1F8 | u32 | script run when the defeat sequence ends (keyword `D`) | `SceneActorScript_SetPropertiesFromScript` | `SceneActorReaction_BeginDefeatBurst`, `_BeginHiddenDefeat`, `Bat_UpdateDefeatBlink`, 10 classes | high |
 | `scriptArguments[5]` | 0x1FC | s32 | arguments 3..5 of `defeatScript`/`dropScript` (keyword `G`) | `SceneActorScript_SetPropertiesFromScript` | the defeat and drop script calls | high |
 | `onLanding` | 0x240 | callback | called when the actor lands from the air | Slime, Centipede (others 0) | `SceneActorMovement_UpdateAirborne` | high |
 | `activePhaseCallbacks` | 0x280 | table | state 0's phase table | `SceneActorBehavior_InstallCallbackTables` | `SceneActorState_DispatchActivePhase` | high |
-| `actionCallbacks` | 0x284 | table | state 0 phase 0 leaves: route steps | the same; most classes (`sXActionHandlers`), `SceneActorControl_SetDefaultPreset` | `SceneActorState_DispatchActionOrYield` | high |
+| `actionCallbacks` | 0x284 | table | state 0 phase 0 leaves: route steps | the same; most classes (`sXActionHandlers`), `Bat_InstallActionCallbacks` | `SceneActorState_DispatchActionOrYield` | high |
 | `alertCallbacks` | 0x288 | table | state 0 phase 1 leaves: 0 reacts to a newly found target, 1 waits after losing it (was `alternateBehaviorCallbacks`) | classes (`sXAltBehaviorHandlers`) | `SceneActorState_DispatchAlertOrYield` | high |
 | `withdrawnPhaseCallbacks` | 0x290 | table | state 1's phase table | `InstallCallbackTables` | `SceneActorState_DispatchWithdrawnPhase` | high (state meaning medium) |
 | `withdrawnCallbacks` | 0x294 | table | state 1 phase 0 leaves: wait to return, count, hide offscreen | `InstallCallbackTables`; Spider, Octopus, Ivy | `SceneActorState_DispatchWithdrawnStep` | high (state meaning medium) |
@@ -204,7 +204,7 @@ Offsets are in `struct RoomActor`; confidence is how sure the name is, not the o
 | `behavior` | 0x2AA | u8 | index into the phase's behavior table | the SetState helpers, `SceneActorChase_SetBehavior` | the leaf dispatchers | high |
 | `stateTimer` | 0x2AC | u32 | frames in the current state | zeroed by the SetState helpers; counted up by each behavior step | behaviors' timeouts (`> 30`, `> 60`, ...) | high |
 | `stateEntered` | 0x2B1 | u8 | set by a state change, taken on the state's first frame | the SetState helpers | `SceneActorControl_TakeStateEntry`, every behavior step | high |
-| `controlEntered` | 0x2B2 | u8 | set when a control is installed, taken on its first frame | `SceneActorChase_SetControl`, `SceneActorBehavior_ActivatePendingControl` | controls (`SceneActorControl_UpdateFacingAnimation`, `_OnIdle`, ...) | high |
+| `controlEntered` | 0x2B2 | u8 | set when a control is installed, taken on its first frame | `SceneActorChase_SetControl`, `SceneActorBehavior_ActivatePendingControl` | controls (`Bat_UpdateFacingAnimation`, `_OnIdle`, ...) | high |
 | `animationDurationScale` | 0x2C2 | u16 | frame-duration scale, 0x40 normal, 0x20 twice as fast | route, recovery and chase code (0x40, 0x20, 0x40/3) | `SceneActorTurn_ApplyDuration` (`Anim_SetDurationScale`); Centipede's turn rate | high |
 | `controlFrame` | 0x2C8 | u16 | frames the current control has run; its frame argument | zeroed by every control install | `SceneActorControl_DispatchControl` | high |
 | `hitResultFlags` | 0x2E6 | u16 | nonzero while a hit resolves: the damage calculation's result (1 normal, 2 resisted, 4 effective, \| 8 from behind), or 1 for a hit that skipped it (was `field2E6`, then `hitCostFlags`) | `SceneActorReaction_HandleColliderContact`, `SceneActorBehavior_ApplyContactReaction`; cleared by the status update | `SceneActorReaction_ResolveDamage` (4: mode 4), the hit-sound code (4: no plain sound), Vorn and Golem (8: stagger) | high |
@@ -318,7 +318,8 @@ workers are idle, because it touches most gameplay files.
    view into its class. Still open:
    * Every class has a header now, but some views remain. Axe has six: AxeColliderBlock
      declares the colliders as arrays of two, and the trail views need types that only their
-     units define. Ivy has two, and Bat and Crow share two in `scene_actor_stored_motion.c`.
+     units define. Ivy has two. The Bat's flight code (`src/scene/actor/control/bat_flight.c` and the
+     `Bat_*.c` units beside it) reads `struct Bat` through `RoomActor.context`.
    * Views that do not fold as they are: `VornRetreatContext` and `MummyCheckpointContext`
      (they read a flags word through a bitfield), `GolemSlideContext` (it reads 0x680
      unsigned, `GolemBody` signed), `GolemCombatResetContext` (byte arrays over two

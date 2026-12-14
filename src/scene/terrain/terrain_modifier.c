@@ -7,12 +7,12 @@ void TerrainModifiers_ClearGlobal(void)
 
 u32 TerrainModifiers_AddToList(struct TerrainModifier *p)
 {
-    struct TerrainModifier *t;
+    struct TerrainModifier *head;
     p->previous = 0;
-    t = gTerrainModifierManager->head;
-    p->next = t;
-    if (t) {
-        t->previous = p;
+    head = gTerrainModifierManager->head;
+    p->next = head;
+    if (head) {
+        head->previous = p;
     }
     gTerrainModifierManager->head = p;
     return 0;
@@ -198,12 +198,12 @@ s32 TerrainModifierManager_Init(struct TerrainModifierManager *p, s32 unused)
     return 0;
 }
 
-void *TerrainModifierManager_Create(s32 a, s32 unused)
+void *TerrainModifierManager_Create(s32 ignored, s32 unused)
 {
     void *p = Task_Create(8, sizeof(struct TerrainModifierManager));
     if (p != 0) {
         Task_SetCallbacks(p, TerrainModifierManager_Update, TerrainModifierManager_Destroy);
-        if (TerrainModifierManager_Init(p, a) < 0) {
+        if (TerrainModifierManager_Init(p, ignored) < 0) {
             Task_Kill(p);
             return 0;
         }

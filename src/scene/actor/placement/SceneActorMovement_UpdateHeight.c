@@ -33,9 +33,9 @@ void SceneActorMovement_UpdateHeight(struct ChaseActor *actor)
         actor->base.body.position.y += actor->base.heightOffset;
     }
     if (actor->base.drawableKind == 0)
-        ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->position =
+        ((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->sprite.position =
             actor->base.body.position;
     else
-        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position =
+        ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.position =
             actor->base.body.position;
 }

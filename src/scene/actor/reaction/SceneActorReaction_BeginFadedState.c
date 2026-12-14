@@ -24,7 +24,7 @@ void SceneActorReaction_BeginFadedState(struct ChaseActor *actor)
         }
         {
             struct ContactCollider *collider = &actor->base.colliderA;
-            collider->flags |= 4;
+            collider->flags |= CONTACT_COLLIDER_DISABLED;
             collider->responseValue = 0;
         }
         ActorStatus_ClearDrawableFlags(actor, 1);

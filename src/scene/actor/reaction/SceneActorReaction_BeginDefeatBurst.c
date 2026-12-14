@@ -67,16 +67,16 @@ static inline void SpawnDefeatSparks(struct ChaseActor *actor, const struct Cont
 {
     SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 32, 4, height, kind,
                         priority);
-    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 64, 4, height,
-                        kind, priority);
-    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 94, 4, height,
-                        kind, priority);
-    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 128, 4, height,
-                        kind, priority);
-    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 196, 4, height,
-                        kind, priority);
-    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 240, 4, height,
-                        kind, priority);
+    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 64, 4, height, kind,
+                        priority);
+    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 94, 4, height, kind,
+                        priority);
+    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 128, 4, height, kind,
+                        priority);
+    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 196, 4, height, kind,
+                        priority);
+    SparkParticle_Spawn(&actor->base.body.position, NextSparkCount(), range, 240, 4, height, kind,
+                        priority);
 }
 
 void SceneActorReaction_BeginDefeatBurst(struct ChaseActor *actor)
@@ -95,7 +95,7 @@ void SceneActorReaction_BeginDefeatBurst(struct ChaseActor *actor)
     SceneActorReaction_ResetRouteControl(actor, &group->control);
     {
         struct ContactCollider *collider = &actor->base.colliderA;
-        collider->flags |= 4;
+        collider->flags |= CONTACT_COLLIDER_DISABLED;
         collider->responseValue = 0;
         actor->base.attachmentTimer = 0;
     }
@@ -117,12 +117,16 @@ void SceneActorReaction_BeginDefeatBurst(struct ChaseActor *actor)
     range.y = 60;
     range.z = 60;
     SpawnDefeatSparks(actor, &range, sparkHeight, sparkKind, sparkPriority);
-    if (actor->base.category == 4 || actor->base.category == 1 || actor->base.category == 5 ||
-        actor->base.category == 7 || actor->base.category == 6 || actor->base.category == 24 ||
-        actor->base.category == 25)
+    if (actor->base.category == MONSTER_CATEGORY_GHOUL ||
+        actor->base.category == MONSTER_CATEGORY_MUMMY ||
+        actor->base.category == MONSTER_CATEGORY_SKELETON ||
+        actor->base.category == MONSTER_CATEGORY_SKELETON_ARMED ||
+        actor->base.category == MONSTER_CATEGORY_SKELETON_GUARD ||
+        actor->base.category == MONSTER_CATEGORY_IVY ||
+        actor->base.category == MONSTER_CATEGORY_VORN)
         Sound_PlaySong(229);
     SceneActorPlacement_PlayCategoryEventSound(actor);
-    if (actor->base.category == 3)
+    if (actor->base.category == MONSTER_CATEGORY_GOLEM)
         ActorParticles_SpawnWideBurst(actor);
     script = actor->base.defeatScript;
     if (script) {

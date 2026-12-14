@@ -1,0 +1,31 @@
+#include "global.h"
+#include "player/player.h"
+#include "scene/motion/scene_actor_chase_shared.h"
+
+u32 Bat_TryNoticePlayer(struct ChaseActor *actor)
+{
+    struct SceneActorChaseTracking *tracking;
+    if (!SceneActorChase_TrackingFlags(&actor->base.tracking, 2))
+        return 0;
+    tracking = &actor->base.tracking;
+    {
+        s32 mask = ~2;
+        mask &= tracking->flags;
+        tracking->flags = mask;
+    }
+    if (abs(actor->base.body.position.y - gPlayers[0]->position.y) > 0x200 ||
+        actor->base.tracking.distance >= actor->base.tracking.limit)
+        return 0;
+    {
+        u32 mask = 0x80;
+        u16 *flags = &actor->base.reactionFlags;
+        mask |= *flags;
+        *flags = mask;
+    }
+    {
+        u32 mask = 0x10;
+        mask |= tracking->flags;
+        tracking->flags = mask;
+    }
+    return 1;
+}

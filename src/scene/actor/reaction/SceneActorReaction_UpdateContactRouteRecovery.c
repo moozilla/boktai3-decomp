@@ -26,7 +26,7 @@ void SceneActorReaction_UpdateContactRouteRecovery(struct ChaseActor *actor)
     if (prepared) {
         SceneActorReaction_ResetRouteControl(actor, &group->common.control);
         SceneActorAnimation_SelectDirectionFlagsVariant((void *)actor, 3, 1);
-        collider->flags |= 4;
+        collider->flags |= CONTACT_COLLIDER_DISABLED;
         collider->responseValue = 0;
         ActorStatus_ClearDrawableFlags(actor, 1);
         actor->base.attachmentTimer = 0;
@@ -50,7 +50,7 @@ void SceneActorReaction_UpdateContactRouteRecovery(struct ChaseActor *actor)
 
     SceneActorChase_SetBehaviorFlags(actor, 0x400000);
     SceneActorChase_ClearWordFlags(status, 4);
-    collider->flags &= ~4;
+    collider->flags &= ~CONTACT_COLLIDER_DISABLED;
     Chase_SnapToRoute(group->destination, (u8 *)&group->homeRoute);
     if (!Chase_TryRoute(actor, group->route, &actor->base.body.position, group->destination)) {
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0);

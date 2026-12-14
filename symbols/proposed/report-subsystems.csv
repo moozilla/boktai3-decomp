@@ -1,6 +1,6 @@
 addr,name,evidence
-08083F3C,SceneActorControl_ClearCollisionLatch,src/scene/actor/control/SceneActorControl_ClearCollisionLatch.c; provisional semantic name from reviewed full-extent C
-08083F5C,SceneActorControl_ReflectTerrainProbe,src/scene/actor/control/SceneActorControl_ReflectTerrainProbe.c; provisional semantic name from reviewed full-extent C
+08083F3C,Bat_ClearPursuit,src/scene/actor/control/Bat_ClearPursuit.c; provisional semantic name from reviewed full-extent C
+08083F5C,Bat_BounceOffTerrain,src/scene/actor/control/Bat_BounceOffTerrain.c; provisional semantic name from reviewed full-extent C
 08197DD0,TimePalette_SelectPhaseIndex,src/fn/sub_08197DD0.c; map phase3 to1 and phases0/4/5 to2; default0
 08197E0C,TimePalette_UpdateBlend,src/fn/sub_08197E0C.c; select phase sources and interpolate over64 ticks
 08197E74,TimePalette_InitializeBlend,src/fn/sub_08197E74.c; initialize three sources phase indices and update callback

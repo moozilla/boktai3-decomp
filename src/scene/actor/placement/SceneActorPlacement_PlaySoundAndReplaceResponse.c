@@ -15,7 +15,7 @@ s32 SceneActorPlacement_PlaySoundAndReplaceResponse(struct RoomActor *s)
     SetFlags(s, 0x20);
     SceneActorAttachment_ReplaceResponseSlot(s, 3, 0, s->category);
     ActorStatus_ClearTrackingFlags(&s->tracking, 8);
-    SceneActorChase_AndWordFlags(&s->statusFlags, ~0x1000000);
+    SceneActorChase_AndWordFlags(&s->statusFlags, ~ROOM_ACTOR_STATUS_INTERACTING);
     Sound_PlaySong(0x13e);
     return 1;
 }

@@ -5,9 +5,10 @@ static inline void ShakeDrawable(struct RoomActor *actor, s32 span)
 {
     struct ContactPosition *position;
     if (!actor->drawableKind)
-        position = &((struct SceneActorRegistrySequenceDrawable *)actor->drawable)->position;
+        position =
+            &((struct SceneActorAnimationSequenceDrawable *)actor->drawable)->sprite.position;
     else
-        position = &((struct SceneActorRegistryTileDrawable *)actor->drawable)->position;
+        position = &((struct SceneActorAnimationTileDrawable *)actor->drawable)->tile.position;
     position->x = (u16)position->x - span / 2 +
                   Mod(gRandomTable[gRandomIndex = (gRandomIndex + 1) & 1023], span);
     position->z = (u16)position->z - span / 2 +

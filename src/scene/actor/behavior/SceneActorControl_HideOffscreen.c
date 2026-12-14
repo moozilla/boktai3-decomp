@@ -16,10 +16,11 @@ void SceneActorControl_HideOffscreen(struct ChaseActor *actor)
     if (SceneActorControl_TakeStateEntry(actor)) {
         struct ContactPosition *position;
         if (actor->base.drawableKind == 0)
-            position =
-                &((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->position;
+            position = &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)
+                            ->sprite.position;
         else
-            position = &((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->position;
+            position =
+                &((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.position;
         position->y = 30000;
     }
     actor->base.body.position.x = 0;

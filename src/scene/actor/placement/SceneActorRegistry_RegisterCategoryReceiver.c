@@ -11,9 +11,12 @@ void SceneActorRegistry_RegisterCategoryReceiver(struct ChaseActor *actor)
 {
     u32 category = actor->base.category;
     u32 paused = IsScenePaused();
-    if (!paused &&
-        (category == 4 || category == 5 || category == 7 || category == 6 || category == 8 ||
-         category == 21 || category == 25 || category == 23 || category == 18)) {
+    if (!paused && (category == MONSTER_CATEGORY_GHOUL || category == MONSTER_CATEGORY_SKELETON ||
+                    category == MONSTER_CATEGORY_SKELETON_ARMED ||
+                    category == MONSTER_CATEGORY_SKELETON_GUARD ||
+                    category == MONSTER_CATEGORY_SKELETON_SCRIPTED ||
+                    category == MONSTER_CATEGORY_DOG || category == MONSTER_CATEGORY_VORN ||
+                    category == MONSTER_CATEGORY_GHOST || category == MONSTER_CATEGORY_BAT)) {
         SceneMessages_RegisterReceiver(actor->base.receiver, actor->base.body.id, 3);
         HalfwordFlags_Set(0x100, &actor->base.placementFlags);
     }

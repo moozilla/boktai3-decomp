@@ -97,10 +97,10 @@ static inline void ActorStatus_SetPalette(struct ChaseActor *actor, u32 idx)
 {
     if (actor->base.drawableKind == 0)
         AnimData_SelectPaletteBank(
-            ((struct SceneActorRegistrySequenceDrawable *)actor->base.drawable)->animation, idx);
+            &((struct SceneActorAnimationSequenceDrawable *)actor->base.drawable)->graphics, idx);
     else
-        ((struct SceneActorRegistryTileDrawable *)actor->base.drawable)->palette =
-            gPaletteBankData + (idx << 5);
+        ((struct SceneActorAnimationTileDrawable *)actor->base.drawable)->tile.palette =
+            (u16 *)(gPaletteBankData + (idx << 5));
 }
 
 static inline u8 ActorStatus_IsDown(void *object)

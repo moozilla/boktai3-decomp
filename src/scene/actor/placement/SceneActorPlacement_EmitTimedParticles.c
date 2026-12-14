@@ -65,14 +65,14 @@ void SceneActorPlacement_EmitTimedParticles(struct RoomActor *actor)
         return;
     Memory_Clear(&offset, 8);
     switch (actor->category) {
-        case 2:
+        case MONSTER_CATEGORY_SPIDER:
             offset.y = 0;
             if (!actor->paletteOffset)
                 EmitBurst(actor, &offset, 9, angle);
             else
                 EmitBurst(actor, &offset, 10, angle);
             break;
-        case 14:
+        case MONSTER_CATEGORY_OCTOPUS:
             offset.y = 40;
             EmitBurst(actor, &offset, 11, angle);
             break;

@@ -13,7 +13,7 @@ void SceneActorBehavior_PlayReactionSound(struct RoomActor *actor)
         case 1:
             Sound_PlaySong(0xfd);
             break;
-        case 3:
+        case MONSTER_CATEGORY_GOLEM:
             switch (actor->paletteOffset) {
                 case 0:
                 case 1:
@@ -23,10 +23,10 @@ void SceneActorBehavior_PlayReactionSound(struct RoomActor *actor)
                     break;
             }
             break;
-        case 0xe:
+        case MONSTER_CATEGORY_OCTOPUS:
             Sound_PlaySong(0x1dc);
             break;
-        case 0x19:
+        case MONSTER_CATEGORY_VORN:
             Sound_PlaySong(0x1cb);
             break;
     }

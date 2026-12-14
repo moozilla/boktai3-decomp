@@ -26,11 +26,11 @@ void TerrainOverlay_AddActor(struct TerrainOverlay *overlay, u16 id)
     }
 }
 
-void TerrainOverlay_RemoveActor(struct TerrainOverlay *s, u16 id)
+void TerrainOverlay_RemoveActor(struct TerrainOverlay *overlay, u16 id)
 {
-    struct TerrainOverlayEntry *e = s->entries;
+    struct TerrainOverlayEntry *e = overlay->entries;
     s32 i;
-    for (i = 0; i < s->actorCount; e++, i++) {
+    for (i = 0; i < overlay->actorCount; e++, i++) {
         if (e->id == id) {
             e->used = 0;
             e->actor = 0;
@@ -280,9 +280,9 @@ s32 TerrainOverlay_Initialize(struct TerrainOverlay *p, u32 id, u32 resource)
     if (!result)
         return -1;
     for (i = 0; i < p->drawableCount; i++) {
-        struct DisplaySequenceSprite *d = &p->drawables[i];
-        Sprite_InitUnlinked(d, p->model, 1);
-        d->attributes |= 0x400;
+        struct DisplaySequenceSprite *sprite = &p->drawables[i];
+        Sprite_InitUnlinked(sprite, p->model, 1);
+        sprite->attributes |= 0x400;
     }
     Video_SetBlendControl(2, 12, 44);
     Video_SetBlendAlpha(0, 16);

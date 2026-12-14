@@ -15,19 +15,19 @@ void Memory_Clear(void *, u32);
 
 void SceneActorRegistry_SetObjectContext(void *, void *, s32, s32);
 
-void SceneActorControl_SetDefaultProfile(void *);
+void Bat_InitProfile(void *);
 
 void Bat_OnUpdate(void);
 
-void SceneActorControl_GetTravelProfile(void);
+void Bat_GetFlightSpeed(void);
 
-void SceneActorControl_UpdateFacingAnimation(void);
+void Bat_UpdateFacingAnimation(void);
 
-void SceneActorControl_ResetDirectionalAnimation(void);
+void Bat_ResetDirectionalAnimation(void);
 
-void SceneActorControl_ConvergeSavedMotion(void);
+void Bat_UpdateStagger(void);
 
-void SceneActorControl_CompleteScriptedResponse(void);
+void Bat_UpdateDefeatBlink(void);
 
 void SceneActorReaction_OnEnemyDefault(void);
 
@@ -37,21 +37,21 @@ void SceneActorPlacement_PlayResponseAndResetState(void);
 
 void SceneActorReaction_SinkAndRemove(void);
 
-void SceneActorControl_RestoreMotion(void);
+void Bat_ResetToHome(void);
 
-void SceneActorControl_SetCollisionResponse(void);
+void Bat_WakeFromRoost(void);
 
-void SceneActorControl_TryActivateProximityResponse(void);
+void Bat_TryNoticePlayer(void);
 
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 
-void SceneActorControl_BindPrimaryPlayer(void);
+void Bat_Update(void);
 
 void Bat_Destroy(void *);
 
 void AnimData_SelectPaletteBank(void *, s32);
 
-void SceneActorControl_InitContactColliders(void *);
+void Bat_InitColliders(void *);
 
 void SceneActorPlacement_HideActor(void *, s32);
 
@@ -61,13 +61,13 @@ void Anim_Step(void *, void *);
 
 void SceneActorBehavior_InstallCallbackTables(void *);
 
-void SceneActorControl_SetDefaultPreset(void *);
+void Bat_InstallActionCallbacks(void *);
 
-void SceneActorControl_SetApproachCallbacks(void *);
+void Bat_InstallFlightBehaviors(void *);
 
-void SceneActorControl_SetStoredMotionCallbacks(void *);
+void Bat_InstallScriptedCallbacks(void *);
 
-void SceneActorControl_RestartPositionCurve(void *);
+void Bat_RestartFlight(void *);
 
 void ActorShadow_Disable(void *);
 
@@ -82,8 +82,8 @@ void SceneActorPlacement_ShowActor(struct ChaseActor *, s32);
 void SceneActorPlacement_ResumeResetControl(struct RoomActor *);
 void SceneActorScript_ApplyRouteStartCommand(struct ChaseActor *, const u16 *);
 void SceneActorScript_ApplyTargetResetCommand(struct ChaseActor *, const u8 *);
-void SceneActorControl_ConsumeLiftFlag(struct ChaseActor *);
-void SceneActorControl_RequestVisibility(struct ChaseActor *, const u16 *);
+void Bat_LeaveRoost(struct ChaseActor *);
+void Bat_OnVisibilityCommand(struct ChaseActor *, const u16 *);
 static void (*sBatScriptCommands[])() = {
     SceneActorControl_RestoreInactiveDefaults,
     SceneActorPlacement_HideActor,
@@ -91,8 +91,8 @@ static void (*sBatScriptCommands[])() = {
     SceneActorPlacement_ResumeResetControl,
     SceneActorScript_ApplyRouteStartCommand,
     SceneActorScript_ApplyTargetResetCommand,
-    SceneActorControl_ConsumeLiftFlag,
-    SceneActorControl_RequestVisibility,
+    Bat_LeaveRoost,
+    Bat_OnVisibilityCommand,
 };
 
 extern SceneActorCommandHandler gMonsterBaseScriptCommands[];
@@ -200,17 +200,17 @@ static inline void MonsterInit_InstallPrimary(struct ChaseActor *actor, void *cb
 static inline void Bat_InstallCompletionCallbacks(struct ChaseActor *actor)
 {
     actor->base.onMessage = SceneActorScript_OnCommand;
-    actor->base.update = (SceneActorResultCallback)SceneActorControl_BindPrimaryPlayer;
+    actor->base.update = (SceneActorResultCallback)Bat_Update;
     actor->base.destroy = (SceneActorResultCallback)Bat_Destroy;
 }
 
 static inline void MonsterInit_InstallBatRoutes(struct ChaseActor *actor)
 {
     MonsterInit_WriteCommandTable(&actor->base.commandTable.handlers, sBatScriptCommands);
-    actor->base.routeReset = SceneActorControl_RestoreMotion;
-    actor->base.reactionGate = SceneActorControl_SetCollisionResponse;
+    actor->base.routeReset = Bat_ResetToHome;
+    actor->base.reactionGate = Bat_WakeFromRoost;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque,
-                              SceneActorControl_TryActivateProximityResponse);
+                              Bat_TryNoticePlayer);
 }
 
 s32 Bat_Init(void *object)
@@ -221,10 +221,10 @@ s32 Bat_Init(void *object)
     u32 flag;
     s32 groundHeight;
     s32 offset;
-    bat->flags3D4 = 0;
+    bat->flags = 0;
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 0);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_BAT);
-    SceneActorControl_SetDefaultProfile(actor);
+    Bat_InitProfile(actor);
     if (actor->base.drawableKind == 0) {
         u8 *heap;
         actor->base.drawable = Heap_Alloc(0x5C);
@@ -249,11 +249,11 @@ s32 Bat_Init(void *object)
     }
     MonsterInit_InitializeBody(actor);
     if (Script_SeekToKeyword(0x67)) {
-        bat->parameter3DA = MonsterInit_ReadByte(0);
-        bat->parameter3DC = MonsterInit_ReadByte(0);
+        bat->attackInterval = MonsterInit_ReadByte(0);
+        bat->maxElapsed = MonsterInit_ReadByte(0);
     } else {
-        bat->parameter3DA = 0x3C;
-        bat->parameter3DC = 3;
+        bat->attackInterval = 0x3C;
+        bat->maxElapsed = 3;
     }
     if (Script_GetKeywordValue(0x45, 0) == 0)
         actor->base.body.direction = 0;
@@ -277,16 +277,16 @@ s32 Bat_Init(void *object)
         actor->base.heightOffset = offset;
         bat->height = offset;
         actor->base.body.position.y = actor->base.groundHeight;
-        bat->field3DE = actor->base.groundHeight;
-        bat->field3EA = actor->base.groundHeight;
+        bat->roostGround = actor->base.groundHeight;
+        bat->previousGround = actor->base.groundHeight;
     }
     MonsterInit_ReadBatPalette(actor, 0x2D2, 0x192);
 
-    SceneActorControl_InitContactColliders(actor);
+    Bat_InitColliders(actor);
     MonsterInit_InstallPrimary(
-        actor, Bat_OnUpdate, SceneActorControl_GetTravelProfile, 0,
-        SceneActorControl_UpdateFacingAnimation, SceneActorControl_ResetDirectionalAnimation, 0,
-        SceneActorControl_ConvergeSavedMotion, SceneActorControl_CompleteScriptedResponse,
+        actor, Bat_OnUpdate, Bat_GetFlightSpeed, 0,
+        Bat_UpdateFacingAnimation, Bat_ResetDirectionalAnimation, 0,
+        Bat_UpdateStagger, Bat_UpdateDefeatBlink,
         SceneActorReaction_OnEnemyDefault, 0, SceneActorReaction_ResolveDamage,
         SceneActorPlacement_PlayResponseAndResetState);
     MonsterInit_InstallBatRoutes(actor);
@@ -315,15 +315,15 @@ s32 Bat_Init(void *object)
         Anim_Step(actor->base.drawable + 0x20, actor->base.drawable);
     MonsterInit_InitializeReceiver(actor);
     SceneActorBehavior_InstallCallbackTables(actor);
-    SceneActorControl_SetDefaultPreset(actor);
-    SceneActorControl_SetApproachCallbacks(actor);
-    SceneActorControl_SetStoredMotionCallbacks(actor);
+    Bat_InstallActionCallbacks(actor);
+    Bat_InstallFlightBehaviors(actor);
+    Bat_InstallScriptedCallbacks(actor);
     actor->base.bounceTenths = 2;
     MonsterInit_Drawable(actor)[7] = 1;
     if (Script_GetKeywordValue(0x54, 0) == 0) {
-        SceneActorControl_RestartPositionCurve(actor);
+        Bat_RestartFlight(actor);
     } else {
-        bat->flags3D4 |= 2;
+        bat->flags |= BAT_FLAG_ROOSTING;
         ActorShadow_Disable(actor->base.shadow);
     }
     MonsterInit_SaveControl(MonsterInit_SavedControlOf(actor), actor);
