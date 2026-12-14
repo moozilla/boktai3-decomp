@@ -83,7 +83,7 @@ void StoryCharacter_UpdateEightWayBurst(u32 context, struct SceneActor *p, s32 t
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
-        animation = Burst_SelectAnimation(p->variant, 8);
+        animation = Burst_SelectAnimation(p->kind, 8);
 
         Actor_PlayAnimationEntry(p, animation, 2, 0, 4);
         p->animationPhase = 0;
@@ -115,7 +115,7 @@ void StoryCharacter_UpdateEightWayBurst(u32 context, struct SceneActor *p, s32 t
     if (DisplayAnimation_TestFinished(&p->drawable.common)) {
         switch (p->animationPhase) {
             case 0:
-                animation = Burst_SelectAnimation(p->variant, 6);
+                animation = Burst_SelectAnimation(p->kind, 6);
 
                 Actor_PlayAnimationEntry(p, animation, 2, 0, 4);
                 p->animationPhase++;

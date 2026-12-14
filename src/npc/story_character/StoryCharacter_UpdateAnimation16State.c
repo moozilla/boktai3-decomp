@@ -1,25 +1,6 @@
 #include "scene/motion/scene_actor_terrain.h"
 #include "scene/motion/scene_actor_chase_types.h"
-#include "npc/story_character/npc_tag_layout.h"
-struct Npc {
-    u8 pad0[1];
-    u8 kind;
-    u8 pad2[5];
-    u8 done, changed, entered;
-    u8 padA[4];
-    u16 flags;
-    u32 timer;
-    u8 pad14[4];
-    u8 phase;
-    u8 pad19[2];
-    u8 angle;
-    u8 pad1C[4];
-    struct NpcTag tag;
-    u8 pad24[0x68 - 0x24];
-    struct ContactPosition pos, vel;
-    u8 pad78[0x208 - 0x78];
-    u32 speed;
-};
+#include "npc/manager/scene_actor_lifecycle.h"
 
 static inline s32 GetGroundHeight(const struct ContactPosition *pos)
 {
@@ -42,15 +23,15 @@ static inline s32 GetGroundHeight(const struct ContactPosition *pos)
     return height;
 }
 
-void StoryCharacter_UpdateAnimation16State(void *context, struct Npc *p)
+void StoryCharacter_UpdateAnimation16State(void *context, struct SceneActor *p)
 {
     s32 height;
     u32 r;
     u16 mask;
 
-    if (p->entered) {
-        p->entered = 0;
-        p->done = 0;
+    if (p->animationEntered) {
+        p->animationEntered = 0;
+        p->finished = 0;
         switch (p->kind) {
             case 27:
                 r = 0x10;
@@ -93,11 +74,11 @@ void StoryCharacter_UpdateAnimation16State(void *context, struct Npc *p)
         p->flags |= mask;
     }
 
-    height = GetGroundHeight(&p->pos);
-    if (p->pos.y <= height) {
-        p->pos.y = height;
-        p->done = 1;
+    height = GetGroundHeight(&p->body.position);
+    if (p->body.position.y <= height) {
+        p->body.position.y = height;
+        p->finished = 1;
     } else {
-        p->vel.y = -p->speed;
+        p->body.motion.y = -p->speed;
     }
 }

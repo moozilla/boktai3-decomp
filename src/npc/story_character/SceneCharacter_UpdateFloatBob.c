@@ -8,13 +8,13 @@ extern s16 gSineTable[];
 
 void SceneCharacter_UpdateFloatBob(void *context, struct SceneActor *actor)
 {
-    if (((struct SceneCharacterEffects *)actor->unknown20)->tag == 1) {
+    if (actor->work.effects.tag == 1) {
         SceneActor_SetFlags(actor, 0x400);
         ((struct ContactPosition *)actor->drawable.sequence.position)->y +=
             0x80 + (Math_ShiftTowardZero(gSineTable[(actor->stateFrame << 2) & 0xff] << 4, 12));
-        if (actor->variant == 0x1d && actor->state == 1) {
+        if (actor->kind == 0x1d && actor->state == 1) {
             u32 animation;
-            switch (actor->variant) {
+            switch (actor->kind) {
                 case 0x1d:
                     animation = 0xb;
                     break;

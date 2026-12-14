@@ -27,13 +27,13 @@ static void (*sStoryCharacterStateEntries[])() = {
     NULL,
 };
 
-s32 StoryCharacter_EnterPendingState(struct SceneNpc *npc)
+s32 StoryCharacter_EnterPendingState(struct SceneActor *npc)
 {
     s32 result;
-    if (npc->nextState >= 1 && npc->nextState <= 14) {
-        void (*callback)(void) = sStoryCharacterStateEntries[npc->nextState];
-        npc->prevState = npc->nextState;
-        npc->stateCallback = callback;
+    if (npc->requestedMotion >= 1 && npc->requestedMotion <= 14) {
+        void (*callback)(void) = sStoryCharacterStateEntries[npc->requestedMotion];
+        npc->motion = npc->requestedMotion;
+        npc->motionCallback = callback;
         npc->stateFrame = 0;
         npc->animationEntered = 1;
         npc->animationPhase = 0;

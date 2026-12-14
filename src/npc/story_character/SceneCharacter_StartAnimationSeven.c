@@ -5,7 +5,7 @@ void SceneCharacter_StartAnimationSeven(void *unused, struct SceneActor *p)
         int r;
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
+        switch (p->kind) {
             case 15:
                 r = 7;
                 break;

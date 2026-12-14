@@ -16,7 +16,7 @@ void StoryCharacter_UpdateAnimation13State(u32 a, struct SceneActor *p)
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
+        switch (p->kind) {
             case 27:
                 r = 13;
                 break;
@@ -52,15 +52,15 @@ void StoryCharacter_UpdateAnimation13State(u32 a, struct SceneActor *p)
         Actor_PlayAnimationEntry(p, r, 1, 1, 4);
     }
 
-    if (p->distance == 0) {
+    if (p->speed == 0) {
         p->finished = 1;
         return;
     }
     vel = &p->body.motion;
-    angle = p->direction;
-    spd = p->distance;
+    angle = p->targetAngle;
+    spd = p->speed;
     vel->x = shift12(spd * gSineTable[(angle + 0x40) & 0xff]);
     vel->y = 0;
     vel->z = shift12(spd * gSineTable[angle]);
-    p->distance = (u32)p->distance * 3 / 4;
+    p->speed = (u32)p->speed * 3 / 4;
 }

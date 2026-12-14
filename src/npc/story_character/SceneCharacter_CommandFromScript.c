@@ -11,21 +11,12 @@ struct PackedVec {
 s32 SceneCharacter_GetModelId(s32);
 s32 SceneCharacter_GetPaletteIndex(s32);
 s32 SceneCharacter_GetResourceVariant(s32);
-struct SceneNpc *Actor_Allocate(s32 name, s32 variant);
-struct SceneNpc *Actor_FindById(void *manager, s32 name);
-s32 Actor_InitMotion(struct SceneNpc *, s32 name, struct PackedVec *, s32 angle);
-s32 Actor_InitDrawable(struct SceneNpc *, s32 kind, s32 a, s32 b, s32 c);
-void Actor_SetDefaultPaletteBank(struct SceneNpc *, s32);
-void Actor_InitShadow(struct SceneNpc *, u32, s32, s32, s32);
-void SceneCharacter_RegisterMessageReceiver(struct SceneNpc *, s32);
-void Actor_InitResources(void *, struct SceneNpc *, s32, s32);
-void Actor_LinkToManager(void *, struct SceneNpc *);
-void Actor_InitBehaviorFromScript(void *, struct SceneNpc *);
+void SceneCharacter_RegisterMessageReceiver(struct SceneActor *, s32);
+void Actor_InitBehaviorFromScript(void *, struct SceneActor *);
 void DisplayAnimation_SetFlags(void *, u32);
-void Actor_DisableShadow(struct SceneNpc *);
-u8 SceneCharacter_GetPathNodeState(struct SceneNpc *);
+u8 SceneCharacter_GetPathNodeState(struct SceneActor *);
 u32 ParticlePool_Create(void);
-void SceneNpc_SetKindMotionVector(struct SceneNpc *, s32);
+void SceneNpc_SetKindMotionVector(struct SceneActor *, s32);
 void SceneCharacter_OnStateChange(void);
 void SceneNpc_UpdateCommands(void);
 void SceneCharacter_OnCommandUpdate(void);
@@ -48,7 +39,7 @@ s32 SceneCharacter_CommandFromScript(void)
 {
     s32 tag = 0;
     s32 sound = 0x34;
-    struct SceneNpc *npc;
+    struct SceneActor *npc;
     struct SceneActorBody *body;
     s32 speed;
     if (!gSceneActorListManager ||
@@ -59,7 +50,7 @@ s32 SceneCharacter_CommandFromScript(void)
         sound = Script_GetValue();
     }
     if (npc->kind == 0x1D) {
-        struct SceneCharacterEffects *x = &npc->effects;
+        struct SceneCharacterEffects *x = &npc->work.effects;
         x->fadeCounter = 0;
         x->fadeMode = tag;
         x->bankB = 0x34;
@@ -79,34 +70,34 @@ s32 SceneCharacter_CommandFromScript(void)
     }
     switch (Script_GetKeywordValue('i', 0)) {
         case 0:
-            SceneNpc_SetCommandState(npc, 1);
-            SceneNpc_EnterUpdate(npc, Actor_OnIdleUpdate, 2);
+            SceneCharacter_SetCommandState(npc, 1);
+            SceneCharacter_StartMotion(npc, Actor_OnIdleUpdate, 2);
             break;
         case 1:
-            SceneNpc_SetCommandState(npc, 0);
-            SceneNpc_EnterUpdate(npc, Actor_OnHiddenIdleUpdate, 1);
-            DisplayAnimation_SetFlags(&npc->display.kind, 1);
+            SceneCharacter_SetCommandState(npc, 0);
+            SceneCharacter_StartMotion(npc, Actor_OnHiddenIdleUpdate, 1);
+            DisplayAnimation_SetFlags(&npc->drawable.common.kind, 1);
             Actor_DisableShadow(npc);
             break;
         case 2:
             npc->controlled = 1;
             if (npc->routeId >= 0) {
-                SceneNpc_SetCommandState(npc, SceneCharacter_GetPathNodeState(npc));
-                SceneNpc_EnterUpdate(npc, Actor_OnIdleUpdate, 2);
+                SceneCharacter_SetCommandState(npc, SceneCharacter_GetPathNodeState(npc));
+                SceneCharacter_StartMotion(npc, Actor_OnIdleUpdate, 2);
             } else {
-                SceneNpc_SetCommandState(npc, 6);
-                SceneNpc_EnterUpdate(npc, Actor_OnConfiguredAnimationUpdate, 7);
+                SceneCharacter_SetCommandState(npc, 6);
+                SceneCharacter_StartMotion(npc, Actor_OnConfiguredAnimationUpdate, 7);
             }
             /* No break: the original falls into case 4, which overwrites the state just
              * chosen (see docs/BUGS.md; SceneCharacter_PlaceFromScript breaks here). */
         case 4:
-            SceneNpc_SetCommandState(npc, 6);
-            SceneNpc_EnterUpdate(npc, Actor_OnConfiguredAnimationUpdate, 7);
+            SceneCharacter_SetCommandState(npc, 6);
+            SceneCharacter_StartMotion(npc, Actor_OnConfiguredAnimationUpdate, 7);
             break;
         case 6:
             if (npc->kind == 0x1D) {
                 struct SceneActorBody *body;
-                npc->effects.tag = 1;
+                npc->work.effects.tag = 1;
                 body = &npc->body;
                 {
                     s32 speed = 0x210;
@@ -114,21 +105,21 @@ s32 SceneCharacter_CommandFromScript(void)
                     body->positionOffset.y = speed;
                     body->positionOffset.z = 0;
                 }
-                SceneNpc_SetCommandState(npc, 0x62);
-                SceneNpc_EnterUpdate(npc, StoryCharacter_UpdateTargetTurn, 0x5E);
+                SceneCharacter_SetCommandState(npc, 0x62);
+                SceneCharacter_StartMotion(npc, StoryCharacter_UpdateTargetTurn, 0x5E);
             } else {
-                SceneNpc_SetCommandState(npc, 6);
-                SceneNpc_EnterUpdate(npc, Actor_OnConfiguredAnimationUpdate, 7);
+                SceneCharacter_SetCommandState(npc, 6);
+                SceneCharacter_StartMotion(npc, Actor_OnConfiguredAnimationUpdate, 7);
             }
             break;
         case 5:
-            SceneNpc_SetCommandState(npc, 0x12);
-            SceneNpc_EnterUpdate(npc, StoryCharacter_SimpleStep, 0xF);
+            SceneCharacter_SetCommandState(npc, 0x12);
+            SceneCharacter_StartMotion(npc, StoryCharacter_SimpleStep, 0xF);
             break;
         case 7:
             if (npc->kind == 0x1D) {
                 struct SceneActorBody *body;
-                npc->effects.tag = 1;
+                npc->work.effects.tag = 1;
                 body = &npc->body;
                 {
                     s32 speed = 0x210;
@@ -136,20 +127,20 @@ s32 SceneCharacter_CommandFromScript(void)
                     body->positionOffset.y = speed;
                     body->positionOffset.z = 0;
                 }
-                SceneNpc_SetCommandState(npc, 0x61);
-                SceneNpc_EnterUpdate(npc, StoryCharacter_StartAnimStep, 0x5D);
+                SceneCharacter_SetCommandState(npc, 0x61);
+                SceneCharacter_StartMotion(npc, StoryCharacter_StartAnimStep, 0x5D);
             } else {
-                SceneNpc_SetCommandState(npc, 0x12);
-                SceneNpc_EnterUpdate(npc, StoryCharacter_SimpleStep, 0xF);
+                SceneCharacter_SetCommandState(npc, 0x12);
+                SceneCharacter_StartMotion(npc, StoryCharacter_SimpleStep, 0xF);
             }
             break;
         case 8:
             if (npc->kind == 5) {
-                SceneNpc_SetCommandState(npc, 0x2A);
-                SceneNpc_EnterUpdate(npc, StoryCharacter_StartKind5Animation9AndAttach, 0x28);
+                SceneCharacter_SetCommandState(npc, 0x2A);
+                SceneCharacter_StartMotion(npc, StoryCharacter_StartKind5Animation9AndAttach, 0x28);
             } else if (npc->kind == 0x1B) {
-                SceneNpc_SetCommandState(npc, 0x4E);
-                SceneNpc_EnterUpdate(npc, StoryCharacter_StartAndMaybeFinishAnim, 0x4A);
+                SceneCharacter_SetCommandState(npc, 0x4E);
+                SceneCharacter_StartMotion(npc, StoryCharacter_StartAndMaybeFinishAnim, 0x4A);
             }
             break;
     }

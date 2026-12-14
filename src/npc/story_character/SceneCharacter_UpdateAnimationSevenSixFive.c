@@ -6,7 +6,7 @@ void SceneCharacter_UpdateAnimationSevenSixFive(void *unused, struct SceneActor 
         s32 r;
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
+        switch (p->kind) {
             case 15:
                 r = 7;
                 break;
@@ -46,7 +46,7 @@ void SceneCharacter_UpdateAnimationSevenSixFive(void *unused, struct SceneActor 
         switch (p->animationPhase) {
             case 0: {
                 s32 r;
-                switch (p->variant) {
+                switch (p->kind) {
                     case 15:
                         r = 6;
                         break;
@@ -85,7 +85,7 @@ void SceneCharacter_UpdateAnimationSevenSixFive(void *unused, struct SceneActor 
             }
             case 1: {
                 s32 r;
-                switch (p->variant) {
+                switch (p->kind) {
                     case 15:
                         r = 5;
                         break;

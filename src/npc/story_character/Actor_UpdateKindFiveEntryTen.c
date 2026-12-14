@@ -6,7 +6,7 @@ void Actor_UpdateKindFiveEntryTen(u32 a, struct SceneActor *p)
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
+        switch (p->kind) {
             case 4:
             case 6:
             case 7:

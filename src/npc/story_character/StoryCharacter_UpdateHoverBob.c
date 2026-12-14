@@ -11,7 +11,7 @@ void StoryCharacter_UpdateHoverBob(u32 context, struct SceneActor *p, u32 ticks)
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
+        switch (p->kind) {
             case 4:
             case 5:
             case 6:

@@ -8,7 +8,7 @@ void StoryCharacter_UpdateAnimation11State(u32 a, struct SceneActor *p)
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
+        switch (p->kind) {
             case 27:
                 r = 11;
                 break;
@@ -50,7 +50,7 @@ void StoryCharacter_UpdateAnimation11State(u32 a, struct SceneActor *p)
         case 0:
             if (DisplayAnimation_TestFinished(&p->drawable.common) == 0)
                 break;
-            switch (p->variant) {
+            switch (p->kind) {
                 case 27:
                     r = 12;
                     break;

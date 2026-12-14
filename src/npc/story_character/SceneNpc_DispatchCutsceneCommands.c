@@ -8,26 +8,26 @@
 void SceneMessages_SetPendingTrigger(void *, void *);
 s32 Math_Atan2(s32, s32);
 
-void Actor_SetAttachmentEffect(struct SceneNpc *, s32, s32, s32);
+void Actor_SetAttachmentEffect(struct SceneActor *, s32, s32, s32);
 
 void CpuSet(const void *, void *, u32);
 
-static inline void setState(struct SceneNpc *npc, u32 sub)
+static inline void setState(struct SceneActor *npc, u32 sub)
 {
     npc->stage = 0;
     npc->stageEntered = 0;
     npc->state = sub;
-    npc->timer = 0;
+    npc->ticks = 0;
 }
 
-static inline void setFacing(struct SceneNpc *npc, u32 a)
+static inline void setFacing(struct SceneActor *npc, u32 a)
 {
     npc->body.direction = a;
     npc->facing8 = SceneFacing_EightWay(a);
     npc->facing4 = SceneFacing_FourWay(a);
 }
 
-static inline void aim(struct SceneNpc *npc, s16 *m)
+static inline void aim(struct SceneActor *npc, s16 *m)
 {
     struct ContactPosition *t, *p;
     npc->target.x = m[4];
@@ -38,7 +38,7 @@ static inline void aim(struct SceneNpc *npc, s16 *m)
     npc->targetAngle = Math_Atan2(t->x - p->x, t->z - p->z);
 }
 
-static inline void setSpeed(struct SceneNpc *npc, s32 speed)
+static inline void setSpeed(struct SceneActor *npc, s32 speed)
 {
     npc->speed = speed;
     npc->speedSquared = speed * speed;
@@ -51,9 +51,9 @@ void FloatingItemEffect_Spawn(s32, s32, s32, s32, void *, void *, s32, void *);
 void SunOrb_GetOrCreateManager(void);
 s32 SunOrb_CreateSceneTargeted(struct PackedContactVector *);
 void Palette_InterpolateBanks(void *, void *, void *, s32, s32);
-void SceneNpc_DispatchCutsceneCommands(struct SceneNpc *npc)
+void SceneNpc_DispatchCutsceneCommands(struct SceneActor *npc)
 {
-    struct SceneEventReceiver *receiver = &npc->receiver;
+    struct SceneEventReceiver *receiver = &npc->receiver.queue;
     s32 i = 0;
     struct SceneActorBody *body;
     s32 speed;
@@ -70,7 +70,7 @@ void SceneNpc_DispatchCutsceneCommands(struct SceneNpc *npc)
                 case 1: {
                     setFacing(npc, (u8)((((u8 *)m)[8] + 5) << 5));
                     if (npc->kind == 29) {
-                        if (npc->effects.tag == 1) {
+                        if (npc->work.effects.tag == 1) {
                             setState(npc, 93);
                             npc->commandEntered = 1;
                         } else {
@@ -365,14 +365,14 @@ void SceneNpc_DispatchCutsceneCommands(struct SceneNpc *npc)
                     npc->commandEntered = 1;
                 } break;
                 case 100: {
-                    struct SceneCharacterEffects *sub = &npc->effects;
+                    struct SceneCharacterEffects *sub = &npc->work.effects;
                     struct PackedContactVector pos;
                     pos.x = m[4];
                     pos.y = m[5];
                     pos.z = m[6];
                     SunOrb_GetOrCreateManager();
                     sub->orbId = SunOrb_CreateSceneTargeted(&pos);
-                    Trigger_ConsumePending(&npc->receiver, 1);
+                    Trigger_ConsumePending(&npc->receiver.queue, 1);
                 } break;
                 case 101: {
                     setState(npc, 92);
@@ -383,8 +383,8 @@ void SceneNpc_DispatchCutsceneCommands(struct SceneNpc *npc)
                     npc->commandEntered = 1;
                 } break;
                 case 103: {
-                    npc->effects.tag = m[4];
-                    if (npc->effects.tag == 1) {
+                    npc->work.effects.tag = m[4];
+                    if (npc->work.effects.tag == 1) {
                         setState(npc, 93);
                         npc->commandEntered = 1;
                         body = &npc->body;
@@ -399,10 +399,10 @@ void SceneNpc_DispatchCutsceneCommands(struct SceneNpc *npc)
                         body->positionOffset.y = speed;
                         body->positionOffset.z = 0;
                     }
-                    Trigger_ConsumePending(&npc->receiver, 1);
+                    Trigger_ConsumePending(&npc->receiver.queue, 1);
                 } break;
                 case 104: {
-                    struct SceneCharacterEffects *sub = &npc->effects;
+                    struct SceneCharacterEffects *sub = &npc->work.effects;
                     s32 bank;
                     sub->fadeCounter = 0;
                     sub->fadeMode = m[4];
@@ -418,7 +418,7 @@ void SceneNpc_DispatchCutsceneCommands(struct SceneNpc *npc)
                         Palette_InterpolateBanks(npc->workPalette, p, p, 2, 1);
                         sub->bankB = sub->bankA;
                     }
-                    Trigger_ConsumePending(&npc->receiver, 1);
+                    Trigger_ConsumePending(&npc->receiver.queue, 1);
                 } break;
                 case 105: {
                     setState(npc, 94);

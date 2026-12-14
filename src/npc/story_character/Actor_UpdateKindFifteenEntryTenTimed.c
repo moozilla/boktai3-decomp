@@ -5,7 +5,7 @@ void Actor_UpdateKindFifteenEntryTenTimed(void *unused, struct SceneActor *p, s3
         s32 r;
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
+        switch (p->kind) {
             case 15:
                 r = 10;
                 break;

@@ -7,6 +7,6 @@ s32 Kuro_OnFrameUpdate(void *ctx, struct SceneActor *actor)
 {
     Kuro_DispatchCutsceneCommands(actor);
     Actor_UpdateMovementAnimationAndEffects(ctx, actor);
-    actor->action = 0;
+    actor->requestedMotion = 0;
     return 0;
 }

@@ -1,5 +1,5 @@
 #include "npc/story_character/scene_character.h"
-void SceneNpc_SetKindMotionVector(struct SceneNpc *p, s32 kind)
+void SceneNpc_SetKindMotionVector(struct SceneActor *p, s32 kind)
 {
     s32 height;
     struct SceneActorBody *body;
@@ -7,20 +7,20 @@ void SceneNpc_SetKindMotionVector(struct SceneNpc *p, s32 kind)
         case 19:
         case 20:
         case 21:
-            height = SCENE_NPC_MEDIUM_MOTION_OFFSET;
+            height = SCENE_CHARACTER_HEIGHT_CHILD;
             break;
         case 28:
         case 43:
-            height = SCENE_NPC_SHORT_MOTION_OFFSET;
+            height = SCENE_CHARACTER_HEIGHT_LYING;
             break;
         case 29:
-            height = p->effects.tag == 1 ? SCENE_NPC_EXTENDED_MOTION_OFFSET : SCENE_NPC_DEFAULT_MOTION_OFFSET;
+            height = p->work.effects.tag == 1 ? SCENE_CHARACTER_HEIGHT_FLOATING : SCENE_CHARACTER_HEIGHT_DEFAULT;
             break;
         case 9:
-            height = SCENE_NPC_EXTENDED_MOTION_OFFSET;
+            height = SCENE_CHARACTER_HEIGHT_FLOATING;
             break;
         default:
-            height = SCENE_NPC_DEFAULT_MOTION_OFFSET;
+            height = SCENE_CHARACTER_HEIGHT_DEFAULT;
             break;
     }
     body = &p->body;

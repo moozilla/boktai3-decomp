@@ -2,13 +2,13 @@
 
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 
-void StoryCharacter_UpdateFacingAnimation(u32 a, struct SceneNpc *actor, u32 c)
+void StoryCharacter_UpdateFacingAnimation(u32 a, struct SceneActor *actor, u32 c)
 {
     u32 anim;
-    struct SceneCharacterEffects *effects = &actor->effects;
+    struct SceneCharacterEffects *effects = &actor->work.effects;
     if (actor->animationEntered) {
         actor->animationEntered = 0;
-        actor->done = 0;
+        actor->finished = 0;
         if (effects->tag == 1) {
             switch (actor->kind) {
                 case 4:
@@ -171,6 +171,6 @@ void StoryCharacter_UpdateFacingAnimation(u32 a, struct SceneNpc *actor, u32 c)
             Actor_PlayAnimationEntry(actor, anim, 0, 1, 1);
         }
     }
-    if (DisplayAnimation_TestFinished(&actor->display))
-        actor->done = 1;
+    if (DisplayAnimation_TestFinished(&actor->drawable.common))
+        actor->finished = 1;
 }

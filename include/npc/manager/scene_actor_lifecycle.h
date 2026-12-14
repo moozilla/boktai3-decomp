@@ -7,6 +7,7 @@
 #include "scene/collision/scene_body_api.h"
 #include "engine/video/display_animation_api.h"
 #include "scene/motion/scene_actor_route.h"
+#include "scene/actor/scene_event_types.h"
 
 struct SceneActorResourceEntry {
     u16 type;
@@ -69,12 +70,53 @@ struct SceneActorPositionLink {
 struct SceneActorParameters {
     u32 values[4];
 };
+/* The navigation functions (Terrain_ApplyBlocked, ProximityVolume_TranslateBounds) take this as
+ * a whole; it has the 0x24-byte layout of struct NavMeshRoute (include/scene/terrain/nav_mesh.h),
+ * whose names for the two points (destination, waypoint) are as provisional as these. */
 struct SceneActorNavigationProbe {
     u8 unknown0[0xC];
     struct ContactPosition current;
     u8 unknown14[8];
     struct ContactPosition target;
-    u8 unknown24[0x20];
+};
+
+/* Phantom Sabata's particle pool, palette fade and float (kind SCENE_CHARACTER_PHANTOM_SABATA),
+ * and Zazie's hover (SCENE_CHARACTER_ZAZIE). */
+struct SceneCharacterEffects {
+    u32 particleHandle;
+    u16 orbId;
+    s16 tag; /* 1: hovering (Zazie, Phantom Sabata); see SceneCharacter_SetBodyHeight */
+    struct ContactPosition orbOrigin;
+    s16 fadeMode, fadeCounter;
+    u32 bankB, bankA; /* palette banks the fade blends between */
+};
+
+/* Trinity's drop-in and sun-orb work (kind SCENE_CHARACTER_TRINITY). */
+struct SceneCharacterTrinityWork {
+    u16 unknown0;
+    s16 dropHeight; /* height above the floor while she drops in: 300 at the start, 8 less a frame */
+    u32 orb;        /* the sun orb she raises (StoryCharacter_SpawnRaisedEffect) */
+};
+
+/* Kuro's jump, arc and attachment work (src/npc/kuro). */
+struct KuroMoveWork {
+    u16 animationGroup; /* 0 or 1, from Kuro's two creators: offsets its animation entries */
+    u16 unknown2, phase, entered;
+    u32 ticks;
+    s16 velocity;
+    u16 duration;
+    u16 startX, startY, startZ;
+    u16 attachmentEnabled; /* set to 1 by Kuro command states 21 and 26 */
+    void *attachment;
+    s32 paletteBlendFrames;
+};
+
+/* 0x20 bytes each kind of actor uses its own way. */
+union SceneActorWork {
+    struct SceneCharacterEffects effects;
+    struct SceneCharacterTrinityWork trinity;
+    struct KuroMoveWork kuro;
+    u8 bytes[0x20];
 };
 union SceneActorInteraction {
     s8 cues[4];
@@ -104,16 +146,29 @@ enum SceneActorShadowConfig {
     SCENE_ACTOR_SHADOW_GRAPHICS = 0x1C1B
 };
 
+/* One scene actor: the object Actor_Allocate hands out from the manager's pool (0x384 bytes).
+ * The manager (src/npc/manager) runs the shared parts; the scene characters
+ * (src/npc/story_character), Otenko and Kuro add their own command and motion tables.
+ *
+ * Two state machines run side by side. `state` indexes the command table: a command waits for a
+ * cutscene message, asks for a motion by writing `requestedMotion`, and waits for `finished`.
+ * The owner's state-change callback (`query`) then starts that motion: `motion` takes the
+ * number, `motionCallback` its handler, and `animationEntered` tells the handler to start. */
 struct SceneActor {
-    u8 active, variant, stage, phase, state, action, unknown6, finished;
+    u8 active, kind, stage, stageEntered;
+    u8 state;           /* command state */
+    u8 requestedMotion; /* motion the current command asks for; 0 = none */
+    u8 motion;          /* motion now playing */
+    u8 finished;        /* the motion has finished; the command may continue */
     u8 commandEntered, animationEntered, flashing, enabled;
     u8 unknownC[2];
     u16 flags;
-    u32 stateFrame;
-    u32 ticks;
-    u8 animationPhase, facing4, facing8, direction;
+    u32 stateFrame; /* frames since the motion started */
+    u32 ticks;      /* frames since the command started */
+    u8 animationPhase, facing4, facing8;
+    u8 targetAngle; /* heading the actor turns or walks toward */
     u16 defaultPaletteBank, paletteBank;
-    u8 unknown20[0x20];
+    union SceneActorWork work;
     u32 script;
     struct SceneActorParameters parameters;
     struct ContactPosition target;
@@ -121,16 +176,17 @@ struct SceneActor {
     struct SceneActorPositionLink positionLink;
     u8 unknownAC[0x28];
     union SceneActorDisplay drawable;
-    u8 messageReceiver[0x34];
+    struct SceneMessageReceiver receiver;
     struct SceneActorRouteCursor route;
     struct SceneActorNavigationProbe probe;
+    u16 workPalette[16]; /* palette Phantom Sabata blends in place (SceneCharacter_PlaceFromScript) */
     u8 modeA, modeB;
     u16 modeValue;
     u8 routeProgress, hasDestination, motionRegistered;
     s8 routeId;
     s16 radiusA, radiusB;
     int radiusA32, radiusB32, radiusASquared, radiusBSquared;
-    int distance, distanceSquared;
+    int speed, speedSquared; /* distance per walking step (script -M, cutscene walk and run) */
     u16 routeMode, nodeId, routePoint;
     u8 soundEnabled, routeStepFinished, shadowKind, savedAngle;
     u8 registered, controlled;
@@ -149,13 +205,15 @@ struct SceneActor {
     void *attachment;
     u32 effectKind;
     s16 timer, duration;
-    u8 unknown2CC[4];
+    void (*motionCallback)(void *, struct SceneActor *, u32 frame);
     void (*callbacks[4])(void *, struct SceneActor *);
     void (*destroy)(void *, struct SceneActor *);
-    int (*query)(struct SceneActor *);
+    int (*query)(struct SceneActor *); /* scene characters: start the requested motion */
     struct SceneActor *next, *previous;
     u8 unknown2F0[0x94];
 };
+
+typedef char SceneActorSizeCheck[sizeof(struct SceneActor) == 0x384 ? 1 : -1];
 
 /* Actor flags (0x100 hides the drawable, 0x200 drops the shadow, 0x1000 marks a navigation
  * step taken this frame, 0x2000 blocks attachment effects). */
@@ -196,7 +254,7 @@ u32 Actor_EnableShadow(struct SceneActor *);
 int Actor_RegisterMotion(struct SceneActor *);
 int Actor_UnregisterMotion(struct SceneActor *);
 u32 Actor_SetPaletteBank(struct SceneActor *, u32);
-u32 Actor_SetDefaultPaletteBank(struct SceneActor *, u16);
+u32 Actor_SetDefaultPaletteBank(struct SceneActor *, int);
 s32 Actor_ResetPaletteBank(struct SceneActor *);
 int Actor_Destroy(struct SceneActor *);
 int Actor_RunCallbacks(void *, struct SceneActor *);

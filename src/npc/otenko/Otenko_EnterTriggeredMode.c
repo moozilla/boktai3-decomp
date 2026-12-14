@@ -4,8 +4,8 @@ void Otenko_EnterTriggeredMode(void *context, struct SceneActor *p)
     if (p->commandEntered) {
         p->commandEntered = 0;
         p->finished = 0;
-        p->action = 16;
-        Trigger_ConsumePending(p->messageReceiver, 1);
+        p->requestedMotion = 16;
+        Trigger_ConsumePending(&p->receiver.queue, 1);
     }
     p->savedState = p->state;
     if (p->finished) {

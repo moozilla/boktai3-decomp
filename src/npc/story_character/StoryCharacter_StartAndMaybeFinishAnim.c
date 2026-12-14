@@ -1,14 +1,13 @@
 #include "npc/manager/scene_actor_lifecycle.h"
-#include "npc/story_character/npc_tag_layout.h"
 void StoryCharacter_StartAndMaybeFinishAnim(u32 a, struct SceneActor *p, s32 a2)
 {
-    struct NpcTag *tag = (struct NpcTag *)p->unknown20;
+    struct SceneCharacterTrinityWork *trinity = &p->work.trinity;
     u32 animId;
     if (p->animationEntered) {
         u32 animId;
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
+        switch (p->kind) {
             case 27:
                 animId = 0xe;
                 break;
@@ -41,12 +40,12 @@ void StoryCharacter_StartAndMaybeFinishAnim(u32 a, struct SceneActor *p, s32 a2)
                 break;
         }
         Actor_PlayAnimationEntry(p, animId, 2, 0, 6);
-        tag->height = 300;
+        trinity->dropHeight = 300;
         p->animationPhase = 0;
     }
     if (a2 != 1)
         return;
-    switch (p->variant) {
+    switch (p->kind) {
         case 27:
             animId = 0xe;
             break;

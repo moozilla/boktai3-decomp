@@ -16,7 +16,7 @@ void StoryCharacter_StartKind5Animation9AndAttach(struct StateActorTargetContext
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
+        switch (p->kind) {
             case 4:
                 r = 0;
                 break;

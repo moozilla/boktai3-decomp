@@ -9,7 +9,7 @@ void StoryCharacter_StartKind9Animation6Then5(u32 ctx, struct SceneActor *p)
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
+        switch (p->kind) {
             case 9:
                 r = 6;
                 break;
@@ -55,7 +55,7 @@ void StoryCharacter_StartKind9Animation6Then5(u32 ctx, struct SceneActor *p)
         return;
     if (!DisplayAnimation_TestFinished(&p->drawable.common))
         return;
-    switch (p->variant) {
+    switch (p->kind) {
         case 9:
             r = 5;
             break;

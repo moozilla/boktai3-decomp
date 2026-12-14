@@ -7,8 +7,8 @@ void StoryCharacter_StartKind9Or10Animation2(u32 ctx, struct SceneActor *p)
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
-        if (p->variant == 9) {
-            switch (p->variant) {
+        if (p->kind == 9) {
+            switch (p->kind) {
                 case 9:
                     r = 4;
                     break;
@@ -43,7 +43,7 @@ void StoryCharacter_StartKind9Or10Animation2(u32 ctx, struct SceneActor *p)
             }
             Actor_PlayAnimationEntry(p, r, 2, 0, 2);
         } else {
-            switch (p->variant) {
+            switch (p->kind) {
                 case 10:
                     r = 4;
                     break;

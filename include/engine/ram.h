@@ -226,7 +226,7 @@ extern struct ParticleManager *gParticleManager;
 /* 0x02000210 */
 extern struct GameOver *gGameOver;
 /* 0x02000274 */
-extern struct SceneNpc *gSceneNpc;
+extern struct SceneActor *gSceneNpc;
 /* 0x02000298 */
 extern struct CloudTask *gCloudTask;
 /* 0x020002F8 */

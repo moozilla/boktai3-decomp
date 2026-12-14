@@ -7,7 +7,7 @@ void StoryCharacter_UpdateTwoStageAnimationB(u32 a, struct SceneActor *p)
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
+        switch (p->kind) {
             case 15:
                 r = 4;
                 break;
@@ -46,7 +46,7 @@ void StoryCharacter_UpdateTwoStageAnimationB(u32 a, struct SceneActor *p)
     if (DisplayAnimation_TestFinished(&p->drawable.common)) {
         switch (p->animationPhase) {
             case 0:
-                switch (p->variant) {
+                switch (p->kind) {
                     case 15:
                         r = 5;
                         break;

@@ -6,7 +6,7 @@ void StoryCharacter_RunApproachAndFinishSequence(u32 a, struct SceneActor *p, s3
         s32 animId;
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
+        switch (p->kind) {
             case 4:
                 animId = 0;
                 break;
@@ -97,7 +97,7 @@ void StoryCharacter_RunApproachAndFinishSequence(u32 a, struct SceneActor *p, s3
         case 0:
             if (DisplayAnimation_TestFinished(&p->drawable.common)) {
                 s32 animId;
-                switch (p->variant) {
+                switch (p->kind) {
                     case 4:
                         animId = 0;
                         break;
@@ -188,7 +188,7 @@ void StoryCharacter_RunApproachAndFinishSequence(u32 a, struct SceneActor *p, s3
         case 1:
             if (a2 > 0xa) {
                 s32 animId;
-                switch (p->variant) {
+                switch (p->kind) {
                     case 4:
                         animId = 0;
                         break;

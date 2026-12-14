@@ -8,7 +8,7 @@ void StoryCharacter_UpdateAnimation18State(u32 a, struct SceneActor *p)
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
+        switch (p->kind) {
             case 27:
                 r = 0x12;
                 break;
@@ -51,7 +51,7 @@ void StoryCharacter_UpdateAnimation18State(u32 a, struct SceneActor *p)
             if (DisplayAnimation_TestFinished(&p->drawable.common) == 0)
                 break;
             p->animationPhase++;
-            switch (p->variant) {
+            switch (p->kind) {
                 case 27:
                     r = 0x13;
                     break;

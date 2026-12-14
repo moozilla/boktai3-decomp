@@ -21,14 +21,14 @@ static inline s32 Interpolate(s32 start, s32 end, s32 tick, s32 duration)
 }
 void StoryCharacter_RunPaletteFlashSequence(u32 a, struct SceneActor *p, s32 a2)
 {
-    s32 *effects = (s32 *)p->unknown20;
+    struct SceneCharacterTrinityWork *trinity = &p->work.trinity;
     SceneActor_SetFlags(p, 0x400);
     if (p->animationEntered) {
         u32 animId;
         p->animationEntered = 0;
         p->finished = 0;
         DisplayAnimation_SetFlags(&p->drawable.common, 2);
-        switch (p->variant) {
+        switch (p->kind) {
             case 27:
                 animId = 0x10;
                 break;
@@ -75,7 +75,7 @@ void StoryCharacter_RunPaletteFlashSequence(u32 a, struct SceneActor *p, s32 a2)
             } else {
                 DisplayAnimation_SetPalette(&p->drawable.common, 0x40, 0x40, 0);
                 DisplayAnimation_ClearFlags(&p->drawable.common, 2);
-                SunOrb_BeginSlotContraction(effects[1]);
+                SunOrb_BeginSlotContraction(trinity->orb);
                 p->animationPhase++;
                 SceneActor_SetFlags(p, 0x100);
             }

@@ -31,7 +31,7 @@ void SceneCharacter_UpdateMoveToTarget(void *unused, struct SceneActor *actor)
     dx = target->x - pos->x;
     dz = target->z - pos->z;
     distance = dx * dx + dz * dz;
-    limit = actor->distanceSquared;
+    limit = actor->speedSquared;
     from = pos;
     to = target;
     if (distance <= limit) {
@@ -41,15 +41,15 @@ void SceneCharacter_UpdateMoveToTarget(void *unused, struct SceneActor *actor)
         u8 *facing = &actor->body.direction;
         struct ContactPosition *velocity = &actor->body.motion;
         int angle = *facing;
-        int speed = actor->distance;
+        int speed = actor->speed;
         s32 product = speed * gSineTable[(angle + 64) & 255];
         u8 *savedFacing = facing;
         struct ContactPosition *savedVelocity = velocity;
         velocity->x = Math_ShiftTowardZero(product, 12);
         velocity->y = 0;
         velocity->z = Math_ShiftTowardZero(speed * gSineTable[angle], 12);
-        actor->direction = Math_Atan2(to->x - from->x, to->z - from->z);
-        value = actor->direction;
+        actor->targetAngle = Math_Atan2(to->x - from->x, to->z - from->z);
+        value = actor->targetAngle;
         *savedFacing = value;
         actor->facing8 = SceneFacing_EightWay(value);
         actor->facing4 = SceneFacing_FourWay(value);

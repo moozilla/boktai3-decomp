@@ -5,7 +5,7 @@ void SceneCharacter_StartAnimationEleven(void *unused, struct SceneActor *p)
         s32 r;
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
+        switch (p->kind) {
             case 4:
                 r = 0;
                 break;

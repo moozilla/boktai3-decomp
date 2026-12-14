@@ -1,7 +1,6 @@
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 #include "scene/motion/scene_actor_terrain.h"
-#include "npc/story_character/npc_tag_layout.h"
 // confidence=low: state actor kind 28 dash with decreasing speed and height above terrain.
 static inline s32 trunc12(s32 x)
 {
@@ -16,12 +15,12 @@ static inline void polar(struct ContactPosition *v, u32 angle, s32 speed)
 }
 void StoryCharacter_UpdateDescendingDash(void *ctx, struct SceneActor *npc, s32 tick)
 {
-    struct NpcTag *tag = (struct NpcTag *)npc->unknown20;
+    struct SceneCharacterTrinityWork *trinity = &npc->work.trinity;
     if (npc->animationEntered) {
         u32 anim;
         npc->animationEntered = 0;
         npc->finished = 0;
-        switch (npc->variant) {
+        switch (npc->kind) {
             case 4:
                 anim = 0;
                 break;
@@ -105,7 +104,7 @@ void StoryCharacter_UpdateDescendingDash(void *ctx, struct SceneActor *npc, s32 
                 break;
         }
         Actor_PlayAnimationEntry(npc, anim, 1, 0, 4);
-        tag->height = 300;
+        trinity->dropHeight = 300;
         npc->animationPhase = 0;
     }
     SceneActor_SetFlags(npc, 0x400);
@@ -118,18 +117,18 @@ void StoryCharacter_UpdateDescendingDash(void *ctx, struct SceneActor *npc, s32 
             break;
         case 1: {
             struct ContactPosition *pos;
-            polar(&npc->body.motion, npc->direction, npc->distance);
+            polar(&npc->body.motion, npc->targetAngle, npc->speed);
             pos = &npc->body.position;
             npc->body.position.y =
-                tag->height + SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(pos), pos);
-            npc->distance = (u32)npc->distance * 3 >> 2;
+                trinity->dropHeight + SceneActorTerrain_GetHeight(SceneActorTerrain_GetCellIndex(pos), pos);
+            npc->speed = (u32)npc->speed * 3 >> 2;
             if (tick > 3) {
-                if (tag->height >= (tick << 3))
-                    tag->height -= tick << 3;
+                if (trinity->dropHeight >= (tick << 3))
+                    trinity->dropHeight -= tick << 3;
                 else
-                    tag->height = 0;
+                    trinity->dropHeight = 0;
             }
-            if ((u32)npc->distance <= 19 && tag->height == 0) {
+            if ((u32)npc->speed <= 19 && trinity->dropHeight == 0) {
                 Sound_PlaySong(680);
                 npc->animationPhase++;
             }

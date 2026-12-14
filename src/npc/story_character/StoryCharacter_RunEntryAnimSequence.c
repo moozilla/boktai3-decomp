@@ -14,7 +14,7 @@ void StoryCharacter_RunEntryAnimSequence(u32 a, struct SceneActor *p, s32 a2)
             u32 r1;
             if (p->stateFrame <= 10)
                 break;
-            switch (p->variant) {
+            switch (p->kind) {
                 case 27:
                     r1 = 0x15;
                     break;

@@ -6,7 +6,7 @@ void StoryCharacter_UpdateAnimation21State(u32 a, struct SceneActor *p, s32 n)
     if (p->animationEntered) {
         p->animationEntered = 0;
         p->finished = 0;
-        switch (p->variant) {
+        switch (p->kind) {
             case 27:
                 r = 0x15;
                 break;

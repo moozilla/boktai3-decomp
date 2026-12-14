@@ -1,59 +1,13 @@
+#include "npc/story_character/scene_character.h"
 #include "scene/motion/scene_facing.h"
-#include "global.h"
 #include "engine/engine.h"
 #include "scene/collision/packed_contact_vector.h"
-struct SceneNpc {
-    u8 unknown0[2];
-    u8 field2, field3, state, nextState, prevState, done, enterCommand, enter;
-    u8 unknownA[6];
-    u32 stateFrame, timer;
-    u8 phase, facing4, facing8;
-    u8 unknown1B[0x65 - 0x1B];
-    u8 motionAngle;
-    u8 unknown66[0x160 - 0x66];
-    u32 shadow;
-    u8 unknown164[4];
-    u8 receiver[0x10];
-    u8 unknown178[0x1EC - 0x178];
-    u8 behavior, enabled;
-    u16 behaviorValue;
-    u8 unknown1F0[0x21C - 0x1F0];
-    u32 parameter21C, parameter220;
-    u8 unknown224[0x2CC - 0x224];
-    void (*update)(void);
-    void (*callbacks[6])(void);
-};
-
-static inline void SceneNpc_SetCommandState(struct SceneNpc *npc, u8 state)
-{
-    npc->field2 = 0;
-    npc->field3 = 0;
-    npc->state = state;
-    npc->timer = 0;
-    npc->enterCommand = 1;
-}
-
-static inline void SceneNpc_EnterUpdate(struct SceneNpc *npc, void (*update)(void), u8 state)
-{
-    npc->prevState = state;
-    npc->update = update;
-    npc->stateFrame = 0;
-    npc->enter = 1;
-    npc->phase = 0;
-}
-
 static inline void setHandler(void (*fn)(void), void (**slot)(void))
 {
     *slot = fn;
 }
 
-struct SceneNpc *Actor_Allocate(void *, s32 variant);
-s32 Actor_InitMotion(struct SceneNpc *, void *, struct PackedContactVector *, s32 angle);
-s32 Actor_InitDrawable(struct SceneNpc *, s32 kind, s32 a, s32 b, s32 c);
-void Actor_InitShadow(struct SceneNpc *, u32, s32, s32, s32);
 void SceneMessages_RegisterReceiver(void *, void *, s32);
-void Actor_InitResources(void *, struct SceneNpc *, s32, s32);
-void Actor_LinkToManager(void *, struct SceneNpc *);
 void StoryCharacter_EnterPendingState(void);
 void StoryCharacter_OnUpdateDisplay(void);
 void StoryCharacter_OnCommand(void);
@@ -70,7 +24,7 @@ s32 StoryCharacter_CreateFromScriptEntry(void *manager, void *name)
     s32 fail;
     s32 variant;
     s32 angle;
-    struct SceneNpc *npc;
+    struct SceneActor *npc;
     struct PackedContactVector position;
     variant = Script_GetKeywordValue('k', 0);
     if (Script_SeekToKeyword('p')) {
@@ -92,39 +46,39 @@ s32 StoryCharacter_CreateFromScriptEntry(void *manager, void *name)
         return -1;
     if (Actor_InitDrawable(npc, 2, 0xE02E, 0, 0) < 0)
         return fail;
-    Actor_InitShadow(npc, npc->shadow, 1, 0, 0x40);
-    SceneMessages_RegisterReceiver(npc->receiver, name, 5);
-    npc->motionAngle = angle;
+    Actor_InitShadow(npc, (u32)npc->drawable.common.position, 1, 0, 0x40);
+    SceneMessages_RegisterReceiver(&npc->receiver.queue, name, 5);
+    npc->body.direction = angle;
     npc->facing8 = SceneFacing_EightWay(angle);
     npc->facing4 = SceneFacing_FourWay(angle);
-    setHandler(StoryCharacter_EnterPendingState, &npc->callbacks[5]);
-    setHandler(StoryCharacter_OnUpdateDisplay, &npc->callbacks[0]);
-    setHandler(StoryCharacter_OnCommand, &npc->callbacks[1]);
-    setHandler(StoryCharacter_OnUpdateState, &npc->callbacks[2]);
-    setHandler(StoryCharacter_OnRender, &npc->callbacks[3]);
-    setHandler(StoryCharacter_OnUnregisterReceiver, &npc->callbacks[4]);
+    setHandler(StoryCharacter_EnterPendingState, (void (**)(void))&npc->query);
+    setHandler(StoryCharacter_OnUpdateDisplay, (void (**)(void))&npc->callbacks[0]);
+    setHandler(StoryCharacter_OnCommand, (void (**)(void))&npc->callbacks[1]);
+    setHandler(StoryCharacter_OnUpdateState, (void (**)(void))&npc->callbacks[2]);
+    setHandler(StoryCharacter_OnRender, (void (**)(void))&npc->callbacks[3]);
+    setHandler(StoryCharacter_OnUnregisterReceiver, (void (**)(void))&npc->destroy);
     if (Script_SeekToKeyword('b')) {
-        npc->behavior = Script_GetValue();
-        npc->enabled = Script_GetValue();
-        npc->behaviorValue = Script_GetValue();
+        npc->modeA = Script_GetValue();
+        npc->modeB = Script_GetValue();
+        npc->modeValue = Script_GetValue();
     } else {
-        npc->behavior = 0;
-        npc->enabled = 1;
-        npc->behaviorValue = 0;
+        npc->modeA = 0;
+        npc->modeB = 1;
+        npc->modeValue = 0;
     }
 
     Actor_InitResources(manager, npc, model, 0);
     Actor_LinkToManager(manager, npc);
     switch (Script_GetKeywordValue('i', 0)) {
         case 0:
-            npc->parameter21C = 0x400;
-            npc->parameter220 = 0x1000;
-            SceneNpc_SetCommandState(npc, 0xA);
-            SceneNpc_EnterUpdate(npc, Actor_UpdateTargetFacing, 0xA);
+            npc->targetInterruptRange = 0x400;
+            npc->targetProximityRange = 0x1000;
+            SceneCharacter_SetCommandState(npc, 0xA);
+            SceneCharacter_StartMotion(npc, Actor_UpdateTargetFacing, 0xA);
             break;
         case 1:
-            SceneNpc_SetCommandState(npc, 0);
-            SceneNpc_EnterUpdate(npc, Actor_OnHiddenIdleUpdate, 1);
+            SceneCharacter_SetCommandState(npc, 0);
+            SceneCharacter_StartMotion(npc, Actor_OnHiddenIdleUpdate, 1);
             break;
     }
 }

@@ -3,12 +3,12 @@ s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 void TimedSpriteEffect_Create(struct ContactPosition *, s32, s32, s32, s32, s32, s32, s32, s32);
 /* Three-phase attack: play the wind-up, spawn an effect above the actor on
  * frame 15, then the follow-through after 0x56 frames. */
-void StoryCharacter_UpdateDelayedAttackEffect(u8 *context, struct SceneNpc *actor, s32 frame)
+void StoryCharacter_UpdateDelayedAttackEffect(u8 *context, struct SceneActor *actor, s32 frame)
 {
     u32 anim;
     if (actor->animationEntered) {
         actor->animationEntered = 0;
-        actor->done = 0;
+        actor->finished = 0;
         switch (actor->kind) {
             case 4:
             case 5:
@@ -68,7 +68,7 @@ void StoryCharacter_UpdateDelayedAttackEffect(u8 *context, struct SceneNpc *acto
                 out->z = z;
                 TimedSpriteEffect_Create(&position, 0xA0, 0x20, 1, 1, 0, 0, 0, 0);
             }
-            if (DisplayAnimation_TestFinished(&actor->display))
+            if (DisplayAnimation_TestFinished(&actor->drawable.common))
                 actor->animationPhase = 1;
             break;
         case 1:
@@ -117,8 +117,8 @@ void StoryCharacter_UpdateDelayedAttackEffect(u8 *context, struct SceneNpc *acto
             }
             break;
         case 2:
-            if (DisplayAnimation_TestFinished(&actor->display))
-                actor->done = 1;
+            if (DisplayAnimation_TestFinished(&actor->drawable.common))
+                actor->finished = 1;
             break;
     }
 }
