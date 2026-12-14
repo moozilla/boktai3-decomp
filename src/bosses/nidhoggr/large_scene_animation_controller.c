@@ -1288,16 +1288,16 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
             t->groupHp[slot] = 0;
         }
         total = t->groupHp[0] + t->groupHp[1];
-        if (total <= 0 && t->mode != 6)
-            Nidhoggr_SetBehavior(t, 12);
+        if (total <= 0 && t->mode != NIDHOGGR_BEHAVIOR_TIMED_ATTACK)
+            Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_LEFTWARD_RETREAT);
         t->life -= dmg;
         if (t->life < total)
             t->life = total;
         if (t->life <= 0) {
             dmg += t->life;
             t->life = 0;
-            if (t->mode != 6)
-                Nidhoggr_SetBehavior(t, 12);
+            if (t->mode != NIDHOGGR_BEHAVIOR_TIMED_ATTACK)
+                Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_LEFTWARD_RETREAT);
         }
         gGameState->unk618 = t->life;
         if (dmg >= 0) {
@@ -1349,9 +1349,9 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
     }
 
     switch (t->mode) {
-        case 2:
-        case 3:
-        case 8:
+        case NIDHOGGR_BEHAVIOR_FIRST_PARTS:
+        case NIDHOGGR_BEHAVIOR_SECOND_PHASE_TRANSITION:
+        case NIDHOGGR_BEHAVIOR_EFFECT_ATTACK_8:
             if ((part - 6) <= 3) {
                 slot = part - 6;
                 slotState = 5;
@@ -1365,9 +1365,9 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
                 return;
             }
             break;
-        case 4:
-        case 5:
-        case 9:
+        case NIDHOGGR_BEHAVIOR_SECOND_PARTS:
+        case NIDHOGGR_BEHAVIOR_SLOW_RETURN:
+        case NIDHOGGR_BEHAVIOR_EFFECT_ATTACK_9:
             if ((part - 2) <= 3) {
                 slot = part - 2;
                 slotState = 5;
@@ -1407,8 +1407,8 @@ void Nidhoggr_ReceivePartContact(void *src, struct ContactCollider *c, struct Ni
     if (t->life <= 0) {
         dmg += t->life;
         t->life = 0;
-        if (t->mode != 6)
-            Nidhoggr_SetBehavior(t, 12);
+        if (t->mode != NIDHOGGR_BEHAVIOR_TIMED_ATTACK)
+            Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_LEFTWARD_RETREAT);
     }
     gGameState->unk618 = t->life;
     if (dmg >= 0) {
@@ -1455,14 +1455,14 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
             damage += p->groupHp[slot];
             p->groupHp[slot] = 0;
         }
-        if (p->groupHp[0] <= 0 && p->groupHp[1] <= 0 && p->mode != 6)
-            Nidhoggr_SetBehavior(p, 12);
+        if (p->groupHp[0] <= 0 && p->groupHp[1] <= 0 && p->mode != NIDHOGGR_BEHAVIOR_TIMED_ATTACK)
+            Nidhoggr_SetBehavior(p, NIDHOGGR_BEHAVIOR_LEFTWARD_RETREAT);
         p->life -= damage;
         if (p->life <= 0) {
             damage += p->life;
             p->life = 0;
-            if (p->mode != 6)
-                Nidhoggr_SetBehavior(p, 12);
+            if (p->mode != NIDHOGGR_BEHAVIOR_TIMED_ATTACK)
+                Nidhoggr_SetBehavior(p, NIDHOGGR_BEHAVIOR_LEFTWARD_RETREAT);
         }
         gGameState->unk618 = p->life;
         if (damage > 0) {
@@ -1513,9 +1513,9 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
     stageDone:;
     } else {
         switch (p->mode) {
-            case 2:
-            case 3:
-            case 8:
+            case NIDHOGGR_BEHAVIOR_FIRST_PARTS:
+            case NIDHOGGR_BEHAVIOR_SECOND_PHASE_TRANSITION:
+            case NIDHOGGR_BEHAVIOR_EFFECT_ATTACK_8:
                 if (slot - 6 <= 3) {
                     part = slot - 6;
                     slotState = 5;
@@ -1528,9 +1528,9 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
                 } else
                     return 0;
                 break;
-            case 4:
-            case 5:
-            case 9:
+            case NIDHOGGR_BEHAVIOR_SECOND_PARTS:
+            case NIDHOGGR_BEHAVIOR_SLOW_RETURN:
+            case NIDHOGGR_BEHAVIOR_EFFECT_ATTACK_9:
                 if (slot - 2 <= 3) {
                     part = slot - 2;
                     slotState = 5;
@@ -1559,8 +1559,8 @@ s32 Nidhoggr_ApplyPartDamage(struct ContactCollider *collider, s32 kind, s32 amo
         if (p->life <= 0) {
             damage += p->life;
             p->life = 0;
-            if (p->mode != 6)
-                Nidhoggr_SetBehavior(p, 12);
+            if (p->mode != NIDHOGGR_BEHAVIOR_TIMED_ATTACK)
+                Nidhoggr_SetBehavior(p, NIDHOGGR_BEHAVIOR_LEFTWARD_RETREAT);
         }
         gGameState->unk618 = p->life;
         if (damage > 0) {
@@ -2390,16 +2390,16 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
     s32 firstGroup = 0, secondGroup = 0, singlePart = 0;
     s32 i, partSlot;
     switch (t->mode) {
-        case 2:
-        case 3:
-        case 8:
+        case NIDHOGGR_BEHAVIOR_FIRST_PARTS:
+        case NIDHOGGR_BEHAVIOR_SECOND_PHASE_TRANSITION:
+        case NIDHOGGR_BEHAVIOR_EFFECT_ATTACK_8:
             firstGroup = 6;
             secondGroup = 14;
             singlePart = 0x13;
             break;
-        case 4:
-        case 5:
-        case 9:
+        case NIDHOGGR_BEHAVIOR_SECOND_PARTS:
+        case NIDHOGGR_BEHAVIOR_SLOW_RETURN:
+        case NIDHOGGR_BEHAVIOR_EFFECT_ATTACK_9:
             firstGroup = 2;
             secondGroup = 10;
             singlePart = 0x12;
@@ -2443,7 +2443,7 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
                 if (t->rowDoneFlag[firstGroup + i]) {
                     Nidhoggr_ChangeCompletedPartState(t, firstGroup + i,
                                                       NIDHOGGR_PART_ANIM_HOLD_FRAME_THIRTEEN);
-                    if (t->mode == 4)
+                    if (t->mode == NIDHOGGR_BEHAVIOR_SECOND_PARTS)
                         t->partSequence[partSlot]++;
                     else
                         t->partSequence[partSlot] = 8;
@@ -2538,7 +2538,7 @@ void Nidhoggr_UpdatePartSequences(struct Nidhoggr *t)
             if (t->rowDoneFlag[singlePart] != 0) {
                 Nidhoggr_ChangeCompletedPartState(t, singlePart,
                                                   NIDHOGGR_PART_ANIM_HOLD_FRAME_THIRTY_ONE);
-                if (t->mode == 4)
+                if (t->mode == NIDHOGGR_BEHAVIOR_SECOND_PARTS)
                     t->partSequence[partSlot]++;
                 else
                     t->partSequence[partSlot] = 8;
@@ -2742,7 +2742,7 @@ void Nidhoggr_UpdateEntrance(struct Nidhoggr *t)
             Nidhoggr_UpdateAnchoredSway(t, 0x200, 0xf80);
             if (t->posOffsetX < -0x20000) {
                 Nidhoggr_InitFirstPhaseParts(t);
-                Nidhoggr_SetBehavior(t, 2);
+                Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_FIRST_PARTS);
                 t->active = 0;
             }
             break;
@@ -2828,7 +2828,7 @@ void Nidhoggr_UpdateFirstPartPhase(struct Nidhoggr *t)
             allDead = 0;
     }
     if (allDead)
-        Nidhoggr_SetBehavior(t, 3);
+        Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_SECOND_PHASE_TRANSITION);
 }
 
 void Nidhoggr_UpdateSecondPhaseTransition(struct Nidhoggr *t)
@@ -2849,7 +2849,7 @@ void Nidhoggr_UpdateSecondPhaseTransition(struct Nidhoggr *t)
                 t->posOffsetXVelocity = 0;
             }
             if (t->posOffsetZVelocity > 0) {
-                Nidhoggr_SetBehavior(t, 4);
+                Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_SECOND_PARTS);
                 Nidhoggr_ResetAllPartHealth(t);
             }
             break;
@@ -2935,7 +2935,7 @@ void Nidhoggr_UpdateSecondPartPhase(struct Nidhoggr *t)
             allDead = 0;
     }
     if (allDead)
-        Nidhoggr_SetBehavior(t, 5);
+        Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_SLOW_RETURN);
 }
 
 void Nidhoggr_UpdateSlowReturn(struct Nidhoggr *t)
@@ -2966,7 +2966,7 @@ void Nidhoggr_UpdateSlowReturn(struct Nidhoggr *t)
                 t->swayXVelocity = 0;
                 if (t->pos.x == 0x1e0 && t->pos.z > 0x4fb && t->pos.z <= 0x504) {
                     t->pos.z = 0x500;
-                    Nidhoggr_SetBehavior(t, 6);
+                    Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_TIMED_ATTACK);
                 }
             }
             break;
@@ -3003,7 +3003,7 @@ void Nidhoggr_UpdateFastReturn(struct Nidhoggr *t)
                 t->swayXVelocity = 0;
                 if (t->pos.x == 0x1e0 && t->pos.z > 0x4fb && t->pos.z <= 0x504) {
                     t->pos.z = 0x500;
-                    Nidhoggr_SetBehavior(t, 6);
+                    Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_TIMED_ATTACK);
                 }
             }
             break;
@@ -3084,9 +3084,9 @@ void Nidhoggr_UpdateTimedAttackSequence(struct Nidhoggr *t)
         case 6:
             if (gGameState->positionX > 0xeff) {
                 if ((t->groupHp[0] <= 0 && t->groupHp[1] <= 0) || t->life <= 0)
-                    Nidhoggr_SetBehavior(t, 12);
+                    Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_LEFTWARD_RETREAT);
                 else
-                    Nidhoggr_SetBehavior(t, 10);
+                    Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_EFFECT_ATTACK);
             } else {
                 SceneAnimation_InitTimedCollider(t);
                 t->state++;
@@ -3125,7 +3125,7 @@ void Nidhoggr_UpdateRetreat(struct Nidhoggr *t)
                 t->posOffsetXVelocity = -0x30;
             Nidhoggr_UpdateAnchoredSway(t, 0x200, 0x980);
             if (t->pos.x <= 0) {
-                Nidhoggr_SetBehavior(t, 4);
+                Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_SECOND_PARTS);
                 Nidhoggr_ResetAllPartHealth(t);
             }
             break;
@@ -3212,17 +3212,17 @@ void Nidhoggr_UpdateEffectAttack(struct Nidhoggr *t)
         case 7:
             Nidhoggr_SetBackgroundMode(t, 0);
             switch (t->mode) {
-                case 8:
+                case NIDHOGGR_BEHAVIOR_EFFECT_ATTACK_8:
                     t->pos = gNidhoggrEffectAttackPositionA;
-                    Nidhoggr_SetBehavior(t, 2);
+                    Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_FIRST_PARTS);
                     break;
-                case 9:
+                case NIDHOGGR_BEHAVIOR_EFFECT_ATTACK_9:
                     t->pos = gNidhoggrEffectAttackPositionB;
-                    Nidhoggr_SetBehavior(t, 4);
+                    Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_SECOND_PARTS);
                     break;
-                case 10:
+                case NIDHOGGR_BEHAVIOR_EFFECT_ATTACK:
                     t->pos = gNidhoggrEffectAttackPositionC;
-                    Nidhoggr_SetBehavior(t, 0xb);
+                    Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_FAST_RETURN);
                     break;
             }
             t->posOffsetXVelocity = 0;
@@ -3271,7 +3271,7 @@ void Nidhoggr_UpdateLeftwardRetreat(struct Nidhoggr *t)
             Nidhoggr_UpdateWideSway(t);
             break;
         case 2:
-            Nidhoggr_SetBehavior(t, 0x11);
+            Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_DEPARTURE);
             break;
     }
 }
@@ -3546,8 +3546,8 @@ void Nidhoggr_CheckActivationTriggers(struct Nidhoggr *p)
     struct QueueMessage *message;
     s32 remaining = MessageQueue_GetMessagesById(p->actorId, &message);
     for (; remaining > 0; remaining--, message++) {
-        if (*(const u16 *)message->values == 0 && p->mode == 0)
-            Nidhoggr_SetBehavior(p, 1);
+        if (*(const u16 *)message->values == 0 && p->mode == NIDHOGGR_BEHAVIOR_WAITING)
+            Nidhoggr_SetBehavior(p, NIDHOGGR_BEHAVIOR_ENTRANCE);
     }
 }
 
@@ -3610,19 +3610,19 @@ s32 Nidhoggr_UpdateCutscene(struct Nidhoggr *t)
         struct SceneEventCommand *cmd = queue->pending[g->phase][i];
         switch (cmd->kind) {
             case 0:
-                Nidhoggr_SetBehavior(t, 0xd);
+                Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_OFFSCREEN);
                 break;
             case 33:
-                Nidhoggr_SetBehavior(t, 0xe);
+                Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_DESCENDING_EXIT);
                 break;
             case 34:
-                Nidhoggr_SetBehavior(t, 0xf);
+                Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_RIGHTWARD_PASS);
                 break;
             case 35:
-                Nidhoggr_SetBehavior(t, 0x10);
+                Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_LEFTWARD_EXIT);
                 break;
             case 36:
-                Nidhoggr_SetBehavior(t, 0x12);
+                Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_ARRIVAL);
                 break;
         }
         SceneMessages_SetPendingTrigger(queue, cmd);
@@ -3694,7 +3694,7 @@ s32 Nidhoggr_Init(struct Nidhoggr *t, s32 unusedA, s32 unusedB)
     Nidhoggr_InitBackgrounds(t);
     Nidhoggr_InitParts(t);
     Nidhoggr_InitSuspendedObject(t);
-    Nidhoggr_SetBehavior(t, 0);
+    Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_WAITING);
     t->life = t->maxLife;
     maximum = &gGameState->unk61C;
     *maximum = (s16)t->maxLife;
@@ -3750,7 +3750,7 @@ void *Nidhoggr_CreateCutscene(u16 id, u16 arg)
         t->cameraPos.x = t->targetSourceZ;
         t->cameraTarget = t->cameraPos;
         SceneMessages_RegisterReceiver(&t->receiver, t->actorId, 4);
-        Nidhoggr_SetBehavior(t, 0xd);
+        Nidhoggr_SetBehavior(t, NIDHOGGR_BEHAVIOR_OFFSCREEN);
     }
     return t;
 }

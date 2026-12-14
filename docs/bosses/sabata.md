@@ -21,7 +21,7 @@ keyword `t` (default 2) already holds an actor it returns that; otherwise it cre
 | `i` | 1 = a cutscene instance | `base.locked` |
 | `P` | count | `playerCount` |
 | `p` | position, facing | body position and direction |
-| `s` | health, two thresholds, defense | `base.health`, `stageHealth[0..1]`, `defense` |
+| `s` | health, two thresholds, defense | `base.health`, `stageHealth[0..1]`, `defense` (story 113: 1612, 806, 403, 20) |
 | `a` | five values | `projectilePower`, `spinRadius`, `hazardParameter`, `proximityVolumeParameter`, `summonParameter` |
 | `e` | two script ids | `stageScripts[0..1]`, run when a stage threshold is crossed |
 | `c` | script ids | defeat scripts |
@@ -38,7 +38,9 @@ He starts in the AI's first step (`SABATA_STEP_WAIT`), standing.
    bearing and squared distance to each player.
 2. `Sabata_RunController`: the current controller mode.
 3. `Sabata_StartRequestedMove`: the request hook. It starts a requested move
-   (`base.actionAnimation`) and applies pending damage (`Sabata_ApplyPendingDamage`).
+   (`base.actionAnimation`). Damage is not applied here: each move calls the damage hook
+   (`base.actionTryUpdate`, `Sabata_ApplyPendingDamage`) itself, and a move that cares about
+   new requests calls the request hook (`base.actionReset`) again.
 4. `Sabata_RunMove`: the running move's callback.
 5. `Sabata_UpdatePresentation`: colliders, palette (`Sabata_UpdatePalette`), camera shake,
    charge particles, shadow and spin effect.
@@ -77,16 +79,26 @@ The fight is hide-and-seek. Sabata patrols the arena's four routes in short dash
 
 `Sabata_SelectStep` chooses the next step from the stage, `lastStep` and the outcome:
 
-* **Stage 0.**
-  * Seeing the player leads to `SHOOT`, or to `SPIN_ATTACK` within 384 (`SABATA_CLOSE_RANGE`).
-  * A hurt leads to `ALERT`.
-  * A stimulus leads to `INVESTIGATE`.
-  * A frontal contact leads to `RETREAT`.
-  * Otherwise he goes on with `PATROL` or `SEARCH`.
-  * After a spin, `Sabata_CanBeStaggered` sends him to `STAGGER` and then `DAZED`. This is the
-    opening to hit him.
-* **Stage 1.** After most steps he runs `LAY_HAZARDS`: dashes through route points, leaving
-  proximity hazards. `FROST` follows. Seeing the player still leads to shots and spins.
+* **Stage 0.** "Attack" below means `SPIN_ATTACK` when the player is within 384
+  (`SABATA_CLOSE_RANGE`), otherwise `SHOOT`.
+  * A frontal contact leads to `RETREAT` from every searching step, and `RETREAT` ends in an
+    attack. He retreats to a clear point away from the contact (`hitDirection + 128`).
+  * From `WAIT`, `SEARCH` and `ALERT`, seeing the player leads straight to an attack.
+  * From `PATROL`, `INVESTIGATE` and `LOOK_AROUND`, seeing the player leads to `ALERT` first:
+    an emote (about 30 frames) that also arms the quick turn (`quickTurnTimer` = 600). `ALERT`
+    then attacks.
+  * A hurt leads to `ALERT` from `WAIT`, `PATROL` and `LOOK_AROUND`; a hurt during a spin
+    leads to `RELOCATE`, and a hurt during `RELOCATE` to an attack.
+  * A stimulus leads to `INVESTIGATE`, then `LOOK_AROUND`.
+  * Otherwise he goes on with `PATROL` (after `WAIT`, `SEARCH`, `RELOCATE`) or `SEARCH`
+    (after `SHOOT` with no outcome, a finished spin, `LOOK_AROUND`).
+  * After a spin, `Sabata_CanBeStaggered` sends him to `STAGGER`, then `DAZED`, then
+    `RELOCATE`. This is the opening to hit him.
+* **Stage 1.** After `WAIT`, `SHOOT`, `PATROL`, `ALERT`, `LOOK_AROUND`, a finished spin or
+  `DAZED` he runs `LAY_HAZARDS`: dashes through route points, leaving proximity hazards. A
+  hurt during `LAY_HAZARDS` leads to an attack. `FROST` follows the hazards; a hit during
+  `FROST` sets `SABATA_ATTACK_HURT_DURING_FROST` and leads to `DAZED` (measured,
+  pilot-sabata-defeat).
 * **Stage 2.** Stage 0's rules apply again. A random fallback picks `SUMMON` (1 in 8, then 1 in
   2 after a relocate) or `PATROL`. A stagger after a summon removes the summoned actors
   (`SceneSteeringActor_RequestRemovalAll`).
@@ -101,20 +113,33 @@ proximity latch.
 ## Damage and defeat
 
 Hits are recorded by the collider callbacks (`SabataImpact_OnBodyHit`,
-`SabataImpact_OnProximityContact`) and by the damage hook `Sabata_OnDamage`, which picks the
-reaction: kind 0 is a flinch, 1 is the defeat path and 2 is a knockback. The request hook then
-runs `Sabata_ApplyPendingDamage`:
+`SabataImpact_OnProximityContact`) into `lastDamage`, `lightHit` and `hitAttributes`.
 
-* **Sunlight.** It burns him for `sunLevel * 5`, at most once every 60 frames
-  (`sunDamageCooldown`).
+**Dark Fang.** `Sabata_OnDamage` is his target-registry callback (`base.damageCallback`), which
+the player's Dark Fang grab calls (`SceneActors_ApplyDamage`, from `Player_UpdateGrabMotion`):
+
+* kind 0, a bite that leaves him alive: `SABATA_REACTION_BITTEN` and `SABATA_MOVE_BITTEN`;
+  the bite drains his life while it lasts (measured: 1612 to 1032 over 164 frames);
+* kind 1, a bite that kills: the defeat path;
+* kind 2, the player lets go: `SABATA_REACTION_KNOCKBACK` and `SABATA_MOVE_KNOCKBACK`.
+
+Hits taken while `BITTEN` do not count toward the three-hit knockback.
+
+Each move calls the damage hook, `Sabata_ApplyPendingDamage`:
+
+* **Sunlight.** It burns him for `sunLevel * 5` when he stands in light, at most once every 61
+  calls (`sunDamageCooldown` = 60, counted down by the same function).
 * **Light hits.** These show `lightHitPalette`.
 * **Thresholds.** Damage is clamped at the current stage threshold
   (`Sabata_ClampDamageToStage`), so a single hit cannot skip a stage.
 * **Knockback.** Three hits within 90 frames (`recentHitCount`, `framesSinceHit`), or crossing
   a threshold, cause a knockback: `SABATA_MOVE_KNOCKBACK` and
   `SABATA_REACTION_KNOCKBACK_RELOCATE`, which dashes him away afterwards.
-* **Defeat.** At 0 health, `Sabata_CheckDefeat` starts `SABATA_MOVE_DEFEAT` and
-  `SABATA_REACTION_DEFEAT`.
+* **Defeat.** At 0 health, `Sabata_ApplyPendingDamage` sets flag 2 and enters
+  `SABATA_MOVE_DEFEAT` directly; on the next controller frame `Sabata_CheckDefeat` starts
+  `SABATA_REACTION_DEFEAT`. `SabataMove_Defeat` removes the summoned actors, waits 15 frames
+  (and for the player to leave actions 12 and 38), runs the first `c` script, plays the
+  collapse, and runs the second `c` script when the sprite reports done.
 
 ## Scene commands
 
@@ -129,7 +154,8 @@ runs `Sabata_ApplyPendingDamage`:
 
 ## Unknowns
 
-* `SabataMove_HitRecoil` (0817E424) is not in the move table. It may be unused.
+* `SabataMove_HitRecoil` (0817E424) is not in the move table and nothing calls it or stores its
+  address: unused (BUGS D49).
 * `SabataImpact_OnAttackContact` is empty.
 * `unknown175`, `unknown4E1`, `unknown502`, `unknown505`, `unknown50C`, `unknown512`,
   `unknown514` and `unknownC28` are unnamed: no reader, or a reader that does not settle them.

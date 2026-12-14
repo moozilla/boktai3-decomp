@@ -10,7 +10,7 @@ The code in `src/bosses/nidhoggr/` covers two actors.
   bytes).
   * It is a task with its own scene receiver, not a `struct BossActor`. Its body is 26 animated
     segments (`rows`), each with an attack and a body collider, and nine breakable parts (`hp[9]`,
-    `dead[9]`).
+    `partSequence[9]`).
   * Created by `chara 0xB06E` (`Nidhoggr_Create`), or by `chara 0x24E1` for the cutscene copy
     (`Nidhoggr_CreateCutscene`). Both are on task list 8.
   * The pilot meets him in story 143 to 145 (scenes 4859 to 4915).
@@ -38,26 +38,42 @@ The code in `src/bosses/nidhoggr/` covers two actors.
 | `e` | 0 | `script`, called when a cutscene departs |
 | `c` or `f` | | the camera target (`targetSource*`, `targetMode`) |
 
-`mode` selects a behavior from `gNidhoggrBehaviorCallbacks`, and `state` is the step within
-it. The behaviors, in table order:
+`mode` (`enum NidhoggrBehavior`) selects a behavior from the 19-entry
+`gNidhoggrBehaviorCallbacks`, and `state` is the step within it. Only `Nidhoggr_SetBehavior`
+writes `mode` (and clears `state`). `Nidhoggr_UpdateState` runs the behavior, then
+`Nidhoggr_UpdatePartSequences`.
 
-1. waiting pose
-2. entrance
-3. first part phase
-4. transition to the second phase
-5. second part phase
-6. slow return
-7. timed attack sequence
-8. retreat
-9. three effect attacks
-10. fast return
-11. leftward retreat
-12. offscreen pose
-13. descending exit
-14. rightward pass
-15. leftward exit
-16. departure
-17. arrival
+| # | `NIDHOGGR_BEHAVIOR_` | Function | Notes |
+|---|---|---|---|
+| 0 | `WAITING` | `Nidhoggr_InitWaitingPose` | until a scene message starts him (`Nidhoggr_CheckActivationTriggers` sets 1) |
+| 1 | `ENTRANCE` | `Nidhoggr_UpdateEntrance` | |
+| 2 | `FIRST_PARTS` | `Nidhoggr_UpdateFirstPartPhase` | five parts (hp slots 0-3 and 8) |
+| 3 | `SECOND_PHASE_TRANSITION` | `Nidhoggr_UpdateSecondPhaseTransition` | |
+| 4 | `SECOND_PARTS` | `Nidhoggr_UpdateSecondPartPhase` | all nine parts, refilled |
+| 5 | `SLOW_RETURN` | `Nidhoggr_UpdateSlowReturn` | |
+| 6 | `TIMED_ATTACK` | `Nidhoggr_UpdateTimedAttackSequence` | the two body groups (`groupHp`) |
+| 7 | `RETREAT` | `Nidhoggr_UpdateRetreat` | never selected (BUGS D45) |
+| 8, 9 | `EFFECT_ATTACK_8`, `_9` | `Nidhoggr_UpdateEffectAttack` | never selected |
+| 10 | `EFFECT_ATTACK` | `Nidhoggr_UpdateEffectAttack` | from `TIMED_ATTACK`; ends in `FAST_RETURN` |
+| 11 | `FAST_RETURN` | `Nidhoggr_UpdateFastReturn` | back to `TIMED_ATTACK` |
+| 12 | `LEFTWARD_RETREAT` | `Nidhoggr_UpdateLeftwardRetreat` | when life reaches 0 outside `TIMED_ATTACK`, and after it |
+| 13-16, 18 | `OFFSCREEN`, `DESCENDING_EXIT`, `RIGHTWARD_PASS`, `LEFTWARD_EXIT`, `ARRIVAL` | | the cutscene copy's moves, picked by scene message |
+| 17 | `DEPARTURE` | `Nidhoggr_UpdateDepartureTransition` | the end; the task is destroyed |
+
+Measured (pilot-nidhoggr-full-battle, save 0045, `l` = 6609, `g` = 291): 0, 1, 2 (five
+parts), 3, 4 (nine parts), 5, 6 (the groups take life from 2535 to 73), 12, 17. Each destroyed
+part takes its 291 off `life`.
+
+**Part sequences.** `partSequence[i]` is part i's attack cycle, run by
+`Nidhoggr_UpdatePartSequences`: 0 idle; `Nidhoggr_ActivateRandomPart(s2)` sets 1 (reveal), and
+the steps go through fire and hold (2-7) to hide (8, 9) and back to 0, each waiting for the
+part's row animation. Destroying a part (hp 0) resets its sequence to 0. The row group depends
+on `mode` (first or second part phase).
+
+**Damage.** `Nidhoggr_ReceivePartContact` and `Nidhoggr_ApplyPartDamage` (the Dark Fang grab
+callback, BUGS D47) map the hit row to a part, take the damage off the part's `hp` and off
+`life`, and publish `life` to `gGameState->unk618` (the boss gauge). At `life` 0, outside
+`TIMED_ATTACK`, he switches to `LEFTWARD_RETREAT`.
 
 The parts fire effects from a shared pool (`struct NidhoggrEffectPool`, `effect_pool.c`, the
 `Nidhoggr_Create*Effect` and `*Burst` units): seeking, falling, flyby and sweep projectiles.
@@ -89,10 +105,12 @@ Destroying a part hides it with an explosion (`Nidhoggr_HidePartWithExplosion`).
 1. `NidhoggrDuel_UpdateFrame`: scene commands, movement, animation, and the sprite position with
    the shake and the tremble.
 2. `NidhoggrDuel_RunController`.
-3. `NidhoggrDuel_StartRequestedMove`, which also runs `NidhoggrDuel_ApplyPendingDamage`.
-4. `NidhoggrDuel_RunMove` (skipped while player status 4 is set).
-5. `NidhoggrDuel_UpdatePresentation`: the swarm check, colliders, the hit flash and the palette
+3. `NidhoggrDuel_RunMove` (skipped while player status 4 is set). Each move calls the damage
+   hook (`base.actionTryUpdate` = `NidhoggrDuel_ApplyPendingDamage`) and then the request hook
+   (`base.actionReset` = `NidhoggrDuel_StartRequestedMove`) itself.
+4. `NidhoggrDuel_UpdatePresentation`: the swarm check, colliders, the hit flash and the palette
    fades.
+5. The linked actor's state request (`linkedActorId`) on a 300-frame cycle (`phaseTimer`).
 
 ### Moves and the controller
 
@@ -112,11 +130,18 @@ The controller has three modes:
 
   After an attack he waits 60 frames, or `attackRecovery` after the bomb (shortened at half
   health).
-* **Reaction.** The steps are `FLINCH`, `KNOCKBACK`, `STAGGER` and `DEFEAT`. The damage hook
-  `NidhoggrDuel_OnDamage` handles kind 0 as a flinch, 2 as a knockback and 1 as a defeat.
-  `NidhoggrDuel_ApplyPendingDamage` subtracts health, shows the damage and adds to
-  `staggerDamage`. Reaching `staggerThreshold` staggers him, and all minions die. A light hit
-  shows `lightHitPalette`. At 0 health he is defeated.
+* **Reaction.** The steps are `BITTEN`, `RELEASED`, `STAGGER` and `DEFEAT`.
+  `NidhoggrDuel_OnDamage` is his target-registry callback, called by the player's Dark Fang
+  grab: kind 0 (a bite that leaves him alive) starts `BITTEN`, which drains his life while
+  held (measured 1198 to 1039); kind 2 (the player lets go) starts `RELEASED` (20 frames, then
+  a 30-frame wait); kind 1 (a killing bite) the defeat. He does not move while bitten.
+  `NidhoggrDuel_ApplyPendingDamage` subtracts health, shows the damage, gives 15 frames of hit
+  invulnerability and adds to `staggerDamage`. Reaching `staggerThreshold` (194 in the
+  story's script; measured with the Sol Saber's 127 a hit, so the second hit) staggers him:
+  the minions die, and `NidhoggrDuelReaction_Stagger` sets `counterAttack`, so the next attack
+  is the orb attack and the wait before it is 30 frames. A light hit shows `lightHitPalette`.
+  At 0 health he is defeated: `NidhoggrDuelMove_Defeat` runs the first `c` script, unlocks
+  bestiary entry 80 when the animation ends and runs the second (`movePhase` 0 to 1).
 * **Script.** There are nine steps (`enum NidhoggrDuelScriptStep`), started by scene commands:
 
 | Command | Step | Move |
