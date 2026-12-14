@@ -4,7 +4,8 @@ Tags: #bosses #hresvelgr
 
 Hresvelgr is the flying bird boss. Code: `src/bosses/hresvelgr/`, structure
 `struct HresvelgrTravelActor` in `include/bosses/hresvelgr/hresvelgr_travel.h`
-(0x7E8 bytes). The game's hint text (script 979, texts 1815-1832) says he flies
+(0x7E8 bytes; its first 0x174 bytes are the boss base, `struct BossActor base`, see
+`include/bosses/boss_actor.h`). The game's hint text (script 979, texts 1815-1832) says he flies
 too high to hit from the ground. The player either grows the Solar Roots with
 Earth attacks and fights from atop them, or uses a long sword. His grab-and-slam
 attack is called Shrike Drop: dodge the dive, then drive him back.
@@ -13,7 +14,7 @@ attack is called Shrike Drop: dodge the dive, then drive him back.
 
 | Object | Created by | Notes |
 |---|---|---|
-| `struct HresvelgrTravelActor` | `Hresvelgr_Create` (`Task_Create(9, sizeof)`), pointer in `gHresvelgr` | Opens with `struct Task`, a 0x30-byte gap and the scene-actor `SceneActorBody` at 0x48 (the same head as Ratatosk's). The task callback is `Hresvelgr_Update`. `Hresvelgr_InitFromScript` reads the script arguments (below). |
+| `struct HresvelgrTravelActor` | `Hresvelgr_Create` (`Task_Create(9, sizeof)`), pointer in `gHresvelgr` | Opens with the boss base (`base`: task, scene-actor body at 0x48, the controller and move machines, hit and target bookkeeping), the same 0x174 bytes as every boss; its own members start at 0x174. The task callback is `Hresvelgr_Update`, which also counts `base.effectTimer` every frame (the sway reads its low byte as a sine angle). `Hresvelgr_InitFromScript` reads the script arguments (below). |
 | Colliders | `Hresvelgr_InitBodyCollider` (`Hresvelgr_OnBodyContact`), `Hresvelgr_InitLowerBodyCollider` (`Hresvelgr_OnSecondaryContact`), `Hresvelgr_InitializeCollider` (`Hresvelgr_IgnoreContact`) | `attackCollider` and `bodyColliders[2]`. |
 | Shot pools | `Hresvelgr_CreateShotPool` (`gDirectionBurstEmitter`), `Hresvelgr_CreateProjectilePool`, `Hresvelgr_CreateEffectPool`, `HresvelgrEffectPool_Create` | The `DirectionBurst_Emit*` functions fire bursts in fans, lines and spreads. |
 | Falling actor | `Hresvelgr_CreateMovingProjectile` (`Task_Create(10, 0x13C)`) | `Hresvelgr_UpdateMovingProjectile`; `HresvelgrFallingActor_UpdateShutdown` ends it. |
@@ -21,15 +22,25 @@ attack is called Shrike Drop: dodge the dive, then drive him back.
 
 `Hresvelgr_Destroy` and the `Hresvelgr_Destroy*Pool` functions free them.
 
-Script keyword `s` (`Hresvelgr_InitFromScript`): health (default 1), `lowerBodyDamage`
-(also passed to `SceneActors_SetHealthLimits` as the extra value), `bodyDamage` (to
-`Hresvelgr_InitBodyCollider`), `flinchThreshold` (default 100), the damage kind for
-`SceneActors_SetDamageCallback`, `unknown37A`. Keyword `E` is `experienceReward`. In
-the full battle the values were 1,019 HP, 4, 1 and a threshold of 150.
+Script keyword `s` (`Hresvelgr_InitFromScript`): health (default 1),
+`lowerBodyDamageShift` and `bodyDamageShift` (a hit on the lower body or the body does its
+cost shifted right by this much; both also go to the colliders, and the lower body's to
+`SceneActors_SetHealthLimits` as the extra value), `flinchThreshold` (default 100), the
+damage kind for `SceneActors_SetDamageCallback`, `hitContactHundredths`. Keyword `a`:
+the attack collider's `attackPower`, `attackKnockback`, `attackInvincibility` (default 50,
+80, 60), then the shot, effect and projectile pool sizes, `releaseHeight` and
+`backgroundState`. Keyword `E` is `experienceReward`. In the full battle the `s` values
+were 1,019 HP, 4, 1 and a threshold of 150.
 
 ## State machine
 
-`Hresvelgr_UpdateBehaviorMode` picks one of three mode handlers by `actionMode`:
+The two machines are the boss base's (`base.actionMode` -> `actionPhase` for the
+controller, `base.actionState` with `actionCallback` for the move; `boss_actor.h`).
+`base.unkA1` holds flags for the current controller step (cleared before each step):
+1 skips the move for a frame after `Hresvelgr_UpdateRestart` restored it
+(`Hresvelgr_RunStateCallback`), 2 counters a hit (below), 4 keeps the camera off the
+boss (`Hresvelgr_UpdateCollisionPresentation`).
+`Hresvelgr_UpdateBehaviorMode` picks one of three mode handlers by `base.actionMode`:
 `Hresvelgr_UpdateActiveMode` (0, fighting), `Hresvelgr_UpdateSecondaryMode` (1,
 reactions) or `Hresvelgr_UpdateTriggerMode` (2, scene commands). Each frame
 `Hresvelgr_UpdateActiveMode` first asks `Hresvelgr_TryStartReaction` whether a
@@ -37,8 +48,8 @@ reaction must interrupt (defeat, flinch, ...); if not,
 `Hresvelgr_UpdatePrimaryBehavior` runs the behavior in `actionPhase`
 (`enum HresvelgrBehavior`) and `Hresvelgr_SelectNextBehavior` picks the next one
 once the behavior sets `behaviorFinished`. A behavior asks for moves by writing
-`requestedAnimation` (`enum HresvelgrMove`); `Hresvelgr_ApplyRequestedAction`
-starts the move's handler, and the running move is `currentAnimation`.
+`base.actionAnimation` (`enum HresvelgrMove`); `Hresvelgr_ApplyRequestedAction`
+starts the move's handler, and the running move is `base.actionState`.
 
 ### Behaviors (`sHresvelgrPrimaryBehaviorHandlers`, `enum HresvelgrBehavior`)
 
@@ -135,7 +146,17 @@ slams them down, shakes the camera and sets them down with
 
 ## Damage and defeat
 
-* `Hresvelgr_ApplyContactDamage` applies the hits the body colliders collected.
+* The body colliders' callbacks (`Hresvelgr_OnBodyContact`, `Hresvelgr_OnSecondaryContact`)
+  only record the hit: `bodyHitDamage` / `lowerBodyHitDamage` (the cost shifted right by
+  the damage shift), the reaction flags, `hitDirection`, `invulnerabilityTimer` (the
+  hitting collider's response value) and the debris and spark requests; they ignore hits
+  while `recoveryFrames` runs.
+* `Hresvelgr_ApplyContactDamage` applies them once a frame (the body's hit, else the
+  lower body's). A hit with debris shakes the sprite for 15 frames (`renderShake`); the
+  hit palette (bank 0x2F7) shows for 10 (`paletteRestoreTimer`). While `base.unkA1 & 2`
+  is set (the attack cycles set it in their approach steps) a hit whose stat-reward flags
+  are exactly 16 does no damage and sets flag 0x04000000 instead, which sends the cycle to
+  its step 3.
   Each hit adds to `flinchDamage`; the hit that takes it past `flinchThreshold`
   sets flag 1, and `Hresvelgr_TryStartReaction` then plays FLINCH (measured: 50 per
   hit, flinches at 819, 419, 219 and 19 HP with a threshold of 150). A modder changes
@@ -146,7 +167,7 @@ slams them down, shakes the camera and sets them down with
   without the flicker.
 * Sunlight: when neither timer runs and `Hresvelgr_GetEnvironmentalLevel` is nonzero
   (he is inside a sunlit area, `AreaEffect_IsPositionCovered`), he takes
-  `sunLevel * 5` with sparks and song 0x12A, at most every 60 frames.
+  `sunLevel * 5` with sparks and song 0x12A, at most every 60 frames (`sunlightCooldown`).
 * A collider hit with flag 0x40 plays song 0x211 and no sparks.
 * Defeat, in order: `Hresvelgr_ApplyContactDamage` clamps health to 0 and sets
   flag 2; `Hresvelgr_TryStartReaction` requests DEFEAT and enters reaction phase 5
@@ -159,14 +180,12 @@ slams them down, shakes the camera and sets them down with
 
 ## Unknowns
 
-* `unknown18[0x30]` after the task header: on the ROM nothing stores there after
+* `base.unknown18` after the task header: on the ROM nothing stores there after
   `Task_Create`'s clear (watched over the full battle).
-* `unknown358`-`unknown35C`, `unknown37A`, `unknown37E`, `unknown380`, `pad624`.
+* `unknown37E`, `unknown380`, `pad624`; `flinchPending` (0x329: a forced flinch, read by
+  `Hresvelgr_ApplyContactDamage`, no writer found).
 * Move names come from the handler names; the measured ones above agree with what
   he does, the other 16 are unmeasured.
-* Several handlers still see the boss through other views: `struct StateActor`
-  (`Hresvelgr_PlayDefeatSequence`, `Hresvelgr_Update`, the command handlers, ...),
-  `struct HresvelgrDamage` (`Hresvelgr_ApplyContactDamage`, names aligned with the
-  travel struct), `struct ColliderActor`, `struct SceneMover`,
-  `struct ActorReaction`, and a private `struct OffsetActor` in
-  `Hresvelgr_StepTowardTarget`.
+* The move handlers and commands that call the shared inlines (`StateActor_ConsumeActionEntry`,
+  `Hresvelgr_PlayDefeatSequence`, the command handlers, ...) still take
+  `struct StateActor *`, the shared code's type for the same bytes, as the Count's do.

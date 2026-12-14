@@ -6,10 +6,11 @@
 #include "bosses/hresvelgr/hresvelgr_travel.h"
 
 /* A scene event command with its s16 arguments (SceneEventCommand::value onwards). */
-struct Message {
-    u8 pad0[6];
-    u8 command;
-    u8 pad7;
+struct HresvelgrCommand {
+    u16 id;
+    u8 receiverKind, trigger;
+    u16 unknown4;
+    u8 kind, argumentCount;
     s16 args[3];
 };
 void Trigger_ConsumePending(void *, s32);
@@ -31,9 +32,9 @@ void Hresvelgr_DispatchSceneMessages(struct HresvelgrTravelActor *p)
     if (i < trigger->count[gSceneEventDispatchState->phase]) {
         do {
             const struct SceneEventDispatchState *dispatch = gSceneEventDispatchState;
-            struct Message *message = (struct Message *)trigger->pending[dispatch->phase][i];
+            struct HresvelgrCommand *message = (void *)trigger->pending[dispatch->phase][i];
             SceneMessages_SetPendingTrigger(trigger, (struct SceneEventCommand *)message);
-            switch (message->command) {
+            switch (message->kind) {
                 case 0:
                     Hresvelgr_StartAction(p, 2, 0, 0);
                     Hresvelgr_StartReaction(p, Hresvelgr_MoveHoldStill, HRESVELGR_MOVE_HOLD_STILL);

@@ -568,7 +568,7 @@ wrong moment can change (E3A02004 after a SWI instead of E55EC002).
   accepts requests from 1 through 39. The table has 39 entries, with
   index 0 reserved and index 38 assigned the defeat reaction.
 * **GBA (ROM instruction and data check).** The guard at +0x10 accepts
-  `requestedAnimation - 1` through 0x26. Request 39 reads 00000002
+  `base.actionAnimation - 1` through 0x26. Request 39 reads 00000002
   at 08611EB8, the first word of the neighboring effect-variant table.
   The dispatch stores that value as the actor's reaction callback.
 * **Reachable.** Latent. The behavior callbacks request at most 38.

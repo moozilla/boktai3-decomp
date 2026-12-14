@@ -182,10 +182,11 @@ export function enemies(g) {
         solarWeak: a.solarWeak }) });
   }
   const h = view(g, 'gHresvelgr', 'HresvelgrTravelActor');
-  if (h && h.health > 0 && !(h.flags & 2)) {
-    out.set(h.$addr, { id: h.$addr, kind: 'Hresvelgr', ...point(h.position), life: h.health,
-      facing: h.facing8, mode: h.currentAnimation, phase: h.action.state, phaseFrame: h.action.frame,
-      behavior: h.behavior.state, tell: name(g, h.actionCallback), flags: h.flags, hitLock: h.invulnerabilityTimer,
+  if (h && h.base.health > 0 && !(h.base.actionFlags & 2)) {
+    out.set(h.$addr, { id: h.$addr, kind: 'Hresvelgr', ...point(h.base.body.position), life: h.base.health,
+      facing: h.base.animationFacing8, mode: h.base.actionState, phase: h.action.state, phaseFrame: h.action.frame,
+      behavior: h.behavior.state, tell: name(g, h.base.actionCallback), flags: h.base.actionFlags,
+      hitLock: h.invulnerabilityTimer,
       trinityHits: g.lib.hresvelgrTrinityHits() });
   }
   return [...out.values()];

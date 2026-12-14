@@ -12,7 +12,7 @@
 
 #define HRESVELGR_ANIMATION_COUNT 39 /* animations 1 and up are real */
 
-/* requestedAnimation / currentAnimation: the moves of sHresvelgrReactionHandlers
+/* base.actionAnimation / actionState: the moves of sHresvelgrReactionHandlers
  * (Hresvelgr_ApplyRequestedAction). Named after their handlers; confidence=low. */
 enum HresvelgrMove {
     HRESVELGR_MOVE_NONE,
@@ -91,7 +91,10 @@ enum HresvelgrBehaviorTable {
  *    velocity;
  *  - base.callbackFrame: frames in the current move (read by the travel phases);
  *  - base.actionFlags: per-frame bits (1 flinch, 2 defeated, 4 and 8 colliders off);
- *  - base.unkA1: cleared before each behavior step;
+ *  - base.unkA1: flags for the current behavior step, cleared before each: 1 skip the move
+ *    for a frame (Hresvelgr_UpdateRestart, _RunStateCallback), 2 a hit with stat-reward
+ *    flags 16 counters instead of hurting (Hresvelgr_ApplyContactDamage), 4 no camera
+ *    offset (Hresvelgr_UpdateCollisionPresentation);
  *  - base.actionAnimation / actionState: enum HresvelgrMove;
  *  - base.actionMode, actionIndex, actionPhase: the behavior (enum HresvelgrBehavior in active
  *    mode);
@@ -236,8 +239,7 @@ static inline void Hresvelgr_SetFlags(struct HresvelgrTravelActor *actor, u32 fl
     actor->base.actionFlags |= flags;
 }
 
-/* SceneActorState_SetAnimation on this type: requestedAnimation is the StateActor's
- * actionAnimation (0xAA). */
+/* SceneActorState_SetAnimation on this type: request move ANIMATION (enum HresvelgrMove). */
 static inline void Hresvelgr_SetActionAnimation(struct HresvelgrTravelActor *actor, u32 animation)
 {
     actor->base.actionAnimation = animation;
@@ -269,9 +271,8 @@ static inline void Hresvelgr_SetReaction(struct HresvelgrTravelActor *actor,
     actor->base.actionCallback = (void (*)(void *, int))callback;
 }
 
-/* SceneActorState_EnterAction on this type: hand the actor to a reaction callback
- * as reaction state STATE (tick, currentAnimation, phase and phaseFrame are the
- * StateActor's callbackFrame, actionState, reactionPhase and reactionTimer). */
+/* SceneActorState_EnterAction on this type: hand the actor to move CALLBACK as move STATE
+ * (enum HresvelgrMove), with its frame count and reaction phase reset. */
 static inline void Hresvelgr_StartReaction(struct HresvelgrTravelActor *actor,
                                            void (*callback)(void *), int state)
 {

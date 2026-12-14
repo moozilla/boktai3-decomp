@@ -359,16 +359,16 @@ test('the vampire model uses signed health and the source sunlight flag', () => 
 
 test('Hresvelgr is tracked by the live boss pointer and its own contact state', () => {
   const addr = 0x02010000;
-  const actor = { health: 730, flags: 0, position: { x: 640, y: 512, z: 1920 } };
+  const actor = { base: { health: 730, actionFlags: 0, body: { position: { x: 640, y: 512, z: 1920 } } } };
   const g = { types: { globals: { gHresvelgr: { addr: 0x02000008 } } },
     u32: () => addr, u16: (offset) => offset === addr + 0x318 ? 17 : 0,
     at: () => actor, fn: { AreaEffect_IsPositionCovered: (position) => Number(position === addr + 0x54) } };
   const { hresvelgrTargets } = skill('hresvelgr', g);
   assert.deepEqual(hresvelgrTargets(), [{ addr, boss: 'Hresvelgr', health: 730, alive: true,
     x: 640, y: 512, z: 1920, hitLock: 17, solarReactive: true, collisionDisabled: false }]);
-  actor.flags = 0xc;
+  actor.base.actionFlags = 0xc;
   assert.equal(hresvelgrTargets()[0].collisionDisabled, true);
-  actor.flags = 2;
+  actor.base.actionFlags = 2;
   assert.deepEqual(hresvelgrTargets(), []);
 });
 
@@ -386,13 +386,13 @@ test('Hresvelgr tactics account for the script limit on hits to Trinity', () => 
 });
 
 test('Hresvelgr flight waits rewind when a captive takes a hit', () => {
-  const boss = { position: { y: 4000 } };
+  const boss = { base: { actionFlags: 0, body: { position: { y: 4000 } } } };
   const g = { at: () => boss, until: (stop, frames) => ({ stop, frames }) };
   const session = { frame: 100, snapshot: () => session.frame, restore: (frame) => { session.frame = frame; } };
   let hits = 1;
   const lib = skill('hresvelgr', g, {}, { session, where: () => ({ scene: 1, life: 487, y: 512 }), message: () => ({}) });
   lib.hresvelgrTrinityHits = () => hits;
-  const wait = lib.waitForHresvelgr({ addr: 8, y: boss.position.y });
+  const wait = lib.waitForHresvelgr({ addr: 8, y: boss.base.body.position.y });
   const { stop, frames } = wait.next().value;
   assert.equal(stop(), false);
   assert.equal(frames, 120);
