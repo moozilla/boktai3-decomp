@@ -52,7 +52,8 @@ receivers and commands) · [MGS_GCL_MATCHING](MGS_GCL_MATCHING.md) (the matched 
 routes, checkpoint comparisons).
 
 **Subsystems** (one doc per matched family; the title carries the address
-range). Scene actors: `SCENE_ACTOR_*`, [ACTOR_ATTACHMENT](ACTOR_ATTACHMENT.md),
+range). Bosses: [bosses/VANARGAND](bosses/VANARGAND.md) (objects, both state machines,
+attack choice, damage and defeat). Scene actors: `SCENE_ACTOR_*`, [ACTOR_ATTACHMENT](ACTOR_ATTACHMENT.md),
 [ACTOR_ATTACHMENT_MANAGER](ACTOR_ATTACHMENT_MANAGER.md),
 [STACKED_ACTOR](STACKED_ACTOR.md), [ROUTE_SPRITE_ACTOR](ROUTE_SPRITE_ACTOR.md),
 [HIT_SWITCH](HIT_SWITCH.md), [BOUNCING_OBJECTS](BOUNCING_OBJECTS.md). Scene
@@ -228,6 +229,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/TERRAIN_EDGE_MARKER.md](../docs/TERRAIN_EDGE_MARKER.md) | Terrain edge marker manager (tentative identity) | *#scripts* | 4 |
 | [docs/UNIT_WORKER.md](../docs/UNIT_WORKER.md) | Subsystem unit worker | *#text* | 5 |
 | [docs/WORKER.md](../docs/WORKER.md) | Worker playbook: matching with scope | #matching #process | 26 |
+| [docs/bosses/VANARGAND.md](../docs/bosses/VANARGAND.md) | Vanargand (`src/bosses/vanargand/`) | #bosses #vanargand #actors #scene-actors | 11 |
 | [docs/tasks/m4a.md](../docs/tasks/m4a.md) | Task: lift the MP2K (m4a) sound library from pokeemerald | *#sound #library* | 3 |
 | [docs/tasks/relatives.md](../docs/tasks/relatives.md) | Unmatched functions with matched relatives | *#tooling* | 35 |
 | [docs/tasks/script_targets.md](../docs/tasks/script_targets.md) | Decomp targets: the code the scripts call | *#scripts #assets #tooling* | 2 |
