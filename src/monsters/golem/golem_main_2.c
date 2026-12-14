@@ -238,33 +238,33 @@ route:
     if (*(u16 *)route & 4) {
         if (Actor_StepTowardTargetAxis(actor, route, 24, 24, body->speed, 0)) {
             s32 distance;
-            s32 d;
+            s32 headingError;
             body->rollTarget = body->targetDestination;
             SceneActorTerrain_Subtract(&diff, &body->rollTarget, &actor->base.body.position);
             distance = diff.x * diff.x + diff.z * diff.z;
             {
                 u8 *facing = &body->rollHeading;
                 body->stopSoundPending = 1;
-                d = Wrap(actor->base.tracking.heading - *facing);
+                headingError = Wrap(actor->base.tracking.heading - *facing);
             }
-            if (d < 0)
-                d = -d;
-            if (d <= 15 && distance <= 0xFFFE && body->speed > 199) {
+            if (headingError < 0)
+                headingError = -headingError;
+            if (headingError <= 15 && distance <= 0xFFFE && body->speed > 199) {
                 Golem_Recover(body);
                 return;
             }
             {
                 u32 facing = body->rollHeading;
-                s32 a = Wrap(Golem_DifferenceHeading(&diff) - facing);
-                a = a < 0 ? -a : a;
-                if (a <= 15) {
+                s32 targetError = Wrap(Golem_DifferenceHeading(&diff) - facing);
+                targetError = targetError < 0 ? -targetError : targetError;
+                if (targetError <= 15) {
                     u32 cell = SceneActorChase_CellAt(&body->rollTarget);
                     u32 height = SceneActorTerrain_GetCell(cell)->shapeAndHeight & 15;
                     u32 direction = ((body->rollHeading + 0x20) & 0xFF) >> 6;
                     if (!SceneActorTerrain_CompareNeighborHeight(cell, height, direction))
                         Skeleton_StepPosition(&body->rollTarget, direction);
                     Golem_AlignRollTarget(body);
-                } else if ((u32)(a - 0x34) <= 0x18)
+                } else if ((u32)(targetError - 0x34) <= 0x18)
                     Golem_AlignRollTarget(body);
             }
             if (Golem_TurnGap(body->previousHeading, &body->rollHeading) > 31) {
@@ -767,10 +767,10 @@ void Golem_UpdateEffectsAndContacts(void *);
 
 s32 Golem_OnUpdate(struct ChaseActor *actor)
 {
-    u32 m;
+    u32 mask;
     Golem_TickFacingQuadrant(actor);
-    m = 0x2000;
-    if ((actor->base.motionFlags & m) || actor->base.hitLockTimer == 0) {
+    mask = 0x2000;
+    if ((actor->base.motionFlags & mask) || actor->base.hitLockTimer == 0) {
         Callback_InvokeActor(actor, actor->base.stateCallbacks[actor->base.state]);
         SceneActorControl_DispatchControl(actor);
     }
@@ -841,22 +841,22 @@ static inline void GolemInit_ResetFlags(void *object)
 
 static inline void GolemInit_InitializeBody(void *object, u32 *fill)
 {
-    struct Golem *arg0 = object;
-    struct SceneActorChaseGroup *group = &arg0->chase.group;
-    struct SceneActorBody *body = &arg0->chase.base.body;
+    struct Golem *golem = object;
+    struct SceneActorChaseGroup *group = &golem->chase.group;
+    struct SceneActorBody *body = &golem->chase.base.body;
     struct ContactPosition origin;
     s32 mode, secondLimit, firstLimit, gateDuration, identity;
     struct SceneActorRegistryRoute *rt;
-    arg0->chase.base.behaviorFlags = 0;
-    arg0->chase.base.statusFlags = 0;
-    arg0->chase.base.enabled = 0;
-    arg0->chase.base.bounceTenths = 8;
-    arg0->chase.base.placementFlags = MonsterInit_ReadKeywordHalfword('M', 0);
-    arg0->chase.base.animationDurationScale = 0x40;
+    golem->chase.base.behaviorFlags = 0;
+    golem->chase.base.statusFlags = 0;
+    golem->chase.base.enabled = 0;
+    golem->chase.base.bounceTenths = 8;
+    golem->chase.base.placementFlags = MonsterInit_ReadKeywordHalfword('M', 0);
+    golem->chase.base.animationDurationScale = 0x40;
     MonsterInit_ClearPosition(fill, &origin);
     mode = Script_GetKeywordValue(0x4E, 0);
 
-    MonsterInit_ReadAttacks(&arg0->chase);
+    MonsterInit_ReadAttacks(&golem->chase);
 
     if (Script_SeekToKeyword(0x6C)) {
         firstLimit = MonsterInit_ReadWord(0x12C);
@@ -869,59 +869,59 @@ static inline void GolemInit_InitializeBody(void *object, u32 *fill)
     }
     MonsterInit_InitializeGate(&group->common.gate, gateDuration);
     MonsterInit_ReadRange(&group->common.control);
-    MonsterInit_ReadTargeting(&arg0->chase.base.tracking);
+    MonsterInit_ReadTargeting(&golem->chase.base.tracking);
     if (Script_GetKeywordValue(0x62, 0))
-        MonsterInit_SetStatusFlags(&arg0->chase, 0x200);
-    arg0->chase.base.findScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
-    arg0->chase.base.scriptId = MonsterInit_ReadKeywordHalfword(0x52, 0);
+        MonsterInit_SetStatusFlags(&golem->chase, 0x200);
+    golem->chase.base.findScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
+    golem->chase.base.scriptId = MonsterInit_ReadKeywordHalfword(0x52, 0);
 
     if (Script_SeekToKeyword(0x41)) {
-        MonsterInit_SetInitialHealth(&arg0->chase, MonsterInit_ReadHalfword(0));
-        group->halfHealth = MonsterInit_Half(MonsterInit_GetInitialHealth(&arg0->chase));
-        arg0->chase.base.field9E = MonsterInit_ReadByte(0);
-        arg0->chase.base.defense = MonsterInit_ReadByte(0);
-        arg0->chase.base.contactReward = MonsterInit_ReadByte(0);
-        arg0->chase.base.fieldA2 = MonsterInit_ReadHalfword(0);
-        arg0->chase.base.fieldA4 = MonsterInit_ReadHalfword(0);
+        MonsterInit_SetInitialHealth(&golem->chase, MonsterInit_ReadHalfword(0));
+        group->halfHealth = MonsterInit_Half(MonsterInit_GetInitialHealth(&golem->chase));
+        golem->chase.base.field9E = MonsterInit_ReadByte(0);
+        golem->chase.base.defense = MonsterInit_ReadByte(0);
+        golem->chase.base.contactReward = MonsterInit_ReadByte(0);
+        golem->chase.base.fieldA2 = MonsterInit_ReadHalfword(0);
+        golem->chase.base.fieldA4 = MonsterInit_ReadHalfword(0);
     }
 
-    MonsterInit_InitializeHealth(&arg0->chase, MonsterInit_GetInitialHealth(&arg0->chase),
+    MonsterInit_InitializeHealth(&golem->chase, MonsterInit_GetInitialHealth(&golem->chase),
                                  firstLimit, secondLimit);
 
     if (Script_SeekToKeyword(0x58)) {
-        arg0->chase.base.experience = MonsterInit_ReadWord(0);
-        arg0->chase.base.fieldA1 = MonsterInit_ReadByte(0);
+        golem->chase.base.experience = MonsterInit_ReadWord(0);
+        golem->chase.base.fieldA1 = MonsterInit_ReadByte(0);
     }
-    arg0->chase.base.hudKind = MonsterInit_ReadKeywordHalfword('K', 2);
+    golem->chase.base.hudKind = MonsterInit_ReadKeywordHalfword('K', 2);
     identity = (s16)Script_GetKeywordValue(0x56, -1);
     if (identity < 0)
         identity = 0xFFFF;
-    arg0->chase.base.hudLabel = identity;
+    golem->chase.base.hudLabel = identity;
     if (Script_GetKeywordValue(0x48, 0))
-        MonsterInit_SetStatusFlags(&arg0->chase, 0x800);
+        MonsterInit_SetStatusFlags(&golem->chase, 0x800);
     if (Script_GetKeywordValue(0x4C, 0))
-        MonsterInit_SetStatusFlags(&arg0->chase, 0x8000);
+        MonsterInit_SetStatusFlags(&golem->chase, 0x8000);
 
-    SceneBody_Init(body, mode, &origin, 0, 4, arg0);
+    SceneBody_Init(body, mode, &origin, 0, 4, golem);
     rt = &group->homeRoute;
-    if (MonsterInit_ReadRoute(&arg0->chase, group, rt)) {
-        MonsterInit_SnapToRoute(&arg0->chase.base.body.position, rt);
-        MonsterInit_DrawablePosition(&arg0->chase);
-        arg0->chase.base.body.direction = Route_GetCurrentPointFacing(rt);
+    if (MonsterInit_ReadRoute(&golem->chase, group, rt)) {
+        MonsterInit_SnapToRoute(&golem->chase.base.body.position, rt);
+        MonsterInit_DrawablePosition(&golem->chase);
+        golem->chase.base.body.direction = Route_GetCurrentPointFacing(rt);
     }
 
-    if (MonsterInit_TestMotionFlags(&arg0->chase, 0x200))
+    if (MonsterInit_TestMotionFlags(&golem->chase, 0x200))
         TargetRegistry_RegisterActor(&group->common.motionTarget, body,
                                      SceneActorReaction_SetMotionMode);
     SceneBody_SetSprite(
-        body, MonsterInit_GetDrawableKind(&arg0->chase) == 0 ? arg0->chase.base.drawable : 0);
-    if (MonsterInit_GetCategory(arg0) == 0x15)
-        SceneBody_SetMovementProbe(body, arg0->chase.base.movementProbe, 0x3C, 0x3C);
+        body, MonsterInit_GetDrawableKind(&golem->chase) == 0 ? golem->chase.base.drawable : 0);
+    if (MonsterInit_GetCategory(golem) == 0x15)
+        SceneBody_SetMovementProbe(body, golem->chase.base.movementProbe, 0x3C, 0x3C);
     else
-        SceneBody_SetMovementProbe(body, arg0->chase.base.movementProbe, 0x40, 0x40);
+        SceneBody_SetMovementProbe(body, golem->chase.base.movementProbe, 0x40, 0x40);
 
-    group->common.bodyId = arg0->chase.base.body.id;
-    group->common.bodyPosition = &arg0->chase.base.body.position;
+    group->common.bodyId = golem->chase.base.body.id;
+    group->common.bodyPosition = &golem->chase.base.body.position;
 }
 
 void Golem_InitAnimationProfile(struct RoomActor *);
@@ -988,11 +988,11 @@ static inline void GolemInit_InitializeReceiver(struct Golem *actor)
     GolemInit_Context(actor)->initialRange = actor->chase.base.tracking.range;
 }
 
-static inline void GolemInit_InstallCompletionCallbacks(struct Golem *arg0)
+static inline void GolemInit_InstallCompletionCallbacks(struct Golem *golem)
 {
-    arg0->chase.base.onMessage = SceneActorScript_OnCommand;
-    arg0->chase.base.update = (SceneActorResultCallback)Golem_OnSharedActorUpdate;
-    arg0->chase.base.destroy = (SceneActorResultCallback)Golem_OnDestroy;
+    golem->chase.base.onMessage = SceneActorScript_OnCommand;
+    golem->chase.base.update = (SceneActorResultCallback)Golem_OnSharedActorUpdate;
+    golem->chase.base.destroy = (SceneActorResultCallback)Golem_OnDestroy;
 }
 
 static inline void GolemInit_InitializePaletteRange(struct Golem *actor, u32 alternate, u32 current)
@@ -1008,7 +1008,7 @@ s32 Golem_Init(void *object)
     struct SceneActorChaseGroup *group = &arg0->chase.group;
     // concession-ok(const-local): CpuSet reads this fixed source word for both 8-byte fills.
     u32 zero;
-    struct ContactPosition tmp;
+    struct ContactPosition widgetPosition;
     u32 flag;
 
     GolemInit_ResetFlags(arg0);
@@ -1029,8 +1029,8 @@ s32 Golem_Init(void *object)
         actor->chase.base.drawable = Heap_Alloc(0x80);
         Memory_Clear(actor->chase.base.drawable, 0x80);
         heap = MonsterInit_Drawable(&actor->chase);
-        MonsterInit_ClearPosition(&zero, &tmp);
-        MonsterInit_InitializeWidget(heap, 0xCB05, 0x5290, &tmp);
+        MonsterInit_ClearPosition(&zero, &widgetPosition);
+        MonsterInit_InitializeWidget(heap, 0xCB05, 0x5290, &widgetPosition);
         actor->chase.base.animationIndex = 0xFF;
     }
     GolemInit_InitializeBody(arg0, &zero);

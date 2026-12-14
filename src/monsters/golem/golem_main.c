@@ -419,11 +419,6 @@ void Collider_SetAttackProperties(void *, u32, u32, u32, u32, u32);
 
 s32 Div(s32, s32);
 
-static inline u32 Flag(struct ChaseActor *a, u32 m, u32 off)
-{
-    return off == 0x2D4 ? *(u16 *)((u8 *)a + off) & m : *(u32 *)((u8 *)a + off) & m;
-}
-
 void Golem_UpdateAttackProperties(struct ChaseActor *actor)
 {
     struct Golem *state = actor->base.context;
@@ -560,7 +555,7 @@ void Golem_OnAttackCollision(struct ContactCollider *self, struct ContactCollide
     Chase_Delta(&delta, &origin, (void *)&other->x);
     self->direction = Math_Atan2(delta.x, delta.z);
     if (other->contactFlags & 15) {
-        if (Flag(base, 0x100, 0x2D4)) {
+        if (SceneActorChase_QueryMotionFlags(base, 0x100)) {
             if (base->base.controlKind == 0x29 || IsFrontal(base->base.body.direction, other)) {
                 RecordContact(actor, other);
                 Golem_AddDashImpact(state);
@@ -881,14 +876,14 @@ void Golem_UpdateDeath(struct ChaseActor *actor, s32 frame)
         actor->base.stepDone = 1;
 }
 
-void Golem_HoldWindupPose(struct RoomActor *s)
+void Golem_HoldWindupPose(struct RoomActor *actor)
 {
-    struct SceneActorControlMotionDrawable *drawable = s->drawable;
+    struct SceneActorControlMotionDrawable *drawable = actor->drawable;
     struct DisplaySequenceState *sequence = &drawable->sequence;
 
-    if (SceneActorControl_TakeFlag(&s->controlEntered)) {
-        SceneActorAnimation_SelectDirectionalEntry(s, GOLEM_ANIMATION_WINDUP);
-        s->restart = 0;
+    if (SceneActorControl_TakeFlag(&actor->controlEntered)) {
+        SceneActorAnimation_SelectDirectionalEntry(actor, GOLEM_ANIMATION_WINDUP);
+        actor->restart = 0;
     }
     if (sequence->index == 1)
         sequence->elapsed = 0;

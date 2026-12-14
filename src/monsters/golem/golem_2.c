@@ -545,21 +545,21 @@ void Golem_InitActionHandlers(struct Golem *actor)
     actor->chase.base.alertCallbacks = sGolemAltBehaviorHandlers;
 }
 
-s32 Golem_TickFacingQuadrant(struct Golem *a)
+s32 Golem_TickFacingQuadrant(struct Golem *golem)
 {
-    struct SceneActorBody *body = &a->chase.base.body;
-    struct Golem *state = a->chase.base.context;
+    struct SceneActorBody *body = &golem->chase.base.body;
+    struct Golem *state = golem->chase.base.context;
     u32 quadrant;
     u32 mask;
-    if (!SceneActor_ActionsBlocked(a)) {
+    if (!SceneActor_ActionsBlocked(golem)) {
         if (state->countdown)
             state->countdown--;
     }
     quadrant = (body->direction + 0x60) >> 6;
     mask = 3;
     mask &= quadrant;
-    a->facingQuadrant = mask;
-    a->previousHeading = a->rollHeading;
+    golem->facingQuadrant = mask;
+    golem->previousHeading = golem->rollHeading;
     return 1;
 }
 
