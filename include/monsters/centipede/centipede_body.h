@@ -33,7 +33,7 @@ struct TentacleBody {
     u16 routeHistory[6];
     struct SceneActorBody markedSegmentBody;
     u16 attackFlags;
-    u8 unknown8D2;
+    u8 wavePhase;
     u8 trailDelay; /* confidence=low: frames until the segment positions shift again */
     s8 oscillationDirection;
     u8 unknown8D5;
@@ -57,14 +57,14 @@ void SceneActorBehavior_ApplyContactReaction(struct SceneActorBehaviorContactVie
                                              struct SceneActorBehaviorContactView *,
                                              struct RoomActor *);
 void Centipede_EnterHitReaction(struct ChaseActor *);
-void CentipedeBody_GetDirectionFrame(u16, u32 *, u32 *);
-void CentipedeBody_ResetDirectionalAnimations(void *, s32);
-void CentipedeBody_RefreshDirectionalAnimations(void *, s32);
+void CentipedeBody_GetDirectionFrame(u16 direction, s32 *row, s32 *mirrored);
+void CentipedeBody_ResetDirectionalAnimations(struct TentacleBody *body, s32 kind);
+void CentipedeBody_RefreshDirectionalAnimations(struct TentacleBody *body, s32 kind);
 void Centipede_AssignSegmentPhases(void *);
 void ActorTrail_RestoreSavedState(struct ChaseActor *s);
 void ActorTrail_ResetAtSavedPosition(struct ChaseActor *);
 void SceneActorPalette_ClearCompletedTransitions(void);
-void CentipedeBody_RestartSegmentAnimations(void *, u32, u32, u32);
+void CentipedeBody_RestartSegmentAnimations(struct TentacleBody *body, s32 kind, s32 row, s32 mirrored);
 void CentipedeBody_UpdateSpreadRelease(struct ChaseActor *actor, s32 frame);
 void CentipedeBody_UpdateChargeSpread(struct ChaseActor *actor, s32 frame);
 void ActorTrail_ApplyAngularOffsets(void *, s32, s32, s32);

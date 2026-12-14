@@ -26,7 +26,7 @@ s32 ActorTrail_RemoveLastSegment(struct ChaseActor *actor)
             Collider_Remove(&segment->bodyCollider);
             setFlag(segment, 1);
             trail->spreadStage--;
-            Centipede_SpawnSparkBurst(&segment->position);
+            Centipede_SpawnSparkBurst(&segment->sprite.position);
             return 1;
         }
     }

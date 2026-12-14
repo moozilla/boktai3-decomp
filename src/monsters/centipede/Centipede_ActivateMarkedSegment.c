@@ -23,7 +23,7 @@ void Centipede_ActivateMarkedSegment(struct RoomActor *actor)
     if (found != 0xff) {
         u16 m;
         SceneBody_Init(&context->markedSegmentBody, actor->body.id + 1,
-                       &context->segments[found].position, 0, 7, context);
+                       &context->segments[found].sprite.position, 0, 7, context);
         context->markedSegmentBody.sprite = &context->segments[found];
         TerrainOverlay_QueueAddActor(&context->markedSegmentBody);
         m = 1;

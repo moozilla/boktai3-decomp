@@ -1,13 +1,15 @@
 #include "global.h"
 
-void CentipedeBody_GetDirectionFrame(u16 a, s32 *b, s32 *c)
+/* The animation row for a heading: one of eight 32-unit sectors (sector 0 covers headings
+ * 0x90-0xAF). Sectors 5 to 7 reuse rows 3 to 1 drawn mirrored. */
+void CentipedeBody_GetDirectionFrame(u16 direction, s32 *row, s32 *mirrored)
 {
-    s32 t = ((a + 0x70) >> 5) & 7;
-    if (t > 4) {
-        *b = 8 - t;
-        *c = 1;
+    s32 sector = ((direction + 0x70) >> 5) & 7;
+    if (sector > 4) {
+        *row = 8 - sector;
+        *mirrored = 1;
     } else {
-        *b = t;
-        *c = 0;
+        *row = sector;
+        *mirrored = 0;
     }
 }

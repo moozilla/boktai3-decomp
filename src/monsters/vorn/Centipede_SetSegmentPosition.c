@@ -1,10 +1,10 @@
 // COMPILER: old_agbcc
 #include "global.h"
-#include "monsters/centipede/centipede_segment_animation.h"
+#include "monsters/centipede/centipede_body.h"
 
 /* Centipede_SetSegmentPosition: Copies a position into an indexed segment entry used by the position trail */
 
-void Centipede_SetSegmentPosition(struct TentacleBodyAnimationView *g, s32 i, struct ContactPosition *pos)
+void Centipede_SetSegmentPosition(struct TentacleBody *body, s32 i, struct ContactPosition *pos)
 {
-    g->segments[i].position = *pos;
+    body->segments[i].sprite.position = *pos;
 }

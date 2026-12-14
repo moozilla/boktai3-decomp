@@ -76,7 +76,7 @@ void Centipede_UpdateSegmentColliders(struct TentacleActor *actor)
         return;
     distance = &delta;
     attackCollider = (u8 *)&trail->segments[0].attackCollider;
-    position = (u8 *)&trail->segments[0].position;
+    position = (u8 *)&trail->segments[0].sprite.position;
     contactCollider = (u8 *)&trail->segments[0].bodyCollider;
     offset = 0;
     flags = &trail->segments[0].animation.status;

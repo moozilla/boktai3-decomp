@@ -21,7 +21,7 @@ void Centipede_InitSegmentColliders(struct ChaseActor *actor)
         struct ContactCollider *collider = &body->segments[i].bodyCollider;
         Collider_Init(collider, actor->base.body.id, 0x4109, 0, 16, &size, &offset);
         Collider_SetBodyProperties(collider, actor->base.field9E, 0, 0);
-        Collider_SetPosition(collider, &body->segments[i].position, 0);
+        Collider_SetPosition(collider, &body->segments[i].sprite.position, 0);
         Collider_SetCallback(collider, Centipede_ReactToContact, segment);
     }
     size.x = 64;
@@ -41,7 +41,7 @@ void Centipede_InitSegmentColliders(struct ChaseActor *actor)
             u16 parameter = actor->base.attacks.parameter[0];
             Collider_SetAttackProperties(collider, first, second, 0, flags, parameter);
         }
-        Collider_SetPosition(collider, &body->segments[i].position, 0);
+        Collider_SetPosition(collider, &body->segments[i].sprite.position, 0);
         Collider_SetCallback(collider, Centipede_OnSegmentAttackCollision, segment);
     }
 }

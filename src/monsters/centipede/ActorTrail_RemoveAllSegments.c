@@ -21,7 +21,7 @@ void ActorTrail_RemoveAllSegments(struct ChaseActor *actor)
                 Collider_Remove(&segment->bodyCollider);
                 segment->animation.status |= TENTACLE_SEGMENT_REMOVED;
                 trail->spreadStage--;
-                Centipede_SpawnSparkBurst(&segment->position);
+                Centipede_SpawnSparkBurst(&segment->sprite.position);
             }
         }
     }

@@ -26,7 +26,7 @@ void Centipede_ShiftSegmentTrail(struct ChaseActor *actor)
     carry = sprite->position;
     for (i = 0; i < g->segmentCount; i++) {
         if (TestMask(&g->segments[i], 2) && !TestMask(&g->segments[i], 1)) {
-            struct ContactPosition t = g->segments[i].position;
+            struct ContactPosition t = g->segments[i].sprite.position;
             g->segments[i].targetPosition = carry;
             carry = t;
         }

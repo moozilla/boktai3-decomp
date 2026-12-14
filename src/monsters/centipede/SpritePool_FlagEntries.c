@@ -16,7 +16,7 @@ void SpritePool_FlagEntries(struct TentacleBody *g)
         s16 *savedCountPtr = &g->segmentCount;
         struct TentacleAnimationSegment *e = g->segments;
         u8 *flagsPtr = &e->animation.status;
-        u32 *fieldPtr = &e->flags;
+        u32 *fieldPtr = &e->sprite.flags;
         do {
             if (TestMask(*flagsPtr, mask))
                 *fieldPtr = mask;
