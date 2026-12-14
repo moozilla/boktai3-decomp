@@ -5,14 +5,14 @@ void Bat_ClearPursuit(struct ChaseActor *actor)
     struct SceneActorChaseTracking *tracking;
     {
         u16 *flags = &actor->base.motionFlags;
-        u32 m = ~0x100;
-        m &= *flags;
-        *flags = m;
+        u32 mask = ~0x100;
+        mask &= *flags;
+        *flags = mask;
     }
     tracking = &actor->base.tracking;
     {
-        u32 m = ~8;
-        m &= tracking->flags;
-        tracking->flags = m;
+        u32 mask = ~8;
+        mask &= tracking->flags;
+        tracking->flags = mask;
     }
 }

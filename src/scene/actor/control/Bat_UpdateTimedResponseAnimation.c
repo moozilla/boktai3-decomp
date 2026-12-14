@@ -6,11 +6,11 @@ void Bat_GetDirectionalVariant(u32, s32 *, s32 *);
 
 void Bat_UpdateTimedResponseAnimation(struct ChaseActor *actor, s32 time)
 {
-    s32 a, b;
+    s32 variant, mirrored;
     if (actor->base.controlEntered)
         actor->base.controlEntered = 0;
-    Bat_GetDirectionalVariant(actor->base.body.direction, &a, &b);
-    SceneActorAnimation_SelectExplicitVariant((struct RoomActor *)actor, 11, a, b);
+    Bat_GetDirectionalVariant(actor->base.body.direction, &variant, &mirrored);
+    SceneActorAnimation_SelectExplicitVariant((struct RoomActor *)actor, 11, variant, mirrored);
     if (time <= 29)
         HalfwordFlags_Set(0x20, &actor->base.reactionFlags);
     if (time > 59)

@@ -244,7 +244,7 @@ void Bat_OnVisibilityCommand(struct ChaseActor *actor, const u16 *request)
         return;
     if (!SceneActor_MaskedHalfword(0x4000, &actor->base.motionFlags))
         return;
-    SceneActorPlacement_SetFlags(0x800, &actor->base);
+    SceneActorPlacement_SetFlags(ROOM_ACTOR_PLACEMENT_HIDDEN, &actor->base);
     if (request[1] == 0) {
         if (!Bat_TestFlags(bat, BAT_FLAG_APPEARING)) {
             if (SceneActorVisibility_IsHidden(actor)) {
@@ -284,7 +284,7 @@ void Bat_UpdateScriptedReturn(struct ChaseActor *actor)
         Bat_StartReturnCurve(actor);
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         ZeroFill8(&entering->clearedPosition);
-        SceneActorPlacement_SetFlags(0x800, &actor->base);
+        SceneActorPlacement_SetFlags(ROOM_ACTOR_PLACEMENT_HIDDEN, &actor->base);
     }
     SceneActorControl_TickSway(actor);
     if (Bat_SteerToward(actor, &bat->curve,
@@ -303,7 +303,7 @@ void Bat_BeginScriptedWait(struct ChaseActor *actor)
     if (SceneActorControl_TakeFlag(&actor->base.stateEntered)) {
         SceneActorChase_SetControl(actor, actor->base.onAlternateEntry, 1);
         Trigger_ConsumePending(actor->base.receiver, 1);
-        SceneActorPlacement_SetFlags(0x800, &actor->base);
+        SceneActorPlacement_SetFlags(ROOM_ACTOR_PLACEMENT_HIDDEN, &actor->base);
     }
     actor->base.stateTimer++;
 }
@@ -360,28 +360,28 @@ void Collider_Remove(void *);
 
 void SceneActorRegistry_UnlinkActor(void *);
 
-u32 Bat_Destroy(struct RoomActor *s)
+u32 Bat_Destroy(struct RoomActor *actor)
 {
-    u8 *p = s->drawable;
-    u32 m;
-    u32 v;
-    if (s->drawableKind == 0)
-        Sprite_Remove(p);
+    u8 *drawable = actor->drawable;
+    u32 mask;
+    u32 noTerrainOverlay;
+    if (actor->drawableKind == 0)
+        Sprite_Remove(drawable);
     else
-        Anim_Remove(p + 0x20);
-    Heap_Free(p);
-    m = 0x100;
-    if (SceneActorChase_TestField(&s->placementFlags, m))
-        SceneMessages_UnregisterReceiver(s->receiver);
-    if (s->shadow[0] == 1)
-        Shadow_Destroy(s->shadow);
-    m = 0x2000000;
-    v = s->statusFlags & m;
-    if (v == 0)
-        TerrainOverlay_QueueRemoveActor(&s->body);
+        Anim_Remove(drawable + 0x20);
+    Heap_Free(drawable);
+    mask = 0x100;
+    if (SceneActorChase_TestField(&actor->placementFlags, mask))
+        SceneMessages_UnregisterReceiver(actor->receiver);
+    if (actor->shadow[0] == 1)
+        Shadow_Destroy(actor->shadow);
+    mask = 0x2000000;
+    noTerrainOverlay = actor->statusFlags & mask;
+    if (noTerrainOverlay == 0)
+        TerrainOverlay_QueueRemoveActor(&actor->body);
 
-    SceneBody_Unregister(&s->body);
-    Collider_Remove(&s->colliderA);
-    SceneActorRegistry_UnlinkActor(s);
+    SceneBody_Unregister(&actor->body);
+    Collider_Remove(&actor->colliderA);
+    SceneActorRegistry_UnlinkActor(actor);
     return 0;
 }

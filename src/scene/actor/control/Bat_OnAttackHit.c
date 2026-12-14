@@ -37,23 +37,23 @@ void Bat_OnAttackHit(struct ContactCollider *source, struct ContactCollider *inp
         struct ContactCollider *collider;
         u32 amount;
     } contact;
-    struct ChaseActor *a;
+    struct ChaseActor *actor;
     struct SceneActorChaseTracking *motion;
     contact.collider = inputHit;
     if (inputHit->contactFlags != 1)
         return;
-    a = input;
-    if (SceneActor_ActionsBlocked(a))
+    actor = input;
+    if (SceneActor_ActionsBlocked(actor))
         return;
     if ((!SceneActor_ActionsBlocked(input)) && (contact.collider->contactFlags & 15)) {
         input->base.spottedObjectId = contact.collider->collisionId;
-        SceneActorChase_AndWordFlags(&input->base.statusFlags, ~0x1000000);
+        SceneActorChase_AndWordFlags(&input->base.statusFlags, ~ROOM_ACTOR_STATUS_INTERACTING);
     }
     Collision_CalculateDamageResponse(source, contact.collider);
     {
-        u32 type = a->base.paletteOffset;
+        u32 type = actor->base.paletteOffset;
         if ((type == 1 || (type >= 12 && type <= 15)) && contact.collider->cost) {
-            s16 *healthPtr = &a->base.health;
+            s16 *healthPtr = &actor->base.health;
             s32 health;
             struct ContactCollider *recovery;
             u16 amount;
@@ -62,10 +62,10 @@ void Bat_OnAttackHit(struct ContactCollider *source, struct ContactCollider *inp
             health = *healthPtr;
             amount = contact.collider->cost;
             healed = health + amount;
-            maximum = (u16 *)&a->base.defaultHealth;
+            maximum = (u16 *)&actor->base.defaultHealth;
 
             if (healed > (*maximum)) {
-                struct ContactCollider *local = &a->base.colliderA;
+                struct ContactCollider *local = &actor->base.colliderA;
                 local->cost = *maximum - health;
                 {
                     s32 cap = *((s16 *)maximum);
@@ -75,7 +75,7 @@ void Bat_OnAttackHit(struct ContactCollider *source, struct ContactCollider *inp
                     *healthPtr = cap;
                 }
             } else {
-                struct ContactCollider *local = &a->base.colliderA;
+                struct ContactCollider *local = &actor->base.colliderA;
                 local->cost = amount;
                 {
                     u16 *output = (u16 *)healthPtr;
@@ -85,37 +85,37 @@ void Bat_OnAttackHit(struct ContactCollider *source, struct ContactCollider *inp
                 }
                 recovery = local;
             }
-            a->base.reactionSoundVariant = recovery->cost;
-            if (a->base.reactionSoundVariant && SceneActorDamage_ShouldShow(a)) {
+            actor->base.reactionSoundVariant = recovery->cost;
+            if (actor->base.reactionSoundVariant && SceneActorDamage_ShouldShow(actor)) {
                 struct ContactPosition offset;
-                s32 hp = a->base.health;
-                u32 max = (u16)a->base.defaultHealth;
-                s32 kind = (s16)a->base.hudKind;
-                s32 param = (s16)a->base.hudLabel;
-                SceneHud_SetTimedState(a->base.body.id, hp, max, kind, 0, param);
+                s32 hp = actor->base.health;
+                u32 max = (u16)actor->base.defaultHealth;
+                s32 kind = (s16)actor->base.hudKind;
+                s32 param = (s16)actor->base.hudLabel;
+                SceneHud_SetTimedState(actor->base.body.id, hp, max, kind, 0, param);
                 ZeroFill8(&offset);
-                if (a->base.reactionSoundVariant || (!(a->base.hitAttributes & 0x20000)))
-                    DamageNumberDisplay_Show(recovery, a->base.reactionSoundVariant, 1,
-                                             &a->base.body.position, &offset, 1);
+                if (actor->base.reactionSoundVariant || (!(actor->base.hitAttributes & 0x20000)))
+                    DamageNumberDisplay_Show(recovery, actor->base.reactionSoundVariant, 1,
+                                             &actor->base.body.position, &offset, 1);
             }
         }
     }
     {
-        struct ContactCollider *c = &a->base.colliderB;
-        c->flags |= 4;
+        struct ContactCollider *attackCollider = &actor->base.colliderB;
+        attackCollider->flags |= CONTACT_COLLIDER_DISABLED;
     }
-    SceneActorChase_AndWordFlags(&((struct Bat *)a->base.context)->flags, ~BAT_FLAG_DIVING);
-    if (Bat_TestFlags(a->base.context, BAT_FLAG_RECOILING))
+    SceneActorChase_AndWordFlags(&((struct Bat *)actor->base.context)->flags, ~BAT_FLAG_DIVING);
+    if (Bat_TestFlags(actor->base.context, BAT_FLAG_RECOILING))
         return;
-    SceneActorChase_SetControl(a, SceneActorControl_OnIdle, 16);
-    motion = &a->base.tracking;
+    SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 16);
+    motion = &actor->base.tracking;
     if (SceneActorChase_TrackingFlags(motion, 8)) {
-        SceneActorTerrain_EnterState(a, 0, 2, 1);
-        Bat_SetFlags(a->base.context, BAT_FLAG_RECOILING);
+        SceneActorTerrain_EnterState(actor, 0, 2, 1);
+        Bat_SetFlags(actor->base.context, BAT_FLAG_RECOILING);
     } else {
         SetMotion(motion, 8);
-        SceneActorChase_SetMotionFlags(a, 0x100);
-        SceneActorTerrain_EnterState(a, 0, 0, 3);
-        Bat_ResumeFlight(a);
+        SceneActorChase_SetMotionFlags(actor, 0x100);
+        SceneActorTerrain_EnterState(actor, 0, 0, 3);
+        Bat_ResumeFlight(actor);
     }
 }
