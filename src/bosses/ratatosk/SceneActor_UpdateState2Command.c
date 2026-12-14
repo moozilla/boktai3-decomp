@@ -1,11 +1,12 @@
 #include "global.h"
-#include "bosses/state_actor_action_entry.h"
+#include "bosses/ratatosk/ratatosk.h"
+#include "engine/engine.h"
 
-void SceneActor_UpdateState2Command(struct StateActor *p)
+void SceneActor_UpdateState2Command(struct Ratatosk *p)
 {
-    if (StateActor_ConsumeActionEntry(p)) {
-        SceneActorState_SetAnimation(p, 0x2);
-        Trigger_ConsumePending(p->receiver2, 1);
+    if (Ratatosk_ConsumeActionEntry(p)) {
+        Ratatosk_SetAnimation(p, 0x2);
+        Trigger_ConsumePending(&p->receiver, 1);
     }
     p->actionTimer++;
 }

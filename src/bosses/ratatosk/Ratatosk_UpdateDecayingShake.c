@@ -1,7 +1,6 @@
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
 
-u32 Callback_InvokeActor(void *, void *);
 extern s16 gSineTable[];
 static inline int trunc12(int x)
 {

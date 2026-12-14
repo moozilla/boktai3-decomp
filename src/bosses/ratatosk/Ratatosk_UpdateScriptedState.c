@@ -48,7 +48,6 @@ static void *sRatatoskScriptedStateHandlers[] = {
     Ratatosk_UpdateTriggerState35,
     Ratatosk_UpdateTriggerState36,
 };
-s32 Callback_InvokeActor(void *, void *);
 void Ratatosk_UpdateScriptedState(struct Ratatosk *p)
 {
     Callback_InvokeActor(p, sRatatoskScriptedStateHandlers[p->actionPhase]);

@@ -6,7 +6,7 @@
 void SceneDistance_UpdateLinkedDistances(struct Ratatosk *self)
 {
     s32 i = 0;
-    const struct ContactPosition *anchor = &self->anchor;
+    const struct ContactPosition *anchor = &self->animation.position;
 
     for (; i < 4; i++) {
         struct OrbitEffectPosition *orb = SunOrb_GetPositionFromManager(self->sunOrbs, i);

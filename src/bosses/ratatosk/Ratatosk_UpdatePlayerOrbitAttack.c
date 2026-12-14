@@ -8,7 +8,6 @@ extern s16 gSineTable[];
 struct SceneVec *Player_GetEffectivePosition(s32);
 s32 Div(s32, s32);
 s32 Mod(s32, s32);
-void Sound_PlaySong(u32);
 void Sound_StopSong(u32);
 void CpuSet(const void *, void *, u32);
 void Player_BeginInterpolatedMovement(void *, void *, s32, s32, s32, s32, s32);

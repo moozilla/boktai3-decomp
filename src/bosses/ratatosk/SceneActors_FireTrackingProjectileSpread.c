@@ -8,7 +8,6 @@ void Projectile_SetLaunchParameters(u8 *, u16, u32, u8, u32);
 void Projectile_SetScriptProcedure(u8 *, u32, u16);
 void Projectile_SetSpriteParameters(u8 *, u32, u32, u32);
 void Projectile_SetTrackingTarget(u8 *, u32);
-void Sound_PlaySong(u32);
 void Projectile_InitParameters(u8 *);
 int Projectile_SpawnAtPosition(u8 *, struct ContactPosition *);
 static inline int trunc12(int n)

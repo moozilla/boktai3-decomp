@@ -8,12 +8,12 @@ s32 ActorResource_GetFixedId(struct Ratatosk *);
 static inline void Ratatosk_SelectPalette(struct Ratatosk *self, s32 bank)
 {
     if (bank == 0) {
-        self->palette = self->paletteAlternate;
+        self->animation.palette = self->paletteAlternate;
     } else if (bank == 501) {
-        self->palette = self->paletteAlternate2;
+        self->animation.palette = self->paletteAlternate2;
     } else {
         CpuCopy32(gPaletteBankData + bank * 32, self->paletteBase, 32);
-        self->palette = self->paletteBase;
+        self->animation.palette = self->paletteBase;
     }
 }
 

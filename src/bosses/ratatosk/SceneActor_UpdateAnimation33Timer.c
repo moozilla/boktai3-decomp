@@ -7,7 +7,7 @@ void SceneActor_UpdateAnimation33Timer(struct Ratatosk *p, s32 elapsed)
         p->actionChanged = 0;
         if (p->locked)
             Ratatosk_SetFacing(p, p->savedAngle);
-        SceneActors_StartAnimation(p, p->animationData, p->animation, 33, 1, 4);
+        SceneActors_StartAnimation(p, &p->animation, &p->animationResource, 33, 1, 4);
     }
     if (elapsed > 16)
         p->actionFinished = 1;

@@ -11,9 +11,9 @@ void Ratatosk_RunStateCallback(void *);
 void Ratatosk_UpdateCollidersAndPalette(void *);
 s32 SceneDistance_UpdateActor(struct Ratatosk *p)
 {
-    u8 previous = p->nearTarget;
+    u8 previous = p->lowHealth;
     SceneActors_UpdateTargetMetrics(p);
-    if (previous != p->nearTarget) {
+    if (previous != p->lowHealth) {
         p->destination = *Ratatosk_GetRandomMovementPoint(p);
         p->savedState = 2;
     }

@@ -3,13 +3,13 @@
 
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int, int);
 void Sound_PlaySongChecked(u32);
-s32 Callback_InvokeActor(void *, void *);
 void Ratatosk_UpdateDirectionalRecovery(struct Ratatosk *p, s32 timer)
 {
     if (p->actionChanged) {
         p->actionChanged = 0;
         Ratatosk_SetFacing(p, p->targetAngle + 0x80);
-        SceneActors_StartDirectionalAnimation(p, p->animationData, p->animation, 0x1d, 0, 1, 4);
+        SceneActors_StartDirectionalAnimation(p, &p->animation, &p->animationResource, 0x1d, 0, 1,
+                                              4);
         Sound_PlaySongChecked(0x55f);
     }
     p->frameDamage = 0;

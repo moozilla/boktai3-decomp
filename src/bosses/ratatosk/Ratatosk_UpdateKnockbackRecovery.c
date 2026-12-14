@@ -8,7 +8,6 @@
 extern u16 gEffectRandomSamples[];
 extern s16 gSineTable[];
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, s32, s32, s32, s32);
-void Sound_PlaySong(u32);
 static inline u32 randomA(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
@@ -47,7 +46,8 @@ void Ratatosk_UpdateKnockbackRecovery(struct Ratatosk *p, s32 tick)
         else
             angle = p->targetAngle + 128;
         RATATOSK_SET_FACING(p, angle);
-        SceneActors_StartDirectionalAnimation(p, p2->animationData, p2->animation, 29, 0, 1, 4);
+        SceneActors_StartDirectionalAnimation(p, &p2->animation, &p2->animationResource, 29, 0, 1,
+                                              4);
         Sound_PlaySong(0x55e);
     }
     if (tick <= 15) {

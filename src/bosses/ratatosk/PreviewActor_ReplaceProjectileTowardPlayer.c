@@ -8,7 +8,6 @@ struct PreviewProjectileOwner {
 };
 struct ContactPosition *Player_GetEffectivePosition(u32);
 s32 Math_Atan2(s32, s32);
-void Sound_PlaySong(u32);
 void PreviewActor_ReplaceProjectileTowardPlayer(struct ContactCollider *contact, void *unused,
                                                 struct Ratatosk *actor)
 {

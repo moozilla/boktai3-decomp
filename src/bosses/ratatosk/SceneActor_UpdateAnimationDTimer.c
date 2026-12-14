@@ -7,7 +7,7 @@ void SceneActor_UpdateAnimationDTimer(struct Ratatosk *p, s32 elapsed)
     if (p->actionChanged) {
         p->actionChanged = 0;
         Ratatosk_SetFacing(p, p->requestedAngle);
-        SceneActors_StartDirectionalAnimation(p, p->animationData, p->animation, 13, 2, 1, 1);
+        SceneActors_StartDirectionalAnimation(p, &p->animation, &p->animationResource, 13, 2, 1, 1);
     }
     if (elapsed > 30)
         p->actionFinished = 1;

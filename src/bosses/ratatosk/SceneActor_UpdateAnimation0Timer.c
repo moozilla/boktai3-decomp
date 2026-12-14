@@ -1,17 +1,15 @@
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int, int);
-void Sound_PlaySong(u32);
-s32 Callback_InvokeActor(void *, void *);
 void SceneActor_UpdateAnimation0Timer(struct Ratatosk *p, s32 elapsed)
 {
     struct Ratatosk *self = p;
     if (p->actionChanged) {
         p->actionChanged = 0;
         Ratatosk_SetFacing(p, p->savedAngle);
-        SceneActors_StartDirectionalAnimation(p, p->animationData, p->animation, 0, 1, 1, 4);
+        SceneActors_StartDirectionalAnimation(p, &p->animation, &p->animationResource, 0, 1, 1, 4);
     } else {
-        SceneActors_StartDirectionalAnimation(p, p->animationData, p->animation, 0, 1, 1, 1);
+        SceneActors_StartDirectionalAnimation(p, &p->animation, &p->animationResource, 0, 1, 1, 1);
     }
     self->scaleX = 0;
     self->scaleZ = 0;

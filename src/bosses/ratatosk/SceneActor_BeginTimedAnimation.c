@@ -9,7 +9,7 @@ void SceneActor_BeginTimedAnimation(struct Ratatosk *p, s32 elapsed)
         if (p->locked) {
             Ratatosk_SetFacing(p, p->savedAngle);
         }
-        SceneActors_StartAnimation(p, p->animationData, p->animation, 32, 0, 4);
+        SceneActors_StartAnimation(p, &p->animation, &p->animationResource, 32, 0, 4);
         p->interval = 60;
     }
     Ratatosk_SetFlags(p, 0x40000);

@@ -5,7 +5,6 @@ void SceneDistance_UpdateActor(void);
 void Ratatosk_Destroy(void);
 void Task_SetCallbacks(void *, void (*)(void), void (*)(void));
 s32 Ratatosk_InitializeFromScript(void *, void *);
-void Task_Kill(void *);
 void *Ratatosk_Create(void *arg)
 {
     void *p = SceneActors_GetBySlot(4);

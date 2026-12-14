@@ -2,7 +2,6 @@
 #include "bosses/ratatosk/ratatosk.h"
 #include "scene/collision/packed_contact_vector.h"
 void Collider_Init(void *, u16, u32, u32, u32, const void *, const void *);
-void Collider_SetPosition(void *, void *, u32);
 void Collider_SetCallback(void *, void *, void *);
 void Collider_SetBodyProperties(void *, s32, s32, s32);
 s32 Collider_Refresh(void *);
@@ -18,7 +17,7 @@ void Ratatosk_InitWideBodyCollider(struct Ratatosk *p)
     offset.y = 180;
     offset.z = 0;
     Collider_Init(collider, 0, 0x4005, 0, 16, &size, &offset);
-    Collider_SetPosition(collider, &p->anchor, 0);
+    Collider_SetPosition(collider, &p->animation.position, 0);
     Collider_SetCallback(collider, PreviewActor_ReplaceProjectileTowardPlayer, p);
     Collider_SetBodyProperties(collider, 0, 0x804, 8);
     Collider_Refresh(collider);

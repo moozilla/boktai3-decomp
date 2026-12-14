@@ -9,7 +9,6 @@ s32 SlotController_IsSlotIdle(s32);
 s32 Ratatosk_GetSelectedTargetIndex(void);
 void *SunOrb_GetPositionFromManager(void *, s32);
 void Player_ResetPositionState(void *, void *);
-void Sound_PlaySong(u32);
 s32 Ratatosk_FindActiveTargetNearestReference(struct Ratatosk *);
 void Player_ResetModePosition(void *, void *, s32);
 s32 Ratatosk_GetSelectedPointIndex(void);

@@ -29,7 +29,6 @@ static void (*sRatatoskAttackHandlers[])(struct Ratatosk *) = {
     Ratatosk_UpdateSunOrbRelocation,   SceneSong_EnterAndWait,
     Ratatosk_UpdateRetreatSequence,    Ratatosk_UpdateRepeatedRetreat,
 };
-u8 Callback_InvokeActor(void *, void *);
 struct ContactPosition *Player_GetEffectivePosition(s32);
 void Ratatosk_BeginInterruptState(void *);
 void Sound_StopSong(u32);
@@ -79,7 +78,7 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
     Callback_InvokeActor(p, sRatatoskAttackHandlers[p->actionPhase]);
     if (flags(p, 0x100000) && p->actionPhase == 6 && !p->interruptLock) {
         struct ContactPosition *player = Player_GetEffectivePosition(0);
-        struct ContactPosition *anchor = &p->anchor;
+        struct ContactPosition *anchor = &p->animation.position;
         s32 dx = player->x - anchor->x;
         s32 dz = player->z - anchor->z;
         if (dx * dx + dz * dz <= 0x3ffff)

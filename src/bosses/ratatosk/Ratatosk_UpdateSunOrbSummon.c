@@ -3,8 +3,6 @@
 #include "objects/sun_orb/sun_orb_effect.h"
 
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32);
-void Sound_PlaySong(u32);
-u8 Callback_InvokeActor(void *, void *);
 s32 Ratatosk_FindPointNearestReference(void *, s32);
 void RisingActorManager_BeginRaise(s32);
 
@@ -15,7 +13,7 @@ void Ratatosk_UpdateSunOrbSummon(struct Ratatosk *p, s32 tick)
 
     if (p->actionChanged) {
         p->actionChanged = 0;
-        SceneActors_StartUnmirroredAnimation(p, p->animationData, p->animation, 15, 1, 4);
+        SceneActors_StartUnmirroredAnimation(p, &p->animation, &p->animationResource, 15, 1, 4);
         p->actionCounter = 0;
         p->selectedPoint = 0xffff;
         p->selectedTarget = -1;
@@ -24,15 +22,15 @@ void Ratatosk_UpdateSunOrbSummon(struct Ratatosk *p, s32 tick)
     switch (p->actionCounter) {
         case 0:
             if (tick > 5) {
-                SceneActors_StartUnmirroredAnimation(p, alias->animationData, alias->animation, 16,
-                                                     1, 4);
+                SceneActors_StartUnmirroredAnimation(p, &alias->animation,
+                                                     &alias->animationResource, 16, 1, 4);
                 alias->actionCounter++;
             }
             break;
         case 1:
             if (tick > 85) {
-                SceneActors_StartUnmirroredAnimation(p, alias->animationData, alias->animation, 15,
-                                                     1, 4);
+                SceneActors_StartUnmirroredAnimation(p, &alias->animation,
+                                                     &alias->animationResource, 15, 1, 4);
                 alias->actionCounter++;
                 Sound_PlaySong(0x55b);
             }
@@ -56,8 +54,8 @@ void Ratatosk_UpdateSunOrbSummon(struct Ratatosk *p, s32 tick)
                 RisingActorManager_BeginRaise(slot);
                 alias->selectedPoint = slot;
             }
-            SceneActors_StartUnmirroredAnimation(p, alias->animationData, alias->animation, 16, 1,
-                                                 4);
+            SceneActors_StartUnmirroredAnimation(p, &alias->animation, &alias->animationResource,
+                                                 16, 1, 4);
             alias->actionCounter++;
             p->actionFinished = 1;
             break;

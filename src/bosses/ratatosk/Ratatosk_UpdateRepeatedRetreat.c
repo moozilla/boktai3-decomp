@@ -22,7 +22,7 @@ void Ratatosk_UpdateRepeatedRetreat(struct Ratatosk *p)
                     for (i = -1; i <= 1; i += 2) {
                         s32 dx, dz, distance;
                         struct ContactPosition *v = &candidate;
-                        struct ContactPosition *self = &p->anchor;
+                        struct ContactPosition *self = &p->animation.position;
                         *v = *Player_GetEffectivePosition(0);
                         v->x += i * 512;
                         dx = v->x - self->x;
@@ -36,7 +36,7 @@ void Ratatosk_UpdateRepeatedRetreat(struct Ratatosk *p)
                     for (i = -1; i <= 1; i += 2) {
                         s32 dx, dz, distance;
                         struct ContactPosition *v = &candidate;
-                        struct ContactPosition *self = &p->anchor;
+                        struct ContactPosition *self = &p->animation.position;
                         *v = *Player_GetEffectivePosition(0);
                         v->z += i * 512;
                         dx = v->x - self->x;

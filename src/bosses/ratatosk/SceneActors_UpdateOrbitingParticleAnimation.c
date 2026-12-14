@@ -32,9 +32,9 @@ void SceneActors_UpdateOrbitingParticleAnimation(struct Ratatosk *p)
     struct ContactPosition pos;
     if (p->actionChanged) {
         p->actionChanged = 0;
-        SceneActors_StartUnmirroredAnimation(p, p->animationData, p->animation, 31, 1, 4);
+        SceneActors_StartUnmirroredAnimation(p, &p->animation, &p->animationResource, 31, 1, 4);
     }
-    pos = p->anchor;
+    pos = p->animation.position;
     polar((u8)(Mod(p->callbackFrame, 31) << 3), 160, &delta);
     add(&delta, &pos);
     pos.y += 256;

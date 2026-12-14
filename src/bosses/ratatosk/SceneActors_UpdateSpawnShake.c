@@ -2,8 +2,6 @@
 #include "bosses/ratatosk/ratatosk.h"
 
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int, int);
-void Sound_PlaySong(u32);
-u32 Callback_InvokeActor(void *, void *);
 int Math_Atan2(int, int);
 extern s16 gSineTable[];
 static inline int trunc12(int x)

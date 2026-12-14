@@ -2,7 +2,6 @@
 #include "bosses/ratatosk/ratatosk.h"
 // Tentative family name: actor animation/state handlers; specific actor identity unknown.
 void Ratatosk_GetPlayerOffsetFarthestFromSelf(struct Ratatosk *, struct ContactPosition *);
-void Sound_PlaySong(u32);
 void AnimationActor_UpdateRepeatedAttack(struct Ratatosk *p)
 {
     struct Ratatosk *q = p;

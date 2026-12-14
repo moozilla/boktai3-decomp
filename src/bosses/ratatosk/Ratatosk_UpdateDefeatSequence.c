@@ -11,7 +11,6 @@ extern u16 gEffectRandomSamples[];
 extern s16 gSineTable[];
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, s32, s32, s32, s32);
 void SceneActors_StartAnimation(void *, void *, void *, s32, s32, s32);
-void Sound_PlaySong(u32);
 void Sound_StopSong(u32);
 s32 Math_Atan2(s32, s32);
 static inline u32 randomA(void)
@@ -38,8 +37,6 @@ struct Map {
     u8 pad8[0x1c];
     u16 rows[1];
 };
-void *TerrainModifiers_FindCellOverride(s32, s32);
-void Task_Kill(void *);
 void SceneActors_RunFirstEventScript(void *, void *);
 void SceneActors_RunSecondEventScript(void *, void *);
 void PlayerClone_BeginActiveReactions(void);
@@ -63,11 +60,7 @@ static inline u16 cellFlags(s32 index)
         v = ((struct Map *)gTerrainMap)->cells + (index * 4 + 12);
     return *(u16 *)(v + 2);
 }
-struct Anim {
-    u32 pad[2];
-    u32 flags;
-};
-static inline void clearFade(struct Anim *a)
+static inline void clearFade(struct AnimSprite *a)
 {
     a->flags &= ~0x200;
 }
@@ -92,10 +85,11 @@ void Ratatosk_UpdateDefeatSequence(struct Ratatosk *p, s32 tick)
             Ratatosk_SetFacing(p, (s8)angle);
         } else {
             Task_Kill(p2->particles);
-            SceneActors_RunFirstEventScript(p, &p2->anchor);
+            SceneActors_RunFirstEventScript(p, &p2->animation.position);
         }
-        clearFade((void *)p2->animationData);
-        SceneActors_StartDirectionalAnimation(p, p2->animationData, p2->animation, 26, 1, 1, 4);
+        clearFade(&p2->animation);
+        SceneActors_StartDirectionalAnimation(p, &p2->animation, &p2->animationResource, 26, 1, 1,
+                                              4);
         Sound_PlaySong(0x560);
         p2->scaleX = 0;
         p2->scaleZ = 0;
@@ -121,7 +115,7 @@ void Ratatosk_UpdateDefeatSequence(struct Ratatosk *p, s32 tick)
     }
     if (tick == 140) {
         Sound_PlaySong(0x33a);
-        SceneActors_StartAnimation(p, p2->animationData, p2->animation, 28, 0, 4);
+        SceneActors_StartAnimation(p, &p2->animation, &p2->animationResource, 28, 0, 4);
     }
     if (((Mod(tick, 16) == 0) || (tick > 136)) && (tick <= 150)) {
         /* Each particle spawns at a pointer taken once, before the loop; the
@@ -148,7 +142,7 @@ void Ratatosk_UpdateDefeatSequence(struct Ratatosk *p, s32 tick)
     }
     if (tick == 440) {
         if (!p->locked) {
-            SceneActors_RunSecondEventScript(p, &p2->anchor);
+            SceneActors_RunSecondEventScript(p, &p2->animation.position);
             Player_AddExperience(p2->parameterED2);
             Bestiary_UnlockEntry(0x51);
             EnemyDefeats_RecordTotals();

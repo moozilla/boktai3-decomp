@@ -11,7 +11,6 @@ static void *sRatatoskInactiveStateHandlers[] = {
     Ratatosk_UpdateFlagWaitState18, Ratatosk_UpdateWaitTimer,    Ratatosk_UpdateTimedState16,
     Ratatosk_UpdateRestartState17,  SceneEffect_EnterAndRestart,
 };
-void Callback_InvokeActor(void *, void *);
 
 void Ratatosk_UpdateInactiveState(struct Ratatosk *p)
 {

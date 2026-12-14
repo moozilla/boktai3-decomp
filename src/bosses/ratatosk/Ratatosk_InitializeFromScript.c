@@ -271,7 +271,8 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
     self->savedAngle = facing;
     actor->displayResource = 0xFB81;
     SceneResource_InitializeHiddenSprite(actor);
-    SceneActors_StartUnmirroredAnimation(self, actor->animationData, actor->animation, 7, 1, 0);
+    SceneActors_StartUnmirroredAnimation(self, &actor->animation, &actor->animationResource, 7, 1,
+                                         0);
 
     self->locked = Script_GetKeywordValue(0x69, 0);
     if (self->locked == 0) {
@@ -303,18 +304,18 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
 
     for (i = 0; i < 16; i++) {
         base = gPaletteBankData + 0x3E40 + i * 0x20;
-        CpuSet(base, actor->paletteBase + i * 0x20, 0x4000008);
+        CpuSet(base, actor->paletteBase + i * 16, 0x4000008);
     }
     for (i = 0; i < 16; i++) {
         base = gPaletteBankData + 0x3E40 + i * 0x20;
-        CpuSet(base, actor->paletteNormal + i * 0x20, 0x4000008);
+        CpuSet(base, actor->paletteNormal + i * 16, 0x4000008);
     }
-    ((u16 *)actor->paletteNormal)[5] = 0x1F;
+    actor->paletteNormal[5] = 0x1F;
     base = gPaletteBankData + 0x3240;
     for (i = 0; i < 16; i++) {
-        CpuSet(base, actor->paletteAlternate + i * 0x20, 0x4000008);
+        CpuSet(base, actor->paletteAlternate + i * 16, 0x4000008);
     }
-    actor->palette = actor->paletteBase;
+    actor->animation.palette = actor->paletteBase;
     actor->blendMode = 0;
     actor->blendBank = 0x1F2;
     actor->blendStep = 0;
@@ -351,7 +352,7 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
         camera->followMode = 30;
     }
     SceneActors_SetDamageCallback(self, &actor->hurtCollider, Ratatosk_ApplyDamageReaction, 0);
-    ScaledShadow_InitializeDefault(actor->shadow, &actor->anchor);
+    ScaledShadow_InitializeDefault(&actor->shadow, &actor->animation.position);
     if (self->locked)
         TerrainOverlay_QueueAddActor(&self->body);
     if (self->locked == 0) {

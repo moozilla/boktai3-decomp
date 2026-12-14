@@ -15,7 +15,7 @@ void SceneActor_UpdateDirectionalTrigger(struct Ratatosk *p)
     }
     if (p->actionFinished) {
         if (q->actionState != 3) {
-            Trigger_ConsumePending(p->receiver2, 1);
+            Trigger_ConsumePending(&p->receiver, 1);
             return;
         }
         Ratatosk_SetAnimation(q, 4);

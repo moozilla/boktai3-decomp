@@ -1,9 +1,12 @@
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
 
-u32 Anim_Remove(void *);
-
+/* The original returns a value but has no return statement: it passes on whatever Anim_Remove
+ * (a void function) left in r0. Ratatosk_Destroy, the only caller, ignores it. */
 u32 Ratatosk_RemoveAnimation(struct Ratatosk *p)
 {
-    return Anim_Remove(p->animationData);
+    Anim_Remove(&p->animation);
+#ifdef UBFIX
+    return 0;
+#endif
 }

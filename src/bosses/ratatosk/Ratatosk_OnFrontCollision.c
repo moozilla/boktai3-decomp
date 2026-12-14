@@ -3,5 +3,5 @@
 
 void Ratatosk_OnFrontCollision(u32 a, u32 b, struct Ratatosk *owner)
 {
-    owner->unknownCC0 = 1;
+    owner->frontContact = 1;
 }

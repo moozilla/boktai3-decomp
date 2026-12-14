@@ -1,8 +1,6 @@
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
 
-void Sound_PlaySong(u32);
-
 void SceneSong_EnterAndWait(struct Ratatosk *p)
 {
     struct Ratatosk *actor = p;

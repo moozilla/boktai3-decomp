@@ -20,8 +20,6 @@ struct SummonConfig {
 extern u16 gEffectRandomSamples[];
 extern s16 gSineTable[];
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, s32, s32, s32, s32);
-void Sound_PlaySong(u32);
-u8 Callback_InvokeActor(void *, void *);
 static inline u32 randomA(void)
 {
     gEffectRandomTableIndex = (gEffectRandomTableIndex + 1) & 1023;
@@ -112,7 +110,7 @@ void Ratatosk_UpdateRadialSummonAttack(struct Ratatosk *p, s32 tick)
     Ratatosk_SetFacing(p, p->requestedAngle);
     if (p->actionChanged) {
         p->actionChanged = 0;
-        SceneActors_StartDirectionalAnimation(p, p->animationData, p->animation, 7, 2, 3, 4);
+        SceneActors_StartDirectionalAnimation(p, &p->animation, &p->animationResource, 7, 2, 3, 4);
         if (p->actionPhase == 3)
             Sound_PlaySong(0x55a);
         else
@@ -199,7 +197,8 @@ void Ratatosk_UpdateRadialSummonAttack(struct Ratatosk *p, s32 tick)
         Sound_PlaySong(0x566);
         p->actionFinished = 1;
     }
-    if (!Callback_InvokeActor(p, p->actionTryUpdate)) {
+    /* The try-update callback answers with a u8 (Ratatosk_ApplyQueuedDamage). */
+    if (!(u8)Callback_InvokeActor(p, p->actionTryUpdate)) {
         Ratatosk_SetFlags(p, 0x80000);
     }
 }

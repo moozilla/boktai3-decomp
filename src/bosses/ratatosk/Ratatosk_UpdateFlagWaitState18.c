@@ -1,15 +1,14 @@
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
-#include "bosses/state_actor_action_entry.h"
 
-void Ratatosk_UpdateFlagWaitState18(struct StateActor *actor)
+void Ratatosk_UpdateFlagWaitState18(struct Ratatosk *actor)
 {
-    struct Ratatosk *p = (struct Ratatosk *)actor;
-    if (StateActor_ConsumeActionEntry(actor))
-        SceneActorState_SetAnimation(actor, 0x12);
-    if (!SceneActorState_TestFlags(actor, 1)) {
-        p->interval = 1;
-        SceneActorState_StartAction(actor, 0, 0, 1);
+    struct Ratatosk *self = actor;
+    if (Ratatosk_ConsumeActionEntry(actor))
+        Ratatosk_SetAnimation(actor, 0x12);
+    if (!Ratatosk_TestFlags(actor, 1)) {
+        self->interval = 1;
+        Ratatosk_StartAction(actor, 0, 0, 1);
     } else
         actor->actionTimer++;
 }

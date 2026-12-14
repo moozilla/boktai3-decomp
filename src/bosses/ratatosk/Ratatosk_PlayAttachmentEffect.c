@@ -1,7 +1,6 @@
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
 void *ActorAttachment_UpdateFromDescriptor(void *, void *, u32, u32, void *, s32, s32, s32);
-void Sound_PlaySong(u32);
 // confidence=low: updates the actor's attachment effect for a given kind.
 void Ratatosk_PlayAttachmentEffect(struct Ratatosk *p, u32 kind, s32 a, s32 b, u32 e, u32 f)
 {

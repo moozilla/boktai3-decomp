@@ -3,14 +3,12 @@
 
 /* Ratatosk field and state interpretations are provisional (low confidence). */
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int, int);
-s32 Callback_InvokeActor(void *, void *);
-void Sound_PlaySong(u32);
 void Ratatosk_UpdateTimedAttack(struct Ratatosk *p, s32 frame)
 {
     Ratatosk_SetFacing(p, p->requestedAngle);
     if (p->actionChanged) {
         p->actionChanged = 0;
-        SceneActors_StartDirectionalAnimation(p, p->animationData, p->animation, 9, 2, 3, 4);
+        SceneActors_StartDirectionalAnimation(p, &p->animation, &p->animationResource, 9, 2, 3, 4);
         Sound_PlaySong(0x55c);
     }
     if (frame == 13)
