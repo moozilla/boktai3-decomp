@@ -51,7 +51,9 @@ struct SceneCombatSnapshot {
     u8 mode;               /* a second selector some kinds keep (Cloud, Frost: boost on) */
     s16 attackCooldown;    /* counts down; the next attack waits for 0 */
     s16 secondaryCooldown; /* counts down */
-    s16 sequenceTimer;     /* counts up to the part-launch attacks (300 frames) */
+    /* Earth+: counts up to its part attack (300 frames); Cloud and Black Knight: the
+     * sidestep cooldown (Armor_TrySidestepOnContact, 300 frames) */
+    s16 sequenceTimer;
     s16 modeTimer;
     s16 stepTimer;
     s16 savedAttack, savedDefense; /* attack and defense at creation (Flame, Frost, Dual) */
@@ -67,7 +69,7 @@ struct ArmorAnchorSnapshot {
 };
 struct ArmorDecisionTail {
     struct SceneCombatSnapshot snapshot;
-    s16 cycleTimer; /* Flame: counts frames; past 300 the Armor launches its parts */
+    s16 cycleTimer; /* Flame: past 300 frames the Armor drops its parts (Armor_DecideFlame) */
     u16 unused;
 };
 /* Three readings of the same 0x14 bytes. */
@@ -108,17 +110,17 @@ struct SceneCombatActor {
     s16 contactCooldown;
     s16 lastContactFlags;
     s16 contactHundredths;
-    u16 flags; /* enum ArmorFlag */
+    u16 flags;    /* enum ArmorFlag */
     u32 fieldB34; /* only cleared (Armor_InitFromScript) */
-    u8 kind; /* enum ArmorKind */
+    u8 kind;      /* enum ArmorKind */
     u8 heading;
     u8 targetHeading, motionHeading;
     u8 behavior;        /* enum ArmorBehavior */
     u8 behaviorPhase;   /* the behavior's step; ARMOR_PHASE_DONE when it has finished */
     u8 behaviorCounter; /* frames in the behavior */
-    u8 action;      /* enum ArmorAction */
-    u8 actionPhase; /* ARMOR_PHASE_DONE when the action has finished */
-    u8 actionReady; /* the action can be interrupted by a new one */
+    u8 action;          /* enum ArmorAction */
+    u8 actionPhase;     /* ARMOR_PHASE_DONE when the action has finished */
+    u8 actionReady;     /* the action can be interrupted by a new one */
     u8 actionCounter, animationComplete;
     u8 shakeStrength;
     /* Frames the circling behaviors approach directly instead (120 after the Armor runs into
@@ -128,7 +130,7 @@ struct SceneCombatActor {
     struct ActorAttachmentSlotView *attachment;
     u32 defeatScript, contactScript, attackScript;
     struct ArmorLaunchGroup parts; /* 0xB58 */
-    union SceneCombatState state; /* 0x1120 */
+    union SceneCombatState state;  /* 0x1120 */
 };
 typedef char SceneCombatActorSize[(sizeof(struct SceneCombatActor) == 0x1134) ? 1 : -1];
 
@@ -146,7 +148,8 @@ void SceneParticle_UpdateBounce(struct BouncingSceneParticle *);
 void BouncingEffect_RemoveSprite(struct BouncingSceneParticle *);
 void ActorOverlay_InitSprite(struct SceneCombatActor *);
 void SceneCombatActor_InitBouncingParticle(struct SceneCombatActor *);
-extern const u8 gSceneCombatActorBouncingParticleFrames[], gActorMarkerFacingSpriteFrames[], gActorOverlaySpriteFrames[];
+extern const u8 gSceneCombatActorBouncingParticleFrames[], gActorMarkerFacingSpriteFrames[],
+    gActorOverlaySpriteFrames[];
 extern const u8 gActorMarkerFragmentFrames[], gActorMarkerFragmentAnimations[][9];
 /* Animation request: keyframe index into sArmorActorKeyframes, a flag and a mode byte. Directional
  * tables hold four, one per facing quadrant ((heading + 0x60) >> 6 & 3). */
