@@ -5,7 +5,7 @@ void VanargandAction_Stagger(void *object);
 void VanargandAction_StaggerExposed(void *object);
 void VanargandAction_Recover(struct VanargandPairAttack *p);
 void VanargandAction_PartLeap(struct VanargandPairAttack *p);
-void VanargandAction_Flinch(struct VanargandPairAttack *boss);
+void VanargandAction_Bitten(struct VanargandPairAttack *boss);
 void VanargandAction_Knockback(struct VanargandPairAttack *p);
 void VanargandAction_Defeat(struct VanargandPairAttack *p);
 static void *sVanargandReactionPhases[] = {
@@ -13,7 +13,7 @@ static void *sVanargandReactionPhases[] = {
     VanargandAction_StaggerExposed,
     VanargandAction_Recover,
     VanargandAction_PartLeap,
-    VanargandAction_Flinch,
+    VanargandAction_Bitten,
     VanargandAction_Knockback,
     VanargandAction_Defeat,
 };

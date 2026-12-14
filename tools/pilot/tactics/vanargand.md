@@ -15,7 +15,7 @@ combo misses during cooldown. Use two-hit combos and wait for
 the collider to reopen between them. The fourth hit breaks the
 central guard and starts `Vanargand_UpdateHitLeap`.
 
-`Vanargand_UpdateDescendTrack` holds the central collider closed
+`Vanargand_UpdateDescend` holds the central collider closed
 and lands in the center. A stationary trial after the break lost
 24 life. Step east to (1600, 1330) as the leap begins and wait for
 mode 1. Django is outside the landing and both claws remain active.

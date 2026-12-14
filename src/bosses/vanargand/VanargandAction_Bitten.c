@@ -1,8 +1,8 @@
 #include "bosses/vanargand/vanargand_pair_attack.h"
 
-void VanargandAction_Flinch(struct VanargandPairAttack *boss)
+void VanargandAction_Bitten(struct VanargandPairAttack *boss)
 {
     if (Vanargand_ConsumeActionEntry(boss))
-        Vanargand_RequestMove(boss, VANARGAND_MOVE_FLINCH);
+        Vanargand_RequestMove(boss, VANARGAND_MOVE_BITTEN);
     boss->base.actionTimer++;
 }

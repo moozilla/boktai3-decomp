@@ -14,7 +14,7 @@ void VanargandAction_Grab(void *object)
             Vanargand_RequestMove(p, VANARGAND_MOVE_GRAB_AND_CARRY);
         }
     } else if (p->base.actionFinished) {
-        if (VanargandPairAttack_TestFlags(p, VANARGAND_FLAG_MOVE_ARRIVED)) {
+        if (VanargandPairAttack_TestFlags(p, VANARGAND_FLAG_PLAYER_CAUGHT)) {
             Vanargand_EnterActionPhase(p, VANARGAND_FIGHT_DRAIN);
         } else {
             VanargandAttack_UpdateRow(object);

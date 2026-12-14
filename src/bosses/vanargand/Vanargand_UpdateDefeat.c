@@ -1,7 +1,7 @@
 #include "global.h"
 #include "bosses/vanargand/vanargand_pair_attack.h"
 #include "bosses/vanargand/vanargand_part_layout.h"
-/* Vanargand_RunDefeatSequence: waits, rises along a motion track, approaches the part position while the paired halves play cues 0x14/0x18/0x1A, then plays animation 0xF for 256 frames, sets event flags 0x42/0x43/0x52 and runs the second event script (provisional name) */
+/* Vanargand_UpdateDefeat: waits, rises along a motion track, approaches the part position while the paired halves play cues 0x14/0x18/0x1A, then plays animation 0xF for 256 frames, sets event flags 0x42/0x43/0x52 and runs the second event script (provisional name) */
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, int, int, int);
 void Vanargand_SetPendingCue(void *, u16);
 void MotionTrack_Update(void *);
@@ -46,7 +46,7 @@ static inline void advance(struct VanargandPairAttack *p, u8 phase)
     p->base.reactionTimer = 0;
 }
 
-void Vanargand_RunDefeatSequence(struct VanargandPairAttack *p)
+void Vanargand_UpdateDefeat(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
     void *animation = &p->head.animation;

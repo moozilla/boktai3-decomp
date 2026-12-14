@@ -26,7 +26,7 @@ static inline bool32 Vanargand_TakeCaptureRequest(struct VanargandPairAttack *ac
     return FALSE;
 }
 
-void Vanargand_UpdateCaptureRelease(struct VanargandPairAttack *p)
+void Vanargand_UpdateReleasePlayer(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *q = p;
     struct SceneVec position;

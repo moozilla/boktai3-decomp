@@ -1,7 +1,9 @@
 #include "bosses/vanargand/capture_appearance.h"
 #include "bosses/vanargand/capture_position.h"
 
-// confidence=low: requests player contact damage and adds the returned amount to boss health.
+/* The drain: once per finished animation loop (at most five)
+ * the held player takes drainDamage and the body gains what the player lost. Measured (recipe
+ * bank0070-vanargand-drain): player life 336 -> 56, body health 6431 -> 6711. */
 
 void Vanargand_SetPendingCue(void *, u16);
 void DamageNumberDisplay_ShowWithDefaultScale(void *, s32, s32, void *, s32);
@@ -27,7 +29,7 @@ static inline void AddPosition(struct SceneVec *out, const struct ContactPositio
     out->z = b->z + a->z;
 }
 
-void Vanargand_UpdatePlayerDrain(struct VanargandPairAttack *p)
+void Vanargand_UpdateDrain(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
     struct SceneVec initial;

@@ -167,7 +167,7 @@ static inline u32 Vg_StepSpriteFrame(struct VanargandSprite *owner)
 }
 
 // confidence=low: charged attack sequence with contact damage and a screen flash.
-void Vanargand_UpdateChargeSequence(struct VanargandPairAttack *p)
+void Vanargand_UpdateChargeBeam(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
     struct VanargandAnimationParts *sub = (struct VanargandAnimationParts *)&p->head.animation;

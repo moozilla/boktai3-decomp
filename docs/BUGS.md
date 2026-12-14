@@ -154,7 +154,7 @@ a real console.
 | L21 | `HresvelgrEffectPool_UpdateEntry` | 081A39E0 | homing turns wrap with 255 instead of 256 | yes (verified in scene 3588) | trajectory changes |
 | L22 | `Hresvelgr_EmitImpactExplosions` | 081A4AB4 | the scatter mask confines explosion offsets to two Z values | yes (verified in scene 3588) | altered blast placement |
 | L23 | `VanargandAttack_PickFromRow` | 081A7C10 | the fallback selects the first attack transition twice | yes (verified in scene 6165) | altered attack order |
-| L24 | `Vanargand_UpdateChargeSequence` | 081ABA64 | finishing a charge enters a debug-position update | yes (verified in scene 6165) | small change to boss position |
+| L24 | `Vanargand_UpdateChargeBeam` | 081ABA64 | finishing a charge enters a debug-position update | yes (verified in scene 6165) | small change to boss position |
 | L25 | `Vanargand_UpdatePartLeap` | 081B4DA4 | the descent signals completion before landing | yes (verified in scene 6165) | defeat animation skips the landing |
 | L26 | `SpriteTrail_InitPassiveCollider` | 081F2838 | projectile spawn copies X into all three collider coordinates | yes (verified in scene 6322) | one update at the wrong position |
 | L27 | `SpriteTrail_InitPassiveCollider` | 081F2838 | recycling a trail adds another collision-list link | yes (verified in scene 6322) | collision scheduling and memory overhead |
@@ -2140,9 +2140,9 @@ nothing happens.
 * **Port and potential.** Preserve the unadvanced cursor and the
   resulting selection order. No exploit is known.
 
-### L24. `Vanargand_UpdateChargeSequence` (081ABA64): a finished charge runs the debug-position update
+### L24. `Vanargand_UpdateChargeBeam` (081ABA64): a finished charge runs the debug-position update
 
-* **Code.** In `src/bosses/vanargand/Vanargand_UpdateChargeSequence.c`,
+* **Code.** In `src/bosses/vanargand/Vanargand_UpdateChargeBeam.c`,
   the last charge phase sets the finished flag and resets its local
   phase to zero. Phase zero runs `Vanargand_NudgeWorldPositionWithA`
   before checking for debug input. That helper projects and unprojects

@@ -41,29 +41,34 @@ enum VanargandMove {
     VANARGAND_MOVE_NONE,
     VANARGAND_MOVE_IDLE,             /* Vanargand_Idle */
     VANARGAND_MOVE_REGROW_HALF,      /* Vanargand_RegrowHalf */
-    VANARGAND_MOVE_CHARGE_BEAM,      /* Vanargand_UpdateChargeSequence */
-    VANARGAND_MOVE_PROJECTILE_VOLLEY, /* Vanargand_UpdateSweepingProjectileAttack */
+    VANARGAND_MOVE_CHARGE_BEAM,      /* Vanargand_UpdateChargeBeam */
+    VANARGAND_MOVE_VOLLEY,           /* Vanargand_UpdateVolley: sweeping projectiles */
     VANARGAND_MOVE_SIDE_STRIKE,      /* Vanargand_UpdateSideStrike */
-    VANARGAND_MOVE_ALTERNATE_SLAM,   /* Vanargand_UpdateAlternatingPairAttack */
+    VANARGAND_MOVE_ALTERNATE_SLAM,   /* Vanargand_UpdateAlternateSlam */
     VANARGAND_MOVE_DOUBLE_IMPACT,    /* Vanargand_UpdateDoubleImpact */
     VANARGAND_MOVE_STRIKE_FLURRY,    /* Vanargand_UpdateStrikeFlurry */
-    VANARGAND_MOVE_GRAB_AND_CARRY,   /* Vanargand_UpdateGrabAndCarry */
+    VANARGAND_MOVE_GRAB_AND_CARRY,   /* Vanargand_UpdateGrabAndCarry: a half reaches for the player
+                                      * and, if it holds them, the body carries them up */
     VANARGAND_MOVE_PINCER,           /* Vanargand_UpdatePincer */
     VANARGAND_MOVE_REPEATED_PINCER,  /* Vanargand_UpdateRepeatedPincer */
     VANARGAND_MOVE_SHOCKWAVE,        /* Vanargand_UpdateShockwave */
-    VANARGAND_MOVE_DESCEND,          /* Vanargand_UpdateDescendTrack */
-    VANARGAND_MOVE_RETURN_MID,       /* Vanargand_UpdateMotionReturn */
+    VANARGAND_MOVE_DESCEND,          /* Vanargand_UpdateDescend: to the arena center at ground
+                                      * height (y 256); sets lowered */
+    VANARGAND_MOVE_RETURN_MID,       /* Vanargand_UpdateReturnMid: to (768, 512, 768), mid height */
     VANARGAND_MOVE_LONG_HOLD,        /* Vanargand_UpdateLongHold */
-    VANARGAND_MOVE_RISE,             /* Vanargand_UpdateRise */
-    VANARGAND_MOVE_DRAIN,            /* Vanargand_UpdatePlayerDrain */
-    VANARGAND_MOVE_RELEASE_PLAYER,   /* Vanargand_UpdateCaptureRelease */
-    VANARGAND_MOVE_DASH,             /* Vanargand_UpdateTargetDash */
-    VANARGAND_MOVE_HIT_LEAP,         /* Vanargand_UpdateHitLeap */
-    VANARGAND_MOVE_DEFEAT,           /* Vanargand_RunDefeatSequence */
+    VANARGAND_MOVE_RISE,             /* Vanargand_UpdateRise: up to (640, 768, 640); clears lowered */
+    VANARGAND_MOVE_DRAIN,            /* Vanargand_UpdateDrain: the held player's life goes to the body */
+    VANARGAND_MOVE_RELEASE_PLAYER,   /* Vanargand_UpdateReleasePlayer */
+    VANARGAND_MOVE_DASH,             /* Vanargand_UpdateDash: a run along the ground (no halves) */
+    VANARGAND_MOVE_HIT_LEAP,         /* Vanargand_UpdateHitLeap: the part broke; the body leaps
+                                      * back to (640, 768, 640), invulnerable */
+    VANARGAND_MOVE_DEFEAT,           /* Vanargand_UpdateDefeat */
     VANARGAND_MOVE_STAGGER_LEAP,     /* Vanargand_UpdateStaggerLeap */
     VANARGAND_MOVE_RECOVER,          /* Vanargand_UpdateRecover */
-    VANARGAND_MOVE_FLINCH,           /* Vanargand_UpdateFlinch */
-    VANARGAND_MOVE_KNOCKBACK,        /* Vanargand_UpdateKnockback */
+    VANARGAND_MOVE_BITTEN,           /* Vanargand_UpdateBitten: held still by the player's Dark Fang
+                                      * bite (Vanargand_OnDamage kind 0) until it lets go */
+    VANARGAND_MOVE_KNOCKBACK,        /* Vanargand_UpdateKnockback: thrown back when Dark Fang lets
+                                      * go (Vanargand_OnDamage kind 2) */
     VANARGAND_MOVE_SCRIPT_POSE_A,    /* Vanargand_HoldScriptPoseA */
     VANARGAND_MOVE_SCRIPT_POSE_B,    /* Vanargand_HoldScriptPoseB */
     VANARGAND_MOVE_SCRIPT_ROAR,      /* Vanargand_HoldScriptRoar */
@@ -128,13 +133,13 @@ enum VanargandReactionPhase {
     VANARGAND_REACT_STAGGER_EXPOSED, /* VanargandAction_StaggerExposed: no halves left */
     VANARGAND_REACT_RECOVER,         /* VanargandAction_Recover */
     VANARGAND_REACT_PART_LEAP,       /* VanargandAction_PartLeap */
-    VANARGAND_REACT_FLINCH,          /* VanargandAction_Flinch */
-    VANARGAND_REACT_KNOCKBACK,       /* VanargandAction_Knockback */
+    VANARGAND_REACT_BITTEN,          /* VanargandAction_Bitten: a Dark Fang bite holds the body */
+    VANARGAND_REACT_KNOCKBACK,       /* VanargandAction_Knockback: Dark Fang let go */
     VANARGAND_REACT_DEFEAT           /* VanargandAction_Defeat */
 };
 
 /* Mode 2: scripted steps. A scene command picks the phase; the phase acknowledges the command
- * (Trigger_ConsumePending) when its state finishes. */
+ * (Trigger_ConsumePending) when its move finishes. */
 enum VanargandScriptPhase {
     VANARGAND_SCRIPT_IDLE,        /* VanargandScript_Idle */
     VANARGAND_SCRIPT_POSE_A,      /* VanargandScript_PoseA */
@@ -149,19 +154,23 @@ enum VanargandScriptPhase {
     VANARGAND_SCRIPT_PART_REVEAL  /* VanargandScript_PartReveal */
 };
 
-/* VanargandPairAttack.flags: requests for this frame. SceneActors_RunStateCallback clears the
- * word before the state callback runs, so a state sets the bits it wants every frame;
+/* VanargandPairAttack.base.actionFlags: requests for this frame. Vanargand_RunMove (through
+ * SceneActors_RunStateCallback) clears the word before the
+ * move's callback runs, so a move sets the bits it wants every frame;
  * Vanargand_UpdatePresentation and the next frame's Vanargand_UpdateAnimationAndTargets act on
  * them. Bits not listed here have readers that are not understood yet. */
 enum VanargandFlags {
-    VANARGAND_FLAG_STAGGER = 1 << 0,          /* damage crossed the stage threshold (Vanargand_ApplyPendingDamage) */
+    /* the fight controller starts a stagger (VanargandAction_CheckInterrupts): set when damage
+     * crosses the stage threshold (Vanargand_ApplyPendingDamage), and by the hit leap and the
+     * knockback while they run (the controller is in reaction mode then and ignores it) */
+    VANARGAND_FLAG_STAGGER = 1 << 0,
     VANARGAND_FLAG_DEFEATED = 1 << 1,         /* health reached 0 */
     VANARGAND_FLAG_INVULNERABLE = 1 << 2,     /* the damage collider is off and pending damage is dropped */
     VANARGAND_FLAG_COLLIDERS_PARKED = 1 << 3, /* the attack colliders are not moved or refreshed */
     VANARGAND_FLAG_HIDE_HEAD = 1 << 4,        /* the head sprite is hidden (and the charge sprite with it) */
     VANARGAND_FLAG_NO_DAMAGE = 1 << 6,        /* SceneActors_UpdateEffects turns the damage target off */
-    VANARGAND_FLAG_PART_LEAP = 1 << 16,       /* a part was hit hard enough to start the leap (state 20) */
-    VANARGAND_FLAG_MOVE_ARRIVED = 1 << 17,    /* the moving pair attack reached its destination */
+    VANARGAND_FLAG_PART_LEAP = 1 << 16,       /* the part broke: start the hit leap (move 20) */
+    VANARGAND_FLAG_PLAYER_CAUGHT = 1 << 17,   /* the grab caught and carried the player: drain next */
     VANARGAND_FLAG_CIRCLE_PLAYER = 1 << 18,   /* the body eases to 128 units from the arena center, toward the player */
     VANARGAND_FLAG_SHOW_CHARGE = 1 << 19,     /* the charge sprite is shown */
     VANARGAND_FLAG_BOB_STOPPED = 1 << 20,     /* the backdrop does not bob */

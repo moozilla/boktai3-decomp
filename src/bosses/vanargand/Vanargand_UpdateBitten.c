@@ -3,7 +3,7 @@
 #include "bosses/vanargand/vanargand_pair_attack.h"
 void Vanargand_SetPendingCue(void *, u16);
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, int, int, int);
-void Vanargand_UpdateFlinch(struct VanargandPairAttack *p)
+void Vanargand_UpdateBitten(struct VanargandPairAttack *p)
 {
     void *animation = &p->head.animation;
     u32 mask = 5;

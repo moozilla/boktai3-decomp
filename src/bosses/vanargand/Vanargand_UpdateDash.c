@@ -52,7 +52,7 @@ static inline void SetPolar(struct Vector *v, s32 angle, s32 radius)
     v->z = Scale(gSineTable[angle & 255] * radius);
 }
 
-void Vanargand_UpdateTargetDash(struct VanargandPairAttack *p)
+void Vanargand_UpdateDash(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
     u32 mask = 0x48;

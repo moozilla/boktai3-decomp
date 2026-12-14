@@ -72,7 +72,7 @@ void Vanargand_RegrowHalf(struct VanargandPairAttack *p)
     }
 }
 
-/* Vanargand_UpdateDescendTrack: starts the unmirrored animation, then runs two motion-track legs (origin heights 0x300 then 0x100) and on completion resets the part animation and flags the state finished (provisional name) */
+/* Vanargand_UpdateDescend: starts the unmirrored animation, then runs two motion-track legs (origin heights 0x300 then 0x100) and on completion resets the part animation and flags the state finished (provisional name) */
 
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, int, int, int);
 
@@ -99,7 +99,7 @@ static inline void initialize(struct MotionTrack *track, const void *data, s16 x
     MotionTrack_Initialize(track, data, origin, target, mode);
 }
 
-void Vanargand_UpdateDescendTrack(struct VanargandPairAttack *p)
+void Vanargand_UpdateDescend(struct VanargandPairAttack *p)
 {
     void *animation = &p->head.animation;
     u32 mask = 4;
@@ -158,7 +158,7 @@ static inline s16 *vector(s16 *p, s16 x, s16 y, s16 z)
     return p;
 }
 
-void Vanargand_UpdateMotionReturn(struct VanargandPairAttack *p)
+void Vanargand_UpdateReturnMid(struct VanargandPairAttack *p)
 {
     void *animation = &p->head.animation;
     u8 result;
@@ -353,7 +353,7 @@ static inline void SpawnFreeProjectile(struct VanargandPairAttack *owner, struct
     VanargandProjectile_Create(owner->projectilePool, position, target, spread, sideOffset, index);
 }
 
-void Vanargand_UpdateSweepingProjectileAttack(struct VanargandPairAttack *p)
+void Vanargand_UpdateVolley(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
     u8 *object = (u8 *)&p->head.animation;

@@ -11,7 +11,7 @@ static inline s32 RandomValue(void)
     gRandomIndex = (gRandomIndex + 1) & 0x3FF;
     return *(u16 *)((gRandomIndex << 1) + (u32)gRandomTable);
 }
-void Vanargand_UpdateAlternatingPairAttack(struct VanargandPairAttack *p)
+void Vanargand_UpdateAlternateSlam(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *self = p;
     u32 mask = 0x40;
