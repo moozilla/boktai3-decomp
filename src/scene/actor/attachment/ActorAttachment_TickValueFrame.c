@@ -1,6 +1,6 @@
 #include "scene/actor/actor_attachment_state.h"
 void ActorAttachment_UpdateValueFrame(struct ActorAttachmentSlotView *);
-u8 ActorAttachment_TickRemoval(void *, void *);
+u8 ActorAttachment_TickRemoval(struct ActorAttachmentManagerView *, struct ActorAttachmentSlotView *);
 void ActorAttachment_TickValueFrame(struct ActorAttachmentSlotView *slot)
 {
     if (gActorAttachmentManager) {

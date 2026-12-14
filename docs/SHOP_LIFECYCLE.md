@@ -51,7 +51,7 @@ Position initialization63CAC/64338 parses keyword70 into three packed coordinate
 
 ## Attachment removal boundary: 645D4–64790
 
-`actor_attachment_slot.h` is a separate narrow slot prefix coordinated with the next worker. It covers flags31/32, status[3]36, secondaryStatus[3]39, signed slotId3D, kind3F, signed timer40, thresholds[3]42, active48, signed counters[3]50, source5C and sprite60. The next worker's signed counter comparisons establish their signed type. This is a distinct family from the144-byte roaming objects.
+The narrow `actor_attachment_slot.h` view is gone: its two users (`ActorAttachment_TickRemoval`, `ActorAttachment_NotifySourceState`) use `struct ActorAttachmentSlotView` (`actor_attachment_state.h`); its `source` is a `struct RoomActor`.
 
 645D4 acts once per flag32 bit0, after confirming a source exists and its16-bit region key2FA equals GameState.region5A0. Source category2B5==15 suppresses it. Source state98==4 playsEE; state1 playsFF unless slot kind3; state3 calls08077848(source,3). Successful actions set the notification flag. The region-key interpretation is provisional, supported by the existing GameState field and exact equality.
 
