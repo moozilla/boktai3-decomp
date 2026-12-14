@@ -8,18 +8,18 @@ void Task_Kill(void *);
 void Camera_Update(void);
 void Camera_Destroy(void);
 
-void *Camera_Create(void *a)
+void *Camera_Create(void *id)
 {
-    void *p;
+    void *camera;
     if (gActiveCamera != 0)
         return gActiveCamera;
-    p = Task_Create(7, 0xA4);
-    if (p != 0) {
-        Task_SetCallbacks(p, Camera_Update, Camera_Destroy);
-        if (Camera_Initialize(p, a) < 0) {
-            Task_Kill(p);
+    camera = Task_Create(7, 0xA4);
+    if (camera != 0) {
+        Task_SetCallbacks(camera, Camera_Update, Camera_Destroy);
+        if (Camera_Initialize(camera, id) < 0) {
+            Task_Kill(camera);
             return 0;
         }
     }
-    return p;
+    return camera;
 }

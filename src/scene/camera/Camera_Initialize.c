@@ -29,33 +29,33 @@ static inline void updateScroll(void)
 
 /* Camera setup: start at the player's saved position (raised by 150), register
    as the kind 6 (camera) cutscene receiver and become gActiveCamera. */
-s32 Camera_Initialize(struct SceneCameraController *c, u32 id)
+s32 Camera_Initialize(struct SceneCameraController *camera, u32 id)
 {
-    struct GameState *gs;
+    struct GameState *state;
 
-    c->id = id;
-    c->moving = 0;
-    c->secondaryMode = 0;
-    gs = gGameState;
-    c->saved.x = gs->positionX;
-    c->saved.y = gs->positionY + 0x96;
-    c->saved.z = gs->positionZ;
-    c->boundsMode = 0;
-    gCamera.position.x = c->saved.x;
-    gCamera.position.y = c->saved.y;
-    gCamera.position.z = c->saved.z;
+    camera->id = id;
+    camera->moving = 0;
+    camera->secondaryMode = 0;
+    state = gGameState;
+    camera->saved.x = state->positionX;
+    camera->saved.y = state->positionY + 0x96;
+    camera->saved.z = state->positionZ;
+    camera->boundsMode = 0;
+    gCamera.position.x = camera->saved.x;
+    gCamera.position.y = camera->saved.y;
+    gCamera.position.z = camera->saved.z;
     updateScroll();
-    c->quakeActive = 0;
-    c->quakeStopsAtTarget = 0;
-    c->quakeStrength = 0;
-    c->quakeTargetStrength = 0;
-    c->shakeStrength = 0;
-    c->shakeOffsetX = 0;
-    c->shakeOffsetZ = 0;
-    c->rate = 0;
+    camera->quakeActive = 0;
+    camera->quakeStopsAtTarget = 0;
+    camera->quakeStrength = 0;
+    camera->quakeTargetStrength = 0;
+    camera->shakeStrength = 0;
+    camera->shakeOffsetX = 0;
+    camera->shakeOffsetZ = 0;
+    camera->rate = 0;
     updateScroll();
     if (!(gEngineFlags & 0x800))
-        SceneMessages_RegisterReceiver(&c->receiver, c->id, 6);
-    gActiveCamera = c;
+        SceneMessages_RegisterReceiver(&camera->receiver, camera->id, 6);
+    gActiveCamera = camera;
     return 0;
 }

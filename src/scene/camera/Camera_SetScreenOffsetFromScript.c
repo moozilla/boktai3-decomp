@@ -4,8 +4,8 @@ u32 Script_GetValue(void);
 void Camera_SetIsometricOffset(u32, u32);
 void Camera_SetScreenOffsetFromScript(void)
 {
-    if (Script_SeekToKeyword(0x6f)) {
-        u32 a = Script_GetValue();
-        Camera_SetIsometricOffset(a, Script_GetValue());
+    if (Script_SeekToKeyword('o')) {
+        u32 x = Script_GetValue();
+        Camera_SetIsometricOffset(x, Script_GetValue());
     }
 }
