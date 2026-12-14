@@ -168,7 +168,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/PROGRESS_CI.md](../docs/PROGRESS_CI.md) | ROM-free progress reports | *#progress* | 13 |
 | [docs/PUSH20_2026-10-08.md](../docs/PUSH20_2026-10-08.md) | Matching push toward 20% code | *#matching* | 11 |
 | [docs/RAM.md](../docs/RAM.md) | RAM objects: the inventory and shared declarations | #tooling #matching #progress | 8 |
-| [docs/READABILITY.md](../docs/READABILITY.md) | Readability census | #process #phase3 #tooling #review | 9 |
+| [docs/READABILITY.md](../docs/READABILITY.md) | Readability census | #process #phase3 #tooling #review | 11 |
 | [docs/REGALLOC.md](../docs/REGALLOC.md) | Register allocation in agbcc, and how to steer it from C | *#matching #tooling* | 21 |
 | [docs/REPORT_SUBSYSTEMS.md](../docs/REPORT_SUBSYSTEMS.md) | Subsystem report organization | *#tooling #progress* | 10 |
 | [docs/RESEARCH_2026-10-12.md](../docs/RESEARCH_2026-10-12.md) | RESEARCH_2026-10-12.md |  | 28 |
@@ -536,6 +536,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/link-menus_2026-10-12.md](../notes/link-menus_2026-10-12.md) | Wireless menus and result panels | *#panel #menu #wireless* | 4 |
 | [notes/link-player-palette_2026-11-01.md](../notes/link-player-palette_2026-11-01.md) | Link player palette | *#assets* | 0 |
 | [notes/lint-errors_2026-12-09.md](../notes/lint-errors_2026-12-09.md) | Lint errors lane (2026-12-09): single-use-macro and grouping-loop | #phase3 #concessions #matching | 6 |
+| [notes/lint-gaps2_2026-12-14.md](../notes/lint-gaps2_2026-12-14.md) | Lint gaps 2: what the reviews found the census and the linter missing (2026-12-14) | #tooling #process #phase3 #review | 11 |
 | [notes/lint-gaps_2026-12-13.md](../notes/lint-gaps_2026-12-13.md) | Lint gaps: steering the linter could not see (2026-12-13) | #concessions #linter #review | 7 |
 | [notes/lint2_2026-12-09.md](../notes/lint2_2026-12-09.md) | Lint errors, second pass (2026-12-09) | #phase3 #concessions #matching | 4 |
 | [notes/lint3_2026-12-09.md](../notes/lint3_2026-12-09.md) | Lint errors, third pass (2026-12-09) | #phase3 #concessions #matching | 8 |
