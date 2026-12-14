@@ -3941,69 +3941,69 @@ addr,name,mode,confidence,source,notes
 080D0BFC,Golem_Create,thumb,high,gcl-name,name from GCL key 98EC ゴーレム (Golem); registry callback
 080D0C30,Mummy_OnAttackCollision,thumb,low,src-alias,
 080D0E14,Mummy_OnBodyCollision,thumb,low,src-alias,Body collision callback forwards collision arguments to the shared response handler
-080D0E20,SceneActor_UpdateAnimationCheckpoint,thumb,low,src-alias,
+080D0E20,Mummy_UpdateBombThrow,thumb,low,src-alias,
 080D0EB8,Mummy_OnUnusedState,thumb,low,src-alias,Empty state callback registered by Mummy_Init
-080D0EBC,SceneActor_UpdateDirectionalAnimation,thumb,low,src-alias,
+080D0EBC,Mummy_UpdateLeap,thumb,low,src-alias,
 080D0F88,Mummy_UpdateWalking,thumb,low,src-alias,Tentative walking callback selects animation one and initializes movement parameters on entry
 080D0FC4,Mummy_UpdateIdle,thumb,low,src-alias,Idle callback clears the entry flag and selects directional animation zero
 080D0FE8,Mummy_TurnTowardRoute,thumb,low,src-alias,
 080D1644,Mummy_UpdateRecoveryWait,thumb,low,src-alias,
 080D1784,Mummy_ResumeSavedRouteAfterAnimation,thumb,low,src-alias,
-080D1A98,SceneActorAnimation_UpdateDirectionalEntry,thumb,low,src-alias,
+080D1A98,Mummy_UpdateFindPause,thumb,low,src-alias,
 080D1AFC,Mummy_ResumeSavedTarget,thumb,low,src-alias,
 080D1CD0,Mummy_UpdateHiddenRecovery,thumb,low,src-alias,
 080D1EA0,Mummy_UpdateRevival,thumb,low,src-alias,Tentative revival callback restores saved actor state and health after reenabling the shadow
-080D203C,Mummy_UpdateDying,thumb,low,src-alias,
+080D203C,Mummy_UpdateDowned,thumb,low,src-alias,
 080D211C,Mummy_UpdateDeath,thumb,low,src-alias,
 080D2194,Mummy_ResumeRouteAfterRecovery,thumb,low,src-alias,
 080D2584,Mummy_UpdateDisplacementRecovery,thumb,low,src-alias,Mummy recoil displacement decay and route/pursuit recovery
 080D3878,Mummy_UpdateDefeat,thumb,low,src-alias,
 080D3D60,Mummy_UpdatePlayerRoute,thumb,low,src-alias,
 080D453C,Mummy_TryStimulusRoute,thumb,low,src-alias,
-080D48C0,Mummy_UpdateBehavior,thumb,low,src-alias,Runs five mummy behavior helpers before the current state callback is dispatched
-080D48E8,Mummy_UpdateSpecialFlags,thumb,low,src-alias,Post-behavior helper clears special flags unless the current action is 0x27
-080D48F4,Mummy_UpdateScriptedAction,thumb,low,src-alias,starts directional entry control and action script once; idle control when done
-080D49DC,Mummy_UpdateDelayedPursuit,thumb,low,src-alias,
-080D5360,Mummy_InitActionHandlers,thumb,low,src-alias,Installs the two-entry action callback table at actor offset 0x288
+080D48C0,Mummy_UpdateFrameTimers,thumb,low,src-alias,Runs five mummy behavior helpers before the current state callback is dispatched
+080D48E8,Mummy_UpdateAfterControl,thumb,low,src-alias,Post-behavior helper clears special flags unless the current action is 0x27
+080D48F4,Mummy_ReactToFoundTarget,thumb,low,src-alias,starts directional entry control and action script once; idle control when done
+080D49DC,Mummy_WaitAfterLosingTarget,thumb,low,src-alias,
+080D5360,Mummy_SetAlertTable,thumb,low,src-alias,Installs the two-entry action callback table at actor offset 0x288
 080D5370,Mummy_WaitReplaceResponse,thumb,low,src-alias,waits on timer then replaces response slot 0 and restarts behavior 2
 080D53F8,Mummy_UpdateProbeNavigation,thumb,low,src-alias,
 080D5778,Mummy_ResumeDelayedRoute,thumb,low,src-alias,
-080D5FD8,Mummy_UpdateDescriptorPursuit,thumb,low,src-alias,
-080D6114,SceneActor_WaitForControlCompletion,thumb,low,src-alias,
-080D622C,Mummy_UpdatePlayerRouteTransition,thumb,low,src-alias,
-080D62BC,Mummy_SetControlPreset,thumb,low,src-alias,Installs the mummy control preset at actor offset 0x284
-080D62CC,Mummy_FireAcceleratingVolley,thumb,low,src-alias,
-080D64E0,Mummy_EnterIdleControl,thumb,low,src-alias,
+080D5FD8,Mummy_FollowPlayerRoute,thumb,low,src-alias,
+080D6114,Mummy_TurnOnPlayerRoute,thumb,low,src-alias,
+080D622C,Mummy_StandOnPlayerRoute,thumb,low,src-alias,
+080D62BC,Mummy_SetActionTable,thumb,low,src-alias,Installs the mummy control preset at actor offset 0x284
+080D62CC,Mummy_ThrowBombVolley,thumb,low,src-alias,
+080D64E0,Mummy_SelectAttack,thumb,low,src-alias,
 080D6608,Mummy_TryDirectPursuit,thumb,low,src-alias,
-080D6DF8,SceneActorPath_FaceAndCheckStraightPath,thumb,low,src-alias,
-080D6FBC,Mummy_IsPlayerFlag8Set,thumb,low,src-alias,
+080D6DF8,Mummy_FaceAndCheckStraightPath,thumb,low,src-alias,
+080D6FBC,Mummy_IsPlayerAgainstWall,thumb,low,src-alias,
 080D6FDC,Mummy_RequestStraightRoute,thumb,low,src-alias,
-080D7408,Mummy_CanPassMovementThreshold,thumb,low,src-alias,Tentatively permits movement unless the active timer and stored threshold block it
-080D7438,SceneActor_EnterMotionPhase,thumb,low,src-alias,
+080D7408,Mummy_IsAttackReady,thumb,low,src-alias,Tentatively permits movement unless the active timer and stored threshold block it
+080D7438,Mummy_ReactToTarget,thumb,low,src-alias,
 080D7548,Mummy_OnMovementUpdate,thumb,low,src-alias,Movement callback that runs movement logic unless flag 0x100 suppresses it
 080D7568,Mummy_TryEngageTarget,thumb,low,src-alias,
 080D7EA0,Mummy_InitCollision,thumb,low,src-alias,Initializes body and attack collision volumes with their respective callbacks
 080D7F34,Mummy_InitProfile,thumb,low,src-alias,Stores the actor profile returned by SceneActorProfiles_FindOrAdd
 080D7F50,Mummy_UpdateAttackCollider,thumb,low,src-alias,
-080D80E8,Mummy_UpdateMovementTimers,thumb,low,src-alias,Decrements two movement timers unless actor flag 0x40 pauses them
+080D80E8,Mummy_CountDownBombTimers,thumb,low,src-alias,Decrements two movement timers unless actor flag 0x40 pauses them
 080D812C,Mummy_UpdateBurnDamage,thumb,low,src-alias,
 080D9A94,Mummy_GetAnimationStepOffset,thumb,low,src-alias,Animation callback returning a table offset scaled by the actor parameter at 0x2C2
-080D9AEC,Mummy_UpdateMovementCooldown,thumb,low,src-alias,Decrements the cooldown checked by movement logic unless flag 0x40 pauses it
-080D9B20,SceneActor_FindDirectionalCell,thumb,low,src-alias,
-080DA208,SceneActor_StartAdjacentCellRoute,thumb,low,src-alias,
-080DA33C,BouncingObject_RefreshNearbyHeading,thumb,low,src-alias,
-080DA3AC,SceneActor_TryTrackNearbyPlayer,thumb,low,src-alias,
+080D9AEC,Mummy_CountDownStraightRouteCooldown,thumb,low,src-alias,Decrements the cooldown checked by movement logic unless flag 0x40 pauses it
+080D9B20,Mummy_FindOpenNeighborCell,thumb,low,src-alias,
+080DA208,Mummy_StepAwayFromBomb,thumb,low,src-alias,
+080DA33C,Mummy_TryDodgeBomb,thumb,low,src-alias,
+080DA3AC,Mummy_TryTargetPlayerOnWall,thumb,low,src-alias,
 080DA4E4,SceneGrid_SnapPositionToCellCenter,thumb,low,src-alias,
 080DA598,Mummy_ResetMotionState,thumb,low,src-alias,Advances the active motion sequence and clears state at offsets 0x5B8 through 0x5C2
 080DA5C8,Mummy_ResetResponseState,thumb,low,src-alias,
 080DA678,Mummy_ResetRevivalMotion,thumb,low,src-alias,
 080DA7C4,Mummy_OnClearActivityFlag,thumb,low,src-alias,Callback that clears actor flag 2 with its precise meaning still tentative
-080DA7D8,Mummy_UpdateTemporaryFlagTimer,thumb,low,src-alias,Counts down a timer then clears temporary actor flag 0x01000000
-080DA810,SceneEffect_EmitPositionPattern,thumb,low,src-alias,
-080DA948,Mummy_ClearInactiveActionFlags,thumb,low,src-alias,Clears state bits 0x1400 whenever the current action is not 0x27
+080DA7D8,Mummy_UpdateInteractionTimer,thumb,low,src-alias,Counts down a timer then clears temporary actor flag 0x01000000
+080DA810,Mummy_SpawnDefeatExplosions,thumb,low,src-alias,
+080DA948,Mummy_ClearRouteFlagsOutsidePlayerRoute,thumb,low,src-alias,Clears state bits 0x1400 whenever the current action is not 0x27
 080DA97C,Mummy_SelectMovementResponse,thumb,low,src-alias,
-080DC228,Mummy_ResumePlayerPursuit,thumb,low,src-alias,
-080DC9D0,Mummy_ResumeRouteAfterCheckpoint,thumb,low,src-alias,
+080DC228,Mummy_RunLeapAttack,thumb,low,src-alias,
+080DC9D0,Mummy_RunBombThrow,thumb,low,src-alias,
 080DCC1C,Mummy_SetBehaviorTable,thumb,low,src-alias,Installs the mummy behavior table at actor offset 0x28C
 080DCC2C,Mummy_OnUpdate,thumb,low,src-alias,Main update callback that wraps behavior dispatch with shared preupdate and postupdate logic
 080DCC80,Mummy_OnInteractionUpdate,thumb,low,src-alias,Tentative interaction callback delegating to the shared actor routine at 0812F270
