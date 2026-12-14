@@ -9363,8 +9363,8 @@ addr,name,mode,confidence,source,notes
 081EC4AC,ActorEffect_SpawnBurstAtAnchor,thumb,low,src-alias,
 081EC5C8,VanargandHead_EmitPeriodicParticles,thumb,low,src-alias,Emits particle variants at phases zero and thirteen of a sixteen tick cycle
 081EC5F8,VanargandHead_EmitPeriodicBursts,thumb,low,src-alias,
-081EC628,ScreenLayers_ShowPair,thumb,low,src-alias,
-081EC670,ScreenLayers_HidePair,thumb,low,src-alias,
+081EC628,VanargandHead_Show,thumb,low,src-alias,shows the head's two sprites and its BG layers
+081EC670,VanargandHead_Hide,thumb,low,src-alias,hides the head's two sprites and its BG layers
 081EC6BC,ActorDisplay_UpdateScreenAnchor,thumb,low,src-alias,
 081EC7D8,ActorDisplay_UpdateForegroundSprite,thumb,low,src-alias,
 081EC974,ActorDisplay_UpdateAccentSprite,thumb,low,src-alias,
